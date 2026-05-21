@@ -11,10 +11,20 @@ class BiomeFormatLint(Checker):
     severity = "error"
 
     def run(self) -> CheckReport:
-        report = CheckReport(stage="pre-commit")
+        report = CheckReport(stage=self._stage)
         cmd = ["pnpm", "biome", "check", "--error-on-warnings"]
+        if self._stage == "pre-commit":
+            cmd.append("--staged")
 
-        result = subprocess.run(cmd, capture_output=True, text=True, cwd=Path.cwd())
+        try:
+            result = subprocess.run(cmd, capture_output=True, text=True, cwd=Path.cwd())
+        except FileNotFoundError:
+            report.add(
+                self.name,
+                "Biome check failed: 'pnpm' not found — run 'pnpm install'",
+                severity="error",
+            )
+            return report
 
         if result.returncode != 0:
             output = result.stdout.strip() or result.stderr.strip()
