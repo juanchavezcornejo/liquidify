@@ -13,12 +13,8 @@ const Boot = () => (
     }}
   >
     <div style={{ textAlign: "center" }}>
-      <h1 style={{ fontSize: "2rem", margin: 0, fontWeight: 600 }}>
-        @liquidify/react
-      </h1>
-      <p style={{ margin: "0.5rem 0 0", opacity: 0.6 }}>
-        Liquid Glass · Storybook
-      </p>
+      <h1 style={{ fontSize: "2rem", margin: 0, fontWeight: 600 }}>@liquidify/react</h1>
+      <p style={{ margin: "0.5rem 0 0", opacity: 0.6 }}>Liquid Glass · Storybook</p>
     </div>
   </div>
 )
