@@ -23,12 +23,12 @@ const Boot = () => (
   </div>
 )
 
-const meta: Meta = {
+const meta = {
   title: "Boot",
   component: Boot,
   parameters: { layout: "fullscreen" },
-}
+} satisfies Meta<typeof Boot>
 
 export default meta
 
-export const Default: StoryObj = {}
+export const Default: StoryObj<typeof Boot> = {}
