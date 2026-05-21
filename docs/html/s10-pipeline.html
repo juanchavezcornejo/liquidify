@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>§10 · Vertical sprint pipeline · Bible v0.1.0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..900,0..100,0..1&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<div class="shell">
+
+  <aside class="toc">
+    <div class="toc-head">Bible · sections</div>
+    <nav>
+      <ol>
+        <li><a href="s01-masthead.html"><span>Masthead</span></a></li>
+        <li><a href="s02-pillars.html"><span>The four pillars</span></a></li>
+        <li><a href="s03-naming.html"><span>Naming &amp; identity</span></a></li>
+        <li><a href="s04-glass-engine.html"><span>Glass engine</span></a></li>
+        <li><a href="s05-platform-variants.html"><span>Platform variants</span></a></li>
+        <li><a href="s06-api-design.html"><span>API design</span></a></li>
+        <li><a href="s07-repo-structure.html"><span>Repository structure</span></a></li>
+        <li><a href="s08-claude-dir.html"><span>The .claude directory</span></a></li>
+        <li><a href="s09-model-routing.html"><span>Model routing</span></a></li>
+        <li><a href="s10-pipeline.html"><span>Vertical sprint pipeline</span></a></li>
+        <li><a href="s11-spec.html"><span>Spec as source of truth</span></a></li>
+        <li><a href="s12-testing.html"><span>Testing discipline</span></a></li>
+        <li><a href="s13-docs-as-code.html"><span>Documentation as code</span></a></li>
+        <li><a href="s14-token-economy.html"><span>Token economy</span></a></li>
+        <li><a href="s15-hooks-and-tracking.html"><span>Hooks &amp; tracking</span></a></li>
+        <li><a href="s16-multidev.html"><span>Multi-developer workflow</span></a></li>
+        <li><a href="s17-roadmap.html"><span>Roadmap &amp; sprints</span></a></li>
+        <li><a href="s18-risk-register.html"><span>Risk register</span></a></li>
+        <li><a href="s19-adrs.html"><span>Open decisions / ADRs</span></a></li>
+        <li><a href="s20-out-of-scope.html"><span>Out of scope</span></a></li>
+        <li><a href="s21-bootstrap.html"><span>Bootstrap checklist</span></a></li>
+        <li><a href="s22-amendment.html"><span>Amendment protocol</span></a></li>
+        <li><a href="s23-glossary.html"><span>Glossary</span></a></li>
+      </ol>
+    </nav>
+    <div class="toc-foot">
+      <strong>Liquidify Bible</strong>
+      Twenty-three sections defining
+      <code>@liquidify/react</code>.
+    </div>
+  </aside>
+
+  <main>
+
+    <section class="bible-section" id="s10">
+      <div class="sec-num"><span class="roman">§10</span></div>
+      <h2>The pipeline.</h2>
+      <p class="lead">
+        The pipeline has nine steps, with two things the bible demands layered onto the
+        spine: <em>hook touchpoints</em> at every stage that matters, and a <em>cross-model
+        adversarial review</em> between visual review and PR. The pipeline below is the canonical
+        contract for how a component goes from "we want a Switch" to "Switch v1.0 is on npm."
+        Slash commands automate the steps; the human chooses where to interrupt.
+      </p>
+
+      <h3 id="s10-flow">End-to-end flow <a href="#s10-flow" class="anchor">§</a></h3>
+      <table class="dense">
+        <thead>
+          <tr>
+            <th style="width:5%">#</th>
+            <th style="width:22%">Step</th>
+            <th style="width:14%">Driver</th>
+            <th style="width:14%">Tier</th>
+            <th style="width:14%">Hook touchpoint</th>
+            <th style="width:31%">Exit criterion</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>1</td>
+            <td><strong>Triage</strong> · pick component from §17 roadmap</td>
+            <td>Human</td>
+            <td>—</td>
+            <td><code>SessionStart</code> banner</td>
+            <td>A ticket exists; sprint capacity confirmed; Figma reference identified.</td>
+          </tr>
+          <tr>
+            <td>2</td>
+            <td><strong>Reference gather</strong> · Figma + SwiftUI + WAI-ARIA</td>
+            <td><code>doc-fetcher</code> + <code>figma-extractor</code></td>
+            <td><span class="chip tier-haiku">Haiku</span></td>
+            <td>—</td>
+            <td>A reference bundle in <code>tmp/refs/&lt;component&gt;.md</code> (gitignored).</td>
+          </tr>
+          <tr>
+            <td>2a</td>
+            <td><strong>Reconnaissance check</strong> · verify source pages match recon
+              signatures</td>
+            <td><code>doc-fetcher</code> · recon mode</td>
+            <td><span class="chip tier-haiku">Haiku</span></td>
+            <td>—</td>
+            <td>Each source page used in step 2 has a <code>dom_signature</code> matching one
+              entry in <code>docs/_recon/parser_config.generated.json</code>. Anomalies halt the
+              pipeline and flag for human triage; once-per-sprint <code>/recon-refresh</code>
+              keeps the recon set current. See §08.3a.</td>
+          </tr>
+          <tr>
+            <td>3</td>
+            <td><strong>Spec authoring</strong> · <code>/spec &lt;component&gt;</code></td>
+            <td><code>spec-writer</code></td>
+            <td><span class="chip tier-sonnet">Sonnet</span></td>
+            <td><code>PostToolUse</code> · spec validate</td>
+            <td><code>spec.md</code> exists, <code>spec_validate.py</code> passes,
+              <code>spec_locked.json</code> snapshot is committed.</td>
+          </tr>
+          <tr>
+            <td>4</td>
+            <td><strong>Spec review</strong> · human approves or rejects</td>
+            <td>Human</td>
+            <td>—</td>
+            <td>—</td>
+            <td>Sign-off committed in <code>spec.md</code> footer; or rejection &amp; loop to 3.</td>
+          </tr>
+          <tr>
+            <td>5</td>
+            <td><strong>Test authoring</strong> · <code>/tests &lt;component&gt;</code></td>
+            <td><code>test-author</code></td>
+            <td><span class="chip tier-sonnet">Sonnet</span></td>
+            <td><code>PostToolUse</code> · format · typecheck</td>
+            <td>Mutation-probe inserted (one stub of impl returns a wrong default → test must
+              fail). Probe is removed after green.</td>
+          </tr>
+          <tr>
+            <td>6</td>
+            <td><strong>Implementation</strong> · <code>/impl &lt;component&gt;</code></td>
+            <td><code>implementer</code></td>
+            <td><span class="chip tier-sonnet">Sonnet</span></td>
+            <td><code>PostToolUse</code> · format · typecheck</td>
+            <td>All unit + integration tests green. Mutation probe (now removed) was confirmed
+              to fail before removal.</td>
+          </tr>
+          <tr>
+            <td>6.5</td>
+            <td><strong>Visual review</strong> · vs Figma reference</td>
+            <td><code>visual-reviewer</code></td>
+            <td><span class="chip tier-sonnet">Sonnet</span></td>
+            <td>—</td>
+            <td>Pixel-diff &lt; threshold (<code>1.5%</code> macro / <code>0.5%</code> per-pixel
+              max delta). Refraction artefacts manually accepted by reviewer.</td>
+          </tr>
+          <tr>
+            <td>6.75</td>
+            <td><strong>Adversarial review</strong> · cross-model</td>
+            <td><code>codex-plugin-cc</code> + <code>devils-advocate</code></td>
+            <td>Sonnet ↔ Opus</td>
+            <td><code>Stop</code> hook</td>
+            <td>External-model review run on the diff. Findings are appended to PR. Severity
+              Major or above must be addressed or have an explicit "won't-fix · ADR-XXXX"
+              annotation. <a class="bible-ref" href="#">Bible · Vol I · Ch XII</a></td>
+          </tr>
+          <tr>
+            <td>7</td>
+            <td><strong>Story authoring</strong> · Storybook page</td>
+            <td><code>implementer</code> (continuation)</td>
+            <td><span class="chip tier-sonnet">Sonnet</span></td>
+            <td>—</td>
+            <td>Three stories minimum: default, all-props-controlled, edge-case (empty / loading
+              / error / disabled).</td>
+          </tr>
+          <tr>
+            <td>8</td>
+            <td><strong>Documentation</strong> · README + Vitepress page</td>
+            <td><code>doc-writer</code></td>
+            <td><span class="chip tier-sonnet">Sonnet</span></td>
+            <td>—</td>
+            <td>Component README follows §07 template. Vitepress page passes link-check. See §13.</td>
+          </tr>
+          <tr>
+            <td>9</td>
+            <td><strong>PR + changeset</strong> · ship</td>
+            <td>Human + <code>commit-style</code> skill</td>
+            <td>—</td>
+            <td><code>PreToolUse</code> · git push deny on protected branches</td>
+            <td>Changeset entry exists. PR description includes: spec link, ADR pointers, cost
+              report, mutation-probe evidence, visual diff snapshot, adversarial-review summary.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="callout">
+        <div class="label">Pipeline guarantee · falsifiability</div>
+        <p>Every step has an exit criterion that is mechanically checkable. There is no step
+        whose only exit is "looks good." When a regression slips through, the post-mortem traces
+        backwards through this table; if the failure was undetectable by every step's exit
+        criterion, the criterion is amended (an ADR captures why) — not the developer blamed.
+        <a class="bible-ref" href="#">Bible · Vol I · Ch X · Falsifiable verification</a></p>
+      </div>
+
+      <h3 id="s10-interrupts">Where the human chooses to interrupt
+        <a href="#s10-interrupts" class="anchor">§</a></h3>
+      <p>
+        The pipeline is not a bullet train. The human is expected to interrupt at three
+        canonical points: <strong>after step 3</strong> (spec is the contract — get it right),
+        <strong>after step 6</strong> (implementation diff before visual review wastes Sonnet
+        tokens if the architecture is wrong), and <strong>after step 8</strong> (docs are where
+        we lie to ourselves about what we actually built). Other interrupt points are valid but
+        these three are the ones with the highest signal-to-cost ratio.
+      </p>
+
+      <div class="tradeoff">
+        <div class="bad">
+          <div class="head">✗ Auto-running 1 → 9</div>
+          <h5>"Plan mode all the way through"</h5>
+          <p>Tempting because the wall-clock time is shortest. The cost is a class of failure
+          where the spec was subtly wrong, the test author over-fit to the spec, the implementer
+          passed the over-fit tests, and the visual reviewer flagged something the spec
+          author would have rewritten given a chance. By the time you notice, the diff is 800
+          lines and three subagent contexts deep.</p>
+        </div>
+        <div class="good">
+          <div class="head">✓ Stage gates at 3, 6, 8</div>
+          <h5>Three short reviews beats one long one</h5>
+          <p>Reviewing a spec costs five minutes of human time. Reviewing a finished component
+          with a wrong spec costs an hour of rework and a discarded subagent context. The
+          human's job is to be the cheapest source of judgment in the pipeline; placing them at
+          the cheapest moments is good engineering.</p>
+        </div>
+      </div>
+    </section>
+
+    <nav class="section-nav">
+      <a class="prev" href="s09-model-routing.html">&nbsp; §09 Model routing</a>
+      <span class="spacer"></span>
+      <a class="up" href="index.html">All sections</a>
+      <span class="spacer"></span>
+      <a class="next" href="s11-spec.html">§11 · Spec contract &nbsp;</a>
+    </nav>
+
+  </main>
+</div>
+
+</body>
+</html>

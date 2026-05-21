@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>§09 · Model routing · Bible v0.1.0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..900,0..100,0..1&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<div class="shell">
+
+  <aside class="toc">
+    <div class="toc-head">Bible · sections</div>
+    <nav>
+      <ol>
+        <li><a href="s01-masthead.html"><span>Masthead</span></a></li>
+        <li><a href="s02-pillars.html"><span>The four pillars</span></a></li>
+        <li><a href="s03-naming.html"><span>Naming &amp; identity</span></a></li>
+        <li><a href="s04-glass-engine.html"><span>Glass engine</span></a></li>
+        <li><a href="s05-platform-variants.html"><span>Platform variants</span></a></li>
+        <li><a href="s06-api-design.html"><span>API design</span></a></li>
+        <li><a href="s07-repo-structure.html"><span>Repository structure</span></a></li>
+        <li><a href="s08-claude-dir.html"><span>The .claude directory</span></a></li>
+        <li><a href="s09-model-routing.html"><span>Model routing</span></a></li>
+        <li><a href="s10-pipeline.html"><span>Vertical sprint pipeline</span></a></li>
+        <li><a href="s11-spec.html"><span>Spec as source of truth</span></a></li>
+        <li><a href="s12-testing.html"><span>Testing discipline</span></a></li>
+        <li><a href="s13-docs-as-code.html"><span>Documentation as code</span></a></li>
+        <li><a href="s14-token-economy.html"><span>Token economy</span></a></li>
+        <li><a href="s15-hooks-and-tracking.html"><span>Hooks &amp; tracking</span></a></li>
+        <li><a href="s16-multidev.html"><span>Multi-developer workflow</span></a></li>
+        <li><a href="s17-roadmap.html"><span>Roadmap &amp; sprints</span></a></li>
+        <li><a href="s18-risk-register.html"><span>Risk register</span></a></li>
+        <li><a href="s19-adrs.html"><span>Open decisions / ADRs</span></a></li>
+        <li><a href="s20-out-of-scope.html"><span>Out of scope</span></a></li>
+        <li><a href="s21-bootstrap.html"><span>Bootstrap checklist</span></a></li>
+        <li><a href="s22-amendment.html"><span>Amendment protocol</span></a></li>
+        <li><a href="s23-glossary.html"><span>Glossary</span></a></li>
+      </ol>
+    </nav>
+    <div class="toc-foot">
+      <strong>Liquidify Bible</strong>
+      Twenty-three sections defining
+      <code>@liquidify/react</code>.
+    </div>
+  </aside>
+
+  <main>
+
+    <section class="bible-section" id="s09">
+      <div class="sec-num"><span class="roman">§09</span></div>
+      <h2>Model routing doctrine.</h2>
+      <p class="lead">
+        Capability is not the question. <em>Cost-per-correct-decision</em> is. The bible's 80/15/5
+        rule is not aspirational here — it is a hard budget enforced by subagent definitions, by
+        the orchestrator's planning prompt, and by weekly <code>ccusage</code> review. A model
+        that drifts upward in tier-share without an ADR justifying it is a regression, not an
+        upgrade. <a class="bible-ref" href="#">Bible · Vol I · Ch IV</a>
+      </p>
+
+      <h3 id="s09-budget">The 80 / 15 / 5 budget <a href="#s09-budget" class="anchor">§</a></h3>
+      <table class="dense">
+        <thead>
+          <tr>
+            <th style="width:14%">Tier</th>
+            <th style="width:14%">Target share</th>
+            <th style="width:14%">Hard ceiling</th>
+            <th style="width:58%">What it does in this codebase</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="chip tier-haiku">Haiku 4.5</span></td>
+            <td>≥ 80% of turns</td>
+            <td>—</td>
+            <td>Mechanical work: doc-fetcher, figma-extractor, file scaffolding, link-checking,
+              inventorying tokens. Anything that has a deterministic verifier and a small input
+              window. If a Haiku failure can be detected by a script, route to Haiku.</td>
+          </tr>
+          <tr>
+            <td><span class="chip tier-sonnet">Sonnet 4.6</span></td>
+            <td>~ 15% of turns</td>
+            <td>≤ 20% sustained</td>
+            <td>Default orchestration tier. Spec authoring, test authoring, implementation,
+              visual review, doc writing. Sonnet is the workhorse — almost every interactive
+              session lives here.</td>
+          </tr>
+          <tr>
+            <td><span class="chip tier-opus">Opus 4.7</span></td>
+            <td>~ 5% of turns</td>
+            <td>≤ 8% sustained <span class="adr-pending">ADR-pending · 0021</span></td>
+            <td>Reserved for: (a) initial spec for a new <em>category</em> of component (overlay,
+              navigation, data-display) where prior art is sparse, (b) glass-engine internals
+              changes that touch the SVG filter or the layered model, (c) post-mortem analysis
+              when a war story unfolds. Never the default. Never for routine review.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="callout rule">
+        <div>
+          <span class="rule-tag never">Never</span>
+          <span class="hook-flag">Hook-enforced (advisory)</span>
+          <strong style="color:var(--ink);font-family:var(--font-text);font-size:15px;">
+            Promote a session to Opus mid-flow without an ADR pointer in the commit.
+          </strong>
+        </div>
+        <div class="body">
+          The <code>SessionStart</code> hook prints the current model and a one-line note: "If you
+          escalate, the next commit must reference an ADR justifying the escalation, or the
+          <code>codex-plugin-cc</code> review will reject it." Drift happens silently otherwise —
+          a developer reaches for Opus once, the routine ossifies, the monthly bill triples, and
+          no one can point to when it started.
+        </div>
+        <div class="rationale">
+          Rationale: the bible's war story #3 (model drift v2.1.89) describes a 14-day window
+          where every team member silently bumped to a stronger model for "tricky" tickets. Cost
+          went up 4×; merge quality did not change. The audit trail for tier escalation is the
+          ADR system, not Slack messages.
+        </div>
+      </div>
+
+      <h3 id="s09-pertask">Per-task routing matrix <a href="#s09-pertask" class="anchor">§</a></h3>
+      <p>
+        This matrix is canonical. Subagent definitions in <code>.claude/agents/</code> have a
+        <code>model:</code> field that must match this table. The
+        <code>verification-guardrail</code> skill checks alignment on every PR.
+      </p>
+      <table class="dense">
+        <thead>
+          <tr>
+            <th style="width:34%">Task</th>
+            <th style="width:18%">Tier</th>
+            <th style="width:48%">Why this tier and not the next one up</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Fetch React 19 / SwiftUI / WAI-ARIA docs</td>
+            <td><span class="chip tier-haiku">Haiku</span></td>
+            <td>Pure retrieval. The orchestrator already framed the question.</td>
+          </tr>
+          <tr>
+            <td>Extract token values from a Figma node ID</td>
+            <td><span class="chip tier-haiku">Haiku</span></td>
+            <td>Schema-bound. JSON in, JSON out. Sonnet is wasted here.</td>
+          </tr>
+          <tr>
+            <td>Scaffold a new component folder (the 5-file shape)</td>
+            <td><span class="chip tier-haiku">Haiku</span></td>
+            <td>Deterministic templates. <code>component_scaffold.py</code> is preferred when
+              possible — only fall back to Haiku if the template needs interpolation that the
+              script cannot do.</td>
+          </tr>
+          <tr>
+            <td>Author a component spec (<code>spec.md</code>)</td>
+            <td><span class="chip tier-sonnet">Sonnet</span></td>
+            <td>Requires reasoning across token system, platform variants, prior specs, and a11y
+              constraints. Haiku skips edge cases. Opus over-elaborates.</td>
+          </tr>
+          <tr>
+            <td>Author tests (Vitest + Playwright + visual)</td>
+            <td><span class="chip tier-sonnet">Sonnet</span></td>
+            <td>Mutation-probe needs to construct a falsifiable test, not a tautology. Haiku
+              produces tests that pass trivially.</td>
+          </tr>
+          <tr>
+            <td>Implement a component to pass its tests</td>
+            <td><span class="chip tier-sonnet">Sonnet</span></td>
+            <td>Standard interactive coding. Branch from the spec, run typecheck, run tests,
+              iterate. This is the dominant tier-share by turn count.</td>
+          </tr>
+          <tr>
+            <td>Visual diff review against Figma reference</td>
+            <td><span class="chip tier-sonnet">Sonnet</span></td>
+            <td>Multimodal comparison against a screenshot. Haiku can do approximate matching;
+              Sonnet catches refraction artefacts and contrast regressions.</td>
+          </tr>
+          <tr>
+            <td>Write the component README + Vitepress page</td>
+            <td><span class="chip tier-sonnet">Sonnet</span></td>
+            <td>Docs are documents, not summaries. Sonnet writes prose that holds up. See §13.</td>
+          </tr>
+          <tr>
+            <td>Initial spec for a <em>new category</em> (e.g. first overlay)</td>
+            <td><span class="chip tier-opus">Opus</span></td>
+            <td>One-shot per category. The output becomes the template Sonnet uses for siblings
+              in that category. Cost amortises across 3–8 components.</td>
+          </tr>
+          <tr>
+            <td>Glass engine internals change (SVG filter, layer composition)</td>
+            <td><span class="chip tier-opus">Opus</span></td>
+            <td>This is the load-bearing part of the library. A regression here cascades into
+              every component. Cross-model adversarial review (§10.5) is mandatory.</td>
+          </tr>
+          <tr>
+            <td>Post-mortem of a production incident</td>
+            <td><span class="chip tier-opus">Opus</span></td>
+            <td>Reasoning under uncertainty across logs, commits, and prior ADRs. Worth the
+              spend; happens rarely.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3 id="s09-verify">How routing is verified <a href="#s09-verify" class="anchor">§</a></h3>
+      <ol>
+        <li><strong>Static check.</strong> The <code>spec_validate.py</code> script reads every
+          <code>.claude/agents/*.md</code> frontmatter and asserts the <code>model:</code> field
+          is one of <code>claude-haiku-4-5</code>, <code>claude-sonnet-4-6</code>,
+          <code>claude-opus-4-7</code>. No trailing-version drift. <a class="bible-ref" href="#">Bible · Ch XVII · Trick 13</a></li>
+        <li><strong>Runtime telemetry.</strong> <code>ccusage</code> emits a per-day breakdown by
+          model. The weekly cost report <code>scripts/ccusage_report.py</code> compares actual
+          tier-share to the 80/15/5 target and flags drift &gt; 5pp on any tier.</li>
+        <li><strong>Adversarial check.</strong> The <code>devils-advocate</code> review (run as
+          a Stop hook, see §15) is a different model from whatever wrote the change. If Sonnet
+          implemented, Opus reviews; if Opus implemented, Sonnet reviews. Same-model self-review
+          is forbidden — it confirms its own assumptions.
+          <a class="bible-ref" href="#">Bible · Vol I · Ch XII</a></li>
+      </ol>
+
+      <div class="tradeoff">
+        <div class="bad">
+          <div class="head">✗ The cost of ignoring routing</div>
+          <h5>Default-to-Opus culture</h5>
+          <p>Every developer reaches for the strongest model "to be safe." Spend grows
+          super-linearly with team size. By the time the bill arrives, the habit is entrenched
+          and rolling it back feels like a downgrade. (See: war story #3, Ch XVII.)</p>
+        </div>
+        <div class="good">
+          <div class="head">✓ The cost of enforcing routing</div>
+          <h5>Friction at the moment of escalation</h5>
+          <p>Writing an ADR to justify Opus on a particular ticket takes 5–10 minutes. That is
+          the price of the audit trail. The same ADR also signals to the rest of the team that
+          this category of work is genuinely harder — useful intelligence about where the
+          library is weak.</p>
+        </div>
+      </div>
+    </section>
+
+    <nav class="section-nav">
+      <a class="prev" href="s08-claude-dir.html">&nbsp; §08 .claude directory</a>
+      <span class="spacer"></span>
+      <a class="up" href="index.html">All sections</a>
+      <span class="spacer"></span>
+      <a class="next" href="s10-pipeline.html">§10 · Pipeline &nbsp;</a>
+    </nav>
+
+  </main>
+</div>
+
+</body>
+</html>

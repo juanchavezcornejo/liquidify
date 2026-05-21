@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>§05 · Platform variants · Bible v0.1.0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..900,0..100,0..1&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<div class="shell">
+
+  <aside class="toc">
+    <div class="toc-head">Bible · sections</div>
+    <nav>
+      <ol>
+        <li><a href="s01-masthead.html"><span>Masthead</span></a></li>
+        <li><a href="s02-pillars.html"><span>The four pillars</span></a></li>
+        <li><a href="s03-naming.html"><span>Naming &amp; identity</span></a></li>
+        <li><a href="s04-glass-engine.html"><span>Glass engine</span></a></li>
+        <li><a href="s05-platform-variants.html"><span>Platform variants</span></a></li>
+        <li><a href="s06-api-design.html"><span>API design</span></a></li>
+        <li><a href="s07-repo-structure.html"><span>Repository structure</span></a></li>
+        <li><a href="s08-claude-dir.html"><span>The .claude directory</span></a></li>
+        <li><a href="s09-model-routing.html"><span>Model routing</span></a></li>
+        <li><a href="s10-pipeline.html"><span>Vertical sprint pipeline</span></a></li>
+        <li><a href="s11-spec.html"><span>Spec as source of truth</span></a></li>
+        <li><a href="s12-testing.html"><span>Testing discipline</span></a></li>
+        <li><a href="s13-docs-as-code.html"><span>Documentation as code</span></a></li>
+        <li><a href="s14-token-economy.html"><span>Token economy</span></a></li>
+        <li><a href="s15-hooks-and-tracking.html"><span>Hooks &amp; tracking</span></a></li>
+        <li><a href="s16-multidev.html"><span>Multi-developer workflow</span></a></li>
+        <li><a href="s17-roadmap.html"><span>Roadmap &amp; sprints</span></a></li>
+        <li><a href="s18-risk-register.html"><span>Risk register</span></a></li>
+        <li><a href="s19-adrs.html"><span>Open decisions / ADRs</span></a></li>
+        <li><a href="s20-out-of-scope.html"><span>Out of scope</span></a></li>
+        <li><a href="s21-bootstrap.html"><span>Bootstrap checklist</span></a></li>
+        <li><a href="s22-amendment.html"><span>Amendment protocol</span></a></li>
+        <li><a href="s23-glossary.html"><span>Glossary</span></a></li>
+      </ol>
+    </nav>
+    <div class="toc-foot">
+      <strong>Liquidify Bible</strong>
+      Twenty-three sections defining
+      <code>@liquidify/react</code>.
+    </div>
+  </aside>
+
+  <main>
+
+    <section class="bible-section" id="s05">
+      <div class="sec-num"><span class="roman">§05</span></div>
+      <h2>Platform variants — iOS · iPadOS · macOS.</h2>
+      <p class="lead">
+        Three variants. Selected explicitly by the consumer. Never auto-detected from the
+        user-agent. The platform changes the look-and-feel only — the API surface and prop names
+        are identical across variants.
+      </p>
+
+<pre class="code"><span class="c">// at the root of the consumer's app</span>
+&lt;<span class="n">PlatformProvider</span> platform=<span class="s">"macos"</span>&gt;
+  &lt;<span class="n">App</span> /&gt;
+&lt;/<span class="n">PlatformProvider</span>&gt;
+
+<span class="c">// per-component override (rare)</span>
+&lt;<span class="n">Button</span> platform=<span class="s">"ios"</span> /&gt;</pre>
+
+      <h3 id="s05-rules">Precedence &amp; default rules <a href="#s05-rules" class="anchor">§</a></h3>
+      <ol>
+        <li><code>&lt;PlatformProvider platform=...&gt;</code> sets the contextual default.</li>
+        <li>A component's <code>platform</code> prop, if provided, wins over context.</li>
+        <li>If no provider is present, the default is <code>"ios"</code> (rationale: the largest
+        Apple-aesthetic web audience). This default emits a development-mode warning so consumers
+        notice the implicit choice.</li>
+        <li>Auto-detection from <code>navigator.userAgent</code> is forbidden. Container queries
+        for "wide-enough viewport ⇒ macOS look" are forbidden. Platform is a consumer choice, not
+        an inferred attribute.</li>
+      </ol>
+
+      <h3 id="s05-diff">What differs across variants <a href="#s05-diff" class="anchor">§</a></h3>
+      <table class="dense">
+        <thead><tr><th>Concern</th><th>iOS</th><th>iPadOS</th><th>macOS</th></tr></thead>
+        <tbody>
+          <tr><td>Touch / hover</td><td>Touch-first; no hover</td><td>Touch-first; no hover</td><td>Hover required</td></tr>
+          <tr><td>Default control sizes</td><td>44pt min hit target</td><td>44pt min hit target</td><td>32pt typical, 22pt mini</td></tr>
+          <tr><td>Glass material</td><td>Translucent, vibrant</td><td>Translucent, slightly heavier</td><td>Chrome-leaning, more saturation</td></tr>
+          <tr><td>Type ramp</td><td>iOS HIG Display/Text</td><td>iOS HIG Display/Text + reading sizes</td><td>macOS HIG Display/Body</td></tr>
+          <tr><td>Default radius</td><td>10–14pt</td><td>10–14pt</td><td>6–10pt</td></tr>
+          <tr><td>Press feedback</td><td>Scale + opacity</td><td>Scale + opacity</td><td>Tint shift, no scale</td></tr>
+          <tr><td>Shadow weight</td><td>Soft, ambient</td><td>Soft, ambient</td><td>Crisp, directional</td></tr>
+        </tbody>
+      </table>
+
+      <h3 id="s05-identical">What stays identical across variants <a href="#s05-identical" class="anchor">§</a></h3>
+      <ul>
+        <li><b>Component API surface</b> — props, events, ARIA roles, ref types.</li>
+        <li><b>Behaviour</b> — keyboard navigation, focus order, controlled/uncontrolled patterns.</li>
+        <li><b>Token names</b> — <code>--lq-color-bg-primary</code>, <code>--lq-radius-control</code>, etc. The values change per variant; the names do not.</li>
+      </ul>
+
+      <div class="callout">
+        <div class="label">Why no auto-detection</div>
+        <p>The library may be embedded in dashboards, design tools, marketing sites, and
+        Electron-wrapped desktops where <code>navigator.userAgent</code> is meaningless or wrong.
+        Forcing the consumer to declare the variant explicitly removes a category of "why does it
+        look wrong on my Mac" bug reports. <span class="adr-pending">ADR-0019 in flight</span>.</p>
+      </div>
+    </section>
+
+    <nav class="section-nav">
+      <a class="prev" href="s04-glass-engine.html">&nbsp; §04 Glass engine</a>
+      <span class="spacer"></span>
+      <a class="up" href="index.html">All sections</a>
+      <span class="spacer"></span>
+      <a class="next" href="s06-api-design.html">§06 · API design &nbsp;</a>
+    </nav>
+
+  </main>
+</div>
+
+</body>
+</html>

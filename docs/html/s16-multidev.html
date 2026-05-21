@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>§16 · Multi-developer workflow · Bible v0.1.0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..900,0..100,0..1&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<div class="shell">
+
+  <aside class="toc">
+    <div class="toc-head">Bible · sections</div>
+    <nav>
+      <ol>
+        <li><a href="s01-masthead.html"><span>Masthead</span></a></li>
+        <li><a href="s02-pillars.html"><span>The four pillars</span></a></li>
+        <li><a href="s03-naming.html"><span>Naming &amp; identity</span></a></li>
+        <li><a href="s04-glass-engine.html"><span>Glass engine</span></a></li>
+        <li><a href="s05-platform-variants.html"><span>Platform variants</span></a></li>
+        <li><a href="s06-api-design.html"><span>API design</span></a></li>
+        <li><a href="s07-repo-structure.html"><span>Repository structure</span></a></li>
+        <li><a href="s08-claude-dir.html"><span>The .claude directory</span></a></li>
+        <li><a href="s09-model-routing.html"><span>Model routing</span></a></li>
+        <li><a href="s10-pipeline.html"><span>Vertical sprint pipeline</span></a></li>
+        <li><a href="s11-spec.html"><span>Spec as source of truth</span></a></li>
+        <li><a href="s12-testing.html"><span>Testing discipline</span></a></li>
+        <li><a href="s13-docs-as-code.html"><span>Documentation as code</span></a></li>
+        <li><a href="s14-token-economy.html"><span>Token economy</span></a></li>
+        <li><a href="s15-hooks-and-tracking.html"><span>Hooks &amp; tracking</span></a></li>
+        <li><a href="s16-multidev.html"><span>Multi-developer workflow</span></a></li>
+        <li><a href="s17-roadmap.html"><span>Roadmap &amp; sprints</span></a></li>
+        <li><a href="s18-risk-register.html"><span>Risk register</span></a></li>
+        <li><a href="s19-adrs.html"><span>Open decisions / ADRs</span></a></li>
+        <li><a href="s20-out-of-scope.html"><span>Out of scope</span></a></li>
+        <li><a href="s21-bootstrap.html"><span>Bootstrap checklist</span></a></li>
+        <li><a href="s22-amendment.html"><span>Amendment protocol</span></a></li>
+        <li><a href="s23-glossary.html"><span>Glossary</span></a></li>
+      </ol>
+    </nav>
+    <div class="toc-foot">
+      <strong>Liquidify Bible</strong>
+      Twenty-three sections defining
+      <code>@liquidify/react</code>.
+    </div>
+  </aside>
+
+  <main>
+
+    <section class="bible-section" id="s16">
+      <div class="sec-num"><span class="roman">§16</span></div>
+      <h2>Multi-developer workflow.</h2>
+      <p class="lead">
+        This library is designed to be operated by a small distributed team — author, two or
+        three contributors, occasional outside PRs — using Claude Code as a force multiplier.
+        The discipline below is what makes that scale work without the codebase splintering
+        into per-developer dialects. Two principles: <em>shared CLAUDE.md is the contract,
+        local CLAUDE.md is forbidden</em>, and <em>the tool versions are pinned, not
+        suggested</em>.
+        <a class="bible-ref" href="#">Bible · Vol I · Ch IX · Multi-dev</a>
+      </p>
+
+      <h3 id="s16-onboarding">The onboarding ritual <a href="#s16-onboarding" class="anchor">§</a></h3>
+      <p>
+        New contributor, day one. The order matters — do not skip steps. The ritual is
+        designed to surface configuration problems early and to imprint the bible's structure
+        before the first PR.
+      </p>
+      <ol>
+        <li>Clone. Run <code>./scripts/bootstrap.sh</code> (this calls <code>mise install</code>,
+          <code>pnpm install --frozen-lockfile</code>, builds tokens, starts Storybook for a
+          smoke check).</li>
+        <li>Read <em>this document</em> end-to-end. Yes, all of it. The ritual takes ~ 90
+          minutes; it is the cheapest way to internalise the contract.</li>
+        <li>Read the root <code>CLAUDE.md</code>. If anything in it surprises you, that is
+          almost certainly a bug in the documentation — file an issue.</li>
+        <li>Read three randomly selected files from <code>tests/regression/</code>. These are
+          the institutional memory; they show you what shapes of failure this codebase
+          actually has.</li>
+        <li>Read the last five accepted ADRs. Read the most recent two
+          <code>superseded by</code> ADRs. The supersession chains are where the project's
+          mind has changed; understanding why is the highest-density education available.</li>
+        <li>Pair with an existing contributor on a single component end-to-end through the §10
+          pipeline. The pair, not the new person, types. Watching is the lesson.</li>
+        <li>Take an unowned ticket from the next sprint. First PR goes through full review with
+          two reviewers (normal future PRs are one-reviewer).</li>
+      </ol>
+
+      <h3 id="s16-pinning">Tool pinning <a href="#s16-pinning" class="anchor">§</a></h3>
+      <table class="dense">
+        <thead>
+          <tr>
+            <th style="width:24%">Tool</th>
+            <th style="width:18%">Pin location</th>
+            <th style="width:18%">Strategy</th>
+            <th style="width:40%">Why pinned</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Node.js</td>
+            <td><code>.tool-versions</code> + <code>package.json</code> engines</td>
+            <td>Exact version</td>
+            <td>Visual snapshots are renderer-sensitive. A patch bump in v8 changes a sub-pixel
+              and reds the suite. Bump intentionally; don't drift in.</td>
+          </tr>
+          <tr>
+            <td>pnpm</td>
+            <td><code>packageManager</code> in <code>package.json</code> + Corepack</td>
+            <td>Exact version + sha</td>
+            <td>Lockfile schema migrations between pnpm major versions are noisy. Lock the tool
+              that locks the deps.</td>
+          </tr>
+          <tr>
+            <td>Claude Code CLI</td>
+            <td><code>CLAUDE_CODE_VERSION</code> in <code>.tool-versions</code></td>
+            <td>Exact version</td>
+            <td>CLI behaviour, hook semantics, and prompt-cache shape change between minor
+              versions. Pin so that "it worked on my machine" cannot mean "you are on a
+              different CLI."</td>
+          </tr>
+          <tr>
+            <td>Playwright + browsers</td>
+            <td><code>pnpm-lock.yaml</code> + <code>playwright install</code> in CI</td>
+            <td>Exact version + browser channel</td>
+            <td>Browser updates change rendering. Snapshot floor moves only when we
+              intentionally rev the browser pin.</td>
+          </tr>
+          <tr>
+            <td>Style Dictionary</td>
+            <td><code>pnpm-lock.yaml</code></td>
+            <td>Exact version</td>
+            <td>Token build is the input to every snapshot. A behavioural change in the token
+              build invalidates every visual baseline.</td>
+          </tr>
+          <tr>
+            <td>Anthropic models</td>
+            <td><code>.claude/agents/*.md</code> · model field</td>
+            <td>Major.minor pinning</td>
+            <td>The bible's "model not stable contract" risk (R31). We pin to the
+              <code>4-7</code> / <code>4-6</code> / <code>4-5</code> stems so that point
+              releases pick up bug fixes; major model rotations require an ADR and a re-run
+              of the visual snapshot suite.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3 id="s16-worktrees">Worktrees, not branches <a href="#s16-worktrees" class="anchor">§</a></h3>
+      <p>
+        For parallel work — and especially for parallel Claude Code sessions — the
+        recommended layout is <code>git worktree</code>, not branch-switching in the same
+        directory. Each worktree gets its own <code>.claude/cache/</code>, its own
+        <code>node_modules</code> via pnpm's content-addressable store, and its own session
+        budget. The bible recommends this in Ch IX; we adopt it.
+      </p>
+<pre class="shell"><span class="cmd">git worktree add ../liquidify-switch feat/switch-component
+cd ../liquidify-switch
+pnpm install --frozen-lockfile
+claude  <span class="c"># this session is isolated from the others</span></span></pre>
+
+      <div class="callout rule">
+        <div>
+          <span class="rule-tag never">Never</span>
+          <strong style="color:var(--ink);font-family:var(--font-text);font-size:15px;">
+            Commit a <code>CLAUDE.local.md</code> or any per-developer agent override to the repo.
+          </strong>
+        </div>
+        <div class="body">
+          The team's CLAUDE.md is shared. If you need a local quirk — a per-machine path, a
+          personal alias, an experiment — put it in <code>~/.claude/CLAUDE.md</code>
+          (user-scope, machine-local, never committed) or in a worktree-local override that
+          is gitignored. The reason: agents trained on a personal CLAUDE.md drift from the
+          team's contract. The first sign is a PR where the agent did the right thing for
+          one developer but the wrong thing in CI.
+        </div>
+        <div class="rationale">
+          Rationale: a CLAUDE.md fork is a spec fork. Spec forks are the most expensive class
+          of bug because they don't show up as a test failure — they show up as a long
+          argument in code review about what the right behaviour is. The bible warns about
+          this in Vol I Ch IX.
+        </div>
+      </div>
+
+      <h3 id="s16-key-hygiene">API key hygiene <a href="#s16-key-hygiene" class="anchor">§</a></h3>
+      <p>
+        On a developer machine that has a Claude Max subscription <em>and</em> an
+        <code>ANTHROPIC_API_KEY</code> exported in the shell, the key wins. Claude Code
+        silently switches to API-billed and the developer pays per-token from a key that
+        might belong to a different project. War story #4 in Ch XVII puts the cost at $1800
+        in a single weekend.
+      </p>
+      <ol>
+        <li>The team-level <code>scripts/bootstrap.sh</code> warns if
+          <code>ANTHROPIC_API_KEY</code> is set in the shell on a Max-subscriber machine.</li>
+        <li>Personal keys live in a <code>direnv</code> <code>.envrc</code> scoped to the
+          project that owns them, never exported globally.</li>
+        <li>The <code>SessionStart</code> banner prints the auth method ("subscription /
+          API-key / Vertex / Bedrock") — visible at every session start, no surprises.</li>
+        <li>Keys never appear in CLAUDE.md, in committed configs, or in screenshots in PRs.
+          The hook on <code>Edit</code> warns if a string matching the API-key prefix shape
+          appears in any tracked file.</li>
+      </ol>
+
+      <h3 id="s16-prs">PR etiquette <a href="#s16-prs" class="anchor">§</a></h3>
+      <ul>
+        <li>One component per PR. Cross-cutting changes (token system, glass engine) are
+          their own PRs and must be merged before any consuming-component PR.</li>
+        <li>PR description is the §10 step-9 contract: spec link, ADR pointers, cost report,
+          mutation-probe evidence, visual diff snapshot, adversarial-review summary.</li>
+        <li>One reviewer is sufficient (two for first-PRs and for glass-engine changes).</li>
+        <li>Reviewer's job is not to read every line — that is the cross-model adversarial
+          review's job. The human reviewer's job is to ask: "is the spec right? does the
+          adversarial review's findings list look complete? are the ADR pointers honest?"</li>
+        <li>PRs older than seven days are closed without merge and re-opened only with an
+          updated cost report. Stale PRs are silent rebase-bombs.</li>
+      </ul>
+    </section>
+
+    <nav class="section-nav">
+      <a class="prev" href="s15-hooks-and-tracking.html">&nbsp; §15 Hooks &amp; tracking</a>
+      <span class="spacer"></span>
+      <a class="up" href="index.html">All sections</a>
+      <span class="spacer"></span>
+      <a class="next" href="s17-roadmap.html">§17 · Roadmap &nbsp;</a>
+    </nav>
+
+  </main>
+</div>
+
+</body>
+</html>
