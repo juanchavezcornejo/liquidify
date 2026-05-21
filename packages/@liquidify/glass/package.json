@@ -1,7 +1,7 @@
 {
   "name": "@liquidify/glass",
   "version": "0.0.0",
-  "private": false,
+  "private": true,
   "type": "module",
   "description": "Four-layer Liquid Glass engine for @liquidify/react — SVG filters, backdrop blur, gradient compositor, and tier negotiation",
   "exports": {

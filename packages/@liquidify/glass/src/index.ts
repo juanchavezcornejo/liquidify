@@ -34,4 +34,4 @@
  * @see §04 — Glass engine architecture (bible)
  */
 
-export const _engine = null as Record<string, unknown> | null;
+export const engine = null as Record<string, unknown> | null;
