@@ -1,0 +1,30 @@
+§01 
+## Masthead & orientation.
+This is the canonical reference for the project. It is built around three locked decisions (ADR-0001/0002/0003) and the rule that every fact lives in exactly one of three durable sources. The structure, vocabulary, and operating philosophy stated here are the project's stable baseline. 
+### The three durable sources of truth 
+Every fact about the project lives in exactly one of three places. If a fact lives in two of them, they will drift, and reconciliation costs more than the duplication saved. The project's discipline enforces this rule throughout. 
+
+| Source | Owns | Format · enforcement |
+| --- | --- | --- |
+| Code | What the library is and does. TSDoc on entry points, spec.md per component, the deterministic checkers under scripts/checks/, the design tokens. | TypeScript · Python · Style Dictionary JSON. Behaviour is enforced mechanically by the git-hook stack (§15). |
+| Notion | What work is happening, what is planned, what is done. Every user story identified as LQ-\d{3}. | Kanban board accessed by agents via the Notion MCP connector. The repository carries the identifier as a backlink — never the title, status, or assignee. |
+| ADRs | Why a non-obvious decision was made. Append-only history. | Minimal markdown under docs/adr/. Three records are locked: 0001 (hook architecture), 0002 (coverage floors), 0003 (CSS units & tokens). |
+
+### The locked decisions 
+The project's discipline rests on four clusters of decisions: 
+
+| Cluster | Sections | What it locks |
+| --- | --- | --- |
+| Hook architecture | §02 · §15 | Enforcement is agent-agnostic, Python-based, and git-hook-first. Locked under ADR-0001. Three stages: pre-commit, commit-msg, pre-push. A single orchestrator dispatches to per-rule checkers. |
+| Coverage discipline | §12 | Component floors are 100% line + 85% branch. Glass engine is 100% line + 90% branch. The mutation probe is hook-enforced via a commit-message trailer. Locked under ADR-0002. |
+| Unit & token policy | §04 · §13 | rem is the primary CSS unit. Raw values (px, em, pt, hex, rgb, hsl, oklch), inline style attributes, and Tailwind utility classes are denied in packages/*/src/**. Style Dictionary is the only source of numerical values. Locked under ADR-0003. |
+| Doc-as-code | §07 · §08 · §13 · §15 · §19 · §21 · §23 | No per-directory README contract. .claude/skills/ holds three entries; there is no .claude/rules/. TSDoc on package entry points is load-bearing. Project tracking lives in Notion, per the sub-section under §15. |
+
+### How to use this document 
+The bible is delivered as one section per HTML file. This is intentional: regenerating sections from memory invites silent drift, and the bible itself warns against this in §11 and §22. The twenty-three sections together form the full canonical reference. 
+  * **Casual read.** Start at [the index](<index.md>) and follow the sections in order.
+  * **Looking for a specific rule.** Use the index card grid; cards carry tags for ADR-locked sections.
+  * **Building the assembled PDF.** Concatenate `s01` through `s23` and print to PDF from a browser. The shared stylesheet renders consistently.
+
+> **ADR** — ADR pointersBible · normative — Every section governed by an ADR is stamped with it. ADRs live at docs/adr/0001-hook-architecture.md, docs/adr/0002-coverage-floors.md, and docs/adr/0003-css-units-and-tokens.md. When this bible and an ADR disagree, the ADR wins— and that is itself an amendment per §22.
+> Code is the single source of truth for behaviour. Notion is the single source of truth for progress. ADRs record the why. Everything else is overhead. · Bible · operating principle
