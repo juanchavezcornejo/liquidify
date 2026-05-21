@@ -1,0 +1,24 @@
+{
+  "name": "@liquidify/react",
+  "version": "0.0.0",
+  "private": false,
+  "type": "module",
+  "description": "React component library rendering Apple's Liquid Glass material with SwiftUI-grade fidelity",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "build": "echo 'React build not yet wired — see LQ-401'",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.1.0",
+    "typescript": "^5.7.0",
+    "vitest": "^3.1.0"
+  }
+}
