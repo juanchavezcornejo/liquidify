@@ -1,4 +1,4 @@
-import { defineConfig } from "vitepress";
+import { defineConfig } from "vitepress"
 
 export default defineConfig({
   title: "@liquidify/react",
@@ -9,4 +9,4 @@ export default defineConfig({
     nav: [],
     sidebar: [],
   },
-});
+})

@@ -13,6 +13,7 @@
     "check": "python3 scripts/check.py"
   },
   "devDependencies": {
+    "@biomejs/biome": "2.4.15",
     "turbo": "^2.9.14"
   }
 }

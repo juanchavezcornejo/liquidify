@@ -49,7 +49,7 @@ def run_stage(stage: str, strict: bool = False) -> int:
         if stage not in cls.stages:
             continue
         checker_files = changed if not getattr(cls, "full_tree", False) else []
-        checker = cls(changed_files=checker_files)
+        checker = cls(changed_files=checker_files, stage=stage)
 
         try:
             result = checker.run()
