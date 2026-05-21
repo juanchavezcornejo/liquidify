@@ -8,7 +8,9 @@
   "scripts": {
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
-    "build": "turbo run build"
+    "build": "turbo run build",
+    "setup": "sh scripts/bootstrap.sh",
+    "check": "python3 scripts/check.py"
   },
   "devDependencies": {
     "turbo": "^2.9.14"
