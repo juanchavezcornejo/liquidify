@@ -83,6 +83,15 @@ importers:
         specifier: ^3.1.0
         version: 3.2.4
 
+  packages/@liquidify/tokens:
+    devDependencies:
+      typescript:
+        specifier: ^5.7.0
+        version: 5.9.3
+      vitest:
+        specifier: ^3.1.0
+        version: 3.2.4
+
 packages:
 
   '@algolia/abtesting@1.18.1':

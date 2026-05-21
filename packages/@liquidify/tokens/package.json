@@ -1,0 +1,19 @@
+{
+  "name": "@liquidify/tokens",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Design tokens for @liquidify/react — Style Dictionary single source of truth, rem-primary unit policy (ADR-0003)",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "build": "echo 'Tokens build not yet wired — see LQ-301'",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.0",
+    "vitest": "^3.1.0"
+  }
+}
