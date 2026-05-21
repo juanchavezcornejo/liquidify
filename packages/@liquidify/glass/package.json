@@ -1,0 +1,19 @@
+{
+  "name": "@liquidify/glass",
+  "version": "0.0.0",
+  "private": false,
+  "type": "module",
+  "description": "Four-layer Liquid Glass engine for @liquidify/react — SVG filters, backdrop blur, gradient compositor, and tier negotiation",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "build": "echo 'Glass engine build not yet wired — see LQ-401'",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.0",
+    "vitest": "^3.1.0"
+  }
+}
