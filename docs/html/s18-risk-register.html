@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>§18 · Risk register · Bible v0.1.0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..900,0..100,0..1&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<div class="shell">
+
+  <aside class="toc">
+    <div class="toc-head">Bible · sections</div>
+    <nav>
+      <ol>
+        <li><a href="s01-masthead.html"><span>Masthead</span></a></li>
+        <li><a href="s02-pillars.html"><span>The four pillars</span></a></li>
+        <li><a href="s03-naming.html"><span>Naming &amp; identity</span></a></li>
+        <li><a href="s04-glass-engine.html"><span>Glass engine</span></a></li>
+        <li><a href="s05-platform-variants.html"><span>Platform variants</span></a></li>
+        <li><a href="s06-api-design.html"><span>API design</span></a></li>
+        <li><a href="s07-repo-structure.html"><span>Repository structure</span></a></li>
+        <li><a href="s08-claude-dir.html"><span>The .claude directory</span></a></li>
+        <li><a href="s09-model-routing.html"><span>Model routing</span></a></li>
+        <li><a href="s10-pipeline.html"><span>Vertical sprint pipeline</span></a></li>
+        <li><a href="s11-spec.html"><span>Spec as source of truth</span></a></li>
+        <li><a href="s12-testing.html"><span>Testing discipline</span></a></li>
+        <li><a href="s13-docs-as-code.html"><span>Documentation as code</span></a></li>
+        <li><a href="s14-token-economy.html"><span>Token economy</span></a></li>
+        <li><a href="s15-hooks-and-tracking.html"><span>Hooks &amp; tracking</span></a></li>
+        <li><a href="s16-multidev.html"><span>Multi-developer workflow</span></a></li>
+        <li><a href="s17-roadmap.html"><span>Roadmap &amp; sprints</span></a></li>
+        <li><a href="s18-risk-register.html"><span>Risk register</span></a></li>
+        <li><a href="s19-adrs.html"><span>Open decisions / ADRs</span></a></li>
+        <li><a href="s20-out-of-scope.html"><span>Out of scope</span></a></li>
+        <li><a href="s21-bootstrap.html"><span>Bootstrap checklist</span></a></li>
+        <li><a href="s22-amendment.html"><span>Amendment protocol</span></a></li>
+        <li><a href="s23-glossary.html"><span>Glossary</span></a></li>
+      </ol>
+    </nav>
+    <div class="toc-foot">
+      <strong>Liquidify Bible</strong>
+      Twenty-three sections defining
+      <code>@liquidify/react</code>.
+    </div>
+  </aside>
+
+  <main>
+
+    <section class="bible-section" id="s18">
+      <div class="sec-num"><span class="roman">§18</span></div>
+      <h2>Risk register.</h2>
+      <p class="lead">
+        Twenty-one risks. Likelihood and blast-radius are scored independently
+        because mitigation strategy depends on which axis is dominant: high-likelihood low-blast
+        risks get cheap automated guards; low-likelihood high-blast risks get runbooks and
+        explicit drills. The register is reviewed at every sprint retro; risks that have
+        materialised graduate to ADRs.
+      </p>
+
+      <h3 id="s18-table">The register <a href="#s18-table" class="anchor">§</a></h3>
+      <table class="dense risk-table">
+        <thead>
+          <tr>
+            <th style="width:5%">ID</th>
+            <th style="width:22%">Risk</th>
+            <th style="width:9%">Likelihood</th>
+            <th style="width:9%">Blast</th>
+            <th style="width:55%">Mitigation · owner · review trigger</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="risk-id">R01</span></td>
+            <td><strong>Apple HIG / Liquid Glass scraping ToS</strong>. The library's
+              fidelity target derives from observation of Apple's published material;
+              automated scraping risks ToS conflict.</td>
+            <td><span class="risk-cell l-med">med</span></td>
+            <td><span class="risk-cell b-high">high</span></td>
+            <td>Fetches happen via <code>doc-fetcher</code> agent at low
+              QPS, results cached in <code>docs/</code>, never re-fetched without cause. No
+              redistribution of Apple-owned content. ADR-pending · 0017 captures the legal
+              review. Trigger: any Apple-side change in ToS or robots.txt.</td>
+          </tr>
+          <tr>
+            <td><span class="risk-id">R02</span></td>
+            <td><strong>"Liquid Glass" trademark exposure</strong>. The library name is
+              ours; the technique name "Liquid Glass" is plausibly Apple-proprietary in
+              relevant marketing contexts.</td>
+            <td><span class="risk-cell l-med">med</span></td>
+            <td><span class="risk-cell b-high">high</span></td>
+            <td>Package name <code>@liquidify/react</code> (verb form, owned).
+              Public docs use "Liquid Glass-style refraction" as descriptive language only,
+              never as branding. ADR-pending · 0018. Trigger: counsel review at v1.0.</td>
+          </tr>
+          <tr>
+            <td><span class="risk-id">R03</span></td>
+            <td><strong>WebKit-only test floor</strong>. Playwright runs Safari engine on
+              every PR; Chromium and Firefox are sampled only at sprint boundaries.</td>
+            <td><span class="risk-cell l-high">high</span></td>
+            <td><span class="risk-cell b-med">med</span></td>
+            <td>Conscious tradeoff: WebKit's <code>backdrop-filter</code> is the
+              flakiest engine, so it is the gating one. Chromium-stable + Firefox-stable run
+              nightly on a separate workflow. Trigger: a Sev-1 bug shipped that would have
+              been caught only on Chromium → re-evaluate.</td>
+          </tr>
+          <tr>
+            <td><span class="risk-id">R04</span></td>
+            <td><strong>SwiftUI parity calibration drift</strong>. "Indistinguishable from
+              SwiftUI" is judgement-calibrated; the calibration shifts as memory of the
+              reference fades.</td>
+            <td><span class="risk-cell l-high">high</span></td>
+            <td><span class="risk-cell b-med">med</span></td>
+            <td>Goldens are pinned screenshots, not memories. Visual reviewer
+              compares against the committed reference, not against re-rendering Figma.
+              Reference set refreshes are explicit ADRs. Trigger: a sprint retro where the
+              team disagrees about whether a snapshot is "right."</td>
+          </tr>
+          <tr>
+            <td><span class="risk-id">R05</span></td>
+            <td><strong>WebGL bundle-size cost</strong>. The opt-in WebGL refraction layer
+              (§04 L4) ships as a separate chunk but its presence in the docs site can drag
+              perceived bundle weight into "this is a heavy library" territory.</td>
+            <td><span class="risk-cell l-high">high</span></td>
+            <td><span class="risk-cell b-med">med</span></td>
+            <td>Code-split with dynamic <code>import()</code>; baseline bundle is
+              CSS-filter-only. <code>size-limit</code> enforces ≤ 18KB gz baseline + ≤ 22KB
+              gz on the WebGL chunk. Owner: glass-engine. Trigger: any spec change that
+              touches L4.</td>
+          </tr>
+          <tr>
+            <td><span class="risk-id">R06</span></td>
+            <td><strong>SSR mount friction with <code>&lt;GlassRoot&gt;</code></strong>. The
+              global SVG filter mount needs to live in the document root; consumers using
+              Next.js App Router, Remix, or Astro have different rendering ceremonies.</td>
+            <td><span class="risk-cell l-high">high</span></td>
+            <td><span class="risk-cell b-high">high</span></td>
+            <td>Adapters for the three top frameworks ship as <code>@liquidify/react/next</code>,
+              <code>/remix</code>, <code>/astro</code> sub-paths. Documentation includes a
+              "framework integration" page. Owner: glass-engine + docs. Trigger: any
+              consumer issue tagged "ssr-mount."</td>
+          </tr>
+          <tr>
+            <td><span class="risk-id">R07</span></td>
+            <td><strong>WebKit <code>backdrop-filter</code> stacking-context bugs</strong>.
+              Known regressions in Safari 17.x with <code>filter</code> + <code>backdrop-filter</code>
+              + transform create un-fixable visual artefacts.</td>
+            <td><span class="risk-cell l-med">med</span></td>
+            <td><span class="risk-cell b-high">high</span></td>
+            <td>Detected via the <code>visual-reviewer</code> agent against
+              stable goldens. We document known-bad versions in the README; we do not work
+              around them in code (workarounds compound). Owner: glass-engine. Trigger:
+              every Safari minor.</td>
+          </tr>
+          <tr>
+            <td><span class="risk-id">R08</span></td>
+            <td><strong>Style Dictionary lock-in</strong>. The token system depends on
+              Style Dictionary's current build pipeline; a major-version migration is
+              expensive.</td>
+            <td><span class="risk-cell l-low">low</span></td>
+            <td><span class="risk-cell b-med">med</span></td>
+            <td>Tokens are authored in a tool-agnostic JSON shape; only the build step is
+              SD-specific. A swap is feasible. Owner: tokens package. Trigger: SD v5
+              announcement or comparable migration cost &gt; one sprint.</td>
+          </tr>
+          <tr>
+            <td><span class="risk-id">R09</span></td>
+            <td><strong>peerDependencies drift</strong>. <code>react</code>,
+              <code>react-dom</code>, and the framework-adapter peers can fall behind real-world
+              usage if not actively maintained.</td>
+            <td><span class="risk-cell l-med">med</span></td>
+            <td><span class="risk-cell b-med">med</span></td>
+            <td>Range syntax: <code>"react": "^19.0.0 || ^20.0.0"</code> form. Renovate bot
+              opens PRs at every minor; <code>codex-plugin-cc</code> reviews the diff.
+              Owner: react package. Trigger: React major release cadence.</td>
+          </tr>
+          <tr>
+            <td><span class="risk-id">R10</span></td>
+            <td><strong>Dual ESM + CJS output drift</strong>. tsup emits both;
+              consumer bundlers occasionally pick the wrong one (the "dual package hazard").</td>
+            <td><span class="risk-cell l-med">med</span></td>
+            <td><span class="risk-cell b-med">med</span></td>
+            <td><code>exports</code> field in <code>package.json</code> is the source of truth;
+              <code>publint</code> runs in CI. Owner: build pipeline. Trigger: any consumer
+              report of a wrong-format import.</td>
+          </tr>
+          <tr>
+            <td><span class="risk-id">R11</span></td>
+            <td><strong>Storybook ↔ Vitepress drift</strong>. Stories and Vitepress code
+              examples can diverge — the same prop combination presented in the playground
+              may not match the docs.</td>
+            <td><span class="risk-cell l-high">high</span></td>
+            <td><span class="risk-cell b-low">low</span></td>
+            <td>Single source: stories are imported by Vitepress via a thin loader; the
+              docs page rendering is the story. Owner: docs site. Trigger: any PR where
+              docs and stories appear to disagree.</td>
+          </tr>
+          <tr>
+            <td><span class="risk-id">R12</span></td>
+            <td><strong>Subagent context cost</strong>. Each subagent invocation has a
+              start-up tax (system prompt + skills); careless parallelisation amplifies it.</td>
+            <td><span class="risk-cell l-high">high</span></td>
+            <td><span class="risk-cell b-med">med</span></td>
+            <td>Three-subagent parallelism cap (§14). Subagent system prompts kept short
+              (&lt; 60 lines target). <code>ccusage</code> weekly report flags subagents
+              whose mean turn cost exceeds 20K tokens. Trigger: weekly report anomaly.</td>
+          </tr>
+          <tr>
+            <td><span class="risk-id">R13</span></td>
+            <td><strong>Spec drift between sessions</strong>. A spec authored in one session
+              and refined in another can accumulate inconsistencies the validator does not
+              catch.</td>
+            <td><span class="risk-cell l-high">high</span></td>
+            <td><span class="risk-cell b-high">high</span></td>
+            <td>Locked specs are immutable except via §11.5 amendment protocol. Hash check
+              on <code>spec_locked.json</code> at every CI run. Sprint-freeze rule
+              (hook-enforced). Owner: every spec author. Trigger: any spec amendment that
+              isn't accompanied by an ADR.</td>
+          </tr>
+          <tr>
+            <td><span class="risk-id">R14</span></td>
+            <td><strong>Calibration subjectivity</strong>. "Pixel-diff &lt; 1.5%" is
+              objective; "this glass looks right" is not.</td>
+            <td><span class="risk-cell l-high">high</span></td>
+            <td><span class="risk-cell b-med">med</span></td>
+            <td>Goldens are the ground truth. Subjective override requires two reviewer
+              sign-offs. Calibration set is reviewed at sprint retros. Owner: visual
+              reviewer + spec author. Trigger: more than two PRs in a sprint where reviewers
+              disagree about a snapshot.</td>
+          </tr>
+          <tr>
+            <td><span class="risk-id">R15</span></td>
+            <td><strong>React 20 / new compiler</strong>. The React Compiler and React 20's
+              concurrent-mode shifts will land during this project's lifetime.</td>
+            <td><span class="risk-cell l-med">med</span></td>
+            <td><span class="risk-cell b-high">high</span></td>
+            <td>Library refrains from manual <code>useMemo</code>/<code>useCallback</code> and
+              relies on the compiler where present; falls back gracefully where not. ADR-0019
+              tracks the compiler-on / compiler-off matrix. Owner: react package. Trigger:
+              React Compiler GA, React 20 RC.</td>
+          </tr>
+          <tr>
+            <td><span class="risk-id">R16</span></td>
+            <td><strong>RSC boundary surprises</strong>. Glass components with WebGL or
+              imperative DOM access cannot be Server Components.</td>
+            <td><span class="risk-cell l-high">high</span></td>
+            <td><span class="risk-cell b-med">med</span></td>
+            <td>Every component file declares <code>"use client"</code> at the top by default.
+              ADR-pending · 0020 evaluates whether L1–L3-only variants can be RSC-safe (they
+              should be, since they're CSS + SVG). Owner: react package. Trigger: any
+              consumer issue on Next.js App Router.</td>
+          </tr>
+          <tr>
+            <td><span class="risk-id">R17</span></td>
+            <td><strong>Container-queries forbidden in low-end paths</strong>. We use them
+              for adaptive sizing; very old WebViews (in-app browsers) lack support.</td>
+            <td><span class="risk-cell l-low">low</span></td>
+            <td><span class="risk-cell b-low">low</span></td>
+            <td>Documented browser floor (Safari 17, Chrome 105, Firefox 110). In-app
+              WebViews older than that are explicitly out of scope; consumers handle
+              detection. Owner: docs. Trigger: floor revision.</td>
+          </tr>
+          <tr>
+            <td><span class="risk-id">R18</span></td>
+            <td><strong><code>backdrop-filter</code> on weak GPUs</strong>. The L1+L2
+              compose with refraction is GPU-bound; mid-tier mobile devices stutter.</td>
+            <td><span class="risk-cell l-med">med</span></td>
+            <td><span class="risk-cell b-med">med</span></td>
+            <td><code>prefers-reduced-transparency</code> + a <code>--lq-fidelity</code>
+              consumer escape hatch (drops L1) at the <code>&lt;GlassRoot&gt;</code> level.
+              Performance budget enforced (§12). Owner: glass-engine. Trigger: any
+              perf-budget regression.</td>
+          </tr>
+          <tr>
+            <td><span class="risk-id">R19</span></td>
+            <td><strong>Contrast-on-glass accessibility</strong>. Glass surfaces over
+              variable content cannot guarantee WCAG contrast for foreground text.</td>
+            <td><span class="risk-cell l-high">high</span></td>
+            <td><span class="risk-cell b-high">high</span></td>
+            <td>Per-platform <code>contrast-floor</code> token (§04). Visual reviewer runs
+              contrast check against the four background scenarios. Components that fail are
+              required to ship a "solid" variant. Owner: spec author + visual reviewer.
+              Trigger: any a11y audit finding on contrast.</td>
+          </tr>
+          <tr>
+            <td><span class="risk-id">R20</span></td>
+            <td><strong><code>.claude/</code> governance unbounded growth</strong>. Without
+              a pruning ritual, skills, agents, and slash commands accumulate.</td>
+            <td><span class="risk-cell l-high">high</span></td>
+            <td><span class="risk-cell b-med">med</span></td>
+            <td>Quarterly <code>.claude/</code> review. Skills and agents not invoked in 90
+              days are flagged for deletion in an ADR. Owner: every team member. Trigger:
+              quarterly cron.</td>
+          </tr>
+          <tr>
+            <td><span class="risk-id">R21</span></td>
+            <td><strong>Model not a stable contract</strong>. Claude (and any LLM) is not
+              versioned the way an SDK is; same prompts can produce different outputs across
+              point releases.</td>
+            <td><span class="risk-cell l-high">high</span></td>
+            <td><span class="risk-cell b-high">high</span></td>
+            <td>Pin model major.minor in subagent definitions (§16). Visual snapshot suite
+              + spec-validator + adversarial review form a triangulating safety net — no
+              single layer is the contract. ADR-required for any model rotation. Owner:
+              every team member. Trigger: any Anthropic model announcement.</td>
+          </tr>
+          <tr>
+            <td><span class="risk-id">R22</span></td>
+            <td><strong>Tier-mismatch silent degradation</strong>. Consumer requests cinematic, the
+              engine downgrades to dynamic, the consumer never knows. The visual outcome is
+              "fine but not what was intended." Worst case: a brand-critical hero surface
+              shipped expecting cinematic ends up dynamic on most devices.</td>
+            <td><span class="risk-cell l-high">high</span></td>
+            <td><span class="risk-cell b-med">med</span></td>
+            <td>The <code>resolveTier()</code> result is observable: the
+              <code>useGlass()</code> hook returns it, components surface it via a
+              <code>data-glass-tier</code> attribute, and a development-mode warning fires
+              once per consumer when downgrade happens for a non-obvious reason
+              (perf-probe failure rather than reduced-motion preference). Owner:
+              <code>@liquidify/glass</code>. Trigger: any consumer report of "the glass
+              looks plain."</td>
+          </tr>
+          <tr>
+            <td><span class="risk-id">R23</span></td>
+            <td><strong><code>OffscreenCanvas</code> historical Safari volatility</strong>. Safari 16.3 and earlier had no
+              <code>OffscreenCanvas</code> at all; 16.4 shipped it; some 17.x patch
+              releases regressed transferable behaviour briefly. The library cannot assume
+              "Safari supports OffscreenCanvas" without a feature-detect.</td>
+            <td><span class="risk-cell l-med">med</span></td>
+            <td><span class="risk-cell b-med">med</span></td>
+            <td><code>resolveTier()</code> calls <code>typeof OffscreenCanvas !== "undefined"
+              &amp;&amp; "transferControlToOffscreen" in HTMLCanvasElement.prototype</code> —
+              not just the constructor presence. A regression in any future Safari version
+              degrades cinematic to dynamic silently rather than throwing. Owner: glass
+              engine. Trigger: any Safari minor.</td>
+          </tr>
+          <tr>
+            <td><span class="risk-id">R24</span></td>
+            <td><strong>GGX shader maintenance burden</strong>. WebGL shaders are a category
+              of code most front-end engineers don't read fluently; bus-factor risk is real.
+              A subtle bug in the GGX implementation is easy to miss and hard to debug.</td>
+            <td><span class="risk-cell l-med">med</span></td>
+            <td><span class="risk-cell b-high">high</span></td>
+            <td>The shader source is treated as a load-bearing artefact (§04.7): it is
+              accompanied by a reference image golden, a perf budget snapshot, and an
+              explanatory README in <code>@liquidify/glass/webgl/</code>. Cross-model
+              adversarial review is mandatory for shader edits, not optional. The runbook
+              <code>docs/runbooks/ggx-debug.md</code> exists and is rehearsed once per
+              quarter. Owner: glass engine. Trigger: any visual regression involving
+              specular.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="callout">
+        <div class="label">Reading the heatmap</div>
+        <p>Risks with <span class="risk-cell l-high">high</span> likelihood × <span class="risk-cell b-high">high</span> blast
+        (R06, R13, R19, R21) plus the high-blast risk R24 are the ones
+        that get explicit drills, not just mitigations. Each has a runbook in
+        <code>docs/runbooks/</code>; each is rehearsed at the sprint-zero retro. The
+        remaining risks are passive — a guard exists, a mitigation is documented, a
+        trigger is named, but no one rehearses them.</p>
+      </div>
+    </section>
+
+    <nav class="section-nav">
+      <a class="prev" href="s17-roadmap.html">&nbsp; §17 Roadmap</a>
+      <span class="spacer"></span>
+      <a class="up" href="index.html">All sections</a>
+      <span class="spacer"></span>
+      <a class="next" href="s19-adrs.html">§19 · ADRs &nbsp;</a>
+    </nav>
+
+  </main>
+</div>
+
+</body>
+</html>

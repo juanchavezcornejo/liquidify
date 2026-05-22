@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>§01 · Masthead · Bible v0.1.0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..900,0..100,0..1&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<div class="shell">
+
+  <aside class="toc">
+    <div class="toc-head">Bible · sections</div>
+    <nav>
+      <ol>
+        <li><a href="s01-masthead.html"><span>Masthead</span></a></li>
+        <li><a href="s02-pillars.html"><span>The four pillars</span></a></li>
+        <li><a href="s03-naming.html"><span>Naming &amp; identity</span></a></li>
+        <li><a href="s04-glass-engine.html"><span>Glass engine</span></a></li>
+        <li><a href="s05-platform-variants.html"><span>Platform variants</span></a></li>
+        <li><a href="s06-api-design.html"><span>API design</span></a></li>
+        <li><a href="s07-repo-structure.html"><span>Repository structure</span></a></li>
+        <li><a href="s08-claude-dir.html"><span>The .claude directory</span></a></li>
+        <li><a href="s09-model-routing.html"><span>Model routing</span></a></li>
+        <li><a href="s10-pipeline.html"><span>Vertical sprint pipeline</span></a></li>
+        <li><a href="s11-spec.html"><span>Spec as source of truth</span></a></li>
+        <li><a href="s12-testing.html"><span>Testing discipline</span></a></li>
+        <li><a href="s13-docs-as-code.html"><span>Documentation as code</span></a></li>
+        <li><a href="s14-token-economy.html"><span>Token economy</span></a></li>
+        <li><a href="s15-hooks-and-tracking.html"><span>Hooks &amp; tracking</span></a></li>
+        <li><a href="s16-multidev.html"><span>Multi-developer workflow</span></a></li>
+        <li><a href="s17-roadmap.html"><span>Roadmap &amp; sprints</span></a></li>
+        <li><a href="s18-risk-register.html"><span>Risk register</span></a></li>
+        <li><a href="s19-adrs.html"><span>Open decisions / ADRs</span></a></li>
+        <li><a href="s20-out-of-scope.html"><span>Out of scope</span></a></li>
+        <li><a href="s21-bootstrap.html"><span>Bootstrap checklist</span></a></li>
+        <li><a href="s22-amendment.html"><span>Amendment protocol</span></a></li>
+        <li><a href="s23-glossary.html"><span>Glossary</span></a></li>
+      </ol>
+    </nav>
+    <div class="toc-foot">
+      <strong>Liquidify Bible</strong>
+      Twenty-three sections defining
+      <code>@liquidify/react</code>.
+    </div>
+  </aside>
+
+  <main>
+
+    <header class="masthead">
+      <div class="stamp-row">
+        <span class="stamp canonical"><span class="dot"></span> Canonical · v0.1.0</span>
+        <span class="stamp"><span class="dot"></span> May 2026</span>
+        <span class="stamp adr"><span class="dot"></span> ADR-0001 · 0002 · 0003</span>
+        <span class="stamp"><span class="dot"></span> Solo developer · agent operators</span>
+      </div>
+
+      <h1 class="title"><em>@liquidify</em><span class="slash">/</span>react</h1>
+
+      <p class="subtitle">
+        The <b>canonical reference</b> for a React component library that renders Apple's
+        <em>Liquid Glass</em> material with SwiftUI-grade fidelity — built around
+        three locked decisions: agent-agnostic enforcement, coverage discipline,
+        and a strict CSS-unit and token policy.
+      </p>
+    </header>
+
+    <section class="bible-section" id="s01">
+      <div class="sec-num">
+        <span class="roman">§01</span>
+      </div>
+      <h2>Masthead &amp; orientation.</h2>
+
+      <p class="lead">
+        This is the canonical reference for the project. It is built around three
+        locked decisions (ADR-0001/0002/0003) and the rule that every fact lives in
+        exactly one of three durable sources. The structure, vocabulary, and operating
+        philosophy stated here are the project's stable baseline.
+      </p>
+
+      <h3 id="s01-three-sources">The three durable sources of truth
+        <a href="#s01-three-sources" class="anchor">§</a></h3>
+
+      <p>
+        Every fact about the project lives in exactly one of three places. If a fact
+        lives in two of them, they will drift, and reconciliation costs more than the
+        duplication saved. The project's discipline enforces this rule throughout.
+      </p>
+
+      <table class="dense">
+        <thead>
+          <tr>
+            <th style="width:16%">Source</th>
+            <th style="width:34%">Owns</th>
+            <th style="width:50%">Format · enforcement</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Code</strong></td>
+            <td>What the library <em>is</em> and <em>does</em>. TSDoc on entry points,
+              <code>spec.md</code> per component, the deterministic checkers under
+              <code>scripts/checks/</code>, the design tokens.</td>
+            <td>TypeScript · Python · Style Dictionary JSON. Behaviour is enforced
+              mechanically by the git-hook stack (§15).</td>
+          </tr>
+          <tr>
+            <td><strong>Notion</strong></td>
+            <td>What work is happening, what is planned, what is done. Every user story
+              identified as <code>LQ-\d{3}</code>.</td>
+            <td>Kanban board accessed by agents via the Notion MCP connector. The
+              repository carries the identifier as a backlink — never the title, status,
+              or assignee.</td>
+          </tr>
+          <tr>
+            <td><strong>ADRs</strong></td>
+            <td><em>Why</em> a non-obvious decision was made. Append-only history.</td>
+            <td>Minimal markdown under <code>docs/adr/</code>. Three records are
+              locked: 0001 (hook architecture), 0002 (coverage floors), 0003 (CSS
+              units &amp; tokens).</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3 id="s01-changes">The locked decisions
+        <a href="#s01-changes" class="anchor">§</a></h3>
+
+      <p>
+        The project's discipline rests on four clusters of decisions:
+      </p>
+
+      <table class="dense">
+        <thead>
+          <tr>
+            <th style="width:24%">Cluster</th>
+            <th style="width:14%">Sections</th>
+            <th style="width:62%">What it locks</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Hook architecture</strong></td>
+            <td>§02 · §15</td>
+            <td>Enforcement is agent-agnostic, Python-based, and git-hook-first.
+              Locked under ADR-0001. Three stages: <code>pre-commit</code>,
+              <code>commit-msg</code>, <code>pre-push</code>. A single orchestrator
+              dispatches to per-rule checkers.</td>
+          </tr>
+          <tr>
+            <td><strong>Coverage discipline</strong></td>
+            <td>§12</td>
+            <td>Component floors are 100% line + 85% branch. Glass engine is 100% line
+              + 90% branch. The mutation probe is hook-enforced via a commit-message
+              trailer. Locked under ADR-0002.</td>
+          </tr>
+          <tr>
+            <td><strong>Unit &amp; token policy</strong></td>
+            <td>§04 · §13</td>
+            <td><code>rem</code> is the primary CSS unit. Raw values (<code>px</code>,
+              <code>em</code>, <code>pt</code>, hex, rgb, hsl, oklch), inline
+              <code>style</code> attributes, and Tailwind utility classes are denied in
+              <code>packages/*/src/**</code>. Style Dictionary is the only source of
+              numerical values. Locked under ADR-0003.</td>
+          </tr>
+          <tr>
+            <td><strong>Doc-as-code</strong></td>
+            <td>§07 · §08 · §13 · §15 · §19 · §21 · §23</td>
+            <td>No per-directory README contract. <code>.claude/skills/</code> holds
+              three entries; there is no <code>.claude/rules/</code>. TSDoc on package
+              entry points is load-bearing. Project tracking lives in Notion, per the
+              sub-section under §15.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3 id="s01-using">How to use this document
+        <a href="#s01-using" class="anchor">§</a></h3>
+
+      <p>
+        The bible is delivered as one section per HTML file. This is intentional:
+        regenerating sections from memory invites silent drift, and the bible itself
+        warns against this in §11 and §22. The twenty-three sections together form the
+        full canonical reference.
+      </p>
+
+      <ul>
+        <li><strong>Casual read.</strong> Start at <a href="index.html">the index</a>
+          and follow the sections in order.</li>
+        <li><strong>Looking for a specific rule.</strong> Use the index card grid; cards
+          carry tags for ADR-locked sections.</li>
+        <li><strong>Building the assembled PDF.</strong> Concatenate <code>s01</code>
+          through <code>s23</code> and print to PDF from a browser. The shared
+          stylesheet renders consistently.</li>
+      </ul>
+
+      <div class="callout adr">
+        <div class="label">ADR pointers <span class="src">Bible · normative</span></div>
+        <p>
+          Every section governed by an ADR is stamped with it. ADRs live at
+          <code>docs/adr/0001-hook-architecture.md</code>,
+          <code>docs/adr/0002-coverage-floors.md</code>, and
+          <code>docs/adr/0003-css-units-and-tokens.md</code>. When this bible and an
+          ADR disagree, the ADR wins — and that is itself an amendment per §22.
+        </p>
+      </div>
+
+      <blockquote class="pull">
+        Code is the single source of truth for behaviour. Notion is the single source of
+        truth for progress. ADRs record the why. Everything else is overhead.
+        <cite>Bible · operating principle</cite>
+      </blockquote>
+    </section>
+
+    <nav class="section-nav">
+      <a class="prev" href="index.html">&nbsp; Index</a>
+      <span class="spacer"></span>
+      <a class="up" href="index.html">All sections</a>
+      <span class="spacer"></span>
+      <a class="next" href="s02-pillars.html">§02 · Pillars &nbsp;</a>
+    </nav>
+
+  </main>
+</div>
+
+</body>
+</html>

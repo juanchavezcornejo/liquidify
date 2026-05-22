@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>§11 · Spec as source of truth · Bible v0.1.0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..900,0..100,0..1&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<div class="shell">
+
+  <aside class="toc">
+    <div class="toc-head">Bible · sections</div>
+    <nav>
+      <ol>
+        <li><a href="s01-masthead.html"><span>Masthead</span></a></li>
+        <li><a href="s02-pillars.html"><span>The four pillars</span></a></li>
+        <li><a href="s03-naming.html"><span>Naming &amp; identity</span></a></li>
+        <li><a href="s04-glass-engine.html"><span>Glass engine</span></a></li>
+        <li><a href="s05-platform-variants.html"><span>Platform variants</span></a></li>
+        <li><a href="s06-api-design.html"><span>API design</span></a></li>
+        <li><a href="s07-repo-structure.html"><span>Repository structure</span></a></li>
+        <li><a href="s08-claude-dir.html"><span>The .claude directory</span></a></li>
+        <li><a href="s09-model-routing.html"><span>Model routing</span></a></li>
+        <li><a href="s10-pipeline.html"><span>Vertical sprint pipeline</span></a></li>
+        <li><a href="s11-spec.html"><span>Spec as source of truth</span></a></li>
+        <li><a href="s12-testing.html"><span>Testing discipline</span></a></li>
+        <li><a href="s13-docs-as-code.html"><span>Documentation as code</span></a></li>
+        <li><a href="s14-token-economy.html"><span>Token economy</span></a></li>
+        <li><a href="s15-hooks-and-tracking.html"><span>Hooks &amp; tracking</span></a></li>
+        <li><a href="s16-multidev.html"><span>Multi-developer workflow</span></a></li>
+        <li><a href="s17-roadmap.html"><span>Roadmap &amp; sprints</span></a></li>
+        <li><a href="s18-risk-register.html"><span>Risk register</span></a></li>
+        <li><a href="s19-adrs.html"><span>Open decisions / ADRs</span></a></li>
+        <li><a href="s20-out-of-scope.html"><span>Out of scope</span></a></li>
+        <li><a href="s21-bootstrap.html"><span>Bootstrap checklist</span></a></li>
+        <li><a href="s22-amendment.html"><span>Amendment protocol</span></a></li>
+        <li><a href="s23-glossary.html"><span>Glossary</span></a></li>
+      </ol>
+    </nav>
+    <div class="toc-foot">
+      <strong>Liquidify Bible</strong>
+      Twenty-three sections defining
+      <code>@liquidify/react</code>.
+    </div>
+  </aside>
+
+  <main>
+
+    <section class="bible-section" id="s11">
+      <div class="sec-num"><span class="roman">§11</span></div>
+      <h2>The spec contract.</h2>
+      <p class="lead">
+        The spec is the source of truth. Code is a compiled artefact of the spec; tests are a
+        falsification harness against the spec; documentation is a translation of the spec for
+        consumers. If any of those four diverge, the spec wins and the others are wrong. This
+        sequence — spec → tests → impl → docs — is non-negotiable.
+        <a class="bible-ref" href="#">Bible · Vol I · Ch VIII · Phase 2</a>
+      </p>
+
+      <h3 id="s11-schema">Spec schema (mandatory sections)
+        <a href="#s11-schema" class="anchor">§</a></h3>
+<pre class="code"><span class="c"># &lt;ComponentName&gt; · spec.md</span>
+<span class="c"># Status: draft | reviewed | locked   ·   Owner: @handle   ·   Sprint: SX</span>
+
+<span class="c">## 1. Purpose</span>
+What user problem does this component solve. One paragraph. No jargon.
+
+<span class="c">## 2. Public API</span>
+- TypeScript signature (props + ref + events).
+- SwiftUI-equivalent signature (modifiers).
+- Default values for every optional prop.
+- Polymorphism rules (asChild? composition? render-prop?).
+
+<span class="c">## 3. Visual contract</span>
+- Layer composition (which of the four layers does this component use? §04).
+- Token references (variant → token map). NEVER hard-coded values.
+- Motion: durations, easings, reduced-motion behaviour.
+- Platform variants: differences for iOS / iPadOS / macOS / web.
+
+<span class="c">## 4. Interaction contract</span>
+- States: rest / hover / focus-visible / active / disabled / loading / error.
+- Keyboard: which keys do what. Tab order. Focus trap rules if overlay.
+- Pointer: hit-target size (≥ 44px on iOS, ≥ 24px on web).
+- Screen reader: role, label, description, live region behaviour.
+
+<span class="c">## 5. Accessibility floor</span>
+- WCAG 2.2 AA contrast on every state, on every variant.
+- Reduced motion fallback.
+- Forced-colors mode behaviour.
+
+<span class="c">## 6. Edge cases &amp; error states</span>
+- Empty / null / undefined.
+- Long content / overflow.
+- RTL.
+- Dynamic Type / browser zoom 200%.
+
+<span class="c">## 7. Test obligations</span>
+- Unit tests: list of behaviours (one assertion per behaviour).
+- Integration: list of cross-component interactions.
+- Visual: list of states to snapshot.
+- E2E: list of user flows (if any).
+
+<span class="c">## 8. Out of scope (this version)</span>
+Explicitly enumerate. Future-version intent goes here, not in code TODOs.
+
+<span class="c">## 9. Open questions</span>
+- Q: ... → status: open | answered (link to ADR) | deferred.
+
+<span class="c">## 10. Revision log</span>
+- 2026-MM-DD · @handle · what changed · ADR pointer (if locked spec).
+
+<span class="c">## 11. Sign-offs</span>
+- Spec author: @handle · YYYY-MM-DD
+- Reviewer:    @handle · YYYY-MM-DD
+- Lock date:   YYYY-MM-DD (after which §12.5 freeze applies)</pre>
+
+      <h3 id="s11-validate">Mechanical validation
+        <a href="#s11-validate" class="anchor">§</a></h3>
+      <p>
+        <code>scripts/spec_validate.py</code> is the gatekeeper. It runs as a
+        <code>PostToolUse</code> hook on any edit to <code>spec.md</code>, and again in CI. The
+        validator checks structural compliance only — it does not judge content. Content is
+        judged by humans at step 4 of the pipeline.
+      </p>
+      <table class="dense">
+        <thead>
+          <tr>
+            <th style="width:32%">Validator rule</th>
+            <th style="width:14%">Severity</th>
+            <th style="width:54%">Rationale</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>All 11 sections present, in order, with the canonical heading text</td>
+            <td>Error</td>
+            <td>Reordering breaks the agent's pattern matching. Humans skim by section number.</td>
+          </tr>
+          <tr>
+            <td>Section 2 contains a fenced TS code block typechecking against the workspace</td>
+            <td>Error</td>
+            <td>The TS signature is the source. <code>tsc --noEmit</code> on extracted blocks.</td>
+          </tr>
+          <tr>
+            <td>Section 3 references only existing token names</td>
+            <td>Error</td>
+            <td>Cross-checks token name strings against
+              <code>tokens/build/web/tokens.json</code>. Catches typos and stale references.</td>
+          </tr>
+          <tr>
+            <td>Section 5 contains the literal phrase "WCAG 2.2 AA"</td>
+            <td>Warn</td>
+            <td>Trivial guard against silent floor-lowering.</td>
+          </tr>
+          <tr>
+            <td>Section 7 lists ≥ 1 unit, ≥ 1 visual, ≥ 0 e2e behaviours</td>
+            <td>Error</td>
+            <td>Every component must have at least one behavioural unit test and at least one
+              visual snapshot. E2E is optional per component but mandatory for one-per-category.</td>
+          </tr>
+          <tr>
+            <td>Section 11 has spec-author + reviewer signatures before status flips to
+              <code>locked</code></td>
+            <td>Error</td>
+            <td>The lock-step is the moment the spec becomes load-bearing for tests. Two-person
+              rule.</td>
+          </tr>
+          <tr>
+            <td>If status is <code>locked</code>, a <code>spec_locked.json</code> sibling exists
+              and contains a hash of the file</td>
+            <td>Error</td>
+            <td>Locked specs are immutable except via the §11.5 amendment protocol. Hash mismatch
+              = unsanctioned drift.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3 id="s11-freeze">The sprint-freeze rule <a href="#s11-freeze" class="anchor">§</a></h3>
+      <div class="callout rule">
+        <div>
+          <span class="rule-tag never">Never</span>
+          <span class="hook-flag">Hook-enforced (CI)</span>
+          <strong style="color:var(--ink);font-family:var(--font-text);font-size:15px;">
+            Mutate a locked <code>spec.md</code> mid-sprint without an ADR.
+          </strong>
+        </div>
+        <div class="body">
+          Once a spec is locked (section 11 sign-off complete, status flipped, hash recorded),
+          the file is read-only for the duration of the sprint. CI rejects any diff to a locked
+          spec unless the same PR adds a new ADR file under <code>docs/adr/</code> referencing
+          the spec by name and explaining the change. The hash in <code>spec_locked.json</code>
+          is regenerated as part of the ADR commit.
+        </div>
+        <div class="rationale">
+          Rationale: tests are written from the locked spec. If the spec moves, the tests'
+          contract moves underneath them, and the falsifiability guarantee from §10 collapses.
+          The amendment protocol (§22) is how legitimate changes are introduced; the hook is
+          there to prevent a tired developer at 2am from "just tweaking the spec to match the
+          impl" — the inversion that the bible warns about repeatedly.
+          <a class="bible-ref" href="#">Bible · Ch XVII · Trick 06</a>
+        </div>
+      </div>
+
+      <h3 id="s11-spec-vs-code">When spec and code disagree
+        <a href="#s11-spec-vs-code" class="anchor">§</a></h3>
+      <ol>
+        <li><strong>Spec is right, code is wrong.</strong> Default assumption. Fix the code,
+          add a regression test under <code>tests/regression/</code> (§12).</li>
+        <li><strong>Code is right, spec is wrong.</strong> Possible but rare. Open an ADR. The
+          ADR must answer: how did the spec get this wrong? What review step missed it? Should
+          the validator check for this category in future?</li>
+        <li><strong>Both are wrong.</strong> Always possible. The ADR documents the third path
+          and the spec is updated, the code is updated, the tests are updated — all in the same
+          PR, gated by spec-review re-sign-off.</li>
+      </ol>
+    </section>
+
+    <nav class="section-nav">
+      <a class="prev" href="s10-pipeline.html">&nbsp; §10 Pipeline</a>
+      <span class="spacer"></span>
+      <a class="up" href="index.html">All sections</a>
+      <span class="spacer"></span>
+      <a class="next" href="s12-testing.html">§12 · Testing &nbsp;</a>
+    </nav>
+
+  </main>
+</div>
+
+</body>
+</html>

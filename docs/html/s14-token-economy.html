@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>§14 · Token economy · Bible v0.1.0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..900,0..100,0..1&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<div class="shell">
+
+  <aside class="toc">
+    <div class="toc-head">Bible · sections</div>
+    <nav>
+      <ol>
+        <li><a href="s01-masthead.html"><span>Masthead</span></a></li>
+        <li><a href="s02-pillars.html"><span>The four pillars</span></a></li>
+        <li><a href="s03-naming.html"><span>Naming &amp; identity</span></a></li>
+        <li><a href="s04-glass-engine.html"><span>Glass engine</span></a></li>
+        <li><a href="s05-platform-variants.html"><span>Platform variants</span></a></li>
+        <li><a href="s06-api-design.html"><span>API design</span></a></li>
+        <li><a href="s07-repo-structure.html"><span>Repository structure</span></a></li>
+        <li><a href="s08-claude-dir.html"><span>The .claude directory</span></a></li>
+        <li><a href="s09-model-routing.html"><span>Model routing</span></a></li>
+        <li><a href="s10-pipeline.html"><span>Vertical sprint pipeline</span></a></li>
+        <li><a href="s11-spec.html"><span>Spec as source of truth</span></a></li>
+        <li><a href="s12-testing.html"><span>Testing discipline</span></a></li>
+        <li><a href="s13-docs-as-code.html"><span>Documentation as code</span></a></li>
+        <li><a href="s14-token-economy.html"><span>Token economy</span></a></li>
+        <li><a href="s15-hooks-and-tracking.html"><span>Hooks &amp; tracking</span></a></li>
+        <li><a href="s16-multidev.html"><span>Multi-developer workflow</span></a></li>
+        <li><a href="s17-roadmap.html"><span>Roadmap &amp; sprints</span></a></li>
+        <li><a href="s18-risk-register.html"><span>Risk register</span></a></li>
+        <li><a href="s19-adrs.html"><span>Open decisions / ADRs</span></a></li>
+        <li><a href="s20-out-of-scope.html"><span>Out of scope</span></a></li>
+        <li><a href="s21-bootstrap.html"><span>Bootstrap checklist</span></a></li>
+        <li><a href="s22-amendment.html"><span>Amendment protocol</span></a></li>
+        <li><a href="s23-glossary.html"><span>Glossary</span></a></li>
+      </ol>
+    </nav>
+    <div class="toc-foot">
+      <strong>Liquidify Bible</strong>
+      Twenty-three sections defining
+      <code>@liquidify/react</code>.
+    </div>
+  </aside>
+
+  <main>
+
+    <section class="bible-section" id="s14">
+      <div class="sec-num"><span class="roman">§14</span></div>
+      <h2>Token economy.</h2>
+      <p class="lead">
+        Context is a resource. Tokens are a budget. Every section above this one is
+        <em>also</em> a token-economy decision in disguise — the spec contract (§11) exists so
+        that re-reading the implementation is unnecessary; the .claude directory (§08) exists
+        so that on-demand instructions don't bloat every turn; the routing doctrine (§09)
+        exists so that we're not paying Opus prices for Haiku work. This section makes the
+        economics explicit.
+        <a class="bible-ref" href="#">Bible · Vol I · Ch V + Ch XVII · Tricks 01 / 11 / 12</a>
+      </p>
+
+      <h3 id="s14-compounding">Compounding mechanisms
+        <a href="#s14-compounding" class="anchor">§</a></h3>
+      <p>
+        These are the levers that make this codebase cheaper to operate per component over
+        time. Sprint 0 is expensive; Sprint 5 is not. The slope of that curve is what we are
+        engineering.
+      </p>
+      <table class="dense">
+        <thead>
+          <tr>
+            <th style="width:24%">Lever</th>
+            <th style="width:14%">Effect</th>
+            <th style="width:62%">Mechanism</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Prompt-cache stability</td>
+            <td>~ 84% cache-hit on system prompt</td>
+            <td>The order in CLAUDE.md and in subagent system prompts is
+              <em>static-first, dynamic-last</em>. Anything that varies across turns
+              (timestamps, file lists, tickets) goes at the end. Anything that is stable
+              across the whole session goes at the top. Cache-hits cost ~10% of cache-miss
+              tokens. <a class="bible-ref" href="#">Bible · Ch XVII · Trick 01</a></td>
+          </tr>
+          <tr>
+            <td>Spec as compression</td>
+            <td>~ 30–40% fewer tokens per Sonnet turn</td>
+            <td>A locked spec is dense and authoritative. The implementer reads the spec, not
+              the test file or the impl history. The spec is shorter than either.</td>
+          </tr>
+          <tr>
+            <td>Skill loading on demand</td>
+            <td>~ 60–80% reduction vs always-on</td>
+            <td><code>.claude/skills/</code> are loaded by mention, not by default. The root
+              CLAUDE.md mentions them by name and one-liner; the subagent decides whether to
+              read the SKILL.md.</td>
+          </tr>
+          <tr>
+            <td>Subagent isolation</td>
+            <td>Per-task context, not session context</td>
+            <td>Each subagent runs with its own context window. The orchestrator passes a
+              digest, not the conversation. Failed subagent runs do not pollute the
+              orchestrator's context.</td>
+          </tr>
+          <tr>
+            <td>Tool Search for MCP</td>
+            <td>~ 47% MCP token reduction</td>
+            <td>MCP tool schemas load on demand, not on every turn. Without it, the configured
+              MCP servers cost ~18K tokens per turn even when unused. With it, they cost only
+              when invoked. <a class="bible-ref" href="#">Bible · Ch XVII · Trick 12</a></td>
+          </tr>
+          <tr>
+            <td>Auto-compact disabled</td>
+            <td>Predictable session shape</td>
+            <td>Auto-compaction silently summarises and drops information; the resulting
+              session has unpredictable behaviour. We use explicit <code>/compact</code> and
+              <code>/clear</code> only, with the human deciding the moment.
+              <a class="bible-ref" href="#">Bible · Ch XVII · Trick 11</a></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3 id="s14-budgets">Cost budgets per sprint
+        <a href="#s14-budgets" class="anchor">§</a></h3>
+      <p>
+        The roadmap (§17) attaches a token-budget ceiling to each sprint. Crossing the ceiling
+        is not automatic failure — it is a trigger for a budget review and an ADR. The
+        ceilings are tracked through <code>ccusage</code> with weekly reports.
+      </p>
+      <table class="dense">
+        <thead>
+          <tr>
+            <th style="width:18%">Sprint</th>
+            <th style="width:18%">Cost ceiling (orchestrator tokens)</th>
+            <th style="width:14%">Tier mix</th>
+            <th style="width:50%">Why this number</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Sprint 0 · validation</td>
+            <td>≤ 50K</td>
+            <td>≥ 80% Haiku</td>
+            <td>One component shipped end-to-end. Everything is mechanical (scaffold, doc
+              fetch, token sync). Crossing 50K means the pipeline itself is too expensive.</td>
+          </tr>
+          <tr>
+            <td>Sprint 1 · core controls (3 components)</td>
+            <td>≤ 220K</td>
+            <td>~ 78% Haiku · 18% Sonnet · 4% Opus</td>
+            <td>Three components × spec + tests + impl + docs. Opus spend is ≤ one initial spec
+              for the new "form-control" category.</td>
+          </tr>
+          <tr>
+            <td>Sprint 2 · overlays (3 components)</td>
+            <td>≤ 280K</td>
+            <td>~ 76% Haiku · 19% Sonnet · 5% Opus</td>
+            <td>Overlays introduce focus management; one Opus turn for category spec. Some
+              cross-component integration tests bump Sonnet share slightly.</td>
+          </tr>
+          <tr>
+            <td>Sprint 3 · navigation + data display</td>
+            <td>≤ 300K</td>
+            <td>~ 80% Haiku · 16% Sonnet · 4% Opus</td>
+            <td>Bigger components but most plumbing is now reusable. If we hit the ceiling,
+              the diagnosis is usually visual-review thrash on contrast.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3 id="s14-protections">Protections against runaway cost
+        <a href="#s14-protections" class="anchor">§</a></h3>
+      <ol>
+        <li><code>--max-budget-usd</code> on every Claude Code session at the team level. The
+          per-session ceiling is $5; per-day ceiling is $25; per-week per-developer is $80.
+          The numbers are reviewable in <code>scripts/ccusage_report.py</code>. Hitting a
+          ceiling does not block work — it requires a one-line note in the day's working
+          log.</li>
+        <li>Subagent parallelism cap: <strong>three</strong>. Spawning more than three
+          subagents in parallel is forbidden by the <code>codex-plugin-cc</code> review.
+          Beyond three, the orchestrator's context becomes a junk drawer of partial outputs;
+          beyond five, it becomes a coordination problem the orchestrator was not designed
+          to solve. <a class="bible-ref" href="#">Bible · Ch XVII · Trick 09</a></li>
+        <li><code>scripts/ccusage_report.py</code> runs as a weekly cron and posts to a
+          <code>#ai-spend</code> channel. The weekly report contains: tier-share, top three
+          consumers (subagent or human), MCP usage by server, and spend per shipped
+          component.</li>
+        <li><code>--no-verify</code> on git is denied at the hook layer (<code>PreToolUse</code>
+          on <code>Bash</code>). The bypass is one of the most expensive shortcuts in the
+          bible's war stories — see Ch XVII war story #2. There is no path through this
+          codebase that bypasses the pre-commit pipeline.</li>
+      </ol>
+
+      <div class="callout danger">
+        <div class="label">Anti-pattern · spend without throughput</div>
+        <p>If weekly spend rises and shipped-component count does not, that is the signal of
+        the failure mode. The diagnosis is almost always one of: (1) Opus drift on routine
+        work, (2) auto-compaction silently re-priming context, (3) MCP servers connected but
+        unused. Address in that order.</p>
+      </div>
+
+      <h3 id="s14-cache-protection">Protecting the prompt cache
+        <a href="#s14-cache-protection" class="anchor">§</a></h3>
+      <p>
+        Cache invalidation is a hidden cost line. The cache is invalidated by any change to
+        the system prompt prefix — including innocuous changes like updating a CLAUDE.md
+        timestamp or adding a tool. The discipline:
+      </p>
+      <ul>
+        <li>CLAUDE.md edits are intentional, not incidental. Reviewers reject CLAUDE.md
+          changes that are reformat-only or comment-only because they pay the cache-miss tax
+          for nothing.</li>
+        <li>Subagent system prompts are stable. They are versioned in
+          <code>.claude/agents/</code> and only change with an ADR.</li>
+        <li>Tool definitions (in <code>.mcp.json</code> and skill frontmatter) are sorted
+          stably. A reordering of fields is not a no-op for the cache.</li>
+      </ul>
+    </section>
+
+    <nav class="section-nav">
+      <a class="prev" href="s13-docs-as-code.html">&nbsp; §13 Docs as code</a>
+      <span class="spacer"></span>
+      <a class="up" href="index.html">All sections</a>
+      <span class="spacer"></span>
+      <a class="next" href="s15-hooks-and-tracking.html">§15 · Hooks &amp; tracking &nbsp;</a>
+    </nav>
+
+  </main>
+</div>
+
+</body>
+</html>

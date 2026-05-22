@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>§15 · Hooks &amp; project tracking · Bible v0.1.0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..900,0..100,0..1&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<div class="shell">
+
+  <aside class="toc">
+    <div class="toc-head">Bible · sections</div>
+    <nav>
+      <ol>
+        <li><a href="s01-masthead.html"><span>Masthead</span></a></li>
+        <li><a href="s02-pillars.html"><span>The four pillars</span></a></li>
+        <li><a href="s03-naming.html"><span>Naming &amp; identity</span></a></li>
+        <li><a href="s04-glass-engine.html"><span>Glass engine</span></a></li>
+        <li><a href="s05-platform-variants.html"><span>Platform variants</span></a></li>
+        <li><a href="s06-api-design.html"><span>API design</span></a></li>
+        <li><a href="s07-repo-structure.html"><span>Repository structure</span></a></li>
+        <li><a href="s08-claude-dir.html"><span>The .claude directory</span></a></li>
+        <li><a href="s09-model-routing.html"><span>Model routing</span></a></li>
+        <li><a href="s10-pipeline.html"><span>Vertical sprint pipeline</span></a></li>
+        <li><a href="s11-spec.html"><span>Spec as source of truth</span></a></li>
+        <li><a href="s12-testing.html"><span>Testing discipline</span></a></li>
+        <li><a href="s13-docs-as-code.html"><span>Documentation as code</span></a></li>
+        <li><a href="s14-token-economy.html"><span>Token economy</span></a></li>
+        <li><a href="s15-hooks-and-tracking.html"><span>Hooks &amp; tracking</span></a></li>
+        <li><a href="s16-multidev.html"><span>Multi-developer workflow</span></a></li>
+        <li><a href="s17-roadmap.html"><span>Roadmap &amp; sprints</span></a></li>
+        <li><a href="s18-risk-register.html"><span>Risk register</span></a></li>
+        <li><a href="s19-adrs.html"><span>Open decisions / ADRs</span></a></li>
+        <li><a href="s20-out-of-scope.html"><span>Out of scope</span></a></li>
+        <li><a href="s21-bootstrap.html"><span>Bootstrap checklist</span></a></li>
+        <li><a href="s22-amendment.html"><span>Amendment protocol</span></a></li>
+        <li><a href="s23-glossary.html"><span>Glossary</span></a></li>
+      </ol>
+    </nav>
+    <div class="toc-foot">
+      <strong>Liquidify Bible</strong>
+      Twenty-three sections defining
+      <code>@liquidify/react</code>.
+    </div>
+  </aside>
+
+  <main>
+
+    <section class="bible-section" id="s15">
+      <div class="sec-num">
+        <span class="roman">§15</span>
+        <span class="pill adr">ADR-0001</span>
+        <span class="pill new">+ tracking sub</span>
+      </div>
+      <h2>Hooks &amp; project tracking.</h2>
+
+      <p class="lead">
+        Enforcement is agent-agnostic, deterministic, Python-based, and git-hook-first
+        — never tied to one agent's hook events. The same checks run from git, from CI when
+        it arrives, and from any agent that wants to verify before claiming done.
+        Project tracking lives in Notion under <code>LQ-XXX</code> identifiers; the
+        repo holds only backlinks to those tickets — never their status or content.
+      </p>
+
+      <h3 id="s15-architecture">§15.1 — Architecture
+        <a href="#s15-architecture" class="anchor">§</a></h3>
+
+      <p>
+        Three git-hook stages. One Python orchestrator. Per-rule checker classes.
+        The hook scripts under <code>.githooks/</code> are POSIX-safe shims that
+        invoke <code>scripts/check.py</code> with the appropriate <code>--stage</code>
+        flag. Everything that produces a verdict is Python.
+      </p>
+
+      <table class="dense">
+        <thead>
+          <tr>
+            <th style="width:18%">Stage</th>
+            <th style="width:14%">Budget</th>
+            <th style="width:18%">Scope</th>
+            <th>What it does</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>pre-commit</code></td>
+            <td>&lt; 5s</td>
+            <td>Changed files only</td>
+            <td>Biome format + lint, TSDoc presence + syntax, max LOC, no rasters, no raw CSS units, token-ref existence, spec validate, locked-spec hash, 5-files-per-component, viewport matrix declaration, WAAPI assertions, no debug statements, no default exports, package boundaries, no circular imports, lockfile drift, no generated-dir edits, no commits to <code>main</code>, no secrets, no <code>.env*</code>, TODO format.</td>
+          </tr>
+          <tr>
+            <td><code>commit-msg</code></td>
+            <td>&lt; 1s</td>
+            <td>Commit message</td>
+            <td>Conventional Commits format. Required <code>LQ-\d{3}</code> reference on <code>feat:</code> / <code>fix:</code> / <code>refactor:</code>. Required <code>Mutation-Probe:</code> trailer when a test file is touched.</td>
+          </tr>
+          <tr>
+            <td><code>pre-push</code></td>
+            <td>&lt; 90s</td>
+            <td>Branch under push</td>
+            <td>Branch-name format (<code>LQ-XXX-&lt;slug&gt;</code> · <code>adr-NNNN-&lt;slug&gt;</code> · <code>rg-&lt;id&gt;-&lt;slug&gt;</code>), <code>pnpm -w typecheck</code>, <code>pnpm -w test</code>, coverage floors (ADR-0002), visual regression on changed components, refuse <code>--force</code> / forced-update refs.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3 id="s15-orchestrator">§15.2 — The orchestrator
+        <a href="#s15-orchestrator" class="anchor">§</a></h3>
+
+      <p>
+        <code>scripts/check.py</code> is the single entry point. It:
+      </p>
+      <ol>
+        <li>Reads the stage flag and resolves the changed-file set via <code>git diff</code>
+          (cached for <code>pre-commit</code>; <code>origin/main..HEAD</code> for
+          <code>pre-push</code>).</li>
+        <li>Imports the checkers registered for that stage from <code>scripts/checks/</code>.</li>
+        <li>Filters each checker by its declared <code>file_globs</code> against the
+          changed-file set.</li>
+        <li>Runs the filtered checkers in parallel where independent; sequentially
+          where order matters.</li>
+        <li>Aggregates results into a <code>Report</code>. Exits non-zero if any error
+          fired; zero otherwise.</li>
+      </ol>
+
+      <p>
+        Same code runs from CI when CI lands. Same code runs when any operator or
+        agent types <code>pnpm run check --stage pre-push --strict</code>. The
+        <code>--strict</code> flag exits on first error rather than collecting; useful
+        for tight feedback loops.
+      </p>
+
+      <h3 id="s15-checkers">§15.3 — Checkers
+        <a href="#s15-checkers" class="anchor">§</a></h3>
+
+      <p>
+        Each checker is a Python class under <code>scripts/checks/</code> with a single
+        responsibility. The base class declares <code>name</code>, <code>stage</code>,
+        <code>file_globs</code>, <code>severity</code>, and a <code>check(files)</code>
+        method returning a list of findings.
+      </p>
+
+      <h4>Code structure &amp; documentation</h4>
+      <table class="dense">
+        <thead><tr><th style="width:32%">Checker</th><th style="width:14%">Stage</th><th>Enforces</th></tr></thead>
+        <tbody>
+          <tr><td><code>biome_format_lint.py</code></td><td>pre-commit</td><td>Wraps <code>pnpm exec biome ci</code> on changed files. Format + lint in one pass.</td></tr>
+          <tr><td><code>loc_limits.py</code></td><td>pre-commit</td><td>Warn at 300 lines, fail at 500 in <code>packages/*/src/**</code>. Exempts tests, stories, generated.</td></tr>
+          <tr><td><code>no_default_export.py</code></td><td>pre-commit</td><td>Named exports only in <code>packages/*/src/**</code>.</td></tr>
+          <tr><td><code>no_raster.py</code></td><td>pre-commit</td><td>Denies <code>*.png · *.jpg · *.jpeg · *.webp · *.gif</code> in source. Allow-list: <code>apps/*/public</code>, <code>tests/**/__fixtures__</code>, <code>__screenshots__</code>.</td></tr>
+          <tr><td><code>tsdoc_presence.py</code></td><td>pre-commit</td><td>Every export from <code>packages/*/src/index.ts</code> has a leading <code>/** */</code> block.</td></tr>
+          <tr><td><code>tsdoc_syntax.py</code></td><td>pre-commit</td><td>TSDoc blocks parse cleanly via <code>@microsoft/tsdoc</code> (invoked from <code>_tsdoc_parse.ts</code> through <code>pnpm exec tsx</code>).</td></tr>
+          <tr><td><code>no_debug_statements.py</code></td><td>pre-commit</td><td>No <code>console.log</code>, <code>debugger</code>, <code>.only</code>, <code>.skip</code> in source. <code>.skip</code> warns in tests.</td></tr>
+          <tr><td><code>todo_format.py</code></td><td>pre-commit</td><td><code>TODO(LQ-XXX): &lt;text&gt;</code>. Bare <code>TODO</code> warns; <code>TODO</code> without LQ-XXX fails.</td></tr>
+        </tbody>
+      </table>
+
+      <h4>Design-system discipline</h4>
+      <table class="dense">
+        <thead><tr><th style="width:32%">Checker</th><th style="width:14%">Stage</th><th>Enforces</th></tr></thead>
+        <tbody>
+          <tr><td><code>no_raw_css_units.py</code></td><td>pre-commit</td><td>ADR-0003. Denies <code>px / em / pt</code>, raw colors, inline <code>style</code> attrs, Tailwind utility classes. Suggests the closest available token in the error message.</td></tr>
+          <tr><td><code>token_refs_exist.py</code></td><td>pre-commit</td><td>Every <code>var(--lq-*)</code> in source resolves against <code>tokens/build/web/tokens.json</code>.</td></tr>
+          <tr><td><code>package_boundaries.py</code></td><td>pre-commit</td><td>No deep imports across packages. Imports from <code>@liquidify/glass</code> use only the public entrypoint.</td></tr>
+          <tr><td><code>no_circular_imports.py</code></td><td>pre-commit</td><td>Wraps <code>pnpm dlx dpdm</code> on changed files. Cycle in the dep graph = fail.</td></tr>
+        </tbody>
+      </table>
+
+      <h4>Spec &amp; test discipline</h4>
+      <table class="dense">
+        <thead><tr><th style="width:32%">Checker</th><th style="width:14%">Stage</th><th>Enforces</th></tr></thead>
+        <tbody>
+          <tr><td><code>spec_validate.py</code></td><td>pre-commit</td><td>§11 schema check on touched <code>spec.md</code> files. All 11 sections present, in order.</td></tr>
+          <tr><td><code>spec_lock.py</code></td><td>pre-commit</td><td>If a touched <code>spec.md</code> has a sibling <code>spec_locked.json</code>, the commit must add or modify an ADR file. Otherwise — fail.</td></tr>
+          <tr><td><code>component_files.py</code></td><td>pre-commit</td><td>Every <code>packages/*/src/components/&lt;name&gt;/</code> directory contains exactly the 5 canonical files; no extras, no missing.</td></tr>
+          <tr><td><code>viewport_matrix.py</code></td><td>pre-commit</td><td>Spec § 7 declares the platform×viewport cells per §12.5. Snapshots exist for declared cells.</td></tr>
+          <tr><td><code>waapi_present.py</code></td><td>pre-commit</td><td>If spec § 3 declares non-zero motion duration, the test file imports <code>getAnimations</code> or references <code>page.clock</code>.</td></tr>
+          <tr><td><code>mutation_probe.py</code></td><td>commit-msg</td><td>ADR-0002. Commits touching <code>*.test.tsx / *.test.ts / *.e2e.spec.ts</code> must include a <code>Mutation-Probe:</code> trailer.</td></tr>
+          <tr><td><code>coverage_floor.py</code></td><td>pre-push</td><td>ADR-0002 numbers. Parses Vitest v8 JSON output. Below floor = block push.</td></tr>
+        </tbody>
+      </table>
+
+      <h4>Git hygiene · safety · CI invariants</h4>
+      <table class="dense">
+        <thead><tr><th style="width:32%">Checker</th><th style="width:14%">Stage</th><th>Enforces</th></tr></thead>
+        <tbody>
+          <tr><td><code>branch_protection.py</code></td><td>pre-commit</td><td>No commits with <code>HEAD == main</code> locally. Must work on a feature branch.</td></tr>
+          <tr><td><code>branch_name.py</code></td><td>pre-push</td><td>Branch name matches <code>LQ-\d{3}-[a-z0-9-]+</code> or <code>adr-\d{4}-[a-z0-9-]+</code> or <code>rg-[a-z0-9-]+</code>.</td></tr>
+          <tr><td><code>conventional_commit.py</code></td><td>commit-msg</td><td>Conventional Commits + <code>LQ-\d{3}</code> required on <code>feat:</code> / <code>fix:</code> / <code>refactor:</code> commits.</td></tr>
+          <tr><td><code>lockfile_drift.py</code></td><td>pre-commit</td><td><code>package.json</code> changes paired with <code>pnpm-lock.yaml</code> changes and vice versa.</td></tr>
+          <tr><td><code>generated_dirs.py</code></td><td>pre-commit</td><td>No edits to <code>**/build/**</code>, <code>**/dist/**</code>, <code>tokens/build/**</code>.</td></tr>
+          <tr><td><code>force_push_denial.py</code></td><td>pre-push</td><td>Refuses <code>--force</code>, <code>+ref</code> forced updates. No exceptions.</td></tr>
+          <tr><td><code>secrets.py</code></td><td>pre-commit</td><td>Wraps <code>pnpm dlx gitleaks protect</code> on the staged diff.</td></tr>
+          <tr><td><code>env_files.py</code></td><td>pre-commit</td><td>No <code>.env</code>, <code>.env.local</code>, <code>.env.*</code> in any commit.</td></tr>
+          <tr><td><code>typecheck.py</code></td><td>pre-push</td><td><code>pnpm -w typecheck</code>.</td></tr>
+          <tr><td><code>unit_tests.py</code></td><td>pre-push</td><td><code>pnpm -w test</code>.</td></tr>
+          <tr><td><code>visual_regression.py</code></td><td>pre-push</td><td>Playwright snapshot diff on components whose files changed.</td></tr>
+        </tbody>
+      </table>
+
+      <h3 id="s15-error-shape">§15.4 — Error output shape
+        <a href="#s15-error-shape" class="anchor">§</a></h3>
+<pre class="code"><span class="c">$ git commit -m "feat(button): add loading state"</span>
+
+<span class="c"># scripts/checks/conventional_commit.py</span>
+<span class="n">FAIL</span>  commit-msg
+      Subject line is a <span class="s">feat:</span> but contains no <span class="s">LQ-\d{3}</span> reference.
+      Add the originating ticket. Example:
+        <span class="s">feat(button): add loading state · LQ-042</span>
+      See bible §15 · project tracking.
+
+<span class="c"># scripts/checks/mutation_probe.py</span>
+<span class="n">FAIL</span>  commit-msg
+      packages/@liquidify/react/src/components/button/button.test.tsx
+      was modified, but the commit body has no <span class="s">Mutation-Probe:</span> trailer.
+      Add a one-line patch that would red the new assertion. ADR-0002.</pre>
+
+      <h3 id="s15-agent-extensions">§15.5 — Agent extensions are permitted, never required
+        <a href="#s15-agent-extensions" class="anchor">§</a></h3>
+
+      <p>
+        Claude Code, Codex, and OpenCode each have their own session-time hook
+        mechanisms. Operators may layer agent-specific hooks on top of the
+        git-hook stack — for example, a Claude Code <code>SessionStart</code> banner,
+        or a Codex pre-tool gate. These layers <strong>must</strong> be a superset of
+        the git-hook checks, never a substitute. The operator-facing summary lives in
+        <code>AGENT_HOOKS.md</code> at the repo root (~40 lines).
+      </p>
+
+      <div class="callout warn">
+        <div class="label">Cross-model adversarial review · manual <span class="src">Bible · scope note</span></div>
+        <p>
+          Adversarial review is not automated from any agent's <code>Stop</code> hook.
+          Model-switching for adversarial review is a manual step: the operator switches models in
+          their agent and runs <code>pnpm run check --strict</code>. This is simpler,
+          agent-portable, and removes the implicit Claude Code dependency.
+        </p>
+      </div>
+
+      <!-- ════════════════════════════════════════════════════
+           §15.6 — PROJECT TRACKING — NEW SUB-SECTION
+           ════════════════════════════════════════════════════ -->
+      <h3 id="s15-tracking">§15.6 — Project tracking
+        <a href="#s15-tracking" class="anchor">§</a></h3>
+
+      <div class="callout adr">
+        <div class="label">Notion as single source of truth for progress</div>
+        <p>
+          Work-in-progress state — what is planned, what is in flight, what is done —
+          lives in <strong>Notion</strong>, on a kanban board, accessed by agents via
+          the Notion MCP connector declared in <code>.mcp.json</code>. The repo does
+          not mirror this state. There is no <code>ROADMAP.md</code>, no
+          <code>BACKLOG.md</code>, no sprint-status file. "What is the status of
+          LQ-042" is a Notion query, not a repo grep.
+        </p>
+      </div>
+
+      <h4>The LQ identifier</h4>
+      <p>
+        Every user story is identified as <code>LQ-XXX</code> where <code>XXX</code> is
+        a three-digit zero-padded number (<code>LQ-001</code> through <code>LQ-999</code>).
+        The format is enforced by <code>conventional_commit.py</code> and
+        <code>branch_name.py</code> via the regex <code>LQ-\d{3}</code>. The lower bound
+        is conservative; if the project crosses 999 stories, an ADR widens the format.
+      </p>
+
+      <h4>Where LQ-XXX appears (backlinks · never duplicated state)</h4>
+      <table class="dense">
+        <thead>
+          <tr>
+            <th style="width:24%">Location</th>
+            <th style="width:32%">Form</th>
+            <th>Enforced by</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Branch name</td>
+            <td><code>LQ-XXX-&lt;kebab-slug&gt;</code> for feature work · <code>adr-NNNN-&lt;slug&gt;</code> for ADR-only branches · <code>rg-&lt;id&gt;-&lt;slug&gt;</code> for regression-fix branches</td>
+            <td><code>branch_name.py</code> at <code>pre-push</code></td>
+          </tr>
+          <tr>
+            <td>Commit subject or body</td>
+            <td>Conventional Commits subject; <code>LQ-XXX</code> reference present for any <code>feat: · fix: · refactor:</code> commit</td>
+            <td><code>conventional_commit.py</code> at <code>commit-msg</code></td>
+          </tr>
+          <tr>
+            <td>Source <code>TODO</code> comments</td>
+            <td><code>TODO(LQ-XXX): &lt;description&gt;</code></td>
+            <td><code>todo_format.py</code> at <code>pre-commit</code></td>
+          </tr>
+          <tr>
+            <td>Regression test headers</td>
+            <td><code>// LQ-XXX · originating user story</code></td>
+            <td><code>spec_validate.py</code> regression-corpus rules · §12.7</td>
+          </tr>
+          <tr>
+            <td>ADR frontmatter (optional)</td>
+            <td><code>relates-to: [LQ-XXX, LQ-YYY]</code></td>
+            <td>Not hook-enforced — ADRs may stand without a ticket origin</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h4>What never appears in the repo</h4>
+      <ul>
+        <li>The <em>title</em>, <em>description</em>, <em>status</em>, or <em>assignee</em>
+          of any LQ-XXX. The Notion card is the source. The repo carries the identifier
+          only.</li>
+        <li>A list of "open tickets" or "next sprint." Notion answers this.</li>
+        <li>Sprint pointers in CLAUDE.md. Agents query the Notion MCP when they need
+          sprint state — there is no stale file to mislead them.</li>
+      </ul>
+
+      <h4>MCP configuration</h4>
+      <p>
+        Two MCP servers are declared in <code>.mcp.json</code>: Notion (for
+        project tracking) and Figma (for design-asset extraction during step 03 of the
+        pipeline). Credentials live in environment variables (<code>NOTION_API_KEY</code>,
+        <code>FIGMA_TOKEN</code>) — never in the repo. The <code>.mcp.json</code> field
+        ordering is stable; reordering is a prompt-cache invalidation per §14.
+      </p>
+<pre class="code"><span class="c">// .mcp.json</span>
+{
+  <span class="s">"mcpServers"</span>: {
+    <span class="s">"notion"</span>: {
+      <span class="s">"command"</span>: <span class="s">"npx"</span>,
+      <span class="s">"args"</span>: [<span class="s">"-y"</span>, <span class="s">"@notionhq/notion-mcp-server"</span>],
+      <span class="s">"env"</span>: { <span class="s">"NOTION_API_KEY"</span>: <span class="s">"${NOTION_API_KEY}"</span> }
+    },
+    <span class="s">"figma"</span>: {
+      <span class="s">"command"</span>: <span class="s">"npx"</span>,
+      <span class="s">"args"</span>: [<span class="s">"-y"</span>, <span class="s">"figma-developer-mcp"</span>],
+      <span class="s">"env"</span>: { <span class="s">"FIGMA_API_KEY"</span>: <span class="s">"${FIGMA_TOKEN}"</span> }
+    }
+  }
+}</pre>
+
+      <div class="callout">
+        <div class="label">Why Notion · not the repo</div>
+        <p>
+          Code answers <em>what does the library do</em>. Notion answers <em>what work
+          is happening</em>. Mixing them invites the failure mode this rule exists to avoid:
+          a ROADMAP.md drifting weeks behind the real backlog, a sprint pointer in
+          CLAUDE.md naming a sprint that closed last month. Notion is the durable home
+          for state-that-changes-faster-than-commits.
+        </p>
+      </div>
+    </section>
+
+    <nav class="section-nav">
+      <a class="prev" href="s14-token-economy.html">&nbsp; §14 Token economy</a>
+      <span class="spacer"></span>
+      <a class="up" href="index.html">All sections</a>
+      <span class="spacer"></span>
+      <a class="next" href="s16-multidev.html">§16 · Multi-dev workflow &nbsp;</a>
+    </nav>
+
+  </main>
+</div>
+
+</body>
+</html>

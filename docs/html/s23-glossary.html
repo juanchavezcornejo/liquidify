@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>§23 · Glossary · Bible v0.1.0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..900,0..100,0..1&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<div class="shell">
+
+  <aside class="toc">
+    <div class="toc-head">Bible · sections</div>
+    <nav>
+      <ol>
+        <li><a href="s01-masthead.html"><span>Masthead</span></a></li>
+        <li><a href="s02-pillars.html"><span>The four pillars</span></a></li>
+        <li><a href="s03-naming.html"><span>Naming &amp; identity</span></a></li>
+        <li><a href="s04-glass-engine.html"><span>Glass engine</span></a></li>
+        <li><a href="s05-platform-variants.html"><span>Platform variants</span></a></li>
+        <li><a href="s06-api-design.html"><span>API design</span></a></li>
+        <li><a href="s07-repo-structure.html"><span>Repository structure</span></a></li>
+        <li><a href="s08-claude-dir.html"><span>The .claude directory</span></a></li>
+        <li><a href="s09-model-routing.html"><span>Model routing</span></a></li>
+        <li><a href="s10-pipeline.html"><span>Vertical sprint pipeline</span></a></li>
+        <li><a href="s11-spec.html"><span>Spec as source of truth</span></a></li>
+        <li><a href="s12-testing.html"><span>Testing discipline</span></a></li>
+        <li><a href="s13-docs-as-code.html"><span>Documentation as code</span></a></li>
+        <li><a href="s14-token-economy.html"><span>Token economy</span></a></li>
+        <li><a href="s15-hooks-and-tracking.html"><span>Hooks &amp; tracking</span></a></li>
+        <li><a href="s16-multidev.html"><span>Multi-developer workflow</span></a></li>
+        <li><a href="s17-roadmap.html"><span>Roadmap &amp; sprints</span></a></li>
+        <li><a href="s18-risk-register.html"><span>Risk register</span></a></li>
+        <li><a href="s19-adrs.html"><span>Open decisions / ADRs</span></a></li>
+        <li><a href="s20-out-of-scope.html"><span>Out of scope</span></a></li>
+        <li><a href="s21-bootstrap.html"><span>Bootstrap checklist</span></a></li>
+        <li><a href="s22-amendment.html"><span>Amendment protocol</span></a></li>
+        <li><a href="s23-glossary.html"><span>Glossary</span></a></li>
+      </ol>
+    </nav>
+    <div class="toc-foot">
+      <strong>Liquidify Bible</strong>
+      Twenty-three sections defining
+      <code>@liquidify/react</code>.
+    </div>
+  </aside>
+
+  <main>
+
+    <section class="bible-section" id="s23">
+      <div class="sec-num">
+        <span class="roman">§23</span>
+      </div>
+      <h2>Glossary &amp; cross-reference.</h2>
+
+      <p class="lead">
+        Definitions kept short. Every term either points to the canonical bible section
+        that owns it or, where the term names a code artefact, to the file path that
+        embodies it. The first table covers the vocabulary introduced by ADRs 0001–0003
+        and the project-tracking sub-section; the second covers the rest.
+      </p>
+
+      <h3 id="s23-adr-vocab">ADR &amp; tracking vocabulary
+        <a href="#s23-adr-vocab" class="anchor">§</a></h3>
+
+      <table class="dense">
+        <thead><tr><th style="width:24%">Term</th><th>Definition</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><code>ADR-0001</code></td>
+            <td>Hook architecture decision. Locks the agent-agnostic Python git-hook stack. <code>docs/adr/0001-hook-architecture.md</code>. Governs §15.</td>
+          </tr>
+          <tr>
+            <td><code>ADR-0002</code></td>
+            <td>Coverage-floor decision. 100% line, 85% branch on components, 90% branch on glass. Mutation probe hook-enforced. <code>docs/adr/0002-coverage-floors.md</code>. Governs §12 floors.</td>
+          </tr>
+          <tr>
+            <td><code>ADR-0003</code></td>
+            <td>CSS units &amp; tokens decision. <code>rem</code>-primary, tokens-only, no raw values in component source. <code>docs/adr/0003-css-units-and-tokens.md</code>. Fills a previously-undecided gap.</td>
+          </tr>
+          <tr>
+            <td><code>AGENT_HOOKS.md</code></td>
+            <td>Repo-root document (~40 lines) explaining the agent-extension contract. The git-hook stack is the source of truth; agent-specific hooks (Claude Code, Codex, OpenCode) may layer on top as a superset, never a substitute.</td>
+          </tr>
+          <tr>
+            <td><strong>Checker</strong></td>
+            <td>A Python class under <code>scripts/checks/</code> implementing the rule for one concern. Each declares <code>name</code>, <code>stage</code>, <code>file_globs</code>, <code>severity</code>, and a <code>check(files)</code> method. See §15.3.</td>
+          </tr>
+          <tr>
+            <td><code>commit-msg</code> (hook)</td>
+            <td>Second git-hook stage. Validates the commit message. Enforces Conventional Commits, the <code>LQ-\d{3}</code> reference, and the <code>Mutation-Probe:</code> trailer when test files are touched. Budget: &lt; 1s.</td>
+          </tr>
+          <tr>
+            <td><strong>Hook stage</strong></td>
+            <td>One of three native git events at which deterministic checks fire: <code>pre-commit</code>, <code>commit-msg</code>, <code>pre-push</code>. Each has a time budget and a scope (§15.1).</td>
+          </tr>
+          <tr>
+            <td><code>LQ-XXX</code></td>
+            <td>Identifier for a user story in Notion. Format: <code>LQ-\d{3}</code> (zero-padded, three digits). Backlinked from branches, commits, TODOs, regression test headers. Never the carrier of state — Notion is the source. §15.6.</td>
+          </tr>
+          <tr>
+            <td><strong>Mutation probe</strong></td>
+            <td>A one-line patch to the implementation that should make a new test fail. Recorded as a <code>Mutation-Probe:</code> trailer in the commit body when a test file is touched. Hook-enforced at <code>commit-msg</code>. The load-bearing falsifiability check (§12.3).</td>
+          </tr>
+          <tr>
+            <td><strong>Notion MCP</strong></td>
+            <td>The Model Context Protocol connector to Notion declared in <code>.mcp.json</code>. The channel through which agents query and update the kanban board. Credentials sourced from <code>NOTION_API_KEY</code>.</td>
+          </tr>
+          <tr>
+            <td><code>no_raw_css_units</code></td>
+            <td>The deterministic checker that enforces ADR-0003. Denies <code>px / em / pt</code>, raw colors, inline <code>style</code> attrs, Tailwind utility classes in <code>packages/*/src/**</code>. Suggests the closest available token in its error output.</td>
+          </tr>
+          <tr>
+            <td><strong>Orchestrator</strong></td>
+            <td><code>scripts/check.py</code>. The single entry point for the deterministic check stack. Reads <code>--stage</code>, dispatches to checkers, aggregates results, exit-codes. Invoked by git hooks, by CI, and directly by operators via <code>pnpm run check</code>.</td>
+          </tr>
+          <tr>
+            <td><code>pre-commit</code> (hook)</td>
+            <td>First git-hook stage. Cheap checks on changed files only. Budget: &lt; 5s on a typical commit. The bulk of the deterministic stack lives here.</td>
+          </tr>
+          <tr>
+            <td><code>pre-push</code> (hook)</td>
+            <td>Third git-hook stage. Heavy checks before the branch leaves the developer's machine. Typecheck, full test suite, coverage floors, visual regression on changed components, branch-name format. Budget: &lt; 90s.</td>
+          </tr>
+          <tr>
+            <td><code>--strict</code> (flag)</td>
+            <td>Optional flag to <code>scripts/check.py</code>. Exits on the first error rather than collecting; tight feedback loop for agents and CI.</td>
+          </tr>
+          <tr>
+            <td><strong>Three durable sources of truth</strong></td>
+            <td>Code (what the library is and does), Notion (what work is happening), ADRs (why decisions were made). The project's operating principle: every fact belongs to exactly one of the three.</td>
+          </tr>
+          <tr>
+            <td><strong>Viewport matrix</strong></td>
+            <td>The Tailwind-aligned set of viewport widths (<code>sm/md/lg/xl/2xl</code> + sub-sm) crossed with platform variants (iOS, iPadOS, macOS) — nine plausible cells. Declared per-component in spec § 7; enforced by <code>viewport_matrix.py</code>. §12.5.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3 id="s23-carried">Core vocabulary
+        <a href="#s23-carried" class="anchor">§</a></h3>
+
+      <p>
+        Brief reminders of the project's core vocabulary. Full definitions live in their
+        owning sections of the bible.
+      </p>
+
+      <table class="dense">
+        <thead><tr><th style="width:24%">Term</th><th>One-line reminder</th><th style="width:18%">Owning §</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Adversarial review</strong></td><td>Cross-model second-pass on a diff before commit. Manual (§15.5).</td><td>§09</td></tr>
+          <tr><td><strong>Amendment protocol</strong></td><td>The process for changing a locked decision via ADR.</td><td>§22</td></tr>
+          <tr><td><strong>Bible</strong></td><td>This document. Canonical reference; if it's silent on a topic that goes wrong, file an amendment.</td><td>§01</td></tr>
+          <tr><td><strong>Cinematic tier</strong></td><td>The L4 WebGL refraction tier. Opt-in, perf-gated, falls back silently.</td><td>§04</td></tr>
+          <tr><td><strong>Contrast floor</strong></td><td>Per-platform token defining the minimum tint opacity that guarantees 4.5:1 contrast.</td><td>§04</td></tr>
+          <tr><td><strong>Doc-fetcher</strong></td><td>Subagent that fetches and caches HIG pages. Orchestrator never reads raw HIG.</td><td>§08, §10</td></tr>
+          <tr><td><strong>Falsifiable verification</strong></td><td>Every status claim names what would have falsified it. No "looks good" prose.</td><td>§12.6</td></tr>
+          <tr><td><strong>Figma extractor</strong></td><td>Subagent that pulls design tokens and component anatomy from Figma.</td><td>§08, §10</td></tr>
+          <tr><td><strong>Four layers</strong></td><td>L1 SVG refraction · L2 backdrop blur · L3 specular/rim · L4 WebGL cinematic.</td><td>§04</td></tr>
+          <tr><td><strong>Glass engine</strong></td><td><code>@liquidify/glass</code>. The four-layer renderer + tier negotiation + token resolution.</td><td>§04</td></tr>
+          <tr><td><strong>Locked spec</strong></td><td>A <code>spec.md</code> whose hash is recorded in <code>spec_locked.json</code>; immutable for the sprint.</td><td>§11</td></tr>
+          <tr><td><strong>Platform variant</strong></td><td>iOS / iPadOS / macOS. Selected via <code>PlatformProvider</code>. Never auto-detected.</td><td>§05</td></tr>
+          <tr><td><strong>Regression corpus</strong></td><td>The <code>tests/regression/RG-*.test.ts</code> archive. One file per fixed bug, forever.</td><td>§12.7</td></tr>
+          <tr><td><strong>Routing matrix</strong></td><td>The Haiku/Sonnet/Opus assignment for each task class. 80/15/5 sustained target.</td><td>§09</td></tr>
+          <tr><td><strong>Spec validate</strong></td><td><code>spec_validate.py</code>. Schema check on <code>spec.md</code>; runs at <code>pre-commit</code>.</td><td>§11, §15</td></tr>
+          <tr><td><strong>Spec-writer</strong></td><td>Subagent that authors <code>spec.md</code> against the §11 schema.</td><td>§08, §10</td></tr>
+          <tr><td><strong>Sprint freeze</strong></td><td>A locked spec is read-only for the sprint duration. Mutation needs an ADR.</td><td>§11</td></tr>
+          <tr><td><strong>Subagent</strong></td><td>An isolated worker with its own context window. Seven defined; cap at 60-line system prompts.</td><td>§08</td></tr>
+          <tr><td><strong>Tier negotiation</strong></td><td>Monotonic downgrade-only function resolving the glass tier per surface.</td><td>§04</td></tr>
+          <tr><td><strong>Token economy</strong></td><td>The discipline of treating context-window tokens as a budgeted resource.</td><td>§14</td></tr>
+        </tbody>
+      </table>
+
+      <h3 id="s23-cross-ref">Cross-reference map
+        <a href="#s23-cross-ref" class="anchor">§</a></h3>
+      <p>
+        Where to look first for each category of concern:
+      </p>
+      <table class="dense">
+        <thead><tr><th style="width:28%">If you're looking for…</th><th>Start at</th></tr></thead>
+        <tbody>
+          <tr><td>What the library does</td><td>The component's <code>spec.md</code>, then TSDoc on its export</td></tr>
+          <tr><td>Why a decision was made</td><td><code>docs/adr/</code> — three locked, sixteen pending</td></tr>
+          <tr><td>What work is happening</td><td>Notion via the MCP connector — never a repo file</td></tr>
+          <tr><td>How a rule is enforced</td><td><code>scripts/checks/&lt;rule&gt;.py</code> — the rule <em>is</em> the checker</td></tr>
+          <tr><td>How to add a token</td><td><code>packages/@liquidify/tokens/README.md</code> + <code>src/raw/</code></td></tr>
+          <tr><td>How to write a spec</td><td><code>.claude/skills/spec-authoring/SKILL.md</code> + §11</td></tr>
+          <tr><td>How to write an ADR</td><td><code>.claude/skills/adr-writer/SKILL.md</code> + §19 template</td></tr>
+          <tr><td>How to extend agent behaviour</td><td><code>AGENT_HOOKS.md</code> at the repo root + §15.5</td></tr>
+        </tbody>
+      </table>
+
+      <blockquote class="pull">
+        If the bible is silent on a topic and something goes wrong, that is itself a
+        defect. File an amendment under §22.
+        <cite>Bible · operating principle</cite>
+      </blockquote>
+    </section>
+
+    <nav class="section-nav">
+      <a class="prev" href="s22-amendment.html">&nbsp; §22 Amendment protocol</a>
+      <span class="spacer"></span>
+      <a class="up" href="index.html">All sections</a>
+      <span class="spacer"></span>
+      <a class="next" href="index.html">Index &nbsp;</a>
+    </nav>
+
+  </main>
+</div>
+
+</body>
+</html>

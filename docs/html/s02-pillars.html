@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>§02 · The four pillars · Bible v0.1.0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..900,0..100,0..1&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<div class="shell">
+
+  <aside class="toc">
+    <div class="toc-head">Bible · sections</div>
+    <nav>
+      <ol>
+        <li><a href="s01-masthead.html"><span>Masthead</span></a></li>
+        <li><a href="s02-pillars.html"><span>The four pillars</span></a></li>
+        <li><a href="s03-naming.html"><span>Naming &amp; identity</span></a></li>
+        <li><a href="s04-glass-engine.html"><span>Glass engine</span></a></li>
+        <li><a href="s05-platform-variants.html"><span>Platform variants</span></a></li>
+        <li><a href="s06-api-design.html"><span>API design</span></a></li>
+        <li><a href="s07-repo-structure.html"><span>Repository structure</span></a></li>
+        <li><a href="s08-claude-dir.html"><span>The .claude directory</span></a></li>
+        <li><a href="s09-model-routing.html"><span>Model routing</span></a></li>
+        <li><a href="s10-pipeline.html"><span>Vertical sprint pipeline</span></a></li>
+        <li><a href="s11-spec.html"><span>Spec as source of truth</span></a></li>
+        <li><a href="s12-testing.html"><span>Testing discipline</span></a></li>
+        <li><a href="s13-docs-as-code.html"><span>Documentation as code</span></a></li>
+        <li><a href="s14-token-economy.html"><span>Token economy</span></a></li>
+        <li><a href="s15-hooks-and-tracking.html"><span>Hooks &amp; tracking</span></a></li>
+        <li><a href="s16-multidev.html"><span>Multi-developer workflow</span></a></li>
+        <li><a href="s17-roadmap.html"><span>Roadmap &amp; sprints</span></a></li>
+        <li><a href="s18-risk-register.html"><span>Risk register</span></a></li>
+        <li><a href="s19-adrs.html"><span>Open decisions / ADRs</span></a></li>
+        <li><a href="s20-out-of-scope.html"><span>Out of scope</span></a></li>
+        <li><a href="s21-bootstrap.html"><span>Bootstrap checklist</span></a></li>
+        <li><a href="s22-amendment.html"><span>Amendment protocol</span></a></li>
+        <li><a href="s23-glossary.html"><span>Glossary</span></a></li>
+      </ol>
+    </nav>
+    <div class="toc-foot">
+      <strong>Liquidify Bible</strong>
+      Twenty-three sections defining
+      <code>@liquidify/react</code>.
+    </div>
+  </aside>
+
+  <main>
+
+    <section class="bible-section" id="s02">
+      <div class="sec-num">
+        <span class="roman">§02</span>
+        <span class="pill adr">ADR-0001</span>
+      </div>
+      <h2>The four pillars.</h2>
+
+      <p class="lead">
+        Four load-bearing commitments. The second — Pillar 2 — is the one place
+        where enforcement could be bound to a single agent, and is deliberately not.
+        With Claude Code, OpenCode, and Codex all part of the toolchain, agent-bound
+        enforcement is the wrong abstraction. Git is the abstraction all three agents
+        share — so git is where enforcement lives.
+      </p>
+
+      <h3 id="s02-p1">Pillar 1 — Spec, then tests, then code <a href="#s02-p1" class="anchor">§</a></h3>
+      <p>
+        The component <code>spec.md</code> is the single source of truth. Tests are
+        generated from it. Implementation is generated from spec plus tests. Docs
+        are generated from the spec. Nothing skips the spec. Coverage by itself is
+        not evidence of correctness — the mutation probe is, and the spec is the
+        anchor that makes the probe meaningful (§11, §12).
+      </p>
+      <blockquote class="pull">
+        Tests fail first. Implementation makes them pass. Tests are never modified
+        to accommodate implementation.
+        <cite>Pillar 1 · normative summary</cite>
+      </blockquote>
+
+      <h3 id="s02-p2">Pillar 2 — Intent in code, enforcement in git <a href="#s02-p2" class="anchor">§</a></h3>
+
+      <div class="callout adr">
+        <div class="label">Locked by ADR-0001 <span class="src">agent-agnostic enforcement</span></div>
+        <p>
+          Enforcement is agent-agnostic git hooks; intent lives in code (TSDoc,
+          <code>spec.md</code>, checker source). The pillar is deliberately not stated
+          in any single agent's terms (no <code>PreToolUse</code>-style binding).
+          <code>CLAUDE.md</code> exists as a short orientation file, not a rulebook.
+        </p>
+      </div>
+
+      <p>
+        Soft prose in a system prompt achieves roughly 60% compliance under context
+        pressure. Imperative phrasing ("don't…") gets ~85%. Absolute phrasing ("NEVER…")
+        gets ~95%. The residual 5% gap is the difference between a recommendation and a
+        guarantee — and it cannot be closed by any agent-side instruction, because
+        agents change. Claude Code one week, Codex the next, OpenCode the week after.
+        The agents see the same git repo. So the residual 5% is closed by git hooks.
+      </p>
+      <p>
+        Anything that <em>must not</em> happen — committing without passing tests,
+        force-pushing, modifying tests instead of implementation, scraping the HIG when
+        a cache exists, inlining a raw <code>px</code> value when a token exists — is
+        denied at <code>pre-commit</code> or <code>pre-push</code> by a Python checker.
+        The checker exits non-zero; git refuses the commit. There is no agent-side
+        bypass because there is no agent-side hook.
+      </p>
+      <p>
+        The corollary: code is where rules live. The hook script
+        (<code>scripts/checks/no_raw_css_units.py</code>) <em>is</em> the rule about CSS
+        units. The TSDoc on <code>PlatformProvider</code> <em>is</em> the rule about
+        platform precedence. <code>CLAUDE.md</code> stays small accordingly — the target
+        is sub-80 lines. Anything that fits a hook is moved
+        to a hook. Anything that fits TSDoc is moved to TSDoc.
+        <a class="bible-ref" href="s15-hooks-and-tracking.html">→ §15</a>
+      </p>
+
+      <h3 id="s02-p3">Pillar 3 — Layered glass, never monolithic <a href="#s02-p3" class="anchor">§</a></h3>
+      <p>
+        The renderer is composed of four explicit layers (§04). Layers 1–3 produce the
+        baseline material in real HTML, server-renderable, accessible, form-aware.
+        Layer 4 is opt-in WebGL for surfaces over moving content, and it falls back
+        silently when WebGL is unavailable, the user prefers reduced motion, or we are
+        in headless test mode.
+      </p>
+      <p>
+        The structural commitment: <b>WebGL is never the primary renderer.</b> It is a
+        progressive-enhancement layer. The DOM is the contract with the rest of the web
+        platform — screen readers, focus management, text selection, autofill,
+        keyboard navigation, all depend on it. The cost of choosing the inverse
+        architecture is irrecoverable; we have seen teams attempt it and fail to ship
+        accessibility-compliant components.
+      </p>
+
+      <h3 id="s02-p4">Pillar 4 — Token economy is an architectural concern <a href="#s02-p4" class="anchor">§</a></h3>
+      <p>
+        Every agent session has a token budget. Sessions that consume 200K tokens for
+        tasks that should take 25K are a workflow defect, not a model defect. We
+        optimise for token economy in five compounding mechanisms (§14):
+      </p>
+      <ol class="tight">
+        <li><b>Cached scrapes</b> — HIG and Figma exports committed to the repo, never re-fetched.</li>
+        <li><b>Subagent isolation</b> — workers run with their own context windows; orchestrator stays narrow.</li>
+        <li><b>Stable system prompts</b> — protect the prompt cache; CLAUDE.md and agent prompts only change with intent.</li>
+        <li><b>Routed tiers</b> — Haiku for plumbing, Sonnet for craft, Opus only for one-shot architectural decisions.</li>
+        <li><b>Code-as-doc</b> — TSDoc on entry points replaces a dozen MD files. Less to read, less to drift, less to cache-bust.</li>
+      </ol>
+
+      <h3 id="s02-relation">How the pillars relate to the three sources of truth
+        <a href="#s02-relation" class="anchor">§</a></h3>
+      <p>
+        Pillar 1 lives in <em>code</em> (spec.md and tests). Pillar 2 lives in
+        <em>code</em> (hooks) and <em>ADRs</em> (ADR-0001 records why). Pillar 3 lives
+        in <em>code</em> (the layer architecture; TSDoc on each layer module). Pillar 4
+        lives partly in <em>code</em> (the routing matrix in subagent frontmatter) and
+        partly in operational discipline. None of the pillars require a Markdown
+        document outside the three durable sources. This is the test for every new
+        rule: if it doesn't fit code, Notion, or an ADR, it probably doesn't belong.
+      </p>
+    </section>
+
+    <nav class="section-nav">
+      <a class="prev" href="s01-masthead.html">&nbsp; §01 Masthead</a>
+      <span class="spacer"></span>
+      <a class="up" href="index.html">All sections</a>
+      <span class="spacer"></span>
+      <a class="next" href="s03-naming.html">§03 · Naming &amp; identity &nbsp;</a>
+    </nav>
+
+  </main>
+</div>
+
+</body>
+</html>

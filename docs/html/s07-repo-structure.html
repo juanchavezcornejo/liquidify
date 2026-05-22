@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>§07 · Repository structure · Bible v0.1.0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..900,0..100,0..1&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<div class="shell">
+
+  <aside class="toc">
+    <div class="toc-head">Bible · sections</div>
+    <nav>
+      <ol>
+        <li><a href="s01-masthead.html"><span>Masthead</span></a></li>
+        <li><a href="s02-pillars.html"><span>The four pillars</span></a></li>
+        <li><a href="s03-naming.html"><span>Naming &amp; identity</span></a></li>
+        <li><a href="s04-glass-engine.html"><span>Glass engine</span></a></li>
+        <li><a href="s05-platform-variants.html"><span>Platform variants</span></a></li>
+        <li><a href="s06-api-design.html"><span>API design</span></a></li>
+        <li><a href="s07-repo-structure.html"><span>Repository structure</span></a></li>
+        <li><a href="s08-claude-dir.html"><span>The .claude directory</span></a></li>
+        <li><a href="s09-model-routing.html"><span>Model routing</span></a></li>
+        <li><a href="s10-pipeline.html"><span>Vertical sprint pipeline</span></a></li>
+        <li><a href="s11-spec.html"><span>Spec as source of truth</span></a></li>
+        <li><a href="s12-testing.html"><span>Testing discipline</span></a></li>
+        <li><a href="s13-docs-as-code.html"><span>Documentation as code</span></a></li>
+        <li><a href="s14-token-economy.html"><span>Token economy</span></a></li>
+        <li><a href="s15-hooks-and-tracking.html"><span>Hooks &amp; tracking</span></a></li>
+        <li><a href="s16-multidev.html"><span>Multi-developer workflow</span></a></li>
+        <li><a href="s17-roadmap.html"><span>Roadmap &amp; sprints</span></a></li>
+        <li><a href="s18-risk-register.html"><span>Risk register</span></a></li>
+        <li><a href="s19-adrs.html"><span>Open decisions / ADRs</span></a></li>
+        <li><a href="s20-out-of-scope.html"><span>Out of scope</span></a></li>
+        <li><a href="s21-bootstrap.html"><span>Bootstrap checklist</span></a></li>
+        <li><a href="s22-amendment.html"><span>Amendment protocol</span></a></li>
+        <li><a href="s23-glossary.html"><span>Glossary</span></a></li>
+      </ol>
+    </nav>
+    <div class="toc-foot">
+      <strong>Liquidify Bible</strong>
+      Twenty-three sections defining
+      <code>@liquidify/react</code>.
+    </div>
+  </aside>
+
+  <main>
+
+    <section class="bible-section" id="s07">
+      <div class="sec-num">
+        <span class="roman">§07</span>
+      </div>
+      <h2>Repository structure.</h2>
+
+      <p class="lead">
+        The shape on disk. Two choices shape it: there is no per-directory README
+        contract (TSDoc on entry points carries that load), and hooks live in
+        <code>.githooks/</code> at the repo root rather than inside
+        <code>.claude/</code>, because enforcement is agent-agnostic.
+      </p>
+
+      <h3 id="s07-tree">Canonical tree
+        <a href="#s07-tree" class="anchor">§</a></h3>
+<pre class="code">liquidify/
+├── <b>.githooks/</b>                        <span class="c new">  ↳ NEW · POSIX shims · §15 · ADR-0001</span>
+│   ├── pre-commit                     <span class="c">    ↳ invokes scripts/check.py --stage pre-commit</span>
+│   ├── commit-msg                     <span class="c">    ↳ invokes scripts/check.py --stage commit-msg "$1"</span>
+│   └── pre-push                       <span class="c">    ↳ invokes scripts/check.py --stage pre-push</span>
+│
+├── <b>.claude/</b>                          <span class="c">  ↳ AGENT-SPECIFIC · OPTIONAL · §08</span>
+│   ├── CLAUDE.md                      <span class="c">    ↳ sub-80 lines · intent only · §13</span>
+│   ├── <em>agents/</em>                       <span class="c">    ↳ subagent system prompts · stable · cache-friendly</span>
+│   │   ├── spec-writer.md
+│   │   ├── doc-fetcher.md
+│   │   ├── figma-extractor.md
+│   │   ├── test-author.md
+│   │   ├── implementer.md
+│   │   ├── visual-reviewer.md
+│   │   └── verification-guard.md
+│   ├── <em>commands/</em>                     <span class="c">    ↳ 13 slash commands · thin delegators</span>
+│   │   └── <em>(see §08)</em>
+│   └── <em>skills/</em>                       <span class="c">    ↳ only 3 skills</span>
+│       ├── spec-authoring/
+│       ├── adr-writer/
+│       └── verification-guardrail/    <span class="c">    ↳ ~30 lines</span>
+│
+├── <b>.mcp.json</b>                         <span class="c">  ↳ MCP server declarations · Notion · Figma</span>
+│
+├── <b>AGENT_HOOKS.md</b>                    <span class="c new">  ↳ NEW · ~40 lines · how agents may layer on top of the git stack</span>
+│
+├── <b>scripts/</b>                          <span class="c new">  ↳ NEW SHAPE · §15 · ADR-0001</span>
+│   ├── <b>check.py</b>                      <span class="c">    ↳ orchestrator · dispatches to checkers · --stage flag</span>
+│   ├── <em>lib/</em>
+│   │   ├── git.py                     <span class="c">    ↳ changed_files, commit_msg, branch_name</span>
+│   │   ├── report.py                  <span class="c">    ↳ Report dataclass · pretty rendering</span>
+│   │   └── ts_parse.py                <span class="c">    ↳ tree-sitter-typescript bindings · cheap AST walks</span>
+│   ├── <em>checks/</em>
+│   │   ├── _base.py                   <span class="c">    ↳ Checker base class · name, file_globs, stage, severity</span>
+│   │   ├── _tsdoc_parse.ts            <span class="c">    ↳ tiny Node wrapper for @microsoft/tsdoc · invoked via pnpm exec tsx</span>
+│   │   ├── biome_format_lint.py
+│   │   ├── loc_limits.py
+│   │   ├── no_default_export.py
+│   │   ├── no_raster.py
+│   │   ├── tsdoc_presence.py
+│   │   ├── tsdoc_syntax.py
+│   │   ├── no_debug_statements.py
+│   │   ├── no_raw_css_units.py        <span class="c">    ↳ ADR-0003 enforcement</span>
+│   │   ├── token_refs_exist.py
+│   │   ├── package_boundaries.py
+│   │   ├── no_circular_imports.py
+│   │   ├── spec_validate.py
+│   │   ├── spec_lock.py
+│   │   ├── component_files.py        <span class="c">    ↳ 5-files-per-component invariant</span>
+│   │   ├── viewport_matrix.py
+│   │   ├── waapi_present.py
+│   │   ├── todo_format.py
+│   │   ├── branch_protection.py
+│   │   ├── branch_name.py
+│   │   ├── conventional_commit.py    <span class="c">    ↳ + LQ-\d{3} reference enforcement</span>
+│   │   ├── mutation_probe.py         <span class="c">    ↳ ADR-0002 · commit-msg trailer presence</span>
+│   │   ├── lockfile_drift.py
+│   │   ├── generated_dirs.py
+│   │   ├── secrets.py                <span class="c">    ↳ wraps gitleaks via pnpm dlx</span>
+│   │   ├── env_files.py
+│   │   ├── coverage_floor.py         <span class="c">    ↳ ADR-0002 · 100% line / 85-90% branch</span>
+│   │   ├── force_push_denial.py
+│   │   ├── typecheck.py
+│   │   ├── unit_tests.py
+│   │   └── visual_regression.py
+│   ├── spec_validate.py              <span class="c">    ↳ called by spec_lock.py · §11 schema</span>
+│   ├── component_scaffold.py
+│   ├── token_sync.py
+│   ├── snapshot_diff.py
+│   ├── ccusage_report.py
+│   └── bootstrap.sh                  <span class="c">    ↳ idempotent onboarding · installs .githooks into .git/hooks/</span>
+│
+├── <b>packages/</b>
+│   ├── <i>@liquidify/tokens</i>             <span class="c">  ↳ design tokens · Style Dictionary single source</span>
+│   │   ├── README.md                 <span class="c">    ↳ ~25 lines · npm-published · ADR-0003 unit policy</span>
+│   │   ├── src/raw/                  <span class="c">    ↳ JSON exported from Figma (committed)</span>
+│   │   └── build/                    <span class="c">    ↳ generated CSS vars + TS exports (gitignored)</span>
+│   ├── <i>@liquidify/glass</i>              <span class="c">  ↳ engine package</span>
+│   │   ├── README.md                 <span class="c">    ↳ ~25 lines</span>
+│   │   └── src/
+│   │       ├── index.ts              <span class="c">    ↳ entry-point TSDoc carries §04 layer rules</span>
+│   │       ├── GlassRoot.tsx
+│   │       ├── GlassPrimitive.tsx
+│   │       ├── useGlass.ts
+│   │       ├── tier-negotiation.ts
+│   │       └── layers/
+│   ├── <i>@liquidify/react</i>              <span class="c">  ↳ component package · what consumers install</span>
+│   │   ├── README.md
+│   │   └── src/components/
+│   │       └── &lt;component&gt;/        <span class="c">    ↳ 5 files exactly · §11</span>
+│   │           ├── spec.md
+│   │           ├── &lt;name&gt;.tsx
+│   │           ├── &lt;name&gt;.test.tsx
+│   │           ├── &lt;name&gt;.stories.tsx
+│   │           └── &lt;name&gt;.e2e.spec.ts
+│   └── (no per-directory README anywhere else)
+│
+├── <b>apps/</b>
+│   ├── playground/                   <span class="c">  ↳ Storybook · dev only</span>
+│   └── docs/                         <span class="c">  ↳ Vitepress · embeds stories</span>
+│
+├── <b>docs/</b>
+│   ├── adr/                          <span class="c">  ↳ append-only decision records</span>
+│   │   ├── README.md                 <span class="c">    ↳ ~30 lines · index of ADRs · slow-growing</span>
+│   │   ├── 0001-hook-architecture.md
+│   │   ├── 0002-coverage-floors.md
+│   │   └── 0003-css-units-and-tokens.md
+│   ├── LIQUID_GLASS.md               <span class="c">  ↳ cached HIG scrape · never re-fetched</span>
+│   ├── FOUNDATIONS.md
+│   ├── COMPONENTS.md
+│   ├── foundations/
+│   ├── components/
+│   └── resources/
+│
+├── <b>tests/</b>
+│   └── regression/                   <span class="c">  ↳ RG-YYYYMMDD-&lt;id&gt;.test.ts · §12 corpus</span>
+│
+├── <b>README.md</b>                         <span class="c">  ↳ ~50 lines · public face of the repo</span>
+├── package.json
+├── pnpm-workspace.yaml
+├── turbo.json
+├── tsconfig.base.json
+├── biome.json
+├── .gitmessage                       <span class="c">  ↳ commit template · referenced by git config</span>
+├── .nvmrc                            <span class="c">  ↳ Node 22 LTS</span>
+└── .tool-versions                    <span class="c">  ↳ pnpm 9 · pinned agent CLI versions where applicable</span></pre>
+
+      <h3 id="s07-readme">The per-directory README contract · removed
+        <a href="#s07-readme" class="anchor">§</a></h3>
+
+      <div class="callout adr">
+        <div class="label">No per-directory README contract</div>
+        <p>
+          There is no requirement for a <code>README.md</code> in every "meaningful
+          directory." Per-directory READMEs duplicate information that lives in code: a
+          package's purpose is in its <code>package.json</code> description plus its
+          entry-point TSDoc; a directory's conventions are encoded in the deterministic
+          checkers under <code>scripts/checks/</code>; ownership for a solo project is
+          implicit. Maintaining parallel prose copies of these facts is the MD-hell
+          pattern this structure is built to avoid.
+        </p>
+      </div>
+
+      <h3 id="s07-survivors">What READMEs survive
+        <a href="#s07-survivors" class="anchor">§</a></h3>
+      <table class="dense">
+        <thead>
+          <tr><th style="width:34%">Path</th><th style="width:46%">Purpose</th><th style="width:20%">Length</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>README.md</code> (repo root)</td><td>Public face of the repo. Install snippet, quick example, link to docs site, license.</td><td>~50 lines</td></tr>
+          <tr><td><code>packages/@liquidify/&lt;pkg&gt;/README.md</code></td><td>npm-published; appears on the package page. What it is, install, link to docs.</td><td>~25 lines each</td></tr>
+          <tr><td><code>docs/adr/README.md</code></td><td>One-line index of ADRs. Updated when an ADR lands.</td><td>~30 lines</td></tr>
+          <tr><td><code>AGENT_HOOKS.md</code> (repo root)</td><td>One-page guide for agent operators. Explains the git-hook stack as the source of truth and how agents may layer on top.</td><td>~40 lines</td></tr>
+        </tbody>
+      </table>
+
+      <h3 id="s07-migration">Where documentation concerns live
+        <a href="#s07-migration" class="anchor">§</a></h3>
+      <table class="dense">
+        <thead>
+          <tr><th style="width:46%">Concern</th><th>Where it lives</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>.claude/rules/glass-layers.md</code></td><td>TSDoc on <code>GlassRenderer</code> and each layer module in <code>@liquidify/glass/src/</code></td></tr>
+          <tr><td><code>.claude/rules/platform-precedence.md</code></td><td>TSDoc on <code>PlatformProvider</code></td></tr>
+          <tr><td><code>.claude/rules/caching-discipline.md</code></td><td>Folded into CLAUDE.md (sub-20-line section)</td></tr>
+          <tr><td><code>.claude/skills/token-conventions/SKILL.md</code></td><td>TSDoc on <code>@liquidify/tokens</code> entry point + the tokens README</td></tr>
+          <tr><td><code>.claude/skills/platform-variant-rules/SKILL.md</code></td><td>Subsumed by <code>PlatformProvider</code> TSDoc</td></tr>
+          <tr><td><code>.claude/skills/commit-style/SKILL.md</code></td><td>The <code>commit-msg</code> hook + the <code>.gitmessage</code> template</td></tr>
+          <tr><td><code>.claude/skills/glass-engine-internals/SKILL.md</code></td><td>TSDoc on <code>useGlass</code>, the renderer singleton, the tier-negotiation function</td></tr>
+          <tr><td>Per-directory <code>README.md</code> ("what lives here")</td><td>TSDoc on <code>src/index.ts</code> of each package</td></tr>
+          <tr><td>Per-component <code>README.md</code></td><td>TSDoc on the component's default export + <code>spec.md</code> for spec §§1–11</td></tr>
+        </tbody>
+      </table>
+
+      <h3 id="s07-claude-md">CLAUDE.md shrinks
+        <a href="#s07-claude-md" class="anchor">§</a></h3>
+      <p>
+        CLAUDE.md targets sub-80 lines. With deterministic hooks doing the enforcement
+        and TSDoc carrying the architectural narrative, CLAUDE.md reduces to: project
+        identity, the 9-step pipeline names, the handful of process rules that require
+        agent intent (not hook enforcement), and pointers to the three durable sources
+        (code, ADRs, Notion). See §13 for the canonical CLAUDE.md template.
+      </p>
+    </section>
+
+    <nav class="section-nav">
+      <a class="prev" href="s06-api-design.html">&nbsp; §06 API design</a>
+      <span class="spacer"></span>
+      <a class="up" href="index.html">All sections</a>
+      <span class="spacer"></span>
+      <a class="next" href="s08-claude-dir.html">§08 · .claude directory &nbsp;</a>
+    </nav>
+
+  </main>
+</div>
+
+</body>
+</html>
