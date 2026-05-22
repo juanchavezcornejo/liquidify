@@ -1,5 +1,5 @@
 """Unit tests for scripts/checks/conventional_commit.py."""
-import tempfile
+from pathlib import Path
 
 from scripts.checks.conventional_commit import (
     ALLOWED_TYPES,
@@ -10,15 +10,12 @@ from scripts.checks.conventional_commit import (
     SUBJECT_RE,
     ConventionalCommit,
 )
-from scripts.lib.report import CheckReport
 
 
-def _run_checker(message: str) -> CheckReport:
-    with tempfile.NamedTemporaryFile(mode="w", suffix=".txt", delete=True) as f:
-        f.write(message)
-        f.flush()
-        checker = ConventionalCommit(stage="commit-msg", commit_msg_path=f.name)
-        return checker.run()
+def _run_checker(message, tmp_path):
+    git_dir = tmp_path / ".git"
+    git_dir.mkdir(parents=True, exist_ok=True)
+    (git_dir / "COMMIT_EDITMSG").write_text(message)
 
 
 class TestConstants:
@@ -118,126 +115,165 @@ class TestSubjectRegex:
 
 
 class TestValidMessages:
-    def test_simple_feat_with_lq(self):
-        r = _run_checker("feat: add feature · LQ-100")
-        assert r.passed
+    def test_simple_feat_with_lq(self, monkeypatch, tmp_path):
+        _run_checker("feat: add feature · LQ-100", tmp_path)
+        monkeypatch.chdir(tmp_path)
+        reports = ConventionalCommit().run([])
+        assert len(reports) == 0
 
-    def test_fix_with_lq(self):
-        r = _run_checker("fix: resolve bug · LQ-200")
-        assert r.passed
+    def test_fix_with_lq(self, monkeypatch, tmp_path):
+        _run_checker("fix: resolve bug · LQ-200", tmp_path)
+        monkeypatch.chdir(tmp_path)
+        reports = ConventionalCommit().run([])
+        assert len(reports) == 0
 
-    def test_refactor_with_lq(self):
-        r = _run_checker("refactor: clean up code · LQ-300")
-        assert r.passed
+    def test_refactor_with_lq(self, monkeypatch, tmp_path):
+        _run_checker("refactor: clean up code · LQ-300", tmp_path)
+        monkeypatch.chdir(tmp_path)
+        reports = ConventionalCommit().run([])
+        assert len(reports) == 0
 
-    def test_chore_no_lq_required(self):
-        r = _run_checker("chore: update deps")
-        assert r.passed
+    def test_chore_no_lq_required(self, monkeypatch, tmp_path):
+        _run_checker("chore: update deps", tmp_path)
+        monkeypatch.chdir(tmp_path)
+        reports = ConventionalCommit().run([])
+        assert len(reports) == 0
 
-    def test_docs_no_lq_required(self):
-        r = _run_checker("docs: update readme")
-        assert r.passed
+    def test_docs_no_lq_required(self, monkeypatch, tmp_path):
+        _run_checker("docs: update readme", tmp_path)
+        monkeypatch.chdir(tmp_path)
+        reports = ConventionalCommit().run([])
+        assert len(reports) == 0
 
-    def test_with_scope(self):
-        r = _run_checker("feat(infra): add pipeline · LQ-400")
-        assert r.passed
+    def test_with_scope(self, monkeypatch, tmp_path):
+        _run_checker("feat(infra): add pipeline · LQ-400", tmp_path)
+        monkeypatch.chdir(tmp_path)
+        reports = ConventionalCommit().run([])
+        assert len(reports) == 0
 
-    def test_breaking_with_bang(self):
-        r = _run_checker("feat!: breaking change · LQ-500")
-        assert r.passed
+    def test_breaking_with_bang(self, monkeypatch, tmp_path):
+        _run_checker("feat!: breaking change · LQ-500", tmp_path)
+        monkeypatch.chdir(tmp_path)
+        reports = ConventionalCommit().run([])
+        assert len(reports) == 0
 
-    def test_breaking_with_bang_and_scope(self):
-        r = _run_checker("feat(core)!: breaking · LQ-600")
-        assert r.passed
+    def test_breaking_with_bang_and_scope(self, monkeypatch, tmp_path):
+        _run_checker("feat(core)!: breaking · LQ-600", tmp_path)
+        monkeypatch.chdir(tmp_path)
+        reports = ConventionalCommit().run([])
+        assert len(reports) == 0
 
-    def test_breaking_with_footer(self):
-        msg = "feat: add feature · LQ-700\n\nBREAKING CHANGE: drops old API"
-        r = _run_checker(msg)
-        assert r.passed
+    def test_breaking_with_footer(self, monkeypatch, tmp_path):
+        msg = "feat: add feature · LQ-700" + chr(10) + chr(10) + "BREAKING CHANGE: drops old API"
+        _run_checker(msg, tmp_path)
+        monkeypatch.chdir(tmp_path)
+        reports = ConventionalCommit().run([])
+        assert len(reports) == 0
 
-    def test_subject_exactly_72_chars(self):
+    def test_subject_exactly_72_chars(self, monkeypatch, tmp_path):
         lq = " · LQ-100"
         available = MAX_SUBJECT_LENGTH - len("feat: ") - len(lq)
         desc = "x" * available
         subject = f"feat: {desc}{lq}"
         assert len(subject) == MAX_SUBJECT_LENGTH
-        r = _run_checker(subject)
-        assert r.passed
+        _run_checker(subject, tmp_path)
+        monkeypatch.chdir(tmp_path)
+        reports = ConventionalCommit().run([])
+        assert len(reports) == 0
 
-    def test_multiline_body(self):
-        msg = (
-            "feat: add feature · LQ-800\n"
-            "\n"
-            "Detailed description.\n"
-            "More details."
-        )
-        r = _run_checker(msg)
-        assert r.passed
+    def test_multiline_body(self, monkeypatch, tmp_path):
+        msg = "feat: add feature · LQ-800\n\nDetailed description.\nMore details."
+        _run_checker(msg, tmp_path)
+        monkeypatch.chdir(tmp_path)
+        reports = ConventionalCommit().run([])
+        assert len(reports) == 0
 
 
 class TestInvalidMessages:
-    def test_empty_message(self):
-        r = _run_checker("")
-        assert not r.passed
+    def test_empty_message(self, monkeypatch, tmp_path):
+        _run_checker("", tmp_path)
+        monkeypatch.chdir(tmp_path)
+        reports = ConventionalCommit().run([])
+        assert len(reports) > 0
 
-    def test_missing_lq_for_feat(self):
-        r = _run_checker("feat: no ticket reference")
-        assert not r.passed
+    def test_missing_lq_for_feat(self, monkeypatch, tmp_path):
+        _run_checker("feat: no ticket reference", tmp_path)
+        monkeypatch.chdir(tmp_path)
+        reports = ConventionalCommit().run([])
+        assert len(reports) > 0
 
-    def test_missing_lq_for_fix(self):
-        r = _run_checker("fix: no ticket reference")
-        assert not r.passed
+    def test_missing_lq_for_fix(self, monkeypatch, tmp_path):
+        _run_checker("fix: no ticket reference", tmp_path)
+        monkeypatch.chdir(tmp_path)
+        reports = ConventionalCommit().run([])
+        assert len(reports) > 0
 
-    def test_missing_lq_for_refactor(self):
-        r = _run_checker("refactor: no ticket reference")
-        assert not r.passed
+    def test_missing_lq_for_refactor(self, monkeypatch, tmp_path):
+        _run_checker("refactor: no ticket reference", tmp_path)
+        monkeypatch.chdir(tmp_path)
+        reports = ConventionalCommit().run([])
+        assert len(reports) > 0
 
-    def test_unknown_type(self):
-        r = _run_checker("invalid: description")
-        assert not r.passed
+    def test_unknown_type(self, monkeypatch, tmp_path):
+        _run_checker("invalid: description", tmp_path)
+        monkeypatch.chdir(tmp_path)
+        reports = ConventionalCommit().run([])
+        assert len(reports) > 0
 
-    def test_missing_colon(self):
-        r = _run_checker("feat no colon · LQ-100")
-        assert not r.passed
+    def test_missing_colon(self, monkeypatch, tmp_path):
+        _run_checker("feat no colon · LQ-100", tmp_path)
+        monkeypatch.chdir(tmp_path)
+        reports = ConventionalCommit().run([])
+        assert len(reports) > 0
 
-    def test_no_space_after_colon(self):
-        r = _run_checker("feat:bad · LQ-100")
-        assert not r.passed
+    def test_no_space_after_colon(self, monkeypatch, tmp_path):
+        _run_checker("feat:bad · LQ-100", tmp_path)
+        monkeypatch.chdir(tmp_path)
+        reports = ConventionalCommit().run([])
+        assert len(reports) > 0
 
-    def test_subject_too_long(self):
+    def test_subject_too_long(self, monkeypatch, tmp_path):
         lq = " · LQ-100"
         available = MAX_SUBJECT_LENGTH - len("feat: ") - len(lq)
         desc = "x" * (available + 1)
         subject = f"feat: {desc}{lq}"
         assert len(subject) > MAX_SUBJECT_LENGTH
-        r = _run_checker(subject)
-        assert not r.passed
+        _run_checker(subject, tmp_path)
+        monkeypatch.chdir(tmp_path)
+        reports = ConventionalCommit().run([])
+        assert len(reports) > 0
 
-    def test_bad_scope_uppercase(self):
-        r = _run_checker("feat(Bad): desc · LQ-100")
-        assert not r.passed
+    def test_bad_scope_uppercase(self, monkeypatch, tmp_path):
+        _run_checker("feat(Bad): desc · LQ-100", tmp_path)
+        monkeypatch.chdir(tmp_path)
+        reports = ConventionalCommit().run([])
+        assert len(reports) > 0
 
-    def test_bad_scope_leading_hyphen(self):
-        r = _run_checker("feat(-bad): desc · LQ-100")
-        assert not r.passed
+    def test_bad_scope_leading_hyphen(self, monkeypatch, tmp_path):
+        _run_checker("feat(-bad): desc · LQ-100", tmp_path)
+        monkeypatch.chdir(tmp_path)
+        reports = ConventionalCommit().run([])
+        assert len(reports) > 0
 
-    def test_lq_with_too_few_digits(self):
-        r = _run_checker("feat: desc · LQ-12")
-        assert not r.passed
+    def test_lq_with_too_few_digits(self, monkeypatch, tmp_path):
+        _run_checker("feat: desc · LQ-12", tmp_path)
+        monkeypatch.chdir(tmp_path)
+        reports = ConventionalCommit().run([])
+        assert len(reports) > 0
 
-    def test_lq_missing_space_before_dot(self):
-        r = _run_checker("feat: desc· LQ-100")
-        assert not r.passed
+    def test_lq_missing_space_before_dot(self, monkeypatch, tmp_path):
+        _run_checker("feat: desc· LQ-100", tmp_path)
+        monkeypatch.chdir(tmp_path)
+        reports = ConventionalCommit().run([])
+        assert len(reports) > 0
 
 
 class TestDiscovery:
     def test_checker_discoverable(self):
         from scripts.check import discover_checkers
-        found = discover_checkers()
-        names = [c.name for c in found]
-        assert "conventional_commit" in names
+        discover_checkers()
+        from scripts.checks._base import REGISTRY
+        assert "conventional_commit" in REGISTRY
 
-    def test_checker_has_correct_stages(self):
-        assert "commit-msg" in ConventionalCommit.stages
-        assert "pre-commit" not in ConventionalCommit.stages
-        assert "pre-push" not in ConventionalCommit.stages
+    def test_checker_has_correct_stage(self):
+        assert ConventionalCommit.stage == "commit-msg"

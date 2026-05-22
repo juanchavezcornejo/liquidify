@@ -4,52 +4,44 @@ Hook orchestrator — dispatches to individual checkers based on --stage.
 
 Usage:
     python scripts/check.py --stage pre-commit [--strict] [--paths ...] [--json]
-    python scripts/check.py --stage commit-msg [--strict] [--json] [--commit-msg-file PATH]
+    python scripts/check.py --stage commit-msg [--strict] [--json]
     python scripts/check.py --stage pre-push [--strict] [--paths ...] [--json]
 """
 
 import argparse
-import importlib
 import json
 import pkgutil
 import sys
 from pathlib import Path
 
-from scripts.checks._base import Checker
-from scripts.lib.report import CheckReport
+from scripts.checks._base import REGISTRY
+from scripts.lib.report import Report, aggregate, render
 from scripts.lib import git
 
 
 def discover_checkers():
-    """Dynamically discover all Checker subclasses under scripts/checks/."""
-    checkers = []
+    """Import all checker modules so they self-register via __init_subclass__."""
     checks_dir = Path(__file__).parent / "checks"
     for _, modname, _ in pkgutil.iter_modules([str(checks_dir)]):
         if modname.startswith("_"):
             continue
         try:
-            module = importlib.import_module(f"scripts.checks.{modname}")
+            __import__(f"scripts.checks.{modname}")
         except Exception as e:
             print(f"[check.py] Warning: could not import checker module '{modname}': {e}", file=sys.stderr)
             continue
-        for attr in dir(module):
-            cls = getattr(module, attr)
-            if isinstance(cls, type) and issubclass(cls, Checker) and cls is not Checker:
-                if cls.__module__ == module.__name__:
-                    checkers.append(cls)
-    return checkers
+    return list(REGISTRY.values())
 
 
 def run_stage(stage: str, strict: bool = False,
               paths: list[Path] | None = None,
-              json_output: bool = False,
-              commit_msg_file: str | None = None) -> int:
-    report = CheckReport(stage=stage)
-    checkers = discover_checkers()
+              json_output: bool = False) -> int:
+    checker_classes = discover_checkers()
+    all_reports: list[Report] = []
 
-    if not checkers:
+    if not checker_classes:
         if json_output:
-            print(json.dumps(report.to_dict()))
+            print(json.dumps({"stage": stage, "passed": True, "findings": []}))
         else:
             print(f"[check.py] No checkers found for stage={stage} (proceeding clean)")
         return 0
@@ -59,26 +51,43 @@ def run_stage(stage: str, strict: bool = False,
     else:
         changed = git.changed_files(stage=stage)
 
-    branch = git.branch_name()
-
-    for cls in checkers:
-        if stage not in cls.stages:
+    for checker_cls in checker_classes:
+        if checker_cls.stage != stage:
             continue
-        checker_files = changed if not getattr(cls, "full_tree", False) else []
-        checker = cls(changed_files=checker_files, stage=stage, commit_msg_path=commit_msg_file)
+
+        checker = checker_cls()
+        matched = [f for f in changed if checker.matches(f)]
 
         try:
-            result = checker.run()
-            report.merge(result)
+            result = checker.run(matched)
+            all_reports.extend(result)
         except Exception as e:
-            report.add(cls.name, f"Checker crashed: {e}", severity="error")
+            all_reports.append(Report(
+                checker=checker_cls.name,
+                severity="error",
+                message=f"Checker crashed: {e}",
+            ))
 
     if json_output:
-        print(json.dumps(report.to_dict()))
+        print(json.dumps({
+            "stage": stage,
+            "passed": aggregate(all_reports) == 0,
+            "findings": [
+                {
+                    "checker": r.checker,
+                    "message": r.message,
+                    "file": str(r.file) if r.file else "",
+                    "line": r.line or 0,
+                    "severity": r.severity,
+                }
+                for r in all_reports
+            ],
+        }))
     else:
-        report.print(strict=strict)
+        if all_reports:
+            print(render(all_reports))
 
-    return report.exit_code(strict=strict)
+    return aggregate(all_reports, strict=strict)
 
 
 def main():
@@ -89,14 +98,11 @@ def main():
                         help="File paths to check (override changed-file detection)")
     parser.add_argument("--json", action="store_true", default=False,
                         help="Machine-readable JSON output")
-    parser.add_argument("--commit-msg-file", default=None,
-                        help="Path to the commit message file (commit-msg stage)")
     args = parser.parse_args()
 
     p = [Path(p) for p in args.paths] if args.paths else None
 
-    code = run_stage(args.stage, strict=args.strict, paths=p, json_output=args.json,
-                     commit_msg_file=args.commit_msg_file)
+    code = run_stage(args.stage, strict=args.strict, paths=p, json_output=args.json)
     sys.exit(code)
 
 

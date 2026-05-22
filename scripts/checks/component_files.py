@@ -1,7 +1,7 @@
 from pathlib import Path
 
 from scripts.checks._base import Checker
-from scripts.lib.report import CheckReport
+from scripts.lib.report import Report
 
 REQUIRED_FILES = [
     "spec.md",
@@ -18,12 +18,10 @@ COMPONENT_ROOTS = [
 
 class ComponentFiles(Checker):
     name = "component_files"
-    stages = ["pre-commit"]
-    severity = "error"
-    full_tree = True
+    stage = "pre-commit"
 
-    def run(self) -> CheckReport:
-        report = CheckReport(stage=self._stage)
+    def run(self, files: list[Path]) -> list[Report]:
+        reports: list[Report] = []
         cwd = Path.cwd()
 
         for root_rel in COMPONENT_ROOTS:
@@ -33,19 +31,19 @@ class ComponentFiles(Checker):
 
             for entry in sorted(root.iterdir()):
                 if entry.is_dir():
-                    self._check_component(entry, report)
+                    self._check_component(entry, reports, cwd)
                 elif entry.is_file():
                     rel = entry.relative_to(cwd)
-                    report.add(
-                        self.name,
-                        f"Unexpected file in component root: {rel}",
-                        file=str(rel),
+                    reports.append(Report(
+                        checker=self.name,
+                        message=f"Unexpected file in component root: {rel}",
+                        file=rel,
                         severity="error",
-                    )
+                    ))
 
-        return report
+        return reports
 
-    def _check_component(self, comp_dir: Path, report: CheckReport):
+    def _check_component(self, comp_dir: Path, reports: list[Report], cwd: Path):
         name = comp_dir.name
         expected = {
             f.format(name=name) if "{" in f else f
@@ -56,20 +54,19 @@ class ComponentFiles(Checker):
 
         missing = expected - actual
         extra = actual - expected
-        cwd = Path.cwd()
 
         if missing:
-            report.add(
-                self.name,
-                f"Component '{name}' is missing files: {', '.join(sorted(missing))}",
-                file=str(comp_dir.relative_to(cwd)),
+            reports.append(Report(
+                checker=self.name,
+                message=f"Component '{name}' is missing files: {', '.join(sorted(missing))}",
+                file=comp_dir.relative_to(cwd),
                 severity="error",
-            )
+            ))
 
         if extra:
-            report.add(
-                self.name,
-                f"Component '{name}' has extra files: {', '.join(sorted(extra))}",
-                file=str(comp_dir.relative_to(cwd)),
+            reports.append(Report(
+                checker=self.name,
+                message=f"Component '{name}' has extra files: {', '.join(sorted(extra))}",
+                file=comp_dir.relative_to(cwd),
                 severity="error",
-            )
+            ))
