@@ -6,7 +6,13 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["packages/*/src/**", "apps/*/src/**", "apps/*/.vitepress/**", "apps/*/.storybook/**"],
+    "includes": [
+      "packages/*/src/**",
+      "apps/*/src/**",
+      "apps/*/.vitepress/**",
+      "apps/*/.storybook/**",
+      "scripts/checks/*.ts"
+    ],
     "ignoreUnknown": false
   },
   "formatter": {
