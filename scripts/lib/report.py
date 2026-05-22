@@ -1,7 +1,71 @@
-from dataclasses import dataclass, field
+"""Report primitives consumed by check.py orchestrator and individual checkers.
+
+Python 3.11+. dataclass-centric — Report for individual findings,
+CheckReport for stage-level aggregation.
+"""
+
+import json
+from dataclasses import asdict, dataclass, field
+from pathlib import Path
 from typing import Literal
 
-Severity = Literal["error", "warning", "note"]
+Severity = Literal["error", "warning", "info"]
+
+
+@dataclass(frozen=True)
+class Report:
+    """Single finding from a checker — the atomic unit of the hook stack.
+
+    All fields except `checker` are optional with sensible defaults.
+    A `fix` hint, if present, is rendered indented on the next line.
+    """
+
+    checker: str
+    severity: Severity
+    message: str = ""
+    file: Path | None = None
+    line: int | None = None
+    fix: str | None = None
+
+
+def render(reports: list[Report]) -> str:
+    """One line per report, plus an indented hint when a fix is present.
+
+    Format: ``{file}:{line}: {severity}: [{checker}] {message}``
+    """
+    lines: list[str] = []
+    for r in reports:
+        loc = f"{r.file}:{r.line}" if r.file is not None else "?:?"
+        lines.append(f"{loc}: {r.severity}: [{r.checker}] {r.message}")
+        if r.fix:
+            lines.append(f"  hint: {r.fix}")
+    return "\n".join(lines)
+
+
+def render_json(reports: list[Report]) -> str:
+    """JSON array of asdict() entries."""
+    serialised: list[dict] = []
+    for r in reports:
+        d = asdict(r)
+        if d.get("file") is not None:
+            d["file"] = str(d["file"])
+        serialised.append(d)
+    return json.dumps(serialised)
+
+
+def aggregate(reports: list[Report], strict: bool = False) -> int:
+    """Exit code: 1 if any error (or any warning under strict=True), else 0."""
+    for r in reports:
+        if r.severity == "error":
+            return 1
+        if strict and r.severity == "warning":
+            return 1
+    return 0
+
+
+# ---------------------------------------------------------------------------
+# Backward-compat types — consumed by check.py, test_check.py, and checkers
+# ---------------------------------------------------------------------------
 
 
 @dataclass
@@ -35,16 +99,16 @@ class CheckReport:
             return
         for f in self.findings:
             sev = f.severity
-            if strict and sev in ("warning", "note"):
+            if strict and sev in ("warning", "info"):
                 sev = "error"
-            icon = "✗" if sev == "error" else "⚠" if sev == "warning" else "ℹ"
+            icon = "\u2717" if sev == "error" else "\u26a0" if sev == "warning" else "\u2139"
             loc = f"{f.file}:{f.line}" if f.file else ""
             print(f"  {icon} [{f.checker}] {loc} {f.message}")
 
     def exit_code(self, strict: bool = False) -> int:
         if strict:
             for f in self.findings:
-                if f.severity in ("warning", "note"):
+                if f.severity in ("warning", "info"):
                     return 1
         return 1 if self.passed is False else 0
 

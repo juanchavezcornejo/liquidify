@@ -7,7 +7,7 @@ import pytest
 
 from scripts.check import discover_checkers, main, run_stage
 from scripts.checks._base import Checker
-from scripts.lib.report import CheckReport, Finding
+from scripts.lib.report import CheckReport, Finding, Report, aggregate, render, render_json
 
 
 class _DummyChecker(Checker):
@@ -17,7 +17,7 @@ class _DummyChecker(Checker):
 
     def run(self) -> CheckReport:
         report = CheckReport(stage=self._stage)
-        report.add(self.name, "dummy check passed", severity="note")
+        report.add(self.name, "dummy check passed", severity="info")
         return report
 
 
@@ -278,7 +278,7 @@ class TestStrictMode:
         code = run_stage("pre-commit", strict=True)
         assert code == 1
 
-    def test_strict_makes_notes_errors(self, monkeypatch):
+    def test_strict_makes_infos_errors(self, monkeypatch):
         monkeypatch.setattr("scripts.check.discover_checkers", lambda: [_DummyChecker])
         monkeypatch.setattr("scripts.lib.git.changed_files", lambda *a, **kw: [])
         monkeypatch.setattr("scripts.lib.git.branch_name", lambda: "LQ-201-test")
@@ -309,7 +309,7 @@ class TestReportModule:
 
     def test_aggregate_preserves_warnings(self):
         report1 = CheckReport(stage="test")
-        report1.add("c1", "note", severity="note")
+        report1.add("c1", "msg", severity="info")
 
         report2 = CheckReport(stage="test")
         report2.add("c2", "warn", severity="warning")
@@ -330,9 +330,9 @@ class TestReportModule:
         assert report.exit_code() == 0
         assert report.exit_code(strict=True) == 1
 
-    def test_exit_code_strict_with_note(self):
+    def test_exit_code_strict_with_info(self):
         report = CheckReport(stage="test")
-        report.add("c", "note", severity="note")
+        report.add("c", "info msg", severity="info")
         assert report.exit_code() == 0
         assert report.exit_code(strict=True) == 1
 
@@ -351,3 +351,98 @@ class TestReportModule:
         f = Finding(checker="test", message="msg", file="f.ts", line=10, severity="error")
         assert f.checker == "test"
         assert f.severity == "error"
+
+
+class TestReportPrimitives:
+    def test_report_is_frozen(self):
+        r = Report(checker="c", severity="error", message="boom")
+        with pytest.raises(Exception):
+            r.checker = "other"
+
+    def test_report_defaults(self):
+        r = Report(checker="c", severity="warning")
+        assert r.file is None
+        assert r.line is None
+        assert r.message == ""
+        assert r.fix is None
+
+    def test_report_kwarg_order(self):
+        r = Report(checker="t", severity="error", file=Path("x.ts"), line=5, message="m", fix="f")
+        assert r.checker == "t"
+        assert r.severity == "error"
+        assert r.file == Path("x.ts")
+        assert r.line == 5
+        assert r.message == "m"
+        assert r.fix == "f"
+
+    def test_render_one_report(self):
+        r = Report(checker="c", severity="error", file=Path("f.ts"), line=3, message="bad")
+        out = render([r])
+        assert "f.ts:3" in out
+        assert "error" in out
+        assert "[c]" in out
+        assert "bad" in out
+
+    def test_render_with_fix(self):
+        r = Report(checker="c", severity="warning", message="warn", fix="use X")
+        out = render([r])
+        assert "warn" in out
+        assert "hint: use X" in out
+
+    def test_render_no_file(self):
+        r = Report(checker="c", severity="info", message="info msg")
+        out = render([r])
+        assert "?:?" in out
+        assert "[c]" in out
+        assert "info msg" in out
+
+    def test_render_multiple(self):
+        reports = [
+            Report(checker="a", severity="error", file=Path("x.ts"), line=1, message="e1"),
+            Report(checker="b", severity="warning", message="w1", fix="try y"),
+        ]
+        out = render(reports)
+        lines = out.split("\n")
+        assert len(lines) == 3
+        assert "x.ts:1" in lines[0]
+        assert "w1" in lines[1]
+        assert lines[2] == "  hint: try y"
+
+    def test_render_json_returns_string(self):
+        r = Report(checker="c", severity="error", message="boom", file=Path("f.ts"), line=4)
+        out = render_json([r])
+        assert isinstance(out, str)
+        data = json.loads(out)
+        assert len(data) == 1
+        assert data[0]["checker"] == "c"
+        assert data[0]["severity"] == "error"
+        assert data[0]["message"] == "boom"
+        assert data[0]["file"] == "f.ts"
+        assert data[0]["line"] == 4
+        assert data[0]["fix"] is None
+
+    def test_render_json_empty(self):
+        out = render_json([])
+        assert json.loads(out) == []
+
+    def test_aggregate_clean(self):
+        assert aggregate([]) == 0
+        assert aggregate([Report(checker="c", severity="info", message="ok")]) == 0
+
+    def test_aggregate_error(self):
+        assert aggregate([Report(checker="c", severity="error", message="boom")]) == 1
+
+    def test_aggregate_warning_non_strict(self):
+        assert aggregate([Report(checker="c", severity="warning", message="w")]) == 0
+
+    def test_aggregate_warning_strict(self):
+        assert aggregate([Report(checker="c", severity="warning", message="w")], strict=True) == 1
+
+    def test_aggregate_info_strict(self):
+        assert aggregate([Report(checker="c", severity="info", message="i")], strict=True) == 0
+
+    def test_aggregate_first_error_wins(self):
+        assert aggregate([
+            Report(checker="a", severity="error", message="first"),
+            Report(checker="b", severity="error", message="second"),
+        ]) == 1
