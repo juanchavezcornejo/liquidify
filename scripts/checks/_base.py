@@ -2,7 +2,7 @@ import warnings
 from abc import ABC, abstractmethod
 from fnmatch import fnmatch
 from pathlib import Path
-from typing import Literal
+from typing import Literal, Optional
 
 from scripts.lib.report import Report, Severity
 
@@ -50,6 +50,15 @@ class Checker(ABC):
         if not self.file_globs:
             return True
         return any(fnmatch(path.as_posix(), g) for g in self.file_globs)
+
+
+    @staticmethod
+    def commit_msg() -> str | None:
+        """Read the commit message from .git/COMMIT_EDITMSG."""
+        path = Path(".git/COMMIT_EDITMSG")
+        if path.exists():
+            return path.read_text().strip()
+        return None
 
     @abstractmethod
     def run(self, files: list[Path]) -> list[Report]:
