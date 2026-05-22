@@ -1,11 +1,12 @@
 """Unit tests for scripts/checks/component_files.py."""
 
+from pathlib import Path
+
 from scripts.checks.component_files import (
     COMPONENT_ROOTS,
     REQUIRED_FILES,
     ComponentFiles,
 )
-from scripts.lib.report import CheckReport
 
 
 def _make_component(comp_root, name, files):
@@ -46,9 +47,9 @@ class TestConstants:
 class TestCleanScenarios:
     def test_no_components_dir_passes(self, monkeypatch, tmp_path):
         monkeypatch.chdir(tmp_path)
-        checker = ComponentFiles(stage="pre-commit")
-        report = checker.run()
-        assert report.passed
+        checker = ComponentFiles()
+        reports = checker.run([])
+        assert len(reports) == 0
 
     def test_valid_component_passes(self, monkeypatch, tmp_path):
         comp_root = tmp_path / "packages/@liquidify/react/src/components"
@@ -57,9 +58,9 @@ class TestCleanScenarios:
             "Button.stories.tsx", "Button.e2e.spec.ts",
         ])
         monkeypatch.chdir(tmp_path)
-        checker = ComponentFiles(stage="pre-commit")
-        report = checker.run()
-        assert report.passed
+        checker = ComponentFiles()
+        reports = checker.run([])
+        assert len(reports) == 0
 
     def test_multiple_valid_components_pass(self, monkeypatch, tmp_path):
         comp_root = tmp_path / "packages/@liquidify/react/src/components"
@@ -69,9 +70,9 @@ class TestCleanScenarios:
                 f"{name}.stories.tsx", f"{name}.e2e.spec.ts",
             ])
         monkeypatch.chdir(tmp_path)
-        checker = ComponentFiles(stage="pre-commit")
-        report = checker.run()
-        assert report.passed
+        checker = ComponentFiles()
+        reports = checker.run([])
+        assert len(reports) == 0
 
 
 class TestMissingFiles:
@@ -81,9 +82,9 @@ class TestMissingFiles:
             "spec.md", "Button.tsx", "Button.test.tsx", "Button.stories.tsx",
         ])
         monkeypatch.chdir(tmp_path)
-        checker = ComponentFiles(stage="pre-commit")
-        report = checker.run()
-        assert not report.passed
+        checker = ComponentFiles()
+        reports = checker.run([])
+        assert len(reports) > 0
 
     def test_missing_spec(self, monkeypatch, tmp_path):
         comp_root = tmp_path / "packages/@liquidify/react/src/components"
@@ -92,25 +93,25 @@ class TestMissingFiles:
             "Button.e2e.spec.ts",
         ])
         monkeypatch.chdir(tmp_path)
-        checker = ComponentFiles(stage="pre-commit")
-        report = checker.run()
-        assert not report.passed
+        checker = ComponentFiles()
+        reports = checker.run([])
+        assert len(reports) > 0
 
     def test_only_one_file(self, monkeypatch, tmp_path):
         comp_root = tmp_path / "packages/@liquidify/react/src/components"
         _make_component(comp_root, "Button", ["Button.tsx"])
         monkeypatch.chdir(tmp_path)
-        checker = ComponentFiles(stage="pre-commit")
-        report = checker.run()
-        assert not report.passed
+        checker = ComponentFiles()
+        reports = checker.run([])
+        assert len(reports) > 0
 
     def test_empty_component_dir(self, monkeypatch, tmp_path):
         comp_root = tmp_path / "packages/@liquidify/react/src/components"
         (comp_root / "Empty").mkdir(parents=True)
         monkeypatch.chdir(tmp_path)
-        checker = ComponentFiles(stage="pre-commit")
-        report = checker.run()
-        assert not report.passed
+        checker = ComponentFiles()
+        reports = checker.run([])
+        assert len(reports) > 0
 
 
 class TestExtraFiles:
@@ -122,9 +123,9 @@ class TestExtraFiles:
             "Button.css",
         ])
         monkeypatch.chdir(tmp_path)
-        checker = ComponentFiles(stage="pre-commit")
-        report = checker.run()
-        assert not report.passed
+        checker = ComponentFiles()
+        reports = checker.run([])
+        assert len(reports) > 0
 
     def test_extra_and_missing(self, monkeypatch, tmp_path):
         comp_root = tmp_path / "packages/@liquidify/react/src/components"
@@ -133,9 +134,9 @@ class TestExtraFiles:
             "Button.css", "utils.ts",
         ])
         monkeypatch.chdir(tmp_path)
-        checker = ComponentFiles(stage="pre-commit")
-        report = checker.run()
-        assert not report.passed
+        checker = ComponentFiles()
+        reports = checker.run([])
+        assert len(reports) > 0
 
 
 class TestFileInRoot:
@@ -144,9 +145,9 @@ class TestFileInRoot:
         comp_root.mkdir(parents=True)
         (comp_root / "index.ts").write_text("")
         monkeypatch.chdir(tmp_path)
-        checker = ComponentFiles(stage="pre-commit")
-        report = checker.run()
-        assert not report.passed
+        checker = ComponentFiles()
+        reports = checker.run([])
+        assert len(reports) > 0
 
 
 class TestWrongName:
@@ -157,19 +158,17 @@ class TestWrongName:
             "Card.stories.tsx", "Card.e2e.spec.ts",
         ])
         monkeypatch.chdir(tmp_path)
-        checker = ComponentFiles(stage="pre-commit")
-        report = checker.run()
-        assert not report.passed
+        checker = ComponentFiles()
+        reports = checker.run([])
+        assert len(reports) > 0
 
 
 class TestDiscovery:
     def test_checker_discoverable(self):
         from scripts.check import discover_checkers
-        found = discover_checkers()
-        names = [c.name for c in found]
-        assert "component_files" in names
+        discover_checkers()
+        from scripts.checks._base import REGISTRY
+        assert "component_files" in REGISTRY
 
-    def test_checker_stages(self):
-        assert "pre-commit" in ComponentFiles.stages
-        assert "commit-msg" not in ComponentFiles.stages
-        assert "pre-push" not in ComponentFiles.stages
+    def test_checker_stage(self):
+        assert ComponentFiles.stage == "pre-commit"
