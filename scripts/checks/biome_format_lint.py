@@ -8,7 +8,6 @@ from scripts.lib.report import Report
 class BiomeFormatLint(Checker):
     name = "biome_format_lint"
     stage = "pre-commit"
-    default_severity = "error"
 
     def run(self, files: list[Path]) -> list[Report]:
         cmd = ["pnpm", "biome", "check", "--error-on-warnings", "--staged"]
