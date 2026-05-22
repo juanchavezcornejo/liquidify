@@ -21,10 +21,10 @@ The project's discipline rests on four clusters of decisions:
 | Doc-as-code | §07 · §08 · §13 · §15 · §19 · §21 · §23 | No per-directory README contract. .claude/skills/ holds three entries; there is no .claude/rules/. TSDoc on package entry points is load-bearing. Project tracking lives in Notion, per the sub-section under §15. |
 
 ### How to use this document 
-The bible is delivered as one section per HTML file. This is intentional: regenerating sections from memory invites silent drift, and the bible itself warns against this in §11 and §22. The twenty-three sections together form the full canonical reference. 
-  * **Casual read.** Start at [the index](<index.md>) and follow the sections in order.
-  * **Looking for a specific rule.** Use the index card grid; cards carry tags for ADR-locked sections.
-  * **Building the assembled PDF.** Concatenate `s01` through `s23` and print to PDF from a browser. The shared stylesheet renders consistently.
+The bible is delivered as one section per Markdown file. This is intentional: regenerating sections from memory invites silent drift, and the bible itself warns against this in §11 and §22. The twenty-three sections together form the full canonical reference. 
+  *   **Casual read.** Start at [the index](<index.md>) and follow the sections in order.
+  *   **Looking for a specific rule.** Use the index card grid; cards carry tags for ADR-locked sections.
+  *   **Searching across sections.** Use `rg` or `grep` — all sections are plain Markdown.
 
 > **ADR** — ADR pointersBible · normative — Every section governed by an ADR is stamped with it. ADRs live at docs/adr/0001-hook-architecture.md, docs/adr/0002-coverage-floors.md, and docs/adr/0003-css-units-and-tokens.md. When this bible and an ADR disagree, the ADR wins— and that is itself an amendment per §22.
 > Code is the single source of truth for behaviour. Notion is the single source of truth for progress. ADRs record the why. Everything else is overhead. · Bible · operating principle
