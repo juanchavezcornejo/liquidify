@@ -1,35 +1,90 @@
-import subprocess
-import re
-from pathlib import Path
+"""Git primitives — subprocess-only, no bash-isms (ADR-0001).
 
-def changed_files(staged: bool = True) -> list[Path]:
-    """Return list of changed file paths relative to repo root."""
-    if staged:
+Python 3.11+. All paths returned relative to repo root.
+"""
+
+import subprocess
+import sys
+from pathlib import Path
+from typing import Literal
+
+Stage = Literal["pre-commit", "commit-msg", "pre-push"]
+
+
+def changed_files(stage: Stage) -> list[Path]:
+    """Return list of changed file paths relative to repo root.
+
+    pre-commit / commit-msg: `git diff --cached --name-only --diff-filter=ACMR`.
+    pre-push: parse refspecs from stdin; for each line diff
+    `<remote-sha>..<local-sha>` (full tree if remote is 0{40}); fall back
+    to `git diff --name-only @{u}..HEAD` when stdin is empty.
+    """
+    if stage in ("pre-commit", "commit-msg"):
         result = subprocess.run(
             ["git", "diff", "--cached", "--name-only", "--diff-filter=ACMR"],
-            capture_output=True, text=True, check=True
+            capture_output=True, text=True, check=True,
         )
-    else:
-        result = subprocess.run(
-            ["git", "diff", "--name-only", "--diff-filter=ACMR"],
-            capture_output=True, text=True, check=True
-        )
-    return [Path(f) for f in result.stdout.strip().splitlines() if f]
+        return [Path(f) for f in result.stdout.strip().splitlines() if f]
 
-def commit_message() -> str:
-    """Return the commit message being proposed (from .git/COMMIT_EDITMSG)."""
-    msg_path = Path(".git/COMMIT_EDITMSG")
-    if msg_path.exists():
-        return msg_path.read_text().strip()
-    return ""
+    # pre-push stage
+    stdin_lines = sys.stdin.read().strip().splitlines()
+    files: list[Path] = []
+
+    if stdin_lines:
+        for line in stdin_lines:
+            parts = line.split()
+            if len(parts) < 4:
+                continue
+            local_ref, local_sha, remote_ref, remote_sha = (
+                parts[0], parts[1], parts[2], parts[3]
+            )
+            if remote_sha == "0" * 40:
+                result = subprocess.run(
+                    ["git", "ls-files"],
+                    capture_output=True, text=True, check=True,
+                )
+            else:
+                result = subprocess.run(
+                    ["git", "diff", "--name-only", f"{remote_sha}..{local_sha}"],
+                    capture_output=True, text=True, check=True,
+                )
+            for f in result.stdout.strip().splitlines():
+                if f:
+                    files.append(Path(f))
+    else:
+        # No stdin — fall back to upstream diff
+        result = subprocess.run(
+            ["git", "diff", "--name-only", "@{u}..HEAD"],
+            capture_output=True, text=True,
+        )
+        if result.returncode == 0:
+            for f in result.stdout.strip().splitlines():
+                if f:
+                    files.append(Path(f))
+
+    return files
+
+
+def commit_msg(path: Path) -> str:
+    """Read the commit message from the file passed by the hook ($1)."""
+    return path.read_text().strip() if path.exists() else ""
+
 
 def branch_name() -> str:
-    """Return the current branch name."""
+    """Return the current branch name, or '' on detached HEAD."""
     result = subprocess.run(
-        ["git", "rev-parse", "--abbrev-ref", "HEAD"],
-        capture_output=True, text=True, check=True
+        ["git", "symbolic-ref", "--short", "HEAD"],
+        capture_output=True, text=True,
     )
-    return result.stdout.strip()
+    if result.returncode == 0:
+        return result.stdout.strip()
+    return ""
 
-def is_on_main() -> bool:
-    return branch_name() in ("main", "master")
+
+def repo_root() -> Path:
+    """Return the repository root as an absolute Path."""
+    result = subprocess.run(
+        ["git", "rev-parse", "--show-toplevel"],
+        capture_output=True, text=True, check=True,
+    )
+    return Path(result.stdout.strip())

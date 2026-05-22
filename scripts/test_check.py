@@ -152,7 +152,7 @@ class TestCheckerDiscovery:
 class TestRunStage:
     def test_runs_checkers_for_requested_stage(self, monkeypatch):
         monkeypatch.setattr("scripts.check.discover_checkers", lambda: [_DummyChecker, _CommitMsgChecker])
-        monkeypatch.setattr("scripts.lib.git.changed_files", lambda staged=True: [])
+        monkeypatch.setattr("scripts.lib.git.changed_files", lambda *a, **kw: [])
         monkeypatch.setattr("scripts.lib.git.branch_name", lambda: "LQ-201-test")
 
         code = run_stage("pre-commit")
@@ -167,8 +167,14 @@ class TestRunStage:
             return original_run(self)
 
         monkeypatch.setattr(_CommitMsgChecker, "run", tracking_run)
-        monkeypatch.setattr("scripts.check.discover_checkers", lambda: [_DummyChecker, _CommitMsgChecker])
-        monkeypatch.setattr("scripts.lib.git.changed_files", lambda staged=True: [])
+        monkeypatch.setattr("scripts.lib.git.changed_files", lambda *a, **kw: [])
+        monkeypatch.setattr("scripts.lib.git.branch_name", lambda: "LQ-201-test")
+
+        run_stage("pre-commit")
+        assert "commit_msg" not in called
+
+    def test_exit_code_1_on_error(self, monkeypatch):
+        monkeypatch.setattr("scripts.lib.git.changed_files", lambda *a, **kw: [Path("src/bad.ts")])
         monkeypatch.setattr("scripts.lib.git.branch_name", lambda: "LQ-201-test")
 
         run_stage("pre-commit")
@@ -176,7 +182,7 @@ class TestRunStage:
 
     def test_exit_code_1_on_error(self, monkeypatch):
         monkeypatch.setattr("scripts.check.discover_checkers", lambda: [_FailingChecker])
-        monkeypatch.setattr("scripts.lib.git.changed_files", lambda staged=True: [Path("src/bad.ts")])
+        monkeypatch.setattr("scripts.lib.git.changed_files", lambda *a, **kw: [Path("src/bad.ts")])
         monkeypatch.setattr("scripts.lib.git.branch_name", lambda: "LQ-201-test")
 
         code = run_stage("pre-commit")
@@ -185,7 +191,7 @@ class TestRunStage:
     def test_paths_override_changed_files(self, monkeypatch):
         git_called = []
 
-        def fake_changed_files(*, staged=True):
+        def fake_changed_files(*args, **kwargs):
             git_called.append(True)
             return [Path("garbage.ts")]
 
@@ -199,7 +205,7 @@ class TestRunStage:
 
     def test_no_checkers_proceeds_clean(self, monkeypatch):
         monkeypatch.setattr("scripts.check.discover_checkers", lambda: [])
-        monkeypatch.setattr("scripts.lib.git.changed_files", lambda staged=True: [])
+        monkeypatch.setattr("scripts.lib.git.changed_files", lambda *a, **kw: [])
         monkeypatch.setattr("scripts.lib.git.branch_name", lambda: "LQ-201-test")
 
         code = run_stage("pre-commit")
@@ -214,7 +220,7 @@ class TestRunStage:
                 raise RuntimeError("boom")
 
         monkeypatch.setattr("scripts.check.discover_checkers", lambda: [_CrashChecker])
-        monkeypatch.setattr("scripts.lib.git.changed_files", lambda staged=True: [])
+        monkeypatch.setattr("scripts.lib.git.changed_files", lambda *a, **kw: [])
         monkeypatch.setattr("scripts.lib.git.branch_name", lambda: "LQ-201-test")
 
         code = run_stage("pre-commit")
@@ -224,7 +230,7 @@ class TestRunStage:
 class TestOutput:
     def test_human_output_format(self, capsys, monkeypatch):
         monkeypatch.setattr("scripts.check.discover_checkers", lambda: [_FailingChecker])
-        monkeypatch.setattr("scripts.lib.git.changed_files", lambda staged=True: [Path("src/bad.ts")])
+        monkeypatch.setattr("scripts.lib.git.changed_files", lambda *a, **kw: [Path("src/bad.ts")])
         monkeypatch.setattr("scripts.lib.git.branch_name", lambda: "LQ-201-test")
 
         run_stage("pre-commit")
@@ -234,7 +240,7 @@ class TestOutput:
 
     def test_json_output_format(self, capsys, monkeypatch):
         monkeypatch.setattr("scripts.check.discover_checkers", lambda: [_FailingChecker])
-        monkeypatch.setattr("scripts.lib.git.changed_files", lambda staged=True: [Path("src/bad.ts")])
+        monkeypatch.setattr("scripts.lib.git.changed_files", lambda *a, **kw: [Path("src/bad.ts")])
         monkeypatch.setattr("scripts.lib.git.branch_name", lambda: "LQ-201-test")
 
         run_stage("pre-commit", json_output=True)
@@ -249,7 +255,7 @@ class TestOutput:
 
     def test_json_output_clean(self, capsys, monkeypatch):
         monkeypatch.setattr("scripts.check.discover_checkers", lambda: [_CleanChecker])
-        monkeypatch.setattr("scripts.lib.git.changed_files", lambda staged=True: [])
+        monkeypatch.setattr("scripts.lib.git.changed_files", lambda *a, **kw: [])
         monkeypatch.setattr("scripts.lib.git.branch_name", lambda: "LQ-201-test")
 
         run_stage("pre-commit", json_output=True)
@@ -260,7 +266,7 @@ class TestOutput:
 
     def test_json_no_checkers(self, capsys, monkeypatch):
         monkeypatch.setattr("scripts.check.discover_checkers", lambda: [])
-        monkeypatch.setattr("scripts.lib.git.changed_files", lambda staged=True: [])
+        monkeypatch.setattr("scripts.lib.git.changed_files", lambda *a, **kw: [])
         monkeypatch.setattr("scripts.lib.git.branch_name", lambda: "LQ-201-test")
 
         run_stage("pre-commit", json_output=True)
@@ -273,7 +279,7 @@ class TestOutput:
 class TestStrictMode:
     def test_strict_treats_warnings_as_errors(self, monkeypatch):
         monkeypatch.setattr("scripts.check.discover_checkers", lambda: [_WarningChecker])
-        monkeypatch.setattr("scripts.lib.git.changed_files", lambda staged=True: [])
+        monkeypatch.setattr("scripts.lib.git.changed_files", lambda *a, **kw: [])
         monkeypatch.setattr("scripts.lib.git.branch_name", lambda: "LQ-201-test")
 
         code = run_stage("pre-commit", strict=True)
@@ -281,7 +287,7 @@ class TestStrictMode:
 
     def test_strict_makes_notes_errors(self, monkeypatch):
         monkeypatch.setattr("scripts.check.discover_checkers", lambda: [_DummyChecker])
-        monkeypatch.setattr("scripts.lib.git.changed_files", lambda staged=True: [])
+        monkeypatch.setattr("scripts.lib.git.changed_files", lambda *a, **kw: [])
         monkeypatch.setattr("scripts.lib.git.branch_name", lambda: "LQ-201-test")
 
         code = run_stage("pre-commit", strict=True)
@@ -289,7 +295,7 @@ class TestStrictMode:
 
     def test_non_strict_warnings_pass(self, monkeypatch):
         monkeypatch.setattr("scripts.check.discover_checkers", lambda: [_WarningChecker])
-        monkeypatch.setattr("scripts.lib.git.changed_files", lambda staged=True: [])
+        monkeypatch.setattr("scripts.lib.git.changed_files", lambda *a, **kw: [])
         monkeypatch.setattr("scripts.lib.git.branch_name", lambda: "LQ-201-test")
 
         code = run_stage("pre-commit", strict=False)
