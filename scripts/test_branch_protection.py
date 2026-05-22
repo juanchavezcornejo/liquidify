@@ -38,7 +38,7 @@ class TestMainBranchBlocked:
         r = _run_checker("main")
         msg = r.findings[0].message.lower()
         assert "main" in msg
-        assert "LQ-" in msg or "lq-" in msg
+        assert "lq-" in msg
 
 
 class TestDetachedHead:
@@ -49,7 +49,7 @@ class TestDetachedHead:
     def test_detached_head_message_mentions_feature_branch(self):
         r = _run_checker("")
         msg = r.findings[0].message.lower()
-        assert "branch" in msg or "detached" in msg.lower()
+        assert "branch" in msg or "detached" in msg
 
 
 class TestDiscovery:

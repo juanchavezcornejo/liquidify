@@ -7,6 +7,7 @@ class BranchProtection(Checker):
     name = "branch_protection"
     stages = ["pre-commit"]
     severity = "error"
+    full_tree = True
 
     def run(self) -> CheckReport:
         report = CheckReport(stage=self._stage)
