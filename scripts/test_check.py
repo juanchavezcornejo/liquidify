@@ -1,5 +1,9 @@
 """Unit tests for scripts/check.py orchestrator."""
+import argparse
+import io
 import json
+import subprocess
+import sys
 from pathlib import Path
 from unittest.mock import patch
 
