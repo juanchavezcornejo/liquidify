@@ -1,10 +1,29 @@
+"""Abstract Checker base — new API: run(self) -> CheckReport.
+
+Subclasses set:
+    name            kebab-case unique identifier (required)
+    stages          list of hook stages this checker runs on
+    file_globs      iterable of fnmatch patterns (empty = match all)
+    severity        default severity (informational; checkers add findings
+                    with explicit severity)
+
+Subclasses receive at construction:
+    changed_files   list[Path] already filtered by file_globs
+    stage           the active stage string
+
+Backward shim: a subclass that defines ``stage = "..."`` (singular, old API)
+is auto-normalised to ``stages = [stage]``.
+"""
+
 import warnings
 from abc import ABC, abstractmethod
 from fnmatch import fnmatch
 from pathlib import Path
-from typing import Literal, Optional
+from typing import Literal
 
-from scripts.lib.report import Report, Severity
+from scripts.lib.report import CheckReport, Severity
+
+Stage = Literal["pre-commit", "commit-msg", "pre-push"]
 
 REGISTRY: dict[str, type["Checker"]] = {}
 
@@ -14,26 +33,23 @@ def clear_registry() -> None:
 
 
 class Checker(ABC):
-    """Abstract base for all checkers.
-
-    Subclass attrs (override in subclass):
-        name: kebab-case unique identifier.
-        file_globs: tuple of fnmatch patterns to filter files
-            (e.g. ``('packages/*/src/**/*.ts',)``).
-        stage: which hook stage this checker runs on.
-        default_severity: default severity for produced reports.
-    """
-
     name: str = ""
+    stages: list[str] = []
     file_globs: tuple[str, ...] = ()
-    stage: Literal["pre-commit", "commit-msg", "pre-push"] = "pre-commit"
-    default_severity: Severity = "error"
+    severity: Severity = "error"
 
     def __init_subclass__(cls, **kwargs: object) -> None:
         super().__init_subclass__(**kwargs)
         if not cls.name:
             raise TypeError(
                 f"Checker subclass {cls.__name__} must define a non-empty 'name'"
+            )
+        legacy = getattr(cls, "stage", None)
+        if legacy and not cls.__dict__.get("stages"):
+            cls.stages = [legacy]
+        if not cls.stages:
+            raise TypeError(
+                f"Checker subclass {cls.__name__} must define non-empty 'stages'"
             )
         if cls.name in REGISTRY:
             warnings.warn(
@@ -42,28 +58,32 @@ class Checker(ABC):
             )
         REGISTRY[cls.name] = cls
 
-    def matches(self, path: Path) -> bool:
-        """Return True if *path* matches any glob in :attr:`file_globs`.
+    def __init__(
+        self,
+        *,
+        changed_files: list[Path] | None = None,
+        stage: str | None = None,
+    ) -> None:
+        self._changed_files: list[Path] = list(changed_files or [])
+        self._stage: str = stage or (self.stages[0] if self.stages else "")
 
-        An empty :attr:`file_globs` matches every path.
-        """
-        if not self.file_globs:
+    @classmethod
+    def matches_path(cls, path: Path) -> bool:
+        if not cls.file_globs:
             return True
-        return any(fnmatch(path.as_posix(), g) for g in self.file_globs)
+        return any(fnmatch(path.as_posix(), g) for g in cls.file_globs)
 
+    def matches(self, path: Path) -> bool:
+        return self.matches_path(path)
 
     @staticmethod
     def commit_msg() -> str | None:
-        """Read the commit message from .git/COMMIT_EDITMSG."""
         path = Path(".git/COMMIT_EDITMSG")
         if path.exists():
             return path.read_text().strip()
         return None
 
     @abstractmethod
-    def run(self, files: list[Path]) -> list[Report]:
-        """Run the checker against *files* (already filtered by :meth:`matches`).
-
-        Returns a list of :class:`Report` findings.
-        """
+    def run(self) -> CheckReport:
+        """Run the checker. Returns a CheckReport with stage + findings."""
         ...
