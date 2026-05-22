@@ -1,31 +1,31 @@
+from pathlib import Path
+
 from scripts.checks._base import Checker
 from scripts.lib.git import branch_name
-from scripts.lib.report import CheckReport
+from scripts.lib.report import Report
 
 
 class BranchProtection(Checker):
     name = "branch_protection"
-    stages = ["pre-commit"]
-    severity = "error"
-    full_tree = True
+    stage = "pre-commit"
 
-    def run(self) -> CheckReport:
-        report = CheckReport(stage=self._stage)
+    def run(self, files: list[Path]) -> list[Report]:
+        reports: list[Report] = []
         current = branch_name()
 
         if current == "":
-            report.add(
-                self.name,
-                "HEAD is detached — must be on a feature branch to commit. "
+            reports.append(Report(
+                checker=self.name,
+                message="HEAD is detached — must be on a feature branch to commit. "
                 "Create a branch: LQ-NNN-slug / adr-NNNN-slug / rg-id-slug.",
                 severity="error",
-            )
+            ))
         elif current == "main":
-            report.add(
-                self.name,
-                "Direct commits to 'main' are blocked. "
+            reports.append(Report(
+                checker=self.name,
+                message="Direct commits to 'main' are blocked. "
                 "Create a feature branch: LQ-NNN-slug / adr-NNNN-slug / rg-id-slug.",
                 severity="error",
-            )
+            ))
 
-        return report
+        return reports
