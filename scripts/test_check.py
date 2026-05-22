@@ -1,11 +1,7 @@
 """Unit tests for scripts/check.py orchestrator."""
-import argparse
-import io
 import json
-import subprocess
-import sys
 from pathlib import Path
-from unittest.mock import MagicMock, patch
+from unittest.mock import patch
 
 import pytest
 
@@ -275,7 +271,7 @@ class TestOutput:
 
 
 class TestStrictMode:
-    def test_strict_treats_warnings_as_errors(self, monkeypatch, capsys):
+    def test_strict_treats_warnings_as_errors(self, monkeypatch):
         monkeypatch.setattr("scripts.check.discover_checkers", lambda: [_WarningChecker])
         monkeypatch.setattr("scripts.lib.git.changed_files", lambda staged=True: [])
         monkeypatch.setattr("scripts.lib.git.branch_name", lambda: "LQ-201-test")

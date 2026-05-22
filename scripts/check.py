@@ -24,7 +24,7 @@ def discover_checkers():
     """Dynamically discover all Checker subclasses under scripts/checks/."""
     checkers = []
     checks_dir = Path(__file__).parent / "checks"
-    for importer, modname, ispkg in pkgutil.iter_modules([str(checks_dir)]):
+    for _, modname, _ in pkgutil.iter_modules([str(checks_dir)]):
         if modname.startswith("_"):
             continue
         module = importlib.import_module(f"scripts.checks.{modname}")
