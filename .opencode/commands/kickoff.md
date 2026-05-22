@@ -6,7 +6,7 @@ You are joining the execution session for `@liquidify/react`, a React component 
 
 ## Read first (in order)
 
-1. `docs/index.html` and the 23 `docs/sNN-*.html` section files (bible).
+1. `docs/index.md` and the 23 `docs/sNN-*.md` section files (bible).
 2. `docs/adr/0001-hook-architecture.md`
 3. `docs/adr/0002-coverage-floors.md`
 4. `docs/adr/0003-css-units-and-tokens.md`

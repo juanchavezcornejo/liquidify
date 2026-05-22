@@ -1,38 +1,38 @@
 # Liquidify Bible — Contents
 
-The canonical reference for the `@liquidify/react` project. Open `index.html` in
-a browser to navigate it.
+The canonical reference for the `@liquidify/react` project. The bible lives as
+Markdown in `docs/`. The HTML versions in this directory are a
+browser-friendly rendering — the `.md` files are the source of truth.
 
 ## Layout
 
 ```
 docs/
-├── index.html                 ← start here · menu for all 23 sections
-├── styles.css                 ← shared stylesheet · referenced by every section file
+├── index.md                   ← start here · menu for all 23 sections
 │
-├── s01-masthead.html          ← version stamps, orientation, three-source-of-truth rule
-├── s02-pillars.html           ← the four pillars
-├── s03-naming.html            ← naming & identity
-├── s04-glass-engine.html      ← four-layer renderer + CSS unit policy (ADR-0003)
-├── s05-platform-variants.html ← iOS / iPadOS / macOS contract
-├── s06-api-design.html        ← SwiftUI ↔ web prop mapping
-├── s07-repo-structure.html    ← shape on disk; no per-directory README contract
-├── s08-claude-dir.html        ← the .claude directory
-├── s09-model-routing.html     ← Haiku / Sonnet / Opus routing
-├── s10-pipeline.html          ← nine-step per-component pipeline
-├── s11-spec.html              ← spec as source of truth
-├── s12-testing.html           ← testing discipline + coverage floors (ADR-0002)
-├── s13-docs-as-code.html      ← TSDoc as load-bearing documentation
-├── s14-token-economy.html     ← token economy
-├── s15-hooks-and-tracking.html← agent-agnostic git-hook stack (ADR-0001) + Notion tracking
-├── s16-multidev.html          ← multi-developer workflow
-├── s17-roadmap.html           ← roadmap & sprints
-├── s18-risk-register.html     ← risk register
-├── s19-adrs.html              ← open decisions / ADRs
-├── s20-out-of-scope.html      ← out of scope
-├── s21-bootstrap.html         ← bootstrap checklist (five workstreams)
-├── s22-amendment.html         ← amendment protocol
-├── s23-glossary.html          ← glossary & cross-reference
+├── s01-masthead.md            ← version stamps, orientation, three-source-of-truth rule
+├── s02-pillars.md             ← the four pillars
+├── s03-naming.md              ← naming & identity
+├── s04-glass-engine.md        ← four-layer renderer + CSS unit policy (ADR-0003)
+├── s05-platform-variants.md   ← iOS / iPadOS / macOS contract
+├── s06-api-design.md          ← SwiftUI ↔ web prop mapping
+├── s07-repo-structure.md      ← shape on disk; no per-directory README contract
+├── s08-claude-dir.md          ← the .claude directory
+├── s09-model-routing.md       ← Haiku / Sonnet / Opus routing
+├── s10-pipeline.md            ← nine-step per-component pipeline
+├── s11-spec.md                ← spec as source of truth
+├── s12-testing.md             ← testing discipline + coverage floors (ADR-0002)
+├── s13-docs-as-code.md        ← TSDoc as load-bearing documentation
+├── s14-token-economy.md       ← token economy
+├── s15-hooks-and-tracking.md  ← agent-agnostic git-hook stack (ADR-0001) + Notion tracking
+├── s16-multidev.md            ← multi-developer workflow
+├── s17-roadmap.md             ← roadmap & sprints
+├── s18-risk-register.md       ← risk register
+├── s19-adrs.md                ← open decisions / ADRs
+├── s20-out-of-scope.md        ← out of scope
+├── s21-bootstrap.md           ← bootstrap checklist (five workstreams)
+├── s22-amendment.md           ← amendment protocol
+├── s23-glossary.md            ← glossary & cross-reference
 │
 └── adr/
     ├── 0001-hook-architecture.md
@@ -40,8 +40,8 @@ docs/
     └── 0003-css-units-and-tokens.md
 ```
 
-There is no build step — the sections are static HTML sharing `styles.css`. To
-read a section's prose without markup: `sed -e 's/<[^>]*>//g' s04-glass-engine.html`.
+The `.md` files are plain Markdown — no build step required. The `html/`
+directory contains a browser-friendly rendering derived from them.
 
 ## The three sources of truth
 

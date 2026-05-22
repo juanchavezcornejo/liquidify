@@ -50,9 +50,8 @@ Thumbs.db
 .claude/*.local.json
 CLAUDE.local.md
 
-# ── OpenCode (keep shared config, ignore local state) ────────────────────────
-.opencode/*.local
-.opencode/cache/
+# ── OpenCode (ignore entirely) ────────────────────────────────────────────────
+.opencode/
 
 # ── Python artefacts ──────────────────────────────────────────────────────────
 .venv/
