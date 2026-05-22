@@ -10,6 +10,12 @@ from typing import Literal
 
 Stage = Literal["pre-commit", "commit-msg", "pre-push"]
 
+_pre_push_refs_cache: list[tuple[str, str, str, str]] = []
+
+
+def pre_push_refs() -> list[tuple[str, str, str, str]]:
+    return list(_pre_push_refs_cache)
+
 
 def changed_files(stage: Stage) -> list[Path]:
     """Return list of changed file paths relative to repo root.
@@ -29,6 +35,7 @@ def changed_files(stage: Stage) -> list[Path]:
     # pre-push stage
     stdin_lines = sys.stdin.read().strip().splitlines()
     files: list[Path] = []
+    _pre_push_refs_cache.clear()
 
     if stdin_lines:
         for line in stdin_lines:
@@ -38,6 +45,7 @@ def changed_files(stage: Stage) -> list[Path]:
             local_ref, local_sha, remote_ref, remote_sha = (
                 parts[0], parts[1], parts[2], parts[3]
             )
+            _pre_push_refs_cache.append((local_ref, local_sha, remote_ref, remote_sha))
             if remote_sha == "0" * 40:
                 result = subprocess.run(
                     ["git", "ls-files"],
