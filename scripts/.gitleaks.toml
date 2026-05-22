@@ -1,0 +1,24 @@
+title = "Liquidify gitleaks config"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "notion-api-key"
+description = "Notion API Key"
+regex = '''ntn_[A-Za-z0-9]{40,}'''
+
+[[rules]]
+id = "figma-token"
+description = "Figma Token"
+regex = '''figd_[A-Za-z0-9_-]{20,}'''
+
+[[rules]]
+id = "github-pat"
+description = "GitHub Personal Access Token"
+regex = '''gh[ps]_[A-Za-z0-9]{36,}'''
+
+[[rules]]
+id = "openai-key"
+description = "OpenAI API Key"
+regex = '''sk-[A-Za-z0-9]{20,}'''
