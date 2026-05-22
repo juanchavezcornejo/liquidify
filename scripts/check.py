@@ -52,7 +52,7 @@ def run_stage(stage: str, strict: bool = False,
     if paths is not None:
         changed = list(paths)
     else:
-        changed = git.changed_files(staged=(stage != "pre-push"))
+        changed = git.changed_files(stage=stage)
 
     branch = git.branch_name()
 
@@ -64,7 +64,7 @@ def run_stage(stage: str, strict: bool = False,
 
         try:
             result = checker.run()
-            report.aggregate(result)
+            report.merge(result)
         except Exception as e:
             report.add(cls.name, f"Checker crashed: {e}", severity="error")
 
