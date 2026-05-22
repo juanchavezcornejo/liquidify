@@ -1,6 +1,5 @@
 """Unit tests for scripts/checks/conventional_commit.py."""
 import tempfile
-from pathlib import Path
 
 from scripts.checks.conventional_commit import (
     ALLOWED_TYPES,
@@ -15,11 +14,11 @@ from scripts.lib.report import CheckReport
 
 
 def _run_checker(message: str) -> CheckReport:
-    with tempfile.NamedTemporaryFile(mode="w", suffix=".txt", delete=False) as f:
+    with tempfile.NamedTemporaryFile(mode="w", suffix=".txt", delete=True) as f:
         f.write(message)
-        path = f.name
-    checker = ConventionalCommit(stage="commit-msg", commit_msg_path=path)
-    return checker.run()
+        f.flush()
+        checker = ConventionalCommit(stage="commit-msg", commit_msg_path=f.name)
+        return checker.run()
 
 
 class TestConstants:

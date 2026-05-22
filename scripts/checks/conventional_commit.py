@@ -12,8 +12,10 @@ ALLOWED_TYPES = {
 
 NEEDS_LQ = {"feat", "fix", "refactor"}
 
+_TYPE_PATTERN = "|".join(sorted(ALLOWED_TYPES))
+
 SUBJECT_RE = re.compile(
-    r"^(?P<type>feat|fix|refactor|perf|docs|test|build|ci|chore|style|revert)"
+    fr"^(?P<type>{_TYPE_PATTERN})"
     r"(\((?P<scope>[a-z0-9][a-z0-9-]*[a-z0-9]|[a-z0-9])\))?"
     r"(?P<breaking>!)?"
     r": (?P<description>.+)$"
@@ -36,7 +38,7 @@ class ConventionalCommit(Checker):
         msg_path = self._commit_msg_path or ".git/COMMIT_EDITMSG"
         try:
             message = commit_msg(Path(msg_path))
-        except Exception as e:
+        except (FileNotFoundError, OSError) as e:
             report.add(
                 self.name,
                 f"Failed to read commit message from {msg_path}: {e}",
@@ -52,9 +54,7 @@ class ConventionalCommit(Checker):
             )
             return report
 
-        lines = message.split("\n")
-        subject = lines[0]
-        body_lines = lines[1:] if len(lines) > 1 else []
+        subject = message.split("\n")[0]
 
         if len(subject) > MAX_SUBJECT_LENGTH:
             report.add(
@@ -78,7 +78,6 @@ class ConventionalCommit(Checker):
 
         commit_type = match.group("type")
         scope = match.group("scope")
-        has_bang = match.group("breaking") == "!"
         description = match.group("description")
 
         if scope and not SCOPE_CHARS_RE.match(scope):
@@ -88,11 +87,6 @@ class ConventionalCommit(Checker):
                 f"Got: '{scope}' in subject: {subject}",
                 severity="error",
             )
-
-        body_breaking = any(
-            line.strip().startswith("BREAKING CHANGE:")
-            for line in body_lines
-        )
 
         if commit_type in NEEDS_LQ and not LQ_SUFFIX_RE.match(description):
             report.add(
