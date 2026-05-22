@@ -3,46 +3,57 @@
 Hook orchestrator — dispatches to individual checkers based on --stage.
 
 Usage:
-    python scripts/check.py --stage pre-commit [--strict]
-    python scripts/check.py --stage commit-msg [--strict]
-    python scripts/check.py --stage pre-push [--strict]
+    python scripts/check.py --stage pre-commit [--strict] [--paths ...] [--json]
+    python scripts/check.py --stage commit-msg [--strict] [--json]
+    python scripts/check.py --stage pre-push [--strict] [--paths ...] [--json]
 """
 
 import argparse
 import importlib
+import json
 import pkgutil
 import sys
 from pathlib import Path
 
+from scripts.checks._base import Checker
 from scripts.lib.report import CheckReport
 from scripts.lib import git
 
 
 def discover_checkers():
-    """Dynamically discover all checker modules under scripts/checks/."""
+    """Dynamically discover all Checker subclasses under scripts/checks/."""
     checkers = []
     checks_dir = Path(__file__).parent / "checks"
-    for importer, modname, ispkg in pkgutil.iter_modules([str(checks_dir)]):
-        if modname.startswith("_") or modname == "_base":
+    for _, modname, _ in pkgutil.iter_modules([str(checks_dir)]):
+        if modname.startswith("_"):
             continue
         module = importlib.import_module(f"scripts.checks.{modname}")
         for attr in dir(module):
             cls = getattr(module, attr)
-            if isinstance(cls, type) and hasattr(cls, "name") and hasattr(cls, "run"):
+            if isinstance(cls, type) and issubclass(cls, Checker) and cls is not Checker:
                 if cls.__module__ == module.__name__:
                     checkers.append(cls)
     return checkers
 
 
-def run_stage(stage: str, strict: bool = False) -> int:
+def run_stage(stage: str, strict: bool = False,
+              paths: list[Path] | None = None,
+              json_output: bool = False) -> int:
     report = CheckReport(stage=stage)
     checkers = discover_checkers()
 
     if not checkers:
-        print(f"[check.py] No checkers found for stage={stage} (proceeding clean)")
+        if json_output:
+            print(json.dumps(report.to_dict()))
+        else:
+            print(f"[check.py] No checkers found for stage={stage} (proceeding clean)")
         return 0
 
-    changed = git.changed_files(staged=(stage != "pre-push"))
+    if paths is not None:
+        changed = list(paths)
+    else:
+        changed = git.changed_files(staged=(stage != "pre-push"))
+
     branch = git.branch_name()
 
     for cls in checkers:
@@ -53,21 +64,31 @@ def run_stage(stage: str, strict: bool = False) -> int:
 
         try:
             result = checker.run()
-            report.merge(result)
+            report.aggregate(result)
         except Exception as e:
             report.add(cls.name, f"Checker crashed: {e}", severity="error")
 
-    report.print(strict=strict)
-    return report.exit_code()
+    if json_output:
+        print(json.dumps(report.to_dict()))
+    else:
+        report.print(strict=strict)
+
+    return report.exit_code(strict=strict)
 
 
 def main():
     parser = argparse.ArgumentParser(description="Hook orchestrator")
     parser.add_argument("--stage", required=True, choices=["pre-commit", "commit-msg", "pre-push"])
     parser.add_argument("--strict", action="store_true", help="Treat warnings as errors")
+    parser.add_argument("--paths", nargs="*", default=None,
+                        help="File paths to check (override changed-file detection)")
+    parser.add_argument("--json", action="store_true", default=False,
+                        help="Machine-readable JSON output")
     args = parser.parse_args()
 
-    code = run_stage(args.stage, strict=args.strict)
+    p = [Path(p) for p in args.paths] if args.paths else None
+
+    code = run_stage(args.stage, strict=args.strict, paths=p, json_output=args.json)
     sys.exit(code)
 
 
