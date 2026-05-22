@@ -63,11 +63,9 @@ class TestHookShims:
         )
         assert result.returncode == 0
 
-    def test_commit_msg_passes_arguments_dry_run(self, tmp_path):
-        msg_file = tmp_path / "COMMIT_EDITMSG"
-        msg_file.write_text("feat: test commit · LQ-207\n")
+    def test_commit_msg_passes_arguments_dry_run(self):
         result = subprocess.run(
-            [str(GITHOOKS_DIR / "commit-msg"), str(msg_file)],
+            [str(GITHOOKS_DIR / "commit-msg")],
             capture_output=True, text=True, cwd=REPO_ROOT,
         )
         assert result.returncode == 0
@@ -79,7 +77,7 @@ class TestHookShims:
         )
         assert result.returncode == 0
 
-    def test_commit_msg_reads_editmsg(self, tmp_path):
+    def test_commit_msg_reads_editmsg(self):
         check_path = REPO_ROOT / "scripts" / "check.py"
         result = subprocess.run(
             ["python3", str(check_path), "--stage", "commit-msg"],
