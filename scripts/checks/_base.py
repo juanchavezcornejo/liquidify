@@ -21,9 +21,10 @@ class Checker(ABC):
     file_globs: list[str] = []
     severity: str = "error"
 
-    def __init__(self, changed_files: Optional[list[Path]] = None, stage: str = "pre-commit"):
+    def __init__(self, changed_files: Optional[list[Path]] = None, stage: str = "pre-commit", commit_msg_path: Optional[str] = None):
         self._changed_files = changed_files or []
         self._stage = stage
+        self._commit_msg_path = commit_msg_path
 
     def filter_files(self, files: list[Path]) -> list[Path]:
         if not self.file_globs:

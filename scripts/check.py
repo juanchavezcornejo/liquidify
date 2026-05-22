@@ -4,7 +4,7 @@ Hook orchestrator — dispatches to individual checkers based on --stage.
 
 Usage:
     python scripts/check.py --stage pre-commit [--strict] [--paths ...] [--json]
-    python scripts/check.py --stage commit-msg [--strict] [--json]
+    python scripts/check.py --stage commit-msg [--strict] [--json] [--commit-msg-file PATH]
     python scripts/check.py --stage pre-push [--strict] [--paths ...] [--json]
 """
 
@@ -42,7 +42,8 @@ def discover_checkers():
 
 def run_stage(stage: str, strict: bool = False,
               paths: list[Path] | None = None,
-              json_output: bool = False) -> int:
+              json_output: bool = False,
+              commit_msg_file: str | None = None) -> int:
     report = CheckReport(stage=stage)
     checkers = discover_checkers()
 
@@ -64,7 +65,7 @@ def run_stage(stage: str, strict: bool = False,
         if stage not in cls.stages:
             continue
         checker_files = changed if not getattr(cls, "full_tree", False) else []
-        checker = cls(changed_files=checker_files, stage=stage)
+        checker = cls(changed_files=checker_files, stage=stage, commit_msg_path=commit_msg_file)
 
         try:
             result = checker.run()
@@ -88,11 +89,14 @@ def main():
                         help="File paths to check (override changed-file detection)")
     parser.add_argument("--json", action="store_true", default=False,
                         help="Machine-readable JSON output")
+    parser.add_argument("--commit-msg-file", default=None,
+                        help="Path to the commit message file (commit-msg stage)")
     args = parser.parse_args()
 
     p = [Path(p) for p in args.paths] if args.paths else None
 
-    code = run_stage(args.stage, strict=args.strict, paths=p, json_output=args.json)
+    code = run_stage(args.stage, strict=args.strict, paths=p, json_output=args.json,
+                     commit_msg_file=args.commit_msg_file)
     sys.exit(code)
 
 
