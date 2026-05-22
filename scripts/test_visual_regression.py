@@ -169,15 +169,15 @@ class TestPlaywrightInvocation:
 
         checker = VisualRegression(changed_files=[], stage="pre-push")
         components = [comp_root / "Button"]
-        cmd = checker._build_playwright_cmd(Path(tmp_path), components)
-        assert "pnpm" == cmd[0]
-        assert "-w" == cmd[1]
-        assert "playwright" == cmd[2]
-        assert "test" == cmd[3]
-        assert "--project=visual" == cmd[4]
+        cmd = checker._build_playwright_cmd(components)
+        assert cmd[0] == "pnpm"
+        assert cmd[1] == "-w"
+        assert cmd[2] == "playwright"
+        assert cmd[3] == "test"
+        assert cmd[4] == "--project=visual"
         assert cmd[5] == "--grep"
-        assert "@visual" == cmd[6]
-        assert "--reporter=json" == cmd[7]
+        assert cmd[6] == "@visual"
+        assert cmd[7] == "--reporter=json"
         assert str(comp_root / "Button/Button.e2e.spec.ts") in cmd
 
     def test_multiple_components_all_in_cmd(self, monkeypatch, tmp_path):
@@ -188,7 +188,7 @@ class TestPlaywrightInvocation:
 
         checker = VisualRegression(changed_files=[], stage="pre-push")
         components = [comp_root / "Button", comp_root / "Toggle"]
-        cmd = checker._build_playwright_cmd(Path(tmp_path), components)
+        cmd = checker._build_playwright_cmd(components)
         assert str(comp_root / "Button/Button.e2e.spec.ts") in cmd
         assert str(comp_root / "Toggle/Toggle.e2e.spec.ts") in cmd
 

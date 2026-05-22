@@ -101,7 +101,7 @@ class VisualRegression(Checker):
             return False
         return any(screenshots.iterdir())
 
-    def _build_playwright_cmd(self, cwd: Path, components: list[Path]) -> list[str]:
+    def _build_playwright_cmd(self, components: list[Path]) -> list[str]:
         cmd = ["pnpm", "-w", "playwright", "test"] + PLAYWRIGHT_ARGS
         for comp in components:
             test_file = comp / f"{comp.name}.e2e.spec.ts"
@@ -111,7 +111,7 @@ class VisualRegression(Checker):
     def _run_playwright(
         self, cwd: Path, components: list[Path],
     ) -> tuple[int | None, str, str]:
-        cmd = self._build_playwright_cmd(cwd, components)
+        cmd = self._build_playwright_cmd(components)
 
         try:
             result = subprocess.run(
