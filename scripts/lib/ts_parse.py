@@ -1,40 +1,59 @@
-"""Tree-sitter TypeScript bindings — cheap AST walks.
+"""Tree-sitter TypeScript/TSX parse bindings.
 
-Currently a stub. Full implementation requires `pip install tree-sitter`
-and a compiled TS grammar. Until then, use rg-based fallbacks.
+Thin wrapper around tree-sitter + tree-sitter-typescript. Provides
+deterministic AST walks for the hook-stack checkers (loc_limits,
+no_default_export, no_debug_statements, todo_format).
+
+Pip deps: tree-sitter, tree-sitter-typescript.
 """
 
-import subprocess
-import json
 from pathlib import Path
 
-
-def extract_imports(filepath: Path) -> list[str]:
-    """Extract import paths from a TypeScript file via regex fallback."""
-    text = filepath.read_text() if filepath.exists() else ""
-    imports = []
-    for line in text.splitlines():
-        line = line.strip()
-        if line.startswith("import "):
-            parts = line.split()
-            for i, p in enumerate(parts):
-                if p in ("from",) and i + 1 < len(parts):
-                    imports.append(parts[i + 1].strip("\"'"))
-        elif "require(" in line:
-            match = __import__("re").search(r'require\(["\']([^"\']+)["\']', line)
-            if match:
-                imports.append(match.group(1))
-    return imports
+import tree_sitter
+import tree_sitter_typescript as tst
 
 
-def has_default_export(filepath: Path) -> bool:
-    """Check if file uses default exports via pattern match."""
-    text = filepath.read_text() if filepath.exists() else ""
-    patterns = [
-        r"export\s+default\s+",
-        r"export\s+\{\s*\w+\s+as\s+default\s*\}",
-    ]
-    for pattern in patterns:
-        if __import__("re").search(pattern, text):
-            return True
-    return False
+_cache: dict[tuple[Path, int], tree_sitter.Tree] = {}
+
+
+def _get_language(path: Path) -> tree_sitter.Language:
+    if path.suffix == ".tsx":
+        return tree_sitter.Language(tst.language_tsx())
+    return tree_sitter.Language(tst.language_typescript())
+
+
+def parse(path: Path) -> tree_sitter.Tree:
+    resolved = path.resolve()
+    mtime_ns = resolved.stat().st_mtime_ns
+
+    cache_key = (resolved, mtime_ns)
+    cached = _cache.get(cache_key)
+    if cached is not None:
+        return cached
+
+    lang = _get_language(resolved)
+    parser = tree_sitter.Parser()
+    parser.language = lang
+    source = resolved.read_bytes()
+    tree = parser.parse(source)
+    _cache[cache_key] = tree
+    return tree
+
+
+def query(tree: tree_sitter.Tree, sexpr: str) -> list[tree_sitter.Node]:
+    lang = tree.language
+    q = tree_sitter.Query(lang, sexpr)
+    cursor = tree_sitter.QueryCursor(q)
+    nodes: list[tree_sitter.Node] = []
+    for _pattern_idx, captures_dict in cursor.matches(tree.root_node):
+        for _name, node_list in captures_dict.items():
+            nodes.extend(node_list)
+    return nodes
+
+
+def node_text(node: tree_sitter.Node, source: bytes) -> str:
+    return source[node.start_byte : node.end_byte].decode("utf-8", errors="replace")
+
+
+def line_of(node: tree_sitter.Node) -> int:
+    return node.start_point[0] + 1

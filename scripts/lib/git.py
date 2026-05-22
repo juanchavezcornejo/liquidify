@@ -62,7 +62,6 @@ def changed_files(stage: Stage) -> list[Path]:
                 if f:
                     files.append(Path(f))
         else:
-            import sys
             print(f"git: upstream diff failed ({result.stderr.strip()}); "
                   f"no files to check", file=sys.stderr)
 
