@@ -99,6 +99,7 @@ class NoDebugStatements(Checker):
                 report.add(
                     self.name,
                     f"Failed to parse {filepath}: {e}",
+                    file=str(filepath),
                     severity="error",
                 )
 
