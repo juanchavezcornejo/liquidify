@@ -445,3 +445,123 @@ class TestReportPrimitives:
             Report(checker="a", severity="error", message="first"),
             Report(checker="b", severity="error", message="second"),
         ]) == 1
+
+
+class TestCoverageFloor:
+    @staticmethod
+    def _make_summary_json(lines_pct: float, branches_pct: float) -> str:
+        return json.dumps({
+            "total": {
+                "lines": {"total": 100, "covered": int(lines_pct), "skipped": 0, "pct": lines_pct},
+                "branches": {"total": 50, "covered": int(branches_pct * 50 / 100), "skipped": 0, "pct": branches_pct},
+            }
+        })
+
+    @staticmethod
+    def _touch_summary(tmp_path: Path, pkg: str, content: str) -> Path:
+        cov_dir = tmp_path / "packages" / "@liquidify" / pkg / "coverage"
+        cov_dir.mkdir(parents=True, exist_ok=True)
+        f = cov_dir / "coverage-summary.json"
+        f.write_text(content)
+        return f
+
+    def test_all_packages_pass_when_above_floors(self, monkeypatch, tmp_path):
+        from scripts.checks.coverage_floor import CoverageFloor
+        for pkg in ("glass", "react", "tokens"):
+            self._touch_summary(tmp_path, pkg, self._make_summary_json(100.0, 100.0))
+
+        monkeypatch.setattr(CoverageFloor, "_repo_root", staticmethod(lambda: tmp_path))
+        monkeypatch.setattr("scripts.check.discover_checkers", lambda: [CoverageFloor])
+        monkeypatch.setattr("scripts.lib.git.changed_files", lambda *a, **kw: [])
+        monkeypatch.setattr("scripts.lib.git.branch_name", lambda: "LQ-228-test")
+
+        code = run_stage("pre-push")
+        assert code == 0
+
+    def test_line_below_floor_blocks_push(self, monkeypatch, tmp_path):
+        from scripts.checks.coverage_floor import CoverageFloor
+        self._touch_summary(tmp_path, "glass", self._make_summary_json(95.0, 100.0))
+        self._touch_summary(tmp_path, "react", self._make_summary_json(100.0, 100.0))
+        self._touch_summary(tmp_path, "tokens", self._make_summary_json(100.0, 100.0))
+
+        monkeypatch.setattr(CoverageFloor, "_repo_root", staticmethod(lambda: tmp_path))
+        monkeypatch.setattr("scripts.check.discover_checkers", lambda: [CoverageFloor])
+        monkeypatch.setattr("scripts.lib.git.changed_files", lambda *a, **kw: [])
+        monkeypatch.setattr("scripts.lib.git.branch_name", lambda: "LQ-228-test")
+
+        code = run_stage("pre-push")
+        assert code == 1
+
+    def test_branch_below_floor_blocks_push(self, monkeypatch, tmp_path):
+        from scripts.checks.coverage_floor import CoverageFloor
+        self._touch_summary(tmp_path, "glass", self._make_summary_json(100.0, 100.0))
+        self._touch_summary(tmp_path, "react", self._make_summary_json(100.0, 80.0))
+        self._touch_summary(tmp_path, "tokens", self._make_summary_json(100.0, 100.0))
+
+        monkeypatch.setattr(CoverageFloor, "_repo_root", staticmethod(lambda: tmp_path))
+        monkeypatch.setattr("scripts.check.discover_checkers", lambda: [CoverageFloor])
+        monkeypatch.setattr("scripts.lib.git.changed_files", lambda *a, **kw: [])
+        monkeypatch.setattr("scripts.lib.git.branch_name", lambda: "LQ-228-test")
+
+        code = run_stage("pre-push")
+        assert code == 1
+
+    def test_missing_coverage_file_blocks_push(self, monkeypatch, tmp_path):
+        from scripts.checks.coverage_floor import CoverageFloor
+        self._touch_summary(tmp_path, "glass", self._make_summary_json(100.0, 100.0))
+        self._touch_summary(tmp_path, "react", self._make_summary_json(100.0, 100.0))
+
+        monkeypatch.setattr(CoverageFloor, "_repo_root", staticmethod(lambda: tmp_path))
+        monkeypatch.setattr("scripts.check.discover_checkers", lambda: [CoverageFloor])
+        monkeypatch.setattr("scripts.lib.git.changed_files", lambda *a, **kw: [])
+        monkeypatch.setattr("scripts.lib.git.branch_name", lambda: "LQ-228-test")
+
+        code = run_stage("pre-push")
+        assert code == 1
+
+    def test_invalid_json_blocks_push(self, monkeypatch, tmp_path):
+        from scripts.checks.coverage_floor import CoverageFloor
+        self._touch_summary(tmp_path, "glass", self._make_summary_json(100.0, 100.0))
+        self._touch_summary(tmp_path, "react", self._make_summary_json(100.0, 100.0))
+        self._touch_summary(tmp_path, "tokens", "not valid json")
+
+        monkeypatch.setattr(CoverageFloor, "_repo_root", staticmethod(lambda: tmp_path))
+        monkeypatch.setattr("scripts.check.discover_checkers", lambda: [CoverageFloor])
+        monkeypatch.setattr("scripts.lib.git.changed_files", lambda *a, **kw: [])
+        monkeypatch.setattr("scripts.lib.git.branch_name", lambda: "LQ-228-test")
+
+        code = run_stage("pre-push")
+        assert code == 1
+
+    def test_error_message_names_package_and_gap(self, capsys, monkeypatch, tmp_path):
+        from scripts.checks.coverage_floor import CoverageFloor
+        self._touch_summary(tmp_path, "glass", self._make_summary_json(100.0, 100.0))
+        self._touch_summary(tmp_path, "react", self._make_summary_json(90.0, 75.0))
+        self._touch_summary(tmp_path, "tokens", self._make_summary_json(100.0, 100.0))
+
+        monkeypatch.setattr(CoverageFloor, "_repo_root", staticmethod(lambda: tmp_path))
+        monkeypatch.setattr("scripts.check.discover_checkers", lambda: [CoverageFloor])
+        monkeypatch.setattr("scripts.lib.git.changed_files", lambda *a, **kw: [])
+        monkeypatch.setattr("scripts.lib.git.branch_name", lambda: "LQ-228-test")
+
+        run_stage("pre-push")
+        captured = capsys.readouterr()
+        assert "react" in captured.out
+        assert "90" in captured.out
+        assert "gap" in captured.out
+        assert "75" in captured.out
+        assert "85" in captured.out
+
+    def test_per_package_floor_mapping(self, monkeypatch, tmp_path):
+        from scripts.checks.coverage_floor import CoverageFloor
+        self._touch_summary(tmp_path, "glass", self._make_summary_json(95.0, 85.0))
+        self._touch_summary(tmp_path, "tokens", self._make_summary_json(95.0, 75.0))
+        self._touch_summary(tmp_path, "react", self._make_summary_json(100.0, 100.0))
+
+        monkeypatch.setattr(CoverageFloor, "_repo_root", staticmethod(lambda: tmp_path))
+        monkeypatch.setattr("scripts.check.discover_checkers", lambda: [CoverageFloor])
+        monkeypatch.setattr("scripts.lib.git.changed_files", lambda *a, **kw: [])
+        monkeypatch.setattr("scripts.lib.git.branch_name", lambda: "LQ-228-test")
+
+        code = run_stage("pre-push")
+        assert code == 1
