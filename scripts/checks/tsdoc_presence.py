@@ -5,6 +5,7 @@ Consumed from check.py via the Checker base class. Runs at pre-commit.
 Driven by the output of _tsdoc_parse.ts (LQ-206).
 """
 
+import fnmatch
 import json
 import subprocess
 from pathlib import Path
@@ -19,6 +20,8 @@ class TsdocPresence(Checker):
     name = "tsdoc_presence"
     stages = ["pre-commit"]
     severity = "error"
+
+    _repo_root_cache: Optional[Path] = None
 
     def run(self) -> CheckReport:
         report = CheckReport(stage=self._stage)
@@ -42,25 +45,39 @@ class TsdocPresence(Checker):
 
     @staticmethod
     def _is_index_ts(p: Path) -> bool:
-        import fnmatch
         return fnmatch.fnmatch(str(p), "packages/*/src/index.ts")
 
-    @staticmethod
-    def _repo_root() -> Path:
-        result = subprocess.run(
-            ["git", "rev-parse", "--show-toplevel"],
-            capture_output=True,
-            text=True,
-            check=True,
-        )
-        return Path(result.stdout.strip())
+    @classmethod
+    def _repo_root(cls) -> Optional[Path]:
+        if cls._repo_root_cache is not None:
+            return cls._repo_root_cache
+        try:
+            result = subprocess.run(
+                ["git", "rev-parse", "--show-toplevel"],
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+            cls._repo_root_cache = Path(result.stdout.strip())
+        except subprocess.CalledProcessError:
+            cls._repo_root_cache = None
+        return cls._repo_root_cache
 
     def _check_file(self, file_path: Path, report: CheckReport):
         if not file_path.exists():
             return
 
         tsdoc_data = self._run_tsdoc_parse(file_path)
-        blocks = tsdoc_data.get("blocks", []) if tsdoc_data else []
+        if tsdoc_data is None:
+            report.add(
+                self.name,
+                f"{file_path}: TSDoc parse failed — skipping TSDoc checks",
+                file=str(file_path),
+                severity="error",
+            )
+            return
+
+        blocks = tsdoc_data.get("blocks", [])
 
         self._check_file_level_tsdoc(file_path, blocks, report)
         self._check_export_tsdoc(file_path, blocks, report)
@@ -70,9 +87,8 @@ class TsdocPresence(Checker):
     # ------------------------------------------------------------------
 
     def _run_tsdoc_parse(self, file_path: Path) -> Optional[dict]:
-        try:
-            cwd = self._repo_root()
-        except subprocess.CalledProcessError:
+        cwd = self._repo_root()
+        if cwd is None:
             return None
         try:
             result = subprocess.run(

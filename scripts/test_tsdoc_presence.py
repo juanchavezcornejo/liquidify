@@ -442,6 +442,56 @@ export interface Config { variant: string; }
             p.unlink()
 
 
+class TestParseFailure:
+    def test_parse_returns_none_reports_error_not_missing_tsdoc(self):
+        with patch.object(TsdocPresence, "_run_tsdoc_parse", lambda self, fp: None), \
+             patch.object(TsdocPresence, "_is_index_ts", lambda self, p: True):
+            p = _write_temp(_VALID_FILE)
+            try:
+                checker = TsdocPresence(changed_files=[p], stage="pre-commit")
+                report = checker.run()
+                assert not report.passed
+                findings = [f for f in report.findings if "parse failed" in f.message]
+                assert len(findings) == 1
+                assert str(p) in findings[0].message
+            finally:
+                p.unlink()
+
+    def test_parse_failure_does_not_flag_missing_tsdoc(self):
+        with patch.object(TsdocPresence, "_run_tsdoc_parse", lambda self, fp: None), \
+             patch.object(TsdocPresence, "_is_index_ts", lambda self, p: True):
+            p = _write_temp(_NO_FILE_DOC)
+            try:
+                checker = TsdocPresence(changed_files=[p], stage="pre-commit")
+                report = checker.run()
+                findings = [f for f in report.findings if "missing TSDoc" in f.message or "file-level TSDoc missing" in f.message]
+                assert len(findings) == 0
+            finally:
+                p.unlink()
+
+    def test_parse_none_still_runs_other_files(self):
+        with patch.object(TsdocPresence, "_run_tsdoc_parse") as mock_parse, \
+             patch.object(TsdocPresence, "_is_index_ts", lambda self, p: True):
+            p_bad = _write_temp(_VALID_FILE)
+            p_good = _write_temp(_VALID_FILE)
+            try:
+                mock_parse.side_effect = lambda fp: (
+                    None if str(fp) == str(p_bad) else
+                    {"file": str(fp), "blocks": [
+                        {"line": 1, "symbol": "", "present": True, "syntaxErrors": []},
+                        {"line": 10, "symbol": "hello", "present": True, "syntaxErrors": []},
+                    ]}
+                )
+                checker = TsdocPresence(changed_files=[p_bad, p_good], stage="pre-commit")
+                report = checker.run()
+                assert not report.passed
+                assert any("parse failed" in f.message for f in report.findings)
+                assert not any("missing TSDoc" in f.message for f in report.findings if str(p_good) in f.message)
+            finally:
+                p_bad.unlink()
+                p_good.unlink()
+
+
 class TestDiscovery:
     def test_checker_discoverable(self):
         from scripts.check import discover_checkers
