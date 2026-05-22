@@ -30,13 +30,39 @@ class CheckReport:
             self.passed = False
         return self
 
+    def aggregate(self, other: "CheckReport") -> "CheckReport":
+        return self.merge(other)
+
     def print(self, strict: bool = False):
         if not self.findings:
             return
         for f in self.findings:
-            icon = "✗" if f.severity == "error" else "⚠" if f.severity == "warning" else "ℹ"
+            sev = f.severity
+            if strict and sev in ("warning", "note"):
+                sev = "error"
+            icon = "✗" if sev == "error" else "⚠" if sev == "warning" else "ℹ"
             loc = f"{f.file}:{f.line}" if f.file else ""
             print(f"  {icon} [{f.checker}] {loc} {f.message}")
 
-    def exit_code(self) -> int:
+    def exit_code(self, strict: bool = False) -> int:
+        if strict:
+            for f in self.findings:
+                if f.severity in ("warning", "note"):
+                    return 1
         return 1 if self.passed is False else 0
+
+    def to_dict(self) -> dict:
+        return {
+            "stage": self.stage,
+            "passed": self.passed,
+            "findings": [
+                {
+                    "checker": f.checker,
+                    "message": f.message,
+                    "file": f.file,
+                    "line": f.line,
+                    "severity": f.severity,
+                }
+                for f in self.findings
+            ],
+        }

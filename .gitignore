@@ -55,6 +55,7 @@ CLAUDE.local.md
 .opencode/cache/
 
 # ── Python artefacts ──────────────────────────────────────────────────────────
+.venv/
 __pycache__/
 *.pyc
 
