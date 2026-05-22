@@ -1,3 +1,4 @@
+import fnmatch
 from abc import ABC, abstractmethod
 from pathlib import Path
 from typing import Optional
@@ -28,7 +29,6 @@ class Checker(ABC):
     def filter_files(self, files: list[Path]) -> list[Path]:
         if not self.file_globs:
             return files
-        import fnmatch
         matched = []
         for f in files:
             for pattern in self.file_globs:
