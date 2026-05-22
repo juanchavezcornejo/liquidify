@@ -21,9 +21,11 @@ class Checker(ABC):
     file_globs: list[str] = []
     severity: str = "error"
 
-    def __init__(self, changed_files: Optional[list[Path]] = None, stage: str = "pre-commit"):
+    def __init__(self, changed_files: Optional[list[Path]] = None, stage: str = "pre-commit",
+                 commit_msg_file: Optional[Path] = None):
         self._changed_files = changed_files or []
         self._stage = stage
+        self._commit_msg_file = commit_msg_file
 
     def filter_files(self, files: list[Path]) -> list[Path]:
         if not self.file_globs:
@@ -36,6 +38,11 @@ class Checker(ABC):
                     matched.append(f)
                     break
         return matched
+
+    def commit_msg(self) -> Optional[str]:
+        if self._commit_msg_file and self._commit_msg_file.exists():
+            return self._commit_msg_file.read_text().strip()
+        return None
 
     @abstractmethod
     def run(self) -> CheckReport:
