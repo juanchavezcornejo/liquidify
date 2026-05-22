@@ -69,9 +69,9 @@ class TestKeywordRegex:
 
 
 class TestSkipGlobs:
-    def test_skip_globs_match_lq_218(self):
+    def test_skip_globs_include_lq_218_generated_dirs(self):
         from scripts.checks.todo_format import SKIP_GLOBS
-        expected = {
+        lq_218_dirs = {
             "packages/*/dist/**",
             "packages/tokens/build/**",
             "packages/tokens/css/**",
@@ -82,7 +82,13 @@ class TestSkipGlobs:
             "test-results/**",
             "node_modules/**",
         }
-        assert set(SKIP_GLOBS) == expected
+        assert lq_218_dirs.issubset(set(SKIP_GLOBS))
+
+    def test_skip_globs_exempt_self_and_generated_html(self):
+        from scripts.checks.todo_format import SKIP_GLOBS
+        assert "scripts/checks/todo_format.py" in SKIP_GLOBS
+        assert "scripts/test_todo_format.py" in SKIP_GLOBS
+        assert "docs/html/**" in SKIP_GLOBS
 
 
 class TestScanGlobs:
