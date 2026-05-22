@@ -13,8 +13,13 @@ from pathlib import Path
 from scripts.checks._base import Checker
 from scripts.lib.report import CheckReport
 
-TODO_KEYWORD_RE = re.compile(r"(TODO|FIXME)")
+TODO_KEYWORD_RE = re.compile(r"\b(TODO|FIXME)\b")
 ALLOWED_TODO_RE = re.compile(r"^(TODO|FIXME)\(LQ-\d{3,}\):\s+\S")
+
+# Comment markers that precede a real TODO. Lines without one of these
+# markers (before the TODO occurrence) are treated as prose, not code,
+# and are not flagged.
+COMMENT_PREFIX_RE = re.compile(r"(?://|#|/\*|^\s*\*|<!--)")
 
 SCAN_GLOBS = [
     "packages/*/src/**",
@@ -33,6 +38,13 @@ SKIP_GLOBS = [
     "playwright-report/**",
     "test-results/**",
     "node_modules/**",
+    # Self-referential: the checker and its tests legitimately contain
+    # literal "TODO"/"FIXME" strings as regex/data fixtures.
+    "scripts/checks/todo_format.py",
+    "scripts/test_todo_format.py",
+    # Generated HTML mirror of docs/*.md — the bible's prose mentions
+    # the TODO format meta-explanatorily, not as actionable TODOs.
+    "docs/html/**",
 ]
 
 
@@ -95,6 +107,9 @@ class TodoFormat(Checker):
 
     def _check_line(self, report: CheckReport, fpath: Path, lineno: int, line: str):
         for m in TODO_KEYWORD_RE.finditer(line):
+            prefix = line[: m.start()]
+            if not COMMENT_PREFIX_RE.search(prefix):
+                continue
             substring = line[m.start():]
             if not ALLOWED_TODO_RE.match(substring):
                 report.add(
