@@ -27,7 +27,11 @@ def discover_checkers():
     for _, modname, _ in pkgutil.iter_modules([str(checks_dir)]):
         if modname.startswith("_"):
             continue
-        module = importlib.import_module(f"scripts.checks.{modname}")
+        try:
+            module = importlib.import_module(f"scripts.checks.{modname}")
+        except Exception as e:
+            print(f"[check.py] Warning: could not import checker module '{modname}': {e}", file=sys.stderr)
+            continue
         for attr in dir(module):
             cls = getattr(module, attr)
             if isinstance(cls, type) and issubclass(cls, Checker) and cls is not Checker:

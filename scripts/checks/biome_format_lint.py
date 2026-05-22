@@ -27,16 +27,19 @@ class BiomeFormatLint(Checker):
             return report
 
         if result.returncode != 0:
-            output = result.stdout.strip() or result.stderr.strip()
             combined = f"{result.stdout}\n{result.stderr}"
             if "No files were processed" in combined:
-                severity = "info"
+                report.add(
+                    self.name,
+                    "No files were processed in the project — skipping Biome check",
+                    severity="info",
+                )
             else:
-                severity = "error"
-            report.add(
-                self.name,
-                f"Biome check failed:\n{output}",
-                severity=severity,
-            )
+                output = result.stdout.strip() or result.stderr.strip()
+                report.add(
+                    self.name,
+                    f"Biome check failed:\n{output}",
+                    severity="error",
+                )
 
         return report

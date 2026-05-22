@@ -24,10 +24,7 @@ def _get_language(path: Path) -> tree_sitter.Language:
 
 def parse(path: Path) -> tree_sitter.Tree:
     resolved = path.resolve()
-    try:
-        mtime_ns = resolved.stat().st_mtime_ns
-    except FileNotFoundError:
-        raise
+    mtime_ns = resolved.stat().st_mtime_ns
 
     cache_key = (resolved, mtime_ns)
     cached = _cache.get(cache_key)
@@ -55,7 +52,7 @@ def query(tree: tree_sitter.Tree, sexpr: str) -> list[tree_sitter.Node]:
 
 
 def node_text(node: tree_sitter.Node, source: bytes) -> str:
-    return source[node.start_byte : node.end_byte].decode()
+    return source[node.start_byte : node.end_byte].decode("utf-8", errors="replace")
 
 
 def line_of(node: tree_sitter.Node) -> int:
