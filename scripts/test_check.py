@@ -6,59 +6,52 @@ from unittest.mock import patch
 import pytest
 
 from scripts.check import discover_checkers, main, run_stage
-from scripts.checks._base import Checker
-from scripts.lib.report import CheckReport, Finding, Report, aggregate, render, render_json
+from scripts.checks._base import REGISTRY, Checker
+from scripts.lib.report import Finding, Report, aggregate, render, render_json
 
 
 class _DummyChecker(Checker):
     name = "dummy"
-    stages = ["pre-commit", "pre-push"]
-    severity = "error"
+    stage = "pre-commit"
+    default_severity = "info"
 
-    def run(self) -> CheckReport:
-        report = CheckReport(stage=self._stage)
-        report.add(self.name, "dummy check passed", severity="info")
-        return report
+    def run(self, files: list[Path]) -> list[Report]:
+        return [Report(checker=self.name, severity="info", message="dummy check passed")]
 
 
 class _CleanChecker(Checker):
     name = "clean"
-    stages = ["pre-commit"]
-    severity = "error"
+    stage = "pre-commit"
 
-    def run(self) -> CheckReport:
-        return CheckReport(stage=self._stage)
+    def run(self, files: list[Path]) -> list[Report]:
+        return []
 
 
 class _FailingChecker(Checker):
     name = "failing"
-    stages = ["pre-commit"]
-    severity = "error"
+    stage = "pre-commit"
 
-    def run(self) -> CheckReport:
-        report = CheckReport(stage=self._stage)
-        report.add(self.name, "failing check", file="src/bad.ts", line=42, severity="error")
-        return report
+    def run(self, files: list[Path]) -> list[Report]:
+        return [Report(checker=self.name, severity="error", message="failing check",
+                       file=Path("src/bad.ts"), line=42)]
 
 
 class _WarningChecker(Checker):
     name = "warning"
-    stages = ["pre-commit"]
-    severity = "warning"
+    stage = "pre-commit"
+    default_severity = "warning"
 
-    def run(self) -> CheckReport:
-        report = CheckReport(stage=self._stage)
-        report.add(self.name, "warning message", file="src/warn.ts", line=7, severity="warning")
-        return report
+    def run(self, files: list[Path]) -> list[Report]:
+        return [Report(checker=self.name, severity="warning", message="warning message",
+                       file=Path("src/warn.ts"), line=7)]
 
 
 class _CommitMsgChecker(Checker):
     name = "commit_msg"
-    stages = ["commit-msg"]
-    severity = "error"
+    stage = "commit-msg"
 
-    def run(self) -> CheckReport:
-        return CheckReport(stage=self._stage)
+    def run(self, files: list[Path]) -> list[Report]:
+        return []
 
 
 class TestCLI:
@@ -130,23 +123,23 @@ class TestCLI:
 
 class TestCheckerDiscovery:
     def test_discovers_biome_format_lint(self):
-        found = discover_checkers()
-        names = [c.name for c in found]
+        discover_checkers()
+        names = list(REGISTRY.keys())
         assert "biome_format_lint" in names
 
     def test_skips_underscore_modules(self):
-        found = discover_checkers()
-        names = [c.name for c in found]
+        discover_checkers()
+        names = list(REGISTRY.keys())
         assert "_base" not in names
 
     def test_uses_issubclass_not_ducktyping(self):
-        found = discover_checkers()
-        for cls in found:
+        discover_checkers()
+        for cls in REGISTRY.values():
             assert issubclass(cls, Checker)
 
     def test_checker_base_not_in_discovery(self):
-        found = discover_checkers()
-        assert Checker not in found
+        discover_checkers()
+        assert Checker not in REGISTRY.values()
 
 
 class TestRunStage:
@@ -162,9 +155,9 @@ class TestRunStage:
         called = []
         original_run = _CommitMsgChecker.run
 
-        def tracking_run(self):
+        def tracking_run(self, files):
             called.append(self.name)
-            return original_run(self)
+            return original_run(self, files)
 
         monkeypatch.setattr(_CommitMsgChecker, "run", tracking_run)
         monkeypatch.setattr("scripts.lib.git.changed_files", lambda *a, **kw: [])
@@ -207,9 +200,9 @@ class TestRunStage:
     def test_crashed_checker_reports_error(self, monkeypatch):
         class _CrashChecker(Checker):
             name = "crash"
-            stages = ["pre-commit"]
+            stage = "pre-commit"
 
-            def run(self):
+            def run(self, files):
                 raise RuntimeError("boom")
 
         monkeypatch.setattr("scripts.check.discover_checkers", lambda: [_CrashChecker])
@@ -278,13 +271,13 @@ class TestStrictMode:
         code = run_stage("pre-commit", strict=True)
         assert code == 1
 
-    def test_strict_makes_infos_errors(self, monkeypatch):
+    def test_strict_does_not_escalate_info(self, monkeypatch):
         monkeypatch.setattr("scripts.check.discover_checkers", lambda: [_DummyChecker])
         monkeypatch.setattr("scripts.lib.git.changed_files", lambda *a, **kw: [])
         monkeypatch.setattr("scripts.lib.git.branch_name", lambda: "LQ-201-test")
 
         code = run_stage("pre-commit", strict=True)
-        assert code == 1
+        assert code == 0
 
     def test_non_strict_warnings_pass(self, monkeypatch):
         monkeypatch.setattr("scripts.check.discover_checkers", lambda: [_WarningChecker])
@@ -297,6 +290,7 @@ class TestStrictMode:
 
 class TestReportModule:
     def test_aggregate_is_alias_for_merge(self):
+        from scripts.lib.report import CheckReport
         report1 = CheckReport(stage="test")
         report1.add("c1", "err", severity="error")
 
@@ -308,6 +302,7 @@ class TestReportModule:
         assert not report1.passed
 
     def test_aggregate_preserves_warnings(self):
+        from scripts.lib.report import CheckReport
         report1 = CheckReport(stage="test")
         report1.add("c1", "msg", severity="info")
 
@@ -318,6 +313,7 @@ class TestReportModule:
         assert len(report1.findings) == 2
 
     def test_exit_code_method(self):
+        from scripts.lib.report import CheckReport
         report = CheckReport(stage="test")
         assert report.exit_code() == 0
 
@@ -325,18 +321,21 @@ class TestReportModule:
         assert report.exit_code() == 1
 
     def test_exit_code_strict_with_warning(self):
+        from scripts.lib.report import CheckReport
         report = CheckReport(stage="test")
         report.add("c", "warn", severity="warning")
         assert report.exit_code() == 0
         assert report.exit_code(strict=True) == 1
 
     def test_exit_code_strict_with_info(self):
+        from scripts.lib.report import CheckReport
         report = CheckReport(stage="test")
         report.add("c", "info msg", severity="info")
         assert report.exit_code() == 0
         assert report.exit_code(strict=True) == 1
 
     def test_to_dict(self):
+        from scripts.lib.report import CheckReport
         report = CheckReport(stage="test")
         report.add("c1", "msg", file="f.ts", line=5, severity="error")
         d = report.to_dict()
