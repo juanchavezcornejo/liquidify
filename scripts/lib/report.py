@@ -30,9 +30,6 @@ class CheckReport:
             self.passed = False
         return self
 
-    def aggregate(self, other: "CheckReport") -> "CheckReport":
-        return self.merge(other)
-
     def print(self, strict: bool = False):
         if not self.findings:
             return

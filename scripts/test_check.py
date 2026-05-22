@@ -174,13 +174,6 @@ class TestRunStage:
         assert "commit_msg" not in called
 
     def test_exit_code_1_on_error(self, monkeypatch):
-        monkeypatch.setattr("scripts.lib.git.changed_files", lambda *a, **kw: [Path("src/bad.ts")])
-        monkeypatch.setattr("scripts.lib.git.branch_name", lambda: "LQ-201-test")
-
-        run_stage("pre-commit")
-        assert "commit_msg" not in called
-
-    def test_exit_code_1_on_error(self, monkeypatch):
         monkeypatch.setattr("scripts.check.discover_checkers", lambda: [_FailingChecker])
         monkeypatch.setattr("scripts.lib.git.changed_files", lambda *a, **kw: [Path("src/bad.ts")])
         monkeypatch.setattr("scripts.lib.git.branch_name", lambda: "LQ-201-test")
@@ -310,7 +303,7 @@ class TestReportModule:
         report2 = CheckReport(stage="test")
         report2.add("c2", "warn", severity="warning")
 
-        report1.aggregate(report2)
+        report1.merge(report2)
         assert len(report1.findings) == 2
         assert not report1.passed
 
@@ -321,7 +314,7 @@ class TestReportModule:
         report2 = CheckReport(stage="test")
         report2.add("c2", "warn", severity="warning")
 
-        report1.aggregate(report2)
+        report1.merge(report2)
         assert len(report1.findings) == 2
 
     def test_exit_code_method(self):

@@ -64,7 +64,7 @@ def run_stage(stage: str, strict: bool = False,
 
         try:
             result = checker.run()
-            report.aggregate(result)
+            report.merge(result)
         except Exception as e:
             report.add(cls.name, f"Checker crashed: {e}", severity="error")
 
