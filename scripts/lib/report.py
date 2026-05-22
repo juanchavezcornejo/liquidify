@@ -35,7 +35,12 @@ def render(reports: list[Report]) -> str:
     """
     lines: list[str] = []
     for r in reports:
-        loc = f"{r.file}:{r.line}" if r.file is not None else "?:?"
+        if r.file is not None and r.line is not None:
+            loc = f"{r.file}:{r.line}"
+        elif r.file is not None:
+            loc = str(r.file)
+        else:
+            loc = "?:?"
         lines.append(f"{loc}: {r.severity}: [{r.checker}] {r.message}")
         if r.fix:
             lines.append(f"  hint: {r.fix}")
@@ -54,7 +59,12 @@ def render_json(reports: list[Report]) -> str:
 
 
 def aggregate(reports: list[Report], strict: bool = False) -> int:
-    """Exit code: 1 if any error (or any warning under strict=True), else 0."""
+    """Exit code: 1 if any error (or any warning under strict=True), else 0.
+    
+    Note: unlike CheckReport.exit_code() which also escalates "info" to
+    error under strict=True, this function intentionally skips "info"
+    — info is a purely informative severity that should never fail a check.
+    """
     for r in reports:
         if r.severity == "error":
             return 1
