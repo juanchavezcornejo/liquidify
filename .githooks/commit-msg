@@ -4,4 +4,4 @@
 
 set -eu
 
-exec python3 scripts/check.py --stage commit-msg
+exec python3 scripts/check.py --stage commit-msg --commit-msg-file "$1"
