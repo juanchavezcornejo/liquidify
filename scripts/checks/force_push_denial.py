@@ -1,10 +1,8 @@
 import subprocess
 
 from scripts.checks._base import Checker
-from scripts.lib.git import pre_push_refs
+from scripts.lib.git import ZERO_SHA, pre_push_refs
 from scripts.lib.report import CheckReport
-
-ZERO_SHA = "0" * 40
 
 
 class ForcePushDenial(Checker):
@@ -14,7 +12,7 @@ class ForcePushDenial(Checker):
 
     def run(self) -> CheckReport:
         report = CheckReport(stage=self._stage)
-        refs = getattr(self, "_refs", None)
+        refs: list[tuple[str, str, str, str]] | None = getattr(self, "_refs", None)
         if refs is None:
             refs = pre_push_refs()
 
@@ -32,7 +30,7 @@ class ForcePushDenial(Checker):
 
             result = subprocess.run(
                 ["git", "merge-base", "--is-ancestor", remote_sha, local_sha],
-                capture_output=True,
+                capture_output=True, text=True,
             )
 
             if result.returncode != 0:

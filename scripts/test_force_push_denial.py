@@ -1,6 +1,5 @@
 """Unit tests for scripts/checks/force_push_denial.py."""
 import subprocess
-from unittest.mock import patch
 
 import pytest
 

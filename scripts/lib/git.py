@@ -10,6 +10,8 @@ from typing import Literal
 
 Stage = Literal["pre-commit", "commit-msg", "pre-push"]
 
+ZERO_SHA = "0" * 40
+
 _pre_push_refs_cache: list[tuple[str, str, str, str]] = []
 
 
@@ -46,7 +48,7 @@ def changed_files(stage: Stage) -> list[Path]:
                 parts[0], parts[1], parts[2], parts[3]
             )
             _pre_push_refs_cache.append((local_ref, local_sha, remote_ref, remote_sha))
-            if remote_sha == "0" * 40:
+            if remote_sha == ZERO_SHA:
                 result = subprocess.run(
                     ["git", "ls-files"],
                     capture_output=True, text=True, check=True,
