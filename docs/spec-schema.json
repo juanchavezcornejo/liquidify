@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/anomalyco/liquidify/docs/spec-schema.json",
+  "title": "Liquid Glass Component Spec Schema",
+  "description": "Canonical JSON Schema for packages/*/src/components/*/spec.md §11 structure. Reference schema for jsonschema validation (opt-in dependency).",
+  "type": "object",
+  "required": ["sections"],
+  "properties": {
+    "sections": {
+      "type": "array",
+      "minItems": 11,
+      "maxItems": 11,
+      "items": {
+        "type": "object",
+        "required": ["heading", "content"],
+        "properties": {
+          "heading": {
+            "type": "string",
+            "enum": [
+              "Purpose",
+              "Anatomy",
+              "Variants",
+              "States",
+              "Sizes",
+              "Interaction",
+              "Accessibility",
+              "Tokens",
+              "Platforms",
+              "Acceptance criteria",
+              "Out of scope"
+            ]
+          },
+          "content": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}
