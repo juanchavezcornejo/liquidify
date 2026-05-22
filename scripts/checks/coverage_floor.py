@@ -33,7 +33,7 @@ class CoverageFloor(Checker):
 
             try:
                 data = json.loads(cov_path.read_text())
-            except (json.JSONDecodeError, OSError):
+            except (json.JSONDecodeError, OSError, ValueError):
                 report.add(
                     self.name,
                     f"{pkg}: failed to parse coverage JSON at {cov_path.relative_to(root)}",
@@ -42,8 +42,8 @@ class CoverageFloor(Checker):
                 continue
 
             total = data.get("total", {})
-            line_pct = total.get("lines", {}).get("pct", 0)
-            branch_pct = total.get("branches", {}).get("pct", 0)
+            line_pct = (total.get("lines") or {}).get("pct", 0)
+            branch_pct = (total.get("branches") or {}).get("pct", 0)
 
             if line_pct < floors["lines"]:
                 gap = floors["lines"] - line_pct
