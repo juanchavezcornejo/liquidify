@@ -1,0 +1,10 @@
+{
+  "bp": {
+    "$type": "dimension",
+    "sm": { "$value": "640pt" },
+    "md": { "$value": "768pt" },
+    "lg": { "$value": "1024pt" },
+    "xl": { "$value": "1280pt" },
+    "2xl": { "$value": "1536pt" }
+  }
+}

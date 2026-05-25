@@ -1,0 +1,14 @@
+{
+  "space": {
+    "$type": "dimension",
+    "2": { "$value": "2pt" },
+    "4": { "$value": "4pt" },
+    "8": { "$value": "8pt" },
+    "12": { "$value": "12pt" },
+    "16": { "$value": "16pt" },
+    "24": { "$value": "24pt" },
+    "32": { "$value": "32pt" },
+    "48": { "$value": "48pt" },
+    "64": { "$value": "64pt" }
+  }
+}

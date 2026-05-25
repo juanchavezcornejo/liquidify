@@ -1,5 +1,5 @@
 /**
- * Design tokens for @liquidify/react — the Style Dictionary single source
+ * Design tokens for \@liquidify/react — the Style Dictionary single source
  * of truth. Every spatial, typographic, color, and motion value in the
  * library is emitted from this package as a CSS custom property
  * (`--lq-*`) and a TypeScript constant.
@@ -20,8 +20,25 @@
  * `hit-target`. Adding a needed value resolves by adding a token, not
  * by inlining at the call site.
  *
+ * ## Three-variant matrix
+ *
+ * macOS (canonical), iOS, and iPadOS. The `build/web/<platform>/`
+ * directories hold per-platform `variables.css` and `tokens.json`.
+ * `build/tokens.ts` carries a canonical TypeScript type mirror. Run
+ * `pnpm --filter @liquidify/tokens build` to regenerate.
+ *
+ * ## Build pipeline
+ *
+ * 1. Author HIG-pt source values in `src/raw/<platform>/`.
+ * 2. The pt/rem transform (Style Dictionary) converts every pt
+ *    value to rem at src/transforms/pt-to-rem.ts (LQ-302).
+ * 3. Style Dictionary emits CSS custom properties, a typed TS
+ *    declaration, and per-platform JSON manifests.
+ *
  * @see ADR-0003 — CSS units and token policy
- * @see §07 — Repository structure (bible)
+ * @see LQ-301 · Style Dictionary config (13 categories)
+ * @see LQ-302 · HIG-pt → rem transform
+ * @see LQ-303 · Token output targets (CSS/TS/JSON)
  */
 
-export const tokens = null as Record<string, unknown> | null;
+export { PT_REM_RATIO, ptToRem, ptToRemFilter } from './transforms/pt-to-rem';

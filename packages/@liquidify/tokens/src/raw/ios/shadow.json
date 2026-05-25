@@ -1,0 +1,9 @@
+{
+  "shadow": {
+    "$type": "shadow",
+    "level1": { "$value": "0 1pt 3pt rgba(0, 0, 0, 0.12)" },
+    "level2": { "$value": "0 2pt 8pt rgba(0, 0, 0, 0.15)" },
+    "level3": { "$value": "0 4pt 16pt rgba(0, 0, 0, 0.18)" },
+    "inset-rim": { "$value": "inset 0 0.5pt 0 rgba(255, 255, 255, 0.50)" }
+  }
+}

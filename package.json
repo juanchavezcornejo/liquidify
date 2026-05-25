@@ -10,8 +10,7 @@
     "test": "turbo run test",
     "build": "turbo run build",
     "setup": "sh scripts/bootstrap.sh",
-    "check": "python3 scripts/check.py",
-    "spec:lock": "python3 scripts/spec_lock.py"
+    "check": "python3 scripts/check.py"
   },
   "devDependencies": {
     "@biomejs/biome": "2.4.15",

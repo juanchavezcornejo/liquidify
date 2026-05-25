@@ -1,0 +1,10 @@
+{
+  "duration": {
+    "$type": "duration",
+    "instant": { "$value": "0ms" },
+    "quick": { "$value": "150ms" },
+    "standard": { "$value": "250ms" },
+    "smooth": { "$value": "400ms" },
+    "lazy": { "$value": "600ms" }
+  }
+}

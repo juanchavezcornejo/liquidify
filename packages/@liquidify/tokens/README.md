@@ -16,6 +16,24 @@ Raw `px`, `em`, and `pt` are forbidden in `src/` of consumer packages. Tokens ar
 
 `space`, `radius`, `font-size`, `line-height`, `letter-spacing`, `font-weight`, `color`, `shadow`, `duration`, `easing`, `z`, `bp`, `hit-target`. Adding a needed value resolves by adding a token, not by inlining.
 
+## Three-variant matrix
+
+| Platform | Source | Output |
+|---|---|---|
+| macOS (canonical) | `src/raw/macos/` | `build/web/macos/` |
+| iOS | `src/raw/ios/` | `build/web/ios/` |
+| iPadOS | `src/raw/ipados/` | `build/web/ipados/` |
+
+Each variant emits `variables.css` (CSS custom properties) and `tokens.json` (JSON manifest). A canonical TypeScript declaration lives at `build/tokens.ts`.
+
+## Build
+
+```bash
+pnpm --filter @liquidify/tokens build
+```
+
+The `pt/rem` transform (LQ-302) converts any `$value` containing `pt` to `rem` at the standard 16px root (1pt = 1/16 rem). Run the build after adding or editing any token source file.
+
 ## Install
 
 ```bash

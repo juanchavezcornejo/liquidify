@@ -13,12 +13,11 @@ from pathlib import Path
 from scripts.checks._base import Checker
 from scripts.lib.report import CheckReport
 
-TODO_KEYWORD_RE = re.compile(r"\b(TODO|FIXME)\b")
+TODO_KEYWORD_RE = re.compile(r"(TODO|FIXME)")
 ALLOWED_TODO_RE = re.compile(r"^(TODO|FIXME)\(LQ-\d{3,}\):\s+\S")
 
-# Comment markers that precede a real TODO. Lines without one of these
-# markers (before the TODO occurrence) are treated as prose, not code,
-# and are not flagged.
+# Lines without one of these comment markers before the TODO are treated as
+# prose (markdown, docstrings) and are not flagged.
 COMMENT_PREFIX_RE = re.compile(r"(?://|#|/\*|^\s*\*|<!--)")
 
 SCAN_GLOBS = [
@@ -38,12 +37,11 @@ SKIP_GLOBS = [
     "playwright-report/**",
     "test-results/**",
     "node_modules/**",
-    # Self-referential: the checker and its tests legitimately contain
-    # literal "TODO"/"FIXME" strings as regex/data fixtures.
+    # Self-referential: these files legitimately contain literal "TODO"/"FIXME"
+    # strings as regex patterns and test fixtures, not actionable items.
     "scripts/checks/todo_format.py",
     "scripts/test_todo_format.py",
-    # Generated HTML mirror of docs/*.md — the bible's prose mentions
-    # the TODO format meta-explanatorily, not as actionable TODOs.
+    # Generated HTML mirror of docs/*.md
     "docs/html/**",
 ]
 

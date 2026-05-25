@@ -1,0 +1,12 @@
+{
+  "radius": {
+    "$type": "dimension",
+    "4": { "$value": "4pt" },
+    "6": { "$value": "6pt" },
+    "8": { "$value": "8pt" },
+    "10": { "$value": "10pt" },
+    "14": { "$value": "14pt" },
+    "22": { "$value": "22pt" },
+    "pill": { "$value": "9999px" }
+  }
+}
