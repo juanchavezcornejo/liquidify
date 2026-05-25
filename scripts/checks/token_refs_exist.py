@@ -2,7 +2,7 @@
 
 Scans ``packages/*/src/**`` for ``var(--lq-<category>-<key>)``
 references and validates each against the token manifest at
-``packages/@liquidify/tokens/build/web/macos/tokens.json``.
+``packages/@liquidify/tokens/build/web/tokens.json``.
 """
 
 import json
@@ -37,7 +37,7 @@ def _load_token_keys() -> set[str]:
     if _TOKEN_KEYS_CACHE is not None:
         return _TOKEN_KEYS_CACHE
     tokens_path = Path(
-        'packages/@liquidify/tokens/build/web/macos/tokens.json'
+        'packages/@liquidify/tokens/build/web/tokens.json'
     )
     if not tokens_path.exists():
         _TOKEN_KEYS_CACHE = set()
@@ -82,7 +82,8 @@ class TokenRefsExist(Checker):
             for lineno, line in enumerate(content.splitlines(), start=1):
                 for m in TOKEN_REF_RE.finditer(line):
                     full_ref = m.group(0)
-                    if full_ref.lower() not in lower_keys:
+                    css_var = f'--lq-{m.group(1)}-{m.group(2)}'.lower()
+                    if css_var not in lower_keys:
                         reports.append(Report(
                             checker=self.name,
                             severity='error',

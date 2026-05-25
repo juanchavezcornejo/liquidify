@@ -6,9 +6,13 @@
  * variant (macOS, iOS, iPadOS) — emitting the three-variant matrix
  * (LQ-318, LQ-319).
  *
+ * Also writes flat build/web/tokens.json and build/web/variables.css
+ * (copies of the macOS outputs) for use by checker scripts (LQ-303).
+ *
  * Usage: node build.mjs
  */
 
+import { copyFileSync } from 'fs';
 import { PT_REM_RATIO } from './src/transforms/pt-to-rem.ts';
 import { makePlatformConfig } from './style-dictionary.config.ts';
 import StyleDictionary from 'style-dictionary';
@@ -78,5 +82,9 @@ for (const platform of PLATFORMS) {
   const sd = new StyleDictionary(makePlatformConfig(platform));
   await sd.buildAllPlatforms();
 }
+
+// LQ-303 — flat outputs consumed by checker scripts (token_refs_exist, no_raw_css_units)
+copyFileSync('build/web/macos/tokens.json', 'build/web/tokens.json');
+copyFileSync('build/web/macos/variables.css', 'build/web/variables.css');
 
 console.log('Tokens build complete (macOS + iOS + iPadOS).');

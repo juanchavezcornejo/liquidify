@@ -2,7 +2,7 @@
 
 Denies raw px/em/pt values, raw colors, Tailwind utilities, and inline
 style in ``packages/*/src/**``. Resolves suggestions against
-``packages/@liquidify/tokens/build/web/macos/tokens.json`` so errors
+``packages/@liquidify/tokens/build/web/tokens.json`` so errors
 name the closest token.
 
 Allow-list (ADR-0003 § Allow-list of paths):
@@ -69,7 +69,7 @@ def _load_tokens() -> dict[str, dict[str, str]]:
     if _TOKEN_CACHE is not None:
         return _TOKEN_CACHE
     tokens_path = Path(
-        'packages/@liquidify/tokens/build/web/macos/tokens.json'
+        'packages/@liquidify/tokens/build/web/tokens.json'
     )
     if not tokens_path.exists():
         _TOKEN_CACHE = {}
