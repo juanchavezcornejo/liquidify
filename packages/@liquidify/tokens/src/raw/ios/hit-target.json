@@ -1,0 +1,7 @@
+{
+  "hit-target": {
+    "$type": "dimension",
+    "min-ios": { "$value": "44pt" },
+    "min-macos": { "$value": "24pt" }
+  }
+}

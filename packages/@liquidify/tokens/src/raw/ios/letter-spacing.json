@@ -1,0 +1,16 @@
+{
+  "letter-spacing": {
+    "$type": "dimension",
+    "caption2": { "$value": "0.07pt" },
+    "caption1": { "$value": "0pt" },
+    "footnote": { "$value": "0pt" },
+    "subheadline": { "$value": "-0.24pt" },
+    "callout": { "$value": "-0.31pt" },
+    "body": { "$value": "-0.41pt" },
+    "headline": { "$value": "-0.41pt" },
+    "title3": { "$value": "-0.37pt" },
+    "title2": { "$value": "0.35pt" },
+    "title1": { "$value": "0.36pt" },
+    "large-title": { "$value": "0.37pt" }
+  }
+}

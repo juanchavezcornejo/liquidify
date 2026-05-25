@@ -1,0 +1,16 @@
+{
+  "font-size": {
+    "$type": "fontSize",
+    "caption2": { "$value": "11pt" },
+    "caption1": { "$value": "12pt" },
+    "footnote": { "$value": "13pt" },
+    "subheadline": { "$value": "15pt" },
+    "callout": { "$value": "16pt" },
+    "body": { "$value": "17pt" },
+    "headline": { "$value": "17pt" },
+    "title3": { "$value": "20pt" },
+    "title2": { "$value": "22pt" },
+    "title1": { "$value": "28pt" },
+    "large-title": { "$value": "34pt" }
+  }
+}
