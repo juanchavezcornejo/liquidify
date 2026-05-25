@@ -82,7 +82,8 @@ class TokenRefsExist(Checker):
             for lineno, line in enumerate(content.splitlines(), start=1):
                 for m in TOKEN_REF_RE.finditer(line):
                     full_ref = m.group(0)
-                    if full_ref.lower() not in lower_keys:
+                    css_var = f'--lq-{m.group(1)}-{m.group(2)}'.lower()
+                    if css_var not in lower_keys:
                         reports.append(Report(
                             checker=self.name,
                             severity='error',
