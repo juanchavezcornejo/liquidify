@@ -63,16 +63,17 @@ class PackageBoundaries(Checker):
 
             for lineno, line in enumerate(content.splitlines(), start=1):
                 for m in IMPORT_RE.finditer(line):
-                    imported = f'@liquidify/{m.group(1)}'
-                    imported_rank = PACKAGE_RANK.get(imported)
+                    imported_path = m.group(1)  # full import e.g. '@liquidify/react/components'
+                    pkg_name = f'@liquidify/{m.group(2)}'  # package only e.g. '@liquidify/react'
+                    imported_rank = PACKAGE_RANK.get(pkg_name)
                     if imported_rank is not None and imported_rank > own_rank:
                         reports.append(Report(
                             checker=self.name,
                             severity='error',
-                            message=f'Illegal upward import: {own} → {imported} (graph: react → glass → tokens)',
+                            message=f'Illegal upward import: {own} → {imported_path} (graph: react → glass → tokens)',
                             file=fpath,
                             line=lineno,
-                            fix=f'Move the shared logic to {imported} or extract to a lower layer',
+                            fix=f'Move the shared logic to {pkg_name} or extract to a lower layer',
                         ))
 
         return reports

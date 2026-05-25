@@ -97,12 +97,14 @@ def _suggest_token(value: str) -> str | None:
     num_match = re.match(r'^(\d+(?:\.\d+)?)', value)
     if num_match:
         n = float(num_match.group(1))
+        # Token values are in rem (after pt→rem build); convert px to rem for comparison.
+        n_rem = n / 16.0
         for cat in ('space', 'radius', 'font-size', 'bp', 'hit-target'):
             cat_tokens = tokens.get(cat, {})
             for key, val in cat_tokens.items():
                 val_clean = val.replace('rem', '').replace('px', '')
                 try:
-                    if abs(float(val_clean) - n) < 0.001:
+                    if abs(float(val_clean) - n_rem) < 0.001:
                         return f'var(--lq-{cat}-{key})'
                 except ValueError:
                     continue
