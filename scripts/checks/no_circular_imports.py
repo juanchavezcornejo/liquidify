@@ -48,9 +48,10 @@ def _resolve_import(import_path: str, from_file: Path) -> Path | None:
 
 def _build_graph(files: list[Path]) -> dict[Path, set[Path]]:
     """Build adjacency list: file → set of files it imports."""
-    graph: dict[Path, set[Path]] = {}
+    # Pre-seed all nodes so edges to any file in the input list can be added
+    # regardless of processing order (avoids false-negative cycle misses).
+    graph: dict[Path, set[Path]] = {fpath: set() for fpath in files}
     for fpath in files:
-        graph.setdefault(fpath, set())
         try:
             content = fpath.read_text(errors='replace')
         except OSError:
