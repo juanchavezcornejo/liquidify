@@ -2,7 +2,7 @@
 
 Scans ``packages/*/src/**`` for ``var(--lq-<category>-<key>)``
 references and validates each against the token manifest at
-``packages/@liquidify/tokens/build/web/macos/tokens.json``.
+``packages/@liquidify/tokens/build/web/tokens.json``.
 """
 
 import json
@@ -37,7 +37,7 @@ def _load_token_keys() -> set[str]:
     if _TOKEN_KEYS_CACHE is not None:
         return _TOKEN_KEYS_CACHE
     tokens_path = Path(
-        'packages/@liquidify/tokens/build/web/macos/tokens.json'
+        'packages/@liquidify/tokens/build/web/tokens.json'
     )
     if not tokens_path.exists():
         _TOKEN_KEYS_CACHE = set()
