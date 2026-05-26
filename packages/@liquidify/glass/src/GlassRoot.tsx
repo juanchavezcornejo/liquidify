@@ -60,13 +60,35 @@ export function GlassRoot({ children }: GlassRootProps): ReactElement {
     const reconcile = (): void => {
       const hosts = document.querySelectorAll("svg.lq-glass-filter-host")
       if (hosts.length === 0) {
+        // Self-heal: the owning root unmounted. Every surviving root sees the
+        // empty document and remounts, so there may be a single frame with
+        // duplicate hosts before the next reconcile dedups back to the
+        // first-in-document. Harmless — the hosts share one filter id, and
+        // `url(#id)` resolves to the first match (LQ review #7).
         setHostMounted(true)
       } else if (hosts[0] !== hostRef.current && hostRef.current !== null) {
         setHostMounted(false)
       }
     }
+
+    // The observer watches the whole document, so it fires on unrelated DOM
+    // churn (every component mount/unmount in a busy app). Coalesce bursts of
+    // mutations into one reconcile per microtask so we run a single
+    // querySelectorAll per task instead of one per mutation (LQ review #1).
+    let scheduled = false
+    const schedule = (): void => {
+      if (scheduled) {
+        return
+      }
+      scheduled = true
+      queueMicrotask(() => {
+        scheduled = false
+        reconcile()
+      })
+    }
+
     reconcile()
-    const observer = new MutationObserver(reconcile)
+    const observer = new MutationObserver(schedule)
     observer.observe(document.documentElement, { childList: true, subtree: true })
     return () => observer.disconnect()
   }, [existing])

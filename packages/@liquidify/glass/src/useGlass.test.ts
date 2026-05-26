@@ -1,11 +1,14 @@
 import { renderHook } from "@testing-library/react"
 import type { CSSProperties } from "react"
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { detectCapabilities, useGlass } from "./useGlass"
+import { detectCapabilities, resetCapabilitiesCache, useGlass } from "./useGlass"
 
 afterEach(() => {
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
+  // The WebGL probe is cached for the document's lifetime (LQ review #6);
+  // clear it so each case probes its own mocked context.
+  resetCapabilitiesCache()
 })
 
 describe("useGlass", () => {
@@ -22,7 +25,7 @@ describe("useGlass", () => {
     expect(result.current.props.style).toMatchObject({
       "--lq-glass-blur": "var(--lq-space-20)",
       "--lq-glass-saturate": "1.8",
-      "--lq-glass-tint": "var(--lq-color-glass-tint-light)",
+      "--lq-glass-tint": "light-dark(var(--lq-color-glass-tint-light), var(--lq-color-glass-tint-dark))",
     })
   })
 
@@ -35,7 +38,7 @@ describe("useGlass", () => {
     const { result } = renderHook(() => useGlass({ style: { "--lq-glass-saturate": "1", margin: 0 } as CSSProperties }))
     expect(result.current.props.style).toMatchObject({
       "--lq-glass-saturate": "1",
-      "--lq-glass-tint": "var(--lq-color-glass-tint-light)",
+      "--lq-glass-tint": "light-dark(var(--lq-color-glass-tint-light), var(--lq-color-glass-tint-dark))",
       margin: 0,
     })
   })
@@ -107,5 +110,23 @@ describe("detectCapabilities", () => {
     } finally {
       vi.unstubAllGlobals()
     }
+  })
+
+  it("releases the probe GL context via WEBGL_lose_context (LQ review #6)", () => {
+    const loseContext = vi.fn()
+    const getContext = vi.fn(() => ({ getExtension: () => ({ loseContext }) }) as unknown as RenderingContext)
+    vi.spyOn(document, "createElement").mockReturnValue({ getContext } as unknown as HTMLCanvasElement)
+    expect(detectCapabilities()).toEqual({ webgl: true })
+    expect(loseContext).toHaveBeenCalledTimes(1)
+  })
+
+  it("probes at most once per document — caches the result (LQ review #6)", () => {
+    const getContext = vi.fn(() => ({}) as unknown as RenderingContext)
+    vi.spyOn(document, "createElement").mockReturnValue({ getContext } as unknown as HTMLCanvasElement)
+    detectCapabilities()
+    detectCapabilities()
+    detectCapabilities()
+    // One allocation, not three: a tree of cinematic surfaces shares the probe.
+    expect(getContext).toHaveBeenCalledTimes(1)
   })
 })

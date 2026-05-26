@@ -10,9 +10,16 @@ describe("L3 gradient layer", () => {
 
   it("composites tint, specular, and rim from color/shadow tokens", () => {
     const v = l3Gradient.vars()
-    expect(v["--lq-glass-tint"]).toMatch(/^var\(--lq-color-/)
+    expect(v["--lq-glass-tint"]).toBe("light-dark(var(--lq-color-glass-tint-light), var(--lq-color-glass-tint-dark))")
     expect(v["--lq-glass-specular"]).toMatch(/^var\(--lq-shadow-/)
     expect(v["--lq-glass-rim"]).toMatch(/^var\(--lq-shadow-/)
+  })
+
+  it("resolves the tint through light-dark so dark mode is engine-owned (LQ review #3)", () => {
+    const tint = l3Gradient.vars()["--lq-glass-tint"] ?? ""
+    expect(tint).toContain("--lq-color-glass-tint-light")
+    expect(tint).toContain("--lq-color-glass-tint-dark")
+    expect(tint.startsWith("light-dark(")).toBe(true)
   })
 
   it("emits no raw px/em/pt or literal color (ADR-0003)", () => {

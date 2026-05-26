@@ -1,24 +1,10 @@
-import type { ComponentPropsWithoutRef, CSSProperties, ElementType, ReactElement, Ref } from "react"
+import type { ComponentPropsWithRef, CSSProperties, ElementType, ReactElement } from "react"
+import { useGlassContext } from "./GlassRoot"
 import type { GlassCapabilities } from "./types"
 import { useGlass } from "./useGlass"
 
-/** Props for {@link GlassPrimitive}. Extends the intrinsic `div` props. */
-export interface GlassPrimitiveProps extends ComponentPropsWithoutRef<"div"> {
-  /**
-   * Element or component to render as. Defaults to `"div"`.
-   *
-   * v0.1 limitation: `as` does not refine the prop types — props stay typed
-   * as a `div`'s, so `as="a"` will not type-check an `href`. Polymorphic prop
-   * inference is deferred; pass element-specific props through `rest` for now.
-   */
-  readonly as?: ElementType
-  /**
-   * Forwarded to the rendered element. Components building on the primitive
-   * (focus management, measurement, WAAPI motion) need the live node, so the
-   * ref is threaded through rather than swallowed. Typed loosely because `as`
-   * is polymorphic.
-   */
-  readonly ref?: Ref<HTMLElement>
+/** Props owned by {@link GlassPrimitive} itself, independent of the `as` element. */
+interface GlassOwnProps {
   /**
    * Opt in to the cinematic (L4) tier. The tier is always *negotiated* (via
    * {@link useGlass}): it upgrades only when WebGL is actually available, so a
@@ -31,11 +17,39 @@ export interface GlassPrimitiveProps extends ComponentPropsWithoutRef<"div"> {
 }
 
 /**
+ * Props for {@link GlassPrimitive}, polymorphic over the rendered element `E`.
+ *
+ * `as` refines the prop types: `<GlassPrimitive as="a" href="…" />` type-checks
+ * the `href`, and `ref` is typed to the matching element (LQ review #5). The
+ * element's own props are pulled from {@link ComponentPropsWithRef} and the
+ * primitive's own props (`as`, `cinematic`, `capabilities`) are removed so they
+ * cannot collide.
+ */
+export type GlassPrimitiveProps<E extends ElementType = "div"> = GlassOwnProps & {
+  /** Element or component to render as. Defaults to `"div"`. */
+  readonly as?: E
+} & Omit<ComponentPropsWithRef<E>, keyof GlassOwnProps | "as">
+
+/**
+ * Dev-only DOM marker stamped on a surface rendered outside a {@link GlassRoot}.
+ * The repo bans `console.*` in shipped source, so the missing-root condition is
+ * surfaced as an inspectable attribute instead of a log: visible in devtools and
+ * assertable in tests, stripped in production (LQ review #2).
+ */
+export const MISSING_ROOT_ATTR = "data-lq-glass-root-missing"
+
+/**
  * Base glass surface. Composites the four layers into one rendered element by
  * applying the `lq-glass` class (which `glass.css` resolves to the L1–L3
  * token-backed styling) and exposing the negotiated tier as `data-tier` for
  * the deferred L4 pass. Other components build on this primitive; consumer
- * `className` and props are merged/forwarded.
+ * `className`, `ref`, and props are merged/forwarded.
+ *
+ * Polymorphic: `as` refines the accepted props and the `ref` type to the
+ * rendered element (LQ review #5). In dev, a surface mounted outside a
+ * {@link GlassRoot} is stamped with {@link MISSING_ROOT_ATTR} — the shared
+ * `#lq-glass-refraction` filter is then absent and the browser may drop the
+ * whole `backdrop-filter`, not just the warp (LQ review #2).
  *
  * The tier is negotiated through {@link useGlass}, not taken on trust: passing
  * `cinematic` is a *request*, capability-gated to the SSR-safe standard tier
@@ -48,20 +62,20 @@ export interface GlassPrimitiveProps extends ComponentPropsWithoutRef<"div"> {
  * @see §04 — four-layer compositing
  * @see ADR-0004 — styling via class + composed `--lq-glass-*` custom properties
  */
-export function GlassPrimitive({
-  as,
-  cinematic,
-  capabilities,
-  className,
-  style,
-  children,
-  ref,
-  ...rest
-}: GlassPrimitiveProps): ReactElement {
+export function GlassPrimitive<E extends ElementType = "div">(props: GlassPrimitiveProps<E>): ReactElement {
+  const { as, cinematic, capabilities, className, style, children, ...rest } = props as GlassPrimitiveProps<"div"> & {
+    children?: ReactElement
+  }
   const Tag = (as ?? "div") as ElementType
-  const { props } = useGlass({ cinematic, capabilities, className, style: style as CSSProperties | undefined })
+
+  // Called unconditionally (Rules of Hooks); only read in the dev branch.
+  const glassContext = useGlassContext()
+  const devMissingRoot =
+    process.env.NODE_ENV !== "production" && glassContext === null ? { [MISSING_ROOT_ATTR]: "" } : undefined
+
+  const surface = useGlass({ cinematic, capabilities, className, style: style as CSSProperties | undefined })
   return (
-    <Tag ref={ref} {...rest} {...props}>
+    <Tag {...(rest as Record<string, unknown>)} {...surface.props} {...devMissingRoot}>
       {children}
     </Tag>
   )

@@ -29,6 +29,11 @@ const STANDARD_SURFACE_VARS: LayerStyle = Object.assign(
     }),
 )
 
+// Frozen so the shared reference can be returned to many surfaces without a
+// consumer being able to mutate every other surface's style by aliasing it
+// (LQ review #8). Consumers needing an override get a fresh merged copy below.
+Object.freeze(STANDARD_SURFACE_VARS)
+
 /** Options accepted by {@link useGlass}. */
 export interface UseGlassOptions {
   /** Consumer opt-in to the cinematic (L4) tier. Defaults to off. */
@@ -77,21 +82,54 @@ export interface UseGlassResult {
 }
 
 /**
+ * Client-side cache for the WebGL probe. The answer cannot change within a
+ * document's lifetime, so a tree of cinematic surfaces probes at most once
+ * instead of once per surface — every probe otherwise allocates a real GL
+ * context, and browsers cap those at ~16 before forcing context loss
+ * (LQ review #6). Reset by tests via {@link resetCapabilitiesCache}.
+ */
+let cachedCapabilities: GlassCapabilities | undefined
+
+/** Test-only: clear the {@link detectCapabilities} cache between cases. */
+export function resetCapabilitiesCache(): void {
+  cachedCapabilities = undefined
+}
+
+/**
  * Detect the device capabilities relevant to tier negotiation. SSR-safe:
  * returns an empty set when there is no `document` (server render), so the
  * negotiated tier is deterministic across server and client.
+ *
+ * The GL probe allocates a context purely to ask "is WebGL available?"; it is
+ * released immediately via `WEBGL_lose_context` so a page full of cinematic
+ * surfaces never exhausts the browser's context budget (LQ review #6). The
+ * boolean answer is cached for the document's lifetime.
  */
 export function detectCapabilities(): GlassCapabilities {
   if (typeof document === "undefined") {
     return {}
   }
+  if (cachedCapabilities !== undefined) {
+    return cachedCapabilities
+  }
   try {
     const canvas = document.createElement("canvas")
     const gl = canvas.getContext("webgl2") ?? canvas.getContext("webgl")
-    return { webgl: gl !== null }
+    if (gl !== null) {
+      // Free the probe context immediately — we only needed its existence.
+      // `getExtension` is optional-chained so a minimal mock (or a context
+      // lacking the extension) never throws.
+      const lose = (gl as { getExtension?: (name: string) => unknown }).getExtension?.("WEBGL_lose_context") as
+        | { loseContext?: () => void }
+        | null
+        | undefined
+      lose?.loseContext?.()
+    }
+    cachedCapabilities = { webgl: gl !== null }
   } catch {
-    return { webgl: false }
+    cachedCapabilities = { webgl: false }
   }
+  return cachedCapabilities
 }
 
 /**
