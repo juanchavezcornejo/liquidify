@@ -151,17 +151,15 @@ jobs:
       # its own `turbo run test -- --reporter=json`; since task args don't bust
       # turbo's cache key, it replays this run's logs.
       #
-      # GITHUB_ACTIONS="" disables turbo's GitHub Actions log integration,
+      # `env -u GITHUB_ACTIONS` disables turbo's GitHub Actions log integration,
       # which otherwise wraps output in ::group:: and DROPS the per-line
-      # "<pkg>:test: " prefix the checker's regex requires. (turbo keys off the
-      # var's presence, not its value, so it must be emptied, not set to
-      # "false".) It is emptied here too because the checker replays THIS step's
-      # cached logs — prefixing only at gate time would replay stale unprefixed
-      # output.
+      # "<pkg>:test: " prefix the checker's regex requires. turbo keys off the
+      # var's presence (not value), and a workflow `env:` block cannot override
+      # a reserved GITHUB_* var — so it must be unset on the command itself. It
+      # is unset here too because the checker replays THIS step's cached logs;
+      # unsetting only at gate time would replay stale unprefixed output.
       - name: seed coverage + test JSON (turbo cache)
-        env:
-          GITHUB_ACTIONS: ""
-        run: pnpm -w turbo run test -- --coverage --reporter=json
+        run: env -u GITHUB_ACTIONS pnpm -w turbo run test -- --coverage --reporter=json
       # typecheck/unit_tests/coverage_floor run the whole suite (no-arg run()),
       # but visual_regression keys off the changed-component set
       # (`self._changed_files`). A bare CI checkout has no upstream, so the
@@ -174,10 +172,6 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           BEFORE_SHA: ${{ github.event.before }}
           EVENT: ${{ github.event_name }}
-          # See the seed step: keep turbo's per-line prefix so unit_tests can
-          # parse the JSON, in case the checker's run executes rather than
-          # replaying the cached logs.
-          GITHUB_ACTIONS: ""
         run: |
           if [ "$EVENT" = "pull_request" ]; then
             BASE=$(git merge-base "$BASE_SHA" HEAD)
@@ -189,7 +183,11 @@ jobs:
           esac
           echo "Base for changed-file delta: $BASE"
           mapfile -t CHANGED < <(git diff --name-only "$BASE"..HEAD)
-          python3 scripts/check.py --stage pre-push --strict \
+          # env -u GITHUB_ACTIONS: see the seed step — keep turbo's per-line
+          # prefix so unit_tests parses its JSON when the checker's turbo run
+          # executes rather than replaying cached logs. A reserved GITHUB_* var
+          # can only be unset on the command, not via the step `env:` block.
+          env -u GITHUB_ACTIONS python3 scripts/check.py --stage pre-push --strict \
             --skip "$SKIP_PREPUSH" \
             ${CHANGED:+--paths "${CHANGED[@]}"}
 
