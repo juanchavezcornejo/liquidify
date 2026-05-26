@@ -143,6 +143,14 @@ jobs:
           path: ${{ env.TOKENS_BUILD_DIR }}
       # Playwright (visual_regression) needs its browser binaries.
       - run: pnpm exec playwright install --with-deps chromium
+      # coverage_floor reads coverage/coverage-summary.json per package, and
+      # unit_tests greps turbo's stdout for a JSON test report. The bare `test`
+      # script (vitest run) produces neither. Run the suite once with
+      # --coverage and --reporter=json: this writes the coverage summaries AND
+      # seeds the turbo cache with JSON-bearing logs. The checker then runs its
+      # own `turbo run test -- --reporter=json`; since task args don't bust
+      # turbo's cache key, it replays this run's JSON instead of stale logs.
+      - run: pnpm -w turbo run test -- --coverage --reporter=json
       # typecheck/unit_tests/coverage_floor run the whole suite (no-arg run()),
       # but visual_regression keys off the changed-component set
       # (`self._changed_files`). A bare CI checkout has no upstream, so the
