@@ -8,10 +8,18 @@ name the closest token.
 Allow-list (ADR-0003 § Allow-list of paths):
   - ``packages/@liquidify/tokens/src/raw/**``
   - ``packages/@liquidify/tokens/src/transforms/**``
-  - ``apps/playground/**``, ``apps/docs/**``
+  - ``apps/playground/**``
   - ``tests/**/__fixtures__/**``
   - ``*.test.tsx``, ``*.test.ts``, ``*.stories.tsx``
   - ``__screenshots__/**``
+
+LQ-325 follow-ups landed here:
+  - F-1 inline-style false-positive: ``style={{...}}`` is exempt iff the
+    object literal sets only ``'--lq-*'`` custom-property keys whose
+    values are ``var(--lq-*)`` references (the single ADR-0003 carve-out).
+  - F-3 property-aware suggester: the suggestion picks the category that
+    matches the surrounding CSS property (``border-radius: 8px`` →
+    ``var(--lq-radius-8)`` rather than ``var(--lq-space-8)``).
 """
 
 import json
@@ -35,11 +43,22 @@ RAW_COLOR_RE = re.compile(
 TAILWIND_RE = re.compile(r'\b(tw-|@apply\b|theme\(|config\(\'|tailwind)', re.IGNORECASE)
 INLINE_STYLE_RE = re.compile(r'\bstyle\s*=\s*\{', re.IGNORECASE)
 
+# F-1 exception: ``style={{ '--lq-foo': 'var(--lq-bar)' }}``. The line
+# must contain at least one ``'--lq-*': 'var(--lq-*'`` pair (single or
+# double quotes) and must not contain any other property-name key. Kept
+# loose intentionally — the surrounding RAW_* regexes still flag any
+# raw value tucked into the same object literal.
+INLINE_STYLE_TOKEN_EXCEPTION_RE = re.compile(
+    r"""['"]--lq-[\w-]+['"]\s*:\s*['"]\s*var\(\s*--lq-""",
+)
+INLINE_STYLE_NONTOKEN_KEY_RE = re.compile(
+    r"""[\{,]\s*['"]?(?!--lq-)[A-Za-z][\w-]*['"]?\s*:""",
+)
+
 ALLOW_GLOBS = [
     'packages/@liquidify/tokens/src/raw/**',
     'packages/@liquidify/tokens/src/transforms/**',
     'apps/playground/**',
-    'apps/docs/**',
     '**/__fixtures__/**',
     '*.test.tsx',
     '*.test.ts',
@@ -58,6 +77,69 @@ TOKEN_CATEGORIES = [
     'font-weight', 'color', 'shadow', 'duration', 'easing',
     'z', 'bp', 'hit-target',
 ]
+
+# F-3 property → preferred token category. CamelCase JSX form
+# (``borderRadius``) is normalised to kebab-case before lookup.
+PROPERTY_CATEGORY: dict[str, str] = {
+    'padding': 'space',
+    'padding-top': 'space',
+    'padding-right': 'space',
+    'padding-bottom': 'space',
+    'padding-left': 'space',
+    'padding-inline': 'space',
+    'padding-block': 'space',
+    'padding-inline-start': 'space',
+    'padding-inline-end': 'space',
+    'padding-block-start': 'space',
+    'padding-block-end': 'space',
+    'margin': 'space',
+    'margin-top': 'space',
+    'margin-right': 'space',
+    'margin-bottom': 'space',
+    'margin-left': 'space',
+    'margin-inline': 'space',
+    'margin-block': 'space',
+    'gap': 'space',
+    'row-gap': 'space',
+    'column-gap': 'space',
+    'inset': 'space',
+    'top': 'space',
+    'right': 'space',
+    'bottom': 'space',
+    'left': 'space',
+    'border-radius': 'radius',
+    'border-top-left-radius': 'radius',
+    'border-top-right-radius': 'radius',
+    'border-bottom-left-radius': 'radius',
+    'border-bottom-right-radius': 'radius',
+    'font-size': 'font-size',
+    'width': 'hit-target',
+    'height': 'hit-target',
+    'min-width': 'hit-target',
+    'min-height': 'hit-target',
+    'max-width': 'hit-target',
+    'max-height': 'hit-target',
+}
+
+_CAMEL_RE = re.compile(r'([a-z0-9])([A-Z])')
+
+
+def _camel_to_kebab(s: str) -> str:
+    return _CAMEL_RE.sub(r'\1-\2', s).lower()
+
+
+_PROPERTY_LEFT_RE = re.compile(
+    r"""['"]?([A-Za-z][\w-]*)['"]?\s*:\s*[^;:]*$""",
+)
+
+
+def _property_before(line: str, idx: int) -> str | None:
+    """Return the CSS/JSX property name that opens the rule containing idx."""
+    before = line[:idx]
+    m = _PROPERTY_LEFT_RE.search(before)
+    if not m:
+        return None
+    return _camel_to_kebab(m.group(1))
 
 
 _TOKEN_CACHE: dict[str, dict[str, str]] | None = None
@@ -88,8 +170,16 @@ def _load_tokens() -> dict[str, dict[str, str]]:
         return {}
 
 
-def _suggest_token(value: str) -> str | None:
-    """Suggest the closest ``--lq-*`` token for a raw value."""
+# Default scan order when no property context narrows the search.
+_DEFAULT_CATEGORY_ORDER = ('space', 'radius', 'font-size', 'bp', 'hit-target')
+
+
+def _suggest_token(value: str, prop: str | None = None) -> str | None:
+    """Suggest the closest ``--lq-*`` token for a raw value.
+
+    F-3: when ``prop`` is known, prefer the token category whose
+    semantics match the property (``border-radius`` → ``radius``).
+    """
     tokens = _load_tokens()
     if not tokens:
         return None
@@ -97,9 +187,15 @@ def _suggest_token(value: str) -> str | None:
     num_match = re.match(r'^(\d+(?:\.\d+)?)', value)
     if num_match:
         n = float(num_match.group(1))
-        # Token values are in rem (after pt→rem build); convert px to rem for comparison.
+        # Token values are in rem (after pt→rem build); convert px to rem.
         n_rem = n / 16.0
-        for cat in ('space', 'radius', 'font-size', 'bp', 'hit-target'):
+        preferred = PROPERTY_CATEGORY.get(prop) if prop else None
+        order: tuple[str, ...]
+        if preferred:
+            order = (preferred, *(c for c in _DEFAULT_CATEGORY_ORDER if c != preferred))
+        else:
+            order = _DEFAULT_CATEGORY_ORDER
+        for cat in order:
             cat_tokens = tokens.get(cat, {})
             for key, val in cat_tokens.items():
                 val_clean = val.replace('rem', '').replace('px', '')
@@ -116,6 +212,17 @@ def _suggest_token(value: str) -> str | None:
                 return f'var(--lq-color-{key})'
 
     return None
+
+
+def _inline_style_is_exempt(line: str) -> bool:
+    """F-1 — ADR-0003 carve-out for ``style={{ '--lq-*': 'var(--lq-*)' }}``."""
+    if not INLINE_STYLE_TOKEN_EXCEPTION_RE.search(line):
+        return False
+    # Reject if any non-token property key appears (e.g. ``color:``,
+    # ``padding:``). Strip the leading ``style={`` so the open brace
+    # itself does not count as a non-token key boundary.
+    after = INLINE_STYLE_RE.split(line, maxsplit=1)[-1]
+    return INLINE_STYLE_NONTOKEN_KEY_RE.search(after) is None
 
 
 class NoRawCssUnits(Checker):
@@ -145,7 +252,8 @@ class NoRawCssUnits(Checker):
                     lineno: int, line: str):
         for m in RAW_PX_RE.finditer(line):
             val = m.group(1) + 'px'
-            suggestion = _suggest_token(m.group(1))
+            prop = _property_before(line, m.start())
+            suggestion = _suggest_token(m.group(1), prop=prop)
             hint = f'Did you mean {suggestion}?' if suggestion else 'Use a var(--lq-*) token instead'
             reports.append(Report(
                 checker=self.name,
@@ -201,7 +309,7 @@ class NoRawCssUnits(Checker):
                 fix='Use var(--lq-*) tokens and CSS modules instead',
             ))
 
-        if INLINE_STYLE_RE.search(line):
+        if INLINE_STYLE_RE.search(line) and not _inline_style_is_exempt(line):
             reports.append(Report(
                 checker=self.name,
                 severity='error',
