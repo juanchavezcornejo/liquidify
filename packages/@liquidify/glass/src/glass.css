@@ -1,0 +1,33 @@
+/**
+ * Standard-tier glass surface styling. Consumes the `--lq-glass-*` custom
+ * properties produced by the L1–L3 layer builders (ADR-0004); each property
+ * falls back to the same `@liquidify/tokens` `var(--lq-*)` reference the
+ * builder emits, so the surface is fully token-driven whether or not a
+ * consumer overrides a property. The `glass.css ⇄ layer builder` binding is
+ * asserted by `glass-css.test.ts`.
+ */
+
+.lq-glass {
+  position: relative;
+  border-radius: var(--lq-radius-14);
+  background-color: var(--lq-glass-tint, var(--lq-color-glass-tint-light));
+  box-shadow: var(--lq-glass-specular, var(--lq-shadow-glass-edge)), var(--lq-glass-rim, var(--lq-shadow-inset-rim));
+  filter: var(--lq-glass-filter, url(#lq-glass-refraction));
+  backdrop-filter: blur(var(--lq-glass-blur, var(--lq-space-20))) saturate(var(--lq-glass-saturate, 1.8));
+  -webkit-backdrop-filter: blur(var(--lq-glass-blur, var(--lq-space-20))) saturate(var(--lq-glass-saturate, 1.8));
+}
+
+/* Cinematic tier (L4 WebGL pass) is deferred behind the v0.1 flag; the
+   surface isolates a stacking context now so the future canvas composites
+   above L1–L3 without reflow. */
+.lq-glass[data-tier="cinematic"] {
+  isolation: isolate;
+}
+
+/* Hidden host for the shared SVG refraction filter mounted once by GlassRoot. */
+.lq-glass-filter-host {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}

@@ -1,0 +1,62 @@
+import { render } from "@testing-library/react"
+import { describe, expect, it } from "vitest"
+import { GlassRoot, useGlassContext } from "./GlassRoot"
+import { L1_FILTER_ID } from "./layers/l1-svg-filter"
+
+function ContextProbe(): null {
+  const ctx = useGlassContext()
+  ContextProbe.seen = ctx?.filterId ?? null
+  return null
+}
+ContextProbe.seen = null as string | null
+
+describe("GlassRoot", () => {
+  it("mounts the shared refraction filter exactly once", () => {
+    const { container } = render(
+      <GlassRoot>
+        <span>content</span>
+      </GlassRoot>,
+    )
+    expect(container.querySelectorAll(`filter#${L1_FILTER_ID}`)).toHaveLength(1)
+  })
+
+  it("does not mount a second filter when roots are nested", () => {
+    const { container } = render(
+      <GlassRoot>
+        <GlassRoot>
+          <GlassRoot>
+            <span>deep</span>
+          </GlassRoot>
+        </GlassRoot>
+      </GlassRoot>,
+    )
+    expect(container.querySelectorAll(`filter#${L1_FILTER_ID}`)).toHaveLength(1)
+  })
+
+  it("renders the nested subtree's content", () => {
+    const { getByText } = render(
+      <GlassRoot>
+        <GlassRoot>
+          <span>deep</span>
+        </GlassRoot>
+      </GlassRoot>,
+    )
+    expect(getByText("deep").textContent).toBe("deep")
+  })
+
+  it("provides the shared filter id to descendants", () => {
+    ContextProbe.seen = null
+    render(
+      <GlassRoot>
+        <ContextProbe />
+      </GlassRoot>,
+    )
+    expect(ContextProbe.seen).toBe(L1_FILTER_ID)
+  })
+
+  it("yields a null context to surfaces rendered outside any root", () => {
+    ContextProbe.seen = "sentinel"
+    render(<ContextProbe />)
+    expect(ContextProbe.seen).toBeNull()
+  })
+})
