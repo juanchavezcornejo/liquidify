@@ -34,12 +34,13 @@
  * @see §04 — Glass engine architecture (bible)
  */
 
-// biome-ignore lint/complexity/noUselessEmptyExport: symbol-less anchor so TS keeps the file-level TSDoc above unbound (tsdoc_presence) instead of attaching it to the placeholder export.
-export {}
-
-/**
- * Placeholder engine handle. Replaced by the four-layer renderer entry
- * point in a later WS4 ticket; exported now so the package has a typed
- * surface the build and checks can resolve against.
- */
-export const engine = null as Record<string, unknown> | null
+export {
+  glassLayers,
+  l1Refraction,
+  l2Blur,
+  l3Specular,
+  l4Cinematic,
+} from "./layers"
+export type { GlassLayer, GlassTier, LayerStyle } from "./types"
+export type { GlassCapabilities, UseGlassOptions } from "./use-glass"
+export { useGlass } from "./use-glass"
