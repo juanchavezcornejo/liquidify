@@ -3,6 +3,6 @@
     "$type": "dimension",
     "$description": "Minimum touch-target size per Apple HIG iOS (44pt).",
     "min": { "$value": "44pt", "$description": "iOS touch-target minimum (HIG Layout)." },
-    "touch": { "$value": "44pt" }
+    "touch": { "$value": "44pt", "$description": "iOS touch-target minimum — same as min on mobile (HIG Layout)." }
   }
 }

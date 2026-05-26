@@ -116,8 +116,8 @@ if (leaks.length === 0) {
 
 try {
   mkdirSync(probeDir, { recursive: true });
-  // Use a probe value with a deterministic token match: 8px → --lq-space-8.
-  writeFileSync(probePath, '.probe { width: 8px; }\n', 'utf8');
+  // 8px probe: padding maps to space → var(--lq-space-8) (rem over px enforcement).
+  writeFileSync(probePath, '.probe { padding: 8px; }\n', 'utf8');
 
   const relProbe = 'packages/@liquidify/tokens/src/__gate-probe__/probe.css';
   let stdout = '';
@@ -159,7 +159,7 @@ try {
       `fix hint was: ${probeFinding.fix}`,
     );
   } else {
-    pass(`no_raw_css_units suggests \`${probeFinding.fix.match(/var\(--lq-[^)]+\)/)?.[0]}\` for 8px`);
+    pass(`rem-over-px enforcement: 8px → \`${probeFinding.fix.match(/var\(--lq-[^)]+\)/)?.[0]}\``);
   }
 } catch (err) {
   fail('Probe step crashed', err.message);

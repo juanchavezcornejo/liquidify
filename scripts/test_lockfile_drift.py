@@ -1,4 +1,5 @@
 """Unit tests for scripts/checks/lockfile_drift.py."""
+import pytest
 from pathlib import Path
 
 from scripts.checks.lockfile_drift import LockfileDrift
@@ -49,6 +50,11 @@ class TestManifestWithLockfile:
 
 
 class TestManifestWithoutLockfile:
+    @pytest.fixture(autouse=True)
+    def _stub_head_text(self, monkeypatch):
+        import scripts.checks.lockfile_drift as mod
+        monkeypatch.setattr(mod, '_head_text', lambda _path: '')
+
     def test_root_manifest_without_lockfile_fails(self):
         r = _run_checker(["package.json"])
         assert not r.passed
@@ -89,6 +95,23 @@ class TestStagesAndDiscovery:
 
 
 class TestChangedFilesFiltering:
+    @pytest.fixture(autouse=True)
+    def _stub_head_text(self, monkeypatch):
+        import scripts.checks.lockfile_drift as mod
+        monkeypatch.setattr(mod, '_head_text', lambda _path: '')
+        # read_text may OSError for non-existent test paths; stub to return a
+        # fake dep payload so the dep-change comparison always fires.
+        _orig = Path.read_text
+        monkeypatch.setattr(
+            Path,
+            'read_text',
+            lambda self_path, **kw: (
+                '{"dependencies":{"example":"1.0.0"}}'
+                if self_path.name == 'package.json'
+                else _orig(self_path, **kw)
+            ),
+        )
+
     def test_only_root_package_json_detected(self):
         r = _run_checker(["package.json", "README.md"])
         assert not r.passed

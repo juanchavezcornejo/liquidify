@@ -8,6 +8,7 @@ from scripts.lib.report import CheckReport
 def _run_checker(branch: str) -> CheckReport:
     with patch("scripts.checks.branch_protection.branch_name", return_value=branch):
         checker = BranchProtection(stage="pre-commit")
+        checker._changed_files = ["src/dummy.ts"]
         return checker.run()
 
 
@@ -71,7 +72,7 @@ class TestIntegration:
         class _BP(BranchProtection):
             pass
         monkeypatch.setattr("scripts.check.discover_checkers", lambda: [_BP])
-        monkeypatch.setattr("scripts.lib.git.changed_files", lambda *a, **kw: [])
+        monkeypatch.setattr("scripts.lib.git.changed_files", lambda *a, **kw: ["src/dummy.ts"])
         monkeypatch.setattr("scripts.checks.branch_protection.branch_name", lambda: "main")
         code = run_stage("pre-commit")
         assert code == 1

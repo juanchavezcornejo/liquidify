@@ -1,6 +1,7 @@
 """Unit tests for scripts/checks/secrets.py."""
 
 import json
+import shutil
 import subprocess
 from unittest.mock import patch, MagicMock
 
@@ -201,16 +202,23 @@ class TestGitleaksCommand:
 
     def test_command_uses_pnpm_dlx(self, monkeypatch):
         captured_cmd = []
+        _orig_which = shutil.which
+
+        def fake_which(name):
+            if name == "gitleaks":
+                return None
+            return _orig_which(name)
 
         def fake_run(cmd, **kwargs):
             captured_cmd.append(cmd)
             return _make_empty_output()
 
+        monkeypatch.setattr(shutil, "which", fake_which)
         monkeypatch.setattr(subprocess, "run", fake_run)
         checker = Secrets(stage="pre-commit")
         checker.run()
-        cmd_parts = " ".join(captured_cmd[0])
-        assert "pnpm" in captured_cmd[0] and "dlx" in captured_cmd[0] and "gitleaks" in captured_cmd[0]
+        cmd_str = " ".join(captured_cmd[0])
+        assert "pnpm" in cmd_str and "dlx" in cmd_str and "gitleaks" in cmd_str
 
 
 class TestErrorHandling:
