@@ -76,6 +76,16 @@ jobs:
         with:
           name: tokens-build-web
           path: ${{ env.TOKENS_BUILD_DIR }}
+      # The secrets checker shells out to gitleaks (via shutil.which). Without
+      # it the checker degrades to a warning, which --strict escalates to a
+      # failure. Install the same major version a developer runs locally so the
+      # `gitleaks protect --staged` invocation behaves identically.
+      - name: install gitleaks
+        run: |
+          GITLEAKS_VERSION=8.30.1
+          curl -sSL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" \
+            | sudo tar -xz -C /usr/local/bin gitleaks
+          gitleaks version
       # Several pre-commit checkers key off git's staged set (biome/secrets use
       # `--staged`, changed_files uses `git diff --cached`). A CI checkout stages
       # nothing, so they would no-op. Recreate the PR delta as one staged
