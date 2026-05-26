@@ -1,4 +1,5 @@
 import { render } from "@testing-library/react"
+import type { CSSProperties } from "react"
 import { describe, expect, it } from "vitest"
 import { GlassPrimitive } from "./GlassPrimitive"
 
@@ -49,5 +50,36 @@ describe("GlassPrimitive", () => {
   it("renders its children", () => {
     const { getByText } = render(<GlassPrimitive>body</GlassPrimitive>)
     expect(getByText("body").textContent).toBe("body")
+  })
+
+  it("forwards a ref to the rendered element", () => {
+    let node: HTMLElement | null = null
+    render(
+      <GlassPrimitive
+        ref={(el) => {
+          node = el
+        }}
+      >
+        hi
+      </GlassPrimitive>,
+    )
+    expect(node).toBeInstanceOf(HTMLDivElement)
+    expect((node as unknown as HTMLElement).classList.contains("lq-glass")).toBe(true)
+  })
+
+  it("applies the composed layer vars as inline custom properties", () => {
+    const { container } = render(<GlassPrimitive>hi</GlassPrimitive>)
+    const el = container.firstElementChild as HTMLElement
+    expect(el.style.getPropertyValue("--lq-glass-saturate")).toBe("1.8")
+    expect(el.style.getPropertyValue("--lq-glass-tint")).toBe("var(--lq-color-glass-tint-light)")
+  })
+
+  it("lets a consumer style override a single custom property", () => {
+    const { container } = render(
+      <GlassPrimitive style={{ "--lq-glass-saturate": "1" } as CSSProperties}>hi</GlassPrimitive>,
+    )
+    const el = container.firstElementChild as HTMLElement
+    expect(el.style.getPropertyValue("--lq-glass-saturate")).toBe("1")
+    expect(el.style.getPropertyValue("--lq-glass-tint")).toBe("var(--lq-color-glass-tint-light)")
   })
 })

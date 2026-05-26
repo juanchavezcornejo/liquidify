@@ -36,7 +36,9 @@ export interface GlassRootProps {
  *   one `document` but not one context) each render a host on first paint —
  *   SSR-consistent, so hydration matches — then, after mount, every root but
  *   the first-in-document removes its own host. The survivor is React-owned,
- *   so reconciliation stays intact.
+ *   so reconciliation stays intact. A `MutationObserver` keeps this invariant
+ *   live: if the owning root later unmounts, a surviving root re-mounts the
+ *   host, so surfaces never reference an absent filter graph.
  *
  * @see §04 — one filter graph per app; surfaces reference it by id
  * @see ADR-0004 — Glass engine styling
@@ -50,10 +52,23 @@ export function GlassRoot({ children }: GlassRootProps): ReactElement {
     if (existing !== null) {
       return
     }
-    const hosts = document.querySelectorAll("svg.lq-glass-filter-host")
-    if (hosts.length > 1 && hosts[0] !== hostRef.current) {
-      setHostMounted(false)
+    // Maintain the invariant "exactly one host in the document" continuously,
+    // not just on first mount. Re-run on every relevant DOM mutation so the
+    // election self-heals: if the owning root unmounts (micro-frontend
+    // teardown, route swap), a surviving root reclaims the host instead of
+    // leaving every surface pointing at a now-absent #lq-glass-refraction.
+    const reconcile = (): void => {
+      const hosts = document.querySelectorAll("svg.lq-glass-filter-host")
+      if (hosts.length === 0) {
+        setHostMounted(true)
+      } else if (hosts[0] !== hostRef.current && hostRef.current !== null) {
+        setHostMounted(false)
+      }
     }
+    reconcile()
+    const observer = new MutationObserver(reconcile)
+    observer.observe(document.documentElement, { childList: true, subtree: true })
+    return () => observer.disconnect()
   }, [existing])
 
   if (existing !== null) {

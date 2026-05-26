@@ -1,4 +1,5 @@
 import { renderHook } from "@testing-library/react"
+import type { CSSProperties } from "react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { detectCapabilities, useGlass } from "./useGlass"
 
@@ -11,7 +12,32 @@ describe("useGlass", () => {
   it("returns the standard tier and surface props by default", () => {
     const { result } = renderHook(() => useGlass())
     expect(result.current.tier).toBe("standard")
-    expect(result.current.props).toEqual({ className: "lq-glass", "data-tier": "standard" })
+    expect(result.current.props.className).toBe("lq-glass")
+    expect(result.current.props["data-tier"]).toBe("standard")
+  })
+
+  it("composes the standard layer vars into the surface style (ADR-0004)", () => {
+    const { result } = renderHook(() => useGlass())
+    // L2/L3 custom properties flow from the builders, not a hand-copied list.
+    expect(result.current.props.style).toMatchObject({
+      "--lq-glass-blur": "var(--lq-space-20)",
+      "--lq-glass-saturate": "1.8",
+      "--lq-glass-tint": "var(--lq-color-glass-tint-light)",
+    })
+  })
+
+  it("omits L1's url() filter from the inline style (stays a glass.css concern)", () => {
+    const { result } = renderHook(() => useGlass())
+    expect(JSON.stringify(result.current.props.style)).not.toContain("url(")
+  })
+
+  it("merges a consumer style after the composed layer vars", () => {
+    const { result } = renderHook(() => useGlass({ style: { "--lq-glass-saturate": "1", margin: 0 } as CSSProperties }))
+    expect(result.current.props.style).toMatchObject({
+      "--lq-glass-saturate": "1",
+      "--lq-glass-tint": "var(--lq-color-glass-tint-light)",
+      margin: 0,
+    })
   })
 
   it("upgrades to cinematic when opted in and capabilities report WebGL", () => {

@@ -1,12 +1,33 @@
+import type { CSSProperties } from "react"
 import { useMemo } from "react"
+import { glassLayers } from "./layers"
 import { negotiateTier } from "./tier-negotiation"
-import type { GlassCapabilities, GlassTier } from "./types"
+import type { GlassCapabilities, GlassTier, LayerStyle } from "./types"
 
 /**
  * Default state of the cinematic feature flag. The opt-in L4 WebGL tier stays
  * off at v0.1 (ADR-0004) until the shader pipeline ships.
  */
 export const CINEMATIC_FLAG_DEFAULT = false
+
+/**
+ * The standard-tier surface contribution: every layer's `--lq-glass-*` custom
+ * properties merged in composite order (L1 deepest → L3). Computed once from
+ * the layer registry so the builders remain the single source of truth — the
+ * matching declarations in `glass.css` are fallbacks, not a second copy of the
+ * values (ADR-0004). Layers whose contribution is a `url(...)` reference (L1's
+ * filter) are excluded: that stays a `glass.css` concern, and inlining a
+ * non-`var()` value would fall outside the ADR-0003 style carve-out.
+ */
+const STANDARD_SURFACE_VARS: LayerStyle = Object.assign(
+  {},
+  ...glassLayers
+    .map((layer) => layer.vars())
+    .filter((vars) => {
+      const values = Object.values(vars)
+      return values.length > 0 && !values.some((value) => value.startsWith("url("))
+    }),
+)
 
 /** Options accepted by {@link useGlass}. */
 export interface UseGlassOptions {
@@ -18,10 +39,18 @@ export interface UseGlassOptions {
    * Consumer class merged after the base `lq-glass` class. This is the
    * supported per-surface customisation seam: a component points its own
    * class here and overrides any `--lq-glass-*` custom property from that
-   * class's CSS — the token cascade `glass.css` reads (ADR-0004). No inline
-   * style is involved, so the override path stays ADR-0003 clean.
+   * class's CSS — the token cascade `glass.css` reads (ADR-0004). No raw
+   * inline style is involved, so the override path stays ADR-0003 clean.
    */
   readonly className?: string
+  /**
+   * Consumer inline style, merged *after* the layer-composed `--lq-glass-*`
+   * properties so a surface can override a single custom property without a
+   * dedicated class. The engine itself only ever sets `--lq-glass-*: var(…)`
+   * pairs (the ADR-0003 carve-out); any raw declarations here are the
+   * consumer's own and are forwarded untouched.
+   */
+  readonly style?: CSSProperties
 }
 
 /** Props a surface element spreads to adopt the negotiated glass styling. */
@@ -30,6 +59,13 @@ export interface GlassSurfaceProps {
   readonly className: string
   /** The negotiated tier, surfaced for the deferred L4 pass. */
   readonly "data-tier": GlassTier
+  /**
+   * The composed `--lq-glass-*` custom properties (ADR-0004), with any
+   * consumer `style` merged on top. Spread onto the element — never written
+   * as a literal `style={…}` in package source, so the ADR-0003 checker's
+   * single carve-out is honoured by construction.
+   */
+  readonly style: CSSProperties
 }
 
 /** Result of {@link useGlass}. */
@@ -65,22 +101,35 @@ export function detectCapabilities(): GlassCapabilities {
  * injected) capabilities report WebGL support. The decision itself is the
  * pure {@link negotiateTier} function.
  *
- * WebGL detection is skipped entirely on the standard path: a canvas is only
- * allocated when `cinematic` is requested, so the common case (every standard
- * surface) never touches the DOM probe regardless of how many surfaces mount.
+ * WebGL detection is skipped entirely on the standard path and memoised on the
+ * cinematic path: the canvas probe runs only when `cinematic` flips on (or the
+ * injected capabilities change), never once per render, so a tree of cinematic
+ * surfaces never re-allocates a canvas on unrelated re-renders.
  *
  * @see §04 — tier negotiation
- * @see ADR-0004 — cinematic tier behind the v0.1 flag
+ * @see ADR-0004 — cinematic tier behind the v0.1 flag; surface style is the
+ *   composed `--lq-glass-*` custom properties
  */
 export function useGlass(options: UseGlassOptions = {}): UseGlassResult {
   const cinematic = options.cinematic ?? CINEMATIC_FLAG_DEFAULT
-  const webgl = cinematic && (options.capabilities ?? detectCapabilities()).webgl === true
+  const injected = options.capabilities
+  const webgl = useMemo(() => {
+    if (!cinematic) {
+      return false
+    }
+    return (injected ?? detectCapabilities()).webgl === true
+  }, [cinematic, injected])
   const className = options.className
+  const consumerStyle = options.style
   return useMemo<UseGlassResult>(() => {
     const tier = negotiateTier({ cinematic, capabilities: { webgl } })
     return {
       tier,
-      props: { className: className ? `lq-glass ${className}` : "lq-glass", "data-tier": tier },
+      props: {
+        className: className ? `lq-glass ${className}` : "lq-glass",
+        "data-tier": tier,
+        style: consumerStyle ? { ...STANDARD_SURFACE_VARS, ...consumerStyle } : STANDARD_SURFACE_VARS,
+      },
     }
-  }, [cinematic, webgl, className])
+  }, [cinematic, webgl, className, consumerStyle])
 }

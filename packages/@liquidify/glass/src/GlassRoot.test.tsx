@@ -51,6 +51,27 @@ describe("GlassRoot", () => {
     })
   })
 
+  it("re-elects a host when the owning sibling root unmounts", async () => {
+    const owner = render(
+      <GlassRoot>
+        <span>owner</span>
+      </GlassRoot>,
+    )
+    render(
+      <GlassRoot>
+        <span>survivor</span>
+      </GlassRoot>,
+    )
+    await waitFor(() => {
+      expect(document.querySelectorAll("svg.lq-glass-filter-host")).toHaveLength(1)
+    })
+    // Tear down the root that owned the only host (micro-frontend / route swap).
+    owner.unmount()
+    await waitFor(() => {
+      expect(document.querySelectorAll("svg.lq-glass-filter-host")).toHaveLength(1)
+    })
+  })
+
   it("renders the nested subtree's content", () => {
     const { getByText } = render(
       <GlassRoot>

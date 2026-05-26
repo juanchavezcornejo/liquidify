@@ -1,4 +1,4 @@
-import type { ComponentPropsWithoutRef, ElementType, ReactElement } from "react"
+import type { ComponentPropsWithoutRef, CSSProperties, ElementType, ReactElement, Ref } from "react"
 import type { GlassCapabilities } from "./types"
 import { useGlass } from "./useGlass"
 
@@ -12,6 +12,13 @@ export interface GlassPrimitiveProps extends ComponentPropsWithoutRef<"div"> {
    * inference is deferred; pass element-specific props through `rest` for now.
    */
   readonly as?: ElementType
+  /**
+   * Forwarded to the rendered element. Components building on the primitive
+   * (focus management, measurement, WAAPI motion) need the live node, so the
+   * ref is threaded through rather than swallowed. Typed loosely because `as`
+   * is polymorphic.
+   */
+  readonly ref?: Ref<HTMLElement>
   /**
    * Opt in to the cinematic (L4) tier. The tier is always *negotiated* (via
    * {@link useGlass}): it upgrades only when WebGL is actually available, so a
@@ -32,25 +39,29 @@ export interface GlassPrimitiveProps extends ComponentPropsWithoutRef<"div"> {
  *
  * The tier is negotiated through {@link useGlass}, not taken on trust: passing
  * `cinematic` is a *request*, capability-gated to the SSR-safe standard tier
- * when WebGL is absent. Per-surface visual overrides go through the consumer
- * `className` (which sets `--lq-glass-*` custom properties), never inline
- * style (ADR-0003/0004).
+ * when WebGL is absent. The surface's `style` is the layer-composed
+ * `--lq-glass-*` custom properties (the single ADR-0003 carve-out); a consumer
+ * `className` or `style` overrides any one of them. The merged style is
+ * *spread* onto the element, never written as a literal `style={…}`, so the
+ * carve-out is satisfied by construction.
  *
  * @see §04 — four-layer compositing
- * @see ADR-0004 — styling via class + `data-tier`, never computed inline style
+ * @see ADR-0004 — styling via class + composed `--lq-glass-*` custom properties
  */
 export function GlassPrimitive({
   as,
   cinematic,
   capabilities,
   className,
+  style,
   children,
+  ref,
   ...rest
 }: GlassPrimitiveProps): ReactElement {
   const Tag = (as ?? "div") as ElementType
-  const { props } = useGlass({ cinematic, capabilities, className })
+  const { props } = useGlass({ cinematic, capabilities, className, style: style as CSSProperties | undefined })
   return (
-    <Tag {...rest} {...props}>
+    <Tag ref={ref} {...rest} {...props}>
       {children}
     </Tag>
   )

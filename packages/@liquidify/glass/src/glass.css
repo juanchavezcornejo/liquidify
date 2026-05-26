@@ -12,9 +12,15 @@
   border-radius: var(--lq-radius-14);
   background-color: var(--lq-glass-tint, var(--lq-color-glass-tint-light));
   box-shadow: var(--lq-glass-specular, var(--lq-shadow-glass-edge)), var(--lq-glass-rim, var(--lq-shadow-inset-rim));
-  filter: var(--lq-glass-filter, url(#lq-glass-refraction));
-  backdrop-filter: blur(var(--lq-glass-blur, var(--lq-space-20))) saturate(var(--lq-glass-saturate, 1.8));
-  -webkit-backdrop-filter: blur(var(--lq-glass-blur, var(--lq-space-20))) saturate(var(--lq-glass-saturate, 1.8));
+  /* Refraction warps what is *behind* the glass, so it rides backdrop-filter,
+     not filter — applying it via `filter` would distort the surface's own
+     content (labels, icons). Browsers without SVG-in-backdrop support drop the
+     url() term and keep blur+saturate; the @supports block below covers no
+     backdrop-filter at all. */
+  backdrop-filter: var(--lq-glass-filter, url(#lq-glass-refraction)) blur(var(--lq-glass-blur, var(--lq-space-20)))
+    saturate(var(--lq-glass-saturate, 1.8));
+  -webkit-backdrop-filter: var(--lq-glass-filter, url(#lq-glass-refraction))
+    blur(var(--lq-glass-blur, var(--lq-space-20))) saturate(var(--lq-glass-saturate, 1.8));
 }
 
 /* Cinematic tier (L4 WebGL pass) is deferred behind the v0.1 flag; the
@@ -39,7 +45,6 @@
   .lq-glass {
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
-    filter: none;
   }
 }
 
@@ -58,19 +63,18 @@
   .lq-glass {
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
-    filter: none;
     background-color: Canvas;
     color: CanvasText;
   }
 }
 
-/* No backdrop-filter support (older/headless browsers): the refraction filter
-   needs the blurred backdrop to read, so drop it and lean on the tint. An
-   opaque fallback-tint token is deferred to the tokens gate, like --lq-blur-*
-   (ADR-0004). `blur(0)` is unitless, so it carries no ADR-0003 obligation. */
+/* No backdrop-filter support (older/headless browsers): blur, saturation and
+   the refraction warp all ride backdrop-filter now, so the browser drops them
+   together — the surface leans on the tint alone. An opaque fallback-tint
+   token is deferred to the tokens gate, like --lq-blur-* (ADR-0004).
+   `blur(0)` is unitless, so it carries no ADR-0003 obligation. */
 @supports not ((backdrop-filter: blur(0)) or (-webkit-backdrop-filter: blur(0))) {
   .lq-glass {
-    filter: none;
     background-color: var(--lq-glass-tint, var(--lq-color-glass-tint-light));
   }
 }
