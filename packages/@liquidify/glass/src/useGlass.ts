@@ -14,6 +14,14 @@ export interface UseGlassOptions {
   readonly cinematic?: boolean
   /** Override detected capabilities — primarily for SSR and tests. */
   readonly capabilities?: GlassCapabilities
+  /**
+   * Consumer class merged after the base `lq-glass` class. This is the
+   * supported per-surface customisation seam: a component points its own
+   * class here and overrides any `--lq-glass-*` custom property from that
+   * class's CSS — the token cascade `glass.css` reads (ADR-0004). No inline
+   * style is involved, so the override path stays ADR-0003 clean.
+   */
+  readonly className?: string
 }
 
 /** Props a surface element spreads to adopt the negotiated glass styling. */
@@ -42,7 +50,8 @@ export function detectCapabilities(): GlassCapabilities {
     return {}
   }
   try {
-    const gl = document.createElement("canvas").getContext("webgl")
+    const canvas = document.createElement("canvas")
+    const gl = canvas.getContext("webgl2") ?? canvas.getContext("webgl")
     return { webgl: gl !== null }
   } catch {
     return { webgl: false }
@@ -56,14 +65,22 @@ export function detectCapabilities(): GlassCapabilities {
  * injected) capabilities report WebGL support. The decision itself is the
  * pure {@link negotiateTier} function.
  *
+ * WebGL detection is skipped entirely on the standard path: a canvas is only
+ * allocated when `cinematic` is requested, so the common case (every standard
+ * surface) never touches the DOM probe regardless of how many surfaces mount.
+ *
  * @see §04 — tier negotiation
  * @see ADR-0004 — cinematic tier behind the v0.1 flag
  */
 export function useGlass(options: UseGlassOptions = {}): UseGlassResult {
   const cinematic = options.cinematic ?? CINEMATIC_FLAG_DEFAULT
-  const webgl = (options.capabilities ?? detectCapabilities()).webgl === true
+  const webgl = cinematic && (options.capabilities ?? detectCapabilities()).webgl === true
+  const className = options.className
   return useMemo<UseGlassResult>(() => {
     const tier = negotiateTier({ cinematic, capabilities: { webgl } })
-    return { tier, props: { className: "lq-glass", "data-tier": tier } }
-  }, [cinematic, webgl])
+    return {
+      tier,
+      props: { className: className ? `lq-glass ${className}` : "lq-glass", "data-tier": tier },
+    }
+  }, [cinematic, webgl, className])
 }

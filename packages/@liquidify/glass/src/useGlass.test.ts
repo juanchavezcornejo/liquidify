@@ -29,6 +29,23 @@ describe("useGlass", () => {
     const { result } = renderHook(() => useGlass({ capabilities: { webgl: true } }))
     expect(result.current.tier).toBe("standard")
   })
+
+  it("merges a consumer className after the base class", () => {
+    const { result } = renderHook(() => useGlass({ className: "card" }))
+    expect(result.current.props.className).toBe("lq-glass card")
+  })
+
+  it("falls back to detection when cinematic is requested without explicit capabilities", () => {
+    // jsdom exposes no GL context, so detection resolves to standard.
+    const { result } = renderHook(() => useGlass({ cinematic: true }))
+    expect(result.current.tier).toBe("standard")
+  })
+
+  it("never probes WebGL on the standard path", () => {
+    const spy = vi.spyOn(document, "createElement")
+    renderHook(() => useGlass())
+    expect(spy).not.toHaveBeenCalledWith("canvas")
+  })
 })
 
 describe("detectCapabilities", () => {
@@ -39,6 +56,13 @@ describe("detectCapabilities", () => {
   it("reports WebGL when a context is obtainable", () => {
     vi.spyOn(document, "createElement").mockReturnValue({
       getContext: () => ({}) as unknown as RenderingContext,
+    } as unknown as HTMLCanvasElement)
+    expect(detectCapabilities()).toEqual({ webgl: true })
+  })
+
+  it("falls back to the webgl context when webgl2 is unavailable", () => {
+    vi.spyOn(document, "createElement").mockReturnValue({
+      getContext: (id: string) => (id === "webgl2" ? null : ({} as unknown as RenderingContext)),
     } as unknown as HTMLCanvasElement)
     expect(detectCapabilities()).toEqual({ webgl: true })
   })

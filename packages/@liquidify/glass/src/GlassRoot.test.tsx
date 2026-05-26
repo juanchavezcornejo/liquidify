@@ -1,4 +1,4 @@
-import { render } from "@testing-library/react"
+import { render, waitFor } from "@testing-library/react"
 import { describe, expect, it } from "vitest"
 import { GlassRoot, useGlassContext } from "./GlassRoot"
 import { L1_FILTER_ID } from "./layers/l1-svg-filter"
@@ -31,6 +31,24 @@ describe("GlassRoot", () => {
       </GlassRoot>,
     )
     expect(container.querySelectorAll(`filter#${L1_FILTER_ID}`)).toHaveLength(1)
+  })
+
+  it("drops the duplicate host when sibling roots share one document", async () => {
+    // Two independent React trees (portals / micro-frontends) each mount a
+    // root into the same document; after mount, all but the first host go.
+    render(
+      <GlassRoot>
+        <span>tree-a</span>
+      </GlassRoot>,
+    )
+    render(
+      <GlassRoot>
+        <span>tree-b</span>
+      </GlassRoot>,
+    )
+    await waitFor(() => {
+      expect(document.querySelectorAll("svg.lq-glass-filter-host")).toHaveLength(1)
+    })
   })
 
   it("renders the nested subtree's content", () => {

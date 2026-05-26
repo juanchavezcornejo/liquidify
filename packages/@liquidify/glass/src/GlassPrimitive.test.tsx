@@ -16,9 +16,22 @@ describe("GlassPrimitive", () => {
     expect((container.firstElementChild as HTMLElement).className).toBe("lq-glass card")
   })
 
-  it("reflects the negotiated tier on data-tier", () => {
-    const { container } = render(<GlassPrimitive tier="cinematic">hi</GlassPrimitive>)
+  it("negotiates cinematic up when WebGL is available", () => {
+    const { container } = render(
+      <GlassPrimitive cinematic capabilities={{ webgl: true }}>
+        hi
+      </GlassPrimitive>,
+    )
     expect((container.firstElementChild as HTMLElement).getAttribute("data-tier")).toBe("cinematic")
+  })
+
+  it("does not trust a cinematic request without WebGL — stays standard", () => {
+    const { container } = render(
+      <GlassPrimitive cinematic capabilities={{ webgl: false }}>
+        hi
+      </GlassPrimitive>,
+    )
+    expect((container.firstElementChild as HTMLElement).getAttribute("data-tier")).toBe("standard")
   })
 
   it("renders as the polymorphic element and forwards rest props", () => {

@@ -1,5 +1,5 @@
 import type { ReactElement, ReactNode } from "react"
-import { createContext, useContext } from "react"
+import { createContext, useContext, useEffect, useRef, useState } from "react"
 import { GlassRefractionFilter, L1_FILTER_ID } from "./layers/l1-svg-filter"
 
 /** Value carried by the glass context — currently the shared filter id. */
@@ -27,25 +27,47 @@ export interface GlassRootProps {
 
 /**
  * Global mount for the glass engine. Injects the shared L1 refraction SVG
- * filter exactly once — even when `GlassRoot` instances are nested, the inner
- * roots detect the existing context and skip a second mount — and provides
- * the glass context to every descendant surface.
+ * filter exactly once and provides the glass context to every descendant
+ * surface. Two dedup layers keep the document at one filter graph:
+ *
+ * - **Nested roots** (one React tree) detect the existing context and skip
+ *   the mount synchronously, so no second host ever renders.
+ * - **Sibling roots** (separate React trees / portals / micro-frontends share
+ *   one `document` but not one context) each render a host on first paint —
+ *   SSR-consistent, so hydration matches — then, after mount, every root but
+ *   the first-in-document removes its own host. The survivor is React-owned,
+ *   so reconciliation stays intact.
  *
  * @see §04 — one filter graph per app; surfaces reference it by id
  * @see ADR-0004 — Glass engine styling
  */
 export function GlassRoot({ children }: GlassRootProps): ReactElement {
   const existing = useContext(GlassContext)
+  const hostRef = useRef<SVGSVGElement | null>(null)
+  const [hostMounted, setHostMounted] = useState(true)
+
+  useEffect(() => {
+    if (existing !== null) {
+      return
+    }
+    const hosts = document.querySelectorAll("svg.lq-glass-filter-host")
+    if (hosts.length > 1 && hosts[0] !== hostRef.current) {
+      setHostMounted(false)
+    }
+  }, [existing])
+
   if (existing !== null) {
     return <>{children}</>
   }
   return (
     <GlassContext.Provider value={{ filterId: L1_FILTER_ID }}>
-      <svg aria-hidden="true" focusable="false" className="lq-glass-filter-host">
-        <defs>
-          <GlassRefractionFilter />
-        </defs>
-      </svg>
+      {hostMounted && (
+        <svg ref={hostRef} aria-hidden="true" focusable="false" className="lq-glass-filter-host">
+          <defs>
+            <GlassRefractionFilter />
+          </defs>
+        </svg>
+      )}
       {children}
     </GlassContext.Provider>
   )
