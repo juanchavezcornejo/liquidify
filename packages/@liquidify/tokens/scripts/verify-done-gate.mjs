@@ -165,6 +165,43 @@ try {
   fail('Probe step crashed', err.message);
 }
 
+// ---------------------------------------------------------------------------
+// 4. Three-variant matrix proves real divergence.
+//    macOS Text Styles (smaller ramp) vs iOS HIG values — emitted CSS must
+//    differ. If macos/variables.css == ios/variables.css the variant
+//    pipeline is a no-op and the LQ-318 / LQ-319 work was decorative.
+// ---------------------------------------------------------------------------
+
+const macosCss = readFileSync(resolve(tokensDir, 'build/web/macos/variables.css'), 'utf8');
+const iosCss = readFileSync(resolve(tokensDir, 'build/web/ios/variables.css'), 'utf8');
+const ipadosCss = readFileSync(resolve(tokensDir, 'build/web/ipados/variables.css'), 'utf8');
+
+if (macosCss === iosCss) {
+  fail('macOS and iOS variants emit identical CSS — variant matrix is a no-op');
+} else {
+  pass('macOS ≠ iOS variant CSS (three-variant matrix is real)');
+}
+if (ipadosCss === macosCss) {
+  fail('iPadOS and macOS variants emit identical CSS');
+}
+
+// ---------------------------------------------------------------------------
+// 5. LQ-312 follow-up: glass-edge + ambient shadow tokens emitted.
+// ---------------------------------------------------------------------------
+
+const expectedShadowVars = [
+  '--lq-shadow-glass-edge',
+  '--lq-shadow-ambient-1',
+  '--lq-shadow-ambient-2',
+  '--lq-shadow-ambient-3',
+];
+const missingShadows = expectedShadowVars.filter((v) => !macosCss.includes(v));
+if (missingShadows.length === 0) {
+  pass(`Shadow composites emitted (${expectedShadowVars.join(', ')})`);
+} else {
+  fail('Shadow composites missing from macOS variables.css', missingShadows.join(', '));
+}
+
 if (process.exitCode && process.exitCode !== 0) {
   console.log(c.red(c.bold('\nGate FAILED.')));
 } else {

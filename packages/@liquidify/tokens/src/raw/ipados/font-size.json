@@ -1,6 +1,7 @@
 {
   "font-size": {
     "$type": "fontSize",
+    "$description": "iPadOS HIG Text Styles — matches iOS ramp; iPad viewing distance is closer to phone than to desktop. pt→rem at build time.",
     "caption2": { "$value": "11pt" },
     "caption1": { "$value": "12pt" },
     "footnote": { "$value": "13pt" },

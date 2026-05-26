@@ -1,6 +1,7 @@
 {
   "letter-spacing": {
     "$type": "dimension",
+    "$description": "SF Pro tracking at each iOS HIG Text Style size. Absolute pt, size-keyed (not em-proportional). pt→rem at build time.",
     "caption2": { "$value": "0.07pt" },
     "caption1": { "$value": "0pt" },
     "footnote": { "$value": "0pt" },
