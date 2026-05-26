@@ -30,6 +30,14 @@ TOKENS_BUILD_DIR = Path("packages/@liquidify/tokens/build/web")
 
 
 def _ensure_tokens_build(no_build: bool) -> None:
+    """Auto-build @liquidify/tokens when build/web/ is missing.
+
+    F-6 (LQ-325): a silent skip leaves dependent checkers running against
+    an empty token manifest — suggestions degrade to the generic fallback
+    text and the gate's promised behaviour quietly disappears. Treat
+    `pnpm` missing or build failure as hard errors so the orchestrator
+    exits non-zero with a precise reason.
+    """
     if no_build or TOKENS_BUILD_DIR.exists():
         return
     print(
@@ -45,17 +53,21 @@ def _ensure_tokens_build(no_build: bool) -> None:
             capture_output=True,
             text=True,
         )
-    except FileNotFoundError:
+    except FileNotFoundError as exc:
         print(
-            "[check.py] pnpm not found on PATH; cannot auto-build tokens",
+            "[check.py] pnpm not found on PATH; cannot auto-build "
+            "@liquidify/tokens. Install pnpm or pass --no-build and "
+            "run the build manually before invoking check.py.",
             file=sys.stderr,
         )
-    except subprocess.CalledProcessError as e:
+        raise SystemExit(2) from exc
+    except subprocess.CalledProcessError as exc:
         print(
-            f"[check.py] tokens auto-build failed (exit {e.returncode}):\n"
-            f"{e.stderr or e.stdout}",
+            f"[check.py] tokens auto-build failed (exit {exc.returncode}):\n"
+            f"{exc.stderr or exc.stdout}",
             file=sys.stderr,
         )
+        raise SystemExit(2) from exc
 
 
 def discover_checkers():

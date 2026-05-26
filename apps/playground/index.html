@@ -20,7 +20,12 @@
     -->
     <link rel="stylesheet" href="../../packages/@liquidify/tokens/build/web/variables.css" />
     <style>
-      :root { color-scheme: light dark; }
+      /*
+       * `color-scheme` intentionally omitted: token palette is light-only
+       * in v0.1. A dark-mode layer ships in LQ-326; advertising
+       * `light dark` here would let the user-agent swap chrome colours
+       * while the page itself stays light, producing an unreadable mix.
+       */
       body {
         font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
         margin: 0;

@@ -1,14 +1,18 @@
 {
   "space": {
     "$type": "dimension",
+    "$description": "4pt-grid spacing scale. macOS HIG layout values; pt→rem at build time.",
     "2": { "$value": "2pt" },
     "4": { "$value": "4pt" },
     "8": { "$value": "8pt" },
     "12": { "$value": "12pt" },
     "16": { "$value": "16pt" },
+    "20": { "$value": "20pt" },
     "24": { "$value": "24pt" },
     "32": { "$value": "32pt" },
+    "40": { "$value": "40pt" },
     "48": { "$value": "48pt" },
+    "56": { "$value": "56pt" },
     "64": { "$value": "64pt" }
   }
 }
