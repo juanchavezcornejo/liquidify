@@ -1,5 +1,6 @@
 import type { ReactElement, ReactNode } from "react"
 import { createContext, useContext, useEffect, useRef, useState } from "react"
+import { coalesceMicrotask } from "./coalesce"
 import { GlassRefractionFilter, L1_FILTER_ID } from "./layers/l1-svg-filter"
 
 /** Value carried by the glass context — currently the shared filter id. */
@@ -75,20 +76,8 @@ export function GlassRoot({ children }: GlassRootProps): ReactElement {
     // churn (every component mount/unmount in a busy app). Coalesce bursts of
     // mutations into one reconcile per microtask so we run a single
     // querySelectorAll per task instead of one per mutation (LQ review #1).
-    let scheduled = false
-    const schedule = (): void => {
-      if (scheduled) {
-        return
-      }
-      scheduled = true
-      queueMicrotask(() => {
-        scheduled = false
-        reconcile()
-      })
-    }
-
     reconcile()
-    const observer = new MutationObserver(schedule)
+    const observer = new MutationObserver(coalesceMicrotask(reconcile))
     observer.observe(document.documentElement, { childList: true, subtree: true })
     return () => observer.disconnect()
   }, [existing])
