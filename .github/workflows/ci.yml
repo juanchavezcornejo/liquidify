@@ -70,6 +70,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      - run: pip install -r scripts/requirements.txt
       - run: pnpm install --frozen-lockfile
       - uses: actions/download-artifact@v4
         with:
@@ -124,6 +125,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      - run: pip install -r scripts/requirements.txt
       - run: pnpm install --frozen-lockfile
       - uses: actions/download-artifact@v4
         with:
@@ -170,6 +172,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      - run: pip install -r scripts/requirements.txt
       - name: validate commit subjects in range
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
@@ -186,8 +189,12 @@ jobs:
           esac
           # commit-msg checkers read .git/COMMIT_EDITMSG (not --paths), so stage
           # each commit's message there before invoking the gate.
+          # --no-merges: on a pull_request the checked-out HEAD is GitHub's
+          # synthetic "Merge <sha> into <base>" commit, which is not authored
+          # and never matches the conventional-commit format. Skip merge
+          # commits so only real authored subjects are linted.
           fail=0
-          for sha in $(git rev-list "$BASE"..HEAD); do
+          for sha in $(git rev-list --no-merges "$BASE"..HEAD); do
             git log -1 --format=%B "$sha" > .git/COMMIT_EDITMSG
             if ! python3 scripts/check.py --stage commit-msg --strict \
                  --skip "$SKIP_COMMITMSG"; then
