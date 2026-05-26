@@ -11,6 +11,10 @@ class BranchProtection(Checker):
 
     def run(self) -> CheckReport:
         report = CheckReport(stage=self._stage)
+
+        if not self._changed_files:
+            return report
+
         current = branch_name()
 
         if current == "":
