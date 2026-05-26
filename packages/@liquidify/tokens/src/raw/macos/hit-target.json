@@ -3,6 +3,9 @@
     "$type": "dimension",
     "$description": "Minimum interactive control size per Apple HIG. macOS pointer minimum is 28pt; touch surfaces fall back to 44pt.",
     "min": { "$value": "28pt", "$description": "macOS pointer-target minimum (HIG Cursor and pointer)." },
-    "touch": { "$value": "44pt", "$description": "Touch-fallback minimum on macOS surfaces that accept touch (e.g. Sidecar)." }
+    "touch": {
+      "$value": "44pt",
+      "$description": "Touch-fallback minimum on macOS surfaces that accept touch (e.g. Sidecar)."
+    }
   }
 }

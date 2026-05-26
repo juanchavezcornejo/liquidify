@@ -6,9 +6,21 @@
     "level2": { "$value": "0 2pt 8pt rgba(0, 0, 0, 0.15)" },
     "level3": { "$value": "0 4pt 16pt rgba(0, 0, 0, 0.18)" },
     "inset-rim": { "$value": "inset 0 0.5pt 0 rgba(255, 255, 255, 0.40)" },
-    "glass-edge": { "$value": "inset 0 0.5pt 0 rgba(255, 255, 255, 0.55), inset 0 -0.5pt 0 rgba(0, 0, 0, 0.10), 0 0 0 0.5pt rgba(255, 255, 255, 0.18)", "$description": "Refractive edge highlight composite — inner top rim, inner bottom shade, hairline outer spread. Layered under content by the glass engine." },
-    "ambient-1": { "$value": "0 2pt 6pt rgba(0, 0, 0, 0.08)", "$description": "Soft ambient cast under a glass surface at rest." },
-    "ambient-2": { "$value": "0 6pt 16pt rgba(0, 0, 0, 0.10)", "$description": "Soft ambient cast under a glass surface at standard elevation." },
-    "ambient-3": { "$value": "0 12pt 28pt rgba(0, 0, 0, 0.12)", "$description": "Soft ambient cast under a glass surface at modal/popover elevation." }
+    "glass-edge": {
+      "$value": "inset 0 0.5pt 0 rgba(255, 255, 255, 0.55), inset 0 -0.5pt 0 rgba(0, 0, 0, 0.10), 0 0 0 0.5pt rgba(255, 255, 255, 0.18)",
+      "$description": "Refractive edge highlight composite — inner top rim, inner bottom shade, hairline outer spread. Layered under content by the glass engine."
+    },
+    "ambient-1": {
+      "$value": "0 2pt 6pt rgba(0, 0, 0, 0.08)",
+      "$description": "Soft ambient cast under a glass surface at rest."
+    },
+    "ambient-2": {
+      "$value": "0 6pt 16pt rgba(0, 0, 0, 0.10)",
+      "$description": "Soft ambient cast under a glass surface at standard elevation."
+    },
+    "ambient-3": {
+      "$value": "0 12pt 28pt rgba(0, 0, 0, 0.12)",
+      "$description": "Soft ambient cast under a glass surface at modal/popover elevation."
+    }
   }
 }

@@ -1,7 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
 /**
- * Base Playwright config for the @liquidify monorepo.
+ * Base Playwright config for the `@liquidify` monorepo.
  *
  * Component end-to-end tests live next to their components at
  * `packages/@liquidify/react/src/components/<name>/<name>.e2e.spec.ts`

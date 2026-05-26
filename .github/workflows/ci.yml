@@ -1,0 +1,198 @@
+name: CI
+
+# Runs the repo's existing enforcement stack (scripts/check.py → scripts/checks/)
+# against a pull request so a branch cannot merge to main unless every gate
+# passes. Mirrors the local git-hook stages.
+# See docs/superpowers/specs/2026-05-26-github-ci-gate-design.md (LQ-326).
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  TOKENS_BUILD_DIR: packages/@liquidify/tokens/build/web
+  # Local-workflow guards with no meaning in CI: branch_name / branch_protection
+  # gate where a developer commits (detached HEAD or `main` is normal in CI);
+  # force_push_denial reads pre-push refspecs that only exist on a real push.
+  # mutation_probe needs staged-diff state and is documented as local-only.
+  SKIP_PRECOMMIT: branch_protection
+  SKIP_PREPUSH: branch_name,force_push_denial
+  SKIP_COMMITMSG: mutation_probe
+
+jobs:
+  # Build the @liquidify/tokens manifest once. structural + verify download it
+  # so the no_raw_css_units_in_build / token-suggestion checkers run against a
+  # real manifest rather than the degraded fallback, and nothing rebuilds 3x.
+  build:
+    name: build tokens
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @liquidify/tokens build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tokens-build-web
+          path: ${{ env.TOKENS_BUILD_DIR }}
+          if-no-files-found: error
+          retention-days: 1
+
+  # pre-commit stage: biome format/lint, secrets, lockfile drift, component
+  # files, LOC limits, no-raster, css units, tsdoc, structural rules.
+  structural:
+    name: structural gates (pre-commit stage)
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@v4
+        with:
+          name: tokens-build-web
+          path: ${{ env.TOKENS_BUILD_DIR }}
+      # Several pre-commit checkers key off git's staged set (biome/secrets use
+      # `--staged`, changed_files uses `git diff --cached`). A CI checkout stages
+      # nothing, so they would no-op. Recreate the PR delta as one staged
+      # changeset: reset the index to the base commit, keep the working tree,
+      # then stage everything. The checkers now see exactly the PR's changes —
+      # the same view a developer's pre-commit hook gets.
+      - name: stage PR delta against base
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BEFORE_SHA: ${{ github.event.before }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT" = "pull_request" ]; then
+            BASE=$(git merge-base "$BASE_SHA" HEAD)
+          else
+            BASE="$BEFORE_SHA"
+          fi
+          case "$BASE" in
+            ""|0000000000000000000000000000000000000000) BASE=$(git rev-parse HEAD~1) ;;
+          esac
+          echo "Base for staged delta: $BASE"
+          git reset -q --mixed "$BASE"
+          git add -A
+      - name: pre-commit gates
+        run: |
+          python3 scripts/check.py --stage pre-commit --strict --no-build \
+            --skip "$SKIP_PRECOMMIT"
+
+  # pre-push stage: typecheck, unit tests, coverage floor, visual regression.
+  # These run the whole suite (not file-scoped), so no staged-delta setup is
+  # needed.
+  verify:
+    name: verification gates (pre-push stage)
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@v4
+        with:
+          name: tokens-build-web
+          path: ${{ env.TOKENS_BUILD_DIR }}
+      # Playwright (visual_regression) needs its browser binaries.
+      - run: pnpm exec playwright install --with-deps chromium
+      # typecheck/unit_tests/coverage_floor run the whole suite (no-arg run()),
+      # but visual_regression keys off the changed-component set
+      # (`self._changed_files`). A bare CI checkout has no upstream, so the
+      # pre-push changed-file detection returns empty and visual_regression
+      # silently skips. Compute the PR delta and pass it via --paths so the
+      # changed set matches what a developer's pre-push hook would see. The
+      # no-arg checkers ignore --paths and still run the full suite.
+      - name: pre-push gates
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BEFORE_SHA: ${{ github.event.before }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT" = "pull_request" ]; then
+            BASE=$(git merge-base "$BASE_SHA" HEAD)
+          else
+            BASE="$BEFORE_SHA"
+          fi
+          case "$BASE" in
+            ""|0000000000000000000000000000000000000000) BASE=$(git rev-parse HEAD~1) ;;
+          esac
+          echo "Base for changed-file delta: $BASE"
+          mapfile -t CHANGED < <(git diff --name-only "$BASE"..HEAD)
+          python3 scripts/check.py --stage pre-push --strict \
+            --skip "$SKIP_PREPUSH" \
+            ${CHANGED:+--paths "${CHANGED[@]}"}
+
+  # Validate each commit subject in the change range against the conventional
+  # commit rule (feat/fix/refactor require a · LQ-NNN backlink).
+  commit-lint:
+    name: commit message lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: validate commit subjects in range
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BEFORE_SHA: ${{ github.event.before }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT" = "pull_request" ]; then
+            BASE=$(git merge-base "$BASE_SHA" HEAD)
+          else
+            BASE="$BEFORE_SHA"
+          fi
+          case "$BASE" in
+            ""|0000000000000000000000000000000000000000) BASE=$(git rev-parse HEAD~1) ;;
+          esac
+          # commit-msg checkers read .git/COMMIT_EDITMSG (not --paths), so stage
+          # each commit's message there before invoking the gate.
+          fail=0
+          for sha in $(git rev-list "$BASE"..HEAD); do
+            git log -1 --format=%B "$sha" > .git/COMMIT_EDITMSG
+            if ! python3 scripts/check.py --stage commit-msg --strict \
+                 --skip "$SKIP_COMMITMSG"; then
+              echo "::error::commit $sha failed commit-msg gate"
+              fail=1
+            fi
+          done
+          exit $fail
