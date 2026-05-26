@@ -144,13 +144,24 @@ jobs:
       # Playwright (visual_regression) needs its browser binaries.
       - run: pnpm exec playwright install --with-deps chromium
       # coverage_floor reads coverage/coverage-summary.json per package, and
-      # unit_tests greps turbo's stdout for a JSON test report. The bare `test`
-      # script (vitest run) produces neither. Run the suite once with
-      # --coverage and --reporter=json: this writes the coverage summaries AND
-      # seeds the turbo cache with JSON-bearing logs. The checker then runs its
-      # own `turbo run test -- --reporter=json`; since task args don't bust
-      # turbo's cache key, it replays this run's JSON instead of stale logs.
-      - run: pnpm -w turbo run test -- --coverage --reporter=json
+      # unit_tests greps turbo's stdout for a "<pkg>:test: {json}" line. The
+      # bare `test` script (vitest run) produces neither. Run the suite once
+      # with --coverage and --reporter=json: this writes the coverage summaries
+      # AND seeds the turbo cache with JSON-bearing logs. The checker then runs
+      # its own `turbo run test -- --reporter=json`; since task args don't bust
+      # turbo's cache key, it replays this run's logs.
+      #
+      # GITHUB_ACTIONS="" disables turbo's GitHub Actions log integration,
+      # which otherwise wraps output in ::group:: and DROPS the per-line
+      # "<pkg>:test: " prefix the checker's regex requires. (turbo keys off the
+      # var's presence, not its value, so it must be emptied, not set to
+      # "false".) It is emptied here too because the checker replays THIS step's
+      # cached logs — prefixing only at gate time would replay stale unprefixed
+      # output.
+      - name: seed coverage + test JSON (turbo cache)
+        env:
+          GITHUB_ACTIONS: ""
+        run: pnpm -w turbo run test -- --coverage --reporter=json
       # typecheck/unit_tests/coverage_floor run the whole suite (no-arg run()),
       # but visual_regression keys off the changed-component set
       # (`self._changed_files`). A bare CI checkout has no upstream, so the
@@ -163,6 +174,10 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           BEFORE_SHA: ${{ github.event.before }}
           EVENT: ${{ github.event_name }}
+          # See the seed step: keep turbo's per-line prefix so unit_tests can
+          # parse the JSON, in case the checker's run executes rather than
+          # replaying the cached logs.
+          GITHUB_ACTIONS: ""
         run: |
           if [ "$EVENT" = "pull_request" ]; then
             BASE=$(git merge-base "$BASE_SHA" HEAD)
