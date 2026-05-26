@@ -16,7 +16,7 @@ to the Style Dictionary config.
 from pathlib import Path
 
 from scripts.checks._base import Checker
-from scripts.checks.no_raw_css_units import RAW_EM_RE, RAW_PX_RE
+from scripts.checks.no_raw_css_units import RAW_EM_RE, RAW_PT_RE, RAW_PX_RE
 from scripts.lib.report import Report
 
 BUILD_GLOB_ROOT = Path("packages/@liquidify/tokens/build/web")
@@ -82,6 +82,28 @@ class NoRawCssUnitsInBuild(Checker):
                         fix=(
                             "Convert the source value to rem at build "
                             "time; em inheritance is banned by ADR-0003."
+                        ),
+                    ))
+                # LQ-324 follow-up — pt is the *source* unit, never an
+                # output unit. Catches pt/rem transform regressions where
+                # a source value (e.g. typography composite) survives
+                # untransformed into emitted CSS.
+                for m in RAW_PT_RE.finditer(line):
+                    reports.append(Report(
+                        checker=self.name,
+                        severity="error",
+                        message=(
+                            f"Raw pt value \"{m.group(0)}\" in emitted "
+                            f"token CSS — pt is source-only (ADR-0003)."
+                        ),
+                        file=css,
+                        line=lineno,
+                        fix=(
+                            "Pt→rem transform did not fire for this "
+                            "token; check "
+                            "packages/@liquidify/tokens/src/transforms/"
+                            "pt-to-rem.ts and the SD transform group "
+                            "filter."
                         ),
                     ))
 

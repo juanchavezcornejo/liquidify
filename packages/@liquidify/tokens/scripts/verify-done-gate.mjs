@@ -176,13 +176,24 @@ const macosCss = readFileSync(resolve(tokensDir, 'build/web/macos/variables.css'
 const iosCss = readFileSync(resolve(tokensDir, 'build/web/ios/variables.css'), 'utf8');
 const ipadosCss = readFileSync(resolve(tokensDir, 'build/web/ipados/variables.css'), 'utf8');
 
-if (macosCss === iosCss) {
-  fail('macOS and iOS variants emit identical CSS — variant matrix is a no-op');
+// LQ-324 follow-up — assert all three pairs differ. Earlier version
+// asserted (macos,ios) and (macos,ipados) but skipped (ios,ipados);
+// iPadOS today diverges from iOS only by shadow values. A future
+// change that collapses iPadOS shadows onto iOS would silently
+// reduce a three-variant matrix to two. Guard the third pair.
+const pairs = [
+  ['macOS', 'iOS', macosCss, iosCss],
+  ['macOS', 'iPadOS', macosCss, ipadosCss],
+  ['iOS', 'iPadOS', iosCss, ipadosCss],
+];
+const collapsed = pairs.filter(([, , a, b]) => a === b);
+if (collapsed.length === 0) {
+  pass('All three variant pairs emit distinct CSS (real three-variant matrix)');
 } else {
-  pass('macOS ≠ iOS variant CSS (three-variant matrix is real)');
-}
-if (ipadosCss === macosCss) {
-  fail('iPadOS and macOS variants emit identical CSS');
+  fail(
+    'Variant matrix collapsed — pairs emit identical CSS',
+    collapsed.map(([a, b]) => `${a} ≡ ${b}`).join(', '),
+  );
 }
 
 // ---------------------------------------------------------------------------
