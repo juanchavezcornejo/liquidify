@@ -32,7 +32,7 @@ tokens. Style Dictionary transforms convert from HIG-pt source values to
 | `vh` / `vw` / `dvh` / `svh` / `lvh` | ✅ | Full-bleed surfaces (Sheet, Modal, Toolbar) only |
 | `ch` | ✅ | Text-container max-widths only |
 | `fr` | ✅ | CSS Grid only |
-| `px` | ✗ | Single exception: `--lq-hairline: max(1px, 0.0625rem)` token |
+| `px` | ✗ | Forbidden in component source *and* in token build output |
 | `pt` | ✗ | Source only; never emitted to component code |
 | `em` | ✗ | Banned — inheritance is hard to reason about |
 | Raw colors (`#hex`, `rgb()`, `hsl()`, `oklch()`) | ✗ | Tokens only |
@@ -85,3 +85,13 @@ inlining.
 - **Tailwind as a runtime dep.** Drags in a CSS build pipeline outside Style
   Dictionary; conflicts with the "tokens as single source" rule; pulls
   consumer-visible class names into the package surface.
+
+## Amendments
+
+- **2026-05-25 (LQ-324):** Dropped the `--lq-hairline: max(1px, 0.0625rem)`
+  exception. No consumer used it; it muddied the "no raw px in build
+  output" promise. The new
+  `scripts/checks/no_raw_css_units_in_build.py` checker enforces the
+  promise on `packages/@liquidify/tokens/build/web/**/*.css`. If a
+  consumer ever needs a sub-pixel hairline, add a `--lq-border-*` token
+  in rem rather than re-introducing the exception.

@@ -59,6 +59,22 @@ StyleDictionary.registerTransformGroup({
   ],
 });
 
+// LQ-324 — JSON manifest must carry the same rem-resolved values as
+// the CSS output so checker scripts (no_raw_css_units, token_refs_exist)
+// can suggest tokens by numeric comparison. The default `js` group skips
+// pt/rem, so the flat tokens.json shipped raw `pt` strings (e.g. "640pt").
+StyleDictionary.registerTransformGroup({
+  name: 'custom/json',
+  transforms: [
+    transforms.attributeCti,
+    transforms.nameKebab,
+    'pt/rem',
+    transforms.colorCss,
+    transforms.timeSeconds,
+    transforms.cubicBezierCss,
+  ],
+});
+
 StyleDictionary.registerTransformGroup({
   name: 'custom/ts',
   transforms: [

@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@liquidify/tokens · done-gate swatch (LQ-324)</title>
+    <!--
+      Static done-gate page. Proves that the token build output is
+      sufficient for a downstream consumer to render real UI using
+      only var(--lq-*) references. No framework, no bundler — open
+      this file directly in a browser.
+
+      Required pre-step:  pnpm --filter @liquidify/tokens build
+      Open:               open apps/playground/index.html (macOS)
+
+      ADR-0003 allow-lists `apps/playground/**`, so the small amount
+      of layout chrome here (centering, gaps) can use raw values
+      without tripping `no_raw_css_units`. The swatches themselves
+      consume only --lq-* tokens to satisfy LQ-324 done-when #1.
+    -->
+    <link rel="stylesheet" href="../../packages/@liquidify/tokens/build/web/variables.css" />
+    <style>
+      :root { color-scheme: light dark; }
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+        margin: 0;
+        padding: 32px;
+        background: var(--lq-color-bg-secondary);
+        color: var(--lq-color-fg-primary);
+      }
+      h1 { font-size: var(--lq-font-size-title1); margin: 0 0 var(--lq-space-24); }
+      h2 { font-size: var(--lq-font-size-title3); margin: var(--lq-space-32) 0 var(--lq-space-12); }
+      .grid {
+        display: grid;
+        gap: var(--lq-space-12);
+        grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      }
+      .swatch {
+        background: var(--lq-color-bg-primary);
+        border-radius: var(--lq-radius-10);
+        padding: var(--lq-space-12);
+        box-shadow: var(--lq-shadow-level1);
+      }
+      .swatch .chip {
+        height: var(--lq-space-48);
+        border-radius: var(--lq-radius-8);
+        margin-bottom: var(--lq-space-8);
+      }
+      .swatch code {
+        font-size: var(--lq-font-size-footnote);
+        color: var(--lq-color-fg-secondary);
+      }
+      .ramp-row {
+        display: flex;
+        align-items: baseline;
+        gap: var(--lq-space-12);
+        padding: var(--lq-space-8) 0;
+        border-bottom: 1px solid var(--lq-color-separator);
+      }
+      .ramp-row code { color: var(--lq-color-fg-secondary); font-size: var(--lq-font-size-caption1); }
+      .space-row { display: flex; align-items: center; gap: var(--lq-space-12); margin-bottom: var(--lq-space-8); }
+      .space-bar { background: var(--lq-color-accent); height: var(--lq-space-16); border-radius: var(--lq-radius-4); }
+      .radius-tile {
+        background: var(--lq-color-accent);
+        width: var(--lq-space-64);
+        height: var(--lq-space-64);
+        display: inline-block;
+        margin-right: var(--lq-space-12);
+      }
+    </style>
+  </head>
+  <body>
+    <h1>@liquidify/tokens — done-gate swatch</h1>
+    <p style="font-size: var(--lq-font-size-body); color: var(--lq-color-fg-secondary);">
+      LQ-324. Every visible value below is sourced from
+      <code>variables.css</code>. If a swatch renders flat or wrong, the
+      build output is broken.
+    </p>
+
+    <h2>Colors</h2>
+    <div class="grid">
+      <div class="swatch"><div class="chip" style="background: var(--lq-color-bg-primary);"></div><code>--lq-color-bg-primary</code></div>
+      <div class="swatch"><div class="chip" style="background: var(--lq-color-bg-secondary);"></div><code>--lq-color-bg-secondary</code></div>
+      <div class="swatch"><div class="chip" style="background: var(--lq-color-bg-tertiary);"></div><code>--lq-color-bg-tertiary</code></div>
+      <div class="swatch"><div class="chip" style="background: var(--lq-color-fg-primary);"></div><code>--lq-color-fg-primary</code></div>
+      <div class="swatch"><div class="chip" style="background: var(--lq-color-fg-secondary);"></div><code>--lq-color-fg-secondary</code></div>
+      <div class="swatch"><div class="chip" style="background: var(--lq-color-accent);"></div><code>--lq-color-accent</code></div>
+      <div class="swatch"><div class="chip" style="background: var(--lq-color-separator);"></div><code>--lq-color-separator</code></div>
+      <div class="swatch"><div class="chip" style="background: var(--lq-color-contrast-floor);"></div><code>--lq-color-contrast-floor</code></div>
+      <div class="swatch"><div class="chip" style="background: var(--lq-color-glass-tint-light);"></div><code>--lq-color-glass-tint-light</code></div>
+      <div class="swatch"><div class="chip" style="background: var(--lq-color-glass-tint-dark);"></div><code>--lq-color-glass-tint-dark</code></div>
+    </div>
+
+    <h2>Space scale</h2>
+    <div class="space-row"><span class="space-bar" style="width: var(--lq-space-2);"></span><code>--lq-space-2</code></div>
+    <div class="space-row"><span class="space-bar" style="width: var(--lq-space-4);"></span><code>--lq-space-4</code></div>
+    <div class="space-row"><span class="space-bar" style="width: var(--lq-space-8);"></span><code>--lq-space-8</code></div>
+    <div class="space-row"><span class="space-bar" style="width: var(--lq-space-12);"></span><code>--lq-space-12</code></div>
+    <div class="space-row"><span class="space-bar" style="width: var(--lq-space-16);"></span><code>--lq-space-16</code></div>
+    <div class="space-row"><span class="space-bar" style="width: var(--lq-space-24);"></span><code>--lq-space-24</code></div>
+    <div class="space-row"><span class="space-bar" style="width: var(--lq-space-32);"></span><code>--lq-space-32</code></div>
+    <div class="space-row"><span class="space-bar" style="width: var(--lq-space-48);"></span><code>--lq-space-48</code></div>
+    <div class="space-row"><span class="space-bar" style="width: var(--lq-space-64);"></span><code>--lq-space-64</code></div>
+
+    <h2>Radius scale</h2>
+    <div>
+      <span class="radius-tile" style="border-radius: var(--lq-radius-4);"></span>
+      <span class="radius-tile" style="border-radius: var(--lq-radius-6);"></span>
+      <span class="radius-tile" style="border-radius: var(--lq-radius-8);"></span>
+      <span class="radius-tile" style="border-radius: var(--lq-radius-10);"></span>
+      <span class="radius-tile" style="border-radius: var(--lq-radius-14);"></span>
+      <span class="radius-tile" style="border-radius: var(--lq-radius-22);"></span>
+      <span class="radius-tile" style="border-radius: var(--lq-radius-pill);"></span>
+    </div>
+
+    <h2>Font-size ramp</h2>
+    <div class="ramp-row" style="font-size: var(--lq-font-size-caption2);">caption2 — Liquid glass ships. <code>--lq-font-size-caption2</code></div>
+    <div class="ramp-row" style="font-size: var(--lq-font-size-caption1);">caption1 — Liquid glass ships. <code>--lq-font-size-caption1</code></div>
+    <div class="ramp-row" style="font-size: var(--lq-font-size-footnote);">footnote — Liquid glass ships. <code>--lq-font-size-footnote</code></div>
+    <div class="ramp-row" style="font-size: var(--lq-font-size-subheadline);">subheadline — Liquid glass ships. <code>--lq-font-size-subheadline</code></div>
+    <div class="ramp-row" style="font-size: var(--lq-font-size-callout);">callout — Liquid glass ships. <code>--lq-font-size-callout</code></div>
+    <div class="ramp-row" style="font-size: var(--lq-font-size-body);">body — Liquid glass ships. <code>--lq-font-size-body</code></div>
+    <div class="ramp-row" style="font-size: var(--lq-font-size-headline); font-weight: var(--lq-font-weight-semibold);">headline — Liquid glass ships. <code>--lq-font-size-headline</code></div>
+    <div class="ramp-row" style="font-size: var(--lq-font-size-title3);">title3 — Liquid glass ships. <code>--lq-font-size-title3</code></div>
+    <div class="ramp-row" style="font-size: var(--lq-font-size-title2);">title2 — Liquid glass ships. <code>--lq-font-size-title2</code></div>
+    <div class="ramp-row" style="font-size: var(--lq-font-size-title1);">title1 — Liquid glass ships. <code>--lq-font-size-title1</code></div>
+    <div class="ramp-row" style="font-size: var(--lq-font-size-large-title);">large-title — Liquid glass. <code>--lq-font-size-large-title</code></div>
+
+    <h2>Elevation</h2>
+    <div class="grid">
+      <div class="swatch" style="box-shadow: var(--lq-shadow-level1);">level1<br/><code>--lq-shadow-level1</code></div>
+      <div class="swatch" style="box-shadow: var(--lq-shadow-level2);">level2<br/><code>--lq-shadow-level2</code></div>
+      <div class="swatch" style="box-shadow: var(--lq-shadow-level3);">level3<br/><code>--lq-shadow-level3</code></div>
+      <div class="swatch" style="box-shadow: var(--lq-shadow-ambient-1);">ambient-1<br/><code>--lq-shadow-ambient-1</code></div>
+      <div class="swatch" style="box-shadow: var(--lq-shadow-ambient-2);">ambient-2<br/><code>--lq-shadow-ambient-2</code></div>
+      <div class="swatch" style="box-shadow: var(--lq-shadow-ambient-3);">ambient-3<br/><code>--lq-shadow-ambient-3</code></div>
+      <div class="swatch" style="box-shadow: var(--lq-shadow-glass-edge), var(--lq-shadow-ambient-2); background: var(--lq-color-glass-tint-light); backdrop-filter: blur(20px);">glass-edge + ambient-2<br/><code>--lq-shadow-glass-edge</code></div>
+    </div>
+  </body>
+</html>

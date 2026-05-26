@@ -99,6 +99,7 @@ def run_stage(stage: str, strict: bool = False,
                     "file": str(r.file) if r.file else "",
                     "line": r.line or 0,
                     "severity": r.severity,
+                    "fix": getattr(r, "fix", None),
                 }
                 for r in all_reports
             ],
