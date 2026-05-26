@@ -34,4 +34,12 @@
  * @see §04 — Glass engine architecture (bible)
  */
 
-export const engine = null as Record<string, unknown> | null;
+// biome-ignore lint/complexity/noUselessEmptyExport: symbol-less anchor so TS keeps the file-level TSDoc above unbound (tsdoc_presence) instead of attaching it to the placeholder export.
+export {}
+
+/**
+ * Placeholder engine handle. Replaced by the four-layer renderer entry
+ * point in a later WS4 ticket; exported now so the package has a typed
+ * surface the build and checks can resolve against.
+ */
+export const engine = null as Record<string, unknown> | null

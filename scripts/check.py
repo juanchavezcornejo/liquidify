@@ -16,6 +16,12 @@ import subprocess
 import sys
 from pathlib import Path
 
+# Run as a file (`python3 scripts/check.py`) puts scripts/ — not the repo
+# root — on sys.path[0], so the `scripts.*` package imports below fail with
+# ModuleNotFoundError. Locally a stray PYTHONPATH entry masked this; CI has
+# none. Put the repo root on the path explicitly so every invocation works.
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
 from scripts.checks._base import REGISTRY
 from scripts.lib.report import Report, aggregate, render
 from scripts.lib import git
@@ -87,11 +93,20 @@ def discover_checkers():
 def run_stage(stage: str, strict: bool = False,
               paths: list[Path] | None = None,
               json_output: bool = False,
-              no_build: bool = False) -> int:
+              no_build: bool = False,
+              skip: set[str] | None = None) -> int:
     if stage == "pre-commit":
         _ensure_tokens_build(no_build)
 
+    skip = skip or set()
     checker_classes = discover_checkers()
+    unknown_skips = skip - {c.name for c in checker_classes}
+    if unknown_skips:
+        print(
+            f"[check.py] Warning: --skip names not matched by any checker "
+            f"(typo or renamed checker?): {', '.join(sorted(unknown_skips))}",
+            file=sys.stderr,
+        )
     all_reports: list[Report] = []
 
     if not checker_classes:
@@ -112,6 +127,8 @@ def run_stage(stage: str, strict: bool = False,
 
     for checker_cls in checker_classes:
         if checker_cls.stage != stage:
+            continue
+        if checker_cls.name in skip:
             continue
 
         checker = checker_cls()
@@ -177,12 +194,19 @@ def main():
                         help=("Skip auto-build of @liquidify/tokens when "
                               "build/web/ is missing (intended for CI "
                               "parallel jobs that build separately)"))
+    parser.add_argument("--skip", default="",
+                        help=("Comma-separated checker names to skip. Intended "
+                              "for CI to omit local-workflow guards that have "
+                              "no meaning off a developer's machine, e.g. "
+                              "branch_name, branch_protection, force_push_denial, "
+                              "mutation_probe."))
     args = parser.parse_args()
 
     p = [Path(p) for p in args.paths] if args.paths else None
+    skip = {s.strip() for s in args.skip.split(",") if s.strip()}
 
     code = run_stage(args.stage, strict=args.strict, paths=p,
-                     json_output=args.json, no_build=args.no_build)
+                     json_output=args.json, no_build=args.no_build, skip=skip)
     sys.exit(code)
 
 

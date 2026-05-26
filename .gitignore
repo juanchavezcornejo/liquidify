@@ -1,3 +1,9 @@
+# ── Agent-private config (not a shared source of truth; see AGENT_HOOKS.md) ──
+# .opencode/ holds one agent's local command/skill docs. They are prose, not
+# enforcement, and tripped repo checkers (spec_validate, loc_limits) when the
+# CI gate scans the tree. Kept local, out of the gate. LQ-326.
+.opencode/
+
 # ── Dependencies / package managers (pnpm only) ──────────────────────────────
 node_modules/
 .pnpm-store/
@@ -49,10 +55,14 @@ Thumbs.db
 # ── Claude Code (keep shared .claude config, ignore local/secret state) ──────
 .claude/settings.local.json
 .claude/*.local.json
+.claude/scheduled_tasks.lock
 CLAUDE.local.md
 
 # ── OpenCode (ignore entirely) ────────────────────────────────────────────────
 .opencode/
+
+# ── Superpowers (agent-local plans/specs, not shared source of truth) ────────
+docs/superpowers/
 
 # ── Python artefacts ──────────────────────────────────────────────────────────
 .venv/

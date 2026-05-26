@@ -20,10 +20,10 @@
  */
 
 /** 1pt = 1/16 rem at the standard 16px root. */
-export const PT_REM_RATIO = 1 / 16;
+export const PT_REM_RATIO = 1 / 16
 
 /** Regex that matches a pt number (integer or decimal) in a value string. */
-const PT_VALUE_RE = /(\d+(?:\.\d+)?)pt/g;
+const PT_VALUE_RE = /(\d+(?:\.\d+)?)pt/g
 
 /**
  * Convert a single pt value to a rem string.
@@ -32,7 +32,7 @@ const PT_VALUE_RE = /(\d+(?:\.\d+)?)pt/g;
  * @returns The rem-equivalent string (e.g. `"0.5rem"`)
  */
 function ptToRemValue(ptValue: number): string {
-  return `${ptValue * PT_REM_RATIO}rem`;
+  return `${ptValue * PT_REM_RATIO}rem`
 }
 
 /**
@@ -57,15 +57,13 @@ function ptToRemValue(ptValue: number): string {
  * ```
  */
 export function ptToRem(tokenValue: string | number): string {
-  if (typeof tokenValue === 'number') {
-    return ptToRemValue(tokenValue);
+  if (typeof tokenValue === "number") {
+    return ptToRemValue(tokenValue)
   }
-  if (tokenValue.includes('pt')) {
-    return tokenValue.replace(PT_VALUE_RE, (_match, num: string) =>
-      ptToRemValue(Number.parseFloat(num)),
-    );
+  if (tokenValue.includes("pt")) {
+    return tokenValue.replace(PT_VALUE_RE, (_match, num: string) => ptToRemValue(Number.parseFloat(num)))
   }
-  return tokenValue;
+  return tokenValue
 }
 
 /**
@@ -78,7 +76,7 @@ export function ptToRem(tokenValue: string | number): string {
  * @param tokenValue - The `$value` (or legacy `value`) field of a token
  */
 export function ptToRemFilter(tokenValue: unknown): boolean {
-  if (typeof tokenValue === 'number') return true;
-  if (typeof tokenValue === 'string' && tokenValue.includes('pt')) return true;
-  return false;
+  if (typeof tokenValue === "number") return true
+  if (typeof tokenValue === "string" && tokenValue.includes("pt")) return true
+  return false
 }

@@ -29,4 +29,12 @@
  * @see §11 — Spec as source of truth (bible)
  */
 
-export const _react = null as Record<string, unknown> | null;
+// biome-ignore lint/complexity/noUselessEmptyExport: symbol-less anchor so TS keeps the file-level TSDoc above unbound (tsdoc_presence) instead of attaching it to the placeholder export.
+export {}
+
+/**
+ * Placeholder package handle. Replaced by the public component exports
+ * in a later WS4 ticket; exported now so the package has a typed surface
+ * the build and checks can resolve against.
+ */
+export const _react = null as Record<string, unknown> | null

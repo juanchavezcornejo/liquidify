@@ -3,7 +3,7 @@
     "caption2": { "$value": 1.15 },
     "caption1": { "$value": 1.15 },
     "footnote": { "$value": 1.18 },
-    "subheadline": { "$value": 1.20 },
+    "subheadline": { "$value": 1.2 },
     "callout": { "$value": 1.22 },
     "body": { "$value": 1.25 },
     "headline": { "$value": 1.22 },
