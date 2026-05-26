@@ -7,6 +7,6 @@
     "10": { "$value": "10pt" },
     "14": { "$value": "14pt" },
     "22": { "$value": "22pt" },
-    "pill": { "$value": "9999px" }
+    "pill": { "$value": "9999rem", "$description": "Sentinel pill radius — sourced as rem to honor ADR-0003." }
   }
 }

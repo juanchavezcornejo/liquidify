@@ -64,3 +64,10 @@ __pycache__/
 *.seed
 tmp/
 .cache/
+
+# ── LQ-324 done-gate probe (transient; cleaned in process.on('exit')) ────────
+# verify-done-gate.mjs plants a raw-px probe under tokens/src to exercise the
+# no_raw_css_units checker. SIGKILL / crash can leave the directory behind;
+# ignoring it prevents the leftover from being accidentally staged and
+# blocking future commits.
+packages/@liquidify/tokens/src/__gate-probe__/

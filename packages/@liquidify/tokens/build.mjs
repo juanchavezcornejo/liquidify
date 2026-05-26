@@ -12,7 +12,7 @@
  * Usage: node build.mjs
  */
 
-import { copyFileSync } from 'fs';
+import { copyFileSync, readFileSync, writeFileSync } from 'fs';
 import { PT_REM_RATIO } from './src/transforms/pt-to-rem.ts';
 import { makePlatformConfig } from './style-dictionary.config.ts';
 import StyleDictionary from 'style-dictionary';
@@ -59,6 +59,22 @@ StyleDictionary.registerTransformGroup({
   ],
 });
 
+// LQ-324 — JSON manifest must carry the same rem-resolved values as
+// the CSS output so checker scripts (no_raw_css_units, token_refs_exist)
+// can suggest tokens by numeric comparison. The default `js` group skips
+// pt/rem, so the flat tokens.json shipped raw `pt` strings (e.g. "640pt").
+StyleDictionary.registerTransformGroup({
+  name: 'custom/json',
+  transforms: [
+    transforms.attributeCti,
+    transforms.nameKebab,
+    'pt/rem',
+    transforms.colorCss,
+    transforms.timeSeconds,
+    transforms.cubicBezierCss,
+  ],
+});
+
 StyleDictionary.registerTransformGroup({
   name: 'custom/ts',
   transforms: [
@@ -86,5 +102,20 @@ for (const platform of PLATFORMS) {
 // LQ-303 — flat outputs consumed by checker scripts (token_refs_exist, no_raw_css_units)
 copyFileSync('build/web/macos/tokens.json', 'build/web/tokens.json');
 copyFileSync('build/web/macos/variables.css', 'build/web/variables.css');
+
+// LQ-324 follow-up — the default top-level variables.css is a *macOS-only*
+// snapshot (the variant matrix lives under build/web/<platform>/). Prepend
+// a comment so a downstream consumer who imports the un-suffixed file does
+// not silently inherit the macOS ramp on iOS/iPadOS surfaces.
+const DEFAULT_CSS = 'build/web/variables.css';
+const variantBanner =
+  '/*\n' +
+  ' * Default = macOS variant. For platform-specific values import\n' +
+  ' *   build/web/macos/variables.css   (HIG macOS Text Styles)\n' +
+  ' *   build/web/ios/variables.css     (HIG iOS Text Styles)\n' +
+  ' *   build/web/ipados/variables.css  (HIG iPadOS Text Styles)\n' +
+  ' * See ADR-0003 § Build-output enforcement.\n' +
+  ' */\n';
+writeFileSync(DEFAULT_CSS, variantBanner + readFileSync(DEFAULT_CSS, 'utf8'));
 
 console.log('Tokens build complete (macOS + iOS + iPadOS).');

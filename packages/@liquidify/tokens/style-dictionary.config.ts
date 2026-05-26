@@ -59,7 +59,10 @@ export function makePlatformConfig(platform: Platform): Config {
         ],
       },
       json: {
-        transformGroup: 'js',
+        // LQ-324 — use custom/json so pt/rem runs against the manifest;
+        // the default `js` group emitted raw pt strings, which broke
+        // no_raw_css_units suggestion lookup against build/web/tokens.json.
+        transformGroup: 'custom/json',
         buildPath: `build/web/${platform}/`,
         files: [
           {

@@ -1,16 +1,17 @@
 {
   "font-size": {
     "$type": "fontSize",
-    "caption2": { "$value": "11pt" },
-    "caption1": { "$value": "12pt" },
-    "footnote": { "$value": "13pt" },
-    "subheadline": { "$value": "15pt" },
-    "callout": { "$value": "16pt" },
-    "body": { "$value": "17pt" },
-    "headline": { "$value": "17pt" },
-    "title3": { "$value": "20pt" },
-    "title2": { "$value": "22pt" },
-    "title1": { "$value": "28pt" },
-    "large-title": { "$value": "34pt" }
+    "$description": "macOS HIG Text Styles (San Francisco Pro). macOS uses a smaller ramp than iOS — body 13pt vs iOS 17pt — because desktop viewing distance is shorter. pt→rem at build time.",
+    "caption2": { "$value": "10pt" },
+    "caption1": { "$value": "10pt" },
+    "footnote": { "$value": "10pt" },
+    "subheadline": { "$value": "11pt" },
+    "callout": { "$value": "12pt" },
+    "body": { "$value": "13pt" },
+    "headline": { "$value": "13pt" },
+    "title3": { "$value": "15pt" },
+    "title2": { "$value": "17pt" },
+    "title1": { "$value": "22pt" },
+    "large-title": { "$value": "26pt" }
   }
 }

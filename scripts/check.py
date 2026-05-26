@@ -12,12 +12,62 @@ import argparse
 import inspect
 import json
 import pkgutil
+import subprocess
 import sys
 from pathlib import Path
 
 from scripts.checks._base import REGISTRY
 from scripts.lib.report import Report, aggregate, render
 from scripts.lib import git
+
+# LQ-324 follow-up — checkers that depend on the @liquidify/tokens build
+# output (no_raw_css_units suggestion lookup, no_raw_css_units_in_build
+# CSS scan) silently degrade when build/web/ is absent. On a fresh clone
+# that drops --strict from green to red. Auto-build once, before
+# dispatch, when the directory is missing and the caller has not asked
+# to skip via --no-build (CI parallel jobs build separately).
+TOKENS_BUILD_DIR = Path("packages/@liquidify/tokens/build/web")
+
+
+def _ensure_tokens_build(no_build: bool) -> None:
+    """Auto-build @liquidify/tokens when build/web/ is missing.
+
+    F-6 (LQ-325): a silent skip leaves dependent checkers running against
+    an empty token manifest — suggestions degrade to the generic fallback
+    text and the gate's promised behaviour quietly disappears. Treat
+    `pnpm` missing or build failure as hard errors so the orchestrator
+    exits non-zero with a precise reason.
+    """
+    if no_build or TOKENS_BUILD_DIR.exists():
+        return
+    print(
+        "[check.py] tokens build/web missing — running "
+        "`pnpm --filter @liquidify/tokens build` "
+        "(pass --no-build to skip)…",
+        file=sys.stderr,
+    )
+    try:
+        subprocess.run(
+            ["pnpm", "--filter", "@liquidify/tokens", "build"],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+    except FileNotFoundError as exc:
+        print(
+            "[check.py] pnpm not found on PATH; cannot auto-build "
+            "@liquidify/tokens. Install pnpm or pass --no-build and "
+            "run the build manually before invoking check.py.",
+            file=sys.stderr,
+        )
+        raise SystemExit(2) from exc
+    except subprocess.CalledProcessError as exc:
+        print(
+            f"[check.py] tokens auto-build failed (exit {exc.returncode}):\n"
+            f"{exc.stderr or exc.stdout}",
+            file=sys.stderr,
+        )
+        raise SystemExit(2) from exc
 
 
 def discover_checkers():
@@ -36,7 +86,11 @@ def discover_checkers():
 
 def run_stage(stage: str, strict: bool = False,
               paths: list[Path] | None = None,
-              json_output: bool = False) -> int:
+              json_output: bool = False,
+              no_build: bool = False) -> int:
+    if stage == "pre-commit":
+        _ensure_tokens_build(no_build)
+
     checker_classes = discover_checkers()
     all_reports: list[Report] = []
 
@@ -99,6 +153,7 @@ def run_stage(stage: str, strict: bool = False,
                     "file": str(r.file) if r.file else "",
                     "line": r.line or 0,
                     "severity": r.severity,
+                    "fix": getattr(r, "fix", None),
                 }
                 for r in all_reports
             ],
@@ -118,11 +173,16 @@ def main():
                         help="File paths to check (override changed-file detection)")
     parser.add_argument("--json", action="store_true", default=False,
                         help="Machine-readable JSON output")
+    parser.add_argument("--no-build", action="store_true", default=False,
+                        help=("Skip auto-build of @liquidify/tokens when "
+                              "build/web/ is missing (intended for CI "
+                              "parallel jobs that build separately)"))
     args = parser.parse_args()
 
     p = [Path(p) for p in args.paths] if args.paths else None
 
-    code = run_stage(args.stage, strict=args.strict, paths=p, json_output=args.json)
+    code = run_stage(args.stage, strict=args.strict, paths=p,
+                     json_output=args.json, no_build=args.no_build)
     sys.exit(code)
 
 

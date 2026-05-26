@@ -1,7 +1,8 @@
 {
   "hit-target": {
     "$type": "dimension",
-    "min-ios": { "$value": "44pt" },
-    "min-macos": { "$value": "24pt" }
+    "$description": "Minimum touch-target size per Apple HIG iPadOS (44pt).",
+    "min": { "$value": "44pt", "$description": "iPadOS touch-target minimum (HIG Layout)." },
+    "touch": { "$value": "44pt", "$description": "iPadOS touch-target minimum — same as min on mobile (HIG Layout)." }
   }
 }

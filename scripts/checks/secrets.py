@@ -19,8 +19,8 @@ class Secrets(Checker):
         gitleaks = shutil.which("gitleaks")
         if gitleaks:
             return [gitleaks]
-        npx = shutil.which("npx") or "npx"
-        return [npx, "-y", "gitleaks"]
+        pnpm = shutil.which("pnpm") or "pnpm"
+        return [pnpm, "dlx", "gitleaks"]
 
     def run(self) -> CheckReport:
         report = CheckReport(stage=self._stage)

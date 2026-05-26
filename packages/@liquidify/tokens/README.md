@@ -1,41 +1,29 @@
 # @liquidify/tokens
 
-Design tokens for `@liquidify/react`. The Style Dictionary single source of truth — every spatial, typographic, color, and motion value in the library is emitted from this package as a CSS custom property (`--lq-*`) and a TypeScript constant.
-
-## Unit policy (ADR-0003)
-
-`rem`-primary. Spacing, sizing, typography, and radius tokens are emitted as `rem` so they honor browser zoom and Dynamic Type. Source values are declared as HIG `pt` and transformed to `rem` at build time (`13pt → 0.8125rem` at the 16px root).
-
-Raw `px`, `em`, and `pt` are forbidden in `src/` of consumer packages. Tokens are the only sanctioned indirection.
-
-## Allowed units (full table in ADR-0003)
-
-`rem` (primary), `%`, `vh`/`vw`/`dvh`/`svh`/`lvh`, `ch`, `fr`. `em`, raw colors, and inline `style` with non-token values are banned.
-
-## Categories (v0.1)
-
-`space`, `radius`, `font-size`, `line-height`, `letter-spacing`, `font-weight`, `color`, `shadow`, `duration`, `easing`, `z`, `bp`, `hit-target`. Adding a needed value resolves by adding a token, not by inlining.
-
-## Three-variant matrix
-
-| Platform | Source | Output |
-|---|---|---|
-| macOS (canonical) | `src/raw/macos/` | `build/web/macos/` |
-| iOS | `src/raw/ios/` | `build/web/ios/` |
-| iPadOS | `src/raw/ipados/` | `build/web/ipados/` |
-
-Each variant emits `variables.css` (CSS custom properties) and `tokens.json` (JSON manifest). A canonical TypeScript declaration lives at `build/tokens.ts`.
+Single source of truth for `@liquidify/react` sizing, colour, type, and
+motion. Style Dictionary builds three platform variants (macOS, iOS,
+iPadOS) from per-category JSON. `rem`-primary; `pt` is source-only and
+converted at build time. Full policy: **ADR-0003**.
 
 ## Build
 
 ```bash
-pnpm --filter @liquidify/tokens build
+pnpm --filter @liquidify/tokens build      # → build/web/<platform>/{variables.css,tokens.json}
+pnpm --filter @liquidify/tokens verify-gate # end-to-end WS3 done-gate probe
 ```
 
-The `pt/rem` transform (LQ-302) converts any `$value` containing `pt` to `rem` at the standard 16px root (1pt = 1/16 rem). Run the build after adding or editing any token source file.
+`build/web/{variables.css,tokens.json}` (no suffix) are macOS snapshots;
+`build/tokens.ts` carries macOS TS declarations. Checker scripts read
+the manifest to suggest tokens and validate `var(--lq-*)` refs.
 
-## Install
+## Categories (v0.1, locked by ADR-0003)
 
-```bash
-pnpm add @liquidify/tokens
-```
+`space` `radius` `font-size` `line-height` `letter-spacing` `font-weight`
+`color` `shadow` `duration` `easing` `z` `bp` `hit-target`. Add a value by
+editing `src/raw/<platform>/<category>.json` and rebuilding — inlining a
+raw value in component source is rejected by `no_raw_css_units`.
+
+Variants diverge for real: macOS body 13pt / hit-target 28pt;
+iOS+iPadOS body 17pt / hit-target 44pt. `verify-gate` fails if any two
+variants collapse to identical CSS. Colour is light-only in v0.1 (dark
+layer: LQ-326).

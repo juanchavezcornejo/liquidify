@@ -1,6 +1,7 @@
 {
   "font-size": {
     "$type": "fontSize",
+    "$description": "iOS HIG Text Styles (San Francisco Pro Text/Display). Larger ramp than macOS — body 17pt — calibrated for phone viewing distance. pt→rem at build time.",
     "caption2": { "$value": "11pt" },
     "caption1": { "$value": "12pt" },
     "footnote": { "$value": "13pt" },
