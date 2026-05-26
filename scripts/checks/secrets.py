@@ -1,4 +1,5 @@
 import json
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -14,13 +15,20 @@ class Secrets(Checker):
     def _config_path(self) -> Path:
         return Path(__file__).parent.parent / ".gitleaks.toml"
 
+    def _gitleaks_cmd(self) -> list[str]:
+        gitleaks = shutil.which("gitleaks")
+        if gitleaks:
+            return [gitleaks]
+        npx = shutil.which("npx") or "npx"
+        return [npx, "-y", "gitleaks"]
+
     def run(self) -> CheckReport:
         report = CheckReport(stage=self._stage)
 
         try:
             result = subprocess.run(
-                [
-                    "pnpm", "dlx", "gitleaks", "protect",
+                self._gitleaks_cmd() + [
+                    "protect",
                     "--staged",
                     "--no-banner",
                     "--redact",
@@ -35,7 +43,7 @@ class Secrets(Checker):
         except FileNotFoundError:
             report.add(
                 self.name,
-                "gitleaks not available — install with 'pnpm dlx gitleaks'",
+                "gitleaks not available — install with 'brew install gitleaks'",
                 severity="warning",
             )
             return report
