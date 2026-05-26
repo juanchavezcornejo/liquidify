@@ -16,6 +16,12 @@ import subprocess
 import sys
 from pathlib import Path
 
+# Run as a file (`python3 scripts/check.py`) puts scripts/ — not the repo
+# root — on sys.path[0], so the `scripts.*` package imports below fail with
+# ModuleNotFoundError. Locally a stray PYTHONPATH entry masked this; CI has
+# none. Put the repo root on the path explicitly so every invocation works.
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
 from scripts.checks._base import REGISTRY
 from scripts.lib.report import Report, aggregate, render
 from scripts.lib import git
