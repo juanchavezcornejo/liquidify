@@ -1,0 +1,140 @@
+/**
+ * Shared component styles for the liquidify react package.
+ *
+ * The react-package analogue of the glass engine's glass.css (ADR-0006):
+ * component visual rules that consume data-attributes and var(--lq-*) tokens
+ * live here, keeping the 5-file-per-component rule intact. Button imports this
+ * as a side effect, so any consumer of a component gets the styles; import it
+ * once near the app root alongside the glass engine stylesheet.
+ *
+ * Every value is a var(--lq-*) token or a CSS keyword — no raw units or
+ * colors (ADR-0003). Selectors are ordered by ascending specificity so the
+ * cascade resolves predictably (Biome noDescendingSpecificity).
+ */
+
+@keyframes lq-button-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* --- specificity (0,1,0): base + standalone spinner --- */
+
+.lq-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--lq-space-8);
+  border: none;
+  border-radius: var(--lq-radius-10);
+  font-weight: var(--lq-font-weight-semibold);
+  line-height: var(--lq-line-height-body);
+  cursor: pointer;
+  background-color: var(--lq-color-action-primary);
+  color: var(--lq-color-on-action-primary);
+  transition:
+    background-color var(--lq-duration-fast) var(--lq-easing-standard),
+    transform var(--lq-duration-snappy) var(--lq-easing-standard);
+}
+
+[data-spinner] {
+  display: inline-block;
+  width: var(--lq-space-16);
+  height: var(--lq-space-16);
+  border-radius: var(--lq-radius-pill);
+  border: var(--lq-space-2) solid currentColor;
+  border-top-color: transparent;
+  animation: lq-button-spin var(--lq-duration-lazy) linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lq-button {
+    transition: none;
+  }
+
+  [data-spinner] {
+    animation-duration: var(--lq-duration-instant);
+  }
+}
+
+/* --- specificity (0,1,1): state pseudo-classes --- */
+
+.lq-button:active {
+  transform: scale(0.97);
+}
+
+.lq-button:disabled {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lq-button:active {
+    transform: none;
+  }
+}
+
+/* --- specificity (0,2,0): attribute selectors --- */
+
+.lq-button[aria-busy="true"] {
+  cursor: progress;
+}
+
+/* Sizes — min-height composes from the shared space scale. */
+.lq-button[data-size="sm"] {
+  min-height: var(--lq-space-32);
+  padding-inline: var(--lq-space-12);
+  font-size: var(--lq-font-size-callout);
+}
+
+.lq-button[data-size="md"] {
+  min-height: var(--lq-space-40);
+  padding-inline: var(--lq-space-16);
+  font-size: var(--lq-font-size-body);
+}
+
+.lq-button[data-size="lg"] {
+  min-height: var(--lq-space-48);
+  padding-inline: var(--lq-space-20);
+  border-radius: var(--lq-radius-14);
+  font-size: var(--lq-font-size-title3);
+}
+
+/* Variants — surface fill + label color. */
+.lq-button[data-variant="primary"] {
+  background-color: var(--lq-color-action-primary);
+  color: var(--lq-color-on-action-primary);
+}
+
+.lq-button[data-variant="secondary"] {
+  background-color: var(--lq-color-action-secondary);
+  color: var(--lq-color-on-action-secondary);
+}
+
+.lq-button[data-variant="tinted"] {
+  background-color: var(--lq-color-action-tinted);
+  color: var(--lq-color-on-action-tinted);
+}
+
+.lq-button[data-variant="destructive"] {
+  background-color: var(--lq-color-action-destructive);
+  color: var(--lq-color-on-action-destructive);
+}
+
+.lq-button[data-variant="plain"] {
+  background-color: var(--lq-color-action-plain);
+  color: var(--lq-color-on-action-plain);
+}
+
+/*
+ * Touch platforms clamp the hit target to the 44pt floor. Per-size selectors
+ * match the (0,2,0) specificity of the size rules above and come after them,
+ * so the clamp wins on coarse pointers without descending specificity.
+ */
+@media (pointer: coarse) {
+  .lq-button[data-size="sm"],
+  .lq-button[data-size="md"],
+  .lq-button[data-size="lg"] {
+    min-height: var(--lq-hit-target-touch);
+  }
+}

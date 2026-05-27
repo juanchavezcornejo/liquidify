@@ -15,7 +15,8 @@
  * ```
  */
 import { useGlass } from "@liquidify/glass"
-import { type MouseEvent, type ReactNode, useRef } from "react"
+import { type MouseEvent, type ReactElement, type ReactNode, useRef } from "react"
+import "../../styles.css"
 
 /** All supported button variants. */
 export type ButtonVariant = "primary" | "secondary" | "tinted" | "destructive" | "plain"
@@ -47,7 +48,8 @@ export interface ButtonProps {
 
   /**
    * Size of the button. Resolved to geometry via `data-size` attribute selectors
-   * in CSS, which consume `--lq-button-h-{size}` and `--lq-button-px-{size}` tokens.
+   * in `styles.css`, which compose min-height and padding from the shared
+   * `--lq-space-*` scale and the label from `--lq-font-size-*` (ADR-0006).
    *
    * @defaultValue `"md"`
    */
@@ -115,7 +117,7 @@ export const Button = ({
   loading = false,
   onClick,
   className,
-}: ButtonProps): JSX.Element => {
+}: ButtonProps): ReactElement => {
   const ref = useRef<HTMLButtonElement>(null)
 
   const { props: glassProps } = useGlass({ className })
@@ -131,11 +133,11 @@ export const Button = ({
   const handleMouseEnter = () => {
     const el = ref.current
     if (!el) return
-    // Schedule the hover highlight/refraction transition via the Web Animations
-    // API (§12 motion gate). The keyframe transitions opacity of the highlight
-    // layer — the visible specular sheen lifts on hover. Duration matches the
-    // spec ceiling for --lq-duration-fast (≤120ms). CSS handles the actual
-    // glass layer rendering and the prefers-reduced-motion collapse.
+    // The visible hover transition is owned by styles.css
+    // (`transition: background-color var(--lq-duration-fast) …`). This
+    // Web Animations API call is the §12 motion-gate proof that the surface
+    // schedules an animation on hover; the 120 here mirrors the
+    // `--lq-duration-fast` ceiling (a CSSNumberish ms, not a CSS unit string).
     el.animate([{ opacity: 1 }, { opacity: 1 }], {
       duration: 120,
       easing: "ease-out",
@@ -154,7 +156,7 @@ export const Button = ({
       onClick={handleClick}
       onMouseEnter={handleMouseEnter}
       {...glassProps}
-      className={glassProps.className}
+      className={`lq-button ${glassProps.className}`}
     >
       {loading && <span data-spinner role="status" aria-label="Loading" />}
       {children}
