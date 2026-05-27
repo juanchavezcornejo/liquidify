@@ -49,7 +49,8 @@ export interface ButtonProps {
   /**
    * Size of the button. Resolved to geometry via `data-size` attribute selectors
    * in `styles.css`, which compose min-height and padding from the shared
-   * `--lq-space-*` scale and the label from `--lq-font-size-*` (ADR-0006).
+   * `--lq-space-*` scale and the label from `--lq-font-size-*` (see
+   * `docs/components/button/token-vocabulary.md`).
    *
    * @defaultValue `"md"`
    */

@@ -83,8 +83,11 @@ below the touch floor; `--lq-hit-target-min` (28pt) is the pointer floor.
 - Label is the accessible name (`aria-label` overrides when icon-only — not
   this component; see IconButton).
 - Focus ring meets WCAG 2.2 SC 2.4.13 minimum thickness via the glass layer.
-- Contrast (label vs. resolved glass surface) meets WCAG AA 4.5:1 for `md`
-  and above; verified in step-09 visual review.
+- Contrast (label vs. resolved glass surface) follows Apple HIG system color
+  pairings (systemBlue / systemRed / systemFill); some default pairings fall
+  short of WCAG AA 4.5:1 at body size. AA-strict palettes are a consumer
+  override responsibility for v0.1; library-wide AA is tracked as a
+  follow-up.
 - Keyboard activation matches the WAI-ARIA Button pattern verbatim.
 
 ## Tokens
@@ -92,7 +95,7 @@ below the touch floor; `--lq-hit-target-min` (28pt) is the pointer floor.
 All styling derived from `@liquidify/tokens` CSS variables — no raw units.
 Button composes from the shared **semantic** scale; it owns no
 component-scoped tokens (per the tokens package's flat-scale philosophy and
-ADR-0006).
+`docs/components/button/token-vocabulary.md`).
 
 - **Geometry:** `--lq-space-{12,16,20,32,40,48}`, `--lq-radius-10`,
   `--lq-radius-14`, `--lq-hit-target-{min,touch}`.
@@ -110,8 +113,9 @@ tokens directly. The `disabled` state is rendered as reduced opacity in CSS
 (no dedicated disabled token).
 
 Tokens are referenced via `var(--lq-…)` only. Any future gap is closed by
-adding a semantic token to `@liquidify/tokens` and amending this section via
-ADR — never by inlining a raw value or minting a component token.
+adding a semantic token to `@liquidify/tokens` and amending this section
+plus `docs/components/button/token-vocabulary.md` — never by inlining a
+raw value or minting a component token.
 
 ## Platforms
 

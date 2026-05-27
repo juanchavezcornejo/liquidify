@@ -12,10 +12,7 @@
     "glass-tint-light": { "$value": "rgba(255, 255, 255, 0.70)" },
     "glass-tint-dark": { "$value": "rgba(28, 28, 30, 0.60)" },
 
-    "action-primary": {
-      "$value": "#0062d6",
-      "$description": "Primary action surface fill — darkened systemBlue so #fff label meets WCAG AA 4.5:1 (5.65:1). See ADR-0007."
-    },
+    "action-primary": { "$value": "#007aff", "$description": "Primary action surface fill (systemBlue)." },
     "action-secondary": {
       "$value": "rgba(120, 120, 128, 0.16)",
       "$description": "Secondary action fill — systemFill neutral."
@@ -24,24 +21,15 @@
       "$value": "rgba(0, 122, 255, 0.15)",
       "$description": "Tinted action fill — accent flooded at low alpha."
     },
-    "action-destructive": {
-      "$value": "#d70015",
-      "$description": "Destructive action surface fill — darkened systemRed so #fff label meets AA 4.5:1 (5.38:1). See ADR-0007."
-    },
+    "action-destructive": { "$value": "#ff3b30", "$description": "Destructive action surface fill (systemRed)." },
     "action-plain": {
       "$value": "rgba(0, 0, 0, 0)",
       "$description": "Plain action fill — transparent; text-only glass."
     },
     "on-action-primary": { "$value": "#ffffff", "$description": "Label on a primary action surface." },
     "on-action-secondary": { "$value": "#000000", "$description": "Label on a secondary action surface." },
-    "on-action-tinted": {
-      "$value": "#0057ad",
-      "$description": "Label on a tinted action surface — darkened blue meets AA 4.5:1 over the tinted fill."
-    },
+    "on-action-tinted": { "$value": "#007aff", "$description": "Label on a tinted action surface." },
     "on-action-destructive": { "$value": "#ffffff", "$description": "Label on a destructive action surface." },
-    "on-action-plain": {
-      "$value": "#0057ad",
-      "$description": "Label on a plain (transparent) action surface — darkened blue for AA contrast over a light backdrop."
-    }
+    "on-action-plain": { "$value": "#007aff", "$description": "Label on a plain action surface." }
   }
 }

@@ -1,7 +1,8 @@
 /**
  * Shared component styles for the liquidify react package.
  *
- * The react-package analogue of the glass engine's glass.css (ADR-0006):
+ * The react-package analogue of the glass engine's glass.css (see
+ * docs/components/button/token-vocabulary.md for the rationale):
  * component visual rules that consume data-attributes and var(--lq-*) tokens
  * live here, keeping the 5-file-per-component rule intact. Button imports this
  * as a side effect, so any consumer of a component gets the styles; import it
