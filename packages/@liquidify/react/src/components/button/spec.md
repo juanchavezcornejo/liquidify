@@ -54,13 +54,16 @@ visually exhaustive (5 ✗ 6 = 30) and exercised by the test matrix.
 
 ## Sizes
 
-| Size      | Height token         | Padding-x token         | Label class           |
-|-----------|----------------------|-------------------------|-----------------------|
-| `sm`      | `--lq-button-h-sm`   | `--lq-button-px-sm`     | `--lq-typography-sm`  |
-| `md`      | `--lq-button-h-md`   | `--lq-button-px-md`     | `--lq-typography-md`  |
-| `lg`      | `--lq-button-h-lg`   | `--lq-button-px-lg`     | `--lq-typography-lg`  |
+| Size | Min-height token  | Padding-x token  | Label font-size token     |
+|------|-------------------|------------------|---------------------------|
+| `sm` | `--lq-space-32`   | `--lq-space-12`  | `--lq-font-size-callout`  |
+| `md` | `--lq-space-40`   | `--lq-space-16`  | `--lq-font-size-body`     |
+| `lg` | `--lq-space-48`   | `--lq-space-20`  | `--lq-font-size-title3`   |
 
-Default `md`. No size below `sm` (44pt hit target floor on touch platforms).
+Default `md`. Heights compose from the shared `space` scale; no
+component-scoped size tokens exist. On touch platforms the rendered hit
+target clamps up to `--lq-hit-target-touch` (44pt) so `sm` never falls
+below the touch floor; `--lq-hit-target-min` (28pt) is the pointer floor.
 
 ## Interaction
 
@@ -87,16 +90,28 @@ Default `md`. No size below `sm` (44pt hit target floor on touch platforms).
 ## Tokens
 
 All styling derived from `@liquidify/tokens` CSS variables — no raw units.
+Button composes from the shared **semantic** scale; it owns no
+component-scoped tokens (per the tokens package's flat-scale philosophy and
+ADR-0006).
 
-Used: `--lq-button-h-{sm,md,lg}`, `--lq-button-px-{sm,md,lg}`,
-`--lq-typography-{sm,md,lg}`, `--lq-radius-button`,
-`--lq-color-action-{primary,secondary,tinted,destructive,plain}-{bg,fg}`,
-`--lq-color-action-*-disabled-{bg,fg}`, `--lq-duration-fast`,
-`--lq-duration-snappy`, `--lq-easing-standard`,
-`--lq-glass-{highlight,refraction,tint,shadow}-{standard,cinematic}`.
+- **Geometry:** `--lq-space-{12,16,20,32,40,48}`, `--lq-radius-10`,
+  `--lq-radius-14`, `--lq-hit-target-{min,touch}`.
+- **Typography:** `--lq-font-size-{callout,body,title3}`,
+  `--lq-line-height-{callout,body,title3}`, `--lq-font-weight-semibold`.
+- **Color:** `--lq-color-action-{primary,secondary,tinted,destructive,plain}`
+  (surface fill) and
+  `--lq-color-on-action-{primary,secondary,tinted,destructive,plain}` (label).
+- **Motion:** `--lq-duration-fast` (hover/focus), `--lq-duration-snappy`
+  (press), `--lq-easing-standard`.
 
-Tokens are referenced via `var(--lq-…)` only; introduce no new tokens in this
-component PR — open a follow-up if a gap is found.
+The four-layer glass surface (`--lq-glass-*`) is owned by the glass engine
+and applied through `useGlass()` → `glass.css`; Button never references glass
+tokens directly. The `disabled` state is rendered as reduced opacity in CSS
+(no dedicated disabled token).
+
+Tokens are referenced via `var(--lq-…)` only. Any future gap is closed by
+adding a semantic token to `@liquidify/tokens` and amending this section via
+ADR — never by inlining a raw value or minting a component token.
 
 ## Platforms
 
