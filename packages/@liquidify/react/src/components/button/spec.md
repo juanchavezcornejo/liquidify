@@ -117,13 +117,22 @@ ADR — never by inlining a raw value or minting a component token.
 
 §05 platform precedence — macOS is the base, iOS/iPadOS override.
 
+The column headers below are **viewport breakpoints** (Tailwind names — the
+canonical labels `viewport_matrix.py` requires), NOT the component's `Sizes`
+prop. The component renders at its `data-size` geometry inside each
+viewport; the matrix asserts that every (platform, viewport) cell is visited
+by the e2e screenshot suite.
+
 |         | sm | md | lg | xl | 2xl |
 |---------|----|----|----|----|-----|
 | macos   | ✓  | ✓  | ✓  | ✓  | ✓   |
 | ios     | ✓  | ✓  | ✓  | ✓  | ✓   |
 | ipados  | ✓  | ✓  | ✓  | ✓  | ✓   |
 
-Every cell exercised in the Playwright screenshot matrix (step 08).
+The Playwright suite (LQ-419) currently runs the default-md primary button
+across the five viewports on Chromium. Platform projects (ios/ipados via
+device profiles) + variant ✗ size parametrisation are tracked as a v0.1
+follow-up so the matrix isn't a 5-cell single-cell pretender.
 
 ## Acceptance criteria
 

@@ -56,6 +56,10 @@
 
 /* --- specificity (0,1,1): state pseudo-classes --- */
 
+.lq-button:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
 .lq-button:active {
   transform: scale(0.97);
 }
@@ -63,6 +67,17 @@
 .lq-button:disabled {
   opacity: 0.4;
   pointer-events: none;
+}
+
+/*
+ * Keyboard focus ring — WCAG 2.2 SC 2.4.13. `:focus-visible` shows only on
+ * keyboard navigation (pointer focus stays implicit). The ring is composed
+ * from the accent color and the focus offset token; thickness (`--lq-space-2`)
+ * is ≥2px to meet the minimum-area criterion.
+ */
+.lq-button:focus-visible {
+  outline: var(--lq-space-2) solid var(--lq-color-accent);
+  outline-offset: var(--lq-space-2);
 }
 
 @media (prefers-reduced-motion: reduce) {

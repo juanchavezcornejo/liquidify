@@ -15,5 +15,12 @@ export default mergeConfig(shared, {
     // Playwright owns *.e2e.spec.ts (LQ-419). Keep them out of the Vitest
     // unit run — the @playwright/test runner cannot execute under Vitest.
     exclude: ['**/node_modules/**', '**/*.e2e.spec.ts'],
+    coverage: {
+      // src/vitest.d.ts is a type-only jest-dom augmentation with no runtime
+      // lines; exclude it so the 100%-line floor reflects real code. The
+      // include preset matches *.ts, so the declaration must be listed
+      // explicitly (glob + exact path) to drop out of the v8 `all` sweep.
+      exclude: ['**/*.d.ts', 'src/vitest.d.ts'],
+    },
   },
 });

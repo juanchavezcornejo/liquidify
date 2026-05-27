@@ -133,12 +133,12 @@ export const Button = ({
   const handleMouseEnter = () => {
     const el = ref.current
     if (!el) return
-    // The visible hover transition is owned by styles.css
-    // (`transition: background-color var(--lq-duration-fast) …`). This
-    // Web Animations API call is the §12 motion-gate proof that the surface
-    // schedules an animation on hover; the 120 here mirrors the
-    // `--lq-duration-fast` ceiling (a CSSNumberish ms, not a CSS unit string).
-    el.animate([{ opacity: 1 }, { opacity: 1 }], {
+    // Hover lift via the Web Animations API — a real specular pulse the
+    // user can perceive (filter brightens then settles). styles.css owns the
+    // sustained :hover:not(:disabled) brightness; this is the inbound
+    // transient. Duration mirrors the `--lq-duration-fast` ceiling (120ms
+    // CSSNumberish — not a CSS unit string).
+    el.animate([{ filter: "brightness(1)" }, { filter: "brightness(1.16)" }, { filter: "brightness(1.08)" }], {
       duration: 120,
       easing: "ease-out",
     })
