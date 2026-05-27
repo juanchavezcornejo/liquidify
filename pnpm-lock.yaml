@@ -41,9 +41,15 @@ importers:
 
   apps/playground:
     dependencies:
+      '@liquidify/glass':
+        specifier: workspace:*
+        version: link:../../packages/@liquidify/glass
       '@liquidify/react':
         specifier: workspace:*
         version: link:../../packages/@liquidify/react
+      '@liquidify/tokens':
+        specifier: workspace:*
+        version: link:../../packages/@liquidify/tokens
       react:
         specifier: ^19.1.0
         version: 19.2.6

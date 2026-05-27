@@ -5,7 +5,8 @@
   "type": "module",
   "description": "Design tokens for @liquidify/react — Style Dictionary single source of truth, rem-primary unit policy (ADR-0003)",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./variables.css": "./build/web/macos/variables.css"
   },
   "scripts": {
     "build": "node build.mjs",
