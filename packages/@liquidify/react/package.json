@@ -23,6 +23,7 @@
   "devDependencies": {
     "@axe-core/playwright": "^4.10.0",
     "@playwright/test": "1.60.0",
+    "axe-core": "^4.10.0",
     "@storybook/react": "^8.6.0",
     "@testing-library/jest-dom": "^6.6.3",
     "@testing-library/react": "^16.1.0",

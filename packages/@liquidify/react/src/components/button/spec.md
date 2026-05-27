@@ -85,9 +85,10 @@ below the touch floor; `--lq-hit-target-min` (28pt) is the pointer floor.
 - Focus ring meets WCAG 2.2 SC 2.4.13 minimum thickness via the glass layer.
 - Contrast (label vs. resolved glass surface) follows Apple HIG system color
   pairings (systemBlue / systemRed / systemFill); some default pairings fall
-  short of WCAG AA 4.5:1 at body size. AA-strict palettes are a consumer
-  override responsibility for v0.1; library-wide AA is tracked as a
-  follow-up.
+  short of WCAG AA 4.5:1 at body size. Per ADR-0008 (Apple HIG +
+  design tokens are authoritative) the e2e axe gate downgrades
+  `color-contrast` to a warning, never a failure. AA-strict palettes are a
+  consumer override responsibility for v0.1.
 - Keyboard activation matches the WAI-ARIA Button pattern verbatim.
 
 ## Tokens

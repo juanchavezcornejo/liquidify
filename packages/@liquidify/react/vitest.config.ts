@@ -20,7 +20,10 @@ export default mergeConfig(shared, {
       // lines; exclude it so the 100%-line floor reflects real code. The
       // include preset matches *.ts, so the declaration must be listed
       // explicitly (glob + exact path) to drop out of the v8 `all` sweep.
-      exclude: ['**/*.d.ts', 'src/vitest.d.ts'],
+      // src/test-utils/** holds e2e-only helpers (ADR-0008 axe wrapper) that
+      // are never imported by Vitest unit tests; exclude so they don't drag
+      // the line floor under 100%.
+      exclude: ['**/*.d.ts', 'src/vitest.d.ts', 'src/test-utils/**'],
     },
   },
 });

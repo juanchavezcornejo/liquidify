@@ -11,8 +11,8 @@
  * No live Figma reference exists (see tmp/refs/button.md); the current render
  * is the accepted baseline per the LQ-419 decision.
  */
-import AxeBuilder from "@axe-core/playwright"
 import { expect, test } from "@playwright/test"
+import { runAxeWithHigPolicy } from "../../test-utils/axe"
 
 const STORY = "/iframe.html?id=components-button--default&viewMode=story"
 
@@ -52,10 +52,12 @@ test.describe("Button", () => {
     expect(count).toBeGreaterThan(0)
   })
 
-  test("axe: no accessibility violations", async ({ page }) => {
+  test("axe: no blocking accessibility violations (HIG-warn policy)", async ({ page }) => {
     await page.goto(STORY)
-    const results = await new AxeBuilder({ page }).include("button").analyze()
-    expect(results.violations).toEqual([])
+    // Per ADR-0008, color-contrast violations on HIG-tokenised surfaces
+    // warn but do not block; every other a11y rule still blocks.
+    const blocking = await runAxeWithHigPolicy(page, "button")
+    expect(blocking).toEqual([])
   })
 
   for (const vp of VIEWPORTS) {

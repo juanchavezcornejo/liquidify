@@ -48,10 +48,10 @@ is that record.
    giving the data attributes real visual substance.
 
 4. **Action colors ship raw Apple HIG values** (`systemBlue` #007aff,
-   `systemRed` #ff3b30, etc.). Some default pairings fall short of WCAG
-   AA 4.5:1 at body size; consumers needing AA-strict palettes override
-   the relevant tokens. A library-wide AA pass is tracked as a follow-up
-   so the contract is set once, not per component.
+   `systemRed` #ff3b30, etc.) per ADR-0008. Some default pairings fall
+   short of WCAG AA 4.5:1 at body size; the e2e axe gate downgrades
+   `color-contrast` to a warning (see ADR-0008 enforcement section).
+   Consumers needing AA-strict palettes override the relevant tokens.
 
 ## Consequences
 
