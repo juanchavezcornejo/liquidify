@@ -10,7 +10,8 @@
   "scripts": {
     "build": "echo 'React build not yet wired — see LQ-401'",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "e2e": "playwright test -c ../../../playwright.config.ts"
   },
   "peerDependencies": {
     "react": "^19.1.0",
@@ -20,6 +21,8 @@
     "@liquidify/glass": "workspace:*"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.10.0",
+    "@playwright/test": "1.60.0",
     "@storybook/react": "^8.6.0",
     "@testing-library/jest-dom": "^6.6.3",
     "@testing-library/react": "^16.1.0",

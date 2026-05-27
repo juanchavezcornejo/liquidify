@@ -25,8 +25,17 @@ export default defineConfig({
   ],
   snapshotPathTemplate: 'tests/__screenshots__/{testFilePath}/{arg}{ext}',
   use: {
+    baseURL: 'http://localhost:6006',
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
+  },
+  // Serve the playground Storybook so component stories are reachable at
+  // baseURL. Stories render chrome-free at /iframe.html?id=<story-id>.
+  webServer: {
+    command: 'pnpm --filter @liquidify/playground dev',
+    url: 'http://localhost:6006',
+    timeout: 120_000,
+    reuseExistingServer: !process.env.CI,
   },
   projects: [
     {
