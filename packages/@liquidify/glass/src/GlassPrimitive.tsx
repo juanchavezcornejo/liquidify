@@ -35,6 +35,12 @@ export type GlassPrimitiveProps<E extends ElementType = "div"> = GlassOwnProps &
  * The repo bans `console.*` in shipped source, so the missing-root condition is
  * surfaced as an inspectable attribute instead of a log: visible in devtools and
  * assertable in tests, stripped in production (LQ review #2).
+ *
+ * The dev branch is gated on `process.env.NODE_ENV !== "production"`, so the
+ * marker only appears when the consumer's bundler statically replaces
+ * `NODE_ENV` (Vite, webpack, esbuild, tsup — all of `\@liquidify/*` ship
+ * through one of these). Runtimes that do not perform the substitution will
+ * read the variable at runtime; the attribute is harmless either way.
  */
 export const MISSING_ROOT_ATTR = "data-lq-glass-root-missing"
 
@@ -63,6 +69,13 @@ export const MISSING_ROOT_ATTR = "data-lq-glass-root-missing"
  * @see ADR-0004 — styling via class + composed `--lq-glass-*` custom properties
  */
 export function GlassPrimitive<E extends ElementType = "div">(props: GlassPrimitiveProps<E>): ReactElement {
+  // The cast to the `"div"` instantiation is local to this destructure: it
+  // gives TS a concrete shape to pull our own props off without erasing the
+  // polymorphic boundary the caller sees. Safe because the three own-prop
+  // names (`as`, `cinematic`, `capabilities`) are not HTML attributes on any
+  // element — the `Omit` in `GlassPrimitiveProps` keeps that invariant
+  // checkable at the type level. `rest` is then spread back onto the element
+  // without further inspection, so no own-prop leaks past the boundary.
   const { as, cinematic, capabilities, className, style, children, ...rest } = props as GlassPrimitiveProps<"div"> & {
     children?: ReactElement
   }

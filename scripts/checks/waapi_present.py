@@ -23,13 +23,15 @@ COMPONENT_ROOTS = [
     "packages/@liquidify/react/src/components",
 ]
 
-# Implementation signals that a component animates.
+# Implementation signals that a component animates. The `animation:` /
+# `transition:` shorthands are matched only when their value is not `none`,
+# so reset blocks (`animation: none`, `transition: none;`) do not trip the
+# gate as false positives.
 MOTION_RE = re.compile(
     r"--lq-(?:duration|easing)-"
     r"|\.animate\s*\("
     r"|@keyframes\b"
-    r"|\banimation\s*:"
-    r"|\btransition\s*:",
+    r"|\b(?:animation|transition)\s*:(?!\s*none\b)",
 )
 
 # Test signals that the animation is asserted via the Web Animations API.

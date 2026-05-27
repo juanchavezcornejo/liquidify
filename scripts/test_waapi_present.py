@@ -28,6 +28,21 @@ class TestClean:
         monkeypatch.chdir(tmp_path)
         assert WaapiPresent().run([]) == []
 
+    def test_animation_none_reset_is_not_motion(self, monkeypatch, tmp_path):
+        # `animation: none` / `transition: none` are reset blocks, not motion;
+        # they must not trip the gate.
+        _make_component(
+            tmp_path,
+            "Reset",
+            {
+                "Reset.tsx": "export const Reset = () => <div className='lq-reset' />\n",
+                "Reset.css": ".lq-reset { animation: none; transition: none; }\n",
+                "Reset.test.tsx": "it('renders', () => {})\n",
+            },
+        )
+        monkeypatch.chdir(tmp_path)
+        assert WaapiPresent().run([]) == []
+
     def test_motion_with_waapi_assertion_passes(self, monkeypatch, tmp_path):
         _make_component(
             tmp_path,

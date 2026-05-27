@@ -54,6 +54,11 @@ export interface UseGlassOptions {
    * dedicated class. The engine itself only ever sets `--lq-glass-*: var(…)`
    * pairs (the ADR-0003 carve-out); any raw declarations here are the
    * consumer's own and are forwarded untouched.
+   *
+   * Stabilise the object identity if you pass overrides (e.g. `useMemo`):
+   * `useGlass` keys its result memo on `style` by reference, so a fresh
+   * literal each render produces a fresh result object. The output is
+   * value-equal, so it is a perf rather than a correctness concern.
    */
   readonly style?: CSSProperties
 }
@@ -86,13 +91,20 @@ export interface UseGlassResult {
  * document's lifetime, so a tree of cinematic surfaces probes at most once
  * instead of once per surface — every probe otherwise allocates a real GL
  * context, and browsers cap those at ~16 before forcing context loss
- * (LQ review #6). Reset by tests via {@link resetCapabilitiesCache}.
+ * (LQ review #6).
+ *
+ * Cache is keyed by `document` identity, not module identity: HMR, multi-
+ * window setups, or a test swapping `globalThis.document` get a fresh probe
+ * automatically instead of inheriting a stale answer from a prior document.
+ * Reset by tests via {@link resetCapabilitiesCache}.
  */
 let cachedCapabilities: GlassCapabilities | undefined
+let cachedDocument: Document | undefined
 
 /** Test-only: clear the {@link detectCapabilities} cache between cases. */
 export function resetCapabilitiesCache(): void {
   cachedCapabilities = undefined
+  cachedDocument = undefined
 }
 
 /**
@@ -109,9 +121,10 @@ export function detectCapabilities(): GlassCapabilities {
   if (typeof document === "undefined") {
     return {}
   }
-  if (cachedCapabilities !== undefined) {
+  if (cachedCapabilities !== undefined && cachedDocument === document) {
     return cachedCapabilities
   }
+  cachedDocument = document
   try {
     const canvas = document.createElement("canvas")
     const gl = canvas.getContext("webgl2") ?? canvas.getContext("webgl")

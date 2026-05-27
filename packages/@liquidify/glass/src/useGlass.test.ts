@@ -129,4 +129,24 @@ describe("detectCapabilities", () => {
     // One allocation, not three: a tree of cinematic surfaces shares the probe.
     expect(getContext).toHaveBeenCalledTimes(1)
   })
+
+  it("reprobes when the document identity changes (HMR / multi-window)", () => {
+    const originalDocument = document
+    const getContextA = vi.fn(() => ({}) as unknown as RenderingContext)
+    vi.spyOn(document, "createElement").mockReturnValue({ getContext: getContextA } as unknown as HTMLCanvasElement)
+    expect(detectCapabilities()).toEqual({ webgl: true })
+    expect(getContextA).toHaveBeenCalledTimes(1)
+
+    // Swap in a fresh document — a new tab/HMR boundary. The cache must not
+    // serve the prior document's answer.
+    const fakeDoc = {
+      createElement: () => ({ getContext: () => null }) as unknown as HTMLCanvasElement,
+    } as unknown as Document
+    vi.stubGlobal("document", fakeDoc)
+    try {
+      expect(detectCapabilities()).toEqual({ webgl: false })
+    } finally {
+      vi.stubGlobal("document", originalDocument)
+    }
+  })
 })
