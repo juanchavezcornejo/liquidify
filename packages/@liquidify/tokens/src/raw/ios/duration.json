@@ -2,6 +2,11 @@
   "duration": {
     "$type": "duration",
     "instant": { "$value": "0ms" },
+    "snappy": {
+      "$value": "80ms",
+      "$description": "Press feedback — the fastest perceptible state change (≤80ms per HIG)."
+    },
+    "fast": { "$value": "120ms", "$description": "Hover / focus transitions — quick but legible (≤120ms)." },
     "quick": { "$value": "150ms" },
     "standard": { "$value": "250ms" },
     "smooth": { "$value": "350ms" },
