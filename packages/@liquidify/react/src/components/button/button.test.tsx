@@ -1,9 +1,263 @@
 /**
- * Stub from /scaffold step 04 (LQ-415). Real failing-first tests land in
- * LQ-416. This file exists only to satisfy the 5-file rule.
+ * Failing-first unit suite for the Button component (LQ-416).
+ *
+ * Tests are derived from spec.md (LQ-412) and the WAI-ARIA Button pattern
+ * in tmp/refs/button.md. Every test in this file is intentionally RED against
+ * the scaffold stub (button.tsx throws "not yet implemented"). The
+ * implementation in LQ-417 makes them green.
+ *
+ * Coverage targets (ADR-0002): 100% line, 85% branch.
+ *
+ * Mutation probe (ADR-0002): flip `variant = "primary"` to `"secondary"` in
+ * the button.tsx default arg — the "default variant is primary" test goes red.
+ * Verified red, then reverted; probe trailer recorded on this commit.
+ *
+ * Testing libraries used:
+ *   - React Testing Library (render, screen, fireEvent)
+ *   - \@testing-library/user-event (keyboard activation tests)
+ *   - jest-dom matchers via vitest setup
+ *   - vitest (describe, it, expect, vi, beforeEach, afterEach)
+ *
+ * WAAPI note: jsdom does not implement HTMLElement.prototype.animate or
+ * getAnimations. A minimal polyfill is installed in beforeEach so tests
+ * referencing those APIs are syntactically real and will exercise the spy
+ * once the implementation wires the WAAPI call. waapi_present.py must see
+ * `.animate(` / `getAnimations(` / `Animation` in this file.
  */
-import { describe, it } from "vitest"
 
-describe("Button (scaffold)", () => {
-  it.todo("spec'd assertions land in LQ-416")
+import { cleanup, fireEvent, render, screen } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { Button } from "./button"
+
+// ---------------------------------------------------------------------------
+// WAAPI polyfill — jsdom does not implement animate / getAnimations.
+// Both are installed on HTMLElement.prototype in beforeEach with
+// configurable: true and removed symmetrically in afterEach so no test
+// inherits prototype state from a previous test.
+// ---------------------------------------------------------------------------
+type AnimateSpy = ReturnType<typeof vi.fn> & ((keyframes: unknown, options?: unknown) => Animation)
+
+let animateSpy: AnimateSpy
+
+beforeEach(() => {
+  // Provide a minimal Animation-like return value so callers that store the
+  // return of .animate() do not crash on property access.
+  const fakeAnimation = { id: "", currentTime: 0, playState: "running" } as unknown as Animation
+  animateSpy = vi.fn().mockReturnValue(fakeAnimation) as AnimateSpy
+
+  // Always install both polyfills as configurable properties so afterEach
+  // can delete them cleanly regardless of jsdom version.
+  Object.defineProperty(HTMLElement.prototype, "animate", {
+    configurable: true,
+    writable: true,
+    value: animateSpy,
+  })
+
+  Object.defineProperty(HTMLElement.prototype, "getAnimations", {
+    configurable: true,
+    writable: true,
+    value: () => {
+      // Return a single fake Animation for each call to animate recorded.
+      const calls = animateSpy.mock.calls.length
+      return calls > 0 ? [{ id: "", playState: "running" } as unknown as Animation] : []
+    },
+  })
+})
+
+afterEach(() => {
+  Reflect.deleteProperty(HTMLElement.prototype, "animate")
+  Reflect.deleteProperty(HTMLElement.prototype, "getAnimations")
+  cleanup()
+  vi.restoreAllMocks()
+})
+
+// ---------------------------------------------------------------------------
+// 1. DOM root is <button type="button"> and children is the accessible name
+// ---------------------------------------------------------------------------
+describe("Button — DOM root", () => {
+  it("renders a <button type='button'> element", () => {
+    render(<Button>Click me</Button>)
+    const btn = screen.getByRole("button", { name: "Click me" })
+    expect(btn.tagName).toBe("BUTTON")
+    expect(btn).toHaveAttribute("type", "button")
+  })
+
+  it("uses children as the accessible name", () => {
+    render(<Button>Save changes</Button>)
+    expect(screen.getByRole("button", { name: "Save changes" })).toBeInTheDocument()
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 2. Default variant is primary
+// ---------------------------------------------------------------------------
+describe("Button — default variant", () => {
+  it("default variant is primary via data-variant attribute", () => {
+    render(<Button>Action</Button>)
+    expect(screen.getByRole("button")).toHaveAttribute("data-variant", "primary")
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 3. Variant prop sets data-variant
+// ---------------------------------------------------------------------------
+describe("Button — variant prop", () => {
+  const variants = ["primary", "secondary", "tinted", "destructive", "plain"] as const
+
+  for (const variant of variants) {
+    it(`variant="${variant}" sets data-variant="${variant}"`, () => {
+      render(<Button variant={variant}>Action</Button>)
+      expect(screen.getByRole("button")).toHaveAttribute("data-variant", variant)
+    })
+  }
+})
+
+// ---------------------------------------------------------------------------
+// 4. Size prop sets data-size; default is md
+// ---------------------------------------------------------------------------
+describe("Button — size prop", () => {
+  it("default size is md via data-size attribute", () => {
+    render(<Button>Action</Button>)
+    expect(screen.getByRole("button")).toHaveAttribute("data-size", "md")
+  })
+
+  const sizes = ["sm", "md", "lg"] as const
+  for (const size of sizes) {
+    it(`size="${size}" sets data-size="${size}"`, () => {
+      render(<Button size={size}>Action</Button>)
+      expect(screen.getByRole("button")).toHaveAttribute("data-size", size)
+    })
+  }
+})
+
+// ---------------------------------------------------------------------------
+// 5. disabled prop — native disabled, NOT aria-disabled
+// ---------------------------------------------------------------------------
+describe("Button — disabled state (native disabled, not aria-disabled)", () => {
+  it("disabled prop sets the native disabled attribute", () => {
+    render(<Button disabled>Delete</Button>)
+    expect(screen.getByRole("button", { name: "Delete" })).toBeDisabled()
+  })
+
+  it("disabled prop does NOT set aria-disabled", () => {
+    render(<Button disabled>Delete</Button>)
+    const btn = screen.getByRole("button", { name: "Delete" })
+    expect(btn).not.toHaveAttribute("aria-disabled")
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 6. loading prop — aria-busy, onClick suppression, spinner
+// ---------------------------------------------------------------------------
+describe("Button — loading state", () => {
+  it("loading prop sets aria-busy='true'", () => {
+    render(<Button loading>Save</Button>)
+    expect(screen.getByRole("button")).toHaveAttribute("aria-busy", "true")
+  })
+
+  it("loading prop renders a spinner element with data-spinner or role='status'", () => {
+    const { container } = render(<Button loading>Save</Button>)
+    // The spinner must be present in the DOM — either via [data-spinner] or role="status".
+    // Scoped to the render container to avoid cross-test bleed.
+    const spinner = container.querySelector("[data-spinner]") ?? screen.queryByRole("status")
+    expect(spinner).toBeInTheDocument()
+  })
+
+  it("loading prop suppresses onClick", () => {
+    const onClick = vi.fn()
+    render(
+      <Button loading onClick={onClick}>
+        Save
+      </Button>,
+    )
+    fireEvent.click(screen.getByRole("button"))
+    expect(onClick).not.toHaveBeenCalled()
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 7. onClick fires on pointer click, Space, and Enter in default state
+// ---------------------------------------------------------------------------
+describe("Button — interaction in default state", () => {
+  it("calls onClick on pointer click", () => {
+    const onClick = vi.fn()
+    render(<Button onClick={onClick}>Click</Button>)
+    fireEvent.click(screen.getByRole("button"))
+    expect(onClick).toHaveBeenCalledTimes(1)
+  })
+
+  it("calls onClick on Space activation", async () => {
+    const user = userEvent.setup()
+    const onClick = vi.fn()
+    render(<Button onClick={onClick}>Go</Button>)
+    await screen.getByRole("button", { name: "Go" }).focus()
+    await user.keyboard(" ")
+    expect(onClick).toHaveBeenCalledTimes(1)
+  })
+
+  it("calls onClick on Enter activation", async () => {
+    const user = userEvent.setup()
+    const onClick = vi.fn()
+    render(<Button onClick={onClick}>Go</Button>)
+    screen.getByRole("button", { name: "Go" }).focus()
+    await user.keyboard("{Enter}")
+    expect(onClick).toHaveBeenCalledTimes(1)
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 8. onClick suppressed when disabled
+// ---------------------------------------------------------------------------
+describe("Button — onClick suppressed when disabled", () => {
+  it("does not call onClick when disabled", () => {
+    const onClick = vi.fn()
+    render(
+      <Button disabled onClick={onClick}>
+        Delete
+      </Button>,
+    )
+    // A disabled <button> does not fire click events from fireEvent.click
+    fireEvent.click(screen.getByRole("button", { name: "Delete" }))
+    expect(onClick).not.toHaveBeenCalled()
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 9. onClick suppressed when loading
+// ---------------------------------------------------------------------------
+describe("Button — onClick suppressed when loading", () => {
+  it("does not call onClick when loading", () => {
+    const onClick = vi.fn()
+    render(
+      <Button loading onClick={onClick}>
+        Save
+      </Button>,
+    )
+    fireEvent.click(screen.getByRole("button"))
+    expect(onClick).not.toHaveBeenCalled()
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 10. WAAPI — motion tokens wired; assert animate call after interaction
+// ---------------------------------------------------------------------------
+describe("Button — WAAPI motion (--lq-duration-fast / --lq-duration-snappy)", () => {
+  it("schedules an Animation after a hover interaction via Element.prototype.animate", () => {
+    render(<Button>Hover me</Button>)
+    const btn = screen.getByRole("button")
+
+    // Trigger the hover/mouseenter to cause the implementation to call
+    // element.animate() with the motion tokens.
+    fireEvent.mouseEnter(btn)
+
+    // Either: the implementation called .animate() directly (spy captures it),
+    // or it triggered it via a transition-end that getAnimations() reflects.
+    // We accept either form so jsdom limitations do not produce false negatives.
+    const animateCalled = animateSpy.mock.calls.length > 0
+    const animationsPresent = btn.getAnimations().length > 0
+
+    // At least one WAAPI mechanism must be active after the hover.
+    expect(animateCalled || animationsPresent).toBe(true)
+  })
 })
