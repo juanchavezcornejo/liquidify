@@ -1,0 +1,87 @@
+/**
+ * Standard-tier glass surface styling. Consumes the `--lq-glass-*` custom
+ * properties produced by the L1–L3 layer builders (ADR-0004); each property
+ * falls back to the same `@liquidify/tokens` `var(--lq-*)` reference the
+ * builder emits, so the surface is fully token-driven whether or not a
+ * consumer overrides a property. The `glass.css ⇄ layer builder` binding is
+ * asserted by `glass-css.test.ts`.
+ */
+
+.lq-glass {
+  position: relative;
+  /* Opt the surface into both schemes so the inline `--lq-glass-tint`
+     `light-dark()` pair (L3) resolves to the active scheme without a media
+     query the inline value would outrank. */
+  color-scheme: light dark;
+  border-radius: var(--lq-radius-14);
+  background-color: var(--lq-glass-tint, light-dark(var(--lq-color-glass-tint-light), var(--lq-color-glass-tint-dark)));
+  box-shadow: var(--lq-glass-specular, var(--lq-shadow-glass-edge)), var(--lq-glass-rim, var(--lq-shadow-inset-rim));
+  /* Refraction warps what is *behind* the glass, so it rides backdrop-filter,
+     not filter — applying it via `filter` would distort the surface's own
+     content (labels, icons). Browsers without SVG-in-backdrop support drop the
+     url() term and keep blur+saturate; the @supports block below covers no
+     backdrop-filter at all. */
+  backdrop-filter: var(--lq-glass-filter, url(#lq-glass-refraction)) blur(var(--lq-glass-blur, var(--lq-space-20)))
+    saturate(var(--lq-glass-saturate, 1.8));
+  -webkit-backdrop-filter: var(--lq-glass-filter, url(#lq-glass-refraction))
+    blur(var(--lq-glass-blur, var(--lq-space-20))) saturate(var(--lq-glass-saturate, 1.8));
+}
+
+/* Cinematic tier (L4 WebGL pass) is deferred behind the v0.1 flag; the
+   surface isolates a stacking context now so the future canvas composites
+   above L1–L3 without reflow. */
+.lq-glass[data-tier="cinematic"] {
+  isolation: isolate;
+}
+
+/* Hidden host for the shared SVG refraction filter mounted once by GlassRoot. */
+.lq-glass-filter-host {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+/* Reduce Transparency (accessibility): drop the blur and the refraction warp
+   that depend on a translucent backdrop. The glass tints are translucent
+   (α 0.60), so without the backdrop the surface would let content bleed
+   through — swap in the opaque `bg-primary` token so content separation
+   survives. (LQ review #4 — was leaning on a translucent tint here.) */
+@media (prefers-reduced-transparency: reduce) {
+  .lq-glass {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background-color: var(--lq-color-bg-primary);
+  }
+}
+
+/* Reduce Motion: the cinematic (L4) live-refraction pass is motion; neutralise
+   its stacking context so the surface degrades to the static standard tier. */
+@media (prefers-reduced-motion: reduce) {
+  .lq-glass[data-tier="cinematic"] {
+    isolation: auto;
+  }
+}
+
+/* Forced colors (high-contrast / Windows): strip the material entirely and
+   defer to the system palette so the surface stays legible. System color
+   keywords (Canvas/CanvasText) are not literal colors under ADR-0003. */
+@media (forced-colors: active) {
+  .lq-glass {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background-color: Canvas;
+    color: CanvasText;
+  }
+}
+
+/* No backdrop-filter support (older/headless browsers): blur, saturation and
+   the refraction warp all ride backdrop-filter now, so the browser drops them
+   together. Without the blur the translucent tint reads as content bleed, so
+   fall back to the opaque `bg-primary` token. (LQ review #4.)
+   `blur(0)` is unitless, so it carries no ADR-0003 obligation. */
+@supports not ((backdrop-filter: blur(0)) or (-webkit-backdrop-filter: blur(0))) {
+  .lq-glass {
+    background-color: var(--lq-color-bg-primary);
+  }
+}
