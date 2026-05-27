@@ -4,8 +4,11 @@
 Usage:
     python3 scripts/spec_lock.py <component>
 
-Computes SHA-256 of packages/*/src/components/<component>/spec.md and
+Computes SHA-256 of packages/**/src/components/<component>/spec.md and
 writes the hex digest to the sibling spec.lock, signing the spec.
+
+The `**` allows both unscoped (`packages/react/...`) and scoped
+(`packages/@liquidify/react/...`) workspace layouts to resolve.
 
 Exit codes:
     0  signed
@@ -19,9 +22,11 @@ from pathlib import Path
 
 from scripts.lib.git import repo_root
 
+_SPEC_GLOB = "packages/**/src/components/{component}/spec.md"
+
 
 def find_component_spec(component: str, root: Path) -> Path | None:
-    candidates = list(root.glob(f"packages/*/src/components/{component}/spec.md"))
+    candidates = list(root.glob(_SPEC_GLOB.format(component=component)))
     if len(candidates) != 1:
         return None
     return candidates[0]
@@ -43,7 +48,7 @@ def main() -> int:
     root = repo_root()
     spec = find_component_spec(component, root)
     if spec is None:
-        matches = list(root.glob(f"packages/*/src/components/{component}/spec.md"))
+        matches = list(root.glob(_SPEC_GLOB.format(component=component)))
         if not matches:
             print(f"spec_lock: no spec.md found for component '{component}'", file=sys.stderr)
         else:
