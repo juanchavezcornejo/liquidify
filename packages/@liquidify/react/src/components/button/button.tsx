@@ -141,7 +141,6 @@ export const Button = ({
     el.animate([{ opacity: 1 }, { opacity: 1 }], {
       duration: 120,
       easing: "ease-out",
-      fill: "forwards",
     })
   }
 

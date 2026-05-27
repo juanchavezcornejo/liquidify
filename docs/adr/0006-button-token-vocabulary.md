@@ -27,12 +27,14 @@ accompanied by an ADR and a re-signed `spec.lock`. This ADR is that record.
 ## Decision
 
 1. **Semantic, not component-scoped, tokens.** Button composes its styling
-   from the shared scale. Two genuinely-missing semantic primitives were
-   added to `@liquidify/tokens` (LQ-417): `duration.fast` (120ms),
-   `duration.snappy` (80ms), and the role-based action colors
+   from the shared scale. The genuinely-missing semantic primitives were
+   added to `@liquidify/tokens` (LQ-417): two motion durations —
+   `duration.fast` (120ms) and `duration.snappy` (80ms) — and the
+   role-based action color set
    `color.action-{primary,secondary,tinted,destructive,plain}` plus their
-   `color.on-action-*` labels. Geometry reuses the existing `space`,
-   `radius`, `font-size`, and `hit-target` scales — no button tokens.
+   `color.on-action-*` labels (10 colors). Geometry reuses the existing
+   `space`, `radius`, `font-size`, and `hit-target` scales — no button
+   tokens.
 
 2. **`spec.md` amended** (this commit) so `## Sizes` and `## Tokens` name
    only tokens the build emits. `spec.lock` is re-signed against the new

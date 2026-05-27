@@ -28,10 +28,7 @@
   border: none;
   border-radius: var(--lq-radius-10);
   font-weight: var(--lq-font-weight-semibold);
-  line-height: var(--lq-line-height-body);
   cursor: pointer;
-  background-color: var(--lq-color-action-primary);
-  color: var(--lq-color-on-action-primary);
   transition:
     background-color var(--lq-duration-fast) var(--lq-easing-standard),
     transform var(--lq-duration-snappy) var(--lq-easing-standard);
@@ -53,7 +50,7 @@
   }
 
   [data-spinner] {
-    animation-duration: var(--lq-duration-instant);
+    animation: none;
   }
 }
 
@@ -85,12 +82,14 @@
   min-height: var(--lq-space-32);
   padding-inline: var(--lq-space-12);
   font-size: var(--lq-font-size-callout);
+  line-height: var(--lq-line-height-callout);
 }
 
 .lq-button[data-size="md"] {
   min-height: var(--lq-space-40);
   padding-inline: var(--lq-space-16);
   font-size: var(--lq-font-size-body);
+  line-height: var(--lq-line-height-body);
 }
 
 .lq-button[data-size="lg"] {
@@ -98,6 +97,7 @@
   padding-inline: var(--lq-space-20);
   border-radius: var(--lq-radius-14);
   font-size: var(--lq-font-size-title3);
+  line-height: var(--lq-line-height-title3);
 }
 
 /* Variants — surface fill + label color. */
