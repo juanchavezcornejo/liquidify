@@ -12,7 +12,6 @@ from scripts.checks.component_files import (
 
 
 def _make_component(comp_root, name, files):
-    import os
     comp_dir = comp_root / name
     comp_dir.mkdir(parents=True)
     for f in files:

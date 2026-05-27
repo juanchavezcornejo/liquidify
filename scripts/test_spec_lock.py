@@ -61,6 +61,13 @@ class TestIsComponentSpec:
             Path("packages/@a/b/c/src/components/x/spec.md")
         )
 
+    def test_rejects_package_literally_named_src(self) -> None:
+        """`src_idx >= 2` guard prevents a degenerate `packages/src/...`
+        layout from being interpreted as a component spec."""
+        assert not _is_component_spec(
+            Path("packages/src/components/Button/spec.md")
+        )
+
 
 class TestRun:
     def test_missing_lock_is_draft(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

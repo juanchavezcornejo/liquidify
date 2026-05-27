@@ -1,8 +1,8 @@
 """LQ-223 · checker: spec_lock.py
 
-For every staged packages/*/src/components/*/spec.md, recompute the
-SHA-256 hash of its byte stream and compare against the sibling
-spec.lock (hex digest, no trailing newline).
+For every staged packages/**/src/components/*/spec.md (flat or scoped
+package layout), recompute the SHA-256 hash of its byte stream and
+compare against the sibling spec.lock (hex digest, no trailing newline).
 
   - mismatch  → reject with re-sign guidance
   - missing spec.lock → treat as draft (no failure)
@@ -45,9 +45,12 @@ def _is_component_spec(path: Path) -> bool:
         return False
     # Need at least `packages/<scope…>/src/components/<comp>/spec.md` —
     # so `components` immediately follows `src` and `spec.md` is the last
-    # segment with the component name between them.
+    # segment with the component name between them. `src_idx >= 2`
+    # forces at least one package-name segment between `packages/` and
+    # `src/`; otherwise a literal package named `src` would slip through.
     return (
-        src_idx + 3 < len(parts)
+        src_idx >= 2
+        and src_idx + 3 < len(parts)
         and parts[src_idx + 1] == "components"
         and parts[-1] == SPEC_NAME
     )
