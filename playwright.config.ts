@@ -37,11 +37,12 @@ export default defineConfig({
   // streams the bundler, HMR, and websockets even when nothing consumes
   // them, which inflates cold-start variance and risks flake near the
   // 120s timeout. The static path is deterministic and cold-starts in
-  // seconds. `pnpm dlx http-server` is hermetic; first run fetches the
-  // package, every subsequent CI run hits the pnpm store.
+  // seconds. `pnpm exec http-server` resolves the workspace-installed
+  // dependency (devDependency on the root package.json) — no runtime
+  // network fetch, no `pnpm dlx` cold-cache flake vector.
   webServer: {
     command: process.env.CI
-      ? 'pnpm --filter @liquidify/playground build && pnpm dlx http-server apps/playground/storybook-static -p 6006 -s -c-1'
+      ? 'pnpm --filter @liquidify/playground build && pnpm exec http-server apps/playground/storybook-static -p 6006 -s -c-1'
       : 'pnpm --filter @liquidify/playground dev',
     url: 'http://localhost:6006',
     timeout: 180_000,

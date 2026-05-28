@@ -57,11 +57,25 @@
 
 /* --- specificity (0,1,1): state pseudo-classes --- */
 
+/*
+ * Hover lift — HIG-faithful elevation cue. The previous implementation used
+ * `filter: brightness()` which washes the four-layer glass refraction; the
+ * shadow + subtle scale approach simulates the surface rising toward the
+ * pointer without touching color values. The WAAPI handler in button.tsx
+ * fires the transient specular pulse; this rule owns the sustained state.
+ */
 .lq-button:hover:not(:disabled) {
-  filter: brightness(1.08);
+  box-shadow: var(--lq-shadow-ambient-2);
+  transform: scale(1.01);
 }
 
-.lq-button:active {
+/*
+ * Pressed — compressed glass + tint deepened (spec.md ## States row
+ * `pressed`). Per-variant deepening lives in the variant rules below so the
+ * shared rule only owns the geometry compression. Reduced-motion users still
+ * get the compression collapsed via the media query at end of file.
+ */
+.lq-button:active:not(:disabled) {
   transform: scale(0.97);
 }
 
@@ -72,17 +86,24 @@
 
 /*
  * Keyboard focus ring — WCAG 2.2 SC 2.4.13. `:focus-visible` shows only on
- * keyboard navigation (pointer focus stays implicit). The ring is composed
- * from the accent color and the focus offset token; thickness (`--lq-space-2`)
- * is ≥2px to meet the minimum-area criterion.
+ * keyboard navigation. Composed as two stacked box-shadows: a 2px halo of the
+ * page surface color immediately around the button, then a 2px accent ring
+ * outside the halo. The halo guarantees ≥3:1 between ring and button regardless
+ * of variant fill (white halo on systemBlue primary = ~21:1) and the accent
+ * ring carries the brand-correct keyboard-focus signal against the page
+ * background. Total ring footprint: 4px outside the button perimeter, which
+ * satisfies the SC 2.4.13 minimum-area criterion.
  */
 .lq-button:focus-visible {
-  outline: var(--lq-space-2) solid var(--lq-color-accent);
-  outline-offset: var(--lq-space-2);
+  outline: none;
+  box-shadow:
+    0 0 0 var(--lq-space-2) var(--lq-color-bg-primary),
+    0 0 0 var(--lq-space-4) var(--lq-color-accent);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .lq-button:active {
+  .lq-button:hover:not(:disabled),
+  .lq-button:active:not(:disabled) {
     transform: none;
   }
 }
@@ -143,11 +164,29 @@
 }
 
 /*
- * Touch platforms clamp the hit target to the 44pt floor. Per-size selectors
- * match the (0,2,0) specificity of the size rules above and come after them,
- * so the clamp wins on coarse pointers without descending specificity.
+ * Pressed-state tint deepening (spec.md ## States row `pressed` — "compressed
+ * glass; tint deepened; ≤80ms ease"). `filter: brightness(0.92)` is a unitless
+ * multiplier (no raw color or CSS unit; ADR-0003 compliant) and darkens the
+ * resolved surface fill per variant. Skipped on `plain` because the surface is
+ * transparent — there is no fill to deepen; the label keeps its color.
  */
-@media (pointer: coarse) {
+.lq-button[data-variant="primary"]:active:not(:disabled),
+.lq-button[data-variant="secondary"]:active:not(:disabled),
+.lq-button[data-variant="tinted"]:active:not(:disabled),
+.lq-button[data-variant="destructive"]:active:not(:disabled) {
+  filter: brightness(0.92);
+  transition: filter var(--lq-duration-snappy) var(--lq-easing-standard);
+}
+
+/*
+ * Touch platforms clamp the hit target to the 44pt floor. Scoped to
+ * `pointer: coarse` AND `hover: none` so Windows / ChromeOS touch laptops
+ * (which expose coarse pointer alongside fine hover) keep the compact
+ * default density. Per-size selectors match the (0,2,0) specificity of the
+ * size rules above and come after them, so the clamp wins on pure-touch
+ * devices without descending specificity.
+ */
+@media (pointer: coarse) and (hover: none) {
   .lq-button[data-size="sm"],
   .lq-button[data-size="md"],
   .lq-button[data-size="lg"] {

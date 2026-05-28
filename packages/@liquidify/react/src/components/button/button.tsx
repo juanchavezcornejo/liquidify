@@ -123,6 +123,10 @@ export const Button = ({
   className,
 }: ButtonProps): ReactElement => {
   const ref = useRef<HTMLButtonElement>(null)
+  // Track the in-flight hover Animation so a rapid re-hover cancels the
+  // prior pulse instead of stacking it. Avoids composite-ordering surprises
+  // when the user moves the cursor in/out faster than --lq-duration-fast.
+  const hoverAnimRef = useRef<Animation | null>(null)
 
   const { props: glassProps } = useGlass({ className })
 
@@ -150,29 +154,37 @@ export const Button = ({
     ) {
       return
     }
-    // Hover lift via the Web Animations API — a real specular pulse the
-    // user can perceive (filter brightens then settles). styles.css owns the
-    // sustained :hover:not(:disabled) brightness; this is the inbound
-    // transient. Duration mirrors the `--lq-duration-fast` ceiling (120ms
-    // CSSNumberish — not a CSS unit string).
-    el.animate([{ filter: "brightness(1)" }, { filter: "brightness(1.16)" }, { filter: "brightness(1.08)" }], {
+    // Cancel any prior in-flight hover pulse so rapid in/out cursor motion
+    // never stacks composite-ordering surprises onto the surface.
+    hoverAnimRef.current?.cancel()
+    // Inbound specular highlight pulse — a perceptible but subtle rise then
+    // settle on the *highlight* layer (opacity), not the whole-surface
+    // brightness. The CSS layer (styles.css) owns the sustained hover lift
+    // via box-shadow + transform; this WAAPI call is the transient that
+    // simulates the highlight raising. Duration mirrors `--lq-duration-fast`
+    // (120ms CSSNumberish — not a CSS unit string).
+    hoverAnimRef.current = el.animate([{ opacity: 1 }, { opacity: 0.94 }, { opacity: 1 }], {
       duration: 120,
       easing: "ease-out",
     })
   }
 
+  // Glass surface props (className, data-attrs, etc.) are spread FIRST so
+  // explicit component contract (type, onClick, disabled, aria-busy, refs)
+  // wins. Order matters: a future glass-engine change that returns any
+  // overlapping key would otherwise silently clobber the button contract.
   return (
     <button
+      {...glassProps}
       ref={ref}
       type="button"
       data-variant={variant}
       data-size={size}
       disabled={disabled}
-      aria-busy={loading ? "true" : undefined}
+      aria-busy={loading || undefined}
       onClick={handleClick}
       onMouseEnter={handleMouseEnter}
-      {...glassProps}
-      className={`lq-button ${glassProps.className}`}
+      className={["lq-button", glassProps.className].filter(Boolean).join(" ")}
     >
       {loading && <span data-spinner role="status" aria-label="Loading" />}
       {children}

@@ -24,14 +24,21 @@ const VIEWPORTS = [
   { name: "2xl", width: 1536, height: 900 },
 ] as const
 
+// Click-counting helper attaches a `_clicks` counter on the DOM node and a
+// listener that bumps it. The intersection cast lives inline once per
+// page.evaluate because the function body is serialised across the Node ↔
+// browser boundary — a top-level type alias on the Node side never reaches
+// the executed page context.
+
 test.describe("Button", () => {
   test("activates on pointer click, Space, and Enter", async ({ page }) => {
     await page.goto(STORY)
     const button = page.getByRole("button", { name: "Continue" })
-    await button.evaluate((el) => {
-      ;(el as HTMLElement & { _clicks: number })._clicks = 0
+    await button.evaluate((node) => {
+      const el = node as HTMLElement & { _clicks: number }
+      el._clicks = 0
       el.addEventListener("click", () => {
-        ;(el as HTMLElement & { _clicks: number })._clicks += 1
+        el._clicks += 1
       })
     })
 
@@ -40,7 +47,7 @@ test.describe("Button", () => {
     await page.keyboard.press("Space")
     await page.keyboard.press("Enter")
 
-    const clicks = await button.evaluate((el) => (el as HTMLElement & { _clicks: number })._clicks)
+    const clicks = await button.evaluate((node) => (node as HTMLElement & { _clicks: number })._clicks)
     expect(clicks).toBe(3)
   })
 

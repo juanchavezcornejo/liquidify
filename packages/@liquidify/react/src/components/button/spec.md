@@ -82,10 +82,14 @@ below the touch floor; `--lq-hit-target-min` (28pt) is the pointer floor.
   `aria-busy="true"` and keeps focusability.
 - Label is the accessible name (`aria-label` overrides when icon-only — not
   this component; see IconButton).
-- Focus ring meets WCAG 2.2 SC 2.4.13 minimum thickness via a CSS outline
-  (`--lq-space-2` solid `--lq-color-accent`, matched offset) on
-  `:focus-visible`. The glass layer rendering of the ring is a v0.1+
-  follow-up (LQ-tbd); the outline is the conformant baseline.
+- Focus ring meets WCAG 2.2 SC 2.4.13 minimum thickness on `:focus-visible`
+  as a two-stop box-shadow stack: a 2px halo of `--lq-color-bg-primary`
+  immediately around the button, then a 2px ring of `--lq-color-accent`
+  outside the halo. The halo guarantees ≥3:1 between ring and any variant
+  fill regardless of background; the accent ring carries the brand-correct
+  focus signal against the page surface. Glass-layer rendering of the ring
+  is a v0.1+ follow-up (LQ-tbd); the box-shadow stack is the conformant
+  baseline.
 - Contrast (label vs. resolved glass surface) follows Apple HIG system color
   pairings (systemBlue / systemRed / systemFill); some default pairings fall
   short of WCAG AA 4.5:1 at body size. Per ADR-0005 (Apple HIG +

@@ -24,6 +24,24 @@ Two enforcement gaps surfaced from that decision:
    Button would fail its own gate even though the contrast deficit is the
    sanctioned default.
 
+## Precedence
+
+When two authorities disagree about a default value, the higher rank wins.
+This precedence is explicit so neither human nor agent re-litigates it per
+component.
+
+| Rank | Authority                              | Scope                                                              |
+| ---- | -------------------------------------- | ------------------------------------------------------------------ |
+| 1    | Apple HIG                              | Default colors, geometry ratios, motion timings, platform behaviour |
+| 2    | `@liquidify/tokens` semantic scale     | The single style API consumed by component source                  |
+| 3    | `axe-core` automated a11y rules        | Non-contrast violations block; `color-contrast(-enhanced)` warn-only |
+
+Consequence: a stock HIG render that fails axe `color-contrast` is **expected
+behaviour**, not a regression. The axe warning is the documented signal so
+that consumers needing AA-strict palettes know exactly which tokens to
+override. Reviewers who hit a `[axe · HIG-warn]` line in CI output should not
+file it as a defect — the lower-rank authority is correctly deferring.
+
 ## Decision
 
 1. **Apple HIG is the source of truth** for default token values, geometry

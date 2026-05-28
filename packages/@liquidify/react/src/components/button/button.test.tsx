@@ -36,16 +36,30 @@ import { Button } from "./button"
 // Both are installed on HTMLElement.prototype in beforeEach with
 // configurable: true and removed symmetrically in afterEach so no test
 // inherits prototype state from a previous test.
+//
+// Per-element animation tracking via WeakMap: previously the shim returned a
+// fake Animation any time `animateSpy.mock.calls.length > 0`, which meant
+// element A's .animate() call would make element B's .getAnimations() lie.
+// The WeakMap keys animations to the element they were scheduled on, so a
+// cross-element query never bleeds.
 // ---------------------------------------------------------------------------
 type AnimateSpy = ReturnType<typeof vi.fn> & ((keyframes: unknown, options?: unknown) => Animation)
 
 let animateSpy: AnimateSpy
+let animations: WeakMap<HTMLElement, Animation[]>
 
 beforeEach(() => {
-  // Provide a minimal Animation-like return value so callers that store the
-  // return of .animate() do not crash on property access.
-  const fakeAnimation = { id: "", currentTime: 0, playState: "running" } as unknown as Animation
-  animateSpy = vi.fn().mockReturnValue(fakeAnimation) as AnimateSpy
+  animations = new WeakMap()
+  // animateSpy mirrors the real spec: returns an Animation and records it
+  // against `this` (the element .animate() was invoked on) so
+  // getAnimations() can produce the per-element list.
+  animateSpy = vi.fn(function (this: HTMLElement) {
+    const a = { id: "", currentTime: 0, playState: "running", cancel: () => {} } as unknown as Animation
+    const list = animations.get(this) ?? []
+    list.push(a)
+    animations.set(this, list)
+    return a
+  }) as AnimateSpy
 
   // Always install both polyfills as configurable properties so afterEach
   // can delete them cleanly regardless of jsdom version.
@@ -58,10 +72,8 @@ beforeEach(() => {
   Object.defineProperty(HTMLElement.prototype, "getAnimations", {
     configurable: true,
     writable: true,
-    value: () => {
-      // Return a single fake Animation for each call to animate recorded.
-      const calls = animateSpy.mock.calls.length
-      return calls > 0 ? [{ id: "", playState: "running" } as unknown as Animation] : []
+    value(this: HTMLElement) {
+      return animations.get(this) ?? []
     },
   })
 })
@@ -192,7 +204,9 @@ describe("Button — interaction in default state", () => {
     const user = userEvent.setup()
     const onClick = vi.fn()
     render(<Button onClick={onClick}>Go</Button>)
-    await screen.getByRole("button", { name: "Go" }).focus()
+    // .focus() returns void — no await needed; the no-op `await` masked the
+    // signature for readers.
+    screen.getByRole("button", { name: "Go" }).focus()
     await user.keyboard(" ")
     expect(onClick).toHaveBeenCalledTimes(1)
   })
@@ -241,7 +255,23 @@ describe("Button — onClick suppressed when loading", () => {
 })
 
 // ---------------------------------------------------------------------------
-// 10. WAAPI — motion tokens wired; assert animate call after interaction
+// 10. className composition — no literal "undefined" suffix when glassProps
+//     emits no className. Guards the post-review concat fix (PR #101).
+// ---------------------------------------------------------------------------
+describe("Button — className composition", () => {
+  it("does not append the literal 'undefined' when no className prop is set", () => {
+    render(<Button>Plain</Button>)
+    const btn = screen.getByRole("button", { name: "Plain" })
+    // The class list must include `lq-button` and contain no `undefined`
+    // token. A template-literal concat (`\`lq-button ${glassProps.className}\``)
+    // would produce `lq-button undefined` when the glass props omit className.
+    expect(btn.className).toContain("lq-button")
+    expect(btn.className.split(/\s+/)).not.toContain("undefined")
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 11. WAAPI — motion tokens wired; assert animate call after interaction
 // ---------------------------------------------------------------------------
 describe("Button — WAAPI motion (--lq-duration-fast / --lq-duration-snappy)", () => {
   it("schedules an Animation after a hover interaction via Element.prototype.animate", () => {
