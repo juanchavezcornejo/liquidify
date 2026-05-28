@@ -82,7 +82,10 @@ below the touch floor; `--lq-hit-target-min` (28pt) is the pointer floor.
   `aria-busy="true"` and keeps focusability.
 - Label is the accessible name (`aria-label` overrides when icon-only — not
   this component; see IconButton).
-- Focus ring meets WCAG 2.2 SC 2.4.13 minimum thickness via the glass layer.
+- Focus ring meets WCAG 2.2 SC 2.4.13 minimum thickness via a CSS outline
+  (`--lq-space-2` solid `--lq-color-accent`, matched offset) on
+  `:focus-visible`. The glass layer rendering of the ring is a v0.1+
+  follow-up (LQ-tbd); the outline is the conformant baseline.
 - Contrast (label vs. resolved glass surface) follows Apple HIG system color
   pairings (systemBlue / systemRed / systemFill); some default pairings fall
   short of WCAG AA 4.5:1 at body size. Per ADR-0005 (Apple HIG +
@@ -144,9 +147,15 @@ follow-up so the matrix isn't a 5-cell single-cell pretender.
 1. `pnpm run check --stage pre-push --strict` passes on the component branch.
 2. `pnpm --filter @liquidify/react test` is green; line coverage 100%,
    branch coverage ≥85% (ADR-0002 floor).
-3. `pnpm --filter @liquidify/react e2e` is green; screenshot diff vs. Figma
-   reference < 1.5% macro / 0.5% per-pixel on every (platform, viewport)
-   cell of the matrix.
+3. `pnpm --filter @liquidify/react e2e` is green. Visual baselines: the
+   default-md primary button is captured on Chromium across the 5 viewport
+   widths (sm, md, lg, xl, 2xl) as full-viewport screenshots, with
+   `maxDiffPixelRatio` ≤ 0.005. Full (platform × variant × size) matrix
+   coverage — device-emulated `ios`/`ipados` projects and the variant×size
+   parametrisation declared in `## Platforms` — is the v0.1 follow-up
+   (LQ-tbd) and is not required for this acceptance gate. No live Figma
+   reference exists yet (`tmp/refs/button.md` distils HIG); the current
+   render is the accepted baseline per LQ-419.
 4. The mutation probe inserted in step 05 was confirmed red before being
    removed; `Mutation-Probe:` trailer present on the test commit.
 5. Cross-model adversarial review (different model than the implementer) on

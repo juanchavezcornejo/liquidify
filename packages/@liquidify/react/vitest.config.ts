@@ -16,14 +16,14 @@ export default mergeConfig(shared, {
     // unit run — the @playwright/test runner cannot execute under Vitest.
     exclude: ['**/node_modules/**', '**/*.e2e.spec.ts'],
     coverage: {
-      // src/vitest.d.ts is a type-only jest-dom augmentation with no runtime
-      // lines; exclude it so the 100%-line floor reflects real code. The
-      // include preset matches *.ts, so the declaration must be listed
-      // explicitly (glob + exact path) to drop out of the v8 `all` sweep.
-      // src/test-utils/** holds e2e-only helpers (ADR-0005 axe wrapper) that
-      // are never imported by Vitest unit tests; exclude so they don't drag
-      // the line floor under 100%.
-      exclude: ['**/*.d.ts', 'src/vitest.d.ts', 'src/test-utils/**'],
+      // `**/*.d.ts` drops any future declaration file from the v8 `all`
+      // sweep (the jest-dom matcher augmentation is inlined as a reference
+      // directive in the test file itself — no standalone .d.ts ships).
+      // `src/test-utils/**` holds e2e-only helpers (ADR-0005 axe wrapper)
+      // that Vitest never imports; excluding them keeps the 100%-line floor
+      // honest. If a helper is ever consumed by a unit test, drop the
+      // path-specific exclude and rely on real coverage.
+      exclude: ['**/*.d.ts', 'src/test-utils/**'],
     },
   },
 });

@@ -95,8 +95,11 @@ export interface ButtonProps {
  *
  * Hover schedules the highlight/refraction transition via the Web Animations API
  * (`Element.prototype.animate`). Duration matches the spec ceiling for
- * `--lq-duration-fast` (≤120ms). `prefers-reduced-motion: reduce` is handled at
- * the CSS layer; the component does not re-read the token at runtime.
+ * `--lq-duration-fast` (≤120ms). `prefers-reduced-motion: reduce` is honoured
+ * twice: the CSS layer collapses `.lq-button` transitions to none, and
+ * `handleMouseEnter` checks `matchMedia("(prefers-reduced-motion: reduce)")`
+ * before scheduling the WAAPI pulse — CSS guards cannot reach a direct
+ * `Element.animate()` call, so the JS path needs its own gate.
  *
  * @param props - See {@link ButtonProps}.
  *
@@ -134,6 +137,19 @@ export const Button = ({
   const handleMouseEnter = () => {
     const el = ref.current
     if (!el) return
+    // Honour prefers-reduced-motion: reduce. The CSS guard in styles.css
+    // only collapses CSS transitions; a direct Element.animate() call
+    // bypasses that media query, so the JS path needs its own check.
+    // SSR-safe: matchMedia is only read after ref.current resolves, which
+    // implies a browser document; guard `window` anyway for the jsdom path
+    // and any future SSR-rendered hydration boundary.
+    if (
+      typeof window !== "undefined" &&
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return
+    }
     // Hover lift via the Web Animations API — a real specular pulse the
     // user can perceive (filter brightens then settles). styles.css owns the
     // sustained :hover:not(:disabled) brightness; this is the inbound

@@ -31,10 +31,20 @@ export default defineConfig({
   },
   // Serve the playground Storybook so component stories are reachable at
   // baseURL. Stories render chrome-free at /iframe.html?id=<story-id>.
+  //
+  // Local: `storybook dev` for HMR-friendly iteration.
+  // CI: build the static bundle once, then serve it — `storybook dev`
+  // streams the bundler, HMR, and websockets even when nothing consumes
+  // them, which inflates cold-start variance and risks flake near the
+  // 120s timeout. The static path is deterministic and cold-starts in
+  // seconds. `pnpm dlx http-server` is hermetic; first run fetches the
+  // package, every subsequent CI run hits the pnpm store.
   webServer: {
-    command: 'pnpm --filter @liquidify/playground dev',
+    command: process.env.CI
+      ? 'pnpm --filter @liquidify/playground build && pnpm dlx http-server apps/playground/storybook-static -p 6006 -s -c-1'
+      : 'pnpm --filter @liquidify/playground dev',
     url: 'http://localhost:6006',
-    timeout: 120_000,
+    timeout: 180_000,
     reuseExistingServer: !process.env.CI,
   },
   projects: [

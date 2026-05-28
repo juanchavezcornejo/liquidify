@@ -45,11 +45,20 @@ test.describe("Button", () => {
   })
 
   test("hover schedules a Web Animations API animation", async ({ page }) => {
+    // The WAAPI hover pulse is gated on prefers-reduced-motion. Force the
+    // CI runner's media preference to no-preference so the assertion never
+    // races a reduced-motion default.
+    await page.emulateMedia({ reducedMotion: "no-preference" })
     await page.goto(STORY)
     const button = page.getByRole("button", { name: "Continue" })
     await button.hover()
-    const count = await button.evaluate((el) => el.getAnimations().length)
-    expect(count).toBeGreaterThan(0)
+    // The pulse runs for 120ms with no fill mode, so getAnimations() can
+    // return 0 if the eval lands after the animation finishes. Poll until
+    // either an animation is present or a short window elapses — same
+    // contract as before, no race.
+    await expect
+      .poll(async () => await button.evaluate((el) => el.getAnimations().length), { timeout: 1000 })
+      .toBeGreaterThan(0)
   })
 
   test("axe: no blocking accessibility violations (HIG-warn policy)", async ({ page }) => {
@@ -62,10 +71,17 @@ test.describe("Button", () => {
 
   for (const vp of VIEWPORTS) {
     test(`screenshot baseline (${vp.name})`, async ({ page }) => {
+      // Capturing the full viewport (not just the button box) is the only
+      // way the matrix produces 5 visually distinct baselines: the element
+      // box renders identically at every viewport, so a locator screenshot
+      // collapses the matrix into a 5-of-a-kind. Reduced motion is forced
+      // to remove the WAAPI hover-pulse timing as a snapshot variable.
+      await page.emulateMedia({ reducedMotion: "reduce" })
       await page.setViewportSize({ width: vp.width, height: vp.height })
       await page.goto(STORY)
-      const button = page.getByRole("button", { name: "Continue" })
-      await expect(button).toHaveScreenshot(`button-default-${vp.name}.png`, {
+      // Wait for the button to be attached so the layout has settled.
+      await page.getByRole("button", { name: "Continue" }).waitFor()
+      await expect(page).toHaveScreenshot(`button-default-${vp.name}.png`, {
         maxDiffPixelRatio: 0.005,
       })
     })

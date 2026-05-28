@@ -9,7 +9,7 @@ Three ADRs are locked. The bible-internal placeholder references (ADR-pending 00
 | ADR-0003 | CSS units · rem-primary · tokens-only · no raw values | Fills a gap not previously decided. Locks the primary unit, the allow-list of escape units (% · vh/dvh/svh/lvh · ch · fr), the deny-list (px · em · pt, raw colors, inline style, Tailwind utilities), and the path allow-list where raw values are permitted. |
 
 ### Pending — bible-internal placeholders 
-Filesystem ADRs 0001–0003 occupy the first slots, so these placeholders land as `docs/adr/0004-*.md` through `docs/adr/0019-*.md` when their triggers fire. 
+Filesystem ADRs 0001–0003 occupy the first slots, so these placeholders land as `docs/adr/0004-*.md` through `docs/adr/0020-*.md` when their triggers fire. 
 
 | ADR | Question | Decision by | What it needs |
 | --- | --- | --- | --- |
@@ -22,14 +22,14 @@ Filesystem ADRs 0001–0003 occupy the first slots, so these placeholders land a
 | ADR-0010 | RSC boundary · blanket "use client" vs split entry points | Before Sprint 3 | Split adds maintenance complexity but unlocks server-streaming. Need consumer evidence RSC matters for adoption. |
 | ADR-0011 | Apple HIG / Liquid Glass scrape policy · counsel review | Before public RC | External legal review of scrape rate, cache retention, redistribution stance, attribution wording. ADR is written even if conclusion is "what we do is fine." |
 | ADR-0012 | "Liquid Glass" descriptive use in public docs & marketing | Before public RC | Co-decided with ADR-0011. Continue as descriptive technique name (with attribution) or rename publicly. Code identifiers do not change either way. |
-| ADR-0012 | React Compiler matrix · separate CI job or assume parity | When React Compiler GA | Adds CI time; adds a second visual snapshot baseline. Likely separate job for the glass engine; assume parity for components. Validate with one component. |
-| ADR-0013 | Per-component snapshot threshold tuning · laxer for stochastic refraction | Sprint 3 retro | Modal blur over animated content may need 2.0% / 0.7% instead of the 1.5% / 0.5% default. Per-component overrides are explicit ADRs, never silent. |
-| ADR-0014 | Opus tier-share ceiling · 8% vs 5% sustained | Sprint 2 retro | Data from Sprints 0–1. If within budget on the 80/15/5 split, tighten to 80/16/4. |
-| ADR-0015 | Worker bridge transferable contract · ownership semantics for OffscreenCanvas | Glass engine sprint that introduces cinematic tier | The "no SharedArrayBuffer" stance is locked. The remaining decision is the per-surface transfer cadence. |
-| ADR-0016 | Perf-probe pass criteria · what counts as "cinematic tier passed the budget" | Glass engine sprint as above | Calibration on representative scene. Cache key (UA + GPU vendor hint) policy. |
-| ADR-0017 | Token --lq-bp-* naming · keep Tailwind-aligned numerics or rename | Before Sprint 1 | Tailwind's sm/md/lg/xl/2xl is industry-familiar but couples our breakpoint naming to a tool we don't ship. Default: keep, document the deliberate alignment. |
-| ADR-0018 | Notion schema for LQ tickets · what fields are required on every card | Before LQ-010 | Title, status, ADR-references, originating spec section. Possibly: estimated tier-share, target sprint. Decision lives in Notion's database schema — ADR records why those fields and not others. |
-| ADR-0019 | Visual snapshot storage · in-repo vs git-LFS vs external store | When snapshot dir exceeds 50MB | In-repo is fine for v0.1. LFS at threshold. External store (S3) only if LFS bandwidth becomes a constraint. |
+| ADR-0013 | React Compiler matrix · separate CI job or assume parity | When React Compiler GA | Adds CI time; adds a second visual snapshot baseline. Likely separate job for the glass engine; assume parity for components. Validate with one component. |
+| ADR-0014 | Per-component snapshot threshold tuning · laxer for stochastic refraction | Sprint 3 retro | Modal blur over animated content may need 2.0% / 0.7% instead of the 1.5% / 0.5% default. Per-component overrides are explicit ADRs, never silent. |
+| ADR-0015 | Opus tier-share ceiling · 8% vs 5% sustained | Sprint 2 retro | Data from Sprints 0–1. If within budget on the 80/15/5 split, tighten to 80/16/4. |
+| ADR-0016 | Worker bridge transferable contract · ownership semantics for OffscreenCanvas | Glass engine sprint that introduces cinematic tier | The "no SharedArrayBuffer" stance is locked. The remaining decision is the per-surface transfer cadence. |
+| ADR-0017 | Perf-probe pass criteria · what counts as "cinematic tier passed the budget" | Glass engine sprint as above | Calibration on representative scene. Cache key (UA + GPU vendor hint) policy. |
+| ADR-0018 | Token --lq-bp-* naming · keep Tailwind-aligned numerics or rename | Before Sprint 1 | Tailwind's sm/md/lg/xl/2xl is industry-familiar but couples our breakpoint naming to a tool we don't ship. Default: keep, document the deliberate alignment. |
+| ADR-0019 | Notion schema for LQ tickets · what fields are required on every card | Before LQ-010 | Title, status, ADR-references, originating spec section. Possibly: estimated tier-share, target sprint. Decision lives in Notion's database schema — ADR records why those fields and not others. |
+| ADR-0020 | Visual snapshot storage · in-repo vs git-LFS vs external store | When snapshot dir exceeds 50MB | In-repo is fine for v0.1. LFS at threshold. External store (S3) only if LFS bandwidth becomes a constraint. |
 
 ### How to write the next ADR 
 ADRs are small, declarative, and append-only. A new ADR is written when (a) a previously-locked decision is overridden — in which case the new ADR supersedes the old by name — or (b) a non-obvious decision needs a why-history that the code itself cannot carry. Template: 
