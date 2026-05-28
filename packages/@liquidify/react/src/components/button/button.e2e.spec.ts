@@ -54,7 +54,7 @@ test.describe("Button", () => {
 
   test("axe: no blocking accessibility violations (HIG-warn policy)", async ({ page }) => {
     await page.goto(STORY)
-    // Per ADR-0008, color-contrast violations on HIG-tokenised surfaces
+    // Per ADR-0005, color-contrast violations on HIG-tokenised surfaces
     // warn but do not block; every other a11y rule still blocks.
     const blocking = await runAxeWithHigPolicy(page, "button")
     expect(blocking).toEqual([])

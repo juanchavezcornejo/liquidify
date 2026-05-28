@@ -1,4 +1,4 @@
-# ADR-0008 · Apple HIG and design tokens are authoritative
+# ADR-0005 · Apple HIG and design tokens are authoritative
 
 Date: 2026-05-27 · Status: Accepted
 
