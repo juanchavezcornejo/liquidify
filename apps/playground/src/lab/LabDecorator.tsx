@@ -1,0 +1,165 @@
+/**
+ * Refraction Lab story decorator (LQ-424).
+ *
+ * Wraps every Storybook story in a relatively-positioned host and
+ * paints the selected Lab background behind it via absolute inset:0
+ * + z-index:-1. The decorator only rerenders the background tree when
+ * the toolbar selection changes (memoised on `labBackground`); story
+ * content and side-by-side colour-scheme panes remain mounted, so a
+ * background switch does not remount the subject — required by
+ * acceptance criterion #2 of LQ-424.
+ *
+ * `labLayout=split` renders the wrapped story twice side-by-side under
+ * independent `color-scheme: light` / `color-scheme: dark` panes, the
+ * minimum surface needed to grade glass tint against both modes in a
+ * single screenshot baseline.
+ */
+import type { Decorator } from "@storybook/react"
+import { type CSSProperties, type ReactElement, type ReactNode, useMemo } from "react"
+import { LAB_BACKGROUND_COMPONENTS, type LabBackgroundToolbarValue } from "./backgrounds"
+
+type LabMotion = "static" | "animated"
+type LabLayout = "solo" | "split"
+
+interface LabGlobals {
+  readonly labBackground?: LabBackgroundToolbarValue
+  readonly labMotion?: LabMotion
+  readonly labLayout?: LabLayout
+}
+
+const FULL_BLEED: CSSProperties = {
+  position: "relative",
+  width: "100%",
+  minHeight: "100vh",
+  // Backgrounds paint via inset:0; the surface itself stays transparent
+  // so the absolute background layer governs the visible host colour.
+  background: "transparent",
+}
+
+const SPLIT_PANE: CSSProperties = {
+  position: "relative",
+  flex: "1 1 0",
+  minWidth: 0,
+  minHeight: "100vh",
+}
+
+const SPLIT_ROW: CSSProperties = {
+  display: "flex",
+  flexDirection: "row",
+  width: "100%",
+  minHeight: "100vh",
+}
+
+const STORY_BLEED: CSSProperties = {
+  position: "relative",
+  width: "100%",
+  minHeight: "100vh",
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "center",
+  padding: "24px",
+  boxSizing: "border-box",
+}
+
+interface PaneProps {
+  readonly background: LabBackgroundToolbarValue
+  readonly motion: LabMotion
+  readonly children: ReactNode
+  readonly scheme?: "light" | "dark"
+}
+
+const BackgroundLayer = ({ background }: { background: LabBackgroundToolbarValue }): ReactElement | null => {
+  // Memo prevents the background subtree from rerendering on story-arg
+  // changes; the wrapper key is stable per toolbar selection.
+  return useMemo(() => {
+    if (background === "none") return null
+    const Component = LAB_BACKGROUND_COMPONENTS[background]
+    return <Component />
+  }, [background])
+}
+
+const LabPane = ({ background, motion, children, scheme }: PaneProps): ReactElement => {
+  const style: CSSProperties = scheme
+    ? { ...SPLIT_PANE, colorScheme: scheme, background: scheme === "dark" ? "#000000" : "#ffffff" }
+    : FULL_BLEED
+  return (
+    <div data-lab-pane={scheme ?? "solo"} data-lab-motion={motion} style={style}>
+      <BackgroundLayer background={background} />
+      <div style={STORY_BLEED}>{children}</div>
+    </div>
+  )
+}
+
+export const labDecorator: Decorator = (Story, context) => {
+  const globals = (context.globals ?? {}) as LabGlobals
+  const background = globals.labBackground ?? "checker"
+  const motion = globals.labMotion ?? "static"
+  const layout = globals.labLayout ?? "solo"
+
+  if (layout === "split") {
+    return (
+      <div data-lab-layout="split" style={SPLIT_ROW}>
+        <LabPane background={background} motion={motion} scheme="light">
+          <Story />
+        </LabPane>
+        <LabPane background={background} motion={motion} scheme="dark">
+          <Story />
+        </LabPane>
+      </div>
+    )
+  }
+
+  return (
+    <div data-lab-layout="solo" style={FULL_BLEED}>
+      <LabPane background={background} motion={motion}>
+        <Story />
+      </LabPane>
+    </div>
+  )
+}
+
+export const labGlobalTypes = {
+  labBackground: {
+    name: "Lab background",
+    description: "Refraction Lab background harness (LQ-424).",
+    defaultValue: "checker",
+    toolbar: {
+      icon: "photo",
+      items: [
+        { value: "none", title: "None" },
+        { value: "checker", title: "Checker" },
+        { value: "stripes", title: "Stripes" },
+        { value: "photo", title: "Photo" },
+        { value: "gradient", title: "Gradient" },
+        { value: "text", title: "Text" },
+      ],
+      dynamicTitle: true,
+    },
+  },
+  labMotion: {
+    name: "Lab motion",
+    description: "Animate select backgrounds (honours prefers-reduced-motion).",
+    defaultValue: "static",
+    toolbar: {
+      icon: "play",
+      items: [
+        { value: "static", title: "Static" },
+        { value: "animated", title: "Animated" },
+      ],
+      dynamicTitle: true,
+    },
+  },
+  labLayout: {
+    name: "Lab layout",
+    description: "Solo story or split light/dark side-by-side.",
+    defaultValue: "solo",
+    toolbar: {
+      icon: "sidebyside",
+      items: [
+        { value: "solo", title: "Solo" },
+        { value: "split", title: "Split light/dark" },
+      ],
+      dynamicTitle: true,
+    },
+  },
+} as const

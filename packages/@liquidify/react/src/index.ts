@@ -29,8 +29,8 @@
  * @see §11 — Spec as source of truth (bible)
  */
 
-// biome-ignore lint/complexity/noUselessEmptyExport: symbol-less anchor so TS keeps the file-level TSDoc above unbound (tsdoc_presence) instead of attaching it to the placeholder export.
-export {}
+export type { ButtonProps, ButtonSize, ButtonVariant } from "./components/button/button"
+export { Button } from "./components/button/button"
 
 /**
  * Placeholder package handle. Replaced by the public component exports
