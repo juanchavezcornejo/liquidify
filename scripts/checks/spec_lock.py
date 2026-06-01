@@ -1,8 +1,8 @@
 """LQ-223 · checker: spec_lock.py
 
-For every staged packages/*/src/components/*/spec.md, recompute the
-SHA-256 hash of its byte stream and compare against the sibling
-spec.lock (hex digest, no trailing newline).
+For every staged packages/**/src/components/*/spec.md (flat or scoped
+package layout), recompute the SHA-256 hash of its byte stream and
+compare against the sibling spec.lock (hex digest, no trailing newline).
 
   - mismatch  → reject with re-sign guidance
   - missing spec.lock → treat as draft (no failure)
@@ -27,14 +27,32 @@ def sha256_hex(path: Path) -> str:
 
 
 def _is_component_spec(path: Path) -> bool:
+    """True for `packages/**/src/components/<comp>/spec.md`.
+
+    `**` covers both unscoped (`packages/react/...`) and scoped
+    (`packages/@liquidify/react/...`) workspace layouts — the scope
+    segment lives between `packages/` and `src/components/` and does not
+    sit at a fixed index.
+    """
     if path.name != SPEC_NAME:
         return False
     parts = path.as_posix().split("/")
+    if not parts or parts[0] != "packages":
+        return False
+    try:
+        src_idx = parts.index("src")
+    except ValueError:
+        return False
+    # Need at least `packages/<scope…>/src/components/<comp>/spec.md` —
+    # so `components` immediately follows `src` and `spec.md` is the last
+    # segment with the component name between them. `src_idx >= 2`
+    # forces at least one package-name segment between `packages/` and
+    # `src/`; otherwise a literal package named `src` would slip through.
     return (
-        len(parts) >= 6
-        and parts[0] == "packages"
-        and parts[2] == "src"
-        and parts[3] == "components"
+        src_idx >= 2
+        and src_idx + 3 < len(parts)
+        and parts[src_idx + 1] == "components"
+        and parts[-1] == SPEC_NAME
     )
 
 

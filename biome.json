@@ -83,7 +83,7 @@
   },
   "overrides": [
     {
-      "includes": ["apps/*/.storybook/**", "apps/*/.vitepress/**", "apps/*/src/stories/**"],
+      "includes": ["apps/*/.storybook/**", "apps/*/.vitepress/**", "apps/*/src/stories/**", "**/*.stories.tsx"],
       "linter": {
         "rules": {
           "style": {

@@ -49,6 +49,25 @@ class TestIsComponentSpec:
             Path("docs/components/Button/spec.md")
         )
 
+    def test_scoped_package_layout(self) -> None:
+        """Real workspace uses `packages/@liquidify/react/...` — the scope
+        segment shifts `src` from index 2 to index 3."""
+        assert _is_component_spec(
+            Path("packages/@liquidify/react/src/components/button/spec.md")
+        )
+
+    def test_deeply_nested_scope_still_matches(self) -> None:
+        assert _is_component_spec(
+            Path("packages/@a/b/c/src/components/x/spec.md")
+        )
+
+    def test_rejects_package_literally_named_src(self) -> None:
+        """`src_idx >= 2` guard prevents a degenerate `packages/src/...`
+        layout from being interpreted as a component spec."""
+        assert not _is_component_spec(
+            Path("packages/src/components/Button/spec.md")
+        )
+
 
 class TestRun:
     def test_missing_lock_is_draft(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

@@ -1,0 +1,201 @@
+/**
+ * Shared component styles for the liquidify react package.
+ *
+ * The react-package analogue of the glass engine's glass.css (see
+ * docs/components/button/token-vocabulary.md for the rationale):
+ * component visual rules that consume data-attributes and var(--lq-*) tokens
+ * live here, keeping the 5-file-per-component rule intact. Button imports this
+ * as a side effect, so any consumer of a component gets the styles; import it
+ * once near the app root alongside the glass engine stylesheet.
+ *
+ * Every value is a var(--lq-*) token or a CSS keyword — no raw units or
+ * colors (ADR-0003). Selectors are ordered by ascending specificity so the
+ * cascade resolves predictably (Biome noDescendingSpecificity).
+ */
+
+@keyframes lq-button-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* --- specificity (0,1,0): base + standalone spinner --- */
+
+.lq-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--lq-space-8);
+  border: none;
+  border-radius: var(--lq-radius-10);
+  font-weight: var(--lq-font-weight-semibold);
+  cursor: pointer;
+  transition:
+    background-color var(--lq-duration-fast) var(--lq-easing-standard),
+    transform var(--lq-duration-snappy) var(--lq-easing-standard);
+}
+
+.lq-button [data-spinner] {
+  display: inline-block;
+  width: var(--lq-space-16);
+  height: var(--lq-space-16);
+  border-radius: var(--lq-radius-pill);
+  border: var(--lq-space-2) solid currentColor;
+  border-top-color: transparent;
+  animation: lq-button-spin var(--lq-duration-lazy) linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lq-button {
+    transition: none;
+  }
+
+  .lq-button [data-spinner] {
+    animation: none;
+  }
+}
+
+/* --- specificity (0,1,1): state pseudo-classes --- */
+
+/*
+ * Hover lift — HIG-faithful elevation cue. The previous implementation used
+ * `filter: brightness()` which washes the four-layer glass refraction; the
+ * shadow + subtle scale approach simulates the surface rising toward the
+ * pointer without touching color values. The WAAPI handler in button.tsx
+ * fires the transient specular pulse; this rule owns the sustained state.
+ */
+.lq-button:hover:not(:disabled) {
+  box-shadow: var(--lq-shadow-ambient-2);
+  transform: scale(1.01);
+}
+
+/*
+ * Pressed — compressed glass + tint deepened (spec.md ## States row
+ * `pressed`). Per-variant deepening lives in the variant rules below so the
+ * shared rule only owns the geometry compression. Reduced-motion users still
+ * get the compression collapsed via the media query at end of file.
+ */
+.lq-button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.lq-button:disabled {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+/*
+ * Keyboard focus ring — WCAG 2.2 SC 2.4.13. `:focus-visible` shows only on
+ * keyboard navigation. Composed as two stacked box-shadows: a 2px halo of the
+ * page surface color immediately around the button, then a 2px accent ring
+ * outside the halo. The halo guarantees ≥3:1 between ring and button regardless
+ * of variant fill (white halo on systemBlue primary = ~21:1) and the accent
+ * ring carries the brand-correct keyboard-focus signal against the page
+ * background. Total ring footprint: 4px outside the button perimeter, which
+ * satisfies the SC 2.4.13 minimum-area criterion.
+ *
+ * Cascade note: when a button is both keyboard-focused AND hovered, this
+ * rule's `box-shadow` overrides the `:hover` ambient elevation above. The
+ * focus ring is the more important affordance per WCAG 2.4.13 (and Apple
+ * HIG's focus precedence), so suppressing the hover lift in that combined
+ * state is intentional, not a regression.
+ */
+.lq-button:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 var(--lq-space-2) var(--lq-color-bg-primary),
+    0 0 0 var(--lq-space-4) var(--lq-color-accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lq-button:hover:not(:disabled),
+  .lq-button:active:not(:disabled) {
+    transform: none;
+  }
+}
+
+/* --- specificity (0,2,0): attribute selectors --- */
+
+.lq-button[aria-busy="true"] {
+  cursor: progress;
+}
+
+/* Sizes — min-height composes from the shared space scale. */
+.lq-button[data-size="sm"] {
+  min-height: var(--lq-space-32);
+  padding-inline: var(--lq-space-12);
+  font-size: var(--lq-font-size-callout);
+  line-height: var(--lq-line-height-callout);
+}
+
+.lq-button[data-size="md"] {
+  min-height: var(--lq-space-40);
+  padding-inline: var(--lq-space-16);
+  font-size: var(--lq-font-size-body);
+  line-height: var(--lq-line-height-body);
+}
+
+.lq-button[data-size="lg"] {
+  min-height: var(--lq-space-48);
+  padding-inline: var(--lq-space-20);
+  border-radius: var(--lq-radius-14);
+  font-size: var(--lq-font-size-title3);
+  line-height: var(--lq-line-height-title3);
+}
+
+/* Variants — surface fill + label color. */
+.lq-button[data-variant="primary"] {
+  background-color: var(--lq-color-action-primary);
+  color: var(--lq-color-on-action-primary);
+}
+
+.lq-button[data-variant="secondary"] {
+  background-color: var(--lq-color-action-secondary);
+  color: var(--lq-color-on-action-secondary);
+}
+
+.lq-button[data-variant="tinted"] {
+  background-color: var(--lq-color-action-tinted);
+  color: var(--lq-color-on-action-tinted);
+}
+
+.lq-button[data-variant="destructive"] {
+  background-color: var(--lq-color-action-destructive);
+  color: var(--lq-color-on-action-destructive);
+}
+
+.lq-button[data-variant="plain"] {
+  background-color: var(--lq-color-action-plain);
+  color: var(--lq-color-on-action-plain);
+}
+
+/*
+ * Pressed-state tint deepening (spec.md ## States row `pressed` — "compressed
+ * glass; tint deepened; ≤80ms ease"). `filter: brightness(0.92)` is a unitless
+ * multiplier (no raw color or CSS unit; ADR-0003 compliant) and darkens the
+ * resolved surface fill per variant. Skipped on `plain` because the surface is
+ * transparent — there is no fill to deepen; the label keeps its color.
+ */
+.lq-button[data-variant="primary"]:active:not(:disabled),
+.lq-button[data-variant="secondary"]:active:not(:disabled),
+.lq-button[data-variant="tinted"]:active:not(:disabled),
+.lq-button[data-variant="destructive"]:active:not(:disabled) {
+  filter: brightness(0.92);
+  transition: filter var(--lq-duration-snappy) var(--lq-easing-standard);
+}
+
+/*
+ * Touch platforms clamp the hit target to the 44pt floor. Scoped to
+ * `pointer: coarse` AND `hover: none` so Windows / ChromeOS touch laptops
+ * (which expose coarse pointer alongside fine hover) keep the compact
+ * default density. Per-size selectors match the (0,2,0) specificity of the
+ * size rules above and come after them, so the clamp wins on pure-touch
+ * devices without descending specificity.
+ */
+@media (pointer: coarse) and (hover: none) {
+  .lq-button[data-size="sm"],
+  .lq-button[data-size="md"],
+  .lq-button[data-size="lg"] {
+    min-height: var(--lq-hit-target-touch);
+  }
+}

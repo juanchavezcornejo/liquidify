@@ -3,14 +3,15 @@
 from pathlib import Path
 
 from scripts.checks.component_files import (
+    ALLOWED_SIBLINGS,
     COMPONENT_ROOTS,
+    DRAFT_ONLY_FILES,
     REQUIRED_FILES,
     ComponentFiles,
 )
 
 
 def _make_component(comp_root, name, files):
-    import os
     comp_dir = comp_root / name
     comp_dir.mkdir(parents=True)
     for f in files:
@@ -108,6 +109,50 @@ class TestMissingFiles:
     def test_empty_component_dir(self, monkeypatch, tmp_path):
         comp_root = tmp_path / "packages/@liquidify/react/src/components"
         (comp_root / "Empty").mkdir(parents=True)
+        monkeypatch.chdir(tmp_path)
+        checker = ComponentFiles()
+        reports = checker.run([])
+        assert len(reports) > 0
+
+
+class TestDraftAndSiblings:
+    def test_spec_lock_is_allowed_sibling(self):
+        assert "spec.lock" in ALLOWED_SIBLINGS
+
+    def test_draft_only_recognises_spec_md(self):
+        assert "spec.md" in DRAFT_ONLY_FILES
+
+    def test_draft_component_with_only_spec_passes(self, monkeypatch, tmp_path):
+        comp_root = tmp_path / "packages/@liquidify/react/src/components"
+        _make_component(comp_root, "Button", ["spec.md"])
+        monkeypatch.chdir(tmp_path)
+        checker = ComponentFiles()
+        reports = checker.run([])
+        assert len(reports) == 0
+
+    def test_draft_with_spec_lock_sibling_passes(self, monkeypatch, tmp_path):
+        comp_root = tmp_path / "packages/@liquidify/react/src/components"
+        _make_component(comp_root, "Button", ["spec.md", "spec.lock"])
+        monkeypatch.chdir(tmp_path)
+        checker = ComponentFiles()
+        reports = checker.run([])
+        assert len(reports) == 0
+
+    def test_full_scaffold_with_spec_lock_sibling_passes(self, monkeypatch, tmp_path):
+        comp_root = tmp_path / "packages/@liquidify/react/src/components"
+        _make_component(comp_root, "Button", [
+            "spec.md", "spec.lock", "Button.tsx", "Button.test.tsx",
+            "Button.stories.tsx", "Button.e2e.spec.ts",
+        ])
+        monkeypatch.chdir(tmp_path)
+        checker = ComponentFiles()
+        reports = checker.run([])
+        assert len(reports) == 0
+
+    def test_partial_scaffold_with_spec_and_one_other_still_errors(self, monkeypatch, tmp_path):
+        # Spec + tsx but missing tests/stories/e2e — not draft, must error.
+        comp_root = tmp_path / "packages/@liquidify/react/src/components"
+        _make_component(comp_root, "Button", ["spec.md", "Button.tsx"])
         monkeypatch.chdir(tmp_path)
         checker = ComponentFiles()
         reports = checker.run([])

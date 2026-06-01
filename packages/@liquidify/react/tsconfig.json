@@ -2,7 +2,16 @@
   "extends": "../../../tsconfig.base.json",
   "compilerOptions": {
     "outDir": "./dist",
-    "rootDir": "./src"
+    "rootDir": "./src",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    // `types` is restricted on purpose: by listing only react + react-dom we
+    // opt out of automatic inclusion of every @types/* package in
+    // node_modules (e.g. @types/node), which would otherwise leak `process`,
+    // `Buffer`, etc. into component source where they have no business. Tests
+    // import named symbols from vitest / RTL directly, so they don't need
+    // globals. If a contributor adds a new ambient dep (e.g. a runtime that
+    // injects globals), append it here — do not delete the restriction.
+    "types": ["react", "react-dom"]
   },
   "include": ["src"]
 }

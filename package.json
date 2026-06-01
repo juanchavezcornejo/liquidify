@@ -17,6 +17,7 @@
     "@microsoft/tsdoc": "^0.15.1",
     "@playwright/test": "1.60.0",
     "@types/node": "^24.10.1",
+    "http-server": "^14.1.1",
     "tsx": "^4.20.6",
     "turbo": "^2.9.14",
     "typescript": "^5.9.3"

@@ -11,6 +11,16 @@ REQUIRED_FILES = [
     "{name}.e2e.spec.ts",
 ]
 
+# Bookkeeping files produced by tooling (e.g. spec_lock.py · LQ-223) that
+# live next to the 5 required files. Never required, never flagged extra.
+ALLOWED_SIBLINGS = {"spec.lock"}
+
+# Files that, on their own, mark a component as draft. The 9-step pipeline
+# lands the spec (steps 01–03) before the scaffold (step 04), so a working
+# tree carrying only the spec must not block the spec commit. The full
+# 5-file rule re-applies the moment any non-draft file appears.
+DRAFT_ONLY_FILES = {"spec.md"}
+
 COMPONENT_ROOTS = [
     "packages/@liquidify/react/src/components",
 ]
@@ -50,10 +60,21 @@ class ComponentFiles(Checker):
             for f in REQUIRED_FILES
         }
 
-        actual = set(f.name for f in comp_dir.iterdir() if f.is_file())
+        actual = {f.name for f in comp_dir.iterdir() if f.is_file()}
 
-        missing = expected - actual
-        extra = actual - expected
+        # Strip allowed-sibling bookkeeping (spec.lock etc.) before the
+        # missing/extra accounting so they neither inflate "extras" nor
+        # influence the draft-state predicate.
+        actual_core = actual - ALLOWED_SIBLINGS
+
+        # Draft cadence: spec authored, scaffold not yet run. Let the spec
+        # commit land without forcing the implementer to merge scopes.
+        # Empty dir (no spec.md either) still errors via the missing path.
+        if actual_core == DRAFT_ONLY_FILES:
+            return
+
+        missing = expected - actual_core
+        extra = actual_core - expected
 
         if missing:
             reports.append(Report(
