@@ -15,6 +15,13 @@ REQUIRED_FILES = [
 # live next to the 5 required files. Never required, never flagged extra.
 ALLOWED_SIBLINGS = {"spec.lock"}
 
+# Variant Playwright specs that grade the component against additional
+# surfaces (e.g. LQ-424 Refraction Lab). They follow the canonical
+# `{name}.<variant>.e2e.spec.ts` naming and are co-located with the
+# required `{name}.e2e.spec.ts` so a component's full visual contract
+# is locally addressable.
+ALLOWED_E2E_VARIANT_SUFFIX = ".e2e.spec.ts"
+
 # Files that, on their own, mark a component as draft. The 9-step pipeline
 # lands the spec (steps 01–03) before the scaffold (step 04), so a working
 # tree carrying only the spec must not block the spec commit. The full
@@ -62,10 +69,18 @@ class ComponentFiles(Checker):
 
         actual = {f.name for f in comp_dir.iterdir() if f.is_file()}
 
-        # Strip allowed-sibling bookkeeping (spec.lock etc.) before the
+        # Strip allowed-sibling bookkeeping (spec.lock etc.) and variant
+        # Playwright specs (`{name}.<variant>.e2e.spec.ts`) before the
         # missing/extra accounting so they neither inflate "extras" nor
         # influence the draft-state predicate.
-        actual_core = actual - ALLOWED_SIBLINGS
+        variant_e2e = {
+            f
+            for f in actual
+            if f.endswith(ALLOWED_E2E_VARIANT_SUFFIX)
+            and f.startswith(f"{name}.")
+            and f != f"{name}{ALLOWED_E2E_VARIANT_SUFFIX}"
+        }
+        actual_core = actual - ALLOWED_SIBLINGS - variant_e2e
 
         # Draft cadence: spec authored, scaffold not yet run. Let the spec
         # commit land without forcing the implementer to merge scopes.
