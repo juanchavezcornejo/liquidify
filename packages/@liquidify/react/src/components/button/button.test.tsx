@@ -268,6 +268,18 @@ describe("Button — className composition", () => {
     expect(btn.className).toContain("lq-button")
     expect(btn.className.split(/\s+/)).not.toContain("undefined")
   })
+
+  it("forwards a consumer-supplied className onto the rendered <button>", () => {
+    // Contract: a className passed by the consumer reaches the DOM root so
+    // app-level overrides (extra spacing, theming hooks, test selectors) work.
+    // useGlass merges `className` into glassProps.className; this test locks
+    // that contract against future refactors of either side.
+    render(<Button className="custom-x">Labeled</Button>)
+    const btn = screen.getByRole("button", { name: "Labeled" })
+    const classes = btn.className.split(/\s+/)
+    expect(classes).toContain("lq-button")
+    expect(classes).toContain("custom-x")
+  })
 })
 
 // ---------------------------------------------------------------------------
@@ -290,5 +302,43 @@ describe("Button — WAAPI motion (--lq-duration-fast / --lq-duration-snappy)", 
 
     // At least one WAAPI mechanism must be active after the hover.
     expect(animateCalled || animationsPresent).toBe(true)
+  })
+
+  it("does NOT schedule the hover pulse while loading (HIG: busy state suppresses affordance)", () => {
+    render(<Button loading>Saving</Button>)
+    const btn = screen.getByRole("button")
+    fireEvent.mouseEnter(btn)
+    expect(animateSpy).not.toHaveBeenCalled()
+  })
+
+  it("does NOT schedule the hover pulse while disabled (HIG: disabled = no interactive feedback)", () => {
+    render(<Button disabled>Off</Button>)
+    const btn = screen.getByRole("button")
+    fireEvent.mouseEnter(btn)
+    expect(animateSpy).not.toHaveBeenCalled()
+  })
+
+  it("does NOT schedule the hover pulse when prefers-reduced-motion: reduce", () => {
+    // jsdom does not parse media queries; stub matchMedia so the reduce
+    // branch in handleMouseEnter is exercised. Restored by vi.restoreAllMocks
+    // in afterEach, so no test bleed.
+    const mm = vi.spyOn(window, "matchMedia").mockImplementation(
+      (query: string) =>
+        ({
+          matches: query === "(prefers-reduced-motion: reduce)",
+          media: query,
+          onchange: null,
+          addListener: () => {},
+          removeListener: () => {},
+          addEventListener: () => {},
+          removeEventListener: () => {},
+          dispatchEvent: () => false,
+        }) as MediaQueryList,
+    )
+    render(<Button>Hover</Button>)
+    const btn = screen.getByRole("button")
+    fireEvent.mouseEnter(btn)
+    expect(animateSpy).not.toHaveBeenCalled()
+    mm.mockRestore()
   })
 })

@@ -35,7 +35,7 @@
     transform var(--lq-duration-snappy) var(--lq-easing-standard);
 }
 
-[data-spinner] {
+.lq-button [data-spinner] {
   display: inline-block;
   width: var(--lq-space-16);
   height: var(--lq-space-16);
@@ -50,7 +50,7 @@
     transition: none;
   }
 
-  [data-spinner] {
+  .lq-button [data-spinner] {
     animation: none;
   }
 }
@@ -93,6 +93,12 @@
  * ring carries the brand-correct keyboard-focus signal against the page
  * background. Total ring footprint: 4px outside the button perimeter, which
  * satisfies the SC 2.4.13 minimum-area criterion.
+ *
+ * Cascade note: when a button is both keyboard-focused AND hovered, this
+ * rule's `box-shadow` overrides the `:hover` ambient elevation above. The
+ * focus ring is the more important affordance per WCAG 2.4.13 (and Apple
+ * HIG's focus precedence), so suppressing the hover lift in that combined
+ * state is intentional, not a regression.
  */
 .lq-button:focus-visible {
   outline: none;

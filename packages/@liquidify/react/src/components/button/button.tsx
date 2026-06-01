@@ -141,6 +141,11 @@ export const Button = ({
   const handleMouseEnter = () => {
     const el = ref.current
     if (!el) return
+    // Apple HIG: disabled controls show no interactive feedback; a busy
+    // control suppresses affordance signals while the task is in flight.
+    // CSS already blocks pointer-events on `:disabled`, but `loading` keeps
+    // the button focusable and hoverable, so the JS path must gate too.
+    if (loading || disabled) return
     // Honour prefers-reduced-motion: reduce. The CSS guard in styles.css
     // only collapses CSS transitions; a direct Element.animate() call
     // bypasses that media query, so the JS path needs its own check.
