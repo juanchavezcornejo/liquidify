@@ -57,7 +57,7 @@ export default mergeConfig(shared, {
       // that Vitest never imports; excluding them keeps the 100%-line floor
       // honest. If a helper is ever consumed by a unit test, drop the
       // path-specific exclude and rely on real coverage.
-      exclude: ['**/*.d.ts', 'src/test-utils/**'],
+      exclude: ['**/*.d.ts', 'src/test-utils/**', '**/*.e2e.spec.ts'],
     },
   },
 });
