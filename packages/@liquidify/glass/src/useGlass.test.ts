@@ -23,7 +23,7 @@ describe("useGlass", () => {
     const { result } = renderHook(() => useGlass())
     // L2/L3 custom properties flow from the builders, not a hand-copied list.
     expect(result.current.props.style).toMatchObject({
-      "--lq-glass-blur": "var(--lq-space-20)",
+      "--lq-glass-blur": "var(--lq-glass-material-blur)",
       "--lq-glass-saturate": "1.8",
       "--lq-glass-tint": "light-dark(var(--lq-color-glass-tint-light), var(--lq-color-glass-tint-dark))",
     })

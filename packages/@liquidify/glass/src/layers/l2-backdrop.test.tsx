@@ -8,9 +8,9 @@ describe("L2 backdrop layer", () => {
     expect(l2Backdrop.ssrSafe).toBe(true)
   })
 
-  it("sources blur from a token and saturation as a unitless multiplier", () => {
+  it("sources blur from --lq-glass-material-blur token var", () => {
     const v = l2Backdrop.vars()
-    expect(v["--lq-glass-blur"]).toMatch(/^var\(--lq-/)
+    expect(v["--lq-glass-blur"]).toBe("var(--lq-glass-material-blur)")
     expect(v["--lq-glass-saturate"]).toBe("1.8")
   })
 
