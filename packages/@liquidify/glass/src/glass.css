@@ -22,9 +22,9 @@
      url() term and keep blur+saturate; the @supports block below covers no
      backdrop-filter at all. */
   backdrop-filter: var(--lq-glass-filter, url(#lq-glass-refraction-regular-low))
-    blur(var(--lq-glass-blur, var(--lq-space-20))) saturate(var(--lq-glass-saturate, 1.8));
+    blur(var(--lq-glass-blur, var(--lq-glass-material-blur))) saturate(var(--lq-glass-saturate, 1.8));
   -webkit-backdrop-filter: var(--lq-glass-filter, url(#lq-glass-refraction-regular-low))
-    blur(var(--lq-glass-blur, var(--lq-space-20))) saturate(var(--lq-glass-saturate, 1.8));
+    blur(var(--lq-glass-blur, var(--lq-glass-material-blur))) saturate(var(--lq-glass-saturate, 1.8));
 }
 
 /* LQ-425 — material × perf filter selection. GlassPrimitive stamps
