@@ -77,6 +77,24 @@ describe("useGlass", () => {
   })
 })
 
+describe("useGlass surface contract (ADR-0007)", () => {
+  it("stamps data-glass-material defaulting to regular", () => {
+    const { result } = renderHook(() => useGlass())
+    expect(result.current.props["data-glass-material"]).toBe("regular")
+  })
+
+  it("stamps data-glass-perf defaulting to low", () => {
+    const { result } = renderHook(() => useGlass())
+    expect(result.current.props["data-glass-perf"]).toBe("low")
+  })
+
+  it("honours an explicit material and perf", () => {
+    const { result } = renderHook(() => useGlass({ material: "thick", perf: "high" }))
+    expect(result.current.props["data-glass-material"]).toBe("thick")
+    expect(result.current.props["data-glass-perf"]).toBe("high")
+  })
+})
+
 describe("detectCapabilities", () => {
   it("reports no WebGL under jsdom (no GL context)", () => {
     expect(detectCapabilities()).toEqual({ webgl: false })

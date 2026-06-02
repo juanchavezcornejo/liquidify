@@ -167,7 +167,13 @@ function renderCss(data) {
       const lightFill1 = spec.light.fills[1] ?? 'transparent';
       const darkFill1 = spec.dark.fills[1] ?? 'transparent';
       const fill1 = lightDark(lightFill1, darkFill1);
-      const selector = `:root[data-platform="${platform}"][data-glass-material="${tier}"]`;
+      // Descendant combinator, not adjacent: `data-platform` lives on the
+      // document root while `data-glass-material` is stamped per surface
+      // (ADR-0007). Matching the surface element under a platform root sets
+      // --lq-glass-material-blur on the surface so a button's blur resolves to
+      // the platform value (iOS 100px) instead of inheriting the macOS :root
+      // fallback. The adjacent form `[…][…]` never matched a real surface.
+      const selector = `:root[data-platform="${platform}"] [data-glass-material="${tier}"]`;
       blocks.push(
         `${selector} {\n` +
           `  --lq-glass-material-blur: ${lightBlur};\n` +

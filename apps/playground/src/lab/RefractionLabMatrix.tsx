@@ -66,7 +66,7 @@ export const RefractionLabMatrix = ({ perfMode = "high" }: RefractionLabMatrixPr
             data-radius={radius.name}
             style={{ display: "flex", justifyContent: "center" }}
           >
-            <Button variant={variant} className={`refraction-lab-cell rl-${radius.name}`}>
+            <Button variant={variant} perf={perfMode} className={`refraction-lab-cell rl-${radius.name}`}>
               {variant}
             </Button>
           </div>

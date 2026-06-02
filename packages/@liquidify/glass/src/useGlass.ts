@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react"
 import { useMemo } from "react"
 import { glassLayers } from "./layers"
+import type { GlassMaterial, GlassPerf } from "./layers/l1-svg-filter"
 import { negotiateTier } from "./tier-negotiation"
 import type { GlassCapabilities, GlassTier, LayerStyle } from "./types"
 
@@ -61,6 +62,20 @@ export interface UseGlassOptions {
    * value-equal, so it is a perf rather than a correctness concern.
    */
   readonly style?: CSSProperties
+  /**
+   * Material tier of the surface. Drives the `data-glass-material` attribute
+   * the cascade reads in `glass.css` (filter id) and `material-tokens`
+   * (per-platform blur). Stamped on *every* surface, not just
+   * `GlassPrimitive` — this is the ADR-0007 surface contract that lifts
+   * iOS blur (dim 5) and perf-filter selection (dim 6). Default `"regular"`.
+   */
+  readonly material?: GlassMaterial
+  /**
+   * Perf budget of the surface. Drives `data-glass-perf` so the
+   * `[data-glass-material][data-glass-perf]` selector picks the matching
+   * filter id (ADR-0006/0007). Default `"low"`.
+   */
+  readonly perf?: GlassPerf
 }
 
 /** Props a surface element spreads to adopt the negotiated glass styling. */
@@ -69,6 +84,19 @@ export interface GlassSurfaceProps {
   readonly className: string
   /** The negotiated tier, surfaced for the deferred L4 pass. */
   readonly "data-tier": GlassTier
+  /**
+   * Material tier (ADR-0007). The cascade in `glass.css` and
+   * `material-tokens.generated.css` keys the filter id and per-platform blur
+   * off this attribute; without it iOS blur silently falls back to the macOS
+   * `:root` value.
+   */
+  readonly "data-glass-material": GlassMaterial
+  /**
+   * Perf budget (ADR-0006/0007). Pairs with `data-glass-material` so the
+   * `[data-glass-material][data-glass-perf]` selector resolves the matching
+   * filter id.
+   */
+  readonly "data-glass-perf": GlassPerf
   /**
    * The composed `--lq-glass-*` custom properties (ADR-0004), with any
    * consumer `style` merged on top. Spread onto the element — never written
@@ -172,6 +200,8 @@ export function useGlass(options: UseGlassOptions = {}): UseGlassResult {
   }, [cinematic, injected])
   const className = options.className
   const consumerStyle = options.style
+  const material = options.material ?? "regular"
+  const perf = options.perf ?? "low"
   return useMemo<UseGlassResult>(() => {
     const tier = negotiateTier({ cinematic, capabilities: { webgl } })
     return {
@@ -179,8 +209,10 @@ export function useGlass(options: UseGlassOptions = {}): UseGlassResult {
       props: {
         className: className ? `lq-glass ${className}` : "lq-glass",
         "data-tier": tier,
+        "data-glass-material": material,
+        "data-glass-perf": perf,
         style: consumerStyle ? { ...STANDARD_SURFACE_VARS, ...consumerStyle } : STANDARD_SURFACE_VARS,
       },
     }
-  }, [cinematic, webgl, className, consumerStyle])
+  }, [cinematic, webgl, className, consumerStyle, material, perf])
 }

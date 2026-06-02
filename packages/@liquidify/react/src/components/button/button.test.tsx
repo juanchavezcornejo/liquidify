@@ -283,6 +283,32 @@ describe("Button — className composition", () => {
 })
 
 // ---------------------------------------------------------------------------
+// 10b. Glass surface contract (ADR-0007) — every surface stamps
+//      data-glass-material / data-glass-perf so the platform blur + perf
+//      filter resolve. Button calls useGlass() directly, so the attrs must
+//      flow from useGlass, not GlassPrimitive.
+// ---------------------------------------------------------------------------
+describe("Button — glass surface contract (ADR-0007)", () => {
+  it("stamps data-glass-material and data-glass-perf on the rendered button", () => {
+    render(<Button>Continue</Button>)
+    const btn = screen.getByRole("button", { name: "Continue" })
+    expect(btn).toHaveAttribute("data-glass-material", "regular")
+    expect(btn).toHaveAttribute("data-glass-perf", "low")
+  })
+
+  it("honours explicit material and perf props", () => {
+    render(
+      <Button material="thick" perf="high">
+        Continue
+      </Button>,
+    )
+    const btn = screen.getByRole("button", { name: "Continue" })
+    expect(btn).toHaveAttribute("data-glass-material", "thick")
+    expect(btn).toHaveAttribute("data-glass-perf", "high")
+  })
+})
+
+// ---------------------------------------------------------------------------
 // 11. WAAPI — motion tokens wired; assert animate call after interaction
 // ---------------------------------------------------------------------------
 describe("Button — WAAPI motion (--lq-duration-fast / --lq-duration-snappy)", () => {
