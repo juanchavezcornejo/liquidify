@@ -14,9 +14,11 @@
  * <Button variant="primary" size="md" onClick={handleSave}>Save changes</Button>
  * ```
  */
-import { useGlass } from "@liquidify/glass"
+import { type GlassMaterial, type GlassPerf, useGlass } from "@liquidify/glass"
 import { type MouseEvent, type ReactElement, type ReactNode, useRef } from "react"
 import "../../styles.css"
+
+export type { GlassMaterial, GlassPerf } from "@liquidify/glass"
 
 /** All supported button variants. */
 export type ButtonVariant = "primary" | "secondary" | "tinted" | "destructive" | "plain"
@@ -83,6 +85,24 @@ export interface ButtonProps {
    * properties as described in ADR-0004.
    */
   readonly className?: string
+
+  /**
+   * Material tier of the glass surface (ADR-0006/0007). Forwarded to
+   * {@link useGlass} so the rendered `<button>` carries `data-glass-material`
+   * and the cascade resolves the per-platform blur + filter id.
+   *
+   * @defaultValue `"regular"`
+   */
+  readonly material?: GlassMaterial
+
+  /**
+   * Perf budget of the glass surface (ADR-0006/0007). Forwarded to
+   * {@link useGlass} as `data-glass-perf`; `"high"` opts this surface into the
+   * edge-lensing filter.
+   *
+   * @defaultValue `"low"`
+   */
+  readonly perf?: GlassPerf
 }
 
 /**
@@ -121,6 +141,8 @@ export const Button = ({
   loading = false,
   onClick,
   className,
+  material = "regular",
+  perf = "low",
 }: ButtonProps): ReactElement => {
   const ref = useRef<HTMLButtonElement>(null)
   // Track the in-flight hover Animation so a rapid re-hover cancels the
@@ -128,7 +150,7 @@ export const Button = ({
   // when the user moves the cursor in/out faster than --lq-duration-fast.
   const hoverAnimRef = useRef<Animation | null>(null)
 
-  const { props: glassProps } = useGlass({ className })
+  const { props: glassProps } = useGlass({ className, material, perf })
 
   const handleClick = (event: MouseEvent<HTMLButtonElement>) => {
     if (loading) {

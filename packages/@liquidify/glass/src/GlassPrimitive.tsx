@@ -203,21 +203,25 @@ export function GlassPrimitive<E extends ElementType = "div">(props: GlassPrimit
     return () => ro.disconnect()
   }, [hostEl, consumerBorderRadius])
 
-  const surface = useGlass({ cinematic, capabilities, className, style: style as CSSProperties | undefined })
-  // Spread order: defaults (data-glass-material/perf, surface props) first,
-  // then `rest` so a consumer-supplied `data-glass-material` / `data-glass-perf`
-  // wins. The dev-mode missing-root marker stays last so it is never silently
-  // shadowed by a stray consumer attr with the same key (it is a diagnostic,
-  // not a public override).
+  // The surface contract (ADR-0007) lives in `useGlass`: it stamps
+  // `data-glass-material`/`data-glass-perf` so *every* consumer — not just this
+  // primitive — gets the platform blur and perf filter. GlassPrimitive resolves
+  // the `GlassRoot.perf` context fallback first, then delegates; the attributes
+  // arrive via `surface.props` rather than being hand-stamped here.
+  const surface = useGlass({
+    cinematic,
+    capabilities,
+    className,
+    style: style as CSSProperties | undefined,
+    material: resolvedMaterial,
+    perf: resolvedPerf,
+  })
+  // Spread order: surface props (className, data-tier, data-glass-material/perf)
+  // first, then `rest` so a consumer-supplied attribute wins. The dev-mode
+  // missing-root marker stays last so it is never silently shadowed by a stray
+  // consumer attr with the same key (it is a diagnostic, not a public override).
   return (
-    <Tag
-      ref={setRef}
-      data-glass-material={resolvedMaterial}
-      data-glass-perf={resolvedPerf}
-      {...surface.props}
-      {...(rest as Record<string, unknown>)}
-      {...devMissingRoot}
-    >
+    <Tag ref={setRef} {...surface.props} {...(rest as Record<string, unknown>)} {...devMissingRoot}>
       {children}
     </Tag>
   )

@@ -135,16 +135,25 @@ describe("material-tokens.generated.css", () => {
     expect(css).toContain("--lq-glass-fill-0: light-dark(")
   })
 
-  it("has per-platform+material scoped blocks for iOS and macOS tiers", () => {
+  it("scopes material tokens to the surface under a platform root (ADR-0007)", () => {
+    // Material is a *per-surface* property: `data-glass-material` lands on the
+    // glass element (button), while `data-platform` lives on the document root
+    // (ADR-0007 surface contract). The selector must therefore be a descendant
+    // combinator — `:root[data-platform] [data-glass-material]` — not both
+    // attributes on one element. The adjacent form `[…][…]` only matches when
+    // the root itself carries the material, which no surface does, so iOS blur
+    // silently fell back to the 30px macOS `:root` value (audit dim 5).
     const css = readFileSync(GEN_CSS, "utf8")
     const iosTiers = ["ultrathin", "thin", "regular", "thick", "chrome"]
     const macosTiers = ["ultrathin", "thin", "medium", "thick", "ultrathick"]
     for (const tier of iosTiers) {
-      expect(css).toContain(`[data-platform="ios"][data-glass-material="${tier}"]`)
+      expect(css).toContain(`[data-platform="ios"] [data-glass-material="${tier}"]`)
     }
     for (const tier of macosTiers) {
-      expect(css).toContain(`[data-platform="macos"][data-glass-material="${tier}"]`)
+      expect(css).toContain(`[data-platform="macos"] [data-glass-material="${tier}"]`)
     }
+    // The buggy adjacent form must be gone entirely.
+    expect(css).not.toContain(`[data-platform="ios"][data-glass-material=`)
   })
 
   it("uses light-dark() for scheme-adaptive fills", () => {
