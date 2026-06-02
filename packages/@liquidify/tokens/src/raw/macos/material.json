@@ -1,0 +1,24 @@
+{
+  "material": {
+    "ultrathin": {
+      "light": { "fills": ["rgba(246,246,246,0.36)"], "backdropBlur": "30px" },
+      "dark": { "fills": ["rgba(0,0,0,0.10)"], "backdropBlur": "30px" }
+    },
+    "thin": {
+      "light": { "fills": ["rgba(246,246,246,0.48)"], "backdropBlur": "30px" },
+      "dark": { "fills": ["rgba(0,0,0,0.20)"], "backdropBlur": "30px" }
+    },
+    "medium": {
+      "light": { "fills": ["rgba(246,246,246,0.60)"], "backdropBlur": "30px" },
+      "dark": { "fills": ["rgba(0,0,0,0.29)"], "backdropBlur": "30px" }
+    },
+    "thick": {
+      "light": { "fills": ["rgba(246,246,246,0.72)"], "backdropBlur": "30px" },
+      "dark": { "fills": ["rgba(0,0,0,0.40)"], "backdropBlur": "30px" }
+    },
+    "ultrathick": {
+      "light": { "fills": ["rgba(246,246,246,0.84)"], "backdropBlur": "30px" },
+      "dark": { "fills": ["rgba(0,0,0,0.50)"], "backdropBlur": "30px" }
+    }
+  }
+}
