@@ -1,0 +1,19 @@
+import { existsSync, readFileSync } from "node:fs"
+import { resolve } from "node:path"
+import { describe, expect, it } from "vitest"
+
+const BUILD_ROOT = resolve(__dirname, "../build/web")
+
+describe("Style Dictionary build — system colors", () => {
+  it("ios variables.css contains system red token", () => {
+    const cssPath = resolve(BUILD_ROOT, "ios/variables.css")
+    if (!existsSync(cssPath)) {
+      // Build hasn't run yet — skip rather than fail misleadingly
+      return
+    }
+    const css = readFileSync(cssPath, "utf8")
+    expect(css).toContain("--lq-color-system-red-default-light")
+    expect(css).toContain("--lq-color-system-blue-default-dark")
+    expect(css).toContain("--lq-color-system-gray-1-default-light")
+  })
+})

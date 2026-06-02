@@ -4,7 +4,8 @@ import type { Config } from 'style-dictionary/types';
 export type Platform = 'macos' | 'ios' | 'ipados';
 
 /**
- * All 13 token categories (ADR-0003).
+ * All token categories (ADR-0003 baseline of 13 + glass-engine added by
+ * ADR-0006 for L1 SVG refraction filter parameters).
  *
  * Each maps to a `src/raw/<platform>/<category>.json` source file.
  */
@@ -22,6 +23,8 @@ export const CATEGORIES = [
   'z',
   'bp',
   'hit-target',
+  'glass-engine',
+  'system-color',
 ] as const satisfies readonly string[];
 
 export type TokenCategory = (typeof CATEGORIES)[number];
