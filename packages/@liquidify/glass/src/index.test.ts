@@ -14,7 +14,10 @@ describe("@liquidify/glass entry surface", () => {
 
   it("re-exports the layer registry and filter id", () => {
     expect(glass.glassLayers.map((l) => l.level)).toEqual([1, 2, 3, 4])
-    expect(glass.L1_FILTER_ID).toBe("lq-glass-refraction")
+    // LQ-425 — L1_FILTER_ID is now the default cheap filter (regular × low);
+    // the legacy `lq-glass-refraction` literal expanded into six material × perf
+    // ids and the default alias points at the SSR-safe option.
+    expect(glass.L1_FILTER_ID).toBe("lq-glass-refraction-regular-low")
     expect(glass.CINEMATIC_FLAG_DEFAULT).toBe(false)
     expect(typeof glass.l1Refraction).toBe("object")
     expect(typeof glass.l2Backdrop).toBe("object")

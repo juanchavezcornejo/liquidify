@@ -10,7 +10,9 @@
     "test": "turbo run test",
     "build": "turbo run build",
     "setup": "sh scripts/bootstrap.sh",
-    "check": "python3 scripts/check.py"
+    "check": "python3 scripts/check.py",
+    "codegen": "node scripts/codegen/glass-engine.mjs",
+    "codegen:check": "node scripts/codegen/glass-engine.mjs --check"
   },
   "devDependencies": {
     "@biomejs/biome": "2.4.15",

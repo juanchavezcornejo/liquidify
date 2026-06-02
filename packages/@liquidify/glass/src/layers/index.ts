@@ -9,7 +9,16 @@ import { l2Backdrop } from "./l2-backdrop"
 import { l3Gradient } from "./l3-gradient"
 import { l4Cinematic } from "./l4-cinematic"
 
-export { GlassRefractionFilter, L1_FILTER_ID, l1Refraction, l1RefractionParams } from "./l1-svg-filter"
+export type { GlassMaterial, GlassPerf } from "./l1-svg-filter"
+export {
+  filterIdFor,
+  GLASS_MATERIALS,
+  GLASS_PERF_MODES,
+  GlassRefractionFilter,
+  L1_FILTER_ID,
+  l1Refraction,
+  l1RefractionParams,
+} from "./l1-svg-filter"
 export { l2Backdrop } from "./l2-backdrop"
 export { l3Gradient } from "./l3-gradient"
 export { l4Cinematic } from "./l4-cinematic"

@@ -17,7 +17,7 @@
     },
     "figma": {
       "type": "local",
-      "command": ["npx", "-y", "figma-developer-mcp"],
+      "command": ["npx", "-y", "figma-developer-mcp", "--stdio"],
       "enabled": true,
       "environment": {
         "FIGMA_API_KEY": "{env:FIGMA_TOKEN}"

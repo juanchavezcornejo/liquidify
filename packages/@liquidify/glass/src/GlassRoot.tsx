@@ -1,12 +1,18 @@
 import type { ReactElement, ReactNode } from "react"
-import { createContext, useContext, useEffect, useRef, useState } from "react"
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react"
 import { coalesceMicrotask } from "./coalesce"
-import { GlassRefractionFilter, L1_FILTER_ID } from "./layers/l1-svg-filter"
+import { type GlassPerf, GlassRefractionFilter, L1_FILTER_ID } from "./layers/l1-svg-filter"
 
-/** Value carried by the glass context — currently the shared filter id. */
+/** Value carried by the glass context. */
 export interface GlassContextValue {
-  /** Id of the once-mounted L1 refraction filter. */
+  /** Id of the legacy default filter (regular × low). */
   readonly filterId: string
+  /**
+   * Active perf budget for the subtree (LQ-425). Surfaces under this root
+   * default their `perf` to this value; an individual `<GlassPrimitive>` can
+   * still opt up or down via its own `perf` prop.
+   */
+  readonly perf: GlassPerf
 }
 
 const GlassContext = createContext<GlassContextValue | null>(null)
@@ -14,7 +20,7 @@ const GlassContext = createContext<GlassContextValue | null>(null)
 /**
  * Read the nearest {@link GlassRoot} context, or `null` when a surface is
  * rendered outside a root. Lets descendants discover the shared filter id
- * without prop-drilling.
+ * and active perf budget without prop-drilling.
  */
 export function useGlassContext(): GlassContextValue | null {
   return useContext(GlassContext)
@@ -24,12 +30,19 @@ export function useGlassContext(): GlassContextValue | null {
 export interface GlassRootProps {
   /** Subtree that may contain glass surfaces. */
   readonly children?: ReactNode
+  /**
+   * Perf budget shared with every descendant glass surface (LQ-425).
+   * `"low"` (default) is the SSR-safe single-octave filter; `"high"` adds
+   * edge lensing and (eventually, LQ-426) chromatic aberration.
+   */
+  readonly perf?: GlassPerf
 }
 
 /**
- * Global mount for the glass engine. Injects the shared L1 refraction SVG
- * filter exactly once and provides the glass context to every descendant
- * surface. Two dedup layers keep the document at one filter graph:
+ * Global mount for the glass engine. Injects the six material × perf SVG
+ * refraction filters exactly once and provides the glass context to every
+ * descendant surface (LQ-425; pre-LQ-425 the host carried a single static
+ * filter). Two dedup layers keep the document at one filter graph:
  *
  * - **Nested roots** (one React tree) detect the existing context and skip
  *   the mount synchronously, so no second host ever renders.
@@ -43,8 +56,9 @@ export interface GlassRootProps {
  *
  * @see §04 — one filter graph per app; surfaces reference it by id
  * @see ADR-0004 — Glass engine styling
+ * @see ADR-0006 — LQ-425 engine fidelity (material × perf filters)
  */
-export function GlassRoot({ children }: GlassRootProps): ReactElement {
+export function GlassRoot({ children, perf = "low" }: GlassRootProps): ReactElement {
   const existing = useContext(GlassContext)
   const hostRef = useRef<SVGSVGElement | null>(null)
   const [hostMounted, setHostMounted] = useState(true)
@@ -82,11 +96,17 @@ export function GlassRoot({ children }: GlassRootProps): ReactElement {
     return () => observer.disconnect()
   }, [existing])
 
+  const contextValue = useMemo<GlassContextValue>(() => ({ filterId: L1_FILTER_ID, perf }), [perf])
+
   if (existing !== null) {
+    // A nested root inherits but cannot override the parent's perf budget —
+    // the host filter graph is shared, so the perf decision belongs to the
+    // outermost root. Surfaces still pick a different perf via their own
+    // prop if they need to opt up or down.
     return <>{children}</>
   }
   return (
-    <GlassContext.Provider value={{ filterId: L1_FILTER_ID }}>
+    <GlassContext.Provider value={contextValue}>
       {hostMounted && (
         <svg ref={hostRef} aria-hidden="true" focusable="false" className="lq-glass-filter-host">
           <defs>

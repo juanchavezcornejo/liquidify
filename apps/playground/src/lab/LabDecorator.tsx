@@ -15,16 +15,18 @@
  * single screenshot baseline.
  */
 import type { Decorator } from "@storybook/react"
-import { type CSSProperties, type ReactElement, type ReactNode, useMemo } from "react"
+import { type CSSProperties, type ReactElement, type ReactNode, useEffect, useMemo } from "react"
 import { LAB_BACKGROUND_COMPONENTS, type LabBackgroundToolbarValue } from "./backgrounds"
 
 type LabMotion = "static" | "animated"
 type LabLayout = "solo" | "split"
+type LabPlatform = "macos" | "ipados" | "ios"
 
 interface LabGlobals {
   readonly labBackground?: LabBackgroundToolbarValue
   readonly labMotion?: LabMotion
   readonly labLayout?: LabLayout
+  readonly labPlatform?: LabPlatform
 }
 
 const FULL_BLEED: CSSProperties = {
@@ -118,7 +120,46 @@ export const labDecorator: Decorator = (Story, context) => {
   )
 }
 
+/**
+ * LQ-425 — mirror the Lab platform toolbar onto `<html data-platform>`. The
+ * L1 refraction filter reads `--lq-glass-engine-*` from the root element and
+ * re-emits its turbulence / displacement attrs on mutation, so a platform
+ * swap repaints refraction without remounting stories.
+ */
+export const labPlatformDecorator: Decorator = (Story, context) => {
+  const globals = (context.globals ?? {}) as LabGlobals
+  const platform = globals.labPlatform ?? "macos"
+  useEffect(() => {
+    if (typeof document === "undefined") return
+    const root = document.documentElement
+    const previous = root.getAttribute("data-platform")
+    root.setAttribute("data-platform", platform)
+    return () => {
+      if (previous === null) {
+        root.removeAttribute("data-platform")
+      } else {
+        root.setAttribute("data-platform", previous)
+      }
+    }
+  }, [platform])
+  return <Story />
+}
+
 export const labGlobalTypes = {
+  labPlatform: {
+    name: "Lab platform",
+    description: "Stamp <html data-platform> so refraction tokens swap per Apple platform (LQ-425).",
+    defaultValue: "macos",
+    toolbar: {
+      icon: "globe",
+      items: [
+        { value: "macos", title: "macOS" },
+        { value: "ipados", title: "iPadOS" },
+        { value: "ios", title: "iOS" },
+      ],
+      dynamicTitle: true,
+    },
+  },
   labBackground: {
     name: "Lab background",
     description: "Refraction Lab background harness (LQ-424).",
