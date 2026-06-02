@@ -73,7 +73,7 @@ class TestCLI:
                 with patch("sys.argv", ["check.py", "--stage", "pre-commit"]):
                     main()
             assert exc.value.code == 0
-            mock_run.assert_called_once_with("pre-commit", strict=False, paths=None, json_output=False, no_build=False)
+            mock_run.assert_called_once_with("pre-commit", strict=False, paths=None, json_output=False, no_build=False, skip=set())
 
     def test_strict_flag(self):
         with patch("scripts.check.run_stage", return_value=0) as mock_run:
@@ -81,7 +81,7 @@ class TestCLI:
                 with patch("sys.argv", ["check.py", "--stage", "pre-commit", "--strict"]):
                     main()
             assert exc.value.code == 0
-            mock_run.assert_called_once_with("pre-commit", strict=True, paths=None, json_output=False, no_build=False)
+            mock_run.assert_called_once_with("pre-commit", strict=True, paths=None, json_output=False, no_build=False, skip=set())
 
     def test_paths_flag_parsed(self):
         with patch("scripts.check.run_stage", return_value=0) as mock_run:

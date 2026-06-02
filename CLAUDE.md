@@ -16,11 +16,21 @@ SwiftUI-grade fidelity. Solo developer. Spec-driven + TDD per the bible.
 9.  /check-component \<name\>
 
 ## Rules requiring agent intent (not hook-enforceable)
+- One component per session. Spanning tasks split into multiple sessions.
+
+## Rules previously agent-intent, now deterministically enforced
 - Tests fail first. Implementation makes them pass. Never modify tests
-  to accommodate implementation.
+  to accommodate implementation. → `tdd_ordering` (pre-push) walks branch
+  history from `merge-base origin/main..HEAD` and rejects any added
+  `<Name>.tsx` whose matching `<Name>.test.tsx` did not land in an
+  earlier or the same commit. Layered with `mutation_probe` (commit-msg).
 - The orchestrator session never reads raw HIG markdown or raw Figma
   JSON — those go through the doc-fetcher / figma-extractor subagents.
-- One component per session. Spanning tasks split into multiple sessions.
+  → `no_raw_refs` (pre-commit) refuses staged paths matching the agent-
+  private bundle conventions (`tmp/refs/**`, `*-figma.json`, `hig-raw/`,
+  …) AND refuses any text file whose contents carry the bundle-template
+  signatures (`# … reference bundle` header, `## Apple HIG` + `## React
+  / web` section pair, figma-extractor JSON-schema fingerprint).
 
 ## Where things live
 - Behaviour:  source code (TSDoc on entry points carries the narrative).
