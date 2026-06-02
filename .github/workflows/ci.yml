@@ -109,6 +109,16 @@ jobs:
           echo "Base for staged delta: $BASE"
           git reset -q --mixed "$BASE"
           git add -A
+      # LQ-425 — the L1 SVG refraction filter inlines numeric attrs (SVG
+      # filter primitives reject CSS var()), so a node generator emits a
+      # typed TS module + the lab CSS shim from the platform JSON sources.
+      # Run --check up-front so a stale generated file fails fast with a
+      # specific message before the broader pre-commit sweep. The auto-
+      # discovered `glass_engine_generated_fresh` Python checker also runs
+      # inside the sweep below; this explicit step is defence in depth and
+      # gives the failure a clearer surface.
+      - name: glass engine codegen fresh
+        run: node scripts/codegen/glass-engine.mjs --check
       - name: pre-commit gates
         run: |
           python3 scripts/check.py --stage pre-commit --strict --no-build \
