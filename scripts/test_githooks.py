@@ -89,14 +89,14 @@ class TestHookShims:
             content = (GITHOOKS_DIR / hook).read_text()
             assert "exec python3 scripts/check.py" in content, f"{hook} missing exec"
 
-    def test_pre_commit_passes_arguments_dry_run(self):
+    def test_pre_commit_passes_arguments_dry_run(self, requires_pnpm):
         result = subprocess.run(
             [str(GITHOOKS_DIR / "pre-commit")],
             capture_output=True, text=True, cwd=REPO_ROOT,
         )
         assert result.returncode == 0
 
-    def test_commit_msg_passes_arguments_dry_run(self):
+    def test_commit_msg_passes_arguments_dry_run(self, requires_pnpm):
         # mutation_probe (commit-msg) triggers whenever the staged set
         # includes a *.test.tsx — the developer's current working state.
         # A bare dry-run can't know what trailer to expect, so seed a
@@ -110,14 +110,14 @@ class TestHookShims:
             )
         assert result.returncode == 0, result.stdout + result.stderr
 
-    def test_pre_push_passes_arguments_dry_run(self):
+    def test_pre_push_passes_arguments_dry_run(self, requires_pnpm):
         result = subprocess.run(
             [str(GITHOOKS_DIR / "pre-push")],
             capture_output=True, text=True, cwd=REPO_ROOT,
         )
         assert result.returncode == 0
 
-    def test_commit_msg_reads_editmsg(self):
+    def test_commit_msg_reads_editmsg(self, requires_pnpm):
         check_path = REPO_ROOT / "scripts" / "check.py"
         with _seeded_commit_editmsg("test: editmsg read\n\nMutation-Probe: noop\n"):
             result = subprocess.run(
