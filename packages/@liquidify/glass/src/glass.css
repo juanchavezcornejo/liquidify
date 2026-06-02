@@ -21,10 +21,58 @@
      content (labels, icons). Browsers without SVG-in-backdrop support drop the
      url() term and keep blur+saturate; the @supports block below covers no
      backdrop-filter at all. */
-  backdrop-filter: var(--lq-glass-filter, url(#lq-glass-refraction)) blur(var(--lq-glass-blur, var(--lq-space-20)))
-    saturate(var(--lq-glass-saturate, 1.8));
-  -webkit-backdrop-filter: var(--lq-glass-filter, url(#lq-glass-refraction))
+  backdrop-filter: var(--lq-glass-filter, url(#lq-glass-refraction-regular-low))
     blur(var(--lq-glass-blur, var(--lq-space-20))) saturate(var(--lq-glass-saturate, 1.8));
+  -webkit-backdrop-filter: var(--lq-glass-filter, url(#lq-glass-refraction-regular-low))
+    blur(var(--lq-glass-blur, var(--lq-space-20))) saturate(var(--lq-glass-saturate, 1.8));
+}
+
+/* LQ-425 — material × perf filter selection. GlassPrimitive stamps
+   `data-glass-material` and `data-glass-perf` on the surface; each combination
+   picks the matching filter id mounted by GlassRoot. SVG filter primitives do
+   not accept var() so the per-combination filter is selected here via the
+   CSS cascade rather than written to the element's inline style. */
+.lq-glass[data-glass-material="regular"][data-glass-perf="low"] {
+  --lq-glass-filter: url(#lq-glass-refraction-regular-low);
+}
+.lq-glass[data-glass-material="regular"][data-glass-perf="high"] {
+  --lq-glass-filter: url(#lq-glass-refraction-regular-high);
+}
+.lq-glass[data-glass-material="thick"][data-glass-perf="low"] {
+  --lq-glass-filter: url(#lq-glass-refraction-thick-low);
+}
+.lq-glass[data-glass-material="thick"][data-glass-perf="high"] {
+  --lq-glass-filter: url(#lq-glass-refraction-thick-high);
+}
+.lq-glass[data-glass-material="chrome"][data-glass-perf="low"] {
+  --lq-glass-filter: url(#lq-glass-refraction-chrome-low);
+}
+.lq-glass[data-glass-material="chrome"][data-glass-perf="high"] {
+  --lq-glass-filter: url(#lq-glass-refraction-chrome-high);
+}
+.lq-glass[data-glass-material="ultrathin"][data-glass-perf="low"] {
+  --lq-glass-filter: url(#lq-glass-refraction-ultrathin-low);
+}
+.lq-glass[data-glass-material="ultrathin"][data-glass-perf="high"] {
+  --lq-glass-filter: url(#lq-glass-refraction-ultrathin-high);
+}
+.lq-glass[data-glass-material="thin"][data-glass-perf="low"] {
+  --lq-glass-filter: url(#lq-glass-refraction-thin-low);
+}
+.lq-glass[data-glass-material="thin"][data-glass-perf="high"] {
+  --lq-glass-filter: url(#lq-glass-refraction-thin-high);
+}
+.lq-glass[data-glass-material="medium"][data-glass-perf="low"] {
+  --lq-glass-filter: url(#lq-glass-refraction-medium-low);
+}
+.lq-glass[data-glass-material="medium"][data-glass-perf="high"] {
+  --lq-glass-filter: url(#lq-glass-refraction-medium-high);
+}
+.lq-glass[data-glass-material="ultrathick"][data-glass-perf="low"] {
+  --lq-glass-filter: url(#lq-glass-refraction-ultrathick-low);
+}
+.lq-glass[data-glass-material="ultrathick"][data-glass-perf="high"] {
+  --lq-glass-filter: url(#lq-glass-refraction-ultrathick-high);
 }
 
 /* Cinematic tier (L4 WebGL pass) is deferred behind the v0.1 flag; the
