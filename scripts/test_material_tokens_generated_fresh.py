@@ -23,16 +23,18 @@ def test_file_globs_cover_all_inputs():
     assert any("material-tokens.mjs" in g for g in globs), "Must watch the generator itself"
 
 
-def test_checker_passes_when_fresh():
+def test_checker_passes_when_fresh(monkeypatch):
     """Should return no reports when codegen output is up-to-date."""
+    monkeypatch.chdir(REPO)
     from scripts.checks.material_tokens_generated_fresh import MaterialTokensGeneratedFresh
     checker = MaterialTokensGeneratedFresh()
     reports = checker.run([])
     assert reports == [], f"Expected no reports when fresh, got: {[r.message for r in reports]}"
 
 
-def test_checker_fails_when_stale():
+def test_checker_fails_when_stale(monkeypatch):
     """Should return an error report when generated files are stale."""
+    monkeypatch.chdir(REPO)
     from scripts.checks.material_tokens_generated_fresh import MaterialTokensGeneratedFresh
     stale_file = REPO / "packages/@liquidify/glass/src/layers/generated/material-tokens.generated.ts"
     original = stale_file.read_text()
