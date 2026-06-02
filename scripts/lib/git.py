@@ -79,8 +79,28 @@ def changed_files(stage: Stage) -> list[Path]:
 
 
 def commit_msg(path: Path) -> str:
-    """Read the commit message from the file passed by the hook ($1)."""
-    return path.read_text().strip() if path.exists() else ""
+    """Read the commit message from the file passed by the hook ($1).
+
+    Resolves the path via ``git rev-parse --git-path`` when the caller
+    passed a relative ``.git/...`` path that does not exist. Inside a
+    linked worktree, ``.git`` is a *file* (the gitdir pointer), not a
+    directory, so ``.git/COMMIT_EDITMSG`` evaluates to a non-existent
+    path and the gate silently sees an empty message.
+    """
+    if path.exists():
+        return path.read_text().strip()
+    posix = path.as_posix()
+    if posix.startswith(".git/"):
+        rel = posix[len(".git/"):]
+        result = subprocess.run(
+            ["git", "rev-parse", "--git-path", rel],
+            capture_output=True, text=True, check=False,
+        )
+        if result.returncode == 0:
+            resolved = Path(result.stdout.strip())
+            if resolved.exists():
+                return resolved.read_text().strip()
+    return ""
 
 
 def branch_name() -> str:

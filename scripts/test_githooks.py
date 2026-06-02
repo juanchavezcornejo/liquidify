@@ -14,6 +14,39 @@ GITHOOKS_DIR = REPO_ROOT / ".githooks"
 BOOTSTRAP_SCRIPT = REPO_ROOT / "scripts" / "bootstrap.sh"
 
 
+from contextlib import contextmanager
+
+
+@contextmanager
+def _seeded_commit_editmsg(body: str):
+    """Temporarily write COMMIT_EDITMSG, restore original on exit.
+
+    Resolves the path via ``git rev-parse --git-path`` so the fixture
+    works inside a linked worktree (where ``.git`` is a file pointing
+    into the main checkout's worktrees/ dir, not a directory).
+    """
+    result = subprocess.run(
+        ["git", "rev-parse", "--git-path", "COMMIT_EDITMSG"],
+        cwd=REPO_ROOT, capture_output=True, text=True, check=True,
+    )
+    path = Path(result.stdout.strip())
+    if not path.is_absolute():
+        path = REPO_ROOT / path
+    had_original = path.exists()
+    original = path.read_bytes() if had_original else None
+    path.write_text(body)
+    try:
+        yield
+    finally:
+        if had_original:
+            path.write_bytes(original)
+        else:
+            try:
+                path.unlink()
+            except FileNotFoundError:
+                pass
+
+
 class TestHookShims:
     def test_all_three_hooks_exist(self):
         for hook in ["pre-commit", "commit-msg", "pre-push"]:
@@ -56,34 +89,42 @@ class TestHookShims:
             content = (GITHOOKS_DIR / hook).read_text()
             assert "exec python3 scripts/check.py" in content, f"{hook} missing exec"
 
-    def test_pre_commit_passes_arguments_dry_run(self):
+    def test_pre_commit_passes_arguments_dry_run(self, requires_pnpm):
         result = subprocess.run(
             [str(GITHOOKS_DIR / "pre-commit")],
             capture_output=True, text=True, cwd=REPO_ROOT,
         )
         assert result.returncode == 0
 
-    def test_commit_msg_passes_arguments_dry_run(self):
-        result = subprocess.run(
-            [str(GITHOOKS_DIR / "commit-msg")],
-            capture_output=True, text=True, cwd=REPO_ROOT,
-        )
-        assert result.returncode == 0
+    def test_commit_msg_passes_arguments_dry_run(self, requires_pnpm):
+        # mutation_probe (commit-msg) triggers whenever the staged set
+        # includes a *.test.tsx — the developer's current working state.
+        # A bare dry-run can't know what trailer to expect, so seed a
+        # COMMIT_EDITMSG that carries a syntactically valid trailer and
+        # restore the original afterwards. The point of this test is the
+        # shim's argument plumbing, not mutation_probe semantics.
+        with _seeded_commit_editmsg("test: dry-run\n\nMutation-Probe: noop\n"):
+            result = subprocess.run(
+                [str(GITHOOKS_DIR / "commit-msg")],
+                capture_output=True, text=True, cwd=REPO_ROOT,
+            )
+        assert result.returncode == 0, result.stdout + result.stderr
 
-    def test_pre_push_passes_arguments_dry_run(self):
+    def test_pre_push_passes_arguments_dry_run(self, requires_pnpm):
         result = subprocess.run(
             [str(GITHOOKS_DIR / "pre-push")],
             capture_output=True, text=True, cwd=REPO_ROOT,
         )
         assert result.returncode == 0
 
-    def test_commit_msg_reads_editmsg(self):
+    def test_commit_msg_reads_editmsg(self, requires_pnpm):
         check_path = REPO_ROOT / "scripts" / "check.py"
-        result = subprocess.run(
-            ["python3", str(check_path), "--stage", "commit-msg"],
-            capture_output=True, text=True, cwd=REPO_ROOT,
-        )
-        assert result.returncode == 0
+        with _seeded_commit_editmsg("test: editmsg read\n\nMutation-Probe: noop\n"):
+            result = subprocess.run(
+                ["python3", str(check_path), "--stage", "commit-msg"],
+                capture_output=True, text=True, cwd=REPO_ROOT,
+            )
+        assert result.returncode == 0, result.stdout + result.stderr
 
 
 class TestBootstrap:

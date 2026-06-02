@@ -187,9 +187,27 @@ jobs:
           # prefix so unit_tests parses its JSON when the checker's turbo run
           # executes rather than replaying cached logs. A reserved GITHUB_* var
           # can only be unset on the command, not via the step `env:` block.
-          env -u GITHUB_ACTIONS python3 scripts/check.py --stage pre-push --strict \
+          # LQ_TDD_BASE_REF feeds tdd_ordering the same merge-base the rest of
+          # this step uses, so the test-first guard walks the exact PR delta.
+          LQ_TDD_BASE_REF="$BASE" env -u GITHUB_ACTIONS python3 scripts/check.py --stage pre-push --strict \
             --skip "$SKIP_PREPUSH" \
             ${CHANGED:+--paths "${CHANGED[@]}"}
+
+  # Run the checker layer's own pytest suite. Without this, a regression in
+  # scripts/checks/*.py would only surface when a downstream gate happened to
+  # exercise the broken path — i.e. silently in most PRs. Cheap (Python only,
+  # no pnpm / no tokens build), so it runs as an independent job.
+  checks-self-test:
+    name: checker unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r scripts/requirements.txt
+      - run: pip install pytest
+      - run: python3 -m pytest scripts/ -q
 
   # Validate each commit subject in the change range against the conventional
   # commit rule (feat/fix/refactor require a · LQ-NNN backlink).
