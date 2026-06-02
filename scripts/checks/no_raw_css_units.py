@@ -57,6 +57,7 @@ INLINE_STYLE_NONTOKEN_KEY_RE = re.compile(
 
 ALLOW_GLOBS = [
     'packages/@liquidify/tokens/src/raw/**',
+    'packages/*/src/**/generated/**',
     'packages/@liquidify/tokens/src/transforms/**',
     'apps/playground/**',
     '**/__fixtures__/**',
@@ -75,7 +76,7 @@ FILE_GLOBS = (
 TOKEN_CATEGORIES = [
     'space', 'radius', 'font-size', 'line-height', 'letter-spacing',
     'font-weight', 'color', 'shadow', 'duration', 'easing',
-    'z', 'bp', 'hit-target',
+    'z', 'bp', 'hit-target', 'glass-engine',
 ]
 
 # F-3 property → preferred token category. CamelCase JSX form
