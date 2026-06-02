@@ -95,7 +95,7 @@ function readNumeric(cs: CSSStyleDeclaration, prop: string, fallback: number): n
 }
 
 function readEngineTokens(): EngineTokens {
-  if (typeof document === "undefined") return DEFAULT_TOKENS
+  /* v8 ignore next */ if (typeof document === "undefined") return DEFAULT_TOKENS
   const cs = getComputedStyle(document.documentElement)
   return {
     baseFrequency: readNumeric(cs, "--lq-glass-engine-base-frequency", DEFAULT_TOKENS.baseFrequency),

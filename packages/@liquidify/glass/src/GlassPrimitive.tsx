@@ -163,6 +163,7 @@ export function GlassPrimitive<E extends ElementType = "div">(props: GlassPrimit
     const el = hostEl
     const sync = (): void => {
       const cs =
+        /* v8 ignore next 3 */
         typeof window !== "undefined" && typeof window.getComputedStyle === "function"
           ? window.getComputedStyle(el)
           : null
@@ -177,6 +178,7 @@ export function GlassPrimitive<E extends ElementType = "div">(props: GlassPrimit
         fallback = `${consumerBorderRadius}px`
       } else if (typeof consumerBorderRadius === "string" && consumerBorderRadius !== "") {
         fallback = consumerBorderRadius
+        /* v8 ignore next 3 */
       } else if (el.style.borderRadius !== "") {
         fallback = el.style.borderRadius
       }

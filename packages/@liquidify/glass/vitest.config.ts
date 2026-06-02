@@ -12,5 +12,14 @@ export default mergeConfig(shared, {
   test: {
     environment: 'jsdom',
     setupFiles: ['./vitest.setup.ts'],
+    coverage: {
+      exclude: [
+        // Type-only files have no executable statements — V8 reports 0%.
+        'src/types.ts',
+        // Generated artefacts are codegen outputs; their correctness is
+        // asserted by the material-tokens and glass-engine codegen tests.
+        'src/**/generated/**',
+      ],
+    },
   },
 });

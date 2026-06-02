@@ -11,6 +11,7 @@
  * frame. The downstream visual binding lives in glass.css.
  */
 import { render } from "@testing-library/react"
+import { createRef } from "react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { GlassPrimitive } from "../GlassPrimitive"
 import { GlassRoot } from "../GlassRoot"
@@ -90,6 +91,20 @@ describe("LQ-425 · GlassPrimitive shape-aware curvature", () => {
     expect(ro).toBe(StubResizeObserver)
   })
 
+  it("converts a numeric borderRadius prop to a px string (GlassPrimitive.tsx:176)", () => {
+    const { container } = render(
+      <GlassRoot>
+        <GlassPrimitive style={{ borderRadius: 8 as unknown as string }} data-testid="surface">
+          hi
+        </GlassPrimitive>
+      </GlassRoot>,
+    )
+    const el = container.querySelector('[data-testid="surface"]') as HTMLElement
+    // jsdom getComputedStyle returns "" for border-radius when set as a number;
+    // the fallback branch converts 8 → "8px".
+    expect(el.style.getPropertyValue("--lq-glass-corner-radius")).toBe("8px")
+  })
+
   it("re-syncs --lq-glass-corner-radius when the consumer style updates", () => {
     const { container, rerender } = render(
       <GlassRoot>
@@ -108,5 +123,18 @@ describe("LQ-425 · GlassPrimitive shape-aware curvature", () => {
       </GlassRoot>,
     )
     expect(el.style.getPropertyValue("--lq-glass-corner-radius")).toBe("24px")
+  })
+
+  it("forwards an object ref to the host element (GlassPrimitive.tsx:150-152)", () => {
+    const ref = createRef<HTMLDivElement>()
+    render(
+      <GlassRoot>
+        <GlassPrimitive ref={ref} style={{ borderRadius: "10px" }} data-testid="surface">
+          hi
+        </GlassPrimitive>
+      </GlassRoot>,
+    )
+    expect(ref.current).not.toBeNull()
+    expect(ref.current?.tagName).toBe("DIV")
   })
 })
