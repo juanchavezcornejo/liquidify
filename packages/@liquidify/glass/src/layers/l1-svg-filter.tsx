@@ -1,5 +1,5 @@
 import type { ReactElement } from "react"
-import { Fragment, useEffect, useState } from "react"
+import { Fragment, useEffect, useMemo, useState } from "react"
 import type { GlassLayer, LayerStyle } from "../types"
 import { DEFAULT_ENGINE_TOKENS, type GlassEngineTokens } from "./generated/engine-tokens.generated"
 
@@ -162,9 +162,10 @@ interface SingleFilterProps {
   readonly material: GlassMaterial
   readonly perf: GlassPerf
   readonly tokens: EngineTokens
+  readonly edgeMaskUri: string
 }
 
-function SingleFilter({ material, perf, tokens }: SingleFilterProps): ReactElement {
+function SingleFilter({ material, perf, tokens, edgeMaskUri }: SingleFilterProps): ReactElement {
   const mul = MATERIAL_MULTIPLIERS[material]
   const baseFrequency = Math.max(0.0001, tokens.baseFrequency * mul.freq)
   // perf=low clamps to 1 (cheapest single-octave noise); perf=high uses the
@@ -223,11 +224,7 @@ function SingleFilter({ material, perf, tokens }: SingleFilterProps): ReactEleme
         yChannelSelector="G"
         result="lq-glass-warped"
       />
-      <feImage
-        href={edgeMaskDataUri(tokens.edgeAttenuationRadius)}
-        preserveAspectRatio="none"
-        result="lq-glass-edge-mask"
-      />
+      <feImage href={edgeMaskUri} preserveAspectRatio="none" result="lq-glass-edge-mask" />
       <feComposite in="lq-glass-warped" in2="lq-glass-edge-mask" operator="in" result="lq-glass-warped-edge" />
       <feMerge>
         <feMergeNode in="SourceGraphic" />
@@ -238,16 +235,19 @@ function SingleFilter({ material, perf, tokens }: SingleFilterProps): ReactEleme
 }
 
 /**
- * The L1 refraction filters as SVG markup. Renders six `<filter>` elements,
- * one per material × perf combination, with attrs derived from the active
+ * The L1 refraction filters as SVG markup. Renders one `<filter>` per
+ * material × perf combination (currently {@link GLASS_MATERIALS}.length ×
+ * {@link GLASS_PERF_MODES}.length = 14), with attrs derived from the active
  * platform's `--lq-glass-engine-*` tokens. Re-reads tokens whenever the
  * `<html data-platform>` attribute mutates (the playground / consumer's
  * platform selector) so a runtime platform swap repaints without remount.
  *
  * SVG filter primitives do not accept CSS `var()`; tokens are read via
  * `getComputedStyle(document.documentElement)` once on mount and inlined as
- * numeric attrs. Mounted by {@link GlassRoot}; not intended to be rendered
- * directly by consumers.
+ * numeric attrs. The edge-mask data URI is memoized by attenuation radius so
+ * the 14-filter render does not rebuild the SVG string on every token change.
+ * Mounted by {@link GlassRoot}; not intended to be rendered directly by
+ * consumers.
  */
 export function GlassRefractionFilter(): ReactElement {
   const [tokens, setTokens] = useState<EngineTokens>(DEFAULT_TOKENS)
@@ -261,12 +261,16 @@ export function GlassRefractionFilter(): ReactElement {
     })
     return () => observer.disconnect()
   }, [])
+  // edgeMaskDataUri only depends on the attenuation radius; memoize so the
+  // same SVG string and data URI are reused across all 14 SingleFilter renders
+  // and only rebuild when the token actually changes.
+  const edgeMaskUri = useMemo(() => edgeMaskDataUri(tokens.edgeAttenuationRadius), [tokens.edgeAttenuationRadius])
   return (
     <>
       {GLASS_MATERIALS.flatMap((material) =>
         GLASS_PERF_MODES.map((perf) => (
           <Fragment key={`${material}-${perf}`}>
-            <SingleFilter material={material} perf={perf} tokens={tokens} />
+            <SingleFilter material={material} perf={perf} tokens={tokens} edgeMaskUri={edgeMaskUri} />
           </Fragment>
         )),
       )}

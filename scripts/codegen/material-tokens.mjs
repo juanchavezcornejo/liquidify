@@ -14,10 +14,10 @@
  *   node scripts/codegen/material-tokens.mjs --check   # exit 1 if stale
  */
 
-import { execFileSync } from 'node:child_process';
-import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
+import { existsSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { biomeFormat, writeIfChanged } from '../lib/codegen-utils.mjs';
 
 const REPO_ROOT = resolve(fileURLToPath(import.meta.url), '..', '..', '..');
 // Order matters: tests expect IOS before MACOS before IPADOS in the TS output.
@@ -64,7 +64,7 @@ function loadPlatformData() {
 }
 
 function lightDark(light, dark) {
-  return `light-dark(${light || 'transparent'}, ${dark || 'transparent'})`;
+  return `light-dark(${light ?? 'transparent'}, ${dark ?? 'transparent'})`;
 }
 
 function renderTs(data) {
@@ -161,18 +161,31 @@ function renderCss(data) {
   for (const platform of PLATFORMS) {
     const { material } = data[platform];
     for (const [tier, spec] of Object.entries(material)) {
-      const blur = spec.light.backdropBlur;
+      const lightBlur = spec.light.backdropBlur;
+      const darkBlur = spec.dark.backdropBlur;
       const fill0 = lightDark(spec.light.fills[0], spec.dark.fills[0]);
       const lightFill1 = spec.light.fills[1] ?? 'transparent';
       const darkFill1 = spec.dark.fills[1] ?? 'transparent';
       const fill1 = lightDark(lightFill1, darkFill1);
+      const selector = `:root[data-platform="${platform}"][data-glass-material="${tier}"]`;
       blocks.push(
-        `:root[data-platform="${platform}"][data-glass-material="${tier}"] {\n` +
-          `  --lq-glass-material-blur: ${blur};\n` +
+        `${selector} {\n` +
+          `  --lq-glass-material-blur: ${lightBlur};\n` +
           `  --lq-glass-fill-0: ${fill0};\n` +
           `  --lq-glass-fill-1: ${fill1};\n` +
           `}\n`,
       );
+      // Blur is not a color value so light-dark() cannot be used. Emit a
+      // @media block only for materials where light and dark blur differ.
+      if (lightBlur !== darkBlur) {
+        blocks.push(
+          `@media (prefers-color-scheme: dark) {\n` +
+            `  ${selector} {\n` +
+            `    --lq-glass-material-blur: ${darkBlur};\n` +
+            `  }\n` +
+            `}\n`,
+        );
+      }
     }
   }
 
@@ -195,43 +208,11 @@ function renderCss(data) {
   return blocks.join('\n');
 }
 
-/**
- * Pipe the rendered content through Biome's stdin formatter so generated
- * artefacts match the repo style. Biome picks the parser from
- * `--stdin-file-path` extension. The path itself is not opened — only its
- * suffix matters.
- */
-function biomeFormat(content, stdinFilePath) {
-  return execFileSync(
-    'pnpm',
-    ['exec', 'biome', 'format', `--stdin-file-path=${stdinFilePath}`],
-    {
-      cwd: REPO_ROOT,
-      input: content,
-      stdio: ['pipe', 'pipe', 'inherit'],
-      encoding: 'utf8',
-    },
-  );
-}
-
-function ensureDirFor(filePath) {
-  mkdirSync(dirname(filePath), { recursive: true });
-}
-
-function writeIfChanged(filePath, content) {
-  if (existsSync(filePath) && readFileSync(filePath, 'utf8') === content) {
-    return false;
-  }
-  ensureDirFor(filePath);
-  writeFileSync(filePath, content);
-  return true;
-}
-
 function main() {
   const checkOnly = process.argv.includes('--check');
   const data = loadPlatformData();
-  const tsContent = biomeFormat(renderTs(data), TS_OUT);
-  const cssContent = biomeFormat(renderCss(data), CSS_GLASS_OUT);
+  const tsContent = biomeFormat(renderTs(data), TS_OUT, REPO_ROOT);
+  const cssContent = biomeFormat(renderCss(data), CSS_GLASS_OUT, REPO_ROOT);
 
   if (checkOnly) {
     /** @type {string[]} */

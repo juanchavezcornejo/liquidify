@@ -16,13 +16,13 @@ Triggers whenever the JSON sources OR the generated outputs OR the generator
 itself is staged — any of those can introduce drift.
 """
 
-import shutil
-import subprocess
 from pathlib import Path
 
 from scripts.checks._base import Checker
+from scripts.checks._codegen_checker import run_node_codegen_check
 from scripts.lib.report import Report
 
+_REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 GENERATOR = Path("scripts/codegen/glass-engine.mjs")
 
 FILE_GLOBS = (
@@ -42,43 +42,4 @@ class GlassEngineGeneratedFresh(Checker):
 
     def run(self, files: list[Path]) -> list[Report]:
         del files  # any staged input invalidates the full set
-        node = shutil.which("node")
-        if node is None:
-            return [
-                Report(
-                    checker=self.name,
-                    severity="error",
-                    message="node not found on PATH; cannot verify generated glass engine tokens",
-                    file=GENERATOR,
-                    fix="install Node 22+ (CI uses actions/setup-node@v4)",
-                )
-            ]
-        try:
-            result = subprocess.run(
-                [node, str(GENERATOR), "--check"],
-                capture_output=True,
-                text=True,
-                check=False,
-                timeout=30,
-            )
-        except subprocess.TimeoutExpired:
-            return [
-                Report(
-                    checker=self.name,
-                    severity="error",
-                    message="glass-engine codegen --check timed out after 30s",
-                    file=GENERATOR,
-                )
-            ]
-        if result.returncode == 0:
-            return []
-        message = (result.stderr or result.stdout or "glass-engine generated files are stale").strip()
-        return [
-            Report(
-                checker=self.name,
-                severity="error",
-                message=message.splitlines()[0] if message else "glass-engine generated files are stale",
-                file=GENERATOR,
-                fix="run `node scripts/codegen/glass-engine.mjs` and commit the updated generated files",
-            )
-        ]
+        return run_node_codegen_check(self.name, GENERATOR, _REPO_ROOT)

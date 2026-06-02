@@ -14,15 +14,12 @@ Triggers whenever the JSON sources OR the generated outputs OR the generator
 itself is staged — any of those can introduce drift.
 """
 
-import shutil
-import subprocess
 from pathlib import Path
 
 from scripts.checks._base import Checker
+from scripts.checks._codegen_checker import run_node_codegen_check
 from scripts.lib.report import Report
 
-# Derive repo root from this file's location, not from CWD, so the checker
-# works regardless of which directory the caller runs from.
 _REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 GENERATOR = Path("scripts/codegen/material-tokens.mjs")
 
@@ -44,44 +41,4 @@ class MaterialTokensGeneratedFresh(Checker):
 
     def run(self, files: list[Path]) -> list[Report]:
         del files  # any staged input invalidates the full set
-        node = shutil.which("node")
-        if node is None:
-            return [
-                Report(
-                    checker=self.name,
-                    severity="error",
-                    message="node not found on PATH; cannot verify generated material tokens",
-                    file=GENERATOR,
-                    fix="install Node 22+ (CI uses actions/setup-node@v4)",
-                )
-            ]
-        try:
-            result = subprocess.run(
-                [node, str(_REPO_ROOT / GENERATOR), "--check"],
-                capture_output=True,
-                text=True,
-                check=False,
-                timeout=30,
-                cwd=str(_REPO_ROOT),
-            )
-        except subprocess.TimeoutExpired:
-            return [
-                Report(
-                    checker=self.name,
-                    severity="error",
-                    message="material-tokens codegen --check timed out after 30s",
-                    file=GENERATOR,
-                )
-            ]
-        if result.returncode == 0:
-            return []
-        message = (result.stderr or result.stdout or "material-tokens generated files are stale").strip()
-        return [
-            Report(
-                checker=self.name,
-                severity="error",
-                message=message.splitlines()[0] if message else "material-tokens generated files are stale",
-                file=GENERATOR,
-                fix="run `node scripts/codegen/material-tokens.mjs` and commit the updated generated files",
-            )
-        ]
+        return run_node_codegen_check(self.name, GENERATOR, _REPO_ROOT)

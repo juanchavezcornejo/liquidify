@@ -172,7 +172,16 @@ export function GlassPrimitive<E extends ElementType = "div">(props: GlassPrimit
       // propagates the prop. A numeric consumer value (React's implicit-px
       // shorthand) is widened to a CSS length so `String(8)` doesn't emit a
       // unit-less `8` for the custom property.
-      const computed = (cs?.borderTopLeftRadius ?? "").trim()
+      //
+      // Read all four corners so non-uniform radii (e.g. "8px 16px") produce
+      // the correct four-value shorthand rather than silently using only the
+      // top-left corner as a uniform proxy.
+      const tl = (cs?.borderTopLeftRadius ?? "").trim()
+      const tr = (cs?.borderTopRightRadius ?? "").trim()
+      const br = (cs?.borderBottomRightRadius ?? "").trim()
+      const bl = (cs?.borderBottomLeftRadius ?? "").trim()
+      const uniform = tl !== "" && tl === tr && tr === br && br === bl
+      const computed = tl !== "" ? (uniform ? tl : `${tl} ${tr} ${br} ${bl}`) : ""
       let fallback = ""
       if (typeof consumerBorderRadius === "number") {
         fallback = `${consumerBorderRadius}px`
