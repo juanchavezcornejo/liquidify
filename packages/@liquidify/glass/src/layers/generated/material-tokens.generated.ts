@@ -101,7 +101,7 @@ export const IPADOS_MATERIAL_TOKENS = {
 } as const satisfies Record<string, GlassMaterialSchemeSpec>
 
 /** Vibrant color palette for ios. Source: raw/ios/material.json. */
-export const IOS_VIBRANT_TOKENS: VibrantSpec = {
+export const IOS_VIBRANT_TOKENS = {
   fills: {
     light: {
       primary: "#CCCCCC",
@@ -128,10 +128,10 @@ export const IOS_VIBRANT_TOKENS: VibrantSpec = {
       quaternary: "#262626",
     },
   },
-} as const
+} as const satisfies VibrantSpec
 
 /** Vibrant color palette for ipados. Source: raw/ipados/material.json. */
-export const IPADOS_VIBRANT_TOKENS: VibrantSpec = {
+export const IPADOS_VIBRANT_TOKENS = {
   fills: {
     light: {
       primary: "#CCCCCC",
@@ -158,7 +158,7 @@ export const IPADOS_VIBRANT_TOKENS: VibrantSpec = {
       quaternary: "#262626",
     },
   },
-} as const
+} as const satisfies VibrantSpec
 
 /** Lookup table keyed by `<html data-platform>`. */
 export const MATERIAL_TOKENS_BY_PLATFORM = {

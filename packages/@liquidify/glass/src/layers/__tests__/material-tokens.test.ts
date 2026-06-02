@@ -127,6 +127,14 @@ describe("material-tokens.generated.css", () => {
     expect(css).toContain("--lq-glass-fill-0:")
   })
 
+  it(":root fallback has macOS medium blur (30px) and light fill baseline", () => {
+    const css = readFileSync(GEN_CSS, "utf8")
+    // macOS medium is the SSR baseline per ADR-0006
+    expect(css).toContain("--lq-glass-material-blur: 30px")
+    // macOS medium light fill: rgba(246, 246, 246, 0.60)
+    expect(css).toContain("--lq-glass-fill-0: light-dark(")
+  })
+
   it("has per-platform+material scoped blocks for iOS and macOS tiers", () => {
     const css = readFileSync(GEN_CSS, "utf8")
     const iosTiers = ["ultrathin", "thin", "regular", "thick", "chrome"]
@@ -150,5 +158,12 @@ describe("material-tokens.generated.css", () => {
     expect(css).toContain("--lq-vibrant-label-primary:")
     expect(css).toContain(`[data-platform="ios"]`)
     expect(css).toContain(`[data-platform="ipados"]`)
+  })
+
+  it("playground CSS is byte-identical to glass CSS", () => {
+    const PG_CSS = resolve(REPO_ROOT, "apps/playground/src/lab/generated/material-tokens.generated.css")
+    const glassCss = readFileSync(GEN_CSS, "utf8")
+    const playgroundCss = readFileSync(PG_CSS, "utf8")
+    expect(playgroundCss).toBe(glassCss)
   })
 })

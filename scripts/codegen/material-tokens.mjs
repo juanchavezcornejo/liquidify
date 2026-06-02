@@ -126,7 +126,7 @@ function renderTs(data) {
       `/** Vibrant color palette for ${platform}. Source: raw/${platform}/material.json. */`,
     );
     lines.push(
-      `export const ${constName}: VibrantSpec = ${JSON.stringify(vibrant, null, 2)} as const\n`,
+      `export const ${constName} = ${JSON.stringify(vibrant, null, 2)} as const satisfies VibrantSpec\n`,
     );
   }
 
