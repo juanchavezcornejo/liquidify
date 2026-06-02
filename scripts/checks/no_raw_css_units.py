@@ -8,6 +8,7 @@ name the closest token.
 Allow-list (ADR-0003 § Allow-list of paths):
   - ``packages/@liquidify/tokens/src/raw/**``
   - ``packages/@liquidify/tokens/src/transforms/**``
+  - ``packages/*/src/**/generated/**``
   - ``apps/playground/**``
   - ``tests/**/__fixtures__/**``
   - ``*.test.tsx``, ``*.test.ts``, ``*.stories.tsx``
