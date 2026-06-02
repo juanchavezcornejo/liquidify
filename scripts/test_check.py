@@ -565,3 +565,22 @@ class TestCoverageFloor:
 
         code = run_stage("pre-push")
         assert code == 1
+
+
+def test_no_raw_css_units_exempts_generated_dirs(tmp_path, monkeypatch):
+    """Generated files under src/**/generated/ must not be flagged."""
+    monkeypatch.chdir(tmp_path)
+    gen_dir = tmp_path / "packages" / "@liquidify" / "glass" / "src" / "layers" / "generated"
+    gen_dir.mkdir(parents=True)
+    gen_css = gen_dir / "material-tokens.generated.css"
+    gen_css.write_text(":root { --lq-glass-material-blur: 100px; --lq-glass-fill-0: rgba(255,255,255,0.60); }\n")
+    gen_ts = gen_dir / "material-tokens.generated.ts"
+    gen_ts.write_text('export const FILLS = { primary: "rgba(255,255,255,0.60)" } as const\n')
+
+    from scripts.checks.no_raw_css_units import NoRawCssUnits
+    checker = NoRawCssUnits()
+    # Use relative paths so ALLOW_GLOBS fnmatch works correctly
+    rel_css = gen_css.relative_to(tmp_path)
+    rel_ts = gen_ts.relative_to(tmp_path)
+    reports = checker.run([rel_css, rel_ts])
+    assert reports == [], f"Generated files must be exempt, got: {[r.message for r in reports]}"
