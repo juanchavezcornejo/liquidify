@@ -22,10 +22,10 @@
  * ADR-0006 records the decision.
  */
 
-import { execFileSync } from 'node:child_process';
-import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
+import { readFileSync, existsSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { biomeFormat, writeIfChanged } from '../lib/codegen-utils.mjs';
 
 const REPO_ROOT = resolve(fileURLToPath(import.meta.url), '..', '..', '..');
 const PLATFORMS = /** @type {const} */ (['macos', 'ios', 'ipados']);
@@ -166,48 +166,11 @@ function renderCss(tokens) {
   return HEADER_CSS + blocks.join('\n');
 }
 
-function ensureDirFor(filePath) {
-  mkdirSync(dirname(filePath), { recursive: true });
-}
-
-/**
- * Pipe the rendered content through Biome's stdin formatter so generated
- * artefacts match the repo style (the `biome_format_lint` checker runs over
- * every file under packages/* and apps/*, including generated ones). Without
- * this the generator and the formatter fight: codegen writes one canonical
- * form, biome reformats it, the next --check sees drift.
- *
- * Biome picks the parser from `--stdin-file-path` extension. The path itself
- * is not opened — only its suffix matters — so a plausible repo-relative
- * path keeps biome.json's includes/excludes consistent with the destination.
- */
-function biomeFormat(content, stdinFilePath) {
-  return execFileSync(
-    'pnpm',
-    ['exec', 'biome', 'format', `--stdin-file-path=${stdinFilePath}`],
-    {
-      cwd: REPO_ROOT,
-      input: content,
-      stdio: ['pipe', 'pipe', 'inherit'],
-      encoding: 'utf8',
-    },
-  );
-}
-
-function writeIfChanged(filePath, content) {
-  if (existsSync(filePath) && readFileSync(filePath, 'utf8') === content) {
-    return false;
-  }
-  ensureDirFor(filePath);
-  writeFileSync(filePath, content);
-  return true;
-}
-
 function main() {
   const checkOnly = process.argv.includes('--check');
   const tokens = loadPlatformTokens();
-  const tsContent = biomeFormat(renderTs(tokens), TS_OUT);
-  const cssContent = biomeFormat(renderCss(tokens), CSS_OUT);
+  const tsContent = biomeFormat(renderTs(tokens), TS_OUT, REPO_ROOT);
+  const cssContent = biomeFormat(renderCss(tokens), CSS_OUT, REPO_ROOT);
 
   if (checkOnly) {
     /** @type {string[]} */

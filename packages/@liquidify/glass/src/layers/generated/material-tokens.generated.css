@@ -41,6 +41,12 @@
   --lq-glass-fill-1: light-dark(transparent, rgba(28, 28, 28, 0.9));
 }
 
+@media (prefers-color-scheme: dark) {
+  :root[data-platform="ios"][data-glass-material="chrome"] {
+    --lq-glass-material-blur: 100px;
+  }
+}
+
 :root[data-platform="macos"][data-glass-material="ultrathin"] {
   --lq-glass-material-blur: 30px;
   --lq-glass-fill-0: light-dark(rgba(246, 246, 246, 0.36), rgba(0, 0, 0, 0.1));
@@ -99,6 +105,12 @@
   --lq-glass-material-blur: 50px;
   --lq-glass-fill-0: light-dark(rgba(255, 255, 255, 0.75), #7c7c7c);
   --lq-glass-fill-1: light-dark(transparent, rgba(28, 28, 28, 0.9));
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-platform="ipados"][data-glass-material="chrome"] {
+    --lq-glass-material-blur: 100px;
+  }
 }
 
 :root[data-platform="ios"] {

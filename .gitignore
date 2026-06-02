@@ -25,6 +25,8 @@ storybook-static/
 blob-report/
 .playwright/
 .playwright-mcp/
+# Playwright MCP / fetch-tool DOM snapshots — raw reference artefacts, not source.
+*-snapshot.md
 
 # ── Logs ─────────────────────────────────────────────────────────────────────
 *.log

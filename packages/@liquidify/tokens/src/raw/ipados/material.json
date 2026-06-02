@@ -18,6 +18,7 @@
       "dark": { "fills": ["rgba(0,0,0,0.60)"], "backdropBlur": "100px" }
     },
     "chrome": {
+      "$comment": "dark fills[0] is #7C7C7C (fully opaque brushed-metal gray) — intentional. Chrome material mimics window chrome, which presents an opaque metallic surface in dark mode. dark.backdropBlur is 100px vs light 50px; the CSS codegen emits a @media (prefers-color-scheme: dark) override for this divergence.",
       "light": { "fills": ["rgba(255,255,255,0.75)"], "backdropBlur": "50px" },
       "dark": { "fills": ["#7C7C7C", "rgba(28,28,28,0.90)"], "backdropBlur": "100px" }
     }

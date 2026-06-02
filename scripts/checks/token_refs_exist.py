@@ -59,10 +59,11 @@ def _load_token_keys() -> set[str]:
     if material_tokens_css.exists():
         try:
             content = material_tokens_css.read_text()
-            # Extract all --lq-<name> custom property definitions
-            css_prop_re = re.compile(r'--lq-[a-z][a-z0-9-]*')
+            # Match only property declarations (leading whitespace + name + colon)
+            # so comments and value references are not mistaken for definitions.
+            css_prop_re = re.compile(r'^\s*(--lq-[a-z][a-z0-9-]*)\s*:', re.MULTILINE)
             for m in css_prop_re.finditer(content):
-                keys.add(m.group(0))
+                keys.add(m.group(1))
         except OSError:
             pass
 
