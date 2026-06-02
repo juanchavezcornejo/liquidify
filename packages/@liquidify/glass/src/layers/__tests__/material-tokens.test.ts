@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs"
+import { existsSync, readFileSync } from "node:fs"
 import { resolve } from "node:path"
 import { describe, expect, it } from "vitest"
 
@@ -69,5 +69,86 @@ describe("raw material.json schema", () => {
     }
     expect(data.material.chrome).toBeUndefined()
     expect(data.vibrant).toBeUndefined()
+  })
+})
+
+describe("material-tokens.generated.ts", () => {
+  const GEN_TS = resolve(REPO_ROOT, "packages/@liquidify/glass/src/layers/generated/material-tokens.generated.ts")
+
+  it("file exists (run node scripts/codegen/material-tokens.mjs to generate)", () => {
+    expect(existsSync(GEN_TS)).toBe(true)
+  })
+
+  it("exports IOS_MATERIAL_TOKENS, MACOS_MATERIAL_TOKENS, IPADOS_MATERIAL_TOKENS", () => {
+    const src = readFileSync(GEN_TS, "utf8")
+    expect(src).toContain("export const IOS_MATERIAL_TOKENS")
+    expect(src).toContain("export const MACOS_MATERIAL_TOKENS")
+    expect(src).toContain("export const IPADOS_MATERIAL_TOKENS")
+    expect(src).toContain("export const MATERIAL_TOKENS_BY_PLATFORM")
+  })
+
+  it("exports IOS_VIBRANT_TOKENS and IPADOS_VIBRANT_TOKENS", () => {
+    const src = readFileSync(GEN_TS, "utf8")
+    expect(src).toContain("export const IOS_VIBRANT_TOKENS")
+    expect(src).toContain("export const IPADOS_VIBRANT_TOKENS")
+  })
+
+  it("IOS_MATERIAL_TOKENS has all 5 iOS tiers", () => {
+    const src = readFileSync(GEN_TS, "utf8")
+    const iosBlock = src.slice(src.indexOf("IOS_MATERIAL_TOKENS"), src.indexOf("MACOS_MATERIAL_TOKENS"))
+    for (const tier of ["ultrathin", "thin", "regular", "thick", "chrome"]) {
+      expect(iosBlock).toContain(`${tier}:`)
+    }
+    expect(iosBlock).not.toContain("ultrathick:")
+  })
+
+  it("MACOS_MATERIAL_TOKENS has all 5 macOS tiers and no chrome", () => {
+    const src = readFileSync(GEN_TS, "utf8")
+    const macosStart = src.indexOf("MACOS_MATERIAL_TOKENS")
+    const macosEnd = src.indexOf("IPADOS_MATERIAL_TOKENS")
+    const macosBlock = src.slice(macosStart, macosEnd)
+    for (const tier of ["ultrathin", "thin", "medium", "thick", "ultrathick"]) {
+      expect(macosBlock).toContain(`${tier}:`)
+    }
+    expect(macosBlock).not.toContain("chrome:")
+  })
+})
+
+describe("material-tokens.generated.css", () => {
+  const GEN_CSS = resolve(REPO_ROOT, "packages/@liquidify/glass/src/layers/generated/material-tokens.generated.css")
+
+  it("file exists (run node scripts/codegen/material-tokens.mjs to generate)", () => {
+    expect(existsSync(GEN_CSS)).toBe(true)
+  })
+
+  it("has :root fallback block with --lq-glass-material-blur and --lq-glass-fill-0", () => {
+    const css = readFileSync(GEN_CSS, "utf8")
+    expect(css).toContain("--lq-glass-material-blur:")
+    expect(css).toContain("--lq-glass-fill-0:")
+  })
+
+  it("has per-platform+material scoped blocks for iOS and macOS tiers", () => {
+    const css = readFileSync(GEN_CSS, "utf8")
+    const iosTiers = ["ultrathin", "thin", "regular", "thick", "chrome"]
+    const macosTiers = ["ultrathin", "thin", "medium", "thick", "ultrathick"]
+    for (const tier of iosTiers) {
+      expect(css).toContain(`[data-platform="ios"][data-glass-material="${tier}"]`)
+    }
+    for (const tier of macosTiers) {
+      expect(css).toContain(`[data-platform="macos"][data-glass-material="${tier}"]`)
+    }
+  })
+
+  it("uses light-dark() for scheme-adaptive fills", () => {
+    const css = readFileSync(GEN_CSS, "utf8")
+    expect(css).toContain("light-dark(")
+  })
+
+  it("has vibrant fill and label vars scoped to ios and ipados", () => {
+    const css = readFileSync(GEN_CSS, "utf8")
+    expect(css).toContain("--lq-vibrant-fill-primary:")
+    expect(css).toContain("--lq-vibrant-label-primary:")
+    expect(css).toContain(`[data-platform="ios"]`)
+    expect(css).toContain(`[data-platform="ipados"]`)
   })
 })
