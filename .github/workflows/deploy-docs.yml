@@ -1,0 +1,63 @@
+name: Deploy docs + playground
+
+# Publishes the docs site and the playground (Storybook) to GitHub Pages.
+# Fires on tag push (`v*`) so a release tag is the only public surface, and
+# can be triggered manually for emergency rebuilds.
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+env:
+  TOKENS_BUILD_DIR: packages/@liquidify/tokens/build/web
+
+jobs:
+  build:
+    name: build static site
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @liquidify/tokens build
+      - run: pnpm --filter @liquidify/docs build
+      - run: pnpm --filter @liquidify/playground build
+      # Assemble the deploy tree: vitepress at root, storybook at /playground.
+      # Both build outputs are static; nothing rewrites links between them so
+      # cross-links must use absolute /playground paths in markdown.
+      - name: assemble site
+        run: |
+          mkdir -p site
+          cp -R apps/docs/.vitepress/dist/. site/
+          mkdir -p site/playground
+          cp -R apps/playground/storybook-static/. site/playground/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    name: deploy to GitHub Pages
+    runs-on: ubuntu-latest
+    needs: build
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

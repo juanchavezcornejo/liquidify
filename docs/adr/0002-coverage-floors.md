@@ -28,7 +28,7 @@ probe.
 |---|---|---|
 | `@liquidify/glass` | 100% | 90% |
 | `@liquidify/react` and any future component package | 100% | 85% |
-| `@liquidify/tokens` | 100% | 80% (mostly straight-line config) |
+| `@liquidify/tokens` | 100% | 85% |
 
 **Every new test ships with a mutation probe** — a one-line patch to the
 implementation that should make the test fail. The probe is captured in the
@@ -44,7 +44,9 @@ Coverage is measured by Vitest's v8 provider, output as JSON, parsed by
 - The 100% line floor catches dead code without forcing tautological branch
   tests.
 - The 85% / 90% branch floors leave headroom for defensive code that doesn't
-  need its own test.
+  need its own test. `@liquidify/tokens` was originally 80% (straight-line
+  config); raised to 85% to establish a single per-package minimum across the
+  monorepo. Actual tokens branch coverage is 100% so the bump is free.
 - The mutation probe is the load-bearing falsifiability check, not the
   coverage number.
 - Missing the floor at pre-push blocks the push; CI (when it arrives)
