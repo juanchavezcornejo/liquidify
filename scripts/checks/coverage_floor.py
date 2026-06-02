@@ -8,7 +8,7 @@ from scripts.lib.report import CheckReport
 FLOORS: dict[str, dict[str, int]] = {
     "glass":  {"lines": 100, "branches": 90},
     "react":  {"lines": 100, "branches": 85},
-    "tokens": {"lines": 100, "branches": 80},
+    "tokens": {"lines": 100, "branches": 85},
 }
 
 

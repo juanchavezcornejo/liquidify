@@ -21,6 +21,19 @@ Agents may keep private config in their own directory (`.claude/`, `.opencode/`,
 
 These are never substitutes for deterministic enforcement in `.githooks/` + `scripts/checks/`.
 
+### Skill catalog lock
+
+`skills-lock.json` is authoritative for `.claude/skills/`. The `skills_lock` pre-commit checker fails on any of:
+- skill directory present on disk without a matching lock entry
+- lock entry without a matching skill directory
+- `sourceType: local` skill whose `SKILL.md` sha256 drifts from `computedHash`
+
+Add a skill: drop it under `.claude/skills/<name>/SKILL.md`, then update `skills-lock.json` with the new entry (`shasum -a 256 path/to/SKILL.md`).
+
+### Reference bundles (`tmp/refs/**`)
+
+Agent-private HIG / Figma bundles live under `tmp/refs/**` and are blocked from being committed by `no_raw_refs`. Lifecycle is **manual** — refresh or delete when a fetched bundle is stale. There is no TTL gate; staleness is the operator's call per pipeline run.
+
 ## Three sources of truth
 
 | Source | Owns | Lives in |

@@ -14,6 +14,13 @@
     "codegen": "node scripts/codegen/glass-engine.mjs",
     "codegen:check": "node scripts/codegen/glass-engine.mjs --check"
   },
+  "browserslist": [
+    "Safari >= 17",
+    "iOS >= 17",
+    "Chrome >= 120",
+    "Edge >= 120",
+    "Firefox >= 120"
+  ],
   "devDependencies": {
     "@biomejs/biome": "2.4.15",
     "@microsoft/tsdoc": "^0.15.1",

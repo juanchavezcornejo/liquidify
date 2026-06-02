@@ -1,0 +1,52 @@
+# Release runbook
+
+Manual `pnpm publish` per package. No changesets, no semantic-release. The cost is occasional version drift; the win is fewer moving parts on a solo lib.
+
+## Versioning
+
+- Each `@liquidify/*` package owns its `version` field independently.
+- Semver: bump `patch` for bugfixes, `minor` for additive API, `major` for breaking changes.
+- Tags follow the pattern `<pkg>@<version>` (e.g. `react@0.1.0`). A separate root tag `v<version>` triggers the docs deploy workflow.
+
+## Publishable packages
+
+| Package             | `private` | Publish target |
+| ------------------- | --------- | -------------- |
+| `@liquidify/react`  | false     | npm public     |
+| `@liquidify/glass`  | true      | not yet — flip `private: false` when stable |
+| `@liquidify/tokens` | true      | not yet — flip `private: false` when stable |
+
+`apps/docs` and `apps/playground` are never published.
+
+## Pre-flight checklist
+
+Run from a clean working tree on `main`:
+
+```sh
+git switch main && git pull --ff-only
+pnpm install --frozen-lockfile
+pnpm run check --stage pre-push --strict
+pnpm -w turbo run build
+```
+
+All four must succeed before bumping versions.
+
+## Release steps
+
+1. **Bump version** in the target package's `package.json`. One package per release.
+2. **Update CHANGELOG.md** in the package directory (create if missing). Group by Added / Changed / Fixed / Removed. Reference `LQ-NNN` for traceability.
+3. **Commit** with `chore(<pkg>): release <version> · LQ-NNN`.
+4. **Tag**: `git tag <pkg>@<version>`. Push commit and tag: `git push --follow-tags`.
+5. **Publish**: `pnpm --filter @liquidify/<pkg> publish --access public --no-git-checks`.
+   - `--no-git-checks` because the tag already lives in git; pnpm's check is redundant after step 4.
+6. **Verify on npm**: `npm view @liquidify/<pkg> version` should match. Install in a scratch project: `npm i @liquidify/<pkg>@<version>`.
+7. **Docs deploy** triggers on the root `v<version>` tag if you also push one; otherwise run `Deploy docs + playground` workflow manually.
+
+## Rollback
+
+If a published version is broken: `npm deprecate @liquidify/<pkg>@<version> "<reason>"`. Never `npm unpublish` past the 72h window — it breaks consumers. Cut a new patch version with the fix.
+
+## Notes
+
+- `pnpm publish` reads `publishConfig.access` if set; otherwise pass `--access public` explicitly for scoped packages.
+- The `prepublishOnly` hook in each package builds before publish — do not bypass with `--no-prepublishOnly`.

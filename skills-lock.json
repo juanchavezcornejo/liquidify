@@ -1,6 +1,11 @@
 {
   "version": 1,
   "skills": {
+    "adr-writer": {
+      "sourceType": "local",
+      "skillPath": ".claude/skills/adr-writer/SKILL.md",
+      "computedHash": "a964d3d5727423b4bcdf431aa1cb514649afab8e23892b55acc2a0780f86f1cf"
+    },
     "cavecrew": {
       "source": "JuliusBrussee/caveman",
       "sourceType": "github",
@@ -42,6 +47,16 @@
       "sourceType": "github",
       "skillPath": "skills/caveman-stats/SKILL.md",
       "computedHash": "47ce2de3d6cb39a75047b5c962e4eb3da15594e7397c94103e9a104d42626553"
+    },
+    "spec-authoring": {
+      "sourceType": "local",
+      "skillPath": ".claude/skills/spec-authoring/SKILL.md",
+      "computedHash": "7ec425fda43ac6095c4dcc24ccca6bb2e823d0033000a57853948c7b79f6c498"
+    },
+    "verification-guardrail": {
+      "sourceType": "local",
+      "skillPath": ".claude/skills/verification-guardrail/SKILL.md",
+      "computedHash": "edb3e8f07ad04c1d28bd6c5001c4de2021af39940382db0e6ed7cf6ca416e941"
     }
   }
 }
