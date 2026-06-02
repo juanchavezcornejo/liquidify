@@ -21,6 +21,9 @@ from pathlib import Path
 from scripts.checks._base import Checker
 from scripts.lib.report import Report
 
+# Derive repo root from this file's location, not from CWD, so the checker
+# works regardless of which directory the caller runs from.
+_REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 GENERATOR = Path("scripts/codegen/material-tokens.mjs")
 
 FILE_GLOBS = (
@@ -53,16 +56,13 @@ class MaterialTokensGeneratedFresh(Checker):
                 )
             ]
         try:
-            # Use absolute path to generator; run from repo root so it can find material.json sources
-            generator_path = GENERATOR.resolve()
-            repo_root = generator_path.parent.parent.parent
             result = subprocess.run(
-                [node, str(generator_path), "--check"],
+                [node, str(_REPO_ROOT / GENERATOR), "--check"],
                 capture_output=True,
                 text=True,
                 check=False,
                 timeout=30,
-                cwd=str(repo_root),
+                cwd=str(_REPO_ROOT),
             )
         except subprocess.TimeoutExpired:
             return [
