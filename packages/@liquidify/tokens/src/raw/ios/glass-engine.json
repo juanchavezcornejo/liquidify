@@ -1,0 +1,21 @@
+{
+  "glass-engine": {
+    "$description": "L1 SVG refraction filter parameters. Unitless; SVG filter primitives take no CSS length, so values carry no ADR-0003 unit obligation. Per-platform; material × perf modulation happens in the L1 filter component via fixed multipliers documented in ADR-0006. iOS is the most-vivid variant per HIG platform variance.",
+    "base-frequency": {
+      "$value": 0.01,
+      "$description": "feTurbulence baseFrequency — spatial frequency of the noise pattern. iOS finest of the three platforms (heuristic)."
+    },
+    "num-octaves": {
+      "$value": 2,
+      "$description": "feTurbulence numOctaves — noise detail depth. perf='low' clamps to 1 at runtime."
+    },
+    "displacement-scale": {
+      "$value": 32,
+      "$description": "feDisplacementMap scale in user-space units. iOS largest displacement-scale of the three platforms (heuristic: 'most vivid' per HIG platform deltas)."
+    },
+    "edge-attenuation-radius": {
+      "$value": 0.5,
+      "$description": "Fraction of the surface's half-extent at which edge-lensing taper begins. Larger = wider transparent center, refraction concentrated at rim."
+    }
+  }
+}

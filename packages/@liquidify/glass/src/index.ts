@@ -50,7 +50,11 @@ export type { GlassPrimitiveProps } from "./GlassPrimitive"
 export { GlassPrimitive } from "./GlassPrimitive"
 export type { GlassContextValue, GlassRootProps } from "./GlassRoot"
 export { GlassRoot, useGlassContext } from "./GlassRoot"
+export type { GlassMaterial, GlassPerf } from "./layers"
 export {
+  filterIdFor,
+  GLASS_MATERIALS,
+  GLASS_PERF_MODES,
   GlassRefractionFilter,
   glassLayers,
   L1_FILTER_ID,

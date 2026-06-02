@@ -24,6 +24,7 @@ playwright-report/
 storybook-static/
 blob-report/
 .playwright/
+.playwright-mcp/
 
 # ── Logs ─────────────────────────────────────────────────────────────────────
 *.log
