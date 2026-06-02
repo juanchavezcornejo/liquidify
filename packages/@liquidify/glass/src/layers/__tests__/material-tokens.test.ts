@@ -22,6 +22,13 @@ describe("raw material.json schema", () => {
       expect(data.material[tier].light.backdropBlur).toMatch(/^\d+px$/)
       expect(Array.isArray(data.material[tier].dark.fills)).toBe(true)
       expect(data.material[tier].dark.fills.length).toBeGreaterThan(0)
+      expect(data.material[tier].dark.backdropBlur).toMatch(/^\d+px$/)
+      for (const fill of data.material[tier].light.fills) {
+        expect(fill).toMatch(/^(rgba?\(|#[0-9a-fA-F])/)
+      }
+      for (const fill of data.material[tier].dark.fills) {
+        expect(fill).toMatch(/^(rgba?\(|#[0-9a-fA-F])/)
+      }
     }
   })
 
@@ -52,6 +59,13 @@ describe("raw material.json schema", () => {
       expect(data.material[tier]).toBeDefined()
       expect(Array.isArray(data.material[tier].light.fills)).toBe(true)
       expect(data.material[tier].light.backdropBlur).toMatch(/^\d+px$/)
+      expect(data.material[tier].dark.backdropBlur).toMatch(/^\d+px$/)
+      for (const fill of data.material[tier].light.fills) {
+        expect(fill).toMatch(/^(rgba?\(|#[0-9a-fA-F])/)
+      }
+      for (const fill of data.material[tier].dark.fills) {
+        expect(fill).toMatch(/^(rgba?\(|#[0-9a-fA-F])/)
+      }
     }
     expect(data.material.chrome).toBeUndefined()
     expect(data.vibrant).toBeUndefined()

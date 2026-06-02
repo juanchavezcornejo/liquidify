@@ -1,6 +1,7 @@
 {
   "material": {
     "ultrathin": {
+      "$comment": "fills[0] is the inner micro-shimmer layer (0.03); fills[1] is the outer veil (0.07). Ordering mirrors Figma layer stack, not opacity rank.",
       "light": { "fills": ["rgba(255,255,255,0.03)", "rgba(255,255,255,0.07)"], "backdropBlur": "100px" },
       "dark": { "fills": ["rgba(0,0,0,0.02)"], "backdropBlur": "100px" }
     },
