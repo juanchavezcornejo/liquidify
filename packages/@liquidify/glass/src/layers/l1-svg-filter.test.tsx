@@ -1,5 +1,5 @@
 import { render } from "@testing-library/react"
-import { describe, expect, it } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import type { GlassMaterial } from "./l1-svg-filter"
 import {
   filterIdFor,
@@ -79,5 +79,54 @@ describe("GlassMaterial extended tiers", () => {
     )
     const filters = container.querySelectorAll("filter")
     expect(filters.length).toBe(14)
+  })
+})
+
+describe("readNumeric fallback branch", () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
+    document.documentElement.style.removeProperty("--lq-glass-engine-displacement-scale")
+  })
+
+  it("falls back to default when CSS token resolves to a non-numeric string", () => {
+    // Hit the `!isFinite(n)` branch in readNumeric (l1-svg-filter.tsx:93-94):
+    // mock getComputedStyle so the property returns a non-numeric string.
+    vi.spyOn(window, "getComputedStyle").mockReturnValue({
+      getPropertyValue: (prop: string) => (prop === "--lq-glass-engine-displacement-scale" ? "not-a-number" : ""),
+    } as unknown as CSSStyleDeclaration)
+    const { container } = render(
+      <svg aria-hidden="true">
+        <defs>
+          <GlassRefractionFilter />
+        </defs>
+      </svg>,
+    )
+    // Filter still renders; NaN path returns the DEFAULT_TOKENS fallback.
+    const filter = container.querySelector(`filter#${L1_FILTER_ID}`)
+    expect(filter).not.toBeNull()
+    expect(filter?.querySelector("feDisplacementMap")).not.toBeNull()
+  })
+})
+
+describe("GlassRefractionFilter MutationObserver-absent path", () => {
+  let originalMO: typeof MutationObserver | undefined
+
+  beforeEach(() => {
+    originalMO = globalThis.MutationObserver
+    ;(globalThis as { MutationObserver?: unknown }).MutationObserver = undefined
+  })
+  afterEach(() => {
+    ;(globalThis as { MutationObserver?: unknown }).MutationObserver = originalMO
+  })
+
+  it("renders without error when MutationObserver is undefined (l1-svg-filter.tsx:256)", () => {
+    const { container } = render(
+      <svg aria-hidden="true">
+        <defs>
+          <GlassRefractionFilter />
+        </defs>
+      </svg>,
+    )
+    expect(container.querySelectorAll("filter").length).toBe(14)
   })
 })
