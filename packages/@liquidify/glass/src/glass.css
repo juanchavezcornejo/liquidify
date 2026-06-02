@@ -14,7 +14,10 @@
      query the inline value would outrank. */
   color-scheme: light dark;
   border-radius: var(--lq-radius-14);
-  background-color: var(--lq-glass-tint, light-dark(var(--lq-color-glass-tint-light), var(--lq-color-glass-tint-dark)));
+  background-color: var(
+    --lq-glass-fill-0,
+    var(--lq-glass-tint, light-dark(var(--lq-color-glass-tint-light), var(--lq-color-glass-tint-dark)))
+  );
   box-shadow: var(--lq-glass-specular, var(--lq-shadow-glass-edge)), var(--lq-glass-rim, var(--lq-shadow-inset-rim));
   /* Refraction warps what is *behind* the glass, so it rides backdrop-filter,
      not filter — applying it via `filter` would distort the surface's own
