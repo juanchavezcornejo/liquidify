@@ -6,8 +6,8 @@
     "level3": { "$value": "0 4pt 16pt rgba(0, 0, 0, 0.18)" },
     "inset-rim": { "$value": "inset 0 0.5pt 0 rgba(255, 255, 255, 0.50)" },
     "glass-edge": {
-      "$value": "inset 0 0.5pt 0 rgba(255, 255, 255, 0.65), inset 0 -0.5pt 0 rgba(0, 0, 0, 0.12), 0 0 0 0.5pt rgba(255, 255, 255, 0.22)",
-      "$description": "iOS glass-edge — slightly brighter inner rim to compensate for darker default backgrounds."
+      "$value": "inset 0 1pt 0.5pt rgba(255, 255, 255, 0.80), inset 0 -0.5pt 0 rgba(0, 0, 0, 0.12), 0 0 0 0.5pt rgba(255, 255, 255, 0.28)",
+      "$description": "iOS glass-edge — wider, brighter top specular highlight (WS-B dim 7); inner bottom shade + hairline outer spread retained."
     },
     "ambient-1": { "$value": "0 2pt 6pt rgba(0, 0, 0, 0.10)" },
     "ambient-2": { "$value": "0 6pt 16pt rgba(0, 0, 0, 0.12)" },

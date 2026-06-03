@@ -9,6 +9,10 @@ export interface GlassEngineTokens {
   readonly numOctaves: number
   readonly displacementScale: number
   readonly edgeAttenuationRadius: number
+  readonly saturate: number
+  readonly specularIntensity: number
+  readonly lightX: number
+  readonly lightY: number
 }
 
 /** Engine tokens for the macos platform (mirrors raw/macos/glass-engine.json). */
@@ -17,6 +21,10 @@ export const MACOS_ENGINE_TOKENS: GlassEngineTokens = {
   numOctaves: 2,
   displacementScale: 20,
   edgeAttenuationRadius: 0.4,
+  saturate: 1.8,
+  specularIntensity: 0.6,
+  lightX: 0,
+  lightY: 0,
 } as const
 
 /** Engine tokens for the ios platform (mirrors raw/ios/glass-engine.json). */
@@ -25,6 +33,10 @@ export const IOS_ENGINE_TOKENS: GlassEngineTokens = {
   numOctaves: 2,
   displacementScale: 32,
   edgeAttenuationRadius: 0.5,
+  saturate: 2,
+  specularIntensity: 0.9,
+  lightX: 0,
+  lightY: 0,
 } as const
 
 /** Engine tokens for the ipados platform (mirrors raw/ipados/glass-engine.json). */
@@ -33,6 +45,10 @@ export const IPADOS_ENGINE_TOKENS: GlassEngineTokens = {
   numOctaves: 2,
   displacementScale: 26,
   edgeAttenuationRadius: 0.45,
+  saturate: 1.9,
+  specularIntensity: 0.75,
+  lightX: 0,
+  lightY: 0,
 } as const
 
 /** Lookup table keyed by `<html data-platform>`. */

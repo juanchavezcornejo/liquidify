@@ -37,6 +37,10 @@ const TS_KEY_FOR_JSON = {
   'num-octaves': 'numOctaves',
   'displacement-scale': 'displacementScale',
   'edge-attenuation-radius': 'edgeAttenuationRadius',
+  saturate: 'saturate',
+  'specular-intensity': 'specularIntensity',
+  'light-x': 'lightX',
+  'light-y': 'lightY',
 };
 
 // json-key → CSS custom property. Matches the var() names the L1 filter
@@ -46,6 +50,10 @@ const CSS_VAR_FOR_JSON = {
   'num-octaves': '--lq-glass-engine-num-octaves',
   'displacement-scale': '--lq-glass-engine-displacement-scale',
   'edge-attenuation-radius': '--lq-glass-engine-edge-attenuation-radius',
+  saturate: '--lq-glass-engine-saturate',
+  'specular-intensity': '--lq-glass-engine-specular-intensity',
+  'light-x': '--lq-glass-engine-light-x',
+  'light-y': '--lq-glass-engine-light-y',
 };
 
 const TS_OUT = resolve(

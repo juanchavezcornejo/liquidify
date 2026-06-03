@@ -7,8 +7,8 @@
     "level3": { "$value": "0 4pt 16pt rgba(0, 0, 0, 0.18)" },
     "inset-rim": { "$value": "inset 0 0.5pt 0 rgba(255, 255, 255, 0.40)" },
     "glass-edge": {
-      "$value": "inset 0 0.5pt 0 rgba(255, 255, 255, 0.55), inset 0 -0.5pt 0 rgba(0, 0, 0, 0.10), 0 0 0 0.5pt rgba(255, 255, 255, 0.18)",
-      "$description": "Refractive edge highlight composite — inner top rim, inner bottom shade, hairline outer spread. Layered under content by the glass engine."
+      "$value": "inset 0 1pt 0.5pt rgba(255, 255, 255, 0.68), inset 0 -0.5pt 0 rgba(0, 0, 0, 0.10), 0 0 0 0.5pt rgba(255, 255, 255, 0.22)",
+      "$description": "Refractive edge highlight composite — wider, brighter top rim (WS-B dim 7), inner bottom shade, hairline outer spread. macOS stays subtler than iOS."
     },
     "ambient-1": {
       "$value": "0 2pt 6pt rgba(0, 0, 0, 0.08)",

@@ -84,7 +84,15 @@ const MATERIAL_MULTIPLIERS: Record<GlassMaterial, { readonly freq: number; reado
 // single source of truth; `scripts/codegen/glass-engine.mjs` emits both this
 // interface and the per-platform constants, gated by the
 // `glass_engine_generated_fresh` pre-commit checker.
-type EngineTokens = GlassEngineTokens
+//
+// L1 only consumes the refraction-filter attrs. The L2/L3 fidelity keys
+// (`saturate`, `specularIntensity`, `lightX`, `lightY`, LQ-502) also live on
+// `GlassEngineTokens` but are read as CSS vars by those layers, never inlined
+// on the SVG filter — so narrow to the refraction subset here.
+type EngineTokens = Pick<
+  GlassEngineTokens,
+  "baseFrequency" | "numOctaves" | "displacementScale" | "edgeAttenuationRadius"
+>
 const DEFAULT_TOKENS: EngineTokens = DEFAULT_ENGINE_TOKENS
 
 function readNumeric(cs: CSSStyleDeclaration, prop: string, fallback: number): number {
