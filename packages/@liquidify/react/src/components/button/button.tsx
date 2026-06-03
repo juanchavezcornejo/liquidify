@@ -98,9 +98,11 @@ export interface ButtonProps {
   /**
    * Perf budget of the glass surface (ADR-0006/0007). Forwarded to
    * {@link useGlass} as `data-glass-perf`; `"high"` opts this surface into the
-   * edge-lensing filter.
+   * edge-lensing filter. When omitted, the button inherits the enclosing
+   * `GlassRoot` subtree budget (LQ-425), falling back to `"low"` outside a
+   * root — the same chain a `GlassPrimitive` follows.
    *
-   * @defaultValue `"low"`
+   * @defaultValue enclosing `GlassRoot` perf, else `"low"`
    */
   readonly perf?: GlassPerf
 }
@@ -141,8 +143,8 @@ export const Button = ({
   loading = false,
   onClick,
   className,
-  material = "regular",
-  perf = "low",
+  material,
+  perf,
 }: ButtonProps): ReactElement => {
   const ref = useRef<HTMLButtonElement>(null)
   // Track the in-flight hover Animation so a rapid re-hover cancels the

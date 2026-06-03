@@ -120,12 +120,11 @@ export function GlassPrimitive<E extends ElementType = "div">(props: GlassPrimit
   const Tag = (as ?? "div") as ElementType
 
   // Called unconditionally (Rules of Hooks); only read in the dev branch.
+  // Perf's `GlassRoot` fallback is no longer resolved here — `useGlass` owns it
+  // (see the surface-contract comment on the `useGlass` call below).
   const glassContext = useGlassContext()
   const devMissingRoot =
     process.env.NODE_ENV !== "production" && glassContext === null ? { [MISSING_ROOT_ATTR]: "" } : undefined
-
-  const resolvedMaterial: GlassMaterial = material ?? "regular"
-  const resolvedPerf: GlassPerf = perf ?? glassContext?.perf ?? "low"
 
   // Shape-aware curvature (LQ-425). Measure the host's border-radius after
   // mount and on any size change, writing the result to --lq-glass-corner-radius
@@ -205,16 +204,18 @@ export function GlassPrimitive<E extends ElementType = "div">(props: GlassPrimit
 
   // The surface contract (ADR-0007) lives in `useGlass`: it stamps
   // `data-glass-material`/`data-glass-perf` so *every* consumer — not just this
-  // primitive — gets the platform blur and perf filter. GlassPrimitive resolves
-  // the `GlassRoot.perf` context fallback first, then delegates; the attributes
-  // arrive via `surface.props` rather than being hand-stamped here.
+  // primitive — gets the platform blur and perf filter, and it owns the perf
+  // override chain `prop > GlassRoot perf > "low"`. GlassPrimitive forwards its
+  // raw props and delegates; the attributes arrive via `surface.props` rather
+  // than being hand-stamped here, so a Button (direct `useGlass` consumer) and
+  // a GlassPrimitive resolve perf identically.
   const surface = useGlass({
     cinematic,
     capabilities,
     className,
     style: style as CSSProperties | undefined,
-    material: resolvedMaterial,
-    perf: resolvedPerf,
+    material,
+    perf,
   })
   // Spread order: surface props (className, data-tier, data-glass-material/perf)
   // first, then `rest` so a consumer-supplied attribute wins. The dev-mode
