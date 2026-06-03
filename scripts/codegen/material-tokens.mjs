@@ -119,8 +119,13 @@ function renderTs(data) {
     lines.push(`} as const satisfies Record<string, GlassMaterialSchemeSpec>\n`);
   }
 
-  for (const platform of ['ios', 'ipados']) {
+  // Vibrant palettes are a touch-platform concern: only platforms whose raw
+  // material.json carries a `vibrant` key emit a block (iOS + iPadOS today,
+  // not macOS). Derived from the data rather than a hardcoded list so adding
+  // or dropping a platform in PLATFORMS stays a one-line change.
+  for (const platform of PLATFORMS) {
     const { vibrant } = data[platform];
+    if (!vibrant) continue;
     const constName = `${platform.toUpperCase()}_VIBRANT_TOKENS`;
     lines.push(
       `/** Vibrant color palette for ${platform}. Source: raw/${platform}/material.json. */`,
@@ -195,8 +200,11 @@ function renderCss(data) {
     }
   }
 
-  for (const platform of ['ios', 'ipados']) {
+  // Same data-derived vibrant set as renderTs — only platforms with a
+  // `vibrant` key emit a scoped block; macOS has none.
+  for (const platform of PLATFORMS) {
     const { vibrant } = data[platform];
+    if (!vibrant) continue;
     const { fills, labels } = vibrant;
     blocks.push(
       `:root[data-platform="${platform}"] {\n` +

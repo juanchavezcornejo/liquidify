@@ -1,6 +1,7 @@
 import { renderHook } from "@testing-library/react"
-import type { CSSProperties } from "react"
+import { type CSSProperties, createElement, type ReactNode } from "react"
 import { afterEach, describe, expect, it, vi } from "vitest"
+import { GlassRoot } from "./GlassRoot"
 import { detectCapabilities, resetCapabilitiesCache, useGlass } from "./useGlass"
 
 afterEach(() => {
@@ -92,6 +93,24 @@ describe("useGlass surface contract (ADR-0007)", () => {
     const { result } = renderHook(() => useGlass({ material: "thick", perf: "high" }))
     expect(result.current.props["data-glass-material"]).toBe("thick")
     expect(result.current.props["data-glass-perf"]).toBe("high")
+  })
+
+  // Perf is the one surface attribute with a subtree default: a `GlassRoot`
+  // publishes a perf budget (ADR-0006 / LQ-425) that every surface beneath it
+  // inherits. The override chain is `prop > context > "low"` — and it must be
+  // identical for a direct `useGlass` consumer (e.g. Button) and for
+  // `GlassPrimitive`, otherwise the two stamp different perf for the same tree
+  // (the dim-6 split this contract exists to close).
+  it("defaults data-glass-perf to the GlassRoot subtree budget", () => {
+    const wrapper = ({ children }: { children: ReactNode }) => createElement(GlassRoot, { perf: "high" }, children)
+    const { result } = renderHook(() => useGlass(), { wrapper })
+    expect(result.current.props["data-glass-perf"]).toBe("high")
+  })
+
+  it("lets an explicit perf override the GlassRoot budget", () => {
+    const wrapper = ({ children }: { children: ReactNode }) => createElement(GlassRoot, { perf: "high" }, children)
+    const { result } = renderHook(() => useGlass({ perf: "low" }), { wrapper })
+    expect(result.current.props["data-glass-perf"]).toBe("low")
   })
 })
 

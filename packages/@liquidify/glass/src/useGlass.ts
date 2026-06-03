@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react"
 import { useMemo } from "react"
+import { useGlassContext } from "./GlassRoot"
 import { glassLayers } from "./layers"
 import type { GlassMaterial, GlassPerf } from "./layers/l1-svg-filter"
 import { negotiateTier } from "./tier-negotiation"
@@ -73,7 +74,11 @@ export interface UseGlassOptions {
   /**
    * Perf budget of the surface. Drives `data-glass-perf` so the
    * `[data-glass-material][data-glass-perf]` selector picks the matching
-   * filter id (ADR-0006/0007). Default `"low"`.
+   * filter id (ADR-0006/0007). When omitted, falls back to the enclosing
+   * `GlassRoot` subtree budget (LQ-425), then `"low"` — so a direct
+   * `useGlass` consumer inherits the same perf as a `GlassPrimitive` sibling.
+   * Override order: an explicit `perf` prop wins, else the `GlassRoot`
+   * budget, else `"low"`.
    */
   readonly perf?: GlassPerf
 }
@@ -201,7 +206,11 @@ export function useGlass(options: UseGlassOptions = {}): UseGlassResult {
   const className = options.className
   const consumerStyle = options.style
   const material = options.material ?? "regular"
-  const perf = options.perf ?? "low"
+  // Perf override chain `prop > GlassRoot perf > "low"` (ADR-0006/0007). Read
+  // here — the sole stamping authority — so a direct consumer (Button) inherits
+  // the subtree budget identically to a delegating `GlassPrimitive`.
+  const glassContext = useGlassContext()
+  const perf = options.perf ?? glassContext?.perf ?? "low"
   return useMemo<UseGlassResult>(() => {
     const tier = negotiateTier({ cinematic, capabilities: { webgl } })
     return {

@@ -156,6 +156,25 @@ describe("material-tokens.generated.css", () => {
     expect(css).not.toContain(`[data-platform="ios"][data-glass-material=`)
   })
 
+  it("emits ipados material blocks mirroring iOS HIG (ADR-0007)", () => {
+    // iPadOS shares iOS's Liquid Glass material HIG, so its raw token file is a
+    // copy of iOS's and the codegen must emit a parallel `[data-platform="ipados"]`
+    // block for every iOS tier. Without these, an iPad surface matches neither
+    // the iOS nor the macOS rule and silently falls back to the macOS `:root`
+    // 30px blur — the same dim-5 failure mode, for iPad. Guards against a
+    // regression that drops ipados from the codegen platform list.
+    const css = readFileSync(GEN_CSS, "utf8")
+    const iosTiers = ["ultrathin", "thin", "regular", "thick", "chrome"]
+    for (const tier of iosTiers) {
+      expect(css).toContain(`[data-platform="ipados"] [data-glass-material="${tier}"]`)
+    }
+    // The shared-HIG contract in numbers: iPad's `regular` resolves the iOS
+    // 100px blur, never the macOS 30px fallback.
+    expect(css).toMatch(
+      /:root\[data-platform="ipados"\] \[data-glass-material="regular"\] \{\s*--lq-glass-material-blur: 100px;/,
+    )
+  })
+
   it("uses light-dark() for scheme-adaptive fills", () => {
     const css = readFileSync(GEN_CSS, "utf8")
     expect(css).toContain("light-dark(")
