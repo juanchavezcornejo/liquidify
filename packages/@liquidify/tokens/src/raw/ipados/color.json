@@ -11,6 +11,10 @@
     "contrast-floor": { "$value": "rgba(0, 0, 0, 0.60)" },
     "glass-tint-light": { "$value": "rgba(255, 255, 255, 0.70)" },
     "glass-tint-dark": { "$value": "rgba(28, 28, 30, 0.60)" },
+    "glass-specular": {
+      "$value": "rgba(255, 255, 255, 0.55)",
+      "$description": "Specular sheen highlight colour for the L3 moving highlight (WS-B dim 7). Alpha is further modulated at paint time by --lq-glass-specular-intensity."
+    },
 
     "action-primary": { "$value": "#007aff", "$description": "Primary action surface fill (systemBlue)." },
     "action-secondary": {

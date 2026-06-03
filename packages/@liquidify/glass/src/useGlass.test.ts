@@ -25,7 +25,9 @@ describe("useGlass", () => {
     // L2/L3 custom properties flow from the builders, not a hand-copied list.
     expect(result.current.props.style).toMatchObject({
       "--lq-glass-blur": "var(--lq-glass-material-blur)",
-      "--lq-glass-saturate": "1.8",
+      // saturate is now per-platform engine-token-driven (LQ-502); the literal
+      // 1.8 survives only as the SSR/no-platform fallback inside the var().
+      "--lq-glass-saturate": "var(--lq-glass-engine-saturate, 1.8)",
       "--lq-glass-tint": "light-dark(var(--lq-color-glass-tint-light), var(--lq-color-glass-tint-dark))",
     })
   })

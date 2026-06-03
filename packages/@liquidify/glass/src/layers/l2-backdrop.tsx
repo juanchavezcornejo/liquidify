@@ -18,7 +18,7 @@ export const l2Backdrop: GlassLayer = {
   vars(): LayerStyle {
     return {
       "--lq-glass-blur": "var(--lq-glass-material-blur)",
-      "--lq-glass-saturate": "1.8",
+      "--lq-glass-saturate": "var(--lq-glass-engine-saturate, 1.8)",
     }
   },
 }

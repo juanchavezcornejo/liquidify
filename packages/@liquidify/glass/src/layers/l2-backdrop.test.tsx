@@ -11,7 +11,13 @@ describe("L2 backdrop layer", () => {
   it("sources blur from --lq-glass-material-blur token var", () => {
     const v = l2Backdrop.vars()
     expect(v["--lq-glass-blur"]).toBe("var(--lq-glass-material-blur)")
-    expect(v["--lq-glass-saturate"]).toBe("1.8")
+  })
+
+  it("sources saturate from the per-platform engine token (LQ-502)", () => {
+    // The literal 1.8 is now a fallback only; the active value comes from the
+    // platform's --lq-glass-engine-saturate (iOS 2.0 > macOS 1.8 per HIG).
+    const v = l2Backdrop.vars()
+    expect(v["--lq-glass-saturate"]).toBe("var(--lq-glass-engine-saturate, 1.8)")
   })
 
   it("emits no raw px/em/pt or literal color (ADR-0003)", () => {

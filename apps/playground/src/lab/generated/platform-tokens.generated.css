@@ -16,6 +16,10 @@
   --lq-glass-engine-num-octaves: 2;
   --lq-glass-engine-displacement-scale: 20;
   --lq-glass-engine-edge-attenuation-radius: 0.4;
+  --lq-glass-engine-saturate: 1.8;
+  --lq-glass-engine-specular-intensity: 0.6;
+  --lq-glass-engine-light-x: 0;
+  --lq-glass-engine-light-y: 0;
 }
 
 :root[data-platform="ios"] {
@@ -23,6 +27,10 @@
   --lq-glass-engine-num-octaves: 2;
   --lq-glass-engine-displacement-scale: 32;
   --lq-glass-engine-edge-attenuation-radius: 0.5;
+  --lq-glass-engine-saturate: 2;
+  --lq-glass-engine-specular-intensity: 0.9;
+  --lq-glass-engine-light-x: 0;
+  --lq-glass-engine-light-y: 0;
 }
 
 :root[data-platform="ipados"] {
@@ -30,4 +38,8 @@
   --lq-glass-engine-num-octaves: 2;
   --lq-glass-engine-displacement-scale: 26;
   --lq-glass-engine-edge-attenuation-radius: 0.45;
+  --lq-glass-engine-saturate: 1.9;
+  --lq-glass-engine-specular-intensity: 0.75;
+  --lq-glass-engine-light-x: 0;
+  --lq-glass-engine-light-y: 0;
 }
