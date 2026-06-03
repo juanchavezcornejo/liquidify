@@ -71,7 +71,8 @@ describe("GlassPrimitive", () => {
   it("applies the composed layer vars as inline custom properties", () => {
     const { container } = render(<GlassPrimitive>hi</GlassPrimitive>)
     const el = container.firstElementChild as HTMLElement
-    expect(el.style.getPropertyValue("--lq-glass-saturate")).toBe("1.8")
+    // saturate is per-platform engine-token-driven (LQ-502); 1.8 is the fallback.
+    expect(el.style.getPropertyValue("--lq-glass-saturate")).toBe("var(--lq-glass-engine-saturate, 1.8)")
     expect(el.style.getPropertyValue("--lq-glass-tint")).toBe(
       "light-dark(var(--lq-color-glass-tint-light), var(--lq-color-glass-tint-dark))",
     )

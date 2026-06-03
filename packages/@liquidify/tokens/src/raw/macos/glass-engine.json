@@ -16,6 +16,22 @@
     "edge-attenuation-radius": {
       "$value": 0.4,
       "$description": "Fraction of the surface's half-extent at which edge-lensing taper begins. Larger = wider transparent center, refraction concentrated at rim."
+    },
+    "saturate": {
+      "$value": 1.8,
+      "$description": "backdrop-filter saturate() multiplier (unitless). macOS is chrome-leaning and subtler than iOS per HIG, so it over-saturates less."
+    },
+    "specular-intensity": {
+      "$value": 0.6,
+      "$description": "Alpha multiplier (0..1) for the L3 specular sheen highlight. macOS keeps the highlight subtler than iOS."
+    },
+    "light-x": {
+      "$value": 0.0,
+      "$description": "Resting horizontal light position (-1..1, 0 = centred). WS-E/WS-F pointer + device-tilt sources retarget this at runtime."
+    },
+    "light-y": {
+      "$value": 0.0,
+      "$description": "Resting vertical light tilt (-1..1, 0 = neutral). The L3 sheen sits at the top edge at rest; this offsets it under motion."
     }
   }
 }
