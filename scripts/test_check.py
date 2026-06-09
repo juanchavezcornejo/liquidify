@@ -467,7 +467,7 @@ class TestCoverageFloor:
 
     def test_all_packages_pass_when_above_floors(self, monkeypatch, tmp_path):
         from scripts.checks.coverage_floor import CoverageFloor
-        for pkg in ("glass", "react", "tokens"):
+        for pkg in ("glass", "motion", "react", "tokens"):
             self._touch_summary(tmp_path, pkg, self._make_summary_json(100.0, 100.0))
 
         monkeypatch.setattr(CoverageFloor, "_repo_root", staticmethod(lambda: tmp_path))

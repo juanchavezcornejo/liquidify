@@ -28,8 +28,7 @@ blob-report/
 # Playwright MCP / fetch-tool DOM snapshots — raw reference artefacts, not source.
 *-snapshot.md
 # Reference captures — large PNGs, stay local (LQ-500)
-__screenshots__/
-tests/__screenshots__/
+/__screenshots__/
 
 # ── Logs ─────────────────────────────────────────────────────────────────────
 *.log
