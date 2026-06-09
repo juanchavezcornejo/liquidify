@@ -107,6 +107,7 @@ function renderTs(data) {
     );
     lines.push(`export const ${constName} = {`);
     for (const [tier, spec] of Object.entries(material)) {
+      if (tier.startsWith('$')) continue; // skip $comment metadata keys
       lines.push(`  ${tier}: {`);
       lines.push(
         `    light: { fills: ${JSON.stringify(spec.light.fills)} as const, backdropBlur: '${spec.light.backdropBlur}' },`,
@@ -153,19 +154,22 @@ function renderCss(data) {
   const blocks = [];
   blocks.push(HEADER_CSS);
 
-  // SSR/no-platform fallback: macOS medium values
-  const macMedium = data['macos'].material['medium'];
+  // SSR/no-platform fallback: macOS regular values (LQ-513 — `regular` is the
+  // canonical base material since the 7-tier thickness model collapsed to the
+  // 3 Apple base materials; `medium` no longer exists).
+  const macBase = data['macos'].material['regular'];
   blocks.push(
     `:root {\n` +
-      `  /* SSR / no-platform fallback — macOS medium (ADR-0006 baseline). */\n` +
-      `  --lq-glass-material-blur: ${macMedium.light.backdropBlur};\n` +
-      `  --lq-glass-fill-0: ${lightDark(macMedium.light.fills[0], macMedium.dark.fills[0])};\n` +
+      `  /* SSR / no-platform fallback — macOS regular (LQ-513 baseline). */\n` +
+      `  --lq-glass-material-blur: ${macBase.light.backdropBlur};\n` +
+      `  --lq-glass-fill-0: ${lightDark(macBase.light.fills[0], macBase.dark.fills[0])};\n` +
       `}\n`,
   );
 
   for (const platform of PLATFORMS) {
     const { material } = data[platform];
     for (const [tier, spec] of Object.entries(material)) {
+      if (tier.startsWith('$')) continue; // skip $comment metadata keys
       const lightBlur = spec.light.backdropBlur;
       const darkBlur = spec.dark.backdropBlur;
       const fill0 = lightDark(spec.light.fills[0], spec.dark.fills[0]);

@@ -23,7 +23,10 @@ export default defineConfig({
     ['list'],
     ['html', { outputFolder: 'playwright-report', open: 'never' }],
   ],
-  snapshotPathTemplate: 'tests/__screenshots__/{testFilePath}/{arg}{ext}',
+  // `{projectName}` segments baselines per engine (visual = Chromium,
+  // visual-webkit = Safari) so the two never collide — Safari renders glass
+  // without SVG-filter-in-backdrop and must have its own accepted pixels.
+  snapshotPathTemplate: 'tests/__screenshots__/{testFilePath}/{projectName}/{arg}{ext}',
   use: {
     baseURL: 'http://localhost:6006',
     trace: 'on-first-retry',
@@ -49,9 +52,22 @@ export default defineConfig({
     reuseExistingServer: !process.env.CI,
   },
   projects: [
+    // `visual` (Chromium) is the primary engine and the one the pre-push gate
+    // selects (`--project=visual` in scripts/checks/visual_regression.py). No
+    // project-level grep: it runs every spec, so component activation/a11y
+    // tests and the @visual screenshot baselines all execute here.
     {
-      name: 'chromium',
+      name: 'visual',
       use: { ...devices['Desktop Chrome'] },
+    },
+    // `visual-webkit` (Safari) runs only `@safari`-tagged tests — the glass
+    // isolation baselines and the SVG-filter-fallback contract. Scoping by tag
+    // means Chromium-only specs (e.g. the Button composite baselines) are not
+    // forced to carry a second, Safari-rendered baseline they do not need.
+    {
+      name: 'visual-webkit',
+      use: { ...devices['Desktop Safari'] },
+      grep: /@safari/,
     },
   ],
 });

@@ -1,24 +1,19 @@
 {
   "material": {
-    "ultrathin": {
-      "light": { "fills": ["rgba(246,246,246,0.36)"], "backdropBlur": "30px" },
-      "dark": { "fills": ["rgba(0,0,0,0.10)"], "backdropBlur": "30px" }
+    "$comment": "LQ-513 2026-06-07: collapsed the old 5-tier macOS thickness model (ultrathin/thin/medium/thick/ultrathick) to the unified 3 base materials — regular, interactive, clear — matching iOS (Liquid Glass is one material across OS 26). macOS keeps its slightly cooler grey tone (246,246,246) vs iOS pure white, and no `vibrant` block (a touch-platform concern). Only iOS reference captures exist (__screenshots__/), so macOS values track iOS until macOS refs are dropped. See raw/ios/material.json $comment for the translucent-regular / lensing-clear rationale.",
+    "regular": {
+      "light": { "fills": ["rgba(253,253,253,0.55)"], "backdropBlur": "3px" },
+      "dark": { "fills": ["rgba(24,24,24,0.44)"], "backdropBlur": "3px" }
     },
-    "thin": {
-      "light": { "fills": ["rgba(246,246,246,0.48)"], "backdropBlur": "30px" },
-      "dark": { "fills": ["rgba(0,0,0,0.20)"], "backdropBlur": "30px" }
+    "interactive": {
+      "$comment": "Static appearance == regular; the interactive delta is live pointer specular (motion engine), not a different fill/blur.",
+      "light": { "fills": ["rgba(253,253,253,0.55)"], "backdropBlur": "3px" },
+      "dark": { "fills": ["rgba(24,24,24,0.44)"], "backdropBlur": "3px" }
     },
-    "medium": {
-      "light": { "fills": ["rgba(246,246,246,0.60)"], "backdropBlur": "30px" },
-      "dark": { "fills": ["rgba(0,0,0,0.29)"], "backdropBlur": "30px" }
-    },
-    "thick": {
-      "light": { "fills": ["rgba(246,246,246,0.72)"], "backdropBlur": "30px" },
-      "dark": { "fills": ["rgba(0,0,0,0.40)"], "backdropBlur": "30px" }
-    },
-    "ultrathick": {
-      "light": { "fills": ["rgba(246,246,246,0.84)"], "backdropBlur": "30px" },
-      "dark": { "fills": ["rgba(0,0,0,0.50)"], "backdropBlur": "30px" }
+    "clear": {
+      "$comment": "Very slightly frosty (LQ-523): a faint veil + a small blur so Clear reads as the lightest glass, not an open hole. Distortion is the SAME shared engine lens as regular/interactive (single source of truth — no clear-only magnifier); the only material delta is this minimal frost plus the rim/elevation shadow.",
+      "light": { "fills": ["rgba(246,246,246,0.05)"], "backdropBlur": "1px" },
+      "dark": { "fills": ["rgba(255,255,255,0.04)"], "backdropBlur": "1px" }
     }
   }
 }

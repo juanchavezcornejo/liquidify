@@ -6,11 +6,38 @@
     "level3": { "$value": "0 4pt 16pt rgba(0, 0, 0, 0.18)" },
     "inset-rim": { "$value": "inset 0 0.5pt 0 rgba(255, 255, 255, 0.50)" },
     "glass-edge": {
-      "$value": "inset 0 1pt 0.5pt rgba(255, 255, 255, 0.74), inset 0 -0.5pt 0 rgba(0, 0, 0, 0.11), 0 0 0 0.5pt rgba(255, 255, 255, 0.25)",
-      "$description": "iPadOS glass-edge — wider, brighter top specular highlight (WS-B dim 7), between macOS and iOS in brightness."
+      "$value": "inset 0 0.75pt 0.25pt rgba(255, 255, 255, 1.0), inset 0 -0.6pt 0 rgba(0, 0, 0, 0.20), 0 0 0 0.5pt rgba(255, 255, 255, 0.15)",
+      "$description": "iPadOS glass-edge — crisp bright top specular hairline (dim 3). LQ-513: mirrors iOS (iPad shares the iOS Liquid Glass HIG). LQ-518: outer hairline spread 0.40→0.15 (see ios — corner glint). Default/Safari path; Chrome swaps in glass-edge-chrome + the corner-glint ::after (LQ-524)."
+    },
+    "glass-edge-chrome": {
+      "$value": "inset 0 -0.6pt 0 rgba(0, 0, 0, 0.20)",
+      "$description": "LQ-524: Chrome variant of glass-edge with ALL the uniform white specular dropped (top hairline AND the outer white ring) — those read as a white edge that ignores the tint. The bright edge highlight is now the inner corner light ::after (glass-specular-corners). Keeps only the bottom inner shade for grounding. Mirrors iOS."
+    },
+    "glass-specular-corners": {
+      "$value": "radial-gradient(150% 150% at 0% 0%, var(--lq-glass-specular-tint, rgba(255, 255, 255, 0.9)), transparent 50%), radial-gradient(150% 150% at 100% 100%, var(--lq-glass-specular-tint, rgba(255, 255, 255, 0.9)), transparent 50%)",
+      "$description": "LQ-524: Chrome inner corner light — two radial highlights at the DIAGONAL corners top-left (0% 0%) and bottom-right (100% 100%), a bit opaque at the corner and fading to transparent by 50% so each reads as a short segment hugging the corner. Tint-inheriting (whiter) via --lq-glass-specular-tint. Mirrors iOS."
+    },
+    "glass-specular-width": {
+      "$value": "0.5pt",
+      "$description": "LQ-524: thickness of the corner-light ::after ring (the masked padding). A thin hairline. Mirrors iOS."
+    },
+    "glass-specular-inset": {
+      "$value": "0pt",
+      "$description": "LQ-524: inset of the corner-light ::after. 0 = the light ring hugs the panel border exactly (no gap between border and light). Mirrors iOS."
+    },
+    "glass-specular-mask": {
+      "$value": "#000",
+      "$description": "LQ-524: opaque paint for the ::after padding-box mask-exclude that carves the gradient down to a hairline ring. Only its alpha (opaque) matters; the colour is never seen. A token so glass.css stays literal-colour-free (ADR-0003)."
+    },
+    "glass-specular-opacity": {
+      "$value": "0.5",
+      "$description": "LQ-524: overall opacity of the corner-light ::after — the corner peak reads at this alpha, fading to transparent. 0.5 = half-opaque specular. Mirrors iOS."
     },
     "ambient-1": { "$value": "0 2pt 6pt rgba(0, 0, 0, 0.09)" },
-    "ambient-2": { "$value": "0 6pt 16pt rgba(0, 0, 0, 0.11)" },
+    "ambient-2": {
+      "$value": "0 8pt 22pt rgba(0, 0, 0, 0.20)",
+      "$description": "iPadOS glass elevation (dim 7). LQ-513: deepened to mirror iOS so the pane grounds against the backdrop."
+    },
     "ambient-3": { "$value": "0 12pt 28pt rgba(0, 0, 0, 0.13)" }
   }
 }

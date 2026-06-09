@@ -117,6 +117,12 @@ export interface UseGlassResult {
   readonly tier: GlassTier
   /** Spreadable props for the glass surface element. */
   readonly props: GlassSurfaceProps
+  /**
+   * `true` in dev when the surface is rendered outside a `GlassRoot`. Callers
+   * use this to stamp a diagnostic attribute without calling `useGlassContext`
+   * a second time — eliminating the double context read per render.
+   */
+  readonly missingRoot: boolean
 }
 
 /**
@@ -211,10 +217,17 @@ export function useGlass(options: UseGlassOptions = {}): UseGlassResult {
   // the subtree budget identically to a delegating `GlassPrimitive`.
   const glassContext = useGlassContext()
   const perf = options.perf ?? glassContext?.perf ?? "low"
+  // Computed outside useMemo so GlassPrimitive can read it without calling
+  // useGlassContext a second time — one context read per render cycle.
+  // Missing-root is surfaced via the inspectable MISSING_ROOT_ATTR marker
+  // (GlassPrimitive), not a console log — the repo bans console.* in shipped
+  // source.
+  const missingRoot = process.env.NODE_ENV !== "production" && glassContext === null
   return useMemo<UseGlassResult>(() => {
     const tier = negotiateTier({ cinematic, capabilities: { webgl } })
     return {
       tier,
+      missingRoot,
       props: {
         className: className ? `lq-glass ${className}` : "lq-glass",
         "data-tier": tier,
@@ -223,5 +236,5 @@ export function useGlass(options: UseGlassOptions = {}): UseGlassResult {
         style: consumerStyle ? { ...STANDARD_SURFACE_VARS, ...consumerStyle } : STANDARD_SURFACE_VARS,
       },
     }
-  }, [cinematic, webgl, className, consumerStyle, material, perf])
+  }, [cinematic, webgl, className, consumerStyle, material, perf, missingRoot])
 }

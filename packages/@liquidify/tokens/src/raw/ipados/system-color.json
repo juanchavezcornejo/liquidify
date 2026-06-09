@@ -1,6 +1,6 @@
 {
   "color": {
-    "$type": "color",
+    "$comment": "LQ-514: merges into the shared `color` group from color.json, which declares `$type: color` for the group — re-declaring it here triggered a Style Dictionary merge collision on the `color` node. The type is inherited, so it is intentionally omitted here.",
     "system-red-default-light": { "$value": "#FF383C" },
     "system-red-default-dark": { "$value": "#FF4245" },
     "system-red-ic-light": { "$value": "#E9152D" },

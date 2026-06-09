@@ -26,6 +26,73 @@ describe("glass.css ⇄ layer builder binding (ADR-0004)", () => {
     expect(css).not.toMatch(/#[0-9a-fA-F]{3,8}|rgba?\(|hsla?\(|oklch\(/)
   })
 
+  it("base .lq-glass backdrop-filter chains refraction url() + blur + saturate (LQ-519)", () => {
+    // The material is ONE backdrop-filter on the base so it samples the page
+    // directly: a backdrop-filter on the base is a backdrop root, so a child
+    // ::before blur would sample only the uniform base fill and be neutered in
+    // Chrome (the LQ-519 bug). Displace first, then blur the bent backdrop.
+    const base = css.match(/\.lq-glass\s*\{[^}]*\}/)?.[0] ?? ""
+    expect(base, "base .lq-glass block not found").not.toBe("")
+    expect(base).toMatch(/backdrop-filter\s*:[^;]*var\(--lq-glass-filter/)
+    expect(base).toMatch(/backdrop-filter\s*:[^;]*blur\(/)
+    expect(base).toMatch(/backdrop-filter\s*:[^;]*saturate\(/)
+    // url() must precede blur() in the chain (displace, then frost).
+    const decl = base.match(/[^-]backdrop-filter\s*:([^;]*);/)?.[1] ?? ""
+    expect(decl.indexOf("url(")).toBeGreaterThanOrEqual(0)
+    expect(decl.indexOf("url(")).toBeLessThan(decl.indexOf("blur("))
+  })
+
+  it("has no ::before frost layer — the material lives on the base (LQ-519)", () => {
+    // The frost pseudo was removed: with blur on the base there is no nested
+    // backdrop root, and Safari (url() no-op) still frosts via the base
+    // blur+saturate without a second layer (no double-blur).
+    expect(css).not.toMatch(/\.lq-glass::before\s*\{/)
+  })
+
+  it("lifts surface content above the material via .lq-glass > * z-index:1", () => {
+    // Content is a child painted above the base material, kept above the
+    // box-shadow rim; element children only.
+    expect(css).toMatch(/\.lq-glass\s*>\s*\*\s*\{[^}]*z-index\s*:\s*1\b/)
+  })
+
+  it("keeps the box-shadow inset rim as the default/Safari specular (LQ-524)", () => {
+    // The box-shadow --lq-glass-specular remains the baseline highlight; Safari
+    // (no url() in backdrop-filter) renders this and nothing else.
+    expect(css).toMatch(/box-shadow\s*:[^;]*--lq-glass-specular/)
+  })
+
+  it("adds a Chrome-only inner-border corner light ::after gated by @supports (LQ-524)", () => {
+    // LQ-524: the edge highlight is a thin, tint-inherited inset light hugging the
+    // TL + BR corners — a masked ring on .lq-glass::after, inset so it reads inside
+    // the rounded edge. Gated to Chrome via the same url()-in-backdrop-filter + the
+    // Blink-only paint() capability so Safari keeps its box-shadow-only specular.
+    expect(css, "gate must require Blink-only paint() to exclude Safari").toMatch(/@supports[^{]*paint\(/)
+    const after = css.match(/\.lq-glass::after\s*\{[^}]*\}/)?.[0] ?? ""
+    expect(after, ".lq-glass::after block not found").not.toBe("")
+    // Token-driven only (ADR-0003 guard above stays green): inset, width, the
+    // corner gradient, and the mask paint are all custom properties.
+    expect(after).toMatch(/inset\s*:\s*var\(--lq-shadow-glass-specular-inset/)
+    expect(after).toMatch(/padding\s*:\s*var\(--lq-shadow-glass-specular-width/)
+    expect(after).toMatch(/background\s*:\s*var\(--lq-shadow-glass-specular-corners/)
+    expect(after).toMatch(/mask[^;]*var\(--lq-shadow-glass-specular-mask/)
+    expect(after).toMatch(/mask-composite\s*:\s*exclude/)
+    // The ::after must live inside the Chrome capability gate so it cannot leak
+    // to the Safari path.
+    const gate = css.match(/@supports[^{]*backdrop-filter:\s*url\([^{]*\{/)
+    expect(gate, "Chrome @supports gate not found").not.toBeNull()
+    const gateStart = css.indexOf(gate?.[0] ?? " ")
+    const afterStart = css.indexOf(".lq-glass::after")
+    expect(afterStart).toBeGreaterThan(gateStart)
+  })
+
+  it("derives the corner light colour from the surface fill so it inherits the tint (LQ-524)", () => {
+    // Reusable: the light colour is a lightened (whiter) mix of whatever fills the
+    // surface (--lq-glass-fill-0), so a blue tint glints pale blue, a red tint pale
+    // red, etc. — one formula, no per-colour rule. `white` is a keyword and
+    // color-mix is not a literal colour, so glass.css stays ADR-0003-clean.
+    expect(css).toMatch(/--lq-glass-specular-tint\s*:\s*color-mix\([^;]*var\(--lq-glass-fill-0/)
+  })
+
   it("glass.css background-color references --lq-glass-fill-0 before --lq-glass-tint fallback", () => {
     const bgColorMatch = css.match(/background-color\s*:[^;]+;/)
     if (!bgColorMatch) {

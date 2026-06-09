@@ -1,6 +1,5 @@
 import type { ComponentPropsWithRef, CSSProperties, ElementType, ReactElement, Ref } from "react"
 import { useCallback, useEffect, useState } from "react"
-import { useGlassContext } from "./GlassRoot"
 import type { GlassMaterial, GlassPerf } from "./layers/l1-svg-filter"
 import type { GlassCapabilities } from "./types"
 import { useGlass } from "./useGlass"
@@ -17,10 +16,11 @@ interface GlassOwnProps {
   /** Override detected capabilities — primarily for SSR and tests. */
   readonly capabilities?: GlassCapabilities
   /**
-   * Material tier of the glass surface (LQ-425). `regular` is the default;
-   * `thick` deepens the warp for heavy panes, `chrome` refines it for window
-   * chrome. Drives the `data-glass-material` attribute the cascade reads in
-   * `glass.css` to pick the matching filter id.
+   * Base material of the glass surface (LQ-513). One of Apple's three base
+   * materials: `regular` (default), `interactive` (same static look, adds live
+   * pointer specular), or `clear` (near-frostless, bold edge lensing). Drives
+   * the `data-glass-material` attribute the cascade reads in `glass.css` to
+   * pick the matching filter id.
    */
   readonly material?: GlassMaterial
   /**
@@ -119,12 +119,9 @@ export function GlassPrimitive<E extends ElementType = "div">(props: GlassPrimit
   }
   const Tag = (as ?? "div") as ElementType
 
-  // Called unconditionally (Rules of Hooks); only read in the dev branch.
-  // Perf's `GlassRoot` fallback is no longer resolved here — `useGlass` owns it
-  // (see the surface-contract comment on the `useGlass` call below).
-  const glassContext = useGlassContext()
-  const devMissingRoot =
-    process.env.NODE_ENV !== "production" && glassContext === null ? { [MISSING_ROOT_ATTR]: "" } : undefined
+  // `devMissingRoot` derives from `surface.missingRoot` (set after the useGlass
+  // call below) so GlassPrimitive does not call useGlassContext a second time —
+  // useGlass already reads it for the perf override chain (ADR-0007).
 
   // Shape-aware curvature (LQ-425). Measure the host's border-radius after
   // mount and on any size change, writing the result to --lq-glass-corner-radius
@@ -217,6 +214,7 @@ export function GlassPrimitive<E extends ElementType = "div">(props: GlassPrimit
     material,
     perf,
   })
+  const devMissingRoot = surface.missingRoot ? { [MISSING_ROOT_ATTR]: "" } : undefined
   // Spread order: surface props (className, data-tier, data-glass-material/perf)
   // first, then `rest` so a consumer-supplied attribute wins. The dev-mode
   // missing-root marker stays last so it is never silently shadowed by a stray

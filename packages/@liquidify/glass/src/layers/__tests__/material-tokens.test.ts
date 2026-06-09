@@ -3,8 +3,10 @@ import { resolve } from "node:path"
 import { describe, expect, it } from "vitest"
 
 const REPO_ROOT = resolve(__dirname, "../../../../../..")
-const IOS_TIERS = ["ultrathin", "thin", "regular", "thick", "chrome"] as const
-const MACOS_TIERS = ["ultrathin", "thin", "medium", "thick", "ultrathick"] as const
+// LQ-513: the 7-tier thickness model collapsed to Apple's 3 base materials.
+// All platforms share the same 3 (Liquid Glass is one material across OS 26).
+const IOS_TIERS = ["regular", "interactive", "clear"] as const
+const MACOS_TIERS = ["regular", "interactive", "clear"] as const
 
 function loadMaterial(platform: string) {
   const path = resolve(REPO_ROOT, `packages/@liquidify/tokens/src/raw/${platform}/material.json`)
@@ -12,7 +14,7 @@ function loadMaterial(platform: string) {
 }
 
 describe("raw material.json schema", () => {
-  it("ios has all 5 material tiers with light and dark fills + backdropBlur", () => {
+  it("ios has all 3 base materials with light and dark fills + backdropBlur", () => {
     const data = loadMaterial("ios")
     for (const tier of IOS_TIERS) {
       expect(data.material[tier]).toBeDefined()
@@ -53,7 +55,7 @@ describe("raw material.json schema", () => {
     expect(JSON.stringify(ipados.vibrant)).toBe(JSON.stringify(ios.vibrant))
   })
 
-  it("macos has all 5 material tiers with no chrome or vibrant", () => {
+  it("macos has all 3 base materials with no chrome or vibrant", () => {
     const data = loadMaterial("macos")
     for (const tier of MACOS_TIERS) {
       expect(data.material[tier]).toBeDefined()
@@ -93,24 +95,28 @@ describe("material-tokens.generated.ts", () => {
     expect(src).toContain("export const IPADOS_VIBRANT_TOKENS")
   })
 
-  it("IOS_MATERIAL_TOKENS has all 5 iOS tiers", () => {
+  it("IOS_MATERIAL_TOKENS has all 3 base materials and none of the old tiers", () => {
     const src = readFileSync(GEN_TS, "utf8")
     const iosBlock = src.slice(src.indexOf("IOS_MATERIAL_TOKENS"), src.indexOf("MACOS_MATERIAL_TOKENS"))
-    for (const tier of ["ultrathin", "thin", "regular", "thick", "chrome"]) {
+    for (const tier of ["regular", "interactive", "clear"]) {
       expect(iosBlock).toContain(`${tier}:`)
     }
-    expect(iosBlock).not.toContain("ultrathick:")
+    for (const gone of ["ultrathin:", "ultrathick:", "thick:", "chrome:", "medium:"]) {
+      expect(iosBlock).not.toContain(gone)
+    }
   })
 
-  it("MACOS_MATERIAL_TOKENS has all 5 macOS tiers and no chrome", () => {
+  it("MACOS_MATERIAL_TOKENS has all 3 base materials and none of the old tiers", () => {
     const src = readFileSync(GEN_TS, "utf8")
     const macosStart = src.indexOf("MACOS_MATERIAL_TOKENS")
     const macosEnd = src.indexOf("IPADOS_MATERIAL_TOKENS")
     const macosBlock = src.slice(macosStart, macosEnd)
-    for (const tier of ["ultrathin", "thin", "medium", "thick", "ultrathick"]) {
+    for (const tier of ["regular", "interactive", "clear"]) {
       expect(macosBlock).toContain(`${tier}:`)
     }
-    expect(macosBlock).not.toContain("chrome:")
+    for (const gone of ["ultrathin:", "ultrathick:", "thick:", "chrome:", "medium:"]) {
+      expect(macosBlock).not.toContain(gone)
+    }
   })
 })
 
@@ -127,11 +133,12 @@ describe("material-tokens.generated.css", () => {
     expect(css).toContain("--lq-glass-fill-0:")
   })
 
-  it(":root fallback has macOS medium blur (30px) and light fill baseline", () => {
+  it(":root fallback has macOS regular blur (3px) and light fill baseline", () => {
     const css = readFileSync(GEN_CSS, "utf8")
-    // macOS medium is the SSR baseline per ADR-0006
-    expect(css).toContain("--lq-glass-material-blur: 30px")
-    // macOS medium light fill: rgba(246, 246, 246, 0.60)
+    // macOS regular is the SSR baseline (LQ-523: blur is MODEST — Apple's frost is
+    // mostly the white veil; Regular's veil was pushed whiter so the blur eases
+    // to 3px without losing the frost)
+    expect(css).toContain("--lq-glass-material-blur: 3px")
     expect(css).toContain("--lq-glass-fill-0: light-dark(")
   })
 
@@ -144,12 +151,9 @@ describe("material-tokens.generated.css", () => {
     // the root itself carries the material, which no surface does, so iOS blur
     // silently fell back to the 30px macOS `:root` value (audit dim 5).
     const css = readFileSync(GEN_CSS, "utf8")
-    const iosTiers = ["ultrathin", "thin", "regular", "thick", "chrome"]
-    const macosTiers = ["ultrathin", "thin", "medium", "thick", "ultrathick"]
-    for (const tier of iosTiers) {
+    const tiers = ["regular", "interactive", "clear"]
+    for (const tier of tiers) {
       expect(css).toContain(`[data-platform="ios"] [data-glass-material="${tier}"]`)
-    }
-    for (const tier of macosTiers) {
       expect(css).toContain(`[data-platform="macos"] [data-glass-material="${tier}"]`)
     }
     // The buggy adjacent form must be gone entirely.
@@ -164,14 +168,16 @@ describe("material-tokens.generated.css", () => {
     // 30px blur — the same dim-5 failure mode, for iPad. Guards against a
     // regression that drops ipados from the codegen platform list.
     const css = readFileSync(GEN_CSS, "utf8")
-    const iosTiers = ["ultrathin", "thin", "regular", "thick", "chrome"]
-    for (const tier of iosTiers) {
+    const tiers = ["regular", "interactive", "clear"]
+    for (const tier of tiers) {
       expect(css).toContain(`[data-platform="ipados"] [data-glass-material="${tier}"]`)
     }
     // The shared-HIG contract in numbers: iPad's `regular` resolves the iOS
-    // 100px blur, never the macOS 30px fallback.
+    // 3px blur (LQ-523), the same value as the macOS fallback now that Liquid
+    // Glass is unified — so this guards the ipados block existing, not a
+    // divergent number.
     expect(css).toMatch(
-      /:root\[data-platform="ipados"\] \[data-glass-material="regular"\] \{\s*--lq-glass-material-blur: 100px;/,
+      /:root\[data-platform="ipados"\] \[data-glass-material="regular"\] \{\s*--lq-glass-material-blur: 3px;/,
     )
   })
 

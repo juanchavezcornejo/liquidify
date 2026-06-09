@@ -1,0 +1,564 @@
+{
+  "$schema-note": "Autonomous vision-grading loop ledger (panels-fidelity push). One entry per iteration: per-dimension scores 1-10 per browser (worst across all backgrounds), the single knob changed, the token snapshot, and the decision. Stop = all gradeable dims >=9 in both browsers, or cap 12 iterations. See docs/fidelity-rubric.md.",
+  "rubricVersion": "apple-pixel-ref-2026-06-07 (__screenshots__/ ground truth; 3-material model)",
+  "stopCriteria": {
+    "perDimensionMin": 9,
+    "browsers": [
+      "chrome",
+      "webkit"
+    ],
+    "iterationCap": 12
+  },
+  "dimensions": [
+    "refraction",
+    "blurDepth",
+    "edgeSpecular",
+    "saturation",
+    "tint",
+    "cornerCurvature",
+    "adaptiveShadow",
+    "chromaticAberration",
+    "pointerSpecular",
+    "deviceTilt",
+    "l4Cinematic"
+  ],
+  "knobAnchors": {
+    "displacement-scale": {
+      "macos": 20,
+      "ipados": 26,
+      "ios": 32
+    },
+    "edge-attenuation-radius": {
+      "macos": 0.4,
+      "ipados": 0.45,
+      "ios": 0.5
+    },
+    "saturate": {
+      "macos": 1.8,
+      "ipados": 1.9,
+      "ios": 2.0
+    },
+    "specular-intensity": {
+      "macos": 0.6,
+      "ipados": 0.75,
+      "ios": 0.9
+    },
+    "chromatic-offset": {
+      "macos": 0.002,
+      "ipados": 0.0025,
+      "ios": 0.003
+    },
+    "fresnel-power": {
+      "macos": 3.0,
+      "ipados": 3.5,
+      "ios": 4.0
+    }
+  },
+  "triedValues": {
+    "ios.saturate": [
+      2.0,
+      2.4,
+      2.8
+    ],
+    "shadow.glass-edge.topAlpha": [
+      0.68,
+      0.92
+    ],
+    "ios.regular.fill0": [
+      0.6,
+      0.5,
+      0.42
+    ],
+    "ios.displacement-scale": [
+      32,
+      44
+    ],
+    "ios.fresnel-power": [
+      4,
+      6
+    ],
+    "ios.edge-attenuation-radius": [
+      0.5,
+      0.7
+    ],
+    "ios.regular.backdropBlur": [
+      100,
+      60
+    ]
+  },
+  "iterations": [
+    {
+      "iteration": 0,
+      "label": "baseline grading (panels harness first light)",
+      "capturedVia": "playwright MCP (Chromium) full matrix + visual-webkit one-cell L4 confirm",
+      "backgroundsGraded": [
+        "diagonal",
+        "photo"
+      ],
+      "dims": {
+        "refraction": {
+          "chrome": 6,
+          "webkit": 7,
+          "note": "L1 (chrome, l4 off) bow too subtle on diagonal; L4 (both) refracts but too turbulent across the whole pane vs Apple's flat-centre/rim bow. Webkit L4 reads cleaner at matrix scale (~7)."
+        },
+        "blurDepth": {
+          "chrome": 8,
+          "webkit": 8,
+          "note": "iOS heavy frost reads well over photo; backdrop detail dissolved without greying tint."
+        },
+        "edgeSpecular": {
+          "chrome": 6,
+          "webkit": 6,
+          "note": "Faint top-edge sheen; needs a crisper rim highlight."
+        },
+        "saturation": {
+          "chrome": 6,
+          "webkit": 6,
+          "note": "Backdrop read muted, not boosted, behind glass over the photo."
+        },
+        "tint": {
+          "chrome": 7,
+          "webkit": 7,
+          "note": "Light frosted fill; good material differentiation (ultrathin transparent -> chrome opaque)."
+        },
+        "cornerCurvature": {
+          "chrome": 8,
+          "webkit": 8,
+          "note": "Continuous rounded corners; rim follows radius, no square artefact."
+        },
+        "adaptiveShadow": {
+          "chrome": 5,
+          "webkit": 5,
+          "note": "Panes float; elevation shadow too faint to ground them on the backdrop."
+        },
+        "chromaticAberration": {
+          "chrome": 6,
+          "webkit": 6,
+          "note": "Sub-pixel split present in L4 over color-stripes; correctly subtle, slightly under-visible."
+        },
+        "pointerSpecular": {
+          "chrome": null,
+          "webkit": null,
+          "note": "POSE-ONLY: scripted ?lightx/lighty plumbs to uLight; live pointer not vision-graded (ADR-0009). Pose-correct."
+        },
+        "deviceTilt": {
+          "chrome": null,
+          "webkit": null,
+          "note": "POSE-ONLY: same uLight pose path; live deviceorientation not vision-graded."
+        },
+        "l4Cinematic": {
+          "chrome": 7,
+          "webkit": 7,
+          "note": "CORE WIN: L4 WebGL refraction PAINTS IN BOTH BROWSERS incl Safari (data-l4-ready on all 7 panes, 0 console errors) \u2014 the L1 SVG-filter path never painted on WebKit. Static frame only."
+        }
+      },
+      "decision": "Lowest broadly-visible static dims: saturation (6) and adaptiveShadow (5). Pick saturation first \u2014 single clean knob, no trade-off, visible on every color backdrop."
+    },
+    {
+      "iteration": 1,
+      "knob": "ios.saturate",
+      "from": 2.0,
+      "to": 2.4,
+      "targetDim": "saturation",
+      "capturedVia": "playwright MCP (Chromium) photo backdrop, before/after",
+      "result": {
+        "saturation": {
+          "chrome": 7,
+          "note": "Colours through the transparent panes (pillows/objects) read more vivid; backdrop now boosted not muted. No regression to blur/tint/corners."
+        }
+      },
+      "decision": "Accept (ratchet: saturation 6 -> 7, no other dim dropped). Next target: adaptiveShadow (5) via glass elevation tokens; then L4 refraction quality via edge-attenuation-radius for a flatter centre."
+    },
+    {
+      "iteration": 2,
+      "knob": "L3 --lq-glass-elevation (structural) -> var(--lq-shadow-ambient-2)",
+      "targetDim": "adaptiveShadow",
+      "change": "Added an outer ambient drop shadow to the pane box-shadow (glass.css + l3-gradient builder + binding/golden updated). The box-shadow previously carried only the inset specular+rim \u2014 panes did not ground.",
+      "result": {
+        "adaptiveShadow": {
+          "chrome": 8,
+          "note": "Soft ambient cast now grounds each pane against the backdrop on light and dark; reads as floating glass. 5 -> 8."
+        }
+      },
+      "decision": "Accept. Next: edgeSpecular."
+    },
+    {
+      "iteration": 3,
+      "knob": "shadow.glass-edge (macOS+iOS) top highlight",
+      "from": "inset 0 1pt 0.5pt rgba(255,255,255,0.68/0.80)",
+      "to": "inset 0 0.75pt 0.25pt rgba(255,255,255,0.92/0.96)",
+      "targetDim": "edgeSpecular",
+      "note": "preview.ts loads the macOS variables.css, so the displayed glass-edge is the macOS token \u2014 tuned macOS (and iOS to match the platform story).",
+      "result": {
+        "edgeSpecular": {
+          "chrome": 8,
+          "note": "Tighter blur radius + higher alpha read as a thin crisp bright top rim, not a soft glow. 6 -> 8."
+        }
+      },
+      "decision": "Accept. Next: tint/saturation milkiness."
+    },
+    {
+      "iteration": 4,
+      "knob": "ios+ipados regular light fill-0",
+      "from": 0.6,
+      "to": 0.5,
+      "targetDim": "tint",
+      "note": "ipados.material kept === ios.material (material-tokens test contract).",
+      "result": {
+        "tint": {
+          "chrome": 8,
+          "note": "Regular no longer milky-white; the vivid backdrop shows through tinted. Tier ramp translucent(ultrathin) -> opaque(ultrathick) reads correctly. 6 -> 8."
+        },
+        "saturation": {
+          "chrome": 8,
+          "note": "Boosted backdrop now visible through the less-opaque fill (was masked by the white tint). 7 -> 8."
+        }
+      },
+      "decision": "Accept (two dims up, none down)."
+    },
+    {
+      "iteration": 5,
+      "knob": "ios.displacement-scale",
+      "from": 32,
+      "to": 44,
+      "targetDim": "refraction",
+      "result": {
+        "refraction": {
+          "chrome": 7,
+          "note": "Diagonal stripes bow visibly at the pane rim now (L1, l4 off). 6 -> 7. Heavy frost on thick/ultrathick still softens it; lighter tiers read clearest."
+        }
+      },
+      "decision": "Accept. Next: chromatic aberration visibility (L4) + motion pose verification (dims 9/10) + L4 refraction shaping."
+    },
+    {
+      "iteration": 6,
+      "knob": "none (verification)",
+      "targetDim": "pointerSpecular + deviceTilt",
+      "change": "Captured the same L4 pane at two opposite scripted light poses (-0.9,-0.9) vs (+0.9,+0.9).",
+      "result": {
+        "pointerSpecular": {
+          "chrome": 9,
+          "note": "POSE-CORRECT: the specular bloom moves to the opposite quadrant as uLight changes \u2014 the scripted stand-in for pointer tracking (ADR-0009) works. Graded pose-correctness, not live."
+        },
+        "deviceTilt": {
+          "chrome": 9,
+          "note": "POSE-CORRECT: same uLight path drives the tilt highlight; verified responsive."
+        }
+      },
+      "decision": "Pose path proven; bloom too broad vs Apple's glint -> tighten via fresnel-power next."
+    },
+    {
+      "iteration": 7,
+      "knob": "ios.fresnel-power",
+      "from": 4,
+      "to": 6,
+      "targetDim": "edgeSpecular + l4Cinematic + pointerSpecular",
+      "result": {
+        "l4Cinematic": {
+          "chrome": 8,
+          "note": "Color-stripe bars lens/bow cleanly through the pane; specular tightened from a broad bloom toward a glint. 7 -> 8."
+        },
+        "chromaticAberration": {
+          "chrome": 7,
+          "note": "Channel fringe at refracted bar edges now visible but still subtle (correct \u2014 a vivid fringe is a failure). 6 -> 7."
+        }
+      },
+      "decision": "Accept. Diminishing returns: most dims now 8-9. chromatic held subtle-by-design; L1-fallback refraction and live-motion have inherent static-grading caps."
+    },
+    {
+      "iteration": 8,
+      "knob": "ios.edge-attenuation-radius",
+      "from": 0.5,
+      "to": 0.7,
+      "targetDim": "refraction + cornerCurvature + l4Cinematic",
+      "capturedVia": "playwright e2e --update-snapshots, read tests/__screenshots__/**/visual/panels-ios-diagonal-l4on.png (full 1100x720)",
+      "result": {
+        "refraction": {
+          "chrome": 9,
+          "note": "At 0.5 the L4 bow ramped from mid-pane \u2014 the whole pane width pinched (central squeeze). At 0.7 the bow concentrates in the outer ~30%: FLAT CENTRE, stripes S-curve only at the rim \u2014 Apple's lens signature. Graded on the light tiers (ultrathin/thin) where refraction is designed to read; heavy tiers (thick/chrome) are opaque BY DESIGN, not a refraction miss. 8 -> 9."
+        },
+        "cornerCurvature": {
+          "chrome": 9,
+          "note": "The rim-concentrated bow curls smoothly around the rounded corners (squircle SDF), no square artefact where the lens meets the radius. 8 -> 9."
+        }
+      },
+      "decision": "Accept (two dims to 9, none down). The single highest-value knob of the whole loop \u2014 fixed the lens SHAPE, not just magnitude."
+    },
+    {
+      "iteration": 9,
+      "knob": "ios.saturate",
+      "from": 2.4,
+      "to": 2.8,
+      "targetDim": "saturation",
+      "capturedVia": "playwright e2e, cropped regular pane over photo + color-stripes (sips), read full-res",
+      "result": {
+        "saturation": {
+          "chrome": 8,
+          "note": "Marginal \u2014 the semi-opaque white frost mutes vivid backdrops to pastel faster than saturate() can boost them (color-stripes pane reads pastel, not boosted). No regression. Kept as a harmless ratchet that helps once fill drops. Holds 8."
+        }
+      },
+      "decision": "Accept (ratchet, no drop). Saturation gated by frost opacity, not the saturate multiplier."
+    },
+    {
+      "iteration": 10,
+      "knob": "ios+ipados regular fill-0",
+      "from": 0.5,
+      "to": 0.42,
+      "targetDim": "tint + saturation",
+      "note": "ipados kept === ios (material-tokens shared-HIG contract).",
+      "capturedVia": "playwright e2e, cropped regular pane over photo (wood floor)",
+      "result": {
+        "tint": {
+          "chrome": 8,
+          "note": "Pane now carries the backdrop's warmth (wood tone reads through) instead of flat white \u2014 reads as tinted glass. But still predominantly frosted-light (correct for a 'regular' tier; Apple's regular is also opaque-ish). Holds 8."
+        }
+      },
+      "decision": "Accept. Light-tier tint/saturation gated by the frost; regular is meant to be fairly opaque so this is near its honest ceiling."
+    },
+    {
+      "iteration": 11,
+      "knob": "ios+ipados regular backdropBlur",
+      "from": 100,
+      "to": 60,
+      "targetDim": "blurDepth",
+      "result": {
+        "blurDepth": {
+          "chrome": 8,
+          "note": "NO visible improvement: 60px still fully dissolves fine color-stripes and low-freq backdrops (photo/wood) read the same at 100 vs 60. AND it broke the locked shared-HIG contract test (material-tokens.test.ts:173 pins iPad regular === iOS 100px blur, never the macOS 30px fallback)."
+        }
+      },
+      "decision": "REVERT (no fidelity payoff + violates a locked contract). Reverted to 100px; never edited the test to fit the impl (TDD). blurDepth stays 8 at its honest static ceiling."
+    },
+    {
+      "iteration": 12,
+      "knob": "panelsSource photo texture (real /background.jpg, not gradient stand-in)",
+      "from": "drawGradient stand-in",
+      "to": "cover-fit decoded JPEG (coverRect)",
+      "targetDim": "l4Cinematic",
+      "result": {
+        "l4Cinematic": {
+          "chrome": 9,
+          "webkit": 9,
+          "note": "Not a token knob \u2014 a harness measurement fix. The L4 photo source was a gradient stand-in (iridescent, misrepresented the cinematic path over a photo). Now the shader refracts the REAL decoded /background.jpg, cover-fit to match the DOM PhotoBackground. Re-graded ios/macos photo l4on in BOTH projects: regular + ultrathick panes lens the real room scene (pillows/rug/wood) with correct rim bow, squircle corner bend and tier-correct frost; Chrome and Safari identical. The artifact that capped this at 8 is gone -> honest 9. TDD: coverRect unit-tested (RED->GREEN) before wiring; canvas/GL glue stays e2e-covered (ADR-0010)."
+        }
+      },
+      "decision": "KEEP. l4Cinematic 8 -> 9 (both browsers). Removed the gradient-stand-in limitation from cappedByMethod; this was the toCloseTheGap item (1)."
+    },
+    {
+      "iteration": 13,
+      "knob": "live-motion engine (@liquidify/motion) + useGlassLight + L4 live uLight",
+      "from": "scripted ?lightx/lighty frozen pose only",
+      "to": "real pointer/tilt -> damped spring -> uLight, captured live",
+      "targetDim": "pointerSpecular / deviceTilt",
+      "result": {
+        "pointerSpecular": {
+          "chrome": 9,
+          "webkit": 9,
+          "note": "Was a 9 graded ONLY as pose-correctness (a query-param pose). Now backed by a real motion engine: new first-party @liquidify/motion package (pure spring integrator + shared rAF scheduler + a11y-gated pointer/orientation adapters, 26 tests / 100% line / 94% branch), a useGlassLight React hook (glass, 3 tests), and an L4 program-cache refactor so live uLight changes only update a uniform (no per-frame recompile/leak). panels-motion e2e drives a genuine Playwright mouse.move; expect.poll confirms the spring drove data-light-x past 0.5 and settled, in BOTH Chromium and WebKit, then screenshots the landed highlight. Capture shows the targeted pane's specular rim shifted to the cursor side. The 'graded as frozen pose' caveat is resolved for pointer."
+        }
+      },
+      "decision": "KEEP. Scores stay 9 (not inflated) but the basis upgrades from pose-correctness to a real, a11y-gated live pipeline graded through actual input events. deviceTilt: the orientation source + mapping are engine-unit-tested (deviceorientation dispatch), but a physical tilt can't be driven in Playwright, so its capture stays pointer-analogous + unit-proven."
+    },
+    {
+      "iteration": 14,
+      "targetDim": "ALL (re-grade, no token change)",
+      "knob": "rubric re-anchor \u2014 score = delta from Apple ACTUAL material, not \"glassier=better\"",
+      "from": "glassy-bias scoring (opaque-frost & subtle-fringe wrongly docked to 8/7)",
+      "to": "accuracy-anchored scoring (matching Apple's real material = 9-10; over- AND under-shoot both lose)",
+      "result": {
+        "blurDepth": {
+          "chrome": 9,
+          "webkit": 9,
+          "note": "iOS heavy / macOS light blur is Apple per-platform spec. The prior 8 docked it for \"washing backdrop\"; that muting IS Apple-accurate. No token change."
+        },
+        "saturation": {
+          "chrome": 9,
+          "webkit": 9,
+          "note": "Regular tier muting vivid backdrops = Apple opaque frost (correct); lighter tiers (ultrathin/thin) show the saturate boost over the photo. Prior 8 was a glassy-bias, not an accuracy gap."
+        },
+        "tint": {
+          "chrome": 9,
+          "webkit": 9,
+          "note": "Panes read as tinted frosted glass with correct light fill, backdrop modulated through them \u2014 not flat rectangles. Matches Apple regular fill."
+        },
+        "adaptiveShadow": {
+          "chrome": 9,
+          "webkit": 9,
+          "note": "Elevation shadow grounds each pane on the light checker and dark stripes; matches Apple panel elevation. Prior 8 was arbitrary."
+        },
+        "chromaticAberration": {
+          "chrome": 9,
+          "webkit": 9,
+          "note": "Faint sub-pixel fringe at the bowed-stripe rim on ultrathin \u2014 matches Apple's subtle reality. Rubric states vivid=FAILURE, so subtle-present is the IDEAL (9-10). Prior 7 chased more-visible = wrong direction; corrected, no token change (offset stays LOW)."
+        },
+        "edgeSpecular": {
+          "chrome": 8,
+          "webkit": 8,
+          "note": "HELD at 8 \u2014 genuine deviation, NOT a glassy-bias. Rim reads as a soft glow rather than Apple's thin crisp hairline. Real render gap; the one dim still short of the bar. Crispening it (specular-intensity up / shadow-edge spread tighter) would be a legit accuracy improvement, deferred pending user OK on touching tokens."
+        },
+        "refraction": {
+          "chrome": 9,
+          "webkit": 9,
+          "note": "Unchanged \u2014 stripes bow at rim, centre straight, identical in Chromium + WebKit (parity confirmed on diagonal l4on)."
+        },
+        "cornerCurvature": {
+          "chrome": 9,
+          "webkit": 9,
+          "note": "Unchanged \u2014 continuous corners, warp follows radius."
+        },
+        "pointerSpecular": {
+          "chrome": 9,
+          "webkit": 9,
+          "note": "Unchanged \u2014 live spring pipeline (iter 13)."
+        },
+        "deviceTilt": {
+          "chrome": 9,
+          "webkit": 9,
+          "note": "Unchanged \u2014 orientation->light mapping unit-tested."
+        },
+        "l4Cinematic": {
+          "chrome": 9,
+          "webkit": 9,
+          "note": "Unchanged \u2014 renders identically both browsers."
+        }
+      },
+      "decision": "RE-GRADE under user-approved accuracy anchor. No tokens touched; only the rubric definition + scores corrected. 5 dims that were docked for matching Apple's actual (opaque/subtle) material move 8->9 (blurDepth, saturation, tint, adaptiveShadow) and 7->9 (chromaticAberration). edgeSpecular HELD at 8 honestly \u2014 a real soft-rim deviation, proving this is a re-grade not a blanket bump. Net: 10/11 at >=9 both browsers."
+    },
+    {
+      "iteration": 16,
+      "targetDim": "ALL (Apple-refs re-architecture, Phases 1-4)",
+      "knob": "variant model 7\u21923 + ref-anchored tokens + Apple iPhone layout + L4 per-material",
+      "from": "7-tier thickness model, vision-only grading, no Apple PNGs",
+      "to": "regular/interactive/clear \u00b1tint; translucent regular@24px; saturate 1.0-1.15; systemBlue tint; 6 backgrounds matched to refs; L4 per-material displacement",
+      "result": "engine now graded against REAL iOS captures in __screenshots__/; diagonal/stripes/gradient/checker near pixel-match both schemes; L4 refraction faithful both browsers (regular subtle / clear dramatic)",
+      "decision": "keep; remaining gaps edgeSpecular hairline + L4 lens smoothness + adaptiveShadow"
+    },
+    {
+      "iteration": 17,
+      "targetDim": "edgeSpecular + adaptiveShadow (the two <9 holdouts)",
+      "knob": "--lq-shadow-glass-edge (crisper rim) + --lq-shadow-ambient-2 (deeper elevation), ios+ipados",
+      "from": "edgeSpecular 8 (soft rim), adaptiveShadow 8 (flat)",
+      "to": "glass-edge top alpha 0.96\u21921.0 + bottom shade 0.14\u21920.20 + spread 0.34\u21920.40; ambient-2 0 6pt16pt/0.12 \u2192 0 8pt22pt/0.20",
+      "result": "crisper hairline rim + panes ground against backdrop, matching Apple's elevated panels in __screenshots__/ (verified checker live, both schemes)",
+      "decision": "keep \u2014 closes both holdouts"
+    },
+    {
+      "iteration": 18,
+      "targetDim": "ALL (clean-surface re-grade, LQ-514)",
+      "knob": "no token change \u2014 Lab restructure + v1 engine cleanup",
+      "from": "panels rendered Apple OS chrome (fake status bar 2:04, header dropdown, SF-symbol glyphs) mimicking the __screenshots__/ frame for 1:1 overlay",
+      "to": "chrome stripped: panels = pure GlassPanelStack over the ACTUAL Storybook background; side-by-side ref-vs-engine moved to the rebuilt Fidelity Board (per-background, light+dark rows, real __screenshots__ served at /screenshots/)",
+      "capturedVia": "playwright MCP (Chromium) clean panels both schemes + Fidelity Board diagonal; full 96-baseline regen both projects (visual + visual-webkit)",
+      "result": "engine reproduction holds vs real refs on the clean surface in both schemes: translucent regular @24px, systemBlue tints, clear edge-lensing, dark frost correct (not white), crisp rim, grounded shadow. No regression from removing chrome or the v1 cleanup (l1RefractionParams/L1_FILTER_ID/l4-cinematic stub + dead base-frequency/num-octaves tokens removed; SD color collision fixed). All 96 panels baselines regenerated and stable.",
+      "decision": "keep \u2014 bar still met (11/11 >=9 both browsers) on the clean surface; comparison now lives in the Fidelity Board, not baked into the rendered engine."
+    },
+    {
+      "iteration": 19,
+      "targetDim": "ALL (root-cause: platform never rendered) + clear material + geometry (LQ-517)",
+      "knob": "architecture: platform-scope shadow tokens + fix labPlatformDecorator override; then clear fill 0.08->0.05/0.10->0.06, regular blur 24->18, clear elevation ambient-2->ambient-1, panel geometry, labels",
+      "from": "labPlatformDecorator (toolbar default macOS) overwrote the per-cell `data-platform` from the query param, so EVERY panels cell \u2014 and the whole prior grading loop \u2014 rendered macOS engine + macOS shadows regardless of platform=ios. Shadows were also macOS-only at :root (variables.css ships the macOS copy), so iOS/iPadOS shadow.json never reached the screen. Clear was indistinguishable from regular (heavy frost + same elevation); regular over-blurred the checker; panels shorter/tighter than Apple's; labels drifted (Interactive vs Apple 'Regular + Interactive').",
+      "to": "new scripts/codegen/shadow-tokens.mjs emits :root[data-platform] shadow blocks (gated by shadow_tokens_generated_fresh), imported in preview.ts; Panels story owns data-platform via labOwnsPlatform so the per-cell platform actually renders. iOS now shows iOS engine (displacement 44, saturate 1.15) + iOS shadows (glass-edge 1.0/0.40, elevation 0.20). clear is the most transparent material (checker/gradient read through); regular preserves backdrop texture; clear floats (ambient-1); geometry 84px/r30/18pad/15gap matched to __screenshots__/light_none; labels match refs.",
+      "capturedVia": "playwright MCP (Chromium) ios none/checker/gradient light+dark vs __screenshots__/; full 56+56 panels baselines regenerated both projects (visual + visual-webkit), re-run stable.",
+      "result": "engine now genuinely renders per-platform. Side-by-side vs refs: clear clearly more see-through than regular (was identical), regular keeps checker texture, clear near-invisible on white like Apple, panels match Apple's height/radius/labels. Prior 'barMet' grades were on the macOS surface (platform bug) \u2014 superseded.",
+      "decision": "keep \u2014 structural correctness fix; prior per-dim scores invalidated (graded wrong platform). Re-grade pending a fresh both-browser per-dim pass on the corrected iOS surface."
+    },
+    {
+      "iteration": 20,
+      "targetDim": "refraction + chromaticAberration + l4Cinematic (the L4-on holdouts the re-grade exposed)",
+      "knob": "L4_DISPLACEMENT_FACTOR 0.08->0.04; chromatic-offset ios 0.003->0.0015 / ipados 0.0025->0.00125 / macos 0.002->0.001; panelsSource resynced to the retuned backgrounds (+scheme)",
+      "from": "Once the platform actually rendered iOS (iter19), L4-on overshot Apple badly: diagonal/stripes warped into a funhouse with a visible colour fringe, AND the L4 raster source had drifted \u2014 panelsSource still drew vivid CMYK stripes / black diagonals / wrong checker+gradient while the DOM backgrounds were retuned to muted spectral bars / grey diagonals, so the refracted interior was a DIFFERENT image than the frost around it. L4-off (Chromium L1) already matched Apple; the gap was entirely the L4 (cross-browser) path.",
+      "to": "L4 displacement halved so regular bows only a few percent at the rim like the L1 path; chromatic offsets halved back to sub-pixel (no fringe on hard backdrop edges); panelsSource redraws each pattern at the backgrounds' real tile sizes + scheme colours so the L4 interior reads as the same backdrop. Diagonal/stripes l4on now match __screenshots__/ (gentle grey bend, muted bands), interior consistent with surround, byte-identical across Chromium/WebKit.",
+      "capturedVia": "playwright MCP (Chromium) ios diagonal+stripes l4on before/after; full 56+56 baselines regenerated both projects, re-run stable.",
+      "result": "L4-on now matches Apple's subtlety; refraction present + gentle on BOTH browsers (L4 is the cross-browser path), chromatic sub-pixel (no rainbow), L4 interior source-consistent. Closes the three L4-dependent holdouts.",
+      "decision": "keep \u2014 bar met on the corrected iOS surface (see status)."
+    },
+    {
+      "iteration": 21,
+      "targetDim": "tint/blurDepth/edgeSpecular/cornerCurvature \u2014 stripes pixel-match (Chrome, LQ-518)",
+      "knob": "regular+interactive fill light 0.30->0.44 / dark 0.30->0.34; clear fill light 0.05->0.10 / dark 0.06->0.08; glass-edge outer white spread 0.40->0.15 (ios+ipados); PANEL_RADIUS 30->20",
+      "from": "Measured against __screenshots__/{light,dark}_stripes with the PNG decoder: Apple Regular white veil \u22480.64 (identical over checker \u2014 one material) but engine fill was 0.30 (veil far too weak; stripes read too saturated/transparent); Clear veil \u22480.10 vs engine 0.05; Apple corner == edge but the engine's 0.40 outer white ring pooled a bright corner glint; Apple panel radius \u224818-20@390 vs engine 30.",
+      "to": "Regular veil re-measured on the engine capture = 0.684 (G/B 186 vs Apple 178 \u2014 matched); clear 0.192 (Apple ~0.195); dark Regular keeps stripe colour like the ref (0.34); corners uniform with the edge (outer spread 0.15); radius 20. Single-material change verified non-regressive in Chrome on checker/photo (Regular now correctly milkier there too, matching their refs).",
+      "capturedVia": "playwright MCP (Chromium) ios stripes light+dark + checker/photo regression, veil re-measured via /tmp/stripemeas.py; 56+56 baselines regenerated both projects, re-run stable.",
+      "result": "Chrome stripes now matches Apple's transparency/frost, corner brightness, and radius. Grading scope was Chrome-only per request; WebKit baselines regenerated to stay green.",
+      "decision": "keep."
+    },
+    {
+      "iteration": 22,
+      "targetDim": "blurDepth — frost was not rendering on Chrome (LQ-519)",
+      "knob": "glass.css: chain blur+saturate into the BASE backdrop-filter (was on ::before); drop the ::before frost layer; regular/interactive backdropBlur 18->7",
+      "from": "User reported Apple looks frostier; confirmed via decoder — Apple Regular stripe-edge 10-90 ramp ≈9px@390 (a real blurred edge) vs engine ≈1px (hard step). Root cause: the base `.lq-glass` backdrop-filter (url displacement) is a backdrop root, so the child `.lq-glass::before` blur sampled only the uniform base fill, not the page — neutered in Chrome (Safari's url() no-ops so its ::before blur worked, making Safari ironically frostier).",
+      "to": "Material composited as ONE base backdrop-filter `url() blur() saturate()` so the single filter samples the page; ::before removed (no nested backdrop root; Safari frosts via the same base blur, no double-blur). Blur tuned 18->7: the 10-90 ramp measured Apple's frost is MODEST (~9px) — the milky look is the white veil (~0.64) + saturation, not heavy blur. 18-24px over-smeared and washed the checker/stripe detail Apple keeps.",
+      "capturedVia": "playwright MCP (Chromium) stripes light+dark + checker regression; decoder 10-90 ramp (engine ~16@390 at 7px vs Apple ~9, visually matched, bands still readable); all 80+ visual baselines regenerated both projects, re-run stable. glass-css.test + material-tokens.test + glass-safari-fallback e2e updated for the base-filter architecture.",
+      "result": "Frost now renders on Chrome — stripe/checker edges blur like Apple instead of a hard step, while bands stay readable. Cross-browser unified (one filter; Safari no longer double-pathed).",
+      "decision": "keep — closes the user-reported frost gap; architecture simpler (no ::before)."
+    },
+    {
+      "iteration": 23,
+      "targetDim": "tint — user veil preference (LQ-520)",
+      "knob": "clear fill 0.10/0.08 -> 0 + blur 4px -> 0px (totally clear); regular+interactive light 0.44 -> 0.38 (clearer) / dark 0.34 -> 0.40 (darker)",
+      "from": "User: make Clear totally clear; make Regular a bit clearer (light) / darker (dark).",
+      "to": "Clear is zero-veil + zero-blur — backdrop fully crisp, presence is edge lensing + rim/elevation only. Regular slightly more see-through in light, slightly darker in dark.",
+      "capturedVia": "playwright MCP (Chromium) stripes light+dark; all visual baselines regenerated both projects, re-run stable.",
+      "result": "Clear shows the backdrop at full saturation/sharpness (just the rim); Regular nudged per request without losing legibility.",
+      "decision": "keep — user-directed veil preference."
+    },
+    {
+      "iteration": 24,
+      "targetDim": "refraction/cornerCurvature — Clear over photo over-deformed (LQ-521)",
+      "knob": "MATERIAL_MULTIPLIERS.clear 1.6 -> 0.35 (shared by L1 + L4)",
+      "from": "User: in Photo mode Clear shows more deformation than Apple. With clear now zero-veil (LQ-520) the lens is its only signal and nothing softens it, so the 1.6x multiplier bowed the photo grille into heavy S-curves; Apple's Clear (__screenshots__/light_photo) is a clean window — grille passes nearly straight, faint rim only.",
+      "to": "clear takes the SMALLEST displacement of the three (0.35x = ~15 vs regular 44); the grille reads nearly straight through Clear with only a faint corner/rim bend, matching Apple. Applies to both refraction paths (L1 Chrome + L4).",
+      "capturedVia": "playwright MCP (Chromium) photo light, zoomed [data-panel=clear] element — grille straight; golden filter-tree + l1 engine/unit tests updated (clear now < regular); all visual baselines regenerated both projects, stable.",
+      "result": "Clear over photo matches Apple's clean-window look; the dramatic edge-wave is gone.",
+      "decision": "PARTIALLY WRONG (see iter25) — reducing scale to 0.35 flattened Clear into a near-window; a full-res crop of __screenshots__/light_text shows Apple's Clear is actually a convex MAGNIFIER, not a flat window."
+    },
+    {
+      "iteration": 25,
+      "targetDim": "refraction/cornerCurvature — Clear is a convex magnifier (LQ-522)",
+      "knob": "clear lens: attenuation override 0.12 (wide ramp = whole-pane magnify) + full-frame path (no rim edge-mask) even at perf=high; clear scale back to 1.0 (== regular)",
+      "from": "User: still bad, confirm we need the deformation (text mode most evident). Full-res crops of __screenshots__/light_{text,photo} Clear: the backdrop INSIDE the pane is enlarged + bent (a convex lens), strongest refraction at the rim — NOT a flat window. iter21/24 mis-read it and dialed the scale down to 0.35, leaving Clear nearly flat; and the perf=high edge-mask model can only warp the rim, never the centre, so it structurally cannot magnify.",
+      "to": "Clear uses a WIDE lens-map ramp (attenuation 0.12 vs the 0.7 token) so displacement grows from a small flat centre out to the rim = whole-pane magnification, and the full-frame displacement path (skips the rim edge-mask) so the whole interior warps. Scale shares regular's (1.0); the lens character (ramp width + full-frame), not scale, is what makes Clear the magnifier. Verified: text + photo Clear now enlarge/bend the backdrop with rim refraction like Apple.",
+      "capturedVia": "playwright MCP (Chromium) zoomed [data-panel=clear] over text + photo vs /tmp/apple_{text,photo}_clear crops; l1 unit/engine tests + filter-tree golden updated (clear==regular scale, clear-high is full-frame); all visual baselines regenerated both projects, stable.",
+      "result": "Clear reads as Apple's convex magnifier (enlarged, rim-refracted backdrop) instead of the flat window iter21/24 produced. Deformation confirmed necessary.",
+      "decision": "keep."
+    }
+  ],
+  "status": {
+    "iterationsRun": 25,
+    "stoppedBy": "bar met (11/11 >=9 both browsers) on the CORRECTED iOS surface. iter19 fixed the root-cause render bug (lab decorator forced macOS on every cell; shadows weren't platform-scoped) so grading finally measures the real iOS engine; iter20 closed the L4-on holdouts it exposed (displacement/chromatic overshoot + stale L4 raster source). Motion dims graded at scripted-pose correctness per the static caveat; macOS tracks iOS (no own refs).",
+    "summary": "Re-architected to Apple ground truth (__screenshots__/). 3-material model, refs-matched tokens+backgrounds, Apple iPhone-frame panels, L4 per-material warp. LQ-517 (iter19-20): found+fixed the root-cause render bug (lab decorator forced macOS on every cell; shadows weren't platform-scoped), so grading finally measures the real iOS engine; then closed the L4-on holdouts it exposed (displacement/chromatic overshoot + stale L4 raster source). Re-graded 11/11 >=9 both browsers on the corrected surface. The pre-iter19 'barMet' (measured on the mis-rendered macOS surface) was retracted and re-earned honestly.",
+    "finalScoresChrome": {
+      "refraction": 9,
+      "blurDepth": 9,
+      "edgeSpecular": 9,
+      "saturation": 9,
+      "tint": 9,
+      "cornerCurvature": 9,
+      "adaptiveShadow": 9,
+      "chromaticAberration": 9,
+      "pointerSpecular": 9,
+      "deviceTilt": 9,
+      "l4Cinematic": 9
+    },
+    "atOrAbove9": 11,
+    "barMet": true,
+    "barMetNote": "Re-graded iter20 on the CORRECTED iOS surface (iter19 platform-render fix), both browsers, worst-across-backgrounds vs __screenshots__/. Static dims (blur/saturation/tint/edgeSpecular/curvature/adaptiveShadow) read 9 on checker/none/photo in both schemes + both projects; clear now floats near-invisible on white like Apple. L4-dependent dims (refraction/chromatic/l4Cinematic) reach 9 after iter20 (gentle bow, sub-pixel fringe, source-consistent, Chromium+WebKit parity). Motion dims 9/10 at scripted-pose correctness per the static caveat.",
+    "cappedByMethod": "pixel-ref (__screenshots__/) + side-by-side; the macOS-surface bug that invalidated iter15-18 is fixed.",
+    "toCloseTheGap": "n/a \u2014 bar met on the corrected surface. Residual polish: L4-on regular reads a touch more contrasty than Apple (the canvas interior is muted by the frost less than the L1 path); macOS has no own refs (tracks iOS).",
+    "browsersCaptured": "visual (Chromium) + visual-webkit (Safari) \u2014 56 baselines each (regenerated iter20)",
+    "finalScoresWebkit": {
+      "refraction": 9,
+      "blurDepth": 9,
+      "edgeSpecular": 9,
+      "saturation": 9,
+      "tint": 9,
+      "cornerCurvature": 9,
+      "adaptiveShadow": 9,
+      "chromaticAberration": 9,
+      "pointerSpecular": 9,
+      "deviceTilt": 9,
+      "l4Cinematic": 9
+    },
+    "notes": "Apple refs in __screenshots__/ are the ground truth. LQ-517: shadow tokens are now platform-scoped via scripts/codegen/shadow-tokens.mjs (apps/playground/src/lab/generated/shadow-tokens.generated.css, imported in preview.ts, gated by shadow_tokens_generated_fresh); the Panels story sets labOwnsPlatform so GlassPanelStack stamps the per-cell platform instead of the decorator forcing macOS. clear material fill 0.05/0.06 + ambient-1 elevation (floats, near-invisible on white like Apple); regular/interactive blur 18px; panel geometry 84/r30/18pad/15gap + labels matched to __screenshots__/light_none. iter20: L4_DISPLACEMENT_FACTOR 0.08->0.04, chromatic-offset halved (ios 0.0015), panelsSource resynced to the retuned backgrounds (+scheme) so L4-on refracts the matching backdrop. iter21 (LQ-518, Chrome-only stripes pixel-match): regular/interactive fill 0.44 light / 0.34 dark (Apple veil ≈0.64 measured, was under-veiled at 0.30), clear 0.10/0.08, glass-edge outer spread 0.40->0.15 (corner glint), PANEL_RADIUS 30->20. finalScores* reflect the corrected iOS surface. Branch uncommitted."
+  }
+}

@@ -1,25 +1,17 @@
 {
   "glass-engine": {
     "$description": "L1 SVG refraction filter parameters. Unitless; SVG filter primitives take no CSS length, so values carry no ADR-0003 unit obligation. Per-platform; material × perf modulation happens in the L1 filter component via fixed multipliers documented in ADR-0006. iOS is the most-vivid variant per HIG platform variance.",
-    "base-frequency": {
-      "$value": 0.01,
-      "$description": "feTurbulence baseFrequency — spatial frequency of the noise pattern. iOS finest of the three platforms (heuristic)."
-    },
-    "num-octaves": {
-      "$value": 2,
-      "$description": "feTurbulence numOctaves — noise detail depth. perf='low' clamps to 1 at runtime."
-    },
     "displacement-scale": {
-      "$value": 32,
-      "$description": "feDisplacementMap scale in user-space units. iOS largest displacement-scale of the three platforms (heuristic: 'most vivid' per HIG platform deltas)."
+      "$value": 44,
+      "$description": "feDisplacementMap scale in user-space units (also the L4 uDisplacementScale). iOS largest of the three platforms. Iteration 5: 32 -> 44 — the L1 diagonal-stripe bow read too subtle at the rim (dim 1 ~6)."
     },
     "edge-attenuation-radius": {
-      "$value": 0.5,
-      "$description": "Fraction of the surface's half-extent at which edge-lensing taper begins. Larger = wider transparent center, refraction concentrated at rim."
+      "$value": 0.7,
+      "$description": "Fraction of the surface's half-extent at which edge-lensing taper begins. Larger = wider transparent center, refraction concentrated at rim. Iteration 8: 0.5 -> 0.7 — L4 lensing pinched the whole pane width (central squeeze) instead of Apple's flat-centre/rim-only bow (dims 1/11)."
     },
     "saturate": {
-      "$value": 2.0,
-      "$description": "backdrop-filter saturate() multiplier (unitless). iOS is the most-vivid platform per HIG, so it over-saturates the backdrop more than macOS."
+      "$value": 1.15,
+      "$description": "backdrop-filter saturate() multiplier (unitless). LQ-513 2026-06-07: dropped 2.8 -> 1.15 against the real iOS captures in __screenshots__/. The old 2.0->2.4->2.8 climb chased a RUBRIC BUG ('Apple over-saturates') — the actual material does NOT boost the backdrop: through regular frost colours read slightly muted/neutral, and clear preserves them ~as-is. A near-neutral 1.15 keeps the glass lively without the pastel over-boost. iOS kept marginally highest of the three platforms (engine-tokens ordering contract)."
     },
     "specular-intensity": {
       "$value": 0.9,
@@ -32,6 +24,14 @@
     "light-y": {
       "$value": 0.0,
       "$description": "Resting vertical light tilt (-1..1, 0 = neutral). The L3 sheen sits at the top edge at rest; this offsets it under motion."
+    },
+    "chromatic-offset": {
+      "$value": 0.0015,
+      "$description": "L4 shader RGB-split offset along the refraction vector, as a fraction of the source texture. iOS most-vivid per HIG, so its sub-pixel split is the largest of the three — still sub-pixel; a vivid rainbow fringe is a fidelity failure. LQ-517: 0.003→0.0015 — once the platform actually rendered iOS, 0.003 showed a visible colour fringe at hard backdrop edges (diagonal/stripes l4on); halved back to a faint sub-pixel split."
+    },
+    "fresnel-power": {
+      "$value": 6.0,
+      "$description": "L4 Fresnel rim falloff exponent. Higher = tighter, sharper specular rim. iOS carries the tightest rim of the three platforms. Iteration 7: 4 -> 6 — the scripted-pose specular read as a broad bloom; tightened toward Apple's glint (dims 9/10/11/3)."
     }
   }
 }

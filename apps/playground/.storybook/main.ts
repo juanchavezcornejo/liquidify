@@ -4,6 +4,16 @@ const config: StorybookConfig = {
   framework: "@storybook/react-vite",
   stories: ["../src/**/*.stories.@(ts|tsx)", "../../../packages/@liquidify/*/src/**/*.stories.@(ts|tsx)"],
   addons: ["@storybook/addon-essentials"],
+  // Serve apps/playground/public/ at the site root so the photo Lab background
+  // can reference the real backdrop at `/background.jpg`. A static raster is
+  // byte-identical across hosts (screenshot-deterministic) and the no_raster
+  // hook only scopes packages/*/src, so a JPEG under the playground public dir
+  // is exempt (supersedes the LQ-424 self-imposed "no raster" lab convention).
+  // Serve apps/playground/public/ at the site root (the photo Lab background).
+  // Also serve the repo-root `__screenshots__/` real iOS captures at `/screenshots/`
+  // so the Fidelity Board can pin them beside the live engine (LQ-514). They stay
+  // gitignored at the repo root — no 15M copy into the app.
+  staticDirs: ["../public", { from: "../../../__screenshots__", to: "/screenshots" }],
   core: {
     disableTelemetry: true,
   },

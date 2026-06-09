@@ -152,7 +152,9 @@ export const Button = ({
   // when the user moves the cursor in/out faster than --lq-duration-fast.
   const hoverAnimRef = useRef<Animation | null>(null)
 
-  const { props: glassProps } = useGlass({ className, material, perf })
+  const {
+    props: { className: glassClassName, ...glassAttrs },
+  } = useGlass({ className, material, perf })
 
   const handleClick = (event: MouseEvent<HTMLButtonElement>) => {
     if (loading) {
@@ -204,7 +206,7 @@ export const Button = ({
   // overlapping key would otherwise silently clobber the button contract.
   return (
     <button
-      {...glassProps}
+      {...glassAttrs}
       ref={ref}
       type="button"
       data-variant={variant}
@@ -213,10 +215,13 @@ export const Button = ({
       aria-busy={loading || undefined}
       onClick={handleClick}
       onMouseEnter={handleMouseEnter}
-      className={["lq-button", glassProps.className].filter(Boolean).join(" ")}
+      className={["lq-button", glassClassName].filter(Boolean).join(" ")}
     >
       {loading && <span data-spinner role="status" aria-label="Loading" />}
-      {children}
+      {/* Wrapped so the glass `.lq-glass > *` rule can lift the label above the
+          ::before frost — a bare text node cannot be z-index'd, and the frost's
+          backdrop-filter would otherwise blur the label (LQ-512). */}
+      <span className="lq-button-label">{children}</span>
     </button>
   )
 }

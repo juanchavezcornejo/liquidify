@@ -50,6 +50,7 @@ let animateSpy: AnimateSpy
 let animations: WeakMap<HTMLElement, Animation[]>
 
 beforeEach(() => {
+  document.documentElement.setAttribute("data-platform", "macos")
   animations = new WeakMap()
   // animateSpy mirrors the real spec: returns an Animation and records it
   // against `this` (the element .animate() was invoked on) so
@@ -80,6 +81,7 @@ beforeEach(() => {
 })
 
 afterEach(() => {
+  document.documentElement.removeAttribute("data-platform")
   Reflect.deleteProperty(HTMLElement.prototype, "animate")
   Reflect.deleteProperty(HTMLElement.prototype, "getAnimations")
   cleanup()
@@ -299,12 +301,12 @@ describe("Button — glass surface contract (ADR-0007)", () => {
 
   it("honours explicit material and perf props", () => {
     render(
-      <Button material="thick" perf="high">
+      <Button material="clear" perf="high">
         Continue
       </Button>,
     )
     const btn = screen.getByRole("button", { name: "Continue" })
-    expect(btn).toHaveAttribute("data-glass-material", "thick")
+    expect(btn).toHaveAttribute("data-glass-material", "clear")
     expect(btn).toHaveAttribute("data-glass-perf", "high")
   })
 

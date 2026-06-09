@@ -12,17 +12,14 @@ describe("@liquidify/glass entry surface", () => {
     expect(typeof glass.GlassRefractionFilter).toBe("function")
   })
 
-  it("re-exports the layer registry and filter id", () => {
-    expect(glass.glassLayers.map((l) => l.level)).toEqual([1, 2, 3, 4])
-    // LQ-425 — L1_FILTER_ID is now the default cheap filter (regular × low);
-    // the legacy `lq-glass-refraction` literal expanded into six material × perf
-    // ids and the default alias points at the SSR-safe option.
-    expect(glass.L1_FILTER_ID).toBe("lq-glass-refraction-regular-low")
+  it("re-exports the standard-tier layer registry and filter id factory", () => {
+    // The vars-emitting layers are L1→L3; the cinematic L4 refraction renders
+    // through the L4Canvas WebGL component, not as a layer in this tuple.
+    expect(glass.glassLayers.map((l) => l.level)).toEqual([1, 2, 3])
+    expect(glass.filterIdFor("regular", "low")).toBe("lq-glass-refraction-regular-low")
     expect(glass.CINEMATIC_FLAG_DEFAULT).toBe(false)
     expect(typeof glass.l1Refraction).toBe("object")
     expect(typeof glass.l2Backdrop).toBe("object")
     expect(typeof glass.l3Gradient).toBe("object")
-    expect(typeof glass.l4Cinematic).toBe("object")
-    expect(glass.l1RefractionParams.scale).toBeGreaterThan(0)
   })
 })
