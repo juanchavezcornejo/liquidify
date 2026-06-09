@@ -43,9 +43,11 @@ class StubResizeObserver {
 const originalRO = (globalThis as { ResizeObserver?: typeof ResizeObserver }).ResizeObserver
 
 beforeEach(() => {
+  document.documentElement.setAttribute("data-platform", "macos")
   ;(globalThis as { ResizeObserver?: unknown }).ResizeObserver = StubResizeObserver as unknown as typeof ResizeObserver
 })
 afterEach(() => {
+  document.documentElement.removeAttribute("data-platform")
   if (originalRO === undefined) {
     delete (globalThis as { ResizeObserver?: unknown }).ResizeObserver
   } else {

@@ -15,14 +15,16 @@ describe("L3 gradient layer", () => {
     expect(v["--lq-glass-rim"]).toMatch(/^var\(--lq-shadow-/)
   })
 
-  it("exposes light-position + specular-intensity seams for WS-E/WS-F (LQ-502)", () => {
+  it("grounds the pane with an outer elevation drop shadow (dim 7)", () => {
     const v = l3Gradient.vars()
-    // These are the custom properties pointer/tilt motion writes to at runtime.
-    // At rest they resolve to the per-platform engine token, falling back to a
-    // centred light (0,0) and a mid specular intensity (0.6) for SSR/no-platform.
-    expect(v["--lq-glass-light-x"]).toBe("var(--lq-glass-engine-light-x, 0)")
-    expect(v["--lq-glass-light-y"]).toBe("var(--lq-glass-engine-light-y, 0)")
-    expect(v["--lq-glass-specular-intensity"]).toBe("var(--lq-glass-engine-specular-intensity, 0.6)")
+    expect(v["--lq-glass-elevation"]).toMatch(/^var\(--lq-shadow-/)
+  })
+
+  it("no longer emits the moving-sheen light-position seams (removed with the top sheen)", () => {
+    const v = l3Gradient.vars()
+    expect(v["--lq-glass-light-x"]).toBeUndefined()
+    expect(v["--lq-glass-light-y"]).toBeUndefined()
+    expect(v["--lq-glass-specular-intensity"]).toBeUndefined()
   })
 
   it("resolves the tint through light-dark so dark mode is engine-owned (LQ review #3)", () => {

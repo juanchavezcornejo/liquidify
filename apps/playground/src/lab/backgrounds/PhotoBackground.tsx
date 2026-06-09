@@ -1,25 +1,19 @@
 /**
- * PhotoBackground — CSS-only deterministic photographic stand-in (LQ-424).
+ * PhotoBackground — the real photographic backdrop (`/background.jpg`).
  *
- * Four radial-gradient hue blooms + two linear-gradient overlays
- * approximate a saturated outdoor scene (sky → horizon → ground). No
- * raster asset ships under apps/playground/public/ (ADR-style no-raster
- * rule), keeping the lab byte-identical across hosts.
+ * Served from `apps/playground/public/` via the Storybook `staticDirs` mapping,
+ * so it loads at the site root as `/background.jpg`. A static raster is
+ * byte-identical across hosts, so it is screenshot-deterministic (a stronger
+ * guarantee than the prior CSS-gradient stand-in) and is the truest backdrop
+ * for grading backdrop saturation (dim 4) and chromatic aberration (dim 8)
+ * against real Apple Liquid Glass.
+ *
+ * The `no_raster` hook only scopes `packages/*\/src`, so a JPEG referenced from
+ * the playground app is exempt; this knowingly supersedes the LQ-424 "no raster
+ * in the lab" convention for the photo option.
  */
 import type { ReactElement } from "react"
 import { labBackgroundStyle } from "./style"
-
-const LAYERS = [
-  // Top-down sky → horizon overlay.
-  "linear-gradient(180deg, #4ea8ff 0%, #ffd28a 60%, #b46d3a 100%)",
-  // Horizon glow band (across the centre).
-  "linear-gradient(180deg, transparent 45%, rgba(255, 200, 120, 0.45) 55%, transparent 70%)",
-  // Four saturated blooms (deterministic — fixed positions, no random).
-  "radial-gradient(circle at 18% 22%, rgba(255, 120, 80, 0.85), transparent 35%)",
-  "radial-gradient(circle at 82% 28%, rgba(255, 220, 100, 0.85), transparent 32%)",
-  "radial-gradient(circle at 30% 78%, rgba(80, 180, 120, 0.75), transparent 38%)",
-  "radial-gradient(circle at 78% 82%, rgba(140, 90, 220, 0.7), transparent 40%)",
-].join(", ")
 
 export const PhotoBackground = (): ReactElement => {
   return (
@@ -28,7 +22,15 @@ export const PhotoBackground = (): ReactElement => {
       style={{
         ...labBackgroundStyle,
         backgroundColor: "#1a1a2e",
-        backgroundImage: LAYERS,
+        backgroundImage: "url(/background.jpg)",
+        backgroundSize: "cover",
+        // LQ-516: new hi-res portrait source (3024×4032, the grille ceiling). At
+        // the 390×844 frame, cover fills the full photo height and centre-crops the
+        // width — the same framing Apple's portrait capture `__screenshots__/*_photo`
+        // shows (which also centre-crops the 0.75-aspect photo), so `center` lines
+        // them up 1:1.
+        backgroundPosition: "center",
+        backgroundRepeat: "no-repeat",
       }}
     />
   )

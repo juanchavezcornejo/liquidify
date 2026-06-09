@@ -1,0 +1,20 @@
+{
+  "name": "@liquidify/motion",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "First-party motion engine for @liquidify glass — spring integrator + shared frame scheduler + a11y-gated sensor adapters (ADR-0008/0009). No third-party animation runtime.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@vitest/coverage-v8": "^3.1.0",
+    "jsdom": "^25.0.0",
+    "typescript": "^5.7.0",
+    "vitest": "^3.1.0"
+  }
+}

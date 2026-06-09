@@ -33,27 +33,27 @@ const PLATFORMS = /** @type {const} */ (['macos', 'ios', 'ipados']);
 // json-key → camelCase TS key. Mirrors the EngineTokens interface in
 // l1-svg-filter.tsx so both halves of the contract live in one place.
 const TS_KEY_FOR_JSON = {
-  'base-frequency': 'baseFrequency',
-  'num-octaves': 'numOctaves',
   'displacement-scale': 'displacementScale',
   'edge-attenuation-radius': 'edgeAttenuationRadius',
   saturate: 'saturate',
   'specular-intensity': 'specularIntensity',
   'light-x': 'lightX',
   'light-y': 'lightY',
+  'chromatic-offset': 'chromaticOffset',
+  'fresnel-power': 'fresnelPower',
 };
 
 // json-key → CSS custom property. Matches the var() names the L1 filter
 // reads via getComputedStyle.
 const CSS_VAR_FOR_JSON = {
-  'base-frequency': '--lq-glass-engine-base-frequency',
-  'num-octaves': '--lq-glass-engine-num-octaves',
   'displacement-scale': '--lq-glass-engine-displacement-scale',
   'edge-attenuation-radius': '--lq-glass-engine-edge-attenuation-radius',
   saturate: '--lq-glass-engine-saturate',
   'specular-intensity': '--lq-glass-engine-specular-intensity',
   'light-x': '--lq-glass-engine-light-x',
   'light-y': '--lq-glass-engine-light-y',
+  'chromatic-offset': '--lq-glass-engine-chromatic-offset',
+  'fresnel-power': '--lq-glass-engine-fresnel-power',
 };
 
 const TS_OUT = resolve(

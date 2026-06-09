@@ -1,7 +1,10 @@
 import { render, waitFor } from "@testing-library/react"
 import { describe, expect, it } from "vitest"
 import { GlassRoot, useGlassContext } from "./GlassRoot"
-import { L1_FILTER_ID } from "./layers/l1-svg-filter"
+import { filterIdFor } from "./layers/l1-svg-filter"
+
+// The default refraction filter id GlassRoot wires as the context fallback.
+const L1_FILTER_ID = filterIdFor("regular", "low")
 
 function ContextProbe(): null {
   const ctx = useGlassContext()

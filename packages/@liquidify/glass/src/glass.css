@@ -9,6 +9,10 @@
 
 .lq-glass {
   position: relative;
+  /* Own stacking context so surface content composites in a fixed order above
+     the base material, and the cinematic L4 canvas (when present) layers
+     predictably (LQ-509). */
+  isolation: isolate;
   /* Opt the surface into both schemes so the inline `--lq-glass-tint`
      `light-dark()` pair (L3) resolves to the active scheme without a media
      query the inline value would outrank. */
@@ -18,37 +22,88 @@
     --lq-glass-fill-0,
     var(--lq-glass-tint, light-dark(var(--lq-color-glass-tint-light), var(--lq-color-glass-tint-dark)))
   );
-  /* Moving specular sheen (L3 · WS-B dim 7). A soft highlight whose position
-     tracks the light vector and whose alpha is scaled by the platform's
-     specular intensity. At rest the light sits centred at the top edge; WS-E/
-     WS-F retarget --lq-glass-light-x/y from pointer + device-tilt input. The
-     `light-x/y/intensity` fallback chains spell out the exact value the L3
-     builder emits, so the glass.css ⇄ builder binding test stays satisfied.
-     color-mix + the `transparent` keyword carry no ADR-0003 colour literal. */
-  background-image: radial-gradient(
-    circle at calc(50% + var(--lq-glass-light-x, var(--lq-glass-engine-light-x, 0)) * 50%)
-      calc(8% + var(--lq-glass-light-y, var(--lq-glass-engine-light-y, 0)) * 50%),
-    color-mix(
-        in srgb,
-        var(--lq-color-glass-specular)
-          calc(var(--lq-glass-specular-intensity, var(--lq-glass-engine-specular-intensity, 0.6)) * 100%),
-        transparent
-      )
-      0%,
-    transparent 55%
-  );
-  box-shadow: var(--lq-glass-specular, var(--lq-shadow-glass-edge)), var(--lq-glass-rim, var(--lq-shadow-inset-rim));
-  /* Refraction warps what is *behind* the glass, so it rides backdrop-filter,
-     not filter — applying it via `filter` would distort the surface's own
-     content (labels, icons). Browsers without SVG-in-backdrop support drop the
-     url() term and keep blur+saturate; the @supports block below covers no
-     backdrop-filter at all. */
+  /* LQ-524: the Chrome corner light (::after below) inherits the surface tint —
+     a LIGHTENED (whiter) mix of whatever fills the pane (`--lq-glass-fill-0` =
+     the material veil for regular/clear, or the flooded accent for a tinted
+     pane) toward white, so the highlight reads as a pale version of the surface:
+     regular/clear glints near-white, a blue tint glints pale blue, and ANY tint
+     a consumer floods (red, yellow, …) glints its own pale hue with no per-colour
+     rule. The gradient token carries the opacity. Custom props inherit, so the
+     ::after reads this. `white` is a keyword (not an ADR-0003 literal colour) and
+     color-mix is not matched by the guard, so glass.css stays token-clean. */
+  --lq-glass-specular-tint: color-mix(in oklch, var(--lq-glass-fill-0, white) 50%, white 50%);
+  box-shadow:
+    var(--lq-glass-specular, var(--lq-shadow-glass-edge)), var(--lq-glass-rim, var(--lq-shadow-inset-rim)),
+    var(--lq-glass-elevation, var(--lq-shadow-ambient-2));
+  /* Material = refraction lens + frost, composited as ONE backdrop-filter on the
+     base so it samples the page directly (L1 displacement → L2 blur → saturate).
+     LQ-519: the frost previously lived on `.lq-glass::before`, but a
+     backdrop-filter on the base establishes a *backdrop root*, so in Chrome the
+     child pseudo's blur sampled only the (uniform) base fill — not the page — and
+     was silently neutered (stripes read razor-sharp through Regular). Chaining
+     blur+saturate after the `url()` here makes the single filter sample the page,
+     so the frost actually renders in Chrome; Safari (no url()-in-backdrop-filter)
+     still applies the blur+saturate functions, so it frosts too — with no second
+     `::before` layer there is no double-blur. The `var(--lq-glass-filter, …)`
+     fallback spells out the exact url() the L1 builder emits (glass.css ⇄ builder
+     binding test); blur/saturate read the L2 builder's vars. Order matters:
+     displace first, then blur the bent backdrop. */
   backdrop-filter: var(--lq-glass-filter, url(#lq-glass-refraction-regular-low))
     blur(var(--lq-glass-blur, var(--lq-glass-material-blur)))
-    saturate(var(--lq-glass-saturate, var(--lq-glass-engine-saturate, 1.8)));
+    saturate(var(--lq-glass-saturate, var(--lq-glass-engine-saturate, 1.1)));
   -webkit-backdrop-filter: var(--lq-glass-filter, url(#lq-glass-refraction-regular-low))
     blur(var(--lq-glass-blur, var(--lq-glass-material-blur)))
-    saturate(var(--lq-glass-saturate, var(--lq-glass-engine-saturate, 1.8)));
+    saturate(var(--lq-glass-saturate, var(--lq-glass-engine-saturate, 1.1)));
+}
+
+/* Lift surface content above the material so it is never part of the backdrop
+   the filter samples (LQ-512/LQ-519). Direct children sit at z-index:1, above
+   the base material but below the box-shadow rim. Element children only — a glass
+   surface whose label is a bare text node must wrap it (see `.lq-button-label`). */
+.lq-glass > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Specular (default / Safari): the crisp inset rim box-shadow above — Apple's
+   thin edge highlight, not a broad top glow. In Chrome it is replaced by the
+   inner corner light ::after below (LQ-524); Safari, where the L1 url() lens
+   no-ops, keeps this uniform box-shadow specular and the CSS frost blur. */
+
+/* LQ-524 — Chrome inner corner light. A thin, tint-inherited (whiter, a bit
+   opaque) light hugging the TL + BR CORNERS, sitting INSIDE the rounded edge: a
+   masked gradient ring on ::after, pulled in by a small inset so it reads as an
+   inner border, not an outline on the edge. Gated to Chrome/Blink: @supports
+   tests *syntax*, and Safari parses `backdrop-filter: url()` as valid (it just
+   no-ops it), so that gate alone would leak — pairing it with the Blink-only
+   Houdini `paint()` (unshipped in Safari) excludes Safari for real, so Safari
+   keeps its box-shadow specular untouched. All values are tokens (ADR-0003); the
+   mask paint is a token so no literal colour lands here. The uniform white
+   box-shadow specular is dropped in Chrome by re-declaring box-shadow with
+   `glass-edge-chrome` (the inline --lq-glass-specular can't be overridden from a
+   stylesheet), keeping only the bottom grounding shade + elevation. */
+@supports (backdrop-filter: url(#lq-glass-refraction-regular-low)) and (background: paint(lq)) {
+  .lq-glass {
+    box-shadow: var(--lq-shadow-glass-edge-chrome), var(--lq-glass-elevation, var(--lq-shadow-ambient-2));
+  }
+  .lq-glass::after {
+    content: "";
+    position: absolute;
+    /* Inset a hair so the light sits inside the rounded edge (inner border),
+       not on/over it; the padding-box mask-exclude then carves it to a hairline
+       ring whose paint is bright only at the TL + BR corners. */
+    inset: var(--lq-shadow-glass-specular-inset);
+    border-radius: inherit;
+    padding: var(--lq-shadow-glass-specular-width);
+    background: var(--lq-shadow-glass-specular-corners);
+    opacity: var(--lq-shadow-glass-specular-opacity);
+    -webkit-mask:
+      linear-gradient(var(--lq-shadow-glass-specular-mask) 0 0) content-box,
+      linear-gradient(var(--lq-shadow-glass-specular-mask) 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
 }
 
 /* LQ-425 — material × perf filter selection. GlassPrimitive stamps
@@ -56,47 +111,38 @@
    picks the matching filter id mounted by GlassRoot. SVG filter primitives do
    not accept var() so the per-combination filter is selected here via the
    CSS cascade rather than written to the element's inline style. */
+/* LQ-513: the 3 Apple base materials × 2 perf modes (was the 7-tier set).
+   LQ-523: distortion is a single source of truth — every material's filter is
+   identical per perf (the lens is token-driven, no per-material delta); these
+   selectors only route each surface to the matching perf filter so it does not
+   fall back to the `regular-low` :root default and lose its lens. Materials
+   differ only in frost (blur + tint veil), applied via the material tokens. */
 .lq-glass[data-glass-material="regular"][data-glass-perf="low"] {
   --lq-glass-filter: url(#lq-glass-refraction-regular-low);
 }
 .lq-glass[data-glass-material="regular"][data-glass-perf="high"] {
   --lq-glass-filter: url(#lq-glass-refraction-regular-high);
 }
-.lq-glass[data-glass-material="thick"][data-glass-perf="low"] {
-  --lq-glass-filter: url(#lq-glass-refraction-thick-low);
+.lq-glass[data-glass-material="interactive"][data-glass-perf="low"] {
+  --lq-glass-filter: url(#lq-glass-refraction-interactive-low);
 }
-.lq-glass[data-glass-material="thick"][data-glass-perf="high"] {
-  --lq-glass-filter: url(#lq-glass-refraction-thick-high);
+.lq-glass[data-glass-material="interactive"][data-glass-perf="high"] {
+  --lq-glass-filter: url(#lq-glass-refraction-interactive-high);
 }
-.lq-glass[data-glass-material="chrome"][data-glass-perf="low"] {
-  --lq-glass-filter: url(#lq-glass-refraction-chrome-low);
+.lq-glass[data-glass-material="clear"][data-glass-perf="low"] {
+  --lq-glass-filter: url(#lq-glass-refraction-clear-low);
 }
-.lq-glass[data-glass-material="chrome"][data-glass-perf="high"] {
-  --lq-glass-filter: url(#lq-glass-refraction-chrome-high);
+.lq-glass[data-glass-material="clear"][data-glass-perf="high"] {
+  --lq-glass-filter: url(#lq-glass-refraction-clear-high);
 }
-.lq-glass[data-glass-material="ultrathin"][data-glass-perf="low"] {
-  --lq-glass-filter: url(#lq-glass-refraction-ultrathin-low);
-}
-.lq-glass[data-glass-material="ultrathin"][data-glass-perf="high"] {
-  --lq-glass-filter: url(#lq-glass-refraction-ultrathin-high);
-}
-.lq-glass[data-glass-material="thin"][data-glass-perf="low"] {
-  --lq-glass-filter: url(#lq-glass-refraction-thin-low);
-}
-.lq-glass[data-glass-material="thin"][data-glass-perf="high"] {
-  --lq-glass-filter: url(#lq-glass-refraction-thin-high);
-}
-.lq-glass[data-glass-material="medium"][data-glass-perf="low"] {
-  --lq-glass-filter: url(#lq-glass-refraction-medium-low);
-}
-.lq-glass[data-glass-material="medium"][data-glass-perf="high"] {
-  --lq-glass-filter: url(#lq-glass-refraction-medium-high);
-}
-.lq-glass[data-glass-material="ultrathick"][data-glass-perf="low"] {
-  --lq-glass-filter: url(#lq-glass-refraction-ultrathick-low);
-}
-.lq-glass[data-glass-material="ultrathick"][data-glass-perf="high"] {
-  --lq-glass-filter: url(#lq-glass-refraction-ultrathick-high);
+
+/* Clear floats: Apple's Clear material casts almost no grounding shadow — on a
+   plain light backdrop it is effectively invisible (see .screenshots/light_none),
+   its presence coming from edge lensing + the faint rim, not an elevation cast.
+   The default `regular` elevation (ambient-2) reads as a too-heavy drop under a
+   near-transparent pane, so clear steps down to the lightest ambient token. */
+.lq-glass[data-glass-material="clear"] {
+  --lq-glass-elevation: var(--lq-shadow-ambient-1);
 }
 
 /* Cinematic tier (L4 WebGL pass) is deferred behind the v0.1 flag; the

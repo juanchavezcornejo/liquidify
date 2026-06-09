@@ -1,14 +1,6 @@
 {
   "glass-engine": {
     "$description": "L1 SVG refraction filter parameters. Unitless; SVG filter primitives take no CSS length, so values carry no ADR-0003 unit obligation. Per-platform; material × perf modulation happens in the L1 filter component via fixed multipliers documented in ADR-0006. macOS values are tuned for the chrome-leaning, subtler look HIG documents on the desktop platform.",
-    "base-frequency": {
-      "$value": 0.008,
-      "$description": "feTurbulence baseFrequency — spatial frequency of the noise pattern. Lower = larger swirls. macOS baseline (heuristic: matches pre-LQ-425 hard-coded value)."
-    },
-    "num-octaves": {
-      "$value": 2,
-      "$description": "feTurbulence numOctaves — noise detail depth. perf='low' clamps to 1 at runtime."
-    },
     "displacement-scale": {
       "$value": 20,
       "$description": "feDisplacementMap scale in user-space units. macOS subtler than iOS / iPadOS (heuristic: chrome-leaning per HIG)."
@@ -18,8 +10,8 @@
       "$description": "Fraction of the surface's half-extent at which edge-lensing taper begins. Larger = wider transparent center, refraction concentrated at rim."
     },
     "saturate": {
-      "$value": 1.8,
-      "$description": "backdrop-filter saturate() multiplier (unitless). macOS is chrome-leaning and subtler than iOS per HIG, so it over-saturates less."
+      "$value": 1.0,
+      "$description": "backdrop-filter saturate() multiplier (unitless). LQ-513 2026-06-07: dropped 1.8 -> 1.0 (neutral) — the real material does not boost the backdrop (see iOS file). macOS kept lowest of the three (chrome-leaning); only iOS refs exist so this tracks iOS direction."
     },
     "specular-intensity": {
       "$value": 0.6,
@@ -32,6 +24,14 @@
     "light-y": {
       "$value": 0.0,
       "$description": "Resting vertical light tilt (-1..1, 0 = neutral). The L3 sheen sits at the top edge at rest; this offsets it under motion."
+    },
+    "chromatic-offset": {
+      "$value": 0.001,
+      "$description": "L4 shader RGB-split offset along the refraction vector, as a fraction of the source texture. Apple's chromatic aberration is sub-pixel; macOS subtlest. A vivid rainbow fringe is a fidelity failure, not a high score. LQ-517: 0.002→0.001 (see ios)."
+    },
+    "fresnel-power": {
+      "$value": 3.0,
+      "$description": "L4 Fresnel rim falloff exponent. Higher = tighter, sharper specular rim. macOS keeps the rim softest of the three platforms."
     }
   }
 }

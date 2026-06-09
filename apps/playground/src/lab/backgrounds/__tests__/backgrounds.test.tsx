@@ -20,16 +20,20 @@ import { describe, expect, it } from "vitest"
 import {
   CheckerBackground,
   ColorStripesBackground,
+  DiagonalStripesBackground,
   GradientBackground,
   LAB_BACKGROUND_KINDS,
   type LabBackgroundKind,
+  NoneBackground,
   PhotoBackground,
   TextBackground,
 } from "../index"
 
 const ENTRIES = [
+  { kind: "none" as const, Component: NoneBackground, source: "../NoneBackground.tsx" },
   { kind: "checker" as const, Component: CheckerBackground, source: "../CheckerBackground.tsx" },
   { kind: "stripes" as const, Component: ColorStripesBackground, source: "../ColorStripesBackground.tsx" },
+  { kind: "diagonal" as const, Component: DiagonalStripesBackground, source: "../DiagonalStripesBackground.tsx" },
   { kind: "photo" as const, Component: PhotoBackground, source: "../PhotoBackground.tsx" },
   { kind: "gradient" as const, Component: GradientBackground, source: "../GradientBackground.tsx" },
   { kind: "text" as const, Component: TextBackground, source: "../TextBackground.tsx" },
@@ -37,7 +41,7 @@ const ENTRIES = [
 
 describe("Lab backgrounds — determinism contract", () => {
   it("exports a union of every renderable kind", () => {
-    const kinds: LabBackgroundKind[] = ["checker", "stripes", "photo", "gradient", "text"]
+    const kinds: LabBackgroundKind[] = ["none", "checker", "stripes", "diagonal", "photo", "gradient", "text"]
     expect([...LAB_BACKGROUND_KINDS].sort()).toEqual(kinds.sort())
   })
 

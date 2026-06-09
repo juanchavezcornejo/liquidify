@@ -1,11 +1,11 @@
 import type { ReactElement, ReactNode } from "react"
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react"
 import { coalesceMicrotask } from "./coalesce"
-import { type GlassPerf, GlassRefractionFilter, L1_FILTER_ID } from "./layers/l1-svg-filter"
+import { filterIdFor, type GlassPerf, GlassRefractionFilter } from "./layers/l1-svg-filter"
 
 /** Value carried by the glass context. */
 export interface GlassContextValue {
-  /** Id of the legacy default filter (regular × low). */
+  /** Id of the default refraction filter (regular × low). */
   readonly filterId: string
   /**
    * Active perf budget for the subtree (LQ-425). Surfaces under this root
@@ -39,7 +39,7 @@ export interface GlassRootProps {
 }
 
 /**
- * Global mount for the glass engine. Injects the six material × perf SVG
+ * Global mount for the glass engine. Injects the 6 material × perf SVG
  * refraction filters exactly once and provides the glass context to every
  * descendant surface (LQ-425; pre-LQ-425 the host carried a single static
  * filter). Two dedup layers keep the document at one filter graph:
@@ -96,7 +96,7 @@ export function GlassRoot({ children, perf = "low" }: GlassRootProps): ReactElem
     return () => observer.disconnect()
   }, [existing])
 
-  const contextValue = useMemo<GlassContextValue>(() => ({ filterId: L1_FILTER_ID, perf }), [perf])
+  const contextValue = useMemo<GlassContextValue>(() => ({ filterId: filterIdFor("regular", "low"), perf }), [perf])
 
   if (existing !== null) {
     // A nested root inherits but cannot override the parent's perf budget —

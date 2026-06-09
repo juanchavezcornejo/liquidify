@@ -14,7 +14,13 @@ import "../src/lab/generated/platform-tokens.generated.css"
 // Generated from packages/@liquidify/tokens/src/raw/<platform>/material.json
 // by scripts/codegen/material-tokens.mjs; do not edit by hand.
 import "../src/lab/generated/material-tokens.generated.css"
-import { labDecorator, labGlobalTypes, labPlatformDecorator } from "../src/lab/LabDecorator"
+// Platform-scoped shadow tokens (glass-edge rim, ambient elevation, inset rim).
+// variables.css ships only the macOS shadows at :root; this layers the active
+// platform's shadow.json over them so an iOS surface renders iOS shadows.
+// Generated from packages/@liquidify/tokens/src/raw/<platform>/shadow.json by
+// scripts/codegen/shadow-tokens.mjs; do not edit by hand.
+import "../src/lab/generated/shadow-tokens.generated.css"
+import { glassRootDecorator, labDecorator, labGlobalTypes, labPlatformDecorator } from "../src/lab/LabDecorator"
 
 const preview: Preview = {
   parameters: {
@@ -22,7 +28,9 @@ const preview: Preview = {
     controls: { expanded: true },
   },
   globalTypes: labGlobalTypes,
-  decorators: [labPlatformDecorator, labDecorator],
+  // glassRootDecorator first → outermost: one SVG filter host mounted for the
+  // whole iframe so every surface's ::before lens layer can resolve url(#…).
+  decorators: [glassRootDecorator, labPlatformDecorator, labDecorator],
 }
 
 export default preview

@@ -80,6 +80,10 @@ importers:
         version: 5.9.3
 
   packages/@liquidify/glass:
+    dependencies:
+      '@liquidify/motion':
+        specifier: workspace:*
+        version: link:../motion
     devDependencies:
       '@testing-library/jest-dom':
         specifier: ^6.6.3
@@ -105,6 +109,21 @@ importers:
       react-dom:
         specifier: ^19.1.0
         version: 19.2.6(react@19.2.6)
+      typescript:
+        specifier: ^5.7.0
+        version: 5.9.3
+      vitest:
+        specifier: ^3.1.0
+        version: 3.2.4(@types/node@24.12.4)(jsdom@25.0.1)(tsx@4.22.3)(yaml@2.9.0)
+
+  packages/@liquidify/motion:
+    devDependencies:
+      '@vitest/coverage-v8':
+        specifier: ^3.1.0
+        version: 3.2.4(vitest@3.2.4(@types/node@24.12.4)(jsdom@25.0.1)(tsx@4.22.3)(yaml@2.9.0))
+      jsdom:
+        specifier: ^25.0.0
+        version: 25.0.1
       typescript:
         specifier: ^5.7.0
         version: 5.9.3

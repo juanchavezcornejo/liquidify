@@ -30,73 +30,49 @@ export interface VibrantSpec {
 
 /** Material fill + blur specs for ios. Source: raw/ios/material.json. */
 export const IOS_MATERIAL_TOKENS = {
-  ultrathin: {
-    light: { fills: ["rgba(255,255,255,0.03)", "rgba(255,255,255,0.07)"] as const, backdropBlur: "100px" },
-    dark: { fills: ["rgba(0,0,0,0.02)"] as const, backdropBlur: "100px" },
-  },
-  thin: {
-    light: { fills: ["rgba(255,255,255,0.40)", "rgba(255,255,255,0.05)"] as const, backdropBlur: "100px" },
-    dark: { fills: ["rgba(0,0,0,0.26)"] as const, backdropBlur: "100px" },
-  },
   regular: {
-    light: { fills: ["rgba(255,255,255,0.60)", "rgba(255,255,255,0.25)"] as const, backdropBlur: "100px" },
-    dark: { fills: ["rgba(0,0,0,0.41)"] as const, backdropBlur: "100px" },
+    light: { fills: ["rgba(255,255,255,0.55)"] as const, backdropBlur: "3px" },
+    dark: { fills: ["rgba(24,24,24,0.44)"] as const, backdropBlur: "3px" },
   },
-  thick: {
-    light: { fills: ["rgba(255,255,255,0.84)", "rgba(255,255,255,0.34)"] as const, backdropBlur: "100px" },
-    dark: { fills: ["rgba(0,0,0,0.60)"] as const, backdropBlur: "100px" },
+  interactive: {
+    light: { fills: ["rgba(255,255,255,0.55)"] as const, backdropBlur: "3px" },
+    dark: { fills: ["rgba(24,24,24,0.44)"] as const, backdropBlur: "3px" },
   },
-  chrome: {
-    light: { fills: ["rgba(255,255,255,0.75)"] as const, backdropBlur: "50px" },
-    dark: { fills: ["#7C7C7C", "rgba(28,28,28,0.90)"] as const, backdropBlur: "100px" },
+  clear: {
+    light: { fills: ["rgba(255,255,255,0.05)"] as const, backdropBlur: "1px" },
+    dark: { fills: ["rgba(255,255,255,0.04)"] as const, backdropBlur: "1px" },
   },
 } as const satisfies Record<string, GlassMaterialSchemeSpec>
 
 /** Material fill + blur specs for macos. Source: raw/macos/material.json. */
 export const MACOS_MATERIAL_TOKENS = {
-  ultrathin: {
-    light: { fills: ["rgba(246,246,246,0.36)"] as const, backdropBlur: "30px" },
-    dark: { fills: ["rgba(0,0,0,0.10)"] as const, backdropBlur: "30px" },
+  regular: {
+    light: { fills: ["rgba(253,253,253,0.55)"] as const, backdropBlur: "3px" },
+    dark: { fills: ["rgba(24,24,24,0.44)"] as const, backdropBlur: "3px" },
   },
-  thin: {
-    light: { fills: ["rgba(246,246,246,0.48)"] as const, backdropBlur: "30px" },
-    dark: { fills: ["rgba(0,0,0,0.20)"] as const, backdropBlur: "30px" },
+  interactive: {
+    light: { fills: ["rgba(253,253,253,0.55)"] as const, backdropBlur: "3px" },
+    dark: { fills: ["rgba(24,24,24,0.44)"] as const, backdropBlur: "3px" },
   },
-  medium: {
-    light: { fills: ["rgba(246,246,246,0.60)"] as const, backdropBlur: "30px" },
-    dark: { fills: ["rgba(0,0,0,0.29)"] as const, backdropBlur: "30px" },
-  },
-  thick: {
-    light: { fills: ["rgba(246,246,246,0.72)"] as const, backdropBlur: "30px" },
-    dark: { fills: ["rgba(0,0,0,0.40)"] as const, backdropBlur: "30px" },
-  },
-  ultrathick: {
-    light: { fills: ["rgba(246,246,246,0.84)"] as const, backdropBlur: "30px" },
-    dark: { fills: ["rgba(0,0,0,0.50)"] as const, backdropBlur: "30px" },
+  clear: {
+    light: { fills: ["rgba(246,246,246,0.05)"] as const, backdropBlur: "1px" },
+    dark: { fills: ["rgba(255,255,255,0.04)"] as const, backdropBlur: "1px" },
   },
 } as const satisfies Record<string, GlassMaterialSchemeSpec>
 
 /** Material fill + blur specs for ipados. Source: raw/ipados/material.json. */
 export const IPADOS_MATERIAL_TOKENS = {
-  ultrathin: {
-    light: { fills: ["rgba(255,255,255,0.03)", "rgba(255,255,255,0.07)"] as const, backdropBlur: "100px" },
-    dark: { fills: ["rgba(0,0,0,0.02)"] as const, backdropBlur: "100px" },
-  },
-  thin: {
-    light: { fills: ["rgba(255,255,255,0.40)", "rgba(255,255,255,0.05)"] as const, backdropBlur: "100px" },
-    dark: { fills: ["rgba(0,0,0,0.26)"] as const, backdropBlur: "100px" },
-  },
   regular: {
-    light: { fills: ["rgba(255,255,255,0.60)", "rgba(255,255,255,0.25)"] as const, backdropBlur: "100px" },
-    dark: { fills: ["rgba(0,0,0,0.41)"] as const, backdropBlur: "100px" },
+    light: { fills: ["rgba(255,255,255,0.55)"] as const, backdropBlur: "3px" },
+    dark: { fills: ["rgba(24,24,24,0.44)"] as const, backdropBlur: "3px" },
   },
-  thick: {
-    light: { fills: ["rgba(255,255,255,0.84)", "rgba(255,255,255,0.34)"] as const, backdropBlur: "100px" },
-    dark: { fills: ["rgba(0,0,0,0.60)"] as const, backdropBlur: "100px" },
+  interactive: {
+    light: { fills: ["rgba(255,255,255,0.55)"] as const, backdropBlur: "3px" },
+    dark: { fills: ["rgba(24,24,24,0.44)"] as const, backdropBlur: "3px" },
   },
-  chrome: {
-    light: { fills: ["rgba(255,255,255,0.75)"] as const, backdropBlur: "50px" },
-    dark: { fills: ["#7C7C7C", "rgba(28,28,28,0.90)"] as const, backdropBlur: "100px" },
+  clear: {
+    light: { fills: ["rgba(255,255,255,0.05)"] as const, backdropBlur: "1px" },
+    dark: { fills: ["rgba(255,255,255,0.04)"] as const, backdropBlur: "1px" },
   },
 } as const satisfies Record<string, GlassMaterialSchemeSpec>
 

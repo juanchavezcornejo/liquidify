@@ -1,0 +1,30 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`glass surface vars · Tier-1 golden > pins each layer builder's emitted custom properties 1`] = `
+{
+  "l1-svg-filter": {
+    "--lq-glass-filter": "url(#lq-glass-refraction-regular-low)",
+  },
+  "l2-backdrop": {
+    "--lq-glass-blur": "var(--lq-glass-material-blur)",
+    "--lq-glass-saturate": "var(--lq-glass-engine-saturate, 1.1)",
+  },
+  "l3-gradient": {
+    "--lq-glass-elevation": "var(--lq-shadow-ambient-2)",
+    "--lq-glass-rim": "var(--lq-shadow-inset-rim)",
+    "--lq-glass-specular": "var(--lq-shadow-glass-edge)",
+    "--lq-glass-tint": "light-dark(var(--lq-color-glass-tint-light), var(--lq-color-glass-tint-dark))",
+  },
+}
+`;
+
+exports[`glass surface vars · Tier-1 golden > pins the composed standard-surface custom properties (what useGlass spreads) 1`] = `
+{
+  "--lq-glass-blur": "var(--lq-glass-material-blur)",
+  "--lq-glass-elevation": "var(--lq-shadow-ambient-2)",
+  "--lq-glass-rim": "var(--lq-shadow-inset-rim)",
+  "--lq-glass-saturate": "var(--lq-glass-engine-saturate, 1.1)",
+  "--lq-glass-specular": "var(--lq-shadow-glass-edge)",
+  "--lq-glass-tint": "light-dark(var(--lq-color-glass-tint-light), var(--lq-color-glass-tint-dark))",
+}
+`;

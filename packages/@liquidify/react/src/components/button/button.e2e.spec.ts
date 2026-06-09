@@ -77,7 +77,7 @@ test.describe("Button", () => {
   })
 
   for (const vp of VIEWPORTS) {
-    test(`screenshot baseline (${vp.name})`, async ({ page }) => {
+    test(`screenshot baseline (${vp.name})`, { tag: "@visual" }, async ({ page }) => {
       // Capturing the full viewport (not just the button box) is the only
       // way the matrix produces 5 visually distinct baselines: the element
       // box renders identically at every viewport, so a locator screenshot

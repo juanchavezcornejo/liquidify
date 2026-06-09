@@ -10,7 +10,7 @@
  *
  * | Layer | Responsibility             | Tech                                     |
  * |-------|----------------------------|------------------------------------------|
- * | L1    | Refraction / optical warp  | SVG `feTurbulence` + `feDisplacementMap` |
+ * | L1    | Refraction / optical warp  | SVG lens `feImage` + `feDisplacementMap` |
  * | L2    | Blur and saturation        | CSS `backdrop-filter`                    |
  * | L3    | Tint and specular gradient | CSS gradients + inset shadows            |
  * | L4    | Live refraction (opt-in)   | WebGL fragment shader                    |
@@ -50,22 +50,33 @@ export type { GlassPrimitiveProps } from "./GlassPrimitive"
 export { GlassPrimitive } from "./GlassPrimitive"
 export type { GlassContextValue, GlassRootProps } from "./GlassRoot"
 export { GlassRoot, useGlassContext } from "./GlassRoot"
-export type { GlassMaterial, GlassPerf } from "./layers"
+export type {
+  EngineTokenPlatform,
+  GlassMaterial,
+  GlassPerf,
+  L4CanvasProps,
+  L4RenderDecision,
+  L4RenderInput,
+  RefractionShaderOptions,
+} from "./layers"
 export {
+  buildRefractionFragmentShader,
+  buildVertexShader,
+  decideL4Render,
   filterIdFor,
   GLASS_MATERIALS,
   GLASS_PERF_MODES,
   GlassRefractionFilter,
   glassLayers,
-  L1_FILTER_ID,
+  L4Canvas,
   l1Refraction,
-  l1RefractionParams,
   l2Backdrop,
   l3Gradient,
-  l4Cinematic,
 } from "./layers"
 export type { TierDecisionInput } from "./tier-negotiation"
 export { negotiateTier } from "./tier-negotiation"
 export type { GlassCapabilities, GlassLayer, GlassTier, LayerStyle } from "./types"
 export type { GlassSurfaceProps, UseGlassOptions, UseGlassResult } from "./useGlass"
 export { CINEMATIC_FLAG_DEFAULT, detectCapabilities, useGlass } from "./useGlass"
+export type { GlassLight, UseGlassLightOptions } from "./useGlassLight"
+export { useGlassLight } from "./useGlassLight"

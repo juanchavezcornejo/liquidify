@@ -1,10 +1,17 @@
 import { renderHook } from "@testing-library/react"
 import { type CSSProperties, createElement, type ReactNode } from "react"
-import { afterEach, describe, expect, it, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { GlassRoot } from "./GlassRoot"
 import { detectCapabilities, resetCapabilitiesCache, useGlass } from "./useGlass"
 
+// Suppress the missing-platform dev warning in tests that don't assert on it.
+// Tests that do assert on the warning remove this attribute in their own beforeEach.
+beforeEach(() => {
+  document.documentElement.setAttribute("data-platform", "macos")
+})
+
 afterEach(() => {
+  document.documentElement.removeAttribute("data-platform")
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
   // The WebGL probe is cached for the document's lifetime (LQ review #6);
@@ -26,8 +33,9 @@ describe("useGlass", () => {
     expect(result.current.props.style).toMatchObject({
       "--lq-glass-blur": "var(--lq-glass-material-blur)",
       // saturate is now per-platform engine-token-driven (LQ-502); the literal
-      // 1.8 survives only as the SSR/no-platform fallback inside the var().
-      "--lq-glass-saturate": "var(--lq-glass-engine-saturate, 1.8)",
+      // 1.1 survives only as the SSR/no-platform fallback inside the var()
+      // (LQ-513 dropped it from 1.8 — the real material is near-neutral).
+      "--lq-glass-saturate": "var(--lq-glass-engine-saturate, 1.1)",
       "--lq-glass-tint": "light-dark(var(--lq-color-glass-tint-light), var(--lq-color-glass-tint-dark))",
     })
   })
@@ -92,8 +100,8 @@ describe("useGlass surface contract (ADR-0007)", () => {
   })
 
   it("honours an explicit material and perf", () => {
-    const { result } = renderHook(() => useGlass({ material: "thick", perf: "high" }))
-    expect(result.current.props["data-glass-material"]).toBe("thick")
+    const { result } = renderHook(() => useGlass({ material: "clear", perf: "high" }))
+    expect(result.current.props["data-glass-material"]).toBe("clear")
     expect(result.current.props["data-glass-perf"]).toBe("high")
   })
 
@@ -187,5 +195,21 @@ describe("detectCapabilities", () => {
     } finally {
       vi.stubGlobal("document", originalDocument)
     }
+  })
+})
+
+describe("useGlass — missing data-platform (dev)", () => {
+  beforeEach(() => {
+    document.documentElement.removeAttribute("data-platform")
+  })
+
+  // LQ-513: the dev console.warn for a missing data-platform was removed — the
+  // repo bans console.* in shipped source (missing-root is surfaced via the
+  // inspectable MISSING_ROOT_ATTR marker instead) and the platform fallback is
+  // now a benign unified value, not a silent 30px mismatch worth warning about.
+  it("never calls console.warn (banned in shipped source)", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+    renderHook(() => useGlass())
+    expect(warn).not.toHaveBeenCalled()
   })
 })

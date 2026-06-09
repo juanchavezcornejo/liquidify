@@ -1,8 +1,15 @@
 import { render } from "@testing-library/react"
 import type { CSSProperties } from "react"
-import { describe, expect, it } from "vitest"
+import { afterEach, beforeEach, describe, expect, it } from "vitest"
 import { GlassPrimitive, MISSING_ROOT_ATTR } from "./GlassPrimitive"
 import { GlassRoot } from "./GlassRoot"
+
+beforeEach(() => {
+  document.documentElement.setAttribute("data-platform", "macos")
+})
+afterEach(() => {
+  document.documentElement.removeAttribute("data-platform")
+})
 
 describe("GlassPrimitive", () => {
   it("renders a div carrying the lq-glass class and standard tier by default", () => {
@@ -72,7 +79,7 @@ describe("GlassPrimitive", () => {
     const { container } = render(<GlassPrimitive>hi</GlassPrimitive>)
     const el = container.firstElementChild as HTMLElement
     // saturate is per-platform engine-token-driven (LQ-502); 1.8 is the fallback.
-    expect(el.style.getPropertyValue("--lq-glass-saturate")).toBe("var(--lq-glass-engine-saturate, 1.8)")
+    expect(el.style.getPropertyValue("--lq-glass-saturate")).toBe("var(--lq-glass-engine-saturate, 1.1)")
     expect(el.style.getPropertyValue("--lq-glass-tint")).toBe(
       "light-dark(var(--lq-color-glass-tint-light), var(--lq-color-glass-tint-dark))",
     )
@@ -87,6 +94,24 @@ describe("GlassPrimitive", () => {
     expect(el.style.getPropertyValue("--lq-glass-tint")).toBe(
       "light-dark(var(--lq-color-glass-tint-light), var(--lq-color-glass-tint-dark))",
     )
+  })
+
+  it("delegates data-glass-material and data-glass-perf to useGlass (ADR-0007)", () => {
+    const { container } = render(<GlassPrimitive>hi</GlassPrimitive>)
+    const el = container.firstElementChild as HTMLElement
+    expect(el.getAttribute("data-glass-material")).toBe("regular")
+    expect(el.getAttribute("data-glass-perf")).toBe("low")
+  })
+
+  it("forwards explicit material and perf to the rendered element", () => {
+    const { container } = render(
+      <GlassPrimitive material="clear" perf="high">
+        hi
+      </GlassPrimitive>,
+    )
+    const el = container.firstElementChild as HTMLElement
+    expect(el.getAttribute("data-glass-material")).toBe("clear")
+    expect(el.getAttribute("data-glass-perf")).toBe("high")
   })
 
   it("stamps the dev missing-root marker when rendered outside a GlassRoot (LQ review #2)", () => {

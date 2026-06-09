@@ -4,14 +4,15 @@ import type { GlassLayer, LayerStyle } from "../types"
 import { DEFAULT_ENGINE_TOKENS, type GlassEngineTokens } from "./generated/engine-tokens.generated"
 
 /**
- * Material tier of a glass surface. The 7-tier set is the union of iOS (5:
- * ultrathin/thin/regular/thick/chrome) and macOS (5: ultrathin/thin/medium/
- * thick/ultrathick). Not all tiers are valid on all platforms — the material
- * token CSS scopes fills/blur to the right platform — but the glass engine
- * must know all 7 so it can render any surface without TypeScript errors.
- * `regular` is the default; see ADR-0006 for per-tier multiplier rationale.
+ * Base material of a glass surface (LQ-513). Apple's actual Liquid Glass has
+ * exactly three base materials — `regular`, `interactive`, `clear` — each
+ * independently tintable. This replaced the old 7-tier thickness union
+ * (ultrathin…ultrathick/chrome), which real iOS captures (__screenshots__/)
+ * showed was not how the material is structured. `regular` is the default;
+ * `interactive` looks identical when static (its delta is live pointer
+ * specular); `clear` is near-frostless with bold edge lensing.
  */
-export const GLASS_MATERIALS = ["regular", "thick", "chrome", "ultrathin", "thin", "medium", "ultrathick"] as const
+export const GLASS_MATERIALS = ["regular", "interactive", "clear"] as const
 export type GlassMaterial = (typeof GLASS_MATERIALS)[number]
 
 /** Performance budget. `low` is the SSR-safe default; `high` adds edge-lensing. */
@@ -30,54 +31,17 @@ export function filterIdFor(material: GlassMaterial, perf: GlassPerf): string {
 }
 
 /**
- * Legacy filter id alias. Pre-LQ-425 surfaces referenced
- * `url(#lq-glass-refraction)` directly; the id is preserved by pointing it at
- * the cheapest material × perf combination so a consumer that bypasses the
- * data-attr selectors still gets a working warp.
+ * Distortion is a SINGLE source of truth (LQ-523). Every engine component — the
+ * L1 SVG filter here and the L4 WebGL shader (`l4/L4Canvas.tsx`) — drives the
+ * refraction from the same platform tokens (`displacementScale` warp strength +
+ * `edgeAttenuationRadius` lens-ramp geometry); there is no per-material lensing
+ * delta. The three base materials (`regular`, `interactive`, `clear`) differ
+ * ONLY in their **frost** — backdrop blur + tint veil — which lives in the
+ * material tokens (`raw/<platform>/material.json`) and is applied as CSS, not in
+ * the filter graph. LQ-522's clear-only "convex magnifier" (a wider lens ramp +
+ * a full-frame displacement path) was removed: clear now bends the backdrop
+ * exactly like regular and reads as glass purely through its faint frost + rim.
  */
-export const L1_FILTER_ID = filterIdFor("regular", "low")
-
-/**
- * Tunable parameters of the L1 refraction filter (legacy entry — preserved
- * for downstream consumers that imported the constant directly). The actual
- * filter attrs now derive from `--lq-glass-engine-*` CSS custom properties
- * read at mount time; this object exposes the same numbers as the SSR
- * default ({@link DEFAULT_ENGINE_TOKENS}, which mirrors macOS) so a consumer
- * who reads the constant statically sees the canonical baseline.
- *
- * `scale` here is the displacement-scale token; field names are kept for
- * backwards compatibility with pre-LQ-425 imports.
- */
-export const l1RefractionParams = {
-  /** `feTurbulence` spatial frequency — higher warps at a finer scale. */
-  baseFrequency: DEFAULT_ENGINE_TOKENS.baseFrequency,
-  /** `feTurbulence` octave count — higher adds finer noise detail. */
-  numOctaves: DEFAULT_ENGINE_TOKENS.numOctaves,
-  /** `feDisplacementMap` displacement strength in user-space units. */
-  scale: DEFAULT_ENGINE_TOKENS.displacementScale,
-} as const
-
-/**
- * Per-material multipliers applied to the platform's token baseline. Numbers
- * documented in ADR-0006:
- *
- * - `regular` is the identity material (multiplier 1.0).
- * - Lighter materials (ultrathin, thin) get subtler refraction (smaller scale).
- * - Heavier materials (thick, medium, ultrathick) get more distortion.
- * - `chrome` refines for window-chrome use (subtler distortion).
- * - Ordering (lightest to heaviest): ultrathin, thin, regular, thick/chrome, medium, ultrathick.
- *
- * Multipliers are pure scalars and carry no ADR-0003 unit obligation.
- */
-const MATERIAL_MULTIPLIERS: Record<GlassMaterial, { readonly freq: number; readonly scale: number }> = {
-  ultrathin: { freq: 0.8, scale: 0.5 },
-  thin: { freq: 0.9, scale: 0.75 },
-  regular: { freq: 1.0, scale: 1.0 },
-  thick: { freq: 1.2, scale: 1.45 },
-  chrome: { freq: 0.85, scale: 0.65 },
-  medium: { freq: 1.1, scale: 1.2 },
-  ultrathick: { freq: 1.35, scale: 1.7 },
-}
 
 // `EngineTokens` is sourced from the generated module so the JSON sources at
 // packages/@liquidify/tokens/src/raw/<platform>/glass-engine.json stay the
@@ -85,14 +49,13 @@ const MATERIAL_MULTIPLIERS: Record<GlassMaterial, { readonly freq: number; reado
 // interface and the per-platform constants, gated by the
 // `glass_engine_generated_fresh` pre-commit checker.
 //
-// L1 only consumes the refraction-filter attrs. The L2/L3 fidelity keys
-// (`saturate`, `specularIntensity`, `lightX`, `lightY`, LQ-502) also live on
-// `GlassEngineTokens` but are read as CSS vars by those layers, never inlined
-// on the SVG filter — so narrow to the refraction subset here.
-type EngineTokens = Pick<
-  GlassEngineTokens,
-  "baseFrequency" | "numOctaves" | "displacementScale" | "edgeAttenuationRadius"
->
+// L1 consumes only the two refraction attrs the structured lens needs
+// (LQ-509): `displacementScale` (warp strength) and `edgeAttenuationRadius`
+// (the undistorted-centre radius — where the lens ramp begins bowing toward
+// the rim). The L2/L3 fidelity keys (`saturate`, `specularIntensity`, `lightX`,
+// `lightY`) are read as CSS vars by those layers, never inlined on the SVG
+// filter — so narrow to the displacement subset here.
+type EngineTokens = Pick<GlassEngineTokens, "displacementScale" | "edgeAttenuationRadius">
 const DEFAULT_TOKENS: EngineTokens = DEFAULT_ENGINE_TOKENS
 
 function readNumeric(cs: CSSStyleDeclaration, prop: string, fallback: number): number {
@@ -106,8 +69,6 @@ function readEngineTokens(): EngineTokens {
   /* v8 ignore next */ if (typeof document === "undefined") return DEFAULT_TOKENS
   const cs = getComputedStyle(document.documentElement)
   return {
-    baseFrequency: readNumeric(cs, "--lq-glass-engine-base-frequency", DEFAULT_TOKENS.baseFrequency),
-    numOctaves: readNumeric(cs, "--lq-glass-engine-num-octaves", DEFAULT_TOKENS.numOctaves),
     displacementScale: readNumeric(cs, "--lq-glass-engine-displacement-scale", DEFAULT_TOKENS.displacementScale),
     edgeAttenuationRadius: readNumeric(
       cs,
@@ -143,15 +104,64 @@ function edgeMaskDataUri(attenuation: number): string {
 }
 
 /**
+ * Inline data-URI SVG holding a **structured displacement map** for the lens
+ * warp (LQ-509). Two screen-blended ramps encode the lens surface normal: the
+ * red channel ramps left→right and the green channel top→bottom, so
+ * `feDisplacementMap` (xChannelSelector="R", yChannelSelector="G") pushes
+ * backdrop pixels *outward* near the rim — straight lines bow like light
+ * through real glass, instead of the random "dissolve" the old `feTurbulence`
+ * fractalNoise produced.
+ *
+ * Each ramp holds a flat mid-channel plateau across the centre so the middle
+ * of the surface stays undistorted; the plateau half-width is the
+ * `attenuation` (edge-attenuation radius) token, concentrating the bow in the
+ * outer band. Mid-channel 0.5 maps to zero displacement
+ * (`displacement = scale × (channel − 0.5)`); the dark/bright extremes at the
+ * edges push in opposite directions.
+ *
+ * Authored in the unit square (`viewBox='0 0 1 1'`) with
+ * `preserveAspectRatio='none'` so it stretches to any filter region. Channel
+ * values are expressed with CSS colour *keywords* only — `black` (0), `maroon`
+ * / `green` (mid 128), `red` / `lime` (255) — so no raw colour literal enters
+ * package source (ADR-0003). The green ramp is screen-blended over the red so
+ * the two single-channel ramps combine into one R+G map without interfering.
+ */
+function lensMapDataUri(attenuation: number): string {
+  const half = Math.max(0, Math.min(1, attenuation)) / 2
+  const lo = 0.5 - half
+  const hi = 0.5 + half
+  const svg =
+    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1' preserveAspectRatio='none'>" +
+    "<defs>" +
+    "<linearGradient id='rx' x1='0' y1='0' x2='1' y2='0'>" +
+    "<stop offset='0' stop-color='black'/>" +
+    `<stop offset='${lo}' stop-color='maroon'/>` +
+    `<stop offset='${hi}' stop-color='maroon'/>` +
+    "<stop offset='1' stop-color='red'/>" +
+    "</linearGradient>" +
+    "<linearGradient id='ry' x1='0' y1='0' x2='0' y2='1'>" +
+    "<stop offset='0' stop-color='black'/>" +
+    `<stop offset='${lo}' stop-color='green'/>` +
+    `<stop offset='${hi}' stop-color='green'/>` +
+    "<stop offset='1' stop-color='lime'/>" +
+    "</linearGradient>" +
+    "</defs>" +
+    "<rect width='1' height='1' fill='url(#rx)'/>" +
+    "<rect width='1' height='1' fill='url(#ry)' style='mix-blend-mode:screen'/>" +
+    "</svg>"
+  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`
+}
+
+/**
  * L1 — optical refraction. The deepest layer: warps the backdrop through an
- * SVG `feTurbulence` → `feDisplacementMap` chain so straight edges behind the
- * glass bend like light through a lens. This module owns the filter
- * primitives; `GlassRoot` injects them once into a hidden `<svg>`, and the
- * surface references the result by id via `data-glass-material` /
- * `data-glass-perf` selectors in `glass.css`.
+ * SVG structured-lens `feImage` → `feDisplacementMap` chain (LQ-509) so
+ * straight edges behind the glass bow like light through a lens. This module
+ * owns the filter primitives; `GlassRoot` injects them once into a hidden
+ * `<svg>`, and the surface references the result by id via
+ * `data-glass-material` / `data-glass-perf` selectors in `glass.css`.
  *
  * @see §04 — L1 is SSR-safe; the filter graph is static markup, not WebGL
- * @see ADR-0006 — Engine fidelity (six material × perf filters, edge lensing)
+ * @see ADR-0006 — Engine fidelity (6 material × perf filters, edge lensing)
  */
 export const l1Refraction: GlassLayer = {
   id: "l1-svg-filter",
@@ -160,9 +170,10 @@ export const l1Refraction: GlassLayer = {
   ssrSafe: true,
   vars(): LayerStyle {
     // CSS owns the per-surface filter selection (data-glass-material /
-    // data-glass-perf → --lq-glass-filter). Keep the legacy fallback so
-    // ADR-0004's "every var has a glass.css fallback" invariant holds.
-    return { "--lq-glass-filter": `url(#${L1_FILTER_ID})` }
+    // data-glass-perf → --lq-glass-filter). Emit the default (regular × low)
+    // filter id as the fallback so ADR-0004's "every var has a glass.css
+    // fallback" invariant holds.
+    return { "--lq-glass-filter": `url(#${filterIdFor("regular", "low")})` }
   },
 }
 
@@ -170,31 +181,25 @@ interface SingleFilterProps {
   readonly material: GlassMaterial
   readonly perf: GlassPerf
   readonly tokens: EngineTokens
+  readonly lensMapUri: string
   readonly edgeMaskUri: string
 }
 
-function SingleFilter({ material, perf, tokens, edgeMaskUri }: SingleFilterProps): ReactElement {
-  const mul = MATERIAL_MULTIPLIERS[material]
-  const baseFrequency = Math.max(0.0001, tokens.baseFrequency * mul.freq)
-  // perf=low clamps to 1 (cheapest single-octave noise); perf=high uses the
-  // full platform token (typically 2).
-  const numOctaves = perf === "low" ? 1 : Math.max(1, Math.round(tokens.numOctaves))
-  const scale = Math.max(0, tokens.displacementScale * mul.scale)
+function SingleFilter({ material, perf, tokens, lensMapUri, edgeMaskUri }: SingleFilterProps): ReactElement {
+  const scale = Math.max(0, tokens.displacementScale)
   const id = filterIdFor(material, perf)
   if (perf === "low") {
-    // Minimal chain: turbulence → displacement. No edge mask. The
-    // displacement output is the filter's final result.
+    // Full-frame displacement: structured lens map → displacement, no edge mask.
+    // The narrow-plateau lens map concentrates the bow in the outer band, so the
+    // cheap path still reads as edge lensing. Identical for every material —
+    // distortion is a single source of truth (LQ-523). The frost (blur+saturate)
+    // is CSS on the base, not in the filter.
     return (
       <filter id={id} colorInterpolationFilters="sRGB">
-        <feTurbulence
-          type="fractalNoise"
-          baseFrequency={baseFrequency}
-          numOctaves={numOctaves}
-          result="lq-glass-noise"
-        />
+        <feImage href={lensMapUri} preserveAspectRatio="none" result="lq-glass-lens" />
         <feDisplacementMap
           in="SourceGraphic"
-          in2="lq-glass-noise"
+          in2="lq-glass-lens"
           scale={scale}
           xChannelSelector="R"
           yChannelSelector="G"
@@ -217,16 +222,20 @@ function SingleFilter({ material, perf, tokens, edgeMaskUri }: SingleFilterProps
   // swap without re-checking the LQ-424 refraction lab snapshots against the
   // SwiftUI reference.
   //
+  // The frost (blur+saturate) is CSS on the base, and the edge highlight is a
+  // CSS ::after corner light (LQ-524) — neither lives in this filter, so the
+  // graph is lens + additive edge halo only.
+  //
   // Chromatic-aberration stub (LQ-426): the per-channel feColorMatrix +
   // split feDisplacementMap subgraph will land between feDisplacementMap and
   // feComposite, gated by `data-chromatic`. LQ-425 deliberately ships the
   // -high filter without those primitives so the visual delta is contained.
   return (
     <filter id={id} colorInterpolationFilters="sRGB">
-      <feTurbulence type="fractalNoise" baseFrequency={baseFrequency} numOctaves={numOctaves} result="lq-glass-noise" />
+      <feImage href={lensMapUri} preserveAspectRatio="none" result="lq-glass-lens" />
       <feDisplacementMap
         in="SourceGraphic"
-        in2="lq-glass-noise"
+        in2="lq-glass-lens"
         scale={scale}
         xChannelSelector="R"
         yChannelSelector="G"
@@ -269,16 +278,24 @@ export function GlassRefractionFilter(): ReactElement {
     })
     return () => observer.disconnect()
   }, [])
-  // edgeMaskDataUri only depends on the attenuation radius; memoize so the
-  // same SVG string and data URI are reused across all 14 SingleFilter renders
-  // and only rebuild when the token actually changes.
+  // Lens map + edge mask depend only on the edge-attenuation token and are
+  // shared by every filter — distortion is a single source of truth (LQ-523), so
+  // the same lens map feeds all materials; only `perf` selects the graph (low =
+  // full-frame, high = rim-halo edge mask).
+  const lensMapUri = useMemo(() => lensMapDataUri(tokens.edgeAttenuationRadius), [tokens.edgeAttenuationRadius])
   const edgeMaskUri = useMemo(() => edgeMaskDataUri(tokens.edgeAttenuationRadius), [tokens.edgeAttenuationRadius])
   return (
     <>
       {GLASS_MATERIALS.flatMap((material) =>
         GLASS_PERF_MODES.map((perf) => (
           <Fragment key={`${material}-${perf}`}>
-            <SingleFilter material={material} perf={perf} tokens={tokens} edgeMaskUri={edgeMaskUri} />
+            <SingleFilter
+              material={material}
+              perf={perf}
+              tokens={tokens}
+              lensMapUri={lensMapUri}
+              edgeMaskUri={edgeMaskUri}
+            />
           </Fragment>
         )),
       )}

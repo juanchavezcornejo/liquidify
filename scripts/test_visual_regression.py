@@ -6,8 +6,8 @@ from pathlib import Path
 import pytest
 
 from scripts.checks.visual_regression import (
-    BASELINE_CELLS,
     COMPONENT_ROOT,
+    SCREENSHOT_ROOT,
     VisualRegression,
 )
 from scripts.lib.report import CheckReport
@@ -20,10 +20,13 @@ def _make_component(comp_root, name, *, screenshots=False, files=None):
         for f in files:
             (comp_dir / f).write_text("")
     if screenshots:
-        ss_dir = comp_dir / "__screenshots__"
-        ss_dir.mkdir(parents=True, exist_ok=True)
-        for platform, viewport in BASELINE_CELLS:
-            (ss_dir / f"{platform}-{viewport}.png").write_text("FAKE")
+        # Baselines live under tests/__screenshots__, keyed by spec path
+        # (playwright.config snapshotPathTemplate) — not co-located with the
+        # component. comp_root.parents[4] is the repo root in the tmp tree.
+        repo_root = comp_root.parents[4]
+        baseline_dir = repo_root / SCREENSHOT_ROOT / COMPONENT_ROOT / name / f"{name}.e2e.spec.ts"
+        baseline_dir.mkdir(parents=True, exist_ok=True)
+        (baseline_dir / f"{name}-default-md.png").write_text("FAKE")
     return comp_dir
 
 
@@ -31,12 +34,9 @@ class TestConstants:
     def test_component_root_is_correct_path(self):
         assert COMPONENT_ROOT == "packages/@liquidify/react/src/components"
 
-    def test_baseline_cells_count(self):
-        assert len(BASELINE_CELLS) == 3
-
-    def test_baseline_cells_canonical_set(self):
-        expected = {("ios", "iphone-pro"), ("ipados", "13"), ("macos", "14")}
-        assert set(BASELINE_CELLS) == expected
+    def test_screenshot_root_matches_playwright_template(self):
+        # Must match the snapshotPathTemplate root in playwright.config.ts.
+        assert SCREENSHOT_ROOT == "tests/__screenshots__"
 
 
 class TestStages:
@@ -64,7 +64,8 @@ class TestNoChanges:
 
 
 class TestChangedComponentsNoBaselines:
-    def test_changed_component_without_baselines_passes_with_info(self, monkeypatch, tmp_path):
+    def test_changed_component_without_baselines_errors(self, monkeypatch, tmp_path):
+        # Hard gate: a changed component with no committed baseline must fail.
         comp_root = tmp_path / COMPONENT_ROOT
         _make_component(comp_root, "Button", files=["spec.md", "Button.tsx"])
         monkeypatch.chdir(tmp_path)
@@ -74,10 +75,10 @@ class TestChangedComponentsNoBaselines:
         ]
         checker = VisualRegression(changed_files=changed, stage="pre-push")
         report = checker.run()
-        assert report.passed
-        assert any("WS4" in f.message for f in report.findings)
+        assert not report.passed
+        assert any("Button" in f.message for f in report.findings)
 
-    def test_multiple_changed_components_no_baselines(self, monkeypatch, tmp_path):
+    def test_multiple_changed_components_no_baselines_all_error(self, monkeypatch, tmp_path):
         comp_root = tmp_path / COMPONENT_ROOT
         _make_component(comp_root, "Button", files=["Button.tsx"])
         _make_component(comp_root, "Toggle", files=["Toggle.tsx"])
@@ -89,7 +90,9 @@ class TestChangedComponentsNoBaselines:
         ]
         checker = VisualRegression(changed_files=changed, stage="pre-push")
         report = checker.run()
-        assert report.passed
+        assert not report.passed
+        # One missing-baseline error per changed component.
+        assert len(report.findings) == 2
 
 
 class TestChangedComponentsWithBaselines:
@@ -109,16 +112,16 @@ class TestChangedComponentsWithBaselines:
         checker = VisualRegression(changed_files=[], stage="pre-push")
         assert not checker._has_baselines(comp_root / "Empty")
 
-    def test_no_baselines_when_dir_empty(self, monkeypatch, tmp_path):
+    def test_no_baselines_when_root_has_no_png_for_component(self, monkeypatch, tmp_path):
+        # The screenshot root exists (another component has baselines) but the
+        # target component has no PNG of its own — must read as no-baseline.
         comp_root = tmp_path / COMPONENT_ROOT
-        comp_dir = comp_root / "Lonely"
-        comp_dir.mkdir(parents=True)
-        ss_dir = comp_dir / "__screenshots__"
-        ss_dir.mkdir()
+        _make_component(comp_root, "Button", screenshots=True, files=["Button.tsx"])
+        _make_component(comp_root, "Lonely", files=["Lonely.tsx"])
         monkeypatch.chdir(tmp_path)
 
         checker = VisualRegression(changed_files=[], stage="pre-push")
-        assert not checker._has_baselines(comp_dir)
+        assert not checker._has_baselines(comp_root / "Lonely")
 
 
 class TestFindChangedComponents:
@@ -178,7 +181,9 @@ class TestPlaywrightInvocation:
         assert cmd[5] == "--grep"
         assert cmd[6] == "@visual"
         assert cmd[7] == "--reporter=json"
-        assert str(comp_root / "Button/Button.e2e.spec.ts") in cmd
+        # The component dir is passed as a path filter so all its e2e specs are
+        # eligible; --grep @visual narrows to the screenshot baselines.
+        assert str(comp_root / "Button") in cmd
 
     def test_multiple_components_all_in_cmd(self, monkeypatch, tmp_path):
         comp_root = tmp_path / COMPONENT_ROOT
@@ -189,8 +194,8 @@ class TestPlaywrightInvocation:
         checker = VisualRegression(changed_files=[], stage="pre-push")
         components = [comp_root / "Button", comp_root / "Toggle"]
         cmd = checker._build_playwright_cmd(components)
-        assert str(comp_root / "Button/Button.e2e.spec.ts") in cmd
-        assert str(comp_root / "Toggle/Toggle.e2e.spec.ts") in cmd
+        assert str(comp_root / "Button") in cmd
+        assert str(comp_root / "Toggle") in cmd
 
 
 class TestJsonParsing:

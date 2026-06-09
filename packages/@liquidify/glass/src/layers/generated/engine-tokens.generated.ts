@@ -5,50 +5,50 @@
 
 /** Numeric attrs the L1 SVG refraction filter inlines per surface. */
 export interface GlassEngineTokens {
-  readonly baseFrequency: number
-  readonly numOctaves: number
   readonly displacementScale: number
   readonly edgeAttenuationRadius: number
   readonly saturate: number
   readonly specularIntensity: number
   readonly lightX: number
   readonly lightY: number
+  readonly chromaticOffset: number
+  readonly fresnelPower: number
 }
 
 /** Engine tokens for the macos platform (mirrors raw/macos/glass-engine.json). */
 export const MACOS_ENGINE_TOKENS: GlassEngineTokens = {
-  baseFrequency: 0.008,
-  numOctaves: 2,
   displacementScale: 20,
   edgeAttenuationRadius: 0.4,
-  saturate: 1.8,
+  saturate: 1,
   specularIntensity: 0.6,
   lightX: 0,
   lightY: 0,
+  chromaticOffset: 0.001,
+  fresnelPower: 3,
 } as const
 
 /** Engine tokens for the ios platform (mirrors raw/ios/glass-engine.json). */
 export const IOS_ENGINE_TOKENS: GlassEngineTokens = {
-  baseFrequency: 0.01,
-  numOctaves: 2,
-  displacementScale: 32,
-  edgeAttenuationRadius: 0.5,
-  saturate: 2,
+  displacementScale: 44,
+  edgeAttenuationRadius: 0.7,
+  saturate: 1.15,
   specularIntensity: 0.9,
   lightX: 0,
   lightY: 0,
+  chromaticOffset: 0.0015,
+  fresnelPower: 6,
 } as const
 
 /** Engine tokens for the ipados platform (mirrors raw/ipados/glass-engine.json). */
 export const IPADOS_ENGINE_TOKENS: GlassEngineTokens = {
-  baseFrequency: 0.009,
-  numOctaves: 2,
   displacementScale: 26,
   edgeAttenuationRadius: 0.45,
-  saturate: 1.9,
+  saturate: 1.08,
   specularIntensity: 0.75,
   lightX: 0,
   lightY: 0,
+  chromaticOffset: 0.00125,
+  fresnelPower: 3.5,
 } as const
 
 /** Lookup table keyed by `<html data-platform>`. */

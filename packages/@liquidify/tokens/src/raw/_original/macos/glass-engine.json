@@ -1,0 +1,21 @@
+{
+  "glass-engine": {
+    "$description": "L1 SVG refraction filter parameters. Unitless; SVG filter primitives take no CSS length, so values carry no ADR-0003 unit obligation. Per-platform; material × perf modulation happens in the L1 filter component via fixed multipliers documented in ADR-0006. macOS values are tuned for the chrome-leaning, subtler look HIG documents on the desktop platform.",
+    "base-frequency": {
+      "$value": 0.008,
+      "$description": "feTurbulence baseFrequency — spatial frequency of the noise pattern. Lower = larger swirls. macOS baseline (heuristic: matches pre-LQ-425 hard-coded value)."
+    },
+    "num-octaves": {
+      "$value": 2,
+      "$description": "feTurbulence numOctaves — noise detail depth. perf='low' clamps to 1 at runtime."
+    },
+    "displacement-scale": {
+      "$value": 20,
+      "$description": "feDisplacementMap scale in user-space units. macOS subtler than iOS / iPadOS (heuristic: chrome-leaning per HIG)."
+    },
+    "edge-attenuation-radius": {
+      "$value": 0.4,
+      "$description": "Fraction of the surface's half-extent at which edge-lensing taper begins. Larger = wider transparent center, refraction concentrated at rim."
+    }
+  }
+}

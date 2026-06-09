@@ -14,6 +14,7 @@
  * minimum surface needed to grade glass tint against both modes in a
  * single screenshot baseline.
  */
+import { GlassRoot } from "@liquidify/glass"
 import type { Decorator } from "@storybook/react"
 import { type CSSProperties, type ReactElement, type ReactNode, useEffect, useMemo } from "react"
 import { LAB_BACKGROUND_COMPONENTS, type LabBackgroundToolbarValue } from "./backgrounds"
@@ -72,9 +73,9 @@ interface PaneProps {
 
 const BackgroundLayer = ({ background }: { background: LabBackgroundToolbarValue }): ReactElement | null => {
   // Memo prevents the background subtree from rerendering on story-arg
-  // changes; the wrapper key is stable per toolbar selection.
+  // changes; the wrapper key is stable per toolbar selection. `none` is now a
+  // real component (the plain system backdrop), not a paint-nothing sentinel.
   return useMemo(() => {
-    if (background === "none") return null
     const Component = LAB_BACKGROUND_COMPONENTS[background]
     return <Component />
   }, [background])
@@ -97,6 +98,21 @@ export const labDecorator: Decorator = (Story, context) => {
   const background = globals.labBackground ?? "checker"
   const motion = globals.labMotion ?? "static"
   const layout = globals.labLayout ?? "solo"
+
+  // A story can opt out of the decorator-painted background when it owns its own
+  // backdrop (LQ-515 — the Panels page renders the toolbar background *inside* its
+  // phone frame via GlassPanelStack; a second full-bleed copy here would
+  // double-paint and fight the frame). Such stories still drive their in-frame bg
+  // from the same `labBackground` toolbar global.
+  if (context.parameters?.labOwnsBackground === true) {
+    return (
+      <div data-lab-layout="solo" style={FULL_BLEED}>
+        <div style={STORY_BLEED}>
+          <Story />
+        </div>
+      </div>
+    )
+  }
 
   if (layout === "split") {
     return (
@@ -127,9 +143,17 @@ export const labDecorator: Decorator = (Story, context) => {
  * swap repaints refraction without remounting stories.
  */
 export const labPlatformDecorator: Decorator = (Story, context) => {
+  // A story can own `<html data-platform>` itself (the Panels page stamps it from
+  // its `platform` query param via GlassPanelStack so the deterministic e2e can
+  // sweep platforms). When it does, this decorator must NOT stamp — its toolbar
+  // default (macOS) would race and overwrite the per-cell platform, silently
+  // rendering every platform cell as macOS (LQ-517). The effect still runs
+  // (hook order stays stable) but no-ops, leaving GlassPanelStack's stamp.
+  const owns = context.parameters?.labOwnsPlatform === true
   const globals = (context.globals ?? {}) as LabGlobals
   const platform = globals.labPlatform ?? "macos"
   useEffect(() => {
+    if (owns) return
     if (typeof document === "undefined") return
     const root = document.documentElement
     const previous = root.getAttribute("data-platform")
@@ -141,9 +165,24 @@ export const labPlatformDecorator: Decorator = (Story, context) => {
         root.setAttribute("data-platform", previous)
       }
     }
-  }, [platform])
+  }, [platform, owns])
   return <Story />
 }
+
+/**
+ * LQ-509 — mount the glass engine once for the whole iframe. `GlassRoot`
+ * injects the 6 material × perf SVG refraction filters into a hidden host;
+ * without it every surface's `.lq-glass::before` references a `url(#…)` filter
+ * that does not exist, so the lens layer renders nothing. Placed outermost
+ * (first in the `decorators` array) so a single host serves every story —
+ * including both panes of the split light/dark layout. `perf="high"` matches
+ * the Refraction Lab default and opts surfaces into the edge-lensing subgraph.
+ */
+export const glassRootDecorator: Decorator = (Story) => (
+  <GlassRoot perf="high">
+    <Story />
+  </GlassRoot>
+)
 
 export const labGlobalTypes = {
   labPlatform: {
@@ -170,6 +209,7 @@ export const labGlobalTypes = {
         { value: "none", title: "None" },
         { value: "checker", title: "Checker" },
         { value: "stripes", title: "Stripes" },
+        { value: "diagonal", title: "Diagonal" },
         { value: "photo", title: "Photo" },
         { value: "gradient", title: "Gradient" },
         { value: "text", title: "Text" },

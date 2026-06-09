@@ -1,16 +1,34 @@
 """Visual regression checker for pre-push hook — LQ-231.
 
-Detects changed components, checks for visual baselines, runs Playwright
-visual regression tests, and enforces pixel-diff thresholds.
+Detects changed components, checks for visual baselines, runs the Playwright
+`@visual`-tagged screenshot specs, and enforces pixel-diff thresholds.
 
-Baseline layout per bible S12.5 matrix:
-packages/@liquidify/react/src/components/<name>/__screenshots__/<platform>-<viewport>.png
-where (platform, viewport) in {(ios, iphone-pro), (ipados, 13), (macos, 14)}.
+Baseline layout (playwright.config `snapshotPathTemplate`):
+tests/__screenshots__/<spec-path>/<arg>.png
+e.g. tests/__screenshots__/packages/@liquidify/react/src/components/button/\
+button.e2e.spec.ts/button-default-sm.png. This is the layout that actually
+ships; the earlier per-component `__screenshots__/<platform>-<viewport>.png`
+S12.5 sketch never materialised. The two were reconciled onto the live template
+when the gate was revived (visual-fidelity lifecycle plan, step 2).
+
+Selection: the `visual` Playwright project (playwright.config) runs every
+`*.e2e.spec.ts` under a changed component dir, filtered to `--grep @visual` so
+only the `toHaveScreenshot` baselines run — the activation/a11y/WAAPI tests are
+left to the full `pnpm e2e` pass.
 
 Thresholds (Playwright toMatchSnapshot opts):
 maxDiffPixelRatio <= 0.002 AND maxDiffPixels <= 50.
 
-Activation: until WS4 lands baselines, missing-baseline components exit 0.
+Activation: hard — a changed component with no committed visual baseline is an
+error. A new component lands its reviewed baseline as part of the change
+(TDD-style visual acceptance); generate with
+`playwright test --project=visual <comp> --update-snapshots`.
+
+Scope note: this gate is component-centric (it triggers on changed dirs under
+COMPONENT_ROOT). A glass-engine-only change (packages/@liquidify/glass/**) is
+covered by the Tier-1 vitest goldens and the Tier-2 per-axis engine specs, not
+by this component sweep.
+
 Exit: regression beyond threshold blocks push, printing diff PNG path.
 """
 
@@ -23,11 +41,8 @@ from scripts.lib.report import CheckReport
 
 COMPONENT_ROOT = "packages/@liquidify/react/src/components"
 
-BASELINE_CELLS = [
-    ("ios", "iphone-pro"),
-    ("ipados", "13"),
-    ("macos", "14"),
-]
+# Baselines live under this root, keyed by spec path (snapshotPathTemplate).
+SCREENSHOT_ROOT = "tests/__screenshots__"
 
 PLAYWRIGHT_TIMEOUT = 300
 
@@ -51,14 +66,22 @@ class VisualRegression(Checker):
         if not changed:
             return report
 
+        # Hard gate: a changed component must carry a committed visual baseline.
+        # Missing baselines are an error, not a skip — generate them with
+        # `playwright test --project=visual <comp> --update-snapshots` and review
+        # the PNGs before push.
         with_baselines = [c for c in changed if self._has_baselines(c)]
+        for comp in changed:
+            if comp not in with_baselines:
+                report.add(
+                    self.name,
+                    f"No visual baseline for changed component '{comp.name}' -- add one "
+                    "(playwright --update-snapshots) and commit it before push",
+                    file=str(comp),
+                    severity="error",
+                )
 
         if not with_baselines:
-            report.add(
-                self.name,
-                "No visual baselines for changed components (WS4 pending) -- skipping",
-                severity="info",
-            )
             return report
 
         exit_code, stdout, stderr = self._run_playwright(cwd, with_baselines)
@@ -96,16 +119,23 @@ class VisualRegression(Checker):
         return sorted(found)
 
     def _has_baselines(self, comp_dir: Path) -> bool:
-        screenshots = comp_dir / "__screenshots__"
-        if not screenshots.is_dir():
+        # Baselines are keyed by spec path under tests/__screenshots__, not
+        # co-located with the component. A component has a baseline if any PNG
+        # under that root sits inside this component's slice of the tree.
+        root = Path.cwd() / SCREENSHOT_ROOT
+        if not root.is_dir():
             return False
-        return any(screenshots.iterdir())
+        needle = f"/components/{comp_dir.name}/"
+        return any(needle in str(p) for p in root.rglob("*.png"))
 
     def _build_playwright_cmd(self, components: list[Path]) -> list[str]:
         cmd = ["pnpm", "-w", "playwright", "test"] + PLAYWRIGHT_ARGS
+        # Pass the component directory as a path filter so *every* e2e spec in
+        # it is eligible (a component may keep its composite, refraction, and
+        # contract specs in separate files); `--grep @visual` then narrows to
+        # the screenshot baselines.
         for comp in components:
-            test_file = comp / f"{comp.name}.e2e.spec.ts"
-            cmd.append(str(test_file))
+            cmd.append(str(comp))
         return cmd
 
     def _run_playwright(
