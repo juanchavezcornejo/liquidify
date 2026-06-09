@@ -1,5 +1,5 @@
 § How the bible is organised 
-## Twenty-three sections.
+## Twenty-four sections.
 The canonical reference for the project, one section per file. Front matter sets orientation; the architecture, repository, pipeline, and operations sections define the build; the reference sections record scope, risks, and decisions. Sections with an ADR badge are governed by a locked decision in `docs/adr/`. 
 Front matter
 [ §01  Masthead & orientation Version stamps, audience, the locked decisions, and the three-source-of-truth rule. ](<s01-masthead.md>) [ §02  The four pillars Pillar 2 ("CLAUDE.md is intent, hooks are enforcement") · agent-agnostic git-hook enforcement. ](<s02-pillars.md>) [ §03  Naming & identity The `@liquidify/react` scope and the trademark-risk rationale. ](<s03-naming.md>)
@@ -15,6 +15,8 @@ Roadmap & records
 [ §17  Roadmap & sprints Sprint sequencing and budgets; active sprint state lives in Notion (see §15). ](<s17-roadmap.md>) [ §18  Risk register Risks with triggers, mitigations, and owners. ](<s18-risk-register.md>) [ §19  Open decisions / ADRs ADR-0001/0002/0003 locked. Bible-internal placeholders at 0004+. ](<s19-adrs.md>)
 Reference
 [ §20  Out of scope Web Components, CI/CD, telemetry, marketing — deferred. ](<s20-out-of-scope.md>) [ §21  Bootstrap checklist Milestones aligned to the five workstreams: foundation, hook stack, tokens, glass engine + Button, agent wiring. ](<s21-bootstrap.md>) [ §22  Amendment protocol How locked decisions are overridden via ADR. ](<s22-amendment.md>) [ §23  Glossary & cross-reference Terms: LQ-XXX, hook stages, ADR-0001/0002/0003, plus the core vocabulary. ](<s23-glossary.md>)
+Era two
+[ §24  Liquid Glass component library The v2 charter. CSS/SVG-only engine (no capture, WebGL dropped), the `<Theme>` · `<Material>` · `<Backdrop>` API, the `frosted · regular · clear` scale, accessibility + performance contracts, component strategy, and the P0–P4 roadmap. Supersedes parts of §04/§05/§06 via §22. ](<s24-glass-component-library.md>)
 ¶The three durable sources of truth 
 ## Code · Notion · ADRs.
 Every fact about the project lives in exactly one of three places. If it lives in two, they will drift, and reconciliation costs more than the duplication saved. 
