@@ -59,6 +59,8 @@ export {
 } from "./layers"
 export type { MaterialContextValue, MaterialProps } from "./Material"
 export { Material, useMaterialContext } from "./Material"
+export type { GovernorSignals, RenderMode } from "./perf-governor"
+export { RENDER_LADDER, readGovernorSignals, resolveRenderMode } from "./perf-governor"
 export type { GlassLayer, LayerStyle } from "./types"
 export type { GlassSurfaceProps, UseGlassOptions, UseGlassResult } from "./useGlass"
 export { useGlass } from "./useGlass"
