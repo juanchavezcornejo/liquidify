@@ -20,7 +20,7 @@ import { expect, test } from "@playwright/test"
 
 const STORY_ID = "lab-glassisolation--default"
 
-type Material = "regular" | "interactive" | "clear"
+type Material = "frosted" | "regular" | "clear"
 type Isolate = "composite" | "refraction" | "frost" | "tintRim"
 
 interface Cell {
@@ -35,7 +35,7 @@ interface Cell {
  * every isolate × a light/mid/heavy material at the single iOS baseline.
  */
 const ISOLATES: readonly Isolate[] = ["composite", "refraction", "frost", "tintRim"]
-const MATERIALS: readonly Material[] = ["regular", "interactive", "clear"]
+const MATERIALS: readonly Material[] = ["frosted", "regular", "clear"]
 
 const CELLS: readonly Cell[] = ISOLATES.flatMap((isolate) =>
   MATERIALS.map((material): Cell => ({ isolate, material, perf: "high" })),

@@ -1,9 +1,9 @@
 /**
  * GlassPanelStack — the chrome-free six-panel glass surface (LQ-514).
  *
- * Renders the selected Lab background with the **six Apple panel variants**
- * stacked full-width — the three base materials (`regular`, `interactive`,
- * `clear`) each shown plain and `+ Tint`. This is the pure glass surface, with
+ * Renders the selected Lab background with the **six panel variants**
+ * stacked full-width — the three materials (`frosted`, `regular`, `clear`,
+ * D6/ADR-0012) each shown plain and `+ Tint`. This is the pure glass surface, with
  * NONE of the old iOS screenshot chrome (status-bar clock, header dropdown) the
  * Panels page used to mimic; comparison against the real captures now lives in
  * the Fidelity Board (side-by-side), so the rendered engine surface stays clean.
@@ -17,7 +17,7 @@ import { type CSSProperties, type ReactElement, useRef } from "react"
 import { LAB_BACKGROUND_COMPONENTS, type LabBackgroundKind } from "./backgrounds"
 
 /** A base glass material plus whether the blue accent tint is flooded over it. */
-export type GlassBase = "regular" | "interactive" | "clear"
+export type GlassBase = "frosted" | "regular" | "clear"
 interface PanelVariant {
   /** Stable key + `data-panel` value. */
   readonly key: string
@@ -27,14 +27,14 @@ interface PanelVariant {
 }
 
 /**
- * The six Apple panel variants, in the refs' top-to-bottom order: each of the
- * three base materials plain, then `+ Tint`.
+ * The six panel variants in scale order (accessible → showpiece): each of the
+ * three materials plain, then `+ Tint`.
  */
 const PANELS: readonly PanelVariant[] = [
+  { key: "frosted", base: "frosted", tinted: false, label: "Frosted" },
+  { key: "frosted-tinted", base: "frosted", tinted: true, label: "Frosted + Tint" },
   { key: "regular", base: "regular", tinted: false, label: "Regular" },
   { key: "regular-tinted", base: "regular", tinted: true, label: "Regular + Tint" },
-  { key: "interactive", base: "interactive", tinted: false, label: "Regular + Interactive" },
-  { key: "interactive-tinted", base: "interactive", tinted: true, label: "Regular + Interactive + Tint" },
   { key: "clear", base: "clear", tinted: false, label: "Clear" },
   { key: "clear-tinted", base: "clear", tinted: true, label: "Clear + Tint" },
 ]

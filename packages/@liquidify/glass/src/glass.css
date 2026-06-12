@@ -122,11 +122,11 @@
 .lq-glass[data-glass-material="regular"][data-glass-perf="high"] {
   --lq-glass-filter: url(#lq-glass-refraction-regular-high);
 }
-.lq-glass[data-glass-material="interactive"][data-glass-perf="low"] {
-  --lq-glass-filter: url(#lq-glass-refraction-interactive-low);
+.lq-glass[data-glass-material="frosted"][data-glass-perf="low"] {
+  --lq-glass-filter: url(#lq-glass-refraction-frosted-low);
 }
-.lq-glass[data-glass-material="interactive"][data-glass-perf="high"] {
-  --lq-glass-filter: url(#lq-glass-refraction-interactive-high);
+.lq-glass[data-glass-material="frosted"][data-glass-perf="high"] {
+  --lq-glass-filter: url(#lq-glass-refraction-frosted-high);
 }
 .lq-glass[data-glass-material="clear"][data-glass-perf="low"] {
   --lq-glass-filter: url(#lq-glass-refraction-clear-low);
@@ -152,16 +152,15 @@
   overflow: hidden;
 }
 
-/* Reduce Transparency (accessibility): drop the blur and the refraction warp
-   that depend on a translucent backdrop. The glass tints are translucent
-   (α 0.60), so without the backdrop the surface would let content bleed
-   through — swap in the opaque `bg-primary` token so content separation
-   survives. (LQ review #4 — was leaning on a translucent tint here.) */
-@media (prefers-reduced-transparency: reduce) {
+/* Reduce Transparency / more contrast (§24.5, ADR-0012): every surface is
+   demoted to the frosted tier. The generated material CSS swaps the blur/fill
+   tokens to frosted's values; here the refraction url() is dropped (the warp
+   is a transparency effect) while the plain blur stays, so the demotion reads
+   as an intentional heavy frost rather than a dead box. */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   .lq-glass {
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-    background-color: var(--lq-color-bg-primary);
+    backdrop-filter: blur(var(--lq-glass-blur, var(--lq-glass-material-blur)));
+    -webkit-backdrop-filter: blur(var(--lq-glass-blur, var(--lq-glass-material-blur)));
   }
 }
 

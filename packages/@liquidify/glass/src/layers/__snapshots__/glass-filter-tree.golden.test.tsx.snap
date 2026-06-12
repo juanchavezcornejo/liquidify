@@ -4,8 +4,8 @@ exports[`L1 refraction filter tree · Tier-1 golden > pins the displacement scal
 {
   "lq-glass-refraction-clear-high": "44",
   "lq-glass-refraction-clear-low": "44",
-  "lq-glass-refraction-interactive-high": "44",
-  "lq-glass-refraction-interactive-low": "44",
+  "lq-glass-refraction-frosted-high": "44",
+  "lq-glass-refraction-frosted-low": "44",
   "lq-glass-refraction-regular-high": "44",
   "lq-glass-refraction-regular-low": "44",
 }

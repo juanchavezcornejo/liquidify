@@ -96,7 +96,7 @@ describe("LQ-425 · L1 filter engine fidelity", () => {
     for (const perf of GLASS_PERF_MODES) {
       const regular = markupFor("regular", perf)
       expect(regular).not.toBe("")
-      expect(markupFor("interactive", perf)).toBe(regular)
+      expect(markupFor("frosted", perf)).toBe(regular)
       expect(markupFor("clear", perf)).toBe(regular)
     }
   })

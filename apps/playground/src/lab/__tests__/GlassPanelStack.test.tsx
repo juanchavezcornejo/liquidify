@@ -6,7 +6,7 @@ import { GlassPanelStack, type PanelsParams } from "../GlassPanelStack"
 /**
  * GlassPanelStack — the chrome-free six-panel glass surface extracted from the
  * Panels page (LQ-514). It renders the active Lab background plus the six Apple
- * panel variants (Regular/Interactive/Clear ± Tint), with NONE of the old iOS
+ * panel variants (Frosted/Regular/Clear ± Tint), with NONE of the old iOS
  * screenshot chrome (status-bar clock, header dropdown). Both the Panels page and
  * the Fidelity Board render through it.
  */
@@ -28,7 +28,7 @@ describe("GlassPanelStack", () => {
   it("renders the 6 Apple panel variants (3 bases × ± tint)", () => {
     const { container } = renderStack()
     const keys = [...container.querySelectorAll("[data-panel]")].map((el) => el.getAttribute("data-panel"))
-    expect(keys).toEqual(["regular", "regular-tinted", "interactive", "interactive-tinted", "clear", "clear-tinted"])
+    expect(keys).toEqual(["frosted", "frosted-tinted", "regular", "regular-tinted", "clear", "clear-tinted"])
   })
 
   it("marks exactly the tinted variants with data-tinted", () => {
@@ -36,7 +36,7 @@ describe("GlassPanelStack", () => {
     const tinted = [...container.querySelectorAll("[data-panel][data-tinted='true']")].map((el) =>
       el.getAttribute("data-panel"),
     )
-    expect(tinted).toEqual(["regular-tinted", "interactive-tinted", "clear-tinted"])
+    expect(tinted).toEqual(["frosted-tinted", "regular-tinted", "clear-tinted"])
   })
 
   it("stamps the scheme and background on the matrix root", () => {

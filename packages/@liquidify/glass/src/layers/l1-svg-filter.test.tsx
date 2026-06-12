@@ -54,7 +54,7 @@ describe("L1 SVG filter layer", () => {
 })
 
 describe("GlassMaterial base materials (LQ-513)", () => {
-  const ALL_TIERS = ["regular", "interactive", "clear"] as const
+  const ALL_TIERS = ["frosted", "regular", "clear"] as const
 
   it("GLASS_MATERIALS is exactly the 3 Apple base materials", () => {
     expect([...GLASS_MATERIALS]).toEqual([...ALL_TIERS])
@@ -77,7 +77,7 @@ describe("GlassMaterial base materials (LQ-513)", () => {
       container.querySelector(`filter#${filterIdFor(material, "low")} feDisplacementMap`)?.getAttribute("scale")
     const regular = scaleOf("regular")
     expect(regular).not.toBeNull()
-    expect(scaleOf("interactive")).toBe(regular)
+    expect(scaleOf("frosted")).toBe(regular)
     expect(scaleOf("clear")).toBe(regular)
   })
 

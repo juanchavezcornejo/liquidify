@@ -4,15 +4,14 @@ import type { GlassLayer, LayerStyle } from "../types"
 import { DEFAULT_ENGINE_TOKENS, type GlassEngineTokens } from "./generated/engine-tokens.generated"
 
 /**
- * Base material of a glass surface (LQ-513). Apple's actual Liquid Glass has
- * exactly three base materials — `regular`, `interactive`, `clear` — each
- * independently tintable. This replaced the old 7-tier thickness union
- * (ultrathin…ultrathick/chrome), which real iOS captures (__screenshots__/)
- * showed was not how the material is structured. `regular` is the default;
- * `interactive` looks identical when static (its delta is live pointer
- * specular); `clear` is near-frostless with bold edge lensing.
+ * Material of a glass surface — the accessibility-graded clarity scale
+ * (§24.5, D6, ADR-0012): `frosted` (heavy blur, most readable — the
+ * accessible tier), `regular` (default), `clear` (near-frostless showpiece).
+ * Each is independently tintable. The era-one `interactive` value is gone:
+ * its only delta was live pointer specular, now the cross-cutting
+ * surface-light behaviour (§24.10).
  */
-export const GLASS_MATERIALS = ["regular", "interactive", "clear"] as const
+export const GLASS_MATERIALS = ["frosted", "regular", "clear"] as const
 export type GlassMaterial = (typeof GLASS_MATERIALS)[number]
 
 /** Performance budget. `low` is the SSR-safe default; `high` adds edge-lensing. */

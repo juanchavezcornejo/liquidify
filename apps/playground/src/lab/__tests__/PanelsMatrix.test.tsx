@@ -67,7 +67,7 @@ describe("PanelsMatrix", () => {
   it("renders the 6 Apple panel variants (3 bases × ± tint)", () => {
     const { container } = renderMatrix({ params: { ...baseParams } })
     const keys = [...container.querySelectorAll("[data-panel]")].map((el) => el.getAttribute("data-panel"))
-    expect(keys).toEqual(["regular", "regular-tinted", "interactive", "interactive-tinted", "clear", "clear-tinted"])
+    expect(keys).toEqual(["frosted", "frosted-tinted", "regular", "regular-tinted", "clear", "clear-tinted"])
   })
 
   it("marks exactly the tinted variants with data-tinted", () => {
@@ -75,7 +75,7 @@ describe("PanelsMatrix", () => {
     const tinted = [...container.querySelectorAll("[data-panel][data-tinted='true']")].map((el) =>
       el.getAttribute("data-panel"),
     )
-    expect(tinted).toEqual(["regular-tinted", "interactive-tinted", "clear-tinted"])
+    expect(tinted).toEqual(["frosted-tinted", "regular-tinted", "clear-tinted"])
   })
 
   it("reflects the scheme on the iPhone frame", () => {
