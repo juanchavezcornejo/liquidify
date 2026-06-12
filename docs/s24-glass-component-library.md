@@ -43,7 +43,8 @@ runtime CSS-in-JS; framework bindings beyond React (kept *possible*, not *built*
 ### 24.2 Locked decisions and the amendment trail
 
 Decisions taken for era two. Several **supersede** earlier locked items; those require
-an ADR amendment under §22 before the corresponding code lands.
+an ADR amendment under §22 before the change **merges** (the order is reconciled with
+§24.14 below: the gate lands first, the ADR before merge — not before code).
 
 | # | Decision | Supersedes / amends |
 | --- | --- | --- |
@@ -55,10 +56,15 @@ an ADR amendment under §22 before the corresponding code lands.
 | D6 | **`material` scale = `frosted · regular · clear`.** | replaces `regular · interactive · clear` (ADR-0006/0007) |
 | D7 | **Three providers: `<Theme>` · `<Material>` · `<Backdrop>`.** | §05 `PlatformProvider` model re-framed |
 
-> Rule — Amendment before code. D2, D6, and the §05/§06 changes touch *locked* ADRs.
-> Per §22, write the amending ADR (or supersession note) first; the pre-commit stack
-> treats the ADR as the authority, not this chapter. §24 is the narrative; the ADR is
-> the lock.
+> Rule — Amendment before *merge* (after the gate exists). D2, D6, and the §05/§06
+> changes touch *locked* ADRs. This chapter once said "amendment before *code*"; §24.14
+> sets the real order — **enforcement-first**: the deterministic checker lands first, in
+> the same PR as the refactor it guards (checks scan changed files only, so a new ban-check
+> never retroactively reds untouched legacy). The amending ADR (or supersession note) is
+> still authoritative under §22 and must merge **before** the change does — it records the
+> *why* after the gate exists, not before the work starts. So the order is **gate → code →
+> ADR-before-merge**, not ADR-before-code. The pre-commit stack treats the ADR as the
+> authority, not this chapter. §24 is the narrative; the ADR is the lock.
 
 ---
 

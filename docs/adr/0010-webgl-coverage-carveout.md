@@ -1,6 +1,6 @@
 # ADR-0010: WebGL coverage carve-out
 
-**Status:** Accepted
+**Status:** Superseded by ADR-0011 — retired 2026-06-11 · LQ-511
 
 ## Context
 
@@ -63,3 +63,13 @@ calls exclusively, never branching or computation that jsdom can run.
 ## Supersedes
 
 None. Extends ADR-0002 (coverage floors) and ADR-0004 (glass engine styling).
+
+## Retirement — 2026-06-11 · LQ-511 (era two · §24)
+
+WebGL is dropped from the engine (§24 D2; the era-two engine is CSS/SVG-only — ADR-0011).
+With no L4 layer and no `WebGLRenderingContext` anywhere in `packages/*/src/**`, this carve-out
+has nothing left to exempt: the `/* v8 ignore */` GL regions, `layers/l4/**` (`L4Canvas`,
+`shaders.ts`, `fallback.ts`), and the shader-string modules are all deleted by the §24.14 P0 cut.
+The ADR is **retired** — kept append-only for history, superseded by **ADR-0011**
+(css-svg-no-capture). The live guard that no WebGL returns is the `engine_css_svg_only` checker
+(§24.14 P1), not a coverage exclusion.

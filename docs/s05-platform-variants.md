@@ -2,6 +2,8 @@
 ## Platform variants — iOS · iPadOS · macOS.
 Three variants. Selected explicitly by the consumer. Never auto-detected from the user-agent. The platform changes the look-and-feel only — the API surface and prop names are identical across variants. 
 
+> ⚠ Re-framed by §24 (era two) — Era two replaces the single `<PlatformProvider>` with **three orthogonal, nestable providers** — `<Theme>` (scheme) · `<Material>` (glass default + shared filter host) · `<Backdrop>` (perf / volatility scope) — per D7. (`PlatformProvider` is already 0 files in code.) The platform *contract* below — explicit selection, never auto-detected, identical API across variants — still holds; only the provider that carries the scoped default changes. Locked by §22 via **ADR-0013** (provider-surface · new). See §24.4.
+
 ```
 <PlatformProvider platform="macos">
   <App />
