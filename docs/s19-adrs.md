@@ -8,6 +8,8 @@ Three ADRs are locked. The bible-internal placeholder references (ADR-pending 00
 | ADR-0002 | Coverage floors · 100% line · 85–90% branch · mutation probe hook-enforced | 100% line; 85% branch components, 90% branch glass. The mutation probe is a commit-msg trailer requirement, not just a discipline. Floors sit high without new tautology risk because the probe carries the falsifiability load. |
 | ADR-0003 | CSS units · rem-primary · tokens-only · no raw values | Fills a gap not previously decided. Locks the primary unit, the allow-list of escape units (% · vh/dvh/svh/lvh · ch · fr), the deny-list (px · em · pt, raw colors, inline style, Tailwind utilities), and the path allow-list where raw values are permitted. |
 
+> Era-two locks (§24 · LQ-511) — `docs/adr/` also carries the era-two charter decisions: **ADR-0011** css-svg-no-capture (D1/D2), **ADR-0012** material-a11y-scale (D6), **ADR-0013** provider-surface (D4/D7) are **new locks**; **ADR-0004 / 0006 / 0007** are amended for era two and **ADR-0010** (WebGL coverage carve-out) is **retired**. The "pending placeholders" table below predates the filesystem ADRs (0004 + already exist on disk) and is a **mnemonic list only** — the canonical numbering is the `docs/adr/NNNN-*.md` files (see ¶1).
+
 ### Pending — bible-internal placeholders 
 Filesystem ADRs 0001–0003 occupy the first slots, so these placeholders land as `docs/adr/0004-*.md` through `docs/adr/0020-*.md` when their triggers fire. 
 

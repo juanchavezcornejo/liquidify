@@ -1,6 +1,9 @@
 §04 ADR-0003 
 ## Glass engine · architecture and unit policy.
 The four-layer renderer that defines Liquid Glass on the web, with the CSS unit policy and the token allow-list locked under ADR-0003. The unit policy is not a stylistic preference — it determines whether the library honours browser zoom and Dynamic Type at all. 
+
+> ⚠ Superseded in part by §24 (era two) — The four-layer model below is the **era-one** engine. §24 removes **L4** and every notion of capturing the backdrop: the era-two engine is **CSS/SVG-only** — three layers (refraction · blur/saturate · surface light), no DOM-to-texture, no WebGL, no snapshot (D1/D2). L1–L3 below still describe the live engine; **L4 is dropped**. Locked by §22 via **ADR-0011** (css-svg-no-capture · new) and **ADR-0006** (amended); **ADR-0010** (WebGL coverage carve-out) is **retired**. The revised layer model and the per-browser warp trade live in §24.3.
+
 ### The four layers 
 The renderer composites four layers per glass surface. The first three are SSR-safe and produce the baseline material in real HTML; the fourth is opt-in WebGL for cinematic-tier surfaces. This section is the canonical statement of layer responsibilities, tier negotiation, contrast floor, and calibration, plus the unit policy below. 
 

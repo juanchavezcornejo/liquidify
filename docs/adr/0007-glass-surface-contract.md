@@ -110,6 +110,22 @@ this.
 - WS-A (LQ-501): implement the `useGlass` change and `GlassPrimitive` de-dup.
 - WS-H (LQ-508): Playwright baselines verify iOS blur is 100 px after WS-A lands.
 
+## Amendment — 2026-06-11 · LQ-511 (era two · §24)
+
+The surface contract — `useGlass` as the sole stamping authority, **single element per surface**
+— stands unchanged (§24.11). Era-two adjustments:
+
+- **Providers add context only.** `<Theme>` · `<Material>` · `<Backdrop>` (ADR-0013) set scoped
+  defaults consumed through the existing `prop > context > default` chain; none renders a surface
+  or stamps a surface-level attribute. `<Material>` additionally owns the shared SVG filter-host
+  mount — auto-mounted by the first glass surface when no `<Material>` is present (§24.3/24.4).
+- **`data-tier` retires.** The `data-tier` row in the attribute-contract table (§4 above) goes
+  with the cinematic tier (§24 D2 · ADR-0011). Surface attributes are now `data-glass-material`
+  (∈ `frosted · regular · clear`) and `data-glass-perf`; `data-platform` ownership stays at the
+  document root.
+- **`GlassRoot` → `<Material>`.** The document-root owner referenced in §3 / §4 is renamed; the
+  `MutationObserver` platform re-read (ADR-0006 §8) moves with it. `PlatformProvider` is removed.
+
 ## Supersedes
 
 None. Extends ADR-0006 (glass engine fidelity).

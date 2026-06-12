@@ -139,3 +139,24 @@ token swapping today still load one stylesheet per platform.
 - LQ-426 activates the chromatic subgraph by editing only
   `l1-svg-filter.tsx`'s `-high` branch and adding a `chromatic-offset` key
   per platform; no consumer changes.
+
+## Amendment — 2026-06-11 · LQ-511 (era two · §24)
+
+The fidelity model is capped at a **CSS/SVG ceiling — no capture** (§24 D1/D2 · ADR-0011).
+Consequences for this ADR:
+
+- **No WebGL, no L4, no capture.** Refraction is SVG `<filter>` displacement only. Chrome warps
+  the live backdrop; Safari/Firefox no-op `url()` in `backdrop-filter` and get frost + animated
+  surface light, **no warp** (§24.3). The backdrop is never snapshotted or rasterized — the
+  "cinematic tier" notion is gone.
+- **Material re-keys to `frosted · regular · clear`** (ADR-0012), replacing the
+  `regular · thick · chrome` axis above. The six filter ids and the `MATERIAL_MULTIPLIERS` table
+  re-key accordingly: `frosted` is the heavy-blur accessible tier, `clear` the showpiece. The
+  per-platform baseline tokens (`--lq-glass-engine-*`) and the
+  `[data-glass-material][data-glass-perf]` selector mechanism are unchanged.
+- **Perf framing moves to `<Backdrop>`.** The `perf` axis becomes the `<Backdrop type>`
+  volatility scope (`static · low · high`, ADR-0013 · §24.6); the octave-clamp / edge-mask
+  contract here still describes the high-vs-low filter graphs.
+
+The shape-aware-mask (§6 above) and chromatic-stub (§7) follow-ups carry forward into the §24.14
+P1 (shapes) and P2 (fluid) work.

@@ -85,3 +85,21 @@ work above the mechanical bar, hence Opus. Commits reference
 - **CSS Modules / CSS-in-JS runtime.** No bundler pipeline is wired (the build
   is still a stub) and a runtime styling dep conflicts with the tokens-as-
   single-source rule (ADR-0003).
+
+## Amendment — 2026-06-11 · LQ-511 (era two · §24)
+
+The token-backed-CSS-class contract stands and **extends** to the era-two scales. Two changes:
+
+- **Material scale re-keys.** The data-attribute cascade now keys on
+  `data-glass-material ∈ {frosted, regular, clear}` (ADR-0012), replacing
+  `regular · thick · chrome`. The mechanism is unchanged — `.lq-glass*` classes read
+  `--lq-glass-*` custom properties, and `GlassPrimitive` sets only `--lq-glass-*: var(--lq-*)`
+  pairs (the single ADR-0003 carve-out). Only the enumerated values move.
+- **L4 is deleted, not deferred.** This ADR's "L4 is the deferred cinematic tier and
+  contributes nothing at v0.1" is withdrawn: L4 and the cinematic feature flag are removed
+  (§24 D2 · ADR-0011). Layers are now L1–L3 — still pure style-builders / SVG-filter emitters,
+  DOM-free and fully covered, so the 100%-line floor stays reachable without the carve-out
+  ADR-0010 once granted.
+
+The three providers (`<Theme>` · `<Material>` · `<Backdrop>`, ADR-0013) set scoped defaults
+through the same custom-property cascade and add no inline style. The decision is otherwise intact.
