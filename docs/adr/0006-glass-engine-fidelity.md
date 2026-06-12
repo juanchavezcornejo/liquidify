@@ -160,3 +160,19 @@ Consequences for this ADR:
 
 The shape-aware-mask (§6 above) and chromatic-stub (§7) follow-ups carry forward into the §24.14
 P1 (shapes) and P2 (fluid) work.
+
+Where this ADR's body disagrees with this amendment, **the amendment governs**: the
+`regular · thick · chrome` multiplier table and the per-platform numbers in "Per-platform
+numbers" are read through the re-key (`thick`/`chrome` multipliers reinterpreted onto the
+heavy-blur `frosted` and the showpiece `clear`); the per-platform baseline
+`--lq-glass-engine-*` tokens are unchanged.
+
+## Amendment — 2026-06-12 · LQ-531 (iOS-only · ADR-0016)
+
+The **per-platform numbers collapse to the iOS row.** v1 ships a single platform (ADR-0016):
+the macOS/iPadOS columns of the "Per-platform numbers" table are archived token source, no longer
+emitted or read. The engine's `--lq-glass-engine-*` baseline is the iOS values at a bare `:root`
+(was the macOS `:root` fallback); `DEFAULT_ENGINE_TOKENS` is iOS. The six-filter material × perf
+mechanism, the `feImage`/`feDisplacementMap` lens, and the edge-attenuation contract are otherwise
+unchanged — only the platform axis is removed. The §8 `MutationObserver` on `<html data-platform>`
+is deleted.

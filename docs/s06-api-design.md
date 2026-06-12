@@ -10,10 +10,10 @@ Prop names follow web conventions, not SwiftUI verbatim. The docs explicitly cro
 | controlSize | .controlSize() | "mini" | "small" | "regular" | "large" |
 | tint | .tint() | Accepts a CSS colour or a token reference |
 | role | .role() | "destructive" | "cancel" | undefined |
-| material | .background(.regularMaterial) | "regular" | "thick" | "chrome" |
+| material | .background(.regularMaterial) | "frosted" | "regular" | "clear" — accessible · default · showpiece (D6 · ADR-0012) |
 
 Each component's `spec.md` contains a "SwiftUI mapping" subsection that this table generalises. The mapping is normative — implementers must keep names in sync with this document, not invent new ones. 
 ### Controlled vs uncontrolled 
 Every component supports both. Uncontrolled is the default; `defaultValue` seeds it. Controlled requires both `value` and `onChange`. Attempting one without the other produces a development-mode warning. This is React idiom — we do not invent. 
 ### Refs & `asChild`
-Every component accepts a `ref` that forwards to its primary DOM element. For composition (anchors, third-party trigger libraries), the `asChild` pattern is supported on components where it makes structural sense — Button, Card, Toolbar item. Components for which `asChild` is not safe (Sheet, Slider) explicitly reject the prop with a typed compile error.
+Every component accepts a `ref` that forwards to its primary DOM element. For composition (anchors, third-party trigger libraries), `asChild`/Slot is the **universal** seam across the catalog (D4 · ADR-0013) — every component where it is structurally safe forwards props + ref onto the child element. The few surfaces where Slot cannot be safe (e.g. Sheet, Slider) explicitly reject the prop with a typed compile error.

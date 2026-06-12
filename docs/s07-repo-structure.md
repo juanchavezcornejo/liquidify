@@ -85,11 +85,12 @@ liquidify/
 │   │   ├── README.md                 
 │   │   └── src/
 │   │       ├── index.ts              
-│   │       ├── GlassRoot.tsx
+│   │       ├── Material.tsx           ← provider + shared SVG filter-host mount (was GlassRoot)
+│   │       ├── Backdrop.tsx           ← perf / volatility scope
 │   │       ├── GlassPrimitive.tsx
 │   │       ├── useGlass.ts
-│   │       ├── tier-negotiation.ts
-│   │       └── layers/
+│   │       ├── shape/                 ← SDF → SVG displacement-map + mask generation
+│   │       └── layers/                (L1 svg-filter · L2 backdrop · L3 surface light — no L4)
 │   ├── @liquidify/react              
 │   │   ├── README.md
 │   │   └── src/components/
@@ -108,9 +109,8 @@ liquidify/
 ├── docs/
 │   ├── adr/                          
 │   │   ├── README.md                 
-│   │   ├── 0001-hook-architecture.md
-│   │   ├── 0002-coverage-floors.md
-│   │   └── 0003-css-units-and-tokens.md
+│   │   ├── 0001-hook-architecture.md … 0003-css-units-and-tokens.md   (locked)
+│   │   └── 0004 … 0015                  (era-two charter + amendments · §19 · §24)
 │   ├── LIQUID_GLASS.md               
 │   ├── FOUNDATIONS.md
 │   ├── COMPONENTS.md
@@ -145,13 +145,13 @@ liquidify/
 ### Where documentation concerns live 
 | Concern | Where it lives |
 | --- | --- |
-| .claude/rules/glass-layers.md | TSDoc on GlassRenderer and each layer module in @liquidify/glass/src/ |
-| .claude/rules/platform-precedence.md | TSDoc on PlatformProvider |
+| .claude/rules/glass-layers.md | TSDoc on `<Material>` and each L1–L3 layer module in @liquidify/glass/src/ |
+| .claude/rules/platform-precedence.md | TSDoc on `<Material>`; platform is fixed to iOS (ADR-0016), no document-root attribute |
 | .claude/rules/caching-discipline.md | Folded into CLAUDE.md (sub-20-line section) |
 | .claude/skills/token-conventions/SKILL.md | TSDoc on @liquidify/tokens entry point + the tokens README |
-| .claude/skills/platform-variant-rules/SKILL.md | Subsumed by PlatformProvider TSDoc |
+| .claude/skills/platform-variant-rules/SKILL.md | Subsumed by `<Material>` TSDoc; single iOS variant (ADR-0016) |
 | .claude/skills/commit-style/SKILL.md | The commit-msg hook + the .gitmessage template |
-| .claude/skills/glass-engine-internals/SKILL.md | TSDoc on useGlass, the renderer singleton, the tier-negotiation function |
+| .claude/skills/glass-engine-internals/SKILL.md | TSDoc on useGlass, `<Material>`, the three providers (§24.4) |
 | Per-directory README.md ("what lives here") | TSDoc on src/index.ts of each package |
 | Per-component README.md | TSDoc on the component's default export + spec.md for spec §§1–11 |
 

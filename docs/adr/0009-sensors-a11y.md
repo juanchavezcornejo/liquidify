@@ -58,3 +58,14 @@ vision ≥9 (see `docs/fidelity-rubric.md`).
 ## Supersedes
 
 None. Depends on ADR-0008 (motion engine).
+
+## Amendment — 2026-06-12 · LQ-511 (era two · §24)
+
+Sensor gating and the deterministic-pose protocol are unchanged; the **light pose now targets
+the L3 surface light, not an L4 `uLight` uniform** (§24 D2 · ADR-0011).
+
+- The scripted pose (`?lightx=&lighty=`) threads into `--lq-glass-light-x/y` for the L3
+  surface light; the L4 shader path it once fed is gone with the cinematic tier.
+- Reduced-motion authority, fine-pointer / `deviceorientation` permission gating, and
+  frozen-pose grading all carry forward verbatim — they govern the surface-light track that
+  exists in every browser (§24.10), not a GPU pass.

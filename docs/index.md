@@ -4,7 +4,7 @@ The canonical reference for the project, one section per file. Front matter sets
 Front matter
 [ §01  Masthead & orientation Version stamps, audience, the locked decisions, and the three-source-of-truth rule. ](<s01-masthead.md>) [ §02  The four pillars Pillar 2 ("CLAUDE.md is intent, hooks are enforcement") · agent-agnostic git-hook enforcement. ](<s02-pillars.md>) [ §03  Naming & identity The `@liquidify/react` scope and the trademark-risk rationale. ](<s03-naming.md>)
 Architecture
-[ §04 ADR-0003  Glass engine Four-layer renderer. CSS unit policy locked under ADR-0003 — `rem`-primary, tokens-only. ](<s04-glass-engine.md>) [ §05  Platform variants iOS / iPadOS / macOS contract. Selected explicitly via `PlatformProvider`, never auto-detected. ](<s05-platform-variants.md>) [ §06  API design SwiftUI ↔ web prop mapping and polymorphism rules. ](<s06-api-design.md>)
+[ §04 ADR-0003  Glass engine Three-layer CSS/SVG renderer (L4 dropped · §24.3). CSS unit policy locked under ADR-0003 — `rem`-primary, tokens-only. ](<s04-glass-engine.md>) [ §05  Platform variants iOS / iPadOS / macOS contract. Selected explicitly via `PlatformProvider`, never auto-detected. ](<s05-platform-variants.md>) [ §06  API design SwiftUI ↔ web prop mapping and polymorphism rules. ](<s06-api-design.md>)
 Repository & agents
 [ §07  Repository structure No per-directory README contract. TSDoc is load-bearing. Only four READMEs. ](<s07-repo-structure.md>) [ §08  The .claude directory Three skills. Hooks live in `.githooks/`, not `.claude`. Two MCP servers. ](<s08-claude-dir.md>) [ §09  Model routing 80/15/5 Haiku/Sonnet/Opus tier-share. The routing matrix and verification protocol. ](<s09-model-routing.md>)
 Pipeline & verification

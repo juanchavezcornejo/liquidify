@@ -13,14 +13,14 @@ Five documentation types — README, ADR, spec, doc-site, and a load-bearing fif
 ### §13.2 — TSDoc as load-bearing prose 
 Every symbol exported from a package's `src/index.ts` carries TSDoc. The hook `tsdoc_presence.py` denies the commit if an export lacks a leading `/** */` block; `tsdoc_syntax.py` (which invokes the `@microsoft/tsdoc` parser via a tiny Node wrapper at `scripts/checks/_tsdoc_parse.ts`) denies if the syntax is malformed. 
 The expectation is not "name the parameter" — TypeScript handles that. The expectation is that the TSDoc carries the prose that consumers and future maintainers need to understand _why_ and _how_ , not _what_. Examples below. 
-#### `GlassRenderer` — replaces `.claude/rules/glass-layers.md`
+#### `Material` — replaces `.claude/rules/glass-layers.md`
 ```
-export class GlassRenderer { ... }
+export const Material = ...   // provider + shared SVG filter-host mount; L1–L3 layer contract
 ```
 
-#### `PlatformProvider` — replaces `.claude/rules/platform-precedence.md`
+#### `Material` — replaces `.claude/rules/platform-precedence.md`
 ```
-export const PlatformProvider = ...
+export const Material = ...   // TSDoc: platform is fixed to iOS (ADR-0016); no platform attribute
 ```
 
 ### §13.3 — CLAUDE.md · sub-80 lines 
@@ -48,7 +48,7 @@ SwiftUI-grade fidelity. Solo developer. Spec-driven + TDD per the bible.
 
 - Behaviour:  source code (TSDoc on entry points carries the narrative).
 - Progress:   Notion (kanban). LQ-XXX identifiers. See AGENT_HOOKS.md.
-- Decisions:  docs/adr/. Three locked: 0001 hooks, 0002 coverage, 0003 units.
+- Decisions:  docs/adr/. 0001/0002/0003 locked; era-two §24 charter in 0011–0015 (0010 retired).
 
 It probably already is. Run `pnpm run check --stage pre-commit` locally
 to see what the hooks would catch. If a rule is not in scripts/checks/
@@ -58,8 +58,8 @@ down at all.
 
 ### §13.4 — The doc site 
 Vitepress at `apps/docs/`. Embeds Storybook stories via iframe so the playground and the docs cannot drift. Written prose pages cover only what TSDoc cannot: 
-  * Getting started · install, peer deps, `<GlassRoot>` setup.
-  * Architecture overview · the four layers, tier negotiation, SSR boundary.
+  * Getting started · install, peer deps, zero-config (`<Theme>` / `<Material>` / `<Backdrop>` are optional, §24.4).
+  * Architecture overview · the three CSS/SVG layers, the material scale, the solid fallback, SSR boundary.
   * Token reference · derived from the Style Dictionary build output.
   * Platform variants · the iOS / iPadOS / macOS contract.
   * Recipes · multi-component patterns that no single component owns.

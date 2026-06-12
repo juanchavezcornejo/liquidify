@@ -64,3 +64,19 @@ appear in a surface, so a future contributor cannot silently reintroduce a
 ## Supersedes
 
 None. Extends ADR-0004 (glass engine styling) and ADR-0006 (fidelity).
+
+## Amendment — 2026-06-12 · LQ-511 (era two · §24)
+
+The in-house motion engine stands; its target **re-keys to L3 only — there is no L4**
+(§24 D2 · ADR-0011).
+
+- **No `uLight` / WebGL uniform.** The "L3/L4 light position" the Context above names is now
+  the L3 surface-light position alone (`--lq-glass-light-x/y`); the dropped L4 shader and its
+  `uLight` uniform are gone with the cinematic tier. Surface light is animated on the glass
+  surface itself — tint / specular / sheen, cross-browser — per §24.10.
+- **Spring integrator + scheduler + sensor adapters are unchanged.** They drive
+  `--lq-glass-light-x/y` through `useGlassLight`, not a GPU uniform. The WAAPI + spring +
+  shared-rAF architecture and the `waapi_present` check carry forward intact.
+
+Backdrop *warp* (Chrome-only animated SVG displacement, §24.3) is a separate track from
+surface light and uses neither WebGL nor capture (D1).

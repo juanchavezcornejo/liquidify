@@ -1,18 +1,17 @@
 §04 ADR-0003 
 ## Glass engine · architecture and unit policy.
-The four-layer renderer that defines Liquid Glass on the web, with the CSS unit policy and the token allow-list locked under ADR-0003. The unit policy is not a stylistic preference — it determines whether the library honours browser zoom and Dynamic Type at all. 
+The three-layer CSS/SVG renderer that defines Liquid Glass on the web (era two drops L4 · §24.3), with the CSS unit policy and the token allow-list locked under ADR-0003. The unit policy is not a stylistic preference — it determines whether the library honours browser zoom and Dynamic Type at all. 
 
 > ⚠ Superseded in part by §24 (era two) — The four-layer model below is the **era-one** engine. §24 removes **L4** and every notion of capturing the backdrop: the era-two engine is **CSS/SVG-only** — three layers (refraction · blur/saturate · surface light), no DOM-to-texture, no WebGL, no snapshot (D1/D2). L1–L3 below still describe the live engine; **L4 is dropped**. Locked by §22 via **ADR-0011** (css-svg-no-capture · new) and **ADR-0006** (amended); **ADR-0010** (WebGL coverage carve-out) is **retired**. The revised layer model and the per-browser warp trade live in §24.3.
 
-### The four layers 
-The renderer composites four layers per glass surface. The first three are SSR-safe and produce the baseline material in real HTML; the fourth is opt-in WebGL for cinematic-tier surfaces. This section is the canonical statement of layer responsibilities, tier negotiation, contrast floor, and calibration, plus the unit policy below. 
+### The three layers 
+The renderer composites three CSS/SVG layers per glass surface, all SSR-safe, producing the material in real HTML. This section is the canonical statement of layer responsibilities, contrast floor, and calibration, plus the unit policy below. There is no fourth layer — the WebGL DOM-to-texture pass is dropped (§24 D2 · ADR-0011); the revised model and the per-browser warp trade live in §24.3. 
 
 | # | Layer | Tech | SSR | Note |
 | --- | --- | --- | --- | --- |
-| L1 | Refraction | SVG <filter> · feTurbulence + feDisplacementMap | yes | The warp that distinguishes glass from frost. |
-| L2 | Blur & saturation | CSS backdrop-filter: blur() saturate() | yes | Material thickness, token-driven. |
-| L3 | Specular & rim | CSS gradients, inset shadows | yes | Top-edge highlight, ambient shadow. |
-| L4 | Live refraction | WebGL fragment shader · DOM-to-texture | no · opt-in | Cinematic tier only. Falls back silently. |
+| L1 | Refraction | SVG <filter> · structured lens map → feDisplacementMap | yes | The warp. Animated in Chrome; `url()` no-ops in Safari/FF (§24.3). |
+| L2 | Blur & saturation | CSS backdrop-filter: blur() saturate() | yes | Material frost, token-driven. |
+| L3 | Tint, specular, surface light | CSS gradients, inset shadows, masked ::after ring | yes | Edge highlight; pointer-tracking sheen (cross-browser). |
 
 ### CSS units · the policy 
 Apple's HIG references `pt`. The web has no native `pt`. Naïve `1pt = 1.333px` conversion produces brittle numbers and silently defeats accessibility. `rem` scales with the user's root font size, honours browser zoom, and converts cleanly from HIG values (`13pt → 0.8125rem` at the 16px default). The policy commits to `rem` as the primary unit and forbids raw values in component source. 
