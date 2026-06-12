@@ -31,6 +31,24 @@
      ::after reads this. `white` is a keyword (not an ADR-0003 literal colour) and
      color-mix is not matched by the guard, so glass.css stays token-clean. */
   --lq-glass-specular-tint: color-mix(in oklch, var(--lq-glass-fill-0, white) 50%, white 50%);
+  /* §24.10 — surface light (LQ-514). A sheen gradient positioned by the
+     --lq-glass-light-x/y unit vector that useSurfaceLight springs from
+     pointer/tilt input. Rests INVISIBLE: intensity defaults to 0, so a
+     surface that never binds the light track renders byte-identical to the
+     pre-LQ-514 baseline. Cross-browser — pure CSS gradient on the surface,
+     so Safari/FF carry the "liquid light" even with the warp no-opped
+     (§24.3). The paint inherits the specular tint (whiter mix of the fill),
+     so a tinted pane sheens in its own pale hue. transparent/white are
+     keywords and color-mix is not a literal colour — ADR-0003-clean. */
+  background-image: radial-gradient(
+    circle at calc(50% + var(--lq-glass-light-x, 0) * 50%) calc(50% + var(--lq-glass-light-y, 0) * 50%),
+    color-mix(
+      in oklch,
+      var(--lq-glass-specular-tint, white) calc(var(--lq-glass-light-intensity, 0) * 100%),
+      transparent
+    ),
+    transparent 65%
+  );
   box-shadow:
     var(--lq-glass-specular, var(--lq-shadow-glass-edge)), var(--lq-glass-rim, var(--lq-shadow-inset-rim)),
     var(--lq-glass-elevation, var(--lq-shadow-ambient-2));
