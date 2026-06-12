@@ -42,6 +42,9 @@
  * @see ADR-0011 — CSS/SVG only, no capture
  */
 
+// Re-exported so a warp consumer needs one import: the controller requires a
+// scheduler and this is the process-wide one (ADR-0008 §3 — one rAF loop).
+export { getSharedScheduler } from "@liquidify/motion"
 export type { BackdropContextValue, BackdropProps, BackdropType } from "./Backdrop"
 export { BACKDROP_TYPES, Backdrop, useBackdropContext } from "./Backdrop"
 export type { GlassPrimitiveProps } from "./GlassPrimitive"
