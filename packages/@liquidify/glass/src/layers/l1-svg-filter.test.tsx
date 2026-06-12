@@ -4,7 +4,7 @@ import { DEFAULT_ENGINE_TOKENS } from "./generated/engine-tokens.generated"
 import type { GlassMaterial } from "./l1-svg-filter"
 import { filterIdFor, GLASS_MATERIALS, GlassRefractionFilter, l1Refraction } from "./l1-svg-filter"
 
-// The default refraction filter id (regular × low) — the one GlassRoot wires as
+// The default refraction filter id (regular × low) — the one Material wires as
 // the context fallback and the id every standard surface resolves by default.
 const FILTER_ID = filterIdFor("regular", "low")
 

@@ -1,4 +1,4 @@
-import { GlassRoot } from "@liquidify/glass"
+import { Backdrop, Material } from "@liquidify/glass"
 import { render } from "@testing-library/react"
 import { describe, expect, it } from "vitest"
 import { PanelsMatrix, parsePanelsParams } from "../PanelsMatrix"
@@ -52,9 +52,11 @@ describe("parsePanelsParams", () => {
 describe("PanelsMatrix", () => {
   const renderMatrix = (params?: Parameters<typeof PanelsMatrix>[0]) =>
     render(
-      <GlassRoot perf="high">
-        <PanelsMatrix {...params} />
-      </GlassRoot>,
+      <Material>
+        <Backdrop type="high">
+          <PanelsMatrix {...params} />
+        </Backdrop>
+      </Material>,
     )
 
   const baseParams = {

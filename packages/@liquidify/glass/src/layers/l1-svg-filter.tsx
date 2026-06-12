@@ -154,7 +154,7 @@ function lensMapDataUri(attenuation: number): string {
  * L1 — optical refraction. The deepest layer: warps the backdrop through an
  * SVG structured-lens `feImage` → `feDisplacementMap` chain (LQ-509) so
  * straight edges behind the glass bow like light through a lens. This module
- * owns the filter primitives; `GlassRoot` injects them once into a hidden
+ * owns the filter primitives; `Material` (or the zero-config auto-mount) injects them once into a hidden
  * `<svg>`, and the surface references the result by id via
  * `data-glass-material` / `data-glass-perf` selectors in `glass.css`.
  *
@@ -258,7 +258,7 @@ function SingleFilter({ material, perf, tokens, lensMapUri, edgeMaskUri }: Singl
  * `getComputedStyle(document.documentElement)` once on mount and inlined as
  * numeric attrs. The edge-mask data URI is memoized by attenuation radius so
  * the render does not rebuild the SVG string on every token change.
- * Mounted by {@link GlassRoot}; not intended to be rendered directly by
+ * Mounted by the shared filter host (Material / zero-config); not rendered directly by
  * consumers.
  */
 export function GlassRefractionFilter(): ReactElement {

@@ -6,18 +6,16 @@ import { useGlass } from "./useGlass"
 /** Props owned by {@link GlassPrimitive} itself, independent of the `as` element. */
 interface GlassOwnProps {
   /**
-   * Base material of the glass surface (LQ-513). One of Apple's three base
-   * materials: `regular` (default), `interactive` (same static look, adds live
-   * pointer specular), or `clear` (near-frostless, bold edge lensing). Drives
-   * the `data-glass-material` attribute the cascade reads in `glass.css` to
-   * pick the matching filter id.
+   * Material of the glass surface — `frosted · regular · clear` (§24.5, D6).
+   * Drives the `data-glass-material` attribute the cascade reads in
+   * `glass.css` to pick the matching filter id. Defaults to the enclosing
+   * `<Material default>`, else `"regular"`.
    */
   readonly material?: GlassMaterial
   /**
-   * Per-surface perf override (LQ-425). Defaults to the enclosing
-   * {@link GlassRoot}'s `perf` prop (which itself defaults to `"low"`). Set
-   * `"high"` on a single surface to opt it into the edge-lensing filter
-   * without raising the cost across the whole subtree.
+   * Per-surface perf override. Defaults from the enclosing `<Backdrop type>`
+   * (`high` volatility opts into the edge-lensing filter). Set `"high"` on a
+   * single surface to opt it in without raising the cost across the subtree.
    */
   readonly perf?: GlassPerf
 }
@@ -37,20 +35,6 @@ export type GlassPrimitiveProps<E extends ElementType = "div"> = GlassOwnProps &
 } & Omit<ComponentPropsWithRef<E>, keyof GlassOwnProps | "as">
 
 /**
- * Dev-only DOM marker stamped on a surface rendered outside a {@link GlassRoot}.
- * The repo bans `console.*` in shipped source, so the missing-root condition is
- * surfaced as an inspectable attribute instead of a log: visible in devtools and
- * assertable in tests, stripped in production (LQ review #2).
- *
- * The dev branch is gated on `process.env.NODE_ENV !== "production"`, so the
- * marker only appears when the consumer's bundler statically replaces
- * `NODE_ENV` (Vite, webpack, esbuild, tsup — all of `\@liquidify/*` ship
- * through one of these). Runtimes that do not perform the substitution will
- * read the variable at runtime; the attribute is harmless either way.
- */
-export const MISSING_ROOT_ATTR = "data-lq-glass-root-missing"
-
-/**
  * CSS custom property that carries the host element's measured corner radius
  * to `glass.css` for shape-aware curvature (LQ-425). Read post-mount via
  * {@link ResizeObserver} so a runtime border-radius change re-syncs within
@@ -65,10 +49,9 @@ export const CORNER_RADIUS_VAR = "--lq-glass-corner-radius"
  * `className`, `ref`, and props are merged/forwarded.
  *
  * Polymorphic: `as` refines the accepted props and the `ref` type to the
- * rendered element (LQ review #5). In dev, a surface mounted outside a
- * {@link GlassRoot} is stamped with {@link MISSING_ROOT_ATTR} — the shared
- * `#lq-glass-refraction-…` filters are then absent and the browser may drop
- * the whole `backdrop-filter`, not just the warp (LQ review #2).
+ * rendered element (LQ review #5). Zero-config (§24.4): outside any
+ * `<Material>` the underlying {@link useGlass} auto-mounts the shared filter
+ * host, so a bare primitive renders the full material with no provider.
  *
  * The surface's `style` is the layer-composed `--lq-glass-*` custom
  * properties (the single ADR-0003 carve-out); a consumer `className` or
@@ -102,10 +85,6 @@ export function GlassPrimitive<E extends ElementType = "div">(props: GlassPrimit
     ref?: Ref<HTMLElement>
   }
   const Tag = (as ?? "div") as ElementType
-
-  // `devMissingRoot` derives from `surface.missingRoot` (set after the useGlass
-  // call below) so GlassPrimitive does not call useGlassContext a second time —
-  // useGlass already reads it for the perf override chain (ADR-0007).
 
   // Shape-aware curvature (LQ-425). Measure the host's border-radius after
   // mount and on any size change, writing the result to --lq-glass-corner-radius
@@ -184,25 +163,22 @@ export function GlassPrimitive<E extends ElementType = "div">(props: GlassPrimit
   }, [hostEl, consumerBorderRadius])
 
   // The surface contract (ADR-0007) lives in `useGlass`: it stamps
-  // `data-glass-material`/`data-glass-perf` so *every* consumer — not just this
-  // primitive — gets the platform blur and perf filter, and it owns the perf
-  // override chain `prop > GlassRoot perf > "low"`. GlassPrimitive forwards its
-  // raw props and delegates; the attributes arrive via `surface.props` rather
-  // than being hand-stamped here, so a Button (direct `useGlass` consumer) and
-  // a GlassPrimitive resolve perf identically.
+  // `data-glass-material`/`data-glass-perf`/`data-glass-backdrop` so *every*
+  // consumer — not just this primitive — resolves the provider chain
+  // identically, and the zero-config host auto-mount fires there too.
+  // GlassPrimitive forwards its raw props and delegates; the attributes
+  // arrive via `surface.props` rather than being hand-stamped here, so a
+  // Button (direct `useGlass` consumer) and a GlassPrimitive agree.
   const surface = useGlass({
     className,
     style: style as CSSProperties | undefined,
     material,
     perf,
   })
-  const devMissingRoot = surface.missingRoot ? { [MISSING_ROOT_ATTR]: "" } : undefined
-  // Spread order: surface props (className, data-glass-material/perf)
-  // first, then `rest` so a consumer-supplied attribute wins. The dev-mode
-  // missing-root marker stays last so it is never silently shadowed by a stray
-  // consumer attr with the same key (it is a diagnostic, not a public override).
+  // Spread order: surface props (className, data-glass-*) first, then `rest`
+  // so a consumer-supplied attribute wins.
   return (
-    <Tag ref={setRef} {...surface.props} {...(rest as Record<string, unknown>)} {...devMissingRoot}>
+    <Tag ref={setRef} {...surface.props} {...(rest as Record<string, unknown>)}>
       {children}
     </Tag>
   )

@@ -26,7 +26,7 @@
  */
 
 /// <reference types="@testing-library/jest-dom" />
-import { GlassRoot } from "@liquidify/glass"
+import { Backdrop } from "@liquidify/glass"
 import { cleanup, fireEvent, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
@@ -310,25 +310,25 @@ describe("Button — glass surface contract (ADR-0007)", () => {
     expect(btn).toHaveAttribute("data-glass-perf", "high")
   })
 
-  // A Button bypasses GlassPrimitive, but it must still inherit the GlassRoot
+  // A Button bypasses GlassPrimitive, but it must still inherit the Backdrop
   // subtree perf budget (ADR-0006 / LQ-425) the same way a GlassPrimitive does
   // — otherwise primitive and Button siblings under one root stamp different
-  // perf. The override chain is prop > GlassRoot perf > "low".
-  it("inherits the GlassRoot perf budget without an explicit prop", () => {
+  // perf. The override chain is prop > backdrop-derived > "low".
+  it("inherits the Backdrop-derived perf budget without an explicit prop", () => {
     render(
-      <GlassRoot perf="high">
+      <Backdrop type="high">
         <Button>Continue</Button>
-      </GlassRoot>,
+      </Backdrop>,
     )
     const btn = screen.getByRole("button", { name: "Continue" })
     expect(btn).toHaveAttribute("data-glass-perf", "high")
   })
 
-  it("lets an explicit perf prop override the GlassRoot budget", () => {
+  it("lets an explicit perf prop override the Backdrop budget", () => {
     render(
-      <GlassRoot perf="high">
+      <Backdrop type="high">
         <Button perf="low">Continue</Button>
-      </GlassRoot>,
+      </Backdrop>,
     )
     const btn = screen.getByRole("button", { name: "Continue" })
     expect(btn).toHaveAttribute("data-glass-perf", "low")

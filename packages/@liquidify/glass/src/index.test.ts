@@ -3,10 +3,12 @@ import * as glass from "./index"
 
 describe("@liquidify/glass entry surface", () => {
   it("re-exports the engine components and hook", () => {
-    expect(typeof glass.GlassRoot).toBe("function")
+    expect(typeof glass.Material).toBe("function")
+    expect(typeof glass.Backdrop).toBe("function")
     expect(typeof glass.GlassPrimitive).toBe("function")
     expect(typeof glass.useGlass).toBe("function")
-    expect(typeof glass.useGlassContext).toBe("function")
+    expect(typeof glass.useMaterialContext).toBe("function")
+    expect(typeof glass.useBackdropContext).toBe("function")
     expect(typeof glass.GlassRefractionFilter).toBe("function")
   })
 

@@ -4,7 +4,7 @@
  * Wraps a side-effecting callback so that, however many times the returned
  * scheduler is called synchronously (or before the queued microtask drains),
  * the callback runs exactly once on the next microtask. Used by
- * {@link GlassRoot} to throttle its document-wide `MutationObserver`: the
+ * {@link Material} to throttle its document-wide `MutationObserver`: the
  * observer fires on unrelated DOM churn, and without coalescing each delivery
  * would run a `querySelectorAll` (LQ review #1).
  */

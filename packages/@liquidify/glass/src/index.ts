@@ -29,9 +29,12 @@
  *
  * ## Usage
  *
- * Mount {@link GlassRoot} once near the app root, import `glass.css`, then
- * render {@link GlassPrimitive} surfaces (or call {@link useGlass} to style
- * your own element).
+ * Import `glass.css` and render {@link GlassPrimitive} surfaces (or call
+ * {@link useGlass} to style your own element) — zero-config, the shared SVG
+ * filter host auto-mounts (§24.4). Optionally scope defaults with
+ * {@link Material} (glass clarity + explicit host mount) and {@link Backdrop}
+ * (volatility/perf); the scheme provider `<Theme>` lives in
+ * `@liquidify/react`.
  *
  * @see §24 — Glass component library · the v2 engine model (bible)
  * @see ADR-0003 — CSS units and token policy
@@ -39,10 +42,10 @@
  * @see ADR-0011 — CSS/SVG only, no capture
  */
 
+export type { BackdropContextValue, BackdropProps, BackdropType } from "./Backdrop"
+export { BACKDROP_TYPES, Backdrop, useBackdropContext } from "./Backdrop"
 export type { GlassPrimitiveProps } from "./GlassPrimitive"
 export { GlassPrimitive } from "./GlassPrimitive"
-export type { GlassContextValue, GlassRootProps } from "./GlassRoot"
-export { GlassRoot, useGlassContext } from "./GlassRoot"
 export type { GlassMaterial, GlassPerf } from "./layers"
 export {
   filterIdFor,
@@ -54,6 +57,8 @@ export {
   l2Backdrop,
   l3Gradient,
 } from "./layers"
+export type { MaterialContextValue, MaterialProps } from "./Material"
+export { Material, useMaterialContext } from "./Material"
 export type { GlassLayer, LayerStyle } from "./types"
 export type { GlassSurfaceProps, UseGlassOptions, UseGlassResult } from "./useGlass"
 export { useGlass } from "./useGlass"

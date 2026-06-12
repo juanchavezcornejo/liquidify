@@ -14,7 +14,7 @@
  * minimum surface needed to grade glass tint against both modes in a
  * single screenshot baseline.
  */
-import { GlassRoot } from "@liquidify/glass"
+import { Backdrop, Material } from "@liquidify/glass"
 import type { Decorator } from "@storybook/react"
 import { type CSSProperties, type ReactElement, type ReactNode, useMemo } from "react"
 import { LAB_BACKGROUND_COMPONENTS, type LabBackgroundToolbarValue } from "./backgrounds"
@@ -135,18 +135,21 @@ export const labDecorator: Decorator = (Story, context) => {
 }
 
 /**
- * LQ-509 — mount the glass engine once for the whole iframe. `GlassRoot`
+ * LQ-509 — mount the glass engine once for the whole iframe. `Material`
  * injects the 6 material × perf SVG refraction filters into a hidden host;
  * without it every surface's `.lq-glass::before` references a `url(#…)` filter
  * that does not exist, so the lens layer renders nothing. Placed outermost
  * (first in the `decorators` array) so a single host serves every story —
- * including both panes of the split light/dark layout. `perf="high"` matches
- * the Refraction Lab default and opts surfaces into the edge-lensing subgraph.
+ * including both panes of the split light/dark layout. A nested high-volatility
+ * `Backdrop` scope matches the Refraction Lab default and opts surfaces into
+ * the edge-lensing subgraph (§24.6).
  */
 export const glassRootDecorator: Decorator = (Story) => (
-  <GlassRoot perf="high">
-    <Story />
-  </GlassRoot>
+  <Material>
+    <Backdrop type="high">
+      <Story />
+    </Backdrop>
+  </Material>
 )
 
 export const labGlobalTypes = {

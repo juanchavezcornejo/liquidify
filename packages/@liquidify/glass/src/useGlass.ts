@@ -1,8 +1,10 @@
 import type { CSSProperties } from "react"
-import { useMemo } from "react"
-import { useGlassContext } from "./GlassRoot"
+import { useEffect, useMemo } from "react"
+import { type BackdropType, useBackdropContext } from "./Backdrop"
+import { ensureFilterHost } from "./filter-host"
 import { glassLayers } from "./layers"
 import type { GlassMaterial, GlassPerf } from "./layers/l1-svg-filter"
+import { useMaterialContext } from "./Material"
 import type { LayerStyle } from "./types"
 
 /**
@@ -53,21 +55,20 @@ export interface UseGlassOptions {
    */
   readonly style?: CSSProperties
   /**
-   * Material tier of the surface. Drives the `data-glass-material` attribute
-   * the cascade reads in `glass.css` (filter id) and `material-tokens`
-   * (per-material blur). Stamped on *every* surface, not just
-   * `GlassPrimitive` — this is the ADR-0007 surface contract. Default
+   * Material of the surface — `frosted · regular · clear` (§24.5, D6).
+   * Drives the `data-glass-material` attribute the cascade reads in
+   * `glass.css` (filter id) and the generated material tokens (blur + fill).
+   * Override chain: this prop, else the enclosing `<Material default>`, else
    * `"regular"`.
    */
   readonly material?: GlassMaterial
   /**
    * Perf budget of the surface. Drives `data-glass-perf` so the
    * `[data-glass-material][data-glass-perf]` selector picks the matching
-   * filter id (ADR-0006/0007). When omitted, falls back to the enclosing
-   * `GlassRoot` subtree budget (LQ-425), then `"low"` — so a direct
-   * `useGlass` consumer inherits the same perf as a `GlassPrimitive` sibling.
-   * Override order: an explicit `perf` prop wins, else the `GlassRoot`
-   * budget, else `"low"`.
+   * filter id (ADR-0006/0007). When omitted, derives from the enclosing
+   * `<Backdrop type>` — `high` volatility opts into the edge-lensing filter,
+   * `static`/`low` stay on the cheap one. Override chain:
+   * `prop ?? backdrop-derived ?? "low"`.
    */
   readonly perf?: GlassPerf
 }
@@ -77,9 +78,8 @@ export interface GlassSurfaceProps {
   /** The `lq-glass` class consumed by `glass.css`. */
   readonly className: string
   /**
-   * Material tier (ADR-0007). The cascade in `glass.css` and
-   * `material-tokens.generated.css` keys the filter id and per-material blur
-   * off this attribute.
+   * Material (§24.5, ADR-0007). The cascade in `glass.css` and the generated
+   * material tokens key the filter id and blur/fill off this attribute.
    */
   readonly "data-glass-material": GlassMaterial
   /**
@@ -88,6 +88,12 @@ export interface GlassSurfaceProps {
    * filter id.
    */
   readonly "data-glass-perf": GlassPerf
+  /**
+   * Declared backdrop volatility (§24.6) — `static · low · high`, from the
+   * enclosing `<Backdrop>`. The render-mode machinery (idle / light-only /
+   * live) keys off this attribute; CSS can also scope animation to it.
+   */
+  readonly "data-glass-backdrop": BackdropType
   /**
    * The composed `--lq-glass-*` custom properties (ADR-0004), with any
    * consumer `style` merged on top. Spread onto the element — never written
@@ -101,49 +107,50 @@ export interface GlassSurfaceProps {
 export interface UseGlassResult {
   /** Spreadable props for the glass surface element. */
   readonly props: GlassSurfaceProps
-  /**
-   * `true` in dev when the surface is rendered outside a `GlassRoot`. Callers
-   * use this to stamp a diagnostic attribute without calling `useGlassContext`
-   * a second time — eliminating the double context read per render.
-   */
-  readonly missingRoot: boolean
 }
 
 /**
  * Style a glass surface. Returns the spreadable props that adopt the CSS/SVG
- * engine: the `lq-glass` class, the material/perf data attributes the
- * `glass.css` cascade reads, and the layer-composed `--lq-glass-*` custom
- * properties. The engine is CSS/SVG only (ADR-0011): there is no tier, no
- * capability probe, and no per-surface GPU work.
+ * engine: the `lq-glass` class, the material/perf/backdrop data attributes
+ * the `glass.css` cascade reads, and the layer-composed `--lq-glass-*`
+ * custom properties.
  *
- * @see §24 — the v2 engine model (CSS `backdrop-filter` + SVG filters)
+ * **Zero-config** (§24.4): outside any `<Material>` the hook auto-mounts the
+ * shared SVG filter host on first client render, so a bare `<Button/>` with
+ * no provider renders the full material. On the server nothing mounts and
+ * the static floor renders; the host hydrates in with no mismatch because it
+ * lives outside the consumer's tree.
+ *
+ * @see §24.3 — the v2 engine model (CSS `backdrop-filter` + SVG filters)
+ * @see §24.4 — providers and the `prop ?? context ?? default` chain
  * @see ADR-0004 — surface style is the composed `--lq-glass-*` custom properties
  * @see ADR-0011 — CSS/SVG only, no capture
  */
 export function useGlass(options: UseGlassOptions = {}): UseGlassResult {
   const className = options.className
   const consumerStyle = options.style
-  const material = options.material ?? "regular"
-  // Perf override chain `prop > GlassRoot perf > "low"` (ADR-0006/0007). Read
-  // here — the sole stamping authority — so a direct consumer (Button) inherits
-  // the subtree budget identically to a delegating `GlassPrimitive`.
-  const glassContext = useGlassContext()
-  const perf = options.perf ?? glassContext?.perf ?? "low"
-  // Computed outside useMemo so GlassPrimitive can read it without calling
-  // useGlassContext a second time — one context read per render cycle.
-  // Missing-root is surfaced via the inspectable MISSING_ROOT_ATTR marker
-  // (GlassPrimitive), not a console log — the repo bans console.* in shipped
-  // source.
-  const missingRoot = process.env.NODE_ENV !== "production" && glassContext === null
+  const materialContext = useMaterialContext()
+  const backdropContext = useBackdropContext()
+  const material = options.material ?? materialContext?.defaultMaterial ?? "regular"
+  const backdrop = backdropContext?.type ?? "low"
+  const perf = options.perf ?? (backdrop === "high" ? "high" : "low")
+
+  // Zero-config auto-mount: only the no-provider path schedules a host;
+  // <Material> owns the mount (and its election) when present.
+  const missingProvider = materialContext === null
+  useEffect(() => {
+    if (missingProvider) ensureFilterHost()
+  }, [missingProvider])
+
   return useMemo<UseGlassResult>(() => {
     return {
-      missingRoot,
       props: {
         className: className ? `lq-glass ${className}` : "lq-glass",
         "data-glass-material": material,
         "data-glass-perf": perf,
+        "data-glass-backdrop": backdrop,
         style: consumerStyle ? { ...STANDARD_SURFACE_VARS, ...consumerStyle } : STANDARD_SURFACE_VARS,
       },
     }
-  }, [className, consumerStyle, material, perf, missingRoot])
+  }, [className, consumerStyle, material, perf, backdrop])
 }

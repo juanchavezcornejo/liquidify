@@ -1,7 +1,7 @@
 import { renderHook } from "@testing-library/react"
 import { type CSSProperties, createElement, type ReactNode } from "react"
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { GlassRoot } from "./GlassRoot"
+import { Backdrop } from "./Backdrop"
 import { useGlass } from "./useGlass"
 
 afterEach(() => {
@@ -71,20 +71,19 @@ describe("useGlass surface contract (ADR-0007)", () => {
     expect(result.current.props["data-glass-perf"]).toBe("high")
   })
 
-  // Perf is the one surface attribute with a subtree default: a `GlassRoot`
-  // publishes a perf budget (ADR-0006 / LQ-425) that every surface beneath it
-  // inherits. The override chain is `prop > context > "low"` — and it must be
-  // identical for a direct `useGlass` consumer (e.g. Button) and for
+  // Perf derives from the enclosing <Backdrop type> (§24.6): high volatility
+  // opts into the edge-lensing filter. The chain `prop ?? backdrop ?? "low"`
+  // must be identical for a direct `useGlass` consumer (e.g. Button) and for
   // `GlassPrimitive`, otherwise the two stamp different perf for the same tree
   // (the dim-6 split this contract exists to close).
-  it("defaults data-glass-perf to the GlassRoot subtree budget", () => {
-    const wrapper = ({ children }: { children: ReactNode }) => createElement(GlassRoot, { perf: "high" }, children)
+  it("defaults data-glass-perf from the Backdrop volatility scope", () => {
+    const wrapper = ({ children }: { children: ReactNode }) => createElement(Backdrop, { type: "high" }, children)
     const { result } = renderHook(() => useGlass(), { wrapper })
     expect(result.current.props["data-glass-perf"]).toBe("high")
   })
 
-  it("lets an explicit perf override the GlassRoot budget", () => {
-    const wrapper = ({ children }: { children: ReactNode }) => createElement(GlassRoot, { perf: "high" }, children)
+  it("lets an explicit perf override the Backdrop-derived budget", () => {
+    const wrapper = ({ children }: { children: ReactNode }) => createElement(Backdrop, { type: "high" }, children)
     const { result } = renderHook(() => useGlass({ perf: "low" }), { wrapper })
     expect(result.current.props["data-glass-perf"]).toBe("low")
   })

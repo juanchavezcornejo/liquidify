@@ -1,4 +1,4 @@
-import { GlassRoot } from "@liquidify/glass"
+import { Backdrop, Material } from "@liquidify/glass"
 import { render } from "@testing-library/react"
 import { describe, expect, it } from "vitest"
 import { GlassPanelStack, type PanelsParams } from "../GlassPanelStack"
@@ -19,9 +19,11 @@ const baseParams: PanelsParams = {
 
 const renderStack = (params: Partial<PanelsParams> = {}) =>
   render(
-    <GlassRoot perf="high">
-      <GlassPanelStack params={{ ...baseParams, ...params }} />
-    </GlassRoot>,
+    <Material>
+      <Backdrop type="high">
+        <GlassPanelStack params={{ ...baseParams, ...params }} />
+      </Backdrop>
+    </Material>,
   )
 
 describe("GlassPanelStack", () => {

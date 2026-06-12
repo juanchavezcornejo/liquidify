@@ -98,11 +98,10 @@ export interface ButtonProps {
   /**
    * Perf budget of the glass surface (ADR-0006/0007). Forwarded to
    * {@link useGlass} as `data-glass-perf`; `"high"` opts this surface into the
-   * edge-lensing filter. When omitted, the button inherits the enclosing
-   * `GlassRoot` subtree budget (LQ-425), falling back to `"low"` outside a
-   * root — the same chain a `GlassPrimitive` follows.
+   * edge-lensing filter. When omitted, derives from the enclosing
+   * `<Backdrop type>` (§24.6) — the same chain a `GlassPrimitive` follows.
    *
-   * @defaultValue enclosing `GlassRoot` perf, else `"low"`
+   * @defaultValue derived from `<Backdrop type>`, else `"low"`
    */
   readonly perf?: GlassPerf
 }

@@ -1,8 +1,7 @@
 import { render } from "@testing-library/react"
 import type { CSSProperties } from "react"
 import { describe, expect, it } from "vitest"
-import { GlassPrimitive, MISSING_ROOT_ATTR } from "./GlassPrimitive"
-import { GlassRoot } from "./GlassRoot"
+import { GlassPrimitive } from "./GlassPrimitive"
 
 describe("GlassPrimitive", () => {
   it("renders a div carrying the lq-glass class by default", () => {
@@ -86,20 +85,6 @@ describe("GlassPrimitive", () => {
     const el = container.firstElementChild as HTMLElement
     expect(el.getAttribute("data-glass-material")).toBe("clear")
     expect(el.getAttribute("data-glass-perf")).toBe("high")
-  })
-
-  it("stamps the dev missing-root marker when rendered outside a GlassRoot (LQ review #2)", () => {
-    const { container } = render(<GlassPrimitive>orphan</GlassPrimitive>)
-    expect((container.firstElementChild as HTMLElement).hasAttribute(MISSING_ROOT_ATTR)).toBe(true)
-  })
-
-  it("omits the marker when rendered inside a GlassRoot (LQ review #2)", () => {
-    const { getByText } = render(
-      <GlassRoot>
-        <GlassPrimitive>nested</GlassPrimitive>
-      </GlassRoot>,
-    )
-    expect((getByText("nested") as HTMLElement).hasAttribute(MISSING_ROOT_ATTR)).toBe(false)
   })
 
   it("type-checks element-specific props through a refined `as` (LQ review #5)", () => {

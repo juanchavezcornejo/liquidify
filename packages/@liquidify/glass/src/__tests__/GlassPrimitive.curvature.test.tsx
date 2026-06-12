@@ -14,7 +14,7 @@ import { render } from "@testing-library/react"
 import { createRef } from "react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { GlassPrimitive } from "../GlassPrimitive"
-import { GlassRoot } from "../GlassRoot"
+import { Material } from "../Material"
 
 // jsdom does not implement ResizeObserver; the LQ-425 curvature contract
 // itself does not require resize events to fire — only that the initial mount
@@ -59,11 +59,11 @@ afterEach(() => {
 describe("LQ-425 · GlassPrimitive shape-aware curvature", () => {
   it("writes --lq-glass-corner-radius as an inline custom property after mount", () => {
     const { container } = render(
-      <GlassRoot>
+      <Material>
         <GlassPrimitive style={{ borderRadius: "16px" }} data-testid="surface">
           hi
         </GlassPrimitive>
-      </GlassRoot>,
+      </Material>,
     )
     const el = container.querySelector('[data-testid="surface"]') as HTMLElement
     // jsdom returns the computed value back as set on the element style. The
@@ -73,11 +73,11 @@ describe("LQ-425 · GlassPrimitive shape-aware curvature", () => {
 
   it("observes the host element via ResizeObserver", () => {
     const { container } = render(
-      <GlassRoot>
+      <Material>
         <GlassPrimitive style={{ borderRadius: "8px" }} data-testid="surface">
           hi
         </GlassPrimitive>
-      </GlassRoot>,
+      </Material>,
     )
     const el = container.querySelector('[data-testid="surface"]') as HTMLElement
     // The stub captures observed targets; the primitive must observe its own
@@ -95,11 +95,11 @@ describe("LQ-425 · GlassPrimitive shape-aware curvature", () => {
 
   it("converts a numeric borderRadius prop to a px string (GlassPrimitive.tsx:176)", () => {
     const { container } = render(
-      <GlassRoot>
+      <Material>
         <GlassPrimitive style={{ borderRadius: 8 as unknown as string }} data-testid="surface">
           hi
         </GlassPrimitive>
-      </GlassRoot>,
+      </Material>,
     )
     const el = container.querySelector('[data-testid="surface"]') as HTMLElement
     // jsdom getComputedStyle returns "" for border-radius when set as a number;
@@ -109,20 +109,20 @@ describe("LQ-425 · GlassPrimitive shape-aware curvature", () => {
 
   it("re-syncs --lq-glass-corner-radius when the consumer style updates", () => {
     const { container, rerender } = render(
-      <GlassRoot>
+      <Material>
         <GlassPrimitive style={{ borderRadius: "8px" }} data-testid="surface">
           hi
         </GlassPrimitive>
-      </GlassRoot>,
+      </Material>,
     )
     const el = container.querySelector('[data-testid="surface"]') as HTMLElement
     expect(el.style.getPropertyValue("--lq-glass-corner-radius")).toBe("8px")
     rerender(
-      <GlassRoot>
+      <Material>
         <GlassPrimitive style={{ borderRadius: "24px" }} data-testid="surface">
           hi
         </GlassPrimitive>
-      </GlassRoot>,
+      </Material>,
     )
     expect(el.style.getPropertyValue("--lq-glass-corner-radius")).toBe("24px")
   })
@@ -130,11 +130,11 @@ describe("LQ-425 · GlassPrimitive shape-aware curvature", () => {
   it("forwards an object ref to the host element (GlassPrimitive.tsx:150-152)", () => {
     const ref = createRef<HTMLDivElement>()
     render(
-      <GlassRoot>
+      <Material>
         <GlassPrimitive ref={ref} style={{ borderRadius: "10px" }} data-testid="surface">
           hi
         </GlassPrimitive>
-      </GlassRoot>,
+      </Material>,
     )
     expect(ref.current).not.toBeNull()
     expect(ref.current?.tagName).toBe("DIV")
