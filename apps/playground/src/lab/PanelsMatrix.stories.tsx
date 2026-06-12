@@ -16,11 +16,7 @@
 import type { Meta, StoryObj } from "@storybook/react"
 import type { LabBackgroundKind } from "./backgrounds"
 import { LAB_BACKGROUND_KINDS } from "./backgrounds"
-import type { PanelsParams } from "./GlassPanelStack"
 import { PanelsMatrix, parsePanelsParams } from "./PanelsMatrix"
-
-/** Platforms the toolbar can drive (must match parsePanelsParams). */
-const PLATFORMS: readonly string[] = ["macos", "ipados", "ios"]
 
 const meta = {
   title: "Lab/Panels",
@@ -31,11 +27,6 @@ const meta = {
     // background inside the phone frame); suppress the decorator's full-bleed copy
     // so there is exactly ONE background (LQ-515).
     labOwnsBackground: true,
-    // …and owns `<html data-platform>` (GlassPanelStack stamps it from the
-    // resolved platform). Without this the labPlatformDecorator's macOS default
-    // would overwrite the per-cell platform and render every cell as macOS
-    // (LQ-517).
-    labOwnsPlatform: true,
   },
 } satisfies Meta<typeof PanelsMatrix>
 
@@ -64,12 +55,6 @@ export const Default: Story = {
       hasBgQuery || toolbarBg === undefined || !(LAB_BACKGROUND_KINDS as readonly string[]).includes(toolbarBg)
         ? params.bg
         : (toolbarBg as LabBackgroundKind)
-    const hasPlatformQuery = query.has("platform")
-    const toolbarPlatform = globals.labPlatform as PanelsParams["platform"] | undefined
-    const platform =
-      hasPlatformQuery || toolbarPlatform === undefined || !PLATFORMS.includes(toolbarPlatform)
-        ? params.platform
-        : toolbarPlatform
-    return <PanelsMatrix params={{ ...params, bg, platform }} />
+    return <PanelsMatrix params={{ ...params, bg }} />
   },
 }

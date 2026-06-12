@@ -11,7 +11,6 @@ import { GlassPanelStack, type PanelsParams } from "../GlassPanelStack"
  * the Fidelity Board render through it.
  */
 const baseParams: PanelsParams = {
-  platform: "macos",
   l4: false,
   bg: "diagonal",
   scheme: "light",
@@ -61,7 +60,7 @@ describe("GlassPanelStack", () => {
   })
 
   it("mounts an L4 canvas per panel when L4 is on", () => {
-    const { container } = renderStack({ platform: "ios", l4: true })
+    const { container } = renderStack({ l4: true })
     expect(container.querySelectorAll("[data-l4-canvas]").length).toBe(6)
   })
 })

@@ -20,7 +20,7 @@ import "../src/lab/generated/material-tokens.generated.css"
 // Generated from packages/@liquidify/tokens/src/raw/<platform>/shadow.json by
 // scripts/codegen/shadow-tokens.mjs; do not edit by hand.
 import "../src/lab/generated/shadow-tokens.generated.css"
-import { glassRootDecorator, labDecorator, labGlobalTypes, labPlatformDecorator } from "../src/lab/LabDecorator"
+import { glassRootDecorator, labDecorator, labGlobalTypes } from "../src/lab/LabDecorator"
 
 const preview: Preview = {
   parameters: {
@@ -30,7 +30,7 @@ const preview: Preview = {
   globalTypes: labGlobalTypes,
   // glassRootDecorator first → outermost: one SVG filter host mounted for the
   // whole iframe so every surface's ::before lens layer can resolve url(#…).
-  decorators: [glassRootDecorator, labPlatformDecorator, labDecorator],
+  decorators: [glassRootDecorator, labDecorator],
 }
 
 export default preview

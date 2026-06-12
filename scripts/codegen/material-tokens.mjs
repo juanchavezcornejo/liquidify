@@ -20,8 +20,9 @@ import { fileURLToPath } from 'node:url';
 import { biomeFormat, writeIfChanged } from '../lib/codegen-utils.mjs';
 
 const REPO_ROOT = resolve(fileURLToPath(import.meta.url), '..', '..', '..');
-// Order matters: tests expect IOS before MACOS before IPADOS in the TS output.
-const PLATFORMS = /** @type {const} */ (['ios', 'macos', 'ipados']);
+// iOS only (ADR-0016). macOS/iPadOS material.json remain on disk as archived
+// source but are no longer read; the engine renders a single iOS baseline.
+const PLATFORMS = /** @type {const} */ (['ios']);
 
 const TS_OUT = resolve(
   REPO_ROOT,
@@ -136,17 +137,6 @@ function renderTs(data) {
     );
   }
 
-  lines.push('/** Lookup table keyed by `<html data-platform>`. */');
-  lines.push('export const MATERIAL_TOKENS_BY_PLATFORM = {');
-  for (const platform of PLATFORMS) {
-    lines.push(`  ${platform}: ${platform.toUpperCase()}_MATERIAL_TOKENS,`);
-  }
-  lines.push('} as const\n');
-
-  lines.push(
-    'export type MaterialTokenPlatform = keyof typeof MATERIAL_TOKENS_BY_PLATFORM\n',
-  );
-
   return lines.join('\n');
 }
 
@@ -154,64 +144,58 @@ function renderCss(data) {
   const blocks = [];
   blocks.push(HEADER_CSS);
 
-  // SSR/no-platform fallback: macOS regular values (LQ-513 — `regular` is the
-  // canonical base material since the 7-tier thickness model collapsed to the
-  // 3 Apple base materials; `medium` no longer exists).
-  const macBase = data['macos'].material['regular'];
+  // Base fallback: iOS regular (single variant, ADR-0016). `regular` is the
+  // canonical base material (the 7-tier thickness model collapsed to the 3
+  // Apple base materials).
+  const base = data['ios'].material['regular'];
   blocks.push(
     `:root {\n` +
-      `  /* SSR / no-platform fallback — macOS regular (LQ-513 baseline). */\n` +
-      `  --lq-glass-material-blur: ${macBase.light.backdropBlur};\n` +
-      `  --lq-glass-fill-0: ${lightDark(macBase.light.fills[0], macBase.dark.fills[0])};\n` +
+      `  /* iOS regular baseline (ADR-0016). */\n` +
+      `  --lq-glass-material-blur: ${base.light.backdropBlur};\n` +
+      `  --lq-glass-fill-0: ${lightDark(base.light.fills[0], base.dark.fills[0])};\n` +
       `}\n`,
   );
 
-  for (const platform of PLATFORMS) {
-    const { material } = data[platform];
-    for (const [tier, spec] of Object.entries(material)) {
-      if (tier.startsWith('$')) continue; // skip $comment metadata keys
-      const lightBlur = spec.light.backdropBlur;
-      const darkBlur = spec.dark.backdropBlur;
-      const fill0 = lightDark(spec.light.fills[0], spec.dark.fills[0]);
-      const lightFill1 = spec.light.fills[1] ?? 'transparent';
-      const darkFill1 = spec.dark.fills[1] ?? 'transparent';
-      const fill1 = lightDark(lightFill1, darkFill1);
-      // Descendant combinator, not adjacent: `data-platform` lives on the
-      // document root while `data-glass-material` is stamped per surface
-      // (ADR-0007). Matching the surface element under a platform root sets
-      // --lq-glass-material-blur on the surface so a button's blur resolves to
-      // the platform value (iOS 100px) instead of inheriting the macOS :root
-      // fallback. The adjacent form `[…][…]` never matched a real surface.
-      const selector = `:root[data-platform="${platform}"] [data-glass-material="${tier}"]`;
+  const { material } = data['ios'];
+  for (const [tier, spec] of Object.entries(material)) {
+    if (tier.startsWith('$')) continue; // skip $comment metadata keys
+    const lightBlur = spec.light.backdropBlur;
+    const darkBlur = spec.dark.backdropBlur;
+    const fill0 = lightDark(spec.light.fills[0], spec.dark.fills[0]);
+    const lightFill1 = spec.light.fills[1] ?? 'transparent';
+    const darkFill1 = spec.dark.fills[1] ?? 'transparent';
+    const fill1 = lightDark(lightFill1, darkFill1);
+    // The per-surface `data-glass-material` stamp (ADR-0007) is the only
+    // selector — there is no platform scope (single iOS variant, ADR-0016).
+    // The base :root above is the fallback; this surface block overrides it
+    // (equal specificity, emitted later wins).
+    const selector = `[data-glass-material="${tier}"]`;
+    blocks.push(
+      `${selector} {\n` +
+        `  --lq-glass-material-blur: ${lightBlur};\n` +
+        `  --lq-glass-fill-0: ${fill0};\n` +
+        `  --lq-glass-fill-1: ${fill1};\n` +
+        `}\n`,
+    );
+    // Blur is not a color value so light-dark() cannot be used. Emit a
+    // @media block only for materials where light and dark blur differ.
+    if (lightBlur !== darkBlur) {
       blocks.push(
-        `${selector} {\n` +
-          `  --lq-glass-material-blur: ${lightBlur};\n` +
-          `  --lq-glass-fill-0: ${fill0};\n` +
-          `  --lq-glass-fill-1: ${fill1};\n` +
+        `@media (prefers-color-scheme: dark) {\n` +
+          `  ${selector} {\n` +
+          `    --lq-glass-material-blur: ${darkBlur};\n` +
+          `  }\n` +
           `}\n`,
       );
-      // Blur is not a color value so light-dark() cannot be used. Emit a
-      // @media block only for materials where light and dark blur differ.
-      if (lightBlur !== darkBlur) {
-        blocks.push(
-          `@media (prefers-color-scheme: dark) {\n` +
-            `  ${selector} {\n` +
-            `    --lq-glass-material-blur: ${darkBlur};\n` +
-            `  }\n` +
-            `}\n`,
-        );
-      }
     }
   }
 
-  // Same data-derived vibrant set as renderTs — only platforms with a
-  // `vibrant` key emit a scoped block; macOS has none.
-  for (const platform of PLATFORMS) {
-    const { vibrant } = data[platform];
-    if (!vibrant) continue;
+  // iOS vibrant palette at :root (single variant, ADR-0016).
+  const { vibrant } = data['ios'];
+  if (vibrant) {
     const { fills, labels } = vibrant;
     blocks.push(
-      `:root[data-platform="${platform}"] {\n` +
+      `:root {\n` +
         `  --lq-vibrant-fill-primary: ${lightDark(fills.light.primary, fills.dark.primary)};\n` +
         `  --lq-vibrant-fill-secondary: ${lightDark(fills.light.secondary, fills.dark.secondary)};\n` +
         `  --lq-vibrant-fill-tertiary: ${lightDark(fills.light.tertiary, fills.dark.tertiary)};\n` +

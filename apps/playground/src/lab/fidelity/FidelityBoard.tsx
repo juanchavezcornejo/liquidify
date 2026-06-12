@@ -18,7 +18,6 @@ import type { LabBackgroundKind } from "../backgrounds"
 import { GlassPanelStack, type PanelsParams } from "../GlassPanelStack"
 import { screenshotUrl } from "./refs"
 
-type Platform = PanelsParams["platform"]
 type Scheme = "light" | "dark"
 const SCHEMES: readonly Scheme[] = ["light", "dark"]
 
@@ -86,22 +85,11 @@ const SCHEME_LABEL: CSSProperties = {
 export interface FidelityBoardProps {
   /** Lab background to grade (from the `labBackground` toolbar global). */
   readonly background: LabBackgroundKind
-  /** Platform whose engine tokens drive the live stack. */
-  readonly platform?: Platform
 }
 
 /** One scheme row: scheme label | Apple capture | live engine stack. */
-const SchemeRow = ({
-  background,
-  platform,
-  scheme,
-}: {
-  background: LabBackgroundKind
-  platform: Platform
-  scheme: Scheme
-}): ReactElement => {
+const SchemeRow = ({ background, scheme }: { background: LabBackgroundKind; scheme: Scheme }): ReactElement => {
   const params: PanelsParams = {
-    platform,
     scheme,
     bg: background,
     l4: false,
@@ -129,11 +117,11 @@ const SchemeRow = ({
  * Background-keyed grading board: a light row and a dark row, each pinning the
  * real Apple capture beside the live engine for the selected background.
  */
-export const FidelityBoard = ({ background, platform = "ios" }: FidelityBoardProps): ReactElement => {
+export const FidelityBoard = ({ background }: FidelityBoardProps): ReactElement => {
   return (
     <div data-fidelity-board={background} style={BOARD}>
       {SCHEMES.map((scheme) => (
-        <SchemeRow key={scheme} background={background} platform={platform} scheme={scheme} />
+        <SchemeRow key={scheme} background={background} scheme={scheme} />
       ))}
     </div>
   )

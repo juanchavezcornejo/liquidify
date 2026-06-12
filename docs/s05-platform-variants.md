@@ -1,37 +1,23 @@
 §05 
-## Platform variants — iOS · iPadOS · macOS.
-Three variants. Selected explicitly by the consumer. Never auto-detected from the user-agent. The platform changes the look-and-feel only — the API surface and prop names are identical across variants. 
+## Platform variant — iOS only.
 
-> ⚠ Re-framed by §24 (era two) — Era two replaces the single `<PlatformProvider>` with **three orthogonal, nestable providers** — `<Theme>` (scheme) · `<Material>` (glass default + shared filter host) · `<Backdrop>` (perf / volatility scope) — per D7. (`PlatformProvider` is already 0 files in code.) The platform *contract* below — explicit selection, never auto-detected, identical API across variants — still holds; only the provider that carries the scoped default changes. Locked by §22 via **ADR-0013** (provider-surface · new). See §24.4.
+> ⚠ Reduced to a single variant by ADR-0016 (v1) — Era one shipped three variants (iOS · iPadOS · macOS) selected via `<html data-platform>`. v1 collapses to **iOS only**: the engine renders the iOS Liquid Glass values as its single `:root` baseline and no longer reads `data-platform`. The macOS / iPadOS token *source files* (`tokens/src/raw/{macos,ipados}/**`) are retained on disk as archived source — nothing consumes them — so a variant can be revived via ADR (§22). There is no platform provider and no platform prop. Locked by §22 via **ADR-0016**; supersedes the three-variant model.
 
-```
-<PlatformProvider platform="macos">
-  <App />
-</PlatformProvider>
+### The single variant 
+The library renders the **iOS** Liquid Glass aesthetic. There is nothing to select — platform is not an axis a consumer chooses, infers, or overrides. The engine reads its `--lq-glass-engine-*` and material values from `:root`, emitted from `raw/ios/**` by the token codegen (§14). 
 
-<Button platform="ios" />
-```
+### Why iOS, and why only one (v1) 
+iOS is the most vivid Liquid Glass variant per HIG and the largest Apple-aesthetic web audience. Three variants tripled the engine token matrix, the generated-CSS scoping, and the test matrix for a v1 whose wedge (§24.1) is the iOS look. Collapsing to one is the deliberate v1 scope cut (ADR-0016); the authored macOS / iPadOS values are kept as archived token source — not deleted — so reviving a variant is a codegen + ADR change rather than a re-derivation. 
 
-### Precedence & default rules 
-  1. `<PlatformProvider platform=...>` sets the contextual default.
-  2. A component's `platform` prop, if provided, wins over context.
-  3. If no provider is present, the default is `"ios"` (rationale: the largest Apple-aesthetic web audience). This default emits a development-mode warning so consumers notice the implicit choice.
-  4. Auto-detection from `navigator.userAgent` is forbidden. Container queries for "wide-enough viewport ⇒ macOS look" are forbidden. Platform is a consumer choice, not an inferred attribute.
+### Retained vs archived 
+| Concern | v1 |
+| --- | --- |
+| iOS token sources (`raw/ios/**`) | live — the single baseline the engine consumes |
+| macOS / iPadOS token sources (`raw/{macos,ipados}/**`) | archived on disk; unread; the re-open path via ADR (§22) |
+| `data-platform` · `PlatformProvider` · per-platform CSS scoping · `*_BY_PLATFORM` lookups · `*TokenPlatform` types | removed (ADR-0016); banned by `no_platform_switching` |
 
-### What differs across variants 
-| Concern | iOS | iPadOS | macOS |
-| --- | --- | --- | --- |
-| Touch / hover | Touch-first; no hover | Touch-first; no hover | Hover required |
-| Default control sizes | 44pt min hit target | 44pt min hit target | 32pt typical, 22pt mini |
-| Glass material | Translucent, vibrant | Translucent, slightly heavier | Chrome-leaning, more saturation |
-| Type ramp | iOS HIG Display/Text | iOS HIG Display/Text + reading sizes | macOS HIG Display/Body |
-| Default radius | 10–14pt | 10–14pt | 6–10pt |
-| Press feedback | Scale + opacity | Scale + opacity | Tint shift, no scale |
-| Shadow weight | Soft, ambient | Soft, ambient | Crisp, directional |
+### What stays identical to the era-one contract 
+  * **Component API surface** — props, events, ARIA roles, ref types. Unaffected by the variant cut (there was never a public platform prop).
+  * **Token names** — `--lq-color-bg-primary`, `--lq-radius-control`, etc. The names are unchanged; only the single iOS value set is emitted.
 
-### What stays identical across variants 
-  * **Component API surface** — props, events, ARIA roles, ref types.
-  * **Behaviour** — keyboard navigation, focus order, controlled/uncontrolled patterns.
-  * **Token names** — `--lq-color-bg-primary`, `--lq-radius-control`, etc. The values change per variant; the names do not.
-
-> Why no auto-detection — The library may be embedded in dashboards, design tools, marketing sites, and Electron-wrapped desktops where navigator.userAgent is meaningless or wrong. Forcing the consumer to declare the variant explicitly removes a category of "why does it look wrong on my Mac" bug reports. ADR-0019 in flight.
+> Why not auto-detect — Moot under v1: there is one variant, so there is nothing to detect or select. Should a second variant ever return through ADR-0016's re-open path, the era-one rule still stands — platform is a consumer choice, never inferred from `navigator.userAgent` or viewport (§12.5).

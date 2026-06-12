@@ -1,10 +1,6 @@
 import { type ReactElement, useEffect, useRef } from "react"
 import type { GlassCapabilities, GlassTier } from "../../types"
-import {
-  DEFAULT_ENGINE_TOKENS,
-  ENGINE_TOKENS_BY_PLATFORM,
-  type EngineTokenPlatform,
-} from "../generated/engine-tokens.generated"
+import { DEFAULT_ENGINE_TOKENS } from "../generated/engine-tokens.generated"
 import type { GlassMaterial } from "../l1-svg-filter"
 import { decideL4Render } from "./fallback"
 import { buildRefractionFragmentShader, buildVertexShader, type RefractionShaderOptions } from "./shaders"
@@ -31,8 +27,6 @@ export interface L4CanvasProps {
   readonly width?: number
   /** Backing store height in device pixels. Default 512. */
   readonly height?: number
-  /** Platform whose engine tokens seed the shader uniforms. Default macОS. */
-  readonly platform?: EngineTokenPlatform
   /** Base material, selecting the per-material displacement multiplier so the L4
    *  lens strength matches L1 (clear lenses harder than regular). Default regular. */
   readonly material?: GlassMaterial
@@ -139,7 +133,7 @@ function paintRefraction(canvas: HTMLCanvasElement | null, props: L4CanvasProps)
   if (ctx === null) return
   const { gl, program, buffer, aPosition, texture } = ctx
 
-  const tokens = ENGINE_TOKENS_BY_PLATFORM[props.platform ?? "macos"] ?? DEFAULT_ENGINE_TOKENS
+  const tokens = DEFAULT_ENGINE_TOKENS
 
   // biome-ignore lint/correctness/useHookAtTopLevel: gl.useProgram is a WebGL call, not a React hook.
   gl.useProgram(program)

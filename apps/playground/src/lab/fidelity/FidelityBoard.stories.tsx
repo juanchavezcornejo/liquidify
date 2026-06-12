@@ -28,13 +28,12 @@ type Story = StoryObj<typeof meta>
  * grades it against light_none/dark_none.
  */
 export const Default: Story = {
-  args: { background: "none", platform: "ios" },
+  args: { background: "none" },
   render: (_args, { globals }) => {
     const raw = globals.labBackground as string | undefined
     const background = (
       raw && (LAB_BACKGROUND_KINDS as readonly string[]).includes(raw) ? raw : "checker"
     ) as LabBackgroundKind
-    const platform = (globals.labPlatform ?? "ios") as "ios" | "ipados" | "macos"
-    return <FidelityBoard background={background} platform={platform} />
+    return <FidelityBoard background={background} />
   },
 }

@@ -51,7 +51,6 @@ export { GlassPrimitive } from "./GlassPrimitive"
 export type { GlassContextValue, GlassRootProps } from "./GlassRoot"
 export { GlassRoot, useGlassContext } from "./GlassRoot"
 export type {
-  EngineTokenPlatform,
   GlassMaterial,
   GlassPerf,
   L4CanvasProps,
