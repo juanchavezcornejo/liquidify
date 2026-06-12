@@ -44,38 +44,6 @@ export const IOS_MATERIAL_TOKENS = {
   },
 } as const satisfies Record<string, GlassMaterialSchemeSpec>
 
-/** Material fill + blur specs for macos. Source: raw/macos/material.json. */
-export const MACOS_MATERIAL_TOKENS = {
-  regular: {
-    light: { fills: ["rgba(253,253,253,0.55)"] as const, backdropBlur: "3px" },
-    dark: { fills: ["rgba(24,24,24,0.44)"] as const, backdropBlur: "3px" },
-  },
-  interactive: {
-    light: { fills: ["rgba(253,253,253,0.55)"] as const, backdropBlur: "3px" },
-    dark: { fills: ["rgba(24,24,24,0.44)"] as const, backdropBlur: "3px" },
-  },
-  clear: {
-    light: { fills: ["rgba(246,246,246,0.05)"] as const, backdropBlur: "1px" },
-    dark: { fills: ["rgba(255,255,255,0.04)"] as const, backdropBlur: "1px" },
-  },
-} as const satisfies Record<string, GlassMaterialSchemeSpec>
-
-/** Material fill + blur specs for ipados. Source: raw/ipados/material.json. */
-export const IPADOS_MATERIAL_TOKENS = {
-  regular: {
-    light: { fills: ["rgba(255,255,255,0.55)"] as const, backdropBlur: "3px" },
-    dark: { fills: ["rgba(24,24,24,0.44)"] as const, backdropBlur: "3px" },
-  },
-  interactive: {
-    light: { fills: ["rgba(255,255,255,0.55)"] as const, backdropBlur: "3px" },
-    dark: { fills: ["rgba(24,24,24,0.44)"] as const, backdropBlur: "3px" },
-  },
-  clear: {
-    light: { fills: ["rgba(255,255,255,0.05)"] as const, backdropBlur: "1px" },
-    dark: { fills: ["rgba(255,255,255,0.04)"] as const, backdropBlur: "1px" },
-  },
-} as const satisfies Record<string, GlassMaterialSchemeSpec>
-
 /** Vibrant color palette for ios. Source: raw/ios/material.json. */
 export const IOS_VIBRANT_TOKENS = {
   fills: {
@@ -105,42 +73,3 @@ export const IOS_VIBRANT_TOKENS = {
     },
   },
 } as const satisfies VibrantSpec
-
-/** Vibrant color palette for ipados. Source: raw/ipados/material.json. */
-export const IPADOS_VIBRANT_TOKENS = {
-  fills: {
-    light: {
-      primary: "#CCCCCC",
-      secondary: "#E0E0E0",
-      tertiary: "#EDEDED",
-    },
-    dark: {
-      primary: "#333333",
-      secondary: "#121212",
-      tertiary: "#121212",
-    },
-  },
-  labels: {
-    light: {
-      primary: "#000000",
-      secondary: "#3D3D3D",
-      tertiary: "rgba(61,61,61,0.50)",
-      quaternary: "rgba(61,61,61,0.50)",
-    },
-    dark: {
-      primary: "#FFFFFF",
-      secondary: "#999999",
-      tertiary: "#404040",
-      quaternary: "#262626",
-    },
-  },
-} as const satisfies VibrantSpec
-
-/** Lookup table keyed by `<html data-platform>`. */
-export const MATERIAL_TOKENS_BY_PLATFORM = {
-  ios: IOS_MATERIAL_TOKENS,
-  macos: MACOS_MATERIAL_TOKENS,
-  ipados: IPADOS_MATERIAL_TOKENS,
-} as const
-
-export type MaterialTokenPlatform = keyof typeof MATERIAL_TOKENS_BY_PLATFORM

@@ -9,10 +9,10 @@
  * the Fidelity Board (side-by-side), so the rendered engine surface stays clean.
  *
  * Both the Panels page (`PanelsMatrix`) and the Fidelity Board render through
- * this component. It stamps `data-panels-matrix` + the scheme/l4/bg/platform data
+ * this component. It stamps `data-panels-matrix` + the scheme/l4/bg data
  * attributes the Playwright captures key off.
  */
-import { type EngineTokenPlatform, GlassPrimitive, L4Canvas, useGlassLight } from "@liquidify/glass"
+import { GlassPrimitive, L4Canvas, useGlassLight } from "@liquidify/glass"
 import { type CSSProperties, type ReactElement, useEffect, useRef, useState } from "react"
 import { LAB_BACKGROUND_COMPONENTS, type LabBackgroundKind } from "./backgrounds"
 import { rasterizeBackground } from "./panelsSource"
@@ -76,8 +76,6 @@ const PANELS: readonly PanelVariant[] = [
 
 /** Resolved panel surface configuration (shared by Panels + Fidelity Board). */
 export interface PanelsParams {
-  /** Platform whose material/engine tokens resolve (stamped on `<html>`). */
-  readonly platform: EngineTokenPlatform
   /** Colour scheme applied to the surface so `light-dark()` fills resolve. */
   readonly scheme: "light" | "dark"
   /** Whether to mount the L4 WebGL refraction behind each panel. */
@@ -219,7 +217,6 @@ function Panel({ variant, resolved, l4Ready, photo }: PanelProps): ReactElement 
             <L4Canvas
               tier="cinematic"
               capabilities={{ webgl: true }}
-              platform={resolved.platform}
               material={variant.base}
               light={effectiveLight}
               width={PANEL_W}
@@ -242,25 +239,10 @@ export interface GlassPanelStackProps {
 }
 
 /**
- * The chrome-free six-panel glass surface. Stamps the platform on `<html>` so
- * the per-platform material/engine token CSS resolves, fills the screen with the
- * selected background, and stacks the six panels over it.
+ * The chrome-free six-panel glass surface. Fills the screen with the selected
+ * background and stacks the six panels over it (single iOS variant, ADR-0016).
  */
 export function GlassPanelStack({ params: resolved }: GlassPanelStackProps): ReactElement {
-  // Stamp the platform on <html> so the per-platform material/engine token CSS
-  // (`:root[data-platform="…"]`) resolves — authoritative for the deterministic
-  // Playwright capture, overriding the toolbar default.
-  useEffect(() => {
-    if (typeof document === "undefined") return
-    const root = document.documentElement
-    const previous = root.getAttribute("data-platform")
-    root.setAttribute("data-platform", resolved.platform)
-    return () => {
-      if (previous === null) root.removeAttribute("data-platform")
-      else root.setAttribute("data-platform", previous)
-    }
-  }, [resolved.platform])
-
   // The L4 photo backdrop refracts the real decoded JPEG; hold the canvas until
   // it decodes so the capture never stamps `data-l4-ready` over the stand-in.
   const needPhoto = resolved.l4 && resolved.bg === "photo"
@@ -273,7 +255,6 @@ export function GlassPanelStack({ params: resolved }: GlassPanelStackProps): Rea
     <div
       data-panels-matrix=""
       data-l4={resolved.l4 ? "on" : "off"}
-      data-platform-param={resolved.platform}
       data-scheme={resolved.scheme}
       data-bg={resolved.bg}
       style={{ ...SCREEN, colorScheme: resolved.scheme }}

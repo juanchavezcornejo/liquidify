@@ -81,41 +81,28 @@ describe("material-tokens.generated.ts", () => {
     expect(existsSync(GEN_TS)).toBe(true)
   })
 
-  it("exports IOS_MATERIAL_TOKENS, MACOS_MATERIAL_TOKENS, IPADOS_MATERIAL_TOKENS", () => {
+  it("exports IOS_MATERIAL_TOKENS only — no per-platform variants (ADR-0016)", () => {
     const src = readFileSync(GEN_TS, "utf8")
     expect(src).toContain("export const IOS_MATERIAL_TOKENS")
-    expect(src).toContain("export const MACOS_MATERIAL_TOKENS")
-    expect(src).toContain("export const IPADOS_MATERIAL_TOKENS")
-    expect(src).toContain("export const MATERIAL_TOKENS_BY_PLATFORM")
+    expect(src).not.toContain("MACOS_MATERIAL_TOKENS")
+    expect(src).not.toContain("IPADOS_MATERIAL_TOKENS")
+    expect(src).not.toContain("MATERIAL_TOKENS_BY_PLATFORM")
+    expect(src).not.toContain("MaterialTokenPlatform")
   })
 
-  it("exports IOS_VIBRANT_TOKENS and IPADOS_VIBRANT_TOKENS", () => {
+  it("exports IOS_VIBRANT_TOKENS", () => {
     const src = readFileSync(GEN_TS, "utf8")
     expect(src).toContain("export const IOS_VIBRANT_TOKENS")
-    expect(src).toContain("export const IPADOS_VIBRANT_TOKENS")
   })
 
   it("IOS_MATERIAL_TOKENS has all 3 base materials and none of the old tiers", () => {
     const src = readFileSync(GEN_TS, "utf8")
-    const iosBlock = src.slice(src.indexOf("IOS_MATERIAL_TOKENS"), src.indexOf("MACOS_MATERIAL_TOKENS"))
+    const iosBlock = src.slice(src.indexOf("IOS_MATERIAL_TOKENS"), src.indexOf("IOS_VIBRANT_TOKENS"))
     for (const tier of ["regular", "interactive", "clear"]) {
       expect(iosBlock).toContain(`${tier}:`)
     }
     for (const gone of ["ultrathin:", "ultrathick:", "thick:", "chrome:", "medium:"]) {
       expect(iosBlock).not.toContain(gone)
-    }
-  })
-
-  it("MACOS_MATERIAL_TOKENS has all 3 base materials and none of the old tiers", () => {
-    const src = readFileSync(GEN_TS, "utf8")
-    const macosStart = src.indexOf("MACOS_MATERIAL_TOKENS")
-    const macosEnd = src.indexOf("IPADOS_MATERIAL_TOKENS")
-    const macosBlock = src.slice(macosStart, macosEnd)
-    for (const tier of ["regular", "interactive", "clear"]) {
-      expect(macosBlock).toContain(`${tier}:`)
-    }
-    for (const gone of ["ultrathin:", "ultrathick:", "thick:", "chrome:", "medium:"]) {
-      expect(macosBlock).not.toContain(gone)
     }
   })
 })
@@ -133,52 +120,26 @@ describe("material-tokens.generated.css", () => {
     expect(css).toContain("--lq-glass-fill-0:")
   })
 
-  it(":root fallback has macOS regular blur (3px) and light fill baseline", () => {
+  it(":root fallback has iOS regular blur (3px) and light fill baseline", () => {
     const css = readFileSync(GEN_CSS, "utf8")
-    // macOS regular is the SSR baseline (LQ-523: blur is MODEST — Apple's frost is
-    // mostly the white veil; Regular's veil was pushed whiter so the blur eases
-    // to 3px without losing the frost)
+    // iOS regular is the single baseline (ADR-0016). LQ-523: blur is MODEST —
+    // Apple's frost is mostly the white veil; Regular's veil was pushed whiter
+    // so the blur eases to 3px without losing the frost.
     expect(css).toContain("--lq-glass-material-blur: 3px")
     expect(css).toContain("--lq-glass-fill-0: light-dark(")
   })
 
-  it("scopes material tokens to the surface under a platform root (ADR-0007)", () => {
+  it("scopes material tokens to the per-surface attribute, no platform root (ADR-0016)", () => {
     // Material is a *per-surface* property: `data-glass-material` lands on the
-    // glass element (button), while `data-platform` lives on the document root
-    // (ADR-0007 surface contract). The selector must therefore be a descendant
-    // combinator — `:root[data-platform] [data-glass-material]` — not both
-    // attributes on one element. The adjacent form `[…][…]` only matches when
-    // the root itself carries the material, which no surface does, so iOS blur
-    // silently fell back to the 30px macOS `:root` value (audit dim 5).
+    // glass element (button). v1 has a single iOS variant (ADR-0016), so there
+    // is no document-root platform scope — the selector is the surface attribute
+    // alone, overriding the :root fallback by source order.
     const css = readFileSync(GEN_CSS, "utf8")
     const tiers = ["regular", "interactive", "clear"]
     for (const tier of tiers) {
-      expect(css).toContain(`[data-platform="ios"] [data-glass-material="${tier}"]`)
-      expect(css).toContain(`[data-platform="macos"] [data-glass-material="${tier}"]`)
+      expect(css).toContain(`[data-glass-material="${tier}"] {`)
     }
-    // The buggy adjacent form must be gone entirely.
-    expect(css).not.toContain(`[data-platform="ios"][data-glass-material=`)
-  })
-
-  it("emits ipados material blocks mirroring iOS HIG (ADR-0007)", () => {
-    // iPadOS shares iOS's Liquid Glass material HIG, so its raw token file is a
-    // copy of iOS's and the codegen must emit a parallel `[data-platform="ipados"]`
-    // block for every iOS tier. Without these, an iPad surface matches neither
-    // the iOS nor the macOS rule and silently falls back to the macOS `:root`
-    // 30px blur — the same dim-5 failure mode, for iPad. Guards against a
-    // regression that drops ipados from the codegen platform list.
-    const css = readFileSync(GEN_CSS, "utf8")
-    const tiers = ["regular", "interactive", "clear"]
-    for (const tier of tiers) {
-      expect(css).toContain(`[data-platform="ipados"] [data-glass-material="${tier}"]`)
-    }
-    // The shared-HIG contract in numbers: iPad's `regular` resolves the iOS
-    // 3px blur (LQ-523), the same value as the macOS fallback now that Liquid
-    // Glass is unified — so this guards the ipados block existing, not a
-    // divergent number.
-    expect(css).toMatch(
-      /:root\[data-platform="ipados"\] \[data-glass-material="regular"\] \{\s*--lq-glass-material-blur: 3px;/,
-    )
+    expect(css).not.toContain("data-platform")
   })
 
   it("uses light-dark() for scheme-adaptive fills", () => {
@@ -186,12 +147,10 @@ describe("material-tokens.generated.css", () => {
     expect(css).toContain("light-dark(")
   })
 
-  it("has vibrant fill and label vars scoped to ios and ipados", () => {
+  it("has vibrant fill and label vars at :root (ADR-0016)", () => {
     const css = readFileSync(GEN_CSS, "utf8")
     expect(css).toContain("--lq-vibrant-fill-primary:")
     expect(css).toContain("--lq-vibrant-label-primary:")
-    expect(css).toContain(`[data-platform="ios"]`)
-    expect(css).toContain(`[data-platform="ipados"]`)
   })
 
   it("playground CSS is byte-identical to glass CSS", () => {

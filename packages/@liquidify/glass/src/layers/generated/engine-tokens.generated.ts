@@ -15,18 +15,6 @@ export interface GlassEngineTokens {
   readonly fresnelPower: number
 }
 
-/** Engine tokens for the macos platform (mirrors raw/macos/glass-engine.json). */
-export const MACOS_ENGINE_TOKENS: GlassEngineTokens = {
-  displacementScale: 20,
-  edgeAttenuationRadius: 0.4,
-  saturate: 1,
-  specularIntensity: 0.6,
-  lightX: 0,
-  lightY: 0,
-  chromaticOffset: 0.001,
-  fresnelPower: 3,
-} as const
-
 /** Engine tokens for the ios platform (mirrors raw/ios/glass-engine.json). */
 export const IOS_ENGINE_TOKENS: GlassEngineTokens = {
   displacementScale: 44,
@@ -39,26 +27,5 @@ export const IOS_ENGINE_TOKENS: GlassEngineTokens = {
   fresnelPower: 6,
 } as const
 
-/** Engine tokens for the ipados platform (mirrors raw/ipados/glass-engine.json). */
-export const IPADOS_ENGINE_TOKENS: GlassEngineTokens = {
-  displacementScale: 26,
-  edgeAttenuationRadius: 0.45,
-  saturate: 1.08,
-  specularIntensity: 0.75,
-  lightX: 0,
-  lightY: 0,
-  chromaticOffset: 0.00125,
-  fresnelPower: 3.5,
-} as const
-
-/** Lookup table keyed by `<html data-platform>`. */
-export const ENGINE_TOKENS_BY_PLATFORM = {
-  macos: MACOS_ENGINE_TOKENS,
-  ios: IOS_ENGINE_TOKENS,
-  ipados: IPADOS_ENGINE_TOKENS,
-} as const
-
-export type EngineTokenPlatform = keyof typeof ENGINE_TOKENS_BY_PLATFORM
-
-/** SSR-safe default — equals MACOS_ENGINE_TOKENS (canonical baseline per ADR-0006). */
-export const DEFAULT_ENGINE_TOKENS: GlassEngineTokens = MACOS_ENGINE_TOKENS
+/** SSR-safe default — the single iOS baseline (ADR-0016). */
+export const DEFAULT_ENGINE_TOKENS: GlassEngineTokens = IOS_ENGINE_TOKENS

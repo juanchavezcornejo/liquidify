@@ -1,25 +1,18 @@
 #!/usr/bin/env node
 /**
- * Codegen — platform-scoped shadow tokens (LQ-517).
+ * Codegen — shadow tokens (LQ-517 · iOS-only per ADR-0016).
  *
- * Reads the canonical platform JSON sources at
- *   packages/@liquidify/tokens/src/raw/<platform>/shadow.json
+ * Reads the canonical iOS JSON source at
+ *   packages/@liquidify/tokens/src/raw/ios/shadow.json
  * and writes one derived artefact so the JSON stays the single source of truth:
  *
  *   apps/playground/src/lab/generated/shadow-tokens.generated.css
- *     — `:root[data-platform="…"]` blocks so the glass surface picks up the
- *       active platform's shadow tokens (glass-edge rim, ambient elevation,
- *       inset rim, level shadows) when the Storybook platform toolbar /
- *       GlassPanelStack stamps `<html data-platform>`.
+ *     — a single `:root` block carrying the iOS shadow tokens (glass-edge rim,
+ *       ambient elevation, inset rim, level shadows) for the lab.
  *
- * Why this exists: `@liquidify/tokens/variables.css` ships only the **macOS**
- * shadow values at `:root` (build.mjs copies the macOS variant as the package
- * default). Material + engine tokens already get platform-scoped generated CSS
- * (material-tokens.mjs / glass-engine.mjs), but shadows did not — so an iOS
- * surface rendered macOS shadows and the iOS/iPadOS `shadow.json` variants never
- * reached the screen. This generator closes that gap, mirroring the engine /
- * material precedent (playground-scoped overrides layered over the macOS
- * `:root` defaults from variables.css).
+ * v1 is a single variant (ADR-0016): the macOS / iPadOS `shadow.json` files
+ * remain on disk as archived source but are no longer read. The engine + material
+ * generated CSS are likewise iOS-only (material-tokens.mjs / glass-engine.mjs).
  *
  * Modes:
  *   node scripts/codegen/shadow-tokens.mjs            # write artefacts
@@ -34,7 +27,9 @@ import { fileURLToPath } from 'node:url';
 import { biomeFormat, writeIfChanged } from '../lib/codegen-utils.mjs';
 
 const REPO_ROOT = resolve(fileURLToPath(import.meta.url), '..', '..', '..');
-const PLATFORMS = /** @type {const} */ (['ios', 'ipados', 'macos']);
+// iOS only (ADR-0016). macOS/iPadOS shadow.json remain on disk as archived
+// source but are no longer read.
+const PLATFORMS = /** @type {const} */ (['ios']);
 
 const CSS_PLAYGROUND_OUT = resolve(
   REPO_ROOT,
@@ -82,9 +77,7 @@ function declarations(shadow) {
 
 function renderCss(data) {
   const blocks = [HEADER_CSS];
-  for (const platform of PLATFORMS) {
-    blocks.push(`:root[data-platform="${platform}"] {\n${declarations(data[platform].shadow)}\n}\n`);
-  }
+  blocks.push(`:root {\n${declarations(data.ios.shadow)}\n}\n`);
   return blocks.join('\n');
 }
 

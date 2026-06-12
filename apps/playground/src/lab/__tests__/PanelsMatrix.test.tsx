@@ -12,7 +12,6 @@ import { PanelsMatrix, parsePanelsParams } from "../PanelsMatrix"
 describe("parsePanelsParams", () => {
   it("defaults to macOS, L4 off, diagonal backdrop, light scheme, no scripted light, static motion", () => {
     expect(parsePanelsParams("")).toEqual({
-      platform: "macos",
       l4: false,
       bg: "diagonal",
       scheme: "light",
@@ -40,15 +39,6 @@ describe("parsePanelsParams", () => {
     expect(parsePanelsParams("?bg=nope").bg).toBe("diagonal")
   })
 
-  it("reads a valid platform", () => {
-    expect(parsePanelsParams("?platform=ios").platform).toBe("ios")
-    expect(parsePanelsParams("?platform=ipados").platform).toBe("ipados")
-  })
-
-  it("falls back to macOS for an unknown platform", () => {
-    expect(parsePanelsParams("?platform=windows").platform).toBe("macos")
-  })
-
   it("enables L4 only on l4=1", () => {
     expect(parsePanelsParams("?l4=1").l4).toBe(true)
     expect(parsePanelsParams("?l4=0").l4).toBe(false)
@@ -73,7 +63,6 @@ describe("PanelsMatrix", () => {
     )
 
   const baseParams = {
-    platform: "macos",
     l4: false,
     bg: "diagonal",
     scheme: "light",
@@ -107,7 +96,7 @@ describe("PanelsMatrix", () => {
   })
 
   it("mounts an L4 canvas per panel when L4 is on", () => {
-    const { container } = renderMatrix({ params: { ...baseParams, platform: "ios", l4: true } })
+    const { container } = renderMatrix({ params: { ...baseParams, l4: true } })
     expect(container.querySelectorAll("[data-l4-canvas]").length).toBe(6)
     expect(container.querySelector("[data-panels-matrix]")?.getAttribute("data-l4")).toBe("on")
   })
@@ -116,7 +105,7 @@ describe("PanelsMatrix", () => {
     // The photo source refracts the real decoded JPEG; the canvas is held back
     // until decode so a capture never stamps data-l4-ready over the stand-in.
     // Image.decode is unavailable under jsdom, so the canvas stays unmounted.
-    const { container } = renderMatrix({ params: { ...baseParams, platform: "ios", l4: true, bg: "photo" } })
+    const { container } = renderMatrix({ params: { ...baseParams, l4: true, bg: "photo" } })
     expect(container.querySelector("[data-l4-canvas]")).toBeNull()
     expect(container.querySelector("[data-panels-matrix]")?.getAttribute("data-l4")).toBe("on")
   })

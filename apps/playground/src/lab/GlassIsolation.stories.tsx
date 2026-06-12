@@ -3,11 +3,11 @@
  * lifecycle plan).
  *
  * Drives {@link GlassIsolationSwatch} from the Storybook toolbar (Lab
- * background / platform / layout) and story args (`material`, `perf`,
- * `isolate`). The Playwright spec at
+ * background / layout) and story args (`material`, `perf`, `isolate`). The
+ * Playwright spec at
  * `apps/playground/src/lab/__e2e__/glass-isolation.e2e.spec.ts` sweeps the
- * args via `?args=…` and the platform via `?globals=labPlatform:…`, capturing a
- * baseline per axis so a single engine-token change diffs a single slice.
+ * args via `?args=…`, capturing a baseline per axis so a single engine-token
+ * change diffs a single slice (single iOS variant, ADR-0016).
  *
  * Args (not globals) carry material/perf/isolate so the same story id renders
  * every cell — Storybook serialises them into the URL the spec builds.

@@ -253,30 +253,23 @@ function SingleFilter({ material, perf, tokens, lensMapUri, edgeMaskUri }: Singl
 
 /**
  * The L1 refraction filters as SVG markup. Renders one `<filter>` per
- * material × perf combination (currently {@link GLASS_MATERIALS}.length ×
- * {@link GLASS_PERF_MODES}.length = 14), with attrs derived from the active
- * platform's `--lq-glass-engine-*` tokens. Re-reads tokens whenever the
- * `<html data-platform>` attribute mutates (the playground / consumer's
- * platform selector) so a runtime platform swap repaints without remount.
+ * material × perf combination ({@link GLASS_MATERIALS}.length ×
+ * {@link GLASS_PERF_MODES}.length), with attrs derived from the
+ * `--lq-glass-engine-*` tokens — the single iOS baseline (ADR-0016).
  *
  * SVG filter primitives do not accept CSS `var()`; tokens are read via
  * `getComputedStyle(document.documentElement)` once on mount and inlined as
  * numeric attrs. The edge-mask data URI is memoized by attenuation radius so
- * the 14-filter render does not rebuild the SVG string on every token change.
+ * the render does not rebuild the SVG string on every token change.
  * Mounted by {@link GlassRoot}; not intended to be rendered directly by
  * consumers.
  */
 export function GlassRefractionFilter(): ReactElement {
   const [tokens, setTokens] = useState<EngineTokens>(DEFAULT_TOKENS)
   useEffect(() => {
+    // Single iOS baseline (ADR-0016) — read the engine tokens once on mount.
+    // There is no platform switch to observe.
     setTokens(readEngineTokens())
-    if (typeof MutationObserver === "undefined") return
-    const observer = new MutationObserver(() => setTokens(readEngineTokens()))
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["data-platform"],
-    })
-    return () => observer.disconnect()
   }, [])
   // Lens map + edge mask depend only on the edge-attenuation token and are
   // shared by every filter — distortion is a single source of truth (LQ-523), so

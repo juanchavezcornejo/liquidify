@@ -19,19 +19,16 @@ import { expect, test } from "@playwright/test"
 
 const STORY_ID = "lab-panels--default"
 
-const CELLS = [
-  { platform: "ios", background: "diagonal" },
-  { platform: "ios", background: "photo" },
-] as const
+const CELLS = [{ background: "diagonal" }, { background: "photo" }] as const
 
 test.describe("Glass engine · live pointer-tracked specular", () => {
   for (const cell of CELLS) {
-    const name = `motion/${cell.platform}-${cell.background}-live.png`
+    const name = `motion/ios-${cell.background}-live.png`
     test(`live motion ${name}`, { tag: ["@visual", "@safari"] }, async ({ page }) => {
       await page.emulateMedia({ reducedMotion: "no-preference" })
       await page.setViewportSize({ width: 1100, height: 720 })
-      const params = `l4=1&platform=${cell.platform}&bg=${cell.background}&motion=live`
-      const globals = `labPlatform:${cell.platform};labBackground:${cell.background};labMotion:live;labLayout:solo`
+      const params = `l4=1&bg=${cell.background}&motion=live`
+      const globals = `labBackground:${cell.background};labMotion:live;labLayout:solo`
       await page.goto(`/iframe.html?id=${STORY_ID}&viewMode=story&${params}&globals=${encodeURIComponent(globals)}`)
 
       // The live panes expose the smoothed light on their stack element.

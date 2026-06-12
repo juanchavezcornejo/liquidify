@@ -8,7 +8,6 @@ import { l1Refraction } from "./l1-svg-filter"
 import { l2Backdrop } from "./l2-backdrop"
 import { l3Gradient } from "./l3-gradient"
 
-export type { EngineTokenPlatform } from "./generated/engine-tokens.generated"
 export type { GlassMaterial, GlassPerf } from "./l1-svg-filter"
 export {
   filterIdFor,

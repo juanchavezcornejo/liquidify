@@ -4,25 +4,12 @@
  * Run `node scripts/codegen/glass-engine.mjs` to regenerate.
  * Enforced by the `glass_engine_generated_fresh` pre-commit checker.
  *
- * Lab-only override that scopes the four --lq-glass-engine-* tokens to the
- * active html data-platform selector, so the Storybook platform toolbar can
- * grade refraction without remounting stories. Tokens are unitless and this
- * file is outside the packages source tree, so no_raw_css_units does not
- * apply.
+ * Lab-only :root block carrying the four --lq-glass-engine-* iOS tokens
+ * (single variant, ADR-0016). Tokens are unitless and this file is outside
+ * the packages source tree, so no_raw_css_units does not apply.
  */
 
-:root[data-platform="macos"] {
-  --lq-glass-engine-displacement-scale: 20;
-  --lq-glass-engine-edge-attenuation-radius: 0.4;
-  --lq-glass-engine-saturate: 1;
-  --lq-glass-engine-specular-intensity: 0.6;
-  --lq-glass-engine-light-x: 0;
-  --lq-glass-engine-light-y: 0;
-  --lq-glass-engine-chromatic-offset: 0.001;
-  --lq-glass-engine-fresnel-power: 3;
-}
-
-:root[data-platform="ios"] {
+:root {
   --lq-glass-engine-displacement-scale: 44;
   --lq-glass-engine-edge-attenuation-radius: 0.7;
   --lq-glass-engine-saturate: 1.15;
@@ -31,15 +18,4 @@
   --lq-glass-engine-light-y: 0;
   --lq-glass-engine-chromatic-offset: 0.0015;
   --lq-glass-engine-fresnel-power: 6;
-}
-
-:root[data-platform="ipados"] {
-  --lq-glass-engine-displacement-scale: 26;
-  --lq-glass-engine-edge-attenuation-radius: 0.45;
-  --lq-glass-engine-saturate: 1.08;
-  --lq-glass-engine-specular-intensity: 0.75;
-  --lq-glass-engine-light-x: 0;
-  --lq-glass-engine-light-y: 0;
-  --lq-glass-engine-chromatic-offset: 0.00125;
-  --lq-glass-engine-fresnel-power: 3.5;
 }

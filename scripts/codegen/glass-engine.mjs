@@ -11,8 +11,8 @@
  *        default and (eventually) the platform lookup table.
  *
  *   2. apps/playground/src/lab/generated/platform-tokens.generated.css
- *      — :root[data-platform="…"] blocks the Storybook platform toolbar
- *        toggles to repaint refraction live.
+ *      — a single :root block carrying the iOS --lq-glass-engine-* tokens for
+ *        the lab (single variant, ADR-0016).
  *
  * Modes:
  *   node scripts/codegen/glass-engine.mjs            # write artefacts
@@ -28,7 +28,9 @@ import { fileURLToPath } from 'node:url';
 import { biomeFormat, writeIfChanged } from '../lib/codegen-utils.mjs';
 
 const REPO_ROOT = resolve(fileURLToPath(import.meta.url), '..', '..', '..');
-const PLATFORMS = /** @type {const} */ (['macos', 'ios', 'ipados']);
+// iOS only (ADR-0016). macOS/iPadOS token files remain on disk as archived
+// source but are no longer read; the engine renders a single iOS baseline.
+const PLATFORMS = /** @type {const} */ (['ios']);
 
 // json-key → camelCase TS key. Mirrors the EngineTokens interface in
 // l1-svg-filter.tsx so both halves of the contract live in one place.
@@ -108,11 +110,9 @@ const HEADER_CSS =
   ' * Run `node scripts/codegen/glass-engine.mjs` to regenerate.\n' +
   ' * Enforced by the `glass_engine_generated_fresh` pre-commit checker.\n' +
   ' *\n' +
-  ' * Lab-only override that scopes the four --lq-glass-engine-* tokens to the\n' +
-  ' * active html data-platform selector, so the Storybook platform toolbar can\n' +
-  ' * grade refraction without remounting stories. Tokens are unitless and this\n' +
-  ' * file is outside the packages source tree, so no_raw_css_units does not\n' +
-  ' * apply.\n' +
+  ' * Lab-only :root block carrying the four --lq-glass-engine-* iOS tokens\n' +
+  ' * (single variant, ADR-0016). Tokens are unitless and this file is outside\n' +
+  ' * the packages source tree, so no_raw_css_units does not apply.\n' +
   ' */\n\n';
 
 function renderTs(tokens) {
@@ -145,33 +145,19 @@ function renderTs(tokens) {
   }
 
   lines.push(
-    '/** Lookup table keyed by `<html data-platform>`. */',
+    '/** SSR-safe default — the single iOS baseline (ADR-0016). */',
   );
-  lines.push('export const ENGINE_TOKENS_BY_PLATFORM = {');
-  for (const platform of PLATFORMS) {
-    lines.push(`  ${platform}: ${platform.toUpperCase()}_ENGINE_TOKENS,`);
-  }
-  lines.push('} as const\n');
-
-  lines.push('export type EngineTokenPlatform = keyof typeof ENGINE_TOKENS_BY_PLATFORM\n');
-
-  lines.push(
-    '/** SSR-safe default — equals MACOS_ENGINE_TOKENS (canonical baseline per ADR-0006). */',
-  );
-  lines.push('export const DEFAULT_ENGINE_TOKENS: GlassEngineTokens = MACOS_ENGINE_TOKENS\n');
+  lines.push('export const DEFAULT_ENGINE_TOKENS: GlassEngineTokens = IOS_ENGINE_TOKENS\n');
 
   return lines.join('\n');
 }
 
 function renderCss(tokens) {
-  const blocks = PLATFORMS.map((platform) => {
-    const row = tokens[platform];
-    const decls = Object.entries(CSS_VAR_FOR_JSON)
-      .map(([jsonKey, cssVar]) => `  ${cssVar}: ${row[jsonKey]};`)
-      .join('\n');
-    return `:root[data-platform="${platform}"] {\n${decls}\n}\n`;
-  });
-  return HEADER_CSS + blocks.join('\n');
+  const row = tokens.ios;
+  const decls = Object.entries(CSS_VAR_FOR_JSON)
+    .map(([jsonKey, cssVar]) => `  ${cssVar}: ${row[jsonKey]};`)
+    .join('\n');
+  return `${HEADER_CSS}:root {\n${decls}\n}\n`;
 }
 
 function main() {

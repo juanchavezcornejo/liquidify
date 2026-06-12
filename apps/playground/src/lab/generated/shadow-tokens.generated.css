@@ -5,7 +5,7 @@
  * Enforced by the `shadow_tokens_generated_fresh` pre-commit checker.
  */
 
-:root[data-platform="ios"] {
+:root {
   --lq-shadow-level1: 0 0.0625rem 0.1875rem rgba(0, 0, 0, 0.12);
   --lq-shadow-level2: 0 0.125rem 0.5rem rgba(0, 0, 0, 0.15);
   --lq-shadow-level3: 0 0.25rem 1rem rgba(0, 0, 0, 0.18);
@@ -24,46 +24,4 @@
   --lq-shadow-ambient-1: 0 0.125rem 0.375rem rgba(0, 0, 0, 0.1);
   --lq-shadow-ambient-2: 0 0.5rem 1.375rem rgba(0, 0, 0, 0.2);
   --lq-shadow-ambient-3: 0 0.75rem 1.75rem rgba(0, 0, 0, 0.14);
-}
-
-:root[data-platform="ipados"] {
-  --lq-shadow-level1: 0 0.0625rem 0.1875rem rgba(0, 0, 0, 0.12);
-  --lq-shadow-level2: 0 0.125rem 0.5rem rgba(0, 0, 0, 0.15);
-  --lq-shadow-level3: 0 0.25rem 1rem rgba(0, 0, 0, 0.18);
-  --lq-shadow-inset-rim: inset 0 0.03125rem 0 rgba(255, 255, 255, 0.5);
-  --lq-shadow-glass-edge:
-    inset 0 0.046875rem 0.015625rem rgba(255, 255, 255, 1), inset 0 -0.0375rem 0 rgba(0, 0, 0, 0.2),
-    0 0 0 0.03125rem rgba(255, 255, 255, 0.15);
-  --lq-shadow-glass-edge-chrome: inset 0 -0.0375rem 0 rgba(0, 0, 0, 0.2);
-  --lq-shadow-glass-specular-corners:
-    radial-gradient(150% 150% at 0% 0%, var(--lq-glass-specular-tint, rgba(255, 255, 255, 0.9)), transparent 50%),
-    radial-gradient(150% 150% at 100% 100%, var(--lq-glass-specular-tint, rgba(255, 255, 255, 0.9)), transparent 50%);
-  --lq-shadow-glass-specular-width: 0.03125rem;
-  --lq-shadow-glass-specular-inset: 0rem;
-  --lq-shadow-glass-specular-mask: #000;
-  --lq-shadow-glass-specular-opacity: 0.5;
-  --lq-shadow-ambient-1: 0 0.125rem 0.375rem rgba(0, 0, 0, 0.09);
-  --lq-shadow-ambient-2: 0 0.5rem 1.375rem rgba(0, 0, 0, 0.2);
-  --lq-shadow-ambient-3: 0 0.75rem 1.75rem rgba(0, 0, 0, 0.13);
-}
-
-:root[data-platform="macos"] {
-  --lq-shadow-level1: 0 0.0625rem 0.1875rem rgba(0, 0, 0, 0.12);
-  --lq-shadow-level2: 0 0.125rem 0.5rem rgba(0, 0, 0, 0.15);
-  --lq-shadow-level3: 0 0.25rem 1rem rgba(0, 0, 0, 0.18);
-  --lq-shadow-inset-rim: inset 0 0.03125rem 0 rgba(255, 255, 255, 0.4);
-  --lq-shadow-glass-edge:
-    inset 0 0.046875rem 0.015625rem rgba(255, 255, 255, 0.92), inset 0 -0.03125rem 0 rgba(0, 0, 0, 0.12),
-    0 0 0 0.03125rem rgba(255, 255, 255, 0.3);
-  --lq-shadow-glass-edge-chrome: inset 0 -0.03125rem 0 rgba(0, 0, 0, 0.12);
-  --lq-shadow-glass-specular-corners:
-    radial-gradient(150% 150% at 0% 0%, var(--lq-glass-specular-tint, rgba(255, 255, 255, 0.85)), transparent 50%),
-    radial-gradient(150% 150% at 100% 100%, var(--lq-glass-specular-tint, rgba(255, 255, 255, 0.85)), transparent 50%);
-  --lq-shadow-glass-specular-width: 0.03125rem;
-  --lq-shadow-glass-specular-inset: 0rem;
-  --lq-shadow-glass-specular-mask: #000;
-  --lq-shadow-glass-specular-opacity: 0.5;
-  --lq-shadow-ambient-1: 0 0.125rem 0.375rem rgba(0, 0, 0, 0.08);
-  --lq-shadow-ambient-2: 0 0.375rem 1rem rgba(0, 0, 0, 0.1);
-  --lq-shadow-ambient-3: 0 0.75rem 1.75rem rgba(0, 0, 0, 0.12);
 }
