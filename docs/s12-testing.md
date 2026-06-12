@@ -6,7 +6,8 @@ A passing test is not evidence the code works; a passing test is evidence _this 
 | --- | --- | --- | --- | --- |
 | Unit | Vitest + jsdom | See §12.2 below | Full suite < 30s on CI | Does each function / hook satisfy spec § 4 and § 6 on inputs we can enumerate? |
 | Integration | Vitest + Testing Library | Every component has at least one | < 90s | Does the component compose correctly with siblings — focus, controlled vs uncontrolled, token resolution? |
-| Visual regression | Playwright · WebKit + Chromium | 1 snapshot per spec §3 state × applicable platform×viewport cell | < 8s per component | Macro-diff < 1.5%; per-pixel max delta < 0.5%. See §12.5. |
+| Visual regression | Playwright · WebKit + Chromium | 1 snapshot per spec §3 state × applicable platform×viewport cell | < 8s per component | Macro-diff < 1.5%; per-pixel max delta < 0.5%. Chrome warps the live backdrop; Safari/FF show frost + animated surface light, no warp (§24.3, §24.16). |
+| Accessibility | axe-core + contrast · Playwright | Every component: axe clean + WCAG AA contrast | in the visual suite | Does the surface meet the §24.7 a11y contract — solid fallback, reduced-transparency → frosted, forced-colors → solid? A failure does not merge, glass or not. |
 | End-to-end flow | Playwright | One per category | < 4 min | Realistic user flow across components. |
 | Animation | WAAPI · Playwright clock · perf trace | See §12.4 | Embedded in unit + visual suites | Does the animation match the contract declared in spec § 3? |
 | Regression corpus | Vitest under tests/regression/ | One file per fixed bug · forever | Part of unit suite | What broke before, asserted not to break again. |
@@ -34,21 +35,21 @@ Liquid Glass components animate. Animation verification commits to three determi
 | Performance trace budget | Free · Playwright | page.tracing.start() → measure frame timing. A regression of > 2ms / frame on the glass-engine representative scene fails the build and requires an ADR. Part of the glass-engine performance discipline. |
 
 For animated components, `scripts/checks/waapi_present.py` verifies that the test file imports `getAnimations` or references `page.clock` whenever the spec § 3 declares a non-zero `motion.duration`. Missing the assertion blocks the `pre-commit`. 
-> ⚠ AI-as-visual-judge · rejected for v0.1Bible · scope note — LLM visual judgment ("does this animation feel like SwiftUI") is non-deterministic and exactly the failure mode §12 R04 warns about (calibration drift). It may be reintroduced as part of the visual-reviewer subagent for cinematic-tier showcases only, behind an explicit opt-in. Never as a gate.
+> ⚠ AI-as-visual-judge · rejected for v0.1Bible · scope note — LLM visual judgment ("does this animation feel like SwiftUI") is non-deterministic and exactly the failure mode §12 R04 warns about (calibration drift). It may be reintroduced as part of the visual-reviewer subagent for showcase surfaces only, behind an explicit opt-in. Never as a gate.
 ### §12.5 — Viewport × platform matrix 
-Each component's `spec.md` § 7 declares the cells of the test matrix that apply to it. Cells are the Cartesian product of Tailwind-aligned viewport widths and platform variants, less the implausible combinations: 
+Each component's `spec.md` § 7 declares the cells of the test matrix that apply to it. Platform is no longer an axis — there is a single iOS variant (ADR-0016) — so cells are the Tailwind-aligned viewport widths alone: 
 
-| Viewport | Width | iOS | iPadOS | macOS |
-| --- | --- | --- | --- | --- |
-| (below sm) | < 640px | required | — | — |
-| sm | 640px | required | required | — |
-| md | 768px | required | required | — |
-| lg | 1024px | — | required | required |
-| xl | 1280px | — | — | required |
-| 2xl | 1536px | — | — | required |
+| Viewport | Width | iOS |
+| --- | --- | --- |
+| (below sm) | < 640px | required |
+| sm | 640px | required |
+| md | 768px | required |
+| lg | 1024px | required |
+| xl | 1280px | required |
+| 2xl | 1536px | required |
 
-Nine cells. The `viewport_matrix.py` checker validates that spec § 7 names the cells the component supports and that the corresponding visual snapshots exist. The viewport names are Tailwind's; the breakpoint _tokens_ live in `@liquidify/tokens` under `--lq-bp-*`. 
-> ⚠ Viewports are notplatformBible · clarification — Viewport width is a test-matrix axis. It does not drive platform inference— that violates §05 (auto-detection forbidden). Platform is selected by <PlatformProvider>; viewport is an orthogonal concern about where the component renders. A macOS variant at 768px is a deliberate consumer choice, not an iPadOS-in-disguise.
+Six cells (iOS at each viewport width). The `viewport_matrix.py` checker validates that spec § 7 names the cells the component supports and that the corresponding visual snapshots exist. The viewport names are Tailwind's; the breakpoint _tokens_ live in `@liquidify/tokens` under `--lq-bp-*`. 
+> ⚠ Viewports are notplatformBible · clarification — Viewport width is a test-matrix axis. It does not drive platform inference— that violates §05 (auto-detection forbidden). There is a single platform (iOS, ADR-0016); viewport is an orthogonal concern about where the component renders. Viewport width never drives a platform — there is a single iOS variant (ADR-0016), so a 768px render is iOS at 768px, not a different variant.
 ### §12.6 — Falsifiable verification · the bible's Ch X rule 
 > **Rule** — Never Accept a verification statement that has no failure mode. PR descriptions and commit messages must not contain phrases like "tests pass," "looks good," or "I checked." Acceptable phrasing names the falsifier: "The test switch.test.tsx::handles-disabled-toggle asserts X. Before the fix it failed with Y; after the fix it passes." An LLM that produces an unfalsifiable status claim has no mechanism for being wrong, and so will be wrong silently. The discipline lives in the verification-guardrail skill (§08.3) and, where mechanically checkable, in the conventional_commit.py hook.
 ### §12.7 — The regression corpus protocol · unchanged 

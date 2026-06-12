@@ -6,7 +6,9 @@ The history of this document. New entries appear at the top. The latest entry is
 
 | Version | Class | Date | ADR | Summary |
 | --- | --- | --- | --- | --- |
-| v0.1.0 live | Initial | May 2026 | 0001 · 0002 · 0003 | Initial canonical bible. Glass engine four-layer model with tier negotiation; agent-agnostic Python git-hook enforcement (ADR-0001); coverage floors with a mandatory mutation probe (ADR-0002); rem-primary, tokens-only CSS unit policy (ADR-0003); the spec → tests → impl → docs pipeline; Notion LQ-XXX project tracking; and five bootstrap workstreams. |
+| v1.1.0 live | Structural | 2026-06-12 | 0016 (0006/0007 re-amended) | iOS-only engine (LQ-531). Platform-variant switching removed — single iOS `:root` baseline; no `data-platform`, no `PlatformProvider`, no per-platform CSS scoping or `*_BY_PLATFORM` lookups. macOS/iPadOS token *source files* retained on disk as archived source (re-open via §22). §05 reduced to a single variant; §12.5 matrix loses the platform axis; `no_platform_switching` checker added. |
+| v1.0.0 | Structural | 2026-06-12 | 0011 · 0012 · 0013 · 0014 · 0015 · (0004/0006/0007 amended · 0010 retired) | Era two · §24 Liquid Glass component-library charter merged through the bible (LQ-511). Engine re-framed CSS/SVG-only — no WebGL, no capture (D1/D2); `material` scale `frosted · regular · clear` (D6); `<Theme>` · `<Material>` · `<Backdrop>` providers + universal `asChild` (D4/D7); glass obligatory with a solid a11y/perf floor (D3); pure npm distribution (D5). Front matter through §23 reconciled to §24; §17 roadmap replaced by the P0–P4 sequence; risk register and glossary re-keyed. |
+| v0.1.0 | Initial | May 2026 | 0001 · 0002 · 0003 | Initial canonical bible. Glass engine four-layer model with tier negotiation; agent-agnostic Python git-hook enforcement (ADR-0001); coverage floors with a mandatory mutation probe (ADR-0002); rem-primary, tokens-only CSS unit policy (ADR-0003); the spec → tests → impl → docs pipeline; Notion LQ-XXX project tracking; and five bootstrap workstreams. |
 
 ### Classes of amendment 
 | Class | Examples | Gate | Process |

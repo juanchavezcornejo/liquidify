@@ -10,10 +10,11 @@ What user problem does this component solve. One paragraph. No jargon.
 - Default values for every optional prop.
 - Polymorphism rules (asChild? composition? render-prop?).
 
-- Layer composition (which of the four layers does this component use? §04).
+- Layer composition (which of the three CSS/SVG layers L1–L3 does this surface use? §04 · §24.3).
+- Material scale: behaviour at frosted / regular / clear, and the solid a11y fallback (§24.5 · ADR-0012).
 - Token references (variant → token map). NEVER hard-coded values.
 - Motion: durations, easings, reduced-motion behaviour.
-- Platform variants: differences for iOS / iPadOS / macOS / web.
+- Platform variants: differences for iOS / iPadOS / macOS.
 
 - States: rest / hover / focus-visible / active / disabled / loading / error.
 - Keyboard: which keys do what. Tab order. Focus trap rules if overlay.

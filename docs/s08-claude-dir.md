@@ -13,13 +13,13 @@
 | Concern | Disposition | Where its content lives |
 | --- | --- | --- |
 | .claude/hooks/ | Moved | .githooks/ + scripts/checks/. Agent-agnostic. See §15. |
-| .claude/rules/glass-layers.md | Deleted | TSDoc on GlassRenderer and each layer module |
-| .claude/rules/platform-precedence.md | Deleted | TSDoc on PlatformProvider |
+| .claude/rules/glass-layers.md | Deleted | TSDoc on `<Material>` and each L1–L3 layer module |
+| .claude/rules/platform-precedence.md | Deleted | TSDoc on `<Material>`; iOS-only, no document-root platform attribute (ADR-0016) |
 | .claude/rules/caching-discipline.md | Inlined | Folded into CLAUDE.md as a sub-20-line section |
 | .claude/skills/token-conventions/ | Deleted | TSDoc on @liquidify/tokens entry point + the tokens README |
-| .claude/skills/platform-variant-rules/ | Deleted | Same as the rule above — PlatformProvider TSDoc |
+| .claude/skills/platform-variant-rules/ | Deleted | Same as the rule above — `<Material>` TSDoc; single iOS variant (ADR-0016) |
 | .claude/skills/commit-style/ | Deleted | The commit-msg hook + .gitmessage template |
-| .claude/skills/glass-engine-internals/ | Deleted | TSDoc on useGlass, the renderer singleton, tier-negotiation function |
+| .claude/skills/glass-engine-internals/ | Deleted | TSDoc on useGlass, `<Material>`, the three providers (§24.4) |
 
 ### §08.3 — Surviving skills 
 Three skills live here. Each contains procedural knowledge that has no natural home in code TSDoc — they describe how to _perform_ a task, not what a symbol _is_. 

@@ -30,22 +30,22 @@ Brief reminders of the project's core vocabulary. Full definitions live in their
 | Adversarial review | Cross-model second-pass on a diff before commit. Manual (§15.5). | §09 |
 | Amendment protocol | The process for changing a locked decision via ADR. | §22 |
 | Bible | This document. Canonical reference; if it's silent on a topic that goes wrong, file an amendment. | §01 |
-| Cinematic tier | The L4 WebGL refraction tier. Opt-in, perf-gated, falls back silently. | §04 |
+| Backdrop warp | SVG-displacement refraction of the live backdrop. Chrome only; Safari/FF get frost + animated surface light, no warp. | §24.3 |
 | Contrast floor | Per-platform token defining the minimum tint opacity that guarantees 4.5:1 contrast. | §04 |
 | Doc-fetcher | Subagent that fetches and caches HIG pages. Orchestrator never reads raw HIG. | §08, §10 |
 | Falsifiable verification | Every status claim names what would have falsified it. No "looks good" prose. | §12.6 |
 | Figma extractor | Subagent that pulls design tokens and component anatomy from Figma. | §08, §10 |
-| Four layers | L1 SVG refraction · L2 backdrop blur · L3 specular/rim · L4 WebGL cinematic. | §04 |
-| Glass engine | @liquidify/glass. The four-layer renderer + tier negotiation + token resolution. | §04 |
+| Three layers | L1 SVG refraction · L2 backdrop blur/saturate · L3 tint/specular/surface light. CSS/SVG only, no L4. | §04 · §24.3 |
+| Glass engine | @liquidify/glass. The three-layer CSS/SVG renderer + `<Material>`/`<Backdrop>` + token resolution. | §04 · §24 |
 | Locked spec | A spec.md whose hash is recorded in spec_locked.json; immutable for the sprint. | §11 |
-| Platform variant | iOS / iPadOS / macOS. Selected via PlatformProvider. Never auto-detected. | §05 |
+| Platform variant | iOS only (v1). iPadOS / macOS token sources archived, not rendered (ADR-0016). | §05 |
 | Regression corpus | The tests/regression/RG-*.test.ts archive. One file per fixed bug, forever. | §12.7 |
 | Routing matrix | The Haiku/Sonnet/Opus assignment for each task class. 80/15/5 sustained target. | §09 |
 | Spec validate | spec_validate.py. Schema check on spec.md; runs at pre-commit. | §11, §15 |
 | Spec-writer | Subagent that authors spec.md against the §11 schema. | §08, §10 |
 | Sprint freeze | A locked spec is read-only for the sprint duration. Mutation needs an ADR. | §11 |
 | Subagent | An isolated worker with its own context window. Seven defined; cap at 60-line system prompts. | §08 |
-| Tier negotiation | Monotonic downgrade-only function resolving the glass tier per surface. | §04 |
+| Material scale | Per-element glass clarity: `frosted · regular · clear`, plus the solid a11y/perf fallback. | §24.5 |
 | Token economy | The discipline of treating context-window tokens as a budgeted resource. | §14 |
 
 ### Cross-reference map 
@@ -54,7 +54,7 @@ Where to look first for each category of concern:
 | If you're looking for… | Start at |
 | --- | --- |
 | What the library does | The component's spec.md, then TSDoc on its export |
-| Why a decision was made | docs/adr/ — three locked, sixteen pending |
+| Why a decision was made | docs/adr/ — 0001/0002/0003 locked + the era-two charter (0011–0015); see §19 |
 | What work is happening | Notion via the MCP connector — never a repo file |
 | How a rule is enforced | scripts/checks/<rule>.py — the rule is the checker |
 | How to add a token | packages/@liquidify/tokens/README.md + src/raw/ |

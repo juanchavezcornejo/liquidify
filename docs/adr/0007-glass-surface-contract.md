@@ -126,6 +126,15 @@ The surface contract — `useGlass` as the sole stamping authority, **single ele
 - **`GlassRoot` → `<Material>`.** The document-root owner referenced in §3 / §4 is renamed; the
   `MutationObserver` platform re-read (ADR-0006 §8) moves with it. `PlatformProvider` is removed.
 
+## Amendment — 2026-06-12 · LQ-531 (iOS-only · ADR-0016)
+
+The `data-platform` clauses are **void**. v1 ships a single platform (ADR-0016): there is no
+`<html data-platform>`, no document-root platform owner, and no per-platform CSS scoping. The
+`data-platform` row of the §4 attribute-contract table and the §3 "document-root ownership" rule are
+removed. `useGlass` remains the sole stamping authority for `data-glass-material` / `data-glass-perf`;
+those surface attributes are unaffected. The iOS values are the single `:root` baseline the surface
+reads.
+
 ## Supersedes
 
 None. Extends ADR-0006 (glass engine fidelity).

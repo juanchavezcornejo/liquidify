@@ -15,7 +15,7 @@ How `@liquidify/react` is named, scoped, licensed, and owned — and an explicit
 
 ### What this is _not_
   * **Not a Vue/Svelte/Web-Components library.** Out of scope for v0.1 (§20). The `@liquidify/glass` engine is intentionally framework-agnostic in its CSS/SVG surfaces so future adapters do not require an architectural rewrite — but they are not v0.1.
-  * **Not a generic theming kit.** Three platform variants (iOS / iPadOS / macOS). Custom themes beyond these are out of scope.
-  * **Not a Canvas-rendered UI.** The DOM stays real HTML. Accessibility, focus management, form participation, and SSR depend on it. WebGL is a progressive enhancement layer for surfaces over moving content — it never replaces the DOM.
+  * **Not a generic theming kit.** One platform variant — iOS (v1; iPadOS / macOS token sources archived, not rendered — ADR-0016). Custom themes beyond this are out of scope.
+  * **Not a Canvas-rendered UI.** The DOM stays real HTML. Accessibility, focus management, form participation, and SSR depend on it. The engine is CSS + SVG only — it never captures or rasterizes the backdrop, and there is no WebGL layer (§24 D1/D2 · ADR-0011).
   * **Not WCAG-certified.** Best-effort accessibility, with documented gaps per component. Certification is not a v0.1 commitment; it is a future workstream.
   * **Not pixel-perfect to SwiftUI.** Different rendering pipelines make exact pixel parity impossible. The bar is "indistinguishable to a casual Apple user in side-by-side screenshots" — operationalised by Playwright pixel-diff thresholds in §12.
