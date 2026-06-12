@@ -31,16 +31,15 @@ export function filterIdFor(material: GlassMaterial, perf: GlassPerf): string {
 }
 
 /**
- * Distortion is a SINGLE source of truth (LQ-523). Every engine component — the
- * L1 SVG filter here and the L4 WebGL shader (`l4/L4Canvas.tsx`) — drives the
- * refraction from the same platform tokens (`displacementScale` warp strength +
+ * Distortion is a SINGLE source of truth (LQ-523). The L1 SVG filter drives
+ * the refraction from the engine tokens (`displacementScale` warp strength +
  * `edgeAttenuationRadius` lens-ramp geometry); there is no per-material lensing
- * delta. The three base materials (`regular`, `interactive`, `clear`) differ
- * ONLY in their **frost** — backdrop blur + tint veil — which lives in the
- * material tokens (`raw/<platform>/material.json`) and is applied as CSS, not in
- * the filter graph. LQ-522's clear-only "convex magnifier" (a wider lens ramp +
- * a full-frame displacement path) was removed: clear now bends the backdrop
- * exactly like regular and reads as glass purely through its faint frost + rim.
+ * delta. The base materials differ ONLY in their **frost** — backdrop blur +
+ * tint veil — which lives in the material tokens (`raw/ios/material.json`) and
+ * is applied as CSS, not in the filter graph. LQ-522's clear-only "convex
+ * magnifier" (a wider lens ramp + a full-frame displacement path) was removed:
+ * clear now bends the backdrop exactly like regular and reads as glass purely
+ * through its faint frost + rim.
  */
 
 // `EngineTokens` is sourced from the generated module so the JSON sources at
@@ -160,13 +159,12 @@ function lensMapDataUri(attenuation: number): string {
  * `<svg>`, and the surface references the result by id via
  * `data-glass-material` / `data-glass-perf` selectors in `glass.css`.
  *
- * @see §04 — L1 is SSR-safe; the filter graph is static markup, not WebGL
+ * @see §24.3 — L1 is SSR-safe; the filter graph is static SVG markup
  * @see ADR-0006 — Engine fidelity (6 material × perf filters, edge lensing)
  */
 export const l1Refraction: GlassLayer = {
   id: "l1-svg-filter",
   level: 1,
-  tier: "standard",
   ssrSafe: true,
   vars(): LayerStyle {
     // CSS owns the per-surface filter selection (data-glass-material /

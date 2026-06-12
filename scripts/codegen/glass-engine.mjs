@@ -41,8 +41,6 @@ const TS_KEY_FOR_JSON = {
   'specular-intensity': 'specularIntensity',
   'light-x': 'lightX',
   'light-y': 'lightY',
-  'chromatic-offset': 'chromaticOffset',
-  'fresnel-power': 'fresnelPower',
 };
 
 // json-key → CSS custom property. Matches the var() names the L1 filter
@@ -54,8 +52,6 @@ const CSS_VAR_FOR_JSON = {
   'specular-intensity': '--lq-glass-engine-specular-intensity',
   'light-x': '--lq-glass-engine-light-x',
   'light-y': '--lq-glass-engine-light-y',
-  'chromatic-offset': '--lq-glass-engine-chromatic-offset',
-  'fresnel-power': '--lq-glass-engine-fresnel-power',
 };
 
 const TS_OUT = resolve(

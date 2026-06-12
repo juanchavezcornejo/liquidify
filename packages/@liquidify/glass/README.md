@@ -1,13 +1,14 @@
 # @liquidify/glass
 
-Four-layer Liquid Glass renderer for `@liquidify/react`. Composites SVG refraction, backdrop blur, CSS gradient specular highlights, and optional WebGL live refraction into a single glass surface.
+CSS/SVG Liquid Glass renderer for `@liquidify/react`. Composites SVG refraction, backdrop blur, and CSS gradient specular highlights into a single glass surface. The engine never captures the backdrop and runs no GPU pass (ADR-0011).
 
 ## Layers
 
-L1 · SVG filter (`feTurbulence` + `feDisplacementMap`) — the optical warp.  
-L2 · CSS `backdrop-filter` — blur and saturation (material thickness).  
-L3 · CSS gradients + inset shadows — specular highlight and rim.  
-L4 · WebGL fragment shader — cinematic tier (opt-in, v0.1 feature flag).
+L1 · SVG filter (structured lens map + `feDisplacementMap`) — the optical warp (Chrome).  
+L2 · CSS `backdrop-filter` — blur and saturation (material frost).  
+L3 · CSS gradients + inset shadows — specular highlight and rim.
+
+Safari/Firefox no-op the `url()` lens inside `backdrop-filter`: they render frost + surface light with no warp (§24.3) — an accepted trade, not a bug.
 
 ## Unit policy (ADR-0003)
 

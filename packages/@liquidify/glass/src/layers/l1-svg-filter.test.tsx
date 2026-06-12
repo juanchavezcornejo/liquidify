@@ -9,9 +9,8 @@ import { filterIdFor, GLASS_MATERIALS, GlassRefractionFilter, l1Refraction } fro
 const FILTER_ID = filterIdFor("regular", "low")
 
 describe("L1 SVG filter layer", () => {
-  it("is the SSR-safe standard-tier level-1 layer", () => {
+  it("is the SSR-safe level-1 layer", () => {
     expect(l1Refraction.level).toBe(1)
-    expect(l1Refraction.tier).toBe("standard")
     expect(l1Refraction.ssrSafe).toBe(true)
   })
 

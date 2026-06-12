@@ -2,9 +2,8 @@ import { describe, expect, it } from "vitest"
 import { l3Gradient } from "./l3-gradient"
 
 describe("L3 gradient layer", () => {
-  it("is the SSR-safe standard-tier level-3 layer", () => {
+  it("is the SSR-safe level-3 layer", () => {
     expect(l3Gradient.level).toBe(3)
-    expect(l3Gradient.tier).toBe("standard")
     expect(l3Gradient.ssrSafe).toBe(true)
   })
 

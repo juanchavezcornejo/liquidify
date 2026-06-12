@@ -3,9 +3,8 @@
  *
  * Renders the glass engine as a bare panel matrix — one pane per material — with
  * no component implementations. The Storybook toolbar selects the backdrop
- * (`Lab background`), the platform (`Lab platform`), and light/dark
- * (`Lab layout = split`); plain query params (`?l4=1&platform=&lightx=&lighty=`)
- * drive the L4 WebGL refraction and the scripted light pose. The autonomous
+ * (`Lab background`) and light/dark (`Lab layout = split`); plain query params
+ * (`?lightx=&lighty=`) drive the scripted light pose. The autonomous
  * vision-grading loop captures this page in both Playwright projects and scores
  * it against `docs/fidelity-rubric.md`.
  *
@@ -35,7 +34,7 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 /**
- * The panel matrix. Platform / scheme / L4 / light pose come from the iframe URL
+ * The panel matrix. Scheme / light pose come from the iframe URL
  * query string (the deterministic path the Playwright loop drives). The backdrop
  * comes from the `Lab background` toolbar global for interactive viewing — unless
  * an explicit `?bg=` query param is present (the e2e drives one per cell), which

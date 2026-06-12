@@ -175,8 +175,8 @@ follow-up so the matrix isn't a 5-cell single-cell pretender.
 - IconButton (icon-only variant) — separate component, sibling spec.
 - SegmentedButton — separate component, group-level state.
 - Menu/popover triggers — Menu component owns disclosure semantics.
-- Cinematic-tier (WebGL) shaders — gated behind LQ-407 feature flag, off
-  by default in v0.1.
+- GPU shader passes — removed from the engine entirely (CSS/SVG only,
+  ADR-0011).
 - Custom `as` prop / polymorphic rendering — explicitly rejected; Button
   always renders `<button type="button">`.
 

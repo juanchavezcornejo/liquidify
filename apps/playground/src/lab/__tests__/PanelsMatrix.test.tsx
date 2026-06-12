@@ -6,13 +6,13 @@ import { PanelsMatrix, parsePanelsParams } from "../PanelsMatrix"
 /**
  * Panels-only fidelity page (panels-fidelity push). The matrix renders one glass
  * pane per material over the toolbar-selected Lab background; query params drive
- * the L4 WebGL refraction toggle, the platform whose tokens seed the shader, and
- * a scripted light pose (the deterministic stand-in for pointer / tilt motion).
+ * the colour scheme, the backdrop, and a scripted light pose (the deterministic
+ * stand-in for pointer / tilt motion). The engine is CSS/SVG only (ADR-0011) —
+ * there is no GPU toggle.
  */
 describe("parsePanelsParams", () => {
-  it("defaults to macOS, L4 off, diagonal backdrop, light scheme, no scripted light, static motion", () => {
+  it("defaults to diagonal backdrop, light scheme, no scripted light, static motion", () => {
     expect(parsePanelsParams("")).toEqual({
-      l4: false,
       bg: "diagonal",
       scheme: "light",
       light: undefined,
@@ -39,11 +39,6 @@ describe("parsePanelsParams", () => {
     expect(parsePanelsParams("?bg=nope").bg).toBe("diagonal")
   })
 
-  it("enables L4 only on l4=1", () => {
-    expect(parsePanelsParams("?l4=1").l4).toBe(true)
-    expect(parsePanelsParams("?l4=0").l4).toBe(false)
-  })
-
   it("reads a scripted light pose when both axes are present", () => {
     expect(parsePanelsParams("?lightx=0.5&lighty=-0.25").light).toEqual([0.5, -0.25])
   })
@@ -63,7 +58,6 @@ describe("PanelsMatrix", () => {
     )
 
   const baseParams = {
-    l4: false,
     bg: "diagonal",
     scheme: "light",
     motion: "static",
@@ -89,25 +83,9 @@ describe("PanelsMatrix", () => {
     expect(container.querySelector("[data-panels-matrix]")?.getAttribute("data-scheme")).toBe("dark")
   })
 
-  it("mounts no L4 canvas when L4 is off", () => {
-    const { container } = renderMatrix({ params: { ...baseParams, l4: false } })
-    expect(container.querySelector("[data-l4-canvas]")).toBeNull()
-    expect(container.querySelector("[data-panels-matrix]")?.getAttribute("data-l4")).toBe("off")
-  })
-
-  it("mounts an L4 canvas per panel when L4 is on", () => {
-    const { container } = renderMatrix({ params: { ...baseParams, l4: true } })
-    expect(container.querySelectorAll("[data-l4-canvas]").length).toBe(6)
-    expect(container.querySelector("[data-panels-matrix]")?.getAttribute("data-l4")).toBe("on")
-  })
-
-  it("withholds the L4 canvas on the photo backdrop until the texture decodes", () => {
-    // The photo source refracts the real decoded JPEG; the canvas is held back
-    // until decode so a capture never stamps data-l4-ready over the stand-in.
-    // Image.decode is unavailable under jsdom, so the canvas stays unmounted.
-    const { container } = renderMatrix({ params: { ...baseParams, l4: true, bg: "photo" } })
-    expect(container.querySelector("[data-l4-canvas]")).toBeNull()
-    expect(container.querySelector("[data-panels-matrix]")?.getAttribute("data-l4")).toBe("on")
+  it("mounts no canvas — the engine is CSS/SVG only (ADR-0011)", () => {
+    const { container } = renderMatrix({ params: { ...baseParams } })
+    expect(container.querySelector("canvas")).toBeNull()
   })
 
   it("reads params from the URL when none are passed", () => {

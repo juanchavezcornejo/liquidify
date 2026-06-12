@@ -10,10 +10,9 @@ afterEach(() => {
 })
 
 // jsdom has no canvas backend; calling getContext logs a "Not implemented"
-// error. The glass engine's WebGL probe calls it during tier negotiation, so
-// stub it to return null — detection resolves deterministically to the
-// standard tier without console noise. Tests exercising the WebGL-present
-// path mock document.createElement directly and are unaffected.
+// error. Stub it to return null so any stray canvas use resolves
+// deterministically without console noise (the engine itself is CSS/SVG only,
+// ADR-0011).
 if (typeof HTMLCanvasElement !== "undefined") {
   HTMLCanvasElement.prototype.getContext = () => null
 }

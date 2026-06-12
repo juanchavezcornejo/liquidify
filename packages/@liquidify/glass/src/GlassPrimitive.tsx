@@ -1,20 +1,10 @@
 import type { ComponentPropsWithRef, CSSProperties, ElementType, ReactElement, Ref } from "react"
 import { useCallback, useEffect, useState } from "react"
 import type { GlassMaterial, GlassPerf } from "./layers/l1-svg-filter"
-import type { GlassCapabilities } from "./types"
 import { useGlass } from "./useGlass"
 
 /** Props owned by {@link GlassPrimitive} itself, independent of the `as` element. */
 interface GlassOwnProps {
-  /**
-   * Opt in to the cinematic (L4) tier. The tier is always *negotiated* (via
-   * {@link useGlass}): it upgrades only when WebGL is actually available, so a
-   * surface can never be forced into cinematic on a device that cannot render
-   * it. Defaults to off (standard L1–L3).
-   */
-  readonly cinematic?: boolean
-  /** Override detected capabilities — primarily for SSR and tests. */
-  readonly capabilities?: GlassCapabilities
   /**
    * Base material of the glass surface (LQ-513). One of Apple's three base
    * materials: `regular` (default), `interactive` (same static look, adds live
@@ -38,8 +28,8 @@ interface GlassOwnProps {
  * `as` refines the prop types: `<GlassPrimitive as="a" href="…" />` type-checks
  * the `href`, and `ref` is typed to the matching element (LQ review #5). The
  * element's own props are pulled from {@link ComponentPropsWithRef} and the
- * primitive's own props (`as`, `cinematic`, `capabilities`, `material`, `perf`)
- * are removed so they cannot collide.
+ * primitive's own props (`as`, `material`, `perf`) are removed so they cannot
+ * collide.
  */
 export type GlassPrimitiveProps<E extends ElementType = "div"> = GlassOwnProps & {
   /** Element or component to render as. Defaults to `"div"`. */
@@ -69,10 +59,9 @@ export const MISSING_ROOT_ATTR = "data-lq-glass-root-missing"
 export const CORNER_RADIUS_VAR = "--lq-glass-corner-radius"
 
 /**
- * Base glass surface. Composites the four layers into one rendered element by
- * applying the `lq-glass` class (which `glass.css` resolves to the L1–L3
- * token-backed styling) and exposing the negotiated tier as `data-tier` for
- * the deferred L4 pass. Other components build on this primitive; consumer
+ * Base glass surface. Composites the three layers into one rendered element
+ * by applying the `lq-glass` class (which `glass.css` resolves to the L1–L3
+ * token-backed styling). Other components build on this primitive; consumer
  * `className`, `ref`, and props are merged/forwarded.
  *
  * Polymorphic: `as` refines the accepted props and the `ref` type to the
@@ -81,15 +70,13 @@ export const CORNER_RADIUS_VAR = "--lq-glass-corner-radius"
  * `#lq-glass-refraction-…` filters are then absent and the browser may drop
  * the whole `backdrop-filter`, not just the warp (LQ review #2).
  *
- * The tier is negotiated through {@link useGlass}, not taken on trust: passing
- * `cinematic` is a *request*, capability-gated to the SSR-safe standard tier
- * when WebGL is absent. The surface's `style` is the layer-composed
- * `--lq-glass-*` custom properties (the single ADR-0003 carve-out); a consumer
- * `className` or `style` overrides any one of them. The merged style is
- * *spread* onto the element, never written as a literal `style={…}`, so the
- * carve-out is satisfied by construction.
+ * The surface's `style` is the layer-composed `--lq-glass-*` custom
+ * properties (the single ADR-0003 carve-out); a consumer `className` or
+ * `style` overrides any one of them. The merged style is *spread* onto the
+ * element, never written as a literal `style={…}`, so the carve-out is
+ * satisfied by construction.
  *
- * @see §04 — four-layer compositing
+ * @see §24.3 — three-layer compositing (CSS/SVG only)
  * @see ADR-0004 — styling via class + composed `--lq-glass-*` custom properties
  * @see ADR-0006 — material × perf filter selection + shape-aware curvature
  */
@@ -97,15 +84,12 @@ export function GlassPrimitive<E extends ElementType = "div">(props: GlassPrimit
   // The cast to the `"div"` instantiation is local to this destructure: it
   // gives TS a concrete shape to pull our own props off without erasing the
   // polymorphic boundary the caller sees. Safe because the own-prop names
-  // (`as`, `cinematic`, `capabilities`, `material`, `perf`) are not HTML
-  // attributes on any element — the `Omit` in `GlassPrimitiveProps` keeps that
-  // invariant checkable at the type level. `rest` is then spread back onto
-  // the element without further inspection, so no own-prop leaks past the
-  // boundary.
+  // (`as`, `material`, `perf`) are not HTML attributes on any element — the
+  // `Omit` in `GlassPrimitiveProps` keeps that invariant checkable at the
+  // type level. `rest` is then spread back onto the element without further
+  // inspection, so no own-prop leaks past the boundary.
   const {
     as,
-    cinematic,
-    capabilities,
     material,
     perf,
     className,
@@ -207,15 +191,13 @@ export function GlassPrimitive<E extends ElementType = "div">(props: GlassPrimit
   // than being hand-stamped here, so a Button (direct `useGlass` consumer) and
   // a GlassPrimitive resolve perf identically.
   const surface = useGlass({
-    cinematic,
-    capabilities,
     className,
     style: style as CSSProperties | undefined,
     material,
     perf,
   })
   const devMissingRoot = surface.missingRoot ? { [MISSING_ROOT_ATTR]: "" } : undefined
-  // Spread order: surface props (className, data-tier, data-glass-material/perf)
+  // Spread order: surface props (className, data-glass-material/perf)
   // first, then `rest` so a consumer-supplied attribute wins. The dev-mode
   // missing-root marker stays last so it is never silently shadowed by a stray
   // consumer attr with the same key (it is a diagnostic, not a public override).

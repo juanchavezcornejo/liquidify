@@ -11,7 +11,6 @@ import { GlassPanelStack, type PanelsParams } from "../GlassPanelStack"
  * the Fidelity Board render through it.
  */
 const baseParams: PanelsParams = {
-  l4: false,
   bg: "diagonal",
   scheme: "light",
   motion: "static",
@@ -40,11 +39,10 @@ describe("GlassPanelStack", () => {
     expect(tinted).toEqual(["regular-tinted", "interactive-tinted", "clear-tinted"])
   })
 
-  it("stamps the scheme, l4 state and background on the matrix root", () => {
+  it("stamps the scheme and background on the matrix root", () => {
     const { container } = renderStack({ scheme: "dark" })
     const root = container.querySelector("[data-panels-matrix]")
     expect(root?.getAttribute("data-scheme")).toBe("dark")
-    expect(root?.getAttribute("data-l4")).toBe("off")
     expect(root?.getAttribute("data-bg")).toBe("diagonal")
   })
 
@@ -54,13 +52,8 @@ describe("GlassPanelStack", () => {
     expect(container.textContent ?? "").not.toContain("⌄")
   })
 
-  it("mounts no L4 canvas when L4 is off", () => {
-    const { container } = renderStack({ l4: false })
-    expect(container.querySelector("[data-l4-canvas]")).toBeNull()
-  })
-
-  it("mounts an L4 canvas per panel when L4 is on", () => {
-    const { container } = renderStack({ l4: true })
-    expect(container.querySelectorAll("[data-l4-canvas]").length).toBe(6)
+  it("mounts no canvas — the engine is CSS/SVG only (ADR-0011)", () => {
+    const { container } = renderStack()
+    expect(container.querySelector("canvas")).toBeNull()
   })
 })

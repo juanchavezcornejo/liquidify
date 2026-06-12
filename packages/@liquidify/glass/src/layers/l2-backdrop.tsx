@@ -14,7 +14,6 @@ import type { GlassLayer, LayerStyle } from "../types"
 export const l2Backdrop: GlassLayer = {
   id: "l2-backdrop",
   level: 2,
-  tier: "standard",
   ssrSafe: true,
   vars(): LayerStyle {
     return {

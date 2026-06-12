@@ -13,7 +13,6 @@
  * not) drive it (single iOS variant, ADR-0016 — no platform param):
  *   - `scheme`     — `light` | `dark`, applied as `color-scheme` on the surface;
  *   - `bg`         — which Lab background fills the screen behind the panels;
- *   - `l4=1`       — mount the L4 WebGL refraction behind each panel;
  *   - `motion=live`/`tilt=1`/`lightx`/`lighty` — pointer/tilt/scripted light pose.
  */
 import type { ReactElement } from "react"
@@ -24,7 +23,6 @@ import { GlassPanelStack, type PanelsParams } from "./GlassPanelStack"
 export function parsePanelsParams(search: string): PanelsParams {
   const p = new URLSearchParams(search)
   const scheme = p.get("scheme") === "dark" ? "dark" : "light"
-  const l4 = p.get("l4") === "1"
   const rawBg = p.get("bg")
   const bg = (
     rawBg !== null && (LAB_BACKGROUND_KINDS as readonly string[]).includes(rawBg) ? rawBg : "diagonal"
@@ -39,7 +37,7 @@ export function parsePanelsParams(search: string): PanelsParams {
   }
   const motion = p.get("motion") === "live" ? "live" : "static"
   const tilt = p.get("tilt") === "1"
-  return { scheme, l4, bg, light, motion, tilt }
+  return { scheme, bg, light, motion, tilt }
 }
 
 export interface PanelsMatrixProps {

@@ -4,16 +4,17 @@
  * Unlike `panels-matrix.e2e.spec.ts` — which freezes a scripted `?lightx/lighty`
  * pose — this spec exercises the *real* motion pipeline: `?motion=live` binds the
  * `@liquidify/motion` engine, a Playwright `mouse.move` dispatches a genuine
- * `pointermove`, and the damped spring drives the pane's L4 `uLight`. The capture
- * waits for the pane to report `data-light-settled='true'` at the moved target, so
- * the screenshot is taken once the highlight has *landed* — deterministic, yet
- * proving the highlight tracks live input rather than a hard-coded pose.
+ * `pointermove`, and the damped spring drives the pane's smoothed light vector.
+ * The capture waits for the pane to report `data-light-settled='true'` at the
+ * moved target, so the screenshot is taken once the highlight has *landed* —
+ * deterministic, yet proving the highlight tracks live input rather than a
+ * hard-coded pose.
  *
  * Reduced-motion is explicitly NOT forced here (it would veto the sensors by
  * design); a fine pointer is present on both desktop projects.
  *
- * Tagged `@visual` + `@safari`: the motion engine drives L4, the cross-browser
- * refraction path, so Safari carries its own accepted pixels.
+ * Tagged `@visual` + `@safari`: Safari renders frost + light with no warp
+ * (§24.3), so it carries its own accepted pixels.
  */
 import { expect, test } from "@playwright/test"
 
@@ -27,7 +28,7 @@ test.describe("Glass engine · live pointer-tracked specular", () => {
     test(`live motion ${name}`, { tag: ["@visual", "@safari"] }, async ({ page }) => {
       await page.emulateMedia({ reducedMotion: "no-preference" })
       await page.setViewportSize({ width: 1100, height: 720 })
-      const params = `l4=1&bg=${cell.background}&motion=live`
+      const params = `bg=${cell.background}&motion=live`
       const globals = `labBackground:${cell.background};labMotion:live;labLayout:solo`
       await page.goto(`/iframe.html?id=${STORY_ID}&viewMode=story&${params}&globals=${encodeURIComponent(globals)}`)
 
