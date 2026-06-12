@@ -26,9 +26,10 @@
  */
 
 /// <reference types="@testing-library/jest-dom" />
-import { Backdrop } from "@liquidify/glass"
+import { Backdrop, Material } from "@liquidify/glass"
 import { cleanup, fireEvent, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
+import { createRef } from "react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { Button } from "./button"
 
@@ -332,6 +333,81 @@ describe("Button — glass surface contract (ADR-0007)", () => {
     )
     const btn = screen.getByRole("button", { name: "Continue" })
     expect(btn).toHaveAttribute("data-glass-perf", "low")
+  })
+
+  // The <Material default> provider scopes the material for its subtree; a
+  // Button with no explicit material inherits it (prop ?? context ?? regular).
+  it("inherits the Material provider default", () => {
+    render(
+      <Material default="frosted">
+        <Button>Continue</Button>
+      </Material>,
+    )
+    const btn = screen.getByRole("button", { name: "Continue" })
+    expect(btn).toHaveAttribute("data-glass-material", "frosted")
+  })
+
+  it("lets an explicit material prop beat the Material default", () => {
+    render(
+      <Material default="frosted">
+        <Button material="clear">Continue</Button>
+      </Material>,
+    )
+    const btn = screen.getByRole("button", { name: "Continue" })
+    expect(btn).toHaveAttribute("data-glass-material", "clear")
+  })
+})
+
+// ---------------------------------------------------------------------------
+// asChild / Slot composition (D4) — merge the glass surface onto the consumer's
+// own element instead of rendering a <button>.
+// ---------------------------------------------------------------------------
+describe("Button asChild (D4)", () => {
+  it("renders the consumer element instead of a button", () => {
+    render(
+      <Button asChild>
+        <a href="/next">Continue</a>
+      </Button>,
+    )
+    const link = screen.getByRole("link", { name: "Continue" })
+    expect(link.tagName).toBe("A")
+    expect(screen.queryByRole("button")).toBeNull()
+  })
+
+  it("merges the glass surface props onto the consumer element", () => {
+    render(
+      <Button asChild material="clear">
+        <a href="/next">Continue</a>
+      </Button>,
+    )
+    const link = screen.getByRole("link", { name: "Continue" })
+    expect(link).toHaveAttribute("data-glass-material", "clear")
+    expect(link.className).toContain("lq-glass")
+    expect(link.className).toContain("lq-button")
+  })
+
+  it("preserves the consumer's own className alongside the merged classes", () => {
+    render(
+      <Button asChild className="cta">
+        <a href="/next" className="brand">
+          Continue
+        </a>
+      </Button>,
+    )
+    const link = screen.getByRole("link", { name: "Continue" })
+    expect(link.className).toContain("brand")
+    expect(link.className).toContain("lq-button")
+  })
+
+  it("forwards a ref to the merged consumer element", () => {
+    const ref = createRef<HTMLAnchorElement>()
+    render(
+      <Button asChild ref={ref}>
+        <a href="/next">Continue</a>
+      </Button>,
+    )
+    expect(ref.current).toBeInstanceOf(HTMLAnchorElement)
+    expect(ref.current?.getAttribute("href")).toBe("/next")
   })
 })
 
