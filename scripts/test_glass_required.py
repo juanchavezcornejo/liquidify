@@ -1,0 +1,57 @@
+"""Unit tests for scripts/checks/glass_required.py · LQ-520 (ADR-0014, D3)."""
+from pathlib import Path
+
+from scripts.checks.glass_required import GlassRequired
+
+
+def _run(files: dict[str, str], tmp_path: Path) -> "object":
+    paths: list[Path] = []
+    for rel, content in files.items():
+        p = tmp_path / rel
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(content, encoding="utf-8")
+        paths.append(p)
+    return GlassRequired(changed_files=paths, stage="pre-commit").run()
+
+
+COMP = "packages/@liquidify/react/src/components"
+
+
+class TestMetadata:
+    def test_checker_metadata(self) -> None:
+        assert GlassRequired.name == "glass_required"
+        assert GlassRequired.stages == ["pre-commit"]
+
+
+class TestBanned:
+    def test_component_without_glass_blocked(self, tmp_path: Path) -> None:
+        r = _run({f"{COMP}/card/card.tsx": "export const Card = () => <div />\n"}, tmp_path)
+        assert not r.passed
+
+
+class TestAllowed:
+    def test_component_importing_useglass_passes(self, tmp_path: Path) -> None:
+        r = _run(
+            {f"{COMP}/card/card.tsx": 'import { useGlass } from "@liquidify/glass"\nexport const Card = () => null\n'},
+            tmp_path,
+        )
+        assert r.passed
+
+    def test_component_applying_lq_glass_class_passes(self, tmp_path: Path) -> None:
+        r = _run({f"{COMP}/card/card.tsx": 'export const Card = () => <div className="lq-glass" />\n'}, tmp_path)
+        assert r.passed
+
+    def test_non_impl_files_ignored(self, tmp_path: Path) -> None:
+        # tests / stories / e2e are not component impls.
+        r = _run(
+            {
+                f"{COMP}/card/card.test.tsx": "export const x = 1\n",
+                f"{COMP}/card/card.stories.tsx": "export const x = 1\n",
+            },
+            tmp_path,
+        )
+        assert r.passed
+
+    def test_files_outside_components_ignored(self, tmp_path: Path) -> None:
+        r = _run({"packages/@liquidify/react/src/Theme.tsx": "export const Theme = () => null\n"}, tmp_path)
+        assert r.passed

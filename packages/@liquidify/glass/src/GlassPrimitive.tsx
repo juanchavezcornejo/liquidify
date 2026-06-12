@@ -1,3 +1,5 @@
+"use client"
+
 import type { ComponentPropsWithRef, CSSProperties, ElementType, ReactElement, Ref } from "react"
 import { useCallback, useEffect, useState } from "react"
 import type { GlassMaterial, GlassPerf } from "./layers/l1-svg-filter"

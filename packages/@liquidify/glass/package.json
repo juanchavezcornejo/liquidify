@@ -3,13 +3,16 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Four-layer Liquid Glass engine for @liquidify/react — SVG filters, backdrop blur, gradient compositor, and tier negotiation",
+  "description": "CSS/SVG Liquid Glass engine for @liquidify/react \u2014 SVG refraction, backdrop blur, gradient specular; no capture, no GPU pass (ADR-0011)",
   "exports": {
     ".": "./src/index.ts",
     "./glass.css": "./src/glass.css"
   },
+  "sideEffects": [
+    "*.css"
+  ],
   "scripts": {
-    "build": "echo 'Glass engine build not yet wired — see LQ-401'",
+    "build": "echo 'Glass engine build not yet wired \u2014 see LQ-401'",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },

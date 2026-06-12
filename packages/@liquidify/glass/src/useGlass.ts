@@ -1,3 +1,5 @@
+"use client"
+
 import type { CSSProperties } from "react"
 import { useEffect, useMemo } from "react"
 import { type BackdropType, useBackdropContext } from "./Backdrop"

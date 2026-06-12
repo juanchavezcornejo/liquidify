@@ -1,3 +1,5 @@
+"use client"
+
 import type { ReactElement, ReactNode } from "react"
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react"
 import { coalesceMicrotask } from "./coalesce"

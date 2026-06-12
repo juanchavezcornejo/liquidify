@@ -1,3 +1,5 @@
+"use client"
+
 import type { ReactElement, Ref } from "react"
 import { createRoot } from "react-dom/client"
 import { GlassRefractionFilter } from "./layers/l1-svg-filter"

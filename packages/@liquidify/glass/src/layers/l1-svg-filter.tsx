@@ -1,3 +1,5 @@
+"use client"
+
 import type { ReactElement } from "react"
 import { Fragment, useEffect, useMemo, useState } from "react"
 import type { GlassLayer, LayerStyle } from "../types"

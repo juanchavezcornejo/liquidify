@@ -1,3 +1,5 @@
+"use client"
+
 /**
  * Button — primary action surface of the `\@liquidify/react` package.
  *
