@@ -12,7 +12,7 @@ import { useGlass } from "./useGlass"
  * volatility. Providers set defaults only — an explicit prop always wins
  * (`prop ?? context ?? default`).
  */
-const L1_FILTER_ID = filterIdFor("regular", "low")
+const L1_FILTER_ID = filterIdFor("rect", "low")
 
 describe("<Material> provider (D7)", () => {
   it("mounts the shared refraction filter exactly once", () => {

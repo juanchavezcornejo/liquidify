@@ -8,7 +8,7 @@ import { filterIdFor, type GlassMaterial } from "./layers/l1-svg-filter"
 
 /** Value carried by the material context. */
 export interface MaterialContextValue {
-  /** Id of the default refraction filter (regular × low). */
+  /** Id of the default refraction filter (rect × low). */
   readonly filterId: string
   /**
    * Default material for every surface in the subtree (§24.4). A surface's
@@ -104,7 +104,7 @@ export function Material({ children, default: defaultMaterial = "regular" }: Mat
   }, [existing])
 
   const contextValue = useMemo<MaterialContextValue>(
-    () => ({ filterId: filterIdFor("regular", "low"), defaultMaterial }),
+    () => ({ filterId: filterIdFor("rect", "low"), defaultMaterial }),
     [defaultMaterial],
   )
 

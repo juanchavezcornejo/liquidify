@@ -47,10 +47,10 @@
      fallback spells out the exact url() the L1 builder emits (glass.css ⇄ builder
      binding test); blur/saturate read the L2 builder's vars. Order matters:
      displace first, then blur the bent backdrop. */
-  backdrop-filter: var(--lq-glass-filter, url(#lq-glass-refraction-regular-low))
+  backdrop-filter: var(--lq-glass-filter, url(#lq-glass-refraction-rect-low))
     blur(var(--lq-glass-blur, var(--lq-glass-material-blur)))
     saturate(var(--lq-glass-saturate, var(--lq-glass-engine-saturate, 1.1)));
-  -webkit-backdrop-filter: var(--lq-glass-filter, url(#lq-glass-refraction-regular-low))
+  -webkit-backdrop-filter: var(--lq-glass-filter, url(#lq-glass-refraction-rect-low))
     blur(var(--lq-glass-blur, var(--lq-glass-material-blur)))
     saturate(var(--lq-glass-saturate, var(--lq-glass-engine-saturate, 1.1)));
 }
@@ -81,7 +81,7 @@
    box-shadow specular is dropped in Chrome by re-declaring box-shadow with
    `glass-edge-chrome` (the inline --lq-glass-specular can't be overridden from a
    stylesheet), keeping only the bottom grounding shade + elevation. */
-@supports (backdrop-filter: url(#lq-glass-refraction-regular-low)) and (background: paint(lq)) {
+@supports (backdrop-filter: url(#lq-glass-refraction-rect-low)) and (background: paint(lq)) {
   .lq-glass {
     box-shadow: var(--lq-shadow-glass-edge-chrome), var(--lq-glass-elevation, var(--lq-shadow-ambient-2));
   }
@@ -105,34 +105,82 @@
   }
 }
 
-/* LQ-425 — material × perf filter selection. GlassPrimitive stamps
-   `data-glass-material` and `data-glass-perf` on the surface; each combination
-   picks the matching filter id mounted by GlassRoot. SVG filter primitives do
-   not accept var() so the per-combination filter is selected here via the
-   CSS cascade rather than written to the element's inline style. */
-/* LQ-513: the 3 Apple base materials × 2 perf modes (was the 7-tier set).
-   LQ-523: distortion is a single source of truth — every material's filter is
-   identical per perf (the lens is token-driven, no per-material delta); these
-   selectors only route each surface to the matching perf filter so it does not
-   fall back to the `regular-low` :root default and lose its lens. Materials
-   differ only in frost (blur + tint veil), applied via the material tokens. */
-.lq-glass[data-glass-material="regular"][data-glass-perf="low"] {
-  --lq-glass-filter: url(#lq-glass-refraction-regular-low);
+/* §24.9 — shape × perf filter selection (LQ-513). The surface stamps
+   `data-glass-shape` (measured via --lq-glass-corner-radius classification,
+   or the explicit `shape` prop) and `data-glass-perf`; each combination picks
+   the matching shape-parametric filter mounted by the host. SVG filter
+   primitives do not accept var(), so the selection happens here via the CSS
+   cascade rather than on the element's inline style. Distortion stays
+   material-agnostic (LQ-523): materials differ only in frost (blur + tint
+   veil) via the material tokens, never in the lens. */
+.lq-glass[data-glass-shape="rect"][data-glass-perf="low"] {
+  --lq-glass-filter: url(#lq-glass-refraction-rect-low);
 }
-.lq-glass[data-glass-material="regular"][data-glass-perf="high"] {
-  --lq-glass-filter: url(#lq-glass-refraction-regular-high);
+.lq-glass[data-glass-shape="rect"][data-glass-perf="high"] {
+  --lq-glass-filter: url(#lq-glass-refraction-rect-high);
 }
-.lq-glass[data-glass-material="frosted"][data-glass-perf="low"] {
-  --lq-glass-filter: url(#lq-glass-refraction-frosted-low);
+.lq-glass[data-glass-shape="pill"][data-glass-perf="low"] {
+  --lq-glass-filter: url(#lq-glass-refraction-pill-low);
 }
-.lq-glass[data-glass-material="frosted"][data-glass-perf="high"] {
-  --lq-glass-filter: url(#lq-glass-refraction-frosted-high);
+.lq-glass[data-glass-shape="pill"][data-glass-perf="high"] {
+  --lq-glass-filter: url(#lq-glass-refraction-pill-high);
 }
-.lq-glass[data-glass-material="clear"][data-glass-perf="low"] {
-  --lq-glass-filter: url(#lq-glass-refraction-clear-low);
+.lq-glass[data-glass-shape="circle"][data-glass-perf="low"] {
+  --lq-glass-filter: url(#lq-glass-refraction-circle-low);
 }
-.lq-glass[data-glass-material="clear"][data-glass-perf="high"] {
-  --lq-glass-filter: url(#lq-glass-refraction-clear-high);
+.lq-glass[data-glass-shape="circle"][data-glass-perf="high"] {
+  --lq-glass-filter: url(#lq-glass-refraction-circle-high);
+}
+.lq-glass[data-glass-shape="squircle"][data-glass-perf="low"] {
+  --lq-glass-filter: url(#lq-glass-refraction-squircle-low);
+}
+.lq-glass[data-glass-shape="squircle"][data-glass-perf="high"] {
+  --lq-glass-filter: url(#lq-glass-refraction-squircle-high);
+}
+
+/* §24.9 — squircle silhouette. iOS continuous corners via a superellipse
+   (n = 4) percentage polygon: clip + frost + surface light all follow the
+   shape in every browser; the warp follows it in Chrome through the matching
+   squircle lens map. Percentages are unitless of the box (ADR-0003-clean);
+   the path is the analytic superellipse sampled at 32 points (shape/index.ts
+   squirclePathD — keep the two in sync). border-radius is neutralised so the
+   corner-radius measurement does not double-round the clipped silhouette. */
+.lq-glass[data-glass-shape="squircle"] {
+  border-radius: 0;
+  clip-path: polygon(
+    100% 50%,
+    99.52% 72.08%,
+    98.06% 80.93%,
+    95.59% 87.27%,
+    92.04% 92.04%,
+    87.27% 95.59%,
+    80.93% 98.06%,
+    72.08% 99.52%,
+    50% 100%,
+    27.92% 99.52%,
+    19.07% 98.06%,
+    12.73% 95.59%,
+    7.96% 92.04%,
+    4.41% 87.27%,
+    1.94% 80.93%,
+    0.48% 72.08%,
+    0% 50%,
+    0.48% 27.92%,
+    1.94% 19.07%,
+    4.41% 12.73%,
+    7.96% 7.96%,
+    12.73% 4.41%,
+    19.07% 1.94%,
+    27.92% 0.48%,
+    50% 0%,
+    72.08% 0.48%,
+    80.93% 1.94%,
+    87.27% 4.41%,
+    92.04% 7.96%,
+    95.59% 12.73%,
+    98.06% 19.07%,
+    99.52% 27.92%
+  );
 }
 
 /* Clear floats: Apple's Clear material casts almost no grounding shadow — on a
@@ -144,7 +192,7 @@
   --lq-glass-elevation: var(--lq-shadow-ambient-1);
 }
 
-/* Hidden host for the shared SVG refraction filter mounted once by GlassRoot. */
+/* Hidden host for the shared SVG refraction filter (Material / zero-config). */
 .lq-glass-filter-host {
   position: absolute;
   width: 0;

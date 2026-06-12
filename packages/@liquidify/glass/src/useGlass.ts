@@ -7,6 +7,7 @@ import { ensureFilterHost } from "./filter-host"
 import { glassLayers } from "./layers"
 import type { GlassMaterial, GlassPerf } from "./layers/l1-svg-filter"
 import { useMaterialContext } from "./Material"
+import type { GlassShape } from "./shape"
 import type { LayerStyle } from "./types"
 
 /**
@@ -73,6 +74,15 @@ export interface UseGlassOptions {
    * `prop ?? backdrop-derived ?? "low"`.
    */
   readonly perf?: GlassPerf
+  /**
+   * Silhouette of the surface — `rect · pill · circle · squircle` (§24.9).
+   * Drives `data-glass-shape`, which routes the surface to the matching
+   * shape-parametric lens filter (and, for `squircle`, the superellipse
+   * `clip-path`). Defaults to `"rect"`; `GlassPrimitive` upgrades it
+   * automatically from the measured corner radius, so fully-rounded surfaces
+   * (switch thumbs, sliders) refract as pills/circles with no opt-in.
+   */
+  readonly shape?: GlassShape
 }
 
 /** Props a surface element spreads to adopt the glass styling. */
@@ -96,6 +106,11 @@ export interface GlassSurfaceProps {
    * live) keys off this attribute; CSS can also scope animation to it.
    */
   readonly "data-glass-backdrop": BackdropType
+  /**
+   * Surface silhouette (§24.9). The `[data-glass-shape][data-glass-perf]`
+   * cascade routes the matching shape-parametric filter.
+   */
+  readonly "data-glass-shape": GlassShape
   /**
    * The composed `--lq-glass-*` custom properties (ADR-0004), with any
    * consumer `style` merged on top. Spread onto the element — never written
@@ -136,6 +151,7 @@ export function useGlass(options: UseGlassOptions = {}): UseGlassResult {
   const material = options.material ?? materialContext?.defaultMaterial ?? "regular"
   const backdrop = backdropContext?.type ?? "low"
   const perf = options.perf ?? (backdrop === "high" ? "high" : "low")
+  const shape = options.shape ?? "rect"
 
   // Zero-config auto-mount: only the no-provider path schedules a host;
   // <Material> owns the mount (and its election) when present.
@@ -151,8 +167,9 @@ export function useGlass(options: UseGlassOptions = {}): UseGlassResult {
         "data-glass-material": material,
         "data-glass-perf": perf,
         "data-glass-backdrop": backdrop,
+        "data-glass-shape": shape,
         style: consumerStyle ? { ...STANDARD_SURFACE_VARS, ...consumerStyle } : STANDARD_SURFACE_VARS,
       },
     }
-  }, [className, consumerStyle, material, perf, backdrop])
+  }, [className, consumerStyle, material, perf, backdrop, shape])
 }

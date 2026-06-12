@@ -14,7 +14,7 @@ describe("@liquidify/glass entry surface", () => {
 
   it("re-exports the layer registry and filter id factory", () => {
     expect(glass.glassLayers.map((l) => l.level)).toEqual([1, 2, 3])
-    expect(glass.filterIdFor("regular", "low")).toBe("lq-glass-refraction-regular-low")
+    expect(glass.filterIdFor("rect", "low")).toBe("lq-glass-refraction-rect-low")
     expect(typeof glass.l1Refraction).toBe("object")
     expect(typeof glass.l2Backdrop).toBe("object")
     expect(typeof glass.l3Gradient).toBe("object")

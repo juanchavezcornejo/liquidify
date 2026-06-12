@@ -1,7 +1,8 @@
 "use client"
 
 import type { ReactElement } from "react"
-import { Fragment, useEffect, useMemo, useState } from "react"
+import { Fragment, useEffect, useState } from "react"
+import { GLASS_SHAPES, type GlassShape, shapeEdgeMaskUri, shapeLensMapUri } from "../shape"
 import type { GlassLayer, LayerStyle } from "../types"
 import { DEFAULT_ENGINE_TOKENS, type GlassEngineTokens } from "./generated/engine-tokens.generated"
 
@@ -21,14 +22,16 @@ export const GLASS_PERF_MODES = ["low", "high"] as const
 export type GlassPerf = (typeof GLASS_PERF_MODES)[number]
 
 /**
- * Compose the SVG filter id for a material × perf combination.
+ * Compose the SVG filter id for a shape × perf combination (§24.9, LQ-513).
  *
- * Six combinations are mounted under {@link GlassRefractionFilter}; each
- * surface picks one via `data-glass-material` × `data-glass-perf` (see
- * `glass.css`).
+ * Distortion is material-agnostic (LQ-523: every material shares one lens; the
+ * material delta is frost, applied as CSS) — so the filter axis is the shape.
+ * {@link GLASS_SHAPES}.length × {@link GLASS_PERF_MODES}.length filters are
+ * mounted under {@link GlassRefractionFilter}; each surface picks one via
+ * `data-glass-shape` × `data-glass-perf` (see `glass.css`).
  */
-export function filterIdFor(material: GlassMaterial, perf: GlassPerf): string {
-  return `lq-glass-refraction-${material}-${perf}`
+export function filterIdFor(shape: GlassShape, perf: GlassPerf): string {
+  return `lq-glass-refraction-${shape}-${perf}`
 }
 
 /**
@@ -79,118 +82,45 @@ function readEngineTokens(): EngineTokens {
 }
 
 /**
- * Inline data-URI SVG holding a radial-gradient that masks the displacement
- * output: transparent inside the attenuation radius, opaque at the rim. Fed
- * to `feComposite operator="in"` so the warp survives only at the edges,
- * matching Apple Liquid Glass's edge-lensing.
- *
- * The gradient is authored in the unit square (`viewBox='0 0 1 1'`) so
- * `preserveAspectRatio='none'` stretches it to whatever filter region the
- * consuming surface defines. No raw colours — alpha-only stops.
- */
-function edgeMaskDataUri(attenuation: number): string {
-  const clamped = Math.max(0, Math.min(1, attenuation))
-  const svg =
-    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1' preserveAspectRatio='none'>" +
-    "<defs>" +
-    "<radialGradient id='m' cx='0.5' cy='0.5' r='0.5'>" +
-    `<stop offset='${clamped}' stop-color='black' stop-opacity='0'/>` +
-    "<stop offset='1' stop-color='black' stop-opacity='1'/>" +
-    "</radialGradient>" +
-    "</defs>" +
-    "<rect width='1' height='1' fill='url(#m)'/>" +
-    "</svg>"
-  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`
-}
-
-/**
- * Inline data-URI SVG holding a **structured displacement map** for the lens
- * warp (LQ-509). Two screen-blended ramps encode the lens surface normal: the
- * red channel ramps left→right and the green channel top→bottom, so
- * `feDisplacementMap` (xChannelSelector="R", yChannelSelector="G") pushes
- * backdrop pixels *outward* near the rim — straight lines bow like light
- * through real glass, instead of the random "dissolve" the old `feTurbulence`
- * fractalNoise produced.
- *
- * Each ramp holds a flat mid-channel plateau across the centre so the middle
- * of the surface stays undistorted; the plateau half-width is the
- * `attenuation` (edge-attenuation radius) token, concentrating the bow in the
- * outer band. Mid-channel 0.5 maps to zero displacement
- * (`displacement = scale × (channel − 0.5)`); the dark/bright extremes at the
- * edges push in opposite directions.
- *
- * Authored in the unit square (`viewBox='0 0 1 1'`) with
- * `preserveAspectRatio='none'` so it stretches to any filter region. Channel
- * values are expressed with CSS colour *keywords* only — `black` (0), `maroon`
- * / `green` (mid 128), `red` / `lime` (255) — so no raw colour literal enters
- * package source (ADR-0003). The green ramp is screen-blended over the red so
- * the two single-channel ramps combine into one R+G map without interfering.
- */
-function lensMapDataUri(attenuation: number): string {
-  const half = Math.max(0, Math.min(1, attenuation)) / 2
-  const lo = 0.5 - half
-  const hi = 0.5 + half
-  const svg =
-    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1' preserveAspectRatio='none'>" +
-    "<defs>" +
-    "<linearGradient id='rx' x1='0' y1='0' x2='1' y2='0'>" +
-    "<stop offset='0' stop-color='black'/>" +
-    `<stop offset='${lo}' stop-color='maroon'/>` +
-    `<stop offset='${hi}' stop-color='maroon'/>` +
-    "<stop offset='1' stop-color='red'/>" +
-    "</linearGradient>" +
-    "<linearGradient id='ry' x1='0' y1='0' x2='0' y2='1'>" +
-    "<stop offset='0' stop-color='black'/>" +
-    `<stop offset='${lo}' stop-color='green'/>` +
-    `<stop offset='${hi}' stop-color='green'/>` +
-    "<stop offset='1' stop-color='lime'/>" +
-    "</linearGradient>" +
-    "</defs>" +
-    "<rect width='1' height='1' fill='url(#rx)'/>" +
-    "<rect width='1' height='1' fill='url(#ry)' style='mix-blend-mode:screen'/>" +
-    "</svg>"
-  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`
-}
-
-/**
  * L1 — optical refraction. The deepest layer: warps the backdrop through an
  * SVG structured-lens `feImage` → `feDisplacementMap` chain (LQ-509) so
  * straight edges behind the glass bow like light through a lens. This module
  * owns the filter primitives; `Material` (or the zero-config auto-mount) injects them once into a hidden
  * `<svg>`, and the surface references the result by id via
- * `data-glass-material` / `data-glass-perf` selectors in `glass.css`.
+ * `data-glass-shape` / `data-glass-perf` selectors in `glass.css`.
  *
  * @see §24.3 — L1 is SSR-safe; the filter graph is static SVG markup
- * @see ADR-0006 — Engine fidelity (6 material × perf filters, edge lensing)
+ * @see §24.9 — shape-parametric lens (shape × perf filters, edge lensing)
+ * @see ADR-0006 — Engine fidelity (edge lensing)
  */
 export const l1Refraction: GlassLayer = {
   id: "l1-svg-filter",
   level: 1,
   ssrSafe: true,
   vars(): LayerStyle {
-    // CSS owns the per-surface filter selection (data-glass-material /
-    // data-glass-perf → --lq-glass-filter). Emit the default (regular × low)
+    // CSS owns the per-surface filter selection (data-glass-shape /
+    // data-glass-perf → --lq-glass-filter). Emit the default (rect × low)
     // filter id as the fallback so ADR-0004's "every var has a glass.css
     // fallback" invariant holds.
-    return { "--lq-glass-filter": `url(#${filterIdFor("regular", "low")})` }
+    return { "--lq-glass-filter": `url(#${filterIdFor("rect", "low")})` }
   },
 }
 
 interface SingleFilterProps {
-  readonly material: GlassMaterial
+  readonly shape: GlassShape
   readonly perf: GlassPerf
   readonly tokens: EngineTokens
   readonly lensMapUri: string
   readonly edgeMaskUri: string
 }
 
-function SingleFilter({ material, perf, tokens, lensMapUri, edgeMaskUri }: SingleFilterProps): ReactElement {
+function SingleFilter({ shape, perf, tokens, lensMapUri, edgeMaskUri }: SingleFilterProps): ReactElement {
   const scale = Math.max(0, tokens.displacementScale)
-  const id = filterIdFor(material, perf)
+  const id = filterIdFor(shape, perf)
   if (perf === "low") {
-    // Full-frame displacement: structured lens map → displacement, no edge mask.
-    // The narrow-plateau lens map concentrates the bow in the outer band, so the
-    // cheap path still reads as edge lensing. Identical for every material —
+    // Full-frame displacement: shape-parametric lens map → displacement, no
+    // edge mask. The map's warp band hugs the shape rim (§24.9), so the cheap
+    // path still reads as edge lensing. Identical for every material —
     // distortion is a single source of truth (LQ-523). The frost (blur+saturate)
     // is CSS on the base, not in the filter.
     return (
@@ -252,15 +182,15 @@ function SingleFilter({ material, perf, tokens, lensMapUri, edgeMaskUri }: Singl
 
 /**
  * The L1 refraction filters as SVG markup. Renders one `<filter>` per
- * material × perf combination ({@link GLASS_MATERIALS}.length ×
+ * shape × perf combination ({@link GLASS_SHAPES}.length ×
  * {@link GLASS_PERF_MODES}.length), with attrs derived from the
  * `--lq-glass-engine-*` tokens — the single iOS baseline (ADR-0016).
  *
  * SVG filter primitives do not accept CSS `var()`; tokens are read via
  * `getComputedStyle(document.documentElement)` once on mount and inlined as
- * numeric attrs. The edge-mask data URI is memoized by attenuation radius so
- * the render does not rebuild the SVG string on every token change.
- * Mounted by the shared filter host (Material / zero-config); not rendered directly by
+ * numeric attrs. The per-shape lens map / edge mask are generated by the
+ * `shape/` module (§24.9) from the edge-attenuation token. Mounted by the
+ * shared filter host (Material / zero-config); not rendered directly by
  * consumers.
  */
 export function GlassRefractionFilter(): ReactElement {
@@ -270,23 +200,17 @@ export function GlassRefractionFilter(): ReactElement {
     // There is no platform switch to observe.
     setTokens(readEngineTokens())
   }, [])
-  // Lens map + edge mask depend only on the edge-attenuation token and are
-  // shared by every filter — distortion is a single source of truth (LQ-523), so
-  // the same lens map feeds all materials; only `perf` selects the graph (low =
-  // full-frame, high = rim-halo edge mask).
-  const lensMapUri = useMemo(() => lensMapDataUri(tokens.edgeAttenuationRadius), [tokens.edgeAttenuationRadius])
-  const edgeMaskUri = useMemo(() => edgeMaskDataUri(tokens.edgeAttenuationRadius), [tokens.edgeAttenuationRadius])
   return (
     <>
-      {GLASS_MATERIALS.flatMap((material) =>
+      {GLASS_SHAPES.flatMap((shape) =>
         GLASS_PERF_MODES.map((perf) => (
-          <Fragment key={`${material}-${perf}`}>
+          <Fragment key={`${shape}-${perf}`}>
             <SingleFilter
-              material={material}
+              shape={shape}
               perf={perf}
               tokens={tokens}
-              lensMapUri={lensMapUri}
-              edgeMaskUri={edgeMaskUri}
+              lensMapUri={shapeLensMapUri(shape, tokens.edgeAttenuationRadius)}
+              edgeMaskUri={shapeEdgeMaskUri(shape)}
             />
           </Fragment>
         )),

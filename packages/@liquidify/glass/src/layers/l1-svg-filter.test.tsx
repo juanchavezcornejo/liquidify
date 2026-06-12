@@ -1,12 +1,12 @@
 import { render } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { GLASS_SHAPES, type GlassShape } from "../shape"
 import { DEFAULT_ENGINE_TOKENS } from "./generated/engine-tokens.generated"
-import type { GlassMaterial } from "./l1-svg-filter"
 import { filterIdFor, GLASS_MATERIALS, GlassRefractionFilter, l1Refraction } from "./l1-svg-filter"
 
-// The default refraction filter id (regular × low) — the one Material wires as
+// The default refraction filter id (rect × low) — the one Material wires as
 // the context fallback and the id every standard surface resolves by default.
-const FILTER_ID = filterIdFor("regular", "low")
+const FILTER_ID = filterIdFor("rect", "low")
 
 describe("L1 SVG filter layer", () => {
   it("is the SSR-safe level-1 layer", () => {
@@ -53,19 +53,14 @@ describe("L1 SVG filter layer", () => {
   })
 })
 
-describe("GlassMaterial base materials (LQ-513)", () => {
-  const ALL_TIERS = ["frosted", "regular", "clear"] as const
-
-  it("GLASS_MATERIALS is exactly the 3 Apple base materials", () => {
-    expect([...GLASS_MATERIALS]).toEqual([...ALL_TIERS])
+describe("material scale + shape filter axis (LQ-513/LQ-518)", () => {
+  it("GLASS_MATERIALS is exactly the frosted/regular/clear scale (D6)", () => {
+    expect([...GLASS_MATERIALS]).toEqual(["frosted", "regular", "clear"])
   })
 
-  it("all 3 materials render the identical displacement filter (single distortion, LQ-523)", () => {
-    // LQ-523: distortion is one source of truth shared by every engine
-    // component — materials no longer carry a lensing delta (their only
-    // difference is frost: blur + tint veil, applied via material tokens). So
-    // the rendered displacement scale is equal across all three materials, and
-    // none gets a special magnifier path.
+  it("every shape renders the same displacement scale (distortion is one source of truth)", () => {
+    // LQ-523 generalised: the warp STRENGTH is one token for the whole engine;
+    // shapes differ only in where the band sits, never in how hard it bends.
     const { container } = render(
       <svg aria-hidden="true">
         <defs>
@@ -73,24 +68,24 @@ describe("GlassMaterial base materials (LQ-513)", () => {
         </defs>
       </svg>,
     )
-    const scaleOf = (material: GlassMaterial) =>
-      container.querySelector(`filter#${filterIdFor(material, "low")} feDisplacementMap`)?.getAttribute("scale")
-    const regular = scaleOf("regular")
-    expect(regular).not.toBeNull()
-    expect(scaleOf("frosted")).toBe(regular)
-    expect(scaleOf("clear")).toBe(regular)
+    const scaleOf = (shape: GlassShape) =>
+      container.querySelector(`filter#${filterIdFor(shape, "low")} feDisplacementMap`)?.getAttribute("scale")
+    const rect = scaleOf("rect")
+    expect(rect).not.toBeNull()
+    for (const shape of GLASS_SHAPES) {
+      expect(scaleOf(shape)).toBe(rect)
+    }
   })
 
-  it("filterIdFor produces a valid id for all 3 materials × 2 perf modes", () => {
-    for (const tier of ALL_TIERS) {
+  it("filterIdFor produces a valid id for every shape × perf", () => {
+    for (const shape of GLASS_SHAPES) {
       for (const perf of ["low", "high"] as const) {
-        const id = filterIdFor(tier as GlassMaterial, perf)
-        expect(id).toMatch(/^lq-glass-refraction-[a-z]+-[a-z]+$/)
+        expect(filterIdFor(shape, perf)).toMatch(/^lq-glass-refraction-[a-z]+-[a-z]+$/)
       }
     }
   })
 
-  it("GlassRefractionFilter renders 6 filter elements (3 materials × 2 perf)", () => {
+  it("GlassRefractionFilter renders one filter per shape × perf (§24.9)", () => {
     const { container } = render(
       <svg aria-hidden="true">
         <defs>
@@ -98,8 +93,7 @@ describe("GlassMaterial base materials (LQ-513)", () => {
         </defs>
       </svg>,
     )
-    const filters = container.querySelectorAll("filter")
-    expect(filters.length).toBe(6)
+    expect(container.querySelectorAll("filter").length).toBe(GLASS_SHAPES.length * 2)
   })
 })
 
@@ -148,6 +142,6 @@ describe("GlassRefractionFilter MutationObserver-absent path", () => {
         </defs>
       </svg>,
     )
-    expect(container.querySelectorAll("filter").length).toBe(6)
+    expect(container.querySelectorAll("filter").length).toBe(GLASS_SHAPES.length * 2)
   })
 })

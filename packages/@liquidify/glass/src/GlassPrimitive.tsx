@@ -3,6 +3,7 @@
 import type { ComponentPropsWithRef, CSSProperties, ElementType, ReactElement, Ref } from "react"
 import { useCallback, useEffect, useState } from "react"
 import type { GlassMaterial, GlassPerf } from "./layers/l1-svg-filter"
+import { classifyShape, type GlassShape } from "./shape"
 import { useGlass } from "./useGlass"
 
 /** Props owned by {@link GlassPrimitive} itself, independent of the `as` element. */
@@ -20,6 +21,14 @@ interface GlassOwnProps {
    * single surface to opt it in without raising the cost across the subtree.
    */
   readonly perf?: GlassPerf
+  /**
+   * Explicit silhouette override (§24.9). When omitted, the primitive
+   * *measures*: the post-mount corner-radius observation classifies the box
+   * (fully-rounded square → `circle`, fully-rounded oblong → `pill`, else
+   * `rect`), so the lens follows the real shape with no opt-in. `squircle`
+   * is never inferred — set it explicitly for iOS continuous corners.
+   */
+  readonly shape?: GlassShape
 }
 
 /**
@@ -69,7 +78,7 @@ export function GlassPrimitive<E extends ElementType = "div">(props: GlassPrimit
   // The cast to the `"div"` instantiation is local to this destructure: it
   // gives TS a concrete shape to pull our own props off without erasing the
   // polymorphic boundary the caller sees. Safe because the own-prop names
-  // (`as`, `material`, `perf`) are not HTML attributes on any element — the
+  // (`as`, `material`, `perf`, `shape`) are not HTML attributes on any element — the
   // `Omit` in `GlassPrimitiveProps` keeps that invariant checkable at the
   // type level. `rest` is then spread back onto the element without further
   // inspection, so no own-prop leaks past the boundary.
@@ -77,6 +86,7 @@ export function GlassPrimitive<E extends ElementType = "div">(props: GlassPrimit
     as,
     material,
     perf,
+    shape,
     className,
     style,
     children,
@@ -99,6 +109,10 @@ export function GlassPrimitive<E extends ElementType = "div">(props: GlassPrimit
   // ResizeObserver re-attaches to the live element. A `useRef` here would
   // capture the old node in the effect closure and never re-observe.
   const [hostEl, setHostEl] = useState<HTMLElement | null>(null)
+  // Measured silhouette (§24.9): starts at "rect" (the SSR-safe default the
+  // server also renders) and upgrades after the corner-radius measurement —
+  // a state, not a DOM poke, so React owns the attribute across re-renders.
+  const [measuredShape, setMeasuredShape] = useState<GlassShape>("rect")
   const setRef = useCallback(
     (node: HTMLElement | null): void => {
       setHostEl(node)
@@ -155,6 +169,15 @@ export function GlassPrimitive<E extends ElementType = "div">(props: GlassPrimit
       const radius = computed !== "" ? computed : fallback
       if (radius !== "") {
         el.style.setProperty(CORNER_RADIUS_VAR, radius)
+        // §24.9 wiring: the same measurement that feeds the custom property
+        // classifies the silhouette, routing the shape-parametric filter.
+        // Only a uniform single-value radius classifies (non-uniform corners
+        // and percentage radii stay rect — the safe default).
+        const px = Number.parseFloat(radius)
+        if (uniform && Number.isFinite(px) && !radius.includes("%") && !radius.includes(" ")) {
+          const rect = el.getBoundingClientRect()
+          setMeasuredShape(classifyShape(rect.width, rect.height, px))
+        }
       }
     }
     sync()
@@ -176,6 +199,7 @@ export function GlassPrimitive<E extends ElementType = "div">(props: GlassPrimit
     style: style as CSSProperties | undefined,
     material,
     perf,
+    shape: shape ?? measuredShape,
   })
   // Spread order: surface props (className, data-glass-*) first, then `rest`
   // so a consumer-supplied attribute wins.
