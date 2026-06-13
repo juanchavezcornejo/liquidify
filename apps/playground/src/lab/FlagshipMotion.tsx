@@ -303,9 +303,11 @@ function Slider(): ReactElement {
             transform: "translate(calc(var(--lq-lens-x, 0px) - 50%), -50%)",
             // Rest is the 34×22 pill knob; full progress grows it into the wider
             // pill magnifier lens (58×38) — stays a pill on slide, not a circle.
+            // Radius tracks half the live height so the left/right ends are
+            // always perfect semicircles (11px rest → 19px inflated).
             width: "calc(34px + 24px * var(--lq-lens-progress, 0))",
             height: "calc(22px + 16px * var(--lq-lens-progress, 0))",
-            borderRadius: "calc(11px + 6px * var(--lq-lens-progress, 0))",
+            borderRadius: "calc((22px + 16px * var(--lq-lens-progress, 0)) / 2)",
           }}
         >
           <span aria-hidden="true" style={coat("inherit")} />
