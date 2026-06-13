@@ -107,6 +107,16 @@ describe("glass.css ⇄ layer builder binding (ADR-0004)", () => {
     )
   })
 
+  it("app-forced high contrast drops the warp and keeps the frost (LQ-532)", () => {
+    // <IncreaseContrast level="on"> stamps data-glass-contrast="on"; the surface
+    // is forced to frosted (useGlass) and the refraction url() warp is dropped
+    // here while the plain blur stays — mirroring the prefers-contrast fallback.
+    const block = css.match(/\.lq-glass\[data-glass-contrast="on"\]\s*\{[^}]*\}/)?.[0] ?? ""
+    expect(block, "forced-contrast block not found").not.toBe("")
+    expect(block).toMatch(/backdrop-filter\s*:\s*blur\(/)
+    expect(block).not.toContain("url(")
+  })
+
   it("sets the default text colour to the theme-aware label token (LQ-533)", () => {
     // Default surface text flips black->white with the active scheme via
     // light-dark() over the label token pair, resolved by <Theme>'s
