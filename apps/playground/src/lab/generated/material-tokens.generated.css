@@ -8,18 +8,18 @@
 :root {
   /* iOS regular baseline (ADR-0016). */
   --lq-glass-material-blur: 3px;
-  --lq-glass-fill-0: light-dark(rgba(255, 255, 255, 0.45), rgba(24, 24, 24, 0.36));
+  --lq-glass-fill-0: light-dark(rgba(255, 255, 255, 0.5), rgba(24, 24, 24, 0.5));
 }
 
 [data-glass-material="frosted"] {
   --lq-glass-material-blur: 14px;
-  --lq-glass-fill-0: light-dark(rgba(255, 255, 255, 0.7), rgba(24, 24, 24, 0.64));
+  --lq-glass-fill-0: light-dark(rgba(255, 255, 255, 0.6), rgba(24, 24, 24, 0.6));
   --lq-glass-fill-1: light-dark(transparent, transparent);
 }
 
 [data-glass-material="regular"] {
   --lq-glass-material-blur: 3px;
-  --lq-glass-fill-0: light-dark(rgba(255, 255, 255, 0.45), rgba(24, 24, 24, 0.36));
+  --lq-glass-fill-0: light-dark(rgba(255, 255, 255, 0.5), rgba(24, 24, 24, 0.5));
   --lq-glass-fill-1: light-dark(transparent, transparent);
 }
 
@@ -32,7 +32,7 @@
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   [data-glass-material] {
     --lq-glass-material-blur: 14px;
-    --lq-glass-fill-0: light-dark(rgba(255, 255, 255, 0.7), rgba(24, 24, 24, 0.64));
+    --lq-glass-fill-0: light-dark(rgba(255, 255, 255, 0.6), rgba(24, 24, 24, 0.6));
     --lq-glass-fill-1: light-dark(transparent, transparent);
   }
 }
