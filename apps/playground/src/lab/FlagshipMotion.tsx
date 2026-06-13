@@ -404,15 +404,16 @@ function Segmented(): ReactElement {
         perf="high"
         style={{
           position: "absolute",
-          top: "3px",
-          left: "3px",
-          width: `${SEG_W}px`,
-          height: "30px",
-          borderRadius: "15px",
-          // switch.mov f123-f127: the indicator inflates in place (~1.15×,
-          // bulging past the track rim) before the glide stretches it.
-          transform:
-            "translateX(var(--lq-lens-x, 0px)) scale(calc(1 + 0.15 * var(--lq-lens-progress, 0))) scaleX(var(--lq-lens-stretch, 1))",
+          // switch.mov f123-f127: the indicator inflates in place before the
+          // glide stretches it — like the toggle thumb, it grows on both axes
+          // and bulges past the track rim (the rail is 36px; the inflated
+          // pill reaches 42px), instead of a timid uniform scale.
+          top: "calc(3px - 6px * var(--lq-lens-progress, 0))",
+          left: "calc(3px - 7px * var(--lq-lens-progress, 0))",
+          width: `calc(${SEG_W}px + 14px * var(--lq-lens-progress, 0))`,
+          height: "calc(30px + 12px * var(--lq-lens-progress, 0))",
+          borderRadius: "calc(15px + 6px * var(--lq-lens-progress, 0))",
+          transform: "translateX(var(--lq-lens-x, 0px)) scaleX(var(--lq-lens-stretch, 1))",
         }}
       >
         <span aria-hidden="true" style={coat("15px")} />
