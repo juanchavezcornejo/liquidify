@@ -120,12 +120,12 @@ describe("material-tokens.generated.css", () => {
     expect(css).toContain("--lq-glass-fill-0:")
   })
 
-  it(":root fallback has iOS regular blur (3px) and light fill baseline", () => {
+  it(":root fallback has iOS regular blur (2px) and light fill baseline", () => {
     const css = readFileSync(GEN_CSS, "utf8")
     // iOS regular is the single baseline (ADR-0016). LQ-523: blur is MODEST —
-    // Apple's frost is mostly the white veil; Regular's veil was pushed whiter
-    // so the blur eases to 3px without losing the frost.
-    expect(css).toContain("--lq-glass-material-blur: 3px")
+    // Apple's frost is mostly the white veil; Regular's veil carries the
+    // separation so the blur eases to 2px without losing the frost.
+    expect(css).toContain("--lq-glass-material-blur: 2px")
     expect(css).toContain("--lq-glass-fill-0: light-dark(")
   })
 
