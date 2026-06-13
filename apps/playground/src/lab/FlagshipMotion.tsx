@@ -90,8 +90,11 @@ const THUMB_TRAVEL = TRACK_W - THUMB - THUMB_PAD * 2
 
 function Toggle(): ReactElement {
   const [on, setOn] = useState(false)
+  const [flood, setFlood] = useState(false)
   const thumbRef = useRef<HTMLDivElement>(null)
+  const trackRef = useRef<HTMLButtonElement>(null)
   const seeded = useRef(false)
+  const drag = useRef({ active: false, moved: false, startX: 0, x: 0 })
   // checkbox.mov timing: flood ~100 ms, contract + travel ~160 ms — both
   // snappier than the slider's grow, and the short travel must land with it.
   const lens = useLiquidLens(thumbRef, {
@@ -102,31 +105,71 @@ function Toggle(): ReactElement {
   useSurfaceLight(thumbRef, { intensity: 0.3 })
 
   // Seed the travel position once the controller exists; `on` flips after
-  // that are animated by the click handler below.
+  // that are animated by the pointer handlers below.
   useEffect(() => {
     if (lens === null || seeded.current) return
     seeded.current = true
     lens.moveTo(on ? THUMB_TRAVEL : 0, { immediate: true })
   }, [lens, on])
 
-  const flip = (): void => {
-    const next = !on
+  const settle = (next: boolean): void => {
     setOn(next)
-    // checkbox.mov f38-f59: flood the track as glass (~150 ms), then contract
-    // to the far side while the travel spring carries the lens across.
-    lens?.grab()
+    lens?.moveTo(next ? THUMB_TRAVEL : 0)
+    lens?.release()
+  }
+
+  // Tap: checkbox.mov f38-f59 — the held inflate floods the track (the
+  // registered --lq-flood transition carries the width), then contracts to
+  // the far side while the travel spring crosses.
+  const floodFlip = (): void => {
+    setFlood(true)
     window.setTimeout(() => {
-      lens?.moveTo(next ? THUMB_TRAVEL : 0)
-      lens?.release()
-    }, 130)
+      setFlood(false)
+      settle(!on)
+    }, 140)
+  }
+
+  const thumbX = (clientX: number): number => {
+    const rect = trackRef.current?.getBoundingClientRect()
+    if (rect === undefined) return drag.current.x
+    return Math.max(0, Math.min(THUMB_TRAVEL, clientX - rect.left - THUMB_PAD - THUMB / 2))
   }
 
   return (
     <button
+      ref={trackRef}
       type="button"
       aria-pressed={on}
       data-flagship-toggle=""
-      onClick={flip}
+      onClick={(e) => {
+        // Pointer interactions are handled below; this only serves keyboard
+        // activation (synthetic clicks report detail 0).
+        if (e.detail === 0) floodFlip()
+      }}
+      onPointerDown={(e) => {
+        e.currentTarget.setPointerCapture(e.pointerId)
+        drag.current = { active: true, moved: false, startX: e.clientX, x: on ? THUMB_TRAVEL : 0 }
+        lens?.grab() // press = inflate in place, like the slider's grab
+      }}
+      onPointerMove={(e) => {
+        const d = drag.current
+        if (!d.active) return
+        if (!d.moved && Math.abs(e.clientX - d.startX) < 4) return
+        d.moved = true
+        d.x = thumbX(e.clientX)
+        lens?.moveTo(d.x, { immediate: true }) // lens follows the pointer
+      }}
+      onPointerUp={() => {
+        const d = drag.current
+        if (!d.active) return
+        d.active = false
+        if (d.moved) settle(d.x > THUMB_TRAVEL / 2)
+        else floodFlip()
+      }}
+      onPointerCancel={() => {
+        drag.current.active = false
+        settle(on)
+      }}
       style={{
         position: "relative",
         marginLeft: "auto",
@@ -136,6 +179,7 @@ function Toggle(): ReactElement {
         border: "none",
         padding: 0,
         cursor: "pointer",
+        touchAction: "none",
         background: on ? "#34c759" : "rgba(120,120,128,0.32)",
         transition: "background 200ms ease",
       }}
@@ -144,17 +188,22 @@ function Toggle(): ReactElement {
         ref={thumbRef}
         material="clear"
         perf="high"
-        style={{
-          position: "absolute",
-          // checkbox.mov f38-f45: the thumb first inflates IN PLACE — taller
-          // than the track, bulging past its rim (height on p) — and only
-          // then floods across (width on p², so the flood completes late).
-          top: `calc(${THUMB_PAD}px - 4px * var(--lq-lens-progress, 0))`,
-          left: `calc(${THUMB_PAD}px + var(--lq-lens-x, 0px) * (1 - var(--lq-lens-progress, 0)))`,
-          width: `calc(${THUMB}px + ${THUMB_TRAVEL}px * var(--lq-lens-progress, 0) * var(--lq-lens-progress, 0))`,
-          height: `calc(${THUMB}px + 8px * var(--lq-lens-progress, 0))`,
-          borderRadius: `calc(${THUMB / 2}px + 4px * var(--lq-lens-progress, 0))`,
-        }}
+        style={
+          {
+            position: "absolute",
+            // checkbox.mov f38-f45: the thumb first inflates IN PLACE — taller
+            // than the track, bulging past its rim (height/width on p) — and
+            // only then floods across (--lq-flood, tap path only; a drag keeps
+            // the inflated thumb under the pointer instead).
+            "--lq-flood": flood ? 1 : 0,
+            transition: "--lq-flood 150ms cubic-bezier(0.32, 1, 0.45, 1)",
+            top: `calc(${THUMB_PAD}px - 4px * var(--lq-lens-progress, 0))`,
+            left: `calc(${THUMB_PAD}px + var(--lq-lens-x, 0px) * (1 - var(--lq-flood, 0)))`,
+            width: `calc(${THUMB}px + 6px * var(--lq-lens-progress, 0) + ${THUMB_TRAVEL - 6}px * var(--lq-flood, 0))`,
+            height: `calc(${THUMB}px + 8px * var(--lq-lens-progress, 0))`,
+            borderRadius: `calc(${THUMB / 2}px + 4px * var(--lq-lens-progress, 0))`,
+          } as CSSProperties
+        }
       >
         <span aria-hidden="true" style={coat(`${THUMB / 2}px`)} />
       </GlassPrimitive>
@@ -267,6 +316,8 @@ const SEG_W = (SEG_TRACK_W - 6) / SEGMENTS.length
 function Segmented(): ReactElement {
   const [active, setActive] = useState(1)
   const pillRef = useRef<HTMLDivElement>(null)
+  const trackRef = useRef<HTMLDivElement>(null)
+  const drag = useRef({ active: false, moved: false, startX: 0, x: SEG_W })
   // switch.mov f124-f143: the indicator stretches to ~1.7× spanning the gap
   // between segments at peak slide speed.
   const lens = useLiquidLens(pillRef, { shape: "pill", stretchMax: 1.75, stretchRef: 1000 })
@@ -276,10 +327,51 @@ function Segmented(): ReactElement {
     lens?.moveTo(1 * SEG_W, { immediate: true })
   }, [lens])
 
+  const select = (i: number): void => {
+    setActive(i)
+    lens?.moveTo(i * SEG_W)
+    lens?.release()
+  }
+
+  const indicatorX = (clientX: number): number => {
+    const rect = trackRef.current?.getBoundingClientRect()
+    if (rect === undefined) return drag.current.x
+    return Math.max(0, Math.min((SEGMENTS.length - 1) * SEG_W, clientX - rect.left - 3 - SEG_W / 2))
+  }
+
   return (
     <div
+      ref={trackRef}
       data-flagship-segmented=""
       role="radiogroup"
+      onPointerDown={(e) => {
+        // Drag starts only from the active segment (iOS semantics); a press
+        // elsewhere is a tap select handled by the radio inputs.
+        const x = indicatorX(e.clientX)
+        if (Math.abs(x - active * SEG_W) > SEG_W / 2) return
+        e.currentTarget.setPointerCapture(e.pointerId)
+        drag.current = { active: true, moved: false, startX: e.clientX, x: active * SEG_W }
+        lens?.grab() // press = inflate in place (switch.mov f123-f127)
+      }}
+      onPointerMove={(e) => {
+        const d = drag.current
+        if (!d.active) return
+        if (!d.moved && Math.abs(e.clientX - d.startX) < 4) return
+        d.moved = true
+        d.x = indicatorX(e.clientX)
+        lens?.moveTo(d.x, { immediate: true }) // indicator follows the pointer
+      }}
+      onPointerUp={() => {
+        const d = drag.current
+        if (!d.active) return
+        d.active = false
+        if (d.moved) select(Math.round(d.x / SEG_W))
+        else lens?.release() // tap on the active segment: deflate in place
+      }}
+      onPointerCancel={() => {
+        drag.current.active = false
+        select(active)
+      }}
       style={{
         position: "relative",
         display: "grid",
@@ -288,6 +380,7 @@ function Segmented(): ReactElement {
         height: "36px",
         borderRadius: "18px",
         background: "rgba(120,120,128,0.22)",
+        touchAction: "none",
       }}
     >
       <GlassPrimitive
@@ -328,10 +421,10 @@ function Segmented(): ReactElement {
             name="lq-flagship-segment"
             checked={active === i}
             onChange={() => {
-              setActive(i)
               // switch.mov f123-f143: inflate in place first (slider's grab),
               // then glide — the velocity coupling keeps it glass mid-flight
               // and the release lands it opaque on the target.
+              setActive(i)
               lens?.grab()
               window.setTimeout(() => {
                 lens?.moveTo(i * SEG_W)
@@ -470,6 +563,9 @@ export function FlagshipMotion(): ReactElement {
         fontFamily: "system-ui, -apple-system, BlinkMacSystemFont, sans-serif",
       }}
     >
+      {/* Registered so the tap-flood can transition (unregistered custom
+          properties snap instead of interpolating). */}
+      <style>{'@property --lq-flood { syntax: "<number>"; inherits: false; initial-value: 0; }'}</style>
       <div style={GRID_BG} />
       <div
         style={{
