@@ -25,6 +25,12 @@ export interface LiquidLensOptions {
    * pulls back.
    */
   readonly positionParams?: SpringParams
+  /**
+   * Pointer-follow spring (`moveTo` with `follow: true`). Default stiff and
+   * critically damped: it smooths the steps between pointer samples without
+   * lagging or overshooting — a drag must read fluid, never rough.
+   */
+  readonly followParams?: SpringParams
   /** Warp displacement at rest (engine token). Default 44. */
   readonly restScale?: number
   /** Warp displacement at full lens (`progress = 1`). Default 120. */
@@ -57,10 +63,12 @@ export interface LiquidLens {
   /**
    * Spring `--lq-lens-x` toward `x` (px). While the travel is fast the lens
    * progress is floored by the velocity (auto-glass mid-slide) and
-   * `--lq-lens-stretch` rises with it. `immediate: true` snaps the position
-   * without entering the frame loop (pointer-follow during a drag).
+   * `--lq-lens-stretch` rises with it. `follow: true` swaps in the stiff
+   * critically-damped follow spring (pointer-follow during a drag — smooth,
+   * no overshoot); `immediate: true` snaps without entering the frame loop
+   * (seeding an initial position).
    */
-  moveTo(x: number, options?: { readonly immediate?: boolean }): void
+  moveTo(x: number, options?: { readonly immediate?: boolean; readonly follow?: boolean }): void
   /** Tear down: remove the custom properties and the coupled warp. */
   stop(): void
 }
@@ -69,6 +77,8 @@ export interface LiquidLens {
 const DEFAULT_PROGRESS: SpringParams = { stiffness: 380, damping: 26, mass: 1 }
 /** switch.mov slide: ~320 ms travel landing ~8% past the target. */
 const DEFAULT_POSITION: SpringParams = { stiffness: 260, damping: 20, mass: 1 }
+/** Pointer follow: stiff, critically damped (2√k) — fluid, no overshoot. */
+const DEFAULT_FOLLOW: SpringParams = { stiffness: 900, damping: 60, mass: 1 }
 
 const PROGRESS_EPSILON = 0.005
 const POSITION_EPSILON = 0.3
@@ -102,6 +112,7 @@ export function createLiquidLens(options: LiquidLensOptions): LiquidLens {
   const el = options.el
   const progressParams = options.progressParams ?? DEFAULT_PROGRESS
   const positionParams = options.positionParams ?? DEFAULT_POSITION
+  const followParams = options.followParams ?? DEFAULT_FOLLOW
   const restScale = options.restScale ?? 44
   const peakScale = options.peakScale ?? 120
   const travelBoostRef = options.travelBoostRef ?? 700
@@ -116,6 +127,7 @@ export function createLiquidLens(options: LiquidLensOptions): LiquidLens {
   let position: SpringState = { value: 0, velocity: 0 }
   let positionTarget = 0
   let positionStarted = false
+  let following = false
   let unsubscribe: (() => void) | null = null
   let warp: WarpController | null = null
 
@@ -141,7 +153,7 @@ export function createLiquidLens(options: LiquidLensOptions): LiquidLens {
 
   const frame = (dt: number): void => {
     progress = stepSpring(progress, progressTarget, dt, progressParams)
-    if (positionStarted) position = stepSpring(position, positionTarget, dt, positionParams)
+    if (positionStarted) position = stepSpring(position, positionTarget, dt, following ? followParams : positionParams)
 
     const progressSettled = isSettled(progress, progressTarget, PROGRESS_EPSILON)
     const positionSettled = !positionStarted || isSettled(position, positionTarget, POSITION_EPSILON)
@@ -190,16 +202,18 @@ export function createLiquidLens(options: LiquidLensOptions): LiquidLens {
       }
       ensureLoop()
     },
-    moveTo(x: number, moveOptions?: { readonly immediate?: boolean }): void {
+    moveTo(x: number, moveOptions?: { readonly immediate?: boolean; readonly follow?: boolean }): void {
       positionTarget = x
       if (mode === "idle" || moveOptions?.immediate === true) {
         position = { value: x, velocity: 0 }
         positionStarted = false
+        following = false
         el.style.setProperty("--lq-lens-x", `${x.toFixed(2)}px`)
         el.style.setProperty("--lq-lens-stretch", "1")
         return
       }
       positionStarted = true
+      following = moveOptions?.follow === true
       ensureLoop()
     },
     stop(): void {

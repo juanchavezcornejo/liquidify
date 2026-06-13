@@ -157,7 +157,7 @@ function Toggle(): ReactElement {
         if (!d.moved && Math.abs(e.clientX - d.startX) < 4) return
         d.moved = true
         d.x = thumbX(e.clientX)
-        lens?.moveTo(d.x, { immediate: true }) // lens follows the pointer
+        lens?.moveTo(d.x, { follow: true }) // lens follows the pointer, smoothed
       }}
       onPointerUp={() => {
         const d = drag.current
@@ -198,7 +198,10 @@ function Toggle(): ReactElement {
             "--lq-flood": flood ? 1 : 0,
             transition: "--lq-flood 150ms cubic-bezier(0.32, 1, 0.45, 1)",
             top: `calc(${THUMB_PAD}px - 4px * var(--lq-lens-progress, 0))`,
-            left: `calc(${THUMB_PAD}px + var(--lq-lens-x, 0px) * (1 - var(--lq-flood, 0)))`,
+            left: `${THUMB_PAD}px`,
+            // Travel rides transform (compositor), not `left` (per-frame
+            // layout on a backdrop-filter surface reads rough).
+            transform: "translateX(calc(var(--lq-lens-x, 0px) * (1 - var(--lq-flood, 0))))",
             width: `calc(${THUMB}px + 6px * var(--lq-lens-progress, 0) + ${THUMB_TRAVEL - 6}px * var(--lq-flood, 0))`,
             height: `calc(${THUMB}px + 8px * var(--lq-lens-progress, 0))`,
             borderRadius: `calc(${THUMB / 2}px + 4px * var(--lq-lens-progress, 0))`,
@@ -219,7 +222,11 @@ function Slider(): ReactElement {
   const [value, setValue] = useState(0.55)
   const trackRef = useRef<HTMLDivElement>(null)
   const thumbRef = useRef<HTMLDivElement>(null)
-  const lens = useLiquidLens(thumbRef, { shape: "pill" })
+  // The lens binds to the TRACK: custom properties inherit, so the thumb AND
+  // the blue fill read the same smoothed --lq-lens-x — they can never desync
+  // (the fill snapping to raw pointer samples while the thumb springs would
+  // read rough). The warp override inherits to the thumb's glass the same way.
+  const lens = useLiquidLens(trackRef, { shape: "pill" })
   useSurfaceLight(thumbRef, { intensity: 0.35 })
 
   useEffect(() => {
@@ -232,7 +239,7 @@ function Slider(): ReactElement {
     const rect = track.getBoundingClientRect()
     const next = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width))
     setValue(next)
-    lens?.moveTo(next * SLIDER_TRACK_W, { immediate: true })
+    lens?.moveTo(next * SLIDER_TRACK_W, { follow: true })
   }
 
   return (
@@ -278,7 +285,7 @@ function Slider(): ReactElement {
           style={{
             position: "absolute",
             top: "20px",
-            width: `${value * 100}%`,
+            width: "var(--lq-lens-x, 0px)",
             height: "4px",
             borderRadius: "2px",
             background: "#007aff",
@@ -292,8 +299,8 @@ function Slider(): ReactElement {
             position: "absolute",
             top: "50%",
             left: "0",
-            transform: "translate(-50%, -50%)",
-            marginLeft: "var(--lq-lens-x, 0px)",
+            // Travel rides transform (compositor), not margin (layout).
+            transform: "translate(calc(var(--lq-lens-x, 0px) - 50%), -50%)",
             width: "calc(34px + 24px * var(--lq-lens-progress, 0))",
             height: "calc(22px + 16px * var(--lq-lens-progress, 0))",
             borderRadius: "calc(11px + 6px * var(--lq-lens-progress, 0))",
@@ -359,7 +366,7 @@ function Segmented(): ReactElement {
         if (!d.moved && Math.abs(e.clientX - d.startX) < 4) return
         d.moved = true
         d.x = indicatorX(e.clientX)
-        lens?.moveTo(d.x, { immediate: true }) // indicator follows the pointer
+        lens?.moveTo(d.x, { follow: true }) // indicator follows the pointer, smoothed
       }}
       onPointerUp={() => {
         const d = drag.current

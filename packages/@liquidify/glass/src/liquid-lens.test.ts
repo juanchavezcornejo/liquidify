@@ -118,6 +118,33 @@ describe("createLiquidLens", () => {
     lens.stop()
   })
 
+  it("moveTo(x, {follow: true}) tracks tightly with no overshoot", () => {
+    const { scheduler, tick, pending } = fakeScheduler()
+    const el = makeEl()
+    const lens = createLiquidLens({ el, shape: "circle", scheduler, signals: NONE })
+    // A drag: the target moves every few frames; the follow spring smooths
+    // the steps instead of snapping (pointer-follow must not be rough).
+    lens.moveTo(40, { follow: true })
+    tick(0.016)
+    let max = 0
+    for (let i = 0; i < 200 && pending() > 0; i++) {
+      if (i === 10) lens.moveTo(80, { follow: true })
+      if (i === 20) lens.moveTo(120, { follow: true })
+      tick(0.016)
+      max = Math.max(max, xOf(el))
+    }
+    // Critically damped: never lands past the last target.
+    expect(max).toBeLessThanOrEqual(120.5)
+    expect(xOf(el)).toBeCloseTo(120, 1)
+    // The smoothing is real: a step is spread over multiple frames.
+    lens.moveTo(200, { follow: true })
+    tick(0.016)
+    tick(0.016)
+    expect(xOf(el)).toBeGreaterThan(120)
+    expect(xOf(el)).toBeLessThan(190)
+    lens.stop()
+  })
+
   it("moveTo(x, {immediate: true}) snaps without scheduling frames", () => {
     const { scheduler, pending } = fakeScheduler()
     const el = makeEl()
