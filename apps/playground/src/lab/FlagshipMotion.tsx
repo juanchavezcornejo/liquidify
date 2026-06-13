@@ -1,91 +1,143 @@
 /**
  * FlagshipMotion — the engine-v2 behaviour bench (LQ-514 exit demo).
  *
- * Recreates the four flagship interactions from `videos/` using ONLY engine
- * primitives — no component implementations yet (those are P3):
+ * Recreates the four flagship interactions from `videos/` 1:1 — same panel
+ * chrome (white regular panels over the faint grid the videos were shot on),
+ * same geometry, same motion. Every surface is a Panels-page-style
+ * {@link GlassPrimitive} panel; ALL motion flows through the engine's
+ * {@link useLiquidLens} (no component-local animation logic):
  *
- * - **Toggle** (`checkbox.mov`): a pill track with a circle thumb that
- *   warp-inflates on press and springs back on release while it slides.
- * - **Slider** (`slider.mov`): a draggable circle thumb that grows into a
- *   magnifying lens (warp + scale) while dragging.
- * - **Segmented** (`switch.mov`): a sliding pill indicator that stretches
- *   toward the chosen segment and settles.
- * - **Dropdown** (`selector.mov`): a glass panel that scales in over the
- *   content with full material.
+ * - **Toggle** (`checkbox.mov`): the thumb floods the whole track as a glass
+ *   lens (`grab`), then contracts to the far side (`release` + `moveTo`)
+ *   while the fill colour refracts through it.
+ * - **Slider** (`slider.mov`): the thumb grows into a transparent magnifier
+ *   (`grab`) that follows the pointer (`moveTo` immediate); the blue track
+ *   bows through it; contracts opaque on release.
+ * - **Segmented** (`switch.mov`): the indicator glides between segments
+ *   (`moveTo`) — the velocity-coupled lens turns it to glass mid-slide and
+ *   stretches it along the travel, no explicit grab.
+ * - **Dropdown** (`selector.mov`): the menu blooms from the trigger
+ *   (`grab`) — content sharpens from frost-blur as the lens settles.
  *
- * Every surface is a `GlassPrimitive` (shape auto-classified from its
- * measured corner radius, §24.9); motion is `createWarpController`
- * (Chrome backdrop warp) + `useSurfaceLight` (cross-browser sheen) on the
- * shared scheduler. Playground is ADR-0003-exempt, so raw px literals are
- * fine here.
+ * The opaque rest state is an inner white "coat" whose opacity is
+ * `1 - var(--lq-lens-progress)`: at rest the control reads solid (the video
+ * rest frames), mid-interaction the coat fades and the glass shows through.
+ * Playground is ADR-0003-exempt, so raw px literals are fine here.
  */
-import {
-  Backdrop,
-  createWarpController,
-  GlassPrimitive,
-  getSharedScheduler,
-  useSurfaceLight,
-  type WarpController,
-} from "@liquidify/glass"
+import { GlassPrimitive, useLiquidLens, useSurfaceLight } from "@liquidify/glass"
 import { type CSSProperties, type ReactElement, useEffect, useRef, useState } from "react"
 
-const REST_SCALE = 44
-const PRESS_SCALE = 110
+/* ------------------------------------------------------- panel chrome */
 
-/** Lazily create a warp controller bound to a surface element. */
-function useWarp(ref: React.RefObject<HTMLElement | null>, shape: "pill" | "circle" | "rect"): WarpController | null {
-  const [warp, setWarp] = useState<WarpController | null>(null)
-  useEffect(() => {
-    const el = ref.current
-    if (el === null) return
-    const controller = createWarpController({ el, shape, scheduler: getSharedScheduler() })
-    setWarp(controller)
-    return () => controller.stop()
-  }, [ref, shape])
-  return warp
+const FRAME_W = 390
+const SIDE_PAD = 18
+const PANEL_W = FRAME_W - SIDE_PAD * 2
+const PANEL_RADIUS = 20
+
+const CAPTION: CSSProperties = {
+  margin: "0 0 6px 12px",
+  fontSize: "13px",
+  fontWeight: 500,
+  color: "rgba(60,60,67,0.6)",
 }
 
-const ROW: CSSProperties = {
+const PANEL: CSSProperties = {
+  position: "relative",
+  width: `${PANEL_W}px`,
+  borderRadius: `${PANEL_RADIUS}px`,
   display: "flex",
   alignItems: "center",
-  gap: "24px",
-  padding: "18px 24px",
+  boxSizing: "border-box",
 }
 
-const LABEL: CSSProperties = {
-  width: "110px",
-  fontSize: "14px",
-  fontWeight: 600,
-  color: "light-dark(rgba(0,0,0,0.75), rgba(255,255,255,0.85))",
+/** The opaque rest coat: fades out as the lens progress rises. */
+const coat = (radius: string): CSSProperties => ({
+  position: "absolute",
+  inset: 0,
+  borderRadius: radius,
+  background: "#ffffff",
+  boxShadow: "0 2px 6px rgba(0,0,0,0.14)",
+  opacity: "calc(1 - var(--lq-lens-progress, 0))",
+  pointerEvents: "none",
+})
+
+interface RowProps {
+  readonly caption: string
+  readonly height: number
+  readonly children: React.ReactNode
+  readonly padding?: string
+}
+
+/** One Panels-page-style row: caption above a white regular panel. */
+function PanelRow({ caption, height, children, padding = "0 16px" }: RowProps): ReactElement {
+  return (
+    <div>
+      <p style={CAPTION}>{caption}</p>
+      <GlassPrimitive material="regular" perf="high" style={{ ...PANEL, height: `${height}px`, padding }}>
+        {children}
+      </GlassPrimitive>
+    </div>
+  )
 }
 
 /* ---------------------------------------------------------- toggle */
 
+const TRACK_W = 56
+const TRACK_H = 32
+const THUMB = 28
+const THUMB_PAD = 2
+const THUMB_TRAVEL = TRACK_W - THUMB - THUMB_PAD * 2
+
 function Toggle(): ReactElement {
   const [on, setOn] = useState(false)
   const thumbRef = useRef<HTMLDivElement>(null)
-  const warp = useWarp(thumbRef, "circle")
+  const seeded = useRef(false)
+  // checkbox.mov timing: flood ~100 ms, contract + travel ~160 ms — both
+  // snappier than the slider's grow, and the short travel must land with it.
+  const lens = useLiquidLens(thumbRef, {
+    shape: "pill",
+    progressParams: { stiffness: 500, damping: 30, mass: 1 },
+    positionParams: { stiffness: 420, damping: 26, mass: 1 },
+  })
   useSurfaceLight(thumbRef, { intensity: 0.3 })
+
+  // Seed the travel position once the controller exists; `on` flips after
+  // that are animated by the click handler below.
+  useEffect(() => {
+    if (lens === null || seeded.current) return
+    seeded.current = true
+    lens.moveTo(on ? THUMB_TRAVEL : 0, { immediate: true })
+  }, [lens, on])
+
+  const flip = (): void => {
+    const next = !on
+    setOn(next)
+    // checkbox.mov f38-f59: flood the track as glass (~150 ms), then contract
+    // to the far side while the travel spring carries the lens across.
+    lens?.grab()
+    window.setTimeout(() => {
+      lens?.moveTo(next ? THUMB_TRAVEL : 0)
+      lens?.release()
+    }, 130)
+  }
 
   return (
     <button
       type="button"
       aria-pressed={on}
       data-flagship-toggle=""
-      onClick={() => setOn(!on)}
-      onPointerDown={() => warp?.setTarget(PRESS_SCALE)}
-      onPointerUp={() => warp?.setTarget(REST_SCALE)}
-      onPointerLeave={() => warp?.setTarget(REST_SCALE)}
+      onClick={flip}
       style={{
         position: "relative",
-        width: "64px",
-        height: "36px",
-        borderRadius: "18px",
+        marginLeft: "auto",
+        width: `${TRACK_W}px`,
+        height: `${TRACK_H}px`,
+        borderRadius: `${TRACK_H / 2}px`,
         border: "none",
         padding: 0,
         cursor: "pointer",
-        background: on ? "rgba(52,199,89,0.9)" : "rgba(120,120,128,0.32)",
-        transition: "background 220ms ease",
+        background: on ? "#34c759" : "rgba(120,120,128,0.32)",
+        transition: "background 200ms ease",
       }}
     >
       <GlassPrimitive
@@ -94,15 +146,14 @@ function Toggle(): ReactElement {
         perf="high"
         style={{
           position: "absolute",
-          top: "2px",
-          left: on ? "30px" : "2px",
-          width: "32px",
-          height: "32px",
-          borderRadius: "16px",
-          transition: "left 260ms cubic-bezier(0.32, 1.4, 0.45, 1)",
+          top: `${THUMB_PAD}px`,
+          left: `calc(${THUMB_PAD}px + var(--lq-lens-x, 0px) * (1 - var(--lq-lens-progress, 0)))`,
+          width: `calc(${THUMB}px + ${THUMB_TRAVEL}px * var(--lq-lens-progress, 0))`,
+          height: `${THUMB}px`,
+          borderRadius: `${THUMB / 2}px`,
         }}
       >
-        <span aria-hidden="true" />
+        <span aria-hidden="true" style={coat(`${THUMB / 2}px`)} />
       </GlassPrimitive>
     </button>
   )
@@ -110,87 +161,96 @@ function Toggle(): ReactElement {
 
 /* ---------------------------------------------------------- slider */
 
+const SLIDER_TRACK_W = 218
+
 function Slider(): ReactElement {
   const [value, setValue] = useState(0.55)
-  const [dragging, setDragging] = useState(false)
   const trackRef = useRef<HTMLDivElement>(null)
   const thumbRef = useRef<HTMLDivElement>(null)
-  const warp = useWarp(thumbRef, "circle")
+  const lens = useLiquidLens(thumbRef, { shape: "pill" })
   useSurfaceLight(thumbRef, { intensity: 0.35 })
+
+  useEffect(() => {
+    lens?.moveTo(0.55 * SLIDER_TRACK_W, { immediate: true })
+  }, [lens])
 
   const moveTo = (clientX: number): void => {
     const track = trackRef.current
     if (track === null) return
     const rect = track.getBoundingClientRect()
-    setValue(Math.max(0, Math.min(1, (clientX - rect.left) / rect.width)))
+    const next = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width))
+    setValue(next)
+    lens?.moveTo(next * SLIDER_TRACK_W, { immediate: true })
   }
 
   return (
-    <div
-      ref={trackRef}
-      data-flagship-slider=""
-      role="slider"
-      aria-valuenow={Math.round(value * 100)}
-      aria-valuemin={0}
-      aria-valuemax={100}
-      tabIndex={0}
-      onPointerDown={(e) => {
-        ;(e.target as HTMLElement).setPointerCapture?.(e.pointerId)
-        setDragging(true)
-        warp?.setTarget(PRESS_SCALE)
-        moveTo(e.clientX)
-      }}
-      onPointerMove={(e) => {
-        if (dragging) moveTo(e.clientX)
-      }}
-      onPointerUp={() => {
-        setDragging(false)
-        warp?.setTarget(REST_SCALE)
-      }}
-      style={{
-        position: "relative",
-        width: "260px",
-        height: "36px",
-        cursor: "pointer",
-        touchAction: "none",
-      }}
-    >
+    <div style={{ display: "flex", alignItems: "center", gap: "12px", width: "100%" }}>
+      <span style={{ fontSize: "15px", color: "rgba(0,0,0,0.85)" }}>Small</span>
       <div
-        style={{
-          position: "absolute",
-          top: "15px",
-          width: "100%",
-          height: "6px",
-          borderRadius: "3px",
-          background: "rgba(120,120,128,0.28)",
+        ref={trackRef}
+        data-flagship-slider=""
+        role="slider"
+        aria-valuenow={Math.round(value * 100)}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        tabIndex={0}
+        onPointerDown={(e) => {
+          ;(e.target as HTMLElement).setPointerCapture?.(e.pointerId)
+          lens?.grab()
+          moveTo(e.clientX)
         }}
-      />
-      <div
-        style={{
-          position: "absolute",
-          top: "15px",
-          width: `${value * 100}%`,
-          height: "6px",
-          borderRadius: "3px",
-          background: "rgba(0,122,255,0.9)",
+        onPointerMove={(e) => {
+          if (e.buttons > 0) moveTo(e.clientX)
         }}
-      />
-      <GlassPrimitive
-        ref={thumbRef}
-        material="clear"
-        perf="high"
+        onPointerUp={() => lens?.release()}
+        onPointerCancel={() => lens?.release()}
         style={{
-          position: "absolute",
-          top: dragging ? "-4px" : "2px",
-          left: `calc(${value * 100}% - ${dragging ? 22 : 16}px)`,
-          width: dragging ? "44px" : "32px",
-          height: dragging ? "44px" : "32px",
-          borderRadius: "50%",
-          transition: "width 180ms ease, height 180ms ease, top 180ms ease",
+          position: "relative",
+          width: `${SLIDER_TRACK_W}px`,
+          height: "44px",
+          cursor: "pointer",
+          touchAction: "none",
         }}
       >
-        <span aria-hidden="true" />
-      </GlassPrimitive>
+        <div
+          style={{
+            position: "absolute",
+            top: "20px",
+            width: "100%",
+            height: "4px",
+            borderRadius: "2px",
+            background: "rgba(120,120,128,0.28)",
+          }}
+        />
+        <div
+          style={{
+            position: "absolute",
+            top: "20px",
+            width: `${value * 100}%`,
+            height: "4px",
+            borderRadius: "2px",
+            background: "#007aff",
+          }}
+        />
+        <GlassPrimitive
+          ref={thumbRef}
+          material="clear"
+          perf="high"
+          style={{
+            position: "absolute",
+            top: "50%",
+            left: "0",
+            transform: "translate(-50%, -50%)",
+            marginLeft: "var(--lq-lens-x, 0px)",
+            width: "calc(34px + 24px * var(--lq-lens-progress, 0))",
+            height: "calc(22px + 16px * var(--lq-lens-progress, 0))",
+            borderRadius: "calc(11px + 6px * var(--lq-lens-progress, 0))",
+          }}
+        >
+          <span aria-hidden="true" style={coat("inherit")} />
+        </GlassPrimitive>
+      </div>
+      <span style={{ fontSize: "15px", color: "rgba(0,0,0,0.85)" }}>Large</span>
     </div>
   )
 }
@@ -198,12 +258,20 @@ function Slider(): ReactElement {
 /* ------------------------------------------------------- segmented */
 
 const SEGMENTS = ["A", "B", "C"] as const
+const SEG_TRACK_W = PANEL_W - 32
+const SEG_W = (SEG_TRACK_W - 6) / SEGMENTS.length
 
 function Segmented(): ReactElement {
   const [active, setActive] = useState(1)
   const pillRef = useRef<HTMLDivElement>(null)
-  const warp = useWarp(pillRef, "pill")
+  // switch.mov f124-f143: the indicator stretches to ~1.7× spanning the gap
+  // between segments at peak slide speed.
+  const lens = useLiquidLens(pillRef, { shape: "pill", stretchMax: 1.75, stretchRef: 1000 })
   useSurfaceLight(pillRef, { intensity: 0.25 })
+
+  useEffect(() => {
+    lens?.moveTo(1 * SEG_W, { immediate: true })
+  }, [lens])
 
   return (
     <div
@@ -212,27 +280,28 @@ function Segmented(): ReactElement {
       style={{
         position: "relative",
         display: "grid",
-        gridTemplateColumns: `repeat(${SEGMENTS.length}, 90px)`,
-        height: "40px",
-        borderRadius: "20px",
+        gridTemplateColumns: `repeat(${SEGMENTS.length}, 1fr)`,
+        width: `${SEG_TRACK_W}px`,
+        height: "36px",
+        borderRadius: "18px",
         background: "rgba(120,120,128,0.22)",
       }}
     >
       <GlassPrimitive
         ref={pillRef}
-        material="regular"
+        material="clear"
         perf="high"
         style={{
           position: "absolute",
           top: "3px",
-          left: `calc(${active} * 90px + 3px)`,
-          width: "84px",
-          height: "34px",
-          borderRadius: "17px",
-          transition: "left 300ms cubic-bezier(0.3, 1.35, 0.5, 1)",
+          left: "3px",
+          width: `${SEG_W}px`,
+          height: "30px",
+          borderRadius: "15px",
+          transform: "translateX(var(--lq-lens-x, 0px)) scaleX(var(--lq-lens-stretch, 1))",
         }}
       >
-        <span aria-hidden="true" />
+        <span aria-hidden="true" style={coat("15px")} />
       </GlassPrimitive>
       {SEGMENTS.map((label, i) => (
         <label
@@ -244,8 +313,8 @@ function Segmented(): ReactElement {
             placeItems: "center",
             cursor: "pointer",
             fontSize: "14px",
-            fontWeight: active === i ? 700 : 500,
-            color: "light-dark(rgba(0,0,0,0.85), rgba(255,255,255,0.9))",
+            fontWeight: active === i ? 600 : 400,
+            color: "rgba(0,0,0,0.85)",
           }}
         >
           <input
@@ -254,8 +323,9 @@ function Segmented(): ReactElement {
             checked={active === i}
             onChange={() => {
               setActive(i)
-              warp?.setTarget(PRESS_SCALE)
-              window.setTimeout(() => warp?.setTarget(REST_SCALE), 180)
+              // switch.mov: one travel spring — the lens turns to glass and
+              // stretches purely from the velocity coupling.
+              lens?.moveTo(i * SEG_W)
             }}
             style={{ position: "absolute", opacity: 0, pointerEvents: "none" }}
           />
@@ -271,96 +341,147 @@ function Segmented(): ReactElement {
 function Dropdown(): ReactElement {
   const [open, setOpen] = useState(false)
   const panelRef = useRef<HTMLDivElement>(null)
+  // selector.mov: the menu blooms as frost — softer warp than the thumbs.
+  const lens = useLiquidLens(panelRef, { shape: "rect", peakScale: 70 })
   useSurfaceLight(panelRef, { intensity: 0.25 })
 
+  const toggleOpen = (): void => {
+    const next = !open
+    setOpen(next)
+    if (next) lens?.grab()
+    else lens?.release()
+  }
+
   return (
-    <div data-flagship-dropdown="" style={{ position: "relative" }}>
-      <GlassPrimitive
-        as="button"
+    <div data-flagship-dropdown="" style={{ position: "relative", width: "100%" }}>
+      <button
         type="button"
-        material="regular"
-        perf="high"
         aria-expanded={open}
-        onClick={() => setOpen(!open)}
+        onClick={toggleOpen}
         style={{
-          width: "200px",
-          height: "44px",
-          borderRadius: "14px",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          width: "100%",
           border: "none",
+          background: "none",
+          padding: 0,
           cursor: "pointer",
-          fontSize: "14px",
-          color: "rgba(0,122,255,1)",
+          fontSize: "16px",
+          color: "rgba(0,0,0,0.88)",
         }}
       >
-        <span>Options ▾</span>
-      </GlassPrimitive>
-      {open && (
-        <GlassPrimitive
-          ref={panelRef}
-          material="regular"
-          perf="high"
+        <span>Options</span>
+        <span aria-hidden="true" style={{ color: "rgba(60,60,67,0.5)", fontSize: "13px" }}>
+          ▼
+        </span>
+      </button>
+      <GlassPrimitive
+        ref={panelRef}
+        material="regular"
+        perf="high"
+        aria-hidden={!open}
+        style={{
+          position: "absolute",
+          bottom: "-12px",
+          left: "-16px",
+          width: "230px",
+          // selector.mov f70-f78: the bubble is droplet-round while small and
+          // squares out into the panel as it grows.
+          borderRadius: "calc(26px + (1 - var(--lq-lens-progress, 0)) * 60px)",
+          padding: "10px 0",
+          transformOrigin: "35% 90%",
+          // selector.mov f70-f84: the bubble inflates from the row with the
+          // options frost-blurred, sharpening as the lens settles.
+          scale: "calc(0.3 + 0.7 * var(--lq-lens-progress, 0))",
+          opacity: "calc(var(--lq-lens-progress, 0) * 2)",
+          pointerEvents: open ? "auto" : "none",
+          visibility: open ? "visible" : "hidden",
+          transitionProperty: "visibility",
+          transitionDuration: "0s",
+          transitionDelay: open ? "0s" : "350ms",
+        }}
+      >
+        <div
           style={{
-            position: "absolute",
-            bottom: "52px",
-            left: 0,
-            width: "200px",
-            borderRadius: "18px",
-            padding: "8px 0",
-            transformOrigin: "bottom left",
-            animation: "lq-flagship-pop 240ms cubic-bezier(0.3, 1.3, 0.5, 1)",
+            display: "flex",
+            flexDirection: "column",
+            filter: "blur(calc((1 - var(--lq-lens-progress, 0)) * 8px))",
           }}
         >
-          <div style={{ display: "flex", flexDirection: "column" }}>
-            {["Option 3", "Option 2", "Option 1"].map((label) => (
-              <button
-                key={label}
-                type="button"
-                onClick={() => setOpen(false)}
-                style={{
-                  border: "none",
-                  background: "none",
-                  textAlign: "left",
-                  padding: "10px 18px",
-                  fontSize: "15px",
-                  cursor: "pointer",
-                  color: "light-dark(rgba(0,0,0,0.88), rgba(255,255,255,0.92))",
-                }}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-        </GlassPrimitive>
-      )}
+          {["Option 3", "Option 2", "Option 1"].map((label) => (
+            <button
+              key={label}
+              type="button"
+              tabIndex={open ? 0 : -1}
+              onClick={toggleOpen}
+              style={{
+                border: "none",
+                background: "none",
+                textAlign: "left",
+                padding: "10px 20px",
+                fontSize: "16px",
+                cursor: "pointer",
+                color: "rgba(0,0,0,0.88)",
+              }}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </GlassPrimitive>
     </div>
   )
 }
 
 /* ------------------------------------------------------------ page */
 
-/** The four flagship behaviours over a busy backdrop, engine primitives only. */
+/** The faint stationery grid the videos were shot over. */
+const GRID_BG: CSSProperties = {
+  position: "absolute",
+  inset: 0,
+  background:
+    "repeating-linear-gradient(0deg, transparent, transparent 27px, rgba(200,200,205,0.5) 27px, rgba(200,200,205,0.5) 28px)," +
+    "repeating-linear-gradient(90deg, transparent, transparent 27px, rgba(200,200,205,0.5) 27px, rgba(200,200,205,0.5) 28px)," +
+    "#fdfdfd",
+}
+
+/** The four flagship behaviours, video chrome: regular panels over the grid. */
 export function FlagshipMotion(): ReactElement {
   return (
-    <Backdrop type="low">
-      <style>{"@keyframes lq-flagship-pop { from { opacity: 0; transform: scale(0.85); } }"}</style>
-      <div data-flagship-motion="" style={{ display: "flex", flexDirection: "column", padding: "24px" }}>
-        <div style={ROW}>
-          <span style={LABEL}>Toggle</span>
+    <div
+      data-flagship-motion=""
+      style={{
+        position: "relative",
+        width: `${FRAME_W}px`,
+        padding: "28px 0 36px",
+        colorScheme: "light",
+        fontFamily: "system-ui, -apple-system, BlinkMacSystemFont, sans-serif",
+      }}
+    >
+      <div style={GRID_BG} />
+      <div
+        style={{
+          position: "relative",
+          display: "flex",
+          flexDirection: "column",
+          gap: "22px",
+          alignItems: "center",
+        }}
+      >
+        <PanelRow caption="Toggle" height={56}>
           <Toggle />
-        </div>
-        <div style={ROW}>
-          <span style={LABEL}>Slider</span>
+        </PanelRow>
+        <PanelRow caption="Size" height={56}>
           <Slider />
-        </div>
-        <div style={ROW}>
-          <span style={LABEL}>Segmented</span>
+        </PanelRow>
+        <PanelRow caption="Mode" height={64}>
           <Segmented />
-        </div>
-        <div style={ROW}>
-          <span style={LABEL}>Dropdown</span>
+        </PanelRow>
+        <PanelRow caption="Selector" height={56}>
           <Dropdown />
-        </div>
+        </PanelRow>
       </div>
-    </Backdrop>
+    </div>
   )
 }

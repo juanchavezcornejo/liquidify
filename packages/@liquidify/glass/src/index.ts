@@ -60,6 +60,8 @@ export {
   l2Backdrop,
   l3Gradient,
 } from "./layers"
+export type { LiquidLens, LiquidLensOptions } from "./liquid-lens"
+export { createLiquidLens } from "./liquid-lens"
 export type { MaterialContextValue, MaterialProps } from "./Material"
 export { Material, useMaterialContext } from "./Material"
 export type { GovernorSignals, RenderMode } from "./perf-governor"
@@ -73,6 +75,8 @@ export type { GlassSurfaceProps, UseGlassOptions, UseGlassResult } from "./useGl
 export { useGlass } from "./useGlass"
 export type { GlassLight, UseGlassLightOptions } from "./useGlassLight"
 export { useGlassLight } from "./useGlassLight"
+export type { UseLiquidLensOptions } from "./useLiquidLens"
+export { useLiquidLens } from "./useLiquidLens"
 export type { UseSurfaceLightOptions } from "./useSurfaceLight"
 export { useSurfaceLight } from "./useSurfaceLight"
 export type { WarpController, WarpControllerOptions } from "./warp-controller"
