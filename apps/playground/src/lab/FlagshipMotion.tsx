@@ -1,11 +1,11 @@
 /**
  * FlagshipMotion — the engine-v2 behaviour bench (LQ-514 exit demo).
  *
- * Recreates the four flagship interactions from `videos/` 1:1 — same panel
- * chrome (white regular panels over the faint grid the videos were shot on),
- * same geometry, same motion. Every surface is a Panels-page-style
- * {@link GlassPrimitive} panel; ALL motion flows through the engine's
- * {@link useLiquidLens} (no component-local animation logic):
+ * Recreates the four flagship interactions from `videos/` — the bare
+ * controls (no surrounding panel chrome) over the Lab toolbar background, so
+ * the motion reads against whatever backdrop is selected. ALL motion flows
+ * through the engine's {@link useLiquidLens} (no component-local animation
+ * logic):
  *
  * - **Toggle** (`checkbox.mov`): the thumb floods the whole track as a glass
  *   lens (`grab`), then contracts to the far side (`release` + `moveTo`)
@@ -27,24 +27,23 @@
 import { type GlassMaterial, GlassPrimitive, Material, useLiquidLens, useSurfaceLight } from "@liquidify/glass"
 import { type CSSProperties, type ReactElement, useEffect, useRef, useState } from "react"
 
-/* ------------------------------------------------------- panel chrome */
+/* ------------------------------------------------------------ layout */
 
 const FRAME_W = 390
 const SIDE_PAD = 18
 const PANEL_W = FRAME_W - SIDE_PAD * 2
-const PANEL_RADIUS = 20
 
 const CAPTION: CSSProperties = {
   margin: "0 0 6px 12px",
   fontSize: "13px",
   fontWeight: 500,
-  color: "rgba(60,60,67,0.6)",
+  color: "light-dark(rgba(60,60,67,0.6), rgba(235,235,245,0.6))",
 }
 
-const PANEL: CSSProperties = {
+/** Bare demo row: a relatively-positioned flex strip, no panel chrome. */
+const ROW: CSSProperties = {
   position: "relative",
   width: `${PANEL_W}px`,
-  borderRadius: `${PANEL_RADIUS}px`,
   display: "flex",
   alignItems: "center",
   boxSizing: "border-box",
@@ -68,18 +67,12 @@ interface RowProps {
   readonly padding?: string
 }
 
-/**
- * One Panels-page-style row: caption above a text-bearing panel. The panel
- * omits `material` so it adopts the settable default (the `Lab material`
- * toolbar global / the page's `material` prop), §24.4.
- */
-function PanelRow({ caption, height, children, padding = "0 16px" }: RowProps): ReactElement {
+/** Caption above a bare control — no surrounding glass panel. */
+function DemoRow({ caption, height, children, padding = "0 16px" }: RowProps): ReactElement {
   return (
     <div>
       <p style={CAPTION}>{caption}</p>
-      <GlassPrimitive perf="high" style={{ ...PANEL, height: `${height}px`, padding }}>
-        {children}
-      </GlassPrimitive>
+      <div style={{ ...ROW, height: `${height}px`, padding }}>{children}</div>
     </div>
   )
 }
@@ -565,28 +558,18 @@ function Dropdown(): ReactElement {
 
 /* ------------------------------------------------------------ page */
 
-/** The faint stationery grid the videos were shot over. */
-const GRID_BG: CSSProperties = {
-  position: "absolute",
-  inset: 0,
-  background:
-    "repeating-linear-gradient(0deg, transparent, transparent 27px, rgba(200,200,205,0.5) 27px, rgba(200,200,205,0.5) 28px)," +
-    "repeating-linear-gradient(90deg, transparent, transparent 27px, rgba(200,200,205,0.5) 27px, rgba(200,200,205,0.5) 28px)," +
-    "#fdfdfd",
-}
-
 /** Props for {@link FlagshipMotion}. */
 export interface FlagshipMotionProps {
   /**
-   * Default material for the text-bearing panels (the four rows + the dropdown
-   * popup). Omit to inherit the `Lab material` toolbar global; set to override
-   * it for this page. The interactive glass (toggle/slider/segmented) always
-   * stays on its own `clear` lens.
+   * Default material for the text-bearing glass — now just the dropdown popup
+   * (the panels are gone). Omit to inherit the `Lab material` toolbar global;
+   * set to override it for this page. The interactive glass
+   * (toggle/slider/segmented) always stays on its own `clear` lens.
    */
   readonly material?: GlassMaterial
 }
 
-/** The four flagship behaviours, video chrome: panels over the grid. */
+/** The four flagship behaviours as bare controls over the Lab background. */
 export function FlagshipMotion({ material }: FlagshipMotionProps = {}): ReactElement {
   const page = (
     <div
@@ -602,7 +585,6 @@ export function FlagshipMotion({ material }: FlagshipMotionProps = {}): ReactEle
       {/* Registered so the tap-flood can transition (unregistered custom
           properties snap instead of interpolating). */}
       <style>{'@property --lq-flood { syntax: "<number>"; inherits: false; initial-value: 0; }'}</style>
-      <div style={GRID_BG} />
       <div
         style={{
           position: "relative",
@@ -612,18 +594,18 @@ export function FlagshipMotion({ material }: FlagshipMotionProps = {}): ReactEle
           alignItems: "center",
         }}
       >
-        <PanelRow caption="Toggle" height={56}>
+        <DemoRow caption="Toggle" height={56}>
           <Toggle />
-        </PanelRow>
-        <PanelRow caption="Size" height={56}>
+        </DemoRow>
+        <DemoRow caption="Size" height={56}>
           <Slider />
-        </PanelRow>
-        <PanelRow caption="Mode" height={64}>
+        </DemoRow>
+        <DemoRow caption="Mode" height={64}>
           <Segmented />
-        </PanelRow>
-        <PanelRow caption="Selector" height={56}>
+        </DemoRow>
+        <DemoRow caption="Selector" height={56}>
           <Dropdown />
-        </PanelRow>
+        </DemoRow>
       </div>
     </div>
   )
