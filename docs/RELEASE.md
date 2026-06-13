@@ -42,6 +42,37 @@ All four must succeed before bumping versions.
 6. **Verify on npm**: `npm view @liquidify/<pkg> version` should match. Install in a scratch project: `npm i @liquidify/<pkg>@<version>`.
 7. **Docs deploy** triggers on the root `v<version>` tag if you also push one; otherwise run `Deploy docs + playground` workflow manually.
 
+## Codemods (LQ-516)
+
+Every breaking change ships a codemod so consumers migrate mechanically (the
+trust half of semver `major`). Codemods are pure `(src) => src` transforms in
+`scripts/codemods/codemods.mjs`, applied per file by the runner:
+
+```sh
+pnpm codemod <name> src/**/*.tsx          # dry run — lists files that would change
+pnpm codemod <name> --write src/**/*.tsx  # apply in place
+```
+
+Add one per breaking change (registry entry + a `node --test` case in
+`scripts/codemods/codemods.test.mjs`), and reference it in the package
+CHANGELOG. Shipped: `glassroot-to-material` (era-two `GlassRoot`→`Material`,
+`material="interactive"`→`"frosted"`).
+
+## Distribution readiness (LQ-516)
+
+This milestone runs once the 7XX component catalog reaches breadth. Status of
+the §24.12 exit criteria:
+
+- **Per-component bundle budgets** — gated by `bundle_budget` (LQ-527). ✅
+- **Exports map · `sideEffects` · types** — gated by `package_export_map` (LQ-520). ✅
+- **Token contract · `<Theme>` · Tailwind preset** — shipped (LQ-526/533). ✅
+- **Codemods + semver policy** — harness + runbook above. ✅
+- **Real publish build** (tsup/rollup → dist, preserve `"use client"`, ship
+  `.d.ts` + sourcemaps) — wire at release time; today the packages export `src/`
+  for the workspace. ⏳ release action.
+- **`npm publish` + live docs-site deploy** — release actions (see steps above),
+  performed when the catalog is ready, not before. ⏳ release action.
+
 ## Rollback
 
 If a published version is broken: `npm deprecate @liquidify/<pkg>@<version> "<reason>"`. Never `npm unpublish` past the 72h window — it breaks consumers. Cut a new patch version with the fix.
