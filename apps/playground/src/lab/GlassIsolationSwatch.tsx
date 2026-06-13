@@ -72,7 +72,11 @@ const SWATCH_BASE: CSSProperties = {
 }
 
 export interface GlassPaneProps {
-  /** Material tier under test. Drives `data-glass-material`. */
+  /**
+   * Material tier under test. Drives `data-glass-material`. Omit to inherit the
+   * settable default (the `Lab material` toolbar global / enclosing
+   * `<Material default>`) — `useGlass` treats `undefined` as "not provided".
+   */
   readonly material?: GlassMaterial
   /** Perf budget under test. Drives `data-glass-perf` (filter id selection). */
   readonly perf?: GlassPerf
@@ -88,15 +92,10 @@ export interface GlassPaneProps {
  * by the fidelity board, so the graded surface and the regression subject can
  * never drift apart.
  */
-export const GlassPane = ({
-  material = "regular",
-  perf = "high",
-  isolate = "composite",
-  label,
-}: GlassPaneProps): ReactElement => {
+export const GlassPane = ({ material, perf = "high", isolate = "composite", label }: GlassPaneProps): ReactElement => {
   return (
     <GlassPrimitive material={material} perf={perf} style={{ ...SWATCH_BASE, ...ISOLATION_OVERRIDES[isolate] }}>
-      <span aria-hidden="true">{label ?? `${material} · ${isolate}`}</span>
+      <span aria-hidden="true">{label ?? `${material ?? "default"} · ${isolate}`}</span>
     </GlassPrimitive>
   )
 }
@@ -108,7 +107,7 @@ export type GlassIsolationSwatchProps = GlassPaneProps
  * Playwright capture frames it against the toolbar-selected Lab background.
  */
 export const GlassIsolationSwatch = ({
-  material = "regular",
+  material,
   perf = "high",
   isolate = "composite",
 }: GlassIsolationSwatchProps): ReactElement => {

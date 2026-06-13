@@ -17,6 +17,9 @@ import { GLASS_MATERIALS, GLASS_PERF_MODES, type GlassMaterial, type GlassPerf }
 import type { Meta, StoryObj } from "@storybook/react"
 import { GlassIsolationSwatch, ISOLATE_MODES, type IsolateMode } from "./GlassIsolationSwatch"
 
+/** Material-arg sentinel: defer to the settable default (toolbar global). */
+const INHERIT = "default"
+
 const meta = {
   title: "Lab/GlassIsolation",
   component: GlassIsolationSwatch,
@@ -24,7 +27,9 @@ const meta = {
     layout: "fullscreen",
   },
   argTypes: {
-    material: { control: "select", options: GLASS_MATERIALS },
+    // `default` (the inherit sentinel) defers to the `Lab material` toolbar
+    // global; a concrete tier pins the swatch for per-axis grading.
+    material: { control: "select", options: [INHERIT, ...GLASS_MATERIALS] },
     perf: { control: "radio", options: GLASS_PERF_MODES },
     isolate: { control: "radio", options: ISOLATE_MODES },
   },
@@ -46,13 +51,18 @@ type Story = StoryObj<typeof meta>
  */
 export const Default: Story = {
   args: {
-    material: "regular",
+    // Inherit the settable default by default; `?m=` or the control pins a tier.
+    material: INHERIT as GlassMaterial,
     perf: "high",
     isolate: "composite",
   },
   render: (args) => {
     const params = new URLSearchParams(typeof window !== "undefined" ? window.location.search : "")
-    const material = (params.get("m") as GlassMaterial | null) ?? args.material
+    const resolved = (params.get("m") as GlassMaterial | null) ?? args.material
+    // The INHERIT sentinel maps to `undefined` so the swatch omits its
+    // material prop and adopts the default; `?m=` from the e2e sweep still
+    // forces a concrete tier for the per-axis capture.
+    const material = (resolved as string) === INHERIT ? undefined : resolved
     const perf = (params.get("p") as GlassPerf | null) ?? args.perf
     const isolate = (params.get("iso") as IsolateMode | null) ?? args.isolate
     return <GlassIsolationSwatch material={material} perf={perf} isolate={isolate} />

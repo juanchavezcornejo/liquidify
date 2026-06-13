@@ -24,7 +24,7 @@
  * rest frames), mid-interaction the coat fades and the glass shows through.
  * Playground is ADR-0003-exempt, so raw px literals are fine here.
  */
-import { GlassPrimitive, useLiquidLens, useSurfaceLight } from "@liquidify/glass"
+import { type GlassMaterial, GlassPrimitive, Material, useLiquidLens, useSurfaceLight } from "@liquidify/glass"
 import { type CSSProperties, type ReactElement, useEffect, useRef, useState } from "react"
 
 /* ------------------------------------------------------- panel chrome */
@@ -68,12 +68,16 @@ interface RowProps {
   readonly padding?: string
 }
 
-/** One Panels-page-style row: caption above a white regular panel. */
+/**
+ * One Panels-page-style row: caption above a text-bearing panel. The panel
+ * omits `material` so it adopts the settable default (the `Lab material`
+ * toolbar global / the page's `material` prop), §24.4.
+ */
 function PanelRow({ caption, height, children, padding = "0 16px" }: RowProps): ReactElement {
   return (
     <div>
       <p style={CAPTION}>{caption}</p>
-      <GlassPrimitive material="regular" perf="high" style={{ ...PANEL, height: `${height}px`, padding }}>
+      <GlassPrimitive perf="high" style={{ ...PANEL, height: `${height}px`, padding }}>
         {children}
       </GlassPrimitive>
     </div>
@@ -498,7 +502,6 @@ function Dropdown(): ReactElement {
       </button>
       <GlassPrimitive
         ref={panelRef}
-        material="regular"
         perf="high"
         aria-hidden={!open}
         style={{
@@ -572,9 +575,20 @@ const GRID_BG: CSSProperties = {
     "#fdfdfd",
 }
 
-/** The four flagship behaviours, video chrome: regular panels over the grid. */
-export function FlagshipMotion(): ReactElement {
-  return (
+/** Props for {@link FlagshipMotion}. */
+export interface FlagshipMotionProps {
+  /**
+   * Default material for the text-bearing panels (the four rows + the dropdown
+   * popup). Omit to inherit the `Lab material` toolbar global; set to override
+   * it for this page. The interactive glass (toggle/slider/segmented) always
+   * stays on its own `clear` lens.
+   */
+  readonly material?: GlassMaterial
+}
+
+/** The four flagship behaviours, video chrome: panels over the grid. */
+export function FlagshipMotion({ material }: FlagshipMotionProps = {}): ReactElement {
+  const page = (
     <div
       data-flagship-motion=""
       style={{
@@ -613,4 +627,8 @@ export function FlagshipMotion(): ReactElement {
       </div>
     </div>
   )
+  // A page-level material prop re-scopes the default for the text panels only
+  // (nested <Material> re-scopes the default, mounts no second host). Omitted →
+  // inherit the Lab-wide toolbar global.
+  return material === undefined ? page : <Material default={material}>{page}</Material>
 }

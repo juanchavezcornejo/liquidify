@@ -14,18 +14,21 @@
  * minimum surface needed to grade glass tint against both modes in a
  * single screenshot baseline.
  */
-import { Backdrop, Material } from "@liquidify/glass"
+import { Backdrop, type GlassMaterial, Material } from "@liquidify/glass"
 import type { Decorator } from "@storybook/react"
 import { type CSSProperties, type ReactElement, type ReactNode, useMemo } from "react"
 import { LAB_BACKGROUND_COMPONENTS, type LabBackgroundToolbarValue } from "./backgrounds"
 
 type LabMotion = "static" | "animated"
 type LabLayout = "solo" | "split"
+/** Toolbar material: the `default` sentinel keeps the engine's built-in default. */
+type LabMaterial = "default" | GlassMaterial
 
 interface LabGlobals {
   readonly labBackground?: LabBackgroundToolbarValue
   readonly labMotion?: LabMotion
   readonly labLayout?: LabLayout
+  readonly labMaterial?: LabMaterial
 }
 
 const FULL_BLEED: CSSProperties = {
@@ -144,13 +147,20 @@ export const labDecorator: Decorator = (Story, context) => {
  * `Backdrop` scope matches the Refraction Lab default and opts surfaces into
  * the edge-lensing subgraph (§24.6).
  */
-export const glassRootDecorator: Decorator = (Story) => (
-  <Material>
-    <Backdrop type="high">
-      <Story />
-    </Backdrop>
-  </Material>
-)
+export const glassRootDecorator: Decorator = (Story, context) => {
+  const { labMaterial = "default" } = (context.globals ?? {}) as LabGlobals
+  // The `default` sentinel keeps `<Material>`'s built-in default (regular);
+  // any concrete tier re-scopes the default for every surface that omits its
+  // own `material` prop (§24.4 — prop ?? context ?? regular).
+  const materialProps = labMaterial === "default" ? {} : { default: labMaterial }
+  return (
+    <Material {...materialProps}>
+      <Backdrop type="high">
+        <Story />
+      </Backdrop>
+    </Material>
+  )
+}
 
 export const labGlobalTypes = {
   labBackground: {
@@ -167,6 +177,21 @@ export const labGlobalTypes = {
         { value: "photo", title: "Photo" },
         { value: "gradient", title: "Gradient" },
         { value: "text", title: "Text" },
+      ],
+      dynamicTitle: true,
+    },
+  },
+  labMaterial: {
+    name: "Lab material",
+    description: "Default glass material for surfaces that don't set their own (§24.4).",
+    defaultValue: "default",
+    toolbar: {
+      icon: "contrast",
+      items: [
+        { value: "default", title: "Default (regular)" },
+        { value: "frosted", title: "Frosted" },
+        { value: "regular", title: "Regular" },
+        { value: "clear", title: "Clear" },
       ],
       dynamicTitle: true,
     },
