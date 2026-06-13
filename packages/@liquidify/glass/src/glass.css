@@ -16,6 +16,9 @@
      `light-dark()` pair (L3) resolves to the active scheme without a media
      query the inline value would outrank. */
   color-scheme: light dark;
+  /* LQ-530 — library default text font (Inter -> Roboto -> system). Token
+     from @liquidify/tokens; surface content inherits it. */
+  font-family: var(--lq-font-family-sans);
   border-radius: var(--lq-radius-14);
   background-color: var(
     --lq-glass-fill-0,
