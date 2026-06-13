@@ -123,3 +123,30 @@ class TestChangedFilesFiltering:
     def test_file_named_package_json_but_not_manifest_still_caught(self):
         r = _run_checker(["some/package.json"])
         assert not r.passed
+
+
+class TestStandaloneTemplatesExempt:
+    @pytest.fixture(autouse=True)
+    def _stub_head_text(self, monkeypatch):
+        import scripts.checks.lockfile_drift as mod
+
+        monkeypatch.setattr(mod, "_head_text", lambda _path: "")
+        _orig = Path.read_text
+        monkeypatch.setattr(
+            Path,
+            "read_text",
+            lambda self_path, **kw: (
+                '{"dependencies":{"example":"1.0.0"}}'
+                if self_path.name == "package.json"
+                else _orig(self_path, **kw)
+            ),
+        )
+
+    def test_template_manifest_without_lockfile_passes(self):
+        # Standalone starter — not a workspace member, manages its own lockfile.
+        r = _run_checker(["templates/liquidify-starter/package.json"])
+        assert r.passed
+
+    def test_examples_manifest_without_lockfile_passes(self):
+        r = _run_checker(["examples/foo/package.json"])
+        assert r.passed
