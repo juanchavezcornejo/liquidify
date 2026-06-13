@@ -301,12 +301,11 @@ function Slider(): ReactElement {
             left: "0",
             // Travel rides transform (compositor), not margin (layout).
             transform: "translate(calc(var(--lq-lens-x, 0px) - 50%), -50%)",
-            // Rest is the 34×22 pill knob; full progress grows it to the shared
-            // LENS_SIZE circle (42×42, radius 21) — same magnification as the
-            // toggle and segment.
-            width: `calc(34px + ${LENS_SIZE - 34}px * var(--lq-lens-progress, 0))`,
-            height: `calc(22px + ${LENS_SIZE - 22}px * var(--lq-lens-progress, 0))`,
-            borderRadius: `calc(11px + ${LENS_SIZE / 2 - 11}px * var(--lq-lens-progress, 0))`,
+            // Rest is the 34×22 pill knob; full progress grows it into the wider
+            // pill magnifier lens (58×38) — stays a pill on slide, not a circle.
+            width: "calc(34px + 24px * var(--lq-lens-progress, 0))",
+            height: "calc(22px + 16px * var(--lq-lens-progress, 0))",
+            borderRadius: "calc(11px + 6px * var(--lq-lens-progress, 0))",
           }}
         >
           <span aria-hidden="true" style={coat("inherit")} />
