@@ -7,18 +7,25 @@
  * asserted by `glass-css.test.ts`.
  */
 
+/* Zero-config scheme default: opt the document into both light and dark so a
+   surface's light-dark() tokens follow the OS when no <Theme> is present.
+   <Theme type> overrides this per subtree; .lq-glass inherits the resolved
+   scheme and must NOT re-declare color-scheme (that would outrank <Theme>). */
+:root {
+  color-scheme: light dark;
+}
+
 .lq-glass {
   position: relative;
   /* Own stacking context so surface content composites in a fixed order above
      the base material (LQ-509). */
   isolation: isolate;
-  /* Opt the surface into both schemes so the inline `--lq-glass-tint`
-     `light-dark()` pair (L3) resolves to the active scheme without a media
-     query the inline value would outrank. */
-  color-scheme: light dark;
-  /* LQ-530 — library default text font (Inter -> Roboto -> system). Token
-     from @liquidify/tokens; surface content inherits it. */
-  font-family: var(--lq-font-family-sans);
+  /* Scheme is inherited from the nearest <Theme> (or :root's light dark
+     default), so the surface's light-dark() tokens resolve to the provider's
+     scheme. Not set here: a color-scheme on the surface would outrank <Theme>. */
+  /* LQ-530 — library default text font (Inter -> Roboto -> system). Token from
+     @liquidify/tokens; falls back to a system stack if that CSS is not loaded. */
+  font-family: var(--lq-font-family-sans, system-ui, sans-serif);
   /* LQ-533 — default text colour flips with the active scheme (iOS label):
      black in light, white in dark, resolved by <Theme>'s color-scheme. Token
      pair composed via light-dark(); no literal colour (ADR-0003). */

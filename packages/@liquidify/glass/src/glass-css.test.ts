@@ -123,4 +123,22 @@ describe("glass.css ⇄ layer builder binding (ADR-0004)", () => {
     // color-scheme. Token-only, so the ADR-0003 no-literal-colour guard holds.
     expect(css).toContain("color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark))")
   })
+
+  it("does not pin color-scheme on .lq-glass so surfaces inherit <Theme> (theme wiring)", () => {
+    // A color-scheme set on .lq-glass itself outranks the scheme <Theme> sets on
+    // an ancestor, making light-dark() follow the OS instead of the provider.
+    // Surfaces must inherit it; the default is seeded at :root instead.
+    const base = css.match(/\.lq-glass\s*\{[^}]*\}/)?.[0] ?? ""
+    expect(base, "base .lq-glass block not found").not.toBe("")
+    expect(base).not.toMatch(/color-scheme\s*:/)
+  })
+
+  it("seeds color-scheme: light dark at :root so light-dark() resolves with no <Theme>", () => {
+    expect(css).toMatch(/:root\s*\{[^}]*color-scheme\s*:\s*light dark/)
+  })
+
+  it("font-family falls back to a system stack when the token CSS is absent", () => {
+    const base = css.match(/\.lq-glass\s*\{[^}]*\}/)?.[0] ?? ""
+    expect(base).toMatch(/font-family\s*:\s*var\(--lq-font-family-sans,[^)]*sans-serif\)/)
+  })
 })
