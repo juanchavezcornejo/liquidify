@@ -1,0 +1,9 @@
+{
+  "font-family": {
+    "$type": "fontFamily",
+    "$description": "Library default sans stack (LQ-530). Inter -> Roboto -> OS/browser system fallback. Web-neutral: Apple San Francisco is unavailable off-platform, so the library ships a portable stack. No bundled webfont required (system fallback) unless a consumer opts to load Inter.",
+    "sans": {
+      "$value": ["Inter", "Roboto", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "system-ui", "sans-serif"]
+    }
+  }
+}
