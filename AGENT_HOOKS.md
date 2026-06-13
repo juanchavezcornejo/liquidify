@@ -47,5 +47,6 @@ Agent-private HIG / Figma bundles live under `tmp/refs/**` and are blocked from 
 - `pnpm run check --stage pre-commit` — format, lint, structural rules
 - `pnpm run check --stage pre-push` — full verification
 - `pnpm run setup` — install `.githooks/` into `.git/hooks/`
+- `pnpm bible` — load the full bible (`docs/sNN-*.md`) + all ADRs into context; agent-agnostic, planning-only, never reads Notion (LQ-626)
 - Conventional Commits with `· LQ-NNN` suffix on `feat:`/`fix:`/`refactor:`
 - Test-file changes require `Mutation-Probe:` trailer in commit body
