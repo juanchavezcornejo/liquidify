@@ -86,3 +86,8 @@ tmp/
 # ignoring it prevents the leftover from being accidentally staged and
 # blocking future commits.
 packages/@liquidify/tokens/src/__gate-probe__/
+
+# /view-video reference clips + their ffmpeg frame cache (LQ-700). Source
+# recordings are large binaries and the frames are regenerable; both stay out
+# of git. Derived behaviour notes live under tmp/ (already ignored above).
+refs/video/
