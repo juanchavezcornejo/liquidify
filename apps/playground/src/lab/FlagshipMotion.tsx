@@ -146,11 +146,14 @@ function Toggle(): ReactElement {
         perf="high"
         style={{
           position: "absolute",
-          top: `${THUMB_PAD}px`,
+          // checkbox.mov f38-f45: the thumb first inflates IN PLACE — taller
+          // than the track, bulging past its rim (height on p) — and only
+          // then floods across (width on p², so the flood completes late).
+          top: `calc(${THUMB_PAD}px - 4px * var(--lq-lens-progress, 0))`,
           left: `calc(${THUMB_PAD}px + var(--lq-lens-x, 0px) * (1 - var(--lq-lens-progress, 0)))`,
-          width: `calc(${THUMB}px + ${THUMB_TRAVEL}px * var(--lq-lens-progress, 0))`,
-          height: `${THUMB}px`,
-          borderRadius: `${THUMB / 2}px`,
+          width: `calc(${THUMB}px + ${THUMB_TRAVEL}px * var(--lq-lens-progress, 0) * var(--lq-lens-progress, 0))`,
+          height: `calc(${THUMB}px + 8px * var(--lq-lens-progress, 0))`,
+          borderRadius: `calc(${THUMB / 2}px + 4px * var(--lq-lens-progress, 0))`,
         }}
       >
         <span aria-hidden="true" style={coat(`${THUMB / 2}px`)} />
@@ -298,7 +301,10 @@ function Segmented(): ReactElement {
           width: `${SEG_W}px`,
           height: "30px",
           borderRadius: "15px",
-          transform: "translateX(var(--lq-lens-x, 0px)) scaleX(var(--lq-lens-stretch, 1))",
+          // switch.mov f123-f127: the indicator inflates in place (~1.15×,
+          // bulging past the track rim) before the glide stretches it.
+          transform:
+            "translateX(var(--lq-lens-x, 0px)) scale(calc(1 + 0.15 * var(--lq-lens-progress, 0))) scaleX(var(--lq-lens-stretch, 1))",
         }}
       >
         <span aria-hidden="true" style={coat("15px")} />
@@ -323,9 +329,14 @@ function Segmented(): ReactElement {
             checked={active === i}
             onChange={() => {
               setActive(i)
-              // switch.mov: one travel spring — the lens turns to glass and
-              // stretches purely from the velocity coupling.
-              lens?.moveTo(i * SEG_W)
+              // switch.mov f123-f143: inflate in place first (slider's grab),
+              // then glide — the velocity coupling keeps it glass mid-flight
+              // and the release lands it opaque on the target.
+              lens?.grab()
+              window.setTimeout(() => {
+                lens?.moveTo(i * SEG_W)
+                lens?.release()
+              }, 90)
             }}
             style={{ position: "absolute", opacity: 0, pointerEvents: "none" }}
           />
