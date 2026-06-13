@@ -34,8 +34,14 @@ export interface GovernorSignals {
 
 /** Memory at/below this (GiB) is treated as low-end (§24.8). */
 const LOW_MEMORY_GIB = 1
-/** More live surfaces than this in view forces a step down (§24.8). */
-const MAX_LIVE_SURFACES = 64
+/**
+ * Animated-surface budget (§24.8/§24.15, LQ-528). Beyond this many live
+ * (animating) glass surfaces in view the governor freezes animation to static,
+ * so a page of glass holds frame budget instead of melting down — the
+ * "janks at 50 instances = demo, not library" exit gate. Kept below the
+ * 50-surface danger line so 50 concurrent surfaces never stay animated.
+ */
+export const MAX_LIVE_SURFACES = 48
 
 function clampIndex(i: number): number {
   return Math.max(0, Math.min(RENDER_LADDER.length - 1, i))
