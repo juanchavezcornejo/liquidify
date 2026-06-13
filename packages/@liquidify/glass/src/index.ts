@@ -49,6 +49,8 @@ export type { BackdropContextValue, BackdropProps, BackdropType } from "./Backdr
 export { BACKDROP_TYPES, Backdrop, useBackdropContext } from "./Backdrop"
 export type { GlassPrimitiveProps } from "./GlassPrimitive"
 export { GlassPrimitive } from "./GlassPrimitive"
+export type { ContrastLevel, IncreaseContrastContextValue, IncreaseContrastProps } from "./IncreaseContrast"
+export { CONTRAST_LEVELS, IncreaseContrast, useIncreaseContrastContext } from "./IncreaseContrast"
 export type { GlassMaterial, GlassPerf } from "./layers"
 export {
   filterIdFor,

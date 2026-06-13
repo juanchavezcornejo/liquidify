@@ -4,6 +4,7 @@ import type { CSSProperties } from "react"
 import { useEffect, useMemo } from "react"
 import { type BackdropType, useBackdropContext } from "./Backdrop"
 import { ensureFilterHost } from "./filter-host"
+import { type ContrastLevel, useIncreaseContrastContext } from "./IncreaseContrast"
 import { glassLayers } from "./layers"
 import type { GlassMaterial, GlassPerf } from "./layers/l1-svg-filter"
 import { useMaterialContext } from "./Material"
@@ -83,6 +84,14 @@ export interface UseGlassOptions {
    * (switch thumbs, sliders) refract as pills/circles with no opt-in.
    */
   readonly shape?: GlassShape
+  /**
+   * App-forced high-contrast level (§24.5, LQ-532). Override chain:
+   * `prop ?? <IncreaseContrast level> ?? "auto"`. When the resolved level is
+   * `"on"`, the surface is forced to `frosted` and stamps
+   * `data-glass-contrast="on"`, which the `glass.css` cascade reads to drop
+   * the refraction warp (mirroring the OS `prefers-contrast: more` fallback).
+   */
+  readonly contrast?: ContrastLevel
 }
 
 /** Props a surface element spreads to adopt the glass styling. */
@@ -111,6 +120,13 @@ export interface GlassSurfaceProps {
    * cascade routes the matching shape-parametric filter.
    */
   readonly "data-glass-shape": GlassShape
+  /**
+   * App-forced high contrast (LQ-532). Present only when an enclosing
+   * `<IncreaseContrast level="on">` (or a `contrast="on"` prop) forces the
+   * subtree; the `glass.css` `[data-glass-contrast="on"]` cascade then drops
+   * the refraction warp. Absent on the default (`auto`/`off`) path.
+   */
+  readonly "data-glass-contrast"?: "on"
   /**
    * The composed `--lq-glass-*` custom properties (ADR-0004), with any
    * consumer `style` merged on top. Spread onto the element — never written
@@ -148,7 +164,11 @@ export function useGlass(options: UseGlassOptions = {}): UseGlassResult {
   const consumerStyle = options.style
   const materialContext = useMaterialContext()
   const backdropContext = useBackdropContext()
-  const material = options.material ?? materialContext?.defaultMaterial ?? "regular"
+  const contrastContext = useIncreaseContrastContext()
+  const contrast = options.contrast ?? contrastContext?.level ?? "auto"
+  const forced = contrast === "on"
+  // Forced high contrast wins over an explicit material — accessibility first.
+  const material = forced ? "frosted" : (options.material ?? materialContext?.defaultMaterial ?? "regular")
   const backdrop = backdropContext?.type ?? "low"
   const perf = options.perf ?? (backdrop === "high" ? "high" : "low")
   const shape = options.shape ?? "rect"
@@ -169,7 +189,8 @@ export function useGlass(options: UseGlassOptions = {}): UseGlassResult {
         "data-glass-backdrop": backdrop,
         "data-glass-shape": shape,
         style: consumerStyle ? { ...STANDARD_SURFACE_VARS, ...consumerStyle } : STANDARD_SURFACE_VARS,
+        ...(forced ? { "data-glass-contrast": "on" as const } : {}),
       },
     }
-  }, [className, consumerStyle, material, perf, backdrop, shape])
+  }, [className, consumerStyle, material, perf, backdrop, shape, forced])
 }

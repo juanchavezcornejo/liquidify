@@ -237,6 +237,16 @@
   }
 }
 
+/* App-forced high contrast (LQ-532) — <IncreaseContrast level="on"> stamps
+   data-glass-contrast="on" and useGlass forces the surface to frosted. Like the
+   OS prefers-contrast fallback above, drop the refraction warp and keep the
+   heavy blur so the demotion reads as intentional frost. An opt-in subtree
+   override layered on the media query (which still governs level="auto"). */
+.lq-glass[data-glass-contrast="on"] {
+  backdrop-filter: blur(var(--lq-glass-blur, var(--lq-glass-material-blur)));
+  -webkit-backdrop-filter: blur(var(--lq-glass-blur, var(--lq-glass-material-blur)));
+}
+
 /* Forced colors (high-contrast / Windows): strip the material entirely and
    defer to the system palette so the surface stays legible. System color
    keywords (Canvas/CanvasText) are not literal colors under ADR-0003. */

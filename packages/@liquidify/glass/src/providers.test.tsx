@@ -2,6 +2,7 @@ import { render, renderHook } from "@testing-library/react"
 import { createElement, type ReactNode } from "react"
 import { describe, expect, it } from "vitest"
 import { Backdrop, useBackdropContext } from "./Backdrop"
+import { IncreaseContrast, useIncreaseContrastContext } from "./IncreaseContrast"
 import { filterIdFor } from "./layers/l1-svg-filter"
 import { Material, useMaterialContext } from "./Material"
 import { useGlass } from "./useGlass"
@@ -111,5 +112,51 @@ describe("<Backdrop> provider (§24.6)", () => {
     const wrapper = ({ children }: { children: ReactNode }) => createElement(Backdrop, { type: "static" }, children)
     const { result } = renderHook(() => useBackdropContext(), { wrapper })
     expect(result.current?.type).toBe("static")
+  })
+})
+
+describe("<IncreaseContrast> provider (LQ-532)", () => {
+  it("forces no contrast outside any provider", () => {
+    const { result } = renderHook(() => useGlass())
+    expect(result.current.props["data-glass-contrast"]).toBeUndefined()
+    expect(result.current.props["data-glass-material"]).toBe("regular")
+  })
+
+  it("level=on forces the frosted material and stamps data-glass-contrast (beats explicit material)", () => {
+    const wrapper = ({ children }: { children: ReactNode }) =>
+      createElement(IncreaseContrast, { level: "on" }, children)
+    const { result } = renderHook(() => useGlass({ material: "clear" }), { wrapper })
+    expect(result.current.props["data-glass-contrast"]).toBe("on")
+    expect(result.current.props["data-glass-material"]).toBe("frosted")
+  })
+
+  it("an explicit contrast prop beats the provider", () => {
+    const wrapper = ({ children }: { children: ReactNode }) =>
+      createElement(IncreaseContrast, { level: "on" }, children)
+    const { result } = renderHook(() => useGlass({ contrast: "off" }), { wrapper })
+    expect(result.current.props["data-glass-contrast"]).toBeUndefined()
+  })
+
+  it("nests — an inner off cancels an ancestor on", () => {
+    const wrapper = ({ children }: { children: ReactNode }) =>
+      createElement(IncreaseContrast, { level: "on" }, createElement(IncreaseContrast, { level: "off" }, children))
+    const { result } = renderHook(() => useGlass(), { wrapper })
+    expect(result.current.props["data-glass-contrast"]).toBeUndefined()
+  })
+
+  it("renders no DOM of its own — a context scope", () => {
+    const { container } = render(
+      <IncreaseContrast level="on">
+        <span>content</span>
+      </IncreaseContrast>,
+    )
+    expect(container.firstElementChild?.tagName).toBe("SPAN")
+  })
+
+  it("exposes the context to descendants", () => {
+    const wrapper = ({ children }: { children: ReactNode }) =>
+      createElement(IncreaseContrast, { level: "on" }, children)
+    const { result } = renderHook(() => useIncreaseContrastContext(), { wrapper })
+    expect(result.current?.level).toBe("on")
   })
 })

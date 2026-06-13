@@ -10,7 +10,14 @@
  * flow with a fixed-position background instead — used for long-form pages
  * (Tokens) where the content exceeds one viewport height.
  */
-import { Backdrop, type BackdropType, type GlassMaterial, Material } from "@liquidify/glass"
+import {
+  Backdrop,
+  type BackdropType,
+  type ContrastLevel,
+  type GlassMaterial,
+  IncreaseContrast,
+  Material,
+} from "@liquidify/glass"
 import { Theme, type ThemeScheme } from "@liquidify/react"
 import type { Decorator } from "@storybook/react"
 import { type CSSProperties, type ReactElement, type ReactNode, useMemo, useRef, useState } from "react"
@@ -26,6 +33,7 @@ interface LabGlobals {
   readonly labTheme?: ThemeScheme
   readonly labBackdrop?: BackdropType
   readonly labGrid?: LabGrid
+  readonly labContrast?: ContrastLevel
 }
 
 const FULL_BLEED: CSSProperties = {
@@ -159,13 +167,20 @@ export const labDecorator: Decorator = (Story, context) => {
  * volatility scope without opt-in.
  */
 export const glassRootDecorator: Decorator = (Story, context) => {
-  const { labMaterial = "default", labTheme = "light", labBackdrop = "high" } = (context.globals ?? {}) as LabGlobals
+  const {
+    labMaterial = "default",
+    labTheme = "light",
+    labBackdrop = "high",
+    labContrast = "auto",
+  } = (context.globals ?? {}) as LabGlobals
   const materialProps = labMaterial === "default" ? {} : { default: labMaterial as GlassMaterial }
   return (
     <Theme type={labTheme}>
       <Material {...materialProps}>
         <Backdrop type={labBackdrop}>
-          <Story />
+          <IncreaseContrast level={labContrast}>
+            <Story />
+          </IncreaseContrast>
         </Backdrop>
       </Material>
     </Theme>
@@ -243,6 +258,20 @@ export const labGlobalTypes = {
         { value: "static", title: "Static" },
         { value: "low", title: "Low" },
         { value: "high", title: "High" },
+      ],
+      dynamicTitle: true,
+    },
+  },
+  labContrast: {
+    name: "Lab contrast",
+    description: "App-forced high contrast applied via <IncreaseContrast> (LQ-532).",
+    defaultValue: "auto",
+    toolbar: {
+      icon: "accessibility",
+      items: [
+        { value: "auto", title: "Auto (OS)" },
+        { value: "on", title: "On" },
+        { value: "off", title: "Off" },
       ],
       dynamicTitle: true,
     },
