@@ -226,7 +226,19 @@ describe("Button — interaction in default state", () => {
 })
 
 // ---------------------------------------------------------------------------
-// 8. onClick suppressed when disabled
+// 8. focused state — keyboard focus ring (spec § States)
+// ---------------------------------------------------------------------------
+describe("Button — focused state (keyboard focus ring)", () => {
+  it("button is focusable and receives keyboard focus", () => {
+    render(<Button>Action</Button>)
+    const btn = screen.getByRole("button")
+    btn.focus()
+    expect(btn).toHaveFocus()
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 9. onClick suppressed when disabled
 // ---------------------------------------------------------------------------
 describe("Button — onClick suppressed when disabled", () => {
   it("does not call onClick when disabled", () => {
