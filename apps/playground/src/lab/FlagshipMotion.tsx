@@ -325,9 +325,17 @@ function Segmented(): ReactElement {
   const pillRef = useRef<HTMLDivElement>(null)
   const trackRef = useRef<HTMLDivElement>(null)
   const drag = useRef({ active: false, moved: false, startX: 0, x: SEG_W })
-  // switch.mov f124-f143: the indicator stretches to ~1.7× spanning the gap
-  // between segments at peak slide speed.
-  const lens = useLiquidLens(pillRef, { shape: "pill", stretchMax: 1.75, stretchRef: 1000 })
+  // switch.mov f124-f143: the indicator stretches spanning toward the next
+  // segment at peak slide speed. Elasticity is capped well under the video's
+  // adjacent-hop peak: a two-segment glide (A→C) moves ~2× faster, and an
+  // uncapped stretch + the travel overshoot pushed the glass far outside the
+  // rail. Damping 24 also trims the landing overshoot to ~3%.
+  const lens = useLiquidLens(pillRef, {
+    shape: "pill",
+    stretchMax: 1.45,
+    stretchRef: 1400,
+    positionParams: { stiffness: 260, damping: 24, mass: 1 },
+  })
   useSurfaceLight(pillRef, { intensity: 0.25 })
 
   useEffect(() => {
@@ -388,6 +396,10 @@ function Segmented(): ReactElement {
         borderRadius: "18px",
         background: "rgba(120,120,128,0.22)",
         touchAction: "none",
+        // iOS keeps the indicator inside the rail: clip the stretched glass
+        // horizontally at the track bounds while letting the inflate bulge
+        // past the rim vertically (negative inset expands top/bottom only).
+        clipPath: "inset(-12px 0 round 18px)",
       }}
     >
       <GlassPrimitive
