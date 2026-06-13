@@ -503,18 +503,24 @@ function Dropdown(): ReactElement {
         aria-hidden={!open}
         style={{
           position: "absolute",
-          bottom: "-12px",
-          left: "-16px",
+          // Anchored to the trigger's middle: horizontally centered on the
+          // button (left 50% + translateX -50%) and the panel bottom sitting
+          // at the button's vertical center (bottom 50%). The menu pops up
+          // out of that point.
+          left: "50%",
+          bottom: "50%",
           width: "230px",
           // selector.mov f70-f78: the bubble is droplet-round while small and
           // squares out into the panel as it grows.
           borderRadius: "calc(26px + (1 - var(--lq-lens-progress, 0)) * 60px)",
           padding: "10px 0",
-          transformOrigin: "35% 90%",
-          // selector.mov f70-f84: the bubble inflates from the row with the
-          // options frost-blurred, sharpening as the lens settles.
-          scale: "calc(0.3 + 0.7 * var(--lq-lens-progress, 0))",
-          opacity: "calc(var(--lq-lens-progress, 0) * 2)",
+          // Grow FROM the middle of the trigger: origin = bottom-center (which
+          // sits on the button's centre), scale near-0 → 1 so it blooms from a
+          // point to full size. selector.mov f70-f84: frosted while small,
+          // sharpening as the lens settles.
+          transformOrigin: "50% 100%",
+          transform: "translateX(-50%) scale(calc(0.04 + 0.96 * var(--lq-lens-progress, 0)))",
+          opacity: "calc(var(--lq-lens-progress, 0) * 2.5)",
           pointerEvents: open ? "auto" : "none",
           visibility: open ? "visible" : "hidden",
           transitionProperty: "visibility",
