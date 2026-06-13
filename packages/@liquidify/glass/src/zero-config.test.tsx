@@ -1,5 +1,6 @@
 import { render, waitFor } from "@testing-library/react"
 import { describe, expect, it } from "vitest"
+import { ensureFilterHost, FILTER_HOST_SELECTOR } from "./filter-host"
 import { GlassPrimitive } from "./GlassPrimitive"
 
 /**
@@ -27,6 +28,18 @@ describe("zero-config auto-mount (§24.4)", () => {
     await waitFor(() => {
       expect(document.querySelectorAll("svg.lq-glass-filter-host")).toHaveLength(1)
     })
+  })
+
+  it("ensureFilterHost skips mount when a host already exists in the document", () => {
+    // Pre-insert a filter host synchronously (simulating a <Material>-mounted host).
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg")
+    svg.setAttribute("class", "lq-glass-filter-host")
+    document.body.appendChild(svg)
+    const before = document.querySelectorAll(FILTER_HOST_SELECTOR).length
+    ensureFilterHost()
+    // ensureFilterHost sees querySelector !== null → returns early (no new host).
+    expect(document.querySelectorAll(FILTER_HOST_SELECTOR).length).toBe(before)
+    svg.remove()
   })
 
   it("surfaces across separate React trees share one host", async () => {

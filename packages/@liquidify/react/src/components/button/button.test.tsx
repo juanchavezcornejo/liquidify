@@ -131,15 +131,15 @@ describe("Button — variant prop", () => {
 })
 
 // ---------------------------------------------------------------------------
-// 4. Size prop sets data-size; default is md
+// 4. Size prop sets data-size; default is regular (ADR-0020)
 // ---------------------------------------------------------------------------
 describe("Button — size prop", () => {
-  it("default size is md via data-size attribute", () => {
+  it("default size is regular via data-size attribute", () => {
     render(<Button>Action</Button>)
-    expect(screen.getByRole("button")).toHaveAttribute("data-size", "md")
+    expect(screen.getByRole("button")).toHaveAttribute("data-size", "regular")
   })
 
-  const sizes = ["sm", "md", "lg"] as const
+  const sizes = ["small", "regular", "large"] as const
   for (const size of sizes) {
     it(`size="${size}" sets data-size="${size}"`, () => {
       render(<Button size={size}>Action</Button>)
@@ -226,7 +226,19 @@ describe("Button — interaction in default state", () => {
 })
 
 // ---------------------------------------------------------------------------
-// 8. onClick suppressed when disabled
+// 8. focused state — keyboard focus ring (spec § States)
+// ---------------------------------------------------------------------------
+describe("Button — focused state (keyboard focus ring)", () => {
+  it("button is focusable and receives keyboard focus", () => {
+    render(<Button>Action</Button>)
+    const btn = screen.getByRole("button")
+    btn.focus()
+    expect(btn).toHaveFocus()
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 9. onClick suppressed when disabled
 // ---------------------------------------------------------------------------
 describe("Button — onClick suppressed when disabled", () => {
   it("does not call onClick when disabled", () => {

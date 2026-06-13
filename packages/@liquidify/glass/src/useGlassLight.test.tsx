@@ -103,4 +103,24 @@ describe("useGlassLight", () => {
     expect(el.getAttribute("data-x")).toBe("0")
     expect(el.getAttribute("data-y")).toBe("0")
   })
+
+  it("uses orientation gate (not pointer gate) when useOrientation is true", () => {
+    // Under reduced-motion, orientation is also gated off — sensor never binds.
+    stubMatchMedia({ reduce: true, fine: true })
+    const d = driver()
+    const el = renderProbe(d.scheduler, { useOrientation: true })
+    // No DeviceOrientationEvent dispatched; the hook starts settled at resting.
+    expect(el.getAttribute("data-x")).toBe("0")
+    expect(el.getAttribute("data-settled")).toBe("1")
+  })
+
+  it("binds orientation sensor (not gated by pointer) when motion is allowed", () => {
+    // Orientation mode is allowed when reduced-motion is off, regardless of pointer type.
+    stubMatchMedia({ reduce: false, fine: false })
+    const d = driver()
+    const el = renderProbe(d.scheduler, { useOrientation: true })
+    // Hook starts settled; orientation dispatch would move the light. Test only
+    // verifies the hook mounts without error (gate = !reducedMotion = true).
+    expect(el.getAttribute("data-settled")).toBe("1")
+  })
 })

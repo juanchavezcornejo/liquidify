@@ -123,4 +123,25 @@ describe("createWarpController", () => {
     expect(document.querySelector("filter[id^='lq-glass-warp-']")).toBeNull()
     expect(el.style.getPropertyValue("--lq-glass-filter")).toBe("")
   })
+
+  it("appends the private filter into a pre-existing shared host (the host.appendChild path)", () => {
+    // Pre-create a synchronous filter host so ensurePrivateFilter finds it via
+    // querySelector instead of creating its own SVG (covers the host !== null branch).
+    const SVG_NS = "http://www.w3.org/2000/svg"
+    const host = document.createElementNS(SVG_NS, "svg")
+    host.setAttribute("class", "lq-glass-filter-host")
+    const defs = document.createElementNS(SVG_NS, "defs")
+    host.appendChild(defs)
+    document.body.appendChild(host)
+
+    const { scheduler, tick } = fakeScheduler()
+    const el = makeEl()
+    const warp = createWarpController({ el, shape: "rect", scheduler, signals: NONE, restScale: 44 })
+    warp.setTarget(88)
+    tick(0.016)
+    // The private filter was appended into the shared defs, not a new svg.
+    const priv = defs.querySelector("filter[id^='lq-glass-warp-']")
+    expect(priv).not.toBeNull()
+    warp.stop()
+  })
 })

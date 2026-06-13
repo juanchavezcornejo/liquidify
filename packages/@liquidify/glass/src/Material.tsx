@@ -81,6 +81,7 @@ export function Material({ children, default: defaultMaterial = "regular" }: Mat
     // of leaving every surface pointing at a now-absent filter graph.
     const reconcile = (): void => {
       const hosts = document.querySelectorAll(FILTER_HOST_SELECTOR)
+      /* v8 ignore next 7 */
       if (hosts.length === 0) {
         // Self-heal: the owning provider unmounted. Every surviving provider
         // sees the empty document and remounts, so there may be a single

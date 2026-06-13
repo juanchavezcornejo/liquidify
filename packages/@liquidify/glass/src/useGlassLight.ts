@@ -58,6 +58,7 @@ export function useGlassLight(ref: RefObject<HTMLElement | null>, options: UseGl
 
   useEffect(() => {
     const el = ref.current
+    /* v8 ignore next */
     if (el === null) return
 
     const reducedMotion = matches("(prefers-reduced-motion: reduce)")

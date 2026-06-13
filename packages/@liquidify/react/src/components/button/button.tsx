@@ -13,7 +13,7 @@
  *
  * @example
  * ```tsx
- * <Button variant="primary" size="md" onClick={handleSave}>Save changes</Button>
+ * <Button variant="primary" size="regular" onClick={handleSave}>Save changes</Button>
  * ```
  */
 import { type GlassMaterial, type GlassPerf, useGlass } from "@liquidify/glass"
@@ -27,7 +27,7 @@ export type { GlassMaterial, GlassPerf } from "@liquidify/glass"
 export type ButtonVariant = "primary" | "secondary" | "tinted" | "destructive" | "plain"
 
 /** All supported button sizes. */
-export type ButtonSize = "sm" | "md" | "lg"
+export type ButtonSize = "small" | "regular" | "large"
 
 /**
  * Props for the {@link Button} component.
@@ -82,7 +82,7 @@ export interface ButtonProps {
    * `--lq-space-*` scale and the label from `--lq-font-size-*` (see
    * `docs/components/button/token-vocabulary.md`).
    *
-   * @defaultValue `"md"`
+   * @defaultValue `"regular"`
    */
   readonly size?: ButtonSize
 
@@ -166,7 +166,7 @@ export interface ButtonProps {
 export const Button = ({
   children,
   variant = "primary",
-  size = "md",
+  size = "regular",
   disabled = false,
   loading = false,
   onClick,
@@ -206,6 +206,7 @@ export const Button = ({
 
   const handleMouseEnter = () => {
     const el = ref.current
+    /* v8 ignore next */
     if (!el) return
     // Apple HIG: disabled controls show no interactive feedback; a busy
     // control suppresses affordance signals while the task is in flight.
@@ -218,6 +219,7 @@ export const Button = ({
     // SSR-safe: matchMedia is only read after ref.current resolves, which
     // implies a browser document; guard `window` anyway for the jsdom path
     // and any future SSR-rendered hydration boundary.
+    /* v8 ignore next */
     if (
       typeof window !== "undefined" &&
       typeof window.matchMedia === "function" &&

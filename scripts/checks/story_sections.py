@@ -1,0 +1,83 @@
+"""LQ-702 · checker: story_sections.py (ADR-0018 · story taxonomy)
+
+Storybook pages are uniform: the meta ``title`` sits under ``Controls/`` or
+``Presentational/``, and every ``<StorySection title=…>`` uses a title drawn
+from the sanctioned vocabulary (kept in sync with ``story-kit``'s
+``STORY_SECTION_VOCAB``). A bad category or off-vocabulary title is an error; a
+missing title or a page with no sections is a (non-blocking) nudge.
+
+Scope: ``packages/@liquidify/react/src/components/<name>/<name>.stories.tsx``.
+"""
+
+from scripts.checks._base import Checker
+from scripts.checks._component_ast import extract, is_stories
+from scripts.lib.report import CheckReport
+
+VOCAB = {
+    "Styles",
+    "Sizes",
+    "Roles",
+    "States & Content",
+    "Tint palette",
+    "Layout",
+    "Placement",
+    "Density",
+    "Content",
+}
+CATEGORIES = ("Controls/", "Presentational/")
+
+
+class StorySections(Checker):
+    name = "story_sections"
+    stages = ["pre-commit"]
+    severity = "error"
+
+    def run(self) -> CheckReport:
+        report = CheckReport(stage=self._stage)
+
+        for path in self._changed_files:
+            if not path.as_posix().endswith(".stories.tsx"):
+                continue
+            if not is_stories(path) or not path.exists():
+                continue
+
+            try:
+                facts = extract(path)
+            except Exception:  # pragma: no cover - parse guard
+                continue
+
+            posix = path.as_posix()
+
+            if facts.story_title is None:
+                report.add(
+                    self.name,
+                    "story meta must declare a `title` under `Controls/` or `Presentational/`.",
+                    file=posix,
+                    severity="warning",
+                )
+            elif not facts.story_title.startswith(CATEGORIES):
+                report.add(
+                    self.name,
+                    f'story title "{facts.story_title}" must start with `Controls/` or `Presentational/`.',
+                    file=posix,
+                    severity="error",
+                )
+
+            for section in facts.story_sections:
+                if section not in VOCAB:
+                    report.add(
+                        self.name,
+                        f'StorySection title "{section}" is off-vocabulary — extend STORY_SECTION_VOCAB via PR.',
+                        file=posix,
+                        severity="error",
+                    )
+
+            if facts.story_title and facts.story_title.startswith(CATEGORIES) and not facts.story_sections:
+                report.add(
+                    self.name,
+                    "no <StorySection> found — group the page into sanctioned sections (Styles, Sizes, …).",
+                    file=posix,
+                    severity="warning",
+                )
+
+        return report

@@ -1,7 +1,8 @@
 import { render } from "@testing-library/react"
 import type { CSSProperties } from "react"
+import { createRef } from "react"
 import { describe, expect, it } from "vitest"
-import { GlassPrimitive } from "./GlassPrimitive"
+import { CORNER_RADIUS_VAR, GlassPrimitive } from "./GlassPrimitive"
 
 describe("GlassPrimitive", () => {
   it("renders a div carrying the lq-glass class by default", () => {
@@ -85,6 +86,29 @@ describe("GlassPrimitive", () => {
     const el = container.firstElementChild as HTMLElement
     expect(el.getAttribute("data-glass-material")).toBe("clear")
     expect(el.getAttribute("data-glass-perf")).toBe("high")
+  })
+
+  it("forwards an object (createRef) ref to the rendered element", () => {
+    const ref = createRef<HTMLDivElement>()
+    render(<GlassPrimitive ref={ref}>hi</GlassPrimitive>)
+    expect(ref.current).toBeInstanceOf(HTMLDivElement)
+  })
+
+  it("writes --lq-glass-corner-radius from a string borderRadius style prop", () => {
+    const { container } = render(<GlassPrimitive style={{ borderRadius: "12px" }}>hi</GlassPrimitive>)
+    const el = container.firstElementChild as HTMLElement
+    // jsdom does not compute radius to uniform corner values, so the fallback
+    // (consumerBorderRadius string) is used. The custom property is set.
+    expect(el.style.getPropertyValue(CORNER_RADIUS_VAR)).toBe("12px")
+  })
+
+  it("writes --lq-glass-corner-radius from a numeric borderRadius style prop", () => {
+    const { container } = render(
+      // React expands 8 (number) to "8px" for style.borderRadius
+      <GlassPrimitive style={{ borderRadius: 8 } as CSSProperties}>hi</GlassPrimitive>,
+    )
+    const el = container.firstElementChild as HTMLElement
+    expect(el.style.getPropertyValue(CORNER_RADIUS_VAR)).toBe("8px")
   })
 
   it("type-checks element-specific props through a refined `as` (LQ review #5)", () => {

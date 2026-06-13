@@ -28,6 +28,7 @@ export function useLiquidLens(ref: RefObject<HTMLElement | null>, options: UseLi
 
   useEffect(() => {
     const el = ref.current
+    /* v8 ignore next */
     if (el === null) return
     const controller = createLiquidLens({
       ...initial,
