@@ -3,21 +3,21 @@
     "$comment": "LQ-513 2026-06-07: collapsed the old 5-tier macOS thickness model (ultrathin/thin/medium/thick/ultrathick) to the unified 3 base materials \u2014 regular, interactive, clear \u2014 matching iOS (Liquid Glass is one material across OS 26). macOS keeps its slightly cooler grey tone (246,246,246) vs iOS pure white, and no `vibrant` block (a touch-platform concern). Only iOS reference captures exist (__screenshots__/), so macOS values track iOS until macOS refs are dropped. See raw/ios/material.json $comment for the translucent-regular / lensing-clear rationale.",
     "frosted": {
       "light": {
-        "fills": ["rgba(255,255,255,0.80)"],
+        "fills": ["rgba(255,255,255,0.70)"],
         "backdropBlur": "14px"
       },
       "dark": {
-        "fills": ["rgba(24,24,24,0.74)"],
+        "fills": ["rgba(24,24,24,0.64)"],
         "backdropBlur": "14px"
       }
     },
     "regular": {
       "light": {
-        "fills": ["rgba(253,253,253,0.55)"],
+        "fills": ["rgba(253,253,253,0.45)"],
         "backdropBlur": "3px"
       },
       "dark": {
-        "fills": ["rgba(24,24,24,0.44)"],
+        "fills": ["rgba(24,24,24,0.36)"],
         "backdropBlur": "3px"
       }
     },

@@ -4,21 +4,21 @@
     "frosted": {
       "$comment": "The accessible tier (D6). Heavy blur + high-opacity veil: backdrop detail is smeared away and the fill carries most of the separation, so text above meets the contrast floor even over busy backdrops.",
       "light": {
-        "fills": ["rgba(255,255,255,0.80)"],
+        "fills": ["rgba(255,255,255,0.70)"],
         "backdropBlur": "14px"
       },
       "dark": {
-        "fills": ["rgba(24,24,24,0.74)"],
+        "fills": ["rgba(24,24,24,0.64)"],
         "backdropBlur": "14px"
       }
     },
     "regular": {
       "light": {
-        "fills": ["rgba(255,255,255,0.55)"],
+        "fills": ["rgba(255,255,255,0.45)"],
         "backdropBlur": "3px"
       },
       "dark": {
-        "fills": ["rgba(24,24,24,0.44)"],
+        "fills": ["rgba(24,24,24,0.36)"],
         "backdropBlur": "3px"
       }
     },
