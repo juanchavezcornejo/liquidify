@@ -31,6 +31,8 @@
 
 export type { ButtonProps, ButtonSize, ButtonVariant } from "./components/button/button"
 export { Button } from "./components/button/button"
+export type { Size } from "./sizing"
+export { SIZE_SCALE } from "./sizing"
 export type { SlotProps } from "./slot"
 export { Slot } from "./slot"
 export type { ThemeContextValue, ThemeProps, ThemeScheme } from "./Theme"
