@@ -396,10 +396,6 @@ function Segmented(): ReactElement {
         borderRadius: "18px",
         background: "rgba(120,120,128,0.22)",
         touchAction: "none",
-        // iOS keeps the indicator inside the rail: clip the stretched glass
-        // horizontally at the track bounds while letting the inflate bulge
-        // past the rim vertically (negative inset expands top/bottom only).
-        clipPath: "inset(-12px 0 round 18px)",
       }}
     >
       <GlassPrimitive
