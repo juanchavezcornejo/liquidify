@@ -1,15 +1,8 @@
-/**
- * Button stories — Storybook step 07 (LQ-418).
- *
- * Three stories minimum: a default, a fully controllable matrix, and an
- * edge-case view (disabled + loading). These feed the step-09 visual review
- * and the Playwright screenshot baselines (LQ-419).
- */
 import type { Meta, StoryObj } from "@storybook/react"
 import { Button } from "./button"
 
 const meta = {
-  title: "Components/Button",
+  title: "Controls/Button",
   component: Button,
   args: { children: "Continue" },
   argTypes: {
@@ -27,30 +20,85 @@ export default meta
 
 type Story = StoryObj<typeof meta>
 
-/** The resting primary button at the default `md` size. */
-export const Default: Story = {}
-
-/** Every prop surfaced as a control for manual exploration. */
-export const AllPropsControlled: Story = {
-  args: {
-    variant: "primary",
-    size: "md",
-    disabled: false,
-    loading: false,
-    children: "Continue",
-  },
-}
-
-/** Edge states rendered side by side: disabled and loading. */
-export const DisabledAndLoading: Story = {
+export const Default: Story = {
   render: (args) => (
-    <div style={{ display: "flex", gap: "var(--lq-space-16)" }}>
-      <Button {...args} disabled>
-        Disabled
-      </Button>
-      <Button {...args} loading>
-        Loading
-      </Button>
+    <div
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        gap: 32,
+        fontFamily: "system-ui, -apple-system, BlinkMacSystemFont, sans-serif",
+      }}
+    >
+      {/* Variants */}
+      <section>
+        <p
+          style={{
+            margin: "0 0 12px",
+            fontSize: 12,
+            fontWeight: 600,
+            color: "rgba(60,60,67,0.6)",
+            textTransform: "uppercase",
+            letterSpacing: "0.06em",
+          }}
+        >
+          Variants
+        </p>
+        <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
+          {(["primary", "secondary", "tinted", "destructive", "plain"] as const).map((variant) => (
+            <Button key={variant} {...args} variant={variant}>
+              {variant.charAt(0).toUpperCase() + variant.slice(1)}
+            </Button>
+          ))}
+        </div>
+      </section>
+
+      {/* Sizes */}
+      <section>
+        <p
+          style={{
+            margin: "0 0 12px",
+            fontSize: 12,
+            fontWeight: 600,
+            color: "rgba(60,60,67,0.6)",
+            textTransform: "uppercase",
+            letterSpacing: "0.06em",
+          }}
+        >
+          Sizes
+        </p>
+        <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
+          {(["sm", "md", "lg"] as const).map((size) => (
+            <Button key={size} {...args} size={size}>
+              {size.toUpperCase()}
+            </Button>
+          ))}
+        </div>
+      </section>
+
+      {/* Edge states */}
+      <section>
+        <p
+          style={{
+            margin: "0 0 12px",
+            fontSize: 12,
+            fontWeight: 600,
+            color: "rgba(60,60,67,0.6)",
+            textTransform: "uppercase",
+            letterSpacing: "0.06em",
+          }}
+        >
+          States
+        </p>
+        <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
+          <Button {...args} disabled>
+            Disabled
+          </Button>
+          <Button {...args} loading>
+            Loading
+          </Button>
+        </div>
+      </section>
     </div>
   ),
 }

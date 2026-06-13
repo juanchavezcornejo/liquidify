@@ -3,6 +3,7 @@ import type { Preview } from "@storybook/react"
 // var(--lq-*) reference downstream resolves. Then the glass engine surface
 // styles. Component styles (styles.css) ride along with each component import.
 import "@liquidify/tokens/variables.css"
+import "@liquidify/tokens/system-color-classes.css"
 import "@liquidify/glass/glass.css"
 // LQ-425 — scopes the four --lq-glass-engine-* tokens under
 // :root[data-platform="…"] so the platform toolbar swap repaints refraction
@@ -24,12 +25,25 @@ import { glassRootDecorator, labDecorator, labGlobalTypes } from "../src/lab/Lab
 
 const preview: Preview = {
   parameters: {
+    // Disable the native background switcher entirely — we use labBackground
+    // (custom toolbar global) for backgrounds and labGrid for the grid overlay.
     backgrounds: { disable: true },
     controls: { expanded: true },
+    // fullscreen removes Storybook's default story padding so the decorator's
+    // full-bleed background reaches the iframe edges.
+    layout: "fullscreen",
+    viewport: {
+      viewports: {
+        iPhoneSE: { name: "iPhone SE", styles: { width: "375px", height: "667px" } },
+        iPhone14: { name: "iPhone 14", styles: { width: "390px", height: "844px" } },
+        iPadMini: { name: "iPad Mini", styles: { width: "768px", height: "1024px" } },
+      },
+      defaultViewport: "responsive",
+    },
   },
   globalTypes: labGlobalTypes,
-  // glassRootDecorator first → outermost: one SVG filter host mounted for the
-  // whole iframe so every surface's ::before lens layer can resolve url(#…).
+  // glassRootDecorator first → outermost: Theme / Material / Backdrop providers
+  // mounted once for the whole iframe, driven by toolbar globals.
   decorators: [glassRootDecorator, labDecorator],
 }
 

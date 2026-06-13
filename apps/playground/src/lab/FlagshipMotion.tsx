@@ -576,6 +576,8 @@ export interface FlagshipMotionProps {
   readonly material?: GlassMaterial
 }
 
+export { Dropdown, Segmented, Slider, Toggle }
+
 /** The four flagship behaviours as bare controls over the Lab background. */
 export function FlagshipMotion({ material }: FlagshipMotionProps = {}): ReactElement {
   const page = (
