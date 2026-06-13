@@ -12,7 +12,7 @@
 }
 
 [data-glass-material="frosted"] {
-  --lq-glass-material-blur: 14px;
+  --lq-glass-material-blur: 4px;
   --lq-glass-fill-0: light-dark(rgba(255, 255, 255, 0.6), rgba(24, 24, 24, 0.6));
   --lq-glass-fill-1: light-dark(transparent, transparent);
 }
@@ -31,7 +31,7 @@
 
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   [data-glass-material] {
-    --lq-glass-material-blur: 14px;
+    --lq-glass-material-blur: 4px;
     --lq-glass-fill-0: light-dark(rgba(255, 255, 255, 0.6), rgba(24, 24, 24, 0.6));
     --lq-glass-fill-1: light-dark(transparent, transparent);
   }

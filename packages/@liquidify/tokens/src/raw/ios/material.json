@@ -2,14 +2,14 @@
   "material": {
     "$comment": "LQ-518 2026-06-12 (era two, D6/ADR-0012): the scale is frosted/regular/clear \u2014 the interactive value removed (its only delta was live pointer specular, now the cross-cutting surface-light behaviour, \u00a724.10); frosted added as the accessible tier: heavy blur + high-opacity veil so content above stays maximally legible (reduced-transparency / prefers-contrast demote every surface here). Earlier history (LQ-513/LQ-519/LQ-523 capture calibration): regular is TRANSLUCENT \u2014 light single veil, MODEST 3px blur measured against __screenshots__/light_stripes; clear is a faint veil + 1px blur, the lightest glass; distortion is a single shared lens for every material (no per-material delta).",
     "frosted": {
-      "$comment": "The accessible tier (D6). Heavy blur + high-opacity veil: backdrop detail is smeared away and the fill carries most of the separation, so text above meets the contrast floor even over busy backdrops.",
+      "$comment": "The accessible tier (D6). Reads like regular with ~20% more frost: same translucent character, fill and blur each a step up (regular .50/3px -> .60/4px) so content above gains a little more separation without the heavy opaque veil.",
       "light": {
         "fills": ["rgba(255,255,255,0.60)"],
-        "backdropBlur": "14px"
+        "backdropBlur": "4px"
       },
       "dark": {
         "fills": ["rgba(24,24,24,0.60)"],
-        "backdropBlur": "14px"
+        "backdropBlur": "4px"
       }
     },
     "regular": {
