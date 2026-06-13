@@ -131,15 +131,15 @@ describe("Button — variant prop", () => {
 })
 
 // ---------------------------------------------------------------------------
-// 4. Size prop sets data-size; default is md
+// 4. Size prop sets data-size; default is regular (ADR-0020)
 // ---------------------------------------------------------------------------
 describe("Button — size prop", () => {
-  it("default size is md via data-size attribute", () => {
+  it("default size is regular via data-size attribute", () => {
     render(<Button>Action</Button>)
-    expect(screen.getByRole("button")).toHaveAttribute("data-size", "md")
+    expect(screen.getByRole("button")).toHaveAttribute("data-size", "regular")
   })
 
-  const sizes = ["sm", "md", "lg"] as const
+  const sizes = ["small", "regular", "large"] as const
   for (const size of sizes) {
     it(`size="${size}" sets data-size="${size}"`, () => {
       render(<Button size={size}>Action</Button>)
