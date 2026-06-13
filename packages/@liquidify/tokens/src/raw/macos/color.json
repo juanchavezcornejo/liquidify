@@ -6,6 +6,22 @@
     "bg-tertiary": { "$value": "#e8e8ed" },
     "fg-primary": { "$value": "#1d1d1f" },
     "fg-secondary": { "$value": "#6e6e73" },
+    "label-primary-light": {
+      "$value": "#1d1d1f",
+      "$description": "LQ-533: default text colour, light scheme (macOS labelColor). Composed with -dark via light-dark() on .lq-glass."
+    },
+    "label-primary-dark": {
+      "$value": "#ffffff",
+      "$description": "LQ-533: default text colour, dark scheme (macOS labelColor)."
+    },
+    "label-secondary-light": {
+      "$value": "#6e6e73",
+      "$description": "LQ-533: secondary text colour, light scheme (macOS secondaryLabelColor)."
+    },
+    "label-secondary-dark": {
+      "$value": "#ebebf599",
+      "$description": "LQ-533: secondary text colour, dark scheme (macOS secondaryLabelColor)."
+    },
     "accent": { "$value": "#007aff" },
     "separator": { "$value": "rgba(0, 0, 0, 0.12)" },
     "contrast-floor": { "$value": "rgba(0, 0, 0, 0.60)" },

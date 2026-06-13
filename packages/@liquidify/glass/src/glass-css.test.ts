@@ -106,4 +106,11 @@ describe("glass.css ⇄ layer builder binding (ADR-0004)", () => {
       tintPos === -1 ? Number.POSITIVE_INFINITY : tintPos,
     )
   })
+
+  it("sets the default text colour to the theme-aware label token (LQ-533)", () => {
+    // Default surface text flips black->white with the active scheme via
+    // light-dark() over the label token pair, resolved by <Theme>'s
+    // color-scheme. Token-only, so the ADR-0003 no-literal-colour guard holds.
+    expect(css).toContain("color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark))")
+  })
 })
