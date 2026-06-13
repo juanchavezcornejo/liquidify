@@ -19,6 +19,10 @@
   /* LQ-530 — library default text font (Inter -> Roboto -> system). Token
      from @liquidify/tokens; surface content inherits it. */
   font-family: var(--lq-font-family-sans);
+  /* LQ-533 — default text colour flips with the active scheme (iOS label):
+     black in light, white in dark, resolved by <Theme>'s color-scheme. Token
+     pair composed via light-dark(); no literal colour (ADR-0003). */
+  color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
   border-radius: var(--lq-radius-14);
   background-color: var(
     --lq-glass-fill-0,
