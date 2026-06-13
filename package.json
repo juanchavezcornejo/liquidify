@@ -11,6 +11,7 @@
     "build": "turbo run build",
     "setup": "sh scripts/bootstrap.sh",
     "check": "python3 scripts/check.py",
+    "bible": "python3 scripts/load_bible.py",
     "video:frames": "python3 scripts/video/extract_frames.py",
     "codegen": "node scripts/codegen/glass-engine.mjs",
     "codegen:check": "node scripts/codegen/glass-engine.mjs --check",
