@@ -1,7 +1,7 @@
 /**
- * Barrel for the four compositing layers (§04). Re-exports each layer module
- * and the ordered {@link glassLayers} tuple used to composite a surface
- * L1 (deepest) → L4 (cinematic).
+ * Barrel for the three compositing layers (§24.3). Re-exports each layer
+ * module and the ordered {@link glassLayers} tuple used to composite a
+ * surface L1 (deepest) → L3.
  */
 import type { GlassLayer } from "../types"
 import { l1Refraction } from "./l1-svg-filter"
@@ -18,17 +18,9 @@ export {
 } from "./l1-svg-filter"
 export { l2Backdrop } from "./l2-backdrop"
 export { l3Gradient } from "./l3-gradient"
-export { decideL4Render, type L4RenderDecision, type L4RenderInput } from "./l4/fallback"
-export { L4Canvas, type L4CanvasProps } from "./l4/L4Canvas"
-export {
-  buildRefractionFragmentShader,
-  buildVertexShader,
-  type RefractionShaderOptions,
-} from "./l4/shaders"
 
 /**
- * The standard-tier layers in composite order, L1 (deepest) → L3. The cinematic
- * L4 refraction is not a vars-emitting {@link GlassLayer}; it renders through the
- * {@link L4Canvas} WebGL component, so it does not appear in this tuple.
+ * The layers in composite order, L1 (deepest) → L3. Every layer is CSS/SVG
+ * and SSR-safe (ADR-0011) — there is no GPU pass in the stack.
  */
 export const glassLayers: readonly GlassLayer[] = [l1Refraction, l2Backdrop, l3Gradient]

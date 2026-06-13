@@ -1,20 +1,22 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`L1 refraction filter tree · Tier-1 golden > pins the displacement scale for every material × perf 1`] = `
+exports[`L1 refraction filter tree · Tier-1 golden > pins the displacement scale for every shape × perf 1`] = `
 {
-  "lq-glass-refraction-clear-high": "44",
-  "lq-glass-refraction-clear-low": "44",
-  "lq-glass-refraction-interactive-high": "44",
-  "lq-glass-refraction-interactive-low": "44",
-  "lq-glass-refraction-regular-high": "44",
-  "lq-glass-refraction-regular-low": "44",
+  "lq-glass-refraction-circle-high": "44",
+  "lq-glass-refraction-circle-low": "44",
+  "lq-glass-refraction-pill-high": "44",
+  "lq-glass-refraction-pill-low": "44",
+  "lq-glass-refraction-rect-high": "44",
+  "lq-glass-refraction-rect-low": "44",
+  "lq-glass-refraction-squircle-high": "44",
+  "lq-glass-refraction-squircle-low": "44",
 }
 `;
 
 exports[`L1 refraction filter tree · Tier-1 golden > pins the lens + edge-mask data-URIs (edge-attenuation geometry) 1`] = `
 {
-  "lq-glass-edge-mask": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%201%201'%20preserveAspectRatio%3D'none'%3E%3Cdefs%3E%3CradialGradient%20id%3D'm'%20cx%3D'0.5'%20cy%3D'0.5'%20r%3D'0.5'%3E%3Cstop%20offset%3D'0.7'%20stop-color%3D'black'%20stop-opacity%3D'0'%2F%3E%3Cstop%20offset%3D'1'%20stop-color%3D'black'%20stop-opacity%3D'1'%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D'1'%20height%3D'1'%20fill%3D'url(%23m)'%2F%3E%3C%2Fsvg%3E",
-  "lq-glass-lens": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%201%201'%20preserveAspectRatio%3D'none'%3E%3Cdefs%3E%3ClinearGradient%20id%3D'rx'%20x1%3D'0'%20y1%3D'0'%20x2%3D'1'%20y2%3D'0'%3E%3Cstop%20offset%3D'0'%20stop-color%3D'black'%2F%3E%3Cstop%20offset%3D'0.15000000000000002'%20stop-color%3D'maroon'%2F%3E%3Cstop%20offset%3D'0.85'%20stop-color%3D'maroon'%2F%3E%3Cstop%20offset%3D'1'%20stop-color%3D'red'%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D'ry'%20x1%3D'0'%20y1%3D'0'%20x2%3D'0'%20y2%3D'1'%3E%3Cstop%20offset%3D'0'%20stop-color%3D'black'%2F%3E%3Cstop%20offset%3D'0.15000000000000002'%20stop-color%3D'green'%2F%3E%3Cstop%20offset%3D'0.85'%20stop-color%3D'green'%2F%3E%3Cstop%20offset%3D'1'%20stop-color%3D'lime'%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D'1'%20height%3D'1'%20fill%3D'url(%23rx)'%2F%3E%3Crect%20width%3D'1'%20height%3D'1'%20fill%3D'url(%23ry)'%20style%3D'mix-blend-mode%3Ascreen'%2F%3E%3C%2Fsvg%3E",
+  "lq-glass-edge-mask": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%201%201'%20preserveAspectRatio%3D'none'%3E%3Cdefs%3E%3Cfilter%20id%3D'soft'%3E%3CfeGaussianBlur%20stdDeviation%3D'0.06'%2F%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%3Crect%20x%3D'0.09'%20y%3D'0.09'%20width%3D'0.8200000000000001'%20height%3D'0.8200000000000001'%20rx%3D'0.1'%20ry%3D'0.1'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'0.18'%20filter%3D'url(%23soft)'%2F%3E%3C%2Fsvg%3E",
+  "lq-glass-lens": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%201%201'%20preserveAspectRatio%3D'none'%3E%3Cdefs%3E%3ClinearGradient%20id%3D'rx'%20x1%3D'0'%20y1%3D'0'%20x2%3D'1'%20y2%3D'0'%3E%3Cstop%20offset%3D'0'%20stop-color%3D'black'%2F%3E%3Cstop%20offset%3D'0.5'%20stop-color%3D'maroon'%2F%3E%3Cstop%20offset%3D'1'%20stop-color%3D'red'%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D'ry'%20x1%3D'0'%20y1%3D'0'%20x2%3D'0'%20y2%3D'1'%3E%3Cstop%20offset%3D'0'%20stop-color%3D'black'%2F%3E%3Cstop%20offset%3D'0.5'%20stop-color%3D'green'%2F%3E%3Cstop%20offset%3D'1'%20stop-color%3D'lime'%2F%3E%3C%2FlinearGradient%3E%3Cmask%20id%3D'band'%3E%3Crect%20width%3D'1'%20height%3D'1'%20fill%3D'black'%2F%3E%3Crect%20x%3D'0.1'%20y%3D'0.1'%20width%3D'0.8'%20height%3D'0.8'%20rx%3D'0.1'%20ry%3D'0.1'%20fill%3D'none'%20stroke%3D'white'%20stroke-width%3D'0.2'%20filter%3D'url(%23soft)'%2F%3E%3C%2Fmask%3E%3Cfilter%20id%3D'soft'%3E%3CfeGaussianBlur%20stdDeviation%3D'0.06666666666666667'%2F%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%3Crect%20width%3D'1'%20height%3D'1'%20fill%3D'olive'%2F%3E%3Cg%20mask%3D'url(%23band)'%3E%3Crect%20width%3D'1'%20height%3D'1'%20fill%3D'url(%23rx)'%2F%3E%3Crect%20width%3D'1'%20height%3D'1'%20fill%3D'url(%23ry)'%20style%3D'mix-blend-mode%3Ascreen'%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E",
 }
 `;
 

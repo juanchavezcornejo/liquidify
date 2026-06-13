@@ -3,7 +3,7 @@
 exports[`glass surface vars · Tier-1 golden > pins each layer builder's emitted custom properties 1`] = `
 {
   "l1-svg-filter": {
-    "--lq-glass-filter": "url(#lq-glass-refraction-regular-low)",
+    "--lq-glass-filter": "url(#lq-glass-refraction-rect-low)",
   },
   "l2-backdrop": {
     "--lq-glass-blur": "var(--lq-glass-material-blur)",

@@ -1,4 +1,4 @@
-import { GlassRoot } from "@liquidify/glass"
+import { Backdrop, Material } from "@liquidify/glass"
 import { render } from "@testing-library/react"
 import { describe, expect, it } from "vitest"
 import type { LabBackgroundKind } from "../backgrounds"
@@ -12,9 +12,11 @@ import { FidelityBoard } from "./FidelityBoard"
  */
 const renderBoard = (background: LabBackgroundKind = "checker", platform: "ios" | "ipados" | "macos" = "ios") =>
   render(
-    <GlassRoot perf="high">
-      <FidelityBoard background={background} platform={platform} />
-    </GlassRoot>,
+    <Material>
+      <Backdrop type="high">
+        <FidelityBoard background={background} platform={platform} />
+      </Backdrop>
+    </Material>,
   )
 
 describe("FidelityBoard", () => {

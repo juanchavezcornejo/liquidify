@@ -1,15 +1,10 @@
 /**
- * Shared contracts for the four-layer glass engine.
+ * Shared contracts for the CSS/SVG glass engine.
  *
- * @see §04 — Glass engine architecture (bible)
+ * @see §24 — Glass component library · the v2 engine model (bible)
  * @see ADR-0004 — Glass engine styling (token-backed CSS, no inline style)
+ * @see ADR-0011 — CSS/SVG only, no capture
  */
-
-/**
- * Negotiated rendering tier. `standard` composites L1–L3 and is SSR-safe;
- * `cinematic` adds the opt-in L4 WebGL pass when the device supports it.
- */
-export type GlassTier = "standard" | "cinematic"
 
 /**
  * A layer's CSS contribution, expressed as a map of `--lq-glass-*` custom
@@ -20,28 +15,16 @@ export type GlassTier = "standard" | "cinematic"
 export type LayerStyle = Record<`--lq-glass-${string}`, string>
 
 /**
- * Device capabilities relevant to tier negotiation. Injected so the
- * negotiator and `useGlass` stay pure and resolve identically on the
- * server (where capabilities are absent) and the client.
- */
-export interface GlassCapabilities {
-  /** Whether the runtime can compile and run the L4 WebGL shader. */
-  readonly webgl?: boolean
-}
-
-/**
- * One compositing layer of the glass stack. Each `L1`–`L4` module exports a
+ * One compositing layer of the glass stack. Each `L1`–`L3` module exports a
  * single value of this shape; {@link GlassLayer.vars} returns the layer's
  * token-backed custom-property contribution without mutating shared state.
  */
 export interface GlassLayer {
   /** Stable identifier, e.g. `"l3-gradient"`. */
   readonly id: string
-  /** Position in the four-layer stack (§04). */
-  readonly level: 1 | 2 | 3 | 4
-  /** Lowest tier that activates this layer. */
-  readonly tier: GlassTier
-  /** Whether the layer renders identically on the server (no WebGL/canvas). */
+  /** Position in the three-layer stack (§24.3). */
+  readonly level: 1 | 2 | 3
+  /** Whether the layer renders identically on the server (no canvas/GPU). */
   readonly ssrSafe: boolean
   /** Produce the layer's token-backed custom-property contribution. */
   vars(): LayerStyle

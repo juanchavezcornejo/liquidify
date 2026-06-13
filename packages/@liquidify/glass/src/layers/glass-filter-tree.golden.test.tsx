@@ -1,12 +1,13 @@
 import { render } from "@testing-library/react"
 import { describe, expect, it } from "vitest"
-import { filterIdFor, GLASS_MATERIALS, GLASS_PERF_MODES, GlassRefractionFilter } from "./l1-svg-filter"
+import { GLASS_SHAPES } from "../shape"
+import { filterIdFor, GLASS_PERF_MODES, GlassRefractionFilter } from "./l1-svg-filter"
 
 /**
  * Tier-1 parameter golden — the L1 refraction filter graph (the visual-fidelity
  * lifecycle plan, Tier 1).
  *
- * The 6 filters (3 materials × 2 perf) are a pure function of the platform
+ * The shape × perf filters are a pure function of the
  * engine tokens (`displacementScale`, `edgeAttenuationRadius`) and the
  * per-material multipliers. In jsdom the engine custom properties are absent, so
  * `readEngineTokens()` resolves the SSR `DEFAULT_TOKENS` baseline — fully
@@ -32,12 +33,12 @@ describe("L1 refraction filter tree · Tier-1 golden", () => {
       </svg>,
     )
 
-  it("pins the displacement scale for every material × perf", () => {
+  it("pins the displacement scale for every shape × perf", () => {
     const { container } = renderFilters()
     const scales = Object.fromEntries(
-      GLASS_MATERIALS.flatMap((material) =>
+      GLASS_SHAPES.flatMap((shape) =>
         GLASS_PERF_MODES.map((perf) => {
-          const id = filterIdFor(material, perf)
+          const id = filterIdFor(shape, perf)
           const scale = container.querySelector(`filter#${id} feDisplacementMap`)?.getAttribute("scale")
           return [id, scale] as const
         }),
@@ -48,10 +49,11 @@ describe("L1 refraction filter tree · Tier-1 golden", () => {
 
   it("pins the lens + edge-mask data-URIs (edge-attenuation geometry)", () => {
     const { container } = renderFilters()
-    // Data-URIs depend only on edgeAttenuationRadius and are shared across all
-    // 6 filters, so pin them once from a representative high-perf filter (which
-    // carries both the lens feImage and the edge-mask feImage).
-    const id = filterIdFor("regular", "high")
+    // Data-URIs are generated per shape (§24.9); pin the rect pair from the
+    // high-perf filter (which carries both the lens feImage and the edge-mask
+    // feImage) — the other shapes vary only in ring radius, separately covered
+    // by the shape module's unit tests.
+    const id = filterIdFor("rect", "high")
     const images = container.querySelectorAll(`filter#${id} feImage`)
     const uris = Object.fromEntries(
       Array.from(images).map((img) => [img.getAttribute("result") ?? "(no result)", img.getAttribute("href")]),
@@ -64,8 +66,8 @@ describe("L1 refraction filter tree · Tier-1 golden", () => {
     // Structure only — strip the (separately pinned) data-URIs to keep this
     // snapshot focused on the filter-primitive topology, so a graph edit is
     // legible without the long href strings drowning the diff.
-    const structureOf = (material: "regular", perf: "low" | "high") => {
-      const filter = container.querySelector(`filter#${filterIdFor(material, perf)}`)
+    const structureOf = (shape: "rect", perf: "low" | "high") => {
+      const filter = container.querySelector(`filter#${filterIdFor(shape, perf)}`)
       return Array.from(filter?.children ?? []).map((node) => ({
         tag: node.tagName,
         in: node.getAttribute("in"),
@@ -75,8 +77,8 @@ describe("L1 refraction filter tree · Tier-1 golden", () => {
       }))
     }
     expect({
-      low: structureOf("regular", "low"),
-      high: structureOf("regular", "high"),
+      low: structureOf("rect", "low"),
+      high: structureOf("rect", "high"),
     }).toMatchSnapshot()
   })
 })

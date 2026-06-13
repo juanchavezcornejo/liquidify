@@ -33,6 +33,10 @@ export type { ButtonProps, ButtonSize, ButtonVariant } from "./components/button
 export { Button } from "./components/button/button"
 export type { Size } from "./sizing"
 export { SIZE_SCALE } from "./sizing"
+export type { SlotProps } from "./slot"
+export { Slot } from "./slot"
+export type { ThemeContextValue, ThemeProps, ThemeScheme } from "./Theme"
+export { THEME_SCHEMES, Theme, useThemeContext } from "./Theme"
 
 /**
  * Placeholder package handle. Replaced by the public component exports

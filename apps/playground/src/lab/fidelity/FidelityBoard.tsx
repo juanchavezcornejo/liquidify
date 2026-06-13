@@ -92,7 +92,6 @@ const SchemeRow = ({ background, scheme }: { background: LabBackgroundKind; sche
   const params: PanelsParams = {
     scheme,
     bg: background,
-    l4: false,
     motion: "static",
     tilt: false,
   }

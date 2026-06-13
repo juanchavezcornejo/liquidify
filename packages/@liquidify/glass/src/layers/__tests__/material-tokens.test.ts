@@ -3,10 +3,10 @@ import { resolve } from "node:path"
 import { describe, expect, it } from "vitest"
 
 const REPO_ROOT = resolve(__dirname, "../../../../../..")
-// LQ-513: the 7-tier thickness model collapsed to Apple's 3 base materials.
-// All platforms share the same 3 (Liquid Glass is one material across OS 26).
-const IOS_TIERS = ["regular", "interactive", "clear"] as const
-const MACOS_TIERS = ["regular", "interactive", "clear"] as const
+// LQ-518 (D6/ADR-0012): the scale is frosted/regular/clear — the accessible
+// tier, the default, and the showpiece. All platforms share the same 3.
+const IOS_TIERS = ["frosted", "regular", "clear"] as const
+const MACOS_TIERS = ["frosted", "regular", "clear"] as const
 
 function loadMaterial(platform: string) {
   const path = resolve(REPO_ROOT, `packages/@liquidify/tokens/src/raw/${platform}/material.json`)
@@ -98,7 +98,7 @@ describe("material-tokens.generated.ts", () => {
   it("IOS_MATERIAL_TOKENS has all 3 base materials and none of the old tiers", () => {
     const src = readFileSync(GEN_TS, "utf8")
     const iosBlock = src.slice(src.indexOf("IOS_MATERIAL_TOKENS"), src.indexOf("IOS_VIBRANT_TOKENS"))
-    for (const tier of ["regular", "interactive", "clear"]) {
+    for (const tier of ["frosted", "regular", "clear"]) {
       expect(iosBlock).toContain(`${tier}:`)
     }
     for (const gone of ["ultrathin:", "ultrathick:", "thick:", "chrome:", "medium:"]) {
@@ -120,12 +120,12 @@ describe("material-tokens.generated.css", () => {
     expect(css).toContain("--lq-glass-fill-0:")
   })
 
-  it(":root fallback has iOS regular blur (3px) and light fill baseline", () => {
+  it(":root fallback has iOS regular blur (2px) and light fill baseline", () => {
     const css = readFileSync(GEN_CSS, "utf8")
     // iOS regular is the single baseline (ADR-0016). LQ-523: blur is MODEST —
-    // Apple's frost is mostly the white veil; Regular's veil was pushed whiter
-    // so the blur eases to 3px without losing the frost.
-    expect(css).toContain("--lq-glass-material-blur: 3px")
+    // Apple's frost is mostly the white veil; Regular's veil carries the
+    // separation so the blur eases to 2px without losing the frost.
+    expect(css).toContain("--lq-glass-material-blur: 2px")
     expect(css).toContain("--lq-glass-fill-0: light-dark(")
   })
 
@@ -135,7 +135,7 @@ describe("material-tokens.generated.css", () => {
     // is no document-root platform scope — the selector is the surface attribute
     // alone, overriding the :root fallback by source order.
     const css = readFileSync(GEN_CSS, "utf8")
-    const tiers = ["regular", "interactive", "clear"]
+    const tiers = ["frosted", "regular", "clear"]
     for (const tier of tiers) {
       expect(css).toContain(`[data-glass-material="${tier}"] {`)
     }

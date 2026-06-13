@@ -11,8 +11,6 @@ export interface GlassEngineTokens {
   readonly specularIntensity: number
   readonly lightX: number
   readonly lightY: number
-  readonly chromaticOffset: number
-  readonly fresnelPower: number
 }
 
 /** Engine tokens for the ios platform (mirrors raw/ios/glass-engine.json). */
@@ -23,8 +21,6 @@ export const IOS_ENGINE_TOKENS: GlassEngineTokens = {
   specularIntensity: 0.9,
   lightX: 0,
   lightY: 0,
-  chromaticOffset: 0.0015,
-  fresnelPower: 6,
 } as const
 
 /** SSR-safe default — the single iOS baseline (ADR-0016). */

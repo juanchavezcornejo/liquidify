@@ -2,9 +2,8 @@ import { describe, expect, it } from "vitest"
 import { l2Backdrop } from "./l2-backdrop"
 
 describe("L2 backdrop layer", () => {
-  it("is the SSR-safe standard-tier level-2 layer", () => {
+  it("is the SSR-safe level-2 layer", () => {
     expect(l2Backdrop.level).toBe(2)
-    expect(l2Backdrop.tier).toBe("standard")
     expect(l2Backdrop.ssrSafe).toBe(true)
   })
 

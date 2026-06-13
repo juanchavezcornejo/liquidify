@@ -1,15 +1,9 @@
-/**
- * Button stories — Storybook step 07 (LQ-418).
- *
- * Three stories minimum: a default, a fully controllable matrix, and an
- * edge-case view (disabled + loading). These feed the step-09 visual review
- * and the Playwright screenshot baselines (LQ-419).
- */
 import type { Meta, StoryObj } from "@storybook/react"
+import { StorySection } from "../../story-kit"
 import { Button } from "./button"
 
 const meta = {
-  title: "Components/Button",
+  title: "Controls/Button",
   component: Button,
   args: { children: "Continue" },
   argTypes: {
@@ -17,7 +11,7 @@ const meta = {
       control: "select",
       options: ["primary", "secondary", "tinted", "destructive", "plain"],
     },
-    size: { control: "select", options: ["sm", "md", "lg"] },
+    size: { control: "select", options: ["small", "regular", "large"] },
     disabled: { control: "boolean" },
     loading: { control: "boolean" },
   },
@@ -27,30 +21,38 @@ export default meta
 
 type Story = StoryObj<typeof meta>
 
-/** The resting primary button at the default `md` size. */
-export const Default: Story = {}
-
-/** Every prop surfaced as a control for manual exploration. */
-export const AllPropsControlled: Story = {
-  args: {
-    variant: "primary",
-    size: "md",
-    disabled: false,
-    loading: false,
-    children: "Continue",
-  },
-}
-
-/** Edge states rendered side by side: disabled and loading. */
-export const DisabledAndLoading: Story = {
+export const Default: Story = {
   render: (args) => (
-    <div style={{ display: "flex", gap: "var(--lq-space-16)" }}>
-      <Button {...args} disabled>
-        Disabled
-      </Button>
-      <Button {...args} loading>
-        Loading
-      </Button>
+    <div
+      style={{
+        fontFamily: "system-ui, -apple-system, BlinkMacSystemFont, sans-serif",
+        padding: 8,
+      }}
+    >
+      <StorySection title="Styles">
+        {(["primary", "secondary", "tinted", "destructive", "plain"] as const).map((variant) => (
+          <Button key={variant} {...args} variant={variant}>
+            {variant.charAt(0).toUpperCase() + variant.slice(1)}
+          </Button>
+        ))}
+      </StorySection>
+
+      <StorySection title="Sizes">
+        {(["small", "regular", "large"] as const).map((size) => (
+          <Button key={size} {...args} size={size}>
+            {size.charAt(0).toUpperCase() + size.slice(1)}
+          </Button>
+        ))}
+      </StorySection>
+
+      <StorySection title="States & Content">
+        <Button {...args} disabled>
+          Disabled
+        </Button>
+        <Button {...args} loading>
+          Loading
+        </Button>
+      </StorySection>
     </div>
   ),
 }

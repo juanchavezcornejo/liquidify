@@ -3,11 +3,15 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Design tokens for @liquidify/react — Style Dictionary single source of truth, rem-primary unit policy (ADR-0003)",
+  "description": "Design tokens for @liquidify/react \u2014 Style Dictionary single source of truth, rem-primary unit policy (ADR-0003)",
   "exports": {
     ".": "./src/index.ts",
-    "./variables.css": "./build/web/macos/variables.css"
+    "./variables.css": "./build/web/macos/variables.css",
+    "./system-color-classes.css": "./build/web/system-color-classes.css"
   },
+  "sideEffects": [
+    "*.css"
+  ],
   "scripts": {
     "build": "node build.mjs",
     "prepare": "node build.mjs",

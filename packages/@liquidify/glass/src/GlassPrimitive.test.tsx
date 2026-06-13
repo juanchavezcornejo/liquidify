@@ -1,46 +1,20 @@
 import { render } from "@testing-library/react"
 import type { CSSProperties } from "react"
-import { afterEach, beforeEach, describe, expect, it } from "vitest"
-import { GlassPrimitive, MISSING_ROOT_ATTR } from "./GlassPrimitive"
-import { GlassRoot } from "./GlassRoot"
-
-beforeEach(() => {
-  document.documentElement.setAttribute("data-platform", "macos")
-})
-afterEach(() => {
-  document.documentElement.removeAttribute("data-platform")
-})
+import { createRef } from "react"
+import { describe, expect, it } from "vitest"
+import { CORNER_RADIUS_VAR, GlassPrimitive } from "./GlassPrimitive"
 
 describe("GlassPrimitive", () => {
-  it("renders a div carrying the lq-glass class and standard tier by default", () => {
+  it("renders a div carrying the lq-glass class by default", () => {
     const { container } = render(<GlassPrimitive>hi</GlassPrimitive>)
     const el = container.firstElementChild as HTMLElement
     expect(el.tagName).toBe("DIV")
     expect(el.classList.contains("lq-glass")).toBe(true)
-    expect(el.getAttribute("data-tier")).toBe("standard")
   })
 
   it("merges a consumer className after the base class", () => {
     const { container } = render(<GlassPrimitive className="card">hi</GlassPrimitive>)
     expect((container.firstElementChild as HTMLElement).className).toBe("lq-glass card")
-  })
-
-  it("negotiates cinematic up when WebGL is available", () => {
-    const { container } = render(
-      <GlassPrimitive cinematic capabilities={{ webgl: true }}>
-        hi
-      </GlassPrimitive>,
-    )
-    expect((container.firstElementChild as HTMLElement).getAttribute("data-tier")).toBe("cinematic")
-  })
-
-  it("does not trust a cinematic request without WebGL — stays standard", () => {
-    const { container } = render(
-      <GlassPrimitive cinematic capabilities={{ webgl: false }}>
-        hi
-      </GlassPrimitive>,
-    )
-    expect((container.firstElementChild as HTMLElement).getAttribute("data-tier")).toBe("standard")
   })
 
   it("renders as the polymorphic element and forwards rest props", () => {
@@ -114,18 +88,27 @@ describe("GlassPrimitive", () => {
     expect(el.getAttribute("data-glass-perf")).toBe("high")
   })
 
-  it("stamps the dev missing-root marker when rendered outside a GlassRoot (LQ review #2)", () => {
-    const { container } = render(<GlassPrimitive>orphan</GlassPrimitive>)
-    expect((container.firstElementChild as HTMLElement).hasAttribute(MISSING_ROOT_ATTR)).toBe(true)
+  it("forwards an object (createRef) ref to the rendered element", () => {
+    const ref = createRef<HTMLDivElement>()
+    render(<GlassPrimitive ref={ref}>hi</GlassPrimitive>)
+    expect(ref.current).toBeInstanceOf(HTMLDivElement)
   })
 
-  it("omits the marker when rendered inside a GlassRoot (LQ review #2)", () => {
-    const { getByText } = render(
-      <GlassRoot>
-        <GlassPrimitive>nested</GlassPrimitive>
-      </GlassRoot>,
+  it("writes --lq-glass-corner-radius from a string borderRadius style prop", () => {
+    const { container } = render(<GlassPrimitive style={{ borderRadius: "12px" }}>hi</GlassPrimitive>)
+    const el = container.firstElementChild as HTMLElement
+    // jsdom does not compute radius to uniform corner values, so the fallback
+    // (consumerBorderRadius string) is used. The custom property is set.
+    expect(el.style.getPropertyValue(CORNER_RADIUS_VAR)).toBe("12px")
+  })
+
+  it("writes --lq-glass-corner-radius from a numeric borderRadius style prop", () => {
+    const { container } = render(
+      // React expands 8 (number) to "8px" for style.borderRadius
+      <GlassPrimitive style={{ borderRadius: 8 } as CSSProperties}>hi</GlassPrimitive>,
     )
-    expect((getByText("nested") as HTMLElement).hasAttribute(MISSING_ROOT_ATTR)).toBe(false)
+    const el = container.firstElementChild as HTMLElement
+    expect(el.style.getPropertyValue(CORNER_RADIUS_VAR)).toBe("8px")
   })
 
   it("type-checks element-specific props through a refined `as` (LQ review #5)", () => {

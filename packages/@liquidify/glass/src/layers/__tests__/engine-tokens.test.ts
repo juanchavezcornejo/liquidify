@@ -33,25 +33,10 @@ describe("LQ-502 · engine tokens carry saturate + specular fidelity keys", () =
   })
 })
 
-/**
- * L4 WebGL fidelity contract (ADR-0010). The cinematic refraction shader takes
- * two uniforms sourced from tokens: `chromaticOffset` (sub-pixel RGB split at
- * the refracted rim — must stay LOW, a vivid fringe is a failure) and
- * `fresnelPower` (rim specular falloff exponent). Both stay within sane physical
- * bounds so the loop cannot chase a rainbow.
- */
-describe("L4 · engine tokens carry chromatic + fresnel shader keys", () => {
-  it("exposes numeric chromaticOffset and fresnelPower", () => {
-    expect(typeof IOS_ENGINE_TOKENS.chromaticOffset).toBe("number")
-    expect(typeof IOS_ENGINE_TOKENS.fresnelPower).toBe("number")
-  })
-
-  it("chromatic offset stays sub-pixel low (a vivid fringe is a failure)", () => {
-    expect(IOS_ENGINE_TOKENS.chromaticOffset).toBeGreaterThanOrEqual(0)
-    expect(IOS_ENGINE_TOKENS.chromaticOffset).toBeLessThanOrEqual(0.05)
-  })
-
-  it("fresnel power is a positive falloff exponent", () => {
-    expect(IOS_ENGINE_TOKENS.fresnelPower).toBeGreaterThan(0)
+describe("engine tokens carry no GPU-pass keys (ADR-0011)", () => {
+  it("drops the shader-only chromatic + fresnel keys with the L4 pass", () => {
+    const keys = Object.keys(IOS_ENGINE_TOKENS)
+    expect(keys).not.toContain("chromaticOffset")
+    expect(keys).not.toContain("fresnelPower")
   })
 })

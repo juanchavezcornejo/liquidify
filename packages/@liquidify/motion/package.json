@@ -3,10 +3,11 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "First-party motion engine for @liquidify glass — spring integrator + shared frame scheduler + a11y-gated sensor adapters (ADR-0008/0009). No third-party animation runtime.",
+  "description": "First-party motion engine for @liquidify glass \u2014 spring integrator + shared frame scheduler + a11y-gated sensor adapters (ADR-0008/0009). No third-party animation runtime.",
   "exports": {
     ".": "./src/index.ts"
   },
+  "sideEffects": false,
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "vitest run"

@@ -3,7 +3,7 @@ import shared from '../../../vitest.shared';
 
 /**
  * Glass-engine Vitest config. Adds the jsdom environment and the
- * jest-dom matchers so component layers (GlassRoot, GlassPrimitive,
+ * jest-dom matchers so component layers (Material, GlassPrimitive,
  * the SVG filter) can be rendered and asserted against the DOM. The
  * shared preset still supplies the v8 coverage shape enforced by
  * `coverage_floor.py` (ADR-0002: 100% line / 90% branch for glass).

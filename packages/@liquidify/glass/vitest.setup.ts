@@ -10,9 +10,9 @@ afterEach(() => {
 })
 
 // jsdom has no canvas backend; calling getContext logs a "Not implemented"
-// error. Stub it to return null so WebGL detection resolves deterministically
-// to "unsupported" without console noise. Tests that exercise the WebGL-present
-// path mock document.createElement directly and are unaffected.
+// error. Stub it to return null so any stray canvas use resolves
+// deterministically without console noise (the engine itself is CSS/SVG only,
+// ADR-0011).
 if (typeof HTMLCanvasElement !== "undefined") {
   HTMLCanvasElement.prototype.getContext = () => null
 }

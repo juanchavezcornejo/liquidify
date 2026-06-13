@@ -1,25 +1,51 @@
 {
   "material": {
-    "$comment": "LQ-513 2026-06-07: collapsed the old 7-tier thickness model (ultrathin/thin/regular/thick/chrome) to Apple's ACTUAL 3 base materials — regular, interactive, clear — each independently tintable. Source of truth = real iOS 26 Liquid Glass screenshots in __screenshots__/. KEY CORRECTIONS the captures forced vs the old tokens: (1) regular is TRANSLUCENT, not an opaque frost — the backdrop stays clearly legible through it (you can read diagonal-stripe direction + photo objects), so the fill is a light single veil and backdropBlur is MODEST (7px). LQ-519: once the frost was un-neutered (it had been killed by a nested backdrop root — see glass.css), the Regular stripe-edge 10-90 ramp was measured against __screenshots__/light_stripes = ~9px@390, i.e. Apple's frost is mostly the white VEIL (~0.64) plus saturation, NOT heavy blur; 7px lands the ramp ~Apple. Higher blur (18-24px) over-smears and washes the checker/stripe detail Apple keeps. (2) LQ-523: distortion is a SINGLE source of truth shared by every engine component (L1 SVG filter + L4 shader) — all three materials bend the backdrop with the SAME token-driven lens, no per-material delta. clear is therefore distinguished ONLY by its frost: a very slight white veil + small blur (the lightest glass), plus the rim/elevation shadow. (3) interactive is visually identical to regular when static — its only difference is the live pointer-tracked specular owned by @liquidify/motion — so its fill/blur equal regular's. Exact opacities/blur are the /loop's starting point, tuned toward pixel-match against __screenshots__.",
-    "regular": {
-      "light": { "fills": ["rgba(255,255,255,0.55)"], "backdropBlur": "3px" },
-      "dark": { "fills": ["rgba(24,24,24,0.44)"], "backdropBlur": "3px" }
+    "$comment": "LQ-518 2026-06-12 (era two, D6/ADR-0012): the scale is frosted/regular/clear \u2014 the interactive value removed (its only delta was live pointer specular, now the cross-cutting surface-light behaviour, \u00a724.10); frosted added as the accessible tier: heavy blur + high-opacity veil so content above stays maximally legible (reduced-transparency / prefers-contrast demote every surface here). Earlier history (LQ-513/LQ-519/LQ-523 capture calibration): regular is TRANSLUCENT \u2014 light single veil, MODEST 3px blur measured against __screenshots__/light_stripes; clear is a faint veil + 1px blur, the lightest glass; distortion is a single shared lens for every material (no per-material delta).",
+    "frosted": {
+      "$comment": "The accessible tier (D6). Reads like regular with ~20% more frost: same translucent character, fill and blur each a step up (regular .50/2px -> .60/4px) so content above gains a little more separation without the heavy opaque veil.",
+      "light": {
+        "fills": ["rgba(255,255,255,0.60)"],
+        "backdropBlur": "4px"
+      },
+      "dark": {
+        "fills": ["rgba(24,24,24,0.60)"],
+        "backdropBlur": "4px"
+      }
     },
-    "interactive": {
-      "$comment": "Static appearance == regular; the interactive delta is live pointer specular (motion engine), not a different fill/blur.",
-      "light": { "fills": ["rgba(255,255,255,0.55)"], "backdropBlur": "3px" },
-      "dark": { "fills": ["rgba(24,24,24,0.44)"], "backdropBlur": "3px" }
+    "regular": {
+      "light": {
+        "fills": ["rgba(255,255,255,0.50)"],
+        "backdropBlur": "2px"
+      },
+      "dark": {
+        "fills": ["rgba(24,24,24,0.50)"],
+        "backdropBlur": "2px"
+      }
     },
     "clear": {
-      "$comment": "Very slightly frosty (LQ-523): a faint white veil + a small blur so Clear reads as the lightest glass, not an open hole. Distortion is the SAME shared engine lens as regular/interactive (single source of truth — no clear-only magnifier); the only material delta is this minimal frost plus the rim/elevation shadow.",
-      "light": { "fills": ["rgba(255,255,255,0.05)"], "backdropBlur": "1px" },
-      "dark": { "fills": ["rgba(255,255,255,0.04)"], "backdropBlur": "1px" }
+      "$comment": "Very slightly frosty (LQ-523): a faint white veil + a small blur so Clear reads as the lightest glass, not an open hole. Distortion is the SAME shared engine lens as regular/interactive (single source of truth \u2014 no clear-only magnifier); the only material delta is this minimal frost plus the rim/elevation shadow.",
+      "light": {
+        "fills": ["rgba(255,255,255,0.05)"],
+        "backdropBlur": "1px"
+      },
+      "dark": {
+        "fills": ["rgba(255,255,255,0.04)"],
+        "backdropBlur": "1px"
+      }
     }
   },
   "vibrant": {
     "fills": {
-      "light": { "primary": "#CCCCCC", "secondary": "#E0E0E0", "tertiary": "#EDEDED" },
-      "dark": { "primary": "#333333", "secondary": "#121212", "tertiary": "#121212" }
+      "light": {
+        "primary": "#CCCCCC",
+        "secondary": "#E0E0E0",
+        "tertiary": "#EDEDED"
+      },
+      "dark": {
+        "primary": "#333333",
+        "secondary": "#121212",
+        "tertiary": "#121212"
+      }
     },
     "labels": {
       "light": {
@@ -28,7 +54,12 @@
         "tertiary": "rgba(61,61,61,0.50)",
         "quaternary": "rgba(61,61,61,0.50)"
       },
-      "dark": { "primary": "#FFFFFF", "secondary": "#999999", "tertiary": "#404040", "quaternary": "#262626" }
+      "dark": {
+        "primary": "#FFFFFF",
+        "secondary": "#999999",
+        "tertiary": "#404040",
+        "quaternary": "#262626"
+      }
     }
   }
 }

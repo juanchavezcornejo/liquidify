@@ -30,13 +30,13 @@ export interface VibrantSpec {
 
 /** Material fill + blur specs for ios. Source: raw/ios/material.json. */
 export const IOS_MATERIAL_TOKENS = {
-  regular: {
-    light: { fills: ["rgba(255,255,255,0.55)"] as const, backdropBlur: "3px" },
-    dark: { fills: ["rgba(24,24,24,0.44)"] as const, backdropBlur: "3px" },
+  frosted: {
+    light: { fills: ["rgba(255,255,255,0.60)"] as const, backdropBlur: "4px" },
+    dark: { fills: ["rgba(24,24,24,0.60)"] as const, backdropBlur: "4px" },
   },
-  interactive: {
-    light: { fills: ["rgba(255,255,255,0.55)"] as const, backdropBlur: "3px" },
-    dark: { fills: ["rgba(24,24,24,0.44)"] as const, backdropBlur: "3px" },
+  regular: {
+    light: { fills: ["rgba(255,255,255,0.50)"] as const, backdropBlur: "2px" },
+    dark: { fills: ["rgba(24,24,24,0.50)"] as const, backdropBlur: "2px" },
   },
   clear: {
     light: { fills: ["rgba(255,255,255,0.05)"] as const, backdropBlur: "1px" },

@@ -1,3 +1,5 @@
+"use client"
+
 import {
   createLightController,
   getSharedScheduler,
@@ -16,9 +18,9 @@ import { type RefObject, useEffect, useState } from "react"
  *
  * Accessibility is authoritative: under `prefers-reduced-motion: reduce` (or a
  * coarse pointer, for the pointer source) the hook never binds a sensor — the
- * light stays at its resting value and reports settled immediately. The negotiated
- * `light` feeds the L4 shader `uLight` (and may be written to
- * `--lq-glass-light-x/y`), so the highlight tracks input without a remount.
+ * light stays at its resting value and reports settled immediately. The
+ * resulting `light` vector drives the `--lq-glass-light-x/y` surface-light
+ * custom properties (§24.10), so the highlight tracks input without a remount.
  */
 export interface UseGlassLightOptions {
   /** Master switch (e.g. a `?motion=live` lab flag). Default true. */
@@ -56,6 +58,7 @@ export function useGlassLight(ref: RefObject<HTMLElement | null>, options: UseGl
 
   useEffect(() => {
     const el = ref.current
+    /* v8 ignore next */
     if (el === null) return
 
     const reducedMotion = matches("(prefers-reduced-motion: reduce)")

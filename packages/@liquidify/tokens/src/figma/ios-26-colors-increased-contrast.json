@@ -1,0 +1,50 @@
+{
+  "source": "Figma V2YfCNVISELl1QO2SxELwE / iOS and iPadOS 26 Community / Colors / Increased Contrast",
+  "extracted": "2026-06-13",
+  "colors": {
+    "Black": { "light": "#000000", "dark": "#000000", "group": "Grays" },
+    "Gray": { "light": "#6C6C70", "dark": "#AEAEB2", "group": "Grays" },
+    "Gray 2": { "light": "#AEAEB2", "dark": "#545456", "group": "Grays" },
+    "Gray 3": { "light": "#C7C7CB", "dark": "#444446", "group": "Grays" },
+    "Gray 4": { "light": "#D1D1D5", "dark": "#363638", "group": "Grays" },
+    "Gray 5": { "light": "#E5E5E9", "dark": "#242426", "group": "Grays" },
+    "Gray 6": { "light": "#F2F2F6", "dark": "#000000", "group": "Grays" },
+    "White": { "light": "#FFFFFF", "dark": "#FFFFFF", "group": "Grays" },
+    "Red": { "light": "#E9152D", "dark": "#FF6165", "group": "Colors" },
+    "Orange": { "light": "#C55300", "dark": "#FFA056", "group": "Colors" },
+    "Yellow": { "light": "#A16A00", "dark": "#FEDF43", "group": "Colors" },
+    "Green": { "light": "#008932", "dark": "#4AE968", "group": "Colors" },
+    "Mint": { "light": "#008575", "dark": "#54DFCB", "group": "Colors" },
+    "Teal": { "light": "#008198", "dark": "#3BDDEC", "group": "Colors" },
+    "Cyan": { "light": "#007EAE", "dark": "#6DD9FF", "group": "Colors" },
+    "Blue": { "light": "#1E6EF4", "dark": "#5CB8FF", "group": "Colors" },
+    "Indigo": { "light": "#564ADE", "dark": "#A7AAFF", "group": "Colors" },
+    "Purple": { "light": "#B02FC2", "dark": "#EA8DFF", "group": "Colors" },
+    "Pink": { "light": "#E7124D", "dark": "#FF8AC4", "group": "Colors" },
+    "Brown": { "light": "#956D51", "dark": "#DBA679", "group": "Colors" }
+  },
+  "semantic": {
+    "Backgrounds": {
+      "Primary": { "light": "#FFFFFF", "dark_base": "#000000", "dark_elevated": "#1C1C1E" },
+      "Secondary": { "light": "#F2F2F7", "dark_base": "#1C1C1E", "dark_elevated": "#2C2C2E" },
+      "Tertiary": { "light": "#FFFFFF", "dark_base": "#2C2C2E", "dark_elevated": "#3A3A3C" },
+      "Quaternary": { "light": "#FFFFFF", "dark_base": "#000000", "dark_elevated": "#000000" }
+    },
+    "Grouped Backgrounds": {
+      "Primary": { "light": "#F2F2F7", "dark_base": "#000000", "dark_elevated": "#1C1C1E" },
+      "Secondary": { "light": "#FFFFFF", "dark_base": "#1C1C1E", "dark_elevated": "#2C2C2E" },
+      "Tertiary": { "light": "#F2F2F7", "dark_base": "#2C2C2E", "dark_elevated": "#3A3A3C" }
+    },
+    "Labels": {
+      "Primary": { "light": "#000000", "dark_elevated": "#FFFFFF" },
+      "Secondary": { "light": "#3C3C43", "dark_elevated": "#EBEBF5" },
+      "Tertiary": { "light": "#3C3C43", "dark_elevated": "#EBEBF5" },
+      "Quaternary": { "light": "#3C3C43", "dark_elevated": "#EBEBF5" }
+    },
+    "Separators": {
+      "Opaque": { "light": "#C6C6C8", "dark_elevated": "#38383A" },
+      "Non-opaque": { "light": "#000000", "dark_elevated": "#FFFFFF" }
+    }
+  },
+  "notes": "Fills/Separators dark_base values resolve to variable aliases in the Figma file (require file_variables:read scope). Semantic dark_base values for Labels and Separators are omitted for this reason."
+}

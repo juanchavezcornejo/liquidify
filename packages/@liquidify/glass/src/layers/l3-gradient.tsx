@@ -31,7 +31,6 @@ import type { GlassLayer, LayerStyle } from "../types"
 export const l3Gradient: GlassLayer = {
   id: "l3-gradient",
   level: 3,
-  tier: "standard",
   ssrSafe: true,
   vars(): LayerStyle {
     return {
