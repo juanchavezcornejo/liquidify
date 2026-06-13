@@ -121,21 +121,21 @@
 }
 
 /* Sizes — min-height composes from the shared space scale. */
-.lq-button[data-size="sm"] {
+.lq-button[data-size="small"] {
   min-height: var(--lq-space-32);
   padding-inline: var(--lq-space-12);
   font-size: var(--lq-font-size-callout);
   line-height: var(--lq-line-height-callout);
 }
 
-.lq-button[data-size="md"] {
+.lq-button[data-size="regular"] {
   min-height: var(--lq-space-40);
   padding-inline: var(--lq-space-16);
   font-size: var(--lq-font-size-body);
   line-height: var(--lq-line-height-body);
 }
 
-.lq-button[data-size="lg"] {
+.lq-button[data-size="large"] {
   min-height: var(--lq-space-48);
   padding-inline: var(--lq-space-20);
   border-radius: var(--lq-radius-14);
@@ -193,9 +193,9 @@
  * devices without descending specificity.
  */
 @media (pointer: coarse) and (hover: none) {
-  .lq-button[data-size="sm"],
-  .lq-button[data-size="md"],
-  .lq-button[data-size="lg"] {
+  .lq-button[data-size="small"],
+  .lq-button[data-size="regular"],
+  .lq-button[data-size="large"] {
     min-height: var(--lq-hit-target-touch);
   }
 }

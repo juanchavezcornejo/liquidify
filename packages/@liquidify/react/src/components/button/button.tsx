@@ -13,7 +13,7 @@
  *
  * @example
  * ```tsx
- * <Button variant="primary" size="md" onClick={handleSave}>Save changes</Button>
+ * <Button variant="primary" size="regular" onClick={handleSave}>Save changes</Button>
  * ```
  */
 import { type GlassMaterial, type GlassPerf, useGlass } from "@liquidify/glass"
@@ -27,7 +27,7 @@ export type { GlassMaterial, GlassPerf } from "@liquidify/glass"
 export type ButtonVariant = "primary" | "secondary" | "tinted" | "destructive" | "plain"
 
 /** All supported button sizes. */
-export type ButtonSize = "sm" | "md" | "lg"
+export type ButtonSize = "small" | "regular" | "large"
 
 /**
  * Props for the {@link Button} component.
@@ -82,7 +82,7 @@ export interface ButtonProps {
    * `--lq-space-*` scale and the label from `--lq-font-size-*` (see
    * `docs/components/button/token-vocabulary.md`).
    *
-   * @defaultValue `"md"`
+   * @defaultValue `"regular"`
    */
   readonly size?: ButtonSize
 
@@ -166,7 +166,7 @@ export interface ButtonProps {
 export const Button = ({
   children,
   variant = "primary",
-  size = "md",
+  size = "regular",
   disabled = false,
   loading = false,
   onClick,
