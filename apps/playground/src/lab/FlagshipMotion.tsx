@@ -33,6 +33,13 @@ const FRAME_W = 390
 const SIDE_PAD = 18
 const PANEL_W = FRAME_W - SIDE_PAD * 2
 
+/**
+ * The shared magnified-glass size (px): every control's lens inflates to this
+ * on press, so the toggle thumb, slider thumb, and segmented pill all read at
+ * the same scale. Each control interpolates its own rest → LENS_SIZE delta.
+ */
+const LENS_SIZE = 42
+
 const CAPTION: CSSProperties = {
   margin: "0 0 6px 12px",
   fontSize: "13px",
@@ -83,53 +90,55 @@ const TRACK_W = 56
 const TRACK_H = 32
 const THUMB = 28
 const THUMB_PAD = 2
-const THUMB_TRAVEL = TRACK_W - THUMB - THUMB_PAD * 2
+// `--lq-lens-x` carries the thumb CENTER (like the slider), so the circular
+// lens can centre on the pointer at either extreme — no left dead strip.
+const CENTER_OFF = THUMB_PAD + THUMB / 2
+const CENTER_ON = TRACK_W - THUMB_PAD - THUMB / 2
+const CENTER_MID = (CENTER_OFF + CENTER_ON) / 2
 
 function Toggle(): ReactElement {
   const [on, setOn] = useState(false)
-  const [flood, setFlood] = useState(false)
   const thumbRef = useRef<HTMLDivElement>(null)
   const trackRef = useRef<HTMLButtonElement>(null)
   const seeded = useRef(false)
-  const drag = useRef({ active: false, moved: false, startX: 0, x: 0 })
-  // checkbox.mov timing: flood ~100 ms, contract + travel ~160 ms — both
-  // snappier than the slider's grow, and the short travel must land with it.
+  const drag = useRef({ active: false, moved: false, startX: 0, x: CENTER_OFF })
+  // Slider-like feel: a snappy grow with the travel spring carrying the slide.
   const lens = useLiquidLens(thumbRef, {
-    shape: "pill",
+    shape: "circle",
     progressParams: { stiffness: 500, damping: 30, mass: 1 },
     positionParams: { stiffness: 420, damping: 26, mass: 1 },
   })
   useSurfaceLight(thumbRef, { intensity: 0.3 })
 
-  // Seed the travel position once the controller exists; `on` flips after
-  // that are animated by the pointer handlers below.
+  // Seed the centre position once the controller exists; flips after that are
+  // animated by the handlers below.
   useEffect(() => {
     if (lens === null || seeded.current) return
     seeded.current = true
-    lens.moveTo(on ? THUMB_TRAVEL : 0, { immediate: true })
+    lens.moveTo(on ? CENTER_ON : CENTER_OFF, { immediate: true })
   }, [lens, on])
+
+  // Tap / flip: grow into the circular lens, slide to the far side, shrink —
+  // the slider's grab → move → release sequence.
+  const flip = (next: boolean): void => {
+    setOn(next)
+    lens?.grab()
+    window.setTimeout(() => {
+      lens?.moveTo(next ? CENTER_ON : CENTER_OFF)
+      lens?.release()
+    }, 130)
+  }
 
   const settle = (next: boolean): void => {
     setOn(next)
-    lens?.moveTo(next ? THUMB_TRAVEL : 0)
+    lens?.moveTo(next ? CENTER_ON : CENTER_OFF)
     lens?.release()
   }
 
-  // Tap: checkbox.mov f38-f59 — the held inflate floods the track (the
-  // registered --lq-flood transition carries the width), then contracts to
-  // the far side while the travel spring crosses.
-  const floodFlip = (): void => {
-    setFlood(true)
-    window.setTimeout(() => {
-      setFlood(false)
-      settle(!on)
-    }, 140)
-  }
-
-  const thumbX = (clientX: number): number => {
+  const thumbCenter = (clientX: number): number => {
     const rect = trackRef.current?.getBoundingClientRect()
     if (rect === undefined) return drag.current.x
-    return Math.max(0, Math.min(THUMB_TRAVEL, clientX - rect.left - THUMB_PAD - THUMB / 2))
+    return Math.max(CENTER_OFF, Math.min(CENTER_ON, clientX - rect.left))
   }
 
   return (
@@ -141,27 +150,27 @@ function Toggle(): ReactElement {
       onClick={(e) => {
         // Pointer interactions are handled below; this only serves keyboard
         // activation (synthetic clicks report detail 0).
-        if (e.detail === 0) floodFlip()
+        if (e.detail === 0) flip(!on)
       }}
       onPointerDown={(e) => {
         e.currentTarget.setPointerCapture(e.pointerId)
-        drag.current = { active: true, moved: false, startX: e.clientX, x: on ? THUMB_TRAVEL : 0 }
-        lens?.grab() // press = inflate in place, like the slider's grab
+        drag.current = { active: true, moved: false, startX: e.clientX, x: on ? CENTER_ON : CENTER_OFF }
+        lens?.grab() // press = grow the lens in place, like the slider
       }}
       onPointerMove={(e) => {
         const d = drag.current
         if (!d.active) return
         if (!d.moved && Math.abs(e.clientX - d.startX) < 4) return
         d.moved = true
-        d.x = thumbX(e.clientX)
+        d.x = thumbCenter(e.clientX)
         lens?.moveTo(d.x, { follow: true }) // lens follows the pointer, smoothed
       }}
       onPointerUp={() => {
         const d = drag.current
         if (!d.active) return
         d.active = false
-        if (d.moved) settle(d.x > THUMB_TRAVEL / 2)
-        else floodFlip()
+        if (d.moved) settle(d.x > CENTER_MID)
+        else flip(!on)
       }}
       onPointerCancel={() => {
         drag.current.active = false
@@ -185,27 +194,21 @@ function Toggle(): ReactElement {
         ref={thumbRef}
         material="clear"
         perf="high"
-        style={
-          {
-            position: "absolute",
-            // checkbox.mov f38-f45: the thumb first inflates IN PLACE — taller
-            // than the track, bulging past its rim (height/width on p) — and
-            // only then floods across (--lq-flood, tap path only; a drag keeps
-            // the inflated thumb under the pointer instead).
-            "--lq-flood": flood ? 1 : 0,
-            transition: "--lq-flood 150ms cubic-bezier(0.32, 1, 0.45, 1)",
-            top: `calc(${THUMB_PAD}px - 4px * var(--lq-lens-progress, 0))`,
-            left: `${THUMB_PAD}px`,
-            // Travel rides transform (compositor), not `left` (per-frame
-            // layout on a backdrop-filter surface reads rough).
-            transform: "translateX(calc(var(--lq-lens-x, 0px) * (1 - var(--lq-flood, 0))))",
-            width: `calc(${THUMB}px + 6px * var(--lq-lens-progress, 0) + ${THUMB_TRAVEL - 6}px * var(--lq-flood, 0))`,
-            height: `calc(${THUMB}px + 8px * var(--lq-lens-progress, 0))`,
-            borderRadius: `calc(${THUMB / 2}px + 4px * var(--lq-lens-progress, 0))`,
-          } as CSSProperties
-        }
+        style={{
+          position: "absolute",
+          top: "50%",
+          left: "0",
+          // Centred on the thumb-centre var (compositor transform, not layout),
+          // so the circle tracks the pointer to either edge with no dead strip.
+          transform: "translate(calc(var(--lq-lens-x, 0px) - 50%), -50%)",
+          // A true circle that grows from the 28px rest knob to the shared
+          // LENS_SIZE on press — bulging past the track rim like the slider.
+          width: `calc(${THUMB}px + ${LENS_SIZE - THUMB}px * var(--lq-lens-progress, 0))`,
+          height: `calc(${THUMB}px + ${LENS_SIZE - THUMB}px * var(--lq-lens-progress, 0))`,
+          borderRadius: "50%",
+        }}
       >
-        <span aria-hidden="true" style={coat(`${THUMB / 2}px`)} />
+        <span aria-hidden="true" style={coat("inherit")} />
       </GlassPrimitive>
     </button>
   )
@@ -298,9 +301,12 @@ function Slider(): ReactElement {
             left: "0",
             // Travel rides transform (compositor), not margin (layout).
             transform: "translate(calc(var(--lq-lens-x, 0px) - 50%), -50%)",
-            width: "calc(34px + 24px * var(--lq-lens-progress, 0))",
-            height: "calc(22px + 16px * var(--lq-lens-progress, 0))",
-            borderRadius: "calc(11px + 6px * var(--lq-lens-progress, 0))",
+            // Rest is the 34×22 pill knob; full progress grows it to the shared
+            // LENS_SIZE circle (42×42, radius 21) — same magnification as the
+            // toggle and segment.
+            width: `calc(34px + ${LENS_SIZE - 34}px * var(--lq-lens-progress, 0))`,
+            height: `calc(22px + ${LENS_SIZE - 22}px * var(--lq-lens-progress, 0))`,
+            borderRadius: `calc(11px + ${LENS_SIZE / 2 - 11}px * var(--lq-lens-progress, 0))`,
           }}
         >
           <span aria-hidden="true" style={coat("inherit")} />
@@ -403,12 +409,12 @@ function Segmented(): ReactElement {
           position: "absolute",
           // switch.mov f123-f127: the indicator inflates in place before the
           // glide stretches it — like the toggle thumb, it grows on both axes
-          // and bulges past the track rim (the rail is 36px; the inflated
-          // pill reaches 42px), instead of a timid uniform scale.
-          top: "calc(3px - 6px * var(--lq-lens-progress, 0))",
+          // and bulges past the 36px rail to the shared LENS_SIZE (42px) on
+          // height, instead of a timid uniform scale.
+          top: `calc(3px - ${(LENS_SIZE - 30) / 2}px * var(--lq-lens-progress, 0))`,
           left: "calc(3px - 7px * var(--lq-lens-progress, 0))",
           width: `calc(${SEG_W}px + 14px * var(--lq-lens-progress, 0))`,
-          height: "calc(30px + 12px * var(--lq-lens-progress, 0))",
+          height: `calc(30px + ${LENS_SIZE - 30}px * var(--lq-lens-progress, 0))`,
           borderRadius: "calc(15px + 6px * var(--lq-lens-progress, 0))",
           transform: "translateX(var(--lq-lens-x, 0px)) scaleX(var(--lq-lens-stretch, 1))",
         }}
@@ -582,9 +588,6 @@ export function FlagshipMotion({ material }: FlagshipMotionProps = {}): ReactEle
         fontFamily: "system-ui, -apple-system, BlinkMacSystemFont, sans-serif",
       }}
     >
-      {/* Registered so the tap-flood can transition (unregistered custom
-          properties snap instead of interpolating). */}
-      <style>{'@property --lq-flood { syntax: "<number>"; inherits: false; initial-value: 0; }'}</style>
       <div
         style={{
           position: "relative",
