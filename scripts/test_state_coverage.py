@@ -1,0 +1,53 @@
+"""Unit tests for scripts/checks/state_coverage.py · LQ-702."""
+from pathlib import Path
+
+from scripts.checks.state_coverage import StateCoverage
+
+COMP = "packages/@liquidify/react/src/components"
+
+SPEC = (
+    "## States\n"
+    "| State | Behaviour |\n"
+    "|-------|-----------|\n"
+    "| `off` | resting |\n"
+    "| `on` | active |\n"
+    "| `disabled` | dimmed |\n"
+)
+
+
+def _run(files: dict[str, str], tmp_path: Path):
+    paths = []
+    for rel, content in files.items():
+        p = tmp_path / rel
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(content, encoding="utf-8")
+        paths.append(p)
+    return StateCoverage(changed_files=paths, stage="pre-push").run()
+
+
+class TestMetadata:
+    def test_metadata(self) -> None:
+        assert StateCoverage.name == "state_coverage"
+        assert StateCoverage.stages == ["pre-push"]
+        assert StateCoverage.severity == "warning"
+
+
+class TestCoverage:
+    def test_all_states_covered_has_no_findings(self, tmp_path: Path) -> None:
+        test = 'it("off, on, disabled", () => {})\n'
+        r = _run({f"{COMP}/toggle/spec.md": SPEC, f"{COMP}/toggle/toggle.test.tsx": test}, tmp_path)
+        assert r.findings == []
+
+    def test_missing_state_warns_without_blocking(self, tmp_path: Path) -> None:
+        test = 'it("off and on only", () => {})\n'
+        r = _run({f"{COMP}/toggle/spec.md": SPEC, f"{COMP}/toggle/toggle.test.tsx": test}, tmp_path)
+        # `disabled` is uncovered → a warning, but warnings do not fail the report.
+        assert r.passed
+        assert any("disabled" in f.message for f in r.findings)
+        assert all(f.severity == "warning" for f in r.findings)
+
+    def test_data_attribute_counts_as_coverage(self, tmp_path: Path) -> None:
+        e2e = 'await expect(el).toHaveAttribute("data-disabled")\n// off on\n'
+        files = {f"{COMP}/toggle/spec.md": SPEC, f"{COMP}/toggle/toggle.e2e.spec.ts": e2e}
+        r = _run(files, tmp_path)
+        assert all("disabled" not in f.message for f in r.findings)
