@@ -31,6 +31,8 @@
 
 export type { ButtonProps, ButtonSize, ButtonVariant } from "./components/button/button"
 export { Button } from "./components/button/button"
+export type { Size } from "./sizing"
+export { SIZE_SCALE } from "./sizing"
 
 /**
  * Placeholder package handle. Replaced by the public component exports

@@ -62,6 +62,7 @@ ALLOW_GLOBS = [
     'packages/@liquidify/tokens/src/transforms/**',
     'apps/playground/**',
     '**/__fixtures__/**',
+    '**/story-kit/**',
     '*.test.tsx',
     '*.test.ts',
     '*.stories.tsx',
