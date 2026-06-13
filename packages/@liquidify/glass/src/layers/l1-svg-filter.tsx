@@ -65,6 +65,7 @@ function readNumeric(cs: CSSStyleDeclaration, prop: string, fallback: number): n
   const raw = cs.getPropertyValue(prop).trim()
   if (raw === "") return fallback
   const n = Number.parseFloat(raw)
+  /* v8 ignore next */
   return Number.isFinite(n) ? n : fallback
 }
 

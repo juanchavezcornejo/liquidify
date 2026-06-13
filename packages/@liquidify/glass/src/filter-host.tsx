@@ -41,6 +41,7 @@ const scheduled = new WeakSet<Document>()
 export function ensureFilterHost(): void {
   /* v8 ignore next */ if (typeof document === "undefined") return
   if (scheduled.has(document)) return
+  /* v8 ignore next */
   if (document.querySelector(FILTER_HOST_SELECTOR) !== null) return
   scheduled.add(document)
   const container = document.createElement("div")

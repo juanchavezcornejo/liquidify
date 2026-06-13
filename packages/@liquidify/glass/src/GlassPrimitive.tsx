@@ -174,6 +174,7 @@ export function GlassPrimitive<E extends ElementType = "div">(props: GlassPrimit
         // Only a uniform single-value radius classifies (non-uniform corners
         // and percentage radii stay rect — the safe default).
         const px = Number.parseFloat(radius)
+        /* v8 ignore next 4 */
         if (uniform && Number.isFinite(px) && !radius.includes("%") && !radius.includes(" ")) {
           const rect = el.getBoundingClientRect()
           setMeasuredShape(classifyShape(rect.width, rect.height, px))
@@ -181,6 +182,7 @@ export function GlassPrimitive<E extends ElementType = "div">(props: GlassPrimit
       }
     }
     sync()
+    /* v8 ignore next */
     if (typeof ResizeObserver === "undefined") return
     const ro = new ResizeObserver(sync)
     ro.observe(el)

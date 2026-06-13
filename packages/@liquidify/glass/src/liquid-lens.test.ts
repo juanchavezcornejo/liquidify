@@ -185,6 +185,10 @@ describe("createLiquidLens", () => {
     })
     lens.grab()
     expect(progressOf(el)).toBe(1)
+    // release() in idle mode must snap progress to 0 immediately (no frames).
+    lens.release()
+    expect(progressOf(el)).toBe(0)
+    expect(pending()).toBe(0)
     lens.moveTo(150)
     expect(xOf(el)).toBe(150)
     expect(pending()).toBe(0)

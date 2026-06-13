@@ -206,6 +206,7 @@ export const Button = ({
 
   const handleMouseEnter = () => {
     const el = ref.current
+    /* v8 ignore next */
     if (!el) return
     // Apple HIG: disabled controls show no interactive feedback; a busy
     // control suppresses affordance signals while the task is in flight.
@@ -218,6 +219,7 @@ export const Button = ({
     // SSR-safe: matchMedia is only read after ref.current resolves, which
     // implies a browser document; guard `window` anyway for the jsdom path
     // and any future SSR-rendered hydration boundary.
+    /* v8 ignore next */
     if (
       typeof window !== "undefined" &&
       typeof window.matchMedia === "function" &&

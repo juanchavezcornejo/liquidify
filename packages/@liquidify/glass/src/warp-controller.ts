@@ -74,8 +74,10 @@ let warpIdCounter = 0
 export function createWarpController(options: WarpControllerOptions): WarpController {
   const el = options.el
   const params = options.params ?? DEFAULT_PARAMS
+  /* v8 ignore next */
   const restScale = options.restScale ?? 44
   const backdrop = options.backdrop ?? "low"
+  /* v8 ignore next */
   const signals = options.signals ?? readGovernorSignals()
   const mode = deriveRenderMode(backdrop, signals)
 

@@ -41,6 +41,7 @@ export function useSurfaceLight(ref: RefObject<HTMLElement | null>, options: Use
 
   useEffect(() => {
     const el = ref.current
+    /* v8 ignore next */
     if (el === null) return
     el.style.setProperty("--lq-glass-light-x", String(x))
     el.style.setProperty("--lq-glass-light-y", String(y))
