@@ -121,6 +121,141 @@ def _jsx_element_name(open_node, src: bytes) -> str | None:
     return None
 
 
+def _interfaces_in(path: Path) -> tuple[dict[str, dict[str, str]], dict[str, list[str]]]:
+    """Parse *path* → (interface name → own prop names, interface → bases).
+
+    A lightweight pass used by the heritage resolver to read a *base* module's
+    interfaces without building the full :class:`ComponentFacts` for it.
+    """
+    props: dict[str, dict[str, str]] = {}
+    graph: dict[str, list[str]] = {}
+    tree = parse(path)
+    src = path.read_bytes()
+    for n in _walk(tree.root_node):
+        if n.type != "interface_declaration":
+            continue
+        name = next(
+            (node_text(c, src) for c in n.children if c.type == "type_identifier"),
+            None,
+        )
+        if not name:
+            continue
+        members: dict[str, str] = {}
+        for sig in _walk(n):
+            if sig.type != "property_signature":
+                continue
+            pid = next(
+                (node_text(c, src) for c in sig.children if c.type == "property_identifier"),
+                None,
+            )
+            if pid:
+                members[pid] = node_text(sig, src).replace("\n", " ")
+        bases: list[str] = []
+        for c in n.children:
+            if c.type == "extends_type_clause":
+                for ident in c.children:
+                    if ident.type in ("type_identifier", "identifier"):
+                        bases.append(node_text(ident, src))
+        props[name] = members
+        graph[name] = bases
+    return props, graph
+
+
+def _import_sources(path: Path) -> dict[str, str]:
+    """Map each imported (or aliased) type name → its module specifier.
+
+    Covers ``import { A, B } from "./x"`` and ``import type { A } from "./x"``.
+    For ``import { A as B }`` the local alias ``B`` is the key.
+    """
+    out: dict[str, str] = {}
+    tree = parse(path)
+    src = path.read_bytes()
+    for n in _walk(tree.root_node):
+        if n.type != "import_statement":
+            continue
+        source = next(
+            (_unquote(node_text(c, src)) for c in n.children if c.type == "string"),
+            None,
+        )
+        if not source:
+            continue
+        for spec in _walk(n):
+            if spec.type != "import_specifier":
+                continue
+            ids = [node_text(c, src) for c in spec.children if c.type == "identifier"]
+            if ids:
+                out[ids[-1]] = source
+    return out
+
+
+def _resolve_relative(importer: Path, specifier: str) -> Path | None:
+    """Resolve a *relative* import specifier to a ``.ts``/``.tsx`` file on disk.
+
+    Bare specifiers (other packages: ``@liquidify/glass``, ``react``) return
+    ``None`` — heritage from another package is treated as terminal.
+    """
+    if not specifier.startswith("."):
+        return None
+    base = (importer.parent / specifier).resolve()
+    for cand in (
+        base,
+        base.with_suffix(".ts"),
+        base.with_suffix(".tsx"),
+        base / "index.ts",
+        base / "index.tsx",
+    ):
+        if cand.suffix in (".ts", ".tsx") and cand.exists():
+            return cand
+    return None
+
+
+def effective_props(path: Path, root: str, facts: ComponentFacts | None = None) -> set[str]:
+    """Set of *root*'s effective prop names: own + inherited.
+
+    Heritage is resolved across same-file ``extends`` and a *single* relative
+    import hop — a base interface imported from a sibling module in the same
+    package is parsed and merged in (with its own same-file ancestors). A base
+    imported from another package (bare specifier) is terminal.
+    """
+    _ = facts  # facts is accepted for call-site symmetry; we re-read heritage
+    # Build the same-file interface map + extends graph (ComponentFacts does not
+    # retain heritage edges, so a dedicated pass reads them here).
+    file_props, file_graph = _interfaces_in(path)
+    imports = _import_sources(path)
+
+    out: set[str] = set()
+    seen: set[str] = set()
+    stack = [root]
+    while stack:
+        iface = stack.pop()
+        if iface in seen:
+            continue
+        seen.add(iface)
+
+        if iface in file_props:
+            out.update(file_props[iface].keys())
+            stack.extend(file_graph.get(iface, []))
+            continue
+
+        target = _resolve_relative(path, imports.get(iface, "")) if iface in imports else None
+        if target is None:
+            continue
+        try:
+            base_props, base_graph = _interfaces_in(target)
+        except Exception:  # pragma: no cover - parse guard
+            continue
+        inner = [iface]
+        inner_seen: set[str] = set()
+        while inner:
+            bi = inner.pop()
+            if bi in inner_seen:
+                continue
+            inner_seen.add(bi)
+            out.update(base_props.get(bi, {}).keys())
+            inner.extend(base_graph.get(bi, []))
+    return out
+
+
 def extract(path: Path) -> ComponentFacts:
     """Parse *path* once and return its :class:`ComponentFacts`."""
     facts = ComponentFacts()

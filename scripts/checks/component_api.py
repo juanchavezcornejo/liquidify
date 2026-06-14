@@ -10,7 +10,7 @@ Scope: component implementation files
 """
 
 from scripts.checks._base import Checker
-from scripts.checks._component_ast import extract, is_impl, pascalize
+from scripts.checks._component_ast import effective_props, extract, is_impl, pascalize
 from scripts.lib.report import CheckReport
 
 
@@ -54,7 +54,12 @@ class ComponentApi(Checker):
                     severity="error",
                 )
 
-            props = facts.props.get(props_name, {})
+            # `ref` may be declared directly on `<Name>Props` or inherited from
+            # a shared base (e.g. `LiquidComponentProps`) — resolve heritage
+            # across same-file `extends` + one relative import hop so the shared
+            # base satisfies ref forwarding the same way it does the surface
+            # props in `shared_props_base`.
+            props = effective_props(path, props_name, facts) if props_name in facts.props else set()
             if not facts.has_forward_ref and "ref" not in props:
                 report.add(
                     self.name,

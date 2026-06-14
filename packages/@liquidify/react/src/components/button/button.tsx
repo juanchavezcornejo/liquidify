@@ -16,57 +16,49 @@
  * <Button variant="primary" size="regular" onClick={handleSave}>Save changes</Button>
  * ```
  */
-import { type GlassMaterial, type GlassPerf, useGlass } from "@liquidify/glass"
-import { type MouseEvent, type ReactElement, type ReactNode, type Ref, useRef } from "react"
+import { useGlass } from "@liquidify/glass"
+import { type MouseEvent, type ReactElement, type ReactNode, useRef } from "react"
+import type { LiquidComponentProps, LiquidTint } from "../../liquid-component-props"
 import { Slot } from "../../slot"
 import "../../styles.css"
 
 export type { GlassMaterial, GlassPerf } from "@liquidify/glass"
+export type { LiquidComponentProps, LiquidTint } from "../../liquid-component-props"
 
 /** All supported button variants. */
 export type ButtonVariant = "primary" | "secondary" | "tinted" | "destructive" | "plain"
 
-/** All supported button sizes. */
+/** The subset of the canonical size scale Button implements (ADR-0018). */
 export type ButtonSize = "small" | "regular" | "large"
 
 /**
  * Props for the {@link Button} component.
  *
+ * Extends {@link LiquidComponentProps} — the shared glass-control base — so the
+ * surface (`className`), Slot composition (`asChild`), the forwarded `ref`, the
+ * system-accent `tint`, and the engine chain (`material` / `perf`) are common
+ * to every control. Button adds its own behaviour (`onClick`, `disabled`,
+ * `loading`), the `variant` axis, and narrows `size` to the three sizes it ships.
+ *
  * @remarks
  * By default the Button renders a native `<button type="button">`. With
- * {@link ButtonProps.asChild} it merges its glass surface onto the single
- * element child instead (D4 / Slot composition), so a Button can become a
+ * {@link LiquidComponentProps.asChild} it merges its glass surface onto the
+ * single element child instead (D4 / Slot composition), so a Button can become a
  * link or wrap another library's element while keeping the glass look.
+ *
+ * `tint` is **orthogonal to `variant`**: any variant can carry any system
+ * accent (the reference recordings confirm the tint axis on every control).
+ * `variant` chooses the surface treatment; `tint` recolours the accent it draws.
  */
-export interface ButtonProps {
+export interface ButtonProps extends LiquidComponentProps {
   /**
    * The visible label and accessible name for the button. Required.
    * Single line; icon slots are planned for IconButton (separate component).
    *
-   * When {@link ButtonProps.asChild} is set, this must be the single element
-   * to merge the glass surface onto (e.g. an `<a>`), not a text node.
+   * When {@link LiquidComponentProps.asChild} is set, this must be the single
+   * element to merge the glass surface onto (e.g. an `<a>`), not a text node.
    */
   readonly children: ReactNode
-
-  /**
-   * Radix-style Slot composition (D4, §06). When `true`, the Button does
-   * not render its own `<button>`; instead it merges its glass surface props
-   * (class, `data-glass-*`, handlers, ref) onto the single element child.
-   * Use it to render the action as a link or onto another component's root.
-   *
-   * The consumer owns the element semantics in this mode — Button does not
-   * stamp `type="button"`, `disabled`, or the loading spinner, since the
-   * child may not be a `<button>`.
-   *
-   * @defaultValue `false`
-   */
-  readonly asChild?: boolean
-
-  /**
-   * Forwarded ref to the rendered element — the native `<button>`, or the
-   * merged child element when {@link ButtonProps.asChild} is set.
-   */
-  readonly ref?: Ref<HTMLElement>
 
   /**
    * Visual variant of the button surface. Controls which `--lq-color-action-*`
@@ -77,14 +69,26 @@ export interface ButtonProps {
   readonly variant?: ButtonVariant
 
   /**
-   * Size of the button. Resolved to geometry via `data-size` attribute selectors
-   * in `styles.css`, which compose min-height and padding from the shared
-   * `--lq-space-*` scale and the label from `--lq-font-size-*` (see
-   * `docs/components/button/token-vocabulary.md`).
+   * Size of the button — the `small · regular · large` subset of the canonical
+   * {@link LiquidComponentProps.size | size scale}. Resolved to geometry via
+   * `data-size` attribute selectors in `styles.css`, which compose min-height
+   * and padding from the shared `--lq-space-*` scale and the label from
+   * `--lq-font-size-*` (see `docs/components/button/token-vocabulary.md`).
    *
    * @defaultValue `"regular"`
    */
   readonly size?: ButtonSize
+
+  /**
+   * System-accent of the button (the SwiftUI `.tint(_:)` analogue), drawn from
+   * the shared {@link LiquidTint} palette and applied via the `data-tint`
+   * attribute selector in CSS. Distinct from {@link ButtonProps.variant}: a
+   * `tinted` or `plain` button recolours its accent from this without changing
+   * variant.
+   *
+   * @defaultValue `"accent"` — the platform system accent
+   */
+  readonly tint?: LiquidTint
 
   /**
    * When `true`, sets the native `disabled` attribute on the `<button>` element.
@@ -106,33 +110,6 @@ export interface ButtonProps {
    * `true`; consumers do not need to guard against those states themselves.
    */
   readonly onClick?: (event: MouseEvent<HTMLButtonElement>) => void
-
-  /**
-   * Optional additional CSS class name merged into the glass surface class.
-   * Use this to apply component-level CSS overrides via `--lq-*` custom
-   * properties as described in ADR-0004.
-   */
-  readonly className?: string
-
-  /**
-   * Material of the glass surface — `frosted · regular · clear` (§06).
-   * Forwarded to {@link useGlass}, which resolves the chain
-   * `prop ?? <Material default> ?? "regular"`, so a bare Button inherits the
-   * enclosing provider default.
-   *
-   * @defaultValue enclosing `<Material default>`, else `"regular"`
-   */
-  readonly material?: GlassMaterial
-
-  /**
-   * Perf budget of the glass surface (ADR-0006/0007). Forwarded to
-   * {@link useGlass} as `data-glass-perf`; `"high"` opts this surface into the
-   * edge-lensing filter. When omitted, derives from the enclosing
-   * `<Backdrop type>` (§04) — the same chain a `GlassPrimitive` follows.
-   *
-   * @defaultValue derived from `<Backdrop type>`, else `"low"`
-   */
-  readonly perf?: GlassPerf
 }
 
 /**
@@ -167,6 +144,7 @@ export const Button = ({
   children,
   variant = "primary",
   size = "regular",
+  tint = "accent",
   disabled = false,
   loading = false,
   onClick,
@@ -206,7 +184,7 @@ export const Button = ({
 
   const handleMouseEnter = () => {
     const el = ref.current
-    /* v8 ignore next */
+    /* v8 ignore next -- ref is always attached before a mouseenter can fire in the DOM; the null guard is unreachable under test */
     if (!el) return
     // Apple HIG: disabled controls show no interactive feedback; a busy
     // control suppresses affordance signals while the task is in flight.
@@ -219,7 +197,7 @@ export const Button = ({
     // SSR-safe: matchMedia is only read after ref.current resolves, which
     // implies a browser document; guard `window` anyway for the jsdom path
     // and any future SSR-rendered hydration boundary.
-    /* v8 ignore next */
+    /* v8 ignore next -- the window/matchMedia existence guards never fail under jsdom or a browser; only the reduce-match branch is exercised */
     if (
       typeof window !== "undefined" &&
       typeof window.matchMedia === "function" &&
@@ -256,6 +234,7 @@ export const Button = ({
         ref={setRef}
         data-variant={variant}
         data-size={size}
+        data-tint={tint}
         aria-busy={loading || undefined}
         onClick={handleClick}
         onMouseEnter={handleMouseEnter}
@@ -277,6 +256,7 @@ export const Button = ({
       type="button"
       data-variant={variant}
       data-size={size}
+      data-tint={tint}
       disabled={disabled}
       aria-busy={loading || undefined}
       onClick={handleClick}
