@@ -4,19 +4,23 @@ import { describe, expect, it } from "vitest"
 import { GLASS_MATERIALS } from "./layers"
 
 /**
- * Material a11y scale + automatic fallbacks (§24.5, D6, ADR-0012).
+ * Material scale + a11y policy (§24.5, D6, ADR-0012 → ADR-0021).
  *
- * The scale is `frosted · regular · clear`; the authored value is demoted
- * automatically — never by the component — under the accessibility media
- * queries. The contract is asserted against the shipped CSS text because the
- * cascade *is* the implementation: jsdom applies no media queries, so the
- * stylesheet source is the deterministic surface.
+ * The scale is `frosted · regular · clear`. Accessibility is **colour-only**
+ * (ADR-0021, supersedes the ADR-0012 demotion): neither
+ * `prefers-reduced-transparency` nor `prefers-contrast` may change the material
+ * tier, blur, or warp — they remap colour tokens to their increased-contrast
+ * (-ic) siblings and nothing else. The contract is asserted against the shipped
+ * CSS text because the cascade *is* the implementation: jsdom applies no media
+ * queries, so the stylesheet source is the deterministic surface.
  */
 const glassCss = readFileSync(join(import.meta.dirname, "glass.css"), "utf8")
 const materialCss = readFileSync(
   join(import.meta.dirname, "layers", "generated", "material-tokens.generated.css"),
   "utf8",
 )
+
+const ENGINE_DECLS = ["backdrop-filter", "filter:", "box-shadow", "transform", "url(", "blur("]
 
 describe("material scale (D6, ADR-0012)", () => {
   it("is exactly frosted · regular · clear", () => {
@@ -40,27 +44,39 @@ describe("material scale (D6, ADR-0012)", () => {
   })
 })
 
-describe("automatic a11y fallbacks (§24.5)", () => {
-  it("reduced-transparency / more-contrast demote every surface to frosted", () => {
-    // The demotion block must be emitted AFTER the per-material blocks: equal
-    // specificity means source order decides, so frosted wins at touch-time.
-    const demotion = materialCss.match(/@media[^{]*prefers-reduced-transparency[^{]*\{[\s\S]*?\n\}/)?.[0]
-    expect(demotion, "demotion media block missing").toBeTruthy()
-    expect(demotion).toContain("prefers-contrast: more")
-    expect(demotion).toContain("--lq-glass-material-blur")
-    expect(demotion).toContain("--lq-glass-fill-0")
-    const lastMaterialBlock = materialCss.lastIndexOf("[data-glass-material=")
-    expect(materialCss.indexOf("prefers-reduced-transparency")).toBeGreaterThan(lastMaterialBlock)
+describe("a11y is colour-only — no engine demotion (ADR-0021)", () => {
+  it("generated material CSS has no reduced-transparency / contrast demotion", () => {
+    // The material tier never changes for an a11y preference any more.
+    expect(materialCss).not.toContain("prefers-reduced-transparency")
+    expect(materialCss).not.toContain("prefers-contrast")
   })
 
-  it("reduced-transparency keeps the frost blur but drops the refraction warp", () => {
-    // No url() lens under reduced transparency; the surface keeps a plain
-    // blur over the opaque fill so the frosted demotion still reads as an
-    // intentional material, not a dead grey box.
-    const block = glassCss.match(/@media[^{]*prefers-reduced-transparency[^{]*\{[\s\S]*?\n\}/)?.[0] ?? ""
-    expect(block, "glass.css reduced-transparency block missing").not.toBe("")
-    expect(block).toMatch(/backdrop-filter\s*:[^;]*blur\(/)
-    expect(block).not.toContain("url(")
+  it("glass.css never demotes the material — reduced-transparency has no rule", () => {
+    // Reduced transparency is a transparency signal, not a colour one: it must
+    // not touch the engine, so there is no @media rule for it at all. (An
+    // explanatory comment may still name it — match the rule, not the string.)
+    expect(glassCss).not.toMatch(/@media[^{]*prefers-reduced-transparency/)
+  })
+
+  it("the prefers-contrast block remaps colour tokens only (no engine props)", () => {
+    const block = glassCss.match(/@media[^{]*prefers-contrast[\s\S]*?\n\}/)?.[0] ?? ""
+    expect(block, "prefers-contrast block missing").not.toBe("")
+    for (const decl of ENGINE_DECLS) {
+      expect(block, `prefers-contrast block must not set ${decl}`).not.toContain(decl)
+    }
+    expect(block).toContain("--lq-color-accent: var(--lq-color-accent-ic)")
+    expect(block).toContain("--lq-color-label-primary-light: var(--lq-color-label-primary-ic-light)")
+  })
+
+  it("the app-forced data-glass-contrast block is colour-only and spares the glass tint", () => {
+    const block = glassCss.match(/\[data-glass-contrast="on"\]\s*\{[\s\S]*?\n\}/)?.[0] ?? ""
+    expect(block, "data-glass-contrast block missing").not.toBe("")
+    for (const decl of ENGINE_DECLS) {
+      expect(block, `forced-contrast block must not set ${decl}`).not.toContain(decl)
+    }
+    expect(block).toContain("--lq-color-label-primary-light: var(--lq-color-label-primary-ic-light)")
+    // glass-tint* is never remapped, so the material is provably untouched.
+    expect(block).not.toContain("--lq-color-glass-tint")
   })
 
   it("forced-colors strips the material to the system palette (solid floor)", () => {

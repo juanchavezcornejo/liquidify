@@ -122,12 +122,14 @@ describe("<IncreaseContrast> provider (LQ-532)", () => {
     expect(result.current.props["data-glass-material"]).toBe("regular")
   })
 
-  it("level=on forces the frosted material and stamps data-glass-contrast (beats explicit material)", () => {
+  it("level=on stamps data-glass-contrast but leaves the material untouched (colour-only, ADR-0021)", () => {
     const wrapper = ({ children }: { children: ReactNode }) =>
       createElement(IncreaseContrast, { level: "on" }, children)
     const { result } = renderHook(() => useGlass({ material: "clear" }), { wrapper })
     expect(result.current.props["data-glass-contrast"]).toBe("on")
-    expect(result.current.props["data-glass-material"]).toBe("frosted")
+    // Increased contrast no longer forces frosted — the explicit material wins;
+    // contrast only remaps colour tokens (in glass.css), never the engine.
+    expect(result.current.props["data-glass-material"]).toBe("clear")
   })
 
   it("an explicit contrast prop beats the provider", () => {

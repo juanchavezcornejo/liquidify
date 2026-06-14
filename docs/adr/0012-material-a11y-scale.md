@@ -4,6 +4,10 @@
 - **Date:** 2026-06-11
 - **Supersedes:** the era-one `regular · interactive · clear` engine scale and the §06
   `regular · thick · chrome` scale.
+- **Superseded in part by:** [ADR-0021] (LQ-534) — the `prefers-contrast` /
+  `prefers-reduced-transparency` **material demotion** below is withdrawn:
+  accessibility is colour-only and never changes the material, blur, or warp.
+  The `forced-colors` and no-`backdrop-filter` solid floors remain in force.
 - **Relates to:** [LQ-511] · §24 D6
 
 ## Context
@@ -33,7 +37,7 @@ opts in:
 
 | Condition | Effective material |
 | --- | --- |
-| `prefers-reduced-transparency` / `prefers-contrast: more` | demote to `frosted` |
+| ~~`prefers-reduced-transparency` / `prefers-contrast: more`~~ → demote to `frosted` | **withdrawn — see [ADR-0021]; a11y is colour-only** |
 | `forced-colors: active` | plain **solid** surface (system palette) |
 | no `backdrop-filter` support | plain **solid** surface |
 | `prefers-reduced-motion` | freeze any animation to the static frame |

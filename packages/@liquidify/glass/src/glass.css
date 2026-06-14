@@ -225,26 +225,72 @@
   overflow: hidden;
 }
 
-/* Reduce Transparency / more contrast (§24.5, ADR-0012): every surface is
-   demoted to the frosted tier. The generated material CSS swaps the blur/fill
-   tokens to frosted's values; here the refraction url() is dropped (the warp
-   is a transparency effect) while the plain blur stays, so the demotion reads
-   as an intentional heavy frost rather than a dead box. */
-@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  .lq-glass {
-    backdrop-filter: blur(var(--lq-glass-blur, var(--lq-glass-material-blur)));
-    -webkit-backdrop-filter: blur(var(--lq-glass-blur, var(--lq-glass-material-blur)));
+/* Increased contrast = COLOUR ONLY (LQ-534, ADR-0021). Accessibility NEVER
+   alters the glass engine: no change to blur, saturation, the refraction warp,
+   the specular, or the material tier. Both the OS preference
+   (`prefers-contrast: more`, the auto path) and an app-forced
+   `<IncreaseContrast level="on">` (which stamps data-glass-contrast="on" on the
+   surface) do exactly one thing — remap each base colour token to its
+   increased-contrast (-ic) sibling so every descendant resolves the
+   higher-contrast palette through the cascade. `prefers-reduced-transparency`
+   is intentionally NOT handled here: it is a transparency signal, not a colour
+   one, and must not demote the material (ADR-0021 supersedes ADR-0012 §a11y).
+   glass-tint* is deliberately NOT remapped (its -ic is identity anyway) so the
+   material is provably untouched. Token-only (var(--lq-color-*-ic)); the
+   ADR-0003 no-literal-colour guard holds. Guarded by `contrast_color_only`. */
+@media (prefers-contrast: more) {
+  :root {
+    --lq-color-bg-primary: var(--lq-color-bg-primary-ic);
+    --lq-color-bg-secondary: var(--lq-color-bg-secondary-ic);
+    --lq-color-bg-tertiary: var(--lq-color-bg-tertiary-ic);
+    --lq-color-fg-primary: var(--lq-color-fg-primary-ic);
+    --lq-color-fg-secondary: var(--lq-color-fg-secondary-ic);
+    --lq-color-label-primary-light: var(--lq-color-label-primary-ic-light);
+    --lq-color-label-primary-dark: var(--lq-color-label-primary-ic-dark);
+    --lq-color-label-secondary-light: var(--lq-color-label-secondary-ic-light);
+    --lq-color-label-secondary-dark: var(--lq-color-label-secondary-ic-dark);
+    --lq-color-accent: var(--lq-color-accent-ic);
+    --lq-color-separator: var(--lq-color-separator-ic);
+    --lq-color-contrast-floor: var(--lq-color-contrast-floor-ic);
+    --lq-color-action-primary: var(--lq-color-action-primary-ic);
+    --lq-color-action-secondary: var(--lq-color-action-secondary-ic);
+    --lq-color-action-tinted: var(--lq-color-action-tinted-ic);
+    --lq-color-action-destructive: var(--lq-color-action-destructive-ic);
+    --lq-color-action-plain: var(--lq-color-action-plain-ic);
+    --lq-color-on-action-primary: var(--lq-color-on-action-primary-ic);
+    --lq-color-on-action-secondary: var(--lq-color-on-action-secondary-ic);
+    --lq-color-on-action-tinted: var(--lq-color-on-action-tinted-ic);
+    --lq-color-on-action-destructive: var(--lq-color-on-action-destructive-ic);
+    --lq-color-on-action-plain: var(--lq-color-on-action-plain-ic);
   }
 }
 
-/* App-forced high contrast (LQ-532) — <IncreaseContrast level="on"> stamps
-   data-glass-contrast="on" and useGlass forces the surface to frosted. Like the
-   OS prefers-contrast fallback above, drop the refraction warp and keep the
-   heavy blur so the demotion reads as intentional frost. An opt-in subtree
-   override layered on the media query (which still governs level="auto"). */
-.lq-glass[data-glass-contrast="on"] {
-  backdrop-filter: blur(var(--lq-glass-blur, var(--lq-glass-material-blur)));
-  -webkit-backdrop-filter: blur(var(--lq-glass-blur, var(--lq-glass-material-blur)));
+/* App-forced high contrast (LQ-532/534) — same colour-only remap on the forced
+   subtree. data-glass-contrast="on" is stamped by useGlass on the surface; the
+   redefined custom properties cascade to its content. No engine declaration. */
+[data-glass-contrast="on"] {
+  --lq-color-bg-primary: var(--lq-color-bg-primary-ic);
+  --lq-color-bg-secondary: var(--lq-color-bg-secondary-ic);
+  --lq-color-bg-tertiary: var(--lq-color-bg-tertiary-ic);
+  --lq-color-fg-primary: var(--lq-color-fg-primary-ic);
+  --lq-color-fg-secondary: var(--lq-color-fg-secondary-ic);
+  --lq-color-label-primary-light: var(--lq-color-label-primary-ic-light);
+  --lq-color-label-primary-dark: var(--lq-color-label-primary-ic-dark);
+  --lq-color-label-secondary-light: var(--lq-color-label-secondary-ic-light);
+  --lq-color-label-secondary-dark: var(--lq-color-label-secondary-ic-dark);
+  --lq-color-accent: var(--lq-color-accent-ic);
+  --lq-color-separator: var(--lq-color-separator-ic);
+  --lq-color-contrast-floor: var(--lq-color-contrast-floor-ic);
+  --lq-color-action-primary: var(--lq-color-action-primary-ic);
+  --lq-color-action-secondary: var(--lq-color-action-secondary-ic);
+  --lq-color-action-tinted: var(--lq-color-action-tinted-ic);
+  --lq-color-action-destructive: var(--lq-color-action-destructive-ic);
+  --lq-color-action-plain: var(--lq-color-action-plain-ic);
+  --lq-color-on-action-primary: var(--lq-color-on-action-primary-ic);
+  --lq-color-on-action-secondary: var(--lq-color-on-action-secondary-ic);
+  --lq-color-on-action-tinted: var(--lq-color-on-action-tinted-ic);
+  --lq-color-on-action-destructive: var(--lq-color-on-action-destructive-ic);
+  --lq-color-on-action-plain: var(--lq-color-on-action-plain-ic);
 }
 
 /* Forced colors (high-contrast / Windows): strip the material entirely and
