@@ -1,6 +1,6 @@
 §10 
 ## The pipeline.
-The pipeline has nine steps, with two things the bible demands layered onto the spine: _hook touchpoints_ at every stage that matters, and a _cross-model adversarial review_ between visual review and PR. The pipeline below is the canonical contract for how a component goes from "we want a Switch" to "Switch v1.0 is on npm." Slash commands automate the steps; the human chooses where to interrupt. 
+The pipeline has nine steps, with two things the bible demands layered onto the spine: _hook touchpoints_ at every stage that matters, and a _cross-model adversarial review_ between visual review and PR. The pipeline below is the canonical contract for how a component goes from "we want a Switch" to "Switch is released on npm." Slash commands automate the steps; the human chooses where to interrupt. 
 ### End-to-end flow 
 | # | Step | Driver | Tier | Hook touchpoint | Exit criterion |
 | --- | --- | --- | --- | --- | --- |
@@ -17,7 +17,7 @@ The pipeline has nine steps, with two things the bible demands layered onto the 
 | 8 | Documentation · README + Vitepress page | doc-writer | Sonnet | — | Component README follows §07 template. Vitepress page passes link-check. See §13. |
 | 9 | PR + changeset · ship | Human + commit-style skill | — | PreToolUse · git push deny on protected branches | Changeset entry exists. PR description includes: spec link, ADR pointers, cost report, mutation-probe evidence, visual diff snapshot, adversarial-review summary. |
 
-> Pipeline guarantee · falsifiability — Every step has an exit criterion that is mechanically checkable. There is no step whose only exit is "looks good." When a regression slips through, the post-mortem traces backwards through this table; if the failure was undetectable by every step's exit criterion, the criterion is amended (an ADR captures why)— not the developer blamed. Bible · Vol I · Ch X · Falsifiable verification
+> Pipeline guarantee · falsifiability — Every step has an exit criterion that is mechanically checkable. There is no step whose only exit is "looks good." When a regression slips through, the post-mortem traces backwards through this table; if the failure was undetectable by every step's exit criterion, the criterion is revised (an ADR captures why)— not the developer blamed. Bible · Vol I · Ch X · Falsifiable verification
 ### Where the human chooses to interrupt 
 The pipeline is not a bullet train. The human is expected to interrupt at three canonical points: **after step 3** (spec is the contract — get it right), **after step 6** (implementation diff before visual review wastes Sonnet tokens if the architecture is wrong), and **after step 8** (docs are where we lie to ourselves about what we actually built). Other interrupt points are valid but these three are the ones with the highest signal-to-cost ratio. 
 ✗ Auto-running 1 → 9

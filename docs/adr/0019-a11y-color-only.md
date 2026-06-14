@@ -58,7 +58,7 @@ ADR-0010 are unchanged — those are mandatory OS/engine-support modes, not the
 - Deterministic guards: `contrast_color_only` rejects any engine declaration in
   a contrast rule; `ic-color.test` asserts every base token has an `-ic` sibling
   and that `glass-tint` / achromatics are identity.
-- Breaking change (v1, no back-compat): the material-token codegen no longer
+- Breaking change (no back-compat): the material-token codegen no longer
   emits the demotion `@media` block, and `glass.css` / `useGlass` / the provider
   tests change together.
 

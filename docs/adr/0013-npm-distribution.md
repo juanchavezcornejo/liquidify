@@ -15,7 +15,7 @@ install, how the bundle tree-shakes, and how RSC/SSR survives.
 ## Decision
 
 **Distribution is pure npm: install `@liquidify/react`, import components.** No CDN bundle,
-no copy-in source model, no framework-adapter packages at v1.
+no copy-in source model, no framework-adapter packages.
 
 - The monorepo ships four packages — `@liquidify/tokens`, `@liquidify/glass`,
   `@liquidify/motion`, `@liquidify/react` (§20). React is a thin binding over a
@@ -43,5 +43,5 @@ Enforced by `package_export_map` (pre-push) and `use_client_preserved` (pre-comm
 
 - **shadcn-style copy-in.** No central updates; enterprises lose the codemod/upgrade path
   that is part of the adoption bet (§04).
-- **Framework-adapter packages at v1.** Multiplies maintenance surface before the React
+- **Framework-adapter packages now.** Multiplies maintenance surface before the React
   story is proven; the §20 re-open trigger is unmet.

@@ -1,6 +1,6 @@
 # Button — semantic token vocabulary
 
-Authored: 2026-05-26 · Amended: 2026-05-27 · LQ-417, LQ-420
+Authored: 2026-05-26 · Revised: 2026-05-27 · LQ-417, LQ-420
 
 ## Context
 
@@ -37,7 +37,7 @@ is that record.
    `space`, `radius`, `font-size`, and `hit-target` scales — no button
    tokens.
 
-2. **`spec.md` amended** so `## Sizes` and `## Tokens` name only tokens the
+2. **`spec.md` revised** so `## Sizes` and `## Tokens` name only tokens the
    build emits. `spec.lock` re-signed against the new byte stream.
 
 3. **Component CSS lives in a shared package stylesheet.** Because the

@@ -66,7 +66,7 @@ override chain remains `prop > context > default`.
 through the existing `prop > context > default` chain; none renders a surface or
 stamps a surface-level attribute. `<Material>` additionally owns the shared SVG
 filter-host mount — auto-mounted by the first glass surface when no `<Material>`
-is present (§04). There is no `data-platform`: v1 ships a single platform —
+is present (§04). There is no `data-platform`: the engine ships a single platform —
 iOS — as the bare `:root` baseline (ADR-0012), so there is no document-root
 platform owner and no per-platform CSS scoping.
 

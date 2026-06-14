@@ -20,7 +20,7 @@ Definitions kept short. Every term either points to the canonical bible section 
 | pre-push (hook) | Third git-hook stage. Heavy checks before the branch leaves the developer's machine. Typecheck, full test suite, coverage floors, visual regression on changed components, branch-name format. Budget: < 90s. |
 | --strict (flag) | Optional flag to scripts/check.py. Exits on the first error rather than collecting; tight feedback loop for agents and CI. |
 | Three durable sources of truth | Code (what the library is and does), Notion (what work is happening), ADRs (why decisions were made). The project's operating principle: every fact belongs to exactly one of the three. |
-| Viewport matrix | The Tailwind-aligned set of viewport widths (sm/md/lg/xl/2xl + sub-sm). v1 ships a single platform (iOS), so the matrix is viewport-only — no platform axis. Declared per-component in spec § 7; enforced by viewport_matrix.py. §12.5. |
+| Viewport matrix | The Tailwind-aligned set of viewport widths (sm/md/lg/xl/2xl + sub-sm). The library ships a single platform (iOS), so the matrix is viewport-only — no platform axis. Declared per-component in spec § 7; enforced by viewport_matrix.py. §12.5. |
 
 ### Core vocabulary 
 Brief reminders of the project's core vocabulary. Full definitions live in their owning sections of the bible. 
@@ -44,7 +44,7 @@ Brief reminders of the project's core vocabulary. Full definitions live in their
 | Three layers | L1 SVG refraction · L2 backdrop blur/saturate · L3 tint/specular. CSS/SVG only, no L4. | §04 |
 | Glass engine | @liquidify/glass. The three-layer CSS/SVG renderer + `<Material>`/`<Backdrop>` + token resolution. | §04 |
 | Locked spec | A spec.md whose hash is recorded in spec_locked.json; immutable for the sprint. | §11 |
-| Platform variant | iOS only (v1). iPadOS / macOS token sources archived, not rendered (ADR-0014). | §05 |
+| Platform variant | iOS only. iPadOS / macOS token sources archived, not rendered (ADR-0014). | §05 |
 | Regression corpus | The tests/regression/RG-*.test.ts archive. One file per fixed bug, forever. | §12.7 |
 | Routing matrix | The Haiku/Sonnet/Opus assignment for each task class. 80/15/5 sustained target. | §09 |
 | Spec validate | spec_validate.py. Schema check on spec.md; runs at pre-commit. | §11, §15 |
