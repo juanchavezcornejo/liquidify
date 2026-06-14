@@ -69,12 +69,20 @@ const scoreCmd =
   `cd ${REPO} && .venv/bin/python scripts/tools/cleanup_score.py --json`
 
 async function readScore(phase) {
-  return agent(
-    `Run this exact command and return ONLY the parsed JSON object it prints:\n\n` +
-      `    ${scoreCmd}\n\n` +
-      `Do not edit anything. Return the JSON verbatim.`,
-    { label: 'score', phase, schema: SCORE_SCHEMA },
-  )
+  // The score agent occasionally dies on a transient API/socket error and
+  // agent() then returns null. Retry a few times before giving up — the
+  // command itself is deterministic and cheap.
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    const r = await agent(
+      `Run this exact command and return ONLY the parsed JSON object it prints:\n\n` +
+        `    ${scoreCmd}\n\n` +
+        `Do not edit anything. Return the JSON verbatim.`,
+      { label: attempt === 1 ? 'score' : `score-retry${attempt}`, phase, schema: SCORE_SCHEMA },
+    )
+    if (r) return r
+    log(`score read attempt ${attempt}/3 failed${attempt < 3 ? '; retrying' : '; giving up'}`)
+  }
+  return null
 }
 
 // Ordered tracks. First track with >=1 matching ERROR gap wins this tick.
@@ -166,6 +174,9 @@ function fileKey(gap) {
 
 phase('Score')
 const before = await readScore('Score')
+if (!before) {
+  return { done: false, error: 'score-agent-failed', note: 'transient; re-fire the loop' }
+}
 log(`score ${before.score}/100 (raw ${before.raw_score}); ${before.gaps.length} gaps`)
 if (before.passed || before.score >= 95) {
   return { done: true, score: before.score }
@@ -228,15 +239,22 @@ phase('Verify')
 const after = await readScore('Verify')
 const verdict = await agent(
   `cd ${REPO} && pnpm -w typecheck. Report whether typecheck regressed (true/false) and a one-line note. ` +
-    `Context: cleanup score moved ${before.score} → ${after.score}.`,
+    `Context: cleanup track ${track.name} just ran (score was ${before.score}).`,
   { label: 'verify', phase: 'Verify', schema: VERDICT_SCHEMA },
 )
-log(`score ${before.score} → ${after.score}; typecheck regressed=${verdict.regressed}`)
+if (!after) {
+  // Fix + commit already happened; only the re-score read failed. Report
+  // progress as unknown rather than crashing — next tick re-scores cleanly.
+  log(`re-score failed after ${track.name}; typecheck regressed=${verdict?.regressed}`)
+  return { done: false, track: track.name, before: before.score, after: null,
+           regressed: verdict?.regressed, note: 'verify re-score failed; re-fire' }
+}
+log(`score ${before.score} → ${after.score}; typecheck regressed=${verdict?.regressed}`)
 return {
   done: after.passed || after.score >= 95,
   track: track.name,
   before: before.score,
   after: after.score,
-  regressed: verdict.regressed,
+  regressed: verdict?.regressed,
   remaining: after.gaps.filter(g => g.severity === 'error').length,
 }
