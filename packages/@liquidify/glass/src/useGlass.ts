@@ -85,11 +85,12 @@ export interface UseGlassOptions {
    */
   readonly shape?: GlassShape
   /**
-   * App-forced high-contrast level (§24.5, LQ-532). Override chain:
+   * App-forced high-contrast level (§24.5, LQ-532/534). Override chain:
    * `prop ?? <IncreaseContrast level> ?? "auto"`. When the resolved level is
-   * `"on"`, the surface is forced to `frosted` and stamps
-   * `data-glass-contrast="on"`, which the `glass.css` cascade reads to drop
-   * the refraction warp (mirroring the OS `prefers-contrast: more` fallback).
+   * `"on"`, the surface stamps `data-glass-contrast="on"`, which the `glass.css`
+   * cascade reads to remap the colour tokens to their increased-contrast (-ic)
+   * siblings. Colour only — the material, blur, and refraction warp are
+   * untouched (ADR-0021: accessibility never alters the engine).
    */
   readonly contrast?: ContrastLevel
 }
@@ -121,10 +122,11 @@ export interface GlassSurfaceProps {
    */
   readonly "data-glass-shape": GlassShape
   /**
-   * App-forced high contrast (LQ-532). Present only when an enclosing
+   * App-forced high contrast (LQ-532/534). Present only when an enclosing
    * `<IncreaseContrast level="on">` (or a `contrast="on"` prop) forces the
-   * subtree; the `glass.css` `[data-glass-contrast="on"]` cascade then drops
-   * the refraction warp. Absent on the default (`auto`/`off`) path.
+   * subtree; the `glass.css` `[data-glass-contrast="on"]` cascade then remaps
+   * the colour tokens to their -ic siblings (colour only — no engine change).
+   * Absent on the default (`auto`/`off`) path.
    */
   readonly "data-glass-contrast"?: "on"
   /**
@@ -167,8 +169,11 @@ export function useGlass(options: UseGlassOptions = {}): UseGlassResult {
   const contrastContext = useIncreaseContrastContext()
   const contrast = options.contrast ?? contrastContext?.level ?? "auto"
   const forced = contrast === "on"
-  // Forced high contrast wins over an explicit material — accessibility first.
-  const material = forced ? "frosted" : (options.material ?? materialContext?.defaultMaterial ?? "regular")
+  // Increased contrast is colour-only (ADR-0021): it never forces a material or
+  // touches the engine. Material follows the normal prop ?? context ?? default
+  // chain; `forced` only stamps data-glass-contrast so glass.css can remap the
+  // colour tokens to their -ic siblings.
+  const material = options.material ?? materialContext?.defaultMaterial ?? "regular"
   const backdrop = backdropContext?.type ?? "low"
   const perf = options.perf ?? (backdrop === "high" ? "high" : "low")
   const shape = options.shape ?? "rect"

@@ -107,14 +107,19 @@ describe("glass.css ⇄ layer builder binding (ADR-0004)", () => {
     )
   })
 
-  it("app-forced high contrast drops the warp and keeps the frost (LQ-532)", () => {
-    // <IncreaseContrast level="on"> stamps data-glass-contrast="on"; the surface
-    // is forced to frosted (useGlass) and the refraction url() warp is dropped
-    // here while the plain blur stays — mirroring the prefers-contrast fallback.
-    const block = css.match(/\.lq-glass\[data-glass-contrast="on"\]\s*\{[^}]*\}/)?.[0] ?? ""
+  it("app-forced high contrast is colour-only — remaps tokens, no engine change (LQ-534)", () => {
+    // <IncreaseContrast level="on"> stamps data-glass-contrast="on"; the cascade
+    // remaps the colour tokens to their -ic siblings and touches NOTHING on the
+    // engine (no backdrop-filter/filter/blur/url/box-shadow). The material, blur
+    // and refraction warp are identical to the default path (ADR-0021).
+    const block = css.match(/\[data-glass-contrast="on"\]\s*\{[\s\S]*?\n\}/)?.[0] ?? ""
     expect(block, "forced-contrast block not found").not.toBe("")
-    expect(block).toMatch(/backdrop-filter\s*:\s*blur\(/)
-    expect(block).not.toContain("url(")
+    expect(block).toContain("--lq-color-accent: var(--lq-color-accent-ic)")
+    for (const decl of ["backdrop-filter", "filter:", "box-shadow", "transform", "url(", "blur("]) {
+      expect(block, `forced-contrast block must not set ${decl}`).not.toContain(decl)
+    }
+    // glass-tint is never remapped, so the glass material is provably untouched.
+    expect(block).not.toContain("--lq-color-glass-tint")
   })
 
   it("sets the default text colour to the theme-aware label token (LQ-533)", () => {

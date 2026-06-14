@@ -33,7 +33,8 @@ function readVars(platform: string): Map<string, string> | null {
   const css = readFileSync(cssPath, "utf8")
   const map = new Map<string, string>()
   for (const m of css.matchAll(/--lq-color-([a-z0-9-]+)\s*:\s*([^;]+);/g)) {
-    map.set(m[1], m[2].trim())
+    const [, name, value] = m
+    if (name && value) map.set(name, value.trim())
   }
   return map
 }

@@ -190,20 +190,11 @@ function renderCss(data) {
     }
   }
 
-  // A11y demotion (§24.5, D6/ADR-0012): under reduced transparency or a
-  // contrast preference EVERY authored material renders as frosted — the
-  // accessible tier. Emitted after the per-material blocks so equal
-  // specificity resolves to this block by source order.
-  const frosted = material['frosted'];
-  blocks.push(
-    `@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {\n` +
-      `  [data-glass-material] {\n` +
-      `    --lq-glass-material-blur: ${frosted.light.backdropBlur};\n` +
-      `    --lq-glass-fill-0: ${lightDark(frosted.light.fills[0], frosted.dark.fills[0])};\n` +
-      `    --lq-glass-fill-1: ${lightDark(frosted.light.fills[1], frosted.dark.fills[1])};\n` +
-      `  }\n` +
-      `}\n`,
-  );
+  // No a11y material demotion (ADR-0021, supersedes ADR-0012 §a11y): neither
+  // `prefers-reduced-transparency: reduce` nor `prefers-contrast: more` may
+  // change the material tier, blur, or fill. Accessibility is colour-only — the
+  // increased-contrast (-ic) token remap lives in glass.css and never touches
+  // these engine custom properties.
 
   // iOS vibrant palette at :root (single variant, ADR-0016).
   const { vibrant } = data['ios'];
