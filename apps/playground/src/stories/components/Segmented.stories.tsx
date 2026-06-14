@@ -23,7 +23,7 @@ function SegmentedPage(): ReactElement {
 }
 
 const meta = {
-  title: "Components/Segmented",
+  title: "Controls/Segmented",
   component: SegmentedPage,
   parameters: { layout: "fullscreen" },
 } satisfies Meta<typeof SegmentedPage>

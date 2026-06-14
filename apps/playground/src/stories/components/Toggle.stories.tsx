@@ -23,7 +23,7 @@ function TogglePage(): ReactElement {
 }
 
 const meta = {
-  title: "Components/Toggle",
+  title: "Controls/Toggle",
   component: TogglePage,
   parameters: { layout: "fullscreen" },
 } satisfies Meta<typeof TogglePage>

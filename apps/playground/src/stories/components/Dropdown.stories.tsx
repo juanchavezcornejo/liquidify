@@ -23,7 +23,7 @@ function DropdownPage(): ReactElement {
 }
 
 const meta = {
-  title: "Components/Dropdown",
+  title: "Controls/Dropdown",
   component: DropdownPage,
   parameters: { layout: "fullscreen" },
 } satisfies Meta<typeof DropdownPage>

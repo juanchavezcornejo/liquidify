@@ -23,7 +23,7 @@ function SliderPage(): ReactElement {
 }
 
 const meta = {
-  title: "Components/Slider",
+  title: "Controls/Slider",
   component: SliderPage,
   parameters: { layout: "fullscreen" },
 } satisfies Meta<typeof SliderPage>
