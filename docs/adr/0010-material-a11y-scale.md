@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-06-11
-- **Supersedes:** the era-one `regular · interactive · clear` engine scale and the §06
+- **Supersedes:** the earlier `regular · interactive · clear` engine scale and the §06
   `regular · thick · chrome` scale.
 - **Relates to:** [LQ-511] · §06 · [ADR-0019] (accessibility is colour-only)
 
@@ -54,7 +54,7 @@ and the `MaterialName` union.
 
 - One graded axis covers both clarity and the a11y obligation; the accessible tier is reached by
   default media queries, not author effort.
-- Breaking change (v1, no back-compat): `button.tsx`, the material tokens, `glass.css` selectors,
+- Breaking change (no back-compat): `button.tsx`, the material tokens, `glass.css` selectors,
   and the tests change together. A codemod maps `interactive`/`thick`/`chrome` → the nearest of
   the new three.
 

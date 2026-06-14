@@ -29,9 +29,9 @@ and was incapable of grading against the LQ-424 refraction lab.
    `packages/@liquidify/tokens/src/raw/ios/glass-engine.json`
    with four keys (`base-frequency`, `num-octaves`, `displacement-scale`,
    `edge-attenuation-radius`). Style Dictionary emits the
-   `--lq-glass-engine-*` CSS custom properties at a bare `:root`. (v1 ships a
-   single platform — ADR-0012; the macOS / iPadOS sources are archived on disk,
-   no longer emitted or read.)
+   `--lq-glass-engine-*` CSS custom properties at a bare `:root`. (The engine
+   ships a single platform — ADR-0012; the macOS / iPadOS sources are archived on
+   disk, no longer emitted or read.)
 
 2. **Six filter ids per host.** `<Material>` mounts six SVG filters keyed by
    material × perf:

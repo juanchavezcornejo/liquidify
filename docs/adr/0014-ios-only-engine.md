@@ -2,8 +2,8 @@
 
 - **Status:** Accepted
 - **Date:** 2026-06-12
-- **Supersedes:** bible §05 (iOS / iPadOS / macOS variant model). Re-amends ADR-0006
-  (per-platform engine numbers) and ADR-0007 (`data-platform` ownership).
+- **Supersedes:** bible §05 (iOS / iPadOS / macOS variant model), ADR-0006
+  (per-platform engine numbers), and ADR-0007 (`data-platform` ownership).
 - **Relates to:** [LQ-531] · §04
 
 ## Context
@@ -15,7 +15,7 @@ token sources, generated `:root[data-platform="…"]` CSS, a per-platform lookup
 type, a `getComputedStyle` read in `l1-svg-filter.tsx`, and a `MutationObserver` on
 `data-platform` that repainted refraction on a live platform swap (ADR-0006 §8, ADR-0007).
 
-For v1 the platform-variance surface is not worth its cost: it triples the engine's token
+The platform-variance surface is not worth its cost: it triples the engine's token
 matrix, the generated-CSS scoping, and the test matrix while the library's wedge (§04) is
 the iOS Liquid Glass look. There is no public platform prop, so the switch is pure internal
 weight.
@@ -23,7 +23,7 @@ weight.
 ## Decision
 
 **The engine supports a single platform — iOS. Platform-variant switching is removed; there
-is no `data-platform`.** v1, no back-compat.
+is no `data-platform`.** No back-compat.
 
 - The iOS engine + material values become the single `:root` baseline. The engine never reads
   `data-platform`; the `MutationObserver` on it is removed; `DEFAULT_ENGINE_TOKENS` is the iOS
@@ -53,6 +53,6 @@ PR as the removal.
 ## Rejected alternatives
 
 - **Keep the three variants behind `data-platform`.** Triples the engine/test surface for a
-  v1 whose identity is the iOS look; no public prop justified the weight.
+  library whose identity is the iOS look; no public prop justified the weight.
 - **Delete the macOS/iPadOS token files too.** Loses the authored values; reviving a variant
   would mean re-deriving them. Keeping the source is free.

@@ -29,7 +29,7 @@ Twenty ADRs are locked, contiguous from 0001. Each records why a non-obvious dec
 ADRs are small, declarative, and append-only. A new ADR is written when (a) a previously-locked decision is overridden — in which case the new ADR supersedes the old by name — or (b) a non-obvious decision needs a why-history that the code itself cannot carry. Template: 
 
 ```
-- Status: Accepted | Rejected | Superseded by ADR-MMMM
+- Status: Accepted | Rejected | replaced-by ADR-MMMM
 - Date: YYYY-MM-DD
 - Supersedes: ADR-LLLL | bible §NN | nothing
 - Relates to: [LQ-XXX, LQ-YYY]   

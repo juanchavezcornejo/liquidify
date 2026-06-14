@@ -6,7 +6,7 @@ The history of this document. New entries appear at the top. The latest entry is
 
 | Version | Class | Date | ADR | Summary |
 | --- | --- | --- | --- | --- |
-| v1.0.0 live | Initial | 2026-06-14 | 0001 – 0020 | Canonical bible, pristine v1. Twenty ADRs locked, contiguous from 0001. The glass engine is CSS/SVG-only — three layers, no capture, no WebGL (ADR-0009); the `material` scale is `frosted · regular · clear` (ADR-0010); the `<Theme>` · `<Material>` · `<Backdrop>` providers with universal `asChild` (ADR-0011); glass is obligatory with a solid a11y/perf floor (ADR-0012); pure npm distribution (ADR-0013); a single iOS platform baseline (ADR-0014); accessibility is colour-only (ADR-0019). Agent-agnostic Python git-hook enforcement (ADR-0001), coverage floors with a mandatory mutation probe (ADR-0002), and the rem-primary tokens-only CSS unit policy (ADR-0003) underpin the spec → tests → impl → docs pipeline and Notion LQ-XXX tracking. |
+| 1.0.0 live | Initial | 2026-06-14 | 0001 – 0020 | Canonical bible, first release. Twenty ADRs locked, contiguous from 0001. The glass engine is CSS/SVG-only — three layers, no capture, no WebGL (ADR-0009); the `material` scale is `frosted · regular · clear` (ADR-0010); the `<Theme>` · `<Material>` · `<Backdrop>` providers with universal `asChild` (ADR-0011); glass is obligatory with a solid a11y/perf floor (ADR-0012); pure npm distribution (ADR-0013); a single iOS platform baseline (ADR-0014); accessibility is colour-only (ADR-0019). Agent-agnostic Python git-hook enforcement (ADR-0001), coverage floors with a mandatory mutation probe (ADR-0002), and the rem-primary tokens-only CSS unit policy (ADR-0003) underpin the spec → tests → impl → docs pipeline and Notion LQ-XXX tracking. |
 
 ### Classes of amendment 
 | Class | Examples | Gate | Process |
@@ -19,7 +19,7 @@ The history of this document. New entries appear at the top. The latest entry is
 ### Protecting the agent prompt cache 
 Editorial and clarifying amendments are cheap; substantive and structural amendments invalidate the prompt cache for every project session. Two practical rules to contain that cost: 
   1. **Batch substantive amendments.** If three substantive items are accepted within a sprint, ship them in a single bible-bump rather than three sequential ones. The cache pays the miss tax once, not three times.
-  2. **Announce major bumps in`SessionStart`.** The session banner prints "Bible at vX.0 · last amended YYYY-MM-DD · key change: …" so that a developer never starts a session against a stale mental model.
+  2. **Announce major bumps in`SessionStart`.** The session banner prints "Bible at vX.0 · last amendment YYYY-MM-DD · key change: …" so that a developer never starts a session against a stale mental model.
 
 ### Review cadence 
   * **Every sprint retro** — read the open ADR-pending list (§19) aloud. Decide for each: still pending (with reason), now ready to accept, defer with documented reason.

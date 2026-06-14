@@ -7,7 +7,7 @@ New contributor, day one. The order matters — do not skip steps. The ritual is
   2. Read _this document_ end-to-end. Yes, all of it. The ritual takes ~ 90 minutes; it is the cheapest way to internalise the contract.
   3. Read the root `CLAUDE.md`. If anything in it surprises you, that is almost certainly a bug in the documentation — file an issue.
   4. Read three randomly selected files from `tests/regression/`. These are the institutional memory; they show you what shapes of failure this codebase actually has.
-  5. Read the last five accepted ADRs. Read the most recent two `superseded by` ADRs. The supersession chains are where the project's mind has changed; understanding why is the highest-density education available.
+  5. Read the last five accepted ADRs. Each records why a non-obvious decision was made; the why-history is the highest-density education available — understanding the constraints behind a decision is what keeps a new contributor from re-litigating it.
   6. Pair with an existing contributor on a single component end-to-end through the §10 pipeline. The pair, not the new person, types. Watching is the lesson.
   7. Take an unowned ticket from the next sprint. First PR goes through full review with two reviewers (normal future PRs are one-reviewer).
 

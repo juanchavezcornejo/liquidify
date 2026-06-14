@@ -26,7 +26,7 @@ The `@liquidify/glass` engine is **CSS + SVG only, and never captures the backdr
   snapshots the backdrop.
 - **No WebGL / GLSL / 3-D canvas**: no `getContext("webgl"|"experimental-webgl")`, no `*.glsl`,
   no `layers/l4/**`. L4, the cinematic-tier flag, the `detectCapabilities` WebGL probe, and the
-  `data-tier` vocabulary are deleted (v1, no back-compat).
+  `data-tier` vocabulary are deleted (no back-compat).
 - **Three layers**, all SSR-safe: L1 refraction (SVG `<filter>` displacement), L2 blur/saturate
   (CSS `backdrop-filter`), L3 tint/specular (CSS). The backdrop is live arbitrary
   DOM, never a texture. One shared SVG `<filter>` graph is mounted once per document.
