@@ -506,7 +506,13 @@ function Dropdown(): ReactElement {
         }}
       >
         <span>Options</span>
-        <span aria-hidden="true" style={{ color: "rgba(60,60,67,0.5)", fontSize: "13px" }}>
+        <span
+          aria-hidden="true"
+          style={{
+            color: "light-dark(var(--lq-color-label-secondary-light), var(--lq-color-label-secondary-dark))",
+            fontSize: "13px",
+          }}
+        >
           ▼
         </span>
       </button>

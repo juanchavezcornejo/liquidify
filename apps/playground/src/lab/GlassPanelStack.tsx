@@ -133,7 +133,9 @@ function Panel({ variant, resolved }: PanelProps): ReactElement {
         // literal lives in the playground app, outside ADR-0003 scope.
         "--lq-glass-fill-0": tintAccent,
         "--lq-glass-tint": tintAccent,
-        color: "#ffffff",
+        // White label on the vivid blue tint (both schemes) — the "label on a
+        // primary action surface" token, not a raw literal (theme_aware_color).
+        color: "var(--lq-color-on-action-primary)",
       } as CSSProperties)
     : { ...PANE_BASE, colorScheme: resolved.scheme, color: "light-dark(rgba(0,0,0,0.88), rgba(255,255,255,0.92))" }
   return (
