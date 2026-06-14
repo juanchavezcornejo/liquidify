@@ -9,11 +9,19 @@ props Button established by example:
     {@link useGlass} (ADR-0006/0007);
   - ``ref`` — the forwarded rendered element (ADR-0016).
 
-A component may declare them directly on ``<Name>Props`` or inherit them by
+A component may declare them directly on ``<Name>Props``, inherit them by
 ``extends``-ing a base interface declared in the same file (the
-``GlassSurfaceProps``-style shared base). Missing any one is an error: a
-consumer must be able to override the surface, scope its material/perf, and
-reach the element on *every* component without consulting per-component docs.
+``GlassSurfaceProps``-style shared base), or — the canonical path —
+``extends`` the shared ``LiquidComponentProps`` base imported from a sibling
+module in the same package (``src/liquid-component-props.ts``). Missing any one
+is an error: a consumer must be able to override the surface, scope its
+material/perf, and reach the element on *every* component without consulting
+per-component docs.
+
+Heritage is resolved across a *single* relative import hop: a base imported
+from another file in the package is parsed and its props merged in. A base
+imported from outside the package (a bare-specifier import we cannot resolve to
+a file) is still treated as terminal.
 
 This sits next to ``component_api`` (named exports, ref forwarding, the
 ``data-glass-*`` namespace ban): that checker asserts the *shape* of the
@@ -23,66 +31,12 @@ Scope: component implementation files
 ``packages/@liquidify/react/src/components/<name>/<name>.tsx``.
 """
 
-from pathlib import Path
-
 from scripts.checks._base import Checker
-from scripts.checks._component_ast import extract, is_impl, pascalize
+from scripts.checks._component_ast import effective_props, extract, is_impl, pascalize
 from scripts.lib.report import CheckReport
-from scripts.lib.ts_parse import node_text, parse
 
 # The shared base every component's props must expose (directly or inherited).
 SHARED_BASE_PROPS: tuple[str, ...] = ("className", "material", "perf", "ref")
-
-
-def _extends_graph(path: Path) -> dict[str, list[str]]:
-    """Map each interface name → the interface names it directly ``extends``.
-
-    Only same-file heritage is resolved; an interface extending an imported
-    base is treated as terminal (we cannot see its props from here, and the
-    component is expected to compose its base in-file).
-    """
-    graph: dict[str, list[str]] = {}
-    tree = parse(path)
-    src = path.read_bytes()
-    stack = [tree.root_node]
-    while stack:
-        n = stack.pop()
-        stack.extend(n.children)
-        if n.type != "interface_declaration":
-            continue
-        name = next(
-            (node_text(c, src) for c in n.children if c.type == "type_identifier"),
-            None,
-        )
-        if not name:
-            continue
-        bases: list[str] = []
-        for c in n.children:
-            if c.type == "extends_type_clause":
-                for ident in c.children:
-                    if ident.type in ("type_identifier", "identifier"):
-                        bases.append(node_text(ident, src))
-        graph[name] = bases
-    return graph
-
-
-def _effective_props(
-    root: str,
-    props_by_iface: dict[str, dict[str, str]],
-    graph: dict[str, list[str]],
-) -> set[str]:
-    """Union of *root*'s own props with every same-file ancestor's props."""
-    seen: set[str] = set()
-    out: set[str] = set()
-    stack = [root]
-    while stack:
-        iface = stack.pop()
-        if iface in seen:
-            continue
-        seen.add(iface)
-        out.update(props_by_iface.get(iface, {}).keys())
-        stack.extend(graph.get(iface, []))
-    return out
 
 
 class SharedPropsBase(Checker):
@@ -102,7 +56,6 @@ class SharedPropsBase(Checker):
 
             try:
                 facts = extract(path)
-                graph = _extends_graph(path)
             except Exception as e:  # pragma: no cover - parse guard
                 report.add(
                     self.name,
@@ -117,7 +70,7 @@ class SharedPropsBase(Checker):
             if props_name not in facts.props:
                 continue
 
-            present = _effective_props(props_name, facts.props, graph)
+            present = effective_props(path, props_name, facts)
             posix = path.as_posix()
             for prop in SHARED_BASE_PROPS:
                 if prop not in present:

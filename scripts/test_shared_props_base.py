@@ -98,6 +98,64 @@ def test_base_via_extends_passes(tmp_path):
     assert _run([p]) == []
 
 
+# The canonical path: extend the shared `LiquidComponentProps` base imported
+# from a sibling module in the same package. The checker resolves one relative
+# import hop and merges the imported base's props.
+def test_base_via_imported_relative_base_passes(tmp_path):
+    base = (
+        tmp_path
+        / "packages"
+        / "@liquidify"
+        / "react"
+        / "src"
+        / "liquid-component-props.ts"
+    )
+    base.parent.mkdir(parents=True, exist_ok=True)
+    base.write_text(
+        """
+import type { GlassMaterial, GlassPerf } from "@liquidify/glass"
+import type { Ref } from "react"
+
+export interface LiquidComponentProps {
+  readonly className?: string
+  readonly material?: GlassMaterial
+  readonly perf?: GlassPerf
+  readonly ref?: Ref<HTMLElement>
+}
+"""
+    )
+    body = """
+import type { ReactNode } from "react"
+import type { LiquidComponentProps } from "../../liquid-component-props"
+
+export interface WidgetProps extends LiquidComponentProps {
+  readonly children: ReactNode
+}
+
+export const Widget = (props: WidgetProps) => null
+"""
+    p = _impl(tmp_path, "widget", body)
+    assert _run([p]) == []
+
+
+# A base imported from another *package* (bare specifier) is terminal — its
+# props cannot be resolved to a file, so the surface props must be re-declared.
+def test_base_imported_from_other_package_is_terminal(tmp_path):
+    body = """
+import type { ReactNode } from "react"
+import type { GlassSurfaceProps } from "@liquidify/glass"
+
+export interface WidgetProps extends GlassSurfaceProps {
+  readonly children: ReactNode
+}
+
+export const Widget = (props: WidgetProps) => null
+"""
+    p = _impl(tmp_path, "widget", body)
+    findings = _run([p])
+    assert _missing_props(findings) == {"className", "material", "perf", "ref"}
+
+
 def _missing_props(findings) -> set[str]:
     """The base props each finding names as missing (one per finding)."""
     marker = "missing the shared base prop `"
