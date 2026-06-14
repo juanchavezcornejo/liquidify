@@ -31,6 +31,8 @@
 
 export type { ButtonProps, ButtonSize, ButtonVariant } from "./components/button/button"
 export { Button } from "./components/button/button"
+export type { SliderProps, SliderSize } from "./components/slider/slider"
+export { Slider } from "./components/slider/slider"
 export type { ToggleProps, ToggleSize } from "./components/toggle/toggle"
 export { Toggle } from "./components/toggle/toggle"
 export type { LiquidComponentProps, LiquidTint } from "./liquid-component-props"

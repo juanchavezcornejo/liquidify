@@ -474,3 +474,277 @@
     transform: translate(-50%, -50%);
   }
 }
+
+/* ======================================================================== */
+/* Slider (LQ-711) — the glass horizontal value selector.                   */
+/*                                                                          */
+/* The <div role="slider"> IS the track and the useGlass surface (clear, so */
+/* the fill is never frosted over). It holds three children: a neutral rail */
+/* (.lq-slider-rail, the maximum track), an accent fill (.lq-slider-fill,   */
+/* the minimum track, whose width reads --lq-lens-x), and one GlassPrimitive*/
+/* thumb (.lq-slider-thumb) wrapping an opaque white coat (.lq-slider-coat) */
+/* that fades as the engine's --lq-lens-progress rises, so the knob reveals */
+/* the glass magnifier mid-press.                                           */
+/*                                                                          */
+/* The lens binds to the TRACK (not the thumb — the Toggle divergence): the */
+/* inheriting --lq-lens-x drives the fill width AND the thumb transform from*/
+/* one smoothed source, so they can never desync. The fill is system blue   */
+/* by default (HIG slider fill) and follows the [data-tint] axis Toggle     */
+/* established. Geometry is composed from the shared --lq-space-* /          */
+/* --lq-radius-* scale keyed by [data-size]; all motion is pure CSS off      */
+/* --lq-lens-x / --lq-lens-progress (both written by the engine).           */
+/*                                                                          */
+/* Token-driven geometry (regular = the iOS standard slider):               */
+/*   --lq-slider-track-w / --lq-slider-track-h  track box (track-h = hit)    */
+/*   --lq-slider-rail-h                          rail / fill thickness       */
+/*   --lq-slider-thumb-w / --lq-slider-thumb-h   rest pill knob              */
+/*   --lq-slider-lens-w  / --lq-slider-lens-h    knob at full magnifier      */
+/* ======================================================================== */
+
+/* --- specificity (0,1,0): base --- */
+
+.lq-slider {
+  /*
+   * Regular (default) geometry; [data-size] overrides the box below. These are
+   * component-local custom properties (always defined on this rule), so the
+   * `var(--lq-slider-*, <token>)` fallbacks are static-analysis safety nets the
+   * token checker reads — they never resolve at runtime.
+   *
+   * Regular reads off the iOS reference: a ~220pt track at a 44pt hit height,
+   * a 4pt rail, a 34×22pt pill knob that grows to a 58×38pt magnifier on press.
+   */
+  --lq-slider-track-w: calc(var(--lq-space-64) * 3 + var(--lq-space-24));
+  --lq-slider-track-h: var(--lq-hit-target-touch);
+  --lq-slider-rail-h: var(--lq-space-4);
+  --lq-slider-thumb-w: calc(var(--lq-space-32) + var(--lq-space-2));
+  --lq-slider-thumb-h: calc(var(--lq-space-20) + var(--lq-space-2));
+  --lq-slider-lens-w: calc(var(--lq-space-56) + var(--lq-space-2));
+  --lq-slider-lens-h: calc(var(--lq-space-32) + var(--lq-space-4) + var(--lq-space-2));
+
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  box-sizing: border-box;
+  width: var(--lq-slider-track-w, var(--lq-space-64));
+  height: var(--lq-slider-track-h, var(--lq-hit-target-touch));
+  padding: 0;
+  border: none;
+  cursor: pointer;
+  touch-action: none;
+}
+
+/* The neutral maximum-track groove — a full-width translucent grey rail. */
+.lq-slider-rail {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 100%;
+  height: var(--lq-slider-rail-h, var(--lq-space-4));
+  border-radius: var(--lq-radius-pill);
+  /* iOS unfilled-track systemFill: a translucent neutral grey in both schemes
+     (the reference reads ≈#DFDFDF light / #3D3D3D dark). */
+  background-color: light-dark(var(--lq-color-separator), var(--lq-color-action-secondary));
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+/* The accent minimum-track fill — its width is driven directly by the smoothed
+   --lq-lens-x (the same source the thumb reads), so fill + thumb never desync.
+   Default accent = iOS system blue (HIG slider fill); [data-tint] recolours it. */
+.lq-slider-fill {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: var(--lq-lens-x, 0px);
+  height: var(--lq-slider-rail-h, var(--lq-space-4));
+  border-radius: var(--lq-radius-pill);
+  background-color: light-dark(
+    var(--lq-color-system-blue-default-light, var(--lq-color-accent)),
+    var(--lq-color-system-blue-default-dark, var(--lq-color-accent))
+  );
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+/* The glass thumb: a pill that grows from the rest knob to the magnifier on
+   press, travelling along the track as a compositor transform centred on the
+   engine's --lq-lens-x (the absolute thumb-centre px). The radius tracks half
+   the live height so the ends stay perfect semicircles at every scale. */
+.lq-slider-thumb {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: calc(
+    var(--lq-slider-thumb-w, var(--lq-space-32)) +
+    (var(--lq-slider-lens-w, var(--lq-space-56)) - var(--lq-slider-thumb-w, var(--lq-space-32))) *
+    var(--lq-lens-progress, 0)
+  );
+  height: calc(
+    var(--lq-slider-thumb-h, var(--lq-space-20)) +
+    (var(--lq-slider-lens-h, var(--lq-space-40)) - var(--lq-slider-thumb-h, var(--lq-space-20))) *
+    var(--lq-lens-progress, 0)
+  );
+  border-radius: var(--lq-radius-pill);
+  transform: translate(calc(var(--lq-lens-x, 0px) - 50%), -50%);
+}
+
+/* The opaque white rest coat: solid at rest, fading as the lens grows so the
+   glass magnifier refraction shows through mid-press. */
+.lq-slider-coat {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--lq-radius-pill);
+  background-color: var(--lq-color-bg-primary);
+  box-shadow: var(--lq-shadow-ambient-1);
+  opacity: calc(1 - var(--lq-lens-progress, 0));
+  pointer-events: none;
+}
+
+/* --- specificity (0,1,1): state pseudo-classes --- */
+
+/*
+ * Keyboard focus ring — WCAG 2.2 SC 2.4.13, the shared two-stop stack: a 2px
+ * halo of the page surface immediately around the control, then a 2px accent
+ * ring outside it. The accent ring follows the tint axis (see [data-tint]).
+ */
+.lq-slider:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 var(--lq-space-2) var(--lq-color-bg-primary),
+    0 0 0 var(--lq-space-4) var(--lq-color-accent);
+}
+
+/* --- specificity (0,2,0): attribute selectors --- */
+
+/* Disabled: dim the fill and grey the thumb; suppress all interaction. The
+   value is still legible by thumb position + fill width (ADR-0019). */
+.lq-slider[data-disabled] {
+  pointer-events: none;
+}
+
+.lq-slider[data-disabled] .lq-slider-fill {
+  opacity: 0.4;
+}
+
+.lq-slider[data-disabled] .lq-slider-coat {
+  background-color: light-dark(var(--lq-color-separator), var(--lq-color-action-secondary));
+}
+
+/* Sizes — small is the compact slider; regular is the default declared on the
+   base rule above. */
+.lq-slider[data-size="small"] {
+  /* Compact slider — a thinner rail and a smaller knob for dense rows. */
+  --lq-slider-track-w: calc(var(--lq-space-64) * 2 + var(--lq-space-32));
+  --lq-slider-rail-h: var(--lq-space-2);
+  --lq-slider-thumb-w: var(--lq-space-24);
+  --lq-slider-thumb-h: var(--lq-space-16);
+  --lq-slider-lens-w: var(--lq-space-40);
+  --lq-slider-lens-h: var(--lq-space-24);
+}
+
+/* Tint axis — recolour the accent fill AND the focus ring across the
+   system-colour palette (reused from Toggle's [data-tint]). Each maps to the
+   system-<tint>-default pair; `gray` has no system token and `accent` is the
+   universal accent, so both fall back to --lq-color-accent. Default (accent)
+   keeps the system-blue fill declared on .lq-slider-fill above. */
+.lq-slider[data-tint="accent"] .lq-slider-fill,
+.lq-slider[data-tint="gray"] .lq-slider-fill {
+  background-color: var(--lq-color-accent);
+}
+
+.lq-slider[data-tint="blue"] .lq-slider-fill {
+  background-color: light-dark(
+    var(--lq-color-system-blue-default-light, var(--lq-color-accent)),
+    var(--lq-color-system-blue-default-dark, var(--lq-color-accent))
+  );
+}
+
+.lq-slider[data-tint="brown"] .lq-slider-fill {
+  background-color: light-dark(
+    var(--lq-color-system-brown-default-light, var(--lq-color-accent)),
+    var(--lq-color-system-brown-default-dark, var(--lq-color-accent))
+  );
+}
+
+.lq-slider[data-tint="green"] .lq-slider-fill {
+  background-color: light-dark(
+    var(--lq-color-system-green-default-light, var(--lq-color-accent)),
+    var(--lq-color-system-green-default-dark, var(--lq-color-accent))
+  );
+}
+
+.lq-slider[data-tint="indigo"] .lq-slider-fill {
+  background-color: light-dark(
+    var(--lq-color-system-indigo-default-light, var(--lq-color-accent)),
+    var(--lq-color-system-indigo-default-dark, var(--lq-color-accent))
+  );
+}
+
+.lq-slider[data-tint="mint"] .lq-slider-fill {
+  background-color: light-dark(
+    var(--lq-color-system-mint-default-light, var(--lq-color-accent)),
+    var(--lq-color-system-mint-default-dark, var(--lq-color-accent))
+  );
+}
+
+.lq-slider[data-tint="orange"] .lq-slider-fill {
+  background-color: light-dark(
+    var(--lq-color-system-orange-default-light, var(--lq-color-accent)),
+    var(--lq-color-system-orange-default-dark, var(--lq-color-accent))
+  );
+}
+
+.lq-slider[data-tint="pink"] .lq-slider-fill {
+  background-color: light-dark(
+    var(--lq-color-system-pink-default-light, var(--lq-color-accent)),
+    var(--lq-color-system-pink-default-dark, var(--lq-color-accent))
+  );
+}
+
+.lq-slider[data-tint="purple"] .lq-slider-fill {
+  background-color: light-dark(
+    var(--lq-color-system-purple-default-light, var(--lq-color-accent)),
+    var(--lq-color-system-purple-default-dark, var(--lq-color-accent))
+  );
+}
+
+.lq-slider[data-tint="red"] .lq-slider-fill {
+  background-color: light-dark(
+    var(--lq-color-system-red-default-light, var(--lq-color-accent)),
+    var(--lq-color-system-red-default-dark, var(--lq-color-accent))
+  );
+}
+
+.lq-slider[data-tint="teal"] .lq-slider-fill {
+  background-color: light-dark(
+    var(--lq-color-system-teal-default-light, var(--lq-color-accent)),
+    var(--lq-color-system-teal-default-dark, var(--lq-color-accent))
+  );
+}
+
+.lq-slider[data-tint="yellow"] .lq-slider-fill {
+  background-color: light-dark(
+    var(--lq-color-system-yellow-default-light, var(--lq-color-accent)),
+    var(--lq-color-system-yellow-default-dark, var(--lq-color-accent))
+  );
+}
+
+/*
+ * Touch platforms clamp the hit target to the 44pt floor (the same scope guard
+ * as Button / Toggle: coarse pointer AND no hover, so touch laptops keep the
+ * compact density). The track keeps its visual geometry; a transparent ::before
+ * pads the hit target out so a thin rail never falls below the touch floor.
+ */
+@media (pointer: coarse) and (hover: none) {
+  .lq-slider::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    min-height: var(--lq-hit-target-touch);
+    transform: translateY(-50%);
+  }
+}

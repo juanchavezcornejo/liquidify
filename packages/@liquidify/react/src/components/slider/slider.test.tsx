@@ -401,6 +401,16 @@ describe("Slider — step snapping + clamping", () => {
     render(labelled({ min: 2, max: 8, defaultValue: 99 }))
     expect(screen.getByRole("slider", NAME)).toHaveAttribute("aria-valuenow", "8")
   })
+
+  it("a degenerate range (min === max) collapses the fraction to 0 without dividing by zero", () => {
+    render(labelled({ min: 5, max: 5, defaultValue: 5 }))
+    const slider = screen.getByRole("slider", NAME)
+    expect(slider).toHaveAttribute("aria-valuenow", "5")
+    // The seed effect maps fractionOf(5) → 0 via the max>min guard, no NaN throw.
+    firePointer(slider, "pointerDown", { clientX: 50 })
+    firePointer(slider, "pointerUp")
+    expect(slider).toHaveAttribute("aria-valuenow", "5")
+  })
 })
 
 // ---------------------------------------------------------------------------
