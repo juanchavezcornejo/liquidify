@@ -17,8 +17,9 @@ import {
   type GlassMaterial,
   IncreaseContrast,
   Material,
+  Theme,
+  type ThemeScheme,
 } from "@liquidify/glass"
-import { Theme, type ThemeScheme } from "@liquidify/react"
 import type { Decorator } from "@storybook/react"
 import { type CSSProperties, type ReactElement, type ReactNode, useMemo, useRef, useState } from "react"
 import { LAB_BACKGROUND_COMPONENTS, type LabBackgroundToolbarValue } from "./backgrounds"

@@ -1,4 +1,5 @@
-import { Button, Theme } from "@liquidify/react"
+import { Theme } from "@liquidify/glass"
+import { Button } from "@liquidify/react"
 
 /**
  * Minimal Liquidify surface. `<Theme type="system">` follows the OS scheme;

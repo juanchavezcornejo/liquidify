@@ -32,9 +32,9 @@
  * Import `glass.css` and render {@link GlassPrimitive} surfaces (or call
  * {@link useGlass} to style your own element) — zero-config, the shared SVG
  * filter host auto-mounts (§24.4). Optionally scope defaults with
- * {@link Material} (glass clarity + explicit host mount) and {@link Backdrop}
- * (volatility/perf); the scheme provider `<Theme>` lives in
- * `@liquidify/react`.
+ * {@link Theme} (colour scheme), {@link Material} (glass clarity + explicit
+ * host mount), and {@link Backdrop} (volatility/perf) — the three era-two
+ * engine providers.
  *
  * @see §24 — Glass component library · the v2 engine model (bible)
  * @see ADR-0003 — CSS units and token policy
@@ -72,6 +72,8 @@ export type { SurfaceRenderMode } from "./render-mode"
 export { deriveRenderMode } from "./render-mode"
 export type { GlassShape, Vec2 } from "./shape"
 export { classifyShape, GLASS_SHAPES, shapeEdgeMaskUri, shapeLensMapUri, squirclePathD } from "./shape"
+export type { ThemeContextValue, ThemeProps, ThemeScheme } from "./Theme"
+export { THEME_SCHEMES, Theme, useThemeContext } from "./Theme"
 export type { GlassLayer, LayerStyle } from "./types"
 export type { GlassSurfaceProps, UseGlassOptions, UseGlassResult } from "./useGlass"
 export { useGlass } from "./useGlass"
