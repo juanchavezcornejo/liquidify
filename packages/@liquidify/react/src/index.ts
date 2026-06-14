@@ -31,6 +31,8 @@
 
 export type { ButtonProps, ButtonSize, ButtonVariant } from "./components/button/button"
 export { Button } from "./components/button/button"
+export type { SegmentedItem, SegmentedProps, SegmentedSize } from "./components/segmented/segmented"
+export { Segmented } from "./components/segmented/segmented"
 export type { SliderProps, SliderSize } from "./components/slider/slider"
 export { Slider } from "./components/slider/slider"
 export type { ToggleProps, ToggleSize } from "./components/toggle/toggle"

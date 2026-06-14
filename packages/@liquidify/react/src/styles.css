@@ -770,3 +770,362 @@
     transform: translateY(-50%);
   }
 }
+
+/* ======================================================================== */
+/* Segmented (LQ-712) — the glass single-select segmented control.          */
+/*                                                                          */
+/* The <div role="radiogroup"> IS the track and the useGlass surface (clear,*/
+/* so the glass pill reads through). It holds one GlassPrimitive indicator  */
+/* pill (.lq-segmented-indicator) wrapping an opaque coat (.lq-segmented-   */
+/* coat) that fades as the engine's --lq-lens-progress rises, plus one      */
+/* role="radio" segment per item (.lq-segmented-label) sitting above the    */
+/* pill. The track is a CSS grid of equal-width auto columns — no hairline  */
+/* dividers (the inset pill alone implies separation, per the reference).   */
+/*                                                                          */
+/* The lens binds to the PILL (the only moving element): on selection it    */
+/* lifts off the track into a translucent, velocity-stretched glass form    */
+/* (transform: translateX(--lq-lens-x) scaleX(--lq-lens-stretch)) and       */
+/* settles opaque on the destination. Unlike Toggle, the indicator is the   */
+/* neutral glass coat itself (HIG) — [data-tint] recolours only the focus   */
+/* ring. The selection cue is position + label weight (600 vs 400), never   */
+/* colour alone (ADR-0019). All motion is pure CSS off the lens custom      */
+/* props (--lq-lens-x / --lq-lens-progress / --lq-lens-stretch), written by */
+/* the engine; geometry is composed from --lq-space-* / --lq-radius-* keyed */
+/* by [data-size], and the pill width by [data-count].                      */
+/*                                                                          */
+/* Token-driven geometry (regular = the iOS standard control):              */
+/*   --lq-segmented-track-h   track height                                  */
+/*   --lq-segmented-inset     pill inset from the track edge                */
+/*   --lq-segmented-label     label font-size                              */
+/* ======================================================================== */
+
+/* --- specificity (0,1,0): base --- */
+
+.lq-segmented {
+  /*
+   * Regular (default) geometry; [data-size] overrides the box below. These are
+   * component-local custom properties (always defined on this rule), so the
+   * `var(--lq-segmented-*, <token>)` fallbacks are static-analysis safety nets
+   * the token checker reads — they never resolve at runtime.
+   *
+   * Regular reads off the iOS reference: a ~32pt track, a pill inset 2pt from
+   * the rail, a callout-size label.
+   */
+  --lq-segmented-track-h: calc(var(--lq-space-24) + var(--lq-space-8));
+  --lq-segmented-inset: var(--lq-space-2);
+  --lq-segmented-label: var(--lq-font-size-callout);
+
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  align-items: stretch;
+  box-sizing: border-box;
+  width: max-content;
+  height: var(--lq-segmented-track-h, var(--lq-space-32));
+  padding: 0;
+  border: none;
+  border-radius: var(--lq-radius-pill);
+  cursor: pointer;
+  touch-action: none;
+  /* Neutral translucent systemFill grey track — the iOS segmented rail (the
+     reference reads ≈#E8E8EB light / #202022 dark). The system-gray siblings
+     hit both schemes exactly; the scheme-blind `action-secondary` alpha-on-black
+     fell away to nothing on a dark surface, so the rail comes from the gray
+     palette, not a flat fill. */
+  background-color: light-dark(
+    var(--lq-color-system-gray-5-default-light, var(--lq-color-action-secondary)),
+    var(--lq-color-system-gray-4-default-dark, var(--lq-color-action-secondary))
+  );
+}
+
+/* The glass indicator pill: inset a few pt from the rail, sized to one segment
+   (width set per [data-count] below), travelling along the track as a
+   compositor transform centred on the engine's --lq-lens-x (the absolute
+   indicator-left px) and elongating along the travel via --lq-lens-stretch. */
+.lq-segmented-indicator {
+  position: absolute;
+  top: var(--lq-segmented-inset, var(--lq-space-2));
+  left: var(--lq-segmented-inset, var(--lq-space-2));
+  height: calc(var(--lq-segmented-track-h, var(--lq-space-32)) - 2 * var(--lq-segmented-inset, var(--lq-space-2)));
+  border-radius: var(--lq-radius-pill);
+  /* Travel rides transform (compositor), not layout; scaleX is the velocity-
+     coupled stretch the engine writes mid-glide. */
+  transform: translateX(var(--lq-lens-x, 0px)) scaleX(var(--lq-lens-stretch, 1));
+  pointer-events: none;
+}
+
+/* The opaque rest coat: solid at rest, fading as the lens lifts so the glass
+   refraction shows through mid-glide. White (light) / translucent grey glass
+   (dark), per the reference indicator-fill pair. */
+.lq-segmented-coat {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--lq-radius-pill);
+  background-color: light-dark(
+    var(--lq-color-bg-primary),
+    var(--lq-color-system-gray-3-default-dark, var(--lq-color-action-secondary))
+  );
+  box-shadow: var(--lq-shadow-ambient-1);
+  opacity: calc(1 - var(--lq-lens-progress, 0));
+  pointer-events: none;
+}
+
+/* Each segment: a centred label above the pill. Selected reads at the primary
+   colour weight 600 (the non-colour cue, ADR-0019); unselected drops to the
+   secondary colour weight 400 (set by [data-selected] below). */
+.lq-segmented-label {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  padding: 0 var(--lq-space-12);
+  font-size: var(--lq-segmented-label, var(--lq-font-size-callout));
+  font-weight: var(--lq-font-weight-regular);
+  color: light-dark(var(--lq-color-label-secondary-light), var(--lq-color-label-secondary-dark));
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+}
+
+/* The real radio is visually hidden behind its label (it carries the native
+   semantics + keyboard focus); the label paints the segment and the focus ring.
+   Hidden via clip rather than display:none so it stays focusable / tabbable. */
+.lq-segmented-input {
+  position: absolute;
+  width: var(--lq-space-2);
+  height: var(--lq-space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  clip-path: inset(50%);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lq-segmented-indicator {
+    transition: none;
+  }
+}
+
+/* --- specificity (0,1,1): state pseudo-classes --- */
+
+/*
+ * Keyboard focus ring — WCAG 2.2 SC 2.4.13, the shared two-stop stack: a 2px
+ * halo of the page surface immediately around the focused segment, then a 2px
+ * accent ring outside it. The accent ring follows the tint axis (see
+ * [data-tint]). Roving — only the segment whose input is :focus-visible (the
+ * keyboard-navigated one) shows it; :has() lifts the input's focus to the label.
+ */
+.lq-segmented-label:has(.lq-segmented-input:focus-visible) {
+  border-radius: var(--lq-radius-pill);
+  box-shadow:
+    0 0 0 var(--lq-space-2) var(--lq-color-bg-primary),
+    0 0 0 var(--lq-space-4) var(--lq-color-accent);
+}
+
+/* --- specificity (0,2,0): attribute selectors --- */
+
+/* Selected segment: the primary label colour at weight 600 — the primary
+   non-colour distinguishing cue (paired with the indicator position). */
+.lq-segmented-label[data-selected] {
+  font-weight: var(--lq-font-weight-semibold);
+  color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
+}
+
+/* Per-segment disabled: dimmed and non-interactive (keyboard skips it in JS). */
+.lq-segmented-label:has(.lq-segmented-input:disabled) {
+  opacity: 0.4;
+  cursor: default;
+  pointer-events: none;
+}
+
+/* Pill width per segment count — width = one segment minus the two insets, so
+   the pill seats inside a single column at rest. The [data-count] axis carries
+   the live item count from the component; the spec ships 2 / 3 / 5 and the rest
+   round out the small-N range so the control never re-encodes px in JS. */
+.lq-segmented[data-count="2"] .lq-segmented-indicator {
+  width: calc(100% / 2 - 2 * var(--lq-segmented-inset, var(--lq-space-2)));
+}
+
+.lq-segmented[data-count="3"] .lq-segmented-indicator {
+  width: calc(100% / 3 - 2 * var(--lq-segmented-inset, var(--lq-space-2)));
+}
+
+.lq-segmented[data-count="4"] .lq-segmented-indicator {
+  width: calc(100% / 4 - 2 * var(--lq-segmented-inset, var(--lq-space-2)));
+}
+
+.lq-segmented[data-count="5"] .lq-segmented-indicator {
+  width: calc(100% / 5 - 2 * var(--lq-segmented-inset, var(--lq-space-2)));
+}
+
+.lq-segmented[data-count="6"] .lq-segmented-indicator {
+  width: calc(100% / 6 - 2 * var(--lq-segmented-inset, var(--lq-space-2)));
+}
+
+.lq-segmented[data-count="7"] .lq-segmented-indicator {
+  width: calc(100% / 7 - 2 * var(--lq-segmented-inset, var(--lq-space-2)));
+}
+
+.lq-segmented[data-count="8"] .lq-segmented-indicator {
+  width: calc(100% / 8 - 2 * var(--lq-segmented-inset, var(--lq-space-2)));
+}
+
+/* Whole-control disabled: dim the track + every label, suppress interaction.
+   The selection stays legible by indicator position + label weight (ADR-0019). */
+.lq-segmented[data-disabled] {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+/* Sizes — small is the compact control; regular is the default declared on the
+   base rule above. */
+.lq-segmented[data-size="small"] {
+  /* Compact control — a shorter track and a lighter footnote-size label for
+     toolbars / dense rows. */
+  --lq-segmented-track-h: calc(var(--lq-space-20) + var(--lq-space-4));
+  --lq-segmented-label: var(--lq-font-size-footnote);
+}
+
+/* Tint axis — recolours the focus ring across the system-colour palette (reused
+   from Slider's [data-tint]). The indicator pill stays neutral glass (HIG); only
+   the ring follows the tint. Each maps to the system-<tint>-default pair, with
+   --lq-color-accent as the fallback `gray`/`accent` keep flat. */
+.lq-segmented[data-tint="accent"] .lq-segmented-label:has(.lq-segmented-input:focus-visible),
+.lq-segmented[data-tint="gray"] .lq-segmented-label:has(.lq-segmented-input:focus-visible) {
+  box-shadow:
+    0 0 0 var(--lq-space-2) var(--lq-color-bg-primary),
+    0 0 0 var(--lq-space-4) var(--lq-color-accent);
+}
+
+.lq-segmented[data-tint="blue"] .lq-segmented-label:has(.lq-segmented-input:focus-visible) {
+  box-shadow:
+    0 0 0 var(--lq-space-2) var(--lq-color-bg-primary),
+    0 0 0 var(--lq-space-4)
+    light-dark(
+      var(--lq-color-system-blue-default-light, var(--lq-color-accent)),
+      var(--lq-color-system-blue-default-dark, var(--lq-color-accent))
+    );
+}
+
+.lq-segmented[data-tint="brown"] .lq-segmented-label:has(.lq-segmented-input:focus-visible) {
+  box-shadow:
+    0 0 0 var(--lq-space-2) var(--lq-color-bg-primary),
+    0 0 0 var(--lq-space-4)
+    light-dark(
+      var(--lq-color-system-brown-default-light, var(--lq-color-accent)),
+      var(--lq-color-system-brown-default-dark, var(--lq-color-accent))
+    );
+}
+
+.lq-segmented[data-tint="green"] .lq-segmented-label:has(.lq-segmented-input:focus-visible) {
+  box-shadow:
+    0 0 0 var(--lq-space-2) var(--lq-color-bg-primary),
+    0 0 0 var(--lq-space-4)
+    light-dark(
+      var(--lq-color-system-green-default-light, var(--lq-color-accent)),
+      var(--lq-color-system-green-default-dark, var(--lq-color-accent))
+    );
+}
+
+.lq-segmented[data-tint="indigo"] .lq-segmented-label:has(.lq-segmented-input:focus-visible) {
+  box-shadow:
+    0 0 0 var(--lq-space-2) var(--lq-color-bg-primary),
+    0 0 0 var(--lq-space-4)
+    light-dark(
+      var(--lq-color-system-indigo-default-light, var(--lq-color-accent)),
+      var(--lq-color-system-indigo-default-dark, var(--lq-color-accent))
+    );
+}
+
+.lq-segmented[data-tint="mint"] .lq-segmented-label:has(.lq-segmented-input:focus-visible) {
+  box-shadow:
+    0 0 0 var(--lq-space-2) var(--lq-color-bg-primary),
+    0 0 0 var(--lq-space-4)
+    light-dark(
+      var(--lq-color-system-mint-default-light, var(--lq-color-accent)),
+      var(--lq-color-system-mint-default-dark, var(--lq-color-accent))
+    );
+}
+
+.lq-segmented[data-tint="orange"] .lq-segmented-label:has(.lq-segmented-input:focus-visible) {
+  box-shadow:
+    0 0 0 var(--lq-space-2) var(--lq-color-bg-primary),
+    0 0 0 var(--lq-space-4)
+    light-dark(
+      var(--lq-color-system-orange-default-light, var(--lq-color-accent)),
+      var(--lq-color-system-orange-default-dark, var(--lq-color-accent))
+    );
+}
+
+.lq-segmented[data-tint="pink"] .lq-segmented-label:has(.lq-segmented-input:focus-visible) {
+  box-shadow:
+    0 0 0 var(--lq-space-2) var(--lq-color-bg-primary),
+    0 0 0 var(--lq-space-4)
+    light-dark(
+      var(--lq-color-system-pink-default-light, var(--lq-color-accent)),
+      var(--lq-color-system-pink-default-dark, var(--lq-color-accent))
+    );
+}
+
+.lq-segmented[data-tint="purple"] .lq-segmented-label:has(.lq-segmented-input:focus-visible) {
+  box-shadow:
+    0 0 0 var(--lq-space-2) var(--lq-color-bg-primary),
+    0 0 0 var(--lq-space-4)
+    light-dark(
+      var(--lq-color-system-purple-default-light, var(--lq-color-accent)),
+      var(--lq-color-system-purple-default-dark, var(--lq-color-accent))
+    );
+}
+
+.lq-segmented[data-tint="red"] .lq-segmented-label:has(.lq-segmented-input:focus-visible) {
+  box-shadow:
+    0 0 0 var(--lq-space-2) var(--lq-color-bg-primary),
+    0 0 0 var(--lq-space-4)
+    light-dark(
+      var(--lq-color-system-red-default-light, var(--lq-color-accent)),
+      var(--lq-color-system-red-default-dark, var(--lq-color-accent))
+    );
+}
+
+.lq-segmented[data-tint="teal"] .lq-segmented-label:has(.lq-segmented-input:focus-visible) {
+  box-shadow:
+    0 0 0 var(--lq-space-2) var(--lq-color-bg-primary),
+    0 0 0 var(--lq-space-4)
+    light-dark(
+      var(--lq-color-system-teal-default-light, var(--lq-color-accent)),
+      var(--lq-color-system-teal-default-dark, var(--lq-color-accent))
+    );
+}
+
+.lq-segmented[data-tint="yellow"] .lq-segmented-label:has(.lq-segmented-input:focus-visible) {
+  box-shadow:
+    0 0 0 var(--lq-space-2) var(--lq-color-bg-primary),
+    0 0 0 var(--lq-space-4)
+    light-dark(
+      var(--lq-color-system-yellow-default-light, var(--lq-color-accent)),
+      var(--lq-color-system-yellow-default-dark, var(--lq-color-accent))
+    );
+}
+
+/*
+ * Touch platforms clamp each segment's hit target to the 44pt floor (the same
+ * scope guard as Button / Toggle / Slider: coarse pointer AND no hover). A
+ * transparent ::before pads each label out so `small` never falls below the
+ * touch floor.
+ */
+@media (pointer: coarse) and (hover: none) {
+  .lq-segmented-label::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 100%;
+    height: 100%;
+    min-height: var(--lq-hit-target-touch);
+    transform: translate(-50%, -50%);
+  }
+}
