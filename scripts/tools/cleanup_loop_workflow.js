@@ -124,8 +124,10 @@ const TRACKS = [
       'Build one deterministic checker, test-first (write scripts/test_<name>.py with failing cases, ' +
       'then scripts/checks/<name>.py until green), matching the conventions in ' +
       'scripts/checks/contrast_color_only.py (subclass Checker, set name/file_globs/stage, return ' +
-      'list[Report]). Dropping the file in scripts/checks/ auto-wires it. Also add a short ADR in the ' +
-      'collapsed canon describing the rule.',
+      'list[Report]). Dropping the file in scripts/checks/ auto-wires it — do NOT edit scripts/check.py. ' +
+      'Do NOT create an ADR in this step: parallel agents would collide on the next ADR number. ' +
+      'ADRs for the new rules are backfilled in a separate coordinated step. Touch only your two ' +
+      'files (scripts/checks/<name>.py + scripts/test_<name>.py) so parallel agents never conflict.',
   },
   {
     name: 'WS5-shared-props',
