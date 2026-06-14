@@ -17,13 +17,14 @@ const SECTION_LABEL: CSSProperties = {
   fontWeight: 600,
   textTransform: "uppercase",
   letterSpacing: "0.07em",
-  color: "rgba(60,60,67,0.5)",
+  // Theme-aware: Motion is theme-toggleable, so labels flip with <Theme>.
+  color: "light-dark(var(--lq-color-label-secondary-light), var(--lq-color-label-secondary-dark))",
   margin: "0 0 14px",
 }
 
 const CAPTION: CSSProperties = {
   fontSize: 13,
-  color: "rgba(0,0,0,0.55)",
+  color: "light-dark(var(--lq-color-label-secondary-light), var(--lq-color-label-secondary-dark))",
   margin: "10px 0 0",
   maxWidth: 320,
 }
@@ -212,7 +213,6 @@ function MotionPage({ stiffness, damping, stretchMax, peakScale }: MotionPagePro
   return (
     <div
       style={{
-        fontFamily: "system-ui, -apple-system, BlinkMacSystemFont, sans-serif",
         display: "flex",
         flexDirection: "column",
         gap: 48,
