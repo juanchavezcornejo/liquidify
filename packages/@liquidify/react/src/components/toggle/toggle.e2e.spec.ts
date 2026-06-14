@@ -1,18 +1,81 @@
 /**
- * Toggle e2e + a11y + screenshot matrix — LQ-710 (SCAFFOLD STUB).
+ * Toggle e2e + a11y + screenshot matrix — LQ-710.
  *
- * The full Playwright suite (pointer/keyboard flip, drag-to-settle, axe scan,
- * and the platform × viewport screenshot baselines declared in spec.md
- * ## Platforms) lands in the stories+e2e commit once the implementation is
- * green. This placeholder keeps the 5-file component contract satisfied.
+ * Drives the rendered Storybook surface (chrome-free /iframe.html) in real
+ * Chromium: pointer + keyboard flip, drag-to-settle, an axe accessibility scan
+ * with the HIG-warn policy (ADR-0005 downgrades color-contrast on the green
+ * on-track to a warning), and screenshot baselines across the platform ×
+ * viewport matrix declared in spec.md ## Platforms. Baselines land under
+ * tests/__screenshots__/ (playwright.config snapshotPathTemplate).
+ *
+ * Mutation-Probe coverage: a flip assertion that reads aria-checked before and
+ * after activation — flipping the toggle's `commit` to a no-op leaves
+ * aria-checked unchanged and the test goes red.
  */
 import { expect, test } from "@playwright/test"
+import { runAxeWithHigPolicy } from "../../test-utils/axe"
 
 const STORY = "/iframe.html?id=controls-toggle--default&viewMode=story"
 
+const VIEWPORTS = [
+  { name: "sm", width: 640, height: 480 },
+  { name: "md", width: 768, height: 600 },
+  { name: "lg", width: 1024, height: 700 },
+  { name: "xl", width: 1280, height: 800 },
+  { name: "2xl", width: 1536, height: 900 },
+] as const
+
 test.describe("Toggle", () => {
-  test("renders the catalog story", async ({ page }) => {
+  test("flips on pointer click and toggles aria-checked", async ({ page }) => {
     await page.goto(STORY)
-    await expect(page.getByRole("switch", { name: "Off" })).toBeVisible()
+    const sw = page.getByRole("switch", { name: "Off" })
+    await expect(sw).toHaveAttribute("aria-checked", "false")
+    await sw.click()
+    await expect(sw).toHaveAttribute("aria-checked", "true")
+    await sw.click()
+    await expect(sw).toHaveAttribute("aria-checked", "false")
   })
+
+  test("flips on Space and Enter (WAI-ARIA switch keyboard pattern)", async ({ page }) => {
+    await page.goto(STORY)
+    const sw = page.getByRole("switch", { name: "Off" })
+    await sw.focus()
+    await page.keyboard.press("Space")
+    await expect(sw).toHaveAttribute("aria-checked", "true")
+    await page.keyboard.press("Enter")
+    await expect(sw).toHaveAttribute("aria-checked", "false")
+  })
+
+  test("dragging the thumb past the midpoint settles on", async ({ page }) => {
+    await page.goto(STORY)
+    const sw = page.getByRole("switch", { name: "Off" })
+    const box = await sw.boundingBox()
+    if (box === null) throw new Error("switch has no bounding box")
+    await page.mouse.move(box.x + box.width * 0.1, box.y + box.height / 2)
+    await page.mouse.down()
+    await page.mouse.move(box.x + box.width * 0.9, box.y + box.height / 2, { steps: 6 })
+    await page.mouse.up()
+    await expect(sw).toHaveAttribute("aria-checked", "true")
+  })
+
+  test("axe: no blocking accessibility violations (HIG-warn policy)", async ({ page }) => {
+    await page.goto(STORY)
+    const blocking = await runAxeWithHigPolicy(page, "toggle")
+    expect(blocking).toEqual([])
+  })
+
+  for (const vp of VIEWPORTS) {
+    test(`screenshot baseline (${vp.name})`, { tag: "@visual" }, async ({ page }) => {
+      // Full-viewport capture (not the element box) is the only way the matrix
+      // produces 5 visually distinct baselines. Reduced motion removes the lens
+      // flood timing as a snapshot variable.
+      await page.emulateMedia({ reducedMotion: "reduce" })
+      await page.setViewportSize({ width: vp.width, height: vp.height })
+      await page.goto(STORY)
+      await page.getByRole("switch", { name: "On" }).waitFor()
+      await expect(page).toHaveScreenshot(`toggle-default-${vp.name}.png`, {
+        maxDiffPixelRatio: 0.005,
+      })
+    })
+  }
 })
