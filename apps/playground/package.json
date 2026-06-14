@@ -16,11 +16,12 @@
     "react-dom": "^19.1.0"
   },
   "devDependencies": {
+    "@fontsource/inter": "^5.2.8",
     "@storybook/addon-essentials": "^8.6.0",
     "@storybook/react": "^8.6.0",
     "@storybook/react-vite": "^8.6.0",
-    "storybook": "^8.6.0",
     "@types/react": "^19.1.0",
+    "storybook": "^8.6.0",
     "typescript": "^5.7.0"
   }
 }
