@@ -49,6 +49,15 @@ describe("stepSpring", () => {
     const start: SpringState = { value: 0.3, velocity: 0.5 }
     expect(stepSpring(start, 1, 0, CRIT)).toEqual(start)
   })
+
+  it("defaults mass to 1 when omitted", () => {
+    // Covers the `params.mass ?? 1` fallback: a params object with no mass
+    // must behave identically to mass: 1.
+    const start: SpringState = { value: 0, velocity: 0 }
+    const omitted = stepSpring(start, 1, 1 / 60, { stiffness: 170, damping: 12 })
+    const explicit = stepSpring(start, 1, 1 / 60, { stiffness: 170, damping: 12, mass: 1 })
+    expect(omitted).toEqual(explicit)
+  })
 })
 
 describe("isSettled", () => {

@@ -74,6 +74,24 @@ describe("createScheduler", () => {
     expect(calls).toBe(1)
   })
 
+  it("self-cancels the loop when a subscriber unsubscribes itself mid-frame", () => {
+    // Covers the loop's "subscribers emptied during dispatch" path: the frame
+    // ends with zero subscribers, so it schedules no next frame.
+    const clock = fakeRaf()
+    const sch = createScheduler({ raf: clock.raf, caf: clock.caf })
+    let calls = 0
+    let off: () => void = () => {}
+    off = sch.subscribe(() => {
+      calls++
+      off()
+    })
+    clock.tick(1000)
+    expect(calls).toBe(1)
+    expect(clock.pending).toBeNull() // no next frame queued
+    clock.tick(1016)
+    expect(calls).toBe(1)
+  })
+
   it("keeps running for remaining subscribers when one unsubscribes", () => {
     const clock = fakeRaf()
     const sch = createScheduler({ raf: clock.raf, caf: clock.caf })
