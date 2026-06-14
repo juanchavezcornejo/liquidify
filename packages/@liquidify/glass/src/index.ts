@@ -33,10 +33,10 @@
  * {@link useGlass} to style your own element) — zero-config, the shared SVG
  * filter host auto-mounts (§06). Optionally scope defaults with
  * {@link Theme} (colour scheme), {@link Material} (glass clarity + explicit
- * host mount), and {@link Backdrop} (volatility/perf) — the three era-two
- * engine providers.
+ * host mount), and {@link Backdrop} (volatility/perf) — the three engine
+ * providers.
  *
- * @see §04 — Glass component library · the v2 engine model (bible)
+ * @see §04 — Glass component library · the engine model (bible)
  * @see ADR-0003 — CSS units and token policy
  * @see ADR-0004 — Glass engine styling
  * @see ADR-0009 — CSS/SVG only, no capture

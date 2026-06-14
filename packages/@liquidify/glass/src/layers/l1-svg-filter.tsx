@@ -10,8 +10,7 @@ import { DEFAULT_ENGINE_TOKENS, type GlassEngineTokens } from "./generated/engin
  * Material of a glass surface — the accessibility-graded clarity scale
  * (§06, D6, ADR-0010): `frosted` (heavy blur, most readable — the
  * accessible tier), `regular` (default), `clear` (near-frostless showpiece).
- * Each is independently tintable. The era-one `interactive` value is gone,
- * folded into this clarity scale by D6 (ADR-0010).
+ * Each is independently tintable.
  */
 export const GLASS_MATERIALS = ["frosted", "regular", "clear"] as const
 export type GlassMaterial = (typeof GLASS_MATERIALS)[number]

@@ -131,7 +131,7 @@ describe("material-tokens.generated.css", () => {
 
   it("scopes material tokens to the per-surface attribute, no platform root (ADR-0014)", () => {
     // Material is a *per-surface* property: `data-glass-material` lands on the
-    // glass element (button). v1 has a single iOS variant (ADR-0014), so there
+    // glass element (button). There is a single iOS variant (ADR-0014), so there
     // is no document-root platform scope — the selector is the surface attribute
     // alone, overriding the :root fallback by source order.
     const css = readFileSync(GEN_CSS, "utf8")
