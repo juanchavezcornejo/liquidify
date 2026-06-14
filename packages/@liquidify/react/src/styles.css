@@ -515,7 +515,7 @@
    */
   --lq-slider-track-w: calc(var(--lq-space-64) * 3 + var(--lq-space-24));
   --lq-slider-track-h: var(--lq-hit-target-touch);
-  --lq-slider-rail-h: var(--lq-space-4);
+  --lq-slider-rail-h: calc(var(--lq-space-4) + var(--lq-space-2));
   --lq-slider-thumb-w: calc(var(--lq-space-32) + var(--lq-space-2));
   --lq-slider-thumb-h: calc(var(--lq-space-20) + var(--lq-space-2));
   --lq-slider-lens-w: calc(var(--lq-space-56) + var(--lq-space-2));
@@ -542,9 +542,15 @@
   width: 100%;
   height: var(--lq-slider-rail-h, var(--lq-space-4));
   border-radius: var(--lq-radius-pill);
-  /* iOS unfilled-track systemFill: a translucent neutral grey in both schemes
-     (the reference reads ≈#DFDFDF light / #3D3D3D dark). */
-  background-color: light-dark(var(--lq-color-separator), var(--lq-color-action-secondary));
+  /* iOS unfilled-track systemFill: a near-opaque neutral grey groove in both
+     schemes (the reference reads ≈#DFDFDF light / #3D3D3D dark). The system-gray
+     siblings hit both schemes exactly — the same pair Toggle's off-track uses;
+     the scheme-blind `action-secondary` alpha-on-black fell away to nothing on
+     a dark surface, so the groove must come from the gray palette, not a fill. */
+  background-color: light-dark(
+    var(--lq-color-system-gray-5-default-light, var(--lq-color-separator)),
+    var(--lq-color-system-gray-4-default-dark, var(--lq-color-action-secondary))
+  );
   transform: translateY(-50%);
   pointer-events: none;
 }
@@ -628,7 +634,13 @@
 }
 
 .lq-slider[data-disabled] .lq-slider-coat {
-  background-color: light-dark(var(--lq-color-separator), var(--lq-color-action-secondary));
+  /* Disabled knob is a solid muted grey in both schemes (reference ≈#ECECEC
+     light / #939393 dark) — the system-gray pair, not an alpha-on-black fill
+     that would vanish on a dark surface. */
+  background-color: light-dark(
+    var(--lq-color-system-gray-5-default-light, var(--lq-color-separator)),
+    var(--lq-color-system-gray-2-default-dark, var(--lq-color-action-secondary))
+  );
 }
 
 /* Sizes — small is the compact slider; regular is the default declared on the
@@ -636,7 +648,7 @@
 .lq-slider[data-size="small"] {
   /* Compact slider — a thinner rail and a smaller knob for dense rows. */
   --lq-slider-track-w: calc(var(--lq-space-64) * 2 + var(--lq-space-32));
-  --lq-slider-rail-h: var(--lq-space-2);
+  --lq-slider-rail-h: var(--lq-space-4);
   --lq-slider-thumb-w: var(--lq-space-24);
   --lq-slider-thumb-h: var(--lq-space-16);
   --lq-slider-lens-w: var(--lq-space-40);
@@ -645,10 +657,20 @@
 
 /* Tint axis — recolour the accent fill AND the focus ring across the
    system-colour palette (reused from Toggle's [data-tint]). Each maps to the
-   system-<tint>-default pair; `gray` has no system token and `accent` is the
-   universal accent, so both fall back to --lq-color-accent. Default (accent)
-   keeps the system-blue fill declared on .lq-slider-fill above. */
-.lq-slider[data-tint="accent"] .lq-slider-fill,
+   system-<tint>-default pair. Default (accent) is the HIG slider's system blue:
+   it MUST stay the scheme-aware light/dark pair declared on .lq-slider-fill —
+   the flat --lq-color-accent collapses both schemes to one #007AFF and discards
+   the dark #0091FF the reference shows, so accent re-declares the same pair at
+   this higher specificity to win without flattening. */
+.lq-slider[data-tint="accent"] .lq-slider-fill {
+  background-color: light-dark(
+    var(--lq-color-system-blue-default-light, var(--lq-color-accent)),
+    var(--lq-color-system-blue-default-dark, var(--lq-color-accent))
+  );
+}
+
+/* `gray` has no system-colour fill token: it is the neutral accent, so it keeps
+   the universal --lq-color-accent (the one tint that is intentionally flat). */
 .lq-slider[data-tint="gray"] .lq-slider-fill {
   background-color: var(--lq-color-accent);
 }
