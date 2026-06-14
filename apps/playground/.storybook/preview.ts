@@ -1,4 +1,12 @@
 import type { Preview } from "@storybook/react"
+// LQ-534 — load the library brand font (Inter) so the dev showcase renders
+// --lq-font-family-sans's first choice instead of falling back to the system
+// font. Storybook-only: the shipped library bundles no webfont by design
+// (LQ-530). Weights 400/500/600/700 cover every weight the components use.
+import "@fontsource/inter/400.css"
+import "@fontsource/inter/500.css"
+import "@fontsource/inter/600.css"
+import "@fontsource/inter/700.css"
 // Token custom properties (macOS variant) must load first so every
 // var(--lq-*) reference downstream resolves. Then the glass engine surface
 // styles. Component styles (styles.css) ride along with each component import.
