@@ -35,10 +35,3 @@ export type { Size } from "./sizing"
 export { SIZE_SCALE } from "./sizing"
 export type { SlotProps } from "./slot"
 export { Slot } from "./slot"
-
-/**
- * Placeholder package handle. Replaced by the public component exports
- * in a later WS4 ticket; exported now so the package has a typed surface
- * the build and checks can resolve against.
- */
-export const _react = null as Record<string, unknown> | null
