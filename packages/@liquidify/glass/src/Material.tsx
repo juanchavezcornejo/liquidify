@@ -11,7 +11,7 @@ export interface MaterialContextValue {
   /** Id of the default refraction filter (rect × low). */
   readonly filterId: string
   /**
-   * Default material for every surface in the subtree (§24.4). A surface's
+   * Default material for every surface in the subtree (§06). A surface's
    * explicit `material` prop always wins: `prop ?? context ?? "regular"`.
    */
   readonly defaultMaterial: GlassMaterial
@@ -22,7 +22,7 @@ const MaterialContext = createContext<MaterialContextValue | null>(null)
 /**
  * Read the nearest {@link Material} context, or `null` when a surface is
  * rendered outside any provider (the zero-config path — the surface then
- * auto-mounts the filter host itself, §24.4).
+ * auto-mounts the filter host itself, §06).
  */
 export function useMaterialContext(): MaterialContextValue | null {
   return useContext(MaterialContext)
@@ -34,14 +34,14 @@ export interface MaterialProps {
   readonly children?: ReactNode
   /**
    * Default material for descendant surfaces — `frosted · regular · clear`
-   * (§24.5). Named `default` (not `material`) so `<Material material=…>`
+   * (§06). Named `default` (not `material`) so `<Material material=…>`
    * never stutters. Defaults to `"regular"`.
    */
   readonly default?: GlassMaterial
 }
 
 /**
- * Glass-material provider (§24.4, D7) — the era-two engine mount.
+ * Glass-material provider (§06, D7) — the era-two engine mount.
  * Scopes the default `material` for its subtree and owns the shared SVG
  * filter-host mount. Providers are optional (zero-config: a bare surface
  * auto-mounts the host); `<Material>` exists to set a scoped default and to
@@ -61,9 +61,9 @@ export interface MaterialProps {
  *   provider re-mounts the host, so surfaces never reference an absent
  *   filter graph.
  *
- * @see §24.3 — one filter graph per document; surfaces reference it by id
- * @see §24.4 — the provider surface and the zero-config contract
- * @see ADR-0013 — provider surface (Theme / Material / Backdrop)
+ * @see §04 — one filter graph per document; surfaces reference it by id
+ * @see §06 — the provider surface and the zero-config contract
+ * @see ADR-0011 — provider surface (Theme / Material / Backdrop)
  */
 export function Material({ children, default: defaultMaterial = "regular" }: MaterialProps): ReactElement {
   const existing = useContext(MaterialContext)

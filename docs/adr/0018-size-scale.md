@@ -1,8 +1,8 @@
-# ADR-0020 — Canonical size scale
+# ADR-0018 — Canonical size scale
 
 - **Status:** Accepted
 - **Date:** 2026-06-13
-- **Relates to:** [LQ-702] · component era · ADR-0003 (tokens), ADR-0018
+- **Relates to:** [LQ-702] · component era · ADR-0003 (tokens), ADR-0016
 
 ## Context
 

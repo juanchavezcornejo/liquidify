@@ -85,7 +85,7 @@ describe("material scale + shape filter axis (LQ-513/LQ-518)", () => {
     }
   })
 
-  it("GlassRefractionFilter renders one filter per shape × perf (§24.9)", () => {
+  it("GlassRefractionFilter renders one filter per shape × perf (§04)", () => {
     const { container } = render(
       <svg aria-hidden="true">
         <defs>

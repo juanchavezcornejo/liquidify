@@ -1,4 +1,4 @@
-"""theme_aware_color.py — ADR-0022 enforcement (LQ-534).
+"""theme_aware_color.py — ADR-0020 enforcement (LQ-534).
 
 Text colour in a catalog story or a lab demo must flip with `<Theme>`: it may be
 a `light-dark()` expression or a `var(--lq-color-*)` token, but never a raw
@@ -16,7 +16,7 @@ Scope:
   - lab demos — ``apps/playground/src/lab/**`` (rendering source only).
 Skipped: test / e2e / generated files. The ``Engine``/``Motion``/``Tokens``
 dev-tooling inspectors (top-level ``stories/*.stories.tsx``) are out of scope
-(ADR-0022 carve-out).
+(ADR-0020 carve-out).
 """
 
 import re
@@ -65,7 +65,7 @@ class ThemeAwareColor(Checker):
                             checker=self.name,
                             severity="error",
                             message=f'Scheme-locked text colour "{m.group(1)}…" never flips with <Theme> '
-                            f"(ADR-0022) — wrap it in light-dark() or use a var(--lq-color-*) token",
+                            f"(ADR-0020) — wrap it in light-dark() or use a var(--lq-color-*) token",
                             file=fpath,
                             line=lineno,
                             fix="color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark))",

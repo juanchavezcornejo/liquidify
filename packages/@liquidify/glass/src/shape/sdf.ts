@@ -1,10 +1,10 @@
 /**
- * Signed-distance functions for the shape system (§24.9, LQ-513).
+ * Signed-distance functions for the shape system (§04, LQ-513).
  *
  * The SDF is the analytic description of a surface's silhouette in the unit
  * square: negative inside, zero on the rim, positive outside. It is a
  * *generator input* — the lens-map builder derives the warp band from it —
- * and never a GPU shader (D2, ADR-0011). All functions are pure math, so the
+ * and never a GPU shader (D2, ADR-0009). All functions are pure math, so the
  * generator contract is unit-testable without a DOM.
  */
 

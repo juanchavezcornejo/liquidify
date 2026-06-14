@@ -4,7 +4,7 @@
  * Button — primary action surface of the `\@liquidify/react` package.
  *
  * Renders Apple's Liquid Glass material via the CSS/SVG glass engine
- * (ADR-0011). Variants, states, and sizes are expressed entirely via
+ * (ADR-0009). Variants, states, and sizes are expressed entirely via
  * `var(--lq-*)` tokens resolved at the CSS layer; the glass surface is
  * composed by {@link useGlass}.
  *
@@ -49,7 +49,7 @@ export interface ButtonProps {
   readonly children: ReactNode
 
   /**
-   * Radix-style Slot composition (D4, §24.11). When `true`, the Button does
+   * Radix-style Slot composition (D4, §06). When `true`, the Button does
    * not render its own `<button>`; instead it merges its glass surface props
    * (class, `data-glass-*`, handlers, ref) onto the single element child.
    * Use it to render the action as a link or onto another component's root.
@@ -115,7 +115,7 @@ export interface ButtonProps {
   readonly className?: string
 
   /**
-   * Material of the glass surface — `frosted · regular · clear` (§24.5).
+   * Material of the glass surface — `frosted · regular · clear` (§06).
    * Forwarded to {@link useGlass}, which resolves the chain
    * `prop ?? <Material default> ?? "regular"`, so a bare Button inherits the
    * enclosing provider default.
@@ -128,7 +128,7 @@ export interface ButtonProps {
    * Perf budget of the glass surface (ADR-0006/0007). Forwarded to
    * {@link useGlass} as `data-glass-perf`; `"high"` opts this surface into the
    * edge-lensing filter. When omitted, derives from the enclosing
-   * `<Backdrop type>` (§24.6) — the same chain a `GlassPrimitive` follows.
+   * `<Backdrop type>` (§04) — the same chain a `GlassPrimitive` follows.
    *
    * @defaultValue derived from `<Backdrop type>`, else `"low"`
    */

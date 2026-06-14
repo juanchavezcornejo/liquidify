@@ -1,9 +1,9 @@
 /**
  * Shared contracts for the CSS/SVG glass engine.
  *
- * @see §24 — Glass component library · the v2 engine model (bible)
+ * @see §04 — Glass component library · the v2 engine model (bible)
  * @see ADR-0004 — Glass engine styling (token-backed CSS, no inline style)
- * @see ADR-0011 — CSS/SVG only, no capture
+ * @see ADR-0009 — CSS/SVG only, no capture
  */
 
 /**
@@ -22,7 +22,7 @@ export type LayerStyle = Record<`--lq-glass-${string}`, string>
 export interface GlassLayer {
   /** Stable identifier, e.g. `"l3-gradient"`. */
   readonly id: string
-  /** Position in the three-layer stack (§24.3). */
+  /** Position in the three-layer stack (§04). */
   readonly level: 1 | 2 | 3
   /** Whether the layer renders identically on the server (no canvas/GPU). */
   readonly ssrSafe: boolean

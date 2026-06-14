@@ -3,7 +3,7 @@
  *
  * Not exported from the package entry point — imported directly by stories
  * (e.g. `import { StorySection } from "../../story-kit"`). Keeps every
- * component's Storybook page uniform per the story-section taxonomy (ADR-0018).
+ * component's Storybook page uniform per the story-section taxonomy (ADR-0016).
  */
 
 export type { CaptionProps, StackProps } from "./primitives"

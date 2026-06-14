@@ -6,8 +6,8 @@ import { GlassRefractionFilter } from "./layers/l1-svg-filter"
 
 /**
  * The hidden SVG element carrying the shared refraction filter graph. One
- * per document (§24.3 "one filter graph"); rendered by {@link Material} when
- * present, or auto-mounted by the first bare glass surface (§24.4
+ * per document (§04 "one filter graph"); rendered by {@link Material} when
+ * present, or auto-mounted by the first bare glass surface (§06
  * zero-config) via {@link ensureFilterHost}.
  */
 export function FilterHostSvg({ hostRef }: { readonly hostRef?: Ref<SVGSVGElement> }): ReactElement {
@@ -30,7 +30,7 @@ export const FILTER_HOST_SELECTOR = "svg.lq-glass-filter-host"
 const scheduled = new WeakSet<Document>()
 
 /**
- * Zero-config auto-mount (§24.4): guarantee the document carries the shared
+ * Zero-config auto-mount (§06): guarantee the document carries the shared
  * filter host. Called from `useGlass` on mount when no `<Material>` context
  * is present. Idempotent — an existing host (from `<Material>`, an earlier
  * surface, or another React tree) short-circuits. The auto-mounted root

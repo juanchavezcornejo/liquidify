@@ -6,7 +6,7 @@
  */
 
 :root {
-  /* iOS regular baseline (ADR-0016). */
+  /* iOS regular baseline (ADR-0014). */
   --lq-glass-material-blur: 2px;
   --lq-glass-fill-0: light-dark(rgba(255, 255, 255, 0.5), rgba(24, 24, 24, 0.5));
 }

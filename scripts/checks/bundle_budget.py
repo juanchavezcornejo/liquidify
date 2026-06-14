@@ -1,4 +1,4 @@
-"""LQ-527 · checker: bundle_budget.py (§24.12)
+"""LQ-527 · checker: bundle_budget.py (§20)
 
 Per-component bundle budget. A component whose shippable source outgrows its
 gzipped budget should not merge. ``size-limit`` is not a dependency, so this

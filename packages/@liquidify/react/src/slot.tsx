@@ -52,7 +52,7 @@ export interface SlotProps {
 
 /**
  * Radix-style `Slot` — merges the props passed to it onto its single React
- * element child instead of rendering a wrapper (D4, §24.11). Rolled in-house
+ * element child instead of rendering a wrapper (D4, §06). Rolled in-house
  * (no Radix dependency, D4). Merge rules:
  *
  * - `className` — concatenated (slot first, child second) so both survive.

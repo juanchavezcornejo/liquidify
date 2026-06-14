@@ -47,7 +47,7 @@ describe("useGlass", () => {
     expect(result.current.props.className).toBe("lq-glass card")
   })
 
-  it("never allocates a canvas — the engine is CSS/SVG only (ADR-0011)", () => {
+  it("never allocates a canvas — the engine is CSS/SVG only (ADR-0009)", () => {
     const spy = vi.spyOn(document, "createElement")
     renderHook(() => useGlass())
     expect(spy).not.toHaveBeenCalledWith("canvas")
@@ -71,7 +71,7 @@ describe("useGlass surface contract (ADR-0007)", () => {
     expect(result.current.props["data-glass-perf"]).toBe("high")
   })
 
-  // Perf derives from the enclosing <Backdrop type> (§24.6): high volatility
+  // Perf derives from the enclosing <Backdrop type> (§04): high volatility
   // opts into the edge-lensing filter. The chain `prop ?? backdrop ?? "low"`
   // must be identical for a direct `useGlass` consumer (e.g. Button) and for
   // `GlassPrimitive`, otherwise the two stamp different perf for the same tree

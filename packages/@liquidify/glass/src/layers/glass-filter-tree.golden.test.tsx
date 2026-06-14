@@ -49,7 +49,7 @@ describe("L1 refraction filter tree · Tier-1 golden", () => {
 
   it("pins the lens + edge-mask data-URIs (edge-attenuation geometry)", () => {
     const { container } = renderFilters()
-    // Data-URIs are generated per shape (§24.9); pin the rect pair from the
+    // Data-URIs are generated per shape (§04); pin the rect pair from the
     // high-perf filter (which carries both the lens feImage and the edge-mask
     // feImage) — the other shapes vary only in ring radius, separately covered
     // by the shape module's unit tests.

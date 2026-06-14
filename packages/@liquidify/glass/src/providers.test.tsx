@@ -8,7 +8,7 @@ import { Material, useMaterialContext } from "./Material"
 import { useGlass } from "./useGlass"
 
 /**
- * Provider surface (§24.4, D7, ADR-0013). `<Material>` scopes the default
+ * Provider surface (§06, D7, ADR-0011). `<Material>` scopes the default
  * material and owns the filter-host mount; `<Backdrop>` scopes backdrop
  * volatility. Providers set defaults only — an explicit prop always wins
  * (`prop ?? context ?? default`).
@@ -68,7 +68,7 @@ describe("<Material> provider (D7)", () => {
   })
 })
 
-describe("<Backdrop> provider (§24.6)", () => {
+describe("<Backdrop> provider (§04)", () => {
   it("defaults to low outside any provider", () => {
     const { result } = renderHook(() => useGlass())
     expect(result.current.props["data-glass-backdrop"]).toBe("low")
@@ -122,7 +122,7 @@ describe("<IncreaseContrast> provider (LQ-532)", () => {
     expect(result.current.props["data-glass-material"]).toBe("regular")
   })
 
-  it("level=on stamps data-glass-contrast but leaves the material untouched (colour-only, ADR-0021)", () => {
+  it("level=on stamps data-glass-contrast but leaves the material untouched (colour-only, ADR-0019)", () => {
     const wrapper = ({ children }: { children: ReactNode }) =>
       createElement(IncreaseContrast, { level: "on" }, children)
     const { result } = renderHook(() => useGlass({ material: "clear" }), { wrapper })

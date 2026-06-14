@@ -55,13 +55,13 @@ pnpm codemod <name> --write src/**/*.tsx  # apply in place
 
 Add one per breaking change (registry entry + a `node --test` case in
 `scripts/codemods/codemods.test.mjs`), and reference it in the package
-CHANGELOG. Shipped: `glassroot-to-material` (era-two `GlassRoot`→`Material`,
+CHANGELOG. Shipped: `glassroot-to-material` (`GlassRoot`→`Material`,
 `material="interactive"`→`"frosted"`).
 
 ## Distribution readiness (LQ-516)
 
 This milestone runs once the 7XX component catalog reaches breadth. Status of
-the §24.12 exit criteria:
+the §20 exit criteria:
 
 - **Per-component bundle budgets** — gated by `bundle_budget` (LQ-527). ✅
 - **Exports map · `sideEffects` · types** — gated by `package_export_map` (LQ-520). ✅

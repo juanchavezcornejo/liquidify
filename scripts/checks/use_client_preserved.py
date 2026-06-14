@@ -1,6 +1,6 @@
-"""LQ-520 · checker: use_client_preserved.py (ADR-0015, D5)
+"""LQ-520 · checker: use_client_preserved.py (ADR-0013, D5)
 
-Pure npm distribution must be RSC-safe (§24.12): a module that uses
+Pure npm distribution must be RSC-safe (§20): a module that uses
 client-only React features has to carry the ``"use client"`` directive so
 the bundler (tsup/rollup) preserves the client boundary and the package
 imports cleanly into a React Server Components tree. Enforce that any
@@ -131,7 +131,7 @@ class UseClientPreserved(Checker):
                     self.name,
                     'client module is missing the leading `"use client"` '
                     "directive — it uses a client-only React feature but would "
-                    "break a React Server Components import (D5, ADR-0015). Add "
+                    "break a React Server Components import (D5, ADR-0013). Add "
                     '`"use client"` as the first line, before any import.',
                     file=posix,
                     line=1,

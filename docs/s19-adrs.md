@@ -1,37 +1,29 @@
 §19 
-## Open decisions · ADRs.
-Three ADRs are locked. The bible-internal placeholder references (ADR-pending 0017, 0018, 0024, etc.) are mnemonics; the canonical filesystem numbering starts at 0001, so the placeholders land at 0004 and up as `docs/adr/` files when their triggers fire. 
+## Decisions · ADRs.
+Twenty ADRs are locked, contiguous from 0001. Each records why a non-obvious decision was made; the canonical numbering is the `docs/adr/NNNN-*.md` files. An ADR is append-only — superseding a decision means writing a new ADR that names the old one, not editing history. 
 ### Locked ADRs 
 | ADR | Decision | Scope |
 | --- | --- | --- |
-| ADR-0001 | Hook architecture · agent-agnostic, Python, git-first | Locks an agent-agnostic stack rather than any single agent's PreToolUse / PostToolUse events. Three git stages: pre-commit, commit-msg, pre-push. Single Python orchestrator. Same code from git, CI, agents. |
-| ADR-0002 | Coverage floors · 100% line · 85–90% branch · mutation probe hook-enforced | 100% line; 85% branch components, 90% branch glass. The mutation probe is a commit-msg trailer requirement, not just a discipline. Floors sit high without new tautology risk because the probe carries the falsifiability load. |
-| ADR-0003 | CSS units · rem-primary · tokens-only · no raw values | Fills a gap not previously decided. Locks the primary unit, the allow-list of escape units (% · vh/dvh/svh/lvh · ch · fr), the deny-list (px · em · pt, raw colors, inline style, Tailwind utilities), and the path allow-list where raw values are permitted. |
-
-> Era-two locks (§24 · LQ-511) — `docs/adr/` also carries the era-two charter decisions: **ADR-0011** css-svg-no-capture (D1/D2), **ADR-0012** material-a11y-scale (D6), **ADR-0013** provider-surface (D4/D7) are **new locks**; **ADR-0004 / 0006 / 0007** are amended for era two and **ADR-0010** (WebGL coverage carve-out) is **retired**. The "pending placeholders" table below predates the filesystem ADRs (0004 + already exist on disk) and is a **mnemonic list only** — the canonical numbering is the `docs/adr/NNNN-*.md` files (see ¶1). Several pending questions are now resolved or moot: the polymorphism contract (0004 mnemonic) → ADR-0013 (`asChild`, D4); GlassRoot mount strategy (0009 mnemonic) → `<Material>` zero-config auto-mount (§24.4); the RSC boundary (0010 mnemonic) → `use_client_preserved` / D5 (ADR-0015); the animation primitive (0007 mnemonic) → ADR-0008 (in-house motion). The worker-bridge and perf-probe mnemonics (0016 / 0017) are **moot** — WebGL and OffscreenCanvas are gone (ADR-0011).
-
-### Pending — bible-internal placeholders 
-Filesystem ADRs 0001–0003 occupy the first slots, so these placeholders land as `docs/adr/0004-*.md` through `docs/adr/0020-*.md` when their triggers fire. 
-
-| ADR | Question | Decision by | What it needs |
-| --- | --- | --- | --- |
-| ADR-0004 | Polymorphism contract: asChild + Slot composition vs render-prop vs both | Before Sprint 1 | Prototype on Switch (Sprint 0). Consumer feedback from one external team. Comparison against Radix and Ark conventions. |
-| ADR-0005 | Apple HIG + design tokens are authoritative · axe color-contrast warn-only | **Accepted 2026-05-27** | See `docs/adr/0005-apple-hig-authoritative.md`. Enshrines HIG/tokens as the source of truth; axe contrast violations on tokenised surfaces warn but never block. |
-| ADR-0006 | Token theming · single dark/light pair or full useTheme() contract | Before Sprint 2 | Survey of consumer expectations. Cost estimate for the override machinery. Style Dictionary can express the override layer cleanly. |
-| ADR-0007 | Animation primitive · in-house spring · Framer Motion peer · CSS-only with View Transitions | Before Sprint 2 | Bundle-size implications. View Transitions support uneven; Framer Motion heavy and React-only; in-house is yet another thing to maintain. Prototype each on Modal. |
-| ADR-0008 | peerDependencies policy · how aggressive on minimum versions | Before public RC | Default proposal: react ≥ 19.0.0, react-dom ≥ 19.0.0, no other hard peers. Validate with one downstream integration. |
-| ADR-0009 | <GlassRoot> mount strategy · required vs graceful fallback | Sprint 0 retro | Required = simpler engine, consumer footgun. Fallback = each component ships its own filter copy (more bytes). Driven by Sprint 0 prototype. |
-| ADR-0010 | RSC boundary · blanket "use client" vs split entry points | Before Sprint 3 | Split adds maintenance complexity but unlocks server-streaming. Need consumer evidence RSC matters for adoption. |
-| ADR-0011 | Apple HIG / Liquid Glass scrape policy · counsel review | Before public RC | External legal review of scrape rate, cache retention, redistribution stance, attribution wording. ADR is written even if conclusion is "what we do is fine." |
-| ADR-0012 | "Liquid Glass" descriptive use in public docs & marketing | Before public RC | Co-decided with ADR-0011. Continue as descriptive technique name (with attribution) or rename publicly. Code identifiers do not change either way. |
-| ADR-0013 | React Compiler matrix · separate CI job or assume parity | When React Compiler GA | Adds CI time; adds a second visual snapshot baseline. Likely separate job for the glass engine; assume parity for components. Validate with one component. |
-| ADR-0014 | Per-component snapshot threshold tuning · laxer for stochastic refraction | Sprint 3 retro | Modal blur over animated content may need 2.0% / 0.7% instead of the 1.5% / 0.5% default. Per-component overrides are explicit ADRs, never silent. |
-| ADR-0015 | Opus tier-share ceiling · 8% vs 5% sustained | Sprint 2 retro | Data from Sprints 0–1. If within budget on the 80/15/5 split, tighten to 80/16/4. |
-| ADR-0016 | Worker bridge transferable contract · ownership semantics for OffscreenCanvas | Glass engine sprint that introduces cinematic tier | The "no SharedArrayBuffer" stance is locked. The remaining decision is the per-surface transfer cadence. |
-| ADR-0017 | Perf-probe pass criteria · what counts as "cinematic tier passed the budget" | Glass engine sprint as above | Calibration on representative scene. Cache key (UA + GPU vendor hint) policy. |
-| ADR-0018 | Token --lq-bp-* naming · keep Tailwind-aligned numerics or rename | Before Sprint 1 | Tailwind's sm/md/lg/xl/2xl is industry-familiar but couples our breakpoint naming to a tool we don't ship. Default: keep, document the deliberate alignment. |
-| ADR-0019 | Notion schema for LQ tickets · what fields are required on every card | Before LQ-010 | Title, status, ADR-references, originating spec section. Possibly: estimated tier-share, target sprint. Decision lives in Notion's database schema — ADR records why those fields and not others. |
-| ADR-0020 | Visual snapshot storage · in-repo vs git-LFS vs external store | When snapshot dir exceeds 50MB | In-repo is fine for v0.1. LFS at threshold. External store (S3) only if LFS bandwidth becomes a constraint. |
+| ADR-0001 | Hook architecture · agent-agnostic, Python, git-first | Agent-agnostic stack rather than any single agent's PreToolUse / PostToolUse events. Three git stages: pre-commit, commit-msg, pre-push. Single Python orchestrator. Same code from git, CI, agents. Governs §15. |
+| ADR-0002 | Coverage floors · 100% line · 85–90% branch · mutation probe hook-enforced | 100% line; 85% branch components, 90% branch glass. The mutation probe is a commit-msg trailer requirement. Floors sit high without new tautology risk because the probe carries the falsifiability load. Governs §12. |
+| ADR-0003 | CSS units · rem-primary · tokens-only · no raw values | The primary unit, the allow-list of escape units (% · vh/dvh/svh/lvh · ch · fr), the deny-list (px · em · pt, raw colors, inline style, Tailwind utilities), and the path allow-list where raw values are permitted. Governs §04. |
+| ADR-0004 | Glass engine styling · token-backed CSS classes, no computed inline style | Layers are pure style-builders emitting `--lq-glass-*` custom properties; a shipped stylesheet consumes them. No `style={...}` beyond the single token-reference carve-out. |
+| ADR-0005 | Apple HIG + design tokens are authoritative · axe contrast warn-only | HIG/tokens are the source of truth; axe contrast violations on tokenised surfaces warn but never block. |
+| ADR-0006 | Glass engine fidelity · material × perf refraction | Six SVG filters keyed by material × perf; per-material multipliers in TS; edge lensing as a high-volatility opt-in. iOS baseline at `:root`. |
+| ADR-0007 | Glass engine surface contract | `useGlass` is the sole stamping authority for `data-glass-material` / `data-glass-perf`; a single element per surface; `GlassPrimitive` delegates. |
+| ADR-0008 | In-house motion engine (`@liquidify/motion`) | WAAPI + a pure spring integrator + a shared rAF scheduler; no third-party animation runtime ships. Drives the Chrome warp and the liquid lens. |
+| ADR-0009 | CSS/SVG engine · no capture | The engine never snapshots/rasterizes the backdrop; no WebGL, no L4. Three CSS/SVG layers. Enforced by `no_capture` and `engine_css_svg_only`. Supersedes the §04 four-layer model. |
+| ADR-0010 | Material scale · `frosted · regular · clear`, with a11y floors | The single clarity axis, accessibility-graded; solid is the unnamed floor under `forced-colors` / no-`backdrop-filter`. |
+| ADR-0011 | Provider surface · `<Theme>` · `<Material>` · `<Backdrop>`, plus `asChild` | Three orthogonal nestable providers, zero-config; `asChild`/Slot is the universal composition seam. Supersedes the §05 `PlatformProvider` model. |
+| ADR-0012 | Glass is obligatory · solid is the accessible/perf floor | Every component consumes the engine; there is no glass-less variant. Solid is reached only by a11y/perf fallbacks. |
+| ADR-0013 | Pure npm distribution (`@liquidify/react`) | Install + import; strict tree-shaking, per-component budgets, `"use client"` preserved, RSC/SSR-safe. Supersedes the §20 distribution framing. |
+| ADR-0014 | iOS-only engine · platform-variant switching removed | The iOS values are the single `:root` baseline; no `data-platform`. macOS/iPadOS sources archived. Supersedes the §05 three-variant model. |
+| ADR-0015 | Controlled/uncontrolled contract for value-bearing controls | Uncontrolled by default (`defaultValue`); controlled requires `value` + `onChange`; mismatch warns in development. |
+| ADR-0016 | Public component API surface and data-attribute namespace | The shared prop vocabulary and the `data-*` attribute namespace every component exposes. |
+| ADR-0017 | Semantic HTML and the per-component ARIA contract | Native elements first; the keyboard, focus, and ARIA obligations each widget owes. |
+| ADR-0018 | Canonical size scale | The `mini · small · regular · large · xlarge` size scale shared across the catalog. |
+| ADR-0019 | Accessibility is colour-only · the glass engine is never demoted | `prefers-contrast` / `<IncreaseContrast>` remap colour tokens to their `-ic` siblings only; blur/warp/specular are untouched. Supersedes the ADR-0010 material demotion. |
+| ADR-0020 | Component-catalog stories carry no bespoke styling | Stories use the providers and component props only; no inline style or ad-hoc CSS. |
 
 ### How to write the next ADR 
 ADRs are small, declarative, and append-only. A new ADR is written when (a) a previously-locked decision is overridden — in which case the new ADR supersedes the old by name — or (b) a non-obvious decision needs a why-history that the code itself cannot carry. Template: 

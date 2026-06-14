@@ -2,11 +2,11 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 import { type GovernorSignals, RENDER_LADDER, resolveRenderMode } from "./perf-governor"
 
 /**
- * Perf governor (§24.8, ADR-0014). Glass is obligatory, so the cost
+ * Perf governor (§04, ADR-0012). Glass is obligatory, so the cost
  * mitigations are mandatory: a pure function maps the declared backdrop
  * volatility plus the environment signals to an effective render mode,
  * stepping down the ladder animated → static → frosted → solid under each
- * §24.8 trigger. Pure and deterministic — no DOM, so it is unit-testable and
+ * §04 trigger. Pure and deterministic — no DOM, so it is unit-testable and
  * SSR-safe.
  */
 const NONE: GovernorSignals = {
@@ -25,7 +25,7 @@ describe("RENDER_LADDER", () => {
   })
 })
 
-describe("resolveRenderMode (§24.8)", () => {
+describe("resolveRenderMode (§04)", () => {
   it("keeps a high backdrop animated when nothing is constrained", () => {
     expect(resolveRenderMode("high", NONE)).toBe("animated")
   })

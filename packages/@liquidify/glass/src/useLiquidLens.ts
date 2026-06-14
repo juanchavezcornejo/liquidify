@@ -14,7 +14,7 @@ export type UseLiquidLensOptions = Omit<LiquidLensOptions, "el" | "scheduler"> &
 }
 
 /**
- * React binding for {@link createLiquidLens} (§24.10). Creates the controller
+ * React binding for {@link createLiquidLens} (§04). Creates the controller
  * once the surface ref resolves, tears it down on unmount, and hands the
  * morph surface (`grab`/`release`/`moveTo`) to the component. Returns `null`
  * on the server and the first client render — callers optional-chain.

@@ -20,7 +20,7 @@ Definitions kept short. Every term either points to the canonical bible section 
 | pre-push (hook) | Third git-hook stage. Heavy checks before the branch leaves the developer's machine. Typecheck, full test suite, coverage floors, visual regression on changed components, branch-name format. Budget: < 90s. |
 | --strict (flag) | Optional flag to scripts/check.py. Exits on the first error rather than collecting; tight feedback loop for agents and CI. |
 | Three durable sources of truth | Code (what the library is and does), Notion (what work is happening), ADRs (why decisions were made). The project's operating principle: every fact belongs to exactly one of the three. |
-| Viewport matrix | The Tailwind-aligned set of viewport widths (sm/md/lg/xl/2xl + sub-sm) crossed with platform variants (iOS, iPadOS, macOS) — nine plausible cells. Declared per-component in spec § 7; enforced by viewport_matrix.py. §12.5. |
+| Viewport matrix | The Tailwind-aligned set of viewport widths (sm/md/lg/xl/2xl + sub-sm). v1 ships a single platform (iOS), so the matrix is viewport-only — no platform axis. Declared per-component in spec § 7; enforced by viewport_matrix.py. §12.5. |
 
 ### Core vocabulary 
 Brief reminders of the project's core vocabulary. Full definitions live in their owning sections of the bible. 
@@ -30,22 +30,28 @@ Brief reminders of the project's core vocabulary. Full definitions live in their
 | Adversarial review | Cross-model second-pass on a diff before commit. Manual (§15.5). | §09 |
 | Amendment protocol | The process for changing a locked decision via ADR. | §22 |
 | Bible | This document. Canonical reference; if it's silent on a topic that goes wrong, file an amendment. | §01 |
-| Backdrop warp | SVG-displacement refraction of the live backdrop. Chrome only; Safari/FF get frost + the static specular rim, no warp. | §24.3 |
-| Contrast floor | Per-platform token defining the minimum tint opacity that guarantees 4.5:1 contrast. | §04 |
+| `<Theme type>` | Scheme provider — `light · dark · system`, default `light`. Exported from `@liquidify/glass`. | §06 |
+| `<Material default>` | Glass-material provider + filter-host mount — default `regular`. | §06 |
+| `<Backdrop type>` | Backdrop-volatility / perf scope — `static · low · high`, default `low`. | §04 · §06 |
+| Backdrop warp | SVG-displacement refraction of the live backdrop. Chrome only; Safari/FF get frost + the static specular rim, no warp. | §04 |
+| Liquid lens | Interaction-driven spring morph on the glass surface (all browsers). | §04 |
+| Render mode | idle · lens-only · live — derived from `<Backdrop type>`. | §04 |
+| Solid | The unnamed opaque accessible fallback surface — not a `material` value. | §06 |
+| Contrast floor | Token defining the minimum tint opacity that guarantees 4.5:1 contrast. | §04 |
 | Doc-fetcher | Subagent that fetches and caches HIG pages. Orchestrator never reads raw HIG. | §08, §10 |
 | Falsifiable verification | Every status claim names what would have falsified it. No "looks good" prose. | §12.6 |
 | Figma extractor | Subagent that pulls design tokens and component anatomy from Figma. | §08, §10 |
-| Three layers | L1 SVG refraction · L2 backdrop blur/saturate · L3 tint/specular. CSS/SVG only, no L4. | §04 · §24.3 |
-| Glass engine | @liquidify/glass. The three-layer CSS/SVG renderer + `<Material>`/`<Backdrop>` + token resolution. | §04 · §24 |
+| Three layers | L1 SVG refraction · L2 backdrop blur/saturate · L3 tint/specular. CSS/SVG only, no L4. | §04 |
+| Glass engine | @liquidify/glass. The three-layer CSS/SVG renderer + `<Material>`/`<Backdrop>` + token resolution. | §04 |
 | Locked spec | A spec.md whose hash is recorded in spec_locked.json; immutable for the sprint. | §11 |
-| Platform variant | iOS only (v1). iPadOS / macOS token sources archived, not rendered (ADR-0016). | §05 |
+| Platform variant | iOS only (v1). iPadOS / macOS token sources archived, not rendered (ADR-0014). | §05 |
 | Regression corpus | The tests/regression/RG-*.test.ts archive. One file per fixed bug, forever. | §12.7 |
 | Routing matrix | The Haiku/Sonnet/Opus assignment for each task class. 80/15/5 sustained target. | §09 |
 | Spec validate | spec_validate.py. Schema check on spec.md; runs at pre-commit. | §11, §15 |
 | Spec-writer | Subagent that authors spec.md against the §11 schema. | §08, §10 |
 | Sprint freeze | A locked spec is read-only for the sprint duration. Mutation needs an ADR. | §11 |
 | Subagent | An isolated worker with its own context window. Seven defined; cap at 60-line system prompts. | §08 |
-| Material scale | Per-element glass clarity: `frosted · regular · clear`, plus the solid a11y/perf fallback. | §24.5 |
+| Material scale | Per-element glass clarity: `frosted · regular · clear`, plus the solid a11y/perf fallback. | §06 |
 | Token economy | The discipline of treating context-window tokens as a budgeted resource. | §14 |
 
 ### Cross-reference map 
@@ -54,7 +60,7 @@ Where to look first for each category of concern:
 | If you're looking for… | Start at |
 | --- | --- |
 | What the library does | The component's spec.md, then TSDoc on its export |
-| Why a decision was made | docs/adr/ — 0001/0002/0003 locked + the era-two charter (0011–0015); see §19 |
+| Why a decision was made | docs/adr/ — the locked decisions 0001–0020; see §19 |
 | What work is happening | Notion via the MCP connector — never a repo file |
 | How a rule is enforced | scripts/checks/<rule>.py — the rule is the checker |
 | How to add a token | packages/@liquidify/tokens/README.md + src/raw/ |

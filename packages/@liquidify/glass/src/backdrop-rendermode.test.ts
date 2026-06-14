@@ -3,7 +3,7 @@ import type { GovernorSignals } from "./perf-governor"
 import { deriveRenderMode } from "./render-mode"
 
 /**
- * Render modes (§24.6). The `<Backdrop type>` declaration plus the governor
+ * Render modes (§04). The `<Backdrop type>` declaration plus the governor
  * signals derive how much per-frame work a surface may do:
  *
  * - `idle`        — render once, then stop (no rAF).
@@ -21,7 +21,7 @@ const NONE: GovernorSignals = {
   liveSurfaceCount: 1,
 }
 
-describe("deriveRenderMode (§24.6)", () => {
+describe("deriveRenderMode (§04)", () => {
   it("static → idle: paint once, no animation loop", () => {
     expect(deriveRenderMode("static", NONE)).toBe("idle")
   })

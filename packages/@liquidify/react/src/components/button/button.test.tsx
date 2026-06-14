@@ -131,7 +131,7 @@ describe("Button — variant prop", () => {
 })
 
 // ---------------------------------------------------------------------------
-// 4. Size prop sets data-size; default is regular (ADR-0020)
+// 4. Size prop sets data-size; default is regular (ADR-0018)
 // ---------------------------------------------------------------------------
 describe("Button — size prop", () => {
   it("default size is regular via data-size attribute", () => {

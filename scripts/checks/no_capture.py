@@ -1,6 +1,6 @@
-"""LQ-520 · checker: no_capture.py (ADR-0011, D1)
+"""LQ-520 · checker: no_capture.py (ADR-0009, D1)
 
-No capture, ever (§24 D1). The engine never snapshots, rasterizes, or
+No capture, ever (§04 D1). The engine never snapshots, rasterizes, or
 streams the page behind the glass — refraction rides CSS `backdrop-filter`,
 which samples the live backdrop for free. Ban the backdrop-capture APIs in
 package source so a contributor cannot reintroduce a screenshot path (the
@@ -68,7 +68,7 @@ class NoCapture(Checker):
                     if needle in line:
                         report.add(
                             self.name,
-                            f'"{needle}" is banned — {why} (D1, ADR-0011).',
+                            f'"{needle}" is banned — {why} (D1, ADR-0009).',
                             file=posix,
                             line=lineno,
                             severity="error",

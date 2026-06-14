@@ -4,12 +4,12 @@ import type { GovernorSignals } from "./perf-governor"
 import { createWarpController } from "./warp-controller"
 
 /**
- * Warp controller (§24.10, LQ-514) — the Chrome backdrop-warp track. A
+ * Warp controller (§04, LQ-514) — the Chrome backdrop-warp track. A
  * per-surface displacement animator: it mounts a private filter (cloning the
  * surface's shape lens), spring-animates the `feDisplacementMap` scale, and
  * routes the surface to it by overriding `--lq-glass-filter` while active.
  * The browser re-samples the live backdrop each frame — no capture (D1).
- * Framework-neutral (§24.12): plain DOM + the shared motion scheduler.
+ * Framework-neutral (§20): plain DOM + the shared motion scheduler.
  */
 const NONE: GovernorSignals = {
   reducedMotion: false,

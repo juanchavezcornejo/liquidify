@@ -1,7 +1,7 @@
-"""LQ-519 · checker: backdrop_prop_guard.py (§24.4)
+"""LQ-519 · checker: backdrop_prop_guard.py (§06)
 
 ``<Backdrop>`` is a performance/volatility scope, **not** a background
-renderer (§24.4 rule). There is no ``<Backdrop src=…>``: the provider
+renderer (§06 rule). There is no ``<Backdrop src=…>``: the provider
 declares how volatile the backdrop *behind* the glass is; it never paints
 one. Ban ``src``/``source`` props on a ``<Backdrop`` JSX open tag so the
 misread cannot ship.
@@ -65,7 +65,7 @@ class BackdropPropGuard(Checker):
                     report.add(
                         self.name,
                         "<Backdrop> is a perf scope, not a background renderer — "
-                        "it takes no src/source prop (§24.4). Declare volatility "
+                        "it takes no src/source prop (§06). Declare volatility "
                         'via type="static|low|high" and paint the backdrop as '
                         "ordinary DOM behind the glass.",
                         file=posix,

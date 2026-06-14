@@ -1,6 +1,6 @@
 """LQ-531 · checker: no_platform_switching.py
 
-iOS-only engine (ADR-0016). The engine supports a single platform (iOS); the
+iOS-only engine (ADR-0014). The engine supports a single platform (iOS); the
 old iOS/iPadOS/macOS variant switch is gone. Ban the platform-switching
 vocabulary in engine source and codegen so a contributor cannot reintroduce
 a `data-platform` read/selector, a per-platform token lookup table, or the
@@ -16,7 +16,7 @@ absence). Banned substrings (any non-test text file in scope):
 Preventive-green after the cut; fires at touch-time so it lands in the same PR
 as the removal. The token *source files* under
 `packages/@liquidify/tokens/src/raw/{macos,ipados}/**` are JSON data, not in
-scope, and stay on disk (archived) per ADR-0016.
+scope, and stay on disk (archived) per ADR-0014.
 """
 
 from pathlib import Path
@@ -73,7 +73,7 @@ class NoPlatformSwitching(Checker):
                     if needle in line:
                         report.add(
                             self.name,
-                            f'"{needle}" is banned — {why} (ADR-0016).',
+                            f'"{needle}" is banned — {why} (ADR-0014).',
                             file=posix,
                             line=lineno,
                             severity="error",

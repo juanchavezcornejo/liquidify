@@ -1,14 +1,14 @@
-# ADR-0021 — Accessibility is colour-only; the glass engine is never demoted
+# ADR-0019 — Accessibility is colour-only; the glass engine is never demoted
 
 - **Status:** Accepted
 - **Date:** 2026-06-14
-- **Supersedes (in part):** [ADR-0012] — the `prefers-contrast` /
+- **Supersedes (in part):** [ADR-0010] — the `prefers-contrast` /
   `prefers-reduced-transparency` material demotion.
-- **Relates to:** [LQ-534] · [LQ-532] · §24 D6 · [ADR-0013]
+- **Relates to:** [LQ-534] · [LQ-532] · §04 D6 · [ADR-0011]
 
 ## Context
 
-ADR-0012 made every surface demote to the `frosted` material under
+ADR-0010 made every surface demote to the `frosted` material under
 `prefers-reduced-transparency: reduce` **or** `prefers-contrast: more`, and
 `<IncreaseContrast level="on">` forced the same demotion (it set the material to
 `frosted` in `useGlass` and dropped the refraction warp in `glass.css`).
@@ -27,7 +27,7 @@ swept into the same block for no principled reason.
 preference.**
 
 1. Every colour token has an increased-contrast (`-ic`) sibling
-   (`--lq-color-<name>-ic[-light|-dark]`, [ADR-0012]→[LQ-534]). Achromatic
+   (`--lq-color-<name>-ic[-light|-dark]`, [ADR-0010]→[LQ-534]). Achromatic
    values (pure white/black, near-black labels), the **glass-tint** material
    tokens, and backgrounds map to themselves; translucent neutrals raise alpha;
    chromatics use Apple's accessible variants.
@@ -47,14 +47,14 @@ preference.**
    still stamped (the colour-remap hook).
 
 The `forced-colors: active` and no-`backdrop-filter` **solid floors** from
-ADR-0012 are unchanged — those are mandatory OS/engine-support modes, not the
+ADR-0010 are unchanged — those are mandatory OS/engine-support modes, not the
 "increase contrast" path, and legitimately replace the surface.
 
 ## Consequences
 
 - High-contrast surfaces keep their exact glass material; only colours shift.
 - The `-ic` remap lives entirely in CSS (`glass.css` + the token layer), so it
-  is SSR-safe and needs no re-render (ADR-0011, CSS-first).
+  is SSR-safe and needs no re-render (ADR-0009, CSS-first).
 - Deterministic guards: `contrast_color_only` rejects any engine declaration in
   a contrast rule; `ic-color.test` asserts every base token has an `-ic` sibling
   and that `glass-tint` / achromatics are identity.
@@ -67,6 +67,6 @@ ADR-0012 are unchanged — those are mandatory OS/engine-support modes, not the
 - **Keep the frosted demotion for `prefers-contrast`.** Changes the material
   identity for a colour request; the two axes are orthogonal.
 - **Render a DOM wrapper from `<IncreaseContrast>` to stamp the attribute
-  higher.** Kept it a zero-DOM context (ADR-0013); the per-surface stamp plus the
+  higher.** Kept it a zero-DOM context (ADR-0011); the per-surface stamp plus the
   document-level `prefers-contrast` `:root` remap covers both paths.
 - **Bump `glass-tint` for contrast.** That *is* changing the glass; excluded.

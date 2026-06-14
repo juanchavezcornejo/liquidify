@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 import { type GovernorSignals, MAX_LIVE_SURFACES, RENDER_LADDER, resolveRenderMode } from "./perf-governor"
 
 /**
- * LQ-528 · P2 perf exit gate (§24.8/§24.15). "Janks at 50 instances = demo,
+ * LQ-528 · P2 perf exit gate (§04/§18). "Janks at 50 instances = demo,
  * not library." The deterministic, merge-blocking half of the gate: at the
  * 50-surface danger line the auto-governor must freeze animation so a page of
  * glass cannot melt down. (The raw per-frame Playwright trace — 2 ms budget,

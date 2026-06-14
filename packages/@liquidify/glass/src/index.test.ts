@@ -20,7 +20,7 @@ describe("@liquidify/glass entry surface", () => {
     expect(typeof glass.l3Gradient).toBe("object")
   })
 
-  it("exports no tier, probe, or GPU-pass surface (ADR-0011)", () => {
+  it("exports no tier, probe, or GPU-pass surface (ADR-0009)", () => {
     const names = Object.keys(glass)
     expect(names.some((n) => n.toLowerCase().includes("tier"))).toBe(false)
     expect(names.some((n) => n.toLowerCase().includes("capabilit"))).toBe(false)

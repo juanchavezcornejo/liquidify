@@ -1,4 +1,4 @@
-"""LQ-702 · checker: component_api.py (ADR-0018)
+"""LQ-702 · checker: component_api.py (ADR-0016)
 
 Each component presents one public surface: it exports the component `<Name>`
 and its `<Name>Props` as named exports, forwards a ref (React 19 `ref` prop or
@@ -42,14 +42,14 @@ class ComponentApi(Checker):
             if name not in facts.exports:
                 report.add(
                     self.name,
-                    f"must export the component `{name}` as a named export (ADR-0018).",
+                    f"must export the component `{name}` as a named export (ADR-0016).",
                     file=posix,
                     severity="error",
                 )
             if props_name not in facts.exports:
                 report.add(
                     self.name,
-                    f"must export `{props_name}` as a named export (ADR-0018).",
+                    f"must export `{props_name}` as a named export (ADR-0016).",
                     file=posix,
                     severity="error",
                 )
@@ -58,7 +58,7 @@ class ComponentApi(Checker):
             if not facts.has_forward_ref and "ref" not in props:
                 report.add(
                     self.name,
-                    f"must forward a ref — add a `ref` prop to `{props_name}` or use forwardRef (ADR-0018).",
+                    f"must forward a ref — add a `ref` prop to `{props_name}` or use forwardRef (ADR-0016).",
                     file=posix,
                     severity="error",
                 )
@@ -68,7 +68,7 @@ class ComponentApi(Checker):
                     report.add(
                         self.name,
                         f"`{attr}` is engine-reserved — component state uses `data-<state>`, "
-                        "not `data-glass-*` (ADR-0018).",
+                        "not `data-glass-*` (ADR-0016).",
                         file=posix,
                         severity="error",
                     )

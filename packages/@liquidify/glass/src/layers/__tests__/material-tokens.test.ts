@@ -3,7 +3,7 @@ import { resolve } from "node:path"
 import { describe, expect, it } from "vitest"
 
 const REPO_ROOT = resolve(__dirname, "../../../../../..")
-// LQ-518 (D6/ADR-0012): the scale is frosted/regular/clear — the accessible
+// LQ-518 (D6/ADR-0010): the scale is frosted/regular/clear — the accessible
 // tier, the default, and the showpiece. All platforms share the same 3.
 const IOS_TIERS = ["frosted", "regular", "clear"] as const
 const MACOS_TIERS = ["frosted", "regular", "clear"] as const
@@ -81,7 +81,7 @@ describe("material-tokens.generated.ts", () => {
     expect(existsSync(GEN_TS)).toBe(true)
   })
 
-  it("exports IOS_MATERIAL_TOKENS only — no per-platform variants (ADR-0016)", () => {
+  it("exports IOS_MATERIAL_TOKENS only — no per-platform variants (ADR-0014)", () => {
     const src = readFileSync(GEN_TS, "utf8")
     expect(src).toContain("export const IOS_MATERIAL_TOKENS")
     expect(src).not.toContain("MACOS_MATERIAL_TOKENS")
@@ -122,16 +122,16 @@ describe("material-tokens.generated.css", () => {
 
   it(":root fallback has iOS regular blur (2px) and light fill baseline", () => {
     const css = readFileSync(GEN_CSS, "utf8")
-    // iOS regular is the single baseline (ADR-0016). LQ-523: blur is MODEST —
+    // iOS regular is the single baseline (ADR-0014). LQ-523: blur is MODEST —
     // Apple's frost is mostly the white veil; Regular's veil carries the
     // separation so the blur eases to 2px without losing the frost.
     expect(css).toContain("--lq-glass-material-blur: 2px")
     expect(css).toContain("--lq-glass-fill-0: light-dark(")
   })
 
-  it("scopes material tokens to the per-surface attribute, no platform root (ADR-0016)", () => {
+  it("scopes material tokens to the per-surface attribute, no platform root (ADR-0014)", () => {
     // Material is a *per-surface* property: `data-glass-material` lands on the
-    // glass element (button). v1 has a single iOS variant (ADR-0016), so there
+    // glass element (button). v1 has a single iOS variant (ADR-0014), so there
     // is no document-root platform scope — the selector is the surface attribute
     // alone, overriding the :root fallback by source order.
     const css = readFileSync(GEN_CSS, "utf8")
@@ -147,7 +147,7 @@ describe("material-tokens.generated.css", () => {
     expect(css).toContain("light-dark(")
   })
 
-  it("has vibrant fill and label vars at :root (ADR-0016)", () => {
+  it("has vibrant fill and label vars at :root (ADR-0014)", () => {
     const css = readFileSync(GEN_CSS, "utf8")
     expect(css).toContain("--lq-vibrant-fill-primary:")
     expect(css).toContain("--lq-vibrant-label-primary:")

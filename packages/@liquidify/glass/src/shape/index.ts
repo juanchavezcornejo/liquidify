@@ -1,5 +1,5 @@
 /**
- * Shape system barrel (§24.9, LQ-513). Surfaces are not only rounded
+ * Shape system barrel (§04, LQ-513). Surfaces are not only rounded
  * rectangles: the lens map is generated from the silhouette (SDF → SVG
  * data-URI, CPU only — D2), the common shapes are analytic and free, and the
  * squircle ships a `clip-path` path. The measured `--lq-glass-corner-radius`
@@ -7,7 +7,7 @@
  * consumer opt-in.
  */
 
-/** The shape presets a surface can render through (§24.9). */
+/** The shape presets a surface can render through (§04). */
 export const GLASS_SHAPES = ["rect", "pill", "circle", "squircle"] as const
 export type GlassShape = (typeof GLASS_SHAPES)[number]
 

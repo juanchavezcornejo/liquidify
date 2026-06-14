@@ -35,7 +35,7 @@ export interface ThemeProps {
 }
 
 /**
- * Scheme provider (§24.4, D7, ADR-0013) — the first of the era-two engine
+ * Scheme provider (§06, D7, ADR-0011) — the first of the era-two engine
  * providers, living in `@liquidify/glass` beside {@link Material} and
  * {@link Backdrop} because the scheme governs the whole engine: every
  * `--lq-glass-*` token pair and the engine's default font colour are authored

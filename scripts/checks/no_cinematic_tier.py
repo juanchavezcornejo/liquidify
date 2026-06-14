@@ -1,6 +1,6 @@
-"""LQ-517 · checker: no_cinematic_tier.py (ADR-0011)
+"""LQ-517 · checker: no_cinematic_tier.py (ADR-0009)
 
-The cinematic tier is removed with the WebGL (L4) pass (§24 D2). The v2
+The cinematic tier is removed with the WebGL (L4) pass (§04 D2). The v2
 engine has no tier negotiation: every surface renders the CSS/SVG stack,
 modulated only by the ``material`` scale and the ``<Backdrop>`` volatility
 scope. Ban the dropped tier vocabulary so it cannot creep back in.
@@ -69,7 +69,7 @@ class NoCinematicTier(Checker):
                     if needle in line:
                         report.add(
                             self.name,
-                            f'"{needle}" is banned — {why} (D2, ADR-0011).',
+                            f'"{needle}" is banned — {why} (D2, ADR-0009).',
                             file=posix,
                             line=lineno,
                             severity="error",

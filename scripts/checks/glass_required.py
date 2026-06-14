@@ -1,6 +1,6 @@
-"""LQ-520 · checker: glass_required.py (ADR-0014, D3)
+"""LQ-520 · checker: glass_required.py (ADR-0012, D3)
 
-Glass is obligatory (§24 D3): every component's identity is the Liquid
+Glass is obligatory (§04 D3): every component's identity is the Liquid
 Glass material — it is on by default, with the solid surface only as the
 a11y/perf fallback. Enforce that each component implementation file
 consumes the engine: it must import `useGlass` (directly or transitively
@@ -59,7 +59,7 @@ class GlassRequired(Checker):
                     self.name,
                     "component does not consume the glass engine — glass is "
                     "obligatory (D3): import useGlass (or render a GlassPrimitive) "
-                    "or apply the lq-glass class (ADR-0014).",
+                    "or apply the lq-glass class (ADR-0012).",
                     file=posix,
                     severity="error",
                 )

@@ -10,8 +10,8 @@ What user problem does this component solve. One paragraph. No jargon.
 - Default values for every optional prop.
 - Polymorphism rules (asChild? composition? render-prop?).
 
-- Layer composition (which of the three CSS/SVG layers L1–L3 does this surface use? §04 · §24.3).
-- Material scale: behaviour at frosted / regular / clear, and the solid a11y fallback (§24.5 · ADR-0012).
+- Layer composition (which of the three CSS/SVG layers L1–L3 does this surface use? §04).
+- Material scale: behaviour at frosted / regular / clear, and the solid a11y fallback (§06 · ADR-0010).
 - Token references (variant → token map). NEVER hard-coded values.
 - Motion: durations, easings, reduced-motion behaviour.
 - Platform variants: differences for iOS / iPadOS / macOS.

@@ -1,4 +1,4 @@
-"""LQ-702 · checker: controlled_props.py (ADR-0017)
+"""LQ-702 · checker: controlled_props.py (ADR-0015)
 
 A value-bearing control exposes one fixed state API: a controlled value
 (`value` or `checked`), its uncontrolled seed (`defaultValue` or
@@ -53,7 +53,7 @@ class ControlledProps(Checker):
             if not ({"value", "checked"} & props):
                 report.add(
                     self.name,
-                    "value-bearing control must expose a controlled `value` or `checked` (ADR-0017).",
+                    "value-bearing control must expose a controlled `value` or `checked` (ADR-0015).",
                     file=posix,
                     severity="error",
                 )
@@ -61,14 +61,14 @@ class ControlledProps(Checker):
                 report.add(
                     self.name,
                     "value-bearing control must expose `defaultValue` or `defaultChecked` "
-                    "for uncontrolled use (ADR-0017).",
+                    "for uncontrolled use (ADR-0015).",
                     file=posix,
                     severity="error",
                 )
             if "onChange" not in props:
                 report.add(
                     self.name,
-                    "value-bearing control must expose `onChange` (ADR-0017).",
+                    "value-bearing control must expose `onChange` (ADR-0015).",
                     file=posix,
                     severity="error",
                 )

@@ -5,7 +5,7 @@ import { shapeEdgeMaskUri, shapeLensMapUri } from "./lens-map"
 import { circleSdf, pillSdf, roundedRectSdf, squircleSdf } from "./sdf"
 
 /**
- * Shape system (§24.9, LQ-513). The SDF describes the shape analytically; the
+ * Shape system (§04, LQ-513). The SDF describes the shape analytically; the
  * generators emit SVG data-URIs (CPU, never a GPU shader — D2) whose warp band
  * hugs the actual shape rim; the classifier maps a measured corner radius to
  * the preset whose lens map matches.
@@ -96,7 +96,7 @@ describe("shape lens map / edge mask generators", () => {
   })
 })
 
-describe("classifyShape — the measured-radius wiring (§24.9)", () => {
+describe("classifyShape — the measured-radius wiring (§04)", () => {
   it("a fully-rounded square is a circle", () => {
     expect(classifyShape(44, 44, 22)).toBe("circle")
   })

@@ -12,7 +12,7 @@
  *
  *   2. apps/playground/src/lab/generated/platform-tokens.generated.css
  *      — a single :root block carrying the iOS --lq-glass-engine-* tokens for
- *        the lab (single variant, ADR-0016).
+ *        the lab (single variant, ADR-0014).
  *
  * Modes:
  *   node scripts/codegen/glass-engine.mjs            # write artefacts
@@ -28,7 +28,7 @@ import { fileURLToPath } from 'node:url';
 import { biomeFormat, writeIfChanged } from '../lib/codegen-utils.mjs';
 
 const REPO_ROOT = resolve(fileURLToPath(import.meta.url), '..', '..', '..');
-// iOS only (ADR-0016). macOS/iPadOS token files remain on disk as archived
+// iOS only (ADR-0014). macOS/iPadOS token files remain on disk as archived
 // source but are no longer read; the engine renders a single iOS baseline.
 const PLATFORMS = /** @type {const} */ (['ios']);
 
@@ -101,7 +101,7 @@ const HEADER_CSS =
   ' * Enforced by the `glass_engine_generated_fresh` pre-commit checker.\n' +
   ' *\n' +
   ' * Lab-only :root block carrying the --lq-glass-engine-* iOS tokens\n' +
-  ' * (single variant, ADR-0016). Tokens are unitless and this file is outside\n' +
+  ' * (single variant, ADR-0014). Tokens are unitless and this file is outside\n' +
   ' * the packages source tree, so no_raw_css_units does not apply.\n' +
   ' */\n\n';
 
@@ -135,7 +135,7 @@ function renderTs(tokens) {
   }
 
   lines.push(
-    '/** SSR-safe default — the single iOS baseline (ADR-0016). */',
+    '/** SSR-safe default — the single iOS baseline (ADR-0014). */',
   );
   lines.push('export const DEFAULT_ENGINE_TOKENS: GlassEngineTokens = IOS_ENGINE_TOKENS\n');
 

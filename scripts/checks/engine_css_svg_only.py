@@ -1,6 +1,6 @@
-"""LQ-517 · checker: engine_css_svg_only.py (ADR-0011)
+"""LQ-517 · checker: engine_css_svg_only.py (ADR-0009)
 
-CSS/SVG only — WebGL (L4) is dropped (§24 D2). The engine refracts the live
+CSS/SVG only — WebGL (L4) is dropped (§04 D2). The engine refracts the live
 backdrop exclusively through CSS ``backdrop-filter`` + SVG filters; a GPU
 pass cannot read the backdrop without capturing it, which D1 forbids. Ban
 the WebGL/GLSL vocabulary and the removed ``layers/l4/`` path so the pass
@@ -65,7 +65,7 @@ class EngineCssSvgOnly(Checker):
             if "layers/l4/" in posix:
                 report.add(
                     self.name,
-                    "the layers/l4/ WebGL pass is removed — CSS/SVG only (D2, ADR-0011).",
+                    "the layers/l4/ WebGL pass is removed — CSS/SVG only (D2, ADR-0009).",
                     file=posix,
                     severity="error",
                 )
@@ -73,7 +73,7 @@ class EngineCssSvgOnly(Checker):
             if path.suffix.lower() == ".glsl":
                 report.add(
                     self.name,
-                    "GLSL shader files are banned — CSS/SVG only (D2, ADR-0011).",
+                    "GLSL shader files are banned — CSS/SVG only (D2, ADR-0009).",
                     file=posix,
                     severity="error",
                 )
@@ -91,7 +91,7 @@ class EngineCssSvgOnly(Checker):
                     if needle in lowered:
                         report.add(
                             self.name,
-                            f'"{needle}" is banned — {why} (ADR-0011).',
+                            f'"{needle}" is banned — {why} (ADR-0009).',
                             file=posix,
                             line=lineno,
                             severity="error",

@@ -2,7 +2,7 @@ import type { BackdropType } from "./Backdrop"
 import { type GovernorSignals, resolveRenderMode } from "./perf-governor"
 
 /**
- * The three per-frame work levels a surface may run at (§24.6), derived from
+ * The three per-frame work levels a surface may run at (§04), derived from
  * the declared `<Backdrop type>` × the governor signals — never from
  * inspecting the page (D1):
  *
@@ -15,7 +15,7 @@ import { type GovernorSignals, resolveRenderMode } from "./perf-governor"
 export type SurfaceRenderMode = "idle" | "interaction" | "live"
 
 /**
- * Derive the render mode (§24.6). The governor is authoritative: any §24.8
+ * Derive the render mode (§04). The governor is authoritative: any §04
  * downgrade signal (reduced-motion, save-data, low memory, crowding,
  * reduced-transparency) collapses every volatility to `idle` — animation is
  * the first rung the ladder sheds. Otherwise the declared volatility maps

@@ -1,8 +1,8 @@
-# ADR-0019 — Semantic HTML and the per-component ARIA contract
+# ADR-0017 — Semantic HTML and the per-component ARIA contract
 
 - **Status:** Accepted
 - **Date:** 2026-06-13
-- **Relates to:** [LQ-702] · component era · ADR-0005 (HIG authoritative), ADR-0018
+- **Relates to:** [LQ-702] · component era · ADR-0005 (HIG authoritative), ADR-0016
 
 ## Context
 

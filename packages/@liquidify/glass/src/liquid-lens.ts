@@ -10,7 +10,7 @@ import { createWarpController, type WarpController } from "./warp-controller"
 export interface LiquidLensOptions {
   /** The glass surface element to morph. */
   readonly el: HTMLElement
-  /** Silhouette for the coupled backdrop warp (§24.9). */
+  /** Silhouette for the coupled backdrop warp (§04). */
   readonly shape: GlassShape
   /** Shared frame scheduler (one rAF loop for every animating surface). */
   readonly scheduler: Scheduler
@@ -46,9 +46,9 @@ export interface LiquidLensOptions {
   readonly stretchRef?: number
   /** Stretch at saturation (`--lq-lens-stretch` peak). Default 1.2. */
   readonly stretchMax?: number
-  /** Declared backdrop volatility (§24.6). Default `"low"`. */
+  /** Declared backdrop volatility (§04). Default `"low"`. */
   readonly backdrop?: BackdropType
-  /** Governor signals override — tests inject; live callers omit (§24.8). */
+  /** Governor signals override — tests inject; live callers omit (§04). */
   readonly signals?: GovernorSignals
   /** Edge-attenuation for the coupled warp's lens map. Default 0.7. */
   readonly edgeAttenuation?: number
@@ -84,7 +84,7 @@ const PROGRESS_EPSILON = 0.005
 const POSITION_EPSILON = 0.3
 
 /**
- * Liquid-lens controller (§24.10) — the one morph driver behind every
+ * Liquid-lens controller (§04) — the one morph driver behind every
  * flagship behaviour in `videos/`. Two spring channels are written to the
  * surface as custom properties; the component maps them to its own geometry
  * in CSS and never animates layout from JS:
@@ -99,13 +99,13 @@ const POSITION_EPSILON = 0.3
  *   `|velocity| / travelBoostRef`, so the surface turns to glass mid-flight
  *   and settles back opaque on landing — no explicit grab needed.
  *
- * The backdrop warp (Chrome track, §24.3) is coupled to the effective
+ * The backdrop warp (Chrome track, §04) is coupled to the effective
  * progress: displacement springs between `restScale` and `peakScale` through
- * a private per-surface filter. Under an `idle` render mode (§24.6 `static`
- * backdrop or any §24.8 governor signal) every channel snaps instantly and
+ * a private per-surface filter. Under an `idle` render mode (§04 `static`
+ * backdrop or any §04 governor signal) every channel snaps instantly and
  * nothing enters the frame loop — reduced motion freezes both tracks.
  *
- * Framework-neutral (§24.12): plain DOM + the motion scheduler; the React
+ * Framework-neutral (§20): plain DOM + the motion scheduler; the React
  * binding is `useLiquidLens`.
  */
 export function createLiquidLens(options: LiquidLensOptions): LiquidLens {
@@ -185,7 +185,7 @@ export function createLiquidLens(options: LiquidLensOptions): LiquidLens {
       progressTarget = 1
       if (mode === "idle") {
         // Reduced motion / static backdrop: snap the final frame, no loop,
-        // no warp (both tracks freeze, §24.10).
+        // no warp (both tracks freeze, §04).
         progress = { value: 1, velocity: 0 }
         write(1, position.value, 1)
         return

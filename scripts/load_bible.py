@@ -2,7 +2,7 @@
 """LQ-626 · agent-agnostic bible-context loader.
 
 Reads the ENTIRE project bible — every numbered section under ``docs/`` (``s01``
-through ``s24``) plus every ADR (``docs/adr/*.md``) — and writes them to stdout
+through ``s23``) plus every ADR (``docs/adr/*.md``) — and writes them to stdout
 so any agent (Claude Code, OpenCode, Codex) can pull the full canon into context
 for planning. Full content verbatim, not filtered or summarised. It reads only
 ``docs/`` files; it never fetches Notion tickets (work-in-progress lives there,

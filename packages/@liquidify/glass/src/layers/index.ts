@@ -1,5 +1,5 @@
 /**
- * Barrel for the three compositing layers (§24.3). Re-exports each layer
+ * Barrel for the three compositing layers (§04). Re-exports each layer
  * module and the ordered {@link glassLayers} tuple used to composite a
  * surface L1 (deepest) → L3.
  */
@@ -21,6 +21,6 @@ export { l3Gradient } from "./l3-gradient"
 
 /**
  * The layers in composite order, L1 (deepest) → L3. Every layer is CSS/SVG
- * and SSR-safe (ADR-0011) — there is no GPU pass in the stack.
+ * and SSR-safe (ADR-0009) — there is no GPU pass in the stack.
  */
 export const glassLayers: readonly GlassLayer[] = [l1Refraction, l2Backdrop, l3Gradient]
