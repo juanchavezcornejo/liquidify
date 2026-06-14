@@ -828,14 +828,16 @@
   border-radius: var(--lq-radius-pill);
   cursor: pointer;
   touch-action: none;
-  /* Neutral translucent systemFill grey track — the iOS segmented rail (the
-     reference reads ≈#E8E8EB light / #202022 dark). The system-gray siblings
-     hit both schemes exactly; the scheme-blind `action-secondary` alpha-on-black
-     fell away to nothing on a dark surface, so the rail comes from the gray
-     palette, not a flat fill. */
+  /* Neutral systemGray grey track — the iOS segmented rail. The reference frames
+     read ≈#E8E8EB light / #202022 dark: gray-5-light (#E5E5EA) is a near-exact
+     light match, and gray-6-dark (#1C1C1E ≈ 28,28,30) is the closest sibling to
+     the measured dark rail (32,32,34) — the earlier gray-4-dark (#3A3A3C, 58)
+     read far too light, washing out the contrast the translucent glass pill
+     needs to sit on. The scheme-blind `action-secondary` alpha-on-black fell away
+     to nothing on a dark surface, so the rail comes from the gray palette. */
   background-color: light-dark(
     var(--lq-color-system-gray-5-default-light, var(--lq-color-action-secondary)),
-    var(--lq-color-system-gray-4-default-dark, var(--lq-color-action-secondary))
+    var(--lq-color-system-gray-6-default-dark, var(--lq-color-action-secondary))
   );
 }
 
@@ -856,15 +858,19 @@
 }
 
 /* The opaque rest coat: solid at rest, fading as the lens lifts so the glass
-   refraction shows through mid-glide. White (light) / translucent grey glass
-   (dark), per the reference indicator-fill pair. */
+   refraction shows through mid-glide. White (light) / light-grey glass (dark),
+   per the reference indicator-fill pair — light reads #FDFDFD (opaque white →
+   bg-primary), dark reads a light-grey glass #5D5D60–#6F6F73, which gray-2-dark
+   (#636366 ≈ 99,99,102) lands inside; the earlier gray-3-dark (#48484A, 72) sat
+   below the measured range and read as a dark, near-invisible pill against the
+   rail. */
 .lq-segmented-coat {
   position: absolute;
   inset: 0;
   border-radius: var(--lq-radius-pill);
   background-color: light-dark(
     var(--lq-color-bg-primary),
-    var(--lq-color-system-gray-3-default-dark, var(--lq-color-action-secondary))
+    var(--lq-color-system-gray-2-default-dark, var(--lq-color-action-secondary))
   );
   box-shadow: var(--lq-shadow-ambient-1);
   opacity: calc(1 - var(--lq-lens-progress, 0));
@@ -883,7 +889,14 @@
   padding: 0 var(--lq-space-12);
   font-size: var(--lq-segmented-label, var(--lq-font-size-callout));
   font-weight: var(--lq-font-weight-regular);
-  color: light-dark(var(--lq-color-label-secondary-light), var(--lq-color-label-secondary-dark));
+  /* Unselected (secondary) label — the reference reads ≈#8E8E93 in BOTH schemes,
+     which is exactly systemGray-1 (#8E8E93 light & dark). label-secondary-* drifts
+     per build (here it composited to #6E6E73, too dark on light), so the
+     scheme-stable gray-1 sibling is the faithful match. */
+  color: light-dark(
+    var(--lq-color-system-gray-1-default-light, var(--lq-color-label-secondary-light)),
+    var(--lq-color-system-gray-1-default-dark, var(--lq-color-label-secondary-dark))
+  );
   white-space: nowrap;
   cursor: pointer;
   user-select: none;
