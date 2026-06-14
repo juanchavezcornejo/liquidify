@@ -9,7 +9,7 @@
  * composed by {@link useGlass}.
  *
  * @remarks
- * Spec: LQ-412 · Implementation: LQ-417 · Tests: LQ-416 · era-two API: LQ-521.
+ * Spec: LQ-412 · Implementation: LQ-417 · Tests: LQ-416 · API: LQ-521.
  *
  * @example
  * ```tsx

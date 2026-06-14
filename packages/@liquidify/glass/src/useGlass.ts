@@ -156,7 +156,7 @@ export interface UseGlassResult {
  * the static floor renders; the host hydrates in with no mismatch because it
  * lives outside the consumer's tree.
  *
- * @see §04 — the v2 engine model (CSS `backdrop-filter` + SVG filters)
+ * @see §04 — the engine model (CSS `backdrop-filter` + SVG filters)
  * @see §06 — providers and the `prop ?? context ?? default` chain
  * @see ADR-0004 — surface style is the composed `--lq-glass-*` custom properties
  * @see ADR-0009 — CSS/SVG only, no capture

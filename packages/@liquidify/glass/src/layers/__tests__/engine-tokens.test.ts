@@ -3,9 +3,8 @@ import { IOS_ENGINE_TOKENS } from "../generated/engine-tokens.generated"
 
 /**
  * WS-B fidelity contract (LQ-502 · ADR-0014). The single iOS engine token row
- * carries `saturate` so L2 saturation is token-driven, not hard-coded. v1 ships
- * one platform (iOS), so the cross-platform ordering this once asserted is moot
- * — the checks are now iOS sanity ranges.
+ * carries `saturate` so L2 saturation is token-driven, not hard-coded. iOS is
+ * the one platform, so the checks are iOS sanity ranges.
  */
 describe("LQ-502 · engine tokens carry the saturate fidelity key", () => {
   it("exposes a numeric saturate", () => {

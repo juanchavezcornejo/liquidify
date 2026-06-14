@@ -3,14 +3,13 @@ import type { GlassShape } from "./index"
 /**
  * Shape-parametric lens-map + edge-mask generation (§04, LQ-513).
  *
- * The era-one lens map was a fixed rectangular ramp pair: the warp band hugged
- * the bounding box no matter what silhouette the surface actually clipped to,
- * so a circle's lens bowed at the *square's* rim. These generators emit the
- * displacement map from the shape itself: a ring stroked along the shape's
- * rim, blurred into a band, masking a pair of R/G direction ramps — so
- * `feDisplacementMap` bends the backdrop exactly where the real rim is.
+ * These generators emit the displacement map from the shape itself: a ring
+ * stroked along the shape's rim, blurred into a band, masking a pair of R/G
+ * direction ramps — so `feDisplacementMap` bends the backdrop exactly where
+ * the real rim is, following the surface's silhouette rather than its bounding
+ * box (a circle's lens bows at the circle's rim, not the square's).
  *
- * Encoding (same convention as the era-one map, LQ-509):
+ * Encoding (LQ-509):
  * - mid channel (128) = zero displacement; the `olive` keyword (mid red +
  *   mid green, zero blue) is the resting field for the screen-blend pair.
  * - the red ramp (`black → maroon | maroon → red`) displaces along x; the
@@ -46,7 +45,7 @@ function ringRadii(shape: GlassShape): { rx: number; ry: number } {
 /**
  * Width of the warp band as a fraction of the half-extent. Derived from the
  * edge-attenuation token: attenuation 0.7 ⇒ the outer 30% of the surface
- * carries the bow, same band the era-one plateau produced.
+ * carries the bow.
  */
 function bandWidth(edgeAttenuation: number): number {
   return Math.max(0.05, Math.min(0.5, (1 - edgeAttenuation) / 2 + 0.05))

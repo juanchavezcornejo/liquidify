@@ -41,7 +41,7 @@ export interface MaterialProps {
 }
 
 /**
- * Glass-material provider (§06, D7) — the era-two engine mount.
+ * Glass-material provider (§06, D7) — the engine mount.
  * Scopes the default `material` for its subtree and owns the shared SVG
  * filter-host mount. Providers are optional (zero-config: a bare surface
  * auto-mounts the host); `<Material>` exists to set a scoped default and to

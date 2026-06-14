@@ -1,7 +1,7 @@
 /**
  * Shared contracts for the CSS/SVG glass engine.
  *
- * @see §04 — Glass component library · the v2 engine model (bible)
+ * @see §04 — Glass component library · the engine model (bible)
  * @see ADR-0004 — Glass engine styling (token-backed CSS, no inline style)
  * @see ADR-0009 — CSS/SVG only, no capture
  */
