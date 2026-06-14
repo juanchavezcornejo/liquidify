@@ -26,7 +26,7 @@ export const meta = {
 // ---------------------------------------------------------------------------
 
 const REPO = '/Users/juan/Projects/liquidify'
-const LQ = (args && args.lq) || 'LQ-clean'
+const LQ = (args && args.lq) || 'LQ-700'
 
 const SCORE_SCHEMA = {
   type: 'object',
