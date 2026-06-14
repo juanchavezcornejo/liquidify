@@ -138,7 +138,7 @@ export function GlassPrimitive<E extends ElementType = "div">(props: GlassPrimit
     const el = hostEl
     const sync = (): void => {
       const cs =
-        /* v8 ignore next 3 */
+        /* v8 ignore next 3 -- SSR-equivalent runtime without window.getComputedStyle; jsdom unit env always has it, so the null branch is unreachable under test */
         typeof window !== "undefined" && typeof window.getComputedStyle === "function"
           ? window.getComputedStyle(el)
           : null
@@ -162,7 +162,7 @@ export function GlassPrimitive<E extends ElementType = "div">(props: GlassPrimit
         fallback = `${consumerBorderRadius}px`
       } else if (typeof consumerBorderRadius === "string" && consumerBorderRadius !== "") {
         fallback = consumerBorderRadius
-        /* v8 ignore next 3 */
+        /* v8 ignore next 3 -- inline-style fallback only reached when getComputedStyle is absent (SSR-equivalent); jsdom supplies computed values, so this branch never runs under test */
       } else if (el.style.borderRadius !== "") {
         fallback = el.style.borderRadius
       }
@@ -174,7 +174,7 @@ export function GlassPrimitive<E extends ElementType = "div">(props: GlassPrimit
         // Only a uniform single-value radius classifies (non-uniform corners
         // and percentage radii stay rect — the safe default).
         const px = Number.parseFloat(radius)
-        /* v8 ignore next 4 */
+        /* v8 ignore next 4 -- shape classification needs a uniform finite px radius from getComputedStyle + a non-zero getBoundingClientRect; jsdom resolves neither (computed radius is "" and layout is 0×0), so this runs only in a real browser/visual test */
         if (uniform && Number.isFinite(px) && !radius.includes("%") && !radius.includes(" ")) {
           const rect = el.getBoundingClientRect()
           setMeasuredShape(classifyShape(rect.width, rect.height, px))
@@ -182,7 +182,7 @@ export function GlassPrimitive<E extends ElementType = "div">(props: GlassPrimit
       }
     }
     sync()
-    /* v8 ignore next */
+    /* v8 ignore next -- SSR/no-DOM guard; jsdom defines ResizeObserver so the early return is never taken under test */
     if (typeof ResizeObserver === "undefined") return
     const ro = new ResizeObserver(sync)
     ro.observe(el)

@@ -76,7 +76,7 @@ export function resolveRenderMode(backdrop: BackdropType, signals: GovernorSigna
 
   // clampIndex keeps the lookup in range, so the rung is always defined; the
   // `?? "solid"` is an unreachable guard for noUncheckedIndexedAccess.
-  /* v8 ignore next */
+  /* v8 ignore next -- noUncheckedIndexedAccess type-narrowing guard; clampIndex bounds the index into RENDER_LADDER so the lookup is never undefined and the "solid" fallback is unreachable at runtime */
   return RENDER_LADDER[clampIndex(floor)] ?? "solid"
 }
 
@@ -90,7 +90,7 @@ const mq = (query: string): boolean =>
  * caller that tracks a surface registry passes the real count).
  */
 export function readGovernorSignals(liveSurfaceCount = 1): GovernorSignals {
-  /* v8 ignore next 7 */
+  /* v8 ignore next 7 -- live navigator probe (deviceMemory/connection.saveData); tests drive resolveRenderMode with injected GovernorSignals instead of reading the real navigator, so this branch is exercised only in a browser */
   const nav =
     typeof navigator !== "undefined"
       ? (navigator as Navigator & {

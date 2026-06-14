@@ -81,7 +81,7 @@ export function Material({ children, default: defaultMaterial = "regular" }: Mat
     // of leaving every surface pointing at a now-absent filter graph.
     const reconcile = (): void => {
       const hosts = document.querySelectorAll(FILTER_HOST_SELECTOR)
-      /* v8 ignore next 7 */
+      /* v8 ignore next 7 -- self-heal branch fires only when the owning provider is torn down mid-session (micro-frontend/route-swap MutationObserver race); the unit env mounts one stable host so the count is never 0 here */
       if (hosts.length === 0) {
         // Self-heal: the owning provider unmounted. Every surviving provider
         // sees the empty document and remounts, so there may be a single

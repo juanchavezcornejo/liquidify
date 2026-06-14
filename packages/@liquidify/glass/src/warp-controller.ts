@@ -74,10 +74,10 @@ let warpIdCounter = 0
 export function createWarpController(options: WarpControllerOptions): WarpController {
   const el = options.el
   const params = options.params ?? DEFAULT_PARAMS
-  /* v8 ignore next */
+  /* v8 ignore next -- restScale default; every unit test passes an explicit restScale to keep the spring deterministic, so the `?? 44` fallback is never taken under test */
   const restScale = options.restScale ?? 44
   const backdrop = options.backdrop ?? "low"
-  /* v8 ignore next */
+  /* v8 ignore next -- signals default; tests inject GovernorSignals for determinism, so the live readGovernorSignals() fallback is exercised only in a browser */
   const signals = options.signals ?? readGovernorSignals()
   const mode = deriveRenderMode(backdrop, signals)
 

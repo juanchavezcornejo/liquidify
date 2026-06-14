@@ -28,7 +28,7 @@ export function useLiquidLens(ref: RefObject<HTMLElement | null>, options: UseLi
 
   useEffect(() => {
     const el = ref.current
-    /* v8 ignore next */
+    /* v8 ignore next -- null-ref guard for the effect running before the surface mounts; tests render the host before the effect fires so ref.current is always populated, making the early return unreachable */
     if (el === null) return
     const controller = createLiquidLens({
       ...initial,

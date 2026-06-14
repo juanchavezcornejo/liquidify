@@ -64,12 +64,13 @@ function readNumeric(cs: CSSStyleDeclaration, prop: string, fallback: number): n
   const raw = cs.getPropertyValue(prop).trim()
   if (raw === "") return fallback
   const n = Number.parseFloat(raw)
-  /* v8 ignore next */
+  /* v8 ignore next -- defensive NaN guard; the empty-string case already returned above, so a non-empty custom-property value parsed by tests is always finite — the fallback branch is unreachable under test */
   return Number.isFinite(n) ? n : fallback
 }
 
 function readEngineTokens(): EngineTokens {
-  /* v8 ignore next */ if (typeof document === "undefined") return DEFAULT_TOKENS
+  /* v8 ignore next -- SSR guard returning default engine tokens when no document exists; jsdom always defines document, so this early return is unreachable under test */
+  if (typeof document === "undefined") return DEFAULT_TOKENS
   const cs = getComputedStyle(document.documentElement)
   return {
     displacementScale: readNumeric(cs, "--lq-glass-engine-displacement-scale", DEFAULT_TOKENS.displacementScale),
