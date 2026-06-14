@@ -124,6 +124,19 @@ describe("glass.css ⇄ layer builder binding (ADR-0004)", () => {
     expect(css).toContain("color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark))")
   })
 
+  it("gives every <Theme> descendant a zero-specificity flipping default colour (LQ-534)", () => {
+    // Bare text outside a .lq-glass surface (trigger buttons, captions) must
+    // still flip black->white with the scheme. <Theme> stamps data-lq-theme;
+    // a :where() rule there sets the same label pair at specificity 0 so it
+    // is inherited by all descendants yet overridden by any component prop,
+    // parent style, or the .lq-glass colour. Token-only (ADR-0003 guard holds).
+    const block = css.match(/:where\(\[data-lq-theme\]\)\s*\{[^}]*\}/)?.[0] ?? ""
+    expect(block, ":where([data-lq-theme]) default-colour rule not found").not.toBe("")
+    expect(block).toContain(
+      "color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark))",
+    )
+  })
+
   it("does not pin color-scheme on .lq-glass so surfaces inherit <Theme> (theme wiring)", () => {
     // A color-scheme set on .lq-glass itself outranks the scheme <Theme> sets on
     // an ancestor, making light-dark() follow the OS instead of the provider.
