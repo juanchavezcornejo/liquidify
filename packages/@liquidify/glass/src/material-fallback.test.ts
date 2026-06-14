@@ -66,6 +66,9 @@ describe("a11y is colour-only — no engine demotion (ADR-0021)", () => {
     }
     expect(block).toContain("--lq-color-accent: var(--lq-color-accent-ic)")
     expect(block).toContain("--lq-color-label-primary-light: var(--lq-color-label-primary-ic-light)")
+    // system-blue is consumed by the tinted/plain Button label — it must
+    // strengthen under contrast too (LQ-534).
+    expect(block).toContain("--lq-color-system-blue-default-light: var(--lq-color-system-blue-ic-light)")
   })
 
   it("the app-forced data-glass-contrast block is colour-only and spares the glass tint", () => {

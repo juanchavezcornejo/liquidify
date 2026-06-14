@@ -253,6 +253,12 @@
     --lq-color-label-secondary-light: var(--lq-color-label-secondary-ic-light);
     --lq-color-label-secondary-dark: var(--lq-color-label-secondary-ic-dark);
     --lq-color-accent: var(--lq-color-accent-ic);
+    /* system-blue is the one system-* palette colour a component consumes (the
+       tinted/plain Button label); remap it so that label strengthens to the
+       accessible blue under contrast. Other system-* colours get remapped here
+       when a component starts consuming them. */
+    --lq-color-system-blue-default-light: var(--lq-color-system-blue-ic-light);
+    --lq-color-system-blue-default-dark: var(--lq-color-system-blue-ic-dark);
     --lq-color-separator: var(--lq-color-separator-ic);
     --lq-color-contrast-floor: var(--lq-color-contrast-floor-ic);
     --lq-color-action-primary: var(--lq-color-action-primary-ic);
@@ -282,6 +288,9 @@
   --lq-color-label-secondary-light: var(--lq-color-label-secondary-ic-light);
   --lq-color-label-secondary-dark: var(--lq-color-label-secondary-ic-dark);
   --lq-color-accent: var(--lq-color-accent-ic);
+  /* system-blue: the tinted/plain Button label consumes it — strengthen it too. */
+  --lq-color-system-blue-default-light: var(--lq-color-system-blue-ic-light);
+  --lq-color-system-blue-default-dark: var(--lq-color-system-blue-ic-dark);
   --lq-color-separator: var(--lq-color-separator-ic);
   --lq-color-contrast-floor: var(--lq-color-contrast-floor-ic);
   --lq-color-action-primary: var(--lq-color-action-primary-ic);
