@@ -234,7 +234,7 @@ export const labGlobalTypes = {
     description: "Default glass material for surfaces that omit their own (§24.4).",
     defaultValue: "default",
     toolbar: {
-      icon: "contrast",
+      icon: "circlehollow",
       items: [
         { value: "default", title: "Default (regular)" },
         { value: "frosted", title: "Frosted" },
@@ -249,7 +249,7 @@ export const labGlobalTypes = {
     description: "Color scheme applied via <Theme> to the whole story.",
     defaultValue: "light",
     toolbar: {
-      icon: "circlehollow",
+      icon: "contrast",
       items: [
         { value: "light", title: "Light" },
         { value: "dark", title: "Dark" },
