@@ -1,3 +1,4 @@
+import { Theme } from "@liquidify/glass"
 import type { Meta, StoryObj } from "@storybook/react"
 import { LIQUID_TINTS } from "../../liquid-component-props"
 import { Caption, Row, Stack, StorySection } from "../../story-kit"
@@ -31,6 +32,22 @@ export const Default: Story = {
         <Toggle aria-label="Disabled off" disabled />
         <Toggle aria-label="Disabled on" disabled defaultChecked />
       </StorySection>
+
+      {/*
+        Dark scheme: the engine resolves light/dark via <Theme>, which owns
+        `color-scheme` for every `light-dark(...)` token — `emulateMedia` alone
+        can't flip it. Nesting <Theme type="dark"> here overrides the global
+        light decorator (innermost wins) so the catalog shows both schemes 1:1,
+        matching the reference. No inline styling — provider wrapping only.
+      */}
+      <Theme type="dark">
+        <StorySection title="States & Content">
+          <Toggle aria-label="Dark off" />
+          <Toggle aria-label="Dark on" defaultChecked />
+          <Toggle aria-label="Dark disabled off" disabled />
+          <Toggle aria-label="Dark disabled on" disabled defaultChecked />
+        </StorySection>
+      </Theme>
 
       <StorySection title="Content">
         <Stack gap="var(--lq-space-8)">
