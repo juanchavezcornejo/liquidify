@@ -75,6 +75,7 @@ const GRID_FIXED: CSSProperties = { ...GRID_BASE, position: "fixed" }
 interface PaneProps {
   readonly background: LabBackgroundToolbarValue
   readonly grid: LabGrid
+  readonly scheme: string
   readonly children: ReactNode
 }
 
@@ -86,8 +87,8 @@ const BackgroundLayer = ({ background }: { background: LabBackgroundToolbarValue
     return <Component />
   }, [background])
 
-const LabPane = ({ background, grid, children }: PaneProps): ReactElement => (
-  <div data-lab-pane="solo" style={FULL_BLEED}>
+const LabPane = ({ background, grid, scheme, children }: PaneProps): ReactElement => (
+  <div data-lab-pane="solo" style={{ ...FULL_BLEED, colorScheme: scheme }}>
     <BackgroundLayer background={background} />
     {grid === "on" && <div style={GRID_ABS} />}
     {children}
@@ -137,10 +138,19 @@ export const labDecorator: Decorator = (Story, context) => {
   const globals = (context.globals ?? {}) as LabGlobals
   const background = globals.labBackground ?? "checker"
   const grid = globals.labGrid ?? "off"
+  // This decorator renders OUTSIDE glassRootDecorator's <Theme>, so the
+  // background pane never inherits the toolbar scheme — carry it here so a
+  // background's light-dark() (e.g. NoneBackground white/black) resolves to the
+  // active theme, not the OS. system → "light dark" (follow OS), else explicit.
+  const labTheme = globals.labTheme ?? "light"
+  const scheme = labTheme === "system" ? "light dark" : labTheme
 
   if (context.parameters?.labScrollable === true) {
     return (
-      <div data-lab-pane="scroll" style={{ position: "relative", width: "100%", minHeight: "100vh" }}>
+      <div
+        data-lab-pane="scroll"
+        style={{ position: "relative", width: "100%", minHeight: "100vh", colorScheme: scheme }}
+      >
         <div style={{ position: "fixed", inset: 0, zIndex: -1, pointerEvents: "none" }}>
           <BackgroundLayer background={background} />
         </div>
@@ -153,7 +163,7 @@ export const labDecorator: Decorator = (Story, context) => {
   }
 
   return (
-    <LabPane background={background} grid={grid}>
+    <LabPane background={background} grid={grid} scheme={scheme}>
       <DraggableContent>
         <Story />
       </DraggableContent>

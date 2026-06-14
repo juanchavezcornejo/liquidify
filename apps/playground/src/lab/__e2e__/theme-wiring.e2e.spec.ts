@@ -59,3 +59,26 @@ test.describe("Theme + font wiring (@theme)", () => {
     expect(font).toContain("Inter")
   })
 })
+
+test.describe("None background = theme solid (@theme)", () => {
+  const none = (theme: string) => `/iframe.html?id=${ENGINE}&globals=labBackground:none;labTheme:${theme}`
+  async function bg(page: import("@playwright/test").Page) {
+    await page.waitForSelector('[data-lab-background="none"]')
+    return page
+      .locator('[data-lab-background="none"]')
+      .first()
+      .evaluate((n) => getComputedStyle(n).backgroundColor)
+  }
+
+  test("None is white under Theme=light (beats a dark OS)", async ({ page }) => {
+    await page.emulateMedia({ colorScheme: "dark" })
+    await page.goto(none("light"))
+    expect(await bg(page)).toBe("rgb(255, 255, 255)")
+  })
+
+  test("None is black under Theme=dark (beats a light OS)", async ({ page }) => {
+    await page.emulateMedia({ colorScheme: "light" })
+    await page.goto(none("dark"))
+    expect(await bg(page)).toBe("rgb(0, 0, 0)")
+  })
+})
