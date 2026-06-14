@@ -69,6 +69,9 @@ CLAUDE.local.md
 # ── Superpowers (agent-local plans/specs, not shared source of truth) ────────
 docs/superpowers/
 
+# ── Generated bible HTML (rendered from docs/sNN-*.md; regenerable output) ───
+docs/html/
+
 # ── Python artefacts ──────────────────────────────────────────────────────────
 .venv/
 __pycache__/
