@@ -35,18 +35,21 @@ export interface ThemeProps {
 }
 
 /**
- * Scheme provider (§24.4, D7, ADR-0013) — the first of the three era-two
- * providers. Scopes light/dark/system for its subtree by setting
- * `color-scheme` on a `display: contents` wrapper: every engine token pair
- * is authored as `light-dark(…)`, so the scheme resolves in CSS with no
- * re-render and no runtime CSS-in-JS. Nestable; the innermost scope wins.
- * Zero-config: with no `<Theme>` at all the document's own scheme applies
- * and components default to light.
+ * Scheme provider (§24.4, D7, ADR-0013) — the first of the era-two engine
+ * providers, living in `@liquidify/glass` beside {@link Material} and
+ * {@link Backdrop} because the scheme governs the whole engine: every
+ * `--lq-glass-*` token pair and the engine's default font colour are authored
+ * as `light-dark(…)` and resolve against the `color-scheme` this provider sets.
+ *
+ * Scopes light/dark/system for its subtree by setting `color-scheme` on a
+ * `display: contents` wrapper, so the scheme resolves in CSS with no re-render
+ * and no runtime CSS-in-JS. Nestable; the innermost scope wins. Zero-config:
+ * with no `<Theme>` at all the document's own scheme applies and components
+ * default to light.
  *
  * The wrapper carries `data-lq-theme` so stylesheets (and tests) can key off
- * the declared scheme, and `display: contents` keeps it out of layout. The
- * inline style is two keywords — no length or colour literal — so the
- * ADR-0003 token policy is untouched.
+ * the declared scheme. The inline style is two keywords — no length or colour
+ * literal — so the ADR-0003 token policy is untouched.
  */
 export function Theme({ children, type = "light" }: ThemeProps): ReactElement {
   const contextValue = useMemo<ThemeContextValue>(() => ({ type }), [type])

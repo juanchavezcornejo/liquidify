@@ -35,8 +35,6 @@ export type { Size } from "./sizing"
 export { SIZE_SCALE } from "./sizing"
 export type { SlotProps } from "./slot"
 export { Slot } from "./slot"
-export type { ThemeContextValue, ThemeProps, ThemeScheme } from "./Theme"
-export { THEME_SCHEMES, Theme, useThemeContext } from "./Theme"
 
 /**
  * Placeholder package handle. Replaced by the public component exports

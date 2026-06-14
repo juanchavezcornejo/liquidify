@@ -50,3 +50,13 @@ provider at all.
   video hero without also re-declaring scheme and material.
 - **`<Backdrop src>` as a background renderer.** Invites the engine to inspect and own the
   backdrop — violates D1 (the dev declares volatility; the engine never looks behind the glass).
+
+## Amendment — 2026-06-14 (theme-enforcement)
+
+`<Theme>` now lives in **`@liquidify/glass`**, exported beside `<Material>` and `<Backdrop>`,
+not in `@liquidify/react`. Rationale: the scheme governs the whole engine — every `--lq-glass-*`
+token pair and the engine's default font colour are authored as `light-dark(…)` and resolve
+against the `color-scheme` `<Theme>` sets — so the provider belongs in the engine package next to
+the other two scopes, not in the consumer-facing component package. No back-compat re-export is
+kept (solo project): consumers import `Theme` from `@liquidify/glass`. The dependency direction is
+unchanged (`react → glass → tokens`); `package_boundaries` already permits it.
