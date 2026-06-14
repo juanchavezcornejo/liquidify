@@ -1,0 +1,27 @@
+/**
+ * Barrel smoke test for the public `@liquidify/react` entry point.
+ *
+ * `index.ts` is the consumer-facing surface: a list of value-level
+ * re-exports. Type-only re-exports are erased at runtime, but each
+ * `export { … }` of a runtime binding is an executed line — so importing the
+ * barrel and asserting every value export resolves keeps those lines covered
+ * (ADR-0002 line floor) and guards the public API shape against an accidental
+ * drop or rename of a named export.
+ */
+import { describe, expect, it } from "vitest"
+import * as api from "./index"
+
+describe("@liquidify/react barrel", () => {
+  it("re-exports the public value bindings", () => {
+    // Button is a plain function component; Slot is a forwardRef exotic
+    // (an object carrying `$$typeof`/`render`), so assert it merely resolves.
+    expect(typeof api.Button).toBe("function")
+    expect(api.Slot).toBeDefined()
+    expect(Array.isArray(api.LIQUID_TINTS)).toBe(true)
+    expect(Array.isArray(api.SIZE_SCALE)).toBe(true)
+  })
+
+  it("exposes exactly the documented value exports", () => {
+    expect(Object.keys(api).sort()).toEqual(["Button", "LIQUID_TINTS", "SIZE_SCALE", "Slot"])
+  })
+})
