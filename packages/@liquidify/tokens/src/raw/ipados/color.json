@@ -50,6 +50,98 @@
     "on-action-secondary": { "$value": "#000000", "$description": "Label on a secondary action surface." },
     "on-action-tinted": { "$value": "#007aff", "$description": "Label on a tinted action surface." },
     "on-action-destructive": { "$value": "#ffffff", "$description": "Label on a destructive action surface." },
-    "on-action-plain": { "$value": "#007aff", "$description": "Label on a plain action surface." }
+    "on-action-plain": { "$value": "#007aff", "$description": "Label on a plain action surface." },
+
+    "bg-primary-ic": { "$value": "#ffffff", "$description": "LQ-534: -ic bg-primary; pure white maps to itself." },
+    "bg-secondary-ic": {
+      "$value": "#f2f2f7",
+      "$description": "LQ-534: -ic bg-secondary; background unchanged (contrast carried by text/borders)."
+    },
+    "bg-tertiary-ic": { "$value": "#e5e5ea", "$description": "LQ-534: -ic bg-tertiary; background unchanged." },
+    "fg-primary-ic": { "$value": "#000000", "$description": "LQ-534: -ic fg-primary; black maps to itself." },
+    "fg-secondary-ic": {
+      "$value": "#3c3c43cc",
+      "$description": "LQ-534: -ic fg-secondary; alpha 0.6 -> 0.8 (more opaque)."
+    },
+    "label-primary-ic-light": {
+      "$value": "#000000",
+      "$description": "LQ-534: -ic label-primary light; black maps to itself."
+    },
+    "label-primary-ic-dark": {
+      "$value": "#ffffff",
+      "$description": "LQ-534: -ic label-primary dark; white maps to itself."
+    },
+    "label-secondary-ic-light": {
+      "$value": "#3c3c43cc",
+      "$description": "LQ-534: -ic label-secondary light; alpha 0.6 -> 0.8."
+    },
+    "label-secondary-ic-dark": {
+      "$value": "#ebebf5cc",
+      "$description": "LQ-534: -ic label-secondary dark; alpha 0.6 -> 0.8."
+    },
+    "accent-ic": {
+      "$value": "#0040dd",
+      "$description": "LQ-534: -ic accent; Apple accessible systemBlue (darker, more saturated)."
+    },
+    "separator-ic": {
+      "$value": "rgba(60, 60, 67, 0.30)",
+      "$description": "LQ-534: -ic separator; alpha 0.14 -> 0.30 (more visible)."
+    },
+    "contrast-floor-ic": {
+      "$value": "rgba(0, 0, 0, 0.75)",
+      "$description": "LQ-534: -ic contrast-floor; alpha 0.60 -> 0.75."
+    },
+    "glass-tint-ic-light": {
+      "$value": "rgba(255, 255, 255, 0.70)",
+      "$description": "LQ-534: glass tint is glass material — identity under increased contrast (a11y never changes the engine)."
+    },
+    "glass-tint-ic-dark": {
+      "$value": "rgba(28, 28, 30, 0.60)",
+      "$description": "LQ-534: glass material — identity under increased contrast."
+    },
+    "glass-tint-accent-ic": {
+      "$value": "rgba(0, 122, 255, 0.82)",
+      "$description": "LQ-534: glass material — identity under increased contrast."
+    },
+    "action-primary-ic": {
+      "$value": "#0040dd",
+      "$description": "LQ-534: -ic action-primary; Apple accessible systemBlue."
+    },
+    "action-secondary-ic": {
+      "$value": "rgba(120, 120, 128, 0.28)",
+      "$description": "LQ-534: -ic action-secondary; alpha 0.16 -> 0.28."
+    },
+    "action-tinted-ic": {
+      "$value": "rgba(0, 64, 221, 0.24)",
+      "$description": "LQ-534: -ic action-tinted; accessible blue at raised alpha."
+    },
+    "action-destructive-ic": {
+      "$value": "#d70015",
+      "$description": "LQ-534: -ic action-destructive; Apple accessible systemRed."
+    },
+    "action-plain-ic": {
+      "$value": "rgba(0, 0, 0, 0)",
+      "$description": "LQ-534: -ic action-plain; transparent maps to itself."
+    },
+    "on-action-primary-ic": {
+      "$value": "#ffffff",
+      "$description": "LQ-534: -ic on-action-primary; white maps to itself."
+    },
+    "on-action-secondary-ic": {
+      "$value": "#000000",
+      "$description": "LQ-534: -ic on-action-secondary; black maps to itself."
+    },
+    "on-action-tinted-ic": {
+      "$value": "#0040dd",
+      "$description": "LQ-534: -ic on-action-tinted; Apple accessible systemBlue."
+    },
+    "on-action-destructive-ic": {
+      "$value": "#ffffff",
+      "$description": "LQ-534: -ic on-action-destructive; white maps to itself."
+    },
+    "on-action-plain-ic": {
+      "$value": "#0040dd",
+      "$description": "LQ-534: -ic on-action-plain; Apple accessible systemBlue."
+    }
   }
 }
