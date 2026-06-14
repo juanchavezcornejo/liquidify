@@ -1,0 +1,451 @@
+/**
+ * Failing-first unit suite for the Toggle component (LQ-710).
+ *
+ * Tests are derived from spec.md and the WAI-ARIA switch pattern in
+ * tmp/refs/toggle/. Every test is RED against the scaffold stub (toggle.tsx
+ * renders nothing usable); the implementation makes them green.
+ *
+ * Coverage targets (ADR-0002): 100% line, ≥85% branch.
+ *
+ * Mutation probe (ADR-0002): flip `tint = "green"` to `"blue"` in the
+ * toggle.tsx default arg — the "default tint is green" test goes red. Verified
+ * red, then reverted; probe trailer recorded on the scaffold commit.
+ *
+ * Testing libraries used:
+ *   - React Testing Library (render, screen, fireEvent)
+ *   - \@testing-library/user-event (keyboard activation)
+ *   - jest-dom matchers via vitest setup
+ *   - vitest (describe, it, expect, vi, beforeEach, afterEach)
+ *
+ * jsdom note: jsdom implements neither `setPointerCapture` /
+ * `releasePointerCapture` nor a non-zero `getBoundingClientRect`; both are
+ * stubbed in beforeEach (removed in afterEach) so the pointer/drag paths run
+ * deterministically. The liquid-lens controller itself runs under jsdom (it is
+ * CSS-custom-property only), so its grab/moveTo/release calls are real.
+ */
+
+/// <reference types="@testing-library/jest-dom" />
+import { Backdrop, Material } from "@liquidify/glass"
+import { cleanup, createEvent, fireEvent, render, screen } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
+import { createRef } from "react"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { Toggle } from "./toggle"
+
+// jsdom's PointerEvent constructor drops `clientX` from the init dict, so
+// fireEvent.pointer*(el, { clientX }) leaves the synthetic event's coordinate
+// undefined. Construct the event and pin clientX as an own property before
+// dispatch so the drag handlers read a real coordinate.
+type Pointer = "pointerDown" | "pointerMove" | "pointerUp" | "pointerCancel"
+const firePointer = (el: Element, kind: Pointer, init: { clientX?: number; pointerId?: number } = {}): void => {
+  const ev = createEvent[kind](el, { pointerId: init.pointerId ?? 1 })
+  if (init.clientX !== undefined) Object.defineProperty(ev, "clientX", { value: init.clientX })
+  fireEvent(el, ev)
+}
+
+// ---------------------------------------------------------------------------
+// jsdom shims — pointer capture + a measurable track rect.
+// ---------------------------------------------------------------------------
+let rectSpy: ReturnType<typeof vi.spyOn> | undefined
+
+beforeEach(() => {
+  document.documentElement.setAttribute("data-platform", "macos")
+  Object.defineProperty(HTMLElement.prototype, "setPointerCapture", {
+    configurable: true,
+    writable: true,
+    value: () => {},
+  })
+  Object.defineProperty(HTMLElement.prototype, "releasePointerCapture", {
+    configurable: true,
+    writable: true,
+    value: () => {},
+  })
+  // A real, non-zero track box so thumbFraction maps clientX → 0..1.
+  rectSpy = vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({
+    x: 0,
+    y: 0,
+    left: 0,
+    top: 0,
+    right: 100,
+    bottom: 32,
+    width: 100,
+    height: 32,
+    toJSON: () => ({}),
+  } as DOMRect)
+})
+
+afterEach(() => {
+  document.documentElement.removeAttribute("data-platform")
+  Reflect.deleteProperty(HTMLElement.prototype, "setPointerCapture")
+  Reflect.deleteProperty(HTMLElement.prototype, "releasePointerCapture")
+  rectSpy?.mockRestore()
+  cleanup()
+  vi.restoreAllMocks()
+})
+
+const NAME = { name: "Wi-Fi" }
+const labelled = (extra?: Record<string, unknown>) => <Toggle aria-label="Wi-Fi" {...extra} />
+
+// ---------------------------------------------------------------------------
+// 1. ARIA switch contract — native <button role="switch"> + aria-checked
+// ---------------------------------------------------------------------------
+describe("Toggle — ARIA switch contract", () => {
+  it("renders a native <button> with role='switch'", () => {
+    render(labelled())
+    const sw = screen.getByRole("switch", NAME)
+    expect(sw.tagName).toBe("BUTTON")
+    expect(sw).toHaveAttribute("type", "button")
+  })
+
+  it("uses aria-label as the accessible name", () => {
+    render(labelled())
+    expect(screen.getByRole("switch", NAME)).toBeInTheDocument()
+  })
+
+  it("supports aria-labelledby for the accessible name", () => {
+    render(
+      <>
+        <span id="lbl">Bluetooth</span>
+        <Toggle aria-labelledby="lbl" />
+      </>,
+    )
+    expect(screen.getByRole("switch", { name: "Bluetooth" })).toBeInTheDocument()
+  })
+
+  it("reflects state through aria-checked", () => {
+    const { rerender } = render(<Toggle aria-label="Wi-Fi" checked={false} />)
+    expect(screen.getByRole("switch", NAME)).toHaveAttribute("aria-checked", "false")
+    rerender(<Toggle aria-label="Wi-Fi" checked={true} />)
+    expect(screen.getByRole("switch", NAME)).toHaveAttribute("aria-checked", "true")
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 2. States table (spec ## States): off, on, disabled
+// ---------------------------------------------------------------------------
+describe("Toggle — states", () => {
+  it("off: data-state='off' and aria-checked='false'", () => {
+    render(labelled())
+    const sw = screen.getByRole("switch", NAME)
+    expect(sw).toHaveAttribute("data-state", "off")
+    expect(sw).toHaveAttribute("aria-checked", "false")
+  })
+
+  it("on: data-state='on' and aria-checked='true'", () => {
+    render(labelled({ defaultChecked: true }))
+    const sw = screen.getByRole("switch", NAME)
+    expect(sw).toHaveAttribute("data-state", "on")
+    expect(sw).toHaveAttribute("aria-checked", "true")
+  })
+
+  it("disabled: native disabled + data-disabled, NOT aria-disabled", () => {
+    render(labelled({ disabled: true }))
+    const sw = screen.getByRole("switch", NAME)
+    expect(sw).toBeDisabled()
+    expect(sw).toHaveAttribute("data-disabled")
+    expect(sw).not.toHaveAttribute("aria-disabled")
+  })
+
+  it("focused: the switch is focusable and receives keyboard focus", () => {
+    render(labelled())
+    const sw = screen.getByRole("switch", NAME)
+    sw.focus()
+    expect(sw).toHaveFocus()
+  })
+
+  it("pressed: a pointer-down grabs the lens (flood) — data-state stays correct", () => {
+    render(labelled())
+    const sw = screen.getByRole("switch", NAME)
+    // Pressing arms the lens flood; the thumb's lens-progress custom property
+    // is written by the engine. We assert the gesture does not throw and the
+    // state is unchanged until release/flip (pressed is a transient).
+    firePointer(sw, "pointerDown", { clientX: 4 })
+    expect(sw).toHaveAttribute("data-state", "off")
+    firePointer(sw, "pointerUp")
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 3. Default tint is green (HIG); tint prop drives data-tint (mutation probe)
+// ---------------------------------------------------------------------------
+describe("Toggle — tint", () => {
+  it("default tint is green via data-tint", () => {
+    render(labelled())
+    expect(screen.getByRole("switch", NAME)).toHaveAttribute("data-tint", "green")
+  })
+
+  const tints = ["blue", "green", "red", "orange", "purple"] as const
+  for (const tint of tints) {
+    it(`tint="${tint}" sets data-tint="${tint}"`, () => {
+      render(labelled({ tint }))
+      expect(screen.getByRole("switch", NAME)).toHaveAttribute("data-tint", tint)
+    })
+  }
+})
+
+// ---------------------------------------------------------------------------
+// 4. Sizes (spec ## Sizes): small + regular; default regular
+// ---------------------------------------------------------------------------
+describe("Toggle — size", () => {
+  it("default size is regular via data-size", () => {
+    render(labelled())
+    expect(screen.getByRole("switch", NAME)).toHaveAttribute("data-size", "regular")
+  })
+
+  const sizes = ["small", "regular"] as const
+  for (const size of sizes) {
+    it(`size="${size}" sets data-size="${size}"`, () => {
+      render(labelled({ size }))
+      expect(screen.getByRole("switch", NAME)).toHaveAttribute("data-size", size)
+    })
+  }
+})
+
+// ---------------------------------------------------------------------------
+// 5. Uncontrolled — defaultChecked seeds, taps flip internal state
+// ---------------------------------------------------------------------------
+describe("Toggle — uncontrolled", () => {
+  it("seeds from defaultChecked", () => {
+    render(labelled({ defaultChecked: true }))
+    expect(screen.getByRole("switch", NAME)).toHaveAttribute("aria-checked", "true")
+  })
+
+  it("a tap flips internal state and fires onChange(next)", () => {
+    const onChange = vi.fn()
+    render(labelled({ onChange }))
+    const sw = screen.getByRole("switch", NAME)
+    fireEvent.click(sw, { detail: 0 })
+    expect(onChange).toHaveBeenCalledWith(true)
+    expect(sw).toHaveAttribute("aria-checked", "true")
+    fireEvent.click(sw, { detail: 0 })
+    expect(onChange).toHaveBeenLastCalledWith(false)
+    expect(sw).toHaveAttribute("aria-checked", "false")
+  })
+
+  it("a pointer tap (down/up, no move) flips", () => {
+    const onChange = vi.fn()
+    render(labelled({ onChange }))
+    const sw = screen.getByRole("switch", NAME)
+    firePointer(sw, "pointerDown", { clientX: 4 })
+    firePointer(sw, "pointerUp")
+    expect(onChange).toHaveBeenCalledWith(true)
+    expect(sw).toHaveAttribute("aria-checked", "true")
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 6. Controlled — checked owns state, onChange fires but value does not change
+//    unless the parent re-renders with a new `checked`
+// ---------------------------------------------------------------------------
+describe("Toggle — controlled", () => {
+  it("ignores internal state: a tap fires onChange but aria-checked stays put", () => {
+    const onChange = vi.fn()
+    render(<Toggle aria-label="Wi-Fi" checked={false} onChange={onChange} />)
+    const sw = screen.getByRole("switch", NAME)
+    fireEvent.click(sw, { detail: 0 })
+    expect(onChange).toHaveBeenCalledWith(true)
+    // Controlled: the value does not move until the parent passes a new prop.
+    expect(sw).toHaveAttribute("aria-checked", "false")
+  })
+
+  it("reflects a parent-driven checked change", () => {
+    const { rerender } = render(<Toggle aria-label="Wi-Fi" checked={false} />)
+    rerender(<Toggle aria-label="Wi-Fi" checked={true} />)
+    expect(screen.getByRole("switch", NAME)).toHaveAttribute("aria-checked", "true")
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 7. Keyboard — Space and Enter both flip (WAI-ARIA APG switch)
+// ---------------------------------------------------------------------------
+describe("Toggle — keyboard", () => {
+  it("Space flips", async () => {
+    const user = userEvent.setup()
+    const onChange = vi.fn()
+    render(labelled({ onChange }))
+    screen.getByRole("switch", NAME).focus()
+    await user.keyboard(" ")
+    expect(onChange).toHaveBeenCalledWith(true)
+  })
+
+  it("Enter flips", async () => {
+    const user = userEvent.setup()
+    const onChange = vi.fn()
+    render(labelled({ onChange }))
+    screen.getByRole("switch", NAME).focus()
+    await user.keyboard("{Enter}")
+    expect(onChange).toHaveBeenCalledWith(true)
+  })
+
+  it("an arrow key does nothing", async () => {
+    const user = userEvent.setup()
+    const onChange = vi.fn()
+    render(labelled({ onChange }))
+    screen.getByRole("switch", NAME).focus()
+    await user.keyboard("{ArrowRight}")
+    expect(onChange).not.toHaveBeenCalled()
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 8. Drag — thumb follows the pointer; release settles past the midpoint
+// ---------------------------------------------------------------------------
+describe("Toggle — drag", () => {
+  it("dragging past the midpoint and releasing settles ON", () => {
+    const onChange = vi.fn()
+    render(labelled({ onChange }))
+    const sw = screen.getByRole("switch", NAME)
+    firePointer(sw, "pointerDown", { clientX: 0 })
+    firePointer(sw, "pointerMove", { clientX: 90 }) // 0.9 fraction, > 0.5
+    firePointer(sw, "pointerUp")
+    expect(onChange).toHaveBeenCalledWith(true)
+    expect(sw).toHaveAttribute("aria-checked", "true")
+  })
+
+  it("dragging back below the midpoint settles OFF", () => {
+    const onChange = vi.fn()
+    render(labelled({ defaultChecked: true, onChange }))
+    const sw = screen.getByRole("switch", NAME)
+    firePointer(sw, "pointerDown", { clientX: 100 })
+    firePointer(sw, "pointerMove", { clientX: 10 }) // 0.1 fraction, < 0.5
+    firePointer(sw, "pointerUp")
+    expect(onChange).toHaveBeenCalledWith(false)
+    expect(sw).toHaveAttribute("aria-checked", "false")
+  })
+
+  it("a move within the deadzone is not treated as a drag (still a tap flip)", () => {
+    const onChange = vi.fn()
+    render(labelled({ onChange }))
+    const sw = screen.getByRole("switch", NAME)
+    firePointer(sw, "pointerDown", { clientX: 4 })
+    firePointer(sw, "pointerMove", { clientX: 6 }) // ~0.02, under the deadzone
+    firePointer(sw, "pointerUp")
+    expect(onChange).toHaveBeenCalledWith(true) // tap flip, not a settle
+  })
+
+  it("a pointer move with no active drag is a no-op", () => {
+    const onChange = vi.fn()
+    render(labelled({ onChange }))
+    const sw = screen.getByRole("switch", NAME)
+    firePointer(sw, "pointerMove", { clientX: 50 })
+    firePointer(sw, "pointerUp")
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it("a cancelled gesture settles back to the current state without flipping", () => {
+    const onChange = vi.fn()
+    render(labelled({ onChange }))
+    const sw = screen.getByRole("switch", NAME)
+    firePointer(sw, "pointerDown", { clientX: 4 })
+    firePointer(sw, "pointerCancel")
+    expect(onChange).toHaveBeenCalledWith(false) // settled back to off
+    expect(sw).toHaveAttribute("aria-checked", "false")
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 9. The flip flood→slide sequence runs (timer-driven) without throwing
+// ---------------------------------------------------------------------------
+describe("Toggle — flood/slide/contract motion", () => {
+  it("runs the delayed slide after a flip", () => {
+    vi.useFakeTimers()
+    try {
+      const onChange = vi.fn()
+      render(labelled({ onChange }))
+      const sw = screen.getByRole("switch", NAME)
+      fireEvent.click(sw, { detail: 0 }) // flip → grab + scheduled moveTo/release
+      vi.advanceTimersByTime(200) // fire the FLIP_SLIDE_DELAY_MS timeout
+      expect(onChange).toHaveBeenCalledWith(true)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 10. className composition + glass surface contract (ADR-0007)
+// ---------------------------------------------------------------------------
+describe("Toggle — glass surface + className", () => {
+  it("applies the lq-toggle class and no literal 'undefined'", () => {
+    render(labelled())
+    const sw = screen.getByRole("switch", NAME)
+    expect(sw.className).toContain("lq-toggle")
+    expect(sw.className.split(/\s+/)).not.toContain("undefined")
+  })
+
+  it("forwards a consumer className", () => {
+    render(labelled({ className: "custom-x" }))
+    const classes = screen.getByRole("switch", NAME).className.split(/\s+/)
+    expect(classes).toContain("lq-toggle")
+    expect(classes).toContain("custom-x")
+  })
+
+  it("stamps data-glass-material (clear) and data-glass-perf on the track", () => {
+    render(labelled())
+    const sw = screen.getByRole("switch", NAME)
+    expect(sw).toHaveAttribute("data-glass-material", "clear")
+    expect(sw).toHaveAttribute("data-glass-perf", "high")
+  })
+
+  it("renders a glass thumb (GlassPrimitive) carrying the lq-toggle-thumb class", () => {
+    const { container } = render(labelled())
+    const thumb = container.querySelector(".lq-toggle-thumb")
+    expect(thumb).toBeInTheDocument()
+    expect(thumb).toHaveClass("lq-glass")
+  })
+
+  it("lets an explicit perf prop override the Backdrop budget", () => {
+    render(
+      <Backdrop type="high">
+        <Toggle aria-label="Wi-Fi" perf="low" />
+      </Backdrop>,
+    )
+    expect(screen.getByRole("switch", NAME)).toHaveAttribute("data-glass-perf", "low")
+  })
+
+  it("ignores the Material default (thumb + track are fixed to clear)", () => {
+    render(
+      <Material default="frosted">
+        <Toggle aria-label="Wi-Fi" />
+      </Material>,
+    )
+    expect(screen.getByRole("switch", NAME)).toHaveAttribute("data-glass-material", "clear")
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 11. ref forwarding
+// ---------------------------------------------------------------------------
+describe("Toggle — ref", () => {
+  it("forwards a ref to the rendered <button>", () => {
+    const ref = createRef<HTMLButtonElement>()
+    render(<Toggle aria-label="Wi-Fi" ref={ref} />)
+    expect(ref.current).toBeInstanceOf(HTMLButtonElement)
+    expect(ref.current).toHaveAttribute("role", "switch")
+  })
+
+  it("supports a callback ref", () => {
+    let node: HTMLElement | null = null
+    render(
+      <Toggle
+        aria-label="Wi-Fi"
+        ref={(n) => {
+          node = n
+        }}
+      />,
+    )
+    expect(node).toBeInstanceOf(HTMLButtonElement)
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 12. disabled suppresses interaction
+// ---------------------------------------------------------------------------
+describe("Toggle — disabled suppresses interaction", () => {
+  it("does not fire onChange on click when disabled", () => {
+    const onChange = vi.fn()
+    render(labelled({ disabled: true, onChange }))
+    fireEvent.click(screen.getByRole("switch", NAME))
+    expect(onChange).not.toHaveBeenCalled()
+  })
+})
