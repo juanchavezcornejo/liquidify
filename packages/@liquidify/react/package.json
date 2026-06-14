@@ -5,7 +5,8 @@
   "type": "module",
   "description": "React component library rendering Apple's Liquid Glass material with SwiftUI-grade fidelity",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./story-kit": "./src/story-kit/index.ts"
   },
   "sideEffects": [
     "*.css"
