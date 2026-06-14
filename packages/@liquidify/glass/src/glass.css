@@ -15,15 +15,18 @@
   color-scheme: light dark;
 }
 
-/* LQ-534 — every descendant of a <Theme> scope inherits the scheme-flipping
-   default label colour, so bare text outside a .lq-glass surface (trigger
-   buttons, captions, lab demos) flips black<->white with the active scheme too.
-   <Theme> stamps data-lq-theme on a display:contents wrapper; color is an
-   inherited property, so the value cascades to all descendants. :where() keeps
-   specificity 0 so any component prop, parent style, or the .lq-glass colour
-   still wins. Token pair via light-dark(); no literal colour (ADR-0003). */
+/* LQ-534 — every descendant of a <Theme> scope inherits the engine defaults:
+   the scheme-flipping label colour AND the library font, so bare text outside a
+   .lq-glass surface (trigger buttons, captions, lab-demo labels) flips
+   black<->white with the active scheme and renders in --lq-font-family-sans
+   (Inter), exactly like a glass surface. <Theme> stamps data-lq-theme on a
+   display:contents wrapper; color and font-family are inherited properties, so
+   the values cascade to all descendants. :where() keeps specificity 0 so any
+   component prop, parent style, or the .lq-glass rule still wins. Token-driven;
+   no literal colour (ADR-0003). */
 :where([data-lq-theme]) {
   color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
+  font-family: var(--lq-font-family-sans, system-ui, sans-serif);
 }
 
 .lq-glass {

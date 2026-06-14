@@ -142,6 +142,14 @@ describe("glass.css ⇄ layer builder binding (ADR-0004)", () => {
     )
   })
 
+  it("gives every <Theme> descendant the library font, not just .lq-glass surfaces (LQ-534)", () => {
+    // Bare text outside a .lq-glass surface (captions, lab-demo labels) must use
+    // --lq-font-family-sans too, so font-family is part of the same
+    // zero-specificity <Theme> default — inherited, overridable, token-driven.
+    const block = css.match(/:where\(\[data-lq-theme\]\)\s*\{[^}]*\}/)?.[0] ?? ""
+    expect(block).toMatch(/font-family\s*:\s*var\(--lq-font-family-sans,[^)]*sans-serif\)/)
+  })
+
   it("does not pin color-scheme on .lq-glass so surfaces inherit <Theme> (theme wiring)", () => {
     // A color-scheme set on .lq-glass itself outranks the scheme <Theme> sets on
     // an ancestor, making light-dark() follow the OS instead of the provider.
