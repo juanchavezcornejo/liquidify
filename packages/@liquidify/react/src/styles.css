@@ -243,11 +243,17 @@
    * `var(--lq-toggle-*, <token>)` fallbacks are static-analysis safety nets the
    * token checker reads — they never resolve at runtime.
    */
+  /*
+   * Regular geometry measured off the iOS reference (refs/video/toggle): the
+   * track is a 63×28 pt pill (≈2.25:1), the thumb a 24 pt white knob inset 2 pt,
+   * giving a 35 pt off→on travel. The earlier 56×32 box read too tall/square
+   * (1.75:1); these widen + shorten it to the captured proportion.
+   */
   --lq-toggle-pad: var(--lq-space-2);
-  --lq-toggle-track-w: var(--lq-space-56);
-  --lq-toggle-track-h: var(--lq-space-32);
+  --lq-toggle-track-w: calc(var(--lq-space-56) + var(--lq-space-4) + var(--lq-space-2));
+  --lq-toggle-track-h: calc(var(--lq-space-24) + var(--lq-space-4));
   --lq-toggle-thumb: calc(var(--lq-toggle-track-h, var(--lq-space-32)) - 2 * var(--lq-toggle-pad, var(--lq-space-2)));
-  --lq-toggle-lens: var(--lq-space-40);
+  --lq-toggle-lens: var(--lq-space-32);
   --lq-toggle-travel: calc(
     var(--lq-toggle-track-w, var(--lq-space-56)) -
     2 *
@@ -266,10 +272,14 @@
   border-radius: var(--lq-radius-pill);
   cursor: pointer;
   touch-action: none;
-  /* Off-track: neutral translucent system fill. The on-track accent fill is
-     applied by [data-state="on"] below; the cross-fade is the lab's
-     background transition (the lens flood lives on the thumb). */
-  background-color: var(--lq-color-action-secondary);
+  /* Off-track: the iOS switch off fill — a near-opaque neutral grey pill (the
+     reference reads ≈#E6E6E6 light / #39393D dark). System-gray siblings hit
+     both schemes exactly; the on-track accent fill is applied by
+     [data-state="on"] below (the lens flood lives on the thumb). */
+  background-color: light-dark(
+    var(--lq-color-system-gray-5-default-light, var(--lq-color-action-secondary)),
+    var(--lq-color-system-gray-4-default-dark, var(--lq-color-action-secondary))
+  );
   transition: background-color var(--lq-duration-standard) var(--lq-easing-standard);
 }
 
@@ -279,7 +289,7 @@
 .lq-toggle-thumb {
   position: absolute;
   top: 50%;
-  left: var(--lq-toggle-pad, var(--lq-space-2));
+  left: 0;
   width: calc(
     var(--lq-toggle-thumb, var(--lq-space-32)) +
     (var(--lq-toggle-lens, var(--lq-space-40)) - var(--lq-toggle-thumb, var(--lq-space-32))) *
@@ -291,19 +301,12 @@
     var(--lq-lens-progress, 0)
   );
   border-radius: var(--lq-radius-pill);
-  /* Centre the (possibly grown) circle on the thumb-centre and ride the travel
-     on the compositor: -50% on both axes recentres the box, then the off→on
-     translate is the lens fraction times the travel distance. */
-  transform: translate(
-    calc(
-      var(--lq-lens-x, 0) *
-      var(--lq-toggle-travel, var(--lq-space-24)) -
-      (var(--lq-toggle-lens, var(--lq-space-40)) - var(--lq-toggle-thumb, var(--lq-space-32))) *
-      var(--lq-lens-progress, 0) /
-      2
-    ),
-    -50%
-  );
+  /* The engine writes --lq-lens-x as the absolute thumb-CENTRE in px (the §04
+     liquid-lens contract, verbatim from the engine-v2 bench). Centre the
+     (possibly grown) circle on it with a compositor transform: -50% on both
+     axes recentres the box on that px, so the knob seats correctly at rest and
+     the grown lens stays centred as it floods — no layout animation. */
+  transform: translate(calc(var(--lq-lens-x, 0px) - 50%), -50%);
 }
 
 /* The opaque white rest coat: solid at rest, fading as the lens floods so the
@@ -358,9 +361,11 @@
 /* Sizes — small is the compact switch; regular is the default declared on the
    base rule above. */
 .lq-toggle[data-size="small"] {
+  /* Compact switch — the same ≈2.2:1 proportion as regular, scaled down: a
+     44×20 pt track with a 16 pt thumb (inset 2 pt). */
   --lq-toggle-track-w: calc(var(--lq-space-40) + var(--lq-space-4));
-  --lq-toggle-track-h: calc(var(--lq-space-24) + var(--lq-space-2));
-  --lq-toggle-lens: var(--lq-space-32);
+  --lq-toggle-track-h: calc(var(--lq-space-16) + var(--lq-space-4));
+  --lq-toggle-lens: var(--lq-space-24);
 }
 
 /* Tint axis — recolour the on-track accent AND the focus ring across the

@@ -32,6 +32,7 @@ import {
   type KeyboardEvent,
   type PointerEvent,
   type ReactElement,
+  useCallback,
   useEffect,
   useRef,
   useState,
@@ -118,11 +119,14 @@ export interface ToggleProps extends LiquidComponentProps, Pick<AriaAttributes, 
   readonly tint?: LiquidTint
 }
 
-// The engine's lens-x channel carries the thumb CENTRE as a 0..1 fraction of
-// the track width (0 = off / left, 1 = on / right), so the circular lens
-// centres on the pointer at either extreme with no left dead-strip and CSS can
-// place the thumb off the lens-x custom property with no px. The midpoint is the
-// drag threshold; the deadzone gates a tap from a drag.
+// Thumb position is reasoned about internally as a 0..1 fraction of the track
+// (0 = off / left, 1 = on / right): the midpoint is the drag threshold and the
+// deadzone gates a tap from a drag. The engine's --lq-lens-x channel, however,
+// is the absolute thumb-CENTRE in PX (§04 liquid-lens contract — moveTo() takes
+// a pixel coordinate and CSS reads it as `translate(lens-x - 50%)`). So every
+// fraction is mapped through `thumbCenterPx` before it reaches the lens; the CSS
+// no longer multiplies a unitless fraction by the travel (which broke the
+// length×length calc and pinned the thumb to the off edge).
 const CENTER_OFF = 0
 const CENTER_ON = 1
 const CENTER_MID = 0.5
@@ -202,13 +206,29 @@ export const Toggle = ({
     }
   }
 
+  // Map a 0..1 fraction to the absolute thumb-CENTRE in px (the engine's
+  // --lq-lens-x unit). The thumb centre travels between `inset + r` (off) and
+  // `trackW - inset - r` (on); inset is read off the track/thumb rect gap so it
+  // tracks the [data-size] geometry without re-encoding the CSS tokens in JS.
+  // Falls back to the raw fraction when the rect is unmeasurable (jsdom 0×0), so
+  // the lens still receives a finite value under test.
+  const thumbCenterPx = useCallback((fraction: number): number => {
+    const track = trackRef.current?.getBoundingClientRect()
+    const thumb = thumbRef.current?.getBoundingClientRect()
+    /* v8 ignore next -- jsdom getBoundingClientRect is 0×0, so this guard is the path exercised under test; real browsers always measure a non-zero track post-mount */
+    if (track === undefined || thumb === undefined || track.width === 0) return fraction
+    const off = thumb.width / 2 + (track.height - thumb.height) / 2
+    const on = track.width - off
+    return off + fraction * (on - off)
+  }, [])
+
   // Seed the lens centre once the controller exists; flips after that are
   // animated by the handlers below.
   useEffect(() => {
     if (lens === null || seeded.current) return
     seeded.current = true
-    lens.moveTo(on ? CENTER_ON : CENTER_OFF, { immediate: true })
-  }, [lens, on])
+    lens.moveTo(thumbCenterPx(on ? CENTER_ON : CENTER_OFF), { immediate: true })
+  }, [lens, on, thumbCenterPx])
 
   const commit = (next: boolean): void => {
     if (!isControlled) setInternalChecked(next)
@@ -221,19 +241,19 @@ export const Toggle = ({
     commit(next)
     lens?.grab()
     window.setTimeout(() => {
-      lens?.moveTo(next ? CENTER_ON : CENTER_OFF)
+      lens?.moveTo(thumbCenterPx(next ? CENTER_ON : CENTER_OFF))
       lens?.release()
     }, FLIP_SLIDE_DELAY_MS)
   }
 
   const settle = (next: boolean): void => {
     commit(next)
-    lens?.moveTo(next ? CENTER_ON : CENTER_OFF)
+    lens?.moveTo(thumbCenterPx(next ? CENTER_ON : CENTER_OFF))
     lens?.release()
   }
 
-  // The pointer's x as a 0..1 fraction of the track width — the lens centre the
-  // CSS thumb transform reads.
+  // The pointer's x as a 0..1 fraction of the track width — the threshold the
+  // drag handlers reason about (mapped to px via thumbCenterPx for the lens).
   const thumbFraction = (clientX: number): number => {
     const rect = trackRef.current?.getBoundingClientRect()
     /* v8 ignore next -- getBoundingClientRect resolves once the track is mounted, and every pointer handler fires post-mount; the undefined/zero-width guard is unreachable under test (jsdom rects are 0×0, exercised via the explicit width===0 branch below) */
@@ -283,7 +303,7 @@ export const Toggle = ({
         if (!d.moved && Math.abs(fraction - d.startFraction) < DRAG_DEADZONE) return
         d.moved = true
         d.fraction = fraction
-        lens?.moveTo(fraction, { follow: true }) // lens follows the pointer, smoothed
+        lens?.moveTo(thumbCenterPx(fraction), { follow: true }) // lens follows the pointer, smoothed
       }}
       onPointerUp={() => {
         const d = drag.current
