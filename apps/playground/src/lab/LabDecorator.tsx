@@ -249,11 +249,11 @@ export const labGlobalTypes = {
     description: "Color scheme applied via <Theme> to the whole story.",
     defaultValue: "light",
     toolbar: {
-      icon: "contrast",
+      icon: "sun",
       items: [
-        { value: "light", title: "Light" },
-        { value: "dark", title: "Dark" },
-        { value: "system", title: "System" },
+        { value: "light", title: "Light", icon: "sun" },
+        { value: "dark", title: "Dark", icon: "moon" },
+        { value: "system", title: "System", icon: "mirror" },
       ],
       dynamicTitle: true,
     },
