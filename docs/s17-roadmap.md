@@ -10,7 +10,7 @@ TDD throughout (tests fail first; never edit a test to fit code — §12). One c
 | --- | --- | --- |
 | **P0** Engine refactor + providers | Cut L4 / WebGL / capture; ship `<Material>` · `<Backdrop>` · `<Theme>`; `material` scale `frosted · regular · clear`; zero-config + auto-mount; a11y auto-fallbacks; Button on the new API | glass tests green (L4 removed); no `l4` / `webgl` / `cinematic` / `interactive` / `GlassRoot` refs in `packages/*/src`; Button renders frosted/regular/clear in Chrome+Safari+FF; hooks EXIT 0 |
 | **P1** Shapes | wire `--lq-glass-corner-radius`; shape-parametric lens + `clip-path`; circle/pill/squircle; `shape/` SDF→SVG generator | shapes refract (Chrome) / clip+frost (all); generator unit-tested |
-| **P2** Fluid + specular | animated surface light (all browsers); animated displacement (Chrome warp); reduced-motion + perf governor | pointer-tracking light cross-browser; reduced-motion freezes; governor downgrades under each signal |
+| **P2** Fluid + specular | interaction lens (all browsers); animated displacement (Chrome warp); reduced-motion + perf governor | lens springs cross-browser; reduced-motion freezes; governor downgrades under each signal |
 | **P3** Flagship components | Switch · Checkbox · Radio · Panel · Slider — Radix-style, full a11y, glass, RSC, docs | axe + contrast green; keyboard complete; SSR/RSC verified |
 | **P4** Breadth + distribution | overlay tier (Dialog / Menu / Select / …); npm packaging, tree-shaking, codemods; docs site + Tailwind preset + templates | published packages; bundle budgets met; migration codemod ships |
 

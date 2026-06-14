@@ -90,7 +90,7 @@ liquidify/
 │   │       ├── GlassPrimitive.tsx
 │   │       ├── useGlass.ts
 │   │       ├── shape/                 ← SDF → SVG displacement-map + mask generation
-│   │       └── layers/                (L1 svg-filter · L2 backdrop · L3 surface light — no L4)
+│   │       └── layers/                (L1 svg-filter · L2 backdrop · L3 tint & specular — no L4)
 │   ├── @liquidify/react              
 │   │   ├── README.md
 │   │   └── src/components/

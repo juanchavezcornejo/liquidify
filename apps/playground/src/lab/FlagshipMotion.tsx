@@ -24,7 +24,7 @@
  * rest frames), mid-interaction the coat fades and the glass shows through.
  * Playground is ADR-0003-exempt, so raw px literals are fine here.
  */
-import { type GlassMaterial, GlassPrimitive, Material, useLiquidLens, useSurfaceLight } from "@liquidify/glass"
+import { type GlassMaterial, GlassPrimitive, Material, useLiquidLens } from "@liquidify/glass"
 import { type CSSProperties, type ReactElement, useEffect, useRef, useState } from "react"
 
 /* ------------------------------------------------------------ layout */
@@ -108,7 +108,6 @@ function Toggle(): ReactElement {
     progressParams: { stiffness: 500, damping: 30, mass: 1 },
     positionParams: { stiffness: 420, damping: 26, mass: 1 },
   })
-  useSurfaceLight(thumbRef, { intensity: 0.3 })
 
   // Seed the centre position once the controller exists; flips after that are
   // animated by the handlers below.
@@ -227,7 +226,6 @@ function Slider(): ReactElement {
   // (the fill snapping to raw pointer samples while the thumb springs would
   // read rough). The warp override inherits to the thumb's glass the same way.
   const lens = useLiquidLens(trackRef, { shape: "pill" })
-  useSurfaceLight(thumbRef, { intensity: 0.35 })
 
   useEffect(() => {
     lens?.moveTo(0.55 * SLIDER_TRACK_W, { immediate: true })
@@ -244,7 +242,14 @@ function Slider(): ReactElement {
 
   return (
     <div style={{ display: "flex", alignItems: "center", gap: "12px", width: "100%" }}>
-      <span style={{ fontSize: "15px", color: "rgba(0,0,0,0.85)" }}>Small</span>
+      <span
+        style={{
+          fontSize: "15px",
+          color: "light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark))",
+        }}
+      >
+        Small
+      </span>
       <div
         ref={trackRef}
         data-flagship-slider=""
@@ -313,7 +318,14 @@ function Slider(): ReactElement {
           <span aria-hidden="true" style={coat("inherit")} />
         </GlassPrimitive>
       </div>
-      <span style={{ fontSize: "15px", color: "rgba(0,0,0,0.85)" }}>Large</span>
+      <span
+        style={{
+          fontSize: "15px",
+          color: "light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark))",
+        }}
+      >
+        Large
+      </span>
     </div>
   )
 }
@@ -340,7 +352,6 @@ function Segmented(): ReactElement {
     stretchRef: 1400,
     positionParams: { stiffness: 260, damping: 24, mass: 1 },
   })
-  useSurfaceLight(pillRef, { intensity: 0.25 })
 
   useEffect(() => {
     lens?.moveTo(1 * SEG_W, { immediate: true })
@@ -433,7 +444,7 @@ function Segmented(): ReactElement {
             cursor: "pointer",
             fontSize: "14px",
             fontWeight: active === i ? 600 : 400,
-            color: "rgba(0,0,0,0.85)",
+            color: "light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark))",
           }}
         >
           <input
@@ -467,7 +478,6 @@ function Dropdown(): ReactElement {
   const panelRef = useRef<HTMLDivElement>(null)
   // selector.mov: the menu blooms as frost — softer warp than the thumbs.
   const lens = useLiquidLens(panelRef, { shape: "rect", peakScale: 70 })
-  useSurfaceLight(panelRef, { intensity: 0.25 })
 
   const toggleOpen = (): void => {
     const next = !open
@@ -492,7 +502,7 @@ function Dropdown(): ReactElement {
           padding: 0,
           cursor: "pointer",
           fontSize: "16px",
-          color: "rgba(0,0,0,0.88)",
+          color: "light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark))",
         }}
       >
         <span>Options</span>
@@ -551,7 +561,7 @@ function Dropdown(): ReactElement {
                 padding: "10px 20px",
                 fontSize: "16px",
                 cursor: "pointer",
-                color: "rgba(0,0,0,0.88)",
+                color: "light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark))",
               }}
             >
               {label}

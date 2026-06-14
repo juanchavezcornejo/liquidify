@@ -12,8 +12,8 @@
  * this component. It stamps `data-panels-matrix` + the scheme/bg data
  * attributes the Playwright captures key off.
  */
-import { GlassPrimitive, useGlassLight } from "@liquidify/glass"
-import { type CSSProperties, type ReactElement, useRef } from "react"
+import { GlassPrimitive } from "@liquidify/glass"
+import type { CSSProperties, ReactElement } from "react"
 import { LAB_BACKGROUND_COMPONENTS, type LabBackgroundKind } from "./backgrounds"
 
 /** A base glass material plus whether the blue accent tint is flooded over it. */
@@ -45,12 +45,6 @@ export interface PanelsParams {
   readonly scheme: "light" | "dark"
   /** Background pattern filling the surface. */
   readonly bg: LabBackgroundKind
-  /** Scripted light pose `[x, y]` (-1..1), overriding the resting token light. */
-  readonly light?: readonly [number, number]
-  /** `live` binds the motion engine (pointer/tilt → spring → uLight); `static` uses the pose/resting light. */
-  readonly motion: "live" | "static"
-  /** Use device-orientation instead of pointer for the live light source. */
-  readonly tilt: boolean
 }
 
 // iPhone-screen geometry (logical px). The capture frames the screen element, so
@@ -119,14 +113,9 @@ interface PanelProps {
 
 /**
  * One panel: a {@link GlassPrimitive} over the live background. A tinted
- * variant floods the L3 fill with the systemBlue accent token. In
- * `motion=live` mode the pane drives its light from the real motion engine
- * measured against its own rect; a scripted pose still wins.
+ * variant floods the L3 fill with the systemBlue accent token.
  */
 function Panel({ variant, resolved }: PanelProps): ReactElement {
-  const stackRef = useRef<HTMLDivElement>(null)
-  const live = resolved.motion === "live" && resolved.light === undefined
-  const { light, settled } = useGlassLight(stackRef, { enabled: live, useOrientation: resolved.tilt })
   const tintAccent = "var(--lq-color-glass-tint-accent, rgba(0,122,255,0.82))"
   // Force the active scheme on the pane: `.lq-glass` hardcodes
   // `color-scheme: light dark`, which would otherwise override the surface's
@@ -153,13 +142,7 @@ function Panel({ variant, resolved }: PanelProps): ReactElement {
       data-tinted={variant.tinted ? "true" : undefined}
       style={{ position: "relative", width: `${PANEL_W}px`, height: `${PANEL_H}px` }}
     >
-      <div
-        ref={stackRef}
-        style={{ position: "absolute", inset: 0 }}
-        data-light-x={live ? light[0].toFixed(3) : undefined}
-        data-light-y={live ? light[1].toFixed(3) : undefined}
-        data-light-settled={live ? (settled ? "true" : "false") : undefined}
-      >
+      <div style={{ position: "absolute", inset: 0 }}>
         <GlassPrimitive material={variant.base} perf="high" style={paneStyle}>
           <span aria-hidden="true">{variant.label}</span>
         </GlassPrimitive>

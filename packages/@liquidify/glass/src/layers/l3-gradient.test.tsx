@@ -19,13 +19,6 @@ describe("L3 gradient layer", () => {
     expect(v["--lq-glass-elevation"]).toMatch(/^var\(--lq-shadow-/)
   })
 
-  it("no longer emits the moving-sheen light-position seams (removed with the top sheen)", () => {
-    const v = l3Gradient.vars()
-    expect(v["--lq-glass-light-x"]).toBeUndefined()
-    expect(v["--lq-glass-light-y"]).toBeUndefined()
-    expect(v["--lq-glass-specular-intensity"]).toBeUndefined()
-  })
-
   it("resolves the tint through light-dark so dark mode is engine-owned (LQ review #3)", () => {
     const tint = l3Gradient.vars()["--lq-glass-tint"] ?? ""
     expect(tint).toContain("--lq-color-glass-tint-light")

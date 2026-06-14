@@ -186,12 +186,7 @@ function TokensPage(): ReactElement {
       />
       <TokenSection
         label="Colors — glass tints"
-        names={[
-          "--lq-color-glass-tint-light",
-          "--lq-color-glass-tint-dark",
-          "--lq-color-glass-tint-accent",
-          "--lq-color-glass-specular",
-        ]}
+        names={["--lq-color-glass-tint-light", "--lq-color-glass-tint-dark", "--lq-color-glass-tint-accent"]}
         type="color"
       />
       <TokenSection
@@ -451,9 +446,6 @@ function TokensPage(): ReactElement {
           "--lq-glass-engine-displacement-scale",
           "--lq-glass-engine-edge-attenuation-radius",
           "--lq-glass-engine-saturate",
-          "--lq-glass-engine-specular-intensity",
-          "--lq-glass-engine-light-x",
-          "--lq-glass-engine-light-y",
           "--lq-glass-engine-chromatic-offset",
           "--lq-glass-engine-fresnel-power",
         ]}

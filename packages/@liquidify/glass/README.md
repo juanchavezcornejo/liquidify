@@ -8,7 +8,7 @@ L1 · SVG filter (structured lens map + `feDisplacementMap`) — the optical war
 L2 · CSS `backdrop-filter` — blur and saturation (material frost).  
 L3 · CSS gradients + inset shadows — specular highlight and rim.
 
-Safari/Firefox no-op the `url()` lens inside `backdrop-filter`: they render frost + surface light with no warp (§24.3) — an accepted trade, not a bug.
+Safari/Firefox no-op the `url()` lens inside `backdrop-filter`: they render frost + the static specular rim with no warp (§24.3) — an accepted trade, not a bug.
 
 ## Unit policy (ADR-0003)
 

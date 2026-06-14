@@ -12,8 +12,7 @@
  * Plain query params (which survive the Storybook iframe URL where `args` does
  * not) drive it (single iOS variant, ADR-0016 — no platform param):
  *   - `scheme`     — `light` | `dark`, applied as `color-scheme` on the surface;
- *   - `bg`         — which Lab background fills the screen behind the panels;
- *   - `motion=live`/`tilt=1`/`lightx`/`lighty` — pointer/tilt/scripted light pose.
+ *   - `bg`         — which Lab background fills the screen behind the panels.
  */
 import type { ReactElement } from "react"
 import { LAB_BACKGROUND_KINDS, type LabBackgroundKind } from "./backgrounds"
@@ -27,17 +26,7 @@ export function parsePanelsParams(search: string): PanelsParams {
   const bg = (
     rawBg !== null && (LAB_BACKGROUND_KINDS as readonly string[]).includes(rawBg) ? rawBg : "diagonal"
   ) as LabBackgroundKind
-  const lx = p.get("lightx")
-  const ly = p.get("lighty")
-  let light: [number, number] | undefined
-  if (lx !== null && ly !== null) {
-    const x = Number.parseFloat(lx)
-    const y = Number.parseFloat(ly)
-    if (Number.isFinite(x) && Number.isFinite(y)) light = [x, y]
-  }
-  const motion = p.get("motion") === "live" ? "live" : "static"
-  const tilt = p.get("tilt") === "1"
-  return { scheme, bg, light, motion, tilt }
+  return { scheme, bg }
 }
 
 export interface PanelsMatrixProps {

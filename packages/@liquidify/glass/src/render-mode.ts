@@ -7,9 +7,8 @@ import { type GovernorSignals, resolveRenderMode } from "./perf-governor"
  * inspecting the page (D1):
  *
  * - `idle`        — render once, then stop. No animation loop at all.
- * - `interaction` — loops only for interaction transients (press, drag, the
- *                   pointer-tracked light), auto-stopping at settle. The
- *                   throttled default for `low`.
+ * - `interaction` — loops only for interaction transients (press, drag),
+ *                   auto-stopping at settle. The throttled default for `low`.
  * - `live`        — continuous loop permitted (the backdrop changes every
  *                   frame anyway, so re-warping it is free-riding the paint).
  */

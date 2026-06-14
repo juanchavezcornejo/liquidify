@@ -38,9 +38,6 @@ const TS_KEY_FOR_JSON = {
   'displacement-scale': 'displacementScale',
   'edge-attenuation-radius': 'edgeAttenuationRadius',
   saturate: 'saturate',
-  'specular-intensity': 'specularIntensity',
-  'light-x': 'lightX',
-  'light-y': 'lightY',
 };
 
 // json-key → CSS custom property. Matches the var() names the L1 filter
@@ -49,9 +46,6 @@ const CSS_VAR_FOR_JSON = {
   'displacement-scale': '--lq-glass-engine-displacement-scale',
   'edge-attenuation-radius': '--lq-glass-engine-edge-attenuation-radius',
   saturate: '--lq-glass-engine-saturate',
-  'specular-intensity': '--lq-glass-engine-specular-intensity',
-  'light-x': '--lq-glass-engine-light-x',
-  'light-y': '--lq-glass-engine-light-y',
 };
 
 const TS_OUT = resolve(
@@ -106,7 +100,7 @@ const HEADER_CSS =
   ' * Run `node scripts/codegen/glass-engine.mjs` to regenerate.\n' +
   ' * Enforced by the `glass_engine_generated_fresh` pre-commit checker.\n' +
   ' *\n' +
-  ' * Lab-only :root block carrying the four --lq-glass-engine-* iOS tokens\n' +
+  ' * Lab-only :root block carrying the --lq-glass-engine-* iOS tokens\n' +
   ' * (single variant, ADR-0016). Tokens are unitless and this file is outside\n' +
   ' * the packages source tree, so no_raw_css_units does not apply.\n' +
   ' */\n\n';

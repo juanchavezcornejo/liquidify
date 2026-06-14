@@ -146,8 +146,8 @@ The fidelity model is capped at a **CSS/SVG ceiling — no capture** (§24 D1/D2
 Consequences for this ADR:
 
 - **No WebGL, no L4, no capture.** Refraction is SVG `<filter>` displacement only. Chrome warps
-  the live backdrop; Safari/Firefox no-op `url()` in `backdrop-filter` and get frost + animated
-  surface light, **no warp** (§24.3). The backdrop is never snapshotted or rasterized — the
+  the live backdrop; Safari/Firefox no-op `url()` in `backdrop-filter` and get frost + the static
+  specular rim, **no warp** (§24.3). The backdrop is never snapshotted or rasterized — the
   "cinematic tier" notion is gone.
 - **Material re-keys to `frosted · regular · clear`** (ADR-0012), replacing the
   `regular · thick · chrome` axis above. The six filter ids and the `MATERIAL_MULTIPLIERS` table

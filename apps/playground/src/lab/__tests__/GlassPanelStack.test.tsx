@@ -13,8 +13,6 @@ import { GlassPanelStack, type PanelsParams } from "../GlassPanelStack"
 const baseParams: PanelsParams = {
   bg: "diagonal",
   scheme: "light",
-  motion: "static",
-  tilt: false,
 }
 
 const renderStack = (params: Partial<PanelsParams> = {}) =>

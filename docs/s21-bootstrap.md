@@ -55,7 +55,7 @@ The work to get from empty repo to first green Button, organised around five the
 #### Glass engine
   * `@liquidify/glass` package skeleton. *(Era-two note: the glass-engine bullets below are re-keyed to §24.3; the original bootstrap shipped the era-one four-layer engine, since superseded by the §24.14 P0 cut.)*
   * `<Material>` · shared SVG filter-host mount, auto-mounted by the first glass surface (was `<GlassRoot>`).
-  * L1 SVG filter · L2 backdrop-filter wrapper · L3 surface-light compositor — three CSS/SVG layers, no L4 (§24.3).
+  * L1 SVG filter · L2 backdrop-filter wrapper · L3 tint & specular compositor — three CSS/SVG layers, no L4 (§24.3).
   * `useGlass` hook · `<Backdrop>` perf/volatility scope (no tier-negotiation, no WebGL — §24 D2).
   * TSDoc on every entry-point export · these blocks carry the §04 / §24.3 layer rules and the `data-platform` document-root contract — they are the canonical statements.
 

@@ -6,7 +6,7 @@ A passing test is not evidence the code works; a passing test is evidence _this 
 | --- | --- | --- | --- | --- |
 | Unit | Vitest + jsdom | See §12.2 below | Full suite < 30s on CI | Does each function / hook satisfy spec § 4 and § 6 on inputs we can enumerate? |
 | Integration | Vitest + Testing Library | Every component has at least one | < 90s | Does the component compose correctly with siblings — focus, controlled vs uncontrolled, token resolution? |
-| Visual regression | Playwright · WebKit + Chromium | 1 snapshot per spec §3 state × applicable platform×viewport cell | < 8s per component | Macro-diff < 1.5%; per-pixel max delta < 0.5%. Chrome warps the live backdrop; Safari/FF show frost + animated surface light, no warp (§24.3, §24.16). |
+| Visual regression | Playwright · WebKit + Chromium | 1 snapshot per spec §3 state × applicable platform×viewport cell | < 8s per component | Macro-diff < 1.5%; per-pixel max delta < 0.5%. Chrome warps the live backdrop; Safari/FF show frost + the static specular rim, no warp (§24.3, §24.16). |
 | Accessibility | axe-core + contrast · Playwright | Every component: axe clean + WCAG AA contrast | in the visual suite | Does the surface meet the §24.7 a11y contract — solid fallback, reduced-transparency → frosted, forced-colors → solid? A failure does not merge, glass or not. |
 | End-to-end flow | Playwright | One per category | < 4 min | Realistic user flow across components. |
 | Animation | WAAPI · Playwright clock · perf trace | See §12.4 | Embedded in unit + visual suites | Does the animation match the contract declared in spec § 3? |

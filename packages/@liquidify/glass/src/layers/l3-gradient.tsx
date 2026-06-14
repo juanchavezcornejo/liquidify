@@ -23,10 +23,7 @@ import type { GlassLayer, LayerStyle } from "../types"
  * whiter, slightly opaque mix of the surface fill via `--lq-glass-specular-tint`)
  * so a blue tint glints pale blue, etc. Gated to Blink so Safari keeps the
  * box-shadow specular. The frost (CSS blur+saturate) lives on the base for both
- * engines. The earlier moving-sheen seam (`--lq-glass-light-x/y`,
- * `--lq-glass-specular-intensity`) was removed with the top sheen it
- * positioned; reintroduce it alongside a consumer if WS-E/WS-F pointer/tilt
- * lighting returns.
+ * engines.
  */
 export const l3Gradient: GlassLayer = {
   id: "l3-gradient",

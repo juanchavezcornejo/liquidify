@@ -10,9 +10,10 @@
 
 The single visual axis a consumer chooses is glass *clarity*. Era one shipped two different
 enumerations — `regular · interactive · clear` in the engine, `regular · thick · chrome` in §06 —
-neither graded for accessibility. `interactive`'s only delta (live pointer specular) is now a
-cross-cutting surface-light behavior (§24.10), not a material. Because glass is obligatory (D3),
-the scale must carry the accessibility obligation rather than leaving it to each author.
+neither graded for accessibility. `interactive` named an interaction effect, not a clarity level,
+so it folds into the graded scale below rather than surviving as a material. Because glass is
+obligatory (D3), the scale must carry the accessibility obligation rather than leaving it to each
+author.
 
 ## Decision
 
@@ -55,7 +56,7 @@ and the `MaterialName` union.
 
 ## Rejected alternatives
 
-- **Keep `interactive`.** Its behavior is surface light — orthogonal to clarity. Modelling it as
+- **Keep `interactive`.** It named an interaction effect — orthogonal to clarity. Modelling it as
   a material conflated two axes.
 - **Name the solid floor a `material` value.** It is the *absence* of glass, forced by a11y;
   exposing it as a choice invites authors to defeat the material identity by hand.

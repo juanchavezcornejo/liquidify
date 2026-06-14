@@ -56,7 +56,6 @@ docs/adr/0005-apple-hig-authoritative.md
 docs/adr/0006-glass-engine-fidelity.md
 docs/adr/0007-glass-surface-contract.md
 docs/adr/0008-motion-engine.md
-docs/adr/0009-sensors-a11y.md
 docs/adr/0010-webgl-coverage-carveout.md
 docs/adr/0011-css-svg-no-capture.md
 docs/adr/0012-material-a11y-scale.md

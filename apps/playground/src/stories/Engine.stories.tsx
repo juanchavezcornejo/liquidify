@@ -93,9 +93,6 @@ function EngineShowcase(): ReactElement {
             "--lq-glass-engine-displacement-scale",
             "--lq-glass-engine-edge-attenuation-radius",
             "--lq-glass-engine-saturate",
-            "--lq-glass-engine-specular-intensity",
-            "--lq-glass-engine-light-x",
-            "--lq-glass-engine-light-y",
           ].map((name) => (
             <div key={name} style={{ padding: "4px 0", borderBottom: "1px solid rgba(0,0,0,0.06)" }}>
               {name.replace("--lq-glass-engine-", "")}

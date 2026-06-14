@@ -10,9 +10,8 @@ import { DEFAULT_ENGINE_TOKENS, type GlassEngineTokens } from "./generated/engin
  * Material of a glass surface — the accessibility-graded clarity scale
  * (§24.5, D6, ADR-0012): `frosted` (heavy blur, most readable — the
  * accessible tier), `regular` (default), `clear` (near-frostless showpiece).
- * Each is independently tintable. The era-one `interactive` value is gone:
- * its only delta was live pointer specular, now the cross-cutting
- * surface-light behaviour (§24.10).
+ * Each is independently tintable. The era-one `interactive` value is gone,
+ * folded into this clarity scale by D6 (ADR-0012).
  */
 export const GLASS_MATERIALS = ["frosted", "regular", "clear"] as const
 export type GlassMaterial = (typeof GLASS_MATERIALS)[number]
@@ -55,9 +54,9 @@ export function filterIdFor(shape: GlassShape, perf: GlassPerf): string {
 // L1 consumes only the two refraction attrs the structured lens needs
 // (LQ-509): `displacementScale` (warp strength) and `edgeAttenuationRadius`
 // (the undistorted-centre radius — where the lens ramp begins bowing toward
-// the rim). The L2/L3 fidelity keys (`saturate`, `specularIntensity`, `lightX`,
-// `lightY`) are read as CSS vars by those layers, never inlined on the SVG
-// filter — so narrow to the displacement subset here.
+// the rim). The L2 fidelity key (`saturate`) is read as a CSS var by that
+// layer, never inlined on the SVG filter — so narrow to the displacement
+// subset here.
 type EngineTokens = Pick<GlassEngineTokens, "displacementScale" | "edgeAttenuationRadius">
 const DEFAULT_TOKENS: EngineTokens = DEFAULT_ENGINE_TOKENS
 
