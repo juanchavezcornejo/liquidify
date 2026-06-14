@@ -598,7 +598,6 @@ export function FlagshipMotion({ material }: FlagshipMotionProps = {}): ReactEle
         width: `${FRAME_W}px`,
         padding: "28px 0 36px",
         colorScheme: "light",
-        fontFamily: "system-ui, -apple-system, BlinkMacSystemFont, sans-serif",
       }}
     >
       <div
