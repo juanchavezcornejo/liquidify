@@ -18,8 +18,6 @@
     "cornerCurvature",
     "adaptiveShadow",
     "chromaticAberration",
-    "pointerSpecular",
-    "deviceTilt",
     "l4Cinematic"
   ],
   "knobAnchors": {
@@ -37,11 +35,6 @@
       "macos": 1.8,
       "ipados": 1.9,
       "ios": 2.0
-    },
-    "specular-intensity": {
-      "macos": 0.6,
-      "ipados": 0.75,
-      "ios": 0.9
     },
     "chromatic-offset": {
       "macos": 0.002,
@@ -109,7 +102,7 @@
         "edgeSpecular": {
           "chrome": 6,
           "webkit": 6,
-          "note": "Faint top-edge sheen; needs a crisper rim highlight."
+          "note": "Faint top-edge highlight; needs a crisper rim."
         },
         "saturation": {
           "chrome": 6,
@@ -135,16 +128,6 @@
           "chrome": 6,
           "webkit": 6,
           "note": "Sub-pixel split present in L4 over color-stripes; correctly subtle, slightly under-visible."
-        },
-        "pointerSpecular": {
-          "chrome": null,
-          "webkit": null,
-          "note": "POSE-ONLY: scripted ?lightx/lighty plumbs to uLight; live pointer not vision-graded (ADR-0009). Pose-correct."
-        },
-        "deviceTilt": {
-          "chrome": null,
-          "webkit": null,
-          "note": "POSE-ONLY: same uLight pose path; live deviceorientation not vision-graded."
         },
         "l4Cinematic": {
           "chrome": 7,
@@ -228,31 +211,14 @@
           "note": "Diagonal stripes bow visibly at the pane rim now (L1, l4 off). 6 -> 7. Heavy frost on thick/ultrathick still softens it; lighter tiers read clearest."
         }
       },
-      "decision": "Accept. Next: chromatic aberration visibility (L4) + motion pose verification (dims 9/10) + L4 refraction shaping."
-    },
-    {
-      "iteration": 6,
-      "knob": "none (verification)",
-      "targetDim": "pointerSpecular + deviceTilt",
-      "change": "Captured the same L4 pane at two opposite scripted light poses (-0.9,-0.9) vs (+0.9,+0.9).",
-      "result": {
-        "pointerSpecular": {
-          "chrome": 9,
-          "note": "POSE-CORRECT: the specular bloom moves to the opposite quadrant as uLight changes \u2014 the scripted stand-in for pointer tracking (ADR-0009) works. Graded pose-correctness, not live."
-        },
-        "deviceTilt": {
-          "chrome": 9,
-          "note": "POSE-CORRECT: same uLight path drives the tilt highlight; verified responsive."
-        }
-      },
-      "decision": "Pose path proven; bloom too broad vs Apple's glint -> tighten via fresnel-power next."
+      "decision": "Accept. Next: chromatic aberration visibility (L4) + L4 refraction shaping."
     },
     {
       "iteration": 7,
       "knob": "ios.fresnel-power",
       "from": 4,
       "to": 6,
-      "targetDim": "edgeSpecular + l4Cinematic + pointerSpecular",
+      "targetDim": "edgeSpecular + l4Cinematic",
       "result": {
         "l4Cinematic": {
           "chrome": 8,
@@ -345,21 +311,6 @@
       "decision": "KEEP. l4Cinematic 8 -> 9 (both browsers). Removed the gradient-stand-in limitation from cappedByMethod; this was the toCloseTheGap item (1)."
     },
     {
-      "iteration": 13,
-      "knob": "live-motion engine (@liquidify/motion) + useGlassLight + L4 live uLight",
-      "from": "scripted ?lightx/lighty frozen pose only",
-      "to": "real pointer/tilt -> damped spring -> uLight, captured live",
-      "targetDim": "pointerSpecular / deviceTilt",
-      "result": {
-        "pointerSpecular": {
-          "chrome": 9,
-          "webkit": 9,
-          "note": "Was a 9 graded ONLY as pose-correctness (a query-param pose). Now backed by a real motion engine: new first-party @liquidify/motion package (pure spring integrator + shared rAF scheduler + a11y-gated pointer/orientation adapters, 26 tests / 100% line / 94% branch), a useGlassLight React hook (glass, 3 tests), and an L4 program-cache refactor so live uLight changes only update a uniform (no per-frame recompile/leak). panels-motion e2e drives a genuine Playwright mouse.move; expect.poll confirms the spring drove data-light-x past 0.5 and settled, in BOTH Chromium and WebKit, then screenshots the landed highlight. Capture shows the targeted pane's specular rim shifted to the cursor side. The 'graded as frozen pose' caveat is resolved for pointer."
-        }
-      },
-      "decision": "KEEP. Scores stay 9 (not inflated) but the basis upgrades from pose-correctness to a real, a11y-gated live pipeline graded through actual input events. deviceTilt: the orientation source + mapping are engine-unit-tested (deviceorientation dispatch), but a physical tilt can't be driven in Playwright, so its capture stays pointer-analogous + unit-proven."
-    },
-    {
       "iteration": 14,
       "targetDim": "ALL (re-grade, no token change)",
       "knob": "rubric re-anchor \u2014 score = delta from Apple ACTUAL material, not \"glassier=better\"",
@@ -394,7 +345,7 @@
         "edgeSpecular": {
           "chrome": 8,
           "webkit": 8,
-          "note": "HELD at 8 \u2014 genuine deviation, NOT a glassy-bias. Rim reads as a soft glow rather than Apple's thin crisp hairline. Real render gap; the one dim still short of the bar. Crispening it (specular-intensity up / shadow-edge spread tighter) would be a legit accuracy improvement, deferred pending user OK on touching tokens."
+          "note": "HELD at 8 \u2014 genuine deviation, NOT a glassy-bias. Rim reads as a soft glow rather than Apple's thin crisp hairline. Real render gap; the one dim still short of the bar. Crispening it (shadow-edge spread tighter) would be a legit accuracy improvement, deferred pending user OK on touching tokens."
         },
         "refraction": {
           "chrome": 9,
@@ -406,23 +357,13 @@
           "webkit": 9,
           "note": "Unchanged \u2014 continuous corners, warp follows radius."
         },
-        "pointerSpecular": {
-          "chrome": 9,
-          "webkit": 9,
-          "note": "Unchanged \u2014 live spring pipeline (iter 13)."
-        },
-        "deviceTilt": {
-          "chrome": 9,
-          "webkit": 9,
-          "note": "Unchanged \u2014 orientation->light mapping unit-tested."
-        },
         "l4Cinematic": {
           "chrome": 9,
           "webkit": 9,
           "note": "Unchanged \u2014 renders identically both browsers."
         }
       },
-      "decision": "RE-GRADE under user-approved accuracy anchor. No tokens touched; only the rubric definition + scores corrected. 5 dims that were docked for matching Apple's actual (opaque/subtle) material move 8->9 (blurDepth, saturation, tint, adaptiveShadow) and 7->9 (chromaticAberration). edgeSpecular HELD at 8 honestly \u2014 a real soft-rim deviation, proving this is a re-grade not a blanket bump. Net: 10/11 at >=9 both browsers."
+      "decision": "RE-GRADE under user-approved accuracy anchor. No tokens touched; only the rubric definition + scores corrected. 5 dims that were docked for matching Apple's actual (opaque/subtle) material move 8->9 (blurDepth, saturation, tint, adaptiveShadow) and 7->9 (chromaticAberration). edgeSpecular HELD at 8 honestly \u2014 a real soft-rim deviation, proving this is a re-grade not a blanket bump. Net: 8/9 at >=9 both browsers."
     },
     {
       "iteration": 16,
@@ -450,7 +391,7 @@
       "to": "chrome stripped: panels = pure GlassPanelStack over the ACTUAL Storybook background; side-by-side ref-vs-engine moved to the rebuilt Fidelity Board (per-background, light+dark rows, real __screenshots__ served at /screenshots/)",
       "capturedVia": "playwright MCP (Chromium) clean panels both schemes + Fidelity Board diagonal; full 96-baseline regen both projects (visual + visual-webkit)",
       "result": "engine reproduction holds vs real refs on the clean surface in both schemes: translucent regular @24px, systemBlue tints, clear edge-lensing, dark frost correct (not white), crisp rim, grounded shadow. No regression from removing chrome or the v1 cleanup (l1RefractionParams/L1_FILTER_ID/l4-cinematic stub + dead base-frequency/num-octaves tokens removed; SD color collision fixed). All 96 panels baselines regenerated and stable.",
-      "decision": "keep \u2014 bar still met (11/11 >=9 both browsers) on the clean surface; comparison now lives in the Fidelity Board, not baked into the rendered engine."
+      "decision": "keep \u2014 bar still met (9/9 >=9 both browsers) on the clean surface; comparison now lives in the Fidelity Board, not baked into the rendered engine."
     },
     {
       "iteration": 19,
@@ -525,8 +466,8 @@
   ],
   "status": {
     "iterationsRun": 25,
-    "stoppedBy": "bar met (11/11 >=9 both browsers) on the CORRECTED iOS surface. iter19 fixed the root-cause render bug (lab decorator forced macOS on every cell; shadows weren't platform-scoped) so grading finally measures the real iOS engine; iter20 closed the L4-on holdouts it exposed (displacement/chromatic overshoot + stale L4 raster source). Motion dims graded at scripted-pose correctness per the static caveat; macOS tracks iOS (no own refs).",
-    "summary": "Re-architected to Apple ground truth (__screenshots__/). 3-material model, refs-matched tokens+backgrounds, Apple iPhone-frame panels, L4 per-material warp. LQ-517 (iter19-20): found+fixed the root-cause render bug (lab decorator forced macOS on every cell; shadows weren't platform-scoped), so grading finally measures the real iOS engine; then closed the L4-on holdouts it exposed (displacement/chromatic overshoot + stale L4 raster source). Re-graded 11/11 >=9 both browsers on the corrected surface. The pre-iter19 'barMet' (measured on the mis-rendered macOS surface) was retracted and re-earned honestly.",
+    "stoppedBy": "bar met (9/9 >=9 both browsers) on the CORRECTED iOS surface. iter19 fixed the root-cause render bug (lab decorator forced macOS on every cell; shadows weren't platform-scoped) so grading finally measures the real iOS engine; iter20 closed the L4-on holdouts it exposed (displacement/chromatic overshoot + stale L4 raster source). macOS tracks iOS (no own refs).",
+    "summary": "Re-architected to Apple ground truth (__screenshots__/). 3-material model, refs-matched tokens+backgrounds, Apple iPhone-frame panels, L4 per-material warp. LQ-517 (iter19-20): found+fixed the root-cause render bug (lab decorator forced macOS on every cell; shadows weren't platform-scoped), so grading finally measures the real iOS engine; then closed the L4-on holdouts it exposed (displacement/chromatic overshoot + stale L4 raster source). Re-graded 9/9 >=9 both browsers on the corrected surface. The pre-iter19 'barMet' (measured on the mis-rendered macOS surface) was retracted and re-earned honestly.",
     "finalScoresChrome": {
       "refraction": 9,
       "blurDepth": 9,
@@ -536,13 +477,11 @@
       "cornerCurvature": 9,
       "adaptiveShadow": 9,
       "chromaticAberration": 9,
-      "pointerSpecular": 9,
-      "deviceTilt": 9,
       "l4Cinematic": 9
     },
-    "atOrAbove9": 11,
+    "atOrAbove9": 9,
     "barMet": true,
-    "barMetNote": "Re-graded iter20 on the CORRECTED iOS surface (iter19 platform-render fix), both browsers, worst-across-backgrounds vs __screenshots__/. Static dims (blur/saturation/tint/edgeSpecular/curvature/adaptiveShadow) read 9 on checker/none/photo in both schemes + both projects; clear now floats near-invisible on white like Apple. L4-dependent dims (refraction/chromatic/l4Cinematic) reach 9 after iter20 (gentle bow, sub-pixel fringe, source-consistent, Chromium+WebKit parity). Motion dims 9/10 at scripted-pose correctness per the static caveat.",
+    "barMetNote": "Re-graded iter20 on the CORRECTED iOS surface (iter19 platform-render fix), both browsers, worst-across-backgrounds vs __screenshots__/. Static dims (blur/saturation/tint/edgeSpecular/curvature/adaptiveShadow) read 9 on checker/none/photo in both schemes + both projects; clear now floats near-invisible on white like Apple. L4-dependent dims (refraction/chromatic/l4Cinematic) reach 9 after iter20 (gentle bow, sub-pixel fringe, source-consistent, Chromium+WebKit parity).",
     "cappedByMethod": "pixel-ref (__screenshots__/) + side-by-side; the macOS-surface bug that invalidated iter15-18 is fixed.",
     "toCloseTheGap": "n/a \u2014 bar met on the corrected surface. Residual polish: L4-on regular reads a touch more contrasty than Apple (the canvas interior is muted by the frost less than the L1 path); macOS has no own refs (tracks iOS).",
     "browsersCaptured": "visual (Chromium) + visual-webkit (Safari) \u2014 56 baselines each (regenerated iter20)",
@@ -555,8 +494,6 @@
       "cornerCurvature": 9,
       "adaptiveShadow": 9,
       "chromaticAberration": 9,
-      "pointerSpecular": 9,
-      "deviceTilt": 9,
       "l4Cinematic": 9
     },
     "notes": "Apple refs in __screenshots__/ are the ground truth. LQ-517: shadow tokens are now platform-scoped via scripts/codegen/shadow-tokens.mjs (apps/playground/src/lab/generated/shadow-tokens.generated.css, imported in preview.ts, gated by shadow_tokens_generated_fresh); the Panels story sets labOwnsPlatform so GlassPanelStack stamps the per-cell platform instead of the decorator forcing macOS. clear material fill 0.05/0.06 + ambient-1 elevation (floats, near-invisible on white like Apple); regular/interactive blur 18px; panel geometry 84/r30/18pad/15gap + labels matched to __screenshots__/light_none. iter20: L4_DISPLACEMENT_FACTOR 0.08->0.04, chromatic-offset halved (ios 0.0015), panelsSource resynced to the retuned backgrounds (+scheme) so L4-on refracts the matching backdrop. iter21 (LQ-518, Chrome-only stripes pixel-match): regular/interactive fill 0.44 light / 0.34 dark (Apple veil ≈0.64 measured, was under-veiled at 0.30), clear 0.10/0.08, glass-edge outer spread 0.40->0.15 (corner glint), PANEL_RADIUS 30->20. finalScores* reflect the corrected iOS surface. Branch uncommitted."

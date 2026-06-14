@@ -3,7 +3,7 @@ import type { BackdropType } from "./Backdrop"
 /**
  * The render-cost ladder (§24.8). Each step is cheaper than the last:
  *
- * - `animated` — live backdrop warp + surface-light loop (most expensive).
+ * - `animated` — live backdrop warp (most expensive).
  * - `static`   — paint once, no animation loop.
  * - `frosted`  — heavy blur, no warp (the accessible/cheap material tier).
  * - `solid`    — opaque fallback, no backdrop-filter at all (cheapest).

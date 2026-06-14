@@ -30,12 +30,12 @@ Brief reminders of the project's core vocabulary. Full definitions live in their
 | Adversarial review | Cross-model second-pass on a diff before commit. Manual (§15.5). | §09 |
 | Amendment protocol | The process for changing a locked decision via ADR. | §22 |
 | Bible | This document. Canonical reference; if it's silent on a topic that goes wrong, file an amendment. | §01 |
-| Backdrop warp | SVG-displacement refraction of the live backdrop. Chrome only; Safari/FF get frost + animated surface light, no warp. | §24.3 |
+| Backdrop warp | SVG-displacement refraction of the live backdrop. Chrome only; Safari/FF get frost + the static specular rim, no warp. | §24.3 |
 | Contrast floor | Per-platform token defining the minimum tint opacity that guarantees 4.5:1 contrast. | §04 |
 | Doc-fetcher | Subagent that fetches and caches HIG pages. Orchestrator never reads raw HIG. | §08, §10 |
 | Falsifiable verification | Every status claim names what would have falsified it. No "looks good" prose. | §12.6 |
 | Figma extractor | Subagent that pulls design tokens and component anatomy from Figma. | §08, §10 |
-| Three layers | L1 SVG refraction · L2 backdrop blur/saturate · L3 tint/specular/surface light. CSS/SVG only, no L4. | §04 · §24.3 |
+| Three layers | L1 SVG refraction · L2 backdrop blur/saturate · L3 tint/specular. CSS/SVG only, no L4. | §04 · §24.3 |
 | Glass engine | @liquidify/glass. The three-layer CSS/SVG renderer + `<Material>`/`<Backdrop>` + token resolution. | §04 · §24 |
 | Locked spec | A spec.md whose hash is recorded in spec_locked.json; immutable for the sprint. | §11 |
 | Platform variant | iOS only (v1). iPadOS / macOS token sources archived, not rendered (ADR-0016). | §05 |

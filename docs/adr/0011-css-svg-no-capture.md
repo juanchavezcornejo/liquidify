@@ -28,11 +28,11 @@ The `@liquidify/glass` engine is **CSS + SVG only, and never captures the backdr
   no `layers/l4/**`. L4, the cinematic-tier flag, the `detectCapabilities` WebGL probe, and the
   `data-tier` vocabulary are deleted (v1, no back-compat).
 - **Three layers**, all SSR-safe: L1 refraction (SVG `<filter>` displacement), L2 blur/saturate
-  (CSS `backdrop-filter`), L3 tint/specular/surface-light (CSS). The backdrop is live arbitrary
+  (CSS `backdrop-filter`), L3 tint/specular (CSS). The backdrop is live arbitrary
   DOM, never a texture. One shared SVG `<filter>` graph is mounted once per document.
 - **Per-browser truth is accepted, not patched.** Chrome warps the live backdrop (animated SVG
-  displacement); Safari/Firefox no-op `url()` in `backdrop-filter` and get frost + animated
-  surface light, no warp (§24.3). Recovering cross-browser warp would mean reversing D1.
+  displacement); Safari/Firefox no-op `url()` in `backdrop-filter` and get frost + the static
+  specular rim, no warp (§24.3). Recovering cross-browser warp would mean reversing D1.
 
 Enforced by two deterministic checkers (§24.14 P1, pre-commit, `packages/*/src/**`):
 `no_capture` (D1) and `engine_css_svg_only` (D2). Both are preventive-green on today's tree and
@@ -41,7 +41,7 @@ fire at touch-time, so each lands in the same PR as the L4 cut it guards.
 ## Consequences
 
 - The engine is SSR/RSC-safe to its floor, with no GPU dependency and no worker bridge.
-- The cinematic tier is gone; "fluid" is SVG displacement (Chrome) + surface light (all browsers).
+- The cinematic tier is gone; "fluid" is SVG displacement (Chrome) + the interaction lens (all browsers).
 - ADR-0010's WebGL coverage carve-out is moot and is retired.
 - A contributor cannot reintroduce capture or WebGL without the two checkers reddening.
 

@@ -8,9 +8,6 @@ export interface GlassEngineTokens {
   readonly displacementScale: number
   readonly edgeAttenuationRadius: number
   readonly saturate: number
-  readonly specularIntensity: number
-  readonly lightX: number
-  readonly lightY: number
 }
 
 /** Engine tokens for the ios platform (mirrors raw/ios/glass-engine.json). */
@@ -18,9 +15,6 @@ export const IOS_ENGINE_TOKENS: GlassEngineTokens = {
   displacementScale: 44,
   edgeAttenuationRadius: 0.7,
   saturate: 1.15,
-  specularIntensity: 0.9,
-  lightX: 0,
-  lightY: 0,
 } as const
 
 /** SSR-safe default — the single iOS baseline (ADR-0016). */

@@ -60,17 +60,11 @@ weighting — the bar is per-dimension.
 | 6  | **Corner curvature** | Refraction + rim follow the actual border-radius (continuous/squircle corners), no square artefact at rounded corners. | partial | yes |
 | 7  | **Adaptive shadow** | Elevation shadow grounds the pane against the backdrop; reads on light and dark. | no | yes |
 | 8  | **Chromatic aberration** | Sub-pixel RGB split at the refracted rim — Apple's is **subtle**. A vivid rainbow fringe is a FAILURE, not a high score. Graded over color-stripes / photo. | yes | yes |
-| 9  | **Pointer-tracked specular** | The specular highlight follows the pointer; spring-eased, not linear. | no | **pose only** |
-| 10 | **Device-tilt parallax** | The highlight/refraction offset tracks device orientation (`deviceorientation`). | yes | **pose only** |
-| 11 | **L4 cinematic WebGL** | The live WebGL refraction path renders identically in both browsers (the cross-browser parity contract). | yes | **static frame only** |
+| 9  | **L4 cinematic WebGL** | The live WebGL refraction path renders identically in both browsers (the cross-browser parity contract). | yes | **static frame only** |
 
 ### Honest scoring caveats (do not chase ≥9 on these statically)
 
-- **Dims 9 & 10 (motion):** cannot be graded ≥9 from static reduced-motion
-  screenshots. Best achievable in-session = a **scripted frozen pose**
-  (`?lightx=&lighty=`) proving the highlight goes where told. Score = pose
-  correctness; flag in the scoreboard, do not block convergence on a vision ≥9.
-- **Dim 11 (live WebGL):** graded as a static frame; live-scrolling refraction is
+- **Dim 9 (live WebGL):** graded as a static frame; live-scrolling refraction is
   out of scope (deterministic-screenshot requirement).
 - **Dim 8 (chromatic):** anchor `chromatic-offset` LOW. The loop must not chase a
   rainbow — higher offset past sub-pixel is a regression.
@@ -84,22 +78,20 @@ that move it:
 |-----|---------|-------|
 | 1 Refraction | `displacement-scale`, `edge-attenuation-radius` | `raw/<platform>/glass-engine.json` → L1 attrs + L4 `uDisplacementScale`/`uEdgeAttenuation` |
 | 2 Blur depth | `backdropBlur` | `raw/<platform>/material.json` |
-| 3 Edge specular | `--lq-shadow-glass-edge`, `specular-intensity` | shadow token + `uSpecularIntensity` |
+| 3 Edge specular | `--lq-shadow-glass-edge` | shadow token |
 | 4 Saturation | `saturate` | `raw/<platform>/glass-engine.json` → L2 |
 | 5 Tint | material `fills` | `raw/<platform>/material.json` |
 | 6 Corner curvature | squircle exponent, `--lq-glass-corner-radius` | L4 SDF + glass.css |
 | 7 Adaptive shadow | glass elevation tokens | tokens |
 | 8 Chromatic | `chromatic-offset` | `raw/<platform>/glass-engine.json` → L4 `uChromaticOffset` |
-| 9 Pointer specular | `light-x`/`light-y` (scripted) | `uLight` |
-| 10 Device tilt | `light-x`/`light-y` (scripted) | `uLight` |
-| 11 L4 composite | shader composite weights, `fresnel-power` | L4 `uFresnelPower` + shader |
+| 9 L4 composite | shader composite weights, `fresnel-power` | L4 `uFresnelPower` + shader |
 
 ## How to grade (per loop iteration)
 
 1. Render the `Lab/Panels` page; capture **every background** (checker,
    color-stripes, diagonal-stripes, photo, gradient, text) × platform × scheme
    × `l4` in both Playwright projects (`visual` Chromium, `visual-webkit` Safari).
-2. For each material, score each of the 11 dimensions 1–10 per browser. A
+2. For each material, score each of the 9 dimensions 1–10 per browser. A
    dimension's score is the **worst across backgrounds** — a knob cannot pass by
    looking good on one backdrop and bad on another.
 3. Adjust **one** knob toward the lowest-scoring dimension. Regenerate codegen if

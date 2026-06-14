@@ -24,8 +24,8 @@
  *
  * Chrome/Blink renders the full stack including the L1 backdrop warp.
  * Safari and Firefox no-op `url()` filters inside `backdrop-filter`, so they
- * deliver frost (L2) + surface light (L3) with no warp — an accepted trade,
- * not a bug.
+ * deliver frost (L2) + the static specular (L3) with no warp — an accepted
+ * trade, not a bug.
  *
  * ## Usage
  *
@@ -75,11 +75,7 @@ export { classifyShape, GLASS_SHAPES, shapeEdgeMaskUri, shapeLensMapUri, squircl
 export type { GlassLayer, LayerStyle } from "./types"
 export type { GlassSurfaceProps, UseGlassOptions, UseGlassResult } from "./useGlass"
 export { useGlass } from "./useGlass"
-export type { GlassLight, UseGlassLightOptions } from "./useGlassLight"
-export { useGlassLight } from "./useGlassLight"
 export type { UseLiquidLensOptions } from "./useLiquidLens"
 export { useLiquidLens } from "./useLiquidLens"
-export type { UseSurfaceLightOptions } from "./useSurfaceLight"
-export { useSurfaceLight } from "./useSurfaceLight"
 export type { WarpController, WarpControllerOptions } from "./warp-controller"
 export { createWarpController } from "./warp-controller"

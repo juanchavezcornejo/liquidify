@@ -92,8 +92,6 @@ const SchemeRow = ({ background, scheme }: { background: LabBackgroundKind; sche
   const params: PanelsParams = {
     scheme,
     bg: background,
-    motion: "static",
-    tilt: false,
   }
   return (
     <div style={ROW} data-fidelity-row={scheme}>

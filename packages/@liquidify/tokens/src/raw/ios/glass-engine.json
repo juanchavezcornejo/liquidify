@@ -12,18 +12,6 @@
     "saturate": {
       "$value": 1.15,
       "$description": "backdrop-filter saturate() multiplier (unitless). LQ-513 2026-06-07: dropped 2.8 -> 1.15 against the real iOS captures in __screenshots__/. The old 2.0->2.4->2.8 climb chased a RUBRIC BUG ('Apple over-saturates') — the actual material does NOT boost the backdrop: through regular frost colours read slightly muted/neutral, and clear preserves them ~as-is. A near-neutral 1.15 keeps the glass lively without the pastel over-boost."
-    },
-    "specular-intensity": {
-      "$value": 0.9,
-      "$description": "Alpha multiplier (0..1) for the L3 specular sheen highlight. iOS reads brightest at typical phone viewing distance."
-    },
-    "light-x": {
-      "$value": 0.0,
-      "$description": "Resting horizontal light position (-1..1, 0 = centred). The pointer + device-tilt sources retarget this at runtime (§24.10 surface light)."
-    },
-    "light-y": {
-      "$value": 0.0,
-      "$description": "Resting vertical light tilt (-1..1, 0 = neutral). The L3 sheen sits at the top edge at rest; this offsets it under motion."
     }
   }
 }

@@ -85,18 +85,18 @@ backdrop. The reasoning is forced by D1:
 | --- | --- | --- | --- | --- |
 | L1 | Refraction | SVG `<filter>` · structured lens map → `feDisplacementMap` | yes | The warp. Chrome only (see below). |
 | L2 | Blur & saturation | CSS `backdrop-filter: blur() saturate()` | yes | Material frost, token-driven. |
-| L3 | Tint, specular, surface light | CSS gradients · inset shadows · masked `::after` ring | yes | Edge highlight; pointer-tracking sheen. |
+| L3 | Tint & specular | CSS gradients · inset shadows · masked `::after` ring | yes | Static edge-specular rim and corner light. |
 
 There is no L4. The backdrop is **live arbitrary DOM**, never captured.
 
 **Per-browser truth (the explicit trade).**
 
-| Engine | Backdrop warp (L1) | Frost (L2) | Surface light (L3) |
+| Engine | Backdrop warp (L1) | Frost (L2) | Tint & specular (L3) |
 | --- | --- | --- | --- |
 | Chrome / Blink | ✅ animated SVG displacement = fluid warp | ✅ | ✅ |
-| Safari / Firefox | ❌ `url()` in `backdrop-filter` no-ops | ✅ | ✅ animated |
+| Safari / Firefox | ❌ `url()` in `backdrop-filter` no-ops | ✅ | ✅ |
 
-Safari/FF deliver a "liquid light" feel (frost + a moving highlight) but **no backdrop
+Safari/FF deliver frost + the static specular rim but **no backdrop
 warp**. This is accepted, not a bug. Recovering cross-browser warp would require
 reversing D1 (capture) and reintroducing WebGL.
 
@@ -182,8 +182,8 @@ The "solid" surface is unnamed (not a `material` value) — it is the irreducibl
 accessible floor, driven by the media queries already present in `glass.css`.
 
 **Migration.** The era-one scale was `regular · interactive · clear`. `interactive` is
-removed (its only delta was live pointer specular, now a cross-cutting surface-light
-behavior, §24.10); `frosted` is added as the accessible tier. This is a breaking change
+removed (its only delta is now carried by the interaction lens, §24.10); `frosted` is
+added as the accessible tier. This is a breaking change
 (v1, no back-compat) — Button, tokens, and tests change together.
 
 ---
@@ -200,12 +200,12 @@ guesses what is behind the glass, per D1).
 | `low` | changes a little | redraw on lens/interaction change; throttled — **default** |
 | `high` | changes every frame (video / live content) | continuous loop |
 
-Three internal render modes follow from `type` × whether the surface light is animating:
+Three internal render modes follow from `type` × whether the lens is animating:
 
-| mode | backdrop | lens / light | per-frame work |
+| mode | backdrop | lens | per-frame work |
 | --- | --- | --- | --- |
 | idle | static | static | render once, then stop |
-| light-only | static | animating | redraw; reuse the cached filter |
+| lens-only | static | animating | redraw; reuse the cached filter |
 | live | dynamic | any | redraw every frame |
 
 `<Backdrop>` is **nestable**: wrap a video hero in `<Backdrop type="high">` and leave the
@@ -232,8 +232,8 @@ is a first-class contract, not a polish pass.
   only ever affects the backdrop and the surface, never the content layer.
 - **Roll-your-own widgets owe WAI-ARIA** (D4): keyboard operability, focus management,
   ARIA roles/states, RTL, screen-reader semantics. This is the long pole (§24.11).
-- **Motion.** `prefers-reduced-motion` freezes the surface light and the Chrome warp to
-  a static frame.
+- **Motion.** `prefers-reduced-motion` freezes the interaction lens and the Chrome warp
+  to a static frame.
 
 > Rule — axe + contrast gate merges. Every component ships automated axe and contrast
 > tests alongside its unit/visual tests (§12). A component that fails them does not merge,
@@ -276,8 +276,8 @@ while keeping the common cases cheap.
 - **Arbitrary shapes** — kept open via `clip-path` + a generated displacement map from a
   rasterized mask/SDF. This is the escape hatch (logos, glyphs); cost is paid only when
   used.
-- **Everywhere** — clip + frost + surface light follow the shape; backdrop *warp* follows
-  it only in Chrome (per §24.3).
+- **Everywhere** — clip + frost + the specular rim follow the shape; backdrop *warp*
+  follows it only in Chrome (per §24.3).
 
 A new `@liquidify/glass/src/shape/` module owns the SDF→SVG-map + mask generation. The
 SDF is a *generator input*, never a GPU shader (D2).
@@ -286,20 +286,20 @@ SDF is a *generator input*, never a GPU shader (D2).
 
 ### 24.10 Animation and fluid behavior
 
-The "liquid" in Liquid Glass is motion. Two independent, reduced-motion-gated tracks:
+The "liquid" in Liquid Glass is motion. There are exactly two animated tracks:
 
 - **Backdrop warp (Chrome only).** Animate the SVG displacement (SMIL `<animate>` on the
   filter, or rAF-updating the lens-map data-URI / displacement scale) so straight lines
   behind the glass bow and flow. The browser re-samples the live backdrop each frame — no
   capture (D1).
-- **Surface light (all browsers).** Tint / specular / sheen animated on the glass surface
-  itself, position driven by `--lq-glass-light-x/y` fed from `useGlassLight` + the
-  `@liquidify/motion` spring/scheduler/sensor stack (already built). Pointer- and
-  tilt-tracking highlights work in Safari/FF even without warp.
+- **Liquid lens (all browsers).** Interaction-driven (pointer press / drag on a control)
+  spring morphs on the glass surface — the flagship toggle / slider / segmented / dropdown
+  behaviour, driven by `useLiquidLens` + the `@liquidify/motion` spring / scheduler.
 
-`prefers-reduced-motion` collapses both to the static frame. There is no WebGL
-water/expand pass (D2); fluid morphs are SVG-displacement (Chrome) + surface-light
-(everywhere).
+`prefers-reduced-motion` collapses both tracks to the static frame. There is no
+WebGL water/expand pass (D2); fluid morphs are SVG-displacement (Chrome) + the
+interaction lens (everywhere). The L3 tint / specular rim and the Chrome corner light
+are static, not motion.
 
 ---
 
@@ -340,7 +340,7 @@ multi-quarter effort for others. Build the tractable tier first as the pattern t
 | --- | --- |
 | `@liquidify/tokens` | design tokens → CSS variables (scheme, color, radius, shadow, material) |
 | `@liquidify/glass` | engine: `<Material>`, `<Backdrop>`, `useGlass`, `glass.css`, SVG filters, `shape/` |
-| `@liquidify/motion` | framework-neutral spring / scheduler / sensors (surface light, pointer/tilt) |
+| `@liquidify/motion` | framework-neutral spring + rAF scheduler (drives the Chrome warp + liquid lens) |
 | `@liquidify/react` | components + `<Theme>`, built on the engine |
 
 **Distribution = pure npm** (D5): install `@liquidify/react`, import components.
@@ -367,8 +367,8 @@ multi-quarter effort for others. Build the tractable tier first as the pattern t
 ### 24.13 Keep · Cut · Build (file-level map)
 
 **Keep.** Token pipeline + codegen; the `.lq-glass` `backdrop-filter` model
-(`glass.css`); `useGlass` contract + override chain; `@liquidify/motion` + `useGlassLight`;
-the `l1-svg-filter` lens-map generator; the `::after` mask-ring technique.
+(`glass.css`); `useGlass` contract + override chain; `@liquidify/motion` spring + scheduler
+(warp + lens); the `l1-svg-filter` lens-map generator; the `::after` mask-ring technique.
 
 **Cut (v1, no back-compat — delete, don't deprecate).**
 - `packages/@liquidify/glass/src/layers/l4/**` (L4Canvas, shaders).
@@ -385,7 +385,7 @@ the `l1-svg-filter` lens-map generator; the `::after` mask-ring technique.
 | `<Theme>` | new scheme provider; `type` = `light\|dark\|system`, default `light` | `@liquidify/react` |
 | `material` scale | `frosted\|regular\|clear` (drop `interactive`, add `frosted`) | `l1-svg-filter.tsx`, `glass.css`, material tokens, `button.tsx` |
 | shapes | shape-parametric lens map + `clip-path`; wire `--lq-glass-corner-radius` | `l1-svg-filter.tsx`, `glass.css`, `GlassPrimitive.tsx`, new `shape/` |
-| animation | animated displacement (Chrome) + surface light (all); reintroduce `--lq-glass-light-x/y` | `glass.css`, `l3-gradient.tsx`, `useGlassLight.ts` |
+| animation | animated displacement (Chrome warp) + interaction lens (all) | `glass.css`, `l1-svg-filter.tsx`, `useLiquidLens.ts` |
 | perf governor | auto-downgrade hook reading the §24.8 media queries | new util in `@liquidify/glass` |
 | a11y fallbacks | reduced-transparency → frosted; forced-colors / no-backdrop → solid | `glass.css` |
 
@@ -450,7 +450,7 @@ Migration pairing — which refactor each ban-check forces at touch-time:
 | 5 | `aschild.test` | react · unit | `asChild`/Slot merges props + forwards ref, per component | D4 |
 | 6 | `shape-lens.test` | glass · unit | circle/pill/squircle map + `clip-path`; wires `--lq-glass-corner-radius` | shapes |
 | 7 | `perf-governor.test` | glass · unit | downgrade on `save-data` / low `deviceMemory` / reduced-* | perf |
-| 8 | `glass-safari-fallback.e2e` | playground · webkit | Safari `url()` no-ops → frost + animated surface light, **no warp** | D2 |
+| 8 | `glass-safari-fallback.e2e` | playground · webkit | Safari `url()` no-ops → frost + specular rim, **no warp** | D2 |
 | 9 | `glass-chrome-warp.e2e` | playground · chromium | Chrome animated SVG displacement warps a live backdrop | D2 |
 | 10 | `a11y-per-component.e2e` | react | axe clean + keyboard/focus/ARIA per component | D4 |
 
@@ -474,7 +474,7 @@ ADR id in its module docstring:
 | --- | --- | --- |
 | **P0** Engine refactor + providers | Cut L4/WebGL/capture; `<Material>` / `<Backdrop>` / `<Theme>`; `material` scale; zero-config + auto-mount; a11y auto-fallbacks; Button on the new API | glass tests green (L4 removed); no `l4/webgl/cinematic` refs; Button renders frosted/regular/clear in Chrome+Safari+FF |
 | **P1** Shapes | wire `--lq-glass-corner-radius`; shape-parametric lens + `clip-path`; circle/pill/squircle; `shape/` SDF→SVG generator | shapes refract (Chrome) / clip+frost (all); generator unit-tested |
-| **P2** Fluid + specular | animated surface light (all); animated displacement (Chrome warp); shape-aware mask-ring; FF gate relax; reduced-motion + perf governor | pointer-tracking light cross-browser; reduced-motion freezes; governor downgrades under each signal |
+| **P2** Fluid + specular | interaction lens (all); animated displacement (Chrome warp); shape-aware mask-ring; FF gate relax; reduced-motion + perf governor | lens springs cross-browser; reduced-motion freezes; governor downgrades under each signal |
 | **P3** Flagship components | Switch, Checkbox, Radio, Panel, Slider — Radix-style, full a11y, glass, RSC, docs | axe + contrast green; keyboard complete; SSR/RSC verified |
 | **P4** Breadth + distribution | overlay tier (Dialog/Menu/Select/…); npm packaging, tree-shaking, codemods; docs site + Tailwind preset + templates | published packages; bundle budgets met; migration codemod ships |
 
@@ -486,7 +486,7 @@ ADR id in its module docstring:
 | --- | --- | --- |
 | Perf cliff under obligatory glass | many surfaces / volatile backdrops | `<Backdrop>` levels + auto-governor + shared graph + capped blur (§24.8) |
 | Roll-your-own a11y for overlays | building Dialog/Combobox/etc. | flagship tier first; defer/heavily-budget the overlay tier; revisit a primitive (§24.11) |
-| No Safari/FF backdrop warp | cross-browser expectation | accepted trade; frost + animated surface light parity (§24.3) |
+| No Safari/FF backdrop warp | cross-browser expectation | accepted trade; frost + specular-rim parity (§24.3) |
 | Solo dev vs MUI-scale breadth | scope creep | depth-first; quality > breadth early (§24.11) |
 | `material` semantics break (`interactive`→`frosted`) | the rename | v1 no back-compat; update Button + tokens + tests together; codemod |
 | Deleting L4 irreversible in-branch | the cut | git-recoverable; confirm no consumer imports cinematic exports first; amend ADR-0010 |
@@ -497,9 +497,9 @@ ADR id in its module docstring:
 ### 24.16 Verification and quality gates
 
 - **Chrome** (Playwright `visual` + MCP screenshots), light/dark, frosted/regular/clear
-  over a changing backdrop: `static` = still, `high` = fluid warp + pointer light;
+  over a changing backdrop: `static` = still, `high` = fluid warp;
   `material` override beats `<Material default>`; shapes (circle/pill) refract.
-- **Safari** (`visual-webkit`) + **Firefox**: frost + animated surface light, no warp;
+- **Safari** (`visual-webkit`) + **Firefox**: frost + specular rim, no warp;
   baselines change only where intended.
 - **A11y**: axe + contrast green; reduced-transparency → frosted; forced-colors → solid;
   per-component keyboard/focus.
@@ -523,10 +523,10 @@ ADR id in its module docstring:
 | `<Backdrop type>` | backdrop-volatility / perf scope — `static · low · high`, default `low` |
 | `material` | per-element clarity — `frosted · regular · clear` |
 | frosted / regular / clear | accessible / default / showpiece glass clarities |
-| surface light | tint/specular/sheen animated on the glass surface (cross-browser) |
 | backdrop warp | SVG-displacement refraction of the live backdrop (Chrome only) |
+| liquid lens | interaction-driven spring morph on the glass surface (all browsers) |
 | solid | the unnamed opaque accessible fallback surface |
-| render mode | idle · light-only · live — derived from `<Backdrop type>` (§24.6) |
+| render mode | idle · lens-only · live — derived from `<Backdrop type>` (§24.6) |
 
 > ¶ This chapter is the narrative of era two. The locks live in `docs/adr/` (amend per
 > §22); the work lives in Notion (§15); the behavior lives in the code and its TSDoc

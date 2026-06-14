@@ -68,7 +68,7 @@ let warpIdCounter = 0
  * binding is a thin effect in the consuming component.
  *
  * Safari/Firefox no-op the url() filter entirely (§24.3), so the controller
- * is inert there by construction — the surface-light track carries the
+ * is inert there by construction — the liquid lens carries the interaction
  * motion instead.
  */
 export function createWarpController(options: WarpControllerOptions): WarpController {
