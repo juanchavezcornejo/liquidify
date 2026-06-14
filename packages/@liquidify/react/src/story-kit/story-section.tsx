@@ -36,7 +36,9 @@ const LABEL_STYLE: CSSProperties = {
   margin: "0 0 12px",
   fontSize: 12,
   fontWeight: 600,
-  color: "rgba(60,60,67,0.6)",
+  // Theme-aware muted heading: flips with <Theme> via the label-secondary pair
+  // (LQ-534) instead of a scheme-locked grey literal.
+  color: "light-dark(var(--lq-color-label-secondary-light), var(--lq-color-label-secondary-dark))",
   textTransform: "uppercase",
   letterSpacing: "0.06em",
 }
