@@ -9,7 +9,7 @@ import { useGlass } from "./useGlass"
 /** Props owned by {@link GlassPrimitive} itself, independent of the `as` element. */
 interface GlassOwnProps {
   /**
-   * Material of the glass surface — `frosted · regular · clear` (§24.5, D6).
+   * Material of the glass surface — `frosted · regular · clear` (§06, D6).
    * Drives the `data-glass-material` attribute the cascade reads in
    * `glass.css` to pick the matching filter id. Defaults to the enclosing
    * `<Material default>`, else `"regular"`.
@@ -22,7 +22,7 @@ interface GlassOwnProps {
    */
   readonly perf?: GlassPerf
   /**
-   * Explicit silhouette override (§24.9). When omitted, the primitive
+   * Explicit silhouette override (§04). When omitted, the primitive
    * *measures*: the post-mount corner-radius observation classifies the box
    * (fully-rounded square → `circle`, fully-rounded oblong → `pill`, else
    * `rect`), so the lens follows the real shape with no opt-in. `squircle`
@@ -60,7 +60,7 @@ export const CORNER_RADIUS_VAR = "--lq-glass-corner-radius"
  * `className`, `ref`, and props are merged/forwarded.
  *
  * Polymorphic: `as` refines the accepted props and the `ref` type to the
- * rendered element (LQ review #5). Zero-config (§24.4): outside any
+ * rendered element (LQ review #5). Zero-config (§06): outside any
  * `<Material>` the underlying {@link useGlass} auto-mounts the shared filter
  * host, so a bare primitive renders the full material with no provider.
  *
@@ -70,7 +70,7 @@ export const CORNER_RADIUS_VAR = "--lq-glass-corner-radius"
  * element, never written as a literal `style={…}`, so the carve-out is
  * satisfied by construction.
  *
- * @see §24.3 — three-layer compositing (CSS/SVG only)
+ * @see §04 — three-layer compositing (CSS/SVG only)
  * @see ADR-0004 — styling via class + composed `--lq-glass-*` custom properties
  * @see ADR-0006 — material × perf filter selection + shape-aware curvature
  */
@@ -109,7 +109,7 @@ export function GlassPrimitive<E extends ElementType = "div">(props: GlassPrimit
   // ResizeObserver re-attaches to the live element. A `useRef` here would
   // capture the old node in the effect closure and never re-observe.
   const [hostEl, setHostEl] = useState<HTMLElement | null>(null)
-  // Measured silhouette (§24.9): starts at "rect" (the SSR-safe default the
+  // Measured silhouette (§04): starts at "rect" (the SSR-safe default the
   // server also renders) and upgrades after the corner-radius measurement —
   // a state, not a DOM poke, so React owns the attribute across re-renders.
   const [measuredShape, setMeasuredShape] = useState<GlassShape>("rect")
@@ -169,7 +169,7 @@ export function GlassPrimitive<E extends ElementType = "div">(props: GlassPrimit
       const radius = computed !== "" ? computed : fallback
       if (radius !== "") {
         el.style.setProperty(CORNER_RADIUS_VAR, radius)
-        // §24.9 wiring: the same measurement that feeds the custom property
+        // §04 wiring: the same measurement that feeds the custom property
         // classifies the silhouette, routing the shape-parametric filter.
         // Only a uniform single-value radius classifies (non-uniform corners
         // and percentage radii stay rect — the safe default).

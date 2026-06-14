@@ -5,7 +5,7 @@ import { createContext, useContext, useMemo } from "react"
 
 /**
  * App-controlled high-contrast level for a subtree (LQ-532/534). Increased
- * contrast is **colour-only** (ADR-0021): the engine remaps colour tokens to
+ * contrast is **colour-only** (ADR-0019): the engine remaps colour tokens to
  * their increased-contrast (-ic) siblings and never alters the material, blur,
  * or refraction warp. This provider lets an app drive that state explicitly,
  * independent of the OS `prefers-contrast` setting.
@@ -16,7 +16,7 @@ import { createContext, useContext, useMemo } from "react"
  *   the OS setting (stamps `data-glass-contrast="on"`, which the `glass.css`
  *   cascade reads to remap colour tokens — engine untouched).
  * - `off` — do not force at the app level. Cancels an ancestor `on` for this
- *   subtree. Note (CSS-first, ADR-0011): `off` cannot countermand the OS
+ *   subtree. Note (CSS-first, ADR-0009): `off` cannot countermand the OS
  *   `prefers-contrast: more` media query — that colour remap always applies.
  */
 export const CONTRAST_LEVELS = ["auto", "on", "off"] as const
@@ -50,15 +50,15 @@ export interface IncreaseContrastProps {
 }
 
 /**
- * High-contrast scope (§24.5, ADR-0013/0021) — a context declaration, **not**
+ * High-contrast scope (§06, ADR-0011/0021) — a context declaration, **not**
  * a styled element. It renders no DOM. Surfaces under a `level="on"` scope stamp
  * `data-glass-contrast="on"`, whose `glass.css` cascade remaps colour tokens to
  * their -ic siblings — colour only, the engine (material/blur/warp) is
  * untouched. Nestable — an inner `off` cancels an outer `on`.
  *
- * @see §24.5 — accessibility (colour-only)
- * @see ADR-0021 — accessibility is colour-only; the engine is never demoted
- * @see ADR-0013 — provider surface (Theme / Material / Backdrop / IncreaseContrast)
+ * @see §06 — accessibility (colour-only)
+ * @see ADR-0019 — accessibility is colour-only; the engine is never demoted
+ * @see ADR-0011 — provider surface (Theme / Material / Backdrop / IncreaseContrast)
  */
 export function IncreaseContrast({ children, level = "auto" }: IncreaseContrastProps): ReactElement {
   const value = useMemo<IncreaseContrastContextValue>(() => ({ level }), [level])

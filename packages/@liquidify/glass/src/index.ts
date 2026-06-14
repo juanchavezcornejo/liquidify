@@ -4,10 +4,10 @@
  * This package composites three layers per glass surface — SVG refraction
  * (L1), backdrop blur and saturation (L2), and tint and specular gradient
  * (L3). Every layer is SSR-safe; there is no GPU pass and the engine never
- * captures the backdrop (ADR-0011): refraction rides CSS `backdrop-filter`,
+ * captures the backdrop (ADR-0009): refraction rides CSS `backdrop-filter`,
  * which samples the live page for free.
  *
- * ## Layer model (§24.3)
+ * ## Layer model (§04)
  *
  * | Layer | Responsibility             | Tech                                     |
  * |-------|----------------------------|------------------------------------------|
@@ -20,7 +20,7 @@
  * `glass.css` consumes them by class. No computed inline style is ever
  * applied (ADR-0003, ADR-0004).
  *
- * ## Per-browser truth (§24.3)
+ * ## Per-browser truth (§04)
  *
  * Chrome/Blink renders the full stack including the L1 backdrop warp.
  * Safari and Firefox no-op `url()` filters inside `backdrop-filter`, so they
@@ -31,15 +31,15 @@
  *
  * Import `glass.css` and render {@link GlassPrimitive} surfaces (or call
  * {@link useGlass} to style your own element) — zero-config, the shared SVG
- * filter host auto-mounts (§24.4). Optionally scope defaults with
+ * filter host auto-mounts (§06). Optionally scope defaults with
  * {@link Theme} (colour scheme), {@link Material} (glass clarity + explicit
  * host mount), and {@link Backdrop} (volatility/perf) — the three era-two
  * engine providers.
  *
- * @see §24 — Glass component library · the v2 engine model (bible)
+ * @see §04 — Glass component library · the v2 engine model (bible)
  * @see ADR-0003 — CSS units and token policy
  * @see ADR-0004 — Glass engine styling
- * @see ADR-0011 — CSS/SVG only, no capture
+ * @see ADR-0009 — CSS/SVG only, no capture
  */
 
 // Re-exported so a warp consumer needs one import: the controller requires a

@@ -7,9 +7,9 @@ class TestSelection:
     def test_includes_every_bible_section_and_adr(self) -> None:
         names = [f.name for f in bible_files()]
         assert any(n.startswith("s01-") for n in names)
-        assert any(n.startswith("s24-") for n in names)
-        # 24 numbered bible sections + the 20 ADRs (floor — the canon only grows).
-        assert sum(1 for n in names if n[:1] == "s" and n.endswith(".md")) >= 24
+        assert any(n.startswith("s23-") for n in names)
+        # 23 numbered bible sections + the 20 contiguous ADRs.
+        assert sum(1 for n in names if n[:1] == "s" and n.endswith(".md")) >= 23
         assert sum(1 for f in bible_files() if "/adr/" in f.as_posix()) >= 20
 
     def test_only_reads_docs_never_notion(self) -> None:

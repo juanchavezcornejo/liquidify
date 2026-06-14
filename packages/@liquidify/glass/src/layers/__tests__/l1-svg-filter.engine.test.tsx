@@ -24,7 +24,7 @@ const renderHost = () =>
   )
 
 describe("LQ-425 · L1 filter engine fidelity", () => {
-  it("mounts one filter per shape × perf under the host (§24.9)", () => {
+  it("mounts one filter per shape × perf under the host (§04)", () => {
     const { container } = renderHost()
     for (const shape of GLASS_SHAPES) {
       for (const perf of GLASS_PERF_MODES) {
@@ -87,7 +87,7 @@ describe("LQ-425 · L1 filter engine fidelity", () => {
     }
   })
 
-  it("the lens differs per SHAPE, never per material (§24.9 + LQ-523)", () => {
+  it("the lens differs per SHAPE, never per material (§04 + LQ-523)", () => {
     const { container } = renderHost()
     const markupFor = (shape: (typeof GLASS_SHAPES)[number], perf: "low" | "high") =>
       container.querySelector(`filter#${filterIdFor(shape, perf)}`)?.innerHTML ?? ""

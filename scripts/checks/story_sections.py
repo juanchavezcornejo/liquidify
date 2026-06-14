@@ -1,4 +1,4 @@
-"""LQ-702 · checker: story_sections.py (ADR-0018 · story taxonomy)
+"""LQ-702 · checker: story_sections.py (ADR-0016 · story taxonomy)
 
 Storybook pages are uniform: the meta ``title`` sits under ``Controls/`` or
 ``Presentational/``, and every ``<StorySection title=…>`` uses a title drawn

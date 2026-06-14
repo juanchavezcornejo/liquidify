@@ -1,8 +1,8 @@
-# ADR-0018 — Public component API surface and data-attribute namespace
+# ADR-0016 — Public component API surface and data-attribute namespace
 
 - **Status:** Accepted
 - **Date:** 2026-06-13
-- **Relates to:** [LQ-702] · component era · ADR-0014 (glass), ADR-0017
+- **Relates to:** [LQ-702] · component era · ADR-0012 (glass), ADR-0015
 
 ## Context
 

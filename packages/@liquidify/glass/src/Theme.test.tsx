@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest"
 import { Theme, useThemeContext } from "./Theme"
 
 /**
- * `<Theme>` scheme provider (§24.4, D7, ADR-0013). Lives in `@liquidify/glass`
+ * `<Theme>` scheme provider (§06, D7, ADR-0011). Lives in `@liquidify/glass`
  * because the scheme governs the whole engine. Scopes light/dark/system for
  * its subtree via `color-scheme` (which the engine's `light-dark()` token
  * pairs resolve against) without introducing layout — the wrapper is

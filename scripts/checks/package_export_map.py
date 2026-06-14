@@ -1,6 +1,6 @@
-"""LQ-520 · checker: package_export_map.py (ADR-0015, D5)
+"""LQ-520 · checker: package_export_map.py (ADR-0013, D5)
 
-Pure npm distribution (§24.12): every publishable workspace package must
+Pure npm distribution (§20): every publishable workspace package must
 declare a proper distribution shape so consumers get strict tree-shaking
 and clean subpath resolution. Each ``packages/*/package.json`` must carry:
 
@@ -54,7 +54,7 @@ class PackageExportMap(Checker):
                     self.name,
                     'package.json is missing an `exports` map (object) — pure npm '
                     "distribution needs an explicit subpath/conditions contract "
-                    "(D5, ADR-0015).",
+                    "(D5, ADR-0013).",
                     file=posix,
                     severity="error",
                 )
@@ -64,7 +64,7 @@ class PackageExportMap(Checker):
                     self.name,
                     "package.json is missing `sideEffects` — set `false` for pure "
                     'modules or list the side-effectful files (e.g. ["*.css"]) so '
-                    "bundlers can tree-shake (D5, ADR-0015).",
+                    "bundlers can tree-shake (D5, ADR-0013).",
                     file=posix,
                     severity="error",
                 )

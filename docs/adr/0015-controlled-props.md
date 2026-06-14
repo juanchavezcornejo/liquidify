@@ -1,8 +1,8 @@
-# ADR-0017 — Controlled/uncontrolled contract for value-bearing controls
+# ADR-0015 — Controlled/uncontrolled contract for value-bearing controls
 
 - **Status:** Accepted
 - **Date:** 2026-06-13
-- **Relates to:** [LQ-702] · component era · ADR-0018
+- **Relates to:** [LQ-702] · component era · ADR-0016
 
 ## Context
 

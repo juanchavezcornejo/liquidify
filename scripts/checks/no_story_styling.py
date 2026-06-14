@@ -1,4 +1,4 @@
-"""no_story_styling.py — ADR-0022 enforcement (LQ-534).
+"""no_story_styling.py — ADR-0020 enforcement (LQ-534).
 
 Component-catalog stories carry NO bespoke styling: no inline ``style={…}`` and
 no ``className=``. Layout and captions come only from the sanctioned
@@ -11,7 +11,7 @@ Scope (the catalog only):
 
 The dev-tooling inspectors ``Engine``/``Motion``/``Tokens``
 (``apps/playground/src/stories/*.stories.tsx``, top level) are the documented
-ADR-0022 carve-out — their bespoke styling is intrinsic — and are not in scope.
+ADR-0020 carve-out — their bespoke styling is intrinsic — and are not in scope.
 """
 
 import re
@@ -47,7 +47,7 @@ class NoStoryStyling(Checker):
                         Report(
                             checker=self.name,
                             severity="error",
-                            message="Inline style={{}} in a catalog story is banned (ADR-0022) — "
+                            message="Inline style={{}} in a catalog story is banned (ADR-0020) — "
                             "compose story-kit primitives (Stack/Row/Caption/StorySection) instead",
                             file=fpath,
                             line=lineno,
@@ -59,7 +59,7 @@ class NoStoryStyling(Checker):
                         Report(
                             checker=self.name,
                             severity="error",
-                            message="className in a catalog story is banned (ADR-0022) — "
+                            message="className in a catalog story is banned (ADR-0020) — "
                             "stories render components 1:1 with no local styling",
                             file=fpath,
                             line=lineno,

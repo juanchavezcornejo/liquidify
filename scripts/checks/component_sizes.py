@@ -1,4 +1,4 @@
-"""LQ-702 · checker: component_sizes.py (ADR-0020)
+"""LQ-702 · checker: component_sizes.py (ADR-0018)
 
 The size scale is the fixed vocabulary ``mini · small · regular · large ·
 xlarge``. Any size-typed union — a ``*Size`` type alias or an inline ``size``
@@ -51,7 +51,7 @@ class ComponentSizes(Checker):
                     if m not in SIZE_SCALE:
                         report.add(
                             self.name,
-                            f'`{src_name}` uses "{m}" — not in the size scale {_SCALE_STR} (ADR-0020).',
+                            f'`{src_name}` uses "{m}" — not in the size scale {_SCALE_STR} (ADR-0018).',
                             file=posix,
                             severity="error",
                         )

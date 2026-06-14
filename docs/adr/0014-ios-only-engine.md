@@ -1,14 +1,14 @@
-# ADR-0016 — iOS-only engine; platform-variant switching removed
+# ADR-0014 — iOS-only engine; platform-variant switching removed
 
 - **Status:** Accepted
 - **Date:** 2026-06-12
 - **Supersedes:** bible §05 (iOS / iPadOS / macOS variant model). Re-amends ADR-0006
   (per-platform engine numbers) and ADR-0007 (`data-platform` ownership).
-- **Relates to:** [LQ-531] · §24
+- **Relates to:** [LQ-531] · §04
 
 ## Context
 
-Era one shipped three platform variants — iOS / iPadOS / macOS — selected by a
+The engine once shipped three platform variants — iOS / iPadOS / macOS — selected by a
 `<html data-platform>` attribute. The engine carried that switch end-to-end: per-platform
 token sources, generated `:root[data-platform="…"]` CSS, a per-platform lookup table
 (`ENGINE_TOKENS_BY_PLATFORM` / `MATERIAL_TOKENS_BY_PLATFORM`), the `EngineTokenPlatform`
@@ -16,7 +16,7 @@ type, a `getComputedStyle` read in `l1-svg-filter.tsx`, and a `MutationObserver`
 `data-platform` that repainted refraction on a live platform swap (ADR-0006 §8, ADR-0007).
 
 For v1 the platform-variance surface is not worth its cost: it triples the engine's token
-matrix, the generated-CSS scoping, and the test matrix while the library's wedge (§24.1) is
+matrix, the generated-CSS scoping, and the test matrix while the library's wedge (§04) is
 the iOS Liquid Glass look. There is no public platform prop, so the switch is pure internal
 weight.
 
@@ -36,7 +36,7 @@ is no `data-platform`.** v1, no back-compat.
   stay on disk as archived source — nothing reads them. They are the re-open path (§22) if a
   platform variant is ever revived.
 
-Enforced by `no_platform_switching` (§24.14 P1, pre-commit, `packages/*/src/**` +
+Enforced by `no_platform_switching` (§17 P1, pre-commit, `packages/*/src/**` +
 `scripts/codegen/**`): bans `data-platform`, `*_BY_PLATFORM`, and the `*TokenPlatform` types.
 The checker is preventive-green after the cut and fires at touch-time, so it lands in the same
 PR as the removal.

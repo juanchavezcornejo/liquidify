@@ -1,6 +1,6 @@
 {
   "glass-engine": {
-    "$description": "L1 SVG refraction filter parameters. Unitless; SVG filter primitives take no CSS length, so values carry no ADR-0003 unit obligation. Single iOS baseline (ADR-0016); the engine is CSS/SVG only (ADR-0011).",
+    "$description": "L1 SVG refraction filter parameters. Unitless; SVG filter primitives take no CSS length, so values carry no ADR-0003 unit obligation. Single iOS baseline (ADR-0014); the engine is CSS/SVG only (ADR-0009).",
     "displacement-scale": {
       "$value": 44,
       "$description": "feDisplacementMap scale in user-space units. Iteration 5: 32 -> 44 — the L1 diagonal-stripe bow read too subtle at the rim (dim 1 ~6)."

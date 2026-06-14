@@ -1,8 +1,8 @@
-# ADR-0022 — Component-catalog stories carry no bespoke styling
+# ADR-0020 — Component-catalog stories carry no bespoke styling
 
 - **Status:** Accepted
 - **Date:** 2026-06-14
-- **Relates to:** [LQ-534] · [ADR-0018] (story taxonomy) · [ADR-0003] (tokens-only)
+- **Relates to:** [LQ-534] · [ADR-0016] (story taxonomy) · [ADR-0003] (tokens-only)
 
 ## Context
 
@@ -17,7 +17,7 @@ font; the stories must not re-break it locally.
 Two kinds of Storybook page exist, and they are NOT the same:
 
 1. **Component-catalog stories** — one per real/lab component
-   (`Controls/` · `Presentational/`, ADR-0018), demonstrating the component
+   (`Controls/` · `Presentational/`, ADR-0016), demonstrating the component
    uniformly. These are the library's shop window.
 2. **Dev-tooling inspectors** — `Engine`, `Motion`, `Tokens`: bespoke
    engineering instruments (e.g. `Tokens` renders a swatch per design token via

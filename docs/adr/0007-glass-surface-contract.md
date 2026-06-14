@@ -39,11 +39,6 @@ defaults change, already failed for `Button`.
 **Option B — move stamping into `useGlass`, have `GlassPrimitive` delegate.** Chosen.
 One authoritative site; every `useGlass` consumer gets the attributes for free.
 
-For `data-platform` there is a separate question: surfaces should *read* the platform
-token but should not *own* the platform stamp, because it is a document-level concern
-that one component cannot set without conflicting with siblings. The existing `GlassRoot`
-/ playground decorator path that writes `<html data-platform>` is the correct owner.
-
 ## Decision
 
 ### 1. `useGlass` is the sole stamping authority for surface-level attributes
@@ -65,25 +60,22 @@ attributes continue to pass.
 The `glassContext?.perf` subtree default is resolved before the `useGlass` call so the
 override chain remains `prop > context > default`.
 
-### 3. `data-platform` ownership stays at document root
+### 3. Providers add context only
 
-`<html data-platform="ios|ipados|macos">` is owned by the consuming application or by
-`GlassRoot`. Individual surfaces read it via CSS cascade and via the
-`MutationObserver` in `GlassRoot` (ADR-0006 §8). No surface component writes this
-attribute.
-
-Documented contract: consumers who use `useGlass` outside a `GlassRoot` must stamp
-`data-platform` on a root ancestor themselves. The `@liquidify/glass` README documents
-this.
+`<Theme>` · `<Material>` · `<Backdrop>` (ADR-0009) set scoped defaults consumed
+through the existing `prop > context > default` chain; none renders a surface or
+stamps a surface-level attribute. `<Material>` additionally owns the shared SVG
+filter-host mount — auto-mounted by the first glass surface when no `<Material>`
+is present (§04). There is no `data-platform`: v1 ships a single platform —
+iOS — as the bare `:root` baseline (ADR-0012), so there is no document-root
+platform owner and no per-platform CSS scoping.
 
 ### 4. Attribute contract table
 
 | Attribute             | Owner                      | Default    | Override |
 |-----------------------|----------------------------|------------|----------|
-| `data-glass-material` | `useGlass` (via props)     | `regular`  | `UseGlassOptions.material` |
+| `data-glass-material` | `useGlass` (via props)     | `regular`  | `UseGlassOptions.material` (∈ `frosted · regular · clear`) |
 | `data-glass-perf`     | `useGlass` (via props)     | `low`      | `UseGlassOptions.perf` |
-| `data-platform`       | Application / `GlassRoot`  | none       | `GlassRoot` prop or host HTML |
-| `data-tier`           | `useGlass` (existing)      | `standard` | `UseGlassOptions.cinematic` |
 
 ## Consequences
 
@@ -101,40 +93,15 @@ this.
 - Any component that calls `useGlass` and then spreads `surface.props` onto an element
   that does not accept arbitrary data attributes (e.g. a native SVG element) will pick
   up two new attributes. These are valid HTML data attributes; the risk is cosmetic.
-- A consumer that intentionally omits `GlassRoot` and also omits `data-platform` will
-  silently receive macOS token values. The README note (§3 above) is the mitigation;
-  a future `no_missing_platform_root` lint rule is left as optional follow-up.
 
 **Follow-up work:**
 
 - WS-A (LQ-501): implement the `useGlass` change and `GlassPrimitive` de-dup.
-- WS-H (LQ-508): Playwright baselines verify iOS blur is 100 px after WS-A lands.
-
-## Amendment — 2026-06-11 · LQ-511 (era two · §24)
-
-The surface contract — `useGlass` as the sole stamping authority, **single element per surface**
-— stands unchanged (§24.11). Era-two adjustments:
-
-- **Providers add context only.** `<Theme>` · `<Material>` · `<Backdrop>` (ADR-0013) set scoped
-  defaults consumed through the existing `prop > context > default` chain; none renders a surface
-  or stamps a surface-level attribute. `<Material>` additionally owns the shared SVG filter-host
-  mount — auto-mounted by the first glass surface when no `<Material>` is present (§24.3/24.4).
-- **`data-tier` retires.** The `data-tier` row in the attribute-contract table (§4 above) goes
-  with the cinematic tier (§24 D2 · ADR-0011). Surface attributes are now `data-glass-material`
-  (∈ `frosted · regular · clear`) and `data-glass-perf`; `data-platform` ownership stays at the
-  document root.
-- **`GlassRoot` → `<Material>`.** The document-root owner referenced in §3 / §4 is renamed; the
-  `MutationObserver` platform re-read (ADR-0006 §8) moves with it. `PlatformProvider` is removed.
-
-## Amendment — 2026-06-12 · LQ-531 (iOS-only · ADR-0016)
-
-The `data-platform` clauses are **void**. v1 ships a single platform (ADR-0016): there is no
-`<html data-platform>`, no document-root platform owner, and no per-platform CSS scoping. The
-`data-platform` row of the §4 attribute-contract table and the §3 "document-root ownership" rule are
-removed. `useGlass` remains the sole stamping authority for `data-glass-material` / `data-glass-perf`;
-those surface attributes are unaffected. The iOS values are the single `:root` baseline the surface
-reads.
+- WS-H (LQ-508): Playwright baselines verify iOS blur after WS-A lands.
 
 ## Supersedes
 
-None. Extends ADR-0006 (glass engine fidelity).
+None. Extends ADR-0006 (glass engine fidelity). The surface contract —
+`useGlass` as the sole stamping authority, **single element per surface** (§06)
+— stands; the providers (ADR-0009) add context only and the single iOS `:root`
+baseline (ADR-0012) replaces the per-platform `data-platform` model.

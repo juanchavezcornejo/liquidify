@@ -4,7 +4,7 @@
  * Every size-bearing control draws its `size` prop values from this fixed
  * vocabulary. A component implements only the subset it needs, and `regular`
  * is the default. No component invents ad-hoc size names (e.g. `sm`/`md`/`lg`)
- * — the `component_sizes` checker (ADR-0020) rejects any `*Size` union or
+ * — the `component_sizes` checker (ADR-0018) rejects any `*Size` union or
  * inline `size` union that strays outside this set.
  *
  * @remarks Ordered small → large so layout code can reason about adjacency.

@@ -110,7 +110,7 @@ liquidify/
 │   ├── adr/                          
 │   │   ├── README.md                 
 │   │   ├── 0001-hook-architecture.md … 0003-css-units-and-tokens.md   (locked)
-│   │   └── 0004 … 0015                  (era-two charter + amendments · §19 · §24)
+│   │   └── 0004 … 0020                  (engine · providers · a11y decisions · §19)
 │   ├── LIQUID_GLASS.md               
 │   ├── FOUNDATIONS.md
 │   ├── COMPONENTS.md
@@ -146,12 +146,12 @@ liquidify/
 | Concern | Where it lives |
 | --- | --- |
 | .claude/rules/glass-layers.md | TSDoc on `<Material>` and each L1–L3 layer module in @liquidify/glass/src/ |
-| .claude/rules/platform-precedence.md | TSDoc on `<Material>`; platform is fixed to iOS (ADR-0016), no document-root attribute |
+| .claude/rules/platform-precedence.md | TSDoc on `<Material>`; platform is fixed to iOS (ADR-0014), no document-root attribute |
 | .claude/rules/caching-discipline.md | Folded into CLAUDE.md (sub-20-line section) |
 | .claude/skills/token-conventions/SKILL.md | TSDoc on @liquidify/tokens entry point + the tokens README |
-| .claude/skills/platform-variant-rules/SKILL.md | Subsumed by `<Material>` TSDoc; single iOS variant (ADR-0016) |
+| .claude/skills/platform-variant-rules/SKILL.md | Subsumed by `<Material>` TSDoc; single iOS variant (ADR-0014) |
 | .claude/skills/commit-style/SKILL.md | The commit-msg hook + the .gitmessage template |
-| .claude/skills/glass-engine-internals/SKILL.md | TSDoc on useGlass, `<Material>`, the three providers (§24.4) |
+| .claude/skills/glass-engine-internals/SKILL.md | TSDoc on useGlass, `<Material>`, the three providers (§06) |
 | Per-directory README.md ("what lives here") | TSDoc on src/index.ts of each package |
 | Per-component README.md | TSDoc on the component's default export + spec.md for spec §§1–11 |
 

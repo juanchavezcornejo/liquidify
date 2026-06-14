@@ -20,7 +20,7 @@ export const Material = ...   // provider + shared SVG filter-host mount; L1–L
 
 #### `Material` — replaces `.claude/rules/platform-precedence.md`
 ```
-export const Material = ...   // TSDoc: platform is fixed to iOS (ADR-0016); no platform attribute
+export const Material = ...   // TSDoc: platform is fixed to iOS (ADR-0014); no platform attribute
 ```
 
 ### §13.3 — CLAUDE.md · sub-80 lines 
@@ -48,7 +48,7 @@ SwiftUI-grade fidelity. Solo developer. Spec-driven + TDD per the bible.
 
 - Behaviour:  source code (TSDoc on entry points carries the narrative).
 - Progress:   Notion (kanban). LQ-XXX identifiers. See AGENT_HOOKS.md.
-- Decisions:  docs/adr/. 0001/0002/0003 locked; era-two §24 charter in 0011–0015 (0010 retired).
+- Decisions:  docs/adr/. Twenty ADRs locked, contiguous from 0001; see §19.
 
 It probably already is. Run `pnpm run check --stage pre-commit` locally
 to see what the hooks would catch. If a rule is not in scripts/checks/
@@ -58,7 +58,7 @@ down at all.
 
 ### §13.4 — The doc site 
 Vitepress at `apps/docs/`. Embeds Storybook stories via iframe so the playground and the docs cannot drift. Written prose pages cover only what TSDoc cannot: 
-  * Getting started · install, peer deps, zero-config (`<Theme>` / `<Material>` / `<Backdrop>` are optional, §24.4).
+  * Getting started · install, peer deps, zero-config (`<Theme>` / `<Material>` / `<Backdrop>` are optional, §06).
   * Architecture overview · the three CSS/SVG layers, the material scale, the solid fallback, SSR boundary.
   * Token reference · derived from the Style Dictionary build output.
   * Platform variants · the iOS / iPadOS / macOS contract.

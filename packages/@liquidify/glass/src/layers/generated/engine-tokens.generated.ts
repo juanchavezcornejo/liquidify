@@ -17,5 +17,5 @@ export const IOS_ENGINE_TOKENS: GlassEngineTokens = {
   saturate: 1.15,
 } as const
 
-/** SSR-safe default — the single iOS baseline (ADR-0016). */
+/** SSR-safe default — the single iOS baseline (ADR-0014). */
 export const DEFAULT_ENGINE_TOKENS: GlassEngineTokens = IOS_ENGINE_TOKENS

@@ -2,7 +2,7 @@ import type { GlassShape } from "./index"
 
 /**
  * Map a surface's measured geometry to the shape preset whose lens map and
- * filter match (§24.9). This is the wiring that makes the previously-inert
+ * filter match (§04). This is the wiring that makes the previously-inert
  * `--lq-glass-corner-radius` measurement drive the warp: `GlassPrimitive`
  * already observes the box and its computed border-radius; classifying that
  * measurement picks the `data-glass-shape` the cascade keys the per-shape

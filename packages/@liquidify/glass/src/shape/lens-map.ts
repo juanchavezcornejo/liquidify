@@ -1,7 +1,7 @@
 import type { GlassShape } from "./index"
 
 /**
- * Shape-parametric lens-map + edge-mask generation (§24.9, LQ-513).
+ * Shape-parametric lens-map + edge-mask generation (§04, LQ-513).
  *
  * The era-one lens map was a fixed rectangular ramp pair: the warp band hugged
  * the bounding box no matter what silhouette the surface actually clipped to,
@@ -53,7 +53,7 @@ function bandWidth(edgeAttenuation: number): number {
 }
 
 /**
- * Build the shape-parametric displacement map as a data-URI (§24.9).
+ * Build the shape-parametric displacement map as a data-URI (§04).
  *
  * Two full-frame direction ramps (R along x, G along y) are masked to a
  * blurred ring stroked along the shape rim, then composited over the

@@ -59,7 +59,7 @@ export interface UseGlassOptions {
    */
   readonly style?: CSSProperties
   /**
-   * Material of the surface — `frosted · regular · clear` (§24.5, D6).
+   * Material of the surface — `frosted · regular · clear` (§06, D6).
    * Drives the `data-glass-material` attribute the cascade reads in
    * `glass.css` (filter id) and the generated material tokens (blur + fill).
    * Override chain: this prop, else the enclosing `<Material default>`, else
@@ -76,7 +76,7 @@ export interface UseGlassOptions {
    */
   readonly perf?: GlassPerf
   /**
-   * Silhouette of the surface — `rect · pill · circle · squircle` (§24.9).
+   * Silhouette of the surface — `rect · pill · circle · squircle` (§04).
    * Drives `data-glass-shape`, which routes the surface to the matching
    * shape-parametric lens filter (and, for `squircle`, the superellipse
    * `clip-path`). Defaults to `"rect"`; `GlassPrimitive` upgrades it
@@ -85,12 +85,12 @@ export interface UseGlassOptions {
    */
   readonly shape?: GlassShape
   /**
-   * App-forced high-contrast level (§24.5, LQ-532/534). Override chain:
+   * App-forced high-contrast level (§06, LQ-532/534). Override chain:
    * `prop ?? <IncreaseContrast level> ?? "auto"`. When the resolved level is
    * `"on"`, the surface stamps `data-glass-contrast="on"`, which the `glass.css`
    * cascade reads to remap the colour tokens to their increased-contrast (-ic)
    * siblings. Colour only — the material, blur, and refraction warp are
-   * untouched (ADR-0021: accessibility never alters the engine).
+   * untouched (ADR-0019: accessibility never alters the engine).
    */
   readonly contrast?: ContrastLevel
 }
@@ -100,7 +100,7 @@ export interface GlassSurfaceProps {
   /** The `lq-glass` class consumed by `glass.css`. */
   readonly className: string
   /**
-   * Material (§24.5, ADR-0007). The cascade in `glass.css` and the generated
+   * Material (§06, ADR-0007). The cascade in `glass.css` and the generated
    * material tokens key the filter id and blur/fill off this attribute.
    */
   readonly "data-glass-material": GlassMaterial
@@ -111,13 +111,13 @@ export interface GlassSurfaceProps {
    */
   readonly "data-glass-perf": GlassPerf
   /**
-   * Declared backdrop volatility (§24.6) — `static · low · high`, from the
+   * Declared backdrop volatility (§04) — `static · low · high`, from the
    * enclosing `<Backdrop>`. The render-mode machinery (idle / light-only /
    * live) keys off this attribute; CSS can also scope animation to it.
    */
   readonly "data-glass-backdrop": BackdropType
   /**
-   * Surface silhouette (§24.9). The `[data-glass-shape][data-glass-perf]`
+   * Surface silhouette (§04). The `[data-glass-shape][data-glass-perf]`
    * cascade routes the matching shape-parametric filter.
    */
   readonly "data-glass-shape": GlassShape
@@ -150,16 +150,16 @@ export interface UseGlassResult {
  * the `glass.css` cascade reads, and the layer-composed `--lq-glass-*`
  * custom properties.
  *
- * **Zero-config** (§24.4): outside any `<Material>` the hook auto-mounts the
+ * **Zero-config** (§06): outside any `<Material>` the hook auto-mounts the
  * shared SVG filter host on first client render, so a bare `<Button/>` with
  * no provider renders the full material. On the server nothing mounts and
  * the static floor renders; the host hydrates in with no mismatch because it
  * lives outside the consumer's tree.
  *
- * @see §24.3 — the v2 engine model (CSS `backdrop-filter` + SVG filters)
- * @see §24.4 — providers and the `prop ?? context ?? default` chain
+ * @see §04 — the v2 engine model (CSS `backdrop-filter` + SVG filters)
+ * @see §06 — providers and the `prop ?? context ?? default` chain
  * @see ADR-0004 — surface style is the composed `--lq-glass-*` custom properties
- * @see ADR-0011 — CSS/SVG only, no capture
+ * @see ADR-0009 — CSS/SVG only, no capture
  */
 export function useGlass(options: UseGlassOptions = {}): UseGlassResult {
   const className = options.className
@@ -169,7 +169,7 @@ export function useGlass(options: UseGlassOptions = {}): UseGlassResult {
   const contrastContext = useIncreaseContrastContext()
   const contrast = options.contrast ?? contrastContext?.level ?? "auto"
   const forced = contrast === "on"
-  // Increased contrast is colour-only (ADR-0021): it never forces a material or
+  // Increased contrast is colour-only (ADR-0019): it never forces a material or
   // touches the engine. Material follows the normal prop ?? context ?? default
   // chain; `forced` only stamps data-glass-contrast so glass.css can remap the
   // colour tokens to their -ic siblings.

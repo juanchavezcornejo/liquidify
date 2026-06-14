@@ -1,7 +1,7 @@
 import type { BackdropType } from "./Backdrop"
 
 /**
- * The render-cost ladder (§24.8). Each step is cheaper than the last:
+ * The render-cost ladder (§04). Each step is cheaper than the last:
  *
  * - `animated` — live backdrop warp (most expensive).
  * - `static`   — paint once, no animation loop.
@@ -15,7 +15,7 @@ export const RENDER_LADDER = ["animated", "static", "frosted", "solid"] as const
 export type RenderMode = (typeof RENDER_LADDER)[number]
 
 /**
- * Environment signals the governor reads (§24.8). All are "more constrained =
+ * Environment signals the governor reads (§04). All are "more constrained =
  * downgrade further". Injected as a plain object so {@link resolveRenderMode}
  * stays a pure, SSR-safe, unit-testable function.
  */
@@ -32,10 +32,10 @@ export interface GovernorSignals {
   readonly liveSurfaceCount: number
 }
 
-/** Memory at/below this (GiB) is treated as low-end (§24.8). */
+/** Memory at/below this (GiB) is treated as low-end (§04). */
 const LOW_MEMORY_GIB = 1
 /**
- * Animated-surface budget (§24.8/§24.15, LQ-528). Beyond this many live
+ * Animated-surface budget (§04/§18, LQ-528). Beyond this many live
  * (animating) glass surfaces in view the governor freezes animation to static,
  * so a page of glass holds frame budget instead of melting down — the
  * "janks at 50 instances = demo, not library" exit gate. Kept below the
@@ -49,7 +49,7 @@ function clampIndex(i: number): number {
 
 /**
  * Resolve the effective render mode for a surface from its declared backdrop
- * volatility and the environment signals (§24.8). The starting rung is the
+ * volatility and the environment signals (§04). The starting rung is the
  * volatility (`high` → animated, `low` → static, `static` → static); each
  * active signal proposes a *floor*, and the result is the lowest (most
  * downgraded) of the start and every floor — so stacked signals compose to
@@ -84,7 +84,7 @@ const mq = (query: string): boolean =>
   typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia(query).matches
 
 /**
- * Read the live §24.8 signals from the platform. SSR-safe: with no `window`
+ * Read the live §04 signals from the platform. SSR-safe: with no `window`
  * it returns an unconstrained set, so the server renders the authored mode and
  * the client governs after hydration. `liveSurfaceCount` defaults to 1 (the
  * caller that tracks a surface registry passes the real count).

@@ -6,8 +6,8 @@
 
 Two glass motion tracks need spring-eased animation, not linear interpolation
 (which reads mechanical against Apple's spring-damped material): the **backdrop
-warp** (Chrome-only animated SVG displacement, §24.3) and the **liquid lens**
-(the interaction-driven press / drag morph of the flagship controls, §24.10).
+warp** (Chrome-only animated SVG displacement, §04) and the **liquid lens**
+(the interaction-driven press / drag morph of the flagship controls, §04).
 Both are continuous, input-driven curves that cannot be pre-declared as
 keyframes, and both must honour `prefers-reduced-motion`.
 
@@ -62,13 +62,9 @@ appear in a surface, so a future contributor cannot silently reintroduce a
 
 ## Supersedes
 
-None. Extends ADR-0004 (glass engine styling) and ADR-0006 (fidelity).
-
-## Amendment — 2026-06-12 · LQ-511 (era two · §24)
-
-The in-house motion engine stands; with the cinematic tier dropped (§24 D2 ·
-ADR-0011) there is **no L4 and no WebGL uniform**. The spring integrator +
-shared-rAF scheduler drive the Chrome backdrop **warp** (animated SVG
-displacement, §24.3) and the **liquid lens** (interaction morph, §24.10), both
-CSS/SVG only and capture-free (D1). The WAAPI + spring + shared-rAF architecture
-and the `waapi_present` check carry forward intact.
+None. Extends ADR-0004 (glass engine styling) and ADR-0006 (fidelity). There is
+no L4 and no WebGL uniform: the engine is CSS/SVG only and never captures the
+backdrop (ADR-0009). The spring integrator + shared-rAF scheduler drive the
+Chrome backdrop **warp** (animated SVG displacement) and the **liquid lens**
+(interaction morph), both CSS/SVG and capture-free (§04). The WAAPI + spring +
+shared-rAF architecture and the `waapi_present` check stand.

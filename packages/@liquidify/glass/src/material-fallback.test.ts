@@ -4,10 +4,10 @@ import { describe, expect, it } from "vitest"
 import { GLASS_MATERIALS } from "./layers"
 
 /**
- * Material scale + a11y policy (§24.5, D6, ADR-0012 → ADR-0021).
+ * Material scale + a11y policy (§06, D6, ADR-0010 → ADR-0019).
  *
  * The scale is `frosted · regular · clear`. Accessibility is **colour-only**
- * (ADR-0021, supersedes the ADR-0012 demotion): neither
+ * (ADR-0019, supersedes the ADR-0010 demotion): neither
  * `prefers-reduced-transparency` nor `prefers-contrast` may change the material
  * tier, blur, or warp — they remap colour tokens to their increased-contrast
  * (-ic) siblings and nothing else. The contract is asserted against the shipped
@@ -22,7 +22,7 @@ const materialCss = readFileSync(
 
 const ENGINE_DECLS = ["backdrop-filter", "filter:", "box-shadow", "transform", "url(", "blur("]
 
-describe("material scale (D6, ADR-0012)", () => {
+describe("material scale (D6, ADR-0010)", () => {
   it("is exactly frosted · regular · clear", () => {
     expect(GLASS_MATERIALS).toEqual(["frosted", "regular", "clear"])
   })
@@ -44,7 +44,7 @@ describe("material scale (D6, ADR-0012)", () => {
   })
 })
 
-describe("a11y is colour-only — no engine demotion (ADR-0021)", () => {
+describe("a11y is colour-only — no engine demotion (ADR-0019)", () => {
   it("generated material CSS has no reduced-transparency / contrast demotion", () => {
     // The material tier never changes for an a11y preference any more.
     expect(materialCss).not.toContain("prefers-reduced-transparency")

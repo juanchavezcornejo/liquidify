@@ -5,7 +5,7 @@
  * Enforced by the `glass_engine_generated_fresh` pre-commit checker.
  *
  * Lab-only :root block carrying the --lq-glass-engine-* iOS tokens
- * (single variant, ADR-0016). Tokens are unitless and this file is outside
+ * (single variant, ADR-0014). Tokens are unitless and this file is outside
  * the packages source tree, so no_raw_css_units does not apply.
  */
 

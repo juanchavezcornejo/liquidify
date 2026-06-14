@@ -133,7 +133,7 @@
   }
 }
 
-/* §24.9 — shape × perf filter selection (LQ-513). The surface stamps
+/* §04 — shape × perf filter selection (LQ-513). The surface stamps
    `data-glass-shape` (measured via --lq-glass-corner-radius classification,
    or the explicit `shape` prop) and `data-glass-perf`; each combination picks
    the matching shape-parametric filter mounted by the host. SVG filter
@@ -166,7 +166,7 @@
   --lq-glass-filter: url(#lq-glass-refraction-squircle-high);
 }
 
-/* §24.9 — squircle silhouette. iOS continuous corners via a superellipse
+/* §04 — squircle silhouette. iOS continuous corners via a superellipse
    (n = 4) percentage polygon: clip + frost all follow the
    shape in every browser; the warp follows it in Chrome through the matching
    squircle lens map. Percentages are unitless of the box (ADR-0003-clean);
@@ -228,7 +228,7 @@
   overflow: hidden;
 }
 
-/* Increased contrast = COLOUR ONLY (LQ-534, ADR-0021). Accessibility NEVER
+/* Increased contrast = COLOUR ONLY (LQ-534, ADR-0019). Accessibility NEVER
    alters the glass engine: no change to blur, saturation, the refraction warp,
    the specular, or the material tier. Both the OS preference
    (`prefers-contrast: more`, the auto path) and an app-forced
@@ -237,7 +237,7 @@
    increased-contrast (-ic) sibling so every descendant resolves the
    higher-contrast palette through the cascade. `prefers-reduced-transparency`
    is intentionally NOT handled here: it is a transparency signal, not a colour
-   one, and must not demote the material (ADR-0021 supersedes ADR-0012 §a11y).
+   one, and must not demote the material (ADR-0019 supersedes ADR-0010 §a11y).
    glass-tint* is deliberately NOT remapped (its -ic is identity anyway) so the
    material is provably untouched. Token-only (var(--lq-color-*-ic)); the
    ADR-0003 no-literal-colour guard holds. Guarded by `contrast_color_only`. */

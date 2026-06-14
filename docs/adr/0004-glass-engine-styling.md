@@ -27,14 +27,23 @@ Two further constraints bound the design:
 
 ## Decision
 
-**Layers are pure style-builders, not renderers.** Each `L1`–`L4` module
+**Layers are pure style-builders, not renderers.** Each `L1`–`L3` module
 exports a pure function returning a token-only contribution:
 
 - L2/L3 return a `LayerStyle` map of CSS **custom properties** (`--lq-glass-*`)
   whose values are `var(--lq-*)` token references — never raw declarations.
 - L1 additionally exports a React component emitting the shared SVG
   `<filter>` primitives (`feTurbulence` + `feDisplacementMap`).
-- L4 is the deferred cinematic tier and contributes nothing at v0.1.
+- There are three layers; there is no fourth. The engine is CSS/SVG only and
+  never captures the backdrop (ADR-0009). Layers are DOM-free pure functions /
+  SVG-filter emitters, fully covered, so the 100%-line floor is reachable.
+
+The data-attribute cascade keys on `data-glass-material ∈ {frosted, regular,
+clear}` (ADR-0010). The mechanism is the `.lq-glass*` classes reading
+`--lq-glass-*` custom properties; `GlassPrimitive` sets only
+`--lq-glass-*: var(--lq-*)` pairs (the single ADR-0003 carve-out). The three
+providers (`<Theme>` · `<Material>` · `<Backdrop>`, ADR-0011) set scoped
+defaults through the same custom-property cascade and add no inline style.
 
 **A shipped stylesheet consumes the custom properties.** `src/glass.css`
 defines the `.lq-glass*` classes that read the `--lq-glass-*` properties.
@@ -48,12 +57,6 @@ root). This resolves under `token_refs_exist`, honours zoom/Dynamic-Type, and
 keeps the WS3 gate closed. A dedicated `--lq-blur-*` category is deferred to a
 future tokens ticket; the indirection through `--lq-glass-blur` means that
 migration touches one declaration, not every call site.
-
-**Tier negotiation is a pure function.** `tier-negotiation.ts` maps
-`(capabilities, cinematic-flag) → GlassTier` with no side effects;
-`useGlass` performs capability detection (SSR-safe) and delegates the
-decision to it. The cinematic (L4) tier stays behind a v0.1 feature flag,
-off by default.
 
 ## §09 Opus escalation
 
@@ -85,21 +88,3 @@ work above the mechanical bar, hence Opus. Commits reference
 - **CSS Modules / CSS-in-JS runtime.** No bundler pipeline is wired (the build
   is still a stub) and a runtime styling dep conflicts with the tokens-as-
   single-source rule (ADR-0003).
-
-## Amendment — 2026-06-11 · LQ-511 (era two · §24)
-
-The token-backed-CSS-class contract stands and **extends** to the era-two scales. Two changes:
-
-- **Material scale re-keys.** The data-attribute cascade now keys on
-  `data-glass-material ∈ {frosted, regular, clear}` (ADR-0012), replacing
-  `regular · thick · chrome`. The mechanism is unchanged — `.lq-glass*` classes read
-  `--lq-glass-*` custom properties, and `GlassPrimitive` sets only `--lq-glass-*: var(--lq-*)`
-  pairs (the single ADR-0003 carve-out). Only the enumerated values move.
-- **L4 is deleted, not deferred.** This ADR's "L4 is the deferred cinematic tier and
-  contributes nothing at v0.1" is withdrawn: L4 and the cinematic feature flag are removed
-  (§24 D2 · ADR-0011). Layers are now L1–L3 — still pure style-builders / SVG-filter emitters,
-  DOM-free and fully covered, so the 100%-line floor stays reachable without the carve-out
-  ADR-0010 once granted.
-
-The three providers (`<Theme>` · `<Material>` · `<Backdrop>`, ADR-0013) set scoped defaults
-through the same custom-property cascade and add no inline style. The decision is otherwise intact.

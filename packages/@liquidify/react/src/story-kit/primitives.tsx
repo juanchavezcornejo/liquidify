@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from "react"
 
 /**
- * Themed layout + caption primitives for Storybook pages (LQ-534, ADR-0022).
+ * Themed layout + caption primitives for Storybook pages (LQ-534, ADR-0020).
  *
  * Stories carry **no inline `style` or `className`** of their own (decision 2);
  * all spacing and prose come from these sanctioned primitives so every page

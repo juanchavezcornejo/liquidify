@@ -10,7 +10,7 @@ import { type GlassShape, shapeLensMapUri } from "./shape"
 export interface WarpControllerOptions {
   /** The glass surface element to warp. */
   readonly el: HTMLElement
-  /** Silhouette whose lens map the private filter clones (§24.9). */
+  /** Silhouette whose lens map the private filter clones (§04). */
   readonly shape: GlassShape
   /** Shared frame scheduler (one rAF loop for every animating surface). */
   readonly scheduler: Scheduler
@@ -18,9 +18,9 @@ export interface WarpControllerOptions {
   readonly params?: SpringParams
   /** Resting displacement scale (the engine token value). Default 44. */
   readonly restScale?: number
-  /** Declared backdrop volatility (§24.6). Default `"low"`. */
+  /** Declared backdrop volatility (§04). Default `"low"`. */
   readonly backdrop?: BackdropType
-  /** Governor signals override — tests inject; live callers omit (§24.8). */
+  /** Governor signals override — tests inject; live callers omit (§04). */
   readonly signals?: GovernorSignals
   /** Edge-attenuation for the cloned lens map. Default 0.7 (iOS token). */
   readonly edgeAttenuation?: number
@@ -45,9 +45,9 @@ const SVG_NS = "http://www.w3.org/2000/svg"
 let warpIdCounter = 0
 
 /**
- * Per-surface backdrop-warp animator (§24.10, LQ-514) — the Chrome track of
+ * Per-surface backdrop-warp animator (§04, LQ-514) — the Chrome track of
  * the fluid behaviour. The shared shape × perf filters are static by design
- * (one graph, many surfaces — §24.3); animating one of them would warp every
+ * (one graph, many surfaces — §04); animating one of them would warp every
  * surface at once. So an interacting surface gets a *private* filter: the
  * controller clones the surface's shape lens into the shared host, overrides
  * the surface's `--lq-glass-filter` custom property to route to it (the
@@ -60,14 +60,14 @@ let warpIdCounter = 0
  * When the spring settles back at the rest scale the override is removed
  * (back to the static shared filter — render mode `idle`) and the controller
  * leaves the frame loop, so a page at rest schedules nothing. Under an
- * `idle` render mode (§24.6: `static` backdrop, or any §24.8 governor
+ * `idle` render mode (§04: `static` backdrop, or any §04 governor
  * signal) `setTarget` is a no-op: the static frame stands, per
  * reduced-motion's "freeze both tracks" contract.
  *
- * Framework-neutral (§24.12): plain DOM + the motion scheduler; the React
+ * Framework-neutral (§20): plain DOM + the motion scheduler; the React
  * binding is a thin effect in the consuming component.
  *
- * Safari/Firefox no-op the url() filter entirely (§24.3), so the controller
+ * Safari/Firefox no-op the url() filter entirely (§04), so the controller
  * is inert there by construction — the liquid lens carries the interaction
  * motion instead.
  */
@@ -138,7 +138,7 @@ export function createWarpController(options: WarpControllerOptions): WarpContro
 
   return {
     setTarget(scale: number): void {
-      // Idle mode (§24.6/§24.8): the static frame stands — no private filter,
+      // Idle mode (§04/§04): the static frame stands — no private filter,
       // no loop. Reduced-motion's "freeze both tracks" lands here.
       if (mode === "idle") return
       target = scale

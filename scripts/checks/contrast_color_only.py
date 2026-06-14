@@ -1,4 +1,4 @@
-"""contrast_color_only.py — ADR-0021 enforcement (LQ-534).
+"""contrast_color_only.py — ADR-0019 enforcement (LQ-534).
 
 Accessibility is colour-only: a rule scoped to an increased-contrast signal
 may remap colour tokens and nothing else. It must never touch the glass engine
@@ -12,7 +12,7 @@ Contrast scopes detected:
 
 ``forced-colors: active`` and ``@supports not (backdrop-filter…)`` are
 deliberately NOT scopes: those are mandatory OS / engine-support fallbacks that
-legitimately replace the surface (ADR-0012/0021), not the "increase contrast"
+legitimately replace the surface (ADR-0010/0021), not the "increase contrast"
 path. ``prefers-reduced-motion`` is a motion concern, also out of scope.
 """
 
@@ -27,7 +27,7 @@ FILE_GLOBS = (
     "apps/playground/src/**/*.css",
 )
 
-# Engine declarations forbidden inside a contrast scope (ADR-0021, directive 5).
+# Engine declarations forbidden inside a contrast scope (ADR-0019, directive 5).
 FORBIDDEN_PROP_RE = re.compile(
     r"(?<![-\w])("
     r"-webkit-backdrop-filter|backdrop-filter|filter|"
@@ -105,7 +105,7 @@ class ContrastColorOnly(Checker):
                         severity="error",
                         message=(
                             f'Engine declaration "{prop}" inside a {scope} — '
-                            f"accessibility is colour-only (ADR-0021); it must "
+                            f"accessibility is colour-only (ADR-0019); it must "
                             f"never alter the glass engine"
                         ),
                         file=fpath,

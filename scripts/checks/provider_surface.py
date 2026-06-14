@@ -1,6 +1,6 @@
-"""LQ-519 · checker: provider_surface.py (ADR-0013)
+"""LQ-519 · checker: provider_surface.py (ADR-0011)
 
-The public provider surface is exactly three components (§24.4, D7):
+The public provider surface is exactly three components (§06, D7):
 ``<Theme>`` (scheme) · ``<Material>`` (glass default + filter-host mount) ·
 ``<Backdrop>`` (volatility/perf scope). The era-one ``GlassRoot`` and the
 §05 ``PlatformProvider`` are removed. Ban both identifiers in package
@@ -19,7 +19,7 @@ TEXT_EXTS = (".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".css")
 
 BANNED: tuple[tuple[str, str], ...] = (
     ("GlassRoot", "renamed to <Material> — the provider surface is Theme/Material/Backdrop"),
-    ("PlatformProvider", "the platform-switch provider is removed (ADR-0016)"),
+    ("PlatformProvider", "the platform-switch provider is removed (ADR-0014)"),
 )
 
 
@@ -61,7 +61,7 @@ class ProviderSurface(Checker):
                     if needle in line:
                         report.add(
                             self.name,
-                            f'"{needle}" is banned — {why} (D7, ADR-0013).',
+                            f'"{needle}" is banned — {why} (D7, ADR-0011).',
                             file=posix,
                             line=lineno,
                             severity="error",

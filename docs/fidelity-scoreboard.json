@@ -305,7 +305,7 @@
         "l4Cinematic": {
           "chrome": 9,
           "webkit": 9,
-          "note": "Not a token knob \u2014 a harness measurement fix. The L4 photo source was a gradient stand-in (iridescent, misrepresented the cinematic path over a photo). Now the shader refracts the REAL decoded /background.jpg, cover-fit to match the DOM PhotoBackground. Re-graded ios/macos photo l4on in BOTH projects: regular + ultrathick panes lens the real room scene (pillows/rug/wood) with correct rim bow, squircle corner bend and tier-correct frost; Chrome and Safari identical. The artifact that capped this at 8 is gone -> honest 9. TDD: coverRect unit-tested (RED->GREEN) before wiring; canvas/GL glue stays e2e-covered (ADR-0010)."
+          "note": "Not a token knob \u2014 a harness measurement fix. The L4 photo source was a gradient stand-in (iridescent, misrepresented the cinematic path over a photo). Now the shader refracts the REAL decoded /background.jpg, cover-fit to match the DOM PhotoBackground. Re-graded ios/macos photo l4on in BOTH projects: regular + ultrathick panes lens the real room scene (pillows/rug/wood) with correct rim bow, squircle corner bend and tier-correct frost; Chrome and Safari identical. The artifact that capped this at 8 is gone -> honest 9. TDD: coverRect unit-tested (RED->GREEN) before wiring; canvas/GL glue stays e2e-covered (historical L4 grading; the WebGL/L4 path was since removed — the engine is CSS/SVG only, ADR-0009)."
         }
       },
       "decision": "KEEP. l4Cinematic 8 -> 9 (both browsers). Removed the gradient-stand-in limitation from cappedByMethod; this was the toCloseTheGap item (1)."

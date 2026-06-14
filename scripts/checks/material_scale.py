@@ -1,8 +1,8 @@
-"""LQ-518 · checker: material_scale.py (ADR-0012)
+"""LQ-518 · checker: material_scale.py (ADR-0010)
 
-The material scale is ``frosted · regular · clear`` (§24 D6). The era-one
+The material scale is ``frosted · regular · clear`` (§04 D6). The era-one
 ``interactive`` value is removed: its only delta was live pointer specular,
-now a cross-cutting surface-light behaviour (§24.10), and ``frosted`` takes
+now a cross-cutting surface-light behaviour (§04), and ``frosted`` takes
 its slot as the accessible tier. Ban the *quoted* ``interactive`` enum value
 in engine source so the old scale cannot creep back into the
 ``data-glass-material`` cascade, the token codegen, or the ``GlassMaterial``
@@ -64,7 +64,7 @@ class MaterialScale(Checker):
                     report.add(
                         self.name,
                         'the "interactive" material is removed — the scale is '
-                        "frosted · regular · clear (D6, ADR-0012).",
+                        "frosted · regular · clear (D6, ADR-0010).",
                         file=posix,
                         line=lineno,
                         severity="error",

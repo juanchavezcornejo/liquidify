@@ -1,4 +1,4 @@
-"""providers_wrap_stories.py — directive 2 / ADR-0013 enforcement (LQ-534).
+"""providers_wrap_stories.py — directive 2 / ADR-0011 enforcement (LQ-534).
 
 Every Storybook story must be wrapped by the engine providers (Theme · Material ·
 Backdrop · IncreaseContrast) so each demo is theme-correct and renders the real
@@ -46,7 +46,7 @@ class ProvidersWrapStories(Checker):
                         severity="error",
                         message=f"Storybook preview must register `{PROVIDER_DECORATOR}` in its "
                         "`decorators` array so every story is wrapped by Theme/Material/Backdrop/"
-                        "IncreaseContrast (directive 2, ADR-0013). Without it stories lose their "
+                        "IncreaseContrast (directive 2, ADR-0011). Without it stories lose their "
                         "<Theme> scope and dark mode breaks catalog-wide.",
                         file=fpath,
                         line=1,

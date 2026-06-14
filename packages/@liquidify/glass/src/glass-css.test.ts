@@ -111,7 +111,7 @@ describe("glass.css ⇄ layer builder binding (ADR-0004)", () => {
     // <IncreaseContrast level="on"> stamps data-glass-contrast="on"; the cascade
     // remaps the colour tokens to their -ic siblings and touches NOTHING on the
     // engine (no backdrop-filter/filter/blur/url/box-shadow). The material, blur
-    // and refraction warp are identical to the default path (ADR-0021).
+    // and refraction warp are identical to the default path (ADR-0019).
     const block = css.match(/\[data-glass-contrast="on"\]\s*\{[\s\S]*?\n\}/)?.[0] ?? ""
     expect(block, "forced-contrast block not found").not.toBe("")
     expect(block).toContain("--lq-color-accent: var(--lq-color-accent-ic)")

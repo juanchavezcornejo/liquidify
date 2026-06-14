@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Codegen — shadow tokens (LQ-517 · iOS-only per ADR-0016).
+ * Codegen — shadow tokens (LQ-517 · iOS-only per ADR-0014).
  *
  * Reads the canonical iOS JSON source at
  *   packages/@liquidify/tokens/src/raw/ios/shadow.json
@@ -10,7 +10,7 @@
  *     — a single `:root` block carrying the iOS shadow tokens (glass-edge rim,
  *       ambient elevation, inset rim, level shadows) for the lab.
  *
- * v1 is a single variant (ADR-0016): the macOS / iPadOS `shadow.json` files
+ * v1 is a single variant (ADR-0014): the macOS / iPadOS `shadow.json` files
  * remain on disk as archived source but are no longer read. The engine + material
  * generated CSS are likewise iOS-only (material-tokens.mjs / glass-engine.mjs).
  *
@@ -27,7 +27,7 @@ import { fileURLToPath } from 'node:url';
 import { biomeFormat, writeIfChanged } from '../lib/codegen-utils.mjs';
 
 const REPO_ROOT = resolve(fileURLToPath(import.meta.url), '..', '..', '..');
-// iOS only (ADR-0016). macOS/iPadOS shadow.json remain on disk as archived
+// iOS only (ADR-0014). macOS/iPadOS shadow.json remain on disk as archived
 // source but are no longer read.
 const PLATFORMS = /** @type {const} */ (['ios']);
 

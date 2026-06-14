@@ -1,17 +1,55 @@
-§04 ADR-0003 
+§04 ADR-0003 ADR-0009 
 ## Glass engine · architecture and unit policy.
-The three-layer CSS/SVG renderer that defines Liquid Glass on the web (era two drops L4 · §24.3), with the CSS unit policy and the token allow-list locked under ADR-0003. The unit policy is not a stylistic preference — it determines whether the library honours browser zoom and Dynamic Type at all. 
+The three-layer CSS/SVG renderer that defines Liquid Glass on the web, with the CSS unit policy and the token allow-list locked under ADR-0003. The unit policy is not a stylistic preference — it determines whether the library honours browser zoom and Dynamic Type at all. 
 
-> ⚠ Superseded in part by §24 (era two) — The four-layer model below is the **era-one** engine. §24 removes **L4** and every notion of capturing the backdrop: the era-two engine is **CSS/SVG-only** — three layers (refraction · blur/saturate · tint & specular), no DOM-to-texture, no WebGL, no snapshot (D1/D2). L1–L3 below still describe the live engine; **L4 is dropped**. Locked by §22 via **ADR-0011** (css-svg-no-capture · new) and **ADR-0006** (amended); **ADR-0010** (WebGL coverage carve-out) is **retired**. The revised layer model and the per-browser warp trade live in §24.3.
-
-### The three layers 
-The renderer composites three CSS/SVG layers per glass surface, all SSR-safe, producing the material in real HTML. This section is the canonical statement of layer responsibilities, contrast floor, and calibration, plus the unit policy below. There is no fourth layer — the WebGL DOM-to-texture pass is dropped (§24 D2 · ADR-0011); the revised model and the per-browser warp trade live in §24.3. 
+### The three layers · CSS/SVG, no capture 
+The renderer composites three CSS/SVG layers per glass surface, all SSR-safe, producing the material in real HTML. The engine never captures the backdrop — no snapshot, no DOM-to-texture, no WebGL (ADR-0009). The only way to refract arbitrary live DOM with no capture is CSS `backdrop-filter`, which the browser re-samples every frame for free; WebGL cannot read that backdrop without capturing it, so it buys nothing and the engine collapses to a CSS/SVG floor. There is no fourth layer. 
 
 | # | Layer | Tech | SSR | Note |
 | --- | --- | --- | --- | --- |
-| L1 | Refraction | SVG <filter> · structured lens map → feDisplacementMap | yes | The warp. Animated in Chrome; `url()` no-ops in Safari/FF (§24.3). |
+| L1 | Refraction | SVG <filter> · structured lens map → feDisplacementMap | yes | The warp. Animated in Chrome; `url()` no-ops in Safari/FF. |
 | L2 | Blur & saturation | CSS backdrop-filter: blur() saturate() | yes | Material frost, token-driven. |
 | L3 | Tint, specular | CSS gradients, inset shadows, masked ::after ring | yes | Static edge-specular rim and corner light. |
+
+The backdrop is **live arbitrary DOM**, never captured. The shared SVG `<filter>` set is mounted once per document (auto-mounted by the first glass surface, or by `<Material>` if present, §06); surfaces reference it by id through `data-*` selectors and never inline a filter per surface.
+
+#### Per-browser truth (the explicit trade) 
+
+| Engine | Backdrop warp (L1) | Frost (L2) | Tint & specular (L3) |
+| --- | --- | --- | --- |
+| Chrome / Blink | animated SVG displacement = fluid warp | yes | yes |
+| Safari / Firefox | `url()` in `backdrop-filter` no-ops | yes | yes |
+
+Safari/FF deliver frost + the static specular rim but **no backdrop warp**. This is accepted, not a bug — recovering cross-browser warp would require capturing the backdrop and reintroducing WebGL.
+
+### Backdrop volatility · the performance model 
+`<Backdrop type>` (§06) declares **how volatile the backdrop is**; the engine derives the render strategy from that declaration (the dev decides — the engine never inspects what is behind the glass).
+
+| `type` | meaning | render mode |
+| --- | --- | --- |
+| `static` | backdrop will not change | paint once; no animation loop |
+| `low` | changes a little | redraw on lens/interaction change; throttled — **default** |
+| `high` | changes every frame (video / live content) | continuous loop |
+
+Three internal render modes follow from `type` × whether the lens is animating: **idle** (render once, then stop), **lens-only** (redraw, reuse the cached filter), **live** (redraw every frame).
+
+### Performance governor 
+`backdrop-filter` is among the most expensive CSS effects — cost scales with blurred area × radius, and stacked layers multiply it. Because glass is obligatory (ADR-0012), the mitigations are **mandatory**:
+
+- **Region budgeting** via `<Backdrop type>` — `static` runs no loop; `low` throttles.
+- **Auto-downgrade** when any hold: `prefers-reduced-motion`, `save-data`, low `navigator.deviceMemory`, or too many live glass surfaces in view. Downgrade path: animated → static → frosted → solid.
+- **One shared filter graph**; **capped blur radius**; **no stacked blur layers**; **`content-visibility`** on off-screen glass regions where layout allows.
+
+### Shapes 
+Surfaces are not only rounded rectangles. Common shapes — rounded-rect, pill, circle, squircle — are analytic via `border-radius` + `clip-path`, no extra cost. The SVG displacement map is **shape-parametric**: generated (CPU) from a signed-distance description of the shape and emitted as a data-URI, so the lens and specular taper to the real radius (`--lq-glass-corner-radius`, measured in `GlassPrimitive`). Arbitrary shapes (logos, glyphs) stay open via `clip-path` + a generated map from a rasterized mask/SDF; cost is paid only when used. Clip + frost + specular rim follow the shape everywhere; backdrop *warp* follows it only in Chrome. The `@liquidify/glass/src/shape/` module owns SDF→SVG-map generation — the SDF is a *generator input*, never a GPU shader.
+
+### Animation · the two fluid tracks 
+The "liquid" in Liquid Glass is motion, on exactly two tracks (both driven by `@liquidify/motion`'s spring + scheduler, ADR-0008):
+
+- **Backdrop warp (Chrome only).** Animated SVG displacement so straight lines behind the glass bow and flow; the browser re-samples the live backdrop each frame — no capture.
+- **Liquid lens (all browsers).** Interaction-driven spring morph on the glass surface (press / drag), via `useLiquidLens` — the flagship toggle / slider / segmented / dropdown behaviour.
+
+`prefers-reduced-motion` collapses both tracks to the static frame. The L3 tint / specular rim and the Chrome corner light are static, not motion.
 
 ### CSS units · the policy 
 Apple's HIG references `pt`. The web has no native `pt`. Naïve `1pt = 1.333px` conversion produces brittle numbers and silently defeats accessibility. `rem` scales with the user's root font size, honours browser zoom, and converts cleanly from HIG values (`13pt → 0.8125rem` at the 16px default). The policy commits to `rem` as the primary unit and forbids raw values in component source. 

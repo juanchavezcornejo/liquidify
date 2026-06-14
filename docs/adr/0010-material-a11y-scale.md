@@ -1,20 +1,16 @@
-# ADR-0012 — Material scale: frosted · regular · clear, with a11y fallbacks
+# ADR-0010 — Material scale: frosted · regular · clear, with a11y fallbacks
 
 - **Status:** Accepted
 - **Date:** 2026-06-11
 - **Supersedes:** the era-one `regular · interactive · clear` engine scale and the §06
   `regular · thick · chrome` scale.
-- **Superseded in part by:** [ADR-0021] (LQ-534) — the `prefers-contrast` /
-  `prefers-reduced-transparency` **material demotion** below is withdrawn:
-  accessibility is colour-only and never changes the material, blur, or warp.
-  The `forced-colors` and no-`backdrop-filter` solid floors remain in force.
-- **Relates to:** [LQ-511] · §24 D6
+- **Relates to:** [LQ-511] · §06 · [ADR-0019] (accessibility is colour-only)
 
 ## Context
 
-The single visual axis a consumer chooses is glass *clarity*. Era one shipped two different
-enumerations — `regular · interactive · clear` in the engine, `regular · thick · chrome` in §06 —
-neither graded for accessibility. `interactive` named an interaction effect, not a clarity level,
+The single visual axis a consumer chooses is glass *clarity*. The engine once shipped two
+different enumerations — `regular · interactive · clear` in the engine, `regular · thick · chrome`
+in §06 — neither graded for accessibility. `interactive` named an interaction effect, not a clarity level,
 so it folds into the graded scale below rather than surviving as a material. Because glass is
 obligatory (D3), the scale must carry the accessibility obligation rather than leaving it to each
 author.
@@ -37,16 +33,20 @@ opts in:
 
 | Condition | Effective material |
 | --- | --- |
-| ~~`prefers-reduced-transparency` / `prefers-contrast: more`~~ → demote to `frosted` | **withdrawn — see [ADR-0021]; a11y is colour-only** |
 | `forced-colors: active` | plain **solid** surface (system palette) |
 | no `backdrop-filter` support | plain **solid** surface |
 | `prefers-reduced-motion` | freeze any animation to the static frame |
+
+`prefers-contrast: more` and `prefers-reduced-transparency` never change the
+material: accessibility is colour-only and leaves blur, warp, and specular
+untouched ([ADR-0019]). Those preferences remap each colour token to its
+increased-contrast (`-ic`) sibling; the glass engine is never demoted.
 
 `solid` is the unnamed, irreducible accessible floor — **not** a `material` value — driven by the
 media queries in `glass.css`. Content always sits as real DOM above the material and meets WCAG AA
 via `--lq-color-contrast-floor`; translucent fills never drop below it.
 
-Enforced by `material_scale` (§24.14 P1, pre-commit): the material enum is `⊆ {frosted, regular,
+Enforced by `material_scale` (§17 P1, pre-commit): the material enum is `⊆ {frosted, regular,
 clear}` — `interactive` is banned in `data-glass-material` selectors, `material-tokens.generated.*`,
 and the `MaterialName` union.
 

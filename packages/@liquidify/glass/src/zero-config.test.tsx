@@ -4,12 +4,12 @@ import { ensureFilterHost, FILTER_HOST_SELECTOR } from "./filter-host"
 import { GlassPrimitive } from "./GlassPrimitive"
 
 /**
- * Zero-config contract (§24.4, D7): a bare glass surface — no provider at
+ * Zero-config contract (§06, D7): a bare glass surface — no provider at
  * all — renders correctly. The first surface auto-mounts the shared SVG
  * filter host; later surfaces (and a later `<Material>`) reuse it, so the
  * document never carries two filter graphs.
  */
-describe("zero-config auto-mount (§24.4)", () => {
+describe("zero-config auto-mount (§06)", () => {
   it("a bare surface auto-mounts the shared filter host exactly once", async () => {
     render(<GlassPrimitive>bare</GlassPrimitive>)
     await waitFor(() => {

@@ -77,8 +77,8 @@ class TestAllowedPaths:
         assert r.passed
 
     def test_outside_packages_ignored(self, tmp_path: Path) -> None:
-        f = "docs/s24-glass-component-library.md"
-        r = _run([f], tmp_path, {f: "WebGL is dropped (D2)\n"})
+        f = "docs/s04-glass-engine.md"
+        r = _run([f], tmp_path, {f: "WebGL is dropped\n"})
         assert r.passed
 
     def test_no_files_passes(self) -> None:

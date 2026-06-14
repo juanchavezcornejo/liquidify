@@ -4,7 +4,7 @@ import { createLiquidLens } from "./liquid-lens"
 import type { GovernorSignals } from "./perf-governor"
 
 /**
- * Liquid lens (§24.10, LQ-514 follow-up) — the shared morph driver behind the
+ * Liquid lens (§04, LQ-514 follow-up) — the shared morph driver behind the
  * flagship behaviours measured frame-by-frame from `videos/`:
  *
  * - `grab`/`release` springs `--lq-lens-progress` 0↔1 — the rest⇄lens morph
@@ -192,7 +192,7 @@ describe("createLiquidLens", () => {
     lens.moveTo(150)
     expect(xOf(el)).toBe(150)
     expect(pending()).toBe(0)
-    // Reduced motion freezes both tracks (§24.10): no warp filter mounts.
+    // Reduced motion freezes both tracks (§04): no warp filter mounts.
     expect(document.querySelector("filter[id^='lq-glass-warp-']")).toBeNull()
     lens.stop()
   })

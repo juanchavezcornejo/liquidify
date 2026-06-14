@@ -20,7 +20,7 @@ import { fileURLToPath } from 'node:url';
 import { biomeFormat, writeIfChanged } from '../lib/codegen-utils.mjs';
 
 const REPO_ROOT = resolve(fileURLToPath(import.meta.url), '..', '..', '..');
-// iOS only (ADR-0016). macOS/iPadOS material.json remain on disk as archived
+// iOS only (ADR-0014). macOS/iPadOS material.json remain on disk as archived
 // source but are no longer read; the engine renders a single iOS baseline.
 const PLATFORMS = /** @type {const} */ (['ios']);
 
@@ -144,13 +144,13 @@ function renderCss(data) {
   const blocks = [];
   blocks.push(HEADER_CSS);
 
-  // Base fallback: iOS regular (single variant, ADR-0016). `regular` is the
+  // Base fallback: iOS regular (single variant, ADR-0014). `regular` is the
   // canonical base material (the 7-tier thickness model collapsed to the 3
   // Apple base materials).
   const base = data['ios'].material['regular'];
   blocks.push(
     `:root {\n` +
-      `  /* iOS regular baseline (ADR-0016). */\n` +
+      `  /* iOS regular baseline (ADR-0014). */\n` +
       `  --lq-glass-material-blur: ${base.light.backdropBlur};\n` +
       `  --lq-glass-fill-0: ${lightDark(base.light.fills[0], base.dark.fills[0])};\n` +
       `}\n`,
@@ -166,7 +166,7 @@ function renderCss(data) {
     const darkFill1 = spec.dark.fills[1] ?? 'transparent';
     const fill1 = lightDark(lightFill1, darkFill1);
     // The per-surface `data-glass-material` stamp (ADR-0007) is the only
-    // selector — there is no platform scope (single iOS variant, ADR-0016).
+    // selector — there is no platform scope (single iOS variant, ADR-0014).
     // The base :root above is the fallback; this surface block overrides it
     // (equal specificity, emitted later wins).
     const selector = `[data-glass-material="${tier}"]`;
@@ -190,13 +190,13 @@ function renderCss(data) {
     }
   }
 
-  // No a11y material demotion (ADR-0021, supersedes ADR-0012 §a11y): neither
+  // No a11y material demotion (ADR-0019, supersedes ADR-0010 §a11y): neither
   // `prefers-reduced-transparency: reduce` nor `prefers-contrast: more` may
   // change the material tier, blur, or fill. Accessibility is colour-only — the
   // increased-contrast (-ic) token remap lives in glass.css and never touches
   // these engine custom properties.
 
-  // iOS vibrant palette at :root (single variant, ADR-0016).
+  // iOS vibrant palette at :root (single variant, ADR-0014).
   const { vibrant } = data['ios'];
   if (vibrant) {
     const { fills, labels } = vibrant;
