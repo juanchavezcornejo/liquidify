@@ -23,12 +23,10 @@ type Story = StoryObj<typeof meta>
 
 export const Default: Story = {
   render: (args) => (
-    <div
-      style={{
-        fontFamily: "system-ui, -apple-system, BlinkMacSystemFont, sans-serif",
-        padding: 8,
-      }}
-    >
+    // No wrapper styling: the story renders the Button 1:1 with the engine, so
+    // the label inherits --lq-font-family-sans (not a story-local system font),
+    // and layout comes only from the sanctioned StorySection primitive.
+    <>
       <StorySection title="Styles">
         {(["primary", "secondary", "tinted", "destructive", "plain"] as const).map((variant) => (
           <Button key={variant} {...args} variant={variant}>
@@ -53,6 +51,6 @@ export const Default: Story = {
           Loading
         </Button>
       </StorySection>
-    </div>
+    </>
   ),
 }
