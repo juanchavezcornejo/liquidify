@@ -13,10 +13,54 @@
  * before and after pressing ArrowRight — dropping the keyboard `commit` leaves
  * aria-valuenow unchanged and the test goes red.
  */
-import { expect, test } from "@playwright/test"
+import { expect, type Locator, test } from "@playwright/test"
 import { runAxeWithHigPolicy } from "../../test-utils/axe"
 
 const STORY = "/iframe.html?id=controls-slider--default&viewMode=story"
+
+// Equal thumb↔track padding (ADR-0026): the rest end-gap is the same
+// --lq-slider-pad as the top/bottom gap. Compared within a subpixel tolerance.
+const PAD_TOLERANCE = 1.5
+
+interface Box {
+  x: number
+  y: number
+  width: number
+  height: number
+}
+
+async function box(locator: Locator): Promise<Box> {
+  const b = await locator.boundingBox()
+  if (b === null) throw new Error("element has no bounding box")
+  return b
+}
+
+// The thumb blooms into the magnifier and springs to a new value (WAAPI
+// animations, not CSS transitions reduced-motion cancels), so poll until the box
+// has been at rest for several consecutive frames before measuring the gaps — a
+// single near-stationary frame at a spring inflection is not "settled".
+async function restingBox(locator: Locator): Promise<Box> {
+  let prev = await box(locator)
+  let stable = 0
+  for (let i = 0; i < 60; i++) {
+    await locator.page().waitForTimeout(50)
+    const next = await box(locator)
+    const moved =
+      Math.abs(next.x - prev.x) +
+      Math.abs(next.y - prev.y) +
+      Math.abs(next.width - prev.width) +
+      Math.abs(next.height - prev.height)
+    stable = moved < 0.25 ? stable + 1 : 0
+    prev = next
+    if (stable >= 4) return next
+  }
+  return prev
+}
+
+const topGap = (track: Box, moving: Box) => moving.y - track.y
+const bottomGap = (track: Box, moving: Box) => track.y + track.height - (moving.y + moving.height)
+const leftGap = (track: Box, moving: Box) => moving.x - track.x
+const rightGap = (track: Box, moving: Box) => track.x + track.width - (moving.x + moving.width)
 
 const VIEWPORTS = [
   { name: "sm", width: 640, height: 480 },
@@ -62,6 +106,35 @@ test.describe("Slider", () => {
     await page.goto(STORY)
     const blocking = await runAxeWithHigPolicy(page, "slider")
     expect(blocking).toEqual([])
+  })
+
+  // ADR-0026 — the thumb↔track gap is the one --lq-slider-pad on BOTH axes, so
+  // top == bottom and the resting END-gap == the top gap, before AND after a
+  // value change. The track is .lq-slider-track (the measurement basis); the
+  // moving element is .lq-slider-thumb.
+  test("thumb inset is symmetric at rest and after a value change", { tag: "@geometry" }, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await page.goto(STORY)
+    const slider = page.getByRole("slider", { name: "Minimum" })
+    const track = slider.locator(".lq-slider-track")
+    const thumb = slider.locator(".lq-slider-thumb")
+
+    // Initial render: value 0 ⇒ the thumb is clamped to the LEFT end.
+    const track0 = await box(track)
+    const thumb0 = await restingBox(thumb)
+    const top0 = topGap(track0, thumb0)
+    expect(Math.abs(top0 - bottomGap(track0, thumb0))).toBeLessThanOrEqual(PAD_TOLERANCE)
+    expect(Math.abs(leftGap(track0, thumb0) - top0)).toBeLessThanOrEqual(PAD_TOLERANCE)
+
+    // State change: End jumps to value 1 ⇒ the thumb clamps to the RIGHT end.
+    await slider.focus()
+    await page.keyboard.press("End")
+    await expect(slider).toHaveAttribute("aria-valuenow", "1")
+    const track1 = await box(track)
+    const thumb1 = await restingBox(thumb)
+    const top1 = topGap(track1, thumb1)
+    expect(Math.abs(top1 - bottomGap(track1, thumb1))).toBeLessThanOrEqual(PAD_TOLERANCE)
+    expect(Math.abs(rightGap(track1, thumb1) - top1)).toBeLessThanOrEqual(PAD_TOLERANCE)
   })
 
   for (const vp of VIEWPORTS) {
