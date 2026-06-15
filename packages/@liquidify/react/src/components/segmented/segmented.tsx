@@ -174,8 +174,9 @@ const SELECT_GLIDE_DELAY_MS = 90
  * travel — rather than releasing the instant the glide is fired — is what makes
  * the moving indicator read as the big, near-transparent glass lens with the
  * bright chromatic edge in the reference (the owner's "biggest improvement"). It
- * brackets the position spring (stiffness 260 / damping 26 ≈ 420–480 ms travel)
- * plus the {@link SELECT_GLIDE_DELAY_MS} pre-roll, with a little margin so the
+ * brackets the position spring (stiffness 420 / damping 26 ≈ 280–340 ms travel,
+ * matching Toggle's thumb glide) plus the {@link SELECT_GLIDE_DELAY_MS} pre-roll,
+ * with a little margin so the
  * lens is still fully open as the pill crosses the middle of the track.
  */
 const SELECT_GLIDE_HOLD_MS = 360
@@ -266,8 +267,8 @@ export const Segmented = ({
   // magnification feel as the Toggle / Slider thumb. The `progressParams` mirror
   // Toggle's bloom spring (stiffness 500 / damping 30 / mass 1) so the rest→lens
   // grow reads identical; the box ratio (rest → 48×40-from-34×24 lens) is carried
-  // in CSS via the --lq-segmented-{rest,lens}-* tokens. The glide spring is the
-  // captured-reference travel (stiffness 260 / damping 26 / mass 1 ≈ 450–500ms,
+  // in CSS via the --lq-segmented-{rest,lens}-* tokens. The glide spring matches
+  // Toggle's thumb travel (stiffness 420 / damping 26 / mass 1 ≈ 280–340ms,
   // slight overshoot, no bounce). stretchMax 1.8 elongates along travel; stretchRef
   // is lowered to 900 (from the 1400 that under-read) so the actual glide velocity
   // reaches a visible stretch rather than barely leaving 1.0. travelBoostRef 520
@@ -281,7 +282,7 @@ export const Segmented = ({
     stretchRef: 900,
     travelBoostRef: 520,
     progressParams: { stiffness: 500, damping: 30, mass: 1 },
-    positionParams: { stiffness: 260, damping: 26, mass: 1 },
+    positionParams: { stiffness: 420, damping: 26, mass: 1 },
   })
 
   // The track is the glass surface (clear material so the glass pill reads

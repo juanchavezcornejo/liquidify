@@ -530,8 +530,9 @@
 /* verbatim, so the two knobs are pixel-identical at rest and at full lens.  */
 /*                                                                          */
 /* Clamp (rest vs glassy, #6): at rest the thumb centre is clamped INSIDE    */
-/* the track (inset by half the pill width); while glassy the clamp relaxes  */
-/* and the magnifier may OVERHANG the bar end — a pure-CSS interpolation off  */
+/* the track (inset by half the pill width PLUS --lq-slider-pad, so the rest  */
+/* end-gap equals the top/bottom gap); while glassy the clamp relaxes and the */
+/* magnifier may OVERHANG the bar end — a pure-CSS interpolation off          */
 /* --lq-lens-progress between the rest-clamped X and the raw --lq-lens-x.    */
 /*                                                                          */
 /* Three variants via [data-variant]: plain (full-width), stepped (snap is   */
@@ -548,23 +549,46 @@
    * `var(--lq-slider-*, <token>)` fallbacks are static-analysis safety nets the
    * token checker reads — they never resolve at runtime.
    *
-   * The thumb reuses TOGGLE's exact pill + magnifier geometry: thumb-w/h are
-   * Toggle's --lq-toggle-thumb-w/h and lens-w/h are Toggle's --lq-toggle-lens-w/h
-   * (Toggle thumb-h = track-h − 2·pad = (space-24+space-4) − 2·space-2), so the
-   * two controls' knobs are identical at rest and at full lens. The track is a
-   * ~220pt rail at the 44pt hit height; --lq-slider-rail-h is the rail/fill
-   * thickness.
+   * The thumb reuses TOGGLE's exact pill + magnifier geometry: thumb-w is
+   * Toggle's --lq-toggle-thumb-w, thumb-h is `track-h − 2·pad` (the same
+   * derivation as Toggle's thumb-h, here against the 44pt hit-height track and
+   * the slider pad below ⇒ a 34×24 rest pill), and lens-w/h are Toggle's
+   * --lq-toggle-lens-w/h, so the two controls' knobs are identical at rest and
+   * at full lens. The track is a ~220pt rail at the 44pt hit height;
+   * --lq-slider-rail-h is the rail/fill thickness.
    */
   --lq-slider-track-w: calc(var(--lq-space-64) * 3 + var(--lq-space-24));
   --lq-slider-track-h: var(--lq-hit-target-touch);
   --lq-slider-rail-h: calc(var(--lq-space-4) + var(--lq-space-2));
   --lq-slider-thumb-w: calc(var(--lq-space-32) + var(--lq-space-2));
-  --lq-slider-thumb-h: calc(var(--lq-space-24) + var(--lq-space-4) - 2 * var(--lq-space-2));
+  /*
+   * Pad — ONE token both axes derive from (the --lq-<comp>-pad convention C,
+   * shared with Toggle's --lq-toggle-pad and Segmented's --lq-segmented-pad).
+   * It is the gap between the resting thumb and the track edge, held EQUAL on
+   * the vertical (top/bottom) and horizontal (rest end-gap) axes:
+   *   • vertical:   thumb-h = track-h − 2·pad  ⇒  top/bottom gap = pad
+   *   • horizontal: clamp-rest = thumb-w/2 + pad  ⇒  rest end-gap = pad
+   * Before this, the horizontal inset (thumb-w/2) and the vertical inset
+   * ((track-h − thumb-h)/2) came from different sources and diverged; deriving
+   * both from one pad keeps the end-gap == the top/bottom gap across states.
+   * ~10px (space-8 + space-2) preserves the 34×24 Toggle-matched rest pill.
+   */
+  --lq-slider-pad: calc(var(--lq-space-8) + var(--lq-space-2));
+  --lq-slider-thumb-h: calc(
+    var(--lq-slider-track-h, var(--lq-hit-target-touch)) -
+    2 *
+    var(--lq-slider-pad, var(--lq-space-8))
+  );
   --lq-slider-lens-w: var(--lq-space-48);
   --lq-slider-lens-h: var(--lq-space-40);
-  /* Rest inset = half the pill width: the thumb centre cannot come closer than
-     this to either end, so the full pill stays inside the track at rest. */
-  --lq-slider-clamp-rest: calc(var(--lq-slider-thumb-w, var(--lq-space-32)) / 2);
+  /* Rest inset = half the pill width PLUS the pad: the thumb centre cannot come
+     closer than this to either end, so the full pill stays inside the track at
+     rest with the SAME end-gap (pad) as the top/bottom gap. */
+  --lq-slider-clamp-rest: calc(
+    var(--lq-slider-thumb-w, var(--lq-space-32)) /
+    2 +
+    var(--lq-slider-pad, var(--lq-space-8))
+  );
   /* Gap between a bounds glyph and the shortened track. */
   --lq-slider-bounds-gap: var(--lq-space-8);
 
@@ -909,17 +933,19 @@
 /* --lq-lens-stretch), written by the engine.                               */
 /*                                                                          */
 /* Sizes (owner change): all FIVE — mini · small · regular · large ·        */
-/* xlarge — keyed by [data-size]. Only the BOX scales (--lq-segmented-track- */
-/* h / -pad / -inset); the label font-size --lq-segmented-label-size is a    */
-/* SINGLE constant token NOT keyed by [data-size]. The pill width is keyed   */
-/* by [data-count].                                                          */
+/* xlarge — keyed by [data-size]. Only the track HEIGHT scales; the pad      */
+/* (--lq-segmented-pad) is ONE constant token on both axes at every size, so */
+/* the inset stays equal on all four sides (a consistent horizontal pill).   */
+/* The label font-size --lq-segmented-label-size is likewise a SINGLE        */
+/* constant token NOT keyed by [data-size]. The pill width is keyed by       */
+/* [data-count].                                                             */
 /*                                                                          */
 /* Token-driven geometry (regular = the iOS standard control):              */
 /*   --lq-segmented-track-h        track height (scales by [data-size])      */
-/*   --lq-segmented-inset          pill inset from the track edge (scales)   */
+/*   --lq-segmented-pad            ONE inset token, both axes, all sizes     */
 /*   --lq-segmented-label-size     label font-size (CONSTANT, not by size)   */
-/*   --lq-segmented-rest-{w,h}     resting indicator box (magnifier rest)    */
-/*   --lq-segmented-lens-{w,h}     grown magnifier box (Toggle's lens ratio) */
+/*   --lq-segmented-rest-{w,h}     resting box; rest-w tracks rest-h (~1.4:1) */
+/*   --lq-segmented-lens-{w,h}     grown magnifier (constant multiple of rest)*/
 /* ======================================================================== */
 
 /* --- specificity (0,1,0): base --- */
@@ -935,7 +961,17 @@
    * the rail.
    */
   --lq-segmented-track-h: calc(var(--lq-space-24) + var(--lq-space-8));
-  --lq-segmented-inset: var(--lq-space-2);
+  /*
+   * Pill inset — ONE pad token applied on BOTH axes at EVERY size (the
+   * --lq-<comp>-pad convention C, shared with Toggle's --lq-toggle-pad and
+   * Slider's --lq-slider-pad). The vertical gap is `track-h − 2·pad` (rest-h
+   * below); the horizontal column inset and the indicator `left` both read the
+   * SAME pad, so the resting pill sits in a uniform ring with EQUAL inset on
+   * all four sides at every size — a consistent horizontal pill mini→xlarge,
+   * matching the reference. [data-size] scales only `track-h`, never the pad,
+   * so larger boxes keep the same tight even ring rather than a roomier one.
+   */
+  --lq-segmented-pad: var(--lq-space-2);
 
   /*
    * Label font-size — a SINGLE CONSTANT token NOT keyed by [data-size] (the
@@ -963,28 +999,29 @@
   --lq-segmented-indicator-alpha: 78%;
 
   /*
-   * Magnifier geometry (match Toggle / Slider): the resting indicator box and
-   * the grown magnifier mirror Toggle's --lq-toggle-{thumb,lens}-* so the pill
-   * blooms by the SAME 48×40-from-34×24 ratio. rest-w/h are Toggle's thumb-w/h
-   * (34×24); lens-w/h are Toggle's lens-w/h (48×40). The HEIGHT interpolates
-   * fully between rest-h and lens-h off --lq-lens-progress (vertical bloom past
-   * the rim, exactly like the thumb); the WIDTH adds the same (lens-w − rest-w)
-   * bloom DELTA on top of the per-segment column width ([data-count] below), so
-   * the resting pill seats inside its column and the magnifier swells wider as
-   * it lifts.
+   * Magnifier geometry — the resting reference box and the grown magnifier, both
+   * DERIVED from the box so they track [data-size] instead of being hardcoded.
+   * rest-h is the track height less the pad on both edges (`track-h − 2·pad`,
+   * the vertical gap); rest-w TRACKS rest-h at a constant ~1.4:1 so the
+   * reference pill stays a horizontal pill at EVERY size (the old hardcoded
+   * 34pt never tracked height, so at large/xlarge the box read tall/narrow).
+   * The lens box is a constant multiple of the rest box (×1.4 wide, ×1.5 tall),
+   * so the magnifier blooms by the SAME subtle, symmetric proportion at every
+   * size rather than a fixed px that over-blooms small boxes and barely blooms
+   * large ones. The HEIGHT interpolates fully between rest-h and lens-h off
+   * --lq-lens-progress (vertical bloom past the rim, like the thumb); the WIDTH
+   * adds the (lens-w − rest-w) bloom DELTA on top of the per-segment column
+   * width ([data-count] below), re-centred so the bloom grows symmetrically
+   * about the segment centre (see the indicator transform).
    */
-  --lq-segmented-rest-w: calc(var(--lq-space-32) + var(--lq-space-2));
   --lq-segmented-rest-h: calc(
     var(--lq-segmented-track-h, var(--lq-space-32)) -
     2 *
-    var(--lq-segmented-inset, var(--lq-space-2))
+    var(--lq-segmented-pad, var(--lq-space-2))
   );
-  /* Lens box (full bloom) — tuned UP from 48×40 to a more dramatic 56×48 so the
-     magnifier swells visibly past the track rim mid-glide, matching the reference
-     where the moving lens reads markedly bigger than the resting pill (the rest
-     pill is ~28pt tall at regular, so 48pt is ~1.7× — the captured proportion). */
-  --lq-segmented-lens-w: var(--lq-space-56);
-  --lq-segmented-lens-h: var(--lq-space-48);
+  --lq-segmented-rest-w: calc(var(--lq-segmented-rest-h, var(--lq-space-24)) * 1.4);
+  --lq-segmented-lens-w: calc(var(--lq-segmented-rest-w, var(--lq-space-32)) * 1.4);
+  --lq-segmented-lens-h: calc(var(--lq-segmented-rest-h, var(--lq-space-24)) * 1.5);
 
   position: relative;
   display: grid;
@@ -1030,15 +1067,19 @@
 .lq-segmented-indicator {
   position: absolute;
   top: 50%;
-  left: var(--lq-segmented-inset, var(--lq-space-2));
+  left: var(--lq-segmented-pad, var(--lq-space-2));
   /* Width = the per-segment column width (--lq-segmented-col-w, set per
      [data-count] below) PLUS the same (lens-w − rest-w) bloom delta the thumb
      grows by, scaled by --lq-lens-progress: the resting pill seats inside its
-     column, the magnifier swells wider as it lifts. */
-  width: calc(
-    var(--lq-segmented-col-w, calc(100% / 3 - 2 * var(--lq-segmented-inset, var(--lq-space-2)))) +
+     column, the magnifier swells wider as it lifts. The bloom delta is hoisted
+     into its own custom prop so the centring transform below can read it. */
+  --lq-segmented-bloom-w: calc(
     (var(--lq-segmented-lens-w, var(--lq-space-48)) - var(--lq-segmented-rest-w, var(--lq-space-32))) *
     var(--lq-lens-progress, 0)
+  );
+  width: calc(
+    var(--lq-segmented-col-w, calc(100% / 3 - 2 * var(--lq-segmented-pad, var(--lq-space-2)))) +
+    var(--lq-segmented-bloom-w)
   );
   height: calc(
     var(--lq-segmented-rest-h, var(--lq-space-24)) +
@@ -1049,8 +1090,15 @@
   /* Travel rides transform (compositor), not layout: translateX off --lq-lens-x,
      re-centred vertically (translateY -50% so the grown magnifier stays centred
      on the rail), and scaleX is the velocity-coupled stretch the engine writes
-     mid-glide. */
-  transform: translate(var(--lq-lens-x, 0px), -50%) scaleX(var(--lq-lens-stretch, 1));
+     mid-glide.
+
+     Pivot fix: the box is left-anchored (left: pad) and the width grows RIGHTWARD
+     by --lq-segmented-bloom-w, so a bare translateX would let the lens drift right
+     as it blooms. Subtracting HALF the bloom width-delta from the X translate
+     re-centres the bloom on the segment centre — the magnifier grows symmetrically
+     around the text/icon at all progress values. */
+  transform: translate(calc(var(--lq-lens-x, 0px) - var(--lq-segmented-bloom-w) / 2), -50%)
+    scaleX(var(--lq-lens-stretch, 1));
   pointer-events: none;
 }
 
@@ -1186,31 +1234,31 @@
    the spec ships 2 / 3 / 5 and the rest round out the small-N range so the
    control never re-encodes px in JS. */
 .lq-segmented[data-count="2"] .lq-segmented-indicator {
-  --lq-segmented-col-w: calc(100% / 2 - 2 * var(--lq-segmented-inset, var(--lq-space-2)));
+  --lq-segmented-col-w: calc(100% / 2 - 2 * var(--lq-segmented-pad, var(--lq-space-2)));
 }
 
 .lq-segmented[data-count="3"] .lq-segmented-indicator {
-  --lq-segmented-col-w: calc(100% / 3 - 2 * var(--lq-segmented-inset, var(--lq-space-2)));
+  --lq-segmented-col-w: calc(100% / 3 - 2 * var(--lq-segmented-pad, var(--lq-space-2)));
 }
 
 .lq-segmented[data-count="4"] .lq-segmented-indicator {
-  --lq-segmented-col-w: calc(100% / 4 - 2 * var(--lq-segmented-inset, var(--lq-space-2)));
+  --lq-segmented-col-w: calc(100% / 4 - 2 * var(--lq-segmented-pad, var(--lq-space-2)));
 }
 
 .lq-segmented[data-count="5"] .lq-segmented-indicator {
-  --lq-segmented-col-w: calc(100% / 5 - 2 * var(--lq-segmented-inset, var(--lq-space-2)));
+  --lq-segmented-col-w: calc(100% / 5 - 2 * var(--lq-segmented-pad, var(--lq-space-2)));
 }
 
 .lq-segmented[data-count="6"] .lq-segmented-indicator {
-  --lq-segmented-col-w: calc(100% / 6 - 2 * var(--lq-segmented-inset, var(--lq-space-2)));
+  --lq-segmented-col-w: calc(100% / 6 - 2 * var(--lq-segmented-pad, var(--lq-space-2)));
 }
 
 .lq-segmented[data-count="7"] .lq-segmented-indicator {
-  --lq-segmented-col-w: calc(100% / 7 - 2 * var(--lq-segmented-inset, var(--lq-space-2)));
+  --lq-segmented-col-w: calc(100% / 7 - 2 * var(--lq-segmented-pad, var(--lq-space-2)));
 }
 
 .lq-segmented[data-count="8"] .lq-segmented-indicator {
-  --lq-segmented-col-w: calc(100% / 8 - 2 * var(--lq-segmented-inset, var(--lq-space-2)));
+  --lq-segmented-col-w: calc(100% / 8 - 2 * var(--lq-segmented-pad, var(--lq-space-2)));
 }
 
 /* Whole-control disabled: dim the track + every label, suppress interaction.
@@ -1221,14 +1269,18 @@
 }
 
 /* Sizes (owner change) — all FIVE: mini · small · regular · large · xlarge.
-   Each scales ONLY the box (track height + pill inset); the label font-size
-   (--lq-segmented-label-size on the base rule) is deliberately NOT touched here,
-   so the box grows mini→xlarge while the "A B C" text stays the same size on
-   every row (the reference). `regular` is the default declared on the base rule
-   above; the others step the track height up/down the --lq-space-* scale, with a
-   slightly wider inset on the larger boxes (the reference's roomier ring). */
+   Each scales ONLY the track HEIGHT; the pad (--lq-segmented-pad) is a SINGLE
+   token held constant across every size so the inset stays equal on all four
+   sides at every scale (the reference: a consistent horizontal pill, not a
+   roomier ring on the bigger boxes). rest-w/h and the lens box derive from
+   track-h + pad, so they track the box automatically — no per-size magnifier
+   tokens. The label font-size (--lq-segmented-label-size on the base rule) is
+   likewise NOT touched here, so the box grows mini→xlarge while the "A B C"
+   text stays the same size on every row. `regular` is the default declared on
+   the base rule above; the others step the track height up/down the
+   --lq-space-* scale. */
 .lq-segmented[data-size="mini"] {
-  /* Densest — toolbars. Shortest track, tightest inset. */
+  /* Densest — toolbars. Shortest track. */
   --lq-segmented-track-h: calc(var(--lq-space-16) + var(--lq-space-4));
 }
 
@@ -1238,15 +1290,13 @@
 }
 
 .lq-segmented[data-size="large"] {
-  /* Prominent placement — a taller box, more padding. */
+  /* Prominent placement — a taller box. */
   --lq-segmented-track-h: calc(var(--lq-space-40) + var(--lq-space-4));
-  --lq-segmented-inset: var(--lq-space-4);
 }
 
 .lq-segmented[data-size="xlarge"] {
-  /* Hero / settings group — the tallest box, the most padding. */
+  /* Hero / settings group — the tallest box. */
   --lq-segmented-track-h: var(--lq-space-56);
-  --lq-segmented-inset: var(--lq-space-4);
 }
 
 /* No tint axis (owner change): Segmented exposes no `tint`, writes no

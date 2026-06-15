@@ -1,4 +1,3 @@
-import { Theme } from "@liquidify/glass"
 import type { Meta, StoryObj } from "@storybook/react"
 import { Caption, Row, Stack, StorySection } from "../../story-kit"
 import { Segmented, type SegmentedItem } from "./segmented"
@@ -76,7 +75,8 @@ export const Default: Story = {
   render: () => (
     // No wrapper styling: the page renders Segmenteds 1:1 with the engine;
     // layout and prose come only from the sanctioned story-kit primitives
-    // (ADR-0020). Providers (<Theme>) wrap to flip light/dark scopes.
+    // (ADR-0020). Light/dark scopes come from Storybook's global Theme
+    // decorator (glassRootDecorator) — the page never nests its own <Theme>.
     <Stack>
       <StorySection title="States & Content">
         <Stack gap="var(--lq-space-8)">
@@ -87,25 +87,6 @@ export const Default: Story = {
           </Row>
         </Stack>
       </StorySection>
-
-      {/*
-        Dark scheme: the engine resolves light/dark via <Theme>, which owns
-        `color-scheme` for every `light-dark(...)` token — `emulateMedia` alone
-        can't flip it. Nesting <Theme type="dark"> overrides the global light
-        decorator (innermost wins) so the catalog shows both schemes 1:1,
-        matching the reference. No inline styling — provider wrapping only.
-      */}
-      <Theme type="dark">
-        <StorySection title="States & Content">
-          <Stack gap="var(--lq-space-8)">
-            <Caption>Dark scheme — rest and disabled.</Caption>
-            <Row gap="var(--lq-space-12)">
-              <Segmented aria-label="Dark rest" items={COUNT_3} defaultValue="week" />
-              <Segmented aria-label="Dark disabled" items={COUNT_3} defaultValue="week" disabled />
-            </Row>
-          </Stack>
-        </StorySection>
-      </Theme>
 
       {/* Counts (2 / 3 / 5) — titled with the sanctioned "Content" vocabulary
           (story_sections / STORY_SECTION_VOCAB); the caption carries the intent. */}
