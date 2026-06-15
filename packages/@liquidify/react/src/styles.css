@@ -1077,9 +1077,22 @@
     (var(--lq-segmented-lens-w, var(--lq-space-48)) - var(--lq-segmented-rest-w, var(--lq-space-32))) *
     var(--lq-lens-progress, 0)
   );
-  width: calc(
-    var(--lq-segmented-col-w, calc(100% / 3 - 2 * var(--lq-segmented-pad, var(--lq-space-2)))) +
-    var(--lq-segmented-bloom-w)
+  /* Resting width is the rest box (--lq-segmented-rest-w = rest-h × 1.4), NOT the
+     raw column width: rest-w tracks rest-h so the pill stays a consistent
+     horizontal pill (~1.4:1) at EVERY [data-size], where keying off the
+     content-driven column made the box go tall/narrow as track-h grew while the
+     single-char column stayed fixed. The (lens-w − rest-w) bloom delta still
+     swells it wider as the magnifier lifts. The pill is narrower than its column
+     (label min-width below holds the column ≥ rest-w + 2·pad), so margin-left
+     centres it: half the slack (col-w − rest-w) seats it with the SAME pad gap on
+     each horizontal end as the top/bottom gap — equal inset on all four sides. */
+  width: calc(var(--lq-segmented-rest-w, var(--lq-space-32)) + var(--lq-segmented-bloom-w));
+  margin-left: calc(
+    (
+      var(--lq-segmented-col-w, calc(100% / 3 - 2 * var(--lq-segmented-pad, var(--lq-space-2)))) -
+      var(--lq-segmented-rest-w, var(--lq-space-32))
+    ) /
+    2
   );
   height: calc(
     var(--lq-segmented-rest-h, var(--lq-space-24)) +
@@ -1156,6 +1169,13 @@
   place-items: center;
   box-sizing: border-box;
   padding: 0 var(--lq-space-12);
+  /* Each column is held to at least the resting pill plus a pad gap on each end
+     (rest-w + 2·pad), so the track WIDENS with [data-size] (rest-w tracks
+     rest-h) and the inset pill seats inside its column with equal horizontal and
+     vertical gaps. Single-char labels would otherwise let the column collapse to
+     the glyph width, so the pill could not stay a horizontal pill as track-h
+     grew. Wider labels still expand the column past this floor. */
+  min-width: calc(var(--lq-segmented-rest-w, var(--lq-space-32)) + 2 * var(--lq-segmented-pad, var(--lq-space-2)));
   /* CONSTANT label font-size — a single token NOT keyed by [data-size] (the
      owner rule): the box scales mini→xlarge but the label stays the same size. */
   font-size: var(--lq-segmented-label-size, var(--lq-font-size-callout));
