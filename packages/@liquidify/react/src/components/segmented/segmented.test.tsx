@@ -198,25 +198,21 @@ describe("Segmented — states", () => {
 })
 
 // ---------------------------------------------------------------------------
-// 4. Default tint is accent (systemBlue, HIG); tint prop drives data-tint
+// 4. No tint axis (owner change): Segmented exposes no `tint` and writes no
+//    data-tint — the indicator is always neutral glass (HIG).
 // ---------------------------------------------------------------------------
-describe("Segmented — tint", () => {
-  it("default tint is accent via data-tint (focus ring, not the neutral pill)", () => {
+describe("Segmented — no tint axis", () => {
+  it("writes no data-tint attribute (Segmented has no tint axis)", () => {
     render(labelled())
-    expect(screen.getByRole("radiogroup", NAME)).toHaveAttribute("data-tint", "accent")
+    expect(screen.getByRole("radiogroup", NAME)).not.toHaveAttribute("data-tint")
   })
-
-  const tints = ["blue", "green", "red", "orange", "purple"] as const
-  for (const tint of tints) {
-    it(`tint="${tint}" sets data-tint="${tint}"`, () => {
-      render(labelled({ tint }))
-      expect(screen.getByRole("radiogroup", NAME)).toHaveAttribute("data-tint", tint)
-    })
-  }
 })
 
 // ---------------------------------------------------------------------------
-// 5. Sizes (spec ## Sizes): small + regular; default regular
+// 5. Sizes (spec ## Sizes, owner change): all FIVE — mini · small · regular ·
+//    large · xlarge; default regular. Across the five sizes only the box scales
+//    while the label font-size is a SINGLE constant token (not keyed by
+//    data-size) — the component stamps data-size but never a per-size label hook.
 // ---------------------------------------------------------------------------
 describe("Segmented — size", () => {
   it("default size is regular via data-size", () => {
@@ -224,13 +220,28 @@ describe("Segmented — size", () => {
     expect(screen.getByRole("radiogroup", NAME)).toHaveAttribute("data-size", "regular")
   })
 
-  const sizes = ["small", "regular"] as const
+  const sizes = ["mini", "small", "regular", "large", "xlarge"] as const
   for (const size of sizes) {
     it(`size="${size}" sets data-size="${size}"`, () => {
       render(labelled({ size }))
       expect(screen.getByRole("radiogroup", NAME)).toHaveAttribute("data-size", size)
     })
   }
+
+  it("the box scales by data-size only — no per-size label hook is emitted", () => {
+    // The label font-size is a single constant CSS token
+    // (`--lq-segmented-label-size`, NOT keyed by data-size): the component
+    // conveys size purely through `data-size` on the root (the CSS scales the
+    // box off it), and never writes a per-size attribute or class onto the
+    // segment labels. Assert the labels carry no size-derived hook so the
+    // constant-label intent stays observable from the DOM contract.
+    const { container } = render(labelled({ size: "xlarge" }))
+    expect(screen.getByRole("radiogroup", NAME)).toHaveAttribute("data-size", "xlarge")
+    for (const label of container.querySelectorAll(".lq-segmented-label")) {
+      expect(label).not.toHaveAttribute("data-size")
+      expect(label.className).not.toContain("xlarge")
+    }
+  })
 })
 
 // ---------------------------------------------------------------------------
@@ -514,13 +525,16 @@ describe("Segmented — glass surface + className", () => {
     expect(pill).toHaveClass("lq-glass")
   })
 
-  it("lets an explicit perf prop override the Backdrop budget", () => {
+  it("fixes data-glass-perf to high under a Backdrop budget (perf is not a prop)", () => {
+    // Segmented exposes no `perf` (it dropped tint and never had material/perf):
+    // the track perf is the fixed engine detail "high", so the Backdrop budget
+    // does not lower it.
     render(
-      <Backdrop type="high">
-        <Segmented aria-label="View" items={ITEMS} perf="low" />
+      <Backdrop type="low">
+        <Segmented aria-label="View" items={ITEMS} />
       </Backdrop>,
     )
-    expect(screen.getByRole("radiogroup", NAME)).toHaveAttribute("data-glass-perf", "low")
+    expect(screen.getByRole("radiogroup", NAME)).toHaveAttribute("data-glass-perf", "high")
   })
 
   it("ignores the Material default (the track is fixed to clear)", () => {

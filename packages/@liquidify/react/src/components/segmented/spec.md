@@ -8,20 +8,24 @@ macOS 26. The web analogue of SwiftUI `Picker(…).pickerStyle(.segmented)` /
 ## Purpose
 
 A horizontal track of 2–N mutually-exclusive segments where exactly one is
-selected — the canonical glass segmented picker. The track reads as a neutral
-translucent grey rounded-rect; a glass "indicator" pill sits behind the
-selected segment and **glides** to a new segment when the selection changes.
-The signature behaviour is the liquid-lens indicator: on selection the opaque
-pill lifts off the track into a translucent, velocity-stretched glass form that
-elongates along the travel axis at peak slide speed (~1.8×), then settles
-opaque on the destination — the selection is read by indicator **position** +
-label **weight**, never by colour alone.
+selected — the canonical glass segmented picker. The track reads as a **dark,
+notably translucent** rounded-rect container (more see-through than a solid
+fill — the striped backdrop shows through it in the reference); a **lighter
+translucent grey glass** indicator pill sits behind the selected segment and
+**glides** to a new segment when the selection changes. The indicator is glass,
+not an opaque slab — it lifts the selected segment slightly off the dark track.
 
-Unlike Toggle (which floods a saturated accent) the selected indicator is the
-**neutral glass coat itself**, not a saturated accent, per HIG. Segmented
-reuses the `data-tint` CSS axis Toggle established: the `tint` prop recolours
-only the focus ring (the indicator stays neutral glass). Like Slider, Segmented
-keeps the `LiquidComponentProps` default `tint="accent"` (= system blue).
+The signature behaviour is the liquid-lens indicator: on selection the resting
+pill lifts off the track and **grows into a glassy magnifier lens** — the same
+magnification box and feel as the Toggle / Slider thumb — that glides along the
+travel axis and shows a chromatic edge mid-flight (the "magnifier moving" frames),
+then settles back to the resting pill on the destination. The selection is read
+by indicator **position** + label **weight**, never by colour alone (ADR-0019).
+
+Unlike Toggle (which floods a saturated accent), the selected indicator is the
+**neutral glass coat itself** — Segmented has **no tint axis at all**. There is
+no saturated accent and no recoloured focus ring colour to choose; the indicator
+is always neutral glass per HIG.
 
 ## Anatomy
 
@@ -29,7 +33,8 @@ DOM root is a `<div role="radiogroup">` with a required accessible name
 (`aria-label` / `aria-labelledby`; it renders no group text of its own). The
 root *is* the track and the `useGlass` surface (`material="clear"`, so the glass
 pill reads through). It carries `data-state` (idle / dragging), `data-disabled`,
-`data-size`, and `data-tint`. The track is a CSS grid of equal-width columns
+`data-size`, and `data-count`. There is **no `data-tint`** — Segmented has no
+tint axis. The track is a CSS grid of equal-width columns
 (`grid-template-columns: repeat(N, 1fr)`) — equal-width segments, no hairline
 dividers (the inset pill alone implies separation, confirmed from the reference
 frames). The component forwards a `ref` to the root.
@@ -38,11 +43,13 @@ Inside the track:
 
 1. **Indicator pill** — one `GlassPrimitive material="clear" perf="high"
    shape="pill"` wrapping one `aria-hidden` opaque "coat" whose opacity is
-   `calc(1 - var(--lq-lens-progress))`, so the pill reads solid at rest and
-   reveals the glass mid-glide (identical to the Toggle/Slider coat). It is
-   `position: absolute`, sized to one segment, inset a few `--lq-space-*` from
-   the track edge, and moved by `transform: translateX(var(--lq-lens-x))
-   scaleX(var(--lq-lens-stretch, 1))`.
+   `calc(1 - var(--lq-lens-progress))`, so the pill reads as a solid translucent
+   grey glass slab at rest and reveals the magnifier lens mid-glide (identical
+   coat mechanism to the Toggle/Slider thumb). It is `position: absolute`, sized
+   to one segment, inset a few `--lq-space-*` from the track edge, and moved by
+   `transform: translateX(var(--lq-lens-x)) scaleX(var(--lq-lens-stretch, 1))`,
+   while its box grows toward the magnifier dimensions as `--lq-lens-progress`
+   rises (see Tokens · Motion).
 2. **Segments** — one focusable element per item, each `role="radio"` +
    `aria-checked`, carrying the `label` (text or icon), sitting above the pill.
    Selected label is `--lq-color-label-primary` weight 600; unselected is
@@ -56,15 +63,17 @@ geometry (`segWidth`) is measured live off `getBoundingClientRect`, so px is
 never re-encoded in JS and the pill follows `data-size` + container width.
 
 Storybook page (the existing `Controls/Segmented` page is the visual base) —
-these are the locked **StorySections**, each rendered light + dark:
+these are the locked **StorySections**, each rendered light + dark. The
+black-background "fill" section is removed; **States** leads:
 
-| StorySection  | Shows                                                          |
-|---------------|----------------------------------------------------------------|
-| Counts        | 2-seg (On/Off), 3-seg (Day/Week/Month), 5-seg (1–5).           |
-| Icons         | icon-only segments (list / grid / rows) — the icon variant.    |
-| States        | enabled and disabled (whole-control dimmed) side by side.      |
-| Sizes         | `small` and `regular`, to verify track/pill/label geometry.    |
-| Tint palette  | the focus ring across the system-colour `tint` set.            |
+| StorySection      | Shows                                                          |
+|-------------------|----------------------------------------------------------------|
+| States & Content  | rest and disabled (whole-control dimmed, greyed like Toggle/Slider) side by side. |
+| Counts            | 2-seg (On/Off), 3-seg (Day/Week/Month), 5-seg (1–5).           |
+| Styles            | text segments vs icon-only segments (list / grid / rows).      |
+| Sizes             | all five — `mini · small · regular · large · xlarge` — to verify the box scales while the label font-size stays constant. |
+
+There is **no Tint palette section** — Segmented has no tint axis.
 
 ## Variants
 
@@ -76,44 +85,56 @@ Segmented has two variants on one axis — segment **content**:
 | `icon`    | `label` is an icon node      | Icon-only segments; same geometry.   |
 
 Both are equal-width and share every other axis; content is the only
-difference. The shared `material` axis (`frosted · regular · clear`) is
-inherited from `LiquidComponentProps`, but the indicator pill is fixed to
-`material="clear"` so its glass reads through the coat. The accent colour is the
-orthogonal `tint` axis (see Tokens), which recolours only the focus ring — not a
-variant. There are **no** hairline dividers (out of scope) and no multi-select.
+difference. The shared `material` axis is **not** exposed — a control fixes its
+own material (ADR-0016), and the indicator pill is fixed to `material="clear"`
+so its glass reads through the coat. There is **no `tint` axis** (owner change):
+the indicator is always neutral glass, so there is no accent to recolour and no
+tint variant. There are **no** hairline dividers (out of scope) and no
+multi-select.
 
 ## States
 
 | State        | Behaviour                                                       |
 |--------------|----------------------------------------------------------------|
-| `idle`       | Opaque pill on the selected segment; track neutral grey. `data-state="idle"`. |
-| `dragging`   | Active pill lifts to the translucent, velocity-stretched glass (`grab`); coat fades; follows the pointer. `data-state="dragging"`. |
+| `idle`       | Resting translucent grey glass pill on the selected segment; track dark translucent. `data-state="idle"`. |
+| `dragging`   | Active pill lifts into the glassy magnifier lens (`grab`); coat fades; follows the pointer with the chromatic edge. `data-state="dragging"`. |
 | `focused`    | `:focus-visible` ring on the roving segment; visible only on keyboard. |
-| `disabled`   | Whole control dimmed; `aria-disabled`; `pointer-events: none`; removed from tab order (`data-disabled`). |
+| `disabled`   | Whole control dimmed (greyed exactly like Toggle / Slider); `aria-disabled`; `pointer-events: none`; removed from tab order (`data-disabled`). |
 
 Per-segment `disabled` greys that segment, sets `aria-disabled` on it, and makes
 it ignore taps and be skipped by keyboard navigation. State is derived from the
 resolved `value` (controlled or internal), the `disabled` prop
 (`data-disabled` + `aria-disabled`), and runtime (`:focus-visible`, the
 in-flight lens drives `data-state`). The selection is conveyed by indicator
-**position** + label **weight** (600 vs 400) + the indicator itself, not colour
-alone (ADR-0019).
+**position** + label **weight** (600 vs 400) + the indicator itself, never
+colour alone (ADR-0019).
 
 ## Sizes
 
-`export type SegmentedSize = Extract<Size, "small" | "regular">`, default
-`regular`. Geometry resolves via `data-size` attribute selectors in CSS off the
-shared `--lq-space-*` / `--lq-radius-*` scale — never inline px.
+`export type SegmentedSize = Size`, default `regular`. Segmented is the
+**exception** that ships all five canonical sizes (owner change): `mini ·
+small · regular · large · xlarge`. Geometry resolves via `data-size` attribute
+selectors in CSS off the shared `--lq-space-*` / `--lq-radius-*` scale — never
+inline px.
 
-| Size      | Track                       | Notes                              |
-|-----------|-----------------------------|------------------------------------|
-| `small`   | compact (shorter, lighter)  | Toolbars / dense list rows.        |
-| `regular` | iOS standard (~28–32pt)     | Default; the standard control.     |
+Across the five sizes only the **control box scales** — track height, vertical
+padding, indicator inset, and overall control footprint grow from `mini` to
+`xlarge`. The **label font-size stays CONSTANT** across all five sizes (confirmed
+from the reference: the box grows but the "A B C" text is the same size on every
+row). This is the explicit Segmented rule — `--lq-segmented-label-size` is a
+single value not keyed by `data-size`, only the box tokens are.
 
-`mini` / `large` / `xlarge` are intentionally excluded — Apple ships
-essentially one segmented size (ADR-0018). On coarse pointers each segment's hit
-target clamps up to `--lq-hit-target-touch` (44pt) via `(pointer: coarse) and
-(hover: none)`, so `small` never falls below the touch floor.
+| Size      | Track box                   | Label font-size | Notes                  |
+|-----------|-----------------------------|-----------------|------------------------|
+| `mini`    | shortest, tightest padding  | constant        | Dense toolbars.        |
+| `small`   | compact                     | constant        | Dense list rows.       |
+| `regular` | iOS standard (~28–32pt)     | constant        | Default control.       |
+| `large`   | taller box, more padding    | constant        | Prominent placement.   |
+| `xlarge`  | tallest box, most padding   | constant        | Hero / settings group. |
+
+On coarse pointers each segment's hit target clamps up to
+`--lq-hit-target-touch` (44pt) via `(pointer: coarse) and (hover: none)`, so the
+smaller sizes never fall below the touch floor.
 
 ## Interaction
 
@@ -128,12 +149,12 @@ target clamps up to `--lq-hit-target-touch` (44pt) via `(pointer: coarse) and
   (`items.findIndex(i => i.value === resolved)`) used only for the lens geometry
   (`moveTo(index * segWidth)`); the public surface is always the string value.
 - **Tap a segment** → select it: `grab()`, then after ~90ms inflate-in-place
-  `moveTo(index * segWidth)` + `release()` → the pill glides and
-  velocity-stretches to the target and lands opaque; `onChange(value)`. A tap on
-  a `disabled` segment is ignored.
+  `moveTo(index * segWidth)` + `release()` → the pill grows into the magnifier,
+  glides to the target, and lands back as the resting pill; `onChange(value)`. A
+  tap on a `disabled` segment is ignored.
 - **Drag the active pill** (iOS semantics — a drag begins only when the
   pointer-down is on/near the active segment): `setPointerCapture` + `grab()`;
-  past a ~4px deadzone `moveTo(x, { follow: true })` so the pill tracks the
+  past a ~4px deadzone `moveTo(x, { follow: true })` so the magnifier tracks the
   finger; on up `select(round(x / segWidth))`. A press on a *non-active* segment
   is a tap-select, not a drag.
 - **Keyboard** (ARIA-APG radiogroup, ADR-0017): `←`/`↑` previous, `→`/`↓` next —
@@ -147,16 +168,22 @@ target clamps up to `--lq-hit-target-touch` (44pt) via `(pointer: coarse) and
 - **Touch:** 44pt minimum hit target per segment.
 - **Disabled (whole control):** `aria-disabled`, not focusable
   (`tabIndex={-1}`), `pointer-events: none`.
-- **Motion:** reuse the lab `useLiquidLens` indicator (`shape: "pill"`) verbatim,
-  **tuned to the reference**: velocity-coupled stretch to ~1.8× (the lab default
-  `stretchMax≈1.45` is too low for the captured motion); glide ≈ 450–500ms
-  spring with a slight overshoot and **no bounce** (response ≈ spring(stiffness
-  ≈260, damping ≈26, mass ≈1)); the indicator frosts/translucent mid-glide
-  (velocity-floored `--lq-lens-progress`) and settles opaque on arrival. Keep the
-  lab's drag-the-active-pill gesture. No JS layout animation — geometry is pure
-  CSS off `--lq-lens-x` / `--lq-lens-progress` / `--lq-lens-stretch`.
+- **Motion (the magnifier — the biggest improvement):** reuse the lab
+  `useLiquidLens` indicator (`shape: "pill"`) verbatim, **with the SAME
+  magnification scale and feel as the Toggle / Slider thumb**. The resting pill
+  grows into the magnifier lens on `grab`, glides between segments, and shrinks
+  back to the resting pill on arrival — interpolating its box from the rest
+  dimensions to the magnifier dimensions off `--lq-lens-progress` exactly as the
+  Toggle/Slider thumb does (Toggle rest `34×24` → magnifier `48×40`; Segmented's
+  per-segment rest box grows by the **same `lens / thumb` magnification ratio**,
+  carried as `--lq-segmented-{rest,lens}-*` tokens mirroring
+  `--lq-toggle-{thumb,lens}-*`). Velocity-coupled stretch and the chromatic
+  edge come from the engine lens at peak slide speed; glide ≈ 450–500ms spring
+  with a slight overshoot and **no bounce** (response ≈ spring(stiffness ≈260,
+  damping ≈26, mass ≈1)). No JS layout animation — geometry is pure CSS off
+  `--lq-lens-x` / `--lq-lens-progress` / `--lq-lens-stretch`.
   `prefers-reduced-motion: reduce` is honoured by the engine idle mode (snap, no
-  glide/stretch); no component work.
+  glide/magnify); no component work.
 
 ## Accessibility
 
@@ -180,13 +207,15 @@ target clamps up to `--lq-hit-target-touch` (44pt) via `(pointer: coarse) and
   (`tabIndex={-1}`). Per-segment disable sets `aria-disabled` on that segment.
 - **Color-only** (ADR-0019): the selection is conveyed by indicator *position* +
   label *weight* (600 vs 400) + the indicator pill — never colour alone,
-  satisfied by construction. The `-ic` increased-contrast palette is automatic
-  via the token cascade (`data-glass-contrast`); the component references only
-  base tokens — no engine demotion.
+  satisfied by construction (and there is no tint colour in play at all). The
+  `-ic` increased-contrast palette is automatic via the token cascade
+  (`data-glass-contrast`); the component references only base tokens — no engine
+  demotion.
 - **Focus ring** meets WCAG 2.2 SC 2.4.13 on `:focus-visible` of the focused
   (roving) segment as the two-stop box-shadow stack: a 2px halo of
   `--lq-color-bg-primary` immediately around the segment, then a 2px ring of
-  `--lq-color-accent` outside it. The accent ring follows the `tint` axis.
+  `--lq-color-accent` outside it. With no `tint` axis the ring is always the
+  system accent (`--lq-color-accent`); there is no per-instance ring colour.
 - **Contrast** (system-colour pairings) follows Apple HIG; per ADR-0005 the e2e
   axe gate (`runAxeWithHigPolicy`) downgrades `color-contrast` to a warning,
   never a failure. Use the shared helper, not `AxeBuilder` directly.
@@ -199,32 +228,49 @@ tokenised). Resolution is via `data-*` attribute selectors in the component CSS,
 not inline `style` (only the engine's lens custom-prop carve-out via
 `GlassPrimitive` is allowed inline).
 
-- **Track background:** neutral translucent systemFill grey — `light-dark(
-  var(--lq-color-system-gray-5-default-light),
-  var(--lq-color-system-gray-4-default-dark))` (≈ `#E8E8EB` light / `#202022`
-  dark). Radius `--lq-radius-pill`.
-- **Selected indicator (glass pill):** `GlassPrimitive material="clear"`; the
-  rest coat is white (light) / translucent grey glass (dark) =
-  `light-dark(var(--lq-color-bg-primary), …translucent-grey…)` +
-  `--lq-shadow-ambient-1`, opacity `calc(1 - var(--lq-lens-progress))`. The
-  indicator is the **neutral glass coat itself**, not a saturated accent (HIG) —
-  it stays neutral even when `tint` is set.
+- **Track background (dark, more translucent):** a dark neutral fill carried at a
+  reduced alpha so the backdrop shows through — `color-mix(in srgb,
+  light-dark(var(--lq-color-system-gray-5-default-light),
+  var(--lq-color-system-gray-4-default-dark)) <track-alpha>%, transparent)` with
+  `--lq-segmented-track-alpha` tuned **lower** than the previous near-opaque fill
+  (the owner change: the track is a translucent container, not a solid grey).
+  Radius `--lq-radius-pill`. The intent is explicit: the dark track must read as
+  see-through glass, not a slab.
+- **Selected indicator (lighter translucent grey glass pill):** `GlassPrimitive
+  material="clear"`; the rest coat is a **translucent** lighter grey (NOT opaque)
+  = `color-mix(in srgb, light-dark(var(--lq-color-bg-primary),
+  …light-grey…) <indicator-alpha>%, transparent)` + `--lq-shadow-ambient-1`,
+  opacity `calc(1 - var(--lq-lens-progress))`. `--lq-segmented-indicator-alpha`
+  spec'd below the previous opaque value so the indicator reads as a lighter
+  translucent glass pill over the dark track (the reference). The indicator is
+  the **neutral glass coat itself**, never a saturated accent (HIG); there is no
+  tint to apply.
 - **Selected label:** `--lq-color-label-primary` (light-dark, `#000` / `#FFF`),
   **weight 600** — the primary non-colour distinguishing cue.
 - **Unselected label:** `--lq-color-label-secondary` (light-dark, ≈ `#8E8E93`),
   **weight 400**.
-- **Tint:** `data-tint` recolours **only the focus ring** (the indicator stays
-  neutral glass). Default `accent` (= system blue). Reuse Slider's `[data-tint]`
-  block verbatim (`accent`/`gray` → `--lq-color-accent`; named tints →
-  `light-dark(var(--lq-color-system-<tint>-default-light,
-  var(--lq-color-accent)), var(--lq-color-system-<tint>-default-dark,
-  var(--lq-color-accent)))`).
-- **Geometry:** component-local `--lq-segmented-*` custom props keyed by
-  `data-size` (track-h, pill inset, label size), composed from `--lq-space-*` /
-  `--lq-radius-*`; `--lq-hit-target-touch` (44pt clamp).
+- **No tint:** Segmented exposes **no `tint` axis** and writes **no `data-tint`**.
+  The indicator is always neutral glass and the focus ring is always the system
+  `--lq-color-accent`. (This is the deliberate divergence from Toggle / Slider,
+  which do carry a `tint` axis.)
+- **Geometry (box scales, label constant):** component-local `--lq-segmented-*`
+  custom props keyed by `data-size` for the BOX only — `--lq-segmented-track-h`,
+  `--lq-segmented-pad`, `--lq-segmented-inset` scale across `mini · small ·
+  regular · large · xlarge`, composed from `--lq-space-*` / `--lq-radius-*`. The
+  **label font-size `--lq-segmented-label-size` is a single value NOT keyed by
+  `data-size`** — it is constant across all five sizes (the owner rule).
+  `--lq-hit-target-touch` (44pt clamp) applies on coarse pointers.
+- **Magnifier geometry (match Toggle/Slider):** `--lq-segmented-rest-{w,h}` (the
+  resting indicator box, per segment) and `--lq-segmented-lens-{w,h}` (the grown
+  magnifier) mirror Toggle's `--lq-toggle-{thumb,lens}-{w,h}` so the indicator
+  blooms by the **same magnification ratio** (`48/34` × `40/24` from the shipped
+  Toggle/Slider thumb). The pill box interpolates each axis between rest and lens
+  off `--lq-lens-progress`, identical to `.lq-toggle-thumb` / `.lq-slider-thumb`.
 - **Motion:** the lens custom props (`--lq-lens-progress`, `--lq-lens-x`,
   `--lq-lens-stretch`) are owned/written by the glass engine (`useLiquidLens`);
-  CSS only consumes them.
+  CSS only consumes them. `useLiquidLens` is configured with the same lens params
+  family as Toggle/Slider (`shape: "pill"`, velocity stretch, the glide spring),
+  tuned to the captured glide.
 - **`-ic` increased contrast** (ADR-0019) is colour-only and handled by the
   token cascade — every colour token has an `-ic` sibling (`system-gray-ic-*`,
   `label-secondary-ic`, …) and the component does nothing. The selection cue is
@@ -254,7 +300,7 @@ asserts every (platform, viewport) cell is visited by the e2e screenshot suite.
 
 Initial Playwright coverage captures the default-regular 3-segment control
 (rest, light + dark) across the five viewports on Chromium per scheme;
-device-emulated `ios`/`ipados` projects and size×tint×count parametrisation are
+device-emulated `ios`/`ipados` projects and size×count parametrisation are
 a v0.1 follow-up (LQ-tbd), consistent with Toggle/Slider.
 
 ## Acceptance criteria
@@ -265,7 +311,7 @@ a v0.1 follow-up (LQ-tbd), consistent with Toggle/Slider.
 3. `pnpm --filter @liquidify/react e2e` is green. Visual baselines: the
    default-regular 3-segment control (rest, light + dark) is captured on
    Chromium across the 5 viewport widths as full-viewport screenshots, with
-   `maxDiffPixelRatio` ≤ 0.005. Full (platform × size × tint × count) matrix
+   `maxDiffPixelRatio` ≤ 0.005. Full (platform × size × count) matrix
    coverage is the v0.1 follow-up (LQ-tbd), not required for this gate.
 4. The mutation probe inserted in step 05 was confirmed red before being
    removed; `Mutation-Probe:` trailer present on the test commit.
@@ -274,11 +320,14 @@ a v0.1 follow-up (LQ-tbd), consistent with Toggle/Slider.
    pointer.
 6. `component_files.py`, `spec_validate.py`, `spec_lock.py`,
    `viewport_matrix.py`, `controlled_props.py`, `shared_props_base.py`,
-   `no_default_export.py`, `no_raw_css_units.py`, `tsdoc_presence.py`,
-   `tsdoc_syntax.py`, and `mutation_probe.py` all green.
+   `size_sized_controls_only.py`, `no_default_export.py`, `no_raw_css_units.py`,
+   `tsdoc_presence.py`, `tsdoc_syntax.py`, and `mutation_probe.py` all green.
 
 ## Out of scope
 
+- **Tint axis** — Segmented has **no `tint`**: the indicator is always neutral
+  glass per HIG, so there is no accent to expose. `SegmentedProps extends
+  Omit<SizedControlProps, "tint">`.
 - **Hairline dividers** — the inset glass pill alone implies separation
   (confirmed from the reference frames); no drawn separators in v1.
 - **Multi-select** — Segmented is single-select (one `aria-checked` radio at a
@@ -288,13 +337,16 @@ a v0.1 follow-up (LQ-tbd), consistent with Toggle/Slider.
   separate `Tabs` component.
 - **Momentum / free-drag beyond the active pill** — only the active pill is
   draggable (iOS semantics); no inertial scrubbing past it.
+- **Per-size label scaling** — the label font-size is constant across all five
+  sizes by design; only the box scales. A size-scaled label is explicitly not
+  wanted.
 - **Vertical orientation** — horizontal-only for v1; vertical is deferred.
 - **`asChild` / Slot composition** — omitted: the control is fixed internal
   elements with engine-driven motion, so merging onto an arbitrary child is not
   meaningful (ADR-0016 applies `asChild` "where meaningful").
-- **GPU shader passes** — CSS/SVG only (ADR-0011); the lens glide/stretch is the
+- **GPU shader passes** — CSS/SVG only (ADR-0011); the lens glide/magnify is the
   engine's custom-property motion, no shader.
 
 ---
 
-**Spec sign-off:** Juan Chavez · 2026-06-14 · LQ-712
+**Spec sign-off:** Juan Chavez · 2026-06-15 · LQ-712

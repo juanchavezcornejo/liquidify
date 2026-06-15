@@ -120,6 +120,37 @@ export const Widget = (props: WidgetProps) => null
     assert _run([_impl(tmp_path, "widget", body)]) == []
 
 
+def test_omit_of_sized_control_props_passes(tmp_path):
+    # Segmented's heritage: `extends Omit<SizedControlProps, "tint">` drops the
+    # tint axis but still reaches the sized base. The resolver descends into the
+    # `Omit<…>` head and treats its first type argument as the base, so
+    # `SizedControlProps` (and thus the hierarchy) is reached.
+    body = """
+import type { SizedControlProps } from "../../liquid-component-props"
+
+export interface WidgetProps extends Omit<SizedControlProps, "tint"> {
+  readonly items: readonly string[]
+}
+
+export const Widget = (props: WidgetProps) => null
+"""
+    assert _run([_impl(tmp_path, "widget", body)]) == []
+
+
+def test_pick_of_control_props_passes(tmp_path):
+    # `Pick<Base, …>` is recognised the same way as `Omit<Base, …>`.
+    body = """
+import type { ControlProps } from "../../liquid-component-props"
+
+export interface WidgetProps extends Pick<ControlProps, "className" | "ref"> {
+  readonly checked?: boolean
+}
+
+export const Widget = (props: WidgetProps) => null
+"""
+    assert _run([_impl(tmp_path, "widget", body)]) == []
+
+
 def test_transitive_extends_passes(tmp_path):
     # A component extends a same-file base which in turn extends ControlProps:
     # the relative hop + same-file heritage both resolve.

@@ -881,44 +881,106 @@
 /*                                                                          */
 /* The <div role="radiogroup"> IS the track and the useGlass surface (clear,*/
 /* so the glass pill reads through). It holds one GlassPrimitive indicator  */
-/* pill (.lq-segmented-indicator) wrapping an opaque coat (.lq-segmented-   */
-/* coat) that fades as the engine's --lq-lens-progress rises, plus one      */
-/* role="radio" segment per item (.lq-segmented-label) sitting above the    */
-/* pill. The track is a CSS grid of equal-width auto columns — no hairline  */
-/* dividers (the inset pill alone implies separation, per the reference).   */
+/* pill (.lq-segmented-indicator) wrapping a translucent grey coat          */
+/* (.lq-segmented-coat) that fades as the engine's --lq-lens-progress rises,*/
+/* plus one role="radio" segment per item (.lq-segmented-label) sitting     */
+/* above the pill. The track is a CSS grid of equal-width auto columns — no */
+/* hairline dividers (the inset pill alone implies separation).             */
 /*                                                                          */
-/* The lens binds to the PILL (the only moving element): on selection it    */
-/* lifts off the track into a translucent, velocity-stretched glass form    */
-/* (transform: translateX(--lq-lens-x) scaleX(--lq-lens-stretch)) and       */
-/* settles opaque on the destination. Unlike Toggle, the indicator is the   */
-/* neutral glass coat itself (HIG) — [data-tint] recolours only the focus   */
-/* ring. The selection cue is position + label weight (600 vs 400), never   */
-/* colour alone (ADR-0019). All motion is pure CSS off the lens custom      */
-/* props (--lq-lens-x / --lq-lens-progress / --lq-lens-stretch), written by */
-/* the engine; geometry is composed from --lq-space-* / --lq-radius-* keyed */
-/* by [data-size], and the pill width by [data-count].                      */
+/* Transparency (owner change, eyeballed off the reference frames): the     */
+/* track is a DARK, notably TRANSLUCENT container — the striped backdrop    */
+/* shows through it (color-mix toward `transparent` at --lq-segmented-track- */
+/* alpha, well below an opaque slab). The indicator is a LIGHTER translucent */
+/* grey glass pill (color-mix at --lq-segmented-indicator-alpha, below the   */
+/* old opaque coat), neutral — never tinted. Segmented has NO tint axis.    */
+/*                                                                          */
+/* The MAGNIFIER (the biggest improvement): the lens binds to the PILL (the */
+/* only moving element). On selection the resting pill BLOOMS into a glassy  */
+/* magnifier with the SAME ratio + feel as the Toggle / Slider thumb — its  */
+/* box interpolates per-axis from the rest box toward the lens box off       */
+/* --lq-lens-progress (the --lq-segmented-{rest,lens}-* tokens mirror        */
+/* Toggle's --lq-toggle-{thumb,lens}-* 48×40-from-34×24 ratio), velocity-    */
+/* coupled scaleX + chromatic edge come from the engine lens at peak slide   */
+/* speed, then it settles back to the resting pill. The indicator is the     */
+/* neutral glass coat itself (HIG); the focus ring is always the system      */
+/* accent (no per-instance tint colour). The selection cue is position +     */
+/* label weight (600 vs 400), never colour alone (ADR-0019). All motion is   */
+/* pure CSS off the lens custom props (--lq-lens-x / --lq-lens-progress /    */
+/* --lq-lens-stretch), written by the engine.                               */
+/*                                                                          */
+/* Sizes (owner change): all FIVE — mini · small · regular · large ·        */
+/* xlarge — keyed by [data-size]. Only the BOX scales (--lq-segmented-track- */
+/* h / -pad / -inset); the label font-size --lq-segmented-label-size is a    */
+/* SINGLE constant token NOT keyed by [data-size]. The pill width is keyed   */
+/* by [data-count].                                                          */
 /*                                                                          */
 /* Token-driven geometry (regular = the iOS standard control):              */
-/*   --lq-segmented-track-h   track height                                  */
-/*   --lq-segmented-inset     pill inset from the track edge                */
-/*   --lq-segmented-label     label font-size                              */
+/*   --lq-segmented-track-h        track height (scales by [data-size])      */
+/*   --lq-segmented-inset          pill inset from the track edge (scales)   */
+/*   --lq-segmented-label-size     label font-size (CONSTANT, not by size)   */
+/*   --lq-segmented-rest-{w,h}     resting indicator box (magnifier rest)    */
+/*   --lq-segmented-lens-{w,h}     grown magnifier box (Toggle's lens ratio) */
 /* ======================================================================== */
 
 /* --- specificity (0,1,0): base --- */
 
 .lq-segmented {
   /*
-   * Regular (default) geometry; [data-size] overrides the box below. These are
-   * component-local custom properties (always defined on this rule), so the
-   * `var(--lq-segmented-*, <token>)` fallbacks are static-analysis safety nets
-   * the token checker reads — they never resolve at runtime.
+   * Regular (default) geometry; [data-size] overrides the BOX below (never the
+   * label size). These are component-local custom properties (always defined on
+   * this rule), so the `var(--lq-segmented-*, <token>)` fallbacks are static-
+   * analysis safety nets the token checker reads — they never resolve at runtime.
    *
    * Regular reads off the iOS reference: a ~32pt track, a pill inset 2pt from
-   * the rail, a callout-size label.
+   * the rail.
    */
   --lq-segmented-track-h: calc(var(--lq-space-24) + var(--lq-space-8));
   --lq-segmented-inset: var(--lq-space-2);
-  --lq-segmented-label: var(--lq-font-size-callout);
+
+  /*
+   * Label font-size — a SINGLE CONSTANT token NOT keyed by [data-size] (the
+   * owner rule confirmed from the reference: the box grows mini→xlarge but the
+   * "A B C" text is the same size on every row). [data-size] below scales only
+   * the box tokens; this is intentionally left untouched by every size rule.
+   */
+  --lq-segmented-label-size: var(--lq-font-size-callout);
+
+  /*
+   * Track translucency (owner change) — the dark rail is carried at a REDUCED
+   * alpha so the backdrop shows through it (the striped backdrop is visible
+   * through the track in the reference). color-mix toward `transparent` at
+   * --lq-segmented-track-alpha — well below the previous near-opaque fill. The
+   * neutral dark base is the systemGray sibling that matches each scheme's rail.
+   */
+  --lq-segmented-track-alpha: 55%;
+
+  /*
+   * Indicator translucency (owner change) — the selected pill is a LIGHTER
+   * translucent grey glass, carried below the previous opaque coat so the
+   * backdrop reads faintly through it (the reference's see-through pill). It is
+   * always neutral (never tinted).
+   */
+  --lq-segmented-indicator-alpha: 78%;
+
+  /*
+   * Magnifier geometry (match Toggle / Slider): the resting indicator box and
+   * the grown magnifier mirror Toggle's --lq-toggle-{thumb,lens}-* so the pill
+   * blooms by the SAME 48×40-from-34×24 ratio. rest-w/h are Toggle's thumb-w/h
+   * (34×24); lens-w/h are Toggle's lens-w/h (48×40). The HEIGHT interpolates
+   * fully between rest-h and lens-h off --lq-lens-progress (vertical bloom past
+   * the rim, exactly like the thumb); the WIDTH adds the same (lens-w − rest-w)
+   * bloom DELTA on top of the per-segment column width ([data-count] below), so
+   * the resting pill seats inside its column and the magnifier swells wider as
+   * it lifts.
+   */
+  --lq-segmented-rest-w: calc(var(--lq-space-32) + var(--lq-space-2));
+  --lq-segmented-rest-h: calc(
+    var(--lq-segmented-track-h, var(--lq-space-32)) -
+    2 *
+    var(--lq-segmented-inset, var(--lq-space-2))
+  );
+  --lq-segmented-lens-w: var(--lq-space-48);
+  --lq-segmented-lens-h: var(--lq-space-40);
 
   position: relative;
   display: grid;
@@ -933,49 +995,77 @@
   border-radius: var(--lq-radius-pill);
   cursor: pointer;
   touch-action: none;
-  /* Neutral systemGray grey track — the iOS segmented rail. The reference frames
-     read ≈#E8E8EB light / #202022 dark: gray-5-light (#E5E5EA) is a near-exact
-     light match, and gray-6-dark (#1C1C1E ≈ 28,28,30) is the closest sibling to
-     the measured dark rail (32,32,34) — the earlier gray-4-dark (#3A3A3C, 58)
-     read far too light, washing out the contrast the translucent glass pill
-     needs to sit on. The scheme-blind `action-secondary` alpha-on-black fell away
-     to nothing on a dark surface, so the rail comes from the gray palette. */
-  background-color: light-dark(
-    var(--lq-color-system-gray-5-default-light, var(--lq-color-action-secondary)),
-    var(--lq-color-system-gray-6-default-dark, var(--lq-color-action-secondary))
+  /* Dark, notably TRANSLUCENT track — the iOS segmented rail at a reduced alpha
+     so the backdrop shows through (owner change). The neutral dark base is the
+     systemGray sibling that matches each scheme's rail (gray-5-light for light,
+     gray-6-dark for the dark rail); the scheme-blind `action-secondary` fell away
+     to nothing on a dark surface, so the rail base comes from the gray palette.
+     color-mix carries it toward `transparent` at --lq-segmented-track-alpha. */
+  background-color: color-mix(
+    in srgb,
+    light-dark(
+        var(--lq-color-system-gray-5-default-light, var(--lq-color-action-secondary)),
+        var(--lq-color-system-gray-6-default-dark, var(--lq-color-action-secondary))
+      )
+      var(--lq-segmented-track-alpha, 55%),
+    transparent
   );
 }
 
 /* The glass indicator pill: inset a few pt from the rail, sized to one segment
-   (width set per [data-count] below), travelling along the track as a
-   compositor transform centred on the engine's --lq-lens-x (the absolute
-   indicator-left px) and elongating along the travel via --lq-lens-stretch. */
+   (column width set per [data-count] below). On selection it BLOOMS into the
+   magnifier — its box interpolates per-axis off --lq-lens-progress between the
+   rest box and the larger lens box (Toggle's exact pill→magnifier ratio): the
+   HEIGHT grows fully from rest-h to lens-h (bulging past the track rim like the
+   thumb), and the WIDTH adds the (lens-w − rest-w) bloom delta on top of the
+   per-segment column width. It travels along the track as a compositor transform
+   centred vertically and translated by the engine's --lq-lens-x (the absolute
+   indicator-left px), elongating along the travel via --lq-lens-stretch at peak
+   slide speed. --lq-radius-pill keeps the ends perfect semicircles at every
+   scale. */
 .lq-segmented-indicator {
   position: absolute;
-  top: var(--lq-segmented-inset, var(--lq-space-2));
+  top: 50%;
   left: var(--lq-segmented-inset, var(--lq-space-2));
-  height: calc(var(--lq-segmented-track-h, var(--lq-space-32)) - 2 * var(--lq-segmented-inset, var(--lq-space-2)));
+  /* Width = the per-segment column width (--lq-segmented-col-w, set per
+     [data-count] below) PLUS the same (lens-w − rest-w) bloom delta the thumb
+     grows by, scaled by --lq-lens-progress: the resting pill seats inside its
+     column, the magnifier swells wider as it lifts. */
+  width: calc(
+    var(--lq-segmented-col-w, calc(100% / 3 - 2 * var(--lq-segmented-inset, var(--lq-space-2)))) +
+    (var(--lq-segmented-lens-w, var(--lq-space-48)) - var(--lq-segmented-rest-w, var(--lq-space-32))) *
+    var(--lq-lens-progress, 0)
+  );
+  height: calc(
+    var(--lq-segmented-rest-h, var(--lq-space-24)) +
+    (var(--lq-segmented-lens-h, var(--lq-space-40)) - var(--lq-segmented-rest-h, var(--lq-space-24))) *
+    var(--lq-lens-progress, 0)
+  );
   border-radius: var(--lq-radius-pill);
-  /* Travel rides transform (compositor), not layout; scaleX is the velocity-
-     coupled stretch the engine writes mid-glide. */
-  transform: translateX(var(--lq-lens-x, 0px)) scaleX(var(--lq-lens-stretch, 1));
+  /* Travel rides transform (compositor), not layout: translateX off --lq-lens-x,
+     re-centred vertically (translateY -50% so the grown magnifier stays centred
+     on the rail), and scaleX is the velocity-coupled stretch the engine writes
+     mid-glide. */
+  transform: translate(var(--lq-lens-x, 0px), -50%) scaleX(var(--lq-lens-stretch, 1));
   pointer-events: none;
 }
 
-/* The opaque rest coat: solid at rest, fading as the lens lifts so the glass
-   refraction shows through mid-glide. White (light) / light-grey glass (dark),
-   per the reference indicator-fill pair — light reads #FDFDFD (opaque white →
-   bg-primary), dark reads a light-grey glass #5D5D60–#6F6F73, which gray-2-dark
-   (#636366 ≈ 99,99,102) lands inside; the earlier gray-3-dark (#48484A, 72) sat
-   below the measured range and read as a dark, near-invisible pill against the
-   rail. */
+/* The translucent grey rest coat (owner change): a LIGHTER translucent glass —
+   below the previous opaque coat so the backdrop reads faintly through the pill
+   (the reference's see-through indicator). Solid-ish at rest, fading as the lens
+   lifts so the glass magnifier refraction shows through mid-glide. White (light)
+   / light-grey glass (dark) per the reference indicator-fill pair, carried toward
+   `transparent` at --lq-segmented-indicator-alpha; the box-shadow lifts the pill
+   off the dark track. Always neutral — never tinted. */
 .lq-segmented-coat {
   position: absolute;
   inset: 0;
   border-radius: var(--lq-radius-pill);
-  background-color: light-dark(
-    var(--lq-color-bg-primary),
-    var(--lq-color-system-gray-2-default-dark, var(--lq-color-action-secondary))
+  background-color: color-mix(
+    in srgb,
+    light-dark(var(--lq-color-bg-primary), var(--lq-color-system-gray-2-default-dark, var(--lq-color-action-secondary)))
+      var(--lq-segmented-indicator-alpha, 78%),
+    transparent
   );
   box-shadow: var(--lq-shadow-ambient-1);
   opacity: calc(1 - var(--lq-lens-progress, 0));
@@ -992,7 +1082,9 @@
   place-items: center;
   box-sizing: border-box;
   padding: 0 var(--lq-space-12);
-  font-size: var(--lq-segmented-label, var(--lq-font-size-callout));
+  /* CONSTANT label font-size — a single token NOT keyed by [data-size] (the
+     owner rule): the box scales mini→xlarge but the label stays the same size. */
+  font-size: var(--lq-segmented-label-size, var(--lq-font-size-callout));
   font-weight: var(--lq-font-weight-regular);
   /* Unselected (secondary) label — the reference reads ≈#8E8E93 in BOTH schemes,
      which is exactly systemGray-1 (#8E8E93 light & dark). label-secondary-* drifts
@@ -1033,9 +1125,10 @@
 /*
  * Keyboard focus ring — WCAG 2.2 SC 2.4.13, the shared two-stop stack: a 2px
  * halo of the page surface immediately around the focused segment, then a 2px
- * accent ring outside it. The accent ring follows the tint axis (see
- * [data-tint]). Roving — only the segment whose input is :focus-visible (the
- * keyboard-navigated one) shows it; :has() lifts the input's focus to the label.
+ * accent ring outside it. With no tint axis (owner change) the ring is always
+ * the system accent (--lq-color-accent); there is no per-instance ring colour.
+ * Roving — only the segment whose input is :focus-visible (the keyboard-
+ * navigated one) shows it; :has() lifts the input's focus to the label.
  */
 .lq-segmented-label:has(.lq-segmented-input:focus-visible) {
   border-radius: var(--lq-radius-pill);
@@ -1060,36 +1153,38 @@
   pointer-events: none;
 }
 
-/* Pill width per segment count — width = one segment minus the two insets, so
-   the pill seats inside a single column at rest. The [data-count] axis carries
-   the live item count from the component; the spec ships 2 / 3 / 5 and the rest
-   round out the small-N range so the control never re-encodes px in JS. */
+/* Resting pill column width per segment count — one column minus the two
+   insets, so the pill seats inside a single column at rest. Carried as
+   --lq-segmented-col-w (the indicator base rule adds the magnifier bloom delta
+   on top). The [data-count] axis carries the live item count from the component;
+   the spec ships 2 / 3 / 5 and the rest round out the small-N range so the
+   control never re-encodes px in JS. */
 .lq-segmented[data-count="2"] .lq-segmented-indicator {
-  width: calc(100% / 2 - 2 * var(--lq-segmented-inset, var(--lq-space-2)));
+  --lq-segmented-col-w: calc(100% / 2 - 2 * var(--lq-segmented-inset, var(--lq-space-2)));
 }
 
 .lq-segmented[data-count="3"] .lq-segmented-indicator {
-  width: calc(100% / 3 - 2 * var(--lq-segmented-inset, var(--lq-space-2)));
+  --lq-segmented-col-w: calc(100% / 3 - 2 * var(--lq-segmented-inset, var(--lq-space-2)));
 }
 
 .lq-segmented[data-count="4"] .lq-segmented-indicator {
-  width: calc(100% / 4 - 2 * var(--lq-segmented-inset, var(--lq-space-2)));
+  --lq-segmented-col-w: calc(100% / 4 - 2 * var(--lq-segmented-inset, var(--lq-space-2)));
 }
 
 .lq-segmented[data-count="5"] .lq-segmented-indicator {
-  width: calc(100% / 5 - 2 * var(--lq-segmented-inset, var(--lq-space-2)));
+  --lq-segmented-col-w: calc(100% / 5 - 2 * var(--lq-segmented-inset, var(--lq-space-2)));
 }
 
 .lq-segmented[data-count="6"] .lq-segmented-indicator {
-  width: calc(100% / 6 - 2 * var(--lq-segmented-inset, var(--lq-space-2)));
+  --lq-segmented-col-w: calc(100% / 6 - 2 * var(--lq-segmented-inset, var(--lq-space-2)));
 }
 
 .lq-segmented[data-count="7"] .lq-segmented-indicator {
-  width: calc(100% / 7 - 2 * var(--lq-segmented-inset, var(--lq-space-2)));
+  --lq-segmented-col-w: calc(100% / 7 - 2 * var(--lq-segmented-inset, var(--lq-space-2)));
 }
 
 .lq-segmented[data-count="8"] .lq-segmented-indicator {
-  width: calc(100% / 8 - 2 * var(--lq-segmented-inset, var(--lq-space-2)));
+  --lq-segmented-col-w: calc(100% / 8 - 2 * var(--lq-segmented-inset, var(--lq-space-2)));
 }
 
 /* Whole-control disabled: dim the track + every label, suppress interaction.
@@ -1099,135 +1194,40 @@
   pointer-events: none;
 }
 
-/* Sizes — small is the compact control; regular is the default declared on the
-   base rule above. */
+/* Sizes (owner change) — all FIVE: mini · small · regular · large · xlarge.
+   Each scales ONLY the box (track height + pill inset); the label font-size
+   (--lq-segmented-label-size on the base rule) is deliberately NOT touched here,
+   so the box grows mini→xlarge while the "A B C" text stays the same size on
+   every row (the reference). `regular` is the default declared on the base rule
+   above; the others step the track height up/down the --lq-space-* scale, with a
+   slightly wider inset on the larger boxes (the reference's roomier ring). */
+.lq-segmented[data-size="mini"] {
+  /* Densest — toolbars. Shortest track, tightest inset. */
+  --lq-segmented-track-h: calc(var(--lq-space-16) + var(--lq-space-4));
+}
+
 .lq-segmented[data-size="small"] {
-  /* Compact control — a shorter track and a lighter footnote-size label for
-     toolbars / dense rows. */
+  /* Compact — dense list rows. */
   --lq-segmented-track-h: calc(var(--lq-space-20) + var(--lq-space-4));
-  --lq-segmented-label: var(--lq-font-size-footnote);
 }
 
-/* Tint axis — recolours the focus ring across the system-colour palette (reused
-   from Slider's [data-tint]). The indicator pill stays neutral glass (HIG); only
-   the ring follows the tint. Each maps to the system-<tint>-default pair, with
-   --lq-color-accent as the fallback `gray`/`accent` keep flat. */
-.lq-segmented[data-tint="accent"] .lq-segmented-label:has(.lq-segmented-input:focus-visible),
-.lq-segmented[data-tint="gray"] .lq-segmented-label:has(.lq-segmented-input:focus-visible) {
-  box-shadow:
-    0 0 0 var(--lq-space-2) var(--lq-color-bg-primary),
-    0 0 0 var(--lq-space-4) var(--lq-color-accent);
+.lq-segmented[data-size="large"] {
+  /* Prominent placement — a taller box, more padding. */
+  --lq-segmented-track-h: calc(var(--lq-space-40) + var(--lq-space-4));
+  --lq-segmented-inset: var(--lq-space-4);
 }
 
-.lq-segmented[data-tint="blue"] .lq-segmented-label:has(.lq-segmented-input:focus-visible) {
-  box-shadow:
-    0 0 0 var(--lq-space-2) var(--lq-color-bg-primary),
-    0 0 0 var(--lq-space-4)
-    light-dark(
-      var(--lq-color-system-blue-default-light, var(--lq-color-accent)),
-      var(--lq-color-system-blue-default-dark, var(--lq-color-accent))
-    );
+.lq-segmented[data-size="xlarge"] {
+  /* Hero / settings group — the tallest box, the most padding. */
+  --lq-segmented-track-h: var(--lq-space-56);
+  --lq-segmented-inset: var(--lq-space-4);
 }
 
-.lq-segmented[data-tint="brown"] .lq-segmented-label:has(.lq-segmented-input:focus-visible) {
-  box-shadow:
-    0 0 0 var(--lq-space-2) var(--lq-color-bg-primary),
-    0 0 0 var(--lq-space-4)
-    light-dark(
-      var(--lq-color-system-brown-default-light, var(--lq-color-accent)),
-      var(--lq-color-system-brown-default-dark, var(--lq-color-accent))
-    );
-}
-
-.lq-segmented[data-tint="green"] .lq-segmented-label:has(.lq-segmented-input:focus-visible) {
-  box-shadow:
-    0 0 0 var(--lq-space-2) var(--lq-color-bg-primary),
-    0 0 0 var(--lq-space-4)
-    light-dark(
-      var(--lq-color-system-green-default-light, var(--lq-color-accent)),
-      var(--lq-color-system-green-default-dark, var(--lq-color-accent))
-    );
-}
-
-.lq-segmented[data-tint="indigo"] .lq-segmented-label:has(.lq-segmented-input:focus-visible) {
-  box-shadow:
-    0 0 0 var(--lq-space-2) var(--lq-color-bg-primary),
-    0 0 0 var(--lq-space-4)
-    light-dark(
-      var(--lq-color-system-indigo-default-light, var(--lq-color-accent)),
-      var(--lq-color-system-indigo-default-dark, var(--lq-color-accent))
-    );
-}
-
-.lq-segmented[data-tint="mint"] .lq-segmented-label:has(.lq-segmented-input:focus-visible) {
-  box-shadow:
-    0 0 0 var(--lq-space-2) var(--lq-color-bg-primary),
-    0 0 0 var(--lq-space-4)
-    light-dark(
-      var(--lq-color-system-mint-default-light, var(--lq-color-accent)),
-      var(--lq-color-system-mint-default-dark, var(--lq-color-accent))
-    );
-}
-
-.lq-segmented[data-tint="orange"] .lq-segmented-label:has(.lq-segmented-input:focus-visible) {
-  box-shadow:
-    0 0 0 var(--lq-space-2) var(--lq-color-bg-primary),
-    0 0 0 var(--lq-space-4)
-    light-dark(
-      var(--lq-color-system-orange-default-light, var(--lq-color-accent)),
-      var(--lq-color-system-orange-default-dark, var(--lq-color-accent))
-    );
-}
-
-.lq-segmented[data-tint="pink"] .lq-segmented-label:has(.lq-segmented-input:focus-visible) {
-  box-shadow:
-    0 0 0 var(--lq-space-2) var(--lq-color-bg-primary),
-    0 0 0 var(--lq-space-4)
-    light-dark(
-      var(--lq-color-system-pink-default-light, var(--lq-color-accent)),
-      var(--lq-color-system-pink-default-dark, var(--lq-color-accent))
-    );
-}
-
-.lq-segmented[data-tint="purple"] .lq-segmented-label:has(.lq-segmented-input:focus-visible) {
-  box-shadow:
-    0 0 0 var(--lq-space-2) var(--lq-color-bg-primary),
-    0 0 0 var(--lq-space-4)
-    light-dark(
-      var(--lq-color-system-purple-default-light, var(--lq-color-accent)),
-      var(--lq-color-system-purple-default-dark, var(--lq-color-accent))
-    );
-}
-
-.lq-segmented[data-tint="red"] .lq-segmented-label:has(.lq-segmented-input:focus-visible) {
-  box-shadow:
-    0 0 0 var(--lq-space-2) var(--lq-color-bg-primary),
-    0 0 0 var(--lq-space-4)
-    light-dark(
-      var(--lq-color-system-red-default-light, var(--lq-color-accent)),
-      var(--lq-color-system-red-default-dark, var(--lq-color-accent))
-    );
-}
-
-.lq-segmented[data-tint="teal"] .lq-segmented-label:has(.lq-segmented-input:focus-visible) {
-  box-shadow:
-    0 0 0 var(--lq-space-2) var(--lq-color-bg-primary),
-    0 0 0 var(--lq-space-4)
-    light-dark(
-      var(--lq-color-system-teal-default-light, var(--lq-color-accent)),
-      var(--lq-color-system-teal-default-dark, var(--lq-color-accent))
-    );
-}
-
-.lq-segmented[data-tint="yellow"] .lq-segmented-label:has(.lq-segmented-input:focus-visible) {
-  box-shadow:
-    0 0 0 var(--lq-space-2) var(--lq-color-bg-primary),
-    0 0 0 var(--lq-space-4)
-    light-dark(
-      var(--lq-color-system-yellow-default-light, var(--lq-color-accent)),
-      var(--lq-color-system-yellow-default-dark, var(--lq-color-accent))
-    );
-}
+/* No tint axis (owner change): Segmented exposes no `tint`, writes no
+   [data-tint], and the indicator is always neutral glass. The focus ring is the
+   single system-accent stack declared on the base
+   `.lq-segmented-label:has(.lq-segmented-input:focus-visible)` rule above — there
+   is no per-instance ring colour to recolour. */
 
 /*
  * Touch platforms clamp each segment's hit target to the 44pt floor (the same

@@ -14,18 +14,22 @@
  *
  * The signature behaviour is the liquid-lens indicator: the
  * {@link useLiquidLens} controller is bound to the **pill** (the only moving
- * element). On selection the opaque pill lifts off the track into a translucent,
- * velocity-stretched glass form that elongates along the travel axis at peak
- * slide speed (~1.8×), then settles opaque on the destination — the selection is
- * read by indicator **position** + label **weight** (600 vs 400), never colour
- * alone (ADR-0019). Motion lifted verbatim from the engine-v2 bench (LQ-514) and
- * tokenised for production, tuned to the captured reference (slight overshoot,
- * no bounce).
+ * element). On selection the resting translucent grey pill lifts off the track
+ * and **blooms into a glassy magnifier** — the same magnification box, ratio,
+ * and feel as the Toggle / Slider thumb (rest → lens per-axis bloom off
+ * `--lq-lens-progress`, velocity-coupled stretch, the chromatic edge mid-flight)
+ * — glides along the travel axis, then settles back to the resting pill on the
+ * destination. The selection is read by indicator **position** + label **weight**
+ * (600 vs 400), never colour alone (ADR-0019). Motion lifted verbatim from the
+ * engine-v2 bench (LQ-514) and tokenised for production, tuned to the captured
+ * reference (slight overshoot, no bounce).
  *
  * Unlike Toggle (which floods a saturated accent), the selected indicator is the
- * **neutral glass coat itself**, not a saturated accent (HIG). Like Slider,
- * Segmented keeps the {@link LiquidComponentProps} default `tint="accent"`
- * (= systemBlue); the `tint` axis recolours only the focus ring.
+ * **neutral glass coat itself**, not a saturated accent (HIG). Segmented has
+ * **no `tint` axis at all** — there is no accent to recolour and no per-instance
+ * focus-ring colour to choose; the ring is always the system accent
+ * (`--lq-color-accent`). This is the deliberate divergence from Toggle / Slider,
+ * which do carry a `tint` axis.
  *
  * @remarks
  * Spec: LQ-712. Geometry, colour, and motion are resolved entirely through
@@ -59,20 +63,23 @@ import {
   useRef,
   useState,
 } from "react"
-import type { LiquidComponentProps, LiquidTint } from "../../liquid-component-props"
+import type { SizedControlProps } from "../../liquid-component-props"
 import type { Size } from "../../sizing"
 import "../../styles.css"
 
 export type { GlassMaterial, GlassPerf } from "@liquidify/glass"
-export type { LiquidComponentProps, LiquidTint } from "../../liquid-component-props"
+export type { SizedControlProps } from "../../liquid-component-props"
 
 /**
- * The subset of the canonical size scale Segmented implements (ADR-0018):
- * `small` (compact, for toolbars / dense list rows) and `regular` (the iOS
- * standard control, the default). `mini` / `large` / `xlarge` are intentionally
- * excluded — Apple ships essentially one segmented size.
+ * The size scale Segmented implements (ADR-0018). Segmented is the **exception**
+ * that ships all five canonical sizes (owner change) —
+ * `mini · small · regular · large · xlarge` — so its scale is the full
+ * {@link Size} alias rather than a narrowing `Extract<…>`. The default is
+ * `regular`. Across the five sizes only the control box scales; the label
+ * font-size stays constant (see `styles.css` — `--lq-segmented-label-size` is
+ * not keyed by `data-size`).
  */
-export type SegmentedSize = Extract<Size, "small" | "regular">
+export type SegmentedSize = Size
 
 /**
  * One segment in the {@link Segmented} value-select model.
@@ -93,19 +100,25 @@ export interface SegmentedItem {
 /**
  * Props for the {@link Segmented} component.
  *
- * Extends {@link LiquidComponentProps} — the shared glass-control base — so the
- * surface (`className`), the forwarded `ref`, the system-accent `tint`, and the
- * engine chain (`material` / `perf`) are common to every control. Segmented adds
- * the value-bearing string controlled triad (ADR-0015), the `items` model,
- * whole-control `disabled`, and narrows `size` to the two segmented sizes.
+ * Extends `Omit<`{@link SizedControlProps}`, "tint">` — the sized-control base
+ * with the `tint` axis **dropped** (owner change): Segmented keeps the size axis
+ * (the full {@link Size} scale) and inherits the surface (`className`), the
+ * forwarded `ref`, and `asChild`, but exposes **no `tint`**. The indicator is
+ * always neutral glass per HIG, so there is no accent to recolour and the focus
+ * ring is always the system accent. As a control it also exposes no `material` /
+ * `perf` (the track material is the fixed engine detail `clear`). Segmented adds
+ * the value-bearing string controlled triad (ADR-0015), the `items` model, and
+ * whole-control `disabled`.
  *
  * @remarks
  * The control renders no group text of its own, so an accessible name **must**
- * be supplied via `aria-label` / `aria-labelledby`. `asChild` is omitted (out of
- * scope per spec) — the control is fixed internal elements with engine-driven
- * motion (ADR-0016).
+ * be supplied via `aria-label` / `aria-labelledby`. `asChild` is inherited from
+ * the base but unused (out of scope per spec) — the control is fixed internal
+ * elements with engine-driven motion (ADR-0016).
  */
-export interface SegmentedProps extends LiquidComponentProps, Pick<AriaAttributes, "aria-label" | "aria-labelledby"> {
+export interface SegmentedProps
+  extends Omit<SizedControlProps, "tint">,
+    Pick<AriaAttributes, "aria-label" | "aria-labelledby"> {
   /** The segments, 2..N, rendered equal-width. */
   readonly items: readonly SegmentedItem[]
 
@@ -140,23 +153,15 @@ export interface SegmentedProps extends LiquidComponentProps, Pick<AriaAttribute
   readonly disabled?: boolean
 
   /**
-   * Size of the control — the `small · regular` subset of the canonical
-   * {@link LiquidComponentProps.size | size scale}. Resolved to geometry via the
-   * `data-size` attribute selector in `styles.css`.
+   * Size of the control — the full canonical {@link SegmentedSize} scale
+   * (`mini · small · regular · large · xlarge`). Segmented is the exception that
+   * ships all five sizes (owner change). Resolved to geometry via the `data-size`
+   * attribute selector in `styles.css`; across the five sizes only the box
+   * scales — the label font-size stays constant.
    *
    * @defaultValue `"regular"`
    */
   readonly size?: SegmentedSize
-
-  /**
-   * System-accent of the focus ring (the SwiftUI `.tint(_:)` analogue), applied
-   * via the `data-tint` attribute selector in CSS. Keeps the
-   * {@link LiquidComponentProps} default of `"accent"` (systemBlue); the
-   * indicator pill stays neutral glass even when `tint` is set (HIG).
-   *
-   * @defaultValue `"accent"`
-   */
-  readonly tint?: LiquidTint
 }
 
 /** Deadzone (px) below which a pointer move is a tap, not a drag. */
@@ -224,9 +229,7 @@ export const Segmented = ({
   onChange,
   disabled = false,
   size = "regular",
-  tint = "accent",
   className,
-  perf = "high",
   ref: forwardedRef,
   "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledby,
@@ -248,24 +251,31 @@ export const Segmented = ({
   // indicator-left px (the lens channel).
   const drag = useRef({ active: false, moved: false, startX: 0, x: 0 })
 
-  // switch.mov: the indicator stretches toward the next segment at peak slide
-  // speed. Tuned to the captured reference — stretchMax 1.8 (the lab default
-  // 1.45 read too tame for the ~1.8–1.95× elongation in the frames), a glide
-  // spring at stiffness 260 / damping 26 / mass 1 (≈450–500ms, slight overshoot,
-  // no bounce), and stretchRef 1400 so the elongation saturates earlier than the
-  // engine default. Bound to the pill — it is the only moving element.
+  // The magnifier — the resting pill blooms into a glassy lens with the SAME
+  // magnification feel as the Toggle / Slider thumb. The `progressParams` mirror
+  // Toggle's bloom spring (stiffness 500 / damping 30 / mass 1) so the rest→lens
+  // grow reads identical; the box ratio (rest → 48×40-from-34×24 lens) is carried
+  // in CSS via the --lq-segmented-{rest,lens}-* tokens. The glide spring is the
+  // captured-reference travel (stiffness 260 / damping 26 / mass 1 ≈ 450–500ms,
+  // slight overshoot, no bounce). stretchMax 1.8 + stretchRef 1400 give the
+  // velocity-coupled elongation and the chromatic edge at peak slide speed (the
+  // lab default 1.45 read too tame for the ~1.8–1.95× in the frames). Bound to
+  // the pill — it is the only moving element.
   const lens = useLiquidLens(pillRef, {
     shape: "pill",
     stretchMax: 1.8,
     stretchRef: 1400,
+    progressParams: { stiffness: 500, damping: 30, mass: 1 },
     positionParams: { stiffness: 260, damping: 26, mass: 1 },
   })
 
   // The track is the glass surface (clear material so the glass pill reads
-  // through it); `material` is fixed to "clear" rather than inherited.
+  // through it). Both `material` ("clear") and `perf` ("high", to opt the
+  // edge-lensing filter in) are fixed engine details the component owns — neither
+  // is a public prop (Segmented exposes no `material` / `perf`, like Toggle).
   const {
     props: { className: glassClassName, ...glassAttrs },
-  } = useGlass({ className, material: "clear", perf })
+  } = useGlass({ className, material: "clear", perf: "high" })
 
   const setRef = (node: HTMLDivElement | null): void => {
     trackRef.current = node
@@ -328,7 +338,6 @@ export const Segmented = ({
       data-state={dragging ? "dragging" : "idle"}
       data-disabled={disabled || undefined}
       data-size={size}
-      data-tint={tint}
       data-count={items.length}
       className={["lq-segmented", glassClassName].filter(Boolean).join(" ")}
       onKeyDown={(e: KeyboardEvent<HTMLDivElement>) => {

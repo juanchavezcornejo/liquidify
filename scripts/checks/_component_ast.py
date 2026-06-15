@@ -175,9 +175,44 @@ def _interfaces_in(path: Path) -> tuple[dict[str, dict[str, str]], dict[str, lis
                 for ident in c.children:
                     if ident.type in ("type_identifier", "identifier"):
                         bases.append(node_text(ident, src))
+                    elif ident.type == "generic_type":
+                        base = _generic_base(ident, src)
+                        if base is not None:
+                            bases.append(base)
         props[name] = members
         graph[name] = bases
     return props, graph
+
+
+# The mapped-type utilities whose first type argument is the *base* interface a
+# `<Name>Props extends Omit<Base, "x">` / `Pick<Base, "x">` clause inherits from.
+# Recognising these lets the heritage resolvers (`_ancestor_interfaces`,
+# `effective_props`) see through the wrapper to the shared base — e.g. Segmented's
+# `extends Omit<SizedControlProps, "tint">` resolves to `SizedControlProps`.
+_MAPPED_BASE_UTILITIES = frozenset({"Omit", "Pick"})
+
+
+def _generic_base(node, src: bytes) -> str | None:
+    """Base interface inside an ``Omit<Base, …>`` / ``Pick<Base, …>`` extends head.
+
+    *node* is the ``generic_type`` child of an ``extends_type_clause``. When its
+    head identifier is one of :data:`_MAPPED_BASE_UTILITIES`, the first
+    ``type_identifier`` in its ``type_arguments`` is the wrapped base; otherwise
+    (an unrelated generic base) there is no inheritable base name to add.
+    """
+    head = next(
+        (node_text(c, src) for c in node.children if c.type in ("type_identifier", "identifier")),
+        None,
+    )
+    if head not in _MAPPED_BASE_UTILITIES:
+        return None
+    args = next((c for c in node.children if c.type == "type_arguments"), None)
+    if args is None:
+        return None
+    return next(
+        (node_text(c, src) for c in args.children if c.type in ("type_identifier", "identifier")),
+        None,
+    )
 
 
 def _import_sources(path: Path) -> dict[str, str]:

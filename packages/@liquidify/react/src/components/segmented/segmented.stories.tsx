@@ -1,6 +1,5 @@
 import { Theme } from "@liquidify/glass"
 import type { Meta, StoryObj } from "@storybook/react"
-import { LIQUID_TINTS } from "../../liquid-component-props"
 import { Caption, Row, Stack, StorySection } from "../../story-kit"
 import { Segmented, type SegmentedItem } from "./segmented"
 
@@ -19,6 +18,11 @@ const COUNT_5: SegmentedItem[] = [
   { value: "3", label: "3" },
   { value: "4", label: "4" },
   { value: "5", label: "5" },
+]
+const ABC: SegmentedItem[] = [
+  { value: "a", label: "A" },
+  { value: "b", label: "B" },
+  { value: "c", label: "C" },
 ]
 // Icon-only segments — abstract glyphs (list · grid · rows) keep v1 text-free
 // without pulling an icon dependency; each carries an accessible name via the
@@ -50,6 +54,8 @@ const ICONS: SegmentedItem[] = [
   },
 ]
 
+const SIZES = ["mini", "small", "regular", "large", "xlarge"] as const
+
 const meta = {
   title: "Controls/Segmented",
   component: Segmented,
@@ -58,8 +64,7 @@ const meta = {
     value: { control: "text" },
     defaultValue: { control: "text" },
     disabled: { control: "boolean" },
-    size: { control: "select", options: ["small", "regular"] },
-    tint: { control: "select", options: LIQUID_TINTS },
+    size: { control: "select", options: SIZES },
   },
 } satisfies Meta<typeof Segmented>
 
@@ -71,77 +76,67 @@ export const Default: Story = {
   render: () => (
     // No wrapper styling: the page renders Segmenteds 1:1 with the engine;
     // layout and prose come only from the sanctioned story-kit primitives
-    // (ADR-0020).
+    // (ADR-0020). Providers (<Theme>) wrap to flip light/dark scopes.
     <Stack>
       <StorySection title="States & Content">
         <Stack gap="var(--lq-space-8)">
-          <Segmented aria-label="2 segments" items={COUNT_2} />
-          <Segmented aria-label="3 segments" items={COUNT_3} defaultValue="week" />
-          <Segmented aria-label="5 segments" items={COUNT_5} defaultValue="3" />
+          <Caption>Rest and disabled (the whole control dimmed and greyed, like Toggle / Slider).</Caption>
+          <Row gap="var(--lq-space-12)">
+            <Segmented aria-label="3 segments" items={COUNT_3} defaultValue="week" />
+            <Segmented aria-label="Disabled" items={COUNT_3} defaultValue="week" disabled />
+          </Row>
         </Stack>
       </StorySection>
 
       {/*
         Dark scheme: the engine resolves light/dark via <Theme>, which owns
         `color-scheme` for every `light-dark(...)` token — `emulateMedia` alone
-        can't flip it. Nesting <Theme type="dark"> here overrides the global
-        light decorator (innermost wins) so the catalog shows both schemes 1:1,
+        can't flip it. Nesting <Theme type="dark"> overrides the global light
+        decorator (innermost wins) so the catalog shows both schemes 1:1,
         matching the reference. No inline styling — provider wrapping only.
       */}
       <Theme type="dark">
         <StorySection title="States & Content">
           <Stack gap="var(--lq-space-8)">
-            <Segmented aria-label="Dark 2 segments" items={COUNT_2} />
-            <Segmented aria-label="Dark 3 segments" items={COUNT_3} defaultValue="week" />
-            <Segmented aria-label="Dark disabled" items={COUNT_3} defaultValue="week" disabled />
+            <Caption>Dark scheme — rest and disabled.</Caption>
+            <Row gap="var(--lq-space-12)">
+              <Segmented aria-label="Dark rest" items={COUNT_3} defaultValue="week" />
+              <Segmented aria-label="Dark disabled" items={COUNT_3} defaultValue="week" disabled />
+            </Row>
           </Stack>
         </StorySection>
       </Theme>
 
+      {/* Counts (2 / 3 / 5) — titled with the sanctioned "Content" vocabulary
+          (story_sections / STORY_SECTION_VOCAB); the caption carries the intent. */}
       <StorySection title="Content">
         <Stack gap="var(--lq-space-8)">
-          <Caption>Icon-only segments — same equal-width geometry, no text labels.</Caption>
-          <Segmented aria-label="Layout" items={ICONS} />
+          <Caption>Equal-width segments — 2, 3, and 5 counts.</Caption>
+          <Segmented aria-label="Two-up" items={COUNT_2} />
+          <Segmented aria-label="Three-up" items={COUNT_3} defaultValue="week" />
+          <Segmented aria-label="Five-up" items={COUNT_5} defaultValue="3" />
         </Stack>
       </StorySection>
 
-      <StorySection title="States & Content">
-        <Row gap="var(--lq-space-12)">
-          <Segmented aria-label="Enabled" items={COUNT_3} defaultValue="week" />
-          <Segmented aria-label="Disabled" items={COUNT_3} defaultValue="week" disabled />
-        </Row>
+      <StorySection title="Styles">
+        <Stack gap="var(--lq-space-8)">
+          <Caption>Text segments vs icon-only segments — same equal-width geometry.</Caption>
+          <Segmented aria-label="Text segments" items={COUNT_3} defaultValue="week" />
+          <Segmented aria-label="Icon segments" items={ICONS} />
+        </Stack>
       </StorySection>
 
       <StorySection title="Sizes">
-        {(["small", "regular"] as const).map((size) => (
-          <Row key={size} gap="var(--lq-space-8)">
-            <Segmented aria-label={`${size} segmented`} items={COUNT_3} size={size} defaultValue="week" />
-          </Row>
-        ))}
-      </StorySection>
-
-      <StorySection title="Tint palette">
-        {LIQUID_TINTS.map((tint) => (
-          <Segmented key={tint} aria-label={`${tint} ring`} items={COUNT_2} tint={tint} />
-        ))}
-      </StorySection>
-
-      <StorySection title="Content">
         <Stack gap="var(--lq-space-8)">
           <Caption>
-            A live segmented control — select a segment to see the indicator glide: the neutral pill lifts into a
-            translucent, velocity-stretched glass form that elongates along the travel at peak speed, then settles
-            opaque on the destination. Drag the active pill to scrub it.
+            All five — mini · small · regular · large · xlarge. The box scales; the label size stays constant.
           </Caption>
-          <Segmented aria-label="Interactive segmented" items={COUNT_3} defaultValue="week" />
+          {SIZES.map((size) => (
+            <Row key={size} gap="var(--lq-space-8)">
+              <Segmented aria-label={`${size} segmented`} items={ABC} size={size} defaultValue="a" />
+            </Row>
+          ))}
         </Stack>
-      </StorySection>
-
-      <StorySection title="Layout">
-        <Row gap="var(--lq-space-12)">
-          <Caption>View</Caption>
-          <Segmented aria-label="View mode" items={COUNT_3} defaultValue="day" />
-        </Row>
       </StorySection>
     </Stack>
   ),

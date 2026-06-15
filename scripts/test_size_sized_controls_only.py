@@ -108,6 +108,25 @@ export const Widget = (props: WidgetProps) => null
     assert _run([_impl(tmp_path, "widget", body)]) == []
 
 
+def test_omit_of_sized_control_props_keeps_size_passes(tmp_path):
+    # Segmented's heritage: `extends Omit<SizedControlProps, "tint">` drops tint
+    # but KEEPS `size`. The resolver must see through the `Omit<…>` head so both
+    # the effective `size` prop and the `SizedControlProps` ancestor resolve —
+    # otherwise the inherited `size` would look like a bare-base size axis.
+    body = """
+import type { SizedControlProps } from "../../liquid-component-props"
+
+export type WidgetSize = "mini" | "small" | "regular" | "large" | "xlarge"
+
+export interface WidgetProps extends Omit<SizedControlProps, "tint"> {
+  readonly size?: WidgetSize
+}
+
+export const Widget = (props: WidgetProps) => null
+"""
+    assert _run([_impl(tmp_path, "widget", body)]) == []
+
+
 # --- failing ----------------------------------------------------------------
 
 
