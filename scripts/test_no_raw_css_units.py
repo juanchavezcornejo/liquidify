@@ -131,3 +131,53 @@ class TestPropertyAwareSuggester:
         px = [r for r in reports if '8px' in r.message]
         assert len(px) == 1
         assert 'var(--lq-space-8)' in (px[0].fix or '')
+
+
+# ---------------------------------------------------------------------------
+# Absolute length units — px/pt are covered above; cm/mm/pc/in close the rule
+# (R1, LQ-710): every length must be a var(--lq-*) token, no absolute unit.
+# ---------------------------------------------------------------------------
+
+
+class TestAbsoluteLengthUnits:
+    @pytest.mark.parametrize("unit", ["cm", "mm", "pc", "in"])
+    def test_absolute_unit_is_forbidden(self, unit: str, fake_tokens: Path):
+        content = f".x {{ width: 2{unit}; }}\n"
+        reports = _run_on(content, fake_tokens, suffix=".css")
+        hits = [r for r in reports if f'"2{unit}"' in r.message]
+        assert len(hits) == 1, [r.message for r in reports]
+        assert hits[0].severity == "error"
+
+    def test_in_does_not_match_inside_words(self, fake_tokens: Path):
+        # `margin`, `inset` and a `var(--lq-*)` token must NOT trip the `in`
+        # rule — it requires a digit immediately abutting `in`.
+        content = ".x { margin: var(--lq-space-8); inset: 0; }\n"
+        reports = _run_on(content, fake_tokens, suffix=".css")
+        in_hits = [r for r in reports if 'Raw in value' in r.message]
+        assert in_hits == [], [r.message for r in in_hits]
+
+    def test_mm_does_not_swallow_a_token_name(self, fake_tokens: Path):
+        # A token reference like `--lq-comment-...` (contains "mm") must not
+        # be flagged — the unit rule needs a leading number.
+        content = ".x { color: var(--lq-color-summary); }\n"
+        reports = _run_on(content, fake_tokens, suffix=".css")
+        mm_hits = [r for r in reports if 'Raw mm value' in r.message]
+        assert mm_hits == []
+
+    def test_toggle_styles_stay_green_for_abs_units(self):
+        # The shipped Toggle CSS lives in src/styles.css and uses tokens only;
+        # tightening the unit rule must not flag it.
+        repo_root = Path(__file__).resolve().parent.parent
+        styles = (
+            repo_root
+            / "packages" / "@liquidify" / "react" / "src" / "styles.css"
+        )
+        if not styles.exists():  # pragma: no cover - environment guard
+            return
+        checker = NoRawCssUnits(changed_files=[], stage="pre-commit")
+        reports = checker.run([styles])
+        abs_hits = [
+            r for r in reports
+            if any(f'Raw {u} value' in r.message for u in ("cm", "mm", "pc", "in"))
+        ]
+        assert abs_hits == [], [r.message for r in abs_hits]

@@ -121,6 +121,25 @@ def _jsx_element_name(open_node, src: bytes) -> str | None:
     return None
 
 
+def _jsx_element_names(path: Path) -> set[str]:
+    """Set of rendered JSX *element* names in *path* (e.g. ``Material``).
+
+    This is the tag a component *renders* (``<Material …>``), distinct from a
+    ``material`` JSX *attribute* on some other element (``<Glass material=…>``).
+    Used by ``material_presentational_only`` to detect a rendered ``<Material>``
+    provider without false-positiving on the engine's ``material=`` attribute.
+    """
+    tree = parse(path)
+    src = path.read_bytes()
+    out: set[str] = set()
+    for n in _walk(tree.root_node):
+        if n.type in ("jsx_opening_element", "jsx_self_closing_element"):
+            name = _jsx_element_name(n, src)
+            if name:
+                out.add(name)
+    return out
+
+
 def _interfaces_in(path: Path) -> tuple[dict[str, dict[str, str]], dict[str, list[str]]]:
     """Parse *path* → (interface name → own prop names, interface → bases).
 

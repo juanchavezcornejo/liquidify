@@ -34,6 +34,23 @@ from scripts.lib.report import Report
 RAW_PX_RE = re.compile(r'\b(\d+(?:\.\d+)?)\s*px\b', re.IGNORECASE)
 RAW_EM_RE = re.compile(r'\b(\d+(?:\.\d+)?)\s*em\b', re.IGNORECASE)
 RAW_PT_RE = re.compile(r'\b(\d+(?:\.\d+)?)\s*pt\b', re.IGNORECASE)
+# The remaining absolute CSS length units (cm/mm/pc/in). px and pt are flagged
+# above; em (relative but still banned, rem is the only relative unit allowed)
+# is flagged separately. Together these close the "no absolute length unit"
+# rule (ADR-0003) — every length must be a var(--lq-*) token. `in` requires a
+# digit immediately abutting it and a non-word/non-dot char before the number
+# so it never matches inside a word (`margin`, `inset`, `0.5in` of a token).
+RAW_CM_RE = re.compile(r'\b(\d+(?:\.\d+)?)\s*cm\b', re.IGNORECASE)
+RAW_MM_RE = re.compile(r'\b(\d+(?:\.\d+)?)\s*mm\b', re.IGNORECASE)
+RAW_PC_RE = re.compile(r'\b(\d+(?:\.\d+)?)\s*pc\b', re.IGNORECASE)
+RAW_IN_RE = re.compile(r'(?<![\w.])(\d+(?:\.\d+)?)in\b', re.IGNORECASE)
+# (unit suffix, human label) for the secondary absolute-length sweep.
+RAW_ABS_LEN_RES = (
+    (RAW_CM_RE, "cm"),
+    (RAW_MM_RE, "mm"),
+    (RAW_PC_RE, "pc"),
+    (RAW_IN_RE, "in"),
+)
 RAW_COLOR_RE = re.compile(
     r'(?:#[0-9a-fA-F]{3,8}\b|'
     r'\brgba?\s*\([^)]+\)|'
@@ -288,6 +305,21 @@ class NoRawCssUnits(Checker):
                 line=lineno,
                 fix='Use a var(--lq-*) token (pt→rem conversion is automatic at build time)',
             ))
+
+        for unit_re, unit in RAW_ABS_LEN_RES:
+            for m in unit_re.finditer(line):
+                val = m.group(1) + unit
+                reports.append(Report(
+                    checker=self.name,
+                    severity='error',
+                    message=(
+                        f'Raw {unit} value "{val}" is forbidden — absolute length '
+                        f'units are banned (ADR-0003)'
+                    ),
+                    file=fpath,
+                    line=lineno,
+                    fix='Use a var(--lq-*) token (rem) instead',
+                ))
 
         for m in RAW_COLOR_RE.finditer(line):
             val = m.group(0)
