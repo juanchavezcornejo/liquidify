@@ -3,30 +3,33 @@
 /**
  * Slider — the horizontal value selector of the `\@liquidify/react` package.
  *
- * The web analogue of SwiftUI `Slider(value:in:step:)`, rendering Apple's
- * Liquid Glass material via the CSS/SVG glass engine (ADR-0009). The DOM root is
- * a focusable `<div role="slider">` that *is* the track and the `useGlass`
- * surface (`material="clear"`, so the accent fill is never frosted over). Inside
- * it sit three children: a neutral rail (the maximum track), an accent fill (the
- * minimum track, whose `width` reads the smoothed `--lq-lens-x`), and one
- * `GlassPrimitive material="clear"` thumb wrapping an opaque white "coat" knob
- * whose opacity is `calc(1 - --lq-lens-progress)`.
+ * The web analogue of SwiftUI `Slider(value:in:step:)`. Unlike the era-one
+ * slider there is **no glass container box**: the root is a plain, focusable
+ * `<div role="slider">` that draws a neutral groove rail, a `LiquidColor`-tinted
+ * minimum-track fill, and a glass thumb. Only the **thumb** is glass — one
+ * `GlassPrimitive material="clear"` lens wrapping an opaque white "coat" pill
+ * whose opacity is `calc(1 - --lq-lens-progress)`, so the pill reads solid at
+ * rest and reveals the magnifier mid-press. The thumb reuses Toggle's exact
+ * pill + magnifier geometry (the shared `--lq-toggle-{thumb,lens}-*` values,
+ * mirrored into `--lq-slider-{thumb,lens}-*`).
  *
  * The signature behaviour is the liquid-lens thumb: the {@link useLiquidLens}
  * controller is bound to the **track** (not the thumb, the key divergence from
  * Toggle) so the inheriting `--lq-lens-*` custom properties drive the fill width
- * and the thumb transform from one smoothed source — they can never desync. On
- * press the opaque knob grows into a translucent glass magnifier (~1.5×) that
- * follows the pointer 1:1 while the fill tracks it in lockstep; release
- * contracts it opaque. Motion lifted verbatim from the engine-v2 bench (LQ-514)
- * and tokenised for production.
+ * and the thumb transform from one smoothed source — they can never desync. At
+ * rest (lens-progress ≈ 0) the thumb is clamped fully **within** the track; while
+ * glassy (pressed / dragging) the clamp relaxes and the magnifier may overhang
+ * the bar end — a pure-CSS interpolation off `--lq-lens-progress` (no JS layout
+ * animation).
  *
- * Unlike Toggle (which diverges its default to green), Slider keeps the
- * {@link LiquidComponentProps} default `tint="accent"` (= systemBlue), matching
- * the HIG slider fill.
+ * Slider is an interactive control: `SliderProps extends ControlProps`, so it
+ * carries `className` / `ref` / `asChild` and the restricted system-colour
+ * `tint`, but exposes **no** `material` / `perf` / `size`. The fill defaults to
+ * system blue (HIG slider fill, unlike Toggle's green) and follows the `tint`
+ * prop across the {@link LIQUID_COLORS} palette.
  *
  * @remarks
- * Spec: LQ-711. Geometry, colour, and motion are resolved entirely through
+ * Spec: LQ-711. Geometry, colour, and motion resolve entirely through
  * `var(--lq-*)` tokens via `data-*` attribute selectors in `styles.css`; no raw
  * units live in source (ADR-0003).
  *
@@ -35,50 +38,56 @@
  * <Slider aria-label="Volume" defaultValue={0.5} onChange={(v) => setVolume(v)} />
  * ```
  */
-import { GlassPrimitive, useGlass, useLiquidLens } from "@liquidify/glass"
+import { GlassPrimitive, useLiquidLens } from "@liquidify/glass"
 import {
   type AriaAttributes,
   type KeyboardEvent,
   type PointerEvent,
   type ReactElement,
+  type ReactNode,
   useCallback,
   useEffect,
   useRef,
   useState,
 } from "react"
-import type { LiquidComponentProps, LiquidTint } from "../../liquid-component-props"
-import type { Size } from "../../sizing"
+import type { ControlProps, LiquidColor } from "../../liquid-component-props"
 import "../../styles.css"
 
-export type { GlassMaterial, GlassPerf } from "@liquidify/glass"
-export type { LiquidComponentProps, LiquidTint } from "../../liquid-component-props"
+export type { ControlProps, LiquidColor } from "../../liquid-component-props"
 
 /**
- * The subset of the canonical size scale Slider implements (ADR-0018):
- * `small` (compact, for toolbars / dense list rows) and `regular` (the iOS
- * standard slider, the default). `mini` / `large` / `xlarge` are intentionally
- * excluded — Apple ships a single slider size.
+ * The init-form family of the Slider, the SwiftUI `Slider` initialisers mapped
+ * onto one prop (ADR-0023), resolved via the `data-variant` CSS selector:
+ *
+ * - `plain` — continuous, full-width track (`Slider(value:in:)`).
+ * - `stepped` — snaps the value to `step` and the keyboard increment is `step`
+ *   (`Slider(value:in:step:)`); no drawn ticks in v1.
+ * - `bounds` — the track is shortened to seat a leading `minIcon` and trailing
+ *   `maxIcon` (`Slider(value:in:minimumValueLabel:maximumValueLabel:)`).
  */
-export type SliderSize = Extract<Size, "small" | "regular">
+export type SliderVariant = "plain" | "stepped" | "bounds"
 
 /**
  * Props for the {@link Slider} component.
  *
- * Extends {@link LiquidComponentProps} — the shared glass-control base — so the
- * surface (`className`), the forwarded `ref`, the system-accent `tint`, and the
- * engine chain (`material` / `perf`) are common to every control. Slider adds
- * the numeric controlled triad (ADR-0015), the `min` / `max` / `step` value
- * model, `disabled`, and narrows `size` to the two slider sizes.
+ * Extends {@link ControlProps} — the interactive-control base — so the surface
+ * (`className`), the forwarded `ref`, `asChild`, and the restricted
+ * system-colour `tint` are inherited. As a control Slider exposes **no**
+ * `material` / `perf` (the thumb material is the fixed engine detail `clear`,
+ * not a consumer knob) and **no** `size` (Apple ships a single slider geometry).
+ * It adds the numeric controlled triad (ADR-0015), the `min` / `max` / `step`
+ * value model, `variant`, the `bounds` glyph slots, and `disabled`.
  *
  * @remarks
  * No `children`: the slider renders no text of its own, so an accessible name
  * **must** be supplied via `aria-label` / `aria-labelledby`. An optional
  * `aria-valuetext` is forwarded for stepped / labelled values where a bare
- * number is unclear. `asChild` is omitted (out of scope per spec) — the slider
- * is fixed internal elements with engine-driven motion (ADR-0016).
+ * number is unclear. `asChild` is inherited from the base but unused (out of
+ * scope per spec) — the slider is fixed internal elements with engine-driven
+ * motion (ADR-0016).
  */
 export interface SliderProps
-  extends LiquidComponentProps,
+  extends ControlProps,
     Pick<AriaAttributes, "aria-label" | "aria-labelledby" | "aria-valuetext"> {
   /**
    * Controlled value. Passing this switches Slider to controlled mode: the
@@ -103,6 +112,12 @@ export interface SliderProps
   readonly onChange?: (next: number) => void
 
   /**
+   * Fires `true` on press / drag start and `false` on release — the SwiftUI
+   * `onEditingChanged` analogue.
+   */
+  readonly onEditingChanged?: (editing: boolean) => void
+
+  /**
    * Lower bound of the value range.
    *
    * @defaultValue `0`
@@ -118,38 +133,52 @@ export interface SliderProps
 
   /**
    * Snap increment. `0` is continuous (free movement); a positive value snaps
-   * the committed value to the nearest `min + round((raw - min) / step) * step`.
+   * the committed value to the nearest `min + round((raw - min) / step) * step`
+   * and drives the `stepped` keyboard increment.
    *
    * @defaultValue `0` (continuous)
    */
   readonly step?: number
 
   /**
-   * When `true`, the slider is dimmed, removed from the tab order
-   * (`tabIndex={-1}`), and all pointer / keyboard interaction is suppressed.
-   * Since the root is a `<div role="slider">` (no native `disabled`), this sets
-   * `aria-disabled` plus a `data-disabled` styling hook.
+   * The init-form family of the slider ({@link SliderVariant}), resolved via the
+   * `data-variant` CSS selector.
+   *
+   * @defaultValue `"plain"`
+   */
+  readonly variant?: SliderVariant
+
+  /**
+   * Leading bound glyph for `variant="bounds"` — an `<Icon>` / `ReactNode`
+   * flanking the shortened track (the SwiftUI `minimumValueLabel` analogue).
+   * Decorative; it does not supply the accessible name.
+   */
+  readonly minIcon?: ReactNode
+
+  /**
+   * Trailing bound glyph for `variant="bounds"` — an `<Icon>` / `ReactNode`
+   * flanking the shortened track (the SwiftUI `maximumValueLabel` analogue).
+   * Decorative; it does not supply the accessible name.
+   */
+  readonly maxIcon?: ReactNode
+
+  /**
+   * When `true`, the slider is dimmed (fill dimmed + thumb greyed), removed from
+   * the tab order (`tabIndex={-1}`), and all pointer / keyboard interaction is
+   * suppressed. Since the root is a `<div role="slider">` (no native
+   * `disabled`), this sets `aria-disabled` plus a `data-disabled` styling hook.
    */
   readonly disabled?: boolean
 
   /**
-   * Size of the slider — the `small · regular` subset of the canonical
-   * {@link LiquidComponentProps.size | size scale}. Resolved to geometry via the
-   * `data-size` attribute selector in `styles.css`.
-   *
-   * @defaultValue `"regular"`
-   */
-  readonly size?: SliderSize
-
-  /**
    * System-accent of the minimum-track fill (the SwiftUI `.tint(_:)` analogue),
-   * applied via the `data-tint` attribute selector in CSS. Keeps the
-   * {@link LiquidComponentProps} default of `"accent"` (systemBlue): per Apple
-   * HIG the slider fill is blue (unlike Toggle's green on-track).
+   * drawn from the restricted {@link LIQUID_COLORS} palette and applied via the
+   * `data-tint` attribute selector in CSS. Per Apple HIG the slider fill is
+   * system blue, so Slider defaults to `"blue"` (unlike Toggle's green).
    *
-   * @defaultValue `"accent"`
+   * @defaultValue `"blue"`
    */
-  readonly tint?: LiquidTint
+  readonly tint?: LiquidColor
 }
 
 /** Continuous (step=0) keyboard increment as a fraction of the range (1%). */
@@ -162,8 +191,9 @@ const clamp = (n: number, lo: number, hi: number): number => Math.max(lo, Math.m
 /**
  * Slider — the glass value selector of `\@liquidify/react`.
  *
- * Renders a `<div role="slider">` (the track) wrapping the neutral rail, the
- * accent fill, and a single `GlassPrimitive material="clear"` thumb. The
+ * Renders a plain `<div role="slider">` (the geometry/measurement basis and
+ * event target — NOT a glass surface) wrapping the neutral rail, the accent
+ * fill, and a single `GlassPrimitive material="clear"` thumb. The
  * grow/follow/contract motion is the engine {@link useLiquidLens} controller
  * bound to the track; the fill width and thumb geometry are pure CSS off
  * `--lq-lens-progress` / `--lq-lens-x`, so there is no JS layout animation.
@@ -176,7 +206,8 @@ const clamp = (n: number, lo: number, hi: number): number => Math.max(lo, Math.m
  * - Named export only. No default export (ADR, biome).
  * - Styling tokens-only (ADR-0003). The lens custom properties are written by
  *   the engine; CSS consumes them.
- * - Glass surface via `useGlass()`; the thumb glass via `GlassPrimitive`.
+ * - The only glass element is the thumb (`GlassPrimitive`); the root draws no
+ *   glass material of its own (no `useGlass`).
  *
  * @example
  * ```tsx
@@ -187,19 +218,23 @@ export const Slider = ({
   value,
   defaultValue,
   onChange,
+  onEditingChanged,
   min = 0,
   max = 1,
   step = 0,
+  variant = "plain",
+  minIcon,
+  maxIcon,
   disabled = false,
-  size = "regular",
-  tint = "accent",
+  tint = "blue",
   className,
-  perf = "high",
   ref: forwardedRef,
   "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledby,
   "aria-valuetext": ariaValueText,
 }: SliderProps): ReactElement => {
+  // `stepped` snaps to the `step` prop even when no positive step is given by
+  // falling back to no-op (continuous): only a positive step quantises.
   // Quantise a raw value into the consumer's domain: clamp to [min, max], then
   // snap to the nearest step when stepped. One funnel for every commit path
   // (pointer, keyboard, controlled clamp).
@@ -217,24 +252,24 @@ export const Slider = ({
   const [internalValue, setInternalValue] = useState(() => quantise(defaultValue ?? min))
   const current = quantise(isControlled ? value : internalValue)
 
-  const trackRef = useRef<HTMLDivElement>(null)
+  // The ROOT <div role="slider"> is the event target + forwarded ref; the inner
+  // .lq-slider-track is the geometry/measurement basis (it is the element the
+  // lens binds to, so for the `bounds` variant the shortened track — not the
+  // root — drives the value mapping). They coincide for plain / stepped.
+  const rootRef = useRef<HTMLDivElement>(null)
+  const trackRef = useRef<HTMLSpanElement>(null)
   const thumbRef = useRef<HTMLDivElement>(null)
   const seeded = useRef(false)
   const [dragging, setDragging] = useState(false)
 
-  // The lens binds to the TRACK (not the thumb): --lq-lens-* custom properties
-  // inherit, so the thumb transform AND the accent fill width both read the same
-  // smoothed --lq-lens-x and can never desync. shape "pill" matches the knob.
+  // The lens binds to the inner TRACK (not the thumb): --lq-lens-* custom
+  // properties inherit to the fill + thumb (both track children), so the thumb
+  // transform AND the accent fill width read the same smoothed --lq-lens-x and
+  // can never desync. shape "pill" matches the knob.
   const lens = useLiquidLens(trackRef, { shape: "pill" })
 
-  // The track is the glass surface; material is fixed to "clear" (not inherited)
-  // so the accent fill is never frosted over.
-  const {
-    props: { className: glassClassName, ...glassAttrs },
-  } = useGlass({ className, material: "clear", perf })
-
   const setRef = (node: HTMLDivElement | null): void => {
-    trackRef.current = node
+    rootRef.current = node
     if (typeof forwardedRef === "function") forwardedRef(node)
     else if (forwardedRef !== null && forwardedRef !== undefined) {
       ;(forwardedRef as { current: HTMLElement | null }).current = node
@@ -245,10 +280,12 @@ export const Slider = ({
   // by the measured track width — fill width and thumb centre share it).
   const fractionOf = useCallback((v: number): number => (max > min ? (v - min) / (max - min) : 0), [min, max])
 
-  // Map a 0..1 fraction to the --lq-lens-x px channel: the fill width / thumb
-  // centre on the measured track, so geometry follows [data-size] without
-  // re-encoding px in JS. Falls back to the raw fraction when the rect is
-  // unmeasurable (jsdom 0×0) so the lens still receives a finite value.
+  // Map a 0..1 fraction to the --lq-lens-x px channel: the TRUE value position on
+  // the measured track. This is the fill width AND the un-clamped thumb centre;
+  // the rest-vs-glassy clamp (#6) is applied in CSS off --lq-lens-progress (the
+  // thumb stays inside at rest, overhangs while glassy). Falls back to the raw
+  // fraction when the rect is unmeasurable (jsdom 0×0) so the lens still
+  // receives a finite value.
   const lensX = useCallback((fraction: number): number => {
     const rect = trackRef.current?.getBoundingClientRect()
     /* v8 ignore next -- jsdom getBoundingClientRect is mocked non-zero in the unit suite, so the 0-width fallback is the unreachable browser-only guard; real browsers always measure a non-zero track post-mount */
@@ -272,7 +309,7 @@ export const Slider = ({
   }
 
   // Pointer x → a value in the consumer domain (jump-to-pointer). The track box
-  // is measured live so the mapping tracks [data-size] / container width.
+  // is measured live so the mapping tracks the container width.
   const valueAt = (clientX: number): number => {
     const rect = trackRef.current?.getBoundingClientRect()
     /* v8 ignore next -- the rect is mocked non-zero under test and resolves post-mount in browsers; the undefined/zero-width guard is unreachable in both */
@@ -307,7 +344,6 @@ export const Slider = ({
 
   return (
     <div
-      {...glassAttrs}
       ref={setRef}
       role="slider"
       tabIndex={disabled ? -1 : 0}
@@ -321,9 +357,9 @@ export const Slider = ({
       aria-disabled={disabled || undefined}
       data-state={dragging ? "dragging" : "idle"}
       data-disabled={disabled || undefined}
-      data-size={size}
+      data-variant={variant}
       data-tint={tint}
-      className={["lq-slider", glassClassName].filter(Boolean).join(" ")}
+      className={["lq-slider", className].filter(Boolean).join(" ")}
       onKeyDown={(e: KeyboardEvent<HTMLDivElement>) => {
         if (disabled) return
         const next = keyValue(e.key)
@@ -335,6 +371,7 @@ export const Slider = ({
         if (disabled) return
         e.currentTarget.setPointerCapture(e.pointerId)
         setDragging(true)
+        onEditingChanged?.(true)
         lens?.grab() // press = grow the thumb into the magnifier in place
         commit(valueAt(e.clientX)) // jump-to-pointer
       }}
@@ -344,18 +381,32 @@ export const Slider = ({
       }}
       onPointerUp={() => {
         setDragging(false)
+        onEditingChanged?.(false)
         lens?.release()
       }}
       onPointerCancel={() => {
         setDragging(false)
+        onEditingChanged?.(false)
         lens?.release()
       }}
     >
-      <span aria-hidden="true" className="lq-slider-rail" />
-      <span aria-hidden="true" className="lq-slider-fill" />
-      <GlassPrimitive ref={thumbRef} as="span" material="clear" perf="high" shape="pill" className="lq-slider-thumb">
-        <span aria-hidden="true" className="lq-slider-coat" />
-      </GlassPrimitive>
+      {variant === "bounds" && minIcon !== undefined ? (
+        <span aria-hidden="true" className="lq-slider-bound lq-slider-bound-min">
+          {minIcon}
+        </span>
+      ) : null}
+      <span ref={trackRef} aria-hidden="true" className="lq-slider-track">
+        <span aria-hidden="true" className="lq-slider-rail" />
+        <span aria-hidden="true" className="lq-slider-fill" />
+        <GlassPrimitive ref={thumbRef} as="span" material="clear" perf="high" shape="pill" className="lq-slider-thumb">
+          <span aria-hidden="true" className="lq-slider-coat" />
+        </GlassPrimitive>
+      </span>
+      {variant === "bounds" && maxIcon !== undefined ? (
+        <span aria-hidden="true" className="lq-slider-bound lq-slider-bound-max">
+          {maxIcon}
+        </span>
+      ) : null}
     </div>
   )
 }

@@ -509,54 +509,69 @@
 }
 
 /* ======================================================================== */
-/* Slider (LQ-711) — the glass horizontal value selector.                   */
+/* Slider (LQ-711) — the horizontal value selector (NO glass container box). */
 /*                                                                          */
-/* The <div role="slider"> IS the track and the useGlass surface (clear, so */
-/* the fill is never frosted over). It holds three children: a neutral rail */
-/* (.lq-slider-rail, the maximum track), an accent fill (.lq-slider-fill,   */
-/* the minimum track, whose width reads --lq-lens-x), and one GlassPrimitive*/
-/* thumb (.lq-slider-thumb) wrapping an opaque white coat (.lq-slider-coat) */
-/* that fades as the engine's --lq-lens-progress rises, so the knob reveals */
+/* The root <div role="slider"> is a PLAIN element — the geometry / event   */
+/* target — that draws NO glass material of its own (no useGlass). It holds  */
+/* an inner .lq-slider-track (the measurement basis the lens binds to) with  */
+/* three children: a neutral rail (.lq-slider-rail, the maximum track), an   */
+/* accent fill (.lq-slider-fill, the minimum track, whose width reads        */
+/* --lq-lens-x), and ONE GlassPrimitive thumb (.lq-slider-thumb) — the only  */
+/* glass in the component — wrapping an opaque white coat (.lq-slider-coat)  */
+/* that fades as the engine's --lq-lens-progress rises, so the knob reveals  */
 /* the glass magnifier mid-press.                                           */
 /*                                                                          */
-/* The lens binds to the TRACK (not the thumb — the Toggle divergence): the */
-/* inheriting --lq-lens-x drives the fill width AND the thumb transform from*/
-/* one smoothed source, so they can never desync. The fill is system blue   */
-/* by default (HIG slider fill) and follows the [data-tint] axis Toggle     */
-/* established. Geometry is composed from the shared --lq-space-* /          */
-/* --lq-radius-* scale keyed by [data-size]; all motion is pure CSS off      */
-/* --lq-lens-x / --lq-lens-progress (both written by the engine).           */
+/* The lens binds to the inner TRACK (not the thumb — the Toggle divergence):*/
+/* the inheriting --lq-lens-x drives the fill width AND the thumb transform  */
+/* from one smoothed source, so they can never desync. The fill is system    */
+/* blue by default (HIG slider fill) and follows the [data-tint] axis Toggle */
+/* established. The thumb reuses Toggle's EXACT pill + magnifier geometry —   */
+/* the --lq-slider-{thumb,lens}-* tokens carry Toggle's --lq-toggle-* values  */
+/* verbatim, so the two knobs are pixel-identical at rest and at full lens.  */
 /*                                                                          */
-/* Token-driven geometry (regular = the iOS standard slider):               */
-/*   --lq-slider-track-w / --lq-slider-track-h  track box (track-h = hit)    */
-/*   --lq-slider-rail-h                          rail / fill thickness       */
-/*   --lq-slider-thumb-w / --lq-slider-thumb-h   rest pill knob              */
-/*   --lq-slider-lens-w  / --lq-slider-lens-h    knob at full magnifier      */
+/* Clamp (rest vs glassy, #6): at rest the thumb centre is clamped INSIDE    */
+/* the track (inset by half the pill width); while glassy the clamp relaxes  */
+/* and the magnifier may OVERHANG the bar end — a pure-CSS interpolation off  */
+/* --lq-lens-progress between the rest-clamped X and the raw --lq-lens-x.    */
+/*                                                                          */
+/* Three variants via [data-variant]: plain (full-width), stepped (snap is   */
+/* JS-only, no drawn ticks), bounds (shortened track flanked by min/maxIcon).*/
+/* Slider is not sizable — one fixed geometry, no [data-size].              */
 /* ======================================================================== */
 
 /* --- specificity (0,1,0): base --- */
 
 .lq-slider {
   /*
-   * Regular (default) geometry; [data-size] overrides the box below. These are
-   * component-local custom properties (always defined on this rule), so the
+   * Single fixed geometry (Slider is not sizable). These are component-local
+   * custom properties (always defined on this rule), so the
    * `var(--lq-slider-*, <token>)` fallbacks are static-analysis safety nets the
    * token checker reads — they never resolve at runtime.
    *
-   * Regular reads off the iOS reference: a ~220pt track at a 44pt hit height,
-   * a 4pt rail, a 34×22pt pill knob that grows to a 58×38pt magnifier on press.
+   * The thumb reuses TOGGLE's exact pill + magnifier geometry: thumb-w/h are
+   * Toggle's --lq-toggle-thumb-w/h and lens-w/h are Toggle's --lq-toggle-lens-w/h
+   * (Toggle thumb-h = track-h − 2·pad = (space-24+space-4) − 2·space-2), so the
+   * two controls' knobs are identical at rest and at full lens. The track is a
+   * ~220pt rail at the 44pt hit height; --lq-slider-rail-h is the rail/fill
+   * thickness.
    */
   --lq-slider-track-w: calc(var(--lq-space-64) * 3 + var(--lq-space-24));
   --lq-slider-track-h: var(--lq-hit-target-touch);
   --lq-slider-rail-h: calc(var(--lq-space-4) + var(--lq-space-2));
   --lq-slider-thumb-w: calc(var(--lq-space-32) + var(--lq-space-2));
-  --lq-slider-thumb-h: calc(var(--lq-space-20) + var(--lq-space-2));
-  --lq-slider-lens-w: calc(var(--lq-space-56) + var(--lq-space-2));
-  --lq-slider-lens-h: calc(var(--lq-space-32) + var(--lq-space-4) + var(--lq-space-2));
+  --lq-slider-thumb-h: calc(var(--lq-space-24) + var(--lq-space-4) - 2 * var(--lq-space-2));
+  --lq-slider-lens-w: var(--lq-space-48);
+  --lq-slider-lens-h: var(--lq-space-40);
+  /* Rest inset = half the pill width: the thumb centre cannot come closer than
+     this to either end, so the full pill stays inside the track at rest. */
+  --lq-slider-clamp-rest: calc(var(--lq-slider-thumb-w, var(--lq-space-32)) / 2);
+  /* Gap between a bounds glyph and the shortened track. */
+  --lq-slider-bounds-gap: var(--lq-space-8);
 
   position: relative;
   display: inline-flex;
   align-items: center;
+  gap: var(--lq-slider-bounds-gap, var(--lq-space-8));
   flex: none;
   box-sizing: border-box;
   width: var(--lq-slider-track-w, var(--lq-space-64));
@@ -565,6 +580,16 @@
   border: none;
   cursor: pointer;
   touch-action: none;
+}
+
+/* The inner track — the lens-bound measurement basis. Fills the root for plain
+   / stepped; shortened (flex: 1) to seat the flanking glyphs for bounds. */
+.lq-slider-track {
+  position: relative;
+  display: block;
+  flex: 1 1 auto;
+  align-self: stretch;
+  pointer-events: none;
 }
 
 /* The neutral maximum-track groove — a full-width translucent grey rail. */
@@ -608,15 +633,29 @@
 
 /* The glass thumb: a pill that grows from the rest knob to the magnifier on
    press, travelling along the track as a compositor transform centred on the
-   engine's --lq-lens-x (the absolute thumb-centre px). The radius tracks half
-   the live height so the ends stay perfect semicircles at every scale. */
+   engine's --lq-lens-x (the absolute thumb-centre px). Width / height
+   interpolate per-axis off --lq-lens-progress (Toggle's exact pill→magnifier).
+   --lq-radius-pill keeps the ends perfect semicircles at every scale.
+
+   Clamp (#6): --lq-slider-rest-x is --lq-lens-x clamped so the centre stays at
+   least half a pill width from each end (the pill is fully inside at rest). The
+   travelled X interpolates from that rest-clamped X toward the raw --lq-lens-x
+   as --lq-lens-progress rises, so a pressed magnifier may overhang the bar end
+   while the resting pill never passes it. (clamp() upper bound falls back to the
+   track width via the 100cqw container query unit so the inset is honoured even
+   before the lens reports a measured width.) */
 .lq-slider-thumb {
   position: absolute;
   top: 50%;
   left: 0;
+  --lq-slider-rest-x: clamp(
+    var(--lq-slider-clamp-rest, var(--lq-space-16)),
+    var(--lq-lens-x, 0px),
+    calc(100% - var(--lq-slider-clamp-rest, var(--lq-space-16)))
+  );
   width: calc(
     var(--lq-slider-thumb-w, var(--lq-space-32)) +
-    (var(--lq-slider-lens-w, var(--lq-space-56)) - var(--lq-slider-thumb-w, var(--lq-space-32))) *
+    (var(--lq-slider-lens-w, var(--lq-space-48)) - var(--lq-slider-thumb-w, var(--lq-space-32))) *
     var(--lq-lens-progress, 0)
   );
   height: calc(
@@ -625,7 +664,13 @@
     var(--lq-lens-progress, 0)
   );
   border-radius: var(--lq-radius-pill);
-  transform: translate(calc(var(--lq-lens-x, 0px) - 50%), -50%);
+  transform: translate(
+    calc(
+      (var(--lq-slider-rest-x) + (var(--lq-lens-x, 0px) - var(--lq-slider-rest-x)) * var(--lq-lens-progress, 0)) -
+      50%
+    ),
+    -50%
+  );
 }
 
 /* The opaque white rest coat: solid at rest, fading as the lens grows so the
@@ -637,6 +682,18 @@
   background-color: var(--lq-color-bg-primary);
   box-shadow: var(--lq-shadow-ambient-1);
   opacity: calc(1 - var(--lq-lens-progress, 0));
+  pointer-events: none;
+}
+
+/* Bounds glyph flanks (the minIcon / maxIcon slots) — decorative, sized off the
+   thumb height so the speaker icons read at the rail's scale. */
+.lq-slider-bound {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--lq-slider-thumb-h, var(--lq-space-20));
+  height: var(--lq-slider-thumb-h, var(--lq-space-20));
   pointer-events: none;
 }
 
@@ -656,8 +713,9 @@
 
 /* --- specificity (0,2,0): attribute selectors --- */
 
-/* Disabled: dim the fill and grey the thumb; suppress all interaction. The
-   value is still legible by thumb position + fill width (ADR-0019). */
+/* Disabled: dim the fill and grey the thumb (like Toggle); suppress all
+   interaction. The value is still legible by thumb position + fill width
+   (ADR-0019). */
 .lq-slider[data-disabled] {
   pointer-events: none;
 }
@@ -676,33 +734,9 @@
   );
 }
 
-/* Sizes — small is the compact slider; regular is the default declared on the
-   base rule above. */
-.lq-slider[data-size="small"] {
-  /* Compact slider — a thinner rail and a smaller knob for dense rows. */
-  --lq-slider-track-w: calc(var(--lq-space-64) * 2 + var(--lq-space-32));
-  --lq-slider-rail-h: var(--lq-space-4);
-  --lq-slider-thumb-w: var(--lq-space-24);
-  --lq-slider-thumb-h: var(--lq-space-16);
-  --lq-slider-lens-w: var(--lq-space-40);
-  --lq-slider-lens-h: var(--lq-space-24);
-}
-
 /* Tint axis — recolour the accent fill AND the focus ring across the
    system-colour palette (reused from Toggle's [data-tint]). Each maps to the
-   system-<tint>-default pair. Default (accent) is the HIG slider's system blue:
-   it MUST stay the scheme-aware light/dark pair declared on .lq-slider-fill —
-   the flat --lq-color-accent collapses both schemes to one #007AFF and discards
-   the dark #0091FF the reference shows, so accent re-declares the same pair at
-   this higher specificity to win without flattening. */
-.lq-slider[data-tint="accent"] .lq-slider-fill {
-  background-color: light-dark(
-    var(--lq-color-system-blue-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-blue-default-dark, var(--lq-color-accent))
-  );
-}
-
-/* `gray` has no system-colour fill token: it is the neutral accent, so it keeps
+   system-<tint>-default pair. `gray` has no system-colour fill token: it keeps
    the universal --lq-color-accent (the one tint that is intentionally flat). */
 .lq-slider[data-tint="gray"] .lq-slider-fill {
   background-color: var(--lq-color-accent);
@@ -785,6 +819,18 @@
   );
 }
 
+/* Variants — the init-form family, resolved via [data-variant]. `plain` is the
+   default declared on the base rule (full-width inner track, continuous). For
+   `bounds` the flex `gap` + the flanking .lq-slider-bound elements (rendered by
+   the component) shorten the inner track to seat the leading minIcon and
+   trailing maxIcon (the reference's speaker glyphs). `stepped` is JS-only — the
+   value snaps to `step` and the keyboard increment is `step`; there are no drawn
+   ticks in v1, so it carries no CSS of its own. */
+.lq-slider[data-variant="bounds"] .lq-slider-track {
+  /* The track yields its full-width footing to the flanking glyphs. */
+  flex: 1 1 auto;
+}
+
 /*
  * Touch platforms clamp the hit target to the 44pt floor (the same scope guard
  * as Button / Toggle: coarse pointer AND no hover, so touch laptops keep the
@@ -802,6 +848,27 @@
     min-height: var(--lq-hit-target-touch);
     transform: translateY(-50%);
   }
+}
+
+/* ======================================================================== */
+/* Icon (LQ-711) — the minimal placeholder glyph primitive.                 */
+/*                                                                          */
+/* A presentational SVG (ADR-0023) keyed by [data-icon]; v1 renders a       */
+/* placeholder rounded square (.lq-icon-glyph) for every name. Sized off the */
+/* --lq-space-* scale, filled with currentColor so a [data-tint] / color    */
+/* cascade recolours it. TODO: real icon set.                              */
+/* ======================================================================== */
+
+.lq-icon {
+  display: inline-block;
+  flex: none;
+  width: var(--lq-space-20);
+  height: var(--lq-space-20);
+  color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
+}
+
+.lq-icon-glyph {
+  fill: currentColor;
 }
 
 /* ======================================================================== */

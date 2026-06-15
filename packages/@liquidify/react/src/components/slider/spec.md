@@ -7,103 +7,176 @@ macOS 26. The web analogue of SwiftUI `Slider(value:in:step:)`.
 ## Purpose
 
 A user-draggable control for choosing a single number within a bounded
-range — the canonical glass slider. The minimum track (left of the thumb)
-reads as an accent-filled bar (iOS system blue by default); the maximum
-track (right of the thumb) reads as a neutral grey groove; the thumb is a
-white glass knob. The signature behaviour is the liquid-lens thumb: on
-press the opaque knob grows into a translucent glass magnifier (~1.5×) that
-follows the pointer 1:1 while the accent fill tracks it in lockstep, then
-contracts back opaque on release — the value is read by thumb position and
-fill width, never by colour alone.
+range — the canonical glass slider. There is **no glass container box**:
+the slider is just a thin **track** (a neutral groove line), a tinted
+**minimum-track fill** (left of the thumb), and a **thumb**. The minimum
+track reads as a `LiquidColor`-tinted bar (system blue by default); the
+maximum track reads as a neutral grey groove; the thumb is a white pill at
+rest and a glassy magnifier while pressed. The value is read by thumb
+position and fill width, never by colour alone (ADR-0019).
 
-Slider reuses the `data-tint` CSS axis Toggle established: the `tint` prop
-recolours the fill accent across the system palette. Unlike Toggle (which
-diverges its default to green), Slider keeps the `LiquidComponentProps`
-default `tint="accent"` (= system blue), matching the HIG slider fill.
+The signature behaviour is the liquid-lens thumb: at rest the opaque white
+pill sits **fully within** the track; on press it grows into a translucent
+glass magnifier (the same pill→lens geometry Toggle ships) that follows the
+pointer 1:1 while the tinted fill tracks it in lockstep, then contracts back
+opaque on release. While glassy the magnifier **may extend past the bar
+end**; at rest it is clamped back inside.
+
+Slider draws its accent from the restricted `LiquidColor` palette (ADR-0024)
+via the `data-tint` CSS axis Toggle established; the default is `"blue"`,
+matching the HIG slider fill (unlike Toggle, whose default diverges to
+green).
 
 ## Anatomy
 
+The slider is **not** a glass surface box — the previous `useGlass` track
+surface is removed. There is no frosted container; the control is three
+plain primitives layered on a focusable root.
+
 DOM root is a focusable `<div role="slider" tabindex>` — *not* a native
 `<input type="range">`, which would forfeit the glass magnifier thumb and
-the lens-coupled fill. The root *is* the track and the `useGlass` surface
-(`material="clear"`, so the fill is never frosted over). It carries
+the lens-coupled fill. The root is the geometry/measurement basis and the
+event target only; it draws no glass material of its own. It carries
 `aria-valuenow` / `aria-valuemin` / `aria-valuemax`,
 `aria-orientation="horizontal"`, an optional `aria-valuetext`, and a
 required accessible name (`aria-label` / `aria-labelledby`).
 
-Inside the track, three children:
+Inside the root, three children:
 
-1. **Neutral rail** — the full-width maximum-track groove.
-2. **Accent fill** — the minimum track; its `width: var(--lq-lens-x)`
-   is driven directly by the smoothed lens position, never by raw pointer
-   samples.
+1. **Track (neutral rail)** — the maximum-track groove: a thin neutral
+   line. For the `bounds` variant the track is *shortened* to seat the
+   flanking icons (see Variants).
+2. **Accent fill** — the minimum track; its `width: var(--lq-lens-x)` is
+   driven directly by the smoothed lens position, never by raw pointer
+   samples. Tinted via `data-tint` (default blue).
 3. **Thumb** — one `GlassPrimitive material="clear" perf="high"` wrapping
-   one `aria-hidden` opaque white "coat" knob whose opacity is
-   `calc(1 - var(--lq-lens-progress))`, so the knob reads solid at rest and
-   reveals the glass magnifier mid-press (identical to Toggle's coat).
+   one `aria-hidden` opaque white "coat" pill whose opacity is
+   `calc(1 - var(--lq-lens-progress))`, so the pill reads solid at rest and
+   reveals the glass magnifier mid-press (identical to Toggle's coat). The
+   thumb is the **only** glass element in the component.
 
-The lens is bound to the **track, not the thumb** (the key divergence from
-Toggle): because `--lq-lens-*` custom properties inherit, the thumb
-transform and the fill width both read the same smoothed `--lq-lens-x` and
+The lens is bound to the **track, not the thumb**: because `--lq-lens-*`
+custom properties inherit, the thumb transform, the thumb clamp, and the
+fill width all read the same smoothed `--lq-lens-x`/`--lq-lens-progress` and
 can never desync. No nested interactive elements; no native range input.
 
-Storybook page (the existing `Controls/Slider` page is the visual base) —
-these are the locked **StorySections**, each rendered light + dark:
+For the `bounds` variant the root also renders a leading `minIcon` slot and
+a trailing `maxIcon` slot (the SwiftUI `minimumValueLabel` /
+`maximumValueLabel` analogue) — each a `<Icon>` / `ReactNode` flanking the
+shortened track (see Variants).
 
-| StorySection      | Shows                                                       |
-|-------------------|------------------------------------------------------------|
-| States            | rest, dragging (magnifier lens), and disabled, side by side.|
-| Sizes             | `small` and `regular`, to verify rail/thumb geometry.       |
-| Tint palette      | the accent fill across the system-colour `tint` set.        |
-| Value extremes    | minimum (fill ≈ 0) and maximum (fill full-width).           |
-| Interaction demo  | a live slider showing press → drag → release magnifier spring.|
+Storybook page (the existing `Controls/Slider` page is the visual base) —
+these are the locked **StorySections** (each title is drawn from the
+`STORY_SECTION_VOCAB`), every section rendered light + dark. The owner's
+four axes map onto the sanctioned vocabulary as follows:
+
+| StorySection      | Owner axis        | Shows                                                       |
+|-------------------|-------------------|------------------------------------------------------------|
+| States & Content  | States            | **rest** and **disabled** side by side (one States section only). Disabled = dimmed fill + **grey** thumb, like Toggle. |
+| Styles            | Variants          | `plain` (continuous, full-width), `stepped` (discrete via `step`, showing the step count), and `bounds` (start/end speaker icons flanking a shortened track). |
+| Tint palette      | Tint palette      | the accent fill across the thirteen `LiquidColor` tints.    |
+| Content           | Value extremes    | minimum (fill ≈ 0) and maximum (fill full-width), incl. the glassy magnifier extending past the bar end at max. |
+
+The previous duplicated "States & Content" / "Sizes" / "Layout" sections
+and the live interaction-demo section are dropped: there is exactly **one**
+States section (the kept "second" one), and no Sizes section (Slider is not
+sizable — see Sizes).
 
 ## Variants
 
-Slider has two variants on a single axis — the presence of a snap grid:
+`variant?: "plain" | "stepped" | "bounds"`, default `"plain"`. Resolved via
+the `data-variant` attribute selector in CSS (the SwiftUI init-form family,
+mapped to one prop). The orthogonal `tint` axis recolours the fill; it is
+not a variant.
 
-| Variant      | Trigger     | Behaviour                                      |
-|--------------|-------------|------------------------------------------------|
-| `continuous` | `step = 0`  | Plain slider; value moves freely (default).    |
-| `stepped`    | `step > 0`  | Value snaps to the nearest `step` increment.   |
+| Variant   | Trigger             | Behaviour                                                                 |
+|-----------|---------------------|--------------------------------------------------------------------------|
+| `plain`   | default             | Continuous, full-width track; value moves freely. The web analogue of `Slider(value:in:)`. |
+| `stepped` | `variant="stepped"` | Discrete: the value **snaps** to the nearest `step` increment, and the keyboard increment is `step`. Requires a positive `step` prop; the step **count** (`(max − min) / step`) is surfaced in stories / `aria-valuetext`. The analogue of `Slider(value:in:step:)`. |
+| `bounds`  | `variant="bounds"`  | The track is **shortened** to seat a leading `minIcon` and a trailing `maxIcon` (`<Icon>` / `ReactNode`) flanking the bar. The analogue of `Slider(value:in:minimumValueLabel:maximumValueLabel:)`. The bounds glyphs are decorative (`aria-hidden`); the accessible name still comes from `aria-label`/`aria-labelledby`. |
 
-There is no rendered visual difference between the two in v1 (no drawn tick
-marks — see Out of scope); `stepped` differs only in the snapping of the
-committed value and the keyboard increment. The shared `material` axis
-(`frosted · regular · clear`) is inherited from `LiquidComponentProps`, but
-the thumb is fixed to `material="clear"` so its glass magnifier reads
-through the coat. The accent colour is the orthogonal `tint` axis (see
-Tokens), not a variant.
+There are **no drawn tick marks** for `stepped` in v1 (the snap is on the
+committed value + keyboard step only); discrete notches are deferred (see
+Out of scope). The thumb is fixed to `material="clear"` so its glass
+magnifier reads through the coat; `material` is *not* a consumer prop
+(Slider extends `ControlProps`, ADR-0023).
+
+### SwiftUI → React prop map
+
+| SwiftUI `Slider` | React `<Slider>` | Notes |
+|------------------|------------------|-------|
+| `value: Binding<V>` | `value` (controlled) / `defaultValue` (uncontrolled seed) | The controlled-value triad (ADR-0015); a `Binding` splits into the controlled `value` + `onChange`, or the uncontrolled `defaultValue`. |
+| `in: ClosedRange<V>` | `min` / `max` | The closed range's bounds (defaults `0` / `1`). |
+| `step: V.Stride` | `step` (+ `variant="stepped"`) | Snap increment; presence of a positive `step` drives the `stepped` variant. |
+| `label: () -> Label` | accessible label (`aria-label` / `aria-labelledby`) | SwiftUI's label is the accessible name; Slider renders no visible label text of its own. |
+| `minimumValueLabel: () -> ValueLabel` | `minIcon` (alias `minimumValueLabel`) | Leading bound glyph for `variant="bounds"`; an `<Icon>` / `ReactNode`. |
+| `maximumValueLabel: () -> ValueLabel` | `maxIcon` (alias `maximumValueLabel`) | Trailing bound glyph for `variant="bounds"`; an `<Icon>` / `ReactNode`. |
+| `onEditingChanged: (Bool) -> Void` | `onChange(next: number)` + optional `onEditingChanged?(editing: boolean)` | `onChange` fires the next clamped/snapped value on every move; `onEditingChanged` (optional) fires `true` on press / drag start and `false` on release, mirroring SwiftUI exactly. |
+
+The advanced 26-era SwiftUI forms (`neutralValue`, `enabledBounds`,
+`currentValueLabel`, `ticks`/`tick`) are out of scope for v1.
+
+### `<Icon>` companion component (new)
+
+The `bounds` variant needs glyphs, so this spec introduces a **new minimal
+`<Icon name="…" />` component** at
+`packages/@liquidify/react/src/components/icon/`. It is a **presentational**
+component: `IconProps extends PresentationalProps` (ADR-0023 — the only base
+permitted to set `material`/`perf`; an icon is a glass-eligible surface, not
+an interactive control).
+
+| Prop | Type | Purpose |
+|------|------|---------|
+| `name` | `string` (a small named set, e.g. `"speaker"` / `"speaker.wave"`) | Selects which glyph to render. |
+| `tint` | `LiquidColor` (inherited from `LiquidBaseProps`) | Accent of the glyph. |
+| `className` / `ref` / `asChild` | inherited | Standard surface seam. |
+| `material` / `perf` | inherited from `PresentationalProps` | The glass-material knob (icons may render on glass). |
+
+For v1 `<Icon>` renders a **placeholder SVG** — a basic square / glyph keyed
+by `name` (a `<rect>` for unknown names) — with a `// TODO: real icon set`
+marker. It carries `role="img"` + `aria-label` when standalone, or
+`aria-hidden` when purely decorative (as in the bounds flanks). No raw px or
+colour literals — sizing/stroke are `var(--lq-*)` tokens (ADR-0003/0025),
+`currentColor`/`data-tint`-resolved fill.
+
+The slider's `minIcon` / `maxIcon` props accept any `<Icon>` / `ReactNode`,
+so a consumer can pass a custom node; the stories pass `<Icon name="speaker" />`
+and `<Icon name="speaker.wave" />` (the reference's start/end speaker icons).
 
 ## States
 
 | State        | Behaviour                                                      |
 |--------------|---------------------------------------------------------------|
-| `idle`       | Opaque pill thumb at value; accent minimum-track, grey groove. `data-state="idle"`. |
-| `dragging`   | Thumb grows to the translucent glass magnifier (`grab`); coat fades; fill tracks the lens. `data-state="dragging"`. |
+| `idle`       | Opaque white pill thumb at value, fully **within** the track (inset, cannot pass the bar end); tinted minimum-track fill, grey groove. `data-state="idle"`. |
+| `dragging`   | Thumb grows to the translucent glass magnifier (`grab`); coat fades; fill tracks the lens; the magnifier **may extend past the bar end** while glassy. `data-state="dragging"`. |
 | `focused`    | `:focus-visible` ring; visible only on keyboard.              |
-| `disabled`   | Fill dimmed + thumb greyed; `pointer-events: none`; `data-disabled`; removed from tab order. |
+| `disabled`   | Fill **dimmed** + thumb **greyed** (like Toggle's disabled); `pointer-events: none`; `data-disabled`; removed from tab order. |
 
 State is derived from the resolved `value` (controlled or internal), the
 `disabled` prop (`data-disabled` + `aria-disabled`), and runtime
 (`:focus-visible`, the in-flight lens drives `data-state`). The value is
 conveyed by thumb **position** + fill **width**, not colour (ADR-0019).
+Disabled mirrors Toggle exactly: the fill loses saturation/opacity and the
+thumb coat resolves to a neutral grey rather than white.
 
 ## Sizes
 
-`export type SliderSize = Extract<Size, "small" | "regular">`, default
-`regular`. Geometry resolves via `data-size` attribute selectors in CSS off
-the shared `--lq-space-*` / `--lq-radius-*` scale — never inline px.
+**Slider is not sizable.** `SliderProps extends ControlProps` (NOT
+`SizedControlProps`, ADR-0023): there is **no `size` prop and no
+`SliderSize` type** — the previous `Extract<Size, "small" | "regular">`
+axis is removed entirely. Apple ships a single slider geometry, so Slider
+has one fixed track/thumb geometry, resolved from component-local
+`var(--lq-*)` tokens (never inline px, ADR-0003/0025). The
+`size_sized_controls_only` checker is satisfied because the base is
+`ControlProps`, which carries no `size`.
 
-| Size      | Track (rail)     | Thumb (rest)     | Notes                       |
-|-----------|------------------|------------------|-----------------------------|
-| `small`   | thinner rail     | compact pill     | Toolbars / dense list rows. |
-| `regular` | iOS standard (~4pt rail) | iOS standard pill | Default; the standard slider.|
-
-`mini` / `large` / `xlarge` are intentionally excluded — Apple ships a
-single slider size (ADR-0018). On coarse pointers the rendered hit target
-clamps up to `--lq-hit-target-touch` (44pt) via `(pointer: coarse) and
-(hover: none)`, so a thin rail never falls below the touch floor.
+The thumb reuses **Toggle's exact pill + magnifier geometry** — the rest
+pill is the same box as `--lq-toggle-thumb-w`/`-thumb-h` and the pressed
+magnifier the same `--lq-toggle-lens-w`/`-lens-h`, lifted into shared thumb
+tokens (see Tokens) so the two controls' knobs are identical at rest and at
+full lens. On coarse pointers the rendered hit target clamps up to
+`--lq-hit-target-touch` (44pt) via `(pointer: coarse) and (hover: none)`, so
+the thin track never falls below the touch floor.
 
 ## Interaction
 
@@ -111,34 +184,49 @@ clamps up to `--lq-hit-target-touch` (44pt) via `(pointer: coarse) and
   numeric `value` (controlled), `defaultValue` (uncontrolled seed, default
   `min`), `onChange(next: number)`. Passing `value` switches to controlled;
   otherwise `defaultValue ?? min` seeds internal state. `onChange` always
-  fires with the next clamped/snapped number.
+  fires with the next clamped/snapped number. Optional
+  `onEditingChanged?(editing: boolean)` fires `true` on press / drag start
+  and `false` on release (the SwiftUI `onEditingChanged` analogue).
 - **Value model:** `min` (default `0`), `max` (default `1`), `step`
-  (default `0` = continuous). Internal reasoning is a 0..1 track fraction:
-  `fraction = (value - min) / (max - min)`; `value = min + fraction *
-  (max - min)`; when `step > 0`, snap to `min + round((raw - min) / step) *
-  step`, clamped to `[min, max]`. `value` and `defaultValue` clamp into
-  range. The track width is measured at runtime (`getBoundingClientRect`),
-  so `--lq-lens-x` (px) and the fill width share one basis and follow
-  `data-size` without re-encoding px in JS.
+  (default `0`; a positive value + `variant="stepped"` snaps). Internal
+  reasoning is a 0..1 track fraction: `fraction = (value - min) /
+  (max - min)`; `value = min + fraction * (max - min)`; when stepped, snap
+  to `min + round((raw - min) / step) * step`, clamped to `[min, max]`.
+  `value` and `defaultValue` clamp into range. The track width is measured
+  at runtime (`getBoundingClientRect`), so `--lq-lens-x` (px) and the fill
+  width share one basis without re-encoding px in JS.
+- **Clamp (rest vs. glassy):** the thumb's allowed travel depends on the
+  lens-progress state. At **rest** (`--lq-lens-progress` ≈ 0, not glassy)
+  the thumb is clamped so its full pill stays **inside** the track bounds —
+  its centre is inset by half the pill width from each end, and it can never
+  visually pass the bar end. While **glassy** (`--lq-lens-progress` > 0,
+  pressed / dragging, magnifier active) the clamp **relaxes**: the magnifier
+  centre may reach the bar end and the grown lens **may extend past** the
+  track limit (matching `slider glass thumb.png` / `slider finish bound.png`,
+  where the pressed magnifier bulges beyond the end). The clamp is a pure
+  CSS interpolation off `--lq-lens-progress` between the rest inset and the
+  glassy (zero-inset / overhang-allowed) bound — no JS layout animation.
 - **Pointer drag** → `onPointerDown` captures the pointer + `lens.grab()` +
-  maps `clientX` to the value; guarded `onPointerMove` (`e.buttons > 0`)
-  calls `lens.moveTo(px, { follow: true })` so the magnifier tracks the
-  finger; `onPointerUp` / `onPointerCancel` call `lens.release()`. The fill
-  width tracks `--lq-lens-x` 1:1 (instant, no spring).
+  maps `clientX` to the value + `onEditingChanged?(true)`; guarded
+  `onPointerMove` (`e.buttons > 0`) calls `lens.moveTo(px, { follow: true })`
+  so the magnifier tracks the finger; `onPointerUp` / `onPointerCancel` call
+  `lens.release()` + `onEditingChanged?(false)`. The fill width tracks
+  `--lq-lens-x` 1:1 (instant, no spring).
 - **Keyboard** (ARIA-APG slider, ADR-0017): `→`/`↑` increment, `←`/`↓`
-  decrement by `step` (or 1% of range when continuous); `Home` → `min`,
-  `End` → `max`; `PageUp`/`PageDown` → ±10% of range. Each keypress
+  decrement by `step` (or 1% of range when `plain`/continuous); `Home` →
+  `min`, `End` → `max`; `PageUp`/`PageDown` → ±10% of range. Each keypress
   `preventDefault`s, commits the clamped/snapped value, and `lens.moveTo(px)`
   (spring, no `follow`) animates the thumb to the new position.
 - **Touch:** 44pt minimum hit target.
-- **Disabled:** not focusable (`tabIndex={-1}`); `pointer-events: none`.
+- **Disabled:** not focusable (`tabIndex={-1}`); `pointer-events: none`;
+  dimmed fill + grey thumb.
 - **Motion:** reuse the lab `useLiquidLens` on the **track** (shape
-  `"pill"`) verbatim — press grows the thumb into a translucent magnifier
-  (~1.5×), drag follows the pointer, the fill tracks the lens 1:1, release
-  contracts opaque. ~150–250ms spring (response ≈ 0.30, damping ≈ 0.7). No
-  JS layout animation — geometry is pure CSS off `--lq-lens-progress` /
-  `--lq-lens-x`. `prefers-reduced-motion: reduce` is honoured by the engine
-  idle mode (snap, no grow); no component work.
+  `"pill"`) verbatim — press grows the thumb into a translucent magnifier,
+  drag follows the pointer, the fill tracks the lens 1:1, release contracts
+  opaque and re-clamps inside the track. ~150–250ms spring (response ≈ 0.30,
+  damping ≈ 0.7). No JS layout animation — geometry is pure CSS off
+  `--lq-lens-progress` / `--lq-lens-x`. `prefers-reduced-motion: reduce` is
+  honoured by the engine idle mode (snap, no grow); no component work.
 
 ## Accessibility
 
@@ -154,7 +242,9 @@ clamps up to `--lq-hit-target-touch` (44pt) via `(pointer: coarse) and
 - **Keyboard** matches the APG slider pattern (see Interaction): `←`/`→`/
   `↑`/`↓`, `Home`/`End`, `PageUp`/`PageDown`; `Tab` moves focus.
 - **Accessible name** is required — supply `aria-label` or
-  `aria-labelledby`. The control renders no text of its own.
+  `aria-labelledby`. The control renders no text of its own; the `bounds`
+  glyphs (`minIcon`/`maxIcon`) are decorative (`aria-hidden`) and do not
+  supply the name.
 - **Disabled:** since the root is a `<div role="slider">` (no native
   `disabled`), disabled state uses `aria-disabled` + a `data-disabled`
   styling hook + `pointer-events: none`, and removes the root from tab
@@ -162,7 +252,8 @@ clamps up to `--lq-hit-target-touch` (44pt) via `(pointer: coarse) and
 - **Color-only** (ADR-0019): the value is conveyed by thumb *position* and
   fill *width*, not colour alone — satisfied by construction. The `-ic`
   increased-contrast palette is automatic via the token cascade
-  (`data-glass-contrast`); the component references only base tokens.
+  (`data-glass-contrast`); the component references only base tokens
+  (ADR-0024 — no hand-named `-ic` colour).
 - **Focus ring** meets WCAG 2.2 SC 2.4.13 on `:focus-visible` as the
   two-stop box-shadow stack: a 2px halo of `--lq-color-bg-primary`
   immediately around the control, then a 2px ring of `--lq-color-accent`
@@ -175,42 +266,56 @@ clamps up to `--lq-hit-target-touch` (44pt) via `(pointer: coarse) and
 ## Tokens
 
 All styling derives from `@liquidify/tokens` `var(--lq-*)` variables — no
-raw px or colour literals (the lab source's `218px` / `#007aff` /
-`rgba(120,120,128,0.28)` / `34px` are tokenised). Resolution is via
-`data-*` attribute selectors in the shared component CSS, not inline
+raw px or colour literals, and no absolute unit (`px`/`pt`/`em`/`cm`/`mm`/
+`pc`/`in`) anywhere in component source (ADR-0003 / ADR-0025). Resolution is
+via `data-*` attribute selectors in the shared component CSS, not inline
 `style` (only the engine's lens custom-prop carve-out via `GlassPrimitive`
 is allowed inline).
 
-- **Minimum track (fill) — default accent = system blue:**
+- **Minimum track (fill) — default tint = system blue:**
   `light-dark(var(--lq-color-system-blue-default-light),
   var(--lq-color-system-blue-default-dark))` (≈ `#0085FC` / `#0090FD`).
-  This is the `LiquidComponentProps` default `tint="accent"` (= system
-  blue), per HIG (the slider fill is blue, unlike Toggle's green). The
-  `tint` prop overrides the fill accent (and focus ring) across the system
-  palette via the **`data-tint` CSS** reused from Toggle (`accent`/`gray` →
-  `--lq-color-accent`; named tints → `system-<tint>-default-{light,dark}`
-  with accent fallback).
+  This is the Slider default `tint="blue"` per HIG (the slider fill is blue,
+  unlike Toggle's green). The `tint` prop overrides the fill accent (and
+  focus ring) across the thirteen `LiquidColor` system colours via the
+  **`data-tint` CSS** reused from Toggle (named tints →
+  `system-<tint>-default-{light,dark}`; `gray` → `--lq-color-accent`
+  fallback).
 - **Maximum track (groove):** neutral systemFill — translucent grey
   (`--lq-color-separator` / `--lq-color-action-secondary`, ≈ `#DFDFDF` /
   `#3D3D3D`).
-- **Thumb glass:** `GlassPrimitive material="clear"`; the rest knob is the
-  white coat = `--lq-color-bg-primary` + ambient shadow
-  (`--lq-shadow-ambient-*`). Disabled greys the thumb and dims the fill.
+- **Thumb glass (shared with Toggle):** `GlassPrimitive material="clear"`;
+  the rest knob is the white coat = `--lq-color-bg-primary` + ambient shadow
+  (`--lq-shadow-ambient-*`). The pill + magnifier geometry is **shared thumb
+  tokens** promoted from Toggle's `--lq-toggle-{thumb,lens}-*`:
+  `--lq-thumb-pill-w` / `--lq-thumb-pill-h` (rest pill) and
+  `--lq-thumb-lens-w` / `--lq-thumb-lens-h` (full magnifier), with Toggle's
+  values as the canonical source so the two controls are pixel-identical at
+  rest and at full lens. Disabled greys the thumb and dims the fill.
 - **Track / thumb radius:** `--lq-radius-pill`.
-- **Geometry:** component-local custom props keyed by `data-size`
-  (`--lq-slider-track-w`, `-track-h`, `-thumb-w`/`-h`, `-lens-w`/`-h`),
-  composed from `--lq-space-*`; `--lq-hit-target-touch` (44pt clamp).
+- **Geometry:** component-local custom props
+  (`--lq-slider-track-w`, `-track-h`, the shared `--lq-thumb-*`,
+  `--lq-slider-lens-clamp-rest` / `-lens-clamp-glassy` for the rest-vs-glassy
+  thumb inset), composed from `--lq-space-*`; `--lq-hit-target-touch` (44pt
+  clamp). The `bounds` variant adds `--lq-slider-bounds-gap` (icon↔track gap)
+  and shortens the track to seat the flanking icons.
+- **Clamp tokens:** the rest inset (`--lq-slider-lens-clamp-rest`, half a
+  pill width) and the glassy overhang (`--lq-slider-lens-clamp-glassy`, 0 /
+  overhang) are interpolated by `--lq-lens-progress` in CSS, so the thumb
+  stays inside at rest and may overhang while glassy (Interaction §Clamp).
 - **Motion:** the lens custom props (`--lq-lens-progress`, `--lq-lens-x`,
   `--lq-lens-stretch`) are owned/written by the glass engine
   (`useLiquidLens`); CSS only consumes them.
-- **`-ic` increased contrast** (ADR-0019) is colour-only and handled by the
-  token cascade — every colour token has an `-ic` sibling
-  (`system-blue-ic-*`, `separator-ic`, …) and the component does nothing.
+- **`-ic` increased contrast** (ADR-0019 / ADR-0024) is colour-only and
+  handled by the token cascade — every colour token has an `-ic` sibling
+  (`system-blue-ic-*`, `separator-ic`, …) and the component does nothing; it
+  never hand-names an `-ic` colour.
 
-The four-layer glass surface (`--lq-glass-*`) is owned by the engine and
-applied through `useGlass()`; Slider never references glass tokens
-directly. Any token gap is closed by adding a semantic token to
-`@liquidify/tokens` and amending this section — never by inlining a raw
+There is **no four-layer glass surface** on the slider (the glass container
+is removed): the only glass in the component is the thumb's `GlassPrimitive`,
+which owns `--lq-glass-*` through the engine. Slider never references glass
+surface tokens directly. Any token gap is closed by adding a semantic token
+to `@liquidify/tokens` and amending this section — never by inlining a raw
 value.
 
 ## Platforms
@@ -220,10 +325,10 @@ iOS-default system-blue fill and 44pt touch clamp are the iOS overrides;
 both light and dark schemes are required).
 
 The column headers below are **viewport breakpoints** (Tailwind names — the
-canonical labels `viewport_matrix.py` requires), NOT the `Sizes` prop. The
-component renders at its `data-size` geometry inside each viewport; the
-matrix asserts every (platform, viewport) cell is visited by the e2e
-screenshot suite.
+canonical labels `viewport_matrix.py` requires), NOT a `size` prop (Slider
+has none). The component renders at its single fixed geometry inside each
+viewport; the matrix asserts every (platform, viewport) cell is visited by
+the e2e screenshot suite.
 
 |         | sm | md | lg | xl | 2xl |
 |---------|----|----|----|----|-----|
@@ -231,10 +336,10 @@ screenshot suite.
 | ios     | ✓  | ✓  | ✓  | ✓  | ✓   |
 | ipados  | ✓  | ✓  | ✓  | ✓  | ✓   |
 
-Initial Playwright coverage captures the default-regular slider (rest, at a
-mid value, light + dark) across the five viewports on Chromium per scheme;
-device-emulated `ios`/`ipados` projects and size×tint×value parametrisation
-are a v0.1 follow-up (LQ-tbd), consistent with Toggle.
+Initial Playwright coverage captures the default-plain slider (rest at a mid
+value, light + dark) across the five viewports on Chromium per scheme;
+device-emulated `ios`/`ipados` projects and variant×tint×value
+parametrisation are a v0.1 follow-up (LQ-tbd), consistent with Toggle.
 
 ## Acceptance criteria
 
@@ -242,11 +347,11 @@ are a v0.1 follow-up (LQ-tbd), consistent with Toggle.
 2. `pnpm --filter @liquidify/react test` is green; line coverage 100%,
    branch coverage ≥85% (ADR-0002 floor).
 3. `pnpm --filter @liquidify/react e2e` is green. Visual baselines: the
-   default-regular slider (rest at a mid value, light + dark) is captured
+   default-plain slider (rest at a mid value, light + dark) is captured
    on Chromium across the 5 viewport widths as full-viewport screenshots,
-   with `maxDiffPixelRatio` ≤ 0.005. Full (platform × size × tint × value)
-   matrix coverage is the v0.1 follow-up (LQ-tbd), not required for this
-   gate.
+   with `maxDiffPixelRatio` ≤ 0.005. Full (platform × variant × tint ×
+   value) matrix coverage is the v0.1 follow-up (LQ-tbd), not required for
+   this gate.
 4. The mutation probe inserted in step 05 was confirmed red before being
    removed; `Mutation-Probe:` trailer present on the test commit.
 5. Cross-model adversarial review (different model than the implementer) on
@@ -254,26 +359,34 @@ are a v0.1 follow-up (LQ-tbd), consistent with Toggle.
    with an ADR pointer.
 6. `component_files.py`, `spec_validate.py`, `spec_lock.py`,
    `viewport_matrix.py`, `controlled_props.py`, `shared_props_base.py`,
-   `no_default_export.py`, `no_raw_css_units.py`, `tsdoc_presence.py`,
-   `tsdoc_syntax.py`, and `mutation_probe.py` all green.
+   `material_presentational_only.py`, `size_sized_controls_only.py`,
+   `restricted_colors.py`, `no_default_export.py`, `no_raw_css_units.py`,
+   `tsdoc_presence.py`, `tsdoc_syntax.py`, and `mutation_probe.py` all green
+   (Slider extends `ControlProps`, declares no `material`/`perf`/`size`, and
+   types `tint` as `LiquidColor`).
 
 ## Out of scope
 
-- **Min / max bound glyph labels** — the SwiftUI
-  `minimumValueLabel` / `maximumValueLabel` slots (the lab's "Small/Large"
-  flanking glyphs, the clip's `bounds` volume row); deferred to v0.1.
-- **Discrete tick marks** — `step > 0` snaps the committed value, but no
-  visible notches are drawn in v1 (the clip showed none at zoom either).
+- **`size` axis** — removed entirely; Slider extends `ControlProps`, not
+  `SizedControlProps` (ADR-0023). Apple ships a single slider geometry.
+- **Glass container surface** — removed; the slider is a track + fill +
+  thumb, and only the thumb is glass (a `GlassPrimitive`). No `useGlass`
+  surface box.
+- **Discrete tick marks** — `stepped` snaps the committed value + keyboard
+  step, but no visible notches are drawn in v1 (the reference showed none).
+- **Advanced 26-era SwiftUI forms** — `neutralValue`, `enabledBounds`,
+  `currentValueLabel`, custom `ticks`/`tick` builders are deferred.
+- **A real icon set** — `<Icon>` renders a placeholder SVG keyed by `name`
+  for v1 (`// TODO: real icon set`); a full glyph library is a follow-up.
 - **Vertical orientation** — horizontal-only for v1; the root still emits
   `aria-orientation="horizontal"`. Vertical sliders are deferred.
-- **`mini` / `large` / `xlarge` sizes** — excluded from `SliderSize`
-  (ADR-0018); Apple ships a single slider size.
 - **Native `<input type="range">`** — rejected: it forfeits the glass
   magnifier thumb and the lens-coupled fill; the `div role="slider"` is the
   deliberate choice (see Anatomy / Accessibility).
-- **`asChild` / Slot composition** — omitted: the slider is fixed internal
+- **`asChild` / Slot composition** — omitted on Slider: it is fixed internal
   elements with engine-driven motion, so merging onto an arbitrary child is
-  not meaningful (ADR-0016 applies `asChild` "where meaningful").
+  not meaningful (ADR-0016 applies `asChild` "where meaningful"). `<Icon>`
+  keeps `asChild` as a presentational surface.
 - **GPU shader passes** — CSS/SVG only (ADR-0011); the lens magnifier is
   the engine's custom-property motion, no shader.
 

@@ -16,6 +16,7 @@ describe("@liquidify/react barrel", () => {
     // Button is a plain function component; Slot is a forwardRef exotic
     // (an object carrying `$$typeof`/`render`), so assert it merely resolves.
     expect(typeof api.Button).toBe("function")
+    expect(typeof api.Icon).toBe("function")
     expect(typeof api.Segmented).toBe("function")
     expect(typeof api.Slider).toBe("function")
     expect(typeof api.Toggle).toBe("function")
@@ -28,6 +29,7 @@ describe("@liquidify/react barrel", () => {
   it("exposes exactly the documented value exports", () => {
     expect(Object.keys(api).sort()).toEqual([
       "Button",
+      "Icon",
       "LIQUID_COLORS",
       "LIQUID_TINTS",
       "SIZE_SCALE",

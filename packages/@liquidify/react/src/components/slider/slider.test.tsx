@@ -1,22 +1,18 @@
 /**
- * Failing-first unit suite for the Slider component (LQ-711).
+ * Unit suite for the Slider component (LQ-711, major revision).
  *
- * Tests are derived from spec.md and the WAI-ARIA slider pattern in
- * tmp/refs/slider/. Every test is RED against the scaffold stub (slider.tsx
- * renders an empty <div>); the implementation makes them green.
+ * Tests are derived from spec.md and the WAI-ARIA slider pattern. The root is a
+ * plain `<div role="slider">` (NOT a glass surface) drawing a groove rail, a
+ * tinted minimum-track fill, and a single glass thumb; the value model, the
+ * three variants (plain / stepped / bounds), the controlled triad, the keyboard
+ * map, and the rest-vs-glassy clamp are all exercised here.
  *
  * Coverage targets (ADR-0002): 100% line, ≥85% branch.
  *
  * Mutation probe (ADR-0002): replace the keyboard `ArrowRight` increment with a
  * no-op (drop the `commit(next)` call) — the "ArrowRight increments by step"
  * test goes red. Verified red, then reverted; probe trailer recorded on the
- * scaffold commit.
- *
- * Testing libraries used:
- *   - React Testing Library (render, screen, fireEvent)
- *   - \@testing-library/user-event (keyboard activation)
- *   - jest-dom matchers via vitest setup
- *   - vitest (describe, it, expect, vi, beforeEach, afterEach)
+ * commit.
  *
  * jsdom note: jsdom implements neither `setPointerCapture` /
  * `releasePointerCapture` nor a non-zero `getBoundingClientRect`; both are
@@ -32,6 +28,7 @@ import { cleanup, createEvent, fireEvent, render, screen } from "@testing-librar
 import userEvent from "@testing-library/user-event"
 import { createRef } from "react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { Icon } from "../../icon"
 import { Slider } from "./slider"
 
 // jsdom's PointerEvent constructor drops `clientX` from the init dict, so
@@ -180,15 +177,15 @@ describe("Slider — states", () => {
 })
 
 // ---------------------------------------------------------------------------
-// 3. Default tint is accent (systemBlue, HIG); tint prop drives data-tint
+// 3. Tint — default is blue (HIG slider fill); tint prop drives data-tint
 // ---------------------------------------------------------------------------
 describe("Slider — tint", () => {
-  it("default tint is accent via data-tint (systemBlue fill, unlike Toggle's green)", () => {
+  it("default tint is blue via data-tint (systemBlue fill, unlike Toggle's green)", () => {
     render(labelled())
-    expect(screen.getByRole("slider", NAME)).toHaveAttribute("data-tint", "accent")
+    expect(screen.getByRole("slider", NAME)).toHaveAttribute("data-tint", "blue")
   })
 
-  const tints = ["blue", "green", "red", "orange", "purple"] as const
+  const tints = ["blue", "green", "red", "orange", "purple", "gray"] as const
   for (const tint of tints) {
     it(`tint="${tint}" sets data-tint="${tint}"`, () => {
       render(labelled({ tint }))
@@ -198,25 +195,72 @@ describe("Slider — tint", () => {
 })
 
 // ---------------------------------------------------------------------------
-// 4. Sizes (spec ## Sizes): small + regular; default regular
+// 4. Variants (spec ## Variants): plain (default) / stepped / bounds
 // ---------------------------------------------------------------------------
-describe("Slider — size", () => {
-  it("default size is regular via data-size", () => {
+describe("Slider — variants", () => {
+  it("default variant is plain via data-variant", () => {
     render(labelled())
-    expect(screen.getByRole("slider", NAME)).toHaveAttribute("data-size", "regular")
+    expect(screen.getByRole("slider", NAME)).toHaveAttribute("data-variant", "plain")
   })
 
-  const sizes = ["small", "regular"] as const
-  for (const size of sizes) {
-    it(`size="${size}" sets data-size="${size}"`, () => {
-      render(labelled({ size }))
-      expect(screen.getByRole("slider", NAME)).toHaveAttribute("data-size", size)
-    })
-  }
+  it("variant='stepped' sets data-variant='stepped'", () => {
+    render(labelled({ variant: "stepped", step: 0.1 }))
+    expect(screen.getByRole("slider", NAME)).toHaveAttribute("data-variant", "stepped")
+  })
+
+  it("variant='bounds' sets data-variant='bounds' and renders minIcon + maxIcon", () => {
+    const { container } = render(
+      labelled({
+        variant: "bounds",
+        minIcon: <Icon name="speaker" />,
+        maxIcon: <Icon name="speaker.wave" />,
+      }),
+    )
+    const slider = screen.getByRole("slider", NAME)
+    expect(slider).toHaveAttribute("data-variant", "bounds")
+    expect(container.querySelector(".lq-slider-bound-min")).toBeInTheDocument()
+    expect(container.querySelector(".lq-slider-bound-max")).toBeInTheDocument()
+    expect(container.querySelector('[data-icon="speaker"]')).toBeInTheDocument()
+    expect(container.querySelector('[data-icon="speaker.wave"]')).toBeInTheDocument()
+  })
+
+  it("variant='bounds' without icons renders no bound flanks (slots are optional)", () => {
+    const { container } = render(labelled({ variant: "bounds" }))
+    expect(container.querySelector(".lq-slider-bound")).not.toBeInTheDocument()
+  })
+
+  it("plain/stepped render no bound flanks even if icons are passed", () => {
+    const { container } = render(labelled({ variant: "plain", minIcon: <Icon name="speaker" /> }))
+    expect(container.querySelector(".lq-slider-bound")).not.toBeInTheDocument()
+  })
 })
 
 // ---------------------------------------------------------------------------
-// 5. Uncontrolled — defaultValue seeds, pointer/keyboard move internal state
+// 5. onEditingChanged — true on press / drag start, false on release
+// ---------------------------------------------------------------------------
+describe("Slider — onEditingChanged", () => {
+  it("fires true on pointer-down and false on pointer-up", () => {
+    const onEditingChanged = vi.fn()
+    render(labelled({ onEditingChanged }))
+    const slider = screen.getByRole("slider", NAME)
+    firePointer(slider, "pointerDown", { clientX: 50 })
+    expect(onEditingChanged).toHaveBeenLastCalledWith(true)
+    firePointer(slider, "pointerUp")
+    expect(onEditingChanged).toHaveBeenLastCalledWith(false)
+  })
+
+  it("fires false on a cancelled gesture", () => {
+    const onEditingChanged = vi.fn()
+    render(labelled({ onEditingChanged }))
+    const slider = screen.getByRole("slider", NAME)
+    firePointer(slider, "pointerDown", { clientX: 50 })
+    firePointer(slider, "pointerCancel")
+    expect(onEditingChanged).toHaveBeenLastCalledWith(false)
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 6. Uncontrolled — defaultValue seeds, pointer/keyboard move internal state
 // ---------------------------------------------------------------------------
 describe("Slider — uncontrolled", () => {
   it("seeds from defaultValue", () => {
@@ -267,7 +311,7 @@ describe("Slider — uncontrolled", () => {
 })
 
 // ---------------------------------------------------------------------------
-// 6. Controlled — value owns state; onChange fires but value does not move
+// 7. Controlled — value owns state; onChange fires but value does not move
 //    unless the parent re-renders with a new `value`
 // ---------------------------------------------------------------------------
 describe("Slider — controlled", () => {
@@ -296,7 +340,7 @@ describe("Slider — controlled", () => {
 })
 
 // ---------------------------------------------------------------------------
-// 7. Keyboard — APG slider pattern (arrows / Home / End / PageUp / PageDown)
+// 8. Keyboard — APG slider pattern (arrows / Home / End / PageUp / PageDown)
 // ---------------------------------------------------------------------------
 describe("Slider — keyboard", () => {
   const press = async (key: string, extra?: Record<string, unknown>): Promise<ReturnType<typeof vi.fn>> => {
@@ -380,12 +424,12 @@ describe("Slider — keyboard", () => {
 })
 
 // ---------------------------------------------------------------------------
-// 8. Step snapping + clamping
+// 9. Step snapping + clamping
 // ---------------------------------------------------------------------------
 describe("Slider — step snapping + clamping", () => {
-  it("snaps a pointer value to the nearest step", () => {
+  it("snaps a pointer value to the nearest step (stepped)", () => {
     const onChange = vi.fn()
-    render(labelled({ min: 0, max: 10, step: 2, onChange }))
+    render(labelled({ min: 0, max: 10, step: 2, variant: "stepped", onChange }))
     const slider = screen.getByRole("slider", NAME)
     firePointer(slider, "pointerDown", { clientX: 35 }) // 0.35 → 3.5 → snap to 4
     expect(onChange).toHaveBeenCalledWith(4)
@@ -414,9 +458,40 @@ describe("Slider — step snapping + clamping", () => {
 })
 
 // ---------------------------------------------------------------------------
-// 9. className composition + glass surface contract (ADR-0007)
+// 10. Rest-vs-glassy clamp (#6) — the lens-x channel is the TRUE value px (drives
+//     the fill); the rest-vs-glassy inset is a pure-CSS interpolation off
+//     --lq-lens-progress, so the JS commit always reports the true value at both
+//     the bar extremes (the magnifier overhang is CSS-only, not a clamped value).
 // ---------------------------------------------------------------------------
-describe("Slider — glass surface + className", () => {
+describe("Slider — rest-vs-glassy clamp", () => {
+  it("reaches the true max value when dragging to the bar end (no value clamp)", () => {
+    const onChange = vi.fn()
+    render(labelled({ onChange }))
+    const slider = screen.getByRole("slider", NAME)
+    firePointer(slider, "pointerDown", { clientX: 100 }) // the true value extreme (max)
+    expect(onChange).toHaveBeenCalledWith(1)
+    expect(slider).toHaveAttribute("aria-valuenow", "1")
+    firePointer(slider, "pointerUp")
+    // After release the reported value is still the true max — the inside-the-bar
+    // clamp is a visual (CSS) inset, never a value clamp.
+    expect(slider).toHaveAttribute("aria-valuenow", "1")
+  })
+
+  it("reaches the true min value at the bar start", () => {
+    const onChange = vi.fn()
+    render(labelled({ onChange, defaultValue: 0.5 }))
+    const slider = screen.getByRole("slider", NAME)
+    firePointer(slider, "pointerDown", { clientX: 0 })
+    expect(onChange).toHaveBeenCalledWith(0)
+    firePointer(slider, "pointerUp")
+    expect(slider).toHaveAttribute("aria-valuenow", "0")
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 11. className composition + the glass THUMB (the only glass element)
+// ---------------------------------------------------------------------------
+describe("Slider — className + glass thumb", () => {
   it("applies the lq-slider class and no literal 'undefined'", () => {
     render(labelled())
     const slider = screen.getByRole("slider", NAME)
@@ -431,41 +506,43 @@ describe("Slider — glass surface + className", () => {
     expect(classes).toContain("custom-x")
   })
 
-  it("stamps data-glass-material (clear) and data-glass-perf on the track", () => {
+  it("the root is NOT a glass surface (no data-glass-* on the root)", () => {
     render(labelled())
     const slider = screen.getByRole("slider", NAME)
-    expect(slider).toHaveAttribute("data-glass-material", "clear")
-    expect(slider).toHaveAttribute("data-glass-perf", "high")
+    expect(slider).not.toHaveAttribute("data-glass-material")
+    expect(slider).not.toHaveAttribute("data-glass-perf")
   })
 
-  it("renders a glass thumb (GlassPrimitive) carrying the lq-slider-thumb class", () => {
+  it("renders a single glass thumb (GlassPrimitive) carrying the lq-slider-thumb class", () => {
     const { container } = render(labelled())
     const thumb = container.querySelector(".lq-slider-thumb")
     expect(thumb).toBeInTheDocument()
     expect(thumb).toHaveClass("lq-glass")
+    // The thumb is the glass element — it carries the clear material, not the root.
+    expect(thumb).toHaveAttribute("data-glass-material", "clear")
   })
 
-  it("lets an explicit perf prop override the Backdrop budget", () => {
-    render(
-      <Backdrop type="high">
-        <Slider aria-label="Volume" perf="low" />
-      </Backdrop>,
-    )
-    expect(screen.getByRole("slider", NAME)).toHaveAttribute("data-glass-perf", "low")
-  })
-
-  it("ignores the Material default (the track is fixed to clear)", () => {
-    render(
+  it("the thumb material is fixed to clear regardless of an enclosing <Material> default", () => {
+    const { container } = render(
       <Material default="frosted">
         <Slider aria-label="Volume" />
       </Material>,
     )
-    expect(screen.getByRole("slider", NAME)).toHaveAttribute("data-glass-material", "clear")
+    expect(container.querySelector(".lq-slider-thumb")).toHaveAttribute("data-glass-material", "clear")
+  })
+
+  it("renders inside a <Backdrop> without throwing", () => {
+    render(
+      <Backdrop type="high">
+        <Slider aria-label="Volume" />
+      </Backdrop>,
+    )
+    expect(screen.getByRole("slider", NAME)).toBeInTheDocument()
   })
 })
 
 // ---------------------------------------------------------------------------
-// 10. ref forwarding
+// 12. ref forwarding
 // ---------------------------------------------------------------------------
 describe("Slider — ref", () => {
   it("forwards a ref to the rendered <div>", () => {
@@ -490,7 +567,7 @@ describe("Slider — ref", () => {
 })
 
 // ---------------------------------------------------------------------------
-// 11. disabled suppresses pointer interaction
+// 13. disabled suppresses pointer interaction
 // ---------------------------------------------------------------------------
 describe("Slider — disabled suppresses interaction", () => {
   it("does not fire onChange on a pointer-down when disabled", () => {

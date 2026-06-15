@@ -33,10 +33,12 @@ export type { ButtonProps, ButtonSize, ButtonVariant } from "./components/button
 export { Button } from "./components/button/button"
 export type { SegmentedItem, SegmentedProps, SegmentedSize } from "./components/segmented/segmented"
 export { Segmented } from "./components/segmented/segmented"
-export type { SliderProps, SliderSize } from "./components/slider/slider"
+export type { SliderProps, SliderVariant } from "./components/slider/slider"
 export { Slider } from "./components/slider/slider"
 export type { ToggleProps } from "./components/toggle/toggle"
 export { Toggle } from "./components/toggle/toggle"
+export type { IconProps } from "./icon"
+export { Icon } from "./icon"
 export type {
   ControlProps,
   LiquidColor,
