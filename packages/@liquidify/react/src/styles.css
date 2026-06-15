@@ -227,8 +227,8 @@
 /* Token-driven geometry (regular = the iOS standard switch):               */
 /*   --lq-toggle-track-w / --lq-toggle-track-h  track box                   */
 /*   --lq-toggle-pad                            inset of the thumb          */
-/*   --lq-toggle-thumb                          rest thumb diameter         */
-/*   --lq-toggle-lens                           thumb diameter at full lens */
+/*   --lq-toggle-thumb-w / --lq-toggle-thumb-h  rest pill thumb box         */
+/*   --lq-toggle-lens-w / --lq-toggle-lens-h    magnifier box at full lens  */
 /*   --lq-toggle-travel                         off→on thumb-centre travel  */
 /* The thumb position/size are pure CSS off --lq-lens-x (0..1 fraction) and */
 /* --lq-lens-progress, both written by the engine — no JS layout animation. */
@@ -244,21 +244,31 @@
    * token checker reads — they never resolve at runtime.
    */
   /*
-   * Regular geometry measured off the iOS reference (refs/video/toggle): the
-   * track is a 63×28 pt pill (≈2.25:1), the thumb a 24 pt white knob inset 2 pt,
-   * giving a 35 pt off→on travel. The earlier 56×32 box read too tall/square
-   * (1.75:1); these widen + shorten it to the captured proportion.
+   * Regular geometry measured off the Apple reference (toggle off/on.png): the
+   * track is a 63×28 pt pill (≈2.25:1); the thumb is a WHITE CAPSULE, not a
+   * circle — a 34×24 pt pill (≈1.42:1, wider than tall, fully rounded ends),
+   * inset 2 pt. The thumb height fills the track box less the pad; the width is
+   * ~1.4× that height. The earlier circular 24 pt knob read as a dot; this is
+   * the captured pill proportion.
+   *
+   * Mid-slide the thumb floods into a glass MAGNIFIER that is clearly BIGGER
+   * than the resting pill (toggle moving on/off.png): the lens grows to 48×40
+   * pt — wider AND taller than the 34×24 rest — bulging past the track rim with
+   * the chromatic edge. --lq-lens-progress (0..1, written by the engine)
+   * interpolates each axis between the rest pill and the magnifier.
    */
   --lq-toggle-pad: var(--lq-space-2);
   --lq-toggle-track-w: calc(var(--lq-space-56) + var(--lq-space-4) + var(--lq-space-2));
   --lq-toggle-track-h: calc(var(--lq-space-24) + var(--lq-space-4));
-  --lq-toggle-thumb: calc(var(--lq-toggle-track-h, var(--lq-space-32)) - 2 * var(--lq-toggle-pad, var(--lq-space-2)));
-  --lq-toggle-lens: var(--lq-space-32);
+  --lq-toggle-thumb-h: calc(var(--lq-toggle-track-h, var(--lq-space-32)) - 2 * var(--lq-toggle-pad, var(--lq-space-2)));
+  --lq-toggle-thumb-w: calc(var(--lq-space-32) + var(--lq-space-2));
+  --lq-toggle-lens-h: var(--lq-space-40);
+  --lq-toggle-lens-w: var(--lq-space-48);
   --lq-toggle-travel: calc(
     var(--lq-toggle-track-w, var(--lq-space-56)) -
     2 *
     var(--lq-toggle-pad, var(--lq-space-2)) -
-    var(--lq-toggle-thumb, var(--lq-space-32))
+    var(--lq-toggle-thumb-w, var(--lq-space-32))
   );
 
   position: relative;
@@ -283,21 +293,24 @@
   transition: background-color var(--lq-duration-standard) var(--lq-easing-standard);
 }
 
-/* The glass thumb: a true circle that grows from the rest knob to the lens
-   on press (bulging past the track rim like the slider), travelling off→on as
-   a compositor transform driven by the engine's --lq-lens-x fraction. */
+/* The glass thumb: a horizontal PILL (wider than tall, fully rounded ends) that
+   grows from the rest knob to the larger magnifier on press (bulging past the
+   track rim like the slider), travelling off→on as a compositor transform
+   driven by the engine's --lq-lens-x. Width and height interpolate on separate
+   axes so the rest 34×24 pill blooms into the 48×40 magnifier; --lq-radius-pill
+   keeps the ends perfect semicircles at every scale. */
 .lq-toggle-thumb {
   position: absolute;
   top: 50%;
   left: 0;
   width: calc(
-    var(--lq-toggle-thumb, var(--lq-space-32)) +
-    (var(--lq-toggle-lens, var(--lq-space-40)) - var(--lq-toggle-thumb, var(--lq-space-32))) *
+    var(--lq-toggle-thumb-w, var(--lq-space-32)) +
+    (var(--lq-toggle-lens-w, var(--lq-space-48)) - var(--lq-toggle-thumb-w, var(--lq-space-32))) *
     var(--lq-lens-progress, 0)
   );
   height: calc(
-    var(--lq-toggle-thumb, var(--lq-space-32)) +
-    (var(--lq-toggle-lens, var(--lq-space-40)) - var(--lq-toggle-thumb, var(--lq-space-32))) *
+    var(--lq-toggle-thumb-h, var(--lq-space-24)) +
+    (var(--lq-toggle-lens-h, var(--lq-space-40)) - var(--lq-toggle-thumb-h, var(--lq-space-24))) *
     var(--lq-lens-progress, 0)
   );
   border-radius: var(--lq-radius-pill);
@@ -361,11 +374,14 @@
 /* Sizes — small is the compact switch; regular is the default declared on the
    base rule above. */
 .lq-toggle[data-size="small"] {
-  /* Compact switch — the same ≈2.2:1 proportion as regular, scaled down: a
-     44×20 pt track with a 16 pt thumb (inset 2 pt). */
+  /* Compact switch — the same ≈2.2:1 track proportion as regular, scaled down:
+     a 44×20 pt track with a 24×16 pt pill thumb (inset 2 pt, ≈1.5:1), flooding
+     into a 32×24 pt magnifier (bigger than the rest pill on both axes). */
   --lq-toggle-track-w: calc(var(--lq-space-40) + var(--lq-space-4));
   --lq-toggle-track-h: calc(var(--lq-space-16) + var(--lq-space-4));
-  --lq-toggle-lens: var(--lq-space-24);
+  --lq-toggle-thumb-w: var(--lq-space-24);
+  --lq-toggle-lens-h: var(--lq-space-24);
+  --lq-toggle-lens-w: var(--lq-space-32);
 }
 
 /* Tint axis — recolour the on-track accent AND the focus ring across the

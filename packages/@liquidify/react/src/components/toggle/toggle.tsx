@@ -8,7 +8,7 @@
  * (ADR-0009). The DOM root is a native `<button role="switch">` that *is* the
  * track; it contains one `GlassPrimitive material="clear"` thumb whose opaque
  * white "coat" fades as the {@link useLiquidLens | liquid-lens} progress rises,
- * so on flip the knob floods into a circular glass lens, slides to the far
+ * so on flip the knob floods into a pill glass magnifier, slides to the far
  * side, and contracts back opaque — the signature switch motion lifted verbatim
  * from the engine-v2 bench (LQ-514) and tokenised for production.
  *
@@ -170,7 +170,7 @@ export const Toggle = ({
   // (tuned in the engine-v2 bench, LQ-514). Bound to the thumb — Toggle has no
   // separate fill bar, so thumb-binding is correct.
   const lens = useLiquidLens(thumbRef, {
-    shape: "circle",
+    shape: "pill",
     progressParams: { stiffness: 500, damping: 30, mass: 1 },
     positionParams: { stiffness: 420, damping: 26, mass: 1 },
   })
@@ -219,7 +219,7 @@ export const Toggle = ({
     onChange?.(next)
   }
 
-  // Tap / flip: grow into the circular lens, slide to the far side, shrink —
+  // Tap / flip: grow into the pill magnifier, slide to the far side, shrink —
   // the slider's grab → move → release sequence, reused verbatim.
   const flip = (next: boolean): void => {
     commit(next)
@@ -302,7 +302,7 @@ export const Toggle = ({
         settle(on)
       }}
     >
-      <GlassPrimitive ref={thumbRef} as="span" material="clear" perf="high" shape="circle" className="lq-toggle-thumb">
+      <GlassPrimitive ref={thumbRef} as="span" material="clear" perf="high" shape="pill" className="lq-toggle-thumb">
         <span aria-hidden="true" className="lq-toggle-coat" />
       </GlassPrimitive>
     </button>
