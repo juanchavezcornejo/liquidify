@@ -191,17 +191,22 @@ export const Toggle = ({
   }
 
   // Map a 0..1 fraction to the absolute thumb-CENTRE in px (the engine's
-  // --lq-lens-x unit). The thumb centre travels between `inset + r` (off) and
-  // `trackW - inset - r` (on); inset is read off the track/thumb rect gap so it
-  // tracks the rendered track geometry without re-encoding the CSS tokens in JS.
-  // Falls back to the raw fraction when the rect is unmeasurable (jsdom 0×0), so
-  // the lens still receives a finite value under test.
+  // --lq-lens-x unit). The thumb centre travels between `thumb-w/2 + hPad` (off)
+  // and `trackW − off` (on), so BOTH rounded ends rest the SAME `hPad` clear of
+  // the rim — an explicit horizontal rest-pad, not incidentally re-derived from
+  // the vertical gap. hPad is kept EQUAL to the vertical gap `(track-h − thumb-h)
+  // /2` (the `--lq-toggle-hpad` token mirrors `--lq-toggle-pad` in CSS), so the
+  // resting pill sits in a uniform ring: left/right end-gap == top/bottom gap.
+  // The track is widened in CSS so the wide pill has travel room, not a tighter
+  // rim. Falls back to the raw fraction when the rect is unmeasurable (jsdom
+  // 0×0), so the lens still receives a finite value under test.
   const thumbCenterPx = useCallback((fraction: number): number => {
     const track = trackRef.current?.getBoundingClientRect()
     const thumb = thumbRef.current?.getBoundingClientRect()
     /* v8 ignore next -- jsdom getBoundingClientRect is 0×0, so this guard is the path exercised under test; real browsers always measure a non-zero track post-mount */
     if (track === undefined || thumb === undefined || track.width === 0) return fraction
-    const off = thumb.width / 2 + (track.height - thumb.height) / 2
+    const hPad = (track.height - thumb.height) / 2
+    const off = thumb.width / 2 + hPad
     const on = track.width - off
     return off + fraction * (on - off)
   }, [])

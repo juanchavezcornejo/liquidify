@@ -258,7 +258,17 @@
    * interpolates each axis between the rest pill and the magnifier.
    */
   --lq-toggle-pad: var(--lq-space-2);
-  --lq-toggle-track-w: calc(var(--lq-space-56) + var(--lq-space-4) + var(--lq-space-2));
+  /*
+   * Horizontal rest-pad: the gap between the resting thumb's rounded END and the
+   * track's left/right rim. It is an EXPLICIT token (not re-derived from the
+   * vertical `(track-h − thumb-h)/2`) so the off-rest centre — `thumb-w/2 + hpad`
+   * in `thumbCenterPx`, mirrored to `trackW − off` for on — lands the same end-
+   * gap on both ends, equal to the top/bottom gap. Kept at the vertical pad so
+   * the resting pill sits in a uniform ring. The track is widened below to give
+   * the wide rest pill genuine travel room rather than crowding the rims.
+   */
+  --lq-toggle-hpad: var(--lq-toggle-pad, var(--lq-space-2));
+  --lq-toggle-track-w: calc(var(--lq-space-56) + var(--lq-space-8) + var(--lq-space-2));
   --lq-toggle-track-h: calc(var(--lq-space-24) + var(--lq-space-4));
   --lq-toggle-thumb-h: calc(var(--lq-toggle-track-h, var(--lq-space-32)) - 2 * var(--lq-toggle-pad, var(--lq-space-2)));
   --lq-toggle-thumb-w: calc(var(--lq-space-32) + var(--lq-space-2));
@@ -267,7 +277,7 @@
   --lq-toggle-travel: calc(
     var(--lq-toggle-track-w, var(--lq-space-56)) -
     2 *
-    var(--lq-toggle-pad, var(--lq-space-2)) -
+    var(--lq-toggle-hpad, var(--lq-space-2)) -
     var(--lq-toggle-thumb-w, var(--lq-space-32))
   );
 
