@@ -12,9 +12,13 @@
  * side, and contracts back opaque — the signature switch motion lifted verbatim
  * from the engine-v2 bench (LQ-514) and tokenised for production.
  *
- * Toggle is the first control to implement the `data-tint` CSS axis declared by
- * {@link LiquidComponentProps}; the on-track accent defaults to iOS system
- * green (HIG) and follows the `tint` prop across the system palette.
+ * Toggle is an interactive control: it extends {@link ControlProps}, so it
+ * carries the identity axes (`className` / `ref` / `asChild`) and the restricted
+ * system-colour `tint`, but exposes **no** `material` / `perf` / `size`. The
+ * glass material is a fixed engine detail (`clear`), not a consumer knob, and a
+ * switch has no size axis. Toggle is the first control to implement the
+ * `data-tint` CSS axis; the on-track accent defaults to iOS system green (HIG)
+ * and follows the `tint` prop across the {@link LIQUID_COLORS} palette.
  *
  * @remarks
  * Spec: LQ-710. Geometry, colour, and motion are resolved entirely through
@@ -37,38 +41,29 @@ import {
   useRef,
   useState,
 } from "react"
-import type { LiquidComponentProps, LiquidTint } from "../../liquid-component-props"
-import type { Size } from "../../sizing"
+import type { ControlProps, LiquidColor } from "../../liquid-component-props"
 import "../../styles.css"
 
-export type { GlassMaterial, GlassPerf } from "@liquidify/glass"
-export type { LiquidComponentProps, LiquidTint } from "../../liquid-component-props"
-
-/**
- * The subset of the canonical size scale Toggle implements (ADR-0018):
- * `small` (compact, for toolbars / dense list rows) and `regular` (the iOS
- * standard switch, the default). `mini` / `large` / `xlarge` are intentionally
- * excluded — Apple ships no large switch.
- */
-export type ToggleSize = Extract<Size, "small" | "regular">
+export type { ControlProps, LiquidColor } from "../../liquid-component-props"
 
 /**
  * Props for the {@link Toggle} component.
  *
- * Extends {@link LiquidComponentProps} — the shared glass-control base — so the
- * surface (`className`), the forwarded `ref`, the system-accent `tint`, and the
- * engine chain (`material` / `perf`) are common to every control. Toggle adds
- * the boolean controlled triad (ADR-0015), `disabled`, and narrows `size` to
- * the two switch sizes.
+ * Extends {@link ControlProps} — the interactive-control base — so the surface
+ * (`className`), the forwarded `ref`, `asChild`, and the restricted
+ * system-colour `tint` are inherited. As a control Toggle exposes **no**
+ * `material` / `perf` (the surface material is the fixed engine detail `clear`,
+ * not a consumer knob) and **no** `size` (a switch has no size axis). It adds
+ * the boolean controlled triad (ADR-0015) and `disabled`.
  *
  * @remarks
  * No `children`: the switch renders no text of its own, so an accessible name
  * **must** be supplied via `aria-label` / `aria-labelledby` (or an associated
- * `<label>`). `asChild` is omitted (out of scope per spec) — the switch is two
- * fixed internal elements with engine-driven motion, so merging onto an
- * arbitrary child is not meaningful (ADR-0016).
+ * `<label>`). `asChild` is inherited from the base but unused (out of scope per
+ * spec) — the switch is two fixed internal elements with engine-driven motion,
+ * so merging onto an arbitrary child is not meaningful (ADR-0016).
  */
-export interface ToggleProps extends LiquidComponentProps, Pick<AriaAttributes, "aria-label" | "aria-labelledby"> {
+export interface ToggleProps extends ControlProps, Pick<AriaAttributes, "aria-label" | "aria-labelledby"> {
   /**
    * Controlled checked state. Passing this switches Toggle to controlled mode:
    * the rendered state always reflects this value and the consumer owns it via
@@ -100,23 +95,14 @@ export interface ToggleProps extends LiquidComponentProps, Pick<AriaAttributes, 
   readonly disabled?: boolean
 
   /**
-   * Size of the switch — the `small · regular` subset of the canonical
-   * {@link LiquidComponentProps.size | size scale}. Resolved to geometry via
-   * the `data-size` attribute selector in `styles.css`.
-   *
-   * @defaultValue `"regular"`
-   */
-  readonly size?: ToggleSize
-
-  /**
-   * System-accent of the on-track (the SwiftUI `.tint(_:)` analogue), applied
-   * via the `data-tint` attribute selector in CSS. Diverges from the
-   * {@link LiquidComponentProps} default of `"accent"` (systemBlue): per Apple
-   * HIG a switch's "on" track is system green.
+   * System-accent of the on-track (the SwiftUI `.tint(_:)` analogue), drawn
+   * from the restricted {@link LIQUID_COLORS} palette and applied via the
+   * `data-tint` attribute selector in CSS. Per Apple HIG a switch's "on" track
+   * is system green, so Toggle defaults to `"green"`.
    *
    * @defaultValue `"green"`
    */
-  readonly tint?: LiquidTint
+  readonly tint?: LiquidColor
 }
 
 // Thumb position is reasoned about internally as a 0..1 fraction of the track
@@ -162,10 +148,8 @@ export const Toggle = ({
   defaultChecked = false,
   onChange,
   disabled = false,
-  size = "regular",
   tint = "green",
   className,
-  perf = "high",
   ref: forwardedRef,
   "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledby,
@@ -191,12 +175,12 @@ export const Toggle = ({
     positionParams: { stiffness: 420, damping: 26, mass: 1 },
   })
 
-  // The track is the glass surface (clear material so the green tint reads
-  // through it); `material` is fixed to "clear" rather than inherited so the
-  // accent fill is never frosted over.
+  // The track is the glass surface. Both `material` ("clear", so the green tint
+  // reads through it) and `perf` ("high", to opt the edge-lensing filter in)
+  // are fixed engine details the component owns — neither is a public prop.
   const {
     props: { className: glassClassName, ...glassAttrs },
-  } = useGlass({ className, material: "clear", perf })
+  } = useGlass({ className, material: "clear", perf: "high" })
 
   const setRef = (node: HTMLButtonElement | null): void => {
     trackRef.current = node
@@ -209,7 +193,7 @@ export const Toggle = ({
   // Map a 0..1 fraction to the absolute thumb-CENTRE in px (the engine's
   // --lq-lens-x unit). The thumb centre travels between `inset + r` (off) and
   // `trackW - inset - r` (on); inset is read off the track/thumb rect gap so it
-  // tracks the [data-size] geometry without re-encoding the CSS tokens in JS.
+  // tracks the rendered track geometry without re-encoding the CSS tokens in JS.
   // Falls back to the raw fraction when the rect is unmeasurable (jsdom 0×0), so
   // the lens still receives a finite value under test.
   const thumbCenterPx = useCallback((fraction: number): number => {
@@ -273,7 +257,6 @@ export const Toggle = ({
       disabled={disabled}
       data-state={on ? "on" : "off"}
       data-disabled={disabled || undefined}
-      data-size={size}
       data-tint={tint}
       className={["lq-toggle", glassClassName].filter(Boolean).join(" ")}
       onClick={(e) => {

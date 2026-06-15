@@ -1,6 +1,6 @@
 import { Theme } from "@liquidify/glass"
 import type { Meta, StoryObj } from "@storybook/react"
-import { LIQUID_TINTS } from "../../liquid-component-props"
+import { LIQUID_COLORS } from "../../liquid-component-props"
 import { Caption, Row, Stack, StorySection } from "../../story-kit"
 import { Toggle } from "./toggle"
 
@@ -12,8 +12,7 @@ const meta = {
     checked: { control: "boolean" },
     defaultChecked: { control: "boolean" },
     disabled: { control: "boolean" },
-    size: { control: "select", options: ["small", "regular"] },
-    tint: { control: "select", options: LIQUID_TINTS },
+    tint: { control: "select", options: LIQUID_COLORS },
   },
 } satisfies Meta<typeof Toggle>
 
@@ -41,7 +40,9 @@ export const Default: Story = {
         matching the reference. No inline styling — provider wrapping only.
       */}
       <Theme type="dark">
-        <StorySection title="States & Content">
+        {/* Dark scheme of the same states table — titled distinctly from the
+            light `States & Content` block above so no two sections collide. */}
+        <StorySection title="Styles">
           <Toggle aria-label="Dark off" />
           <Toggle aria-label="Dark on" defaultChecked />
           <Toggle aria-label="Dark disabled off" disabled />
@@ -59,17 +60,8 @@ export const Default: Story = {
         </Stack>
       </StorySection>
 
-      <StorySection title="Sizes">
-        {(["small", "regular"] as const).map((size) => (
-          <Row key={size} gap="var(--lq-space-8)">
-            <Toggle aria-label={`${size} off`} size={size} />
-            <Toggle aria-label={`${size} on`} size={size} defaultChecked />
-          </Row>
-        ))}
-      </StorySection>
-
       <StorySection title="Tint palette">
-        {LIQUID_TINTS.map((tint) => (
+        {LIQUID_COLORS.map((tint) => (
           <Toggle key={tint} aria-label={`${tint} on`} tint={tint} defaultChecked />
         ))}
       </StorySection>

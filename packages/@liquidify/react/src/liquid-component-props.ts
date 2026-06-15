@@ -61,6 +61,161 @@ export const LIQUID_TINTS = [
 export type LiquidTint = (typeof LIQUID_TINTS)[number]
 
 /**
+ * The thirteen Apple system colours — the ONLY accents a `@liquidify/react`
+ * control may adopt via its `tint` prop (the web analogue of SwiftUI's
+ * `.tint(_:)` modifier, narrowed to the documented palette).
+ *
+ * This is the **restricted** tint vocabulary the new control-props hierarchy
+ * ({@link LiquidBaseProps}) exposes — distinct from the legacy {@link LIQUID_TINTS}
+ * set, which additionally carried `accent` (the platform default). A control
+ * names its accent explicitly from this list; there is no implicit "system
+ * accent" passthrough, so the rendered colour is always one of these thirteen.
+ * Values resolve via `data-tint` attribute selectors in the CSS layer
+ * (tokens-only, ADR-0003 — no raw colour in source).
+ *
+ * @remarks `cyan` is new here relative to {@link LIQUID_TINTS}; `accent` is
+ * intentionally absent (a control must pick a concrete system colour).
+ */
+export const LIQUID_COLORS = [
+  "red",
+  "orange",
+  "yellow",
+  "green",
+  "mint",
+  "teal",
+  "cyan",
+  "blue",
+  "indigo",
+  "purple",
+  "pink",
+  "brown",
+  "gray",
+] as const
+
+/**
+ * A single value from the restricted system-colour {@link LIQUID_COLORS}
+ * vocabulary — the accent a control draws from.
+ */
+export type LiquidColor = (typeof LIQUID_COLORS)[number]
+
+/**
+ * The identity + composition base shared by **every** `@liquidify/react`
+ * component, control or presentational surface alike.
+ *
+ * It carries only the axes that are universal and accent-restricted: the
+ * overridable glass-surface `className`, the rendered-element `ref`, Slot
+ * composition (`asChild`), and the RESTRICTED system-colour `tint`
+ * ({@link LiquidColor}). It deliberately omits `material`, `perf`, and `size`:
+ * those belong to the more specific bases below, so a control can never expose
+ * a glass-material knob simply by extending the common base.
+ *
+ * @see {@link ControlProps} — interactive controls (no material / no size)
+ * @see {@link SizedControlProps} — controls with a size axis
+ * @see {@link PresentationalProps} — the only base permitted to set material
+ */
+export interface LiquidBaseProps {
+  /**
+   * Optional additional CSS class merged into the glass surface class. The
+   * supported per-instance customisation seam: override any `--lq-*` custom
+   * property from this class's CSS — the token cascade the engine reads
+   * (ADR-0004). No raw inline style is involved, so this stays ADR-0003 clean.
+   */
+  readonly className?: string
+
+  /**
+   * Forwarded ref to the rendered element — the component's native root, or the
+   * merged child element when {@link LiquidBaseProps.asChild} is set.
+   */
+  readonly ref?: Ref<HTMLElement>
+
+  /**
+   * Radix-style Slot composition (D4, §06). When `true`, the component merges
+   * its glass surface (class, `data-*`, handlers, ref) onto its single element
+   * child instead of rendering its own root, so a control can become a link or
+   * wrap another library's element while keeping the glass look. The consumer
+   * owns the merged element's semantics in this mode.
+   *
+   * @defaultValue `false`
+   */
+  readonly asChild?: boolean
+
+  /**
+   * System-accent of the component — the web analogue of SwiftUI's `.tint(_:)`,
+   * drawn from the RESTRICTED {@link LIQUID_COLORS} palette (the thirteen Apple
+   * system colours). **Orthogonal to a component's `variant`**: it recolours the
+   * accent the surface draws from (focus ring, tinted fill, selection) without
+   * changing its variant. Resolved via `data-tint` attribute selectors in CSS
+   * (tokens-only, ADR-0003).
+   */
+  readonly tint?: LiquidColor
+}
+
+/**
+ * The base for an **interactive control** (Toggle, Button, Slider, Segmented).
+ *
+ * A control extends this (or {@link SizedControlProps}) and adds its own
+ * behavioural props (`checked`, `onClick`, `value`, …). A control may NOT set
+ * the glass `material` or `perf`: its surface material is a fixed engine detail
+ * the component owns, not a consumer knob — only {@link PresentationalProps}
+ * surfaces expose `material`. A control without a size axis (e.g. Toggle, whose
+ * geometry is fixed) extends this directly; one with a size axis extends
+ * {@link SizedControlProps}.
+ */
+export interface ControlProps extends LiquidBaseProps {}
+
+/**
+ * The base for an interactive control that additionally exposes a **size axis**
+ * (Button, Segmented).
+ *
+ * Identical to {@link ControlProps} but adds the canonical {@link Size} scale.
+ * Like every control it still may NOT set `material` / `perf` — sizing is a
+ * geometry axis, not a glass-material knob.
+ */
+export interface SizedControlProps extends ControlProps {
+  /**
+   * Size of the control, drawn from the canonical {@link Size} scale
+   * (`mini · small · regular · large · xlarge`, ADR-0018). Resolved to geometry
+   * via `data-size` attribute selectors in CSS. A component narrows this to the
+   * subset it implements; `regular` is the default.
+   */
+  readonly size?: Size
+}
+
+/**
+ * The base for a **presentational surface** (a card / panel / container whose
+ * job is to *be* glass, not to be interacted with).
+ *
+ * This is the ONLY base permitted to set the glass `material` / `perf`: a
+ * presentational surface is the thing whose material a consumer legitimately
+ * chooses (`frosted · regular · clear`), whereas a control's material is fixed
+ * by the component. The engine resolves the chain
+ * `prop ?? <Material default> ?? "regular"`, so a bare surface inherits the
+ * enclosing provider default.
+ *
+ * @see {@link ControlProps} — interactive controls never expose `material`
+ */
+export interface PresentationalProps extends LiquidBaseProps {
+  /**
+   * Material of the glass surface — `frosted · regular · clear` (§06).
+   * Forwarded to the engine, which resolves the chain
+   * `prop ?? <Material default> ?? "regular"`, so a bare surface inherits the
+   * enclosing provider default.
+   *
+   * @defaultValue enclosing `<Material default>`, else `"regular"`
+   */
+  readonly material?: GlassMaterial
+
+  /**
+   * Perf budget of the glass surface (ADR-0006/0007). Forwarded to the engine
+   * as `data-glass-perf`; `"high"` opts this surface into the edge-lensing
+   * filter. When omitted, derives from the enclosing `<Backdrop type>` (§04).
+   *
+   * @defaultValue derived from `<Backdrop type>`, else `"low"`
+   */
+  readonly perf?: GlassPerf
+}
+
+/**
  * The shared prop base for every glass control in `@liquidify/react`.
  *
  * A component's `<Name>Props` `extends` this and adds its own behavioural props

@@ -184,24 +184,6 @@ describe("Toggle — tint", () => {
 })
 
 // ---------------------------------------------------------------------------
-// 4. Sizes (spec ## Sizes): small + regular; default regular
-// ---------------------------------------------------------------------------
-describe("Toggle — size", () => {
-  it("default size is regular via data-size", () => {
-    render(labelled())
-    expect(screen.getByRole("switch", NAME)).toHaveAttribute("data-size", "regular")
-  })
-
-  const sizes = ["small", "regular"] as const
-  for (const size of sizes) {
-    it(`size="${size}" sets data-size="${size}"`, () => {
-      render(labelled({ size }))
-      expect(screen.getByRole("switch", NAME)).toHaveAttribute("data-size", size)
-    })
-  }
-})
-
-// ---------------------------------------------------------------------------
 // 5. Uncontrolled — defaultChecked seeds, taps flip internal state
 // ---------------------------------------------------------------------------
 describe("Toggle — uncontrolled", () => {
@@ -380,7 +362,9 @@ describe("Toggle — glass surface + className", () => {
     expect(classes).toContain("custom-x")
   })
 
-  it("stamps data-glass-material (clear) and data-glass-perf on the track", () => {
+  it("stamps data-glass-material (clear) and the fixed data-glass-perf on the track", () => {
+    // Both are component-owned engine details, not public props: the track is
+    // always clear material at the high perf budget.
     render(labelled())
     const sw = screen.getByRole("switch", NAME)
     expect(sw).toHaveAttribute("data-glass-material", "clear")
@@ -394,13 +378,14 @@ describe("Toggle — glass surface + className", () => {
     expect(thumb).toHaveClass("lq-glass")
   })
 
-  it("lets an explicit perf prop override the Backdrop budget", () => {
+  it("keeps the fixed high perf budget regardless of the enclosing Backdrop", () => {
+    // perf is not a public prop; the track pins data-glass-perf=high itself.
     render(
-      <Backdrop type="high">
-        <Toggle aria-label="Wi-Fi" perf="low" />
+      <Backdrop type="low">
+        <Toggle aria-label="Wi-Fi" />
       </Backdrop>,
     )
-    expect(screen.getByRole("switch", NAME)).toHaveAttribute("data-glass-perf", "low")
+    expect(screen.getByRole("switch", NAME)).toHaveAttribute("data-glass-perf", "high")
   })
 
   it("ignores the Material default (thumb + track are fixed to clear)", () => {

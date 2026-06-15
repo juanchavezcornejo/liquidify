@@ -20,6 +20,7 @@ describe("@liquidify/react barrel", () => {
     expect(typeof api.Slider).toBe("function")
     expect(typeof api.Toggle).toBe("function")
     expect(api.Slot).toBeDefined()
+    expect(Array.isArray(api.LIQUID_COLORS)).toBe(true)
     expect(Array.isArray(api.LIQUID_TINTS)).toBe(true)
     expect(Array.isArray(api.SIZE_SCALE)).toBe(true)
   })
@@ -27,6 +28,7 @@ describe("@liquidify/react barrel", () => {
   it("exposes exactly the documented value exports", () => {
     expect(Object.keys(api).sort()).toEqual([
       "Button",
+      "LIQUID_COLORS",
       "LIQUID_TINTS",
       "SIZE_SCALE",
       "Segmented",

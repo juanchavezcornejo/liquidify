@@ -35,10 +35,17 @@ export type { SegmentedItem, SegmentedProps, SegmentedSize } from "./components/
 export { Segmented } from "./components/segmented/segmented"
 export type { SliderProps, SliderSize } from "./components/slider/slider"
 export { Slider } from "./components/slider/slider"
-export type { ToggleProps, ToggleSize } from "./components/toggle/toggle"
+export type { ToggleProps } from "./components/toggle/toggle"
 export { Toggle } from "./components/toggle/toggle"
-export type { LiquidComponentProps, LiquidTint } from "./liquid-component-props"
-export { LIQUID_TINTS } from "./liquid-component-props"
+export type {
+  ControlProps,
+  LiquidColor,
+  LiquidComponentProps,
+  LiquidTint,
+  PresentationalProps,
+  SizedControlProps,
+} from "./liquid-component-props"
+export { LIQUID_COLORS, LIQUID_TINTS } from "./liquid-component-props"
 export type { Size } from "./sizing"
 export { SIZE_SCALE } from "./sizing"
 export type { SlotProps } from "./slot"
