@@ -168,6 +168,17 @@ export interface SegmentedProps
 const DRAG_DEADZONE = 4
 /** Delay (ms) between the press inflate and the glide — the slider grow→slide feel. */
 const SELECT_GLIDE_DELAY_MS = 90
+/**
+ * How long the magnifier stays bloomed (progress pinned to 1 via `grab`) once a
+ * glide starts before `release` deflates it. Holding the bloom for the whole
+ * travel — rather than releasing the instant the glide is fired — is what makes
+ * the moving indicator read as the big, near-transparent glass lens with the
+ * bright chromatic edge in the reference (the owner's "biggest improvement"). It
+ * brackets the position spring (stiffness 260 / damping 26 ≈ 420–480 ms travel)
+ * plus the {@link SELECT_GLIDE_DELAY_MS} pre-roll, with a little margin so the
+ * lens is still fully open as the pill crosses the middle of the track.
+ */
+const SELECT_GLIDE_HOLD_MS = 360
 
 /** Resolve the selected index for a value, clamped to a valid segment. */
 const indexOf = (items: readonly SegmentedItem[], value: string): number => {
@@ -257,14 +268,18 @@ export const Segmented = ({
   // grow reads identical; the box ratio (rest → 48×40-from-34×24 lens) is carried
   // in CSS via the --lq-segmented-{rest,lens}-* tokens. The glide spring is the
   // captured-reference travel (stiffness 260 / damping 26 / mass 1 ≈ 450–500ms,
-  // slight overshoot, no bounce). stretchMax 1.8 + stretchRef 1400 give the
-  // velocity-coupled elongation and the chromatic edge at peak slide speed (the
-  // lab default 1.45 read too tame for the ~1.8–1.95× in the frames). Bound to
-  // the pill — it is the only moving element.
+  // slight overshoot, no bounce). stretchMax 1.8 elongates along travel; stretchRef
+  // is lowered to 900 (from the 1400 that under-read) so the actual glide velocity
+  // reaches a visible stretch rather than barely leaving 1.0. travelBoostRef 520
+  // floors the velocity-glass so even a pure-pointer drag reads as the open lens.
+  // Progress is also explicitly held bloomed for the whole travel in `commit` (the
+  // magnifier stays open mid-glide, not just at the peak-velocity instant). Bound
+  // to the pill — it is the only moving element.
   const lens = useLiquidLens(pillRef, {
     shape: "pill",
     stretchMax: 1.8,
-    stretchRef: 1400,
+    stretchRef: 900,
+    travelBoostRef: 520,
     progressParams: { stiffness: 500, damping: 30, mass: 1 },
     positionParams: { stiffness: 260, damping: 26, mass: 1 },
   })
@@ -314,18 +329,39 @@ export const Segmented = ({
     lens.moveTo(selectedIndex * segWidth(), { immediate: true })
   }, [lens, selectedIndex, segWidth])
 
+  // Pending glide timers (start-glide + deflate). Kept in a ref so a rapid
+  // re-selection cancels the prior hold and never leaves the magnifier stuck open.
+  const glideTimers = useRef<{ start: number; end: number }>({ start: 0, end: 0 })
+
   // Commit a value (uncontrolled state + onChange) and glide the pill to it.
   const commit = (index: number): void => {
     const next = items[index]
     if (next === undefined || next.disabled) return
     if (!isControlled) setInternalValue(next.value)
     onChange?.(next.value)
+    window.clearTimeout(glideTimers.current.start)
+    window.clearTimeout(glideTimers.current.end)
     lens?.grab() // inflate in place (switch.mov f123-f127)…
-    window.setTimeout(() => {
+    glideTimers.current.start = window.setTimeout(() => {
       lens?.moveTo(index * segWidth()) // …then glide + velocity-stretch to the target
-      lens?.release()
     }, SELECT_GLIDE_DELAY_MS)
+    // …holding the bloom (progress pinned to 1) for the whole travel before
+    // deflating, so the moving pill reads as the big near-transparent glass lens
+    // with the chromatic edge — not a grey slab that decays the instant it moves.
+    glideTimers.current.end = window.setTimeout(() => {
+      lens?.release()
+    }, SELECT_GLIDE_DELAY_MS + SELECT_GLIDE_HOLD_MS)
   }
+
+  // Clear any pending glide timers on unmount so a late deflate never fires into
+  // a torn-down controller.
+  useEffect(() => {
+    const timers = glideTimers.current
+    return () => {
+      window.clearTimeout(timers.start)
+      window.clearTimeout(timers.end)
+    }
+  }, [])
 
   return (
     <div

@@ -979,8 +979,12 @@
     2 *
     var(--lq-segmented-inset, var(--lq-space-2))
   );
-  --lq-segmented-lens-w: var(--lq-space-48);
-  --lq-segmented-lens-h: var(--lq-space-40);
+  /* Lens box (full bloom) — tuned UP from 48×40 to a more dramatic 56×48 so the
+     magnifier swells visibly past the track rim mid-glide, matching the reference
+     where the moving lens reads markedly bigger than the resting pill (the rest
+     pill is ~28pt tall at regular, so 48pt is ~1.7× — the captured proportion). */
+  --lq-segmented-lens-w: var(--lq-space-56);
+  --lq-segmented-lens-h: var(--lq-space-48);
 
   position: relative;
   display: grid;
@@ -1047,6 +1051,28 @@
      on the rail), and scaleX is the velocity-coupled stretch the engine writes
      mid-glide. */
   transform: translate(var(--lq-lens-x, 0px), -50%) scaleX(var(--lq-lens-stretch, 1));
+  pointer-events: none;
+}
+
+/* The glass-lens edge (the magnifier's "biggest improvement" from the owner): a
+   bright refractive rim that fades IN as the pill blooms (off --lq-lens-progress)
+   and clears away again on settle. It is what makes the MOVING indicator read as
+   a big near-transparent glass lens with the bright outlined edge in the
+   reference, rather than a grey slab sliding across. The CHROMATIC fringe at the
+   rim is the GlassPrimitive's own engine warp (the SVG displacement filter the
+   pill carries — the same refraction Toggle / Slider thumbs show mid-flight);
+   this overlay only reinforces the crisp white specular rim + hairline outer ring
+   via the shared --lq-shadow-glass-edge token (a shadow, never a fill colour, so
+   the coat stays neutral). It sits above the coat but below the labels (z-index:1
+   on the label). Invisible at rest, strongest near full bloom — gated above ~0.2
+   progress so a settled selected pill shows no rim, only the moving lens does. */
+.lq-segmented-indicator::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--lq-radius-pill);
+  box-shadow: var(--lq-shadow-glass-edge), var(--lq-shadow-ambient-2);
+  opacity: calc((var(--lq-lens-progress, 0) - 0.2) * 1.4);
   pointer-events: none;
 }
 
