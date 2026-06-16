@@ -37,7 +37,7 @@ export type { SliderProps, SliderVariant } from "./components/slider/slider"
 export { Slider } from "./components/slider/slider"
 export type { ToggleProps } from "./components/toggle/toggle"
 export { Toggle } from "./components/toggle/toggle"
-export type { IconProps } from "./icon"
+export type { IconName, IconProps } from "./icon"
 export { Icon } from "./icon"
 export type {
   ControlProps,
