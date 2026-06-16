@@ -234,6 +234,20 @@
 /* --lq-lens-progress, both written by the engine — no JS layout animation. */
 /* ======================================================================== */
 
+/* Shared thumb pill geometry — the Toggle / Slider magnifier box (D2). ONE
+   source of truth for the rest-pill width and the lens (magnifier) box, so the
+   pill size is a single edit instead of a per-component re-declaration. Scoped
+   to the two controls that share the fixed pill (NOT :root — the scheme stamp
+   owns that, ADR-0011). The thumb HEIGHT stays per-control (track-h − 2·pad, so
+   the equal-pad contract holds against each track), and Segmented derives its
+   pill per data-size — so only the shared FIXED dimensions live here. */
+.lq-toggle,
+.lq-slider {
+  --lq-thumb-rest-w: calc(var(--lq-space-32) + var(--lq-space-2));
+  --lq-thumb-lens-w: var(--lq-space-48);
+  --lq-thumb-lens-h: var(--lq-space-40);
+}
+
 /* --- specificity (0,1,0): base --- */
 
 .lq-toggle {
@@ -271,9 +285,9 @@
   --lq-toggle-track-w: calc(var(--lq-space-56) + var(--lq-space-8) + var(--lq-space-2));
   --lq-toggle-track-h: calc(var(--lq-space-24) + var(--lq-space-4));
   --lq-toggle-thumb-h: calc(var(--lq-toggle-track-h, var(--lq-space-32)) - 2 * var(--lq-toggle-pad, var(--lq-space-2)));
-  --lq-toggle-thumb-w: calc(var(--lq-space-32) + var(--lq-space-2));
-  --lq-toggle-lens-h: var(--lq-space-40);
-  --lq-toggle-lens-w: var(--lq-space-48);
+  --lq-toggle-thumb-w: var(--lq-thumb-rest-w);
+  --lq-toggle-lens-h: var(--lq-thumb-lens-h);
+  --lq-toggle-lens-w: var(--lq-thumb-lens-w);
   --lq-toggle-travel: calc(
     var(--lq-toggle-track-w, var(--lq-space-56)) -
     2 *
@@ -560,7 +574,7 @@
   --lq-slider-track-w: calc(var(--lq-space-64) * 3 + var(--lq-space-24));
   --lq-slider-track-h: var(--lq-hit-target-touch);
   --lq-slider-rail-h: calc(var(--lq-space-4) + var(--lq-space-2));
-  --lq-slider-thumb-w: calc(var(--lq-space-32) + var(--lq-space-2));
+  --lq-slider-thumb-w: var(--lq-thumb-rest-w);
   /*
    * Pad — ONE token both axes derive from (the --lq-<comp>-pad convention C,
    * shared with Toggle's --lq-toggle-pad and Segmented's --lq-segmented-pad).
@@ -579,8 +593,8 @@
     2 *
     var(--lq-slider-pad, var(--lq-space-8))
   );
-  --lq-slider-lens-w: var(--lq-space-48);
-  --lq-slider-lens-h: var(--lq-space-40);
+  --lq-slider-lens-w: var(--lq-thumb-lens-w);
+  --lq-slider-lens-h: var(--lq-thumb-lens-h);
   /* Rest inset = half the pill width PLUS the pad: the thumb centre cannot come
      closer than this to either end, so the full pill stays inside the track at
      rest with the SAME end-gap (pad) as the top/bottom gap. */
