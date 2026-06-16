@@ -145,7 +145,10 @@ test.describe("Slider", () => {
       await page.emulateMedia({ reducedMotion: "reduce" })
       await page.setViewportSize({ width: vp.width, height: vp.height })
       await page.goto(STORY)
-      await page.getByRole("slider", { name: "Mid" }).waitFor()
+      // The Default story is a showcase grid; `.first()` gates on the page
+      // having rendered before the full-viewport capture (a substring `name`
+      // match can resolve to several sliders).
+      await page.getByRole("slider", { name: "Mid" }).first().waitFor()
       await expect(page).toHaveScreenshot(`slider-default-${vp.name}.png`, {
         maxDiffPixelRatio: 0.005,
       })

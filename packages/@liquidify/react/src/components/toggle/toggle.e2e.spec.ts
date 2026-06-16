@@ -145,7 +145,10 @@ test.describe("Toggle", () => {
       await page.emulateMedia({ reducedMotion: "reduce" })
       await page.setViewportSize({ width: vp.width, height: vp.height })
       await page.goto(STORY)
-      await page.getByRole("switch", { name: "On" }).waitFor()
+      // The Default story is a showcase grid; `name` matches a substring, so
+      // "On" hits many switches ("Disabled on", "<tint> on"). `.first()` just
+      // gates on the page having rendered before the full-viewport capture.
+      await page.getByRole("switch", { name: "On" }).first().waitFor()
       await expect(page).toHaveScreenshot(`toggle-default-${vp.name}.png`, {
         maxDiffPixelRatio: 0.005,
       })
