@@ -48,6 +48,11 @@
       "skillPath": "skills/caveman-stats/SKILL.md",
       "computedHash": "47ce2de3d6cb39a75047b5c962e4eb3da15594e7397c94103e9a104d42626553"
     },
+    "component-agent-preamble": {
+      "sourceType": "local",
+      "skillPath": ".claude/skills/component-agent-preamble/SKILL.md",
+      "computedHash": "967b4a2afb6cc0785f8984fe098e8d58e3a583958d058127093f909230d3c9d4"
+    },
     "spec-authoring": {
       "sourceType": "local",
       "skillPath": ".claude/skills/spec-authoring/SKILL.md",
