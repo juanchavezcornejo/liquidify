@@ -56,7 +56,7 @@
     "spec-authoring": {
       "sourceType": "local",
       "skillPath": ".claude/skills/spec-authoring/SKILL.md",
-      "computedHash": "7ec425fda43ac6095c4dcc24ccca6bb2e823d0033000a57853948c7b79f6c498"
+      "computedHash": "c0e1444d3c900b292f3612fd18a369ff1114379fa40205d74e8bffe297f72376"
     },
     "verification-guardrail": {
       "sourceType": "local",

@@ -21,6 +21,9 @@ behaviour brief that `/plan-spec` turns into a spec. Read-only; plan mode.
 ## Output
 Write `tmp/refs/<name>/understand.md`, sectioned:
 - **SwiftUI surface** — states, variants, sizes mapped to `SIZE_SCALE`, key modifiers
+- **API map** — WebFetch `developer.apple.com/documentation/swiftui/<component>` and
+  emit a `SwiftUI <init/modifier> → React prop` table (the source for the spec's
+  `### SwiftUI → React prop map` under Variants); note controlled-triad splits
 - **Colour/material** — mapping to `@liquidify` tokens + glass materials (frosted·regular·clear)
 - **Interaction + motion** — gestures, transitions, durations, reduced-motion behaviour
 - **Accessibility** — WAI-ARIA role, required `aria-*`, keyboard map, focus order
