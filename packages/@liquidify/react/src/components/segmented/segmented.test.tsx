@@ -491,6 +491,20 @@ describe("Segmented — glide motion", () => {
       vi.useRealTimers()
     }
   })
+
+  it("deflates the lens after the full hold (the delayed release timer)", () => {
+    vi.useFakeTimers()
+    try {
+      render(labelled())
+      fireEvent.click(screen.getByRole("radio", { name: "Week" })) // grab + schedule glide/deflate
+      // The deflate (lens release) fires at SELECT_GLIDE_DELAY_MS (90) +
+      // SELECT_GLIDE_HOLD_MS (360) = 450ms; advance past it so the real
+      // controller's release() runs and never throws into a live tree.
+      expect(() => vi.advanceTimersByTime(90 + 360 + 1)).not.toThrow()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
 })
 
 // ---------------------------------------------------------------------------

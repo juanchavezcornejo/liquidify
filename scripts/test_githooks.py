@@ -13,6 +13,22 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 GITHOOKS_DIR = REPO_ROOT / ".githooks"
 BOOTSTRAP_SCRIPT = REPO_ROOT / "scripts" / "bootstrap.sh"
 
+# pre-push runs coverage_floor, which reads the gitignored, freshly-generated
+# coverage-summary.json artefacts. Absent them (a fresh clone / a CI job that
+# has not yet run `--coverage`), the dry-run pre-push legitimately exits
+# non-zero. Gate the one shim test that exercises the full pre-push gate so it
+# SKIPS with a reason rather than failing silently (retro F-6 / A3) — the same
+# contract scripts/verify/test_ws2.py uses for its clean-tree assertion.
+_COVERAGE_SUMMARIES = [
+    REPO_ROOT / "packages/@liquidify/glass/coverage/coverage-summary.json",
+    REPO_ROOT / "packages/@liquidify/react/coverage/coverage-summary.json",
+    REPO_ROOT / "packages/@liquidify/tokens/coverage/coverage-summary.json",
+]
+
+
+def _coverage_complete() -> bool:
+    return all(p.exists() for p in _COVERAGE_SUMMARIES)
+
 
 from contextlib import contextmanager
 
@@ -110,12 +126,17 @@ class TestHookShims:
             )
         assert result.returncode == 0, result.stdout + result.stderr
 
+    @pytest.mark.skipif(
+        not _coverage_complete(),
+        reason="pre-push runs coverage_floor over gitignored "
+        "coverage-summary.json artefacts; run `pnpm -w test --coverage` first.",
+    )
     def test_pre_push_passes_arguments_dry_run(self, requires_pnpm):
         result = subprocess.run(
             [str(GITHOOKS_DIR / "pre-push")],
             capture_output=True, text=True, cwd=REPO_ROOT,
         )
-        assert result.returncode == 0
+        assert result.returncode == 0, result.stdout + result.stderr
 
     def test_commit_msg_reads_editmsg(self, requires_pnpm):
         check_path = REPO_ROOT / "scripts" / "check.py"

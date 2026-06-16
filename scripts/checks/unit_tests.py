@@ -65,10 +65,19 @@ class UnitTests(Checker):
                 )
 
         if not found_json and proc.returncode == 0:
+            # turbo exited 0 but emitted no per-test JSON — the normal shape of
+            # a full cache hit (turbo replays a summary, not the json reporter
+            # stream). turbo only caches SUCCESSFUL task runs and its cache is
+            # keyed on input hashes, so an unchanged-and-green tree is still
+            # green; a real failure or changed input re-runs the task and
+            # produces JSON (or a non-zero exit handled above). Emit info, not
+            # a warning: under --strict a warning would fail the push on a
+            # cache hit (retro F-6), hiding nothing real while blocking a clean
+            # push. A genuine "tests didn't run" shows up as a non-zero exit.
             report.add(
                 self.name,
-                "No test JSON output found — tests may not have run",
-                severity="warning",
+                "No per-test JSON (turbo cache hit) — test task reported success",
+                severity="info",
             )
 
         return report
