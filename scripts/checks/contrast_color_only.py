@@ -22,8 +22,13 @@ from pathlib import Path
 from scripts.checks._base import Checker
 from scripts.lib.report import Report
 
+# Direct-in-src globs (``src/*.css``) sit alongside the nested
+# (``src/**/*.css``) form: fnmatch's ``**/`` requires ≥1 intermediate dir, so
+# the shared ``src/styles.css`` would otherwise go unscanned (A1 / F-4).
 FILE_GLOBS = (
+    "packages/*/src/*.css",
     "packages/*/src/**/*.css",
+    "apps/playground/src/*.css",
     "apps/playground/src/**/*.css",
 )
 

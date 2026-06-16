@@ -59,6 +59,49 @@ exempt.
 - The rule is purely additive to ADR-0003 and the prior `no_raw_css_units`
   behaviour — no existing allowance changes, only the gap closes.
 
+## Amendment (2026-06-16) — closing the `styles.css` scanning hole (A1/A2)
+
+The rule above was, in practice, **unenforced on the one file that matters
+most.** `no_raw_css_units` (and its peers `token_refs_exist`,
+`contrast_color_only`) scoped CSS with `packages/*/src/**/*.css`. Under
+`fnmatch`, `*` crosses `/` but the literal `/` after `**` forces at least one
+intermediate directory — so a file *directly* under `src`, namely the shared
+`packages/@liquidify/react/src/styles.css` where every `.lq-toggle /
+.lq-slider / .lq-segmented` rule lives, was **never scanned.** Every
+component's CSS shipped unchecked for raw units and colours.
+
+**A1 — glob fix.** The affected checkers now list the direct-in-`src` form
+`packages/*/src/*.css` (which, because `*` crosses `/`, also covers nested
+files) alongside the existing `**/*.css`. A checker-agnostic meta-test
+(`scripts/test_checker_globs.py`) asserts the structural invariant — *any
+checker that scans a nested package-`src` `.css` file must also scan the
+direct-in-`src` shared stylesheet* — so the bug class cannot return.
+
+**A2 — what the now-scanned `styles.css` legitimately needs.** Two carve-outs,
+both correctness fixes rather than exceptions to the rule:
+
+- **Block comments are prose, not shipped values.** `styles.css` documents
+  Apple's point measurements and reference hex colours in `/* … */` notes
+  (`a 44pt hit target`, `the reference reads ≈#E6E6E6`). `no_raw_css_units`
+  now blanks `/* … */` spans (preserving line offsets) before scanning, so a
+  value quoted in documentation is never flagged. Only block comments are
+  stripped — CSS has no `//`, and TS line comments are left untouched.
+- **A sanctioned zero-fallback.** `var(--lq-lens-x, 0px)` supplies the engine
+  custom property's value before the lens controller sets it on first paint.
+  The unit is *required*, not decorative: these fallbacks feed
+  length-percentage `calc()` such as `calc(var(--lq-lens-x, 0px) - 50%)`, where
+  a unitless `calc(0 - 50%)` is a number−percentage type error that
+  invalidates the whole declaration. So unitless `0` (the otherwise-preferred
+  form) was rejected; instead `no_raw_css_units` exempts a literal `0`/`0px`
+  **only** as the fallback default of a `var(--lq-*, …)`. Any other raw `0px`
+  still fails.
+
+`token_refs_exist` gained a related correctness fix: a bare `var(--lq-x)`
+reference now resolves when `--lq-x` is a component-local custom property
+*declared in the same file* (e.g. `--lq-slider-rest-x`,
+`--lq-segmented-bloom-w`) — those are runtime vars, not design tokens, so they
+are absent from `tokens.json` yet valid at paint.
+
 ## Rejected alternatives
 
 - **Leave `cm` / `mm` / `pc` / `in` to review.** Their very rarity is what lets

@@ -181,3 +181,80 @@ class TestAbsoluteLengthUnits:
             if any(f'Raw {u} value' in r.message for u in ("cm", "mm", "pc", "in"))
         ]
         assert abs_hits == [], [r.message for r in abs_hits]
+
+
+# ---------------------------------------------------------------------------
+# A2 (F-4/F-5) — once the glob fix lets this checker SEE styles.css, the file
+# must pass: pt/px/colors quoted in /* … */ measurement notes are prose, not
+# shipped values, and ``var(--lq-*, 0px)`` engine fallbacks are sanctioned.
+# ---------------------------------------------------------------------------
+
+
+class TestBlockCommentStripping:
+    def test_raw_values_inside_block_comment_are_ignored(self, fake_tokens: Path):
+        content = (
+            ".x {\n"
+            "  /* the reference reads ≈#E6E6E6; a 44pt hit target, inset 2px */\n"
+            "  color: var(--lq-color-accent);\n"
+            "}\n"
+        )
+        reports = _run_on(content, fake_tokens, suffix=".css")
+        assert reports == [], [r.message for r in reports]
+
+    def test_raw_value_outside_comment_still_flagged(self, fake_tokens: Path):
+        content = ".x { color: #abcabc; /* but #E6E6E6 here is prose */ }\n"
+        reports = _run_on(content, fake_tokens, suffix=".css")
+        colors = [r for r in reports if 'Raw color' in r.message]
+        assert len(colors) == 1
+        assert '#abcabc' in colors[0].message
+
+    def test_line_numbers_survive_multiline_comment(self, fake_tokens: Path):
+        content = (
+            ".x {\n"            # 1
+            "  /* 44pt\n"       # 2
+            "     28pt */\n"    # 3
+            "  width: 9px;\n"   # 4
+            "}\n"               # 5
+        )
+        reports = _run_on(content, fake_tokens, suffix=".css")
+        px = [r for r in reports if '9px' in r.message]
+        assert len(px) == 1
+        assert px[0].line == 4
+
+
+class TestZeroFallback:
+    def test_var_zero_px_fallback_is_exempt(self, fake_tokens: Path):
+        content = ".x { transform: translate(calc(var(--lq-lens-x, 0px) - 50%)); }\n"
+        reports = _run_on(content, fake_tokens, suffix=".css")
+        assert [r for r in reports if 'px' in r.message] == []
+
+    def test_var_unitless_zero_fallback_is_exempt(self, fake_tokens: Path):
+        content = ".x { opacity: var(--lq-lens-progress, 0); }\n"
+        reports = _run_on(content, fake_tokens, suffix=".css")
+        assert reports == []
+
+    def test_bare_zero_px_outside_fallback_still_flagged(self, fake_tokens: Path):
+        content = ".x { padding: 0px; }\n"
+        reports = _run_on(content, fake_tokens, suffix=".css")
+        px = [r for r in reports if '0px' in r.message]
+        assert len(px) == 1
+
+    def test_nonzero_var_fallback_still_flagged(self, fake_tokens: Path):
+        content = ".x { width: var(--lq-lens-x, 4px); }\n"
+        reports = _run_on(content, fake_tokens, suffix=".css")
+        px = [r for r in reports if '4px' in r.message]
+        assert len(px) == 1
+
+    def test_real_styles_css_has_zero_errors(self):
+        # The whole A1+A2 acceptance: with the glob fixed so styles.css IS
+        # scanned, the shipped file produces no error-severity finding.
+        repo_root = Path(__file__).resolve().parent.parent
+        styles = (
+            repo_root
+            / "packages" / "@liquidify" / "react" / "src" / "styles.css"
+        )
+        if not styles.exists():  # pragma: no cover - environment guard
+            return
+        checker = NoRawCssUnits(changed_files=[], stage="pre-commit")
+        errors = [r for r in checker.run([styles]) if r.severity == "error"]
+        assert errors == [], [f"{r.line}: {r.message}" for r in errors]
