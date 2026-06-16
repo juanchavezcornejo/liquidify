@@ -24,7 +24,7 @@ import type { Ref } from "react"
 import type { Size } from "./sizing"
 
 /**
- * The system-accent palette a control can adopt via its {@link LiquidComponentProps.tint}
+ * The system-accent palette a control can adopt via its {@link TintableControlProps.tint}
  * prop — the web analogue of SwiftUI's `.tint(_:)` modifier.
  *
  * This is a colour axis **orthogonal to a component's visual `variant`**: a
@@ -234,77 +234,4 @@ export interface PresentationalProps extends LiquidBaseProps {
    * axis stays opt-in. Resolved via `data-tint` selectors in CSS (ADR-0003).
    */
   readonly tint?: LiquidColor
-}
-
-/**
- * The shared prop base for every glass control in `@liquidify/react`.
- *
- * A component's `<Name>Props` `extends` this and adds its own behavioural props
- * (`onClick`, `loading`, `value`, …) plus its `children` shape. Every axis here
- * is optional: a bare control renders with library defaults and inherits the
- * enclosing `<Material>` / `<Backdrop>` / `<Theme>` provider scopes.
- */
-export interface LiquidComponentProps {
-  /**
-   * Optional additional CSS class merged into the glass surface class. The
-   * supported per-instance customisation seam: override any `--lq-*` custom
-   * property from this class's CSS — the token cascade the engine reads
-   * (ADR-0004). No raw inline style is involved, so this stays ADR-0003 clean.
-   */
-  readonly className?: string
-
-  /**
-   * Forwarded ref to the rendered element — the component's native root, or the
-   * merged child element when {@link LiquidComponentProps.asChild} is set.
-   */
-  readonly ref?: Ref<HTMLElement>
-
-  /**
-   * Radix-style Slot composition (D4, §06). When `true`, the component merges
-   * its glass surface (class, `data-*`, handlers, ref) onto its single element
-   * child instead of rendering its own root, so a control can become a link or
-   * wrap another library's element while keeping the glass look. The consumer
-   * owns the merged element's semantics in this mode.
-   *
-   * @defaultValue `false`
-   */
-  readonly asChild?: boolean
-
-  /**
-   * Size of the control, drawn from the canonical {@link Size} scale
-   * (`mini · small · regular · large · xlarge`, ADR-0018). Resolved to geometry
-   * via `data-size` attribute selectors in CSS. A component narrows this to the
-   * subset it implements; `regular` is the default.
-   */
-  readonly size?: Size
-
-  /**
-   * System-accent of the control — the web analogue of SwiftUI's `.tint(_:)`,
-   * drawn from {@link LIQUID_TINTS}. **Orthogonal to a component's `variant`**:
-   * it recolours the accent the control draws from (focus ring, tinted fill,
-   * selection) without changing its variant. Resolved via `data-tint` attribute
-   * selectors in CSS (tokens-only, ADR-0003).
-   *
-   * @defaultValue `"accent"` — the platform system accent (`--lq-color-accent`)
-   */
-  readonly tint?: LiquidTint
-
-  /**
-   * Material of the glass surface — `frosted · regular · clear` (§06).
-   * Forwarded to the engine, which resolves the chain
-   * `prop ?? <Material default> ?? "regular"`, so a bare control inherits the
-   * enclosing provider default.
-   *
-   * @defaultValue enclosing `<Material default>`, else `"regular"`
-   */
-  readonly material?: GlassMaterial
-
-  /**
-   * Perf budget of the glass surface (ADR-0006/0007). Forwarded to the engine
-   * as `data-glass-perf`; `"high"` opts this surface into the edge-lensing
-   * filter. When omitted, derives from the enclosing `<Backdrop type>` (§04).
-   *
-   * @defaultValue derived from `<Backdrop type>`, else `"low"`
-   */
-  readonly perf?: GlassPerf
 }

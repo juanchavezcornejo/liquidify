@@ -42,10 +42,10 @@ export { Icon } from "./icon"
 export type {
   ControlProps,
   LiquidColor,
-  LiquidComponentProps,
   LiquidTint,
   PresentationalProps,
   SizedControlProps,
+  TintableControlProps,
 } from "./liquid-component-props"
 export { LIQUID_COLORS, LIQUID_TINTS } from "./liquid-component-props"
 export type { Size } from "./sizing"

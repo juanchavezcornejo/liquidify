@@ -312,17 +312,6 @@ describe("Button — glass surface contract (ADR-0007)", () => {
     expect(btn).toHaveAttribute("data-glass-perf", "low")
   })
 
-  it("honours explicit material and perf props", () => {
-    render(
-      <Button material="clear" perf="high">
-        Continue
-      </Button>,
-    )
-    const btn = screen.getByRole("button", { name: "Continue" })
-    expect(btn).toHaveAttribute("data-glass-material", "clear")
-    expect(btn).toHaveAttribute("data-glass-perf", "high")
-  })
-
   // A Button bypasses GlassPrimitive, but it must still inherit the Backdrop
   // subtree perf budget (ADR-0006 / LQ-425) the same way a GlassPrimitive does
   // — otherwise primitive and Button siblings under one root stamp different
@@ -337,16 +326,6 @@ describe("Button — glass surface contract (ADR-0007)", () => {
     expect(btn).toHaveAttribute("data-glass-perf", "high")
   })
 
-  it("lets an explicit perf prop override the Backdrop budget", () => {
-    render(
-      <Backdrop type="high">
-        <Button perf="low">Continue</Button>
-      </Backdrop>,
-    )
-    const btn = screen.getByRole("button", { name: "Continue" })
-    expect(btn).toHaveAttribute("data-glass-perf", "low")
-  })
-
   // The <Material default> provider scopes the material for its subtree; a
   // Button with no explicit material inherits it (prop ?? context ?? regular).
   it("inherits the Material provider default", () => {
@@ -357,16 +336,6 @@ describe("Button — glass surface contract (ADR-0007)", () => {
     )
     const btn = screen.getByRole("button", { name: "Continue" })
     expect(btn).toHaveAttribute("data-glass-material", "frosted")
-  })
-
-  it("lets an explicit material prop beat the Material default", () => {
-    render(
-      <Material default="frosted">
-        <Button material="clear">Continue</Button>
-      </Material>,
-    )
-    const btn = screen.getByRole("button", { name: "Continue" })
-    expect(btn).toHaveAttribute("data-glass-material", "clear")
   })
 })
 
@@ -388,12 +357,12 @@ describe("Button asChild (D4)", () => {
 
   it("merges the glass surface props onto the consumer element", () => {
     render(
-      <Button asChild material="clear">
+      <Button asChild>
         <a href="/next">Continue</a>
       </Button>,
     )
     const link = screen.getByRole("link", { name: "Continue" })
-    expect(link).toHaveAttribute("data-glass-material", "clear")
+    expect(link).toHaveAttribute("data-glass-material", "regular")
     expect(link.className).toContain("lq-glass")
     expect(link.className).toContain("lq-button")
   })

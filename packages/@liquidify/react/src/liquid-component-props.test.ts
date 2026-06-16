@@ -1,7 +1,9 @@
 /**
- * Unit suite for the shared `LiquidComponentProps` base module.
+ * Unit suite for the shared `liquid-component-props` base module (the
+ * `LiquidBaseProps` → `ControlProps` / `TintableControlProps` /
+ * `SizedControlProps` / `PresentationalProps` hierarchy, ADR-0023).
  *
- * The interface itself is a compile-time contract (asserted by the
+ * The interfaces themselves are compile-time contracts (asserted by the
  * `shared_props_base` / `component_api` checkers and the `tsc` typecheck); the
  * only runtime export is the `LIQUID_TINTS` system-accent vocabulary, which
  * these tests lock so the `tint` axis stays stable and the const stays covered

@@ -14,7 +14,7 @@
 import { expect, test } from "@playwright/test"
 import { runAxeWithHigPolicy } from "../../test-utils/axe"
 
-const STORY = "/iframe.html?id=components-button--default&viewMode=story"
+const STORY = "/iframe.html?id=controls-button--default&viewMode=story"
 
 const VIEWPORTS = [
   { name: "sm", width: 640, height: 480 },
@@ -86,8 +86,9 @@ test.describe("Button", () => {
       await page.emulateMedia({ reducedMotion: "reduce" })
       await page.setViewportSize({ width: vp.width, height: vp.height })
       await page.goto(STORY)
-      // Wait for the button to be attached so the layout has settled.
-      await page.getByRole("button", { name: "Continue" }).waitFor()
+      // Wait for the showcase to be attached so the layout has settled.
+      // `.first()` gates on render — the Default story is a variant/size grid.
+      await page.getByRole("button", { name: "Primary" }).first().waitFor()
       await expect(page).toHaveScreenshot(`button-default-${vp.name}.png`, {
         maxDiffPixelRatio: 0.005,
       })

@@ -18,12 +18,11 @@
  */
 import { useGlass } from "@liquidify/glass"
 import { type MouseEvent, type ReactElement, type ReactNode, useRef } from "react"
-import type { LiquidComponentProps, LiquidTint } from "../../liquid-component-props"
+import type { LiquidColor, SizedControlProps, TintableControlProps } from "../../liquid-component-props"
 import { Slot } from "../../slot"
 import "../../styles.css"
 
-export type { GlassMaterial, GlassPerf } from "@liquidify/glass"
-export type { LiquidComponentProps, LiquidTint } from "../../liquid-component-props"
+export type { LiquidColor, SizedControlProps, TintableControlProps } from "../../liquid-component-props"
 
 /** All supported button variants. */
 export type ButtonVariant = "primary" | "secondary" | "tinted" | "destructive" | "plain"
@@ -34,29 +33,31 @@ export type ButtonSize = "small" | "regular" | "large"
 /**
  * Props for the {@link Button} component.
  *
- * Extends {@link LiquidComponentProps} — the shared glass-control base — so the
- * surface (`className`), Slot composition (`asChild`), the forwarded `ref`, the
- * system-accent `tint`, and the engine chain (`material` / `perf`) are common
- * to every control. Button adds its own behaviour (`onClick`, `disabled`,
- * `loading`), the `variant` axis, and narrows `size` to the three sizes it ships.
+ * Extends {@link SizedControlProps} (the size axis) and
+ * {@link TintableControlProps} (the restricted-palette `tint`) — Button is a
+ * sized, tintable interactive control (ADR-0023). It inherits the surface
+ * (`className`), Slot composition (`asChild`), and the forwarded `ref`, but —
+ * like every control — exposes **no `material` / `perf`** (the glass material
+ * is the component's own engine detail, not a consumer knob). Button adds its
+ * own behaviour (`onClick`, `disabled`, `loading`), the `variant` axis, and
+ * narrows `size` to the three sizes it ships.
  *
  * @remarks
  * By default the Button renders a native `<button type="button">`. With
- * {@link LiquidComponentProps.asChild} it merges its glass surface onto the
- * single element child instead (D4 / Slot composition), so a Button can become a
- * link or wrap another library's element while keeping the glass look.
+ * {@link SizedControlProps.asChild | asChild} it merges its glass surface onto
+ * the single element child instead (D4 / Slot composition), so a Button can
+ * become a link or wrap another library's element while keeping the glass look.
  *
- * `tint` is **orthogonal to `variant`**: any variant can carry any system
- * accent (the reference recordings confirm the tint axis on every control).
- * `variant` chooses the surface treatment; `tint` recolours the accent it draws.
+ * `tint` is **orthogonal to `variant`**: `variant` chooses the surface
+ * treatment; `tint` names the restricted system accent it draws.
  */
-export interface ButtonProps extends LiquidComponentProps {
+export interface ButtonProps extends SizedControlProps, TintableControlProps {
   /**
    * The visible label and accessible name for the button. Required.
    * Single line; icon slots are planned for IconButton (separate component).
    *
-   * When {@link LiquidComponentProps.asChild} is set, this must be the single
-   * element to merge the glass surface onto (e.g. an `<a>`), not a text node.
+   * When {@link SizedControlProps.asChild | asChild} is set, this must be the
+   * single element to merge the glass surface onto (e.g. an `<a>`), not a text node.
    */
   readonly children: ReactNode
 
@@ -70,7 +71,7 @@ export interface ButtonProps extends LiquidComponentProps {
 
   /**
    * Size of the button — the `small · regular · large` subset of the canonical
-   * {@link LiquidComponentProps.size | size scale}. Resolved to geometry via
+   * {@link SizedControlProps.size | size scale}. Resolved to geometry via
    * `data-size` attribute selectors in `styles.css`, which compose min-height
    * and padding from the shared `--lq-space-*` scale and the label from
    * `--lq-font-size-*` (see `docs/components/button/token-vocabulary.md`).
@@ -81,14 +82,12 @@ export interface ButtonProps extends LiquidComponentProps {
 
   /**
    * System-accent of the button (the SwiftUI `.tint(_:)` analogue), drawn from
-   * the shared {@link LiquidTint} palette and applied via the `data-tint`
-   * attribute selector in CSS. Distinct from {@link ButtonProps.variant}: a
-   * `tinted` or `plain` button recolours its accent from this without changing
-   * variant.
-   *
-   * @defaultValue `"accent"` — the platform system accent
+   * the restricted {@link LiquidColor} palette (ADR-0024). Distinct from
+   * {@link ButtonProps.variant}: a `tinted` or `plain` button recolours its
+   * accent from this without changing variant. Surfaced as `data-tint`; absent
+   * when unset, in which case the `variant` colours stand.
    */
-  readonly tint?: LiquidTint
+  readonly tint?: LiquidColor
 
   /**
    * When `true`, sets the native `disabled` attribute on the `<button>` element.
@@ -144,13 +143,11 @@ export const Button = ({
   children,
   variant = "primary",
   size = "regular",
-  tint = "accent",
+  tint,
   disabled = false,
   loading = false,
   onClick,
   className,
-  material,
-  perf,
   asChild = false,
   ref: forwardedRef,
 }: ButtonProps): ReactElement => {
@@ -162,7 +159,7 @@ export const Button = ({
 
   const {
     props: { className: glassClassName, ...glassAttrs },
-  } = useGlass({ className, material, perf })
+  } = useGlass({ className })
 
   // Compose the internal ref (drives the WAAPI hover) with the consumer's ref
   // so both observe the rendered element — native <button> or asChild element.
