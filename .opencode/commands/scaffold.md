@@ -1,22 +1,34 @@
 ---
-description: Scaffold a 5-file component folder
+description: Scaffold a 5-file component folder from the Toggle exemplar
 ---
 
 ## `/scaffold <name>`
 
-Creates the 5-file component folder structure for a new component.
+Create `packages/@liquidify/react/src/components/<name>/` by mirroring the
+**Toggle** exemplar — NOT legacy Button, which predates ControlProps,
+LiquidColor, the `--lq-<comp>-pad` token, glass-on-thumb-only, and the
+no-in-story-provider convention (retro F-9). Load the
+`component-agent-preamble` skill first; its invariants govern every file.
 
 ### Preflight
-- [ ] Component name does not already exist in `packages/@liquidify/react/src/components/`
-- [ ] Spec has been reviewed and approved (pipeline step 4)
+- [ ] `<name>` not already under `components/`
+- [ ] Spec reviewed/approved (pipeline step 4)
+- [ ] Known: is `<name>` sizable (→ `SizedControlProps`) or not (→ `ControlProps`)?
 
-### Delegation
-Create `packages/@liquidify/react/src/components/<name>/` with five empty/template files:
-- `spec.md` — 11-section spec template
-- `<name>.tsx` — component skeleton
-- `<name>.test.tsx` — Vitest test skeleton with mutation probe placeholder
-- `<name>.stories.tsx` — Storybook stories skeleton
-- `<name>.e2e.spec.ts` — Playwright e2e skeleton
+### The 5 files (copy Toggle's shape, swap in `<name>`)
+`spec.md` (+ `## API mapping` SwiftUI→React table), `spec.lock`,
+`<name>.tsx`, `<name>.test.tsx` (lands with/before the tsx — `tdd_ordering`),
+`<name>.stories.tsx` (no in-story `<Theme>`), `<name>.e2e.spec.ts`.
+
+### Mirror from Toggle
+- Props `extends ControlProps` / `SizedControlProps`; `tint?: LiquidColor` on
+  tintable controls (no `Omit<…,'tint'>`); no `material`/`perf`/`size` knobs.
+- `<GlassPrimitive material="clear">` on the moving element only, never the track.
+- One `--lq-<name>-pad` token feeds both axes (`padding_symmetry`); all lengths
+  are `var(--lq-*)` rem tokens — no raw units.
 
 ### Post-condition
-Component folder exists with 5 files. `pnpm -w typecheck` still passes.
+Stub passes `shared_props_base`, `restricted_colors`,
+`size_sized_controls_only`, `padding_symmetry`, `no_story_styling`,
+`component_files`; `pnpm -w typecheck` green. (Behavioural gates go green in
+`/create-component`.)
