@@ -50,7 +50,7 @@
  * />
  * ```
  */
-import { GlassPrimitive, useGlass, useLiquidLens } from "@liquidify/glass"
+import { GlassPrimitive, LENS_PRESETS, useGlass, useLiquidLens } from "@liquidify/glass"
 import {
   type AriaAttributes,
   type KeyboardEvent,
@@ -275,14 +275,7 @@ export const Segmented = ({
   // Progress is also explicitly held bloomed for the whole travel in `commit` (the
   // magnifier stays open mid-glide, not just at the peak-velocity instant). Bound
   // to the pill — it is the only moving element.
-  const lens = useLiquidLens(pillRef, {
-    shape: "pill",
-    stretchMax: 1.8,
-    stretchRef: 900,
-    travelBoostRef: 520,
-    progressParams: { stiffness: 500, damping: 30, mass: 1 },
-    positionParams: { stiffness: 420, damping: 26, mass: 1 },
-  })
+  const lens = useLiquidLens(pillRef, { shape: "pill", ...LENS_PRESETS.segmented })
 
   // The track is the glass surface (clear material so the glass pill reads
   // through it). Both `material` ("clear") and `perf` ("high", to opt the

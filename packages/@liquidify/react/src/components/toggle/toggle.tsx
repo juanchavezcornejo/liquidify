@@ -30,7 +30,7 @@
  * <Toggle defaultChecked aria-label="Wi-Fi" onChange={(on) => setWifi(on)} />
  * ```
  */
-import { GlassPrimitive, useGlass, useLiquidLens } from "@liquidify/glass"
+import { GlassPrimitive, LENS_PRESETS, useGlass, useLiquidLens } from "@liquidify/glass"
 import {
   type AriaAttributes,
   type KeyboardEvent,
@@ -169,11 +169,7 @@ export const Toggle = ({
   // Slider-like feel: a snappy grow with the travel spring carrying the slide
   // (tuned in the engine-v2 bench, LQ-514). Bound to the thumb — Toggle has no
   // separate fill bar, so thumb-binding is correct.
-  const lens = useLiquidLens(thumbRef, {
-    shape: "pill",
-    progressParams: { stiffness: 500, damping: 30, mass: 1 },
-    positionParams: { stiffness: 420, damping: 26, mass: 1 },
-  })
+  const lens = useLiquidLens(thumbRef, { shape: "pill", ...LENS_PRESETS.thumb })
 
   // The track is the glass surface. Both `material` ("clear", so the green tint
   // reads through it) and `perf` ("high", to opt the edge-lensing filter in)

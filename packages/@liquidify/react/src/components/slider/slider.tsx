@@ -38,7 +38,7 @@
  * <Slider aria-label="Volume" defaultValue={0.5} onChange={(v) => setVolume(v)} />
  * ```
  */
-import { GlassPrimitive, useLiquidLens } from "@liquidify/glass"
+import { GlassPrimitive, LENS_PRESETS, useLiquidLens } from "@liquidify/glass"
 import {
   type AriaAttributes,
   type KeyboardEvent,
@@ -265,8 +265,10 @@ export const Slider = ({
   // The lens binds to the inner TRACK (not the thumb): --lq-lens-* custom
   // properties inherit to the fill + thumb (both track children), so the thumb
   // transform AND the accent fill width read the same smoothed --lq-lens-x and
-  // can never desync. shape "pill" matches the knob.
-  const lens = useLiquidLens(trackRef, { shape: "pill" })
+  // can never desync. shape "pill" matches the knob. The shared thumb preset
+  // (D2) gives Slider the tuned bloom + glide instead of the engine default —
+  // the same magnifier feel as Toggle / Segmented, one source of truth.
+  const lens = useLiquidLens(trackRef, { shape: "pill", ...LENS_PRESETS.thumb })
 
   const setRef = (node: HTMLDivElement | null): void => {
     rootRef.current = node

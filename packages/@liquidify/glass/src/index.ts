@@ -62,6 +62,8 @@ export {
   l2Backdrop,
   l3Gradient,
 } from "./layers"
+export type { LensPreset } from "./lens-presets"
+export { LENS_PRESETS } from "./lens-presets"
 export type { LiquidLens, LiquidLensOptions } from "./liquid-lens"
 export { createLiquidLens } from "./liquid-lens"
 export type { MaterialContextValue, MaterialProps } from "./Material"
