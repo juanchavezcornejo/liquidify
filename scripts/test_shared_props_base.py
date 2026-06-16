@@ -31,10 +31,13 @@ export interface LiquidBaseProps {
   readonly className?: string
   readonly ref?: Ref<HTMLElement>
   readonly asChild?: boolean
-  readonly tint?: LiquidColor
 }
 
 export interface ControlProps extends LiquidBaseProps {}
+
+export interface TintableControlProps extends ControlProps {
+  readonly tint?: LiquidColor
+}
 
 export interface SizedControlProps extends ControlProps {
   readonly size?: Size
@@ -43,6 +46,7 @@ export interface SizedControlProps extends ControlProps {
 export interface PresentationalProps extends LiquidBaseProps {
   readonly material?: GlassMaterial
   readonly perf?: GlassPerf
+  readonly tint?: LiquidColor
 }
 
 // The legacy single base — present in the repo so button/slider/segmented keep
@@ -86,6 +90,21 @@ import type { AriaAttributes } from "react"
 import type { ControlProps } from "../../liquid-component-props"
 
 export interface WidgetProps extends ControlProps, Pick<AriaAttributes, "aria-label"> {
+  readonly checked?: boolean
+}
+
+export const Widget = (props: WidgetProps) => null
+"""
+    assert _run([_impl(tmp_path, "widget", body)]) == []
+
+
+def test_tintable_control_props_passes(tmp_path):
+    # Toggle/Slider's heritage: a tintable control reaches the hierarchy via
+    # TintableControlProps -> ControlProps -> LiquidBaseProps.
+    body = """
+import type { TintableControlProps } from "../../liquid-component-props"
+
+export interface WidgetProps extends TintableControlProps {
   readonly checked?: boolean
 }
 

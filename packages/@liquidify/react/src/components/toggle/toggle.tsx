@@ -41,17 +41,17 @@ import {
   useRef,
   useState,
 } from "react"
-import type { ControlProps, LiquidColor } from "../../liquid-component-props"
+import type { LiquidColor, TintableControlProps } from "../../liquid-component-props"
 import "../../styles.css"
 
-export type { ControlProps, LiquidColor } from "../../liquid-component-props"
+export type { LiquidColor, TintableControlProps } from "../../liquid-component-props"
 
 /**
  * Props for the {@link Toggle} component.
  *
- * Extends {@link ControlProps} — the interactive-control base — so the surface
- * (`className`), the forwarded `ref`, `asChild`, and the restricted
- * system-colour `tint` are inherited. As a control Toggle exposes **no**
+ * Extends {@link TintableControlProps} — the tintable interactive-control base —
+ * so the surface (`className`), the forwarded `ref`, `asChild`, and the
+ * restricted system-colour `tint` are inherited. As a control Toggle exposes **no**
  * `material` / `perf` (the surface material is the fixed engine detail `clear`,
  * not a consumer knob) and **no** `size` (a switch has no size axis). It adds
  * the boolean controlled triad (ADR-0015) and `disabled`.
@@ -63,7 +63,7 @@ export type { ControlProps, LiquidColor } from "../../liquid-component-props"
  * spec) — the switch is two fixed internal elements with engine-driven motion,
  * so merging onto an arbitrary child is not meaningful (ADR-0016).
  */
-export interface ToggleProps extends ControlProps, Pick<AriaAttributes, "aria-label" | "aria-labelledby"> {
+export interface ToggleProps extends TintableControlProps, Pick<AriaAttributes, "aria-label" | "aria-labelledby"> {
   /**
    * Controlled checked state. Passing this switches Toggle to controlled mode:
    * the rendered state always reflects this value and the consumer owns it via

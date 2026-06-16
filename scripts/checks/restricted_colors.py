@@ -14,9 +14,12 @@ Forbidden tint types:
   - an inline string-literal union (``"red" | "blue"``) — an ad-hoc palette
     that escapes the single source of truth.
 
-A component that does NOT re-declare ``tint`` (inheriting the base
-``tint?: LiquidColor`` from ``LiquidBaseProps`` via its control base) passes
-trivially — the inherited type is already correct.
+A component that does NOT re-declare ``tint`` (inheriting the
+``tint?: LiquidColor`` from ``TintableControlProps`` or ``PresentationalProps``
+— ``tint`` is no longer on the universal ``LiquidBaseProps``, ADR-0023) passes
+trivially — the inherited type is already correct. A tint-free control
+(``ControlProps`` / ``SizedControlProps``, e.g. Segmented) has no ``tint`` at
+all and also passes.
 
 Scope: component implementation files
 ``packages/@liquidify/react/src/components/<name>/<name>.tsx``.

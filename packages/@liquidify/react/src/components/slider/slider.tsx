@@ -50,10 +50,10 @@ import {
   useRef,
   useState,
 } from "react"
-import type { ControlProps, LiquidColor } from "../../liquid-component-props"
+import type { LiquidColor, TintableControlProps } from "../../liquid-component-props"
 import "../../styles.css"
 
-export type { ControlProps, LiquidColor } from "../../liquid-component-props"
+export type { LiquidColor, TintableControlProps } from "../../liquid-component-props"
 
 /**
  * The init-form family of the Slider, the SwiftUI `Slider` initialisers mapped
@@ -70,9 +70,9 @@ export type SliderVariant = "plain" | "stepped" | "bounds"
 /**
  * Props for the {@link Slider} component.
  *
- * Extends {@link ControlProps} — the interactive-control base — so the surface
- * (`className`), the forwarded `ref`, `asChild`, and the restricted
- * system-colour `tint` are inherited. As a control Slider exposes **no**
+ * Extends {@link TintableControlProps} — the tintable interactive-control base —
+ * so the surface (`className`), the forwarded `ref`, `asChild`, and the
+ * restricted system-colour `tint` are inherited. As a control Slider exposes **no**
  * `material` / `perf` (the thumb material is the fixed engine detail `clear`,
  * not a consumer knob) and **no** `size` (Apple ships a single slider geometry).
  * It adds the numeric controlled triad (ADR-0015), the `min` / `max` / `step`
@@ -87,7 +87,7 @@ export type SliderVariant = "plain" | "stepped" | "bounds"
  * motion (ADR-0016).
  */
 export interface SliderProps
-  extends ControlProps,
+  extends TintableControlProps,
     Pick<AriaAttributes, "aria-label" | "aria-labelledby" | "aria-valuetext"> {
   /**
    * Controlled value. Passing this switches Slider to controlled mode: the

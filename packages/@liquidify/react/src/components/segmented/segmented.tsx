@@ -100,10 +100,11 @@ export interface SegmentedItem {
 /**
  * Props for the {@link Segmented} component.
  *
- * Extends `Omit<`{@link SizedControlProps}`, "tint">` — the sized-control base
- * with the `tint` axis **dropped** (owner change): Segmented keeps the size axis
- * (the full {@link Size} scale) and inherits the surface (`className`), the
- * forwarded `ref`, and `asChild`, but exposes **no `tint`**. The indicator is
+ * Extends {@link SizedControlProps} — the sized-control base, which is tint-free
+ * by construction (ADR-0023): Segmented keeps the size axis (the full
+ * {@link Size} scale) and inherits the surface (`className`), the forwarded
+ * `ref`, and `asChild`, but exposes **no `tint`** (it extends the plain sized
+ * base, not {@link TintableControlProps} — no `Omit` needed). The indicator is
  * always neutral glass per HIG, so there is no accent to recolour and the focus
  * ring is always the system accent. As a control it also exposes no `material` /
  * `perf` (the track material is the fixed engine detail `clear`). Segmented adds
@@ -116,9 +117,7 @@ export interface SegmentedItem {
  * the base but unused (out of scope per spec) — the control is fixed internal
  * elements with engine-driven motion (ADR-0016).
  */
-export interface SegmentedProps
-  extends Omit<SizedControlProps, "tint">,
-    Pick<AriaAttributes, "aria-label" | "aria-labelledby"> {
+export interface SegmentedProps extends SizedControlProps, Pick<AriaAttributes, "aria-label" | "aria-labelledby"> {
   /** The segments, 2..N, rendered equal-width. */
   readonly items: readonly SegmentedItem[]
 

@@ -77,6 +77,34 @@ lives in each checker's module docstring):
 
 This ADR refines ADR-0021.
 
+## Amendment (2026-06-16) — `tint` off the universal base (D3 / F-11)
+
+The original split left `tint` on `LiquidBaseProps`, so it was inherited by
+**every** component — including a control that is never tinted. Segmented's
+indicator is always neutral glass (no accent to recolour), so it had to write
+`extends Omit<SizedControlProps, "tint">` AND carry a tree-sitter unwrap patch
+so the heritage checkers still recognised the base through the `Omit`. A smell:
+the type said `tint` is universal when it is not.
+
+`tint` moves off `LiquidBaseProps` onto the bases that actually own it:
+
+| Base | Extends | Adds |
+| --- | --- | --- |
+| `LiquidBaseProps` | — | `className`, `ref`, `asChild` (the truly universal axes) |
+| `ControlProps` | `LiquidBaseProps` | (nothing) — a **tint-free** control |
+| `TintableControlProps` | `ControlProps` | `tint` — a control that adopts the system accent |
+| `SizedControlProps` | `ControlProps` | `size` — a **tint-free** sized control |
+| `PresentationalProps` | `LiquidBaseProps` | `material`, `perf`, `tint` — a surface (e.g. `<Icon>`) that may be tinted |
+
+So: Toggle / Slider `extends TintableControlProps`; Segmented `extends
+SizedControlProps` (tint-free by construction — the `Omit` is retired);
+a tintable+sized control `extends SizedControlProps, TintableControlProps`;
+`<Icon>` keeps `tint` via `PresentationalProps`. `material_presentational_only`
+and `size_sized_controls_only` are unaffected (they classify via resolved
+ancestry, which still reaches `ControlProps` / `SizedControlProps`);
+`shared_props_base` adds `TintableControlProps` to its base set;
+`restricted_colors` still validates any re-declared `tint` as `LiquidColor`.
+
 ## Rejected alternatives
 
 - **Keep the single flat `LiquidComponentProps` base (ADR-0021).** It cannot

@@ -51,9 +51,11 @@ from scripts.lib.report import CheckReport
 
 # The shared base hierarchy a component's `<Name>Props` must extend (one of).
 # Each of these ultimately extends `LiquidBaseProps`; a control extends
-# `ControlProps` / `SizedControlProps`, a surface extends `PresentationalProps`.
+# `ControlProps` / `TintableControlProps` / `SizedControlProps`, a surface
+# extends `PresentationalProps`.
 SHARED_BASES: tuple[str, ...] = (
     "ControlProps",
+    "TintableControlProps",
     "SizedControlProps",
     "PresentationalProps",
 )
