@@ -11,6 +11,7 @@ from fnmatch import fnmatch
 from pathlib import Path
 
 from scripts.checks._base import Checker
+from scripts.checks.no_raw_css_units import _strip_block_comments
 from scripts.lib.report import Report
 
 TOKEN_REF_RE = re.compile(r'var\(--lq-([a-z][a-z0-9-]*)-([a-z][a-z0-9-]*)\)', re.IGNORECASE)
@@ -107,6 +108,11 @@ class TokenRefsExist(Checker):
                 content = fpath.read_text(errors='replace')
             except OSError:
                 continue
+
+            # Block comments are prose, not references (a /* … */ note about a
+            # removed token must not flag as "unresolved"). Strip them first —
+            # the same correctness fix no_raw_css_units applies, kept in sync.
+            content = _strip_block_comments(content)
 
             lower_keys = {k.lower() for k in token_keys}
             # Union the file's own custom-property definitions so a local var

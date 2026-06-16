@@ -70,6 +70,32 @@ def test_bare_reference_without_definition_still_flagged(fake_tokens: Path):
     assert "--lq-slider-ghost-x" in reports[0].message
 
 
+def test_reference_inside_block_comment_is_not_flagged(fake_tokens: Path):
+    # A /* … */ note mentioning a (now-removed) token is prose, not a live
+    # reference — it must not flag as unresolved (parity with no_raw_css_units).
+    content = (
+        ".x {\n"
+        "  /* historical: var(--lq-color-removed) used to back this */\n"
+        "  color: var(--lq-color-accent);\n"
+        "}\n"
+    )
+    assert _run_on(content, fake_tokens) == []
+
+
+def test_definition_inside_block_comment_does_not_resolve_a_real_reference(fake_tokens: Path):
+    # A commented-out definition is not a real definition, so a live bare
+    # reference to it stays unresolved (the strip is applied before BOTH passes).
+    content = (
+        ".x {\n"
+        "  /* --lq-slider-ghost-x: 1rem; (removed) */\n"
+        "  left: var(--lq-slider-ghost-x);\n"
+        "}\n"
+    )
+    reports = _run_on(content, fake_tokens)
+    assert len(reports) == 1
+    assert "--lq-slider-ghost-x" in reports[0].message
+
+
 def test_value_reference_is_not_mistaken_for_a_definition(fake_tokens: Path):
     # A ``var(--lq-foo)`` on the value side must not count as defining --lq-foo;
     # only a leading ``--lq-foo:`` declaration does.

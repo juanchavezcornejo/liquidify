@@ -42,8 +42,11 @@ function parseArgs(argv) {
 /** `Toggle On Pressed.png` (name=toggle) -> `on-pressed.png`; `toggle.png` -> `default.png`. */
 function stateName(file, name) {
   const stem = basename(file, extname(file))
+  // Escape the name before using it as a regex — a component name is kebab-case
+  // by convention, but never trust that a metachar can't slip in.
+  const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
   const rest = stem
-    .replace(new RegExp(`^${name}`, "i"), "")
+    .replace(new RegExp(`^${escaped}`, "i"), "")
     .replace(/[\s_]+/g, "-")
     .replace(/^-+|-+$/g, "")
     .toLowerCase()
@@ -71,6 +74,11 @@ function main() {
 
   let movedScreens = 0
   let movedClips = 0
+  // Dest filenames claimed THIS run, so two sources that normalise to the same
+  // state (e.g. "Toggle On.png" and "toggle-on.png" both -> "on.png") never
+  // silently clobber each other — the second is left in place with a warning
+  // (never lose a reference asset, the pull-refs data-loss lesson).
+  const claimed = new Set()
 
   for (const entry of entries) {
     if (!matchesComponent(entry, name)) continue
@@ -79,6 +87,11 @@ function main() {
 
     if (SCREEN_EXT.has(ext)) {
       const dest = join(screensDir, stateName(entry, name))
+      if (claimed.has(dest)) {
+        console.warn(`SKIP    ${entry}  ->  ${dest}  (collision — another file already maps here; left in ${from})`)
+        continue
+      }
+      claimed.add(dest)
       console.log(`screen  ${entry}  ->  ${dest}`)
       if (!dryRun) {
         mkdirSync(screensDir, { recursive: true })
