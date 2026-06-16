@@ -51,7 +51,7 @@
     "component-agent-preamble": {
       "sourceType": "local",
       "skillPath": ".claude/skills/component-agent-preamble/SKILL.md",
-      "computedHash": "967b4a2afb6cc0785f8984fe098e8d58e3a583958d058127093f909230d3c9d4"
+      "computedHash": "a9fe7aa9eab65e019e1676a11ea3ad322a43fec34344665db5754490bd111ae3"
     },
     "spec-authoring": {
       "sourceType": "local",

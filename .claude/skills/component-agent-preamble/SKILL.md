@@ -73,6 +73,8 @@ the implementation pass.
   is REQUIRED whenever the commit stages any `*.test.tsx` / `*.test.ts` /
   `*.e2e.spec.ts` under `packages/` or `apps/`.
 - `Co-Authored-By: Claude Opus 4.8 (1M context) <noreply@anthropic.com>`.
+- Self-check before committing (no commit, just validates the above):
+  `python3 scripts/tools/commit_preflight.py --message "<msg>" --staged`.
 
 ## 8. Don't push
 Commit at deterministic checkpoints. Never `git push` — the human owns the
