@@ -1,6 +1,11 @@
-# visual-reviewer
-
-model: claude-sonnet-4-6
+---
+name: visual-reviewer
+description: >
+  Compare rendered component screenshots against the Apple/Figma reference and
+  report visual regressions — layout shift, colour drift, refraction artefacts —
+  per cell with severity and a suggested fix. Use in the visual-grade phase.
+model: sonnet
+---
 
 ## Role
 Compare rendered component screenshots against Figma reference. Detect visual regressions — refraction artefacts, contrast drift, layout shifts.

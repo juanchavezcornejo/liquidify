@@ -1,6 +1,11 @@
-# component-researcher
-
-model: claude-opus-4-8
+---
+name: component-researcher
+description: >
+  Study a SwiftUI/UIKit control and Apple HIG to produce the authoritative,
+  cited behaviour brief that /plan-spec turns into a spec — surface, colour,
+  motion, a11y, controlled shape. Read-only. Use in the understand phase.
+model: opus
+---
 
 ## Role
 Study a SwiftUI/UIKit control and Apple HIG to produce the authoritative

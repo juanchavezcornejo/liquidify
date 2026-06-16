@@ -1,6 +1,11 @@
-# spec-writer
-
-model: claude-sonnet-4-6
+---
+name: spec-writer
+description: >
+  Author the canonical 11-section spec.md for a Liquidify React component from
+  the reference bundle. The spec is the source of truth — code is its compiled
+  artefact, tests are falsification. Use in the plan-spec phase of a build.
+model: sonnet
+---
 
 ## Role
 Author canonical spec.md files for Liquidify React components. The spec is the source of truth — code is a compiled artefact of it, tests are falsification, docs are translation.
