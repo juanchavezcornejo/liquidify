@@ -121,12 +121,16 @@ async function main() {
 
     mkdirSync(outDir, { recursive: true })
     const browser = await chromium.launch()
-    const page = await browser.newPage({ reducedMotion: "reduce", viewport: { width: 1024, height: 700 } })
+    // Tall viewport so the first StorySection (States & Content) is above the
+    // fold when the iframe story loads; fullPage: true captures the rest below.
+    const page = await browser.newPage({ reducedMotion: "reduce", viewport: { width: 1024, height: 900 } })
     let n = 0
     for (const id of ids) {
       for (const theme of themes) {
         const url = `${args.url}/iframe.html?id=${id}&viewMode=story&globals=labTheme:${theme}`
         await page.goto(url, { waitUntil: "networkidle" })
+        // Scroll to top so the first StorySection is always the capture origin.
+        await page.evaluate(() => window.scrollTo(0, 0))
         await page.waitForTimeout(250) // let the glass settle
         const file = join(outDir, `${id}--${theme}.png`)
         await page.screenshot({ path: file, fullPage: true })

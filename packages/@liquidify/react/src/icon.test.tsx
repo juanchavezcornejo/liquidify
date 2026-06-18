@@ -16,34 +16,34 @@ afterEach(cleanup)
 
 describe("Icon", () => {
   it("renders an <svg> placeholder glyph keyed by name", () => {
-    const { container } = render(<Icon name="speaker" />)
+    const { container } = render(<Icon name="volume" />)
     const svg = container.querySelector("svg")
     expect(svg).toBeInTheDocument()
-    expect(svg).toHaveAttribute("data-icon", "speaker")
+    expect(svg).toHaveAttribute("data-icon", "volume")
     expect(svg?.querySelector(".lq-icon-glyph")).toBeInTheDocument()
   })
 
   it("carries the lq-icon class and no literal 'undefined'", () => {
-    const { container } = render(<Icon name="speaker.wave" />)
+    const { container } = render(<Icon name="volume-high" />)
     const svg = container.querySelector("svg")
     expect(svg).toHaveClass("lq-icon")
     expect(svg?.getAttribute("class")?.split(/\s+/)).not.toContain("undefined")
   })
 
   it("is decorative by default (aria-hidden='true')", () => {
-    const { container } = render(<Icon name="speaker" />)
+    const { container } = render(<Icon name="volume" />)
     expect(container.querySelector("svg")).toHaveAttribute("aria-hidden", "true")
   })
 
   it("forwards a consumer className", () => {
-    const { container } = render(<Icon name="speaker" className="custom-x" />)
+    const { container } = render(<Icon name="volume" className="custom-x" />)
     const classes = container.querySelector("svg")?.getAttribute("class")?.split(/\s+/)
     expect(classes).toContain("lq-icon")
     expect(classes).toContain("custom-x")
   })
 
   it("applies the tint via data-tint", () => {
-    const { container } = render(<Icon name="speaker" tint="blue" />)
+    const { container } = render(<Icon name="volume" tint="blue" />)
     expect(container.querySelector("svg")).toHaveAttribute("data-tint", "blue")
   })
 
@@ -56,7 +56,7 @@ describe("Icon", () => {
 
   it("forwards a ref to the rendered <svg>", () => {
     const ref = createRef<SVGSVGElement>()
-    render(<Icon name="speaker" ref={ref as never} />)
+    render(<Icon name="volume" ref={ref as never} />)
     expect(ref.current).toBeInstanceOf(SVGSVGElement)
   })
 })

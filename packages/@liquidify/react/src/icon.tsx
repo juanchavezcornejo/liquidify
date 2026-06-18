@@ -25,7 +25,7 @@
  * @example
  * ```tsx
  * <Slider aria-label="Volume" variant="bounds"
- *   minIcon={<Icon name="speaker" />} maxIcon={<Icon name="speaker.wave" />} />
+ *   minIcon={<Icon name="volume" />} maxIcon={<Icon name="volume-high" />} />
  * ```
  */
 import type { ReactElement, ReactNode, Ref } from "react"
@@ -43,17 +43,51 @@ const PLACEHOLDER_GLYPH: ReactNode = <rect className="lq-icon-glyph" x="4" y="4"
  * The named glyph registry — the single place real icons drop in.
  *
  * Each key is a supported {@link IconName}; each value is the `<svg>`'s inner
- * content. v1 maps every name to {@link PLACEHOLDER_GLYPH}; to ship a real icon,
- * replace its value with the glyph's elements, e.g.
- * `"speaker": <path className="lq-icon-glyph" d="M3 9h4l5-5v16l-5-5H3z" />`.
- * Nothing else changes — sizing, colour, and a11y are the Icon's, not the path's.
+ * content. Glyphs are self-drawn on a `0 0 24 24` viewBox using only basic
+ * shapes and paths; no Apple SF Symbol paths are used (the SF Symbols License
+ * forbids redistribution). For unregistered names the component renders the
+ * placeholder so consumers are never blocked on the set being complete.
+ *
+ * LICENSING — glyph paths MUST be self-drawn or sourced from a permissively
+ * licensed set (MIT / Apache-2.0 / ISC — e.g. Lucide, Phosphor, Tabler). NEVER
+ * paste Apple **SF Symbols** vector paths here: the SF Symbols License forbids
+ * redistribution and scopes use to Apple platforms, so bundling a glyph into
+ * this npm package would violate it. Names stay generic/web-conventional
+ * (`volume`, not the SF Symbol `speaker.wave`) so the API implies no Apple
+ * compatibility. This library stays icon-agnostic (see `docs/s20-out-of-scope.md`):
+ * consumers bring their own icons via `ReactNode` slots; this registry is for
+ * self-drawn demo glyphs only.
  *
  * `satisfies` (not a `Record<…>` annotation) so the literal keys survive into
  * {@link IconName}.
  */
 const ICON_GLYPHS = {
-  speaker: PLACEHOLDER_GLYPH,
-  "speaker.wave": PLACEHOLDER_GLYPH,
+  /**
+   * volume — a speaker cone at low volume (no sound waves).
+   * Self-drawn: cone body (trapezoid polygon) + rectangular driver body.
+   */
+  volume: (
+    <>
+      {/* Speaker body: rectangular driver + angled cone */}
+      <path className="lq-icon-glyph" d="M3 9h3.5L11 4.5v15L6.5 15H3a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1z" />
+    </>
+  ),
+  /**
+   * volume-high — a speaker with three outward sound-wave arcs at full volume.
+   * Self-drawn: same cone as `volume` plus three concentric arcs to the right.
+   */
+  "volume-high": (
+    <>
+      {/* Speaker body */}
+      <path className="lq-icon-glyph" d="M3 9h3.5L11 4.5v15L6.5 15H3a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1z" />
+      {/* Small arc */}
+      <path className="lq-icon-wave" strokeWidth="1.5" strokeLinecap="round" d="M14 9a3 3 0 0 1 0 6" />
+      {/* Medium arc */}
+      <path className="lq-icon-wave" strokeWidth="1.5" strokeLinecap="round" d="M16 7a5.5 5.5 0 0 1 0 10" />
+      {/* Large arc */}
+      <path className="lq-icon-wave" strokeWidth="1.5" strokeLinecap="round" d="M18 5a8 8 0 0 1 0 14" />
+    </>
+  ),
 } satisfies Record<string, ReactNode>
 
 /**
@@ -71,8 +105,8 @@ export type IconName = keyof typeof ICON_GLYPHS
  */
 export interface IconProps extends PresentationalProps {
   /**
-   * The glyph to render. A registered {@link IconName} (`"speaker"` /
-   * `"speaker.wave"`) draws that glyph; any other string falls back to the
+   * The glyph to render. A registered {@link IconName} (`"volume"` /
+   * `"volume-high"`) draws that glyph; any other string falls back to the
    * placeholder, so a consumer is never blocked on the set being complete.
    */
   readonly name: IconName | (string & {})
@@ -97,7 +131,7 @@ export interface IconProps extends PresentationalProps {
  *
  * @example
  * ```tsx
- * <Icon name="speaker" tint="blue" />
+ * <Icon name="volume" tint="blue" />
  * ```
  */
 export const Icon = ({ name, tint, className, ref: forwardedRef }: IconProps): ReactElement => {

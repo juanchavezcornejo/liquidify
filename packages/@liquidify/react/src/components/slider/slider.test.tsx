@@ -212,16 +212,16 @@ describe("Slider — variants", () => {
     const { container } = render(
       labelled({
         variant: "bounds",
-        minIcon: <Icon name="speaker" />,
-        maxIcon: <Icon name="speaker.wave" />,
+        minIcon: <Icon name="volume" />,
+        maxIcon: <Icon name="volume-high" />,
       }),
     )
     const slider = screen.getByRole("slider", NAME)
     expect(slider).toHaveAttribute("data-variant", "bounds")
     expect(container.querySelector(".lq-slider-bound-min")).toBeInTheDocument()
     expect(container.querySelector(".lq-slider-bound-max")).toBeInTheDocument()
-    expect(container.querySelector('[data-icon="speaker"]')).toBeInTheDocument()
-    expect(container.querySelector('[data-icon="speaker.wave"]')).toBeInTheDocument()
+    expect(container.querySelector('[data-icon="volume"]')).toBeInTheDocument()
+    expect(container.querySelector('[data-icon="volume-high"]')).toBeInTheDocument()
   })
 
   it("variant='bounds' without icons renders no bound flanks (slots are optional)", () => {
@@ -230,7 +230,7 @@ describe("Slider — variants", () => {
   })
 
   it("plain/stepped render no bound flanks even if icons are passed", () => {
-    const { container } = render(labelled({ variant: "plain", minIcon: <Icon name="speaker" /> }))
+    const { container } = render(labelled({ variant: "plain", minIcon: <Icon name="volume" /> }))
     expect(container.querySelector(".lq-slider-bound")).not.toBeInTheDocument()
   })
 })

@@ -42,13 +42,13 @@ export const Default: Story = {
           <Slider aria-label="Plain" variant="plain" defaultValue={0.5} />
           <Caption>stepped — snaps to step (here 0.1 across 0–1, ten steps).</Caption>
           <Slider aria-label="Stepped" variant="stepped" step={0.1} defaultValue={0.5} />
-          <Caption>bounds — speaker glyphs flank a shortened track.</Caption>
+          <Caption>bounds — volume glyphs flank a shortened track.</Caption>
           <Slider
             aria-label="Bounds"
             variant="bounds"
             defaultValue={0.5}
-            minIcon={<Icon name="speaker" />}
-            maxIcon={<Icon name="speaker.wave" />}
+            minIcon={<Icon name="volume" />}
+            maxIcon={<Icon name="volume-high" />}
           />
         </Stack>
       </StorySection>
