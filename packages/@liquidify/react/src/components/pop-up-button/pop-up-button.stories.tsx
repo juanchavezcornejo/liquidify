@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react"
+import { Icon } from "../../icon"
 import { LIQUID_COLORS } from "../../liquid-component-props"
 import { Caption, Grid, Row, SectionCard, Stack, StorySection } from "../../story-kit"
 import { PopUpButton, type PopUpItem } from "./pop-up-button"
@@ -53,7 +54,8 @@ export const Default: Story = {
               <Caption>Action</Caption>
               <PopUpButton aria-label="Options" items={ACTION_ITEMS} variant="action" label="Options" />
             </Stack>
-            {/* Split form — label area fires primaryAction; disclosure opens menu */}
+            {/* Split form — label area fires primaryAction; disclosure opens menu.
+                icon slot carries the arrow.up.forward.app glyph via Icon registry. */}
             <Stack gap="var(--lq-space-8)">
               <Caption>Split</Caption>
               <PopUpButton
@@ -61,6 +63,7 @@ export const Default: Story = {
                 items={ACTION_ITEMS}
                 variant="split"
                 label="Open"
+                icon={<Icon name="arrow.up.forward.app" />}
                 onPrimaryAction={() => {}}
               />
             </Stack>
@@ -126,6 +129,7 @@ export const Roles: Story = {
                 items={ACTION_ITEMS}
                 variant="split"
                 label="Open"
+                icon={<Icon name="arrow.up.forward.app" />}
                 onPrimaryAction={() => {}}
               />
             </Stack>

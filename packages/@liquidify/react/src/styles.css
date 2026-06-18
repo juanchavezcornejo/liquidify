@@ -3106,6 +3106,10 @@
 .lq-pop-up-button {
   display: inline-flex;
   position: relative;
+  /* Component-level disabled opacity — mirrors the shared 0.4 convention used
+     by Toggle, Stepper, Picker. Exposed as a custom prop so consumers can
+     override without touching ADR-0003-guarded values. */
+  --lq-pop-up-button-disabled-opacity: 0.4;
 }
 
 /* ---- Trigger (capsule button, not glass) ---- */
@@ -3119,11 +3123,15 @@
   border: none;
   border-radius: var(--lq-radius-pill);
   cursor: pointer;
-  /* Frosted-glass capsule fill matching the sim trigger appearance
-     (translucent pill with blur behind the label + chevron). */
+  /* Frosted-glass capsule — glass material layer matching the Toggle thumb
+     treatment: fill + backdrop blur + specular rim (glass-edge) + inset rim
+     highlight + ambient shadow. The glass-edge shadow is the near-white top
+     specular that makes the pill read as a glass lens, not a flat tinted rect.
+     (refs/sim/pop-up-button/light/overview--top.png) */
   background-color: var(--lq-glass-fill-0);
   backdrop-filter: blur(var(--lq-glass-material-blur));
   -webkit-backdrop-filter: blur(var(--lq-glass-material-blur));
+  box-shadow: var(--lq-shadow-glass-edge), var(--lq-shadow-inset-rim), var(--lq-shadow-ambient-1);
   color: var(--lq-color-accent);
   font-size: var(--lq-font-size-body);
   line-height: 1;
@@ -3219,7 +3227,16 @@
     0 0 0 calc(var(--lq-space-2) * 2) var(--lq-color-accent);
 }
 
-/* Disabled whole-control */
+/* Disabled whole-control — dim the entire control (section-card row included)
+   via the component disabled-opacity token, matching the iOS disabled treatment
+   (refs/sim/pop-up-button/light/disabled--state.png and dark variant). The
+   trigger label + chevron receive the muted colour via the cascade; the root
+   opacity dims the whole pill including its glass fill and rim. */
+.lq-pop-up-button[data-disabled] {
+  opacity: var(--lq-pop-up-button-disabled-opacity, 0.4);
+  pointer-events: none;
+}
+
 .lq-pop-up-button[data-disabled] .lq-pop-up-button-trigger {
   color: light-dark(var(--lq-color-label-secondary-light), var(--lq-color-label-secondary-dark));
   pointer-events: none;
