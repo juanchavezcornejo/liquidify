@@ -33,6 +33,8 @@ export type { ButtonProps, ButtonSize, ButtonVariant } from "./components/button
 export { Button } from "./components/button/button"
 export type { PickerItem, PickerProps, PickerStyle } from "./components/picker/picker"
 export { Picker } from "./components/picker/picker"
+export type { PopUpButtonProps, PopUpItem } from "./components/pop-up-button/pop-up-button"
+export { PopUpButton } from "./components/pop-up-button/pop-up-button"
 export type { ProgressIndicatorProps, ProgressIndicatorSize } from "./components/progress-indicator/progress-indicator"
 export { ProgressIndicator } from "./components/progress-indicator/progress-indicator"
 export type { SegmentedItem, SegmentedProps, SegmentedSize } from "./components/segmented/segmented"

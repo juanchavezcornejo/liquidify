@@ -18,6 +18,7 @@ describe("@liquidify/react barrel", () => {
     expect(typeof api.Button).toBe("function")
     expect(typeof api.Icon).toBe("function")
     expect(typeof api.Picker).toBe("function")
+    expect(typeof api.PopUpButton).toBe("function")
     expect(typeof api.Popover).toBe("function")
     expect(typeof api.ProgressIndicator).toBe("function")
     expect(typeof api.Segmented).toBe("function")
@@ -36,6 +37,7 @@ describe("@liquidify/react barrel", () => {
       "LIQUID_COLORS",
       "LIQUID_TINTS",
       "Picker",
+      "PopUpButton",
       "Popover",
       "ProgressIndicator",
       "SIZE_SCALE",
