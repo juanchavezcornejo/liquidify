@@ -539,8 +539,9 @@
 /* the inheriting --lq-lens-x drives the fill width AND the thumb transform  */
 /* from one smoothed source, so they can never desync. The fill is system    */
 /* blue by default (HIG slider fill) and follows the [data-tint] axis Toggle */
-/* established. The thumb is a NARROW OVAL DISC (24×36pt, ~1.5:1 h:w) —    */
-/* taller than wide — matching the sim's standing-capsule shape. It blooms   */
+/* established. The thumb is a WIDE STANDING CAPSULE (32×36pt, ~1.125:1 h:w)*/
+/* — taller than wide but close to square — matching the sim's large         */
+/* rounded-pill disc. It blooms                                              */
 /* into the shared lens magnifier (48×40pt) on press.                        */
 /*                                                                          */
 /* Clamp (rest vs glassy, #6): at rest the thumb centre is clamped INSIDE    */
@@ -563,9 +564,9 @@
    * `var(--lq-slider-*, <token>)` fallbacks are static-analysis safety nets the
    * token checker reads — they never resolve at runtime.
    *
-   * Thumb geometry: a NARROW, TALLER oval disc (24×36pt rest, ~1.5:1 h:w) that
-   * matches the sim's standing-capsule shape — unlike Toggle's wide resting pill.
-   * thumb-w = 24pt (space-24), pad = 4pt (space-4), so thumb-h = 44−8 = 36pt.
+   * Thumb geometry: a WIDE standing capsule (32×36pt rest, ~1.125:1 h:w) — taller
+   * than wide but close to square, matching the sim's large rounded-pill disc.
+   * thumb-w = 32pt (space-32), pad = 4pt (space-4), so thumb-h = 44−8 = 36pt.
    * The lens magnifier (--lq-thumb-lens-w/h, shared with Toggle) gives the same
    * bloom-to-magnifier feel at full press. The track is a ~220pt rail at the
    * 44pt hit height; --lq-slider-rail-h is the rail/fill thickness.
@@ -574,13 +575,13 @@
   --lq-slider-track-h: var(--lq-hit-target-touch);
   --lq-slider-rail-h: calc(var(--lq-space-4) + var(--lq-space-2));
   /*
-   * Thumb width: a narrow oval disc (≈24pt) narrower than Toggle's wide pill so
-   * the derived height (track-h − 2·pad) produces a taller-than-wide capsule.
-   * Toggle shares the 34pt --lq-thumb-rest-w; Slider uses its own narrower width
-   * so the h:w proportion (~1.4:1 height-to-width) matches the sim's standing
-   * oval shape rather than the wide resting pill.
+   * Thumb width: a wider capsule (≈32pt) that, combined with the derived height
+   * (track-h − 2·pad = 36pt), gives a large rounded-pill shape — taller than wide
+   * but close to square (~1.125:1 h:w), matching the sim's large standing capsule.
+   * The previous 24pt was too narrow and read as a thin oval; 32pt gives the
+   * prominent disc visible in the light/variants--default-top.png sim reference.
    */
-  --lq-slider-thumb-w: var(--lq-space-24);
+  --lq-slider-thumb-w: var(--lq-space-32);
   /*
    * Pad — ONE token both axes derive from (the --lq-<comp>-pad convention C,
    * shared with Toggle's --lq-toggle-pad and Segmented's --lq-segmented-pad).
@@ -589,8 +590,8 @@
    *   • vertical:   thumb-h = track-h − 2·pad  ⇒  top/bottom gap = pad
    *   • horizontal: clamp-rest = thumb-w/2 + pad  ⇒  rest end-gap = pad
    * 4px (space-4) keeps the thumb tight inside the touch hit-target so the
-   * resting disc is visibly inset (h = 44 − 8 = 36pt, w = 24pt → h:w ≈ 1.5:1
-   * — a noticeably taller-than-wide oval matching the sim standing-capsule shape).
+   * resting disc is visibly inset (h = 44 − 8 = 36pt, w = 32pt → h:w ≈ 1.125:1
+   * — a large standing capsule closely matching the sim rounded-pill shape).
    */
   --lq-slider-pad: var(--lq-space-4);
   --lq-slider-thumb-h: calc(
@@ -604,7 +605,7 @@
      closer than this to either end, so the full disc stays inside the track at
      rest with the SAME end-gap (pad) as the top/bottom gap. */
   --lq-slider-clamp-rest: calc(
-    var(--lq-slider-thumb-w, var(--lq-space-24)) /
+    var(--lq-slider-thumb-w, var(--lq-space-32)) /
     2 +
     var(--lq-slider-pad, var(--lq-space-4))
   );
@@ -695,17 +696,17 @@
   top: 50%;
   left: 0;
   --lq-slider-rest-x: clamp(
-    var(--lq-slider-clamp-rest, var(--lq-space-16)),
+    var(--lq-slider-clamp-rest, var(--lq-space-20)),
     var(--lq-lens-x, 0px),
-    calc(100cqw - var(--lq-slider-clamp-rest, var(--lq-space-16)))
+    calc(100cqw - var(--lq-slider-clamp-rest, var(--lq-space-20)))
   );
-  /* Narrow disc (24pt) expanding to the lens width; height: taller oval (36pt)
+  /* Wide capsule (32pt) expanding to the lens width; height: taller capsule (36pt)
      expanding to lens height — both axes controlled by --lq-lens-progress so the
      disc blooms into the magnifier mid-press. Fallbacks are static-analysis nets
      matching the declared token values above. */
   width: calc(
-    var(--lq-slider-thumb-w, var(--lq-space-24)) +
-    (var(--lq-slider-lens-w, var(--lq-space-48)) - var(--lq-slider-thumb-w, var(--lq-space-24))) *
+    var(--lq-slider-thumb-w, var(--lq-space-32)) +
+    (var(--lq-slider-lens-w, var(--lq-space-48)) - var(--lq-slider-thumb-w, var(--lq-space-32))) *
     var(--lq-lens-progress, 0)
   );
   height: calc(
@@ -723,8 +724,8 @@
   );
 }
 
-/* The rest coat: solid at rest in light, semi-translucent glass in dark so the
-   refraction layer shows through; fades entirely as the lens grows mid-press.
+/* The rest coat: solid at rest in light, bright translucent white in dark so the
+   thumb reads as a luminous near-white glass disc over dark backgrounds.
    Shadow: tight symmetric elevation beneath the disc (level1 = 1px Y, 3px blur)
    matching the sim's soft "directly beneath" shadow with no diagonal offset. */
 .lq-slider-coat {
@@ -732,9 +733,10 @@
   inset: 0;
   border-radius: var(--lq-radius-pill);
   /* Light: opaque white reads as a solid pill on the bright rail.
-     Dark: semi-translucent glass disc — the GlassPrimitive refraction +
-     specular edge reads through the translucent coat at rest. */
-  background-color: light-dark(var(--lq-color-bg-primary), var(--lq-color-glass-tint-dark));
+     Dark: bright semi-translucent white (glass-tint-light = rgba(255,255,255,0.60))
+     so the thumb reads as a luminous near-white glass disc over dark backgrounds,
+     matching the sim dark/variants--default-top.png bright capsule. */
+  background-color: light-dark(var(--lq-color-bg-primary), var(--lq-color-glass-tint-light));
   /* Tight, symmetric elevation shadow (X=0, small Y, moderate blur) maps to the
      sim thumb's soft halo directly beneath the disc, no diagonal projection. */
   box-shadow: var(--lq-shadow-level1);
@@ -784,11 +786,13 @@
 .lq-slider[data-disabled] .lq-slider-coat {
   /* Disabled knob is a solid muted grey in both schemes (reference ≈#ECECEC
      light / #939393 dark) — the system-gray pair, not an alpha-on-black fill
-     that would vanish on a dark surface. */
+     that would vanish on a dark surface. Opacity is reduced to further dim the
+     disabled state and distinguish it from the enabled bright-white thumb. */
   background-color: light-dark(
     var(--lq-color-system-gray-5-default-light, var(--lq-color-separator)),
     var(--lq-color-system-gray-2-default-dark, var(--lq-color-action-secondary))
   );
+  opacity: 0.6;
 }
 
 /* Tint axis — recolour the accent fill AND the focus ring across the
