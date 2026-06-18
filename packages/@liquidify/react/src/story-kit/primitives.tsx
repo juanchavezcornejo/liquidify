@@ -19,6 +19,20 @@ export interface StackProps {
   readonly gap?: string
 }
 
+/** Props for {@link SectionCard}. */
+export interface SectionCardProps {
+  readonly children: ReactNode
+}
+
+/** Props for {@link Grid}. */
+export interface GridProps {
+  readonly children: ReactNode
+  /** Number of columns (default 4). */
+  readonly cols?: number
+  /** Gap between cells — a `--lq-space-*` token reference. */
+  readonly gap?: string
+}
+
 const columnStyle = (gap: string): CSSProperties => ({
   display: "flex",
   flexDirection: "column",
@@ -58,3 +72,38 @@ const CAPTION_STYLE: CSSProperties = {
 
 /** A themed, theme-flipping caption/description line for a story page. */
 export const Caption = ({ children }: CaptionProps) => <p style={CAPTION_STYLE}>{children}</p>
+
+// Rounded-rect glass card matching the iOS demo scaffold section grouping.
+// Each section of the demo page wraps its rows in a card with a subtle border
+// and a translucent background, mirroring the iOS `List`-style grouped card.
+const SECTION_CARD_STYLE: CSSProperties = {
+  borderRadius: 12,
+  border: "0.5px solid light-dark(rgba(0,0,0,0.08), rgba(255,255,255,0.12))",
+  background: "light-dark(rgba(255,255,255,0.72), rgba(30,30,30,0.60))",
+  backdropFilter: "blur(8px)",
+  overflow: "hidden",
+  padding: "0 16px",
+}
+
+/**
+ * A rounded-rect glass card matching the iOS demo scaffold section grouping.
+ *
+ * Mirrors the `List`-style grouped card the iOS demo app wraps each section in
+ * (Switch — states, Button style, Tint palette). Dev-only story chrome.
+ */
+export const SectionCard = ({ children }: SectionCardProps) => <div style={SECTION_CARD_STYLE}>{children}</div>
+
+const gridStyle = (cols: number, gap: string): CSSProperties => ({
+  display: "grid",
+  gridTemplateColumns: `repeat(${cols}, auto)`,
+  justifyContent: "start",
+  gap,
+})
+
+/**
+ * An auto-column CSS grid for story pages. Used to constrain the Tint palette
+ * section to the 4-column layout matching the iOS reference.
+ */
+export const Grid = ({ children, cols = 4, gap = "var(--lq-space-12)" }: GridProps) => (
+  <div style={gridStyle(cols, gap)}>{children}</div>
+)

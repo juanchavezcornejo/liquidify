@@ -347,13 +347,16 @@
 }
 
 /* The opaque white rest coat: solid at rest, fading as the lens floods so the
-   glass refraction shows through mid-flip. */
+   glass refraction shows through mid-flip. The specular rim (glass-edge) adds
+   the iOS thumb highlight — a bright top hairline + bottom inner shade — so the
+   thumb reads as a glass disc rather than a flat white disc at rest. The rim
+   fades with the coat as the lens floods (opacity is shared). */
 .lq-toggle-coat {
   position: absolute;
   inset: 0;
   border-radius: var(--lq-radius-pill);
   background-color: var(--lq-color-bg-primary);
-  box-shadow: var(--lq-shadow-ambient-1);
+  box-shadow: var(--lq-shadow-glass-edge), var(--lq-shadow-ambient-1);
   opacity: calc(1 - var(--lq-lens-progress, 0));
   pointer-events: none;
 }
@@ -369,6 +372,18 @@
 .lq-toggle:disabled {
   opacity: 0.4;
   pointer-events: none;
+}
+
+/* Disabled-ON: the accent fill at 40% opacity reads as a tinted outline on
+   most backgrounds. Override with the neutral off-track fill so the capsule
+   reads as a muted filled pill (matching the iOS "Disabled on" row) instead
+   of a coloured ghost. The thumb glass + coat still dim via the parent opacity.
+   Specificity (0,2,1) — wins over the (0,2,0) data-state="on" tint rules. */
+.lq-toggle:disabled[data-state="on"] {
+  background-color: light-dark(
+    var(--lq-color-system-gray-4-default-light, var(--lq-color-action-secondary)),
+    var(--lq-color-system-gray-5-default-dark, var(--lq-color-action-secondary))
+  );
 }
 
 /*

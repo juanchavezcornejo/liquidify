@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react"
 import { LIQUID_COLORS } from "../../liquid-component-props"
-import { Caption, Row, Stack, StorySection } from "../../story-kit"
+import { Caption, Grid, Row, SectionCard, Stack, StorySection } from "../../story-kit"
 import { Toggle } from "./toggle"
 
 const meta = {
@@ -24,35 +24,51 @@ export const Default: Story = {
     // No wrapper styling: the page renders Toggles 1:1 with the engine; layout
     // and prose come only from the sanctioned story-kit primitives (ADR-0020).
     <Stack>
-      <StorySection title="States & Content">
-        <Toggle aria-label="Off" />
-        <Toggle aria-label="On" defaultChecked />
-        <Toggle aria-label="Disabled off" disabled />
-        <Toggle aria-label="Disabled on" disabled defaultChecked />
-      </StorySection>
+      <SectionCard>
+        <StorySection title="States & Content">
+          <Stack gap="var(--lq-space-4)">
+            <Row gap="var(--lq-space-12)">
+              <Caption>On</Caption>
+              <Toggle aria-label="On" defaultChecked />
+            </Row>
+            <Row gap="var(--lq-space-12)">
+              <Caption>Off</Caption>
+              <Toggle aria-label="Off" />
+            </Row>
+            <Row gap="var(--lq-space-12)">
+              <Caption>Disabled on</Caption>
+              <Toggle aria-label="Disabled on" disabled defaultChecked />
+            </Row>
+            <Row gap="var(--lq-space-12)">
+              <Caption>Disabled off</Caption>
+              <Toggle aria-label="Disabled off" disabled />
+            </Row>
+          </Stack>
+        </StorySection>
+      </SectionCard>
 
-      <StorySection title="Content">
-        <Stack gap="var(--lq-space-8)">
-          <Caption>
-            A live switch — flip it to see the flood / slide / contract spring: the thumb floods to a circular glass
-            lens, slides to the far side, and contracts back opaque as the accent fill follows.
-          </Caption>
-          <Toggle aria-label="Interactive switch" defaultChecked />
-        </Stack>
-      </StorySection>
+      <SectionCard>
+        <StorySection title="Styles">
+          <Row gap="var(--lq-space-12)">
+            <Caption>Bold</Caption>
+            <Toggle aria-label="Bold" defaultChecked />
+            <Caption>Italic</Caption>
+            <Toggle aria-label="Italic" />
+            <Caption>Off</Caption>
+            <Toggle aria-label="Off style" disabled />
+          </Row>
+        </StorySection>
+      </SectionCard>
 
-      <StorySection title="Tint palette">
-        {LIQUID_COLORS.map((tint) => (
-          <Toggle key={tint} aria-label={`${tint} on`} tint={tint} defaultChecked />
-        ))}
-      </StorySection>
-
-      <StorySection title="Layout">
-        <Row gap="var(--lq-space-12)">
-          <Caption>Wi-Fi</Caption>
-          <Toggle aria-label="Wi-Fi" defaultChecked />
-        </Row>
-      </StorySection>
+      <SectionCard>
+        <StorySection title="Tint palette">
+          <Grid cols={4} gap="var(--lq-space-12)">
+            {LIQUID_COLORS.map((tint) => (
+              <Toggle key={tint} aria-label={`${tint} on`} tint={tint} defaultChecked />
+            ))}
+          </Grid>
+        </StorySection>
+      </SectionCard>
     </Stack>
   ),
 }
