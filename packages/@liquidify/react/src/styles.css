@@ -125,10 +125,17 @@
   cursor: progress;
 }
 
-/* Sizes — min-height composes from the shared space scale. */
+/*
+ * Sizes — min-height + block padding compose from the shared space scale.
+ * Explicit padding-block anchors the vertical size so each tier shows a
+ * clearly proportional height progression in the Sizes section (ref:
+ * light/states-tint--lower.png Sizes (bordered) — Small < Regular < Large).
+ * The vertical spacing uses the adjacent space token: 8/10/12 steps.
+ */
 .lq-button[data-size="small"] {
   min-height: var(--lq-space-32);
   padding-inline: var(--lq-space-12);
+  padding-block: var(--lq-space-8);
   font-size: var(--lq-font-size-callout);
   line-height: var(--lq-line-height-callout);
 }
@@ -136,6 +143,7 @@
 .lq-button[data-size="regular"] {
   min-height: var(--lq-space-40);
   padding-inline: var(--lq-space-16);
+  padding-block: var(--lq-space-8);
   font-size: var(--lq-font-size-body);
   line-height: var(--lq-line-height-body);
 }
@@ -143,6 +151,7 @@
 .lq-button[data-size="large"] {
   min-height: var(--lq-space-48);
   padding-inline: var(--lq-space-20);
+  padding-block: var(--lq-space-12);
   font-size: var(--lq-font-size-title3);
   line-height: var(--lq-line-height-title3);
 }
@@ -172,18 +181,30 @@
 }
 
 .lq-button[data-variant="destructive"] {
-  background-color: var(--lq-color-action-destructive);
-  color: var(--lq-color-on-action-destructive);
+  /*
+   * Destructive role = bordered-glass capsule + red label. Role changes label
+   * colour only, not chrome (ref: light/states-tint--lower.png Roles row
+   * "Delete" — frosted capsule, red "Delete" text). The glass fill renders
+   * the translucent frosted capsule; the specular edge adds the Liquid Glass
+   * highlight. (LQ-710 polish)
+   */
+  background-color: var(--lq-glass-fill-0);
+  color: light-dark(
+    var(--lq-color-system-red-default-light, var(--lq-color-action-destructive)),
+    var(--lq-color-system-red-default-dark, var(--lq-color-action-destructive))
+  );
+  box-shadow: var(--lq-shadow-glass-edge);
 }
 
 .lq-button[data-variant="plain"] {
+  /*
+   * plain variant: text-only, no capsule. Label is label-primary (black light /
+   * white dark) matching the iOS demo-app "plain → Button" row which shows
+   * neutral-black text — not the accent blue (ref: light/styles--top.png row
+   * "plain"). (LQ-710 polish)
+   */
   background-color: var(--lq-color-action-plain);
-  /* Text-only button: same systemBlue label that brightens in dark, with the
-     accent fallback when system-* is absent. (LQ-534) */
-  color: light-dark(
-    var(--lq-color-system-blue-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-blue-default-dark, var(--lq-color-accent))
-  );
+  color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
 }
 
 /*
@@ -215,11 +236,113 @@
  * Distinct from primary (plain solid fill) by the specular inner highlight that
  * reveals the glass material beneath the saturated tint. Ref: light/styles--top.png
  * row "glassProm" — solid blue fill + prominent specular arc (LQ-710 polish).
+ * Default tint = systemBlue (--lq-color-action-primary); [data-tint] overrides
+ * to the 13-colour system palette (ref: light/tint--bottom.png Tint palette
+ * section — each prominent button renders its own system colour fill).
  */
 .lq-button[data-variant="glassProminent"] {
   background-color: var(--lq-color-action-primary);
   color: var(--lq-color-on-action-primary);
   box-shadow: var(--lq-shadow-glass-edge);
+}
+
+/*
+ * glassProminent per-tint fill overrides — mirrors the [data-tint] axis on
+ * Toggle (ADR-0024). Each system colour maps to its light-dark() pair from
+ * --lq-color-system-<tint>-default-{light,dark}. `gray` uses gray-1 (the
+ * canonical "system gray" single token, not a numbered step).
+ * Specificity (0,2,0) — same level as the base glassProminent rule; these
+ * selectors are more specific due to the [data-tint] attribute, so they win.
+ */
+.lq-button[data-variant="glassProminent"][data-tint="red"] {
+  background-color: light-dark(
+    var(--lq-color-system-red-default-light, var(--lq-color-accent)),
+    var(--lq-color-system-red-default-dark, var(--lq-color-accent))
+  );
+}
+
+.lq-button[data-variant="glassProminent"][data-tint="orange"] {
+  background-color: light-dark(
+    var(--lq-color-system-orange-default-light, var(--lq-color-accent)),
+    var(--lq-color-system-orange-default-dark, var(--lq-color-accent))
+  );
+}
+
+.lq-button[data-variant="glassProminent"][data-tint="yellow"] {
+  background-color: light-dark(
+    var(--lq-color-system-yellow-default-light, var(--lq-color-accent)),
+    var(--lq-color-system-yellow-default-dark, var(--lq-color-accent))
+  );
+}
+
+.lq-button[data-variant="glassProminent"][data-tint="green"] {
+  background-color: light-dark(
+    var(--lq-color-system-green-default-light, var(--lq-color-accent)),
+    var(--lq-color-system-green-default-dark, var(--lq-color-accent))
+  );
+}
+
+.lq-button[data-variant="glassProminent"][data-tint="mint"] {
+  background-color: light-dark(
+    var(--lq-color-system-mint-default-light, var(--lq-color-accent)),
+    var(--lq-color-system-mint-default-dark, var(--lq-color-accent))
+  );
+}
+
+.lq-button[data-variant="glassProminent"][data-tint="teal"] {
+  background-color: light-dark(
+    var(--lq-color-system-teal-default-light, var(--lq-color-accent)),
+    var(--lq-color-system-teal-default-dark, var(--lq-color-accent))
+  );
+}
+
+.lq-button[data-variant="glassProminent"][data-tint="cyan"] {
+  background-color: light-dark(
+    var(--lq-color-system-cyan-default-light, var(--lq-color-accent)),
+    var(--lq-color-system-cyan-default-dark, var(--lq-color-accent))
+  );
+}
+
+.lq-button[data-variant="glassProminent"][data-tint="blue"] {
+  background-color: light-dark(
+    var(--lq-color-system-blue-default-light, var(--lq-color-accent)),
+    var(--lq-color-system-blue-default-dark, var(--lq-color-accent))
+  );
+}
+
+.lq-button[data-variant="glassProminent"][data-tint="indigo"] {
+  background-color: light-dark(
+    var(--lq-color-system-indigo-default-light, var(--lq-color-accent)),
+    var(--lq-color-system-indigo-default-dark, var(--lq-color-accent))
+  );
+}
+
+.lq-button[data-variant="glassProminent"][data-tint="purple"] {
+  background-color: light-dark(
+    var(--lq-color-system-purple-default-light, var(--lq-color-accent)),
+    var(--lq-color-system-purple-default-dark, var(--lq-color-accent))
+  );
+}
+
+.lq-button[data-variant="glassProminent"][data-tint="pink"] {
+  background-color: light-dark(
+    var(--lq-color-system-pink-default-light, var(--lq-color-accent)),
+    var(--lq-color-system-pink-default-dark, var(--lq-color-accent))
+  );
+}
+
+.lq-button[data-variant="glassProminent"][data-tint="brown"] {
+  background-color: light-dark(
+    var(--lq-color-system-brown-default-light, var(--lq-color-accent)),
+    var(--lq-color-system-brown-default-dark, var(--lq-color-accent))
+  );
+}
+
+.lq-button[data-variant="glassProminent"][data-tint="gray"] {
+  background-color: light-dark(
+    var(--lq-color-system-gray-1-default-light, var(--lq-color-accent)),
+    var(--lq-color-system-gray-1-default-dark, var(--lq-color-accent))
+  );
 }
 
 /*

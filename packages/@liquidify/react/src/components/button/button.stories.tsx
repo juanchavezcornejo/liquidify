@@ -74,16 +74,16 @@ export const Default: Story = {
 
       <SectionCard>
         <StorySection title="States & Content">
-          {/* Enabled (vivid blue), Disabled (dimmed), Icon (star glyph + text).
-              Ref: dark/tint--bottom.png States & content. */}
+          {/* Enabled, Disabled, Icon only — matches the iOS demo-app States &
+              content row exactly (Enabled / Disabled / Icon only).
+              Ref: light/states-tint--lower.png, dark/tint--bottom.png States
+              & content. Note: Loading is an implementation detail that does not
+              appear in the sim's States & content section. */}
           <Button {...args} variant="primary">
             Enabled
           </Button>
           <Button {...args} variant="primary" disabled>
             Disabled
-          </Button>
-          <Button {...args} variant="primary" loading>
-            Loading
           </Button>
           <Button {...args} variant="primary">
             {/* Leading star glyph via Unicode to simulate Label(_, systemImage: "star.fill") */}★ Icon
@@ -109,11 +109,77 @@ export const Default: Story = {
 }
 
 export const AllControls: Story = {
+  /*
+   * All-controls story renders every axis visible in the iOS sim in a
+   * multi-row layout matching the five-section structure:
+   * Styles / Sizes / Roles / States & Content / Tint palette.
+   * Ref: light/styles--top.png + light/states-tint--lower.png.
+   */
   render: (args) => (
-    <SectionCard>
-      <StorySection title="Styles">
-        <Button {...args} />
-      </StorySection>
-    </SectionCard>
+    <Stack>
+      <SectionCard>
+        <StorySection title="Styles">
+          {(["primary", "secondary", "tinted", "destructive", "plain", "glass", "glassProminent"] as const).map(
+            (variant) => (
+              <Button key={variant} {...args} variant={variant}>
+                {variant === "glassProminent" ? "GlassProm" : variant.charAt(0).toUpperCase() + variant.slice(1)}
+              </Button>
+            ),
+          )}
+        </StorySection>
+      </SectionCard>
+
+      <SectionCard>
+        <StorySection title="Sizes">
+          {(["small", "regular", "large"] as const).map((size) => (
+            <Button key={size} {...args} variant="glass" size={size}>
+              {size.charAt(0).toUpperCase() + size.slice(1)}
+            </Button>
+          ))}
+        </StorySection>
+      </SectionCard>
+
+      <SectionCard>
+        <StorySection title="Roles">
+          <Row>
+            <Button {...args} variant="glass">
+              Default
+            </Button>
+            <Button {...args} variant="destructive">
+              Delete
+            </Button>
+            <Button {...args} variant="plain">
+              Cancel
+            </Button>
+          </Row>
+        </StorySection>
+      </SectionCard>
+
+      <SectionCard>
+        <StorySection title="States & Content">
+          <Button {...args} variant="primary">
+            Enabled
+          </Button>
+          <Button {...args} variant="primary" disabled>
+            Disabled
+          </Button>
+          <Button {...args} variant="primary">
+            ★ Icon
+          </Button>
+        </StorySection>
+      </SectionCard>
+
+      <SectionCard>
+        <StorySection title="Tint palette">
+          <Grid cols={4} gap="var(--lq-space-12)">
+            {LIQUID_COLORS.map((tint) => (
+              <Button key={tint} variant="glassProminent" tint={tint}>
+                {tint.charAt(0).toUpperCase() + tint.slice(1)}
+              </Button>
+            ))}
+          </Grid>
+        </StorySection>
+      </SectionCard>
+    </Stack>
   ),
 }
