@@ -51,13 +51,13 @@ export const Default: Story = {
       </SectionCard>
 
       <SectionCard>
-        <StorySection title="Styles">
+        <StorySection title="Button style">
           {/* Button-variant glass capsule (SwiftUI .toggleStyle(.button)):
               the whole pill fills with the tint accent when on; no sliding
-              thumb. The visible label (B/I/U + text) renders inside the capsule
-              via the children prop — the aria-label is the accessible name,
-              children is the visual content, matching the iOS sim
-              button-style--default.png "B Bold · I Italic · U Off" row. */}
+              thumb. Each button carries an icon glyph + text label inside the
+              capsule (the children prop), matching the iOS sim
+              button-style--default.png "B Bold · I Italic · U Off" row.
+              aria-label is the accessible name; children is the visual content. */}
           <Row gap="var(--lq-space-12)">
             <Toggle aria-label="Bold" variant="button" defaultChecked>
               B Bold

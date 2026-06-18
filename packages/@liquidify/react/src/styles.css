@@ -523,7 +523,13 @@
    * to the ambient-1 shadow; overrideable by high-contrast themes.
    */
   --lq-toggle-thumb-shadow: var(--lq-shadow-ambient-1);
-  --lq-toggle-track-w: calc(var(--lq-space-48) + var(--lq-space-4));
+  /*
+   * Track width: iOS 26 standard switch is ≈51×31pt; at @3× Retina the pill
+   * appears notably wider than 52pt when set next to other controls. Widen to
+   * --lq-space-56 (56pt) to match the sim switch-states--default.png proportion
+   * (~1.75:1 w:h) and give the thumb genuine travel room without crowding the rims.
+   */
+  --lq-toggle-track-w: var(--lq-space-56);
   --lq-toggle-track-h: calc(var(--lq-space-28) + var(--lq-space-4));
   --lq-toggle-thumb-h: calc(var(--lq-toggle-track-h, var(--lq-space-32)) - 2 * var(--lq-toggle-pad, var(--lq-space-2)));
   --lq-toggle-thumb-w: var(--lq-thumb-rest-w);

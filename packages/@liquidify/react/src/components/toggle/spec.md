@@ -42,12 +42,19 @@ base) — these are the locked **StorySections**, each rendered light + dark:
 
 ## Variants
 
-Toggle has **no variant axis** — a switch is a single visual form. The
-on/off appearance is *state*, not variant (see States); the accent colour
-is the orthogonal `tint` axis (see Tokens), not a variant. The shared
-`material` axis (`frosted · regular · clear`) is inherited from
-`LiquidComponentProps` and resolved by the engine, but the thumb is fixed
-to `material="clear"` so its glass lens reads through the coat.
+Toggle exposes a **`variant`** axis with two values:
+
+| Variant | SwiftUI analogue | Description |
+|---------|-----------------|-------------|
+| `"switch"` (default) | `.toggleStyle(.switch)` | The sliding-thumb glass pill — the canonical binary switch. Thumb travels left (off) → right (on); track floods with the tint accent when on. |
+| `"button"` | `.toggleStyle(.button)` | A pill-shaped on/off button used in formatting toolbars. No sliding thumb — the whole capsule fills with the tint accent when on and shows a glass surface when off. Renders `children` as the visible label (icon, text, or icon+text). |
+
+The on/off appearance within each variant is *state*, not a further variant
+axis (see States). The accent colour is the orthogonal `tint` axis (see
+Tokens), not a variant. The shared `material` axis (`frosted · regular · clear`)
+is inherited from `LiquidComponentProps` and resolved by the engine; the
+`"switch"` thumb is fixed to `material="clear"` so its glass lens reads
+through the coat.
 
 ## States
 
@@ -220,8 +227,6 @@ across the five viewports on Chromium per scheme; device-emulated
 - **`asChild` / Slot composition** — omitted: the switch is two fixed
   internal elements with engine-driven motion, so merging onto an arbitrary
   child is not meaningful (ADR-0016 applies `asChild` "where meaningful").
-- **Variant axis** — a switch is a single visual form; on/off is state, not
-  variant.
 - **GPU shader passes** — CSS/SVG only (ADR-0011); the lens flood is the
   engine's custom-property motion, no shader.
 

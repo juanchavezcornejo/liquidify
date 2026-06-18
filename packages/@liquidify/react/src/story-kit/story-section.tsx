@@ -11,6 +11,7 @@ import type { CSSProperties, ReactNode } from "react"
  */
 export const STORY_SECTION_VOCAB = [
   "Styles",
+  "Button style",
   "Sizes",
   "Roles",
   "States & Content",
