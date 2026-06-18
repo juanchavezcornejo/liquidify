@@ -93,10 +93,10 @@ export const Default: Story = {
 
       <SectionCard>
         <StorySection title="Tint palette">
-          {/* 4-per-row adaptive grid — tint axis recolours the trigger label + chevron only */}
-          <Grid cols={4} gap="var(--lq-space-12)">
+          {/* 2-per-row adaptive grid matching the iOS sim tint palette layout */}
+          <Grid cols={2} gap="var(--lq-space-12)">
             {LIQUID_COLORS.map((tint) => (
-              <PopUpButton key={tint} aria-label={`${tint} size`} items={SIZE_ITEMS} tint={tint} label={tint} />
+              <PopUpButton key={tint} aria-label={`${tint} menu`} items={SIZE_ITEMS} tint={tint} label="Menu" />
             ))}
           </Grid>
         </StorySection>
@@ -144,15 +144,37 @@ export const EdgeCases: Story = {
           <Row gap="var(--lq-space-12)">
             <Stack gap="var(--lq-space-8)">
               <Caption>Disabled whole control</Caption>
-              <PopUpButton aria-label="Size" items={SIZE_ITEMS} disabled />
+              <PopUpButton aria-label="Size" items={SIZE_ITEMS} defaultValue="medium" disabled />
             </Stack>
             <Stack gap="var(--lq-space-8)">
               <Caption>Destructive item</Caption>
               <PopUpButton aria-label="Actions" items={MIXED_ITEMS} variant="action" label="More" />
             </Stack>
             <Stack gap="var(--lq-space-8)">
-              <Caption>Pre-opened (defaultOpen)</Caption>
+              <Caption>Pre-opened selection (defaultOpen)</Caption>
               <PopUpButton aria-label="Size (open)" items={SIZE_ITEMS} defaultOpen defaultValue="large" />
+            </Stack>
+          </Row>
+        </StorySection>
+      </SectionCard>
+
+      <SectionCard>
+        <StorySection title="Styles">
+          <Row gap="var(--lq-space-12)">
+            <Stack gap="var(--lq-space-8)">
+              <Caption>Action menu open — frosted-glass panel</Caption>
+              <PopUpButton aria-label="Options" items={ACTION_ITEMS} variant="action" label="Options" defaultOpen />
+            </Stack>
+            <Stack gap="var(--lq-space-8)">
+              <Caption>Tint trigger — panel chrome stays neutral</Caption>
+              <PopUpButton
+                aria-label="Menu (tint open)"
+                items={SIZE_ITEMS}
+                tint="blue"
+                label="Menu"
+                defaultOpen
+                defaultValue="medium"
+              />
             </Stack>
           </Row>
         </StorySection>

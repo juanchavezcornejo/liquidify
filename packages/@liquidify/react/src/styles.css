@@ -3119,7 +3119,11 @@
   border: none;
   border-radius: var(--lq-radius-pill);
   cursor: pointer;
-  background-color: transparent;
+  /* Frosted-glass capsule fill matching the sim trigger appearance
+     (translucent pill with blur behind the label + chevron). */
+  background-color: var(--lq-glass-fill-0);
+  backdrop-filter: blur(var(--lq-glass-material-blur));
+  -webkit-backdrop-filter: blur(var(--lq-glass-material-blur));
   color: var(--lq-color-accent);
   font-size: var(--lq-font-size-body);
   line-height: 1;

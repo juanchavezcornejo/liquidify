@@ -424,7 +424,13 @@ export const PopUpButton = ({
                 {icon}
               </span>
             )}
-            {label !== undefined && <span className="lq-pop-up-button-label">{label}</span>}
+            <span className="lq-pop-up-button-label">
+              {label !== undefined
+                ? label
+                : isSelection
+                  ? (items.find((i) => i.value === selectedValue)?.label ?? selectedValue)
+                  : null}
+            </span>
             <span aria-hidden="true" className="lq-pop-up-button-chevron">
               ⌃⌄
             </span>
