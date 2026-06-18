@@ -26,7 +26,10 @@ export const Default: Story = {
     <Stack>
       <SectionCard>
         <StorySection title="States & Content">
-          <Stack gap="var(--lq-space-4)">
+          {/* Vertical list with a leading text label per row — mirrors the iOS
+              sim switch-states--default cell. Row gap via the toggle row-gap
+              token so spacing stays in sync with the token vocabulary. */}
+          <Stack gap="var(--lq-toggle-row-gap)">
             <Row gap="var(--lq-space-12)">
               <Caption>On</Caption>
               <Toggle aria-label="On" defaultChecked />
@@ -49,19 +52,21 @@ export const Default: Story = {
 
       <SectionCard>
         <StorySection title="Styles">
+          {/* Button-variant glass capsule (SwiftUI .toggleStyle(.button)):
+              the whole pill fills with the tint accent when on; no sliding
+              thumb. Maps to the iOS sim button-style--default cell. */}
           <Row gap="var(--lq-space-12)">
-            <Caption>Bold</Caption>
-            <Toggle aria-label="Bold" defaultChecked />
-            <Caption>Italic</Caption>
-            <Toggle aria-label="Italic" />
-            <Caption>Off</Caption>
-            <Toggle aria-label="Off style" disabled />
+            <Toggle aria-label="Bold" variant="button" defaultChecked />
+            <Toggle aria-label="Italic" variant="button" />
+            <Toggle aria-label="Off style" variant="button" disabled />
           </Row>
         </StorySection>
       </SectionCard>
 
       <SectionCard>
         <StorySection title="Tint palette">
+          {/* 4-per-row adaptive grid — matches the iOS TintSweep(minWidth: 64)
+              4-column layout visible in the sim tint-palette cells. */}
           <Grid cols={4} gap="var(--lq-space-12)">
             {LIQUID_COLORS.map((tint) => (
               <Toggle key={tint} aria-label={`${tint} on`} tint={tint} defaultChecked />

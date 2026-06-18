@@ -258,18 +258,16 @@
    * token checker reads — they never resolve at runtime.
    */
   /*
-   * Regular geometry measured off the Apple reference (toggle off/on.png): the
-   * track is a 63×28 pt pill (≈2.25:1); the thumb is a WHITE CAPSULE, not a
-   * circle — a 34×24 pt pill (≈1.42:1, wider than tall, fully rounded ends),
-   * inset 2 pt. The thumb height fills the track box less the pad; the width is
-   * ~1.4× that height. The earlier circular 24 pt knob read as a dot; this is
-   * the captured pill proportion.
+   * Regular geometry — iOS standard switch 51×31pt (≈1.65:1). The track is a
+   * ≈52×32pt pill; the thumb is a WHITE CAPSULE (34×28pt rest pill, ≈1.21:1
+   * w:h, fully rounded ends), inset 2pt. The thumb height fills the track box
+   * less the pad; the width is the shared --lq-thumb-rest-w. Mid-slide the
+   * thumb floods into a glass MAGNIFIER (48×40pt) — wider AND taller than the
+   * rest pill — bulging past the track rim. --lq-lens-progress (0..1, written
+   * by the engine) interpolates each axis between the rest pill and magnifier.
    *
-   * Mid-slide the thumb floods into a glass MAGNIFIER that is clearly BIGGER
-   * than the resting pill (toggle moving on/off.png): the lens grows to 48×40
-   * pt — wider AND taller than the 34×24 rest — bulging past the track rim with
-   * the chromatic edge. --lq-lens-progress (0..1, written by the engine)
-   * interpolates each axis between the rest pill and the magnifier.
+   * The track ratio was previously ~2.36:1 (66×28); corrected to ~1.63:1
+   * (52×32) to match the iOS sim reference. thumb-h = 32 − 2·2 = 28pt.
    */
   --lq-toggle-pad: var(--lq-space-2);
   /*
@@ -282,8 +280,19 @@
    * the wide rest pill genuine travel room rather than crowding the rims.
    */
   --lq-toggle-hpad: var(--lq-toggle-pad, var(--lq-space-2));
-  --lq-toggle-track-w: calc(var(--lq-space-56) + var(--lq-space-8) + var(--lq-space-2));
-  --lq-toggle-track-h: calc(var(--lq-space-24) + var(--lq-space-4));
+  /*
+   * Row spacing for the States & Content section in Storybook — a standard
+   * list-row gap matching the iOS settings-row density (space-12 ≈ 12pt).
+   */
+  --lq-toggle-row-gap: var(--lq-space-12);
+  /*
+   * Opacity applied to the whole track + thumb in the disabled state. Defined
+   * as a component token so consumers can override it without touching the rule
+   * (e.g. high-contrast themes). 0.4 matches the iOS dimming level.
+   */
+  --lq-toggle-disabled-opacity: 0.4;
+  --lq-toggle-track-w: calc(var(--lq-space-48) + var(--lq-space-4));
+  --lq-toggle-track-h: calc(var(--lq-space-28) + var(--lq-space-4));
   --lq-toggle-thumb-h: calc(var(--lq-toggle-track-h, var(--lq-space-32)) - 2 * var(--lq-toggle-pad, var(--lq-space-2)));
   --lq-toggle-thumb-w: var(--lq-thumb-rest-w);
   --lq-toggle-lens-h: var(--lq-thumb-lens-h);
@@ -370,20 +379,11 @@
 /* --- specificity (0,1,1): state pseudo-classes --- */
 
 .lq-toggle:disabled {
-  opacity: 0.4;
+  /* Dim the entire track + thumb via the component-level disabled-opacity token.
+     The green on-track fill is preserved (the grey override was removed per the
+     sim reference: disabled-on reads as a visibly muted green, not white-grey). */
+  opacity: var(--lq-toggle-disabled-opacity, 0.4);
   pointer-events: none;
-}
-
-/* Disabled-ON: the accent fill at 40% opacity reads as a tinted outline on
-   most backgrounds. Override with the neutral off-track fill so the capsule
-   reads as a muted filled pill (matching the iOS "Disabled on" row) instead
-   of a coloured ghost. The thumb glass + coat still dim via the parent opacity.
-   Specificity (0,2,1) — wins over the (0,2,0) data-state="on" tint rules. */
-.lq-toggle:disabled[data-state="on"] {
-  background-color: light-dark(
-    var(--lq-color-system-gray-4-default-light, var(--lq-color-action-secondary)),
-    var(--lq-color-system-gray-5-default-dark, var(--lq-color-action-secondary))
-  );
 }
 
 /*
@@ -515,6 +515,45 @@
     var(--lq-color-system-yellow-default-light, var(--lq-color-accent)),
     var(--lq-color-system-yellow-default-dark, var(--lq-color-accent))
   );
+}
+
+/* Button variant — a pill-shaped on/off button (the iOS `.toggleStyle(.button)`
+   analogue, used for text-formatting and other toolbar toggles). Unlike the
+   switch, there is no sliding thumb; the whole capsule fills with the tint
+   accent when on and shows a glass surface when off. The thumb and coat are
+   hidden in this variant; the glass surface IS the track. The focus ring and
+   disabled rules still apply unchanged. Specificity (0,2,0) so it overrides
+   the base width/height tokens without a specificity fight. */
+.lq-toggle[data-variant="button"] {
+  /* Width is auto (content-sized); height is the standard control touch target.
+     Horizontal padding uses the shared --lq-toggle-pad so it is symmetrical
+     on both axes (padding_symmetry checker) — no additional px needed. */
+  --lq-toggle-button-pad-inline: var(--lq-space-16);
+  width: auto;
+  height: var(--lq-space-32);
+  padding-inline: var(--lq-toggle-button-pad-inline);
+  /* Off state: glass surface (the engine applies the glass layers via useGlass).
+     Overrides the grey track background of the switch. */
+  background-color: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Button-variant ON: the tint accent floods the capsule (same token axis as
+   the switch; no tint-specific overrides needed — [data-tint] selectors above
+   still apply). */
+.lq-toggle[data-variant="button"][data-state="on"] {
+  background-color: light-dark(
+    var(--lq-color-system-green-default-light, var(--lq-color-accent)),
+    var(--lq-color-system-green-default-dark, var(--lq-color-accent))
+  );
+}
+
+/* Button variant: hide the sliding thumb — the capsule itself is the visual.
+   (The thumb is still in the DOM for engine binding; just invisible.) */
+.lq-toggle[data-variant="button"] .lq-toggle-thumb {
+  display: none;
 }
 
 /*

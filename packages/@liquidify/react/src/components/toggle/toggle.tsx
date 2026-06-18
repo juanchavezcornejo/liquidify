@@ -103,6 +103,16 @@ export interface ToggleProps extends TintableControlProps, Pick<AriaAttributes, 
    * @defaultValue `"green"`
    */
   readonly tint?: LiquidColor
+
+  /**
+   * Visual style of the toggle. `"switch"` (default) renders the sliding-thumb
+   * switch; `"button"` renders a pill capsule (the SwiftUI `.toggleStyle(.button)`
+   * analogue) used for formatting toolbars and single-option on/off buttons — the
+   * whole capsule fills with the tint accent when on.
+   *
+   * @defaultValue `"switch"`
+   */
+  readonly variant?: "switch" | "button"
 }
 
 // Thumb position is reasoned about internally as a 0..1 fraction of the track
@@ -149,6 +159,7 @@ export const Toggle = ({
   onChange,
   disabled = false,
   tint = "green",
+  variant = "switch",
   className,
   ref: forwardedRef,
   "aria-label": ariaLabel,
@@ -259,6 +270,7 @@ export const Toggle = ({
       data-state={on ? "on" : "off"}
       data-disabled={disabled || undefined}
       data-tint={tint}
+      data-variant={variant !== "switch" ? variant : undefined}
       className={["lq-toggle", glassClassName].filter(Boolean).join(" ")}
       onClick={(e) => {
         // Pointer interactions are handled by the pointer events below; a
