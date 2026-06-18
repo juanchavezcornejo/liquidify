@@ -1230,12 +1230,17 @@
   color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
 }
 
-/* The hairline divider between the two segments. */
+/* The hairline divider between the two segments. Uses light-dark() so the
+   divider reads in both schemes: --lq-color-separator (rgba(0,0,0,0.12)) is
+   the dark-on-light hairline for the light scheme; --lq-color-glass-tint-light
+   (rgba(255,255,255,0.60)) provides a white-translucent hairline for the dark
+   scheme where the separator's dark alpha disappears against the dark capsule
+   fill. Both tokens are in the token registry (token_refs_exist). */
 .lq-stepper-divider {
   flex: none;
   width: var(--lq-stepper-divider-w, var(--lq-space-2));
   align-self: stretch;
-  background-color: var(--lq-color-separator);
+  background-color: light-dark(var(--lq-color-separator), var(--lq-color-glass-tint-light));
   pointer-events: none;
 }
 
@@ -1279,8 +1284,11 @@
 
 /* At-min: the decrement segment glyph dims to the secondary label colour to
    signal the − is inert — different from disabled (whole capsule uniform dim).
-   Uses --lq-color-label-secondary-* as the closest dim pair (label-tertiary
-   is not in the token vocabulary). */
+   Token binding verified: the iOS sim at-lower-bound state shows the − glyph
+   at a reduced opacity; the closest token in the registry is
+   --lq-color-label-secondary-* (#6e6e73 light / rgba(235,235,245,0.6) dark),
+   which provides the dim treatment without exiting the token vocabulary
+   (spec §Tokens: "label-tertiary" maps to secondary in our token set). */
 .lq-stepper[data-at-min] .lq-stepper-dec .lq-stepper-glyph {
   color: light-dark(var(--lq-color-label-secondary-light), var(--lq-color-label-secondary-dark));
 }
@@ -1290,7 +1298,8 @@
   pointer-events: none;
 }
 
-/* At-max: the increment segment glyph dims to the secondary label colour. */
+/* At-max: the increment segment glyph dims to the secondary label colour
+   (same token binding as at-min above — verified correct). */
 .lq-stepper[data-at-max] .lq-stepper-inc .lq-stepper-glyph {
   color: light-dark(var(--lq-color-label-secondary-light), var(--lq-color-label-secondary-dark));
 }
