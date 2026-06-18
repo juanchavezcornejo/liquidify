@@ -1893,3 +1893,420 @@
     transform: translate(-50%, -50%);
   }
 }
+
+/* ======================================================================== */
+/* TextField (LQ-710) — the glass text-input control.                       */
+/*                                                                          */
+/* The wrapper <div data-component="text-field"> (.lq-text-field) is NOT    */
+/* interactive itself — it provides the styling container, the data-*       */
+/* attribute axes (variant / state / disabled / tint), and the glass surface*/
+/* via an inner GlassPrimitive shell (.lq-text-field-shell, material=       */
+/* "regular"). Unlike Toggle/Slider where glass rides the moving thumb,     */
+/* the glass rides the shell (the affordance surface). The native element   */
+/* (.lq-text-field-input) provides built-in text input, IME, selection, and */
+/* caret.                                                                   */
+/*                                                                          */
+/* Only the `rounded` variant draws the glass shell (fill + border). The    */
+/* `automatic` and `plain` variants are borderless (no fill, no border) per */
+/* the iOS 26 reference. Tint governs the caret + selection highlight via   */
+/* [data-tint] — the resting shell is tint-independent.                     */
+/*                                                                          */
+/* Token-driven geometry (ADR-0026, padding_symmetry):                      */
+/*   --lq-text-field-track-h   shell min-height (the "track" height)        */
+/*   --lq-text-field-pad       ONE inset token, both axes (ADR-0026)        */
+/*   --lq-text-field-thumb-h   inner content height = track-h − 2·pad      */
+/*   --lq-text-field-hpad      pure alias of pad (horizontal inset)         */
+/* ======================================================================== */
+
+/* --- specificity (0,1,0): base --- */
+
+.lq-text-field {
+  /*
+   * Component-local geometry tokens (ADR-0026, padding_symmetry). The
+   * fallbacks are static-analysis safety nets the checker reads — they never
+   * resolve at runtime.
+   *
+   * padding_symmetry contract: ONE --lq-text-field-pad drives BOTH axes.
+   * Vertical: --lq-text-field-thumb-h = track-h − 2·pad (top/bottom gap = pad).
+   * Horizontal: --lq-text-field-hpad is a pure alias of pad (end-gap = pad).
+   *
+   * track-h: the shell's minimum height — the standard iOS field height is ~36pt
+   * (a comfortable tap target, consistent with single-row text density). The
+   * 44pt touch clamp is applied separately on coarse-pointer devices.
+   */
+  --lq-text-field-track-h: calc(var(--lq-space-32) + var(--lq-space-4));
+  /*
+   * Uniform inset — ONE pad token feeds both axes (ADR-0026). The shell
+   * padding-block and padding-inline BOTH read this token, so the text inside
+   * is inset equally on all four sides. space-8 (~8pt) gives readable density
+   * matching the iOS rounded-border field reference.
+   */
+  --lq-text-field-pad: var(--lq-space-8);
+  /*
+   * Inner content height: track-h − 2·pad (satisfies padding_symmetry vertical
+   * check). This is the line-height baseline the text content grows from in a
+   * multiline field. Used as a min-height on the native element.
+   */
+  --lq-text-field-thumb-h: calc(
+    var(--lq-text-field-track-h, var(--lq-space-32)) -
+    2 *
+    var(--lq-text-field-pad, var(--lq-space-8))
+  );
+  /*
+   * Horizontal inset alias: a pure alias of the pad token (satisfies
+   * padding_symmetry horizontal check). The horizontal end-gap equals the
+   * vertical top/bottom gap.
+   */
+  --lq-text-field-hpad: var(--lq-text-field-pad, var(--lq-space-8));
+
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: calc(var(--lq-space-64) * 3);
+}
+
+/* The glass field shell: a GlassPrimitive (material="regular") that wraps the
+   native input element. For `rounded` it draws the translucent fill + hairline
+   border + continuous corners (--lq-radius-md, less than a full capsule). The
+   glass material (backdrop-filter + --lq-glass-fill background) is applied by
+   the engine via .lq-glass; this sets the geometry and layout. Pointer events
+   pass through to the native input for text interaction. */
+.lq-text-field-shell {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  box-sizing: border-box;
+  min-height: var(--lq-text-field-track-h, var(--lq-space-36));
+  padding-block: var(--lq-text-field-pad, var(--lq-space-8));
+  padding-inline: var(--lq-text-field-hpad, var(--lq-space-8));
+  border-radius: var(--lq-radius-8);
+  /* Default (rounded variant): hairline separator border. */
+  border: var(--lq-space-2) solid var(--lq-color-separator);
+  /* Glass fill: translucent adaptive fill — near-white light / near-black dark.
+     The engine's --lq-glass-fill-0 on .lq-glass provides the glass material;
+     this background-color is the rounded-variant explicit fill (fallback for
+     browsers without backdrop-filter). For automatic/plain, the fill is reset
+     to transparent below. */
+  background-color: var(--lq-glass-fill-0);
+  transition: box-shadow var(--lq-duration-fast) var(--lq-easing-standard);
+  overflow: hidden;
+}
+
+/* The native input / textarea element. Transparent background so it inherits
+   the glass shell's backdrop. Full width, no border, no outline (focus is
+   conveyed by the shell's :focus-within ring). `resize: none` on textarea
+   to prevent native resize handle (multiline grow is JS-driven in v1). */
+.lq-text-field-input {
+  flex: 1 1 auto;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--lq-text-field-thumb-h, var(--lq-space-20));
+  padding: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: var(--lq-font-size-body);
+  line-height: var(--lq-line-height-body);
+  color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
+  resize: none;
+}
+
+/* Placeholder text: secondary label colour — muted gray, lighter than
+   entered content. ::placeholder uses the same secondary-label pair. */
+.lq-text-field-input::placeholder {
+  color: light-dark(var(--lq-color-label-secondary-light), var(--lq-color-label-secondary-dark));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lq-text-field-shell {
+    transition: none;
+  }
+}
+
+/* --- specificity (0,1,1): state pseudo-classes --- */
+
+/*
+ * Keyboard focus ring — WCAG 2.2 SC 2.4.13. :focus-within on the shell
+ * detects focus on the inner native element (the native element is the
+ * focusable thing, not the shell or wrapper). Composed as two stacked
+ * box-shadows: a 2px halo of the page surface color immediately around the
+ * shell, then a 2px ring of --lq-color-accent (following the tint axis via
+ * [data-tint] below) outside it. Total ring footprint: 4px outside the shell.
+ */
+.lq-text-field-shell:focus-within {
+  outline: none;
+  box-shadow:
+    0 0 0 var(--lq-space-2) var(--lq-color-bg-primary),
+    0 0 0 var(--lq-space-4) var(--lq-color-accent);
+}
+
+/* --- specificity (0,2,0): attribute selectors --- */
+
+/* Automatic and plain: borderless — no fill, no border. Both variants resolve
+   to the identical borderless treatment in iOS 26. The shell is still rendered
+   (for structural consistency) but draws nothing. */
+.lq-text-field[data-variant="automatic"] .lq-text-field-shell,
+.lq-text-field[data-variant="plain"] .lq-text-field-shell {
+  background-color: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+/* Disabled: dim the shell + text. The native `disabled` attribute on the inner
+   element removes it from the tab order and blocks input; pointer-events:none on
+   the wrapper prevents all pointer interaction. Mirrors Toggle/Slider's disabled
+   dimming pattern. */
+.lq-text-field[data-disabled] {
+  pointer-events: none;
+}
+
+.lq-text-field[data-disabled] .lq-text-field-shell {
+  opacity: 0.4;
+}
+
+/* Tint axis — recolour the caret and selection highlight across the
+   system-colour palette. Toggle established the [data-tint] axis; TextField
+   adopts it for caret-color and ::selection background only (the shell fill and
+   border are tint-independent). Default = iOS system blue (the caret / selection
+   default per Apple HIG). `gray` falls back to --lq-color-accent. */
+.lq-text-field[data-tint="gray"] .lq-text-field-input {
+  caret-color: var(--lq-color-accent);
+}
+
+.lq-text-field[data-tint="gray"] .lq-text-field-input::selection {
+  background-color: var(--lq-color-accent);
+}
+
+.lq-text-field[data-tint="blue"] .lq-text-field-input {
+  caret-color: light-dark(
+    var(--lq-color-system-blue-default-light, var(--lq-color-accent)),
+    var(--lq-color-system-blue-default-dark, var(--lq-color-accent))
+  );
+}
+
+.lq-text-field[data-tint="blue"] .lq-text-field-input::selection {
+  background-color: light-dark(
+    var(--lq-color-system-blue-default-light, var(--lq-color-accent)),
+    var(--lq-color-system-blue-default-dark, var(--lq-color-accent))
+  );
+}
+
+.lq-text-field[data-tint="red"] .lq-text-field-input {
+  caret-color: light-dark(
+    var(--lq-color-system-red-default-light, var(--lq-color-accent)),
+    var(--lq-color-system-red-default-dark, var(--lq-color-accent))
+  );
+}
+
+.lq-text-field[data-tint="red"] .lq-text-field-input::selection {
+  background-color: light-dark(
+    var(--lq-color-system-red-default-light, var(--lq-color-accent)),
+    var(--lq-color-system-red-default-dark, var(--lq-color-accent))
+  );
+}
+
+.lq-text-field[data-tint="orange"] .lq-text-field-input {
+  caret-color: light-dark(
+    var(--lq-color-system-orange-default-light, var(--lq-color-accent)),
+    var(--lq-color-system-orange-default-dark, var(--lq-color-accent))
+  );
+}
+
+.lq-text-field[data-tint="orange"] .lq-text-field-input::selection {
+  background-color: light-dark(
+    var(--lq-color-system-orange-default-light, var(--lq-color-accent)),
+    var(--lq-color-system-orange-default-dark, var(--lq-color-accent))
+  );
+}
+
+.lq-text-field[data-tint="yellow"] .lq-text-field-input {
+  caret-color: light-dark(
+    var(--lq-color-system-yellow-default-light, var(--lq-color-accent)),
+    var(--lq-color-system-yellow-default-dark, var(--lq-color-accent))
+  );
+}
+
+.lq-text-field[data-tint="yellow"] .lq-text-field-input::selection {
+  background-color: light-dark(
+    var(--lq-color-system-yellow-default-light, var(--lq-color-accent)),
+    var(--lq-color-system-yellow-default-dark, var(--lq-color-accent))
+  );
+}
+
+.lq-text-field[data-tint="green"] .lq-text-field-input {
+  caret-color: light-dark(
+    var(--lq-color-system-green-default-light, var(--lq-color-accent)),
+    var(--lq-color-system-green-default-dark, var(--lq-color-accent))
+  );
+}
+
+.lq-text-field[data-tint="green"] .lq-text-field-input::selection {
+  background-color: light-dark(
+    var(--lq-color-system-green-default-light, var(--lq-color-accent)),
+    var(--lq-color-system-green-default-dark, var(--lq-color-accent))
+  );
+}
+
+.lq-text-field[data-tint="mint"] .lq-text-field-input {
+  caret-color: light-dark(
+    var(--lq-color-system-mint-default-light, var(--lq-color-accent)),
+    var(--lq-color-system-mint-default-dark, var(--lq-color-accent))
+  );
+}
+
+.lq-text-field[data-tint="mint"] .lq-text-field-input::selection {
+  background-color: light-dark(
+    var(--lq-color-system-mint-default-light, var(--lq-color-accent)),
+    var(--lq-color-system-mint-default-dark, var(--lq-color-accent))
+  );
+}
+
+.lq-text-field[data-tint="teal"] .lq-text-field-input {
+  caret-color: light-dark(
+    var(--lq-color-system-teal-default-light, var(--lq-color-accent)),
+    var(--lq-color-system-teal-default-dark, var(--lq-color-accent))
+  );
+}
+
+.lq-text-field[data-tint="teal"] .lq-text-field-input::selection {
+  background-color: light-dark(
+    var(--lq-color-system-teal-default-light, var(--lq-color-accent)),
+    var(--lq-color-system-teal-default-dark, var(--lq-color-accent))
+  );
+}
+
+.lq-text-field[data-tint="cyan"] .lq-text-field-input {
+  caret-color: light-dark(
+    var(--lq-color-system-cyan-default-light, var(--lq-color-accent)),
+    var(--lq-color-system-cyan-default-dark, var(--lq-color-accent))
+  );
+}
+
+.lq-text-field[data-tint="cyan"] .lq-text-field-input::selection {
+  background-color: light-dark(
+    var(--lq-color-system-cyan-default-light, var(--lq-color-accent)),
+    var(--lq-color-system-cyan-default-dark, var(--lq-color-accent))
+  );
+}
+
+.lq-text-field[data-tint="indigo"] .lq-text-field-input {
+  caret-color: light-dark(
+    var(--lq-color-system-indigo-default-light, var(--lq-color-accent)),
+    var(--lq-color-system-indigo-default-dark, var(--lq-color-accent))
+  );
+}
+
+.lq-text-field[data-tint="indigo"] .lq-text-field-input::selection {
+  background-color: light-dark(
+    var(--lq-color-system-indigo-default-light, var(--lq-color-accent)),
+    var(--lq-color-system-indigo-default-dark, var(--lq-color-accent))
+  );
+}
+
+.lq-text-field[data-tint="purple"] .lq-text-field-input {
+  caret-color: light-dark(
+    var(--lq-color-system-purple-default-light, var(--lq-color-accent)),
+    var(--lq-color-system-purple-default-dark, var(--lq-color-accent))
+  );
+}
+
+.lq-text-field[data-tint="purple"] .lq-text-field-input::selection {
+  background-color: light-dark(
+    var(--lq-color-system-purple-default-light, var(--lq-color-accent)),
+    var(--lq-color-system-purple-default-dark, var(--lq-color-accent))
+  );
+}
+
+.lq-text-field[data-tint="pink"] .lq-text-field-input {
+  caret-color: light-dark(
+    var(--lq-color-system-pink-default-light, var(--lq-color-accent)),
+    var(--lq-color-system-pink-default-dark, var(--lq-color-accent))
+  );
+}
+
+.lq-text-field[data-tint="pink"] .lq-text-field-input::selection {
+  background-color: light-dark(
+    var(--lq-color-system-pink-default-light, var(--lq-color-accent)),
+    var(--lq-color-system-pink-default-dark, var(--lq-color-accent))
+  );
+}
+
+.lq-text-field[data-tint="brown"] .lq-text-field-input {
+  caret-color: light-dark(
+    var(--lq-color-system-brown-default-light, var(--lq-color-accent)),
+    var(--lq-color-system-brown-default-dark, var(--lq-color-accent))
+  );
+}
+
+.lq-text-field[data-tint="brown"] .lq-text-field-input::selection {
+  background-color: light-dark(
+    var(--lq-color-system-brown-default-light, var(--lq-color-accent)),
+    var(--lq-color-system-brown-default-dark, var(--lq-color-accent))
+  );
+}
+
+/* Focus-ring tint: the shell's :focus-within box-shadow second stop uses
+   --lq-color-accent by default; [data-tint] overrides it to the system colour.
+   Specificity (0,3,0) to beat .lq-text-field-shell:focus-within (0,2,1). */
+.lq-text-field[data-tint="blue"] .lq-text-field-shell:focus-within {
+  box-shadow:
+    0 0 0 var(--lq-space-2) var(--lq-color-bg-primary),
+    0 0 0 var(--lq-space-4)
+    light-dark(
+      var(--lq-color-system-blue-default-light, var(--lq-color-accent)),
+      var(--lq-color-system-blue-default-dark, var(--lq-color-accent))
+    );
+}
+
+.lq-text-field[data-tint="red"] .lq-text-field-shell:focus-within {
+  box-shadow:
+    0 0 0 var(--lq-space-2) var(--lq-color-bg-primary),
+    0 0 0 var(--lq-space-4)
+    light-dark(
+      var(--lq-color-system-red-default-light, var(--lq-color-accent)),
+      var(--lq-color-system-red-default-dark, var(--lq-color-accent))
+    );
+}
+
+.lq-text-field[data-tint="orange"] .lq-text-field-shell:focus-within {
+  box-shadow:
+    0 0 0 var(--lq-space-2) var(--lq-color-bg-primary),
+    0 0 0 var(--lq-space-4)
+    light-dark(
+      var(--lq-color-system-orange-default-light, var(--lq-color-accent)),
+      var(--lq-color-system-orange-default-dark, var(--lq-color-accent))
+    );
+}
+
+.lq-text-field[data-tint="green"] .lq-text-field-shell:focus-within {
+  box-shadow:
+    0 0 0 var(--lq-space-2) var(--lq-color-bg-primary),
+    0 0 0 var(--lq-space-4)
+    light-dark(
+      var(--lq-color-system-green-default-light, var(--lq-color-accent)),
+      var(--lq-color-system-green-default-dark, var(--lq-color-accent))
+    );
+}
+
+.lq-text-field[data-tint="purple"] .lq-text-field-shell:focus-within {
+  box-shadow:
+    0 0 0 var(--lq-space-2) var(--lq-color-bg-primary),
+    0 0 0 var(--lq-space-4)
+    light-dark(
+      var(--lq-color-system-purple-default-light, var(--lq-color-accent)),
+      var(--lq-color-system-purple-default-dark, var(--lq-color-accent))
+    );
+}
+
+/*
+ * Touch platforms clamp the hit target to the 44pt floor (the same scope
+ * guard as Button / Toggle / Slider: coarse pointer AND no hover). The shell
+ * keeps its visual geometry; the min-height is applied on coarse-pointer
+ * devices to ensure the 44pt touch target.
+ */
+@media (pointer: coarse) and (hover: none) {
+  .lq-text-field-shell {
+    min-height: var(--lq-hit-target-touch);
+  }
+}
