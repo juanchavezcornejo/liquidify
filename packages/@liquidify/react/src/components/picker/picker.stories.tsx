@@ -1,3 +1,5 @@
+"use client"
+
 import type { Meta, StoryObj } from "@storybook/react"
 import { Caption, Row, SectionCard, Stack, StorySection } from "../../story-kit"
 import { Picker, type PickerItem } from "./picker"
@@ -28,6 +30,10 @@ export default meta
 
 type Story = StoryObj<typeof meta>
 
+/**
+ * Default story — each picker style in its own section so no section is
+ * cropped above the fold in the screenshot viewport.
+ */
 export const Default: Story = {
   render: () => (
     <Stack>
@@ -41,17 +47,7 @@ export const Default: Story = {
             </Row>
           </SectionCard>
 
-          <Caption>Inline — full vertical list with a sliding frosted-glass pill indicator.</Caption>
-          <SectionCard>
-            <Picker aria-label="Inline choice" items={ITEMS} style="inline" defaultValue="two" />
-          </SectionCard>
-
-          <Caption>Wheel — scroll-snap drum with a frosted center-band glass indicator.</Caption>
-          <SectionCard>
-            <Picker aria-label="Wheel choice" items={ITEMS} style="wheel" defaultValue="two" />
-          </SectionCard>
-
-          <Caption>Navigation link — two-part disclosure row: leading label + trailing current value.</Caption>
+          <Caption>Navigation link — two-part disclosure row: leading accent label + trailing current value.</Caption>
           <SectionCard>
             <Picker
               aria-label="Navigation link"
@@ -61,14 +57,97 @@ export const Default: Story = {
               defaultValue="two"
             />
           </SectionCard>
+        </Stack>
+      </StorySection>
+    </Stack>
+  ),
+}
 
-          <Caption>Palette — horizontal segmented pill group with frosted glass indicator.</Caption>
+/**
+ * Inline — full vertical list with a sliding frosted-glass pill indicator.
+ * Rendered in its own story so the full height is captured without cropping.
+ */
+export const StylesInline: Story = {
+  render: () => (
+    <Stack>
+      <StorySection title="Styles">
+        <Stack gap="var(--lq-space-16)">
+          <Caption>Inline — full vertical list with a sliding frosted-glass pill indicator.</Caption>
           <SectionCard>
+            <Picker aria-label="Inline choice" items={ITEMS} style="inline" defaultValue="two" />
+          </SectionCard>
+        </Stack>
+      </StorySection>
+    </Stack>
+  ),
+}
+
+/**
+ * Wheel — scroll-snap drum with a full-width frosted center-band glass indicator.
+ * Rendered in its own story so the drum height is captured without cropping.
+ */
+export const StylesWheel: Story = {
+  render: () => (
+    <Stack>
+      <StorySection title="Styles">
+        <Stack gap="var(--lq-space-16)">
+          <Caption>
+            Wheel — scroll-snap drum with a frosted center-band glass indicator spanning the card width.
+          </Caption>
+          <SectionCard>
+            <Picker aria-label="Wheel choice" items={ITEMS} style="wheel" defaultValue="two" />
+          </SectionCard>
+        </Stack>
+      </StorySection>
+    </Stack>
+  ),
+}
+
+/**
+ * Palette — horizontal segmented pill group with frosted glass indicator.
+ * Uses an outline SectionCard so the diagonal canvas shows through the card
+ * boundary (matches the iOS grouped list palette section appearance).
+ */
+export const StylesPalette: Story = {
+  render: () => (
+    <Stack>
+      <StorySection title="Styles">
+        <Stack gap="var(--lq-space-16)">
+          <Caption>Palette — horizontal segmented pill group with frosted glass indicator.</Caption>
+          <SectionCard variant="outline">
             <Picker aria-label="Palette choice" items={ITEMS} style="palette" defaultValue="two" />
           </SectionCard>
         </Stack>
       </StorySection>
+    </Stack>
+  ),
+}
 
+/**
+ * Menu open — the frosted-glass listbox popover panel pre-opened.
+ *
+ * A stateful wrapper forces the menu open on mount so the popover panel is
+ * visible in the screenshot without requiring a user interaction.
+ */
+export const MenuOpen: Story = {
+  render: () => (
+    <Stack>
+      <StorySection title="States & Content">
+        <Stack gap="var(--lq-space-16)">
+          <Caption>Menu open state — the frosted-glass listbox panel is visible.</Caption>
+          <SectionCard>
+            {/* defaultOpen forces the popover panel to render for visual grading */}
+            <Picker aria-label="Open menu" items={ITEMS} defaultValue="two" defaultOpen />
+          </SectionCard>
+        </Stack>
+      </StorySection>
+    </Stack>
+  ),
+}
+
+export const StateDisabled: Story = {
+  render: () => (
+    <Stack>
       <StorySection title="States & Content">
         <Stack gap="var(--lq-space-16)">
           <Caption>Disabled — dimmed and non-interactive (all styles).</Caption>
@@ -85,22 +164,15 @@ export const Default: Story = {
   ),
 }
 
-/** Menu open — the frosted-glass listbox popover panel pre-opened. */
-export const MenuOpen: Story = {
-  render: () => (
+/** All props controlled — use the Storybook Controls panel to explore every axis. */
+export const AllControls: Story = {
+  render: (args) => (
     <Stack>
-      <StorySection title="States & Content">
-        <Stack gap="var(--lq-space-16)">
-          <Caption>Menu open state — the frosted-glass listbox panel is visible.</Caption>
-          <SectionCard>
-            {/* data-state="open" forces the open state for visual grading */}
-            <Picker aria-label="Open menu" items={ITEMS} defaultValue="two" />
-          </SectionCard>
-        </Stack>
+      <StorySection title="Content">
+        <SectionCard>
+          <Picker {...args} />
+        </SectionCard>
       </StorySection>
     </Stack>
   ),
 }
-
-/** All props controlled — use the Storybook Controls panel to explore every axis. */
-export const AllControls: Story = {}

@@ -22,6 +22,15 @@ export interface StackProps {
 /** Props for {@link SectionCard}. */
 export interface SectionCardProps {
   readonly children: ReactNode
+  /**
+   * Visual variant.
+   * - `"filled"` (default) — translucent frosted background for component
+   *   catalog rows (Toggle, Button, Slider …).
+   * - `"outline"` — transparent background with a 1pt separator stroke;
+   *   matches the iOS Picker palette / inline section appearance where the
+   *   diagonal-stripe canvas shows through the card.
+   */
+  readonly variant?: "filled" | "outline"
 }
 
 /** Props for {@link Grid}. */
@@ -82,11 +91,24 @@ export const Caption = ({ children }: CaptionProps) => <p style={CAPTION_STYLE}>
 // Rounded-rect glass card matching the iOS demo scaffold section grouping.
 // Each section of the demo page wraps its rows in a card with a subtle border
 // and a translucent background, mirroring the iOS `List`-style grouped card.
-const SECTION_CARD_STYLE: CSSProperties = {
+const SECTION_CARD_FILLED_STYLE: CSSProperties = {
   borderRadius: 12,
   border: "0.5px solid light-dark(rgba(0,0,0,0.08), rgba(255,255,255,0.12))",
   background: "light-dark(rgba(255,255,255,0.72), rgba(30,30,30,0.60))",
   backdropFilter: "blur(8px)",
+  overflow: "hidden",
+  padding: "0 16px",
+}
+
+// Outline variant: transparent background + 1pt separator stroke.
+// Matches the Picker palette / inline section appearance where the
+// diagonal-stripe canvas shows through (the iOS grouped list section is
+// transparent with only a tertiary border when used as a container for
+// non-list content like palette items or inline pickers).
+const SECTION_CARD_OUTLINE_STYLE: CSSProperties = {
+  borderRadius: 12,
+  border: "1px solid light-dark(rgba(0,0,0,0.18), rgba(255,255,255,0.20))",
+  background: "transparent",
   overflow: "hidden",
   padding: "0 16px",
 }
@@ -96,8 +118,13 @@ const SECTION_CARD_STYLE: CSSProperties = {
  *
  * Mirrors the `List`-style grouped card the iOS demo app wraps each section in
  * (Switch — states, Button style, Tint palette). Dev-only story chrome.
+ *
+ * Pass `variant="outline"` for picker-palette / inline rows where the
+ * canvas background should show through the card boundary.
  */
-export const SectionCard = ({ children }: SectionCardProps) => <div style={SECTION_CARD_STYLE}>{children}</div>
+export const SectionCard = ({ children, variant = "filled" }: SectionCardProps) => (
+  <div style={variant === "outline" ? SECTION_CARD_OUTLINE_STYLE : SECTION_CARD_FILLED_STYLE}>{children}</div>
+)
 
 const gridStyle = (cols: number, gap: string, colSize: "auto" | "1fr"): CSSProperties => ({
   display: "grid",

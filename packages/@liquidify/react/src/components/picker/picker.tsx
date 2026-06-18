@@ -131,6 +131,17 @@ export interface PickerProps extends ControlProps, Pick<AriaAttributes, "aria-la
 
   /** Optional visible label node (supplement to `aria-label`). */
   readonly label?: ReactNode
+
+  /**
+   * Uncontrolled seed for the open state of the menu/navigationLink popover
+   * panel. Ignored for `inline`, `palette`, and `wheel` styles.
+   *
+   * Pass `defaultOpen={true}` in a Storybook story or test to pre-open the
+   * listbox panel for visual grading without a user interaction.
+   *
+   * @defaultValue `false`
+   */
+  readonly defaultOpen?: boolean
 }
 
 // ---------------------------------------------------------------------------
@@ -207,6 +218,7 @@ export const Picker = ({
   className,
   ref: forwardedRef,
   label,
+  defaultOpen = false,
   "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledby,
 }: PickerProps): ReactElement => {
@@ -292,6 +304,7 @@ export const Picker = ({
       onSelect={handleSelect}
       setRef={setRef}
       className={className}
+      defaultOpen={defaultOpen}
     />
   )
 }
@@ -311,6 +324,7 @@ interface MenuImplProps {
   readonly onSelect: (value: string) => void
   readonly setRef: (node: HTMLDivElement | null) => void
   readonly className?: string
+  readonly defaultOpen?: boolean
 }
 
 function PickerMenuImpl({
@@ -324,8 +338,9 @@ function PickerMenuImpl({
   onSelect,
   setRef,
   className,
+  defaultOpen = false,
 }: MenuImplProps): ReactElement {
-  const [isOpen, setIsOpen] = useState(false)
+  const [isOpen, setIsOpen] = useState(defaultOpen)
 
   const handleSelect = (item: PickerItem): void => {
     if (item.disabled) return
@@ -363,9 +378,12 @@ function PickerMenuImpl({
           tabIndex={disabled ? -1 : 0}
         >
           <span className="lq-picker-trigger-label">{selectedLabel}</span>
-          <span className="lq-picker-chevron" aria-hidden="true">
-            ⌃⌄
-          </span>
+          {/* navigationLink resting state: no trailing chevron (matches sim ref) */}
+          {!isNavLink && (
+            <span className="lq-picker-chevron" aria-hidden="true">
+              ⌃⌄
+            </span>
+          )}
         </Popover.Trigger>
         <Popover.Content
           role="listbox"

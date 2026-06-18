@@ -2704,6 +2704,7 @@
 /*   --lq-picker-trigger-h    menu trigger height                            */
 /*   --lq-picker-wheel-h      drum visible height                            */
 /*   --lq-picker-wheel-band-h center glass band height (one row = track-h)  */
+/*   --lq-picker-wheel-band-fill  glass fill for the wheel center band       */
 /*   --lq-picker-indicator-alpha  coat fill opacity for the pill             */
 /* ======================================================================== */
 
@@ -2724,6 +2725,10 @@
   /* wheel-band-h = one row = track-h (also --lq-picker-wheel-band-height alias) */
   --lq-picker-wheel-band-h: var(--lq-picker-track-h, var(--lq-space-40));
   --lq-picker-wheel-band-height: var(--lq-picker-wheel-band-h);
+  /* Wheel band glass fill — defaults to the frosted fill-0 token so the
+     band is a full-width translucent frosted indicator even when
+     backdrop-filter is clipped by the overflow:scroll ancestor. */
+  --lq-picker-wheel-band-fill: var(--lq-glass-fill-0);
   --lq-picker-indicator-alpha: 78%;
   --lq-picker-disabled-opacity: 0.4;
   /* Local icon-size token (mirrors --lq-segmented-icon-size, no shared token) */
@@ -2995,13 +3000,27 @@
 }
 
 .lq-picker-wheel-band {
-  /* Glass center band: fixed to the center of the drum */
+  /* Glass center band: full-width frosted indicator spanning the drum card.
+     border-radius: 0 so the band is a flat horizontal bar matching the iOS
+     ref (a full-width frosted band, not a rounded pill). The GlassPrimitive
+     supplies backdrop-filter + --lq-glass-fill-0 background-color (frosted
+     material). An explicit --lq-picker-wheel-band-fill fallback ensures the
+     band is visible even when backdrop-filter is unsupported or clipped by
+     the overflow:scroll ancestor. */
   position: sticky;
   top: 50%;
   translate: 0 -50%;
   width: 100%;
   height: var(--lq-picker-wheel-band-h, var(--lq-space-40));
-  border-radius: var(--lq-radius-8);
+  /* Full-width band — no rounded corners (matches iOS wheel ref) */
+  border-radius: 0;
+  /* Explicit glass fill: overrides GlassPrimitive's --lq-glass-fill-0 so the
+     band stays visible even when backdrop-filter is clipped by the
+     overflow:scroll ancestor (a known browser limitation — sticky elements
+     inside scrollers sample the scroller's backdrop, not the page). The
+     --lq-picker-wheel-band-fill token lets consumers restyle without touching
+     the raw values; the light-dark() pair mirrors GlassPrimitive frosted. */
+  background-color: var(--lq-picker-wheel-band-fill, var(--lq-glass-fill-0));
   pointer-events: none;
   z-index: 1;
 }

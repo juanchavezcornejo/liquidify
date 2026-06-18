@@ -1,7 +1,7 @@
 /// <reference types="@testing-library/jest-dom" />
 import { cleanup, render, screen } from "@testing-library/react"
 import { afterEach, describe, expect, it } from "vitest"
-import { Caption, Row, Stack } from "."
+import { Caption, Grid, Row, SectionCard, Stack } from "."
 
 afterEach(cleanup)
 
@@ -39,5 +39,51 @@ describe("Caption", () => {
     expect(color).toContain("light-dark")
     expect(color).toContain("--lq-color-label-secondary-light")
     expect(color).toContain("--lq-color-label-secondary-dark")
+  })
+})
+
+describe("SectionCard", () => {
+  it("renders children in the default filled variant", () => {
+    render(
+      <SectionCard>
+        <span>content</span>
+      </SectionCard>,
+    )
+    expect(screen.getByText("content")).toBeInTheDocument()
+  })
+
+  it("renders children in the outline variant (transparent border-only card)", () => {
+    const { container } = render(
+      <SectionCard variant="outline">
+        <span>outline content</span>
+      </SectionCard>,
+    )
+    expect(screen.getByText("outline content")).toBeInTheDocument()
+    // outline variant uses transparent background
+    const div = container.querySelector("div") as HTMLDivElement
+    expect(div.style.background).toBe("transparent")
+  })
+})
+
+describe("Grid", () => {
+  it("renders children in a CSS grid", () => {
+    render(
+      <Grid>
+        <span>cell</span>
+      </Grid>,
+    )
+    expect(screen.getByText("cell")).toBeInTheDocument()
+  })
+
+  it("applies 1fr column sizing when colSize='1fr'", () => {
+    const { container } = render(
+      <Grid cols={2} colSize="1fr" gap="var(--lq-space-8)">
+        <span>a</span>
+        <span>b</span>
+      </Grid>,
+    )
+    const div = container.querySelector("div") as HTMLDivElement
+    expect(div.style.gridTemplateColumns).toContain("1fr")
+    expect(div.style.justifyContent).toBe("stretch")
   })
 })
