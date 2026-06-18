@@ -17,6 +17,7 @@ describe("@liquidify/react barrel", () => {
     // (an object carrying `$$typeof`/`render`), so assert it merely resolves.
     expect(typeof api.Button).toBe("function")
     expect(typeof api.Icon).toBe("function")
+    expect(typeof api.Menu).toBe("function")
     expect(typeof api.Picker).toBe("function")
     expect(typeof api.PopUpButton).toBe("function")
     expect(typeof api.Popover).toBe("function")
@@ -36,6 +37,7 @@ describe("@liquidify/react barrel", () => {
       "Icon",
       "LIQUID_COLORS",
       "LIQUID_TINTS",
+      "Menu",
       "Picker",
       "PopUpButton",
       "Popover",

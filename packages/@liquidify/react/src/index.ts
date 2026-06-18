@@ -31,6 +31,8 @@
 
 export type { ButtonProps, ButtonSize, ButtonVariant } from "./components/button/button"
 export { Button } from "./components/button/button"
+export type { MenuItem, MenuNode, MenuProps, MenuSection, MenuSubmenu } from "./components/menu/menu"
+export { Menu } from "./components/menu/menu"
 export type { PickerItem, PickerProps, PickerStyle } from "./components/picker/picker"
 export { Picker } from "./components/picker/picker"
 export type { PopUpButtonProps, PopUpItem } from "./components/pop-up-button/pop-up-button"
