@@ -2387,7 +2387,8 @@
   /* Linear bar height (fixed, single value). */
   --lq-progress-bar-h: calc(var(--lq-space-4) + var(--lq-space-2));
 
-  /* Linear bar track width (fixed). */
+  /* Linear bar track max-width — used as max-width on the track so bars
+     stretch to their container but are capped for the circular layout. */
   --lq-progress-bar-w: calc(var(--lq-space-64) * 2 + var(--lq-space-32));
 
   /* Spinner animation period (component-local; not a design token). */
@@ -2406,8 +2407,12 @@
 /* --- Spinner (circular variant) --- */
 
 /* The CSS-animated spoked ring. A single moving element: the spinner span.
-   Uses a conic-gradient to produce spoke-like opacity pattern rotating
-   continuously. No glass material — the spokes are flat foreground colour. */
+   A conic-gradient fades from transparent (start) to the label-secondary
+   foreground (end), masked to a donut ring via radial-gradient so the centre
+   is cut out. Rotating the element in 12 discrete steps (steps(12)) produces
+   the iOS CAReplicatorLayer spoke-fade cycle exactly: 30° per step,
+   12 steps per 1 s period = each spoke position is held for ~83 ms.
+   No glass material — the spokes are flat foreground colour. */
 @keyframes lq-progress-spin {
   to {
     transform: rotate(360deg);
@@ -2420,23 +2425,46 @@
   width: var(--lq-progress-spinner-d, var(--lq-progress-spinner-d-regular));
   height: var(--lq-progress-spinner-d, var(--lq-progress-spinner-d-regular));
   border-radius: var(--lq-radius-pill);
-  border: var(--lq-space-2) solid transparent;
-  border-top-color: light-dark(var(--lq-color-label-secondary-light), var(--lq-color-label-secondary-dark));
-  border-right-color: light-dark(var(--lq-color-label-secondary-light), var(--lq-color-label-secondary-dark));
-  animation: lq-progress-spin var(--lq-progress-spinner-period, 1s) linear infinite;
+  /* Conic gradient: transparent at 0° fading to full label-secondary at 360°.
+     When the element rotates, the opaque tail appears to chase the bright head,
+     reproducing the iOS per-spoke fade-in/fade-out cycle at small sizes. */
+  background: conic-gradient(
+    from 0deg,
+    transparent 0%,
+    light-dark(var(--lq-color-label-secondary-light), var(--lq-color-label-secondary-dark)) 100%
+  );
+  /* Radial donut mask: carves out the inner disc so only the ring is painted.
+     The ring stroke width matches --lq-space-2 (the old border thickness). */
+  mask: radial-gradient(farthest-side, transparent calc(100% - var(--lq-space-2)), black 0);
+  /* steps(12) = 12 evenly-spaced 30° jumps per revolution, matching the iOS
+     spoke-position frequency (one step per spoke, 12 spokes). */
+  animation: lq-progress-spin var(--lq-progress-spinner-period, 1s) steps(12) infinite;
 }
 
 /* --- Linear bar (linear variant) --- */
 
 .lq-progress-track {
   display: block;
-  flex: none;
+  /* flex: 1 so the track grows to fill the .lq-progress flex container when
+     data-variant="linear"; the root is widened by [data-variant="linear"] below. */
+  flex: 1;
   position: relative;
-  width: var(--lq-progress-bar-w, calc(var(--lq-space-64) * 2));
+  /* width: 100% lets the track stretch to the available container width.
+     max-width caps it at the spec geometry so the circular layout stays compact.
+     Together these reproduce the iOS reference where bars span the full card. */
+  width: 100%;
+  max-width: var(--lq-progress-bar-w);
   height: var(--lq-progress-bar-h, var(--lq-space-4));
   border-radius: var(--lq-radius-pill);
   overflow: hidden;
-  background-color: var(--lq-color-separator);
+  /* light-dark() resolves via the color-scheme: light dark seed on :root in
+     glass.css (ADR-0011). Dark-mode: --lq-color-separator is a dark overlay that
+     reads nearly invisible on dark glass; mix glass-tint-light at 20% alpha to
+     produce a faint light groove that reads against the dark card. */
+  background-color: light-dark(
+    var(--lq-color-separator),
+    color-mix(in srgb, var(--lq-color-glass-tint-light) 20%, transparent)
+  );
 }
 
 .lq-progress-fill {
@@ -2473,6 +2501,15 @@
 
 .lq-progress[data-size="large"] {
   --lq-progress-spinner-d: var(--lq-progress-spinner-d-large);
+}
+
+/* Linear variant — the root stretches to fill its flex container (e.g. a Row
+   or SectionCard column) so the bar spans full card width like the iOS reference.
+   The track max-width still enforces the spec cap via --lq-progress-bar-w. */
+.lq-progress[data-variant="linear"] {
+  display: flex;
+  width: 100%;
+  align-items: center;
 }
 
 /* Tint axis — recolour the fill and the spinner spokes.
