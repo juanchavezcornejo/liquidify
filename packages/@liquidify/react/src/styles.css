@@ -1960,20 +1960,20 @@
   --lq-text-field-hpad: var(--lq-text-field-pad, var(--lq-space-8));
 
   /*
-   * Shell fill token — a component-scoped alias of --lq-glass-fill-0 reduced
-   * toward transparent (55% of the material base). Cascades into the shell's
-   * background-color via .lq-text-field-shell so the backdrop content (the
-   * diagonal-stripe background in the lab) remains legibly visible through the
-   * field fill, matching the sim reference where stripes read through clearly.
-   * Backdrop-filter is unchanged — only the fill layer is lighter.
+   * Shell fill token — a component-scoped alias of --lq-glass-fill-0 at 80%
+   * opacity. Balances the "clearly visible near-white translucent surface" look
+   * in light mode (per sim refs/sim/text-field/light/styles--automatic-plain-rounded.png)
+   * while still letting the diagonal-stripe backdrop content show through.
+   * Dark mode inherits --lq-glass-fill-0 which is already a dark-scheme fill.
+   * Backdrop-filter is unchanged — only the fill layer is adjusted.
    */
-  --lq-text-field-shell-fill: color-mix(in srgb, var(--lq-glass-fill-0) 55%, transparent);
+  --lq-text-field-shell-fill: color-mix(in srgb, var(--lq-glass-fill-0) 80%, transparent);
 
   position: relative;
-  display: inline-flex;
+  display: flex;
   flex-direction: column;
   box-sizing: border-box;
-  width: calc(var(--lq-space-64) * 3);
+  width: 100%;
 }
 
 /* The glass field shell: a GlassPrimitive (material="regular") that wraps the
@@ -2027,6 +2027,25 @@
    entered content. ::placeholder uses the same secondary-label pair. */
 .lq-text-field-input::placeholder {
   color: light-dark(var(--lq-color-label-secondary-light), var(--lq-color-label-secondary-dark));
+}
+
+/* Multiline (textarea) variant: the shell height grows with the content rows.
+   The [data-multiline] attribute is stamped on the wrapper div when multiline=true.
+   The shell removes its single-row min-height so the textarea drives the height
+   via the native rows attribute (e.g. rows=2 renders 2 visible lines).
+   align-items stays stretch so the textarea fills the shell width. */
+.lq-text-field[data-multiline] .lq-text-field-shell {
+  min-height: unset;
+  height: auto;
+  align-items: flex-start;
+}
+
+.lq-text-field[data-multiline] .lq-text-field-input {
+  /* Let the textarea grow to its rows-driven natural height rather than
+     constraining to the single-line --lq-text-field-thumb-h minimum. */
+  min-height: unset;
+  height: auto;
+  overflow-y: auto;
 }
 
 @media (prefers-reduced-motion: reduce) {

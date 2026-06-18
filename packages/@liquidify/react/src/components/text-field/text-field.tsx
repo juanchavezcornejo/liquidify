@@ -233,6 +233,7 @@ export const TextField = ({
       data-variant={variant}
       data-state="idle"
       data-disabled={disabled || undefined}
+      data-multiline={multiline || undefined}
       data-tint={tint}
       className={["lq-text-field", className].filter(Boolean).join(" ")}
     >

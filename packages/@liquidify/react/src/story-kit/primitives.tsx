@@ -31,6 +31,12 @@ export interface GridProps {
   readonly cols?: number
   /** Gap between cells — a `--lq-space-*` token reference. */
   readonly gap?: string
+  /**
+   * Column sizing strategy (default `"auto"`).
+   * - `"auto"` — each column is sized to its content (compact cells like toggles).
+   * - `"1fr"` — columns share available width equally (full-width cells like text fields).
+   */
+  readonly colSize?: "auto" | "1fr"
 }
 
 const columnStyle = (gap: string): CSSProperties => ({
@@ -93,17 +99,20 @@ const SECTION_CARD_STYLE: CSSProperties = {
  */
 export const SectionCard = ({ children }: SectionCardProps) => <div style={SECTION_CARD_STYLE}>{children}</div>
 
-const gridStyle = (cols: number, gap: string): CSSProperties => ({
+const gridStyle = (cols: number, gap: string, colSize: "auto" | "1fr"): CSSProperties => ({
   display: "grid",
-  gridTemplateColumns: `repeat(${cols}, auto)`,
-  justifyContent: "start",
+  gridTemplateColumns: `repeat(${cols}, ${colSize})`,
+  justifyContent: colSize === "1fr" ? "stretch" : "start",
   gap,
 })
 
 /**
  * An auto-column CSS grid for story pages. Used to constrain the Tint palette
  * section to the 4-column layout matching the iOS reference.
+ *
+ * Use `colSize="1fr"` for full-width cells (e.g. text-field tint palette)
+ * and the default `colSize="auto"` for compact cells (e.g. toggle buttons).
  */
-export const Grid = ({ children, cols = 4, gap = "var(--lq-space-12)" }: GridProps) => (
-  <div style={gridStyle(cols, gap)}>{children}</div>
+export const Grid = ({ children, cols = 4, gap = "var(--lq-space-12)", colSize = "auto" }: GridProps) => (
+  <div style={gridStyle(cols, gap, colSize)}>{children}</div>
 )
