@@ -102,6 +102,15 @@ export interface MenuSubmenu {
   readonly icon?: ReactNode
   /** The child items shown when this submenu is expanded. */
   readonly items: MenuItem[]
+  /**
+   * Uncontrolled seed for the expanded state of this submenu row.
+   * When `true`, the child panel renders expanded on first mount.
+   * Useful for stories and visual tests that need to capture the
+   * expanded submenu state without requiring a user interaction.
+   *
+   * @defaultValue `false`
+   */
+  readonly defaultExpanded?: boolean
 }
 
 /**
@@ -289,7 +298,7 @@ interface SubmenuRowProps {
 }
 
 function SubmenuRow({ node, onParentClose: _ }: SubmenuRowProps): ReactElement {
-  const [expanded, setExpanded] = useState(false)
+  const [expanded, setExpanded] = useState(node.defaultExpanded ?? false)
 
   const handleClick = (): void => {
     setExpanded((prev) => !prev)
@@ -313,7 +322,13 @@ function SubmenuRow({ node, onParentClose: _ }: SubmenuRowProps): ReactElement {
         aria-haspopup="menu"
         aria-expanded={expanded}
         tabIndex={0}
-        className="lq-menu-item lq-menu-submenu-trigger"
+        className={[
+          "lq-menu-item",
+          "lq-menu-submenu-trigger",
+          expanded ? "lq-menu-submenu-trigger--expanded" : undefined,
+        ]
+          .filter(Boolean)
+          .join(" ")}
         onClick={handleClick}
         onKeyDown={handleKeyDown}
       >
@@ -323,14 +338,20 @@ function SubmenuRow({ node, onParentClose: _ }: SubmenuRowProps): ReactElement {
           </span>
         )}
         <span className="lq-menu-item-label">{node.label}</span>
+        {/* Chevron: › (right) when collapsed, ˅ (down) when expanded */}
         <span aria-hidden="true" className="lq-menu-submenu-chevron">
-          ›
+          {expanded ? "˅" : "›"}
         </span>
       </div>
       {expanded && (
-        <div role="menu" aria-orientation="vertical" className="lq-menu-submenu-panel">
-          {node.items.map((item, i) => renderItem(item, i, () => setExpanded(false)))}
-        </div>
+        <>
+          {/* biome-ignore lint/a11y/noRedundantRoles: explicit role="separator" needed for JSDOM querySelector matching in tests */}
+          {/* biome-ignore lint/a11y/useAriaPropsForRole: static thematic separator; no required props for static form (WAI-ARIA §6.2) */}
+          <hr role="separator" aria-orientation="horizontal" className="lq-menu-separator lq-menu-submenu-divider" />
+          <div role="menu" aria-orientation="vertical" className="lq-menu-submenu-panel">
+            {node.items.map((item, i) => renderItem(item, i, () => setExpanded(false)))}
+          </div>
+        </>
       )}
     </div>
   )

@@ -3600,12 +3600,27 @@
   color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
 }
 
+/* Expanded submenu parent row — shows collapse chevron (˅); iOS render truth:
+   refs/sim/menu/light/nested-submenu--expanded.png (header row + divider + children).
+   In expanded state the row header visually demotes to a section-like label. */
+.lq-menu-submenu-trigger--expanded {
+  color: light-dark(var(--lq-color-label-secondary-light), var(--lq-color-label-secondary-dark));
+  font-size: var(--lq-font-size-footnote);
+}
+
 /* Submenu child panel — nested role="menu" */
 .lq-menu-submenu-panel {
   display: flex;
   flex-direction: column;
   padding-block: var(--lq-space-4);
   padding-inline-start: var(--lq-space-16);
+}
+
+/* Divider that appears above submenu children when expanded (lq-menu-submenu-divider).
+   Reuses the separator base class; the modifier resets the indent so the hairline
+   spans the full panel width matching the iOS expanded submenu reference. */
+.lq-menu-submenu-divider {
+  margin-inline: 0;
 }
 
 /* Focus ring on the trigger (menu style) */

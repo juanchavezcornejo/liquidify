@@ -44,6 +44,23 @@ const SUBMENU_ITEMS: (MenuItem | MenuSubmenu)[] = [
   { kind: "item", label: "Save" },
 ]
 
+/* Submenu with defaultExpanded=true — used in the Roles × Submenu expanded cell
+   to capture the "Open Recent" header row with collapse chevron (˅), a divider,
+   and child items below. Mirrors refs/sim/menu/light/nested-submenu--expanded.png. */
+const SUBMENU_ITEMS_EXPANDED: (MenuItem | MenuSubmenu)[] = [
+  { kind: "item", label: "New File" },
+  {
+    kind: "submenu",
+    label: "Open Recent",
+    defaultExpanded: true,
+    items: [
+      { kind: "item", label: "Project A" },
+      { kind: "item", label: "Project B" },
+    ],
+  },
+  { kind: "item", label: "Save" },
+]
+
 const meta = {
   title: "Controls/Menu",
   component: Menu,
@@ -143,6 +160,14 @@ export const Default: Story = {
             <Stack gap="var(--lq-space-8)">
               <Caption>Submenu (open)</Caption>
               <Menu label="File" items={SUBMENU_ITEMS} defaultOpen />
+            </Stack>
+            {/* Submenu expanded: panel open with "Open Recent" as header row
+                showing collapse chevron (˅), a divider, then child items below.
+                Uses defaultExpanded=true on the submenu node.
+                Mirrors refs/sim/menu/light/nested-submenu--expanded.png. */}
+            <Stack gap="var(--lq-space-8)">
+              <Caption>Submenu (expanded)</Caption>
+              <Menu label="File" items={SUBMENU_ITEMS_EXPANDED} defaultOpen />
             </Stack>
           </Row>
         </StorySection>
