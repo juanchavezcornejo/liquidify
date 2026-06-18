@@ -1131,6 +1131,193 @@
 }
 
 /* ======================================================================== */
+/* Stepper (LQ-713) — the discrete-step glass capsule control.              */
+/*                                                                          */
+/* The root <div role="spinbutton"> (.lq-stepper) is the geometry basis and */
+/* keyboard target — it draws NO glass of its own. Inside sits exactly one  */
+/* GlassPrimitive capsule (.lq-stepper-capsule, material="regular") holding */
+/* the decrement segment (.lq-stepper-dec), a hairline divider             */
+/* (.lq-stepper-divider), and the increment segment (.lq-stepper-inc). Both */
+/* segments are native <button> elements. The −/+ glyphs (.lq-stepper-glyph)*/
+/* are aria-hidden decorative spans.                                        */
+/*                                                                          */
+/* Token-driven geometry (ADR-0026, padding_symmetry):                      */
+/*   --lq-stepper-pad        ONE inset token, both axes                     */
+/*   --lq-stepper-track-h    capsule height (the "track" for the checker)   */
+/*   --lq-stepper-thumb-h    inner content height = track-h − 2·pad        */
+/*   --lq-stepper-hpad       pure pad alias for the horizontal end inset    */
+/*   --lq-stepper-segment-w  width of each half segment                     */
+/*   --lq-stepper-divider-w  hairline divider width (a token reference)     */
+/* ======================================================================== */
+
+/* --- specificity (0,1,0): base --- */
+
+.lq-stepper {
+  /*
+   * Component-local geometry tokens (ADR-0026, padding_symmetry). The
+   * fallbacks are static-analysis safety nets the checker reads — they never
+   * resolve at runtime.
+   *
+   * padding_symmetry contract: ONE --lq-stepper-pad drives BOTH axes.
+   * Vertical: --lq-stepper-thumb-h = track-h − 2·pad (top/bottom gap = pad).
+   * Horizontal: --lq-stepper-hpad is a pure alias of pad (end-gap = pad).
+   */
+  --lq-stepper-pad: var(--lq-space-4);
+  --lq-stepper-track-h: calc(var(--lq-space-32) + var(--lq-space-4));
+  /* thumb-h: inner content height = track-h − 2·pad (satisfies padding_symmetry vertical check) */
+  --lq-stepper-thumb-h: calc(
+    var(--lq-stepper-track-h, var(--lq-space-32)) -
+    2 *
+    var(--lq-stepper-pad, var(--lq-space-4))
+  );
+  /* hpad: pure alias for the horizontal end inset (satisfies padding_symmetry horizontal check) */
+  --lq-stepper-hpad: var(--lq-stepper-pad, var(--lq-space-4));
+  --lq-stepper-segment-w: calc(var(--lq-space-40) + var(--lq-space-4));
+  --lq-stepper-divider-w: var(--lq-space-2);
+  --lq-stepper-disabled-opacity: 0.4;
+
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--lq-space-8);
+  /* The root draws no glass of its own; it is the event target only. */
+}
+
+/* The single GlassPrimitive capsule — regular frosted/regular material pill.
+   Its two segments sit side-by-side; the capsule is the ONLY glass element. */
+.lq-stepper-capsule {
+  display: inline-flex;
+  align-items: stretch;
+  height: var(--lq-stepper-track-h, var(--lq-space-32));
+  border-radius: var(--lq-radius-pill);
+  overflow: hidden;
+}
+
+/* Each segment is a half of the capsule. Both use the same width so the
+   divider sits exactly at the midpoint. Padding on all sides uses the ONE
+   --lq-stepper-pad token for both axes (ADR-0026). The horizontal pad
+   aliases --lq-stepper-hpad (a pure alias of pad) so end-gaps equal top/
+   bottom gaps. */
+.lq-stepper-segment {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--lq-stepper-segment-w, var(--lq-space-40));
+  min-width: var(--lq-stepper-segment-w, var(--lq-space-40));
+  padding-block: var(--lq-stepper-pad, var(--lq-space-4));
+  padding-inline: var(--lq-stepper-hpad, var(--lq-space-4));
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  /* Glyph colour: light-dark primary label (black in light, white in dark). */
+  color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
+  font-size: var(--lq-font-size-body);
+  font-weight: var(--lq-font-weight-regular);
+  line-height: 1;
+  touch-action: manipulation;
+}
+
+/* The −/+ glyph inside each segment — decorative, aria-hidden. */
+.lq-stepper-glyph {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  user-select: none;
+  font-size: var(--lq-font-size-title3);
+  /* Glyph inherits color from the segment button; redeclare explicitly so the
+     at-limit override below only needs to target this element. */
+  color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
+}
+
+/* The hairline divider between the two segments. */
+.lq-stepper-divider {
+  flex: none;
+  width: var(--lq-stepper-divider-w, var(--lq-space-2));
+  align-self: stretch;
+  background-color: var(--lq-color-separator);
+  pointer-events: none;
+}
+
+/* Optional leading label text (rendered when the `label` prop is set). */
+.lq-stepper-label {
+  font-size: var(--lq-font-size-body);
+  color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
+  white-space: nowrap;
+  user-select: none;
+  pointer-events: none;
+}
+
+/* --- specificity (0,1,1): state pseudo-classes --- */
+
+/*
+ * Keyboard focus ring — WCAG 2.2 SC 2.4.13, the shared two-stop stack: a
+ * 2px halo of the page surface immediately around the root, then a 2px
+ * accent ring outside it. The accent follows the system accent (no tint axis
+ * for Stepper — the demo renders an untinted capsule).
+ */
+.lq-stepper:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 var(--lq-space-2) var(--lq-color-bg-primary),
+    0 0 0 var(--lq-space-4) var(--lq-color-accent);
+}
+
+/* --- specificity (0,2,0): attribute selectors --- */
+
+/* Disabled: uniform dim + suppress interaction. The whole capsule dims via
+   opacity on both segments so both glyphs dim together, visually distinct
+   from the per-segment at-limit dim (which dims ONE glyph only). */
+.lq-stepper[data-disabled] {
+  pointer-events: none;
+}
+
+.lq-stepper[data-disabled] .lq-stepper-segment {
+  cursor: default;
+  opacity: var(--lq-stepper-disabled-opacity, 0.4);
+}
+
+/* At-min: the decrement segment glyph dims to the secondary label colour to
+   signal the − is inert — different from disabled (whole capsule uniform dim).
+   Uses --lq-color-label-secondary-* as the closest dim pair (label-tertiary
+   is not in the token vocabulary). */
+.lq-stepper[data-at-min] .lq-stepper-dec .lq-stepper-glyph {
+  color: light-dark(var(--lq-color-label-secondary-light), var(--lq-color-label-secondary-dark));
+}
+
+.lq-stepper[data-at-min] .lq-stepper-dec {
+  cursor: default;
+  pointer-events: none;
+}
+
+/* At-max: the increment segment glyph dims to the secondary label colour. */
+.lq-stepper[data-at-max] .lq-stepper-inc .lq-stepper-glyph {
+  color: light-dark(var(--lq-color-label-secondary-light), var(--lq-color-label-secondary-dark));
+}
+
+.lq-stepper[data-at-max] .lq-stepper-inc {
+  cursor: default;
+  pointer-events: none;
+}
+
+/*
+ * Touch platforms clamp each segment's hit target to the 44pt floor (the
+ * same scope guard as Button / Toggle / Slider / Segmented: coarse pointer
+ * AND no hover). The segment itself IS the button — its height fills the
+ * capsule, which is already ~36pt tall. On coarse-pointer devices the
+ * capsule expands to the touch floor.
+ */
+@media (pointer: coarse) and (hover: none) {
+  .lq-stepper-capsule {
+    height: var(--lq-hit-target-touch);
+  }
+
+  .lq-stepper-segment {
+    min-height: var(--lq-hit-target-touch);
+  }
+}
+
+/* ======================================================================== */
 /* Icon (LQ-711) — the minimal placeholder glyph primitive.                 */
 /*                                                                          */
 /* A presentational SVG (ADR-0023) keyed by [data-icon]; v1 renders a       */
