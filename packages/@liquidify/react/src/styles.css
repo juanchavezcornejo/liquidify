@@ -2721,15 +2721,35 @@
   --lq-picker-hpad: var(--lq-picker-pad, var(--lq-space-4));
   --lq-picker-trigger-h: var(--lq-space-32);
   --lq-picker-wheel-h: calc(var(--lq-space-48) * 3);
-  /* wheel-band-h = one row = track-h */
+  /* wheel-band-h = one row = track-h (also --lq-picker-wheel-band-height alias) */
   --lq-picker-wheel-band-h: var(--lq-picker-track-h, var(--lq-space-40));
+  --lq-picker-wheel-band-height: var(--lq-picker-wheel-band-h);
   --lq-picker-indicator-alpha: 78%;
   --lq-picker-disabled-opacity: 0.4;
   /* Local icon-size token (mirrors --lq-segmented-icon-size, no shared token) */
   --lq-picker-icon-size: var(--lq-space-20);
+  /* Palette indicator fill — near-white in light, mid-grey in dark */
+  --lq-picker-palette-indicator-fill: light-dark(var(--lq-color-bg-primary), var(--lq-color-bg-tertiary));
   position: relative;
   display: inline-flex;
   flex-direction: column;
+}
+
+/* ---- navigationLink row layout ---- */
+
+.lq-picker[data-variant="navigationLink"] {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--lq-space-8);
+}
+
+/* Leading accent label for navigationLink style (matches the iOS "Choice" label) */
+.lq-picker-navlink-label {
+  color: var(--lq-color-accent);
+  font-size: var(--lq-font-size-body);
+  font-weight: var(--lq-font-weight-regular);
+  flex: 1;
 }
 
 /* ---- menu trigger button ---- */
@@ -2766,9 +2786,17 @@
   color: var(--lq-color-accent);
 }
 
+/* navigationLink trigger: value text is secondary, chevron is the affordance */
+.lq-picker-trigger--navlink .lq-picker-trigger-label {
+  color: light-dark(var(--lq-color-label-secondary-light), var(--lq-color-label-secondary-dark));
+}
+
 .lq-picker-chevron {
   color: light-dark(var(--lq-color-label-secondary-light), var(--lq-color-label-secondary-dark));
-  font-size: var(--lq-picker-icon-size, var(--lq-space-20));
+  /* Scale the double-chevron ⌃⌄ glyph to be proportional to the icon-size token */
+  font-size: calc(var(--lq-picker-icon-size, var(--lq-space-20)) * 0.75);
+  line-height: 1;
+  letter-spacing: calc(var(--lq-space-2) * -1);
 }
 
 /* ---- popover listbox ---- */

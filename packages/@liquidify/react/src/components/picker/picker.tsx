@@ -206,6 +206,7 @@ export const Picker = ({
   style = "menu",
   className,
   ref: forwardedRef,
+  label,
   "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledby,
 }: PickerProps): ReactElement => {
@@ -285,6 +286,7 @@ export const Picker = ({
       selectedValue={resolved}
       disabled={disabled}
       pickerStyle={style === "navigationLink" ? "navigationLink" : "menu"}
+      label={label}
       ariaLabel={ariaLabel}
       ariaLabelledby={ariaLabelledby}
       onSelect={handleSelect}
@@ -303,6 +305,7 @@ interface MenuImplProps {
   readonly selectedValue: string
   readonly disabled: boolean
   readonly pickerStyle: "menu" | "navigationLink"
+  readonly label?: ReactNode
   readonly ariaLabel?: string
   readonly ariaLabelledby?: string
   readonly onSelect: (value: string) => void
@@ -315,6 +318,7 @@ function PickerMenuImpl({
   selectedValue,
   disabled,
   pickerStyle,
+  label,
   ariaLabel,
   ariaLabelledby,
   onSelect,
@@ -330,17 +334,24 @@ function PickerMenuImpl({
   }
 
   const selectedLabel = items.find((it) => it.value === selectedValue)?.label ?? selectedValue
+  const isNavLink = pickerStyle === "navigationLink"
 
   return (
     <div
       ref={setRef}
       data-testid="picker-root"
-      data-variant={pickerStyle === "navigationLink" ? "navigationLink" : "menu"}
+      data-variant={isNavLink ? "navigationLink" : "menu"}
       data-state={isOpen ? "open" : "idle"}
       data-disabled={disabled || undefined}
       aria-disabled={disabled || undefined}
       className={["lq-picker", className].filter(Boolean).join(" ")}
     >
+      {/* navigationLink style: leading accent label + trailing value+chevron */}
+      {isNavLink && (
+        <span className="lq-picker-navlink-label" aria-hidden="true">
+          {label}
+        </span>
+      )}
       <Popover open={isOpen} onOpenChange={disabled ? undefined : setIsOpen}>
         <Popover.Trigger
           aria-haspopup="listbox"
@@ -348,12 +359,12 @@ function PickerMenuImpl({
           aria-labelledby={ariaLabelledby}
           disabled={disabled}
           data-value={selectedValue}
-          className="lq-picker-trigger"
+          className={["lq-picker-trigger", isNavLink ? "lq-picker-trigger--navlink" : ""].filter(Boolean).join(" ")}
           tabIndex={disabled ? -1 : 0}
         >
           <span className="lq-picker-trigger-label">{selectedLabel}</span>
           <span className="lq-picker-chevron" aria-hidden="true">
-            ›
+            ⌃⌄
           </span>
         </Popover.Trigger>
         <Popover.Content
@@ -508,7 +519,7 @@ function PickerInlineImpl({
       <GlassPrimitive
         ref={pillRef}
         as="span"
-        material="clear"
+        material="frosted"
         perf="high"
         shape="pill"
         className="lq-picker-indicator"
@@ -662,7 +673,7 @@ function PickerPaletteImpl({
       <GlassPrimitive
         ref={pillRef}
         as="span"
-        material="clear"
+        material="frosted"
         perf="high"
         shape="pill"
         className="lq-picker-palette-indicator"
@@ -766,7 +777,7 @@ function PickerWheelImpl({
       }}
     >
       {/* Glass center band — the selection indicator */}
-      <GlassPrimitive as="div" material="clear" perf="high" className="lq-picker-wheel-band" aria-hidden="true" />
+      <GlassPrimitive as="div" material="frosted" perf="high" className="lq-picker-wheel-band" aria-hidden="true" />
       {/* Accessible listbox options (roving tabindex) */}
       {items.map((item, i) => (
         <div
