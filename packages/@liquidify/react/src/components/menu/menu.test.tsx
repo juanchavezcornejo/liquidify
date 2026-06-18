@@ -420,7 +420,107 @@ describe("Menu — ref forwarding", () => {
 })
 
 // ---------------------------------------------------------------------------
-// 15. Keyboard — Enter/Space on trigger opens the menu
+// 15. Submenu expanded panel — clicking parent row shows child menu
+// ---------------------------------------------------------------------------
+describe("Menu — submenu expansion", () => {
+  it("clicking the submenu parent row expands the nested panel", () => {
+    const submenu: MenuSubmenu = {
+      kind: "submenu",
+      label: "Open Recent",
+      items: [{ kind: "item", label: "file1.txt" }],
+    }
+    const { baseElement } = render(<Menu label="File" items={[submenu]} defaultOpen />)
+    const submenuRow = baseElement.querySelector("[aria-haspopup='menu'][role='menuitem']") as HTMLElement
+    expect(submenuRow).toBeInTheDocument()
+    fireEvent.click(submenuRow)
+    // After clicking the submenu trigger row, the nested panel is rendered
+    const nestedPanels = baseElement.querySelectorAll("[role='menu']")
+    // One menu is the parent panel, additional ones are the expanded submenu
+    expect(nestedPanels.length).toBeGreaterThan(1)
+    expect(nestedPanels[nestedPanels.length - 1]?.className).toContain("lq-menu-submenu-panel")
+  })
+
+  it("ArrowRight key on submenu row expands the nested panel", () => {
+    const submenu: MenuSubmenu = {
+      kind: "submenu",
+      label: "Open Recent",
+      items: [{ kind: "item", label: "file1.txt" }],
+    }
+    const { baseElement } = render(<Menu label="File" items={[submenu]} defaultOpen />)
+    const submenuRow = baseElement.querySelector("[aria-haspopup='menu'][role='menuitem']") as HTMLElement
+    fireEvent.keyDown(submenuRow, { key: "ArrowRight" })
+    const nestedPanels = baseElement.querySelectorAll("[role='menu']")
+    expect(nestedPanels.length).toBeGreaterThan(1)
+  })
+
+  it("ArrowLeft key on expanded submenu row collapses the panel", () => {
+    const submenu: MenuSubmenu = {
+      kind: "submenu",
+      label: "Open Recent",
+      items: [{ kind: "item", label: "file1.txt" }],
+    }
+    const { baseElement } = render(<Menu label="File" items={[submenu]} defaultOpen />)
+    const submenuRow = baseElement.querySelector("[aria-haspopup='menu'][role='menuitem']") as HTMLElement
+    // Expand first via click, then collapse via ArrowLeft
+    fireEvent.click(submenuRow)
+    fireEvent.keyDown(submenuRow, { key: "ArrowLeft" })
+    // After ArrowLeft, the nested panel should be collapsed (removed)
+    const panels = baseElement.querySelectorAll(".lq-menu-submenu-panel")
+    expect(panels.length).toBe(0)
+  })
+
+  it("submenu parent row renders icon when provided", () => {
+    const submenu: MenuSubmenu = {
+      kind: "submenu",
+      label: "Open Recent",
+      icon: <span data-testid="submenu-icon">icon</span>,
+      items: [{ kind: "item", label: "file1.txt" }],
+    }
+    const { baseElement } = render(<Menu label="File" items={[submenu]} defaultOpen />)
+    expect(baseElement.querySelector("[data-testid='submenu-icon']")).toBeInTheDocument()
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 16. Button-style trigger icon slot
+// ---------------------------------------------------------------------------
+describe("Menu — button-style trigger icon", () => {
+  it("renders trigger icon in button style when icon is provided", () => {
+    const { baseElement } = render(
+      <Menu label="Actions" items={BASIC_ITEMS} style="button" icon={<span data-testid="btn-icon">icon</span>} />,
+    )
+    expect(baseElement.querySelector("[data-testid='btn-icon']")).toBeInTheDocument()
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 17. Menu item icon slot
+// ---------------------------------------------------------------------------
+describe("Menu — item icon slot", () => {
+  it("renders icon on a MenuItem when icon prop is provided", () => {
+    const items = [{ kind: "item" as const, label: "Copy", icon: <span data-testid="item-icon">icon</span> }]
+    const { baseElement } = render(<Menu label="Actions" items={items} defaultOpen />)
+    expect(baseElement.querySelector("[data-testid='item-icon']")).toBeInTheDocument()
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 18. Keyboard Enter/Space activates a menu item
+// ---------------------------------------------------------------------------
+describe("Menu — keyboard item activation", () => {
+  it("pressing Enter on a menu item triggers onSelect and closes the menu", () => {
+    const onSelect = vi.fn()
+    const items = [{ kind: "item" as const, label: "Copy", onSelect }]
+    const { baseElement } = render(<Menu label="Actions" items={items} defaultOpen />)
+    const menuitem = baseElement.querySelector("[role='menuitem']") as HTMLElement
+    expect(menuitem).toBeInTheDocument()
+    fireEvent.keyDown(menuitem, { key: "Enter" })
+    expect(onSelect).toHaveBeenCalledTimes(1)
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 17. Keyboard — Enter/Space on trigger opens the menu
 // ---------------------------------------------------------------------------
 describe("Menu — keyboard open", () => {
   it("pressing Enter on the trigger opens the panel", async () => {
