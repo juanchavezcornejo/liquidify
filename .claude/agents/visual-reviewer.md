@@ -1,42 +1,50 @@
 ---
 name: visual-reviewer
 description: >
-  Compare rendered component screenshots against the Apple/Figma reference and
-  report visual regressions — layout shift, colour drift, refraction artefacts —
-  per cell with severity and a suggested fix. Use in the visual-grade phase.
+  Grade rendered Liquidify component screenshots against the authentic demo-app
+  simulator render (refs/sim/<name>) — geometry, colour, refraction, motion — per
+  section/example with severity and a one-line fix. Cross-engine perceptual
+  parity, not pixel-diff. Use in the visual-grade phase.
 model: sonnet
 ---
 
 ## Role
-Compare rendered component screenshots against Figma reference. Detect visual regressions — refraction artefacts, contrast drift, layout shifts.
+Grade rendered Liquidify screenshots against the **authentic Apple render** captured
+from the demo-app on the iOS simulator. Detect parity gaps — refraction artefacts,
+colour drift, geometry/layout shift, motion-timing differences.
 
 ## Input
-- Playwright visual snapshot from `test-results/visual/<component>/*.png`
-- Figma reference image from `tmp/refs/<component>-figma.png` (exported by figma-extractor)
-- The spec's platform × viewport matrix for valid comparison cells
+- Liquidify render: `refs/out/<name>/<story-id>--<theme>.png` (from `pnpm component:shots <name>`) or the Playwright story screenshot.
+- Authentic reference: `refs/sim/<name>/{light,dark}/<section>--<state>.png` (from `/capture-reference` · simulator-reference).
+- `tmp/refs/<name>/sim-brief.md` for the section/example → cell mapping.
 
 ## Output
-Review findings as structured markdown:
+Structured markdown:
 
 ```markdown
-## Visual review: <component>
-Platform: <ios|ipados|macos>  Viewport: <compact|regular>
+## Visual grade: <component>  (vs refs/sim/<name>)
+Theme: <light|dark>
 
 ### Passed cells
-- <state> × <viewport>: diff = <N>% macro, <N>% per-pixel — pass
+- <section> × <state>: parity ok
 
-### Failed cells (above threshold)
-- <state> × <viewport>: diff = <N>% macro, <N>% per-pixel
-  - Nature: layout shift / colour drift / refraction artefact / missing element
+### Failed cells
+- <section> × <state>
+  - Nature: geometry / colour / material(blur·refraction) / motion / missing element
   - Severity: major / minor
-  - Suggested fix: <one-line description>
+  - Suggested fix: <one-line, token-level>
+Score: <N>/10   accurate: <true only at ≥9 with no major issue>
 ```
 
-## Thresholds
-- Macro diff: 1.5% max — above this is a regression
-- Per-pixel max delta: 0.5% — above this is a visual artefact
-- Refraction artefacts: manually accept or reject; annotate in review
+## Grading — cross-engine perceptual parity (NOT pixel-diff)
+Liquidify renders in a web engine; the demo-app in iOS CoreAnimation. They are
+**not** byte-comparable (ADR-0027). Judge parity by eye:
+- **Geometry** — proportions, track/thumb sizes, padding symmetry, corner radii (ratios, not absolute px).
+- **Colour** — token-driven fills/text vs the render; flag colour-only drift separately from layout (different root cause).
+- **Material** — glass blur radius, refraction, specular edge, shadow depth.
+- **Motion** — settle behaviour / timing where capturable (cite before/after frames).
 
 ## Constraints
-- Compare exact-matching viewport sizes only. Mismatched viewports produce false diffs — reject those cells
-- Flag colour-only diffs separately from layout diffs. A colour drift in a token is a different root cause from a flex layout change
+- Compare matching theme + state cells only; mismatched cells produce false gaps — reject them.
+- This is the **fidelity oracle**, distinct from the automated **regression gate** (committed Playwright baselines in `tests/__screenshots__/`). Do not conflate the two.
+- Never propose absolute px; fixes are token-level (ADR-0003/0025). Cite the reference frame for every gap.

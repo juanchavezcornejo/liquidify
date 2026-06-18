@@ -15,14 +15,16 @@ before implement; unit tests must be green before visual-grade.
 
 | Phase | Agent | In → Out | Exit gate |
 | --- | --- | --- | --- |
-| understand | component-researcher | HIG/SwiftUI/ARIA → `understand.md` (+ SwiftUI→React API map) | brief cites every claim |
-| view-video | video-analyst | `refs/video/<name>/.frames` → `behavior.md` | timings frame-cited |
-| plan-spec | spec-writer | brief → `spec.md` (+ `spec.lock`) | `spec_validate` green, spec tracked |
+| capture-reference | simulator-reference | live demo-app sim + `<Name>Demo.swift` → `sim-brief.md` + `refs/sim/<name>/` | sections verbatim, frames cited |
+| understand | component-researcher | sim frames + Swift source + HIG/ARIA → `understand.md` (+ SwiftUI→React API map) | brief cites every claim |
+| plan-spec | spec-writer | briefs → `spec.md` (+ `spec.lock`) | `spec_validate` green, spec tracked |
 | implement | implementer | spec + failing tests → `<name>.tsx` + stories | unit tests green, 100% react lines |
-| visual-grade | visual-reviewer | render vs `refs/screens/<name>` → polish | pixel-graded vs reference |
+| visual-grade | visual-reviewer | render vs `refs/sim/<name>` → polish | parity-graded vs authentic render |
 | verify | (gates) | the tree → pre-push | all checkers green, baselines committed |
 
-The flow is wrapped as the `component-build` Workflow
+The authentic reference is the live demo-app (**read-only**) on the iOS-26
+simulator — real Apple Liquid Glass via the OS-native `.glass` (ADR-0027,
+`scripts/sim/`). The flow is wrapped as the `component-build` Workflow
 (`scripts/workflows/component-build.js`): one deterministic, resumable run with
 an internal visual-grade loop, instead of hand-launched per-phase agents.
 
@@ -34,9 +36,10 @@ an internal visual-grade loop, instead of hand-launched per-phase agents.
   previously shipped one — Toggle today, never legacy Button (§06, ADR-0023).
   Drift stays near zero.
 - **Reference-driven visual grading.** The highest-quality lever: render a
-  matrix (`pnpm component:shots <name>`), grade pixel-measured against the
-  owner's Apple screenshots (`refs/screens/<name>`), iterate. Every component
-  reached ~9/10 this way.
+  matrix (`pnpm component:shots <name>`), grade perceptual parity against the
+  authentic sim render (`refs/sim/<name>`, auto-captured light+dark on a diagonal
+  background), iterate. Cross-engine, so it is judged not pixel-diffed (ADR-0027).
+  Every component reached ~9/10 this way.
 - **Deterministic enforcement over review.** The checkers (§15) make
   "is it compliant?" a green/red question a reviewer would miss.
 - **TDD commit ordering.** Failing test + stub in one commit, impl next —
@@ -57,4 +60,5 @@ an internal visual-grade loop, instead of hand-launched per-phase agents.
 ### Cross-references
 §06 API design · §08 the `.claude` directory · §09 model routing · §10 pipeline
 · §11 spec · §12 testing · §15 hooks. ADRs: 0023 control hierarchy, 0024
-restricted colours, 0025 absolute units, 0026 equal padding.
+restricted colours, 0025 absolute units, 0026 equal padding, 0027 simulator
+reference.

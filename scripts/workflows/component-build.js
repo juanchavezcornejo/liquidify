@@ -102,20 +102,24 @@ const VERIFY_RESULT = {
 // Phase 1 — Understand (parallel, read-only). Both briefs land before spec.
 // ---------------------------------------------------------------------------
 phase('Understand')
-const briefs = await parallel([
-  () => agent(
-    `${PREAMBLE}\n\nStudy the SwiftUI/UIKit control and Apple HIG for "${NAME}"; WebFetch
-developer.apple.com/documentation/swiftui/${NAME} and emit the SwiftUI→React API map.
-Write tmp/refs/${NAME}/understand.md (read-only on source).`,
-    { agentType: 'component-researcher', phase: 'Understand', label: `understand:${NAME}`, schema: BRIEF },
-  ),
-  () => agent(
-    `${PREAMBLE}\n\nRead refs/video/${NAME}/.frames and write a frame-cited behaviour brief
-to tmp/refs/${NAME}/behavior.md (timeline, per-transition durations, motion). Read-only.
-If no frames exist, report written:false with a note.`,
-    { agentType: 'video-analyst', phase: 'Understand', label: `view-video:${NAME}`, schema: BRIEF },
-  ),
-])
+// Capture first (the researcher consumes the sim reference), then synthesise.
+const capture = await agent(
+  `${PREAMBLE}\n\nCapture the authentic reference for "${NAME}" from the demo-app on the
+simulator (READ-ONLY on demo-app — ADR-0027). Verify access (\`node scripts/sim/smoke.mjs
+--no-build\`), then via \`scripts/sim/drive.mjs\` run the light+dark passes on a diagonal
+background: set theme, navigate, screenshot each section/example into refs/sim/${NAME}/, and
+read the demo-app Swift source for the naming surface. Write tmp/refs/${NAME}/sim-brief.md
+(verbatim sections/examples, naming, frame-cited render+motion, proposed STORY_SECTION_VOCAB
+sections). On a failed tap, stop and report for human hand-off.`,
+  { agentType: 'simulator-reference', phase: 'Understand', label: `capture:${NAME}`, schema: BRIEF },
+)
+const understand = await agent(
+  `${PREAMBLE}\n\nUsing refs/sim/${NAME}/ (primary render truth) + tmp/refs/${NAME}/sim-brief.md +
+the demo-app Swift source + the doc-fetcher bundle, synthesise tmp/refs/${NAME}/understand.md
+with the SwiftUI→React API map. HIG is the design-intent authority (ADR-0005/0027). Read-only on source.`,
+  { agentType: 'component-researcher', phase: 'Understand', label: `understand:${NAME}`, schema: BRIEF },
+)
+const briefs = [capture, understand]
 log(`understand: ${briefs.filter((b) => b?.written).length}/2 briefs written`)
 
 // ---------------------------------------------------------------------------
@@ -123,7 +127,7 @@ log(`understand: ${briefs.filter((b) => b?.written).length}/2 briefs written`)
 // ---------------------------------------------------------------------------
 phase('Plan-spec')
 const spec = await agent(
-  `${PREAMBLE}\n\nUsing tmp/refs/${NAME}/understand.md (+ behavior.md if present), author
+  `${PREAMBLE}\n\nUsing tmp/refs/${NAME}/understand.md + tmp/refs/${NAME}/sim-brief.md, author
 ${DIR}/spec.md — the EXACT 11 sections spec_validate enforces, with the
 \`### SwiftUI → React prop map\` H3 under Variants (load the \`spec-authoring\` skill). Then
 run \`python3 scripts/check.py --stage pre-commit --paths ${DIR}/spec.md\` until spec_validate
@@ -166,9 +170,10 @@ let grade = null
 for (let round = 1; round <= MAX_VISUAL_ROUNDS; round++) {
   grade = await agent(
     `${PREAMBLE}\n\nRound ${round}/${MAX_VISUAL_ROUNDS}. Render the matrix with
-\`pnpm component:shots ${NAME}\` (writes refs/out/${NAME}/), then grade each cell pixel-measured
-against refs/screens/${NAME}/ (Apple ground truth). Score 0–10. Set accurate:true only at ≥9
-with no major issue. List remaining issues with a one-line fix each.`,
+\`pnpm component:shots ${NAME}\` (writes refs/out/${NAME}/), then grade each cell against
+refs/sim/${NAME}/ (the authentic Apple render) as cross-engine PERCEPTUAL PARITY, not a
+pixel-diff (ADR-0027). Score 0–10. Set accurate:true only at ≥9 with no major issue. List
+remaining issues with a one-line token-level fix each.`,
     { agentType: 'visual-reviewer', phase: 'Visual-grade', label: `grade:${NAME}:r${round}`, schema: GRADE },
   )
   log(`visual-grade round ${round}: score ${grade?.score ?? '?'}/10, ${grade?.issues?.length ?? 0} issue(s)`)
