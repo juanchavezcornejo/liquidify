@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react"
+import { Icon } from "../../icon"
 import { Caption, Row, Stack, StorySection } from "../../story-kit"
 import { Segmented, type SegmentedItem } from "./segmented"
 
@@ -23,33 +24,22 @@ const ABC: SegmentedItem[] = [
   { value: "b", label: "B" },
   { value: "c", label: "C" },
 ]
-// Icon-only segments — abstract glyphs (list · grid · rows) keep v1 text-free
-// without pulling an icon dependency; each carries an accessible name via the
-// item label so the radio name still reads.
+// Icon-only segments — rendered via the named-glyph Icon registry (LQ-710)
+// so glyph shapes match the iOS sim reference (refs/sim/segmented/light/icons--default.png).
+// Each item carries an accessible name via aria-label on the Icon so the
+// radio segment announces correctly without visible text.
 const ICONS: SegmentedItem[] = [
   {
     value: "list",
-    label: (
-      <span role="img" aria-label="List">
-        ≡
-      </span>
-    ),
+    label: <Icon name="list-bullet" aria-label="List" aria-hidden={undefined} />,
   },
   {
     value: "grid",
-    label: (
-      <span role="img" aria-label="Grid">
-        ▦
-      </span>
-    ),
+    label: <Icon name="square-grid-2x2" aria-label="Grid" aria-hidden={undefined} />,
   },
   {
     value: "rows",
-    label: (
-      <span role="img" aria-label="Rows">
-        ☰
-      </span>
-    ),
+    label: <Icon name="rectangle-grid-1x2" aria-label="Rows" aria-hidden={undefined} />,
   },
 ]
 
@@ -106,8 +96,7 @@ export const Default: Story = {
 
       <StorySection title="Styles">
         <Stack gap="var(--lq-space-8)">
-          <Caption>Text segments vs icon-only segments — same equal-width geometry.</Caption>
-          <Segmented aria-label="Text segments" items={COUNT_3} defaultValue="week" />
+          <Caption>Icon-only segments — SF-Symbol-shaped glyphs via the named-glyph registry.</Caption>
           <Segmented aria-label="Icon segments" items={ICONS} />
         </Stack>
       </StorySection>

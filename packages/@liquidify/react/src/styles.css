@@ -1064,7 +1064,7 @@
    * matching the reference. [data-size] scales only `track-h`, never the pad,
    * so larger boxes keep the same tight even ring rather than a roomier one.
    */
-  --lq-segmented-pad: var(--lq-space-2);
+  --lq-segmented-pad: var(--lq-space-4);
 
   /*
    * Label font-size — a SINGLE CONSTANT token NOT keyed by [data-size] (the
@@ -1080,8 +1080,10 @@
    * through the track in the reference). color-mix toward `transparent` at
    * --lq-segmented-track-alpha — well below the previous near-opaque fill. The
    * neutral dark base is the systemGray sibling that matches each scheme's rail.
+   * Track alpha is held lower than the indicator alpha to create a clear material
+   * hierarchy (track = flat frosted, indicator = raised glassy per the reference).
    */
-  --lq-segmented-track-alpha: 55%;
+  --lq-segmented-track-alpha: 40%;
 
   /*
    * Indicator translucency (owner change) — the selected pill is a LIGHTER
@@ -1250,19 +1252,20 @@
    lifts so the glass magnifier refraction shows through mid-glide.
    Light mode: near-opaque white (--lq-color-bg-primary at full alpha) so the
    capsule pops sharply from the mid-grey track — matching the reference's white
-   capsule. Dark mode: a lighter mid-grey (system-gray-3) so the indicator is
-   clearly lighter than the near-black track, matching the reference.
-   --lq-shadow-level2 lifts the capsule visually off the track (raised drop
-   shadow). Always neutral — never tinted. */
+   capsule. Dark mode: a lighter mid-grey (system-gray-2) so the indicator is
+   distinctly lighter than the near-black track, matching the reference's pop.
+   --lq-shadow-glass-edge adds the near-white specular top-edge rim (the raised
+   glass highlight that lifts the capsule from the track surface) plus
+   --lq-shadow-level2 for the ambient drop shadow. Always neutral — never tinted. */
 .lq-segmented-coat {
   position: absolute;
   inset: 0;
   border-radius: var(--lq-segmented-indicator-radius, var(--lq-radius-pill));
   background-color: light-dark(
     var(--lq-color-bg-primary),
-    var(--lq-color-system-gray-3-default-dark, var(--lq-color-action-secondary))
+    var(--lq-color-system-gray-2-default-dark, var(--lq-color-action-secondary))
   );
-  box-shadow: var(--lq-shadow-level2);
+  box-shadow: var(--lq-shadow-glass-edge), var(--lq-shadow-level2);
   opacity: calc(1 - var(--lq-lens-progress, 0));
   pointer-events: none;
 }

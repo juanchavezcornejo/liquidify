@@ -88,6 +88,48 @@ const ICON_GLYPHS = {
       <path className="lq-icon-wave" strokeWidth="1.5" strokeLinecap="round" d="M18 5a8 8 0 0 1 0 14" />
     </>
   ),
+  /**
+   * list-bullet — a three-row bullet list.
+   * Self-drawn: three bullet dots (circles) + three horizontal bars.
+   * Matches the visual weight of the SF Symbol `list.bullet`.
+   */
+  "list-bullet": (
+    <>
+      {/* Top row: bullet + bar */}
+      <circle className="lq-icon-glyph" cx="4.5" cy="6" r="1.5" />
+      <rect className="lq-icon-glyph" x="8" y="5" width="12" height="2" rx="1" />
+      {/* Middle row */}
+      <circle className="lq-icon-glyph" cx="4.5" cy="12" r="1.5" />
+      <rect className="lq-icon-glyph" x="8" y="11" width="12" height="2" rx="1" />
+      {/* Bottom row */}
+      <circle className="lq-icon-glyph" cx="4.5" cy="18" r="1.5" />
+      <rect className="lq-icon-glyph" x="8" y="17" width="12" height="2" rx="1" />
+    </>
+  ),
+  /**
+   * square-grid-2x2 — a 2×2 grid of rounded squares.
+   * Self-drawn: four evenly-spaced squares with a shared 2px gap.
+   * Matches the visual weight of the SF Symbol `square.grid.2x2`.
+   */
+  "square-grid-2x2": (
+    <>
+      <rect className="lq-icon-glyph" x="3" y="3" width="8" height="8" rx="1.5" />
+      <rect className="lq-icon-glyph" x="13" y="3" width="8" height="8" rx="1.5" />
+      <rect className="lq-icon-glyph" x="3" y="13" width="8" height="8" rx="1.5" />
+      <rect className="lq-icon-glyph" x="13" y="13" width="8" height="8" rx="1.5" />
+    </>
+  ),
+  /**
+   * rectangle-grid-1x2 — two stacked full-width rectangles.
+   * Self-drawn: two horizontal bars representing a single-column, two-row layout.
+   * Matches the visual weight of the SF Symbol `rectangle.grid.1x2`.
+   */
+  "rectangle-grid-1x2": (
+    <>
+      <rect className="lq-icon-glyph" x="3" y="4" width="18" height="7" rx="1.5" />
+      <rect className="lq-icon-glyph" x="3" y="13" width="18" height="7" rx="1.5" />
+    </>
+  ),
 } satisfies Record<string, ReactNode>
 
 /**
