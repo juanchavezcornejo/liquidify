@@ -2610,3 +2610,77 @@
     transition: none;
   }
 }
+
+/* ======================================================================== */
+/* Popover (shared overlay primitive) — the glass panel, scrim, and trigger. */
+/*                                                                           */
+/* The primitive owns three CSS classes:                                     */
+/*   .lq-popover-trigger  — the closed trigger button (no glass; the trigger */
+/*                          chrome belongs to the consumer component).        */
+/*   .lq-popover-scrim    — full-screen transparent dismiss layer behind the */
+/*                          panel; pointer-down fires dismiss.               */
+/*   .lq-popover-content  — the portalled floating glass panel. Glass renders */
+/*                          on the PANEL only — never on the trigger or scrim */
+/*                          (mirrors Toggle's "glass on the moving element"). */
+/*                                                                           */
+/* The panel is a rounded-rect glass card with a large corner radius and a  */
+/* drop shadow matching the iOS popover elevation                            */
+/* (sim: refs/sim/menu/light/basic--open.png — frosted glass card, soft      */
+/* drop shadow, top specular highlight). Geometry via --lq-* tokens only     */
+/* (ADR-0003/0025).                                                          */
+/* ======================================================================== */
+
+/* --- specificity (0,1,0): base --- */
+
+.lq-popover-trigger {
+  /* The trigger has no glass surface of its own; it is a borderless tinted-
+     text label. The consumer component applies its own chrome (e.g. a Button
+     variant). This class only resets browser-default button styling so the
+     primitive can be wrapped cleanly without chrome conflicts. */
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.lq-popover-scrim {
+  /* Full-screen transparent dismiss layer behind the panel. Intercepts
+     pointer-down to close the popover; aria-hidden so it is invisible to
+     assistive technology (the dismiss a11y node is on the trigger, which
+     becomes re-focusable on close). */
+  position: fixed;
+  inset: 0;
+  z-index: var(--lq-z-overlay);
+  background-color: transparent;
+}
+
+.lq-popover-content {
+  /* The floating glass panel: portalled, stacked above the scrim. The panel
+     is a rounded-rect glass card (not a pill — the sim reads as a large
+     corner-radius rect: refs/sim/menu/light/basic--open.png). */
+  position: fixed;
+  z-index: calc(var(--lq-z-overlay) + 1);
+  /* Corner radius — iOS menu/popover uses a prominent rounded-rect, mapped to
+     the largest non-pill radius token (--lq-radius-14 ≈ 14pt). */
+  border-radius: var(--lq-radius-14);
+  /* Panel padding — one token both axes (no padding_symmetry constraint here;
+     the panel has no thumb/indicator, so the ADR-0026 two-axis pad rule does
+     not apply). Use the shared space-12 gap for a comfortable list-row density
+     matching the iOS settings-row reference. */
+  padding: var(--lq-space-12);
+  /* Drop shadow — the panel sits above the scrim; use the modal/popover
+     elevation shadow (ambient-3: larger blur, slightly more opacity). */
+  box-shadow: var(--lq-shadow-ambient-3);
+  /* The glass surface (fill, blur, specular rim) is applied by the engine via
+     .lq-glass; this rule only sets geometry and stacking so the primitive works
+     even before the engine CSS is loaded. */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lq-popover-content {
+    /* Collapse any transition on the panel (scale/fade-in from anchor) to an
+       instant show/hide. The engine may apply transitions; override them here
+       for the reduced-motion case (ADR-0005). */
+    transition: none;
+    animation: none;
+  }
+}
