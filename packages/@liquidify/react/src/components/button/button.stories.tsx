@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react"
-import { StorySection } from "../../story-kit"
+import { LIQUID_COLORS } from "../../liquid-component-props"
+import { Grid, Row, SectionCard, Stack, StorySection } from "../../story-kit"
 import { Button } from "./button"
 
 const meta = {
@@ -9,7 +10,7 @@ const meta = {
   argTypes: {
     variant: {
       control: "select",
-      options: ["primary", "secondary", "tinted", "destructive", "plain"],
+      options: ["primary", "secondary", "tinted", "destructive", "plain", "glass", "glassProminent"],
     },
     size: { control: "select", options: ["small", "regular", "large"] },
     disabled: { control: "boolean" },
@@ -23,34 +24,96 @@ type Story = StoryObj<typeof meta>
 
 export const Default: Story = {
   render: (args) => (
-    // No wrapper styling: the story renders the Button 1:1 with the engine, so
-    // the label inherits --lq-font-family-sans (not a story-local system font),
-    // and layout comes only from the sanctioned StorySection primitive.
-    <>
+    // No wrapper styling: the page renders Buttons 1:1 with the engine; layout
+    // and prose come only from the sanctioned story-kit primitives (ADR-0020).
+    // SectionCard provides the glass-card background so refraction variants
+    // (glass/bordered) refract actual content rather than a checkerboard.
+    <Stack>
+      <SectionCard>
+        <StorySection title="Styles">
+          {(["primary", "secondary", "tinted", "destructive", "plain", "glass", "glassProminent"] as const).map(
+            (variant) => (
+              <Button key={variant} {...args} variant={variant}>
+                {variant === "glassProminent" ? "GlassProm" : variant.charAt(0).toUpperCase() + variant.slice(1)}
+              </Button>
+            ),
+          )}
+        </StorySection>
+      </SectionCard>
+
+      <SectionCard>
+        <StorySection title="Sizes">
+          {/* Use glass/bordered style for Sizes so the section mirrors the iOS
+              demo Sizes section which renders bordered (frosted-glass) capsules
+              for each size. Ref: light/states-tint--lower.png Sizes column. */}
+          {(["small", "regular", "large"] as const).map((size) => (
+            <Button key={size} {...args} variant="glass" size={size}>
+              {size.charAt(0).toUpperCase() + size.slice(1)}
+            </Button>
+          ))}
+        </StorySection>
+      </SectionCard>
+
+      <SectionCard>
+        <StorySection title="Roles">
+          {/* Default, Delete (destructive), Cancel (plain/bordered) — mirrors
+              the iOS Roles section. Ref: light/states-tint--lower.png, dark/roles-states--mid.png. */}
+          <Row>
+            <Button {...args} variant="glass">
+              Default
+            </Button>
+            <Button {...args} variant="destructive">
+              Delete
+            </Button>
+            <Button {...args} variant="plain">
+              Cancel
+            </Button>
+          </Row>
+        </StorySection>
+      </SectionCard>
+
+      <SectionCard>
+        <StorySection title="States & Content">
+          {/* Enabled (vivid blue), Disabled (dimmed), Icon (star glyph + text).
+              Ref: dark/tint--bottom.png States & content. */}
+          <Button {...args} variant="primary">
+            Enabled
+          </Button>
+          <Button {...args} variant="primary" disabled>
+            Disabled
+          </Button>
+          <Button {...args} variant="primary" loading>
+            Loading
+          </Button>
+          <Button {...args} variant="primary">
+            {/* Leading star glyph via Unicode to simulate Label(_, systemImage: "star.fill") */}★ Icon
+          </Button>
+        </StorySection>
+      </SectionCard>
+
+      <SectionCard>
+        <StorySection title="Tint palette">
+          {/* 13 system tints applied to the glassProminent (solid-tint) variant in a grid.
+              Ref: light/tint--bottom.png, dark/tint--bottom.png Tint palette section. */}
+          <Grid cols={4} gap="var(--lq-space-12)">
+            {LIQUID_COLORS.map((tint) => (
+              <Button key={tint} variant="glassProminent" tint={tint}>
+                {tint.charAt(0).toUpperCase() + tint.slice(1)}
+              </Button>
+            ))}
+          </Grid>
+        </StorySection>
+      </SectionCard>
+    </Stack>
+  ),
+}
+
+export const AllControls: Story = {
+  render: (args) => (
+    <SectionCard>
       <StorySection title="Styles">
-        {(["primary", "secondary", "tinted", "destructive", "plain"] as const).map((variant) => (
-          <Button key={variant} {...args} variant={variant}>
-            {variant.charAt(0).toUpperCase() + variant.slice(1)}
-          </Button>
-        ))}
+        <Button {...args} />
       </StorySection>
-
-      <StorySection title="Sizes">
-        {(["small", "regular", "large"] as const).map((size) => (
-          <Button key={size} {...args} size={size}>
-            {size.charAt(0).toUpperCase() + size.slice(1)}
-          </Button>
-        ))}
-      </StorySection>
-
-      <StorySection title="States & Content">
-        <Button {...args} disabled>
-          Disabled
-        </Button>
-        <Button {...args} loading>
-          Loading
-        </Button>
-      </StorySection>
-    </>
+    </SectionCard>
   ),
 }

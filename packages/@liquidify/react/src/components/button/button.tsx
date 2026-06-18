@@ -25,7 +25,7 @@ import "../../styles.css"
 export type { LiquidColor, SizedControlProps, TintableControlProps } from "../../liquid-component-props"
 
 /** All supported button variants. */
-export type ButtonVariant = "primary" | "secondary" | "tinted" | "destructive" | "plain"
+export type ButtonVariant = "primary" | "secondary" | "tinted" | "destructive" | "plain" | "glass" | "glassProminent"
 
 /** The subset of the canonical size scale Button implements (ADR-0018). */
 export type ButtonSize = "small" | "regular" | "large"
@@ -64,6 +64,14 @@ export interface ButtonProps extends SizedControlProps, TintableControlProps {
   /**
    * Visual variant of the button surface. Controls which `--lq-color-action-*`
    * tokens are applied via the `data-variant` attribute selector in CSS.
+   *
+   * - `primary` — solid systemBlue fill, white label (the SwiftUI `.borderedProminent` analogue).
+   * - `secondary` — frosted-glass capsule, default label color (`.bordered`).
+   * - `tinted` — accent-flooded frosted capsule with tinted label.
+   * - `destructive` — solid systemRed fill, white label.
+   * - `plain` — text-only, no capsule chrome; label is the accent color.
+   * - `glass` — live Liquid-Glass capsule refracting the backdrop, label-colored text.
+   * - `glassProminent` — solid tint fill with Liquid-Glass specular edge.
    *
    * @defaultValue `"primary"`
    */

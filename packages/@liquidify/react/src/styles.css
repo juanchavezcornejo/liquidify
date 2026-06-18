@@ -27,7 +27,12 @@
   justify-content: center;
   gap: var(--lq-space-8);
   border: none;
-  border-radius: var(--lq-radius-10);
+  /*
+   * Capsule geometry — fully pill-shaped per Apple HIG (corner-radius = half
+   * height). Every chromed button style is a full pill: ref light/styles--top.png
+   * and light/states-tint--lower.png Sizes section (LQ-710 polish).
+   */
+  border-radius: var(--lq-radius-pill);
   font-weight: var(--lq-font-weight-semibold);
   cursor: pointer;
   transition:
@@ -138,7 +143,6 @@
 .lq-button[data-size="large"] {
   min-height: var(--lq-space-48);
   padding-inline: var(--lq-space-20);
-  border-radius: var(--lq-radius-14);
   font-size: var(--lq-font-size-title3);
   line-height: var(--lq-line-height-title3);
 }
@@ -183,6 +187,42 @@
 }
 
 /*
+ * plain variant suppresses the hover elevation cue — it is text-only (no
+ * capsule chrome), so the box-shadow lift would look like a ghost surface
+ * appearing around the label. Scale compression on press is also suppressed for
+ * the same reason.
+ */
+.lq-button[data-variant="plain"]:hover:not(:disabled) {
+  box-shadow: none;
+  transform: none;
+}
+
+/*
+ * glass variant — live Liquid-Glass capsule. The glass engine's backdrop-filter
+ * (applied via .lq-glass) already refracts the backdrop through the frosted fill
+ * (--lq-glass-fill-0). Setting the background explicitly to the engine fill-0 so
+ * the capsule reads as translucent in browsers without backdrop-filter support.
+ * Label colour inherits the engine's themed default (label-primary light/dark).
+ * Ref: light/styles--top.png row "glass/bordered" — diagonal stripes visible
+ * through the frosted capsule (LQ-710 polish).
+ */
+.lq-button[data-variant="glass"] {
+  background-color: var(--lq-glass-fill-0);
+}
+
+/*
+ * glassProminent variant — solid tint fill with Liquid-Glass specular edge.
+ * Distinct from primary (plain solid fill) by the specular inner highlight that
+ * reveals the glass material beneath the saturated tint. Ref: light/styles--top.png
+ * row "glassProm" — solid blue fill + prominent specular arc (LQ-710 polish).
+ */
+.lq-button[data-variant="glassProminent"] {
+  background-color: var(--lq-color-action-primary);
+  color: var(--lq-color-on-action-primary);
+  box-shadow: var(--lq-shadow-glass-edge);
+}
+
+/*
  * Pressed-state tint deepening (spec.md ## States row `pressed` — "compressed
  * glass; tint deepened; ≤80ms ease"). `filter: brightness(0.92)` is a unitless
  * multiplier (no raw color or CSS unit; ADR-0003 compliant) and darkens the
@@ -192,7 +232,9 @@
 .lq-button[data-variant="primary"]:active:not(:disabled),
 .lq-button[data-variant="secondary"]:active:not(:disabled),
 .lq-button[data-variant="tinted"]:active:not(:disabled),
-.lq-button[data-variant="destructive"]:active:not(:disabled) {
+.lq-button[data-variant="destructive"]:active:not(:disabled),
+.lq-button[data-variant="glass"]:active:not(:disabled),
+.lq-button[data-variant="glassProminent"]:active:not(:disabled) {
   filter: brightness(0.92);
   transition: filter var(--lq-duration-snappy) var(--lq-easing-standard);
 }
