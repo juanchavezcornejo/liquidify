@@ -2684,3 +2684,351 @@
     animation: none;
   }
 }
+
+/* ======================================================================== */
+/* Picker (LQ-716)                                                           */
+/*                                                                           */
+/* Multi-style value-selection control — the web analogue of SwiftUI         */
+/* `Picker(…)` with its five `pickerStyle` variants. Glass material on the  */
+/* MOVING and FLOATING elements only:                                         */
+/*   - menu/navigationLink: `<Popover.Content>` frosted glass panel          */
+/*   - inline/palette: .lq-picker-indicator / .lq-picker-palette-indicator  */
+/*     clear glass pill (managed by useLiquidLens)                           */
+/*   - wheel: .lq-picker-wheel-band clear glass center band                  */
+/*                                                                           */
+/* Token vocabulary (ADR-0026 padding_symmetry contract):                    */
+/*   --lq-picker-pad          one inset token, both axes (ADR-0026)          */
+/*   --lq-picker-thumb-h      indicator height = track-h − 2×pad (ADR-0026) */
+/*   --lq-picker-hpad         alias of pad for the horizontal rest inset     */
+/*   --lq-picker-track-h      row height (inline/wheel band row)             */
+/*   --lq-picker-trigger-h    menu trigger height                            */
+/*   --lq-picker-wheel-h      drum visible height                            */
+/*   --lq-picker-wheel-band-h center glass band height (one row = track-h)  */
+/*   --lq-picker-indicator-alpha  coat fill opacity for the pill             */
+/* ======================================================================== */
+
+/* --- specificity (0,1,0): base --- */
+
+.lq-picker {
+  /* Token guard: var(--lq-picker-*, <fallback>) lets static analysis find the
+     declaration even before the full token sheet loads. */
+  --lq-picker-pad: var(--lq-space-4);
+  /* ADR-0026 vertical single-pad inset — indicator height = track-h − 2×pad */
+  --lq-picker-track-h: var(--lq-space-40);
+  --lq-picker-thumb-h: calc(var(--lq-picker-track-h, var(--lq-space-40)) - 2 * var(--lq-picker-pad, var(--lq-space-4)));
+  /* ADR-0026 horizontal rest inset — alias of --lq-picker-pad so the
+     left/right end-gap equals the top/bottom gap. */
+  --lq-picker-hpad: var(--lq-picker-pad, var(--lq-space-4));
+  --lq-picker-trigger-h: var(--lq-space-32);
+  --lq-picker-wheel-h: calc(var(--lq-space-48) * 3);
+  /* wheel-band-h = one row = track-h */
+  --lq-picker-wheel-band-h: var(--lq-picker-track-h, var(--lq-space-40));
+  --lq-picker-indicator-alpha: 78%;
+  --lq-picker-disabled-opacity: 0.4;
+  /* Local icon-size token (mirrors --lq-segmented-icon-size, no shared token) */
+  --lq-picker-icon-size: var(--lq-space-20);
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+}
+
+/* ---- menu trigger button ---- */
+
+.lq-picker-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--lq-space-4);
+  height: var(--lq-picker-trigger-h, var(--lq-space-32));
+  padding-block: var(--lq-picker-pad, var(--lq-space-4));
+  padding-inline: var(--lq-picker-pad, var(--lq-space-4));
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--lq-color-accent);
+  font-size: var(--lq-font-size-body);
+  font-weight: var(--lq-font-weight-regular);
+  border-radius: var(--lq-radius-8);
+}
+
+.lq-picker-trigger:disabled {
+  opacity: var(--lq-picker-disabled-opacity, 0.4);
+  pointer-events: none;
+}
+
+.lq-picker-trigger:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 var(--lq-space-2) var(--lq-color-bg-primary),
+    0 0 0 calc(var(--lq-space-2) * 2) var(--lq-color-accent);
+}
+
+.lq-picker-trigger-label {
+  color: var(--lq-color-accent);
+}
+
+.lq-picker-chevron {
+  color: light-dark(var(--lq-color-label-secondary-light), var(--lq-color-label-secondary-dark));
+  font-size: var(--lq-picker-icon-size, var(--lq-space-20));
+}
+
+/* ---- popover listbox ---- */
+
+.lq-picker-listbox {
+  min-width: calc(var(--lq-space-48) * 3);
+  padding: var(--lq-space-8);
+  display: flex;
+  flex-direction: column;
+  gap: var(--lq-space-2);
+}
+
+.lq-picker-option {
+  display: flex;
+  align-items: center;
+  gap: var(--lq-space-8);
+  padding-block: var(--lq-space-8);
+  padding-inline: var(--lq-space-12);
+  border-radius: var(--lq-radius-8);
+  cursor: pointer;
+  color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
+  font-size: var(--lq-font-size-body);
+  user-select: none;
+}
+
+.lq-picker-option:hover {
+  background-color: color-mix(
+    in srgb,
+    light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark)) 8%,
+    transparent
+  );
+}
+
+.lq-picker-option:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 var(--lq-space-2) var(--lq-color-bg-primary),
+    0 0 0 calc(var(--lq-space-2) * 2) var(--lq-color-accent);
+}
+
+.lq-picker-option--disabled {
+  opacity: var(--lq-picker-disabled-opacity, 0.4);
+  pointer-events: none;
+  cursor: default;
+}
+
+.lq-picker-checkmark {
+  color: var(--lq-color-accent);
+  font-size: var(--lq-picker-icon-size, var(--lq-space-20));
+  width: var(--lq-picker-icon-size, var(--lq-space-20));
+  flex-shrink: 0;
+}
+
+/* ---- inline style ---- */
+
+.lq-picker--inline {
+  /* Inline fills the container width and stacks options vertically */
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  border-radius: var(--lq-radius-14);
+  overflow: hidden;
+}
+
+.lq-picker-indicator {
+  /* Glass pill indicator: absolutely positioned, managed by useLiquidLens.
+     ADR-0026: left/right inset = --lq-picker-hpad (= --lq-picker-pad) so the
+     horizontal end-gap equals the top/bottom gap. */
+  position: absolute;
+  left: var(--lq-picker-hpad, var(--lq-space-4));
+  right: var(--lq-picker-hpad, var(--lq-space-4));
+  /* Height = track-h − 2×pad via --lq-picker-thumb-h (ADR-0026) */
+  height: var(--lq-picker-thumb-h, var(--lq-space-32));
+  border-radius: var(--lq-radius-pill);
+  translate: 0 calc(var(--lq-lens-x, 0px) - 50%);
+  pointer-events: none;
+}
+
+.lq-picker-coat {
+  /* Opaque coat that fades as the lens inflates */
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-color: color-mix(
+    in srgb,
+    light-dark(var(--lq-color-bg-primary), var(--lq-color-bg-tertiary)) var(--lq-picker-indicator-alpha, 78%),
+    transparent
+  );
+  opacity: calc(1 - var(--lq-lens-progress, 0));
+}
+
+.lq-picker-inline-option {
+  display: flex;
+  align-items: center;
+  padding-block: var(--lq-space-12);
+  padding-inline: var(--lq-space-16);
+  cursor: pointer;
+  user-select: none;
+  color: light-dark(var(--lq-color-label-secondary-light), var(--lq-color-label-secondary-dark));
+  font-size: var(--lq-font-size-body);
+  font-weight: var(--lq-font-weight-regular);
+  position: relative;
+  z-index: 1;
+  /* Hit-target clamp on coarse pointer */
+  min-height: var(--lq-picker-track-h, var(--lq-space-40));
+}
+
+.lq-picker-inline-option--selected {
+  color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
+  font-weight: var(--lq-font-weight-semibold);
+}
+
+.lq-picker-inline-option:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 var(--lq-space-2) var(--lq-color-bg-primary),
+    0 0 0 calc(var(--lq-space-2) * 2) var(--lq-color-accent);
+}
+
+/* ---- palette style ---- */
+
+.lq-picker--palette {
+  display: inline-flex;
+  flex-direction: row;
+  position: relative;
+  border-radius: var(--lq-radius-pill);
+  overflow: hidden;
+}
+
+.lq-picker-palette-indicator {
+  /* Glass pill indicator for palette — horizontally positioned.
+     ADR-0026: top/bottom inset = --lq-picker-pad so the vertical gap equals
+     the horizontal end-gap (mirrored via --lq-picker-hpad). */
+  position: absolute;
+  top: var(--lq-picker-pad, var(--lq-space-4));
+  bottom: var(--lq-picker-pad, var(--lq-space-4));
+  border-radius: var(--lq-radius-pill);
+  /* Width is one segment; set by JS via lens x/stretch */
+  pointer-events: none;
+  translate: var(--lq-lens-x, 0px) 0;
+}
+
+.lq-picker-radio {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--lq-space-4);
+  padding-block: var(--lq-picker-pad, var(--lq-space-4));
+  padding-inline: var(--lq-space-12);
+  cursor: pointer;
+  user-select: none;
+  color: light-dark(var(--lq-color-label-secondary-light), var(--lq-color-label-secondary-dark));
+  font-size: var(--lq-font-size-body);
+  font-weight: var(--lq-font-weight-regular);
+  position: relative;
+  z-index: 1;
+  min-height: var(--lq-space-32);
+}
+
+.lq-picker-radio--selected {
+  color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
+  font-weight: var(--lq-font-weight-semibold);
+}
+
+.lq-picker-radio-input {
+  /* Visually hidden native radio — the label carries the visual chrome */
+  position: absolute;
+  width: var(--lq-space-2);
+  height: var(--lq-space-2);
+  padding: 0;
+  margin: calc(-1 * var(--lq-space-2));
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+  opacity: 0;
+}
+
+.lq-picker-radio:has(.lq-picker-radio-input:focus-visible) {
+  outline: none;
+  box-shadow:
+    0 0 0 var(--lq-space-2) var(--lq-color-bg-primary),
+    0 0 0 calc(var(--lq-space-2) * 2) var(--lq-color-accent);
+}
+
+/* ---- wheel style ---- */
+
+.lq-picker--wheel {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  height: var(--lq-picker-wheel-h, calc(var(--lq-space-48) * 3));
+  overflow-y: scroll;
+  scroll-snap-type: y mandatory;
+  border-radius: var(--lq-radius-14);
+}
+
+.lq-picker-wheel-band {
+  /* Glass center band: fixed to the center of the drum */
+  position: sticky;
+  top: 50%;
+  translate: 0 -50%;
+  width: 100%;
+  height: var(--lq-picker-wheel-band-h, var(--lq-space-40));
+  border-radius: var(--lq-radius-8);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.lq-picker-wheel-option {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--lq-picker-wheel-band-h, var(--lq-space-40));
+  padding-block: var(--lq-picker-pad, var(--lq-space-4));
+  padding-inline: var(--lq-space-16);
+  scroll-snap-align: center;
+  cursor: pointer;
+  user-select: none;
+  color: light-dark(var(--lq-color-label-secondary-light), var(--lq-color-label-secondary-dark));
+  font-size: var(--lq-font-size-body);
+  font-weight: var(--lq-font-weight-regular);
+  position: relative;
+  z-index: 2;
+}
+
+.lq-picker-wheel-option--selected {
+  color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
+  font-weight: var(--lq-font-weight-semibold);
+}
+
+/* ---- disabled states ---- */
+
+.lq-picker[data-disabled] {
+  opacity: var(--lq-picker-disabled-opacity, 0.4);
+  pointer-events: none;
+}
+
+/* ---- focus ring (menu/navigationLink root) ---- */
+
+.lq-picker:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 var(--lq-space-2) var(--lq-color-bg-primary),
+    0 0 0 calc(var(--lq-space-2) * 2) var(--lq-color-accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lq-picker-indicator,
+  .lq-picker-palette-indicator {
+    transition: none;
+    animation: none;
+  }
+}
+
+@media (pointer: coarse) and (hover: none) {
+  /* 44pt touch target on coarse-pointer devices */
+  .lq-picker-inline-option,
+  .lq-picker-wheel-option,
+  .lq-picker-radio {
+    min-height: var(--lq-hit-target-touch, var(--lq-space-48));
+  }
+}
