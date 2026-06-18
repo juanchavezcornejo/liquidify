@@ -130,6 +130,24 @@ const ICON_GLYPHS = {
       <rect className="lq-icon-glyph" x="3" y="13" width="18" height="7" rx="1.5" />
     </>
   ),
+  /**
+   * ellipsis.circle — three horizontal dots inside a circle outline.
+   * Self-drawn: a thin circle stroke with three filled dots (circles) centred
+   * on the horizontal midline. Matches the visual weight of the SF Symbol
+   * `ellipsis.circle` used on the "Edit" trigger in the iOS sim overview
+   * (refs/sim/menu/light/sizes-button-menu--rest.png). LICENSING: self-drawn
+   * from basic shapes; no Apple SF Symbol paths (see registry note above).
+   */
+  "ellipsis.circle": (
+    <>
+      {/* Outer circle ring */}
+      <circle className="lq-icon-wave" cx="12" cy="12" r="9" strokeWidth="1.5" />
+      {/* Three evenly-spaced ellipsis dots */}
+      <circle className="lq-icon-glyph" cx="7" cy="12" r="1.2" />
+      <circle className="lq-icon-glyph" cx="12" cy="12" r="1.2" />
+      <circle className="lq-icon-glyph" cx="17" cy="12" r="1.2" />
+    </>
+  ),
 } satisfies Record<string, ReactNode>
 
 /**

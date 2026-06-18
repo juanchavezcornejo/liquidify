@@ -3488,6 +3488,25 @@
   border-radius: var(--lq-radius-pill);
 }
 
+/* Button-style pill at rest — suppress glass chrome so the trigger reads as
+   plain accent text (matches .menuStyle(.button) rest state on iOS sim,
+   refs/sim/menu/light/sizes-button-menu--rest.png). The pill glass surface
+   becomes visible only when the menu is open (data-state="open").
+   Token: --lq-menu-button-rest-bg drives the fill; overrides feed the
+   cascaded --lq-glass-* vars that glass.css reads. */
+.lq-menu[data-state="idle"] .lq-menu-pill {
+  /* Suppress glass fill, specular ring, and elevation shadow at rest. */
+  --lq-glass-fill-0: transparent;
+  --lq-glass-specular: none;
+  --lq-glass-rim: none;
+  --lq-glass-elevation: none;
+  /* Suppress backdrop-filter blur/frost at rest. */
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  /* Collapse the composed box-shadow (specular + rim + elevation). */
+  box-shadow: none;
+}
+
 /* Small size: reduced pill — re-declare pad so both axes stay equal (ADR-0026). */
 .lq-menu[data-size="small"],
 .lq-menu[data-size="small"] .lq-menu-trigger {

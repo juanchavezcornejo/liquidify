@@ -71,17 +71,36 @@ export const Default: Story = {
               <Caption>Menu style (default)</Caption>
               <Menu label="Actions" items={BASIC_ITEMS} />
             </Stack>
+            {/* Basic open — frosted glass popover panel visible above trigger;
+                captures glass blur + frosted rounded-rect + drop shadow.
+                Reference: refs/sim/menu/light/basic--open.png */}
+            <Stack gap="var(--lq-space-8)">
+              <Caption>Basic (open)</Caption>
+              <Menu label="Actions" items={BASIC_ITEMS} defaultOpen />
+            </Stack>
             {/* Button style — pill glass-anchor trigger + trailing chevron.
                 Maps to SwiftUI .menuStyle(.button). */}
             <Stack gap="var(--lq-space-8)">
               <Caption>Button style</Caption>
               <Menu label="Actions" items={BASIC_ITEMS} style="button" />
             </Stack>
-            {/* Menu style with leading icon slot — mirrors the iOS sim
-                overview.png "Edit" button with ellipsis.circle glyph. */}
+            {/* Button style open — shows glass pill chrome active + panel;
+                reference: refs/sim/menu/light/sizes-button-menu--open.png */}
             <Stack gap="var(--lq-space-8)">
-              <Caption>With icon</Caption>
+              <Caption>Button style (open)</Caption>
+              <Menu label="Actions" items={BASIC_ITEMS} style="button" defaultOpen />
+            </Stack>
+            {/* Menu style with leading icon slot — mirrors the iOS sim
+                overview.png "Edit" button with ellipsis.circle glyph.
+                Reference: refs/sim/menu/light/sizes-button-menu--rest.png */}
+            <Stack gap="var(--lq-space-8)">
+              <Caption>With icon trigger</Caption>
               <Menu label="Edit" items={ACTION_ITEMS} icon={<Icon name="ellipsis.circle" />} />
+            </Stack>
+            {/* Icon trigger open — shows panel open from the icon+label trigger */}
+            <Stack gap="var(--lq-space-8)">
+              <Caption>With icon trigger (open)</Caption>
+              <Menu label="Edit" items={ACTION_ITEMS} icon={<Icon name="ellipsis.circle" />} defaultOpen />
             </Stack>
           </Row>
         </StorySection>
@@ -111,16 +130,18 @@ export const Default: Story = {
           {/* Sections + destructive role: mirrors refs/sim/menu/light/
               icons-sections-roles--open.png. Labelled section header
               renders as a group aria-label; unlabelled section uses a
-              separator before the destructive item. */}
+              separator before the destructive item. The panel is forced
+              open (defaultOpen) so glass popover, section header, SF Symbol
+              icons, and red destructive 'Delete' row are visible. */}
           <Row gap="var(--lq-space-12)">
             <Stack gap="var(--lq-space-8)">
-              <Caption>Sections + destructive</Caption>
+              <Caption>Sections + destructive (open)</Caption>
               <Menu label="Edit" items={SECTIONS} defaultOpen />
             </Stack>
-            {/* Submenu drill-in: parent row shows trailing › chevron and
-                aria-haspopup="menu"; mirrors nested-submenu--open.png. */}
+            {/* Submenu open: parent panel visible with drill-in row showing
+                trailing › chevron; mirrors nested-submenu--open.png. */}
             <Stack gap="var(--lq-space-8)">
-              <Caption>Submenu</Caption>
+              <Caption>Submenu (open)</Caption>
               <Menu label="File" items={SUBMENU_ITEMS} defaultOpen />
             </Stack>
           </Row>
@@ -137,15 +158,27 @@ export const Sizes: Story = {
         <StorySection title="Sizes">
           {/* Button-style trigger only has a size axis; menu-style has no
               pill geometry so size has no visual effect. Authenticated
-              reference frames: small + regular only (SizeSweep). */}
+              reference frames: small + regular only (SizeSweep).
+              Rest state: plain accent-text "Menu" label, no pill chrome
+              (matches refs/sim/menu/light/sizes-button-menu--rest.png).
+              Open state: glass pill chrome activates + panel appears
+              (matches refs/sim/menu/light/sizes-button-menu--open.png). */}
           <Row gap="var(--lq-space-12)">
             <Stack gap="var(--lq-space-8)">
-              <Caption>Regular (default)</Caption>
-              <Menu label="Actions" items={BASIC_ITEMS} style="button" size="regular" />
+              <Caption>Regular — rest</Caption>
+              <Menu label="Menu" items={BASIC_ITEMS} style="button" size="regular" />
             </Stack>
             <Stack gap="var(--lq-space-8)">
-              <Caption>Small</Caption>
-              <Menu label="Actions" items={BASIC_ITEMS} style="button" size="small" />
+              <Caption>Small — rest</Caption>
+              <Menu label="Menu" items={BASIC_ITEMS} style="button" size="small" />
+            </Stack>
+            <Stack gap="var(--lq-space-8)">
+              <Caption>Regular — open</Caption>
+              <Menu label="Menu" items={BASIC_ITEMS} style="button" size="regular" defaultOpen />
+            </Stack>
+            <Stack gap="var(--lq-space-8)">
+              <Caption>Small — open</Caption>
+              <Menu label="Menu" items={BASIC_ITEMS} style="button" size="small" defaultOpen />
             </Stack>
           </Row>
         </StorySection>
