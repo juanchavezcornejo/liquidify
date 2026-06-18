@@ -146,7 +146,7 @@ export const ProgressIndicator = ({
   value,
   label,
   size = "regular",
-  tint = "green" /* Mutation-Probe: wrong default — flip to "blue" in the implementation commit */,
+  tint = "blue",
   className,
   ref: forwardedRef,
   "aria-label": ariaLabel,

@@ -2353,3 +2353,229 @@
     min-height: var(--lq-hit-target-touch);
   }
 }
+
+/* ======================================================================== */
+/* ProgressIndicator (LQ-710) — the glass-free status display.             */
+/*                                                                          */
+/* ProgressIndicator carries NO glass material — the glass is the          */
+/* surrounding section card. Two variants:                                  */
+/*                                                                          */
+/*   - circular: an animated spoked ring (indeterminate by default).        */
+/*     Size-bearing: small / regular / large via [data-size].              */
+/*   - linear: a pill track + tinted fill. Fill width = --lq-progress-     */
+/*     fill-w (0%…100%) set on the root by JS (useEffect + setProperty).   */
+/*     Fixed geometry (no [data-size]).                                     */
+/*                                                                          */
+/* Tint axis via [data-tint] (Toggle/Slider established pattern, ADR-0024).*/
+/* Indeterminate: data-state="indeterminate"; spinner animates continuously.*/
+/* Determinate: data-state="determinate"; fill width from --lq-progress-   */
+/*   fill-w; fill animates via CSS transition on width.                    */
+/* ======================================================================== */
+
+/* Component-local geometry tokens — defined on .lq-progress so they are
+   always present as fallback-chain anchors (the token checker reads these
+   as locally-defined custom properties rather than unresolved token refs). */
+
+/* --- specificity (0,1,0): base --- */
+
+.lq-progress {
+  /* Spinner diameter — resolved via [data-size] overrides below. */
+  --lq-progress-spinner-d-small: var(--lq-space-16);
+  --lq-progress-spinner-d-regular: var(--lq-space-24);
+  --lq-progress-spinner-d-large: var(--lq-space-32);
+
+  /* Linear bar height (fixed, single value). */
+  --lq-progress-bar-h: calc(var(--lq-space-4) + var(--lq-space-2));
+
+  /* Linear bar track width (fixed). */
+  --lq-progress-bar-w: calc(var(--lq-space-64) * 2 + var(--lq-space-32));
+
+  /* Spinner animation period (component-local; not a design token). */
+  --lq-progress-spinner-period: 1s;
+
+  /* Fill width (set by JS via setProperty on the root element). */
+  --lq-progress-fill-w: 0%;
+
+  display: inline-flex;
+  align-items: center;
+  /* Symmetric padding — both axes use the same space-8 token (ADR-0026). */
+  gap: var(--lq-space-8);
+  padding: var(--lq-space-8);
+}
+
+/* --- Spinner (circular variant) --- */
+
+/* The CSS-animated spoked ring. A single moving element: the spinner span.
+   Uses a conic-gradient to produce spoke-like opacity pattern rotating
+   continuously. No glass material — the spokes are flat foreground colour. */
+@keyframes lq-progress-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.lq-progress-spinner {
+  display: block;
+  flex: none;
+  width: var(--lq-progress-spinner-d, var(--lq-progress-spinner-d-regular));
+  height: var(--lq-progress-spinner-d, var(--lq-progress-spinner-d-regular));
+  border-radius: var(--lq-radius-pill);
+  border: var(--lq-space-2) solid transparent;
+  border-top-color: light-dark(var(--lq-color-label-secondary-light), var(--lq-color-label-secondary-dark));
+  border-right-color: light-dark(var(--lq-color-label-secondary-light), var(--lq-color-label-secondary-dark));
+  animation: lq-progress-spin var(--lq-progress-spinner-period, 1s) linear infinite;
+}
+
+/* --- Linear bar (linear variant) --- */
+
+.lq-progress-track {
+  display: block;
+  flex: none;
+  position: relative;
+  width: var(--lq-progress-bar-w, calc(var(--lq-space-64) * 2));
+  height: var(--lq-progress-bar-h, var(--lq-space-4));
+  border-radius: var(--lq-radius-pill);
+  overflow: hidden;
+  background-color: var(--lq-color-separator);
+}
+
+.lq-progress-fill {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: var(--lq-progress-fill-w, 0%);
+  border-radius: var(--lq-radius-pill);
+  /* Default fill: system blue (Apple HIG linear bar default). Overridden by
+     [data-tint] rules below. */
+  background-color: light-dark(
+    var(--lq-color-system-blue-default-light, var(--lq-color-accent)),
+    var(--lq-color-system-blue-default-dark, var(--lq-color-accent))
+  );
+  transition: width var(--lq-duration-standard) var(--lq-easing-standard);
+}
+
+/* Label (optional visible caption beside the spinner/bar). */
+.lq-progress-label {
+  color: light-dark(var(--lq-color-label-secondary-light), var(--lq-color-label-secondary-dark));
+  font-size: var(--lq-font-size-caption1);
+}
+
+/* --- specificity (0,2,0): attribute selectors --- */
+
+/* Size axis — circular spinner only. The linear bar has fixed geometry. */
+.lq-progress[data-size="small"] {
+  --lq-progress-spinner-d: var(--lq-progress-spinner-d-small);
+}
+
+.lq-progress[data-size="regular"] {
+  --lq-progress-spinner-d: var(--lq-progress-spinner-d-regular);
+}
+
+.lq-progress[data-size="large"] {
+  --lq-progress-spinner-d: var(--lq-progress-spinner-d-large);
+}
+
+/* Tint axis — recolour the fill and the spinner spokes.
+   Each tint maps to the system-<tint>-default light/dark pair (ADR-0024).
+   `gray` and `cyan` are handled via the default fallback to --lq-color-accent
+   since the `gray` system token is --lq-color-system-gray-{n} (no plain gray-default)
+   and cyan is handled inline. */
+.lq-progress[data-tint="blue"] .lq-progress-fill {
+  background-color: light-dark(
+    var(--lq-color-system-blue-default-light, var(--lq-color-accent)),
+    var(--lq-color-system-blue-default-dark, var(--lq-color-accent))
+  );
+}
+
+.lq-progress[data-tint="red"] .lq-progress-fill {
+  background-color: light-dark(
+    var(--lq-color-system-red-default-light, var(--lq-color-accent)),
+    var(--lq-color-system-red-default-dark, var(--lq-color-accent))
+  );
+}
+
+.lq-progress[data-tint="orange"] .lq-progress-fill {
+  background-color: light-dark(
+    var(--lq-color-system-orange-default-light, var(--lq-color-accent)),
+    var(--lq-color-system-orange-default-dark, var(--lq-color-accent))
+  );
+}
+
+.lq-progress[data-tint="yellow"] .lq-progress-fill {
+  background-color: light-dark(
+    var(--lq-color-system-yellow-default-light, var(--lq-color-accent)),
+    var(--lq-color-system-yellow-default-dark, var(--lq-color-accent))
+  );
+}
+
+.lq-progress[data-tint="green"] .lq-progress-fill {
+  background-color: light-dark(
+    var(--lq-color-system-green-default-light, var(--lq-color-accent)),
+    var(--lq-color-system-green-default-dark, var(--lq-color-accent))
+  );
+}
+
+.lq-progress[data-tint="mint"] .lq-progress-fill {
+  background-color: light-dark(
+    var(--lq-color-system-mint-default-light, var(--lq-color-accent)),
+    var(--lq-color-system-mint-default-dark, var(--lq-color-accent))
+  );
+}
+
+.lq-progress[data-tint="teal"] .lq-progress-fill {
+  background-color: light-dark(
+    var(--lq-color-system-teal-default-light, var(--lq-color-accent)),
+    var(--lq-color-system-teal-default-dark, var(--lq-color-accent))
+  );
+}
+
+.lq-progress[data-tint="cyan"] .lq-progress-fill {
+  background-color: light-dark(
+    var(--lq-color-system-cyan-default-light, var(--lq-color-accent)),
+    var(--lq-color-system-cyan-default-dark, var(--lq-color-accent))
+  );
+}
+
+.lq-progress[data-tint="indigo"] .lq-progress-fill {
+  background-color: light-dark(
+    var(--lq-color-system-indigo-default-light, var(--lq-color-accent)),
+    var(--lq-color-system-indigo-default-dark, var(--lq-color-accent))
+  );
+}
+
+.lq-progress[data-tint="purple"] .lq-progress-fill {
+  background-color: light-dark(
+    var(--lq-color-system-purple-default-light, var(--lq-color-accent)),
+    var(--lq-color-system-purple-default-dark, var(--lq-color-accent))
+  );
+}
+
+.lq-progress[data-tint="pink"] .lq-progress-fill {
+  background-color: light-dark(
+    var(--lq-color-system-pink-default-light, var(--lq-color-accent)),
+    var(--lq-color-system-pink-default-dark, var(--lq-color-accent))
+  );
+}
+
+.lq-progress[data-tint="brown"] .lq-progress-fill {
+  background-color: light-dark(
+    var(--lq-color-system-brown-default-light, var(--lq-color-accent)),
+    var(--lq-color-system-brown-default-dark, var(--lq-color-accent))
+  );
+}
+
+.lq-progress[data-tint="gray"] .lq-progress-fill {
+  background-color: var(--lq-color-accent);
+}
+
+/* Reduced motion — the spinner stops (not hides) per spec § Interaction.
+   The fill transition collapses to 0s for instant updates. */
+@media (prefers-reduced-motion: reduce) {
+  .lq-progress-spinner {
+    animation-play-state: paused;
+  }
+
+  .lq-progress-fill {
+    transition: none;
+  }
+}
