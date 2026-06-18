@@ -1092,6 +1092,20 @@
   --lq-segmented-indicator-alpha: 78%;
 
   /*
+   * Icon size — the icon glyph inside a segment is sized to ~22px-equivalent at
+   * regular so it reads at the SF Symbol medium weight used in the reference.
+   * Derived from space tokens: space-24 (1.5rem) − space-2 (0.125rem) = 22px.
+   */
+  --lq-segmented-icon-size: calc(var(--lq-space-24) - var(--lq-space-2));
+
+  /*
+   * Indicator corner-radius — defaults to --lq-radius-pill (full semicircle) at
+   * every size; overridden at `large` to a super-rounded rect (≈40% of height)
+   * matching the reference's near-square capsule for the Large indicator.
+   */
+  --lq-segmented-indicator-radius: var(--lq-radius-pill);
+
+  /*
    * Magnifier geometry — the resting reference box and the grown magnifier, both
    * DERIVED from the box so they track [data-size] instead of being hardcoded.
    * rest-h is the track height less the pad on both edges (`track-h − 2·pad`,
@@ -1192,7 +1206,7 @@
     (var(--lq-segmented-lens-h, var(--lq-space-40)) - var(--lq-segmented-rest-h, var(--lq-space-24))) *
     var(--lq-lens-progress, 0)
   );
-  border-radius: var(--lq-radius-pill);
+  border-radius: var(--lq-segmented-indicator-radius, var(--lq-radius-pill));
   /* Travel rides transform (compositor), not layout: translateX off --lq-lens-x,
      re-centred vertically (translateY -50% so the grown magnifier stays centred
      on the rail), and scaleX is the velocity-coupled stretch the engine writes
@@ -1224,7 +1238,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  border-radius: var(--lq-radius-pill);
+  border-radius: var(--lq-segmented-indicator-radius, var(--lq-radius-pill));
   box-shadow: var(--lq-shadow-glass-edge), var(--lq-shadow-ambient-2);
   opacity: calc((var(--lq-lens-progress, 0) - 0.2) * 1.4);
   pointer-events: none;
@@ -1233,21 +1247,22 @@
 /* The translucent grey rest coat (owner change): a LIGHTER translucent glass —
    below the previous opaque coat so the backdrop reads faintly through the pill
    (the reference's see-through indicator). Solid-ish at rest, fading as the lens
-   lifts so the glass magnifier refraction shows through mid-glide. White (light)
-   / light-grey glass (dark) per the reference indicator-fill pair, carried toward
-   `transparent` at --lq-segmented-indicator-alpha; the box-shadow lifts the pill
-   off the dark track. Always neutral — never tinted. */
+   lifts so the glass magnifier refraction shows through mid-glide.
+   Light mode: near-opaque white (--lq-color-bg-primary at full alpha) so the
+   capsule pops sharply from the mid-grey track — matching the reference's white
+   capsule. Dark mode: a lighter mid-grey (system-gray-3) so the indicator is
+   clearly lighter than the near-black track, matching the reference.
+   --lq-shadow-level2 lifts the capsule visually off the track (raised drop
+   shadow). Always neutral — never tinted. */
 .lq-segmented-coat {
   position: absolute;
   inset: 0;
-  border-radius: var(--lq-radius-pill);
-  background-color: color-mix(
-    in srgb,
-    light-dark(var(--lq-color-bg-primary), var(--lq-color-system-gray-2-default-dark, var(--lq-color-action-secondary)))
-      var(--lq-segmented-indicator-alpha, 78%),
-    transparent
+  border-radius: var(--lq-segmented-indicator-radius, var(--lq-radius-pill));
+  background-color: light-dark(
+    var(--lq-color-bg-primary),
+    var(--lq-color-system-gray-3-default-dark, var(--lq-color-action-secondary))
   );
-  box-shadow: var(--lq-shadow-ambient-1);
+  box-shadow: var(--lq-shadow-level2);
   opacity: calc(1 - var(--lq-lens-progress, 0));
   pointer-events: none;
 }
@@ -1284,6 +1299,29 @@
   white-space: nowrap;
   cursor: pointer;
   user-select: none;
+}
+
+/* Icon glyphs inside a segment (svg, img, or span[role="img"] used as an icon)
+   are sized to --lq-segmented-icon-size so they match the SF Symbol medium
+   weight used in the iOS reference at ~22px-equivalent at regular size.
+   The font-size drives Unicode / text glyphs; width/height cover inline SVG.
+   Color inherits from the parent label so unselected icons render at the same
+   secondary label grey as the text labels, and selected icons lift to primary
+   via the [data-selected] rule below. The explicit color below sets unselected
+   icons to --lq-color-label-secondary-* for sufficient dark-mode contrast
+   (the reference shows clear light-on-dark glyph contrast for unselected). */
+.lq-segmented-label > svg,
+.lq-segmented-label > img,
+.lq-segmented-label > [role="img"] {
+  flex-shrink: 0;
+  font-size: var(--lq-segmented-icon-size, var(--lq-space-24));
+  width: var(--lq-segmented-icon-size, var(--lq-space-24));
+  height: var(--lq-segmented-icon-size, var(--lq-space-24));
+  line-height: var(--lq-segmented-icon-size, var(--lq-space-24));
+  /* Unselected icon contrast: use label-secondary so glyphs read clearly in
+     both schemes. The [data-selected] label rule promotes to label-primary
+     on the parent, which cascades down (inherits) to the icon child. */
+  color: light-dark(var(--lq-color-label-secondary-light), var(--lq-color-label-secondary-dark));
 }
 
 /* The real radio is visually hidden behind its label (it carries the native
@@ -1330,6 +1368,13 @@
    non-colour distinguishing cue (paired with the indicator position). */
 .lq-segmented-label[data-selected] {
   font-weight: var(--lq-font-weight-semibold);
+  color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
+}
+
+/* Selected icon: lift to primary label colour to match selected text labels. */
+.lq-segmented-label[data-selected] > svg,
+.lq-segmented-label[data-selected] > img,
+.lq-segmented-label[data-selected] > [role="img"] {
   color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
 }
 
@@ -1403,8 +1448,13 @@
 }
 
 .lq-segmented[data-size="large"] {
-  /* Prominent placement — a taller box. */
+  /* Prominent placement — a taller box. In the reference the large indicator
+     capsule approaches a super-rounded rect (corner radius ≈ 40% of height)
+     — significantly less circular than the regular pill. --lq-radius-22 gives
+     a radius:height ratio of ~55% which visually matches the near-square look
+     of the reference's large indicator (refs/sim/segmented/light/sizes--default.png). */
   --lq-segmented-track-h: calc(var(--lq-space-40) + var(--lq-space-4));
+  --lq-segmented-indicator-radius: var(--lq-radius-22);
 }
 
 .lq-segmented[data-size="xlarge"] {

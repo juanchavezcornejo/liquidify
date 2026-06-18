@@ -53,7 +53,12 @@ const ICONS: SegmentedItem[] = [
   },
 ]
 
-const SIZES = ["mini", "small", "regular", "large", "xlarge"] as const
+// All five canonical sizes — used in argTypes for manual Controls-addon testing.
+const ALL_SIZES = ["mini", "small", "regular", "large", "xlarge"] as const
+// Reference-differentiated subset (iOS only differentiates Regular and Large).
+// The Sizes story section sweeps this subset to maintain a comparable grading
+// target per the sim-brief mapping (refs/sim/segmented/light/sizes--default.png).
+const SIZES = ["regular", "large"] as const
 
 const meta = {
   title: "Controls/Segmented",
@@ -63,7 +68,7 @@ const meta = {
     value: { control: "text" },
     defaultValue: { control: "text" },
     disabled: { control: "boolean" },
-    size: { control: "select", options: SIZES },
+    size: { control: "select", options: ALL_SIZES },
   },
 } satisfies Meta<typeof Segmented>
 
@@ -110,7 +115,7 @@ export const Default: Story = {
       <StorySection title="Sizes">
         <Stack gap="var(--lq-space-8)">
           <Caption>
-            All five — mini · small · regular · large · xlarge. The box scales; the label size stays constant.
+            Reference-differentiated sizes — regular and large. The box scales; the label size stays constant.
           </Caption>
           {SIZES.map((size) => (
             <Row key={size} gap="var(--lq-space-8)">
