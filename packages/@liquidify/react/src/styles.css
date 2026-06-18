@@ -2384,8 +2384,12 @@
   --lq-progress-spinner-d-regular: var(--lq-space-24);
   --lq-progress-spinner-d-large: var(--lq-space-32);
 
+  /* Linear bar track height — named alias for the geometry token so callsites
+     can override via a single custom property (ADR-0026 pattern).
+     --lq-space-4 (4px) matches the iOS HIG thin pill track proportions. */
+  --lq-progress-track-height: var(--lq-space-4);
   /* Linear bar height (fixed, single value). */
-  --lq-progress-bar-h: calc(var(--lq-space-4) + var(--lq-space-2));
+  --lq-progress-bar-h: var(--lq-progress-track-height);
 
   /* Linear bar track max-width — used as max-width on the track so bars
      stretch to their container but are capped for the circular layout. */
@@ -2406,13 +2410,12 @@
 
 /* --- Spinner (circular variant) --- */
 
-/* The CSS-animated spoked ring. A single moving element: the spinner span.
-   A conic-gradient fades from transparent (start) to the label-secondary
-   foreground (end), masked to a donut ring via radial-gradient so the centre
-   is cut out. Rotating the element in 12 discrete steps (steps(12)) produces
-   the iOS CAReplicatorLayer spoke-fade cycle exactly: 30° per step,
-   12 steps per 1 s period = each spoke position is held for ~83 ms.
-   No glass material — the spokes are flat foreground colour. */
+/* The CSS-animated SVG spoked spinner. A single moving element: the SVG
+   rendered by the component. 12 discrete radial tick marks (rect elements
+   at 30° intervals) carry decreasing opacity from spoke 0 (bright head) to
+   spoke 11 (faint tail), faithfully reproducing the iOS CAReplicatorLayer
+   spoke-fade cycle: 30° per step, 12 steps per 1 s period = ~83 ms per step.
+   No glass material — the spokes are flat foreground colour via currentColor. */
 @keyframes lq-progress-spin {
   to {
     transform: rotate(360deg);
@@ -2424,20 +2427,11 @@
   flex: none;
   width: var(--lq-progress-spinner-d, var(--lq-progress-spinner-d-regular));
   height: var(--lq-progress-spinner-d, var(--lq-progress-spinner-d-regular));
-  border-radius: var(--lq-radius-pill);
-  /* Conic gradient: transparent at 0° fading to full label-secondary at 360°.
-     When the element rotates, the opaque tail appears to chase the bright head,
-     reproducing the iOS per-spoke fade-in/fade-out cycle at small sizes. */
-  background: conic-gradient(
-    from 0deg,
-    transparent 0%,
-    light-dark(var(--lq-color-label-secondary-light), var(--lq-color-label-secondary-dark)) 100%
-  );
-  /* Radial donut mask: carves out the inner disc so only the ring is painted.
-     The ring stroke width matches --lq-space-2 (the old border thickness). */
-  mask: radial-gradient(farthest-side, transparent calc(100% - var(--lq-space-2)), black 0);
-  /* steps(12) = 12 evenly-spaced 30° jumps per revolution, matching the iOS
-     spoke-position frequency (one step per spoke, 12 spokes). */
+  /* SVG spoked spinner — 12 discrete radial tick marks rendered inline by the
+     component. The SVG fills this box; CSS rotates the whole element.
+     steps(12) = 12 evenly-spaced 30° jumps per revolution, matching the iOS
+     CAReplicatorLayer spoke-position frequency (one step per spoke). */
+  color: light-dark(var(--lq-color-label-secondary-light), var(--lq-color-label-secondary-dark));
   animation: lq-progress-spin var(--lq-progress-spinner-period, 1s) steps(12) infinite;
 }
 

@@ -201,7 +201,31 @@ export const ProgressIndicator = ({
       className={["lq-progress", className].filter(Boolean).join(" ")}
     >
       {resolvedVariant === "circular" ? (
-        <span aria-hidden="true" className="lq-progress-spinner" />
+        /* SVG spoked spinner — 12 radial tick marks at 30° intervals, each
+           with decreasing opacity from the "head" (spoke 0 = brightest) to
+           the "tail" (spoke 11 = most transparent). CSS rotation animates
+           the whole SVG so the bright head appears to sweep clockwise,
+           matching the iOS CAReplicatorLayer spoke-fade pattern exactly.
+           The SVG is sized by the --lq-progress-spinner-d CSS custom prop
+           (resolved via [data-size] attribute selectors in styles.css). */
+        <svg aria-hidden="true" className="lq-progress-spinner" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          {Array.from({ length: 12 }, (_, i) => {
+            const deg = i * 30
+            return (
+              <rect
+                key={deg}
+                x="11"
+                y="3"
+                width="2"
+                height="5"
+                rx="1"
+                fill="currentColor"
+                opacity={((i + 1) / 12).toFixed(2)}
+                transform={`rotate(${deg} 12 12)`}
+              />
+            )
+          })}
+        </svg>
       ) : (
         <span aria-hidden="true" className="lq-progress-track">
           <span aria-hidden="true" className="lq-progress-fill" />

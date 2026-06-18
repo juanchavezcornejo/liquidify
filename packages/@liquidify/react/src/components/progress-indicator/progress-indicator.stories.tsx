@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react"
 import { LIQUID_COLORS } from "../../liquid-component-props"
-import { Caption, Grid, Row, SectionCard, Stack, StorySection } from "../../story-kit"
+import { Caption, Row, SectionCard, Stack, StorySection } from "../../story-kit"
 import { ProgressIndicator } from "./progress-indicator"
 
 const meta = {
@@ -25,17 +25,11 @@ export const Default: Story = {
       <SectionCard>
         <StorySection title="Styles">
           {/* Indeterminate circular spinner — the primary "something is happening"
-              affordance. Mirrors the iOS sim indeterminate cell. */}
-          <Row gap="var(--lq-space-24)">
-            <Stack gap="var(--lq-space-8)">
-              <ProgressIndicator aria-label="Loading" />
-              <Caption>Indeterminate</Caption>
-            </Stack>
-            <Stack gap="var(--lq-space-8)">
-              <ProgressIndicator aria-label="Loading" label="Loading" />
-              <Caption>With label</Caption>
-            </Stack>
-          </Row>
+              affordance. Mirrors the iOS sim indeterminate cell: spinner + "Loading"
+              label rendered inline beside it. */}
+          <Stack gap="var(--lq-space-8)">
+            <ProgressIndicator aria-label="Loading" label="Loading" />
+          </Stack>
         </StorySection>
       </SectionCard>
 
@@ -92,15 +86,13 @@ export const Default: Story = {
       <SectionCard>
         <StorySection title="Tint palette">
           {/* 13-tint sweep at 60% — confirms the LiquidColor axis works across
-              the full system-colour vocabulary. Mirrors the iOS TintSweep. */}
-          <Grid cols={4} gap="var(--lq-space-12)">
+              the full system-colour vocabulary. Mirrors the iOS TintSweep.
+              No per-bar labels — the sim reference shows bars only. */}
+          <Stack gap="var(--lq-space-8)">
             {LIQUID_COLORS.map((tint) => (
-              <Stack key={tint} gap="var(--lq-space-4)">
-                <ProgressIndicator aria-label={`${tint} 60%`} value={0.6} tint={tint} />
-                <Caption>{tint}</Caption>
-              </Stack>
+              <ProgressIndicator key={tint} aria-label={`${tint} 60%`} value={0.6} tint={tint} />
             ))}
-          </Grid>
+          </Stack>
         </StorySection>
       </SectionCard>
     </Stack>
