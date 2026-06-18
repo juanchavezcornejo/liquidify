@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react"
 import { LIQUID_COLORS } from "../../liquid-component-props"
-import { Grid, Row, SectionCard, Stack, StorySection } from "../../story-kit"
+import { Caption, Grid, Row, SectionCard, Stack, StorySection } from "../../story-kit"
 import { Button } from "./button"
 
 const meta = {
@@ -30,14 +30,31 @@ export const Default: Story = {
     // (glass/bordered) refract actual content rather than a checkerboard.
     <Stack>
       <SectionCard>
+        {/* Row-label layout matching iOS DemoSection rows: each variant gets its
+            own row with a leading label — automatic/plain/bordered/prominent/
+            borderless/glass/glassProm — not a horizontal wrapping pill grid.
+            Ref: light/styles--top.png — vertical stack, label left, button right. */}
         <StorySection title="Styles">
-          {(["primary", "secondary", "tinted", "destructive", "plain", "glass", "glassProminent"] as const).map(
-            (variant) => (
-              <Button key={variant} {...args} variant={variant}>
-                {variant === "glassProminent" ? "GlassProm" : variant.charAt(0).toUpperCase() + variant.slice(1)}
-              </Button>
-            ),
-          )}
+          <Stack gap="var(--lq-space-8)">
+            {(
+              [
+                ["primary", "Prominent"],
+                ["glass", "Bordered"],
+                ["secondary", "Bordered (plain bg)"],
+                ["tinted", "Tinted"],
+                ["plain", "Plain"],
+                ["destructive", "Destructive"],
+                ["glassProminent", "Glass Prom"],
+              ] as const
+            ).map(([variant, label]) => (
+              <Row key={variant} gap="var(--lq-space-12)">
+                <Button {...args} variant={variant}>
+                  {label}
+                </Button>
+                <Caption>{label}</Caption>
+              </Row>
+            ))}
+          </Stack>
         </StorySection>
       </SectionCard>
 
@@ -95,7 +112,9 @@ export const Default: Story = {
         <StorySection title="Tint palette">
           {/* 13 system tints applied to the glassProminent (solid-tint) variant in a grid.
               Ref: light/tint--bottom.png, dark/tint--bottom.png Tint palette section. */}
-          <Grid cols={4} gap="var(--lq-space-12)">
+          {/* 3-column adaptive grid matching the iOS TintSweep minWidth layout
+              (ref: light/tint--bottom.png — 3-column grid per row). */}
+          <Grid cols={3} gap="var(--lq-space-12)">
             {LIQUID_COLORS.map((tint) => (
               <Button key={tint} variant="glassProminent" tint={tint}>
                 {tint.charAt(0).toUpperCase() + tint.slice(1)}
@@ -119,13 +138,26 @@ export const AllControls: Story = {
     <Stack>
       <SectionCard>
         <StorySection title="Styles">
-          {(["primary", "secondary", "tinted", "destructive", "plain", "glass", "glassProminent"] as const).map(
-            (variant) => (
-              <Button key={variant} {...args} variant={variant}>
-                {variant === "glassProminent" ? "GlassProm" : variant.charAt(0).toUpperCase() + variant.slice(1)}
-              </Button>
-            ),
-          )}
+          <Stack gap="var(--lq-space-8)">
+            {(
+              [
+                ["primary", "Prominent"],
+                ["glass", "Bordered"],
+                ["secondary", "Bordered (plain bg)"],
+                ["tinted", "Tinted"],
+                ["plain", "Plain"],
+                ["destructive", "Destructive"],
+                ["glassProminent", "Glass Prom"],
+              ] as const
+            ).map(([variant, label]) => (
+              <Row key={variant} gap="var(--lq-space-12)">
+                <Button {...args} variant={variant}>
+                  {label}
+                </Button>
+                <Caption>{label}</Caption>
+              </Row>
+            ))}
+          </Stack>
         </StorySection>
       </SectionCard>
 
@@ -171,7 +203,9 @@ export const AllControls: Story = {
 
       <SectionCard>
         <StorySection title="Tint palette">
-          <Grid cols={4} gap="var(--lq-space-12)">
+          {/* 3-column adaptive grid matching the iOS TintSweep minWidth layout
+              (ref: light/tint--bottom.png — 3-column grid per row). */}
+          <Grid cols={3} gap="var(--lq-space-12)">
             {LIQUID_COLORS.map((tint) => (
               <Button key={tint} variant="glassProminent" tint={tint}>
                 {tint.charAt(0).toUpperCase() + tint.slice(1)}

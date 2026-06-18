@@ -90,6 +90,22 @@
 }
 
 /*
+ * Disabled glassProminent: fully desaturated grey fill instead of a washed-out
+ * blue (ref: iOS disabled prominent button = grey capsule, not faded blue).
+ * Overrides the tinted fill so the disabled state reads as clearly inert.
+ * Uses gray-3 pair (light ≈ #C7C7CC / dark ≈ #48484A — the mid-range neutral
+ * that reads as a disabled surface in both schemes).
+ * Specificity (0,2,1) beats the base (0,2,0) so this wins over the tinted fill.
+ */
+.lq-button[data-variant="glassProminent"]:disabled {
+  background-color: light-dark(
+    var(--lq-color-system-gray-3-default-light, var(--lq-color-action-secondary)),
+    var(--lq-color-system-gray-3-default-dark, var(--lq-color-action-secondary))
+  );
+  color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
+}
+
+/*
  * Keyboard focus ring — WCAG 2.2 SC 2.4.13. `:focus-visible` shows only on
  * keyboard navigation. Composed as two stacked box-shadows: a 2px halo of the
  * page surface color immediately around the button, then a 2px accent ring
@@ -164,9 +180,16 @@
 
 .lq-button[data-variant="secondary"] {
   background-color: var(--lq-color-action-secondary);
-  /* No label colour: a neutral secondary surface inherits the engine's themed
-     default from .lq-glass — light-dark(label-primary-light=black,
-     label-primary-dark=white) — so the label flips with <Theme> (LQ-534). */
+  /*
+   * Bordered (secondary) label: systemBlue tinted text — iOS bordered buttons
+   * always carry the accent-tinted label colour in both schemes (ref:
+   * light/styles--top.png row "bordered" — blue "Secondary" text). Uses the
+   * system-blue pair so it adapts to scheme changes; falls back to --lq-color-accent.
+   */
+  color: light-dark(
+    var(--lq-color-system-blue-default-light, var(--lq-color-accent)),
+    var(--lq-color-system-blue-default-dark, var(--lq-color-accent))
+  );
 }
 
 .lq-button[data-variant="tinted"] {
@@ -198,13 +221,18 @@
 
 .lq-button[data-variant="plain"] {
   /*
-   * plain variant: text-only, no capsule. Label is label-primary (black light /
-   * white dark) matching the iOS demo-app "plain → Button" row which shows
-   * neutral-black text — not the accent blue (ref: light/styles--top.png row
-   * "plain"). (LQ-710 polish)
+   * plain variant: chromeless text-only button — no capsule chrome. The iOS
+   * "automatic / plain / borderless" style renders as bare tinted text with no
+   * fill. Label carries the system-blue accent (the same tinted text iOS shows
+   * for Cancel / plain actions in modal presentations). Uses system-blue pair
+   * for scheme-adaptive tint; falls back to --lq-color-accent.
+   * (ref: iOS borderless / plain button = tinted text, no capsule)
    */
   background-color: var(--lq-color-action-plain);
-  color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
+  color: light-dark(
+    var(--lq-color-system-blue-default-light, var(--lq-color-accent)),
+    var(--lq-color-system-blue-default-dark, var(--lq-color-accent))
+  );
 }
 
 /*
@@ -223,12 +251,17 @@
  * (applied via .lq-glass) already refracts the backdrop through the frosted fill
  * (--lq-glass-fill-0). Setting the background explicitly to the engine fill-0 so
  * the capsule reads as translucent in browsers without backdrop-filter support.
- * Label colour inherits the engine's themed default (label-primary light/dark).
- * Ref: light/styles--top.png row "glass/bordered" — diagonal stripes visible
- * through the frosted capsule (LQ-710 polish).
+ * Label colour: systemBlue tinted text — iOS glass/bordered buttons carry the
+ * accent-blue label (ref: light/styles--top.png row "glass/bordered" + Roles
+ * row "Default" — blue text on frosted capsule). Uses system-blue pair for
+ * scheme adaptation; falls back to --lq-color-accent.
  */
 .lq-button[data-variant="glass"] {
   background-color: var(--lq-glass-fill-0);
+  color: light-dark(
+    var(--lq-color-system-blue-default-light, var(--lq-color-accent)),
+    var(--lq-color-system-blue-default-dark, var(--lq-color-accent))
+  );
 }
 
 /*
@@ -481,12 +514,13 @@
   cursor: pointer;
   touch-action: none;
   /* Off-track: the iOS switch off fill — a near-opaque neutral grey pill (the
-     reference reads ≈#E6E6E6 light / #39393D dark). System-gray siblings hit
-     both schemes exactly; the on-track accent fill is applied by
-     [data-state="on"] below (the lens flood lives on the thumb). */
+     reference reads ≈#E6E6E6 light / #5C5C5E dark). System-gray siblings hit
+     light; dark uses gray-2 (≈#636366) which is noticeably visible as a
+     dark-grey capsule against the dark background, matching the iOS off-state
+     in refs/sim/toggle/dark/switch-states--default.png. */
   background-color: light-dark(
     var(--lq-color-system-gray-5-default-light, var(--lq-color-action-secondary)),
-    var(--lq-color-system-gray-4-default-dark, var(--lq-color-action-secondary))
+    var(--lq-color-system-gray-2-default-dark, var(--lq-color-action-secondary))
   );
   transition: background-color var(--lq-duration-standard) var(--lq-easing-standard);
 }
@@ -567,12 +601,16 @@
 
 /* On-track: the accent fill. Default = iOS system green (HIG switch-on),
    diverging from the LiquidComponentProps tint default of accent/systemBlue;
-   [data-tint] below recolours it across the system palette. */
+   [data-tint] below recolours it across the system palette.
+   The inset box-shadow reproduces the bordered-track appearance visible in
+   refs/sim/toggle/light/tint-palette--default.png: a thin white inner ring
+   between the tinted track fill and the thumb, adding a subtle glass border. */
 .lq-toggle[data-state="on"] {
   background-color: light-dark(
     var(--lq-color-system-green-default-light, var(--lq-color-accent)),
     var(--lq-color-system-green-default-dark, var(--lq-color-accent))
   );
+  box-shadow: inset 0 0 0 var(--lq-space-2) var(--lq-color-glass-tint-light);
 }
 
 /* Sizes — small is the compact switch; regular is the default declared on the
@@ -591,11 +629,19 @@
 /* Tint axis — recolour the on-track accent AND the focus ring across the
    system-colour palette. Toggle is the first control to implement [data-tint]
    (declared by LiquidComponentProps, applied here in CSS). Each maps to the
-   system-<tint>-default pair; `gray` has no system token and `accent` is the
-   universal accent, so both fall back to --lq-color-accent. */
-.lq-toggle[data-tint="accent"][data-state="on"],
-.lq-toggle[data-tint="gray"][data-state="on"] {
+   system-<tint>-default pair; `accent` falls back to --lq-color-accent;
+   `gray` maps to --lq-color-system-gray-1 (neutral mid-grey ≈#8E8E93 in both
+   schemes) so the last palette cell matches the neutral grey in the sim
+   reference (refs/sim/toggle/light/tint-palette--default.png), not blue. */
+.lq-toggle[data-tint="accent"][data-state="on"] {
   background-color: var(--lq-color-accent);
+}
+
+.lq-toggle[data-tint="gray"][data-state="on"] {
+  background-color: light-dark(
+    var(--lq-color-system-gray-1-default-light, var(--lq-color-action-secondary)),
+    var(--lq-color-system-gray-1-default-dark, var(--lq-color-action-secondary))
+  );
 }
 
 .lq-toggle[data-tint="blue"][data-state="on"] {
@@ -705,14 +751,18 @@
   justify-content: center;
 }
 
-/* Button-variant ON: the tint accent floods the capsule (same token axis as
-   the switch; no tint-specific overrides needed — [data-tint] selectors above
-   still apply). */
+/* Button-variant ON: the accent-blue fill floods the capsule — the iOS
+   `.toggleStyle(.button)` uses the accent colour (typically systemBlue), not
+   the switch's green (ref: iOS button-style--default.png — blue fill for the
+   selected/on pill). Uses system-blue pair for scheme adaptation. The
+   [data-tint] selectors from the base on rule still apply when a custom tint
+   is set, but the default is blue (not green like the switch). */
 .lq-toggle[data-variant="button"][data-state="on"] {
   background-color: light-dark(
-    var(--lq-color-system-green-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-green-default-dark, var(--lq-color-accent))
+    var(--lq-color-system-blue-default-light, var(--lq-color-accent)),
+    var(--lq-color-system-blue-default-dark, var(--lq-color-accent))
   );
+  color: var(--lq-color-on-action-primary);
 }
 
 /* Button variant: hide the sliding thumb — the capsule itself is the visual.
@@ -2379,10 +2429,17 @@
 /* --- specificity (0,1,0): base --- */
 
 .lq-progress {
-  /* Spinner diameter — resolved via [data-size] overrides below. */
+  /* Spinner diameter — resolved via [data-size] overrides below.
+     Values match the iOS sim three-step scale:
+       Small  ≈ 16pt  → --lq-space-16 (1rem  = 16px)
+       Regular ≈ 20pt → --lq-space-20 (1.25rem = 20px)
+       Large  ≈ 28pt  → calc(space-24 + space-4) = 28px ≈ 1.75× Small
+     The previous Large (32px = 2×Small) compressed the visual ratio; 28px
+     gives the pronounced three-step scale visible in the sim reference
+     (refs/sim/progress-indicator/light/sizes-circular--small-regular-large.png). */
   --lq-progress-spinner-d-small: var(--lq-space-16);
-  --lq-progress-spinner-d-regular: var(--lq-space-24);
-  --lq-progress-spinner-d-large: var(--lq-space-32);
+  --lq-progress-spinner-d-regular: var(--lq-space-20);
+  --lq-progress-spinner-d-large: calc(var(--lq-space-24) + var(--lq-space-4));
 
   /* Linear bar track height — named alias for the geometry token so callsites
      can override via a single custom property (ADR-0026 pattern).
@@ -2466,6 +2523,13 @@
   inset-block: 0;
   inset-inline-start: 0;
   width: var(--lq-progress-fill-w, 0%);
+  /* min-width: ensures the fill is always at least the track height wide (a
+     small rounded dot) even at value=0, so the fill element renders visibly
+     and `border-radius` on a zero-width element does not vanish. */
+  min-width: var(--lq-progress-bar-h, var(--lq-space-4));
+  /* border-radius must be applied at ALL fill widths including 100% so the
+     right end of the fill always shows a rounded pill terminus (not a squared
+     edge when it fills the full track). */
   border-radius: var(--lq-radius-pill);
   /* Default fill: system blue (Apple HIG linear bar default). Overridden by
      [data-tint] rules below. */
@@ -2497,13 +2561,23 @@
   --lq-progress-spinner-d: var(--lq-progress-spinner-d-large);
 }
 
-/* Linear variant — the root stretches to fill its flex container (e.g. a Row
-   or SectionCard column) so the bar spans full card width like the iOS reference.
-   The track max-width still enforces the spec cap via --lq-progress-bar-w. */
+/* Linear variant — the root and track both stretch to fill the available
+   container width (flex/block parent) so bars span full card width like the
+   iOS reference. --lq-progress-track-w defaults to 100% so the track fills
+   its parent; the max-width cap is removed for the linear variant so wider
+   parent containers are not clipped to the compact circular-layout geometry. */
 .lq-progress[data-variant="linear"] {
   display: flex;
-  width: 100%;
+  width: var(--lq-progress-track-w, 100%);
   align-items: center;
+}
+
+.lq-progress[data-variant="linear"] .lq-progress-track {
+  /* Remove the compact max-width cap for the linear bar — let it fill the
+     available parent width (the cap was sized for the circular inline layout,
+     not the full-width bar the iOS reference shows). */
+  max-width: none;
+  width: 100%;
 }
 
 /* Tint axis — recolour the fill and the spinner spokes.
