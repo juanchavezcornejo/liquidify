@@ -36,28 +36,30 @@ export const Default: Story = {
       <SectionCard>
         <StorySection title="States & Content">
           {/* Determinate linear bar — value at 0 / 25 / 50 / 75 / 100%.
-              Mirrors the iOS sim determinate cell. */}
+              Mirrors the iOS sim determinate cell: Caption label appears ABOVE
+              the bar so each row reads label-then-bar (matching the iOS layout
+              in refs/sim/progress-indicator/light/overview--top.png). */}
           <Stack gap="var(--lq-space-12)">
-            <Row gap="var(--lq-space-12)">
-              <ProgressIndicator aria-label="0%" value={0} />
+            <Stack gap="var(--lq-space-4)">
               <Caption>0%</Caption>
-            </Row>
-            <Row gap="var(--lq-space-12)">
-              <ProgressIndicator aria-label="25%" value={0.25} />
+              <ProgressIndicator aria-label="0%" value={0} />
+            </Stack>
+            <Stack gap="var(--lq-space-4)">
               <Caption>25%</Caption>
-            </Row>
-            <Row gap="var(--lq-space-12)">
+              <ProgressIndicator aria-label="25%" value={0.25} />
+            </Stack>
+            <Stack gap="var(--lq-space-4)">
+              <Caption>50%</Caption>
               <ProgressIndicator aria-label="50%" value={0.5} label="50%" />
-              <Caption>50% with label</Caption>
-            </Row>
-            <Row gap="var(--lq-space-12)">
-              <ProgressIndicator aria-label="75%" value={0.75} />
+            </Stack>
+            <Stack gap="var(--lq-space-4)">
               <Caption>75%</Caption>
-            </Row>
-            <Row gap="var(--lq-space-12)">
-              <ProgressIndicator aria-label="100%" value={1} />
+              <ProgressIndicator aria-label="75%" value={0.75} />
+            </Stack>
+            <Stack gap="var(--lq-space-4)">
               <Caption>100%</Caption>
-            </Row>
+              <ProgressIndicator aria-label="100%" value={1} />
+            </Stack>
           </Stack>
         </StorySection>
       </SectionCard>
@@ -65,21 +67,25 @@ export const Default: Story = {
       <SectionCard>
         <StorySection title="Sizes">
           {/* Circular spinner size sweep — small / regular / large.
-              The linear bar has a fixed geometry; only the spinner is sizable. */}
-          <Row gap="var(--lq-space-24)">
-            <Stack gap="var(--lq-space-8)">
-              <ProgressIndicator aria-label="Small spinner" size="small" />
+              Rendered in a vertical Stack with a label to the LEFT of each
+              spinner, matching the iOS sim sizes-circular layout:
+              refs/sim/progress-indicator/light/sizes-circular--small-regular-large.png
+              shows a vertical list with size labels left-aligned beside each
+              spinner (not a horizontal row of stacked items). */}
+          <Stack gap="var(--lq-space-12)">
+            <Row gap="var(--lq-space-12)">
               <Caption>Small</Caption>
-            </Stack>
-            <Stack gap="var(--lq-space-8)">
-              <ProgressIndicator aria-label="Regular spinner" size="regular" />
+              <ProgressIndicator aria-label="Small spinner" size="small" />
+            </Row>
+            <Row gap="var(--lq-space-12)">
               <Caption>Regular</Caption>
-            </Stack>
-            <Stack gap="var(--lq-space-8)">
-              <ProgressIndicator aria-label="Large spinner" size="large" />
+              <ProgressIndicator aria-label="Regular spinner" size="regular" />
+            </Row>
+            <Row gap="var(--lq-space-12)">
               <Caption>Large</Caption>
-            </Stack>
-          </Row>
+              <ProgressIndicator aria-label="Large spinner" size="large" />
+            </Row>
+          </Stack>
         </StorySection>
       </SectionCard>
 

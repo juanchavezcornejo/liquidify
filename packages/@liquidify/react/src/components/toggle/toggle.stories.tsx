@@ -54,11 +54,20 @@ export const Default: Story = {
         <StorySection title="Styles">
           {/* Button-variant glass capsule (SwiftUI .toggleStyle(.button)):
               the whole pill fills with the tint accent when on; no sliding
-              thumb. Maps to the iOS sim button-style--default cell. */}
+              thumb. The visible label (B/I/U + text) renders inside the capsule
+              via the children prop — the aria-label is the accessible name,
+              children is the visual content, matching the iOS sim
+              button-style--default.png "B Bold · I Italic · U Off" row. */}
           <Row gap="var(--lq-space-12)">
-            <Toggle aria-label="Bold" variant="button" defaultChecked />
-            <Toggle aria-label="Italic" variant="button" />
-            <Toggle aria-label="Off style" variant="button" disabled />
+            <Toggle aria-label="Bold" variant="button" defaultChecked>
+              B Bold
+            </Toggle>
+            <Toggle aria-label="Italic" variant="button">
+              I Italic
+            </Toggle>
+            <Toggle aria-label="Underline" variant="button" disabled>
+              U Off
+            </Toggle>
           </Row>
         </StorySection>
       </SectionCard>

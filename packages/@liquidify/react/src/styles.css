@@ -85,8 +85,29 @@
 }
 
 .lq-button:disabled {
+  /* Disabled: dim the surface and suppress interaction. The iOS disabled button
+     is a noticeably muted / desaturated capsule (ref: light/roles-states--mid.png
+     Disabled cell). Generic opacity-only dimming is a cross-variant safety net;
+     individual variant rules below apply a grey fill on surfaces that carry a
+     coloured fill (primary / glassProminent), so those read as clearly inert
+     rather than a washed-out tinted ghost. */
   opacity: 0.4;
   pointer-events: none;
+}
+
+/*
+ * Disabled primary: grey fill instead of a washed-out tinted ghost. The iOS
+ * disabled prominent button renders as a grey desaturated capsule (ref:
+ * light/roles-states--mid.png Disabled cell), not a faded blue. Gray-3 light
+ * ≈ #C7C7CC / dark ≈ #48484A — the mid-range neutral that reads as inert.
+ * Specificity (0,2,1) beats the base (0,2,0) so this wins over the tinted fill.
+ */
+.lq-button[data-variant="primary"]:disabled {
+  background-color: light-dark(
+    var(--lq-color-system-gray-3-default-light, var(--lq-color-action-secondary)),
+    var(--lq-color-system-gray-3-default-dark, var(--lq-color-action-secondary))
+  );
+  color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
 }
 
 /*
@@ -262,6 +283,12 @@
     var(--lq-color-system-blue-default-light, var(--lq-color-accent)),
     var(--lq-color-system-blue-default-dark, var(--lq-color-accent))
   );
+  /* Specular rim — the near-white top-edge hairline that lifts the frosted
+     capsule off the backdrop, matching the iOS sim "glass" row (bordered) where
+     the capsule shows a clear frosted white surface with a subtle highlight arc
+     (ref: light/styles--top.png row "glass"). Applied on the component rule so
+     the rim adds on top of whatever the engine's .lq-glass places. */
+  box-shadow: var(--lq-shadow-glass-edge), var(--lq-shadow-inset-rim);
 }
 
 /*
@@ -489,6 +516,13 @@
    * (e.g. high-contrast themes). 0.4 matches the iOS dimming level.
    */
   --lq-toggle-disabled-opacity: 0.4;
+  /*
+   * Thumb lift shadow — the soft neutral drop shadow below the disc that gives
+   * it a physical 3D lift off the track (ref: switch-states--default.png —
+   * thumb shows a soft shadow grounding it against the track surface). Defaults
+   * to the ambient-1 shadow; overrideable by high-contrast themes.
+   */
+  --lq-toggle-thumb-shadow: var(--lq-shadow-ambient-1);
   --lq-toggle-track-w: calc(var(--lq-space-48) + var(--lq-space-4));
   --lq-toggle-track-h: calc(var(--lq-space-28) + var(--lq-space-4));
   --lq-toggle-thumb-h: calc(var(--lq-toggle-track-h, var(--lq-space-32)) - 2 * var(--lq-toggle-pad, var(--lq-space-2)));
@@ -564,7 +598,12 @@
   inset: 0;
   border-radius: var(--lq-radius-pill);
   background-color: var(--lq-color-bg-primary);
-  box-shadow: var(--lq-shadow-glass-edge), var(--lq-shadow-ambient-1);
+  /* glass-edge: near-white top specular + bottom inner shade (the rimlight that
+     reads as a glass disc at rest, fading as the lens floods mid-flip).
+     thumb-shadow: the soft neutral drop shadow giving the disc 3D lift off the
+     track surface (ref: switch-states--default.png — the authentic iOS thumb
+     shows a clearly visible shadow grounding it against the track). */
+  box-shadow: var(--lq-shadow-glass-edge), var(--lq-toggle-thumb-shadow, var(--lq-shadow-ambient-1));
   opacity: calc(1 - var(--lq-lens-progress, 0));
   pointer-events: none;
 }
@@ -745,10 +784,23 @@
   padding-inline: var(--lq-toggle-button-pad-inline);
   /* Off state: glass surface (the engine applies the glass layers via useGlass).
      Overrides the grey track background of the switch. */
-  background-color: transparent;
+  background-color: var(--lq-glass-fill-0);
+  /* Specular rim so the off-state frosted pill reads as a glass capsule (like
+     the bordered button), matching the iOS button-style--default.png off state. */
+  box-shadow: var(--lq-shadow-glass-edge), var(--lq-shadow-inset-rim);
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  /* Off-state label colour: accent-blue tint (matches iOS button-style
+     off state where the label carries the system tint colour). Falls back to
+     --lq-color-accent (the universal accent when system-blue pair is absent). */
+  color: light-dark(
+    var(--lq-color-system-blue-default-light, var(--lq-color-accent)),
+    var(--lq-color-system-blue-default-dark, var(--lq-color-accent))
+  );
+  font-size: var(--lq-font-size-body);
+  font-weight: var(--lq-font-weight-semibold);
+  gap: var(--lq-space-4);
 }
 
 /* Button-variant ON: the accent-blue fill floods the capsule — the iOS
@@ -756,19 +808,34 @@
    the switch's green (ref: iOS button-style--default.png — blue fill for the
    selected/on pill). Uses system-blue pair for scheme adaptation. The
    [data-tint] selectors from the base on rule still apply when a custom tint
-   is set, but the default is blue (not green like the switch). */
+   is set, but the default is blue (not green like the switch). The glass rim
+   is cleared (box-shadow: none) so the solid-tint fill reads clean without a
+   frosted specular ring contradicting the solid colour. */
 .lq-toggle[data-variant="button"][data-state="on"] {
   background-color: light-dark(
     var(--lq-color-system-blue-default-light, var(--lq-color-accent)),
     var(--lq-color-system-blue-default-dark, var(--lq-color-accent))
   );
   color: var(--lq-color-on-action-primary);
+  box-shadow: none;
 }
 
 /* Button variant: hide the sliding thumb — the capsule itself is the visual.
    (The thumb is still in the DOM for engine binding; just invisible.) */
 .lq-toggle[data-variant="button"] .lq-toggle-thumb {
   display: none;
+}
+
+/* Button-variant label: the visible icon/text content inside the pill capsule.
+   Rendered above the (hidden) engine thumb. z-index: 1 lifts the label above
+   the engine's glass layers so it is not obscured by the frosted backdrop-filter.
+   Inherits color from the parent [data-variant="button"] rule (accent-blue off,
+   white on), so the label recolours automatically with state + [data-tint]. */
+.lq-toggle[data-variant="button"] .lq-toggle-btn-label {
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
+  user-select: none;
 }
 
 /*

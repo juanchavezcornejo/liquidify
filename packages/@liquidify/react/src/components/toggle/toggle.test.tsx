@@ -434,3 +434,30 @@ describe("Toggle — disabled suppresses interaction", () => {
     expect(onChange).not.toHaveBeenCalled()
   })
 })
+
+// ---------------------------------------------------------------------------
+// 13. button variant — visible children + variant-specific rendering
+// ---------------------------------------------------------------------------
+describe("Toggle — button variant", () => {
+  it("renders a .lq-toggle-btn-label span with the children when variant='button'", () => {
+    const { container } = render(
+      <Toggle aria-label="Bold" variant="button" defaultChecked>
+        B Bold
+      </Toggle>,
+    )
+    const label = container.querySelector(".lq-toggle-btn-label")
+    expect(label).toBeInTheDocument()
+    expect(label?.textContent).toBe("B Bold")
+  })
+
+  it("omits .lq-toggle-btn-label when no children are passed", () => {
+    const { container } = render(<Toggle aria-label="Bold" variant="button" />)
+    expect(container.querySelector(".lq-toggle-btn-label")).toBeNull()
+  })
+
+  it("does not render .lq-toggle-btn-label in the default switch variant", () => {
+    const { container } = render(<Toggle aria-label="Wi-Fi">text</Toggle>)
+    // children are ignored for switch variant — no label span is rendered
+    expect(container.querySelector(".lq-toggle-btn-label")).toBeNull()
+  })
+})

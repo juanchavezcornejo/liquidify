@@ -36,6 +36,7 @@ import {
   type KeyboardEvent,
   type PointerEvent,
   type ReactElement,
+  type ReactNode,
   useCallback,
   useEffect,
   useRef,
@@ -64,6 +65,18 @@ export type { LiquidColor, TintableControlProps } from "../../liquid-component-p
  * so merging onto an arbitrary child is not meaningful (ADR-0016).
  */
 export interface ToggleProps extends TintableControlProps, Pick<AriaAttributes, "aria-label" | "aria-labelledby"> {
+  /**
+   * Visible label content for the `"button"` variant (the iOS `.toggleStyle(.button)` analogue).
+   * When supplied with `variant="button"`, this content renders inside the pill capsule —
+   * an icon glyph, text, or an icon+text pair — and the capsule sizes to it.
+   * Ignored for the default `"switch"` variant (a switch renders no visible text of its own).
+   *
+   * @remarks
+   * `aria-label` / `aria-labelledby` is STILL required even when `children` is set,
+   * because the visible children may be an icon without an accessible text label.
+   */
+  readonly children?: ReactNode
+
   /**
    * Controlled checked state. Passing this switches Toggle to controlled mode:
    * the rendered state always reflects this value and the consumer owns it via
@@ -154,6 +167,7 @@ const FLIP_SLIDE_DELAY_MS = 130
  * ```
  */
 export const Toggle = ({
+  children,
   checked,
   defaultChecked = false,
   onChange,
@@ -315,6 +329,10 @@ export const Toggle = ({
         settle(on)
       }}
     >
+      {/* button variant: render the visible label content (icon/text/icon+text)
+          inside the pill capsule. The thumb is still in the DOM for engine
+          binding but is hidden via CSS — the capsule fill IS the visual. */}
+      {variant === "button" && children !== undefined ? <span className="lq-toggle-btn-label">{children}</span> : null}
       <GlassPrimitive ref={thumbRef} as="span" material="clear" perf="high" shape="pill" className="lq-toggle-thumb">
         <span aria-hidden="true" className="lq-toggle-coat" />
       </GlassPrimitive>
