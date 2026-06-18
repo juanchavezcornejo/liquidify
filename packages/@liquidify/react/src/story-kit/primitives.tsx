@@ -89,13 +89,12 @@ const CAPTION_STYLE: CSSProperties = {
 export const Caption = ({ children }: CaptionProps) => <p style={CAPTION_STYLE}>{children}</p>
 
 // Rounded-rect glass card matching the iOS demo scaffold section grouping.
-// Each section of the demo page wraps its rows in a card with a subtle border
-// and a translucent background, mirroring the iOS `List`-style grouped card.
+// Subtle bordered card — visible boundary without heavy frosted fill, matching
+// the demo-app DemoSection: a thin hairline border only, no translucent
+// background fill and no blur so the canvas backdrop is never occluded.
 const SECTION_CARD_FILLED_STYLE: CSSProperties = {
   borderRadius: 12,
-  border: "0.5px solid light-dark(rgba(0,0,0,0.08), rgba(255,255,255,0.12))",
-  background: "light-dark(rgba(255,255,255,0.72), rgba(30,30,30,0.60))",
-  backdropFilter: "blur(8px)",
+  border: "0.5px solid light-dark(rgba(0,0,0,0.18), rgba(255,255,255,0.20))",
   overflow: "hidden",
   padding: "0 16px",
 }

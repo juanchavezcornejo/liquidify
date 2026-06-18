@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react"
 import { LIQUID_COLORS } from "../../liquid-component-props"
-import { Caption, Row, SectionCard, Stack, StorySection } from "../../story-kit"
+import { Caption, Grid, Row, SectionCard, Stack, StorySection } from "../../story-kit"
 import { ProgressIndicator } from "./progress-indicator"
 
 const meta = {
@@ -86,13 +86,14 @@ export const Default: Story = {
       <SectionCard>
         <StorySection title="Tint palette">
           {/* 13-tint sweep at 60% — confirms the LiquidColor axis works across
-              the full system-colour vocabulary. Mirrors the iOS TintSweep.
-              No per-bar labels — the sim reference shows bars only. */}
-          <Stack gap="var(--lq-space-8)">
+              the full system-colour vocabulary. Mirrors the iOS TintSweep
+              (minWidth:140 per bar). 2-column grid so each linear bar is
+              full-width within its cell — matches the demo TintSweep layout. */}
+          <Grid cols={2} gap="var(--lq-space-8)" colSize="1fr">
             {LIQUID_COLORS.map((tint) => (
               <ProgressIndicator key={tint} aria-label={`${tint} 60%`} value={0.6} tint={tint} />
             ))}
-          </Stack>
+          </Grid>
         </StorySection>
       </SectionCard>
     </Stack>
