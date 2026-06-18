@@ -1959,6 +1959,16 @@
    */
   --lq-text-field-hpad: var(--lq-text-field-pad, var(--lq-space-8));
 
+  /*
+   * Shell fill token — a component-scoped alias of --lq-glass-fill-0 reduced
+   * toward transparent (55% of the material base). Cascades into the shell's
+   * background-color via .lq-text-field-shell so the backdrop content (the
+   * diagonal-stripe background in the lab) remains legibly visible through the
+   * field fill, matching the sim reference where stripes read through clearly.
+   * Backdrop-filter is unchanged — only the fill layer is lighter.
+   */
+  --lq-text-field-shell-fill: color-mix(in srgb, var(--lq-glass-fill-0) 55%, transparent);
+
   position: relative;
   display: inline-flex;
   flex-direction: column;
@@ -1983,12 +1993,13 @@
   border-radius: var(--lq-radius-8);
   /* Default (rounded variant): hairline separator border. */
   border: var(--lq-space-2) solid var(--lq-color-separator);
-  /* Glass fill: translucent adaptive fill — near-white light / near-black dark.
-     The engine's --lq-glass-fill-0 on .lq-glass provides the glass material;
-     this background-color is the rounded-variant explicit fill (fallback for
-     browsers without backdrop-filter). For automatic/plain, the fill is reset
-     to transparent below. */
-  background-color: var(--lq-glass-fill-0);
+  /* Glass fill: reduced-opacity translucent fill — 55% of the regular material
+     base so the backdrop content (diagonal-stripe lab background) remains
+     legibly visible through the field shell, matching the sim reference where
+     stripes read through clearly. Backdrop-filter is unaffected; only the fill
+     layer is lighter than the full engine default. For automatic/plain the fill
+     is reset to transparent below. */
+  background-color: var(--lq-text-field-shell-fill, var(--lq-glass-fill-0));
   transition: box-shadow var(--lq-duration-fast) var(--lq-easing-standard);
   overflow: hidden;
 }
@@ -2053,15 +2064,28 @@
   box-shadow: none;
 }
 
-/* Disabled: dim the shell + text. The native `disabled` attribute on the inner
-   element removes it from the tab order and blocks input; pointer-events:none on
-   the wrapper prevents all pointer interaction. Mirrors Toggle/Slider's disabled
-   dimming pattern. */
+/* Disabled: dim only the fill layer and input text, preserving the
+   backdrop-filter so the glass material remains visible (matching the sim
+   reference where diagonal stripes are still faintly visible through the
+   disabled field). opacity on the whole shell would dim the composited
+   backdrop-filter output as well; targeting fill + input separately keeps
+   the glass translucency alive. pointer-events:none is the interaction
+   suppressor — the native `disabled` attribute handles tab-order / input.
+   Mirrors the sim states--enabled-disabled.png reference. */
 .lq-text-field[data-disabled] {
   pointer-events: none;
 }
 
 .lq-text-field[data-disabled] .lq-text-field-shell {
+  /* Reduce only the fill layer opacity — preserve backdrop-filter at full
+     strength so the glass material (frosted stripes) remains legibly visible.
+     ADR-0003: color-mix with var(--lq-*) tokens; no raw rgba(). */
+  background-color: color-mix(in srgb, var(--lq-text-field-shell-fill, var(--lq-glass-fill-0)) 40%, transparent);
+  border-color: color-mix(in srgb, var(--lq-color-separator) 40%, transparent);
+}
+
+.lq-text-field[data-disabled] .lq-text-field-input {
+  /* Dim the text content to match the visual dimming. */
   opacity: 0.4;
 }
 

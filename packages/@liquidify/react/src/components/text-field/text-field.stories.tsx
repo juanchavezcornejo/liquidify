@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react"
 import { LIQUID_COLORS } from "../../liquid-component-props"
-import { Caption, Row, Stack, StorySection } from "../../story-kit"
+import { Caption, Grid, Row, Stack, StorySection } from "../../story-kit"
 import { TextField } from "./text-field"
 
 const meta = {
@@ -57,7 +57,7 @@ export const Default: Story = {
           </Row>
           <Row gap="var(--lq-space-12)">
             <Caption>secure</Caption>
-            <TextField aria-label="Password" variant="rounded" secure placeholder="Password" />
+            <TextField aria-label="Password" variant="rounded" secure defaultValue="password" placeholder="Password" />
           </Row>
           <Row gap="var(--lq-space-12)">
             <Caption>multiline</Caption>
@@ -66,6 +66,7 @@ export const Default: Story = {
               variant="rounded"
               multiline
               lineLimit={{ min: 2, max: 4 }}
+              defaultValue={"Line one\nLine two"}
               placeholder="Multiline"
             />
           </Row>
@@ -89,12 +90,13 @@ export const Default: Story = {
 
       <StorySection title="Tint palette">
         {/* The caret / selection accent across all thirteen LiquidColor tints.
-            Mirrors the sim Tint palette section (one field per tint colour). */}
-        <Stack gap="var(--lq-space-8)">
+            Mirrors the sim Tint palette section — 2-column grid with seeded
+            content "Aa" per cell to match refs/sim/text-field/light/tint-palette--grid.png. */}
+        <Grid cols={2} gap="var(--lq-space-8)">
           {LIQUID_COLORS.map((tint) => (
-            <TextField key={tint} aria-label={`${tint} tint`} variant="rounded" tint={tint} placeholder={tint} />
+            <TextField key={tint} aria-label={`${tint} tint`} variant="rounded" tint={tint} defaultValue="Aa" />
           ))}
-        </Stack>
+        </Grid>
       </StorySection>
     </Stack>
   ),

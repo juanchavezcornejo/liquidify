@@ -70,6 +70,7 @@ test.describe("TextField", () => {
       await page.getByRole("textbox", { name: "Rounded" }).waitFor()
       await expect(page).toHaveScreenshot(`text-field-default-${vp.name}.png`, {
         maxDiffPixelRatio: 0.005,
+        fullPage: true,
       })
     })
   }
