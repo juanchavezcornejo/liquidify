@@ -1157,12 +1157,14 @@
   width: 100%;
   height: var(--lq-slider-rail-h, var(--lq-space-4));
   /* iOS inactive-track fill: semi-transparent so the backdrop (diagonal stripes
-     in the lab reference) bleeds faintly through. --lq-color-separator is
-     rgba(0,0,0,0.12) in light and rgba(0,0,0,0.12) in dark — a thin neutral
-     overlay that reads as a light-grey groove on white and a darker groove on
-     dark, both translucent, matching the sim reference where stripes show
-     through the inactive track. */
-  background-color: light-dark(var(--lq-color-separator), var(--lq-color-action-secondary));
+     in the lab reference) bleeds faintly through. --lq-color-separator is a
+     thin neutral overlay that reads as a light-grey groove on white (light) and
+     a thin dark-grey groove on dark backgrounds, both translucent. Using the
+     same token in both schemes ensures a consistent neutral appearance matching
+     the sim reference (dark/variants--default-top.png shows a subtle dark-grey
+     groove that lets the backdrop show through — not the heavier opaque fill
+     that --lq-color-action-secondary produced in dark mode). */
+  background-color: var(--lq-color-separator);
   transform: translateY(-50%);
   pointer-events: none;
 }
@@ -1240,11 +1242,20 @@
   position: absolute;
   inset: 0;
   border-radius: var(--lq-radius-pill);
+  /*
+   * --lq-slider-coat-bg-dark: the dark-scheme coat fill — a brighter translucent
+   * white (0.85 alpha) so the thumb reads as a luminous near-white glass capsule
+   * against the dark rail. Higher alpha than --lq-color-glass-tint-light (0.70)
+   * so the pill silhouette is clearly legible in both the disabled and enabled
+   * states against the dark background.
+   * (ref: sim dark/variants--default-top.png — thumb appears luminous white)
+   */
+  --lq-slider-coat-bg-dark: color-mix(in srgb, var(--lq-color-bg-primary) 85%, transparent);
   /* Light: opaque white reads as a solid pill on the bright rail.
-     Dark: bright semi-translucent white (glass-tint-light = rgba(255,255,255,0.60))
+     Dark: bright semi-translucent white via --lq-slider-coat-bg-dark (0.85 alpha)
      so the thumb reads as a luminous near-white glass disc over dark backgrounds,
      matching the sim dark/variants--default-top.png bright capsule. */
-  background-color: light-dark(var(--lq-color-bg-primary), var(--lq-color-glass-tint-light));
+  background-color: light-dark(var(--lq-color-bg-primary), var(--lq-slider-coat-bg-dark));
   /* Tight, symmetric elevation shadow (X=0, small Y, moderate blur) maps to the
      sim thumb's soft halo directly beneath the disc, no diagonal projection. */
   box-shadow: var(--lq-shadow-level1);
@@ -2669,16 +2680,17 @@
 
 .lq-progress {
   /* Spinner diameter — resolved via [data-size] overrides below.
-     Values match the iOS sim three-step scale:
-       Small  ≈ 16pt  → --lq-space-16 (1rem  = 16px)
-       Regular ≈ 20pt → --lq-space-20 (1.25rem = 20px)
-       Large  ≈ 28pt  → calc(space-24 + space-4) = 28px ≈ 1.75× Small
-     The previous Large (32px = 2×Small) compressed the visual ratio; 28px
-     gives the pronounced three-step scale visible in the sim reference
-     (refs/sim/progress-indicator/light/sizes-circular--small-regular-large.png). */
+     Values match the iOS sim three-step scale (≈2.5× Small→Large ratio):
+       Small  ≈ 16pt  → --lq-space-16
+       Regular ≈ 24pt → calc(space-20 + space-4) ≈ 1.5× Small
+       Large  ≈ 40pt  → calc(space-32 + space-8) ≈ 2.5× Small
+     The previous Large (28px) compressed the visual ratio to only 1.75×;
+     raising it to 40px reproduces the pronounced three-step scale visible
+     in the iOS sim reference:
+     refs/sim/progress-indicator/light/sizes-circular--small-regular-large.png */
   --lq-progress-spinner-d-small: var(--lq-space-16);
-  --lq-progress-spinner-d-regular: var(--lq-space-20);
-  --lq-progress-spinner-d-large: calc(var(--lq-space-24) + var(--lq-space-4));
+  --lq-progress-spinner-d-regular: calc(var(--lq-space-20) + var(--lq-space-4));
+  --lq-progress-spinner-d-large: calc(var(--lq-space-32) + var(--lq-space-8));
 
   /* Linear bar track height — named alias for the geometry token so callsites
      can override via a single custom property (ADR-0026 pattern).
@@ -2765,10 +2777,13 @@
   inset-block: 0;
   inset-inline-start: 0;
   width: var(--lq-progress-fill-w, 0%);
-  /* min-width: ensures the fill is always at least the track height wide (a
-     small rounded dot) even at value=0, so the fill element renders visibly
-     and `border-radius` on a zero-width element does not vanish. */
-  min-width: var(--lq-progress-bar-h, var(--lq-space-4));
+  /*
+   * --lq-progress-fill-min-width: zero so value=0 renders only the faint
+   * neutral track with no fill stub. The previous bar-height fallback produced
+   * a small coloured dot at the leading edge on zero-value bars (sim shows a
+   * clean empty groove at value=0 — no colour stub).
+   */
+  min-width: var(--lq-progress-fill-min-width, 0px);
   /* Default fill: system blue (Apple HIG linear bar default). Overridden by
      [data-tint] rules below. */
   background-color: light-dark(
@@ -2778,10 +2793,16 @@
   transition: width var(--lq-duration-standard) var(--lq-easing-standard);
 }
 
-/* Label (optional visible caption beside the spinner/bar). */
+/* Label (optional visible caption beside the spinner/bar).
+   --lq-progress-label-gap: the spacing between the bar/spinner and the label,
+   defaults to the component gap (--lq-space-8) so the label rides inline-end
+   of the track in both circular and linear variants. flex: none prevents the
+   label from being squashed when the track fills remaining flex space. */
 .lq-progress-label {
+  flex: none;
   color: light-dark(var(--lq-color-label-secondary-light), var(--lq-color-label-secondary-dark));
   font-size: var(--lq-font-size-caption1);
+  white-space: nowrap;
 }
 
 /* --- specificity (0,2,0): attribute selectors --- */

@@ -25,9 +25,12 @@ export const Default: Story = {
       <SectionCard>
         <StorySection title="Styles">
           {/* Indeterminate circular spinner — the primary "something is happening"
-              affordance. Mirrors the iOS sim indeterminate cell: spinner + "Loading"
-              label rendered inline beside it. */}
+              affordance. Mirrors the iOS sim indeterminate cell: first a bare
+              spinner (no label), then a spinner + "Loading" label inline beside
+              it. The sim section 1 shows two spinner instances — one bare and
+              one with a label. */}
           <Stack gap="var(--lq-space-8)">
+            <ProgressIndicator aria-label="Spinner" />
             <ProgressIndicator aria-label="Loading" label="Loading" />
           </Stack>
         </StorySection>

@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react"
 import { Icon } from "../../icon"
 import { LIQUID_COLORS } from "../../liquid-component-props"
-import { Caption, Row, Stack, StorySection } from "../../story-kit"
+import { Caption, Grid, Row, Stack, StorySection } from "../../story-kit"
 import { Slider } from "./slider"
 
 const meta = {
@@ -54,9 +54,11 @@ export const Default: Story = {
       </StorySection>
 
       <StorySection title="Tint palette">
-        {LIQUID_COLORS.map((tint) => (
-          <Slider key={tint} aria-label={`${tint} fill`} tint={tint} defaultValue={0.6} />
-        ))}
+        <Grid cols={2} gap="var(--lq-space-8)" colSize="1fr">
+          {LIQUID_COLORS.map((tint) => (
+            <Slider key={tint} aria-label={`${tint} fill`} tint={tint} defaultValue={0.6} />
+          ))}
+        </Grid>
       </StorySection>
 
       <StorySection title="Content">

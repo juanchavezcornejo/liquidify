@@ -73,7 +73,7 @@ four axes map onto the sanctioned vocabulary as follows:
 | StorySection      | Owner axis        | Shows                                                       |
 |-------------------|-------------------|------------------------------------------------------------|
 | States & Content  | States            | **rest** and **disabled** side by side (one States section only). Disabled = dimmed fill + **grey** thumb, like Toggle. |
-| Styles            | Variants          | `plain` (continuous, full-width), `stepped` (discrete via `step`, showing the step count), and `bounds` (start/end speaker icons flanking a shortened track). |
+| Styles            | Variants          | `plain` (continuous, full-width), `stepped` (discrete via `step`, showing the step count), and `bounds` (start/end volume icons flanking a shortened track). |
 | Tint palette      | Tint palette      | the accent fill across the thirteen `LiquidColor` tints.    |
 | Content           | Value extremes    | minimum (fill ≈ 0) and maximum (fill full-width), incl. the glassy magnifier extending past the bar end at max. |
 
@@ -127,7 +127,7 @@ an interactive control).
 
 | Prop | Type | Purpose |
 |------|------|---------|
-| `name` | `string` (a small named set, e.g. `"speaker"` / `"speaker.wave"`) | Selects which glyph to render. |
+| `name` | `string` (a small named set, e.g. `"volume"` / `"volume-high"`) | Selects which glyph to render. |
 | `tint` | `LiquidColor` (inherited from `LiquidBaseProps`) | Accent of the glyph. |
 | `className` / `ref` / `asChild` | inherited | Standard surface seam. |
 | `material` / `perf` | inherited from `PresentationalProps` | The glass-material knob (icons may render on glass). |
@@ -140,8 +140,8 @@ colour literals — sizing/stroke are `var(--lq-*)` tokens (ADR-0003/0025),
 `currentColor`/`data-tint`-resolved fill.
 
 The slider's `minIcon` / `maxIcon` props accept any `<Icon>` / `ReactNode`,
-so a consumer can pass a custom node; the stories pass `<Icon name="speaker" />`
-and `<Icon name="speaker.wave" />` (the reference's start/end speaker icons).
+so a consumer can pass a custom node; the stories pass `<Icon name="volume" />`
+and `<Icon name="volume-high" />` (the reference's start/end volume icons).
 
 ## States
 
