@@ -8,8 +8,8 @@
  *
  * Coverage targets (ADR-0002): 100% line, 85% branch.
  *
- * Mutation probe (ADR-0002): flip `variant = "primary"` to `"secondary"` in
- * the button.tsx default arg — the "default variant is primary" test goes red.
+ * Mutation probe (ADR-0002): flip `variant = "automatic"` to `"bordered"` in
+ * the button.tsx default arg — the "default variant is automatic" test goes red.
  * Verified red, then reverted; probe trailer recorded on this commit.
  *
  * Testing libraries used:
@@ -107,20 +107,28 @@ describe("Button — DOM root", () => {
 })
 
 // ---------------------------------------------------------------------------
-// 2. Default variant is primary
+// 2. Default variant is automatic (SwiftUI-literal default)
 // ---------------------------------------------------------------------------
 describe("Button — default variant", () => {
-  it("default variant is primary via data-variant attribute", () => {
+  it("default variant is automatic via data-variant attribute", () => {
     render(<Button>Action</Button>)
-    expect(screen.getByRole("button")).toHaveAttribute("data-variant", "primary")
+    expect(screen.getByRole("button")).toHaveAttribute("data-variant", "automatic")
   })
 })
 
 // ---------------------------------------------------------------------------
-// 3. Variant prop sets data-variant
+// 3. Variant prop sets data-variant — one per SwiftUI buttonStyle
 // ---------------------------------------------------------------------------
 describe("Button — variant prop", () => {
-  const variants = ["primary", "secondary", "tinted", "destructive", "plain"] as const
+  const variants = [
+    "automatic",
+    "plain",
+    "bordered",
+    "borderedProminent",
+    "borderless",
+    "glass",
+    "glassProminent",
+  ] as const
 
   for (const variant of variants) {
     it(`variant="${variant}" sets data-variant="${variant}"`, () => {
@@ -128,6 +136,35 @@ describe("Button — variant prop", () => {
       expect(screen.getByRole("button")).toHaveAttribute("data-variant", variant)
     })
   }
+})
+
+// ---------------------------------------------------------------------------
+// 3b. Role prop sets data-role — orthogonal to variant (SwiftUI Button(role:))
+// ---------------------------------------------------------------------------
+describe("Button — role prop", () => {
+  const roles = ["destructive", "cancel"] as const
+
+  for (const role of roles) {
+    it(`role="${role}" sets data-role="${role}"`, () => {
+      render(<Button role={role}>Action</Button>)
+      expect(screen.getByRole("button")).toHaveAttribute("data-role", role)
+    })
+  }
+
+  it("omits data-role when no role is given (neutral button)", () => {
+    render(<Button>Action</Button>)
+    expect(screen.getByRole("button")).not.toHaveAttribute("data-role")
+  })
+
+  it("role is rendered as data-role, never the DOM role attribute", () => {
+    // `role` here is Button's SwiftUI action-role prop (rendered as data-role),
+    // NOT the DOM ARIA role — which is exactly what this test asserts. Biome
+    // cannot tell a custom component's `role` prop from the aria role attribute.
+    // biome-ignore lint/a11y/useValidAriaRole: custom-component prop, not an ARIA role
+    render(<Button role="destructive">Action</Button>)
+    // getByRole("button") still resolves → the implicit button role is intact.
+    expect(screen.getByRole("button")).not.toHaveAttribute("role")
+  })
 })
 
 // ---------------------------------------------------------------------------

@@ -27,15 +27,33 @@ DOM root is `<button type="button">`; no nested interactive elements.
 
 ## Variants
 
-| Variant      | Use                                          |
-|--------------|----------------------------------------------|
-| `primary`    | Default. The single most-likely action.      |
-| `secondary`  | Alternate action; lower visual weight.       |
-| `tinted`     | Tinted glass (color-flooded); neutral verbs. |
-| `destructive`| Irreversible / data-loss actions.            |
-| `plain`      | Text-only glass; inline / list-row actions.  |
+`variant` is the SwiftUI `buttonStyle`, names kept 1:1 with Apple
+(`~/Projects/demo-app` ButtonDemo "Styles"). Exactly one per Button. The visual
+target for each is its row in `refs/sim/button` (the fidelity oracle).
 
-Exactly one variant per Button. Default `primary`.
+| `variant` (SwiftUI buttonStyle) | Surface                              | Label colour |
+|---------------------------------|--------------------------------------|--------------|
+| `automatic`         | None (chromeless) — context default          | systemBlue |
+| `plain`             | None (chromeless)                            | default label (black/white) |
+| `bordered`          | Frosted Liquid-Glass capsule (refracts bg)   | systemBlue |
+| `borderedProminent` | Solid systemBlue fill                        | white |
+| `borderless`        | None (chromeless)                            | systemBlue |
+| `glass`             | Liquid-Glass capsule + specular rim          | systemBlue |
+| `glassProminent`    | Solid tint fill + prominent specular         | white |
+
+Default `automatic` (SwiftUI's literal default — chromeless tinted text).
+
+### Roles
+
+`role` is **orthogonal** to `variant` (SwiftUI `Button(role:)`): it states the
+action's purpose and recolours the label (and, on the prominent variants, the
+fill) without changing the chrome. Surfaced as `data-role`; omit for a neutral
+button. Per the sim Roles row a role changes label colour only.
+
+| `role`        | Treatment |
+|---------------|-----------|
+| `destructive` | Red label; red fill on `borderedProminent` / `glassProminent`. |
+| `cancel`      | Rendered like a neutral button (semantic / styling hook only). |
 
 ## States
 
@@ -50,7 +68,7 @@ Exactly one variant per Button. Default `primary`.
 
 States are derived from props (`disabled`, `loading`) and from runtime
 (`:hover`, `:active`, `:focus-visible`). Variant ✗ state combinations are
-visually exhaustive (5 ✗ 6 = 30) and exercised by the test matrix.
+visually exhaustive (7 ✗ 6 = 42) and exercised by the test matrix.
 
 ## Sizes
 
@@ -77,7 +95,10 @@ below the touch floor; `--lq-hit-target-min` (28pt) is the pointer floor.
 
 ## Accessibility
 
-- WAI-ARIA: implicit role `button` via `<button>`. No explicit `role` prop.
+- WAI-ARIA: implicit role `button` via `<button>`. The `role` prop is the
+  SwiftUI action role (`destructive` / `cancel`), surfaced as `data-role` for
+  styling only — it is NOT the ARIA `role` attribute and adds no ARIA semantics;
+  the implicit `button` role is unchanged.
 - Disabled state uses native `disabled` (not `aria-disabled`); loading uses
   `aria-busy="true"` and keeps focusability.
 - Label is the accessible name (`aria-label` overrides when icon-only — not
@@ -108,10 +129,13 @@ component-scoped tokens (per the tokens package's flat-scale philosophy and
 - **Geometry:** `--lq-space-{12,16,20,32,40,48}`, `--lq-radius-10`,
   `--lq-radius-14`, `--lq-hit-target-{min,touch}`.
 - **Typography:** `--lq-font-size-{callout,body,title3}`,
-  `--lq-line-height-{callout,body,title3}`, `--lq-font-weight-semibold`.
-- **Color:** `--lq-color-action-{primary,secondary,tinted,destructive,plain}`
-  (surface fill) and
-  `--lq-color-on-action-{primary,secondary,tinted,destructive,plain}` (label).
+  `--lq-line-height-{callout,body,title3}`, `--lq-font-weight-medium`.
+- **Color:** `--lq-color-action-primary` / `--lq-color-on-action-primary`
+  (prominent solid fills + their white label), `--lq-glass-fill-0` (the
+  `bordered` / `glass` capsule fill, via the engine), the `--lq-color-system-blue-*`
+  pair (tinted labels), `--lq-color-system-red-*` (the `destructive` role), and
+  `--lq-color-label-primary-*` (the `plain` label; the chromeless trio's fill is
+  `transparent`).
 - **Motion:** `--lq-duration-fast` (hover/focus), `--lq-duration-snappy`
   (press), `--lq-easing-standard`.
 
@@ -141,7 +165,7 @@ by the e2e screenshot suite.
 | ios     | ✓  | ✓  | ✓  | ✓  | ✓   |
 | ipados  | ✓  | ✓  | ✓  | ✓  | ✓   |
 
-The Playwright suite (LQ-419) currently runs the default-md primary button
+The Playwright suite (LQ-419) currently runs the default-md button
 across the five viewports on Chromium. Platform projects (ios/ipados via
 device profiles) + variant ✗ size parametrisation are tracked as a v0.1
 follow-up so the matrix isn't a 5-cell single-cell pretender.
@@ -152,7 +176,7 @@ follow-up so the matrix isn't a 5-cell single-cell pretender.
 2. `pnpm --filter @liquidify/react test` is green; line coverage 100%,
    branch coverage ≥85% (ADR-0002 floor).
 3. `pnpm --filter @liquidify/react e2e` is green. Visual baselines: the
-   default-md primary button is captured on Chromium across the 5 viewport
+   default-md button is captured on Chromium across the 5 viewport
    widths (sm, md, lg, xl, 2xl) as full-viewport screenshots, with
    `maxDiffPixelRatio` ≤ 0.005. Full (platform × variant × size) matrix
    coverage — device-emulated `ios`/`ipados` projects and the variant×size

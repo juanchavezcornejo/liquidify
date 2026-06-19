@@ -29,7 +29,7 @@
  * @see §11 — Spec as source of truth (bible)
  */
 
-export type { ButtonProps, ButtonSize, ButtonVariant } from "./components/button/button"
+export type { ButtonProps, ButtonRole, ButtonSize, ButtonVariant } from "./components/button/button"
 export { Button } from "./components/button/button"
 export type { MenuItem, MenuNode, MenuProps, MenuSection, MenuSubmenu } from "./components/menu/menu"
 export { Menu } from "./components/menu/menu"

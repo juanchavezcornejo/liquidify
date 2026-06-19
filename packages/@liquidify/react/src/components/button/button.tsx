@@ -13,7 +13,7 @@
  *
  * @example
  * ```tsx
- * <Button variant="primary" size="regular" onClick={handleSave}>Save changes</Button>
+ * <Button variant="borderedProminent" size="regular" onClick={handleSave}>Save changes</Button>
  * ```
  */
 import { useGlass } from "@liquidify/glass"
@@ -24,8 +24,25 @@ import "../../styles.css"
 
 export type { LiquidColor, SizedControlProps, TintableControlProps } from "../../liquid-component-props"
 
-/** All supported button variants. */
-export type ButtonVariant = "primary" | "secondary" | "tinted" | "destructive" | "plain" | "glass" | "glassProminent"
+/**
+ * All supported button variants — one per SwiftUI `buttonStyle`, names kept 1:1
+ * with Apple (`~/Projects/demo-app` ButtonDemo "Styles" section).
+ */
+export type ButtonVariant =
+  | "automatic"
+  | "plain"
+  | "bordered"
+  | "borderedProminent"
+  | "borderless"
+  | "glass"
+  | "glassProminent"
+
+/**
+ * Button role — the purpose of the action, **orthogonal** to {@link ButtonVariant}.
+ * Mirrors SwiftUI `Button(role:)`; a role recolours the label (and, on prominent
+ * variants, the fill) without changing the chrome. Omit for a neutral button.
+ */
+export type ButtonRole = "destructive" | "cancel"
 
 /** The subset of the canonical size scale Button implements (ADR-0018). */
 export type ButtonSize = "small" | "regular" | "large"
@@ -62,20 +79,34 @@ export interface ButtonProps extends SizedControlProps, TintableControlProps {
   readonly children: ReactNode
 
   /**
-   * Visual variant of the button surface. Controls which `--lq-color-action-*`
-   * tokens are applied via the `data-variant` attribute selector in CSS.
+   * Visual variant of the button surface — the SwiftUI `buttonStyle`, surfaced
+   * as the `data-variant` attribute and resolved to chrome + label colour in CSS.
    *
-   * - `primary` — solid systemBlue fill, white label (the SwiftUI `.borderedProminent` analogue).
-   * - `secondary` — frosted-glass capsule, default label color (`.bordered`).
-   * - `tinted` — accent-flooded frosted capsule with tinted label.
-   * - `destructive` — solid systemRed fill, white label.
-   * - `plain` — text-only, no capsule chrome; label is the accent color.
-   * - `glass` — live Liquid-Glass capsule refracting the backdrop, label-colored text.
-   * - `glassProminent` — solid tint fill with Liquid-Glass specular edge.
+   * - `automatic` — context default; text-only, system-blue label, no capsule.
+   * - `plain` — text-only, no capsule; label is the **default label colour**
+   *   (black in light / white in dark).
+   * - `bordered` — frosted Liquid-Glass capsule that refracts the backdrop;
+   *   system-blue label.
+   * - `borderedProminent` — solid systemBlue fill, white label.
+   * - `borderless` — text-only, no capsule; system-blue label.
+   * - `glass` — live Liquid-Glass capsule refracting the backdrop; blue label.
+   * - `glassProminent` — solid tint fill with a prominent Liquid-Glass specular edge.
    *
-   * @defaultValue `"primary"`
+   * @defaultValue `"automatic"`
    */
   readonly variant?: ButtonVariant
+
+  /**
+   * The button's {@link ButtonRole | role} — its purpose, **orthogonal** to
+   * {@link ButtonProps.variant | variant} (SwiftUI `Button(role:)`). Surfaced as
+   * `data-role` (a styling hook only — never the DOM `role` attribute, which would
+   * clobber the implicit `button` role). Omit for a neutral button.
+   *
+   * - `destructive` — irreversible / data-loss action; red label (red fill on the
+   *   prominent variants).
+   * - `cancel` — dismisses without committing; rendered like a neutral button.
+   */
+  readonly role?: ButtonRole
 
   /**
    * Size of the button — the `small · regular · large` subset of the canonical
@@ -144,12 +175,13 @@ export interface ButtonProps extends SizedControlProps, TintableControlProps {
  *
  * @example
  * ```tsx
- * <Button variant="destructive" onClick={handleDelete}>Delete account</Button>
+ * <Button role="destructive" onClick={handleDelete}>Delete account</Button>
  * ```
  */
 export const Button = ({
   children,
-  variant = "primary",
+  variant = "automatic",
+  role,
   size = "regular",
   tint,
   disabled = false,
@@ -238,6 +270,7 @@ export const Button = ({
         {...glassAttrs}
         ref={setRef}
         data-variant={variant}
+        data-role={role}
         data-size={size}
         data-tint={tint}
         aria-busy={loading || undefined}
@@ -260,6 +293,7 @@ export const Button = ({
       ref={setRef}
       type="button"
       data-variant={variant}
+      data-role={role}
       data-size={size}
       data-tint={tint}
       disabled={disabled}
