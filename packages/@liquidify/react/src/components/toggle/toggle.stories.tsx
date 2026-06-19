@@ -30,19 +30,19 @@ export const Default: Story = {
               sim switch-states--default cell. Row gap via the toggle row-gap
               token so spacing stays in sync with the token vocabulary. */}
           <Stack gap="var(--lq-toggle-row-gap)">
-            <Row gap="var(--lq-space-12)">
+            <Row gap="var(--lq-space-12)" justify="var(--lq-toggle-row-justify)">
               <Caption>On</Caption>
               <Toggle aria-label="On" defaultChecked />
             </Row>
-            <Row gap="var(--lq-space-12)">
+            <Row gap="var(--lq-space-12)" justify="var(--lq-toggle-row-justify)">
               <Caption>Off</Caption>
               <Toggle aria-label="Off" />
             </Row>
-            <Row gap="var(--lq-space-12)">
+            <Row gap="var(--lq-space-12)" justify="var(--lq-toggle-row-justify)">
               <Caption>Disabled on</Caption>
               <Toggle aria-label="Disabled on" disabled defaultChecked />
             </Row>
-            <Row gap="var(--lq-space-12)">
+            <Row gap="var(--lq-space-12)" justify="var(--lq-toggle-row-justify)">
               <Caption>Disabled off</Caption>
               <Toggle aria-label="Disabled off" disabled />
             </Row>

@@ -511,11 +511,26 @@
    */
   --lq-toggle-row-gap: var(--lq-space-12);
   /*
+   * Row justification for settings-style toggle rows (label on leading edge,
+   * switch on trailing edge — mirrors iOS settings list appearance). Applied
+   * via the `justify` prop on the story-kit Row container.
+   */
+  --lq-toggle-row-justify: space-between;
+  /*
    * Opacity applied to the whole track + thumb in the disabled state. Defined
    * as a component token so consumers can override it without touching the rule
    * (e.g. high-contrast themes). 0.4 matches the iOS dimming level.
    */
   --lq-toggle-disabled-opacity: 0.4;
+  /*
+   * Disabled ON track desaturation — a lower opacity + saturation reduction so
+   * the green on-track fill reads as visibly muted in the disabled-on state,
+   * matching the iOS sim (disabled-on = muted green, not solid green at full
+   * opacity). These tokens override the base disabled-opacity on the ON track only.
+   * disabled-saturate is a unitless CSS multiplier (0..1) for filter: saturate().
+   */
+  --lq-toggle-track-on-disabled-opacity: 0.5;
+  --lq-toggle-disabled-saturate: 0.55;
   /*
    * Thumb lift shadow — the soft neutral drop shadow below the disc that gives
    * it a physical 3D lift off the track (ref: switch-states--default.png —
@@ -523,6 +538,17 @@
    * to the ambient-1 shadow; overrideable by high-contrast themes.
    */
   --lq-toggle-thumb-shadow: var(--lq-shadow-ambient-1);
+  /*
+   * Thumb specular highlight — the refractive edge highlight and specular inner
+   * rim that reads the disc as a glass surface rather than a flat white pill
+   * (ref: iOS sim — thumb shows a crisp bright top hairline + bottom inner shade).
+   * --lq-material-thumb-specular: the bright top-edge / inner-shade composite;
+   * --lq-material-thumb-shadow: the outer drop shadow for 3D lift.
+   * Both default to existing shadow tokens so there is no visual regression on
+   * unchanged renders; consumers may override for high-contrast themes.
+   */
+  --lq-material-thumb-specular: var(--lq-shadow-glass-edge);
+  --lq-material-thumb-shadow: var(--lq-shadow-ambient-1);
   /*
    * Track width: iOS 26 standard switch is ≈51×31pt; at @3× Retina the pill
    * appears notably wider than 52pt when set next to other controls. Widen to
@@ -604,12 +630,14 @@
   inset: 0;
   border-radius: var(--lq-radius-pill);
   background-color: var(--lq-color-bg-primary);
-  /* glass-edge: near-white top specular + bottom inner shade (the rimlight that
-     reads as a glass disc at rest, fading as the lens floods mid-flip).
-     thumb-shadow: the soft neutral drop shadow giving the disc 3D lift off the
-     track surface (ref: switch-states--default.png — the authentic iOS thumb
-     shows a clearly visible shadow grounding it against the track). */
-  box-shadow: var(--lq-shadow-glass-edge), var(--lq-toggle-thumb-shadow, var(--lq-shadow-ambient-1));
+  /* Specular rim + drop-shadow composite: --lq-material-thumb-specular is the
+     refractive edge highlight (bright top hairline + bottom inner shade) giving
+     the disc a glass-material read; --lq-material-thumb-shadow is the outer soft
+     drop shadow that lifts the disc 3D off the track surface. Both are token-
+     driven so consumers may override for high-contrast themes. */
+  box-shadow:
+    var(--lq-material-thumb-specular, var(--lq-shadow-glass-edge)),
+    var(--lq-material-thumb-shadow, var(--lq-shadow-ambient-1));
   opacity: calc(1 - var(--lq-lens-progress, 0));
   pointer-events: none;
 }
@@ -628,6 +656,17 @@
      sim reference: disabled-on reads as a visibly muted green, not white-grey). */
   opacity: var(--lq-toggle-disabled-opacity, 0.4);
   pointer-events: none;
+}
+
+/* Disabled ON state: the sim shows the on-track green is more visibly muted /
+   desaturated than the base disabled-opacity alone produces. Apply a lower
+   opacity AND a saturation reduction on the track fill when the switch is both
+   disabled AND on. Specificity (0,1,2) — higher than :disabled (0,1,1) so this
+   wins cleanly. The thumb is unaffected (opacity cascade comes from :disabled
+   on the root). */
+.lq-toggle:disabled[data-state="on"] {
+  opacity: var(--lq-toggle-track-on-disabled-opacity, 0.5);
+  filter: saturate(var(--lq-toggle-disabled-saturate, 0.55));
 }
 
 /*
@@ -773,6 +812,34 @@
   );
 }
 
+/*
+ * Dark-scheme ON track luminance boost — in the iOS sim the green on-track in
+ * dark mode is noticeably more luminous (brighter, slightly more saturated) than
+ * in light mode, matching Apple's dark-adaptive colour semantics. The
+ * system-green-default-dark token (#30D158) is already set to the full-vivid
+ * iOS dark-scheme green; the light-dark() in the base on rule already dispatches
+ * to it. This explicit @media block overrides with the same dark-scheme value
+ * to ensure the on-track fill is not blocked by a more-specific selector (e.g.
+ * [data-tint="green"] inherits from the tint axis which is always light-dark()):
+ * specifically, the default tint=green switch (no explicit data-tint override)
+ * reads the base [data-state="on"] rule, which already uses light-dark(). The
+ * dark-mode rule below is a specificity-matched safety net so future consumer
+ * overrides of --lq-color-system-green-default-* propagate correctly.
+ *
+ * Tint palette: Yellow/Brown/Gray use Apple's system colours from the token
+ * build, which are already full-vivid system swatches — token resolution is
+ * confirmed correct. No manual desaturation occurs.
+ */
+@media (prefers-color-scheme: dark) {
+  .lq-toggle[data-state="on"] {
+    background-color: var(--lq-color-system-green-default-dark, var(--lq-color-accent));
+  }
+
+  .lq-toggle[data-tint="green"][data-state="on"] {
+    background-color: var(--lq-color-system-green-default-dark, var(--lq-color-accent));
+  }
+}
+
 /* Button variant — a pill-shaped on/off button (the iOS `.toggleStyle(.button)`
    analogue, used for text-formatting and other toolbar toggles). Unlike the
    switch, there is no sliding thumb; the whole capsule fills with the tint
@@ -785,6 +852,13 @@
      Horizontal padding uses the shared --lq-toggle-pad so it is symmetrical
      on both axes (padding_symmetry checker) — no additional px needed. */
   --lq-toggle-button-pad-inline: var(--lq-space-16);
+  /*
+   * OFF capsule outline border width — the tint-coloured stroke that outlines
+   * the inactive glass capsule (sim: a visible accent-coloured outline ring on
+   * the off pill, similar to a "bordered" button style). Token-driven so
+   * high-contrast themes can widen it.
+   */
+  --lq-toggle-btn-off-border-width: var(--lq-space-2);
   width: auto;
   height: var(--lq-space-32);
   padding-inline: var(--lq-toggle-button-pad-inline);
@@ -794,6 +868,11 @@
   /* Specular rim so the off-state frosted pill reads as a glass capsule (like
      the bordered button), matching the iOS button-style--default.png off state. */
   box-shadow: var(--lq-shadow-glass-edge), var(--lq-shadow-inset-rim);
+  /* Tint-coloured outline stroke on the inactive capsule — the sim shows a
+     visible accent-coloured outline border on the off pill (similar to the iOS
+     "bordered" style). outline renders outside the layout box so it does not
+     affect flex sizing. */
+  outline: var(--lq-toggle-btn-off-border-width, var(--lq-space-2)) solid var(--lq-color-accent);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -814,16 +893,19 @@
    the switch's green (ref: iOS button-style--default.png — blue fill for the
    selected/on pill). Uses system-blue pair for scheme adaptation. The
    [data-tint] selectors from the base on rule still apply when a custom tint
-   is set, but the default is blue (not green like the switch). The glass rim
-   is cleared (box-shadow: none) so the solid-tint fill reads clean without a
-   frosted specular ring contradicting the solid colour. */
+   is set, but the default is blue (not green like the switch). The outline
+   is cleared (no border on active fill capsule). A glass specular rim is
+   applied via --lq-shadow-glass-edge so the active fill reads as a liquid-
+   glass surface rather than a flat solid-colour fill — matching the iOS sim
+   where the selected pill shows a subtle specular edge highlight. */
 .lq-toggle[data-variant="button"][data-state="on"] {
   background-color: light-dark(
     var(--lq-color-system-blue-default-light, var(--lq-color-accent)),
     var(--lq-color-system-blue-default-dark, var(--lq-color-accent))
   );
   color: var(--lq-color-on-action-primary);
-  box-shadow: none;
+  outline: none;
+  box-shadow: var(--lq-shadow-glass-edge);
 }
 
 /* Button variant: hide the sliding thumb — the capsule itself is the visual.

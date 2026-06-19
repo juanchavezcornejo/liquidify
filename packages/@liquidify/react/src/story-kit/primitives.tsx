@@ -17,6 +17,14 @@ export interface StackProps {
   readonly children: ReactNode
   /** Gap between children — a `--lq-space-*` token reference. */
   readonly gap?: string
+  /**
+   * `justify-content` value for horizontal rows — a CSS value or a
+   * `var(--lq-*)` token reference (e.g. `var(--lq-toggle-row-justify)`).
+   * Defaults to `"flex-start"` (left-aligned, the original behaviour).
+   * Pass `"space-between"` for settings-style rows where the label sits on
+   * the leading edge and the control on the trailing edge.
+   */
+  readonly justify?: string
 }
 
 /** Props for {@link SectionCard}. */
@@ -54,10 +62,11 @@ const columnStyle = (gap: string): CSSProperties => ({
   gap,
 })
 
-const rowStyle = (gap: string): CSSProperties => ({
+const rowStyle = (gap: string, justify = "flex-start"): CSSProperties => ({
   display: "flex",
   flexWrap: "wrap",
   alignItems: "center",
+  justifyContent: justify,
   gap,
 })
 
@@ -67,7 +76,9 @@ export const Stack = ({ children, gap = "var(--lq-space-24)" }: StackProps) => (
 )
 
 /** Horizontal row — wraps, centre-aligned, token-spaced gap (default `--lq-space-12`). */
-export const Row = ({ children, gap = "var(--lq-space-12)" }: StackProps) => <div style={rowStyle(gap)}>{children}</div>
+export const Row = ({ children, gap = "var(--lq-space-12)", justify }: StackProps) => (
+  <div style={rowStyle(gap, justify)}>{children}</div>
+)
 
 /** Props for {@link Caption}. */
 export interface CaptionProps {
