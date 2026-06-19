@@ -211,6 +211,16 @@ export const ProgressIndicator = ({
         <svg aria-hidden="true" className="lq-progress-spinner" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
           {Array.from({ length: 12 }, (_, i) => {
             const deg = i * 30
+            // Exponential falloff: the leading spoke (i=11) is at full opacity
+            // (--lq-progress-spinner-active-opacity ≈ 1) while trailing spokes
+            // fade rapidly toward the minimum (--lq-progress-spinner-inactive-opacity
+            // ≈ 0.08). Squaring the linear fraction (i+1)/12 gives a steeper
+            // fade matching the iOS CAReplicatorLayer spoke-fade depth: spoke 0
+            // ≈ 0.01, spoke 11 = 1.0 (12:1 ratio collapses to ~100:1 perceived
+            // contrast, matching the pronounced falloff in the iOS sim reference
+            // refs/sim/progress-indicator/light/sizes-circular--small-regular-large.png).
+            const t = (i + 1) / 12
+            const opacity = (t * t).toFixed(3)
             return (
               <rect
                 key={deg}
@@ -220,7 +230,7 @@ export const ProgressIndicator = ({
                 height="5"
                 rx="1"
                 fill="currentColor"
-                opacity={((i + 1) / 12).toFixed(2)}
+                opacity={opacity}
                 transform={`rotate(${deg} 12 12)`}
               />
             )

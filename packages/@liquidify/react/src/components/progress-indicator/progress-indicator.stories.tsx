@@ -53,7 +53,7 @@ export const Default: Story = {
             </Stack>
             <Stack gap="var(--lq-space-4)">
               <Caption>50%</Caption>
-              <ProgressIndicator aria-label="50%" value={0.5} label="50%" />
+              <ProgressIndicator aria-label="50%" value={0.5} />
             </Stack>
             <Stack gap="var(--lq-space-4)">
               <Caption>75%</Caption>

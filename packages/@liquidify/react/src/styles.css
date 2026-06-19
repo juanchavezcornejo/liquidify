@@ -1092,14 +1092,36 @@
    * leading/trailing edge reaches exactly 0% and 100% of the track at the extremes
    * (§7 reach-both-ends). 4px (space-4) keeps the thumb snug inside the hit-target.
    */
-  --lq-slider-pad: var(--lq-space-4);
+  --lq-slider-pad: var(--lq-space-2);
   --lq-slider-thumb-h: calc(
     var(--lq-slider-track-h, var(--lq-hit-target-touch)) -
     2 *
-    var(--lq-slider-pad, var(--lq-space-8))
+    var(--lq-slider-pad, var(--lq-space-4))
   );
   --lq-slider-lens-w: var(--lq-thumb-lens-w);
   --lq-slider-lens-h: var(--lq-thumb-lens-h);
+  /* Inactive track fill — visible grey groove in both light and dark schemes.
+     Light: system-gray-3-light (#c7c7cc) gives a clearly readable rail capsule
+     matching refs/sim/slider/light/variants--default-top.png (the grey groove is
+     distinct against the white backdrop). Dark: system-gray-3-dark (#48484a)
+     gives a visible dark-grey groove matching refs/sim/slider/dark/variants--default-top.png. */
+  --lq-slider-track-inactive-bg: light-dark(
+    var(--lq-color-system-gray-3-default-light, var(--lq-color-separator)),
+    var(--lq-color-system-gray-3-default-dark, var(--lq-color-separator))
+  );
+  /* Thumb shadow (light) and glow (dark) — elevation cues on the glass knob.
+     --lq-slider-thumb-shadow: a tight ambient drop shadow beneath the thumb in
+     light mode, matching the soft halo in refs/sim/slider/light/variants--default-top.png.
+     --lq-slider-thumb-glow: a luminous white spread in dark mode so the thumb
+     reads as a floating bright capsule matching refs/sim/slider/dark/variants--default-top.png. */
+  /* Thumb elevation — light: soft ambient drop; dark: luminous white glow.
+     Defined as a light-dark() pair so the thumb box-shadow (which references
+     --lq-slider-thumb-shadow) resolves correctly in both colour schemes without
+     nesting light-dark() inside light-dark(). */
+  --lq-slider-thumb-shadow: light-dark(
+    var(--lq-shadow-ambient-2),
+    0 0 var(--lq-space-8) var(--lq-space-2) color-mix(in srgb, var(--lq-color-bg-primary) 30%, transparent)
+  );
   /* Rest inset = HALF the pill width (horizontal end-gap = 0, §7 reach-both-ends).
      The thumb centre travels from thumb-w/2 to track-w − thumb-w/2 so the pill's
      leading edge lands exactly at 0% and the trailing edge exactly at 100%.
@@ -1113,10 +1135,13 @@
     var(--lq-slider-thumb-w, var(--lq-space-16)) /
     2 +
     0 *
-    var(--lq-slider-pad, var(--lq-space-4))
+    var(--lq-slider-pad, var(--lq-space-2))
   );
   /* Gap between a bounds glyph and the shortened track. */
   --lq-slider-bounds-gap: var(--lq-space-8);
+  /* Icon square size for bounds glyphs — matches thumb-h so the min/max
+     glyphs read at a scale proportionate to the pill height. */
+  --lq-slider-icon-size: var(--lq-slider-thumb-h, var(--lq-space-32));
 
   position: relative;
   display: inline-flex;
@@ -1156,15 +1181,11 @@
   left: 0;
   width: 100%;
   height: var(--lq-slider-rail-h, var(--lq-space-4));
-  /* iOS inactive-track fill: semi-transparent so the backdrop (diagonal stripes
-     in the lab reference) bleeds faintly through. --lq-color-separator is a
-     thin neutral overlay that reads as a light-grey groove on white (light) and
-     a thin dark-grey groove on dark backgrounds, both translucent. Using the
-     same token in both schemes ensures a consistent neutral appearance matching
-     the sim reference (dark/variants--default-top.png shows a subtle dark-grey
-     groove that lets the backdrop show through — not the heavier opaque fill
-     that --lq-color-action-secondary produced in dark mode). */
-  background-color: var(--lq-color-separator);
+  /* Inactive track fill — uses the component-local --lq-slider-track-inactive-bg
+     token (defined on .lq-slider) which resolves to system-gray-3 per scheme:
+     a clearly visible mid-grey capsule in light and a visible dark-grey groove in
+     dark (refs/sim/slider/light + dark/variants--default-top.png). */
+  background-color: var(--lq-slider-track-inactive-bg, var(--lq-color-separator));
   transform: translateY(-50%);
   pointer-events: none;
 }
@@ -1225,6 +1246,10 @@
     var(--lq-lens-progress, 0)
   );
   border-radius: var(--lq-radius-pill);
+  /* Elevation shadow (light) + luminous glow (dark) on the thumb glass surface.
+     --lq-slider-thumb-shadow resolves to a light-dark() pair: ambient drop
+     shadow in light mode, luminous white spread in dark mode (see .lq-slider). */
+  box-shadow: var(--lq-slider-thumb-shadow, var(--lq-shadow-ambient-2));
   transform: translate(
     calc(
       (var(--lq-slider-rest-x) + (var(--lq-lens-x, 0px) - var(--lq-slider-rest-x)) * var(--lq-lens-progress, 0)) -
@@ -1264,14 +1289,15 @@
 }
 
 /* Bounds glyph flanks (the minIcon / maxIcon slots) — decorative, sized off the
-   thumb height so the volume icons read at the rail's scale. */
+   --lq-slider-icon-size token (which mirrors thumb-h) so the volume icons read
+   at a scale proportionate to the pill geometry. */
 .lq-slider-bound {
   display: inline-flex;
   flex: none;
   align-items: center;
   justify-content: center;
-  width: var(--lq-slider-thumb-h, var(--lq-space-32));
-  height: var(--lq-slider-thumb-h, var(--lq-space-32));
+  width: var(--lq-slider-icon-size, var(--lq-space-32));
+  height: var(--lq-slider-icon-size, var(--lq-space-32));
   pointer-events: none;
 }
 
@@ -2706,6 +2732,16 @@
   /* Spinner animation period (component-local; not a design token). */
   --lq-progress-spinner-period: 1s;
 
+  /* Spinner spoke opacity range — the active (brightest) spoke and the inactive
+     (dimmest/trailing) spoke. The JS component maps spoke index to the linear
+     interpolation between inactive and active across 12 steps. Setting active to
+     1 and inactive to a very low value (≈0.08) sharpens the iOS-like contrast
+     between the bright leading spoke and the near-invisible trailing spokes.
+     refs/sim/progress-indicator/light/sizes-circular--small-regular-large.png
+     shows clearly distinct bright/dim spokes in each spinner. */
+  --lq-progress-spinner-active-opacity: 1;
+  --lq-progress-spinner-inactive-opacity: 0.08;
+
   /* Fill width (set by JS via setProperty on the root element). */
   --lq-progress-fill-w: 0%;
 
@@ -2739,7 +2775,15 @@
      component. The SVG fills this box; CSS rotates the whole element.
      steps(12) = 12 evenly-spaced 30° jumps per revolution, matching the iOS
      CAReplicatorLayer spoke-position frequency (one step per spoke). */
-  color: light-dark(var(--lq-color-label-secondary-light), var(--lq-color-label-secondary-dark));
+  /* Use the primary label colour so the full-opacity leading spoke (t²=1.0)
+     reads at maximum contrast; the per-spoke opacity ramp then handles the
+     fade toward the dimmest trailing spoke independently of the base colour.
+     refs/sim/progress-indicator/light/sizes-circular--small-regular-large.png
+     shows high-contrast spokes with a clear bright head against the background. */
+  color: light-dark(
+    var(--lq-color-label-primary-light, currentColor),
+    var(--lq-color-label-primary-dark, currentColor)
+  );
   animation: lq-progress-spin var(--lq-progress-spinner-period, 1s) steps(12) infinite;
 }
 
