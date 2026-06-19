@@ -33,17 +33,11 @@
       "$value": "0.5",
       "$description": "LQ-524: overall opacity of the corner-light ::after — the corner peak reads at this alpha, fading to transparent. 0.5 = half-opaque specular. Mirrors iOS."
     },
-    "ambient-1": {
-      "$value": "0 1pt 3pt rgba(0, 0, 0, 0.10)",
-      "$description": "Discrete ambient cast under a glass thumb at rest — tight offset/blur (LQ-710)."
-    },
+    "ambient-1": { "$value": "0 2pt 6pt rgba(0, 0, 0, 0.09)" },
     "ambient-2": {
-      "$value": "0 2pt 8pt rgba(0, 0, 0, 0.14)",
-      "$description": "iPadOS glass elevation — discrete elevation shadow (LQ-710)."
+      "$value": "0 8pt 22pt rgba(0, 0, 0, 0.20)",
+      "$description": "iPadOS glass elevation (dim 7). LQ-513: deepened to mirror iOS so the pane grounds against the backdrop."
     },
-    "ambient-3": {
-      "$value": "0 4pt 12pt rgba(0, 0, 0, 0.16)",
-      "$description": "Discrete ambient cast at higher elevation (LQ-710)."
-    }
+    "ambient-3": { "$value": "0 12pt 28pt rgba(0, 0, 0, 0.13)" }
   }
 }
