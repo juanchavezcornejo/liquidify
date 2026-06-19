@@ -148,6 +148,70 @@ const ICON_GLYPHS = {
       <circle className="lq-icon-glyph" cx="17" cy="12" r="1.2" />
     </>
   ),
+  /**
+   * bold — a capital "B" with two bowls, the rich-text bold control.
+   * LICENSING: path from Lucide (ISC) — a permissively licensed set explicitly
+   * allowed by the registry note above; not an Apple SF Symbol.
+   */
+  bold: (
+    <path
+      className="lq-icon-wave"
+      strokeWidth="3"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      d="M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8"
+    />
+  ),
+  /**
+   * italic — a slanted "I" (top serif, bottom serif, diagonal stem), the
+   * rich-text italic control. LICENSING: Lucide (ISC); not an SF Symbol.
+   */
+  italic: (
+    <>
+      <path className="lq-icon-wave" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" d="M19 4h-9" />
+      <path className="lq-icon-wave" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" d="M14 20H5" />
+      <path className="lq-icon-wave" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" d="m15 4-6 16" />
+    </>
+  ),
+  /**
+   * underline — a "U" letterform over an underline bar, the rich-text underline
+   * control. LICENSING: Lucide (ISC); not an SF Symbol.
+   */
+  underline: (
+    <>
+      <path
+        className="lq-icon-wave"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M6 4v6a6 6 0 0 0 12 0V4"
+      />
+      <path className="lq-icon-wave" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" d="M4 20h16" />
+    </>
+  ),
+  /**
+   * strikethrough — an "S" letterform crossed by a horizontal bar, the
+   * rich-text strikethrough control. LICENSING: Lucide (ISC); not an SF Symbol.
+   */
+  strikethrough: (
+    <>
+      <path
+        className="lq-icon-wave"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M16 4H9a3 3 0 0 0-2.83 4"
+      />
+      <path
+        className="lq-icon-wave"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M14 12a4 4 0 0 1 0 8H6"
+      />
+      <path className="lq-icon-wave" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" d="M4 12h16" />
+    </>
+  ),
 } satisfies Record<string, ReactNode>
 
 /**

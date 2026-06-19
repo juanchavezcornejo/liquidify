@@ -159,7 +159,7 @@
      individual variant rules below apply a grey fill on surfaces that carry a
      coloured fill (primary / glassProminent), so those read as clearly inert
      rather than a washed-out tinted ghost. */
-  opacity: 0.4;
+  opacity: 0.6;
   pointer-events: none;
 }
 
@@ -640,16 +640,14 @@
    * token checker reads — they never resolve at runtime.
    */
   /*
-   * Regular geometry — iOS standard switch 51×31pt (≈1.65:1). The track is a
-   * ≈52×32pt pill; the thumb is a WHITE CAPSULE (34×28pt rest pill, ≈1.21:1
-   * w:h, fully rounded ends), inset 2pt. The thumb height fills the track box
-   * less the pad; the width is the shared --lq-thumb-rest-w. Mid-slide the
-   * thumb floods into a glass MAGNIFIER (48×40pt) — wider AND taller than the
-   * rest pill — bulging past the track rim. --lq-lens-progress (0..1, written
-   * by the engine) interpolates each axis between the rest pill and magnifier.
-   *
-   * The track ratio was previously ~2.36:1 (66×28); corrected to ~1.63:1
-   * (52×32) to match the iOS sim reference. thumb-h = 32 − 2·2 = 28pt.
+   * Regular geometry — an elongated capsule (≈72×32pt track, ~2.25:1) matching
+   * the design reference. The thumb is a chunky WHITE CAPSULE (44×28pt rest
+   * pill, ≈1.57:1 w:h, fully rounded ends), inset 2pt, ~0.6× the track width.
+   * The thumb height fills the track box less the pad. Mid-slide the thumb
+   * floods into a glass MAGNIFIER (56×40pt) — wider AND taller than the rest
+   * pill — bulging past the track rim. --lq-lens-progress (0..1, written by the
+   * engine) interpolates each axis between the rest pill and magnifier.
+   * thumb-h = 32 − 2·2 = 28pt; travel = 72 − 2·2 − 44 = 24pt.
    */
   --lq-toggle-pad: var(--lq-space-2);
   /*
@@ -663,33 +661,27 @@
    */
   --lq-toggle-hpad: var(--lq-toggle-pad, var(--lq-space-2));
   /*
-   * Row spacing for the States & Content section in Storybook — a standard
-   * list-row gap matching the iOS settings-row density (space-12 ≈ 12pt).
+   * NB: Storybook row spacing (Stack gap) and row justification are set with
+   * the global --lq-space-* scale / `space-between` directly on the story-kit
+   * Stack/Row in toggle.stories.tsx. They are NOT component tokens here: those
+   * custom props would be scoped to .lq-toggle (the descendant switches), so a
+   * var() reading them on the ancestor Stack/Row never resolves — the spacing
+   * silently collapses. Keep story layout values on the story container.
    */
-  --lq-toggle-row-gap: var(--lq-space-12);
   /*
-   * Row justification for settings-style toggle rows (label on leading edge,
-   * switch on trailing edge — mirrors iOS settings list appearance). Applied
-   * via the `justify` prop on the story-kit Row container.
+   * Opacity applied to the whole track + thumb in the disabled state — both off
+   * AND on (the disabled-on rule reuses this same token and only adds the
+   * saturation cut below). Component token so consumers can override it without
+   * touching the rule (e.g. high-contrast themes).
    */
-  --lq-toggle-row-justify: space-between;
+  --lq-toggle-disabled-opacity: 0.6;
   /*
-   * Opacity applied to the whole track + thumb in the disabled state. Defined
-   * as a component token so consumers can override it without touching the rule
-   * (e.g. high-contrast themes). 0.28 matches the iOS sim light disabled
-   * dimming level (~0.25–0.30 in refs/sim/toggle/light/switch-states--default.png).
+   * Disabled ON track desaturation — a saturation reduction so the green
+   * on-track fill reads as visibly muted in the disabled-on state (iOS sim:
+   * disabled-on = muted green). Unitless CSS multiplier (0..1) for
+   * filter: saturate(). Dark disabled-off uses a stronger opacity clamp,
+   * overridden in the @media (prefers-color-scheme: dark) block below.
    */
-  --lq-toggle-disabled-opacity: 0.28;
-  /*
-   * Disabled ON track desaturation — a lower opacity + saturation reduction so
-   * the green on-track fill reads as visibly muted in the disabled-on state,
-   * matching the iOS sim (disabled-on = muted green, not solid green at full
-   * opacity). These tokens override the base disabled-opacity on the ON track only.
-   * disabled-saturate is a unitless CSS multiplier (0..1) for filter: saturate().
-   * Dark disabled-off needs a stronger opacity clamp (~0.20) — overridden in the
-   * @media (prefers-color-scheme: dark) block below.
-   */
-  --lq-toggle-track-on-disabled-opacity: 0.28;
   --lq-toggle-disabled-saturate: 0.55;
   /*
    * Thumb lift shadow — the soft neutral drop shadow below the disc that gives
@@ -710,18 +702,21 @@
   --lq-material-thumb-specular: var(--lq-shadow-glass-edge);
   --lq-material-thumb-shadow: var(--lq-shadow-ambient-1);
   /*
-   * Track width: iOS 26 standard switch is ≈51×31pt; the sim at @3× Retina
-   * shows the track as notably elongated. The render was slightly narrower/squatter
-   * than the reference; widening to 60pt (calc space-56 + space-4) better matches
-   * the ~1.875:1 w:h proportion visible in
-   * refs/sim/toggle/light/switch-states--default.png at web pixel density.
+   * Track width: an elongated capsule (≈72pt → ~2.25:1 w:h against the 32pt
+   * height), matching the long green pill in the design reference. Height stays
+   * 32pt so the change is purely horizontal and the equal end-gap ring contract
+   * is preserved. Composed from the token scale (space-64 + space-8).
    */
-  --lq-toggle-track-w: calc(var(--lq-space-56) + var(--lq-space-4));
+  --lq-toggle-track-w: calc(var(--lq-space-64) + var(--lq-space-8));
   --lq-toggle-track-h: calc(var(--lq-space-28) + var(--lq-space-4));
   --lq-toggle-thumb-h: calc(var(--lq-toggle-track-h, var(--lq-space-32)) - 2 * var(--lq-toggle-pad, var(--lq-space-2)));
-  --lq-toggle-thumb-w: var(--lq-thumb-rest-w);
+  /* A chunky rest pill (44×28 ≈ 1.57:1, ~0.6× the track) — Toggle-specific
+     overrides of the shared --lq-thumb-* pill so the switch keeps a large thumb
+     WITHOUT resizing the Slider (which still reads --lq-thumb-*). The press
+     magnifier grows to 56×40 to keep the bloom proportional. */
+  --lq-toggle-thumb-w: calc(var(--lq-space-40) + var(--lq-space-4));
   --lq-toggle-lens-h: var(--lq-thumb-lens-h);
-  --lq-toggle-lens-w: var(--lq-thumb-lens-w);
+  --lq-toggle-lens-w: var(--lq-space-56);
   --lq-toggle-travel: calc(
     var(--lq-toggle-track-w, var(--lq-space-56)) -
     2 *
@@ -822,47 +817,48 @@
   /* Dim the entire track + thumb via the component-level disabled-opacity token.
      The green on-track fill is preserved (the grey override was removed per the
      sim reference: disabled-on reads as a visibly muted green, not white-grey). */
-  opacity: var(--lq-toggle-disabled-opacity, 0.4);
+  opacity: var(--lq-toggle-disabled-opacity, 0.6);
   pointer-events: none;
 }
 
-/* Disabled ON state: the sim shows the on-track green is more visibly muted /
-   desaturated than the base disabled-opacity alone produces. Apply a lower
-   opacity AND a saturation reduction on the track fill when the switch is both
-   disabled AND on. Specificity (0,1,2) — higher than :disabled (0,1,1) so this
-   wins cleanly. The thumb is unaffected (opacity cascade comes from :disabled
-   on the root). */
+/* Disabled ON state: the sim shows the on-track green more desaturated than the
+   base disabled dim alone produces. Add a saturation reduction on top of the
+   inherited --lq-toggle-disabled-opacity (no separate opacity — it reuses the
+   base disabled token) when the switch is both disabled AND on. */
 .lq-toggle:disabled[data-state="on"] {
-  opacity: var(--lq-toggle-track-on-disabled-opacity, 0.5);
   filter: saturate(var(--lq-toggle-disabled-saturate, 0.55));
 }
 
 /*
- * Keyboard focus ring — WCAG 2.2 SC 2.4.13, the button two-stop stack: a 2px
- * halo of the page surface immediately around the control, then a 2px accent
- * ring outside it. The accent ring follows the tint axis (see [data-tint]).
+ * Keyboard focus ring — WCAG 2.2 SC 2.4.13. Mirrors Button (871c048): a CSS
+ * `outline` with a 2px `outline-offset` gap (the page shows through, reading as
+ * a small margin) then a 2px ring — total 4px outside the perimeter, satisfying
+ * the SC 2.4.13 minimum-area criterion. `outline` always paints outside the
+ * border-box and is independent of `box-shadow`, so it never collides with the
+ * `[data-state="on"]` inset glass border or the button-variant specular rim
+ * (both box-shadows) — fixing the ring bleeding onto the checked state.
+ *
+ * The ring colour follows the tint axis via `--lq-toggle-ring` (set per
+ * [data-tint] below); the default (green) switch and `accent` fall back to
+ * `--lq-color-accent` (system blue), matching Button's untinted ring.
  */
 .lq-toggle:focus-visible {
-  outline: none;
-  box-shadow:
-    0 0 0 var(--lq-space-2) var(--lq-color-bg-primary),
-    0 0 0 var(--lq-space-4) var(--lq-color-accent);
+  outline: var(--lq-space-2) solid var(--lq-toggle-ring, var(--lq-color-accent));
+  outline-offset: var(--lq-space-2);
 }
 
 /* --- specificity (0,2,0): attribute selectors --- */
 
 /* On-track: the accent fill. Default = iOS system green (HIG switch-on),
    diverging from the LiquidComponentProps tint default of accent/systemBlue;
-   [data-tint] below recolours it across the system palette.
-   The inset box-shadow reproduces the bordered-track appearance visible in
-   refs/sim/toggle/light/tint-palette--default.png: a thin white inner ring
-   between the tinted track fill and the thumb, adding a subtle glass border. */
+   [data-tint] below recolours it across the system palette. No inset border —
+   the track edge is the fill colour itself (the previous light glass-tint inner
+   ring read as a lighter mismatched border). */
 .lq-toggle[data-state="on"] {
   background-color: light-dark(
     var(--lq-color-system-green-default-light, var(--lq-color-accent)),
     var(--lq-color-system-green-default-dark, var(--lq-color-accent))
   );
-  box-shadow: inset 0 0 0 var(--lq-space-2) var(--lq-color-glass-tint-light);
 }
 
 /* Sizes — small is the compact switch; regular is the default declared on the
@@ -980,6 +976,99 @@
   );
 }
 
+/* Tint axis — focus-ring colour. State-independent (the ring follows the tint
+   whether on or off), so these are [data-tint] only, not [data-state="on"].
+   Each maps --lq-toggle-ring to the same system-<tint>-default pair as the
+   on-track above; the :focus-visible rule reads it. `green` and `accent` are
+   intentionally omitted so they fall back to --lq-color-accent (system blue):
+   the default switch is tint="green", and the default ring is accent blue
+   (matching Button's untinted ring). NB: an explicit tint="green" is
+   indistinguishable from the default (both data-tint="green") so it also gets
+   the accent-blue ring. */
+.lq-toggle[data-tint="gray"] {
+  --lq-toggle-ring: light-dark(
+    var(--lq-color-system-gray-1-default-light, var(--lq-color-accent)),
+    var(--lq-color-system-gray-1-default-dark, var(--lq-color-accent))
+  );
+}
+
+.lq-toggle[data-tint="blue"] {
+  --lq-toggle-ring: light-dark(
+    var(--lq-color-system-blue-default-light, var(--lq-color-accent)),
+    var(--lq-color-system-blue-default-dark, var(--lq-color-accent))
+  );
+}
+
+.lq-toggle[data-tint="brown"] {
+  --lq-toggle-ring: light-dark(
+    var(--lq-color-system-brown-default-light, var(--lq-color-accent)),
+    var(--lq-color-system-brown-default-dark, var(--lq-color-accent))
+  );
+}
+
+.lq-toggle[data-tint="cyan"] {
+  --lq-toggle-ring: light-dark(
+    var(--lq-color-system-cyan-default-light, var(--lq-color-accent)),
+    var(--lq-color-system-cyan-default-dark, var(--lq-color-accent))
+  );
+}
+
+.lq-toggle[data-tint="indigo"] {
+  --lq-toggle-ring: light-dark(
+    var(--lq-color-system-indigo-default-light, var(--lq-color-accent)),
+    var(--lq-color-system-indigo-default-dark, var(--lq-color-accent))
+  );
+}
+
+.lq-toggle[data-tint="mint"] {
+  --lq-toggle-ring: light-dark(
+    var(--lq-color-system-mint-default-light, var(--lq-color-accent)),
+    var(--lq-color-system-mint-default-dark, var(--lq-color-accent))
+  );
+}
+
+.lq-toggle[data-tint="orange"] {
+  --lq-toggle-ring: light-dark(
+    var(--lq-color-system-orange-default-light, var(--lq-color-accent)),
+    var(--lq-color-system-orange-default-dark, var(--lq-color-accent))
+  );
+}
+
+.lq-toggle[data-tint="pink"] {
+  --lq-toggle-ring: light-dark(
+    var(--lq-color-system-pink-default-light, var(--lq-color-accent)),
+    var(--lq-color-system-pink-default-dark, var(--lq-color-accent))
+  );
+}
+
+.lq-toggle[data-tint="purple"] {
+  --lq-toggle-ring: light-dark(
+    var(--lq-color-system-purple-default-light, var(--lq-color-accent)),
+    var(--lq-color-system-purple-default-dark, var(--lq-color-accent))
+  );
+}
+
+.lq-toggle[data-tint="red"] {
+  --lq-toggle-ring: light-dark(
+    var(--lq-color-system-red-default-light, var(--lq-color-accent)),
+    var(--lq-color-system-red-default-dark, var(--lq-color-accent))
+  );
+}
+
+.lq-toggle[data-tint="teal"] {
+  --lq-toggle-ring: light-dark(
+    var(--lq-color-system-teal-default-light, var(--lq-color-accent)),
+    var(--lq-color-system-teal-default-dark, var(--lq-color-accent))
+  );
+}
+
+.lq-toggle[data-tint="yellow"] {
+  --lq-toggle-ring: light-dark(
+    var(--lq-color-system-yellow-default-light, var(--lq-color-accent)),
+    var(--lq-color-system-yellow-default-dark, var(--lq-color-accent))
+  );
+}
+
 /*
  * Dark-scheme ON track luminance boost — in the iOS sim the green on-track in
  * dark mode is noticeably more luminous (brighter, slightly more saturated) than
@@ -1009,80 +1098,81 @@
 }
 
 /* Button variant — a pill-shaped on/off button (the iOS `.toggleStyle(.button)`
-   analogue, used for text-formatting and other toolbar toggles). Unlike the
-   switch, there is no sliding thumb; the whole capsule fills with the tint
-   accent when on and shows a glass surface when off. The thumb and coat are
-   hidden in this variant; the glass surface IS the track. The focus ring and
-   disabled rules still apply unchanged. Specificity (0,2,0) so it overrides
-   the base width/height tokens without a specificity fight. */
+   analogue, used for text-formatting and other toolbar toggles). No sliding
+   thumb; the capsule itself is the visual. Appearance is STATE-driven, mirroring
+   the Button component's looks (mirrored into Toggle-scoped selectors — Button
+   CSS is untouched). The tint colour rides --lq-toggle-btn-accent (the [data-tint]
+   palette via --lq-toggle-ring), driving:
+     · UNCHECKED (off) → Button `borderless`: no glass, no glare, no visible pill
+       — transparent body, tint/primary-coloured label, engine glass stripped.
+     · CHECKED (on)    → translucent tint fill (40% alpha, glass refracts through)
+       + tint-coloured label.
+     · DISABLED        → gray text (scheme-adaptive secondaryLabel) in both states;
+       a disabled+checked capsule keeps its tint fill (dimmed by opacity).
+   The thumb/coat are hidden; focus ring (outline) applies on top. */
 .lq-toggle[data-variant="button"] {
   /* Width is auto (content-sized); height is the standard control touch target.
      Horizontal padding uses the shared --lq-toggle-pad so it is symmetrical
      on both axes (padding_symmetry checker) — no additional px needed. */
   --lq-toggle-button-pad-inline: var(--lq-space-16);
-  /*
-   * OFF capsule outline border width — the tint-coloured stroke that outlines
-   * the inactive glass capsule. Token-driven so high-contrast themes can widen it.
-   */
-  --lq-toggle-btn-off-border-width: var(--lq-space-2);
-  /*
-   * Inactive capsule stroke opacity — hairline border on the off-state pill.
-   * The iOS sim shows a barely-visible (~0.15 alpha) outline ring on the inactive
-   * button-style capsule in light mode (refs/sim/toggle/light/button-style--default.png).
-   * Dark mode disabled also needs to recede (refs/sim/toggle/dark/button-style--default.png).
-   * Applied via color-mix() so the outline-color carries the correct alpha without
-   * a raw rgba() value.
-   */
-  --lq-toggle-btn-inactive-border-opacity: 15%;
+  /* Tint axis. --lq-toggle-btn-accent is the tint colour — the CHECKED fill and
+     the UNCHECKED (borderless) label. It follows the [data-tint] palette by
+     reusing --lq-toggle-ring (set per tint for the focus ring), falling back to
+     systemBlue for the default/green and any tint without a ring colour. So an
+     untinted button reads primary blue, tint="red" reads red, etc. */
+  --lq-toggle-btn-accent: var(--lq-toggle-ring, var(--lq-color-action-primary));
   width: auto;
   height: var(--lq-space-32);
   padding-inline: var(--lq-toggle-button-pad-inline);
-  /* Off state: glass surface (the engine applies the glass layers via useGlass).
-     Overrides the grey track background of the switch. */
-  background-color: var(--lq-glass-fill-0);
-  /* Specular rim so the off-state frosted pill reads as a glass capsule (like
-     the bordered button), matching the iOS button-style--default.png off state. */
-  box-shadow: var(--lq-shadow-glass-edge), var(--lq-shadow-inset-rim);
-  /* Hairline outline stroke on the inactive capsule — barely-visible (~0.15 alpha)
-     accent outline matching the iOS sim where the off-state border is a near-
-     invisible hairline. color-mix() blends the accent with transparent at the
-     inactive-border-opacity percentage. outline renders outside the layout box
-     so it does not affect flex sizing. */
-  outline: var(--lq-toggle-btn-off-border-width, var(--lq-space-2)) solid
-    color-mix(in srgb, var(--lq-color-accent) var(--lq-toggle-btn-inactive-border-opacity, 15%), transparent);
+  /* Body + label are set per state below (borderless unchecked / prominent
+     checked). No `outline` here — reserved for the :focus-visible ring. */
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  /* Off-state label colour: accent-blue tint (matches iOS button-style
-     off state where the label carries the system tint colour). Falls back to
-     --lq-color-accent (the universal accent when system-blue pair is absent). */
-  color: light-dark(
-    var(--lq-color-system-blue-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-blue-default-dark, var(--lq-color-accent))
-  );
   font-size: var(--lq-font-size-body);
   font-weight: var(--lq-font-weight-medium);
   gap: var(--lq-space-4);
 }
 
-/* Button-variant ON: the accent-blue fill floods the capsule — the iOS
-   `.toggleStyle(.button)` uses the accent colour (typically systemBlue), not
-   the switch's green (ref: iOS button-style--default.png — blue fill for the
-   selected/on pill). Uses system-blue pair for scheme adaptation. The
-   [data-tint] selectors from the base on rule still apply when a custom tint
-   is set, but the default is blue (not green like the switch). The outline
-   is cleared (no border on active fill capsule). A glass specular rim is
-   applied via --lq-shadow-glass-edge so the active fill reads as a liquid-
-   glass surface rather than a flat solid-colour fill — matching the iOS sim
-   where the selected pill shows a subtle specular edge highlight. */
+/* Button-variant UNCHECKED (off) = Button `borderless`: no glass, no glare, no
+   visible pill. The body goes transparent and the engine glass chrome is
+   stripped (backdrop-filter lens, box-shadow specular/grounding, ::after corner
+   glint) so only the accent label shows. (No `outline` here — reserved for the
+   focus ring.) */
+.lq-toggle[data-variant="button"]:not([data-state="on"]) {
+  background-color: transparent;
+  color: var(--lq-toggle-btn-accent);
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* Strip the engine corner-light glint (.lq-glass::after) on the borderless
+   unchecked capsule — no surface, no corner to highlight. */
+.lq-toggle[data-variant="button"]:not([data-state="on"])::after {
+  display: none;
+}
+
+/* Button-variant CHECKED (on) = translucent tint fill (color-mix toward
+   transparent at 40%, so the engine glass refracts strongly through it) with a
+   tint-coloured label. The engine glass is KEPT (not stripped) so the filled
+   capsule reads as a liquid-glass surface. Specificity (0,3,0), placed AFTER the
+   [data-tint][data-state="on"] on-track rules (incl. the dark-scheme green
+   override earlier in source) so this fill wins for every tint. */
 .lq-toggle[data-variant="button"][data-state="on"] {
-  background-color: light-dark(
-    var(--lq-color-system-blue-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-blue-default-dark, var(--lq-color-accent))
-  );
-  color: var(--lq-color-on-action-primary);
-  outline: none;
-  box-shadow: var(--lq-shadow-glass-edge);
+  background-color: color-mix(in srgb, var(--lq-toggle-btn-accent) 40%, transparent);
+  color: var(--lq-toggle-btn-accent);
+}
+
+/* Button-variant DISABLED = gray TEXT (scheme-adaptive macOS secondaryLabel:
+   darker in light, lighter in dark) for both states. The fill accent is NOT
+   touched, so a disabled+checked capsule KEEPS its tint fill (just dimmed); a
+   disabled+unchecked one is borderless gray text. opacity 0.6 is the shared
+   disabled dim (matching .lq-button:disabled). Specificity (0,3,0) — placed
+   AFTER the checked rule so its gray `color` wins for both disabled states. */
+.lq-toggle[data-variant="button"]:disabled {
+  color: light-dark(var(--lq-color-label-secondary-light), var(--lq-color-label-secondary-dark));
+  opacity: 0.6;
 }
 
 /* Button variant: hide the sliding thumb — the capsule itself is the visual.
@@ -1094,33 +1184,28 @@
 /* Button-variant label: the visible icon/text content inside the pill capsule.
    Rendered above the (hidden) engine thumb. z-index: 1 lifts the label above
    the engine's glass layers so it is not obscured by the frosted backdrop-filter.
-   Inherits color from the parent [data-variant="button"] rule (accent-blue off,
-   white on), so the label recolours automatically with state + [data-tint]. */
+   Inherits color from the parent [data-variant="button"] rules (tint accent on
+   both the unchecked borderless state and the checked tint fill, gray when
+   disabled), so the label recolours automatically with state. */
 .lq-toggle[data-variant="button"] .lq-toggle-btn-label {
   position: relative;
   z-index: 1;
+  /* Lay out an icon + text child pair: icon leading, text to its right, centred,
+     with the shared small gap. */
+  display: inline-flex;
+  align-items: center;
+  gap: var(--lq-space-4);
   pointer-events: none;
   user-select: none;
 }
 
 /*
- * Dark-mode button-variant inactive capsule — recede into the dark background.
- * The iOS sim (refs/sim/toggle/dark/button-style--default.png) shows inactive
- * button capsules nearly invisible — a very-low-alpha fill and near-invisible
- * outline so inactive/disabled capsules don't compete with the selected one.
- * --lq-color-fill-quaternary isn't in the token set; use glass-fill-0 which at
- * `clear` material = rgba(255,255,255,0.04) in dark — effectively transparent.
- * The inactive border-opacity token is already set to 15% and color-mix handles
- * the alpha; no override needed for the border. Disabled capsule also gets the
- * component-level disabled-opacity via :disabled above — no extra rule needed.
+ * Dark-mode disabled clamp for the SWITCH variant — a disabled-off switch track
+ * nearly disappears against the near-black background (ref: iOS sim
+ * switch-states--default.png "Disabled off"). The button variant sets its own
+ * 0.6 opacity at higher specificity, so this only affects the switch.
  */
 @media (prefers-color-scheme: dark) {
-  .lq-toggle[data-variant="button"]:not([data-state="on"]) {
-    /* Near-transparent fill so inactive dark capsules recede into the background,
-       matching the iOS sim where off-state button-style toggles are barely visible. */
-    background-color: var(--lq-glass-fill-0);
-  }
-
   /*
    * Dark disabled-off: stronger opacity clamp (~0.20) so a disabled-off switch
    * track nearly disappears against the near-black background, matching the iOS sim
@@ -1878,6 +1963,14 @@
 .lq-icon-wave {
   fill: none;
   stroke: currentColor;
+}
+
+/* The Icon hardcodes color: label-primary as its standalone default; inside the
+   Toggle button-variant label it must instead follow the button's state colour
+   (tint when checked/unchecked, gray when disabled) via currentColor. Placed
+   after the base .lq-icon rule so specificity ascends (noDescendingSpecificity). */
+.lq-toggle[data-variant="button"] .lq-toggle-btn-label .lq-icon {
+  color: inherit;
 }
 
 /* ======================================================================== */

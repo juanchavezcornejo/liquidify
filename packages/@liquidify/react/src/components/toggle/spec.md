@@ -47,7 +47,7 @@ Toggle exposes a **`variant`** axis with two values:
 | Variant | SwiftUI analogue | Description |
 |---------|-----------------|-------------|
 | `"switch"` (default) | `.toggleStyle(.switch)` | The sliding-thumb glass pill — the canonical binary switch. Thumb travels left (off) → right (on); track floods with the tint accent when on. |
-| `"button"` | `.toggleStyle(.button)` | A pill-shaped on/off button used in formatting toolbars. No sliding thumb — the whole capsule fills with the tint accent when on and shows a glass surface when off. Renders `children` as the visible label (icon, text, or icon+text). |
+| `"button"` | `.toggleStyle(.button)` | A pill-shaped on/off button used in formatting toolbars. No sliding thumb — appearance is state-driven, mirroring Button's looks: **unchecked** = borderless (transparent body, tint/primary-coloured label, engine glass stripped), **checked** = translucent tint fill (~40% alpha) with a tint-coloured label, **disabled** = gray text (scheme-adaptive `secondaryLabel`) in both states, a disabled+checked capsule keeping its tint fill (dimmed). The `tint` prop is the accent (checked fill + unchecked label) and follows the full palette (default systemBlue). Renders `children` as the visible label (icon, text, or icon+text). |
 
 The on/off appearance within each variant is *state*, not a further variant
 axis (see States). The accent colour is the orthogonal `tint` axis (see
@@ -80,7 +80,7 @@ the shared `--lq-space-*` / `--lq-radius-*` scale — never inline px.
 | Size      | Track            | Thumb (rest)     | Notes                       |
 |-----------|------------------|------------------|-----------------------------|
 | `small`   | compact          | ~22pt            | Toolbars / dense list rows. |
-| `regular` | iOS standard (56×32 / 28 thumb lab geometry) | 28pt | Default; the standard switch. |
+| `regular` | elongated capsule (≈72×32, 44-wide thumb) | 28pt | Default; the long glass switch. |
 
 `mini` / `large` / `xlarge` are intentionally excluded — Apple ships no
 large switch. On coarse pointers the rendered hit target clamps up to
@@ -129,10 +129,12 @@ so `small` never falls below the touch floor.
   (left/right), not colour alone. The `-ic` increased-contrast palette is
   automatic via the token cascade (`data-glass-contrast`); the component
   references only base tokens.
-- **Focus ring** meets WCAG 2.2 SC 2.4.13 on `:focus-visible` as the
-  button two-stop box-shadow stack: a 2px halo of `--lq-color-bg-primary`
-  immediately around the control, then a 2px ring of `--lq-color-accent`
-  outside it. The accent ring follows the `tint` axis.
+- **Focus ring** meets WCAG 2.2 SC 2.4.13 on `:focus-visible` as a CSS
+  `outline` + 2px `outline-offset` ring (mirroring Button): a 2px transparent
+  gap then a 2px ring, 4px total outside the control. `outline` is independent
+  of `box-shadow`, so it never collides with the on-state inset glass border.
+  The ring colour follows an explicit `tint` via `--lq-toggle-ring`, defaulting
+  to `--lq-color-accent` (system blue) for the default-green switch.
 - **Contrast** (default green on-track vs. content) follows Apple HIG
   system-colour pairings; per ADR-0005 the e2e axe gate
   (`runAxeWithHigPolicy`) downgrades `color-contrast` to a warning, never a

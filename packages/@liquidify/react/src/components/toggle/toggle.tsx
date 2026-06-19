@@ -113,6 +113,10 @@ export interface ToggleProps extends TintableControlProps, Pick<AriaAttributes, 
    * `data-tint` attribute selector in CSS. Per Apple HIG a switch's "on" track
    * is system green, so Toggle defaults to `"green"`.
    *
+   * For `variant="button"` the `tint` is the button accent — the checked fill
+   * and the label colour in both checked and unchecked — following the palette
+   * (default systemBlue). Disabled greys the text but keeps the checked tint fill.
+   *
    * @defaultValue `"green"`
    */
   readonly tint?: LiquidColor
