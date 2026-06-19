@@ -1,4 +1,4 @@
-# Segmented
+# SegmentedControl
 
 A single-select segmented control rendering Apple's Liquid Glass material via
 the glass engine, with SwiftUI-grade fidelity across iOS 26, iPadOS 26, and
@@ -23,7 +23,7 @@ then settles back to the resting pill on the destination. The selection is read
 by indicator **position** + label **weight**, never by colour alone (ADR-0019).
 
 Unlike Toggle (which floods a saturated accent), the selected indicator is the
-**neutral glass coat itself** — Segmented has **no tint axis at all**. There is
+**neutral glass coat itself** — SegmentedControl has **no tint axis at all**. There is
 no saturated accent and no recoloured focus ring colour to choose; the indicator
 is always neutral glass per HIG.
 
@@ -33,14 +33,15 @@ DOM root is a `<div role="radiogroup">` with a required accessible name
 (`aria-label` / `aria-labelledby`; it renders no group text of its own). The
 root *is* the track and the `useGlass` surface (`material="clear"`, so the glass
 pill reads through). It carries `data-state` (idle / dragging), `data-disabled`,
-`data-size`, `data-count`, and `data-block` (when the `block` prop is `true` the
-track fills its container). There is **no `data-tint`** — Segmented has no tint
-axis. The track is a CSS grid of equal-width columns
-(`grid-template-columns: repeat(N, 1fr)`) — equal-width segments, no hairline
+`data-size`, `data-count`, and `data-display` (`"block"` — the default — fills the
+container; `"inline-block"` hugs the content). There is **no `data-tint`** —
+SegmentedControl has no tint axis. The track is a CSS grid of equal-width columns
+(`grid-auto-columns: 1fr`) — equal-width segments, no hairline
 dividers (the inset pill alone implies separation, confirmed from the reference
-frames). Default width is `max-content` (hug content); `[data-block]` switches to
-`width: 100%` so the equal-width columns fill the parent. The component forwards a
-`ref` to the root.
+frames). The default `data-display="block"` is a block-level grid (`display: grid`)
+that fills the parent; `data-display="inline-block"` is an inline-level grid
+(`display: inline-grid`) that hugs its content. The component forwards a `ref` to
+the root.
 
 Inside the track:
 
@@ -65,7 +66,7 @@ is derived from the resolved `value` for the lens geometry
 geometry (`segWidth`) is measured live off `getBoundingClientRect`, so px is
 never re-encoded in JS and the pill follows `data-size` + container width.
 
-Storybook page (the existing `Controls/Segmented` page is the visual base) —
+Storybook page (the existing `Controls/SegmentedControl` page is the visual base) —
 these are the locked **StorySections**, each rendered light + dark. The
 black-background "fill" section is removed; **States** leads:
 
@@ -76,11 +77,11 @@ black-background "fill" section is removed; **States** leads:
 | Styles            | text segments vs icon-only segments (list / grid / rows).      |
 | Sizes             | all five — `mini · small · regular · large · xlarge` — to verify the box scales while the label font-size stays constant. |
 
-There is **no Tint palette section** — Segmented has no tint axis.
+There is **no Tint palette section** — SegmentedControl has no tint axis.
 
 ## Variants
 
-Segmented has two variants on one axis — segment **content**:
+SegmentedControl has two variants on one axis — segment **content**:
 
 | Variant   | Trigger                       | Behaviour                            |
 |-----------|-------------------------------|--------------------------------------|
@@ -114,7 +115,7 @@ colour alone (ADR-0019).
 
 ## Sizes
 
-`export type SegmentedSize = Size`, default `regular`. Segmented is the
+`export type SegmentedControlSize = Size`, default `regular`. SegmentedControl is the
 **exception** that ships all five canonical sizes (owner change): `mini ·
 small · regular · large · xlarge`. Geometry resolves via `data-size` attribute
 selectors in CSS off the shared `--lq-space-*` / `--lq-radius-*` scale — never
@@ -124,7 +125,7 @@ Across the five sizes only the **control box scales** — track height, vertical
 padding, indicator inset, and overall control footprint grow from `mini` to
 `xlarge`. The **label font-size stays CONSTANT** across all five sizes (confirmed
 from the reference: the box grows but the "A B C" text is the same size on every
-row). This is the explicit Segmented rule — `--lq-segmented-label-size` is a
+row). This is the explicit SegmentedControl rule — `--lq-segmented-control-label-size` is a
 single value not keyed by `data-size`, only the box tokens are.
 
 | Size      | Track box                   | Label font-size | Notes                  |
@@ -146,7 +147,7 @@ smaller sizes never fall below the touch floor.
   `items[0].value`), `onChange(next: string)`. Passing `value` switches to
   controlled; otherwise `defaultValue ?? items[0].value` seeds internal state.
   `onChange` always fires with the next selected item's `value`.
-- **Value model:** `items: SegmentedItem[]` where `SegmentedItem = { value:
+- **Value model:** `items: SegmentedControlItem[]` where `SegmentedControlItem = { value:
   string; label: ReactNode; disabled?: boolean }` (2..N segments, equal width).
   The resolved value maps to a selected **index**
   (`items.findIndex(i => i.value === resolved)`) used only for the lens geometry
@@ -177,9 +178,9 @@ smaller sizes never fall below the touch floor.
   grows into the magnifier lens on `grab`, glides between segments, and shrinks
   back to the resting pill on arrival — interpolating its box from the rest
   dimensions to the magnifier dimensions off `--lq-lens-progress` exactly as the
-  Toggle/Slider thumb does (Toggle rest `34×24` → magnifier `48×40`; Segmented's
+  Toggle/Slider thumb does (Toggle rest `34×24` → magnifier `48×40`; SegmentedControl's
   per-segment rest box grows by the **same `lens / thumb` magnification ratio**,
-  carried as `--lq-segmented-{rest,lens}-*` tokens mirroring
+  carried as `--lq-segmented-control-{rest,lens}-*` tokens mirroring
   `--lq-toggle-{thumb,lens}-*`). Velocity-coupled stretch and the chromatic
   edge come from the engine lens at peak slide speed; glide ≈ 450–500ms spring
   with a slight overshoot and **no bounce** (response ≈ spring(stiffness ≈260,
@@ -190,7 +191,7 @@ smaller sizes never fall below the touch floor.
 
 ## Accessibility
 
-- **WAI-ARIA radiogroup pattern (not tablist):** Segmented is a *value-select*
+- **WAI-ARIA radiogroup pattern (not tablist):** SegmentedControl is a *value-select*
   control with no associated view panels — selecting a segment changes a value,
   it does not switch a visible `tabpanel`; APG `tab`/`tablist` is correct only
   when each tab controls a panel via `aria-controls`. The root is
@@ -235,7 +236,7 @@ not inline `style` (only the engine's lens custom-prop carve-out via
   reduced alpha so the backdrop shows through — `color-mix(in srgb,
   light-dark(var(--lq-color-system-gray-5-default-light),
   var(--lq-color-system-gray-4-default-dark)) <track-alpha>%, transparent)` with
-  `--lq-segmented-track-alpha` tuned **lower** than the previous near-opaque fill
+  `--lq-segmented-control-track-alpha` tuned **lower** than the previous near-opaque fill
   (the owner change: the track is a translucent container, not a solid grey).
   Radius `--lq-radius-pill`. The intent is explicit: the dark track must read as
   see-through glass, not a slab.
@@ -243,7 +244,7 @@ not inline `style` (only the engine's lens custom-prop carve-out via
   material="clear"`; the rest coat is a **translucent** lighter grey (NOT opaque)
   = `color-mix(in srgb, light-dark(var(--lq-color-bg-primary),
   …light-grey…) <indicator-alpha>%, transparent)` + `--lq-shadow-ambient-1`,
-  opacity `calc(1 - var(--lq-lens-progress))`. `--lq-segmented-indicator-alpha`
+  opacity `calc(1 - var(--lq-lens-progress))`. `--lq-segmented-control-indicator-alpha`
   spec'd below the previous opaque value so the indicator reads as a lighter
   translucent glass pill over the dark track (the reference). The indicator is
   the **neutral glass coat itself**, never a saturated accent (HIG); there is no
@@ -252,29 +253,30 @@ not inline `style` (only the engine's lens custom-prop carve-out via
   **weight 600** — the primary non-colour distinguishing cue.
 - **Unselected label:** `--lq-color-label-secondary` (light-dark, ≈ `#8E8E93`),
   **weight 400**.
-- **No tint:** Segmented exposes **no `tint` axis** and writes **no `data-tint`**.
+- **No tint:** SegmentedControl exposes **no `tint` axis** and writes **no `data-tint`**.
   The indicator is always neutral glass and the focus ring is always the system
   `--lq-color-accent`. (This is the deliberate divergence from Toggle / Slider,
   which do carry a `tint` axis.)
-- **Block (fill-width):** the `block?: boolean` prop (default `false`) sets
-  `data-block` on the root; `[data-block]` in CSS switches `width` from
-  `max-content` to `100%` so the track fills its container. This is the only
-  width axis — all other sizing (height, padding, indicator geometry) is unaffected.
-- **Geometry (box scales, label constant):** component-local `--lq-segmented-*`
-  custom props keyed by `data-size` for the BOX only — `--lq-segmented-track-h`,
-  `--lq-segmented-pad`, `--lq-segmented-inset` scale across `mini · small ·
+- **Display (fill vs hug):** the `display?: "inline-block" | "block"` prop
+  (default `"block"`) sets `data-display` on the root; CSS switches the grid
+  between block-level (`display: grid`, fills the container) and inline-level
+  (`display: inline-grid`, hugs the content). This is the only width axis — all
+  other sizing (height, padding, indicator geometry) is unaffected.
+- **Geometry (box scales, label constant):** component-local `--lq-segmented-control-*`
+  custom props keyed by `data-size` for the BOX only — `--lq-segmented-control-track-h`,
+  `--lq-segmented-control-pad`, `--lq-segmented-control-inset` scale across `mini · small ·
   regular · large · xlarge`, composed from `--lq-space-*` / `--lq-radius-*`. The
-  **label font-size `--lq-segmented-label-size` is a single value NOT keyed by
+  **label font-size `--lq-segmented-control-label-size` is a single value NOT keyed by
   `data-size`** — it is constant across all five sizes (the owner rule).
   `--lq-hit-target-touch` (44pt clamp) applies on coarse pointers.
-- **Magnifier geometry (match Toggle/Slider):** `--lq-segmented-rest-{w,h}` (the
-  resting indicator box, per segment) and `--lq-segmented-lens-{w,h}` (the grown
+- **Magnifier geometry (match Toggle/Slider):** `--lq-segmented-control-rest-{w,h}` (the
+  resting indicator box, per segment) and `--lq-segmented-control-lens-{w,h}` (the grown
   magnifier) mirror Toggle's `--lq-toggle-{thumb,lens}-{w,h}` so the indicator
   blooms by the **same magnification ratio** (`48/34` × `40/24` from the shipped
   Toggle/Slider thumb). The **resting width of the indicator fills the segment
-  column** — `--lq-segmented-col-w` (= `100% / N − 2 × --lq-segmented-pad`), so
+  column** — `--lq-segmented-control-col-w` (= `100% / N − 2 × --lq-segmented-control-pad`), so
   the white capsule spans the selected segment edge-to-inset matching the sim
-  reference. The bloom delta (`--lq-segmented-bloom-w`, a function of
+  reference. The bloom delta (`--lq-segmented-control-bloom-w`, a function of
   `--lq-lens-progress`) expands it further as the magnifier lifts. The pill box
   interpolates the HEIGHT axis between rest-h and lens-h off `--lq-lens-progress`,
   identical to `.lq-toggle-thumb` / `.lq-slider-thumb`.
@@ -289,7 +291,7 @@ not inline `style` (only the engine's lens custom-prop carve-out via
   position + weight + indicator, never colour alone.
 
 The four-layer glass surface (`--lq-glass-*`) is owned by the engine and applied
-through `useGlass()`; Segmented never references glass tokens directly. Any token
+through `useGlass()`; SegmentedControl never references glass tokens directly. Any token
 gap is closed by adding a semantic token to `@liquidify/tokens` and amending this
 section — never by inlining a raw value.
 
@@ -337,14 +339,14 @@ a v0.1 follow-up (LQ-tbd), consistent with Toggle/Slider.
 
 ## Out of scope
 
-- **Tint axis** — Segmented has **no `tint`**: the indicator is always neutral
-  glass per HIG, so there is no accent to expose. `SegmentedProps extends
+- **Tint axis** — SegmentedControl has **no `tint`**: the indicator is always neutral
+  glass per HIG, so there is no accent to expose. `SegmentedControlProps extends
   Omit<SizedControlProps, "tint">`.
 - **Hairline dividers** — the inset glass pill alone implies separation
   (confirmed from the reference frames); no drawn separators in v1.
-- **Multi-select** — Segmented is single-select (one `aria-checked` radio at a
+- **Multi-select** — SegmentedControl is single-select (one `aria-checked` radio at a
   time); a multi-select control is a separate sibling spec.
-- **`role="tablist"` / panels** — Segmented is panel-less value-select
+- **`role="tablist"` / panels** — SegmentedControl is panel-less value-select
   (`radiogroup`); panel-wiring (`tab`/`tabpanel` + `aria-controls`) belongs to a
   separate `Tabs` component.
 - **Momentum / free-drag beyond the active pill** — only the active pill is

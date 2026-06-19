@@ -621,7 +621,7 @@
    pill size is a single edit instead of a per-component re-declaration. Scoped
    to the two controls that share the fixed pill (NOT :root — the scheme stamp
    owns that, ADR-0011). The thumb HEIGHT stays per-control (track-h − 2·pad, so
-   the equal-pad contract holds against each track), and Segmented derives its
+   the equal-pad contract holds against each track), and SegmentedControl derives its
    pill per data-size — so only the shared FIXED dimensions live here. */
 .lq-toggle,
 .lq-slider {
@@ -1932,7 +1932,7 @@
 
 /*
  * Touch platforms clamp each segment's hit target to the 44pt floor (the
- * same scope guard as Button / Toggle / Slider / Segmented: coarse pointer
+ * same scope guard as Button / Toggle / Slider / SegmentedControl: coarse pointer
  * AND no hover). The segment itself IS the button — its height fills the
  * capsule, which is already ~36pt tall. On coarse-pointer devices the
  * capsule expands to the touch floor.
@@ -1984,28 +1984,28 @@
 }
 
 /* ======================================================================== */
-/* Segmented (LQ-712) — the glass single-select segmented control.          */
+/* SegmentedControl (LQ-712) — the glass single-select segmented control.          */
 /*                                                                          */
 /* The <div role="radiogroup"> IS the track and the useGlass surface (clear,*/
 /* so the glass pill reads through). It holds one GlassPrimitive indicator  */
-/* pill (.lq-segmented-indicator) wrapping a translucent grey coat          */
-/* (.lq-segmented-coat) that fades as the engine's --lq-lens-progress rises,*/
-/* plus one role="radio" segment per item (.lq-segmented-label) sitting     */
+/* pill (.lq-segmented-control-indicator) wrapping a translucent grey coat          */
+/* (.lq-segmented-control-coat) that fades as the engine's --lq-lens-progress rises,*/
+/* plus one role="radio" segment per item (.lq-segmented-control-label) sitting     */
 /* above the pill. The track is a CSS grid of equal-width auto columns — no */
 /* hairline dividers (the inset pill alone implies separation).             */
 /*                                                                          */
 /* Transparency (owner change, eyeballed off the reference frames): the     */
 /* track is a DARK, notably TRANSLUCENT container — the striped backdrop    */
-/* shows through it (color-mix toward `transparent` at --lq-segmented-track- */
+/* shows through it (color-mix toward `transparent` at --lq-segmented-control-track- */
 /* alpha, well below an opaque slab). The indicator is a LIGHTER translucent */
-/* grey glass pill (color-mix at --lq-segmented-indicator-alpha, below the   */
-/* old opaque coat), neutral — never tinted. Segmented has NO tint axis.    */
+/* grey glass pill (color-mix at --lq-segmented-control-indicator-alpha, below the   */
+/* old opaque coat), neutral — never tinted. SegmentedControl has NO tint axis.    */
 /*                                                                          */
 /* The MAGNIFIER (the biggest improvement): the lens binds to the PILL (the */
 /* only moving element). On selection the resting pill BLOOMS into a glassy  */
 /* magnifier with the SAME ratio + feel as the Toggle / Slider thumb — its  */
 /* box interpolates per-axis from the rest box toward the lens box off       */
-/* --lq-lens-progress (the --lq-segmented-{rest,lens}-* tokens mirror        */
+/* --lq-lens-progress (the --lq-segmented-control-{rest,lens}-* tokens mirror        */
 /* Toggle's --lq-toggle-{thumb,lens}-* 48×40-from-34×24 ratio), velocity-    */
 /* coupled scaleX + chromatic edge come from the engine lens at peak slide   */
 /* speed, then it settles back to the resting pill. The indicator is the     */
@@ -2017,33 +2017,35 @@
 /*                                                                          */
 /* Sizes (owner change): all FIVE — mini · small · regular · large ·        */
 /* xlarge — keyed by [data-size]. Only the track HEIGHT scales; the pad      */
-/* (--lq-segmented-pad) is ONE constant token on both axes at every size, so */
+/* (--lq-segmented-control-pad) is ONE constant token on both axes at every size, so */
 /* the inset stays equal on all four sides (a consistent horizontal pill).   */
-/* The label font-size --lq-segmented-label-size is likewise a SINGLE        */
+/* The label font-size --lq-segmented-control-label-size is likewise a SINGLE        */
 /* constant token NOT keyed by [data-size]. The pill width is keyed by       */
 /* [data-count].                                                             */
 /*                                                                          */
 /* Token-driven geometry (regular = the iOS standard control):              */
-/*   --lq-segmented-track-h        track height (scales by [data-size])      */
-/*   --lq-segmented-pad            ONE inset token, both axes, all sizes     */
-/*   --lq-segmented-label-size     label font-size (CONSTANT, not by size)   */
-/*   --lq-segmented-rest-{w,h}     resting box; rest-w tracks rest-h (~1.4:1) */
-/*   --lq-segmented-lens-{w,h}     grown magnifier (constant multiple of rest)*/
+/*   --lq-segmented-control-track-h        track height (scales by [data-size])      */
+/*   --lq-segmented-control-pad            ONE inset token, both axes, all sizes     */
+/*   --lq-segmented-control-label-size     label font-size (CONSTANT, not by size)   */
+/*   --lq-segmented-control-rest-{w,h}     resting box; rest-w tracks rest-h (~1.4:1) */
+/*   --lq-segmented-control-lens-{w,h}     grown magnifier (constant multiple of rest)*/
 /* ======================================================================== */
 
 /* --- specificity (0,1,0): base --- */
 
-.lq-segmented {
+.lq-segmented-control {
   /*
    * Regular (default) geometry; [data-size] overrides the BOX below (never the
    * label size). These are component-local custom properties (always defined on
-   * this rule), so the `var(--lq-segmented-*, <token>)` fallbacks are static-
+   * this rule), so the `var(--lq-segmented-control-*, <token>)` fallbacks are static-
    * analysis safety nets the token checker reads — they never resolve at runtime.
    *
    * Regular reads off the iOS reference: a ~32pt track, a pill inset 2pt from
    * the rail.
    */
-  --lq-segmented-track-h: calc(var(--lq-space-24) + var(--lq-space-8));
+  /* Regular height = the same token Button regular uses (--lq-space-40), so the
+     control reads as a button-sized capsule. */
+  --lq-segmented-control-track-h: var(--lq-space-40);
   /*
    * Pill inset — ONE pad token applied on BOTH axes at EVERY size (the
    * --lq-<comp>-pad convention C, shared with Toggle's --lq-toggle-pad and
@@ -2054,7 +2056,7 @@
    * matching the reference. [data-size] scales only `track-h`, never the pad,
    * so larger boxes keep the same tight even ring rather than a roomier one.
    */
-  --lq-segmented-pad: var(--lq-space-4);
+  --lq-segmented-control-pad: var(--lq-space-4);
 
   /*
    * Label font-size — a SINGLE CONSTANT token NOT keyed by [data-size] (the
@@ -2062,50 +2064,26 @@
    * "A B C" text is the same size on every row). [data-size] below scales only
    * the box tokens; this is intentionally left untouched by every size rule.
    */
-  --lq-segmented-label-size: var(--lq-font-size-callout);
-
-  /*
-   * Track translucency (owner change) — the rail is a TRANSLUCENT frosted band
-   * so the backdrop shows through it. In light scheme the alpha is raised (~55%)
-   * to produce the clearly-visible mid-grey tint matching the sim (~35% grey
-   * rendered appearance). In dark scheme it stays at a lower alpha (~40%) so the
-   * near-black rail recedes behind the lighter indicator capsule. The scheme-
-   * specific values are applied via @media overrides below (light → 55%,
-   * dark → 40% — those blocks dominate this base definition, so the base value
-   * here is a safe mid-range starting point the light override wins over).
-   * color-mix carries it toward `transparent` at --lq-segmented-track-alpha.
-   * The neutral dark base is the systemGray sibling that matches each scheme's
-   * rail. Track alpha is held lower than the indicator alpha to preserve the
-   * material hierarchy (track = flat frosted, indicator = raised glassy).
-   */
-  --lq-segmented-track-alpha: 40%;
+  --lq-segmented-control-label-size: var(--lq-font-size-body);
 
   /*
    * Indicator backdrop blur — the pill is a GlassPrimitive (material="clear",
    * perf="high"), so the engine sets --lq-glass-blur to --lq-glass-material-blur
    * (1px for clear). Overriding --lq-glass-blur on the pill directly (via
-   * --lq-segmented-indicator-blur below) raises the blur so the diagonal
+   * --lq-segmented-control-indicator-blur below) raises the blur so the diagonal
    * background stripes warp visibly through the capsule — matching the sim's
    * refractive glass pill. The scaling factor (×8) reaches the frosted blur
    * level (~8px) so refraction reads clearly without being heavy. Carried as a
    * component-local token so the indicator rule reads one alias.
    */
-  --lq-segmented-indicator-blur: calc(var(--lq-glass-material-blur) * 8);
-
-  /*
-   * Indicator translucency (owner change) — the selected pill is a LIGHTER
-   * translucent grey glass, carried below the previous opaque coat so the
-   * backdrop reads faintly through it (the reference's see-through pill). It is
-   * always neutral (never tinted).
-   */
-  --lq-segmented-indicator-alpha: 78%;
+  --lq-segmented-control-indicator-blur: calc(var(--lq-glass-material-blur) * 8);
 
   /*
    * Icon size — the icon glyph inside a segment is sized to ~22px-equivalent at
    * regular so it reads at the SF Symbol medium weight used in the reference.
    * Derived from space tokens: space-24 (1.5rem) − space-2 (0.125rem) = 22px.
    */
-  --lq-segmented-icon-size: calc(var(--lq-space-24) - var(--lq-space-2));
+  --lq-segmented-control-icon-size: calc(var(--lq-space-24) - var(--lq-space-2));
 
   /*
    * Indicator corner-radius — defaults to --lq-radius-pill (full semicircle) at
@@ -2115,7 +2093,7 @@
    * browser, producing a true semicircle-ended pill with the full corner-radius-
    * to-height ratio the sim shows.
    */
-  --lq-segmented-indicator-radius: var(--lq-radius-pill);
+  --lq-segmented-control-indicator-radius: var(--lq-radius-pill);
 
   /*
    * Indicator coat shadow — the near-white specular rim (glass-edge highlight)
@@ -2125,7 +2103,7 @@
    * Carried as a component-local token so the coat rule reads one alias, and the
    * shadow stack can be tuned without hunting for the colour value inline.
    */
-  --lq-segmented-indicator-shadow: var(--lq-shadow-glass-edge), var(--lq-shadow-ambient-2);
+  --lq-segmented-control-indicator-shadow: var(--lq-shadow-glass-edge), var(--lq-shadow-ambient-2);
 
   /*
    * Whole-control disabled opacity — the alpha at which the entire disabled
@@ -2134,7 +2112,7 @@
    * component-local token so the disabled rule references one alias (like Toggle's
    * --lq-toggle-disabled-opacity and Stepper's --lq-stepper-disabled-opacity).
    */
-  --lq-segmented-disabled-opacity: 0.4;
+  --lq-segmented-control-disabled-opacity: 0.6;
 
   /*
    * Magnifier geometry — the resting reference box and the grown magnifier, both
@@ -2152,51 +2130,43 @@
    * width ([data-count] below), re-centred so the bloom grows symmetrically
    * about the segment centre (see the indicator transform).
    */
-  --lq-segmented-rest-h: calc(
-    var(--lq-segmented-track-h, var(--lq-space-32)) -
+  --lq-segmented-control-rest-h: calc(
+    var(--lq-segmented-control-track-h, var(--lq-space-32)) -
     2 *
-    var(--lq-segmented-pad, var(--lq-space-2))
+    var(--lq-segmented-control-pad, var(--lq-space-2))
   );
-  --lq-segmented-rest-w: calc(var(--lq-segmented-rest-h, var(--lq-space-24)) * 1.4);
-  --lq-segmented-lens-w: calc(var(--lq-segmented-rest-w, var(--lq-space-32)) * 1.4);
-  --lq-segmented-lens-h: calc(var(--lq-segmented-rest-h, var(--lq-space-24)) * 1.5);
+  --lq-segmented-control-rest-w: calc(var(--lq-segmented-control-rest-h, var(--lq-space-24)) * 1.4);
+  --lq-segmented-control-lens-w: calc(var(--lq-segmented-control-rest-w, var(--lq-space-32)) * 1.4);
+  --lq-segmented-control-lens-h: calc(var(--lq-segmented-control-rest-h, var(--lq-space-24)) * 1.5);
 
   position: relative;
-  display: grid;
   grid-auto-flow: column;
   grid-auto-columns: 1fr;
   align-items: stretch;
   box-sizing: border-box;
-  width: max-content;
-  height: var(--lq-segmented-track-h, var(--lq-space-32));
+  height: var(--lq-segmented-control-track-h, var(--lq-space-32));
   padding: 0;
   border: none;
   border-radius: var(--lq-radius-pill);
   cursor: pointer;
   touch-action: none;
-  /* Dark, notably TRANSLUCENT track — the iOS segmented rail at a reduced alpha
-     so the backdrop shows through (owner change). The neutral dark base is the
-     systemGray sibling that matches each scheme's rail (gray-5-light for light,
-     gray-6-dark for the dark rail); the scheme-blind `action-secondary` fell away
-     to nothing on a dark surface, so the rail base comes from the gray palette.
-     color-mix carries it toward `transparent` at --lq-segmented-track-alpha. */
-  background-color: color-mix(
-    in srgb,
-    light-dark(
-        var(--lq-color-system-gray-5-default-light, var(--lq-color-action-secondary)),
-        var(--lq-color-system-gray-6-default-dark, var(--lq-color-action-secondary))
-      )
-      var(--lq-segmented-track-alpha, 55%),
-    transparent
-  );
+  /* Track surface = the Button `bordered` recipe: a transparent fill over the
+     `regular` glass material, so the visible capsule is the engine's frosted
+     refraction + specular rim (no painted grey rail). */
+  background-color: var(--lq-glass-fill-0);
 }
 
-/* Block (fill-width) variant — expands the track to fill its container.
-   Default is max-content (hug); [data-block] switches to 100% width so the
-   equal-width grid columns fill the parent, useful in full-width toolbars and
-   settings groups (§8a). */
-.lq-segmented[data-block] {
-  width: 100%;
+/* Display mode (§8a) — block-level vs inline-level grid. `block` (the default)
+   is a block-level grid that fills its container; `inline-block` is an inline-
+   level grid that hugs its content. Both keep the equal-width 1fr columns; only
+   container-fill vs content-hug differs. Driven by the `data-display` attribute
+   the component always emits (default "block"), useful for full-width toolbars
+   and settings groups vs inline placement. */
+.lq-segmented-control[data-display="block"] {
+  display: grid;
+}
+.lq-segmented-control[data-display="inline-block"] {
+  display: inline-grid;
 }
 
 /* The glass indicator pill: inset a few pt from the rail, sized to one segment
@@ -2210,52 +2180,52 @@
    indicator-left px), elongating along the travel via --lq-lens-stretch at peak
    slide speed. --lq-radius-pill keeps the ends perfect semicircles at every
    scale. */
-.lq-segmented-indicator {
+.lq-segmented-control-indicator {
   position: absolute;
   top: 50%;
-  left: var(--lq-segmented-pad, var(--lq-space-2));
+  left: var(--lq-segmented-control-pad, var(--lq-space-2));
   /* Override the engine's per-material blur (clear = 1px) with the raised
      indicator blur so the backdrop stripes warp visibly through the capsule.
      --lq-glass-blur is the per-element override the engine reads first (before
      falling back to --lq-glass-material-blur). Setting it here on the pill's
      CSS stacking context ensures the .lq-glass backdrop-filter on this element
      uses the raised radius rather than the material default. */
-  --lq-glass-blur: var(--lq-segmented-indicator-blur);
-  /* Width = the per-segment column width (--lq-segmented-col-w, set per
+  --lq-glass-blur: var(--lq-segmented-control-indicator-blur);
+  /* Width = the per-segment column width (--lq-segmented-control-col-w, set per
      [data-count] below) PLUS the same (lens-w − rest-w) bloom delta the thumb
      grows by, scaled by --lq-lens-progress: the resting pill seats inside its
      column, the magnifier swells wider as it lifts. The bloom delta is hoisted
      into its own custom prop so the centring transform below can read it. */
-  --lq-segmented-bloom-w: calc(
-    (var(--lq-segmented-lens-w, var(--lq-space-48)) - var(--lq-segmented-rest-w, var(--lq-space-32))) *
+  --lq-segmented-control-bloom-w: calc(
+    (var(--lq-segmented-control-lens-w, var(--lq-space-48)) - var(--lq-segmented-control-rest-w, var(--lq-space-32))) *
     var(--lq-lens-progress, 0)
   );
   /* Resting width FILLS the segment column (§8b owner change): thumb spans
-     (segment column width) − (2 × track padding) = --lq-segmented-col-w, matching
+     (segment column width) − (2 × track padding) = --lq-segmented-control-col-w, matching
      the sim where the white capsule fills the selected segment. The (lens-w − rest-w)
      bloom delta still swells it wider as the magnifier lifts. No margin-left
      needed — the thumb fills the column, so left: pad anchors it correctly. */
   width: calc(
-    var(--lq-segmented-col-w, calc(100% / 3 - 2 * var(--lq-segmented-pad, var(--lq-space-2)))) +
-    var(--lq-segmented-bloom-w)
+    var(--lq-segmented-control-col-w, calc(100% / 3 - 2 * var(--lq-segmented-control-pad, var(--lq-space-2)))) +
+    var(--lq-segmented-control-bloom-w)
   );
   height: calc(
-    var(--lq-segmented-rest-h, var(--lq-space-24)) +
-    (var(--lq-segmented-lens-h, var(--lq-space-40)) - var(--lq-segmented-rest-h, var(--lq-space-24))) *
+    var(--lq-segmented-control-rest-h, var(--lq-space-24)) +
+    (var(--lq-segmented-control-lens-h, var(--lq-space-40)) - var(--lq-segmented-control-rest-h, var(--lq-space-24))) *
     var(--lq-lens-progress, 0)
   );
-  border-radius: var(--lq-segmented-indicator-radius, var(--lq-radius-pill));
+  border-radius: var(--lq-segmented-control-indicator-radius, var(--lq-radius-pill));
   /* Travel rides transform (compositor), not layout: translateX off --lq-lens-x,
      re-centred vertically (translateY -50% so the grown magnifier stays centred
      on the rail), and scaleX is the velocity-coupled stretch the engine writes
      mid-glide.
 
      Pivot fix: the box is left-anchored (left: pad) and the width grows RIGHTWARD
-     by --lq-segmented-bloom-w, so a bare translateX would let the lens drift right
+     by --lq-segmented-control-bloom-w, so a bare translateX would let the lens drift right
      as it blooms. Subtracting HALF the bloom width-delta from the X translate
      re-centres the bloom on the segment centre — the magnifier grows symmetrically
      around the text/icon at all progress values. */
-  transform: translate(calc(var(--lq-lens-x, 0px) - var(--lq-segmented-bloom-w) / 2), -50%)
+  transform: translate(calc(var(--lq-lens-x, 0px) - var(--lq-segmented-control-bloom-w) / 2), -50%)
     scaleX(var(--lq-lens-stretch, 1));
   pointer-events: none;
 }
@@ -2272,44 +2242,20 @@
    the coat stays neutral). It sits above the coat but below the labels (z-index:1
    on the label). Invisible at rest, strongest near full bloom — gated above ~0.2
    progress so a settled selected pill shows no rim, only the moving lens does. */
-.lq-segmented-indicator::after {
+.lq-segmented-control-indicator::after {
   content: "";
   position: absolute;
   inset: 0;
-  border-radius: var(--lq-segmented-indicator-radius, var(--lq-radius-pill));
+  border-radius: var(--lq-segmented-control-indicator-radius, var(--lq-radius-pill));
   box-shadow: var(--lq-shadow-glass-edge), var(--lq-shadow-ambient-2);
   opacity: calc((var(--lq-lens-progress, 0) - 0.2) * 1.4);
-  pointer-events: none;
-}
-
-/* The translucent grey rest coat (owner change): a LIGHTER translucent glass —
-   below the previous opaque coat so the backdrop reads faintly through the pill
-   (the reference's see-through indicator). Solid-ish at rest, fading as the lens
-   lifts so the glass magnifier refraction shows through mid-glide.
-   Light mode: near-opaque white (--lq-color-bg-primary at full alpha) so the
-   capsule pops sharply from the mid-grey track — matching the reference's white
-   capsule. Dark mode: a lighter mid-grey (system-gray-2) so the indicator is
-   distinctly lighter than the near-black track, matching the reference's pop.
-   --lq-shadow-glass-edge adds the near-white specular top-edge rim (the raised
-   glass highlight that lifts the capsule from the track surface) plus
-   --lq-shadow-level2 for the ambient drop shadow. Always neutral — never tinted. */
-.lq-segmented-coat {
-  position: absolute;
-  inset: 0;
-  border-radius: var(--lq-segmented-indicator-radius, var(--lq-radius-pill));
-  background-color: light-dark(
-    var(--lq-color-bg-primary),
-    var(--lq-color-system-gray-2-default-dark, var(--lq-color-action-secondary))
-  );
-  box-shadow: var(--lq-segmented-indicator-shadow, var(--lq-shadow-glass-edge));
-  opacity: calc(1 - var(--lq-lens-progress, 0));
   pointer-events: none;
 }
 
 /* Each segment: a centred label above the pill. Selected reads at the primary
    colour weight 500 (the non-colour cue, ADR-0019); unselected drops to the
    secondary colour weight 400 (set by [data-selected] below). */
-.lq-segmented-label {
+.lq-segmented-control-label {
   position: relative;
   z-index: 1;
   display: grid;
@@ -2322,10 +2268,15 @@
      vertical gaps. Single-char labels would otherwise let the column collapse to
      the glyph width, so the pill could not stay a horizontal pill as track-h
      grew. Wider labels still expand the column past this floor. */
-  min-width: calc(var(--lq-segmented-rest-w, var(--lq-space-32)) + 2 * var(--lq-segmented-pad, var(--lq-space-2)));
+  min-width: calc(
+    var(--lq-segmented-control-rest-w, var(--lq-space-32)) +
+    2 *
+    var(--lq-segmented-control-pad, var(--lq-space-2))
+  );
   /* CONSTANT label font-size — a single token NOT keyed by [data-size] (the
      owner rule): the box scales mini→xlarge but the label stays the same size. */
-  font-size: var(--lq-segmented-label-size, var(--lq-font-size-callout));
+  font-size: var(--lq-segmented-control-label-size, var(--lq-font-size-body));
+  line-height: var(--lq-line-height-body);
   font-weight: var(--lq-font-weight-regular);
   /* Unselected (secondary) label — the reference reads ≈#8E8E93 in BOTH schemes,
      which is exactly systemGray-1 (#8E8E93 light & dark). label-secondary-* drifts
@@ -2341,7 +2292,7 @@
 }
 
 /* Icon glyphs inside a segment (svg, img, or span[role="img"] used as an icon)
-   are sized to --lq-segmented-icon-size so they match the SF Symbol medium
+   are sized to --lq-segmented-control-icon-size so they match the SF Symbol medium
    weight used in the iOS reference at ~22px-equivalent at regular size.
    The font-size drives Unicode / text glyphs; width/height cover inline SVG.
    Color inherits from the parent label so unselected icons render at the same
@@ -2349,14 +2300,14 @@
    via the [data-selected] rule below. The explicit color below sets unselected
    icons to --lq-color-label-secondary-* for sufficient dark-mode contrast
    (the reference shows clear light-on-dark glyph contrast for unselected). */
-.lq-segmented-label > svg,
-.lq-segmented-label > img,
-.lq-segmented-label > [role="img"] {
+.lq-segmented-control-label > svg,
+.lq-segmented-control-label > img,
+.lq-segmented-control-label > [role="img"] {
   flex-shrink: 0;
-  font-size: var(--lq-segmented-icon-size, var(--lq-space-24));
-  width: var(--lq-segmented-icon-size, var(--lq-space-24));
-  height: var(--lq-segmented-icon-size, var(--lq-space-24));
-  line-height: var(--lq-segmented-icon-size, var(--lq-space-24));
+  font-size: var(--lq-segmented-control-icon-size, var(--lq-space-24));
+  width: var(--lq-segmented-control-icon-size, var(--lq-space-24));
+  height: var(--lq-segmented-control-icon-size, var(--lq-space-24));
+  line-height: var(--lq-segmented-control-icon-size, var(--lq-space-24));
   /* Unselected icon contrast: use label-secondary so glyphs read clearly in
      both schemes. The [data-selected] label rule promotes to label-primary
      on the parent, which cascades down (inherits) to the icon child. */
@@ -2366,7 +2317,7 @@
 /* The real radio is visually hidden behind its label (it carries the native
    semantics + keyboard focus); the label paints the segment and the focus ring.
    Hidden via clip rather than display:none so it stays focusable / tabbable. */
-.lq-segmented-input {
+.lq-segmented-control-input {
   position: absolute;
   width: var(--lq-space-2);
   height: var(--lq-space-2);
@@ -2379,7 +2330,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .lq-segmented-indicator {
+  .lq-segmented-control-indicator {
     transition: none;
   }
 }
@@ -2394,7 +2345,7 @@
  * Roving — only the segment whose input is :focus-visible (the keyboard-
  * navigated one) shows it; :has() lifts the input's focus to the label.
  */
-.lq-segmented-label:has(.lq-segmented-input:focus-visible) {
+.lq-segmented-control-label:has(.lq-segmented-control-input:focus-visible) {
   border-radius: var(--lq-radius-pill);
   box-shadow:
     0 0 0 var(--lq-space-2) var(--lq-color-bg-primary),
@@ -2405,90 +2356,90 @@
 
 /* Selected segment: the primary label colour at weight 500 — the primary
    non-colour distinguishing cue (paired with the indicator position). */
-.lq-segmented-label[data-selected] {
+.lq-segmented-control-label[data-selected] {
   font-weight: var(--lq-font-weight-medium);
   color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
 }
 
 /* Selected icon: lift to primary label colour to match selected text labels. */
-.lq-segmented-label[data-selected] > svg,
-.lq-segmented-label[data-selected] > img,
-.lq-segmented-label[data-selected] > [role="img"] {
+.lq-segmented-control-label[data-selected] > svg,
+.lq-segmented-control-label[data-selected] > img,
+.lq-segmented-control-label[data-selected] > [role="img"] {
   color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
 }
 
 /* Per-segment disabled: dimmed and non-interactive (keyboard skips it in JS). */
-.lq-segmented-label:has(.lq-segmented-input:disabled) {
-  opacity: 0.4;
+.lq-segmented-control-label:has(.lq-segmented-control-input:disabled) {
+  opacity: var(--lq-segmented-control-disabled-opacity);
   cursor: default;
   pointer-events: none;
 }
 
 /* Resting pill column width per segment count — one column minus the two
    insets, so the pill seats inside a single column at rest. Carried as
-   --lq-segmented-col-w (the indicator base rule adds the magnifier bloom delta
+   --lq-segmented-control-col-w (the indicator base rule adds the magnifier bloom delta
    on top). The [data-count] axis carries the live item count from the component;
    the spec ships 2 / 3 / 5 and the rest round out the small-N range so the
    control never re-encodes px in JS. */
-.lq-segmented[data-count="2"] .lq-segmented-indicator {
-  --lq-segmented-col-w: calc(100% / 2 - 2 * var(--lq-segmented-pad, var(--lq-space-2)));
+.lq-segmented-control[data-count="2"] .lq-segmented-control-indicator {
+  --lq-segmented-control-col-w: calc(100% / 2 - 2 * var(--lq-segmented-control-pad, var(--lq-space-2)));
 }
 
-.lq-segmented[data-count="3"] .lq-segmented-indicator {
-  --lq-segmented-col-w: calc(100% / 3 - 2 * var(--lq-segmented-pad, var(--lq-space-2)));
+.lq-segmented-control[data-count="3"] .lq-segmented-control-indicator {
+  --lq-segmented-control-col-w: calc(100% / 3 - 2 * var(--lq-segmented-control-pad, var(--lq-space-2)));
 }
 
-.lq-segmented[data-count="4"] .lq-segmented-indicator {
-  --lq-segmented-col-w: calc(100% / 4 - 2 * var(--lq-segmented-pad, var(--lq-space-2)));
+.lq-segmented-control[data-count="4"] .lq-segmented-control-indicator {
+  --lq-segmented-control-col-w: calc(100% / 4 - 2 * var(--lq-segmented-control-pad, var(--lq-space-2)));
 }
 
-.lq-segmented[data-count="5"] .lq-segmented-indicator {
-  --lq-segmented-col-w: calc(100% / 5 - 2 * var(--lq-segmented-pad, var(--lq-space-2)));
+.lq-segmented-control[data-count="5"] .lq-segmented-control-indicator {
+  --lq-segmented-control-col-w: calc(100% / 5 - 2 * var(--lq-segmented-control-pad, var(--lq-space-2)));
 }
 
-.lq-segmented[data-count="6"] .lq-segmented-indicator {
-  --lq-segmented-col-w: calc(100% / 6 - 2 * var(--lq-segmented-pad, var(--lq-space-2)));
+.lq-segmented-control[data-count="6"] .lq-segmented-control-indicator {
+  --lq-segmented-control-col-w: calc(100% / 6 - 2 * var(--lq-segmented-control-pad, var(--lq-space-2)));
 }
 
-.lq-segmented[data-count="7"] .lq-segmented-indicator {
-  --lq-segmented-col-w: calc(100% / 7 - 2 * var(--lq-segmented-pad, var(--lq-space-2)));
+.lq-segmented-control[data-count="7"] .lq-segmented-control-indicator {
+  --lq-segmented-control-col-w: calc(100% / 7 - 2 * var(--lq-segmented-control-pad, var(--lq-space-2)));
 }
 
-.lq-segmented[data-count="8"] .lq-segmented-indicator {
-  --lq-segmented-col-w: calc(100% / 8 - 2 * var(--lq-segmented-pad, var(--lq-space-2)));
+.lq-segmented-control[data-count="8"] .lq-segmented-control-indicator {
+  --lq-segmented-control-col-w: calc(100% / 8 - 2 * var(--lq-segmented-control-pad, var(--lq-space-2)));
 }
 
 /* Whole-control disabled: dim the ENTIRE wrapper (track + indicator + labels) and
-   suppress interaction. Opacity is driven by --lq-segmented-disabled-opacity so
+   suppress interaction. Opacity is driven by --lq-segmented-control-disabled-opacity so
    it is tunable without touching the rule. The selection stays legible by
    indicator position + label weight (ADR-0019). */
-.lq-segmented[data-disabled] {
-  opacity: var(--lq-segmented-disabled-opacity, 0.4);
+.lq-segmented-control[data-disabled] {
+  opacity: var(--lq-segmented-control-disabled-opacity, 0.6);
   pointer-events: none;
 }
 
 /* Sizes (owner change) — all FIVE: mini · small · regular · large · xlarge.
-   Each scales ONLY the track HEIGHT; the pad (--lq-segmented-pad) is a SINGLE
+   Each scales ONLY the track HEIGHT; the pad (--lq-segmented-control-pad) is a SINGLE
    token held constant across every size so the inset stays equal on all four
    sides at every scale (the reference: a consistent horizontal pill, not a
    roomier ring on the bigger boxes). rest-w/h and the lens box derive from
    track-h + pad, so they track the box automatically — no per-size magnifier
-   tokens. The label font-size (--lq-segmented-label-size on the base rule) is
+   tokens. The label font-size (--lq-segmented-control-label-size on the base rule) is
    likewise NOT touched here, so the box grows mini→xlarge while the "A B C"
    text stays the same size on every row. `regular` is the default declared on
    the base rule above; the others step the track height up/down the
    --lq-space-* scale. */
-.lq-segmented[data-size="mini"] {
+.lq-segmented-control[data-size="mini"] {
   /* Densest — toolbars. Shortest track. */
-  --lq-segmented-track-h: calc(var(--lq-space-16) + var(--lq-space-4));
+  --lq-segmented-control-track-h: var(--lq-space-28);
 }
 
-.lq-segmented[data-size="small"] {
-  /* Compact — dense list rows. */
-  --lq-segmented-track-h: calc(var(--lq-space-20) + var(--lq-space-4));
+.lq-segmented-control[data-size="small"] {
+  /* Compact — dense list rows. Matches Button small. */
+  --lq-segmented-control-track-h: var(--lq-space-32);
 }
 
-.lq-segmented[data-size="large"] {
+.lq-segmented-control[data-size="large"] {
   /* Prominent placement — a taller box. The indicator corner-radius is
      reset to --lq-radius-pill (9999px) so the large indicator stays fully
      pill-shaped at every bloom progress: the browser caps the radius at half
@@ -2497,19 +2448,19 @@
      The previous --lq-radius-22 under-shot the cap at full bloom height
      (lens-h ≈ 54px, half = 27px > 22px), producing a slightly boxy capsule
      mid-glide; resetting to pill keeps it circular throughout the animation. */
-  --lq-segmented-track-h: calc(var(--lq-space-40) + var(--lq-space-4));
-  --lq-segmented-indicator-radius: var(--lq-radius-pill);
+  --lq-segmented-control-track-h: var(--lq-space-48);
+  --lq-segmented-control-indicator-radius: var(--lq-radius-pill);
 }
 
-.lq-segmented[data-size="xlarge"] {
+.lq-segmented-control[data-size="xlarge"] {
   /* Hero / settings group — the tallest box. */
-  --lq-segmented-track-h: var(--lq-space-56);
+  --lq-segmented-control-track-h: var(--lq-space-56);
 }
 
-/* No tint axis (owner change): Segmented exposes no `tint`, writes no
+/* No tint axis (owner change): SegmentedControl exposes no `tint`, writes no
    [data-tint], and the indicator is always neutral glass. The focus ring is the
    single system-accent stack declared on the base
-   `.lq-segmented-label:has(.lq-segmented-input:focus-visible)` rule above — there
+   `.lq-segmented-control-label:has(.lq-segmented-control-input:focus-visible)` rule above — there
    is no per-instance ring colour to recolour. */
 
 /*
@@ -2519,7 +2470,7 @@
  * touch floor.
  */
 @media (pointer: coarse) and (hover: none) {
-  .lq-segmented-label::before {
+  .lq-segmented-control-label::before {
     content: "";
     position: absolute;
     top: 50%;
@@ -2528,31 +2479,6 @@
     height: 100%;
     min-height: var(--lq-hit-target-touch);
     transform: translate(-50%, -50%);
-  }
-}
-
-/* Light-scheme: raise the track alpha so the rail produces a clearly-visible
-   mid-grey tint (~35% grey rendered appearance) over the background, matching
-   the sim's frosted track. The base token is 40%; the light-mode override
-   raises it to 55% for the increased opacity the light-scheme canvas demands. */
-@media (prefers-color-scheme: light) {
-  .lq-segmented {
-    --lq-segmented-track-alpha: 55%;
-  }
-}
-
-/* Dark-scheme: raise the indicator coat so the capsule reads ≥15% brighter
-   than the near-black track fill, matching the sim's clearly lighter mid-grey
-   capsule over the near-black rail. Blending glass-tint-light (white at 0.6α)
-   into the coat lightens it from the base gray-2-dark (#636366) toward a
-   visibly lighter mid-grey, matching the sim's well-separated indicator. */
-@media (prefers-color-scheme: dark) {
-  .lq-segmented-coat {
-    background-color: color-mix(
-      in srgb,
-      var(--lq-color-glass-tint-light) 35%,
-      var(--lq-color-system-gray-2-default-dark, var(--lq-color-action-secondary))
-    );
   }
 }
 
@@ -3444,7 +3370,7 @@
   --lq-picker-wheel-band-fill: var(--lq-glass-fill-0);
   --lq-picker-indicator-alpha: 78%;
   --lq-picker-disabled-opacity: 0.4;
-  /* Local icon-size token (mirrors --lq-segmented-icon-size, no shared token) */
+  /* Local icon-size token (mirrors --lq-segmented-control-icon-size, no shared token) */
   --lq-picker-icon-size: var(--lq-space-20);
   /* Palette indicator fill — near-white in light, mid-grey in dark */
   --lq-picker-palette-indicator-fill: light-dark(var(--lq-color-bg-primary), var(--lq-color-bg-tertiary));

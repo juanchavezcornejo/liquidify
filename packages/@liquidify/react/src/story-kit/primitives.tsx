@@ -80,6 +80,26 @@ export const Row = ({ children, gap = "var(--lq-space-12)", justify }: StackProp
   <div style={rowStyle(gap, justify)}>{children}</div>
 )
 
+/** Props for {@link Block}. */
+export interface BlockProps {
+  readonly children: ReactNode
+}
+
+// Full-width block-flow container. Unlike Stack / Row (flex, which force every
+// child to one shared cross-size), this is plain block flow, so each child sizes
+// by its OWN `display`: a block-level child fills the width; an inline-level
+// child hugs its content.
+const BLOCK_STYLE: CSSProperties = { width: "100%" }
+
+/**
+ * A full-width block-flow container for story pages.
+ *
+ * Lets a child reveal its intrinsic fill-vs-hug behaviour (e.g. a control whose
+ * `display` toggles `block` ↔ `inline-block`) that a flex parent (Stack / Row)
+ * would otherwise collapse to a single width. Dev-only story chrome.
+ */
+export const Block = ({ children }: BlockProps) => <div style={BLOCK_STYLE}>{children}</div>
+
 /** Props for {@link Caption}. */
 export interface CaptionProps {
   readonly children: ReactNode

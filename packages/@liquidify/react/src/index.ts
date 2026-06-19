@@ -39,8 +39,12 @@ export type { PopUpButtonProps, PopUpItem } from "./components/pop-up-button/pop
 export { PopUpButton } from "./components/pop-up-button/pop-up-button"
 export type { ProgressIndicatorProps, ProgressIndicatorSize } from "./components/progress-indicator/progress-indicator"
 export { ProgressIndicator } from "./components/progress-indicator/progress-indicator"
-export type { SegmentedItem, SegmentedProps, SegmentedSize } from "./components/segmented/segmented"
-export { Segmented } from "./components/segmented/segmented"
+export type {
+  SegmentedControlItem,
+  SegmentedControlProps,
+  SegmentedControlSize,
+} from "./components/segmented-control/segmented-control"
+export { SegmentedControl } from "./components/segmented-control/segmented-control"
 export type { SliderProps, SliderVariant } from "./components/slider/slider"
 export { Slider } from "./components/slider/slider"
 export type { ToggleProps } from "./components/toggle/toggle"

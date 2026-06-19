@@ -1,20 +1,22 @@
 "use client"
 
 /**
- * Segmented — the single-select segmented control of the `\@liquidify/react`
+ * SegmentedControl — the single-select segmented control of the `\@liquidify/react`
  * package.
  *
  * The web analogue of SwiftUI `Picker(…).pickerStyle(.segmented)` /
  * `UISegmentedControl`, rendering Apple's Liquid Glass material via the CSS/SVG
  * glass engine (ADR-0009). The DOM root is a `<div role="radiogroup">` that *is*
- * the track and the `useGlass` surface (`material="clear"`, so the glass pill
- * reads through). Inside it sit a single `GlassPrimitive material="clear"`
- * indicator pill (wrapping an opaque "coat" whose opacity is
- * `calc(1 - --lq-lens-progress)`) and one `role="radio"` segment per item.
+ * the track and the `useGlass` surface — the default `regular` glass material,
+ * the same recipe as the Button `bordered` variant (a transparent fill over the
+ * engine's frosted refraction + specular rim). Inside it sits the shared
+ * {@link Thumb} indicator pill (a `material="clear"` GlassPrimitive wrapping a
+ * white "coat" whose opacity is `calc(1 - --lq-lens-progress)`) and one
+ * `role="radio"` segment per item.
  *
  * The signature behaviour is the liquid-lens indicator: the
  * {@link useLiquidLens} controller is bound to the **pill** (the only moving
- * element). On selection the resting translucent grey pill lifts off the track
+ * element). On selection the resting white pill lifts off the track
  * and **blooms into a glassy magnifier** — the same magnification box, ratio,
  * and feel as the Toggle / Slider thumb (rest → lens per-axis bloom off
  * `--lq-lens-progress`, velocity-coupled stretch, the chromatic edge mid-flight)
@@ -25,7 +27,7 @@
  * reference (slight overshoot, no bounce).
  *
  * Unlike Toggle (which floods a saturated accent), the selected indicator is the
- * **neutral glass coat itself**, not a saturated accent (HIG). Segmented has
+ * **neutral glass coat itself**, not a saturated accent (HIG). SegmentedControl has
  * **no `tint` axis at all** — there is no accent to recolour and no per-instance
  * focus-ring colour to choose; the ring is always the system accent
  * (`--lq-color-accent`). This is the deliberate divergence from Toggle / Slider,
@@ -38,7 +40,7 @@
  *
  * @example
  * ```tsx
- * <Segmented
+ * <SegmentedControl
  *   aria-label="View"
  *   items={[
  *     { value: "day", label: "Day" },
@@ -50,7 +52,7 @@
  * />
  * ```
  */
-import { GlassPrimitive, LENS_PRESETS, useGlass, useLiquidLens } from "@liquidify/glass"
+import { LENS_PRESETS, useGlass, useLiquidLens } from "@liquidify/glass"
 import {
   type AriaAttributes,
   type KeyboardEvent,
@@ -65,30 +67,31 @@ import {
 } from "react"
 import type { SizedControlProps } from "../../liquid-component-props"
 import type { Size } from "../../sizing"
+import { Thumb } from "../../thumb"
 import "../../styles.css"
 
 export type { GlassMaterial, GlassPerf } from "@liquidify/glass"
 export type { SizedControlProps } from "../../liquid-component-props"
 
 /**
- * The size scale Segmented implements (ADR-0018). Segmented is the **exception**
+ * The size scale SegmentedControl implements (ADR-0018). SegmentedControl is the **exception**
  * that ships all five canonical sizes (owner change) —
  * `mini · small · regular · large · xlarge` — so its scale is the full
  * {@link Size} alias rather than a narrowing `Extract<…>`. The default is
  * `regular`. Across the five sizes only the control box scales; the label
- * font-size stays constant (see `styles.css` — `--lq-segmented-label-size` is
+ * font-size stays constant (see `styles.css` — `--lq-segmented-control-label-size` is
  * not keyed by `data-size`).
  */
-export type SegmentedSize = Size
+export type SegmentedControlSize = Size
 
 /**
- * One segment in the {@link Segmented} value-select model.
+ * One segment in the {@link SegmentedControl} value-select model.
  *
  * `value` is the stable controlled key; `label` is the visible content (text or
  * an icon node); `disabled` greys the segment, makes it ignore taps, and skips
  * it during keyboard navigation.
  */
-export interface SegmentedItem {
+export interface SegmentedControlItem {
   /** Stable key — the controlled value committed when this segment is selected. */
   readonly value: string
   /** Visible segment content: text or an icon node. */
@@ -98,16 +101,16 @@ export interface SegmentedItem {
 }
 
 /**
- * Props for the {@link Segmented} component.
+ * Props for the {@link SegmentedControl} component.
  *
  * Extends {@link SizedControlProps} — the sized-control base, which is tint-free
- * by construction (ADR-0023): Segmented keeps the size axis (the full
+ * by construction (ADR-0023): SegmentedControl keeps the size axis (the full
  * {@link Size} scale) and inherits the surface (`className`), the forwarded
  * `ref`, and `asChild`, but exposes **no `tint`** (it extends the plain sized
  * base, not {@link TintableControlProps} — no `Omit` needed). The indicator is
  * always neutral glass per HIG, so there is no accent to recolour and the focus
  * ring is always the system accent. As a control it also exposes no `material` /
- * `perf` (the track material is the fixed engine detail `clear`). Segmented adds
+ * `perf` (the track material is the fixed engine detail `clear`). SegmentedControl adds
  * the value-bearing string controlled triad (ADR-0015), the `items` model, and
  * whole-control `disabled`.
  *
@@ -117,20 +120,22 @@ export interface SegmentedItem {
  * the base but unused (out of scope per spec) — the control is fixed internal
  * elements with engine-driven motion (ADR-0016).
  */
-export interface SegmentedProps extends SizedControlProps, Pick<AriaAttributes, "aria-label" | "aria-labelledby"> {
+export interface SegmentedControlProps
+  extends SizedControlProps,
+    Pick<AriaAttributes, "aria-label" | "aria-labelledby"> {
   /** The segments, 2..N, rendered equal-width. */
-  readonly items: readonly SegmentedItem[]
+  readonly items: readonly SegmentedControlItem[]
 
   /**
-   * Controlled selected value. Passing this switches Segmented to controlled
+   * Controlled selected value. Passing this switches SegmentedControl to controlled
    * mode: the rendered selection always reflects this value and the consumer
-   * owns it via {@link SegmentedProps.onChange}.
+   * owns it via {@link SegmentedControlProps.onChange}.
    */
   readonly value?: string
 
   /**
    * Uncontrolled seed for the internal selection (ignored once
-   * {@link SegmentedProps.value} is supplied).
+   * {@link SegmentedControlProps.value} is supplied).
    *
    * @defaultValue `items[0].value`
    */
@@ -152,44 +157,44 @@ export interface SegmentedProps extends SizedControlProps, Pick<AriaAttributes, 
   readonly disabled?: boolean
 
   /**
-   * When `true`, the control expands to fill its container (`width: 100%`).
-   * When `false` (the default), the control hugs its content (`width: max-content`).
+   * Layout sizing mode. `"block"` (the default) makes the control a block-level
+   * grid that **fills its container** (`display: grid`); `"inline-block"` makes
+   * it an inline-level grid that **hugs its content** (`display: inline-grid`).
+   * Either way the segments stay equal-width; only container-fill vs
+   * content-hug differs. Resolved via the `data-display` attribute selector in
+   * `styles.css`.
    *
-   * @defaultValue `false`
+   * @defaultValue `"block"`
    */
-  readonly block?: boolean
+  readonly display?: "inline-block" | "block"
 
   /**
-   * Size of the control — the full canonical {@link SegmentedSize} scale
-   * (`mini · small · regular · large · xlarge`). Segmented is the exception that
+   * Size of the control — the full canonical {@link SegmentedControlSize} scale
+   * (`mini · small · regular · large · xlarge`). SegmentedControl is the exception that
    * ships all five sizes (owner change). Resolved to geometry via the `data-size`
    * attribute selector in `styles.css`; across the five sizes only the box
    * scales — the label font-size stays constant.
    *
    * @defaultValue `"regular"`
    */
-  readonly size?: SegmentedSize
+  readonly size?: SegmentedControlSize
 }
 
 /** Deadzone (px) below which a pointer move is a tap, not a drag. */
 const DRAG_DEADZONE = 4
-/** Delay (ms) between the press inflate and the glide — the slider grow→slide feel. */
-const SELECT_GLIDE_DELAY_MS = 90
 /**
- * How long the magnifier stays bloomed (progress pinned to 1 via `grab`) once a
- * glide starts before `release` deflates it. Holding the bloom for the whole
- * travel — rather than releasing the instant the glide is fired — is what makes
- * the moving indicator read as the big, near-transparent glass lens with the
- * bright chromatic edge in the reference (the owner's "biggest improvement"). It
- * brackets the position spring (stiffness 420 / damping 26 ≈ 280–340 ms travel,
- * matching Toggle's thumb glide) plus the {@link SELECT_GLIDE_DELAY_MS} pre-roll,
- * with a little margin so the
- * lens is still fully open as the pill crosses the middle of the track.
+ * Deflate delay (ms) — the beat after the LAST discrete move before the magnifier
+ * releases. Sized to bracket the soft travel spring (positionParams ≈ 280–340ms,
+ * Slider's "let the glide finish" trick) so the bloom grows as the pill departs
+ * and gently settles as it lands — a subtle start and end, not an instant snap.
+ * Re-armed on every step, so a held arrow / rapid taps stay one continuous glide
+ * and deflate only once the final travel has landed. (A finished drag releases on
+ * pointerup instead, since the finger lift is the explicit end of the gesture.)
  */
-const SELECT_GLIDE_HOLD_MS = 360
+const GLIDE_DEFLATE_MS = 300
 
 /** Resolve the selected index for a value, clamped to a valid segment. */
-const indexOf = (items: readonly SegmentedItem[], value: string): number => {
+const indexOf = (items: readonly SegmentedControlItem[], value: string): number => {
   const i = items.findIndex((it) => it.value === value)
   return i < 0 ? 0 : i
 }
@@ -198,7 +203,7 @@ const indexOf = (items: readonly SegmentedItem[], value: string): number => {
  * Step from `from` toward `dir` (±1), skipping disabled segments, clamping at
  * the ends. Returns the next selectable index, or `from` when none lies ahead.
  */
-const stepIndex = (items: readonly SegmentedItem[], from: number, dir: 1 | -1): number => {
+const stepIndex = (items: readonly SegmentedControlItem[], from: number, dir: 1 | -1): number => {
   let i = from + dir
   while (i >= 0 && i < items.length) {
     if (!items[i]?.disabled) return i
@@ -208,7 +213,7 @@ const stepIndex = (items: readonly SegmentedItem[], from: number, dir: 1 | -1): 
 }
 
 /** First / last selectable index in a direction (for Home / End). */
-const edgeIndex = (items: readonly SegmentedItem[], dir: 1 | -1): number => {
+const edgeIndex = (items: readonly SegmentedControlItem[], dir: 1 | -1): number => {
   const start = dir === 1 ? 0 : items.length - 1
   for (let i = start; i >= 0 && i < items.length; i += dir) {
     if (!items[i]?.disabled) return i
@@ -217,48 +222,49 @@ const edgeIndex = (items: readonly SegmentedItem[], dir: 1 | -1): number => {
 }
 
 /**
- * Segmented — the glass single-select segmented control of `\@liquidify/react`.
+ * SegmentedControl — the glass single-select segmented control of `\@liquidify/react`.
  *
- * Renders a `<div role="radiogroup">` (the track) wrapping a single
- * `GlassPrimitive material="clear"` indicator pill and one `role="radio"`
- * segment per item. The glide / velocity-stretch / settle motion is the engine
+ * Renders a `<div role="radiogroup">` (the track) wrapping the shared
+ * {@link Thumb} indicator pill and one `role="radio"` segment per item. The
+ * track is the `bordered`-button glass recipe; the indicator is the same glass
+ * Thumb as Toggle / Slider (white coat). The glide / velocity-stretch / settle motion is the engine
  * {@link useLiquidLens} controller bound to the pill; the pill geometry is pure
  * CSS off `--lq-lens-progress` / `--lq-lens-x` / `--lq-lens-stretch`, so there
  * is no JS layout animation. Controlled or uncontrolled per ADR-0015; the APG
  * radiogroup keyboard map (arrows move + select, Home / End, clamp, skip
  * disabled) with roving tabindex; `:focus-visible` ring.
  *
- * @param props - See {@link SegmentedProps}.
+ * @param props - See {@link SegmentedControlProps}.
  *
  * @remarks
  * - Named export only. No default export (ADR, biome).
  * - Styling tokens-only (ADR-0003). The lens custom properties are written by
  *   the engine; CSS consumes them.
- * - Glass surface via `useGlass()`; the indicator glass via `GlassPrimitive`.
+ * - Glass surface via `useGlass()`; the indicator glass via the shared {@link Thumb}.
  *
  * @example
  * ```tsx
- * <Segmented aria-label="Period" items={periods} value={period} onChange={setPeriod} />
+ * <SegmentedControl aria-label="Period" items={periods} value={period} onChange={setPeriod} />
  * ```
  */
-export const Segmented = ({
+export const SegmentedControl = ({
   items,
   value,
   defaultValue,
   onChange,
   disabled = false,
   size = "regular",
-  block = false,
+  display = "block",
   className,
   ref: forwardedRef,
   "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledby,
-}: SegmentedProps): ReactElement => {
+}: SegmentedControlProps): ReactElement => {
   const isControlled = value !== undefined
   const [internalValue, setInternalValue] = useState(() => defaultValue ?? items[0]?.value ?? "")
   const resolved = isControlled ? value : internalValue
   const selectedIndex = indexOf(items, resolved)
-  // A per-instance name scopes the native radio group so two Segmenteds on the
+  // A per-instance name scopes the native radio group so two SegmentedControls on the
   // same page never share a selection.
   const groupName = useId()
 
@@ -270,29 +276,38 @@ export const Segmented = ({
   // mid-gesture. `moved` distinguishes a tap from a drag; `x` carries the live
   // indicator-left px (the lens channel).
   const drag = useRef({ active: false, moved: false, startX: 0, x: 0 })
+  // Keyboard glide is coalesced into one gesture (Slider's model): `bursting`
+  // guards a single `grab` per arrow burst; `timer` debounces the `release`.
+  const keyGlide = useRef<{ bursting: boolean; timer: number }>({ bursting: false, timer: 0 })
+  // True between pointerdown and just-after pointerup so the trailing native
+  // radio `change` (fired by the click) is ignored — the pointer handlers own
+  // selection + the bloom for pointer gestures.
+  const pointerActive = useRef(false)
 
   // The magnifier — the resting pill blooms into a glassy lens with the SAME
   // magnification feel as the Toggle / Slider thumb. The `progressParams` mirror
   // Toggle's bloom spring (stiffness 500 / damping 30 / mass 1) so the rest→lens
   // grow reads identical; the box ratio (rest → 48×40-from-34×24 lens) is carried
-  // in CSS via the --lq-segmented-{rest,lens}-* tokens. The glide spring matches
+  // in CSS via the --lq-segmented-control-{rest,lens}-* tokens. The glide spring matches
   // Toggle's thumb travel (stiffness 420 / damping 26 / mass 1 ≈ 280–340ms,
   // slight overshoot, no bounce). stretchMax 1.8 elongates along travel; stretchRef
   // is lowered to 900 (from the 1400 that under-read) so the actual glide velocity
   // reaches a visible stretch rather than barely leaving 1.0. travelBoostRef 520
   // floors the velocity-glass so even a pure-pointer drag reads as the open lens.
-  // Progress is also explicitly held bloomed for the whole travel in `commit` (the
-  // magnifier stays open mid-glide, not just at the peak-velocity instant). Bound
-  // to the pill — it is the only moving element.
+  // The bloom is gesture-driven (Slider's model): `grab` on press / first arrow,
+  // `release` on pointerup / a keyboard-idle beat — not pinned for a fixed hold.
+  // Bound to the pill — it is the only moving element.
   const lens = useLiquidLens(pillRef, { shape: "pill", ...LENS_PRESETS.segmented })
 
-  // The track is the glass surface (clear material so the glass pill reads
-  // through it). Both `material` ("clear") and `perf` ("high", to opt the
-  // edge-lensing filter in) are fixed engine details the component owns — neither
-  // is a public prop (Segmented exposes no `material` / `perf`, like Toggle).
+  // The track is the glass surface — the default `regular` glass material, the
+  // same recipe as the Button `bordered` variant: a frosted capsule with the
+  // engine's specular rim and a transparent fill (no grey rail). `material` /
+  // `perf` are fixed engine details the component owns — neither is a public prop
+  // (SegmentedControl exposes no `material` / `perf`, like Toggle). The moving
+  // indicator keeps its own clear/high glass via <Thumb>.
   const {
     props: { className: glassClassName, ...glassAttrs },
-  } = useGlass({ className, material: "clear", perf: "high" })
+  } = useGlass({ className })
 
   const setRef = (node: HTMLDivElement | null): void => {
     trackRef.current = node
@@ -331,39 +346,56 @@ export const Segmented = ({
     lens.moveTo(selectedIndex * segWidth(), { immediate: true })
   }, [lens, selectedIndex, segWidth])
 
-  // Pending glide timers (start-glide + deflate). Kept in a ref so a rapid
-  // re-selection cancels the prior hold and never leaves the magnifier stuck open.
-  const glideTimers = useRef<{ start: number; end: number }>({ start: 0, end: 0 })
-
-  // Commit a value (uncontrolled state + onChange) and glide the pill to it.
-  const commit = (index: number): void => {
-    const next = items[index]
-    if (next === undefined || next.disabled) return
-    if (!isControlled) setInternalValue(next.value)
-    onChange?.(next.value)
-    window.clearTimeout(glideTimers.current.start)
-    window.clearTimeout(glideTimers.current.end)
-    lens?.grab() // inflate in place (switch.mov f123-f127)…
-    glideTimers.current.start = window.setTimeout(() => {
-      lens?.moveTo(index * segWidth()) // …then glide + velocity-stretch to the target
-    }, SELECT_GLIDE_DELAY_MS)
-    // …holding the bloom (progress pinned to 1) for the whole travel before
-    // deflating, so the moving pill reads as the big near-transparent glass lens
-    // with the chromatic edge — not a grey slab that decays the instant it moves.
-    glideTimers.current.end = window.setTimeout(() => {
-      lens?.release()
-    }, SELECT_GLIDE_DELAY_MS + SELECT_GLIDE_HOLD_MS)
+  // Resolve the segment index under a pointer x (clamped to a valid segment).
+  const indexAtX = (clientX: number): number => {
+    const rect = trackRef.current?.getBoundingClientRect()
+    /* v8 ignore next -- rect is mocked non-zero under test and resolves post-mount in browsers */
+    if (rect === undefined || rect.width === 0) return selectedIndex
+    const i = Math.floor((clientX - rect.left) / (rect.width / items.length))
+    return Math.max(0, Math.min(items.length - 1, i))
   }
 
-  // Clear any pending glide timers on unmount so a late deflate never fires into
-  // a torn-down controller.
-  useEffect(() => {
-    const timers = glideTimers.current
-    return () => {
-      window.clearTimeout(timers.start)
-      window.clearTimeout(timers.end)
+  // Select an index: fire the value contract (uncontrolled state + onChange) ONLY
+  // when the selection actually changes, then glide / track the pill there.
+  // `follow` uses the stiff tracking spring (drag / rapid-key bursts); otherwise
+  // the pill springs to the target. `px` overrides the target with a live
+  // pointer x during a drag.
+  const select = (index: number, opts?: { follow?: boolean; px?: number }): void => {
+    const next = items[index]
+    if (next === undefined || next.disabled) return
+    if (next.value !== resolved) {
+      if (!isControlled) setInternalValue(next.value)
+      onChange?.(next.value)
     }
-  }, [])
+    lens?.moveTo(opts?.px ?? index * segWidth(), opts?.follow ? { follow: true } : undefined)
+  }
+
+  // Deflate the magnifier a beat after the LAST move so the bloom brackets the
+  // whole soft glide. Re-armed on every step, so a keyboard burst / rapid taps
+  // stay one continuous bloom and only deflate once the final glide has landed.
+  const scheduleDeflate = (): void => {
+    window.clearTimeout(keyGlide.current.timer)
+    keyGlide.current.timer = window.setTimeout(() => {
+      keyGlide.current.bursting = false
+      lens?.release()
+    }, GLIDE_DEFLATE_MS)
+  }
+
+  // Keyboard / AT select — bloom on the first step of a burst, glide each step
+  // with the SOFT travel spring (NOT the stiff pointer-follow spring, which reads
+  // as an instant snap), and deflate a beat after the burst goes idle.
+  const selectFromKey = (index: number): void => {
+    if (!keyGlide.current.bursting) {
+      keyGlide.current.bursting = true
+      lens?.grab() // bloom on the first arrow of the burst
+    }
+    select(index) // soft positionParams glide — gentle ease in / out
+    scheduleDeflate()
+  }
+
+  // Cancel a pending glide deflate on unmount so the timer never fires
+  // `release()` on a torn-down lens.
+  useEffect(() => () => window.clearTimeout(keyGlide.current.timer), [])
 
   return (
     <div
@@ -377,8 +409,8 @@ export const Segmented = ({
       data-disabled={disabled || undefined}
       data-size={size}
       data-count={items.length}
-      data-block={block || undefined}
-      className={["lq-segmented", glassClassName].filter(Boolean).join(" ")}
+      data-display={display}
+      className={["lq-segmented-control", glassClassName].filter(Boolean).join(" ")}
       onKeyDown={(e: KeyboardEvent<HTMLDivElement>) => {
         if (disabled) return
         let next: number | null = null
@@ -402,21 +434,23 @@ export const Segmented = ({
         }
         e.preventDefault()
         if (next === selectedIndex) return // clamp: no move at the ends / past disabled
-        commit(next)
+        selectFromKey(next)
         // Roving focus follows the selection (APG radiogroup): focus the newly
         // selected segment's input so the next arrow key continues from it.
-        const inputs = e.currentTarget.querySelectorAll<HTMLInputElement>(".lq-segmented-input")
+        const inputs = e.currentTarget.querySelectorAll<HTMLInputElement>(".lq-segmented-control-input")
         inputs[next]?.focus()
       }}
       onPointerDown={(e: PointerEvent<HTMLDivElement>) => {
         if (disabled) return
-        // Drag starts only from the active segment (iOS semantics); a press
-        // elsewhere is a tap-select handled by the segment onClick below.
-        const x = indicatorX(e.clientX)
-        if (Math.abs(x - selectedIndex * segWidth()) > segWidth() / 2) return
+        const idx = indexAtX(e.clientX)
+        if (items[idx]?.disabled) return // pressing a disabled segment: ignore
+        window.clearTimeout(keyGlide.current.timer) // cancel any pending deflate
+        keyGlide.current.bursting = true
         e.currentTarget.setPointerCapture(e.pointerId)
-        drag.current = { active: true, moved: false, startX: e.clientX, x: selectedIndex * segWidth() }
-        lens?.grab() // press = inflate in place
+        pointerActive.current = true
+        drag.current = { active: true, moved: false, startX: e.clientX, x: idx * segWidth() }
+        lens?.grab() // bloom on press
+        select(idx) // soft-glide to the pressed segment
       }}
       onPointerMove={(e: PointerEvent<HTMLDivElement>) => {
         const d = drag.current
@@ -425,39 +459,43 @@ export const Segmented = ({
         d.moved = true
         setDragging(true)
         d.x = indicatorX(e.clientX)
-        lens?.moveTo(d.x, { follow: true }) // indicator follows the pointer, smoothed
+        select(Math.round(d.x / segWidth()), { follow: true, px: d.x }) // pill tracks the finger 1:1
       }}
       onPointerUp={() => {
         const d = drag.current
         if (!d.active) return
         d.active = false
         setDragging(false)
-        if (d.moved) commit(Math.round(d.x / segWidth()))
-        else lens?.release() // tap on the active segment: deflate in place
+        if (d.moved) {
+          select(Math.round(d.x / segWidth())) // soft snap to the segment centre
+          keyGlide.current.bursting = false
+          lens?.release() // finger lifted → deflate now
+        } else {
+          select(indexAtX(d.startX)) // tap: settle on the pressed segment
+          scheduleDeflate() // bloom brackets the glide, then a gentle settle
+        }
+        // Let the trailing native `change` (the click) see pointerActive=true so it
+        // is ignored, then clear the flag on the next macrotask.
+        window.setTimeout(() => {
+          pointerActive.current = false
+        }, 0)
       }}
       onPointerCancel={() => {
         drag.current.active = false
         setDragging(false)
+        pointerActive.current = false
+        keyGlide.current.bursting = false
+        window.clearTimeout(keyGlide.current.timer)
         lens?.release()
       }}
     >
-      <GlassPrimitive
-        ref={pillRef}
-        as="span"
-        material="clear"
-        perf="high"
-        shape="pill"
-        className="lq-segmented-indicator"
-        aria-hidden="true"
-      >
-        <span aria-hidden="true" className="lq-segmented-coat" />
-      </GlassPrimitive>
+      <Thumb ref={pillRef} className="lq-segmented-control-indicator" coatClassName="lq-toggle-coat" />
       {items.map((item, i) => (
         // Each segment is a real <input type="radio"> (native semantics +
         // keyboard) visually hidden behind its <label>; the label carries the
         // glass styling and the focus ring (via :has(:focus-visible)). Roving
         // tabindex: only the selected, enabled input is tab-stoppable.
-        <label key={item.value} className="lq-segmented-label" data-selected={i === selectedIndex || undefined}>
+        <label key={item.value} className="lq-segmented-control-label" data-selected={i === selectedIndex || undefined}>
           <input
             type="radio"
             name={groupName}
@@ -467,8 +505,14 @@ export const Segmented = ({
             aria-checked={i === selectedIndex}
             aria-disabled={item.disabled || undefined}
             tabIndex={disabled || item.disabled || i !== selectedIndex ? -1 : 0}
-            className="lq-segmented-input"
-            onChange={() => commit(i)}
+            className="lq-segmented-control-input"
+            onChange={() => {
+              // Pointer gestures are handled by the pointer handlers (which set
+              // pointerActive); this fires only for non-pointer selection
+              // (keyboard space / assistive tech), which blooms via the key path.
+              if (pointerActive.current) return
+              selectFromKey(i)
+            }}
           />
           {item.label}
         </label>

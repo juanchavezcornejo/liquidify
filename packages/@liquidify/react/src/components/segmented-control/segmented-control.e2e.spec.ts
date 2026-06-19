@@ -1,5 +1,5 @@
 /**
- * Segmented e2e + a11y + screenshot matrix — LQ-712.
+ * SegmentedControl e2e + a11y + screenshot matrix — LQ-712.
  *
  * Drives the rendered Storybook surface (chrome-free /iframe.html) in real
  * Chromium: keyboard arrow navigation (move + select), pointer tap-select, an
@@ -16,10 +16,10 @@
 import { expect, type Locator, test } from "@playwright/test"
 import { runAxeWithHigPolicy } from "../../test-utils/axe"
 
-const STORY = "/iframe.html?id=controls-segmented--default&viewMode=story"
+const STORY = "/iframe.html?id=controls-segmentedcontrol--default&viewMode=story"
 
 // Equal indicator↔track padding (ADR-0026): the resting pill's gap to the track
-// is the one --lq-segmented-pad on BOTH axes. On an END segment the OUTER-edge
+// is the one --lq-segmented-control-pad on BOTH axes. On an END segment the OUTER-edge
 // gap equals the top/bottom gap. Compared within a subpixel tolerance.
 const PAD_TOLERANCE = 1.5
 
@@ -70,7 +70,7 @@ const VIEWPORTS = [
   { name: "2xl", width: 1536, height: 900 },
 ] as const
 
-test.describe("Segmented", () => {
+test.describe("SegmentedControl", () => {
   test("moves and selects with the arrow keys (WAI-ARIA radiogroup pattern)", async ({ page }) => {
     await page.goto(STORY)
     const group = page.getByRole("radiogroup", { name: "3 segments" })
@@ -104,20 +104,20 @@ test.describe("Segmented", () => {
 
   test("axe: no blocking accessibility violations (HIG-warn policy)", async ({ page }) => {
     await page.goto(STORY)
-    const blocking = await runAxeWithHigPolicy(page, "segmented")
+    const blocking = await runAxeWithHigPolicy(page, "segmented-control")
     expect(blocking).toEqual([])
   })
 
-  // ADR-0026 — the indicator↔track gap is the one --lq-segmented-pad on BOTH
+  // ADR-0026 — the indicator↔track gap is the one --lq-segmented-control-pad on BOTH
   // axes. The track is the radiogroup root (it carries the rail pill); the
-  // moving element is .lq-segmented-indicator. Top == bottom at every selection;
+  // moving element is .lq-segmented-control-indicator. Top == bottom at every selection;
   // and on an END segment the OUTER-edge gap == the top gap, before AND after a
   // selection change.
   test("indicator inset is symmetric and equal on an end segment", { tag: "@geometry" }, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" })
     await page.goto(STORY)
     const group = page.getByRole("radiogroup", { name: "3 segments" })
-    const indicator = group.locator(".lq-segmented-indicator")
+    const indicator = group.locator(".lq-segmented-control-indicator")
 
     // Initial render: "Week" (the MIDDLE segment) is selected. The vertical gap
     // must already be symmetric.
@@ -146,7 +146,7 @@ test.describe("Segmented", () => {
       await page.setViewportSize({ width: vp.width, height: vp.height })
       await page.goto(STORY)
       await page.getByRole("radiogroup", { name: "3 segments" }).first().waitFor()
-      await expect(page).toHaveScreenshot(`segmented-default-${vp.name}.png`, {
+      await expect(page).toHaveScreenshot(`segmented-control-default-${vp.name}.png`, {
         maxDiffPixelRatio: 0.005,
       })
     })

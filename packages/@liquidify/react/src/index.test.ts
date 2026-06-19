@@ -22,7 +22,7 @@ describe("@liquidify/react barrel", () => {
     expect(typeof api.PopUpButton).toBe("function")
     expect(typeof api.Popover).toBe("function")
     expect(typeof api.ProgressIndicator).toBe("function")
-    expect(typeof api.Segmented).toBe("function")
+    expect(typeof api.SegmentedControl).toBe("function")
     expect(typeof api.Slider).toBe("function")
     expect(typeof api.Toggle).toBe("function")
     expect(api.Slot).toBeDefined()
@@ -43,7 +43,7 @@ describe("@liquidify/react barrel", () => {
       "Popover",
       "ProgressIndicator",
       "SIZE_SCALE",
-      "Segmented",
+      "SegmentedControl",
       "Slider",
       "Slot",
       "Toggle",

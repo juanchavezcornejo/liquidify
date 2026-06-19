@@ -6,7 +6,7 @@
  * component's Storybook page uniform per the story-section taxonomy (ADR-0016).
  */
 
-export type { CaptionProps, GridProps, SectionCardProps, StackProps } from "./primitives"
-export { Caption, Grid, Row, SectionCard, Stack } from "./primitives"
+export type { BlockProps, CaptionProps, GridProps, SectionCardProps, StackProps } from "./primitives"
+export { Block, Caption, Grid, Row, SectionCard, Stack } from "./primitives"
 export type { StorySectionProps, StorySectionTitle } from "./story-section"
 export { STORY_SECTION_VOCAB, StorySection } from "./story-section"
