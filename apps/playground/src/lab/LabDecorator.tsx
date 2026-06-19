@@ -146,7 +146,9 @@ export const labDecorator: Decorator = (Story, context) => {
   const labTheme = globals.labTheme ?? "light"
   const scheme = labTheme === "system" ? "light dark" : labTheme
 
-  if (context.parameters?.labScrollable === true) {
+  // Scrollable is the DEFAULT so every story's content can scroll; full-bleed
+  // (centered, clipped) panes opt OUT with `parameters: { labScrollable: false }`.
+  if (context.parameters?.labScrollable !== false) {
     return (
       <div
         data-lab-pane="scroll"
