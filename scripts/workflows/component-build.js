@@ -196,7 +196,7 @@ const verify = await agent(
 (\`pnpm --filter @liquidify/react e2e --update-snapshots\` for ${NAME}), regenerate coverage,
 and run \`pnpm run check --stage pre-push --strict\` until it exits 0. Do NOT push. Report
 prePushGreen, baselinesCommitted, and any findings.`,
-  { agentType: 'verification-guard', phase: 'Verify', label: `verify:${NAME}`, schema: VERIFY_RESULT },
+  { agentType: 'general-purpose', phase: 'Verify', label: `verify:${NAME}`, schema: VERIFY_RESULT },
 )
 log(`verify: pre-push ${verify?.prePushGreen ? 'green' : 'RED'}, baselines ${verify?.baselinesCommitted ? 'committed' : 'missing'}`)
 

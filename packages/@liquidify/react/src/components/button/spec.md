@@ -70,7 +70,7 @@ button. Per the sim Roles row a role changes label colour only.
 | `hover`    | Subtle scale-up (`--lq-motion-hover-scale`); no shadow change; ≤120ms ease. |
 | `pressed`  | "Clear fade" — fill + label fade toward transparent (`--lq-motion-press-clarity`); brisk `--lq-motion-press-duration` ease. On `glass` / `glassProminent`, a click also fires a one-shot swell to `--lq-motion-press-scale` and back (the lensing "pop"). |
 | `focused`  | Glass-rendered focus ring; visible only on keyboard.     |
-| `disabled` | Glass desaturated to 40%; pointer-events: none.          |
+| `disabled` | Glass desaturated to 60%; pointer-events: none.          |
 | `loading`  | Label replaced by spinner; aria-busy=true; click no-op.  |
 
 States are derived from props (`disabled`, `loading`) and from runtime
