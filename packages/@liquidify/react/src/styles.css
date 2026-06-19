@@ -1833,9 +1833,31 @@
   /*
    * Indicator corner-radius — defaults to --lq-radius-pill (full semicircle) at
    * every size; overridden at `large` to a super-rounded rect (≈40% of height)
-   * matching the reference's near-square capsule for the Large indicator.
+   * matching the reference's near-square capsule for the Large indicator. At
+   * regular height (24px) --lq-radius-pill (9999px) is capped at 12px by the
+   * browser, producing a true semicircle-ended pill with the full corner-radius-
+   * to-height ratio the sim shows.
    */
   --lq-segmented-indicator-radius: var(--lq-radius-pill);
+
+  /*
+   * Indicator coat shadow — the near-white specular rim (glass-edge highlight)
+   * combined with a discrete ambient drop that lifts the capsule visibly off the
+   * grey track surface. The specular gives the bright top-edge highlight; the
+   * ambient gives the grounding shadow beneath (the "floating" capsule in the sim).
+   * Carried as a component-local token so the coat rule reads one alias, and the
+   * shadow stack can be tuned without hunting for the colour value inline.
+   */
+  --lq-segmented-indicator-shadow: var(--lq-shadow-glass-edge), var(--lq-shadow-ambient-2);
+
+  /*
+   * Whole-control disabled opacity — the alpha at which the entire disabled
+   * segmented wrapper (track + indicator + labels) is rendered. Matches the
+   * reference's clearly-dimmed-but-still-legible treatment. Carried as a
+   * component-local token so the disabled rule references one alias (like Toggle's
+   * --lq-toggle-disabled-opacity and Stepper's --lq-stepper-disabled-opacity).
+   */
+  --lq-segmented-disabled-opacity: 0.4;
 
   /*
    * Magnifier geometry — the resting reference box and the grown magnifier, both
@@ -1995,7 +2017,7 @@
     var(--lq-color-bg-primary),
     var(--lq-color-system-gray-2-default-dark, var(--lq-color-action-secondary))
   );
-  box-shadow: var(--lq-shadow-glass-edge), var(--lq-shadow-level2);
+  box-shadow: var(--lq-segmented-indicator-shadow, var(--lq-shadow-glass-edge));
   opacity: calc(1 - var(--lq-lens-progress, 0));
   pointer-events: none;
 }
@@ -2152,10 +2174,12 @@
   --lq-segmented-col-w: calc(100% / 8 - 2 * var(--lq-segmented-pad, var(--lq-space-2)));
 }
 
-/* Whole-control disabled: dim the track + every label, suppress interaction.
-   The selection stays legible by indicator position + label weight (ADR-0019). */
+/* Whole-control disabled: dim the ENTIRE wrapper (track + indicator + labels) and
+   suppress interaction. Opacity is driven by --lq-segmented-disabled-opacity so
+   it is tunable without touching the rule. The selection stays legible by
+   indicator position + label weight (ADR-0019). */
 .lq-segmented[data-disabled] {
-  opacity: 0.4;
+  opacity: var(--lq-segmented-disabled-opacity, 0.4);
   pointer-events: none;
 }
 

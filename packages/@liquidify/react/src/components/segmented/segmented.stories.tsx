@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react"
 import { Icon } from "../../icon"
-import { Caption, Row, Stack, StorySection } from "../../story-kit"
+import { Caption, Row, SectionCard, Stack, StorySection } from "../../story-kit"
 import { Segmented, type SegmentedItem } from "./segmented"
 
 const COUNT_2: SegmentedItem[] = [
@@ -84,21 +84,24 @@ export const Default: Story = {
         </Stack>
       </StorySection>
 
-      {/* Counts (2 / 3 / 5) — titled with the sanctioned "Content" vocabulary
-          (story_sections / STORY_SECTION_VOCAB); the caption carries the intent. */}
+      {/* Counts (2 / 3 / 5) and icon-only segments — all under the "Content"
+          vocabulary (story_sections / STORY_SECTION_VOCAB). The SectionCard
+          outline variant exposes the global canvas backdrop (checker/diagonal)
+          through the card so the indicator's glass refraction (blur + warp) is
+          visible as a refractive glass capsule rather than a flat white/grey slab.
+          Icon segments are merged here (not in a separate "Styles" section) so the
+          section aligns with the sim-brief Content section identity. */}
       <StorySection title="Content">
         <Stack gap="var(--lq-space-8)">
-          <Caption>Equal-width segments — 2, 3, and 5 counts.</Caption>
-          <Segmented aria-label="Two-up" items={COUNT_2} />
-          <Segmented aria-label="Three-up" items={COUNT_3} defaultValue="week" />
-          <Segmented aria-label="Five-up" items={COUNT_5} defaultValue="3" />
-        </Stack>
-      </StorySection>
-
-      <StorySection title="Styles">
-        <Stack gap="var(--lq-space-8)">
-          <Caption>Icon-only segments — SF-Symbol-shaped glyphs via the named-glyph registry.</Caption>
-          <Segmented aria-label="Icon segments" items={ICONS} />
+          <Caption>Equal-width text segments (2, 3, and 5) and icon-only segments.</Caption>
+          <SectionCard variant="outline">
+            <Stack gap="var(--lq-space-8)">
+              <Segmented aria-label="Two-up" items={COUNT_2} />
+              <Segmented aria-label="Three-up" items={COUNT_3} defaultValue="week" />
+              <Segmented aria-label="Five-up" items={COUNT_5} defaultValue="3" />
+              <Segmented aria-label="Icon segments" items={ICONS} />
+            </Stack>
+          </SectionCard>
         </Stack>
       </StorySection>
 
