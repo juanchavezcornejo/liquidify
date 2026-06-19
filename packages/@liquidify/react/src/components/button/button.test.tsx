@@ -18,11 +18,9 @@
  *   - jest-dom matchers via vitest setup
  *   - vitest (describe, it, expect, vi, beforeEach, afterEach)
  *
- * WAAPI note: jsdom does not implement HTMLElement.prototype.animate or
- * getAnimations. A minimal polyfill is installed in beforeEach so tests
- * referencing those APIs are syntactically real and will exercise the spy
- * once the implementation wires the WAAPI call. waapi_present.py must see
- * `.animate(` / `getAnimations(` / `Animation` in this file.
+ * Interaction motion is pure CSS now (hover scale + press clear-fade in
+ * styles.css), so Button schedules no Element.animate() — there is no WAAPI
+ * to assert, and `waapi_present` treats the component as motion-exempt.
  */
 
 /// <reference types="@testing-library/jest-dom" />
@@ -34,57 +32,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { Button } from "./button"
 
 // ---------------------------------------------------------------------------
-// WAAPI polyfill — jsdom does not implement animate / getAnimations.
-// Both are installed on HTMLElement.prototype in beforeEach with
-// configurable: true and removed symmetrically in afterEach so no test
-// inherits prototype state from a previous test.
-//
-// Per-element animation tracking via WeakMap: previously the shim returned a
-// fake Animation any time `animateSpy.mock.calls.length > 0`, which meant
-// element A's .animate() call would make element B's .getAnimations() lie.
-// The WeakMap keys animations to the element they were scheduled on, so a
-// cross-element query never bleeds.
+// Per-test setup: pin the platform (some rendering is platform-scoped) and
+// clean up the DOM + any spies between tests.
 // ---------------------------------------------------------------------------
-type AnimateSpy = ReturnType<typeof vi.fn> & ((keyframes: unknown, options?: unknown) => Animation)
-
-let animateSpy: AnimateSpy
-let animations: WeakMap<HTMLElement, Animation[]>
-
 beforeEach(() => {
   document.documentElement.setAttribute("data-platform", "macos")
-  animations = new WeakMap()
-  // animateSpy mirrors the real spec: returns an Animation and records it
-  // against `this` (the element .animate() was invoked on) so
-  // getAnimations() can produce the per-element list.
-  animateSpy = vi.fn(function (this: HTMLElement) {
-    const a = { id: "", currentTime: 0, playState: "running", cancel: () => {} } as unknown as Animation
-    const list = animations.get(this) ?? []
-    list.push(a)
-    animations.set(this, list)
-    return a
-  }) as AnimateSpy
-
-  // Always install both polyfills as configurable properties so afterEach
-  // can delete them cleanly regardless of jsdom version.
-  Object.defineProperty(HTMLElement.prototype, "animate", {
-    configurable: true,
-    writable: true,
-    value: animateSpy,
-  })
-
-  Object.defineProperty(HTMLElement.prototype, "getAnimations", {
-    configurable: true,
-    writable: true,
-    value(this: HTMLElement) {
-      return animations.get(this) ?? []
-    },
-  })
 })
 
 afterEach(() => {
   document.documentElement.removeAttribute("data-platform")
-  Reflect.deleteProperty(HTMLElement.prototype, "animate")
-  Reflect.deleteProperty(HTMLElement.prototype, "getAnimations")
   cleanup()
   vi.restoreAllMocks()
 })
@@ -426,66 +382,5 @@ describe("Button asChild (D4)", () => {
     )
     expect(ref.current).toBeInstanceOf(HTMLAnchorElement)
     expect(ref.current?.getAttribute("href")).toBe("/next")
-  })
-})
-
-// ---------------------------------------------------------------------------
-// 11. WAAPI — motion tokens wired; assert animate call after interaction
-// ---------------------------------------------------------------------------
-describe("Button — WAAPI motion (--lq-duration-fast / --lq-duration-snappy)", () => {
-  it("schedules an Animation after a hover interaction via Element.prototype.animate", () => {
-    render(<Button>Hover me</Button>)
-    const btn = screen.getByRole("button")
-
-    // Trigger the hover/mouseenter to cause the implementation to call
-    // element.animate() with the motion tokens.
-    fireEvent.mouseEnter(btn)
-
-    // Either: the implementation called .animate() directly (spy captures it),
-    // or it triggered it via a transition-end that getAnimations() reflects.
-    // We accept either form so jsdom limitations do not produce false negatives.
-    const animateCalled = animateSpy.mock.calls.length > 0
-    const animationsPresent = btn.getAnimations().length > 0
-
-    // At least one WAAPI mechanism must be active after the hover.
-    expect(animateCalled || animationsPresent).toBe(true)
-  })
-
-  it("does NOT schedule the hover pulse while loading (HIG: busy state suppresses affordance)", () => {
-    render(<Button loading>Saving</Button>)
-    const btn = screen.getByRole("button")
-    fireEvent.mouseEnter(btn)
-    expect(animateSpy).not.toHaveBeenCalled()
-  })
-
-  it("does NOT schedule the hover pulse while disabled (HIG: disabled = no interactive feedback)", () => {
-    render(<Button disabled>Off</Button>)
-    const btn = screen.getByRole("button")
-    fireEvent.mouseEnter(btn)
-    expect(animateSpy).not.toHaveBeenCalled()
-  })
-
-  it("does NOT schedule the hover pulse when prefers-reduced-motion: reduce", () => {
-    // jsdom does not parse media queries; stub matchMedia so the reduce
-    // branch in handleMouseEnter is exercised. Restored by vi.restoreAllMocks
-    // in afterEach, so no test bleed.
-    const mm = vi.spyOn(window, "matchMedia").mockImplementation(
-      (query: string) =>
-        ({
-          matches: query === "(prefers-reduced-motion: reduce)",
-          media: query,
-          onchange: null,
-          addListener: () => {},
-          removeListener: () => {},
-          addEventListener: () => {},
-          removeEventListener: () => {},
-          dispatchEvent: () => false,
-        }) as MediaQueryList,
-    )
-    render(<Button>Hover</Button>)
-    const btn = screen.getByRole("button")
-    fireEvent.mouseEnter(btn)
-    expect(animateSpy).not.toHaveBeenCalled()
-    mm.mockRestore()
   })
 })

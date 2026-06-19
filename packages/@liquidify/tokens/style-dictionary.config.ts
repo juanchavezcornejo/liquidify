@@ -22,6 +22,7 @@ export const CATEGORIES = [
   'shadow',
   'duration',
   'easing',
+  'motion',
   'z',
   'bp',
   'hit-target',

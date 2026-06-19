@@ -17,7 +17,7 @@
  * ```
  */
 import { useGlass } from "@liquidify/glass"
-import { type MouseEvent, type ReactElement, type ReactNode, useRef } from "react"
+import type { MouseEvent, ReactElement, ReactNode } from "react"
 import type { LiquidColor, SizedControlProps, TintableControlProps } from "../../liquid-component-props"
 import { Slot } from "../../slot"
 import "../../styles.css"
@@ -158,13 +158,15 @@ export interface ButtonProps extends SizedControlProps, TintableControlProps {
  * colour tokens are resolved via CSS attribute selectors on `data-variant` and
  * `data-size` — no raw units in source (ADR-0003).
  *
- * Hover schedules the highlight/refraction transition via the Web Animations API
- * (`Element.prototype.animate`). Duration matches the spec ceiling for
- * `--lq-duration-fast` (≤120ms). `prefers-reduced-motion: reduce` is honoured
- * twice: the CSS layer collapses `.lq-button` transitions to none, and
- * `handleMouseEnter` checks `matchMedia("(prefers-reduced-motion: reduce)")`
- * before scheduling the WAAPI pulse — CSS guards cannot reach a direct
- * `Element.animate()` call, so the JS path needs its own gate.
+ * Interaction motion is CSS-driven (`styles.css`): hover scales by
+ * `--lq-motion-hover-scale`, press runs the "clear fade" (fill + label fade
+ * toward transparent by `--lq-motion-press-clarity`), and the keyboard focus
+ * ring eases via the base `box-shadow` transition. The `glass` /
+ * `glassProminent` variants add a one-shot click "pop" — a
+ * `--lq-motion-press-scale` swell: the click handler toggles a `data-pop`
+ * attribute that drives a CSS `@keyframes`, so the component still schedules no
+ * `Element.animate()` (not WAAPI). All collapse under
+ * `prefers-reduced-motion: reduce`.
  *
  * @param props - See {@link ButtonProps}.
  *
@@ -191,20 +193,14 @@ export const Button = ({
   asChild = false,
   ref: forwardedRef,
 }: ButtonProps): ReactElement => {
-  const ref = useRef<HTMLElement>(null)
-  // Track the in-flight hover Animation so a rapid re-hover cancels the
-  // prior pulse instead of stacking it. Avoids composite-ordering surprises
-  // when the user moves the cursor in/out faster than --lq-duration-fast.
-  const hoverAnimRef = useRef<Animation | null>(null)
-
   const {
     props: { className: glassClassName, ...glassAttrs },
   } = useGlass({ className })
 
-  // Compose the internal ref (drives the WAAPI hover) with the consumer's ref
-  // so both observe the rendered element — native <button> or asChild element.
+  // Forward the consumer's ref to the rendered element (native <button> or the
+  // asChild element). Callback form so a Ref<HTMLElement> composes with the
+  // element's own ref type without an invariance clash.
   const setRef = (node: HTMLElement | null): void => {
-    ref.current = node
     if (typeof forwardedRef === "function") forwardedRef(node)
     else if (forwardedRef !== null && forwardedRef !== undefined) {
       ;(forwardedRef as { current: HTMLElement | null }).current = node
@@ -216,45 +212,17 @@ export const Button = ({
       event.preventDefault()
       return
     }
-    onClick?.(event as MouseEvent<HTMLButtonElement>)
-  }
-
-  const handleMouseEnter = () => {
-    const el = ref.current
-    /* v8 ignore next -- ref is always attached before a mouseenter can fire in the DOM; the null guard is unreachable under test */
-    if (!el) return
-    // Apple HIG: disabled controls show no interactive feedback; a busy
-    // control suppresses affordance signals while the task is in flight.
-    // CSS already blocks pointer-events on `:disabled`, but `loading` keeps
-    // the button focusable and hoverable, so the JS path must gate too.
-    if (loading || disabled) return
-    // Honour prefers-reduced-motion: reduce. The CSS guard in styles.css
-    // only collapses CSS transitions; a direct Element.animate() call
-    // bypasses that media query, so the JS path needs its own check.
-    // SSR-safe: matchMedia is only read after ref.current resolves, which
-    // implies a browser document; guard `window` anyway for the jsdom path
-    // and any future SSR-rendered hydration boundary.
-    /* v8 ignore next -- the window/matchMedia existence guards never fail under jsdom or a browser; only the reduce-match branch is exercised */
-    if (
-      typeof window !== "undefined" &&
-      typeof window.matchMedia === "function" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
-      return
+    // Glass click "pop" — fire the one-shot swell on the glass variants only.
+    // remove → force reflow → re-add `data-pop` so the CSS @keyframes restarts
+    // on every click (including rapid repeats); the keyframe ends at scale: 1,
+    // so the lingering attribute is harmless. Not WAAPI — no Element.animate().
+    if (variant === "glass" || variant === "glassProminent") {
+      const el = event.currentTarget
+      el.removeAttribute("data-pop")
+      el.getBoundingClientRect() // force reflow so the pop restarts on every click
+      el.setAttribute("data-pop", "")
     }
-    // Cancel any prior in-flight hover pulse so rapid in/out cursor motion
-    // never stacks composite-ordering surprises onto the surface.
-    hoverAnimRef.current?.cancel()
-    // Inbound specular highlight pulse — a perceptible but subtle rise then
-    // settle on the *highlight* layer (opacity), not the whole-surface
-    // brightness. The CSS layer (styles.css) owns the sustained hover lift
-    // via box-shadow + transform; this WAAPI call is the transient that
-    // simulates the highlight raising. Duration mirrors `--lq-duration-fast`
-    // (120ms CSSNumberish — not a CSS unit string).
-    hoverAnimRef.current = el.animate([{ opacity: 1 }, { opacity: 0.94 }, { opacity: 1 }], {
-      duration: 120,
-      easing: "ease-out",
-    })
+    onClick?.(event as MouseEvent<HTMLButtonElement>)
   }
 
   const mergedClassName = ["lq-button", glassClassName].filter(Boolean).join(" ")
@@ -262,8 +230,8 @@ export const Button = ({
   // asChild (D4): merge the glass surface onto the consumer's element via Slot
   // instead of rendering a <button>. The consumer owns element semantics, so
   // Button does not stamp `type`/`disabled`/the spinner — only the visual
-  // surface (class + data-glass-*), the variant/size hooks, and the hover
-  // behaviour. The child supplies its own role (e.g. an <a> is a link).
+  // surface (class + data-glass-*) and the variant/size/role hooks. The child
+  // supplies its own element semantics (e.g. an <a> is a link).
   if (asChild) {
     return (
       <Slot
@@ -275,7 +243,6 @@ export const Button = ({
         data-tint={tint}
         aria-busy={loading || undefined}
         onClick={handleClick}
-        onMouseEnter={handleMouseEnter}
         className={mergedClassName}
       >
         {children}
@@ -299,14 +266,15 @@ export const Button = ({
       disabled={disabled}
       aria-busy={loading || undefined}
       onClick={handleClick}
-      onMouseEnter={handleMouseEnter}
       className={mergedClassName}
     >
       {loading && <span data-spinner role="status" aria-label="Loading" />}
-      {/* Wrapped so the glass `.lq-glass > *` rule can lift the label above the
-          ::before frost — a bare text node cannot be z-index'd, and the frost's
-          backdrop-filter would otherwise blur the label (LQ-512). */}
-      <span className="lq-button-label">{children}</span>
+      {/* Normalized content slot — holds whatever the button is given (text, an
+          icon, or both) as one lifted flex row. Wrapped so the glass
+          `.lq-glass > *` rule can promote the content above the material — a bare
+          text node cannot be z-index'd and would render under the surface glint
+          (LQ-512). The wrapper's flex + gap give consistent icon↔label layout. */}
+      <span className="lq-button-content">{children}</span>
     </button>
   )
 }

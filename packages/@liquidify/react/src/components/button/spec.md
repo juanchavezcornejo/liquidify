@@ -18,10 +18,17 @@ and test shape become the template /scaffold reuses for siblings.
 A single focusable element composed of:
 
 - Glass surface (the four-layer engine: highlight, refraction, tint, shadow)
-- Optional leading icon slot
-- Label (required, single line)
-- Optional trailing icon slot
-- Focus ring (rendered by the glass layer; not a sibling outline)
+- Content slot — a single normalized wrapper (`.lq-button-content`, an
+  `inline-flex` row) holding the `children`: text, an icon, or both (with a `gap`
+  between them). The wrapper is the element the glass engine lifts above the
+  material (a bare text node cannot be z-indexed). Typed leading/trailing icon
+  **props** are a future slot API (and IconButton is a separate component).
+- Optional loading spinner (replaces interaction, not the content slot)
+- Focus ring (a CSS `outline` with an `outline-offset` transparent gap)
+
+Minimum footprint is a circle: each size enforces `min-width` ≥ its total height
+(a square), which the pill radius renders as a circle, so an empty / icon-only
+button is never narrower than a circle.
 
 DOM root is `<button type="button">`; no nested interactive elements.
 
@@ -38,8 +45,8 @@ target for each is its row in `refs/sim/button` (the fidelity oracle).
 | `bordered`          | Frosted Liquid-Glass capsule (refracts bg)   | systemBlue |
 | `borderedProminent` | Solid systemBlue fill                        | white |
 | `borderless`        | None (chromeless)                            | systemBlue |
-| `glass`             | Liquid-Glass capsule + specular rim          | systemBlue |
-| `glassProminent`    | Solid tint fill + prominent specular         | white |
+| `glass`             | Live Liquid-Glass capsule (shared engine rim) | systemBlue |
+| `glassProminent`    | Solid tint fill (shared engine rim)          | white |
 
 Default `automatic` (SwiftUI's literal default — chromeless tinted text).
 
@@ -60,8 +67,8 @@ button. Per the sim Roles row a role changes label colour only.
 | State      | Behaviour                                                |
 |------------|----------------------------------------------------------|
 | `default`  | Resting glass; pointer cursor.                           |
-| `hover`    | Highlight layer raised; refraction shift; ≤120ms ease.   |
-| `pressed`  | Compressed glass; tint deepened; ≤80ms ease.             |
+| `hover`    | Subtle scale-up (`--lq-motion-hover-scale`); no shadow change; ≤120ms ease. |
+| `pressed`  | "Clear fade" — fill + label fade toward transparent (`--lq-motion-press-clarity`); brisk `--lq-motion-press-duration` ease. On `glass` / `glassProminent`, a click also fires a one-shot swell to `--lq-motion-press-scale` and back (the lensing "pop"). |
 | `focused`  | Glass-rendered focus ring; visible only on keyboard.     |
 | `disabled` | Glass desaturated to 40%; pointer-events: none.          |
 | `loading`  | Label replaced by spinner; aria-busy=true; click no-op.  |
@@ -83,6 +90,13 @@ component-scoped size tokens exist. On touch platforms the rendered hit
 target clamps up to `--lq-hit-target-touch` (44pt) so `sm` never falls
 below the touch floor; `--lq-hit-target-min` (28pt) is the pointer floor.
 
+The button is `box-sizing: border-box` (pinned; also the `<button>` UA default).
+Each size sets a **square minimum** `min-width` equal to its `min-height` (the size
+token) so an empty / icon-only button is at least square and renders as a circle
+through the pill radius; a label wider than the square leaves the floor inert. The
+touch clamp sets both `min-height` and `min-width` to the 44pt floor so the circle
+holds on touch.
+
 ## Interaction
 
 - Pointer: hover/press/release per the State table.
@@ -90,8 +104,14 @@ below the touch floor; `--lq-hit-target-min` (28pt) is the pointer floor.
 - Touch: 44pt minimum hit target on iOS/iPadOS; tap activates.
 - Loading: clicks suppressed (no-op handler) while `loading=true`.
 - Disabled: not focusable; pointer-events: none.
-- Motion: all state transitions ≤120ms with `--lq-easing-standard`; honours
-  `prefers-reduced-motion: reduce` (durations collapse to 0ms).
+- Motion: CSS-driven. Hover scales by `--lq-motion-hover-scale` and the focus
+  ring eases at `--lq-duration-fast`; the press "clear fade" (fill + label →
+  transparent by `--lq-motion-press-clarity`) eases at the `--lq-motion-press-duration`
+  tempo. The `glass` / `glassProminent` variants add a one-shot click "pop" —
+  a swell to `--lq-motion-press-scale` and back over `--lq-motion-press-duration`,
+  driven by a CSS `@keyframes` that the click handler arms via a `data-pop`
+  attribute (no `Element.animate()` / WAAPI). All use `--lq-easing-standard` and
+  collapse under `prefers-reduced-motion: reduce`.
 
 ## Accessibility
 
@@ -104,13 +124,16 @@ below the touch floor; `--lq-hit-target-min` (28pt) is the pointer floor.
 - Label is the accessible name (`aria-label` overrides when icon-only — not
   this component; see IconButton).
 - Focus ring meets WCAG 2.2 SC 2.4.13 minimum thickness on `:focus-visible`
-  as a two-stop box-shadow stack: a 2px halo of `--lq-color-bg-primary`
-  immediately around the button, then a 2px ring of `--lq-color-accent`
-  outside the halo. The halo guarantees ≥3:1 between ring and any variant
-  fill regardless of background; the accent ring carries the brand-correct
-  focus signal against the page surface. Glass-layer rendering of the ring
-  is a v0.1+ follow-up (LQ-tbd); the box-shadow stack is the conformant
-  baseline.
+  as a CSS `outline` with an `outline-offset` gap: a 2px transparent gap (the
+  page shows through, a small margin) then a 2px ring — 4px total outside the
+  button perimeter. The offset gap separates the ring from the surface without
+  an opaque halo. Contrast is ring-vs-page (the accent/tint ring against the page
+  surface); per ADR-0005 (Apple HIG authoritative) the e2e axe `color-contrast`
+  check is a warning, not a failure, so tint rings that fall short at body size
+  do not block. The ring colour is tint-aware: a tinted prominent button draws
+  its ring in the tint colour (via `--lq-button-ring`); untinted buttons keep
+  `--lq-color-accent`. Glass-layer rendering of the ring is a v0.1+ follow-up
+  (LQ-tbd); this outline is the conformant baseline.
 - Contrast (label vs. resolved glass surface) follows Apple HIG system color
   pairings (systemBlue / systemRed / systemFill); some default pairings fall
   short of WCAG AA 4.5:1 at body size. Per ADR-0005 (Apple HIG +
@@ -123,8 +146,13 @@ below the touch floor; `--lq-hit-target-min` (28pt) is the pointer floor.
 
 All styling derived from `@liquidify/tokens` CSS variables — no raw units.
 Button composes from the shared **semantic** scale; it owns no
-component-scoped tokens (per the tokens package's flat-scale philosophy and
-`docs/components/button/token-vocabulary.md`).
+component-scoped **design** tokens (per the tokens package's flat-scale
+philosophy and `docs/components/button/token-vocabulary.md`). Its only local CSS
+custom properties are `--lq-button-fill` / `--lq-button-label` / `--lq-button-ring`
+— internal plumbing (not design tokens) so the press "clear fade" can mix whatever
+fill + label a variant/role/tint resolves to, and the focus ring can follow the
+tint (`--lq-button-ring` reuses the resolved tint fill on prominent variants,
+falling back to `--lq-color-accent`).
 
 - **Geometry:** `--lq-space-{12,16,20,32,40,48}`, `--lq-radius-10`,
   `--lq-radius-14`, `--lq-hit-target-{min,touch}`.
@@ -137,7 +165,11 @@ component-scoped tokens (per the tokens package's flat-scale philosophy and
   `--lq-color-label-primary-*` (the `plain` label; the chromeless trio's fill is
   `transparent`).
 - **Motion:** `--lq-duration-fast` (hover/focus), `--lq-duration-snappy`
-  (press), `--lq-easing-standard`.
+  (press), `--lq-easing-standard`; plus the shared interaction-motion tokens
+  `--lq-motion-hover-scale` (hover lift), `--lq-motion-press-clarity` (the press
+  clear-fade alpha), `--lq-motion-press-duration` (the press clear-fade tempo +
+  the glass click-pop duration), and `--lq-motion-press-scale` (the glass /
+  glassProminent click-pop swell peak).
 
 The four-layer glass surface (`--lq-glass-*`) is owned by the glass engine
 and applied through `useGlass()` → `glass.css`; Button never references glass

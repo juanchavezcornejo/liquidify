@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react"
 import { LIQUID_COLORS } from "../../liquid-component-props"
 import { Caption, Grid, Row, SectionCard, Stack, StorySection } from "../../story-kit"
-import { Button } from "./button"
+import { Button, type ButtonRole, type ButtonVariant } from "./button"
 
 const meta = {
   title: "Controls/Button",
@@ -10,7 +10,7 @@ const meta = {
   argTypes: {
     variant: {
       control: "select",
-      options: ["primary", "secondary", "tinted", "destructive", "plain", "glass", "glassProminent"],
+      options: ["automatic", "plain", "bordered", "borderedProminent", "borderless", "glass", "glassProminent"],
     },
     size: { control: "select", options: ["small", "regular", "large"] },
     disabled: { control: "boolean" },
@@ -22,236 +22,50 @@ export default meta
 
 type Story = StoryObj<typeof meta>
 
-export const Default: Story = {
-  render: (args) => (
-    // No wrapper styling: the page renders Buttons 1:1 with the engine; layout
-    // and prose come only from the sanctioned story-kit primitives (ADR-0020).
-    // SectionCard provides the glass-card background so refraction variants
-    // (glass/bordered) refract actual content rather than a transparent canvas.
-    <Stack>
-      <SectionCard>
-        {/* Styles row layout matches iOS DemoSection verbatim: each variant gets
-            its own row with a leading caption label (left) and the button (right),
-            matching the iOS sim label alignment in light/styles--top.png.
-            Label strings mirror the SwiftUI surface names exactly so grading
-            traceability is preserved: automatic · plain · bordered · prominent ·
-            borderless · glass · glassProm. */}
-        <StorySection title="Styles">
-          <Stack gap="var(--lq-space-8)">
-            {(
-              [
-                ["plain", "automatic"],
-                ["plain", "plain"],
-                ["glass", "bordered"],
-                ["primary", "prominent"],
-                ["plain", "borderless"],
-                ["secondary", "glass"],
-                ["glassProminent", "glassProm"],
-              ] as const
-            ).map(([variant, label]) => (
-              <Row key={label} gap="var(--lq-space-12)">
-                <Caption>{label}</Caption>
-                <Button {...args} variant={variant}>
-                  Button
-                </Button>
-              </Row>
-            ))}
-          </Stack>
-        </StorySection>
-      </SectionCard>
+// Page structure mirrors ~/Projects/demo-app ButtonDemo.swift 1:1 — same
+// sections, same example labels, same SwiftUI buttonStyle / role per example.
+// Each tuple is [variant, rowLabel]; the rowLabel matches the SwiftUI demo's
+// LabeledRow caption (the two diverge only where Apple abbreviates the caption:
+// borderedProminent→"prominent", glassProminent→"glassProm").
+const STYLES: readonly (readonly [ButtonVariant, string])[] = [
+  ["automatic", "automatic"],
+  ["plain", "plain"],
+  ["bordered", "bordered"],
+  ["borderedProminent", "prominent"],
+  ["borderless", "borderless"],
+  ["glass", "glass"],
+  ["glassProminent", "glassProm"],
+]
 
-      <SectionCard>
-        {/* Sizes (bordered) — iOS sim shows "Small · Regular · Large" bordered
-            capsules at distinctly stepped heights (≈28 / 34 / 40pt).
-            The section title is "Sizes (bordered)" to match the sim heading.
-            Ref: light/styles--top.png "Sizes (bordered)" section. */}
-        <StorySection title="Sizes">
-          <Stack gap="var(--lq-space-8)">
-            {(["small", "regular", "large"] as const).map((size) => (
-              <Row key={size} gap="var(--lq-space-12)">
-                <Caption>{size.charAt(0).toUpperCase() + size.slice(1)}</Caption>
-                <Button {...args} variant="glass" size={size}>
-                  Button
-                </Button>
-              </Row>
-            ))}
-          </Stack>
-        </StorySection>
-      </SectionCard>
+const SIZES = ["small", "regular", "large"] as const
 
-      <SectionCard>
-        {/* Roles — Default / Delete / Cancel (ref: light/roles-states--mid.png).
-            Default = glass (frosted bordered); Delete = destructive (red label);
-            Cancel = plain (tinted text, no capsule chrome). */}
-        <StorySection title="Roles">
-          <Row>
-            <Button {...args} variant="glass">
-              Default
-            </Button>
-            <Button {...args} variant="destructive">
-              Delete
-            </Button>
-            <Button {...args} variant="plain">
-              Cancel
-            </Button>
-          </Row>
-        </StorySection>
-      </SectionCard>
+// Roles section (SwiftUI: all three are .buttonStyle(.bordered), varying only
+// role:). role flows from this typed const — not a JSX literal — so it stays a
+// data-role styling hook with no aria-role lint false-positive.
+const ROLES: readonly (readonly [string, ButtonRole | undefined])[] = [
+  ["Default", undefined],
+  ["Delete", "destructive"],
+  ["Cancel", "cancel"],
+]
 
-      <SectionCard>
-        {/* States & Content — Enabled / Disabled / Icon only.
-            iOS sim: Enabled = prominent blue; Disabled = desaturated grey capsule;
-            Icon = prominent with star glyph (light/roles-states--mid.png States & content row). */}
-        <StorySection title="States & Content">
-          <Row>
-            <Button {...args} variant="primary">
-              Enabled
-            </Button>
-            <Button {...args} variant="primary" disabled>
-              Disabled
-            </Button>
-            <Button {...args} variant="primary">
-              {/* Leading star glyph via Unicode to simulate Label(_, systemImage: "star.fill") */}★ Icon
-            </Button>
-          </Row>
-        </StorySection>
-      </SectionCard>
+const cap = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1)
 
-      <SectionCard>
-        {/* Tint palette — 13 system tints applied to glassProminent (solid-tint)
-            in a 3-column grid, matching the iOS TintSweep 3-col layout.
-            Ref: light/tint--bottom.png — all 13 tints in rows 1–5, 3 per row + 1. */}
-        <StorySection title="Tint palette">
-          <Grid cols={3} gap="var(--lq-space-12)">
-            {LIQUID_COLORS.map((tint) => (
-              <Button key={tint} variant="glassProminent" tint={tint}>
-                {tint.charAt(0).toUpperCase() + tint.slice(1)}
-              </Button>
-            ))}
-          </Grid>
-        </StorySection>
-      </SectionCard>
-    </Stack>
-  ),
-}
-
-export const AllControls: Story = {
-  /*
-   * All-controls story — every axis visible in the iOS sim across the five
-   * sections: Styles / Sizes / Roles / States & Content / Tint palette.
-   * Ref: light/styles--top.png + light/roles-states--mid.png.
-   */
-  render: (args) => (
-    <Stack>
-      <SectionCard>
-        <StorySection title="Styles">
-          <Stack gap="var(--lq-space-8)">
-            {(
-              [
-                ["plain", "automatic"],
-                ["plain", "plain"],
-                ["glass", "bordered"],
-                ["primary", "prominent"],
-                ["plain", "borderless"],
-                ["secondary", "glass"],
-                ["glassProminent", "glassProm"],
-              ] as const
-            ).map(([variant, label]) => (
-              <Row key={label} gap="var(--lq-space-12)">
-                <Caption>{label}</Caption>
-                <Button {...args} variant={variant}>
-                  Button
-                </Button>
-              </Row>
-            ))}
-          </Stack>
-        </StorySection>
-      </SectionCard>
-
-      <SectionCard>
-        <StorySection title="Sizes">
-          <Stack gap="var(--lq-space-8)">
-            {(["small", "regular", "large"] as const).map((size) => (
-              <Row key={size} gap="var(--lq-space-12)">
-                <Caption>{size.charAt(0).toUpperCase() + size.slice(1)}</Caption>
-                <Button {...args} variant="glass" size={size}>
-                  Button
-                </Button>
-              </Row>
-            ))}
-          </Stack>
-        </StorySection>
-      </SectionCard>
-
-      <SectionCard>
-        <StorySection title="Roles">
-          <Row>
-            <Button {...args} variant="glass">
-              Default
-            </Button>
-            <Button {...args} variant="destructive">
-              Delete
-            </Button>
-            <Button {...args} variant="plain">
-              Cancel
-            </Button>
-          </Row>
-        </StorySection>
-      </SectionCard>
-
-      <SectionCard>
-        <StorySection title="States & Content">
-          <Row>
-            <Button {...args} variant="primary">
-              Enabled
-            </Button>
-            <Button {...args} variant="primary" disabled>
-              Disabled
-            </Button>
-            <Button {...args} variant="primary">
-              ★ Icon
-            </Button>
-          </Row>
-        </StorySection>
-      </SectionCard>
-
-      <SectionCard>
-        <StorySection title="Tint palette">
-          <Grid cols={3} gap="var(--lq-space-12)">
-            {LIQUID_COLORS.map((tint) => (
-              <Button key={tint} variant="glassProminent" tint={tint}>
-                {tint.charAt(0).toUpperCase() + tint.slice(1)}
-              </Button>
-            ))}
-          </Grid>
-        </StorySection>
-      </SectionCard>
-    </Stack>
-  ),
-}
-
-export const Disabled: Story = {
-  /*
-   * Edge-case story — disabled state across all variants confirms the
-   * desaturated-grey fill (primary/glassProminent) and dimmed appearance
-   * (glass/plain) per the iOS sim (light/roles-states--mid.png Disabled cell:
-   * grey-desaturated solid capsule, low-contrast label).
-   */
-  render: () => (
+const renderPage: Story["render"] = (args) => (
+  // No wrapper styling: Buttons render 1:1 with the engine; layout + prose come
+  // only from the sanctioned story-kit primitives (ADR-0020). SectionCard
+  // supplies the glass-card background so refraction variants (bordered/glass)
+  // refract real content rather than a transparent canvas.
+  <Stack>
+    {/* Styles — one row per SwiftUI buttonStyle (ButtonDemo "Styles" section),
+        leading caption + the button, matching the sim row alignment in
+        light/styles--top.png. */}
     <SectionCard>
-      <StorySection title="States & Content">
+      <StorySection title="Styles">
         <Stack gap="var(--lq-space-8)">
-          {(
-            [
-              ["primary", "prominent disabled"],
-              ["glass", "bordered disabled"],
-              ["glassProminent", "glassProm disabled"],
-              ["plain", "plain disabled"],
-            ] as const
-          ).map(([variant, label]) => (
+          {STYLES.map(([variant, label]) => (
             <Row key={label} gap="var(--lq-space-12)">
               <Caption>{label}</Caption>
-              <Button variant={variant} disabled>
+              <Button {...args} variant={variant}>
                 Button
               </Button>
             </Row>
@@ -259,5 +73,73 @@ export const Disabled: Story = {
         </Stack>
       </StorySection>
     </SectionCard>
-  ),
-}
+
+    {/* Sizes — SwiftUI "Sizes (bordered)": Small · Regular · Large bordered
+        capsules at stepped heights. Ref: light/styles--top.png. */}
+    <SectionCard>
+      <StorySection title="Sizes">
+        <Stack gap="var(--lq-space-8)">
+          {SIZES.map((size) => (
+            <Row key={size} gap="var(--lq-space-12)">
+              <Caption>{cap(size)}</Caption>
+              <Button {...args} variant="bordered" size={size}>
+                Button
+              </Button>
+            </Row>
+          ))}
+        </Stack>
+      </StorySection>
+    </SectionCard>
+
+    {/* Roles — SwiftUI "Roles": Default / Delete / Cancel, all .bordered, role
+        is the only axis. Delete = destructive (red label); Cancel = cancel
+        (neutral). Ref: light/states-tint--lower.png Roles row. */}
+    <SectionCard>
+      <StorySection title="Roles">
+        <Row>
+          {ROLES.map(([label, role]) => (
+            <Button key={label} {...args} variant="bordered" role={role}>
+              {label}
+            </Button>
+          ))}
+        </Row>
+      </StorySection>
+    </SectionCard>
+
+    {/* States & Content — SwiftUI "States & content": .borderedProminent,
+        Enabled / Disabled / Icon. Ref: light/states-tint--lower.png. */}
+    <SectionCard>
+      <StorySection title="States & Content">
+        <Row>
+          <Button {...args} variant="borderedProminent">
+            Enabled
+          </Button>
+          <Button {...args} variant="borderedProminent" disabled>
+            Disabled
+          </Button>
+          <Button {...args} variant="borderedProminent">
+            {/* Leading star glyph stands in for SwiftUI Label(_, systemImage: "star.fill") */}★ Icon
+          </Button>
+        </Row>
+      </StorySection>
+    </SectionCard>
+
+    {/* Tint palette — SwiftUI "Tint palette (prominent)": .borderedProminent +
+        .tint(color) across the 13 system colours in an adaptive grid, each
+        button labelled "Button" (the fill colour is the differentiator).
+        Ref: light/tint--bottom.png. */}
+    <SectionCard>
+      <StorySection title="Tint palette">
+        <Grid cols={3} gap="var(--lq-space-12)">
+          {LIQUID_COLORS.map((tint) => (
+            <Button key={tint} {...args} variant="borderedProminent" tint={tint}>
+              Button
+            </Button>
+          ))}
+        </Grid>
+      </StorySection>
+    </SectionCard>
+  </Stack>
+)
+
+export const Default: Story = { render: renderPage }

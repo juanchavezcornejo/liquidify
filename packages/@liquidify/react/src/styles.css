@@ -19,6 +19,23 @@
   }
 }
 
+/*
+ * Glass click "pop" — one-shot activation swell. Uses the independent `scale`
+ * longhand (not `transform`) so it composes with the hover `transform: scale()`
+ * lift instead of clobbering it. Peaks at `--lq-motion-press-scale` mid-cycle,
+ * returns to rest. Only the glass / glassProminent variants opt in (button.tsx
+ * sets `data-pop` on click for those).
+ */
+@keyframes lq-button-pop {
+  0%,
+  100% {
+    scale: 1;
+  }
+  50% {
+    scale: var(--lq-motion-press-scale);
+  }
+}
+
 /* --- specificity (0,1,0): base + standalone spinner --- */
 
 .lq-button {
@@ -27,6 +44,10 @@
   justify-content: center;
   gap: var(--lq-space-8);
   border: none;
+  /* Pin border-box (already the UA default for <button>) so the per-size
+     `min-width = min-height` square-minimum stays correct under any consumer
+     reset; matches the sibling controls. */
+  box-sizing: border-box;
   /*
    * Capsule geometry — fully pill-shaped per Apple HIG (corner-radius = half
    * height). Every chromed button style is a full pill: ref light/styles--top.png
@@ -35,9 +56,18 @@
   border-radius: var(--lq-radius-pill);
   font-weight: var(--lq-font-weight-medium);
   cursor: pointer;
+  /*
+   * State transitions. background-color + color animate the press "clear fade"
+   * (fill + label fade toward transparent) at the brisk press tempo
+   * (--lq-motion-press-duration, a touch faster than snappy); transform (hover scale)
+   * + box-shadow (focus ring) animate at the hover/focus tempo. box-shadow is in
+   * the list so the focus ring eases in rather than snapping.
+   */
   transition:
-    background-color var(--lq-duration-fast) var(--lq-easing-standard),
-    transform var(--lq-duration-snappy) var(--lq-easing-standard);
+    background-color var(--lq-motion-press-duration) var(--lq-easing-standard),
+    color var(--lq-motion-press-duration) var(--lq-easing-standard),
+    box-shadow var(--lq-duration-fast) var(--lq-easing-standard),
+    transform var(--lq-duration-fast) var(--lq-easing-standard);
 }
 
 .lq-button [data-spinner] {
@@ -48,6 +78,19 @@
   border: var(--lq-space-2) solid currentColor;
   border-top-color: transparent;
   animation: lq-button-spin var(--lq-duration-lazy) linear infinite;
+}
+
+/*
+ * Inner content slot — normalizes whatever children the button is given (text,
+ * an icon, or both) into one lifted flex row. The wrapper is the element the
+ * glass `.lq-glass > *` rule promotes above the material (a bare text node cannot
+ * be z-indexed), and its flex + gap give consistent icon↔label spacing + centering.
+ */
+.lq-button-content {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--lq-space-8);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -63,25 +106,50 @@
 /* --- specificity (0,1,1): state pseudo-classes --- */
 
 /*
- * Hover lift — HIG-faithful elevation cue. The previous implementation used
- * `filter: brightness()` which washes the four-layer glass refraction; the
- * shadow + subtle scale approach simulates the surface rising toward the
- * pointer without touching color values. The WAAPI handler in button.tsx
- * fires the transient specular pulse; this rule owns the sustained state.
+ * Hover — a subtle scale-up toward the pointer, transitioned (no box-shadow
+ * change, no JS pulse; hover is pure CSS now). Scale value is the shared
+ * `--lq-motion-hover-scale` token so other controls lift identically.
  */
 .lq-button:hover:not(:disabled) {
-  box-shadow: var(--lq-shadow-ambient-2);
-  transform: scale(1.01);
+  transform: scale(var(--lq-motion-hover-scale));
 }
 
 /*
- * Pressed — compressed glass + tint deepened (spec.md ## States row
- * `pressed`). Per-variant deepening lives in the variant rules below so the
- * shared rule only owns the geometry compression. Reduced-motion users still
- * get the compression collapsed via the media query at end of file.
+ * Pressed — the "clear fade": the fill colour AND the label fade toward
+ * transparent (alpha ↓ to `--lq-motion-press-clarity`) while held, NOT element
+ * opacity (which would fade the box-shadow/rim too). Both read the resolved
+ * `--lq-button-fill` / `--lq-button-label` custom props (set per variant/role/
+ * tint), so this single rule clears whatever surface the button currently shows;
+ * the chromeless trio's fill is transparent, so only the label fades there
+ * ("borderless = only text").
+ *
+ * Asymmetric timing for a smooth release (no flick on a quick tap): the press-IN
+ * is quick (--lq-duration-snappy, overridden here), but the OUT reverts to the
+ * base transition (--lq-motion-press-duration), so when the pointer releases the
+ * fill/label fade smoothly back to rest over the long tempo instead of snapping
+ * or reversing mid-flight.
  */
 .lq-button:active:not(:disabled) {
-  transform: scale(0.97);
+  background-color: color-mix(
+    in srgb,
+    var(--lq-button-fill, transparent) calc(var(--lq-motion-press-clarity) * 100%),
+    transparent
+  );
+  color: color-mix(in srgb, var(--lq-button-label) calc(var(--lq-motion-press-clarity) * 100%), transparent);
+  transition:
+    background-color var(--lq-duration-snappy) var(--lq-easing-standard),
+    color var(--lq-duration-snappy) var(--lq-easing-standard);
+}
+
+/*
+ * Glass click pop — one-shot lensing swell on activation (glass + glassProm
+ * only; button.tsx toggles `data-pop` on click for those variants, then
+ * remove→reflow→re-add restarts it on every click). Runs once over the press
+ * tempo; the `scale` longhand stacks on the hover transform. Collapses under
+ * reduced-motion below.
+ */
+.lq-button[data-pop] {
+  animation: lq-button-pop var(--lq-motion-press-duration) var(--lq-easing-standard);
 }
 
 .lq-button:disabled {
@@ -128,31 +196,34 @@
 
 /*
  * Keyboard focus ring — WCAG 2.2 SC 2.4.13. `:focus-visible` shows only on
- * keyboard navigation. Composed as two stacked box-shadows: a 2px halo of the
- * page surface color immediately around the button, then a 2px accent ring
- * outside the halo. The halo guarantees ≥3:1 between ring and button regardless
- * of variant fill (white halo on systemBlue primary = ~21:1) and the accent
- * ring carries the brand-correct keyboard-focus signal against the page
- * background. Total ring footprint: 4px outside the button perimeter, which
- * satisfies the SC 2.4.13 minimum-area criterion.
+ * keyboard navigation. A CSS `outline` with an `outline-offset` gap: a 2px
+ * transparent gap (the page shows through, reading as a small margin) then a 2px
+ * ring — total 4px outside the button perimeter, satisfying the SC 2.4.13
+ * minimum-area criterion. The offset gap separates the ring from the surface
+ * without an opaque halo (the old white-on-gradient line the box-shadow stack
+ * produced). The ring colour follows the tint axis via `--lq-button-ring` (set on
+ * tinted prominent buttons below); untinted buttons keep `--lq-color-accent`.
  *
- * Cascade note: when a button is both keyboard-focused AND hovered, this
- * rule's `box-shadow` overrides the `:hover` ambient elevation above. The
- * focus ring is the more important affordance per WCAG 2.4.13 (and Apple
- * HIG's focus precedence), so suppressing the hover lift in that combined
- * state is intentional, not a regression.
+ * `outline` always paints on top and outside the border-box, so — unlike the
+ * former box-shadow ring — it never conflicts with the `glass` / `glassProminent`
+ * specular rim (which is a box-shadow). The ring now coexists with the rim rather
+ * than replacing it, and no specificity hack is needed; the `[data-variant]`
+ * selector is retained only for consistency with the other state rules.
  */
-.lq-button:focus-visible {
-  outline: none;
-  box-shadow:
-    0 0 0 var(--lq-space-2) var(--lq-color-bg-primary),
-    0 0 0 var(--lq-space-4) var(--lq-color-accent);
+.lq-button[data-variant]:focus-visible {
+  outline: var(--lq-space-2) solid var(--lq-button-ring, var(--lq-color-accent));
+  outline-offset: var(--lq-space-2);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .lq-button:hover:not(:disabled),
   .lq-button:active:not(:disabled) {
     transform: none;
+  }
+
+  /* Glass click pop collapses — no swell under reduced motion. */
+  .lq-button[data-pop] {
+    animation: none;
   }
 }
 
@@ -171,6 +242,10 @@
  */
 .lq-button[data-size="small"] {
   min-height: var(--lq-space-32);
+  /* Square minimum — min-width equals min-height (border-box) so an empty /
+     icon-only button is at least a square, which the pill radius renders as a
+     circle. Inert once a label makes the button wider than the square. */
+  min-width: var(--lq-space-32);
   padding-inline: var(--lq-space-12);
   padding-block: var(--lq-space-8);
   font-size: var(--lq-font-size-callout);
@@ -179,6 +254,8 @@
 
 .lq-button[data-size="regular"] {
   min-height: var(--lq-space-40);
+  /* Square minimum (see small) — circle floor for an empty button. */
+  min-width: var(--lq-space-40);
   padding-inline: var(--lq-space-16);
   padding-block: var(--lq-space-8);
   font-size: var(--lq-font-size-body);
@@ -187,6 +264,8 @@
 
 .lq-button[data-size="large"] {
   min-height: var(--lq-space-48);
+  /* Square minimum (see small) — circle floor for an empty button. */
+  min-width: var(--lq-space-48);
   padding-inline: var(--lq-space-20);
   padding-block: var(--lq-space-12);
   font-size: var(--lq-font-size-title3);
@@ -195,7 +274,24 @@
 
 /* Variants — surface fill + label colour, ONE PER SwiftUI buttonStyle. Visual
    target = refs/sim/button styles--top.png rows (the fidelity oracle), not the
-   prior variant set. */
+   prior variant set.
+
+   Each variant declares its fill + label as the `--lq-button-fill` /
+   `--lq-button-label` custom props; the reader rule below paints them, and the
+   `:active` "clear fade" mixes them toward transparent. Routing through the
+   props lets ONE press rule clear whatever fill/label the variant (or its
+   role/tint override) resolves to. */
+
+/*
+ * Reader — paints the resolved fill + label. Scoped to [data-variant] (always
+ * present) so its (0,2,0) specificity reliably beats the engine `.lq-glass`
+ * (0,1,0) defaults regardless of stylesheet order. The :active fade (0,3,0) and
+ * the per-variant disabled fills (0,2,1) override it.
+ */
+.lq-button[data-variant] {
+  background-color: var(--lq-button-fill, transparent);
+  color: var(--lq-button-label, light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark)));
+}
 
 /*
  * borderedProminent — solid systemBlue fill, white label. (sim "prominent" row:
@@ -203,8 +299,8 @@
  * The opaque fill hides the engine's backdrop-filter, so the capsule reads solid.
  */
 .lq-button[data-variant="borderedProminent"] {
-  background-color: var(--lq-color-action-primary);
-  color: var(--lq-color-on-action-primary);
+  --lq-button-fill: var(--lq-color-action-primary);
+  --lq-button-label: var(--lq-color-on-action-primary);
 }
 
 /*
@@ -215,8 +311,8 @@
  * where `glass` adds an explicit highlight arc below.
  */
 .lq-button[data-variant="bordered"] {
-  background-color: var(--lq-glass-fill-0);
-  color: light-dark(
+  --lq-button-fill: var(--lq-glass-fill-0);
+  --lq-button-label: light-dark(
     var(--lq-color-system-blue-default-light, var(--lq-color-accent)),
     var(--lq-color-system-blue-default-dark, var(--lq-color-accent))
   );
@@ -232,16 +328,16 @@
  */
 .lq-button[data-variant="automatic"],
 .lq-button[data-variant="borderless"] {
-  background-color: transparent;
-  color: light-dark(
+  --lq-button-fill: transparent;
+  --lq-button-label: light-dark(
     var(--lq-color-system-blue-default-light, var(--lq-color-accent)),
     var(--lq-color-system-blue-default-dark, var(--lq-color-accent))
   );
 }
 
 .lq-button[data-variant="plain"] {
-  background-color: transparent;
-  color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
+  --lq-button-fill: transparent;
+  --lq-button-label: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
 }
 
 /*
@@ -259,15 +355,16 @@
 }
 
 /*
- * Remove the glass capsule box-shadow at rest so the bare label sits directly on
- * the page. Gated on :not(:focus-visible) — the keyboard focus ring is itself a
- * box-shadow (.lq-button:focus-visible), so it must keep winning when the
- * invisible hitbox is focused. (0,3,0) beats the .lq-glass shadow (0,1,0) at
- * rest; the rule just does not match while focus-visible, letting the ring through.
+ * Remove the glass capsule box-shadow so the bare label sits directly on the
+ * page — the chromeless trio never carries a capsule shadow. (0,2,0) beats the
+ * .lq-glass shadow (0,1,0). The keyboard focus ring is now a CSS `outline`
+ * (independent of box-shadow), so this no longer needs a :not(:focus-visible)
+ * gate; stripping unconditionally also stops the .lq-glass shadow from
+ * re-appearing under a focused chromeless button.
  */
-.lq-button[data-variant="automatic"]:not(:focus-visible),
-.lq-button[data-variant="borderless"]:not(:focus-visible),
-.lq-button[data-variant="plain"]:not(:focus-visible) {
+.lq-button[data-variant="automatic"],
+.lq-button[data-variant="borderless"],
+.lq-button[data-variant="plain"] {
   box-shadow: none;
 }
 
@@ -297,7 +394,7 @@
  * on the same bordered capsule).
  */
 .lq-button[data-role="destructive"] {
-  color: light-dark(
+  --lq-button-label: light-dark(
     var(--lq-color-system-red-default-light, var(--lq-color-action-destructive)),
     var(--lq-color-system-red-default-dark, var(--lq-color-action-destructive))
   );
@@ -311,11 +408,11 @@
  */
 .lq-button[data-variant="borderedProminent"][data-role="destructive"],
 .lq-button[data-variant="glassProminent"][data-role="destructive"] {
-  background-color: light-dark(
+  --lq-button-fill: light-dark(
     var(--lq-color-system-red-default-light, var(--lq-color-action-destructive)),
     var(--lq-color-system-red-default-dark, var(--lq-color-action-destructive))
   );
-  color: var(--lq-color-on-action-primary);
+  --lq-button-label: var(--lq-color-on-action-primary);
 }
 
 /* cancel — no visual treatment; the sim renders it identical to a neutral
@@ -332,148 +429,152 @@
  * scheme adaptation; falls back to --lq-color-accent.
  */
 .lq-button[data-variant="glass"] {
-  background-color: var(--lq-glass-fill-0);
-  color: light-dark(
+  --lq-button-fill: var(--lq-glass-fill-0);
+  --lq-button-label: light-dark(
     var(--lq-color-system-blue-default-light, var(--lq-color-accent)),
     var(--lq-color-system-blue-default-dark, var(--lq-color-accent))
   );
-  /* Specular rim — the near-white top-edge hairline that lifts the frosted
-     capsule off the backdrop, matching the iOS sim "glass" row (bordered) where
-     the capsule shows a clear frosted white surface with a subtle highlight arc
-     (ref: light/styles--top.png row "glass"). Applied on the component rule so
-     the rim adds on top of whatever the engine's .lq-glass places. */
-  box-shadow: var(--lq-shadow-glass-edge), var(--lq-shadow-inset-rim);
+  /* No box-shadow override — the rim comes from the engine's .lq-glass (the same
+     subtle edge + corner glint every other variant gets), so glass no longer
+     carries an extra-bright white specular that the bordered/prominent styles
+     lack. The rim now reads identically across all variants. */
 }
 
 /*
- * glassProminent variant — solid tint fill with Liquid-Glass specular edge.
- * Distinct from primary (plain solid fill) by the specular inner highlight that
- * reveals the glass material beneath the saturated tint. Ref: light/styles--top.png
- * row "glassProm" — solid blue fill + prominent specular arc (LQ-710 polish).
- * Default tint = systemBlue (--lq-color-action-primary); [data-tint] overrides
- * to the 13-colour system palette (ref: light/tint--bottom.png Tint palette
- * section — each prominent button renders its own system colour fill).
+ * glassProminent variant — solid tint fill over the Liquid-Glass material.
+ * Distinct from primary (plain solid fill) by the engine's glass surface beneath
+ * the saturated tint. Ref: light/styles--top.png row "glassProm" — solid blue
+ * fill (LQ-710 polish). Default tint = systemBlue (--lq-color-action-primary);
+ * [data-tint] overrides to the 13-colour system palette (ref:
+ * light/tint--bottom.png Tint palette section — each prominent button renders
+ * its own system colour fill).
+ *
+ * No box-shadow override — like `glass`, the rim is the shared engine rim, so
+ * every variant reads with the same specular border.
  */
 .lq-button[data-variant="glassProminent"] {
-  background-color: var(--lq-color-action-primary);
-  color: var(--lq-color-on-action-primary);
-  box-shadow: var(--lq-shadow-glass-edge);
+  --lq-button-fill: var(--lq-color-action-primary);
+  --lq-button-label: var(--lq-color-on-action-primary);
 }
 
 /*
- * glassProminent per-tint fill overrides — mirrors the [data-tint] axis on
- * Toggle (ADR-0024). Each system colour maps to its light-dark() pair from
+ * Prominent per-tint fill overrides — apply to BOTH solid-fill prominent
+ * variants (borderedProminent + glassProminent) so `.tint()` recolours the
+ * capsule on either, mirroring SwiftUI (the demo's "Tint palette (prominent)"
+ * uses .borderedProminent) and the [data-tint] axis on Toggle (ADR-0024). Each
+ * system colour maps to its light-dark() pair from
  * --lq-color-system-<tint>-default-{light,dark}. `gray` uses gray-1 (the
- * canonical "system gray" single token, not a numbered step).
- * Specificity (0,2,0) — same level as the base glassProminent rule; these
- * selectors are more specific due to the [data-tint] attribute, so they win.
+ * canonical "system gray" single token, not a numbered step). The :is() keeps
+ * specificity at (0,3,0) — the [data-tint] attribute wins over the base
+ * prominent fills (0,2,0).
  */
-.lq-button[data-variant="glassProminent"][data-tint="red"] {
-  background-color: light-dark(
+.lq-button:is([data-variant="borderedProminent"], [data-variant="glassProminent"])[data-tint="red"] {
+  --lq-button-fill: light-dark(
     var(--lq-color-system-red-default-light, var(--lq-color-accent)),
     var(--lq-color-system-red-default-dark, var(--lq-color-accent))
   );
 }
 
-.lq-button[data-variant="glassProminent"][data-tint="orange"] {
-  background-color: light-dark(
+.lq-button:is([data-variant="borderedProminent"], [data-variant="glassProminent"])[data-tint="orange"] {
+  --lq-button-fill: light-dark(
     var(--lq-color-system-orange-default-light, var(--lq-color-accent)),
     var(--lq-color-system-orange-default-dark, var(--lq-color-accent))
   );
 }
 
-.lq-button[data-variant="glassProminent"][data-tint="yellow"] {
-  background-color: light-dark(
+.lq-button:is([data-variant="borderedProminent"], [data-variant="glassProminent"])[data-tint="yellow"] {
+  --lq-button-fill: light-dark(
     var(--lq-color-system-yellow-default-light, var(--lq-color-accent)),
     var(--lq-color-system-yellow-default-dark, var(--lq-color-accent))
   );
 }
 
-.lq-button[data-variant="glassProminent"][data-tint="green"] {
-  background-color: light-dark(
+.lq-button:is([data-variant="borderedProminent"], [data-variant="glassProminent"])[data-tint="green"] {
+  --lq-button-fill: light-dark(
     var(--lq-color-system-green-default-light, var(--lq-color-accent)),
     var(--lq-color-system-green-default-dark, var(--lq-color-accent))
   );
 }
 
-.lq-button[data-variant="glassProminent"][data-tint="mint"] {
-  background-color: light-dark(
+.lq-button:is([data-variant="borderedProminent"], [data-variant="glassProminent"])[data-tint="mint"] {
+  --lq-button-fill: light-dark(
     var(--lq-color-system-mint-default-light, var(--lq-color-accent)),
     var(--lq-color-system-mint-default-dark, var(--lq-color-accent))
   );
 }
 
-.lq-button[data-variant="glassProminent"][data-tint="teal"] {
-  background-color: light-dark(
+.lq-button:is([data-variant="borderedProminent"], [data-variant="glassProminent"])[data-tint="teal"] {
+  --lq-button-fill: light-dark(
     var(--lq-color-system-teal-default-light, var(--lq-color-accent)),
     var(--lq-color-system-teal-default-dark, var(--lq-color-accent))
   );
 }
 
-.lq-button[data-variant="glassProminent"][data-tint="cyan"] {
-  background-color: light-dark(
+.lq-button:is([data-variant="borderedProminent"], [data-variant="glassProminent"])[data-tint="cyan"] {
+  --lq-button-fill: light-dark(
     var(--lq-color-system-cyan-default-light, var(--lq-color-accent)),
     var(--lq-color-system-cyan-default-dark, var(--lq-color-accent))
   );
 }
 
-.lq-button[data-variant="glassProminent"][data-tint="blue"] {
-  background-color: light-dark(
+.lq-button:is([data-variant="borderedProminent"], [data-variant="glassProminent"])[data-tint="blue"] {
+  --lq-button-fill: light-dark(
     var(--lq-color-system-blue-default-light, var(--lq-color-accent)),
     var(--lq-color-system-blue-default-dark, var(--lq-color-accent))
   );
 }
 
-.lq-button[data-variant="glassProminent"][data-tint="indigo"] {
-  background-color: light-dark(
+.lq-button:is([data-variant="borderedProminent"], [data-variant="glassProminent"])[data-tint="indigo"] {
+  --lq-button-fill: light-dark(
     var(--lq-color-system-indigo-default-light, var(--lq-color-accent)),
     var(--lq-color-system-indigo-default-dark, var(--lq-color-accent))
   );
 }
 
-.lq-button[data-variant="glassProminent"][data-tint="purple"] {
-  background-color: light-dark(
+.lq-button:is([data-variant="borderedProminent"], [data-variant="glassProminent"])[data-tint="purple"] {
+  --lq-button-fill: light-dark(
     var(--lq-color-system-purple-default-light, var(--lq-color-accent)),
     var(--lq-color-system-purple-default-dark, var(--lq-color-accent))
   );
 }
 
-.lq-button[data-variant="glassProminent"][data-tint="pink"] {
-  background-color: light-dark(
+.lq-button:is([data-variant="borderedProminent"], [data-variant="glassProminent"])[data-tint="pink"] {
+  --lq-button-fill: light-dark(
     var(--lq-color-system-pink-default-light, var(--lq-color-accent)),
     var(--lq-color-system-pink-default-dark, var(--lq-color-accent))
   );
 }
 
-.lq-button[data-variant="glassProminent"][data-tint="brown"] {
-  background-color: light-dark(
+.lq-button:is([data-variant="borderedProminent"], [data-variant="glassProminent"])[data-tint="brown"] {
+  --lq-button-fill: light-dark(
     var(--lq-color-system-brown-default-light, var(--lq-color-accent)),
     var(--lq-color-system-brown-default-dark, var(--lq-color-accent))
   );
 }
 
-.lq-button[data-variant="glassProminent"][data-tint="gray"] {
-  background-color: light-dark(
+.lq-button:is([data-variant="borderedProminent"], [data-variant="glassProminent"])[data-tint="gray"] {
+  --lq-button-fill: light-dark(
     var(--lq-color-system-gray-1-default-light, var(--lq-color-accent)),
     var(--lq-color-system-gray-1-default-dark, var(--lq-color-accent))
   );
 }
 
 /*
- * Pressed-state tint deepening (spec.md ## States row `pressed` — "compressed
- * glass; tint deepened; ≤80ms ease"). `filter: brightness(0.92)` is a unitless
- * multiplier (no raw color or CSS unit; ADR-0003 compliant) and darkens the
- * resolved surface fill per variant. Skipped on the chromeless trio (automatic /
- * borderless / plain) because the surface is transparent — there is no fill to
- * deepen; the label keeps its colour.
+ * Tinted focus ring — the outer accent stop of `:focus-visible` follows the tint
+ * axis. The resolved tint colour already lives in --lq-button-fill on the
+ * prominent variants, so the ring reuses it via --lq-button-ring; untinted
+ * buttons fall back to --lq-color-accent. Scoped to the prominent variants
+ * because that is the only place a tint is actually visible (data-tint is a
+ * no-op on the other styles). --lq-button-fill is the stable custom prop — the
+ * press clear-fade mixes `background-color`, not this prop — so the ring stays a
+ * solid tint while focused.
  */
-.lq-button[data-variant="borderedProminent"]:active:not(:disabled),
-.lq-button[data-variant="bordered"]:active:not(:disabled),
-.lq-button[data-variant="glass"]:active:not(:disabled),
-.lq-button[data-variant="glassProminent"]:active:not(:disabled) {
-  filter: brightness(0.92);
-  transition: filter var(--lq-duration-snappy) var(--lq-easing-standard);
+.lq-button:is([data-variant="borderedProminent"], [data-variant="glassProminent"])[data-tint] {
+  --lq-button-ring: var(--lq-button-fill);
 }
+
+/* (Pressed-state tint deepening removed — press is now the "clear fade": fill +
+   label fade toward transparent, in the .lq-button:active rule near the top.) */
 
 /*
  * Touch platforms clamp the hit target to the 44pt floor. Scoped to
@@ -487,7 +588,10 @@
   .lq-button[data-size="small"],
   .lq-button[data-size="regular"],
   .lq-button[data-size="large"] {
+    /* Clamp to the 44pt touch floor and keep it square (min-width = min-height)
+       so an empty button stays a circle at the touch size too. */
     min-height: var(--lq-hit-target-touch);
+    min-width: var(--lq-hit-target-touch);
   }
 }
 
