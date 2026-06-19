@@ -30,7 +30,7 @@
  * <Toggle defaultChecked aria-label="Wi-Fi" onChange={(on) => setWifi(on)} />
  * ```
  */
-import { GlassPrimitive, LENS_PRESETS, useGlass, useLiquidLens } from "@liquidify/glass"
+import { LENS_PRESETS, useGlass, useLiquidLens } from "@liquidify/glass"
 import {
   type AriaAttributes,
   type KeyboardEvent,
@@ -44,6 +44,7 @@ import {
 } from "react"
 import type { LiquidColor, TintableControlProps } from "../../liquid-component-props"
 import "../../styles.css"
+import { Thumb } from "../../thumb"
 
 export type { LiquidColor, TintableControlProps } from "../../liquid-component-props"
 
@@ -337,9 +338,7 @@ export const Toggle = ({
           inside the pill capsule. The thumb is still in the DOM for engine
           binding but is hidden via CSS — the capsule fill IS the visual. */}
       {variant === "button" && children !== undefined ? <span className="lq-toggle-btn-label">{children}</span> : null}
-      <GlassPrimitive ref={thumbRef} as="span" material="clear" perf="high" shape="pill" className="lq-toggle-thumb">
-        <span aria-hidden="true" className="lq-toggle-coat" />
-      </GlassPrimitive>
+      <Thumb ref={thumbRef} className="lq-toggle-thumb" coatClassName="lq-toggle-coat" />
     </button>
   )
 }
