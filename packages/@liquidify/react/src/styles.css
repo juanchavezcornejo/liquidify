@@ -27,12 +27,7 @@
   justify-content: center;
   gap: var(--lq-space-8);
   border: none;
-  /*
-   * Capsule geometry — fully pill-shaped per Apple HIG (corner-radius = half
-   * height). Every chromed button style is a full pill: ref light/styles--top.png
-   * and light/states-tint--lower.png Sizes section (LQ-710 polish).
-   */
-  border-radius: var(--lq-radius-pill);
+  border-radius: var(--lq-radius-10);
   font-weight: var(--lq-font-weight-semibold);
   cursor: pointer;
   transition:
@@ -93,37 +88,6 @@
      rather than a washed-out tinted ghost. */
   opacity: 0.4;
   pointer-events: none;
-}
-
-/*
- * Disabled primary: grey fill instead of a washed-out tinted ghost. The iOS
- * disabled prominent button renders as a grey desaturated capsule (ref:
- * light/roles-states--mid.png Disabled cell), not a faded blue. Gray-3 light
- * ≈ #C7C7CC / dark ≈ #48484A — the mid-range neutral that reads as inert.
- * Specificity (0,2,1) beats the base (0,2,0) so this wins over the tinted fill.
- */
-.lq-button[data-variant="primary"]:disabled {
-  background-color: light-dark(
-    var(--lq-color-system-gray-3-default-light, var(--lq-color-action-secondary)),
-    var(--lq-color-system-gray-3-default-dark, var(--lq-color-action-secondary))
-  );
-  color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
-}
-
-/*
- * Disabled glassProminent: fully desaturated grey fill instead of a washed-out
- * blue (ref: iOS disabled prominent button = grey capsule, not faded blue).
- * Overrides the tinted fill so the disabled state reads as clearly inert.
- * Uses gray-3 pair (light ≈ #C7C7CC / dark ≈ #48484A — the mid-range neutral
- * that reads as a disabled surface in both schemes).
- * Specificity (0,2,1) beats the base (0,2,0) so this wins over the tinted fill.
- */
-.lq-button[data-variant="glassProminent"]:disabled {
-  background-color: light-dark(
-    var(--lq-color-system-gray-3-default-light, var(--lq-color-action-secondary)),
-    var(--lq-color-system-gray-3-default-dark, var(--lq-color-action-secondary))
-  );
-  color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
 }
 
 /*
@@ -189,6 +153,7 @@
   min-height: var(--lq-space-48);
   padding-inline: var(--lq-space-20);
   padding-block: var(--lq-space-12);
+  border-radius: var(--lq-radius-14);
   font-size: var(--lq-font-size-title3);
   line-height: var(--lq-line-height-title3);
 }
@@ -201,16 +166,7 @@
 
 .lq-button[data-variant="secondary"] {
   background-color: var(--lq-color-action-secondary);
-  /*
-   * Bordered (secondary) label: systemBlue tinted text — iOS bordered buttons
-   * always carry the accent-tinted label colour in both schemes (ref:
-   * light/styles--top.png row "bordered" — blue "Secondary" text). Uses the
-   * system-blue pair so it adapts to scheme changes; falls back to --lq-color-accent.
-   */
-  color: light-dark(
-    var(--lq-color-system-blue-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-blue-default-dark, var(--lq-color-accent))
-  );
+  /* No label colour: a neutral secondary surface inherits the engine's themed default from .lq-glass — light-dark(label-primary-light=black, label-primary-dark=white) — so the label flips with <Theme> (LQ-534). */
 }
 
 .lq-button[data-variant="tinted"] {
@@ -225,19 +181,8 @@
 }
 
 .lq-button[data-variant="destructive"] {
-  /*
-   * Destructive role = bordered-glass capsule + red label. Role changes label
-   * colour only, not chrome (ref: light/states-tint--lower.png Roles row
-   * "Delete" — frosted capsule, red "Delete" text). The glass fill renders
-   * the translucent frosted capsule; the specular edge adds the Liquid Glass
-   * highlight. (LQ-710 polish)
-   */
-  background-color: var(--lq-glass-fill-0);
-  color: light-dark(
-    var(--lq-color-system-red-default-light, var(--lq-color-action-destructive)),
-    var(--lq-color-system-red-default-dark, var(--lq-color-action-destructive))
-  );
-  box-shadow: var(--lq-shadow-glass-edge);
+  background-color: var(--lq-color-action-destructive);
+  color: var(--lq-color-on-action-destructive);
 }
 
 .lq-button[data-variant="plain"] {
@@ -257,155 +202,6 @@
 }
 
 /*
- * plain variant suppresses the hover elevation cue — it is text-only (no
- * capsule chrome), so the box-shadow lift would look like a ghost surface
- * appearing around the label. Scale compression on press is also suppressed for
- * the same reason.
- */
-.lq-button[data-variant="plain"]:hover:not(:disabled) {
-  box-shadow: none;
-  transform: none;
-}
-
-/*
- * glass variant — live Liquid-Glass capsule. The glass engine's backdrop-filter
- * (applied via .lq-glass) already refracts the backdrop through the frosted fill
- * (--lq-glass-fill-0). Setting the background explicitly to the engine fill-0 so
- * the capsule reads as translucent in browsers without backdrop-filter support.
- * Label colour: systemBlue tinted text — iOS glass/bordered buttons carry the
- * accent-blue label (ref: light/styles--top.png row "glass/bordered" + Roles
- * row "Default" — blue text on frosted capsule). Uses system-blue pair for
- * scheme adaptation; falls back to --lq-color-accent.
- */
-.lq-button[data-variant="glass"] {
-  background-color: var(--lq-glass-fill-0);
-  color: light-dark(
-    var(--lq-color-system-blue-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-blue-default-dark, var(--lq-color-accent))
-  );
-  /* Specular rim — the near-white top-edge hairline that lifts the frosted
-     capsule off the backdrop, matching the iOS sim "glass" row (bordered) where
-     the capsule shows a clear frosted white surface with a subtle highlight arc
-     (ref: light/styles--top.png row "glass"). Applied on the component rule so
-     the rim adds on top of whatever the engine's .lq-glass places. */
-  box-shadow: var(--lq-shadow-glass-edge), var(--lq-shadow-inset-rim);
-}
-
-/*
- * glassProminent variant — solid tint fill with Liquid-Glass specular edge.
- * Distinct from primary (plain solid fill) by the specular inner highlight that
- * reveals the glass material beneath the saturated tint. Ref: light/styles--top.png
- * row "glassProm" — solid blue fill + prominent specular arc (LQ-710 polish).
- * Default tint = systemBlue (--lq-color-action-primary); [data-tint] overrides
- * to the 13-colour system palette (ref: light/tint--bottom.png Tint palette
- * section — each prominent button renders its own system colour fill).
- */
-.lq-button[data-variant="glassProminent"] {
-  background-color: var(--lq-color-action-primary);
-  color: var(--lq-color-on-action-primary);
-  box-shadow: var(--lq-shadow-glass-edge);
-}
-
-/*
- * glassProminent per-tint fill overrides — mirrors the [data-tint] axis on
- * Toggle (ADR-0024). Each system colour maps to its light-dark() pair from
- * --lq-color-system-<tint>-default-{light,dark}. `gray` uses gray-1 (the
- * canonical "system gray" single token, not a numbered step).
- * Specificity (0,2,0) — same level as the base glassProminent rule; these
- * selectors are more specific due to the [data-tint] attribute, so they win.
- */
-.lq-button[data-variant="glassProminent"][data-tint="red"] {
-  background-color: light-dark(
-    var(--lq-color-system-red-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-red-default-dark, var(--lq-color-accent))
-  );
-}
-
-.lq-button[data-variant="glassProminent"][data-tint="orange"] {
-  background-color: light-dark(
-    var(--lq-color-system-orange-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-orange-default-dark, var(--lq-color-accent))
-  );
-}
-
-.lq-button[data-variant="glassProminent"][data-tint="yellow"] {
-  background-color: light-dark(
-    var(--lq-color-system-yellow-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-yellow-default-dark, var(--lq-color-accent))
-  );
-}
-
-.lq-button[data-variant="glassProminent"][data-tint="green"] {
-  background-color: light-dark(
-    var(--lq-color-system-green-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-green-default-dark, var(--lq-color-accent))
-  );
-}
-
-.lq-button[data-variant="glassProminent"][data-tint="mint"] {
-  background-color: light-dark(
-    var(--lq-color-system-mint-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-mint-default-dark, var(--lq-color-accent))
-  );
-}
-
-.lq-button[data-variant="glassProminent"][data-tint="teal"] {
-  background-color: light-dark(
-    var(--lq-color-system-teal-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-teal-default-dark, var(--lq-color-accent))
-  );
-}
-
-.lq-button[data-variant="glassProminent"][data-tint="cyan"] {
-  background-color: light-dark(
-    var(--lq-color-system-cyan-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-cyan-default-dark, var(--lq-color-accent))
-  );
-}
-
-.lq-button[data-variant="glassProminent"][data-tint="blue"] {
-  background-color: light-dark(
-    var(--lq-color-system-blue-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-blue-default-dark, var(--lq-color-accent))
-  );
-}
-
-.lq-button[data-variant="glassProminent"][data-tint="indigo"] {
-  background-color: light-dark(
-    var(--lq-color-system-indigo-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-indigo-default-dark, var(--lq-color-accent))
-  );
-}
-
-.lq-button[data-variant="glassProminent"][data-tint="purple"] {
-  background-color: light-dark(
-    var(--lq-color-system-purple-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-purple-default-dark, var(--lq-color-accent))
-  );
-}
-
-.lq-button[data-variant="glassProminent"][data-tint="pink"] {
-  background-color: light-dark(
-    var(--lq-color-system-pink-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-pink-default-dark, var(--lq-color-accent))
-  );
-}
-
-.lq-button[data-variant="glassProminent"][data-tint="brown"] {
-  background-color: light-dark(
-    var(--lq-color-system-brown-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-brown-default-dark, var(--lq-color-accent))
-  );
-}
-
-.lq-button[data-variant="glassProminent"][data-tint="gray"] {
-  background-color: light-dark(
-    var(--lq-color-system-gray-1-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-gray-1-default-dark, var(--lq-color-accent))
-  );
-}
-
-/*
  * Pressed-state tint deepening (spec.md ## States row `pressed` — "compressed
  * glass; tint deepened; ≤80ms ease"). `filter: brightness(0.92)` is a unitless
  * multiplier (no raw color or CSS unit; ADR-0003 compliant) and darkens the
@@ -415,9 +211,7 @@
 .lq-button[data-variant="primary"]:active:not(:disabled),
 .lq-button[data-variant="secondary"]:active:not(:disabled),
 .lq-button[data-variant="tinted"]:active:not(:disabled),
-.lq-button[data-variant="destructive"]:active:not(:disabled),
-.lq-button[data-variant="glass"]:active:not(:disabled),
-.lq-button[data-variant="glassProminent"]:active:not(:disabled) {
+.lq-button[data-variant="destructive"]:active:not(:disabled) {
   filter: brightness(0.92);
   transition: filter var(--lq-duration-snappy) var(--lq-easing-standard);
 }
@@ -517,42 +311,6 @@
    */
   --lq-toggle-row-justify: space-between;
   /*
-   * Opacity applied to the whole track + thumb in the disabled state. Defined
-   * as a component token so consumers can override it without touching the rule
-   * (e.g. high-contrast themes). 0.28 matches the iOS sim light disabled
-   * dimming level (~0.25–0.30 in refs/sim/toggle/light/switch-states--default.png).
-   */
-  --lq-toggle-disabled-opacity: 0.28;
-  /*
-   * Disabled ON track desaturation — a lower opacity + saturation reduction so
-   * the green on-track fill reads as visibly muted in the disabled-on state,
-   * matching the iOS sim (disabled-on = muted green, not solid green at full
-   * opacity). These tokens override the base disabled-opacity on the ON track only.
-   * disabled-saturate is a unitless CSS multiplier (0..1) for filter: saturate().
-   * Dark disabled-off needs a stronger opacity clamp (~0.20) — overridden in the
-   * @media (prefers-color-scheme: dark) block below.
-   */
-  --lq-toggle-track-on-disabled-opacity: 0.28;
-  --lq-toggle-disabled-saturate: 0.55;
-  /*
-   * Thumb lift shadow — the soft neutral drop shadow below the disc that gives
-   * it a physical 3D lift off the track (ref: switch-states--default.png —
-   * thumb shows a soft shadow grounding it against the track surface). Defaults
-   * to the ambient-1 shadow; overrideable by high-contrast themes.
-   */
-  --lq-toggle-thumb-shadow: var(--lq-shadow-ambient-1);
-  /*
-   * Thumb specular highlight — the refractive edge highlight and specular inner
-   * rim that reads the disc as a glass surface rather than a flat white pill
-   * (ref: iOS sim — thumb shows a crisp bright top hairline + bottom inner shade).
-   * --lq-material-thumb-specular: the bright top-edge / inner-shade composite;
-   * --lq-material-thumb-shadow: the outer drop shadow for 3D lift.
-   * Both default to existing shadow tokens so there is no visual regression on
-   * unchanged renders; consumers may override for high-contrast themes.
-   */
-  --lq-material-thumb-specular: var(--lq-shadow-glass-edge);
-  --lq-material-thumb-shadow: var(--lq-shadow-ambient-1);
-  /*
    * Track width: iOS 26 standard switch is ≈51×31pt; the sim at @3× Retina
    * shows the track as notably elongated. The render was slightly narrower/squatter
    * than the reference; widening to 60pt (calc space-56 + space-4) better matches
@@ -591,7 +349,7 @@
      almost invisible against the dark surface. */
   background-color: light-dark(
     var(--lq-color-system-gray-5-default-light, var(--lq-color-action-secondary)),
-    var(--lq-color-system-gray-5-default-dark, var(--lq-color-action-secondary))
+    var(--lq-color-system-gray-4-default-dark, var(--lq-color-action-secondary))
   );
   transition: background-color var(--lq-duration-standard) var(--lq-easing-standard);
 }
@@ -601,17 +359,11 @@
    track rim like the slider), travelling off→on as a compositor transform
    driven by the engine's --lq-lens-x. Width and height interpolate on separate
    axes so the rest 34×24 pill blooms into the 48×40 magnifier; --lq-radius-pill
-   keeps the ends perfect semicircles at every scale.
-   The drop-shadow on the thumb element (not the coat) ensures the soft 3D lift
-   shadow persists at all states — including mid-flip when the coat opacity fades.
-   The --lq-toggle-thumb-shadow token defaults to --lq-shadow-ambient-1 (a small,
-   tight shadow matching the subtle depth under the white thumb disc in the iOS sim
-   at refs/sim/toggle/light/switch-states--default.png). */
+   keeps the ends perfect semicircles at every scale. */
 .lq-toggle-thumb {
   position: absolute;
   top: 50%;
   left: 0;
-  box-shadow: var(--lq-toggle-thumb-shadow, var(--lq-shadow-ambient-1));
   width: calc(
     var(--lq-toggle-thumb-w, var(--lq-space-32)) +
     (var(--lq-toggle-lens-w, var(--lq-space-48)) - var(--lq-toggle-thumb-w, var(--lq-space-32))) *
@@ -632,23 +384,13 @@
 }
 
 /* The opaque white rest coat: solid at rest, fading as the lens floods so the
-   glass refraction shows through mid-flip. The specular rim (glass-edge) adds
-   the iOS thumb highlight — a bright top hairline + bottom inner shade — so the
-   thumb reads as a glass disc rather than a flat white disc at rest. The rim
-   fades with the coat as the lens floods (opacity is shared). */
+   glass refraction shows through mid-flip. */
 .lq-toggle-coat {
   position: absolute;
   inset: 0;
   border-radius: var(--lq-radius-pill);
   background-color: var(--lq-color-bg-primary);
-  /* Specular rim + drop-shadow composite: --lq-material-thumb-specular is the
-     refractive edge highlight (bright top hairline + bottom inner shade) giving
-     the disc a glass-material read; --lq-material-thumb-shadow is the outer soft
-     drop shadow that lifts the disc 3D off the track surface. Both are token-
-     driven so consumers may override for high-contrast themes. */
-  box-shadow:
-    var(--lq-material-thumb-specular, var(--lq-shadow-glass-edge)),
-    var(--lq-material-thumb-shadow, var(--lq-shadow-ambient-1));
+  box-shadow: var(--lq-shadow-ambient-1);
   opacity: calc(1 - var(--lq-lens-progress, 0));
   pointer-events: none;
 }
@@ -662,22 +404,8 @@
 /* --- specificity (0,1,1): state pseudo-classes --- */
 
 .lq-toggle:disabled {
-  /* Dim the entire track + thumb via the component-level disabled-opacity token.
-     The green on-track fill is preserved (the grey override was removed per the
-     sim reference: disabled-on reads as a visibly muted green, not white-grey). */
-  opacity: var(--lq-toggle-disabled-opacity, 0.4);
+  opacity: 0.4;
   pointer-events: none;
-}
-
-/* Disabled ON state: the sim shows the on-track green is more visibly muted /
-   desaturated than the base disabled-opacity alone produces. Apply a lower
-   opacity AND a saturation reduction on the track fill when the switch is both
-   disabled AND on. Specificity (0,1,2) — higher than :disabled (0,1,1) so this
-   wins cleanly. The thumb is unaffected (opacity cascade comes from :disabled
-   on the root). */
-.lq-toggle:disabled[data-state="on"] {
-  opacity: var(--lq-toggle-track-on-disabled-opacity, 0.5);
-  filter: saturate(var(--lq-toggle-disabled-saturate, 0.55));
 }
 
 /*
@@ -696,16 +424,12 @@
 
 /* On-track: the accent fill. Default = iOS system green (HIG switch-on),
    diverging from the LiquidComponentProps tint default of accent/systemBlue;
-   [data-tint] below recolours it across the system palette.
-   The inset box-shadow reproduces the bordered-track appearance visible in
-   refs/sim/toggle/light/tint-palette--default.png: a thin white inner ring
-   between the tinted track fill and the thumb, adding a subtle glass border. */
+   [data-tint] below recolours it across the system palette. */
 .lq-toggle[data-state="on"] {
   background-color: light-dark(
     var(--lq-color-system-green-default-light, var(--lq-color-accent)),
     var(--lq-color-system-green-default-dark, var(--lq-color-accent))
   );
-  box-shadow: inset 0 0 0 var(--lq-space-2) var(--lq-color-glass-tint-light);
 }
 
 /* Sizes — small is the compact switch; regular is the default declared on the
@@ -728,15 +452,9 @@
    `gray` maps to --lq-color-system-gray-1 (neutral mid-grey ≈#8E8E93 in both
    schemes) so the last palette cell matches the neutral grey in the sim
    reference (refs/sim/toggle/light/tint-palette--default.png), not blue. */
-.lq-toggle[data-tint="accent"][data-state="on"] {
-  background-color: var(--lq-color-accent);
-}
-
+.lq-toggle[data-tint="accent"][data-state="on"],
 .lq-toggle[data-tint="gray"][data-state="on"] {
-  background-color: light-dark(
-    var(--lq-color-system-gray-1-default-light, var(--lq-color-action-secondary)),
-    var(--lq-color-system-gray-1-default-dark, var(--lq-color-action-secondary))
-  );
+  background-color: var(--lq-color-accent);
 }
 
 .lq-toggle[data-tint="blue"][data-state="on"] {
@@ -823,34 +541,6 @@
   );
 }
 
-/*
- * Dark-scheme ON track luminance boost — in the iOS sim the green on-track in
- * dark mode is noticeably more luminous (brighter, slightly more saturated) than
- * in light mode, matching Apple's dark-adaptive colour semantics. The
- * system-green-default-dark token (#30D158) is already set to the full-vivid
- * iOS dark-scheme green; the light-dark() in the base on rule already dispatches
- * to it. This explicit @media block overrides with the same dark-scheme value
- * to ensure the on-track fill is not blocked by a more-specific selector (e.g.
- * [data-tint="green"] inherits from the tint axis which is always light-dark()):
- * specifically, the default tint=green switch (no explicit data-tint override)
- * reads the base [data-state="on"] rule, which already uses light-dark(). The
- * dark-mode rule below is a specificity-matched safety net so future consumer
- * overrides of --lq-color-system-green-default-* propagate correctly.
- *
- * Tint palette: Yellow/Brown/Gray use Apple's system colours from the token
- * build, which are already full-vivid system swatches — token resolution is
- * confirmed correct. No manual desaturation occurs.
- */
-@media (prefers-color-scheme: dark) {
-  .lq-toggle[data-state="on"] {
-    background-color: var(--lq-color-system-green-default-dark, var(--lq-color-accent));
-  }
-
-  .lq-toggle[data-tint="green"][data-state="on"] {
-    background-color: var(--lq-color-system-green-default-dark, var(--lq-color-accent));
-  }
-}
-
 /* Button variant — a pill-shaped on/off button (the iOS `.toggleStyle(.button)`
    analogue, used for text-formatting and other toolbar toggles). Unlike the
    switch, there is no sliding thumb; the whole capsule fills with the tint
@@ -883,9 +573,6 @@
   /* Off state: glass surface (the engine applies the glass layers via useGlass).
      Overrides the grey track background of the switch. */
   background-color: var(--lq-glass-fill-0);
-  /* Specular rim so the off-state frosted pill reads as a glass capsule (like
-     the bordered button), matching the iOS button-style--default.png off state. */
-  box-shadow: var(--lq-shadow-glass-edge), var(--lq-shadow-inset-rim);
   /* Hairline outline stroke on the inactive capsule — barely-visible (~0.15 alpha)
      accent outline matching the iOS sim where the off-state border is a near-
      invisible hairline. color-mix() blends the accent with transparent at the
@@ -925,7 +612,6 @@
   );
   color: var(--lq-color-on-action-primary);
   outline: none;
-  box-shadow: var(--lq-shadow-glass-edge);
 }
 
 /* Button variant: hide the sliding thumb — the capsule itself is the visual.
@@ -944,35 +630,6 @@
   z-index: 1;
   pointer-events: none;
   user-select: none;
-}
-
-/*
- * Dark-mode button-variant inactive capsule — recede into the dark background.
- * The iOS sim (refs/sim/toggle/dark/button-style--default.png) shows inactive
- * button capsules nearly invisible — a very-low-alpha fill and near-invisible
- * outline so inactive/disabled capsules don't compete with the selected one.
- * --lq-color-fill-quaternary isn't in the token set; use glass-fill-0 which at
- * `clear` material = rgba(255,255,255,0.04) in dark — effectively transparent.
- * The inactive border-opacity token is already set to 15% and color-mix handles
- * the alpha; no override needed for the border. Disabled capsule also gets the
- * component-level disabled-opacity via :disabled above — no extra rule needed.
- */
-@media (prefers-color-scheme: dark) {
-  .lq-toggle[data-variant="button"]:not([data-state="on"]) {
-    /* Near-transparent fill so inactive dark capsules recede into the background,
-       matching the iOS sim where off-state button-style toggles are barely visible. */
-    background-color: var(--lq-glass-fill-0);
-  }
-
-  /*
-   * Dark disabled-off: stronger opacity clamp (~0.20) so a disabled-off switch
-   * track nearly disappears against the near-black background, matching the iOS sim
-   * refs/sim/toggle/dark/switch-states--default.png where "Disabled off" is almost
-   * invisible.
-   */
-  .lq-toggle:disabled {
-    opacity: 0.2;
-  }
 }
 
 /*
@@ -1100,28 +757,6 @@
   );
   --lq-slider-lens-w: var(--lq-thumb-lens-w);
   --lq-slider-lens-h: var(--lq-thumb-lens-h);
-  /* Inactive track fill — visible grey groove in both light and dark schemes.
-     Light: system-gray-3-light (#c7c7cc) gives a clearly readable rail capsule
-     matching refs/sim/slider/light/variants--default-top.png (the grey groove is
-     distinct against the white backdrop). Dark: system-gray-3-dark (#48484a)
-     gives a visible dark-grey groove matching refs/sim/slider/dark/variants--default-top.png. */
-  --lq-slider-track-inactive-bg: light-dark(
-    var(--lq-color-system-gray-3-default-light, var(--lq-color-separator)),
-    var(--lq-color-system-gray-3-default-dark, var(--lq-color-separator))
-  );
-  /* Thumb shadow (light) and glow (dark) — elevation cues on the glass knob.
-     --lq-slider-thumb-shadow: a tight ambient drop shadow beneath the thumb in
-     light mode, matching the soft halo in refs/sim/slider/light/variants--default-top.png.
-     --lq-slider-thumb-glow: a luminous white spread in dark mode so the thumb
-     reads as a floating bright capsule matching refs/sim/slider/dark/variants--default-top.png. */
-  /* Thumb elevation — light: soft ambient drop; dark: luminous white glow.
-     Defined as a light-dark() pair so the thumb box-shadow (which references
-     --lq-slider-thumb-shadow) resolves correctly in both colour schemes without
-     nesting light-dark() inside light-dark(). */
-  --lq-slider-thumb-shadow: light-dark(
-    var(--lq-shadow-ambient-2),
-    0 0 var(--lq-space-8) var(--lq-space-2) color-mix(in srgb, var(--lq-color-bg-primary) 30%, transparent)
-  );
   /* Rest inset = HALF the pill width (horizontal end-gap = 0, §7 reach-both-ends).
      The thumb centre travels from thumb-w/2 to track-w − thumb-w/2 so the pill's
      leading edge lands exactly at 0% and the trailing edge exactly at 100%.
@@ -1172,20 +807,19 @@
   pointer-events: none;
 }
 
-/* The neutral maximum-track groove — a full-width translucent grey rail.
-   border-radius is declared in the shared .lq-slider-rail/.lq-progress-track
-   group above and does not need repeating here. */
+/* The neutral maximum-track groove — a full-width translucent grey rail. */
 .lq-slider-rail {
   position: absolute;
   top: 50%;
   left: 0;
   width: 100%;
   height: var(--lq-slider-rail-h, var(--lq-space-4));
-  /* Inactive track fill — uses the component-local --lq-slider-track-inactive-bg
-     token (defined on .lq-slider) which resolves to system-gray-3 per scheme:
-     a clearly visible mid-grey capsule in light and a visible dark-grey groove in
-     dark (refs/sim/slider/light + dark/variants--default-top.png). */
-  background-color: var(--lq-slider-track-inactive-bg, var(--lq-color-separator));
+  /* iOS unfilled-track systemFill — light: gray-5 light (#E5E5EA); dark: gray-4 dark. */
+  background-color: light-dark(
+    var(--lq-color-system-gray-5-default-light, var(--lq-color-separator)),
+    var(--lq-color-system-gray-4-default-dark, var(--lq-color-action-secondary))
+  );
+  border-radius: var(--lq-radius-pill);
   transform: translateY(-50%);
   pointer-events: none;
 }
@@ -1246,10 +880,6 @@
     var(--lq-lens-progress, 0)
   );
   border-radius: var(--lq-radius-pill);
-  /* Elevation shadow (light) + luminous glow (dark) on the thumb glass surface.
-     --lq-slider-thumb-shadow resolves to a light-dark() pair: ambient drop
-     shadow in light mode, luminous white spread in dark mode (see .lq-slider). */
-  box-shadow: var(--lq-slider-thumb-shadow, var(--lq-shadow-ambient-2));
   transform: translate(
     calc(
       (var(--lq-slider-rest-x) + (var(--lq-lens-x, 0px) - var(--lq-slider-rest-x)) * var(--lq-lens-progress, 0)) -
@@ -1259,31 +889,12 @@
   );
 }
 
-/* The rest coat: solid at rest in light, bright translucent white in dark so the
-   thumb reads as a luminous near-white glass disc over dark backgrounds.
-   Shadow: tight symmetric elevation beneath the disc (level1 = 1px Y, 3px blur)
-   matching the sim's soft "directly beneath" shadow with no diagonal offset. */
 .lq-slider-coat {
   position: absolute;
   inset: 0;
   border-radius: var(--lq-radius-pill);
-  /*
-   * --lq-slider-coat-bg-dark: the dark-scheme coat fill — a brighter translucent
-   * white (0.85 alpha) so the thumb reads as a luminous near-white glass capsule
-   * against the dark rail. Higher alpha than --lq-color-glass-tint-light (0.70)
-   * so the pill silhouette is clearly legible in both the disabled and enabled
-   * states against the dark background.
-   * (ref: sim dark/variants--default-top.png — thumb appears luminous white)
-   */
-  --lq-slider-coat-bg-dark: color-mix(in srgb, var(--lq-color-bg-primary) 85%, transparent);
-  /* Light: opaque white reads as a solid pill on the bright rail.
-     Dark: bright semi-translucent white via --lq-slider-coat-bg-dark (0.85 alpha)
-     so the thumb reads as a luminous near-white glass disc over dark backgrounds,
-     matching the sim dark/variants--default-top.png bright capsule. */
-  background-color: light-dark(var(--lq-color-bg-primary), var(--lq-slider-coat-bg-dark));
-  /* Tight, symmetric elevation shadow (X=0, small Y, moderate blur) maps to the
-     sim thumb's soft halo directly beneath the disc, no diagonal projection. */
-  box-shadow: var(--lq-shadow-level1);
+  background-color: var(--lq-color-bg-primary);
+  box-shadow: var(--lq-shadow-ambient-1);
   opacity: calc(1 - var(--lq-lens-progress, 0));
   pointer-events: none;
 }
@@ -1329,15 +940,11 @@
 }
 
 .lq-slider[data-disabled] .lq-slider-coat {
-  /* Disabled knob is a solid muted grey in both schemes (reference ≈#ECECEC
-     light / #939393 dark) — the system-gray pair, not an alpha-on-black fill
-     that would vanish on a dark surface. Opacity is reduced to further dim the
-     disabled state and distinguish it from the enabled bright-white thumb. */
+  /* Disabled knob: solid muted grey in both schemes. */
   background-color: light-dark(
     var(--lq-color-system-gray-5-default-light, var(--lq-color-separator)),
     var(--lq-color-system-gray-2-default-dark, var(--lq-color-action-secondary))
   );
-  opacity: 0.6;
 }
 
 /* Tint axis — recolour the accent fill AND the focus ring across the
