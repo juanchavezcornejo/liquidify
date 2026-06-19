@@ -53,6 +53,7 @@ import {
 import type { LiquidColor, TintableControlProps } from "../../liquid-component-props"
 import "../../styles.css"
 import { Thumb } from "../../thumb"
+import { Track } from "../../track"
 
 export type { LiquidColor, TintableControlProps } from "../../liquid-component-props"
 
@@ -451,11 +452,14 @@ export const Slider = ({
           {minIcon}
         </span>
       ) : null}
-      <span ref={trackRef} aria-hidden="true" className="lq-slider-track">
-        <span aria-hidden="true" className="lq-slider-rail" />
-        <span aria-hidden="true" className="lq-slider-fill" />
+      <Track
+        ref={trackRef}
+        className="lq-slider-track"
+        railClassName="lq-slider-rail"
+        fillClassName="lq-slider-fill"
+      >
         <Thumb ref={thumbRef} className="lq-slider-thumb" coatClassName="lq-slider-coat" />
-      </span>
+      </Track>
       {variant === "bounds" && maxIcon !== undefined ? (
         <span aria-hidden="true" className="lq-slider-bound lq-slider-bound-max">
           {maxIcon}

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react"
 import { LIQUID_COLORS } from "../../liquid-component-props"
-import { Caption, Grid, Row, SectionCard, Stack, StorySection } from "../../story-kit"
+import { Caption, Grid, Stack, StorySection } from "../../story-kit"
 import { ProgressIndicator } from "./progress-indicator"
 
 const meta = {
@@ -21,90 +21,54 @@ type Story = StoryObj<typeof meta>
 
 export const Default: Story = {
   render: () => (
+    // No wrapper styling: the page renders ProgressIndicators 1:1 with the engine
+    // and mirrors the Slider examples page — bare StorySections in a Stack, the
+    // linear bars at the same fixed Slider-track width (ADR-0020).
     <Stack>
-      <SectionCard>
-        <StorySection title="Styles">
-          {/* Indeterminate circular spinner — the primary "something is happening"
-              affordance. Mirrors the iOS sim indeterminate cell: first a bare
-              spinner (no label), then a spinner + "Loading" label inline beside
-              it. The sim section 1 shows two spinner instances — one bare and
-              one with a label. */}
-          <Stack gap="var(--lq-space-8)">
-            <ProgressIndicator aria-label="Spinner" />
-            <ProgressIndicator aria-label="Loading" label="Loading" />
-          </Stack>
-        </StorySection>
-      </SectionCard>
+      <StorySection title="Styles">
+        {/* Indeterminate circular spinner — bare, then with a label. The labelled
+            form renders "Loading" BELOW the spinner (the component's own <Text>,
+            default font size), matching SwiftUI ProgressView("Loading") and the
+            iOS sim Indeterminate section. */}
+        <ProgressIndicator aria-label="Spinner" />
+        <ProgressIndicator aria-label="Loading" label="Loading" />
+      </StorySection>
 
-      <SectionCard>
-        <StorySection title="States & Content">
-          {/* Determinate linear bar — value at 0 / 25 / 50 / 75 / 100%.
-              Mirrors the iOS sim determinate cell: Caption label appears ABOVE
-              the bar so each row reads label-then-bar (matching the iOS layout
-              in refs/sim/progress-indicator/light/overview--top.png). */}
-          <Stack gap="var(--lq-space-12)">
-            <Stack gap="var(--lq-space-4)">
-              <Caption>0%</Caption>
-              <ProgressIndicator aria-label="0%" value={0} />
-            </Stack>
-            <Stack gap="var(--lq-space-4)">
-              <Caption>25%</Caption>
-              <ProgressIndicator aria-label="25%" value={0.25} />
-            </Stack>
-            <Stack gap="var(--lq-space-4)">
-              <Caption>50%</Caption>
-              <ProgressIndicator aria-label="50%" value={0.5} />
-            </Stack>
-            <Stack gap="var(--lq-space-4)">
-              <Caption>75%</Caption>
-              <ProgressIndicator aria-label="75%" value={0.75} />
-            </Stack>
-            <Stack gap="var(--lq-space-4)">
-              <Caption>100%</Caption>
-              <ProgressIndicator aria-label="100%" value={1} />
-            </Stack>
-          </Stack>
-        </StorySection>
-      </SectionCard>
+      <StorySection title="States & Content">
+        {/* Determinate linear bars — 0 / 25 / 50 / 75 / 100%. Each bar reuses the
+            shared Slider track (rail + fill, no thumb) at the same fixed width;
+            the percentage is the component's own label (<Text>, default font size)
+            sitting ABOVE the bar. Listed directly in the StorySection like the
+            Slider page lists its sliders. */}
+        <ProgressIndicator aria-label="0%" value={0} label="0%" />
+        <ProgressIndicator aria-label="25%" value={0.25} label="25%" />
+        <ProgressIndicator aria-label="50%" value={0.5} label="50%" />
+        <ProgressIndicator aria-label="75%" value={0.75} label="75%" />
+        <ProgressIndicator aria-label="100%" value={1} label="100%" />
+      </StorySection>
 
-      <SectionCard>
-        <StorySection title="Sizes">
-          {/* Circular spinner size sweep — small / regular / large.
-              Rendered in a vertical Stack with a label to the LEFT of each
-              spinner, matching the iOS sim sizes-circular layout:
-              refs/sim/progress-indicator/light/sizes-circular--small-regular-large.png
-              shows a vertical list with size labels left-aligned beside each
-              spinner (not a horizontal row of stacked items). */}
-          <Stack gap="var(--lq-space-12)">
-            <Row gap="var(--lq-space-12)">
-              <Caption>Small</Caption>
-              <ProgressIndicator aria-label="Small spinner" size="small" />
-            </Row>
-            <Row gap="var(--lq-space-12)">
-              <Caption>Regular</Caption>
-              <ProgressIndicator aria-label="Regular spinner" size="regular" />
-            </Row>
-            <Row gap="var(--lq-space-12)">
-              <Caption>Large</Caption>
-              <ProgressIndicator aria-label="Large spinner" size="large" />
-            </Row>
-          </Stack>
-        </StorySection>
-      </SectionCard>
+      <StorySection title="Sizes">
+        {/* Circular spinner size sweep — small / regular / large. The size axis
+            applies to the circular variant only (the linear bar is fixed). */}
+        <Stack gap="var(--lq-space-12)">
+          <Caption>small</Caption>
+          <ProgressIndicator aria-label="Small spinner" size="small" />
+          <Caption>regular</Caption>
+          <ProgressIndicator aria-label="Regular spinner" size="regular" />
+          <Caption>large</Caption>
+          <ProgressIndicator aria-label="Large spinner" size="large" />
+        </Stack>
+      </StorySection>
 
-      <SectionCard>
-        <StorySection title="Tint palette">
-          {/* 13-tint sweep at 60% — confirms the LiquidColor axis works across
-              the full system-colour vocabulary. Mirrors the iOS TintSweep
-              (minWidth:140 per bar). 2-column grid so each linear bar is
-              full-width within its cell — matches the demo TintSweep layout. */}
-          <Grid cols={2} gap="var(--lq-space-8)" colSize="1fr">
-            {LIQUID_COLORS.map((tint) => (
-              <ProgressIndicator key={tint} aria-label={`${tint} 60%`} value={0.6} tint={tint} />
-            ))}
-          </Grid>
-        </StorySection>
-      </SectionCard>
+      <StorySection title="Tint palette">
+        {/* 13-tint sweep at 60% — same 2-column 1fr grid the Slider tint palette
+            uses, so each linear bar reads at the shared track width. */}
+        <Grid cols={2} gap="var(--lq-space-8)" colSize="1fr">
+          {LIQUID_COLORS.map((tint) => (
+            <ProgressIndicator key={tint} aria-label={`${tint} 60%`} value={0.6} tint={tint} />
+          ))}
+        </Grid>
+      </StorySection>
     </Stack>
   ),
 }

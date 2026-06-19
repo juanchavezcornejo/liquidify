@@ -1246,19 +1246,31 @@
 /* and component-specific transitions; only the structural pill geometry is   */
 /* expressed here so there is one canonical source of truth for the bar shape. */
 
-/* Shared pill-track groove: the neutral (inactive) track background shared
-   between slider rail and progress track. Both are pill-radius bars sitting
-   centred in their hit-target container. */
-.lq-slider-rail,
-.lq-progress-track {
-  border-radius: var(--lq-radius-pill);
+/* Shared <Track> primitive (src/track.tsx): the pill rail both Slider and
+   ProgressIndicator render — a neutral groove (.lq-track-rail) with a tinted
+   active fill (.lq-track-fill), optionally wrapping a <Thumb> (Slider only).
+   Geometry/colour stay HOST-owned (.lq-slider-* / .lq-progress-*); this block
+   holds only the shared geometry tokens and the one truly-shared rule — the pill
+   border-radius — so there is one canonical source of truth for the bar shape. */
+.lq-track {
+  /* Shared rail geometry. The Slider bar IS the reference look: these mirror
+     --lq-slider-track-w / --lq-slider-rail-h so ProgressIndicator's linear bar
+     matches the Slider rail exactly (same width + thickness), minus the thumb. */
+  --lq-track-w: calc(var(--lq-space-64) * 3 + var(--lq-space-24));
+  --lq-track-rail-h: calc(var(--lq-space-4) + var(--lq-space-2));
+  /* Neutral groove fill — system-gray-3 per scheme (the Slider rail colour). */
+  --lq-track-inactive-bg: light-dark(
+    var(--lq-color-system-gray-3-default-light, var(--lq-color-separator)),
+    var(--lq-color-system-gray-3-default-dark, var(--lq-color-separator))
+  );
 }
 
-/* Shared pill-fill: the tinted active-fill bar inside the groove, shared
-   between slider fill and progress fill. Both are pill-radius bars anchored
-   at the inline-start of the groove. */
-.lq-slider-fill,
-.lq-progress-fill {
+/* The groove and the fill are both pill-radius bars; the host classes own their
+   width / height / colour. (Slider's .lq-slider-rail/.lq-slider-fill and
+   ProgressIndicator's .lq-progress-rail/.lq-progress-fill all carry these base
+   classes, so the pill radius lives in exactly one place.) */
+.lq-track-rail,
+.lq-track-fill {
   border-radius: var(--lq-radius-pill);
 }
 
@@ -3088,16 +3100,9 @@
   --lq-progress-spinner-d-regular: calc(var(--lq-space-20) + var(--lq-space-4));
   --lq-progress-spinner-d-large: calc(var(--lq-space-32) + var(--lq-space-8));
 
-  /* Linear bar track height — named alias for the geometry token so callsites
-     can override via a single custom property (ADR-0026 pattern).
-     --lq-space-4 (4px) matches the iOS HIG thin pill track proportions. */
-  --lq-progress-track-height: var(--lq-space-4);
-  /* Linear bar height (fixed, single value). */
-  --lq-progress-bar-h: var(--lq-progress-track-height);
-
-  /* Linear bar track max-width — used as max-width on the track so bars
-     stretch to their container but are capped for the circular layout. */
-  --lq-progress-bar-w: calc(var(--lq-space-64) * 2 + var(--lq-space-32));
+  /* Linear bar geometry comes from the shared <Track> tokens (--lq-track-w /
+     --lq-track-rail-h on .lq-track), so the bar matches the Slider rail exactly
+     (same width + thickness) — minus the thumb. No component-local bar tokens. */
 
   /* Spinner animation period (component-local; not a design token). */
   --lq-progress-spinner-period: 1s;
@@ -3115,7 +3120,12 @@
   /* Fill width (set by JS via setProperty on the root element). */
   --lq-progress-fill-w: 0%;
 
+  /* Vertical stack — the spinner/bar and its optional label share one column.
+     Circular: align-items center so the label is centred BELOW the spinner.
+     Linear: [data-variant="linear"] overrides to flex-start so the label sits
+     left-aligned ABOVE the bar (SwiftUI ProgressView label placement). */
   display: inline-flex;
+  flex-direction: column;
   align-items: center;
   /* Symmetric padding — both axes use the same space-8 token (ADR-0026). */
   gap: var(--lq-space-8);
@@ -3159,33 +3169,27 @@
 
 /* --- Linear bar (linear variant) --- */
 
-/* border-radius is declared in the shared .lq-slider-rail/.lq-progress-track
-   group near the Slider section and does not need repeating here. */
+/* The bar IS the shared <Track> (src/track.tsx) — the Slider rail minus the
+   thumb. The wrapper (.lq-track .lq-progress-track) is the positioning context
+   at the Slider's fixed width + rail thickness (the shared --lq-track-* tokens);
+   the groove (.lq-progress-rail) and fill (.lq-progress-fill) are absolute pill
+   bars (pill radius from the shared .lq-track-rail/.lq-track-fill). */
 .lq-progress-track {
-  display: block;
-  /* flex: 1 so the track grows to fill the .lq-progress flex container when
-     data-variant="linear"; the root is widened by [data-variant="linear"] below. */
-  flex: 1;
   position: relative;
-  /* width: 100% lets the track stretch to the available container width.
-     max-width caps it at the spec geometry so the circular layout stays compact.
-     Together these reproduce the iOS reference where bars span the full card. */
-  width: 100%;
-  max-width: var(--lq-progress-bar-w);
-  height: var(--lq-progress-bar-h, var(--lq-space-4));
-  overflow: hidden;
-  /* light-dark() resolves via the color-scheme: light dark seed on :root in
-     glass.css (ADR-0011). Dark-mode: --lq-color-separator is a dark overlay that
-     reads nearly invisible on dark glass; mix glass-tint-light at 20% alpha to
-     produce a faint light groove that reads against the dark card. */
-  background-color: light-dark(
-    var(--lq-color-separator),
-    color-mix(in srgb, var(--lq-color-glass-tint-light) 20%, transparent)
-  );
+  flex: none;
+  width: var(--lq-track-w);
+  height: var(--lq-track-rail-h);
 }
 
-/* border-radius is declared in the shared .lq-slider-fill/.lq-progress-fill
-   group near the Slider section and does not need repeating here. */
+/* Neutral maximum-track groove — system-gray-3 per scheme via the shared
+   --lq-track-inactive-bg token (the same grey rail the Slider draws). */
+.lq-progress-rail {
+  position: absolute;
+  inset: 0;
+  background-color: var(--lq-track-inactive-bg, var(--lq-color-separator));
+}
+
+/* Accent fill — width is the JS-set --lq-progress-fill-w (0%…100%). */
 .lq-progress-fill {
   position: absolute;
   inset-block: 0;
@@ -3193,9 +3197,7 @@
   width: var(--lq-progress-fill-w, 0%);
   /*
    * --lq-progress-fill-min-width: zero so value=0 renders only the faint
-   * neutral track with no fill stub. The previous bar-height fallback produced
-   * a small coloured dot at the leading edge on zero-value bars (sim shows a
-   * clean empty groove at value=0 — no colour stub).
+   * neutral groove with no fill stub (sim shows a clean empty groove at value=0).
    */
   min-width: var(--lq-progress-fill-min-width, 0px);
   /* Default fill: system blue (Apple HIG linear bar default). Overridden by
@@ -3207,15 +3209,15 @@
   transition: width var(--lq-duration-standard) var(--lq-easing-standard);
 }
 
-/* Label (optional visible caption beside the spinner/bar).
-   --lq-progress-label-gap: the spacing between the bar/spinner and the label,
-   defaults to the component gap (--lq-space-8) so the label rides inline-end
-   of the track in both circular and linear variants. flex: none prevents the
-   label from being squashed when the track fills remaining flex space. */
+/* Label (optional visible text — the in-component <Text> equivalent). Default
+   body font size (SwiftUI Text default), secondary label colour. Sits BELOW the
+   spinner (circular) or ABOVE the bar (linear) via the flex-column DOM order.
+   flex: none so the label keeps its intrinsic height in the column. */
 .lq-progress-label {
   flex: none;
   color: light-dark(var(--lq-color-label-secondary-light), var(--lq-color-label-secondary-dark));
-  font-size: var(--lq-font-size-caption1);
+  font-size: var(--lq-font-size-body);
+  line-height: var(--lq-line-height-body);
   white-space: nowrap;
 }
 
@@ -3234,23 +3236,20 @@
   --lq-progress-spinner-d: var(--lq-progress-spinner-d-large);
 }
 
-/* Linear variant — the root and track both stretch to fill the available
-   container width (flex/block parent) so bars span full card width like the
-   iOS reference. --lq-progress-track-w defaults to 100% so the track fills
-   its parent; the max-width cap is removed for the linear variant so wider
-   parent containers are not clipped to the compact circular-layout geometry. */
+/* Linear variant — left-align the column so the label sits above the bar's
+   leading edge. The bar is the shared <Track> at its fixed width (--lq-track-w),
+   so it does NOT stretch to the container (it matches the Slider rail, which the
+   stories list at the same fixed width). */
 .lq-progress[data-variant="linear"] {
-  display: flex;
-  width: var(--lq-progress-track-w, 100%);
-  align-items: center;
+  align-items: flex-start;
 }
 
-.lq-progress[data-variant="linear"] .lq-progress-track {
-  /* Remove the compact max-width cap for the linear bar — let it fill the
-     available parent width (the cap was sized for the circular inline layout,
-     not the full-width bar the iOS reference shows). */
-  max-width: none;
-  width: 100%;
+/* Linear bar label — the primary label colour (black in light, white in dark via
+   the light-dark() pair) so the value text reads at full contrast above the bar,
+   matching the determinate sim. (The circular spinner label stays secondary-grey,
+   per the Indeterminate sim "Loading" caption.) */
+.lq-progress[data-variant="linear"] .lq-progress-label {
+  color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
 }
 
 /* Tint axis — recolour the fill and the spinner spokes.

@@ -37,6 +37,7 @@ import { type AriaAttributes, type ReactElement, type ReactNode, useEffect, useR
 import type { LiquidColor, SizedControlProps } from "../../liquid-component-props"
 import type { Size } from "../../sizing"
 import "../../styles.css"
+import { Track } from "../../track"
 
 export type { LiquidColor } from "../../liquid-component-props"
 export type { Size } from "../../sizing"
@@ -236,12 +237,21 @@ export const ProgressIndicator = ({
             )
           })}
         </svg>
-      ) : (
-        <span aria-hidden="true" className="lq-progress-track">
-          <span aria-hidden="true" className="lq-progress-fill" />
-        </span>
-      )}
+      ) : null}
+      {/* One label render, ordered by the flex-column DOM sequence:
+          - circular: the spinner is rendered FIRST, so the label lands BELOW it
+            (SwiftUI `ProgressView("Loading")` — label under the spinner).
+          - linear: the label is rendered BEFORE the Track, so it lands ABOVE the
+            bar (SwiftUI `ProgressView(value:) { Text("…%") }` — label over the bar).
+          The shared <Text>-equivalent uses the default body font size (styles.css). */}
       {label !== undefined ? <span className="lq-progress-label">{label}</span> : null}
+      {resolvedVariant === "linear" ? (
+        /* The bar reuses the shared <Track> (the Slider rail minus the thumb):
+           a pill groove + a tinted fill whose width reads --lq-progress-fill-w
+           (set on the root by the useEffect above). No knob — the bar is a
+           status display, not an input. */
+        <Track className="lq-progress-track" railClassName="lq-progress-rail" fillClassName="lq-progress-fill" />
+      ) : null}
     </div>
   )
 }
