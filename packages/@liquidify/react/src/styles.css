@@ -519,17 +519,20 @@
   /*
    * Opacity applied to the whole track + thumb in the disabled state. Defined
    * as a component token so consumers can override it without touching the rule
-   * (e.g. high-contrast themes). 0.4 matches the iOS dimming level.
+   * (e.g. high-contrast themes). 0.28 matches the iOS sim light disabled
+   * dimming level (~0.25–0.30 in refs/sim/toggle/light/switch-states--default.png).
    */
-  --lq-toggle-disabled-opacity: 0.4;
+  --lq-toggle-disabled-opacity: 0.28;
   /*
    * Disabled ON track desaturation — a lower opacity + saturation reduction so
    * the green on-track fill reads as visibly muted in the disabled-on state,
    * matching the iOS sim (disabled-on = muted green, not solid green at full
    * opacity). These tokens override the base disabled-opacity on the ON track only.
    * disabled-saturate is a unitless CSS multiplier (0..1) for filter: saturate().
+   * Dark disabled-off needs a stronger opacity clamp (~0.20) — overridden in the
+   * @media (prefers-color-scheme: dark) block below.
    */
-  --lq-toggle-track-on-disabled-opacity: 0.5;
+  --lq-toggle-track-on-disabled-opacity: 0.28;
   --lq-toggle-disabled-saturate: 0.55;
   /*
    * Thumb lift shadow — the soft neutral drop shadow below the disc that gives
@@ -550,12 +553,13 @@
   --lq-material-thumb-specular: var(--lq-shadow-glass-edge);
   --lq-material-thumb-shadow: var(--lq-shadow-ambient-1);
   /*
-   * Track width: iOS 26 standard switch is ≈51×31pt; at @3× Retina the pill
-   * appears notably wider than 52pt when set next to other controls. Widen to
-   * --lq-space-56 (56pt) to match the sim switch-states--default.png proportion
-   * (~1.75:1 w:h) and give the thumb genuine travel room without crowding the rims.
+   * Track width: iOS 26 standard switch is ≈51×31pt; the sim at @3× Retina
+   * shows the track as notably elongated. The render was slightly narrower/squatter
+   * than the reference; widening to 60pt (calc space-56 + space-4) better matches
+   * the ~1.875:1 w:h proportion visible in
+   * refs/sim/toggle/light/switch-states--default.png at web pixel density.
    */
-  --lq-toggle-track-w: var(--lq-space-56);
+  --lq-toggle-track-w: calc(var(--lq-space-56) + var(--lq-space-4));
   --lq-toggle-track-h: calc(var(--lq-space-28) + var(--lq-space-4));
   --lq-toggle-thumb-h: calc(var(--lq-toggle-track-h, var(--lq-space-32)) - 2 * var(--lq-toggle-pad, var(--lq-space-2)));
   --lq-toggle-thumb-w: var(--lq-thumb-rest-w);
@@ -580,13 +584,14 @@
   cursor: pointer;
   touch-action: none;
   /* Off-track: the iOS switch off fill — a near-opaque neutral grey pill (the
-     reference reads ≈#E6E6E6 light / #5C5C5E dark). System-gray siblings hit
-     light; dark uses gray-2 (≈#636366) which is noticeably visible as a
-     dark-grey capsule against the dark background, matching the iOS off-state
-     in refs/sim/toggle/dark/switch-states--default.png. */
+     reference reads ≈#E6E6E6 light / near-black dark). Light uses gray-5
+     (≈#E5E5EA); dark uses gray-5-dark (≈#2C2C2E — near-black) so the off-state
+     track recedes into the dark background, matching the iOS sim reference at
+     refs/sim/toggle/dark/switch-states--default.png where the off track is
+     almost invisible against the dark surface. */
   background-color: light-dark(
     var(--lq-color-system-gray-5-default-light, var(--lq-color-action-secondary)),
-    var(--lq-color-system-gray-2-default-dark, var(--lq-color-action-secondary))
+    var(--lq-color-system-gray-5-default-dark, var(--lq-color-action-secondary))
   );
   transition: background-color var(--lq-duration-standard) var(--lq-easing-standard);
 }
@@ -596,11 +601,17 @@
    track rim like the slider), travelling off→on as a compositor transform
    driven by the engine's --lq-lens-x. Width and height interpolate on separate
    axes so the rest 34×24 pill blooms into the 48×40 magnifier; --lq-radius-pill
-   keeps the ends perfect semicircles at every scale. */
+   keeps the ends perfect semicircles at every scale.
+   The drop-shadow on the thumb element (not the coat) ensures the soft 3D lift
+   shadow persists at all states — including mid-flip when the coat opacity fades.
+   The --lq-toggle-thumb-shadow token defaults to --lq-shadow-ambient-1 (a small,
+   tight shadow matching the subtle depth under the white thumb disc in the iOS sim
+   at refs/sim/toggle/light/switch-states--default.png). */
 .lq-toggle-thumb {
   position: absolute;
   top: 50%;
   left: 0;
+  box-shadow: var(--lq-toggle-thumb-shadow, var(--lq-shadow-ambient-1));
   width: calc(
     var(--lq-toggle-thumb-w, var(--lq-space-32)) +
     (var(--lq-toggle-lens-w, var(--lq-space-48)) - var(--lq-toggle-thumb-w, var(--lq-space-32))) *
@@ -854,11 +865,18 @@
   --lq-toggle-button-pad-inline: var(--lq-space-16);
   /*
    * OFF capsule outline border width — the tint-coloured stroke that outlines
-   * the inactive glass capsule (sim: a visible accent-coloured outline ring on
-   * the off pill, similar to a "bordered" button style). Token-driven so
-   * high-contrast themes can widen it.
+   * the inactive glass capsule. Token-driven so high-contrast themes can widen it.
    */
   --lq-toggle-btn-off-border-width: var(--lq-space-2);
+  /*
+   * Inactive capsule stroke opacity — hairline border on the off-state pill.
+   * The iOS sim shows a barely-visible (~0.15 alpha) outline ring on the inactive
+   * button-style capsule in light mode (refs/sim/toggle/light/button-style--default.png).
+   * Dark mode disabled also needs to recede (refs/sim/toggle/dark/button-style--default.png).
+   * Applied via color-mix() so the outline-color carries the correct alpha without
+   * a raw rgba() value.
+   */
+  --lq-toggle-btn-inactive-border-opacity: 15%;
   width: auto;
   height: var(--lq-space-32);
   padding-inline: var(--lq-toggle-button-pad-inline);
@@ -868,11 +886,13 @@
   /* Specular rim so the off-state frosted pill reads as a glass capsule (like
      the bordered button), matching the iOS button-style--default.png off state. */
   box-shadow: var(--lq-shadow-glass-edge), var(--lq-shadow-inset-rim);
-  /* Tint-coloured outline stroke on the inactive capsule — the sim shows a
-     visible accent-coloured outline border on the off pill (similar to the iOS
-     "bordered" style). outline renders outside the layout box so it does not
-     affect flex sizing. */
-  outline: var(--lq-toggle-btn-off-border-width, var(--lq-space-2)) solid var(--lq-color-accent);
+  /* Hairline outline stroke on the inactive capsule — barely-visible (~0.15 alpha)
+     accent outline matching the iOS sim where the off-state border is a near-
+     invisible hairline. color-mix() blends the accent with transparent at the
+     inactive-border-opacity percentage. outline renders outside the layout box
+     so it does not affect flex sizing. */
+  outline: var(--lq-toggle-btn-off-border-width, var(--lq-space-2)) solid
+    color-mix(in srgb, var(--lq-color-accent) var(--lq-toggle-btn-inactive-border-opacity, 15%), transparent);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -924,6 +944,35 @@
   z-index: 1;
   pointer-events: none;
   user-select: none;
+}
+
+/*
+ * Dark-mode button-variant inactive capsule — recede into the dark background.
+ * The iOS sim (refs/sim/toggle/dark/button-style--default.png) shows inactive
+ * button capsules nearly invisible — a very-low-alpha fill and near-invisible
+ * outline so inactive/disabled capsules don't compete with the selected one.
+ * --lq-color-fill-quaternary isn't in the token set; use glass-fill-0 which at
+ * `clear` material = rgba(255,255,255,0.04) in dark — effectively transparent.
+ * The inactive border-opacity token is already set to 15% and color-mix handles
+ * the alpha; no override needed for the border. Disabled capsule also gets the
+ * component-level disabled-opacity via :disabled above — no extra rule needed.
+ */
+@media (prefers-color-scheme: dark) {
+  .lq-toggle[data-variant="button"]:not([data-state="on"]) {
+    /* Near-transparent fill so inactive dark capsules recede into the background,
+       matching the iOS sim where off-state button-style toggles are barely visible. */
+    background-color: var(--lq-glass-fill-0);
+  }
+
+  /*
+   * Dark disabled-off: stronger opacity clamp (~0.20) so a disabled-off switch
+   * track nearly disappears against the near-black background, matching the iOS sim
+   * refs/sim/toggle/dark/switch-states--default.png where "Disabled off" is almost
+   * invisible.
+   */
+  .lq-toggle:disabled {
+    opacity: 0.2;
+  }
 }
 
 /*
