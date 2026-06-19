@@ -1304,27 +1304,24 @@
    * `var(--lq-slider-*, <token>)` fallbacks are static-analysis safety nets the
    * token checker reads — they never resolve at runtime.
    *
-   * Thumb geometry: a clear VERTICAL PILL (20×36pt rest, 1.8:1 h:w) — distinctly
-   * taller than wide so it reads unambiguously as a pill/capsule, not a circle.
-   * thumb-w = 20pt (space-16 + space-4), pad = 4pt (space-4), so
-   * thumb-h = 44 − 8 = 36pt.  h:w = 1.8:1, a pronounced vertical pill matching
-   * the iOS sim (refs/sim/slider/light/variants--default-top.png).
-   * The lens magnifier (--lq-thumb-lens-w/h, shared with Toggle) gives the same
-   * bloom-to-magnifier feel at full press. The track is a ~220pt rail at the
-   * 44pt hit height; --lq-slider-rail-h is the rail/fill thickness.
+   * Thumb geometry: the SHARED horizontal pill — identical to Toggle's knob
+   * (LQ-711, the shared <Thumb> primitive). Rest 44×28pt (w>h, a horizontal
+   * capsule like the switch), pad = 8pt so thumb-h = 44 − 2·8 = 28pt (the
+   * padding_symmetry contract holds: top/bottom gap = pad). The press magnifier
+   * grows to 56×40pt, matching Toggle's bloom exactly so the two controls' knobs
+   * are pixel-identical at rest and at full lens. The track is a ~220pt rail at
+   * the 44pt hit height; --lq-slider-rail-h is the rail/fill thickness.
    */
   --lq-slider-track-w: calc(var(--lq-space-64) * 3 + var(--lq-space-24));
   --lq-slider-track-h: var(--lq-hit-target-touch);
   --lq-slider-rail-h: calc(var(--lq-space-4) + var(--lq-space-2));
   /*
-   * Thumb width: a narrow vertical pill (20pt = space-16 + space-4) that, combined
-   * with the derived height (track-h − 2·pad = 36pt), gives a pronounced h:w ratio
-   * of 1.8:1 — unmistakably a vertical pill, matching the iOS sim shape where the
-   * thumb reads as an upright capsule, not a circle. The previous 32pt was too wide
-   * and made the shape nearly circular (1.125:1); this narrower width restores the
-   * clear pill silhouette visible in the reference images.
+   * Thumb width: the SHARED horizontal pill width (44pt = space-40 + space-4),
+   * identical to Toggle's --lq-toggle-thumb-w. Combined with the derived height
+   * (track-h − 2·pad = 28pt) this is a 1.57:1 w:h horizontal capsule — the same
+   * silhouette as the switch knob, per the shared <Thumb> primitive (LQ-711).
    */
-  --lq-slider-thumb-w: calc(var(--lq-space-16) + var(--lq-space-4));
+  --lq-slider-thumb-w: calc(var(--lq-space-40) + var(--lq-space-4));
   /*
    * Pad — ONE token for the VERTICAL (top/bottom) inset only, consistent with the
    * --lq-<comp>-pad convention. It is the gap between the resting thumb and the
@@ -1332,15 +1329,18 @@
    *   • vertical:   thumb-h = track-h − 2·pad  ⇒  top/bottom gap = pad
    * The horizontal clamp-rest below uses thumb-w/2 only (no pad) so the thumb's
    * leading/trailing edge reaches exactly 0% and 100% of the track at the extremes
-   * (§7 reach-both-ends). 4px (space-4) keeps the thumb snug inside the hit-target.
+   * (§7 reach-both-ends). 8px (space-8) centres the 28pt knob in the 44pt hit
+   * target (gap = pad = 8pt top/bottom) and derives thumb-h = 28pt to match Toggle.
    */
-  --lq-slider-pad: var(--lq-space-2);
+  --lq-slider-pad: var(--lq-space-8);
   --lq-slider-thumb-h: calc(
     var(--lq-slider-track-h, var(--lq-hit-target-touch)) -
     2 *
     var(--lq-slider-pad, var(--lq-space-4))
   );
-  --lq-slider-lens-w: var(--lq-thumb-lens-w);
+  /* Magnifier box — matches Toggle's --lq-toggle-lens-w/h (56×40) so the pressed
+     bloom is identical between the two controls' shared <Thumb>. */
+  --lq-slider-lens-w: var(--lq-space-56);
   --lq-slider-lens-h: var(--lq-thumb-lens-h);
   /* Inactive track fill — visible grey groove in both light and dark schemes.
      Light: system-gray-3-light (#c7c7cc) gives a clearly readable rail capsule
@@ -1443,9 +1443,15 @@
   left: 0;
   width: var(--lq-lens-x, 0px);
   height: var(--lq-slider-rail-h, var(--lq-space-4));
-  background-color: light-dark(
-    var(--lq-color-system-blue-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-blue-default-dark, var(--lq-color-accent))
+  /* The accent fill colour is the per-tint --lq-slider-ring token (set on the
+     root by [data-tint] below), so the fill AND the :focus-visible ring share
+     ONE tint source. Fallback keeps blue (the default tint) if none is set. */
+  background-color: var(
+    --lq-slider-ring,
+    light-dark(
+      var(--lq-color-system-blue-default-light, var(--lq-color-accent)),
+      var(--lq-color-system-blue-default-dark, var(--lq-color-accent))
+    )
   );
   transform: translateY(-50%);
   pointer-events: none;
@@ -1473,10 +1479,10 @@
     var(--lq-lens-x, 0px),
     calc(100cqw - var(--lq-slider-clamp-rest, var(--lq-space-8)))
   );
-  /* Narrow vertical pill (20pt) expanding to the lens width; height: taller capsule
-     (36pt) expanding to lens height — both axes controlled by --lq-lens-progress so
-     the pill blooms into the magnifier mid-press. Fallbacks are static-analysis nets
-     matching the declared token values above. */
+  /* Horizontal pill (44×28pt rest, identical to Toggle) expanding per-axis to the
+     56×40pt magnifier — both axes controlled by --lq-lens-progress so the pill
+     blooms into the magnifier mid-press, the same bloom as the switch. Fallbacks
+     are static-analysis nets matching the declared token values above. */
   width: calc(
     var(--lq-slider-thumb-w, var(--lq-space-16)) +
     (var(--lq-slider-lens-w, var(--lq-space-48)) - var(--lq-slider-thumb-w, var(--lq-space-16))) *
@@ -1546,22 +1552,21 @@
 /* --- specificity (0,1,1): state pseudo-classes --- */
 
 /*
- * Keyboard focus ring — WCAG 2.2 SC 2.4.13, the shared two-stop stack: a 2px
- * halo of the page surface immediately around the control, then a 2px accent
- * ring outside it. The accent ring follows the tint axis (see [data-tint]).
+ * Keyboard focus ring — WCAG 2.2 SC 2.4.13. Matches Button / Toggle: a 2px
+ * solid outline at a 2px offset (the offset reads as the page-surface gap, so
+ * the ring sits just outside the control). The ring colour follows the tint
+ * axis via --lq-slider-ring (set per [data-tint] below); the default (blue) and
+ * `gray` fall back to --lq-color-accent.
  */
 .lq-slider:focus-visible {
-  outline: none;
-  box-shadow:
-    0 0 0 var(--lq-space-2) var(--lq-color-bg-primary),
-    0 0 0 var(--lq-space-4) var(--lq-color-accent);
+  outline: var(--lq-space-2) solid var(--lq-slider-ring, var(--lq-color-accent));
+  outline-offset: var(--lq-space-2);
 }
 
 /* --- specificity (0,2,0): attribute selectors --- */
 
-/* Disabled: dim the fill and grey the thumb (like Toggle); suppress all
-   interaction. The value is still legible by thumb position + fill width
-   (ADR-0019). */
+/* Disabled: dim the fill and the thumb; suppress all interaction. The value is
+   still legible by thumb position + fill width (ADR-0019). */
 .lq-slider[data-disabled] {
   pointer-events: none;
 }
@@ -1570,98 +1575,103 @@
   opacity: 0.4;
 }
 
-.lq-slider[data-disabled] .lq-slider-coat {
-  /* Disabled knob is a solid muted grey in both schemes (reference ≈#ECECEC
-     light / #939393 dark) — the system-gray pair, not an alpha-on-black fill
-     that would vanish on a dark surface. Opacity is reduced to further dim the
-     disabled state and distinguish it from the enabled bright-white thumb. */
-  background-color: light-dark(
-    var(--lq-color-system-gray-5-default-light, var(--lq-color-separator)),
-    var(--lq-color-system-gray-2-default-dark, var(--lq-color-action-secondary))
-  );
+/* Disabled knob stays a SOLID WHITE disc — NOT glassy. The coat keeps its
+   enabled opaque white / luminous-white fill (so it fully covers the clear glass
+   thumb, hiding the refraction), and the disabled dimming is a single opacity
+   filter on the whole thumb. Result: a muted white pill, not a translucent grey
+   one that lets the glass show through. */
+.lq-slider[data-disabled] .lq-slider-thumb {
   opacity: 0.6;
 }
 
-/* Tint axis — recolour the accent fill AND the focus ring across the
-   system-colour palette (reused from Toggle's [data-tint]). Each maps to the
-   system-<tint>-default pair. `gray` has no system-colour fill token: it keeps
-   the universal --lq-color-accent (the one tint that is intentionally flat). */
-.lq-slider[data-tint="gray"] .lq-slider-fill {
-  background-color: var(--lq-color-accent);
+/* Tint axis — set the per-tint accent token --lq-slider-ring on the root. The
+   accent fill background AND the :focus-visible ring both read it, so they share
+   ONE tint source (the Button / Toggle --lq-<comp>-ring pattern). Each maps to
+   the system-<tint>-default pair; `gray` keeps the universal --lq-color-accent
+   (the one tint that is intentionally flat). */
+.lq-slider[data-tint="gray"] {
+  --lq-slider-ring: var(--lq-color-accent);
 }
 
-.lq-slider[data-tint="blue"] .lq-slider-fill {
-  background-color: light-dark(
+.lq-slider[data-tint="blue"] {
+  --lq-slider-ring: light-dark(
     var(--lq-color-system-blue-default-light, var(--lq-color-accent)),
     var(--lq-color-system-blue-default-dark, var(--lq-color-accent))
   );
 }
 
-.lq-slider[data-tint="brown"] .lq-slider-fill {
-  background-color: light-dark(
+.lq-slider[data-tint="brown"] {
+  --lq-slider-ring: light-dark(
     var(--lq-color-system-brown-default-light, var(--lq-color-accent)),
     var(--lq-color-system-brown-default-dark, var(--lq-color-accent))
   );
 }
 
-.lq-slider[data-tint="green"] .lq-slider-fill {
-  background-color: light-dark(
+.lq-slider[data-tint="cyan"] {
+  --lq-slider-ring: light-dark(
+    var(--lq-color-system-cyan-default-light, var(--lq-color-accent)),
+    var(--lq-color-system-cyan-default-dark, var(--lq-color-accent))
+  );
+}
+
+.lq-slider[data-tint="green"] {
+  --lq-slider-ring: light-dark(
     var(--lq-color-system-green-default-light, var(--lq-color-accent)),
     var(--lq-color-system-green-default-dark, var(--lq-color-accent))
   );
 }
 
-.lq-slider[data-tint="indigo"] .lq-slider-fill {
-  background-color: light-dark(
+.lq-slider[data-tint="indigo"] {
+  --lq-slider-ring: light-dark(
     var(--lq-color-system-indigo-default-light, var(--lq-color-accent)),
     var(--lq-color-system-indigo-default-dark, var(--lq-color-accent))
   );
 }
 
-.lq-slider[data-tint="mint"] .lq-slider-fill {
-  background-color: light-dark(
+.lq-slider[data-tint="mint"] {
+  --lq-slider-ring: light-dark(
     var(--lq-color-system-mint-default-light, var(--lq-color-accent)),
     var(--lq-color-system-mint-default-dark, var(--lq-color-accent))
   );
 }
 
-.lq-slider[data-tint="orange"] .lq-slider-fill {
-  background-color: light-dark(
+.lq-slider[data-tint="orange"] {
+  --lq-slider-ring: light-dark(
     var(--lq-color-system-orange-default-light, var(--lq-color-accent)),
     var(--lq-color-system-orange-default-dark, var(--lq-color-accent))
   );
 }
 
-.lq-slider[data-tint="pink"] .lq-slider-fill {
-  background-color: light-dark(
+.lq-slider[data-tint="pink"] {
+  --lq-slider-ring: light-dark(
     var(--lq-color-system-pink-default-light, var(--lq-color-accent)),
     var(--lq-color-system-pink-default-dark, var(--lq-color-accent))
   );
 }
 
-.lq-slider[data-tint="purple"] .lq-slider-fill {
-  background-color: light-dark(
+.lq-slider[data-tint="purple"] {
+  --lq-slider-ring: light-dark(
     var(--lq-color-system-purple-default-light, var(--lq-color-accent)),
     var(--lq-color-system-purple-default-dark, var(--lq-color-accent))
   );
 }
 
-.lq-slider[data-tint="red"] .lq-slider-fill {
-  background-color: light-dark(
+.lq-slider[data-tint="red"] {
+  --lq-slider-ring: light-dark(
     var(--lq-color-system-red-default-light, var(--lq-color-accent)),
     var(--lq-color-system-red-default-dark, var(--lq-color-accent))
   );
 }
 
-.lq-slider[data-tint="teal"] .lq-slider-fill {
-  background-color: light-dark(
+.lq-slider[data-tint="teal"] {
+  --lq-slider-ring: light-dark(
     var(--lq-color-system-teal-default-light, var(--lq-color-accent)),
     var(--lq-color-system-teal-default-dark, var(--lq-color-accent))
   );
 }
 
-.lq-slider[data-tint="yellow"] .lq-slider-fill {
-  background-color: light-dark(
+.lq-slider[data-tint="yellow"] {
+  --lq-slider-ring: light-dark(
     var(--lq-color-system-yellow-default-light, var(--lq-color-accent)),
     var(--lq-color-system-yellow-default-dark, var(--lq-color-accent))
   );

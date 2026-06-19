@@ -75,7 +75,6 @@ four axes map onto the sanctioned vocabulary as follows:
 | States & Content  | States            | **rest** and **disabled** side by side (one States section only). Disabled = dimmed fill + **grey** thumb, like Toggle. |
 | Styles            | Variants          | `plain` (continuous, full-width), `stepped` (discrete via `step`, showing the step count), and `bounds` (start/end volume icons flanking a shortened track). |
 | Tint palette      | Tint palette      | the accent fill across the thirteen `LiquidColor` tints.    |
-| Content           | Value extremes    | minimum (fill ≈ 0) and maximum (fill full-width), incl. the glassy magnifier extending past the bar end at max. |
 
 The previous duplicated "States & Content" / "Sizes" / "Layout" sections
 and the live interaction-demo section are dropped: there is exactly **one**

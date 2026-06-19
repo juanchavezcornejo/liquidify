@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react"
 import { Icon } from "../../icon"
 import { LIQUID_COLORS } from "../../liquid-component-props"
-import { Caption, Grid, Row, Stack, StorySection } from "../../story-kit"
+import { Caption, Grid, Stack, StorySection } from "../../story-kit"
 import { Slider } from "./slider"
 
 const meta = {
@@ -59,13 +59,6 @@ export const Default: Story = {
             <Slider key={tint} aria-label={`${tint} fill`} tint={tint} defaultValue={0.6} />
           ))}
         </Grid>
-      </StorySection>
-
-      <StorySection title="Content">
-        <Row gap="var(--lq-space-12)">
-          <Slider aria-label="Minimum" defaultValue={0} />
-          <Slider aria-label="Maximum" defaultValue={1} />
-        </Row>
       </StorySection>
     </Stack>
   ),

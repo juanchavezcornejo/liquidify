@@ -38,7 +38,7 @@
  * <Slider aria-label="Volume" defaultValue={0.5} onChange={(v) => setVolume(v)} />
  * ```
  */
-import { GlassPrimitive, LENS_PRESETS, useLiquidLens } from "@liquidify/glass"
+import { LENS_PRESETS, useLiquidLens } from "@liquidify/glass"
 import {
   type AriaAttributes,
   type KeyboardEvent,
@@ -52,6 +52,7 @@ import {
 } from "react"
 import type { LiquidColor, TintableControlProps } from "../../liquid-component-props"
 import "../../styles.css"
+import { Thumb } from "../../thumb"
 
 export type { LiquidColor, TintableControlProps } from "../../liquid-component-props"
 
@@ -185,6 +186,13 @@ export interface SliderProps
 const CONTINUOUS_STEP_FRACTION = 0.01
 /** PageUp / PageDown jump as a fraction of the range (10%). */
 const PAGE_STEP_FRACTION = 0.1
+/**
+ * Idle gap (ms) after the last keyboard step that ends a stepping burst. While a
+ * burst is live the thumb is bloomed and follows each step with the smooth drag
+ * spring; this long after the final keypress it deflates. Sized above the OS
+ * key-repeat interval (~30–50ms) so a held arrow stays one continuous glide.
+ */
+const KEY_GLIDE_IDLE_MS = 140
 
 const clamp = (n: number, lo: number, hi: number): number => Math.max(lo, Math.min(hi, n))
 
@@ -261,6 +269,14 @@ export const Slider = ({
   const thumbRef = useRef<HTMLDivElement>(null)
   const seeded = useRef(false)
   const [dragging, setDragging] = useState(false)
+  // Keyboard-stepping coalescer: OS key-repeat fires a step every ~30–50ms, far
+  // faster than the underdamped position spring can settle, so a naive per-press
+  // `moveTo` reads as unit-by-unit stutter. Instead a burst is treated like one
+  // drag gesture — bloom once, follow each step with the smooth spring, deflate a
+  // beat after the last key. `bursting` gates the one-time grab; `timer` is the
+  // debounced deflate; `lastPx` is the most recent target (the deflate rests on
+  // it). Refs (not state) so the burst never re-renders mid-step.
+  const keyGlide = useRef({ bursting: false, timer: 0, lastPx: 0 })
 
   // The lens binds to the inner TRACK (not the thumb): --lq-lens-* custom
   // properties inherit to the fill + thumb (both track children), so the thumb
@@ -307,8 +323,42 @@ export const Slider = ({
     const next = quantise(raw)
     if (!isControlled) setInternalValue(next)
     onChange?.(next)
-    lens?.moveTo(lensX(fractionOf(next)), { follow: dragging })
+    // Stepped (step > 0): jump the thumb + fill straight to the detent so the
+    // snap is VISIBLE while dragging — the pointer-follow spring would smooth
+    // over the discrete steps and read as continuous motion. Continuous
+    // (step === 0): smooth pointer-follow during a drag.
+    const snapping = step > 0
+    lens?.moveTo(lensX(fractionOf(next)), snapping ? { immediate: dragging } : { follow: dragging })
   }
+
+  // Keyboard commit: same per-keypress value contract as `commit` (state +
+  // onChange + aria fire every step), but the LENS is coalesced into a single
+  // drag-like gesture so a held arrow glides smoothly instead of stuttering
+  // unit-by-unit. First step of a burst blooms in place (`grab`); every step —
+  // including rapid repeats — retargets with the stiff follow spring (the same
+  // smooth tracking a pointer drag uses), so the moving target is chased
+  // cleanly; a debounce deflates (`release`) a beat after the last keypress.
+  const commitFromKey = (raw: number): void => {
+    const next = quantise(raw)
+    if (!isControlled) setInternalValue(next)
+    onChange?.(next)
+    const px = lensX(fractionOf(next))
+    keyGlide.current.lastPx = px
+    if (!keyGlide.current.bursting) {
+      keyGlide.current.bursting = true
+      lens?.grab() // press = grow the thumb into the magnifier in place
+    }
+    lens?.moveTo(px, { follow: true }) // smooth tracking across rapid steps
+    window.clearTimeout(keyGlide.current.timer)
+    keyGlide.current.timer = window.setTimeout(() => {
+      keyGlide.current.bursting = false
+      lens?.release() // deflate once the stepping burst goes idle
+    }, KEY_GLIDE_IDLE_MS)
+  }
+
+  // Cancel a pending keyboard-glide deflate if the slider unmounts mid-burst, so
+  // the timer never fires `release()` on a torn-down lens.
+  useEffect(() => () => window.clearTimeout(keyGlide.current.timer), [])
 
   // Pointer x → a value in the consumer domain (jump-to-pointer). The track box
   // is measured live so the mapping tracks the container width.
@@ -367,10 +417,14 @@ export const Slider = ({
         const next = keyValue(e.key)
         if (next === null) return
         e.preventDefault()
-        commit(next) // spring to the new position (dragging === false → no follow)
+        commitFromKey(next) // coalesced bloom + smooth glide across rapid steps
       }}
       onPointerDown={(e: PointerEvent<HTMLDivElement>) => {
         if (disabled) return
+        // A pointer gesture takes over any live keyboard glide: cancel its pending
+        // deflate and clear the burst so the timer can't release mid-drag.
+        window.clearTimeout(keyGlide.current.timer)
+        keyGlide.current.bursting = false
         e.currentTarget.setPointerCapture(e.pointerId)
         setDragging(true)
         onEditingChanged?.(true)
@@ -400,9 +454,7 @@ export const Slider = ({
       <span ref={trackRef} aria-hidden="true" className="lq-slider-track">
         <span aria-hidden="true" className="lq-slider-rail" />
         <span aria-hidden="true" className="lq-slider-fill" />
-        <GlassPrimitive ref={thumbRef} as="span" material="clear" perf="high" shape="pill" className="lq-slider-thumb">
-          <span aria-hidden="true" className="lq-slider-coat" />
-        </GlassPrimitive>
+        <Thumb ref={thumbRef} className="lq-slider-thumb" coatClassName="lq-slider-coat" />
       </span>
       {variant === "bounds" && maxIcon !== undefined ? (
         <span aria-hidden="true" className="lq-slider-bound lq-slider-bound-max">
