@@ -12,8 +12,8 @@
  *
  * Unlike Toggle/Slider where glass rides the moving thumb, the TextField glass
  * rides the shell itself (the affordance surface). The `rounded` variant draws
- * the translucent fill + hairline border; `automatic` and `plain` render
- * borderless.
+ * the translucent-glass rounded-rect; `prominent` is a full-pill glass "main
+ * field"; `automatic` and `plain` are bare text containers (no glass).
  *
  * @remarks
  * Spec: LQ-710. Geometry, colour, and state are resolved entirely through
@@ -26,7 +26,7 @@
  * ```
  */
 import { GlassPrimitive } from "@liquidify/glass"
-import { type AriaAttributes, type ChangeEvent, type ReactElement, type Ref, useState } from "react"
+import { type AriaAttributes, type ChangeEvent, type CSSProperties, type ReactElement, type Ref, useState } from "react"
 import type { LiquidColor, TintableControlProps } from "../../liquid-component-props"
 import "../../styles.css"
 
@@ -36,12 +36,25 @@ export type { LiquidColor, TintableControlProps } from "../../liquid-component-p
  * The visual style family of the TextField — maps to the SwiftUI
  * `.textFieldStyle(…)` modifier family.
  *
- * - `"automatic"` — borderless: no fill, no border; placeholder text only.
- * - `"plain"` — borderless: identical to `"automatic"` in iOS 26.
- * - `"rounded"` — the only variant drawing the glass shell: translucent-fill
- *   rounded-rect with a hairline border (default).
+ * - `"automatic"` — bare text container: no glass, no fill, no border; the
+ *   placeholder/value reads as plain text. Identical to `"plain"` in iOS 26.
+ * - `"plain"` — bare text container: identical to `"automatic"`.
+ * - `"rounded"` — translucent-glass rounded-rect shell (default).
+ * - `"prominent"` — full-pill glassy field "like a button", for the one or two
+ *   hero / main fields per screen. Translucent glass, full-capsule shape.
  */
-export type TextFieldVariant = "automatic" | "plain" | "rounded"
+export type TextFieldVariant = "automatic" | "plain" | "rounded" | "prominent"
+
+/**
+ * Multiline height behaviour (the SwiftUI `.lineLimit(min...max)` / axis family).
+ * Only affects `multiline` fields; ignored for single-line.
+ *
+ * - `"fixed"` — locked to `lineLimit.min` rows; content scrolls.
+ * - `"relative"` — grows from `lineLimit.min` to `lineLimit.max` rows, then
+ *   scrolls (the default).
+ * - `"content"` — grows to fit ALL content, uncapped.
+ */
+export type TextFieldSizing = "fixed" | "relative" | "content"
 
 /**
  * A min/max row-range bound for `multiline` fields — maps to SwiftUI's
@@ -101,12 +114,31 @@ export interface TextFieldProps extends TintableControlProps, Pick<AriaAttribute
 
   /**
    * Visual style of the field (the SwiftUI `.textFieldStyle(…)` family).
-   * Only `"rounded"` draws the glass shell; `"automatic"` and `"plain"` are
-   * borderless in iOS 26.
+   * `"automatic"`/`"plain"` are bare text containers (no glass); `"rounded"`
+   * draws the translucent-glass rounded-rect shell; `"prominent"` is a
+   * full-pill glassy "main field" for the one or two hero fields per screen.
    *
    * @defaultValue `"rounded"`
    */
   readonly variant?: TextFieldVariant
+
+  /**
+   * Layout sizing of the field's DOM root (mirrors SegmentedControl's `display`).
+   * `"block"` fills the container width; `"inline-block"` hugs its content.
+   * Resolved via the `data-display` attribute selector in `styles.css`.
+   *
+   * @defaultValue `"block"`
+   */
+  readonly display?: "block" | "inline-block"
+
+  /**
+   * Multiline height behaviour — `"fixed"` locks to `lineLimit.min` rows,
+   * `"relative"` grows `min`→`max` rows then scrolls, `"content"` grows to fit
+   * all content. Only affects `multiline` fields. See {@link TextFieldSizing}.
+   *
+   * @defaultValue `"relative"`
+   */
+  readonly sizing?: TextFieldSizing
 
   /**
    * When `true`, the inner element becomes `<input type="password">` and
@@ -194,6 +226,8 @@ export const TextField = ({
   defaultValue = "",
   onChange,
   variant = "rounded",
+  display = "block",
+  sizing = "relative",
   secure = false,
   multiline = false,
   lineLimit = { min: 2, max: 4 },
@@ -217,6 +251,17 @@ export const TextField = ({
 
   const inputType = secure ? "password" : "text"
 
+  // Expose the line-limit row bounds to CSS as --lq-* custom props (ADR-0003
+  // permits inline --lq-* writes). The `relative` / `content` sizing rules read
+  // these to compute the textarea's min/max-height in rows. Single-line fields
+  // carry no row vars.
+  const rowVars = multiline
+    ? ({
+        "--lq-text-field-rows-min": lineLimit.min,
+        "--lq-text-field-rows-max": lineLimit.max,
+      } as CSSProperties)
+    : undefined
+
   const nativeProps = {
     "aria-label": ariaLabel,
     "aria-labelledby": ariaLabelledby,
@@ -231,10 +276,13 @@ export const TextField = ({
       ref={forwardedRef}
       data-component="text-field"
       data-variant={variant}
+      data-display={display}
+      data-sizing={sizing}
       data-state="idle"
       data-disabled={disabled || undefined}
       data-multiline={multiline || undefined}
       data-tint={tint}
+      style={rowVars}
       className={["lq-text-field", className].filter(Boolean).join(" ")}
     >
       <GlassPrimitive as="div" material="regular" className="lq-text-field-shell">

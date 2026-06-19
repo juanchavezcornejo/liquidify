@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react"
 import { LIQUID_COLORS } from "../../liquid-component-props"
-import { Caption, Grid, Row, SectionCard, Stack, StorySection } from "../../story-kit"
+import { Block, Caption, Grid, Row, SectionCard, Stack, StorySection } from "../../story-kit"
 import { TextField } from "./text-field"
 
 const meta = {
@@ -13,7 +13,9 @@ const meta = {
     disabled: { control: "boolean" },
     secure: { control: "boolean" },
     multiline: { control: "boolean" },
-    variant: { control: "select", options: ["automatic", "plain", "rounded"] },
+    variant: { control: "select", options: ["automatic", "plain", "rounded", "prominent"] },
+    display: { control: "select", options: ["block", "inline-block"] },
+    sizing: { control: "select", options: ["fixed", "relative", "content"] },
     tint: { control: "select", options: LIQUID_COLORS },
   },
 } satisfies Meta<typeof TextField>
@@ -29,9 +31,9 @@ export const Default: Story = {
     <Stack>
       <SectionCard>
         <StorySection title="Styles">
-          {/* The three SwiftUI textFieldStyle variants: rounded draws the glass
-              shell; automatic and plain are borderless (iOS 26 behaviour).
-              Mirrors the sim Styles section light + dark. */}
+          {/* The variant family: automatic/plain are bare text containers (no
+              glass); rounded draws the translucent-glass rounded-rect (default);
+              prominent is the full-pill glass "main field" (use 1–2 per screen). */}
           <Stack gap="var(--lq-space-12)">
             <Row gap="var(--lq-space-12)">
               <Caption>automatic</Caption>
@@ -44,6 +46,10 @@ export const Default: Story = {
             <Row gap="var(--lq-space-12)">
               <Caption>rounded</Caption>
               <TextField aria-label="Rounded" variant="rounded" placeholder="Placeholder" />
+            </Row>
+            <Row gap="var(--lq-space-12)">
+              <Caption>prominent</Caption>
+              <TextField aria-label="Prominent" variant="prominent" placeholder="Placeholder" />
             </Row>
           </Stack>
         </StorySection>
@@ -60,9 +66,68 @@ export const Default: Story = {
               aria-label="Multiline"
               variant="rounded"
               multiline
-              lineLimit={{ min: 2, max: 4 }}
-              defaultValue={"Line one\nLine two"}
+              lineLimit={{ min: 4, max: 10 }}
+              defaultValue={"Line one\nLine two\nLine three\nLine four"}
               placeholder="Multiline"
+            />
+            <TextField
+              aria-label="Prominent multiline"
+              variant="prominent"
+              multiline
+              lineLimit={{ min: 4, max: 10 }}
+              defaultValue={"Line one\nLine two\nLine three\nLine four"}
+              placeholder="Multiline"
+            />
+          </Stack>
+        </StorySection>
+      </SectionCard>
+
+      <SectionCard>
+        <StorySection title="Layout">
+          {/* Each display demo sits in a full-width Block (plain block flow) so the
+              field reveals its own display behaviour — Stack / Row are flex and
+              would force both to one shared width, hiding the difference. */}
+          <Caption>Display — block (the default) fills the container; inline-block hugs its content.</Caption>
+          <Block>
+            <TextField aria-label="Block fill" variant="rounded" placeholder="Block — fills container" />
+          </Block>
+          <Block>
+            <TextField
+              aria-label="Inline hug"
+              variant="rounded"
+              display="inline-block"
+              placeholder="inline-block — hugs content"
+            />
+          </Block>
+
+          {/* Multiline height: fixed locks to lineLimit.min rows + scroll; relative
+              grows min→max then scrolls; content grows to fit all (Chromium 123+/
+              Safari 18.4+ via field-sizing). Type to see them grow. */}
+          <Caption>Height — fixed locks to the min rows; relative grows then scrolls; content grows to fit all.</Caption>
+          <Stack gap="var(--lq-space-12)">
+            <TextField
+              aria-label="Fixed rounded"
+              variant="rounded"
+              multiline
+              sizing="fixed"
+              lineLimit={{ min: 2, max: 5 }}
+              defaultValue={"Fixed — locked to min rows\nthen scrolls\nextra line\nanother line"}
+            />
+            <TextField
+              aria-label="Relative rounded"
+              variant="rounded"
+              multiline
+              sizing="relative"
+              lineLimit={{ min: 2, max: 5 }}
+              defaultValue={"Relative — grows to max rows\nthen scrolls"}
+            />
+            <TextField
+              aria-label="Content prominent"
+              variant="prominent"
+              multiline
+              sizing="content"
+              lineLimit={{ min: 2, max: 4 }}
+              defaultValue={"Content — grows to fit\nevery line\nwith no cap"}
             />
           </Stack>
         </StorySection>
