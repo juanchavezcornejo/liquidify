@@ -33,11 +33,14 @@ DOM root is a `<div role="radiogroup">` with a required accessible name
 (`aria-label` / `aria-labelledby`; it renders no group text of its own). The
 root *is* the track and the `useGlass` surface (`material="clear"`, so the glass
 pill reads through). It carries `data-state` (idle / dragging), `data-disabled`,
-`data-size`, and `data-count`. There is **no `data-tint`** — Segmented has no
-tint axis. The track is a CSS grid of equal-width columns
+`data-size`, `data-count`, and `data-block` (when the `block` prop is `true` the
+track fills its container). There is **no `data-tint`** — Segmented has no tint
+axis. The track is a CSS grid of equal-width columns
 (`grid-template-columns: repeat(N, 1fr)`) — equal-width segments, no hairline
 dividers (the inset pill alone implies separation, confirmed from the reference
-frames). The component forwards a `ref` to the root.
+frames). Default width is `max-content` (hug content); `[data-block]` switches to
+`width: 100%` so the equal-width columns fill the parent. The component forwards a
+`ref` to the root.
 
 Inside the track:
 
@@ -253,6 +256,10 @@ not inline `style` (only the engine's lens custom-prop carve-out via
   The indicator is always neutral glass and the focus ring is always the system
   `--lq-color-accent`. (This is the deliberate divergence from Toggle / Slider,
   which do carry a `tint` axis.)
+- **Block (fill-width):** the `block?: boolean` prop (default `false`) sets
+  `data-block` on the root; `[data-block]` in CSS switches `width` from
+  `max-content` to `100%` so the track fills its container. This is the only
+  width axis — all other sizing (height, padding, indicator geometry) is unaffected.
 - **Geometry (box scales, label constant):** component-local `--lq-segmented-*`
   custom props keyed by `data-size` for the BOX only — `--lq-segmented-track-h`,
   `--lq-segmented-pad`, `--lq-segmented-inset` scale across `mini · small ·
@@ -264,8 +271,13 @@ not inline `style` (only the engine's lens custom-prop carve-out via
   resting indicator box, per segment) and `--lq-segmented-lens-{w,h}` (the grown
   magnifier) mirror Toggle's `--lq-toggle-{thumb,lens}-{w,h}` so the indicator
   blooms by the **same magnification ratio** (`48/34` × `40/24` from the shipped
-  Toggle/Slider thumb). The pill box interpolates each axis between rest and lens
-  off `--lq-lens-progress`, identical to `.lq-toggle-thumb` / `.lq-slider-thumb`.
+  Toggle/Slider thumb). The **resting width of the indicator fills the segment
+  column** — `--lq-segmented-col-w` (= `100% / N − 2 × --lq-segmented-pad`), so
+  the white capsule spans the selected segment edge-to-inset matching the sim
+  reference. The bloom delta (`--lq-segmented-bloom-w`, a function of
+  `--lq-lens-progress`) expands it further as the magnifier lifts. The pill box
+  interpolates the HEIGHT axis between rest-h and lens-h off `--lq-lens-progress`,
+  identical to `.lq-toggle-thumb` / `.lq-slider-thumb`.
 - **Motion:** the lens custom props (`--lq-lens-progress`, `--lq-lens-x`,
   `--lq-lens-stretch`) are owned/written by the glass engine (`useLiquidLens`);
   CSS only consumes them. `useLiquidLens` is configured with the same lens params

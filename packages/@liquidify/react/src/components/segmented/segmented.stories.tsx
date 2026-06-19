@@ -58,6 +58,7 @@ const meta = {
     value: { control: "text" },
     defaultValue: { control: "text" },
     disabled: { control: "boolean" },
+    block: { control: "boolean" },
     size: { control: "select", options: ALL_SIZES },
   },
 } satisfies Meta<typeof Segmented>
@@ -111,6 +112,16 @@ export const Default: Story = {
               <Segmented aria-label={`${size} segmented`} items={ABC} size={size} defaultValue="a" />
             </Row>
           ))}
+        </Stack>
+      </StorySection>
+
+      <StorySection title="Layout">
+        <Stack gap="var(--lq-space-8)">
+          <Caption>
+            Block (fill-width): the control expands to fill its container. Default hugs content (max-content).
+          </Caption>
+          <Segmented aria-label="Block fill" items={COUNT_3} defaultValue="week" block />
+          <Segmented aria-label="Hug content" items={COUNT_3} defaultValue="week" />
         </Stack>
       </StorySection>
     </Stack>

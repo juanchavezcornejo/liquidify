@@ -586,3 +586,23 @@ describe("Segmented — ref", () => {
     expect(node).toBeInstanceOf(HTMLDivElement)
   })
 })
+
+// ---------------------------------------------------------------------------
+// 14. block prop — fill-width vs hug-content (§8a)
+// ---------------------------------------------------------------------------
+describe("Segmented — block prop", () => {
+  it("default: no data-block attribute (hug-content mode)", () => {
+    render(labelled())
+    expect(screen.getByRole("radiogroup", NAME)).not.toHaveAttribute("data-block")
+  })
+
+  it("block=false: no data-block attribute", () => {
+    render(labelled({ block: false }))
+    expect(screen.getByRole("radiogroup", NAME)).not.toHaveAttribute("data-block")
+  })
+
+  it("block=true: sets data-block on the root (fill-width)", () => {
+    render(labelled({ block: true }))
+    expect(screen.getByRole("radiogroup", NAME)).toHaveAttribute("data-block")
+  })
+})

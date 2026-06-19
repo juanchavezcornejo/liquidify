@@ -152,6 +152,14 @@ export interface SegmentedProps extends SizedControlProps, Pick<AriaAttributes, 
   readonly disabled?: boolean
 
   /**
+   * When `true`, the control expands to fill its container (`width: 100%`).
+   * When `false` (the default), the control hugs its content (`width: max-content`).
+   *
+   * @defaultValue `false`
+   */
+  readonly block?: boolean
+
+  /**
    * Size of the control — the full canonical {@link SegmentedSize} scale
    * (`mini · small · regular · large · xlarge`). Segmented is the exception that
    * ships all five sizes (owner change). Resolved to geometry via the `data-size`
@@ -240,6 +248,7 @@ export const Segmented = ({
   onChange,
   disabled = false,
   size = "regular",
+  block = false,
   className,
   ref: forwardedRef,
   "aria-label": ariaLabel,
@@ -368,6 +377,7 @@ export const Segmented = ({
       data-disabled={disabled || undefined}
       data-size={size}
       data-count={items.length}
+      data-block={block || undefined}
       className={["lq-segmented", glassClassName].filter(Boolean).join(" ")}
       onKeyDown={(e: KeyboardEvent<HTMLDivElement>) => {
         if (disabled) return

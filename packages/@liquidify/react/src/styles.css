@@ -1892,6 +1892,14 @@
   );
 }
 
+/* Block (fill-width) variant — expands the track to fill its container.
+   Default is max-content (hug); [data-block] switches to 100% width so the
+   equal-width grid columns fill the parent, useful in full-width toolbars and
+   settings groups (§8a). */
+.lq-segmented[data-block] {
+  width: 100%;
+}
+
 /* The glass indicator pill: inset a few pt from the rail, sized to one segment
    (column width set per [data-count] below). On selection it BLOOMS into the
    magnifier — its box interpolates per-axis off --lq-lens-progress between the
@@ -1916,22 +1924,14 @@
     (var(--lq-segmented-lens-w, var(--lq-space-48)) - var(--lq-segmented-rest-w, var(--lq-space-32))) *
     var(--lq-lens-progress, 0)
   );
-  /* Resting width is the rest box (--lq-segmented-rest-w = rest-h × 1.4), NOT the
-     raw column width: rest-w tracks rest-h so the pill stays a consistent
-     horizontal pill (~1.4:1) at EVERY [data-size], where keying off the
-     content-driven column made the box go tall/narrow as track-h grew while the
-     single-char column stayed fixed. The (lens-w − rest-w) bloom delta still
-     swells it wider as the magnifier lifts. The pill is narrower than its column
-     (label min-width below holds the column ≥ rest-w + 2·pad), so margin-left
-     centres it: half the slack (col-w − rest-w) seats it with the SAME pad gap on
-     each horizontal end as the top/bottom gap — equal inset on all four sides. */
-  width: calc(var(--lq-segmented-rest-w, var(--lq-space-32)) + var(--lq-segmented-bloom-w));
-  margin-left: calc(
-    (
-      var(--lq-segmented-col-w, calc(100% / 3 - 2 * var(--lq-segmented-pad, var(--lq-space-2)))) -
-      var(--lq-segmented-rest-w, var(--lq-space-32))
-    ) /
-    2
+  /* Resting width FILLS the segment column (§8b owner change): thumb spans
+     (segment column width) − (2 × track padding) = --lq-segmented-col-w, matching
+     the sim where the white capsule fills the selected segment. The (lens-w − rest-w)
+     bloom delta still swells it wider as the magnifier lifts. No margin-left
+     needed — the thumb fills the column, so left: pad anchors it correctly. */
+  width: calc(
+    var(--lq-segmented-col-w, calc(100% / 3 - 2 * var(--lq-segmented-pad, var(--lq-space-2)))) +
+    var(--lq-segmented-bloom-w)
   );
   height: calc(
     var(--lq-segmented-rest-h, var(--lq-space-24)) +
