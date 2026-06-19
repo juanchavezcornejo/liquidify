@@ -81,6 +81,16 @@ export const Default: Story = {
             <Segmented aria-label="3 segments" items={COUNT_3} defaultValue="week" />
             <Segmented aria-label="Disabled" items={COUNT_3} defaultValue="week" disabled />
           </Row>
+          <Caption>
+            2-segment (On / Off) and 5-segment (1–5) counts inside the outlined card so indicator glass refraction reads
+            against the diagonal backdrop.
+          </Caption>
+          <SectionCard variant="outline">
+            <Stack gap="var(--lq-space-8)">
+              <Segmented aria-label="On Off" items={COUNT_2} defaultValue="on" />
+              <Segmented aria-label="1 to 5" items={COUNT_5} defaultValue="3" />
+            </Stack>
+          </SectionCard>
         </Stack>
       </StorySection>
 

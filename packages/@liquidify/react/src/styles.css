@@ -1805,15 +1805,32 @@
   --lq-segmented-label-size: var(--lq-font-size-callout);
 
   /*
-   * Track translucency (owner change) — the dark rail is carried at a REDUCED
-   * alpha so the backdrop shows through it (the striped backdrop is visible
-   * through the track in the reference). color-mix toward `transparent` at
-   * --lq-segmented-track-alpha — well below the previous near-opaque fill. The
-   * neutral dark base is the systemGray sibling that matches each scheme's rail.
-   * Track alpha is held lower than the indicator alpha to create a clear material
-   * hierarchy (track = flat frosted, indicator = raised glassy per the reference).
+   * Track translucency (owner change) — the rail is a TRANSLUCENT frosted band
+   * so the backdrop shows through it. In light scheme the alpha is raised (~55%)
+   * to produce the clearly-visible mid-grey tint matching the sim (~35% grey
+   * rendered appearance). In dark scheme it stays at a lower alpha (~40%) so the
+   * near-black rail recedes behind the lighter indicator capsule. The scheme-
+   * specific values are applied via @media overrides below (light → 55%,
+   * dark → 40% — those blocks dominate this base definition, so the base value
+   * here is a safe mid-range starting point the light override wins over).
+   * color-mix carries it toward `transparent` at --lq-segmented-track-alpha.
+   * The neutral dark base is the systemGray sibling that matches each scheme's
+   * rail. Track alpha is held lower than the indicator alpha to preserve the
+   * material hierarchy (track = flat frosted, indicator = raised glassy).
    */
   --lq-segmented-track-alpha: 40%;
+
+  /*
+   * Indicator backdrop blur — the pill is a GlassPrimitive (material="clear",
+   * perf="high"), so the engine sets --lq-glass-blur to --lq-glass-material-blur
+   * (1px for clear). Overriding --lq-glass-blur on the pill directly (via
+   * --lq-segmented-indicator-blur below) raises the blur so the diagonal
+   * background stripes warp visibly through the capsule — matching the sim's
+   * refractive glass pill. The scaling factor (×8) reaches the frosted blur
+   * level (~8px) so refraction reads clearly without being heavy. Carried as a
+   * component-local token so the indicator rule reads one alias.
+   */
+  --lq-segmented-indicator-blur: calc(var(--lq-glass-material-blur) * 8);
 
   /*
    * Indicator translucency (owner change) — the selected pill is a LIGHTER
@@ -1937,6 +1954,13 @@
   position: absolute;
   top: 50%;
   left: var(--lq-segmented-pad, var(--lq-space-2));
+  /* Override the engine's per-material blur (clear = 1px) with the raised
+     indicator blur so the backdrop stripes warp visibly through the capsule.
+     --lq-glass-blur is the per-element override the engine reads first (before
+     falling back to --lq-glass-material-blur). Setting it here on the pill's
+     CSS stacking context ensures the .lq-glass backdrop-filter on this element
+     uses the raised radius rather than the material default. */
+  --lq-glass-blur: var(--lq-segmented-indicator-blur);
   /* Width = the per-segment column width (--lq-segmented-col-w, set per
      [data-count] below) PLUS the same (lens-w − rest-w) bloom delta the thumb
      grows by, scaled by --lq-lens-progress: the resting pill seats inside its
@@ -2205,13 +2229,16 @@
 }
 
 .lq-segmented[data-size="large"] {
-  /* Prominent placement — a taller box. In the reference the large indicator
-     capsule approaches a super-rounded rect (corner radius ≈ 40% of height)
-     — significantly less circular than the regular pill. --lq-radius-22 gives
-     a radius:height ratio of ~55% which visually matches the near-square look
-     of the reference's large indicator (refs/sim/segmented/light/sizes--default.png). */
+  /* Prominent placement — a taller box. The indicator corner-radius is
+     reset to --lq-radius-pill (9999px) so the large indicator stays fully
+     pill-shaped at every bloom progress: the browser caps the radius at half
+     the element's smallest dimension, so --lq-radius-pill always resolves to
+     the true semicircle regardless of track height or magnifier bloom state.
+     The previous --lq-radius-22 under-shot the cap at full bloom height
+     (lens-h ≈ 54px, half = 27px > 22px), producing a slightly boxy capsule
+     mid-glide; resetting to pill keeps it circular throughout the animation. */
   --lq-segmented-track-h: calc(var(--lq-space-40) + var(--lq-space-4));
-  --lq-segmented-indicator-radius: var(--lq-radius-22);
+  --lq-segmented-indicator-radius: var(--lq-radius-pill);
 }
 
 .lq-segmented[data-size="xlarge"] {
@@ -2241,6 +2268,31 @@
     height: 100%;
     min-height: var(--lq-hit-target-touch);
     transform: translate(-50%, -50%);
+  }
+}
+
+/* Light-scheme: raise the track alpha so the rail produces a clearly-visible
+   mid-grey tint (~35% grey rendered appearance) over the background, matching
+   the sim's frosted track. The base token is 40%; the light-mode override
+   raises it to 55% for the increased opacity the light-scheme canvas demands. */
+@media (prefers-color-scheme: light) {
+  .lq-segmented {
+    --lq-segmented-track-alpha: 55%;
+  }
+}
+
+/* Dark-scheme: raise the indicator coat so the capsule reads ≥15% brighter
+   than the near-black track fill, matching the sim's clearly lighter mid-grey
+   capsule over the near-black rail. Blending glass-tint-light (white at 0.6α)
+   into the coat lightens it from the base gray-2-dark (#636366) toward a
+   visibly lighter mid-grey, matching the sim's well-separated indicator. */
+@media (prefers-color-scheme: dark) {
+  .lq-segmented-coat {
+    background-color: color-mix(
+      in srgb,
+      var(--lq-color-glass-tint-light) 35%,
+      var(--lq-color-system-gray-2-default-dark, var(--lq-color-action-secondary))
+    );
   }
 }
 
