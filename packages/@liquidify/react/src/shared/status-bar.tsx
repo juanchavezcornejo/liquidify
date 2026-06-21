@@ -6,7 +6,7 @@
  *
  * Replaces the former `Track` primitive and extends it with an optional `value`
  * prop (0…1): when provided the component clamps the fraction and writes
- * `--lq-sb-fill-w` as a CSS custom property on itself via `useEffect` +
+ * `--lq-sb-fill-w` as a CSS custom property on itself via `useLayoutEffect` +
  * `setProperty`, so the host fill span can read the percentage without a banned
  * inline-style value (ADR-0003 carve-out — a percentage is not a token
  * reference). When omitted the fill width is externally driven; for Slider the
