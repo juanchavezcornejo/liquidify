@@ -724,7 +724,7 @@ function PickerSegmentedImpl({
       data-disabled={disabled || undefined}
       data-size="regular"
       data-count={items.length}
-      data-display="block"
+      data-distribution="fill"
       className={["lq-segmented-control", glassClassName].filter(Boolean).join(" ")}
       onKeyDown={(e: KeyboardEvent<HTMLDivElement>) => {
         if (disabled) return
