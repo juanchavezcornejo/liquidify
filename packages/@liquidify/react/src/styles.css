@@ -2187,16 +2187,17 @@
   background-color: var(--lq-glass-fill-0);
 }
 
-/* Display mode (§8a) — block-level vs inline-level grid. `block` (the default)
-   is a block-level grid that fills its container; `inline-block` is an inline-
-   level grid that hugs its content. Both keep the equal-width 1fr columns; only
-   container-fill vs content-hug differs. Driven by the `data-display` attribute
-   the component always emits (default "block"), useful for full-width toolbars
-   and settings groups vs inline placement. */
-.lq-segmented-control[data-display="block"] {
+/* Distribution (§8a) — block-level vs inline-level grid (the
+   `NSSegmentedControl.Distribution` analogue). `fill` (the default) is a
+   block-level grid that fills its container; `fit` is an inline-level grid that
+   hugs its content. Both keep the equal-width 1fr columns; only container-fill vs
+   content-hug differs. Driven by the `data-distribution` attribute the component
+   always emits (default "fill"), useful for full-width toolbars and settings
+   groups vs inline placement. */
+.lq-segmented-control[data-distribution="fill"] {
   display: grid;
 }
-.lq-segmented-control[data-display="inline-block"] {
+.lq-segmented-control[data-distribution="fit"] {
   display: inline-grid;
 }
 
@@ -2638,8 +2639,9 @@
 }
 
 /* Display mode — block (the default) is a block-level flex column that fills its
-   container; inline-block is inline-level and hugs its content. Mirrors the
-   SegmentedControl `display` axis; driven by the `data-display` attribute. */
+   container; inline-block is inline-level and hugs its content. Driven by the
+   `data-display` attribute. (SegmentedControl's equivalent axis is its own
+   `distribution` prop — fill / fit.) */
 .lq-text-field[data-display="block"] {
   display: flex;
   width: 100%;

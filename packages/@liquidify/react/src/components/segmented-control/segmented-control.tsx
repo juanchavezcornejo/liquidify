@@ -40,16 +40,11 @@
  *
  * @example
  * ```tsx
- * <SegmentedControl
- *   aria-label="View"
- *   items={[
- *     { value: "day", label: "Day" },
- *     { value: "week", label: "Week" },
- *     { value: "month", label: "Month" },
- *   ]}
- *   defaultValue="week"
- *   onChange={setView}
- * />
+ * <SegmentedControl aria-label="View" defaultValue="week" onChange={setView}>
+ *   <SegmentedControl.Item value="day">Day</SegmentedControl.Item>
+ *   <SegmentedControl.Item value="week">Week</SegmentedControl.Item>
+ *   <SegmentedControl.Item value="month">Month</SegmentedControl.Item>
+ * </SegmentedControl>
  * ```
  */
 import { LENS_PRESETS, useGlass, useLiquidLens } from "@liquidify/glass"
@@ -59,6 +54,8 @@ import {
   type PointerEvent,
   type ReactElement,
   type ReactNode,
+  Children,
+  isValidElement,
   useCallback,
   useEffect,
   useId,
@@ -85,20 +82,55 @@ export type { SizedControlProps } from "../../liquid-component-props"
 export type SegmentedControlSize = Size
 
 /**
- * One segment in the {@link SegmentedControl} value-select model.
- *
- * `value` is the stable controlled key; `label` is the visible content (text or
- * an icon node); `disabled` greys the segment, makes it ignore taps, and skips
- * it during keyboard navigation.
+ * Internal resolved segment model — one segment read off a
+ * {@link SegmentedControlItem} child (its `label` is the child's `children`).
+ * Not part of the public surface: consumers describe segments with
+ * {@link SegmentedControl.Item} children, never a data array.
  */
-export interface SegmentedControlItem {
-  /** Stable key — the controlled value committed when this segment is selected. */
+interface Segment {
   readonly value: string
-  /** Visible segment content: text or an icon node. */
   readonly label: ReactNode
-  /** When `true`, the segment is greyed, ignores taps, and is keyboard-skipped. */
   readonly disabled?: boolean
 }
+
+/**
+ * Props for {@link SegmentedControl.Item} — one segment of a
+ * {@link SegmentedControl}, supplied as a child.
+ *
+ * `value` is the stable controlled key; `children` is the visible content (text
+ * or an icon node); `disabled` greys the segment, makes it ignore taps, and skips
+ * it during keyboard navigation.
+ */
+export interface SegmentedControlItemProps {
+  /** Stable key — the controlled value committed when this segment is selected. */
+  readonly value: string
+  /** When `true`, the segment is greyed, ignores taps, and is keyboard-skipped. */
+  readonly disabled?: boolean
+  /** Visible segment content: text or an icon node. */
+  readonly children: ReactNode
+}
+
+/**
+ * One segment of a {@link SegmentedControl}, passed as a child via the compound
+ * accessor `SegmentedControl.Item`.
+ *
+ * A typed marker — it renders **nothing** on its own. The parent
+ * {@link SegmentedControl} reads each child's {@link SegmentedControlItemProps}
+ * (via `Children.toArray`, filtering to `type === SegmentedControl.Item`) to build
+ * the radio segments and drive the lens. This is the only way to describe
+ * segments; there is no `items` data-array prop.
+ *
+ * @example
+ * ```tsx
+ * <SegmentedControl aria-label="View" defaultValue="week" onChange={setView}>
+ *   <SegmentedControl.Item value="day">Day</SegmentedControl.Item>
+ *   <SegmentedControl.Item value="week">Week</SegmentedControl.Item>
+ *   <SegmentedControl.Item value="month">Month</SegmentedControl.Item>
+ * </SegmentedControl>
+ * ```
+ */
+const SegmentedControlItem = (_props: SegmentedControlItemProps): null => null
+SegmentedControlItem.displayName = "SegmentedControl.Item"
 
 /**
  * Props for the {@link SegmentedControl} component.
@@ -123,8 +155,11 @@ export interface SegmentedControlItem {
 export interface SegmentedControlProps
   extends SizedControlProps,
     Pick<AriaAttributes, "aria-label" | "aria-labelledby"> {
-  /** The segments, 2..N, rendered equal-width. */
-  readonly items: readonly SegmentedControlItem[]
+  /**
+   * The segments — 2..N {@link SegmentedControl.Item} children, rendered
+   * equal-width. Children that are not `SegmentedControl.Item` are ignored.
+   */
+  readonly children: ReactNode
 
   /**
    * Controlled selected value. Passing this switches SegmentedControl to controlled
@@ -137,7 +172,7 @@ export interface SegmentedControlProps
    * Uncontrolled seed for the internal selection (ignored once
    * {@link SegmentedControlProps.value} is supplied).
    *
-   * @defaultValue `items[0].value`
+   * @defaultValue the first child's `value`
    */
   readonly defaultValue?: string
 
@@ -157,16 +192,16 @@ export interface SegmentedControlProps
   readonly disabled?: boolean
 
   /**
-   * Layout sizing mode. `"block"` (the default) makes the control a block-level
-   * grid that **fills its container** (`display: grid`); `"inline-block"` makes
-   * it an inline-level grid that **hugs its content** (`display: inline-grid`).
-   * Either way the segments stay equal-width; only container-fill vs
-   * content-hug differs. Resolved via the `data-display` attribute selector in
-   * `styles.css`.
+   * Width distribution — the `NSSegmentedControl.Distribution` analogue.
+   * `"fill"` (the default) makes the control **fill its container**
+   * (`display: grid`); `"fit"` makes it **hug its content**
+   * (`display: inline-grid`). Either way the segments stay equal-width; only
+   * container-fill vs content-hug differs. Resolved via the `data-distribution`
+   * attribute selector in `styles.css`.
    *
-   * @defaultValue `"block"`
+   * @defaultValue `"fill"`
    */
-  readonly display?: "inline-block" | "block"
+  readonly distribution?: "fill" | "fit"
 
   /**
    * Size of the control — the full canonical {@link SegmentedControlSize} scale
@@ -194,7 +229,7 @@ const DRAG_DEADZONE = 4
 const GLIDE_DEFLATE_MS = 300
 
 /** Resolve the selected index for a value, clamped to a valid segment. */
-const indexOf = (items: readonly SegmentedControlItem[], value: string): number => {
+const indexOf = (items: readonly Segment[], value: string): number => {
   const i = items.findIndex((it) => it.value === value)
   return i < 0 ? 0 : i
 }
@@ -203,7 +238,7 @@ const indexOf = (items: readonly SegmentedControlItem[], value: string): number 
  * Step from `from` toward `dir` (±1), skipping disabled segments, clamping at
  * the ends. Returns the next selectable index, or `from` when none lies ahead.
  */
-const stepIndex = (items: readonly SegmentedControlItem[], from: number, dir: 1 | -1): number => {
+const stepIndex = (items: readonly Segment[], from: number, dir: 1 | -1): number => {
   let i = from + dir
   while (i >= 0 && i < items.length) {
     if (!items[i]?.disabled) return i
@@ -213,7 +248,7 @@ const stepIndex = (items: readonly SegmentedControlItem[], from: number, dir: 1 
 }
 
 /** First / last selectable index in a direction (for Home / End). */
-const edgeIndex = (items: readonly SegmentedControlItem[], dir: 1 | -1): number => {
+const edgeIndex = (items: readonly Segment[], dir: 1 | -1): number => {
   const start = dir === 1 ? 0 : items.length - 1
   for (let i = start; i >= 0 && i < items.length; i += dir) {
     if (!items[i]?.disabled) return i
@@ -244,22 +279,40 @@ const edgeIndex = (items: readonly SegmentedControlItem[], dir: 1 | -1): number 
  *
  * @example
  * ```tsx
- * <SegmentedControl aria-label="Period" items={periods} value={period} onChange={setPeriod} />
+ * <SegmentedControl aria-label="Period" value={period} onChange={setPeriod}>
+ *   {periods.map((p) => (
+ *     <SegmentedControl.Item key={p.value} value={p.value}>{p.label}</SegmentedControl.Item>
+ *   ))}
+ * </SegmentedControl>
  * ```
  */
-export const SegmentedControl = ({
-  items,
+const SegmentedControlRoot = ({
+  children,
   value,
   defaultValue,
   onChange,
   disabled = false,
   size = "regular",
-  display = "block",
+  distribution = "fill",
   className,
   ref: forwardedRef,
   "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledby,
 }: SegmentedControlProps): ReactElement => {
+  // Resolve the segments from the SegmentedControl.Item children: each marker
+  // child renders nothing itself, so its props ARE the segment model. Filtering
+  // by `type` drops whitespace / stray nodes and any non-Item child.
+  const items: readonly Segment[] = Children.toArray(children)
+    .filter(
+      (child): child is ReactElement<SegmentedControlItemProps> =>
+        isValidElement(child) && child.type === SegmentedControlItem,
+    )
+    .map((child) => ({
+      value: child.props.value,
+      label: child.props.children,
+      disabled: child.props.disabled,
+    }))
+
   const isControlled = value !== undefined
   const [internalValue, setInternalValue] = useState(() => defaultValue ?? items[0]?.value ?? "")
   const resolved = isControlled ? value : internalValue
@@ -413,7 +466,7 @@ export const SegmentedControl = ({
       data-disabled={disabled || undefined}
       data-size={size}
       data-count={items.length}
-      data-display={display}
+      data-distribution={distribution}
       className={["lq-segmented-control", glassClassName].filter(Boolean).join(" ")}
       onKeyDown={(e: KeyboardEvent<HTMLDivElement>) => {
         if (disabled) return
@@ -533,3 +586,23 @@ export const SegmentedControl = ({
     </div>
   )
 }
+SegmentedControlRoot.displayName = "SegmentedControl"
+
+/**
+ * SegmentedControl — the glass single-select segmented control of
+ * `\@liquidify/react`, exposed as a compound component: the callable root plus the
+ * {@link SegmentedControl.Item} segment accessor. Segments are described as
+ * `SegmentedControl.Item` children (there is no `items` data-array prop).
+ *
+ * @example
+ * ```tsx
+ * <SegmentedControl aria-label="View" defaultValue="week" onChange={setView}>
+ *   <SegmentedControl.Item value="day">Day</SegmentedControl.Item>
+ *   <SegmentedControl.Item value="week">Week</SegmentedControl.Item>
+ *   <SegmentedControl.Item value="month">Month</SegmentedControl.Item>
+ * </SegmentedControl>
+ * ```
+ */
+export const SegmentedControl = Object.assign(SegmentedControlRoot, {
+  Item: SegmentedControlItem,
+})

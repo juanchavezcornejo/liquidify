@@ -40,7 +40,7 @@ export { PopUpButton } from "./components/pop-up-button/pop-up-button"
 export type { ProgressIndicatorProps, ProgressIndicatorSize } from "./components/progress-indicator/progress-indicator"
 export { ProgressIndicator } from "./components/progress-indicator/progress-indicator"
 export type {
-  SegmentedControlItem,
+  SegmentedControlItemProps,
   SegmentedControlProps,
   SegmentedControlSize,
 } from "./components/segmented-control/segmented-control"

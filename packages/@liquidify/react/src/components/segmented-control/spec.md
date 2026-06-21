@@ -33,13 +33,13 @@ DOM root is a `<div role="radiogroup">` with a required accessible name
 (`aria-label` / `aria-labelledby`; it renders no group text of its own). The
 root *is* the track and the `useGlass` surface (`material="clear"`, so the glass
 pill reads through). It carries `data-state` (idle / dragging), `data-disabled`,
-`data-size`, `data-count`, and `data-display` (`"block"` — the default — fills the
-container; `"inline-block"` hugs the content). There is **no `data-tint`** —
+`data-size`, `data-count`, and `data-distribution` (`"fill"` — the default — fills the
+container; `"fit"` hugs the content). There is **no `data-tint`** —
 SegmentedControl has no tint axis. The track is a CSS grid of equal-width columns
 (`grid-auto-columns: 1fr`) — equal-width segments, no hairline
 dividers (the inset pill alone implies separation, confirmed from the reference
-frames). The default `data-display="block"` is a block-level grid (`display: grid`)
-that fills the parent; `data-display="inline-block"` is an inline-level grid
+frames). The default `data-distribution="fill"` is a block-level grid (`display: grid`)
+that fills the parent; `data-distribution="fit"` is an inline-level grid
 (`display: inline-grid`) that hugs its content. The component forwards a `ref` to
 the root.
 
@@ -147,15 +147,19 @@ smaller sizes never fall below the touch floor.
 ## Interaction
 
 - **controlled: yes.** VALUE-bearing controlled triad (ADR-0015): string
-  `value` (controlled), `defaultValue` (uncontrolled seed, default
-  `items[0].value`), `onChange(next: string)`. Passing `value` switches to
-  controlled; otherwise `defaultValue ?? items[0].value` seeds internal state.
+  `value` (controlled), `defaultValue` (uncontrolled seed, default the first
+  child's `value`), `onChange(next: string)`. Passing `value` switches to
+  controlled; otherwise `defaultValue ?? firstChild.value` seeds internal state.
   `onChange` always fires with the next selected item's `value`.
-- **Value model:** `items: SegmentedControlItem[]` where `SegmentedControlItem = { value:
-  string; label: ReactNode; disabled?: boolean }` (2..N segments, equal width).
-  The resolved value maps to a selected **index**
-  (`items.findIndex(i => i.value === resolved)`) used only for the lens geometry
-  (`moveTo(index * segWidth)`); the public surface is always the string value.
+- **Value model (compound children):** segments are passed as
+  `<SegmentedControl.Item value disabled?>{label}</SegmentedControl.Item>` children
+  (2..N, equal width) — there is **no `items` array prop**. `SegmentedControl.Item`
+  is a typed marker whose props are `{ value: string; disabled?: boolean; children:
+  ReactNode }`; it renders nothing itself — the root reads each child's props via
+  `Children.toArray` (filtering to `type === SegmentedControl.Item`) into the
+  internal segment model `{ value, label, disabled }`. The resolved value maps to a
+  selected **index** used only for the lens geometry (`moveTo(index * segWidth)`);
+  the public surface is always the string value.
 - **Tap a segment** → select it: `grab()`, then after ~90ms inflate-in-place
   `moveTo(index * segWidth)` + `release()` → the pill grows into the magnifier,
   glides to the target, and lands back as the resting pill; `onChange(value)`. A
@@ -261,11 +265,12 @@ not inline `style` (only the engine's lens custom-prop carve-out via
   The indicator is always neutral glass and the focus ring is always the system
   `--lq-color-accent`. (This is the deliberate divergence from Toggle / Slider,
   which do carry a `tint` axis.)
-- **Display (fill vs hug):** the `display?: "inline-block" | "block"` prop
-  (default `"block"`) sets `data-display` on the root; CSS switches the grid
-  between block-level (`display: grid`, fills the container) and inline-level
-  (`display: inline-grid`, hugs the content). This is the only width axis — all
-  other sizing (height, padding, indicator geometry) is unaffected.
+- **Distribution (fill vs hug):** the `distribution?: "fill" | "fit"` prop
+  (default `"fill"`, the `NSSegmentedControl.Distribution` analogue) sets
+  `data-distribution` on the root; CSS switches the grid between block-level
+  (`display: grid`, fills the container — `"fill"`) and inline-level
+  (`display: inline-grid`, hugs the content — `"fit"`). This is the only width
+  axis — all other sizing (height, padding, indicator geometry) is unaffected.
 - **Geometry (box scales, label constant):** component-local `--lq-segmented-control-*`
   custom props keyed by `data-size` for the BOX only — `--lq-segmented-control-track-h`,
   `--lq-segmented-control-pad`, `--lq-segmented-control-inset` scale across `mini · small ·
