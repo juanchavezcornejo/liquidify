@@ -9,23 +9,22 @@ variants.
 
 A single-select control that chooses one value from a discrete set of options.
 The picker's visual form varies entirely with its `variant` prop — each
-`variant` value corresponds to a SwiftUI `pickerStyle` modifier, yielding five distinct
+`variant` value corresponds to a SwiftUI `pickerStyle` modifier, yielding three distinct
 interaction surfaces from the same props surface. The canonical glass materials
 appear on the **moving and floating elements only**: the floating popover panel
-(`menu` style), the sliding selection pill (`inline` and `segmented` styles), and
+(`menu` style), the sliding selection pill (`segmented` style), and
 the center selection band (`wheel` style). Container bodies and rows are not
 glass.
 
 The default style is `"menu"`: a compact current-value button that opens a
 frosted-glass Liquid Glass popover listing the options (the SwiftUI `.menu`
-analogue). The selection indicator across all inline styles is a clear glass pill
+analogue). The selection indicator for `segmented` is a clear glass pill
 that glides to the chosen option using the same liquid-lens indicator motion as
 Toggle, Slider, and Segmented.
 
 This component is scoped to the **picker-unique** styles. The `segmented`
-component (already built) handles the `.segmented` / `radiogroup` pattern
-independently; the `segmented` style here is a presentational-only horizontal pill
-group that shares its ARIA shape with Segmented but is owned by Picker for its
+style here is a presentational-only horizontal pill group that shares its ARIA
+shape with the standalone Segmented component but is owned by Picker for its
 `variant` prop surface.
 
 ## Anatomy
@@ -45,13 +44,6 @@ root depends on the active `variant`:
   `--lq-color-accent` (system blue by default) with a trailing chevron icon
   (`aria-hidden`).
 
-- **`inline`** — root is `<div role="listbox" aria-label="…">`. Options are
-  `<div role="option" aria-selected>` stacked vertically. The selected option
-  sits on an absolutely-positioned `GlassPrimitive material="clear" perf="high"
-  shape="pill"` pill indicator that is the only glass element. The pill glides
-  to the selected row when selection changes. Unselected options read in
-  `--lq-color-label-secondary`; selected in `--lq-color-label-primary`.
-
 - **`wheel`** — root is `<div role="listbox" aria-label="…">` wrapping a
   custom scroll-snap drum. The drum is a scrollable column of option rows that
   snaps by row height; the center row is the selected value and sits on a
@@ -60,13 +52,6 @@ root depends on the active `variant`:
   CSS opacity off scroll position. The accessible surface provides a fallback
   (roving-`aria-selected` listbox) for AT; the visual drum is `aria-hidden` on
   its individual fading rows, leaving only the selected item announced.
-
-- **`navigationLink`** — root is a `<button>` disclosure row: leading
-  `--lq-color-accent` label text (from the `children` caption) and trailing current
-  value in `--lq-color-label-secondary`. On activation it opens the option list
-  in a `<Popover.Content role="listbox">` sheet overlay, sharing the same
-  `<Popover>` primitive. No glass on the row itself; the glass panel is the same
-  frosted overlay as `menu`.
 
 - **`segmented`** — root is `<div role="radiogroup" aria-label="…">`. Options
   are `<div role="radio" aria-checked>` items in a horizontal row. The selected
@@ -85,10 +70,8 @@ variant axis, mapping SwiftUI `pickerStyle` modifiers to React string literals:
 | `variant` value  | SwiftUI analogue         | Rendered form                                                                |
 |------------------|--------------------------|------------------------------------------------------------------------------|
 | `"menu"`         | `.menu`                  | Compact current-value button in system blue + chevron; opens a frosted-glass popover listbox. |
-| `"inline"`       | `.inline`                | Full vertical list of options; selected row on a sliding glass pill.         |
 | `"wheel"`        | `.wheel`                 | Scrolling drum, center selection on a horizontal glass band; snaps to center.|
-| `"navigationLink"` | `.navigationLink`      | Disclosure row (leading accent label, trailing current value); opens a popover listbox sheet. |
-| `"segmented"`      | `.segmented`               | Horizontal segmented pill group; selected item on a glass pill; icon support via `PickerItem.icon`. |
+| `"segmented"`    | `.segmented`             | Horizontal segmented pill group; selected item on a glass pill; icon support via `PickerItem.icon`. |
 
 There is no `tint` axis (not exercised in PickerDemo; default accent is
 `--lq-color-accent` = system blue). There is no `size` axis in v1 (not
@@ -101,10 +84,10 @@ selection indicators.
 
 | SwiftUI `Picker` | React `<Picker>` | Notes |
 |------------------|------------------|-------|
-| `Picker(_ title:, selection: Binding<V>, content:)` | `children?: ReactNode` (caption) / `aria-label` / `aria-labelledby` + `value?: string` + `onChange(next: string)` | `title` becomes the accessible name (via `aria-label`/`aria-labelledby`); the optional `children` caption is the `navigationLink` leading label; `selection: Binding<V>` splits into `value` (controlled) + `onChange`; single-select, string-keyed (ADR-0015). |
+| `Picker(_ title:, selection: Binding<V>, content:)` | `aria-label` / `aria-labelledby` + `value?: string` + `onChange(next: string)` | `title` becomes the accessible name (via `aria-label`/`aria-labelledby`); `selection: Binding<V>` splits into `value` (controlled) + `onChange`; single-select, string-keyed (ADR-0015). |
 | `@State sel = 1` seed | `defaultValue?: string` (default `items[0].value`) | Uncontrolled seed; mirrors Segmented exactly. |
 | `Text(opts[i]).tag(i)` | `items: PickerItem[]` where `PickerItem = { value: string; label: ReactNode; disabled?: boolean; icon?: ReactNode }` | `.tag` → `value`; `Text`/`Label` → `label`; `Label(systemImage:)` → `icon`. |
-| `.pickerStyle(.menu)` / `.inline` / `.wheel` / `.navigationLink` / `.segmented` | `variant?: PickerVariant` (`"menu" \| "inline" \| "wheel" \| "navigationLink" \| "segmented"`) | The whole variant axis. Default `"menu"`. |
+| `.pickerStyle(.menu)` / `.wheel` / `.segmented` | `variant?: PickerVariant` (`"menu" \| "wheel" \| "segmented"`) | The whole variant axis. Default `"menu"`. |
 | `.disabled(true)` | `disabled?: boolean` | Whole-control disable: `data-disabled` + `aria-disabled` + `pointer-events: none` + removed from tab order. Per-item via `PickerItem.disabled`. |
 | `.controlSize(_:)` | — (deferred; see Sizes) | No size axis in v1. |
 | `.tint(_:)` | — (deferred; see Out of scope) | No tint axis in v1; accent is always `--lq-color-accent`. |
@@ -119,8 +102,8 @@ additional per-option state.
 | State | Behaviour |
 |-------|-----------|
 | `idle` | Default: trigger/row/pill at rest; selection indicator at the selected item. `data-state="idle"`. |
-| `open` | (`menu` / `navigationLink` only) Popover panel is visible; trigger has `aria-expanded="true"`; `data-state="open"`. |
-| `dragging` | (`segmented` / `inline` / `wheel` only) Indicator pill/band is in mid-glide or the drum is scrolling; `data-state="dragging"`. |
+| `open` | (`menu` only) Popover panel is visible; trigger has `aria-expanded="true"`; `data-state="open"`. |
+| `dragging` | (`segmented` / `wheel` only) Indicator pill/band is in mid-glide or the drum is scrolling; `data-state="dragging"`. |
 | `focused` | `:focus-visible` ring on the focused element; visible only on keyboard. |
 | `disabled` | Whole-control: `data-disabled`; `aria-disabled="true"`; trigger/row dimmed at reduced opacity; `pointer-events: none`; removed from tab order. |
 | `item-disabled` | Per-item: `PickerItem.disabled`; option greyed; `aria-disabled` on that option; ignored by pointer + keyboard navigation. |
@@ -129,9 +112,9 @@ Full transition matrix:
 
 | From → To | Trigger |
 |-----------|---------|
-| `idle → open` | `menu`/`navigationLink`: trigger click / `Enter` / `Space` / `↓` |
-| `open → idle` | `menu`/`navigationLink`: option selected / `Escape` / outside-click / `Tab` (focus leaves panel) |
-| `idle → dragging` | `segmented`/`inline`: pointer-down on a non-selected option starts glide; `wheel`: scroll begins |
+| `idle → open` | `menu`: trigger click / `Enter` / `Space` / `↓` |
+| `open → idle` | `menu`: option selected / `Escape` / outside-click / `Tab` (focus leaves panel) |
+| `idle → dragging` | `segmented`: pointer-down on a non-selected option starts glide; `wheel`: scroll begins |
 | `dragging → idle` | Pointer-up / scroll snap complete / `release()` from lens |
 | `idle → focused` | `Tab` brings keyboard focus into the control |
 | `focused → idle` | `Tab` moves focus out of the control |
@@ -164,14 +147,6 @@ would be inference-only. On coarse pointers the hit target clamps up to
     option.
   - Focus is restored to the trigger on close regardless of dismissal method
     (handled by `<Popover>` primitive).
-- **`inline` pointer / keyboard:**
-  - Click/tap on any option selects it, gliding the glass pill to that row via
-    `useLiquidLens` (`grab()` + `moveTo(offsetY, { follow: false })` +
-    `release()`).
-  - `↑`/`↓` move focus and selection (APG listbox: arrow keys move and select);
-    `Home`/`End` jump to first/last; disabled options skipped; no wrap (clamp).
-  - Roving tabindex: `tabIndex={0}` on the selected option, `tabIndex={-1}` on
-    the rest.
 - **`segmented` pointer / keyboard:**
   - Click/tap selects the tapped option; the glass pill glides to it (identical
     to Segmented's indicator motion: `grab()` + `moveTo(index * segWidth)` +
@@ -186,22 +161,17 @@ would be inference-only. On coarse pointers the hit target clamps up to
   - Keyboard (accessible listbox fallback): `↑`/`↓` scroll by one row; `Home`/
     `End` to first/last; `Enter` confirms.
   - 44pt minimum touch target per row via `--lq-hit-target-touch`.
-- **`navigationLink` pointer / keyboard:**
-  - Row click/tap opens the listbox in a `<Popover.Content role="listbox">`
-    sheet overlay, identical dismiss mechanics to `menu`.
-  - Inside the sheet: `↑`/`↓`, `Enter`, `Escape` — same as `menu` listbox
-    keyboard.
 - **Disabled:** `pointer-events: none`; not focusable (`tabIndex={-1}`); dimmed.
 - **Per-item `disabled`:** option ignored on pointer tap and keyboard navigation;
   `aria-disabled` set on that option element.
 - **Touch:** 44pt minimum hit target per interactive element.
-- **Motion:** `inline`, `segmented`, and `wheel` center band use `useLiquidLens`
+- **Motion:** `segmented` and `wheel` center band use `useLiquidLens`
   (shape `"pill"`) for the sliding indicator — same magnification family as
   Toggle/Slider/Segmented: rest pill grows into the glassy magnifier on `grab`,
   glides to the destination, contracts back on `release`. `prefers-reduced-motion:
   reduce` is honoured by the engine idle mode (snap, no glide/magnify); no
-  component-level work. `menu`/`navigationLink` open/close use the `<Popover>`
-  primitive's built-in scale/fade settle.
+  component-level work. `menu` open/close uses the `<Popover>` primitive's
+  built-in scale/fade settle.
 
 ## Accessibility
 
@@ -210,27 +180,19 @@ would be inference-only. On coarse pointers the hit target clamps up to
     + `aria-expanded` + `aria-controls`; `<Popover.Content>` carries
     `role="listbox"`; each option `role="option"` + `aria-selected`. (APG
     *Select-Only Combobox / Listbox-button* pattern.)
-  - `inline` — `role="listbox"` root; `role="option"` + `aria-selected` rows.
-    (APG *Listbox* pattern.)
   - `segmented` — `role="radiogroup"` root; `role="radio"` + `aria-checked` items.
     (APG *Radio Group* pattern — identical shape to Segmented.)
-  - `navigationLink` — `<button>` disclosure row that opens a
-    `role="listbox"` panel via `<Popover>` (APG *Disclosure* + *Listbox*
-    pattern). Row itself has no role beyond `button`.
   - `wheel` — `role="listbox"` accessible fallback with `role="option"` +
     `aria-selected`; the visual drum rows are `aria-hidden` except the selected
     one which is announced.
 - **Accessible name:** `aria-label` or `aria-labelledby` required on the root;
-  the control renders no group text of its own (mirrors Segmented). The optional
-  `children` caption (`navigationLink` leading label) is `aria-hidden` and
-  supplements — it does not supply — the accessible name.
-- **Roving tabindex:** for `inline`, `segmented`, and `wheel` — `tabIndex={0}` on
+  the control renders no group text of its own (mirrors Segmented).
+- **Roving tabindex:** for `segmented` and `wheel` — `tabIndex={0}` on
   the selected item, `tabIndex={-1}` on the rest; `Tab` is one stop
   into/out of the group.
 - **Keyboard map summary:**
-  - `menu` / `navigationLink` trigger: `Enter`, `Space`, `↓` open; `Esc` close.
-  - `inline` / `wheel` (listbox): `↑`/`↓` move + select; `Home`/`End`;
-    `Enter` confirms.
+  - `menu` trigger: `Enter`, `Space`, `↓` open; `Esc` close.
+  - `wheel` (listbox): `↑`/`↓` move + select; `Home`/`End`; `Enter` confirms.
   - `segmented` (radiogroup): `←`/`→`/`↑`/`↓` move + select; `Home`/`End`.
   - Disabled items are skipped; no wrap (clamp at ends) — mirrors Segmented.
 - **`aria-disabled`:** whole-control and per-item disabled both use
@@ -257,22 +219,20 @@ component source (ADR-0003 / ADR-0025). Resolution is via `data-*` attribute
 selectors in the component CSS, not inline `style` (only the engine's
 lens/glass custom-prop carve-out via `GlassPrimitive` is permitted inline).
 
-- **Accent / current-value text (`menu` trigger, `navigationLink` label):**
+- **Accent / current-value text (`menu` trigger):**
   `--lq-color-accent` (theme-stable system blue by default; replaces `--lq-color-
   system-blue-default-{light,dark}` with the shared accent token so the control
   is consistent with the rest of the system).
-- **Popover panel (`menu`/`navigationLink`):** `GlassPrimitive material="frosted"`
+- **Popover panel (`menu`):** `GlassPrimitive material="frosted"`
   inside `<Popover.Content>`; the four-layer glass surface (`--lq-glass-*`) is
   owned by the engine via `useGlass`; Picker never references `--lq-glass-*`
   directly. Drop shadow `--lq-shadow-ambient-*`; radius `--lq-radius-large`.
-- **Selection indicator (`inline`, `segmented`):** `GlassPrimitive material="clear"`
+- **Selection indicator (`segmented`):** `GlassPrimitive material="clear"`
   pill; the coat opacity is `calc(1 - var(--lq-lens-progress))`, revealing the
   magnifier mid-glide exactly as Toggle/Slider/Segmented do. Coat fill =
   `color-mix(in srgb, light-dark(var(--lq-color-bg-primary), …light-grey…)
   <indicator-alpha>%, transparent)` via `--lq-picker-indicator-alpha`; scheme-
-  adaptive (darker-than-bg in light, lighter-than-bg in dark — cite:
-  `light/inline--selected-two.png` ↔ `dark/inline--selected-two.png`).
-  Pill radius `--lq-radius-pill`; pill inset `--lq-picker-pad`.
+  adaptive. Pill radius `--lq-radius-pill`; pill inset `--lq-picker-pad`.
 - **Selection band (`wheel`):** `GlassPrimitive material="clear"` horizontal
   band spanning the full drum width; same coat mechanism. Radius
   `--lq-radius-regular`; height `--lq-picker-wheel-band-h`.
@@ -285,7 +245,7 @@ lens/glass custom-prop carve-out via `GlassPrimitive` is permitted inline).
 - **Checkmark (menu popover selected option):** `--lq-color-accent`; sized
   `--lq-icon-size-small`; `aria-hidden="true"`.
 - **`--lq-picker-pad`:** the single component-local padding token feeding BOTH
-  block and inline axes (ADR-0026 `padding_symmetry`). Applied to the inline
+  block and inline axes (ADR-0026 `padding_symmetry`). Applied to the segmented
   selection pill inset and the trigger button padding.
 - **Wheel geometry:** `--lq-picker-wheel-h` (drum visible height; anchored to
   the SwiftUI `.frame(height: 150)` = `~150pt`; resolved via `--lq-space-*`),
@@ -318,9 +278,9 @@ screenshot suite.
 | ipados  | ✓  | ✓  | ✓  | ✓  | ✓   |
 
 Platform-specific notes:
-- **iOS/iPadOS:** `menu` and `navigationLink` popovers use the shared
-  `<Popover>` frosted glass panel (same as macOS); 44pt touch targets enforced
-  on all options. HIG source: [iOS 26 Pickers](https://developer.apple.com/design/human-interface-guidelines/pickers).
+- **iOS/iPadOS:** `menu` popovers use the shared `<Popover>` frosted glass panel
+  (same as macOS); 44pt touch targets enforced on all options. HIG source:
+  [iOS 26 Pickers](https://developer.apple.com/design/human-interface-guidelines/pickers).
 - **macOS:** `wheel` style is visually unusual on macOS (no native analogue);
   it is spec'd and shipped but is a secondary concern. The `menu` style is the
   primary macOS style. HIG source: [macOS 26 Pop-up Buttons](https://developer.apple.com/design/human-interface-guidelines/pop-up-buttons).
@@ -355,7 +315,7 @@ Slider / Segmented.
    `GlassPrimitive` indicators only; `<Popover.Content>` extends
    `PresentationalProps`).
 7. The shared `<Popover>` primitive (`src/overlay/overlay.tsx`) is reused for
-   `menu` and `navigationLink` styles — no per-component overlay is invented.
+   the `menu` style — no per-component overlay is invented.
 
 ## Out of scope
 
@@ -363,8 +323,8 @@ Slider / Segmented.
   ADR-0023); no `size` prop. PickerDemo exercises no `.controlSize`.
 - **`tint` axis** — no `tint` prop in v1; accent is always `--lq-color-accent`.
   PickerDemo exercises no `.tint`.
-- **`.segmented` style** — the SwiftUI `.segmented` pickerStyle already exists as
-  the standalone `segmented` React component; Picker does not re-implement it.
+- **`.inline` style** — removed; the SwiftUI `.inline` pickerStyle is out of scope.
+- **`.navigationLink` style** — removed; the SwiftUI `.navigationLink` pickerStyle is out of scope.
 - **Multi-select** — `Picker(sources:selection:…)` binding form is out of scope;
   single-select string value only.
 - **Tick marks / step indicators** — no drawn notches in the wheel drum in v1.
