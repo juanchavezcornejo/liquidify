@@ -104,7 +104,7 @@ export const Default: Story = {
               ↑/↓ · Home/End. */}
           <Stack gap="var(--lq-space-24)">
             {/* Default — five-row drum, fills its parent's width. */}
-            <Picker aria-label="Number" items={WHEEL_ITEMS} style="wheel" defaultValue="13" />
+            <Picker aria-label="Number" items={WHEEL_ITEMS} variant="wheel" defaultValue="13" />
             {/* Flexible — adopts the parent box's width and (via the
                 --lq-picker-wheel-h token) height; rows + pill re-centre for it. */}
             <div
@@ -115,7 +115,7 @@ export const Default: Story = {
                 } as CSSProperties
               }
             >
-              <Picker aria-label="Month" items={MONTHS} style="wheel" defaultValue="may" />
+              <Picker aria-label="Month" items={MONTHS} variant="wheel" defaultValue="may" />
             </div>
           </Stack>
         </StorySection>
@@ -123,7 +123,7 @@ export const Default: Story = {
 
       {/* Palette — the SwiftUI `.palette` pickerStyle. It IS a SegmentedControl:
           the same glass track, magnifier indicator, motion, and keyboard map,
-          driven through <Picker style="palette">. Counts mirror the
+          driven through <Picker variant="palette">. Counts mirror the
           SegmentedControl Content section so the two read identically. */}
       <SectionCard>
         <StorySection title="Palette">
@@ -133,11 +133,11 @@ export const Default: Story = {
               — just driven as a Picker. Equal-width segments (2 / 3 / 5), icon-only, and disabled.
             </Caption>
             <Stack gap="var(--lq-space-8)">
-              <Picker aria-label="On Off" items={PALETTE_2} style="palette" defaultValue="on" />
-              <Picker aria-label="Period" items={PALETTE_3} style="palette" defaultValue="week" />
-              <Picker aria-label="One to five" items={PALETTE_5} style="palette" defaultValue="3" />
-              <Picker aria-label="View" items={PALETTE_ICONS} style="palette" />
-              <Picker aria-label="Disabled palette" items={PALETTE_3} style="palette" defaultValue="week" disabled />
+              <Picker aria-label="On Off" items={PALETTE_2} variant="palette" defaultValue="on" />
+              <Picker aria-label="Period" items={PALETTE_3} variant="palette" defaultValue="week" />
+              <Picker aria-label="One to five" items={PALETTE_5} variant="palette" defaultValue="3" />
+              <Picker aria-label="View" items={PALETTE_ICONS} variant="palette" />
+              <Picker aria-label="Disabled palette" items={PALETTE_3} variant="palette" defaultValue="week" disabled />
             </Stack>
           </Stack>
         </StorySection>

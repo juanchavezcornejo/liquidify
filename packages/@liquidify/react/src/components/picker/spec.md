@@ -8,8 +8,8 @@ variants.
 ## Purpose
 
 A single-select control that chooses one value from a discrete set of options.
-The picker's visual form varies entirely with its `style` prop — each `style`
-value corresponds to a SwiftUI `pickerStyle` modifier, yielding five distinct
+The picker's visual form varies entirely with its `variant` prop — each
+`variant` value corresponds to a SwiftUI `pickerStyle` modifier, yielding five distinct
 interaction surfaces from the same props surface. The canonical glass materials
 appear on the **moving and floating elements only**: the floating popover panel
 (`menu` style), the sliding selection pill (`inline` and `palette` styles), and
@@ -26,13 +26,13 @@ This component is scoped to the **picker-unique** styles. The `segmented`
 component (already built) handles the `.segmented` / `radiogroup` pattern
 independently; the `palette` style here is a presentational-only horizontal pill
 group that shares its ARIA shape with Segmented but is owned by Picker for its
-`style` prop surface.
+`variant` prop surface.
 
 ## Anatomy
 
-The DOM root is a wrapper `<div>` with `data-style`, `data-disabled`, and
+The DOM root is a wrapper `<div>` with `data-variant`, `data-disabled`, and
 `data-size` attributes set. The root carries no ARIA role of its own — the ARIA
-root depends on the active `style`:
+root depends on the active `variant`:
 
 - **`menu`** — root renders a `<Popover>` compound component (the shared
   `src/overlay/overlay.tsx` primitive — do NOT invent a per-component overlay).
@@ -62,7 +62,7 @@ root depends on the active `style`:
   its individual fading rows, leaving only the selected item announced.
 
 - **`navigationLink`** — root is a `<button>` disclosure row: leading
-  `--lq-color-accent` label text (from the `label` prop) and trailing current
+  `--lq-color-accent` label text (from the `children` caption) and trailing current
   value in `--lq-color-label-secondary`. On activation it opens the option list
   in a `<Popover.Content role="listbox">` sheet overlay, sharing the same
   `<Popover>` primitive. No glass on the row itself; the glass panel is the same
@@ -79,10 +79,10 @@ dismiss, and focus-restore — Picker never re-implements these (ADR-0016).
 
 ## Variants
 
-The `style` prop (`style?: PickerStyle`, default `"menu"`) is the entire variant
-axis, mapping SwiftUI `pickerStyle` modifiers to React string literals:
+The `variant` prop (`variant?: PickerVariant`, default `"menu"`) is the entire
+variant axis, mapping SwiftUI `pickerStyle` modifiers to React string literals:
 
-| `style` value    | SwiftUI analogue         | Rendered form                                                                |
+| `variant` value  | SwiftUI analogue         | Rendered form                                                                |
 |------------------|--------------------------|------------------------------------------------------------------------------|
 | `"menu"`         | `.menu`                  | Compact current-value button in system blue + chevron; opens a frosted-glass popover listbox. |
 | `"inline"`       | `.inline`                | Full vertical list of options; selected row on a sliding glass pill.         |
@@ -101,10 +101,10 @@ selection indicators.
 
 | SwiftUI `Picker` | React `<Picker>` | Notes |
 |------------------|------------------|-------|
-| `Picker(_ title:, selection: Binding<V>, content:)` | `label?: ReactNode` / `aria-label` / `aria-labelledby` + `value?: string` + `onChange(next: string)` | `title` becomes the accessible name; `selection: Binding<V>` splits into `value` (controlled) + `onChange`; single-select, string-keyed (ADR-0015). |
+| `Picker(_ title:, selection: Binding<V>, content:)` | `children?: ReactNode` (caption) / `aria-label` / `aria-labelledby` + `value?: string` + `onChange(next: string)` | `title` becomes the accessible name (via `aria-label`/`aria-labelledby`); the optional `children` caption is the `navigationLink` leading label; `selection: Binding<V>` splits into `value` (controlled) + `onChange`; single-select, string-keyed (ADR-0015). |
 | `@State sel = 1` seed | `defaultValue?: string` (default `items[0].value`) | Uncontrolled seed; mirrors Segmented exactly. |
 | `Text(opts[i]).tag(i)` | `items: PickerItem[]` where `PickerItem = { value: string; label: ReactNode; disabled?: boolean; icon?: ReactNode }` | `.tag` → `value`; `Text`/`Label` → `label`; `Label(systemImage:)` → `icon`. |
-| `.pickerStyle(.menu)` / `.inline` / `.wheel` / `.navigationLink` / `.palette` | `style?: PickerStyle` (`"menu" \| "inline" \| "wheel" \| "navigationLink" \| "palette"`) | The whole variant axis. Default `"menu"`. |
+| `.pickerStyle(.menu)` / `.inline` / `.wheel` / `.navigationLink` / `.palette` | `variant?: PickerVariant` (`"menu" \| "inline" \| "wheel" \| "navigationLink" \| "palette"`) | The whole variant axis. Default `"menu"`. |
 | `.disabled(true)` | `disabled?: boolean` | Whole-control disable: `data-disabled` + `aria-disabled` + `pointer-events: none` + removed from tab order. Per-item via `PickerItem.disabled`. |
 | `.controlSize(_:)` | — (deferred; see Sizes) | No size axis in v1. |
 | `.tint(_:)` | — (deferred; see Out of scope) | No tint axis in v1; accent is always `--lq-color-accent`. |
@@ -220,9 +220,10 @@ would be inference-only. On coarse pointers the hit target clamps up to
   - `wheel` — `role="listbox"` accessible fallback with `role="option"` +
     `aria-selected`; the visual drum rows are `aria-hidden` except the selected
     one which is announced.
-- **Accessible name:** `aria-label` or `aria-labelledby` required on the root
-  (or `label` prop, rendered as an associated `<label>`); the control renders no
-  group text of its own (mirrors Segmented).
+- **Accessible name:** `aria-label` or `aria-labelledby` required on the root;
+  the control renders no group text of its own (mirrors Segmented). The optional
+  `children` caption (`navigationLink` leading label) is `aria-hidden` and
+  supplements — it does not supply — the accessible name.
 - **Roving tabindex:** for `inline`, `palette`, and `wheel` — `tabIndex={0}` on
   the selected item, `tabIndex={-1}` on the rest; `Tab` is one stop
   into/out of the group.

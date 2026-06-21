@@ -60,8 +60,8 @@ import "../../styles.css"
 
 export type { ControlProps } from "../../liquid-component-props"
 
-/** The style variants of the Picker — maps to SwiftUI `pickerStyle`. */
-export type PickerStyle = "menu" | "inline" | "wheel" | "navigationLink" | "palette"
+/** The visual variants of the Picker — maps to SwiftUI `pickerStyle`. */
+export type PickerVariant = "menu" | "inline" | "wheel" | "navigationLink" | "palette"
 
 /**
  * The corner the `menu`/`navigationLink` bloom panel anchors to.
@@ -100,7 +100,7 @@ export interface PickerItem {
  * always `--lq-color-accent`). As a control it also exposes no `material` /
  * `perf` (the glass materials are fixed engine details per ADR-0016/0023).
  * Picker adds the value-bearing string controlled triad (ADR-0015), the `items`
- * model, whole-control `disabled`, and the `style` variant axis.
+ * model, whole-control `disabled`, and the `variant` axis.
  *
  * @remarks
  * The control renders no group text of its own, so an accessible name **must**
@@ -142,14 +142,18 @@ export interface PickerProps extends ControlProps, Pick<AriaAttributes, "aria-la
   readonly disabled?: boolean
 
   /**
-   * The visual style of the picker — maps to SwiftUI `pickerStyle`.
+   * The visual variant of the picker — maps to SwiftUI `pickerStyle`.
    *
    * @defaultValue `"menu"`
    */
-  readonly style?: PickerStyle
+  readonly variant?: PickerVariant
 
-  /** Optional visible label node (supplement to `aria-label`). */
-  readonly label?: ReactNode
+  /**
+   * Optional visible caption node — the leading accent label of the
+   * `navigationLink` variant (a supplement to `aria-label`, not a replacement).
+   * Ignored by the other variants.
+   */
+  readonly children?: ReactNode
 
   /**
    * Uncontrolled seed for the open state of the menu/navigationLink popover
@@ -234,8 +238,8 @@ const BLOOM_PEAK_SCALE = 70
 /**
  * Picker — the multi-style value-selection control of `\@liquidify/react`.
  *
- * Renders one of five picker styles based on the `style` prop, each mapping to
- * a SwiftUI `pickerStyle` variant. The glass material renders on the floating
+ * Renders one of five picker styles based on the `variant` prop, each mapping
+ * to a SwiftUI `pickerStyle`. The glass material renders on the floating
  * popover panel (`menu`/`navigationLink`) or on the sliding indicator pill
  * (`inline`/`palette`) or the center selection band (`wheel`). Controlled or
  * uncontrolled per ADR-0015.
@@ -259,10 +263,10 @@ export const Picker = ({
   defaultValue,
   onChange,
   disabled = false,
-  style = "menu",
+  variant = "menu",
   className,
   ref: forwardedRef,
-  label,
+  children,
   defaultOpen = false,
   placement = "top-left",
   "aria-label": ariaLabel,
@@ -290,7 +294,7 @@ export const Picker = ({
     [isControlled, onChange],
   )
 
-  if (style === "inline") {
+  if (variant === "inline") {
     return (
       <PickerInlineImpl
         items={items}
@@ -306,7 +310,7 @@ export const Picker = ({
     )
   }
 
-  if (style === "palette") {
+  if (variant === "palette") {
     return (
       <PickerPaletteImpl
         items={items}
@@ -322,7 +326,7 @@ export const Picker = ({
     )
   }
 
-  if (style === "wheel") {
+  if (variant === "wheel") {
     return (
       <PickerWheelImpl
         items={items}
@@ -343,8 +347,8 @@ export const Picker = ({
       items={items}
       selectedValue={resolved}
       disabled={disabled}
-      pickerStyle={style === "navigationLink" ? "navigationLink" : "menu"}
-      label={label}
+      pickerStyle={variant === "navigationLink" ? "navigationLink" : "menu"}
+      label={children}
       ariaLabel={ariaLabel}
       ariaLabelledby={ariaLabelledby}
       onSelect={handleSelect}
@@ -782,7 +786,7 @@ function PickerPaletteImpl({
   // glass surface, magnifier Thumb, native radios, and lens machinery verbatim
   // (`.lq-segmented-control*` classes + tokens), so its look and feel are
   // byte-identical — the only difference is the public surface (`<Picker
-  // style="palette">`). Body lifted from SegmentedControl, with selection owned
+  // variant="palette">`). Body lifted from SegmentedControl, with selection owned
   // by the Picker parent (`selectedValue` / `onSelect`) instead of local state.
   const selectedIndex = indexOf(items, selectedValue)
   // A per-instance name scopes the native radio group so two palettes never share
