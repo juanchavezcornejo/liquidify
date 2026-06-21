@@ -33,11 +33,11 @@
  * <ProgressIndicator aria-label="Uploading" value={0.6} tint="blue" />
  * ```
  */
-import { type AriaAttributes, type ReactElement, type ReactNode, useEffect, useRef } from "react"
+import type { AriaAttributes, ReactElement, ReactNode } from "react"
 import type { LiquidColor, SizedControlProps } from "../../liquid-component-props"
+import { StatusBar } from "../../shared/status-bar"
 import type { Size } from "../../sizing"
 import "../../styles.css"
-import { Track } from "../../track"
 
 export type { LiquidColor } from "../../liquid-component-props"
 export type { Size } from "../../sizing"
@@ -131,10 +131,8 @@ const clamp = (n: number, lo: number, hi: number): number => Math.max(lo, Math.m
  * - Named export only. No default export (ADR, biome).
  * - Styling tokens-only (ADR-0003). No `useGlass` — this component carries no
  *   glass material.
- * - The fill width is written to `--lq-progress-fill-w` on the root element via
- *   `useEffect` + `style.setProperty` — the only way to pass a dynamic percentage
- *   to CSS without a banned inline-style prop (ADR-0003 carve-out requires
- *   var(--lq-*) values; a percentage is not a token reference).
+ * - Fill width is delegated to `StatusBar` via the `value` prop — the
+ *   `--lq-sb-fill-w` CSS custom property is written there (ADR-0003 carve-out).
  *
  * @example
  * ```tsx
@@ -156,35 +154,16 @@ export const ProgressIndicator = ({
   // Resolve the variant: explicit > auto-by-value
   const resolvedVariant = variant ?? (value !== undefined ? "linear" : "circular")
 
-  // Clamp and scale the value to 0–100 for aria-valuenow
   const isDeterminate = value !== undefined
   const clamped = isDeterminate ? clamp(value, 0, 1) : 0
   const ariaValueNow = isDeterminate ? Math.round(clamped * 100) : undefined
-  const fillWPct = isDeterminate ? `${Math.round(clamped * 100)}%` : null
-
-  const rootRef = useRef<HTMLDivElement>(null)
 
   const setRef = (node: HTMLDivElement | null): void => {
-    rootRef.current = node
     if (typeof forwardedRef === "function") forwardedRef(node)
     else if (forwardedRef !== null && forwardedRef !== undefined) {
       ;(forwardedRef as { current: HTMLElement | null }).current = node
     }
   }
-
-  // Write the fill width to a CSS custom property on the root element so the
-  // CSS fill <span> (`.lq-progress-fill`) can read the --lq-progress-fill-w
-  // local custom property. Using setProperty avoids an inline style prop
-  // with a non-token percentage value (ADR-0003).
-  useEffect(() => {
-    const el = rootRef.current
-    if (el === null) return
-    if (fillWPct !== null) {
-      el.style.setProperty("--lq-progress-fill-w", fillWPct)
-    } else {
-      el.style.removeProperty("--lq-progress-fill-w")
-    }
-  }, [fillWPct])
 
   return (
     <div
@@ -250,7 +229,12 @@ export const ProgressIndicator = ({
            a pill groove + a tinted fill whose width reads --lq-progress-fill-w
            (set on the root by the useEffect above). No knob — the bar is a
            status display, not an input. */
-        <Track className="lq-progress-track" railClassName="lq-progress-rail" fillClassName="lq-progress-fill" />
+        <StatusBar
+          value={value}
+          className="lq-progress-track"
+          railClassName="lq-progress-rail"
+          fillClassName="lq-progress-fill"
+        />
       ) : null}
     </div>
   )

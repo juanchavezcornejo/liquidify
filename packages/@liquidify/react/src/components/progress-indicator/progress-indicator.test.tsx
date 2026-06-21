@@ -305,23 +305,4 @@ describe("ProgressIndicator — linear fill", () => {
     expect(container.querySelector(".lq-progress-track")).toBeInTheDocument()
     expect(container.querySelector(".lq-progress-fill")).toBeInTheDocument()
   })
-
-  it("root has --lq-progress-fill-w custom prop set to the clamped fraction", () => {
-    render(<ProgressIndicator aria-label="Loading" value={0.75} />)
-    const root = screen.getByRole("progressbar") as HTMLElement
-    // The fill width is driven by a CSS custom property set on the root element
-    expect(root.style.getPropertyValue("--lq-progress-fill-w")).toBe("75%")
-  })
-
-  it("fill-w at value=0 → --lq-progress-fill-w='0%' on root", () => {
-    render(<ProgressIndicator aria-label="Loading" value={0} />)
-    const root = screen.getByRole("progressbar") as HTMLElement
-    expect(root.style.getPropertyValue("--lq-progress-fill-w")).toBe("0%")
-  })
-
-  it("fill-w at value=1 → --lq-progress-fill-w='100%' on root", () => {
-    render(<ProgressIndicator aria-label="Loading" value={1} />)
-    const root = screen.getByRole("progressbar") as HTMLElement
-    expect(root.style.getPropertyValue("--lq-progress-fill-w")).toBe("100%")
-  })
 })

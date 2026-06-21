@@ -3185,9 +3185,6 @@
   --lq-progress-spinner-active-opacity: 1;
   --lq-progress-spinner-inactive-opacity: 0.08;
 
-  /* Fill width (set by JS via setProperty on the root element). */
-  --lq-progress-fill-w: 0%;
-
   /* Vertical stack — the spinner/bar and its optional label share one column.
      Circular: align-items center so the label is centred BELOW the spinner.
      Linear: [data-variant="linear"] overrides to flex-start so the label sits
@@ -3237,8 +3234,8 @@
 
 /* --- Linear bar (linear variant) --- */
 
-/* The bar IS the shared <Track> (src/track.tsx) — the Slider rail minus the
-   thumb. The wrapper (.lq-track .lq-progress-track) is the positioning context
+/* The bar IS the shared <StatusBar> (src/shared/status-bar.tsx) — the Slider
+   rail minus the thumb. The wrapper (.lq-track .lq-progress-track) is the positioning context
    at the Slider's fixed width + rail thickness (the shared --lq-track-* tokens);
    the groove (.lq-progress-rail) and fill (.lq-progress-fill) are absolute pill
    bars (pill radius from the shared .lq-track-rail/.lq-track-fill). */
@@ -3257,12 +3254,12 @@
   background-color: var(--lq-track-inactive-bg, var(--lq-color-separator));
 }
 
-/* Accent fill — width is the JS-set --lq-progress-fill-w (0%…100%). */
+/* Accent fill — width is the StatusBar-set --lq-sb-fill-w (0%…100%). */
 .lq-progress-fill {
   position: absolute;
   inset-block: 0;
   inset-inline-start: 0;
-  width: var(--lq-progress-fill-w, 0%);
+  width: var(--lq-sb-fill-w, 0%);
   /*
    * --lq-progress-fill-min-width: zero so value=0 renders only the faint
    * neutral groove with no fill stub (sim shows a clean empty groove at value=0).
