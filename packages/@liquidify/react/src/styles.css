@@ -2209,6 +2209,15 @@
   display: inline-grid;
 }
 
+/* Track wrapper for SegmentedControl's indicator — display: contents removes
+   the span from the grid flow so it does not become a spurious 1fr column in
+   the control's grid-auto-flow: column layout. The absolutely-positioned
+   Thumb child still positions relative to .lq-segmented-control
+   (position: relative), identical to the pre-wrapper state. */
+.lq-segmented-control-indicator-track {
+  display: contents;
+}
+
 /* The glass indicator pill: inset a few pt from the rail, sized to one segment
    (column width set per [data-count] below). On selection it BLOOMS into the
    magnifier — its box interpolates per-axis off --lq-lens-progress between the
