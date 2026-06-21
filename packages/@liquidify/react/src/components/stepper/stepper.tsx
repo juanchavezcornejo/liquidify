@@ -108,11 +108,13 @@ export interface StepperProps
   readonly step?: number
 
   /**
-   * Optional visible label text (shown next to the capsule in a row).
-   * Also serves as the accessible name source for the segment buttons:
-   * `"<label>, Decrement"` / `"<label>, Increment"`.
+   * Optional visible label content, rendered next to the capsule in a row —
+   * the SwiftUI `label:` closure / `init(_ titleKey:)` analogue
+   * (`<Stepper aria-label="Quantity">Quantity</Stepper>`). The accessible name
+   * is **not** sourced from here; supply `aria-label` / `aria-labelledby` for
+   * the screen-reader name (the segment buttons derive theirs from it).
    */
-  readonly label?: ReactNode
+  readonly children?: ReactNode
 
   /**
    * Fires on each `+` press in callback-only mode.
@@ -168,7 +170,7 @@ export const Stepper = ({
   min,
   max,
   step = 1,
-  label,
+  children,
   onIncrement,
   onDecrement,
   onEditingChanged,
@@ -296,7 +298,7 @@ export const Stepper = ({
       onKeyDown={handleKeyDown}
       {...valueAttrs}
     >
-      {label !== undefined && label !== null && <span className="lq-stepper-label">{label}</span>}
+      {children !== undefined && children !== null && <span className="lq-stepper-label">{children}</span>}
       <GlassPrimitive as="span" material="regular" shape="pill" className="lq-stepper-capsule">
         <button
           type="button"

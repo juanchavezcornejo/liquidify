@@ -90,7 +90,7 @@ Stepper (the demo renders no accent; see Tokens).
 | `value: Binding<V>` | `value` (controlled) / `defaultValue` (uncontrolled seed) | The controlled-numeric triad (ADR-0015). A `Binding` splits into controlled `value` + `onChange`, or uncontrolled `defaultValue`. Presence selects `variant="value"`. |
 | `in: ClosedRange<V>` | `min` / `max` | Inclusive range bounds. Demo uses `0...10`, `0...5`. Omitting both defaults to unbounded (`-Infinity` / `Infinity`). |
 | `step: V.Stride` | `step` | Increment/decrement magnitude. SwiftUI default `1`; demo never sets it explicitly. React default `1`. |
-| `init(_ titleKey:)` / `label: () -> Label` | `label` (ReactNode / string) | Leading text label (visible + accessible name source). Demo: `"Quantity: \(qty)"`, `Text("Bounded 0–10")`, `"Custom actions"`. |
+| `init(_ titleKey:)` / `label: () -> Label` | `children` (ReactNode / string) | Leading visible label content rendered next to the capsule. The accessible name is sourced from `aria-label` / `aria-labelledby`, not `children`. Demo: `"Quantity: \(qty)"`, `Text("Bounded 0–10")`, `"Custom actions"`. |
 | `onIncrement: (() -> Void)?` | `onIncrement?` | Callback-only mode (`variant="callback"`). Fires on each `+` press. |
 | `onDecrement: (() -> Void)?` | `onDecrement?` | Callback-only mode. Fires on each `−` press. |
 | `onEditingChanged: (Bool) -> Void` | `onEditingChanged?(editing: boolean)` | Fires `true` on segment press-start, `false` on release. Optional; mirrors Slider's adoption of this pattern. |
@@ -198,10 +198,10 @@ thin capsule never falls below the touch floor.
   pointer-operable and screen-reader-pressable; keyboard value editing goes through
   the root `spinbutton` arrow-key handler.
 - **Accessible name** is required on the root — supply `aria-label` or
-  `aria-labelledby` pointing to the visible `label`. The segments derive their names
-  from the same label + the `"Decrement"` / `"Increment"` suffix. The control renders
-  its own `label` text if a `label` prop / `children` is provided; otherwise
-  `aria-label` / `aria-labelledby` is mandatory.
+  `aria-labelledby`. The segments derive their names from the root `aria-label`
+  + the `"Decrement"` / `"Increment"` suffix. The control renders its own visible
+  text if `children` is provided; the accessible name still comes from
+  `aria-label` / `aria-labelledby`, which is mandatory.
 - **Keyboard map** (APG spinbutton, normative):
 
   | Key | Action |
@@ -225,7 +225,7 @@ thin capsule never falls below the touch floor.
   on that segment.
 - **Color-only (ADR-0019):** the at-limit state is conveyed by the segment becoming
   inert (pointer/keyboard non-response) AND glyph dimming — not colour alone. The
-  value is conveyed by `aria-valuenow` and the consumer's `label` text; the capsule
+  value is conveyed by `aria-valuenow` and the consumer's `children` text; the capsule
   material change is supplementary.
 - **Focus ring** (WCAG 2.2 SC 2.4.13): the Toggle/Slider two-stop `box-shadow`
   stack on `:focus-visible` — a 2px halo of `--lq-color-bg-primary` immediately
