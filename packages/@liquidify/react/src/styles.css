@@ -2638,15 +2638,15 @@
   width: 100%;
 }
 
-/* Display mode — block (the default) is a block-level flex column that fills its
-   container; inline-block is inline-level and hugs its content. Driven by the
-   `data-display` attribute. (SegmentedControl's equivalent axis is its own
-   `distribution` prop — fill / fit.) */
-.lq-text-field[data-display="block"] {
+/* Display mode — fill (the default) is a block-level flex column that fills its
+   container; fit is inline-level and hugs its content. Driven by the
+   `data-display` attribute. (Mirrors SegmentedControl's `distribution` axis —
+   same fill / fit vocabulary.) */
+.lq-text-field[data-display="fill"] {
   display: flex;
   width: 100%;
 }
-.lq-text-field[data-display="inline-block"] {
+.lq-text-field[data-display="fit"] {
   display: inline-flex;
   width: auto;
 }

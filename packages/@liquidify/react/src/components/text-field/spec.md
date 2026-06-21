@@ -8,9 +8,10 @@ iPadOS 26, and macOS 26. The web analogue of SwiftUI `TextField` /
 ## Purpose
 
 A user-editable control for entering freeform text — the canonical glass input
-field. The `.roundedBorder` variant (the only one drawing the glass shell)
-renders a translucent refractive rounded-rect with a thin hairline border;
-`automatic` and `plain` render borderless (placeholder text only). The
+field. The `rounded` (`.roundedBorder`) and `prominent` (library-extension)
+variants draw the glass shell — a translucent refractive rounded-rect (rounded)
+or full-pill hero field (prominent) with a thin hairline border; `automatic` and
+`plain` render borderless (placeholder text only). The
 signature material behaviour is the glass shell itself: the editable surface is
 the glass element — unlike Toggle/Slider where glass rides the moving thumb,
 a text field's glass rides the field shell (the affordance surface). Tint
@@ -45,8 +46,9 @@ Storybook page — locked **StorySections** from `STORY_SECTION_VOCAB`:
 
 | StorySection     | Shows                                                                       |
 |------------------|----------------------------------------------------------------------------|
-| Styles           | `automatic`, `plain`, and `rounded` variants side by side, light + dark.   |
+| Styles           | `automatic`, `plain`, `rounded`, and `prominent` variants, light + dark.   |
 | Content          | single-line, secure (masked dots), and multiline variants, light + dark.   |
+| Layout           | `display` (`fill` vs `fit`) and multiline `sizing` (`fixed`/`relative`/`content`). |
 | States & Content | enabled and disabled fields, light + dark.                                 |
 | Tint palette     | the caret/selection accent across all thirteen `LiquidColor` tints.        |
 
@@ -54,9 +56,10 @@ No `Sizes` section — TextField is non-sizable (see Sizes).
 
 ## Variants
 
-`variant?: "automatic" | "plain" | "rounded"`, default `"rounded"`. Resolved
-via the `data-variant` attribute selector in CSS (the SwiftUI `.textFieldStyle`
-family, mapped to one prop). The orthogonal `tint` axis recolours the caret and
+`variant?: "automatic" | "plain" | "rounded" | "prominent"`, default
+`"rounded"`. Resolved via the `data-variant` attribute selector in CSS (the
+SwiftUI `.textFieldStyle` family, mapped to one prop; `prominent` is a library
+extension — see below). The orthogonal `tint` axis recolours the caret and
 selection; it is not a variant. `secure` and `multiline` are orthogonal
 capability props, not variants.
 
@@ -64,11 +67,15 @@ capability props, not variants.
 |--------------|---------------------------------|-------------------------------------------------------------------------------------|
 | `automatic`  | `.textFieldStyle(.automatic)`   | Borderless: no fill, no border — placeholder text only. In iOS 26 `.automatic` resolves to the plain/borderless treatment. |
 | `plain`      | `.textFieldStyle(.plain)`       | Borderless: identical to `automatic` in the reference build (no fill, no border).  |
-| `rounded`    | `.textFieldStyle(.roundedBorder)` | The only variant drawing the glass shell: translucent-fill rounded-rect with a hairline border and continuous corners (less than a full capsule radius). |
+| `rounded`    | `.textFieldStyle(.roundedBorder)` | Translucent-glass rounded-rect: translucent-fill with a hairline border and continuous corners (less than a full capsule radius). |
+| `prominent`  | — (library extension)           | Full-pill glassy "main field", for the one or two hero / main fields per screen — translucent glass, full-capsule shape. **No exact `.textFieldStyle` source**; an emphasis treatment beyond the SwiftUI surface. |
 
-Only `rounded` draws a glass shell. `automatic` and `plain` are kept as named
-variants (per the reference's three-row Styles section) even though they render
-identically in iOS 26 — the names are part of the SwiftUI surface contract.
+`rounded` and `prominent` draw a glass shell; `automatic` and `plain` are
+borderless. `automatic` and `plain` are kept as named variants (per the
+reference's three-row Styles section) even though they render identically in
+iOS 26 — the names are part of the SwiftUI surface contract. `prominent` is a
+deliberate library extension (no SwiftUI `.textFieldStyle(.prominent)` exists);
+reserve it for hero fields.
 
 ### SwiftUI → React prop map
 
@@ -76,10 +83,12 @@ identically in iOS 26 — the names are part of the SwiftUI surface contract.
 |-------------------------------------|---------------------|-------|
 | `TextField(_ title:text:)` title arg | `placeholder` | The title string is the field's placeholder/prompt. Demo values: `"Placeholder"`, `"Editable"`, `"Multiline"`. |
 | `text: Binding<String>` | `value` (controlled) / `defaultValue` (uncontrolled seed) + `onChange(next: string)` | String-bearing controlled triad (ADR-0015). A `Binding<String>` splits into controlled `value`+`onChange`, or uncontrolled `defaultValue`. `onChange` fires the next string on every edit. Default `defaultValue=""`. |
-| `.textFieldStyle(.automatic \| .plain \| .roundedBorder)` | `variant?: "automatic" \| "plain" \| "rounded"` | The SwiftUI style family → one `variant` prop, resolved via `data-variant` in CSS. Default `"rounded"`. |
+| `.textFieldStyle(.automatic \| .plain \| .roundedBorder)` + `prominent` (extension) | `variant?: "automatic" \| "plain" \| "rounded" \| "prominent"` | The SwiftUI style family → one `variant` prop, resolved via `data-variant` in CSS. Default `"rounded"`. `prominent` is a library extension (full-pill hero field) with no exact `.textFieldStyle` source. |
 | `SecureField(_:text:)` | `secure?: boolean` | Masked-dot rendering; renders as `<input type="password">`. Same rounded shell as the default variant. |
 | `TextField(…, axis: .vertical)` | `multiline?: boolean` | Vertical-growing field; renders as `<textarea>`. |
 | `.lineLimit(2...4)` | `lineLimit?: { min: number; max: number }` | Row-range bound for `multiline`; demo uses `min: 2, max: 4`. |
+| `.lineLimit(_:reservesSpace:)` / CSS `field-sizing` | `sizing?: "fixed" \| "relative" \| "content"` | Multiline height behaviour: `fixed` locks to `lineLimit.min` rows; `relative` grows `min`→`max` then scrolls (default); `content` grows to fit all content. Only affects `multiline`. Resolved via `data-sizing` in CSS. |
+| — (web layout axis, no SwiftUI source) | `display?: "fill" \| "fit"` | Root layout: `fill` (default) fills the container width; `fit` hugs its content. The TextField sibling of SegmentedControl's `distribution`. Resolved via `data-display` in CSS. |
 | `.disabled(true)` | `disabled?: boolean` | Inherited from `ControlProps`; uses native `disabled` attribute on the inner element. |
 | `.tint(color)` | `tint?: LiquidColor` (ADR-0024) | Recolours caret + selection highlight only — not the shell fill/border. The resting field is tint-independent. |
 | Accessible name (SwiftUI label / prompt) | `aria-label` / `aria-labelledby` | The demo `LabeledRow` captions are demo chrome; the field's accessible name must be supplied by the caller. |

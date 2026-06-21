@@ -123,13 +123,13 @@ export interface TextFieldProps extends TintableControlProps, Pick<AriaAttribute
   readonly variant?: TextFieldVariant
 
   /**
-   * Layout sizing of the field's DOM root (mirrors SegmentedControl's `display`).
-   * `"block"` fills the container width; `"inline-block"` hugs its content.
-   * Resolved via the `data-display` attribute selector in `styles.css`.
+   * Layout of the field's DOM root — the TextField sibling of SegmentedControl's
+   * `distribution` axis. `"fill"` fills the container width; `"fit"` hugs its
+   * content. Resolved via the `data-display` attribute selector in `styles.css`.
    *
-   * @defaultValue `"block"`
+   * @defaultValue `"fill"`
    */
-  readonly display?: "block" | "inline-block"
+  readonly display?: "fill" | "fit"
 
   /**
    * Multiline height behaviour — `"fixed"` locks to `lineLimit.min` rows,
@@ -226,7 +226,7 @@ export const TextField = ({
   defaultValue = "",
   onChange,
   variant = "rounded",
-  display = "block",
+  display = "fill",
   sizing = "relative",
   secure = false,
   multiline = false,

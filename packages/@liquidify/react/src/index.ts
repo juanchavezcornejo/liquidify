@@ -47,6 +47,13 @@ export type {
 export { SegmentedControl } from "./components/segmented-control/segmented-control"
 export type { SliderProps, SliderVariant } from "./components/slider/slider"
 export { Slider } from "./components/slider/slider"
+export type {
+  LineLimit,
+  TextFieldProps,
+  TextFieldSizing,
+  TextFieldVariant,
+} from "./components/text-field/text-field"
+export { TextField } from "./components/text-field/text-field"
 export type { ToggleProps } from "./components/toggle/toggle"
 export { Toggle } from "./components/toggle/toggle"
 export type { IconName, IconProps } from "./icon"

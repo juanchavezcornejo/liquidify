@@ -14,7 +14,7 @@ const meta = {
     secure: { control: "boolean" },
     multiline: { control: "boolean" },
     variant: { control: "select", options: ["automatic", "plain", "rounded", "prominent"] },
-    display: { control: "select", options: ["block", "inline-block"] },
+    display: { control: "select", options: ["fill", "fit"] },
     sizing: { control: "select", options: ["fixed", "relative", "content"] },
     tint: { control: "select", options: LIQUID_COLORS },
   },
@@ -87,17 +87,12 @@ export const Default: Story = {
           {/* Each display demo sits in a full-width Block (plain block flow) so the
               field reveals its own display behaviour — Stack / Row are flex and
               would force both to one shared width, hiding the difference. */}
-          <Caption>Display — block (the default) fills the container; inline-block hugs its content.</Caption>
+          <Caption>Display — fill (the default) fills the container; fit hugs its content.</Caption>
           <Block>
-            <TextField aria-label="Block fill" variant="rounded" placeholder="Block — fills container" />
+            <TextField aria-label="Fill" variant="rounded" placeholder="fill — fills container" />
           </Block>
           <Block>
-            <TextField
-              aria-label="Inline hug"
-              variant="rounded"
-              display="inline-block"
-              placeholder="inline-block — hugs content"
-            />
+            <TextField aria-label="Fit hug" variant="rounded" display="fit" placeholder="fit — hugs content" />
           </Block>
 
           {/* Multiline height: fixed locks to lineLimit.min rows + scroll; relative
