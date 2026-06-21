@@ -2127,20 +2127,36 @@
   --lq-segmented-control-disabled-opacity: 0.6;
 
   /*
+   * Resting indicator coat opacity — the alpha of the white coat when the pill is
+   * IDLE (not blooming). The shared <Thumb> coat (.lq-toggle-coat) defaults to a
+   * SOLID white disc (opacity 1) at rest; SegmentedControl overrides it to a
+   * translucent glass pill (~0.4) so the striped backdrop shows through the
+   * selected segment at rest (the owner change at the top of this block: a LIGHTER
+   * translucent grey glass pill, not the old opaque coat). The bloom still fades it
+   * to 0 as the lens floods (multiplied by 1 − --lq-lens-progress in the override
+   * rule), so the moving indicator reads as the near-transparent magnifier. This is
+   * the SegmentedControl-only `--lq-segmented-control-indicator-alpha` the block
+   * header promises, scoped here so Toggle / Slider keep their solid rest coat.
+   */
+  --lq-segmented-control-coat-idle-opacity: 0.4;
+
+  /*
    * Magnifier geometry — the resting reference box and the grown magnifier, both
    * DERIVED from the box so they track [data-size] instead of being hardcoded.
    * rest-h is the track height less the pad on both edges (`track-h − 2·pad`,
    * the vertical gap); rest-w TRACKS rest-h at a constant ~1.4:1 so the
    * reference pill stays a horizontal pill at EVERY size (the old hardcoded
    * 34pt never tracked height, so at large/xlarge the box read tall/narrow).
-   * The lens box is a constant multiple of the rest box (×1.4 wide, ×1.5 tall),
-   * so the magnifier blooms by the SAME subtle, symmetric proportion at every
-   * size rather than a fixed px that over-blooms small boxes and barely blooms
-   * large ones. The HEIGHT interpolates fully between rest-h and lens-h off
-   * --lq-lens-progress (vertical bloom past the rim, like the thumb); the WIDTH
-   * adds the (lens-w − rest-w) bloom DELTA on top of the per-segment column
-   * width ([data-count] below), re-centred so the bloom grows symmetrically
-   * about the segment centre (see the indicator transform).
+   * lens-h is the grown magnifier height (×1.5 the rest box). lens-w grows by the
+   * SAME ABSOLUTE delta as lens-h — `rest-w + (lens-h − rest-h)` — NOT by a
+   * matching ×1.5 ratio: rest-w is already 1.4× wider than rest-h, so a ×1.5 on
+   * width added more px than ×1.5 on height and the bloom swelled wider-than-tall.
+   * Driving both off one delta makes the swell symmetric — equal px added to
+   * width and height, a uniform ring on every edge. The HEIGHT interpolates fully
+   * between rest-h and lens-h off --lq-lens-progress (vertical bloom past the rim,
+   * like the thumb); the WIDTH adds the identical (lens-w − rest-w) bloom DELTA on
+   * top of the per-segment column width ([data-count] below), re-centred so the
+   * bloom grows symmetrically about the segment centre (see the indicator transform).
    */
   --lq-segmented-control-rest-h: calc(
     var(--lq-segmented-control-track-h, var(--lq-space-32)) -
@@ -2148,8 +2164,11 @@
     var(--lq-segmented-control-pad, var(--lq-space-2))
   );
   --lq-segmented-control-rest-w: calc(var(--lq-segmented-control-rest-h, var(--lq-space-24)) * 1.4);
-  --lq-segmented-control-lens-w: calc(var(--lq-segmented-control-rest-w, var(--lq-space-32)) * 1.4);
   --lq-segmented-control-lens-h: calc(var(--lq-segmented-control-rest-h, var(--lq-space-24)) * 1.5);
+  --lq-segmented-control-lens-w: calc(
+    var(--lq-segmented-control-rest-w, var(--lq-space-32)) +
+    (var(--lq-segmented-control-lens-h, var(--lq-space-40)) - var(--lq-segmented-control-rest-h, var(--lq-space-24)))
+  );
 
   position: relative;
   grid-auto-flow: column;
@@ -2236,10 +2255,30 @@
      by --lq-segmented-control-bloom-w, so a bare translateX would let the lens drift right
      as it blooms. Subtracting HALF the bloom width-delta from the X translate
      re-centres the bloom on the segment centre — the magnifier grows symmetrically
-     around the text/icon at all progress values. */
+     around the text/icon at all progress values.
+
+     Velocity contraction: the engine's --lq-lens-stretch is the velocity signal
+     (1 at rest → stretchMax mid-glide). Both axes scale BELOW 1 as it rises — the
+     pill pulls IN on both X and Y while it glides and snaps back to 1×1 on landing
+     (a contract-and-settle, not a widen). The contract factor scales how much of
+     the (stretch − 1) delta becomes shrink per axis (0.5 → each axis bottoms ≈ 0.8
+     at the 1.4 stretch cap); at rest both are 1. */
+  --lq-segmented-control-contract: 0.5;
   transform: translate(calc(var(--lq-lens-x, 0px) - var(--lq-segmented-control-bloom-w) / 2), -50%)
-    scaleX(var(--lq-lens-stretch, 1));
+    scaleX(calc(1 - (var(--lq-lens-stretch, 1) - 1) * var(--lq-segmented-control-contract, 0.5)))
+    scaleY(calc(1 - (var(--lq-lens-stretch, 1) - 1) * var(--lq-segmented-control-contract, 0.5)));
   pointer-events: none;
+}
+
+/* Resting coat opacity override (specificity 0,2,0 — beats the shared
+   .lq-toggle-coat 0,1,0): SegmentedControl reuses the <Thumb> coat (lq-toggle-coat)
+   but its selected pill is a TRANSLUCENT glass capsule at rest (~0.4), not the
+   solid white disc Toggle / Slider show. The (1 − --lq-lens-progress) factor keeps
+   the bloom fade — idle reads at --lq-segmented-control-coat-idle-opacity, then the
+   coat clears to 0 as the magnifier floods. Scoped under the indicator so Toggle /
+   Slider keep their opaque rest coat untouched. */
+.lq-segmented-control-indicator .lq-toggle-coat {
+  opacity: calc(var(--lq-segmented-control-coat-idle-opacity, 0.4) * (1 - var(--lq-lens-progress, 0)));
 }
 
 /* The glass-lens edge (the magnifier's "biggest improvement" from the owner): a
@@ -2270,8 +2309,13 @@
 .lq-segmented-control-label {
   position: relative;
   z-index: 1;
-  display: grid;
-  place-items: center;
+  /* Flex column so the zero-height ::after width-ghost (below) stacks under the
+     label and contributes only WIDTH, while justify-content keeps the visible
+     content vertically centred. */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   box-sizing: border-box;
   padding: 0 var(--lq-space-12);
   /* Each column is held to at least the resting pill plus a pad gap on each end
@@ -2301,6 +2345,23 @@
   white-space: nowrap;
   cursor: pointer;
   user-select: none;
+}
+
+/* Width-ghost: reserve the SELECTED (medium) label width on EVERY segment so the
+   column — and, in inline-grid content-hug mode, the whole track width — never
+   jumps as selection moves and a different label switches between regular (400)
+   and medium (500) weight (medium glyphs are wider). The ghost carries the same
+   text at medium weight but height 0 / hidden, so it adds width only, never a
+   visible row or height. `data-label` is the string label the component stamps;
+   icon (ReactNode) labels have none — they do not change width with weight, so
+   they need no ghost (content resolves to empty, zero width). */
+.lq-segmented-control-label::after {
+  content: attr(data-label);
+  font-weight: var(--lq-font-weight-medium);
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
 }
 
 /* Icon glyphs inside a segment (svg, img, or span[role="img"] used as an icon)

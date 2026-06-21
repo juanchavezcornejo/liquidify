@@ -8,10 +8,11 @@ describe("LENS_PRESETS", () => {
   })
 
   it("segmented extends the thumb springs with velocity-stretch", () => {
-    // Same springs as the thumb — the single source of truth.
+    // Bloom spring shared with the thumb (single source of truth); the glide is
+    // softened (slower travel) for the wide segmented pill.
     expect(LENS_PRESETS.segmented.progressParams).toEqual(LENS_PRESETS.thumb.progressParams)
-    expect(LENS_PRESETS.segmented.positionParams).toEqual(LENS_PRESETS.thumb.positionParams)
-    expect(LENS_PRESETS.segmented.stretchMax).toBe(1.8)
+    expect(LENS_PRESETS.segmented.positionParams).toEqual({ stiffness: 340, damping: 26, mass: 1 })
+    expect(LENS_PRESETS.segmented.stretchMax).toBe(1.4)
     expect(LENS_PRESETS.segmented.stretchRef).toBe(900)
     expect(LENS_PRESETS.segmented.travelBoostRef).toBe(520)
   })

@@ -288,11 +288,15 @@ export const SegmentedControl = ({
   // magnification feel as the Toggle / Slider thumb. The `progressParams` mirror
   // Toggle's bloom spring (stiffness 500 / damping 30 / mass 1) so the rest→lens
   // grow reads identical; the box ratio (rest → 48×40-from-34×24 lens) is carried
-  // in CSS via the --lq-segmented-control-{rest,lens}-* tokens. The glide spring matches
-  // Toggle's thumb travel (stiffness 420 / damping 26 / mass 1 ≈ 280–340ms,
-  // slight overshoot, no bounce). stretchMax 1.8 elongates along travel; stretchRef
-  // is lowered to 900 (from the 1400 that under-read) so the actual glide velocity
-  // reaches a visible stretch rather than barely leaving 1.0. travelBoostRef 520
+  // in CSS via the --lq-segmented-control-{rest,lens}-* tokens. The glide spring is
+  // SOFTER than Toggle's thumb travel (stiffness 340 vs 420, damping 26 / mass 1 ≈
+  // 300–360ms, slight overshoot, no bounce) so the wide pill glides rather than
+  // darts. stretchMax 1.4 / stretchRef 900 make --lq-lens-stretch a 1→1.4
+  // velocity SIGNAL (the pill is a full-segment-wide capsule, so the thumb's
+  // one-axis WIDEN blew it into a wide oval overflowing its neighbours mid-glide);
+  // the CSS reads that signal but shrinks BOTH axes below 1 (scaleX & scaleY) so
+  // the pill contracts / pulls in while it glides and snaps back on landing,
+  // never widening past its segment. travelBoostRef 520
   // floors the velocity-glass so even a pure-pointer drag reads as the open lens.
   // The bloom is gesture-driven (Slider's model): `grab` on press / first arrow,
   // `release` on pointerup / a keyboard-idle beat — not pinned for a fixed hold.
@@ -495,7 +499,16 @@ export const SegmentedControl = ({
         // keyboard) visually hidden behind its <label>; the label carries the
         // glass styling and the focus ring (via :has(:focus-visible)). Roving
         // tabindex: only the selected, enabled input is tab-stoppable.
-        <label key={item.value} className="lq-segmented-control-label" data-selected={i === selectedIndex || undefined}>
+        <label
+          key={item.value}
+          className="lq-segmented-control-label"
+          data-selected={i === selectedIndex || undefined}
+          // Stamp the string label so the CSS width-ghost (::after) can reserve the
+          // selected (medium) width on every segment, keeping the column — and the
+          // inline-grid track width — stable as selection moves. Icon/ReactNode
+          // labels have no string and need none (they don't change width by weight).
+          data-label={typeof item.label === "string" ? item.label : undefined}
+        >
           <input
             type="radio"
             name={groupName}

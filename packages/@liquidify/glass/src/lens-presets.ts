@@ -32,12 +32,22 @@ export const LENS_PRESETS = {
   /** Toggle & Slider — the canonical thumb bloom + glide. */
   thumb: THUMB_SPRINGS,
   /**
-   * Segmented — the same thumb springs plus velocity-coupled stretch along the
-   * travel axis (the selected pill elongates mid-glide, then settles).
+   * Segmented — the thumb bloom spring plus a SUBTLE velocity-coupled
+   * CONTRACTION, and a slightly SLOWER glide. The pill is a full-segment-wide
+   * capsule (not a small disc like the Toggle/Slider thumb), so the thumb's
+   * one-axis WIDEN blew it into an oval that overflowed its neighbours mid-glide.
+   * `positionParams` softens the travel (stiffness 340, ~11% slower than the
+   * thumb's 420) so the pill glides rather than darts; `stretchMax` 1.4 /
+   * `stretchRef` 900 make `--lq-lens-stretch` a 1→1.4 velocity SIGNAL that engages
+   * mid-glide. The CSS reads that signal but shrinks BOTH axes below 1
+   * (scaleX & scaleY) — the pill pulls in / contracts while it glides and snaps
+   * back to 1×1 on landing, never widening past its segment. The bloom
+   * (`travelBoostRef`) is unchanged.
    */
   segmented: {
     ...THUMB_SPRINGS,
-    stretchMax: 1.8,
+    positionParams: { stiffness: 340, damping: 26, mass: 1 },
+    stretchMax: 1.4,
     stretchRef: 900,
     travelBoostRef: 520,
   },

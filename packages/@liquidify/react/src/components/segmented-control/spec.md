@@ -51,7 +51,11 @@ Inside the track:
    grey glass slab at rest and reveals the magnifier lens mid-glide (identical
    coat mechanism to the Toggle/Slider thumb). It is `position: absolute`, sized
    to one segment, inset a few `--lq-space-*` from the track edge, and moved by
-   `transform: translateX(var(--lq-lens-x)) scaleX(var(--lq-lens-stretch, 1))`,
+   `transform: translateX(var(--lq-lens-x))` with both axes scaled below 1 off the
+   velocity signal `--lq-lens-stretch` — `scaleX`/`scaleY` =
+   `calc(1 − (var(--lq-lens-stretch, 1) − 1) × --lq-segmented-control-contract)` —
+   a subtle velocity-coupled CONTRACTION (the pill pulls in on both axes while it
+   glides and snaps back to 1×1 on landing, never widening past its segment),
    while its box grows toward the magnifier dimensions as `--lq-lens-progress`
    rises (see Tokens · Motion).
 2. **Segments** — one focusable element per item, each `role="radio"` +
