@@ -748,6 +748,14 @@
   transition: background-color var(--lq-duration-standard) var(--lq-easing-standard);
 }
 
+/* Track wrapper for Toggle's indicator — display: contents makes the span
+   transparent to layout so the absolutely-positioned Thumb still positions
+   relative to .lq-toggle (its nearest positioned ancestor, position: relative),
+   with identical geometry to the pre-wrapper state. */
+.lq-toggle-indicator-track {
+  display: contents;
+}
+
 /* The glass thumb: a horizontal PILL (wider than tall, fully rounded ends) that
    grows from the rest knob to the larger magnifier on press (bulging past the
    track rim like the slider), travelling off→on as a compositor transform
