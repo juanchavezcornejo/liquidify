@@ -36,6 +36,7 @@
  */
 import { type ReactElement, type ReactNode, type Ref, useEffect, useRef } from "react"
 import "../styles.css"
+import { Track } from "./track"
 
 /**
  * Props for the {@link StatusBar} primitive.
@@ -131,10 +132,10 @@ export const StatusBar = ({
   }, [value])
 
   return (
-    <span ref={setRef} aria-hidden="true" className={["lq-track", className].filter(Boolean).join(" ")}>
+    <Track ref={setRef} className={className}>
       <span aria-hidden="true" className={["lq-track-rail", railClassName].filter(Boolean).join(" ")} />
       <span aria-hidden="true" className={["lq-track-fill", fillClassName].filter(Boolean).join(" ")} />
       {children}
-    </span>
+    </Track>
   )
 }
