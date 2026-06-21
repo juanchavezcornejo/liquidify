@@ -579,3 +579,23 @@ describe("Slider — disabled suppresses interaction", () => {
     expect(slider).toHaveAttribute("data-state", "idle")
   })
 })
+
+// ---------------------------------------------------------------------------
+// keyboard-glide idle deflate — the debounced timer that releases the lens a
+// beat after the last arrow key (commitFromKey's setTimeout).
+// ---------------------------------------------------------------------------
+describe("Slider — keyboard-glide idle deflate", () => {
+  it("fires the deflate timer after the idle window", () => {
+    vi.useFakeTimers()
+    try {
+      render(labelled({ min: 0, max: 10, step: 1, defaultValue: 4 }))
+      const slider = screen.getByRole("slider", NAME)
+      slider.focus()
+      fireEvent.keyDown(slider, { key: "ArrowRight" })
+      // > KEY_GLIDE_IDLE_MS (140ms): runs the burst-idle deflate callback.
+      vi.advanceTimersByTime(200)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+})

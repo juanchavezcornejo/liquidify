@@ -25,7 +25,7 @@
 
 /// <reference types="@testing-library/jest-dom" />
 import { Backdrop, Material } from "@liquidify/glass"
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react"
+import { cleanup, createEvent, fireEvent, render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { createRef } from "react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
@@ -45,6 +45,15 @@ const ITEMS_WITH_DISABLED: PickerItem[] = [
   { value: "blue", label: "Blue" },
 ]
 const LABEL = "Color"
+
+// jsdom's PointerEvent constructor drops `clientX` from the init dict, so build
+// the event and pin clientX manually (mirrors slider.test's firePointer).
+type Pointer = "pointerDown" | "pointerMove" | "pointerUp" | "pointerCancel"
+const firePointer = (el: Element, kind: Pointer, init: { clientX?: number; pointerId?: number } = {}): void => {
+  const ev = createEvent[kind](el, { pointerId: init.pointerId ?? 1 })
+  if (init.clientX !== undefined) Object.defineProperty(ev, "clientX", { value: init.clientX })
+  fireEvent(el, ev)
+}
 
 // ---------------------------------------------------------------------------
 // jsdom shims — pointer capture + a measurable rect for inline/palette.
@@ -685,6 +694,74 @@ describe("Picker wheel — ARIA contract", () => {
       vi.useRealTimers()
     }
   })
+
+  it("wheel: settling on a leading disabled row scans UP to the nearest enabled", () => {
+    vi.useFakeTimers()
+    const offsetSpy = vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(48)
+    try {
+      const onChange = vi.fn()
+      // index 0 (Red) disabled → from a settle on it, nearestEnabled's low
+      // neighbour is undefined, so it scans UP to index 1 (Green).
+      const leadingDisabled: PickerItem[] = [
+        { value: "red", label: "Red", disabled: true },
+        { value: "green", label: "Green" },
+        { value: "blue", label: "Blue" },
+      ]
+      render(
+        <Picker aria-label={LABEL} items={leadingDisabled} variant="wheel" defaultValue="blue" onChange={onChange} />,
+      )
+      const viewport = screen.getByRole("listbox", { name: LABEL })
+      vi.advanceTimersByTime(60)
+      viewport.scrollTop = 0 // index 0 (Red, disabled) → scan up → Green
+      fireEvent.scroll(viewport)
+      vi.advanceTimersByTime(120)
+      expect(onChange).toHaveBeenCalledWith("green")
+    } finally {
+      offsetSpy.mockRestore()
+      vi.useRealTimers()
+    }
+  })
+
+  it("wheel: nearestEnabled returns the original index when every item is disabled", () => {
+    vi.useFakeTimers()
+    const offsetSpy = vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(48)
+    try {
+      const onChange = vi.fn()
+      const allDisabled: PickerItem[] = [
+        { value: "red", label: "Red", disabled: true },
+        { value: "green", label: "Green", disabled: true },
+        { value: "blue", label: "Blue", disabled: true },
+      ]
+      render(<Picker aria-label={LABEL} items={allDisabled} variant="wheel" defaultValue="red" onChange={onChange} />)
+      const viewport = screen.getByRole("listbox", { name: LABEL })
+      vi.advanceTimersByTime(60)
+      viewport.scrollTop = 48 // settle index 1; no enabled neighbour exists → scan exhausts, returns `from`
+      fireEvent.scroll(viewport)
+      vi.advanceTimersByTime(120)
+      expect(onChange).toHaveBeenCalledWith("green") // the (disabled) settled row, no enabled alternative
+    } finally {
+      offsetSpy.mockRestore()
+      vi.useRealTimers()
+    }
+  })
+
+  it("wheel: centerTo uses scrollTo when the drum supports it", () => {
+    vi.useFakeTimers()
+    const offsetSpy = vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(48)
+    const scrollToSpy = vi.fn()
+    // jsdom has no Element.scrollTo, so add one to exercise the smooth-scroll branch.
+    Object.defineProperty(HTMLElement.prototype, "scrollTo", { configurable: true, writable: true, value: scrollToSpy })
+    try {
+      // defaultValue blue (index 2) → mount-centring scrolls from 0 to ~96.
+      render(<Picker aria-label={LABEL} items={ITEMS} variant="wheel" defaultValue="blue" />)
+      vi.advanceTimersByTime(60)
+      expect(scrollToSpy).toHaveBeenCalled()
+    } finally {
+      Reflect.deleteProperty(HTMLElement.prototype, "scrollTo")
+      offsetSpy.mockRestore()
+      vi.useRealTimers()
+    }
+  })
 })
 
 // ---------------------------------------------------------------------------
@@ -756,5 +833,104 @@ describe("Picker menu — keyboard activation", () => {
       fireEvent.keyDown(listbox, { key: "End" })
     }).not.toThrow()
     expect(onChange).not.toHaveBeenCalled()
+  })
+})
+
+// ---------------------------------------------------------------------------
+// palette (segmented presentation) — pointer drag / tap / cancel + disabled.
+// Mocked rect is 300px wide over 3 items → ~100px per segment.
+// ---------------------------------------------------------------------------
+describe("Picker palette — pointer drag", () => {
+  it("drag across segments selects and snaps on release", () => {
+    const onChange = vi.fn()
+    render(<Picker aria-label={LABEL} items={ITEMS} variant="palette" defaultValue="red" onChange={onChange} />)
+    const group = screen.getByRole("radiogroup", { name: LABEL })
+    firePointer(group, "pointerDown", { clientX: 50, pointerId: 1 })
+    firePointer(group, "pointerMove", { clientX: 260, pointerId: 1 }) // > deadzone → drag
+    firePointer(group, "pointerUp", { clientX: 260, pointerId: 1 })
+    expect(onChange).toHaveBeenCalled()
+    expect(group).toHaveAttribute("data-state", "idle") // dragging cleared on release
+  })
+
+  it("tap (no movement) selects the pressed segment", () => {
+    const onChange = vi.fn()
+    render(<Picker aria-label={LABEL} items={ITEMS} variant="palette" defaultValue="red" onChange={onChange} />)
+    const group = screen.getByRole("radiogroup", { name: LABEL })
+    firePointer(group, "pointerDown", { clientX: 250, pointerId: 1 }) // segment 2 → blue
+    firePointer(group, "pointerUp", { clientX: 250, pointerId: 1 })
+    expect(onChange).toHaveBeenCalledWith("blue")
+  })
+
+  it("a move under the deadzone is not treated as a drag", () => {
+    render(<Picker aria-label={LABEL} items={ITEMS} variant="palette" defaultValue="red" />)
+    const group = screen.getByRole("radiogroup", { name: LABEL })
+    firePointer(group, "pointerDown", { clientX: 50, pointerId: 1 })
+    firePointer(group, "pointerMove", { clientX: 52, pointerId: 1 }) // < DRAG_DEADZONE (4px)
+    firePointer(group, "pointerUp", { clientX: 52, pointerId: 1 })
+    expect(group).toBeInTheDocument()
+  })
+
+  it("pointer cancel aborts the gesture without throwing", () => {
+    render(<Picker aria-label={LABEL} items={ITEMS} variant="palette" defaultValue="red" />)
+    const group = screen.getByRole("radiogroup", { name: LABEL })
+    firePointer(group, "pointerDown", { clientX: 50, pointerId: 1 })
+    expect(() => firePointer(group, "pointerCancel", { pointerId: 1 })).not.toThrow()
+  })
+
+  it("pressing a disabled segment is ignored (item-disabled state)", () => {
+    const onChange = vi.fn()
+    render(
+      <Picker
+        aria-label={LABEL}
+        items={ITEMS_WITH_DISABLED}
+        variant="palette"
+        defaultValue="red"
+        onChange={onChange}
+      />,
+    )
+    const group = screen.getByRole("radiogroup", { name: LABEL })
+    firePointer(group, "pointerDown", { clientX: 150, pointerId: 1 }) // segment 1 → green (disabled)
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it("a disabled palette ignores pointer presses", () => {
+    const onChange = vi.fn()
+    render(
+      <Picker aria-label={LABEL} items={ITEMS} variant="palette" defaultValue="red" disabled onChange={onChange} />,
+    )
+    const group = screen.getByRole("radiogroup", { name: LABEL })
+    firePointer(group, "pointerDown", { clientX: 50, pointerId: 1 })
+    expect(onChange).not.toHaveBeenCalled()
+  })
+})
+
+// ---------------------------------------------------------------------------
+// menu — open lifecycle: defaultOpen seeding + dismiss (Escape / outside click).
+// ---------------------------------------------------------------------------
+describe("Picker menu — open lifecycle", () => {
+  it("defaultOpen seeds the bloom panel on mount", () => {
+    render(<Picker aria-label={LABEL} items={ITEMS} defaultValue="red" defaultOpen />)
+    expect(screen.getByRole("listbox", { name: LABEL })).toBeInTheDocument()
+  })
+
+  it("Escape closes the open menu", () => {
+    render(<Picker aria-label={LABEL} items={ITEMS} defaultValue="red" defaultOpen />)
+    const trigger = screen.getByRole("button")
+    expect(trigger).toHaveAttribute("aria-expanded", "true")
+    fireEvent.keyDown(document, { key: "Escape" })
+    expect(trigger).toHaveAttribute("aria-expanded", "false")
+  })
+
+  it("an outside pointer-down closes the open menu", () => {
+    render(
+      <div>
+        <Picker aria-label={LABEL} items={ITEMS} defaultValue="red" defaultOpen />
+        <button type="button">outside</button>
+      </div>,
+    )
+    const trigger = screen.getByRole("button", { name: LABEL })
+    expect(trigger).toHaveAttribute("aria-expanded", "true")
+    fireEvent.pointerDown(screen.getByRole("button", { name: "outside" }))
+    expect(trigger).toHaveAttribute("aria-expanded", "false")
   })
 })

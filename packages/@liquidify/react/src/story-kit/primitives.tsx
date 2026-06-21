@@ -83,22 +83,41 @@ export const Row = ({ children, gap = "var(--lq-space-12)", justify }: StackProp
 /** Props for {@link Block}. */
 export interface BlockProps {
   readonly children: ReactNode
+  /** Explicit width as a `var(--lq-*)` token expression. Defaults to fill (100%). */
+  readonly width?: string
+  /** Uniform padding as a `var(--lq-*)` token expression (e.g. to inset a bloom example). */
+  readonly pad?: string
+  /**
+   * Extra `--lq-*` custom properties to set on the container — for a story
+   * example that overrides a component sizing token (e.g. `--lq-picker-wheel-h`).
+   * Values are token expressions; this is the sanctioned home for such writes
+   * (ADR-0020) so the story file itself stays style-free.
+   */
+  readonly vars?: Readonly<Record<string, string>>
 }
 
 // Full-width block-flow container. Unlike Stack / Row (flex, which force every
 // child to one shared cross-size), this is plain block flow, so each child sizes
 // by its OWN `display`: a block-level child fills the width; an inline-level
 // child hugs its content.
-const BLOCK_STYLE: CSSProperties = { width: "100%" }
 
 /**
- * A full-width block-flow container for story pages.
+ * A block-flow container for story pages.
  *
  * Lets a child reveal its intrinsic fill-vs-hug behaviour (e.g. a control whose
  * `display` toggles `block` ↔ `inline-block`) that a flex parent (Stack / Row)
- * would otherwise collapse to a single width. Dev-only story chrome.
+ * would otherwise collapse to a single width. Optional `width` / `pad` / `vars`
+ * carry the token-only layout a story example needs without an inline `style` in
+ * the story file. Dev-only story chrome.
  */
-export const Block = ({ children }: BlockProps) => <div style={BLOCK_STYLE}>{children}</div>
+export const Block = ({ children, width, pad, vars }: BlockProps) => {
+  const style = {
+    width: width ?? "100%",
+    ...(pad !== undefined ? { padding: pad } : {}),
+    ...vars,
+  } as CSSProperties
+  return <div style={style}>{children}</div>
+}
 
 /** Props for {@link Caption}. */
 export interface CaptionProps {

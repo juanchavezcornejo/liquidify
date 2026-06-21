@@ -1,7 +1,7 @@
 /// <reference types="@testing-library/jest-dom" />
 import { cleanup, render, screen } from "@testing-library/react"
 import { afterEach, describe, expect, it } from "vitest"
-import { Caption, Grid, Row, SectionCard, Stack } from "."
+import { Block, Caption, Grid, Row, SectionCard, Stack } from "."
 
 afterEach(cleanup)
 
@@ -85,5 +85,34 @@ describe("Grid", () => {
     const div = container.querySelector("div") as HTMLDivElement
     expect(div.style.gridTemplateColumns).toContain("1fr")
     expect(div.style.justifyContent).toBe("stretch")
+  })
+})
+
+describe("Block", () => {
+  it("fills its parent width by default", () => {
+    const { container } = render(
+      <Block>
+        <span>x</span>
+      </Block>,
+    )
+    const div = container.querySelector("div") as HTMLDivElement
+    expect(div.style.width).toBe("100%")
+    expect(screen.getByText("x")).toBeInTheDocument()
+  })
+
+  it("applies an explicit width, padding, and --lq-* vars", () => {
+    const { container } = render(
+      <Block
+        width="calc(var(--lq-space-56) * 5)"
+        pad="var(--lq-space-24)"
+        vars={{ "--lq-picker-wheel-h": "calc(var(--lq-space-56) * 7)" }}
+      >
+        <span>y</span>
+      </Block>,
+    )
+    const div = container.querySelector("div") as HTMLDivElement
+    expect(div.style.width).toContain("calc(")
+    expect(div.style.padding).toContain("var(--lq-space-24)")
+    expect(div.style.getPropertyValue("--lq-picker-wheel-h")).toContain("calc(")
   })
 })

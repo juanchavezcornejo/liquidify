@@ -111,6 +111,14 @@ def test_real_styles_css_resolves(fake_tokens, monkeypatch):
     styles = repo_root / "packages" / "@liquidify" / "react" / "src" / "styles.css"
     if not styles.exists():  # pragma: no cover - environment guard
         return
+    # The real manifest is a build artifact. The CI "checker unit tests" job
+    # runs this suite WITHOUT building tokens (cheap, Python-only), so the
+    # manifest is absent there — every ref would falsely read as unresolved.
+    # Skip when it is missing; the structural / verify jobs (which download the
+    # built manifest) exercise the real resolution.
+    manifest = repo_root / "packages" / "@liquidify" / "tokens" / "build" / "web" / "tokens.json"
+    if not manifest.exists():  # pragma: no cover - environment guard
+        pytest.skip("tokens.json not built (no manifest in this job)")
     monkeypatch.chdir(repo_root)
     mod._TOKEN_KEYS_CACHE = None
     reports = TokenRefsExist(changed_files=[], stage="pre-commit").run([styles])

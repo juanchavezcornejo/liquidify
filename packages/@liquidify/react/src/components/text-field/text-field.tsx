@@ -26,7 +26,15 @@
  * ```
  */
 import { GlassPrimitive } from "@liquidify/glass"
-import { type AriaAttributes, type ChangeEvent, type CSSProperties, type ReactElement, type Ref, useState } from "react"
+import {
+  type AriaAttributes,
+  type ChangeEvent,
+  type ReactElement,
+  type Ref,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react"
 import type { LiquidColor, TintableControlProps } from "../../liquid-component-props"
 import "../../styles.css"
 
@@ -251,16 +259,28 @@ export const TextField = ({
 
   const inputType = secure ? "password" : "text"
 
-  // Expose the line-limit row bounds to CSS as --lq-* custom props (ADR-0003
-  // permits inline --lq-* writes). The `relative` / `content` sizing rules read
-  // these to compute the textarea's min/max-height in rows. Single-line fields
-  // carry no row vars.
-  const rowVars = multiline
-    ? ({
-        "--lq-text-field-rows-min": lineLimit.min,
-        "--lq-text-field-rows-max": lineLimit.max,
-      } as CSSProperties)
-    : undefined
+  // Expose the line-limit row bounds to CSS as --lq-* custom props. The values
+  // are runtime row counts (from props), so they cannot be static tokens; push
+  // them onto the root via the DOM API rather than a JSX `style` prop (ADR-0003).
+  // The `relative` / `content` sizing rules read them for the textarea's
+  // min/max-height. Single-line fields carry no row vars.
+  const rootElRef = useRef<HTMLDivElement>(null)
+  const setRootRef = (node: HTMLDivElement | null): void => {
+    rootElRef.current = node
+    if (typeof forwardedRef === "function") forwardedRef(node)
+    else if (forwardedRef != null) (forwardedRef as { current: HTMLDivElement | null }).current = node
+  }
+  useLayoutEffect(() => {
+    const el = rootElRef.current
+    if (el === null) return
+    if (multiline) {
+      el.style.setProperty("--lq-text-field-rows-min", String(lineLimit.min))
+      el.style.setProperty("--lq-text-field-rows-max", String(lineLimit.max))
+    } else {
+      el.style.removeProperty("--lq-text-field-rows-min")
+      el.style.removeProperty("--lq-text-field-rows-max")
+    }
+  }, [multiline, lineLimit.min, lineLimit.max])
 
   const nativeProps = {
     "aria-label": ariaLabel,
@@ -273,7 +293,7 @@ export const TextField = ({
 
   return (
     <div
-      ref={forwardedRef}
+      ref={setRootRef}
       data-component="text-field"
       data-variant={variant}
       data-display={display}
@@ -282,7 +302,6 @@ export const TextField = ({
       data-disabled={disabled || undefined}
       data-multiline={multiline || undefined}
       data-tint={tint}
-      style={rowVars}
       className={["lq-text-field", className].filter(Boolean).join(" ")}
     >
       <GlassPrimitive as="div" material="regular" className="lq-text-field-shell">

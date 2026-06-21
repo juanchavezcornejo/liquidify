@@ -383,4 +383,35 @@ describe("Button asChild (D4)", () => {
     expect(ref.current).toBeInstanceOf(HTMLAnchorElement)
     expect(ref.current?.getAttribute("href")).toBe("/next")
   })
+
+  it("forwards a ref OBJECT to the native button element", () => {
+    const ref = createRef<HTMLButtonElement>()
+    render(<Button ref={ref}>Go</Button>)
+    expect(ref.current).toBeInstanceOf(HTMLButtonElement)
+  })
+})
+
+// ---------------------------------------------------------------------------
+// glass click "pop" — the one-shot swell restart fires only on glass variants
+// ---------------------------------------------------------------------------
+describe("Button — glass click pop", () => {
+  it("stamps data-pop on click for a glass variant (restarts the swell)", () => {
+    const onClick = vi.fn()
+    render(
+      <Button variant="glass" onClick={onClick}>
+        Pop
+      </Button>,
+    )
+    const btn = screen.getByRole("button", { name: "Pop" })
+    fireEvent.click(btn)
+    expect(onClick).toHaveBeenCalledTimes(1)
+    expect(btn).toHaveAttribute("data-pop")
+  })
+
+  it("does NOT stamp data-pop for a non-glass variant", () => {
+    render(<Button variant="bordered">Plain</Button>)
+    const btn = screen.getByRole("button", { name: "Plain" })
+    fireEvent.click(btn)
+    expect(btn).not.toHaveAttribute("data-pop")
+  })
 })

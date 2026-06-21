@@ -1,9 +1,8 @@
 "use client"
 
 import type { Meta, StoryObj } from "@storybook/react"
-import type { CSSProperties } from "react"
 import { Icon } from "../../icon"
-import { Caption, Grid, Row, SectionCard, Stack, StorySection } from "../../story-kit"
+import { Block, Caption, Grid, Row, SectionCard, Stack, StorySection } from "../../story-kit"
 import { Picker, type PickerItem } from "./picker"
 
 /** Three-option fixture matching the iOS simulator reference screens. */
@@ -107,16 +106,12 @@ export const Default: Story = {
             <Picker aria-label="Number" items={WHEEL_ITEMS} variant="wheel" defaultValue="13" />
             {/* Flexible — adopts the parent box's width and (via the
                 --lq-picker-wheel-h token) height; rows + pill re-centre for it. */}
-            <div
-              style={
-                {
-                  width: "calc(var(--lq-space-56) * 5)",
-                  "--lq-picker-wheel-h": "calc(var(--lq-space-56) * 7)",
-                } as CSSProperties
-              }
+            <Block
+              width="calc(var(--lq-space-56) * 5)"
+              vars={{ "--lq-picker-wheel-h": "calc(var(--lq-space-56) * 7)" }}
             >
               <Picker aria-label="Month" items={MONTHS} variant="wheel" defaultValue="may" />
-            </div>
+            </Block>
           </Stack>
         </StorySection>
       </SectionCard>
@@ -154,13 +149,7 @@ export const Default: Story = {
             Placement — the menu blooms from the corner it shares with the trigger: top-left (default) grows down-right,
             top-right grows down-left, bottom-left grows up-right, bottom-right grows up-left.
           </Caption>
-          <div
-            style={
-              {
-                padding: "calc(var(--lq-space-56) * 2)",
-              } as CSSProperties
-            }
-          >
+          <Block pad="calc(var(--lq-space-56) * 2)">
             <Grid cols={2} gap="calc(var(--lq-space-56) * 3)">
               <Picker
                 aria-label="Bottom-right anchor"
@@ -185,7 +174,7 @@ export const Default: Story = {
               />
               <Picker aria-label="Top-left anchor" items={ITEMS} defaultValue="two" placement="top-left" defaultOpen />
             </Grid>
-          </div>
+          </Block>
         </StorySection>
       </SectionCard>
     </Stack>

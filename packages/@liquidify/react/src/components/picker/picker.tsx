@@ -41,7 +41,6 @@
 import { GlassPrimitive, LENS_PRESETS, useGlass, useLiquidLens, useThemeContext } from "@liquidify/glass"
 import {
   type AriaAttributes,
-  type CSSProperties,
   type KeyboardEvent,
   type ReactElement,
   type ReactNode,
@@ -49,6 +48,7 @@ import {
   useCallback,
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
 } from "react"
@@ -428,6 +428,25 @@ function PickerMenuImpl({
   const theme = useThemeContext()
   const themeScheme = theme === null ? undefined : theme.type === "system" ? "light dark" : theme.type
 
+  // Stamp the portalled panel via the DOM API rather than a JSX `style` prop:
+  //  - the bloom anchor is a RUNTIME viewport coordinate (measured trigger
+  //    corner) with no token form — CSS reads `--lq-picker-anchor-x/y` for the
+  //    `fixed` position (the `var(…, 50%)` fallback covers the pre-measure paint);
+  //  - color-scheme re-applies the enclosing <Theme>'s scheme so light-dark()
+  //    tokens resolve correctly outside the <Theme> DOM subtree. It is set
+  //    inline-on-the-element (not below-root CSS) exactly as <Theme> does —
+  //    ADR-0011/0020 — and via the DOM API, not JSX style — ADR-0003.
+  useLayoutEffect(() => {
+    const el = panelRef.current
+    if (el === null) return
+    if (anchor !== null) {
+      el.style.setProperty("--lq-picker-anchor-x", `${anchor.x}px`)
+      el.style.setProperty("--lq-picker-anchor-y", `${anchor.y}px`)
+    }
+    if (themeScheme !== undefined) el.style.setProperty("color-scheme", themeScheme)
+    else el.style.removeProperty("color-scheme")
+  }, [anchor, themeScheme])
+
   // Merge the local root ref with the forwarded ref so the dismiss handlers
   // can hit-test outside clicks against the rendered root.
   const setRootRef = (node: HTMLDivElement | null): void => {
@@ -522,14 +541,6 @@ function PickerMenuImpl({
       aria-hidden={!isOpen}
       perf="high"
       className="lq-picker-listbox"
-      style={
-        {
-          ...(anchor !== null
-            ? { "--lq-picker-anchor-x": `${anchor.x}px`, "--lq-picker-anchor-y": `${anchor.y}px` }
-            : {}),
-          ...(themeScheme !== undefined ? { colorScheme: themeScheme } : {}),
-        } as CSSProperties
-      }
     >
       <div className="lq-picker-listbox-inner">
         {items.map((item) => (
