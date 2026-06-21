@@ -2790,7 +2790,10 @@
   box-shadow: none;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
-  --lq-text-field-hpad: 0;
+  /* Borderless: kill horizontal padding directly (don't diverge the hpad token
+     from --lq-text-field-pad — ADR-0026); the value/placeholder then aligns to
+     the surrounding text baseline. */
+  padding-inline: 0;
 }
 
 /* Kill the glass corner light (.lq-glass::after) for the bare variants. */
@@ -2809,8 +2812,10 @@
    so it wraps the corners. */
 .lq-text-field[data-variant="prominent"] .lq-text-field-shell {
   --lq-text-field-track-h: var(--lq-space-40);
-  --lq-text-field-hpad: var(--lq-space-16);
   --lq-text-field-pad: var(--lq-space-16);
+  /* Derive hpad from pad so both axes stay equal (ADR-0026); pad is space-16
+     here, so this is the same 16pt inset, now from one source. */
+  --lq-text-field-hpad: var(--lq-text-field-pad);
   border-radius: var(--lq-space-24);
 }
 
@@ -3535,7 +3540,9 @@
   --lq-picker-wheel-band-height: var(--lq-picker-wheel-band-h);
   /* Row pitch = band height + the option's top/bottom padding (content-box box). */
   --lq-picker-wheel-pitch: calc(
-    var(--lq-picker-wheel-band-h, var(--lq-space-40)) + 2 * var(--lq-picker-pad, var(--lq-space-4))
+    var(--lq-picker-wheel-band-h, var(--lq-space-40)) +
+    2 *
+    var(--lq-picker-pad, var(--lq-space-4))
   );
   /* Drum shows five rows: the centred row plus two fading neighbours each side. */
   --lq-picker-wheel-h: calc(var(--lq-picker-wheel-pitch) * 5);
@@ -3598,29 +3605,11 @@
   border-radius: var(--lq-radius-8);
 }
 
-.lq-picker-trigger:disabled,
-.lq-picker-trigger:disabled .lq-picker-trigger-label,
-.lq-picker-trigger:disabled .lq-picker-chevron {
-  color: var(--lq-picker-disabled-color, light-dark(var(--lq-color-label-secondary-light), var(--lq-color-label-secondary-dark)));
-}
-
-.lq-picker-trigger:disabled {
-  pointer-events: none;
-}
-
-.lq-picker-trigger:focus-visible {
-  /* Shared keyboard focus ring (same as Button, WCAG 2.2 SC 2.4.13). */
-  outline: var(--lq-space-2) solid var(--lq-color-accent);
-  outline-offset: var(--lq-space-2);
-}
-
+/* Picker trigger rules are ordered by ascending specificity so the cascade
+   resolves predictably (Biome noDescendingSpecificity): base single-class
+   rules first, the :disabled descendant overrides (0,3,0) last. */
 .lq-picker-trigger-label {
   color: var(--lq-color-accent);
-}
-
-/* navigationLink trigger: value text is secondary, chevron is the affordance */
-.lq-picker-trigger--navlink .lq-picker-trigger-label {
-  color: light-dark(var(--lq-color-label-secondary-light), var(--lq-color-label-secondary-dark));
 }
 
 /* Trailing up/down arrows <Icon name="chevron-up-down">. Sized by the local
@@ -3630,6 +3619,30 @@
   height: var(--lq-picker-icon-size, var(--lq-space-20));
   color: var(--lq-color-accent);
   flex-shrink: 0;
+}
+
+/* navigationLink trigger: value text is secondary, chevron is the affordance */
+.lq-picker-trigger--navlink .lq-picker-trigger-label {
+  color: light-dark(var(--lq-color-label-secondary-light), var(--lq-color-label-secondary-dark));
+}
+
+.lq-picker-trigger:focus-visible {
+  /* Shared keyboard focus ring (same as Button, WCAG 2.2 SC 2.4.13). */
+  outline: var(--lq-space-2) solid var(--lq-color-accent);
+  outline-offset: var(--lq-space-2);
+}
+
+.lq-picker-trigger:disabled {
+  pointer-events: none;
+}
+
+.lq-picker-trigger:disabled,
+.lq-picker-trigger:disabled .lq-picker-trigger-label,
+.lq-picker-trigger:disabled .lq-picker-chevron {
+  color: var(
+    --lq-picker-disabled-color,
+    light-dark(var(--lq-color-label-secondary-light), var(--lq-color-label-secondary-dark))
+  );
 }
 
 /* ---- bloom popup listbox ---- */
@@ -3657,6 +3670,10 @@
      anchor (left/top is always the anchor; right/bottom corners pull back a full
      width/height). Default top-left → no shift, grows down-right. */
   --lq-picker-bloom-shift: 0, 0;
+  /* Extra radius added while the panel is small so it reads as a round droplet,
+     decaying to the tight panel radius as it blooms open. space-64 + space-8 =
+     72px equiv (ADR-0003: composed from pipeline tokens, no raw length). */
+  --lq-picker-bloom-radius: calc(var(--lq-space-64) + var(--lq-space-8));
   transform-origin: 0 0;
   transform: translate(var(--lq-picker-bloom-shift)) scale(calc(0.04 + 0.96 * var(--lq-lens-progress, 0)));
   opacity: calc(var(--lq-lens-progress, 0) * 2.5);
@@ -3664,7 +3681,7 @@
      Settle close to the option radius so the corners don't leave an empty
      curved gap above/below the rows; `overflow:hidden` clips the option hover
      fills to this rounded box so they stay flush to the edges. */
-  border-radius: calc(var(--lq-radius-14) + (1 - var(--lq-lens-progress, 0)) * 72px);
+  border-radius: calc(var(--lq-radius-14) + (1 - var(--lq-lens-progress, 0)) * var(--lq-picker-bloom-radius));
   overflow: hidden;
   /* Closed by default: hide + ignore pointers AFTER the bloom-out finishes. */
   visibility: hidden;
@@ -3702,7 +3719,7 @@
   display: flex;
   flex-direction: column;
   gap: 0;
-  filter: blur(calc((1 - var(--lq-lens-progress, 0)) * 8px));
+  filter: blur(calc((1 - var(--lq-lens-progress, 0)) * var(--lq-space-8)));
 }
 
 /* Reduced motion (ADR-0005): no bloom — the open panel shows settled instantly
@@ -3748,7 +3765,10 @@
 }
 
 .lq-picker-option--disabled {
-  color: var(--lq-picker-disabled-color, light-dark(var(--lq-color-label-secondary-light), var(--lq-color-label-secondary-dark)));
+  color: var(
+    --lq-picker-disabled-color,
+    light-dark(var(--lq-color-label-secondary-light), var(--lq-color-label-secondary-dark))
+  );
   pointer-events: none;
   cursor: default;
 }
@@ -3767,8 +3787,10 @@
 }
 
 .lq-picker-checkmark .lq-icon {
-  width: 1em;
-  height: 1em;
+  /* Sized to the row text (the option is font-size-body), matching the former
+     1em while honouring ADR-0003 (em is banned; use a rem token). */
+  width: var(--lq-font-size-body);
+  height: var(--lq-font-size-body);
 }
 
 /* ---- inline style ---- */
@@ -3875,13 +3897,7 @@
   /* Depth falloff: rows fade toward the top/bottom edges so the centred row
      reads as the focus of a curved drum (the iOS UIPickerView perspective).
      The centre pill sits in the opaque plateau and stays crisp. */
-  -webkit-mask-image: linear-gradient(
-    to bottom,
-    transparent 0%,
-    #000 40%,
-    #000 60%,
-    transparent 100%
-  );
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 40%, #000 60%, transparent 100%);
   mask-image: linear-gradient(to bottom, transparent 0%, #000 40%, #000 60%, transparent 100%);
 }
 
@@ -3988,7 +4004,10 @@
    colour so the whole control reads disabled, not opacity-dimmed. */
 .lq-picker[data-disabled] .lq-picker-inline-option,
 .lq-picker[data-disabled] .lq-picker-wheel-option {
-  color: var(--lq-picker-disabled-color, light-dark(var(--lq-color-label-secondary-light), var(--lq-color-label-secondary-dark)));
+  color: var(
+    --lq-picker-disabled-color,
+    light-dark(var(--lq-color-label-secondary-light), var(--lq-color-label-secondary-dark))
+  );
 }
 
 /* ---- focus ring (menu/navigationLink root) ---- */

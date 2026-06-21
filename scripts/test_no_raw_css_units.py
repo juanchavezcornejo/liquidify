@@ -245,6 +245,38 @@ class TestZeroFallback:
         px = [r for r in reports if '4px' in r.message]
         assert len(px) == 1
 
+class TestMaskLuminanceCarveOut:
+    """A3 — #000/#fff are luminance stops in a mask gradient, not theme colours."""
+
+    def test_mask_image_black_white_exempt(self, fake_tokens: Path):
+        content = (
+            ".x { -webkit-mask-image: "
+            "linear-gradient(to bottom, transparent 0%, #000 40%, #fff 60%); }\n"
+        )
+        reports = _run_on(content, fake_tokens, suffix=".css")
+        colors = [r for r in reports if 'color' in r.message.lower()]
+        assert colors == []
+
+    def test_mask_shorthand_black_exempt(self, fake_tokens: Path):
+        content = ".x { mask: linear-gradient(#000, transparent); }\n"
+        reports = _run_on(content, fake_tokens, suffix=".css")
+        colors = [r for r in reports if 'color' in r.message.lower()]
+        assert colors == []
+
+    def test_tinted_color_on_mask_line_still_flagged(self, fake_tokens: Path):
+        content = ".x { mask-image: linear-gradient(#3af, transparent); }\n"
+        reports = _run_on(content, fake_tokens, suffix=".css")
+        colors = [r for r in reports if 'color' in r.message.lower()]
+        assert len(colors) == 1
+
+    def test_black_outside_mask_still_flagged(self, fake_tokens: Path):
+        content = ".x { color: #000; }\n"
+        reports = _run_on(content, fake_tokens, suffix=".css")
+        colors = [r for r in reports if 'color' in r.message.lower()]
+        assert len(colors) == 1
+
+
+class TestRealStylesCss:
     def test_real_styles_css_has_zero_errors(self):
         # The whole A1+A2 acceptance: with the glob fixed so styles.css IS
         # scanned, the shipped file produces no error-severity finding.

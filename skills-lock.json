@@ -53,6 +53,11 @@
       "skillPath": ".claude/skills/component-agent-preamble/SKILL.md",
       "computedHash": "a9fe7aa9eab65e019e1676a11ea3ad322a43fec34344665db5754490bd111ae3"
     },
+    "reactify-component": {
+      "sourceType": "local",
+      "skillPath": ".claude/skills/reactify-component/SKILL.md",
+      "computedHash": "d1d2596ae4dda31942adf97ca5fef41f5d296f0d15d5faabf548eaf0bd8810c5"
+    },
     "spec-authoring": {
       "sourceType": "local",
       "skillPath": ".claude/skills/spec-authoring/SKILL.md",

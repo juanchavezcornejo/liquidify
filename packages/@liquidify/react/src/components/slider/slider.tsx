@@ -452,12 +452,7 @@ export const Slider = ({
           {minLabel}
         </span>
       ) : null}
-      <Track
-        ref={trackRef}
-        className="lq-slider-track"
-        railClassName="lq-slider-rail"
-        fillClassName="lq-slider-fill"
-      >
+      <Track ref={trackRef} className="lq-slider-track" railClassName="lq-slider-rail" fillClassName="lq-slider-fill">
         <Thumb ref={thumbRef} className="lq-slider-thumb" coatClassName="lq-slider-coat" />
       </Track>
       {variant === "bounds" && maxLabel !== undefined ? (

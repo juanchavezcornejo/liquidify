@@ -221,8 +221,20 @@ const ICON_GLYPHS = {
    */
   "chevron-up-down": (
     <>
-      <path className="lq-icon-wave" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" d="M8 10.5 12 6.5 16 10.5" />
-      <path className="lq-icon-wave" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" d="M8 13.5 12 17.5 16 13.5" />
+      <path
+        className="lq-icon-wave"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M8 10.5 12 6.5 16 10.5"
+      />
+      <path
+        className="lq-icon-wave"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M8 13.5 12 17.5 16 13.5"
+      />
     </>
   ),
   /**
@@ -231,7 +243,13 @@ const ICON_GLYPHS = {
    * Symbol `checkmark`); no Apple vector paths (see registry note above).
    */
   checkmark: (
-    <path className="lq-icon-wave" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" d="M5 12.5 10 17.5 19 7" />
+    <path
+      className="lq-icon-wave"
+      strokeWidth="2.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      d="M5 12.5 10 17.5 19 7"
+    />
   ),
 } satisfies Record<string, ReactNode>
 

@@ -664,7 +664,13 @@ describe("Picker wheel — ARIA contract", () => {
     try {
       const onChange = vi.fn()
       render(
-        <Picker aria-label={LABEL} items={ITEMS_WITH_DISABLED} variant="wheel" defaultValue="blue" onChange={onChange} />,
+        <Picker
+          aria-label={LABEL}
+          items={ITEMS_WITH_DISABLED}
+          variant="wheel"
+          defaultValue="blue"
+          onChange={onChange}
+        />,
       )
       const viewport = screen.getByRole("listbox", { name: LABEL })
       // Mount-centring blue (index 2 ≠ 0) arms the programmatic guard; clear it

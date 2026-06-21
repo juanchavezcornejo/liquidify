@@ -98,7 +98,9 @@ export const Default: Story = {
           {/* Multiline height: fixed locks to lineLimit.min rows + scroll; relative
               grows min→max then scrolls; content grows to fit all (Chromium 123+/
               Safari 18.4+ via field-sizing). Type to see them grow. */}
-          <Caption>Height — fixed locks to the min rows; relative grows then scrolls; content grows to fit all.</Caption>
+          <Caption>
+            Height — fixed locks to the min rows; relative grows then scrolls; content grows to fit all.
+          </Caption>
           <Stack gap="var(--lq-space-12)">
             <TextField
               aria-label="Fixed rounded"

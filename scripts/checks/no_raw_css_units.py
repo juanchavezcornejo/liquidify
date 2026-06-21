@@ -58,6 +58,22 @@ RAW_COLOR_RE = re.compile(
     r'\boklch\s*\([^)]+\))',
     re.IGNORECASE,
 )
+# A3 (ADR-0003 carve-out): a ``mask-image`` / ``-webkit-mask-image`` (or the
+# ``mask`` shorthand) gradient uses ``#000`` / ``#fff`` as LUMINANCE stops, not
+# theme colours — only the alpha/luminance channel is read, the hue is never
+# painted, so a ``--lq-color-*`` token would be semantically wrong (it is not a
+# colour anyone sees). Grayscale black/white hex on a line that declares a mask
+# property is therefore exempt; a TINTED colour on a mask line still fails (it
+# would be a real colour mistake). Scoped per-line, matching the line-by-line
+# scan — a mask whose stops wrap onto a separate line is not covered.
+MASK_PROP_RE = re.compile(
+    r'(?:-webkit-)?mask(?:-image|-composite|-mode|-border[\w-]*)?\s*:',
+    re.IGNORECASE,
+)
+MASK_LUMINANCE_HEX_RE = re.compile(
+    r'^#(?:0{3,4}|f{3,4}|0{6}|f{6}|0{6}ff|f{8})$', re.IGNORECASE,
+)
+
 TAILWIND_RE = re.compile(r'\b(tw-|@apply\b|theme\(|config\(\'|tailwind)', re.IGNORECASE)
 INLINE_STYLE_RE = re.compile(r'\bstyle\s*=\s*\{', re.IGNORECASE)
 
@@ -371,8 +387,12 @@ class NoRawCssUnits(Checker):
                     fix='Use a var(--lq-*) token (rem) instead',
                 ))
 
+        is_mask_line = bool(MASK_PROP_RE.search(line))
         for m in RAW_COLOR_RE.finditer(line):
             val = m.group(0)
+            # A3: grayscale luminance stop inside a mask gradient — exempt.
+            if is_mask_line and MASK_LUMINANCE_HEX_RE.match(val):
+                continue
             suggestion = _suggest_token(val)
             hint = f'Did you mean {suggestion}?' if suggestion else 'Define a --lq-color-* token instead'
             reports.append(Report(
