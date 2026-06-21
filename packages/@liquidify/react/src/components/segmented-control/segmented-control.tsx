@@ -62,9 +62,9 @@ import {
   useRef,
   useState,
 } from "react"
+import { Thumb } from "../../shared/thumb"
 import type { SizedControlProps } from "../../liquid-component-props"
 import type { Size } from "../../sizing"
-import { Thumb } from "../../thumb"
 import "../../styles.css"
 
 export type { GlassMaterial, GlassPerf } from "@liquidify/glass"

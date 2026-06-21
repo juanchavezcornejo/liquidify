@@ -44,7 +44,7 @@ import {
 } from "react"
 import type { LiquidColor, TintableControlProps } from "../../liquid-component-props"
 import "../../styles.css"
-import { Thumb } from "../../thumb"
+import { Thumb } from "../../shared/thumb"
 
 export type { LiquidColor, TintableControlProps } from "../../liquid-component-props"
 

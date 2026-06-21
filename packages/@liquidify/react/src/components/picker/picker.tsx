@@ -55,7 +55,7 @@ import {
 import { createPortal } from "react-dom"
 import { Icon } from "../../icon"
 import type { ControlProps } from "../../liquid-component-props"
-import { Thumb } from "../../thumb"
+import { Thumb } from "../../shared/thumb"
 import "../../styles.css"
 
 export type { ControlProps } from "../../liquid-component-props"
