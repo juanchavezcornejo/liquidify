@@ -1890,10 +1890,8 @@
  * for Stepper — the demo renders an untinted capsule).
  */
 .lq-stepper:focus-visible {
-  outline: none;
-  box-shadow:
-    0 0 0 var(--lq-space-2) var(--lq-color-bg-primary),
-    0 0 0 var(--lq-space-4) var(--lq-color-accent);
+  outline: var(--lq-space-2) solid var(--lq-color-accent);
+  outline-offset: var(--lq-space-2);
 }
 
 /* --- specificity (0,2,0): attribute selectors --- */
@@ -2438,9 +2436,8 @@
  */
 .lq-segmented-control-label:has(.lq-segmented-control-input:focus-visible) {
   border-radius: var(--lq-radius-pill);
-  box-shadow:
-    0 0 0 var(--lq-space-2) var(--lq-color-bg-primary),
-    0 0 0 var(--lq-space-4) var(--lq-color-accent);
+  outline: var(--lq-space-2) solid var(--lq-color-accent);
+  outline-offset: var(--lq-space-2);
 }
 
 /* --- specificity (0,2,0): attribute selectors --- */
