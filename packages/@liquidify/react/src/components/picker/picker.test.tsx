@@ -56,7 +56,7 @@ const firePointer = (el: Element, kind: Pointer, init: { clientX?: number; point
 }
 
 // ---------------------------------------------------------------------------
-// jsdom shims — pointer capture + a measurable rect for inline/palette.
+// jsdom shims — pointer capture + a measurable rect for inline/segmented.
 // ---------------------------------------------------------------------------
 let rectSpy: ReturnType<typeof vi.spyOn> | undefined
 
@@ -270,10 +270,10 @@ describe("Picker — data-variant", () => {
     expect(root).toHaveAttribute("role", "listbox")
   })
 
-  it("variant='palette' renders a radiogroup root", () => {
-    render(<Picker aria-label={LABEL} items={ITEMS} variant="palette" />)
+  it("variant='segmented' renders a radiogroup root", () => {
+    render(<Picker aria-label={LABEL} items={ITEMS} variant="segmented" />)
     const root = screen.getByTestId("picker-root")
-    expect(root).toHaveAttribute("data-variant", "palette")
+    expect(root).toHaveAttribute("data-variant", "segmented")
     expect(root).toHaveAttribute("role", "radiogroup")
   })
 
@@ -383,13 +383,13 @@ describe("Picker inline — keyboard navigation", () => {
 })
 
 // ---------------------------------------------------------------------------
-// 8. palette style — radiogroup keyboard nav
+// 8. segmented style — radiogroup keyboard nav
 // ---------------------------------------------------------------------------
-describe("Picker palette — keyboard navigation", () => {
+describe("Picker segmented — keyboard navigation", () => {
   it("ArrowRight moves selection to the next item", async () => {
     const user = userEvent.setup()
     const onChange = vi.fn()
-    render(<Picker aria-label={LABEL} items={ITEMS} variant="palette" defaultValue="red" onChange={onChange} />)
+    render(<Picker aria-label={LABEL} items={ITEMS} variant="segmented" defaultValue="red" onChange={onChange} />)
     const group = screen.getByRole("radiogroup", { name: LABEL })
     within(group).getByRole("radio", { name: /red/i }).focus()
     await user.keyboard("{ArrowRight}")
@@ -399,53 +399,53 @@ describe("Picker palette — keyboard navigation", () => {
   it("ArrowLeft moves selection to the previous item", async () => {
     const user = userEvent.setup()
     const onChange = vi.fn()
-    render(<Picker aria-label={LABEL} items={ITEMS} variant="palette" defaultValue="blue" onChange={onChange} />)
+    render(<Picker aria-label={LABEL} items={ITEMS} variant="segmented" defaultValue="blue" onChange={onChange} />)
     const group = screen.getByRole("radiogroup", { name: LABEL })
     within(group).getByRole("radio", { name: /blue/i }).focus()
     await user.keyboard("{ArrowLeft}")
     expect(onChange).toHaveBeenCalledWith("green")
   })
 
-  it("Home moves to the first item in palette", async () => {
+  it("Home moves to the first item in segmented", async () => {
     const user = userEvent.setup()
     const onChange = vi.fn()
-    render(<Picker aria-label={LABEL} items={ITEMS} variant="palette" defaultValue="blue" onChange={onChange} />)
+    render(<Picker aria-label={LABEL} items={ITEMS} variant="segmented" defaultValue="blue" onChange={onChange} />)
     const group = screen.getByRole("radiogroup", { name: LABEL })
     within(group).getByRole("radio", { name: /blue/i }).focus()
     await user.keyboard("{Home}")
     expect(onChange).toHaveBeenCalledWith("red")
   })
 
-  it("End moves to the last item in palette", async () => {
+  it("End moves to the last item in segmented", async () => {
     const user = userEvent.setup()
     const onChange = vi.fn()
-    render(<Picker aria-label={LABEL} items={ITEMS} variant="palette" defaultValue="red" onChange={onChange} />)
+    render(<Picker aria-label={LABEL} items={ITEMS} variant="segmented" defaultValue="red" onChange={onChange} />)
     const group = screen.getByRole("radiogroup", { name: LABEL })
     within(group).getByRole("radio", { name: /red/i }).focus()
     await user.keyboard("{End}")
     expect(onChange).toHaveBeenCalledWith("blue")
   })
 
-  it("unhandled key in palette is ignored", async () => {
+  it("unhandled key in segmented is ignored", async () => {
     const user = userEvent.setup()
     const onChange = vi.fn()
-    render(<Picker aria-label={LABEL} items={ITEMS} variant="palette" defaultValue="red" onChange={onChange} />)
+    render(<Picker aria-label={LABEL} items={ITEMS} variant="segmented" defaultValue="red" onChange={onChange} />)
     const group = screen.getByRole("radiogroup", { name: LABEL })
     within(group).getByRole("radio", { name: /red/i }).focus()
     await user.keyboard("a")
     expect(onChange).not.toHaveBeenCalled()
   })
 
-  it("palette: clicking an option selects it", () => {
+  it("segmented: clicking an option selects it", () => {
     const onChange = vi.fn()
-    render(<Picker aria-label={LABEL} items={ITEMS} variant="palette" defaultValue="red" onChange={onChange} />)
+    render(<Picker aria-label={LABEL} items={ITEMS} variant="segmented" defaultValue="red" onChange={onChange} />)
     const group = screen.getByRole("radiogroup", { name: LABEL })
     fireEvent.click(within(group).getByRole("radio", { name: /blue/i }))
     expect(onChange).toHaveBeenCalledWith("blue")
   })
 
-  it("palette: selected item has aria-checked='true'", () => {
-    render(<Picker aria-label={LABEL} items={ITEMS} variant="palette" defaultValue="green" />)
+  it("segmented: selected item has aria-checked='true'", () => {
+    render(<Picker aria-label={LABEL} items={ITEMS} variant="segmented" defaultValue="green" />)
     const group = screen.getByRole("radiogroup", { name: LABEL })
     expect(within(group).getByRole("radio", { name: /green/i })).toHaveAttribute("aria-checked", "true")
     expect(within(group).getByRole("radio", { name: /red/i })).toHaveAttribute("aria-checked", "false")
@@ -778,10 +778,10 @@ describe("Picker — lens motion timer coverage", () => {
     vi.useRealTimers()
   })
 
-  it("palette commit fires glide timers without throwing", () => {
+  it("segmented commit fires glide timers without throwing", () => {
     vi.useFakeTimers()
     const onChange = vi.fn()
-    render(<Picker aria-label={LABEL} items={ITEMS} variant="palette" defaultValue="red" onChange={onChange} />)
+    render(<Picker aria-label={LABEL} items={ITEMS} variant="segmented" defaultValue="red" onChange={onChange} />)
     const group = screen.getByRole("radiogroup", { name: LABEL })
     fireEvent.click(within(group).getByRole("radio", { name: /blue/i }))
     expect(() => vi.advanceTimersByTime(90 + 360 + 1)).not.toThrow()
@@ -837,13 +837,13 @@ describe("Picker menu — keyboard activation", () => {
 })
 
 // ---------------------------------------------------------------------------
-// palette (segmented presentation) — pointer drag / tap / cancel + disabled.
+// segmented presentation — pointer drag / tap / cancel + disabled.
 // Mocked rect is 300px wide over 3 items → ~100px per segment.
 // ---------------------------------------------------------------------------
-describe("Picker palette — pointer drag", () => {
+describe("Picker segmented — pointer drag", () => {
   it("drag across segments selects and snaps on release", () => {
     const onChange = vi.fn()
-    render(<Picker aria-label={LABEL} items={ITEMS} variant="palette" defaultValue="red" onChange={onChange} />)
+    render(<Picker aria-label={LABEL} items={ITEMS} variant="segmented" defaultValue="red" onChange={onChange} />)
     const group = screen.getByRole("radiogroup", { name: LABEL })
     firePointer(group, "pointerDown", { clientX: 50, pointerId: 1 })
     firePointer(group, "pointerMove", { clientX: 260, pointerId: 1 }) // > deadzone → drag
@@ -854,7 +854,7 @@ describe("Picker palette — pointer drag", () => {
 
   it("tap (no movement) selects the pressed segment", () => {
     const onChange = vi.fn()
-    render(<Picker aria-label={LABEL} items={ITEMS} variant="palette" defaultValue="red" onChange={onChange} />)
+    render(<Picker aria-label={LABEL} items={ITEMS} variant="segmented" defaultValue="red" onChange={onChange} />)
     const group = screen.getByRole("radiogroup", { name: LABEL })
     firePointer(group, "pointerDown", { clientX: 250, pointerId: 1 }) // segment 2 → blue
     firePointer(group, "pointerUp", { clientX: 250, pointerId: 1 })
@@ -862,7 +862,7 @@ describe("Picker palette — pointer drag", () => {
   })
 
   it("a move under the deadzone is not treated as a drag", () => {
-    render(<Picker aria-label={LABEL} items={ITEMS} variant="palette" defaultValue="red" />)
+    render(<Picker aria-label={LABEL} items={ITEMS} variant="segmented" defaultValue="red" />)
     const group = screen.getByRole("radiogroup", { name: LABEL })
     firePointer(group, "pointerDown", { clientX: 50, pointerId: 1 })
     firePointer(group, "pointerMove", { clientX: 52, pointerId: 1 }) // < DRAG_DEADZONE (4px)
@@ -871,7 +871,7 @@ describe("Picker palette — pointer drag", () => {
   })
 
   it("pointer cancel aborts the gesture without throwing", () => {
-    render(<Picker aria-label={LABEL} items={ITEMS} variant="palette" defaultValue="red" />)
+    render(<Picker aria-label={LABEL} items={ITEMS} variant="segmented" defaultValue="red" />)
     const group = screen.getByRole("radiogroup", { name: LABEL })
     firePointer(group, "pointerDown", { clientX: 50, pointerId: 1 })
     expect(() => firePointer(group, "pointerCancel", { pointerId: 1 })).not.toThrow()
@@ -883,7 +883,7 @@ describe("Picker palette — pointer drag", () => {
       <Picker
         aria-label={LABEL}
         items={ITEMS_WITH_DISABLED}
-        variant="palette"
+        variant="segmented"
         defaultValue="red"
         onChange={onChange}
       />,
@@ -893,10 +893,10 @@ describe("Picker palette — pointer drag", () => {
     expect(onChange).not.toHaveBeenCalled()
   })
 
-  it("a disabled palette ignores pointer presses", () => {
+  it("a disabled segmented ignores pointer presses", () => {
     const onChange = vi.fn()
     render(
-      <Picker aria-label={LABEL} items={ITEMS} variant="palette" defaultValue="red" disabled onChange={onChange} />,
+      <Picker aria-label={LABEL} items={ITEMS} variant="segmented" defaultValue="red" disabled onChange={onChange} />,
     )
     const group = screen.getByRole("radiogroup", { name: LABEL })
     firePointer(group, "pointerDown", { clientX: 50, pointerId: 1 })

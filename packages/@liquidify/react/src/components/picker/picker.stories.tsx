@@ -34,18 +34,18 @@ const MONTHS: PickerItem[] = [
   "December",
 ].map((m) => ({ value: m.toLowerCase(), label: m }))
 
-/** Palette fixtures — the palette style IS a SegmentedControl, so these mirror
+/** Segmented fixtures — the segmented style IS a SegmentedControl, so these mirror
  *  the SegmentedControl story counts (2 / 3 / 5 + icon-only). */
-const PALETTE_2: PickerItem[] = [
+const SEGMENTED_2: PickerItem[] = [
   { value: "on", label: "On" },
   { value: "off", label: "Off" },
 ]
-const PALETTE_3: PickerItem[] = [
+const SEGMENTED_3: PickerItem[] = [
   { value: "day", label: "Day" },
   { value: "week", label: "Week" },
   { value: "month", label: "Month" },
 ]
-const PALETTE_5: PickerItem[] = [
+const SEGMENTED_5: PickerItem[] = [
   { value: "1", label: "1" },
   { value: "2", label: "2" },
   { value: "3", label: "3" },
@@ -54,7 +54,7 @@ const PALETTE_5: PickerItem[] = [
 ]
 // Icon-only segments — accessible name via aria-label on the Icon (mirrors the
 // SegmentedControl ICONS fixture).
-const PALETTE_ICONS: PickerItem[] = [
+const SEGMENTED_ICONS: PickerItem[] = [
   { value: "list", label: <Icon name="list-bullet" aria-label="List" aria-hidden={undefined} /> },
   { value: "grid", label: <Icon name="square-grid-2x2" aria-label="Grid" aria-hidden={undefined} /> },
   { value: "rows", label: <Icon name="rectangle-grid-1x2" aria-label="Rows" aria-hidden={undefined} /> },
@@ -116,23 +116,29 @@ export const Default: Story = {
         </StorySection>
       </SectionCard>
 
-      {/* Palette — the SwiftUI `.palette` pickerStyle. It IS a SegmentedControl:
+      {/* Segmented — the SwiftUI `.segmented` pickerStyle. It IS a SegmentedControl:
           the same glass track, magnifier indicator, motion, and keyboard map,
-          driven through <Picker variant="palette">. Counts mirror the
+          driven through <Picker variant="segmented">. Counts mirror the
           SegmentedControl Content section so the two read identically. */}
       <SectionCard>
-        <StorySection title="Palette">
+        <StorySection title="Segmented">
           <Stack gap="var(--lq-space-8)">
             <Caption>
-              The palette style renders as a SegmentedControl — same glass track, magnifier indicator, and glide motion
-              — just driven as a Picker. Equal-width segments (2 / 3 / 5), icon-only, and disabled.
+              The segmented style renders as a SegmentedControl — same glass track, magnifier indicator, and glide
+              motion — just driven as a Picker. Equal-width segments (2 / 3 / 5), icon-only, and disabled.
             </Caption>
             <Stack gap="var(--lq-space-8)">
-              <Picker aria-label="On Off" items={PALETTE_2} variant="palette" defaultValue="on" />
-              <Picker aria-label="Period" items={PALETTE_3} variant="palette" defaultValue="week" />
-              <Picker aria-label="One to five" items={PALETTE_5} variant="palette" defaultValue="3" />
-              <Picker aria-label="View" items={PALETTE_ICONS} variant="palette" />
-              <Picker aria-label="Disabled palette" items={PALETTE_3} variant="palette" defaultValue="week" disabled />
+              <Picker aria-label="On Off" items={SEGMENTED_2} variant="segmented" defaultValue="on" />
+              <Picker aria-label="Period" items={SEGMENTED_3} variant="segmented" defaultValue="week" />
+              <Picker aria-label="One to five" items={SEGMENTED_5} variant="segmented" defaultValue="3" />
+              <Picker aria-label="View" items={SEGMENTED_ICONS} variant="segmented" />
+              <Picker
+                aria-label="Disabled segmented"
+                items={SEGMENTED_3}
+                variant="segmented"
+                defaultValue="week"
+                disabled
+              />
             </Stack>
           </Stack>
         </StorySection>

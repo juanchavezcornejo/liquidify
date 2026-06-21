@@ -12,7 +12,7 @@ The picker's visual form varies entirely with its `variant` prop — each
 `variant` value corresponds to a SwiftUI `pickerStyle` modifier, yielding five distinct
 interaction surfaces from the same props surface. The canonical glass materials
 appear on the **moving and floating elements only**: the floating popover panel
-(`menu` style), the sliding selection pill (`inline` and `palette` styles), and
+(`menu` style), the sliding selection pill (`inline` and `segmented` styles), and
 the center selection band (`wheel` style). Container bodies and rows are not
 glass.
 
@@ -24,7 +24,7 @@ Toggle, Slider, and Segmented.
 
 This component is scoped to the **picker-unique** styles. The `segmented`
 component (already built) handles the `.segmented` / `radiogroup` pattern
-independently; the `palette` style here is a presentational-only horizontal pill
+independently; the `segmented` style here is a presentational-only horizontal pill
 group that shares its ARIA shape with Segmented but is owned by Picker for its
 `variant` prop surface.
 
@@ -68,7 +68,7 @@ root depends on the active `variant`:
   `<Popover>` primitive. No glass on the row itself; the glass panel is the same
   frosted overlay as `menu`.
 
-- **`palette`** — root is `<div role="radiogroup" aria-label="…">`. Options
+- **`segmented`** — root is `<div role="radiogroup" aria-label="…">`. Options
   are `<div role="radio" aria-checked>` items in a horizontal row. The selected
   option rides a `GlassPrimitive material="clear" perf="high" shape="pill"` pill
   using roving tabindex + the same liquid-lens indicator motion as Segmented.
@@ -88,7 +88,7 @@ variant axis, mapping SwiftUI `pickerStyle` modifiers to React string literals:
 | `"inline"`       | `.inline`                | Full vertical list of options; selected row on a sliding glass pill.         |
 | `"wheel"`        | `.wheel`                 | Scrolling drum, center selection on a horizontal glass band; snaps to center.|
 | `"navigationLink"` | `.navigationLink`      | Disclosure row (leading accent label, trailing current value); opens a popover listbox sheet. |
-| `"palette"`      | `.palette`               | Horizontal segmented pill group; selected item on a glass pill; icon support via `PickerItem.icon`. |
+| `"segmented"`      | `.segmented`               | Horizontal segmented pill group; selected item on a glass pill; icon support via `PickerItem.icon`. |
 
 There is no `tint` axis (not exercised in PickerDemo; default accent is
 `--lq-color-accent` = system blue). There is no `size` axis in v1 (not
@@ -104,7 +104,7 @@ selection indicators.
 | `Picker(_ title:, selection: Binding<V>, content:)` | `children?: ReactNode` (caption) / `aria-label` / `aria-labelledby` + `value?: string` + `onChange(next: string)` | `title` becomes the accessible name (via `aria-label`/`aria-labelledby`); the optional `children` caption is the `navigationLink` leading label; `selection: Binding<V>` splits into `value` (controlled) + `onChange`; single-select, string-keyed (ADR-0015). |
 | `@State sel = 1` seed | `defaultValue?: string` (default `items[0].value`) | Uncontrolled seed; mirrors Segmented exactly. |
 | `Text(opts[i]).tag(i)` | `items: PickerItem[]` where `PickerItem = { value: string; label: ReactNode; disabled?: boolean; icon?: ReactNode }` | `.tag` → `value`; `Text`/`Label` → `label`; `Label(systemImage:)` → `icon`. |
-| `.pickerStyle(.menu)` / `.inline` / `.wheel` / `.navigationLink` / `.palette` | `variant?: PickerVariant` (`"menu" \| "inline" \| "wheel" \| "navigationLink" \| "palette"`) | The whole variant axis. Default `"menu"`. |
+| `.pickerStyle(.menu)` / `.inline` / `.wheel` / `.navigationLink` / `.segmented` | `variant?: PickerVariant` (`"menu" \| "inline" \| "wheel" \| "navigationLink" \| "segmented"`) | The whole variant axis. Default `"menu"`. |
 | `.disabled(true)` | `disabled?: boolean` | Whole-control disable: `data-disabled` + `aria-disabled` + `pointer-events: none` + removed from tab order. Per-item via `PickerItem.disabled`. |
 | `.controlSize(_:)` | — (deferred; see Sizes) | No size axis in v1. |
 | `.tint(_:)` | — (deferred; see Out of scope) | No tint axis in v1; accent is always `--lq-color-accent`. |
@@ -120,7 +120,7 @@ additional per-option state.
 |-------|-----------|
 | `idle` | Default: trigger/row/pill at rest; selection indicator at the selected item. `data-state="idle"`. |
 | `open` | (`menu` / `navigationLink` only) Popover panel is visible; trigger has `aria-expanded="true"`; `data-state="open"`. |
-| `dragging` | (`palette` / `inline` / `wheel` only) Indicator pill/band is in mid-glide or the drum is scrolling; `data-state="dragging"`. |
+| `dragging` | (`segmented` / `inline` / `wheel` only) Indicator pill/band is in mid-glide or the drum is scrolling; `data-state="dragging"`. |
 | `focused` | `:focus-visible` ring on the focused element; visible only on keyboard. |
 | `disabled` | Whole-control: `data-disabled`; `aria-disabled="true"`; trigger/row dimmed at reduced opacity; `pointer-events: none`; removed from tab order. |
 | `item-disabled` | Per-item: `PickerItem.disabled`; option greyed; `aria-disabled` on that option; ignored by pointer + keyboard navigation. |
@@ -131,7 +131,7 @@ Full transition matrix:
 |-----------|---------|
 | `idle → open` | `menu`/`navigationLink`: trigger click / `Enter` / `Space` / `↓` |
 | `open → idle` | `menu`/`navigationLink`: option selected / `Escape` / outside-click / `Tab` (focus leaves panel) |
-| `idle → dragging` | `palette`/`inline`: pointer-down on a non-selected option starts glide; `wheel`: scroll begins |
+| `idle → dragging` | `segmented`/`inline`: pointer-down on a non-selected option starts glide; `wheel`: scroll begins |
 | `dragging → idle` | Pointer-up / scroll snap complete / `release()` from lens |
 | `idle → focused` | `Tab` brings keyboard focus into the control |
 | `focused → idle` | `Tab` moves focus out of the control |
@@ -172,7 +172,7 @@ would be inference-only. On coarse pointers the hit target clamps up to
     `Home`/`End` jump to first/last; disabled options skipped; no wrap (clamp).
   - Roving tabindex: `tabIndex={0}` on the selected option, `tabIndex={-1}` on
     the rest.
-- **`palette` pointer / keyboard:**
+- **`segmented` pointer / keyboard:**
   - Click/tap selects the tapped option; the glass pill glides to it (identical
     to Segmented's indicator motion: `grab()` + `moveTo(index * segWidth)` +
     `release()`).
@@ -195,7 +195,7 @@ would be inference-only. On coarse pointers the hit target clamps up to
 - **Per-item `disabled`:** option ignored on pointer tap and keyboard navigation;
   `aria-disabled` set on that option element.
 - **Touch:** 44pt minimum hit target per interactive element.
-- **Motion:** `inline`, `palette`, and `wheel` center band use `useLiquidLens`
+- **Motion:** `inline`, `segmented`, and `wheel` center band use `useLiquidLens`
   (shape `"pill"`) for the sliding indicator — same magnification family as
   Toggle/Slider/Segmented: rest pill grows into the glassy magnifier on `grab`,
   glides to the destination, contracts back on `release`. `prefers-reduced-motion:
@@ -212,7 +212,7 @@ would be inference-only. On coarse pointers the hit target clamps up to
     *Select-Only Combobox / Listbox-button* pattern.)
   - `inline` — `role="listbox"` root; `role="option"` + `aria-selected` rows.
     (APG *Listbox* pattern.)
-  - `palette` — `role="radiogroup"` root; `role="radio"` + `aria-checked` items.
+  - `segmented` — `role="radiogroup"` root; `role="radio"` + `aria-checked` items.
     (APG *Radio Group* pattern — identical shape to Segmented.)
   - `navigationLink` — `<button>` disclosure row that opens a
     `role="listbox"` panel via `<Popover>` (APG *Disclosure* + *Listbox*
@@ -224,14 +224,14 @@ would be inference-only. On coarse pointers the hit target clamps up to
   the control renders no group text of its own (mirrors Segmented). The optional
   `children` caption (`navigationLink` leading label) is `aria-hidden` and
   supplements — it does not supply — the accessible name.
-- **Roving tabindex:** for `inline`, `palette`, and `wheel` — `tabIndex={0}` on
+- **Roving tabindex:** for `inline`, `segmented`, and `wheel` — `tabIndex={0}` on
   the selected item, `tabIndex={-1}` on the rest; `Tab` is one stop
   into/out of the group.
 - **Keyboard map summary:**
   - `menu` / `navigationLink` trigger: `Enter`, `Space`, `↓` open; `Esc` close.
   - `inline` / `wheel` (listbox): `↑`/`↓` move + select; `Home`/`End`;
     `Enter` confirms.
-  - `palette` (radiogroup): `←`/`→`/`↑`/`↓` move + select; `Home`/`End`.
+  - `segmented` (radiogroup): `←`/`→`/`↑`/`↓` move + select; `Home`/`End`.
   - Disabled items are skipped; no wrap (clamp at ends) — mirrors Segmented.
 - **`aria-disabled`:** whole-control and per-item disabled both use
   `aria-disabled` (not `disabled` attribute, since most roots are `<div>` not
@@ -265,7 +265,7 @@ lens/glass custom-prop carve-out via `GlassPrimitive` is permitted inline).
   inside `<Popover.Content>`; the four-layer glass surface (`--lq-glass-*`) is
   owned by the engine via `useGlass`; Picker never references `--lq-glass-*`
   directly. Drop shadow `--lq-shadow-ambient-*`; radius `--lq-radius-large`.
-- **Selection indicator (`inline`, `palette`):** `GlassPrimitive material="clear"`
+- **Selection indicator (`inline`, `segmented`):** `GlassPrimitive material="clear"`
   pill; the coat opacity is `calc(1 - var(--lq-lens-progress))`, revealing the
   magnifier mid-glide exactly as Toggle/Slider/Segmented do. Coat fill =
   `color-mix(in srgb, light-dark(var(--lq-color-bg-primary), …light-grey…)
@@ -370,7 +370,7 @@ Slider / Segmented.
 - **Tick marks / step indicators** — no drawn notches in the wheel drum in v1.
 - **Advanced 26-era SwiftUI forms** — `neutralValue`, `enabledBounds`,
   `currentValueLabel`, `ticks`/`tick` builders deferred.
-- **Real icon set for `palette`** — `PickerItem.icon` accepts a `ReactNode`; in
+- **Real icon set for `segmented`** — `PickerItem.icon` accepts a `ReactNode`; in
   v1 consumers pass the LQ-710 `<Icon>` or any node. A full glyph registry is a
   follow-up.
 - **`navigationLink` native routing** — the web equivalent is a `<Popover>`

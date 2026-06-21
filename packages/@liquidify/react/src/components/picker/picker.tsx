@@ -5,11 +5,11 @@
  * package.
  *
  * The web analogue of SwiftUI `Picker(…)` with its five `pickerStyle`
- * variants: `menu`, `inline`, `wheel`, `navigationLink`, and `palette`.
+ * variants: `menu`, `inline`, `wheel`, `navigationLink`, and `segmented`.
  * Renders Apple's Liquid Glass material via the CSS/SVG glass engine
  * (ADR-0009). The glass material appears on the floating popover panel
  * (`menu`/`navigationLink` styles) and on the sliding selection pill
- * (`inline`/`palette` styles) and the center selection band (`wheel` style).
+ * (`inline`/`segmented` styles) and the center selection band (`wheel` style).
  * Container bodies and rows are not glass.
  *
  * @remarks
@@ -62,7 +62,7 @@ import "../../styles.css"
 export type { ControlProps } from "../../liquid-component-props"
 
 /** The visual variants of the Picker — maps to SwiftUI `pickerStyle`. */
-export type PickerVariant = "menu" | "inline" | "wheel" | "navigationLink" | "palette"
+export type PickerVariant = "menu" | "inline" | "wheel" | "navigationLink" | "segmented"
 
 /**
  * The corner the `menu`/`navigationLink` bloom panel anchors to.
@@ -70,7 +70,7 @@ export type PickerVariant = "menu" | "inline" | "wheel" | "navigationLink" | "pa
  * The panel overlaps the trigger: its matching corner seats on the trigger's
  * same corner and the bloom grows away from it — `"top-left"` grows down-right,
  * `"top-right"` down-left, `"bottom-left"` up-right, `"bottom-right"` up-left.
- * Ignored by the `inline`, `palette`, and `wheel` styles (no popover).
+ * Ignored by the `inline`, `segmented`, and `wheel` styles (no popover).
  */
 export type PickerPlacement = "top-left" | "top-right" | "bottom-left" | "bottom-right"
 
@@ -80,7 +80,7 @@ export type PickerPlacement = "top-left" | "top-right" | "bottom-left" | "bottom
  * `value` is the stable controlled key; `label` is the visible content (text
  * or an icon node); `disabled` greys the option, ignores taps, and skips it
  * during keyboard navigation. `icon` is an optional leading icon for the
- * `palette` style.
+ * `segmented` style.
  */
 export interface PickerItem {
   /** Stable key — the controlled value committed when this item is selected. */
@@ -89,7 +89,7 @@ export interface PickerItem {
   readonly label: ReactNode
   /** When `true`, the item is greyed, ignores taps, and is keyboard-skipped. */
   readonly disabled?: boolean
-  /** Optional leading icon for the `palette` style. */
+  /** Optional leading icon for the `segmented` style. */
   readonly icon?: ReactNode
 }
 
@@ -158,7 +158,7 @@ export interface PickerProps extends ControlProps, Pick<AriaAttributes, "aria-la
 
   /**
    * Uncontrolled seed for the open state of the menu/navigationLink popover
-   * panel. Ignored for `inline`, `palette`, and `wheel` styles.
+   * panel. Ignored for `inline`, `segmented`, and `wheel` styles.
    *
    * Pass `defaultOpen={true}` in a Storybook story or test to pre-open the
    * listbox panel for visual grading without a user interaction.
@@ -170,7 +170,7 @@ export interface PickerProps extends ControlProps, Pick<AriaAttributes, "aria-la
   /**
    * Which corner the `menu`/`navigationLink` bloom panel anchors to — its
    * matching corner seats on the trigger's same corner and the panel grows
-   * away from it. Ignored for `inline`, `palette`, and `wheel` styles.
+   * away from it. Ignored for `inline`, `segmented`, and `wheel` styles.
    *
    * @defaultValue `"top-left"`
    */
@@ -216,7 +216,7 @@ const SELECT_GLIDE_HOLD_MS = 360
 
 /**
  * Palette gesture tuning — lifted verbatim from SegmentedControl so the
- * `palette` style is the same control: it renders the SegmentedControl glass
+ * `segmented` style is the same control: it renders the SegmentedControl glass
  * surface, magnifier {@link Thumb}, and lens machinery (the `pickerStyle` SwiftUI
  * maps to a segmented presentation). {@link DRAG_DEADZONE} is the px below which a
  * pointer move counts as a tap, not a drag; {@link GLIDE_DEFLATE_MS} is the beat
@@ -242,7 +242,7 @@ const BLOOM_PEAK_SCALE = 70
  * Renders one of five picker styles based on the `variant` prop, each mapping
  * to a SwiftUI `pickerStyle`. The glass material renders on the floating
  * popover panel (`menu`/`navigationLink`) or on the sliding indicator pill
- * (`inline`/`palette`) or the center selection band (`wheel`). Controlled or
+ * (`inline`/`segmented`) or the center selection band (`wheel`). Controlled or
  * uncontrolled per ADR-0015.
  *
  * @param props - See {@link PickerProps}.
@@ -251,7 +251,7 @@ const BLOOM_PEAK_SCALE = 70
  * - Named export only. No default export (ADR, biome).
  * - Styling tokens-only (ADR-0003). Glass surface via `GlassPrimitive`.
  * - The `menu`/`navigationLink` dropdown is a liquid-lens Bloom popup (see the
- *   component-level remarks); `inline`/`palette`/`wheel` are always-inline.
+ *   component-level remarks); `inline`/`segmented`/`wheel` are always-inline.
  *
  * @example
  * ```tsx
@@ -311,9 +311,9 @@ export const Picker = ({
     )
   }
 
-  if (variant === "palette") {
+  if (variant === "segmented") {
     return (
-      <PickerPaletteImpl
+      <PickerSegmentedImpl
         items={items}
         selectedValue={resolved}
         disabled={disabled}
@@ -768,10 +768,10 @@ function PickerInlineImpl({
 }
 
 // ---------------------------------------------------------------------------
-// PickerPaletteImpl — palette style
+// PickerSegmentedImpl — segmented style
 // ---------------------------------------------------------------------------
 
-interface PaletteImplProps {
+interface SegmentedImplProps {
   readonly items: readonly PickerItem[]
   readonly selectedValue: string
   readonly disabled: boolean
@@ -783,7 +783,7 @@ interface PaletteImplProps {
   readonly className?: string
 }
 
-function PickerPaletteImpl({
+function PickerSegmentedImpl({
   items,
   selectedValue,
   disabled,
@@ -793,15 +793,15 @@ function PickerPaletteImpl({
   setRef,
   rootRef,
   className,
-}: PaletteImplProps): ReactElement {
-  // The `palette` style IS a SegmentedControl: it renders the SegmentedControl
+}: SegmentedImplProps): ReactElement {
+  // The `segmented` style IS a SegmentedControl: it renders the SegmentedControl
   // glass surface, magnifier Thumb, native radios, and lens machinery verbatim
   // (`.lq-segmented-control*` classes + tokens), so its look and feel are
   // byte-identical — the only difference is the public surface (`<Picker
-  // variant="palette">`). Body lifted from SegmentedControl, with selection owned
+  // variant="segmented">`). Body lifted from SegmentedControl, with selection owned
   // by the Picker parent (`selectedValue` / `onSelect`) instead of local state.
   const selectedIndex = indexOf(items, selectedValue)
-  // A per-instance name scopes the native radio group so two palettes never share
+  // A per-instance name scopes the native radio group so two segmented pickers never share
   // a selection.
   const groupName = useId()
 
@@ -908,7 +908,7 @@ function PickerPaletteImpl({
       ref={setRef}
       role="radiogroup"
       data-testid="picker-root"
-      data-variant="palette"
+      data-variant="segmented"
       aria-label={ariaLabel}
       aria-labelledby={ariaLabelledby}
       aria-disabled={disabled || undefined}
