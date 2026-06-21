@@ -31,12 +31,8 @@
 
 export type { ButtonProps, ButtonRole, ButtonSize, ButtonVariant } from "./components/button/button"
 export { Button } from "./components/button/button"
-export type { MenuItem, MenuNode, MenuProps, MenuSection, MenuSubmenu } from "./components/menu/menu"
-export { Menu } from "./components/menu/menu"
 export type { PickerItem, PickerPlacement, PickerProps, PickerVariant } from "./components/picker/picker"
 export { Picker } from "./components/picker/picker"
-export type { PopUpButtonProps, PopUpItem } from "./components/pop-up-button/pop-up-button"
-export { PopUpButton } from "./components/pop-up-button/pop-up-button"
 export type { ProgressIndicatorProps, ProgressIndicatorSize } from "./components/progress-indicator/progress-indicator"
 export { ProgressIndicator } from "./components/progress-indicator/progress-indicator"
 export type {
@@ -67,8 +63,6 @@ export type {
   TintableControlProps,
 } from "./liquid-component-props"
 export { LIQUID_COLORS, LIQUID_TINTS } from "./liquid-component-props"
-export type { PopoverContentProps, PopoverProps, PopoverTriggerProps } from "./overlay/overlay"
-export { Popover } from "./overlay/overlay"
 export type { Size } from "./sizing"
 export { SIZE_SCALE } from "./sizing"
 export type { SlotProps } from "./slot"
