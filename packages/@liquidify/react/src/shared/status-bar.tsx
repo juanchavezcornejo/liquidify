@@ -34,7 +34,7 @@
  * </StatusBar>
  * ```
  */
-import { type ReactElement, type ReactNode, type Ref, useEffect, useRef } from "react"
+import { type ReactElement, type ReactNode, type Ref, useCallback, useLayoutEffect, useRef } from "react"
 import "../styles.css"
 import { Track } from "./track"
 
@@ -113,15 +113,18 @@ export const StatusBar = ({
 }: StatusBarProps): ReactElement => {
   const spanRef = useRef<HTMLSpanElement>(null)
 
-  const setRef = (node: HTMLSpanElement | null): void => {
-    spanRef.current = node
-    if (typeof forwardedRef === "function") forwardedRef(node)
-    else if (forwardedRef !== null && forwardedRef !== undefined) {
-      ;(forwardedRef as { current: HTMLSpanElement | null }).current = node
-    }
-  }
+  const setRef = useCallback(
+    (node: HTMLSpanElement | null): void => {
+      spanRef.current = node
+      if (typeof forwardedRef === "function") forwardedRef(node)
+      else if (forwardedRef !== null && forwardedRef !== undefined) {
+        ;(forwardedRef as { current: HTMLSpanElement | null }).current = node
+      }
+    },
+    [forwardedRef],
+  )
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = spanRef.current
     if (el === null) return
     if (value !== undefined) {

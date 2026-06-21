@@ -225,10 +225,11 @@ export const ProgressIndicator = ({
           The shared <Text>-equivalent uses the default body font size (styles.css). */}
       {children !== undefined ? <span className="lq-progress-label">{children}</span> : null}
       {resolvedVariant === "linear" ? (
-        /* The bar reuses the shared <Track> (the Slider rail minus the thumb):
-           a pill groove + a tinted fill whose width reads --lq-progress-fill-w
-           (set on the root by the useEffect above). No knob — the bar is a
-           status display, not an input. */
+        /* The bar delegates to StatusBar, which wraps Track (the Slider rail
+           minus the thumb): a pill groove + a tinted fill whose width is
+           driven by --lq-sb-fill-w (written by StatusBar on the .lq-track span
+           via useLayoutEffect + setProperty). No knob — the bar is a status
+           display, not an input. */
         <StatusBar
           value={value}
           className="lq-progress-track"
