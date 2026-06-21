@@ -22,8 +22,8 @@
  * the bar end — a pure-CSS interpolation off `--lq-lens-progress` (no JS layout
  * animation).
  *
- * Slider is an interactive control: `SliderProps extends ControlProps`, so it
- * carries `className` / `ref` / `asChild` and the restricted system-colour
+ * Slider is an interactive control: `SliderProps extends TintableControlProps`,
+ * so it carries `className` / `ref` / `asChild` and the restricted system-colour
  * `tint`, but exposes **no** `material` / `perf` / `size`. The fill defaults to
  * system blue (HIG slider fill, unlike Toggle's green) and follows the `tint`
  * prop across the {@link LIQUID_COLORS} palette.
@@ -64,8 +64,8 @@ export type { LiquidColor, TintableControlProps } from "../../liquid-component-p
  * - `plain` — continuous, full-width track (`Slider(value:in:)`).
  * - `stepped` — snaps the value to `step` and the keyboard increment is `step`
  *   (`Slider(value:in:step:)`); no drawn ticks in v1.
- * - `bounds` — the track is shortened to seat a leading `minIcon` and trailing
- *   `maxIcon` (`Slider(value:in:minimumValueLabel:maximumValueLabel:)`).
+ * - `bounds` — the track is shortened to seat a leading `minLabel` and trailing
+ *   `maxLabel` (`Slider(value:in:minimumValueLabel:maximumValueLabel:)`).
  */
 export type SliderVariant = "plain" | "stepped" | "bounds"
 
@@ -151,18 +151,18 @@ export interface SliderProps
   readonly variant?: SliderVariant
 
   /**
-   * Leading bound glyph for `variant="bounds"` — an `<Icon>` / `ReactNode`
+   * Leading bound label for `variant="bounds"` — an `<Icon>` / `ReactNode`
    * flanking the shortened track (the SwiftUI `minimumValueLabel` analogue).
    * Decorative; it does not supply the accessible name.
    */
-  readonly minIcon?: ReactNode
+  readonly minLabel?: ReactNode
 
   /**
-   * Trailing bound glyph for `variant="bounds"` — an `<Icon>` / `ReactNode`
+   * Trailing bound label for `variant="bounds"` — an `<Icon>` / `ReactNode`
    * flanking the shortened track (the SwiftUI `maximumValueLabel` analogue).
    * Decorative; it does not supply the accessible name.
    */
-  readonly maxIcon?: ReactNode
+  readonly maxLabel?: ReactNode
 
   /**
    * When `true`, the slider is dimmed (fill dimmed + thumb greyed), removed from
@@ -232,8 +232,8 @@ export const Slider = ({
   max = 1,
   step = 0,
   variant = "plain",
-  minIcon,
-  maxIcon,
+  minLabel,
+  maxLabel,
   disabled = false,
   tint = "blue",
   className,
@@ -447,9 +447,9 @@ export const Slider = ({
         lens?.release()
       }}
     >
-      {variant === "bounds" && minIcon !== undefined ? (
+      {variant === "bounds" && minLabel !== undefined ? (
         <span aria-hidden="true" className="lq-slider-bound lq-slider-bound-min">
-          {minIcon}
+          {minLabel}
         </span>
       ) : null}
       <Track
@@ -460,9 +460,9 @@ export const Slider = ({
       >
         <Thumb ref={thumbRef} className="lq-slider-thumb" coatClassName="lq-slider-coat" />
       </Track>
-      {variant === "bounds" && maxIcon !== undefined ? (
+      {variant === "bounds" && maxLabel !== undefined ? (
         <span aria-hidden="true" className="lq-slider-bound lq-slider-bound-max">
-          {maxIcon}
+          {maxLabel}
         </span>
       ) : null}
     </div>

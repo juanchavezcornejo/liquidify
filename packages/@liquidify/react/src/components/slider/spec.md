@@ -60,8 +60,8 @@ custom properties inherit, the thumb transform, the thumb clamp, and the
 fill width all read the same smoothed `--lq-lens-x`/`--lq-lens-progress` and
 can never desync. No nested interactive elements; no native range input.
 
-For the `bounds` variant the root also renders a leading `minIcon` slot and
-a trailing `maxIcon` slot (the SwiftUI `minimumValueLabel` /
+For the `bounds` variant the root also renders a leading `minLabel` slot and
+a trailing `maxLabel` slot (the SwiftUI `minimumValueLabel` /
 `maximumValueLabel` analogue) — each a `<Icon>` / `ReactNode` flanking the
 shortened track (see Variants).
 
@@ -92,7 +92,7 @@ not a variant.
 |-----------|---------------------|--------------------------------------------------------------------------|
 | `plain`   | default             | Continuous, full-width track; value moves freely. The web analogue of `Slider(value:in:)`. |
 | `stepped` | `variant="stepped"` | Discrete: the value **snaps** to the nearest `step` increment, and the keyboard increment is `step`. Requires a positive `step` prop; the step **count** (`(max − min) / step`) is surfaced in stories / `aria-valuetext`. The analogue of `Slider(value:in:step:)`. |
-| `bounds`  | `variant="bounds"`  | The track is **shortened** to seat a leading `minIcon` and a trailing `maxIcon` (`<Icon>` / `ReactNode`) flanking the bar. The analogue of `Slider(value:in:minimumValueLabel:maximumValueLabel:)`. The bounds glyphs are decorative (`aria-hidden`); the accessible name still comes from `aria-label`/`aria-labelledby`. |
+| `bounds`  | `variant="bounds"`  | The track is **shortened** to seat a leading `minLabel` and a trailing `maxLabel` (`<Icon>` / `ReactNode`) flanking the bar. The analogue of `Slider(value:in:minimumValueLabel:maximumValueLabel:)`. The bounds glyphs are decorative (`aria-hidden`); the accessible name still comes from `aria-label`/`aria-labelledby`. |
 
 There are **no drawn tick marks** for `stepped` in v1 (the snap is on the
 committed value + keyboard step only); discrete notches are deferred (see
@@ -108,8 +108,8 @@ magnifier reads through the coat; `material` is *not* a consumer prop
 | `in: ClosedRange<V>` | `min` / `max` | The closed range's bounds (defaults `0` / `1`). |
 | `step: V.Stride` | `step` (+ `variant="stepped"`) | Snap increment; presence of a positive `step` drives the `stepped` variant. |
 | `label: () -> Label` | accessible label (`aria-label` / `aria-labelledby`) | SwiftUI's label is the accessible name; Slider renders no visible label text of its own. |
-| `minimumValueLabel: () -> ValueLabel` | `minIcon` (alias `minimumValueLabel`) | Leading bound glyph for `variant="bounds"`; an `<Icon>` / `ReactNode`. |
-| `maximumValueLabel: () -> ValueLabel` | `maxIcon` (alias `maximumValueLabel`) | Trailing bound glyph for `variant="bounds"`; an `<Icon>` / `ReactNode`. |
+| `minimumValueLabel: () -> ValueLabel` | `minLabel` | Leading bound label for `variant="bounds"`; an `<Icon>` / `ReactNode`. |
+| `maximumValueLabel: () -> ValueLabel` | `maxLabel` | Trailing bound label for `variant="bounds"`; an `<Icon>` / `ReactNode`. |
 | `onEditingChanged: (Bool) -> Void` | `onChange(next: number)` + optional `onEditingChanged?(editing: boolean)` | `onChange` fires the next clamped/snapped value on every move; `onEditingChanged` (optional) fires `true` on press / drag start and `false` on release, mirroring SwiftUI exactly. |
 
 The advanced 26-era SwiftUI forms (`neutralValue`, `enabledBounds`,
@@ -138,7 +138,7 @@ marker. It carries `role="img"` + `aria-label` when standalone, or
 colour literals — sizing/stroke are `var(--lq-*)` tokens (ADR-0003/0025),
 `currentColor`/`data-tint`-resolved fill.
 
-The slider's `minIcon` / `maxIcon` props accept any `<Icon>` / `ReactNode`,
+The slider's `minLabel` / `maxLabel` props accept any `<Icon>` / `ReactNode`,
 so a consumer can pass a custom node; the stories pass `<Icon name="volume" />`
 and `<Icon name="volume-high" />` (the reference's start/end volume icons).
 
@@ -242,7 +242,7 @@ the thin track never falls below the touch floor.
   `↑`/`↓`, `Home`/`End`, `PageUp`/`PageDown`; `Tab` moves focus.
 - **Accessible name** is required — supply `aria-label` or
   `aria-labelledby`. The control renders no text of its own; the `bounds`
-  glyphs (`minIcon`/`maxIcon`) are decorative (`aria-hidden`) and do not
+  glyphs (`minLabel`/`maxLabel`) are decorative (`aria-hidden`) and do not
   supply the name.
 - **Disabled:** since the root is a `<div role="slider">` (no native
   `disabled`), disabled state uses `aria-disabled` + a `data-disabled`

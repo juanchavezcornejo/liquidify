@@ -47,8 +47,8 @@ export const Default: Story = {
             aria-label="Bounds"
             variant="bounds"
             defaultValue={0.5}
-            minIcon={<Icon name="volume" />}
-            maxIcon={<Icon name="volume-high" />}
+            minLabel={<Icon name="volume" />}
+            maxLabel={<Icon name="volume-high" />}
           />
         </Stack>
       </StorySection>
