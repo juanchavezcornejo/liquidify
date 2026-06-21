@@ -212,6 +212,27 @@ const ICON_GLYPHS = {
       <path className="lq-icon-wave" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" d="M4 12h16" />
     </>
   ),
+  /**
+   * chevron-up-down — a stacked up-chevron over a down-chevron, the disclosure
+   * affordance on a Picker's `menu` trigger (the value rises/falls on open).
+   * Self-drawn: two open polylines on the 24×24 viewBox via `.lq-icon-wave`.
+   * Generic web name (NOT the SF Symbol `chevron.up.chevron.down`); no Apple
+   * vector paths (see registry note above).
+   */
+  "chevron-up-down": (
+    <>
+      <path className="lq-icon-wave" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" d="M8 10.5 12 6.5 16 10.5" />
+      <path className="lq-icon-wave" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" d="M8 13.5 12 17.5 16 13.5" />
+    </>
+  ),
+  /**
+   * checkmark — a tick, the selected-row marker in a Picker menu / listbox.
+   * Self-drawn open polyline via `.lq-icon-wave`. Generic web name (NOT the SF
+   * Symbol `checkmark`); no Apple vector paths (see registry note above).
+   */
+  checkmark: (
+    <path className="lq-icon-wave" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" d="M5 12.5 10 17.5 19 7" />
+  ),
 } satisfies Record<string, ReactNode>
 
 /**

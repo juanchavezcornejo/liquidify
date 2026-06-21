@@ -20,6 +20,8 @@ VOCAB = {
     "Roles",
     "States & Content",
     "Tint palette",
+    "Palette",
+    "Wheel",
     "Layout",
     "Placement",
     "Density",

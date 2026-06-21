@@ -635,6 +635,50 @@ describe("Picker wheel — ARIA contract", () => {
     await user.click(within(listbox).getByRole("option", { name: /green/i }))
     expect(onChange).not.toHaveBeenCalled()
   })
+
+  it("wheel: scrolling the drum commits the row nearest the centre band", () => {
+    // jsdom reports offsetHeight 0; mock a real 48px row pitch so the scroll
+    // math can map scrollTop → centred index. Fake timers flush the settle
+    // debounce deterministically.
+    vi.useFakeTimers()
+    const offsetSpy = vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(48)
+    try {
+      const onChange = vi.fn()
+      render(<Picker aria-label={LABEL} items={ITEMS} style="wheel" defaultValue="red" onChange={onChange} />)
+      const viewport = screen.getByRole("listbox", { name: LABEL })
+      // Clear the mount-centring programmatic guard before the user scroll.
+      vi.advanceTimersByTime(60)
+      viewport.scrollTop = 96 // ≈ 2 × 48px pitch → index 2 (Blue)
+      fireEvent.scroll(viewport)
+      vi.advanceTimersByTime(120)
+      expect(onChange).toHaveBeenCalledWith("blue")
+    } finally {
+      offsetSpy.mockRestore()
+      vi.useRealTimers()
+    }
+  })
+
+  it("wheel: a scroll that settles on a disabled row commits the nearest enabled one", () => {
+    vi.useFakeTimers()
+    const offsetSpy = vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(48)
+    try {
+      const onChange = vi.fn()
+      render(
+        <Picker aria-label={LABEL} items={ITEMS_WITH_DISABLED} style="wheel" defaultValue="blue" onChange={onChange} />,
+      )
+      const viewport = screen.getByRole("listbox", { name: LABEL })
+      // Mount-centring blue (index 2 ≠ 0) arms the programmatic guard; clear it
+      // so the user scroll below is not swallowed.
+      vi.advanceTimersByTime(60)
+      viewport.scrollTop = 48 // index 1 (Green) is disabled → nearestEnabled scans low → Red
+      fireEvent.scroll(viewport)
+      vi.advanceTimersByTime(120)
+      expect(onChange).toHaveBeenCalledWith("red")
+    } finally {
+      offsetSpy.mockRestore()
+      vi.useRealTimers()
+    }
+  })
 })
 
 // ---------------------------------------------------------------------------
