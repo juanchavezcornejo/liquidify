@@ -31,7 +31,7 @@ export const Default: Story = {
             default font size), matching SwiftUI ProgressView("Loading") and the
             iOS sim Indeterminate section. */}
         <ProgressIndicator aria-label="Spinner" />
-        <ProgressIndicator aria-label="Loading" label="Loading" />
+        <ProgressIndicator aria-label="Loading">Loading</ProgressIndicator>
       </StorySection>
 
       <StorySection title="States & Content">
@@ -40,11 +40,21 @@ export const Default: Story = {
             the percentage is the component's own label (<Text>, default font size)
             sitting ABOVE the bar. Listed directly in the StorySection like the
             Slider page lists its sliders. */}
-        <ProgressIndicator aria-label="0%" value={0} label="0%" />
-        <ProgressIndicator aria-label="25%" value={0.25} label="25%" />
-        <ProgressIndicator aria-label="50%" value={0.5} label="50%" />
-        <ProgressIndicator aria-label="75%" value={0.75} label="75%" />
-        <ProgressIndicator aria-label="100%" value={1} label="100%" />
+        <ProgressIndicator aria-label="0%" value={0}>
+          0%
+        </ProgressIndicator>
+        <ProgressIndicator aria-label="25%" value={0.25}>
+          25%
+        </ProgressIndicator>
+        <ProgressIndicator aria-label="50%" value={0.5}>
+          50%
+        </ProgressIndicator>
+        <ProgressIndicator aria-label="75%" value={0.75}>
+          75%
+        </ProgressIndicator>
+        <ProgressIndicator aria-label="100%" value={1}>
+          100%
+        </ProgressIndicator>
       </StorySection>
 
       <StorySection title="Sizes">

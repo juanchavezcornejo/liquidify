@@ -91,9 +91,9 @@ export interface ProgressIndicatorProps
   /**
    * Optional visible label rendered as a sibling `<span>` to the spinner or
    * bar, styled with the secondary-label token. The SwiftUI `ProgressView("Loading")`
-   * / `{ Text("…") }` analogue.
+   * / `{ Text("…") }` analogue — the indicator's text content.
    */
-  readonly label?: ReactNode
+  readonly children?: ReactNode
 
   /**
    * Size of the circular spinner, drawn from the subset `"small" | "regular" | "large"`.
@@ -139,13 +139,13 @@ const clamp = (n: number, lo: number, hi: number): number => Math.max(lo, Math.m
  * @example
  * ```tsx
  * <ProgressIndicator aria-label="Loading" />
- * <ProgressIndicator aria-label="Upload" value={0.6} tint="orange" label="60%" />
+ * <ProgressIndicator aria-label="Upload" value={0.6} tint="orange">60%</ProgressIndicator>
  * ```
  */
 export const ProgressIndicator = ({
   variant,
   value,
-  label,
+  children,
   size = "regular",
   tint = "blue",
   className,
@@ -244,7 +244,7 @@ export const ProgressIndicator = ({
           - linear: the label is rendered BEFORE the Track, so it lands ABOVE the
             bar (SwiftUI `ProgressView(value:) { Text("…%") }` — label over the bar).
           The shared <Text>-equivalent uses the default body font size (styles.css). */}
-      {label !== undefined ? <span className="lq-progress-label">{label}</span> : null}
+      {children !== undefined ? <span className="lq-progress-label">{children}</span> : null}
       {resolvedVariant === "linear" ? (
         /* The bar reuses the shared <Track> (the Slider rail minus the thumb):
            a pill groove + a tinted fill whose width reads --lq-progress-fill-w

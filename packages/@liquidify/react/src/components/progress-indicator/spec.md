@@ -47,7 +47,7 @@ with `stroke-dasharray` keyframe animation — one moving element, one CSS
 `@keyframes` loop, no JS animation frame. The spinner element is the
 **only moving element**; the root draws no glass material.
 
-The optional `label` slot renders as a visible `<span>` beneath or beside the
+The optional `children` slot renders as a visible `<span>` beneath or beside the
 spinner (sibling in DOM order), styled with the secondary-label token.
 
 ### `variant="linear"` (default for determinate)
@@ -65,14 +65,14 @@ groove) and a **fill** (`::after`, the tinted bar), or by a wrapping `<div>`
 containing an inner fill `<div>` where pseudo-elements are insufficient.
 Neither is a glass surface.
 
-The optional `label` slot renders as a sibling `<span>` to the right of the
+The optional `children` slot renders as a sibling `<span>` to the right of the
 bar, styled with the secondary-label token.
 
 Storybook StorySections (each rendered light + dark):
 
 | StorySection     | Covers                                                          |
 |------------------|-----------------------------------------------------------------|
-| Styles           | `"Indeterminate"` — circular spinner (+ `label` slot).         |
+| Styles           | `"Indeterminate"` — circular spinner (+ `children` slot).      |
 | States & Content | `"Determinate (linear)"` — `value` at 0/25/50/75/100% + label. |
 | Sizes            | `"Sizes (circular)"` — `small`, `regular`, `large` sweep.      |
 | Tint palette     | `"Tint palette (linear)"` — 13 `LiquidColor` tints at 60%.     |
@@ -106,7 +106,7 @@ Out-of-range `value` is clamped to `[0, 1]` silently.
 | `.progressViewStyle(.circular)` | `variant="circular"` | The spoked spinner. |
 | `.progressViewStyle(.linear)` | `variant="linear"` | The horizontal bar. |
 | `.progressViewStyle(.automatic)` | default `variant` resolution | SwiftUI picks by context; React picks by `value` presence — circular for undefined, linear for a number. |
-| `ProgressView("Loading")` / `{ Text("…") }` | `label?: ReactNode` | Title or current-value text slot; circular inline + linear trailing collapse to one `label` prop. |
+| `ProgressView("Loading")` / `{ Text("…") }` | `children?: ReactNode` | Title or current-value text slot; circular inline + linear trailing collapse to one `children` slot. |
 | `.controlSize(.small/.regular/.large)` | `size?: Extract<Size, "small" \| "regular" \| "large">` | Applies to the circular spinner only; demo uses only these three sizes (ADR-0023, ADR-0018). |
 | `.tint(_:)` | `tint?: LiquidColor` | 13 system colours (ADR-0024); colours the determinate fill and the spinner arc. |
 | (no `.disabled`) | — | Not demonstrated; progress is a status display, not an input. |
@@ -210,7 +210,7 @@ hover, drag, or keyboard activation does anything. There is no controlled triad
     not on the indicator itself.
 - **Accessible name — required** (the `progressbar` role is "name required" in ARIA
   1.2): supply `aria-label` or `aria-labelledby` on the root, or associate the
-  `label` slot text via `id` + `aria-labelledby`. The demo's `"Loading"` / `"NN%"`
+  `children` slot text via `id` + `aria-labelledby`. The demo's `"Loading"` / `"NN%"`
   are author-supplied content that double as the accessible name.
 - **Keyboard / focus** — `progressbar` is not interactive and not in the tab order.
   No keyboard map. No focus ring. The W3C Meter/progressbar pattern lists
