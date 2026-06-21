@@ -306,3 +306,28 @@ describe("ProgressIndicator — linear fill", () => {
     expect(container.querySelector(".lq-progress-fill")).toBeInTheDocument()
   })
 })
+
+// ---------------------------------------------------------------------------
+// 13. Fill width — integration coverage for --lq-sb-fill-w on inner track
+//     (StatusBar sets the custom property on the .lq-track span via
+//     useLayoutEffect; ProgressIndicator owns the integration assertion)
+// ---------------------------------------------------------------------------
+describe("ProgressIndicator — fill width", () => {
+  it("sets --lq-sb-fill-w on the inner track when value is provided", () => {
+    const { container } = render(<ProgressIndicator value={0.75} />)
+    const track = container.querySelector(".lq-track") as HTMLElement
+    expect(track.style.getPropertyValue("--lq-sb-fill-w")).toBe("75%")
+  })
+
+  it("value=0 → --lq-sb-fill-w='0%' on inner track", () => {
+    const { container } = render(<ProgressIndicator value={0} />)
+    const track = container.querySelector(".lq-track") as HTMLElement
+    expect(track.style.getPropertyValue("--lq-sb-fill-w")).toBe("0%")
+  })
+
+  it("value=1 → --lq-sb-fill-w='100%' on inner track", () => {
+    const { container } = render(<ProgressIndicator value={1} />)
+    const track = container.querySelector(".lq-track") as HTMLElement
+    expect(track.style.getPropertyValue("--lq-sb-fill-w")).toBe("100%")
+  })
+})
