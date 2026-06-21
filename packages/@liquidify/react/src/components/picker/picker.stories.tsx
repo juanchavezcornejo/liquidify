@@ -146,9 +146,7 @@ export const Default: Story = {
 
       {/* Layout — the four `placement` corners of the menu bloom. The panel's
           matching corner seats on the trigger's same corner and the menu grows
-          away from it. Shown open and fanned to the four outer corners (each
-          cell anchored so its bloom points outward) so every direction reads
-          clearly; the panels are portalled to <body> and bloom past the card. */}
+          away from it. */}
       <SectionCard>
         <StorySection title="Layout">
           <Caption>
@@ -157,28 +155,10 @@ export const Default: Story = {
           </Caption>
           <Block pad="calc(var(--lq-space-56) * 2)">
             <Grid cols={2} gap="calc(var(--lq-space-56) * 3)">
-              <Picker
-                aria-label="Bottom-right anchor"
-                items={ITEMS}
-                defaultValue="two"
-                placement="bottom-right"
-                defaultOpen
-              />
-              <Picker
-                aria-label="Bottom-left anchor"
-                items={ITEMS}
-                defaultValue="two"
-                placement="bottom-left"
-                defaultOpen
-              />
-              <Picker
-                aria-label="Top-right anchor"
-                items={ITEMS}
-                defaultValue="two"
-                placement="top-right"
-                defaultOpen
-              />
-              <Picker aria-label="Top-left anchor" items={ITEMS} defaultValue="two" placement="top-left" defaultOpen />
+              <Picker aria-label="Bottom-right anchor" items={ITEMS} defaultValue="two" placement="bottom-right" />
+              <Picker aria-label="Bottom-left anchor" items={ITEMS} defaultValue="two" placement="bottom-left" />
+              <Picker aria-label="Top-right anchor" items={ITEMS} defaultValue="two" placement="top-right" />
+              <Picker aria-label="Top-left anchor" items={ITEMS} defaultValue="two" placement="top-left" />
             </Grid>
           </Block>
         </StorySection>
