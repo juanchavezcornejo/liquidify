@@ -56,6 +56,7 @@ import { createPortal } from "react-dom"
 import { Icon } from "../../icon"
 import type { ControlProps } from "../../liquid-component-props"
 import { Thumb } from "../../shared/thumb"
+import { Track } from "../../shared/track"
 import "../../styles.css"
 
 export type { ControlProps } from "../../liquid-component-props"
@@ -995,7 +996,9 @@ function PickerPaletteImpl({
         lens?.release()
       }}
     >
-      <Thumb ref={pillRef} className="lq-segmented-control-indicator" coatClassName="lq-toggle-coat" />
+      <Track className="lq-segmented-control-indicator-track">
+        <Thumb ref={pillRef} className="lq-segmented-control-indicator" coatClassName="lq-toggle-coat" />
+      </Track>
       {items.map((item, i) => (
         // Each segment is a real <input type="radio"> (native semantics + keyboard)
         // visually hidden behind its <label>; the label carries the glass styling
