@@ -1,11 +1,12 @@
 """Unit tests for scripts/checks/shared_props_base.py.
 
-Every glass component presents the same shared props *base*: the surface
-props Button established by example — `className` (per-instance overrides,
-ADR-0004), `material` + `perf` (the engine resolution chain forwarded to
-`useGlass`, ADR-0006/0007), and `ref` (forwarded element, ADR-0016). A
-component may declare them directly on `<Name>Props` or inherit them by
-`extends`-ing a same-file base interface. Missing any one is an error;
+Every glass component's `<Name>Props` sits on the shared props *hierarchy* in
+`liquid-component-props.ts`: a control extends `ControlProps` /
+`SizedControlProps` (which never expose `material`), and a presentational
+surface extends `PresentationalProps` (the only base permitted to set
+`material` / `perf`). A component that extends none of those bases — including
+the now-legacy single `LiquidComponentProps` base — is an error. Heritage is
+resolved across same-file `extends` and a single relative import hop;
 re-declaring an off-contract surface prop type is out of scope here
 (component_api owns the export/ref/namespace rules).
 """
@@ -16,18 +17,59 @@ from scripts.checks.shared_props_base import SharedPropsBase
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
+# The real liquid-component-props.ts hierarchy, written into a tmp package so the
+# checker resolves the relative import hop the same way it does in the repo.
+BASE_MODULE = """
+import type { GlassMaterial, GlassPerf } from "@liquidify/glass"
+import type { Ref } from "react"
+import type { Size } from "./sizing"
+
+export const LIQUID_COLORS = ["red", "green", "blue"] as const
+export type LiquidColor = (typeof LIQUID_COLORS)[number]
+
+export interface LiquidBaseProps {
+  readonly className?: string
+  readonly ref?: Ref<HTMLElement>
+  readonly asChild?: boolean
+}
+
+export interface ControlProps extends LiquidBaseProps {}
+
+export interface TintableControlProps extends ControlProps {
+  readonly tint?: LiquidColor
+}
+
+export interface SizedControlProps extends ControlProps {
+  readonly size?: Size
+}
+
+export interface PresentationalProps extends LiquidBaseProps {
+  readonly material?: GlassMaterial
+  readonly perf?: GlassPerf
+  readonly tint?: LiquidColor
+}
+
+// The legacy single base — present in the repo so button/slider/segmented keep
+// compiling, but no longer a valid heritage for this checker.
+export interface LiquidComponentProps {
+  readonly className?: string
+  readonly material?: GlassMaterial
+  readonly perf?: GlassPerf
+  readonly ref?: Ref<HTMLElement>
+}
+"""
+
+
+def _pkg(tmp_path: Path) -> Path:
+    """Write the shared base module + return the package src dir."""
+    src = tmp_path / "packages" / "@liquidify" / "react" / "src"
+    src.mkdir(parents=True, exist_ok=True)
+    (src / "liquid-component-props.ts").write_text(BASE_MODULE)
+    return src
+
 
 def _impl(tmp_path: Path, name: str, body: str) -> Path:
-    src = (
-        tmp_path
-        / "packages"
-        / "@liquidify"
-        / "react"
-        / "src"
-        / "components"
-        / name
-        / f"{name}.tsx"
-    )
+    src = _pkg(tmp_path) / "components" / name / f"{name}.tsx"
     src.parent.mkdir(parents=True, exist_ok=True)
     src.write_text(body)
     return src
@@ -39,193 +81,188 @@ def _run(paths: list[Path]) -> list:
     return list(report.findings)
 
 
-# A component that declares every shared base prop inline.
-FULL_INLINE = """
-import type { ReactNode, Ref } from "react"
-import type { GlassMaterial, GlassPerf } from "@liquidify/glass"
-
-export interface WidgetProps {
-  readonly children: ReactNode
-  readonly className?: string
-  readonly material?: GlassMaterial
-  readonly perf?: GlassPerf
-  readonly ref?: Ref<HTMLElement>
-}
-
-export const Widget = (props: WidgetProps) => null
-"""
-
-# Same surface, but inherited from a same-file base via `extends`.
-VIA_EXTENDS = """
-import type { ReactNode, Ref } from "react"
-import type { GlassMaterial, GlassPerf } from "@liquidify/glass"
-
-export interface GlassSurfaceProps {
-  readonly className?: string
-  readonly material?: GlassMaterial
-  readonly perf?: GlassPerf
-  readonly ref?: Ref<HTMLElement>
-}
-
-export interface WidgetProps extends GlassSurfaceProps {
-  readonly children: ReactNode
-}
-
-export const Widget = (props: WidgetProps) => null
-"""
-
-# Missing `material` and `perf` — the engine chain props.
-MISSING_ENGINE = """
-import type { ReactNode, Ref } from "react"
-
-export interface WidgetProps {
-  readonly children: ReactNode
-  readonly className?: string
-  readonly ref?: Ref<HTMLElement>
-}
-
-export const Widget = (props: WidgetProps) => null
-"""
+# --- passing: each new base in the hierarchy satisfies the checker ----------
 
 
-def test_full_inline_base_passes(tmp_path):
-    p = _impl(tmp_path, "widget", FULL_INLINE)
-    assert _run([p]) == []
-
-
-def test_base_via_extends_passes(tmp_path):
-    p = _impl(tmp_path, "widget", VIA_EXTENDS)
-    assert _run([p]) == []
-
-
-# The canonical path: extend the shared `LiquidComponentProps` base imported
-# from a sibling module in the same package. The checker resolves one relative
-# import hop and merges the imported base's props.
-def test_base_via_imported_relative_base_passes(tmp_path):
-    base = (
-        tmp_path
-        / "packages"
-        / "@liquidify"
-        / "react"
-        / "src"
-        / "liquid-component-props.ts"
-    )
-    base.parent.mkdir(parents=True, exist_ok=True)
-    base.write_text(
-        """
-import type { GlassMaterial, GlassPerf } from "@liquidify/glass"
-import type { Ref } from "react"
-
-export interface LiquidComponentProps {
-  readonly className?: string
-  readonly material?: GlassMaterial
-  readonly perf?: GlassPerf
-  readonly ref?: Ref<HTMLElement>
-}
-"""
-    )
+def test_control_props_passes(tmp_path):
     body = """
-import type { ReactNode } from "react"
+import type { AriaAttributes } from "react"
+import type { ControlProps } from "../../liquid-component-props"
+
+export interface WidgetProps extends ControlProps, Pick<AriaAttributes, "aria-label"> {
+  readonly checked?: boolean
+}
+
+export const Widget = (props: WidgetProps) => null
+"""
+    assert _run([_impl(tmp_path, "widget", body)]) == []
+
+
+def test_tintable_control_props_passes(tmp_path):
+    # Toggle/Slider's heritage: a tintable control reaches the hierarchy via
+    # TintableControlProps -> ControlProps -> LiquidBaseProps.
+    body = """
+import type { TintableControlProps } from "../../liquid-component-props"
+
+export interface WidgetProps extends TintableControlProps {
+  readonly checked?: boolean
+}
+
+export const Widget = (props: WidgetProps) => null
+"""
+    assert _run([_impl(tmp_path, "widget", body)]) == []
+
+
+def test_sized_control_props_passes(tmp_path):
+    body = """
+import type { SizedControlProps } from "../../liquid-component-props"
+
+export interface WidgetProps extends SizedControlProps {
+  readonly children?: unknown
+}
+
+export const Widget = (props: WidgetProps) => null
+"""
+    assert _run([_impl(tmp_path, "widget", body)]) == []
+
+
+def test_presentational_props_passes(tmp_path):
+    body = """
+import type { PresentationalProps } from "../../liquid-component-props"
+
+export interface WidgetProps extends PresentationalProps {
+  readonly children?: unknown
+}
+
+export const Widget = (props: WidgetProps) => null
+"""
+    assert _run([_impl(tmp_path, "widget", body)]) == []
+
+
+def test_omit_of_sized_control_props_passes(tmp_path):
+    # Segmented's heritage: `extends Omit<SizedControlProps, "tint">` drops the
+    # tint axis but still reaches the sized base. The resolver descends into the
+    # `Omit<…>` head and treats its first type argument as the base, so
+    # `SizedControlProps` (and thus the hierarchy) is reached.
+    body = """
+import type { SizedControlProps } from "../../liquid-component-props"
+
+export interface WidgetProps extends Omit<SizedControlProps, "tint"> {
+  readonly items: readonly string[]
+}
+
+export const Widget = (props: WidgetProps) => null
+"""
+    assert _run([_impl(tmp_path, "widget", body)]) == []
+
+
+def test_pick_of_control_props_passes(tmp_path):
+    # `Pick<Base, …>` is recognised the same way as `Omit<Base, …>`.
+    body = """
+import type { ControlProps } from "../../liquid-component-props"
+
+export interface WidgetProps extends Pick<ControlProps, "className" | "ref"> {
+  readonly checked?: boolean
+}
+
+export const Widget = (props: WidgetProps) => null
+"""
+    assert _run([_impl(tmp_path, "widget", body)]) == []
+
+
+def test_transitive_extends_passes(tmp_path):
+    # A component extends a same-file base which in turn extends ControlProps:
+    # the relative hop + same-file heritage both resolve.
+    body = """
+import type { ControlProps } from "../../liquid-component-props"
+
+export interface SwitchLike extends ControlProps {
+  readonly checked?: boolean
+}
+
+export interface WidgetProps extends SwitchLike {
+  readonly loading?: boolean
+}
+
+export const Widget = (props: WidgetProps) => null
+"""
+    assert _run([_impl(tmp_path, "widget", body)]) == []
+
+
+# --- failing: legacy base / no base / foreign base --------------------------
+
+
+def test_legacy_liquid_component_props_is_rejected(tmp_path):
+    # The old single base no longer satisfies the hierarchy — this is the error
+    # the owner's follow-up tickets resolve for button/slider/segmented.
+    body = """
 import type { LiquidComponentProps } from "../../liquid-component-props"
 
 export interface WidgetProps extends LiquidComponentProps {
-  readonly children: ReactNode
+  readonly checked?: boolean
 }
 
 export const Widget = (props: WidgetProps) => null
 """
-    p = _impl(tmp_path, "widget", body)
-    assert _run([p]) == []
+    findings = _run([_impl(tmp_path, "widget", body)])
+    assert len(findings) == 1
+    assert findings[0].severity == "error"
+    assert "must extend one of the shared base" in findings[0].message
 
 
-# A base imported from another *package* (bare specifier) is terminal — its
-# props cannot be resolved to a file, so the surface props must be re-declared.
-def test_base_imported_from_other_package_is_terminal(tmp_path):
+def test_no_base_at_all_is_rejected(tmp_path):
     body = """
 import type { ReactNode } from "react"
+
+export interface WidgetProps {
+  readonly className?: string
+  readonly children?: ReactNode
+}
+
+export const Widget = (props: WidgetProps) => null
+"""
+    findings = _run([_impl(tmp_path, "widget", body)])
+    assert len(findings) == 1
+    assert findings[0].severity == "error"
+
+
+def test_base_from_other_package_is_rejected(tmp_path):
+    # A `*Props` extending a bare-specifier base we cannot resolve to a file is
+    # terminal: it does not reach the hierarchy, so it fails.
+    body = """
 import type { GlassSurfaceProps } from "@liquidify/glass"
 
 export interface WidgetProps extends GlassSurfaceProps {
-  readonly children: ReactNode
+  readonly checked?: boolean
 }
 
 export const Widget = (props: WidgetProps) => null
 """
-    p = _impl(tmp_path, "widget", body)
-    findings = _run([p])
-    assert _missing_props(findings) == {"className", "material", "perf", "ref"}
-
-
-def _missing_props(findings) -> set[str]:
-    """The base props each finding names as missing (one per finding)."""
-    marker = "missing the shared base prop `"
-    out: set[str] = set()
-    for f in findings:
-        i = f.message.find(marker)
-        assert i != -1, f"finding does not name a missing prop: {f.message}"
-        rest = f.message[i + len(marker) :]
-        out.add(rest[: rest.index("`")])
-    return out
-
-
-def test_missing_material_and_perf_are_flagged(tmp_path):
-    p = _impl(tmp_path, "widget", MISSING_ENGINE)
-    findings = _run([p])
-    # className and ref are present; exactly material + perf are reported.
-    assert _missing_props(findings) == {"material", "perf"}
-    assert len(findings) == 2
-
-
-def test_missing_classname_is_flagged(tmp_path):
-    body = """
-import type { ReactNode, Ref } from "react"
-import type { GlassMaterial, GlassPerf } from "@liquidify/glass"
-
-export interface WidgetProps {
-  readonly children: ReactNode
-  readonly material?: GlassMaterial
-  readonly perf?: GlassPerf
-  readonly ref?: Ref<HTMLElement>
-}
-
-export const Widget = (props: WidgetProps) => null
-"""
-    p = _impl(tmp_path, "widget", body)
-    findings = _run([p])
+    findings = _run([_impl(tmp_path, "widget", body)])
     assert len(findings) == 1
-    assert "className" in findings[0].message
     assert findings[0].severity == "error"
 
 
 def test_non_impl_files_are_skipped(tmp_path):
     # A test file in the component dir is not the implementation file.
-    src = (
-        tmp_path
-        / "packages"
-        / "@liquidify"
-        / "react"
-        / "src"
-        / "components"
-        / "widget"
-        / "widget.test.tsx"
-    )
+    src = _pkg(tmp_path) / "components" / "widget" / "widget.test.tsx"
     src.parent.mkdir(parents=True, exist_ok=True)
     src.write_text("export const x = 1\n")
     assert _run([src]) == []
 
 
-def test_real_button_carries_the_shared_base(tmp_path):
-    button = (
+def test_real_toggle_extends_control_props(tmp_path):
+    toggle = (
         REPO_ROOT
         / "packages"
         / "@liquidify"
         / "react"
         / "src"
         / "components"
-        / "button"
-        / "button.tsx"
+        / "toggle"
+        / "toggle.tsx"
     )
-    if not button.exists():  # pragma: no cover - environment guard
+    if not toggle.exists():  # pragma: no cover - environment guard
         return
-    findings = _run([button])
+    findings = _run([toggle])
     assert findings == [], [f.message for f in findings]

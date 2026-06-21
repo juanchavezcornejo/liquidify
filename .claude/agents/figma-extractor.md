@@ -1,5 +1,10 @@
 # figma-extractor
 
+> **DORMANT (2026-06-18, ADR-0027).** The iOS/iPadOS/macOS Figma values are
+> already extracted; the live reference is now the authentic demo-app simulator
+> render (`/capture-reference`). Do **not** re-run this agent. Kept for the schema
+> and the already-captured `tmp/refs/<name>-figma.json` values.
+
 model: claude-haiku-4-5
 
 ## Role

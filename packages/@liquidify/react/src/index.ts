@@ -29,10 +29,40 @@
  * @see §11 — Spec as source of truth (bible)
  */
 
-export type { ButtonProps, ButtonSize, ButtonVariant } from "./components/button/button"
+export type { ButtonProps, ButtonRole, ButtonSize, ButtonVariant } from "./components/button/button"
 export { Button } from "./components/button/button"
-export type { LiquidComponentProps, LiquidTint } from "./liquid-component-props"
-export { LIQUID_TINTS } from "./liquid-component-props"
+export type { PickerItem, PickerPlacement, PickerProps, PickerVariant } from "./components/picker/picker"
+export { Picker } from "./components/picker/picker"
+export type { ProgressIndicatorProps, ProgressIndicatorSize } from "./components/progress-indicator/progress-indicator"
+export { ProgressIndicator } from "./components/progress-indicator/progress-indicator"
+export type {
+  SegmentedControlItemProps,
+  SegmentedControlProps,
+  SegmentedControlSize,
+} from "./components/segmented-control/segmented-control"
+export { SegmentedControl } from "./components/segmented-control/segmented-control"
+export type { SliderProps, SliderVariant } from "./components/slider/slider"
+export { Slider } from "./components/slider/slider"
+export type {
+  LineLimit,
+  TextFieldProps,
+  TextFieldSizing,
+  TextFieldVariant,
+} from "./components/text-field/text-field"
+export { TextField } from "./components/text-field/text-field"
+export type { ToggleProps } from "./components/toggle/toggle"
+export { Toggle } from "./components/toggle/toggle"
+export type { IconName, IconProps } from "./icon"
+export { Icon } from "./icon"
+export type {
+  ControlProps,
+  LiquidColor,
+  LiquidTint,
+  PresentationalProps,
+  SizedControlProps,
+  TintableControlProps,
+} from "./liquid-component-props"
+export { LIQUID_COLORS, LIQUID_TINTS } from "./liquid-component-props"
 export type { Size } from "./sizing"
 export { SIZE_SCALE } from "./sizing"
 export type { SlotProps } from "./slot"

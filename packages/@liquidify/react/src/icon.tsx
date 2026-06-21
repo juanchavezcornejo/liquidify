@@ -1,0 +1,350 @@
+"use client"
+
+/**
+ * Icon — the minimal glyph primitive of the `\@liquidify/react` package.
+ *
+ * A **presentational** surface (ADR-0023): `IconProps extends PresentationalProps`,
+ * so unlike an interactive control an `<Icon>` may pick its glass `material` /
+ * `perf` — an icon is a glass-eligible surface, not a control. It is the
+ * companion glyph the Slider `bounds` variant flanks its shortened track with
+ * (`minIcon` / `maxIcon`), and is exported for general use.
+ *
+ * @remarks
+ * v1 renders a **placeholder glyph** (a rounded square) keyed by `name` through
+ * the {@link ICON_GLYPHS} registry. Shipping a real glyph is a one-line, drop-in
+ * change: replace that name's placeholder value in the registry with the glyph's
+ * SVG inner content — the Icon plumbing, `--lq-*` sizing/stroke tokens
+ * (ADR-0003/0025), `currentColor` fill, `data-tint` recolour, and `aria-hidden`
+ * decorative default all stay the same. An unregistered name renders the
+ * placeholder, so a consumer is never blocked on the set being complete.
+ *
+ * Lives at the package `src/` root (alongside `slot.tsx`), NOT under
+ * `components/<name>/`, so the five-file `component_files` convention does not
+ * apply — it is a shared primitive, not a catalogued component.
+ *
+ * @example
+ * ```tsx
+ * <Slider aria-label="Volume" variant="bounds"
+ *   minIcon={<Icon name="volume" />} maxIcon={<Icon name="volume-high" />} />
+ * ```
+ */
+import type { ReactElement, ReactNode, Ref } from "react"
+import type { PresentationalProps } from "./liquid-component-props"
+import "./styles.css"
+
+/**
+ * The placeholder glyph — a rounded square in the `0 0 24 24` viewBox, filled
+ * with `currentColor` via `.lq-icon-glyph`. Stands in for any not-yet-drawn
+ * icon. Replace a registry entry below to ship the real glyph.
+ */
+const PLACEHOLDER_GLYPH: ReactNode = <rect className="lq-icon-glyph" x="4" y="4" width="16" height="16" rx="4" />
+
+/**
+ * The named glyph registry — the single place real icons drop in.
+ *
+ * Each key is a supported {@link IconName}; each value is the `<svg>`'s inner
+ * content. Glyphs are self-drawn on a `0 0 24 24` viewBox using only basic
+ * shapes and paths; no Apple SF Symbol paths are used (the SF Symbols License
+ * forbids redistribution). For unregistered names the component renders the
+ * placeholder so consumers are never blocked on the set being complete.
+ *
+ * LICENSING — glyph paths MUST be self-drawn or sourced from a permissively
+ * licensed set (MIT / Apache-2.0 / ISC — e.g. Lucide, Phosphor, Tabler). NEVER
+ * paste Apple **SF Symbols** vector paths here: the SF Symbols License forbids
+ * redistribution and scopes use to Apple platforms, so bundling a glyph into
+ * this npm package would violate it. Names stay generic/web-conventional
+ * (`volume`, not the SF Symbol `speaker.wave`) so the API implies no Apple
+ * compatibility. This library stays icon-agnostic (see `docs/s20-out-of-scope.md`):
+ * consumers bring their own icons via `ReactNode` slots; this registry is for
+ * self-drawn demo glyphs only.
+ *
+ * `satisfies` (not a `Record<…>` annotation) so the literal keys survive into
+ * {@link IconName}.
+ */
+const ICON_GLYPHS = {
+  /**
+   * volume — a speaker cone at low volume (no sound waves).
+   * Self-drawn: cone body (trapezoid polygon) + rectangular driver body.
+   */
+  volume: (
+    <>
+      {/* Speaker body: rectangular driver + angled cone */}
+      <path className="lq-icon-glyph" d="M3 9h3.5L11 4.5v15L6.5 15H3a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1z" />
+    </>
+  ),
+  /**
+   * volume-high — a speaker with three outward sound-wave arcs at full volume.
+   * Self-drawn: same cone as `volume` plus three concentric arcs to the right.
+   */
+  "volume-high": (
+    <>
+      {/* Speaker body */}
+      <path className="lq-icon-glyph" d="M3 9h3.5L11 4.5v15L6.5 15H3a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1z" />
+      {/* Small arc */}
+      <path className="lq-icon-wave" strokeWidth="1.5" strokeLinecap="round" d="M14 9a3 3 0 0 1 0 6" />
+      {/* Medium arc */}
+      <path className="lq-icon-wave" strokeWidth="1.5" strokeLinecap="round" d="M16 7a5.5 5.5 0 0 1 0 10" />
+      {/* Large arc */}
+      <path className="lq-icon-wave" strokeWidth="1.5" strokeLinecap="round" d="M18 5a8 8 0 0 1 0 14" />
+    </>
+  ),
+  /**
+   * list-bullet — a three-row bullet list.
+   * Self-drawn: three bullet dots (circles) + three horizontal bars.
+   * Matches the visual weight of the SF Symbol `list.bullet`.
+   */
+  "list-bullet": (
+    <>
+      {/* Top row: bullet + bar */}
+      <circle className="lq-icon-glyph" cx="4.5" cy="6" r="1.5" />
+      <rect className="lq-icon-glyph" x="8" y="5" width="12" height="2" rx="1" />
+      {/* Middle row */}
+      <circle className="lq-icon-glyph" cx="4.5" cy="12" r="1.5" />
+      <rect className="lq-icon-glyph" x="8" y="11" width="12" height="2" rx="1" />
+      {/* Bottom row */}
+      <circle className="lq-icon-glyph" cx="4.5" cy="18" r="1.5" />
+      <rect className="lq-icon-glyph" x="8" y="17" width="12" height="2" rx="1" />
+    </>
+  ),
+  /**
+   * square-grid-2x2 — a 2×2 grid of rounded squares.
+   * Self-drawn: four evenly-spaced squares with a shared 2px gap.
+   * Matches the visual weight of the SF Symbol `square.grid.2x2`.
+   */
+  "square-grid-2x2": (
+    <>
+      <rect className="lq-icon-glyph" x="3" y="3" width="8" height="8" rx="1.5" />
+      <rect className="lq-icon-glyph" x="13" y="3" width="8" height="8" rx="1.5" />
+      <rect className="lq-icon-glyph" x="3" y="13" width="8" height="8" rx="1.5" />
+      <rect className="lq-icon-glyph" x="13" y="13" width="8" height="8" rx="1.5" />
+    </>
+  ),
+  /**
+   * rectangle-grid-1x2 — two stacked full-width rectangles.
+   * Self-drawn: two horizontal bars representing a single-column, two-row layout.
+   * Matches the visual weight of the SF Symbol `rectangle.grid.1x2`.
+   */
+  "rectangle-grid-1x2": (
+    <>
+      <rect className="lq-icon-glyph" x="3" y="4" width="18" height="7" rx="1.5" />
+      <rect className="lq-icon-glyph" x="3" y="13" width="18" height="7" rx="1.5" />
+    </>
+  ),
+  /**
+   * ellipsis.circle — three horizontal dots inside a circle outline.
+   * Self-drawn: a thin circle stroke with three filled dots (circles) centred
+   * on the horizontal midline. Matches the visual weight of the SF Symbol
+   * `ellipsis.circle` used on the "Edit" trigger in the iOS sim overview
+   * (refs/sim/menu/light/sizes-button-menu--rest.png). LICENSING: self-drawn
+   * from basic shapes; no Apple SF Symbol paths (see registry note above).
+   */
+  "ellipsis.circle": (
+    <>
+      {/* Outer circle ring */}
+      <circle className="lq-icon-wave" cx="12" cy="12" r="9" strokeWidth="1.5" />
+      {/* Three evenly-spaced ellipsis dots */}
+      <circle className="lq-icon-glyph" cx="7" cy="12" r="1.2" />
+      <circle className="lq-icon-glyph" cx="12" cy="12" r="1.2" />
+      <circle className="lq-icon-glyph" cx="17" cy="12" r="1.2" />
+    </>
+  ),
+  /**
+   * bold — a capital "B" with two bowls, the rich-text bold control.
+   * LICENSING: path from Lucide (ISC) — a permissively licensed set explicitly
+   * allowed by the registry note above; not an Apple SF Symbol.
+   */
+  bold: (
+    <path
+      className="lq-icon-wave"
+      strokeWidth="3"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      d="M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8"
+    />
+  ),
+  /**
+   * italic — a slanted "I" (top serif, bottom serif, diagonal stem), the
+   * rich-text italic control. LICENSING: Lucide (ISC); not an SF Symbol.
+   */
+  italic: (
+    <>
+      <path className="lq-icon-wave" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" d="M19 4h-9" />
+      <path className="lq-icon-wave" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" d="M14 20H5" />
+      <path className="lq-icon-wave" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" d="m15 4-6 16" />
+    </>
+  ),
+  /**
+   * underline — a "U" letterform over an underline bar, the rich-text underline
+   * control. LICENSING: Lucide (ISC); not an SF Symbol.
+   */
+  underline: (
+    <>
+      <path
+        className="lq-icon-wave"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M6 4v6a6 6 0 0 0 12 0V4"
+      />
+      <path className="lq-icon-wave" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" d="M4 20h16" />
+    </>
+  ),
+  /**
+   * strikethrough — an "S" letterform crossed by a horizontal bar, the
+   * rich-text strikethrough control. LICENSING: Lucide (ISC); not an SF Symbol.
+   */
+  strikethrough: (
+    <>
+      <path
+        className="lq-icon-wave"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M16 4H9a3 3 0 0 0-2.83 4"
+      />
+      <path
+        className="lq-icon-wave"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M14 12a4 4 0 0 1 0 8H6"
+      />
+      <path className="lq-icon-wave" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" d="M4 12h16" />
+    </>
+  ),
+  /**
+   * chevron-up-down — a stacked up-chevron over a down-chevron, the disclosure
+   * affordance on a Picker's `menu` trigger (the value rises/falls on open).
+   * Self-drawn: two open polylines on the 24×24 viewBox via `.lq-icon-wave`.
+   * Generic web name (NOT the SF Symbol `chevron.up.chevron.down`); no Apple
+   * vector paths (see registry note above).
+   */
+  "chevron-up-down": (
+    <>
+      <path
+        className="lq-icon-wave"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M8 10.5 12 6.5 16 10.5"
+      />
+      <path
+        className="lq-icon-wave"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M8 13.5 12 17.5 16 13.5"
+      />
+    </>
+  ),
+  /**
+   * checkmark — a tick, the selected-row marker in a Picker menu / listbox.
+   * Self-drawn open polyline via `.lq-icon-wave`. Generic web name (NOT the SF
+   * Symbol `checkmark`); no Apple vector paths (see registry note above).
+   */
+  checkmark: (
+    <path
+      className="lq-icon-wave"
+      strokeWidth="2.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      d="M5 12.5 10 17.5 19 7"
+    />
+  ),
+} satisfies Record<string, ReactNode>
+
+/**
+ * A registered glyph name. The `name` prop also accepts any other string — an
+ * unregistered name renders the placeholder — but the known names autocomplete.
+ */
+export type IconName = keyof typeof ICON_GLYPHS
+
+/**
+ * Props for the {@link Icon} primitive.
+ *
+ * Extends {@link PresentationalProps} — the presentational-surface base, the
+ * only base permitted to set the glass `material` / `perf` (ADR-0023) — so an
+ * icon inherits `className` / `ref` / `asChild` / `tint` plus the material knobs.
+ */
+export interface IconProps extends PresentationalProps {
+  /**
+   * The glyph to render. A registered {@link IconName} (`"volume"` /
+   * `"volume-high"`) draws that glyph; any other string falls back to the
+   * placeholder, so a consumer is never blocked on the set being complete.
+   */
+  readonly name: IconName | (string & {})
+
+  /**
+   * Accessible name for a meaningful (non-decorative) icon. When set, the icon
+   * is exposed to assistive tech as an `img` carrying this label instead of the
+   * default decorative `aria-hidden` — e.g. an icon-only control segment whose
+   * announced name is the glyph's meaning.
+   */
+  readonly "aria-label"?: string
+
+  /** Accessible name by reference, for a meaningful icon. */
+  readonly "aria-labelledby"?: string
+
+  /** ARIA role override. Defaults to `"img"` when labelled, otherwise unset. */
+  readonly role?: string
+
+  /**
+   * Decorative/announced override. Defaults to `true` (decorative, hidden from
+   * the a11y tree) unless an `aria-label`/`aria-labelledby` is supplied, in
+   * which case the icon is announced.
+   */
+  readonly "aria-hidden"?: boolean | "true" | "false"
+}
+
+/**
+ * Icon — the named glyph primitive of `\@liquidify/react`.
+ *
+ * Renders an `<svg>` whose inner content is looked up from {@link ICON_GLYPHS}
+ * by `name`, falling back to the placeholder for an unregistered name.
+ * Decorative by default (`aria-hidden="true"`); a consumer that needs a
+ * standalone, announced icon supplies its own `aria-label` + `role` via the
+ * forwarded surface props.
+ *
+ * @param props - See {@link IconProps}.
+ *
+ * @remarks
+ * - Named export only. No default export (ADR, biome).
+ * - Tokens-only (ADR-0003): geometry comes from `--lq-*` via the `.lq-icon` CSS,
+ *   the fill is `currentColor`.
+ * - The glyph set is a registry ({@link ICON_GLYPHS}); real icons are a drop-in.
+ *
+ * @example
+ * ```tsx
+ * <Icon name="volume" tint="blue" />
+ * ```
+ */
+export const Icon = ({
+  name,
+  tint,
+  className,
+  ref: forwardedRef,
+  role,
+  "aria-label": ariaLabel,
+  "aria-labelledby": ariaLabelledby,
+  "aria-hidden": ariaHidden,
+}: IconProps): ReactElement => {
+  const glyph = (ICON_GLYPHS as Record<string, ReactNode>)[name] ?? PLACEHOLDER_GLYPH
+  // A labelled icon is meaningful: expose it as an `img` and let AT announce it.
+  // An unlabelled icon is decorative: hide it from the a11y tree (the default).
+  const labelled = ariaLabel !== undefined || ariaLabelledby !== undefined
+  return (
+    <svg
+      ref={forwardedRef as Ref<SVGSVGElement>}
+      role={role ?? (labelled ? "img" : undefined)}
+      aria-label={ariaLabel}
+      aria-labelledby={ariaLabelledby}
+      aria-hidden={ariaHidden ?? (labelled ? undefined : true)}
+      data-icon={name}
+      data-tint={tint}
+      viewBox="0 0 24 24"
+      className={["lq-icon", className].filter(Boolean).join(" ")}
+    >
+      {glyph}
+    </svg>
+  )
+}

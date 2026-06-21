@@ -131,3 +131,162 @@ class TestPropertyAwareSuggester:
         px = [r for r in reports if '8px' in r.message]
         assert len(px) == 1
         assert 'var(--lq-space-8)' in (px[0].fix or '')
+
+
+# ---------------------------------------------------------------------------
+# Absolute length units — px/pt are covered above; cm/mm/pc/in close the rule
+# (R1, LQ-710): every length must be a var(--lq-*) token, no absolute unit.
+# ---------------------------------------------------------------------------
+
+
+class TestAbsoluteLengthUnits:
+    @pytest.mark.parametrize("unit", ["cm", "mm", "pc", "in"])
+    def test_absolute_unit_is_forbidden(self, unit: str, fake_tokens: Path):
+        content = f".x {{ width: 2{unit}; }}\n"
+        reports = _run_on(content, fake_tokens, suffix=".css")
+        hits = [r for r in reports if f'"2{unit}"' in r.message]
+        assert len(hits) == 1, [r.message for r in reports]
+        assert hits[0].severity == "error"
+
+    def test_in_does_not_match_inside_words(self, fake_tokens: Path):
+        # `margin`, `inset` and a `var(--lq-*)` token must NOT trip the `in`
+        # rule — it requires a digit immediately abutting `in`.
+        content = ".x { margin: var(--lq-space-8); inset: 0; }\n"
+        reports = _run_on(content, fake_tokens, suffix=".css")
+        in_hits = [r for r in reports if 'Raw in value' in r.message]
+        assert in_hits == [], [r.message for r in in_hits]
+
+    def test_mm_does_not_swallow_a_token_name(self, fake_tokens: Path):
+        # A token reference like `--lq-comment-...` (contains "mm") must not
+        # be flagged — the unit rule needs a leading number.
+        content = ".x { color: var(--lq-color-summary); }\n"
+        reports = _run_on(content, fake_tokens, suffix=".css")
+        mm_hits = [r for r in reports if 'Raw mm value' in r.message]
+        assert mm_hits == []
+
+    def test_toggle_styles_stay_green_for_abs_units(self):
+        # The shipped Toggle CSS lives in src/styles.css and uses tokens only;
+        # tightening the unit rule must not flag it.
+        repo_root = Path(__file__).resolve().parent.parent
+        styles = (
+            repo_root
+            / "packages" / "@liquidify" / "react" / "src" / "styles.css"
+        )
+        if not styles.exists():  # pragma: no cover - environment guard
+            return
+        checker = NoRawCssUnits(changed_files=[], stage="pre-commit")
+        reports = checker.run([styles])
+        abs_hits = [
+            r for r in reports
+            if any(f'Raw {u} value' in r.message for u in ("cm", "mm", "pc", "in"))
+        ]
+        assert abs_hits == [], [r.message for r in abs_hits]
+
+
+# ---------------------------------------------------------------------------
+# A2 (F-4/F-5) — once the glob fix lets this checker SEE styles.css, the file
+# must pass: pt/px/colors quoted in /* … */ measurement notes are prose, not
+# shipped values, and ``var(--lq-*, 0px)`` engine fallbacks are sanctioned.
+# ---------------------------------------------------------------------------
+
+
+class TestBlockCommentStripping:
+    def test_raw_values_inside_block_comment_are_ignored(self, fake_tokens: Path):
+        content = (
+            ".x {\n"
+            "  /* the reference reads ≈#E6E6E6; a 44pt hit target, inset 2px */\n"
+            "  color: var(--lq-color-accent);\n"
+            "}\n"
+        )
+        reports = _run_on(content, fake_tokens, suffix=".css")
+        assert reports == [], [r.message for r in reports]
+
+    def test_raw_value_outside_comment_still_flagged(self, fake_tokens: Path):
+        content = ".x { color: #abcabc; /* but #E6E6E6 here is prose */ }\n"
+        reports = _run_on(content, fake_tokens, suffix=".css")
+        colors = [r for r in reports if 'Raw color' in r.message]
+        assert len(colors) == 1
+        assert '#abcabc' in colors[0].message
+
+    def test_line_numbers_survive_multiline_comment(self, fake_tokens: Path):
+        content = (
+            ".x {\n"            # 1
+            "  /* 44pt\n"       # 2
+            "     28pt */\n"    # 3
+            "  width: 9px;\n"   # 4
+            "}\n"               # 5
+        )
+        reports = _run_on(content, fake_tokens, suffix=".css")
+        px = [r for r in reports if '9px' in r.message]
+        assert len(px) == 1
+        assert px[0].line == 4
+
+
+class TestZeroFallback:
+    def test_var_zero_px_fallback_is_exempt(self, fake_tokens: Path):
+        content = ".x { transform: translate(calc(var(--lq-lens-x, 0px) - 50%)); }\n"
+        reports = _run_on(content, fake_tokens, suffix=".css")
+        assert [r for r in reports if 'px' in r.message] == []
+
+    def test_var_unitless_zero_fallback_is_exempt(self, fake_tokens: Path):
+        content = ".x { opacity: var(--lq-lens-progress, 0); }\n"
+        reports = _run_on(content, fake_tokens, suffix=".css")
+        assert reports == []
+
+    def test_bare_zero_px_outside_fallback_still_flagged(self, fake_tokens: Path):
+        content = ".x { padding: 0px; }\n"
+        reports = _run_on(content, fake_tokens, suffix=".css")
+        px = [r for r in reports if '0px' in r.message]
+        assert len(px) == 1
+
+    def test_nonzero_var_fallback_still_flagged(self, fake_tokens: Path):
+        content = ".x { width: var(--lq-lens-x, 4px); }\n"
+        reports = _run_on(content, fake_tokens, suffix=".css")
+        px = [r for r in reports if '4px' in r.message]
+        assert len(px) == 1
+
+class TestMaskLuminanceCarveOut:
+    """A3 — #000/#fff are luminance stops in a mask gradient, not theme colours."""
+
+    def test_mask_image_black_white_exempt(self, fake_tokens: Path):
+        content = (
+            ".x { -webkit-mask-image: "
+            "linear-gradient(to bottom, transparent 0%, #000 40%, #fff 60%); }\n"
+        )
+        reports = _run_on(content, fake_tokens, suffix=".css")
+        colors = [r for r in reports if 'color' in r.message.lower()]
+        assert colors == []
+
+    def test_mask_shorthand_black_exempt(self, fake_tokens: Path):
+        content = ".x { mask: linear-gradient(#000, transparent); }\n"
+        reports = _run_on(content, fake_tokens, suffix=".css")
+        colors = [r for r in reports if 'color' in r.message.lower()]
+        assert colors == []
+
+    def test_tinted_color_on_mask_line_still_flagged(self, fake_tokens: Path):
+        content = ".x { mask-image: linear-gradient(#3af, transparent); }\n"
+        reports = _run_on(content, fake_tokens, suffix=".css")
+        colors = [r for r in reports if 'color' in r.message.lower()]
+        assert len(colors) == 1
+
+    def test_black_outside_mask_still_flagged(self, fake_tokens: Path):
+        content = ".x { color: #000; }\n"
+        reports = _run_on(content, fake_tokens, suffix=".css")
+        colors = [r for r in reports if 'color' in r.message.lower()]
+        assert len(colors) == 1
+
+
+class TestRealStylesCss:
+    def test_real_styles_css_has_zero_errors(self):
+        # The whole A1+A2 acceptance: with the glob fixed so styles.css IS
+        # scanned, the shipped file produces no error-severity finding.
+        repo_root = Path(__file__).resolve().parent.parent
+        styles = (
+            repo_root
+            / "packages" / "@liquidify" / "react" / "src" / "styles.css"
+        )
+        if not styles.exists():  # pragma: no cover - environment guard
+            return
+        checker = NoRawCssUnits(changed_files=[], stage="pre-commit")
+        errors = [r for r in checker.run([styles]) if r.severity == "error"]
+        assert errors == [], [f"{r.line}: {r.message}" for r in errors]

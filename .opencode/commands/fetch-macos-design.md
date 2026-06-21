@@ -4,6 +4,9 @@ description: Extract macOS design tokens via figma-extractor
 
 ## `/fetch-macos-design <name>`
 
+> **DORMANT (ADR-0027)** — Figma values already extracted; the authentic demo-app
+> simulator render is the reference now (`/capture-reference`). Do not re-run.
+
 Invokes the **figma-extractor** subagent to extract macOS design values.
 
 ### Preflight

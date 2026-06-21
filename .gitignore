@@ -95,3 +95,7 @@ videos/
 # recordings are large binaries and the frames are regenerable; both stay out
 # of git. Derived behaviour notes live under tmp/ (already ignored above).
 refs/video/
+
+# /capture-reference simulator captures of the authentic demo-app render
+# (ADR-0027). Agent-private, regenerable on demand; never committed.
+refs/sim/

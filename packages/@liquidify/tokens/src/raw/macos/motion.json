@@ -1,0 +1,24 @@
+{
+  "motion": {
+    "hover-scale": {
+      "$type": "number",
+      "$value": 1.025,
+      "$description": "Interactive hover lift — subtle scale-up toward the pointer (used in transform: scale())."
+    },
+    "press-clarity": {
+      "$type": "number",
+      "$value": 0.9,
+      "$description": "Pressed clear fade — fill + label fade to this alpha fraction while held (a quick subtle clearing; NOT element opacity). Used as the color-mix() amount."
+    },
+    "press-duration": {
+      "$type": "duration",
+      "$value": "500ms",
+      "$description": "Press clear-fade RELEASE tempo — the slow, smooth fade-back to rest after the mouse releases (press-in is quick via --lq-duration-snappy)."
+    },
+    "press-scale": {
+      "$type": "number",
+      "$value": 1.15,
+      "$description": "Glass click pop — one-shot activation swell scale for glass/glassProminent buttons (used in the @keyframes scale peak). Button-only effect."
+    }
+  }
+}

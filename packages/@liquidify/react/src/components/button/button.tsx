@@ -13,64 +13,105 @@
  *
  * @example
  * ```tsx
- * <Button variant="primary" size="regular" onClick={handleSave}>Save changes</Button>
+ * <Button variant="borderedProminent" size="regular" onClick={handleSave}>Save changes</Button>
  * ```
  */
 import { useGlass } from "@liquidify/glass"
-import { type MouseEvent, type ReactElement, type ReactNode, useRef } from "react"
-import type { LiquidComponentProps, LiquidTint } from "../../liquid-component-props"
+import type { MouseEvent, ReactElement, ReactNode } from "react"
+import type { SizedControlProps, TintableControlProps } from "../../liquid-component-props"
+import type { Size } from "../../sizing"
 import { Slot } from "../../slot"
 import "../../styles.css"
 
-export type { GlassMaterial, GlassPerf } from "@liquidify/glass"
-export type { LiquidComponentProps, LiquidTint } from "../../liquid-component-props"
+export type { LiquidColor, SizedControlProps, TintableControlProps } from "../../liquid-component-props"
 
-/** All supported button variants. */
-export type ButtonVariant = "primary" | "secondary" | "tinted" | "destructive" | "plain"
+/**
+ * All supported button variants — one per SwiftUI `buttonStyle`, names kept 1:1
+ * with Apple (`~/Projects/demo-app` ButtonDemo "Styles" section).
+ */
+export type ButtonVariant =
+  | "automatic"
+  | "plain"
+  | "bordered"
+  | "borderedProminent"
+  | "borderless"
+  | "glass"
+  | "glassProminent"
+
+/**
+ * Button role — the purpose of the action, **orthogonal** to {@link ButtonVariant}.
+ * Mirrors SwiftUI `Button(role:)`; a role recolours the label (and, on prominent
+ * variants, the fill) without changing the chrome. Omit for a neutral button.
+ */
+export type ButtonRole = "destructive" | "cancel"
 
 /** The subset of the canonical size scale Button implements (ADR-0018). */
-export type ButtonSize = "small" | "regular" | "large"
+export type ButtonSize = Extract<Size, "small" | "regular" | "large">
 
 /**
  * Props for the {@link Button} component.
  *
- * Extends {@link LiquidComponentProps} — the shared glass-control base — so the
- * surface (`className`), Slot composition (`asChild`), the forwarded `ref`, the
- * system-accent `tint`, and the engine chain (`material` / `perf`) are common
- * to every control. Button adds its own behaviour (`onClick`, `disabled`,
- * `loading`), the `variant` axis, and narrows `size` to the three sizes it ships.
+ * Extends {@link SizedControlProps} (the size axis) and
+ * {@link TintableControlProps} (the restricted-palette `tint`) — Button is a
+ * sized, tintable interactive control (ADR-0023). It inherits the surface
+ * (`className`), Slot composition (`asChild`), and the forwarded `ref`, but —
+ * like every control — exposes **no `material` / `perf`** (the glass material
+ * is the component's own engine detail, not a consumer knob). Button adds its
+ * own behaviour (`onClick`, `disabled`, `loading`), the `variant` axis, and
+ * narrows `size` to the three sizes it ships.
  *
  * @remarks
  * By default the Button renders a native `<button type="button">`. With
- * {@link LiquidComponentProps.asChild} it merges its glass surface onto the
- * single element child instead (D4 / Slot composition), so a Button can become a
- * link or wrap another library's element while keeping the glass look.
+ * {@link SizedControlProps.asChild | asChild} it merges its glass surface onto
+ * the single element child instead (D4 / Slot composition), so a Button can
+ * become a link or wrap another library's element while keeping the glass look.
  *
- * `tint` is **orthogonal to `variant`**: any variant can carry any system
- * accent (the reference recordings confirm the tint axis on every control).
- * `variant` chooses the surface treatment; `tint` recolours the accent it draws.
+ * `tint` is **orthogonal to `variant`**: `variant` chooses the surface
+ * treatment; `tint` names the restricted system accent it draws.
  */
-export interface ButtonProps extends LiquidComponentProps {
+export interface ButtonProps extends SizedControlProps, TintableControlProps {
   /**
    * The visible label and accessible name for the button. Required.
    * Single line; icon slots are planned for IconButton (separate component).
    *
-   * When {@link LiquidComponentProps.asChild} is set, this must be the single
-   * element to merge the glass surface onto (e.g. an `<a>`), not a text node.
+   * When {@link SizedControlProps.asChild | asChild} is set, this must be the
+   * single element to merge the glass surface onto (e.g. an `<a>`), not a text node.
    */
   readonly children: ReactNode
 
   /**
-   * Visual variant of the button surface. Controls which `--lq-color-action-*`
-   * tokens are applied via the `data-variant` attribute selector in CSS.
+   * Visual variant of the button surface — the SwiftUI `buttonStyle`, surfaced
+   * as the `data-variant` attribute and resolved to chrome + label colour in CSS.
    *
-   * @defaultValue `"primary"`
+   * - `automatic` — context default; text-only, system-blue label, no capsule.
+   * - `plain` — text-only, no capsule; label is the **default label colour**
+   *   (black in light / white in dark).
+   * - `bordered` — frosted Liquid-Glass capsule that refracts the backdrop;
+   *   system-blue label.
+   * - `borderedProminent` — solid systemBlue fill, white label.
+   * - `borderless` — text-only, no capsule; system-blue label.
+   * - `glass` — live Liquid-Glass capsule refracting the backdrop; blue label.
+   * - `glassProminent` — solid tint fill with a prominent Liquid-Glass specular edge.
+   *
+   * @defaultValue `"automatic"`
    */
   readonly variant?: ButtonVariant
 
   /**
+   * The button's {@link ButtonRole | role} — its purpose, **orthogonal** to
+   * {@link ButtonProps.variant | variant} (SwiftUI `Button(role:)`). Surfaced as
+   * `data-role` (a styling hook only — never the DOM `role` attribute, which would
+   * clobber the implicit `button` role). Omit for a neutral button.
+   *
+   * - `destructive` — irreversible / data-loss action; red label (red fill on the
+   *   prominent variants).
+   * - `cancel` — dismisses without committing; rendered like a neutral button.
+   */
+  readonly role?: ButtonRole
+
+  /**
    * Size of the button — the `small · regular · large` subset of the canonical
-   * {@link LiquidComponentProps.size | size scale}. Resolved to geometry via
+   * {@link SizedControlProps.size | size scale}. Resolved to geometry via
    * `data-size` attribute selectors in `styles.css`, which compose min-height
    * and padding from the shared `--lq-space-*` scale and the label from
    * `--lq-font-size-*` (see `docs/components/button/token-vocabulary.md`).
@@ -78,17 +119,6 @@ export interface ButtonProps extends LiquidComponentProps {
    * @defaultValue `"regular"`
    */
   readonly size?: ButtonSize
-
-  /**
-   * System-accent of the button (the SwiftUI `.tint(_:)` analogue), drawn from
-   * the shared {@link LiquidTint} palette and applied via the `data-tint`
-   * attribute selector in CSS. Distinct from {@link ButtonProps.variant}: a
-   * `tinted` or `plain` button recolours its accent from this without changing
-   * variant.
-   *
-   * @defaultValue `"accent"` — the platform system accent
-   */
-  readonly tint?: LiquidTint
 
   /**
    * When `true`, sets the native `disabled` attribute on the `<button>` element.
@@ -120,13 +150,15 @@ export interface ButtonProps extends LiquidComponentProps {
  * colour tokens are resolved via CSS attribute selectors on `data-variant` and
  * `data-size` — no raw units in source (ADR-0003).
  *
- * Hover schedules the highlight/refraction transition via the Web Animations API
- * (`Element.prototype.animate`). Duration matches the spec ceiling for
- * `--lq-duration-fast` (≤120ms). `prefers-reduced-motion: reduce` is honoured
- * twice: the CSS layer collapses `.lq-button` transitions to none, and
- * `handleMouseEnter` checks `matchMedia("(prefers-reduced-motion: reduce)")`
- * before scheduling the WAAPI pulse — CSS guards cannot reach a direct
- * `Element.animate()` call, so the JS path needs its own gate.
+ * Interaction motion is CSS-driven (`styles.css`): hover scales by
+ * `--lq-motion-hover-scale`, press runs the "clear fade" (fill + label fade
+ * toward transparent by `--lq-motion-press-clarity`), and the keyboard focus
+ * ring eases via the base `box-shadow` transition. The `glass` /
+ * `glassProminent` variants add a one-shot click "pop" — a
+ * `--lq-motion-press-scale` swell: the click handler toggles a `data-pop`
+ * attribute that drives a CSS `@keyframes`, so the component still schedules no
+ * `Element.animate()` (not WAAPI). All collapse under
+ * `prefers-reduced-motion: reduce`.
  *
  * @param props - See {@link ButtonProps}.
  *
@@ -137,37 +169,30 @@ export interface ButtonProps extends LiquidComponentProps {
  *
  * @example
  * ```tsx
- * <Button variant="destructive" onClick={handleDelete}>Delete account</Button>
+ * <Button role="destructive" onClick={handleDelete}>Delete account</Button>
  * ```
  */
 export const Button = ({
   children,
-  variant = "primary",
+  variant = "automatic",
+  role,
   size = "regular",
-  tint = "accent",
+  tint,
   disabled = false,
   loading = false,
   onClick,
   className,
-  material,
-  perf,
   asChild = false,
   ref: forwardedRef,
 }: ButtonProps): ReactElement => {
-  const ref = useRef<HTMLElement>(null)
-  // Track the in-flight hover Animation so a rapid re-hover cancels the
-  // prior pulse instead of stacking it. Avoids composite-ordering surprises
-  // when the user moves the cursor in/out faster than --lq-duration-fast.
-  const hoverAnimRef = useRef<Animation | null>(null)
-
   const {
     props: { className: glassClassName, ...glassAttrs },
-  } = useGlass({ className, material, perf })
+  } = useGlass({ className })
 
-  // Compose the internal ref (drives the WAAPI hover) with the consumer's ref
-  // so both observe the rendered element — native <button> or asChild element.
+  // Forward the consumer's ref to the rendered element (native <button> or the
+  // asChild element). Callback form so a Ref<HTMLElement> composes with the
+  // element's own ref type without an invariance clash.
   const setRef = (node: HTMLElement | null): void => {
-    ref.current = node
     if (typeof forwardedRef === "function") forwardedRef(node)
     else if (forwardedRef !== null && forwardedRef !== undefined) {
       ;(forwardedRef as { current: HTMLElement | null }).current = node
@@ -179,45 +204,17 @@ export const Button = ({
       event.preventDefault()
       return
     }
-    onClick?.(event as MouseEvent<HTMLButtonElement>)
-  }
-
-  const handleMouseEnter = () => {
-    const el = ref.current
-    /* v8 ignore next -- ref is always attached before a mouseenter can fire in the DOM; the null guard is unreachable under test */
-    if (!el) return
-    // Apple HIG: disabled controls show no interactive feedback; a busy
-    // control suppresses affordance signals while the task is in flight.
-    // CSS already blocks pointer-events on `:disabled`, but `loading` keeps
-    // the button focusable and hoverable, so the JS path must gate too.
-    if (loading || disabled) return
-    // Honour prefers-reduced-motion: reduce. The CSS guard in styles.css
-    // only collapses CSS transitions; a direct Element.animate() call
-    // bypasses that media query, so the JS path needs its own check.
-    // SSR-safe: matchMedia is only read after ref.current resolves, which
-    // implies a browser document; guard `window` anyway for the jsdom path
-    // and any future SSR-rendered hydration boundary.
-    /* v8 ignore next -- the window/matchMedia existence guards never fail under jsdom or a browser; only the reduce-match branch is exercised */
-    if (
-      typeof window !== "undefined" &&
-      typeof window.matchMedia === "function" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
-      return
+    // Glass click "pop" — fire the one-shot swell on the glass variants only.
+    // remove → force reflow → re-add `data-pop` so the CSS @keyframes restarts
+    // on every click (including rapid repeats); the keyframe ends at scale: 1,
+    // so the lingering attribute is harmless. Not WAAPI — no Element.animate().
+    if (variant === "glass" || variant === "glassProminent") {
+      const el = event.currentTarget
+      el.removeAttribute("data-pop")
+      el.getBoundingClientRect() // force reflow so the pop restarts on every click
+      el.setAttribute("data-pop", "")
     }
-    // Cancel any prior in-flight hover pulse so rapid in/out cursor motion
-    // never stacks composite-ordering surprises onto the surface.
-    hoverAnimRef.current?.cancel()
-    // Inbound specular highlight pulse — a perceptible but subtle rise then
-    // settle on the *highlight* layer (opacity), not the whole-surface
-    // brightness. The CSS layer (styles.css) owns the sustained hover lift
-    // via box-shadow + transform; this WAAPI call is the transient that
-    // simulates the highlight raising. Duration mirrors `--lq-duration-fast`
-    // (120ms CSSNumberish — not a CSS unit string).
-    hoverAnimRef.current = el.animate([{ opacity: 1 }, { opacity: 0.94 }, { opacity: 1 }], {
-      duration: 120,
-      easing: "ease-out",
-    })
+    onClick?.(event as MouseEvent<HTMLButtonElement>)
   }
 
   const mergedClassName = ["lq-button", glassClassName].filter(Boolean).join(" ")
@@ -225,19 +222,19 @@ export const Button = ({
   // asChild (D4): merge the glass surface onto the consumer's element via Slot
   // instead of rendering a <button>. The consumer owns element semantics, so
   // Button does not stamp `type`/`disabled`/the spinner — only the visual
-  // surface (class + data-glass-*), the variant/size hooks, and the hover
-  // behaviour. The child supplies its own role (e.g. an <a> is a link).
+  // surface (class + data-glass-*) and the variant/size/role hooks. The child
+  // supplies its own element semantics (e.g. an <a> is a link).
   if (asChild) {
     return (
       <Slot
         {...glassAttrs}
         ref={setRef}
         data-variant={variant}
+        data-role={role}
         data-size={size}
         data-tint={tint}
         aria-busy={loading || undefined}
         onClick={handleClick}
-        onMouseEnter={handleMouseEnter}
         className={mergedClassName}
       >
         {children}
@@ -255,19 +252,21 @@ export const Button = ({
       ref={setRef}
       type="button"
       data-variant={variant}
+      data-role={role}
       data-size={size}
       data-tint={tint}
       disabled={disabled}
       aria-busy={loading || undefined}
       onClick={handleClick}
-      onMouseEnter={handleMouseEnter}
       className={mergedClassName}
     >
       {loading && <span data-spinner role="status" aria-label="Loading" />}
-      {/* Wrapped so the glass `.lq-glass > *` rule can lift the label above the
-          ::before frost — a bare text node cannot be z-index'd, and the frost's
-          backdrop-filter would otherwise blur the label (LQ-512). */}
-      <span className="lq-button-label">{children}</span>
+      {/* Normalized content slot — holds whatever the button is given (text, an
+          icon, or both) as one lifted flex row. Wrapped so the glass
+          `.lq-glass > *` rule can promote the content above the material — a bare
+          text node cannot be z-index'd and would render under the surface glint
+          (LQ-512). The wrapper's flex + gap give consistent icon↔label layout. */}
+      <span className="lq-button-content">{children}</span>
     </button>
   )
 }

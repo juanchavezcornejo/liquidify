@@ -37,6 +37,10 @@ FORBIDDEN_PATH_PATTERNS: tuple[re.Pattern[str], ...] = (
     re.compile(r"(^|/)figma-raw/"),
     re.compile(r"(^|/)[^/]+-figma\.json$"),
     re.compile(r"(^|/)[^/]+-hig-raw\.md$"),
+    # Raw simulator captures from the demo-app are agent-private (ADR-0027).
+    # They are gitignored; this catches a `git add -f` slip.
+    re.compile(r"(^|/)refs/sim(/|$)"),
+    re.compile(r"(^|/)[^/]+\.sim\.png$"),
 )
 
 SCANNABLE_SUFFIXES: tuple[str, ...] = (

@@ -22,7 +22,12 @@ from scripts.lib.report import CheckReport
 # Gzipped-source ceiling per component. Generous default (source is larger than
 # the minified bundle); add a per-component override here when one is justified.
 DEFAULT_BUDGET_GZ = 12 * 1024
-BUDGETS: dict[str, int] = {}
+# Per-component overrides (justified above the generous default):
+#   picker — the heaviest control by design: four trigger styles (menu / inline
+#   / palette / navigationLink) plus the bloom popup listbox in one entry. ~40%
+#   larger than the next control (segmented); a 14 KiB ceiling keeps a real cap
+#   while reflecting that breadth.
+BUDGETS: dict[str, int] = {"picker": 14 * 1024}
 
 _EXCLUDE_SUFFIXES = (".test.ts", ".test.tsx", ".stories.tsx", ".e2e.spec.ts", ".spec.ts", ".spec.tsx")
 _SHIP_SUFFIXES = (".ts", ".tsx")

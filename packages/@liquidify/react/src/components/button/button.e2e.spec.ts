@@ -14,7 +14,7 @@
 import { expect, test } from "@playwright/test"
 import { runAxeWithHigPolicy } from "../../test-utils/axe"
 
-const STORY = "/iframe.html?id=components-button--default&viewMode=story"
+const STORY = "/iframe.html?id=controls-button--default&viewMode=story"
 
 const VIEWPORTS = [
   { name: "sm", width: 640, height: 480 },
@@ -33,7 +33,7 @@ const VIEWPORTS = [
 test.describe("Button", () => {
   test("activates on pointer click, Space, and Enter", async ({ page }) => {
     await page.goto(STORY)
-    const button = page.getByRole("button", { name: "Continue" })
+    const button = page.getByRole("button", { name: "Enabled" })
     await button.evaluate((node) => {
       const el = node as HTMLElement & { _clicks: number }
       el._clicks = 0
@@ -57,7 +57,7 @@ test.describe("Button", () => {
     // races a reduced-motion default.
     await page.emulateMedia({ reducedMotion: "no-preference" })
     await page.goto(STORY)
-    const button = page.getByRole("button", { name: "Continue" })
+    const button = page.getByRole("button", { name: "Enabled" })
     await button.hover()
     // The pulse runs for 120ms with no fill mode, so getAnimations() can
     // return 0 if the eval lands after the animation finishes. Poll until
@@ -72,7 +72,7 @@ test.describe("Button", () => {
     await page.goto(STORY)
     // Per ADR-0005, color-contrast violations on HIG-tokenised surfaces
     // warn but do not block; every other a11y rule still blocks.
-    const blocking = await runAxeWithHigPolicy(page, "button")
+    const blocking = await runAxeWithHigPolicy(page, ".lq-button")
     expect(blocking).toEqual([])
   })
 
@@ -86,8 +86,9 @@ test.describe("Button", () => {
       await page.emulateMedia({ reducedMotion: "reduce" })
       await page.setViewportSize({ width: vp.width, height: vp.height })
       await page.goto(STORY)
-      // Wait for the button to be attached so the layout has settled.
-      await page.getByRole("button", { name: "Continue" }).waitFor()
+      // Wait for the showcase to be attached so the layout has settled.
+      // `.first()` gates on render — the Default story is a variant/size grid.
+      await page.getByRole("button", { name: "Button" }).first().waitFor()
       await expect(page).toHaveScreenshot(`button-default-${vp.name}.png`, {
         maxDiffPixelRatio: 0.005,
       })

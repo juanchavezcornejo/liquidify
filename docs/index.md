@@ -1,5 +1,5 @@
 § How the bible is organised 
-## Twenty-three sections.
+## Twenty-four sections.
 The canonical reference for the project, one section per file. Front matter sets orientation; the architecture, repository, pipeline, and operations sections define the build; the reference sections record scope, risks, and decisions. Sections with an ADR badge are governed by a locked decision in `docs/adr/`. 
 Front matter
 [ §01  Masthead & orientation Version stamps, audience, the locked decisions, and the three-source-of-truth rule. ](<s01-masthead.md>) [ §02  The four pillars Pillar 2 ("CLAUDE.md is intent, hooks are enforcement") · agent-agnostic git-hook enforcement. ](<s02-pillars.md>) [ §03  Naming & identity The `@liquidify/react` scope and the trademark-risk rationale. ](<s03-naming.md>)
@@ -8,7 +8,7 @@ Architecture
 Repository & agents
 [ §07  Repository structure No per-directory README contract. TSDoc is load-bearing. Only four READMEs. ](<s07-repo-structure.md>) [ §08  The .claude directory Three skills. Hooks live in `.githooks/`, not `.claude`. Two MCP servers. ](<s08-claude-dir.md>) [ §09  Model routing 80/15/5 Haiku/Sonnet/Opus tier-share. The routing matrix and verification protocol. ](<s09-model-routing.md>)
 Pipeline & verification
-[ §10  Vertical sprint pipeline Nine-step per-component pipeline. ](<s10-pipeline.md>) [ §11  Spec as source of truth The eleven-section spec schema, validator, and sprint-freeze rule. ](<s11-spec.md>) [ §12 ADR-0002  Testing discipline Coverage floors: 100% line / 85% branch on components, 90% branch on glass. Mutation probe hook-enforced. ](<s12-testing.md>) [ §13  Documentation as code TSDoc on package entry points is load-bearing. No per-directory READMEs. Code _is_ the doc. ](<s13-docs-as-code.md>)
+[ §10  Vertical sprint pipeline Nine-step per-component pipeline. ](<s10-pipeline.md>) [ §11  Spec as source of truth The eleven-section spec schema, validator, and sprint-freeze rule. ](<s11-spec.md>) [ §12 ADR-0002  Testing discipline Coverage floors: 100% line / 85% branch on components, 90% branch on glass. Mutation probe hook-enforced. ](<s12-testing.md>) [ §13  Documentation as code TSDoc on package entry points is load-bearing. No per-directory READMEs. Code _is_ the doc. ](<s13-docs-as-code.md>) [ §25  Component-build playbook The six-phase flow, the patterns that worked, and the friction to design out. (s24 left free.) ](<s25-component-build-playbook.md>)
 Operations
 [ §14  Token economy Compounding token mechanisms and prompt-cache protection. ](<s14-token-economy.md>) [ §15 ADR-0001  Hooks & project tracking Agent-agnostic git-hook stack. Python orchestrator, three stages. Notion + LQ-XXX identifiers. ](<s15-hooks-and-tracking.md>) [ §16  Multi-developer workflow Tool-pinning matrix, worktrees, and parallel session policy. ](<s16-multidev.md>)
 Roadmap & records

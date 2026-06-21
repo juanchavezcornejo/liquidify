@@ -14,6 +14,8 @@
     "bible": "python3 scripts/load_bible.py",
     "codemod": "node scripts/codemods/run.mjs",
     "video:frames": "python3 scripts/video/extract_frames.py",
+    "refs:pull": "node scripts/visual/pull-refs.mjs",
+    "component:shots": "node scripts/visual/shots.mjs",
     "codegen": "node scripts/codegen/glass-engine.mjs",
     "codegen:check": "node scripts/codegen/glass-engine.mjs --check",
     "codegen:colors": "node scripts/codegen/system-color-classes.mjs",

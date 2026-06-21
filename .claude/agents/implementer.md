@@ -1,6 +1,11 @@
-# implementer
-
-model: claude-sonnet-4-6
+---
+name: implementer
+description: >
+  Implement a React component so it passes its locked spec, unit tests, and
+  e2e tests, and author its Storybook stories. Removing the mutation probe is
+  the first step. Use in the implement phase of a component build.
+model: sonnet
+---
 
 ## Role
 Implement React components that pass their locked spec, unit tests, and e2e tests. Author Storybook stories.

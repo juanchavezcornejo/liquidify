@@ -8,8 +8,8 @@
  *
  * Coverage targets (ADR-0002): 100% line, 85% branch.
  *
- * Mutation probe (ADR-0002): flip `variant = "primary"` to `"secondary"` in
- * the button.tsx default arg — the "default variant is primary" test goes red.
+ * Mutation probe (ADR-0002): flip `variant = "automatic"` to `"bordered"` in
+ * the button.tsx default arg — the "default variant is automatic" test goes red.
  * Verified red, then reverted; probe trailer recorded on this commit.
  *
  * Testing libraries used:
@@ -18,11 +18,9 @@
  *   - jest-dom matchers via vitest setup
  *   - vitest (describe, it, expect, vi, beforeEach, afterEach)
  *
- * WAAPI note: jsdom does not implement HTMLElement.prototype.animate or
- * getAnimations. A minimal polyfill is installed in beforeEach so tests
- * referencing those APIs are syntactically real and will exercise the spy
- * once the implementation wires the WAAPI call. waapi_present.py must see
- * `.animate(` / `getAnimations(` / `Animation` in this file.
+ * Interaction motion is pure CSS now (hover scale + press clear-fade in
+ * styles.css), so Button schedules no Element.animate() — there is no WAAPI
+ * to assert, and `waapi_present` treats the component as motion-exempt.
  */
 
 /// <reference types="@testing-library/jest-dom" />
@@ -34,57 +32,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { Button } from "./button"
 
 // ---------------------------------------------------------------------------
-// WAAPI polyfill — jsdom does not implement animate / getAnimations.
-// Both are installed on HTMLElement.prototype in beforeEach with
-// configurable: true and removed symmetrically in afterEach so no test
-// inherits prototype state from a previous test.
-//
-// Per-element animation tracking via WeakMap: previously the shim returned a
-// fake Animation any time `animateSpy.mock.calls.length > 0`, which meant
-// element A's .animate() call would make element B's .getAnimations() lie.
-// The WeakMap keys animations to the element they were scheduled on, so a
-// cross-element query never bleeds.
+// Per-test setup: pin the platform (some rendering is platform-scoped) and
+// clean up the DOM + any spies between tests.
 // ---------------------------------------------------------------------------
-type AnimateSpy = ReturnType<typeof vi.fn> & ((keyframes: unknown, options?: unknown) => Animation)
-
-let animateSpy: AnimateSpy
-let animations: WeakMap<HTMLElement, Animation[]>
-
 beforeEach(() => {
   document.documentElement.setAttribute("data-platform", "macos")
-  animations = new WeakMap()
-  // animateSpy mirrors the real spec: returns an Animation and records it
-  // against `this` (the element .animate() was invoked on) so
-  // getAnimations() can produce the per-element list.
-  animateSpy = vi.fn(function (this: HTMLElement) {
-    const a = { id: "", currentTime: 0, playState: "running", cancel: () => {} } as unknown as Animation
-    const list = animations.get(this) ?? []
-    list.push(a)
-    animations.set(this, list)
-    return a
-  }) as AnimateSpy
-
-  // Always install both polyfills as configurable properties so afterEach
-  // can delete them cleanly regardless of jsdom version.
-  Object.defineProperty(HTMLElement.prototype, "animate", {
-    configurable: true,
-    writable: true,
-    value: animateSpy,
-  })
-
-  Object.defineProperty(HTMLElement.prototype, "getAnimations", {
-    configurable: true,
-    writable: true,
-    value(this: HTMLElement) {
-      return animations.get(this) ?? []
-    },
-  })
 })
 
 afterEach(() => {
   document.documentElement.removeAttribute("data-platform")
-  Reflect.deleteProperty(HTMLElement.prototype, "animate")
-  Reflect.deleteProperty(HTMLElement.prototype, "getAnimations")
   cleanup()
   vi.restoreAllMocks()
 })
@@ -107,20 +63,28 @@ describe("Button — DOM root", () => {
 })
 
 // ---------------------------------------------------------------------------
-// 2. Default variant is primary
+// 2. Default variant is automatic (SwiftUI-literal default)
 // ---------------------------------------------------------------------------
 describe("Button — default variant", () => {
-  it("default variant is primary via data-variant attribute", () => {
+  it("default variant is automatic via data-variant attribute", () => {
     render(<Button>Action</Button>)
-    expect(screen.getByRole("button")).toHaveAttribute("data-variant", "primary")
+    expect(screen.getByRole("button")).toHaveAttribute("data-variant", "automatic")
   })
 })
 
 // ---------------------------------------------------------------------------
-// 3. Variant prop sets data-variant
+// 3. Variant prop sets data-variant — one per SwiftUI buttonStyle
 // ---------------------------------------------------------------------------
 describe("Button — variant prop", () => {
-  const variants = ["primary", "secondary", "tinted", "destructive", "plain"] as const
+  const variants = [
+    "automatic",
+    "plain",
+    "bordered",
+    "borderedProminent",
+    "borderless",
+    "glass",
+    "glassProminent",
+  ] as const
 
   for (const variant of variants) {
     it(`variant="${variant}" sets data-variant="${variant}"`, () => {
@@ -128,6 +92,35 @@ describe("Button — variant prop", () => {
       expect(screen.getByRole("button")).toHaveAttribute("data-variant", variant)
     })
   }
+})
+
+// ---------------------------------------------------------------------------
+// 3b. Role prop sets data-role — orthogonal to variant (SwiftUI Button(role:))
+// ---------------------------------------------------------------------------
+describe("Button — role prop", () => {
+  const roles = ["destructive", "cancel"] as const
+
+  for (const role of roles) {
+    it(`role="${role}" sets data-role="${role}"`, () => {
+      render(<Button role={role}>Action</Button>)
+      expect(screen.getByRole("button")).toHaveAttribute("data-role", role)
+    })
+  }
+
+  it("omits data-role when no role is given (neutral button)", () => {
+    render(<Button>Action</Button>)
+    expect(screen.getByRole("button")).not.toHaveAttribute("data-role")
+  })
+
+  it("role is rendered as data-role, never the DOM role attribute", () => {
+    // `role` here is Button's SwiftUI action-role prop (rendered as data-role),
+    // NOT the DOM ARIA role — which is exactly what this test asserts. Biome
+    // cannot tell a custom component's `role` prop from the aria role attribute.
+    // biome-ignore lint/a11y/useValidAriaRole: custom-component prop, not an ARIA role
+    render(<Button role="destructive">Action</Button>)
+    // getByRole("button") still resolves → the implicit button role is intact.
+    expect(screen.getByRole("button")).not.toHaveAttribute("role")
+  })
 })
 
 // ---------------------------------------------------------------------------
@@ -312,17 +305,6 @@ describe("Button — glass surface contract (ADR-0007)", () => {
     expect(btn).toHaveAttribute("data-glass-perf", "low")
   })
 
-  it("honours explicit material and perf props", () => {
-    render(
-      <Button material="clear" perf="high">
-        Continue
-      </Button>,
-    )
-    const btn = screen.getByRole("button", { name: "Continue" })
-    expect(btn).toHaveAttribute("data-glass-material", "clear")
-    expect(btn).toHaveAttribute("data-glass-perf", "high")
-  })
-
   // A Button bypasses GlassPrimitive, but it must still inherit the Backdrop
   // subtree perf budget (ADR-0006 / LQ-425) the same way a GlassPrimitive does
   // — otherwise primitive and Button siblings under one root stamp different
@@ -337,16 +319,6 @@ describe("Button — glass surface contract (ADR-0007)", () => {
     expect(btn).toHaveAttribute("data-glass-perf", "high")
   })
 
-  it("lets an explicit perf prop override the Backdrop budget", () => {
-    render(
-      <Backdrop type="high">
-        <Button perf="low">Continue</Button>
-      </Backdrop>,
-    )
-    const btn = screen.getByRole("button", { name: "Continue" })
-    expect(btn).toHaveAttribute("data-glass-perf", "low")
-  })
-
   // The <Material default> provider scopes the material for its subtree; a
   // Button with no explicit material inherits it (prop ?? context ?? regular).
   it("inherits the Material provider default", () => {
@@ -357,16 +329,6 @@ describe("Button — glass surface contract (ADR-0007)", () => {
     )
     const btn = screen.getByRole("button", { name: "Continue" })
     expect(btn).toHaveAttribute("data-glass-material", "frosted")
-  })
-
-  it("lets an explicit material prop beat the Material default", () => {
-    render(
-      <Material default="frosted">
-        <Button material="clear">Continue</Button>
-      </Material>,
-    )
-    const btn = screen.getByRole("button", { name: "Continue" })
-    expect(btn).toHaveAttribute("data-glass-material", "clear")
   })
 })
 
@@ -388,12 +350,12 @@ describe("Button asChild (D4)", () => {
 
   it("merges the glass surface props onto the consumer element", () => {
     render(
-      <Button asChild material="clear">
+      <Button asChild>
         <a href="/next">Continue</a>
       </Button>,
     )
     const link = screen.getByRole("link", { name: "Continue" })
-    expect(link).toHaveAttribute("data-glass-material", "clear")
+    expect(link).toHaveAttribute("data-glass-material", "regular")
     expect(link.className).toContain("lq-glass")
     expect(link.className).toContain("lq-button")
   })
@@ -421,65 +383,35 @@ describe("Button asChild (D4)", () => {
     expect(ref.current).toBeInstanceOf(HTMLAnchorElement)
     expect(ref.current?.getAttribute("href")).toBe("/next")
   })
+
+  it("forwards a ref OBJECT to the native button element", () => {
+    const ref = createRef<HTMLButtonElement>()
+    render(<Button ref={ref}>Go</Button>)
+    expect(ref.current).toBeInstanceOf(HTMLButtonElement)
+  })
 })
 
 // ---------------------------------------------------------------------------
-// 11. WAAPI — motion tokens wired; assert animate call after interaction
+// glass click "pop" — the one-shot swell restart fires only on glass variants
 // ---------------------------------------------------------------------------
-describe("Button — WAAPI motion (--lq-duration-fast / --lq-duration-snappy)", () => {
-  it("schedules an Animation after a hover interaction via Element.prototype.animate", () => {
-    render(<Button>Hover me</Button>)
-    const btn = screen.getByRole("button")
-
-    // Trigger the hover/mouseenter to cause the implementation to call
-    // element.animate() with the motion tokens.
-    fireEvent.mouseEnter(btn)
-
-    // Either: the implementation called .animate() directly (spy captures it),
-    // or it triggered it via a transition-end that getAnimations() reflects.
-    // We accept either form so jsdom limitations do not produce false negatives.
-    const animateCalled = animateSpy.mock.calls.length > 0
-    const animationsPresent = btn.getAnimations().length > 0
-
-    // At least one WAAPI mechanism must be active after the hover.
-    expect(animateCalled || animationsPresent).toBe(true)
-  })
-
-  it("does NOT schedule the hover pulse while loading (HIG: busy state suppresses affordance)", () => {
-    render(<Button loading>Saving</Button>)
-    const btn = screen.getByRole("button")
-    fireEvent.mouseEnter(btn)
-    expect(animateSpy).not.toHaveBeenCalled()
-  })
-
-  it("does NOT schedule the hover pulse while disabled (HIG: disabled = no interactive feedback)", () => {
-    render(<Button disabled>Off</Button>)
-    const btn = screen.getByRole("button")
-    fireEvent.mouseEnter(btn)
-    expect(animateSpy).not.toHaveBeenCalled()
-  })
-
-  it("does NOT schedule the hover pulse when prefers-reduced-motion: reduce", () => {
-    // jsdom does not parse media queries; stub matchMedia so the reduce
-    // branch in handleMouseEnter is exercised. Restored by vi.restoreAllMocks
-    // in afterEach, so no test bleed.
-    const mm = vi.spyOn(window, "matchMedia").mockImplementation(
-      (query: string) =>
-        ({
-          matches: query === "(prefers-reduced-motion: reduce)",
-          media: query,
-          onchange: null,
-          addListener: () => {},
-          removeListener: () => {},
-          addEventListener: () => {},
-          removeEventListener: () => {},
-          dispatchEvent: () => false,
-        }) as MediaQueryList,
+describe("Button — glass click pop", () => {
+  it("stamps data-pop on click for a glass variant (restarts the swell)", () => {
+    const onClick = vi.fn()
+    render(
+      <Button variant="glass" onClick={onClick}>
+        Pop
+      </Button>,
     )
-    render(<Button>Hover</Button>)
-    const btn = screen.getByRole("button")
-    fireEvent.mouseEnter(btn)
-    expect(animateSpy).not.toHaveBeenCalled()
-    mm.mockRestore()
+    const btn = screen.getByRole("button", { name: "Pop" })
+    fireEvent.click(btn)
+    expect(onClick).toHaveBeenCalledTimes(1)
+    expect(btn).toHaveAttribute("data-pop")
+  })
+
+  it("does NOT stamp data-pop for a non-glass variant", () => {
+    render(<Button variant="bordered">Plain</Button>)
+    const btn = screen.getByRole("button", { name: "Plain" })
+    fireEvent.click(btn)
+    expect(btn).not.toHaveAttribute("data-pop")
   })
 })

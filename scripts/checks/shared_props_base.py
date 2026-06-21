@@ -1,42 +1,112 @@
 """checker: shared_props_base.py (ADR-0016)
 
-Every glass component presents the same shared props *base* — the surface
-props Button established by example:
+Every glass component's ``<Name>Props`` sits on the shared props *hierarchy*
+declared in ``src/liquid-component-props.ts``:
 
-  - ``className`` — per-instance overrides via ``--lq-*`` custom properties
-    (ADR-0004);
-  - ``material`` and ``perf`` — the engine resolution chain forwarded to
-    {@link useGlass} (ADR-0006/0007);
-  - ``ref`` — the forwarded rendered element (ADR-0016).
+  - ``LiquidBaseProps`` — identity + composition + the RESTRICTED system-colour
+    ``tint`` (``className`` / ``ref`` / ``asChild`` / ``tint``). Carries no
+    ``material`` / ``perf`` / ``size``.
+  - ``ControlProps`` — an interactive control (Toggle); extends
+    ``LiquidBaseProps``. May NOT set ``material`` / ``perf``.
+  - ``SizedControlProps`` — a control with a ``size`` axis (Button, Segmented);
+    extends ``ControlProps``.
+  - ``PresentationalProps`` — a presentational surface; the ONLY base permitted
+    to set the glass ``material`` / ``perf``.
 
-A component may declare them directly on ``<Name>Props``, inherit them by
-``extends``-ing a base interface declared in the same file (the
-``GlassSurfaceProps``-style shared base), or — the canonical path —
-``extends`` the shared ``LiquidComponentProps`` base imported from a sibling
-module in the same package (``src/liquid-component-props.ts``). Missing any one
-is an error: a consumer must be able to override the surface, scope its
-material/perf, and reach the element on *every* component without consulting
+A component satisfies this checker by ``extends``-ing one of these bases — the
+canonical path is to extend the base imported from the sibling
+``src/liquid-component-props.ts`` module, but a same-file re-export of one of
+the bases (resolved across a single relative import hop) is honoured too. A
+component that extends none of them — including the now-legacy single
+``LiquidComponentProps`` base — is an error: the hierarchy is what keeps a
+control from accidentally exposing a glass-material knob, and what lets a
+consumer reach the restricted ``tint`` / surface on every component without
 per-component docs.
 
-Heritage is resolved across a *single* relative import hop: a base imported
-from another file in the package is parsed and its props merged in. A base
-imported from outside the package (a bare-specifier import we cannot resolve to
-a file) is still treated as terminal.
+Heritage is resolved across same-file ``extends`` and a *single* relative
+import hop: a base imported from another file in the package is parsed and its
+ancestors merged in. A base imported from outside the package (a bare-specifier
+import we cannot resolve to a file) is terminal.
 
 This sits next to ``component_api`` (named exports, ref forwarding, the
 ``data-glass-*`` namespace ban): that checker asserts the *shape* of the
-surface, this one asserts the shared *base props* live on it.
+surface, this one asserts the props sit on the shared *base hierarchy*.
 
 Scope: component implementation files
 ``packages/@liquidify/react/src/components/<name>/<name>.tsx``.
 """
 
+from pathlib import Path
+
 from scripts.checks._base import Checker
-from scripts.checks._component_ast import effective_props, extract, is_impl, pascalize
+from scripts.checks._component_ast import (
+    _import_sources,
+    _interfaces_in,
+    _resolve_relative,
+    extract,
+    is_impl,
+    pascalize,
+)
 from scripts.lib.report import CheckReport
 
-# The shared base every component's props must expose (directly or inherited).
-SHARED_BASE_PROPS: tuple[str, ...] = ("className", "material", "perf", "ref")
+# The shared base hierarchy a component's `<Name>Props` must extend (one of).
+# Each of these ultimately extends `LiquidBaseProps`; a control extends
+# `ControlProps` / `TintableControlProps` / `SizedControlProps`, a surface
+# extends `PresentationalProps`.
+SHARED_BASES: tuple[str, ...] = (
+    "ControlProps",
+    "TintableControlProps",
+    "SizedControlProps",
+    "PresentationalProps",
+)
+
+
+def _ancestor_interfaces(path: Path, root: str) -> set[str]:
+    """All base interface names reachable from *root* via heritage.
+
+    Mirrors ``effective_props`` but collects interface *names* rather than prop
+    names. Resolves same-file ``extends`` plus a single relative import hop (a
+    base imported from a sibling module in the same package). A base imported
+    from another package (bare specifier) is terminal — its name is recorded but
+    its own ancestors are not followed.
+    """
+    file_props, file_graph = _interfaces_in(path)
+    imports = _import_sources(path)
+
+    out: set[str] = set()
+    seen: set[str] = set()
+    stack = [root]
+    while stack:
+        iface = stack.pop()
+        if iface in seen:
+            continue
+        seen.add(iface)
+
+        if iface != root:
+            out.add(iface)
+
+        if iface in file_props:
+            stack.extend(file_graph.get(iface, []))
+            continue
+
+        target = _resolve_relative(path, imports.get(iface, "")) if iface in imports else None
+        if target is None:
+            continue
+        try:
+            base_props, base_graph = _interfaces_in(target)
+        except Exception:  # pragma: no cover - parse guard
+            continue
+        inner = [iface]
+        inner_seen: set[str] = set()
+        while inner:
+            bi = inner.pop()
+            if bi in inner_seen:
+                continue
+            inner_seen.add(bi)
+            if bi != iface:
+                out.add(bi)
+            inner.extend(base_graph.get(bi, []))
+    return out
 
 
 class SharedPropsBase(Checker):
@@ -70,20 +140,19 @@ class SharedPropsBase(Checker):
             if props_name not in facts.props:
                 continue
 
-            present = effective_props(path, props_name, facts)
-            posix = path.as_posix()
-            for prop in SHARED_BASE_PROPS:
-                if prop not in present:
-                    report.add(
-                        self.name,
-                        f"`{props_name}` is missing the shared base prop "
-                        f"`{prop}` — every component exposes "
-                        f"{', '.join('`' + p + '`' for p in SHARED_BASE_PROPS)} "
-                        "(directly or via an extended base interface) so the "
-                        "glass surface is overridable, scoped, and reachable on "
-                        "every component (ADR-0016).",
-                        file=posix,
-                        severity="error",
-                    )
+            ancestors = _ancestor_interfaces(path, props_name)
+            if not ancestors & set(SHARED_BASES):
+                report.add(
+                    self.name,
+                    f"`{props_name}` must extend one of the shared base "
+                    f"interfaces {', '.join('`' + b + '`' for b in SHARED_BASES)} "
+                    "(the `liquid-component-props.ts` hierarchy, ADR-0016): a "
+                    "control extends `ControlProps` / `SizedControlProps` and "
+                    "never exposes `material`; only a presentational surface "
+                    "extends `PresentationalProps`. The legacy single "
+                    "`LiquidComponentProps` base no longer satisfies this.",
+                    file=path.as_posix(),
+                    severity="error",
+                )
 
         return report

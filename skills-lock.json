@@ -48,10 +48,20 @@
       "skillPath": "skills/caveman-stats/SKILL.md",
       "computedHash": "47ce2de3d6cb39a75047b5c962e4eb3da15594e7397c94103e9a104d42626553"
     },
+    "component-agent-preamble": {
+      "sourceType": "local",
+      "skillPath": ".claude/skills/component-agent-preamble/SKILL.md",
+      "computedHash": "a9fe7aa9eab65e019e1676a11ea3ad322a43fec34344665db5754490bd111ae3"
+    },
+    "reactify-component": {
+      "sourceType": "local",
+      "skillPath": ".claude/skills/reactify-component/SKILL.md",
+      "computedHash": "d1d2596ae4dda31942adf97ca5fef41f5d296f0d15d5faabf548eaf0bd8810c5"
+    },
     "spec-authoring": {
       "sourceType": "local",
       "skillPath": ".claude/skills/spec-authoring/SKILL.md",
-      "computedHash": "7ec425fda43ac6095c4dcc24ccca6bb2e823d0033000a57853948c7b79f6c498"
+      "computedHash": "c0e1444d3c900b292f3612fd18a369ff1114379fa40205d74e8bffe297f72376"
     },
     "verification-guardrail": {
       "sourceType": "local",

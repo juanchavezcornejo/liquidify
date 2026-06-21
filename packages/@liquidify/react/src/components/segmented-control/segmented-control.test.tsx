@@ -1,0 +1,652 @@
+/**
+ * Failing-first unit suite for the SegmentedControl component (LQ-712).
+ *
+ * Tests are derived from spec.md and the WAI-ARIA radiogroup pattern in
+ * tmp/refs/segmented-control/. Every test is RED against the scaffold stub
+ * (segmented-control.tsx renders an empty <div>); the implementation makes them green.
+ *
+ * Coverage targets (ADR-0002): 100% line, ≥85% branch.
+ *
+ * Mutation probe (ADR-0002): replace the ArrowRight branch's `commit(next)` with
+ * a no-op — the "ArrowRight moves and selects the next segment" test goes red.
+ * Verified red, then reverted; probe trailer recorded on the scaffold commit.
+ *
+ * Testing libraries used:
+ *   - React Testing Library (render, screen, fireEvent, within)
+ *   - \@testing-library/user-event (keyboard navigation)
+ *   - jest-dom matchers via vitest setup
+ *   - vitest (describe, it, expect, vi, beforeEach, afterEach)
+ *
+ * jsdom note: jsdom implements neither `setPointerCapture` /
+ * `releasePointerCapture` nor a non-zero `getBoundingClientRect`; both are
+ * stubbed in beforeEach (removed in afterEach) so the pointer/drag paths run
+ * deterministically (the 0..300 track box, 3 equal 100px segments, maps clientX
+ * → segment index directly). The liquid-lens controller itself runs under jsdom
+ * (it is CSS-custom-property only), so its grab/moveTo/release calls are real.
+ */
+
+/// <reference types="@testing-library/jest-dom" />
+import { Backdrop, Material } from "@liquidify/glass"
+import { cleanup, createEvent, fireEvent, render, screen } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
+import { createRef } from "react"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { SegmentedControl } from "./segmented-control"
+
+// The reactified surface is a compound component: segments are
+// `<SegmentedControl.Item value>label</SegmentedControl.Item>` children, not an
+// `items` array prop. Tests describe their fixtures as plain rows and map them
+// to Item children via `segs()` (mirrors segmented-control.stories.tsx).
+type Segment = { value: string; label: string; disabled?: boolean }
+const segs = (rows: readonly Segment[]) =>
+  rows.map((row) => (
+    <SegmentedControl.Item key={row.value} value={row.value} disabled={row.disabled}>
+      {row.label}
+    </SegmentedControl.Item>
+  ))
+
+// jsdom's PointerEvent constructor drops `clientX` from the init dict, so
+// fireEvent.pointer*(el, { clientX }) leaves the synthetic event's coordinate
+// undefined. Construct the event and pin clientX as an own property before
+// dispatch so the drag handlers read a real coordinate.
+type Pointer = "pointerDown" | "pointerMove" | "pointerUp" | "pointerCancel"
+const firePointer = (el: Element, kind: Pointer, init: { clientX?: number; pointerId?: number } = {}): void => {
+  const ev = createEvent[kind](el, { pointerId: init.pointerId ?? 1 })
+  if (init.clientX !== undefined) Object.defineProperty(ev, "clientX", { value: init.clientX })
+  fireEvent(el, ev)
+}
+
+// ---------------------------------------------------------------------------
+// jsdom shims — pointer capture + a measurable track rect (left 0, width 300,
+// so clientX maps to one of three 100px segments).
+// ---------------------------------------------------------------------------
+let rectSpy: ReturnType<typeof vi.spyOn> | undefined
+
+beforeEach(() => {
+  document.documentElement.setAttribute("data-platform", "macos")
+  Object.defineProperty(HTMLElement.prototype, "setPointerCapture", {
+    configurable: true,
+    writable: true,
+    value: () => {},
+  })
+  Object.defineProperty(HTMLElement.prototype, "releasePointerCapture", {
+    configurable: true,
+    writable: true,
+    value: () => {},
+  })
+  rectSpy = vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({
+    x: 0,
+    y: 0,
+    left: 0,
+    top: 0,
+    right: 300,
+    bottom: 32,
+    width: 300,
+    height: 32,
+    toJSON: () => ({}),
+  } as DOMRect)
+})
+
+afterEach(() => {
+  document.documentElement.removeAttribute("data-platform")
+  Reflect.deleteProperty(HTMLElement.prototype, "setPointerCapture")
+  Reflect.deleteProperty(HTMLElement.prototype, "releasePointerCapture")
+  rectSpy?.mockRestore()
+  cleanup()
+  vi.restoreAllMocks()
+})
+
+const ITEMS: readonly Segment[] = [
+  { value: "day", label: "Day" },
+  { value: "week", label: "Week" },
+  { value: "month", label: "Month" },
+]
+
+const NAME = { name: "View" }
+const labelled = (extra?: Record<string, unknown>) => (
+  <SegmentedControl aria-label="View" {...extra}>
+    {segs(ITEMS)}
+  </SegmentedControl>
+)
+
+const radios = () => screen.getAllByRole("radio")
+
+// ---------------------------------------------------------------------------
+// 1. ARIA radiogroup contract — <div role="radiogroup"> + radio children
+// ---------------------------------------------------------------------------
+describe("SegmentedControl — ARIA radiogroup contract", () => {
+  it("renders a <div> with role='radiogroup'", () => {
+    render(labelled())
+    const group = screen.getByRole("radiogroup", NAME)
+    expect(group.tagName).toBe("DIV")
+  })
+
+  it("uses aria-label as the accessible name", () => {
+    render(labelled())
+    expect(screen.getByRole("radiogroup", NAME)).toBeInTheDocument()
+  })
+
+  it("supports aria-labelledby for the accessible name", () => {
+    render(
+      <>
+        <span id="lbl">Period</span>
+        <SegmentedControl aria-labelledby="lbl">{segs(ITEMS)}</SegmentedControl>
+      </>,
+    )
+    expect(screen.getByRole("radiogroup", { name: "Period" })).toBeInTheDocument()
+  })
+
+  it("renders one role='radio' per item with its label", () => {
+    render(labelled())
+    expect(radios()).toHaveLength(3)
+    expect(screen.getByRole("radio", { name: "Day" })).toBeInTheDocument()
+    expect(screen.getByRole("radio", { name: "Week" })).toBeInTheDocument()
+    expect(screen.getByRole("radio", { name: "Month" })).toBeInTheDocument()
+  })
+
+  it("marks aria-checked on the selected segment only", () => {
+    render(labelled({ defaultValue: "week" }))
+    expect(screen.getByRole("radio", { name: "Day" })).toHaveAttribute("aria-checked", "false")
+    expect(screen.getByRole("radio", { name: "Week" })).toHaveAttribute("aria-checked", "true")
+    expect(screen.getByRole("radio", { name: "Month" })).toHaveAttribute("aria-checked", "false")
+  })
+
+  it("defaults the selection to the first item when no value is given", () => {
+    render(labelled())
+    expect(screen.getByRole("radio", { name: "Day" })).toHaveAttribute("aria-checked", "true")
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 2. Roving tabindex — exactly one segment is tab-stoppable (the selected one)
+// ---------------------------------------------------------------------------
+describe("SegmentedControl — roving tabindex", () => {
+  it("only the selected segment is tabbable; the rest are tabindex=-1", () => {
+    render(labelled({ defaultValue: "week" }))
+    expect(screen.getByRole("radio", { name: "Day" })).toHaveAttribute("tabindex", "-1")
+    expect(screen.getByRole("radio", { name: "Week" })).toHaveAttribute("tabindex", "0")
+    expect(screen.getByRole("radio", { name: "Month" })).toHaveAttribute("tabindex", "-1")
+  })
+
+  it("moves the tab stop with the selection", () => {
+    render(labelled())
+    const day = screen.getByRole("radio", { name: "Day" })
+    expect(day).toHaveAttribute("tabindex", "0")
+    fireEvent.click(screen.getByRole("radio", { name: "Month" }))
+    expect(screen.getByRole("radio", { name: "Month" })).toHaveAttribute("tabindex", "0")
+    expect(day).toHaveAttribute("tabindex", "-1")
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 3. States table (spec ## States): idle, dragging, focused, disabled
+// ---------------------------------------------------------------------------
+describe("SegmentedControl — states", () => {
+  it("idle: data-state='idle' at rest", () => {
+    render(labelled())
+    expect(screen.getByRole("radiogroup", NAME)).toHaveAttribute("data-state", "idle")
+  })
+
+  it("dragging: a drag on the active pill sets data-state='dragging', release returns to idle", () => {
+    render(labelled())
+    const group = screen.getByRole("radiogroup", NAME)
+    firePointer(group, "pointerDown", { clientX: 40 }) // within the active (first) segment
+    firePointer(group, "pointerMove", { clientX: 120 }) // past the deadzone
+    expect(group).toHaveAttribute("data-state", "dragging")
+    firePointer(group, "pointerUp")
+    expect(group).toHaveAttribute("data-state", "idle")
+  })
+
+  it("disabled: aria-disabled + data-disabled + group removed from tab order", () => {
+    render(labelled({ disabled: true }))
+    const group = screen.getByRole("radiogroup", NAME)
+    expect(group).toHaveAttribute("aria-disabled", "true")
+    expect(group).toHaveAttribute("data-disabled")
+    for (const r of radios()) expect(r).toHaveAttribute("tabindex", "-1")
+  })
+
+  it("focused: the selected segment is focusable and receives keyboard focus", () => {
+    render(labelled())
+    const day = screen.getByRole("radio", { name: "Day" })
+    day.focus()
+    expect(day).toHaveFocus()
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 4. No tint axis (owner change): SegmentedControl exposes no `tint` and writes no
+//    data-tint — the indicator is always neutral glass (HIG).
+// ---------------------------------------------------------------------------
+describe("SegmentedControl — no tint axis", () => {
+  it("writes no data-tint attribute (SegmentedControl has no tint axis)", () => {
+    render(labelled())
+    expect(screen.getByRole("radiogroup", NAME)).not.toHaveAttribute("data-tint")
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 5. Sizes (spec ## Sizes, owner change): all FIVE — mini · small · regular ·
+//    large · xlarge; default regular. Across the five sizes only the box scales
+//    while the label font-size is a SINGLE constant token (not keyed by
+//    data-size) — the component stamps data-size but never a per-size label hook.
+// ---------------------------------------------------------------------------
+describe("SegmentedControl — size", () => {
+  it("default size is regular via data-size", () => {
+    render(labelled())
+    expect(screen.getByRole("radiogroup", NAME)).toHaveAttribute("data-size", "regular")
+  })
+
+  const sizes = ["mini", "small", "regular", "large", "xlarge"] as const
+  for (const size of sizes) {
+    it(`size="${size}" sets data-size="${size}"`, () => {
+      render(labelled({ size }))
+      expect(screen.getByRole("radiogroup", NAME)).toHaveAttribute("data-size", size)
+    })
+  }
+
+  it("the box scales by data-size only — no per-size label hook is emitted", () => {
+    // The label font-size is a single constant CSS token
+    // (`--lq-segmented-control-label-size`, NOT keyed by data-size): the component
+    // conveys size purely through `data-size` on the root (the CSS scales the
+    // box off it), and never writes a per-size attribute or class onto the
+    // segment labels. Assert the labels carry no size-derived hook so the
+    // constant-label intent stays observable from the DOM contract.
+    const { container } = render(labelled({ size: "xlarge" }))
+    expect(screen.getByRole("radiogroup", NAME)).toHaveAttribute("data-size", "xlarge")
+    for (const label of container.querySelectorAll(".lq-segmented-control-label")) {
+      expect(label).not.toHaveAttribute("data-size")
+      expect(label.className).not.toContain("xlarge")
+    }
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 6. Uncontrolled — defaultValue seeds, a tap moves internal selection
+// ---------------------------------------------------------------------------
+describe("SegmentedControl — uncontrolled", () => {
+  it("seeds from defaultValue", () => {
+    render(labelled({ defaultValue: "month" }))
+    expect(screen.getByRole("radio", { name: "Month" })).toHaveAttribute("aria-checked", "true")
+  })
+
+  it("a pointer tap on a segment selects it and fires onChange(value)", () => {
+    const onChange = vi.fn()
+    render(labelled({ onChange }))
+    const week = screen.getByRole("radio", { name: "Week" })
+    firePointer(week, "pointerDown", { clientX: 150 })
+    firePointer(week, "pointerUp")
+    fireEvent.click(week)
+    expect(onChange).toHaveBeenCalledWith("week")
+    expect(week).toHaveAttribute("aria-checked", "true")
+  })
+
+  it("clicking a segment selects it (synthetic activation)", () => {
+    const onChange = vi.fn()
+    render(labelled({ onChange }))
+    fireEvent.click(screen.getByRole("radio", { name: "Month" }))
+    expect(onChange).toHaveBeenLastCalledWith("month")
+    expect(screen.getByRole("radio", { name: "Month" })).toHaveAttribute("aria-checked", "true")
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 7. Controlled — value owns selection; onChange fires but value does not move
+//    unless the parent re-renders with a new `value`
+// ---------------------------------------------------------------------------
+describe("SegmentedControl — controlled", () => {
+  it("ignores internal state: a tap fires onChange but aria-checked stays put", () => {
+    const onChange = vi.fn()
+    render(
+      <SegmentedControl aria-label="View" value="day" onChange={onChange}>
+        {segs(ITEMS)}
+      </SegmentedControl>,
+    )
+    fireEvent.click(screen.getByRole("radio", { name: "Month" }))
+    expect(onChange).toHaveBeenCalledWith("month")
+    // Controlled: the value does not move until the parent passes a new prop.
+    expect(screen.getByRole("radio", { name: "Day" })).toHaveAttribute("aria-checked", "true")
+    expect(screen.getByRole("radio", { name: "Month" })).toHaveAttribute("aria-checked", "false")
+  })
+
+  it("reflects a parent-driven value change", () => {
+    const { rerender } = render(
+      <SegmentedControl aria-label="View" value="day">
+        {segs(ITEMS)}
+      </SegmentedControl>,
+    )
+    expect(screen.getByRole("radio", { name: "Day" })).toHaveAttribute("aria-checked", "true")
+    rerender(
+      <SegmentedControl aria-label="View" value="week">
+        {segs(ITEMS)}
+      </SegmentedControl>,
+    )
+    expect(screen.getByRole("radio", { name: "Week" })).toHaveAttribute("aria-checked", "true")
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 8. Keyboard — APG radiogroup: arrows move AND select, Home/End, clamp at ends
+// ---------------------------------------------------------------------------
+describe("SegmentedControl — keyboard", () => {
+  const focusAndPress = async (start: string, key: string): Promise<ReturnType<typeof vi.fn>> => {
+    const user = userEvent.setup()
+    const onChange = vi.fn()
+    render(labelled({ defaultValue: start, onChange }))
+    screen.getByRole("radio", { name: start === "day" ? "Day" : start === "week" ? "Week" : "Month" }).focus()
+    await user.keyboard(key)
+    return onChange
+  }
+
+  it("ArrowRight moves and selects the next segment", async () => {
+    const onChange = await focusAndPress("day", "{ArrowRight}")
+    expect(onChange).toHaveBeenCalledWith("week")
+    expect(screen.getByRole("radio", { name: "Week" })).toHaveAttribute("aria-checked", "true")
+  })
+
+  it("ArrowDown also moves to the next segment", async () => {
+    const onChange = await focusAndPress("day", "{ArrowDown}")
+    expect(onChange).toHaveBeenCalledWith("week")
+  })
+
+  it("ArrowLeft moves and selects the previous segment", async () => {
+    const onChange = await focusAndPress("week", "{ArrowLeft}")
+    expect(onChange).toHaveBeenCalledWith("day")
+  })
+
+  it("ArrowUp also moves to the previous segment", async () => {
+    const onChange = await focusAndPress("week", "{ArrowUp}")
+    expect(onChange).toHaveBeenCalledWith("day")
+  })
+
+  it("Home jumps to the first segment", async () => {
+    const onChange = await focusAndPress("month", "{Home}")
+    expect(onChange).toHaveBeenCalledWith("day")
+  })
+
+  it("End jumps to the last segment", async () => {
+    const onChange = await focusAndPress("day", "{End}")
+    expect(onChange).toHaveBeenCalledWith("month")
+  })
+
+  it("clamps at the start — ArrowLeft on the first segment is a no-op", async () => {
+    const onChange = await focusAndPress("day", "{ArrowLeft}")
+    expect(onChange).not.toHaveBeenCalled()
+    expect(screen.getByRole("radio", { name: "Day" })).toHaveAttribute("aria-checked", "true")
+  })
+
+  it("clamps at the end — ArrowRight on the last segment is a no-op", async () => {
+    const onChange = await focusAndPress("month", "{ArrowRight}")
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it("ignores an unhandled key (no onChange)", async () => {
+    const onChange = await focusAndPress("day", "a")
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it("disabled: keyboard does nothing", async () => {
+    const user = userEvent.setup()
+    const onChange = vi.fn()
+    render(labelled({ disabled: true, onChange }))
+    const day = screen.getByRole("radio", { name: "Day" })
+    day.focus()
+    await user.keyboard("{ArrowRight}")
+    expect(onChange).not.toHaveBeenCalled()
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 9. Disabled-segment skipping
+// ---------------------------------------------------------------------------
+describe("SegmentedControl — disabled segment", () => {
+  const WITH_DISABLED: readonly Segment[] = [
+    { value: "a", label: "A" },
+    { value: "b", label: "B", disabled: true },
+    { value: "c", label: "C" },
+  ]
+
+  it("marks a disabled segment aria-disabled", () => {
+    render(<SegmentedControl aria-label="ABC">{segs(WITH_DISABLED)}</SegmentedControl>)
+    expect(screen.getByRole("radio", { name: "B" })).toHaveAttribute("aria-disabled", "true")
+  })
+
+  it("a tap on a disabled segment is ignored", () => {
+    const onChange = vi.fn()
+    render(
+      <SegmentedControl aria-label="ABC" onChange={onChange}>
+        {segs(WITH_DISABLED)}
+      </SegmentedControl>,
+    )
+    fireEvent.click(screen.getByRole("radio", { name: "B" }))
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it("keyboard navigation skips a disabled segment", async () => {
+    const user = userEvent.setup()
+    const onChange = vi.fn()
+    render(
+      <SegmentedControl aria-label="ABC" onChange={onChange}>
+        {segs(WITH_DISABLED)}
+      </SegmentedControl>,
+    )
+    screen.getByRole("radio", { name: "A" }).focus()
+    await user.keyboard("{ArrowRight}") // A → (skip B) → C
+    expect(onChange).toHaveBeenCalledWith("c")
+    expect(screen.getByRole("radio", { name: "C" })).toHaveAttribute("aria-checked", "true")
+  })
+
+  it("clamps when only a disabled segment lies ahead", async () => {
+    const user = userEvent.setup()
+    const onChange = vi.fn()
+    const items: readonly Segment[] = [
+      { value: "a", label: "A" },
+      { value: "b", label: "B", disabled: true },
+    ]
+    render(
+      <SegmentedControl aria-label="AB" onChange={onChange}>
+        {segs(items)}
+      </SegmentedControl>,
+    )
+    screen.getByRole("radio", { name: "A" }).focus()
+    await user.keyboard("{ArrowRight}") // nothing selectable ahead → no-op
+    expect(onChange).not.toHaveBeenCalled()
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 10. Drag — the active pill follows the pointer; release snaps to the segment
+// ---------------------------------------------------------------------------
+describe("SegmentedControl — drag the active pill", () => {
+  it("dragging the active pill to another segment selects it on release", () => {
+    const onChange = vi.fn()
+    render(labelled({ onChange }))
+    const group = screen.getByRole("radiogroup", NAME)
+    firePointer(group, "pointerDown", { clientX: 40 }) // on the active (first) segment
+    firePointer(group, "pointerMove", { clientX: 250 }) // drag toward the third segment
+    firePointer(group, "pointerUp")
+    expect(onChange).toHaveBeenCalledWith("month")
+    expect(screen.getByRole("radio", { name: "Month" })).toHaveAttribute("aria-checked", "true")
+  })
+
+  it("a press on a NON-active segment is not a drag (no capture, no state change)", () => {
+    render(labelled())
+    const group = screen.getByRole("radiogroup", NAME)
+    firePointer(group, "pointerDown", { clientX: 250 }) // third segment, not active
+    firePointer(group, "pointerMove", { clientX: 150 })
+    expect(group).toHaveAttribute("data-state", "idle") // never entered drag
+    firePointer(group, "pointerUp")
+  })
+
+  it("a move within the deadzone is not a drag (stays idle)", () => {
+    render(labelled())
+    const group = screen.getByRole("radiogroup", NAME)
+    firePointer(group, "pointerDown", { clientX: 40 })
+    firePointer(group, "pointerMove", { clientX: 42 }) // under the deadzone
+    expect(group).toHaveAttribute("data-state", "idle")
+    firePointer(group, "pointerUp")
+  })
+
+  it("a pointer move with no active drag is a no-op", () => {
+    const onChange = vi.fn()
+    render(labelled({ onChange }))
+    const group = screen.getByRole("radiogroup", NAME)
+    firePointer(group, "pointerMove", { clientX: 150 })
+    firePointer(group, "pointerUp")
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it("a cancelled gesture returns to idle without throwing", () => {
+    render(labelled())
+    const group = screen.getByRole("radiogroup", NAME)
+    firePointer(group, "pointerDown", { clientX: 40 })
+    firePointer(group, "pointerCancel")
+    expect(group).toHaveAttribute("data-state", "idle")
+  })
+
+  it("disabled: a pointer-down does nothing", () => {
+    const onChange = vi.fn()
+    render(labelled({ disabled: true, onChange }))
+    const group = screen.getByRole("radiogroup", NAME)
+    firePointer(group, "pointerDown", { clientX: 40 })
+    firePointer(group, "pointerMove", { clientX: 250 })
+    firePointer(group, "pointerUp")
+    expect(onChange).not.toHaveBeenCalled()
+    expect(group).toHaveAttribute("data-state", "idle")
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 11. The tap-select inflate→glide sequence runs (timer-driven) without throwing
+// ---------------------------------------------------------------------------
+describe("SegmentedControl — glide motion", () => {
+  it("runs the delayed glide after a tap-select", () => {
+    vi.useFakeTimers()
+    try {
+      const onChange = vi.fn()
+      render(labelled({ onChange }))
+      fireEvent.click(screen.getByRole("radio", { name: "Week" })) // grab + scheduled moveTo/release
+      vi.advanceTimersByTime(200) // fire the inflate→glide timeout
+      expect(onChange).toHaveBeenCalledWith("week")
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it("deflates the lens after the full hold (the delayed release timer)", () => {
+    vi.useFakeTimers()
+    try {
+      render(labelled())
+      fireEvent.click(screen.getByRole("radio", { name: "Week" })) // grab + schedule glide/deflate
+      // The deflate (lens release) fires at SELECT_GLIDE_DELAY_MS (90) +
+      // SELECT_GLIDE_HOLD_MS (360) = 450ms; advance past it so the real
+      // controller's release() runs and never throws into a live tree.
+      expect(() => vi.advanceTimersByTime(90 + 360 + 1)).not.toThrow()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 12. className composition + glass surface contract (ADR-0007)
+// ---------------------------------------------------------------------------
+describe("SegmentedControl — glass surface + className", () => {
+  it("applies the lq-segmented-control class and no literal 'undefined'", () => {
+    render(labelled())
+    const group = screen.getByRole("radiogroup", NAME)
+    expect(group.className).toContain("lq-segmented-control")
+    expect(group.className.split(/\s+/)).not.toContain("undefined")
+  })
+
+  it("forwards a consumer className", () => {
+    render(labelled({ className: "custom-x" }))
+    const classes = screen.getByRole("radiogroup", NAME).className.split(/\s+/)
+    expect(classes).toContain("lq-segmented-control")
+    expect(classes).toContain("custom-x")
+  })
+
+  it("stamps the default track glass surface (material=regular, perf=low) outside any provider", () => {
+    render(labelled())
+    const group = screen.getByRole("radiogroup", NAME)
+    expect(group).toHaveAttribute("data-glass-material", "regular")
+    expect(group).toHaveAttribute("data-glass-perf", "low")
+  })
+
+  it("renders a glass indicator pill (GlassPrimitive) carrying the lq-segmented-control-indicator class", () => {
+    const { container } = render(labelled())
+    const pill = container.querySelector(".lq-segmented-control-indicator")
+    expect(pill).toBeInTheDocument()
+    expect(pill).toHaveClass("lq-glass")
+  })
+
+  it("the track perf follows the ambient Backdrop budget (like Button; not a prop)", () => {
+    // SegmentedControl exposes no `perf` prop: the track is a plain useGlass
+    // surface, so its perf derives from the enclosing <Backdrop> just like Button.
+    render(
+      <Backdrop type="high">
+        <SegmentedControl aria-label="View">{segs(ITEMS)}</SegmentedControl>
+      </Backdrop>,
+    )
+    expect(screen.getByRole("radiogroup", NAME)).toHaveAttribute("data-glass-perf", "high")
+  })
+
+  it("the track material follows the ambient Material default (like Button; not a prop)", () => {
+    render(
+      <Material default="frosted">
+        <SegmentedControl aria-label="View">{segs(ITEMS)}</SegmentedControl>
+      </Material>,
+    )
+    expect(screen.getByRole("radiogroup", NAME)).toHaveAttribute("data-glass-material", "frosted")
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 13. ref forwarding
+// ---------------------------------------------------------------------------
+describe("SegmentedControl — ref", () => {
+  it("forwards a ref to the rendered <div>", () => {
+    const ref = createRef<HTMLDivElement>()
+    render(
+      <SegmentedControl aria-label="View" ref={ref}>
+        {segs(ITEMS)}
+      </SegmentedControl>,
+    )
+    expect(ref.current).toBeInstanceOf(HTMLDivElement)
+    expect(ref.current).toHaveAttribute("role", "radiogroup")
+  })
+
+  it("supports a callback ref", () => {
+    let node: HTMLElement | null = null
+    render(
+      <SegmentedControl
+        aria-label="View"
+        ref={(n) => {
+          node = n
+        }}
+      >
+        {segs(ITEMS)}
+      </SegmentedControl>,
+    )
+    expect(node).toBeInstanceOf(HTMLDivElement)
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 14. distribution prop — fill-width (fill) vs hug-content (fit) (§8a)
+// ---------------------------------------------------------------------------
+describe("SegmentedControl — distribution prop", () => {
+  it('default: data-distribution="fill" (fill-width mode)', () => {
+    render(labelled())
+    expect(screen.getByRole("radiogroup", NAME)).toHaveAttribute("data-distribution", "fill")
+  })
+
+  it('distribution="fit": hug-content mode', () => {
+    render(labelled({ distribution: "fit" }))
+    expect(screen.getByRole("radiogroup", NAME)).toHaveAttribute("data-distribution", "fit")
+  })
+
+  it('distribution="fill": fill-width mode', () => {
+    render(labelled({ distribution: "fill" }))
+    expect(screen.getByRole("radiogroup", NAME)).toHaveAttribute("data-distribution", "fill")
+  })
+})

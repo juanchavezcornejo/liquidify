@@ -34,6 +34,23 @@ from scripts.lib.report import Report
 RAW_PX_RE = re.compile(r'\b(\d+(?:\.\d+)?)\s*px\b', re.IGNORECASE)
 RAW_EM_RE = re.compile(r'\b(\d+(?:\.\d+)?)\s*em\b', re.IGNORECASE)
 RAW_PT_RE = re.compile(r'\b(\d+(?:\.\d+)?)\s*pt\b', re.IGNORECASE)
+# The remaining absolute CSS length units (cm/mm/pc/in). px and pt are flagged
+# above; em (relative but still banned, rem is the only relative unit allowed)
+# is flagged separately. Together these close the "no absolute length unit"
+# rule (ADR-0003) — every length must be a var(--lq-*) token. `in` requires a
+# digit immediately abutting it and a non-word/non-dot char before the number
+# so it never matches inside a word (`margin`, `inset`, `0.5in` of a token).
+RAW_CM_RE = re.compile(r'\b(\d+(?:\.\d+)?)\s*cm\b', re.IGNORECASE)
+RAW_MM_RE = re.compile(r'\b(\d+(?:\.\d+)?)\s*mm\b', re.IGNORECASE)
+RAW_PC_RE = re.compile(r'\b(\d+(?:\.\d+)?)\s*pc\b', re.IGNORECASE)
+RAW_IN_RE = re.compile(r'(?<![\w.])(\d+(?:\.\d+)?)in\b', re.IGNORECASE)
+# (unit suffix, human label) for the secondary absolute-length sweep.
+RAW_ABS_LEN_RES = (
+    (RAW_CM_RE, "cm"),
+    (RAW_MM_RE, "mm"),
+    (RAW_PC_RE, "pc"),
+    (RAW_IN_RE, "in"),
+)
 RAW_COLOR_RE = re.compile(
     r'(?:#[0-9a-fA-F]{3,8}\b|'
     r'\brgba?\s*\([^)]+\)|'
@@ -41,6 +58,22 @@ RAW_COLOR_RE = re.compile(
     r'\boklch\s*\([^)]+\))',
     re.IGNORECASE,
 )
+# A3 (ADR-0003 carve-out): a ``mask-image`` / ``-webkit-mask-image`` (or the
+# ``mask`` shorthand) gradient uses ``#000`` / ``#fff`` as LUMINANCE stops, not
+# theme colours — only the alpha/luminance channel is read, the hue is never
+# painted, so a ``--lq-color-*`` token would be semantically wrong (it is not a
+# colour anyone sees). Grayscale black/white hex on a line that declares a mask
+# property is therefore exempt; a TINTED colour on a mask line still fails (it
+# would be a real colour mistake). Scoped per-line, matching the line-by-line
+# scan — a mask whose stops wrap onto a separate line is not covered.
+MASK_PROP_RE = re.compile(
+    r'(?:-webkit-)?mask(?:-image|-composite|-mode|-border[\w-]*)?\s*:',
+    re.IGNORECASE,
+)
+MASK_LUMINANCE_HEX_RE = re.compile(
+    r'^#(?:0{3,4}|f{3,4}|0{6}|f{6}|0{6}ff|f{8})$', re.IGNORECASE,
+)
+
 TAILWIND_RE = re.compile(r'\b(tw-|@apply\b|theme\(|config\(\'|tailwind)', re.IGNORECASE)
 INLINE_STYLE_RE = re.compile(r'\bstyle\s*=\s*\{', re.IGNORECASE)
 
@@ -56,6 +89,26 @@ INLINE_STYLE_NONTOKEN_KEY_RE = re.compile(
     r"""[\{,]\s*['"]?(?!--lq-)[A-Za-z][\w-]*['"]?\s*:""",
 )
 
+# A2 (ADR-0025): block comments are prose, not shipped values. ``styles.css``
+# documents Apple's pt measurements and reference hex colors in ``/* … */``
+# notes (``a 44pt hit target``, ``the reference reads ≈#E6E6E6``); flagging
+# those is a false positive. Blank comment spans (preserving offsets so line
+# numbers stay accurate) before scanning. Only ``/* … */`` is stripped — CSS
+# has no ``//`` comment and TS line comments are left untouched (no demonstrated
+# raw-in-line-comment case, and ``//`` inside strings/URLs is ambiguous).
+BLOCK_COMMENT_RE = re.compile(r'/\*.*?\*/', re.DOTALL)
+
+# A2 (ADR-0025): a ``0px`` / ``0`` literal is sanctioned ONLY as a custom-prop
+# fallback default — ``var(--lq-lens-x, 0px)`` — where the engine has not yet
+# set the property on first paint. The unit is required (not unitless ``0``)
+# because the fallback feeds length-percentage ``calc()`` contexts such as
+# ``calc(var(--lq-lens-x, 0px) - 50%)``, where ``calc(0 - 50%)`` is a
+# number−percentage type error and invalidates the declaration. Any other raw
+# ``0px`` still fails.
+VAR_ZERO_FALLBACK_RE = re.compile(
+    r'var\(\s*--lq-[\w-]+\s*,\s*0(?:px)?\s*\)', re.IGNORECASE,
+)
+
 ALLOW_GLOBS = [
     'packages/@liquidify/tokens/src/raw/**',
     'packages/*/src/**/generated/**',
@@ -69,7 +122,15 @@ ALLOW_GLOBS = [
     '**/__screenshots__/**',
 ]
 
+# fnmatch's ``*`` crosses ``/``, so ``packages/*/src/*.css`` already matches
+# BOTH a file directly in ``src/`` (``src/styles.css``) and a nested one
+# (``src/components/x/x.css``). The ``**/`` form does NOT match direct-in-src
+# files — it forces ≥1 intermediate dir — so the shared ``src/styles.css``
+# went unscanned until the direct-in-src globs below were added (A1 / F-4).
 FILE_GLOBS = (
+    'packages/*/src/*.ts',
+    'packages/*/src/*.tsx',
+    'packages/*/src/*.css',
     'packages/*/src/**/*.ts',
     'packages/*/src/**/*.tsx',
     'packages/*/src/**/*.css',
@@ -217,6 +278,23 @@ def _suggest_token(value: str, prop: str | None = None) -> str | None:
     return None
 
 
+def _strip_block_comments(text: str) -> str:
+    """Blank ``/* … */`` spans, preserving every other character offset.
+
+    Newlines inside a comment are kept so line numbers in reports stay
+    accurate; all other comment chars become spaces.
+    """
+    def _blank(m: re.Match[str]) -> str:
+        return ''.join('\n' if c == '\n' else ' ' for c in m.group(0))
+
+    return BLOCK_COMMENT_RE.sub(_blank, text)
+
+
+def _zero_fallback_spans(line: str) -> list[tuple[int, int]]:
+    """Char spans of ``var(--lq-*, 0px)`` zero-fallbacks on *line* (A2)."""
+    return [(m.start(), m.end()) for m in VAR_ZERO_FALLBACK_RE.finditer(line)]
+
+
 def _inline_style_is_exempt(line: str) -> bool:
     """F-1 — ADR-0003 carve-out for ``style={{ '--lq-*': 'var(--lq-*)' }}``."""
     if not INLINE_STYLE_TOKEN_EXCEPTION_RE.search(line):
@@ -246,6 +324,7 @@ class NoRawCssUnits(Checker):
             except OSError:
                 continue
 
+            content = _strip_block_comments(content)
             for lineno, line in enumerate(content.splitlines(), start=1):
                 self._check_line(reports, fpath, lineno, line)
 
@@ -253,7 +332,11 @@ class NoRawCssUnits(Checker):
 
     def _check_line(self, reports: list[Report], fpath: Path,
                     lineno: int, line: str):
+        zero_fallbacks = _zero_fallback_spans(line)
         for m in RAW_PX_RE.finditer(line):
+            # A2: skip a ``0px`` that is a sanctioned ``var(--lq-*, 0px)`` default.
+            if any(s <= m.start() < e for s, e in zero_fallbacks):
+                continue
             val = m.group(1) + 'px'
             prop = _property_before(line, m.start())
             suggestion = _suggest_token(m.group(1), prop=prop)
@@ -289,8 +372,27 @@ class NoRawCssUnits(Checker):
                 fix='Use a var(--lq-*) token (pt→rem conversion is automatic at build time)',
             ))
 
+        for unit_re, unit in RAW_ABS_LEN_RES:
+            for m in unit_re.finditer(line):
+                val = m.group(1) + unit
+                reports.append(Report(
+                    checker=self.name,
+                    severity='error',
+                    message=(
+                        f'Raw {unit} value "{val}" is forbidden — absolute length '
+                        f'units are banned (ADR-0003)'
+                    ),
+                    file=fpath,
+                    line=lineno,
+                    fix='Use a var(--lq-*) token (rem) instead',
+                ))
+
+        is_mask_line = bool(MASK_PROP_RE.search(line))
         for m in RAW_COLOR_RE.finditer(line):
             val = m.group(0)
+            # A3: grayscale luminance stop inside a mask gradient — exempt.
+            if is_mask_line and MASK_LUMINANCE_HEX_RE.match(val):
+                continue
             suggestion = _suggest_token(val)
             hint = f'Did you mean {suggestion}?' if suggestion else 'Define a --lq-color-* token instead'
             reports.append(Report(

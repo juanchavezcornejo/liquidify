@@ -11,11 +11,27 @@ from fnmatch import fnmatch
 from pathlib import Path
 
 from scripts.checks._base import Checker
+from scripts.checks.no_raw_css_units import _strip_block_comments
 from scripts.lib.report import Report
 
 TOKEN_REF_RE = re.compile(r'var\(--lq-([a-z][a-z0-9-]*)-([a-z][a-z0-9-]*)\)', re.IGNORECASE)
 
+# Custom-property DEFINITIONS (``  --lq-slider-rest-x:``). A bare ``var(--lq-x)``
+# reference also resolves when ``--lq-x`` is a component-local custom property
+# declared in the same file (e.g. ``styles.css`` defines and uses
+# ``--lq-slider-rest-x`` / ``--lq-segmented-bloom-w``) — those are runtime vars,
+# not design tokens, so they are absent from tokens.json yet resolve at paint.
+# Leading-whitespace anchor (as in the material-tokens collection) so a value
+# reference is never mistaken for a definition.
+CSS_PROP_DEF_RE = re.compile(r'^\s*(--lq-[a-z][a-z0-9-]*)\s*:', re.IGNORECASE | re.MULTILINE)
+
+# Direct-in-src globs (``src/*.css``) are listed alongside the nested
+# (``src/**/*.css``) form: fnmatch's ``**/`` requires ≥1 intermediate dir, so
+# the shared ``src/styles.css`` would otherwise go unscanned (A1 / F-4).
 FILE_GLOBS = (
+    'packages/*/src/*.ts',
+    'packages/*/src/*.tsx',
+    'packages/*/src/*.css',
     'packages/*/src/**/*.ts',
     'packages/*/src/**/*.tsx',
     'packages/*/src/**/*.css',
@@ -93,7 +109,15 @@ class TokenRefsExist(Checker):
             except OSError:
                 continue
 
+            # Block comments are prose, not references (a /* … */ note about a
+            # removed token must not flag as "unresolved"). Strip them first —
+            # the same correctness fix no_raw_css_units applies, kept in sync.
+            content = _strip_block_comments(content)
+
             lower_keys = {k.lower() for k in token_keys}
+            # Union the file's own custom-property definitions so a local var
+            # referenced bare (no fallback) resolves against its declaration.
+            lower_keys |= {m.group(1).lower() for m in CSS_PROP_DEF_RE.finditer(content)}
             for lineno, line in enumerate(content.splitlines(), start=1):
                 for m in TOKEN_REF_RE.finditer(line):
                     full_ref = m.group(0)

@@ -1,0 +1,178 @@
+"""Unit tests for scripts/checks/size_sized_controls_only.py (LQ-710).
+
+A component may declare a `size` prop only if its `<Name>Props` extends
+`SizedControlProps`. A plain control (extends `ControlProps`, not Sized) with a
+`size` prop is an error. A control with no size axis passes trivially.
+"""
+
+from pathlib import Path
+
+from scripts.checks.size_sized_controls_only import SizeSizedControlsOnly
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+
+BASE_MODULE = """
+import type { GlassMaterial, GlassPerf } from "@liquidify/glass"
+import type { Ref } from "react"
+import type { Size } from "./sizing"
+
+export const LIQUID_COLORS = ["red", "green", "blue"] as const
+export type LiquidColor = (typeof LIQUID_COLORS)[number]
+
+export interface LiquidBaseProps {
+  readonly className?: string
+  readonly ref?: Ref<HTMLElement>
+  readonly asChild?: boolean
+  readonly tint?: LiquidColor
+}
+
+export interface ControlProps extends LiquidBaseProps {}
+
+export interface SizedControlProps extends ControlProps {
+  readonly size?: Size
+}
+
+export interface PresentationalProps extends LiquidBaseProps {
+  readonly material?: GlassMaterial
+  readonly perf?: GlassPerf
+}
+"""
+
+SIZING_MODULE = """
+export type Size = "mini" | "small" | "regular" | "large" | "xlarge"
+"""
+
+
+def _pkg(tmp_path: Path) -> Path:
+    src = tmp_path / "packages" / "@liquidify" / "react" / "src"
+    src.mkdir(parents=True, exist_ok=True)
+    (src / "liquid-component-props.ts").write_text(BASE_MODULE)
+    (src / "sizing.ts").write_text(SIZING_MODULE)
+    return src
+
+
+def _impl(tmp_path: Path, name: str, body: str) -> Path:
+    src = _pkg(tmp_path) / "components" / name / f"{name}.tsx"
+    src.parent.mkdir(parents=True, exist_ok=True)
+    src.write_text(body)
+    return src
+
+
+def _run(paths: list[Path]) -> list:
+    return SizeSizedControlsOnly(changed_files=[], stage="pre-commit").run(paths)
+
+
+# --- passing ----------------------------------------------------------------
+
+
+def test_control_without_size_passes(tmp_path):
+    body = """
+import type { ControlProps } from "../../liquid-component-props"
+
+export interface WidgetProps extends ControlProps {
+  readonly checked?: boolean
+}
+
+export const Widget = (props: WidgetProps) => null
+"""
+    assert _run([_impl(tmp_path, "widget", body)]) == []
+
+
+def test_sized_control_with_inherited_size_passes(tmp_path):
+    body = """
+import type { SizedControlProps } from "../../liquid-component-props"
+
+export interface WidgetProps extends SizedControlProps {
+  readonly children?: unknown
+}
+
+export const Widget = (props: WidgetProps) => null
+"""
+    assert _run([_impl(tmp_path, "widget", body)]) == []
+
+
+def test_sized_control_with_narrowed_size_passes(tmp_path):
+    # A sized control may narrow `size` via its own `<Name>Size` alias — still
+    # permitted because it reaches `SizedControlProps`.
+    body = """
+import type { SizedControlProps } from "../../liquid-component-props"
+
+export type WidgetSize = "small" | "regular"
+
+export interface WidgetProps extends SizedControlProps {
+  readonly size?: WidgetSize
+}
+
+export const Widget = (props: WidgetProps) => null
+"""
+    assert _run([_impl(tmp_path, "widget", body)]) == []
+
+
+def test_omit_of_sized_control_props_keeps_size_passes(tmp_path):
+    # Segmented's heritage: `extends Omit<SizedControlProps, "tint">` drops tint
+    # but KEEPS `size`. The resolver must see through the `Omit<…>` head so both
+    # the effective `size` prop and the `SizedControlProps` ancestor resolve —
+    # otherwise the inherited `size` would look like a bare-base size axis.
+    body = """
+import type { SizedControlProps } from "../../liquid-component-props"
+
+export type WidgetSize = "mini" | "small" | "regular" | "large" | "xlarge"
+
+export interface WidgetProps extends Omit<SizedControlProps, "tint"> {
+  readonly size?: WidgetSize
+}
+
+export const Widget = (props: WidgetProps) => null
+"""
+    assert _run([_impl(tmp_path, "widget", body)]) == []
+
+
+# --- failing ----------------------------------------------------------------
+
+
+def test_plain_control_with_size_is_rejected(tmp_path):
+    body = """
+import type { Size } from "../../sizing"
+import type { ControlProps } from "../../liquid-component-props"
+
+export interface WidgetProps extends ControlProps {
+  readonly size?: Size
+}
+
+export const Widget = (props: WidgetProps) => null
+"""
+    findings = _run([_impl(tmp_path, "widget", body)])
+    assert len(findings) == 1
+    assert findings[0].severity == "error"
+    assert "SizedControlProps" in findings[0].message
+
+
+def test_plain_control_with_named_size_alias_is_rejected(tmp_path):
+    body = """
+import type { ControlProps } from "../../liquid-component-props"
+
+export type WidgetSize = "small" | "regular"
+
+export interface WidgetProps extends ControlProps {
+  readonly size?: WidgetSize
+}
+
+export const Widget = (props: WidgetProps) => null
+"""
+    findings = _run([_impl(tmp_path, "widget", body)])
+    assert len(findings) == 1
+    assert findings[0].severity == "error"
+
+
+# --- real Toggle ------------------------------------------------------------
+
+
+def test_real_toggle_has_no_size():
+    toggle = (
+        REPO_ROOT / "packages" / "@liquidify" / "react" / "src"
+        / "components" / "toggle" / "toggle.tsx"
+    )
+    if not toggle.exists():  # pragma: no cover - environment guard
+        return
+    findings = _run([toggle])
+    assert findings == [], [f.message for f in findings]

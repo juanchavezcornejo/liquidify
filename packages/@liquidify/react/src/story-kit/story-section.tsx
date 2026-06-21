@@ -11,10 +11,13 @@ import type { CSSProperties, ReactNode } from "react"
  */
 export const STORY_SECTION_VOCAB = [
   "Styles",
+  "Button style",
   "Sizes",
   "Roles",
   "States & Content",
   "Tint palette",
+  "Palette",
+  "Wheel",
   "Layout",
   "Placement",
   "Density",
@@ -28,8 +31,8 @@ export type StorySectionTitle = (typeof STORY_SECTION_VOCAB)[number]
 export interface StorySectionProps {
   /** The section heading; must be a member of {@link STORY_SECTION_VOCAB}. */
   readonly title: StorySectionTitle
-  /** The demos rendered beneath the heading. */
-  readonly children: ReactNode
+  /** The demos rendered beneath the heading. Omit for a placeholder section. */
+  readonly children?: ReactNode
 }
 
 const LABEL_STYLE: CSSProperties = {

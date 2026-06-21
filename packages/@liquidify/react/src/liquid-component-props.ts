@@ -24,7 +24,7 @@ import type { Ref } from "react"
 import type { Size } from "./sizing"
 
 /**
- * The system-accent palette a control can adopt via its {@link LiquidComponentProps.tint}
+ * The system-accent palette a control can adopt via its {@link TintableControlProps.tint}
  * prop — the web analogue of SwiftUI's `.tint(_:)` modifier.
  *
  * This is a colour axis **orthogonal to a component's visual `variant`**: a
@@ -61,14 +61,60 @@ export const LIQUID_TINTS = [
 export type LiquidTint = (typeof LIQUID_TINTS)[number]
 
 /**
- * The shared prop base for every glass control in `@liquidify/react`.
+ * The thirteen Apple system colours — the ONLY accents a `@liquidify/react`
+ * control may adopt via its `tint` prop (the web analogue of SwiftUI's
+ * `.tint(_:)` modifier, narrowed to the documented palette).
  *
- * A component's `<Name>Props` `extends` this and adds its own behavioural props
- * (`onClick`, `loading`, `value`, …) plus its `children` shape. Every axis here
- * is optional: a bare control renders with library defaults and inherits the
- * enclosing `<Material>` / `<Backdrop>` / `<Theme>` provider scopes.
+ * This is the **restricted** tint vocabulary the new control-props hierarchy
+ * ({@link LiquidBaseProps}) exposes — distinct from the legacy {@link LIQUID_TINTS}
+ * set, which additionally carried `accent` (the platform default). A control
+ * names its accent explicitly from this list; there is no implicit "system
+ * accent" passthrough, so the rendered colour is always one of these thirteen.
+ * Values resolve via `data-tint` attribute selectors in the CSS layer
+ * (tokens-only, ADR-0003 — no raw colour in source).
+ *
+ * @remarks `cyan` is new here relative to {@link LIQUID_TINTS}; `accent` is
+ * intentionally absent (a control must pick a concrete system colour).
  */
-export interface LiquidComponentProps {
+export const LIQUID_COLORS = [
+  "red",
+  "orange",
+  "yellow",
+  "green",
+  "mint",
+  "teal",
+  "cyan",
+  "blue",
+  "indigo",
+  "purple",
+  "pink",
+  "brown",
+  "gray",
+] as const
+
+/**
+ * A single value from the restricted system-colour {@link LIQUID_COLORS}
+ * vocabulary — the accent a control draws from.
+ */
+export type LiquidColor = (typeof LIQUID_COLORS)[number]
+
+/**
+ * The identity + composition base shared by **every** `@liquidify/react`
+ * component, control or presentational surface alike.
+ *
+ * It carries only the truly universal axes: the overridable glass-surface
+ * `className`, the rendered-element `ref`, and Slot composition (`asChild`). It
+ * deliberately omits `material`, `perf`, `size`, AND `tint`: those belong to the
+ * more specific bases below, so a control can never expose a glass-material knob
+ * — nor inherit a `tint` axis it does not want — simply by extending the common
+ * base.
+ *
+ * @see {@link ControlProps} — interactive controls, tint-free (no material / no size)
+ * @see {@link TintableControlProps} — controls that adopt the system accent (`tint`)
+ * @see {@link SizedControlProps} — controls with a size axis
+ * @see {@link PresentationalProps} — surfaces that set material (and may be tinted)
+ */
+export interface LiquidBaseProps {
   /**
    * Optional additional CSS class merged into the glass surface class. The
    * supported per-instance customisation seam: override any `--lq-*` custom
@@ -79,7 +125,7 @@ export interface LiquidComponentProps {
 
   /**
    * Forwarded ref to the rendered element — the component's native root, or the
-   * merged child element when {@link LiquidComponentProps.asChild} is set.
+   * merged child element when {@link LiquidBaseProps.asChild} is set.
    */
   readonly ref?: Ref<HTMLElement>
 
@@ -93,7 +139,52 @@ export interface LiquidComponentProps {
    * @defaultValue `false`
    */
   readonly asChild?: boolean
+}
 
+/**
+ * The base for an **interactive control** (Toggle, Slider, Segmented, …).
+ *
+ * A control extends this (or {@link SizedControlProps}) and adds its own
+ * behavioural props (`checked`, `onClick`, `value`, …). A control may NOT set
+ * the glass `material` or `perf`: its surface material is a fixed engine detail
+ * the component owns, not a consumer knob — only {@link PresentationalProps}
+ * surfaces expose `material`. This base is **tint-free**: a control that adopts
+ * the system accent extends {@link TintableControlProps} instead, so a neutral
+ * control (e.g. Segmented's indicator) is tint-free by construction rather than
+ * via `Omit<…, "tint">`. A control without a size axis extends this directly;
+ * one with a size axis extends {@link SizedControlProps}.
+ */
+export interface ControlProps extends LiquidBaseProps {}
+
+/**
+ * The base for an interactive control that **adopts the system accent** via
+ * `tint` (Toggle, Slider, Button) — the web analogue of SwiftUI's `.tint(_:)`.
+ *
+ * `tint` lives here, NOT on {@link LiquidBaseProps}, so it is opt-in: a control
+ * that is never tinted extends {@link ControlProps} / {@link SizedControlProps}
+ * and simply does not carry the axis (no `Omit` needed). A tintable+sized
+ * control (Button) extends both `SizedControlProps` and this.
+ */
+export interface TintableControlProps extends ControlProps {
+  /**
+   * System-accent of the control — drawn from the RESTRICTED {@link LIQUID_COLORS}
+   * palette (the thirteen Apple system colours). **Orthogonal to a component's
+   * `variant`**: it recolours the accent the surface draws from (focus ring,
+   * tinted fill, selection) without changing its variant. Resolved via
+   * `data-tint` attribute selectors in CSS (tokens-only, ADR-0003).
+   */
+  readonly tint?: LiquidColor
+}
+
+/**
+ * The base for an interactive control that additionally exposes a **size axis**
+ * (Button, Segmented).
+ *
+ * Identical to {@link ControlProps} but adds the canonical {@link Size} scale.
+ * Like every control it still may NOT set `material` / `perf` — sizing is a
+ * geometry axis, not a glass-material knob.
+ */
+export interface SizedControlProps extends ControlProps {
   /**
    * Size of the control, drawn from the canonical {@link Size} scale
    * (`mini · small · regular · large · xlarge`, ADR-0018). Resolved to geometry
@@ -101,22 +192,26 @@ export interface LiquidComponentProps {
    * subset it implements; `regular` is the default.
    */
   readonly size?: Size
+}
 
-  /**
-   * System-accent of the control — the web analogue of SwiftUI's `.tint(_:)`,
-   * drawn from {@link LIQUID_TINTS}. **Orthogonal to a component's `variant`**:
-   * it recolours the accent the control draws from (focus ring, tinted fill,
-   * selection) without changing its variant. Resolved via `data-tint` attribute
-   * selectors in CSS (tokens-only, ADR-0003).
-   *
-   * @defaultValue `"accent"` — the platform system accent (`--lq-color-accent`)
-   */
-  readonly tint?: LiquidTint
-
+/**
+ * The base for a **presentational surface** (a card / panel / container whose
+ * job is to *be* glass, not to be interacted with).
+ *
+ * This is the ONLY base permitted to set the glass `material` / `perf`: a
+ * presentational surface is the thing whose material a consumer legitimately
+ * chooses (`frosted · regular · clear`), whereas a control's material is fixed
+ * by the component. The engine resolves the chain
+ * `prop ?? <Material default> ?? "regular"`, so a bare surface inherits the
+ * enclosing provider default.
+ *
+ * @see {@link ControlProps} — interactive controls never expose `material`
+ */
+export interface PresentationalProps extends LiquidBaseProps {
   /**
    * Material of the glass surface — `frosted · regular · clear` (§06).
    * Forwarded to the engine, which resolves the chain
-   * `prop ?? <Material default> ?? "regular"`, so a bare control inherits the
+   * `prop ?? <Material default> ?? "regular"`, so a bare surface inherits the
    * enclosing provider default.
    *
    * @defaultValue enclosing `<Material default>`, else `"regular"`
@@ -131,4 +226,12 @@ export interface LiquidComponentProps {
    * @defaultValue derived from `<Backdrop type>`, else `"low"`
    */
   readonly perf?: GlassPerf
+
+  /**
+   * Optional system-accent of the surface — the RESTRICTED {@link LIQUID_COLORS}
+   * palette. Unlike a control, a presentational surface (e.g. `<Icon>`) may be
+   * tinted directly; `tint` rides here, not on {@link LiquidBaseProps}, so the
+   * axis stays opt-in. Resolved via `data-tint` selectors in CSS (ADR-0003).
+   */
+  readonly tint?: LiquidColor
 }
