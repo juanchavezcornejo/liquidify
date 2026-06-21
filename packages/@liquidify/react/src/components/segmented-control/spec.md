@@ -31,8 +31,10 @@ is always neutral glass per HIG.
 
 DOM root is a `<div role="radiogroup">` with a required accessible name
 (`aria-label` / `aria-labelledby`; it renders no group text of its own). The
-root *is* the track and the `useGlass` surface (`material="clear"`, so the glass
-pill reads through). It carries `data-state` (idle / dragging), `data-disabled`,
+root *is* the track and the `useGlass` surface — it follows the ambient
+`<Material>` (material) and `<Backdrop>` (perf) like Button, exposing no
+`material` / `perf` prop. Only the indicator pill is fixed to `material="clear"`.
+It carries `data-state` (idle / dragging), `data-disabled`,
 `data-size`, `data-count`, and `data-distribution` (`"fill"` — the default — fills the
 container; `"fit"` hugs the content). There is **no `data-tint`** —
 SegmentedControl has no tint axis. The track is a CSS grid of equal-width columns
@@ -93,9 +95,10 @@ SegmentedControl has two variants on one axis — segment **content**:
 | `icon`    | `label` is an icon node      | Icon-only segments; same geometry.   |
 
 Both are equal-width and share every other axis; content is the only
-difference. The shared `material` axis is **not** exposed — a control fixes its
-own material (ADR-0016), and the indicator pill is fixed to `material="clear"`
-so its glass reads through the coat. There is **no `tint` axis** (owner change):
+difference. The shared `material` axis is **not** exposed as a prop (ADR-0016) —
+the track follows the ambient `<Material>` / `<Backdrop>` like Button, while the
+indicator pill is fixed to `material="clear"` so its glass reads through the
+coat. There is **no `tint` axis** (owner change):
 the indicator is always neutral glass, so there is no accent to recolour and no
 tint variant. There are **no** hairline dividers (out of scope) and no
 multi-select.
@@ -240,14 +243,11 @@ tokenised). Resolution is via `data-*` attribute selectors in the component CSS,
 not inline `style` (only the engine's lens custom-prop carve-out via
 `GlassPrimitive` is allowed inline).
 
-- **Track background (dark, more translucent):** a dark neutral fill carried at a
-  reduced alpha so the backdrop shows through — `color-mix(in srgb,
-  light-dark(var(--lq-color-system-gray-5-default-light),
-  var(--lq-color-system-gray-4-default-dark)) <track-alpha>%, transparent)` with
-  `--lq-segmented-control-track-alpha` tuned **lower** than the previous near-opaque fill
-  (the owner change: the track is a translucent container, not a solid grey).
-  Radius `--lq-radius-pill`. The intent is explicit: the dark track must read as
-  see-through glass, not a slab.
+- **Track background (the Button `bordered` recipe):** `background-color:
+  var(--lq-glass-fill-0)` — a transparent fill over the ambient glass material, so
+  the visible capsule is the engine's refraction + specular rim (no painted grey
+  rail). The track follows the enclosing `<Material>` / `<Backdrop>` like Button,
+  exposing no `material` / `perf` prop. Radius `--lq-radius-pill`.
 - **Selected indicator (lighter translucent grey glass pill):** `GlassPrimitive
   material="clear"`; the rest coat is a **translucent** lighter grey (NOT opaque)
   = `color-mix(in srgb, light-dark(var(--lq-color-bg-primary),

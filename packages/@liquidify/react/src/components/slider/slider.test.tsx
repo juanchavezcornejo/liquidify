@@ -208,12 +208,12 @@ describe("Slider — variants", () => {
     expect(screen.getByRole("slider", NAME)).toHaveAttribute("data-variant", "stepped")
   })
 
-  it("variant='bounds' sets data-variant='bounds' and renders minIcon + maxIcon", () => {
+  it("variant='bounds' sets data-variant='bounds' and renders minLabel + maxLabel", () => {
     const { container } = render(
       labelled({
         variant: "bounds",
-        minIcon: <Icon name="volume" />,
-        maxIcon: <Icon name="volume-high" />,
+        minLabel: <Icon name="volume" />,
+        maxLabel: <Icon name="volume-high" />,
       }),
     )
     const slider = screen.getByRole("slider", NAME)
@@ -230,7 +230,7 @@ describe("Slider — variants", () => {
   })
 
   it("plain/stepped render no bound flanks even if icons are passed", () => {
-    const { container } = render(labelled({ variant: "plain", minIcon: <Icon name="volume" /> }))
+    const { container } = render(labelled({ variant: "plain", minLabel: <Icon name="volume" /> }))
     expect(container.querySelector(".lq-slider-bound")).not.toBeInTheDocument()
   })
 })

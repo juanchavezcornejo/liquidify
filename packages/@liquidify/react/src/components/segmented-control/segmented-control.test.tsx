@@ -31,7 +31,19 @@ import { cleanup, createEvent, fireEvent, render, screen } from "@testing-librar
 import userEvent from "@testing-library/user-event"
 import { createRef } from "react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
-import { SegmentedControl, type SegmentedControlItem } from "./segmented-control"
+import { SegmentedControl } from "./segmented-control"
+
+// The reactified surface is a compound component: segments are
+// `<SegmentedControl.Item value>label</SegmentedControl.Item>` children, not an
+// `items` array prop. Tests describe their fixtures as plain rows and map them
+// to Item children via `segs()` (mirrors segmented-control.stories.tsx).
+type Segment = { value: string; label: string; disabled?: boolean }
+const segs = (rows: readonly Segment[]) =>
+  rows.map((row) => (
+    <SegmentedControl.Item key={row.value} value={row.value} disabled={row.disabled}>
+      {row.label}
+    </SegmentedControl.Item>
+  ))
 
 // jsdom's PointerEvent constructor drops `clientX` from the init dict, so
 // fireEvent.pointer*(el, { clientX }) leaves the synthetic event's coordinate
@@ -84,14 +96,18 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-const ITEMS: SegmentedControlItem[] = [
+const ITEMS: readonly Segment[] = [
   { value: "day", label: "Day" },
   { value: "week", label: "Week" },
   { value: "month", label: "Month" },
 ]
 
 const NAME = { name: "View" }
-const labelled = (extra?: Record<string, unknown>) => <SegmentedControl aria-label="View" items={ITEMS} {...extra} />
+const labelled = (extra?: Record<string, unknown>) => (
+  <SegmentedControl aria-label="View" {...extra}>
+    {segs(ITEMS)}
+  </SegmentedControl>
+)
 
 const radios = () => screen.getAllByRole("radio")
 
@@ -114,7 +130,7 @@ describe("SegmentedControl — ARIA radiogroup contract", () => {
     render(
       <>
         <span id="lbl">Period</span>
-        <SegmentedControl aria-labelledby="lbl" items={ITEMS} />
+        <SegmentedControl aria-labelledby="lbl">{segs(ITEMS)}</SegmentedControl>
       </>,
     )
     expect(screen.getByRole("radiogroup", { name: "Period" })).toBeInTheDocument()
@@ -280,7 +296,11 @@ describe("SegmentedControl — uncontrolled", () => {
 describe("SegmentedControl — controlled", () => {
   it("ignores internal state: a tap fires onChange but aria-checked stays put", () => {
     const onChange = vi.fn()
-    render(<SegmentedControl aria-label="View" items={ITEMS} value="day" onChange={onChange} />)
+    render(
+      <SegmentedControl aria-label="View" value="day" onChange={onChange}>
+        {segs(ITEMS)}
+      </SegmentedControl>,
+    )
     fireEvent.click(screen.getByRole("radio", { name: "Month" }))
     expect(onChange).toHaveBeenCalledWith("month")
     // Controlled: the value does not move until the parent passes a new prop.
@@ -289,9 +309,17 @@ describe("SegmentedControl — controlled", () => {
   })
 
   it("reflects a parent-driven value change", () => {
-    const { rerender } = render(<SegmentedControl aria-label="View" items={ITEMS} value="day" />)
+    const { rerender } = render(
+      <SegmentedControl aria-label="View" value="day">
+        {segs(ITEMS)}
+      </SegmentedControl>,
+    )
     expect(screen.getByRole("radio", { name: "Day" })).toHaveAttribute("aria-checked", "true")
-    rerender(<SegmentedControl aria-label="View" items={ITEMS} value="week" />)
+    rerender(
+      <SegmentedControl aria-label="View" value="week">
+        {segs(ITEMS)}
+      </SegmentedControl>,
+    )
     expect(screen.getByRole("radio", { name: "Week" })).toHaveAttribute("aria-checked", "true")
   })
 })
@@ -371,20 +399,24 @@ describe("SegmentedControl — keyboard", () => {
 // 9. Disabled-segment skipping
 // ---------------------------------------------------------------------------
 describe("SegmentedControl — disabled segment", () => {
-  const WITH_DISABLED: SegmentedControlItem[] = [
+  const WITH_DISABLED: readonly Segment[] = [
     { value: "a", label: "A" },
     { value: "b", label: "B", disabled: true },
     { value: "c", label: "C" },
   ]
 
   it("marks a disabled segment aria-disabled", () => {
-    render(<SegmentedControl aria-label="ABC" items={WITH_DISABLED} />)
+    render(<SegmentedControl aria-label="ABC">{segs(WITH_DISABLED)}</SegmentedControl>)
     expect(screen.getByRole("radio", { name: "B" })).toHaveAttribute("aria-disabled", "true")
   })
 
   it("a tap on a disabled segment is ignored", () => {
     const onChange = vi.fn()
-    render(<SegmentedControl aria-label="ABC" items={WITH_DISABLED} onChange={onChange} />)
+    render(
+      <SegmentedControl aria-label="ABC" onChange={onChange}>
+        {segs(WITH_DISABLED)}
+      </SegmentedControl>,
+    )
     fireEvent.click(screen.getByRole("radio", { name: "B" }))
     expect(onChange).not.toHaveBeenCalled()
   })
@@ -392,7 +424,11 @@ describe("SegmentedControl — disabled segment", () => {
   it("keyboard navigation skips a disabled segment", async () => {
     const user = userEvent.setup()
     const onChange = vi.fn()
-    render(<SegmentedControl aria-label="ABC" items={WITH_DISABLED} onChange={onChange} />)
+    render(
+      <SegmentedControl aria-label="ABC" onChange={onChange}>
+        {segs(WITH_DISABLED)}
+      </SegmentedControl>,
+    )
     screen.getByRole("radio", { name: "A" }).focus()
     await user.keyboard("{ArrowRight}") // A → (skip B) → C
     expect(onChange).toHaveBeenCalledWith("c")
@@ -402,11 +438,15 @@ describe("SegmentedControl — disabled segment", () => {
   it("clamps when only a disabled segment lies ahead", async () => {
     const user = userEvent.setup()
     const onChange = vi.fn()
-    const items: SegmentedControlItem[] = [
+    const items: readonly Segment[] = [
       { value: "a", label: "A" },
       { value: "b", label: "B", disabled: true },
     ]
-    render(<SegmentedControl aria-label="AB" items={items} onChange={onChange} />)
+    render(
+      <SegmentedControl aria-label="AB" onChange={onChange}>
+        {segs(items)}
+      </SegmentedControl>,
+    )
     screen.getByRole("radio", { name: "A" }).focus()
     await user.keyboard("{ArrowRight}") // nothing selectable ahead → no-op
     expect(onChange).not.toHaveBeenCalled()
@@ -525,11 +565,11 @@ describe("SegmentedControl — glass surface + className", () => {
     expect(classes).toContain("custom-x")
   })
 
-  it("stamps data-glass-material (clear) and data-glass-perf on the track", () => {
+  it("stamps the default track glass surface (material=regular, perf=low) outside any provider", () => {
     render(labelled())
     const group = screen.getByRole("radiogroup", NAME)
-    expect(group).toHaveAttribute("data-glass-material", "clear")
-    expect(group).toHaveAttribute("data-glass-perf", "high")
+    expect(group).toHaveAttribute("data-glass-material", "regular")
+    expect(group).toHaveAttribute("data-glass-perf", "low")
   })
 
   it("renders a glass indicator pill (GlassPrimitive) carrying the lq-segmented-control-indicator class", () => {
@@ -539,25 +579,24 @@ describe("SegmentedControl — glass surface + className", () => {
     expect(pill).toHaveClass("lq-glass")
   })
 
-  it("fixes data-glass-perf to high under a Backdrop budget (perf is not a prop)", () => {
-    // SegmentedControl exposes no `perf` (it dropped tint and never had material/perf):
-    // the track perf is the fixed engine detail "high", so the Backdrop budget
-    // does not lower it.
+  it("the track perf follows the ambient Backdrop budget (like Button; not a prop)", () => {
+    // SegmentedControl exposes no `perf` prop: the track is a plain useGlass
+    // surface, so its perf derives from the enclosing <Backdrop> just like Button.
     render(
-      <Backdrop type="low">
-        <SegmentedControl aria-label="View" items={ITEMS} />
+      <Backdrop type="high">
+        <SegmentedControl aria-label="View">{segs(ITEMS)}</SegmentedControl>
       </Backdrop>,
     )
     expect(screen.getByRole("radiogroup", NAME)).toHaveAttribute("data-glass-perf", "high")
   })
 
-  it("ignores the Material default (the track is fixed to clear)", () => {
+  it("the track material follows the ambient Material default (like Button; not a prop)", () => {
     render(
       <Material default="frosted">
-        <SegmentedControl aria-label="View" items={ITEMS} />
+        <SegmentedControl aria-label="View">{segs(ITEMS)}</SegmentedControl>
       </Material>,
     )
-    expect(screen.getByRole("radiogroup", NAME)).toHaveAttribute("data-glass-material", "clear")
+    expect(screen.getByRole("radiogroup", NAME)).toHaveAttribute("data-glass-material", "frosted")
   })
 })
 
@@ -567,7 +606,11 @@ describe("SegmentedControl — glass surface + className", () => {
 describe("SegmentedControl — ref", () => {
   it("forwards a ref to the rendered <div>", () => {
     const ref = createRef<HTMLDivElement>()
-    render(<SegmentedControl aria-label="View" items={ITEMS} ref={ref} />)
+    render(
+      <SegmentedControl aria-label="View" ref={ref}>
+        {segs(ITEMS)}
+      </SegmentedControl>,
+    )
     expect(ref.current).toBeInstanceOf(HTMLDivElement)
     expect(ref.current).toHaveAttribute("role", "radiogroup")
   })
@@ -577,32 +620,33 @@ describe("SegmentedControl — ref", () => {
     render(
       <SegmentedControl
         aria-label="View"
-        items={ITEMS}
         ref={(n) => {
           node = n
         }}
-      />,
+      >
+        {segs(ITEMS)}
+      </SegmentedControl>,
     )
     expect(node).toBeInstanceOf(HTMLDivElement)
   })
 })
 
 // ---------------------------------------------------------------------------
-// 14. display prop — fill-width (block) vs hug-content (inline-block) (§8a)
+// 14. distribution prop — fill-width (fill) vs hug-content (fit) (§8a)
 // ---------------------------------------------------------------------------
-describe("SegmentedControl — display prop", () => {
-  it('default: data-display="block" (fill-width mode)', () => {
+describe("SegmentedControl — distribution prop", () => {
+  it('default: data-distribution="fill" (fill-width mode)', () => {
     render(labelled())
-    expect(screen.getByRole("radiogroup", NAME)).toHaveAttribute("data-display", "block")
+    expect(screen.getByRole("radiogroup", NAME)).toHaveAttribute("data-distribution", "fill")
   })
 
-  it('display="inline-block": hug-content mode', () => {
-    render(labelled({ display: "inline-block" }))
-    expect(screen.getByRole("radiogroup", NAME)).toHaveAttribute("data-display", "inline-block")
+  it('distribution="fit": hug-content mode', () => {
+    render(labelled({ distribution: "fit" }))
+    expect(screen.getByRole("radiogroup", NAME)).toHaveAttribute("data-distribution", "fit")
   })
 
-  it('display="block": fill-width mode', () => {
-    render(labelled({ display: "block" }))
-    expect(screen.getByRole("radiogroup", NAME)).toHaveAttribute("data-display", "block")
+  it('distribution="fill": fill-width mode', () => {
+    render(labelled({ distribution: "fill" }))
+    expect(screen.getByRole("radiogroup", NAME)).toHaveAttribute("data-distribution", "fill")
   })
 })

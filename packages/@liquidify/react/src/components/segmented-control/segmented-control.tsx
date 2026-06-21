@@ -7,9 +7,9 @@
  * The web analogue of SwiftUI `Picker(…).pickerStyle(.segmented)` /
  * `UISegmentedControl`, rendering Apple's Liquid Glass material via the CSS/SVG
  * glass engine (ADR-0009). The DOM root is a `<div role="radiogroup">` that *is*
- * the track and the `useGlass` surface — the default `regular` glass material,
- * the same recipe as the Button `bordered` variant (a transparent fill over the
- * engine's frosted refraction + specular rim). Inside it sits the shared
+ * the track and the `useGlass` surface — which follows the ambient `<Material>`
+ * (material) and `<Backdrop>` (perf) like Button, with no `material` / `perf`
+ * knob. Inside it sits the shared
  * {@link Thumb} indicator pill (a `material="clear"` GlassPrimitive wrapping a
  * white "coat" whose opacity is `calc(1 - --lq-lens-progress)`) and one
  * `role="radio"` segment per item.
@@ -142,7 +142,8 @@ SegmentedControlItem.displayName = "SegmentedControl.Item"
  * base, not {@link TintableControlProps} — no `Omit` needed). The indicator is
  * always neutral glass per HIG, so there is no accent to recolour and the focus
  * ring is always the system accent. As a control it also exposes no `material` /
- * `perf` (the track material is the fixed engine detail `clear`). SegmentedControl adds
+ * `perf` prop — the track follows the ambient `<Material>` / `<Backdrop>` like
+ * Button; only the indicator pill is fixed to `clear`/`high`. SegmentedControl adds
  * the value-bearing string controlled triad (ADR-0015), the `items` model, and
  * whole-control `disabled`.
  *
@@ -356,12 +357,11 @@ const SegmentedControlRoot = ({
   // Bound to the pill — it is the only moving element.
   const lens = useLiquidLens(pillRef, { shape: "pill", ...LENS_PRESETS.segmented })
 
-  // The track is the glass surface — the default `regular` glass material, the
-  // same recipe as the Button `bordered` variant: a frosted capsule with the
-  // engine's specular rim and a transparent fill (no grey rail). `material` /
-  // `perf` are fixed engine details the component owns — neither is a public prop
-  // (SegmentedControl exposes no `material` / `perf`, like Toggle). The moving
-  // indicator keeps its own clear/high glass via <Thumb>.
+  // The track is the glass surface — like Button, it follows the ambient
+  // `<Material default>` (material) and `<Backdrop type>` (perf) via `useGlass`;
+  // SegmentedControl exposes no `material` / `perf` prop (the surface is the
+  // component's own engine detail, not a consumer knob). The moving indicator
+  // keeps its own fixed clear/high glass via <Thumb>.
   const {
     props: { className: glassClassName, ...glassAttrs },
   } = useGlass({ className })
@@ -503,9 +503,15 @@ const SegmentedControlRoot = ({
         if (items[idx]?.disabled) return // pressing a disabled segment: ignore
         window.clearTimeout(keyGlide.current.timer) // cancel any pending deflate
         keyGlide.current.bursting = true
-        e.currentTarget.setPointerCapture(e.pointerId)
         pointerActive.current = true
-        drag.current = { active: true, moved: false, startX: e.clientX, x: idx * segWidth() }
+        // iOS semantics (spec §Interaction): a drag begins only when the press
+        // lands on the ACTIVE pill — a press on a non-active segment is a
+        // tap-select, not a drag. So capture the pointer and arm the gesture
+        // only for the active pill; a non-active press just tap-selects below.
+        if (idx === selectedIndex) {
+          e.currentTarget.setPointerCapture(e.pointerId)
+          drag.current = { active: true, moved: false, startX: e.clientX, x: idx * segWidth() }
+        }
         lens?.grab() // bloom on press
         select(idx) // soft-glide to the pressed segment
       }}
@@ -520,16 +526,21 @@ const SegmentedControlRoot = ({
       }}
       onPointerUp={() => {
         const d = drag.current
-        if (!d.active) return
-        d.active = false
-        setDragging(false)
-        if (d.moved) {
-          select(Math.round(d.x / segWidth())) // soft snap to the segment centre
-          keyGlide.current.bursting = false
-          lens?.release() // finger lifted → deflate now
+        if (!d.active && !pointerActive.current) return // stray up with no press
+        if (d.active) {
+          d.active = false
+          setDragging(false)
+          if (d.moved) {
+            select(Math.round(d.x / segWidth())) // soft snap to the segment centre
+            keyGlide.current.bursting = false
+            lens?.release() // finger lifted → deflate now
+          } else {
+            select(indexAtX(d.startX)) // tap on the active pill: settle on it
+            scheduleDeflate() // bloom brackets the glide, then a gentle settle
+          }
         } else {
-          select(indexAtX(d.startX)) // tap: settle on the pressed segment
-          scheduleDeflate() // bloom brackets the glide, then a gentle settle
+          // Tap on a non-active segment: no drag was armed; deflate the press bloom.
+          scheduleDeflate()
         }
         // Let the trailing native `change` (the click) see pointerActive=true so it
         // is ignored, then clear the flag on the next macrotask.

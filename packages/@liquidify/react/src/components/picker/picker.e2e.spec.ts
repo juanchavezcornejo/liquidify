@@ -29,7 +29,7 @@ const VIEWPORTS = [
 test.describe("Picker", () => {
   test("menu trigger opens and closes the listbox", async ({ page }) => {
     await page.goto(STORY)
-    const trigger = page.getByRole("button", { name: "Color" }).first()
+    const trigger = page.getByRole("button", { name: "Choice" }).first()
     await expect(trigger).toHaveAttribute("aria-expanded", "false")
     await trigger.click()
     await expect(trigger).toHaveAttribute("aria-expanded", "true")
@@ -41,16 +41,16 @@ test.describe("Picker", () => {
 
   test("menu: selecting an option closes the popover", async ({ page }) => {
     await page.goto(STORY)
-    const trigger = page.getByRole("button", { name: "Color" }).first()
+    const trigger = page.getByRole("button", { name: "Choice" }).first()
     await trigger.click()
-    await page.getByRole("option", { name: "Green" }).first().click()
+    await page.getByRole("option", { name: "Three" }).first().click()
     await expect(trigger).toHaveAttribute("aria-expanded", "false")
-    await expect(trigger).toHaveAttribute("data-value", "green")
+    await expect(trigger).toHaveAttribute("data-value", "three")
   })
 
   test("axe: no blocking accessibility violations (HIG-warn policy)", async ({ page }) => {
     await page.goto(STORY)
-    const blocking = await runAxeWithHigPolicy(page, "picker")
+    const blocking = await runAxeWithHigPolicy(page, ".lq-picker")
     expect(blocking).toEqual([])
   })
 
@@ -59,7 +59,7 @@ test.describe("Picker", () => {
       await page.emulateMedia({ reducedMotion: "reduce" })
       await page.setViewportSize({ width: vp.width, height: vp.height })
       await page.goto(STORY)
-      await page.getByRole("button", { name: "Color" }).first().waitFor()
+      await page.getByRole("button", { name: "Choice" }).first().waitFor()
       await expect(page).toHaveScreenshot(`picker-default-${vp.name}.png`, {
         maxDiffPixelRatio: 0.005,
       })

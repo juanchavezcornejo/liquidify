@@ -17,13 +17,11 @@ describe("@liquidify/react barrel", () => {
     // (an object carrying `$$typeof`/`render`), so assert it merely resolves.
     expect(typeof api.Button).toBe("function")
     expect(typeof api.Icon).toBe("function")
-    expect(typeof api.Menu).toBe("function")
     expect(typeof api.Picker).toBe("function")
-    expect(typeof api.PopUpButton).toBe("function")
-    expect(typeof api.Popover).toBe("function")
     expect(typeof api.ProgressIndicator).toBe("function")
     expect(typeof api.SegmentedControl).toBe("function")
     expect(typeof api.Slider).toBe("function")
+    expect(typeof api.TextField).toBe("function")
     expect(typeof api.Toggle).toBe("function")
     expect(api.Slot).toBeDefined()
     expect(Array.isArray(api.LIQUID_COLORS)).toBe(true)
@@ -37,15 +35,13 @@ describe("@liquidify/react barrel", () => {
       "Icon",
       "LIQUID_COLORS",
       "LIQUID_TINTS",
-      "Menu",
       "Picker",
-      "PopUpButton",
-      "Popover",
       "ProgressIndicator",
       "SIZE_SCALE",
       "SegmentedControl",
       "Slider",
       "Slot",
+      "TextField",
       "Toggle",
     ])
   })

@@ -67,7 +67,7 @@ test.describe("ProgressIndicator", () => {
 
   test("axe: no blocking accessibility violations (HIG-warn policy)", async ({ page }) => {
     await page.goto(STORY)
-    const blocking = await runAxeWithHigPolicy(page, "progress-indicator")
+    const blocking = await runAxeWithHigPolicy(page, ".lq-progress")
     expect(blocking).toEqual([])
   })
 

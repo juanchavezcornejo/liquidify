@@ -37,6 +37,11 @@ const HIG_WARN_ONLY_RULES: ReadonlySet<string> = new Set(["color-contrast", "col
  * via `console.warn` but never returned.
  */
 export async function runAxeWithHigPolicy(page: Page, selector: string): Promise<Result[]> {
+  // The Storybook story renders into #storybook-root a tick AFTER `load` (the
+  // preview channel mounts the component asynchronously), so a scan fired
+  // straight after page.goto races the mount and axe throws "No elements found
+  // for include in page Context". Wait for the scan root to attach first.
+  await page.locator(selector).first().waitFor({ state: "attached" })
   const results = await new AxeBuilder({ page }).include(selector).analyze()
   const blocking: Result[] = []
   for (const v of results.violations) {

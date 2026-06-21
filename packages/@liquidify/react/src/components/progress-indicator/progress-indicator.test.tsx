@@ -204,12 +204,16 @@ describe("ProgressIndicator — size", () => {
 // ---------------------------------------------------------------------------
 describe("ProgressIndicator — label slot", () => {
   it("renders the label as a visible element", () => {
-    render(<ProgressIndicator aria-label="Loading" label="Loading…" />)
+    render(<ProgressIndicator aria-label="Loading">Loading…</ProgressIndicator>)
     expect(screen.getByText("Loading…")).toBeInTheDocument()
   })
 
   it("renders a ReactNode label", () => {
-    render(<ProgressIndicator aria-label="Loading" label={<strong>Custom label</strong>} />)
+    render(
+      <ProgressIndicator aria-label="Loading">
+        <strong>Custom label</strong>
+      </ProgressIndicator>,
+    )
     expect(screen.getByText("Custom label")).toBeInTheDocument()
   })
 

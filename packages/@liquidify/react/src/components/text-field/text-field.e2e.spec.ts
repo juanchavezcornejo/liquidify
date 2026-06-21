@@ -28,7 +28,7 @@ const VIEWPORTS = [
 test.describe("TextField", () => {
   test("the rounded field is focusable and accepts keyboard input", async ({ page }) => {
     await page.goto(STORY)
-    const field = page.getByRole("textbox", { name: "Rounded" })
+    const field = page.getByRole("textbox", { name: "Rounded", exact: true })
     await field.click()
     await field.type("Hello")
     await expect(field).toHaveValue("Hello")
@@ -54,7 +54,7 @@ test.describe("TextField", () => {
 
   test("axe: no blocking accessibility violations (HIG-warn policy)", async ({ page }) => {
     await page.goto(STORY)
-    const blocking = await runAxeWithHigPolicy(page, "text-field")
+    const blocking = await runAxeWithHigPolicy(page, ".lq-text-field")
     expect(blocking).toEqual([])
   })
 
@@ -67,7 +67,7 @@ test.describe("TextField", () => {
       await page.setViewportSize({ width: vp.width, height: vp.height })
       await page.goto(STORY)
       // Gate on the page having rendered before the full-viewport capture.
-      await page.getByRole("textbox", { name: "Rounded" }).waitFor()
+      await page.getByRole("textbox", { name: "Rounded", exact: true }).waitFor()
       await expect(page).toHaveScreenshot(`text-field-default-${vp.name}.png`, {
         maxDiffPixelRatio: 0.005,
         fullPage: true,

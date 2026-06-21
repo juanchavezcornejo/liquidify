@@ -3540,12 +3540,13 @@
   /* Drum shows five rows: the centred row plus two fading neighbours each side. */
   --lq-picker-wheel-h: calc(var(--lq-picker-wheel-pitch) * 5);
   /* Wheel selection pill: a rounded, lightly-filled capsule behind the centred
-     row (iOS UIPickerView). Light scheme = the systemGray-tinted bg-tertiary;
-     dark scheme = a subtle light wash (white at low alpha) so the pill reads as
-     a raised surface on a dark drum. Radius + side inset shape the capsule. */
+     row (iOS UIPickerView). Both schemes share the same 0.6 alpha so the pill
+     reads as the same translucent raised surface in light + dark: light = the
+     systemGray-tinted bg-tertiary at 60%, dark = a light wash (bg-primary) at
+     60%. Radius + side inset shape the capsule. */
   --lq-picker-wheel-band-fill: light-dark(
-    var(--lq-color-bg-tertiary),
-    color-mix(in srgb, var(--lq-color-bg-primary) 14%, transparent)
+    color-mix(in srgb, var(--lq-color-bg-tertiary) 60%, transparent),
+    color-mix(in srgb, var(--lq-color-bg-primary) 60%, transparent)
   );
   --lq-picker-wheel-band-radius: var(--lq-radius-pill);
   --lq-picker-wheel-band-inset: var(--lq-space-8);

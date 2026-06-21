@@ -98,13 +98,16 @@ test.describe("SegmentedControl", () => {
     await page.goto(STORY)
     const group = page.getByRole("radiogroup", { name: "3 segments" })
     const month = group.getByRole("radio", { name: "Month" })
-    await month.click()
+    // The radio <input> is visually hidden behind its <label>, which carries the
+    // glass styling and intercepts pointer events; a real tap lands on the label
+    // (the radiogroup's pointerdown handler resolves the segment under the x).
+    await group.getByText("Month", { exact: true }).click()
     await expect(month).toHaveAttribute("aria-checked", "true")
   })
 
   test("axe: no blocking accessibility violations (HIG-warn policy)", async ({ page }) => {
     await page.goto(STORY)
-    const blocking = await runAxeWithHigPolicy(page, "segmented-control")
+    const blocking = await runAxeWithHigPolicy(page, ".lq-segmented-control")
     expect(blocking).toEqual([])
   })
 

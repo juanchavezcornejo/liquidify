@@ -80,7 +80,7 @@ test.describe("Stepper", () => {
 
   test("axe: no blocking accessibility violations (HIG-warn policy)", async ({ page }) => {
     await page.goto(STORY)
-    const blocking = await runAxeWithHigPolicy(page, "stepper")
+    const blocking = await runAxeWithHigPolicy(page, ".lq-stepper")
     expect(blocking).toEqual([])
   })
 

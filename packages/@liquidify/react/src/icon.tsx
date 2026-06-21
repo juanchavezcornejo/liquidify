@@ -255,6 +255,27 @@ export interface IconProps extends PresentationalProps {
    * placeholder, so a consumer is never blocked on the set being complete.
    */
   readonly name: IconName | (string & {})
+
+  /**
+   * Accessible name for a meaningful (non-decorative) icon. When set, the icon
+   * is exposed to assistive tech as an `img` carrying this label instead of the
+   * default decorative `aria-hidden` — e.g. an icon-only control segment whose
+   * announced name is the glyph's meaning.
+   */
+  readonly "aria-label"?: string
+
+  /** Accessible name by reference, for a meaningful icon. */
+  readonly "aria-labelledby"?: string
+
+  /** ARIA role override. Defaults to `"img"` when labelled, otherwise unset. */
+  readonly role?: string
+
+  /**
+   * Decorative/announced override. Defaults to `true` (decorative, hidden from
+   * the a11y tree) unless an `aria-label`/`aria-labelledby` is supplied, in
+   * which case the icon is announced.
+   */
+  readonly "aria-hidden"?: boolean | "true" | "false"
 }
 
 /**
@@ -279,12 +300,27 @@ export interface IconProps extends PresentationalProps {
  * <Icon name="volume" tint="blue" />
  * ```
  */
-export const Icon = ({ name, tint, className, ref: forwardedRef }: IconProps): ReactElement => {
+export const Icon = ({
+  name,
+  tint,
+  className,
+  ref: forwardedRef,
+  role,
+  "aria-label": ariaLabel,
+  "aria-labelledby": ariaLabelledby,
+  "aria-hidden": ariaHidden,
+}: IconProps): ReactElement => {
   const glyph = (ICON_GLYPHS as Record<string, ReactNode>)[name] ?? PLACEHOLDER_GLYPH
+  // A labelled icon is meaningful: expose it as an `img` and let AT announce it.
+  // An unlabelled icon is decorative: hide it from the a11y tree (the default).
+  const labelled = ariaLabel !== undefined || ariaLabelledby !== undefined
   return (
     <svg
       ref={forwardedRef as Ref<SVGSVGElement>}
-      aria-hidden="true"
+      role={role ?? (labelled ? "img" : undefined)}
+      aria-label={ariaLabel}
+      aria-labelledby={ariaLabelledby}
+      aria-hidden={ariaHidden ?? (labelled ? undefined : true)}
       data-icon={name}
       data-tint={tint}
       viewBox="0 0 24 24"

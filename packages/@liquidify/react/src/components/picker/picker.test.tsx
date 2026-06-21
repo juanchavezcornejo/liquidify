@@ -246,37 +246,37 @@ describe("Picker — data-state", () => {
 })
 
 // ---------------------------------------------------------------------------
-// 6. data-style attribute on the root
+// 6. data-variant attribute on the root
 // ---------------------------------------------------------------------------
-describe("Picker — data-style", () => {
-  it("default style is 'menu' (data-variant='menu')", () => {
+describe("Picker — data-variant", () => {
+  it("default variant is 'menu' (data-variant='menu')", () => {
     render(<Picker aria-label={LABEL} items={ITEMS} />)
     expect(screen.getByTestId("picker-root")).toHaveAttribute("data-variant", "menu")
   })
 
-  it("style='inline' renders a listbox root (no trigger button)", () => {
-    render(<Picker aria-label={LABEL} items={ITEMS} style="inline" />)
+  it("variant='inline' renders a listbox root (no trigger button)", () => {
+    render(<Picker aria-label={LABEL} items={ITEMS} variant="inline" />)
     const root = screen.getByTestId("picker-root")
     expect(root).toHaveAttribute("data-variant", "inline")
     expect(root).toHaveAttribute("role", "listbox")
   })
 
-  it("style='palette' renders a radiogroup root", () => {
-    render(<Picker aria-label={LABEL} items={ITEMS} style="palette" />)
+  it("variant='palette' renders a radiogroup root", () => {
+    render(<Picker aria-label={LABEL} items={ITEMS} variant="palette" />)
     const root = screen.getByTestId("picker-root")
     expect(root).toHaveAttribute("data-variant", "palette")
     expect(root).toHaveAttribute("role", "radiogroup")
   })
 
-  it("style='wheel' renders a listbox root", () => {
-    render(<Picker aria-label={LABEL} items={ITEMS} style="wheel" />)
+  it("variant='wheel' renders a listbox root", () => {
+    render(<Picker aria-label={LABEL} items={ITEMS} variant="wheel" />)
     const root = screen.getByTestId("picker-root")
     expect(root).toHaveAttribute("data-variant", "wheel")
     expect(root).toHaveAttribute("role", "listbox")
   })
 
-  it("style='navigationLink' renders a trigger button", () => {
-    render(<Picker aria-label={LABEL} items={ITEMS} style="navigationLink" />)
+  it("variant='navigationLink' renders a trigger button", () => {
+    render(<Picker aria-label={LABEL} items={ITEMS} variant="navigationLink" />)
     const root = screen.getByTestId("picker-root")
     expect(root).toHaveAttribute("data-variant", "navigationLink")
     // The trigger is a button
@@ -291,7 +291,7 @@ describe("Picker inline — keyboard navigation", () => {
   it("ArrowDown moves selection to the next item", async () => {
     const user = userEvent.setup()
     const onChange = vi.fn()
-    render(<Picker aria-label={LABEL} items={ITEMS} style="inline" defaultValue="red" onChange={onChange} />)
+    render(<Picker aria-label={LABEL} items={ITEMS} variant="inline" defaultValue="red" onChange={onChange} />)
     const listbox = screen.getByRole("listbox", { name: LABEL })
     // Focus the selected option (roving tabindex)
     const redOpt = within(listbox).getByRole("option", { name: /red/i })
@@ -303,7 +303,7 @@ describe("Picker inline — keyboard navigation", () => {
   it("ArrowUp moves selection to the previous item", async () => {
     const user = userEvent.setup()
     const onChange = vi.fn()
-    render(<Picker aria-label={LABEL} items={ITEMS} style="inline" defaultValue="blue" onChange={onChange} />)
+    render(<Picker aria-label={LABEL} items={ITEMS} variant="inline" defaultValue="blue" onChange={onChange} />)
     const listbox = screen.getByRole("listbox", { name: LABEL })
     const blueOpt = within(listbox).getByRole("option", { name: /blue/i })
     blueOpt.focus()
@@ -314,7 +314,7 @@ describe("Picker inline — keyboard navigation", () => {
   it("Home moves to the first item", async () => {
     const user = userEvent.setup()
     const onChange = vi.fn()
-    render(<Picker aria-label={LABEL} items={ITEMS} style="inline" defaultValue="blue" onChange={onChange} />)
+    render(<Picker aria-label={LABEL} items={ITEMS} variant="inline" defaultValue="blue" onChange={onChange} />)
     const listbox = screen.getByRole("listbox", { name: LABEL })
     const blueOpt = within(listbox).getByRole("option", { name: /blue/i })
     blueOpt.focus()
@@ -325,7 +325,7 @@ describe("Picker inline — keyboard navigation", () => {
   it("End moves to the last item", async () => {
     const user = userEvent.setup()
     const onChange = vi.fn()
-    render(<Picker aria-label={LABEL} items={ITEMS} style="inline" defaultValue="red" onChange={onChange} />)
+    render(<Picker aria-label={LABEL} items={ITEMS} variant="inline" defaultValue="red" onChange={onChange} />)
     const listbox = screen.getByRole("listbox", { name: LABEL })
     const redOpt = within(listbox).getByRole("option", { name: /red/i })
     redOpt.focus()
@@ -335,7 +335,7 @@ describe("Picker inline — keyboard navigation", () => {
 
   it("inline: clicking an option selects it", () => {
     const onChange = vi.fn()
-    render(<Picker aria-label={LABEL} items={ITEMS} style="inline" defaultValue="red" onChange={onChange} />)
+    render(<Picker aria-label={LABEL} items={ITEMS} variant="inline" defaultValue="red" onChange={onChange} />)
     const listbox = screen.getByRole("listbox", { name: LABEL })
     fireEvent.click(within(listbox).getByRole("option", { name: /blue/i }))
     expect(onChange).toHaveBeenCalledWith("blue")
@@ -345,7 +345,7 @@ describe("Picker inline — keyboard navigation", () => {
     const user = userEvent.setup()
     const onChange = vi.fn()
     render(
-      <Picker aria-label={LABEL} items={ITEMS_WITH_DISABLED} style="inline" defaultValue="red" onChange={onChange} />,
+      <Picker aria-label={LABEL} items={ITEMS_WITH_DISABLED} variant="inline" defaultValue="red" onChange={onChange} />,
     )
     const listbox = screen.getByRole("listbox", { name: LABEL })
     within(listbox).getByRole("option", { name: /red/i }).focus()
@@ -355,7 +355,7 @@ describe("Picker inline — keyboard navigation", () => {
   })
 
   it("inline: selected option has aria-selected='true'; others 'false'", () => {
-    render(<Picker aria-label={LABEL} items={ITEMS} style="inline" defaultValue="green" />)
+    render(<Picker aria-label={LABEL} items={ITEMS} variant="inline" defaultValue="green" />)
     const listbox = screen.getByRole("listbox", { name: LABEL })
     expect(within(listbox).getByRole("option", { name: /green/i })).toHaveAttribute("aria-selected", "true")
     expect(within(listbox).getByRole("option", { name: /red/i })).toHaveAttribute("aria-selected", "false")
@@ -364,7 +364,7 @@ describe("Picker inline — keyboard navigation", () => {
   it("inline: Enter key on focused option selects it", async () => {
     const user = userEvent.setup()
     const onChange = vi.fn()
-    render(<Picker aria-label={LABEL} items={ITEMS} style="inline" defaultValue="red" onChange={onChange} />)
+    render(<Picker aria-label={LABEL} items={ITEMS} variant="inline" defaultValue="red" onChange={onChange} />)
     const listbox = screen.getByRole("listbox", { name: LABEL })
     const blueOpt = within(listbox).getByRole("option", { name: /blue/i })
     blueOpt.focus()
@@ -380,7 +380,7 @@ describe("Picker palette — keyboard navigation", () => {
   it("ArrowRight moves selection to the next item", async () => {
     const user = userEvent.setup()
     const onChange = vi.fn()
-    render(<Picker aria-label={LABEL} items={ITEMS} style="palette" defaultValue="red" onChange={onChange} />)
+    render(<Picker aria-label={LABEL} items={ITEMS} variant="palette" defaultValue="red" onChange={onChange} />)
     const group = screen.getByRole("radiogroup", { name: LABEL })
     within(group).getByRole("radio", { name: /red/i }).focus()
     await user.keyboard("{ArrowRight}")
@@ -390,7 +390,7 @@ describe("Picker palette — keyboard navigation", () => {
   it("ArrowLeft moves selection to the previous item", async () => {
     const user = userEvent.setup()
     const onChange = vi.fn()
-    render(<Picker aria-label={LABEL} items={ITEMS} style="palette" defaultValue="blue" onChange={onChange} />)
+    render(<Picker aria-label={LABEL} items={ITEMS} variant="palette" defaultValue="blue" onChange={onChange} />)
     const group = screen.getByRole("radiogroup", { name: LABEL })
     within(group).getByRole("radio", { name: /blue/i }).focus()
     await user.keyboard("{ArrowLeft}")
@@ -400,7 +400,7 @@ describe("Picker palette — keyboard navigation", () => {
   it("Home moves to the first item in palette", async () => {
     const user = userEvent.setup()
     const onChange = vi.fn()
-    render(<Picker aria-label={LABEL} items={ITEMS} style="palette" defaultValue="blue" onChange={onChange} />)
+    render(<Picker aria-label={LABEL} items={ITEMS} variant="palette" defaultValue="blue" onChange={onChange} />)
     const group = screen.getByRole("radiogroup", { name: LABEL })
     within(group).getByRole("radio", { name: /blue/i }).focus()
     await user.keyboard("{Home}")
@@ -410,7 +410,7 @@ describe("Picker palette — keyboard navigation", () => {
   it("End moves to the last item in palette", async () => {
     const user = userEvent.setup()
     const onChange = vi.fn()
-    render(<Picker aria-label={LABEL} items={ITEMS} style="palette" defaultValue="red" onChange={onChange} />)
+    render(<Picker aria-label={LABEL} items={ITEMS} variant="palette" defaultValue="red" onChange={onChange} />)
     const group = screen.getByRole("radiogroup", { name: LABEL })
     within(group).getByRole("radio", { name: /red/i }).focus()
     await user.keyboard("{End}")
@@ -420,7 +420,7 @@ describe("Picker palette — keyboard navigation", () => {
   it("unhandled key in palette is ignored", async () => {
     const user = userEvent.setup()
     const onChange = vi.fn()
-    render(<Picker aria-label={LABEL} items={ITEMS} style="palette" defaultValue="red" onChange={onChange} />)
+    render(<Picker aria-label={LABEL} items={ITEMS} variant="palette" defaultValue="red" onChange={onChange} />)
     const group = screen.getByRole("radiogroup", { name: LABEL })
     within(group).getByRole("radio", { name: /red/i }).focus()
     await user.keyboard("a")
@@ -429,14 +429,14 @@ describe("Picker palette — keyboard navigation", () => {
 
   it("palette: clicking an option selects it", () => {
     const onChange = vi.fn()
-    render(<Picker aria-label={LABEL} items={ITEMS} style="palette" defaultValue="red" onChange={onChange} />)
+    render(<Picker aria-label={LABEL} items={ITEMS} variant="palette" defaultValue="red" onChange={onChange} />)
     const group = screen.getByRole("radiogroup", { name: LABEL })
     fireEvent.click(within(group).getByRole("radio", { name: /blue/i }))
     expect(onChange).toHaveBeenCalledWith("blue")
   })
 
   it("palette: selected item has aria-checked='true'", () => {
-    render(<Picker aria-label={LABEL} items={ITEMS} style="palette" defaultValue="green" />)
+    render(<Picker aria-label={LABEL} items={ITEMS} variant="palette" defaultValue="green" />)
     const group = screen.getByRole("radiogroup", { name: LABEL })
     expect(within(group).getByRole("radio", { name: /green/i })).toHaveAttribute("aria-checked", "true")
     expect(within(group).getByRole("radio", { name: /red/i })).toHaveAttribute("aria-checked", "false")
@@ -473,7 +473,7 @@ describe("Picker — glass surface contract", () => {
   it("keeps Backdrop inheritance for enclosed glass primitives", () => {
     render(
       <Backdrop type="low">
-        <Picker aria-label={LABEL} items={ITEMS} style="inline" />
+        <Picker aria-label={LABEL} items={ITEMS} variant="inline" />
       </Backdrop>,
     )
     expect(screen.getByTestId("picker-root")).toBeInTheDocument()
@@ -531,7 +531,7 @@ describe("Picker — label prop", () => {
 // ---------------------------------------------------------------------------
 describe("Picker navigationLink — ARIA contract", () => {
   it("renders a button that opens a listbox popover", () => {
-    render(<Picker aria-label={LABEL} items={ITEMS} style="navigationLink" />)
+    render(<Picker aria-label={LABEL} items={ITEMS} variant="navigationLink" />)
     const trigger = screen.getByRole("button", { name: LABEL })
     expect(trigger).toHaveAttribute("aria-haspopup", "listbox")
     fireEvent.click(trigger)
@@ -539,7 +539,7 @@ describe("Picker navigationLink — ARIA contract", () => {
   })
 
   it("has data-variant='navigationLink'", () => {
-    render(<Picker aria-label={LABEL} items={ITEMS} style="navigationLink" />)
+    render(<Picker aria-label={LABEL} items={ITEMS} variant="navigationLink" />)
     expect(screen.getByTestId("picker-root")).toHaveAttribute("data-variant", "navigationLink")
   })
 })
@@ -549,7 +549,7 @@ describe("Picker navigationLink — ARIA contract", () => {
 // ---------------------------------------------------------------------------
 describe("Picker wheel — ARIA contract", () => {
   it("renders a listbox with options", () => {
-    render(<Picker aria-label={LABEL} items={ITEMS} style="wheel" />)
+    render(<Picker aria-label={LABEL} items={ITEMS} variant="wheel" />)
     const listbox = screen.getByRole("listbox", { name: LABEL })
     expect(listbox).toBeInTheDocument()
     const options = within(listbox).getAllByRole("option")
@@ -557,7 +557,7 @@ describe("Picker wheel — ARIA contract", () => {
   })
 
   it("selected option has aria-selected='true'", () => {
-    render(<Picker aria-label={LABEL} items={ITEMS} style="wheel" defaultValue="green" />)
+    render(<Picker aria-label={LABEL} items={ITEMS} variant="wheel" defaultValue="green" />)
     const listbox = screen.getByRole("listbox", { name: LABEL })
     expect(within(listbox).getByRole("option", { name: /green/i })).toHaveAttribute("aria-selected", "true")
   })
@@ -565,7 +565,7 @@ describe("Picker wheel — ARIA contract", () => {
   it("wheel: keyboard ArrowDown moves selection", async () => {
     const user = userEvent.setup()
     const onChange = vi.fn()
-    render(<Picker aria-label={LABEL} items={ITEMS} style="wheel" defaultValue="red" onChange={onChange} />)
+    render(<Picker aria-label={LABEL} items={ITEMS} variant="wheel" defaultValue="red" onChange={onChange} />)
     const listbox = screen.getByRole("listbox", { name: LABEL })
     listbox.focus()
     await user.keyboard("{ArrowDown}")
@@ -575,7 +575,7 @@ describe("Picker wheel — ARIA contract", () => {
   it("wheel: clicking an option selects it", async () => {
     const user = userEvent.setup()
     const onChange = vi.fn()
-    render(<Picker aria-label={LABEL} items={ITEMS} style="wheel" defaultValue="red" onChange={onChange} />)
+    render(<Picker aria-label={LABEL} items={ITEMS} variant="wheel" defaultValue="red" onChange={onChange} />)
     const listbox = screen.getByRole("listbox", { name: LABEL })
     await user.click(within(listbox).getByRole("option", { name: /green/i }))
     expect(onChange).toHaveBeenCalledWith("green")
@@ -584,7 +584,7 @@ describe("Picker wheel — ARIA contract", () => {
   it("wheel: Enter key on focused option selects it", async () => {
     const user = userEvent.setup()
     const onChange = vi.fn()
-    render(<Picker aria-label={LABEL} items={ITEMS} style="wheel" defaultValue="red" onChange={onChange} />)
+    render(<Picker aria-label={LABEL} items={ITEMS} variant="wheel" defaultValue="red" onChange={onChange} />)
     const listbox = screen.getByRole("listbox", { name: LABEL })
     const option = within(listbox).getByRole("option", { name: /green/i })
     option.focus()
@@ -595,7 +595,7 @@ describe("Picker wheel — ARIA contract", () => {
   it("wheel: keyboard ArrowUp moves selection", async () => {
     const user = userEvent.setup()
     const onChange = vi.fn()
-    render(<Picker aria-label={LABEL} items={ITEMS} style="wheel" defaultValue="blue" onChange={onChange} />)
+    render(<Picker aria-label={LABEL} items={ITEMS} variant="wheel" defaultValue="blue" onChange={onChange} />)
     const listbox = screen.getByRole("listbox", { name: LABEL })
     listbox.focus()
     await user.keyboard("{ArrowUp}")
@@ -605,7 +605,7 @@ describe("Picker wheel — ARIA contract", () => {
   it("wheel: Home key moves to first option", async () => {
     const user = userEvent.setup()
     const onChange = vi.fn()
-    render(<Picker aria-label={LABEL} items={ITEMS} style="wheel" defaultValue="blue" onChange={onChange} />)
+    render(<Picker aria-label={LABEL} items={ITEMS} variant="wheel" defaultValue="blue" onChange={onChange} />)
     const listbox = screen.getByRole("listbox", { name: LABEL })
     listbox.focus()
     await user.keyboard("{Home}")
@@ -615,7 +615,7 @@ describe("Picker wheel — ARIA contract", () => {
   it("wheel: End key moves to last option", async () => {
     const user = userEvent.setup()
     const onChange = vi.fn()
-    render(<Picker aria-label={LABEL} items={ITEMS} style="wheel" defaultValue="red" onChange={onChange} />)
+    render(<Picker aria-label={LABEL} items={ITEMS} variant="wheel" defaultValue="red" onChange={onChange} />)
     const listbox = screen.getByRole("listbox", { name: LABEL })
     listbox.focus()
     await user.keyboard("{End}")
@@ -630,7 +630,7 @@ describe("Picker wheel — ARIA contract", () => {
       { value: "green", label: "Green", disabled: true },
       { value: "blue", label: "Blue" },
     ]
-    render(<Picker aria-label={LABEL} items={disabledItems} style="wheel" defaultValue="red" onChange={onChange} />)
+    render(<Picker aria-label={LABEL} items={disabledItems} variant="wheel" defaultValue="red" onChange={onChange} />)
     const listbox = screen.getByRole("listbox", { name: LABEL })
     await user.click(within(listbox).getByRole("option", { name: /green/i }))
     expect(onChange).not.toHaveBeenCalled()
@@ -644,7 +644,7 @@ describe("Picker wheel — ARIA contract", () => {
     const offsetSpy = vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(48)
     try {
       const onChange = vi.fn()
-      render(<Picker aria-label={LABEL} items={ITEMS} style="wheel" defaultValue="red" onChange={onChange} />)
+      render(<Picker aria-label={LABEL} items={ITEMS} variant="wheel" defaultValue="red" onChange={onChange} />)
       const viewport = screen.getByRole("listbox", { name: LABEL })
       // Clear the mount-centring programmatic guard before the user scroll.
       vi.advanceTimersByTime(60)
@@ -664,7 +664,7 @@ describe("Picker wheel — ARIA contract", () => {
     try {
       const onChange = vi.fn()
       render(
-        <Picker aria-label={LABEL} items={ITEMS_WITH_DISABLED} style="wheel" defaultValue="blue" onChange={onChange} />,
+        <Picker aria-label={LABEL} items={ITEMS_WITH_DISABLED} variant="wheel" defaultValue="blue" onChange={onChange} />,
       )
       const viewport = screen.getByRole("listbox", { name: LABEL })
       // Mount-centring blue (index 2 ≠ 0) arms the programmatic guard; clear it
@@ -688,7 +688,7 @@ describe("Picker — lens motion timer coverage", () => {
   it("inline commit fires glide timers without throwing", () => {
     vi.useFakeTimers()
     const onChange = vi.fn()
-    render(<Picker aria-label={LABEL} items={ITEMS} style="inline" defaultValue="red" onChange={onChange} />)
+    render(<Picker aria-label={LABEL} items={ITEMS} variant="inline" defaultValue="red" onChange={onChange} />)
     const listbox = screen.getByRole("listbox", { name: LABEL })
     fireEvent.click(within(listbox).getByRole("option", { name: /green/i }))
     expect(() => vi.advanceTimersByTime(90 + 360 + 1)).not.toThrow()
@@ -698,7 +698,7 @@ describe("Picker — lens motion timer coverage", () => {
   it("palette commit fires glide timers without throwing", () => {
     vi.useFakeTimers()
     const onChange = vi.fn()
-    render(<Picker aria-label={LABEL} items={ITEMS} style="palette" defaultValue="red" onChange={onChange} />)
+    render(<Picker aria-label={LABEL} items={ITEMS} variant="palette" defaultValue="red" onChange={onChange} />)
     const group = screen.getByRole("radiogroup", { name: LABEL })
     fireEvent.click(within(group).getByRole("radio", { name: /blue/i }))
     expect(() => vi.advanceTimersByTime(90 + 360 + 1)).not.toThrow()
@@ -726,7 +726,7 @@ describe("Picker menu — keyboard activation", () => {
   it("stepIndex clamps at the boundary (no-op at edge)", async () => {
     const user = userEvent.setup()
     const onChange = vi.fn()
-    render(<Picker aria-label={LABEL} items={ITEMS} style="inline" defaultValue="blue" onChange={onChange} />)
+    render(<Picker aria-label={LABEL} items={ITEMS} variant="inline" defaultValue="blue" onChange={onChange} />)
     const listbox = screen.getByRole("listbox", { name: LABEL })
     const blueOpt = within(listbox).getByRole("option", { name: /blue/i })
     blueOpt.focus()
@@ -742,7 +742,7 @@ describe("Picker menu — keyboard activation", () => {
       { value: "green", label: "Green", disabled: true },
     ]
     const onChange = vi.fn()
-    render(<Picker aria-label={LABEL} items={allDisabled} style="inline" defaultValue="red" onChange={onChange} />)
+    render(<Picker aria-label={LABEL} items={allDisabled} variant="inline" defaultValue="red" onChange={onChange} />)
     const listbox = screen.getByRole("listbox", { name: LABEL })
     // Home/End should not commit (all disabled) — no throw is the assertion
     expect(() => {

@@ -73,7 +73,7 @@ const VIEWPORTS = [
 test.describe("Toggle", () => {
   test("flips on pointer click and toggles aria-checked", async ({ page }) => {
     await page.goto(STORY)
-    const sw = page.getByRole("switch", { name: "Off" })
+    const sw = page.getByRole("switch", { name: "Off", exact: true })
     await expect(sw).toHaveAttribute("aria-checked", "false")
     await sw.click()
     await expect(sw).toHaveAttribute("aria-checked", "true")
@@ -83,7 +83,7 @@ test.describe("Toggle", () => {
 
   test("flips on Space and Enter (WAI-ARIA switch keyboard pattern)", async ({ page }) => {
     await page.goto(STORY)
-    const sw = page.getByRole("switch", { name: "Off" })
+    const sw = page.getByRole("switch", { name: "Off", exact: true })
     await sw.focus()
     await page.keyboard.press("Space")
     await expect(sw).toHaveAttribute("aria-checked", "true")
@@ -93,7 +93,7 @@ test.describe("Toggle", () => {
 
   test("dragging the thumb past the midpoint settles on", async ({ page }) => {
     await page.goto(STORY)
-    const sw = page.getByRole("switch", { name: "Off" })
+    const sw = page.getByRole("switch", { name: "Off", exact: true })
     const box = await sw.boundingBox()
     if (box === null) throw new Error("switch has no bounding box")
     await page.mouse.move(box.x + box.width * 0.1, box.y + box.height / 2)
@@ -105,7 +105,7 @@ test.describe("Toggle", () => {
 
   test("axe: no blocking accessibility violations (HIG-warn policy)", async ({ page }) => {
     await page.goto(STORY)
-    const blocking = await runAxeWithHigPolicy(page, "toggle")
+    const blocking = await runAxeWithHigPolicy(page, ".lq-toggle")
     expect(blocking).toEqual([])
   })
 

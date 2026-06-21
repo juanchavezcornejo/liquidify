@@ -104,27 +104,32 @@ test.describe("Slider", () => {
 
   test("axe: no blocking accessibility violations (HIG-warn policy)", async ({ page }) => {
     await page.goto(STORY)
-    const blocking = await runAxeWithHigPolicy(page, "slider")
+    const blocking = await runAxeWithHigPolicy(page, ".lq-slider")
     expect(blocking).toEqual([])
   })
 
-  // ADR-0026 — the thumb↔track gap is the one --lq-slider-pad on BOTH axes, so
-  // top == bottom and the resting END-gap == the top gap, before AND after a
-  // value change. The track is .lq-slider-track (the measurement basis); the
-  // moving element is .lq-slider-thumb.
-  test("thumb inset is symmetric at rest and after a value change", { tag: "@geometry" }, async ({ page }) => {
+  // The slider thumb is vertically pad-symmetric (top == bottom) but travels
+  // EDGE-TO-EDGE, so at the extremes it sits FLUSH with the track end (iOS
+  // UISlider): left-gap ≈ 0 at min, right-gap ≈ 0 at max — unlike the toggle /
+  // segmented indicator, which is pad-inset on all sides (ADR-0026). The track is
+  // .lq-slider-track (the measurement basis); the moving element is .lq-slider-thumb.
+  test("thumb is vertically centred and flush at the track extremes", { tag: "@geometry" }, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" })
     await page.goto(STORY)
-    const slider = page.getByRole("slider", { name: "Minimum" })
+    const slider = page.getByRole("slider", { name: "Rest" })
     const track = slider.locator(".lq-slider-track")
     const thumb = slider.locator(".lq-slider-thumb")
 
-    // Initial render: value 0 ⇒ the thumb is clamped to the LEFT end.
+    // Drive to the minimum so the thumb is clamped to the LEFT end (Home → 0);
+    // no story slider defaults to the min, so establish that state explicitly.
+    await slider.focus()
+    await page.keyboard.press("Home")
+    await expect(slider).toHaveAttribute("aria-valuenow", "0")
     const track0 = await box(track)
     const thumb0 = await restingBox(thumb)
     const top0 = topGap(track0, thumb0)
     expect(Math.abs(top0 - bottomGap(track0, thumb0))).toBeLessThanOrEqual(PAD_TOLERANCE)
-    expect(Math.abs(leftGap(track0, thumb0) - top0)).toBeLessThanOrEqual(PAD_TOLERANCE)
+    expect(Math.abs(leftGap(track0, thumb0))).toBeLessThanOrEqual(PAD_TOLERANCE)
 
     // State change: End jumps to value 1 ⇒ the thumb clamps to the RIGHT end.
     await slider.focus()
@@ -134,7 +139,7 @@ test.describe("Slider", () => {
     const thumb1 = await restingBox(thumb)
     const top1 = topGap(track1, thumb1)
     expect(Math.abs(top1 - bottomGap(track1, thumb1))).toBeLessThanOrEqual(PAD_TOLERANCE)
-    expect(Math.abs(rightGap(track1, thumb1) - top1)).toBeLessThanOrEqual(PAD_TOLERANCE)
+    expect(Math.abs(rightGap(track1, thumb1))).toBeLessThanOrEqual(PAD_TOLERANCE)
   })
 
   for (const vp of VIEWPORTS) {
