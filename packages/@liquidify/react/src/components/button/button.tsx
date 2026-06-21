@@ -18,7 +18,8 @@
  */
 import { useGlass } from "@liquidify/glass"
 import type { MouseEvent, ReactElement, ReactNode } from "react"
-import type { LiquidColor, SizedControlProps, TintableControlProps } from "../../liquid-component-props"
+import type { SizedControlProps, TintableControlProps } from "../../liquid-component-props"
+import type { Size } from "../../sizing"
 import { Slot } from "../../slot"
 import "../../styles.css"
 
@@ -45,7 +46,7 @@ export type ButtonVariant =
 export type ButtonRole = "destructive" | "cancel"
 
 /** The subset of the canonical size scale Button implements (ADR-0018). */
-export type ButtonSize = "small" | "regular" | "large"
+export type ButtonSize = Extract<Size, "small" | "regular" | "large">
 
 /**
  * Props for the {@link Button} component.
@@ -118,15 +119,6 @@ export interface ButtonProps extends SizedControlProps, TintableControlProps {
    * @defaultValue `"regular"`
    */
   readonly size?: ButtonSize
-
-  /**
-   * System-accent of the button (the SwiftUI `.tint(_:)` analogue), drawn from
-   * the restricted {@link LiquidColor} palette (ADR-0024). Distinct from
-   * {@link ButtonProps.variant}: a `tinted` or `plain` button recolours its
-   * accent from this without changing variant. Surfaced as `data-tint`; absent
-   * when unset, in which case the `variant` colours stand.
-   */
-  readonly tint?: LiquidColor
 
   /**
    * When `true`, sets the native `disabled` attribute on the `<button>` element.

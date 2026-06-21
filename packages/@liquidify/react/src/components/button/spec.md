@@ -79,15 +79,15 @@ visually exhaustive (7 ✗ 6 = 42) and exercised by the test matrix.
 
 ## Sizes
 
-| Size | Min-height token  | Padding-x token  | Label font-size token     |
-|------|-------------------|------------------|---------------------------|
-| `sm` | `--lq-space-32`   | `--lq-space-12`  | `--lq-font-size-callout`  |
-| `md` | `--lq-space-40`   | `--lq-space-16`  | `--lq-font-size-body`     |
-| `lg` | `--lq-space-48`   | `--lq-space-20`  | `--lq-font-size-title3`   |
+| Size      | Min-height token  | Padding-x token  | Label font-size token     |
+|-----------|-------------------|------------------|---------------------------|
+| `small`   | `--lq-space-32`   | `--lq-space-12`  | `--lq-font-size-callout`  |
+| `regular` | `--lq-space-40`   | `--lq-space-16`  | `--lq-font-size-body`     |
+| `large`   | `--lq-space-48`   | `--lq-space-20`  | `--lq-font-size-title3`   |
 
-Default `md`. Heights compose from the shared `space` scale; no
+Default `regular`. Heights compose from the shared `space` scale; no
 component-scoped size tokens exist. On touch platforms the rendered hit
-target clamps up to `--lq-hit-target-touch` (44pt) so `sm` never falls
+target clamps up to `--lq-hit-target-touch` (44pt) so `small` never falls
 below the touch floor; `--lq-hit-target-min` (28pt) is the pointer floor.
 
 The button is `box-sizing: border-box` (pinned; also the `<button>` UA default).
@@ -197,7 +197,7 @@ by the e2e screenshot suite.
 | ios     | ✓  | ✓  | ✓  | ✓  | ✓   |
 | ipados  | ✓  | ✓  | ✓  | ✓  | ✓   |
 
-The Playwright suite (LQ-419) currently runs the default-md button
+The Playwright suite (LQ-419) currently runs the default-regular button
 across the five viewports on Chromium. Platform projects (ios/ipados via
 device profiles) + variant ✗ size parametrisation are tracked as a v0.1
 follow-up so the matrix isn't a 5-cell single-cell pretender.
@@ -208,7 +208,7 @@ follow-up so the matrix isn't a 5-cell single-cell pretender.
 2. `pnpm --filter @liquidify/react test` is green; line coverage 100%,
    branch coverage ≥85% (ADR-0002 floor).
 3. `pnpm --filter @liquidify/react e2e` is green. Visual baselines: the
-   default-md button is captured on Chromium across the 5 viewport
+   default-regular button is captured on Chromium across the 5 viewport
    widths (sm, md, lg, xl, 2xl) as full-viewport screenshots, with
    `maxDiffPixelRatio` ≤ 0.005. Full (platform × variant × size) matrix
    coverage — device-emulated `ios`/`ipados` projects and the variant×size
