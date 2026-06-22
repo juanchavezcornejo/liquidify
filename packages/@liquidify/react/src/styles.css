@@ -3624,9 +3624,8 @@
 .lq-picker-trigger {
   display: inline-flex;
   align-items: center;
-  /* Match the borderless Button content row (.lq-button-content) gap so the
-     label↔chevron spacing reads as the same control. */
-  gap: var(--lq-space-8);
+  /* label↔chevron spacing now lives on the shared .lq-pressable-content row
+     (the trigger has a single flex child), so no gap is declared here. */
   height: var(--lq-picker-trigger-h, var(--lq-space-32));
   padding-block: var(--lq-picker-pad, var(--lq-space-4));
   padding-inline: var(--lq-picker-pad, var(--lq-space-4));

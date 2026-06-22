@@ -279,6 +279,7 @@ export const Button = ({
       aria-labelledby={ariaLabelledby}
       onClick={handleClick}
       className={mergedClassName}
+      // Content row lifted above the glass glint; geometry in styles.css (.lq-button-content).
       contentClassName="lq-button-content"
       leadingIcon={leadingIcon}
       trailingIcon={trailingIcon}
