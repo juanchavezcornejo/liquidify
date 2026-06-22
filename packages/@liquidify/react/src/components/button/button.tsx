@@ -71,13 +71,13 @@ export type ButtonSize = Extract<Size, "small" | "regular" | "large">
  */
 export interface ButtonProps extends SizedControlProps, TintableControlProps {
   /**
-   * The visible label and accessible name for the button. Required.
-   * Single line; icon slots are planned for IconButton (separate component).
+   * The visible label and accessible name for the button. Optional.
+   * Single line of text (or icon + text via `leadingIcon` / `trailingIcon` slots).
    *
    * When {@link SizedControlProps.asChild | asChild} is set, this must be the
    * single element to merge the glass surface onto (e.g. an `<a>`), not a text node.
    */
-  readonly children: ReactNode
+  readonly children?: ReactNode
 
   /**
    * Visual variant of the button surface — the SwiftUI `buttonStyle`, surfaced
@@ -140,6 +140,37 @@ export interface ButtonProps extends SizedControlProps, TintableControlProps {
    * `true`; consumers do not need to guard against those states themselves.
    */
   readonly onClick?: (event: MouseEvent<HTMLButtonElement>) => void
+
+  /**
+   * Optional leading glyph rendered before the label (e.g. an `<Icon>`).
+   * Pairs with `trailingIcon` to frame the label on left and right.
+   * When present alongside no visible text, stamps `data-icon-only` and
+   * requires an accessible name via `aria-label` or `aria-labelledby`.
+   */
+  readonly leadingIcon?: ReactNode
+
+  /**
+   * Optional trailing glyph rendered after the label.
+   * Pairs with `leadingIcon` to frame the label on left and right.
+   * When present alongside no visible text, stamps `data-icon-only` and
+   * requires an accessible name via `aria-label` or `aria-labelledby`.
+   */
+  readonly trailingIcon?: ReactNode
+
+  /**
+   * Accessible name — **REQUIRED** for an icon-only button (no visible text).
+   * Sets the native `aria-label` attribute on the rendered element.
+   * Alternative to `aria-labelledby` for labelling buttons that have no visible text.
+   */
+  readonly "aria-label"?: string
+
+  /**
+   * Accessible name by reference — alternative to `aria-label`.
+   * Sets the native `aria-labelledby` attribute on the rendered element.
+   * Points to the `id` of another element that describes the button.
+   * Useful when the label is already in the DOM and should be reused.
+   */
+  readonly "aria-labelledby"?: string
 }
 
 /**
@@ -184,10 +215,27 @@ export const Button = ({
   className,
   asChild = false,
   ref: forwardedRef,
+  leadingIcon,
+  trailingIcon,
+  "aria-label": ariaLabel,
+  "aria-labelledby": ariaLabelledby,
 }: ButtonProps): ReactElement => {
   const {
     props: { className: glassClassName, ...glassAttrs },
   } = useGlass({ className })
+
+  // Determine if this is an icon-only button: no visible text (empty/null/false children)
+  // but at least one icon is present. Requires an accessible name.
+  const isIconOnly =
+    (children === undefined || children === null || children === false || children === "") &&
+    (leadingIcon !== undefined || trailingIcon !== undefined)
+
+  // Warn in dev if icon-only without an accessible name.
+  if (process.env.NODE_ENV !== "production" && isIconOnly && ariaLabel === undefined && ariaLabelledby === undefined) {
+    console.warn(
+      "Button: an icon-only button (no children) must be given an `aria-label` or `aria-labelledby` for an accessible name.",
+    )
+  }
 
   // Forward the consumer's ref to the rendered element (native <button> or the
   // asChild element). Callback form so a Ref<HTMLElement> composes with the
@@ -232,9 +280,13 @@ export const Button = ({
       data-tint={tint}
       disabled={asChild ? undefined : disabled}
       aria-busy={loading || undefined}
+      aria-label={ariaLabel}
+      aria-labelledby={ariaLabelledby}
       onClick={handleClick}
       className={mergedClassName}
       contentClassName="lq-button-content"
+      leadingIcon={leadingIcon}
+      trailingIcon={trailingIcon}
       prefix={!asChild && loading ? <span data-spinner role="status" aria-label="Loading" /> : undefined}
     >
       {children}

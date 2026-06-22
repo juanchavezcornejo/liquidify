@@ -94,6 +94,16 @@
 }
 
 /*
+ * Icon-only button — a square pill: equal padding all round and a 1:1 min box,
+ * so a lone glyph sits centred in a circle (radius is already --lq-radius-pill).
+ * Geometry only; colour/material come from the variant as usual.
+ */
+.lq-button[data-icon-only] {
+  padding-inline: var(--lq-space-8);
+  aspect-ratio: 1;
+}
+
+/*
  * Shared pressable content row — the canonical leading→label→trailing flex row
  * for PressableSurface (Button, the Picker menu trigger, Toggle's button
  * variant). Same flex + gap as the legacy .lq-button-content so adopting it is
