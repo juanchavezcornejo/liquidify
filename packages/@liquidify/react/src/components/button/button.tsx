@@ -19,8 +19,8 @@
 import { useGlass } from "@liquidify/glass"
 import type { MouseEvent, ReactElement, ReactNode } from "react"
 import type { SizedControlProps, TintableControlProps } from "../../liquid-component-props"
+import { PressableSurface } from "../../shared/pressable-surface"
 import type { Size } from "../../sizing"
-import { Slot } from "../../slot"
 import "../../styles.css"
 
 export type { LiquidColor, SizedControlProps, TintableControlProps } from "../../liquid-component-props"
@@ -219,54 +219,25 @@ export const Button = ({
 
   const mergedClassName = ["lq-button", glassClassName].filter(Boolean).join(" ")
 
-  // asChild (D4): merge the glass surface onto the consumer's element via Slot
-  // instead of rendering a <button>. The consumer owns element semantics, so
-  // Button does not stamp `type`/`disabled`/the spinner — only the visual
-  // surface (class + data-glass-*) and the variant/size/role hooks. The child
-  // supplies its own element semantics (e.g. an <a> is a link).
-  if (asChild) {
-    return (
-      <Slot
-        {...glassAttrs}
-        ref={setRef}
-        data-variant={variant}
-        data-role={role}
-        data-size={size}
-        data-tint={tint}
-        aria-busy={loading || undefined}
-        onClick={handleClick}
-        className={mergedClassName}
-      >
-        {children}
-      </Slot>
-    )
-  }
-
-  // Glass surface props (className, data-attrs, etc.) are spread FIRST so
-  // explicit component contract (type, onClick, disabled, aria-busy, refs)
-  // wins. Order matters: a future glass-engine change that returns any
-  // overlapping key would otherwise silently clobber the button contract.
   return (
-    <button
+    <PressableSurface
       {...glassAttrs}
+      as="button"
+      asChild={asChild}
       ref={setRef}
-      type="button"
+      type={asChild ? undefined : "button"}
       data-variant={variant}
       data-role={role}
       data-size={size}
       data-tint={tint}
-      disabled={disabled}
+      disabled={asChild ? undefined : disabled}
       aria-busy={loading || undefined}
       onClick={handleClick}
       className={mergedClassName}
+      contentClassName="lq-button-content"
+      prefix={!asChild && loading ? <span data-spinner role="status" aria-label="Loading" /> : undefined}
     >
-      {loading && <span data-spinner role="status" aria-label="Loading" />}
-      {/* Normalized content slot — holds whatever the button is given (text, an
-          icon, or both) as one lifted flex row. Wrapped so the glass
-          `.lq-glass > *` rule can promote the content above the material — a bare
-          text node cannot be z-index'd and would render under the surface glint
-          (LQ-512). The wrapper's flex + gap give consistent icon↔label layout. */}
-      <span className="lq-button-content">{children}</span>
-    </button>
+      {children}
+    </PressableSurface>
   )
 }
