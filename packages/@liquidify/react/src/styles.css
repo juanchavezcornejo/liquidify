@@ -3642,6 +3642,13 @@
 /* Picker trigger rules are ordered by ascending specificity so the cascade
    resolves predictably (Biome noDescendingSpecificity): base single-class
    rules first, the :disabled descendant overrides (0,3,0) last. */
+.lq-picker-trigger-content {
+  /* The content row (.lq-pressable-content) inherits the button's flex layout
+     and gap, so the label + chevron maintain the same spacing alignment. */
+  width: 100%;
+  height: 100%;
+}
+
 .lq-picker-trigger-label {
   color: var(--lq-color-accent);
 }
