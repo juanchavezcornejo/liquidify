@@ -93,6 +93,19 @@
   gap: var(--lq-space-8);
 }
 
+/*
+ * Shared pressable content row — the canonical leading→label→trailing flex row
+ * for PressableSurface (Button, the Picker menu trigger, Toggle's button
+ * variant). Same flex + gap as the legacy .lq-button-content so adopting it is
+ * pixel-neutral; host classes layer geometry on top.
+ */
+.lq-pressable-content {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--lq-space-8);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .lq-button {
     transition: none;
