@@ -15,6 +15,7 @@ import { expect, test } from "@playwright/test"
 import { runAxeWithHigPolicy } from "../../test-utils/axe"
 
 const STORY = "/iframe.html?id=controls-button--default&viewMode=story"
+const ICONS_STORY = "/iframe.html?id=controls-button--icons&viewMode=story"
 
 const VIEWPORTS = [
   { name: "sm", width: 640, height: 480 },
@@ -94,4 +95,15 @@ test.describe("Button", () => {
       })
     })
   }
+
+  test("icon slots + icon-only render", { tag: "@visual" }, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await page.setViewportSize({ width: 768, height: 600 })
+    await page.goto(ICONS_STORY)
+    // Wait for the first button (leading icon button) to be attached.
+    await page.getByRole("button", { name: "Confirm" }).waitFor()
+    await expect(page).toHaveScreenshot("button-icons.png", {
+      maxDiffPixelRatio: 0.005,
+    })
+  })
 })

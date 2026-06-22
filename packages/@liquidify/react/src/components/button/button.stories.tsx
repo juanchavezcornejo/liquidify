@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react"
+import { Icon } from "../../icon"
 import { LIQUID_COLORS } from "../../liquid-component-props"
 import { Caption, Grid, Row, SectionCard, Stack, StorySection } from "../../story-kit"
 import { Button, type ButtonRole, type ButtonVariant } from "./button"
@@ -143,3 +144,21 @@ const renderPage: Story["render"] = (args) => (
 )
 
 export const Default: Story = { render: renderPage }
+
+export const Icons: Story = {
+  render: () => (
+    <SectionCard>
+      <Stack>
+        <Row>
+          <Button variant="glass" leadingIcon={<Icon name="checkmark" />}>
+            Confirm
+          </Button>
+          <Button variant="glass" trailingIcon={<Icon name="chevron-up-down" />}>
+            Sort
+          </Button>
+          <Button variant="glass" leadingIcon={<Icon name="list-bullet" />} aria-label="List" />
+        </Row>
+      </Stack>
+    </SectionCard>
+  ),
+}
