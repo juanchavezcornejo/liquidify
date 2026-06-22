@@ -182,7 +182,7 @@
      individual variant rules below apply a grey fill on surfaces that carry a
      coloured fill (primary / glassProminent), so those read as clearly inert
      rather than a washed-out tinted ghost. */
-  opacity: 0.6;
+  opacity: var(--lq-opacity-disabled);
   pointer-events: none;
 }
 
@@ -480,99 +480,15 @@
   --lq-button-label: var(--lq-color-on-action-primary);
 }
 
-/*
- * Prominent per-tint fill overrides — apply to BOTH solid-fill prominent
- * variants (borderedProminent + glassProminent) so `.tint()` recolours the
- * capsule on either, mirroring SwiftUI (the demo's "Tint palette (prominent)"
- * uses .borderedProminent) and the [data-tint] axis on Toggle (ADR-0024). Each
- * system colour maps to its light-dark() pair from
- * --lq-color-system-<tint>-default-{light,dark}. `gray` uses gray-1 (the
- * canonical "system gray" single token, not a numbered step). The :is() keeps
- * specificity at (0,3,0) — the [data-tint] attribute wins over the base
- * prominent fills (0,2,0).
- */
-.lq-button:is([data-variant="borderedProminent"], [data-variant="glassProminent"])[data-tint="red"] {
-  --lq-button-fill: light-dark(
-    var(--lq-color-system-red-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-red-default-dark, var(--lq-color-accent))
-  );
-}
-
-.lq-button:is([data-variant="borderedProminent"], [data-variant="glassProminent"])[data-tint="orange"] {
-  --lq-button-fill: light-dark(
-    var(--lq-color-system-orange-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-orange-default-dark, var(--lq-color-accent))
-  );
-}
-
-.lq-button:is([data-variant="borderedProminent"], [data-variant="glassProminent"])[data-tint="yellow"] {
-  --lq-button-fill: light-dark(
-    var(--lq-color-system-yellow-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-yellow-default-dark, var(--lq-color-accent))
-  );
-}
-
-.lq-button:is([data-variant="borderedProminent"], [data-variant="glassProminent"])[data-tint="green"] {
-  --lq-button-fill: light-dark(
-    var(--lq-color-system-green-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-green-default-dark, var(--lq-color-accent))
-  );
-}
-
-.lq-button:is([data-variant="borderedProminent"], [data-variant="glassProminent"])[data-tint="mint"] {
-  --lq-button-fill: light-dark(
-    var(--lq-color-system-mint-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-mint-default-dark, var(--lq-color-accent))
-  );
-}
-
-.lq-button:is([data-variant="borderedProminent"], [data-variant="glassProminent"])[data-tint="teal"] {
-  --lq-button-fill: light-dark(
-    var(--lq-color-system-teal-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-teal-default-dark, var(--lq-color-accent))
-  );
-}
-
-.lq-button:is([data-variant="borderedProminent"], [data-variant="glassProminent"])[data-tint="cyan"] {
-  --lq-button-fill: light-dark(
-    var(--lq-color-system-cyan-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-cyan-default-dark, var(--lq-color-accent))
-  );
-}
-
-.lq-button:is([data-variant="borderedProminent"], [data-variant="glassProminent"])[data-tint="blue"] {
-  --lq-button-fill: light-dark(
-    var(--lq-color-system-blue-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-blue-default-dark, var(--lq-color-accent))
-  );
-}
-
-.lq-button:is([data-variant="borderedProminent"], [data-variant="glassProminent"])[data-tint="indigo"] {
-  --lq-button-fill: light-dark(
-    var(--lq-color-system-indigo-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-indigo-default-dark, var(--lq-color-accent))
-  );
-}
-
-.lq-button:is([data-variant="borderedProminent"], [data-variant="glassProminent"])[data-tint="purple"] {
-  --lq-button-fill: light-dark(
-    var(--lq-color-system-purple-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-purple-default-dark, var(--lq-color-accent))
-  );
-}
-
-.lq-button:is([data-variant="borderedProminent"], [data-variant="glassProminent"])[data-tint="pink"] {
-  --lq-button-fill: light-dark(
-    var(--lq-color-system-pink-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-pink-default-dark, var(--lq-color-accent))
-  );
-}
-
-.lq-button:is([data-variant="borderedProminent"], [data-variant="glassProminent"])[data-tint="brown"] {
-  --lq-button-fill: light-dark(
-    var(--lq-color-system-brown-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-brown-default-dark, var(--lq-color-accent))
-  );
+/* Prominent per-tint fill — applies to BOTH solid-fill prominent variants
+ * (borderedProminent + glassProminent) so `.tint()` recolours the capsule on
+ * either. Sourced from the shared --lq-tint-current (the [data-tint] map earlier
+ * in this file); `gray` overrides to system-gray-1 (the canonical single "system
+ * gray" token). The :is() keeps specificity at (0,3,0) so the tint wins over the
+ * base prominent fills (0,2,0); untinted buttons omit data-tint, so neither rule
+ * fires and the variant default fill stands. */
+.lq-button:is([data-variant="borderedProminent"], [data-variant="glassProminent"])[data-tint] {
+  --lq-button-fill: var(--lq-tint-current, var(--lq-color-accent));
 }
 
 .lq-button:is([data-variant="borderedProminent"], [data-variant="glassProminent"])[data-tint="gray"] {
@@ -649,7 +565,7 @@
 .lq-toggle,
 .lq-slider {
   --lq-thumb-rest-w: calc(var(--lq-space-32) + var(--lq-space-2));
-  --lq-thumb-lens-w: var(--lq-space-48);
+  --lq-thumb-lens-w: var(--lq-space-56);
   --lq-thumb-lens-h: var(--lq-space-40);
 }
 
@@ -692,13 +608,6 @@
    * silently collapses. Keep story layout values on the story container.
    */
   /*
-   * Opacity applied to the whole track + thumb in the disabled state — both off
-   * AND on (the disabled-on rule reuses this same token and only adds the
-   * saturation cut below). Component token so consumers can override it without
-   * touching the rule (e.g. high-contrast themes).
-   */
-  --lq-toggle-disabled-opacity: 0.6;
-  /*
    * Disabled ON track desaturation — a saturation reduction so the green
    * on-track fill reads as visibly muted in the disabled-on state (iOS sim:
    * disabled-on = muted green). Unitless CSS multiplier (0..1) for
@@ -731,7 +640,7 @@
    * is preserved. Composed from the token scale (space-64 + space-8).
    */
   --lq-toggle-track-w: calc(var(--lq-space-64) + var(--lq-space-8));
-  --lq-toggle-track-h: calc(var(--lq-space-28) + var(--lq-space-4));
+  --lq-toggle-track-h: var(--lq-space-32);
   --lq-toggle-thumb-h: calc(var(--lq-toggle-track-h, var(--lq-space-32)) - 2 * var(--lq-toggle-pad, var(--lq-space-2)));
   /* A chunky rest pill (44×28 ≈ 1.57:1, ~0.6× the track) — Toggle-specific
      overrides of the shared --lq-thumb-* pill so the switch keeps a large thumb
@@ -739,7 +648,7 @@
      magnifier grows to 56×40 to keep the bloom proportional. */
   --lq-toggle-thumb-w: calc(var(--lq-space-40) + var(--lq-space-4));
   --lq-toggle-lens-h: var(--lq-thumb-lens-h);
-  --lq-toggle-lens-w: var(--lq-space-56);
+  --lq-toggle-lens-w: var(--lq-thumb-lens-w);
   --lq-toggle-travel: calc(
     var(--lq-toggle-track-w, var(--lq-space-56)) -
     2 *
@@ -845,17 +754,17 @@
 /* --- specificity (0,1,1): state pseudo-classes --- */
 
 .lq-toggle:disabled {
-  /* Dim the entire track + thumb via the component-level disabled-opacity token.
+  /* Dim the entire track + thumb via the shared disabled-opacity scale.
      The green on-track fill is preserved (the grey override was removed per the
      sim reference: disabled-on reads as a visibly muted green, not white-grey). */
-  opacity: var(--lq-toggle-disabled-opacity, 0.6);
+  opacity: var(--lq-opacity-disabled);
   pointer-events: none;
 }
 
 /* Disabled ON state: the sim shows the on-track green more desaturated than the
    base disabled dim alone produces. Add a saturation reduction on top of the
-   inherited --lq-toggle-disabled-opacity (no separate opacity — it reuses the
-   base disabled token) when the switch is both disabled AND on. */
+   inherited --lq-opacity-disabled (no separate opacity — it reuses the shared
+   disabled scale) when the switch is both disabled AND on. */
 .lq-toggle:disabled[data-state="on"] {
   filter: saturate(var(--lq-toggle-disabled-saturate, 0.55));
 }
@@ -905,15 +814,15 @@
   --lq-toggle-lens-w: var(--lq-space-32);
 }
 
-/* Tint axis — recolour the on-track accent AND the focus ring across the
-   system-colour palette. Toggle is the first control to implement [data-tint]
-   (declared by LiquidComponentProps, applied here in CSS). Each maps to the
-   system-<tint>-default pair; `accent` falls back to --lq-color-accent;
-   `gray` maps to --lq-color-system-gray-1 (neutral mid-grey ≈#8E8E93 in both
-   schemes) so the last palette cell matches the neutral grey in the sim
-   reference (refs/sim/toggle/light/tint-palette--default.png), not blue. */
-.lq-toggle[data-tint="accent"][data-state="on"] {
-  background-color: var(--lq-color-accent);
+/* Tint axis — on-track accent (CHECKED). Reads the shared --lq-tint-current
+   (the [data-tint] map earlier in this file); `accent` and any unmapped tint
+   fall back to --lq-color-accent. `gray` is the one swatch that resolves to
+   system-gray-1 (neutral mid-grey ≈#8E8E93) per the sim
+   (refs/sim/toggle/light/tint-palette--default.png), so it carries an explicit
+   override below. Toggle always emits data-tint (default "green"), so this one
+   rule covers every palette cell the fourteen per-tint blocks used to. */
+.lq-toggle[data-tint][data-state="on"] {
+  background-color: var(--lq-tint-current, var(--lq-color-accent));
 }
 
 .lq-toggle[data-tint="gray"][data-state="on"] {
@@ -923,180 +832,24 @@
   );
 }
 
-.lq-toggle[data-tint="blue"][data-state="on"] {
-  background-color: light-dark(
-    var(--lq-color-system-blue-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-blue-default-dark, var(--lq-color-accent))
-  );
+/* Tint axis — focus-ring colour, sourced from the shared --lq-tint-current.
+   State-independent ([data-tint] only; the ring follows the tint whether on or
+   off). The eleven palette colours map straight through; `gray` overrides to
+   system-gray-1 and `green`/`accent` to --lq-color-accent — the default switch
+   is tint="green", whose ring is intentionally accent-blue (matching Button's
+   untinted ring), and an explicit tint="green" is indistinguishable from it. */
+.lq-toggle[data-tint] {
+  --lq-toggle-ring: var(--lq-tint-current, var(--lq-color-accent));
 }
 
-.lq-toggle[data-tint="brown"][data-state="on"] {
-  background-color: light-dark(
-    var(--lq-color-system-brown-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-brown-default-dark, var(--lq-color-accent))
-  );
+.lq-toggle[data-tint="green"] {
+  --lq-toggle-ring: var(--lq-color-accent);
 }
 
-.lq-toggle[data-tint="cyan"][data-state="on"] {
-  background-color: light-dark(
-    var(--lq-color-system-cyan-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-cyan-default-dark, var(--lq-color-accent))
-  );
-}
-
-.lq-toggle[data-tint="green"][data-state="on"] {
-  background-color: light-dark(
-    var(--lq-color-system-green-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-green-default-dark, var(--lq-color-accent))
-  );
-}
-
-.lq-toggle[data-tint="indigo"][data-state="on"] {
-  background-color: light-dark(
-    var(--lq-color-system-indigo-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-indigo-default-dark, var(--lq-color-accent))
-  );
-}
-
-.lq-toggle[data-tint="mint"][data-state="on"] {
-  background-color: light-dark(
-    var(--lq-color-system-mint-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-mint-default-dark, var(--lq-color-accent))
-  );
-}
-
-.lq-toggle[data-tint="orange"][data-state="on"] {
-  background-color: light-dark(
-    var(--lq-color-system-orange-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-orange-default-dark, var(--lq-color-accent))
-  );
-}
-
-.lq-toggle[data-tint="pink"][data-state="on"] {
-  background-color: light-dark(
-    var(--lq-color-system-pink-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-pink-default-dark, var(--lq-color-accent))
-  );
-}
-
-.lq-toggle[data-tint="purple"][data-state="on"] {
-  background-color: light-dark(
-    var(--lq-color-system-purple-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-purple-default-dark, var(--lq-color-accent))
-  );
-}
-
-.lq-toggle[data-tint="red"][data-state="on"] {
-  background-color: light-dark(
-    var(--lq-color-system-red-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-red-default-dark, var(--lq-color-accent))
-  );
-}
-
-.lq-toggle[data-tint="teal"][data-state="on"] {
-  background-color: light-dark(
-    var(--lq-color-system-teal-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-teal-default-dark, var(--lq-color-accent))
-  );
-}
-
-.lq-toggle[data-tint="yellow"][data-state="on"] {
-  background-color: light-dark(
-    var(--lq-color-system-yellow-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-yellow-default-dark, var(--lq-color-accent))
-  );
-}
-
-/* Tint axis — focus-ring colour. State-independent (the ring follows the tint
-   whether on or off), so these are [data-tint] only, not [data-state="on"].
-   Each maps --lq-toggle-ring to the same system-<tint>-default pair as the
-   on-track above; the :focus-visible rule reads it. `green` and `accent` are
-   intentionally omitted so they fall back to --lq-color-accent (system blue):
-   the default switch is tint="green", and the default ring is accent blue
-   (matching Button's untinted ring). NB: an explicit tint="green" is
-   indistinguishable from the default (both data-tint="green") so it also gets
-   the accent-blue ring. */
 .lq-toggle[data-tint="gray"] {
   --lq-toggle-ring: light-dark(
     var(--lq-color-system-gray-1-default-light, var(--lq-color-accent)),
     var(--lq-color-system-gray-1-default-dark, var(--lq-color-accent))
-  );
-}
-
-.lq-toggle[data-tint="blue"] {
-  --lq-toggle-ring: light-dark(
-    var(--lq-color-system-blue-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-blue-default-dark, var(--lq-color-accent))
-  );
-}
-
-.lq-toggle[data-tint="brown"] {
-  --lq-toggle-ring: light-dark(
-    var(--lq-color-system-brown-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-brown-default-dark, var(--lq-color-accent))
-  );
-}
-
-.lq-toggle[data-tint="cyan"] {
-  --lq-toggle-ring: light-dark(
-    var(--lq-color-system-cyan-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-cyan-default-dark, var(--lq-color-accent))
-  );
-}
-
-.lq-toggle[data-tint="indigo"] {
-  --lq-toggle-ring: light-dark(
-    var(--lq-color-system-indigo-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-indigo-default-dark, var(--lq-color-accent))
-  );
-}
-
-.lq-toggle[data-tint="mint"] {
-  --lq-toggle-ring: light-dark(
-    var(--lq-color-system-mint-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-mint-default-dark, var(--lq-color-accent))
-  );
-}
-
-.lq-toggle[data-tint="orange"] {
-  --lq-toggle-ring: light-dark(
-    var(--lq-color-system-orange-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-orange-default-dark, var(--lq-color-accent))
-  );
-}
-
-.lq-toggle[data-tint="pink"] {
-  --lq-toggle-ring: light-dark(
-    var(--lq-color-system-pink-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-pink-default-dark, var(--lq-color-accent))
-  );
-}
-
-.lq-toggle[data-tint="purple"] {
-  --lq-toggle-ring: light-dark(
-    var(--lq-color-system-purple-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-purple-default-dark, var(--lq-color-accent))
-  );
-}
-
-.lq-toggle[data-tint="red"] {
-  --lq-toggle-ring: light-dark(
-    var(--lq-color-system-red-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-red-default-dark, var(--lq-color-accent))
-  );
-}
-
-.lq-toggle[data-tint="teal"] {
-  --lq-toggle-ring: light-dark(
-    var(--lq-color-system-teal-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-teal-default-dark, var(--lq-color-accent))
-  );
-}
-
-.lq-toggle[data-tint="yellow"] {
-  --lq-toggle-ring: light-dark(
-    var(--lq-color-system-yellow-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-yellow-default-dark, var(--lq-color-accent))
   );
 }
 
@@ -1198,12 +951,12 @@
 /* Button-variant DISABLED = gray TEXT (scheme-adaptive macOS secondaryLabel:
    darker in light, lighter in dark) for both states. The fill accent is NOT
    touched, so a disabled+checked capsule KEEPS its tint fill (just dimmed); a
-   disabled+unchecked one is borderless gray text. opacity 0.6 is the shared
-   disabled dim (matching .lq-button:disabled). Specificity (0,3,0) — placed
+   disabled+unchecked one is borderless gray text. --lq-opacity-disabled is the
+   shared disabled dim (matching .lq-button:disabled). Specificity (0,3,0) — placed
    AFTER the checked rule so its gray `color` wins for both disabled states. */
 .lq-toggle[data-variant="button"]:disabled {
   color: light-dark(var(--lq-color-label-secondary-light), var(--lq-color-label-secondary-dark));
-  opacity: 0.6;
+  opacity: var(--lq-opacity-disabled);
 }
 
 /* Button variant: hide the sliding thumb — the capsule itself is the visual.
@@ -1238,13 +991,13 @@
  */
 @media (prefers-color-scheme: dark) {
   /*
-   * Dark disabled-off: stronger opacity clamp (~0.20) so a disabled-off switch
-   * track nearly disappears against the near-black background, matching the iOS sim
-   * refs/sim/toggle/dark/switch-states--default.png where "Disabled off" is almost
-   * invisible.
+   * Dark disabled-off: stronger opacity clamp (--lq-opacity-dim ≈ 0.20) so a
+   * disabled-off switch track nearly disappears against the near-black background,
+   * matching the iOS sim refs/sim/toggle/dark/switch-states--default.png where
+   * "Disabled off" is almost invisible.
    */
   .lq-toggle:disabled {
-    opacity: 0.2;
+    opacity: var(--lq-opacity-dim);
   }
 }
 
@@ -1381,9 +1134,9 @@
     2 *
     var(--lq-slider-pad, var(--lq-space-4))
   );
-  /* Magnifier box — matches Toggle's --lq-toggle-lens-w/h (56×40) so the pressed
-     bloom is identical between the two controls' shared <Thumb>. */
-  --lq-slider-lens-w: var(--lq-space-56);
+  /* Magnifier box — the shared <Thumb> lens (--lq-thumb-lens-w/h = 56×40) so the
+     pressed bloom is identical between Toggle and Slider's shared <Thumb>. */
+  --lq-slider-lens-w: var(--lq-thumb-lens-w);
   --lq-slider-lens-h: var(--lq-thumb-lens-h);
   /* Inactive track fill — visible grey groove in both light and dark schemes.
      Light: system-gray-3-light (#c7c7cc) gives a clearly readable rail capsule
@@ -1615,7 +1368,7 @@
 }
 
 .lq-slider[data-disabled] .lq-slider-fill {
-  opacity: 0.4;
+  opacity: var(--lq-opacity-muted);
 }
 
 /* Disabled knob stays a SOLID WHITE disc — NOT glassy. The coat keeps its
@@ -1624,100 +1377,100 @@
    filter on the whole thumb. Result: a muted white pill, not a translucent grey
    one that lets the glass show through. */
 .lq-slider[data-disabled] .lq-slider-thumb {
-  opacity: 0.6;
+  opacity: var(--lq-opacity-disabled);
 }
 
-/* Tint axis — set the per-tint accent token --lq-slider-ring on the root. The
-   accent fill background AND the :focus-visible ring both read it, so they share
-   ONE tint source (the Button / Toggle --lq-<comp>-ring pattern). Each maps to
-   the system-<tint>-default pair; `gray` keeps the universal --lq-color-accent
-   (the one tint that is intentionally flat). */
-.lq-slider[data-tint="gray"] {
-  --lq-slider-ring: var(--lq-color-accent);
-}
+/* ── Shared tint axis (LQ-733) ──────────────────────────────────────────────
+   --lq-tint-current resolves the active system accent for ANY [data-tint]
+   control: ONE source of truth replacing the per-component, per-tint light-dark()
+   duplication that Toggle / Slider / Button / TextField each used to re-declare.
+   Each tint maps to its system-<tint>-default light/dark pair, every channel
+   falling back to --lq-color-accent if the swatch token is absent.
 
-.lq-slider[data-tint="blue"] {
-  --lq-slider-ring: light-dark(
+   `gray` and `accent` are deliberately NOT mapped here: a control reads
+   `var(--lq-tint-current, <its own default>)`, so those two resolve to whatever
+   fallback each control chooses (e.g. Slider gray → --lq-color-accent). This is
+   an attribute-only selector (no class), which css_namespaced exempts. */
+[data-tint="blue"] {
+  --lq-tint-current: light-dark(
     var(--lq-color-system-blue-default-light, var(--lq-color-accent)),
     var(--lq-color-system-blue-default-dark, var(--lq-color-accent))
   );
 }
-
-.lq-slider[data-tint="brown"] {
-  --lq-slider-ring: light-dark(
+[data-tint="brown"] {
+  --lq-tint-current: light-dark(
     var(--lq-color-system-brown-default-light, var(--lq-color-accent)),
     var(--lq-color-system-brown-default-dark, var(--lq-color-accent))
   );
 }
-
-.lq-slider[data-tint="cyan"] {
-  --lq-slider-ring: light-dark(
+[data-tint="cyan"] {
+  --lq-tint-current: light-dark(
     var(--lq-color-system-cyan-default-light, var(--lq-color-accent)),
     var(--lq-color-system-cyan-default-dark, var(--lq-color-accent))
   );
 }
-
-.lq-slider[data-tint="green"] {
-  --lq-slider-ring: light-dark(
+[data-tint="green"] {
+  --lq-tint-current: light-dark(
     var(--lq-color-system-green-default-light, var(--lq-color-accent)),
     var(--lq-color-system-green-default-dark, var(--lq-color-accent))
   );
 }
-
-.lq-slider[data-tint="indigo"] {
-  --lq-slider-ring: light-dark(
+[data-tint="indigo"] {
+  --lq-tint-current: light-dark(
     var(--lq-color-system-indigo-default-light, var(--lq-color-accent)),
     var(--lq-color-system-indigo-default-dark, var(--lq-color-accent))
   );
 }
-
-.lq-slider[data-tint="mint"] {
-  --lq-slider-ring: light-dark(
+[data-tint="mint"] {
+  --lq-tint-current: light-dark(
     var(--lq-color-system-mint-default-light, var(--lq-color-accent)),
     var(--lq-color-system-mint-default-dark, var(--lq-color-accent))
   );
 }
-
-.lq-slider[data-tint="orange"] {
-  --lq-slider-ring: light-dark(
+[data-tint="orange"] {
+  --lq-tint-current: light-dark(
     var(--lq-color-system-orange-default-light, var(--lq-color-accent)),
     var(--lq-color-system-orange-default-dark, var(--lq-color-accent))
   );
 }
-
-.lq-slider[data-tint="pink"] {
-  --lq-slider-ring: light-dark(
+[data-tint="pink"] {
+  --lq-tint-current: light-dark(
     var(--lq-color-system-pink-default-light, var(--lq-color-accent)),
     var(--lq-color-system-pink-default-dark, var(--lq-color-accent))
   );
 }
-
-.lq-slider[data-tint="purple"] {
-  --lq-slider-ring: light-dark(
+[data-tint="purple"] {
+  --lq-tint-current: light-dark(
     var(--lq-color-system-purple-default-light, var(--lq-color-accent)),
     var(--lq-color-system-purple-default-dark, var(--lq-color-accent))
   );
 }
-
-.lq-slider[data-tint="red"] {
-  --lq-slider-ring: light-dark(
+[data-tint="red"] {
+  --lq-tint-current: light-dark(
     var(--lq-color-system-red-default-light, var(--lq-color-accent)),
     var(--lq-color-system-red-default-dark, var(--lq-color-accent))
   );
 }
-
-.lq-slider[data-tint="teal"] {
-  --lq-slider-ring: light-dark(
+[data-tint="teal"] {
+  --lq-tint-current: light-dark(
     var(--lq-color-system-teal-default-light, var(--lq-color-accent)),
     var(--lq-color-system-teal-default-dark, var(--lq-color-accent))
   );
 }
-
-.lq-slider[data-tint="yellow"] {
-  --lq-slider-ring: light-dark(
+[data-tint="yellow"] {
+  --lq-tint-current: light-dark(
     var(--lq-color-system-yellow-default-light, var(--lq-color-accent)),
     var(--lq-color-system-yellow-default-dark, var(--lq-color-accent))
   );
+}
+
+/* Slider tint — the accent fill background AND the :focus-visible ring both read
+   --lq-slider-ring, sourced from the shared --lq-tint-current. `gray` (and any
+   unmapped tint) falls back to --lq-color-accent — Slider's flat default. Slider
+   always emits data-tint (default "blue"), so this single rule covers every
+   case the twelve per-tint blocks used to. */
+.lq-slider[data-tint] {
+  --lq-slider-ring: var(--lq-tint-current, var(--lq-color-accent));
 }
 
 /* Variants — the init-form family, resolved via [data-variant]. `plain` is the
@@ -1795,11 +1548,6 @@
   --lq-stepper-hpad: var(--lq-stepper-pad, var(--lq-space-4));
   --lq-stepper-segment-w: calc(var(--lq-space-40) + var(--lq-space-4));
   --lq-stepper-divider-w: var(--lq-space-2);
-  --lq-stepper-disabled-opacity: 0.4;
-  /* at-limit-opacity: the glyph dim applied to the at-bound (min/max) segment.
-     Lower than disabled-opacity (0.4) so the bound cue is clearly perceptible
-     against the enabled segment on the other side. */
-  --lq-stepper-at-limit-opacity: 0.3;
 
   position: relative;
   display: inline-flex;
@@ -1932,7 +1680,7 @@
 }
 
 .lq-stepper[data-disabled] .lq-stepper-capsule {
-  opacity: var(--lq-stepper-disabled-opacity, 0.4);
+  opacity: var(--lq-opacity-muted);
 }
 
 .lq-stepper[data-disabled] .lq-stepper-segment {
@@ -1942,8 +1690,8 @@
 /* At-min: the decrement segment dims visibly to signal the − is inert.
    Per-segment dimming is applied via opacity on the whole segment (not just the
    glyph colour) so the change is clearly noticeable vs the enabled (+) side.
-   The opacity (0.3) is lower than the disabled capsule opacity (0.4) and was
-   tuned against the sim reference (refs/sim/stepper/light/variants--bounded-min.png):
+   --lq-opacity-faint (0.3) is lower than the disabled capsule --lq-opacity-muted
+   (0.4) and was tuned against the sim (refs/sim/stepper/light/variants--bounded-min.png):
    the at-limit segment appears notably faded compared to the active side,
    matching the selective per-segment fade shown in the reference. The glyph
    colour also shifts to --lq-color-label-secondary-* for dual-cue reinforcement
@@ -1951,7 +1699,7 @@
    that was absent before. */
 .lq-stepper[data-at-min] .lq-stepper-dec .lq-stepper-glyph {
   color: light-dark(var(--lq-color-label-secondary-light), var(--lq-color-label-secondary-dark));
-  opacity: var(--lq-stepper-at-limit-opacity, 0.3);
+  opacity: var(--lq-opacity-faint);
 }
 
 .lq-stepper[data-at-min] .lq-stepper-dec {
@@ -1963,7 +1711,7 @@
    colour + opacity dual cue (same tuning: 0.3 opacity). */
 .lq-stepper[data-at-max] .lq-stepper-inc .lq-stepper-glyph {
   color: light-dark(var(--lq-color-label-secondary-light), var(--lq-color-label-secondary-dark));
-  opacity: var(--lq-stepper-at-limit-opacity, 0.3);
+  opacity: var(--lq-opacity-faint);
 }
 
 .lq-stepper[data-at-max] .lq-stepper-inc {
@@ -2154,15 +1902,6 @@
    * shadow stack can be tuned without hunting for the colour value inline.
    */
   --lq-segmented-control-indicator-shadow: var(--lq-shadow-glass-edge), var(--lq-shadow-ambient-2);
-
-  /*
-   * Whole-control disabled opacity — the alpha at which the entire disabled
-   * segmented wrapper (track + indicator + labels) is rendered. Matches the
-   * reference's clearly-dimmed-but-still-legible treatment. Carried as a
-   * component-local token so the disabled rule references one alias (like Toggle's
-   * --lq-toggle-disabled-opacity and Stepper's --lq-stepper-disabled-opacity).
-   */
-  --lq-segmented-control-disabled-opacity: 0.6;
 
   /*
    * Resting indicator coat opacity — the alpha of the white coat when the pill is
@@ -2490,7 +2229,7 @@
 
 /* Per-segment disabled: dimmed and non-interactive (keyboard skips it in JS). */
 .lq-segmented-control-label:has(.lq-segmented-control-input:disabled) {
-  opacity: var(--lq-segmented-control-disabled-opacity);
+  opacity: var(--lq-opacity-disabled);
   cursor: default;
   pointer-events: none;
 }
@@ -2530,11 +2269,10 @@
 }
 
 /* Whole-control disabled: dim the ENTIRE wrapper (track + indicator + labels) and
-   suppress interaction. Opacity is driven by --lq-segmented-control-disabled-opacity so
-   it is tunable without touching the rule. The selection stays legible by
-   indicator position + label weight (ADR-0019). */
+   suppress interaction. Opacity is the shared --lq-opacity-disabled scale. The
+   selection stays legible by indicator position + label weight (ADR-0019). */
 .lq-segmented-control[data-disabled] {
-  opacity: var(--lq-segmented-control-disabled-opacity, 0.6);
+  opacity: var(--lq-opacity-disabled);
   pointer-events: none;
 }
 
@@ -2550,8 +2288,10 @@
    the base rule above; the others step the track height up/down the
    --lq-space-* scale. */
 .lq-segmented-control[data-size="mini"] {
-  /* Densest — toolbars. Shortest track. */
-  --lq-segmented-control-track-h: var(--lq-space-28);
+  /* Densest — toolbars. Shortest track: the HIG pointer-target minimum (28pt).
+     (Previously referenced a non-existent --lq-space-28 and silently fell back
+     to space-32, rendering identical to `small`; LQ-733 fix.) */
+  --lq-segmented-control-track-h: var(--lq-hit-target-min);
 }
 
 .lq-segmented-control[data-size="small"] {
@@ -2886,282 +2626,25 @@
 
 .lq-text-field[data-disabled] .lq-text-field-input {
   /* Dim the text content to match the visual dimming. */
-  opacity: 0.6;
+  opacity: var(--lq-opacity-disabled);
 }
 
-/* Tint axis — recolour the caret and selection highlight across the
-   system-colour palette. Toggle established the [data-tint] axis; TextField
-   adopts it for caret-color and ::selection background only (the shell fill and
-   border are tint-independent). Default = iOS system blue (the caret / selection
-   default per Apple HIG). `gray` falls back to --lq-color-accent. */
-.lq-text-field[data-tint="gray"] .lq-text-field-input {
-  caret-color: var(--lq-color-accent);
+/* Tint axis — caret, ::selection, and the focus ring all follow the shared
+   --lq-tint-current (the [data-tint] map earlier in this file); the shell fill
+   and border are tint-independent. `gray` and the untinted / `accent` cases
+   fall through to --lq-color-accent (system blue — the HIG caret/selection
+   default). TextField always emits data-tint (default "blue"), so these three
+   rules cover every palette cell the per-tint caret/selection/ring blocks did. */
+.lq-text-field[data-tint] .lq-text-field-input {
+  caret-color: var(--lq-tint-current, var(--lq-color-accent));
 }
 
-.lq-text-field[data-tint="gray"] .lq-text-field-input::selection {
-  background-color: var(--lq-color-accent);
+.lq-text-field[data-tint] .lq-text-field-input::selection {
+  background-color: var(--lq-tint-current, var(--lq-color-accent));
 }
 
-.lq-text-field[data-tint="blue"] .lq-text-field-input {
-  caret-color: light-dark(
-    var(--lq-color-system-blue-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-blue-default-dark, var(--lq-color-accent))
-  );
-}
-
-.lq-text-field[data-tint="blue"] .lq-text-field-input::selection {
-  background-color: light-dark(
-    var(--lq-color-system-blue-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-blue-default-dark, var(--lq-color-accent))
-  );
-}
-
-.lq-text-field[data-tint="red"] .lq-text-field-input {
-  caret-color: light-dark(
-    var(--lq-color-system-red-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-red-default-dark, var(--lq-color-accent))
-  );
-}
-
-.lq-text-field[data-tint="red"] .lq-text-field-input::selection {
-  background-color: light-dark(
-    var(--lq-color-system-red-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-red-default-dark, var(--lq-color-accent))
-  );
-}
-
-.lq-text-field[data-tint="orange"] .lq-text-field-input {
-  caret-color: light-dark(
-    var(--lq-color-system-orange-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-orange-default-dark, var(--lq-color-accent))
-  );
-}
-
-.lq-text-field[data-tint="orange"] .lq-text-field-input::selection {
-  background-color: light-dark(
-    var(--lq-color-system-orange-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-orange-default-dark, var(--lq-color-accent))
-  );
-}
-
-.lq-text-field[data-tint="yellow"] .lq-text-field-input {
-  caret-color: light-dark(
-    var(--lq-color-system-yellow-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-yellow-default-dark, var(--lq-color-accent))
-  );
-}
-
-.lq-text-field[data-tint="yellow"] .lq-text-field-input::selection {
-  background-color: light-dark(
-    var(--lq-color-system-yellow-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-yellow-default-dark, var(--lq-color-accent))
-  );
-}
-
-.lq-text-field[data-tint="green"] .lq-text-field-input {
-  caret-color: light-dark(
-    var(--lq-color-system-green-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-green-default-dark, var(--lq-color-accent))
-  );
-}
-
-.lq-text-field[data-tint="green"] .lq-text-field-input::selection {
-  background-color: light-dark(
-    var(--lq-color-system-green-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-green-default-dark, var(--lq-color-accent))
-  );
-}
-
-.lq-text-field[data-tint="mint"] .lq-text-field-input {
-  caret-color: light-dark(
-    var(--lq-color-system-mint-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-mint-default-dark, var(--lq-color-accent))
-  );
-}
-
-.lq-text-field[data-tint="mint"] .lq-text-field-input::selection {
-  background-color: light-dark(
-    var(--lq-color-system-mint-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-mint-default-dark, var(--lq-color-accent))
-  );
-}
-
-.lq-text-field[data-tint="teal"] .lq-text-field-input {
-  caret-color: light-dark(
-    var(--lq-color-system-teal-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-teal-default-dark, var(--lq-color-accent))
-  );
-}
-
-.lq-text-field[data-tint="teal"] .lq-text-field-input::selection {
-  background-color: light-dark(
-    var(--lq-color-system-teal-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-teal-default-dark, var(--lq-color-accent))
-  );
-}
-
-.lq-text-field[data-tint="cyan"] .lq-text-field-input {
-  caret-color: light-dark(
-    var(--lq-color-system-cyan-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-cyan-default-dark, var(--lq-color-accent))
-  );
-}
-
-.lq-text-field[data-tint="cyan"] .lq-text-field-input::selection {
-  background-color: light-dark(
-    var(--lq-color-system-cyan-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-cyan-default-dark, var(--lq-color-accent))
-  );
-}
-
-.lq-text-field[data-tint="indigo"] .lq-text-field-input {
-  caret-color: light-dark(
-    var(--lq-color-system-indigo-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-indigo-default-dark, var(--lq-color-accent))
-  );
-}
-
-.lq-text-field[data-tint="indigo"] .lq-text-field-input::selection {
-  background-color: light-dark(
-    var(--lq-color-system-indigo-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-indigo-default-dark, var(--lq-color-accent))
-  );
-}
-
-.lq-text-field[data-tint="purple"] .lq-text-field-input {
-  caret-color: light-dark(
-    var(--lq-color-system-purple-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-purple-default-dark, var(--lq-color-accent))
-  );
-}
-
-.lq-text-field[data-tint="purple"] .lq-text-field-input::selection {
-  background-color: light-dark(
-    var(--lq-color-system-purple-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-purple-default-dark, var(--lq-color-accent))
-  );
-}
-
-.lq-text-field[data-tint="pink"] .lq-text-field-input {
-  caret-color: light-dark(
-    var(--lq-color-system-pink-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-pink-default-dark, var(--lq-color-accent))
-  );
-}
-
-.lq-text-field[data-tint="pink"] .lq-text-field-input::selection {
-  background-color: light-dark(
-    var(--lq-color-system-pink-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-pink-default-dark, var(--lq-color-accent))
-  );
-}
-
-.lq-text-field[data-tint="brown"] .lq-text-field-input {
-  caret-color: light-dark(
-    var(--lq-color-system-brown-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-brown-default-dark, var(--lq-color-accent))
-  );
-}
-
-.lq-text-field[data-tint="brown"] .lq-text-field-input::selection {
-  background-color: light-dark(
-    var(--lq-color-system-brown-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-brown-default-dark, var(--lq-color-accent))
-  );
-}
-
-/* Focus-ring tint — set --lq-text-field-ring per [data-tint] across the
-   system-colour palette; the :focus-within outline above reads it. Mirrors
-   the caret/selection tint pairs so ring, caret, and selection share one
-   colour. `gray` maps to --lq-color-accent (matching the gray caret); the
-   untinted default / `accent` fall through the var() fallback to
-   --lq-color-accent (system blue). Same approach as Toggle / Slider. */
-.lq-text-field[data-tint="gray"] {
-  --lq-text-field-ring: var(--lq-color-accent);
-}
-
-.lq-text-field[data-tint="blue"] {
-  --lq-text-field-ring: light-dark(
-    var(--lq-color-system-blue-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-blue-default-dark, var(--lq-color-accent))
-  );
-}
-
-.lq-text-field[data-tint="red"] {
-  --lq-text-field-ring: light-dark(
-    var(--lq-color-system-red-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-red-default-dark, var(--lq-color-accent))
-  );
-}
-
-.lq-text-field[data-tint="orange"] {
-  --lq-text-field-ring: light-dark(
-    var(--lq-color-system-orange-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-orange-default-dark, var(--lq-color-accent))
-  );
-}
-
-.lq-text-field[data-tint="yellow"] {
-  --lq-text-field-ring: light-dark(
-    var(--lq-color-system-yellow-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-yellow-default-dark, var(--lq-color-accent))
-  );
-}
-
-.lq-text-field[data-tint="green"] {
-  --lq-text-field-ring: light-dark(
-    var(--lq-color-system-green-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-green-default-dark, var(--lq-color-accent))
-  );
-}
-
-.lq-text-field[data-tint="mint"] {
-  --lq-text-field-ring: light-dark(
-    var(--lq-color-system-mint-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-mint-default-dark, var(--lq-color-accent))
-  );
-}
-
-.lq-text-field[data-tint="teal"] {
-  --lq-text-field-ring: light-dark(
-    var(--lq-color-system-teal-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-teal-default-dark, var(--lq-color-accent))
-  );
-}
-
-.lq-text-field[data-tint="cyan"] {
-  --lq-text-field-ring: light-dark(
-    var(--lq-color-system-cyan-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-cyan-default-dark, var(--lq-color-accent))
-  );
-}
-
-.lq-text-field[data-tint="indigo"] {
-  --lq-text-field-ring: light-dark(
-    var(--lq-color-system-indigo-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-indigo-default-dark, var(--lq-color-accent))
-  );
-}
-
-.lq-text-field[data-tint="purple"] {
-  --lq-text-field-ring: light-dark(
-    var(--lq-color-system-purple-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-purple-default-dark, var(--lq-color-accent))
-  );
-}
-
-.lq-text-field[data-tint="pink"] {
-  --lq-text-field-ring: light-dark(
-    var(--lq-color-system-pink-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-pink-default-dark, var(--lq-color-accent))
-  );
-}
-
-.lq-text-field[data-tint="brown"] {
-  --lq-text-field-ring: light-dark(
-    var(--lq-color-system-brown-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-brown-default-dark, var(--lq-color-accent))
-  );
+.lq-text-field[data-tint] {
+  --lq-text-field-ring: var(--lq-tint-current, var(--lq-color-accent));
 }
 
 /*
@@ -3220,16 +2703,6 @@
 
   /* Spinner animation period (component-local; not a design token). */
   --lq-progress-spinner-period: 1s;
-
-  /* Spinner spoke opacity range — the active (brightest) spoke and the inactive
-     (dimmest/trailing) spoke. The JS component maps spoke index to the linear
-     interpolation between inactive and active across 12 steps. Setting active to
-     1 and inactive to a very low value (≈0.08) sharpens the iOS-like contrast
-     between the bright leading spoke and the near-invisible trailing spokes.
-     refs/sim/progress-indicator/light/sizes-circular--small-regular-large.png
-     shows clearly distinct bright/dim spokes in each spinner. */
-  --lq-progress-spinner-active-opacity: 1;
-  --lq-progress-spinner-inactive-opacity: 0.08;
 
   /* Vertical stack — the spinner/bar and its optional label share one column.
      Circular: align-items center so the label is centred BELOW the spinner.
@@ -4109,10 +3582,6 @@
 .lq-pop-up-button {
   display: inline-flex;
   position: relative;
-  /* Component-level disabled opacity — mirrors the shared 0.4 convention used
-     by Toggle, Stepper, Picker. Exposed as a custom prop so consumers can
-     override without touching ADR-0003-guarded values. */
-  --lq-pop-up-button-disabled-opacity: 0.4;
 }
 
 /* ---- Trigger (capsule button, not glass) ---- */
@@ -4142,78 +3611,12 @@
   user-select: none;
 }
 
-/* Tint axis — recolours the trigger button (chevron inherits color via cascade) */
-.lq-pop-up-button[data-tint="blue"] .lq-pop-up-button-trigger {
-  color: light-dark(
-    var(--lq-color-system-blue-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-blue-default-dark, var(--lq-color-accent))
-  );
-}
-.lq-pop-up-button[data-tint="red"] .lq-pop-up-button-trigger {
-  color: light-dark(
-    var(--lq-color-system-red-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-red-default-dark, var(--lq-color-accent))
-  );
-}
-.lq-pop-up-button[data-tint="green"] .lq-pop-up-button-trigger {
-  color: light-dark(
-    var(--lq-color-system-green-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-green-default-dark, var(--lq-color-accent))
-  );
-}
-.lq-pop-up-button[data-tint="orange"] .lq-pop-up-button-trigger {
-  color: light-dark(
-    var(--lq-color-system-orange-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-orange-default-dark, var(--lq-color-accent))
-  );
-}
-.lq-pop-up-button[data-tint="purple"] .lq-pop-up-button-trigger {
-  color: light-dark(
-    var(--lq-color-system-purple-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-purple-default-dark, var(--lq-color-accent))
-  );
-}
-.lq-pop-up-button[data-tint="yellow"] .lq-pop-up-button-trigger {
-  color: light-dark(
-    var(--lq-color-system-yellow-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-yellow-default-dark, var(--lq-color-accent))
-  );
-}
-.lq-pop-up-button[data-tint="pink"] .lq-pop-up-button-trigger {
-  color: light-dark(
-    var(--lq-color-system-pink-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-pink-default-dark, var(--lq-color-accent))
-  );
-}
-.lq-pop-up-button[data-tint="indigo"] .lq-pop-up-button-trigger {
-  color: light-dark(
-    var(--lq-color-system-indigo-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-indigo-default-dark, var(--lq-color-accent))
-  );
-}
-.lq-pop-up-button[data-tint="teal"] .lq-pop-up-button-trigger {
-  color: light-dark(
-    var(--lq-color-system-teal-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-teal-default-dark, var(--lq-color-accent))
-  );
-}
-.lq-pop-up-button[data-tint="mint"] .lq-pop-up-button-trigger {
-  color: light-dark(
-    var(--lq-color-system-mint-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-mint-default-dark, var(--lq-color-accent))
-  );
-}
-.lq-pop-up-button[data-tint="cyan"] .lq-pop-up-button-trigger {
-  color: light-dark(
-    var(--lq-color-system-cyan-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-cyan-default-dark, var(--lq-color-accent))
-  );
-}
-.lq-pop-up-button[data-tint="brown"] .lq-pop-up-button-trigger {
-  color: light-dark(
-    var(--lq-color-system-brown-default-light, var(--lq-color-accent)),
-    var(--lq-color-system-brown-default-dark, var(--lq-color-accent))
-  );
+/* Tint axis — recolours the trigger (chevron inherits via cascade) from the
+   shared --lq-tint-current (the [data-tint] map earlier in this file). `gray`
+   overrides to the system-gray swatch; untinted triggers keep --lq-color-accent
+   (the base trigger colour above). */
+.lq-pop-up-button[data-tint] .lq-pop-up-button-trigger {
+  color: var(--lq-tint-current, var(--lq-color-accent));
 }
 .lq-pop-up-button[data-tint="gray"] .lq-pop-up-button-trigger {
   color: light-dark(
@@ -4231,12 +3634,12 @@
 }
 
 /* Disabled whole-control — dim the entire control (section-card row included)
-   via the component disabled-opacity token, matching the iOS disabled treatment
+   via the shared --lq-opacity-muted scale, matching the iOS disabled treatment
    (refs/sim/pop-up-button/light/disabled--state.png and dark variant). The
    trigger label + chevron receive the muted colour via the cascade; the root
    opacity dims the whole pill including its glass fill and rim. */
 .lq-pop-up-button[data-disabled] {
-  opacity: var(--lq-pop-up-button-disabled-opacity, 0.4);
+  opacity: var(--lq-opacity-muted);
   pointer-events: none;
 }
 
@@ -4302,7 +3705,7 @@
 }
 
 .lq-pop-up-button-option--disabled {
-  opacity: 0.4;
+  opacity: var(--lq-opacity-muted);
   pointer-events: none;
   cursor: default;
 }
@@ -4358,7 +3761,7 @@
 }
 
 .lq-pop-up-button-menuitem--disabled {
-  opacity: 0.4;
+  opacity: var(--lq-opacity-muted);
   pointer-events: none;
   cursor: default;
 }
@@ -4568,7 +3971,7 @@
 
 /* Disabled item */
 .lq-menu-item--disabled {
-  opacity: 0.4;
+  opacity: var(--lq-opacity-muted);
   pointer-events: none;
   cursor: default;
 }
@@ -4593,7 +3996,7 @@
   border-block-start: var(--lq-space-2) solid var(--lq-color-separator);
   margin-block: var(--lq-space-4);
   margin-inline: var(--lq-menu-item-hpad, var(--lq-space-8));
-  opacity: 0.4;
+  opacity: var(--lq-opacity-muted);
 }
 
 /* Submenu parent row chevron */

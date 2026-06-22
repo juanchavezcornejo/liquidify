@@ -6,7 +6,8 @@ export type Platform = 'macos' | 'ios' | 'ipados';
 /**
  * All token categories (ADR-0003 baseline of 13 + glass-engine added by
  * ADR-0006 for L1 SVG refraction filter parameters; font-family added by
- * LQ-530 for the default web-neutral sans stack).
+ * LQ-530 for the default web-neutral sans stack; opacity added by LQ-733
+ * for the shared inert/de-emphasised state scale).
  *
  * Each maps to a `src/raw/<platform>/<category>.json` source file.
  */
@@ -19,6 +20,7 @@ export const CATEGORIES = [
   'font-family',
   'font-weight',
   'color',
+  'opacity',
   'shadow',
   'duration',
   'easing',
