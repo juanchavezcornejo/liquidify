@@ -340,6 +340,24 @@ describe("Picker segmented — keyboard navigation", () => {
     expect(onChange).toHaveBeenCalledWith("blue")
   })
 
+  it("ArrowRight skips disabled item", async () => {
+    const user = userEvent.setup()
+    const onChange = vi.fn()
+    render(
+      <Picker
+        aria-label={LABEL}
+        items={ITEMS_WITH_DISABLED}
+        variant="segmented"
+        defaultValue="red"
+        onChange={onChange}
+      />,
+    )
+    const group = screen.getByRole("radiogroup", { name: LABEL })
+    within(group).getByRole("radio", { name: /red/i }).focus()
+    await user.keyboard("{ArrowRight}")
+    expect(onChange).toHaveBeenCalledWith("blue")
+  })
+
   it("segmented: selected item has aria-checked='true'", () => {
     render(<Picker aria-label={LABEL} items={ITEMS} variant="segmented" defaultValue="green" />)
     const group = screen.getByRole("radiogroup", { name: LABEL })
