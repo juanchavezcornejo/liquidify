@@ -140,25 +140,25 @@ const renderPage: Story["render"] = (args) => (
         </Grid>
       </StorySection>
     </SectionCard>
+
+    {/* Icons — leading / trailing / icon-only slots. The glyph inherits the
+        label colour (currentColor) via PressableSurface, so it always matches
+        its text. The third button is icon-only (no children) and takes its
+        accessible name from aria-label. */}
+    <SectionCard>
+      <StorySection title="Icons">
+        <Row>
+          <Button variant="bordered" leadingIcon={<Icon name="checkmark" />}>
+            Confirm
+          </Button>
+          <Button variant="bordered" trailingIcon={<Icon name="chevron-up-down" />}>
+            Sort
+          </Button>
+          <Button variant="bordered" leadingIcon={<Icon name="list-bullet" />} aria-label="List" />
+        </Row>
+      </StorySection>
+    </SectionCard>
   </Stack>
 )
 
 export const Default: Story = { render: renderPage }
-
-export const Icons: Story = {
-  render: () => (
-    <SectionCard>
-      <Stack>
-        <Row>
-          <Button variant="glass" leadingIcon={<Icon name="checkmark" />}>
-            Confirm
-          </Button>
-          <Button variant="glass" trailingIcon={<Icon name="chevron-up-down" />}>
-            Sort
-          </Button>
-          <Button variant="glass" leadingIcon={<Icon name="list-bullet" />} aria-label="List" />
-        </Row>
-      </Stack>
-    </SectionCard>
-  ),
-}

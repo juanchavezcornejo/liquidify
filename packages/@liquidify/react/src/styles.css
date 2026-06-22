@@ -2016,6 +2016,15 @@
   stroke: currentColor;
 }
 
+/* The Icon hardcodes color: label-primary as its standalone default. Inside any
+   PressableSurface content row (Button, the Picker menu trigger, the Toggle
+   button variant) a leading/trailing glyph must instead follow the surrounding
+   label colour via currentColor, so the icon always matches its text. Placed
+   after the base .lq-icon rule so specificity ascends (noDescendingSpecificity). */
+.lq-pressable-content .lq-icon {
+  color: inherit;
+}
+
 /* The Icon hardcodes color: label-primary as its standalone default; inside the
    Toggle button-variant label it must instead follow the button's state colour
    (tint when checked/unchecked, gray when disabled) via currentColor. Placed

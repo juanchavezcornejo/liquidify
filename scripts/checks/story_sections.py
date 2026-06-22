@@ -19,6 +19,7 @@ VOCAB = {
     "Sizes",
     "Roles",
     "States & Content",
+    "Icons",
     "Tint palette",
     "Palette",
     "Segmented",

@@ -15,7 +15,6 @@ import { expect, test } from "@playwright/test"
 import { runAxeWithHigPolicy } from "../../test-utils/axe"
 
 const STORY = "/iframe.html?id=controls-button--default&viewMode=story"
-const ICONS_STORY = "/iframe.html?id=controls-button--icons&viewMode=story"
 
 const VIEWPORTS = [
   { name: "sm", width: 640, height: 480 },
@@ -96,13 +95,19 @@ test.describe("Button", () => {
     })
   }
 
-  test("icon slots + icon-only render", { tag: "@visual" }, async ({ page }) => {
+  // The Icons section lives on the Default page below the fold, so the
+  // viewport screenshots above don't capture it. Screenshot just the icon row
+  // (a locator) to keep visual regression on the leading/trailing/icon-only
+  // slots AND the glyph-inherits-label-colour behaviour.
+  test("icons inherit label colour (Icons section)", { tag: "@visual" }, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" })
     await page.setViewportSize({ width: 768, height: 600 })
-    await page.goto(ICONS_STORY)
-    // Wait for the first button (leading icon button) to be attached.
-    await page.getByRole("button", { name: "Confirm" }).waitFor()
-    await expect(page).toHaveScreenshot("button-icons.png", {
+    await page.goto(STORY)
+    const confirm = page.getByRole("button", { name: "Confirm" })
+    await confirm.scrollIntoViewIfNeeded()
+    // The Row wrapping the three icon buttons is the button's flex-row parent.
+    const row = confirm.locator("..")
+    await expect(row).toHaveScreenshot("button-icons.png", {
       maxDiffPixelRatio: 0.005,
     })
   })
