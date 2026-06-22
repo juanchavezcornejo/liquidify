@@ -4,18 +4,18 @@
  * Picker — the multi-style value-selection control of the `\@liquidify/react`
  * package.
  *
- * The web analogue of SwiftUI `Picker(…)` with its five `pickerStyle`
- * variants: `menu`, `inline`, `wheel`, `navigationLink`, and `palette`.
+ * The web analogue of SwiftUI `Picker(…)` with its three `pickerStyle`
+ * variants: `menu`, `wheel`, and `segmented`.
  * Renders Apple's Liquid Glass material via the CSS/SVG glass engine
  * (ADR-0009). The glass material appears on the floating popover panel
- * (`menu`/`navigationLink` styles) and on the sliding selection pill
- * (`inline`/`palette` styles) and the center selection band (`wheel` style).
+ * (`menu` style) and on the sliding selection pill
+ * (`segmented` style) and the center selection band (`wheel` style).
  * Container bodies and rows are not glass.
  *
  * @remarks
  * Spec: LQ-716. Geometry, colour, and motion are resolved entirely through
  * `var(--lq-*)` tokens via `data-*` attribute selectors in `styles.css`; no raw
- * units live in source (ADR-0003). The `menu`/`navigationLink` trigger is a
+ * units live in source (ADR-0003). The `menu` trigger is a
  * borderless Button (accent label + trailing up/down arrows icon); clicking it
  * blooms a glass listbox open via the shared liquid-lens "Bloom" animation
  * (`useLiquidLens`, the same controller the flagship "Dropdown" drives). The
@@ -55,21 +55,22 @@ import {
 import { createPortal } from "react-dom"
 import { Icon } from "../../icon"
 import type { ControlProps } from "../../liquid-component-props"
-import { Thumb } from "../../thumb"
+import { Thumb } from "../../shared/thumb"
+import { Track } from "../../shared/track"
 import "../../styles.css"
 
 export type { ControlProps } from "../../liquid-component-props"
 
 /** The visual variants of the Picker — maps to SwiftUI `pickerStyle`. */
-export type PickerVariant = "menu" | "inline" | "wheel" | "navigationLink" | "palette"
+export type PickerVariant = "menu" | "wheel" | "segmented"
 
 /**
- * The corner the `menu`/`navigationLink` bloom panel anchors to.
+ * The corner the `menu` bloom panel anchors to.
  *
  * The panel overlaps the trigger: its matching corner seats on the trigger's
  * same corner and the bloom grows away from it — `"top-left"` grows down-right,
  * `"top-right"` down-left, `"bottom-left"` up-right, `"bottom-right"` up-left.
- * Ignored by the `inline`, `palette`, and `wheel` styles (no popover).
+ * Ignored by the `segmented` and `wheel` styles (no popover).
  */
 export type PickerPlacement = "top-left" | "top-right" | "bottom-left" | "bottom-right"
 
@@ -79,7 +80,7 @@ export type PickerPlacement = "top-left" | "top-right" | "bottom-left" | "bottom
  * `value` is the stable controlled key; `label` is the visible content (text
  * or an icon node); `disabled` greys the option, ignores taps, and skips it
  * during keyboard navigation. `icon` is an optional leading icon for the
- * `palette` style.
+ * `segmented` style.
  */
 export interface PickerItem {
   /** Stable key — the controlled value committed when this item is selected. */
@@ -88,7 +89,7 @@ export interface PickerItem {
   readonly label: ReactNode
   /** When `true`, the item is greyed, ignores taps, and is keyboard-skipped. */
   readonly disabled?: boolean
-  /** Optional leading icon for the `palette` style. */
+  /** Optional leading icon for the `segmented` style. */
   readonly icon?: ReactNode
 }
 
@@ -149,15 +150,8 @@ export interface PickerProps extends ControlProps, Pick<AriaAttributes, "aria-la
   readonly variant?: PickerVariant
 
   /**
-   * Optional visible caption node — the leading accent label of the
-   * `navigationLink` variant (a supplement to `aria-label`, not a replacement).
-   * Ignored by the other variants.
-   */
-  readonly children?: ReactNode
-
-  /**
-   * Uncontrolled seed for the open state of the menu/navigationLink popover
-   * panel. Ignored for `inline`, `palette`, and `wheel` styles.
+   * Uncontrolled seed for the open state of the menu popover panel. Ignored
+   * for `segmented` and `wheel` styles.
    *
    * Pass `defaultOpen={true}` in a Storybook story or test to pre-open the
    * listbox panel for visual grading without a user interaction.
@@ -167,9 +161,9 @@ export interface PickerProps extends ControlProps, Pick<AriaAttributes, "aria-la
   readonly defaultOpen?: boolean
 
   /**
-   * Which corner the `menu`/`navigationLink` bloom panel anchors to — its
-   * matching corner seats on the trigger's same corner and the panel grows
-   * away from it. Ignored for `inline`, `palette`, and `wheel` styles.
+   * Which corner the `menu` bloom panel anchors to — its matching corner seats
+   * on the trigger's same corner and the panel grows away from it. Ignored for
+   * `segmented` and `wheel` styles.
    *
    * @defaultValue `"top-left"`
    */
@@ -208,14 +202,9 @@ const edgeIndex = (items: readonly PickerItem[], dir: 1 | -1): number => {
   return 0
 }
 
-/** Delay (ms) between the press inflate and the glide — grow→slide feel. */
-const SELECT_GLIDE_DELAY_MS = 90
-/** How long the magnifier stays bloomed after glide starts. */
-const SELECT_GLIDE_HOLD_MS = 360
-
 /**
  * Palette gesture tuning — lifted verbatim from SegmentedControl so the
- * `palette` style is the same control: it renders the SegmentedControl glass
+ * `segmented` style is the same control: it renders the SegmentedControl glass
  * surface, magnifier {@link Thumb}, and lens machinery (the `pickerStyle` SwiftUI
  * maps to a segmented presentation). {@link DRAG_DEADZONE} is the px below which a
  * pointer move counts as a tap, not a drag; {@link GLIDE_DEFLATE_MS} is the beat
@@ -238,10 +227,10 @@ const BLOOM_PEAK_SCALE = 70
 /**
  * Picker — the multi-style value-selection control of `\@liquidify/react`.
  *
- * Renders one of five picker styles based on the `variant` prop, each mapping
+ * Renders one of three picker styles based on the `variant` prop, each mapping
  * to a SwiftUI `pickerStyle`. The glass material renders on the floating
- * popover panel (`menu`/`navigationLink`) or on the sliding indicator pill
- * (`inline`/`palette`) or the center selection band (`wheel`). Controlled or
+ * popover panel (`menu`) or on the sliding indicator pill
+ * (`segmented`) or the center selection band (`wheel`). Controlled or
  * uncontrolled per ADR-0015.
  *
  * @param props - See {@link PickerProps}.
@@ -249,8 +238,8 @@ const BLOOM_PEAK_SCALE = 70
  * @remarks
  * - Named export only. No default export (ADR, biome).
  * - Styling tokens-only (ADR-0003). Glass surface via `GlassPrimitive`.
- * - The `menu`/`navigationLink` dropdown is a liquid-lens Bloom popup (see the
- *   component-level remarks); `inline`/`palette`/`wheel` are always-inline.
+ * - The `menu` dropdown is a liquid-lens Bloom popup (see the
+ *   component-level remarks); `segmented`/`wheel` are always-inline.
  *
  * @example
  * ```tsx
@@ -266,7 +255,6 @@ export const Picker = ({
   variant = "menu",
   className,
   ref: forwardedRef,
-  children,
   defaultOpen = false,
   placement = "top-left",
   "aria-label": ariaLabel,
@@ -294,25 +282,9 @@ export const Picker = ({
     [isControlled, onChange],
   )
 
-  if (variant === "inline") {
+  if (variant === "segmented") {
     return (
-      <PickerInlineImpl
-        items={items}
-        selectedValue={resolved}
-        disabled={disabled}
-        ariaLabel={ariaLabel}
-        ariaLabelledby={ariaLabelledby}
-        onSelect={handleSelect}
-        setRef={setRef}
-        rootRef={rootRef}
-        className={className}
-      />
-    )
-  }
-
-  if (variant === "palette") {
-    return (
-      <PickerPaletteImpl
+      <PickerSegmentedImpl
         items={items}
         selectedValue={resolved}
         disabled={disabled}
@@ -341,14 +313,11 @@ export const Picker = ({
     )
   }
 
-  // "menu" and "navigationLink" share the same popover-based picker
   return (
     <PickerMenuImpl
       items={items}
       selectedValue={resolved}
       disabled={disabled}
-      pickerStyle={variant === "navigationLink" ? "navigationLink" : "menu"}
-      label={children}
       ariaLabel={ariaLabel}
       ariaLabelledby={ariaLabelledby}
       onSelect={handleSelect}
@@ -378,8 +347,6 @@ interface MenuImplProps {
   readonly items: readonly PickerItem[]
   readonly selectedValue: string
   readonly disabled: boolean
-  readonly pickerStyle: "menu" | "navigationLink"
-  readonly label?: ReactNode
   readonly ariaLabel?: string
   readonly ariaLabelledby?: string
   readonly onSelect: (value: string) => void
@@ -393,8 +360,6 @@ function PickerMenuImpl({
   items,
   selectedValue,
   disabled,
-  pickerStyle,
-  label,
   ariaLabel,
   ariaLabelledby,
   onSelect,
@@ -523,7 +488,6 @@ function PickerMenuImpl({
   }
 
   const selectedLabel = items.find((it) => it.value === selectedValue)?.label ?? selectedValue
-  const isNavLink = pickerStyle === "navigationLink"
 
   // The portalled bloom panel — stays mounted so both open and close animate;
   // its own `data-state` gates visibility / pointer-events (CSS). Positioned
@@ -578,18 +542,12 @@ function PickerMenuImpl({
     <div
       ref={setRootRef}
       data-testid="picker-root"
-      data-variant={isNavLink ? "navigationLink" : "menu"}
+      data-variant="menu"
       data-state={isOpen ? "open" : "idle"}
       data-disabled={disabled || undefined}
       aria-disabled={disabled || undefined}
       className={["lq-picker", className].filter(Boolean).join(" ")}
     >
-      {/* navigationLink style: leading accent label + trailing value+chevron */}
-      {isNavLink && (
-        <span className="lq-picker-navlink-label" aria-hidden="true">
-          {label}
-        </span>
-      )}
       {/* Trigger — a borderless Button: accent label + trailing up/down arrows. */}
       <button
         ref={triggerRef}
@@ -601,7 +559,7 @@ function PickerMenuImpl({
         aria-labelledby={ariaLabelledby}
         disabled={disabled}
         data-value={selectedValue}
-        className={["lq-picker-trigger", isNavLink ? "lq-picker-trigger--navlink" : ""].filter(Boolean).join(" ")}
+        className="lq-picker-trigger"
         tabIndex={disabled ? -1 : 0}
         onClick={() => {
           if (disabled) return
@@ -610,8 +568,7 @@ function PickerMenuImpl({
         }}
       >
         <span className="lq-picker-trigger-label">{selectedLabel}</span>
-        {/* navigationLink resting state: no trailing chevron (matches sim ref) */}
-        {!isNavLink && <Icon name="chevron-up-down" className="lq-picker-chevron" />}
+        <Icon name="chevron-up-down" className="lq-picker-chevron" />
       </button>
       {typeof document !== "undefined" ? createPortal(panel, document.body) : panel}
     </div>
@@ -619,10 +576,10 @@ function PickerMenuImpl({
 }
 
 // ---------------------------------------------------------------------------
-// PickerInlineImpl — inline style
+// PickerSegmentedImpl — segmented style
 // ---------------------------------------------------------------------------
 
-interface InlineImplProps {
+interface SegmentedImplProps {
   readonly items: readonly PickerItem[]
   readonly selectedValue: string
   readonly disabled: boolean
@@ -634,7 +591,7 @@ interface InlineImplProps {
   readonly className?: string
 }
 
-function PickerInlineImpl({
+function PickerSegmentedImpl({
   items,
   selectedValue,
   disabled,
@@ -644,163 +601,15 @@ function PickerInlineImpl({
   setRef,
   rootRef,
   className,
-}: InlineImplProps): ReactElement {
-  const pillRef = useRef<HTMLDivElement>(null)
-  const selectedIndex = indexOf(items, selectedValue)
-  const seeded = useRef(false)
-  const glideTimers = useRef<{ start: number; end: number }>({ start: 0, end: 0 })
-
-  const lens = useLiquidLens(pillRef, { shape: "pill", ...LENS_PRESETS.segmented })
-
-  const rowHeight = useCallback((): number => {
-    const rect = rootRef.current?.getBoundingClientRect()
-    /* v8 ignore next -- jsdom getBoundingClientRect mocked in tests; real browsers measure non-zero */
-    if (rect === undefined || rect.height === 0 || items.length === 0) return 1
-    return rect.height / items.length
-  }, [items.length, rootRef])
-
-  useEffect(() => {
-    if (lens === null || seeded.current) return
-    seeded.current = true
-    lens.moveTo(selectedIndex * rowHeight(), { immediate: true })
-  }, [lens, selectedIndex, rowHeight])
-
-  useEffect(() => {
-    const timers = glideTimers.current
-    return () => {
-      window.clearTimeout(timers.start)
-      window.clearTimeout(timers.end)
-    }
-  }, [])
-
-  const commit = useCallback(
-    (index: number): void => {
-      const next = items[index]
-      if (next === undefined || next.disabled) return
-      onSelect(next.value)
-      window.clearTimeout(glideTimers.current.start)
-      window.clearTimeout(glideTimers.current.end)
-      lens?.grab()
-      glideTimers.current.start = window.setTimeout(() => {
-        lens?.moveTo(index * rowHeight())
-      }, SELECT_GLIDE_DELAY_MS)
-      glideTimers.current.end = window.setTimeout(() => {
-        lens?.release()
-      }, SELECT_GLIDE_DELAY_MS + SELECT_GLIDE_HOLD_MS)
-    },
-    [items, onSelect, lens, rowHeight],
-  )
-
-  return (
-    <div
-      ref={setRef}
-      role="listbox"
-      data-testid="picker-root"
-      data-variant="inline"
-      data-state="idle"
-      data-disabled={disabled || undefined}
-      aria-label={ariaLabel}
-      aria-labelledby={ariaLabelledby}
-      aria-disabled={disabled || undefined}
-      className={["lq-picker", "lq-picker--inline", className].filter(Boolean).join(" ")}
-      onKeyDown={(e: KeyboardEvent<HTMLDivElement>) => {
-        if (disabled) return
-        let next: number | null = null
-        switch (e.key) {
-          case "ArrowDown":
-            next = stepIndex(items, selectedIndex, 1)
-            break
-          case "ArrowUp":
-            next = stepIndex(items, selectedIndex, -1)
-            break
-          case "Home":
-            next = edgeIndex(items, 1)
-            break
-          case "End":
-            next = edgeIndex(items, -1)
-            break
-          default:
-            return
-        }
-        e.preventDefault()
-        if (next === selectedIndex) return
-        commit(next)
-      }}
-    >
-      <GlassPrimitive
-        ref={pillRef}
-        as="span"
-        material="frosted"
-        perf="high"
-        shape="pill"
-        className="lq-picker-indicator"
-        aria-hidden="true"
-      >
-        <span aria-hidden="true" className="lq-picker-coat" />
-      </GlassPrimitive>
-      {items.map((item, i) => (
-        <div
-          key={item.value}
-          role="option"
-          aria-selected={i === selectedIndex}
-          aria-disabled={item.disabled || undefined}
-          tabIndex={disabled || item.disabled ? -1 : i === selectedIndex ? 0 : -1}
-          className={["lq-picker-inline-option", i === selectedIndex ? "lq-picker-inline-option--selected" : ""]
-            .filter(Boolean)
-            .join(" ")}
-          onClick={() => {
-            if (disabled || item.disabled) return
-            commit(i)
-          }}
-          onKeyDown={(e: KeyboardEvent<HTMLDivElement>) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault()
-              if (!disabled && !item.disabled) commit(i)
-            }
-          }}
-        >
-          {item.label}
-        </div>
-      ))}
-    </div>
-  )
-}
-
-// ---------------------------------------------------------------------------
-// PickerPaletteImpl — palette style
-// ---------------------------------------------------------------------------
-
-interface PaletteImplProps {
-  readonly items: readonly PickerItem[]
-  readonly selectedValue: string
-  readonly disabled: boolean
-  readonly ariaLabel?: string
-  readonly ariaLabelledby?: string
-  readonly onSelect: (value: string) => void
-  readonly setRef: (node: HTMLDivElement | null) => void
-  readonly rootRef: React.RefObject<HTMLDivElement | null>
-  readonly className?: string
-}
-
-function PickerPaletteImpl({
-  items,
-  selectedValue,
-  disabled,
-  ariaLabel,
-  ariaLabelledby,
-  onSelect,
-  setRef,
-  rootRef,
-  className,
-}: PaletteImplProps): ReactElement {
-  // The `palette` style IS a SegmentedControl: it renders the SegmentedControl
+}: SegmentedImplProps): ReactElement {
+  // The `segmented` style IS a SegmentedControl: it renders the SegmentedControl
   // glass surface, magnifier Thumb, native radios, and lens machinery verbatim
   // (`.lq-segmented-control*` classes + tokens), so its look and feel are
   // byte-identical — the only difference is the public surface (`<Picker
-  // variant="palette">`). Body lifted from SegmentedControl, with selection owned
+  // variant="segmented">`). Body lifted from SegmentedControl, with selection owned
   // by the Picker parent (`selectedValue` / `onSelect`) instead of local state.
   const selectedIndex = indexOf(items, selectedValue)
-  // A per-instance name scopes the native radio group so two palettes never share
+  // A per-instance name scopes the native radio group so two segmented pickers never share
   // a selection.
   const groupName = useId()
 
@@ -907,7 +716,7 @@ function PickerPaletteImpl({
       ref={setRef}
       role="radiogroup"
       data-testid="picker-root"
-      data-variant="palette"
+      data-variant="segmented"
       aria-label={ariaLabel}
       aria-labelledby={ariaLabelledby}
       aria-disabled={disabled || undefined}
@@ -915,7 +724,7 @@ function PickerPaletteImpl({
       data-disabled={disabled || undefined}
       data-size="regular"
       data-count={items.length}
-      data-display="block"
+      data-distribution="fill"
       className={["lq-segmented-control", glassClassName].filter(Boolean).join(" ")}
       onKeyDown={(e: KeyboardEvent<HTMLDivElement>) => {
         if (disabled) return
@@ -995,7 +804,9 @@ function PickerPaletteImpl({
         lens?.release()
       }}
     >
-      <Thumb ref={pillRef} className="lq-segmented-control-indicator" coatClassName="lq-toggle-coat" />
+      <Track className="lq-segmented-control-indicator-track">
+        <Thumb ref={pillRef} className="lq-segmented-control-indicator" coatClassName="lq-toggle-coat" />
+      </Track>
       {items.map((item, i) => (
         // Each segment is a real <input type="radio"> (native semantics + keyboard)
         // visually hidden behind its <label>; the label carries the glass styling

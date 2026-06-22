@@ -21,6 +21,7 @@ VOCAB = {
     "States & Content",
     "Tint palette",
     "Palette",
+    "Segmented",
     "Wheel",
     "Layout",
     "Placement",

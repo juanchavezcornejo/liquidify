@@ -748,6 +748,14 @@
   transition: background-color var(--lq-duration-standard) var(--lq-easing-standard);
 }
 
+/* Track wrapper for Toggle's indicator — display: contents makes the span
+   transparent to layout so the absolutely-positioned Thumb still positions
+   relative to .lq-toggle (its nearest positioned ancestor, position: relative),
+   with identical geometry to the pre-wrapper state. */
+.lq-toggle-indicator-track {
+  display: contents;
+}
+
 /* The glass thumb: a horizontal PILL (wider than tall, fully rounded ends) that
    grows from the rest knob to the larger magnifier on press (bulging past the
    track rim like the slider), travelling off→on as a compositor transform
@@ -1882,10 +1890,8 @@
  * for Stepper — the demo renders an untinted capsule).
  */
 .lq-stepper:focus-visible {
-  outline: none;
-  box-shadow:
-    0 0 0 var(--lq-space-2) var(--lq-color-bg-primary),
-    0 0 0 var(--lq-space-4) var(--lq-color-accent);
+  outline: var(--lq-space-2) solid var(--lq-color-accent);
+  outline-offset: var(--lq-space-2);
 }
 
 /* --- specificity (0,2,0): attribute selectors --- */
@@ -2201,6 +2207,15 @@
   display: inline-grid;
 }
 
+/* Track wrapper for SegmentedControl's indicator — display: contents removes
+   the span from the grid flow so it does not become a spurious 1fr column in
+   the control's grid-auto-flow: column layout. The absolutely-positioned
+   Thumb child still positions relative to .lq-segmented-control
+   (position: relative), identical to the pre-wrapper state. */
+.lq-segmented-control-indicator-track {
+  display: contents;
+}
+
 /* The glass indicator pill: inset a few pt from the rail, sized to one segment
    (column width set per [data-count] below). On selection it BLOOMS into the
    magnifier — its box interpolates per-axis off --lq-lens-progress between the
@@ -2421,9 +2436,8 @@
  */
 .lq-segmented-control-label:has(.lq-segmented-control-input:focus-visible) {
   border-radius: var(--lq-radius-pill);
-  box-shadow:
-    0 0 0 var(--lq-space-2) var(--lq-color-bg-primary),
-    0 0 0 var(--lq-space-4) var(--lq-color-accent);
+  outline: var(--lq-space-2) solid var(--lq-color-accent);
+  outline-offset: var(--lq-space-2);
 }
 
 /* --- specificity (0,2,0): attribute selectors --- */
@@ -3185,9 +3199,6 @@
   --lq-progress-spinner-active-opacity: 1;
   --lq-progress-spinner-inactive-opacity: 0.08;
 
-  /* Fill width (set by JS via setProperty on the root element). */
-  --lq-progress-fill-w: 0%;
-
   /* Vertical stack — the spinner/bar and its optional label share one column.
      Circular: align-items center so the label is centred BELOW the spinner.
      Linear: [data-variant="linear"] overrides to flex-start so the label sits
@@ -3237,8 +3248,8 @@
 
 /* --- Linear bar (linear variant) --- */
 
-/* The bar IS the shared <Track> (src/track.tsx) — the Slider rail minus the
-   thumb. The wrapper (.lq-track .lq-progress-track) is the positioning context
+/* The bar IS the shared <StatusBar> (src/shared/status-bar.tsx) — the Slider
+   rail minus the thumb. The wrapper (.lq-track .lq-progress-track) is the positioning context
    at the Slider's fixed width + rail thickness (the shared --lq-track-* tokens);
    the groove (.lq-progress-rail) and fill (.lq-progress-fill) are absolute pill
    bars (pill radius from the shared .lq-track-rail/.lq-track-fill). */
@@ -3257,12 +3268,12 @@
   background-color: var(--lq-track-inactive-bg, var(--lq-color-separator));
 }
 
-/* Accent fill — width is the JS-set --lq-progress-fill-w (0%…100%). */
+/* Accent fill — width is the StatusBar-set --lq-sb-fill-w (0%…100%). */
 .lq-progress-fill {
   position: absolute;
   inset-block: 0;
   inset-inline-start: 0;
-  width: var(--lq-progress-fill-w, 0%);
+  width: var(--lq-sb-fill-w, 0%);
   /*
    * --lq-progress-fill-min-width: zero so value=0 renders only the faint
    * neutral groove with no fill stub (sim shows a clean empty groove at value=0).

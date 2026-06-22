@@ -63,8 +63,9 @@ import {
   useState,
 } from "react"
 import type { SizedControlProps } from "../../liquid-component-props"
+import { Thumb } from "../../shared/thumb"
+import { Track } from "../../shared/track"
 import type { Size } from "../../sizing"
-import { Thumb } from "../../thumb"
 import "../../styles.css"
 
 export type { GlassMaterial, GlassPerf } from "@liquidify/glass"
@@ -557,7 +558,9 @@ const SegmentedControlRoot = ({
         lens?.release()
       }}
     >
-      <Thumb ref={pillRef} className="lq-segmented-control-indicator" coatClassName="lq-toggle-coat" />
+      <Track className="lq-segmented-control-indicator-track">
+        <Thumb ref={pillRef} className="lq-segmented-control-indicator" coatClassName="lq-toggle-coat" />
+      </Track>
       {items.map((item, i) => (
         // Each segment is a real <input type="radio"> (native semantics +
         // keyboard) visually hidden behind its <label>; the label carries the

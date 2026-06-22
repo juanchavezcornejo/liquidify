@@ -17,6 +17,7 @@ export const STORY_SECTION_VOCAB = [
   "States & Content",
   "Tint palette",
   "Palette",
+  "Segmented",
   "Wheel",
   "Layout",
   "Placement",

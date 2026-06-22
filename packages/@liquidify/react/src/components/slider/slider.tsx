@@ -51,9 +51,9 @@ import {
   useState,
 } from "react"
 import type { LiquidColor, TintableControlProps } from "../../liquid-component-props"
+import { StatusBar } from "../../shared/status-bar"
 import "../../styles.css"
-import { Thumb } from "../../thumb"
-import { Track } from "../../track"
+import { Thumb } from "../../shared/thumb"
 
 export type { LiquidColor, TintableControlProps } from "../../liquid-component-props"
 
@@ -452,9 +452,14 @@ export const Slider = ({
           {minLabel}
         </span>
       ) : null}
-      <Track ref={trackRef} className="lq-slider-track" railClassName="lq-slider-rail" fillClassName="lq-slider-fill">
+      <StatusBar
+        ref={trackRef}
+        className="lq-slider-track"
+        railClassName="lq-slider-rail"
+        fillClassName="lq-slider-fill"
+      >
         <Thumb ref={thumbRef} className="lq-slider-thumb" coatClassName="lq-slider-coat" />
-      </Track>
+      </StatusBar>
       {variant === "bounds" && maxLabel !== undefined ? (
         <span aria-hidden="true" className="lq-slider-bound lq-slider-bound-max">
           {maxLabel}

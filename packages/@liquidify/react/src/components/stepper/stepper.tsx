@@ -302,6 +302,7 @@ export const Stepper = ({
       <GlassPrimitive as="span" material="regular" shape="pill" className="lq-stepper-capsule">
         <button
           type="button"
+          tabIndex={-1}
           aria-label={`${accessibleLabel}, Decrement`}
           aria-disabled={atMin || undefined}
           data-at-min={atMin || undefined}
@@ -319,6 +320,7 @@ export const Stepper = ({
         <div aria-hidden="true" className="lq-stepper-divider" />
         <button
           type="button"
+          tabIndex={-1}
           aria-label={`${accessibleLabel}, Increment`}
           aria-disabled={atMax || undefined}
           data-at-max={atMax || undefined}

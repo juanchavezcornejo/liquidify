@@ -44,7 +44,8 @@ import {
 } from "react"
 import type { LiquidColor, TintableControlProps } from "../../liquid-component-props"
 import "../../styles.css"
-import { Thumb } from "../../thumb"
+import { Thumb } from "../../shared/thumb"
+import { Track } from "../../shared/track"
 
 export type { LiquidColor, TintableControlProps } from "../../liquid-component-props"
 
@@ -338,7 +339,9 @@ export const Toggle = ({
           inside the pill capsule. The thumb is still in the DOM for engine
           binding but is hidden via CSS — the capsule fill IS the visual. */}
       {variant === "button" && children !== undefined ? <span className="lq-toggle-btn-label">{children}</span> : null}
-      <Thumb ref={thumbRef} className="lq-toggle-thumb" coatClassName="lq-toggle-coat" />
+      <Track className="lq-toggle-indicator-track">
+        <Thumb ref={thumbRef} className="lq-toggle-thumb" coatClassName="lq-toggle-coat" />
+      </Track>
     </button>
   )
 }
