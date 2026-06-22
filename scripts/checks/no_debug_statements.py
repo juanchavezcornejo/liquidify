@@ -10,10 +10,6 @@ Target scope: any ``.ts`` or ``.tsx`` file under ``packages/*/src/**``.
 
 A stray ``console.log`` or ``debugger`` is flagged with ``file:line`` so the
 author can remove it before commit.
-
-Exception: console.warn() and console.error() are allowed when guarded by
-NODE_ENV checks (for development-only warnings and errors), as they are
-typically wrapped in `if (process.env.NODE_ENV !== "production")` guards.
 """
 
 from pathlib import Path
@@ -38,19 +34,6 @@ class NoDebugStatements(Checker):
 
     _DEBUGGER_QUERY = "(debugger_statement) @dbg"
 
-    # Query to find if a console call is inside a NODE_ENV guard
-    _NODE_ENV_GUARD_QUERY = """
-(if_statement
-  condition: (binary_expression
-    left: (member_expression
-      object: (member_expression
-        object: (identifier) @process
-        property: (property_identifier) @env)
-      property: (property_identifier) @node_env)
-    operator: ("!==" "!=" "!==")
-    right: (string) @production))
-"""
-
     @staticmethod
     def _is_package_src(filepath: Path) -> bool:
         parts = filepath.parts
@@ -68,24 +51,6 @@ class NoDebugStatements(Checker):
             paren = rest.find("(")
             return rest[:paren] if paren != -1 else rest
         return text
-
-    @staticmethod
-    def _is_node_env_guarded(node, source: bytes) -> bool:
-        """Check if a console call is inside an `if (process.env.NODE_ENV !== "production")` guard."""
-        # Walk up the tree to find an if_statement ancestor
-        parent = node.parent
-        while parent:
-            if parent.type == "if_statement":
-                # Found an if statement; check if it's a NODE_ENV guard
-                text = ts_parse.node_text(parent, source)
-                # Simple heuristic: look for NODE_ENV check in the condition
-                if "NODE_ENV" in text and ("production" in text or '"production"' in text or "'production'" in text):
-                    return True
-                # Stop searching once we hit an outer if statement
-                # (we only care about the immediate guard)
-                break
-            parent = parent.parent
-        return False
 
     def run(self) -> CheckReport:
         report = CheckReport(stage=self._stage)
@@ -111,11 +76,6 @@ class NoDebugStatements(Checker):
                     text = ts_parse.node_text(node, source)
                     line = ts_parse.line_of(node)
                     method = self._method_name(text)
-
-                    # Allow console.warn() and console.error() if guarded by NODE_ENV check
-                    if method in ("warn", "error") and self._is_node_env_guarded(node, source):
-                        continue
-
                     report.add(
                         self.name,
                         f"console.{method}() call found",

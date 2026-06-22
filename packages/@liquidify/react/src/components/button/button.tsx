@@ -144,16 +144,24 @@ export interface ButtonProps extends SizedControlProps, TintableControlProps {
   /**
    * Optional leading glyph rendered before the label (e.g. an `<Icon>`).
    * Pairs with `trailingIcon` to frame the label on left and right.
-   * When present alongside no visible text, stamps `data-icon-only` and
-   * requires an accessible name via `aria-label` or `aria-labelledby`.
+   *
+   * When present alongside no visible text (icon-only mode), an accessible name
+   * **must** be supplied via {@link ButtonProps."aria-label" | aria-label} or
+   * {@link ButtonProps."aria-labelledby" | aria-labelledby} (or an associated
+   * `<label>`). An icon-only button with no accessible name is not perceivable
+   * to screen-reader users and violates WCAG 2.1 SC 1.1.1 (ADR-0019).
    */
   readonly leadingIcon?: ReactNode
 
   /**
    * Optional trailing glyph rendered after the label.
    * Pairs with `leadingIcon` to frame the label on left and right.
-   * When present alongside no visible text, stamps `data-icon-only` and
-   * requires an accessible name via `aria-label` or `aria-labelledby`.
+   *
+   * When present alongside no visible text (icon-only mode), an accessible name
+   * **must** be supplied via {@link ButtonProps."aria-label" | aria-label} or
+   * {@link ButtonProps."aria-labelledby" | aria-labelledby} (or an associated
+   * `<label>`). An icon-only button with no accessible name is not perceivable
+   * to screen-reader users and violates WCAG 2.1 SC 1.1.1 (ADR-0019).
    */
   readonly trailingIcon?: ReactNode
 
@@ -223,19 +231,6 @@ export const Button = ({
   const {
     props: { className: glassClassName, ...glassAttrs },
   } = useGlass({ className })
-
-  // Determine if this is an icon-only button: no visible text (empty/null/false children)
-  // but at least one icon is present. Requires an accessible name.
-  const isIconOnly =
-    (children === undefined || children === null || children === false || children === "") &&
-    (leadingIcon !== undefined || trailingIcon !== undefined)
-
-  // Warn in dev if icon-only without an accessible name.
-  if (process.env.NODE_ENV !== "production" && isIconOnly && ariaLabel === undefined && ariaLabelledby === undefined) {
-    console.warn(
-      "Button: an icon-only button (no children) must be given an `aria-label` or `aria-labelledby` for an accessible name.",
-    )
-  }
 
   // Forward the consumer's ref to the rendered element (native <button> or the
   // asChild element). Callback form so a Ref<HTMLElement> composes with the

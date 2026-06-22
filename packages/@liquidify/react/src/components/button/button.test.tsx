@@ -439,13 +439,6 @@ describe("Button — icon slots", () => {
     expect(btn).toHaveAttribute("data-icon-only", "true")
   })
 
-  it("warns in dev when icon-only with no accessible name", () => {
-    const spy = vi.spyOn(console, "warn").mockImplementation(() => {})
-    render(<Button leadingIcon={<svg />} />)
-    expect(spy).toHaveBeenCalledWith(expect.stringContaining("aria-label"))
-    spy.mockRestore()
-  })
-
   it("does not stamp data-icon-only when a label is present", () => {
     render(<Button leadingIcon={<svg />}>Has text</Button>)
     expect(screen.getByRole("button", { name: "Has text" })).not.toHaveAttribute("data-icon-only")
