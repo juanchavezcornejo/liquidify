@@ -1,121 +1,149 @@
-import { Backdrop, type BackdropType, type GlassMaterial, GlassPrimitive } from "@liquidify/glass"
+/**
+ * Engine — the live Liquid Glass surface, exercised across every axis the L1–L3
+ * compositor exposes: material tier, perf mode, silhouette, backdrop volatility,
+ * and the colour-only increased-contrast path.
+ *
+ * Every cell is a real `GlassPrimitive` over the decorator's backdrop — no
+ * faked visuals. The axes are driven by the engine's own exported constants
+ * (`GLASS_MATERIALS` / `GLASS_PERF_MODES` / `GLASS_SHAPES`), so a new tier or
+ * shape appears here automatically. Toggle the Theme / Background toolbars to
+ * verify refraction holds across schemes and backdrops.
+ */
+import {
+  BACKDROP_TYPES,
+  Backdrop,
+  GLASS_MATERIALS,
+  GLASS_PERF_MODES,
+  GLASS_SHAPES,
+  GlassPrimitive,
+  type GlassShape,
+  IncreaseContrast,
+} from "@liquidify/glass"
+import { StoryBlock } from "@liquidify/react/story-kit"
 import type { Meta, StoryObj } from "@storybook/react"
 import type { CSSProperties, ReactElement } from "react"
 
-const MATERIALS: GlassMaterial[] = ["frosted", "regular", "clear"]
-const BACKDROPS: BackdropType[] = ["static", "low", "high"]
+const LABEL_SECONDARY = "light-dark(var(--lq-color-label-secondary-light), var(--lq-color-label-secondary-dark))"
 
-const LABEL: CSSProperties = {
-  position: "absolute",
-  bottom: 6,
-  left: 0,
-  right: 0,
-  textAlign: "center",
-  fontSize: 11,
-  fontWeight: 500,
-  color: "rgba(0,0,0,0.55)",
-  pointerEvents: "none",
+const CELL_LABEL: CSSProperties = { fontSize: 11, color: LABEL_SECONDARY, marginTop: 8, textAlign: "center" }
+const ROW: CSSProperties = { display: "flex", gap: 20, flexWrap: "wrap" }
+
+/** Per-shape dimensions so the silhouette classifier reads each one correctly. */
+const SHAPE_BOX: Record<GlassShape, CSSProperties> = {
+  rect: { width: 96, height: 72, borderRadius: 14 },
+  pill: { width: 132, height: 52, borderRadius: 26 },
+  circle: { width: 76, height: 76, borderRadius: 9999 },
+  squircle: { width: 84, height: 84, borderRadius: 22 },
 }
 
-const SECTION_LABEL: CSSProperties = {
-  fontSize: 11,
-  fontWeight: 600,
-  textTransform: "uppercase",
-  letterSpacing: "0.07em",
-  color: "rgba(60,60,67,0.5)",
-  margin: "0 0 10px",
-}
-
-function GlassCell({ material, backdrop }: { material: GlassMaterial; backdrop: BackdropType }): ReactElement {
+function Cell({ children, caption }: { readonly children: ReactElement; readonly caption: string }): ReactElement {
   return (
-    <Backdrop type={backdrop}>
-      <div style={{ position: "relative" }}>
-        <GlassPrimitive
-          material={material}
-          style={{
-            width: 80,
-            height: 80,
-            borderRadius: 18,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-          }}
-        />
-        <span style={LABEL}>{backdrop}</span>
-      </div>
-    </Backdrop>
+    <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
+      {children}
+      <span style={CELL_LABEL}>{caption}</span>
+    </div>
   )
 }
 
-function EngineShowcase(): ReactElement {
+function Surface(props: Parameters<typeof GlassPrimitive>[0]): ReactElement {
+  return <GlassPrimitive {...props} style={{ width: 96, height: 72, borderRadius: 14, ...props.style }} />
+}
+
+function EnginePage(): ReactElement {
   return (
     <div
       style={{
-        fontFamily: "system-ui, -apple-system, BlinkMacSystemFont, sans-serif",
+        fontFamily: "var(--lq-font-family-sans)",
         display: "flex",
         flexDirection: "column",
-        gap: 32,
-        padding: 8,
+        gap: "var(--lq-space-40)",
+        padding: "var(--lq-space-24)",
       }}
     >
-      <p style={{ margin: 0, fontSize: 13, color: "rgba(0,0,0,0.55)", maxWidth: 420 }}>
-        Each cell shows a GlassPrimitive surface at a given material tier × backdrop volatility. The toolbar Material
-        selector overrides the per-cell material default. Use the background selector to verify refraction across
-        different backdrops.
-      </p>
-
-      {MATERIALS.map((material) => (
-        <section key={material}>
-          <p style={SECTION_LABEL}>{material}</p>
-          <div style={{ display: "flex", gap: 16 }}>
-            {BACKDROPS.map((backdrop) => (
-              <GlassCell key={backdrop} material={material} backdrop={backdrop} />
-            ))}
-          </div>
-        </section>
-      ))}
-
-      {/* Engine token reference */}
-      <section>
-        <p style={SECTION_LABEL}>Engine tokens</p>
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(2, 1fr)",
-            gap: "6px 24px",
-            maxWidth: 480,
-            fontSize: 12,
-            fontFamily: "ui-monospace, monospace",
-            color: "rgba(0,0,0,0.7)",
-          }}
-        >
-          {[
-            "--lq-glass-engine-displacement-scale",
-            "--lq-glass-engine-edge-attenuation-radius",
-            "--lq-glass-engine-saturate",
-          ].map((name) => (
-            <div key={name} style={{ padding: "4px 0", borderBottom: "1px solid rgba(0,0,0,0.06)" }}>
-              {name.replace("--lq-glass-engine-", "")}
-            </div>
+      <StoryBlock
+        title="Material"
+        details="Three frost tiers — same L1 displacement lens; only the fill opacity and blur veil differ."
+      >
+        <div style={ROW}>
+          {GLASS_MATERIALS.map((material) => (
+            <Cell key={material} caption={material}>
+              <Surface material={material} />
+            </Cell>
           ))}
         </div>
-      </section>
+      </StoryBlock>
+
+      <StoryBlock
+        title="Shape"
+        details="Silhouette drives the lens map. rect / pill / circle are auto-classified from border-radius; squircle is always explicit."
+      >
+        <div style={ROW}>
+          {GLASS_SHAPES.map((shape) => (
+            <Cell key={shape} caption={shape}>
+              <GlassPrimitive material="regular" perf="high" shape={shape} style={SHAPE_BOX[shape]} />
+            </Cell>
+          ))}
+        </div>
+      </StoryBlock>
+
+      <StoryBlock
+        title="Perf"
+        details="low = full-frame displacement (SSR-safe). high adds an additive edge-lensing rim via a compositor subgraph."
+      >
+        <div style={ROW}>
+          {GLASS_PERF_MODES.map((perf) => (
+            <Cell key={perf} caption={perf}>
+              <Surface material="clear" perf={perf} />
+            </Cell>
+          ))}
+        </div>
+      </StoryBlock>
+
+      <StoryBlock
+        title="Backdrop volatility"
+        details="Declared per-region via <Backdrop>; a perf hint to the warp governor, not a visual switch."
+      >
+        <div style={ROW}>
+          {BACKDROP_TYPES.map((type) => (
+            <Cell key={type} caption={type}>
+              <Backdrop type={type}>
+                <Surface material="regular" />
+              </Backdrop>
+            </Cell>
+          ))}
+        </div>
+      </StoryBlock>
+
+      <StoryBlock
+        title="Increased contrast"
+        details="Colour-only a11y path via <IncreaseContrast> — fills and labels swap to -ic tokens; the engine is untouched."
+      >
+        <div style={ROW}>
+          <Cell caption="off">
+            <IncreaseContrast level="off">
+              <Surface material="regular" />
+            </IncreaseContrast>
+          </Cell>
+          <Cell caption="on">
+            <IncreaseContrast level="on">
+              <Surface material="regular" />
+            </IncreaseContrast>
+          </Cell>
+        </div>
+      </StoryBlock>
     </div>
   )
 }
 
 const meta = {
   title: "Engine",
-  component: EngineShowcase,
+  component: EnginePage,
   parameters: {
     layout: "fullscreen",
-    toolbar: {
-      labMaterial: { hidden: true },
-      labTheme: { hidden: true },
-      labBackdrop: { hidden: true },
-    },
+    labScrollable: true,
+    toolbar: { labMaterial: { hidden: true }, labBackdrop: { hidden: true } },
   },
-} satisfies Meta<typeof EngineShowcase>
+} satisfies Meta<typeof EnginePage>
 
 export default meta
 

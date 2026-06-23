@@ -8,7 +8,8 @@
     ".": "./src/index.ts",
     "./tailwind-preset": "./src/tailwind-preset.ts",
     "./variables.css": "./build/web/macos/variables.css",
-    "./system-color-classes.css": "./build/web/system-color-classes.css"
+    "./system-color-classes.css": "./build/web/system-color-classes.css",
+    "./tokens.json": "./build/web/tokens.json"
   },
   "sideEffects": [
     "*.css"

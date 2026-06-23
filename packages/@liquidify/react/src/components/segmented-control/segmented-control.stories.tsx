@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react"
 import type { ReactNode } from "react"
 import { Icon } from "../../icon"
-import { Block, Caption, Row, SectionCard, Stack, StorySection } from "../../story-kit"
+import { Block, Caption, Row, Stack, StoryBlock } from "../../story-kit"
 import { SegmentedControl } from "./segmented-control"
 
 // Plain story data — segments are rendered as <SegmentedControl.Item> children
@@ -86,98 +86,100 @@ export const Default: Story = {
   render: () => (
     // No wrapper styling: the page renders SegmentedControls 1:1 with the engine;
     // layout and prose come only from the sanctioned story-kit primitives
-    // (ADR-0020). Each section sits in a full-width SectionCard so the page reads
-    // uniformly with Button / Toggle. The card fill is transparent (hairline
-    // border only), so the diagonal canvas backdrop still shows through and the
-    // indicator's glass refraction reads. Light/dark scopes come from Storybook's
-    // global Theme decorator (glassRootDecorator) — the page never nests its own
-    // <Theme>.
+    // (ADR-0020). Full-width sections use Block so the control reveals its fill
+    // distribution against the container rather than a flex cross-size.
     <Stack>
-      <SectionCard>
-        <StorySection title="States & Content">
-          <Stack gap="var(--lq-space-8)">
-            <Caption>Rest and disabled (the whole control dimmed and greyed, like Toggle / Slider).</Caption>
-            <Row gap="var(--lq-space-12)">
+      <StoryBlock
+        title="States & Content"
+        details="Enabled and disabled states — the whole control dims and greys at once, like Toggle and Slider."
+      >
+        <Block>
+          <Row gap="var(--lq-space-12)">
+            <Stack gap="var(--lq-space-8)" align="center">
               <SegmentedControl aria-label="3 segments" defaultValue="week">
                 {segs(COUNT_3)}
               </SegmentedControl>
+              <Caption>enabled</Caption>
+            </Stack>
+            <Stack gap="var(--lq-space-8)" align="center">
               <SegmentedControl aria-label="Disabled" defaultValue="week" disabled>
                 {segs(COUNT_3)}
               </SegmentedControl>
-            </Row>
-            <Caption>
-              2-segment (On / Off) and 5-segment (1–5) counts — the indicator glass refraction reads against the
-              diagonal backdrop through the card.
-            </Caption>
-            <Stack gap="var(--lq-space-8)">
-              <SegmentedControl aria-label="On Off" defaultValue="on">
-                {segs(COUNT_2)}
-              </SegmentedControl>
-              <SegmentedControl aria-label="1 to 5" defaultValue="3">
-                {segs(COUNT_5)}
-              </SegmentedControl>
+              <Caption>disabled</Caption>
             </Stack>
-          </Stack>
-        </StorySection>
-      </SectionCard>
+          </Row>
+        </Block>
+      </StoryBlock>
 
-      {/* Counts (2 / 3 / 5) and icon-only segments — all under the "Content"
-          vocabulary (story_sections / STORY_SECTION_VOCAB). Icon segments are
-          merged here (not in a separate "Styles" section) so the section aligns
-          with the sim-brief Content section identity. */}
-      <SectionCard>
-        <StorySection title="Content">
-          <Stack gap="var(--lq-space-8)">
-            <Caption>Equal-width text segments (2, 3, and 5) and icon-only segments.</Caption>
+      <StoryBlock
+        title="Content"
+        details="Equal-width text segments (2, 3, 5) and icon-only segments — glyph accessible names via aria-label on each Icon."
+      >
+        <Block>
+          <Stack gap="var(--lq-space-12)">
             <Stack gap="var(--lq-space-8)">
               <SegmentedControl aria-label="Two-up">{segs(COUNT_2)}</SegmentedControl>
+              <Caption>2 segments</Caption>
+            </Stack>
+            <Stack gap="var(--lq-space-8)">
               <SegmentedControl aria-label="Three-up" defaultValue="week">
                 {segs(COUNT_3)}
               </SegmentedControl>
+              <Caption>3 segments</Caption>
+            </Stack>
+            <Stack gap="var(--lq-space-8)">
               <SegmentedControl aria-label="Five-up" defaultValue="3">
                 {segs(COUNT_5)}
               </SegmentedControl>
+              <Caption>5 segments</Caption>
+            </Stack>
+            <Stack gap="var(--lq-space-8)">
               <SegmentedControl aria-label="Icon segments">{segs(ICONS)}</SegmentedControl>
+              <Caption>icon-only</Caption>
             </Stack>
           </Stack>
-        </StorySection>
-      </SectionCard>
+        </Block>
+      </StoryBlock>
 
-      <SectionCard>
-        <StorySection title="Sizes">
-          <Stack gap="var(--lq-space-8)">
-            <Caption>
-              Reference-differentiated sizes — regular and large. The box scales; the label size stays constant.
-            </Caption>
+      <StoryBlock
+        title="Sizes"
+        details="Reference-differentiated sizes — regular and large; the box scales while label size stays constant."
+      >
+        <Block>
+          <Stack gap="var(--lq-space-12)">
             {SIZES.map((size) => (
-              <Row key={size} gap="var(--lq-space-8)">
+              <Stack key={size} gap="var(--lq-space-8)">
                 <SegmentedControl aria-label={`${size} segmented control`} size={size} defaultValue="a">
                   {segs(ABC)}
                 </SegmentedControl>
-              </Row>
+                <Caption>{size}</Caption>
+              </Stack>
             ))}
           </Stack>
-        </StorySection>
-      </SectionCard>
+        </Block>
+      </StoryBlock>
 
-      <SectionCard>
-        <StorySection title="Layout">
-          {/* Each demo sits in a full-width Block (plain block flow) so the
-              control reveals its own distribution behaviour — Stack / Row are flex
-              and would force both to one shared width, hiding the difference. */}
-          <Caption>Distribution — fill (the default) fills the container; fit hugs its content.</Caption>
-          <Block>
-            <SegmentedControl aria-label="Fill" defaultValue="week">
-              {segs(COUNT_3)}
-            </SegmentedControl>
-          </Block>
-          <Block>
-            <SegmentedControl aria-label="Hug content" defaultValue="week" distribution="fit">
-              {segs(COUNT_3)}
-            </SegmentedControl>
-          </Block>
-        </StorySection>
-      </SectionCard>
+      <StoryBlock
+        title="Layout"
+        details="Distribution modes — fill (default) stretches the control to its container; fit shrinks to hug its content."
+      >
+        <Block>
+          <Stack gap="var(--lq-space-12)">
+            <Stack gap="var(--lq-space-8)">
+              <SegmentedControl aria-label="Fill" defaultValue="week">
+                {segs(COUNT_3)}
+              </SegmentedControl>
+              <Caption>fill — stretches to container</Caption>
+            </Stack>
+            <Stack gap="var(--lq-space-8)">
+              <SegmentedControl aria-label="Hug content" defaultValue="week" distribution="fit">
+                {segs(COUNT_3)}
+              </SegmentedControl>
+              <Caption>fit — hugs content</Caption>
+            </Stack>
+          </Stack>
+        </Block>
+      </StoryBlock>
     </Stack>
   ),
 }

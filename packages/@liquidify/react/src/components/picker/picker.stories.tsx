@@ -2,7 +2,7 @@
 
 import type { Meta, StoryObj } from "@storybook/react"
 import { Icon } from "../../icon"
-import { Block, Caption, Grid, Row, SectionCard, Stack, StorySection } from "../../story-kit"
+import { Block, Caption, Grid, Row, Stack, StoryBlock } from "../../story-kit"
 import { Picker, type PickerItem } from "./picker"
 
 /** Three-option fixture matching the iOS simulator reference screens. */
@@ -83,55 +83,72 @@ type Story = StoryObj<typeof meta>
  */
 export const Default: Story = {
   render: () => (
-    // Container shape mirrors the Button / Toggle pages (ADR-0020): outer Stack,
-    // one SectionCard-wrapped StorySection per axis. Wheel / Palette / Layout are
-    // placeholder sections — no examples yet.
+    // No wrapper styling: layout and prose come only from the sanctioned
+    // story-kit primitives (ADR-0020). Full-width sections use Block so
+    // controls reveal their own fill behaviour against the container.
     <Stack>
-      <SectionCard>
-        <StorySection title="Styles">
-          <Row gap="var(--lq-space-12)">
+      <StoryBlock
+        title="Styles"
+        details="Menu picker renders as a borderless trigger — click to bloom the frosted-glass listbox; disabled dims the trigger and blocks interaction."
+      >
+        <Row gap="var(--lq-space-16)">
+          <Stack gap="var(--lq-space-8)" align="center">
             <Picker aria-label="Choice" items={ITEMS} defaultValue="two" />
-            <Picker aria-label="Disabled choice" items={ITEMS} defaultValue="two" disabled />
-          </Row>
-        </StorySection>
-      </SectionCard>
-
-      <SectionCard>
-        <StorySection title="Wheel">
-          {/* Drum: rows fade toward the edges, a rounded pill marks the centred
-              row. Scroll with the mouse wheel / trackpad, or focus it and use
-              ↑/↓ · Home/End. */}
-          <Stack gap="var(--lq-space-24)">
-            {/* Default — five-row drum, fills its parent's width. */}
-            <Picker aria-label="Number" items={WHEEL_ITEMS} variant="wheel" defaultValue="13" />
-            {/* Flexible — adopts the parent box's width and (via the
-                --lq-picker-wheel-h token) height; rows + pill re-centre for it. */}
-            <Block
-              width="calc(var(--lq-space-56) * 5)"
-              vars={{ "--lq-picker-wheel-h": "calc(var(--lq-space-56) * 7)" }}
-            >
-              <Picker aria-label="Month" items={MONTHS} variant="wheel" defaultValue="may" />
-            </Block>
+            <Caption>menu</Caption>
           </Stack>
-        </StorySection>
-      </SectionCard>
+          <Stack gap="var(--lq-space-8)" align="center">
+            <Picker aria-label="Disabled choice" items={ITEMS} defaultValue="two" disabled />
+            <Caption>disabled</Caption>
+          </Stack>
+        </Row>
+      </StoryBlock>
 
-      {/* Segmented — the SwiftUI `.segmented` pickerStyle. It IS a SegmentedControl:
-          the same glass track, magnifier indicator, motion, and keyboard map,
-          driven through <Picker variant="segmented">. Counts mirror the
-          SegmentedControl Content section so the two read identically. */}
-      <SectionCard>
-        <StorySection title="Segmented">
-          <Stack gap="var(--lq-space-8)">
-            <Caption>
-              The segmented style renders as a SegmentedControl — same glass track, magnifier indicator, and glide
-              motion — just driven as a Picker. Equal-width segments (2 / 3 / 5), icon-only, and disabled.
-            </Caption>
+      <StoryBlock
+        title="Wheel"
+        details="Drum wheel with depth-falloff fade rows and a centred selection pill; default fills parent width, flexible adopts explicit token dimensions."
+      >
+        <Block>
+          <Stack gap="var(--lq-space-24)">
+            <Stack gap="var(--lq-space-8)">
+              <Picker aria-label="Number" items={WHEEL_ITEMS} variant="wheel" defaultValue="13" />
+              <Caption>number · 5-row drum (default)</Caption>
+            </Stack>
+            <Stack gap="var(--lq-space-8)">
+              <Block
+                width="calc(var(--lq-space-56) * 5)"
+                vars={{ "--lq-picker-wheel-h": "calc(var(--lq-space-56) * 7)" }}
+              >
+                <Picker aria-label="Month" items={MONTHS} variant="wheel" defaultValue="may" />
+              </Block>
+              <Caption>month · 7-row flexible height</Caption>
+            </Stack>
+          </Stack>
+        </Block>
+      </StoryBlock>
+
+      <StoryBlock
+        title="Segmented"
+        details="Segmented style renders as a SegmentedControl — same glass track, magnifier indicator, and glide motion driven through Picker."
+      >
+        <Block>
+          <Stack gap="var(--lq-space-12)">
             <Stack gap="var(--lq-space-8)">
               <Picker aria-label="On Off" items={SEGMENTED_2} variant="segmented" defaultValue="on" />
+              <Caption>2 segments</Caption>
+            </Stack>
+            <Stack gap="var(--lq-space-8)">
               <Picker aria-label="Period" items={SEGMENTED_3} variant="segmented" defaultValue="week" />
+              <Caption>3 segments</Caption>
+            </Stack>
+            <Stack gap="var(--lq-space-8)">
               <Picker aria-label="One to five" items={SEGMENTED_5} variant="segmented" defaultValue="3" />
+              <Caption>5 segments</Caption>
+            </Stack>
+            <Stack gap="var(--lq-space-8)">
               <Picker aria-label="View" items={SEGMENTED_ICONS} variant="segmented" />
+              <Caption>icon-only</Caption>
+            </Stack>
+            <Stack gap="var(--lq-space-8)">
               <Picker
                 aria-label="Disabled segmented"
                 items={SEGMENTED_3}
@@ -139,30 +156,37 @@ export const Default: Story = {
                 defaultValue="week"
                 disabled
               />
+              <Caption>disabled</Caption>
             </Stack>
           </Stack>
-        </StorySection>
-      </SectionCard>
+        </Block>
+      </StoryBlock>
 
-      {/* Layout — the four `placement` corners of the menu bloom. The panel's
-          matching corner seats on the trigger's same corner and the menu grows
-          away from it. */}
-      <SectionCard>
-        <StorySection title="Layout">
-          <Caption>
-            Placement — the menu blooms from the corner it shares with the trigger: top-left (default) grows down-right,
-            top-right grows down-left, bottom-left grows up-right, bottom-right grows up-left.
-          </Caption>
-          <Block pad="calc(var(--lq-space-56) * 2)">
-            <Grid cols={2} gap="calc(var(--lq-space-56) * 3)">
+      <StoryBlock
+        title="Layout"
+        details="Four placement corners — the menu bloom seats its matching corner on the trigger and grows away from it."
+      >
+        <Block pad="calc(var(--lq-space-56) * 2)">
+          <Grid cols={2} gap="calc(var(--lq-space-56) * 3)">
+            <Stack gap="var(--lq-space-8)" align="center">
               <Picker aria-label="Bottom-right anchor" items={ITEMS} defaultValue="two" placement="bottom-right" />
+              <Caption>bottom-right</Caption>
+            </Stack>
+            <Stack gap="var(--lq-space-8)" align="center">
               <Picker aria-label="Bottom-left anchor" items={ITEMS} defaultValue="two" placement="bottom-left" />
+              <Caption>bottom-left</Caption>
+            </Stack>
+            <Stack gap="var(--lq-space-8)" align="center">
               <Picker aria-label="Top-right anchor" items={ITEMS} defaultValue="two" placement="top-right" />
+              <Caption>top-right</Caption>
+            </Stack>
+            <Stack gap="var(--lq-space-8)" align="center">
               <Picker aria-label="Top-left anchor" items={ITEMS} defaultValue="two" placement="top-left" />
-            </Grid>
-          </Block>
-        </StorySection>
-      </SectionCard>
+              <Caption>top-left</Caption>
+            </Stack>
+          </Grid>
+        </Block>
+      </StoryBlock>
     </Stack>
   ),
 }

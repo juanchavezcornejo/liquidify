@@ -18,10 +18,10 @@ def _run(files: dict[str, str], tmp_path: Path):
 
 def _story(title: str, section: str) -> str:
     return (
-        'import { StorySection } from "../../story-kit"\n'
+        'import { StoryBlock } from "../../story-kit"\n'
         f'const meta = {{ title: "{title}" }}\n'
         "export default meta\n"
-        f'export const D = {{ render: () => <StorySection title="{section}">x</StorySection> }}\n'
+        f'export const D = {{ render: () => <StoryBlock title="{section}" details="x">x</StoryBlock> }}\n'
     )
 
 

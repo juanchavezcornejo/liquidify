@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react"
-import { Caption, Row, SectionCard, Stack, StorySection } from "../../story-kit"
+import { Caption, Row, Stack, StoryBlock } from "../../story-kit"
 import { Stepper } from "./stepper"
 
 const meta = {
@@ -27,52 +27,49 @@ export const Default: Story = {
     // layout and prose come only from the sanctioned story-kit primitives
     // (ADR-0020).
     <Stack>
-      <SectionCard>
-        <StorySection title="States & Content">
-          {/* Mirrors the iOS sim "States" section: enabled mid-value, disabled,
-              at-min (decrement dims), at-max (increment dims). Each row carries a
-              caption matching the reference label content. */}
-          <Stack gap="var(--lq-space-12)">
-            <Row gap="var(--lq-space-12)">
-              <Caption>Enabled</Caption>
-              <Stepper aria-label="Quantity" min={0} max={10} defaultValue={5} />
-            </Row>
-            <Row gap="var(--lq-space-12)">
-              <Caption>Disabled</Caption>
-              <Stepper aria-label="Disabled" min={0} max={10} defaultValue={5} disabled />
-            </Row>
-            <Row gap="var(--lq-space-12)">
-              <Caption>At min (− dims)</Caption>
-              <Stepper aria-label="At min" min={0} max={10} defaultValue={0} />
-            </Row>
-            <Row gap="var(--lq-space-12)">
-              <Caption>At max (+ dims)</Caption>
-              <Stepper aria-label="At max" min={0} max={10} defaultValue={10} />
-            </Row>
+      <StoryBlock
+        title="States & Content"
+        details="Four interaction states — enabled, disabled, at-min (decrement dims), and at-max (increment dims)."
+      >
+        <Row gap="var(--lq-space-16)">
+          <Stack gap="var(--lq-space-8)" align="center">
+            <Stepper aria-label="Quantity" min={0} max={10} defaultValue={5} />
+            <Caption>enabled</Caption>
           </Stack>
-        </StorySection>
-      </SectionCard>
+          <Stack gap="var(--lq-space-8)" align="center">
+            <Stepper aria-label="Disabled" min={0} max={10} defaultValue={5} disabled />
+            <Caption>disabled</Caption>
+          </Stack>
+          <Stack gap="var(--lq-space-8)" align="center">
+            <Stepper aria-label="At min" min={0} max={10} defaultValue={0} />
+            <Caption>at-min</Caption>
+          </Stack>
+          <Stack gap="var(--lq-space-8)" align="center">
+            <Stepper aria-label="At max" min={0} max={10} defaultValue={10} />
+            <Caption>at-max</Caption>
+          </Stack>
+        </Row>
+      </StoryBlock>
 
-      <SectionCard>
-        <StorySection title="Styles">
-          {/* Mirrors the iOS sim "Variants" section: value-bound (Quantity),
-              bounded-range label, callback-only (Custom actions). */}
-          <Stack gap="var(--lq-space-12)">
-            <Row gap="var(--lq-space-12)">
-              <Caption>value-bound (Quantity: 3)</Caption>
-              <Stepper aria-label="Quantity" min={0} max={10} defaultValue={3} />
-            </Row>
-            <Row gap="var(--lq-space-12)">
-              <Caption>bounded range 0–5</Caption>
-              <Stepper aria-label="Bounded 0–5" min={0} max={5} defaultValue={2} />
-            </Row>
-            <Row gap="var(--lq-space-12)">
-              <Caption>callback-only (Custom actions)</Caption>
-              <Stepper aria-label="Custom actions" variant="callback" onIncrement={() => {}} onDecrement={() => {}} />
-            </Row>
+      <StoryBlock
+        title="Styles"
+        details="Three variants — value-bound (tracks a numeric value), bounded range (explicit min/max), and callback-only (no internal state)."
+      >
+        <Row gap="var(--lq-space-16)">
+          <Stack gap="var(--lq-space-8)" align="center">
+            <Stepper aria-label="Quantity" min={0} max={10} defaultValue={3} />
+            <Caption>value-bound</Caption>
           </Stack>
-        </StorySection>
-      </SectionCard>
+          <Stack gap="var(--lq-space-8)" align="center">
+            <Stepper aria-label="Bounded 0–5" min={0} max={5} defaultValue={2} />
+            <Caption>0–5 range</Caption>
+          </Stack>
+          <Stack gap="var(--lq-space-8)" align="center">
+            <Stepper aria-label="Custom actions" variant="callback" onIncrement={() => {}} onDecrement={() => {}} />
+            <Caption>callback</Caption>
+          </Stack>
+        </Row>
+      </StoryBlock>
     </Stack>
   ),
 }

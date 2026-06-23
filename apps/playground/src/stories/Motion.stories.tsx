@@ -1,61 +1,53 @@
 /**
- * Motion — standalone motion primitive demos using useLiquidLens directly.
+ * Motion — the glass motion primitives, driven directly so a developer can feel
+ * each one and tune its springs before wiring it to a component.
  *
- * Component-agnostic: developers can copy the useLiquidLens call pattern and
- * tune spring parameters visually before wiring to actual components. Two
- * primitives:
+ * - Thumb    — the canonical `LENS_PRESETS.thumb` bloom + glide (Toggle / Slider).
+ * - Segmented — `LENS_PRESETS.segmented`: velocity-coupled stretch on fast drags.
+ * - Warp     — the low-level `createWarpController`: press to pulse the backdrop
+ *              displacement on the shared frame scheduler.
  *
- * - Slide: velocity-coupled lens that stretches along the travel axis.
- * - Bloom: a surface that grows from a point and sharpens as the lens settles.
+ * The lens binds to the moving surface itself, so it writes `--lq-lens-progress`
+ * / `--lq-lens-x` / `--lq-lens-stretch` onto that element and the surface blooms,
+ * glides, and stretches under one spring system. The Stiffness / Damping controls
+ * override each preset's glide so the difference is visible live.
  */
-import { GlassPrimitive, useLiquidLens } from "@liquidify/glass"
+import {
+  createWarpController,
+  GlassPrimitive,
+  getSharedScheduler,
+  LENS_PRESETS,
+  useLiquidLens,
+  type WarpController,
+} from "@liquidify/glass"
+import { StoryBlock } from "@liquidify/react/story-kit"
 import type { Meta, StoryObj } from "@storybook/react"
-import { type CSSProperties, type ReactElement, useEffect, useRef, useState } from "react"
+import { type ReactElement, useEffect, useRef } from "react"
 
-const SECTION_LABEL: CSSProperties = {
-  fontSize: 11,
-  fontWeight: 600,
-  textTransform: "uppercase",
-  letterSpacing: "0.07em",
-  // Theme-aware: Motion is theme-toggleable, so labels flip with <Theme>.
-  color: "light-dark(var(--lq-color-label-secondary-light), var(--lq-color-label-secondary-dark))",
-  margin: "0 0 14px",
-}
+const TRACK_W = 260
+const clamp = (v: number, lo: number, hi: number): number => Math.max(lo, Math.min(hi, v))
 
-const CAPTION: CSSProperties = {
-  fontSize: 13,
-  color: "light-dark(var(--lq-color-label-secondary-light), var(--lq-color-label-secondary-dark))",
-  margin: "10px 0 0",
-  maxWidth: 320,
-}
+/* ------------------------------------------------------------------ lens track */
 
-/* ------------------------------------------------------------------ slide */
-
-const SLIDE_W = 240
-
-interface SlideProps {
+interface TrackProps {
+  readonly preset: (typeof LENS_PRESETS)[keyof typeof LENS_PRESETS]
   readonly stiffness: number
   readonly damping: number
-  readonly stretchMax: number
 }
 
-function SlideDemo({ stiffness, damping, stretchMax }: SlideProps): ReactElement {
+function LensTrack({ preset, stiffness, damping }: TrackProps): ReactElement {
   const trackRef = useRef<HTMLDivElement>(null)
-  const lens = useLiquidLens(trackRef, {
-    shape: "pill",
-    positionParams: { stiffness, damping, mass: 1 },
-    stretchMax,
-  })
+  const thumbRef = useRef<HTMLDivElement>(null)
+  const lens = useLiquidLens(thumbRef, { shape: "pill", ...preset, positionParams: { stiffness, damping, mass: 1 } })
 
   useEffect(() => {
-    lens?.moveTo(SLIDE_W / 2, { immediate: true })
+    lens?.moveTo(TRACK_W / 2, { immediate: true })
   }, [lens])
 
   const moveTo = (clientX: number): void => {
     const rect = trackRef.current?.getBoundingClientRect()
     if (rect === undefined) return
-    const x = Math.max(0, Math.min(SLIDE_W, clientX - rect.left))
-    lens?.moveTo(x, { follow: true })
+    lens?.moveTo(clamp(clientX - rect.left, 0, TRACK_W), { follow: true })
   }
 
   return (
@@ -76,127 +68,86 @@ function SlideDemo({ stiffness, damping, stretchMax }: SlideProps): ReactElement
       }}
       onPointerUp={() => lens?.release()}
       onPointerCancel={() => lens?.release()}
-      style={{ position: "relative", width: SLIDE_W, height: 44, cursor: "pointer", touchAction: "none" }}
+      style={{ position: "relative", width: TRACK_W, height: 44, cursor: "pointer", touchAction: "none" }}
     >
       <div
         style={{
           position: "absolute",
-          top: "20px",
+          top: 20,
           width: "100%",
           height: 4,
           borderRadius: 2,
-          background: "rgba(120,120,128,0.28)",
+          background: "var(--lq-color-separator)",
         }}
       />
       <div
         style={{
           position: "absolute",
-          top: "20px",
+          top: 20,
           width: "var(--lq-lens-x, 0px)",
           height: 4,
           borderRadius: 2,
-          background: "#007aff",
+          background: "var(--lq-color-accent)",
         }}
       />
       <GlassPrimitive
+        ref={thumbRef}
         material="clear"
         perf="high"
+        shape="pill"
         style={{
           position: "absolute",
           top: "50%",
           left: 0,
-          transform: "translate(calc(var(--lq-lens-x, 0px) - 50%), -50%)",
-          width: "calc(34px + 24px * var(--lq-lens-progress, 0))",
-          height: "calc(22px + 16px * var(--lq-lens-progress, 0))",
-          borderRadius: "calc((22px + 16px * var(--lq-lens-progress, 0)) / 2)",
+          width: "calc(40px + 20px * var(--lq-lens-progress, 0))",
+          height: "calc(26px + 12px * var(--lq-lens-progress, 0))",
+          borderRadius: "calc((26px + 12px * var(--lq-lens-progress, 0)) / 2)",
+          transform: "translate(calc(var(--lq-lens-x, 0px) - 50%), -50%) scaleX(var(--lq-lens-stretch, 1))",
         }}
       />
     </div>
   )
 }
 
-/* ------------------------------------------------------------------ bloom */
+/* ------------------------------------------------------------------ warp pulse */
 
-interface BloomProps {
+interface WarpProps {
   readonly peakScale: number
+  readonly stiffness: number
+  readonly damping: number
 }
 
-function BloomDemo({ peakScale }: BloomProps): ReactElement {
-  const [open, setOpen] = useState(false)
-  const panelRef = useRef<HTMLDivElement>(null)
-  const lens = useLiquidLens(panelRef, { shape: "rect", peakScale })
+function WarpDemo({ peakScale, stiffness, damping }: WarpProps): ReactElement {
+  const ref = useRef<HTMLDivElement>(null)
+  const ctrl = useRef<WarpController | null>(null)
 
-  const toggle = (): void => {
-    const next = !open
-    setOpen(next)
-    if (next) lens?.grab()
-    else lens?.release()
-  }
+  useEffect(() => {
+    const el = ref.current
+    if (el === null) return
+    const controller = createWarpController({
+      el,
+      shape: "rect",
+      scheduler: getSharedScheduler(),
+      restScale: 44,
+      params: { stiffness, damping, mass: 1 },
+    })
+    ctrl.current = controller
+    return () => controller.stop()
+  }, [stiffness, damping])
 
   return (
-    <div style={{ position: "relative", display: "inline-block" }}>
-      <button
-        type="button"
-        onClick={toggle}
-        style={{
-          padding: "10px 20px",
-          borderRadius: 10,
-          border: "none",
-          background: "#007aff",
-          color: "#fff",
-          fontSize: 15,
-          cursor: "pointer",
-          fontFamily: "inherit",
-        }}
-      >
-        {open ? "Close" : "Open"}
-      </button>
-      <GlassPrimitive
-        ref={panelRef}
-        perf="high"
-        aria-hidden={!open}
-        style={{
-          position: "absolute",
-          left: "50%",
-          bottom: "50%",
-          width: 200,
-          borderRadius: "calc(24px + (1 - var(--lq-lens-progress, 0)) * 60px)",
-          padding: "10px 0",
-          transformOrigin: "50% 100%",
-          transform: "translateX(-50%) scale(calc(0.04 + 0.96 * var(--lq-lens-progress, 0)))",
-          opacity: "calc(var(--lq-lens-progress, 0) * 2.5)",
-          pointerEvents: open ? "auto" : "none",
-          visibility: open ? "visible" : "hidden",
-          transitionProperty: "visibility",
-          transitionDuration: "0s",
-          transitionDelay: open ? "0s" : "350ms",
-        }}
-      >
-        <div style={{ padding: "8px 20px", filter: "blur(calc((1 - var(--lq-lens-progress, 0)) * 8px))" }}>
-          {["Action A", "Action B", "Action C"].map((label) => (
-            <button
-              key={label}
-              type="button"
-              tabIndex={open ? 0 : -1}
-              onClick={toggle}
-              style={{
-                display: "block",
-                width: "100%",
-                border: "none",
-                background: "none",
-                textAlign: "left",
-                padding: "8px 0",
-                fontSize: 15,
-                cursor: "pointer",
-                fontFamily: "inherit",
-              }}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-      </GlassPrimitive>
-    </div>
+    <GlassPrimitive
+      role="button"
+      tabIndex={0}
+      aria-label="Press to warp"
+      ref={ref}
+      material="clear"
+      perf="high"
+      onPointerDown={() => ctrl.current?.setTarget(peakScale)}
+      onPointerUp={() => ctrl.current?.setTarget(44)}
+      onPointerLeave={() => ctrl.current?.setTarget(44)}
+      style={{ width: 200, height: 120, borderRadius: 24, cursor: "pointer", touchAction: "none" }}
+    />
   )
 }
 
@@ -205,37 +156,40 @@ function BloomDemo({ peakScale }: BloomProps): ReactElement {
 interface MotionPageProps {
   readonly stiffness: number
   readonly damping: number
-  readonly stretchMax: number
   readonly peakScale: number
 }
 
-function MotionPage({ stiffness, damping, stretchMax, peakScale }: MotionPageProps): ReactElement {
+function MotionPage({ stiffness, damping, peakScale }: MotionPageProps): ReactElement {
   return (
     <div
       style={{
+        fontFamily: "var(--lq-font-family-sans)",
         display: "flex",
         flexDirection: "column",
         gap: 48,
-        padding: 8,
+        padding: 24,
       }}
     >
-      <section>
-        <p style={SECTION_LABEL}>Slide — velocity-coupled stretch</p>
-        <SlideDemo stiffness={stiffness} damping={damping} stretchMax={stretchMax} />
-        <p style={CAPTION}>
-          Drag the lens across the track. Spring stiffness and damping are tunable via controls. stretchMax caps lens
-          elongation at peak velocity.
-        </p>
-      </section>
+      <StoryBlock
+        title="Thumb"
+        details="Drag the thumb. It blooms on grab, glides under the position spring, and settles on release — the shared Toggle / Slider feel."
+      >
+        <LensTrack preset={LENS_PRESETS.thumb} stiffness={stiffness} damping={damping} />
+      </StoryBlock>
 
-      <section>
-        <p style={SECTION_LABEL}>Bloom — grow from a point</p>
-        <BloomDemo peakScale={peakScale} />
-        <p style={CAPTION}>
-          Tap Open/Close. The lens blooms from the button centre and sharpens as progress settles. peakScale controls
-          warp peak amplitude.
-        </p>
-      </section>
+      <StoryBlock
+        title="Segmented"
+        details="Same lens with the segmented preset (stretchMax 1.4). Flick fast to see velocity-coupled stretch along the travel axis."
+      >
+        <LensTrack preset={LENS_PRESETS.segmented} stiffness={stiffness} damping={damping} />
+      </StoryBlock>
+
+      <StoryBlock
+        title="Warp"
+        details="Press and hold the surface to spring the backdrop displacement to peakScale, release to settle back to rest (Chromium only)."
+      >
+        <WarpDemo peakScale={peakScale} stiffness={stiffness} damping={damping} />
+      </StoryBlock>
     </div>
   )
 }
@@ -243,14 +197,13 @@ function MotionPage({ stiffness, damping, stretchMax, peakScale }: MotionPagePro
 const meta = {
   title: "Motion",
   component: MotionPage,
-  parameters: { layout: "fullscreen" },
+  parameters: { layout: "fullscreen", labScrollable: true },
   argTypes: {
     stiffness: { control: { type: "range", min: 100, max: 1000, step: 10 } },
     damping: { control: { type: "range", min: 10, max: 80, step: 1 } },
-    stretchMax: { control: { type: "range", min: 1.0, max: 2.5, step: 0.05 } },
     peakScale: { control: { type: "range", min: 20, max: 200, step: 5 } },
   },
-  args: { stiffness: 260, damping: 20, stretchMax: 1.2, peakScale: 70 },
+  args: { stiffness: 420, damping: 26, peakScale: 120 },
 } satisfies Meta<typeof MotionPage>
 
 export default meta
