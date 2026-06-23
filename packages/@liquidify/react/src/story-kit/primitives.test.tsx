@@ -1,7 +1,7 @@
 /// <reference types="@testing-library/jest-dom" />
 import { cleanup, render, screen } from "@testing-library/react"
 import { afterEach, describe, expect, it } from "vitest"
-import { Block, Caption, Grid, Row, Stack } from "."
+import { Block, Caption, Grid, Row, Stack, StoryBlock } from "."
 
 afterEach(cleanup)
 
@@ -82,6 +82,19 @@ describe("Grid", () => {
     const div = container.querySelector("div") as HTMLDivElement
     expect(div.style.gridTemplateColumns).toContain("1fr")
     expect(div.style.justifyContent).toBe("stretch")
+  })
+})
+
+describe("StoryBlock", () => {
+  it("renders title, details, and children", () => {
+    render(
+      <StoryBlock title="Styles" details="Shows all styles.">
+        <button type="button">demo</button>
+      </StoryBlock>,
+    )
+    expect(screen.getByText("Styles")).toBeInTheDocument()
+    expect(screen.getByText("Shows all styles.")).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "demo" })).toBeInTheDocument()
   })
 })
 
