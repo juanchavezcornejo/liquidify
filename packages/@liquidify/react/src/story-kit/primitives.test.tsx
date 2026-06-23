@@ -15,6 +15,26 @@ describe("story-kit layout primitives", () => {
     expect(screen.getByRole("button", { name: "a" })).toBeInTheDocument()
   })
 
+  it("Stack applies align prop as alignItems", () => {
+    const { container } = render(
+      <Stack align="center">
+        <span>x</span>
+      </Stack>,
+    )
+    const div = container.querySelector("div") as HTMLDivElement
+    expect(div.style.alignItems).toBe("center")
+  })
+
+  it("Stack omits alignItems when align is not set", () => {
+    const { container } = render(
+      <Stack>
+        <span>x</span>
+      </Stack>,
+    )
+    const div = container.querySelector("div") as HTMLDivElement
+    expect(div.style.alignItems).toBe("")
+  })
+
   it("Row renders its children", () => {
     render(
       <Row>
