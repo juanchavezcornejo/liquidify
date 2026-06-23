@@ -1,7 +1,7 @@
 /// <reference types="@testing-library/jest-dom" />
 import { cleanup, render, screen } from "@testing-library/react"
 import { afterEach, describe, expect, it } from "vitest"
-import { Block, Caption, Grid, Row, SectionCard, Stack } from "."
+import { Block, Caption, Grid, Row, Stack, StoryBlock } from "."
 
 afterEach(cleanup)
 
@@ -13,6 +13,26 @@ describe("story-kit layout primitives", () => {
       </Stack>,
     )
     expect(screen.getByRole("button", { name: "a" })).toBeInTheDocument()
+  })
+
+  it("Stack applies align prop as alignItems", () => {
+    const { container } = render(
+      <Stack align="center">
+        <span>x</span>
+      </Stack>,
+    )
+    const div = container.querySelector("div") as HTMLDivElement
+    expect(div.style.alignItems).toBe("center")
+  })
+
+  it("Stack omits alignItems when align is not set", () => {
+    const { container } = render(
+      <Stack>
+        <span>x</span>
+      </Stack>,
+    )
+    const div = container.querySelector("div") as HTMLDivElement
+    expect(div.style.alignItems).toBe("")
   })
 
   it("Row renders its children", () => {
@@ -42,29 +62,6 @@ describe("Caption", () => {
   })
 })
 
-describe("SectionCard", () => {
-  it("renders children in the default filled variant", () => {
-    render(
-      <SectionCard>
-        <span>content</span>
-      </SectionCard>,
-    )
-    expect(screen.getByText("content")).toBeInTheDocument()
-  })
-
-  it("renders children in the outline variant (transparent border-only card)", () => {
-    const { container } = render(
-      <SectionCard variant="outline">
-        <span>outline content</span>
-      </SectionCard>,
-    )
-    expect(screen.getByText("outline content")).toBeInTheDocument()
-    // outline variant uses transparent background
-    const div = container.querySelector("div") as HTMLDivElement
-    expect(div.style.background).toBe("transparent")
-  })
-})
-
 describe("Grid", () => {
   it("renders children in a CSS grid", () => {
     render(
@@ -85,6 +82,19 @@ describe("Grid", () => {
     const div = container.querySelector("div") as HTMLDivElement
     expect(div.style.gridTemplateColumns).toContain("1fr")
     expect(div.style.justifyContent).toBe("stretch")
+  })
+})
+
+describe("StoryBlock", () => {
+  it("renders title, details, and children", () => {
+    render(
+      <StoryBlock title="Styles" details="Shows all styles.">
+        <button type="button">demo</button>
+      </StoryBlock>,
+    )
+    expect(screen.getByText("Styles")).toBeInTheDocument()
+    expect(screen.getByText("Shows all styles.")).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "demo" })).toBeInTheDocument()
   })
 })
 

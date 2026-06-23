@@ -19,6 +19,7 @@ VOCAB = {
     "Sizes",
     "Roles",
     "States & Content",
+    "Icons",
     "Tint palette",
     "Palette",
     "Segmented",
@@ -71,7 +72,7 @@ class StorySections(Checker):
                 if section not in VOCAB:
                     report.add(
                         self.name,
-                        f'StorySection title "{section}" is off-vocabulary — extend STORY_SECTION_VOCAB via PR.',
+                        f'StoryBlock title "{section}" is off-vocabulary — extend the VOCAB set in story_sections.py via PR.',
                         file=posix,
                         severity="error",
                     )
@@ -79,7 +80,7 @@ class StorySections(Checker):
             if facts.story_title and facts.story_title.startswith(CATEGORIES) and not facts.story_sections:
                 report.add(
                     self.name,
-                    "no <StorySection> found — group the page into sanctioned sections (Styles, Sizes, …).",
+                    "no <StoryBlock> found — group the page into sanctioned sections (Styles, Sizes, …).",
                     file=posix,
                     severity="warning",
                 )

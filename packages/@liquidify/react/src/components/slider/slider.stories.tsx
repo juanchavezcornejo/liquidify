@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react"
 import { Icon } from "../../icon"
 import { LIQUID_COLORS } from "../../liquid-component-props"
-import { Caption, Grid, Stack, StorySection } from "../../story-kit"
+import { Block, Caption, Grid, Stack, StoryBlock } from "../../story-kit"
 import { Slider } from "./slider"
 
 const meta = {
@@ -29,37 +29,75 @@ export const Default: Story = {
     // No wrapper styling: the page renders Sliders 1:1 with the engine; layout
     // and prose come only from the sanctioned story-kit primitives (ADR-0020).
     <Stack>
-      <StorySection title="States & Content">
-        <Slider aria-label="Rest" defaultValue={0.4} />
-        <Slider aria-label="Mid" defaultValue={0.55} />
-        <Slider aria-label="Max" defaultValue={1} />
-        <Slider aria-label="Disabled" disabled defaultValue={0.6} />
-      </StorySection>
+      <StoryBlock
+        title="States & Content"
+        details="Four positions across the track — rest, mid, max, and disabled; disabled fades the fill and thumb."
+      >
+        <Block>
+          <Stack gap="var(--lq-space-12)">
+            <Stack gap="var(--lq-space-8)">
+              <Slider aria-label="Rest" defaultValue={0.4} />
+              <Caption>rest</Caption>
+            </Stack>
+            <Stack gap="var(--lq-space-8)">
+              <Slider aria-label="Mid" defaultValue={0.55} />
+              <Caption>mid</Caption>
+            </Stack>
+            <Stack gap="var(--lq-space-8)">
+              <Slider aria-label="Max" defaultValue={1} />
+              <Caption>max</Caption>
+            </Stack>
+            <Stack gap="var(--lq-space-8)">
+              <Slider aria-label="Disabled" disabled defaultValue={0.6} />
+              <Caption>disabled</Caption>
+            </Stack>
+          </Stack>
+        </Block>
+      </StoryBlock>
 
-      <StorySection title="Styles">
-        <Stack gap="var(--lq-space-12)">
-          <Caption>plain — continuous, full-width track.</Caption>
-          <Slider aria-label="Plain" variant="plain" defaultValue={0.5} />
-          <Caption>stepped — snaps to step (here 0.1 across 0–1, ten steps).</Caption>
-          <Slider aria-label="Stepped" variant="stepped" step={0.1} defaultValue={0.5} />
-          <Caption>bounds — volume glyphs flank a shortened track.</Caption>
-          <Slider
-            aria-label="Bounds"
-            variant="bounds"
-            defaultValue={0.5}
-            minLabel={<Icon name="volume" />}
-            maxLabel={<Icon name="volume-high" />}
-          />
-        </Stack>
-      </StorySection>
+      <StoryBlock
+        title="Styles"
+        details="Three track variants — plain (continuous), stepped (snaps to step), and bounds (volume glyphs flank a shortened track)."
+      >
+        <Block>
+          <Stack gap="var(--lq-space-12)">
+            <Stack gap="var(--lq-space-8)">
+              <Slider aria-label="Plain" variant="plain" defaultValue={0.5} />
+              <Caption>plain — continuous full-width track</Caption>
+            </Stack>
+            <Stack gap="var(--lq-space-8)">
+              <Slider aria-label="Stepped" variant="stepped" step={0.1} defaultValue={0.5} />
+              <Caption>stepped — snaps to step (0.1 across 0–1)</Caption>
+            </Stack>
+            <Stack gap="var(--lq-space-8)">
+              <Slider
+                aria-label="Bounds"
+                variant="bounds"
+                defaultValue={0.5}
+                minLabel={<Icon name="volume" />}
+                maxLabel={<Icon name="volume-high" />}
+              />
+              <Caption>bounds — volume glyphs flank a shortened track</Caption>
+            </Stack>
+          </Stack>
+        </Block>
+      </StoryBlock>
 
-      <StorySection title="Tint palette">
-        <Grid cols={2} gap="var(--lq-space-8)" colSize="1fr">
-          {LIQUID_COLORS.map((tint) => (
-            <Slider key={tint} aria-label={`${tint} fill`} tint={tint} defaultValue={0.6} />
-          ))}
-        </Grid>
-      </StorySection>
+      <StoryBlock
+        title="Tint palette"
+        details="All 13 system tints at 60% fill — track fill and thumb glow both track the active tint token."
+      >
+        <Block>
+          <Grid cols={2} gap="var(--lq-space-8)" colSize="1fr">
+            {LIQUID_COLORS.map((tint) => (
+              <Stack key={tint} gap="var(--lq-space-8)">
+                <Slider aria-label={`${tint} fill`} tint={tint} defaultValue={0.6} />
+                <Caption>{tint}</Caption>
+              </Stack>
+            ))}
+          </Grid>
+        </Block>
+      </StoryBlock>
     </Stack>
   ),
 }

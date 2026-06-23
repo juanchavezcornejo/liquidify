@@ -55,6 +55,7 @@ import {
 import { createPortal } from "react-dom"
 import { Icon } from "../../icon"
 import type { ControlProps } from "../../liquid-component-props"
+import { PressableSurface } from "../../shared/pressable-surface"
 import { Thumb } from "../../shared/thumb"
 import { Track } from "../../shared/track"
 import "../../styles.css"
@@ -549,8 +550,9 @@ function PickerMenuImpl({
       className={["lq-picker", className].filter(Boolean).join(" ")}
     >
       {/* Trigger — a borderless Button: accent label + trailing up/down arrows. */}
-      <button
-        ref={triggerRef}
+      <PressableSurface
+        as="button"
+        ref={triggerRef as React.RefObject<HTMLElement>}
         type="button"
         aria-haspopup="listbox"
         aria-expanded={isOpen}
@@ -560,7 +562,9 @@ function PickerMenuImpl({
         disabled={disabled}
         data-value={selectedValue}
         className="lq-picker-trigger"
+        contentClassName="lq-picker-trigger-content"
         tabIndex={disabled ? -1 : 0}
+        trailingIcon={<Icon name="chevron-up-down" className="lq-picker-chevron" />}
         onClick={() => {
           if (disabled) return
           if (isOpen) close()
@@ -568,8 +572,7 @@ function PickerMenuImpl({
         }}
       >
         <span className="lq-picker-trigger-label">{selectedLabel}</span>
-        <Icon name="chevron-up-down" className="lq-picker-chevron" />
-      </button>
+      </PressableSurface>
       {typeof document !== "undefined" ? createPortal(panel, document.body) : panel}
     </div>
   )

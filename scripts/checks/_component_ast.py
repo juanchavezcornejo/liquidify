@@ -381,7 +381,7 @@ def extract(path: Path) -> ComponentFacts:
                     facts.story_title = _unquote(node_text(val, src))
 
         elif n.type in ("jsx_opening_element", "jsx_self_closing_element"):
-            if _jsx_element_name(n, src) == "StorySection":
+            if _jsx_element_name(n, src) in ("StoryBlock", "StorySection"):
                 for attr in n.children:
                     if attr.type == "jsx_attribute" and _attr_name(attr, src) == "title":
                         for c in attr.children:

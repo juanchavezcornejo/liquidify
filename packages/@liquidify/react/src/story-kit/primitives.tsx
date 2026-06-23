@@ -25,20 +25,12 @@ export interface StackProps {
    * the leading edge and the control on the trailing edge.
    */
   readonly justify?: string
-}
-
-/** Props for {@link SectionCard}. */
-export interface SectionCardProps {
-  readonly children: ReactNode
   /**
-   * Visual variant.
-   * - `"filled"` (default) — translucent frosted background for component
-   *   catalog rows (Toggle, Button, Slider …).
-   * - `"outline"` — transparent background with a 1pt separator stroke;
-   *   matches the iOS Picker palette / inline section appearance where the
-   *   diagonal-stripe canvas shows through the card.
+   * `align-items` value for vertical stacks. Defaults to `"stretch"`.
+   * Pass `"center"` to horizontally centre each child (e.g. button + caption
+   * label columns in a horizontal demo row).
    */
-  readonly variant?: "filled" | "outline"
+  readonly align?: string
 }
 
 /** Props for {@link Grid}. */
@@ -56,10 +48,11 @@ export interface GridProps {
   readonly colSize?: "auto" | "1fr"
 }
 
-const columnStyle = (gap: string): CSSProperties => ({
+const columnStyle = (gap: string, align?: string): CSSProperties => ({
   display: "flex",
   flexDirection: "column",
   gap,
+  ...(align ? { alignItems: align } : {}),
 })
 
 const rowStyle = (gap: string, justify = "flex-start"): CSSProperties => ({
@@ -71,8 +64,8 @@ const rowStyle = (gap: string, justify = "flex-start"): CSSProperties => ({
 })
 
 /** Vertical stack with a token-spaced gap (default `--lq-space-24`). */
-export const Stack = ({ children, gap = "var(--lq-space-24)" }: StackProps) => (
-  <div style={columnStyle(gap)}>{children}</div>
+export const Stack = ({ children, gap = "var(--lq-space-24)", align }: StackProps) => (
+  <div style={columnStyle(gap, align)}>{children}</div>
 )
 
 /** Horizontal row — wraps, centre-aligned, token-spaced gap (default `--lq-space-12`). */
@@ -138,41 +131,68 @@ const CAPTION_STYLE: CSSProperties = {
 /** A themed, theme-flipping caption/description line for a story page. */
 export const Caption = ({ children }: CaptionProps) => <p style={CAPTION_STYLE}>{children}</p>
 
-// Rounded-rect glass card matching the iOS demo scaffold section grouping.
-// Subtle bordered card — visible boundary without heavy frosted fill, matching
-// the demo-app DemoSection: a thin hairline border only, no translucent
-// background fill and no blur so the canvas backdrop is never occluded.
-const SECTION_CARD_FILLED_STYLE: CSSProperties = {
-  borderRadius: 12,
-  border: "0.5px solid light-dark(rgba(0,0,0,0.18), rgba(255,255,255,0.20))",
-  overflow: "hidden",
-  padding: "0 16px",
+/** Props for {@link StoryBlock}. */
+export interface StoryBlockProps {
+  readonly children: ReactNode
+  /** Short heading — identifies the axis or feature being demonstrated. */
+  readonly title: string
+  /** One-sentence description of what the section shows or how it works. */
+  readonly details: string
 }
 
-// Outline variant: transparent background + 1pt separator stroke.
-// Matches the Picker palette / inline section appearance where the
-// diagonal-stripe canvas shows through (the iOS grouped list section is
-// transparent with only a tertiary border when used as a container for
-// non-list content like palette items or inline pickers).
-const SECTION_CARD_OUTLINE_STYLE: CSSProperties = {
-  borderRadius: 12,
-  border: "1px solid light-dark(rgba(0,0,0,0.18), rgba(255,255,255,0.20))",
-  background: "transparent",
-  overflow: "hidden",
-  padding: "0 16px",
+const BLOCK_TITLE_STYLE: CSSProperties = {
+  margin: 0,
+  fontSize: "var(--lq-font-size-title2)",
+  fontWeight: "var(--lq-font-weight-semibold)",
+  color: "light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark))",
+}
+
+const BLOCK_DETAILS_STYLE: CSSProperties = {
+  margin: 0,
+  fontSize: "var(--lq-font-size-body)",
+  lineHeight: "var(--lq-line-height-body)",
+  color: "light-dark(var(--lq-color-label-secondary-light), var(--lq-color-label-secondary-dark))",
+  width: "100%",
 }
 
 /**
- * A rounded-rect glass card matching the iOS demo scaffold section grouping.
+ * Full-width inspector block for dev-tooling Storybook pages (Engine / Motion / Tokens).
  *
- * Mirrors the `List`-style grouped card the iOS demo app wraps each section in
- * (Switch — states, Button style, Tint palette). Dev-only story chrome.
+ * Renders a title, a one-sentence description, and the demo content beneath —
+ * always stretching to the story container width. Standard wrapper for all
+ * component catalog and inspector Storybook pages.
  *
- * Pass `variant="outline"` for picker-palette / inline rows where the
- * canvas background should show through the card boundary.
+ * Dev-only story chrome; not part of the shipped component surface.
  */
-export const SectionCard = ({ children, variant = "filled" }: SectionCardProps) => (
-  <div style={variant === "outline" ? SECTION_CARD_OUTLINE_STYLE : SECTION_CARD_FILLED_STYLE}>{children}</div>
+export const StoryBlock = ({ title, details, children }: StoryBlockProps) => (
+  <div
+    style={{
+      width: "100%",
+      boxSizing: "border-box",
+      display: "flex",
+      flexDirection: "column",
+      gap: "var(--lq-space-12)",
+      border: "1.5px solid light-dark(rgba(0,0,0,0.5), rgba(255,255,255,0.5))",
+      borderRadius: "var(--lq-radius-14)",
+      padding: "var(--lq-space-16)",
+    }}
+  >
+    <div style={{ display: "flex", flexDirection: "column", gap: "var(--lq-space-4)" }}>
+      <p style={BLOCK_TITLE_STYLE}>{title}</p>
+      <p style={BLOCK_DETAILS_STYLE}>{details}</p>
+    </div>
+    <div
+      style={{
+        borderTop: "1.5px solid light-dark(rgba(0,0,0,0.5), rgba(255,255,255,0.5))",
+        paddingTop: "var(--lq-space-12)",
+        display: "flex",
+        justifyContent: "center",
+        alignItems: "center",
+      }}
+    >
+      {children}
+    </div>
+  </div>
 )
 
 const gridStyle = (cols: number, gap: string, colSize: "auto" | "1fr"): CSSProperties => ({

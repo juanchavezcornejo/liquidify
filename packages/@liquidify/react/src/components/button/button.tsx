@@ -19,8 +19,8 @@
 import { useGlass } from "@liquidify/glass"
 import type { MouseEvent, ReactElement, ReactNode } from "react"
 import type { SizedControlProps, TintableControlProps } from "../../liquid-component-props"
+import { PressableSurface } from "../../shared/pressable-surface"
 import type { Size } from "../../sizing"
-import { Slot } from "../../slot"
 import "../../styles.css"
 
 export type { LiquidColor, SizedControlProps, TintableControlProps } from "../../liquid-component-props"
@@ -71,13 +71,13 @@ export type ButtonSize = Extract<Size, "small" | "regular" | "large">
  */
 export interface ButtonProps extends SizedControlProps, TintableControlProps {
   /**
-   * The visible label and accessible name for the button. Required.
-   * Single line; icon slots are planned for IconButton (separate component).
+   * The visible label and accessible name for the button. Optional.
+   * Single line of text (or icon + text via `leadingIcon` / `trailingIcon` slots).
    *
    * When {@link SizedControlProps.asChild | asChild} is set, this must be the
    * single element to merge the glass surface onto (e.g. an `<a>`), not a text node.
    */
-  readonly children: ReactNode
+  readonly children?: ReactNode
 
   /**
    * Visual variant of the button surface — the SwiftUI `buttonStyle`, surfaced
@@ -140,6 +140,45 @@ export interface ButtonProps extends SizedControlProps, TintableControlProps {
    * `true`; consumers do not need to guard against those states themselves.
    */
   readonly onClick?: (event: MouseEvent<HTMLButtonElement>) => void
+
+  /**
+   * Optional leading glyph rendered before the label (e.g. an `<Icon>`).
+   * Pairs with `trailingIcon` to frame the label on left and right.
+   *
+   * When present alongside no visible text (icon-only mode), an accessible name
+   * **must** be supplied via {@link ButtonProps."aria-label" | aria-label} or
+   * {@link ButtonProps."aria-labelledby" | aria-labelledby} (or an associated
+   * `<label>`). An icon-only button with no accessible name is not perceivable
+   * to screen-reader users and violates WCAG 2.1 SC 1.1.1 (ADR-0019).
+   */
+  readonly leadingIcon?: ReactNode
+
+  /**
+   * Optional trailing glyph rendered after the label.
+   * Pairs with `leadingIcon` to frame the label on left and right.
+   *
+   * When present alongside no visible text (icon-only mode), an accessible name
+   * **must** be supplied via {@link ButtonProps."aria-label" | aria-label} or
+   * {@link ButtonProps."aria-labelledby" | aria-labelledby} (or an associated
+   * `<label>`). An icon-only button with no accessible name is not perceivable
+   * to screen-reader users and violates WCAG 2.1 SC 1.1.1 (ADR-0019).
+   */
+  readonly trailingIcon?: ReactNode
+
+  /**
+   * Accessible name — **REQUIRED** for an icon-only button (no visible text).
+   * Sets the native `aria-label` attribute on the rendered element.
+   * Alternative to `aria-labelledby` for labelling buttons that have no visible text.
+   */
+  readonly "aria-label"?: string
+
+  /**
+   * Accessible name by reference — alternative to `aria-label`.
+   * Sets the native `aria-labelledby` attribute on the rendered element.
+   * Points to the `id` of another element that describes the button.
+   * Useful when the label is already in the DOM and should be reused.
+   */
+  readonly "aria-labelledby"?: string
 }
 
 /**
@@ -184,6 +223,10 @@ export const Button = ({
   className,
   asChild = false,
   ref: forwardedRef,
+  leadingIcon,
+  trailingIcon,
+  "aria-label": ariaLabel,
+  "aria-labelledby": ariaLabelledby,
 }: ButtonProps): ReactElement => {
   const {
     props: { className: glassClassName, ...glassAttrs },
@@ -219,54 +262,30 @@ export const Button = ({
 
   const mergedClassName = ["lq-button", glassClassName].filter(Boolean).join(" ")
 
-  // asChild (D4): merge the glass surface onto the consumer's element via Slot
-  // instead of rendering a <button>. The consumer owns element semantics, so
-  // Button does not stamp `type`/`disabled`/the spinner — only the visual
-  // surface (class + data-glass-*) and the variant/size/role hooks. The child
-  // supplies its own element semantics (e.g. an <a> is a link).
-  if (asChild) {
-    return (
-      <Slot
-        {...glassAttrs}
-        ref={setRef}
-        data-variant={variant}
-        data-role={role}
-        data-size={size}
-        data-tint={tint}
-        aria-busy={loading || undefined}
-        onClick={handleClick}
-        className={mergedClassName}
-      >
-        {children}
-      </Slot>
-    )
-  }
-
-  // Glass surface props (className, data-attrs, etc.) are spread FIRST so
-  // explicit component contract (type, onClick, disabled, aria-busy, refs)
-  // wins. Order matters: a future glass-engine change that returns any
-  // overlapping key would otherwise silently clobber the button contract.
   return (
-    <button
+    <PressableSurface
       {...glassAttrs}
+      as="button"
+      asChild={asChild}
       ref={setRef}
-      type="button"
+      type={asChild ? undefined : "button"}
       data-variant={variant}
       data-role={role}
       data-size={size}
       data-tint={tint}
-      disabled={disabled}
+      disabled={asChild ? undefined : disabled}
       aria-busy={loading || undefined}
+      aria-label={ariaLabel}
+      aria-labelledby={ariaLabelledby}
       onClick={handleClick}
       className={mergedClassName}
+      // Content row lifted above the glass glint; geometry in styles.css (.lq-button-content).
+      contentClassName="lq-button-content"
+      leadingIcon={leadingIcon}
+      trailingIcon={trailingIcon}
+      prefix={!asChild && loading ? <span data-spinner role="status" aria-label="Loading" /> : undefined}
     >
-      {loading && <span data-spinner role="status" aria-label="Loading" />}
-      {/* Normalized content slot — holds whatever the button is given (text, an
-          icon, or both) as one lifted flex row. Wrapped so the glass
-          `.lq-glass > *` rule can promote the content above the material — a bare
-          text node cannot be z-index'd and would render under the surface glint
-          (LQ-512). The wrapper's flex + gap give consistent icon↔label layout. */}
-      <span className="lq-button-content">{children}</span>
-    </button>
+      {children}
+    </PressableSurface>
   )
 }

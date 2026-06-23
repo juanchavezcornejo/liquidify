@@ -415,3 +415,32 @@ describe("Button — glass click pop", () => {
     expect(btn).not.toHaveAttribute("data-pop")
   })
 })
+
+// ---------------------------------------------------------------------------
+// Button — icon slots (leadingIcon, trailingIcon, icon-only mode, accessible name)
+// ---------------------------------------------------------------------------
+describe("Button — icon slots", () => {
+  it("renders a leading icon before the label", () => {
+    render(<Button leadingIcon={<svg data-testid="lead" />}>Save</Button>)
+    const row = screen.getByRole("button", { name: "Save" }).querySelector(".lq-button-content")
+    expect(row?.firstElementChild).toHaveAttribute("data-testid", "lead")
+    expect(row?.textContent).toBe("Save")
+  })
+
+  it("renders a trailing icon after the label", () => {
+    render(<Button trailingIcon={<svg data-testid="trail" />}>Next</Button>)
+    const row = screen.getByRole("button", { name: "Next" }).querySelector(".lq-button-content")
+    expect(row?.lastElementChild).toHaveAttribute("data-testid", "trail")
+  })
+
+  it("is icon-only (data-icon-only) when given an icon and no children", () => {
+    render(<Button leadingIcon={<svg />} aria-label="Add" />)
+    const btn = screen.getByRole("button", { name: "Add" })
+    expect(btn).toHaveAttribute("data-icon-only", "true")
+  })
+
+  it("does not stamp data-icon-only when a label is present", () => {
+    render(<Button leadingIcon={<svg />}>Has text</Button>)
+    expect(screen.getByRole("button", { name: "Has text" })).not.toHaveAttribute("data-icon-only")
+  })
+})

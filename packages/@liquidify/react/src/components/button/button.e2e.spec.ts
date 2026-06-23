@@ -94,4 +94,21 @@ test.describe("Button", () => {
       })
     })
   }
+
+  // The Icons section lives on the Default page below the fold, so the
+  // viewport screenshots above don't capture it. Screenshot just the icon row
+  // (a locator) to keep visual regression on the leading/trailing/icon-only
+  // slots AND the glyph-inherits-label-colour behaviour.
+  test("icons inherit label colour (Icons section)", { tag: "@visual" }, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await page.setViewportSize({ width: 768, height: 600 })
+    await page.goto(STORY)
+    const confirm = page.getByRole("button", { name: "Confirm" })
+    await confirm.scrollIntoViewIfNeeded()
+    // The Row wrapping the three icon buttons is the button's flex-row parent.
+    const row = confirm.locator("..")
+    await expect(row).toHaveScreenshot("button-icons.png", {
+      maxDiffPixelRatio: 0.005,
+    })
+  })
 })

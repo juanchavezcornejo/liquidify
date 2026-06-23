@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react"
+import { Icon } from "../../icon"
 import { LIQUID_COLORS } from "../../liquid-component-props"
-import { Caption, Grid, Row, SectionCard, Stack, StorySection } from "../../story-kit"
+import { Caption, Row, Stack, StoryBlock } from "../../story-kit"
 import { Button, type ButtonRole, type ButtonVariant } from "./button"
 
 const meta = {
@@ -52,93 +53,140 @@ const cap = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1)
 
 const renderPage: Story["render"] = (args) => (
   // No wrapper styling: Buttons render 1:1 with the engine; layout + prose come
-  // only from the sanctioned story-kit primitives (ADR-0020). SectionCard
-  // supplies the glass-card background so refraction variants (bordered/glass)
-  // refract real content rather than a transparent canvas.
+  // only from the sanctioned story-kit primitives (ADR-0020). StoryBlock
+  // supplies the bordered inspector frame with title + details above each demo.
   <Stack>
     {/* Styles — one row per SwiftUI buttonStyle (ButtonDemo "Styles" section),
         leading caption + the button, matching the sim row alignment in
         light/styles--top.png. */}
-    <SectionCard>
-      <StorySection title="Styles">
-        <Stack gap="var(--lq-space-8)">
-          {STYLES.map(([variant, label]) => (
-            <Row key={label} gap="var(--lq-space-12)">
-              <Caption>{label}</Caption>
-              <Button {...args} variant={variant}>
-                Button
-              </Button>
-            </Row>
-          ))}
-        </Stack>
-      </StorySection>
-    </SectionCard>
+    <StoryBlock
+      title="Styles"
+      details="Seven buttonStyle variants — automatic adapts to context; glass and glassProminent apply the Liquid Glass material."
+    >
+      <Row gap="var(--lq-space-16)">
+        {STYLES.map(([variant, label]) => (
+          <Stack key={label} gap="var(--lq-space-8)" align="center">
+            <Button {...args} variant={variant}>
+              Button
+            </Button>
+            <Caption>{label}</Caption>
+          </Stack>
+        ))}
+      </Row>
+    </StoryBlock>
 
     {/* Sizes — SwiftUI "Sizes (bordered)": Small · Regular · Large bordered
         capsules at stepped heights. Ref: light/styles--top.png. */}
-    <SectionCard>
-      <StorySection title="Sizes">
-        <Stack gap="var(--lq-space-8)">
-          {SIZES.map((size) => (
-            <Row key={size} gap="var(--lq-space-12)">
-              <Caption>{cap(size)}</Caption>
-              <Button {...args} variant="bordered" size={size}>
-                Button
-              </Button>
-            </Row>
-          ))}
-        </Stack>
-      </StorySection>
-    </SectionCard>
+    <StoryBlock
+      title="Sizes"
+      details="Three controlSize steps — small, regular, large — applied to bordered; capsule height and font scale together."
+    >
+      <Row gap="var(--lq-space-16)">
+        {SIZES.map((size) => (
+          <Stack key={size} gap="var(--lq-space-8)" align="center">
+            <Button {...args} variant="bordered" size={size}>
+              Button
+            </Button>
+            <Caption>{cap(size)}</Caption>
+          </Stack>
+        ))}
+      </Row>
+    </StoryBlock>
 
     {/* Roles — SwiftUI "Roles": Default / Delete / Cancel, all .bordered, role
         is the only axis. Delete = destructive (red label); Cancel = cancel
         (neutral). Ref: light/states-tint--lower.png Roles row. */}
-    <SectionCard>
-      <StorySection title="Roles">
-        <Row>
-          {ROLES.map(([label, role]) => (
-            <Button key={label} {...args} variant="bordered" role={role}>
+    <StoryBlock
+      title="Roles"
+      details="Three SwiftUI button roles with bordered style — Default (primary), Delete (destructive, red label), Cancel (neutral)."
+    >
+      <Row gap="var(--lq-space-16)">
+        {ROLES.map(([label, role]) => (
+          <Stack key={label} gap="var(--lq-space-8)" align="center">
+            <Button {...args} variant="bordered" role={role}>
               {label}
             </Button>
-          ))}
-        </Row>
-      </StorySection>
-    </SectionCard>
+            <Caption>{role ?? "default"}</Caption>
+          </Stack>
+        ))}
+      </Row>
+    </StoryBlock>
 
     {/* States & Content — SwiftUI "States & content": .borderedProminent,
         Enabled / Disabled / Icon. Ref: light/states-tint--lower.png. */}
-    <SectionCard>
-      <StorySection title="States & Content">
-        <Row>
+    <StoryBlock
+      title="States & Content"
+      details="borderedProminent across enabled, disabled, and icon+label — disabled desaturates fill and lowers opacity."
+    >
+      <Row gap="var(--lq-space-16)">
+        <Stack gap="var(--lq-space-8)" align="center">
           <Button {...args} variant="borderedProminent">
             Enabled
           </Button>
+          <Caption>enabled</Caption>
+        </Stack>
+        <Stack gap="var(--lq-space-8)" align="center">
           <Button {...args} variant="borderedProminent" disabled>
             Disabled
           </Button>
+          <Caption>disabled</Caption>
+        </Stack>
+        <Stack gap="var(--lq-space-8)" align="center">
           <Button {...args} variant="borderedProminent">
             {/* Leading star glyph stands in for SwiftUI Label(_, systemImage: "star.fill") */}★ Icon
           </Button>
-        </Row>
-      </StorySection>
-    </SectionCard>
+          <Caption>icon</Caption>
+        </Stack>
+      </Row>
+    </StoryBlock>
 
     {/* Tint palette — SwiftUI "Tint palette (prominent)": .borderedProminent +
         .tint(color) across the 13 system colours in an adaptive grid, each
         button labelled "Button" (the fill colour is the differentiator).
         Ref: light/tint--bottom.png. */}
-    <SectionCard>
-      <StorySection title="Tint palette">
-        <Grid cols={3} gap="var(--lq-space-12)">
-          {LIQUID_COLORS.map((tint) => (
-            <Button key={tint} {...args} variant="borderedProminent" tint={tint}>
+    <StoryBlock
+      title="Tint palette"
+      details="All 13 system tints on borderedProminent — fill colour and label colour both track the active tint token."
+    >
+      <Row gap="var(--lq-space-8)">
+        {LIQUID_COLORS.map((tint) => (
+          <Stack key={tint} gap="var(--lq-space-8)" align="center">
+            <Button {...args} variant="borderedProminent" tint={tint}>
               Button
             </Button>
-          ))}
-        </Grid>
-      </StorySection>
-    </SectionCard>
+            <Caption>{tint}</Caption>
+          </Stack>
+        ))}
+      </Row>
+    </StoryBlock>
+
+    {/* Icons — leading / trailing / icon-only slots. The glyph inherits the
+        label colour (currentColor) via PressableSurface, so it always matches
+        its text. The third button is icon-only (no children) and takes its
+        accessible name from aria-label. */}
+    <StoryBlock
+      title="Icons"
+      details="Leading, trailing, and icon-only slots — glyph inherits label colour via currentColor through PressableContent."
+    >
+      <Row gap="var(--lq-space-16)">
+        <Stack gap="var(--lq-space-8)" align="center">
+          <Button variant="bordered" leadingIcon={<Icon name="checkmark" />}>
+            Confirm
+          </Button>
+          <Caption>leading</Caption>
+        </Stack>
+        <Stack gap="var(--lq-space-8)" align="center">
+          <Button variant="bordered" trailingIcon={<Icon name="chevron-up-down" />}>
+            Sort
+          </Button>
+          <Caption>trailing</Caption>
+        </Stack>
+        <Stack gap="var(--lq-space-8)" align="center">
+          <Button variant="bordered" leadingIcon={<Icon name="list-bullet" />} aria-label="List" />
+          <Caption>icon-only</Caption>
+        </Stack>
+      </Row>
+    </StoryBlock>
   </Stack>
 )
 

@@ -1,109 +1,233 @@
+/**
+ * Tokens — the complete design-token reference, generated 1:1 from the token
+ * manifest so it can never drift from the source of truth.
+ *
+ * Every semantic category (`@liquidify/tokens/tokens.json`) is enumerated
+ * programmatically — add a token in `src/raw/**`, rebuild, and it shows up here
+ * with no edit to this file. System colours (a separate generated artefact,
+ * `system-color-classes.css`) are listed explicitly since they live outside the
+ * manifest. Values are read live with `getComputedStyle` from an element inside
+ * the `<Theme>` scope, so swatches reflect the active scheme.
+ */
+
+import { StoryBlock } from "@liquidify/react/story-kit"
+import manifest from "@liquidify/tokens/tokens.json"
 import type { Meta, StoryObj } from "@storybook/react"
-import { type CSSProperties, type ReactElement, useEffect, useState } from "react"
+import { type CSSProperties, type ReactElement, useEffect, useRef, useState } from "react"
+
+const TOKENS = manifest as Record<string, Record<string, unknown>>
+
+const LABEL_PRIMARY = "light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark))"
+const LABEL_SECONDARY = "light-dark(var(--lq-color-label-secondary-light), var(--lq-color-label-secondary-dark))"
+const HAIRLINE = "light-dark(rgba(60,60,67,0.18), rgba(235,235,245,0.18))"
+
+type SwatchKind = "color" | "space" | "radius" | "shadow" | "text" | "font" | "opacity" | "value"
+
+/** Manifest category → human label, render order, swatch kind, and section description. */
+const CATEGORIES: ReadonlyArray<{ key: string; label: string; kind: SwatchKind; single?: boolean; details: string }> = [
+  {
+    key: "color",
+    label: "Colour — semantic",
+    kind: "color",
+    details:
+      "Semantic colour aliases that resolve to a light/dark system colour — always use these, never raw system values.",
+  },
+  {
+    key: "space",
+    label: "Space",
+    kind: "space",
+    single: true,
+    details: "Base 4-pt spacing scale — all gap, padding, and margin in components derive from these tokens.",
+  },
+  {
+    key: "radius",
+    label: "Radius",
+    kind: "radius",
+    details: "Corner radius scale matched to Apple's rounded-rect family.",
+  },
+  {
+    key: "shadow",
+    label: "Shadow",
+    kind: "shadow",
+    details: "Elevation shadows — layered drop shadows per glass material tier.",
+  },
+  {
+    key: "font-family",
+    label: "Typography — family",
+    kind: "font",
+    single: true,
+    details: "Font family stacks — sans for UI text, mono for code.",
+  },
+  {
+    key: "font-size",
+    label: "Typography — size",
+    kind: "text",
+    details: "Text size scale — HIG-aligned body / caption / title hierarchy.",
+  },
+  {
+    key: "font-weight",
+    label: "Typography — weight",
+    kind: "value",
+    details: "Font weight scale — regular, medium, semibold, bold.",
+  },
+  {
+    key: "line-height",
+    label: "Typography — line height",
+    kind: "value",
+    details: "Line height scale matched per HIG text style.",
+  },
+  {
+    key: "letter-spacing",
+    label: "Typography — letter spacing",
+    kind: "value",
+    details: "Letter spacing per HIG text style — often 0 for body, positive for captions and footnotes.",
+  },
+  {
+    key: "duration",
+    label: "Motion — duration",
+    kind: "value",
+    details: "Animation duration constants — spring presets reference these for settle timing.",
+  },
+  {
+    key: "easing",
+    label: "Motion — easing",
+    kind: "value",
+    details: "CSS easing functions for non-spring transitions.",
+  },
+  {
+    key: "motion",
+    label: "Motion — interaction",
+    kind: "value",
+    details: "Spring parameters exposed for the lens and warp systems — stiffness, damping, and mass.",
+  },
+  {
+    key: "opacity",
+    label: "Opacity",
+    kind: "opacity",
+    details: "Opacity scale used by fill layers, overlays, and disabled states.",
+  },
+  {
+    key: "glass-engine",
+    label: "Glass engine — L1 filter",
+    kind: "value",
+    details: "Blur radius, fill opacity, and displacement scale per material tier — the raw L1 compositor knobs.",
+  },
+  {
+    key: "hit-target",
+    label: "Hit target",
+    kind: "space",
+    details: "Minimum hit target sizes — 44 pt minimum per HIG accessibility guidelines.",
+  },
+  {
+    key: "bp",
+    label: "Breakpoints",
+    kind: "value",
+    details: "Viewport width thresholds for adaptive layout — compact, regular, and wide.",
+  },
+  {
+    key: "z",
+    label: "Z-index",
+    kind: "value",
+    details: "Stacking context assignments for overlays, popovers, and sheet layers.",
+  },
+]
 
 const GRID: CSSProperties = {
   display: "grid",
   gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))",
-  gap: 12,
+  gap: "2px 16px",
 }
 
-const GRID_SINGLE: CSSProperties = {
-  display: "grid",
-  gridTemplateColumns: "1fr",
-  gap: 8,
+const GRID_SINGLE: CSSProperties = { display: "grid", gridTemplateColumns: "1fr", gap: 2 }
+
+/** Per-kind swatch styling. The swatch is the only "visual" — name + value are text. */
+function swatchStyle(name: string, kind: SwatchKind, value: string): CSSProperties {
+  const base: CSSProperties = { width: 36, height: 28, borderRadius: 7, flexShrink: 0, border: `1px solid ${HAIRLINE}` }
+  switch (kind) {
+    case "color":
+      return { ...base, background: `var(${name})` }
+    case "shadow":
+      return { ...base, background: "light-dark(#fff, #2c2c2e)", boxShadow: `var(${name})` }
+    case "radius":
+      return {
+        ...base,
+        borderRadius: `var(${name})`,
+        background: "light-dark(rgba(0,0,0,0.06), rgba(255,255,255,0.1))",
+      }
+    case "opacity":
+      return { ...base, background: LABEL_PRIMARY, opacity: value || 1, border: "none" }
+    case "space":
+      return {
+        width: `var(${name})`,
+        minWidth: 2,
+        height: 8,
+        borderRadius: 4,
+        background: "var(--lq-color-accent)",
+        alignSelf: "center",
+      }
+    case "text":
+      return {
+        ...base,
+        width: "auto",
+        minWidth: 36,
+        height: "auto",
+        border: "none",
+        background: "transparent",
+        fontSize: `var(${name})`,
+        lineHeight: 1,
+        color: LABEL_PRIMARY,
+        display: "flex",
+        alignItems: "center",
+      }
+    case "font":
+      return {
+        ...base,
+        width: "auto",
+        minWidth: 36,
+        height: "auto",
+        border: "none",
+        background: "transparent",
+        fontFamily: `var(${name})`,
+        fontSize: 17,
+        lineHeight: 1,
+        color: LABEL_PRIMARY,
+        display: "flex",
+        alignItems: "center",
+      }
+    default:
+      return { ...base, background: "transparent", border: "none", width: 0, height: 0 }
+  }
 }
 
-const SECTION_LABEL: CSSProperties = {
-  fontSize: 11,
-  fontWeight: 600,
-  textTransform: "uppercase",
-  letterSpacing: "0.07em",
-  color: "rgba(60,60,67,0.5)",
-  margin: "0 0 12px",
-}
-
-type SwatchType = "blur" | "color" | "number" | "radius" | "shadow" | "space" | "text"
-
-interface TokenRowProps {
-  readonly name: string
-  readonly type: SwatchType
-}
-
-function TokenRow({ name, type }: TokenRowProps): ReactElement {
+function TokenRow({ name, kind }: { readonly name: string; readonly kind: SwatchKind }): ReactElement {
+  const ref = useRef<HTMLDivElement>(null)
   const [value, setValue] = useState("")
 
   useEffect(() => {
-    const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim()
-    setValue(v)
+    const el = ref.current
+    if (el === null) return
+    setValue(getComputedStyle(el).getPropertyValue(name).trim())
   }, [name])
-
-  const swatchStyle: CSSProperties = {
-    width: 32,
-    height: 32,
-    borderRadius: 8,
-    flexShrink: 0,
-    border: "1px solid rgba(0,0,0,0.08)",
-    ...(type === "color" ? { background: `var(${name})` } : {}),
-    ...(type === "blur" ? { background: "rgba(120,120,128,0.15)", backdropFilter: `blur(var(${name}))` } : {}),
-    ...(type === "shadow" ? { background: "#fff", boxShadow: `var(${name})` } : {}),
-    ...(type === "number"
-      ? { background: "rgba(0,122,255,0.1)", display: "flex", alignItems: "center", justifyContent: "center" }
-      : {}),
-    ...(type === "space"
-      ? {
-          width: `var(${name})`,
-          height: 6,
-          borderRadius: 3,
-          background: "rgba(0,122,255,0.3)",
-          border: "none",
-          minWidth: 4,
-          alignSelf: "center",
-        }
-      : {}),
-    ...(type === "radius"
-      ? { borderRadius: `var(${name})`, background: "rgba(0,0,0,0.06)", border: "1.5px solid rgba(0,0,0,0.15)" }
-      : {}),
-    ...(type === "text"
-      ? {
-          width: "auto",
-          minWidth: 32,
-          height: "auto",
-          border: "none",
-          background: "transparent",
-          fontSize: `var(${name})`,
-          lineHeight: 1,
-          color: "rgba(0,0,0,0.8)",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-        }
-      : {}),
-  }
 
   return (
     <div
+      ref={ref}
       style={{
         display: "flex",
         alignItems: "center",
         gap: 10,
         padding: "6px 0",
-        borderBottom: "1px solid rgba(0,0,0,0.05)",
+        borderBottom: `1px solid ${HAIRLINE}`,
+        minWidth: 0,
       }}
     >
-      <div style={swatchStyle}>
-        {type === "number" && (
-          <span style={{ fontSize: 10, fontFamily: "ui-monospace, monospace", color: "#007aff" }}>
-            {value.slice(0, 4)}
-          </span>
-        )}
-        {type === "text" && "Aa"}
-      </div>
+      <div style={swatchStyle(name, kind, value)}>{kind === "text" || kind === "font" ? "Ag" : null}</div>
       <div style={{ minWidth: 0 }}>
         <code
           style={{
             fontSize: 11,
             fontFamily: "ui-monospace, monospace",
-            color: "rgba(0,0,0,0.8)",
+            color: LABEL_PRIMARY,
             display: "block",
             overflow: "hidden",
             textOverflow: "ellipsis",
@@ -112,7 +236,7 @@ function TokenRow({ name, type }: TokenRowProps): ReactElement {
         >
           {name}
         </code>
-        <span style={{ fontSize: 11, color: "rgba(0,0,0,0.4)", fontFamily: "ui-monospace, monospace" }}>
+        <span style={{ fontSize: 11, color: LABEL_SECONDARY, fontFamily: "ui-monospace, monospace" }}>
           {value || "—"}
         </span>
       </div>
@@ -120,347 +244,93 @@ function TokenRow({ name, type }: TokenRowProps): ReactElement {
   )
 }
 
-interface TokenSectionProps {
+function Section({
+  label,
+  names,
+  kind,
+  single,
+  details,
+}: {
   readonly label: string
-  readonly layout?: CSSProperties
-  readonly names: string[]
-  readonly type: SwatchType
-}
-
-function TokenSection({ label, names, type, layout = GRID }: TokenSectionProps): ReactElement {
+  readonly names: readonly string[]
+  readonly kind: SwatchKind
+  readonly single?: boolean
+  readonly details: string
+}): ReactElement {
   return (
-    <section>
-      <p style={SECTION_LABEL}>{label}</p>
-      <div style={layout}>
-        {names.map((name) => (
-          <TokenRow key={name} name={name} type={type} />
-        ))}
+    <StoryBlock title={label} details={details}>
+      <div style={{ width: "100%" }}>
+        <div style={single ? GRID_SINGLE : GRID}>
+          {names.map((name) => (
+            <TokenRow key={name} name={name} kind={kind} />
+          ))}
+        </div>
       </div>
-    </section>
+    </StoryBlock>
   )
 }
+
+/** Manifest keys for a category, skipping `$`-prefixed metadata. */
+function tokenNames(category: string): string[] {
+  const group = TOKENS[category]
+  if (group === undefined) return []
+  return Object.keys(group)
+    .filter((k) => !k.startsWith("$"))
+    .map((k) => `--lq-${category}-${k}`)
+}
+
+/* System colours live in system-color-classes.css (a separate generated
+ * artefact, not in the manifest) — enumerated explicitly here. */
+const SYSTEM_FAMILIES = [
+  "red",
+  "orange",
+  "yellow",
+  "green",
+  "mint",
+  "teal",
+  "cyan",
+  "blue",
+  "indigo",
+  "purple",
+  "pink",
+  "brown",
+]
+const SYSTEM_VARIANTS = ["default-light", "default-dark", "ic-light", "ic-dark"]
+const systemNames = (stem: string): string[] => SYSTEM_VARIANTS.map((v) => `--lq-color-system-${stem}-${v}`)
 
 function TokensPage(): ReactElement {
   return (
     <div
       style={{
-        fontFamily: "system-ui, -apple-system, BlinkMacSystemFont, sans-serif",
+        fontFamily: "var(--lq-font-family-sans)",
         display: "flex",
         flexDirection: "column",
-        gap: 36,
-        padding: 8,
-        maxWidth: 900,
+        gap: 32,
+        padding: 16,
       }}
     >
-      <TokenSection label="Glass material — blur" names={["--lq-glass-material-blur"]} type="blur" />
-      <TokenSection label="Glass material — fills" names={["--lq-glass-fill-0", "--lq-glass-fill-1"]} type="color" />
-      <TokenSection label="Glass material — specular tint" names={["--lq-glass-specular-tint"]} type="color" />
-      <TokenSection
-        label="Vibrant fills"
-        names={["--lq-vibrant-fill-primary", "--lq-vibrant-fill-secondary", "--lq-vibrant-fill-tertiary"]}
-        type="color"
+      {CATEGORIES.filter((c) => tokenNames(c.key).length > 0).map((c) => (
+        <Section
+          key={c.key}
+          label={c.label}
+          names={tokenNames(c.key)}
+          kind={c.kind}
+          single={c.single}
+          details={c.details}
+        />
+      ))}
+
+      <Section
+        label="Colour — system (named)"
+        kind="color"
+        names={SYSTEM_FAMILIES.flatMap(systemNames)}
+        details="Named system colours — iOS 26 resolved values for each hue in light and dark, default and increased-contrast variants."
       />
-      <TokenSection
-        label="Vibrant labels"
-        names={[
-          "--lq-vibrant-label-primary",
-          "--lq-vibrant-label-secondary",
-          "--lq-vibrant-label-tertiary",
-          "--lq-vibrant-label-quaternary",
-        ]}
-        type="color"
-      />
-      <TokenSection
-        label="Colors — surface"
-        names={[
-          "--lq-color-bg-primary",
-          "--lq-color-bg-secondary",
-          "--lq-color-bg-tertiary",
-          "--lq-color-fg-primary",
-          "--lq-color-fg-secondary",
-          "--lq-color-accent",
-          "--lq-color-separator",
-          "--lq-color-contrast-floor",
-        ]}
-        type="color"
-      />
-      <TokenSection
-        label="Colors — glass tints"
-        names={["--lq-color-glass-tint-light", "--lq-color-glass-tint-dark", "--lq-color-glass-tint-accent"]}
-        type="color"
-      />
-      <TokenSection
-        label="Colors — actions"
-        names={[
-          "--lq-color-action-primary",
-          "--lq-color-action-secondary",
-          "--lq-color-action-tinted",
-          "--lq-color-action-destructive",
-          "--lq-color-action-plain",
-        ]}
-        type="color"
-      />
-      <TokenSection
-        label="Colors — on-action"
-        names={[
-          "--lq-color-on-action-primary",
-          "--lq-color-on-action-secondary",
-          "--lq-color-on-action-tinted",
-          "--lq-color-on-action-destructive",
-          "--lq-color-on-action-plain",
-        ]}
-        type="color"
-      />
-      <TokenSection
-        label="System colors — named (default)"
-        names={[
-          "--lq-color-system-red-default-light",
-          "--lq-color-system-red-default-dark",
-          "--lq-color-system-orange-default-light",
-          "--lq-color-system-orange-default-dark",
-          "--lq-color-system-yellow-default-light",
-          "--lq-color-system-yellow-default-dark",
-          "--lq-color-system-green-default-light",
-          "--lq-color-system-green-default-dark",
-          "--lq-color-system-mint-default-light",
-          "--lq-color-system-mint-default-dark",
-          "--lq-color-system-teal-default-light",
-          "--lq-color-system-teal-default-dark",
-          "--lq-color-system-cyan-default-light",
-          "--lq-color-system-cyan-default-dark",
-          "--lq-color-system-blue-default-light",
-          "--lq-color-system-blue-default-dark",
-          "--lq-color-system-indigo-default-light",
-          "--lq-color-system-indigo-default-dark",
-          "--lq-color-system-purple-default-light",
-          "--lq-color-system-purple-default-dark",
-          "--lq-color-system-pink-default-light",
-          "--lq-color-system-pink-default-dark",
-          "--lq-color-system-brown-default-light",
-          "--lq-color-system-brown-default-dark",
-        ]}
-        type="color"
-      />
-      <TokenSection
-        label="System colors — named (increased contrast)"
-        names={[
-          "--lq-color-system-red-ic-light",
-          "--lq-color-system-red-ic-dark",
-          "--lq-color-system-orange-ic-light",
-          "--lq-color-system-orange-ic-dark",
-          "--lq-color-system-yellow-ic-light",
-          "--lq-color-system-yellow-ic-dark",
-          "--lq-color-system-green-ic-light",
-          "--lq-color-system-green-ic-dark",
-          "--lq-color-system-mint-ic-light",
-          "--lq-color-system-mint-ic-dark",
-          "--lq-color-system-teal-ic-light",
-          "--lq-color-system-teal-ic-dark",
-          "--lq-color-system-cyan-ic-light",
-          "--lq-color-system-cyan-ic-dark",
-          "--lq-color-system-blue-ic-light",
-          "--lq-color-system-blue-ic-dark",
-          "--lq-color-system-indigo-ic-light",
-          "--lq-color-system-indigo-ic-dark",
-          "--lq-color-system-purple-ic-light",
-          "--lq-color-system-purple-ic-dark",
-          "--lq-color-system-pink-ic-light",
-          "--lq-color-system-pink-ic-dark",
-          "--lq-color-system-brown-ic-light",
-          "--lq-color-system-brown-ic-dark",
-        ]}
-        type="color"
-      />
-      <TokenSection
-        label="System colors — grays (default)"
-        names={[1, 2, 3, 4, 5, 6].flatMap((n) => [
-          `--lq-color-system-gray-${n}-default-light`,
-          `--lq-color-system-gray-${n}-default-dark`,
-        ])}
-        type="color"
-      />
-      <TokenSection
-        label="System colors — grays (increased contrast)"
-        names={[1, 2, 3, 4, 5, 6].flatMap((n) => [
-          `--lq-color-system-gray-${n}-ic-light`,
-          `--lq-color-system-gray-${n}-ic-dark`,
-        ])}
-        type="color"
-      />
-      <TokenSection
-        label="Shadows — elevation"
-        names={[
-          "--lq-shadow-level1",
-          "--lq-shadow-level2",
-          "--lq-shadow-level3",
-          "--lq-shadow-ambient-1",
-          "--lq-shadow-ambient-2",
-          "--lq-shadow-ambient-3",
-        ]}
-        type="shadow"
-      />
-      <TokenSection
-        label="Shadows — glass edge"
-        names={[
-          "--lq-shadow-glass-edge",
-          "--lq-shadow-glass-edge-chrome",
-          "--lq-shadow-glass-specular-corners",
-          "--lq-shadow-inset-rim",
-        ]}
-        type="shadow"
-      />
-      <section>
-        <p style={SECTION_LABEL}>Shadows — specular details</p>
-        <div style={GRID}>
-          <TokenRow name="--lq-shadow-glass-specular-width" type="number" />
-          <TokenRow name="--lq-shadow-glass-specular-inset" type="number" />
-          <TokenRow name="--lq-shadow-glass-specular-opacity" type="number" />
-          <TokenRow name="--lq-shadow-glass-specular-mask" type="color" />
-        </div>
-      </section>
-      <TokenSection
-        label="Space"
-        layout={GRID_SINGLE}
-        names={[
-          "--lq-space-2",
-          "--lq-space-4",
-          "--lq-space-8",
-          "--lq-space-12",
-          "--lq-space-16",
-          "--lq-space-20",
-          "--lq-space-24",
-          "--lq-space-32",
-          "--lq-space-40",
-          "--lq-space-48",
-          "--lq-space-56",
-          "--lq-space-64",
-        ]}
-        type="space"
-      />
-      <TokenSection
-        label="Radius"
-        names={[
-          "--lq-radius-4",
-          "--lq-radius-6",
-          "--lq-radius-8",
-          "--lq-radius-10",
-          "--lq-radius-14",
-          "--lq-radius-22",
-          "--lq-radius-pill",
-        ]}
-        type="radius"
-      />
-      <TokenSection
-        label="Typography — font size"
-        names={[
-          "--lq-font-size-caption2",
-          "--lq-font-size-caption1",
-          "--lq-font-size-footnote",
-          "--lq-font-size-subheadline",
-          "--lq-font-size-callout",
-          "--lq-font-size-body",
-          "--lq-font-size-headline",
-          "--lq-font-size-title3",
-          "--lq-font-size-title2",
-          "--lq-font-size-title1",
-          "--lq-font-size-large-title",
-        ]}
-        type="text"
-      />
-      <TokenSection
-        label="Typography — font weight"
-        names={[
-          "--lq-font-weight-ultra-light",
-          "--lq-font-weight-thin",
-          "--lq-font-weight-light",
-          "--lq-font-weight-regular",
-          "--lq-font-weight-medium",
-          "--lq-font-weight-semibold",
-          "--lq-font-weight-bold",
-          "--lq-font-weight-heavy",
-          "--lq-font-weight-black",
-        ]}
-        type="number"
-      />
-      <TokenSection
-        label="Typography — line height"
-        names={[
-          "--lq-line-height-caption2",
-          "--lq-line-height-caption1",
-          "--lq-line-height-footnote",
-          "--lq-line-height-subheadline",
-          "--lq-line-height-callout",
-          "--lq-line-height-body",
-          "--lq-line-height-headline",
-          "--lq-line-height-title3",
-          "--lq-line-height-title2",
-          "--lq-line-height-title1",
-          "--lq-line-height-large-title",
-        ]}
-        type="number"
-      />
-      <TokenSection
-        label="Typography — letter spacing"
-        names={[
-          "--lq-letter-spacing-caption2",
-          "--lq-letter-spacing-caption1",
-          "--lq-letter-spacing-footnote",
-          "--lq-letter-spacing-subheadline",
-          "--lq-letter-spacing-callout",
-          "--lq-letter-spacing-body",
-          "--lq-letter-spacing-headline",
-          "--lq-letter-spacing-title3",
-          "--lq-letter-spacing-title2",
-          "--lq-letter-spacing-title1",
-          "--lq-letter-spacing-large-title",
-        ]}
-        type="number"
-      />
-      <TokenSection
-        label="Duration"
-        names={[
-          "--lq-duration-instant",
-          "--lq-duration-snappy",
-          "--lq-duration-fast",
-          "--lq-duration-quick",
-          "--lq-duration-standard",
-          "--lq-duration-smooth",
-          "--lq-duration-lazy",
-        ]}
-        type="number"
-      />
-      <TokenSection
-        label="Easing"
-        names={[
-          "--lq-easing-standard",
-          "--lq-easing-decelerate",
-          "--lq-easing-accelerate",
-          "--lq-easing-spring-snappy",
-          "--lq-easing-spring-soft",
-        ]}
-        type="number"
-      />
-      <TokenSection
-        label="Engine — unitless"
-        names={[
-          "--lq-glass-engine-displacement-scale",
-          "--lq-glass-engine-edge-attenuation-radius",
-          "--lq-glass-engine-saturate",
-          "--lq-glass-engine-chromatic-offset",
-          "--lq-glass-engine-fresnel-power",
-        ]}
-        type="number"
-      />
-      <TokenSection
-        label="Breakpoints"
-        names={["--lq-bp-sm", "--lq-bp-md", "--lq-bp-lg", "--lq-bp-xl", "--lq-bp-2xl"]}
-        type="number"
-      />
-      <TokenSection label="Hit targets" names={["--lq-hit-target-min", "--lq-hit-target-touch"]} type="number" />
-      <TokenSection
-        label="Z-index"
-        names={["--lq-z-content", "--lq-z-sticky", "--lq-z-overlay", "--lq-z-modal", "--lq-z-toast"]}
-        type="number"
+      <Section
+        label="Colour — system (grays)"
+        kind="color"
+        names={[1, 2, 3, 4, 5, 6].flatMap((n) => systemNames(`gray-${n}`))}
+        details="System gray scale — six gray levels in light and dark for backgrounds, fills, and separators."
       />
     </div>
   )
@@ -472,11 +342,7 @@ const meta = {
   parameters: {
     layout: "fullscreen",
     labScrollable: true,
-    toolbar: {
-      labBackdrop: { hidden: true },
-      labMaterial: { hidden: true },
-      labTheme: { hidden: true },
-    },
+    toolbar: { labBackdrop: { hidden: true }, labMaterial: { hidden: true } },
   },
 } satisfies Meta<typeof TokensPage>
 

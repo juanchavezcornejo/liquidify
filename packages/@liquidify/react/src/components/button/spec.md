@@ -7,8 +7,8 @@ iOS 26, iPadOS 26, and macOS 26.
 ## Purpose
 
 A user-invokable control that performs an immediate action. Button is the
-canonical glass-on-content surface — every other action surface (IconButton,
-SegmentedButton, Menu trigger) inherits its variant/state/size taxonomy.
+canonical glass-on-content surface — every other action surface (SegmentedButton,
+Menu trigger) inherits its variant/state/size taxonomy.
 
 This is the first component shipped by the library; its spec, file layout,
 and test shape become the template /scaffold reuses for siblings.
@@ -21,8 +21,11 @@ A single focusable element composed of:
 - Content slot — a single normalized wrapper (`.lq-button-content`, an
   `inline-flex` row) holding the `children`: text, an icon, or both (with a `gap`
   between them). The wrapper is the element the glass engine lifts above the
-  material (a bare text node cannot be z-indexed). Typed leading/trailing icon
-  **props** are a future slot API (and IconButton is a separate component).
+  material (a bare text node cannot be z-indexed). `children` is optional;
+  `leadingIcon` and `trailingIcon` typed props place an icon at the start or
+  end of the slot (or solo, if `children` is omitted). Icon-only mode (no text
+  `children`, one icon, no `trailingIcon` alone) requires an accessible name via
+  `aria-label` or `aria-labelledby` to satisfy WCAG 2.1 Success Criterion 1.1.1.
 - Optional loading spinner (replaces interaction, not the content slot)
 - Focus ring (a CSS `outline` with an `outline-offset` transparent gap)
 
@@ -121,8 +124,8 @@ holds on touch.
   the implicit `button` role is unchanged.
 - Disabled state uses native `disabled` (not `aria-disabled`); loading uses
   `aria-busy="true"` and keeps focusability.
-- Label is the accessible name (`aria-label` overrides when icon-only — not
-  this component; see IconButton).
+- Label is the accessible name; `aria-label` / `aria-labelledby` supplies it in
+  icon-only mode (no text `children`).
 - Focus ring meets WCAG 2.2 SC 2.4.13 minimum thickness on `:focus-visible`
   as a CSS `outline` with an `outline-offset` gap: a 2px transparent gap (the
   page shows through, a small margin) then a 2px ring — 4px total outside the
@@ -228,7 +231,6 @@ follow-up so the matrix isn't a 5-cell single-cell pretender.
 
 ## Out of scope
 
-- IconButton (icon-only variant) — separate component, sibling spec.
 - SegmentedButton — separate component, group-level state.
 - Menu/popover triggers — Menu component owns disclosure semantics.
 - GPU shader passes — removed from the engine entirely (CSS/SVG only,

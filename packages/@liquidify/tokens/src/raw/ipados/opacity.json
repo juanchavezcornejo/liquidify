@@ -1,0 +1,22 @@
+{
+  "opacity": {
+    "$type": "number",
+    "$description": "Semantic opacity scale for inert / de-emphasised states. Replaces the per-component disabled/idle opacity literals (LQ-733). Values are sim-referenced (Apple Liquid Glass disabled states); preserved verbatim, named by element prominence — not flattened.",
+    "disabled": {
+      "$value": 0.6,
+      "$description": "A disabled PRIMARY control surface (button, toggle, segmented, text-field input, slider thumb) — noticeably muted but still legible."
+    },
+    "muted": {
+      "$value": 0.4,
+      "$description": "A disabled SECONDARY / auxiliary element or disabled list item (menu item, pop-up option/whole-control, separator, slider fill, stepper) — dims further than a primary surface."
+    },
+    "faint": {
+      "$value": 0.3,
+      "$description": "An at-limit / can-go-no-further affordance (stepper at min/max)."
+    },
+    "dim": {
+      "$value": 0.2,
+      "$description": "Dark-mode disabled-off clamp — a disabled-off switch track nearly disappears against near-black (sim: toggle/dark Disabled-off)."
+    }
+  }
+}
