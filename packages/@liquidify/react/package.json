@@ -5,7 +5,9 @@
   "type": "module",
   "license": "SEE LICENSE IN LICENSE",
   "author": "Juan Chavez",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "description": "React component library rendering Apple's Liquid Glass material with SwiftUI-grade fidelity",
   "exports": {
     ".": {
@@ -18,7 +20,10 @@
     },
     "./styles.css": "./dist/index.css"
   },
-  "files": ["dist", "LICENSE"],
+  "files": [
+    "dist",
+    "LICENSE"
+  ],
   "sideEffects": [
     "*.css"
   ],
@@ -27,7 +32,8 @@
     "prepack": "pnpm run build",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "e2e": "playwright test -c ../../../playwright.config.ts"
+    "e2e": "playwright test -c ../../../playwright.config.ts",
+    "mutation": "stryker run"
   },
   "peerDependencies": {
     "react": "^19.0.0",
@@ -40,14 +46,16 @@
   "devDependencies": {
     "@axe-core/playwright": "^4.10.0",
     "@playwright/test": "1.60.0",
-    "axe-core": "^4.10.0",
     "@storybook/react": "^8.6.0",
+    "@stryker-mutator/core": "^9.6.1",
+    "@stryker-mutator/vitest-runner": "^9.6.1",
     "@testing-library/jest-dom": "^6.6.3",
     "@testing-library/react": "^16.1.0",
     "@testing-library/user-event": "^14.5.2",
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",
     "@vitest/coverage-v8": "^3.1.0",
+    "axe-core": "^4.10.0",
     "jsdom": "^25.0.1",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
