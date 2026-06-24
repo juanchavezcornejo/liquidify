@@ -14,7 +14,13 @@ So most B gates should PASS against current HEAD (regression guards), or expose 
 ## Status legend
 GREEN=autonomous low-risk · YELLOW=shipped w/ a judgment call to confirm · RED=needs human/external/large.
 
-## Per-ticket status — 15 SHIPPED, 1 blocked, 4 deferred. Branch CI-green (pre-commit+pre-push exit 0, 595 tests, 1080 checker self-tests).
+## POST-REVIEW UPDATE (after your morning decisions, +3 commits)
+- **B20 → SHIPPED** (0e6e902): rebuilt as a **tier-based** gate (`opus`/`sonnet`/`haiku`, version-agnostic, per "just opus, doesn't matter the version"). Normalized test-author + verification-guard to bare; the other 5 were already bare; **doc-fetcher + figma-extractor kept versioned** (also valid) to dodge a `no_raw_refs` false-positive on their bundle-format headers. Reconciled s09's "How routing is verified".
+- **B15 → FIXED at source** (1ff417b), allowlist removed (strict parity): authored `macos/system-color.json` (72 keys = the platform-shared palette: iOS==iPadOS, macOS 26 converges) + deleted the 2 stale L4 keys from ipados/macos (audited unused — engine already drops them). All 3 platforms now emit an identical 233-key set.
+- **CI** (61a9029): confirmed all 15 new checkers auto-run in the existing `structural`/`verify` jobs (none in any skip list) + the dedicated B4/B13 jobs; documented them in the job comments.
+- Still on hold per your call: **B5, B11, B12, B14**. Branch re-verified CI-green (pre-commit + pre-push exit 0; 1089 checker self-tests; glass 200 + tokens 40 + react 595 tests).
+
+## Per-ticket status — 16 SHIPPED, 4 deferred. Branch CI-green (pre-commit+pre-push exit 0).
 | ID | Title | Status | Commit |
 |----|-------|--------|--------|
 | B1 | Output-verification gate (keystone) | ✅ SHIPPED | 7463071 |
@@ -31,12 +37,12 @@ GREEN=autonomous low-risk · YELLOW=shipped w/ a judgment call to confirm · RED
 | B12 | Dev-warning + finite-guard util | ⛔ DEFERRED (source refactor risk) | — |
 | B13 | Supply-chain governance | ✅ SHIPPED | 1d9bd3b |
 | B14 | Release automation | ⛔ DEFERRED (large + devdeps) | — |
-| B15 | Cross-platform token-key parity | ✅ SHIPPED | 3a774e4 |
+| B15 | Cross-platform token-key parity | ✅ SHIPPED + fixed at source | 3a774e4, 1ff417b |
 | B16 | Widen color/style scan scope | ✅ SHIPPED | 1a2bf0d |
 | B17 | waapi gate covers the lens | ✅ SHIPPED | a0ddd6f |
 | B18 | SSR invariant + hydration test | ✅ SHIPPED | 9c6e859 |
 | B19 | LOC-ceiling checker | ✅ SHIPPED | a8754f6 |
-| B20 | model-routing enforcement | ⛔ BLOCKED (permission) | parked |
+| B20 | model-routing enforcement | ✅ SHIPPED (tier-based) | 0e6e902 |
 
 New checkers added (12): lens_output_asserted, spec_impl_drift, component_index_parity, publishable_artifact, browser_floor, mutation_config, regression_corpus, state_baselines, rtl_pointer_math, supply_chain_governance, token_platform_parity, use_client_full_tree, themed_style. Plus extended: waapi_present, theme_aware_color. Plus: dependabot.yml, stryker.conf.json, pack-validate.mjs, tests/regression/, ssr-hydration harness.
 
