@@ -1,20 +1,23 @@
 {
   "name": "@liquidify/glass",
   "version": "0.0.0",
-  "private": true,
   "type": "module",
   "license": "SEE LICENSE IN LICENSE",
   "author": "Juan Chavez",
   "description": "CSS/SVG Liquid Glass engine for @liquidify/react \u2014 SVG refraction, backdrop blur, gradient specular; no capture, no GPU pass (ADR-0011)",
   "exports": {
-    ".": "./src/index.ts",
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
     "./glass.css": "./src/glass.css"
   },
+  "files": ["dist", "src/glass.css", "LICENSE"],
   "sideEffects": [
     "*.css"
   ],
   "scripts": {
-    "build": "echo 'Glass engine build not yet wired \u2014 see LQ-401'",
+    "build": "tsup && node ../../../scripts/postbuild/add-use-client.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },

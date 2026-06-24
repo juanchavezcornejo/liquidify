@@ -4,8 +4,12 @@ from scripts.checks._base import Checker
 from scripts.lib.git import branch_name
 from scripts.lib.report import CheckReport
 
+# The LQ number is either a plain ticket number (\d{3,}, e.g. LQ-201) or a
+# triage-bucket id — two digits plus an uppercase letter (\d{2}[A-Z], e.g.
+# LQ-70A / LQ-70B from liquidify-assessment.md). A bare two-digit number with no
+# letter (LQ-99) stays invalid.
 PATTERNS = [
-    (r"^LQ-\d{3,}-[a-z0-9][a-z0-9-]*$", "LQ-201-orchestrator"),
+    (r"^LQ-(?:\d{3,}|\d{2}[A-Z])-[a-z0-9][a-z0-9-]*$", "LQ-201-orchestrator"),
     (r"^adr-\d{4}-[a-z0-9][a-z0-9-]*$", "adr-0004-coverage"),
     (r"^rg-[a-z0-9]+-[a-z0-9][a-z0-9-]*$", "rg-tokens-rename"),
     (r"^main$", "main"),

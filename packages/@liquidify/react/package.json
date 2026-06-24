@@ -7,14 +7,22 @@
   "author": "Juan Chavez",
   "description": "React component library rendering Apple's Liquid Glass material with SwiftUI-grade fidelity",
   "exports": {
-    ".": "./src/index.ts",
-    "./story-kit": "./src/story-kit/index.ts"
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./story-kit": {
+      "types": "./dist/story-kit/index.d.ts",
+      "import": "./dist/story-kit/index.js"
+    },
+    "./styles.css": "./dist/index.css"
   },
+  "files": ["dist", "LICENSE"],
   "sideEffects": [
     "*.css"
   ],
   "scripts": {
-    "build": "echo 'React build not yet wired \u2014 see LQ-401'",
+    "build": "tsup && node ../../../scripts/postbuild/add-use-client.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "e2e": "playwright test -c ../../../playwright.config.ts"
@@ -24,7 +32,8 @@
     "react-dom": "^19.1.0"
   },
   "dependencies": {
-    "@liquidify/glass": "workspace:*"
+    "@liquidify/glass": "workspace:*",
+    "@liquidify/tokens": "workspace:*"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.10.0",

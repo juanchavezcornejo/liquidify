@@ -59,6 +59,15 @@ class TestValidBranchNames:
         r = _run_checker("LQ-99999-something")
         assert r.passed
 
+    def test_lq_bucket_ticket(self):
+        # Triage-bucket ids carry an uppercase letter suffix (LQ-70A / LQ-70B).
+        r = _run_checker("LQ-70A-ship-now-fixes")
+        assert r.passed
+
+    def test_lq_bucket_ticket_b(self):
+        r = _run_checker("LQ-70B-reusable-gates")
+        assert r.passed
+
     def test_adr(self):
         r = _run_checker("adr-0004-coverage")
         assert r.passed
