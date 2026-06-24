@@ -496,3 +496,30 @@ describe("Stepper — disabled suppresses interaction", () => {
     expect(onChange).not.toHaveBeenCalled()
   })
 })
+
+// ---------------------------------------------------------------------------
+// Numeric robustness (A9) — non-finite props never reach aria/state
+// ---------------------------------------------------------------------------
+describe("Stepper — numeric robustness (A9)", () => {
+  it("coerces a non-finite controlled value to a finite aria-valuenow", () => {
+    render(labelled({ value: Number.NaN, min: 0, max: 10 }))
+    const now = screen.getByRole("spinbutton", { name: LABEL }).getAttribute("aria-valuenow")
+    expect(now).not.toBe("NaN")
+    expect(Number.isFinite(Number(now))).toBe(true)
+  })
+
+  it("treats a NaN step as the default 1", () => {
+    const onChange = vi.fn()
+    render(labelled({ step: Number.NaN, defaultValue: 3, min: 0, max: 10, onChange }))
+    fireEvent.click(screen.getByRole("button", { name: `${LABEL}, Increment` }))
+    expect(onChange).toHaveBeenCalledWith(4)
+    expect(screen.getByRole("spinbutton", { name: LABEL })).toHaveAttribute("aria-valuenow", "4")
+  })
+
+  it("repairs inverted bounds (min > max) by swapping", () => {
+    render(labelled({ min: 10, max: 0, defaultValue: 5 }))
+    const sb = screen.getByRole("spinbutton", { name: LABEL })
+    expect(sb).toHaveAttribute("aria-valuemin", "0")
+    expect(sb).toHaveAttribute("aria-valuemax", "10")
+  })
+})

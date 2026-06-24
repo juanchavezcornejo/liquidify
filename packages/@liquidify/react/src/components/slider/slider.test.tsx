@@ -362,6 +362,25 @@ describe("Slider — controlled", () => {
     render(<Slider aria-label="Volume" min={0} max={1} value={5} />)
     expect(screen.getByRole("slider", NAME)).toHaveAttribute("aria-valuenow", "1")
   })
+
+  it("treats a NaN step as continuous — never aria-valuenow='NaN' (A9)", () => {
+    render(<Slider aria-label="Volume" min={0} max={10} step={Number.NaN} defaultValue={5} />)
+    expect(screen.getByRole("slider", NAME)).toHaveAttribute("aria-valuenow", "5")
+  })
+
+  it("coerces a non-finite controlled value to a finite aria-valuenow (A9)", () => {
+    render(<Slider aria-label="Volume" min={0} max={10} value={Number.NaN} />)
+    const now = screen.getByRole("slider", NAME).getAttribute("aria-valuenow")
+    expect(now).not.toBe("NaN")
+    expect(Number.isFinite(Number(now))).toBe(true)
+  })
+
+  it("repairs inverted bounds (min > max) by swapping (A9)", () => {
+    render(<Slider aria-label="Volume" min={10} max={0} defaultValue={5} />)
+    const slider = screen.getByRole("slider", NAME)
+    expect(slider).toHaveAttribute("aria-valuemin", "0")
+    expect(slider).toHaveAttribute("aria-valuemax", "10")
+  })
 })
 
 // ---------------------------------------------------------------------------

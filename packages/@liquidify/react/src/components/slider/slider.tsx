@@ -195,7 +195,7 @@ const PAGE_STEP_FRACTION = 0.1
  */
 const KEY_GLIDE_IDLE_MS = 140
 
-const clamp = (n: number, lo: number, hi: number): number => Math.max(lo, Math.min(hi, n))
+const clamp = (n: number, lo: number, hi: number): number => (Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : lo)
 
 /**
  * Slider — the glass value selector of `\@liquidify/react`.
@@ -242,6 +242,16 @@ export const Slider = ({
   "aria-labelledby": ariaLabelledby,
   "aria-valuetext": ariaValueText,
 }: SliderProps): ReactElement => {
+  // Sanitise numeric props: a non-finite min/max/step (NaN/±Infinity) or inverted
+  // bounds (min > max) would poison clamp/quantise into aria-valuenow="NaN". Coerce
+  // to finite, swap inverted bounds, and treat a non-positive/non-finite step as
+  // continuous (A9). Valid inputs are unchanged: loBound===min, hiBound===max.
+  const rawMin = Number.isFinite(min) ? min : 0
+  const rawMax = Number.isFinite(max) ? max : 1
+  const loBound = Math.min(rawMin, rawMax)
+  const hiBound = Math.max(rawMin, rawMax)
+  const safeStep = Number.isFinite(step) && step > 0 ? step : 0
+
   // `stepped` snaps to the `step` prop even when no positive step is given by
   // falling back to no-op (continuous): only a positive step quantises.
   // Quantise a raw value into the consumer's domain: clamp to [min, max], then
@@ -249,16 +259,16 @@ export const Slider = ({
   // (pointer, keyboard, controlled clamp).
   const quantise = useCallback(
     (raw: number): number => {
-      const bounded = clamp(raw, min, max)
-      if (step <= 0) return bounded
-      const snapped = min + Math.round((bounded - min) / step) * step
-      return clamp(snapped, min, max)
+      const bounded = clamp(raw, loBound, hiBound)
+      if (safeStep <= 0) return bounded
+      const snapped = loBound + Math.round((bounded - loBound) / safeStep) * safeStep
+      return clamp(snapped, loBound, hiBound)
     },
-    [min, max, step],
+    [loBound, hiBound, safeStep],
   )
 
   const isControlled = value !== undefined
-  const [internalValue, setInternalValue] = useState(() => quantise(defaultValue ?? min))
+  const [internalValue, setInternalValue] = useState(() => quantise(defaultValue ?? loBound))
   const current = quantise(isControlled ? value : internalValue)
 
   // The ROOT <div role="slider"> is the event target + forwarded ref; the inner
@@ -297,7 +307,10 @@ export const Slider = ({
 
   // The 0..1 track fraction for a value (the lens px basis below multiplies this
   // by the measured track width — fill width and thumb centre share it).
-  const fractionOf = useCallback((v: number): number => (max > min ? (v - min) / (max - min) : 0), [min, max])
+  const fractionOf = useCallback(
+    (v: number): number => (hiBound > loBound ? (v - loBound) / (hiBound - loBound) : 0),
+    [loBound, hiBound],
+  )
 
   // Map a 0..1 fraction to the --lq-lens-x px channel: the TRUE value position on
   // the measured track. This is the fill width AND the un-clamped thumb centre;
@@ -330,7 +343,7 @@ export const Slider = ({
     // snap is VISIBLE while dragging — the pointer-follow spring would smooth
     // over the discrete steps and read as continuous motion. Continuous
     // (step === 0): smooth pointer-follow during a drag.
-    const snapping = step > 0
+    const snapping = safeStep > 0
     lens?.moveTo(lensX(fractionOf(next)), snapping ? { immediate: dragging } : { follow: dragging })
   }
 
@@ -369,13 +382,13 @@ export const Slider = ({
     const rect = trackRef.current?.getBoundingClientRect()
     /* v8 ignore next -- the rect is mocked non-zero under test and resolves post-mount in browsers; the undefined/zero-width guard is unreachable in both */
     if (rect === undefined || rect.width === 0) return current
-    return min + clamp((clientX - rect.left) / rect.width, 0, 1) * (max - min)
+    return loBound + clamp((clientX - rect.left) / rect.width, 0, 1) * (hiBound - loBound)
   }
 
   // Resolve the next value for a keyboard key, or null for an unhandled key.
   const keyValue = (key: string): number | null => {
-    const span = max - min
-    const stepDelta = step > 0 ? step : span * CONTINUOUS_STEP_FRACTION
+    const span = hiBound - loBound
+    const stepDelta = safeStep > 0 ? safeStep : span * CONTINUOUS_STEP_FRACTION
     const pageDelta = span * PAGE_STEP_FRACTION
     switch (key) {
       case "ArrowRight":
@@ -385,9 +398,9 @@ export const Slider = ({
       case "ArrowDown":
         return current - stepDelta
       case "Home":
-        return min
+        return loBound
       case "End":
-        return max
+        return hiBound
       case "PageUp":
         return current + pageDelta
       case "PageDown":
@@ -406,8 +419,8 @@ export const Slider = ({
       aria-labelledby={ariaLabelledby}
       aria-orientation="horizontal"
       aria-valuenow={current}
-      aria-valuemin={min}
-      aria-valuemax={max}
+      aria-valuemin={loBound}
+      aria-valuemax={hiBound}
       aria-valuetext={ariaValueText}
       aria-disabled={disabled || undefined}
       data-state={dragging ? "dragging" : "idle"}
