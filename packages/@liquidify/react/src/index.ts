@@ -43,6 +43,8 @@ export type {
 export { SegmentedControl } from "./components/segmented-control/segmented-control"
 export type { SliderProps, SliderVariant } from "./components/slider/slider"
 export { Slider } from "./components/slider/slider"
+export type { StepperProps, StepperVariant } from "./components/stepper/stepper"
+export { Stepper } from "./components/stepper/stepper"
 export type {
   LineLimit,
   TextFieldProps,

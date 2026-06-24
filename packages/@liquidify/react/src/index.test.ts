@@ -21,6 +21,7 @@ describe("@liquidify/react barrel", () => {
     expect(typeof api.ProgressIndicator).toBe("function")
     expect(typeof api.SegmentedControl).toBe("function")
     expect(typeof api.Slider).toBe("function")
+    expect(typeof api.Stepper).toBe("function")
     expect(typeof api.TextField).toBe("function")
     expect(typeof api.Toggle).toBe("function")
     expect(api.Slot).toBeDefined()
@@ -41,6 +42,7 @@ describe("@liquidify/react barrel", () => {
       "SegmentedControl",
       "Slider",
       "Slot",
+      "Stepper",
       "TextField",
       "Toggle",
     ])
