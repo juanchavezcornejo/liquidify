@@ -279,6 +279,9 @@ export const Slider = ({
   const trackRef = useRef<HTMLSpanElement>(null)
   const thumbRef = useRef<HTMLDivElement>(null)
   const seeded = useRef(false)
+  // The last value actually emitted via onChange — dedupes repeat commits during
+  // a drag so onChange fires once per distinct value, not per pointermove (A8).
+  const lastEmitted = useRef(current)
   const [dragging, setDragging] = useState(false)
   // Keyboard-stepping coalescer: OS key-repeat fires a step every ~30–50ms, far
   // faster than the underdamped position spring can settle, so a naive per-press
@@ -337,8 +340,14 @@ export const Slider = ({
 
   const commit = (raw: number): void => {
     const next = quantise(raw)
-    if (!isControlled) setInternalValue(next)
-    onChange?.(next)
+    // Emit only on a real value change — a drag fires many pointermoves that snap
+    // to the same detent (or repeat the same continuous value); dedupe so onChange
+    // fires once per distinct value while the lens still tracks every event (A8).
+    if (next !== lastEmitted.current) {
+      lastEmitted.current = next
+      if (!isControlled) setInternalValue(next)
+      onChange?.(next)
+    }
     // Stepped (step > 0): jump the thumb + fill straight to the detent so the
     // snap is VISIBLE while dragging — the pointer-follow spring would smooth
     // over the discrete steps and read as continuous motion. Continuous
@@ -437,6 +446,9 @@ export const Slider = ({
       }}
       onPointerDown={(e: PointerEvent<HTMLDivElement>) => {
         if (disabled) return
+        // Re-sync the emit dedupe to the value at drag start so the first
+        // jump-to-pointer still fires when it differs (A8).
+        lastEmitted.current = current
         // A pointer gesture takes over any live keyboard glide: cancel its pending
         // deflate and clear the burst so the timer can't release mid-drag.
         window.clearTimeout(keyGlide.current.timer)

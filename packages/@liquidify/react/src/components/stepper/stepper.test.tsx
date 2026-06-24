@@ -523,3 +523,23 @@ describe("Stepper — numeric robustness (A9)", () => {
     expect(sb).toHaveAttribute("aria-valuemax", "10")
   })
 })
+
+// ---------------------------------------------------------------------------
+// Bound reconciliation (A8) — a controlled out-of-bounds value still emits
+// ---------------------------------------------------------------------------
+describe("Stepper — bound reconciliation (A8)", () => {
+  it("a controlled value out of bounds emits the clamped value on press", () => {
+    const onChange = vi.fn()
+    render(labelled({ min: 0, max: 10, value: 15, onChange }))
+    fireEvent.click(screen.getByRole("button", { name: `${LABEL}, Increment` }))
+    expect(onChange).toHaveBeenCalledTimes(1)
+    expect(onChange).toHaveBeenCalledWith(10)
+  })
+
+  it("an in-bounds value at max stays a no-op on increment", () => {
+    const onChange = vi.fn()
+    render(labelled({ min: 0, max: 10, value: 10, onChange }))
+    fireEvent.click(screen.getByRole("button", { name: `${LABEL}, Increment` }))
+    expect(onChange).not.toHaveBeenCalled()
+  })
+})

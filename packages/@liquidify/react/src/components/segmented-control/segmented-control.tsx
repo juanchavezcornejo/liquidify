@@ -533,7 +533,14 @@ const SegmentedControlRoot = ({
           d.active = false
           setDragging(false)
           if (d.moved) {
-            select(Math.round(d.x / segWidth())) // soft snap to the segment centre
+            // If the release lands on a disabled / out-of-range segment, snap the
+            // pill back to the current selection instead of stranding it there (A8).
+            const target = Math.round(d.x / segWidth())
+            if (items[target] === undefined || items[target].disabled) {
+              lens?.moveTo(selectedIndex * segWidth())
+            } else {
+              select(target) // soft snap to the segment centre
+            }
             keyGlide.current.bursting = false
             lens?.release() // finger lifted → deflate now
           } else {

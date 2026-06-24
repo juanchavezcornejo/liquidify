@@ -213,6 +213,18 @@ describe("Toggle — uncontrolled", () => {
     expect(onChange).toHaveBeenCalledWith(true)
     expect(sw).toHaveAttribute("aria-checked", "true")
   })
+
+  it("a touch tap (pointerUp + synthesised click) flips exactly once (A8)", () => {
+    const onChange = vi.fn()
+    render(labelled({ onChange }))
+    const sw = screen.getByRole("switch", NAME)
+    firePointer(sw, "pointerDown", { clientX: 4 })
+    firePointer(sw, "pointerUp")
+    fireEvent.click(sw, { detail: 0 })
+    expect(onChange).toHaveBeenCalledTimes(1)
+    expect(onChange).toHaveBeenLastCalledWith(true)
+    expect(sw).toHaveAttribute("aria-checked", "true")
+  })
 })
 
 // ---------------------------------------------------------------------------

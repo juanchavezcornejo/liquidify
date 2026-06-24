@@ -193,6 +193,9 @@ export const Toggle = ({
   const trackRef = useRef<HTMLButtonElement>(null)
   const thumbRef = useRef<HTMLDivElement>(null)
   const seeded = useRef(false)
+  // Guards against a double-flip: a pointer gesture sets this so the trailing
+  // synthesised click is swallowed (A8).
+  const pointerHandled = useRef(false)
   // A drag spans multiple events; refs (not state) so updates do not re-render
   // mid-gesture. `moved` distinguishes a tap (flip) from a drag (settle to the
   // crossed side); `fraction` carries the live thumb centre.
@@ -297,9 +300,11 @@ export const Toggle = ({
       data-variant={variant !== "switch" ? variant : undefined}
       className={["lq-toggle", glassClassName].filter(Boolean).join(" ")}
       onClick={(e) => {
-        // Pointer interactions are handled by the pointer events below; a
-        // synthetic click (Space / Enter, reported as detail 0) routes to flip
-        // so keyboard activation runs the same flood/slide/contract sequence.
+        // A click synthesised after a pointer gesture (touch tap / mouse up) is
+        // swallowed — the pointer handlers already flipped (A8). Only a genuine
+        // keyboard activation (Space, reported as detail 0) routes to flip; the
+        // flood/slide/contract sequence then runs the same as the pointer path.
+        if (pointerHandled.current) return
         if (e.detail === 0) flip(!on)
       }}
       onKeyDown={(e: KeyboardEvent<HTMLButtonElement>) => {
@@ -329,6 +334,12 @@ export const Toggle = ({
         const d = drag.current
         if (!d.active) return
         d.active = false
+        // Mark the gesture handled so the trailing synthesised click is swallowed
+        // (A8); reset next macrotask so a later keyboard click still activates.
+        pointerHandled.current = true
+        window.setTimeout(() => {
+          pointerHandled.current = false
+        }, 0)
         if (d.moved) settle(d.fraction > CENTER_MID)
         else flip(!on)
       }}

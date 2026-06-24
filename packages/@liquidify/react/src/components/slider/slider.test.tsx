@@ -480,6 +480,29 @@ describe("Slider — step snapping + clamping", () => {
     firePointer(slider, "pointerUp")
   })
 
+  it("does not fire onChange when the snapped value does not change (A8)", () => {
+    const onChange = vi.fn()
+    render(labelled({ min: 0, max: 10, step: 1, defaultValue: 5, onChange }))
+    const slider = screen.getByRole("slider", NAME)
+    firePointer(slider, "pointerDown", { clientX: 50 }) // 5 == current
+    firePointer(slider, "pointerMove", { clientX: 52, buttons: 1 }) // snaps to 5
+    firePointer(slider, "pointerMove", { clientX: 48, buttons: 1 }) // snaps to 5
+    firePointer(slider, "pointerUp")
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it("fires onChange once per distinct value during a drag — no repeats (A8)", () => {
+    const onChange = vi.fn()
+    render(labelled({ min: 0, max: 10, step: 1, defaultValue: 5, onChange }))
+    const slider = screen.getByRole("slider", NAME)
+    firePointer(slider, "pointerDown", { clientX: 50 }) // 5 (no change)
+    firePointer(slider, "pointerMove", { clientX: 60, buttons: 1 }) // 6
+    firePointer(slider, "pointerMove", { clientX: 61, buttons: 1 }) // still 6
+    firePointer(slider, "pointerUp")
+    expect(onChange).toHaveBeenCalledTimes(1)
+    expect(onChange).toHaveBeenCalledWith(6)
+  })
+
   it("clamps a defaultValue below min up to min", () => {
     render(labelled({ min: 2, max: 8, defaultValue: -5 }))
     expect(screen.getByRole("slider", NAME)).toHaveAttribute("aria-valuenow", "2")

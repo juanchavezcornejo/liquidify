@@ -315,6 +315,53 @@ describe("Picker — data-variant", () => {
 // ---------------------------------------------------------------------------
 // 7. segmented style — radiogroup keyboard nav
 // ---------------------------------------------------------------------------
+describe("Picker menu — keyboard navigation (A8)", () => {
+  it("focuses the selected option when the menu opens", () => {
+    render(<Picker aria-label={LABEL} items={ITEMS} defaultValue="green" />)
+    fireEvent.click(screen.getByRole("button", { name: LABEL }))
+    expect(screen.getAllByRole("option")[1]).toHaveFocus() // green is index 1
+  })
+
+  it("ArrowDown moves the active option to the next enabled item", async () => {
+    const user = userEvent.setup()
+    render(<Picker aria-label={LABEL} items={ITEMS} defaultValue="red" />)
+    fireEvent.click(screen.getByRole("button", { name: LABEL }))
+    const options = screen.getAllByRole("option")
+    expect(options[0]).toHaveFocus() // red
+    await user.keyboard("{ArrowDown}")
+    expect(options[1]).toHaveFocus() // green
+  })
+
+  it("Enter on the active option selects it and closes the menu", async () => {
+    const user = userEvent.setup()
+    const onChange = vi.fn()
+    render(<Picker aria-label={LABEL} items={ITEMS} defaultValue="red" onChange={onChange} />)
+    fireEvent.click(screen.getByRole("button", { name: LABEL }))
+    await user.keyboard("{ArrowDown}") // active → green
+    await user.keyboard("{Enter}")
+    expect(onChange).toHaveBeenCalledWith("green")
+    expect(screen.queryByRole("listbox")).toBeNull() // closed (aria-hidden)
+  })
+})
+
+describe("Picker — value removed from items (A8)", () => {
+  it("segmented: renders no selection when the value is absent (not items[0])", () => {
+    const { rerender } = render(<Picker aria-label={LABEL} items={ITEMS} variant="segmented" value="blue" />)
+    rerender(
+      <Picker aria-label={LABEL} items={ITEMS.filter((i) => i.value !== "blue")} variant="segmented" value="blue" />,
+    )
+    for (const radio of screen.getAllByRole("radio")) {
+      expect(radio).not.toBeChecked()
+      expect(radio).toHaveAttribute("aria-checked", "false")
+    }
+  })
+
+  it("wheel: no aria-activedescendant when the value is absent", () => {
+    render(<Picker aria-label={LABEL} items={ITEMS} variant="wheel" value="missing" />)
+    expect(screen.getByRole("listbox", { name: LABEL })).not.toHaveAttribute("aria-activedescendant")
+  })
+})
+
 describe("Picker segmented — keyboard navigation", () => {
   it("ArrowRight moves selection to the next item", async () => {
     const user = userEvent.setup()

@@ -219,10 +219,15 @@ export const Stepper = ({
     }
   }
 
+  // True when a controlled `value` sits outside [lo, hi] — then a press toward
+  // the bound must still emit the clamped value once so the parent can reconcile,
+  // even though `clamped === current` (A8).
+  const valueOutOfBounds = isControlled && value !== undefined && value !== current
+
   const commit = (next: number): void => {
     const clamped = clamp(next, lo, hi)
-    // No-op if already at bound and trying to go further
-    if (clamped === current) return
+    // No-op only when the value is genuinely unchanged AND in range.
+    if (clamped === current && !valueOutOfBounds) return
     if (!isControlled) setInternalValue(clamped)
     onChange?.(clamped)
   }
@@ -233,7 +238,6 @@ export const Stepper = ({
       onIncrement?.()
       return
     }
-    if (atMax) return
     commit(current + safeStep)
   }
 
@@ -243,7 +247,6 @@ export const Stepper = ({
       onDecrement?.()
       return
     }
-    if (atMin) return
     commit(current - safeStep)
   }
 
@@ -274,9 +277,10 @@ export const Stepper = ({
     }
     if (next === null) return
     e.preventDefault()
-    // For at-bound keys, only fire if there's a real change
+    // Only fire on a real change — except a controlled out-of-bounds value, which
+    // emits the clamped value once so the parent can reconcile (A8).
     const clamped = clamp(next, lo, hi)
-    if (clamped === current) return
+    if (clamped === current && !valueOutOfBounds) return
     if (!isControlled) setInternalValue(clamped)
     onChange?.(clamped)
   }

@@ -527,6 +527,43 @@ describe("SegmentedControl — drag the active pill", () => {
     expect(onChange).not.toHaveBeenCalled()
   })
 
+  it("a drag-release over a disabled segment snaps the pill back, no orphan (A8)", () => {
+    vi.stubGlobal("matchMedia", (q: string) => ({
+      matches: q.includes("reduced-motion"),
+      media: q,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      addListener: () => {},
+      removeListener: () => {},
+      dispatchEvent: () => false,
+      onchange: null,
+    }))
+    try {
+      const onChange = vi.fn()
+      const items = [
+        { value: "a", label: "A" },
+        { value: "b", label: "B", disabled: true },
+        { value: "c", label: "C" },
+      ]
+      const { container } = render(
+        <SegmentedControl aria-label="View" defaultValue="a" onChange={onChange}>
+          {segs(items)}
+        </SegmentedControl>,
+      )
+      const group = screen.getByRole("radiogroup", { name: "View" })
+      const lensEl = container.querySelector('[style*="--lq-lens-x"]') as HTMLElement | null
+      if (lensEl === null) throw new Error("expected a glass lens element carrying --lq-lens-x")
+      firePointer(group, "pointerDown", { clientX: 20 }) // on the active A pill
+      firePointer(group, "pointerMove", { clientX: 150 }) // drag onto B (disabled, segment 1)
+      firePointer(group, "pointerUp")
+      expect(onChange).not.toHaveBeenCalled()
+      // pill re-seated on A (index 0 → 0px), not stranded over the disabled B
+      expect(lensEl.style.getPropertyValue("--lq-lens-x")).toBe("0.00px")
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
   it("a cancelled gesture returns to idle without throwing", () => {
     render(labelled())
     const group = screen.getByRole("radiogroup", NAME)
