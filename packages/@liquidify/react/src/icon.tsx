@@ -29,7 +29,7 @@
  * ```
  */
 import type { ReactElement, ReactNode, Ref } from "react"
-import type { PresentationalProps } from "./liquid-component-props"
+import type { LiquidColor } from "./liquid-component-props"
 import "./styles.css"
 
 /**
@@ -262,17 +262,30 @@ export type IconName = keyof typeof ICON_GLYPHS
 /**
  * Props for the {@link Icon} primitive.
  *
- * Extends {@link PresentationalProps} — the presentational-surface base, the
- * only base permitted to set the glass `material` / `perf` (ADR-0023) — so an
- * icon inherits `className` / `ref` / `asChild` / `tint` plus the material knobs.
+ * Icon is a glyph, not a glass surface, so it exposes ONLY `className`, `ref`,
+ * and `tint` (plus `name` and the ARIA axes). It deliberately does NOT extend
+ * {@link PresentationalProps} — `material` / `perf` / `asChild` have no meaning
+ * on a tokens-only `currentColor` glyph and were silent no-ops before (A12).
  */
-export interface IconProps extends PresentationalProps {
+export interface IconProps {
   /**
    * The glyph to render. A registered {@link IconName} (`"volume"` /
    * `"volume-high"`) draws that glyph; any other string falls back to the
    * placeholder, so a consumer is never blocked on the set being complete.
    */
   readonly name: IconName | (string & {})
+
+  /** Extra class names merged onto the `.lq-icon` `<svg>`. */
+  readonly className?: string
+
+  /** Forwarded ref to the rendered `<svg>` element. */
+  readonly ref?: Ref<SVGSVGElement>
+
+  /**
+   * System-accent of the glyph — the SwiftUI `.tint(_:)` analogue, drawn from
+   * the restricted {@link LiquidColor} palette and resolved via `data-tint`.
+   */
+  readonly tint?: LiquidColor
 
   /**
    * Accessible name for a meaningful (non-decorative) icon. When set, the icon
@@ -334,7 +347,7 @@ export const Icon = ({
   const labelled = ariaLabel !== undefined || ariaLabelledby !== undefined
   return (
     <svg
-      ref={forwardedRef as Ref<SVGSVGElement>}
+      ref={forwardedRef}
       role={role ?? (labelled ? "img" : undefined)}
       aria-label={ariaLabel}
       aria-labelledby={ariaLabelledby}

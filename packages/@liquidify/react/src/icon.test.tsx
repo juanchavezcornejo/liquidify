@@ -56,7 +56,23 @@ describe("Icon", () => {
 
   it("forwards a ref to the rendered <svg>", () => {
     const ref = createRef<SVGSVGElement>()
-    render(<Icon name="volume" ref={ref as never} />)
+    render(<Icon name="volume" ref={ref} />)
     expect(ref.current).toBeInstanceOf(SVGSVGElement)
+  })
+
+  it("rejects the removed dead props at the type level (A12)", () => {
+    // @ts-expect-error — `material` is not an Icon prop (A12 dropped PresentationalProps)
+    expect(() => render(<Icon name="volume" material="clear" />)).not.toThrow()
+    // @ts-expect-error — `perf` is not an Icon prop
+    expect(() => render(<Icon name="volume" perf="high" />)).not.toThrow()
+    // @ts-expect-error — `asChild` is not an Icon prop
+    expect(() => render(<Icon name="volume" asChild />)).not.toThrow()
+  })
+
+  it("is not a glass surface (no data-glass-* on the svg)", () => {
+    const { container } = render(<Icon name="volume" />)
+    const svg = container.querySelector("svg")
+    expect(svg).not.toHaveAttribute("data-glass-material")
+    expect(svg).not.toHaveAttribute("data-glass-perf")
   })
 })
