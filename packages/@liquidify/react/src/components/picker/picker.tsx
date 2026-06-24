@@ -542,7 +542,6 @@ function PickerMenuImpl({
   return (
     <div
       ref={setRootRef}
-      data-testid="picker-root"
       data-variant="menu"
       data-state={isOpen ? "open" : "idle"}
       data-disabled={disabled || undefined}
@@ -721,7 +720,6 @@ function PickerSegmentedImpl({
       {...glassAttrs}
       ref={setRef}
       role="radiogroup"
-      data-testid="picker-root"
       data-variant="segmented"
       aria-label={ariaLabel}
       aria-labelledby={ariaLabelledby}
@@ -1010,7 +1008,6 @@ function PickerWheelImpl({
       <div
         ref={viewportRef}
         role="listbox"
-        data-testid="picker-root"
         data-variant="wheel"
         data-state="idle"
         aria-label={ariaLabel}

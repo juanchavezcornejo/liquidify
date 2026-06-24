@@ -46,6 +46,14 @@ const ITEMS_WITH_DISABLED: PickerItem[] = [
 ]
 const LABEL = "Color"
 
+// The menu-variant root is a role-less `.lq-picker` wrapper; reach it from the
+// trigger button using a production selector (no test-only data-testid, A13).
+const menuRoot = (): HTMLElement => {
+  const el = screen.getByRole("button", { name: LABEL }).closest(".lq-picker")
+  if (el === null) throw new Error("expected a .lq-picker menu root")
+  return el as HTMLElement
+}
+
 // jsdom's PointerEvent constructor drops `clientX` from the init dict, so build
 // the event and pin clientX manually (mirrors slider.test's firePointer).
 type Pointer = "pointerDown" | "pointerMove" | "pointerUp" | "pointerCancel"
@@ -268,14 +276,14 @@ describe("Picker — disabled states", () => {
 describe("Picker — data-state", () => {
   it("root has data-state='idle' by default", () => {
     render(<Picker aria-label={LABEL} items={ITEMS} />)
-    const root = screen.getByTestId("picker-root")
+    const root = menuRoot()
     expect(root).toHaveAttribute("data-state", "idle")
   })
 
   it("root has data-state='open' when the popover is open", () => {
     render(<Picker aria-label={LABEL} items={ITEMS} />)
     fireEvent.click(screen.getByRole("button", { name: LABEL }))
-    const root = screen.getByTestId("picker-root")
+    const root = menuRoot()
     expect(root).toHaveAttribute("data-state", "open")
   })
 })
@@ -286,19 +294,19 @@ describe("Picker — data-state", () => {
 describe("Picker — data-variant", () => {
   it("default variant is 'menu' (data-variant='menu')", () => {
     render(<Picker aria-label={LABEL} items={ITEMS} />)
-    expect(screen.getByTestId("picker-root")).toHaveAttribute("data-variant", "menu")
+    expect(menuRoot()).toHaveAttribute("data-variant", "menu")
   })
 
   it("variant='segmented' renders a radiogroup root", () => {
     render(<Picker aria-label={LABEL} items={ITEMS} variant="segmented" />)
-    const root = screen.getByTestId("picker-root")
+    const root = screen.getByRole("radiogroup", { name: LABEL })
     expect(root).toHaveAttribute("data-variant", "segmented")
     expect(root).toHaveAttribute("role", "radiogroup")
   })
 
   it("variant='wheel' renders a listbox root", () => {
     render(<Picker aria-label={LABEL} items={ITEMS} variant="wheel" />)
-    const root = screen.getByTestId("picker-root")
+    const root = screen.getByRole("listbox", { name: LABEL })
     expect(root).toHaveAttribute("data-variant", "wheel")
     expect(root).toHaveAttribute("role", "listbox")
   })
@@ -398,14 +406,14 @@ describe("Picker segmented — keyboard navigation", () => {
 describe("Picker — glass surface contract", () => {
   it("menu: applies lq-picker class on root and no literal 'undefined'", () => {
     render(<Picker aria-label={LABEL} items={ITEMS} />)
-    const root = screen.getByTestId("picker-root")
+    const root = menuRoot()
     expect(root.className).toContain("lq-picker")
     expect(root.className.split(/\s+/)).not.toContain("undefined")
   })
 
   it("forwards a consumer className", () => {
     render(<Picker aria-label={LABEL} items={ITEMS} className="custom-x" />)
-    expect(screen.getByTestId("picker-root").className).toContain("custom-x")
+    expect(menuRoot().className).toContain("custom-x")
   })
 
   it("ignores the Material default (Picker does not expose material)", () => {
@@ -416,7 +424,7 @@ describe("Picker — glass surface contract", () => {
     )
     // The root is not a glass surface itself (not GlassPrimitive / useGlass)
     // The popover content IS glass, but not the root wrapper
-    expect(screen.getByTestId("picker-root")).toBeInTheDocument()
+    expect(menuRoot()).toBeInTheDocument()
   })
 
   it("keeps Backdrop inheritance for enclosed glass primitives", () => {
@@ -425,7 +433,7 @@ describe("Picker — glass surface contract", () => {
         <Picker aria-label={LABEL} items={ITEMS} variant="segmented" />
       </Backdrop>,
     )
-    expect(screen.getByTestId("picker-root")).toBeInTheDocument()
+    expect(screen.getByRole("radiogroup", { name: LABEL })).toBeInTheDocument()
   })
 })
 

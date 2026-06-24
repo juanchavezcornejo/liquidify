@@ -68,7 +68,6 @@ import { Track } from "../../shared/track"
 import type { Size } from "../../sizing"
 import "../../styles.css"
 
-export type { GlassMaterial, GlassPerf } from "@liquidify/glass"
 export type { SizedControlProps } from "../../liquid-component-props"
 
 /**
