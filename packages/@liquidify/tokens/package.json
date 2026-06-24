@@ -1,21 +1,30 @@
 {
   "name": "@liquidify/tokens",
   "version": "0.0.0",
-  "private": true,
   "type": "module",
+  "license": "SEE LICENSE IN LICENSE",
+  "author": "Juan Chavez",
+  "engines": { "node": ">=22" },
   "description": "Design tokens for @liquidify/react \u2014 Style Dictionary single source of truth, rem-primary unit policy (ADR-0003)",
   "exports": {
-    ".": "./src/index.ts",
-    "./tailwind-preset": "./src/tailwind-preset.ts",
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./tailwind-preset": {
+      "types": "./dist/tailwind-preset.d.ts",
+      "import": "./dist/tailwind-preset.js"
+    },
     "./variables.css": "./build/web/macos/variables.css",
     "./system-color-classes.css": "./build/web/system-color-classes.css",
     "./tokens.json": "./build/web/tokens.json"
   },
+  "files": ["dist", "build", "LICENSE"],
   "sideEffects": [
     "*.css"
   ],
   "scripts": {
-    "build": "node build.mjs",
+    "build": "node build.mjs && tsup",
     "prepare": "node build.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",

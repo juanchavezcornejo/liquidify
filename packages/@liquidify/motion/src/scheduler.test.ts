@@ -45,6 +45,16 @@ describe("createScheduler", () => {
     expect(dts[1]).toBeCloseTo(0.016, 5)
   })
 
+  it("clamps the frame delta on a long gap so springs cannot diverge (A10)", () => {
+    const clock = fakeRaf()
+    const sch = createScheduler({ raf: clock.raf, caf: clock.caf })
+    const dts: number[] = []
+    sch.subscribe((dt) => dts.push(dt))
+    clock.tick(1000) // first frame: dt 0
+    clock.tick(2000) // a 1s gap is clamped to 1/30s
+    expect(dts[1]).toBeCloseTo(1 / 30, 5)
+  })
+
   it("shares a single rAF loop across multiple subscribers", () => {
     const clock = fakeRaf()
     const sch = createScheduler({ raf: clock.raf, caf: clock.caf })

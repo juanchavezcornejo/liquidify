@@ -152,10 +152,21 @@ export function createWarpController(options: WarpControllerOptions): WarpContro
       unsubscribe?.()
       unsubscribe = null
       restore()
+      // Capture the host our filter lived in BEFORE detaching it, then drop that
+      // host only if it is an emptied self-carried carrier — a bare
+      // `svg.lq-glass-filter-host` with the filter as a DIRECT child. The official
+      // shared host nests filters in `<defs>` (so `filterEl.parentElement` is the
+      // defs, not the svg) and is left intact; we never remove an arbitrary
+      // `:empty` match elsewhere, nor leave our own carrier behind (A10).
+      const host = filterEl?.parentElement
       filterEl?.parentElement?.removeChild(filterEl)
-      // A self-carried host svg with no remaining filters is litter; drop it.
-      const orphan = document.querySelector(`${FILTER_HOST_SELECTOR}:empty`)
-      orphan?.parentElement?.removeChild(orphan)
+      if (
+        host instanceof SVGSVGElement &&
+        host.classList.contains("lq-glass-filter-host") &&
+        host.childElementCount === 0
+      ) {
+        host.parentElement?.removeChild(host)
+      }
       filterEl = null
       dispEl = null
     },

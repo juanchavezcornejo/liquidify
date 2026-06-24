@@ -122,6 +122,35 @@ describe("glass.css ⇄ layer builder binding (ADR-0004)", () => {
     expect(block).not.toContain("--lq-color-glass-tint")
   })
 
+  it("strengthens every system tint colour to its -ic sibling under contrast (T1)", () => {
+    // The [data-tint] map reads --lq-color-system-<hue>-default-*, so remapping
+    // default→ic for the whole palette deepens ANY control's tint under contrast,
+    // not only Button's blue.
+    const block = css.match(/\[data-glass-contrast="on"\]\s*\{[\s\S]*?\n\}/)?.[0] ?? ""
+    const HUES = [
+      "blue",
+      "brown",
+      "cyan",
+      "green",
+      "indigo",
+      "mint",
+      "orange",
+      "pink",
+      "purple",
+      "red",
+      "teal",
+      "yellow",
+    ]
+    for (const hue of HUES) {
+      expect(block, `${hue} not strengthened (light)`).toContain(
+        `--lq-color-system-${hue}-default-light: var(--lq-color-system-${hue}-ic-light)`,
+      )
+      expect(block, `${hue} not strengthened (dark)`).toContain(
+        `--lq-color-system-${hue}-default-dark: var(--lq-color-system-${hue}-ic-dark)`,
+      )
+    }
+  })
+
   it("sets the default text colour to the theme-aware label token (LQ-533)", () => {
     // Default surface text flips black->white with the active scheme via
     // light-dark() over the label token pair, resolved by <Theme>'s

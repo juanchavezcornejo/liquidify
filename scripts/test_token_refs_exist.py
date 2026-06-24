@@ -70,6 +70,28 @@ def test_bare_reference_without_definition_still_flagged(fake_tokens: Path):
     assert "--lq-slider-ghost-x" in reports[0].message
 
 
+def test_system_colour_palette_resolves(fake_tokens: Path):
+    # The --lq-color-system-<hue>-{default,ic}-* palette is generated into the
+    # gitignored system-color-classes.css; the checker reads the NAMES from the
+    # tracked codegen SOURCE (src/raw/ios/system-color.json) so the contrast
+    # block's refs resolve in a fresh CI checkout (T1).
+    tokens_root = fake_tokens.parent.parent.parent  # …/@liquidify/tokens
+    src = tokens_root / "src" / "raw" / "ios" / "system-color.json"
+    src.parent.mkdir(parents=True, exist_ok=True)
+    src.write_text(
+        json.dumps(
+            {
+                "color": {
+                    "system-blue-ic-light": {"$value": "#1E6EF4"},
+                    "system-blue-ic-dark": {"$value": "#5CB8FF"},
+                }
+            }
+        )
+    )
+    content = ".x { color: var(--lq-color-system-blue-ic-light); }\n"
+    assert _run_on(content, fake_tokens) == []
+
+
 def test_reference_inside_block_comment_is_not_flagged(fake_tokens: Path):
     # A /* … */ note mentioning a (now-removed) token is prose, not a live
     # reference — it must not flag as unresolved (parity with no_raw_css_units).

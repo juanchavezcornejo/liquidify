@@ -68,7 +68,6 @@ import { Track } from "../../shared/track"
 import type { Size } from "../../sizing"
 import "../../styles.css"
 
-export type { GlassMaterial, GlassPerf } from "@liquidify/glass"
 export type { SizedControlProps } from "../../liquid-component-props"
 
 /**
@@ -396,12 +395,14 @@ const SegmentedControlRoot = ({
     return Math.max(0, Math.min((items.length - 1) * w, clientX - rect.left - w / 2))
   }
 
-  // Seed the lens position once the controller exists; later moves are animated
-  // by the handlers below.
+  // Re-key on `selectedIndex`: seed immediately, then glide the indicator pill on
+  // every later change so a parent-driven value repositions it instead of freezing
+  // at the mount position (A2). `seeded` only chooses immediate-vs-animated; the
+  // pointer handlers below still own the drag feel.
   useEffect(() => {
-    if (lens === null || seeded.current) return
+    if (lens === null) return
+    lens.moveTo(selectedIndex * segWidth(), { immediate: !seeded.current })
     seeded.current = true
-    lens.moveTo(selectedIndex * segWidth(), { immediate: true })
   }, [lens, selectedIndex, segWidth])
 
   // Resolve the segment index under a pointer x (clamped to a valid segment).
@@ -532,7 +533,14 @@ const SegmentedControlRoot = ({
           d.active = false
           setDragging(false)
           if (d.moved) {
-            select(Math.round(d.x / segWidth())) // soft snap to the segment centre
+            // If the release lands on a disabled / out-of-range segment, snap the
+            // pill back to the current selection instead of stranding it there (A8).
+            const target = Math.round(d.x / segWidth())
+            if (items[target] === undefined || items[target].disabled) {
+              lens?.moveTo(selectedIndex * segWidth())
+            } else {
+              select(target) // soft snap to the segment centre
+            }
             keyGlide.current.bursting = false
             lens?.release() // finger lifted → deflate now
           } else {

@@ -11,7 +11,8 @@
       "apps/*/src/**",
       "apps/*/.vitepress/**",
       "apps/*/.storybook/**",
-      "scripts/checks/*.ts"
+      "scripts/checks/*.ts",
+      "scripts/**/*.mjs"
     ],
     "ignoreUnknown": false
   },

@@ -51,6 +51,12 @@ export type { GlassPrimitiveProps } from "./GlassPrimitive"
 export { GlassPrimitive } from "./GlassPrimitive"
 export type { ContrastLevel, IncreaseContrastContextValue, IncreaseContrastProps } from "./IncreaseContrast"
 export { CONTRAST_LEVELS, IncreaseContrast, useIncreaseContrastContext } from "./IncreaseContrast"
+export type {
+  LiquidTokenContextValue,
+  LiquidTokenOverrides,
+  LiquidTokenProviderProps,
+} from "./LiquidTokenProvider"
+export { LiquidTokenProvider, useLiquidTokenContext } from "./LiquidTokenProvider"
 export type { GlassMaterial, GlassPerf } from "./layers"
 export {
   filterIdFor,

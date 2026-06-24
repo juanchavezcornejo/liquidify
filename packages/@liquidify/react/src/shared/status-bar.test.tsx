@@ -121,6 +121,18 @@ describe("StatusBar — fill width custom property", () => {
     expect(el.style.getPropertyValue("--lq-sb-fill-w")).toBe("0%")
   })
 
+  it("does not write --lq-sb-fill-w when value is NaN (A9)", () => {
+    const { container } = render(<StatusBar value={Number.NaN} />)
+    const el = container.querySelector(".lq-track") as HTMLElement
+    expect(el.style.getPropertyValue("--lq-sb-fill-w")).toBe("")
+  })
+
+  it("does not write --lq-sb-fill-w for Infinity (A9)", () => {
+    const { container } = render(<StatusBar value={Number.POSITIVE_INFINITY} />)
+    const el = container.querySelector(".lq-track") as HTMLElement
+    expect(el.style.getPropertyValue("--lq-sb-fill-w")).toBe("")
+  })
+
   it("value > 1 is clamped to 100%", () => {
     const { container } = render(<StatusBar value={1.5} />)
     const el = container.querySelector(".lq-track") as HTMLElement

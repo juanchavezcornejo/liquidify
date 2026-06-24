@@ -43,6 +43,8 @@ export type {
 export { SegmentedControl } from "./components/segmented-control/segmented-control"
 export type { SliderProps, SliderVariant } from "./components/slider/slider"
 export { Slider } from "./components/slider/slider"
+export type { StepperProps, StepperVariant } from "./components/stepper/stepper"
+export { Stepper } from "./components/stepper/stepper"
 export type {
   LineLimit,
   TextFieldProps,
@@ -58,11 +60,13 @@ export type {
   ControlProps,
   LiquidColor,
   LiquidTint,
+  LiquidTintValue,
   PresentationalProps,
   SizedControlProps,
+  SlottableProps,
   TintableControlProps,
 } from "./liquid-component-props"
-export { LIQUID_COLORS, LIQUID_TINTS } from "./liquid-component-props"
+export { LIQUID_ACCENT, LIQUID_COLORS, LIQUID_TINTS } from "./liquid-component-props"
 export type { Size } from "./sizing"
 export { SIZE_SCALE } from "./sizing"
 export type { SlotProps } from "./slot"

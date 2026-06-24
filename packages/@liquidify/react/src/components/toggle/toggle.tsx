@@ -42,13 +42,13 @@ import {
   useRef,
   useState,
 } from "react"
-import type { LiquidColor, TintableControlProps } from "../../liquid-component-props"
+import type { LiquidTintValue, TintableControlProps } from "../../liquid-component-props"
 import "../../styles.css"
 import { PressableContent } from "../../shared/pressable-surface"
 import { Thumb } from "../../shared/thumb"
 import { Track } from "../../shared/track"
 
-export type { LiquidColor, TintableControlProps } from "../../liquid-component-props"
+export type { LiquidColor, LiquidTintValue, TintableControlProps } from "../../liquid-component-props"
 
 /**
  * Props for the {@link Toggle} component.
@@ -122,7 +122,7 @@ export interface ToggleProps extends TintableControlProps, Pick<AriaAttributes, 
    *
    * @defaultValue `"green"`
    */
-  readonly tint?: LiquidColor
+  readonly tint?: LiquidTintValue
 
   /**
    * Visual style of the toggle. `"switch"` (default) renders the sliding-thumb
@@ -193,6 +193,12 @@ export const Toggle = ({
   const trackRef = useRef<HTMLButtonElement>(null)
   const thumbRef = useRef<HTMLDivElement>(null)
   const seeded = useRef(false)
+  // Guards against a double-flip: a pointer gesture sets this so the trailing
+  // synthesised click is swallowed (A8).
+  const pointerHandled = useRef(false)
+  // The flip-slide timer id — cleared on a new flip (no overlapping slides) and on
+  // unmount (no work after teardown) (A10).
+  const flipTimer = useRef(0)
   // A drag spans multiple events; refs (not state) so updates do not re-render
   // mid-gesture. `moved` distinguishes a tap (flip) from a drag (settle to the
   // crossed side); `fraction` carries the live thumb centre.
@@ -239,12 +245,15 @@ export const Toggle = ({
     return off + fraction * (on - off)
   }, [])
 
-  // Seed the lens centre once the controller exists; flips after that are
-  // animated by the handlers below.
+  // Re-key on `on`: seed immediately on first paint, then glide on every later
+  // change — controlled OR uncontrolled — so a parent-driven flip repositions the
+  // glass thumb instead of freezing at the mount position (A2). `seeded` only
+  // chooses immediate-vs-animated; the gesture handlers below still drive the
+  // grab/release feel for direct interaction.
   useEffect(() => {
-    if (lens === null || seeded.current) return
+    if (lens === null) return
+    lens.moveTo(thumbCenterPx(on ? CENTER_ON : CENTER_OFF), { immediate: !seeded.current })
     seeded.current = true
-    lens.moveTo(thumbCenterPx(on ? CENTER_ON : CENTER_OFF), { immediate: true })
   }, [lens, on, thumbCenterPx])
 
   const commit = (next: boolean): void => {
@@ -257,11 +266,16 @@ export const Toggle = ({
   const flip = (next: boolean): void => {
     commit(next)
     lens?.grab()
-    window.setTimeout(() => {
+    window.clearTimeout(flipTimer.current)
+    flipTimer.current = window.setTimeout(() => {
       lens?.moveTo(thumbCenterPx(next ? CENTER_ON : CENTER_OFF))
       lens?.release()
     }, FLIP_SLIDE_DELAY_MS)
   }
+
+  // Clear the pending flip-slide timer on unmount so it never fires into a torn-
+  // down tree (A10).
+  useEffect(() => () => window.clearTimeout(flipTimer.current), [])
 
   const settle = (next: boolean): void => {
     commit(next)
@@ -294,9 +308,11 @@ export const Toggle = ({
       data-variant={variant !== "switch" ? variant : undefined}
       className={["lq-toggle", glassClassName].filter(Boolean).join(" ")}
       onClick={(e) => {
-        // Pointer interactions are handled by the pointer events below; a
-        // synthetic click (Space / Enter, reported as detail 0) routes to flip
-        // so keyboard activation runs the same flood/slide/contract sequence.
+        // A click synthesised after a pointer gesture (touch tap / mouse up) is
+        // swallowed — the pointer handlers already flipped (A8). Only a genuine
+        // keyboard activation (Space, reported as detail 0) routes to flip; the
+        // flood/slide/contract sequence then runs the same as the pointer path.
+        if (pointerHandled.current) return
         if (e.detail === 0) flip(!on)
       }}
       onKeyDown={(e: KeyboardEvent<HTMLButtonElement>) => {
@@ -326,6 +342,12 @@ export const Toggle = ({
         const d = drag.current
         if (!d.active) return
         d.active = false
+        // Mark the gesture handled so the trailing synthesised click is swallowed
+        // (A8); reset next macrotask so a later keyboard click still activates.
+        pointerHandled.current = true
+        window.setTimeout(() => {
+          pointerHandled.current = false
+        }, 0)
         if (d.moved) settle(d.fraction > CENTER_MID)
         else flip(!on)
       }}

@@ -18,7 +18,7 @@
  */
 import { useGlass } from "@liquidify/glass"
 import type { MouseEvent, ReactElement, ReactNode } from "react"
-import type { SizedControlProps, TintableControlProps } from "../../liquid-component-props"
+import type { SizedControlProps, SlottableProps, TintableControlProps } from "../../liquid-component-props"
 import { PressableSurface } from "../../shared/pressable-surface"
 import type { Size } from "../../sizing"
 import "../../styles.css"
@@ -62,19 +62,19 @@ export type ButtonSize = Extract<Size, "small" | "regular" | "large">
  *
  * @remarks
  * By default the Button renders a native `<button type="button">`. With
- * {@link SizedControlProps.asChild | asChild} it merges its glass surface onto
+ * {@link SlottableProps.asChild | asChild} it merges its glass surface onto
  * the single element child instead (D4 / Slot composition), so a Button can
  * become a link or wrap another library's element while keeping the glass look.
  *
  * `tint` is **orthogonal to `variant`**: `variant` chooses the surface
  * treatment; `tint` names the restricted system accent it draws.
  */
-export interface ButtonProps extends SizedControlProps, TintableControlProps {
+export interface ButtonProps extends SizedControlProps, TintableControlProps, SlottableProps {
   /**
    * The visible label and accessible name for the button. Optional.
    * Single line of text (or icon + text via `leadingIcon` / `trailingIcon` slots).
    *
-   * When {@link SizedControlProps.asChild | asChild} is set, this must be the
+   * When {@link SlottableProps.asChild | asChild} is set, this must be the
    * single element to merge the glass surface onto (e.g. an `<a>`), not a text node.
    */
   readonly children?: ReactNode

@@ -213,6 +213,18 @@ describe("Toggle — uncontrolled", () => {
     expect(onChange).toHaveBeenCalledWith(true)
     expect(sw).toHaveAttribute("aria-checked", "true")
   })
+
+  it("a touch tap (pointerUp + synthesised click) flips exactly once (A8)", () => {
+    const onChange = vi.fn()
+    render(labelled({ onChange }))
+    const sw = screen.getByRole("switch", NAME)
+    firePointer(sw, "pointerDown", { clientX: 4 })
+    firePointer(sw, "pointerUp")
+    fireEvent.click(sw, { detail: 0 })
+    expect(onChange).toHaveBeenCalledTimes(1)
+    expect(onChange).toHaveBeenLastCalledWith(true)
+    expect(sw).toHaveAttribute("aria-checked", "true")
+  })
 })
 
 // ---------------------------------------------------------------------------
@@ -234,6 +246,37 @@ describe("Toggle — controlled", () => {
     const { rerender } = render(<Toggle aria-label="Wi-Fi" checked={false} />)
     rerender(<Toggle aria-label="Wi-Fi" checked={true} />)
     expect(screen.getByRole("switch", NAME)).toHaveAttribute("aria-checked", "true")
+  })
+
+  it("repositions the glass thumb lens on a parent-driven change — not frozen (A2)", () => {
+    // Reduced motion → idle render mode: the lens snaps synchronously (no spring),
+    // so the controlled reposition is observable without flushing rAF. Give the
+    // thumb a smaller rect than the track so the OFF/ON centres differ — the shared
+    // 100px prototype mock would otherwise collapse them to the track midpoint.
+    vi.stubGlobal("matchMedia", (q: string) => ({
+      matches: q.includes("reduced-motion"),
+      media: q,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      addListener: () => {},
+      removeListener: () => {},
+      dispatchEvent: () => false,
+      onchange: null,
+    }))
+    rectSpy?.mockImplementation(function (this: HTMLElement): DOMRect {
+      const w = this.classList.contains("lq-toggle-thumb") ? 28 : 100
+      return { x: 0, y: 0, left: 0, top: 0, right: w, bottom: 32, width: w, height: 32, toJSON: () => ({}) } as DOMRect
+    })
+    try {
+      const { container, rerender } = render(<Toggle aria-label="Wi-Fi" checked={false} />)
+      const lensEl = container.querySelector('[style*="--lq-lens-x"]') as HTMLElement | null
+      if (lensEl === null) throw new Error("expected a glass lens element carrying --lq-lens-x")
+      const before = lensEl.style.getPropertyValue("--lq-lens-x")
+      rerender(<Toggle aria-label="Wi-Fi" checked={true} />)
+      expect(lensEl.style.getPropertyValue("--lq-lens-x")).not.toBe(before)
+    } finally {
+      vi.unstubAllGlobals()
+    }
   })
 })
 
@@ -339,6 +382,22 @@ describe("Toggle — flood/slide/contract motion", () => {
       vi.advanceTimersByTime(200) // fire the FLIP_SLIDE_DELAY_MS timeout
       expect(onChange).toHaveBeenCalledWith(true)
     } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it("clears the flip-slide timer on unmount — no work after teardown (A10)", () => {
+    vi.useFakeTimers()
+    const clearSpy = vi.spyOn(window, "clearTimeout")
+    try {
+      const { unmount } = render(labelled())
+      fireEvent.click(screen.getByRole("switch", NAME), { detail: 0 }) // arms the flip-slide timer
+      clearSpy.mockClear()
+      unmount()
+      expect(clearSpy).toHaveBeenCalled() // the cleanup effect cleared the pending timer
+      expect(() => vi.advanceTimersByTime(300)).not.toThrow()
+    } finally {
+      clearSpy.mockRestore()
       vi.useRealTimers()
     }
   })

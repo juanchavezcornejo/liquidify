@@ -183,18 +183,27 @@ export const Stepper = ({
 }: StepperProps): ReactElement => {
   const isCallback = variant === "callback"
 
-  // Derive effective bounds (undefined = unbounded; use ±Infinity for math)
-  const lo = min ?? -Infinity
-  const hi = max ?? Infinity
+  // Derive effective bounds: undefined OR non-finite (NaN/±Infinity) = unbounded
+  // (±Infinity sentinel for math); swap inverted finite bounds; reject a NaN/0/
+  // non-finite step (preserve the documented default of 1) so a non-finite value
+  // never reaches aria-valuenow and PageUp's step×10 cannot blow up (A9).
+  const finite = (n: number | undefined, fallback: number): number =>
+    typeof n === "number" && Number.isFinite(n) ? n : fallback
+  const safeStep = Number.isFinite(step) && step !== 0 ? step : 1
+  const loRaw = Number.isFinite(min) ? (min as number) : -Infinity
+  const hiRaw = Number.isFinite(max) ? (max as number) : Infinity
+  const lo = Math.min(loRaw, hiRaw)
+  const hi = Math.max(loRaw, hiRaw)
 
-  // Uncontrolled seed — clamped to [min, max]; falls back to min (if defined) else 0
-  const seed = defaultValue !== undefined ? clamp(defaultValue, lo, hi) : min !== undefined ? min : 0
+  // Uncontrolled seed — coerced finite, then clamped to [lo, hi]
+  const seed = clamp(defaultValue !== undefined ? finite(defaultValue, 0) : finite(min, 0), lo, hi)
 
   const isControlled = value !== undefined
   const [internalValue, setInternalValue] = useState(seed)
 
-  // The resolved current value, always clamped
-  const current = isCallback ? seed : clamp(isControlled ? value : internalValue, lo, hi)
+  // The resolved current value, coerced finite then clamped (never NaN/±Infinity)
+  const resolved = isControlled ? finite(value, lo === -Infinity ? 0 : lo) : internalValue
+  const current = isCallback ? seed : clamp(resolved, lo, hi)
 
   const atMin = !isCallback && current <= lo && lo !== -Infinity
   const atMax = !isCallback && current >= hi && hi !== Infinity
@@ -210,10 +219,15 @@ export const Stepper = ({
     }
   }
 
+  // True when a controlled `value` sits outside [lo, hi] — then a press toward
+  // the bound must still emit the clamped value once so the parent can reconcile,
+  // even though `clamped === current` (A8).
+  const valueOutOfBounds = isControlled && value !== undefined && value !== current
+
   const commit = (next: number): void => {
     const clamped = clamp(next, lo, hi)
-    // No-op if already at bound and trying to go further
-    if (clamped === current) return
+    // No-op only when the value is genuinely unchanged AND in range.
+    if (clamped === current && !valueOutOfBounds) return
     if (!isControlled) setInternalValue(clamped)
     onChange?.(clamped)
   }
@@ -224,8 +238,7 @@ export const Stepper = ({
       onIncrement?.()
       return
     }
-    if (atMax) return
-    commit(current + step)
+    commit(current + safeStep)
   }
 
   const handleDecrement = (): void => {
@@ -234,8 +247,7 @@ export const Stepper = ({
       onDecrement?.()
       return
     }
-    if (atMin) return
-    commit(current - step)
+    commit(current - safeStep)
   }
 
   const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>): void => {
@@ -243,10 +255,10 @@ export const Stepper = ({
     let next: number | null = null
     switch (e.key) {
       case "ArrowUp":
-        next = current + step
+        next = current + safeStep
         break
       case "ArrowDown":
-        next = current - step
+        next = current - safeStep
         break
       case "Home":
         if (min !== undefined) next = min
@@ -255,19 +267,20 @@ export const Stepper = ({
         if (max !== undefined) next = max
         break
       case "PageUp":
-        next = current + step * 10
+        next = current + safeStep * 10
         break
       case "PageDown":
-        next = current - step * 10
+        next = current - safeStep * 10
         break
       default:
         return
     }
     if (next === null) return
     e.preventDefault()
-    // For at-bound keys, only fire if there's a real change
+    // Only fire on a real change — except a controlled out-of-bounds value, which
+    // emits the clamped value once so the parent can reconcile (A8).
     const clamped = clamp(next, lo, hi)
-    if (clamped === current) return
+    if (clamped === current && !valueOutOfBounds) return
     if (!isControlled) setInternalValue(clamped)
     onChange?.(clamped)
   }
@@ -276,8 +289,8 @@ export const Stepper = ({
   const valueAttrs = !isCallback
     ? {
         "aria-valuenow": current,
-        "aria-valuemin": min,
-        "aria-valuemax": max,
+        "aria-valuemin": lo === -Infinity ? undefined : lo,
+        "aria-valuemax": hi === Infinity ? undefined : hi,
         "aria-valuetext": ariaValueText,
       }
     : {}

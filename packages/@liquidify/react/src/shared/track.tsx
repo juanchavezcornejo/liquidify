@@ -36,7 +36,8 @@
  * </Track>
  * ```
  */
-import { type ReactElement, type ReactNode, type Ref, useCallback } from "react"
+import type { ReactElement, ReactNode, Ref } from "react"
+import { useForwardedRef } from "./merge-refs"
 
 /**
  * Props for the {@link Track} primitive.
@@ -78,15 +79,7 @@ export interface TrackProps {
  * - No CSS imports, no engine calls — pure DOM primitive.
  */
 export const Track = ({ className, children, ref: forwardedRef }: TrackProps): ReactElement => {
-  const setRef = useCallback(
-    (node: HTMLSpanElement | null): void => {
-      if (typeof forwardedRef === "function") forwardedRef(node)
-      else if (forwardedRef !== null && forwardedRef !== undefined) {
-        ;(forwardedRef as { current: HTMLSpanElement | null }).current = node
-      }
-    },
-    [forwardedRef],
-  )
+  const [, setRef] = useForwardedRef<HTMLSpanElement>(forwardedRef)
 
   return (
     <span ref={setRef} aria-hidden="true" className={["lq-track", className].filter(Boolean).join(" ")}>

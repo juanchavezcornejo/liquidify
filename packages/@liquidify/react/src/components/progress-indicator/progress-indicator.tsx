@@ -34,12 +34,12 @@
  * ```
  */
 import type { AriaAttributes, ReactElement, ReactNode } from "react"
-import type { LiquidColor, SizedControlProps } from "../../liquid-component-props"
+import type { LiquidTintValue, SizedControlProps } from "../../liquid-component-props"
 import { StatusBar } from "../../shared/status-bar"
 import type { Size } from "../../sizing"
 import "../../styles.css"
 
-export type { LiquidColor } from "../../liquid-component-props"
+export type { LiquidColor, LiquidTintValue } from "../../liquid-component-props"
 export type { Size } from "../../sizing"
 
 /**
@@ -112,7 +112,7 @@ export interface ProgressIndicatorProps
    *
    * @defaultValue `"blue"`
    */
-  readonly tint?: LiquidColor
+  readonly tint?: LiquidTintValue
 }
 
 const clamp = (n: number, lo: number, hi: number): number => Math.max(lo, Math.min(hi, n))
@@ -154,7 +154,9 @@ export const ProgressIndicator = ({
   // Resolve the variant: explicit > auto-by-value
   const resolvedVariant = variant ?? (value !== undefined ? "linear" : "circular")
 
-  const isDeterminate = value !== undefined
+  // A non-finite value (NaN/±Infinity) degrades to the indeterminate spinner
+  // rather than rendering aria-valuenow="NaN" / a NaN fill width (A9).
+  const isDeterminate = value !== undefined && Number.isFinite(value)
   const clamped = isDeterminate ? clamp(value, 0, 1) : 0
   const ariaValueNow = isDeterminate ? Math.round(clamped * 100) : undefined
 

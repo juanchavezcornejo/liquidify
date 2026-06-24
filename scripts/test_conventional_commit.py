@@ -41,6 +41,11 @@ class TestLQSuffixRegex:
         assert LQ_SUFFIX_RE.match("fix bug · LQ-999")
         assert LQ_SUFFIX_RE.match("something · LQ-1000")
 
+    def test_matches_bucket_ticket(self):
+        # Triage-bucket ids carry an uppercase letter suffix (LQ-70A / LQ-70B).
+        assert LQ_SUFFIX_RE.match("fix bug · LQ-70A")
+        assert LQ_SUFFIX_RE.match("add gate · LQ-70B")
+
     def test_rejects_missing_space_before_dot(self):
         assert not LQ_SUFFIX_RE.match("add feature· LQ-100")
 

@@ -192,6 +192,13 @@ describe("Slider — tint", () => {
       expect(screen.getByRole("slider", NAME)).toHaveAttribute("data-tint", tint)
     })
   }
+
+  it('accepts tint="accent" — the app-configurable system accent (T2)', () => {
+    // Compiles only because LiquidTintValue re-admits "accent"; the [data-tint=
+    // "accent"] rule resolves --lq-tint-current to the changeable --lq-color-accent.
+    render(labelled({ tint: "accent" }))
+    expect(screen.getByRole("slider", NAME)).toHaveAttribute("data-tint", "accent")
+  })
 })
 
 // ---------------------------------------------------------------------------
@@ -333,9 +340,53 @@ describe("Slider — controlled", () => {
     expect(screen.getByRole("slider", NAME)).toHaveAttribute("aria-valuenow", "0.7")
   })
 
+  it("repositions the glass lens on a parent-driven change — not frozen (A2)", () => {
+    // Reduced motion → idle render mode: the lens snaps synchronously (no spring),
+    // so the controlled reposition is observable without flushing rAF.
+    vi.stubGlobal("matchMedia", (q: string) => ({
+      matches: q.includes("reduced-motion"),
+      media: q,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      addListener: () => {},
+      removeListener: () => {},
+      dispatchEvent: () => false,
+      onchange: null,
+    }))
+    try {
+      const { container, rerender } = render(<Slider aria-label="Volume" value={0.2} />)
+      const lensEl = container.querySelector('[style*="--lq-lens-x"]') as HTMLElement | null
+      if (lensEl === null) throw new Error("expected a glass lens element carrying --lq-lens-x")
+      const before = lensEl.style.getPropertyValue("--lq-lens-x")
+      rerender(<Slider aria-label="Volume" value={0.7} />)
+      expect(lensEl.style.getPropertyValue("--lq-lens-x")).not.toBe(before)
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
   it("clamps a controlled value into [min, max]", () => {
     render(<Slider aria-label="Volume" min={0} max={1} value={5} />)
     expect(screen.getByRole("slider", NAME)).toHaveAttribute("aria-valuenow", "1")
+  })
+
+  it("treats a NaN step as continuous — never aria-valuenow='NaN' (A9)", () => {
+    render(<Slider aria-label="Volume" min={0} max={10} step={Number.NaN} defaultValue={5} />)
+    expect(screen.getByRole("slider", NAME)).toHaveAttribute("aria-valuenow", "5")
+  })
+
+  it("coerces a non-finite controlled value to a finite aria-valuenow (A9)", () => {
+    render(<Slider aria-label="Volume" min={0} max={10} value={Number.NaN} />)
+    const now = screen.getByRole("slider", NAME).getAttribute("aria-valuenow")
+    expect(now).not.toBe("NaN")
+    expect(Number.isFinite(Number(now))).toBe(true)
+  })
+
+  it("repairs inverted bounds (min > max) by swapping (A9)", () => {
+    render(<Slider aria-label="Volume" min={10} max={0} defaultValue={5} />)
+    const slider = screen.getByRole("slider", NAME)
+    expect(slider).toHaveAttribute("aria-valuemin", "0")
+    expect(slider).toHaveAttribute("aria-valuemax", "10")
   })
 })
 
@@ -434,6 +485,29 @@ describe("Slider — step snapping + clamping", () => {
     firePointer(slider, "pointerDown", { clientX: 35 }) // 0.35 → 3.5 → snap to 4
     expect(onChange).toHaveBeenCalledWith(4)
     firePointer(slider, "pointerUp")
+  })
+
+  it("does not fire onChange when the snapped value does not change (A8)", () => {
+    const onChange = vi.fn()
+    render(labelled({ min: 0, max: 10, step: 1, defaultValue: 5, onChange }))
+    const slider = screen.getByRole("slider", NAME)
+    firePointer(slider, "pointerDown", { clientX: 50 }) // 5 == current
+    firePointer(slider, "pointerMove", { clientX: 52, buttons: 1 }) // snaps to 5
+    firePointer(slider, "pointerMove", { clientX: 48, buttons: 1 }) // snaps to 5
+    firePointer(slider, "pointerUp")
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it("fires onChange once per distinct value during a drag — no repeats (A8)", () => {
+    const onChange = vi.fn()
+    render(labelled({ min: 0, max: 10, step: 1, defaultValue: 5, onChange }))
+    const slider = screen.getByRole("slider", NAME)
+    firePointer(slider, "pointerDown", { clientX: 50 }) // 5 (no change)
+    firePointer(slider, "pointerMove", { clientX: 60, buttons: 1 }) // 6
+    firePointer(slider, "pointerMove", { clientX: 61, buttons: 1 }) // still 6
+    firePointer(slider, "pointerUp")
+    expect(onChange).toHaveBeenCalledTimes(1)
+    expect(onChange).toHaveBeenCalledWith(6)
   })
 
   it("clamps a defaultValue below min up to min", () => {

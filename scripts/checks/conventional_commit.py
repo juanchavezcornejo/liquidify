@@ -21,7 +21,10 @@ SUBJECT_RE = re.compile(
     r": (?P<description>.+)$"
 )
 
-LQ_SUFFIX_RE = re.compile(r".*\s·\sLQ-\d{3,}$")
+# LQ ref is a plain ticket number (\d{3,}, e.g. LQ-401) or a triage-bucket id —
+# two digits plus an uppercase letter (\d{2}[A-Z], e.g. LQ-70A). A bare two-digit
+# number (LQ-12) stays invalid. Mirrors scripts/checks/branch_name.py.
+LQ_SUFFIX_RE = re.compile(r".*\s·\sLQ-(?:\d{3,}|\d{2}[A-Z])$")
 
 MAX_SUBJECT_LENGTH = 72
 

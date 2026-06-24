@@ -50,12 +50,12 @@ import {
   useRef,
   useState,
 } from "react"
-import type { LiquidColor, TintableControlProps } from "../../liquid-component-props"
+import type { LiquidTintValue, TintableControlProps } from "../../liquid-component-props"
 import { StatusBar } from "../../shared/status-bar"
 import "../../styles.css"
 import { Thumb } from "../../shared/thumb"
 
-export type { LiquidColor, TintableControlProps } from "../../liquid-component-props"
+export type { LiquidColor, LiquidTintValue, TintableControlProps } from "../../liquid-component-props"
 
 /**
  * The init-form family of the Slider, the SwiftUI `Slider` initialisers mapped
@@ -180,7 +180,7 @@ export interface SliderProps
    *
    * @defaultValue `"blue"`
    */
-  readonly tint?: LiquidColor
+  readonly tint?: LiquidTintValue
 }
 
 /** Continuous (step=0) keyboard increment as a fraction of the range (1%). */
@@ -195,7 +195,7 @@ const PAGE_STEP_FRACTION = 0.1
  */
 const KEY_GLIDE_IDLE_MS = 140
 
-const clamp = (n: number, lo: number, hi: number): number => Math.max(lo, Math.min(hi, n))
+const clamp = (n: number, lo: number, hi: number): number => (Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : lo)
 
 /**
  * Slider — the glass value selector of `\@liquidify/react`.
@@ -242,6 +242,16 @@ export const Slider = ({
   "aria-labelledby": ariaLabelledby,
   "aria-valuetext": ariaValueText,
 }: SliderProps): ReactElement => {
+  // Sanitise numeric props: a non-finite min/max/step (NaN/±Infinity) or inverted
+  // bounds (min > max) would poison clamp/quantise into aria-valuenow="NaN". Coerce
+  // to finite, swap inverted bounds, and treat a non-positive/non-finite step as
+  // continuous (A9). Valid inputs are unchanged: loBound===min, hiBound===max.
+  const rawMin = Number.isFinite(min) ? min : 0
+  const rawMax = Number.isFinite(max) ? max : 1
+  const loBound = Math.min(rawMin, rawMax)
+  const hiBound = Math.max(rawMin, rawMax)
+  const safeStep = Number.isFinite(step) && step > 0 ? step : 0
+
   // `stepped` snaps to the `step` prop even when no positive step is given by
   // falling back to no-op (continuous): only a positive step quantises.
   // Quantise a raw value into the consumer's domain: clamp to [min, max], then
@@ -249,16 +259,16 @@ export const Slider = ({
   // (pointer, keyboard, controlled clamp).
   const quantise = useCallback(
     (raw: number): number => {
-      const bounded = clamp(raw, min, max)
-      if (step <= 0) return bounded
-      const snapped = min + Math.round((bounded - min) / step) * step
-      return clamp(snapped, min, max)
+      const bounded = clamp(raw, loBound, hiBound)
+      if (safeStep <= 0) return bounded
+      const snapped = loBound + Math.round((bounded - loBound) / safeStep) * safeStep
+      return clamp(snapped, loBound, hiBound)
     },
-    [min, max, step],
+    [loBound, hiBound, safeStep],
   )
 
   const isControlled = value !== undefined
-  const [internalValue, setInternalValue] = useState(() => quantise(defaultValue ?? min))
+  const [internalValue, setInternalValue] = useState(() => quantise(defaultValue ?? loBound))
   const current = quantise(isControlled ? value : internalValue)
 
   // The ROOT <div role="slider"> is the event target + forwarded ref; the inner
@@ -269,6 +279,9 @@ export const Slider = ({
   const trackRef = useRef<HTMLSpanElement>(null)
   const thumbRef = useRef<HTMLDivElement>(null)
   const seeded = useRef(false)
+  // The last value actually emitted via onChange — dedupes repeat commits during
+  // a drag so onChange fires once per distinct value, not per pointermove (A8).
+  const lastEmitted = useRef(current)
   const [dragging, setDragging] = useState(false)
   // Keyboard-stepping coalescer: OS key-repeat fires a step every ~30–50ms, far
   // faster than the underdamped position spring can settle, so a naive per-press
@@ -297,7 +310,10 @@ export const Slider = ({
 
   // The 0..1 track fraction for a value (the lens px basis below multiplies this
   // by the measured track width — fill width and thumb centre share it).
-  const fractionOf = useCallback((v: number): number => (max > min ? (v - min) / (max - min) : 0), [min, max])
+  const fractionOf = useCallback(
+    (v: number): number => (hiBound > loBound ? (v - loBound) / (hiBound - loBound) : 0),
+    [loBound, hiBound],
+  )
 
   // Map a 0..1 fraction to the --lq-lens-x px channel: the TRUE value position on
   // the measured track. This is the fill width AND the un-clamped thumb centre;
@@ -312,23 +328,31 @@ export const Slider = ({
     return fraction * rect.width
   }, [])
 
-  // Seed the lens position once the controller exists; later moves are animated
-  // by the handlers below.
+  // Re-key on `current`: seed immediately, then glide on every later change so a
+  // parent-driven value repositions the fill/thumb instead of freezing at the
+  // mount position (A2). `seeded` only chooses immediate-vs-animated; the pointer
+  // and keyboard handlers below still own the drag-follow feel.
   useEffect(() => {
-    if (lens === null || seeded.current) return
+    if (lens === null) return
+    lens.moveTo(lensX(fractionOf(current)), { immediate: !seeded.current })
     seeded.current = true
-    lens.moveTo(lensX(fractionOf(current)), { immediate: true })
   }, [lens, current, fractionOf, lensX])
 
   const commit = (raw: number): void => {
     const next = quantise(raw)
-    if (!isControlled) setInternalValue(next)
-    onChange?.(next)
+    // Emit only on a real value change — a drag fires many pointermoves that snap
+    // to the same detent (or repeat the same continuous value); dedupe so onChange
+    // fires once per distinct value while the lens still tracks every event (A8).
+    if (next !== lastEmitted.current) {
+      lastEmitted.current = next
+      if (!isControlled) setInternalValue(next)
+      onChange?.(next)
+    }
     // Stepped (step > 0): jump the thumb + fill straight to the detent so the
     // snap is VISIBLE while dragging — the pointer-follow spring would smooth
     // over the discrete steps and read as continuous motion. Continuous
     // (step === 0): smooth pointer-follow during a drag.
-    const snapping = step > 0
+    const snapping = safeStep > 0
     lens?.moveTo(lensX(fractionOf(next)), snapping ? { immediate: dragging } : { follow: dragging })
   }
 
@@ -367,13 +391,13 @@ export const Slider = ({
     const rect = trackRef.current?.getBoundingClientRect()
     /* v8 ignore next -- the rect is mocked non-zero under test and resolves post-mount in browsers; the undefined/zero-width guard is unreachable in both */
     if (rect === undefined || rect.width === 0) return current
-    return min + clamp((clientX - rect.left) / rect.width, 0, 1) * (max - min)
+    return loBound + clamp((clientX - rect.left) / rect.width, 0, 1) * (hiBound - loBound)
   }
 
   // Resolve the next value for a keyboard key, or null for an unhandled key.
   const keyValue = (key: string): number | null => {
-    const span = max - min
-    const stepDelta = step > 0 ? step : span * CONTINUOUS_STEP_FRACTION
+    const span = hiBound - loBound
+    const stepDelta = safeStep > 0 ? safeStep : span * CONTINUOUS_STEP_FRACTION
     const pageDelta = span * PAGE_STEP_FRACTION
     switch (key) {
       case "ArrowRight":
@@ -383,9 +407,9 @@ export const Slider = ({
       case "ArrowDown":
         return current - stepDelta
       case "Home":
-        return min
+        return loBound
       case "End":
-        return max
+        return hiBound
       case "PageUp":
         return current + pageDelta
       case "PageDown":
@@ -404,8 +428,8 @@ export const Slider = ({
       aria-labelledby={ariaLabelledby}
       aria-orientation="horizontal"
       aria-valuenow={current}
-      aria-valuemin={min}
-      aria-valuemax={max}
+      aria-valuemin={loBound}
+      aria-valuemax={hiBound}
       aria-valuetext={ariaValueText}
       aria-disabled={disabled || undefined}
       data-state={dragging ? "dragging" : "idle"}
@@ -422,6 +446,9 @@ export const Slider = ({
       }}
       onPointerDown={(e: PointerEvent<HTMLDivElement>) => {
         if (disabled) return
+        // Re-sync the emit dedupe to the value at drag start so the first
+        // jump-to-pointer still fires when it differs (A8).
+        lastEmitted.current = current
         // A pointer gesture takes over any live keyboard glide: cancel its pending
         // deflate and clear the burst so the timer can't release mid-drag.
         window.clearTimeout(keyGlide.current.timer)

@@ -19,11 +19,11 @@ npm install @liquidify/react
 # or: yarn add @liquidify/react
 ```
 
-React 19 is a peer dependency. Import the engine stylesheet once at your app
-root so the glass surfaces have their token cascade:
+React 19 is a peer dependency. Import the stylesheet once at your app root — it
+bundles the component styles, the glass engine, and the design-token cascade:
 
 ```ts
-import "@liquidify/glass/glass.css"
+import "@liquidify/react/styles.css"
 ```
 
 ## Quick start
@@ -37,14 +37,14 @@ host and inherits library defaults. The three optional providers from
 ```tsx
 import { Theme, Material, Backdrop } from "@liquidify/glass"
 import { Button } from "@liquidify/react"
-import "@liquidify/glass/glass.css"
+import "@liquidify/react/styles.css"
 
 export function App() {
   return (
     <Theme type="dark">
       <Material default="regular">
         <Backdrop type="low">
-          <Button variant="primary" size="regular" tint="accent" onClick={save}>
+          <Button variant="borderedProminent" size="regular" tint="blue" onClick={save}>
             Save changes
           </Button>
         </Backdrop>
@@ -95,22 +95,26 @@ docs:
 | `material`  | Glass clarity forwarded to the engine.                           |
 | `perf`      | Glass perf budget (`low`/`high`) forwarded to the engine.        |
 
-`tint` is the system-accent colour axis (`accent · blue · green · …`, the
-`LIQUID_TINTS` palette) and is **orthogonal to a component's `variant`**: any
-variant can carry any accent. `variant` chooses the surface treatment; `tint`
-recolours the accent it draws.
+`tint` is the system-accent colour axis (`LiquidTintValue`: the restricted
+13-colour `LIQUID_COLORS` palette — `red · blue · green · …` — plus `"accent"`)
+and is **orthogonal to a component's `variant`**: any variant can carry any
+accent. `variant` chooses the surface treatment; `tint` recolours the accent it
+draws. `tint="accent"` follows the app-configurable system accent
+(`--lq-color-accent`) — override that token (e.g. via `LiquidTokenProvider`) to
+rebrand every accent-tinted control at once; the named hues stay fixed.
 
 ## Browser support
 
 | Engine  | Minimum |
 | ------- | ------- |
-| Safari  | 17      |
-| iOS     | 17      |
-| Chrome  | 120     |
-| Edge    | 120     |
-| Firefox | 120     |
+| Safari  | 17.5    |
+| iOS     | 17.5    |
+| Chrome  | 123     |
+| Edge    | 123     |
+| Firefox | 121     |
 
-Floor driven by `backdrop-filter`, container queries, and CSS nesting. Canonical
+Floor driven by `light-dark()`, `backdrop-filter`, container queries, and CSS
+nesting — `light-dark()` is the binding constraint (Chrome 123 / Safari 17.5). Canonical
 list in root `package.json#browserslist`. Chrome/Blink renders the full stack
 including the L1 backdrop warp; Safari and Firefox no-op `url()` filters inside
 `backdrop-filter`, so they deliver frost + static specular with no warp — an

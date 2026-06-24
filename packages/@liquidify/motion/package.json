@@ -1,14 +1,21 @@
 {
   "name": "@liquidify/motion",
   "version": "0.0.0",
-  "private": true,
   "type": "module",
+  "license": "SEE LICENSE IN LICENSE",
+  "author": "Juan Chavez",
+  "engines": { "node": ">=22" },
   "description": "First-party motion engine for @liquidify glass \u2014 spring integrator + shared frame scheduler + a11y-gated sensor adapters (ADR-0008/0009). No third-party animation runtime.",
   "exports": {
-    ".": "./src/index.ts"
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
   },
+  "files": ["dist", "LICENSE"],
   "sideEffects": false,
   "scripts": {
+    "build": "tsup",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },

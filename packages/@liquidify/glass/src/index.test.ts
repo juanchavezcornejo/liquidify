@@ -10,6 +10,8 @@ describe("@liquidify/glass entry surface", () => {
     expect(typeof glass.useMaterialContext).toBe("function")
     expect(typeof glass.useBackdropContext).toBe("function")
     expect(typeof glass.GlassRefractionFilter).toBe("function")
+    expect(typeof glass.LiquidTokenProvider).toBe("function")
+    expect(typeof glass.useLiquidTokenContext).toBe("function")
   })
 
   it("re-exports the layer registry and filter id factory", () => {

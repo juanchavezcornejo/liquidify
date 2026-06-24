@@ -28,20 +28,10 @@ export interface GovernorSignals {
   readonly saveData: boolean
   /** `navigator.deviceMemory` (GiB). Low memory downgrades. */
   readonly deviceMemory: number
-  /** Count of live (animating) glass surfaces in view. Many = downgrade. */
-  readonly liveSurfaceCount: number
 }
 
 /** Memory at/below this (GiB) is treated as low-end (§04). */
 const LOW_MEMORY_GIB = 1
-/**
- * Animated-surface budget (§04/§18, LQ-528). Beyond this many live
- * (animating) glass surfaces in view the governor freezes animation to static,
- * so a page of glass holds frame budget instead of melting down — the
- * "janks at 50 instances = demo, not library" exit gate. Kept below the
- * 50-surface danger line so 50 concurrent surfaces never stay animated.
- */
-export const MAX_LIVE_SURFACES = 48
 
 function clampIndex(i: number): number {
   return Math.max(0, Math.min(RENDER_LADDER.length - 1, i))
@@ -70,7 +60,6 @@ export function resolveRenderMode(backdrop: BackdropType, signals: GovernorSigna
 
   if (signals.reducedMotion) propose("static")
   if (signals.saveData) propose("static")
-  if (signals.liveSurfaceCount > MAX_LIVE_SURFACES) propose("static")
   if (signals.deviceMemory <= LOW_MEMORY_GIB) propose("frosted")
   if (signals.reducedTransparency) propose("frosted")
 
@@ -86,10 +75,9 @@ const mq = (query: string): boolean =>
 /**
  * Read the live §04 signals from the platform. SSR-safe: with no `window`
  * it returns an unconstrained set, so the server renders the authored mode and
- * the client governs after hydration. `liveSurfaceCount` defaults to 1 (the
- * caller that tracks a surface registry passes the real count).
+ * the client governs after hydration.
  */
-export function readGovernorSignals(liveSurfaceCount = 1): GovernorSignals {
+export function readGovernorSignals(): GovernorSignals {
   /* v8 ignore next 7 -- live navigator probe (deviceMemory/connection.saveData); tests drive resolveRenderMode with injected GovernorSignals instead of reading the real navigator, so this branch is exercised only in a browser */
   const nav =
     typeof navigator !== "undefined"
@@ -103,6 +91,5 @@ export function readGovernorSignals(liveSurfaceCount = 1): GovernorSignals {
     reducedTransparency: mq("(prefers-reduced-transparency: reduce)"),
     saveData: nav?.connection?.saveData === true,
     deviceMemory: typeof nav?.deviceMemory === "number" ? nav.deviceMemory : 8,
-    liveSurfaceCount,
   }
 }

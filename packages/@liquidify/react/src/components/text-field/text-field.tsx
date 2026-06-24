@@ -31,14 +31,15 @@ import {
   type ChangeEvent,
   type ReactElement,
   type Ref,
+  useId,
   useLayoutEffect,
   useRef,
   useState,
 } from "react"
-import type { LiquidColor, TintableControlProps } from "../../liquid-component-props"
+import type { LiquidTintValue, TintableControlProps } from "../../liquid-component-props"
 import "../../styles.css"
 
-export type { LiquidColor, TintableControlProps } from "../../liquid-component-props"
+export type { LiquidColor, LiquidTintValue, TintableControlProps } from "../../liquid-component-props"
 
 /**
  * The visual style family of the TextField — maps to the SwiftUI
@@ -91,12 +92,32 @@ export interface LineLimit {
  * The `tint` prop recolours the caret and selection highlight only; the resting
  * shell is tint-independent. `asChild` is inherited but unused (ADR-0016).
  */
-export interface TextFieldProps extends TintableControlProps, Pick<AriaAttributes, "aria-label" | "aria-labelledby"> {
+export interface TextFieldProps
+  extends TintableControlProps,
+    Pick<AriaAttributes, "aria-label" | "aria-labelledby" | "aria-describedby" | "aria-invalid" | "aria-errormessage"> {
   /**
    * Ref forwarded to the wrapper `<div>` — the component's DOM root.
    * (Narrows the `LiquidBaseProps.ref` from `HTMLElement` to `HTMLDivElement`.)
    */
   readonly ref?: Ref<HTMLDivElement>
+
+  /**
+   * Native form field name. When set, the input participates in form submission
+   * and React Hook Form can register it (A16).
+   */
+  readonly name?: string
+
+  /**
+   * Explicit id for the native input. Falls back to a generated stable id so an
+   * external `<label htmlFor>` or error message can target the field (A16).
+   */
+  readonly id?: string
+
+  /** Marks the field required — sets the native `required` + `aria-required`. */
+  readonly required?: boolean
+
+  /** Marks the field invalid — sets `aria-invalid` for AT / validation styling. */
+  readonly invalid?: boolean
 
   /**
    * Controlled current text value. Passing this switches TextField to
@@ -197,7 +218,7 @@ export interface TextFieldProps extends TintableControlProps, Pick<AriaAttribute
    *
    * @defaultValue `"blue"` (iOS system blue caret / selection)
    */
-  readonly tint?: LiquidColor
+  readonly tint?: LiquidTintValue
 }
 
 /**
@@ -246,7 +267,16 @@ export const TextField = ({
   ref: forwardedRef,
   "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledby,
+  "aria-describedby": ariaDescribedby,
+  "aria-invalid": ariaInvalid,
+  "aria-errormessage": ariaErrorMessage,
+  id,
+  name,
+  required,
+  invalid,
 }: TextFieldProps): ReactElement => {
+  const reactId = useId()
+  const fieldId = id ?? reactId
   const isControlled = value !== undefined
   const [internalValue, setInternalValue] = useState(defaultValue)
   const currentValue = isControlled ? value : internalValue
@@ -283,8 +313,15 @@ export const TextField = ({
   }, [multiline, lineLimit.min, lineLimit.max])
 
   const nativeProps = {
+    id: fieldId,
+    name,
+    required: required || undefined,
     "aria-label": ariaLabel,
     "aria-labelledby": ariaLabelledby,
+    "aria-describedby": ariaDescribedby,
+    "aria-invalid": invalid || ariaInvalid || undefined,
+    "aria-required": required || undefined,
+    "aria-errormessage": ariaErrorMessage,
     disabled,
     placeholder,
     onChange: handleChange,

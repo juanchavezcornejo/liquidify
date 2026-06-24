@@ -1,6 +1,8 @@
 {
   "name": "@liquidify/monorepo",
   "private": true,
+  "license": "SEE LICENSE IN LICENSE",
+  "author": "Juan Chavez",
   "packageManager": "pnpm@9.15.9",
   "engines": {
     "node": ">=22"
@@ -22,18 +24,19 @@
     "codegen:colors:check": "node scripts/codegen/system-color-classes.mjs --check"
   },
   "browserslist": [
-    "Safari >= 17",
-    "iOS >= 17",
-    "Chrome >= 120",
-    "Edge >= 120",
-    "Firefox >= 120"
+    "Safari >= 17.5",
+    "iOS >= 17.5",
+    "Chrome >= 123",
+    "Edge >= 123",
+    "Firefox >= 121"
   ],
   "devDependencies": {
     "@biomejs/biome": "2.4.15",
     "@microsoft/tsdoc": "^0.15.1",
     "@playwright/test": "1.60.0",
-    "@types/node": "^24.10.1",
+    "@types/node": "^22",
     "http-server": "^14.1.1",
+    "tsup": "^8.5.1",
     "tsx": "^4.20.6",
     "turbo": "^2.9.14",
     "typescript": "^5.9.3"

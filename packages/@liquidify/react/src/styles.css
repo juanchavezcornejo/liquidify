@@ -13,6 +13,22 @@
  * cascade resolves predictably (Biome noDescendingSpecificity).
  */
 
+/* F1 — pull the base DESIGN tokens into the shipped graph first: variables.css
+   defines every --lq-color-* / --lq-space-* / … base token, and
+   system-color-classes.css the --lq-color-system-<hue>-{default,ic}-{light,dark}
+   tint palette. Both were orphaned (only the Storybook playground imported a
+   private copy), so the published package rendered every --lq-color-* undefined.
+   These must precede the engine + component rules that consume them.
+
+   A3 — then the glass engine stylesheet AND the generated material tokens, so
+   every component that side-effect-imports these styles ships with --lq-glass-*
+   defined. Material tokens before glass.css (it consumes them); all @imports
+   precede every rule (CSS @import ordering). */
+@import "@liquidify/tokens/variables.css";
+@import "@liquidify/tokens/system-color-classes.css";
+@import "@liquidify/glass/material-tokens.css";
+@import "@liquidify/glass/glass.css";
+
 @keyframes lq-button-spin {
   to {
     transform: rotate(360deg);
@@ -741,7 +757,7 @@
   box-shadow:
     var(--lq-material-thumb-specular, var(--lq-shadow-glass-edge)),
     var(--lq-material-thumb-shadow, var(--lq-shadow-ambient-1));
-  opacity: calc(1 - var(--lq-lens-progress, 0));
+  opacity: clamp(0, calc(1 - var(--lq-lens-progress, 0)), 1);
   pointer-events: none;
 }
 
@@ -1328,7 +1344,7 @@
   /* Tight, symmetric elevation shadow (X=0, small Y, moderate blur) maps to the
      sim thumb's soft halo directly beneath the disc, no diagonal projection. */
   box-shadow: var(--lq-shadow-level1);
-  opacity: calc(1 - var(--lq-lens-progress, 0));
+  opacity: clamp(0, calc(1 - var(--lq-lens-progress, 0)), 1);
   pointer-events: none;
 }
 
@@ -1387,10 +1403,15 @@
    Each tint maps to its system-<tint>-default light/dark pair, every channel
    falling back to --lq-color-accent if the swatch token is absent.
 
-   `gray` and `accent` are deliberately NOT mapped here: a control reads
-   `var(--lq-tint-current, <its own default>)`, so those two resolve to whatever
-   fallback each control chooses (e.g. Slider gray → --lq-color-accent). This is
-   an attribute-only selector (no class), which css_namespaced exempts. */
+   `accent` maps to the app-configurable --lq-color-accent, so tint="accent"
+   follows the app's brand colour (overridable via LiquidTokenProvider or any
+   cascade-scoped --lq-color-accent) rather than a fixed hue. `gray` is
+   deliberately NOT mapped: it reads `var(--lq-tint-current, <its own default>)`
+   and resolves to whatever fallback each control chooses (e.g. Slider gray →
+   --lq-color-accent). Attribute-only selectors (no class), css_namespaced-exempt. */
+[data-tint="accent"] {
+  --lq-tint-current: var(--lq-color-accent);
+}
 [data-tint="blue"] {
   --lq-tint-current: light-dark(
     var(--lq-color-system-blue-default-light, var(--lq-color-accent)),
@@ -2527,16 +2548,32 @@
 }
 
 .lq-text-field[data-multiline][data-sizing="relative"] .lq-text-field-input {
-  field-sizing: content;
   min-height: calc(var(--lq-font-size-body) * var(--lq-line-height-body) * var(--lq-text-field-rows-min, 2));
   max-height: calc(var(--lq-font-size-body) * var(--lq-line-height-body) * var(--lq-text-field-rows-max, 4));
+  /* Sub-floor fallback: rows-min..rows-max box, scroll the overflow (A4). */
   overflow-y: auto;
 }
 
 .lq-text-field[data-multiline][data-sizing="content"] .lq-text-field-input {
-  field-sizing: content;
   min-height: calc(var(--lq-font-size-body) * var(--lq-line-height-body) * var(--lq-text-field-rows-min, 2));
-  overflow-y: hidden;
+  /* Sub-floor fallback: fixed rows-min box, scroll the rest so over-long content
+     is never clipped-and-unreachable; @supports below restores auto-grow (A4). */
+  overflow-y: auto;
+}
+
+/* A4 — field-sizing: content (auto-grow) only baselines at Chrome 123 / Safari
+   18.4 and has no down-level polyfill, so guard it: only where it works do the
+   relative/content textareas grow with their content (content hides its own
+   scrollbar). Below the floor the base rules above keep overflow-y: auto. */
+@supports (field-sizing: content) {
+  .lq-text-field[data-multiline][data-sizing="relative"] .lq-text-field-input {
+    field-sizing: content;
+  }
+
+  .lq-text-field[data-multiline][data-sizing="content"] .lq-text-field-input {
+    field-sizing: content;
+    overflow-y: hidden;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2930,10 +2967,15 @@
 }
 
 /* Reduced motion — the spinner stops (not hides) per spec § Interaction.
-   The fill transition collapses to 0s for instant updates. */
+   `animation-play-state: paused` froze it mid-rotation at a random angle (A10);
+   collapse the animation AND reset the transform so it rests at its authored 0°
+   pose (the spoke opacity ramp still reads as "working" statically), matching the
+   Button loading spinner's reduced-motion handling. The fill transition collapses
+   to 0s for instant updates. */
 @media (prefers-reduced-motion: reduce) {
   .lq-progress-spinner {
-    animation-play-state: paused;
+    animation: none;
+    transform: none;
   }
 
   .lq-progress-fill {
@@ -3350,7 +3392,7 @@
     light-dark(var(--lq-color-bg-primary), var(--lq-color-bg-tertiary)) var(--lq-picker-indicator-alpha, 78%),
     transparent
   );
-  opacity: calc(1 - var(--lq-lens-progress, 0));
+  opacity: clamp(0, calc(1 - var(--lq-lens-progress, 0)), 1);
 }
 
 .lq-picker-inline-option {
@@ -4052,5 +4094,41 @@
   .lq-menu-trigger,
   .lq-menu-item {
     min-height: var(--lq-hit-target-touch);
+  }
+}
+
+/* A17 — Windows High Contrast / forced-colors focus-ring fallback (WCAG 2.4.7).
+   Under forced-colors the OS repaints the page in a fixed system palette and
+   drops box-shadows, so a box-shadow-only ring disappears and a custom-accent
+   outline loses its colour. Restore a real, system-painted `Highlight` outline.
+   `Highlight` is a CSS system-color keyword (not a literal colour under
+   ADR-0003), mirroring glass.css's Canvas/CanvasText forced-colors block. */
+@media (forced-colors: active) {
+  /* Box-shadow-only rings (outline:none in normal mode) — give them a real
+     outline, since outline is the one focus property forced-colors keeps. */
+  .lq-pop-up-button-trigger:focus-visible,
+  .lq-pop-up-button-option:focus-visible,
+  .lq-pop-up-button-menuitem:focus-visible,
+  .lq-menu-item:focus-visible,
+  .lq-menu-trigger--menu:focus-visible,
+  .lq-menu-trigger--button:focus-visible {
+    outline: var(--lq-space-2) solid Highlight;
+    outline-offset: var(--lq-space-2);
+  }
+
+  /* Outline-based rings — keep the base width/offset, remap the accent colour
+     to the system Highlight so the OS palette drives the focus indicator. */
+  .lq-button[data-variant]:focus-visible,
+  .lq-toggle:focus-visible,
+  .lq-slider:focus-visible,
+  .lq-stepper:focus-visible,
+  .lq-segmented-control-label:has(.lq-segmented-control-input:focus-visible),
+  .lq-text-field-shell:focus-within,
+  .lq-picker-trigger:focus-visible,
+  .lq-picker-option:focus-visible,
+  .lq-picker-inline-option:focus-visible,
+  .lq-picker-wheel-viewport:focus-visible,
+  .lq-picker:focus-visible {
+    outline-color: Highlight;
   }
 }

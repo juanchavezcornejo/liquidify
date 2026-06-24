@@ -175,11 +175,12 @@ export interface PickerProps extends ControlProps, Pick<AriaAttributes, "aria-la
 // Shared helpers
 // ---------------------------------------------------------------------------
 
-/** Resolve the selected index for a value. Returns 0 when not found. */
-const indexOf = (items: readonly PickerItem[], value: string): number => {
-  const i = items.findIndex((it) => it.value === value)
-  return i < 0 ? 0 : i
-}
+/**
+ * Resolve the selected index for a value, or -1 when the value is not in `items`
+ * — the control then renders an empty selection rather than silently snapping to
+ * `items[0]` and mutating the apparent value (A8). Native `<select>` semantics.
+ */
+const indexOf = (items: readonly PickerItem[], value: string): number => items.findIndex((it) => it.value === value)
 
 /**
  * Step from `from` toward `dir` (±1), skipping disabled items, clamping at
@@ -375,6 +376,9 @@ function PickerMenuImpl({
   // it; it is positioned `fixed` at this point and grows up out of it.
   const [anchor, setAnchor] = useState<{ x: number; y: number } | null>(null)
   const listboxId = useId()
+  // The keyboard cursor among the options (APG listbox). -1 while closed; seeded
+  // to the selection (or first enabled) on open, and DOM focus follows it (A8).
+  const [activeIndex, setActiveIndex] = useState(-1)
 
   const rootElRef = useRef<HTMLDivElement>(null)
   const triggerRef = useRef<HTMLButtonElement>(null)
@@ -481,6 +485,24 @@ function PickerMenuImpl({
     }
   }, [isOpen, close, measure])
 
+  // Seed/reset the active option as the menu opens/closes (A8). On open, start at
+  // the current selection, else the first enabled option; on close, clear it.
+  useEffect(() => {
+    if (!isOpen) {
+      setActiveIndex(-1)
+      return
+    }
+    const seedIndex = items.findIndex((it) => it.value === selectedValue)
+    setActiveIndex((prev) => (prev >= 0 ? prev : seedIndex >= 0 ? seedIndex : edgeIndex(items, 1)))
+  }, [isOpen, items, selectedValue])
+
+  // Move DOM focus onto the active option so ArrowUp/Down/Home/End and Enter/Space
+  // work the moment the menu opens — no Tab required (APG listbox, A8).
+  useEffect(() => {
+    if (!isOpen || activeIndex < 0) return
+    panelRef.current?.querySelector<HTMLElement>(`[data-option-index="${activeIndex}"]`)?.focus()
+  }, [isOpen, activeIndex])
+
   const handleSelect = (item: PickerItem): void => {
     if (item.disabled) return
     onSelect(item.value)
@@ -506,18 +528,36 @@ function PickerMenuImpl({
       aria-hidden={!isOpen}
       perf="high"
       className="lq-picker-listbox"
+      onKeyDown={(e: KeyboardEvent<HTMLDivElement>) => {
+        // Arrow / Home / End move the active option (APG listbox); the focused
+        // option's own handler below does Enter/Space select (A8).
+        if (e.key === "ArrowDown") {
+          e.preventDefault()
+          setActiveIndex((i) => stepIndex(items, i, 1))
+        } else if (e.key === "ArrowUp") {
+          e.preventDefault()
+          setActiveIndex((i) => stepIndex(items, i, -1))
+        } else if (e.key === "Home") {
+          e.preventDefault()
+          setActiveIndex(edgeIndex(items, 1))
+        } else if (e.key === "End") {
+          e.preventDefault()
+          setActiveIndex(edgeIndex(items, -1))
+        }
+      }}
     >
       <div className="lq-picker-listbox-inner">
-        {items.map((item) => (
+        {items.map((item, i) => (
           <div
             key={item.value}
             role="option"
+            data-option-index={i}
             aria-selected={item.value === selectedValue}
             aria-disabled={item.disabled || undefined}
             className={["lq-picker-option", item.disabled ? "lq-picker-option--disabled" : ""]
               .filter(Boolean)
               .join(" ")}
-            tabIndex={!isOpen || item.disabled ? -1 : 0}
+            tabIndex={isOpen && i === activeIndex && !item.disabled ? 0 : -1}
             onClick={() => handleSelect(item)}
             onKeyDown={(e: KeyboardEvent<HTMLDivElement>) => {
               if (e.key === "Enter" || e.key === " ") {
@@ -542,7 +582,6 @@ function PickerMenuImpl({
   return (
     <div
       ref={setRootRef}
-      data-testid="picker-root"
       data-variant="menu"
       data-state={isOpen ? "open" : "idle"}
       data-disabled={disabled || undefined}
@@ -661,11 +700,15 @@ function PickerSegmentedImpl({
     return Math.max(0, Math.min((items.length - 1) * w, clientX - rect.left - w / 2))
   }
 
-  // Seed the lens position once the controller exists; later moves are animated.
+  // Re-key on `selectedIndex`: seed immediately, then glide the indicator pill on
+  // every later change so a parent-driven value repositions it instead of freezing
+  // at the mount position (A2) — mirrors SegmentedControl and PickerWheelImpl, the
+  // already-correct reference. `seeded` only chooses immediate-vs-animated.
   useEffect(() => {
-    if (lens === null || seeded.current) return
+    // No selection (value removed from items) → leave the pill where it is (A8).
+    if (lens === null || selectedIndex < 0) return
+    lens.moveTo(selectedIndex * segWidth(), { immediate: !seeded.current })
     seeded.current = true
-    lens.moveTo(selectedIndex * segWidth(), { immediate: true })
   }, [lens, selectedIndex, segWidth])
 
   // Resolve the segment index under a pointer x (clamped to a valid segment).
@@ -718,7 +761,6 @@ function PickerSegmentedImpl({
       {...glassAttrs}
       ref={setRef}
       role="radiogroup"
-      data-testid="picker-root"
       data-variant="segmented"
       aria-label={ariaLabel}
       aria-labelledby={ariaLabelledby}
@@ -832,7 +874,9 @@ function PickerSegmentedImpl({
             disabled={disabled || item.disabled}
             aria-checked={i === selectedIndex}
             aria-disabled={item.disabled || undefined}
-            tabIndex={disabled || item.disabled || i !== selectedIndex ? -1 : 0}
+            tabIndex={
+              disabled || item.disabled || i !== (selectedIndex < 0 ? edgeIndex(items, 1) : selectedIndex) ? -1 : 0
+            }
             className="lq-segmented-control-input"
             onChange={() => {
               // Pointer gestures are handled by the pointer handlers (which set
@@ -961,7 +1005,8 @@ function PickerWheelImpl({
   // settled scroll, or a controlled value change). First pass jumps; later
   // passes glide.
   useEffect(() => {
-    centerTo(selectedIndex, seeded.current)
+    // No selection (value removed from items) → do not scroll to a -1 row (A8).
+    if (selectedIndex >= 0) centerTo(selectedIndex, seeded.current)
     seeded.current = true
   }, [selectedIndex, centerTo])
 
@@ -1007,13 +1052,12 @@ function PickerWheelImpl({
       <div
         ref={viewportRef}
         role="listbox"
-        data-testid="picker-root"
         data-variant="wheel"
         data-state="idle"
         aria-label={ariaLabel}
         aria-labelledby={ariaLabelledby}
         aria-disabled={disabled || undefined}
-        aria-activedescendant={disabled ? undefined : `${optionIdBase}-${selectedIndex}`}
+        aria-activedescendant={disabled || selectedIndex < 0 ? undefined : `${optionIdBase}-${selectedIndex}`}
         tabIndex={disabled ? -1 : 0}
         className="lq-picker-wheel-viewport"
         onScroll={handleScroll}

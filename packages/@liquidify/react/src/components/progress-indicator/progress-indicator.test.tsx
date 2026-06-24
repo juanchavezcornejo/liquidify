@@ -78,6 +78,18 @@ describe("ProgressIndicator — ARIA progressbar contract", () => {
     render(<ProgressIndicator aria-label="Loading" value={1} />)
     expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "100")
   })
+
+  it("treats a NaN value as indeterminate, never aria-valuenow='NaN' (A9)", () => {
+    render(<ProgressIndicator aria-label="Loading" value={Number.NaN} />)
+    const bar = screen.getByRole("progressbar")
+    expect(bar).not.toHaveAttribute("aria-valuenow")
+    expect(bar).toHaveAttribute("data-state", "indeterminate")
+  })
+
+  it("treats an Infinity value as indeterminate (A9)", () => {
+    render(<ProgressIndicator aria-label="Loading" value={Number.POSITIVE_INFINITY} />)
+    expect(screen.getByRole("progressbar")).not.toHaveAttribute("aria-valuenow")
+  })
 })
 
 // ---------------------------------------------------------------------------

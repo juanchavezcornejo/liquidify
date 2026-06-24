@@ -3,9 +3,9 @@
 Every glass component's ``<Name>Props`` sits on the shared props *hierarchy*
 declared in ``src/liquid-component-props.ts``:
 
-  - ``LiquidBaseProps`` — identity + composition + the RESTRICTED system-colour
-    ``tint`` (``className`` / ``ref`` / ``asChild`` / ``tint``). Carries no
-    ``material`` / ``perf`` / ``size``.
+  - ``LiquidBaseProps`` — identity + composition (``className`` / ``ref``).
+    ``asChild`` is an OPT-IN ``SlottableProps`` mixin (Button only), not part of
+    the base (A15). Carries no ``material`` / ``perf`` / ``size`` / ``tint``.
   - ``ControlProps`` — an interactive control (Toggle); extends
     ``LiquidBaseProps``. May NOT set ``material`` / ``perf``.
   - ``SizedControlProps`` — a control with a ``size`` axis (Button, Segmented);
