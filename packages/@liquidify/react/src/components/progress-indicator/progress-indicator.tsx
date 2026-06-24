@@ -154,7 +154,9 @@ export const ProgressIndicator = ({
   // Resolve the variant: explicit > auto-by-value
   const resolvedVariant = variant ?? (value !== undefined ? "linear" : "circular")
 
-  const isDeterminate = value !== undefined
+  // A non-finite value (NaN/±Infinity) degrades to the indeterminate spinner
+  // rather than rendering aria-valuenow="NaN" / a NaN fill width (A9).
+  const isDeterminate = value !== undefined && Number.isFinite(value)
   const clamped = isDeterminate ? clamp(value, 0, 1) : 0
   const ariaValueNow = isDeterminate ? Math.round(clamped * 100) : undefined
 

@@ -88,7 +88,9 @@ export interface StatusBarProps {
   readonly ref?: Ref<HTMLSpanElement>
 }
 
-const clamp = (n: number, lo: number, hi: number): number => Math.max(lo, Math.min(hi, n))
+// A non-finite value (NaN/±Infinity) clamps to the low bound rather than
+// poisoning the fill width — StatusBar is a shared primitive and self-defends (A9).
+const clamp = (n: number, lo: number, hi: number): number => (Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : lo)
 
 /**
  * StatusBar — the shared pill rail rendered by {@link ProgressIndicator} (linear)
@@ -127,7 +129,7 @@ export const StatusBar = ({
   useLayoutEffect(() => {
     const el = spanRef.current
     if (el === null) return
-    if (value !== undefined) {
+    if (value !== undefined && Number.isFinite(value)) {
       el.style.setProperty("--lq-sb-fill-w", `${Math.round(clamp(value, 0, 1) * 100)}%`)
     } else {
       el.style.removeProperty("--lq-sb-fill-w")
