@@ -104,13 +104,14 @@ recolours the accent it draws.
 
 | Engine  | Minimum |
 | ------- | ------- |
-| Safari  | 17      |
-| iOS     | 17      |
-| Chrome  | 120     |
-| Edge    | 120     |
-| Firefox | 120     |
+| Safari  | 17.5    |
+| iOS     | 17.5    |
+| Chrome  | 123     |
+| Edge    | 123     |
+| Firefox | 121     |
 
-Floor driven by `backdrop-filter`, container queries, and CSS nesting. Canonical
+Floor driven by `light-dark()`, `backdrop-filter`, container queries, and CSS
+nesting — `light-dark()` is the binding constraint (Chrome 123 / Safari 17.5). Canonical
 list in root `package.json#browserslist`. Chrome/Blink renders the full stack
 including the L1 backdrop warp; Safari and Firefox no-op `url()` filters inside
 `backdrop-filter`, so they deliver frost + static specular with no warp — an

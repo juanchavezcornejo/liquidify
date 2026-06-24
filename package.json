@@ -24,11 +24,11 @@
     "codegen:colors:check": "node scripts/codegen/system-color-classes.mjs --check"
   },
   "browserslist": [
-    "Safari >= 17",
-    "iOS >= 17",
-    "Chrome >= 120",
-    "Edge >= 120",
-    "Firefox >= 120"
+    "Safari >= 17.5",
+    "iOS >= 17.5",
+    "Chrome >= 123",
+    "Edge >= 123",
+    "Firefox >= 121"
   ],
   "devDependencies": {
     "@biomejs/biome": "2.4.15",
