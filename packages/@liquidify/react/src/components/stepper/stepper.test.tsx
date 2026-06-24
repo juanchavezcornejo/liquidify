@@ -24,6 +24,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { createRef } from "react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { runAxeUnit } from "../../test-utils/axe-unit"
 import { Stepper } from "./stepper"
 
 // ---------------------------------------------------------------------------
@@ -108,6 +109,11 @@ describe("Stepper — ARIA spinbutton contract", () => {
     expect(sb).not.toHaveAttribute("aria-valuenow")
     expect(sb).not.toHaveAttribute("aria-valuemin")
     expect(sb).not.toHaveAttribute("aria-valuemax")
+  })
+
+  it("has no blocking axe violations (unit, HIG-warn policy)", async () => {
+    const { container } = render(labelled({ min: 0, max: 10, defaultValue: 5 }))
+    expect(await runAxeUnit(container)).toEqual([])
   })
 })
 

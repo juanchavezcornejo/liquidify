@@ -20,6 +20,7 @@
 import { cleanup, render, screen } from "@testing-library/react"
 import { createRef } from "react"
 import { afterEach, describe, expect, it } from "vitest"
+import { runAxeUnit } from "../../test-utils/axe-unit"
 import { ProgressIndicator } from "./progress-indicator"
 
 afterEach(() => {
@@ -89,6 +90,11 @@ describe("ProgressIndicator — ARIA progressbar contract", () => {
   it("treats an Infinity value as indeterminate (A9)", () => {
     render(<ProgressIndicator aria-label="Loading" value={Number.POSITIVE_INFINITY} />)
     expect(screen.getByRole("progressbar")).not.toHaveAttribute("aria-valuenow")
+  })
+
+  it("has no blocking axe violations (unit, HIG-warn policy)", async () => {
+    const { container } = render(<ProgressIndicator aria-label="Loading" />)
+    expect(await runAxeUnit(container)).toEqual([])
   })
 })
 

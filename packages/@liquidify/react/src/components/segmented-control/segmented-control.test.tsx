@@ -31,6 +31,7 @@ import { cleanup, createEvent, fireEvent, render, screen } from "@testing-librar
 import userEvent from "@testing-library/user-event"
 import { createRef } from "react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { runAxeUnit } from "../../test-utils/axe-unit"
 import { SegmentedControl } from "./segmented-control"
 
 // The reactified surface is a compound component: segments are
@@ -154,6 +155,11 @@ describe("SegmentedControl — ARIA radiogroup contract", () => {
   it("defaults the selection to the first item when no value is given", () => {
     render(labelled())
     expect(screen.getByRole("radio", { name: "Day" })).toHaveAttribute("aria-checked", "true")
+  })
+
+  it("has no blocking axe violations (unit, HIG-warn policy)", async () => {
+    const { container } = render(labelled())
+    expect(await runAxeUnit(container)).toEqual([])
   })
 })
 

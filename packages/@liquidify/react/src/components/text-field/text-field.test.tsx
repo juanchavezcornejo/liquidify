@@ -25,6 +25,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { createRef } from "react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { runAxeUnit } from "../../test-utils/axe-unit"
 import { TextField } from "./text-field"
 
 beforeEach(() => {
@@ -119,6 +120,11 @@ describe("TextField — ARIA contract", () => {
   it("forwards aria-describedby for error-message association (A16)", () => {
     render(<TextField aria-label="Email" aria-describedby="err1" />)
     expect(screen.getByRole("textbox", { name: "Email" })).toHaveAttribute("aria-describedby", "err1")
+  })
+
+  it("has no blocking axe violations (unit, HIG-warn policy)", async () => {
+    const { container } = render(<TextField aria-label="Email" />)
+    expect(await runAxeUnit(container)).toEqual([])
   })
 })
 

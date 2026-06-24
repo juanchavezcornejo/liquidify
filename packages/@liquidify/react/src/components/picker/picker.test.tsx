@@ -29,6 +29,7 @@ import { cleanup, createEvent, fireEvent, render, screen, within } from "@testin
 import userEvent from "@testing-library/user-event"
 import { createRef } from "react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { runAxeUnit } from "../../test-utils/axe-unit"
 import { Picker, type PickerItem } from "./picker"
 
 // ---------------------------------------------------------------------------
@@ -158,6 +159,11 @@ describe("Picker menu — ARIA trigger contract", () => {
     fireEvent.keyDown(document, { key: "Escape" })
     expect(screen.queryByRole("listbox")).not.toBeInTheDocument()
     expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it("has no blocking axe violations (unit, HIG-warn policy)", async () => {
+    const { container } = render(<Picker aria-label={LABEL} items={ITEMS} />)
+    expect(await runAxeUnit(container)).toEqual([])
   })
 })
 

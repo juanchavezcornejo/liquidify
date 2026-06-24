@@ -29,6 +29,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { createRef } from "react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { runAxeUnit } from "../../test-utils/axe-unit"
 import { Button } from "./button"
 
 // ---------------------------------------------------------------------------
@@ -442,5 +443,17 @@ describe("Button — icon slots", () => {
   it("does not stamp data-icon-only when a label is present", () => {
     render(<Button leadingIcon={<svg />}>Has text</Button>)
     expect(screen.getByRole("button", { name: "Has text" })).not.toHaveAttribute("data-icon-only")
+  })
+})
+
+// ---------------------------------------------------------------------------
+// Accessibility — unit-tier axe assertion (LQ-70B / B11). The default labelled
+// render must carry no blocking axe violations under the HIG-warn policy
+// (ADR-0005 demotes color-contrast to a stderr warning).
+// ---------------------------------------------------------------------------
+describe("Button — accessibility (axe, unit)", () => {
+  it("has no blocking axe violations (unit, HIG-warn policy)", async () => {
+    const { container } = render(<Button>Continue</Button>)
+    expect(await runAxeUnit(container)).toEqual([])
   })
 })

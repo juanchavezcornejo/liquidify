@@ -29,6 +29,7 @@ import userEvent from "@testing-library/user-event"
 import { createRef } from "react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { Icon } from "../../icon"
+import { runAxeUnit } from "../../test-utils/axe-unit"
 import { Slider } from "./slider"
 
 // jsdom's PointerEvent constructor drops `clientX` from the init dict, so
@@ -139,6 +140,11 @@ describe("Slider — ARIA slider contract", () => {
   it("forwards an explicit aria-valuetext", () => {
     render(labelled({ "aria-valuetext": "40 percent" }))
     expect(screen.getByRole("slider", NAME)).toHaveAttribute("aria-valuetext", "40 percent")
+  })
+
+  it("has no blocking axe violations (unit, HIG-warn policy)", async () => {
+    const { container } = render(labelled())
+    expect(await runAxeUnit(container)).toEqual([])
   })
 })
 
