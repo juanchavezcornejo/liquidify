@@ -253,12 +253,34 @@
     --lq-color-label-secondary-light: var(--lq-color-label-secondary-ic-light);
     --lq-color-label-secondary-dark: var(--lq-color-label-secondary-ic-dark);
     --lq-color-accent: var(--lq-color-accent-ic);
-    /* system-blue is the one system-* palette colour a component consumes (the
-       tinted/plain Button label); remap it so that label strengthens to the
-       accessible blue under contrast. Other system-* colours get remapped here
-       when a component starts consuming them. */
+    /* Every system tint colour strengthens to its increased-contrast sibling, so
+       ANY control's tint deepens under contrast — the [data-tint] map reads
+       --lq-color-system-<hue>-default-*, so remapping default→ic here covers the
+       whole palette, not only Button's blue (T1). */
     --lq-color-system-blue-default-light: var(--lq-color-system-blue-ic-light);
     --lq-color-system-blue-default-dark: var(--lq-color-system-blue-ic-dark);
+    --lq-color-system-brown-default-light: var(--lq-color-system-brown-ic-light);
+    --lq-color-system-brown-default-dark: var(--lq-color-system-brown-ic-dark);
+    --lq-color-system-cyan-default-light: var(--lq-color-system-cyan-ic-light);
+    --lq-color-system-cyan-default-dark: var(--lq-color-system-cyan-ic-dark);
+    --lq-color-system-green-default-light: var(--lq-color-system-green-ic-light);
+    --lq-color-system-green-default-dark: var(--lq-color-system-green-ic-dark);
+    --lq-color-system-indigo-default-light: var(--lq-color-system-indigo-ic-light);
+    --lq-color-system-indigo-default-dark: var(--lq-color-system-indigo-ic-dark);
+    --lq-color-system-mint-default-light: var(--lq-color-system-mint-ic-light);
+    --lq-color-system-mint-default-dark: var(--lq-color-system-mint-ic-dark);
+    --lq-color-system-orange-default-light: var(--lq-color-system-orange-ic-light);
+    --lq-color-system-orange-default-dark: var(--lq-color-system-orange-ic-dark);
+    --lq-color-system-pink-default-light: var(--lq-color-system-pink-ic-light);
+    --lq-color-system-pink-default-dark: var(--lq-color-system-pink-ic-dark);
+    --lq-color-system-purple-default-light: var(--lq-color-system-purple-ic-light);
+    --lq-color-system-purple-default-dark: var(--lq-color-system-purple-ic-dark);
+    --lq-color-system-red-default-light: var(--lq-color-system-red-ic-light);
+    --lq-color-system-red-default-dark: var(--lq-color-system-red-ic-dark);
+    --lq-color-system-teal-default-light: var(--lq-color-system-teal-ic-light);
+    --lq-color-system-teal-default-dark: var(--lq-color-system-teal-ic-dark);
+    --lq-color-system-yellow-default-light: var(--lq-color-system-yellow-ic-light);
+    --lq-color-system-yellow-default-dark: var(--lq-color-system-yellow-ic-dark);
     --lq-color-separator: var(--lq-color-separator-ic);
     --lq-color-contrast-floor: var(--lq-color-contrast-floor-ic);
     --lq-color-action-primary: var(--lq-color-action-primary-ic);
@@ -288,9 +310,32 @@
   --lq-color-label-secondary-light: var(--lq-color-label-secondary-ic-light);
   --lq-color-label-secondary-dark: var(--lq-color-label-secondary-ic-dark);
   --lq-color-accent: var(--lq-color-accent-ic);
-  /* system-blue: the tinted/plain Button label consumes it — strengthen it too. */
+  /* Every system tint colour strengthens to its increased-contrast sibling so
+     any control's tint deepens under contrast, not only Button's blue (T1). */
   --lq-color-system-blue-default-light: var(--lq-color-system-blue-ic-light);
   --lq-color-system-blue-default-dark: var(--lq-color-system-blue-ic-dark);
+  --lq-color-system-brown-default-light: var(--lq-color-system-brown-ic-light);
+  --lq-color-system-brown-default-dark: var(--lq-color-system-brown-ic-dark);
+  --lq-color-system-cyan-default-light: var(--lq-color-system-cyan-ic-light);
+  --lq-color-system-cyan-default-dark: var(--lq-color-system-cyan-ic-dark);
+  --lq-color-system-green-default-light: var(--lq-color-system-green-ic-light);
+  --lq-color-system-green-default-dark: var(--lq-color-system-green-ic-dark);
+  --lq-color-system-indigo-default-light: var(--lq-color-system-indigo-ic-light);
+  --lq-color-system-indigo-default-dark: var(--lq-color-system-indigo-ic-dark);
+  --lq-color-system-mint-default-light: var(--lq-color-system-mint-ic-light);
+  --lq-color-system-mint-default-dark: var(--lq-color-system-mint-ic-dark);
+  --lq-color-system-orange-default-light: var(--lq-color-system-orange-ic-light);
+  --lq-color-system-orange-default-dark: var(--lq-color-system-orange-ic-dark);
+  --lq-color-system-pink-default-light: var(--lq-color-system-pink-ic-light);
+  --lq-color-system-pink-default-dark: var(--lq-color-system-pink-ic-dark);
+  --lq-color-system-purple-default-light: var(--lq-color-system-purple-ic-light);
+  --lq-color-system-purple-default-dark: var(--lq-color-system-purple-ic-dark);
+  --lq-color-system-red-default-light: var(--lq-color-system-red-ic-light);
+  --lq-color-system-red-default-dark: var(--lq-color-system-red-ic-dark);
+  --lq-color-system-teal-default-light: var(--lq-color-system-teal-ic-light);
+  --lq-color-system-teal-default-dark: var(--lq-color-system-teal-ic-dark);
+  --lq-color-system-yellow-default-light: var(--lq-color-system-yellow-ic-light);
+  --lq-color-system-yellow-default-dark: var(--lq-color-system-yellow-ic-dark);
   --lq-color-separator: var(--lq-color-separator-ic);
   --lq-color-contrast-floor: var(--lq-color-contrast-floor-ic);
   --lq-color-action-primary: var(--lq-color-action-primary-ic);

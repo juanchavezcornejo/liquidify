@@ -70,6 +70,20 @@ def test_bare_reference_without_definition_still_flagged(fake_tokens: Path):
     assert "--lq-slider-ghost-x" in reports[0].message
 
 
+def test_system_colour_palette_resolves(fake_tokens: Path):
+    # The --lq-color-system-<hue>-{default,ic}-* palette lives in the generated
+    # system-color-classes.css (not tokens.json); the checker loads it so the
+    # increased-contrast remap's refs resolve (T1).
+    (fake_tokens.parent / "system-color-classes.css").write_text(
+        ":root {\n"
+        "  --lq-color-system-blue-ic-light: #1E6EF4;\n"
+        "  --lq-color-system-blue-ic-dark: #5CB8FF;\n"
+        "}\n"
+    )
+    content = ".x { color: var(--lq-color-system-blue-ic-light); }\n"
+    assert _run_on(content, fake_tokens) == []
+
+
 def test_reference_inside_block_comment_is_not_flagged(fake_tokens: Path):
     # A /* … */ note mentioning a (now-removed) token is prose, not a live
     # reference — it must not flag as unresolved (parity with no_raw_css_units).
