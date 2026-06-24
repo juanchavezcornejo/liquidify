@@ -51,6 +51,7 @@ import {
   useState,
 } from "react"
 import type { LiquidTintValue, TintableControlProps } from "../../liquid-component-props"
+import { clampFinite, coerceFinite } from "../../shared/finite"
 import { StatusBar } from "../../shared/status-bar"
 import "../../styles.css"
 import { Thumb } from "../../shared/thumb"
@@ -195,8 +196,6 @@ const PAGE_STEP_FRACTION = 0.1
  */
 const KEY_GLIDE_IDLE_MS = 140
 
-const clamp = (n: number, lo: number, hi: number): number => (Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : lo)
-
 /**
  * Slider — the glass value selector of `\@liquidify/react`.
  *
@@ -246,8 +245,8 @@ export const Slider = ({
   // bounds (min > max) would poison clamp/quantise into aria-valuenow="NaN". Coerce
   // to finite, swap inverted bounds, and treat a non-positive/non-finite step as
   // continuous (A9). Valid inputs are unchanged: loBound===min, hiBound===max.
-  const rawMin = Number.isFinite(min) ? min : 0
-  const rawMax = Number.isFinite(max) ? max : 1
+  const rawMin = coerceFinite(min, 0)
+  const rawMax = coerceFinite(max, 1)
   const loBound = Math.min(rawMin, rawMax)
   const hiBound = Math.max(rawMin, rawMax)
   const safeStep = Number.isFinite(step) && step > 0 ? step : 0
@@ -259,10 +258,10 @@ export const Slider = ({
   // (pointer, keyboard, controlled clamp).
   const quantise = useCallback(
     (raw: number): number => {
-      const bounded = clamp(raw, loBound, hiBound)
+      const bounded = clampFinite(raw, loBound, hiBound)
       if (safeStep <= 0) return bounded
       const snapped = loBound + Math.round((bounded - loBound) / safeStep) * safeStep
-      return clamp(snapped, loBound, hiBound)
+      return clampFinite(snapped, loBound, hiBound)
     },
     [loBound, hiBound, safeStep],
   )
@@ -391,7 +390,7 @@ export const Slider = ({
     const rect = trackRef.current?.getBoundingClientRect()
     /* v8 ignore next -- the rect is mocked non-zero under test and resolves post-mount in browsers; the undefined/zero-width guard is unreachable in both */
     if (rect === undefined || rect.width === 0) return current
-    return loBound + clamp((clientX - rect.left) / rect.width, 0, 1) * (hiBound - loBound)
+    return loBound + clampFinite((clientX - rect.left) / rect.width, 0, 1) * (hiBound - loBound)
   }
 
   // Resolve the next value for a keyboard key, or null for an unhandled key.

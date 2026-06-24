@@ -35,6 +35,7 @@
  */
 import type { AriaAttributes, ReactElement, ReactNode } from "react"
 import type { LiquidTintValue, SizedControlProps } from "../../liquid-component-props"
+import { clampFinite } from "../../shared/finite"
 import { StatusBar } from "../../shared/status-bar"
 import type { Size } from "../../sizing"
 import "../../styles.css"
@@ -115,8 +116,6 @@ export interface ProgressIndicatorProps
   readonly tint?: LiquidTintValue
 }
 
-const clamp = (n: number, lo: number, hi: number): number => Math.max(lo, Math.min(hi, n))
-
 /**
  * ProgressIndicator — the glass-free status display of `\@liquidify/react`.
  *
@@ -157,7 +156,7 @@ export const ProgressIndicator = ({
   // A non-finite value (NaN/±Infinity) degrades to the indeterminate spinner
   // rather than rendering aria-valuenow="NaN" / a NaN fill width (A9).
   const isDeterminate = value !== undefined && Number.isFinite(value)
-  const clamped = isDeterminate ? clamp(value, 0, 1) : 0
+  const clamped = isDeterminate ? clampFinite(value, 0, 1) : 0
   const ariaValueNow = isDeterminate ? Math.round(clamped * 100) : undefined
 
   const setRef = (node: HTMLDivElement | null): void => {

@@ -31,6 +31,7 @@
 import { GlassPrimitive } from "@liquidify/glass"
 import { type AriaAttributes, type KeyboardEvent, type ReactElement, type ReactNode, useState } from "react"
 import type { ControlProps } from "../../liquid-component-props"
+import { clampFinite, coerceFinite } from "../../shared/finite"
 import "../../styles.css"
 
 export type { ControlProps } from "../../liquid-component-props"
@@ -139,8 +140,6 @@ export interface StepperProps
   readonly disabled?: boolean
 }
 
-const clamp = (n: number, lo: number, hi: number): number => Math.max(lo, Math.min(hi, n))
-
 /**
  * Stepper — the glass discrete-step control of `\@liquidify/react`.
  *
@@ -187,23 +186,21 @@ export const Stepper = ({
   // (±Infinity sentinel for math); swap inverted finite bounds; reject a NaN/0/
   // non-finite step (preserve the documented default of 1) so a non-finite value
   // never reaches aria-valuenow and PageUp's step×10 cannot blow up (A9).
-  const finite = (n: number | undefined, fallback: number): number =>
-    typeof n === "number" && Number.isFinite(n) ? n : fallback
   const safeStep = Number.isFinite(step) && step !== 0 ? step : 1
-  const loRaw = Number.isFinite(min) ? (min as number) : -Infinity
-  const hiRaw = Number.isFinite(max) ? (max as number) : Infinity
+  const loRaw = coerceFinite(min, -Infinity)
+  const hiRaw = coerceFinite(max, Infinity)
   const lo = Math.min(loRaw, hiRaw)
   const hi = Math.max(loRaw, hiRaw)
 
   // Uncontrolled seed — coerced finite, then clamped to [lo, hi]
-  const seed = clamp(defaultValue !== undefined ? finite(defaultValue, 0) : finite(min, 0), lo, hi)
+  const seed = clampFinite(defaultValue !== undefined ? coerceFinite(defaultValue, 0) : coerceFinite(min, 0), lo, hi)
 
   const isControlled = value !== undefined
   const [internalValue, setInternalValue] = useState(seed)
 
   // The resolved current value, coerced finite then clamped (never NaN/±Infinity)
-  const resolved = isControlled ? finite(value, lo === -Infinity ? 0 : lo) : internalValue
-  const current = isCallback ? seed : clamp(resolved, lo, hi)
+  const resolved = isControlled ? coerceFinite(value, lo === -Infinity ? 0 : lo) : internalValue
+  const current = isCallback ? seed : clampFinite(resolved, lo, hi)
 
   const atMin = !isCallback && current <= lo && lo !== -Infinity
   const atMax = !isCallback && current >= hi && hi !== Infinity
@@ -225,7 +222,7 @@ export const Stepper = ({
   const valueOutOfBounds = isControlled && value !== undefined && value !== current
 
   const commit = (next: number): void => {
-    const clamped = clamp(next, lo, hi)
+    const clamped = clampFinite(next, lo, hi)
     // No-op only when the value is genuinely unchanged AND in range.
     if (clamped === current && !valueOutOfBounds) return
     if (!isControlled) setInternalValue(clamped)
@@ -279,7 +276,7 @@ export const Stepper = ({
     e.preventDefault()
     // Only fire on a real change — except a controlled out-of-bounds value, which
     // emits the clamped value once so the parent can reconcile (A8).
-    const clamped = clamp(next, lo, hi)
+    const clamped = clampFinite(next, lo, hi)
     if (clamped === current && !valueOutOfBounds) return
     if (!isControlled) setInternalValue(clamped)
     onChange?.(clamped)
