@@ -2536,16 +2536,32 @@
 }
 
 .lq-text-field[data-multiline][data-sizing="relative"] .lq-text-field-input {
-  field-sizing: content;
   min-height: calc(var(--lq-font-size-body) * var(--lq-line-height-body) * var(--lq-text-field-rows-min, 2));
   max-height: calc(var(--lq-font-size-body) * var(--lq-line-height-body) * var(--lq-text-field-rows-max, 4));
+  /* Sub-floor fallback: rows-min..rows-max box, scroll the overflow (A4). */
   overflow-y: auto;
 }
 
 .lq-text-field[data-multiline][data-sizing="content"] .lq-text-field-input {
-  field-sizing: content;
   min-height: calc(var(--lq-font-size-body) * var(--lq-line-height-body) * var(--lq-text-field-rows-min, 2));
-  overflow-y: hidden;
+  /* Sub-floor fallback: fixed rows-min box, scroll the rest so over-long content
+     is never clipped-and-unreachable; @supports below restores auto-grow (A4). */
+  overflow-y: auto;
+}
+
+/* A4 — field-sizing: content (auto-grow) only baselines at Chrome 123 / Safari
+   18.4 and has no down-level polyfill, so guard it: only where it works do the
+   relative/content textareas grow with their content (content hides its own
+   scrollbar). Below the floor the base rules above keep overflow-y: auto. */
+@supports (field-sizing: content) {
+  .lq-text-field[data-multiline][data-sizing="relative"] .lq-text-field-input {
+    field-sizing: content;
+  }
+
+  .lq-text-field[data-multiline][data-sizing="content"] .lq-text-field-input {
+    field-sizing: content;
+    overflow-y: hidden;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
