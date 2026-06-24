@@ -4,6 +4,7 @@
   "type": "module",
   "license": "SEE LICENSE IN LICENSE",
   "author": "Juan Chavez",
+  "engines": { "node": ">=22" },
   "description": "CSS/SVG Liquid Glass engine for @liquidify/react \u2014 SVG refraction, backdrop blur, gradient specular; no capture, no GPU pass (ADR-0011)",
   "exports": {
     ".": {
@@ -22,8 +23,8 @@
     "test": "vitest run"
   },
   "peerDependencies": {
-    "react": "^19.1.0",
-    "react-dom": "^19.1.0"
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
   },
   "dependencies": {
     "@liquidify/motion": "workspace:*"

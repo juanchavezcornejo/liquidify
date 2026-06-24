@@ -4,6 +4,7 @@
   "type": "module",
   "license": "SEE LICENSE IN LICENSE",
   "author": "Juan Chavez",
+  "engines": { "node": ">=22" },
   "description": "Design tokens for @liquidify/react \u2014 Style Dictionary single source of truth, rem-primary unit policy (ADR-0003)",
   "exports": {
     ".": {

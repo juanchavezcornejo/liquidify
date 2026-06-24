@@ -10,7 +10,7 @@
 // Run from a package dir (cwd = packages/@liquidify/<pkg>) for client packages
 // only (react, glass). esbuild chunk files are skipped: the entry re-export
 // carries the boundary at the import site.
-import { readFileSync, readdirSync, statSync, writeFileSync } from "node:fs"
+import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs"
 import { basename, join } from "node:path"
 
 const dist = join(process.cwd(), "dist")
