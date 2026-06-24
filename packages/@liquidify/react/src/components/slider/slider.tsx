@@ -50,12 +50,12 @@ import {
   useRef,
   useState,
 } from "react"
-import type { LiquidColor, TintableControlProps } from "../../liquid-component-props"
+import type { LiquidTintValue, TintableControlProps } from "../../liquid-component-props"
 import { StatusBar } from "../../shared/status-bar"
 import "../../styles.css"
 import { Thumb } from "../../shared/thumb"
 
-export type { LiquidColor, TintableControlProps } from "../../liquid-component-props"
+export type { LiquidColor, LiquidTintValue, TintableControlProps } from "../../liquid-component-props"
 
 /**
  * The init-form family of the Slider, the SwiftUI `Slider` initialisers mapped
@@ -180,7 +180,7 @@ export interface SliderProps
    *
    * @defaultValue `"blue"`
    */
-  readonly tint?: LiquidColor
+  readonly tint?: LiquidTintValue
 }
 
 /** Continuous (step=0) keyboard increment as a fraction of the range (1%). */

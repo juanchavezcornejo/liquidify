@@ -34,6 +34,7 @@ describe("@liquidify/react barrel", () => {
     expect(Object.keys(api).sort()).toEqual([
       "Button",
       "Icon",
+      "LIQUID_ACCENT",
       "LIQUID_COLORS",
       "LIQUID_TINTS",
       "Picker",

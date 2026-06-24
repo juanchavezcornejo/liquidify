@@ -42,13 +42,13 @@ import {
   useRef,
   useState,
 } from "react"
-import type { LiquidColor, TintableControlProps } from "../../liquid-component-props"
+import type { LiquidTintValue, TintableControlProps } from "../../liquid-component-props"
 import "../../styles.css"
 import { PressableContent } from "../../shared/pressable-surface"
 import { Thumb } from "../../shared/thumb"
 import { Track } from "../../shared/track"
 
-export type { LiquidColor, TintableControlProps } from "../../liquid-component-props"
+export type { LiquidColor, LiquidTintValue, TintableControlProps } from "../../liquid-component-props"
 
 /**
  * Props for the {@link Toggle} component.
@@ -122,7 +122,7 @@ export interface ToggleProps extends TintableControlProps, Pick<AriaAttributes, 
    *
    * @defaultValue `"green"`
    */
-  readonly tint?: LiquidColor
+  readonly tint?: LiquidTintValue
 
   /**
    * Visual style of the toggle. `"switch"` (default) renders the sliding-thumb

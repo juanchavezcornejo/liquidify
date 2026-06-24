@@ -192,6 +192,13 @@ describe("Slider — tint", () => {
       expect(screen.getByRole("slider", NAME)).toHaveAttribute("data-tint", tint)
     })
   }
+
+  it('accepts tint="accent" — the app-configurable system accent (T2)', () => {
+    // Compiles only because LiquidTintValue re-admits "accent"; the [data-tint=
+    // "accent"] rule resolves --lq-tint-current to the changeable --lq-color-accent.
+    render(labelled({ tint: "accent" }))
+    expect(screen.getByRole("slider", NAME)).toHaveAttribute("data-tint", "accent")
+  })
 })
 
 // ---------------------------------------------------------------------------

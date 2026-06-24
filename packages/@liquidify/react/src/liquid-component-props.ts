@@ -98,6 +98,22 @@ export const LIQUID_COLORS = [
  */
 export type LiquidColor = (typeof LIQUID_COLORS)[number]
 
+/** The sentinel selecting the app-configurable system accent (not a fixed hue). */
+export const LIQUID_ACCENT = "accent" as const
+
+/**
+ * A control's `tint`: one of the thirteen fixed {@link LIQUID_COLORS} system
+ * hues, **or** `"accent"` — the app-configurable *system accent*.
+ *
+ * `"accent"` is deliberately not a colour: it resolves to the `--lq-color-accent`
+ * token, which an app can override (e.g. via `LiquidTokenProvider`, or any
+ * cascade-scoped `--lq-color-accent`) to rebrand every accent-tinted control at
+ * once — the web analogue of SwiftUI's `.accentColor` / `.tint(.accentColor)`.
+ * The fixed hues stay constant; only `"accent"` follows the app's brand colour.
+ * Resolves via `data-tint` selectors in CSS (ADR-0003 — no raw colour in source).
+ */
+export type LiquidTintValue = LiquidColor | typeof LIQUID_ACCENT
+
 /**
  * The identity + composition base shared by **every** `@liquidify/react`
  * component, control or presentational surface alike.
@@ -181,7 +197,7 @@ export interface TintableControlProps extends ControlProps {
    * tinted fill, selection) without changing its variant. Resolved via
    * `data-tint` attribute selectors in CSS (tokens-only, ADR-0003).
    */
-  readonly tint?: LiquidColor
+  readonly tint?: LiquidTintValue
 }
 
 /**
@@ -241,5 +257,5 @@ export interface PresentationalProps extends LiquidBaseProps {
    * tinted directly; `tint` rides here, not on {@link LiquidBaseProps}, so the
    * axis stays opt-in. Resolved via `data-tint` selectors in CSS (ADR-0003).
    */
-  readonly tint?: LiquidColor
+  readonly tint?: LiquidTintValue
 }

@@ -1403,10 +1403,15 @@
    Each tint maps to its system-<tint>-default light/dark pair, every channel
    falling back to --lq-color-accent if the swatch token is absent.
 
-   `gray` and `accent` are deliberately NOT mapped here: a control reads
-   `var(--lq-tint-current, <its own default>)`, so those two resolve to whatever
-   fallback each control chooses (e.g. Slider gray → --lq-color-accent). This is
-   an attribute-only selector (no class), which css_namespaced exempts. */
+   `accent` maps to the app-configurable --lq-color-accent, so tint="accent"
+   follows the app's brand colour (overridable via LiquidTokenProvider or any
+   cascade-scoped --lq-color-accent) rather than a fixed hue. `gray` is
+   deliberately NOT mapped: it reads `var(--lq-tint-current, <its own default>)`
+   and resolves to whatever fallback each control chooses (e.g. Slider gray →
+   --lq-color-accent). Attribute-only selectors (no class), css_namespaced-exempt. */
+[data-tint="accent"] {
+  --lq-tint-current: var(--lq-color-accent);
+}
 [data-tint="blue"] {
   --lq-tint-current: light-dark(
     var(--lq-color-system-blue-default-light, var(--lq-color-accent)),

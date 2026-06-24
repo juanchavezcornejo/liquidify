@@ -95,10 +95,13 @@ docs:
 | `material`  | Glass clarity forwarded to the engine.                           |
 | `perf`      | Glass perf budget (`low`/`high`) forwarded to the engine.        |
 
-`tint` is the system-accent colour axis (`red · blue · green · …`, the
-restricted 13-colour `LIQUID_COLORS` palette) and is **orthogonal to a
-component's `variant`**: any variant can carry any accent. `variant` chooses the
-surface treatment; `tint` recolours the accent it draws.
+`tint` is the system-accent colour axis (`LiquidTintValue`: the restricted
+13-colour `LIQUID_COLORS` palette — `red · blue · green · …` — plus `"accent"`)
+and is **orthogonal to a component's `variant`**: any variant can carry any
+accent. `variant` chooses the surface treatment; `tint` recolours the accent it
+draws. `tint="accent"` follows the app-configurable system accent
+(`--lq-color-accent`) — override that token (e.g. via `LiquidTokenProvider`) to
+rebrand every accent-tinted control at once; the named hues stay fixed.
 
 ## Browser support
 

@@ -36,10 +36,10 @@ import {
   useRef,
   useState,
 } from "react"
-import type { LiquidColor, TintableControlProps } from "../../liquid-component-props"
+import type { LiquidTintValue, TintableControlProps } from "../../liquid-component-props"
 import "../../styles.css"
 
-export type { LiquidColor, TintableControlProps } from "../../liquid-component-props"
+export type { LiquidColor, LiquidTintValue, TintableControlProps } from "../../liquid-component-props"
 
 /**
  * The visual style family of the TextField — maps to the SwiftUI
@@ -218,7 +218,7 @@ export interface TextFieldProps
    *
    * @defaultValue `"blue"` (iOS system blue caret / selection)
    */
-  readonly tint?: LiquidColor
+  readonly tint?: LiquidTintValue
 }
 
 /**

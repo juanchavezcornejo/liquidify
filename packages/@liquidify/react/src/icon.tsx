@@ -29,7 +29,7 @@
  * ```
  */
 import type { ReactElement, ReactNode, Ref } from "react"
-import type { LiquidColor } from "./liquid-component-props"
+import type { LiquidTintValue } from "./liquid-component-props"
 import "./styles.css"
 
 /**
@@ -285,7 +285,7 @@ export interface IconProps {
    * System-accent of the glyph — the SwiftUI `.tint(_:)` analogue, drawn from
    * the restricted {@link LiquidColor} palette and resolved via `data-tint`.
    */
-  readonly tint?: LiquidColor
+  readonly tint?: LiquidTintValue
 
   /**
    * Accessible name for a meaningful (non-decorative) icon. When set, the icon
