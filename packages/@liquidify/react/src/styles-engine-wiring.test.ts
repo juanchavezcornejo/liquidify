@@ -22,4 +22,19 @@ describe("styles.css engine wiring (A3)", () => {
   it("imports the generated material tokens so --lq-glass-material-* are defined", () => {
     expect(css).toMatch(/@import\s+["']@liquidify\/glass\/material-tokens\.css["'];/)
   })
+
+  it("imports the base design tokens so every --lq-color-* resolves (F1)", () => {
+    expect(css).toMatch(/@import\s+["']@liquidify\/tokens\/variables\.css["'];/)
+  })
+
+  it("imports the system-colour palette so the tint swatches resolve (F1)", () => {
+    expect(css).toMatch(/@import\s+["']@liquidify\/tokens\/system-color-classes\.css["'];/)
+  })
+
+  it("orders base tokens before the engine + component rules that consume them (F1)", () => {
+    const variablesAt = css.indexOf("@liquidify/tokens/variables.css")
+    const glassAt = css.indexOf("@liquidify/glass/glass.css")
+    expect(variablesAt).toBeGreaterThan(-1)
+    expect(variablesAt).toBeLessThan(glassAt)
+  })
 })

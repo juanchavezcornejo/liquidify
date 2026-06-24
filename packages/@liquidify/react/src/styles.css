@@ -13,12 +13,19 @@
  * cascade resolves predictably (Biome noDescendingSpecificity).
  */
 
-/* A3 — pull the glass engine stylesheet AND the generated material tokens into
-   the shipped graph so every component that side-effect-imports these styles
-   ships with --lq-glass-* defined (the engine CSS was orphaned — only the
-   Storybook playground imported a private copy). Material tokens first so the
-   custom properties exist before glass.css consumes them; both must precede
-   every rule (CSS @import ordering). */
+/* F1 — pull the base DESIGN tokens into the shipped graph first: variables.css
+   defines every --lq-color-* / --lq-space-* / … base token, and
+   system-color-classes.css the --lq-color-system-<hue>-{default,ic}-{light,dark}
+   tint palette. Both were orphaned (only the Storybook playground imported a
+   private copy), so the published package rendered every --lq-color-* undefined.
+   These must precede the engine + component rules that consume them.
+
+   A3 — then the glass engine stylesheet AND the generated material tokens, so
+   every component that side-effect-imports these styles ships with --lq-glass-*
+   defined. Material tokens before glass.css (it consumes them); all @imports
+   precede every rule (CSS @import ordering). */
+@import "@liquidify/tokens/variables.css";
+@import "@liquidify/tokens/system-color-classes.css";
 @import "@liquidify/glass/material-tokens.css";
 @import "@liquidify/glass/glass.css";
 
