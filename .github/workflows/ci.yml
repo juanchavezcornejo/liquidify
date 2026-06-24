@@ -51,7 +51,10 @@ jobs:
           retention-days: 1
 
   # pre-commit stage: biome format/lint, secrets, lockfile drift, component
-  # files, LOC limits, no-raster, css units, tsdoc, structural rules.
+  # files, LOC limits, no-raster, css units, tsdoc, structural rules. check.py
+  # auto-discovers every checker, so the LQ-70B B-gates run here with no extra
+  # wiring: model_routing (B20), themed_style (B16), rtl_pointer_math (B10),
+  # component_loc (B19).
   structural:
     name: structural gates (pre-commit stage)
     runs-on: ubuntu-latest
@@ -126,7 +129,13 @@ jobs:
 
   # pre-push stage: typecheck, unit tests, coverage floor, visual regression.
   # These run the whole suite (not file-scoped), so no staged-delta setup is
-  # needed.
+  # needed. Auto-discovered LQ-70B B-gates also run here (tree-wide invariants,
+  # they ignore --paths): lens_output_asserted (B1), spec_impl_drift (B2),
+  # component_index_parity (B3), publishable_artifact (B4), browser_floor (B6),
+  # mutation_config (B7), regression_corpus (B8), state_baselines (B9),
+  # supply_chain_governance (B13), token_platform_parity (B15 — reads the
+  # downloaded tokens build/web artifact), use_client_full_tree (B18). The
+  # dynamic B4 pack + B13 audit run as their own jobs below.
   verify:
     name: verification gates (pre-push stage)
     runs-on: ubuntu-latest
