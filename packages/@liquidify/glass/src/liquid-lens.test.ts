@@ -81,6 +81,29 @@ describe("createLiquidLens", () => {
     lens.stop()
   })
 
+  it("never publishes --lq-lens-progress above 1 during the overshoot lobe (A10)", () => {
+    const { scheduler, tick } = fakeScheduler()
+    const el = makeEl()
+    // Deliberately underdamped progress so it overshoots past 1 — the clamp must
+    // keep the published channel (and thus the coat opacity `1 - progress`) in
+    // [0, 1], with no transparent flash.
+    const lens = createLiquidLens({
+      el,
+      shape: "circle",
+      scheduler,
+      signals: NONE,
+      progressParams: { stiffness: 900, damping: 10, mass: 1 },
+    })
+    lens.grab()
+    let maxProgress = 0
+    for (let i = 0; i < 60; i++) {
+      tick(0.016)
+      maxProgress = Math.max(maxProgress, progressOf(el))
+    }
+    expect(maxProgress).toBeLessThanOrEqual(1)
+    lens.stop()
+  })
+
   it("release() returns the progress to 0 and leaves the frame loop", () => {
     const { scheduler, tick, pending } = fakeScheduler()
     const el = makeEl()

@@ -22,6 +22,10 @@ export interface Scheduler {
   subscribe(cb: FrameCallback): () => void
 }
 
+/** Cap dt so a long frame gap (tab backgrounded, GC pause) cannot diverge a
+ *  stiff spring — every subscriber benefits from one chokepoint (A10). */
+const MAX_FRAME_S = 1 / 30
+
 export function createScheduler(deps: SchedulerDeps = {}): Scheduler {
   const raf = deps.raf ?? ((cb) => requestAnimationFrame(cb))
   const caf = deps.caf ?? ((id) => cancelAnimationFrame(id))
@@ -31,7 +35,7 @@ export function createScheduler(deps: SchedulerDeps = {}): Scheduler {
   let lastTs: number | null = null
 
   const loop = (ts: number): void => {
-    const dt = lastTs === null ? 0 : (ts - lastTs) / 1000
+    const dt = lastTs === null ? 0 : Math.min((ts - lastTs) / 1000, MAX_FRAME_S)
     lastTs = ts
     // Snapshot so an unsubscribe during dispatch doesn't skip a sibling.
     for (const cb of [...subscribers]) cb(dt)

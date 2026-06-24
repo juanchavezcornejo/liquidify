@@ -50,6 +50,16 @@ describe("stepSpring", () => {
     expect(stepSpring(start, 1, 0, CRIT)).toEqual(start)
   })
 
+  it("clamps a long frame gap so a stiff spring stays finite and bounded (A10)", () => {
+    const stiff: SpringParams = { stiffness: 900, damping: 60, mass: 1 }
+    // A 0.5s gap (tab backgrounded) would diverge a stiffness-900 spring without
+    // the dt clamp; clamped to 1/30s it advances one stable step toward 1.
+    const s = stepSpring({ value: 0, velocity: 0 }, 1, 0.5, stiff)
+    expect(Number.isFinite(s.value)).toBe(true)
+    expect(Number.isFinite(s.velocity)).toBe(true)
+    expect(Math.abs(s.value)).toBeLessThan(2)
+  })
+
   it("defaults mass to 1 when omitted", () => {
     // Covers the `params.mass ?? 1` fallback: a params object with no mass
     // must behave identically to mass: 1.

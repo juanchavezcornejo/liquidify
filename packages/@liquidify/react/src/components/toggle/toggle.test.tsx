@@ -385,6 +385,22 @@ describe("Toggle — flood/slide/contract motion", () => {
       vi.useRealTimers()
     }
   })
+
+  it("clears the flip-slide timer on unmount — no work after teardown (A10)", () => {
+    vi.useFakeTimers()
+    const clearSpy = vi.spyOn(window, "clearTimeout")
+    try {
+      const { unmount } = render(labelled())
+      fireEvent.click(screen.getByRole("switch", NAME), { detail: 0 }) // arms the flip-slide timer
+      clearSpy.mockClear()
+      unmount()
+      expect(clearSpy).toHaveBeenCalled() // the cleanup effect cleared the pending timer
+      expect(() => vi.advanceTimersByTime(300)).not.toThrow()
+    } finally {
+      clearSpy.mockRestore()
+      vi.useRealTimers()
+    }
+  })
 })
 
 // ---------------------------------------------------------------------------

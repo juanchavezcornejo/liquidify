@@ -196,6 +196,9 @@ export const Toggle = ({
   // Guards against a double-flip: a pointer gesture sets this so the trailing
   // synthesised click is swallowed (A8).
   const pointerHandled = useRef(false)
+  // The flip-slide timer id — cleared on a new flip (no overlapping slides) and on
+  // unmount (no work after teardown) (A10).
+  const flipTimer = useRef(0)
   // A drag spans multiple events; refs (not state) so updates do not re-render
   // mid-gesture. `moved` distinguishes a tap (flip) from a drag (settle to the
   // crossed side); `fraction` carries the live thumb centre.
@@ -263,11 +266,16 @@ export const Toggle = ({
   const flip = (next: boolean): void => {
     commit(next)
     lens?.grab()
-    window.setTimeout(() => {
+    window.clearTimeout(flipTimer.current)
+    flipTimer.current = window.setTimeout(() => {
       lens?.moveTo(thumbCenterPx(next ? CENTER_ON : CENTER_OFF))
       lens?.release()
     }, FLIP_SLIDE_DELAY_MS)
   }
+
+  // Clear the pending flip-slide timer on unmount so it never fires into a torn-
+  // down tree (A10).
+  useEffect(() => () => window.clearTimeout(flipTimer.current), [])
 
   const settle = (next: boolean): void => {
     commit(next)

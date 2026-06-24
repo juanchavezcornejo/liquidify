@@ -64,6 +64,28 @@ describe("createWarpController", () => {
     warp.stop()
   })
 
+  it("leaves no orphan filter-host after a self-carried warp stops (A10)", () => {
+    const { scheduler } = fakeScheduler()
+    const warp = createWarpController({ el: makeEl(), shape: "pill", scheduler, signals: NONE, restScale: 44 })
+    warp.setTarget(88) // no pre-existing host → carries its own svg.lq-glass-filter-host
+    expect(document.querySelectorAll("svg.lq-glass-filter-host")).toHaveLength(1)
+    warp.stop()
+    expect(document.querySelectorAll("svg.lq-glass-filter-host")).toHaveLength(0)
+  })
+
+  it("does not remove a shared carrier while another warp still uses it (A10)", () => {
+    const { scheduler: sa } = fakeScheduler()
+    const { scheduler: sb } = fakeScheduler()
+    const a = createWarpController({ el: makeEl(), shape: "pill", scheduler: sa, signals: NONE, restScale: 44 })
+    const b = createWarpController({ el: makeEl(), shape: "pill", scheduler: sb, signals: NONE, restScale: 44 })
+    a.setTarget(88) // self-carries
+    b.setTarget(88) // reuses the same carrier
+    a.stop()
+    expect(document.querySelectorAll("svg.lq-glass-filter-host")).toHaveLength(1) // b still uses it
+    b.stop()
+    expect(document.querySelectorAll("svg.lq-glass-filter-host")).toHaveLength(0)
+  })
+
   it("spring-animates the displacement scale toward the target", () => {
     const { scheduler, tick } = fakeScheduler()
     const el = makeEl()

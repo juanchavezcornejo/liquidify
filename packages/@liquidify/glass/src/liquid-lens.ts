@@ -172,8 +172,12 @@ export function createLiquidLens(options: LiquidLensOptions): LiquidLens {
     const boost = Math.min(speed / travelBoostRef, 1)
     const effective = Math.max(Math.min(Math.max(progress.value, 0), 1.2), boost)
     const stretch = 1 + Math.min(speed / stretchRef, 1) * (stretchMax - 1)
-    write(effective, position.value, stretch)
-    ensureWarp().setTarget(restScale + effective * (peakScale - restScale))
+    // Publish a clamped [0,1] progress: the underdamped spring can overshoot past
+    // 1, which would drive the coat opacity `1 - progress` negative — a transparent
+    // flash. Stretch is a separate channel, so no >1 headroom is needed (A10).
+    const published = Math.min(Math.max(effective, 0), 1)
+    write(published, position.value, stretch)
+    ensureWarp().setTarget(restScale + published * (peakScale - restScale))
   }
 
   const ensureLoop = (): void => {

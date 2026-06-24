@@ -25,12 +25,22 @@ export interface SpringParams {
 }
 
 /**
- * Advance the spring one step toward `target` over `dt` seconds. Pure — returns
- * a fresh state. `dt === 0` is a no-op (returns the same state) so a paused or
- * zero-delta frame never perturbs the value.
+ * Cap a single integration step so a long frame gap (tab backgrounded, GC pause)
+ * cannot make a stiff spring diverge — physics advances at most this much per
+ * frame (A10). Standard practice (Framer Motion / react-spring cap likewise);
+ * 1/30s keeps a stiffness-900 spring inside its stable region.
  */
-export function stepSpring(state: SpringState, target: number, dt: number, params: SpringParams): SpringState {
-  if (dt === 0) return state
+const MAX_FRAME_S = 1 / 30
+
+/**
+ * Advance the spring one step toward `target` over `rawDt` seconds. Pure —
+ * returns a fresh state. `rawDt === 0` is a no-op (returns the same state) so a
+ * paused or zero-delta frame never perturbs the value; a long gap is clamped to
+ * {@link MAX_FRAME_S} so the integrator stays stable.
+ */
+export function stepSpring(state: SpringState, target: number, rawDt: number, params: SpringParams): SpringState {
+  if (rawDt === 0) return state
+  const dt = Math.min(rawDt, MAX_FRAME_S)
   const mass = params.mass ?? 1
   const force = -params.stiffness * (state.value - target) - params.damping * state.velocity
   const acceleration = force / mass

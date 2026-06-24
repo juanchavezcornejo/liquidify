@@ -750,7 +750,7 @@
   box-shadow:
     var(--lq-material-thumb-specular, var(--lq-shadow-glass-edge)),
     var(--lq-material-thumb-shadow, var(--lq-shadow-ambient-1));
-  opacity: calc(1 - var(--lq-lens-progress, 0));
+  opacity: clamp(0, calc(1 - var(--lq-lens-progress, 0)), 1);
   pointer-events: none;
 }
 
@@ -1337,7 +1337,7 @@
   /* Tight, symmetric elevation shadow (X=0, small Y, moderate blur) maps to the
      sim thumb's soft halo directly beneath the disc, no diagonal projection. */
   box-shadow: var(--lq-shadow-level1);
-  opacity: calc(1 - var(--lq-lens-progress, 0));
+  opacity: clamp(0, calc(1 - var(--lq-lens-progress, 0)), 1);
   pointer-events: none;
 }
 
@@ -2955,10 +2955,15 @@
 }
 
 /* Reduced motion — the spinner stops (not hides) per spec § Interaction.
-   The fill transition collapses to 0s for instant updates. */
+   `animation-play-state: paused` froze it mid-rotation at a random angle (A10);
+   collapse the animation AND reset the transform so it rests at its authored 0°
+   pose (the spoke opacity ramp still reads as "working" statically), matching the
+   Button loading spinner's reduced-motion handling. The fill transition collapses
+   to 0s for instant updates. */
 @media (prefers-reduced-motion: reduce) {
   .lq-progress-spinner {
-    animation-play-state: paused;
+    animation: none;
+    transform: none;
   }
 
   .lq-progress-fill {
@@ -3375,7 +3380,7 @@
     light-dark(var(--lq-color-bg-primary), var(--lq-color-bg-tertiary)) var(--lq-picker-indicator-alpha, 78%),
     transparent
   );
-  opacity: calc(1 - var(--lq-lens-progress, 0));
+  opacity: clamp(0, calc(1 - var(--lq-lens-progress, 0)), 1);
 }
 
 .lq-picker-inline-option {
