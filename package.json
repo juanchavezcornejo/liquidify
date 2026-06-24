@@ -1,6 +1,8 @@
 {
   "name": "@liquidify/monorepo",
   "private": true,
+  "license": "SEE LICENSE IN LICENSE",
+  "author": "Juan Chavez",
   "packageManager": "pnpm@9.15.9",
   "engines": {
     "node": ">=22"

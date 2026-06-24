@@ -1,0 +1,11 @@
+# Funding channels for Liquidify (@liquidify/react) — LQ-70A · A5
+# Renders the "Sponsor" button on the GitHub repository.
+
+# GitHub Sponsors — requires GitHub Sponsors enabled on the account.
+github: [juanchavezcornejo]
+
+# Ko-fi one-off tips / support.
+# TODO(juan): replace `liquidify` with your real Ko-fi username, then
+# uncomment. A wrong handle renders a public dead link, so it stays
+# commented until confirmed.
+# ko_fi: liquidify

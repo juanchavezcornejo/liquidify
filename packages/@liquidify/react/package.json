@@ -3,6 +3,8 @@
   "version": "0.0.0",
   "private": false,
   "type": "module",
+  "license": "SEE LICENSE IN LICENSE",
+  "author": "Juan Chavez",
   "description": "React component library rendering Apple's Liquid Glass material with SwiftUI-grade fidelity",
   "exports": {
     ".": "./src/index.ts",

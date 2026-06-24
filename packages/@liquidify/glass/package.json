@@ -3,6 +3,8 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "license": "SEE LICENSE IN LICENSE",
+  "author": "Juan Chavez",
   "description": "CSS/SVG Liquid Glass engine for @liquidify/react \u2014 SVG refraction, backdrop blur, gradient specular; no capture, no GPU pass (ADR-0011)",
   "exports": {
     ".": "./src/index.ts",
