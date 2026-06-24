@@ -6,19 +6,14 @@ The platforms must emit the **same set** of ``--lq-*`` custom properties — a k
 present on iOS but absent on macOS means a component that reads it renders
 unstyled on the divergent platform, and no gate noticed the macOS palette was
 ~72 keys short. This compares the emitted key *sets* of every platform's built
-``variables.css`` and fails on any asymmetry that is not a documented, tracked
-gap.
+``variables.css`` and fails on **any** asymmetry.
 
-Two asymmetries exist today and are **allowlisted** (so the gate ships green and
-guards *new* divergence) — each tagged with the ledger item that owns its fix:
-
-  * ``--lq-color-system-*`` absent on **macOS** — the shallow macOS system
-    palette (L7 / L180). Authoring the real ~72-key macOS palette is design work
-    tracked separately; remove this allowance when it lands.
-  * ``--lq-glass-engine-chromatic-offset`` / ``--lq-glass-engine-fresnel-power``
-    absent on **iOS** — stale keys for the deleted L4 shader still carried by
-    iPadOS/macOS (L172). iOS is correct; remove these from iPadOS/macOS source,
-    then drop this allowance.
+Strict, no allowlist: the two gaps that existed when this gate was written are
+now fixed at the source — the macOS system palette was authored (parity with
+iOS/iPadOS, L7/L180) and the stale deleted-L4 engine keys
+(``chromatic-offset`` / ``fresnel-power``) were removed from iPadOS/macOS
+(L172). All three platforms now emit an identical key set, so the gate guards
+that invariant with no exceptions.
 
 Source of truth: the built ``build/web/<platform>/variables.css`` (the exact
 emitted output). That tree is gitignored and absent on a Python-only runner, so
@@ -38,20 +33,6 @@ BUILD_WEB = "packages/@liquidify/tokens/build/web"
 PLATFORMS = ("ios", "ipados", "macos")
 
 _VAR_RE = re.compile(r"(--lq-[a-z0-9-]+)\s*:")
-
-# Stale deleted-L4-shader engine keys still emitted by iPadOS/macOS (L172).
-STALE_L4_KEYS = frozenset(
-    {"--lq-glass-engine-chromatic-offset", "--lq-glass-engine-fresnel-power"}
-)
-
-
-def _is_known_gap(key: str, missing_from: str) -> bool:
-    """True when *key* being absent from platform *missing_from* is a tracked gap."""
-    if missing_from == "macos" and key.startswith("--lq-color-system-"):
-        return True  # L7 / L180 — shallow macOS system palette, unauthored
-    if missing_from == "ios" and key in STALE_L4_KEYS:
-        return True  # L172 — stale L4 keys, iOS correctly omits them
-    return False
 
 
 class TokenPlatformParity(Checker):
@@ -79,9 +60,7 @@ class TokenPlatformParity(Checker):
         union: set[str] = set().union(*keys.values())
         reports: list[Report] = []
         for plat, present in keys.items():
-            missing = sorted(
-                k for k in (union - present) if not _is_known_gap(k, plat)
-            )
+            missing = sorted(union - present)
             if missing:
                 shown = ", ".join(missing[:6]) + (" …" if len(missing) > 6 else "")
                 reports.append(
@@ -93,7 +72,7 @@ class TokenPlatformParity(Checker):
                             f"other platforms — unstyled output where a component reads them (L180): {shown}"
                         ),
                         file=Path(BUILD_WEB) / plat / "variables.css",
-                        fix="Add the keys to this platform's source tokens, or allowlist a tracked gap in token_platform_parity",
+                        fix="Add the keys to this platform's source tokens (or remove them from the others)",
                     )
                 )
         return reports

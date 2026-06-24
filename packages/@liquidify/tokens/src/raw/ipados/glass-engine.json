@@ -12,14 +12,6 @@
     "saturate": {
       "$value": 1.08,
       "$description": "backdrop-filter saturate() multiplier (unitless). LQ-513 2026-06-07: dropped 1.9 -> 1.08 (near-neutral) — the real material does not boost the backdrop (see iOS file). iPadOS sits between iOS (1.15) and macOS (1.0)."
-    },
-    "chromatic-offset": {
-      "$value": 0.00125,
-      "$description": "L4 shader RGB-split offset along the refraction vector, as a fraction of the source texture. iPadOS sits between iOS and macOS; still sub-pixel, a vivid rainbow fringe is a fidelity failure. LQ-517: 0.0025→0.00125 (see ios)."
-    },
-    "fresnel-power": {
-      "$value": 3.5,
-      "$description": "L4 Fresnel rim falloff exponent. Higher = tighter, sharper specular rim. iPadOS rim sits between iOS and macOS."
     }
   }
 }

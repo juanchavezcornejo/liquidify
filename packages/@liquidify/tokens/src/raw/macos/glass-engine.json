@@ -12,14 +12,6 @@
     "saturate": {
       "$value": 1.0,
       "$description": "backdrop-filter saturate() multiplier (unitless). LQ-513 2026-06-07: dropped 1.8 -> 1.0 (neutral) — the real material does not boost the backdrop (see iOS file). macOS kept lowest of the three (chrome-leaning); only iOS refs exist so this tracks iOS direction."
-    },
-    "chromatic-offset": {
-      "$value": 0.001,
-      "$description": "L4 shader RGB-split offset along the refraction vector, as a fraction of the source texture. Apple's chromatic aberration is sub-pixel; macOS subtlest. A vivid rainbow fringe is a fidelity failure, not a high score. LQ-517: 0.002→0.001 (see ios)."
-    },
-    "fresnel-power": {
-      "$value": 3.0,
-      "$description": "L4 Fresnel rim falloff exponent. Higher = tighter, sharper specular rim. macOS keeps the rim softest of the three platforms."
     }
   }
 }

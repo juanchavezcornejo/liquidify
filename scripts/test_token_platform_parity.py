@@ -23,7 +23,7 @@ class TestRun:
         monkeypatch.chdir(tmp_path)
         assert TokenPlatformParity().run([]) == []
 
-    def test_unexpected_asymmetry_flagged(self, monkeypatch, tmp_path):
+    def test_any_asymmetry_flagged(self, monkeypatch, tmp_path):
         _platform(tmp_path, "ios", ["--lq-color-label-primary", "--lq-radius-md"])
         _platform(tmp_path, "ipados", ["--lq-color-label-primary", "--lq-radius-md"])
         _platform(tmp_path, "macos", ["--lq-color-label-primary"])  # missing --lq-radius-md
@@ -33,19 +33,12 @@ class TestRun:
         assert "--lq-radius-md" in reports[0].message
         assert reports[0].severity == "error"
 
-    def test_macos_system_color_gap_allowlisted(self, monkeypatch, tmp_path):
-        _platform(tmp_path, "ios", ["--lq-color-system-blue-default-light", "--lq-radius-md"])
-        _platform(tmp_path, "ipados", ["--lq-color-system-blue-default-light", "--lq-radius-md"])
-        _platform(tmp_path, "macos", ["--lq-radius-md"])  # missing the system-color key — allowed
+    def test_system_color_asymmetry_now_flagged(self, monkeypatch, tmp_path):
+        # No allowlist anymore: a macOS-absent system-color key IS a failure.
+        _platform(tmp_path, "ios", ["--lq-color-system-blue-default-light"])
+        _platform(tmp_path, "macos", [])
         monkeypatch.chdir(tmp_path)
-        assert TokenPlatformParity().run([]) == []
-
-    def test_stale_l4_keys_allowlisted_on_ios(self, monkeypatch, tmp_path):
-        _platform(tmp_path, "ios", ["--lq-radius-md"])
-        _platform(tmp_path, "ipados", ["--lq-radius-md", "--lq-glass-engine-chromatic-offset"])
-        _platform(tmp_path, "macos", ["--lq-radius-md", "--lq-glass-engine-chromatic-offset"])
-        monkeypatch.chdir(tmp_path)
-        assert TokenPlatformParity().run([]) == []
+        assert len(TokenPlatformParity().run([])) == 1
 
     def test_absent_build_is_noop(self, monkeypatch, tmp_path):
         monkeypatch.chdir(tmp_path)
@@ -53,7 +46,7 @@ class TestRun:
 
 
 class TestRealTree:
-    def test_real_build_parity_or_allowlisted(self, monkeypatch):
+    def test_real_build_is_strictly_parity(self, monkeypatch):
         if not (REPO_ROOT / BUILD_WEB).is_dir():
             pytest.skip("tokens build/web absent — run `pnpm --filter @liquidify/tokens build`")
         monkeypatch.chdir(REPO_ROOT)
