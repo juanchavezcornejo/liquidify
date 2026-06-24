@@ -120,6 +120,12 @@ ALLOW_GLOBS = [
     '*.test.ts',
     '*.stories.tsx',
     '**/__screenshots__/**',
+    # LiquidTokenProvider is the sanctioned consumer token-override seam (A21):
+    # it writes raw, consumer-supplied `--lq-*` custom-property VALUES onto its
+    # own `display: contents` root via inline style — the one place raw values
+    # legitimately enter, by design. Same engine carve-out as GlassPrimitive's
+    # forwarded style and Theme's inline `color-scheme`.
+    '**/LiquidTokenProvider.tsx',
 ]
 
 # fnmatch's ``*`` crosses ``/``, so ``packages/*/src/*.css`` already matches
