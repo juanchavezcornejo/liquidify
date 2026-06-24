@@ -262,3 +262,23 @@ jobs:
             fi
           done
           exit $fail
+
+  # Supply-chain audit (LQ-70B B13) — advisory for now: surfaces high/critical
+  # CVEs in the dependency graph without blocking merges on an unfixable
+  # transitive (the large unaudited @esbuild/@rollup native surface, L125).
+  # Tighten to a hard gate (drop the `|| true`) once that surface is triaged.
+  supply-chain:
+    name: supply-chain audit (advisory)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: pnpm audit (high+)
+        run: pnpm audit --audit-level high || true
