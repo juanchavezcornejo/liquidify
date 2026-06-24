@@ -34,8 +34,9 @@
  * </StatusBar>
  * ```
  */
-import { type ReactElement, type ReactNode, type Ref, useCallback, useLayoutEffect, useRef } from "react"
+import { type ReactElement, type ReactNode, type Ref, useLayoutEffect } from "react"
 import "../styles.css"
+import { useForwardedRef } from "./merge-refs"
 import { Track } from "./track"
 
 /**
@@ -113,18 +114,7 @@ export const StatusBar = ({
   children,
   ref: forwardedRef,
 }: StatusBarProps): ReactElement => {
-  const spanRef = useRef<HTMLSpanElement>(null)
-
-  const setRef = useCallback(
-    (node: HTMLSpanElement | null): void => {
-      spanRef.current = node
-      if (typeof forwardedRef === "function") forwardedRef(node)
-      else if (forwardedRef !== null && forwardedRef !== undefined) {
-        ;(forwardedRef as { current: HTMLSpanElement | null }).current = node
-      }
-    },
-    [forwardedRef],
-  )
+  const [spanRef, setRef] = useForwardedRef<HTMLSpanElement>(forwardedRef)
 
   useLayoutEffect(() => {
     const el = spanRef.current
@@ -134,7 +124,8 @@ export const StatusBar = ({
     } else {
       el.style.removeProperty("--lq-sb-fill-w")
     }
-  }, [value])
+    // spanRef is the stable ref object from useForwardedRef; listed for the lint.
+  }, [spanRef, value])
 
   return (
     <Track ref={setRef} className={className}>
