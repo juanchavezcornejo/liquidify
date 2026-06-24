@@ -88,6 +88,38 @@ describe("TextField — ARIA contract", () => {
     input.focus()
     expect(input).toHaveFocus()
   })
+
+  it("forwards name to the native input for form participation (A16)", () => {
+    render(<TextField aria-label="Email" name="email" />)
+    expect(screen.getByRole("textbox", { name: "Email" })).toHaveAttribute("name", "email")
+  })
+
+  it("forwards an explicit id to the native input (A16)", () => {
+    render(<TextField aria-label="Email" id="email-field" />)
+    expect(screen.getByRole("textbox", { name: "Email" })).toHaveAttribute("id", "email-field")
+  })
+
+  it("generates a stable id when none is given (A16)", () => {
+    render(<TextField aria-label="Email" />)
+    expect(screen.getByRole("textbox", { name: "Email" }).getAttribute("id")).toBeTruthy()
+  })
+
+  it("sets aria-invalid when invalid (A16)", () => {
+    render(<TextField aria-label="Email" invalid />)
+    expect(screen.getByRole("textbox", { name: "Email" })).toHaveAttribute("aria-invalid", "true")
+  })
+
+  it("sets required and aria-required (A16)", () => {
+    render(<TextField aria-label="Email" required />)
+    const input = screen.getByRole("textbox", { name: "Email" })
+    expect(input).toHaveAttribute("required")
+    expect(input).toHaveAttribute("aria-required", "true")
+  })
+
+  it("forwards aria-describedby for error-message association (A16)", () => {
+    render(<TextField aria-label="Email" aria-describedby="err1" />)
+    expect(screen.getByRole("textbox", { name: "Email" })).toHaveAttribute("aria-describedby", "err1")
+  })
 })
 
 // ---------------------------------------------------------------------------
