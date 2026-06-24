@@ -235,6 +235,37 @@ describe("Toggle — controlled", () => {
     rerender(<Toggle aria-label="Wi-Fi" checked={true} />)
     expect(screen.getByRole("switch", NAME)).toHaveAttribute("aria-checked", "true")
   })
+
+  it("repositions the glass thumb lens on a parent-driven change — not frozen (A2)", () => {
+    // Reduced motion → idle render mode: the lens snaps synchronously (no spring),
+    // so the controlled reposition is observable without flushing rAF. Give the
+    // thumb a smaller rect than the track so the OFF/ON centres differ — the shared
+    // 100px prototype mock would otherwise collapse them to the track midpoint.
+    vi.stubGlobal("matchMedia", (q: string) => ({
+      matches: q.includes("reduced-motion"),
+      media: q,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      addListener: () => {},
+      removeListener: () => {},
+      dispatchEvent: () => false,
+      onchange: null,
+    }))
+    rectSpy?.mockImplementation(function (this: HTMLElement): DOMRect {
+      const w = this.classList.contains("lq-toggle-thumb") ? 28 : 100
+      return { x: 0, y: 0, left: 0, top: 0, right: w, bottom: 32, width: w, height: 32, toJSON: () => ({}) } as DOMRect
+    })
+    try {
+      const { container, rerender } = render(<Toggle aria-label="Wi-Fi" checked={false} />)
+      const lensEl = container.querySelector('[style*="--lq-lens-x"]') as HTMLElement | null
+      if (lensEl === null) throw new Error("expected a glass lens element carrying --lq-lens-x")
+      const before = lensEl.style.getPropertyValue("--lq-lens-x")
+      rerender(<Toggle aria-label="Wi-Fi" checked={true} />)
+      expect(lensEl.style.getPropertyValue("--lq-lens-x")).not.toBe(before)
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
 })
 
 // ---------------------------------------------------------------------------

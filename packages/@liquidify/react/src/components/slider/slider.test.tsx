@@ -333,6 +333,31 @@ describe("Slider — controlled", () => {
     expect(screen.getByRole("slider", NAME)).toHaveAttribute("aria-valuenow", "0.7")
   })
 
+  it("repositions the glass lens on a parent-driven change — not frozen (A2)", () => {
+    // Reduced motion → idle render mode: the lens snaps synchronously (no spring),
+    // so the controlled reposition is observable without flushing rAF.
+    vi.stubGlobal("matchMedia", (q: string) => ({
+      matches: q.includes("reduced-motion"),
+      media: q,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      addListener: () => {},
+      removeListener: () => {},
+      dispatchEvent: () => false,
+      onchange: null,
+    }))
+    try {
+      const { container, rerender } = render(<Slider aria-label="Volume" value={0.2} />)
+      const lensEl = container.querySelector('[style*="--lq-lens-x"]') as HTMLElement | null
+      if (lensEl === null) throw new Error("expected a glass lens element carrying --lq-lens-x")
+      const before = lensEl.style.getPropertyValue("--lq-lens-x")
+      rerender(<Slider aria-label="Volume" value={0.7} />)
+      expect(lensEl.style.getPropertyValue("--lq-lens-x")).not.toBe(before)
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
   it("clamps a controlled value into [min, max]", () => {
     render(<Slider aria-label="Volume" min={0} max={1} value={5} />)
     expect(screen.getByRole("slider", NAME)).toHaveAttribute("aria-valuenow", "1")

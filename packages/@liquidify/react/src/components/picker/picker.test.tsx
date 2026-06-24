@@ -199,6 +199,32 @@ describe("Picker — controlled", () => {
     expect(onChange).toHaveBeenCalledWith("blue")
     expect(screen.getByRole("button", { name: LABEL })).toHaveAttribute("data-value", "red")
   })
+
+  it("glides the segmented indicator lens on a parent-driven change — not frozen (A2)", () => {
+    // Reduced motion → idle render mode: the lens snaps synchronously (no spring).
+    vi.stubGlobal("matchMedia", (q: string) => ({
+      matches: q.includes("reduced-motion"),
+      media: q,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      addListener: () => {},
+      removeListener: () => {},
+      dispatchEvent: () => false,
+      onchange: null,
+    }))
+    try {
+      const { container, rerender } = render(
+        <Picker aria-label={LABEL} items={ITEMS} variant="segmented" value="red" />,
+      )
+      const lensEl = container.querySelector('[style*="--lq-lens-x"]') as HTMLElement | null
+      if (lensEl === null) throw new Error("expected a glass lens element carrying --lq-lens-x")
+      const before = lensEl.style.getPropertyValue("--lq-lens-x")
+      rerender(<Picker aria-label={LABEL} items={ITEMS} variant="segmented" value="blue" />)
+      expect(lensEl.style.getPropertyValue("--lq-lens-x")).not.toBe(before)
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
 })
 
 // ---------------------------------------------------------------------------

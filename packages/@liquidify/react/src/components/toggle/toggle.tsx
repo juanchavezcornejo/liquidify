@@ -239,12 +239,15 @@ export const Toggle = ({
     return off + fraction * (on - off)
   }, [])
 
-  // Seed the lens centre once the controller exists; flips after that are
-  // animated by the handlers below.
+  // Re-key on `on`: seed immediately on first paint, then glide on every later
+  // change — controlled OR uncontrolled — so a parent-driven flip repositions the
+  // glass thumb instead of freezing at the mount position (A2). `seeded` only
+  // chooses immediate-vs-animated; the gesture handlers below still drive the
+  // grab/release feel for direct interaction.
   useEffect(() => {
-    if (lens === null || seeded.current) return
+    if (lens === null) return
+    lens.moveTo(thumbCenterPx(on ? CENTER_ON : CENTER_OFF), { immediate: !seeded.current })
     seeded.current = true
-    lens.moveTo(thumbCenterPx(on ? CENTER_ON : CENTER_OFF), { immediate: true })
   }, [lens, on, thumbCenterPx])
 
   const commit = (next: boolean): void => {

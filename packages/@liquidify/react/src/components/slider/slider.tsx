@@ -312,12 +312,14 @@ export const Slider = ({
     return fraction * rect.width
   }, [])
 
-  // Seed the lens position once the controller exists; later moves are animated
-  // by the handlers below.
+  // Re-key on `current`: seed immediately, then glide on every later change so a
+  // parent-driven value repositions the fill/thumb instead of freezing at the
+  // mount position (A2). `seeded` only chooses immediate-vs-animated; the pointer
+  // and keyboard handlers below still own the drag-follow feel.
   useEffect(() => {
-    if (lens === null || seeded.current) return
+    if (lens === null) return
+    lens.moveTo(lensX(fractionOf(current)), { immediate: !seeded.current })
     seeded.current = true
-    lens.moveTo(lensX(fractionOf(current)), { immediate: true })
   }, [lens, current, fractionOf, lensX])
 
   const commit = (raw: number): void => {

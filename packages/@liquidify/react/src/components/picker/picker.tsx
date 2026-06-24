@@ -661,11 +661,14 @@ function PickerSegmentedImpl({
     return Math.max(0, Math.min((items.length - 1) * w, clientX - rect.left - w / 2))
   }
 
-  // Seed the lens position once the controller exists; later moves are animated.
+  // Re-key on `selectedIndex`: seed immediately, then glide the indicator pill on
+  // every later change so a parent-driven value repositions it instead of freezing
+  // at the mount position (A2) — mirrors SegmentedControl and PickerWheelImpl, the
+  // already-correct reference. `seeded` only chooses immediate-vs-animated.
   useEffect(() => {
-    if (lens === null || seeded.current) return
+    if (lens === null) return
+    lens.moveTo(selectedIndex * segWidth(), { immediate: !seeded.current })
     seeded.current = true
-    lens.moveTo(selectedIndex * segWidth(), { immediate: true })
   }, [lens, selectedIndex, segWidth])
 
   // Resolve the segment index under a pointer x (clamped to a valid segment).
