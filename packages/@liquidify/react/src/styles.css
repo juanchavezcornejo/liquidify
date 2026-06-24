@@ -13,6 +13,15 @@
  * cascade resolves predictably (Biome noDescendingSpecificity).
  */
 
+/* A3 — pull the glass engine stylesheet AND the generated material tokens into
+   the shipped graph so every component that side-effect-imports these styles
+   ships with --lq-glass-* defined (the engine CSS was orphaned — only the
+   Storybook playground imported a private copy). Material tokens first so the
+   custom properties exist before glass.css consumes them; both must precede
+   every rule (CSS @import ordering). */
+@import "@liquidify/glass/material-tokens.css";
+@import "@liquidify/glass/glass.css";
+
 @keyframes lq-button-spin {
   to {
     transform: rotate(360deg);

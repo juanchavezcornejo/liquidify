@@ -11,9 +11,10 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
-    "./glass.css": "./src/glass.css"
+    "./glass.css": "./src/glass.css",
+    "./material-tokens.css": "./src/layers/generated/material-tokens.generated.css"
   },
-  "files": ["dist", "src/glass.css", "LICENSE"],
+  "files": ["dist", "src/glass.css", "src/layers/generated/material-tokens.generated.css", "LICENSE"],
   "sideEffects": [
     "*.css"
   ],
