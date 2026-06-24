@@ -19,11 +19,11 @@ npm install @liquidify/react
 # or: yarn add @liquidify/react
 ```
 
-React 19 is a peer dependency. Import the engine stylesheet once at your app
-root so the glass surfaces have their token cascade:
+React 19 is a peer dependency. Import the stylesheet once at your app root — it
+bundles the component styles, the glass engine, and the design-token cascade:
 
 ```ts
-import "@liquidify/glass/glass.css"
+import "@liquidify/react/styles.css"
 ```
 
 ## Quick start
@@ -37,14 +37,14 @@ host and inherits library defaults. The three optional providers from
 ```tsx
 import { Theme, Material, Backdrop } from "@liquidify/glass"
 import { Button } from "@liquidify/react"
-import "@liquidify/glass/glass.css"
+import "@liquidify/react/styles.css"
 
 export function App() {
   return (
     <Theme type="dark">
       <Material default="regular">
         <Backdrop type="low">
-          <Button variant="primary" size="regular" tint="accent" onClick={save}>
+          <Button variant="borderedProminent" size="regular" tint="blue" onClick={save}>
             Save changes
           </Button>
         </Backdrop>
@@ -95,10 +95,10 @@ docs:
 | `material`  | Glass clarity forwarded to the engine.                           |
 | `perf`      | Glass perf budget (`low`/`high`) forwarded to the engine.        |
 
-`tint` is the system-accent colour axis (`accent · blue · green · …`, the
-`LIQUID_TINTS` palette) and is **orthogonal to a component's `variant`**: any
-variant can carry any accent. `variant` chooses the surface treatment; `tint`
-recolours the accent it draws.
+`tint` is the system-accent colour axis (`red · blue · green · …`, the
+restricted 13-colour `LIQUID_COLORS` palette) and is **orthogonal to a
+component's `variant`**: any variant can carry any accent. `variant` chooses the
+surface treatment; `tint` recolours the accent it draws.
 
 ## Browser support
 
