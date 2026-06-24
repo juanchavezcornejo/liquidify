@@ -16,6 +16,7 @@
   "sideEffects": false,
   "scripts": {
     "build": "tsup",
+    "prepack": "pnpm run build",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },

@@ -282,3 +282,24 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: pnpm audit (high+)
         run: pnpm audit --audit-level high || true
+
+  # Publishable-artifact gate (LQ-70B B4) — build the whole graph, then pack
+  # every publishable package and assert each tarball's exports resolve and no
+  # workspace: protocol leaked (L162/L133/L19). The static publishable_artifact
+  # checker (pre-push) covers the manifest shape; this is the dynamic half.
+  publishable-artifact:
+    name: publishable artifact (pack + exports resolve)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm -w turbo run build
+      - name: pack + validate tarballs
+        run: node scripts/ci/pack-validate.mjs

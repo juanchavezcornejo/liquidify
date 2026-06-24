@@ -25,6 +25,7 @@
   ],
   "scripts": {
     "build": "node build.mjs && tsup",
+    "prepack": "pnpm run build",
     "prepare": "node build.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",

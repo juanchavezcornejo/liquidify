@@ -24,6 +24,7 @@
   ],
   "scripts": {
     "build": "tsup && node ../../../scripts/postbuild/add-use-client.mjs",
+    "prepack": "pnpm run build",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "e2e": "playwright test -c ../../../playwright.config.ts"
