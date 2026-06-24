@@ -172,7 +172,7 @@ export const StoryBlock = ({ title, details, children }: StoryBlockProps) => (
       display: "flex",
       flexDirection: "column",
       gap: "var(--lq-space-12)",
-      border: "1.5px solid light-dark(rgba(0,0,0,0.5), rgba(255,255,255,0.5))",
+      border: "1.5px solid var(--lq-color-separator)",
       borderRadius: "var(--lq-radius-14)",
       padding: "var(--lq-space-16)",
     }}
@@ -183,7 +183,7 @@ export const StoryBlock = ({ title, details, children }: StoryBlockProps) => (
     </div>
     <div
       style={{
-        borderTop: "1.5px solid light-dark(rgba(0,0,0,0.5), rgba(255,255,255,0.5))",
+        borderTop: "1.5px solid var(--lq-color-separator)",
         paddingTop: "var(--lq-space-12)",
         display: "flex",
         justifyContent: "center",

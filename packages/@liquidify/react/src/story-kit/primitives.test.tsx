@@ -96,6 +96,20 @@ describe("StoryBlock", () => {
     expect(screen.getByText("Shows all styles.")).toBeInTheDocument()
     expect(screen.getByRole("button", { name: "demo" })).toBeInTheDocument()
   })
+
+  it("borders use the separator token, not a raw rgba literal (A20)", () => {
+    const { container } = render(
+      <StoryBlock title="t" details="d">
+        <span>c</span>
+      </StoryBlock>,
+    )
+    const outer = container.firstChild as HTMLDivElement
+    expect(outer.style.border).toContain("var(--lq-color-separator)")
+    expect(outer.style.border).not.toMatch(/rgba\(/)
+    const divider = outer.children[1] as HTMLDivElement
+    expect(divider.style.borderTop).toContain("var(--lq-color-separator)")
+    expect(divider.style.borderTop).not.toMatch(/rgba\(/)
+  })
 })
 
 describe("Block", () => {
