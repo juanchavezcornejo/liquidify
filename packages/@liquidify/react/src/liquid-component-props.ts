@@ -124,17 +124,25 @@ export interface LiquidBaseProps {
   readonly className?: string
 
   /**
-   * Forwarded ref to the rendered element — the component's native root, or the
-   * merged child element when {@link LiquidBaseProps.asChild} is set.
+   * Forwarded ref to the rendered element — the component's native root (or the
+   * merged child element on a component that opts into {@link SlottableProps}).
    */
   readonly ref?: Ref<HTMLElement>
+}
 
+/**
+ * Opt-in Slot-composition seam (D4, §06). Mixed in ONLY by components that
+ * actually wire Radix-style Slot (Button). It is deliberately NOT on
+ * {@link LiquidBaseProps}, so a component that does not wire Slot type-REJECTS
+ * `asChild` rather than silently ignoring it (A15).
+ */
+export interface SlottableProps {
   /**
-   * Radix-style Slot composition (D4, §06). When `true`, the component merges
-   * its glass surface (class, `data-*`, handlers, ref) onto its single element
-   * child instead of rendering its own root, so a control can become a link or
-   * wrap another library's element while keeping the glass look. The consumer
-   * owns the merged element's semantics in this mode.
+   * Radix-style Slot composition. When `true`, the component merges its glass
+   * surface (class, `data-*`, handlers, ref) onto its single element child
+   * instead of rendering its own root, so a control can become a link or wrap
+   * another library's element while keeping the glass look. The consumer owns
+   * the merged element's semantics in this mode.
    *
    * @defaultValue `false`
    */

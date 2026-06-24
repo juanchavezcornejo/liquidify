@@ -62,6 +62,7 @@ export type {
   LiquidTint,
   PresentationalProps,
   SizedControlProps,
+  SlottableProps,
   TintableControlProps,
 } from "./liquid-component-props"
 export { LIQUID_COLORS, LIQUID_TINTS } from "./liquid-component-props"
