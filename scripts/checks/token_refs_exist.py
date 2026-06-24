@@ -66,25 +66,40 @@ def _load_token_keys() -> set[str]:
         except (json.JSONDecodeError, OSError):
             pass
 
-    # Load tokens defined by the CSS codegen artefacts (not Design tokens.json):
-    # material-tokens.generated.css (--lq-glass-material-*) and
-    # system-color-classes.css (the --lq-color-system-<hue>-{default,ic}-{light,
-    # dark} tint palette). Match only declarations (leading whitespace + name +
+    # Load the generated material tokens (--lq-glass-material-*) from the tracked
+    # CSS codegen artefact. Match only declarations (leading whitespace + name +
     # colon) so comments and value references are not mistaken for definitions.
     css_prop_re = re.compile(r'^\s*(--lq-[a-z][a-z0-9-]*)\s*:', re.MULTILINE)
-    for css_path in (
-        Path(
-            'packages/@liquidify/glass/src/layers/generated/'
-            'material-tokens.generated.css'
-        ),
-        Path('packages/@liquidify/tokens/build/web/system-color-classes.css'),
-    ):
-        if css_path.exists():
-            try:
-                for m in css_prop_re.finditer(css_path.read_text()):
-                    keys.add(m.group(1))
-            except OSError:
-                pass
+    material_tokens_css = Path(
+        'packages/@liquidify/glass/src/layers/generated/'
+        'material-tokens.generated.css'
+    )
+    if material_tokens_css.exists():
+        try:
+            for m in css_prop_re.finditer(material_tokens_css.read_text()):
+                keys.add(m.group(1))
+        except OSError:
+            pass
+
+    # Load the system-colour palette (--lq-color-system-<hue>-{default,ic}-{light,
+    # dark}). It lives in the generated system-color-classes.css, which is a
+    # gitignored build artefact absent in a fresh CI checkout — so read the NAMES
+    # from the tracked codegen SOURCE instead (scripts/codegen/
+    # system-color-classes.mjs reads this same file). DTCG shape:
+    # ``{"color": {"system-blue-ic-light": {"$value": "#…"}, …}}``.
+    system_color_src = Path(
+        'packages/@liquidify/tokens/src/raw/ios/system-color.json'
+    )
+    if system_color_src.exists():
+        try:
+            data = json.loads(system_color_src.read_text())
+            entries = data.get('color', {})
+            if isinstance(entries, dict):
+                for key in entries:
+                    if not key.startswith('$'):
+                        keys.add(f'--lq-color-{key}')
+        except (json.JSONDecodeError, OSError):
+            pass
 
     _TOKEN_KEYS_CACHE = keys
     return keys

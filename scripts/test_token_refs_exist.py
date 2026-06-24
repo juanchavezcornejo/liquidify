@@ -71,14 +71,22 @@ def test_bare_reference_without_definition_still_flagged(fake_tokens: Path):
 
 
 def test_system_colour_palette_resolves(fake_tokens: Path):
-    # The --lq-color-system-<hue>-{default,ic}-* palette lives in the generated
-    # system-color-classes.css (not tokens.json); the checker loads it so the
-    # increased-contrast remap's refs resolve (T1).
-    (fake_tokens.parent / "system-color-classes.css").write_text(
-        ":root {\n"
-        "  --lq-color-system-blue-ic-light: #1E6EF4;\n"
-        "  --lq-color-system-blue-ic-dark: #5CB8FF;\n"
-        "}\n"
+    # The --lq-color-system-<hue>-{default,ic}-* palette is generated into the
+    # gitignored system-color-classes.css; the checker reads the NAMES from the
+    # tracked codegen SOURCE (src/raw/ios/system-color.json) so the contrast
+    # block's refs resolve in a fresh CI checkout (T1).
+    tokens_root = fake_tokens.parent.parent.parent  # …/@liquidify/tokens
+    src = tokens_root / "src" / "raw" / "ios" / "system-color.json"
+    src.parent.mkdir(parents=True, exist_ok=True)
+    src.write_text(
+        json.dumps(
+            {
+                "color": {
+                    "system-blue-ic-light": {"$value": "#1E6EF4"},
+                    "system-blue-ic-dark": {"$value": "#5CB8FF"},
+                }
+            }
+        )
     )
     content = ".x { color: var(--lq-color-system-blue-ic-light); }\n"
     assert _run_on(content, fake_tokens) == []

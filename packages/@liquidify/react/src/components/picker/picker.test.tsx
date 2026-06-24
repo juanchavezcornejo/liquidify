@@ -332,6 +332,16 @@ describe("Picker menu — keyboard navigation (A8)", () => {
     expect(options[1]).toHaveFocus() // green
   })
 
+  it("ArrowUp moves the active option to the previous enabled item", async () => {
+    const user = userEvent.setup()
+    render(<Picker aria-label={LABEL} items={ITEMS} defaultValue="blue" />)
+    fireEvent.click(screen.getByRole("button", { name: LABEL }))
+    const options = screen.getAllByRole("option")
+    expect(options[2]).toHaveFocus() // blue
+    await user.keyboard("{ArrowUp}")
+    expect(options[1]).toHaveFocus() // green
+  })
+
   it("Enter on the active option selects it and closes the menu", async () => {
     const user = userEvent.setup()
     const onChange = vi.fn()
@@ -341,6 +351,24 @@ describe("Picker menu — keyboard navigation (A8)", () => {
     await user.keyboard("{Enter}")
     expect(onChange).toHaveBeenCalledWith("green")
     expect(screen.queryByRole("listbox")).toBeNull() // closed (aria-hidden)
+  })
+
+  it("End jumps the active option to the last item (APG)", async () => {
+    const user = userEvent.setup()
+    render(<Picker aria-label={LABEL} items={ITEMS} defaultValue="green" />)
+    fireEvent.click(screen.getByRole("button", { name: LABEL }))
+    const options = screen.getAllByRole("option")
+    await user.keyboard("{End}")
+    expect(options[2]).toHaveFocus() // blue (last)
+  })
+
+  it("Home jumps the active option to the first item (APG)", async () => {
+    const user = userEvent.setup()
+    render(<Picker aria-label={LABEL} items={ITEMS} defaultValue="blue" />)
+    fireEvent.click(screen.getByRole("button", { name: LABEL }))
+    const options = screen.getAllByRole("option")
+    await user.keyboard("{Home}")
+    expect(options[0]).toHaveFocus() // red (first)
   })
 })
 
