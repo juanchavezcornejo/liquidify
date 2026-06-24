@@ -4054,3 +4054,39 @@
     min-height: var(--lq-hit-target-touch);
   }
 }
+
+/* A17 — Windows High Contrast / forced-colors focus-ring fallback (WCAG 2.4.7).
+   Under forced-colors the OS repaints the page in a fixed system palette and
+   drops box-shadows, so a box-shadow-only ring disappears and a custom-accent
+   outline loses its colour. Restore a real, system-painted `Highlight` outline.
+   `Highlight` is a CSS system-color keyword (not a literal colour under
+   ADR-0003), mirroring glass.css's Canvas/CanvasText forced-colors block. */
+@media (forced-colors: active) {
+  /* Box-shadow-only rings (outline:none in normal mode) — give them a real
+     outline, since outline is the one focus property forced-colors keeps. */
+  .lq-pop-up-button-trigger:focus-visible,
+  .lq-pop-up-button-option:focus-visible,
+  .lq-pop-up-button-menuitem:focus-visible,
+  .lq-menu-item:focus-visible,
+  .lq-menu-trigger--menu:focus-visible,
+  .lq-menu-trigger--button:focus-visible {
+    outline: var(--lq-space-2) solid Highlight;
+    outline-offset: var(--lq-space-2);
+  }
+
+  /* Outline-based rings — keep the base width/offset, remap the accent colour
+     to the system Highlight so the OS palette drives the focus indicator. */
+  .lq-button[data-variant]:focus-visible,
+  .lq-toggle:focus-visible,
+  .lq-slider:focus-visible,
+  .lq-stepper:focus-visible,
+  .lq-segmented-control-label:has(.lq-segmented-control-input:focus-visible),
+  .lq-text-field-shell:focus-within,
+  .lq-picker-trigger:focus-visible,
+  .lq-picker-option:focus-visible,
+  .lq-picker-inline-option:focus-visible,
+  .lq-picker-wheel-viewport:focus-visible,
+  .lq-picker:focus-visible {
+    outline-color: Highlight;
+  }
+}
