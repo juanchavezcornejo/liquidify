@@ -13,7 +13,11 @@ are theme-aware and intentional.
 Scope:
   - catalog stories — ``apps/playground/src/stories/components/*.stories.tsx``
     and ``packages/@liquidify/react/src/components/*.stories.tsx``;
-  - lab demos — ``apps/playground/src/lab/**`` (rendering source only).
+  - lab demos — ``apps/playground/src/lab/**`` (rendering source only);
+  - story-kit primitives — ``packages/@liquidify/react/src/story-kit/*.tsx``
+    (B16: the sanctioned styling layer; its inline ``color:`` must flip with
+    ``<Theme>`` too — closes the L156 PATH blind spot where ``primitives.tsx``
+    was scanned by neither this nor ``restricted_colors``).
 Skipped: test / e2e / generated files. The ``Engine``/``Motion``/``Tokens``
 dev-tooling inspectors (top-level ``stories/*.stories.tsx``) are out of scope
 (ADR-0020 carve-out).
@@ -29,6 +33,7 @@ FILE_GLOBS = (
     "apps/playground/src/stories/components/*.stories.tsx",
     "packages/@liquidify/react/src/components/*.stories.tsx",
     "apps/playground/src/lab/*.tsx",
+    "packages/@liquidify/react/src/story-kit/*.tsx",
 )
 
 # A text `color:` (not background-color/borderColor/colorScheme) whose value

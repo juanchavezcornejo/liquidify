@@ -54,6 +54,19 @@ def test_test_and_generated_files_are_skipped(tmp_path):
     assert reports == []
 
 
+def test_story_kit_primitives_are_in_scope():
+    # B16: the path-axis widening — primitives.tsx is now scanned for raw color:.
+    checker = ThemeAwareColor(changed_files=[], stage="pre-commit")
+    assert checker.matches(Path("packages/@liquidify/react/src/story-kit/primitives.tsx")) is True
+
+
+def test_real_story_kit_is_theme_aware():
+    checker = ThemeAwareColor(changed_files=[], stage="pre-commit")
+    p = REPO_ROOT / "packages/@liquidify/react/src/story-kit/primitives.tsx"
+    reports = checker.run([p])
+    assert reports == [], [(str(r.file), r.line, r.message) for r in reports]
+
+
 def test_real_lab_and_catalog_sources_are_theme_aware():
     checker = ThemeAwareColor(changed_files=[], stage="pre-commit")
     targets = [
