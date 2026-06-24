@@ -69,5 +69,18 @@ export default defineConfig({
       use: { ...devices['Desktop Safari'] },
       grep: /@safari/,
     },
+    // `visual-firefox` (Gecko) is wired for the eventual cross-browser matrix
+    // (LQ-70B · B5) but, like `visual-webkit`, runs only its own tag — and NO
+    // spec is tagged `@firefox` yet, so it is an inert no-op today (0 specs ⇒
+    // the binary is never launched). The pre-push gate does NOT select it
+    // (visual_regression.py `GATE_PROJECTS` is chromium-only): Firefox renders
+    // glass differently by design, so its per-component baselines need human
+    // pixel-review first. Do not tag a spec `@firefox` until the firefox binary
+    // is installed in the CI verify job (ci.yml `playwright install`).
+    {
+      name: 'visual-firefox',
+      use: { ...devices['Desktop Firefox'] },
+      grep: /@firefox/,
+    },
   ],
 });

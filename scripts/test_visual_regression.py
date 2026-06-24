@@ -7,8 +7,12 @@ import pytest
 
 from scripts.checks.visual_regression import (
     COMPONENT_ROOT,
+    GATE_PROJECTS,
+    GREP_TAG,
+    PLAYWRIGHT_ARGS,
     SCREENSHOT_ROOT,
     VisualRegression,
+    _playwright_args,
 )
 from scripts.lib.report import CheckReport
 
@@ -196,6 +200,40 @@ class TestPlaywrightInvocation:
         cmd = checker._build_playwright_cmd(components)
         assert str(comp_root / "Button") in cmd
         assert str(comp_root / "Toggle") in cmd
+
+
+class TestMatrixParametrization:
+    """LQ-70B · B5 — the project set is parametrized off GATE_PROJECTS, but the
+    gate stays chromium-only and the default command is byte-identical."""
+
+    def test_gate_is_chromium_only(self):
+        # firefox/webkit are config-ready in playwright.config.ts but held out of
+        # the gate pending human pixel-review (assessment L10). If this ever
+        # widens, it must be a deliberate change with committed baselines + the
+        # CI binary install — not a drive-by.
+        assert GATE_PROJECTS == ("visual",)
+        assert "visual-firefox" not in GATE_PROJECTS
+        assert "visual-webkit" not in GATE_PROJECTS
+
+    def test_default_args_are_byte_identical(self):
+        # The historical hardcoded contract — derived now, but unchanged.
+        assert PLAYWRIGHT_ARGS == _playwright_args() == [
+            "--project=visual",
+            "--grep", "@visual",
+            "--reporter=json",
+        ]
+        assert GREP_TAG == "@visual"
+
+    def test_multi_project_emits_one_flag_each(self):
+        # Proves the parametrization is real: a multi-project tuple renders one
+        # --project= per engine, then the shared grep/reporter tail.
+        args = _playwright_args(("visual", "visual-firefox"))
+        assert args == [
+            "--project=visual",
+            "--project=visual-firefox",
+            "--grep", "@visual",
+            "--reporter=json",
+        ]
 
 
 class TestJsonParsing:

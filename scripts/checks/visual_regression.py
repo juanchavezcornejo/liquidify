@@ -29,6 +29,19 @@ COMPONENT_ROOT). A glass-engine-only change (packages/@liquidify/glass/**) is
 covered by the Tier-1 vitest goldens and the Tier-2 per-axis engine specs, not
 by this component sweep.
 
+Cross-browser matrix (LQ-70B · B5): the selected projects are parametrized off
+``GATE_PROJECTS`` rather than hardcoded, so the gate is structurally ready to run
+a changed component on several engines. Today it enforces only the chromium
+``visual`` project. ``visual-firefox`` / ``visual-webkit`` are DEFINED in
+playwright.config.ts but deliberately held out of ``GATE_PROJECTS``: Safari and
+Firefox render Liquid Glass differently BY DESIGN (no SVG-filter-in-backdrop), so
+their per-component baselines are legitimate visual diffs a human must
+pixel-review before they can gate, and the CI verify job installs only the
+chromium binary. LQ-70B grandfather: cross-browser component baselines deferred
+to human review (assessment L10). Flipping a browser into the matrix means, in
+one intentional change: commit reviewed per-engine baselines, install the binary
+in ci.yml's `playwright install`, then add the project name here.
+
 Exit: regression beyond threshold blocks push, printing diff PNG path.
 """
 
@@ -46,11 +59,35 @@ SCREENSHOT_ROOT = "tests/__screenshots__"
 
 PLAYWRIGHT_TIMEOUT = 300
 
-PLAYWRIGHT_ARGS = [
-    "--project=visual",
-    "--grep", "@visual",
-    "--reporter=json",
-]
+# Projects the gate actively enforces. The matrix is config-ready (see module
+# docstring); only chromium `visual` gates today. Adding a browser here without a
+# committed reviewed baseline AND the binary in CI would red the gate — flip it
+# intentionally, never as a drive-by.
+GATE_PROJECTS: tuple[str, ...] = ("visual",)
+
+# Only the @visual-tagged toHaveScreenshot blocks run under the gate; the
+# activation / a11y / WAAPI specs are left to the full `pnpm e2e` pass.
+GREP_TAG = "@visual"
+
+
+def _playwright_args(projects: tuple[str, ...] = GATE_PROJECTS) -> list[str]:
+    """Render the Playwright CLI args for the active gate ``projects``.
+
+    One ``--project=<p>`` per entry (Playwright accepts repeats), then the shared
+    ``--grep @visual --reporter=json``. For the default single-project tuple this
+    is byte-identical to the historical hardcoded args, so the chromium gate's
+    command is unchanged; passing a multi-project tuple is what makes the matrix
+    reachable without touching the call sites.
+    """
+    args: list[str] = []
+    for project in projects:
+        args.append(f"--project={project}")
+    args += ["--grep", GREP_TAG, "--reporter=json"]
+    return args
+
+
+# The rendered args for the default gate projects (back-compat module constant).
+PLAYWRIGHT_ARGS = _playwright_args()
 
 
 class VisualRegression(Checker):
@@ -129,7 +166,7 @@ class VisualRegression(Checker):
         return any(needle in str(p) for p in root.rglob("*.png"))
 
     def _build_playwright_cmd(self, components: list[Path]) -> list[str]:
-        cmd = ["pnpm", "-w", "playwright", "test"] + PLAYWRIGHT_ARGS
+        cmd = ["pnpm", "-w", "playwright", "test"] + _playwright_args()
         # Pass the component directory as a path filter so *every* e2e spec in
         # it is eligible (a component may keep its composite, refraction, and
         # contract specs in separate files); `--grep @visual` then narrows to
