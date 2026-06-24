@@ -13,6 +13,7 @@
  */
 import { expect, test } from "@playwright/test"
 import { runAxeWithHigPolicy } from "../../test-utils/axe"
+import { expectForcedColorsFocusRing } from "../../test-utils/forced-colors"
 
 const STORY = "/iframe.html?id=controls-button--default&viewMode=story"
 
@@ -74,6 +75,11 @@ test.describe("Button", () => {
     // warn but do not block; every other a11y rule still blocks.
     const blocking = await runAxeWithHigPolicy(page, ".lq-button")
     expect(blocking).toEqual([])
+  })
+
+  test("forced-colors: focus ring survives as a system outline (WCAG 2.4.7)", async ({ page }) => {
+    await page.goto(STORY)
+    await expectForcedColorsFocusRing(page, page.getByRole("button", { name: "Enabled" }))
   })
 
   for (const vp of VIEWPORTS) {

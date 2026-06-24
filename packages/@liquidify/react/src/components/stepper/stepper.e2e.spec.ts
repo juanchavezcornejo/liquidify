@@ -14,6 +14,7 @@
  */
 import { expect, test } from "@playwright/test"
 import { runAxeWithHigPolicy } from "../../test-utils/axe"
+import { expectForcedColorsFocusRing } from "../../test-utils/forced-colors"
 
 const STORY = "/iframe.html?id=controls-stepper--default&viewMode=story"
 
@@ -82,6 +83,11 @@ test.describe("Stepper", () => {
     await page.goto(STORY)
     const blocking = await runAxeWithHigPolicy(page, ".lq-stepper")
     expect(blocking).toEqual([])
+  })
+
+  test("forced-colors: focus ring survives as a system outline (WCAG 2.4.7)", async ({ page }) => {
+    await page.goto(STORY)
+    await expectForcedColorsFocusRing(page, page.getByRole("spinbutton", { name: "Quantity" }).first())
   })
 
   for (const vp of VIEWPORTS) {

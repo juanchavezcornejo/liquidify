@@ -15,6 +15,7 @@
  */
 import { expect, type Locator, test } from "@playwright/test"
 import { runAxeWithHigPolicy } from "../../test-utils/axe"
+import { expectForcedColorsFocusRing } from "../../test-utils/forced-colors"
 
 const STORY = "/iframe.html?id=controls-segmentedcontrol--default&viewMode=story"
 
@@ -109,6 +110,13 @@ test.describe("SegmentedControl", () => {
     await page.goto(STORY)
     const blocking = await runAxeWithHigPolicy(page, ".lq-segmented-control")
     expect(blocking).toEqual([])
+  })
+
+  test("forced-colors: focus ring survives as a system outline (WCAG 2.4.7)", async ({ page }) => {
+    await page.goto(STORY)
+    // Scope to one radiogroup — the showcase renders "Week" in several.
+    const group = page.getByRole("radiogroup", { name: "3 segments" })
+    await expectForcedColorsFocusRing(page, group.getByRole("radio", { name: "Week" }), ".lq-segmented-control-label")
   })
 
   // ADR-0026 — the indicator↔track gap is the one --lq-segmented-control-pad on BOTH
