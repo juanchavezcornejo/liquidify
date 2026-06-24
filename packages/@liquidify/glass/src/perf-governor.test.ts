@@ -14,7 +14,6 @@ const NONE: GovernorSignals = {
   reducedTransparency: false,
   saveData: false,
   deviceMemory: 8,
-  liveSurfaceCount: 1,
 }
 
 afterEach(() => vi.restoreAllMocks())
@@ -50,11 +49,6 @@ describe("resolveRenderMode (§04)", () => {
 
   it("reduced-transparency forces the frosted floor", () => {
     expect(resolveRenderMode("high", { ...NONE, reducedTransparency: true })).toBe("frosted")
-  })
-
-  it("too many live surfaces in view steps down off animation", () => {
-    const mode = resolveRenderMode("high", { ...NONE, liveSurfaceCount: 200 })
-    expect(mode).not.toBe("animated")
   })
 
   it("stacked signals take the strongest (lowest) downgrade", () => {

@@ -16,7 +16,6 @@ const NONE: GovernorSignals = {
   reducedTransparency: false,
   saveData: false,
   deviceMemory: 8,
-  liveSurfaceCount: 1,
 }
 
 /** Hand-driven scheduler: collect frame callbacks, advance manually. */

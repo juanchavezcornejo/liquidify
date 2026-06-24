@@ -18,7 +18,6 @@ const NONE: GovernorSignals = {
   reducedTransparency: false,
   saveData: false,
   deviceMemory: 8,
-  liveSurfaceCount: 1,
 }
 
 describe("deriveRenderMode (§04)", () => {
@@ -45,9 +44,5 @@ describe("deriveRenderMode (§04)", () => {
 
   it("low device memory forces idle", () => {
     expect(deriveRenderMode("high", { ...NONE, deviceMemory: 0.5 })).toBe("idle")
-  })
-
-  it("a crowded viewport forces idle", () => {
-    expect(deriveRenderMode("high", { ...NONE, liveSurfaceCount: 200 })).toBe("idle")
   })
 })
