@@ -95,6 +95,12 @@ describe("glass.css ⇄ layer builder binding (ADR-0004)", () => {
     expect(css).toMatch(/box-shadow\s*:\s*var\(--lq-shadow-glass-edge-safari/)
     expect(css).toMatch(/background\s*:\s*var\(--lq-shadow-glass-edge-light/)
     expect(css, "Safari/FF frost boost").toMatch(/blur\(calc\(var\(--lq-glass-blur[^;]*\*\s*1\.6/)
+    // Theme-aware fill: light-dark picks the whole per-scheme expression so the
+    // shifts differ — a small mix toward black in light, a larger mix toward white
+    // in dark.
+    expect(css, "Safari/FF theme-aware fill shift").toMatch(
+      /background-color\s*:\s*light-dark\(\s*color-mix\([^;]*black[^;]*color-mix\([^;]*white/,
+    )
     // Two ::after rings: the Chrome corner-light and the Safari edge-light.
     const afterCount = (css.match(/\.lq-glass::after\s*\{/g) ?? []).length
     expect(afterCount, "expected a Chrome ::after AND a Safari ::after").toBe(2)

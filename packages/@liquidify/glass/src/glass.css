@@ -164,6 +164,32 @@
       saturate(var(--lq-glass-saturate, var(--lq-glass-engine-saturate, 1.1)));
     -webkit-backdrop-filter: blur(calc(var(--lq-glass-blur, var(--lq-glass-material-blur)) * 1.6))
       saturate(var(--lq-glass-saturate, var(--lq-glass-engine-saturate, 1.1)));
+    /* No L1 warp to give the pane presence, so nudge the fill for contrast:
+       a bit DARKER in light, a bit LIGHTER in dark. light-dark() picks the WHOLE
+       per-scheme expression so the two shifts can differ — light mixes only 5%
+       toward black (a symmetric 10% read too grey/dark in light mode), dark mixes
+       10% toward white. `black`/`white` are keywords and color-mix is unmatched
+       by the ADR-0003 literal-colour guard, like --lq-glass-specular-tint above.
+       Reuses the full fill fallback chain so a consumer's --lq-glass-fill-0 tint
+       (e.g. a flooded accent) is still the base that gets nudged. */
+    background-color: light-dark(
+      color-mix(
+        in oklch,
+        var(
+          --lq-glass-fill-0,
+          var(--lq-glass-tint, light-dark(var(--lq-color-glass-tint-light), var(--lq-color-glass-tint-dark)))
+        ),
+        black 5%
+      ),
+      color-mix(
+        in oklch,
+        var(
+          --lq-glass-fill-0,
+          var(--lq-glass-tint, light-dark(var(--lq-color-glass-tint-light), var(--lq-color-glass-tint-dark)))
+        ),
+        white 10%
+      )
+    );
   }
   .lq-glass::after {
     content: "";
