@@ -62,48 +62,45 @@ describe("glass.css ⇄ layer builder binding (ADR-0004)", () => {
     expect(css).toMatch(/box-shadow\s*:[^;]*--lq-glass-specular/)
   })
 
-  it("renders the two-corner inner-border ::after in Chrome, gated by Houdini paint() (LQ-524)", () => {
-    // Chrome gets the diagonal corner glint (glass-specular-corners) on top of the
-    // L1 warp. Gated by the same url()-in-backdrop-filter + Blink-only paint() so
-    // Safari/FF take the continuous-edge-light path instead (next test).
-    expect(css, "Chrome gate must require Blink-only paint()").toMatch(/@supports[^{]*paint\(/)
-    const chromeGate = css.match(/@supports[^{]*backdrop-filter:\s*url\([^{]*paint\([^{]*\{/)
-    expect(chromeGate, "Chrome @supports gate not found").not.toBeNull()
-    // The FIRST ::after is the Chrome one (its block precedes the Safari block).
+  it("applies the continuous edge-light by default on EVERY backdrop-filter engine (LQ-70B glass-sim)", () => {
+    // Robust Safari fix: gate ONLY on backdrop-filter support — no fragile
+    // vendor/Houdini probe — so Safari (which only needs backdrop-filter) can
+    // never be missed. The block also boosts the frost (x1.6) and nudges the fill
+    // per scheme. Chrome matches too, then opts out in the paint() block below.
+    expect(css, "edge-light gate is backdrop-filter-only").toMatch(
+      /@supports\s*\(\(backdrop-filter:\s*blur\(0\)\)\s*or\s*\(-webkit-backdrop-filter:\s*blur\(0\)\)\)\s*\{/,
+    )
+    expect(css, "no fragile vendor probe gates the edge-light").not.toMatch(/-webkit-named-image/)
+    // The FIRST ::after is the edge-light (its block precedes the Chrome override).
     const after = css.match(/\.lq-glass::after\s*\{[^}]*\}/)?.[0] ?? ""
-    expect(after, ".lq-glass::after block not found").not.toBe("")
-    // Token-driven only (ADR-0003 guard above stays green).
-    expect(after).toMatch(/inset\s*:\s*var\(--lq-shadow-glass-specular-inset/)
-    expect(after).toMatch(/padding\s*:\s*var\(--lq-shadow-glass-specular-width/)
-    expect(after).toMatch(/background\s*:\s*var\(--lq-shadow-glass-specular-corners/)
-    expect(after).toMatch(/mask[^;]*var\(--lq-shadow-glass-specular-mask/)
+    expect(after).toMatch(/background\s*:\s*var\(--lq-shadow-glass-edge-light/)
+    expect(after).toMatch(/padding\s*:\s*var\(--lq-shadow-glass-specular-safari-width/)
     expect(after).toMatch(/mask-composite\s*:\s*exclude/)
-  })
-
-  it("targets Safari/FF by vendor feature (not the leaky paint() gate) and overrides Chrome (LQ-70B glass-sim)", () => {
-    // Real Safari can report @supports(background: paint()) = true, so a
-    // `not (paint)` gate would drop it onto the Chrome corner-light. Target
-    // Safari/FF by reliable vendor features (-moz-appearance / -webkit-named-image)
-    // and place the block AFTER the Chrome gate so it wins for any Safari that also
-    // matched paint(). Chrome matches neither vendor feature → keeps its look.
-    expect(css, "Safari detector").toMatch(/@supports[^{]*-webkit-named-image\([^{]*\{/)
-    expect(css, "Firefox detector in the same gate").toMatch(/@supports[^{]*-moz-appearance[^{]*-webkit-named-image/)
-    // Override order: the Safari/FF block sits after the Chrome (paint) gate.
-    expect(css.indexOf("-webkit-named-image")).toBeGreaterThan(css.indexOf("(background: paint(lq))"))
-    // The Safari path: drop the doubled specular, paint the continuous edge-light,
-    // and boost the frost (no warp depth) by re-declaring backdrop-filter.
     expect(css).toMatch(/box-shadow\s*:\s*var\(--lq-shadow-glass-edge-safari/)
-    expect(css).toMatch(/background\s*:\s*var\(--lq-shadow-glass-edge-light/)
-    expect(css, "Safari/FF frost boost").toMatch(/blur\(calc\(var\(--lq-glass-blur[^;]*\*\s*1\.6/)
-    // Theme-aware fill: light-dark picks the whole per-scheme expression so the
-    // shifts differ — a small mix toward black in light, a larger mix toward white
-    // in dark.
-    expect(css, "Safari/FF theme-aware fill shift").toMatch(
+    expect(css, "frost boost").toMatch(/blur\(calc\(var\(--lq-glass-blur[^;]*\*\s*1\.6/)
+    expect(css, "per-scheme fill nudge").toMatch(
       /background-color\s*:\s*light-dark\(\s*color-mix\([^;]*black[^;]*color-mix\([^;]*white/,
     )
-    // Two ::after rings: the Chrome corner-light and the Safari edge-light.
+  })
+
+  it("Chrome opts out via Houdini paint(): two-corner light + warp material restored (LQ-524)", () => {
+    // Chrome runs the real warp, so it overrides the default above — gated by
+    // Blink-only paint(), placed LATER so it wins for Chrome; Safari/FF lack
+    // paint() and keep the edge-light.
+    expect(css, "Chrome gate requires Blink-only paint()").toMatch(/@supports[^{]*paint\(/)
+    // The edge-light default must precede the Chrome paint override.
+    expect(css.indexOf("glass-edge-light")).toBeLessThan(css.indexOf("(background: paint(lq))"))
+    // After the paint gate = the Chrome block: it restores the warp material (url
+    // filter + normal, un-boosted blur) + base fill and paints the two-corner light.
+    const chromeBlock = css.slice(css.indexOf("(background: paint(lq))"))
+    expect(chromeBlock, "Chrome restores the warp url() filter").toMatch(/backdrop-filter:\s*var\(--lq-glass-filter/)
+    expect(chromeBlock, "Chrome blur is NOT boosted").not.toMatch(/\*\s*1\.6/)
+    expect(chromeBlock, "Chrome restores base fill").toMatch(/background-color:\s*var\(\s*--lq-glass-fill-0/)
+    expect(chromeBlock).toMatch(/box-shadow\s*:\s*var\(--lq-shadow-glass-edge-chrome/)
+    expect(chromeBlock).toMatch(/background\s*:\s*var\(--lq-shadow-glass-specular-corners/)
+    // Two ::after rings total: the default edge-light + the Chrome corner-light.
     const afterCount = (css.match(/\.lq-glass::after\s*\{/g) ?? []).length
-    expect(afterCount, "expected a Chrome ::after AND a Safari ::after").toBe(2)
+    expect(afterCount, "edge-light ::after + Chrome corner-light ::after").toBe(2)
   })
 
   it("derives the corner light colour from the surface fill so it inherits the tint (LQ-524)", () => {

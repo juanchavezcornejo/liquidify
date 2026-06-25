@@ -93,85 +93,35 @@
 }
 
 /* Specular (default): the crisp inset rim box-shadow above — Apple's thin edge
-   highlight, not a broad top glow. In Chrome it is replaced by the inner corner
-   light ::after below (LQ-524); on Safari/Firefox (no L1 warp) it is replaced by
-   the continuous inner edge-light + frost boost in the LQ-70B glass-sim block. */
+   highlight. It is the cascade origin both engine paths below re-declare. */
 
-/* LQ-524 — Chrome inner corner light. A thin, tint-inherited (whiter, a bit
-   opaque) light hugging the TL + BR CORNERS, sitting INSIDE the rounded edge: a
-   masked gradient ring on ::after, pulled in by a small inset so it reads as an
-   inner border, not an outline on the edge. Gated to Chrome/Blink: @supports
-   tests *syntax*, and Safari parses `backdrop-filter: url()` as valid (it just
-   no-ops it), so that gate alone would leak — pairing it with Houdini `paint()`
-   narrows it toward Blink. Some Safari builds also report paint(), so Safari may
-   match here too; the LQ-70B glass-sim block below targets Safari/FF by vendor
-   feature and, sitting later, overrides this for them. All values are tokens (ADR-0003); the
-   mask paint is a token so no literal colour lands here. The uniform white
-   box-shadow specular is dropped in Chrome by re-declaring box-shadow with
-   `glass-edge-chrome` (the inline --lq-glass-specular can't be overridden from a
-   stylesheet), keeping only the bottom grounding shade + elevation. */
-@supports (backdrop-filter: url(#lq-glass-refraction-rect-low)) and (background: paint(lq)) {
-  .lq-glass {
-    box-shadow: var(--lq-shadow-glass-edge-chrome), var(--lq-glass-elevation, var(--lq-shadow-ambient-2));
-  }
-  .lq-glass::after {
-    content: "";
-    position: absolute;
-    /* Inset a hair so the light sits inside the rounded edge (inner border),
-       not on/over it; the padding-box mask-exclude then carves it to a hairline
-       ring whose paint is bright only at the TL + BR corners. */
-    inset: var(--lq-shadow-glass-specular-inset);
-    border-radius: inherit;
-    padding: var(--lq-shadow-glass-specular-width);
-    background: var(--lq-shadow-glass-specular-corners);
-    opacity: var(--lq-shadow-glass-specular-opacity);
-    -webkit-mask:
-      linear-gradient(var(--lq-shadow-glass-specular-mask) 0 0) content-box,
-      linear-gradient(var(--lq-shadow-glass-specular-mask) 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
-    pointer-events: none;
-  }
-}
-
-/* LQ-70B glass-sim — Safari/Firefox inner edge-light + frost boost. The L1
-   refraction warp (url() in backdrop-filter) is Blink-only, so Safari/FF render
-   flat. Give them the CONTINUOUS full-perimeter edge-light (glass-edge-light) and
-   a heavier frost to compensate, WITHOUT a fourth layer or recovering warp.
-
-   Engine targeting: the paint() trick the Chrome block uses does NOT reliably
-   exclude real Safari — some Safari builds answer @supports(background: paint())
-   = true (Chromium=true, but real Safari can too), so a `not (paint)` gate would
-   drop Safari and it would fall back to the Chrome corner-light. So this block
-   (a) targets Firefox + Safari by RELIABLE vendor features — `-moz-appearance`
-   (Gecko-only) OR `-webkit-named-image` (a WebKit/Apple image function Blink
-   dropped; verified Chromium=false / WebKit=true) — and (b) sits AFTER the Chrome
-   block, so for any Safari that also matched the Chrome gate, this later, equal-
-   specificity rule wins. Chrome matches neither vendor feature, so it keeps its
-   corner-light + warp untouched. `(backdrop-filter)` is still required so a
-   no-backdrop-filter browser falls through to the opaque block below.
-   Re-declares box-shadow (drop the doubled uniform specular via glass-edge-safari)
-   and backdrop-filter (×1.6 frost — Safari/FF only; the warp's depth is gone, so
-   lean harder on blur). The ::after is pure CSS (gradient + mask), no Houdini;
-   every primitive is floor-safe (Safari 17.5 / FF 120). The -webkit-named-image
-   Safari detector below is valid WebKit CSS biome's function list omits, so
-   noUnknownFunction is disabled for this file in biome.json overrides. */
-@supports ((backdrop-filter: blur(0)) or (-webkit-backdrop-filter: blur(0))) and
-  ((-moz-appearance: none) or (background: -webkit-named-image(apple-pay-logo-black))) {
+/* LQ-70B glass-sim — inner edge-light + frost boost + theme fill, the DEFAULT for
+   EVERY backdrop-filter engine (Safari + Firefox + Chrome). The L1 refraction
+   warp (url() in backdrop-filter) is Blink-only, so Safari/FF would read flat;
+   the continuous full-perimeter edge-light (glass-edge-light), a x1.6 frost, and
+   a per-scheme fill nudge compensate WITHOUT a fourth layer or recovering warp.
+   Gating ONLY on backdrop-filter support is the robust part: Safari just needs
+   backdrop-filter (it definitely has it), so a fragile vendor/Houdini probe can
+   never miss it — @supports engine-sniffing proved unreliable across real Safari
+   builds (Apple-only WebKit functions and paint() answer differently in real
+   Safari than in Chromium's WebKit). Chrome ALSO matches here, then opts out in the paint()-gated
+   block below (Chrome-only, sits LATER → wins for Blink): it restores the warp
+   material + normal blur + base fill and swaps in its corner-light. A
+   no-backdrop-filter browser matches neither and falls to the opaque block
+   further down. Floor-safe (Safari 17.5 / FF 120); black/white are keywords and
+   color-mix/light-dark are unmatched by the ADR-0003 guard (cf -specular-tint). */
+@supports ((backdrop-filter: blur(0)) or (-webkit-backdrop-filter: blur(0))) {
   .lq-glass {
     box-shadow: var(--lq-shadow-glass-edge-safari), var(--lq-glass-elevation, var(--lq-shadow-ambient-2));
     backdrop-filter: blur(calc(var(--lq-glass-blur, var(--lq-glass-material-blur)) * 1.6))
       saturate(var(--lq-glass-saturate, var(--lq-glass-engine-saturate, 1.1)));
     -webkit-backdrop-filter: blur(calc(var(--lq-glass-blur, var(--lq-glass-material-blur)) * 1.6))
       saturate(var(--lq-glass-saturate, var(--lq-glass-engine-saturate, 1.1)));
-    /* No L1 warp to give the pane presence, so nudge the fill for contrast:
-       a bit DARKER in light, a bit LIGHTER in dark. light-dark() picks the WHOLE
-       per-scheme expression so the two shifts can differ — light mixes only 5%
-       toward black (a symmetric 10% read too grey/dark in light mode), dark mixes
-       10% toward white. `black`/`white` are keywords and color-mix is unmatched
-       by the ADR-0003 literal-colour guard, like --lq-glass-specular-tint above.
-       Reuses the full fill fallback chain so a consumer's --lq-glass-fill-0 tint
-       (e.g. a flooded accent) is still the base that gets nudged. */
+    /* Fill nudge for contrast (no warp to give the pane presence): a bit DARKER
+       in light, a bit LIGHTER in dark. light-dark() picks the WHOLE per-scheme
+       expression so the shifts differ — light mixes 5% toward black, dark mixes
+       10% toward white. Reuses the full fill fallback chain so a consumer's
+       flooded --lq-glass-fill-0 tint is still the base that gets nudged. */
     background-color: light-dark(
       color-mix(
         in oklch,
@@ -199,6 +149,49 @@
     padding: var(--lq-shadow-glass-specular-safari-width);
     background: var(--lq-shadow-glass-edge-light);
     opacity: var(--lq-shadow-glass-specular-safari-opacity);
+    -webkit-mask:
+      linear-gradient(var(--lq-shadow-glass-specular-mask) 0 0) content-box,
+      linear-gradient(var(--lq-shadow-glass-specular-mask) 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+}
+
+/* LQ-524 — Chrome/Blink override. Chrome runs the real L1 warp, so it opts OUT
+   of the glass-sim compensations above: restore the warp material (url() filter +
+   normal, un-boosted blur) and the base fill, drop the doubled uniform specular
+   via glass-edge-chrome, and swap the continuous edge-light for the tuned
+   two-corner inner light (glass-specular-corners). Gated to Blink via Houdini
+   `paint()` (Chromium-only; Safari/Firefox lack the Painting API, so they keep
+   the glass-sim block above). This block sits LATER than that block with equal
+   specificity, so it wins for Chrome. The ::after is pure CSS (gradient + mask);
+   all values are tokens (ADR-0003). */
+@supports (backdrop-filter: url(#lq-glass-refraction-rect-low)) and (background: paint(lq)) {
+  .lq-glass {
+    box-shadow: var(--lq-shadow-glass-edge-chrome), var(--lq-glass-elevation, var(--lq-shadow-ambient-2));
+    backdrop-filter: var(--lq-glass-filter, url(#lq-glass-refraction-rect-low))
+      blur(var(--lq-glass-blur, var(--lq-glass-material-blur)))
+      saturate(var(--lq-glass-saturate, var(--lq-glass-engine-saturate, 1.1)));
+    -webkit-backdrop-filter: var(--lq-glass-filter, url(#lq-glass-refraction-rect-low))
+      blur(var(--lq-glass-blur, var(--lq-glass-material-blur)))
+      saturate(var(--lq-glass-saturate, var(--lq-glass-engine-saturate, 1.1)));
+    background-color: var(
+      --lq-glass-fill-0,
+      var(--lq-glass-tint, light-dark(var(--lq-color-glass-tint-light), var(--lq-color-glass-tint-dark)))
+    );
+  }
+  .lq-glass::after {
+    content: "";
+    position: absolute;
+    /* Inset a hair so the light sits inside the rounded edge (inner border), not
+       on/over it; the padding-box mask-exclude carves it to a hairline ring whose
+       paint is bright only at the TL + BR corners. */
+    inset: var(--lq-shadow-glass-specular-inset);
+    border-radius: inherit;
+    padding: var(--lq-shadow-glass-specular-width);
+    background: var(--lq-shadow-glass-specular-corners);
+    opacity: var(--lq-shadow-glass-specular-opacity);
     -webkit-mask:
       linear-gradient(var(--lq-shadow-glass-specular-mask) 0 0) content-box,
       linear-gradient(var(--lq-shadow-glass-specular-mask) 0 0);
