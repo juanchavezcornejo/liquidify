@@ -78,6 +78,12 @@ work above the mechanical bar, hence Opus. Commits reference
   `@testing-library/react` dev deps for the two component layers.
 - Consumers import `@liquidify/glass/glass.css` once; class names are the
   stable styling surface.
+- L3's specular may render via a masked `.lq-glass::after` (a gradient carved to a
+  hairline inner-border ring) in addition to the box-shadow rim — a per-engine
+  `@supports` choice (Chrome's two-corner glint; Safari/FF's continuous
+  `glass-edge-light`, LQ-70B glass-sim). This is the same L3 finish layer rendered
+  as a pseudo-element, **not a fourth layer**; the "three layers, no fourth"
+  invariant holds.
 
 ## Rejected alternatives
 

@@ -33,6 +33,22 @@
       "$value": "0.5",
       "$description": "LQ-524: overall opacity of the corner-light ::after — the corner peak reads at this alpha, fading to transparent. 0.5 = half-opaque specular."
     },
+    "glass-edge-safari": {
+      "$value": "inset 0 0.5pt 0.25pt rgba(255, 255, 255, 0.45), inset 0 -0.6pt 0 rgba(0, 0, 0, 0.20)",
+      "$description": "LQ-70B glass-sim: Safari/Firefox glass-edge. Like glass-edge-chrome it drops the bright uniform top-white specular + outer white ring (the double-specular vs the ::after edge-light), but keeps a FAINT top hairline + the bottom grounding shade since Safari/FF have no L1 refraction warp to add depth. Paired with the continuous inner edge-light ::after (glass-edge-light)."
+    },
+    "glass-edge-light": {
+      "$value": "conic-gradient(from 135deg, var(--lq-glass-specular-tint, rgba(255, 255, 255, 0.95)), color-mix(in oklch, var(--lq-glass-specular-tint, white), transparent 45%) 25%, var(--lq-glass-specular-tint, rgba(255, 255, 255, 0.95)) 50%, color-mix(in oklch, var(--lq-glass-specular-tint, white), transparent 45%) 75%, var(--lq-glass-specular-tint, rgba(255, 255, 255, 0.95)))",
+      "$description": "LQ-70B glass-sim: Safari/Firefox CONTINUOUS inner edge-light — the full-perimeter equivalent of the Chrome two-corner glass-specular-corners, used where the L1 refraction warp can't run (url() in backdrop-filter is Blink-only). A conic sweep peaking on the TL/BR diagonal (from 135deg), bright (~55% floor via color-mix transparent 45%) so the whole inner ring reads as a lit bevel WITHOUT the warp's help. Tint-inheriting via --lq-glass-specular-tint. iOS strongest."
+    },
+    "glass-specular-safari-width": {
+      "$value": "2pt",
+      "$description": "LQ-70B glass-sim: thickness of the Safari/FF inner edge-light ::after ring. DELIBERATELY wider than Chrome's near-invisible glass-specular-width hairline — Safari/FF have no L1 warp, so the edge-light is the primary glass cue and must read as a visible inner bevel."
+    },
+    "glass-specular-safari-opacity": {
+      "$value": "0.7",
+      "$description": "LQ-70B glass-sim: opacity of the Safari/FF inner edge-light ::after. Well above Chrome's glass-specular-opacity (0.5) since the edge-light carries the glass look alone (no warp depth)."
+    },
     "ambient-1": { "$value": "0 2pt 6pt rgba(0, 0, 0, 0.10)" },
     "ambient-2": {
       "$value": "0 8pt 22pt rgba(0, 0, 0, 0.20)",

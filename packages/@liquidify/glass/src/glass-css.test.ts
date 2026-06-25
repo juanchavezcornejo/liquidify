@@ -55,34 +55,49 @@ describe("glass.css ⇄ layer builder binding (ADR-0004)", () => {
     expect(css).toMatch(/\.lq-glass\s*>\s*\*\s*\{[^}]*z-index\s*:\s*1\b/)
   })
 
-  it("keeps the box-shadow inset rim as the default/Safari specular (LQ-524)", () => {
-    // The box-shadow --lq-glass-specular remains the baseline highlight; Safari
-    // (no url() in backdrop-filter) renders this and nothing else.
+  it("keeps the box-shadow --lq-glass-specular as the base rim (per-engine overrides below) (LQ-524)", () => {
+    // The base .lq-glass box-shadow carries --lq-glass-specular; Chrome and
+    // Safari/FF each re-declare box-shadow in their @supports block (the inline
+    // custom prop can't be overridden), so this base rim is the cascade origin.
     expect(css).toMatch(/box-shadow\s*:[^;]*--lq-glass-specular/)
   })
 
-  it("adds a Chrome-only inner-border corner light ::after gated by @supports (LQ-524)", () => {
-    // LQ-524: the edge highlight is a thin, tint-inherited inset light hugging the
-    // TL + BR corners — a masked ring on .lq-glass::after, inset so it reads inside
-    // the rounded edge. Gated to Chrome via the same url()-in-backdrop-filter + the
-    // Blink-only paint() capability so Safari keeps its box-shadow-only specular.
-    expect(css, "gate must require Blink-only paint() to exclude Safari").toMatch(/@supports[^{]*paint\(/)
+  it("renders the two-corner inner-border ::after in Chrome, gated by Houdini paint() (LQ-524)", () => {
+    // Chrome gets the diagonal corner glint (glass-specular-corners) on top of the
+    // L1 warp. Gated by the same url()-in-backdrop-filter + Blink-only paint() so
+    // Safari/FF take the continuous-edge-light path instead (next test).
+    expect(css, "Chrome gate must require Blink-only paint()").toMatch(/@supports[^{]*paint\(/)
+    const chromeGate = css.match(/@supports[^{]*backdrop-filter:\s*url\([^{]*paint\([^{]*\{/)
+    expect(chromeGate, "Chrome @supports gate not found").not.toBeNull()
+    // The FIRST ::after is the Chrome one (its block precedes the Safari block).
     const after = css.match(/\.lq-glass::after\s*\{[^}]*\}/)?.[0] ?? ""
     expect(after, ".lq-glass::after block not found").not.toBe("")
-    // Token-driven only (ADR-0003 guard above stays green): inset, width, the
-    // corner gradient, and the mask paint are all custom properties.
+    // Token-driven only (ADR-0003 guard above stays green).
     expect(after).toMatch(/inset\s*:\s*var\(--lq-shadow-glass-specular-inset/)
     expect(after).toMatch(/padding\s*:\s*var\(--lq-shadow-glass-specular-width/)
     expect(after).toMatch(/background\s*:\s*var\(--lq-shadow-glass-specular-corners/)
     expect(after).toMatch(/mask[^;]*var\(--lq-shadow-glass-specular-mask/)
     expect(after).toMatch(/mask-composite\s*:\s*exclude/)
-    // The ::after must live inside the Chrome capability gate so it cannot leak
-    // to the Safari path.
-    const gate = css.match(/@supports[^{]*backdrop-filter:\s*url\([^{]*\{/)
-    expect(gate, "Chrome @supports gate not found").not.toBeNull()
-    const gateStart = css.indexOf(gate?.[0] ?? " ")
-    const afterStart = css.indexOf(".lq-glass::after")
-    expect(afterStart).toBeGreaterThan(gateStart)
+  })
+
+  it("targets Safari/FF by vendor feature (not the leaky paint() gate) and overrides Chrome (LQ-70B glass-sim)", () => {
+    // Real Safari can report @supports(background: paint()) = true, so a
+    // `not (paint)` gate would drop it onto the Chrome corner-light. Target
+    // Safari/FF by reliable vendor features (-moz-appearance / -webkit-named-image)
+    // and place the block AFTER the Chrome gate so it wins for any Safari that also
+    // matched paint(). Chrome matches neither vendor feature → keeps its look.
+    expect(css, "Safari detector").toMatch(/@supports[^{]*-webkit-named-image\([^{]*\{/)
+    expect(css, "Firefox detector in the same gate").toMatch(/@supports[^{]*-moz-appearance[^{]*-webkit-named-image/)
+    // Override order: the Safari/FF block sits after the Chrome (paint) gate.
+    expect(css.indexOf("-webkit-named-image")).toBeGreaterThan(css.indexOf("(background: paint(lq))"))
+    // The Safari path: drop the doubled specular, paint the continuous edge-light,
+    // and boost the frost (no warp depth) by re-declaring backdrop-filter.
+    expect(css).toMatch(/box-shadow\s*:\s*var\(--lq-shadow-glass-edge-safari/)
+    expect(css).toMatch(/background\s*:\s*var\(--lq-shadow-glass-edge-light/)
+    expect(css, "Safari/FF frost boost").toMatch(/blur\(calc\(var\(--lq-glass-blur[^;]*\*\s*1\.6/)
+    // Two ::after rings: the Chrome corner-light and the Safari edge-light.
+    const afterCount = (css.match(/\.lq-glass::after\s*\{/g) ?? []).length
+    expect(afterCount, "expected a Chrome ::after AND a Safari ::after").toBe(2)
   })
 
   it("derives the corner light colour from the surface fill so it inherits the tint (LQ-524)", () => {

@@ -92,6 +92,16 @@
           }
         }
       }
+    },
+    {
+      "includes": ["packages/@liquidify/glass/src/glass.css"],
+      "linter": {
+        "rules": {
+          "correctness": {
+            "noUnknownFunction": "off"
+          }
+        }
+      }
     }
   ]
 }
