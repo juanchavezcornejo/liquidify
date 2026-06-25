@@ -20,23 +20,73 @@ GREEN=autonomous low-risk · YELLOW=shipped w/ a judgment call to confirm · RED
 - **CI** (61a9029): confirmed all 15 new checkers auto-run in the existing `structural`/`verify` jobs (none in any skip list) + the dedicated B4/B13 jobs; documented them in the job comments.
 - Still on hold per your call: **B5, B11, B12, B14**. Branch re-verified CI-green (pre-commit + pre-push exit 0; 1089 checker self-tests; glass 200 + tokens 40 + react 595 tests).
 
-## Per-ticket status — 16 SHIPPED, 4 deferred. Branch CI-green (pre-commit+pre-push exit 0).
+## SESSION 2 UPDATE — B5/B11/B12/B14 picked up (+5 commits, CI-green)
+All four formerly-deferred tickets now have their ship-green slice landed. Branch
+re-verified: `pre-commit --strict` exit 0; `pre-push --strict --skip visual_regression`
+exit 0 against the full 86-file branch diff; 603 react unit tests + 7 forced-colors
+e2e (chromium) + 1110 checker self-tests pass. `visual_regression` is local-red ONLY
+(CI-generated baselines vs local rendering — proven environmental: the diff is
+identical on the clean tree, ratio ~0.02 vs 0.005 threshold) and passes in CI; local
+baselines were NOT regenerated (would overwrite CI-correct pixels).
+
+- **B14a → SHIPPED** (dfc6885): RELEASE.md honesty fix. The doc was 3 commits stale —
+  glass/tokens marked `private:true` + motion omitted (all three are publishable today,
+  no `private` field; the B4 gate enforces it), §20 "build ⏳ / exports src/" (wired by
+  70A tsup→dist + B4 `prepack`), and a non-existent `prepublishOnly` hook (real =
+  `prepack` on all 4). The plan's "`spec:lock` in RELEASE.md" claim was ITSELF stale —
+  RELEASE.md never mentioned it; nothing to reconcile.
+- **B5 → SHIPPED scaffolding** (ab00d1a): the visual gate is matrix-ready — a
+  `visual-firefox` project (`grep /@firefox/`, inert no-op today) + `visual_regression`
+  parametrized off `GATE_PROJECTS` (default `('visual',)` renders byte-identical). The
+  self-test pins the chromium-only active set + proves multi-project parametrization.
+- **B11 → SHIPPED full** (3dc4d75 + a2f1423): the a11y-output verification the apparatus
+  lacked. (a) unit-axe — `runAxeUnit` jsdom helper + an axe assertion on all 8 component
+  tests; axe-core was ALREADY a devDep and all 8 are axe-clean, so NO new dep, NO
+  grandfather, runs in CI vitest (603/603). The logged "vitest-axe devdep decision" was
+  moot. (b) forced-colors — `expectForcedColorsFocusRing` helper + a focus-ring e2e on
+  all 7 interactive components (all pass chromium); progress-indicator (role=progressbar)
+  is the lone `NON_INTERACTIVE` exemption. `forced_colors_a11y.py` (pre-push, error) gates
+  both proofs per component, green at HEAD.
+- **B12 → SHIPPED core** (5cdc5c8): A9's three inline NaN-aria guards consolidated into
+  `src/shared/finite.ts` (`clampFinite`/`coerceFinite`); slider/stepper/progress migrated
+  behaviour-identical (183 tests incl. every A9 assertion green; default render
+  byte-identical). `finite_guard_adopted.py` (pre-commit, error) requires any
+  `Number.isFinite` hand-roller to import the util — green, no grandfather, keys on the
+  guard signal so text-field's `LineLimit.min/max` is not a false positive.
+
+## DECISIONS NOW OWED (3 genuine forks left after the ship-green slices)
+- **D1 (B14 tooling).** RELEASE.md deliberately chose "no changesets … fewer moving parts
+  on a solo lib." B14 wants changesets + commitlint + api-extractor (3 devDeps, lockfile
+  churn) — this REVERSES a documented decision, so it is your call. Forced fact: react →
+  glass/tokens/motion are `workspace:*`, so a react-only publish is infeasible; the whole
+  chain must publish (already all-publishable). Cheapest honest add = commitlint (mirrors
+  `conventional_commit.py`, low risk); changesets = philosophy reversal; api-extractor =
+  large (needs built dist + a committed `.api.md` baseline + a freshness gate).
+- **D2 (B12 warnOnce).** Ship a dev `warnOnce` on invalid props (inverted bounds, L67)? A
+  browser-surfaced warning needs `console.*`, which `no_debug_statements` (error, no
+  allowlist) bars. Options: (a) a narrow carve-out for one `NODE_ENV`-guarded dev-warn
+  module; (b) defer. I defaulted to (b) — `finite.ts` ships pure.
+- **D3 (B5 baselines).** Generate + human-pixel-review per-component firefox/webkit
+  baselines, flip the matrix to gating, add the CI binary install? Binaries are installed
+  locally; the blocker is your eyes (by-design cross-engine glass diffs, L10).
+
+## Per-ticket status — 20 shipped (ship-green slices), 3 owner-forks open. Branch CI-green.
 | ID | Title | Status | Commit |
 |----|-------|--------|--------|
 | B1 | Output-verification gate (keystone) | ✅ SHIPPED | 7463071 |
 | B2 | Spec↔impl base-class drift (v1) | ✅ SHIPPED | 7dceed5 |
 | B3 | Component↔index export-parity | ✅ SHIPPED | b69dff0 |
 | B4 | CI publishable-artifact gate | ✅ SHIPPED | 305648f |
-| B5 | Browser matrix in CI | ⛔ DEFERRED (RED) | — |
+| B5 | Browser matrix in CI | ✅ SHIPPED scaffolding (baselines RED) | ab00d1a |
 | B6 | browserslist floor enforcement | ✅ SHIPPED | f99e3c6 |
 | B7 | Real mutation testing (Stryker) | ✅ SHIPPED (gate+config; run/CI deferred) | 5b1f5af |
 | B8 | Regression corpus + checker | ✅ SHIPPED | 7bce4c6 |
 | B9 | Per-state visual baselines | ✅ SHIPPED (checker; PNG backfill deferred) | 8d1a638 |
 | B10 | RTL lint + spec section | ✅ SHIPPED (lint half; spec-section deferred) | 9883a41 |
-| B11 | forced-colors + unit-tier a11y | ⛔ DEFERRED (devdep decision) | — |
-| B12 | Dev-warning + finite-guard util | ⛔ DEFERRED (source refactor risk) | — |
+| B11 | forced-colors + unit-tier a11y | ✅ SHIPPED | 3dc4d75, a2f1423 |
+| B12 | Dev-warning + finite-guard util | ✅ SHIPPED core (warnOnce deferred) | 5cdc5c8 |
 | B13 | Supply-chain governance | ✅ SHIPPED | 1d9bd3b |
-| B14 | Release automation | ⛔ DEFERRED (large + devdeps) | — |
+| B14 | Release automation | ✅ SHIPPED B14a doc-fix (tooling deferred) | dfc6885 |
 | B15 | Cross-platform token-key parity | ✅ SHIPPED + fixed at source | 3a774e4, 1ff417b |
 | B16 | Widen color/style scan scope | ✅ SHIPPED | 1a2bf0d |
 | B17 | waapi gate covers the lens | ✅ SHIPPED | a0ddd6f |
