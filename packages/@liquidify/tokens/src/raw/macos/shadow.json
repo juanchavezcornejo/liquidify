@@ -39,8 +39,8 @@
       "$description": "LQ-70B glass-sim: Safari/Firefox glass-edge — drops the uniform top-white specular + outer ring (double-specular vs the ::after edge-light), keeps a faint top hairline + bottom grounding (no L1 warp to add depth). Paired with glass-edge-light. macOS subtler than iOS."
     },
     "glass-edge-light": {
-      "$value": "conic-gradient(from 135deg, var(--lq-glass-specular-tint, rgba(255, 255, 255, 0.9)), color-mix(in oklch, var(--lq-glass-specular-tint, white), transparent 55%) 25%, var(--lq-glass-specular-tint, rgba(255, 255, 255, 0.9)) 50%, color-mix(in oklch, var(--lq-glass-specular-tint, white), transparent 55%) 75%, var(--lq-glass-specular-tint, rgba(255, 255, 255, 0.9)))",
-      "$description": "LQ-70B glass-sim: Safari/Firefox continuous inner edge-light — full-perimeter equivalent of glass-specular-corners where the Blink-only L1 warp can't run. Conic sweep peaking on the TL/BR diagonal, ~45% floor (transparent 55%). Tint-inheriting via --lq-glass-specular-tint. macOS subtler than iOS."
+      "$value": "rgba(255, 255, 255, 0.85)",
+      "$description": "LQ-70B glass-sim: Safari/Firefox inner border — a simple solid white fill (no tint var, so Safari and Firefox render the identical border) carved to a uniform ring of glass-specular-safari-width by the ::after mask. Was a conic edge-light; simplified to an even border. macOS subtler than iOS."
     },
     "glass-specular-safari-width": {
       "$value": "1.5pt",

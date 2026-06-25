@@ -23,14 +23,7 @@
   --lq-shadow-glass-specular-opacity: 0.5;
   --lq-shadow-glass-edge-safari:
     inset 0 0.03125rem 0.015625rem rgba(255, 255, 255, 0.45), inset 0 -0.0375rem 0 rgba(0, 0, 0, 0.2);
-  --lq-shadow-glass-edge-light: conic-gradient(
-    from 135deg,
-    var(--lq-glass-specular-tint, rgba(255, 255, 255, 0.95)),
-    color-mix(in oklch, var(--lq-glass-specular-tint, white), transparent 45%) 25%,
-    var(--lq-glass-specular-tint, rgba(255, 255, 255, 0.95)) 50%,
-    color-mix(in oklch, var(--lq-glass-specular-tint, white), transparent 45%) 75%,
-    var(--lq-glass-specular-tint, rgba(255, 255, 255, 0.95))
-  );
+  --lq-shadow-glass-edge-light: rgba(255, 255, 255, 0.9);
   --lq-shadow-glass-specular-safari-width: 0.125rem;
   --lq-shadow-glass-specular-safari-opacity: 0.7;
   --lq-shadow-ambient-1: 0 0.125rem 0.375rem rgba(0, 0, 0, 0.1);
