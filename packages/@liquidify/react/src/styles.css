@@ -4368,3 +4368,96 @@
     animation: none;
   }
 }
+
+/* ======================================================================== */
+/* Popup (LQ-726) — shared anchored-popover primitive.                       */
+/*                                                                           */
+/* A floating glass panel portalled to <body>, anchored to its trigger with */
+/* an optional caret. The reusable substrate ActionSheet builds on. Three    */
+/* classes (+ a caret + an inner column):                                    */
+/*   .lq-popup-trigger  — the trigger; resets default button chrome (the     */
+/*                        consumer supplies its own).                        */
+/*   .lq-popup-content  — the portalled glass panel, positioned `fixed` at   */
+/*                        the measured anchor (--lq-popup-anchor-*), blooming */
+/*                        from the anchor edge per data-placement.           */
+/*   .lq-popup-caret    — the nub pointing at the trigger (anchor edge).     */
+/* Named lq-popup-, NOT lq-popover- (that namespace is reserved for the      */
+/* distinct future Popover). Geometry + colour via --lq-* tokens (ADR-0003). */
+/* ======================================================================== */
+
+.lq-popup-trigger {
+  /* No glass of its own — a bare reset so any consumer chrome wraps cleanly. */
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.lq-popup-content {
+  position: fixed;
+  left: var(--lq-popup-anchor-x, 50%);
+  top: var(--lq-popup-anchor-y, 50%);
+  z-index: var(--lq-z-overlay);
+  border-radius: var(--lq-radius-14);
+  padding: var(--lq-space-8);
+  box-shadow: var(--lq-shadow-presentational);
+  /* Bloom in: scale + fade from the anchor edge. The `scale` property is
+     independent of `transform` (which carries the per-placement positioning),
+     so the two compose without clobbering each other. */
+  animation: lq-popup-bloom var(--lq-duration-standard) var(--lq-easing-spring-soft);
+}
+
+.lq-popup-content[data-placement="bottom"] {
+  /* Panel below the trigger: its top-centre seats on the anchor (trigger
+     bottom-centre), nudged down by one gap. */
+  transform: translate(-50%, var(--lq-space-8));
+  transform-origin: top center;
+}
+
+.lq-popup-content[data-placement="top"] {
+  /* Panel above the trigger: its bottom-centre seats on the anchor (trigger
+     top-centre), lifted fully above and nudged up by one gap. */
+  transform: translate(-50%, calc(-100% - var(--lq-space-8)));
+  transform-origin: bottom center;
+}
+
+.lq-popup-content-inner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lq-space-2);
+}
+
+.lq-popup-caret {
+  /* A rotated square seated on the anchor edge, inheriting the panel's base
+     glass fill (--lq-glass-fill-0 cascades from the .lq-glass parent) so it
+     reads continuous with the panel. */
+  position: absolute;
+  left: 50%;
+  width: var(--lq-space-16);
+  height: var(--lq-space-16);
+  background-color: var(--lq-glass-fill-0);
+  border-radius: var(--lq-radius-4);
+  transform: translateX(-50%) rotate(45deg);
+}
+
+.lq-popup-content[data-placement="bottom"] .lq-popup-caret {
+  /* Trigger is above → caret on the panel's top edge. */
+  top: calc(var(--lq-space-8) * -1);
+}
+
+.lq-popup-content[data-placement="top"] .lq-popup-caret {
+  /* Trigger is below → caret on the panel's bottom edge. */
+  bottom: calc(var(--lq-space-8) * -1);
+}
+
+@keyframes lq-popup-bloom {
+  from {
+    opacity: 0;
+    scale: 0.9;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lq-popup-content {
+    animation: none;
+  }
+}
