@@ -89,6 +89,7 @@ mutually-exclusive colour renders, each driven by a `data-*` styling hook:
 | `secondary`  | De-emphasised text — `color="secondary"` → `data-color="secondary"` → `--lq-color-label-secondary-*`. |
 | `tertiary`   | Further de-emphasised — `color="tertiary"` → `data-color="tertiary"` → `--lq-color-label-tertiary-*`. |
 | `quaternary` | The faintest label — `color="quaternary"` → `data-color="quaternary"` → `--lq-color-label-quaternary-*`. |
+| `inherit`    | Takes the surrounding host's colour — `color="inherit"` → `data-color="inherit"` → `color: inherit`. The seam for a Text nested inside a colour-bearing host (an accent picker trigger, a state-recoloured toggle-button label) so the type inherits rather than forcing a label role (ADR-0028). |
 | `tinted`     | A system hue — `tint` → `data-tint` → the shared `--lq-tint-current`, overriding the label colour (`data-color` is then omitted). |
 
 The `-ic` increased-contrast palette is automatic via the token cascade
@@ -143,7 +144,8 @@ selectors in `styles.css`, never inline `style`.
   `--lq-font-weight-semibold`; the base is `--lq-font-weight-regular`.
 - **Colour** (per `data-color`): the label hierarchy `--lq-color-label-{primary,
   secondary,tertiary,quaternary}-{light,dark}` via `light-dark()` (each with an
-  `-ic` increased-contrast sibling).
+  `-ic` increased-contrast sibling). `data-color="inherit"` carries no token — it
+  is bare `color: inherit`, the host-colour seam (ADR-0028).
 - **Tint** (per `data-tint`): the shared `--lq-tint-current` map (LQ-733), an
   attribute-only source of truth; `gray` falls back to the secondary label.
 - **Leading** (per `data-leading`): `--lq-line-height-{tight,standard,relaxed,loose}`

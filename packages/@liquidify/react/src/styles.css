@@ -4235,6 +4235,14 @@
   color: light-dark(var(--lq-color-label-quaternary-light), var(--lq-color-label-quaternary-dark));
 }
 
+/* Inherit colour — the seam for a Text nested inside a colour-bearing host (an
+   accent picker trigger, a state-recoloured toggle-button label). At (0,2,0) it
+   beats the base `.lq-text` fallback colour, so the type takes the host's colour
+   instead of a label-hierarchy role (ADR-0028). */
+.lq-text[data-color="inherit"] {
+  color: inherit;
+}
+
 /* Leading override (SwiftUI .lineSpacing) — declared AFTER the variant rules so
    an explicit lineHeight wins over the variant's baked line-height. */
 .lq-text[data-leading="tight"] {

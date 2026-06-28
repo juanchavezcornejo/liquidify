@@ -128,6 +128,11 @@ describe("Text — colour states", () => {
     render(<Text color="quaternary">Quaternary</Text>)
     expect(screen.getByText("Quaternary")).toHaveAttribute("data-color", "quaternary")
   })
+
+  it("inherit: color='inherit' sets data-color='inherit' (host colour seam, ADR-0028)", () => {
+    render(<Text color="inherit">Inherited</Text>)
+    expect(screen.getByText("Inherited")).toHaveAttribute("data-color", "inherit")
+  })
 })
 
 // ---------------------------------------------------------------------------

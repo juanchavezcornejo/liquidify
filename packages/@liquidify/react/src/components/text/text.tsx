@@ -133,13 +133,19 @@ export interface TextProps extends ControlProps {
 
   /**
    * Apple label-colour hierarchy — `"primary"` (default), `"secondary"`,
-   * `"tertiary"`, or `"quaternary"` (increasing de-emphasis). Theme-aware via
-   * `light-dark()`; the `-ic` increased-contrast variants apply automatically
-   * through the token cascade. Ignored when {@link TextProps.tint} is set.
+   * `"tertiary"`, or `"quaternary"` (increasing de-emphasis) — or `"inherit"`
+   * to take the colour of the surrounding host. Theme-aware via `light-dark()`;
+   * the `-ic` increased-contrast variants apply automatically through the token
+   * cascade. Ignored when {@link TextProps.tint} is set.
+   *
+   * `"inherit"` is the seam for a Text nested inside a colour-bearing element
+   * (an accent picker trigger, a state-recoloured toggle-button label): it emits
+   * `data-color="inherit"` so the type inherits the host's colour instead of
+   * forcing a label-hierarchy colour (ADR-0028).
    *
    * @defaultValue `"primary"`
    */
-  readonly color?: TextColor
+  readonly color?: TextColor | "inherit"
 
   /**
    * Line height — a named leading scale (the SwiftUI `.lineSpacing(_:)` analogue).
