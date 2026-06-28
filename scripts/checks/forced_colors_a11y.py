@@ -18,9 +18,10 @@ Every component must carry two output-verifying a11y signals:
       outline previously shipped verified only at the CSS-source tier.
 
 A NON-INTERACTIVE component (no focusable element, no focus ring) is exempt from
-(2) but still owed (1). ``progress-indicator`` (``role="progressbar"``) is the
-only one today — it is absent from the styles.css forced-colors focus block by
-design.
+(2) but still owed (1). ``progress-indicator`` (``role="progressbar"``) and
+``text`` (a typography primitive — a plain `<span>`/`<p>` with no focusable
+element) are the ones today — both are absent from the styles.css forced-colors
+focus block by design.
 
 Green at HEAD: B11a added (1) to all 8 components; B11b adds (2) to all 7
 interactive ones. The gate then bites the next component that ships without a
@@ -46,7 +47,7 @@ FORCED_COLORS_SIGNALS = ("expectForcedColorsFocusRing", "forcedColors")
 # Components with no focusable element / no focus ring are exempt from the
 # forced-colors focus proof (still owed the unit-axe proof). Keep this list
 # tight — only genuinely non-interactive displays belong here.
-NON_INTERACTIVE = frozenset({"progress-indicator"})
+NON_INTERACTIVE = frozenset({"progress-indicator", "text"})
 
 
 def _contains(path: Path, needles: tuple[str, ...]) -> bool:

@@ -35,6 +35,12 @@ SCREENSHOT_ROOT = "tests/__screenshots__"
 # "error" — are a richer follow-up.)
 REQUIRED_STATES = ("disabled", "focused")
 
+# Genuinely non-interactive components have no disabled/focused states to
+# baseline (no focusable element, no interaction). Unlike GRANDFATHERED — a
+# temporary backfill list — these are exempt by construction. ``text`` is a
+# typography primitive (a plain `<span>`/`<p>`); it never enters those states.
+NON_INTERACTIVE = frozenset({"text"})
+
 # Existing components: per-state PNG backfill is a separate browser+human task.
 # Remove an entry once its per-state baselines are committed.
 GRANDFATHERED = frozenset(
@@ -70,7 +76,7 @@ class StateBaselines(Checker):
             if not entry.is_dir():
                 continue
             name = entry.name
-            if not (entry / f"{name}.tsx").is_file() or name in GRANDFATHERED:
+            if not (entry / f"{name}.tsx").is_file() or name in GRANDFATHERED or name in NON_INTERACTIVE:
                 continue
             missing = [s for s in REQUIRED_STATES if not _has_state_baseline(name, s, shots)]
             if missing:

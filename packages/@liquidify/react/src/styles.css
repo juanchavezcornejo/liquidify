@@ -4101,3 +4101,127 @@
     outline-color: Highlight;
   }
 }
+
+/* ── Text — typography primitive (LQ-728) ───────────────────────────────────
+   Plain type, no glass surface: the component calls the engine seam (D3) but
+   never applies `.lq-glass`, so no backdrop renders behind text. Every value is
+   a `var(--lq-*)` token; the axes resolve via `data-*` attribute selectors. */
+.lq-text {
+  font-family: var(--lq-font-family-sans);
+  font-weight: var(--lq-font-weight-regular);
+  color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
+  margin: 0;
+}
+
+/* Variant axis — the SwiftUI Font.TextStyle ramp; each value sets the matching
+   size / line-height / letter-spacing token trio. */
+.lq-text[data-variant="largeTitle"] {
+  font-size: var(--lq-font-size-large-title);
+  line-height: var(--lq-line-height-large-title);
+  letter-spacing: var(--lq-letter-spacing-large-title);
+}
+.lq-text[data-variant="title"] {
+  font-size: var(--lq-font-size-title1);
+  line-height: var(--lq-line-height-title1);
+  letter-spacing: var(--lq-letter-spacing-title1);
+}
+.lq-text[data-variant="title2"] {
+  font-size: var(--lq-font-size-title2);
+  line-height: var(--lq-line-height-title2);
+  letter-spacing: var(--lq-letter-spacing-title2);
+}
+.lq-text[data-variant="title3"] {
+  font-size: var(--lq-font-size-title3);
+  line-height: var(--lq-line-height-title3);
+  letter-spacing: var(--lq-letter-spacing-title3);
+}
+.lq-text[data-variant="headline"] {
+  font-size: var(--lq-font-size-headline);
+  line-height: var(--lq-line-height-headline);
+  letter-spacing: var(--lq-letter-spacing-headline);
+  font-weight: var(--lq-font-weight-semibold);
+}
+.lq-text[data-variant="subheadline"] {
+  font-size: var(--lq-font-size-subheadline);
+  line-height: var(--lq-line-height-subheadline);
+  letter-spacing: var(--lq-letter-spacing-subheadline);
+}
+.lq-text[data-variant="body"] {
+  font-size: var(--lq-font-size-body);
+  line-height: var(--lq-line-height-body);
+  letter-spacing: var(--lq-letter-spacing-body);
+}
+.lq-text[data-variant="callout"] {
+  font-size: var(--lq-font-size-callout);
+  line-height: var(--lq-line-height-callout);
+  letter-spacing: var(--lq-letter-spacing-callout);
+}
+.lq-text[data-variant="footnote"] {
+  font-size: var(--lq-font-size-footnote);
+  line-height: var(--lq-line-height-footnote);
+  letter-spacing: var(--lq-letter-spacing-footnote);
+}
+.lq-text[data-variant="caption"] {
+  font-size: var(--lq-font-size-caption1);
+  line-height: var(--lq-line-height-caption1);
+  letter-spacing: var(--lq-letter-spacing-caption1);
+}
+.lq-text[data-variant="caption2"] {
+  font-size: var(--lq-font-size-caption2);
+  line-height: var(--lq-line-height-caption2);
+  letter-spacing: var(--lq-letter-spacing-caption2);
+}
+
+/* Weight axis — explicit override. Declared AFTER the variant rules so an
+   explicit weight wins over a variant's baked weight at equal specificity. */
+.lq-text[data-weight="ultraLight"] {
+  font-weight: var(--lq-font-weight-ultra-light);
+}
+.lq-text[data-weight="thin"] {
+  font-weight: var(--lq-font-weight-thin);
+}
+.lq-text[data-weight="light"] {
+  font-weight: var(--lq-font-weight-light);
+}
+.lq-text[data-weight="regular"] {
+  font-weight: var(--lq-font-weight-regular);
+}
+.lq-text[data-weight="medium"] {
+  font-weight: var(--lq-font-weight-medium);
+}
+.lq-text[data-weight="semibold"] {
+  font-weight: var(--lq-font-weight-semibold);
+}
+.lq-text[data-weight="bold"] {
+  font-weight: var(--lq-font-weight-bold);
+}
+.lq-text[data-weight="heavy"] {
+  font-weight: var(--lq-font-weight-heavy);
+}
+.lq-text[data-weight="black"] {
+  font-weight: var(--lq-font-weight-black);
+}
+
+/* Colour axis — theme-aware label roles (primary + secondary are the only label
+   tokens shipped). The `-ic` increased-contrast siblings apply automatically via
+   the token cascade, so no contrast-scoped rule is needed here. */
+.lq-text[data-color="primary"] {
+  color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
+}
+.lq-text[data-color="secondary"] {
+  color: light-dark(var(--lq-color-label-secondary-light), var(--lq-color-label-secondary-dark));
+}
+
+/* System-colour text — reuses the shared [data-tint] → --lq-tint-current map
+   (LQ-733). `gray` is unmapped there, so it falls back to the secondary label. */
+.lq-text[data-tint] {
+  color: var(
+    --lq-tint-current,
+    light-dark(var(--lq-color-label-secondary-light), var(--lq-color-label-secondary-dark))
+  );
+}
+
+/* Italic (SwiftUI .italic()). */
+.lq-text[data-italic] {
+  font-style: italic;
+}

@@ -45,6 +45,8 @@ export type { SliderProps, SliderVariant } from "./components/slider/slider"
 export { Slider } from "./components/slider/slider"
 export type { StepperProps, StepperVariant } from "./components/stepper/stepper"
 export { Stepper } from "./components/stepper/stepper"
+export type { TextColor, TextElement, TextProps, TextStyle, TextWeight } from "./components/text/text"
+export { Text } from "./components/text/text"
 export type {
   LineLimit,
   TextFieldProps,
