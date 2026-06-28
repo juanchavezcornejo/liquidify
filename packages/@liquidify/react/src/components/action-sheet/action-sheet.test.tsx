@@ -1,0 +1,248 @@
+/**
+ * Unit suite for the ActionSheet component (LQ-729).
+ *
+ * ActionSheet is the anchored action menu — the web analogue of SwiftUI
+ * `.confirmationDialog(_:isPresented:titleVisibility:)`. It composes the `Popup`
+ * primitive (anchor + caret + dismissal, no scrim) and owns an optional header
+ * (shown only when `titleVisibility="visible"`) and a vertical list of
+ * role-coded action rows that run `onPress` then close.
+ *
+ * Coverage target (ADR-0002): 100% line.
+ *
+ * Mutation probe (ADR-0002): drop the `setOpen(false)` after an action's
+ * `onPress` (leave it open) — the "pressing an action closes the sheet" test
+ * goes red.
+ */
+
+/// <reference types="@testing-library/jest-dom" />
+import { cleanup, fireEvent, render, screen } from "@testing-library/react"
+import { afterEach, describe, expect, it, vi } from "vitest"
+import { ActionSheet } from "./action-sheet"
+
+afterEach(() => {
+  cleanup()
+})
+
+const trigger = <button type="button">Show actions</button>
+
+const open = (): void => {
+  fireEvent.click(screen.getByRole("button", { name: "Show actions" }))
+}
+
+// ---------------------------------------------------------------------------
+// 1. Trigger + open/close
+// ---------------------------------------------------------------------------
+describe("ActionSheet — trigger + open/close", () => {
+  it("renders the trigger and no panel while closed", () => {
+    render(<ActionSheet trigger={trigger} actions={[{ label: "Take Photo" }]} />)
+    expect(screen.getByRole("button", { name: "Show actions" })).toBeInTheDocument()
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument()
+  })
+
+  it("opens the anchored menu on trigger click", () => {
+    render(<ActionSheet trigger={trigger} actions={[{ label: "Take Photo" }]} />)
+    open()
+    expect(screen.getByRole("menu")).toBeInTheDocument()
+    expect(screen.getByRole("menuitem", { name: "Take Photo" })).toBeInTheDocument()
+  })
+
+  it("renders the panel as a glass Popup surface with a caret", () => {
+    render(<ActionSheet trigger={trigger} actions={[{ label: "Take Photo" }]} defaultOpen />)
+    const panel = document.querySelector(".lq-action-sheet") as HTMLElement
+    expect(panel).toHaveClass("lq-glass")
+    expect(document.querySelector(".lq-popup-caret")).toBeInTheDocument()
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 2. Actions
+// ---------------------------------------------------------------------------
+describe("ActionSheet — actions", () => {
+  it("renders one menuitem per action with its label", () => {
+    render(
+      <ActionSheet
+        trigger={trigger}
+        actions={[{ label: "Take Photo" }, { label: "Choose from Library" }, { label: "Delete", role: "destructive" }]}
+        defaultOpen
+      />,
+    )
+    expect(screen.getByRole("menuitem", { name: "Take Photo" })).toBeInTheDocument()
+    expect(screen.getByRole("menuitem", { name: "Choose from Library" })).toBeInTheDocument()
+    expect(screen.getByRole("menuitem", { name: "Delete" })).toBeInTheDocument()
+  })
+
+  it("stamps data-role per action, defaulting to 'default'", () => {
+    render(
+      <ActionSheet
+        trigger={trigger}
+        actions={[
+          { label: "Delete", role: "destructive" },
+          { label: "Cancel", role: "cancel" },
+          { label: "Take Photo" },
+        ]}
+        defaultOpen
+      />,
+    )
+    expect(screen.getByRole("menuitem", { name: "Delete" })).toHaveAttribute("data-role", "destructive")
+    expect(screen.getByRole("menuitem", { name: "Cancel" })).toHaveAttribute("data-role", "cancel")
+    expect(screen.getByRole("menuitem", { name: "Take Photo" })).toHaveAttribute("data-role", "default")
+  })
+
+  it("runs onPress then closes when an action is pressed (uncontrolled)", () => {
+    const onPress = vi.fn()
+    const onOpenChange = vi.fn()
+    render(
+      <ActionSheet
+        trigger={trigger}
+        actions={[{ label: "Take Photo", onPress }]}
+        defaultOpen
+        onOpenChange={onOpenChange}
+      />,
+    )
+    fireEvent.click(screen.getByRole("menuitem", { name: "Take Photo" }))
+    expect(onPress).toHaveBeenCalledOnce()
+    expect(onOpenChange).toHaveBeenCalledWith(false)
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument()
+  })
+
+  it("an action without onPress still closes", () => {
+    render(<ActionSheet trigger={trigger} actions={[{ label: "Take Photo" }]} defaultOpen />)
+    fireEvent.click(screen.getByRole("menuitem", { name: "Take Photo" }))
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument()
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 3. Header (titleVisibility)
+// ---------------------------------------------------------------------------
+describe("ActionSheet — header", () => {
+  it("hides the header by default (titleVisibility automatic)", () => {
+    render(
+      <ActionSheet
+        trigger={trigger}
+        title="Photo"
+        message="pick one"
+        actions={[{ label: "Take Photo" }]}
+        defaultOpen
+      />,
+    )
+    expect(document.querySelector(".lq-action-sheet-header")).not.toBeInTheDocument()
+  })
+
+  it("hides the header when titleVisibility='hidden'", () => {
+    render(
+      <ActionSheet
+        trigger={trigger}
+        title="Photo"
+        titleVisibility="hidden"
+        actions={[{ label: "Take Photo" }]}
+        defaultOpen
+      />,
+    )
+    expect(document.querySelector(".lq-action-sheet-header")).not.toBeInTheDocument()
+  })
+
+  it("shows the title and message when titleVisibility='visible'", () => {
+    render(
+      <ActionSheet
+        trigger={trigger}
+        title="Choose an option"
+        message="These appear above the buttons."
+        titleVisibility="visible"
+        actions={[{ label: "Option A" }, { label: "Option B" }]}
+        defaultOpen
+      />,
+    )
+    const header = document.querySelector(".lq-action-sheet-header") as HTMLElement
+    expect(header).toBeInTheDocument()
+    expect(header).toHaveTextContent("Choose an option")
+    expect(header).toHaveTextContent("These appear above the buttons.")
+  })
+
+  it("shows a title-only header (no message)", () => {
+    render(
+      <ActionSheet
+        trigger={trigger}
+        title="Choose an option"
+        titleVisibility="visible"
+        actions={[{ label: "Option A" }]}
+        defaultOpen
+      />,
+    )
+    const header = document.querySelector(".lq-action-sheet-header") as HTMLElement
+    expect(header).toHaveTextContent("Choose an option")
+    expect(document.querySelector(".lq-action-sheet-message")).not.toBeInTheDocument()
+  })
+
+  it("renders no header when visible but neither title nor message is given", () => {
+    render(<ActionSheet trigger={trigger} titleVisibility="visible" actions={[{ label: "Option A" }]} defaultOpen />)
+    expect(document.querySelector(".lq-action-sheet-header")).not.toBeInTheDocument()
+  })
+
+  it("shows a message-only header (no title)", () => {
+    render(
+      <ActionSheet
+        trigger={trigger}
+        message="These appear above the buttons."
+        titleVisibility="visible"
+        actions={[{ label: "Option A" }]}
+        defaultOpen
+      />,
+    )
+    const header = document.querySelector(".lq-action-sheet-header") as HTMLElement
+    expect(header).toHaveTextContent("These appear above the buttons.")
+    expect(document.querySelector(".lq-action-sheet-message")).toBeInTheDocument()
+  })
+
+  it("labels the menu with the title when present, else a default", () => {
+    const { rerender } = render(
+      <ActionSheet trigger={trigger} title="Photo" actions={[{ label: "Take Photo" }]} defaultOpen />,
+    )
+    expect(screen.getByRole("menu")).toHaveAttribute("aria-label", "Photo")
+    rerender(<ActionSheet trigger={trigger} actions={[{ label: "Take Photo" }]} defaultOpen />)
+    expect(screen.getByRole("menu")).toHaveAttribute("aria-label", "Actions")
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 4. Controlled / dismissal / placement / glass
+// ---------------------------------------------------------------------------
+describe("ActionSheet — controlled / dismissal", () => {
+  it("controlled open prop drives visibility; an action only notifies", () => {
+    const onOpenChange = vi.fn()
+    render(<ActionSheet trigger={trigger} actions={[{ label: "Take Photo" }]} open onOpenChange={onOpenChange} />)
+    fireEvent.click(screen.getByRole("menuitem", { name: "Take Photo" }))
+    expect(onOpenChange).toHaveBeenCalledWith(false)
+    // open is still true → stays mounted (parent owns it).
+    expect(screen.getByRole("menu")).toBeInTheDocument()
+  })
+
+  it("Escape closes via the Popup primitive", () => {
+    render(<ActionSheet trigger={trigger} actions={[{ label: "Take Photo" }]} defaultOpen />)
+    fireEvent.keyDown(document, { key: "Escape" })
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument()
+  })
+
+  it("an outside pointer-down closes", () => {
+    render(<ActionSheet trigger={trigger} actions={[{ label: "Take Photo" }]} defaultOpen />)
+    fireEvent.pointerDown(document.body)
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument()
+  })
+
+  it("forwards placement, material, and className to the Popup panel", () => {
+    render(
+      <ActionSheet
+        trigger={trigger}
+        actions={[{ label: "Take Photo" }]}
+        placement="top"
+        material="frosted"
+        className="extra"
+        defaultOpen
+      />,
+    )
+    const panel = document.querySelector(".lq-action-sheet") as HTMLElement
+    expect(panel).toHaveClass("extra")
+    expect(panel).toHaveAttribute("data-placement", "top")
+    expect(panel).toHaveAttribute("data-glass-material", "frosted")
+  })
+})

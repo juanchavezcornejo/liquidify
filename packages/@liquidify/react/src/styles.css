@@ -4540,3 +4540,59 @@
     min-block-size: var(--lq-hit-target-touch);
   }
 }
+
+/* ======================================================================== */
+/* ActionSheet (LQ-729) — anchored action menu.                              */
+/*                                                                           */
+/* The content of a Popup glass panel (.lq-popup-content carries the         */
+/* geometry/anchor/caret): an optional header + a vertical list of tonal     */
+/* action rows. No scrim — Popup dismisses on outside tap / Escape / action. */
+/* Tokens-only (ADR-0003/0025).                                              */
+/* ======================================================================== */
+
+.lq-action-sheet {
+  /* Content floor so short labels still read as a menu (composed from a space
+     token — no raw width unit). */
+  --lq-action-sheet-min-width: calc(var(--lq-space-64) * 3.5);
+
+  min-inline-size: var(--lq-action-sheet-min-width);
+}
+
+.lq-action-sheet-header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lq-space-2);
+  padding: var(--lq-space-8);
+  text-align: center;
+}
+
+.lq-action-sheet-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lq-space-2);
+}
+
+.lq-action-sheet-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--lq-space-12);
+  border: none;
+  border-radius: var(--lq-radius-10);
+  background-color: var(--lq-color-action-secondary);
+  /* default + cancel labels are the primary ink (cancel is bold on the Text);
+     the inner Text inherits this colour (color="inherit"). */
+  color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
+  cursor: pointer;
+}
+
+.lq-action-sheet-action[data-role="destructive"] {
+  color: var(--lq-color-action-destructive);
+}
+
+@media (pointer: coarse) and (hover: none) {
+  .lq-action-sheet-action {
+    /* 44pt touch floor on coarse pointers. */
+    min-block-size: var(--lq-hit-target-touch);
+  }
+}
