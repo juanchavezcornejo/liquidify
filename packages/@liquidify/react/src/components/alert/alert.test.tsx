@@ -1,0 +1,232 @@
+/**
+ * Unit suite for the Alert component (LQ-730).
+ *
+ * Alert is the modal dialog — the web analogue of SwiftUI
+ * `.alert(_:isPresented:actions:message:)`. It composes the `Overlay` scaffold
+ * (scrim + centering + focus trap + dismissal) and owns the card content: a
+ * bold title, an optional secondary message, an optional accessory slot, and a
+ * row of role-coded action buttons that run `onPress` then close.
+ *
+ * Coverage target (ADR-0002): 100% line.
+ *
+ * Mutation probe (ADR-0002): drop the `setOpen(false)` after an action's
+ * `onPress` (leave it open) — the "pressing an action closes the alert" test
+ * goes red.
+ */
+
+/// <reference types="@testing-library/jest-dom" />
+import { cleanup, fireEvent, render, screen } from "@testing-library/react"
+import { type ReactElement, useState } from "react"
+import { afterEach, describe, expect, it, vi } from "vitest"
+import { Alert } from "./alert"
+
+afterEach(() => {
+  cleanup()
+})
+
+// ---------------------------------------------------------------------------
+// 1. Open / closed
+// ---------------------------------------------------------------------------
+describe("Alert — open/closed", () => {
+  it("renders nothing while closed", () => {
+    render(<Alert title="Saved" actions={[{ label: "OK" }]} />)
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
+  })
+
+  it("renders the dialog card when open", () => {
+    render(<Alert title="Saved" message="Your changes were saved." actions={[{ label: "OK" }]} defaultOpen />)
+    expect(screen.getByRole("dialog")).toBeInTheDocument()
+    expect(document.querySelector(".lq-alert")).toBeInTheDocument()
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 2. Title + message
+// ---------------------------------------------------------------------------
+describe("Alert — title + message", () => {
+  it("renders the title and labels the dialog with it", () => {
+    render(<Alert title="Delete file?" actions={[{ label: "OK" }]} defaultOpen />)
+    const dialog = screen.getByRole("dialog")
+    const labelledby = dialog.getAttribute("aria-labelledby")
+    expect(labelledby).toBeTruthy()
+    expect(document.getElementById(labelledby as string)).toHaveTextContent("Delete file?")
+  })
+
+  it("renders the message and describes the dialog with it", () => {
+    render(<Alert title="Delete file?" message="This can’t be undone." actions={[{ label: "OK" }]} defaultOpen />)
+    const dialog = screen.getByRole("dialog")
+    const describedby = dialog.getAttribute("aria-describedby")
+    expect(describedby).toBeTruthy()
+    expect(document.getElementById(describedby as string)).toHaveTextContent("This can’t be undone.")
+  })
+
+  it("omits aria-describedby and the message node when there is no message (title-only)", () => {
+    render(<Alert title="Bookmarked" actions={[{ label: "OK" }]} defaultOpen />)
+    expect(screen.getByRole("dialog")).not.toHaveAttribute("aria-describedby")
+    expect(document.querySelector(".lq-alert-message")).not.toBeInTheDocument()
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 3. Actions
+// ---------------------------------------------------------------------------
+describe("Alert — actions", () => {
+  it("renders one button per action with its label", () => {
+    render(
+      <Alert
+        title="Unsaved changes"
+        actions={[{ label: "Save" }, { label: "Discard", role: "destructive" }, { label: "Cancel", role: "cancel" }]}
+        defaultOpen
+      />,
+    )
+    expect(screen.getByRole("button", { name: "Save" })).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Discard" })).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Cancel" })).toBeInTheDocument()
+  })
+
+  it("stamps data-role per action, defaulting to 'default'", () => {
+    render(
+      <Alert
+        title="Delete file?"
+        actions={[
+          { label: "Delete", role: "destructive" },
+          { label: "Cancel", role: "cancel" },
+        ]}
+        defaultOpen
+      />,
+    )
+    expect(screen.getByRole("button", { name: "Delete" })).toHaveAttribute("data-role", "destructive")
+    expect(screen.getByRole("button", { name: "Cancel" })).toHaveAttribute("data-role", "cancel")
+  })
+
+  it("defaults an action with no role to data-role='default'", () => {
+    render(<Alert title="Saved" actions={[{ label: "OK" }]} defaultOpen />)
+    expect(screen.getByRole("button", { name: "OK" })).toHaveAttribute("data-role", "default")
+  })
+
+  it("runs onPress then closes when an action is pressed (uncontrolled)", () => {
+    const onPress = vi.fn()
+    const onOpenChange = vi.fn()
+    render(<Alert title="Saved" actions={[{ label: "OK", onPress }]} defaultOpen onOpenChange={onOpenChange} />)
+    fireEvent.click(screen.getByRole("button", { name: "OK" }))
+    expect(onPress).toHaveBeenCalledOnce()
+    expect(onOpenChange).toHaveBeenCalledWith(false)
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
+  })
+
+  it("an action without onPress still closes", () => {
+    render(<Alert title="Saved" actions={[{ label: "OK" }]} defaultOpen />)
+    fireEvent.click(screen.getByRole("button", { name: "OK" }))
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 4. Layout (2 → row, else stack)
+// ---------------------------------------------------------------------------
+describe("Alert — action layout", () => {
+  it("lays two actions out side by side (row)", () => {
+    render(
+      <Alert
+        title="Delete file?"
+        actions={[
+          { label: "Cancel", role: "cancel" },
+          { label: "Delete", role: "destructive" },
+        ]}
+        defaultOpen
+      />,
+    )
+    expect(document.querySelector(".lq-alert-actions")).toHaveAttribute("data-layout", "row")
+  })
+
+  it("stacks a single action", () => {
+    render(<Alert title="Saved" actions={[{ label: "OK" }]} defaultOpen />)
+    expect(document.querySelector(".lq-alert-actions")).toHaveAttribute("data-layout", "stack")
+  })
+
+  it("stacks three actions", () => {
+    render(
+      <Alert
+        title="Unsaved changes"
+        actions={[{ label: "Save" }, { label: "Discard", role: "destructive" }, { label: "Cancel", role: "cancel" }]}
+        defaultOpen
+      />,
+    )
+    expect(document.querySelector(".lq-alert-actions")).toHaveAttribute("data-layout", "stack")
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 5. Accessory slot
+// ---------------------------------------------------------------------------
+describe("Alert — accessory", () => {
+  it("renders accessory children above the actions", () => {
+    render(
+      <Alert title="Rename" message="Enter a new name." actions={[{ label: "OK" }]} defaultOpen>
+        <input aria-label="Name" placeholder="Name" />
+      </Alert>,
+    )
+    expect(document.querySelector(".lq-alert-accessory")).toBeInTheDocument()
+    expect(screen.getByLabelText("Name")).toBeInTheDocument()
+  })
+
+  it("renders no accessory wrapper when there are no children", () => {
+    render(<Alert title="Saved" actions={[{ label: "OK" }]} defaultOpen />)
+    expect(document.querySelector(".lq-alert-accessory")).not.toBeInTheDocument()
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 6. Controlled / dismissal
+// ---------------------------------------------------------------------------
+describe("Alert — controlled / dismissal", () => {
+  it("controlled open prop drives visibility; an action only notifies", () => {
+    const onOpenChange = vi.fn()
+    render(<Alert title="Saved" actions={[{ label: "OK" }]} open onOpenChange={onOpenChange} />)
+    fireEvent.click(screen.getByRole("button", { name: "OK" }))
+    expect(onOpenChange).toHaveBeenCalledWith(false)
+    // open is still true → stays mounted (parent owns it).
+    expect(screen.getByRole("dialog")).toBeInTheDocument()
+  })
+
+  it("Escape closes via the Overlay scaffold", () => {
+    const onOpenChange = vi.fn()
+    render(<Alert title="Saved" actions={[{ label: "OK" }]} defaultOpen onOpenChange={onOpenChange} />)
+    fireEvent.keyDown(document, { key: "Escape" })
+    expect(onOpenChange).toHaveBeenCalledWith(false)
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
+  })
+
+  it("drives open state from a parent (controlled round-trip)", () => {
+    const Harness = (): ReactElement => {
+      const [open, setOpen] = useState(false)
+      return (
+        <>
+          <button type="button" onClick={() => setOpen(true)}>
+            trigger
+          </button>
+          <Alert title="Saved" actions={[{ label: "OK" }]} open={open} onOpenChange={setOpen} />
+        </>
+      )
+    }
+    render(<Harness />)
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole("button", { name: "trigger" }))
+    expect(screen.getByRole("dialog")).toBeInTheDocument()
+    fireEvent.click(screen.getByRole("button", { name: "OK" }))
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 7. Glass surface
+// ---------------------------------------------------------------------------
+describe("Alert — glass surface", () => {
+  it("the card is a glass surface and forwards material + className", () => {
+    render(<Alert title="Saved" actions={[{ label: "OK" }]} defaultOpen material="frosted" className="extra" />)
+    const card = document.querySelector(".lq-alert") as HTMLElement
+    expect(card).toHaveClass("lq-glass")
+    expect(card).toHaveClass("extra")
+    expect(card).toHaveAttribute("data-glass-material", "frosted")
+  })
+})

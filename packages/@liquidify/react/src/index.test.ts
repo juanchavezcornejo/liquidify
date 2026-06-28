@@ -33,6 +33,7 @@ describe("@liquidify/react barrel", () => {
 
   it("exposes exactly the documented value exports", () => {
     expect(Object.keys(api).sort()).toEqual([
+      "Alert",
       "Button",
       "Icon",
       "LIQUID_ACCENT",

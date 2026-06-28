@@ -1,0 +1,72 @@
+/**
+ * Alert e2e + a11y + screenshot matrix — LQ-730.
+ *
+ * Drives the rendered Storybook surface (chrome-free /iframe.html) in real
+ * Chromium: a trigger presents the modal dialog, Escape and an action button
+ * dismiss it, an axe accessibility scan runs the HIG-warn policy (ADR-0005),
+ * and screenshot baselines capture the open two-button dialog across the
+ * platform × viewport matrix declared in spec.md ## Platforms.
+ *
+ * Mutation-Probe coverage: an assertion that the dialog is gone after pressing
+ * an action — dropping Alert's `setOpen(false)` after `onPress` leaves the
+ * dialog mounted and the test goes red.
+ */
+import { expect, test } from "@playwright/test"
+import { runAxeWithHigPolicy } from "../../test-utils/axe"
+
+const STORY = "/iframe.html?id=presentational-alert--default&viewMode=story"
+
+const VIEWPORTS = [
+  { name: "sm", width: 640, height: 480 },
+  { name: "md", width: 768, height: 600 },
+  { name: "lg", width: 1024, height: 700 },
+  { name: "xl", width: 1280, height: 800 },
+  { name: "2xl", width: 1536, height: 900 },
+] as const
+
+test.describe("Alert", () => {
+  test("a trigger presents the modal dialog", async ({ page }) => {
+    await page.goto(STORY)
+    await expect(page.getByRole("dialog")).toHaveCount(0)
+    await page.getByRole("button", { name: "Destructive + Cancel" }).click()
+    const dialog = page.getByRole("dialog")
+    await expect(dialog).toBeVisible()
+    await expect(dialog).toContainText("Delete file?")
+  })
+
+  test("Escape dismisses the dialog", async ({ page }) => {
+    await page.goto(STORY)
+    await page.getByRole("button", { name: "Destructive + Cancel" }).click()
+    await expect(page.getByRole("dialog")).toBeVisible()
+    await page.keyboard.press("Escape")
+    await expect(page.getByRole("dialog")).toHaveCount(0)
+  })
+
+  test("pressing an action dismisses the dialog", async ({ page }) => {
+    await page.goto(STORY)
+    await page.getByRole("button", { name: "Destructive + Cancel" }).click()
+    await page.getByRole("button", { name: "Delete" }).click()
+    await expect(page.getByRole("dialog")).toHaveCount(0)
+  })
+
+  test("axe: no blocking accessibility violations (HIG-warn policy)", async ({ page }) => {
+    await page.goto(STORY)
+    await page.getByRole("button", { name: "Destructive + Cancel" }).click()
+    await expect(page.getByRole("dialog")).toBeVisible()
+    const blocking = await runAxeWithHigPolicy(page, ".lq-alert")
+    expect(blocking).toEqual([])
+  })
+
+  for (const vp of VIEWPORTS) {
+    test(`screenshot baseline (${vp.name})`, { tag: "@visual" }, async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: "reduce" })
+      await page.setViewportSize({ width: vp.width, height: vp.height })
+      await page.goto(STORY)
+      await page.getByRole("button", { name: "Destructive + Cancel" }).click()
+      await expect(page.getByRole("dialog")).toBeVisible()
+      await expect(page).toHaveScreenshot(`alert-default-${vp.name}.png`, {
+        maxDiffPixelRatio: 0.005,
+      })
+    })
+  }
+})

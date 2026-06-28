@@ -4461,3 +4461,82 @@
     animation: none;
   }
 }
+
+/* ======================================================================== */
+/* Alert (LQ-730) — modal alert dialog card.                                 */
+/*                                                                           */
+/* The glass card centered inside Overlay's scrim. Bold title, optional      */
+/* secondary message, optional accessory slot, and a role-coded action row   */
+/* (two short actions side by side, else stacked). Glass on the card only;   */
+/* the action buttons are tonal pills. Tokens-only (ADR-0003/0025).          */
+/* ======================================================================== */
+
+.lq-alert {
+  /* iOS-alert-ish fixed width, clamped to the viewport. Composed from a space
+     token (no raw width unit). */
+  --lq-alert-max-width: calc(var(--lq-space-64) * 4.5);
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--lq-space-16);
+  inline-size: min(var(--lq-alert-max-width), 100%);
+  padding: var(--lq-space-20);
+  border-radius: var(--lq-radius-22);
+}
+
+.lq-alert-header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lq-space-4);
+  /* Title-only alerts centre (refs "Bookmarked" / "Unsaved changes"); a
+     title+message block left-aligns (refs "Saved" / "Delete file?"). */
+  text-align: center;
+}
+
+.lq-alert-header:has(.lq-alert-message) {
+  text-align: left;
+}
+
+.lq-alert-actions {
+  display: flex;
+  gap: var(--lq-space-8);
+}
+
+.lq-alert-actions[data-layout="stack"] {
+  flex-direction: column;
+}
+
+.lq-alert-actions[data-layout="row"] {
+  flex-direction: row;
+}
+
+.lq-alert-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--lq-space-12);
+  border: none;
+  border-radius: var(--lq-radius-pill);
+  background-color: var(--lq-color-action-secondary);
+  /* Default + cancel labels are the primary ink (cancel is bold, set on the
+     Text); the inner Text inherits this colour (color="inherit"). */
+  color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
+  cursor: pointer;
+}
+
+.lq-alert-action[data-role="destructive"] {
+  color: var(--lq-color-action-destructive);
+}
+
+/* Equal-width side-by-side buttons (kept after the base rule so specificity
+   ascends — biome noDescendingSpecificity). */
+.lq-alert-actions[data-layout="row"] .lq-alert-action {
+  flex: 1;
+}
+
+@media (pointer: coarse) and (hover: none) {
+  .lq-alert-action {
+    /* 44pt touch floor on coarse pointers. */
+    min-block-size: var(--lq-hit-target-touch);
+  }
+}
