@@ -56,6 +56,7 @@ import { createPortal } from "react-dom"
 import { Icon } from "../../icon"
 import type { ControlProps } from "../../liquid-component-props"
 import { PressableSurface } from "../../shared/pressable-surface"
+import { type LabelProps, TextLabel } from "../../shared/text-label"
 import { Thumb } from "../../shared/thumb"
 import { Track } from "../../shared/track"
 import "../../styles.css"
@@ -113,6 +114,16 @@ export interface PickerItem {
 export interface PickerProps extends ControlProps, Pick<AriaAttributes, "aria-label" | "aria-labelledby"> {
   /** The selectable options, rendered in order. At least one item is required. */
   readonly items: readonly PickerItem[]
+
+  /**
+   * Per-instance typography override for the trigger value and the option labels,
+   * forwarded to the internal {@link Text} (ADR-0028). Token-backed axes only; the
+   * HIG default is `variant="body"` with `color="inherit"`, so each label adopts
+   * its host's colour (accent trigger, primary/secondary option, the wheel's
+   * selected colour transition). Applies only to string/number labels — an
+   * `<Icon>` / element label passes through unwrapped.
+   */
+  readonly labelProps?: LabelProps
 
   /**
    * Controlled selected value. Passing this switches Picker to controlled mode:
@@ -250,6 +261,7 @@ const BLOOM_PEAK_SCALE = 70
  */
 export const Picker = ({
   items,
+  labelProps,
   value,
   defaultValue,
   onChange,
@@ -288,6 +300,7 @@ export const Picker = ({
     return (
       <PickerSegmentedImpl
         items={items}
+        labelProps={labelProps}
         selectedValue={resolved}
         disabled={disabled}
         ariaLabel={ariaLabel}
@@ -304,6 +317,7 @@ export const Picker = ({
     return (
       <PickerWheelImpl
         items={items}
+        labelProps={labelProps}
         selectedValue={resolved}
         disabled={disabled}
         ariaLabel={ariaLabel}
@@ -318,6 +332,7 @@ export const Picker = ({
   return (
     <PickerMenuImpl
       items={items}
+      labelProps={labelProps}
       selectedValue={resolved}
       disabled={disabled}
       ariaLabel={ariaLabel}
@@ -347,6 +362,7 @@ const anchorForPlacement = (r: DOMRect, placement: PickerPlacement): { x: number
 
 interface MenuImplProps {
   readonly items: readonly PickerItem[]
+  readonly labelProps?: LabelProps
   readonly selectedValue: string
   readonly disabled: boolean
   readonly ariaLabel?: string
@@ -360,6 +376,7 @@ interface MenuImplProps {
 
 function PickerMenuImpl({
   items,
+  labelProps,
   selectedValue,
   disabled,
   ariaLabel,
@@ -572,7 +589,9 @@ function PickerMenuImpl({
             <span className="lq-picker-checkmark" aria-hidden="true">
               {item.value === selectedValue && <Icon name="checkmark" />}
             </span>
-            {item.label}
+            <TextLabel variant="body" color="inherit" {...labelProps}>
+              {item.label}
+            </TextLabel>
           </div>
         ))}
       </div>
@@ -610,7 +629,11 @@ function PickerMenuImpl({
           else open()
         }}
       >
-        <span className="lq-picker-trigger-label">{selectedLabel}</span>
+        <span className="lq-picker-trigger-label">
+          <TextLabel variant="body" color="inherit" {...labelProps}>
+            {selectedLabel}
+          </TextLabel>
+        </span>
       </PressableSurface>
       {typeof document !== "undefined" ? createPortal(panel, document.body) : panel}
     </div>
@@ -623,6 +646,7 @@ function PickerMenuImpl({
 
 interface SegmentedImplProps {
   readonly items: readonly PickerItem[]
+  readonly labelProps?: LabelProps
   readonly selectedValue: string
   readonly disabled: boolean
   readonly ariaLabel?: string
@@ -635,6 +659,7 @@ interface SegmentedImplProps {
 
 function PickerSegmentedImpl({
   items,
+  labelProps,
   selectedValue,
   disabled,
   ariaLabel,
@@ -879,7 +904,9 @@ function PickerSegmentedImpl({
             }}
           />
           {item.icon}
-          {item.label}
+          <TextLabel variant="body" color="inherit" {...labelProps}>
+            {item.label}
+          </TextLabel>
         </label>
       ))}
     </div>
@@ -892,6 +919,7 @@ function PickerSegmentedImpl({
 
 interface WheelImplProps {
   readonly items: readonly PickerItem[]
+  readonly labelProps?: LabelProps
   readonly selectedValue: string
   readonly disabled: boolean
   readonly ariaLabel?: string
@@ -910,6 +938,7 @@ const WHEEL_JUMP_GUARD_MS = 60
 
 function PickerWheelImpl({
   items,
+  labelProps,
   selectedValue,
   disabled,
   ariaLabel,
@@ -1105,7 +1134,9 @@ function PickerWheelImpl({
               }
             }}
           >
-            {item.label}
+            <TextLabel variant="body" weight="medium" color="inherit" {...labelProps}>
+              {item.label}
+            </TextLabel>
           </div>
         ))}
         {/* Half-drum spacer so the last option can scroll down to the pill. */}

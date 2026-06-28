@@ -3264,8 +3264,10 @@
   padding-inline: var(--lq-space-12);
   border-radius: var(--lq-radius-8);
   cursor: pointer;
+  /* Colour authority for the row (inherited by the option label's Text, which has
+     color="inherit", and by the checkmark Icon). Font-size is owned by that Text
+     (.lq-text data-variant="body"), ADR-0028. */
   color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
-  font-size: var(--lq-font-size-body);
   user-select: none;
 }
 
@@ -3497,13 +3499,12 @@
   scroll-snap-align: center;
   cursor: pointer;
   user-select: none;
+  /* Colour authority for the row, inherited by the option label's Text
+     (color="inherit") — including the secondary→primary swap on selection and its
+     transition below. Font-size (body) and the uniform medium weight (LQ-70B /
+     aff2683: iOS wheel rows are not bolded and share one body size) are owned by
+     that Text (.lq-text data-variant="body" data-weight="medium"), ADR-0028. */
   color: light-dark(var(--lq-color-label-secondary-light), var(--lq-color-label-secondary-dark));
-  font-size: var(--lq-picker-wheel-font-size, var(--lq-font-size-body));
-  /* Uniform medium weight across all rows (LQ-70B / aff2683): keeps the selected
-     row from reading lighter than the dimmed resting rows. Not a selection cue —
-     selection is the centre band + primary colour, and all rows share this weight
-     and the body size (iOS wheel rows are not bolded). */
-  font-weight: var(--lq-font-weight-medium);
   position: relative;
   z-index: 2;
   /* Soften the colour swap as the centred row changes (settles). The line box
