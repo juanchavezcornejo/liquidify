@@ -37,6 +37,7 @@ const AlertGallery = (): React.ReactElement => {
         <Row gap="var(--lq-space-12)">
           <Button onClick={() => setOpen("destructive")}>Destructive + Cancel</Button>
           <Button onClick={() => setOpen("three")}>Three buttons</Button>
+          <Button onClick={() => setOpen("disabled")}>Disabled action</Button>
         </Row>
       </StoryBlock>
 
@@ -72,6 +73,16 @@ const AlertGallery = (): React.ReactElement => {
         onOpenChange={close}
         title="Unsaved changes"
         actions={[{ label: "Save" }, { label: "Discard", role: "destructive" }, { label: "Cancel", role: "cancel" }]}
+      />
+      <Alert
+        open={open === "disabled"}
+        onOpenChange={close}
+        title="Submit form?"
+        message="Complete the required fields first."
+        actions={[
+          { label: "Cancel", role: "cancel" },
+          { label: "Submit", disabled: true },
+        ]}
       />
     </Stack>
   )

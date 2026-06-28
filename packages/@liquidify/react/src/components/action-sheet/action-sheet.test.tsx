@@ -288,6 +288,77 @@ describe("ActionSheet — controlled / dismissal", () => {
     expect(screen.getByRole("menuitem", { name: "Delete" })).toHaveAttribute("tabindex", "-1")
   })
 
+  it("marks a disabled action aria-disabled + data-disabled and does not activate it", () => {
+    const onPress = vi.fn()
+    const onOpenChange = vi.fn()
+    render(
+      <ActionSheet
+        trigger={trigger}
+        actions={[{ label: "Take Photo" }, { label: "Delete", role: "destructive", disabled: true, onPress }]}
+        defaultOpen
+        onOpenChange={onOpenChange}
+      />,
+    )
+    const del = screen.getByRole("menuitem", { name: "Delete" })
+    expect(del).toHaveAttribute("aria-disabled", "true")
+    expect(del).toHaveAttribute("data-disabled")
+    fireEvent.click(del)
+    expect(onPress).not.toHaveBeenCalled()
+    expect(onOpenChange).not.toHaveBeenCalled()
+    expect(screen.getByRole("menu")).toBeInTheDocument()
+  })
+
+  it("seeds focus to the first ENABLED item, skipping a leading disabled", () => {
+    render(
+      <ActionSheet
+        trigger={trigger}
+        actions={[{ label: "Unavailable", disabled: true }, { label: "Take Photo" }]}
+        defaultOpen
+      />,
+    )
+    expect(document.activeElement).toBe(screen.getByRole("menuitem", { name: "Take Photo" }))
+  })
+
+  it("ArrowDown skips a disabled item; ArrowDown at the last enabled clamps", () => {
+    render(
+      <ActionSheet
+        trigger={trigger}
+        actions={[{ label: "A" }, { label: "B", disabled: true }, { label: "C" }]}
+        defaultOpen
+      />,
+    )
+    const a = screen.getByRole("menuitem", { name: "A" })
+    const c = screen.getByRole("menuitem", { name: "C" })
+    fireEvent.keyDown(a, { key: "ArrowDown" })
+    expect(document.activeElement).toBe(c) // B skipped
+    fireEvent.keyDown(c, { key: "ArrowDown" })
+    expect(document.activeElement).toBe(c) // clamp at last enabled
+  })
+
+  it("End lands on the last enabled item (skipping a trailing disabled)", () => {
+    render(
+      <ActionSheet
+        trigger={trigger}
+        actions={[{ label: "A" }, { label: "B" }, { label: "C", disabled: true }]}
+        defaultOpen
+      />,
+    )
+    fireEvent.keyDown(screen.getByRole("menuitem", { name: "A" }), { key: "End" })
+    expect(document.activeElement).toBe(screen.getByRole("menuitem", { name: "B" }))
+  })
+
+  it("a disabled item gets tabindex -1 even were it the cursor target", () => {
+    render(
+      <ActionSheet
+        trigger={trigger}
+        actions={[{ label: "Unavailable", disabled: true }, { label: "Take Photo" }]}
+        defaultOpen
+      />,
+    )
+    expect(screen.getByRole("menuitem", { name: "Unavailable" })).toHaveAttribute("tabindex", "-1")
+    expect(screen.getByRole("menuitem", { name: "Take Photo" })).toHaveAttribute("tabindex", "0")
+  })
+
   it("ignores a non-navigation key on a menuitem", () => {
     render(<ActionSheet trigger={trigger} actions={[{ label: "Take Photo" }]} defaultOpen />)
     const item = screen.getByRole("menuitem", { name: "Take Photo" })

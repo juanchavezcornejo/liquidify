@@ -220,6 +220,38 @@ describe("Alert — controlled / dismissal", () => {
 })
 
 // ---------------------------------------------------------------------------
+// 6b. Disabled actions
+// ---------------------------------------------------------------------------
+describe("Alert — disabled actions", () => {
+  it("renders a disabled action as a disabled button", () => {
+    render(<Alert title="Saved" actions={[{ label: "OK", disabled: true }]} defaultOpen />)
+    expect(screen.getByRole("button", { name: "OK" })).toBeDisabled()
+  })
+
+  it("a disabled action neither fires onPress nor closes", () => {
+    const onPress = vi.fn()
+    const onOpenChange = vi.fn()
+    render(
+      <Alert
+        title="Saved"
+        actions={[{ label: "OK", disabled: true, onPress }]}
+        defaultOpen
+        onOpenChange={onOpenChange}
+      />,
+    )
+    fireEvent.click(screen.getByRole("button", { name: "OK" }))
+    expect(onPress).not.toHaveBeenCalled()
+    expect(onOpenChange).not.toHaveBeenCalled()
+    expect(screen.getByRole("dialog")).toBeInTheDocument()
+  })
+
+  it("leaves an unset disabled as an enabled button", () => {
+    render(<Alert title="Saved" actions={[{ label: "OK" }]} defaultOpen />)
+    expect(screen.getByRole("button", { name: "OK" })).toBeEnabled()
+  })
+})
+
+// ---------------------------------------------------------------------------
 // 7. Accessibility (axe)
 // ---------------------------------------------------------------------------
 describe("Alert — a11y", () => {

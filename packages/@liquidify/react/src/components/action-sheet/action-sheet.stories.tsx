@@ -36,12 +36,16 @@ const ActionSheetGallery = (): React.ReactElement => (
       </Row>
     </StoryBlock>
 
-    <StoryBlock title="Roles" details="Default, destructive (red), and cancel (bold) action roles in a flat list.">
+    <StoryBlock
+      title="Roles"
+      details="Default, destructive (red), cancel (bold), and a disabled (dimmed, skipped by roving focus) action role in a flat list."
+    >
       <Row gap="var(--lq-space-16)">
         <ActionSheet
           trigger={<Button>Roles</Button>}
           actions={[
             { label: "Duplicate" },
+            { label: "Move to Album", disabled: true },
             { label: "Delete", role: "destructive" },
             { label: "Cancel", role: "cancel" },
           ]}

@@ -65,6 +65,8 @@ export interface ActionSheetAction {
   readonly role?: ActionSheetActionRole
   /** Run when the row is activated; the sheet then closes. */
   readonly onPress?: () => void
+  /** Disable the row — dimmed, `aria-disabled`, skipped by roving focus, not activatable. */
+  readonly disabled?: boolean
 }
 
 /** Props for {@link ActionSheet}. */
@@ -126,16 +128,34 @@ export const ActionSheet = ({
     [isControlled, onOpenChange],
   )
 
-  // APG menu keyboard model: roving DOM focus across the menuitems. `activeIndex`
-  // is the roving cursor; the panel is portalled, so we query it through the
-  // actions container ref rather than threading a panel ref out of Popup.
+  // APG menu keyboard model: roving DOM focus across the ENABLED menuitems
+  // (disabled rows are skipped, mirroring Picker). `activeIndex` is the roving
+  // cursor; the panel is portalled, so we query it through the actions container
+  // ref rather than threading a panel ref out of Popup.
   const actionsRef = useRef<HTMLDivElement>(null)
   const [activeIndex, setActiveIndex] = useState(0)
+  const opened = useRef(false)
 
-  // Opening seeds the cursor to the first item (APG: open + focus first).
+  // The enabled action indices, in order — the roving ring.
+  const enabled = actions.flatMap((a, i) => (a.disabled === true ? [] : [i]))
+  // Step the cursor by `dir` within the enabled ring, clamped at the ends.
+  const moveActive = (cur: number, dir: 1 | -1): number => {
+    const next = enabled.indexOf(cur) + dir
+    return next < 0 || next >= enabled.length ? cur : (enabled[next] as number)
+  }
+
+  // Opening seeds the cursor to the first ENABLED item (APG: open + focus first).
+  // Guarded to the open EDGE so a parent re-render (new `actions` identity) does
+  // not reset the cursor mid-navigation.
   useEffect(() => {
-    if (resolvedOpen) setActiveIndex(0)
-  }, [resolvedOpen])
+    if (!resolvedOpen) {
+      opened.current = false
+      return
+    }
+    if (opened.current) return
+    opened.current = true
+    setActiveIndex(actions.findIndex((a) => a.disabled !== true))
+  }, [resolvedOpen, actions])
 
   // Move real DOM focus onto the active menuitem whenever it changes while open.
   useEffect(() => {
@@ -146,16 +166,16 @@ export const ActionSheet = ({
   const onMenuKeyDown = (e: KeyboardEvent<HTMLButtonElement>): void => {
     if (e.key === "ArrowDown") {
       e.preventDefault()
-      setActiveIndex((i) => Math.min(i + 1, actions.length - 1))
+      setActiveIndex((i) => moveActive(i, 1))
     } else if (e.key === "ArrowUp") {
       e.preventDefault()
-      setActiveIndex((i) => Math.max(i - 1, 0))
+      setActiveIndex((i) => moveActive(i, -1))
     } else if (e.key === "Home") {
       e.preventDefault()
-      setActiveIndex(0)
+      setActiveIndex(enabled[0] ?? -1)
     } else if (e.key === "End") {
       e.preventDefault()
-      setActiveIndex(actions.length - 1)
+      setActiveIndex(enabled.at(-1) ?? -1)
     }
   }
 
@@ -199,9 +219,12 @@ export const ActionSheet = ({
                 role="menuitem"
                 data-action-index={index}
                 tabIndex={index === activeIndex ? 0 : -1}
+                aria-disabled={action.disabled || undefined}
+                data-disabled={action.disabled || undefined}
                 className="lq-action-sheet-action"
                 data-role={role}
                 onClick={() => {
+                  if (action.disabled === true) return
                   action.onPress?.()
                   setOpen(false)
                 }}

@@ -54,6 +54,8 @@ export interface AlertAction {
   readonly role?: AlertActionRole
   /** Run when the action is activated; the alert then closes. */
   readonly onPress?: () => void
+  /** Disable the action — dimmed, not focusable, not activatable (SwiftUI `.disabled`). */
+  readonly disabled?: boolean
 }
 
 /** Props for {@link Alert}. */
@@ -151,6 +153,7 @@ export const Alert = ({
                 type="button"
                 className="lq-alert-action"
                 data-role={role}
+                disabled={action.disabled}
                 onClick={() => {
                   action.onPress?.()
                   setOpen(false)

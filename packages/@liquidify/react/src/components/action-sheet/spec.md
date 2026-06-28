@@ -66,6 +66,7 @@ inherited glass `material`.
 | `closed`       | Only the trigger is rendered; `Popup.Content` returns `null`. Trigger `aria-expanded="false"`. |
 | `open`         | The anchored glass panel + caret are portalled above the trigger; `aria-expanded="true"`, `aria-controls` links the panel. |
 | `action-press` | An action is activated → its `onPress` runs, then the sheet closes (`onOpenChange(false)`). |
+| `action-disabled` | An action with `disabled: true` is `aria-disabled` + `data-disabled` — dimmed (`--lq-opacity-muted`), skipped by roving focus, and not activatable (click is guarded), but stays in the menu so a screen reader can discover it. |
 | `dismissed`    | An outside tap or `Escape` closes (Popup), firing `onOpenChange(false)`; focus returns to the trigger on Escape. |
 
 Transition matrix: `closed → open` (trigger click or `open` prop);

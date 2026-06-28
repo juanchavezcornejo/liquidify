@@ -63,6 +63,7 @@ inherited glass `material`.
 | `closed`     | Nothing rendered (Overlay returns `null`). `open=false`.         |
 | `open`       | Scrim + centered card; focus moves into the card; background inert. `open=true`. |
 | `action-press` | An action button is activated → its `onPress` runs, then Alert closes (`onOpenChange(false)`). |
+| `action-disabled` | An action with `disabled: true` renders a native `disabled` button — dimmed (`--lq-opacity-muted`), removed from tab order, not activatable. |
 | `dismissed`  | Escape or a scrim tap closes (Overlay), firing `onOpenChange(false)`. The `cancel` role is the semantic dismissal. |
 
 Transition matrix: `closed → open` (consumer sets `open`); `open → closed` via

@@ -4528,6 +4528,12 @@
   color: var(--lq-color-action-destructive);
 }
 
+.lq-alert-action:disabled {
+  /* Dimmed + inert (native disabled also removes it from focus + clicks). */
+  opacity: var(--lq-opacity-muted);
+  cursor: default;
+}
+
 /* Equal-width side-by-side buttons (kept after the base rule so specificity
    ascends — biome noDescendingSpecificity). */
 .lq-alert-actions[data-layout="row"] .lq-alert-action {
@@ -4588,6 +4594,13 @@
 
 .lq-action-sheet-action[data-role="destructive"] {
   color: var(--lq-color-action-destructive);
+}
+
+.lq-action-sheet-action[data-disabled] {
+  /* Dimmed; click is guarded in JS and it is skipped by roving focus, but it
+     stays in the menu (aria-disabled) so a screen reader can discover it. */
+  opacity: var(--lq-opacity-muted);
+  cursor: default;
 }
 
 @media (pointer: coarse) and (hover: none) {
