@@ -20,7 +20,8 @@ pill lifts off the track and **grows into a glassy magnifier lens** — the same
 magnification box and feel as the Toggle / Slider thumb — that glides along the
 travel axis and shows a chromatic edge mid-flight (the "magnifier moving" frames),
 then settles back to the resting pill on the destination. The selection is read
-by indicator **position** + label **weight**, never by colour alone (ADR-0019).
+by indicator **position** (the glass pill) + label colour, never by colour alone
+— the pill position is the non-colour cue (ADR-0019).
 
 Unlike Toggle (which floods a saturated accent), the selected indicator is the
 **neutral glass coat itself** — SegmentedControl has **no tint axis at all**. There is
@@ -62,8 +63,9 @@ Inside the track:
    rises (see Tokens · Motion).
 2. **Segments** — one focusable element per item, each `role="radio"` +
    `aria-checked`, carrying the `label` (text or icon), sitting above the pill.
-   Selected label is `--lq-color-label-primary` weight 600; unselected is
-   `--lq-color-label-secondary` weight 400.
+   Selected label is `--lq-color-label-primary`; unselected is
+   `--lq-color-label-secondary`. Both render at the same weight (no bold step) —
+   the indicator pill position carries the selection.
 
 The lens is bound to the **indicator** (the lab binding — the pill is the only
 moving element; no second element needs `--lq-lens-x`). The selected **index**
@@ -117,8 +119,7 @@ it ignore taps and be skipped by keyboard navigation. State is derived from the
 resolved `value` (controlled or internal), the `disabled` prop
 (`data-disabled` + `aria-disabled`), and runtime (`:focus-visible`, the
 in-flight lens drives `data-state`). The selection is conveyed by indicator
-**position** + label **weight** (600 vs 400) + the indicator itself, never
-colour alone (ADR-0019).
+**position** + the indicator pill itself, never colour alone (ADR-0019).
 
 ## Sizes
 
@@ -221,8 +222,8 @@ smaller sizes never fall below the touch floor.
   styling hook + `pointer-events: none`, and removes the group from tab order
   (`tabIndex={-1}`). Per-segment disable sets `aria-disabled` on that segment.
 - **Color-only** (ADR-0019): the selection is conveyed by indicator *position* +
-  label *weight* (600 vs 400) + the indicator pill — never colour alone,
-  satisfied by construction (and there is no tint colour in play at all). The
+  the indicator pill — never colour alone, satisfied by construction (and there
+  is no tint colour in play at all). The
   `-ic` increased-contrast palette is automatic via the token cascade
   (`data-glass-contrast`); the component references only base tokens — no engine
   demotion.
@@ -257,10 +258,10 @@ not inline `style` (only the engine's lens custom-prop carve-out via
   translucent glass pill over the dark track (the reference). The indicator is
   the **neutral glass coat itself**, never a saturated accent (HIG); there is no
   tint to apply.
-- **Selected label:** `--lq-color-label-primary` (light-dark, `#000` / `#FFF`),
-  **weight 600** — the primary non-colour distinguishing cue.
-- **Unselected label:** `--lq-color-label-secondary` (light-dark, ≈ `#8E8E93`),
-  **weight 400**.
+- **Selected label:** `--lq-color-label-primary` (light-dark, `#000` / `#FFF`).
+- **Unselected label:** `--lq-color-label-secondary` (light-dark, ≈ `#8E8E93`).
+  Both labels render at the same weight; the indicator pill **position** is the
+  non-colour distinguishing cue.
 - **No tint:** SegmentedControl exposes **no `tint` axis** and writes **no `data-tint`**.
   The indicator is always neutral glass and the focus ring is always the system
   `--lq-color-accent`. (This is the deliberate divergence from Toggle / Slider,
@@ -297,7 +298,7 @@ not inline `style` (only the engine's lens custom-prop carve-out via
 - **`-ic` increased contrast** (ADR-0019) is colour-only and handled by the
   token cascade — every colour token has an `-ic` sibling (`system-gray-ic-*`,
   `label-secondary-ic`, …) and the component does nothing. The selection cue is
-  position + weight + indicator, never colour alone.
+  position + indicator pill, never colour alone.
 
 The four-layer glass surface (`--lq-glass-*`) is owned by the engine and applied
 through `useGlass()`; SegmentedControl never references glass tokens directly. Any token

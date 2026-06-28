@@ -21,8 +21,9 @@
  * and feel as the Toggle / Slider thumb (rest → lens per-axis bloom off
  * `--lq-lens-progress`, velocity-coupled stretch, the chromatic edge mid-flight)
  * — glides along the travel axis, then settles back to the resting pill on the
- * destination. The selection is read by indicator **position** + label **weight**
- * (600 vs 400), never colour alone (ADR-0019). Motion lifted verbatim from the
+ * destination. The selection is read by indicator **position** (the glass pill)
+ * + label colour, never colour alone — the pill position is the non-colour cue
+ * (ADR-0019). Motion lifted verbatim from the
  * engine-v2 bench (LQ-514) and tokenised for production, tuned to the captured
  * reference (slight overshoot, no bounce).
  *
@@ -574,16 +575,7 @@ const SegmentedControlRoot = ({
         // keyboard) visually hidden behind its <label>; the label carries the
         // glass styling and the focus ring (via :has(:focus-visible)). Roving
         // tabindex: only the selected, enabled input is tab-stoppable.
-        <label
-          key={item.value}
-          className="lq-segmented-control-label"
-          data-selected={i === selectedIndex || undefined}
-          // Stamp the string label so the CSS width-ghost (::after) can reserve the
-          // selected (medium) width on every segment, keeping the column — and the
-          // inline-grid track width — stable as selection moves. Icon/ReactNode
-          // labels have no string and need none (they don't change width by weight).
-          data-label={typeof item.label === "string" ? item.label : undefined}
-        >
+        <label key={item.value} className="lq-segmented-control-label" data-selected={i === selectedIndex || undefined}>
           <input
             type="radio"
             name={groupName}

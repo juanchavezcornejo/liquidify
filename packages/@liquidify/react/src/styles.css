@@ -2088,9 +2088,7 @@
 .lq-segmented-control-label {
   position: relative;
   z-index: 1;
-  /* Flex column so the zero-height ::after width-ghost (below) stacks under the
-     label and contributes only WIDTH, while justify-content keeps the visible
-     content vertically centred. */
+  /* Flex column centring the visible content (text or icon) on both axes. */
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -2112,7 +2110,6 @@
      owner rule): the box scales mini→xlarge but the label stays the same size. */
   font-size: var(--lq-segmented-control-label-size, var(--lq-font-size-body));
   line-height: var(--lq-line-height-body);
-  font-weight: var(--lq-font-weight-regular);
   /* Unselected (secondary) label — the reference reads ≈#8E8E93 in BOTH schemes,
      which is exactly systemGray-1 (#8E8E93 light & dark). label-secondary-* drifts
      per build (here it composited to #6E6E73, too dark on light), so the
@@ -2124,23 +2121,6 @@
   white-space: nowrap;
   cursor: pointer;
   user-select: none;
-}
-
-/* Width-ghost: reserve the SELECTED (medium) label width on EVERY segment so the
-   column — and, in inline-grid content-hug mode, the whole track width — never
-   jumps as selection moves and a different label switches between regular (400)
-   and medium (500) weight (medium glyphs are wider). The ghost carries the same
-   text at medium weight but height 0 / hidden, so it adds width only, never a
-   visible row or height. `data-label` is the string label the component stamps;
-   icon (ReactNode) labels have none — they do not change width with weight, so
-   they need no ghost (content resolves to empty, zero width). */
-.lq-segmented-control-label::after {
-  content: attr(data-label);
-  font-weight: var(--lq-font-weight-medium);
-  height: 0;
-  overflow: hidden;
-  visibility: hidden;
-  pointer-events: none;
 }
 
 /* Icon glyphs inside a segment (svg, img, or span[role="img"] used as an icon)
@@ -2205,10 +2185,9 @@
 
 /* --- specificity (0,2,0): attribute selectors --- */
 
-/* Selected segment: the primary label colour at weight 500 — the primary
-   non-colour distinguishing cue (paired with the indicator position). */
+/* Selected segment: the primary label colour — the non-weight distinguishing
+   cue (paired with the indicator position). */
 .lq-segmented-control-label[data-selected] {
-  font-weight: var(--lq-font-weight-medium);
   color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
 }
 
@@ -3526,23 +3505,24 @@
   user-select: none;
   color: light-dark(var(--lq-color-label-secondary-light), var(--lq-color-label-secondary-dark));
   font-size: var(--lq-picker-wheel-font-size, var(--lq-font-size-body));
+  /* Uniform medium weight across all rows (LQ-70B / aff2683): keeps the selected
+     row from reading lighter than the dimmed resting rows. Not a selection cue —
+     selection is the centre band + primary colour, and all rows share this weight
+     and the body size (iOS wheel rows are not bolded). */
   font-weight: var(--lq-font-weight-medium);
   position: relative;
   z-index: 2;
-  /* Soften the focus/blur swap as the centred row changes (settles). The line
-     box stays within the fixed row pitch, so this never shifts scroll geometry. */
-  transition:
-    font-size 160ms ease,
-    color 160ms ease;
+  /* Soften the colour swap as the centred row changes (settles). The line box
+     stays within the fixed row pitch, so this never shifts scroll geometry. */
+  transition: color 160ms ease;
 }
 
 .lq-picker-wheel-option--selected {
+  /* Selected row lifts to the primary label colour as the selection cue, sitting
+     on the centre band pill. Same body size as every other row (matching the
+     SegmentedControl's constant label size) — iOS picker rows are not bolded,
+     so there is no weight or size step, only the colour + the band. */
   color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
-  /* Larger, fuller-contrast label sits on the pill as the selection cue. Weight
-     stays the wheel's uniform medium (not bolded — iOS picker rows aren't bold);
-     the selected row is set apart by size (title3) + primary colour, not weight. */
-  font-size: var(--lq-font-size-title3);
-  font-weight: var(--lq-font-weight-medium);
 }
 
 /* ---- disabled states ---- */

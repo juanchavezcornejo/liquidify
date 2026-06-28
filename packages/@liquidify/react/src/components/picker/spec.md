@@ -198,8 +198,8 @@ would be inference-only. On coarse pointers the hit target clamps up to
 - **`aria-disabled`:** whole-control and per-item disabled both use
   `aria-disabled` (not `disabled` attribute, since most roots are `<div>` not
   native `<input>`); `data-disabled` provides the CSS hook.
-- **Color-only (ADR-0019):** selection is conveyed by indicator **position**
-  + label **weight/contrast** + the checkmark glyph in the `menu` popover
+- **Color-only (ADR-0019):** selection is conveyed by indicator / band
+  **position** (`segmented` / `wheel`) + the checkmark glyph in the `menu` popover
   (`Two ✓` — cite: `light/menu--open.png`), never colour alone. The system-blue
   accent is supplementary. The `-ic` increased-contrast palette is automatic via
   the token cascade (`data-glass-contrast`); the component references only base
@@ -236,10 +236,12 @@ lens/glass custom-prop carve-out via `GlassPrimitive` is permitted inline).
 - **Selection band (`wheel`):** `GlassPrimitive material="clear"` horizontal
   band spanning the full drum width; same coat mechanism. Radius
   `--lq-radius-regular`; height `--lq-picker-wheel-band-h`.
-- **Option labels — selected:** `--lq-color-label-primary` weight 600 (the
-  primary non-colour distinguishing cue). **Unselected:** `--lq-color-label-secondary`
-  weight 400. Fading wheel neighbours: CSS opacity off scroll position (no token;
-  pure CSS `@property` / `scroll-driven` or `--lq-lens-progress` analogue).
+- **Option labels — selected:** `--lq-color-label-primary`. **Unselected:**
+  `--lq-color-label-secondary`. All rows render at the same weight and size (no
+  bold or larger step) — the non-colour distinguishing cue is the indicator / band
+  **position** (`segmented` / `wheel`) or the checkmark glyph (`menu`), not weight.
+  Fading wheel neighbours: CSS opacity off scroll position (no token; pure CSS
+  `@property` / `scroll-driven` or `--lq-lens-progress` analogue).
 - **Chevron icon (menu trigger):** `--lq-color-label-secondary`; sized
   `--lq-icon-size-small`.
 - **Checkmark (menu popover selected option):** `--lq-color-accent`; sized

@@ -857,15 +857,7 @@ function PickerSegmentedImpl({
         // visually hidden behind its <label>; the label carries the glass styling
         // and the focus ring. Roving tabindex: only the selected, enabled input is
         // tab-stoppable.
-        <label
-          key={item.value}
-          className="lq-segmented-control-label"
-          data-selected={i === selectedIndex || undefined}
-          // Stamp the string label so the CSS width-ghost (::after) reserves the
-          // selected (medium) width on every segment, keeping the column stable as
-          // selection moves. Icon/ReactNode labels have no string and need none.
-          data-label={typeof item.label === "string" ? item.label : undefined}
-        >
+        <label key={item.value} className="lq-segmented-control-label" data-selected={i === selectedIndex || undefined}>
           <input
             type="radio"
             name={groupName}
