@@ -45,6 +45,7 @@ import {
 import type { LiquidTintValue, TintableControlProps } from "../../liquid-component-props"
 import "../../styles.css"
 import { PressableContent } from "../../shared/pressable-surface"
+import { type LabelProps, TextLabel } from "../../shared/text-label"
 import { Thumb } from "../../shared/thumb"
 import { Track } from "../../shared/track"
 
@@ -79,6 +80,16 @@ export interface ToggleProps extends TintableControlProps, Pick<AriaAttributes, 
    * because the visible children may be an icon without an accessible text label.
    */
   readonly children?: ReactNode
+
+  /**
+   * Per-instance typography override for the `"button"`-variant label, forwarded
+   * to the internal {@link Text} (ADR-0028). Token-backed axes only; the HIG
+   * default is `variant="body"` with `color="inherit"`, so the label keeps the
+   * button's state colour (accent unchecked, on-fill checked, grey disabled).
+   * Applies only when {@link ToggleProps.children} is a string/number — an icon
+   * or icon+text element passes through unwrapped.
+   */
+  readonly labelProps?: LabelProps
 
   /**
    * Controlled checked state. Passing this switches Toggle to controlled mode:
@@ -175,6 +186,7 @@ const FLIP_SLIDE_DELAY_MS = 130
  */
 export const Toggle = ({
   children,
+  labelProps,
   checked,
   defaultChecked = false,
   onChange,
@@ -362,7 +374,11 @@ export const Toggle = ({
           inside the pill capsule. The thumb is still in the DOM for engine
           binding but is hidden via CSS — the capsule fill IS the visual. */}
       {variant === "button" && children !== undefined ? (
-        <PressableContent className="lq-toggle-btn-label">{children}</PressableContent>
+        <PressableContent className="lq-toggle-btn-label">
+          <TextLabel variant="body" color="inherit" {...labelProps}>
+            {children}
+          </TextLabel>
+        </PressableContent>
       ) : null}
       <Track className="lq-toggle-indicator-track">
         <Thumb ref={thumbRef} className="lq-toggle-thumb" coatClassName="lq-toggle-coat" />

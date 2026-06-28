@@ -56,6 +56,14 @@ is inherited from `LiquidComponentProps` and resolved by the engine; the
 `"switch"` thumb is fixed to `material="clear"` so its glass lens reads
 through the coat.
 
+A string/number `"button"`-variant label renders through the `Text` primitive
+(`variant="body"`, `color="inherit"`) so it keeps the button's state colour
+(accent unchecked, on-fill checked, grey disabled) which `.lq-toggle-btn-label`
+inherits; an icon or icon+text element label passes through the `TextLabel`
+guard unwrapped (ADR-0028). A per-instance `labelProps` (`Pick<TextProps, …>`,
+token-backed axes only) forwards to that `Text`, spread last so an explicit
+value wins; it applies only to string/number children.
+
 ## States
 
 | State        | Behaviour                                                      |
