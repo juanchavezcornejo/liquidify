@@ -3526,7 +3526,7 @@
   user-select: none;
   color: light-dark(var(--lq-color-label-secondary-light), var(--lq-color-label-secondary-dark));
   font-size: var(--lq-picker-wheel-font-size, var(--lq-font-size-body));
-  font-weight: var(--lq-font-weight-regular);
+  font-weight: var(--lq-font-weight-medium);
   position: relative;
   z-index: 2;
   /* Soften the focus/blur swap as the centred row changes (settles). The line
@@ -3538,10 +3538,11 @@
 
 .lq-picker-wheel-option--selected {
   color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
-  /* Larger, fuller-contrast label (regular weight) sits on the pill as the
-     selection cue — iOS picker rows are not bolded. */
+  /* Larger, fuller-contrast label sits on the pill as the selection cue. Weight
+     stays the wheel's uniform medium (not bolded — iOS picker rows aren't bold);
+     the selected row is set apart by size (title3) + primary colour, not weight. */
   font-size: var(--lq-font-size-title3);
-  font-weight: var(--lq-font-weight-regular);
+  font-weight: var(--lq-font-weight-medium);
 }
 
 /* ---- disabled states ---- */
