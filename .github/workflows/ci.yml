@@ -75,7 +75,7 @@ jobs:
           python-version: "3.11"
       - run: pip install -r scripts/requirements.txt
       - run: pnpm install --frozen-lockfile
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: tokens-build-web
           path: ${{ env.TOKENS_BUILD_DIR }}
@@ -156,7 +156,7 @@ jobs:
           python-version: "3.11"
       - run: pip install -r scripts/requirements.txt
       - run: pnpm install --frozen-lockfile
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: tokens-build-web
           path: ${{ env.TOKENS_BUILD_DIR }}
