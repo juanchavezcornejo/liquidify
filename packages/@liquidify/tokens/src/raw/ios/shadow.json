@@ -46,8 +46,16 @@
       "$description": "LQ-70B glass-sim: thickness of the Safari/FF inner edge-light ::after ring. DELIBERATELY wider than Chrome's near-invisible glass-specular-width hairline — Safari/FF have no L1 warp, so the edge-light is the primary glass cue and must read as a visible inner bevel."
     },
     "glass-specular-safari-opacity": {
-      "$value": "1",
-      "$description": "LQ-70B glass-sim: opacity of the Safari/FF inner edge-light ::after. Full opacity so it does NOT double-attenuate the already-alpha glass-edge-light fill (color alpha is the single visibility knob); the edge-light carries the glass look alone (no warp depth) and was reading invisibly faint at the old 0.7."
+      "$value": "0.7",
+      "$description": "LQ-70B glass-sim: opacity of the Safari/FF inner edge-light ::after. Well above Chrome's glass-specular-opacity (0.5) since the edge-light carries the glass look alone (no warp depth)."
+    },
+    "glass-specular-firefox-width": {
+      "$value": "0.4pt",
+      "$description": "LQ-70B glass-sim: thickness of the Firefox-only inner edge-light ::after ring — a 0.025rem hairline, finer than the Safari/FF default bevel, so the per-scheme black/white border reads as a crisp thin line. Firefox-only via the -moz-appearance @supports gate."
+    },
+    "glass-specular-firefox-opacity": {
+      "$value": "0.25",
+      "$description": "LQ-70B glass-sim: opacity of the Firefox-only inner edge-light ::after — faint at 0.25 so the per-scheme black/white border is a subtle hint, not a hard frame. Firefox-only via the -moz-appearance @supports gate."
     },
     "ambient-1": { "$value": "0 2pt 6pt rgba(0, 0, 0, 0.10)" },
     "ambient-2": {

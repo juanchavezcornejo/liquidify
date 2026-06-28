@@ -99,10 +99,10 @@ test.describe("Glass engine · material-layer survival", () => {
     const light = await read("light")
     expect(light.bgColor).toBe("rgb(0, 0, 0)")
     expect(light.bgImage, "solid keyword fill, not a gradient").toBe("none")
-    expect(light.opacity).toBe("0.7")
+    expect(light.opacity).toBe("0.25")
 
     const dark = await read("dark")
     expect(dark.bgColor).toBe("rgb(255, 255, 255)")
-    expect(dark.opacity).toBe("0.7")
+    expect(dark.opacity).toBe("0.25")
   })
 })

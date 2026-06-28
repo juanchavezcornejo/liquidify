@@ -212,7 +212,8 @@
 @supports (-moz-appearance: none) {
   .lq-glass::after {
     background: light-dark(black, white);
-    opacity: 0.7;
+    padding: var(--lq-shadow-glass-specular-firefox-width);
+    opacity: var(--lq-shadow-glass-specular-firefox-opacity);
   }
 }
 

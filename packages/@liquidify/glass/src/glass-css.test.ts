@@ -116,7 +116,12 @@ describe("glass.css ⇄ layer builder binding (ADR-0004)", () => {
     expect(ffBlock, "Firefox swaps the ::after paint per scheme").toMatch(
       /\.lq-glass::after\s*\{[^}]*background\s*:\s*light-dark\(black,\s*white\)/,
     )
-    expect(ffBlock, "Firefox border is a touch translucent").toMatch(/\.lq-glass::after\s*\{[^}]*opacity\s*:\s*0\.7/)
+    expect(ffBlock, "Firefox border opacity is the firefox token").toMatch(
+      /\.lq-glass::after\s*\{[^}]*opacity\s*:\s*var\(--lq-shadow-glass-specular-firefox-opacity/,
+    )
+    expect(ffBlock, "Firefox border thickness is the firefox width token").toMatch(
+      /\.lq-glass::after\s*\{[^}]*padding\s*:\s*var\(--lq-shadow-glass-specular-firefox-width/,
+    )
     // Must come after the default edge-light gate so it overrides it for Firefox.
     expect(
       css.indexOf("@supports ((backdrop-filter: blur(0))"),

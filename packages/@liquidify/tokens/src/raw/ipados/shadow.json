@@ -46,8 +46,16 @@
       "$description": "LQ-70B glass-sim: thickness of the Safari/FF inner edge-light ::after ring — deliberately wider than Chrome's hairline glass-specular-width since the edge-light is the primary glass cue (no L1 warp). Mirrors iOS."
     },
     "glass-specular-safari-opacity": {
-      "$value": "1",
-      "$description": "LQ-70B glass-sim: opacity of the Safari/FF inner edge-light ::after — full opacity so it does not double-attenuate the alpha-bearing glass-edge-light fill (was an invisibly faint 0.7). Mirrors iOS."
+      "$value": "0.7",
+      "$description": "LQ-70B glass-sim: opacity of the Safari/FF inner edge-light ::after — well above Chrome's 0.5 (no warp depth). Mirrors iOS."
+    },
+    "glass-specular-firefox-width": {
+      "$value": "0.4pt",
+      "$description": "LQ-70B glass-sim: thickness of the Firefox-only inner edge-light ::after ring — a 0.025rem hairline, finer than the Safari/FF default bevel, so the per-scheme black/white border reads as a crisp thin line. Firefox-only via the -moz-appearance @supports gate. Mirrors iOS."
+    },
+    "glass-specular-firefox-opacity": {
+      "$value": "0.25",
+      "$description": "LQ-70B glass-sim: opacity of the Firefox-only inner edge-light ::after — faint at 0.25 so the per-scheme black/white border is a subtle hint, not a hard frame. Firefox-only via the -moz-appearance @supports gate. Mirrors iOS."
     },
     "ambient-1": { "$value": "0 2pt 6pt rgba(0, 0, 0, 0.09)" },
     "ambient-2": {
