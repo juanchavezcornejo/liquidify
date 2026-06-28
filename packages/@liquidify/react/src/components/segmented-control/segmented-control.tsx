@@ -64,6 +64,7 @@ import {
   useState,
 } from "react"
 import type { SizedControlProps } from "../../liquid-component-props"
+import { type LabelProps, TextLabel } from "../../shared/text-label"
 import { Thumb } from "../../shared/thumb"
 import { Track } from "../../shared/track"
 import type { Size } from "../../sizing"
@@ -162,6 +163,16 @@ export interface SegmentedControlProps
    * equal-width. Children that are not `SegmentedControl.Item` are ignored.
    */
   readonly children: ReactNode
+
+  /**
+   * Per-instance typography override for the segment labels, forwarded to the
+   * internal {@link Text} (ADR-0028). Token-backed axes only; the HIG default is
+   * `variant="body"` with `color="inherit"`, so each label adopts the segment's
+   * own selected/unselected colour (system-gray-1 unselected, primary selected).
+   * Applies only to string/number segment labels — an `<Icon>` segment passes
+   * through unwrapped.
+   */
+  readonly labelProps?: LabelProps
 
   /**
    * Controlled selected value. Passing this switches SegmentedControl to controlled
@@ -290,6 +301,7 @@ const edgeIndex = (items: readonly Segment[], dir: 1 | -1): number => {
  */
 const SegmentedControlRoot = ({
   children,
+  labelProps,
   value,
   defaultValue,
   onChange,
@@ -594,7 +606,9 @@ const SegmentedControlRoot = ({
               selectFromKey(i)
             }}
           />
-          {item.label}
+          <TextLabel variant="body" color="inherit" {...labelProps}>
+            {item.label}
+          </TextLabel>
         </label>
       ))}
     </div>

@@ -2108,10 +2108,10 @@
     2 *
     var(--lq-segmented-control-pad, var(--lq-space-2))
   );
-  /* CONSTANT label font-size — a single token NOT keyed by [data-size] (the
-     owner rule): the box scales mini→xlarge but the label stays the same size. */
-  font-size: var(--lq-segmented-control-label-size, var(--lq-font-size-body));
-  line-height: var(--lq-line-height-body);
+  /* Label font-size / line-height are owned by the Text primitive (.lq-text,
+     data-variant="body") that wraps the segment text; the label keeps only the
+     colour (inherited by the Text via color="inherit") + layout (ADR-0028). The
+     box scales mini→xlarge but the body label size stays constant. */
   /* Unselected (secondary) label — the reference reads ≈#8E8E93 in BOTH schemes,
      which is exactly systemGray-1 (#8E8E93 light & dark). label-secondary-* drifts
      per build (here it composited to #6E6E73, too dark on light), so the

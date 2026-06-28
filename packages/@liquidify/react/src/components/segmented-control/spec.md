@@ -105,6 +105,16 @@ the indicator is always neutral glass, so there is no accent to recolour and no
 tint variant. There are **no** hairline dividers (out of scope) and no
 multi-select.
 
+A **text** segment label is rendered through the `Text` primitive
+(`variant="body"`, `color="inherit"`) so it adopts the segment's own colour —
+system-gray-1 when unselected, primary when selected — which the
+`.lq-segmented-control-label` class still owns; `Text` takes over only
+font-size / line-height (ADR-0028). An **icon** segment passes through the
+`TextLabel` guard unwrapped, so it stays a direct `> svg` child and keeps the
+icon-size rule. A per-instance `labelProps` (`Pick<TextProps, …>`, token-backed
+axes only) forwards to the segment `Text`; spread last, so an explicit value
+wins. Applies only to text segments.
+
 ## States
 
 | State        | Behaviour                                                       |
