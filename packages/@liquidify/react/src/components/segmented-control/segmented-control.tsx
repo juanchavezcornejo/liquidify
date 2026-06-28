@@ -21,8 +21,9 @@
  * and feel as the Toggle / Slider thumb (rest → lens per-axis bloom off
  * `--lq-lens-progress`, velocity-coupled stretch, the chromatic edge mid-flight)
  * — glides along the travel axis, then settles back to the resting pill on the
- * destination. The selection is read by indicator **position** + label **weight**
- * (600 vs 400), never colour alone (ADR-0019). Motion lifted verbatim from the
+ * destination. The selection is read by indicator **position** (the glass pill)
+ * + label colour, never colour alone — the pill position is the non-colour cue
+ * (ADR-0019). Motion lifted verbatim from the
  * engine-v2 bench (LQ-514) and tokenised for production, tuned to the captured
  * reference (slight overshoot, no bounce).
  *
@@ -63,6 +64,7 @@ import {
   useState,
 } from "react"
 import type { SizedControlProps } from "../../liquid-component-props"
+import { type LabelProps, TextLabel } from "../../shared/text-label"
 import { Thumb } from "../../shared/thumb"
 import { Track } from "../../shared/track"
 import type { Size } from "../../sizing"
@@ -161,6 +163,16 @@ export interface SegmentedControlProps
    * equal-width. Children that are not `SegmentedControl.Item` are ignored.
    */
   readonly children: ReactNode
+
+  /**
+   * Per-instance typography override for the segment labels, forwarded to the
+   * internal {@link Text} (ADR-0028). Token-backed axes only; the HIG default is
+   * `variant="body"` with `color="inherit"`, so each label adopts the segment's
+   * own selected/unselected colour (system-gray-1 unselected, primary selected).
+   * Applies only to string/number segment labels — an `<Icon>` segment passes
+   * through unwrapped.
+   */
+  readonly labelProps?: LabelProps
 
   /**
    * Controlled selected value. Passing this switches SegmentedControl to controlled
@@ -289,6 +301,7 @@ const edgeIndex = (items: readonly Segment[], dir: 1 | -1): number => {
  */
 const SegmentedControlRoot = ({
   children,
+  labelProps,
   value,
   defaultValue,
   onChange,
@@ -574,16 +587,7 @@ const SegmentedControlRoot = ({
         // keyboard) visually hidden behind its <label>; the label carries the
         // glass styling and the focus ring (via :has(:focus-visible)). Roving
         // tabindex: only the selected, enabled input is tab-stoppable.
-        <label
-          key={item.value}
-          className="lq-segmented-control-label"
-          data-selected={i === selectedIndex || undefined}
-          // Stamp the string label so the CSS width-ghost (::after) can reserve the
-          // selected (medium) width on every segment, keeping the column — and the
-          // inline-grid track width — stable as selection moves. Icon/ReactNode
-          // labels have no string and need none (they don't change width by weight).
-          data-label={typeof item.label === "string" ? item.label : undefined}
-        >
+        <label key={item.value} className="lq-segmented-control-label" data-selected={i === selectedIndex || undefined}>
           <input
             type="radio"
             name={groupName}
@@ -602,7 +606,9 @@ const SegmentedControlRoot = ({
               selectFromKey(i)
             }}
           />
-          {item.label}
+          <TextLabel variant="body" color="inherit" {...labelProps}>
+            {item.label}
+          </TextLabel>
         </label>
       ))}
     </div>

@@ -35,7 +35,9 @@
  */
 import type { AriaAttributes, ReactElement, ReactNode } from "react"
 import type { LiquidTintValue, SizedControlProps } from "../../liquid-component-props"
+import { clampFinite } from "../../shared/finite"
 import { StatusBar } from "../../shared/status-bar"
+import { type LabelProps, TextLabel } from "../../shared/text-label"
 import type { Size } from "../../sizing"
 import "../../styles.css"
 
@@ -96,6 +98,14 @@ export interface ProgressIndicatorProps
   readonly children?: ReactNode
 
   /**
+   * Per-instance typography override for the visible label, forwarded to the
+   * internal {@link Text} (ADR-0028). Token-backed axes only; the HIG default is
+   * `variant="body"` with `color="secondary"` (circular) / `"primary"` (linear).
+   * Applies only when {@link ProgressIndicatorProps.children} is a string/number.
+   */
+  readonly labelProps?: LabelProps
+
+  /**
    * Size of the circular spinner, drawn from the subset `"small" | "regular" | "large"`.
    * The linear bar has a fixed geometry (Apple ships a single bar height) — the
    * `size` prop applies **only to the circular variant**.
@@ -114,8 +124,6 @@ export interface ProgressIndicatorProps
    */
   readonly tint?: LiquidTintValue
 }
-
-const clamp = (n: number, lo: number, hi: number): number => Math.max(lo, Math.min(hi, n))
 
 /**
  * ProgressIndicator — the glass-free status display of `\@liquidify/react`.
@@ -144,6 +152,7 @@ export const ProgressIndicator = ({
   variant,
   value,
   children,
+  labelProps,
   size = "regular",
   tint = "blue",
   className,
@@ -157,7 +166,7 @@ export const ProgressIndicator = ({
   // A non-finite value (NaN/±Infinity) degrades to the indeterminate spinner
   // rather than rendering aria-valuenow="NaN" / a NaN fill width (A9).
   const isDeterminate = value !== undefined && Number.isFinite(value)
-  const clamped = isDeterminate ? clamp(value, 0, 1) : 0
+  const clamped = isDeterminate ? clampFinite(value, 0, 1) : 0
   const ariaValueNow = isDeterminate ? Math.round(clamped * 100) : undefined
 
   const setRef = (node: HTMLDivElement | null): void => {
@@ -223,8 +232,16 @@ export const ProgressIndicator = ({
             (SwiftUI `ProgressView("Loading")` — label under the spinner).
           - linear: the label is rendered BEFORE the Track, so it lands ABOVE the
             bar (SwiftUI `ProgressView(value:) { Text("…%") }` — label over the bar).
-          The shared <Text>-equivalent uses the default body font size (styles.css). */}
-      {children !== undefined ? <span className="lq-progress-label">{children}</span> : null}
+          The label renders through the Text primitive: body size, secondary colour
+          on the circular spinner, primary colour over the linear bar (ADR-0028). */}
+      <TextLabel
+        className="lq-progress-label"
+        variant="body"
+        color={resolvedVariant === "linear" ? "primary" : "secondary"}
+        {...labelProps}
+      >
+        {children}
+      </TextLabel>
       {resolvedVariant === "linear" ? (
         /* The bar delegates to StatusBar, which wraps Track (the Slider rail
            minus the thumb): a pill groove + a tinted fill whose width is

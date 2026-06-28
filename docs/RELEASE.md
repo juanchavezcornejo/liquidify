@@ -12,9 +12,18 @@ Manual `pnpm publish` per package. No changesets, no semantic-release. The cost 
 
 | Package             | `private` | Publish target |
 | ------------------- | --------- | -------------- |
-| `@liquidify/react`  | false     | npm public     |
-| `@liquidify/glass`  | true      | not yet — flip `private: false` when stable |
-| `@liquidify/tokens` | true      | not yet — flip `private: false` when stable |
+| `@liquidify/react`  | `false` (explicit) | npm public |
+| `@liquidify/glass`  | unset → publishable | npm public — `react` depends on it (`workspace:*`) |
+| `@liquidify/tokens` | unset → publishable | npm public — `react` depends on it (`workspace:*`) |
+| `@liquidify/motion` | unset → publishable | npm public — `glass` depends on it (`workspace:*`) |
+
+All four are publishable today: `react` carries an explicit `private: false`, the
+other three carry no `private` field at all (npm publishes them by default). The
+`publishable_artifact` gate (LQ-70B · B4) enforces the publish shape on every one
+of them. Because `react` → `glass` → `motion` and `react` → `tokens` are
+`workspace:*` links, the whole chain must publish together — `pnpm publish`/`pnpm
+pack` rewrites each `workspace:*` to the concrete published version, so a consumer
+`npm i @liquidify/react` resolves the rest from the public registry.
 
 `apps/docs` and `apps/playground` are never published.
 
@@ -67,9 +76,11 @@ the §20 exit criteria:
 - **Exports map · `sideEffects` · types** — gated by `package_export_map` (LQ-520). ✅
 - **Token contract · `<Theme>` · Tailwind preset** — shipped (LQ-526/533). ✅
 - **Codemods + semver policy** — harness + runbook above. ✅
-- **Real publish build** (tsup/rollup → dist, preserve `"use client"`, ship
-  `.d.ts` + sourcemaps) — wire at release time; today the packages export `src/`
-  for the workspace. ⏳ release action.
+- **Real publish build** (tsup → dist, preserve `"use client"`, ship `.d.ts`) —
+  wired. Every package's `build` runs `tsup` and (for react/glass) the
+  `scripts/postbuild/add-use-client.mjs` directive-preserver; `exports` point at
+  `./dist/*` and a `prepack: pnpm run build` hook (LQ-70B · B4) rebuilds before
+  `pnpm pack`/`publish`, validated by `scripts/ci/pack-validate.mjs`. ✅
 - **`npm publish` + live docs-site deploy** — release actions (see steps above),
   performed when the catalog is ready, not before. ⏳ release action.
 
@@ -80,4 +91,4 @@ If a published version is broken: `npm deprecate @liquidify/<pkg>@<version> "<re
 ## Notes
 
 - `pnpm publish` reads `publishConfig.access` if set; otherwise pass `--access public` explicitly for scoped packages.
-- The `prepublishOnly` hook in each package builds before publish — do not bypass with `--no-prepublishOnly`.
+- The `prepack` hook in each package (`prepack: pnpm run build`) builds before `pnpm pack` **and** `pnpm publish` — do not bypass with `--ignore-scripts`. (npm runs `prepack` ahead of both pack and publish, so it is broader than the older `prepublishOnly`.)

@@ -19,7 +19,7 @@
     },
     "glass-specular-width": {
       "$value": "0.5pt",
-      "$description": "LQ-524: thickness of the corner-light ::after ring (the masked padding). A thin hairline."
+      "$description": "Specular ring thickness — shared by the Chrome corner-light ::after, the Safari inset-ring border, and the Firefox edge-light ::after. ~0.03rem hairline."
     },
     "glass-specular-inset": {
       "$value": "0pt",
@@ -30,14 +30,34 @@
       "$description": "LQ-524: opaque paint for the ::after padding-box mask-exclude that carves the gradient down to a hairline ring. Only its alpha (opaque) matters; the colour is never seen. A token so glass.css stays literal-colour-free (ADR-0003)."
     },
     "glass-specular-opacity": {
-      "$value": "0.5",
-      "$description": "LQ-524: overall opacity of the corner-light ::after — the corner peak reads at this alpha, fading to transparent. 0.5 = half-opaque specular."
+      "$value": "0.25",
+      "$description": "Specular opacity — shared by the Chrome corner-light ::after, the Safari inset-ring border, and the Firefox edge-light ::after. 0.25 = faint."
+    },
+    "glass-edge-safari": {
+      "$value": "inset 0 0.5pt 0.25pt rgba(255, 255, 255, 0.45), inset 0 -0.6pt 0 rgba(0, 0, 0, 0.20)",
+      "$description": "LQ-70B glass-sim: Safari/Firefox glass-edge. Like glass-edge-chrome it drops the bright uniform top-white specular + outer white ring (the double-specular vs the ::after edge-light), but keeps a FAINT top hairline + the bottom grounding shade since Safari/FF have no L1 refraction warp to add depth. Paired with the continuous inner edge-light ::after (glass-edge-light)."
+    },
+    "glass-edge-light": {
+      "$value": "light-dark(black, white)",
+      "$description": "LQ-70B glass-sim: Safari/Firefox inner border — a per-scheme keyword fill (black on a light page, white on a dark one) carved to a hairline ring of glass-specular-safari-width by the ::after mask. Both warp-less engines share it, so Safari and Firefox render the identical per-scheme border. black/white are keywords + light-dark() is no literal colour, so the ADR-0003 guard holds."
     },
     "ambient-1": { "$value": "0 2pt 6pt rgba(0, 0, 0, 0.10)" },
     "ambient-2": {
       "$value": "0 8pt 22pt rgba(0, 0, 0, 0.20)",
       "$description": "iOS glass elevation (dim 7 adaptive shadow). LQ-513: larger blur+offset and alpha raised 0.12→0.20 so the pane grounds against the backdrop like Apple's panels in __screenshots__/ (was too flat)."
     },
-    "ambient-3": { "$value": "0 12pt 28pt rgba(0, 0, 0, 0.14)" }
+    "ambient-3": { "$value": "0 12pt 28pt rgba(0, 0, 0, 0.14)" },
+    "interactive-idle": {
+      "$value": "var(--lq-shadow-ambient-1)",
+      "$description": "Semantic role token: drop shadow for an interactive control at REST on the surface (idle thumb, button, stepper). Wraps the tightest ambient cast (ambient-1) so consumers reference intent, not magnitude. LQ-70B."
+    },
+    "interactive-active": {
+      "$value": "var(--lq-shadow-ambient-2)",
+      "$description": "Semantic role token: drop shadow for an interactive control the user is ACTIVELY driving — it lifts toward them (dragging slider thumb, segmented-control indicator glide). Wraps the mid ambient cast (ambient-2). LQ-70B."
+    },
+    "presentational": {
+      "$value": "var(--lq-shadow-ambient-3)",
+      "$description": "Semantic role token: drop shadow for a floating presentational glass container (popover, menu panel, future Panel, Engine demo surfaces). Wraps the largest soft ambient cast (ambient-3). LQ-70B."
+    }
   }
 }

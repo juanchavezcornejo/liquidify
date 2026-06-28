@@ -29,6 +29,7 @@ import userEvent from "@testing-library/user-event"
 import { createRef } from "react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { Icon } from "../../icon"
+import { runAxeUnit } from "../../test-utils/axe-unit"
 import { Slider } from "./slider"
 
 // jsdom's PointerEvent constructor drops `clientX` from the init dict, so
@@ -140,6 +141,11 @@ describe("Slider — ARIA slider contract", () => {
     render(labelled({ "aria-valuetext": "40 percent" }))
     expect(screen.getByRole("slider", NAME)).toHaveAttribute("aria-valuetext", "40 percent")
   })
+
+  it("has no blocking axe violations (unit, HIG-warn policy)", async () => {
+    const { container } = render(labelled())
+    expect(await runAxeUnit(container)).toEqual([])
+  })
 })
 
 // ---------------------------------------------------------------------------
@@ -239,6 +245,28 @@ describe("Slider — variants", () => {
   it("plain/stepped render no bound flanks even if icons are passed", () => {
     const { container } = render(labelled({ variant: "plain", minLabel: <Icon name="volume" /> }))
     expect(container.querySelector(".lq-slider-bound")).not.toBeInTheDocument()
+  })
+
+  it("passes an <Icon> bound through TextLabel unwrapped (no .lq-text added)", () => {
+    const { container } = render(
+      labelled({ variant: "bounds", minLabel: <Icon name="volume" />, maxLabel: <Icon name="volume-high" /> }),
+    )
+    // The icon stays the direct child of the bound box; no typography wrapper.
+    expect(container.querySelector(".lq-slider-bound-min .lq-text")).toBeNull()
+    expect(container.querySelector('.lq-slider-bound-min [data-icon="volume"]')).toBeInTheDocument()
+  })
+
+  it("wraps a string bound through Text (footnote / secondary)", () => {
+    render(labelled({ variant: "bounds", minLabel: "0", maxLabel: "100" }))
+    const min = screen.getByText("0")
+    expect(min).toHaveClass("lq-text")
+    expect(min).toHaveAttribute("data-variant", "footnote")
+    expect(min).toHaveAttribute("data-color", "secondary")
+  })
+
+  it("forwards labelProps to a string bound's Text", () => {
+    render(labelled({ variant: "bounds", minLabel: "0", maxLabel: "100", labelProps: { color: "tertiary" } }))
+    expect(screen.getByText("100")).toHaveAttribute("data-color", "tertiary")
   })
 })
 

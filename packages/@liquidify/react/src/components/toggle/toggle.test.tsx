@@ -30,6 +30,9 @@ import { cleanup, createEvent, fireEvent, render, screen } from "@testing-librar
 import userEvent from "@testing-library/user-event"
 import { createRef } from "react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { Icon } from "../../icon"
+import { runAxeUnit } from "../../test-utils/axe-unit"
+import { Text } from "../text/text"
 import { Toggle } from "./toggle"
 
 // jsdom's PointerEvent constructor drops `clientX` from the init dict, so
@@ -117,6 +120,11 @@ describe("Toggle — ARIA switch contract", () => {
     expect(screen.getByRole("switch", NAME)).toHaveAttribute("aria-checked", "false")
     rerender(<Toggle aria-label="Wi-Fi" checked={true} />)
     expect(screen.getByRole("switch", NAME)).toHaveAttribute("aria-checked", "true")
+  })
+
+  it("has no blocking axe violations (unit, HIG-warn policy)", async () => {
+    const { container } = render(labelled())
+    expect(await runAxeUnit(container)).toEqual([])
   })
 })
 
@@ -518,5 +526,46 @@ describe("Toggle — button variant", () => {
     const { container } = render(<Toggle aria-label="Wi-Fi">text</Toggle>)
     // children are ignored for switch variant — no label span is rendered
     expect(container.querySelector(".lq-toggle-btn-label")).toBeNull()
+  })
+
+  it("renders a string label through Text with colour inherited from the button state (ADR-0028)", () => {
+    render(
+      <Toggle aria-label="Bold" variant="button" defaultChecked>
+        Bold
+      </Toggle>,
+    )
+    const label = screen.getByText("Bold")
+    expect(label).toHaveClass("lq-text")
+    expect(label).toHaveAttribute("data-variant", "body")
+    expect(label).toHaveAttribute("data-color", "inherit")
+  })
+
+  it("forwards labelProps to the internal Text", () => {
+    render(
+      <Toggle aria-label="Bold" variant="button" defaultChecked labelProps={{ weight: "bold" }}>
+        Bold
+      </Toggle>,
+    )
+    expect(screen.getByText("Bold")).toHaveAttribute("data-weight", "bold")
+  })
+
+  it("does not double-wrap an icon+text element label (no nested .lq-text)", () => {
+    render(
+      <Toggle aria-label="Bold" variant="button" defaultChecked>
+        <Icon name="bold" />
+      </Toggle>,
+    )
+    expect(document.querySelector(".lq-toggle-btn-label .lq-text")).toBeNull()
+    expect(document.querySelector('.lq-toggle-btn-label [data-icon="bold"]')).toBeInTheDocument()
+  })
+
+  it("does not double-wrap a consumer-supplied Text label (one .lq-text)", () => {
+    render(
+      <Toggle aria-label="Bold" variant="button" defaultChecked>
+        <Text variant="footnote">Bold</Text>
+      </Toggle>,
+    )
+    expect(screen.getByText("Bold")).toHaveAttribute("data-variant", "footnote")
+    expect(document.querySelectorAll(".lq-toggle-btn-label .lq-text")).toHaveLength(1)
   })
 })

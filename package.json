@@ -13,6 +13,7 @@
     "build": "turbo run build",
     "setup": "sh scripts/bootstrap.sh",
     "check": "python3 scripts/check.py",
+    "commitlint": "commitlint",
     "bible": "python3 scripts/load_bible.py",
     "codemod": "node scripts/codemods/run.mjs",
     "video:frames": "python3 scripts/video/extract_frames.py",
@@ -32,6 +33,7 @@
   ],
   "devDependencies": {
     "@biomejs/biome": "2.4.15",
+    "@commitlint/cli": "^21.1.0",
     "@microsoft/tsdoc": "^0.15.1",
     "@playwright/test": "1.60.0",
     "@types/node": "^22",
@@ -40,5 +42,8 @@
     "tsx": "^4.20.6",
     "turbo": "^2.9.14",
     "typescript": "^5.9.3"
+  },
+  "pnpm": {
+    "overrides": {}
   }
 }

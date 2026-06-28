@@ -21,14 +21,13 @@
  */
 import { expect, test } from "@playwright/test"
 
-const STORY_ID = "lab-glassisolation--default"
-const IOS_BLUR = "3"
+// The live glass-engine showcase (real GlassPrimitive cells). The earlier
+// `lab-glassisolation--default` story was retired; this contract rides the
+// engine story instead. (CI runs only chromium, so these @safari tests execute
+// locally under --project=visual-webkit, never in CI.)
+const STORY_ID = "engine--default"
 
-const storyUrl = (): string => {
-  const params = "m=regular&p=high&iso=composite"
-  const globals = "labPlatform:ios;labBackground:checker;labMotion:static;labLayout:solo"
-  return `/iframe.html?id=${STORY_ID}&viewMode=story&${params}&globals=${encodeURIComponent(globals)}`
-}
+const storyUrl = (): string => `/iframe.html?id=${STORY_ID}&viewMode=story`
 
 const blurRadius = (backdrop: string): string | undefined => backdrop.match(/blur\((\d+(?:\.\d+)?)px\)/)?.[1]
 
@@ -45,9 +44,62 @@ test.describe("Glass engine · material-layer survival", () => {
     expect(frost).toContain("blur(")
     expect(frost).toContain("saturate(")
 
-    // …and that the iOS platform cascade actually resolved (not a macOS :root
-    // fallback) — the blur radius equals the iOS material token, so a
-    // platform-cascade regression is caught here too.
-    expect(blurRadius(frost)).toBe(IOS_BLUR)
+    // …and the platform cascade actually resolved to a real positive blur radius
+    // (not a dropped/zeroed frost). Exact per-platform radii are pinned by the
+    // component visual baselines + the token-parity gate, so keep this tolerant.
+    const radius = blurRadius(frost)
+    expect(radius).toBeDefined()
+    expect(Number(radius)).toBeGreaterThan(0)
+  })
+
+  test("opts out of the edge-light ::after — keeps the box-shadow edge only (LQ-70B glass-sim)", {
+    tag: "@safari",
+  }, async ({ page }) => {
+    // Real Safari mis-renders the padding-box mask-exclude ring, so the per-scheme
+    // edge-light ::after is gated to Firefox (-moz-appearance). Safari therefore
+    // generates NO ::after; its glass edge is the box-shadow (glass-edge-safari) +
+    // frost on the base. Assert the ::after is absent and a box-shadow remains.
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await page.goto(storyUrl())
+    const surface = page.locator(".lq-glass").first()
+    await surface.waitFor()
+
+    const probe = await surface.evaluate((el) => ({
+      afterContent: getComputedStyle(el, "::after").content,
+      boxShadow: getComputedStyle(el).boxShadow,
+    }))
+    expect(probe.afterContent, "Safari has no edge-light ::after").toBe("none")
+    expect(probe.boxShadow, "Safari keeps a box-shadow edge").not.toBe("none")
+  })
+
+  test("Firefox tints the inner border per scheme — black light, white dark (LQ-70B glass-sim)", {
+    tag: "@firefox",
+  }, async ({ page }) => {
+    // Firefox lands on the same shared default edge-light block as Safari (it lacks
+    // Houdini paint(), so it never hits the Chrome override). The ::after paint is a
+    // per-scheme tint: black on a light page, white on a dark one, at opacity 0.25.
+    // light-dark() resolves from the element's used color-scheme, so drive the
+    // scheme on the surface directly (the story pins light) and read the resolved
+    // ::after fill — a solid keyword colour, no gradient. Mirrors the @safari test.
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await page.goto(storyUrl())
+    const surface = page.locator(".lq-glass").first()
+    await surface.waitFor()
+
+    const read = (scheme: "light" | "dark") =>
+      surface.evaluate((el, s) => {
+        ;(el as HTMLElement).style.colorScheme = s
+        const a = getComputedStyle(el, "::after")
+        return { bgColor: a.backgroundColor, bgImage: a.backgroundImage, opacity: a.opacity }
+      }, scheme)
+
+    const light = await read("light")
+    expect(light.bgColor).toBe("rgb(0, 0, 0)")
+    expect(light.bgImage, "solid keyword fill, not a gradient").toBe("none")
+    expect(light.opacity).toBe("0.25")
+
+    const dark = await read("dark")
+    expect(dark.bgColor).toBe("rgb(255, 255, 255)")
+    expect(dark.opacity).toBe("0.25")
   })
 })

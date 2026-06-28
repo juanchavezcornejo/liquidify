@@ -1,0 +1,26 @@
+# Dependabot — automated dependency-update PRs + a visible upgrade surface.
+# LQ-70B B13: closes L123 (zero dependency-update automation). Grouped weekly to
+# keep PR volume sane on a solo project; security advisories still open their own
+# PRs immediately. The npm ecosystem covers the pnpm workspace + lockfile.
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 10
+    groups:
+      minor-and-patch:
+        update-types:
+          - "minor"
+          - "patch"
+    commit-message:
+      prefix: "chore(deps)"
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    commit-message:
+      prefix: "chore(ci)"

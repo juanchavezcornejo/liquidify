@@ -632,24 +632,6 @@
    */
   --lq-toggle-disabled-saturate: 0.55;
   /*
-   * Thumb lift shadow — the soft neutral drop shadow below the disc that gives
-   * it a physical 3D lift off the track (ref: switch-states--default.png —
-   * thumb shows a soft shadow grounding it against the track surface). Defaults
-   * to the ambient-1 shadow; overrideable by high-contrast themes.
-   */
-  --lq-toggle-thumb-shadow: var(--lq-shadow-ambient-1);
-  /*
-   * Thumb specular highlight — the refractive edge highlight and specular inner
-   * rim that reads the disc as a glass surface rather than a flat white pill
-   * (ref: iOS sim — thumb shows a crisp bright top hairline + bottom inner shade).
-   * --lq-material-thumb-specular: the bright top-edge / inner-shade composite;
-   * --lq-material-thumb-shadow: the outer drop shadow for 3D lift.
-   * Both default to existing shadow tokens so there is no visual regression on
-   * unchanged renders; consumers may override for high-contrast themes.
-   */
-  --lq-material-thumb-specular: var(--lq-shadow-glass-edge);
-  --lq-material-thumb-shadow: var(--lq-shadow-ambient-1);
-  /*
    * Track width: an elongated capsule (≈72pt → ~2.25:1 w:h against the 32pt
    * height), matching the long green pill in the design reference. Height stays
    * 32pt so the change is purely horizontal and the equal end-gap ring contract
@@ -712,14 +694,14 @@
    keeps the ends perfect semicircles at every scale.
    The drop-shadow on the thumb element (not the coat) ensures the soft 3D lift
    shadow persists at all states — including mid-flip when the coat opacity fades.
-   The --lq-toggle-thumb-shadow token defaults to --lq-shadow-ambient-1 (a small,
-   tight shadow matching the subtle depth under the white thumb disc in the iOS sim
-   at refs/sim/toggle/light/switch-states--default.png). */
+   Grounds on --lq-shadow-interactive-idle (= ambient-1, a small, tight shadow
+   matching the subtle depth under the white thumb disc in the iOS sim at
+   refs/sim/toggle/light/switch-states--default.png). */
 .lq-toggle-thumb {
   position: absolute;
   top: 50%;
   left: 0;
-  box-shadow: var(--lq-toggle-thumb-shadow, var(--lq-shadow-ambient-1));
+  box-shadow: var(--lq-shadow-interactive-idle);
   width: calc(
     var(--lq-toggle-thumb-w, var(--lq-space-32)) +
     (var(--lq-toggle-lens-w, var(--lq-space-48)) - var(--lq-toggle-thumb-w, var(--lq-space-32))) *
@@ -749,14 +731,11 @@
   inset: 0;
   border-radius: var(--lq-radius-pill);
   background-color: var(--lq-color-bg-primary);
-  /* Specular rim + drop-shadow composite: --lq-material-thumb-specular is the
+  /* Specular rim + drop-shadow composite: --lq-shadow-glass-edge is the
      refractive edge highlight (bright top hairline + bottom inner shade) giving
-     the disc a glass-material read; --lq-material-thumb-shadow is the outer soft
-     drop shadow that lifts the disc 3D off the track surface. Both are token-
-     driven so consumers may override for high-contrast themes. */
-  box-shadow:
-    var(--lq-material-thumb-specular, var(--lq-shadow-glass-edge)),
-    var(--lq-material-thumb-shadow, var(--lq-shadow-ambient-1));
+     the disc a glass-material read; --lq-shadow-interactive-idle is the outer soft
+     drop shadow that lifts the disc 3D off the track surface. */
+  box-shadow: var(--lq-shadow-glass-edge), var(--lq-shadow-interactive-idle);
   opacity: clamp(0, calc(1 - var(--lq-lens-progress, 0)), 1);
   pointer-events: none;
 }
@@ -1163,19 +1142,6 @@
     var(--lq-color-system-gray-3-default-light, var(--lq-color-separator)),
     var(--lq-color-system-gray-3-default-dark, var(--lq-color-separator))
   );
-  /* Thumb shadow (light) and glow (dark) — elevation cues on the glass knob.
-     --lq-slider-thumb-shadow: a tight ambient drop shadow beneath the thumb in
-     light mode, matching the soft halo in refs/sim/slider/light/variants--default-top.png.
-     --lq-slider-thumb-glow: a luminous white spread in dark mode so the thumb
-     reads as a floating bright capsule matching refs/sim/slider/dark/variants--default-top.png. */
-  /* Thumb elevation — light: soft ambient drop; dark: luminous white glow.
-     Defined as a light-dark() pair so the thumb box-shadow (which references
-     --lq-slider-thumb-shadow) resolves correctly in both colour schemes without
-     nesting light-dark() inside light-dark(). */
-  --lq-slider-thumb-shadow: light-dark(
-    var(--lq-shadow-ambient-2),
-    0 0 var(--lq-space-8) var(--lq-space-2) color-mix(in srgb, var(--lq-color-bg-primary) 30%, transparent)
-  );
   /* Rest inset = HALF the pill width (horizontal end-gap = 0, §7 reach-both-ends).
      The thumb centre travels from thumb-w/2 to track-w − thumb-w/2 so the pill's
      leading edge lands exactly at 0% and the trailing edge exactly at 100%.
@@ -1306,10 +1272,15 @@
     var(--lq-lens-progress, 0)
   );
   border-radius: var(--lq-radius-pill);
-  /* Elevation shadow (light) + luminous glow (dark) on the thumb glass surface.
-     --lq-slider-thumb-shadow resolves to a light-dark() pair: ambient drop
-     shadow in light mode, luminous white spread in dark mode (see .lq-slider). */
-  box-shadow: var(--lq-slider-thumb-shadow, var(--lq-shadow-ambient-2));
+  /* Elevation shadow (light) + luminous glow (dark) on the thumb glass surface —
+     a light-dark() pair: the interactive-active ambient drop in light mode, a
+     luminous white spread in dark mode so the knob reads as a floating capsule
+     (refs/sim/slider/{light,dark}/variants--default-top.png). Authored as
+     light-dark() so it resolves per-scheme without nesting. */
+  box-shadow: light-dark(
+    var(--lq-shadow-interactive-active),
+    0 0 var(--lq-space-8) var(--lq-space-2) color-mix(in srgb, var(--lq-color-bg-primary) 30%, transparent)
+  );
   transform: translate(
     calc(
       (var(--lq-slider-rest-x) + (var(--lq-lens-x, 0px) - var(--lq-slider-rest-x)) * var(--lq-lens-progress, 0)) -
@@ -1665,9 +1636,11 @@
 }
 
 /* Optional leading label text (rendered when the `label` prop is set). */
+/* Label layout only — the visible label renders through the Text primitive
+   (.lq-text), which owns font-size / line-height / letter-spacing / colour via
+   its data-variant + data-color hooks (ADR-0028). This class keeps the
+   non-typographic concerns. */
 .lq-stepper-label {
-  font-size: var(--lq-font-size-body);
-  color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
   white-space: nowrap;
   user-select: none;
   pointer-events: none;
@@ -1922,7 +1895,7 @@
    * Carried as a component-local token so the coat rule reads one alias, and the
    * shadow stack can be tuned without hunting for the colour value inline.
    */
-  --lq-segmented-control-indicator-shadow: var(--lq-shadow-glass-edge), var(--lq-shadow-ambient-2);
+  --lq-segmented-control-indicator-shadow: var(--lq-shadow-glass-edge), var(--lq-shadow-interactive-active);
 
   /*
    * Resting indicator coat opacity — the alpha of the white coat when the pill is
@@ -2106,7 +2079,7 @@
   position: absolute;
   inset: 0;
   border-radius: var(--lq-segmented-control-indicator-radius, var(--lq-radius-pill));
-  box-shadow: var(--lq-shadow-glass-edge), var(--lq-shadow-ambient-2);
+  box-shadow: var(--lq-shadow-glass-edge), var(--lq-shadow-interactive-active);
   opacity: calc((var(--lq-lens-progress, 0) - 0.2) * 1.4);
   pointer-events: none;
 }
@@ -2117,9 +2090,7 @@
 .lq-segmented-control-label {
   position: relative;
   z-index: 1;
-  /* Flex column so the zero-height ::after width-ghost (below) stacks under the
-     label and contributes only WIDTH, while justify-content keeps the visible
-     content vertically centred. */
+  /* Flex column centring the visible content (text or icon) on both axes. */
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -2137,11 +2108,10 @@
     2 *
     var(--lq-segmented-control-pad, var(--lq-space-2))
   );
-  /* CONSTANT label font-size — a single token NOT keyed by [data-size] (the
-     owner rule): the box scales mini→xlarge but the label stays the same size. */
-  font-size: var(--lq-segmented-control-label-size, var(--lq-font-size-body));
-  line-height: var(--lq-line-height-body);
-  font-weight: var(--lq-font-weight-regular);
+  /* Label font-size / line-height are owned by the Text primitive (.lq-text,
+     data-variant="body") that wraps the segment text; the label keeps only the
+     colour (inherited by the Text via color="inherit") + layout (ADR-0028). The
+     box scales mini→xlarge but the body label size stays constant. */
   /* Unselected (secondary) label — the reference reads ≈#8E8E93 in BOTH schemes,
      which is exactly systemGray-1 (#8E8E93 light & dark). label-secondary-* drifts
      per build (here it composited to #6E6E73, too dark on light), so the
@@ -2153,23 +2123,6 @@
   white-space: nowrap;
   cursor: pointer;
   user-select: none;
-}
-
-/* Width-ghost: reserve the SELECTED (medium) label width on EVERY segment so the
-   column — and, in inline-grid content-hug mode, the whole track width — never
-   jumps as selection moves and a different label switches between regular (400)
-   and medium (500) weight (medium glyphs are wider). The ghost carries the same
-   text at medium weight but height 0 / hidden, so it adds width only, never a
-   visible row or height. `data-label` is the string label the component stamps;
-   icon (ReactNode) labels have none — they do not change width with weight, so
-   they need no ghost (content resolves to empty, zero width). */
-.lq-segmented-control-label::after {
-  content: attr(data-label);
-  font-weight: var(--lq-font-weight-medium);
-  height: 0;
-  overflow: hidden;
-  visibility: hidden;
-  pointer-events: none;
 }
 
 /* Icon glyphs inside a segment (svg, img, or span[role="img"] used as an icon)
@@ -2234,10 +2187,9 @@
 
 /* --- specificity (0,2,0): attribute selectors --- */
 
-/* Selected segment: the primary label colour at weight 500 — the primary
-   non-colour distinguishing cue (paired with the indicator position). */
+/* Selected segment: the primary label colour — the non-weight distinguishing
+   cue (paired with the indicator position). */
 .lq-segmented-control-label[data-selected] {
-  font-weight: var(--lq-font-weight-medium);
   color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
 }
 
@@ -2503,6 +2455,10 @@
   font-family: var(--lq-font-family-sans);
   font-size: var(--lq-font-size-body);
   line-height: var(--lq-line-height-body);
+  /* Token parity with the Text `body` variant (ADR-0028): the native input
+     cannot nest <Text>, so it renders on the same body type-ramp token trio
+     (size + line-height + letter-spacing) as <Text variant="body">. */
+  letter-spacing: var(--lq-letter-spacing-body);
   color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
   resize: none;
 }
@@ -2834,11 +2790,11 @@
    body font size (SwiftUI Text default), secondary label colour. Sits BELOW the
    spinner (circular) or ABOVE the bar (linear) via the flex-column DOM order.
    flex: none so the label keeps its intrinsic height in the column. */
+/* Label layout only — the visible label renders through the Text primitive
+   (.lq-text), which owns font-size / line-height / colour via its data-variant +
+   data-color hooks; the circular/linear colour is JS-driven on the Text (ADR-0028). */
 .lq-progress-label {
   flex: none;
-  color: light-dark(var(--lq-color-label-secondary-light), var(--lq-color-label-secondary-dark));
-  font-size: var(--lq-font-size-body);
-  line-height: var(--lq-line-height-body);
   white-space: nowrap;
 }
 
@@ -2863,14 +2819,6 @@
    stories list at the same fixed width). */
 .lq-progress[data-variant="linear"] {
   align-items: flex-start;
-}
-
-/* Linear bar label — the primary label colour (black in light, white in dark via
-   the light-dark() pair) so the value text reads at full contrast above the bar,
-   matching the determinate sim. (The circular spinner label stays secondary-grey,
-   per the Indeterminate sim "Loading" caption.) */
-.lq-progress[data-variant="linear"] .lq-progress-label {
-  color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
 }
 
 /* Tint axis — recolour the fill and the spinner spokes.
@@ -3039,9 +2987,10 @@
      not apply). Use the shared space-12 gap for a comfortable list-row density
      matching the iOS settings-row reference. */
   padding: var(--lq-space-12);
-  /* Drop shadow — the panel sits above the scrim; use the modal/popover
-     elevation shadow (ambient-3: larger blur, slightly more opacity). */
-  box-shadow: var(--lq-shadow-ambient-3);
+  /* Drop shadow — the panel sits above the scrim; use the presentational
+     elevation shadow (--lq-shadow-presentational → ambient-3: largest soft cast
+     for a floating glass container). */
+  box-shadow: var(--lq-shadow-presentational);
   /* The glass surface (fill, blur, specular rim) is applied by the engine via
      .lq-glass; this rule only sets geometry and stacking so the primitive works
      even before the engine CSS is loaded. */
@@ -3114,7 +3063,17 @@
     color-mix(in srgb, var(--lq-color-bg-primary) 60%, transparent)
   );
   --lq-picker-wheel-band-radius: var(--lq-radius-pill);
-  --lq-picker-wheel-band-inset: var(--lq-space-8);
+  /* Wheel selection-pill inset — all four sides, mirroring how the
+     SegmentedControl thumb insets by a single --lq-segmented-control-pad.
+     Reuses --lq-picker-pad (space-4 == the SC pad) so the pill seats the same
+     gap as the SC thumb. Horizontal inset is THIS token (width/margin-inline);
+     the vertical inset is the band height = --lq-picker-wheel-band-h
+     (= pitch − 2×pad), so the pill is inset --lq-picker-pad on every edge. */
+  --lq-picker-wheel-band-inset: var(--lq-picker-pad, var(--lq-space-4));
+  /* Resting (non-selected) wheel-row font size — the default-size knob,
+     mirroring --lq-segmented-control-label-size. Selected rows step up to
+     title3 (see .lq-picker-wheel-option--selected). */
+  --lq-picker-wheel-font-size: var(--lq-font-size-body);
   --lq-picker-indicator-alpha: 78%;
   /* Disabled treatment: grey both icon and text (no opacity dim), matching the
      iOS disabled control colour (secondaryLabel). */
@@ -3309,8 +3268,10 @@
   padding-inline: var(--lq-space-12);
   border-radius: var(--lq-radius-8);
   cursor: pointer;
+  /* Colour authority for the row (inherited by the option label's Text, which has
+     color="inherit", and by the checkmark Icon). Font-size is owned by that Text
+     (.lq-text data-variant="body"), ADR-0028. */
   color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
-  font-size: var(--lq-font-size-body);
   user-select: none;
 }
 
@@ -3510,11 +3471,15 @@
   /* Don't let the overflowing flex column shrink this empty item to 0 height. */
   flex: 0 0 auto;
   /* The sticky pill still reserves its height in normal flow; pull the following
-     spacer back up by that height so the half-drum spacers alone set centring. */
-  margin-bottom: calc(-1 * var(--lq-picker-wheel-pitch, var(--lq-space-48)));
-  width: calc(100% - 2 * var(--lq-picker-wheel-band-inset, var(--lq-space-8)));
-  margin-inline: var(--lq-picker-wheel-band-inset, var(--lq-space-8));
-  height: var(--lq-picker-wheel-pitch, var(--lq-space-48));
+     spacer back up by that SAME height (band-h) so it stays flow-neutral and the
+     half-drum spacers alone set centring. Invariant: height + margin-bottom = 0. */
+  margin-bottom: calc(-1 * var(--lq-picker-wheel-band-h, var(--lq-space-40)));
+  width: calc(100% - 2 * var(--lq-picker-wheel-band-inset, var(--lq-space-4)));
+  margin-inline: var(--lq-picker-wheel-band-inset, var(--lq-space-4));
+  /* Band height = band-h (= pitch − 2×pad), giving a --lq-picker-pad vertical
+     inset top+bottom. Centred on the row via top:50% / translate −50%, so a
+     shorter pill stays centred on the selected option. */
+  height: var(--lq-picker-wheel-band-h, var(--lq-space-40));
   border-radius: var(--lq-picker-wheel-band-radius, var(--lq-radius-8));
   background-color: var(--lq-picker-wheel-band-fill, var(--lq-glass-fill-0));
   pointer-events: none;
@@ -3532,28 +3497,31 @@
   flex: 0 0 auto;
   height: var(--lq-picker-wheel-pitch, var(--lq-space-48));
   padding-block: var(--lq-picker-pad, var(--lq-space-4));
-  padding-inline: var(--lq-space-16);
+  /* Horizontal text inset matches the SegmentedControl label (space-12) so the
+     two row-text controls read with the same left/right breathing room. */
+  padding-inline: var(--lq-space-12);
   scroll-snap-align: center;
   cursor: pointer;
   user-select: none;
+  /* Colour authority for the row, inherited by the option label's Text
+     (color="inherit") — including the secondary→primary swap on selection and its
+     transition below. Font-size (body) and the uniform medium weight (LQ-70B /
+     aff2683: iOS wheel rows are not bolded and share one body size) are owned by
+     that Text (.lq-text data-variant="body" data-weight="medium"), ADR-0028. */
   color: light-dark(var(--lq-color-label-secondary-light), var(--lq-color-label-secondary-dark));
-  font-size: var(--lq-font-size-body);
-  font-weight: var(--lq-font-weight-regular);
   position: relative;
   z-index: 2;
-  /* Soften the focus/blur swap as the centred row changes (settles). The line
-     box stays within the fixed row pitch, so this never shifts scroll geometry. */
-  transition:
-    font-size 160ms ease,
-    color 160ms ease;
+  /* Soften the colour swap as the centred row changes (settles). The line box
+     stays within the fixed row pitch, so this never shifts scroll geometry. */
+  transition: color 160ms ease;
 }
 
 .lq-picker-wheel-option--selected {
+  /* Selected row lifts to the primary label colour as the selection cue, sitting
+     on the centre band pill. Same body size as every other row (matching the
+     SegmentedControl's constant label size) — iOS picker rows are not bolded,
+     so there is no weight or size step, only the colour + the band. */
   color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
-  /* Larger, fuller-contrast label (regular weight) sits on the pill as the
-     selection cue — iOS picker rows are not bolded. */
-  font-size: var(--lq-font-size-title3);
-  font-weight: var(--lq-font-weight-regular);
 }
 
 /* ---- disabled states ---- */
@@ -3645,7 +3613,7 @@
   background-color: var(--lq-glass-fill-0);
   backdrop-filter: blur(var(--lq-glass-material-blur));
   -webkit-backdrop-filter: blur(var(--lq-glass-material-blur));
-  box-shadow: var(--lq-shadow-glass-edge), var(--lq-shadow-inset-rim), var(--lq-shadow-ambient-1);
+  box-shadow: var(--lq-shadow-glass-edge), var(--lq-shadow-inset-rim), var(--lq-shadow-interactive-idle);
   color: var(--lq-color-accent);
   font-size: var(--lq-font-size-body);
   line-height: 1;
@@ -3982,7 +3950,7 @@
 /* Panel — portalled frosted-glass role="menu" */
 .lq-menu-panel {
   border-radius: var(--lq-radius-14);
-  box-shadow: var(--lq-shadow-ambient-3);
+  box-shadow: var(--lq-shadow-presentational);
   min-width: calc(var(--lq-space-64) + var(--lq-space-64));
 }
 
@@ -4131,4 +4099,198 @@
   .lq-picker:focus-visible {
     outline-color: Highlight;
   }
+}
+
+/* ── Text — typography primitive (LQ-728) ───────────────────────────────────
+   Plain type, no glass surface: the component calls the engine seam (D3) but
+   never applies `.lq-glass`, so no backdrop renders behind text. Every value is
+   a `var(--lq-*)` token; the axes resolve via `data-*` attribute selectors. */
+.lq-text {
+  font-family: var(--lq-font-family-sans);
+  font-weight: var(--lq-font-weight-regular);
+  color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
+  margin: 0;
+}
+
+/* Variant axis — the SwiftUI Font.TextStyle ramp; each value sets the matching
+   size / line-height / letter-spacing token trio. */
+.lq-text[data-variant="largeTitle"] {
+  font-size: var(--lq-font-size-large-title);
+  line-height: var(--lq-line-height-large-title);
+  letter-spacing: var(--lq-letter-spacing-large-title);
+}
+.lq-text[data-variant="title"] {
+  font-size: var(--lq-font-size-title1);
+  line-height: var(--lq-line-height-title1);
+  letter-spacing: var(--lq-letter-spacing-title1);
+}
+.lq-text[data-variant="title2"] {
+  font-size: var(--lq-font-size-title2);
+  line-height: var(--lq-line-height-title2);
+  letter-spacing: var(--lq-letter-spacing-title2);
+}
+.lq-text[data-variant="title3"] {
+  font-size: var(--lq-font-size-title3);
+  line-height: var(--lq-line-height-title3);
+  letter-spacing: var(--lq-letter-spacing-title3);
+}
+.lq-text[data-variant="headline"] {
+  font-size: var(--lq-font-size-headline);
+  line-height: var(--lq-line-height-headline);
+  letter-spacing: var(--lq-letter-spacing-headline);
+  font-weight: var(--lq-font-weight-semibold);
+}
+.lq-text[data-variant="subheadline"] {
+  font-size: var(--lq-font-size-subheadline);
+  line-height: var(--lq-line-height-subheadline);
+  letter-spacing: var(--lq-letter-spacing-subheadline);
+}
+.lq-text[data-variant="body"] {
+  font-size: var(--lq-font-size-body);
+  line-height: var(--lq-line-height-body);
+  letter-spacing: var(--lq-letter-spacing-body);
+}
+.lq-text[data-variant="callout"] {
+  font-size: var(--lq-font-size-callout);
+  line-height: var(--lq-line-height-callout);
+  letter-spacing: var(--lq-letter-spacing-callout);
+}
+.lq-text[data-variant="footnote"] {
+  font-size: var(--lq-font-size-footnote);
+  line-height: var(--lq-line-height-footnote);
+  letter-spacing: var(--lq-letter-spacing-footnote);
+}
+.lq-text[data-variant="caption"] {
+  font-size: var(--lq-font-size-caption1);
+  line-height: var(--lq-line-height-caption1);
+  letter-spacing: var(--lq-letter-spacing-caption1);
+}
+.lq-text[data-variant="caption2"] {
+  font-size: var(--lq-font-size-caption2);
+  line-height: var(--lq-line-height-caption2);
+  letter-spacing: var(--lq-letter-spacing-caption2);
+}
+
+/* Weight axis — explicit override. Declared AFTER the variant rules so an
+   explicit weight wins over a variant's baked weight at equal specificity. */
+.lq-text[data-weight="ultraLight"] {
+  font-weight: var(--lq-font-weight-ultra-light);
+}
+.lq-text[data-weight="thin"] {
+  font-weight: var(--lq-font-weight-thin);
+}
+.lq-text[data-weight="light"] {
+  font-weight: var(--lq-font-weight-light);
+}
+.lq-text[data-weight="regular"] {
+  font-weight: var(--lq-font-weight-regular);
+}
+.lq-text[data-weight="medium"] {
+  font-weight: var(--lq-font-weight-medium);
+}
+.lq-text[data-weight="semibold"] {
+  font-weight: var(--lq-font-weight-semibold);
+}
+.lq-text[data-weight="bold"] {
+  font-weight: var(--lq-font-weight-bold);
+}
+.lq-text[data-weight="heavy"] {
+  font-weight: var(--lq-font-weight-heavy);
+}
+.lq-text[data-weight="black"] {
+  font-weight: var(--lq-font-weight-black);
+}
+
+/* Colour axis — theme-aware label roles (primary + secondary are the only label
+   tokens shipped). The `-ic` increased-contrast siblings apply automatically via
+   the token cascade, so no contrast-scoped rule is needed here. */
+.lq-text[data-color="primary"] {
+  color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
+}
+.lq-text[data-color="secondary"] {
+  color: light-dark(var(--lq-color-label-secondary-light), var(--lq-color-label-secondary-dark));
+}
+
+/* System-colour text — reuses the shared [data-tint] → --lq-tint-current map
+   (LQ-733). `gray` is unmapped there, so it falls back to the secondary label. */
+.lq-text[data-tint] {
+  color: var(
+    --lq-tint-current,
+    light-dark(var(--lq-color-label-secondary-light), var(--lq-color-label-secondary-dark))
+  );
+}
+
+/* Italic (SwiftUI .italic()). */
+.lq-text[data-italic] {
+  font-style: italic;
+}
+
+/* Colour hierarchy — tertiary / quaternary label roles (Apple label hierarchy).
+   The `-ic` siblings apply automatically via the token cascade. */
+.lq-text[data-color="tertiary"] {
+  color: light-dark(var(--lq-color-label-tertiary-light), var(--lq-color-label-tertiary-dark));
+}
+.lq-text[data-color="quaternary"] {
+  color: light-dark(var(--lq-color-label-quaternary-light), var(--lq-color-label-quaternary-dark));
+}
+
+/* Inherit colour — the seam for a Text nested inside a colour-bearing host (an
+   accent picker trigger, a state-recoloured toggle-button label). At (0,2,0) it
+   beats the base `.lq-text` fallback colour, so the type takes the host's colour
+   instead of a label-hierarchy role (ADR-0028). */
+.lq-text[data-color="inherit"] {
+  color: inherit;
+}
+
+/* Leading override (SwiftUI .lineSpacing) — declared AFTER the variant rules so
+   an explicit lineHeight wins over the variant's baked line-height. */
+.lq-text[data-leading="tight"] {
+  line-height: var(--lq-line-height-tight);
+}
+.lq-text[data-leading="standard"] {
+  line-height: var(--lq-line-height-standard);
+}
+.lq-text[data-leading="relaxed"] {
+  line-height: var(--lq-line-height-relaxed);
+}
+.lq-text[data-leading="loose"] {
+  line-height: var(--lq-line-height-loose);
+}
+
+/* Tracking override (SwiftUI .tracking) — declared AFTER the variant rules so an
+   explicit tracking wins over the variant's baked letter-spacing. */
+.lq-text[data-tracking="tight"] {
+  letter-spacing: var(--lq-letter-spacing-tight);
+}
+.lq-text[data-tracking="standard"] {
+  letter-spacing: var(--lq-letter-spacing-standard);
+}
+.lq-text[data-tracking="wide"] {
+  letter-spacing: var(--lq-letter-spacing-wide);
+}
+
+/* Text case (SwiftUI .textCase). */
+.lq-text[data-transform="uppercase"] {
+  text-transform: uppercase;
+}
+.lq-text[data-transform="lowercase"] {
+  text-transform: lowercase;
+}
+.lq-text[data-transform="capitalize"] {
+  text-transform: capitalize;
+}
+
+/* Wrapping / truncation behaviour. */
+.lq-text[data-wrap="nowrap"] {
+  white-space: nowrap;
+}
+.lq-text[data-wrap="balance"] {
+  text-wrap: balance;
+}
+.lq-text[data-wrap="pretty"] {
+  text-wrap: pretty;
+}
+.lq-text[data-wrap="breakWord"] {
+  overflow-wrap: break-word;
+  word-break: break-word;
 }

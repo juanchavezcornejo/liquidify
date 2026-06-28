@@ -10,6 +10,10 @@
     "title3": { "$value": 1.25 },
     "title2": { "$value": 1.28 },
     "title1": { "$value": 1.34 },
-    "large-title": { "$value": 1.41 }
+    "large-title": { "$value": 1.41 },
+    "tight": { "$value": 1.1 },
+    "standard": { "$value": 1.25 },
+    "relaxed": { "$value": 1.4 },
+    "loose": { "$value": 1.6 }
   }
 }

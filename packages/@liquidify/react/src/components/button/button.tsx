@@ -17,7 +17,7 @@
  * ```
  */
 import { useGlass } from "@liquidify/glass"
-import type { MouseEvent, ReactElement, ReactNode } from "react"
+import type { CSSProperties, MouseEvent, ReactElement, ReactNode } from "react"
 import type { SizedControlProps, SlottableProps, TintableControlProps } from "../../liquid-component-props"
 import { PressableSurface } from "../../shared/pressable-surface"
 import type { Size } from "../../sizing"
@@ -230,7 +230,15 @@ export const Button = ({
 }: ButtonProps): ReactElement => {
   const {
     props: { className: glassClassName, ...glassAttrs },
-  } = useGlass({ className })
+  } = useGlass({
+    className,
+    // Idle interactive control → ground on the tighter "idle" elevation
+    // (--lq-shadow-interactive-idle → ambient-1) instead of the engine default
+    // (ambient-2). Overrides ONLY the elevation arm of the glass box-shadow
+    // composite; the specular highlight and inset rim are untouched. The
+    // value is a var() token, so the override stays ADR-0003 clean.
+    style: { "--lq-glass-elevation": "var(--lq-shadow-interactive-idle)" } as CSSProperties,
+  })
 
   // Forward the consumer's ref to the rendered element (native <button> or the
   // asChild element). Callback form so a Ref<HTMLElement> composes with the

@@ -1,6 +1,10 @@
 """Unit tests for scripts/checks/waapi_present.py."""
 
+from pathlib import Path
+
 from scripts.checks.waapi_present import WaapiPresent
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
 
 
 def _make_component(tmp_path, name, files):
@@ -9,6 +13,14 @@ def _make_component(tmp_path, name, files):
     for fname, content in files.items():
         (comp_dir / fname).write_text(content)
     return comp_dir
+
+
+def _make_glass(tmp_path, files):
+    d = tmp_path / "packages/@liquidify/glass/src"
+    d.mkdir(parents=True, exist_ok=True)
+    for fname, content in files.items():
+        (d / fname).write_text(content)
+    return d
 
 
 class TestClean:
@@ -94,3 +106,42 @@ class TestRejections:
         monkeypatch.chdir(tmp_path)
         reports = WaapiPresent().run([])
         assert any("no Switch.test.tsx" in r.message for r in reports)
+
+
+class TestGlassControllers:
+    """B17 — the glass rAF controllers (stepSpring) must verify motion too."""
+
+    def test_controller_with_scheduler_test_passes(self, monkeypatch, tmp_path):
+        _make_glass(tmp_path, {
+            "liquid-lens.ts": "import { stepSpring } from '@liquidify/motion'\nexport const x = () => stepSpring(s, p, dt)\n",
+            "liquid-lens.test.ts": "const { scheduler, tick } = fake(); createScheduler({}); tick(0.016)\n",
+        })
+        monkeypatch.chdir(tmp_path)
+        assert WaapiPresent().run([]) == []
+
+    def test_controller_without_raf_assertion_flagged(self, monkeypatch, tmp_path):
+        _make_glass(tmp_path, {
+            "warp-controller.ts": "import { stepSpring } from '@liquidify/motion'\n",
+            "warp-controller.test.ts": "it('constructs', () => { expect(createWarpController(o)).toBeDefined() })\n",
+        })
+        monkeypatch.chdir(tmp_path)
+        reports = WaapiPresent().run([])
+        assert any("never steps the scheduler" in r.message for r in reports)
+
+    def test_controller_without_test_flagged(self, monkeypatch, tmp_path):
+        _make_glass(tmp_path, {"liquid-lens.ts": "import { stepSpring } from '@liquidify/motion'\n"})
+        monkeypatch.chdir(tmp_path)
+        reports = WaapiPresent().run([])
+        assert any("no liquid-lens.test.ts" in r.message for r in reports)
+
+    def test_non_motion_glass_module_exempt(self, monkeypatch, tmp_path):
+        # The microtask coalescer is not rAF spring motion → exempt.
+        _make_glass(tmp_path, {"coalesce.ts": "export const coalesce = () => queueMicrotask(fn)\n"})
+        monkeypatch.chdir(tmp_path)
+        assert WaapiPresent().run([]) == []
+
+    def test_real_glass_controllers_verify_motion(self, monkeypatch):
+        monkeypatch.chdir(REPO_ROOT)
+        reports = WaapiPresent().run([])
+        glass = [r for r in reports if "glass controller" in r.message]
+        assert glass == [], [(str(r.file), r.message) for r in glass]

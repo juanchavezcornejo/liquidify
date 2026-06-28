@@ -29,6 +29,7 @@ import { cleanup, createEvent, fireEvent, render, screen, within } from "@testin
 import userEvent from "@testing-library/user-event"
 import { createRef } from "react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { runAxeUnit } from "../../test-utils/axe-unit"
 import { Picker, type PickerItem } from "./picker"
 
 // ---------------------------------------------------------------------------
@@ -158,6 +159,11 @@ describe("Picker menu — ARIA trigger contract", () => {
     fireEvent.keyDown(document, { key: "Escape" })
     expect(screen.queryByRole("listbox")).not.toBeInTheDocument()
     expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it("has no blocking axe violations (unit, HIG-warn policy)", async () => {
+    const { container } = render(<Picker aria-label={LABEL} items={ITEMS} />)
+    expect(await runAxeUnit(container)).toEqual([])
   })
 })
 
@@ -926,5 +932,62 @@ describe("Picker menu — open lifecycle", () => {
     expect(trigger).toHaveAttribute("aria-expanded", "true")
     fireEvent.pointerDown(screen.getByRole("button", { name: "outside" }))
     expect(trigger).toHaveAttribute("aria-expanded", "false")
+  })
+})
+
+// ---------------------------------------------------------------------------
+// Labels via the Text primitive (ADR-0028) — trigger + all three styles
+// ---------------------------------------------------------------------------
+describe("Picker — labels via Text", () => {
+  it("menu trigger value renders through Text with colour inherited from the trigger", () => {
+    render(<Picker aria-label={LABEL} items={ITEMS} defaultValue="red" />)
+    const trigger = screen.getByRole("button", { name: LABEL })
+    const label = within(trigger).getByText("Red")
+    expect(label).toHaveClass("lq-text")
+    // The .lq-picker-trigger-label colour host wraps the Text.
+    expect(label.closest(".lq-picker-trigger-label")).not.toBeNull()
+    expect(label).toHaveAttribute("data-variant", "body")
+    expect(label).toHaveAttribute("data-color", "inherit")
+  })
+
+  it("menu options render through Text (body, colour inherited)", () => {
+    render(<Picker aria-label={LABEL} items={ITEMS} />)
+    fireEvent.click(screen.getByRole("button", { name: LABEL }))
+    const listbox = screen.getByRole("listbox")
+    const green = within(listbox).getByText("Green")
+    expect(green).toHaveClass("lq-text")
+    expect(green).toHaveAttribute("data-color", "inherit")
+  })
+
+  it("wheel options render through Text with uniform medium weight", () => {
+    render(<Picker aria-label={LABEL} items={ITEMS} variant="wheel" defaultValue="red" />)
+    const red = screen.getByText("Red")
+    expect(red).toHaveClass("lq-text")
+    expect(red).toHaveAttribute("data-weight", "medium")
+    expect(red).toHaveAttribute("data-color", "inherit")
+  })
+
+  it("segmented options render through Text", () => {
+    render(<Picker aria-label={LABEL} items={ITEMS} variant="segmented" defaultValue="red" />)
+    const red = screen.getByText("Red")
+    expect(red).toHaveClass("lq-text")
+    expect(red).toHaveAttribute("data-variant", "body")
+  })
+
+  it("forwards labelProps to the trigger Text", () => {
+    render(<Picker aria-label={LABEL} items={ITEMS} defaultValue="red" labelProps={{ weight: "semibold" }} />)
+    const trigger = screen.getByRole("button", { name: LABEL })
+    expect(within(trigger).getByText("Red")).toHaveAttribute("data-weight", "semibold")
+  })
+
+  it("does not double-wrap an element option label (one .lq-text for that row)", () => {
+    const itemsWithNode: PickerItem[] = [
+      { value: "a", label: <strong>A node</strong> },
+      { value: "b", label: "B" },
+    ]
+    render(<Picker aria-label={LABEL} items={itemsWithNode} variant="wheel" defaultValue="a" />)
+    const node = screen.getByText("A node")
+    expect(node.tagName).toBe("STRONG")
+    expect(node.closest(".lq-text")).toBeNull()
   })
 })

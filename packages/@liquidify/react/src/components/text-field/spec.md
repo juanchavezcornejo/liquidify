@@ -221,6 +221,13 @@ component CSS, not inline `style` (only `--lq-*` custom-prop writes via the
 - **Field glass material:** `GlassPrimitive material="regular"` — the field
   shell reads the regular Liquid Glass material; `material` is NOT a consumer
   prop (TextField extends `ControlProps`, ADR-0023).
+- **Content typography (Text `body` parity, ADR-0028):** the native
+  `<input>` / `<textarea>` cannot nest the `Text` primitive, so it renders on the
+  **same `body` type-ramp token trio** as `<Text variant="body">` —
+  `--lq-font-size-body` / `--lq-line-height-body` / `--lq-letter-spacing-body`
+  (over `--lq-font-family-sans`). A `LiquidTokenProvider` override of those tokens
+  flows into the field exactly as it flows into any `Text` body label, keeping the
+  field's text typographically unified with the rest of the catalog.
 - **Content text:** primary label token —
   `light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark))`.
 - **Placeholder text:** secondary label token —

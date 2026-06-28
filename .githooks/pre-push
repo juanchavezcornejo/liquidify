@@ -1,7 +1,87 @@
 #!/bin/sh
-# Pre-push hook — runs heavier checks before push.
-# Installed by: pnpm run setup or scripts/bootstrap.sh
+# Pre-push hook — run the full CI gate set locally before a push.
+#
+# Mirrors .github/workflows/ci.yml so a push that would fail CI fails here
+# first: build tokens → glass codegen freshness → pre-commit gates → checker
+# pytest → commit-lint over the range → pre-push gates (--strict) → publishable
+# artifact, plus the advisory supply-chain audit. Ordered cheap→expensive and
+# fail-fast.
+#
+# Escape hatch: `SKIP_CI_PREPUSH=1 git push …` (or git's own `--no-verify`)
+# skips this for an emergency push. Installed by: pnpm run setup / bootstrap.sh
 
 set -eu
 
-exec python3 scripts/check.py --stage pre-push
+if [ "${SKIP_CI_PREPUSH:-}" = "1" ]; then
+  echo "[pre-push] SKIP_CI_PREPUSH=1 — skipping CI gate set"
+  exit 0
+fi
+
+echo "[pre-push] CI gate set (matches ci.yml) — SKIP_CI_PREPUSH=1 to bypass"
+
+# Change range against origin/main (fallback HEAD~1) — the base CI uses for the
+# commit-lint job and the tdd_ordering walk.
+BASE="$(git merge-base origin/main HEAD 2>/dev/null || git rev-parse HEAD~1 2>/dev/null || echo '')"
+
+# 1. build tokens — token_refs_exist / no_raw_css_units_in_build /
+#    token_platform_parity read build/web; build before the gates run.
+echo "[pre-push] 1/7 build tokens"
+pnpm --filter @liquidify/tokens build >/dev/null
+
+# 2. glass engine codegen freshness (ci: structural step).
+echo "[pre-push] 2/7 glass codegen --check"
+node scripts/codegen/glass-engine.mjs --check
+
+# 3. pre-commit gates — biome, css units, tsdoc, structural rules, LOC, the
+#    LQ-70B B-gates (ci: structural job). Skip branch_protection exactly as CI
+#    (SKIP_PRECOMMIT) — it gates where a developer commits, meaningless on push.
+#    The pre-commit changed-set is the staged diff (git.py changed_files), which
+#    is empty on a push: feed the push range via --paths so the file-content
+#    checkers see the same delta CI's restaged structural job does. --no-build:
+#    tokens already built in step 1, so skip check.py's redundant auto-build.
+if [ -n "$BASE" ]; then
+  echo "[pre-push] 3/7 pre-commit gates ($(git rev-parse --short "$BASE")..HEAD)"
+  PC_PATHS="$(git diff --name-only --diff-filter=ACMR "$BASE"..HEAD)"
+else
+  echo "[pre-push] 3/7 pre-commit gates (no base — full tree)"
+  PC_PATHS=""
+fi
+# Unquoted PC_PATHS is intentional word-splitting into --paths args (POSIX sh,
+# no arrays); repo paths carry no spaces. Empty → no --paths, checkers self-detect.
+# shellcheck disable=SC2086
+python3 scripts/check.py --stage pre-commit --strict --no-build \
+  --skip branch_protection ${PC_PATHS:+--paths $PC_PATHS}
+
+# 4. checker self-tests (ci: checks-self-test job).
+echo "[pre-push] 4/7 checker pytest"
+python3 -m pytest scripts/ -q
+
+# 5. commit-message lint over the push range (ci: commit-lint job). mutation_probe
+#    needs staged state — local-only, skipped here exactly as CI does.
+if [ -n "$BASE" ]; then
+  echo "[pre-push] 5/7 commit-lint ($(git rev-parse --short "$BASE")..HEAD)"
+  for sha in $(git rev-list --no-merges "$BASE"..HEAD); do
+    git log -1 --format=%B "$sha" > .git/COMMIT_EDITMSG
+    python3 scripts/check.py --stage commit-msg --strict --skip mutation_probe
+  done
+else
+  echo "[pre-push] 5/7 commit-lint — no base, skipped"
+fi
+
+# 5. pre-push gates — typecheck, unit tests, coverage floor, visual regression,
+#    platform parity, … (ci: verify job). --strict like CI; branch_name /
+#    force_push_denial are KEPT (meaningful locally, unlike CI). LQ_TDD_BASE_REF
+#    feeds tdd_ordering the same base as the commit-lint walk.
+echo "[pre-push] 6/7 pre-push gates (--strict)"
+LQ_TDD_BASE_REF="$BASE" python3 scripts/check.py --stage pre-push --strict
+
+# 7. publishable artifact — build the graph, then pack + assert exports resolve
+#    (ci: publishable-artifact job).
+echo "[pre-push] 7/7 build graph + pack-validate"
+pnpm -w turbo run build >/dev/null
+node scripts/ci/pack-validate.mjs
+
+# Advisory (ci: supply-chain job is non-blocking) — surface high+ CVEs, never block.
+pnpm audit --audit-level high || echo "[pre-push] supply-chain audit: advisory findings (non-blocking)"
+
+echo "[pre-push] all CI gates passed"

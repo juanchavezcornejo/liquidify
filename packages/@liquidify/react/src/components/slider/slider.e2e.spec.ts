@@ -15,6 +15,7 @@
  */
 import { expect, type Locator, test } from "@playwright/test"
 import { runAxeWithHigPolicy } from "../../test-utils/axe"
+import { expectForcedColorsFocusRing } from "../../test-utils/forced-colors"
 
 const STORY = "/iframe.html?id=controls-slider--default&viewMode=story"
 
@@ -106,6 +107,11 @@ test.describe("Slider", () => {
     await page.goto(STORY)
     const blocking = await runAxeWithHigPolicy(page, ".lq-slider")
     expect(blocking).toEqual([])
+  })
+
+  test("forced-colors: focus ring survives as a system outline (WCAG 2.4.7)", async ({ page }) => {
+    await page.goto(STORY)
+    await expectForcedColorsFocusRing(page, page.getByRole("slider", { name: "Rest" }))
   })
 
   // The slider thumb is vertically pad-symmetric (top == bottom) but travels

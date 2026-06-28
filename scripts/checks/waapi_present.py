@@ -1,16 +1,27 @@
-"""LQ-411 · checker: waapi_present.py
+"""LQ-411 · checker: waapi_present.py  (+ LQ-70B B17: glass rAF controllers)
 
-§12 motion-verification gate (pre-commit). Where a component declares motion,
-its tests must assert on the Web Animations API — animations should be
-verified, not merely rendered. A component "declares motion" when its
-implementation references a motion token (`--lq-duration-*` / `--lq-easing-*`),
-a CSS `animation`/`transition`/`@keyframes`, or calls `.animate(`. Such a
-component must carry a WAAPI assertion in its `*.test.tsx`
-(`element.getAnimations(...)`, `.animate(`, or an `Animation` reference).
+§12 motion-verification gate (pre-commit). Motion should be *verified*, not
+merely rendered. Two surfaces are covered:
 
-A motion component without a WAAPI assertion is flagged. A motion component
-with one passes. Components that declare no motion are exempt. When no
-components exist yet the checker is a no-op (it scans the component root).
+1. **Components** — where a `<name>.tsx` (+ `<name>.css`) declares motion (a
+   motion token `--lq-duration-*`/`--lq-easing-*`, a CSS
+   `animation`/`transition`/`@keyframes`, or a `.animate(` call), its
+   `<name>.test.tsx` must carry a WAAPI assertion (`element.getAnimations(...)`,
+   `.animate(`, or an `Animation` reference).
+
+2. **Glass rAF controllers (B17)** — the liquid-lens / warp engine in
+   `@liquidify/glass` animates via the shared **requestAnimationFrame**
+   scheduler + spring integrator (`stepSpring`), *not* the Web Animations API,
+   so the component WAAPI rule could never see it (L80: `waapi_present` scanned
+   only `components/`). Any `@liquidify/glass/src/*.ts` controller that uses
+   `stepSpring` must carry a co-located `*.test.ts` that drives the rAF
+   scheduler (`createScheduler` + frame stepping) or makes a WAAPI assertion —
+   i.e. the spring motion is stepped and observed, not just constructed.
+
+A motion surface without a verifying assertion is flagged; one with it passes;
+surfaces that declare no motion are exempt. The "WAAPI" name is kept for blast-
+radius reasons (skip-lists, docs, ci) though the gate now also verifies rAF
+motion — the e2e header rename (rAF, not WAAPI) is a separate follow-up.
 """
 
 import re
@@ -22,6 +33,21 @@ from scripts.lib.report import Report
 COMPONENT_ROOTS = [
     "packages/@liquidify/react/src/components",
 ]
+
+# B17 — the glass engine's rAF motion controllers live directly under this dir.
+GLASS_SRC_ROOT = "packages/@liquidify/glass/src"
+
+# A glass controller "drives rAF spring motion" when it steps the shared spring
+# integrator. `stepSpring` (imported from @liquidify/motion) is the precise
+# marker — it scopes to liquid-lens.ts / warp-controller.ts and excludes the
+# microtask coalescer, the React hook wrapper, and pure type/preset modules.
+GLASS_MOTION_RE = re.compile(r"\bstepSpring\b")
+
+# The rAF-motion is verified when the test drives frames through the scheduler
+# (createScheduler + manual tick) or asserts via the Web Animations API.
+GLASS_RAF_ASSERT_RE = re.compile(
+    r"\bcreateScheduler\b" r"|\btick\s*\(" r"|\bscheduler\b" r"|\.getAnimations\s*\(" r"|\.animate\s*\("
+)
 
 # Implementation signals that a component animates. The `animation:` /
 # `transition:` shorthands are matched only when their value is not `none`,
@@ -56,7 +82,43 @@ class WaapiPresent(Checker):
                 if entry.is_dir():
                     self._check_component(entry, reports, cwd)
 
+        glass_root = cwd / GLASS_SRC_ROOT
+        if glass_root.is_dir():
+            for entry in sorted(glass_root.glob("*.ts")):
+                self._check_glass_controller(entry, reports, cwd)
+
         return reports
+
+    def _check_glass_controller(self, path: Path, reports: list[Report], cwd: Path) -> None:
+        name = path.name
+        if name.endswith((".test.ts", ".d.ts")):
+            return
+        if not GLASS_MOTION_RE.search(self._read(path)):
+            return  # not a rAF spring controller — exempt
+
+        test = path.with_name(f"{path.stem}.test.ts")
+        if not test.is_file():
+            reports.append(
+                Report(
+                    checker=self.name,
+                    severity="error",
+                    message=f"glass controller '{name}' springs rAF motion (stepSpring) but has no {test.name} to verify it",
+                    file=path.relative_to(cwd),
+                    fix="Add a test that drives the scheduler (createScheduler + tick) and asserts the stepped custom props (§12, B17)",
+                )
+            )
+            return
+
+        if not GLASS_RAF_ASSERT_RE.search(self._read(test)):
+            reports.append(
+                Report(
+                    checker=self.name,
+                    severity="error",
+                    message=f"glass controller '{name}' springs rAF motion but {test.name} never steps the scheduler to verify it",
+                    file=test.relative_to(cwd),
+                    fix="Drive createScheduler()'s frames (tick) and assert the animated --lq-lens-* custom props (§12, B17)",
+                )
+            )
 
     def _check_component(self, comp_dir: Path, reports: list[Report], cwd: Path) -> None:
         name = comp_dir.name

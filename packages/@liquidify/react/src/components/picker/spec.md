@@ -86,7 +86,8 @@ selection indicators.
 |------------------|------------------|-------|
 | `Picker(_ title:, selection: Binding<V>, content:)` | `aria-label` / `aria-labelledby` + `value?: string` + `onChange(next: string)` | `title` becomes the accessible name (via `aria-label`/`aria-labelledby`); `selection: Binding<V>` splits into `value` (controlled) + `onChange`; single-select, string-keyed (ADR-0015). |
 | `@State sel = 1` seed | `defaultValue?: string` (default `items[0].value`) | Uncontrolled seed; mirrors Segmented exactly. |
-| `Text(opts[i]).tag(i)` | `items: PickerItem[]` where `PickerItem = { value: string; label: ReactNode; disabled?: boolean; icon?: ReactNode }` | `.tag` → `value`; `Text`/`Label` → `label`; `Label(systemImage:)` → `icon`. |
+| `Text(opts[i]).tag(i)` | `items: PickerItem[]` where `PickerItem = { value: string; label: ReactNode; disabled?: boolean; icon?: ReactNode }` | `.tag` → `value`; `Text`/`Label` → `label`; `Label(systemImage:)` → `icon`. A string/number `label` renders through the `Text` primitive (`variant="body"`, `color="inherit"` so each option/trigger keeps its own colour authority — accent trigger, primary/secondary option, the wheel selected-colour transition); an element label passes through unwrapped (ADR-0028). |
+| `.font(_:)` / `.foregroundStyle(_:)` on labels | `labelProps` (`Pick<TextProps, …>`) | Per-instance typography override forwarded to the internal `Text` of the trigger value **and** every option label (token-backed axes only; ADR-0028). Spread last, so an explicit value wins. Applies only to string/number labels. |
 | `.pickerStyle(.menu)` / `.wheel` / `.segmented` | `variant?: PickerVariant` (`"menu" \| "wheel" \| "segmented"`) | The whole variant axis. Default `"menu"`. |
 | `.disabled(true)` | `disabled?: boolean` | Whole-control disable: `data-disabled` + `aria-disabled` + `pointer-events: none` + removed from tab order. Per-item via `PickerItem.disabled`. |
 | `.controlSize(_:)` | — (deferred; see Sizes) | No size axis in v1. |
@@ -198,8 +199,8 @@ would be inference-only. On coarse pointers the hit target clamps up to
 - **`aria-disabled`:** whole-control and per-item disabled both use
   `aria-disabled` (not `disabled` attribute, since most roots are `<div>` not
   native `<input>`); `data-disabled` provides the CSS hook.
-- **Color-only (ADR-0019):** selection is conveyed by indicator **position**
-  + label **weight/contrast** + the checkmark glyph in the `menu` popover
+- **Color-only (ADR-0019):** selection is conveyed by indicator / band
+  **position** (`segmented` / `wheel`) + the checkmark glyph in the `menu` popover
   (`Two ✓` — cite: `light/menu--open.png`), never colour alone. The system-blue
   accent is supplementary. The `-ic` increased-contrast palette is automatic via
   the token cascade (`data-glass-contrast`); the component references only base
@@ -236,10 +237,12 @@ lens/glass custom-prop carve-out via `GlassPrimitive` is permitted inline).
 - **Selection band (`wheel`):** `GlassPrimitive material="clear"` horizontal
   band spanning the full drum width; same coat mechanism. Radius
   `--lq-radius-regular`; height `--lq-picker-wheel-band-h`.
-- **Option labels — selected:** `--lq-color-label-primary` weight 600 (the
-  primary non-colour distinguishing cue). **Unselected:** `--lq-color-label-secondary`
-  weight 400. Fading wheel neighbours: CSS opacity off scroll position (no token;
-  pure CSS `@property` / `scroll-driven` or `--lq-lens-progress` analogue).
+- **Option labels — selected:** `--lq-color-label-primary`. **Unselected:**
+  `--lq-color-label-secondary`. All rows render at the same weight and size (no
+  bold or larger step) — the non-colour distinguishing cue is the indicator / band
+  **position** (`segmented` / `wheel`) or the checkmark glyph (`menu`), not weight.
+  Fading wheel neighbours: CSS opacity off scroll position (no token; pure CSS
+  `@property` / `scroll-driven` or `--lq-lens-progress` analogue).
 - **Chevron icon (menu trigger):** `--lq-color-label-secondary`; sized
   `--lq-icon-size-small`.
 - **Checkmark (menu popover selected option):** `--lq-color-accent`; sized

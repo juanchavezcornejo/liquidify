@@ -27,7 +27,7 @@ This matrix is canonical. Subagent definitions in `.claude/agents/` have a `mode
 | Post-mortem of a production incident | Opus | Reasoning under uncertainty across logs, commits, and prior ADRs. Worth the spend; happens rarely. |
 
 ### How routing is verified 
-  1. **Static check.** The `spec_validate.py` script reads every `.claude/agents/*.md` frontmatter and asserts the `model:` field is one of `claude-haiku-4-5`, `claude-sonnet-4-6`, `claude-opus-4-7`. No trailing-version drift. Bible · Ch XVII · Trick 13
+  1. **Static check.** The `model_routing.py` checker (LQ-70B B20) reads every `.claude/agents/*.md` frontmatter and asserts the `model:` field names a valid routing tier — `opus`, `sonnet`, or `haiku`. The **tier** is what is enforced, not the version: the bare tier alias is canonical, and a fully-versioned `claude-<tier>-<version>` form is also accepted. Bible · Ch XVII · Trick 13
   2. **Runtime telemetry.** `ccusage` emits a per-day breakdown by model. The weekly cost report `scripts/ccusage_report.py` compares actual tier-share to the 80/15/5 target and flags drift > 5pp on any tier.
   3. **Adversarial check.** The `devils-advocate` review (run as a Stop hook, see §15) is a different model from whatever wrote the change. If Sonnet implemented, Opus reviews; if Opus implemented, Sonnet reviews. Same-model self-review is forbidden — it confirms its own assumptions. Bible · Vol I · Ch XII
 

@@ -51,7 +51,10 @@ jobs:
           retention-days: 1
 
   # pre-commit stage: biome format/lint, secrets, lockfile drift, component
-  # files, LOC limits, no-raster, css units, tsdoc, structural rules.
+  # files, LOC limits, no-raster, css units, tsdoc, structural rules. check.py
+  # auto-discovers every checker, so the LQ-70B B-gates run here with no extra
+  # wiring: model_routing (B20), themed_style (B16), rtl_pointer_math (B10),
+  # component_loc (B19).
   structural:
     name: structural gates (pre-commit stage)
     runs-on: ubuntu-latest
@@ -126,7 +129,13 @@ jobs:
 
   # pre-push stage: typecheck, unit tests, coverage floor, visual regression.
   # These run the whole suite (not file-scoped), so no staged-delta setup is
-  # needed.
+  # needed. Auto-discovered LQ-70B B-gates also run here (tree-wide invariants,
+  # they ignore --paths): lens_output_asserted (B1), spec_impl_drift (B2),
+  # component_index_parity (B3), publishable_artifact (B4), browser_floor (B6),
+  # mutation_config (B7), regression_corpus (B8), state_baselines (B9),
+  # supply_chain_governance (B13), token_platform_parity (B15 — reads the
+  # downloaded tokens build/web artifact), use_client_full_tree (B18). The
+  # dynamic B4 pack + B13 audit run as their own jobs below.
   verify:
     name: verification gates (pre-push stage)
     runs-on: ubuntu-latest
@@ -262,3 +271,44 @@ jobs:
             fi
           done
           exit $fail
+
+  # Supply-chain audit (LQ-70B B13) — advisory for now: surfaces high/critical
+  # CVEs in the dependency graph without blocking merges on an unfixable
+  # transitive (the large unaudited @esbuild/@rollup native surface, L125).
+  # Tighten to a hard gate (drop the `|| true`) once that surface is triaged.
+  supply-chain:
+    name: supply-chain audit (advisory)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: pnpm audit (high+)
+        run: pnpm audit --audit-level high || true
+
+  # Publishable-artifact gate (LQ-70B B4) — build the whole graph, then pack
+  # every publishable package and assert each tarball's exports resolve and no
+  # workspace: protocol leaked (L162/L133/L19). The static publishable_artifact
+  # checker (pre-push) covers the manifest shape; this is the dynamic half.
+  publishable-artifact:
+    name: publishable artifact (pack + exports resolve)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm -w turbo run build
+      - name: pack + validate tarballs
+        run: node scripts/ci/pack-validate.mjs

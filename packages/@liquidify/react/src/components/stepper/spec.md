@@ -39,6 +39,13 @@ For callback-only mode (no value binding) the `aria-valuenow` / `aria-valuemin`
 / `aria-valuemax` attributes are omitted, matching the iOS a11y tree `val=null`
 behaviour.
 
+An optional **visible label** (`children`) renders first, as a
+`<span class="lq-stepper-label lq-text">` produced by the `Text` primitive
+(`variant="body"` / `color="primary"`); `.lq-stepper-label` keeps only the
+non-typographic concerns (`white-space` / `user-select` / `pointer-events`) while
+`Text` owns the type ramp and colour (ADR-0028). A label *element* passed as
+`children` is rendered verbatim (no double-wrap).
+
 Inside the root there is exactly one **capsule** element — a single `GlassPrimitive`
 hosting both segments:
 
@@ -90,7 +97,8 @@ Stepper (the demo renders no accent; see Tokens).
 | `value: Binding<V>` | `value` (controlled) / `defaultValue` (uncontrolled seed) | The controlled-numeric triad (ADR-0015). A `Binding` splits into controlled `value` + `onChange`, or uncontrolled `defaultValue`. Presence selects `variant="value"`. |
 | `in: ClosedRange<V>` | `min` / `max` | Inclusive range bounds. Demo uses `0...10`, `0...5`. Omitting both defaults to unbounded (`-Infinity` / `Infinity`). |
 | `step: V.Stride` | `step` | Increment/decrement magnitude. SwiftUI default `1`; demo never sets it explicitly. React default `1`. |
-| `init(_ titleKey:)` / `label: () -> Label` | `children` (ReactNode / string) | Leading visible label content rendered next to the capsule. The accessible name is sourced from `aria-label` / `aria-labelledby`, not `children`. Demo: `"Quantity: \(qty)"`, `Text("Bounded 0–10")`, `"Custom actions"`. |
+| `init(_ titleKey:)` / `label: () -> Label` | `children` (ReactNode / string) | Leading visible label content rendered next to the capsule **through the `Text` primitive** (default `variant="body"` / `color="primary"`) when `children` is a string/number; a label *element* the consumer passes is rendered as-is (no double-wrap, ADR-0028). The accessible name is sourced from `aria-label` / `aria-labelledby`, not `children`. Demo: `"Quantity: \(qty)"`, `Text("Bounded 0–10")`, `"Custom actions"`. |
+| `.font(_:)` / `.foregroundStyle(_:)` on the label | `labelProps` (`Pick<TextProps, …>`) | Per-instance typography override forwarded to the internal `Text` (token-backed axes only — `variant`/`weight`/`color`/`tint`/`tracking`/…; ADR-0028). Spread last, so an explicit value wins over the `body`/`primary` default. Applies only to string/number `children`. |
 | `onIncrement: (() -> Void)?` | `onIncrement?` | Callback-only mode (`variant="callback"`). Fires on each `+` press. |
 | `onDecrement: (() -> Void)?` | `onDecrement?` | Callback-only mode. Fires on each `−` press. |
 | `onEditingChanged: (Bool) -> Void` | `onEditingChanged?(editing: boolean)` | Fires `true` on segment press-start, `false` on release. Optional; mirrors Slider's adoption of this pattern. |

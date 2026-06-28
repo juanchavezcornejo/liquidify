@@ -31,6 +31,9 @@ import { cleanup, createEvent, fireEvent, render, screen } from "@testing-librar
 import userEvent from "@testing-library/user-event"
 import { createRef } from "react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { Icon } from "../../icon"
+import { runAxeUnit } from "../../test-utils/axe-unit"
+import { Text } from "../text/text"
 import { SegmentedControl } from "./segmented-control"
 
 // The reactified surface is a compound component: segments are
@@ -154,6 +157,11 @@ describe("SegmentedControl — ARIA radiogroup contract", () => {
   it("defaults the selection to the first item when no value is given", () => {
     render(labelled())
     expect(screen.getByRole("radio", { name: "Day" })).toHaveAttribute("aria-checked", "true")
+  })
+
+  it("has no blocking axe violations (unit, HIG-warn policy)", async () => {
+    const { container } = render(labelled())
+    expect(await runAxeUnit(container)).toEqual([])
   })
 })
 
@@ -717,5 +725,61 @@ describe("SegmentedControl — distribution prop", () => {
   it('distribution="fill": fill-width mode', () => {
     render(labelled({ distribution: "fill" }))
     expect(screen.getByRole("radiogroup", NAME)).toHaveAttribute("data-distribution", "fill")
+  })
+})
+
+// ---------------------------------------------------------------------------
+// Segment labels via the Text primitive (ADR-0028)
+// ---------------------------------------------------------------------------
+describe("SegmentedControl — labels via Text", () => {
+  it("wraps a string segment label in Text (body, colour inherited from the segment)", () => {
+    render(labelled())
+    const label = screen.getByText("Day")
+    expect(label).toHaveClass("lq-text")
+    expect(label).toHaveAttribute("data-variant", "body")
+    // color="inherit" so the segment's gray-1/primary colour drives, not a label role.
+    expect(label).toHaveAttribute("data-color", "inherit")
+  })
+
+  it("keeps the radio accessible name from the label text", () => {
+    render(labelled())
+    expect(screen.getByRole("radio", { name: "Day" })).toBeInTheDocument()
+  })
+
+  it("forwards labelProps to the segment Text", () => {
+    render(labelled({ labelProps: { weight: "semibold", variant: "footnote" } }))
+    const label = screen.getByText("Day")
+    expect(label).toHaveAttribute("data-weight", "semibold")
+    expect(label).toHaveAttribute("data-variant", "footnote")
+  })
+
+  it("passes an <Icon> segment label through unwrapped (icon stays a direct label child)", () => {
+    render(
+      <SegmentedControl aria-label="View" defaultValue="grid">
+        <SegmentedControl.Item value="grid">
+          <Icon name="square-grid-2x2" />
+        </SegmentedControl.Item>
+        <SegmentedControl.Item value="list">
+          <Icon name="list-bullet" />
+        </SegmentedControl.Item>
+      </SegmentedControl>,
+    )
+    // No typography wrapper around the icon.
+    expect(document.querySelector(".lq-segmented-control-label .lq-text")).toBeNull()
+    expect(document.querySelector('.lq-segmented-control-label > [data-icon="square-grid-2x2"]')).toBeInTheDocument()
+  })
+
+  it("does not double-wrap a consumer-supplied Text segment label", () => {
+    render(
+      <SegmentedControl aria-label="View" defaultValue="a">
+        <SegmentedControl.Item value="a">
+          <Text variant="caption">A</Text>
+        </SegmentedControl.Item>
+        <SegmentedControl.Item value="b">B</SegmentedControl.Item>
+      </SegmentedControl>,
+    )
+    expect(screen.getByText("A")).toHaveAttribute("data-variant", "caption")
+    // One Text for "A" (consumer's) + one for "B" (wrapped) = 2 total.
+    expect(document.querySelectorAll(".lq-text")).toHaveLength(2)
   })
 })

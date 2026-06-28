@@ -14,6 +14,7 @@
  */
 import { expect, test } from "@playwright/test"
 import { runAxeWithHigPolicy } from "../../test-utils/axe"
+import { expectForcedColorsFocusRing } from "../../test-utils/forced-colors"
 
 const STORY = "/iframe.html?id=controls-textfield--default&viewMode=story"
 
@@ -56,6 +57,15 @@ test.describe("TextField", () => {
     await page.goto(STORY)
     const blocking = await runAxeWithHigPolicy(page, ".lq-text-field")
     expect(blocking).toEqual([])
+  })
+
+  test("forced-colors: focus ring survives as a system outline (WCAG 2.4.7)", async ({ page }) => {
+    await page.goto(STORY)
+    await expectForcedColorsFocusRing(
+      page,
+      page.getByRole("textbox", { name: "Rounded", exact: true }),
+      ".lq-text-field-shell",
+    )
   })
 
   for (const vp of VIEWPORTS) {

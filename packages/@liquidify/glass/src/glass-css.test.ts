@@ -55,34 +55,56 @@ describe("glass.css ⇄ layer builder binding (ADR-0004)", () => {
     expect(css).toMatch(/\.lq-glass\s*>\s*\*\s*\{[^}]*z-index\s*:\s*1\b/)
   })
 
-  it("keeps the box-shadow inset rim as the default/Safari specular (LQ-524)", () => {
-    // The box-shadow --lq-glass-specular remains the baseline highlight; Safari
-    // (no url() in backdrop-filter) renders this and nothing else.
+  it("keeps the box-shadow --lq-glass-specular as the base rim (per-engine overrides below) (LQ-524)", () => {
+    // The base .lq-glass box-shadow carries --lq-glass-specular; Chrome and
+    // Safari/FF each re-declare box-shadow in their @supports block (the inline
+    // custom prop can't be overridden), so this base rim is the cascade origin.
     expect(css).toMatch(/box-shadow\s*:[^;]*--lq-glass-specular/)
   })
 
-  it("adds a Chrome-only inner-border corner light ::after gated by @supports (LQ-524)", () => {
-    // LQ-524: the edge highlight is a thin, tint-inherited inset light hugging the
-    // TL + BR corners — a masked ring on .lq-glass::after, inset so it reads inside
-    // the rounded edge. Gated to Chrome via the same url()-in-backdrop-filter + the
-    // Blink-only paint() capability so Safari keeps its box-shadow-only specular.
-    expect(css, "gate must require Blink-only paint() to exclude Safari").toMatch(/@supports[^{]*paint\(/)
-    const after = css.match(/\.lq-glass::after\s*\{[^}]*\}/)?.[0] ?? ""
-    expect(after, ".lq-glass::after block not found").not.toBe("")
-    // Token-driven only (ADR-0003 guard above stays green): inset, width, the
-    // corner gradient, and the mask paint are all custom properties.
-    expect(after).toMatch(/inset\s*:\s*var\(--lq-shadow-glass-specular-inset/)
-    expect(after).toMatch(/padding\s*:\s*var\(--lq-shadow-glass-specular-width/)
-    expect(after).toMatch(/background\s*:\s*var\(--lq-shadow-glass-specular-corners/)
-    expect(after).toMatch(/mask[^;]*var\(--lq-shadow-glass-specular-mask/)
-    expect(after).toMatch(/mask-composite\s*:\s*exclude/)
-    // The ::after must live inside the Chrome capability gate so it cannot leak
-    // to the Safari path.
-    const gate = css.match(/@supports[^{]*backdrop-filter:\s*url\([^{]*\{/)
-    expect(gate, "Chrome @supports gate not found").not.toBeNull()
-    const gateStart = css.indexOf(gate?.[0] ?? " ")
-    const afterStart = css.indexOf(".lq-glass::after")
-    expect(afterStart).toBeGreaterThan(gateStart)
+  it("applies the box-shadow edge + frost by default; the edge-light ::after is Firefox-only (LQ-70B glass-sim)", () => {
+    // Robust gate: ONLY backdrop-filter support — no fragile vendor/Houdini probe.
+    // Safari + Firefox + Chrome all match and get the box-shadow edge + x1.6 frost.
+    // The per-scheme edge-light ::after (glass-edge-light = light-dark(black,white))
+    // is gated to Firefox via -moz-appearance: real Safari mis-renders the mask
+    // ring, so Safari keeps only the box-shadow edge; Chrome opts out to its
+    // corner-light in the paint() block.
+    expect(css, "edge gate is backdrop-filter-only").toMatch(
+      /@supports\s*\(\(backdrop-filter:\s*blur\(0\)\)\s*or\s*\(-webkit-backdrop-filter:\s*blur\(0\)\)\)\s*\{/,
+    )
+    expect(css, "no fragile vendor probe gates the edge").not.toMatch(/-webkit-named-image/)
+    expect(css).toMatch(/box-shadow\s*:\s*var\(--lq-shadow-glass-edge-safari/)
+    expect(css, "frost boost").toMatch(/blur\(calc\(var\(--lq-glass-blur[^;]*\*\s*1\.6/)
+    // The edge-light ::after sits inside a Firefox-only -moz-appearance block.
+    expect(css, "Firefox-only -moz gate present").toMatch(/@supports\s*\(-moz-appearance:\s*none\)\s*\{/)
+    const ffBlock = css.slice(css.indexOf("@supports (-moz-appearance: none)"))
+    expect(ffBlock).toMatch(/\.lq-glass::after\s*\{[^}]*background\s*:\s*var\(--lq-shadow-glass-edge-light/)
+    expect(ffBlock).toMatch(/\.lq-glass::after\s*\{[^}]*padding\s*:\s*var\(--lq-shadow-glass-specular-width/)
+    expect(ffBlock).toMatch(/\.lq-glass::after\s*\{[^}]*mask-composite\s*:\s*exclude/)
+    expect(css, "no leftover firefox-specific specular token").not.toMatch(/glass-specular-firefox/)
+  })
+
+  it("Chrome opts out via Houdini paint(): per-scheme edge-light border + warp material restored (LQ-524)", () => {
+    // Chrome runs the real warp, so it overrides the default above — gated by
+    // Blink-only paint(), placed LATER so it wins for Chrome. Its ::after now
+    // renders the SAME per-scheme edge-light border as Firefox (not a corner glint).
+    expect(css, "Chrome gate requires Blink-only paint()").toMatch(/@supports[^{]*paint\(/)
+    // The Firefox edge-light block must precede the Chrome paint override.
+    expect(css.indexOf("glass-edge-light")).toBeLessThan(css.indexOf("(background: paint(lq))"))
+    // After the paint gate = the Chrome block: it restores the warp material (url
+    // filter + normal, un-boosted blur) + base fill and paints the two-corner light.
+    const chromeBlock = css.slice(css.indexOf("(background: paint(lq))"))
+    expect(chromeBlock, "Chrome restores the warp url() filter").toMatch(/backdrop-filter:\s*var\(--lq-glass-filter/)
+    expect(chromeBlock, "Chrome blur is NOT boosted").not.toMatch(/\*\s*1\.6/)
+    expect(chromeBlock, "Chrome restores base fill").toMatch(/background-color:\s*var\(\s*--lq-glass-fill-0/)
+    expect(chromeBlock).toMatch(/box-shadow\s*:\s*var\(--lq-shadow-glass-edge-chrome/)
+    expect(chromeBlock, "Chrome ::after is the shared per-scheme edge-light border").toMatch(
+      /background\s*:\s*var\(--lq-shadow-glass-edge-light/,
+    )
+    // Two ::after rings total: the Firefox-only edge-light + the Chrome
+    // corner-light. Safari has NO ::after (it mis-renders the mask ring).
+    const afterCount = (css.match(/\.lq-glass::after\s*\{/g) ?? []).length
+    expect(afterCount, "shared edge-light ::after + Chrome corner-light ::after").toBe(2)
   })
 
   it("derives the corner light colour from the surface fill so it inherits the tint (LQ-524)", () => {
@@ -115,6 +137,15 @@ describe("glass.css ⇄ layer builder binding (ADR-0004)", () => {
     const block = css.match(/\[data-glass-contrast="on"\]\s*\{[\s\S]*?\n\}/)?.[0] ?? ""
     expect(block, "forced-contrast block not found").not.toBe("")
     expect(block).toContain("--lq-color-accent: var(--lq-color-accent-ic)")
+    // The full Apple label hierarchy strengthens — primary…quaternary (LQ-728).
+    for (const role of ["primary", "secondary", "tertiary", "quaternary"]) {
+      expect(block, `${role} label not strengthened (light)`).toContain(
+        `--lq-color-label-${role}-light: var(--lq-color-label-${role}-ic-light)`,
+      )
+      expect(block, `${role} label not strengthened (dark)`).toContain(
+        `--lq-color-label-${role}-dark: var(--lq-color-label-${role}-ic-dark)`,
+      )
+    }
     for (const decl of ["backdrop-filter", "filter:", "box-shadow", "transform", "url(", "blur("]) {
       expect(block, `forced-contrast block must not set ${decl}`).not.toContain(decl)
     }
