@@ -76,4 +76,25 @@ test.describe("ActionSheet", () => {
       })
     })
   }
+
+  // Per-state baselines (L17 / state_baselines): a keyboard-focused menuitem and
+  // a menu carrying a disabled (dimmed) row.
+  test("screenshot baseline (focused)", { tag: "@visual" }, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await page.setViewportSize({ width: 768, height: 600 })
+    await page.goto(STORY)
+    await page.getByRole("button", { name: "Show actions" }).click()
+    await expect(page.getByRole("menu")).toBeVisible()
+    await page.keyboard.press("ArrowDown") // keyboard nav → :focus-visible ring shows
+    await expect(page).toHaveScreenshot("action-sheet-focused-md.png", { maxDiffPixelRatio: 0.005 })
+  })
+
+  test("screenshot baseline (disabled)", { tag: "@visual" }, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await page.setViewportSize({ width: 768, height: 600 })
+    await page.goto(STORY)
+    await page.getByRole("button", { name: "Roles" }).click()
+    await expect(page.getByRole("menu")).toBeVisible()
+    await expect(page).toHaveScreenshot("action-sheet-disabled-md.png", { maxDiffPixelRatio: 0.005 })
+  })
 })

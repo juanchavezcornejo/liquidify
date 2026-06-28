@@ -77,4 +77,25 @@ test.describe("Alert", () => {
       })
     })
   }
+
+  // Per-state baselines (L17 / state_baselines): a focused action and a disabled
+  // action, so a styling regression in those states is caught.
+  test("screenshot baseline (focused)", { tag: "@visual" }, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await page.setViewportSize({ width: 768, height: 600 })
+    await page.goto(STORY)
+    await page.getByRole("button", { name: "Destructive + Cancel" }).click()
+    await expect(page.getByRole("dialog")).toBeVisible()
+    await page.keyboard.press("Tab") // keyboard modality → :focus-visible ring shows
+    await expect(page).toHaveScreenshot("alert-focused-md.png", { maxDiffPixelRatio: 0.005 })
+  })
+
+  test("screenshot baseline (disabled)", { tag: "@visual" }, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await page.setViewportSize({ width: 768, height: 600 })
+    await page.goto(STORY)
+    await page.getByRole("button", { name: "Disabled action" }).click()
+    await expect(page.getByRole("dialog")).toBeVisible()
+    await expect(page).toHaveScreenshot("alert-disabled-md.png", { maxDiffPixelRatio: 0.005 })
+  })
 })
