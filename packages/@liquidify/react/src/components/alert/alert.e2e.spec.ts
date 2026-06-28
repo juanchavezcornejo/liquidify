@@ -13,6 +13,7 @@
  */
 import { expect, test } from "@playwright/test"
 import { runAxeWithHigPolicy } from "../../test-utils/axe"
+import { expectForcedColorsFocusRing } from "../../test-utils/forced-colors"
 
 const STORY = "/iframe.html?id=presentational-alert--default&viewMode=story"
 
@@ -55,6 +56,13 @@ test.describe("Alert", () => {
     await expect(page.getByRole("dialog")).toBeVisible()
     const blocking = await runAxeWithHigPolicy(page, ".lq-alert")
     expect(blocking).toEqual([])
+  })
+
+  test("forced-colors: an action keeps a visible focus ring (WCAG 2.4.7)", async ({ page }) => {
+    await page.goto(STORY)
+    await page.getByRole("button", { name: "Destructive + Cancel" }).click()
+    await expect(page.getByRole("dialog")).toBeVisible()
+    await expectForcedColorsFocusRing(page, page.getByRole("button", { name: "Cancel" }))
   })
 
   for (const vp of VIEWPORTS) {

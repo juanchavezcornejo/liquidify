@@ -17,6 +17,7 @@
 /// <reference types="@testing-library/jest-dom" />
 import { cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest"
+import { runAxeUnit } from "../../test-utils/axe-unit"
 import { ActionSheet } from "./action-sheet"
 
 afterEach(() => {
@@ -227,6 +228,22 @@ describe("ActionSheet — controlled / dismissal", () => {
     render(<ActionSheet trigger={trigger} actions={[{ label: "Take Photo" }]} defaultOpen />)
     fireEvent.pointerDown(document.body)
     expect(screen.queryByRole("menu")).not.toBeInTheDocument()
+  })
+
+  it("has no axe-detectable violations when open", async () => {
+    render(
+      <ActionSheet
+        trigger={trigger}
+        title="Photo"
+        titleVisibility="visible"
+        message="pick one"
+        actions={[{ label: "Take Photo" }, { label: "Delete", role: "destructive" }]}
+        defaultOpen
+      />,
+    )
+    // Scan the portalled menu panel (not document.body — a bare test render has
+    // no landmark, which would trip axe's page-structure `region` rule).
+    expect(await runAxeUnit(document.querySelector(".lq-action-sheet") as Element)).toEqual([])
   })
 
   it("forwards placement, material, and className to the Popup panel", () => {

@@ -18,6 +18,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { type ReactElement, useState } from "react"
 import { afterEach, describe, expect, it, vi } from "vitest"
+import { runAxeUnit } from "../../test-utils/axe-unit"
 import { Alert } from "./alert"
 
 afterEach(() => {
@@ -219,7 +220,27 @@ describe("Alert — controlled / dismissal", () => {
 })
 
 // ---------------------------------------------------------------------------
-// 7. Glass surface
+// 7. Accessibility (axe)
+// ---------------------------------------------------------------------------
+describe("Alert — a11y", () => {
+  it("has no axe-detectable violations when open", async () => {
+    render(
+      <Alert
+        title="Delete file?"
+        message="This can’t be undone."
+        actions={[
+          { label: "Cancel", role: "cancel" },
+          { label: "Delete", role: "destructive" },
+        ]}
+        defaultOpen
+      />,
+    )
+    expect(await runAxeUnit(document.body)).toEqual([])
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 8. Glass surface
 // ---------------------------------------------------------------------------
 describe("Alert — glass surface", () => {
   it("the card is a glass surface and forwards material + className", () => {
