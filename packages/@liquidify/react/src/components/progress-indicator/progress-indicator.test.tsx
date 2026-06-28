@@ -21,6 +21,7 @@ import { cleanup, render, screen } from "@testing-library/react"
 import { createRef } from "react"
 import { afterEach, describe, expect, it } from "vitest"
 import { runAxeUnit } from "../../test-utils/axe-unit"
+import { Text } from "../text/text"
 import { ProgressIndicator } from "./progress-indicator"
 
 afterEach(() => {
@@ -238,6 +239,45 @@ describe("ProgressIndicator — label slot", () => {
   it("omitting label renders no label element", () => {
     const { container } = render(<ProgressIndicator aria-label="Loading" />)
     expect(container.querySelector(".lq-progress-label")).toBeNull()
+  })
+
+  it("renders a string label through Text (body), secondary on the circular spinner", () => {
+    render(<ProgressIndicator aria-label="Loading">Loading…</ProgressIndicator>)
+    const label = screen.getByText("Loading…")
+    expect(label).toHaveClass("lq-progress-label")
+    expect(label).toHaveClass("lq-text")
+    expect(label).toHaveAttribute("data-variant", "body")
+    expect(label).toHaveAttribute("data-color", "secondary")
+  })
+
+  it("uses the primary label colour over the linear bar", () => {
+    render(
+      <ProgressIndicator aria-label="Upload" value={0.6}>
+        60%
+      </ProgressIndicator>,
+    )
+    expect(screen.getByText("60%")).toHaveAttribute("data-color", "primary")
+  })
+
+  it("forwards labelProps to the internal Text (consumer override wins)", () => {
+    render(
+      <ProgressIndicator aria-label="Loading" labelProps={{ variant: "footnote", color: "tertiary" }}>
+        Loading…
+      </ProgressIndicator>,
+    )
+    const label = screen.getByText("Loading…")
+    expect(label).toHaveAttribute("data-variant", "footnote")
+    expect(label).toHaveAttribute("data-color", "tertiary")
+  })
+
+  it("does not double-wrap a consumer-supplied Text label (one .lq-text)", () => {
+    render(
+      <ProgressIndicator aria-label="Loading">
+        <Text variant="caption">Own</Text>
+      </ProgressIndicator>,
+    )
+    expect(screen.getByText("Own")).toHaveAttribute("data-variant", "caption")
+    expect(document.querySelectorAll(".lq-text")).toHaveLength(1)
   })
 })
 

@@ -2786,11 +2786,11 @@
    body font size (SwiftUI Text default), secondary label colour. Sits BELOW the
    spinner (circular) or ABOVE the bar (linear) via the flex-column DOM order.
    flex: none so the label keeps its intrinsic height in the column. */
+/* Label layout only — the visible label renders through the Text primitive
+   (.lq-text), which owns font-size / line-height / colour via its data-variant +
+   data-color hooks; the circular/linear colour is JS-driven on the Text (ADR-0028). */
 .lq-progress-label {
   flex: none;
-  color: light-dark(var(--lq-color-label-secondary-light), var(--lq-color-label-secondary-dark));
-  font-size: var(--lq-font-size-body);
-  line-height: var(--lq-line-height-body);
   white-space: nowrap;
 }
 
@@ -2815,14 +2815,6 @@
    stories list at the same fixed width). */
 .lq-progress[data-variant="linear"] {
   align-items: flex-start;
-}
-
-/* Linear bar label — the primary label colour (black in light, white in dark via
-   the light-dark() pair) so the value text reads at full contrast above the bar,
-   matching the determinate sim. (The circular spinner label stays secondary-grey,
-   per the Indeterminate sim "Loading" caption.) */
-.lq-progress[data-variant="linear"] .lq-progress-label {
-  color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
 }
 
 /* Tint axis — recolour the fill and the spinner spokes.

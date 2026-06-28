@@ -47,8 +47,10 @@ with `stroke-dasharray` keyframe animation — one moving element, one CSS
 `@keyframes` loop, no JS animation frame. The spinner element is the
 **only moving element**; the root draws no glass material.
 
-The optional `children` slot renders as a visible `<span>` beneath or beside the
-spinner (sibling in DOM order), styled with the secondary-label token.
+The optional `children` slot renders beneath or beside the spinner (sibling in
+DOM order) through the `Text` primitive — `<span class="lq-progress-label lq-text">`
+at `variant="body"`, `color="secondary"`; `.lq-progress-label` keeps only the
+flex layout (ADR-0028).
 
 ### `variant="linear"` (default for determinate)
 
@@ -65,8 +67,9 @@ groove) and a **fill** (`::after`, the tinted bar), or by a wrapping `<div>`
 containing an inner fill `<div>` where pseudo-elements are insufficient.
 Neither is a glass surface.
 
-The optional `children` slot renders as a sibling `<span>` to the right of the
-bar, styled with the secondary-label token.
+The optional `children` slot renders as a sibling to the bar through the `Text`
+primitive; over the linear bar it steps up to `color="primary"` for full-contrast
+value text (ADR-0028).
 
 Storybook StorySections (each rendered light + dark):
 
@@ -106,7 +109,8 @@ Out-of-range `value` is clamped to `[0, 1]` silently.
 | `.progressViewStyle(.circular)` | `variant="circular"` | The spoked spinner. |
 | `.progressViewStyle(.linear)` | `variant="linear"` | The horizontal bar. |
 | `.progressViewStyle(.automatic)` | default `variant` resolution | SwiftUI picks by context; React picks by `value` presence — circular for undefined, linear for a number. |
-| `ProgressView("Loading")` / `{ Text("…") }` | `children?: ReactNode` | Title or current-value text slot; circular inline + linear trailing collapse to one `children` slot. |
+| `ProgressView("Loading")` / `{ Text("…") }` | `children?: ReactNode` | Title or current-value text slot; circular inline + linear trailing collapse to one `children` slot. A string/number renders through the `Text` primitive (`variant="body"`, `color="secondary"` circular / `"primary"` linear); a label *element* passes through unwrapped (ADR-0028). |
+| `.font(_:)` / `.foregroundStyle(_:)` on the label | `labelProps` (`Pick<TextProps, …>`) | Per-instance typography override forwarded to the internal `Text` (token-backed axes only; ADR-0028). Spread last, so an explicit value wins over the computed default. Applies only to string/number `children`. |
 | `.controlSize(.small/.regular/.large)` | `size?: Extract<Size, "small" \| "regular" \| "large">` | Applies to the circular spinner only; demo uses only these three sizes (ADR-0023, ADR-0018). |
 | `.tint(_:)` | `tint?: LiquidColor` | 13 system colours (ADR-0024); colours the determinate fill and the spinner arc. |
 | (no `.disabled`) | — | Not demonstrated; progress is a status display, not an input. |
