@@ -137,6 +137,15 @@ describe("glass.css ⇄ layer builder binding (ADR-0004)", () => {
     const block = css.match(/\[data-glass-contrast="on"\]\s*\{[\s\S]*?\n\}/)?.[0] ?? ""
     expect(block, "forced-contrast block not found").not.toBe("")
     expect(block).toContain("--lq-color-accent: var(--lq-color-accent-ic)")
+    // The full Apple label hierarchy strengthens — primary…quaternary (LQ-728).
+    for (const role of ["primary", "secondary", "tertiary", "quaternary"]) {
+      expect(block, `${role} label not strengthened (light)`).toContain(
+        `--lq-color-label-${role}-light: var(--lq-color-label-${role}-ic-light)`,
+      )
+      expect(block, `${role} label not strengthened (dark)`).toContain(
+        `--lq-color-label-${role}-dark: var(--lq-color-label-${role}-ic-dark)`,
+      )
+    }
     for (const decl of ["backdrop-filter", "filter:", "box-shadow", "transform", "url(", "blur("]) {
       expect(block, `forced-contrast block must not set ${decl}`).not.toContain(decl)
     }

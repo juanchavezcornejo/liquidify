@@ -344,6 +344,10 @@
     --lq-color-label-primary-dark: var(--lq-color-label-primary-ic-dark);
     --lq-color-label-secondary-light: var(--lq-color-label-secondary-ic-light);
     --lq-color-label-secondary-dark: var(--lq-color-label-secondary-ic-dark);
+    --lq-color-label-tertiary-light: var(--lq-color-label-tertiary-ic-light);
+    --lq-color-label-tertiary-dark: var(--lq-color-label-tertiary-ic-dark);
+    --lq-color-label-quaternary-light: var(--lq-color-label-quaternary-ic-light);
+    --lq-color-label-quaternary-dark: var(--lq-color-label-quaternary-ic-dark);
     --lq-color-accent: var(--lq-color-accent-ic);
     /* Every system tint colour strengthens to its increased-contrast sibling, so
        ANY control's tint deepens under contrast — the [data-tint] map reads
@@ -401,6 +405,10 @@
   --lq-color-label-primary-dark: var(--lq-color-label-primary-ic-dark);
   --lq-color-label-secondary-light: var(--lq-color-label-secondary-ic-light);
   --lq-color-label-secondary-dark: var(--lq-color-label-secondary-ic-dark);
+  --lq-color-label-tertiary-light: var(--lq-color-label-tertiary-ic-light);
+  --lq-color-label-tertiary-dark: var(--lq-color-label-tertiary-ic-dark);
+  --lq-color-label-quaternary-light: var(--lq-color-label-quaternary-ic-light);
+  --lq-color-label-quaternary-dark: var(--lq-color-label-quaternary-ic-dark);
   --lq-color-accent: var(--lq-color-accent-ic);
   /* Every system tint colour strengthens to its increased-contrast sibling so
      any control's tint deepens under contrast, not only Button's blue (T1). */
