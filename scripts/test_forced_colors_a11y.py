@@ -92,5 +92,7 @@ class TestMetadata:
         assert ForcedColorsA11y.stage == "pre-push"
         assert ForcedColorsA11y.default_severity == "error"
 
-    def test_progress_indicator_is_the_lone_non_interactive(self):
-        assert NON_INTERACTIVE == frozenset({"progress-indicator"})
+    def test_non_interactive_set(self):
+        # progress-indicator (role=progressbar) and text (a typography primitive)
+        # are the non-focusable components exempt from the forced-colors proof.
+        assert NON_INTERACTIVE == frozenset({"progress-indicator", "text"})
