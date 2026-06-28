@@ -28,6 +28,8 @@ VOCAB = {
     "Placement",
     "Density",
     "Content",
+    "Leading",
+    "Tracking",
 }
 CATEGORIES = ("Controls/", "Presentational/")
 

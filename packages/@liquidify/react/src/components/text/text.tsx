@@ -70,8 +70,33 @@ export type TextWeight =
   | "heavy"
   | "black"
 
-/** Semantic label colour — `primary` / `secondary` map to the `--lq-color-label-*` token pairs. */
-export type TextColor = "primary" | "secondary"
+/**
+ * The Apple label-colour hierarchy (SwiftUI `.foregroundStyle(.secondary)` etc.) —
+ * `primary` / `secondary` / `tertiary` / `quaternary` map to the
+ * `--lq-color-label-*` token pairs (de-emphasis increases down the scale).
+ */
+export type TextColor = "primary" | "secondary" | "tertiary" | "quaternary"
+
+/**
+ * Named line-height (leading) scale — the SwiftUI `.lineSpacing(_:)` analogue.
+ * Maps to `--lq-line-height-*`; overrides the variant's baked leading.
+ */
+export type TextLineHeight = "tight" | "standard" | "relaxed" | "loose"
+
+/**
+ * Named letter-spacing (tracking) scale — the SwiftUI `.tracking(_:)` analogue.
+ * Maps to `--lq-letter-spacing-*`; overrides the variant's baked tracking.
+ */
+export type TextTracking = "tight" | "standard" | "wide"
+
+/** Text case — the SwiftUI `.textCase(_:)` analogue; maps to CSS `text-transform`. */
+export type TextTransform = "uppercase" | "lowercase" | "capitalize"
+
+/**
+ * Wrapping / truncation behaviour — `nowrap` (single line), `balance` / `pretty`
+ * (CSS `text-wrap`), or `breakWord` (break long unbreakable strings).
+ */
+export type TextWrap = "nowrap" | "balance" | "pretty" | "breakWord"
 
 /** The HTML element Text may render as — span-default, the inline/block typographic set. */
 export type TextElement = "span" | "div" | "p" | "b" | "strong" | "i" | "em" | "pre" | "code" | "sup" | "sub"
@@ -107,14 +132,41 @@ export interface TextProps extends ControlProps {
   readonly weight?: TextWeight
 
   /**
-   * Semantic label colour — `"primary"` (the default label) or `"secondary"`
-   * (de-emphasised). Theme-aware via `light-dark()`; the `-ic` increased-contrast
-   * variants apply automatically through the token cascade. Ignored when
-   * {@link TextProps.tint} is set.
+   * Apple label-colour hierarchy — `"primary"` (default), `"secondary"`,
+   * `"tertiary"`, or `"quaternary"` (increasing de-emphasis). Theme-aware via
+   * `light-dark()`; the `-ic` increased-contrast variants apply automatically
+   * through the token cascade. Ignored when {@link TextProps.tint} is set.
    *
    * @defaultValue `"primary"`
    */
   readonly color?: TextColor
+
+  /**
+   * Line height — a named leading scale (the SwiftUI `.lineSpacing(_:)` analogue).
+   * Overrides the variant's baked line-height via `data-leading` →
+   * `--lq-line-height-*`. When omitted, the variant's own leading applies.
+   */
+  readonly lineHeight?: TextLineHeight
+
+  /**
+   * Letter-spacing — a named tracking scale (the SwiftUI `.tracking(_:)` analogue).
+   * Overrides the variant's baked tracking via `data-tracking` →
+   * `--lq-letter-spacing-*`. When omitted, the variant's own tracking applies.
+   */
+  readonly tracking?: TextTracking
+
+  /**
+   * Text case — the SwiftUI `.textCase(_:)` analogue; CSS `text-transform` via
+   * `data-transform`. When omitted, the text renders as authored.
+   */
+  readonly transform?: TextTransform
+
+  /**
+   * Wrapping behaviour via `data-wrap`: `"nowrap"` (single line), `"balance"` /
+   * `"pretty"` (CSS `text-wrap`), or `"breakWord"` (break long unbreakable
+   * strings). When omitted, text wraps normally.
+   */
+  readonly wrap?: TextWrap
 
   /**
    * Optional system-colour text — the SwiftUI `.foregroundStyle(Color.<hue>)`
@@ -171,6 +223,10 @@ export const Text = ({
   color = "primary",
   tint,
   italic = false,
+  lineHeight,
+  tracking,
+  transform,
+  wrap,
   as,
   className,
   ref: forwardedRef,
@@ -193,6 +249,10 @@ export const Text = ({
       data-color={tint === undefined ? color : undefined}
       data-tint={tint}
       data-italic={italic || undefined}
+      data-leading={lineHeight}
+      data-tracking={tracking}
+      data-transform={transform}
+      data-wrap={wrap}
       className={["lq-text", className].filter(Boolean).join(" ")}
     >
       {children}

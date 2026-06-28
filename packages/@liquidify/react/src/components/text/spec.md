@@ -36,10 +36,12 @@ rendered light + dark:
 
 | StorySection  | Shows                                                            |
 |---------------|------------------------------------------------------------------|
-| Styles        | the eleven `variant` ramps stacked; the nine `weight` steps.     |
-| Palette       | `primary` vs `secondary` label colour.                           |
+| Styles        | the eleven `variant` ramps; the nine `weight` steps; italic; text case. |
+| Palette       | the four label colours (`primary` … `quaternary`).              |
 | Tint palette  | body text across the thirteen system-colour `tint` hues.         |
-| Content       | polymorphic `as` elements and the `italic` flag.                 |
+| Leading       | the `lineHeight` scale (tight … loose).                          |
+| Tracking      | the `tracking` scale (tight / standard / wide).                  |
+| Content       | `wrap` behaviours and polymorphic `as` elements.                |
 
 ## Variants
 
@@ -62,13 +64,17 @@ the `data-variant` selector (identity-mapped except the two numbered iOS tokens,
 | `.caption`               | `caption`       | `caption1`      |
 | `.caption2`              | `caption2`      | `caption2`      |
 
-Three orthogonal axes refine — not branch — the variant:
+Several orthogonal axes refine — not branch — the variant (each = a SwiftUI modifier):
 
-| Axis      | SwiftUI analogue            | React prop | Values |
-|-----------|-----------------------------|------------|--------|
-| Weight    | `.fontWeight(_:)`           | `weight`   | `ultraLight · thin · light · regular · medium · semibold · bold · heavy · black` → `--lq-font-weight-*`. Omitted ⇒ the variant's baked weight applies. |
-| Element   | (web semantics)             | `as`       | `span` (default) `· div · p · b · strong · i · em · pre · code · sup · sub`. |
-| Italic    | `.italic()`                 | `italic`   | boolean → `font-style: italic` via `data-italic`. |
+| Axis        | SwiftUI analogue                  | React prop   | Values |
+|-------------|-----------------------------------|--------------|--------|
+| Weight      | `.fontWeight(_:)`                 | `weight`     | `ultraLight · thin · light · regular · medium · semibold · bold · heavy · black` → `--lq-font-weight-*`. Omitted ⇒ the variant's baked weight applies. |
+| Italic      | `.italic()`                       | `italic`     | boolean → `font-style: italic` via `data-italic`. |
+| Line height | `.lineSpacing(_:)`                | `lineHeight` | `tight · standard · relaxed · loose` → `--lq-line-height-*` via `data-leading`. Omitted ⇒ the variant's baked leading. |
+| Tracking    | `.tracking(_:)`                   | `tracking`   | `tight · standard · wide` → `--lq-letter-spacing-*` via `data-tracking`. Omitted ⇒ the variant's baked tracking. |
+| Case        | `.textCase(_:)`                   | `transform`  | `uppercase · lowercase · capitalize` → `text-transform` via `data-transform`. |
+| Wrap        | `.lineLimit` / `.truncationMode`  | `wrap`       | `nowrap · balance · pretty · breakWord` → `white-space` / `text-wrap` / `overflow-wrap` via `data-wrap`. |
+| Element     | (web semantics)                   | `as`         | `span` (default) `· div · p · b · strong · i · em · pre · code · sup · sub`. |
 
 Colour (`color` / `tint`) is the **States** axis below, not a variant.
 
@@ -79,9 +85,11 @@ mutually-exclusive colour renders, each driven by a `data-*` styling hook:
 
 | State       | Behaviour                                                        |
 |-------------|-----------------------------------------------------------------|
-| `default`   | Primary label colour — `data-color="primary"` → `--lq-color-label-primary-*`. The resting render. |
-| `secondary` | De-emphasised text — `color="secondary"` → `data-color="secondary"` → `--lq-color-label-secondary-*`. |
-| `tinted`    | A system hue — `tint` → `data-tint` → the shared `--lq-tint-current`, overriding the label colour (`data-color` is then omitted). |
+| `default`    | Primary label colour — `data-color="primary"` → `--lq-color-label-primary-*`. The resting render. |
+| `secondary`  | De-emphasised text — `color="secondary"` → `data-color="secondary"` → `--lq-color-label-secondary-*`. |
+| `tertiary`   | Further de-emphasised — `color="tertiary"` → `data-color="tertiary"` → `--lq-color-label-tertiary-*`. |
+| `quaternary` | The faintest label — `color="quaternary"` → `data-color="quaternary"` → `--lq-color-label-quaternary-*`. |
+| `tinted`     | A system hue — `tint` → `data-tint` → the shared `--lq-tint-current`, overriding the label colour (`data-color` is then omitted). |
 
 The `-ic` increased-contrast palette is automatic via the token cascade
 (`data-glass-contrast`); the component references only base colour tokens
@@ -133,10 +141,17 @@ selectors in `styles.css`, never inline `style`.
 - **Weight** (per `data-weight`): `--lq-font-weight-{ultra-light, thin, light,
   regular, medium, semibold, bold, heavy, black}`. `headline` bakes
   `--lq-font-weight-semibold`; the base is `--lq-font-weight-regular`.
-- **Colour** (per `data-color`): `light-dark(var(--lq-color-label-primary-light),
-  var(--lq-color-label-primary-dark))` and the `-secondary-*` pair.
+- **Colour** (per `data-color`): the label hierarchy `--lq-color-label-{primary,
+  secondary,tertiary,quaternary}-{light,dark}` via `light-dark()` (each with an
+  `-ic` increased-contrast sibling).
 - **Tint** (per `data-tint`): the shared `--lq-tint-current` map (LQ-733), an
   attribute-only source of truth; `gray` falls back to the secondary label.
+- **Leading** (per `data-leading`): `--lq-line-height-{tight,standard,relaxed,loose}`
+  — overrides the variant's baked line-height.
+- **Tracking** (per `data-tracking`): `--lq-letter-spacing-{tight,standard,wide}`
+  — overrides the variant's baked tracking.
+- **Case / Wrap** (per `data-transform` / `data-wrap`): CSS keywords only
+  (`text-transform`; `white-space` / `text-wrap` / `overflow-wrap`) — no tokens.
 
 The glass `--lq-glass-*` surface tokens are owned by the engine; Text never
 applies the surface, so it references none. Any token gap is closed by adding a
@@ -181,13 +196,10 @@ with the rest of the catalog.
 
 - **`size` prop / geometry scale** — typography scale is the `variant` ramp;
   Text is not a `SizedControlProps` control (ADR-0018).
-- **`transform` / `wrap` / independent `lineHeight` / `letterSpacing` / `align`**
-  — line-height and letter-spacing are governed by the `variant` trio (no
-  condensed/expanded/double tokens exist); transform, wrap, and alignment are
-  layout concerns, deferrable as `data-*` follow-ups.
-- **`tertiary` / `quaternary` / brand / status / inverse colours** — no label
-  tokens exist beyond `primary` / `secondary`; status colour is reachable via
-  `tint`.
+- **`align` (multiline text alignment)** — a layout/container concern (SwiftUI
+  `.multilineTextAlignment`), deferrable as a `data-align` follow-up.
+- **Brand / status / inverse colours** — beyond the four-step label hierarchy and
+  the system-hue `tint`; status colour is reachable via `tint`.
 - **Glass material** — Text is plain type; it never renders a glass surface
   (`material` / `perf` belong to `PresentationalProps`, not Text).
 - **`asChild` / Slot composition** — `as` already covers element polymorphism;

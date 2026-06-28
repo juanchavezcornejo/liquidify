@@ -118,6 +118,16 @@ describe("Text — colour states", () => {
     expect(el).toHaveAttribute("data-tint", "blue")
     expect(el).not.toHaveAttribute("data-color")
   })
+
+  it("tertiary: color='tertiary' sets data-color='tertiary'", () => {
+    render(<Text color="tertiary">Tertiary</Text>)
+    expect(screen.getByText("Tertiary")).toHaveAttribute("data-color", "tertiary")
+  })
+
+  it("quaternary: color='quaternary' sets data-color='quaternary'", () => {
+    render(<Text color="quaternary">Quaternary</Text>)
+    expect(screen.getByText("Quaternary")).toHaveAttribute("data-color", "quaternary")
+  })
 })
 
 // ---------------------------------------------------------------------------
@@ -182,6 +192,69 @@ describe("Text — className & glass seam", () => {
     const { container } = render(<Text as="p">Readable paragraph text.</Text>)
     expect(await runAxeUnit(container)).toEqual([])
   })
+})
+
+// ---------------------------------------------------------------------------
+// New axes: lineHeight (leading), tracking, transform, wrap
+// ---------------------------------------------------------------------------
+describe("Text — lineHeight (leading)", () => {
+  it("omits data-leading by default (inherits the variant's baked leading)", () => {
+    render(<Text>x</Text>)
+    expect(screen.getByText("x")).not.toHaveAttribute("data-leading")
+  })
+
+  const leadings = ["tight", "standard", "relaxed", "loose"] as const
+  for (const lineHeight of leadings) {
+    it(`lineHeight="${lineHeight}" sets data-leading="${lineHeight}"`, () => {
+      render(<Text lineHeight={lineHeight}>{lineHeight}</Text>)
+      expect(screen.getByText(lineHeight)).toHaveAttribute("data-leading", lineHeight)
+    })
+  }
+})
+
+describe("Text — tracking (letter-spacing)", () => {
+  it("omits data-tracking by default (inherits the variant's baked tracking)", () => {
+    render(<Text>x</Text>)
+    expect(screen.getByText("x")).not.toHaveAttribute("data-tracking")
+  })
+
+  const trackings = ["tight", "standard", "wide"] as const
+  for (const tracking of trackings) {
+    it(`tracking="${tracking}" sets data-tracking="${tracking}"`, () => {
+      render(<Text tracking={tracking}>{tracking}</Text>)
+      expect(screen.getByText(tracking)).toHaveAttribute("data-tracking", tracking)
+    })
+  }
+})
+
+describe("Text — transform", () => {
+  it("omits data-transform by default", () => {
+    render(<Text>x</Text>)
+    expect(screen.getByText("x")).not.toHaveAttribute("data-transform")
+  })
+
+  const transforms = ["uppercase", "lowercase", "capitalize"] as const
+  for (const transform of transforms) {
+    it(`transform="${transform}" sets data-transform="${transform}"`, () => {
+      render(<Text transform={transform}>{transform}</Text>)
+      expect(screen.getByText(transform)).toHaveAttribute("data-transform", transform)
+    })
+  }
+})
+
+describe("Text — wrap", () => {
+  it("omits data-wrap by default", () => {
+    render(<Text>x</Text>)
+    expect(screen.getByText("x")).not.toHaveAttribute("data-wrap")
+  })
+
+  const wraps = ["nowrap", "balance", "pretty", "breakWord"] as const
+  for (const wrap of wraps) {
+    it(`wrap="${wrap}" sets data-wrap="${wrap}"`, () => {
+      render(<Text wrap={wrap}>{wrap}</Text>)
+      expect(screen.getByText(wrap)).toHaveAttribute("data-wrap", wrap)
+    })
+  }
 })
 
 // ---------------------------------------------------------------------------

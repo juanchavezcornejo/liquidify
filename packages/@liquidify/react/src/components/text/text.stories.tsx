@@ -1,7 +1,16 @@
 import type { Meta, StoryObj } from "@storybook/react"
 import { LIQUID_COLORS } from "../../liquid-component-props"
 import { Caption, Row, Stack, StoryBlock } from "../../story-kit"
-import { Text, type TextStyle, type TextWeight } from "./text"
+import {
+  Text,
+  type TextColor,
+  type TextLineHeight,
+  type TextStyle,
+  type TextTracking,
+  type TextTransform,
+  type TextWeight,
+  type TextWrap,
+} from "./text"
 
 const meta = {
   title: "Presentational/Text",
@@ -28,9 +37,13 @@ const meta = {
       control: "select",
       options: ["ultraLight", "thin", "light", "regular", "medium", "semibold", "bold", "heavy", "black"],
     },
-    color: { control: "inline-radio", options: ["primary", "secondary"] },
+    color: { control: "inline-radio", options: ["primary", "secondary", "tertiary", "quaternary"] },
     tint: { control: "select", options: LIQUID_COLORS },
     italic: { control: "boolean" },
+    lineHeight: { control: "inline-radio", options: ["tight", "standard", "relaxed", "loose"] },
+    tracking: { control: "inline-radio", options: ["tight", "standard", "wide"] },
+    transform: { control: "inline-radio", options: ["uppercase", "lowercase", "capitalize"] },
+    wrap: { control: "inline-radio", options: ["nowrap", "balance", "pretty", "breakWord"] },
     as: { control: "select", options: ["span", "p", "strong", "em", "code"] },
   },
 } satisfies Meta<typeof Text>
@@ -65,6 +78,16 @@ const WEIGHTS: readonly TextWeight[] = [
   "black",
 ]
 
+const COLORS: readonly TextColor[] = ["primary", "secondary", "tertiary", "quaternary"]
+const LEADINGS: readonly TextLineHeight[] = ["tight", "standard", "relaxed", "loose"]
+const TRACKINGS: readonly TextTracking[] = ["tight", "standard", "wide"]
+const TRANSFORMS: readonly TextTransform[] = ["uppercase", "lowercase", "capitalize"]
+const WRAPS: readonly TextWrap[] = ["nowrap", "balance", "pretty", "breakWord"]
+
+const PARAGRAPH =
+  "Liquid Glass renders text on Apple's Dynamic Type ramp, so every line stays legible across light and dark."
+const LONG_TOKEN = "supercalifragilisticexpialidocious—pneumonoultramicroscopicsilicovolcanoconiosis"
+
 export const Default: Story = {
   render: () => (
     // No wrapper styling: layout + prose come only from the sanctioned story-kit
@@ -72,7 +95,7 @@ export const Default: Story = {
     <Stack>
       <StoryBlock
         title="Styles"
-        details="The eleven Apple Font.TextStyle ramps (largeTitle … caption2), then the nine Font.Weight steps at body size."
+        details="The eleven Apple Font.TextStyle ramps (largeTitle … caption2), the nine Font.Weight steps, italic, and text case."
       >
         <Stack gap="var(--lq-space-12)">
           <Stack gap="var(--lq-space-8)">
@@ -90,16 +113,28 @@ export const Default: Story = {
               </Stack>
             ))}
           </Row>
+          <Row gap="var(--lq-space-16)">
+            <Text italic>Italic body text</Text>
+            {TRANSFORMS.map((transform) => (
+              <Stack key={transform} gap="var(--lq-space-4)" align="center">
+                <Text transform={transform}>Aa bc</Text>
+                <Caption>{transform}</Caption>
+              </Stack>
+            ))}
+          </Row>
         </Stack>
       </StoryBlock>
 
       <StoryBlock
         title="Palette"
-        details="The two semantic label roles — primary (default) and secondary (de-emphasised)."
+        details="The four Apple label-colour roles — primary, secondary, tertiary, quaternary."
       >
         <Stack gap="var(--lq-space-8)">
-          <Text color="primary">Primary label — the resting text colour.</Text>
-          <Text color="secondary">Secondary label — de-emphasised supporting text.</Text>
+          {COLORS.map((color) => (
+            <Text key={color} color={color}>
+              {color} label — de-emphasis increases down the hierarchy.
+            </Text>
+          ))}
         </Stack>
       </StoryBlock>
 
@@ -120,15 +155,54 @@ export const Default: Story = {
       </StoryBlock>
 
       <StoryBlock
-        title="Content"
-        details="Polymorphic `as` carries the right HTML semantics; `italic` slants the type."
+        title="Leading"
+        details="The lineHeight scale (SwiftUI .lineSpacing) — overrides the variant's baked line-height."
+      >
+        <Row gap="var(--lq-space-16)">
+          {LEADINGS.map((lineHeight) => (
+            <Stack key={lineHeight} gap="var(--lq-space-4)">
+              <Text as="p" variant="footnote" lineHeight={lineHeight}>
+                {PARAGRAPH}
+              </Text>
+              <Caption>{lineHeight}</Caption>
+            </Stack>
+          ))}
+        </Row>
+      </StoryBlock>
+
+      <StoryBlock
+        title="Tracking"
+        details="The tracking scale (SwiftUI .tracking) — overrides the variant's baked letter-spacing."
       >
         <Stack gap="var(--lq-space-8)">
+          {TRACKINGS.map((tracking) => (
+            <Stack key={tracking} gap="var(--lq-space-4)">
+              <Text variant="title2" tracking={tracking}>
+                Tracking {tracking}
+              </Text>
+              <Caption>{tracking}</Caption>
+            </Stack>
+          ))}
+        </Stack>
+      </StoryBlock>
+
+      <StoryBlock
+        title="Content"
+        details="Wrapping behaviours and polymorphic `as` elements with the right HTML semantics."
+      >
+        <Stack gap="var(--lq-space-12)">
+          <Stack gap="var(--lq-space-8)">
+            {WRAPS.map((wrap) => (
+              <Stack key={wrap} gap="var(--lq-space-4)">
+                <Text wrap={wrap}>{`${wrap}: ${LONG_TOKEN}`}</Text>
+                <Caption>{wrap}</Caption>
+              </Stack>
+            ))}
+          </Stack>
           <Text as="p">
             A paragraph rendered as a real <Text as="strong">&lt;strong&gt;</Text> and <Text as="em">&lt;em&gt;</Text>{" "}
             with inline <Text as="code">code()</Text>.
           </Text>
-          <Text italic>Italic body text.</Text>
         </Stack>
       </StoryBlock>
     </Stack>

@@ -4225,3 +4225,65 @@
 .lq-text[data-italic] {
   font-style: italic;
 }
+
+/* Colour hierarchy — tertiary / quaternary label roles (Apple label hierarchy).
+   The `-ic` siblings apply automatically via the token cascade. */
+.lq-text[data-color="tertiary"] {
+  color: light-dark(var(--lq-color-label-tertiary-light), var(--lq-color-label-tertiary-dark));
+}
+.lq-text[data-color="quaternary"] {
+  color: light-dark(var(--lq-color-label-quaternary-light), var(--lq-color-label-quaternary-dark));
+}
+
+/* Leading override (SwiftUI .lineSpacing) — declared AFTER the variant rules so
+   an explicit lineHeight wins over the variant's baked line-height. */
+.lq-text[data-leading="tight"] {
+  line-height: var(--lq-line-height-tight);
+}
+.lq-text[data-leading="standard"] {
+  line-height: var(--lq-line-height-standard);
+}
+.lq-text[data-leading="relaxed"] {
+  line-height: var(--lq-line-height-relaxed);
+}
+.lq-text[data-leading="loose"] {
+  line-height: var(--lq-line-height-loose);
+}
+
+/* Tracking override (SwiftUI .tracking) — declared AFTER the variant rules so an
+   explicit tracking wins over the variant's baked letter-spacing. */
+.lq-text[data-tracking="tight"] {
+  letter-spacing: var(--lq-letter-spacing-tight);
+}
+.lq-text[data-tracking="standard"] {
+  letter-spacing: var(--lq-letter-spacing-standard);
+}
+.lq-text[data-tracking="wide"] {
+  letter-spacing: var(--lq-letter-spacing-wide);
+}
+
+/* Text case (SwiftUI .textCase). */
+.lq-text[data-transform="uppercase"] {
+  text-transform: uppercase;
+}
+.lq-text[data-transform="lowercase"] {
+  text-transform: lowercase;
+}
+.lq-text[data-transform="capitalize"] {
+  text-transform: capitalize;
+}
+
+/* Wrapping / truncation behaviour. */
+.lq-text[data-wrap="nowrap"] {
+  white-space: nowrap;
+}
+.lq-text[data-wrap="balance"] {
+  text-wrap: balance;
+}
+.lq-text[data-wrap="pretty"] {
+  text-wrap: pretty;
+}
+.lq-text[data-wrap="breakWord"] {
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
