@@ -2455,6 +2455,10 @@
   font-family: var(--lq-font-family-sans);
   font-size: var(--lq-font-size-body);
   line-height: var(--lq-line-height-body);
+  /* Token parity with the Text `body` variant (ADR-0028): the native input
+     cannot nest <Text>, so it renders on the same body type-ramp token trio
+     (size + line-height + letter-spacing) as <Text variant="body">. */
+  letter-spacing: var(--lq-letter-spacing-body);
   color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
   resize: none;
 }
