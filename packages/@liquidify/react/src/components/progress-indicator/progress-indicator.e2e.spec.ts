@@ -50,7 +50,7 @@ test.describe("ProgressIndicator", () => {
     await expect(bar).toHaveAttribute("data-variant", "linear")
   })
 
-  test("reduced-motion: spinner is paused (animation-play-state: paused), not hidden", async ({ page }) => {
+  test("reduced-motion: spinner stops at its rest pose (animation collapsed), not hidden", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" })
     await page.goto(STORY)
     const spinner = page.getByRole("progressbar", { name: "Loading" }).first()
@@ -58,11 +58,13 @@ test.describe("ProgressIndicator", () => {
     // The spinner element itself should still be in the DOM (not display:none)
     const spinnerEl = page.locator(".lq-progress-spinner").first()
     await expect(spinnerEl).toBeVisible()
-    // Verify animation-play-state is paused under reduced-motion
-    const playState = await spinnerEl.evaluate((el) => {
-      return window.getComputedStyle(el).animationPlayState
-    })
-    expect(playState).toBe("paused")
+    // A10: under reduced-motion the spinner stops via `animation: none` + reset
+    // `transform: none` so it rests at the authored 0° pose — NOT
+    // `animation-play-state: paused`, which froze it mid-rotation at a random
+    // angle. So the computed animation collapses to none (the static spoke-opacity
+    // ramp still reads as "working") while the element stays visible.
+    const animationName = await spinnerEl.evaluate((el) => window.getComputedStyle(el).animationName)
+    expect(animationName).toBe("none")
   })
 
   test("axe: no blocking accessibility violations (HIG-warn policy)", async ({ page }) => {

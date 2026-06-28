@@ -185,11 +185,13 @@ hover, drag, or keyboard activation does anything. There is no controlled triad
 - **Determinate fill-width transition** — when `value` changes the fill width
   animates via a CSS `transition` on `width`, using `var(--lq-duration-standard)`
   (~250 ms) and `var(--lq-easing-standard)`. No JS layout animation.
-- **Reduced-motion** — `prefers-reduced-motion: reduce`: the spinner `animation`
-  is paused (`animation-play-state: paused`) so it stops rather than hides (the
-  spoke ring remains visible as a static indicator). The fill-width transition
-  duration drops to `0s` for instant updates. Both are pure CSS; no component
-  JS change.
+- **Reduced-motion** — `prefers-reduced-motion: reduce`: the spinner stops rather
+  than hides (the spoke ring remains visible as a static indicator). It is
+  collapsed with `animation: none` + `transform: none` so it rests at its authored
+  0° pose — **not** `animation-play-state: paused`, which froze it mid-rotation at
+  whatever random angle the media query fired (A10); the static spoke-opacity ramp
+  still reads as "working". The fill-width transition duration drops to `0s` for
+  instant updates. Both are pure CSS; no component JS change.
 - **Out-of-range clamping** — `value < 0` is treated as `0`; `value > 1` is
   treated as `1`. Clamping is silent (no warning in production).
 
