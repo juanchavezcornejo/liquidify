@@ -159,8 +159,16 @@ falling back to `--lq-color-accent`).
 
 - **Geometry:** `--lq-space-{12,16,20,32,40,48}`, `--lq-radius-10`,
   `--lq-radius-14`, `--lq-hit-target-{min,touch}`.
-- **Typography:** `--lq-font-size-{callout,body,title3}`,
-  `--lq-line-height-{callout,body,title3}`, `--lq-font-weight-medium`.
+- **Typography (Text ramp parity, ADR-0028):** `--lq-font-size-{callout,body,title3}`,
+  `--lq-line-height-{callout,body,title3}`, `--lq-font-weight-medium`. Button's
+  label font is **size-driven on the root** (`small`→callout, `regular`→body,
+  `large`→title3) and inherited by `children`, so the label is deliberately **not**
+  nested in the `Text` primitive — wrapping it would pin one variant and break the
+  size ramp (the MUI-Button rationale). Instead Button renders on the same
+  `Text` callout/body/title3 ramp tokens directly; a `LiquidTokenProvider`
+  override of those tokens flows into the label exactly as it flows into `Text`.
+  A consumer who needs explicit per-label typography can pass their own `<Text>`
+  as `children` (it is rendered verbatim).
 - **Color:** `--lq-color-action-primary` / `--lq-color-on-action-primary`
   (prominent solid fills + their white label), `--lq-glass-fill-0` (the
   `bordered` / `glass` capsule fill, via the engine), the `--lq-color-system-blue-*`
