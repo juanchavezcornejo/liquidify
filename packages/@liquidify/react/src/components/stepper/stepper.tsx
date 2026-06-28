@@ -39,6 +39,7 @@ import {
 } from "react"
 import type { ControlProps } from "../../liquid-component-props"
 import { clampFinite, coerceFinite } from "../../shared/finite"
+import { type LabelProps, TextLabel } from "../../shared/text-label"
 import "../../styles.css"
 
 export type { ControlProps } from "../../liquid-component-props"
@@ -125,6 +126,15 @@ export interface StepperProps
   readonly children?: ReactNode
 
   /**
+   * Per-instance typography override for the visible label, forwarded to the
+   * internal {@link Text} (ADR-0028). Token-backed axes only (`variant`,
+   * `weight`, `color`, `tint`, `tracking`, …); the HIG default is
+   * `variant="body"` / `color="primary"`. Applies only when {@link StepperProps.children}
+   * is a string/number — a label element the consumer passes is rendered as-is.
+   */
+  readonly labelProps?: LabelProps
+
+  /**
    * Fires on each `+` press in callback-only mode.
    */
   readonly onIncrement?: () => void
@@ -177,6 +187,7 @@ export const Stepper = ({
   max,
   step = 1,
   children,
+  labelProps,
   onIncrement,
   onDecrement,
   onEditingChanged,
@@ -315,7 +326,9 @@ export const Stepper = ({
       onKeyDown={handleKeyDown}
       {...valueAttrs}
     >
-      {children !== undefined && children !== null && <span className="lq-stepper-label">{children}</span>}
+      <TextLabel className="lq-stepper-label" variant="body" color="primary" {...labelProps}>
+        {children}
+      </TextLabel>
       <GlassPrimitive
         as="span"
         material="regular"

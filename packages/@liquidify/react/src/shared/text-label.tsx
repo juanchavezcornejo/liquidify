@@ -40,6 +40,18 @@ import { Text, type TextProps } from "../components/text/text"
 export type TextLabelProps = TextProps
 
 /**
+ * The per-instance typography override seam a component exposes as its
+ * `labelProps` (ADR-0028). A closed, token-backed `Pick` of the {@link Text}
+ * axes — no `as` / `className` / `children` / `ref`, so it retypes a label
+ * without restructuring a component's anatomy. Spread **last** into the internal
+ * Text so an explicit consumer value wins over the component's computed default.
+ */
+export type LabelProps = Pick<
+  TextProps,
+  "variant" | "weight" | "color" | "tint" | "tracking" | "transform" | "italic" | "lineHeight" | "wrap"
+>
+
+/**
  * Wrap a primitive label child in {@link Text}; pass an element child through.
  *
  * @param props - {@link TextLabelProps}. `children` is the label content;

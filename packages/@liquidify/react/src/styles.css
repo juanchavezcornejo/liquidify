@@ -1636,9 +1636,11 @@
 }
 
 /* Optional leading label text (rendered when the `label` prop is set). */
+/* Label layout only — the visible label renders through the Text primitive
+   (.lq-text), which owns font-size / line-height / letter-spacing / colour via
+   its data-variant + data-color hooks (ADR-0028). This class keeps the
+   non-typographic concerns. */
 .lq-stepper-label {
-  font-size: var(--lq-font-size-body);
-  color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
   white-space: nowrap;
   user-select: none;
   pointer-events: none;

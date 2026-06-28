@@ -25,6 +25,7 @@ import userEvent from "@testing-library/user-event"
 import { createRef } from "react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { runAxeUnit } from "../../test-utils/axe-unit"
+import { Text } from "../text/text"
 import { Stepper } from "./stepper"
 
 // ---------------------------------------------------------------------------
@@ -547,5 +548,46 @@ describe("Stepper — bound reconciliation (A8)", () => {
     render(labelled({ min: 0, max: 10, value: 10, onChange }))
     fireEvent.click(screen.getByRole("button", { name: `${LABEL}, Increment` }))
     expect(onChange).not.toHaveBeenCalled()
+  })
+})
+
+// ---------------------------------------------------------------------------
+// Visible label — routed through the Text primitive (ADR-0028)
+// ---------------------------------------------------------------------------
+describe("Stepper — visible label via Text", () => {
+  it("renders a string label through Text with the HIG default (body / primary)", () => {
+    render(<Stepper aria-label={LABEL}>Quantity</Stepper>)
+    const label = screen.getByText("Quantity")
+    expect(label).toHaveClass("lq-stepper-label")
+    expect(label).toHaveClass("lq-text")
+    expect(label).toHaveAttribute("data-variant", "body")
+    expect(label).toHaveAttribute("data-color", "primary")
+  })
+
+  it("renders no label element when no children are given", () => {
+    const { container } = render(<Stepper aria-label={LABEL} />)
+    expect(container.querySelector(".lq-stepper-label")).toBeNull()
+  })
+
+  it("forwards labelProps to the internal Text (consumer override wins)", () => {
+    render(
+      <Stepper aria-label={LABEL} labelProps={{ color: "secondary", weight: "medium" }}>
+        Quantity
+      </Stepper>,
+    )
+    const label = screen.getByText("Quantity")
+    expect(label).toHaveAttribute("data-color", "secondary")
+    expect(label).toHaveAttribute("data-weight", "medium")
+  })
+
+  it("does not double-wrap a consumer-supplied Text label (one .lq-text)", () => {
+    render(
+      <Stepper aria-label={LABEL}>
+        <Text variant="footnote">Own</Text>
+      </Stepper>,
+    )
+    const label = screen.getByText("Own")
+    expect(label).toHaveAttribute("data-variant", "footnote")
+    expect(document.querySelectorAll(".lq-text")).toHaveLength(1)
   })
 })
