@@ -4294,3 +4294,77 @@
   overflow-wrap: break-word;
   word-break: break-word;
 }
+
+/* ======================================================================== */
+/* Overlay (LQ-721) — shared modal-presentation scaffold.                    */
+/*                                                                           */
+/* A portalled full-screen scrim with a single child centered. The          */
+/* foundation Alert (and future centered dialogs) build on. Three classes:  */
+/*   .lq-overlay        — the portalled root: fixed, full-viewport, grid     */
+/*                        place-items:center so the one child centers.       */
+/*   .lq-overlay-scrim  — the dim layer; pointer-down dismisses; behind.     */
+/*   .lq-overlay-panel  — the centered content host (role=dialog); lifts     */
+/*                        above the scrim. The consumer card brings glass.   */
+/* No glass on the scrim (mirrors Toggle's "glass on the moving element").   */
+/* Geometry + colour via --lq-* tokens only (ADR-0003/0025).                 */
+/* ======================================================================== */
+
+.lq-overlay {
+  /* Scrim ink + dim, local custom props composed from real tokens. Near-black
+     in light, near-white in dark via light-dark(); the dim is one opacity
+     token — the "black dim in light, white dim in dark" brief. color-mix
+     toward transparent keeps it tokens-only (ADR-0003; no raw rgba). */
+  --lq-overlay-scrim-opacity: var(--lq-opacity-muted);
+  --lq-overlay-scrim: color-mix(
+    in srgb,
+    light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark))
+      calc(var(--lq-overlay-scrim-opacity) * 100%),
+    transparent
+  );
+
+  position: fixed;
+  inset: 0;
+  z-index: var(--lq-z-modal);
+  display: grid;
+  place-items: center;
+  /* Edge breathing room so a tall card never touches the viewport rim. One
+     value → all four sides equal (presentational surface, no thumb/track, so
+     no --lq-*-pad two-axis contract applies). */
+  padding: var(--lq-space-20);
+}
+
+.lq-overlay-scrim {
+  position: fixed;
+  inset: 0;
+  background-color: var(--lq-overlay-scrim);
+  animation: lq-overlay-scrim-in var(--lq-duration-quick) var(--lq-easing-decelerate);
+}
+
+.lq-overlay-panel {
+  position: relative;
+  z-index: 1;
+  max-width: 100%;
+  max-height: 100%;
+  animation: lq-overlay-panel-in var(--lq-duration-standard) var(--lq-easing-spring-soft);
+}
+
+@keyframes lq-overlay-scrim-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes lq-overlay-panel-in {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lq-overlay-scrim,
+  .lq-overlay-panel {
+    /* Collapse the present animation to an instant show (ADR-0005). */
+    animation: none;
+  }
+}
