@@ -32,6 +32,7 @@
 export type {
   ActionSheetAction,
   ActionSheetActionRole,
+  ActionSheetPlacement,
   ActionSheetProps,
   ActionSheetTitleVisibility,
 } from "./components/action-sheet/action-sheet"

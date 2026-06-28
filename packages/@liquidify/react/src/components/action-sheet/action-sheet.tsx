@@ -36,7 +36,7 @@
  * />
  * ```
  */
-import { type ReactElement, type ReactNode, useCallback, useState } from "react"
+import { type KeyboardEvent, type ReactElement, type ReactNode, useCallback, useEffect, useRef, useState } from "react"
 import type { PresentationalProps } from "../../liquid-component-props"
 import { Popup, type PopupPlacement } from "../../shared/popup"
 import "../../styles.css"
@@ -49,6 +49,13 @@ export type ActionSheetActionRole = "default" | "cancel" | "destructive"
 
 /** When the header (title + message) is shown — the SwiftUI `titleVisibility`. */
 export type ActionSheetTitleVisibility = "automatic" | "visible" | "hidden"
+
+/**
+ * Which side of the trigger the sheet sits on — a public alias of the internal
+ * Popup placement, so consumers import a named type for the `placement` prop
+ * (mirrors `PickerPlacement`).
+ */
+export type ActionSheetPlacement = PopupPlacement
 
 /** One row in an {@link ActionSheet}. */
 export interface ActionSheetAction {
@@ -78,7 +85,7 @@ export interface ActionSheetProps extends PresentationalProps {
   readonly titleVisibility?: ActionSheetTitleVisibility
 
   /** Which side of the trigger the panel sits on. Forwarded to Popup. Defaults to `"bottom"`. */
-  readonly placement?: PopupPlacement
+  readonly placement?: ActionSheetPlacement
 
   /** Controlled open state. Passing it switches ActionSheet to controlled mode. */
   readonly open?: boolean
@@ -119,6 +126,39 @@ export const ActionSheet = ({
     [isControlled, onOpenChange],
   )
 
+  // APG menu keyboard model: roving DOM focus across the menuitems. `activeIndex`
+  // is the roving cursor; the panel is portalled, so we query it through the
+  // actions container ref rather than threading a panel ref out of Popup.
+  const actionsRef = useRef<HTMLDivElement>(null)
+  const [activeIndex, setActiveIndex] = useState(0)
+
+  // Opening seeds the cursor to the first item (APG: open + focus first).
+  useEffect(() => {
+    if (resolvedOpen) setActiveIndex(0)
+  }, [resolvedOpen])
+
+  // Move real DOM focus onto the active menuitem whenever it changes while open.
+  useEffect(() => {
+    if (!resolvedOpen) return
+    actionsRef.current?.querySelector<HTMLElement>(`[data-action-index="${activeIndex}"]`)?.focus()
+  }, [resolvedOpen, activeIndex])
+
+  const onMenuKeyDown = (e: KeyboardEvent<HTMLButtonElement>): void => {
+    if (e.key === "ArrowDown") {
+      e.preventDefault()
+      setActiveIndex((i) => Math.min(i + 1, actions.length - 1))
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault()
+      setActiveIndex((i) => Math.max(i - 1, 0))
+    } else if (e.key === "Home") {
+      e.preventDefault()
+      setActiveIndex(0)
+    } else if (e.key === "End") {
+      e.preventDefault()
+      setActiveIndex(actions.length - 1)
+    }
+  }
+
   const showHeader = titleVisibility === "visible" && (title !== undefined || message !== undefined)
 
   return (
@@ -149,20 +189,23 @@ export const ActionSheet = ({
           </div>
         ) : null}
 
-        <div className="lq-action-sheet-actions">
-          {actions.map((action) => {
+        <div className="lq-action-sheet-actions" ref={actionsRef}>
+          {actions.map((action, index) => {
             const role = action.role ?? "default"
             return (
               <button
                 key={`${role}:${action.label}`}
                 type="button"
                 role="menuitem"
+                data-action-index={index}
+                tabIndex={index === activeIndex ? 0 : -1}
                 className="lq-action-sheet-action"
                 data-role={role}
                 onClick={() => {
                   action.onPress?.()
                   setOpen(false)
                 }}
+                onKeyDown={onMenuKeyDown}
               >
                 <Text variant="body" color="inherit" weight={role === "cancel" ? "semibold" : "regular"}>
                   {action.label}

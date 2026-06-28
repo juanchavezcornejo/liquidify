@@ -230,6 +230,71 @@ describe("ActionSheet — controlled / dismissal", () => {
     expect(screen.queryByRole("menu")).not.toBeInTheDocument()
   })
 
+  it("moves focus to the first menuitem on open (APG menu)", () => {
+    render(
+      <ActionSheet
+        trigger={trigger}
+        actions={[{ label: "Take Photo" }, { label: "Delete", role: "destructive" }]}
+        defaultOpen
+      />,
+    )
+    expect(document.activeElement).toBe(screen.getByRole("menuitem", { name: "Take Photo" }))
+  })
+
+  it("rolls focus with ArrowDown / ArrowUp (clamped at the ends)", () => {
+    render(
+      <ActionSheet
+        trigger={trigger}
+        actions={[{ label: "Take Photo" }, { label: "Choose from Library" }, { label: "Delete", role: "destructive" }]}
+        defaultOpen
+      />,
+    )
+    const first = screen.getByRole("menuitem", { name: "Take Photo" })
+    const second = screen.getByRole("menuitem", { name: "Choose from Library" })
+    fireEvent.keyDown(first, { key: "ArrowDown" })
+    expect(document.activeElement).toBe(second)
+    fireEvent.keyDown(second, { key: "ArrowUp" })
+    expect(document.activeElement).toBe(first)
+    // ArrowUp at the top stays put (no wrap).
+    fireEvent.keyDown(first, { key: "ArrowUp" })
+    expect(document.activeElement).toBe(first)
+  })
+
+  it("Home and End jump to the first and last menuitem", () => {
+    render(
+      <ActionSheet
+        trigger={trigger}
+        actions={[{ label: "Take Photo" }, { label: "Choose from Library" }, { label: "Delete", role: "destructive" }]}
+        defaultOpen
+      />,
+    )
+    const first = screen.getByRole("menuitem", { name: "Take Photo" })
+    const last = screen.getByRole("menuitem", { name: "Delete" })
+    fireEvent.keyDown(first, { key: "End" })
+    expect(document.activeElement).toBe(last)
+    fireEvent.keyDown(last, { key: "Home" })
+    expect(document.activeElement).toBe(first)
+  })
+
+  it("gives the active menuitem a roving tabindex (active 0, rest -1)", () => {
+    render(
+      <ActionSheet
+        trigger={trigger}
+        actions={[{ label: "Take Photo" }, { label: "Delete", role: "destructive" }]}
+        defaultOpen
+      />,
+    )
+    expect(screen.getByRole("menuitem", { name: "Take Photo" })).toHaveAttribute("tabindex", "0")
+    expect(screen.getByRole("menuitem", { name: "Delete" })).toHaveAttribute("tabindex", "-1")
+  })
+
+  it("ignores a non-navigation key on a menuitem", () => {
+    render(<ActionSheet trigger={trigger} actions={[{ label: "Take Photo" }]} defaultOpen />)
+    const item = screen.getByRole("menuitem", { name: "Take Photo" })
+    fireEvent.keyDown(item, { key: "x" })
+    expect(screen.getByRole("menu")).toBeInTheDocument()
+  })
+
   it("has no axe-detectable violations when open", async () => {
     render(
       <ActionSheet

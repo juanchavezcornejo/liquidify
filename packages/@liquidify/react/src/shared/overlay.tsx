@@ -143,6 +143,28 @@ export const Overlay = ({
     }
   }, [resolvedOpen])
 
+  // Make the rest of the page inert while the modal is open — the robust
+  // complement to aria-modal (whose AT/browser support is incomplete). Mark
+  // every top-level <body> child except the portal root `inert` + `aria-hidden`,
+  // and restore on close so a screen-reader virtual cursor / find-in-page cannot
+  // reach the background (APG dialog-modal "hide others", as Radix/React-Aria do).
+  useEffect(() => {
+    if (!resolvedOpen) return
+    const root = rootRef.current
+    if (root === null) return
+    const backgrounds = (Array.from(document.body.children) as HTMLElement[]).filter((el) => el !== root)
+    for (const el of backgrounds) {
+      el.setAttribute("inert", "")
+      el.setAttribute("aria-hidden", "true")
+    }
+    return () => {
+      for (const el of backgrounds) {
+        el.removeAttribute("inert")
+        el.removeAttribute("aria-hidden")
+      }
+    }
+  }, [resolvedOpen])
+
   // Outside dismissal: a document pointer-down whose target is outside the
   // panel closes (the scrim is the visible affordance, but the listener lives
   // on document so the panel is the only protected region — mirrors Picker).

@@ -288,7 +288,11 @@ const PopupContent = ({
   const { isOpen, contentId, panelRef, placement, anchor, themeScheme } = usePopupContext("Content")
 
   // Stamp the runtime anchor coordinate + the enclosing color-scheme via the
-  // DOM API (not a JSX style prop) so the ADR-0003 carve-out holds.
+  // DOM API (not a JSX style prop) so the ADR-0003 carve-out holds. `isOpen` is
+  // a dependency because the panel node REMOUNTS on every reopen (return null
+  // while closed), so the new node must be re-stamped deterministically rather
+  // than relying on the anchor object's identity changing — mirrors Overlay.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: isOpen re-runs the stamp when the portal panel remounts on reopen.
   useLayoutEffect(() => {
     const el = panelRef.current
     if (el === null) return
@@ -298,7 +302,7 @@ const PopupContent = ({
     }
     if (themeScheme !== undefined) el.style.setProperty("color-scheme", themeScheme)
     else el.style.removeProperty("color-scheme")
-  }, [panelRef, anchor, themeScheme])
+  }, [panelRef, anchor, themeScheme, isOpen])
 
   if (!isOpen) return null
 

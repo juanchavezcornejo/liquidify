@@ -348,6 +348,36 @@ describe("Overlay — focus trap", () => {
 })
 
 // ---------------------------------------------------------------------------
+// 6b. Background inert (modal "hide others")
+// ---------------------------------------------------------------------------
+describe("Overlay — background inert", () => {
+  it("makes background siblings inert + aria-hidden while open, restoring on close", () => {
+    const bg = document.createElement("div")
+    bg.textContent = "background"
+    document.body.appendChild(bg)
+
+    const { rerender } = render(
+      <Overlay open>
+        <button type="button">inside</button>
+      </Overlay>,
+    )
+    expect(bg).toHaveAttribute("inert")
+    expect(bg).toHaveAttribute("aria-hidden", "true")
+    // The portal root itself is NOT inert.
+    expect(document.querySelector(".lq-overlay")).not.toHaveAttribute("inert")
+
+    rerender(
+      <Overlay open={false}>
+        <button type="button">inside</button>
+      </Overlay>,
+    )
+    expect(bg).not.toHaveAttribute("inert")
+    expect(bg).not.toHaveAttribute("aria-hidden")
+    bg.remove()
+  })
+})
+
+// ---------------------------------------------------------------------------
 // 7. Theme color-scheme re-stamp (portal escapes the <Theme> subtree)
 // ---------------------------------------------------------------------------
 describe("Overlay — theme re-stamp", () => {
