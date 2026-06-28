@@ -29,7 +29,14 @@
  * ```
  */
 import { GlassPrimitive } from "@liquidify/glass"
-import { type AriaAttributes, type KeyboardEvent, type ReactElement, type ReactNode, useState } from "react"
+import {
+  type AriaAttributes,
+  type CSSProperties,
+  type KeyboardEvent,
+  type ReactElement,
+  type ReactNode,
+  useState,
+} from "react"
 import type { ControlProps } from "../../liquid-component-props"
 import { clampFinite, coerceFinite } from "../../shared/finite"
 import "../../styles.css"
@@ -309,7 +316,17 @@ export const Stepper = ({
       {...valueAttrs}
     >
       {children !== undefined && children !== null && <span className="lq-stepper-label">{children}</span>}
-      <GlassPrimitive as="span" material="regular" shape="pill" className="lq-stepper-capsule">
+      <GlassPrimitive
+        as="span"
+        material="regular"
+        shape="pill"
+        className="lq-stepper-capsule"
+        // Idle interactive control → ground on the tighter "idle" elevation
+        // (--lq-shadow-interactive-idle → ambient-1) instead of the engine
+        // default (ambient-2). Overrides only the elevation arm; specular/rim
+        // stay. var() value → ADR-0003 clean.
+        style={{ "--lq-glass-elevation": "var(--lq-shadow-interactive-idle)" } as CSSProperties}
+      >
         <button
           type="button"
           tabIndex={-1}

@@ -632,24 +632,6 @@
    */
   --lq-toggle-disabled-saturate: 0.55;
   /*
-   * Thumb lift shadow — the soft neutral drop shadow below the disc that gives
-   * it a physical 3D lift off the track (ref: switch-states--default.png —
-   * thumb shows a soft shadow grounding it against the track surface). Defaults
-   * to the ambient-1 shadow; overrideable by high-contrast themes.
-   */
-  --lq-toggle-thumb-shadow: var(--lq-shadow-ambient-1);
-  /*
-   * Thumb specular highlight — the refractive edge highlight and specular inner
-   * rim that reads the disc as a glass surface rather than a flat white pill
-   * (ref: iOS sim — thumb shows a crisp bright top hairline + bottom inner shade).
-   * --lq-material-thumb-specular: the bright top-edge / inner-shade composite;
-   * --lq-material-thumb-shadow: the outer drop shadow for 3D lift.
-   * Both default to existing shadow tokens so there is no visual regression on
-   * unchanged renders; consumers may override for high-contrast themes.
-   */
-  --lq-material-thumb-specular: var(--lq-shadow-glass-edge);
-  --lq-material-thumb-shadow: var(--lq-shadow-ambient-1);
-  /*
    * Track width: an elongated capsule (≈72pt → ~2.25:1 w:h against the 32pt
    * height), matching the long green pill in the design reference. Height stays
    * 32pt so the change is purely horizontal and the equal end-gap ring contract
@@ -712,14 +694,14 @@
    keeps the ends perfect semicircles at every scale.
    The drop-shadow on the thumb element (not the coat) ensures the soft 3D lift
    shadow persists at all states — including mid-flip when the coat opacity fades.
-   The --lq-toggle-thumb-shadow token defaults to --lq-shadow-ambient-1 (a small,
-   tight shadow matching the subtle depth under the white thumb disc in the iOS sim
-   at refs/sim/toggle/light/switch-states--default.png). */
+   Grounds on --lq-shadow-interactive-idle (= ambient-1, a small, tight shadow
+   matching the subtle depth under the white thumb disc in the iOS sim at
+   refs/sim/toggle/light/switch-states--default.png). */
 .lq-toggle-thumb {
   position: absolute;
   top: 50%;
   left: 0;
-  box-shadow: var(--lq-toggle-thumb-shadow, var(--lq-shadow-ambient-1));
+  box-shadow: var(--lq-shadow-interactive-idle);
   width: calc(
     var(--lq-toggle-thumb-w, var(--lq-space-32)) +
     (var(--lq-toggle-lens-w, var(--lq-space-48)) - var(--lq-toggle-thumb-w, var(--lq-space-32))) *
@@ -749,14 +731,11 @@
   inset: 0;
   border-radius: var(--lq-radius-pill);
   background-color: var(--lq-color-bg-primary);
-  /* Specular rim + drop-shadow composite: --lq-material-thumb-specular is the
+  /* Specular rim + drop-shadow composite: --lq-shadow-glass-edge is the
      refractive edge highlight (bright top hairline + bottom inner shade) giving
-     the disc a glass-material read; --lq-material-thumb-shadow is the outer soft
-     drop shadow that lifts the disc 3D off the track surface. Both are token-
-     driven so consumers may override for high-contrast themes. */
-  box-shadow:
-    var(--lq-material-thumb-specular, var(--lq-shadow-glass-edge)),
-    var(--lq-material-thumb-shadow, var(--lq-shadow-ambient-1));
+     the disc a glass-material read; --lq-shadow-interactive-idle is the outer soft
+     drop shadow that lifts the disc 3D off the track surface. */
+  box-shadow: var(--lq-shadow-glass-edge), var(--lq-shadow-interactive-idle);
   opacity: clamp(0, calc(1 - var(--lq-lens-progress, 0)), 1);
   pointer-events: none;
 }
@@ -1163,19 +1142,6 @@
     var(--lq-color-system-gray-3-default-light, var(--lq-color-separator)),
     var(--lq-color-system-gray-3-default-dark, var(--lq-color-separator))
   );
-  /* Thumb shadow (light) and glow (dark) — elevation cues on the glass knob.
-     --lq-slider-thumb-shadow: a tight ambient drop shadow beneath the thumb in
-     light mode, matching the soft halo in refs/sim/slider/light/variants--default-top.png.
-     --lq-slider-thumb-glow: a luminous white spread in dark mode so the thumb
-     reads as a floating bright capsule matching refs/sim/slider/dark/variants--default-top.png. */
-  /* Thumb elevation — light: soft ambient drop; dark: luminous white glow.
-     Defined as a light-dark() pair so the thumb box-shadow (which references
-     --lq-slider-thumb-shadow) resolves correctly in both colour schemes without
-     nesting light-dark() inside light-dark(). */
-  --lq-slider-thumb-shadow: light-dark(
-    var(--lq-shadow-ambient-2),
-    0 0 var(--lq-space-8) var(--lq-space-2) color-mix(in srgb, var(--lq-color-bg-primary) 30%, transparent)
-  );
   /* Rest inset = HALF the pill width (horizontal end-gap = 0, §7 reach-both-ends).
      The thumb centre travels from thumb-w/2 to track-w − thumb-w/2 so the pill's
      leading edge lands exactly at 0% and the trailing edge exactly at 100%.
@@ -1306,10 +1272,15 @@
     var(--lq-lens-progress, 0)
   );
   border-radius: var(--lq-radius-pill);
-  /* Elevation shadow (light) + luminous glow (dark) on the thumb glass surface.
-     --lq-slider-thumb-shadow resolves to a light-dark() pair: ambient drop
-     shadow in light mode, luminous white spread in dark mode (see .lq-slider). */
-  box-shadow: var(--lq-slider-thumb-shadow, var(--lq-shadow-ambient-2));
+  /* Elevation shadow (light) + luminous glow (dark) on the thumb glass surface —
+     a light-dark() pair: the interactive-active ambient drop in light mode, a
+     luminous white spread in dark mode so the knob reads as a floating capsule
+     (refs/sim/slider/{light,dark}/variants--default-top.png). Authored as
+     light-dark() so it resolves per-scheme without nesting. */
+  box-shadow: light-dark(
+    var(--lq-shadow-interactive-active),
+    0 0 var(--lq-space-8) var(--lq-space-2) color-mix(in srgb, var(--lq-color-bg-primary) 30%, transparent)
+  );
   transform: translate(
     calc(
       (var(--lq-slider-rest-x) + (var(--lq-lens-x, 0px) - var(--lq-slider-rest-x)) * var(--lq-lens-progress, 0)) -
@@ -1922,7 +1893,7 @@
    * Carried as a component-local token so the coat rule reads one alias, and the
    * shadow stack can be tuned without hunting for the colour value inline.
    */
-  --lq-segmented-control-indicator-shadow: var(--lq-shadow-glass-edge), var(--lq-shadow-ambient-2);
+  --lq-segmented-control-indicator-shadow: var(--lq-shadow-glass-edge), var(--lq-shadow-interactive-active);
 
   /*
    * Resting indicator coat opacity — the alpha of the white coat when the pill is
@@ -2106,7 +2077,7 @@
   position: absolute;
   inset: 0;
   border-radius: var(--lq-segmented-control-indicator-radius, var(--lq-radius-pill));
-  box-shadow: var(--lq-shadow-glass-edge), var(--lq-shadow-ambient-2);
+  box-shadow: var(--lq-shadow-glass-edge), var(--lq-shadow-interactive-active);
   opacity: calc((var(--lq-lens-progress, 0) - 0.2) * 1.4);
   pointer-events: none;
 }
@@ -3039,9 +3010,10 @@
      not apply). Use the shared space-12 gap for a comfortable list-row density
      matching the iOS settings-row reference. */
   padding: var(--lq-space-12);
-  /* Drop shadow — the panel sits above the scrim; use the modal/popover
-     elevation shadow (ambient-3: larger blur, slightly more opacity). */
-  box-shadow: var(--lq-shadow-ambient-3);
+  /* Drop shadow — the panel sits above the scrim; use the presentational
+     elevation shadow (--lq-shadow-presentational → ambient-3: largest soft cast
+     for a floating glass container). */
+  box-shadow: var(--lq-shadow-presentational);
   /* The glass surface (fill, blur, specular rim) is applied by the engine via
      .lq-glass; this rule only sets geometry and stacking so the primitive works
      even before the engine CSS is loaded. */
@@ -3645,7 +3617,7 @@
   background-color: var(--lq-glass-fill-0);
   backdrop-filter: blur(var(--lq-glass-material-blur));
   -webkit-backdrop-filter: blur(var(--lq-glass-material-blur));
-  box-shadow: var(--lq-shadow-glass-edge), var(--lq-shadow-inset-rim), var(--lq-shadow-ambient-1);
+  box-shadow: var(--lq-shadow-glass-edge), var(--lq-shadow-inset-rim), var(--lq-shadow-interactive-idle);
   color: var(--lq-color-accent);
   font-size: var(--lq-font-size-body);
   line-height: 1;
@@ -3982,7 +3954,7 @@
 /* Panel — portalled frosted-glass role="menu" */
 .lq-menu-panel {
   border-radius: var(--lq-radius-14);
-  box-shadow: var(--lq-shadow-ambient-3);
+  box-shadow: var(--lq-shadow-presentational);
   min-width: calc(var(--lq-space-64) + var(--lq-space-64));
 }
 
