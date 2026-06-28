@@ -98,8 +98,10 @@
 /* LQ-70B glass-sim — inner edge-light + frost boost + theme fill, the DEFAULT for
    EVERY backdrop-filter engine (Safari + Firefox + Chrome). The L1 refraction
    warp (url() in backdrop-filter) is Blink-only, so Safari/FF would read flat;
-   the continuous full-perimeter edge-light (glass-edge-light), a x1.6 frost, and
-   a per-scheme fill nudge compensate WITHOUT a fourth layer or recovering warp.
+   a per-scheme inner edge-light border (glass-edge-light → black on a light page,
+   white on a dark one; a 0.025rem hairline at 0.25 opacity, shared identically by
+   BOTH warp-less engines), a x1.6 frost, and a per-scheme fill nudge compensate
+   WITHOUT a fourth layer or recovering warp.
    Gating ONLY on backdrop-filter support is the robust part: Safari just needs
    backdrop-filter (it definitely has it), so a fragile vendor/Houdini probe can
    never miss it — @supports engine-sniffing proved unreliable across real Safari
@@ -198,22 +200,6 @@
     -webkit-mask-composite: xor;
     mask-composite: exclude;
     pointer-events: none;
-  }
-}
-
-/* LQ-70B glass-sim — Firefox-only inner-border tint. Firefox inherits the default
-   glass-sim edge-light (solid white) above, but a BLACK inner border reads cleaner
-   on a light page and WHITE on a dark one, so swap JUST the ::after paint per
-   scheme. `-moz-appearance` is a Firefox-only feature (Chrome/Blink and WebKit
-   lack it), so this lands on Firefox alone — Safari keeps the plain white border.
-   light-dark(black, white) are keywords (ADR-0003-clean) and resolve via the same
-   color-scheme the default fill uses; opacity 0.7 makes it a touch translucent.
-   Sits after the default block → wins for Firefox at equal specificity. */
-@supports (-moz-appearance: none) {
-  .lq-glass::after {
-    background: light-dark(black, white);
-    padding: var(--lq-shadow-glass-specular-firefox-width);
-    opacity: var(--lq-shadow-glass-specular-firefox-opacity);
   }
 }
 

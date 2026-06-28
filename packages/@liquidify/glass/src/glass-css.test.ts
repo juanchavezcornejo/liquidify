@@ -62,11 +62,13 @@ describe("glass.css ⇄ layer builder binding (ADR-0004)", () => {
     expect(css).toMatch(/box-shadow\s*:[^;]*--lq-glass-specular/)
   })
 
-  it("applies the continuous edge-light by default on EVERY backdrop-filter engine (LQ-70B glass-sim)", () => {
+  it("applies one per-scheme inner border on EVERY warp-less engine — Safari AND Firefox (LQ-70B glass-sim)", () => {
     // Robust Safari fix: gate ONLY on backdrop-filter support — no fragile
     // vendor/Houdini probe — so Safari (which only needs backdrop-filter) can
-    // never be missed. The block also boosts the frost (x1.6) and nudges the fill
-    // per scheme. Chrome matches too, then opts out in the paint() block below.
+    // never be missed. Safari and Firefox BOTH land here and render the identical
+    // per-scheme border (glass-edge-light = light-dark(black, white), a 0.025rem
+    // hairline at 0.25). The block also boosts the frost (x1.6) and nudges the
+    // fill per scheme. Chrome matches too, then opts out in the paint() block.
     expect(css, "edge-light gate is backdrop-filter-only").toMatch(
       /@supports\s*\(\(backdrop-filter:\s*blur\(0\)\)\s*or\s*\(-webkit-backdrop-filter:\s*blur\(0\)\)\)\s*\{/,
     )
@@ -75,12 +77,17 @@ describe("glass.css ⇄ layer builder binding (ADR-0004)", () => {
     const after = css.match(/\.lq-glass::after\s*\{[^}]*\}/)?.[0] ?? ""
     expect(after).toMatch(/background\s*:\s*var\(--lq-shadow-glass-edge-light/)
     expect(after).toMatch(/padding\s*:\s*var\(--lq-shadow-glass-specular-safari-width/)
+    expect(after).toMatch(/opacity\s*:\s*var\(--lq-shadow-glass-specular-safari-opacity/)
     expect(after).toMatch(/mask-composite\s*:\s*exclude/)
     expect(css).toMatch(/box-shadow\s*:\s*var\(--lq-shadow-glass-edge-safari/)
     expect(css, "frost boost").toMatch(/blur\(calc\(var\(--lq-glass-blur[^;]*\*\s*1\.6/)
     expect(css, "per-scheme fill nudge").toMatch(
       /background-color\s*:\s*light-dark\(\s*color-mix\([^;]*black[^;]*color-mix\([^;]*white/,
     )
+    // Safari and Firefox share this ONE block — Firefox no longer has its own
+    // -moz-appearance override, and no firefox-specific token survives.
+    expect(css, "no separate Firefox -moz-appearance override (consolidated)").not.toMatch(/-moz-appearance/)
+    expect(css, "no leftover firefox-specific specular token").not.toMatch(/glass-specular-firefox/)
   })
 
   it("Chrome opts out via Houdini paint(): two-corner light + warp material restored (LQ-524)", () => {
@@ -98,35 +105,10 @@ describe("glass.css ⇄ layer builder binding (ADR-0004)", () => {
     expect(chromeBlock, "Chrome restores base fill").toMatch(/background-color:\s*var\(\s*--lq-glass-fill-0/)
     expect(chromeBlock).toMatch(/box-shadow\s*:\s*var\(--lq-shadow-glass-edge-chrome/)
     expect(chromeBlock).toMatch(/background\s*:\s*var\(--lq-shadow-glass-specular-corners/)
-    // Three ::after rings total: the default edge-light + the Chrome corner-light
-    // + the Firefox-only per-scheme tint override below.
+    // Two ::after rings total now: the default per-scheme edge-light (Safari + FF)
+    // + the Chrome corner-light. The Firefox-only override was consolidated away.
     const afterCount = (css.match(/\.lq-glass::after\s*\{/g) ?? []).length
-    expect(afterCount, "edge-light + Chrome corner-light + Firefox tint ::after").toBe(3)
-  })
-
-  it("tints the Firefox inner border per scheme — black in light, white in dark (LQ-70B glass-sim)", () => {
-    // Firefox shows the default white edge-light, but a black border reads cleaner
-    // on a light page and white on a dark one. `-moz-appearance` is Firefox-only
-    // (Chrome/Safari lack it), so this lands on Firefox alone — Safari keeps white.
-    // It sits AFTER the default edge-light block so it wins at equal specificity.
-    expect(css, "Firefox gate is the -moz-appearance feature query").toMatch(
-      /@supports\s*\(-moz-appearance:\s*none\)\s*\{/,
-    )
-    const ffBlock = css.slice(css.indexOf("@supports (-moz-appearance: none)"))
-    expect(ffBlock, "Firefox swaps the ::after paint per scheme").toMatch(
-      /\.lq-glass::after\s*\{[^}]*background\s*:\s*light-dark\(black,\s*white\)/,
-    )
-    expect(ffBlock, "Firefox border opacity is the firefox token").toMatch(
-      /\.lq-glass::after\s*\{[^}]*opacity\s*:\s*var\(--lq-shadow-glass-specular-firefox-opacity/,
-    )
-    expect(ffBlock, "Firefox border thickness is the firefox width token").toMatch(
-      /\.lq-glass::after\s*\{[^}]*padding\s*:\s*var\(--lq-shadow-glass-specular-firefox-width/,
-    )
-    // Must come after the default edge-light gate so it overrides it for Firefox.
-    expect(
-      css.indexOf("@supports ((backdrop-filter: blur(0))"),
-      "Firefox override must follow the default edge-light block",
-    ).toBeLessThan(css.indexOf("@supports (-moz-appearance: none)"))
+    expect(afterCount, "shared edge-light ::after + Chrome corner-light ::after").toBe(2)
   })
 
   it("derives the corner light colour from the surface fill so it inherits the tint (LQ-524)", () => {
