@@ -19,7 +19,7 @@
     },
     "glass-specular-width": {
       "$value": "0.5pt",
-      "$description": "LQ-524: thickness of the corner-light ::after ring (the masked padding). A thin hairline."
+      "$description": "Specular ring thickness — shared by the Chrome corner-light ::after, the Safari inset-ring border, and the Firefox edge-light ::after. ~0.03rem hairline."
     },
     "glass-specular-inset": {
       "$value": "0pt",
@@ -30,8 +30,8 @@
       "$description": "LQ-524: opaque paint for the ::after padding-box mask-exclude that carves the gradient down to a hairline ring. Only its alpha (opaque) matters; the colour is never seen. A token so glass.css stays literal-colour-free (ADR-0003)."
     },
     "glass-specular-opacity": {
-      "$value": "0.5",
-      "$description": "LQ-524: overall opacity of the corner-light ::after — the corner peak reads at this alpha, fading to transparent. 0.5 = half-opaque specular."
+      "$value": "0.25",
+      "$description": "Specular opacity — shared by the Chrome corner-light ::after, the Safari inset-ring border, and the Firefox edge-light ::after. 0.25 = faint."
     },
     "glass-edge-safari": {
       "$value": "inset 0 0.5pt 0.25pt rgba(255, 255, 255, 0.45), inset 0 -0.6pt 0 rgba(0, 0, 0, 0.20)",
@@ -40,14 +40,6 @@
     "glass-edge-light": {
       "$value": "light-dark(black, white)",
       "$description": "LQ-70B glass-sim: Safari/Firefox inner border — a per-scheme keyword fill (black on a light page, white on a dark one) carved to a hairline ring of glass-specular-safari-width by the ::after mask. Both warp-less engines share it, so Safari and Firefox render the identical per-scheme border. black/white are keywords + light-dark() is no literal colour, so the ADR-0003 guard holds."
-    },
-    "glass-specular-safari-width": {
-      "$value": "0.4pt",
-      "$description": "LQ-70B glass-sim: thickness of the Safari/FF inner edge-light ::after ring — a 0.025rem hairline so the per-scheme black/white border reads as a crisp thin line, not a heavy bevel."
-    },
-    "glass-specular-safari-opacity": {
-      "$value": "0.25",
-      "$description": "LQ-70B glass-sim: opacity of the Safari/FF inner edge-light ::after — faint at 0.25 so the per-scheme black/white border is a subtle hint, not a hard frame."
     },
     "ambient-1": { "$value": "0 2pt 6pt rgba(0, 0, 0, 0.10)" },
     "ambient-2": {

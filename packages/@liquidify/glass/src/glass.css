@@ -95,13 +95,15 @@
 /* Specular (default): the crisp inset rim box-shadow above — Apple's thin edge
    highlight. It is the cascade origin both engine paths below re-declare. */
 
-/* LQ-70B glass-sim — inner edge-light + frost boost + theme fill, the DEFAULT for
-   EVERY backdrop-filter engine (Safari + Firefox + Chrome). The L1 refraction
-   warp (url() in backdrop-filter) is Blink-only, so Safari/FF would read flat;
-   a per-scheme inner edge-light border (glass-edge-light → black on a light page,
-   white on a dark one; a 0.025rem hairline at 0.25 opacity, shared identically by
-   BOTH warp-less engines), a x1.6 frost, and a per-scheme fill nudge compensate
-   WITHOUT a fourth layer or recovering warp.
+/* LQ-70B glass-sim — box-shadow edge + Safari inner-border ring + frost boost, the
+   DEFAULT for EVERY backdrop-filter engine (Safari + Firefox + Chrome). The L1
+   refraction warp (url() in backdrop-filter) is Blink-only, so Safari/FF would read
+   flat; the box-shadow glass-edge-safari (faint top hairline + bottom grounding), a
+   per-scheme inset-box-shadow border ring for Safari, and a x1.6 frost compensate
+   WITHOUT a fourth layer or recovering warp. The per-scheme border ships two ways:
+   an inset box-shadow ring here (Safari — reliable) and a mask ::after in the
+   Firefox-only block below (Safari mis-renders that ::after, Firefox renders it
+   fine). The base .lq-glass fill is left as-is (no nudge).
    Gating ONLY on backdrop-filter support is the robust part: Safari just needs
    backdrop-filter (it definitely has it), so a fragile vendor/Houdini probe can
    never miss it — @supports engine-sniffing proved unreliable across real Safari
@@ -114,47 +116,60 @@
    color-mix/light-dark are unmatched by the ADR-0003 guard (cf -specular-tint). */
 @supports ((backdrop-filter: blur(0)) or (-webkit-backdrop-filter: blur(0))) {
   .lq-glass {
-    box-shadow: var(--lq-shadow-glass-edge-safari), var(--lq-glass-elevation, var(--lq-shadow-ambient-2));
+    /* Safari per-scheme inner border, drawn as an inset box-shadow RING (the most
+       Safari-reliable primitive — unlike the mask ::after ring, which real Safari
+       mis-renders). Same knobs as the Firefox ::after: width = specular-width, color
+       = glass-edge-light (light-dark black/white), opacity = specular-opacity baked
+       into the colour via color-mix with transparent (box-shadow can't take an
+       opacity property). Layout-neutral, follows border-radius, sits above the fill
+       but below content. Firefox drops it (re-declares box-shadow in its -moz block
+       below) and Chrome drops it (re-declares in the paint() block), so ONLY Safari
+       keeps it — no fragile Safari-positive probe needed. */
+    box-shadow:
+      inset 0 0 0 var(--lq-shadow-glass-specular-width)
+      color-mix(
+        in srgb,
+        var(--lq-shadow-glass-edge-light) calc(var(--lq-shadow-glass-specular-opacity) * 100%),
+        transparent
+      ),
+      var(--lq-shadow-glass-edge-safari),
+      var(--lq-glass-elevation, var(--lq-shadow-ambient-2));
     backdrop-filter: blur(calc(var(--lq-glass-blur, var(--lq-glass-material-blur)) * 1.6))
       saturate(var(--lq-glass-saturate, var(--lq-glass-engine-saturate, 1.1)));
     -webkit-backdrop-filter: blur(calc(var(--lq-glass-blur, var(--lq-glass-material-blur)) * 1.6))
       saturate(var(--lq-glass-saturate, var(--lq-glass-engine-saturate, 1.1)));
-    /* Fill nudge for contrast (no warp to give the pane presence): a bit DARKER
-       in light, a bit LIGHTER in dark. light-dark() picks the WHOLE per-scheme
-       expression so the shifts differ — light mixes 5% toward black, dark mixes
-       10% toward white. Reuses the full fill fallback chain so a consumer's
-       flooded --lq-glass-fill-0 tint is still the base that gets nudged. */
-    background-color: light-dark(
-      color-mix(
-        in oklch,
-        var(
-          --lq-glass-fill-0,
-          var(--lq-glass-tint, light-dark(var(--lq-color-glass-tint-light), var(--lq-color-glass-tint-dark)))
-        ),
-        black 5%
-      ),
-      color-mix(
-        in oklch,
-        var(
-          --lq-glass-fill-0,
-          var(--lq-glass-tint, light-dark(var(--lq-color-glass-tint-light), var(--lq-color-glass-tint-dark)))
-        ),
-        white 10%
-      )
-    );
+  }
+}
+
+/* LQ-70B glass-sim — the inner edge-light ::after is FIREFOX-ONLY. Real Safari
+   mis-renders the padding-box mask-exclude ring (the per-scheme border showed
+   inconsistently / not at all), so Safari opts OUT and keeps just the box-shadow
+   edge (glass-edge-safari) + frost from the block above. Firefox renders the ring
+   reliably. `-moz-appearance` is a Firefox-only feature (Chrome/Blink and WebKit
+   lack it), so this lands on Firefox alone; Chrome keeps its own corner-light
+   ::after via the paint() block below. (The shared glass-specular-width /
+   glass-specular-opacity / edge-light tokens drive this Firefox ::after ring, the
+   Safari inset-box-shadow ring above, AND Chrome's corner-light — same
+   width/opacity/colour, different render technique per engine.) */
+@supports (-moz-appearance: none) {
+  .lq-glass {
+    /* Drop Safari's inset-ring box-shadow (Firefox uses the ::after below instead,
+       so it would otherwise double the border); keep the edge + elevation. */
+    box-shadow: var(--lq-shadow-glass-edge-safari), var(--lq-glass-elevation, var(--lq-shadow-ambient-2));
   }
   .lq-glass::after {
     content: "";
     position: absolute;
     inset: var(--lq-shadow-glass-specular-inset);
     border-radius: inherit;
-    padding: var(--lq-shadow-glass-specular-safari-width);
+    padding: var(--lq-shadow-glass-specular-width);
     background: var(--lq-shadow-glass-edge-light);
-    opacity: var(--lq-shadow-glass-specular-safari-opacity);
-    -webkit-mask:
+    opacity: var(--lq-shadow-glass-specular-opacity);
+    /* Standard mask only — Firefox natively supports mask + mask-composite, so no
+       -webkit-* here (this is the -moz block; a -webkit prop would be dead/alias). */
+    mask:
       linear-gradient(var(--lq-shadow-glass-specular-mask) 0 0) content-box,
       linear-gradient(var(--lq-shadow-glass-specular-mask) 0 0);
-    -webkit-mask-composite: xor;
     mask-composite: exclude;
     pointer-events: none;
   }
@@ -162,13 +177,13 @@
 
 /* LQ-524 — Chrome/Blink override. Chrome runs the real L1 warp, so it opts OUT
    of the glass-sim compensations above: restore the warp material (url() filter +
-   normal, un-boosted blur) and the base fill, drop the doubled uniform specular
-   via glass-edge-chrome, and swap the continuous edge-light for the tuned
-   two-corner inner light (glass-specular-corners). Gated to Blink via Houdini
-   `paint()` (Chromium-only; Safari/Firefox lack the Painting API, so they keep
-   the glass-sim block above). This block sits LATER than that block with equal
-   specificity, so it wins for Chrome. The ::after is pure CSS (gradient + mask);
-   all values are tokens (ADR-0003). */
+   normal, un-boosted blur) and the base fill, and drop the doubled uniform specular
+   via glass-edge-chrome. The ::after renders the SAME per-scheme edge-light border
+   as Firefox (glass-edge-light), not the old two-corner glint — "make the Firefox
+   specular work for Chrome too". Gated to Blink via Houdini `paint()` (Chromium-
+   only; Safari/Firefox lack the Painting API, so they keep the glass-sim block
+   above). This block sits LATER than that block with equal specificity, so it wins
+   for Chrome. The ::after is pure CSS (mask ring); all values are tokens (ADR-0003). */
 @supports (backdrop-filter: url(#lq-glass-refraction-rect-low)) and (background: paint(lq)) {
   .lq-glass {
     box-shadow: var(--lq-shadow-glass-edge-chrome), var(--lq-glass-elevation, var(--lq-shadow-ambient-2));
@@ -186,19 +201,26 @@
   .lq-glass::after {
     content: "";
     position: absolute;
-    /* Inset a hair so the light sits inside the rounded edge (inner border), not
-       on/over it; the padding-box mask-exclude carves it to a hairline ring whose
-       paint is bright only at the TL + BR corners. */
+    /* Inset a hair so the border sits inside the rounded edge (inner border), not
+       on/over it; the padding-box mask-exclude carves it to a hairline ring. */
     inset: var(--lq-shadow-glass-specular-inset);
     border-radius: inherit;
     padding: var(--lq-shadow-glass-specular-width);
-    background: var(--lq-shadow-glass-specular-corners);
+    /* Chrome now renders the SAME per-scheme edge-light border as Firefox
+       (glass-edge-light = light-dark(black, white)), not the old two-corner glint —
+       same width/opacity/colour, full-perimeter ring. */
+    background: var(--lq-shadow-glass-edge-light);
     opacity: var(--lq-shadow-glass-specular-opacity);
+    /* Standard mask first; -webkit-* kept as the vendor fallback for older Blink
+       (Chrome supports both — the prefix is native here, not an alias). */
+    mask:
+      linear-gradient(var(--lq-shadow-glass-specular-mask) 0 0) content-box,
+      linear-gradient(var(--lq-shadow-glass-specular-mask) 0 0);
+    mask-composite: exclude;
     -webkit-mask:
       linear-gradient(var(--lq-shadow-glass-specular-mask) 0 0) content-box,
       linear-gradient(var(--lq-shadow-glass-specular-mask) 0 0);
     -webkit-mask-composite: xor;
-    mask-composite: exclude;
     pointer-events: none;
   }
 }

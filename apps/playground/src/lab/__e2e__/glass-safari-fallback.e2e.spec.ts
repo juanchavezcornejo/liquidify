@@ -52,43 +52,24 @@ test.describe("Glass engine · material-layer survival", () => {
     expect(Number(radius)).toBeGreaterThan(0)
   })
 
-  test("renders the per-scheme inner edge-light ::after — black light, white dark (LQ-70B glass-sim)", {
+  test("opts out of the edge-light ::after — keeps the box-shadow edge only (LQ-70B glass-sim)", {
     tag: "@safari",
   }, async ({ page }) => {
-    // The L1 url() warp no-ops on Safari, so the inner edge-light ::after
-    // (glass-edge-light) is what keeps the surface reading as a lit glass pane.
-    // Safari and Firefox now share ONE per-scheme border: black on a light page,
-    // white on a dark one, a faint 0.025rem hairline at opacity 0.25. light-dark()
-    // resolves from the element's used color-scheme, so drive it on the surface
-    // (the story pins light) and read the resolved ::after fill — solid, no gradient.
+    // Real Safari mis-renders the padding-box mask-exclude ring, so the per-scheme
+    // edge-light ::after is gated to Firefox (-moz-appearance). Safari therefore
+    // generates NO ::after; its glass edge is the box-shadow (glass-edge-safari) +
+    // frost on the base. Assert the ::after is absent and a box-shadow remains.
     await page.emulateMedia({ reducedMotion: "reduce" })
     await page.goto(storyUrl())
     const surface = page.locator(".lq-glass").first()
     await surface.waitFor()
 
-    const read = (scheme: "light" | "dark") =>
-      surface.evaluate((el, s) => {
-        ;(el as HTMLElement).style.colorScheme = s
-        const a = getComputedStyle(el, "::after")
-        return {
-          content: a.content,
-          bgColor: a.backgroundColor,
-          bgImage: a.backgroundImage,
-          mask: a.maskComposite,
-          opacity: a.opacity,
-        }
-      }, scheme)
-
-    const light = await read("light")
-    expect(light.content).not.toBe("none")
-    expect(light.bgImage, "solid keyword fill, not a gradient").toBe("none")
-    expect(light.bgColor, "black border on a light page").toBe("rgb(0, 0, 0)")
-    expect(light.mask).toMatch(/exclude/)
-    expect(light.opacity).toBe("0.25")
-
-    const dark = await read("dark")
-    expect(dark.bgColor, "white border on a dark page").toBe("rgb(255, 255, 255)")
-    expect(dark.opacity).toBe("0.25")
+    const probe = await surface.evaluate((el) => ({
+      afterContent: getComputedStyle(el, "::after").content,
+      boxShadow: getComputedStyle(el).boxShadow,
+    }))
+    expect(probe.afterContent, "Safari has no edge-light ::after").toBe("none")
+    expect(probe.boxShadow, "Safari keeps a box-shadow edge").not.toBe("none")
   })
 
   test("Firefox tints the inner border per scheme — black light, white dark (LQ-70B glass-sim)", {
