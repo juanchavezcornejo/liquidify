@@ -63,7 +63,10 @@ can never desync. No nested interactive elements; no native range input.
 For the `bounds` variant the root also renders a leading `minLabel` slot and
 a trailing `maxLabel` slot (the SwiftUI `minimumValueLabel` /
 `maximumValueLabel` analogue) — each a `<Icon>` / `ReactNode` flanking the
-shortened track (see Variants).
+shortened track (see Variants). A string/number bound is routed through the
+`Text` primitive (`variant="footnote"`, `color="secondary"`); the `.lq-slider-bound`
+box stays the icon-sized layout host and an `<Icon>` bound passes through it
+unwrapped (ADR-0028).
 
 Storybook page (the existing `Controls/Slider` page is the visual base) —
 these are the locked **StorySections** (each title is drawn from the
@@ -108,8 +111,9 @@ magnifier reads through the coat; `material` is *not* a consumer prop
 | `in: ClosedRange<V>` | `min` / `max` | The closed range's bounds (defaults `0` / `1`). |
 | `step: V.Stride` | `step` (+ `variant="stepped"`) | Snap increment; presence of a positive `step` drives the `stepped` variant. |
 | `label: () -> Label` | accessible label (`aria-label` / `aria-labelledby`) | SwiftUI's label is the accessible name; Slider renders no visible label text of its own. |
-| `minimumValueLabel: () -> ValueLabel` | `minLabel` | Leading bound label for `variant="bounds"`; an `<Icon>` / `ReactNode`. |
-| `maximumValueLabel: () -> ValueLabel` | `maxLabel` | Trailing bound label for `variant="bounds"`; an `<Icon>` / `ReactNode`. |
+| `minimumValueLabel: () -> ValueLabel` | `minLabel` | Leading bound label for `variant="bounds"`; an `<Icon>` / `ReactNode`. A string/number renders through the `Text` primitive (`variant="footnote"`, `color="secondary"`); an `<Icon>`/element passes through unwrapped (ADR-0028). |
+| `maximumValueLabel: () -> ValueLabel` | `maxLabel` | Trailing bound label for `variant="bounds"`; an `<Icon>` / `ReactNode` (same `Text` routing as `minLabel`). |
+| `.font(_:)` / `.foregroundStyle(_:)` on the bounds | `labelProps` (`Pick<TextProps, …>`) | Per-instance typography override forwarded to the internal `Text` of both bound labels (token-backed axes only; ADR-0028). Applies only to string/number bounds. |
 | `onEditingChanged: (Bool) -> Void` | `onChange(next: number)` + optional `onEditingChanged?(editing: boolean)` | `onChange` fires the next clamped/snapped value on every move; `onEditingChanged` (optional) fires `true` on press / drag start and `false` on release, mirroring SwiftUI exactly. |
 
 The advanced 26-era SwiftUI forms (`neutralValue`, `enabledBounds`,

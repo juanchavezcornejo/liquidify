@@ -53,6 +53,7 @@ import {
 import type { LiquidTintValue, TintableControlProps } from "../../liquid-component-props"
 import { clampFinite, coerceFinite } from "../../shared/finite"
 import { StatusBar } from "../../shared/status-bar"
+import { type LabelProps, TextLabel } from "../../shared/text-label"
 import "../../styles.css"
 import { Thumb } from "../../shared/thumb"
 
@@ -166,6 +167,14 @@ export interface SliderProps
   readonly maxLabel?: ReactNode
 
   /**
+   * Per-instance typography override for the bound labels, forwarded to the
+   * internal {@link Text} (ADR-0028). Token-backed axes only; the HIG default is
+   * `variant="footnote"` / `color="secondary"`. Applies only when a bound label
+   * is a string/number — an `<Icon>` / element bound passes through unwrapped.
+   */
+  readonly labelProps?: LabelProps
+
+  /**
    * When `true`, the slider is dimmed (fill dimmed + thumb greyed), removed from
    * the tab order (`tabIndex={-1}`), and all pointer / keyboard interaction is
    * suppressed. Since the root is a `<div role="slider">` (no native
@@ -233,6 +242,7 @@ export const Slider = ({
   variant = "plain",
   minLabel,
   maxLabel,
+  labelProps,
   disabled = false,
   tint = "blue",
   className,
@@ -475,7 +485,9 @@ export const Slider = ({
     >
       {variant === "bounds" && minLabel !== undefined ? (
         <span aria-hidden="true" className="lq-slider-bound lq-slider-bound-min">
-          {minLabel}
+          <TextLabel variant="footnote" color="secondary" {...labelProps}>
+            {minLabel}
+          </TextLabel>
         </span>
       ) : null}
       <StatusBar
@@ -488,7 +500,9 @@ export const Slider = ({
       </StatusBar>
       {variant === "bounds" && maxLabel !== undefined ? (
         <span aria-hidden="true" className="lq-slider-bound lq-slider-bound-max">
-          {maxLabel}
+          <TextLabel variant="footnote" color="secondary" {...labelProps}>
+            {maxLabel}
+          </TextLabel>
         </span>
       ) : null}
     </div>
