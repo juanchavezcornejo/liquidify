@@ -201,6 +201,21 @@
   }
 }
 
+/* LQ-70B glass-sim — Firefox-only inner-border tint. Firefox inherits the default
+   glass-sim edge-light (solid white) above, but a BLACK inner border reads cleaner
+   on a light page and WHITE on a dark one, so swap JUST the ::after paint per
+   scheme. `-moz-appearance` is a Firefox-only feature (Chrome/Blink and WebKit
+   lack it), so this lands on Firefox alone — Safari keeps the plain white border.
+   light-dark(black, white) are keywords (ADR-0003-clean) and resolve via the same
+   color-scheme the default fill uses; opacity 0.7 makes it a touch translucent.
+   Sits after the default block → wins for Firefox at equal specificity. */
+@supports (-moz-appearance: none) {
+  .lq-glass::after {
+    background: light-dark(black, white);
+    opacity: 0.7;
+  }
+}
+
 /* §04 — shape × perf filter selection (LQ-513). The surface stamps
    `data-glass-shape` (measured via --lq-glass-corner-radius classification,
    or the explicit `shape` prop) and `data-glass-perf`; each combination picks

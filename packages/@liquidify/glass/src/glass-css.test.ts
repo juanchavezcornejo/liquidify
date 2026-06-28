@@ -98,9 +98,30 @@ describe("glass.css ⇄ layer builder binding (ADR-0004)", () => {
     expect(chromeBlock, "Chrome restores base fill").toMatch(/background-color:\s*var\(\s*--lq-glass-fill-0/)
     expect(chromeBlock).toMatch(/box-shadow\s*:\s*var\(--lq-shadow-glass-edge-chrome/)
     expect(chromeBlock).toMatch(/background\s*:\s*var\(--lq-shadow-glass-specular-corners/)
-    // Two ::after rings total: the default edge-light + the Chrome corner-light.
+    // Three ::after rings total: the default edge-light + the Chrome corner-light
+    // + the Firefox-only per-scheme tint override below.
     const afterCount = (css.match(/\.lq-glass::after\s*\{/g) ?? []).length
-    expect(afterCount, "edge-light ::after + Chrome corner-light ::after").toBe(2)
+    expect(afterCount, "edge-light + Chrome corner-light + Firefox tint ::after").toBe(3)
+  })
+
+  it("tints the Firefox inner border per scheme — black in light, white in dark (LQ-70B glass-sim)", () => {
+    // Firefox shows the default white edge-light, but a black border reads cleaner
+    // on a light page and white on a dark one. `-moz-appearance` is Firefox-only
+    // (Chrome/Safari lack it), so this lands on Firefox alone — Safari keeps white.
+    // It sits AFTER the default edge-light block so it wins at equal specificity.
+    expect(css, "Firefox gate is the -moz-appearance feature query").toMatch(
+      /@supports\s*\(-moz-appearance:\s*none\)\s*\{/,
+    )
+    const ffBlock = css.slice(css.indexOf("@supports (-moz-appearance: none)"))
+    expect(ffBlock, "Firefox swaps the ::after paint per scheme").toMatch(
+      /\.lq-glass::after\s*\{[^}]*background\s*:\s*light-dark\(black,\s*white\)/,
+    )
+    expect(ffBlock, "Firefox border is a touch translucent").toMatch(/\.lq-glass::after\s*\{[^}]*opacity\s*:\s*0\.7/)
+    // Must come after the default edge-light gate so it overrides it for Firefox.
+    expect(
+      css.indexOf("@supports ((backdrop-filter: blur(0))"),
+      "Firefox override must follow the default edge-light block",
+    ).toBeLessThan(css.indexOf("@supports (-moz-appearance: none)"))
   })
 
   it("derives the corner light colour from the surface fill so it inherits the tint (LQ-524)", () => {

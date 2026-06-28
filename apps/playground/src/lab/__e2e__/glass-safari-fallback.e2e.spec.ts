@@ -52,11 +52,12 @@ test.describe("Glass engine · material-layer survival", () => {
     expect(Number(radius)).toBeGreaterThan(0)
   })
 
-  test("gains the continuous inner edge-light ::after (LQ-70B glass-sim)", { tag: "@safari" }, async ({ page }) => {
+  test("gains the plain white inner edge-light ::after (LQ-70B glass-sim)", { tag: "@safari" }, async ({ page }) => {
     // The L1 url() warp no-ops on Safari, so the inner edge-light ::after
     // (glass-edge-light) is what keeps the surface reading as a lit glass pane
-    // rather than a flat frosted rectangle. Assert it renders with the continuous
-    // edge-light gradient, carved to a hairline ring by the mask-exclude (presence,
+    // rather than a flat frosted rectangle. Safari keeps the plain solid-white
+    // border (the per-scheme black/white tint is Firefox-only): assert a solid
+    // white fill (no gradient) carved to a ring by the mask-exclude (presence,
     // not exact serialization — pixel truth lives in the visual-webkit baseline).
     await page.emulateMedia({ reducedMotion: "reduce" })
     await page.goto(storyUrl())
@@ -65,10 +66,43 @@ test.describe("Glass engine · material-layer survival", () => {
 
     const after = await surface.evaluate((el) => {
       const s = getComputedStyle(el, "::after")
-      return { content: s.content, bg: s.backgroundImage, mask: s.maskComposite }
+      return { content: s.content, bgColor: s.backgroundColor, bgImage: s.backgroundImage, mask: s.maskComposite }
     })
     expect(after.content).not.toBe("none")
-    expect(after.bg).toMatch(/gradient/)
+    expect(after.bgImage, "Safari border is a solid fill, not a gradient").toBe("none")
+    expect(after.bgColor, "solid white border").toMatch(/^rgba?\(255,\s*255,\s*255/)
     expect(after.mask).toMatch(/exclude/)
+  })
+
+  test("Firefox tints the inner border per scheme — black light, white dark (LQ-70B glass-sim)", {
+    tag: "@firefox",
+  }, async ({ page }) => {
+    // Firefox shows the default glass-sim edge-light, but the `-moz-appearance`
+    // override swaps the ::after paint to a per-scheme tint: black on a light page,
+    // white on a dark one (a touch translucent at opacity 0.7). The Painting-API
+    // gate keeps this off Chrome and `-moz-appearance` keeps it off Safari, so it
+    // is Firefox-only. light-dark() resolves from the element's used color-scheme,
+    // so drive the scheme on the surface directly (the story pins light) and read
+    // the resolved ::after fill — a solid keyword colour, no gradient.
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await page.goto(storyUrl())
+    const surface = page.locator(".lq-glass").first()
+    await surface.waitFor()
+
+    const read = (scheme: "light" | "dark") =>
+      surface.evaluate((el, s) => {
+        ;(el as HTMLElement).style.colorScheme = s
+        const a = getComputedStyle(el, "::after")
+        return { bgColor: a.backgroundColor, bgImage: a.backgroundImage, opacity: a.opacity }
+      }, scheme)
+
+    const light = await read("light")
+    expect(light.bgColor).toBe("rgb(0, 0, 0)")
+    expect(light.bgImage, "solid keyword fill, not a gradient").toBe("none")
+    expect(light.opacity).toBe("0.7")
+
+    const dark = await read("dark")
+    expect(dark.bgColor).toBe("rgb(255, 255, 255)")
+    expect(dark.opacity).toBe("0.7")
   })
 })
