@@ -1,12 +1,16 @@
 /**
  * Unit suite for the Overlay primitive (LQ-721).
  *
- * Overlay is the shared modal scaffold both Alert (and future centered modal
- * surfaces) build on: a portalled full-screen scrim with a single child
- * centered, an open/defaultOpen/onOpenChange controlled triad, Escape +
- * scrim-pointerdown dismissal, a modal focus trap that restores focus to the
- * invoker on close, and a `color-scheme` re-stamp so the scrim's `light-dark()`
- * scrim colour resolves outside the `<Theme>` DOM subtree.
+ * Overlay is the shared presentation + behaviour scaffold both Alert (and
+ * future centered modal surfaces) build on: a portalled full-screen scrim with
+ * a single child centered, an open/defaultOpen/onOpenChange controlled triad,
+ * Escape + scrim-pointerdown dismissal, a modal focus trap that restores focus
+ * to the invoker on close, and a `color-scheme` re-stamp so the scrim's
+ * `light-dark()` scrim colour resolves outside the `<Theme>` DOM subtree.
+ *
+ * The WAI-ARIA dialog contract (`role="dialog"`, `aria-modal`, `aria-label*`)
+ * lives on the composed {@link Modal} card, NOT on Overlay's content host — see
+ * `modal.test.tsx`. Overlay's panel is a semantics-free focus/trap region.
  *
  * Coverage target (ADR-0002): 100% line.
  *
@@ -39,7 +43,7 @@ describe("Overlay — open/closed rendering", () => {
     expect(document.querySelector(".lq-overlay")).not.toBeInTheDocument()
   })
 
-  it("renders the scrim + dialog panel when defaultOpen", () => {
+  it("renders the scrim + content panel when defaultOpen", () => {
     render(
       <Overlay defaultOpen>
         <p>body</p>
@@ -95,16 +99,16 @@ describe("Overlay — open/closed rendering", () => {
 // 2. Accessibility surface
 // ---------------------------------------------------------------------------
 describe("Overlay — a11y", () => {
-  it("panel is a modal dialog", () => {
+  it("panel is a semantics-free focus host (no dialog role; the Modal card owns that)", () => {
     render(
       <Overlay defaultOpen>
         <p>body</p>
       </Overlay>,
     )
     const panel = document.querySelector(".lq-overlay-panel")
-    expect(panel).toHaveAttribute("role", "dialog")
-    expect(panel).toHaveAttribute("aria-modal", "true")
     expect(panel).toHaveAttribute("tabindex", "-1")
+    expect(panel).not.toHaveAttribute("role")
+    expect(panel).not.toHaveAttribute("aria-modal")
   })
 
   it("scrim is aria-hidden", () => {
@@ -114,18 +118,6 @@ describe("Overlay — a11y", () => {
       </Overlay>,
     )
     expect(document.querySelector(".lq-overlay-scrim")).toHaveAttribute("aria-hidden", "true")
-  })
-
-  it("forwards aria-label / aria-labelledby / aria-describedby to the panel", () => {
-    render(
-      <Overlay defaultOpen aria-label="Saved" aria-labelledby="t" aria-describedby="d">
-        <p>body</p>
-      </Overlay>,
-    )
-    const panel = document.querySelector(".lq-overlay-panel")
-    expect(panel).toHaveAttribute("aria-label", "Saved")
-    expect(panel).toHaveAttribute("aria-labelledby", "t")
-    expect(panel).toHaveAttribute("aria-describedby", "d")
   })
 })
 
@@ -436,6 +428,87 @@ describe("Overlay — controlled open prop", () => {
     fireEvent.click(document.body.querySelector("button") as Element)
     expect(document.querySelector(".lq-overlay")).toBeInTheDocument()
     fireEvent.keyDown(document.querySelector(".lq-overlay") as Element, { key: "Escape" })
+    // jsdom has no matchMedia → the synchronous-unmount path (no exit animation).
     expect(document.querySelector(".lq-overlay")).not.toBeInTheDocument()
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 9. Exit animation (stays mounted while data-state="closed" animates out)
+// ---------------------------------------------------------------------------
+describe("Overlay — exit animation", () => {
+  // Where matchMedia exists AND reduced-motion is off, close is deferred: the
+  // node renders data-state="closed" (the exit keyframes) and unmounts only on
+  // the panel's animationend.
+  const stubMatchMedia = (prefersReduced: boolean): void => {
+    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+      matches: prefersReduced,
+      media: query,
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    })) as unknown as typeof window.matchMedia
+  }
+
+  afterEach(() => {
+    // Restore jsdom's default (no matchMedia) so the other suites keep taking
+    // the synchronous-unmount path.
+    window.matchMedia = undefined as unknown as typeof window.matchMedia
+  })
+
+  it("keeps the node mounted as data-state='closed' until the panel's animationend, then unmounts", () => {
+    stubMatchMedia(false)
+    const { rerender } = render(
+      <Overlay open>
+        <button type="button">inside</button>
+      </Overlay>,
+    )
+    expect(document.querySelector(".lq-overlay")).toHaveAttribute("data-state", "open")
+
+    rerender(
+      <Overlay open={false}>
+        <button type="button">inside</button>
+      </Overlay>,
+    )
+    const overlay = document.querySelector(".lq-overlay")
+    expect(overlay).toBeInTheDocument()
+    expect(overlay).toHaveAttribute("data-state", "closed")
+
+    // A child's animation ending must NOT unmount (guarded on e.target === panel).
+    fireEvent.animationEnd(document.body.querySelector("button") as Element)
+    expect(document.querySelector(".lq-overlay")).toBeInTheDocument()
+
+    // The panel's own animation ending unmounts it.
+    fireEvent.animationEnd(document.querySelector(".lq-overlay-panel") as Element)
+    expect(document.querySelector(".lq-overlay")).not.toBeInTheDocument()
+  })
+
+  it("prefers-reduced-motion unmounts immediately (no exit animation to await)", () => {
+    stubMatchMedia(true)
+    const { rerender } = render(
+      <Overlay open>
+        <button type="button">inside</button>
+      </Overlay>,
+    )
+    rerender(
+      <Overlay open={false}>
+        <button type="button">inside</button>
+      </Overlay>,
+    )
+    expect(document.querySelector(".lq-overlay")).not.toBeInTheDocument()
+  })
+
+  it("ignores the enter animation's animationend while still open", () => {
+    stubMatchMedia(false)
+    render(
+      <Overlay open>
+        <button type="button">inside</button>
+      </Overlay>,
+    )
+    fireEvent.animationEnd(document.querySelector(".lq-overlay-panel") as Element)
+    expect(document.querySelector(".lq-overlay")).toBeInTheDocument()
   })
 })

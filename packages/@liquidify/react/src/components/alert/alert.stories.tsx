@@ -4,6 +4,7 @@ import type { Meta, StoryObj } from "@storybook/react"
 import { useState } from "react"
 import { Row, Stack, StoryBlock } from "../../story-kit"
 import { Button } from "../button/button"
+import { TextField } from "../text-field/text-field"
 import { Alert } from "./alert"
 
 /**
@@ -24,9 +25,15 @@ const AlertGallery = (): React.ReactElement => {
         details="Triggers that present the alert in each content shape — title only, title + message, and a message with a text-field accessory."
       >
         <Row gap="var(--lq-space-12)">
-          <Button onClick={() => setOpen("simple")}>Simple</Button>
-          <Button onClick={() => setOpen("titleOnly")}>Title only</Button>
-          <Button onClick={() => setOpen("field")}>With text field</Button>
+          <Button variant="bordered" onClick={() => setOpen("simple")}>
+            Simple
+          </Button>
+          <Button variant="bordered" onClick={() => setOpen("titleOnly")}>
+            Title only
+          </Button>
+          <Button variant="bordered" onClick={() => setOpen("field")}>
+            With text field
+          </Button>
         </Row>
       </StoryBlock>
 
@@ -35,9 +42,15 @@ const AlertGallery = (): React.ReactElement => {
         details="Default, cancel (bold, the dismiss), and destructive (red) action roles — two side by side and three stacked."
       >
         <Row gap="var(--lq-space-12)">
-          <Button onClick={() => setOpen("destructive")}>Destructive + Cancel</Button>
-          <Button onClick={() => setOpen("three")}>Three buttons</Button>
-          <Button onClick={() => setOpen("disabled")}>Disabled action</Button>
+          <Button variant="bordered" onClick={() => setOpen("destructive")}>
+            Destructive + Cancel
+          </Button>
+          <Button variant="bordered" onClick={() => setOpen("three")}>
+            Three buttons
+          </Button>
+          <Button variant="bordered" onClick={() => setOpen("disabled")}>
+            Disabled action
+          </Button>
         </Row>
       </StoryBlock>
 
@@ -56,7 +69,7 @@ const AlertGallery = (): React.ReactElement => {
         message="Enter a new name."
         actions={[{ label: "Cancel", role: "cancel" }, { label: "OK" }]}
       >
-        <input aria-label="Name" placeholder="Name" />
+        <TextField variant="prominent" aria-label="Name" placeholder="Name" />
       </Alert>
       <Alert
         open={open === "destructive"}

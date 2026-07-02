@@ -7,8 +7,12 @@
  * The foundation centered-modal surfaces (Alert, and future dialogs) build on:
  * a portalled full-screen **scrim** with a single child **centered**
  * vertically + horizontally, dismissable with `Escape` or a scrim tap, with a
- * modal focus trap that returns focus to the invoking element on close (the
- * WAI-ARIA dialog-modal contract).
+ * modal focus trap that returns focus to the invoking element on close.
+ *
+ * Overlay owns *presentation + behaviour* only. The WAI-ARIA dialog-modal
+ * contract (`role="dialog"`, `aria-modal`, `aria-labelledby`/`describedby`)
+ * lives on the composed {@link Modal} card centered inside — Overlay's panel is
+ * a semantics-free focus/trap host.
  *
  * Lives at `src/shared/`, NOT under `components/<name>/`, so the five-file
  * `component_files` convention does not apply — a shared internal primitive,
@@ -37,7 +41,16 @@
  * ```
  */
 import { useThemeContext } from "@liquidify/glass"
-import { type ReactElement, type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
+import {
+  type AnimationEvent,
+  type ReactElement,
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react"
 import { createPortal } from "react-dom"
 import "../styles.css"
 
@@ -78,17 +91,11 @@ export interface OverlayProps {
   /** Optional class merged onto the portalled overlay root. */
   readonly className?: string
 
-  /** The single element centered inside the scrim — the modal content. */
+  /**
+   * The single element centered inside the scrim — the modal content, normally
+   * a {@link Modal} card that carries the `role="dialog"` a11y contract.
+   */
   readonly children: ReactNode
-
-  /** Accessible name for the dialog when there is no visible labelling title. */
-  readonly "aria-label"?: string
-
-  /** Id of the element that labels the dialog (e.g. the Alert title). */
-  readonly "aria-labelledby"?: string
-
-  /** Id of the element that describes the dialog (e.g. the Alert message). */
-  readonly "aria-describedby"?: string
 }
 
 /**
@@ -102,13 +109,31 @@ export const Overlay = ({
   dismissible = true,
   className,
   children,
-  "aria-label": ariaLabel,
-  "aria-labelledby": ariaLabelledby,
-  "aria-describedby": ariaDescribedby,
 }: OverlayProps): ReactElement | null => {
   const isControlled = open !== undefined
   const [internalOpen, setInternalOpen] = useState(defaultOpen)
   const resolvedOpen = isControlled ? open : internalOpen
+
+  // Keep the portal alive through the close animation. When `open` flips false we
+  // flag `exiting`, render `data-state="closed"` (the exit keyframes), and drop
+  // the flag on the panel's animationend — then the node unmounts. Under
+  // reduced-motion there is no exit animation (animation:none), so we never set
+  // the flag and the node unmounts at once (no animationend would ever fire).
+  const [exiting, setExiting] = useState(false)
+  const wasOpen = useRef(resolvedOpen)
+  useEffect(() => {
+    // No exit animation to await when the environment can't run one (no
+    // `matchMedia`: SSR/jsdom) or the user prefers reduced motion — unmount at
+    // once. Otherwise flag the exit so `data-state="closed"` plays and the
+    // panel's animationend drives the unmount.
+    const canAnimate =
+      typeof window !== "undefined" &&
+      typeof window.matchMedia === "function" &&
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    if (wasOpen.current && !resolvedOpen && canAnimate) setExiting(true)
+    if (resolvedOpen) setExiting(false)
+    wasOpen.current = resolvedOpen
+  }, [resolvedOpen])
 
   const rootRef = useRef<HTMLDivElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
@@ -226,21 +251,26 @@ export const Overlay = ({
     else el.style.removeProperty("color-scheme")
   }, [themeScheme, resolvedOpen])
 
-  if (!resolvedOpen) return null
+  // The exit animation finished — unmount. Guard on the panel itself (child
+  // animations bubble here too) and on the closed state (the enter animation's
+  // animationend fires while still open).
+  const onPanelAnimationEnd = (e: AnimationEvent<HTMLDivElement>): void => {
+    if (e.target === panelRef.current && !resolvedOpen) setExiting(false)
+  }
+
+  if (!resolvedOpen && !exiting) return null
 
   const node = (
-    <div ref={rootRef} className={["lq-overlay", className].filter(Boolean).join(" ")} data-state="open">
+    <div
+      ref={rootRef}
+      className={["lq-overlay", className].filter(Boolean).join(" ")}
+      data-state={resolvedOpen ? "open" : "closed"}
+    >
       <div className="lq-overlay-scrim" aria-hidden="true" />
-      <div
-        ref={panelRef}
-        className="lq-overlay-panel"
-        role="dialog"
-        aria-modal="true"
-        aria-label={ariaLabel}
-        aria-labelledby={ariaLabelledby}
-        aria-describedby={ariaDescribedby}
-        tabIndex={-1}
-      >
+      {/* Semantics-free focus/trap region. The dialog contract lives on the
+          composed <Modal> card centered inside; this host only anchors the
+          focus trap and the outside-pointerdown protection. */}
+      <div ref={panelRef} className="lq-overlay-panel" tabIndex={-1} onAnimationEnd={onPanelAnimationEnd}>
         {children}
       </div>
     </div>

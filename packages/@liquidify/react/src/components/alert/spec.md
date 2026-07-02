@@ -8,7 +8,7 @@ web analogue of SwiftUI `.alert(_:isPresented:actions:message:)`.
 
 A blocking, centered dialog that interrupts to confirm an action, surface a
 short message, or collect one small input. It dims the screen with a scrim and
-floats a frosted glass card carrying a bold **title**, an optional secondary
+floats a frosted glass card carrying a **title**, an optional secondary
 **message**, an optional accessory (e.g. a text field), and a row of **action**
 buttons. It is the presentational counterpart to the `Overlay` scaffold it
 composes — Overlay owns the scrim, centering, focus trap, and dismissal; Alert
@@ -20,18 +20,27 @@ interactive control whose material is fixed.
 
 ## Anatomy
 
-Composes `<Overlay>` (the shared modal scaffold, LQ-721): a portalled scrim +
-a centered `role="dialog"` host. Inside it Alert renders one `GlassPrimitive`
-card (`.lq-alert`, the frosted glass surface) containing, top to bottom:
+Composes `<Overlay>` (the shared presentation scaffold, LQ-721): a portalled
+scrim + a centered focus host. Inside it Alert renders a `<Modal>` (the shared
+dialog card, `role="dialog"` + aria auto-wiring, a `GlassPrimitive` under
+`.lq-alert`, the frosted glass surface) whose slots hold, top to bottom:
 
-- `.lq-alert-header` — the `.lq-alert-title` (a bold `Text`, the dialog's
-  `aria-labelledby` target) and, when present, the `.lq-alert-message` (a
-  secondary `Text`, the `aria-describedby` target).
+- `Modal.Header` (`.lq-alert-header`) — the title `Text`: `title3` bold primary
+  when a message is present, else the body role (body size, default weight,
+  secondary colour) for a title-only alert. Modal wires it as the dialog's
+  `aria-labelledby` target.
+- `Modal.Body` (`.lq-alert-message`) — when a message is present, a secondary
+  `Text`; Modal wires it as the `aria-describedby` target.
 - `.lq-alert-accessory` — an optional slot (`children`) for one small input,
-  e.g. a `<TextField>` (the "Rename" reference).
-- `.lq-alert-actions` — the button row. `data-layout="row"` when exactly two
-  actions (side by side), else `data-layout="stack"` (full-width, stacked).
-  Each action is a `.lq-alert-action` button carrying `data-role`.
+  e.g. a `<TextField variant="prominent">` (the "Rename" reference). Accessory
+  controls take the same solid tonal fill as the action pills (no glass, no
+  shadow) so they read as flat controls inside the glass card.
+- `Modal.Footer` (`.lq-alert-actions`) — the button row. `data-layout="row"`
+  when exactly two actions (side by side), else `data-layout="stack"`
+  (full-width, stacked). Each action composes a `<Button variant="plain">`
+  (`.lq-alert-action`) — a shadowless tonal pill with a shared grey fill;
+  `destructive` / `cancel` set `data-role` (red / neutral label), a role-less
+  action stays neutral (no `data-role`).
 
 Glass lives on the card only — never on the scrim (Overlay's rule) and never on
 the individual action buttons (they are tonal pills inside the glass card).
@@ -73,10 +82,12 @@ is derived from the resolved `open` value (controlled or internal seed).
 
 ## Sizes
 
-**Not sizable.** `AlertProps extends PresentationalProps` (ADR-0023) — there is
-no `size` axis; the card sizes to its content within a fixed max-width
-(`--lq-alert-max-width`) so it never spans a wide viewport. On coarse pointers
-each action's hit target clamps up to `--lq-hit-target-touch` (44pt).
+**Not sizable.** `AlertProps extends PresentationalProps` (ADR-0023) — Alert
+exposes no `size` prop. It composes the shared `<Modal>` at the fixed `small`
+size; Modal owns the `size` axis (`small · medium · large · fullscreen ·
+dynamic`, fixed rem widths composed from `--lq-space-64`), and Alert pins it to
+`small` so the card never spans a wide viewport. On coarse pointers each action's hit target clamps
+up to `--lq-hit-target-touch` (44pt).
 
 ## Interaction
 
@@ -92,9 +103,12 @@ each action's hit target clamps up to `--lq-hit-target-touch` (44pt).
   `Shift+Tab` are trapped, cycling the focusable actions + accessory; focus
   returns to the invoking element on close.
 - **Pointer:** a tap on the scrim dismisses; a tap inside the card does not.
-- **Motion:** the scrim fades and the card scales-and-fades in (Overlay's
-  `lq-overlay-*` animation). `prefers-reduced-motion: reduce` collapses both to
-  an instant show.
+- **Motion:** on open the scrim fades in and the card zooms back from slightly
+  larger down to actual size while fading in; on close the reverse — the card
+  grows past actual size as it fades out and the scrim fades away (Overlay's
+  `lq-overlay-*` enter/exit animation; Overlay stays mounted through the exit and
+  unmounts on its `animationend`). `prefers-reduced-motion: reduce` collapses
+  both directions to an instant show/hide.
 
 ## Accessibility
 
@@ -120,19 +134,27 @@ All styling derives from `@liquidify/tokens` `var(--lq-*)` variables — no raw 
 or colour literals (ADR-0003/0025); resolution is via `data-*` attribute
 selectors, not inline `style`.
 
-- **Card:** glass surface via `GlassPrimitive` (engine-owned `--lq-glass-*`);
-  `--lq-alert-max-width` (content clamp), `--lq-radius-22` (card corner),
-  `--lq-space-20` (card inset), `--lq-space-16` (header→accessory→actions gap),
+- **Card:** glass surface via `GlassPrimitive` (engine-owned `--lq-glass-*`),
+  `material` defaulting to `frosted`; width from Modal's `data-size="small"`;
+  `--lq-alert-inset` (card inset, `--lq-space-20`), border-radius
+  `calc(--lq-alert-inset + --lq-space-20)` so the card corners stay concentric
+  with the action pills, `--lq-space-16` (header→accessory→actions gap),
   `--lq-shadow-presentational` (elevation, inherited from Overlay's panel).
-- **Title:** `Text variant="headline"` `weight="semibold"`
-  `color="primary"` → `--lq-color-label-primary-*`.
-- **Message:** `Text variant="footnote"` `color="secondary"` →
+- **Title:** with a message → `Text variant="title3"` `weight="bold"`
+  `color="primary"` → `--lq-color-label-primary-*`; title-only → the body role,
+  `Text variant="body"` (default weight) `color="secondary"`.
+- **Message:** `Text variant="body"` (default weight) `color="secondary"` →
   `--lq-color-label-secondary-*`.
-- **Action button:** tonal pill — `--lq-color-action-secondary` fill,
-  `--lq-radius-pill`, `--lq-space-12` inset, gap `--lq-space-8`. Label `Text
-  variant="body"` `color="inherit"`; per `data-role`: `default` →
-  `--lq-color-label-primary-*`, `cancel` → same with `--lq-font-weight-semibold`,
-  `destructive` → `--lq-color-action-destructive`.
+- **Action button:** composes `<Button variant="plain">` as a shadowless tonal
+  pill — shared `--lq-alert-control-fill` (a solid grey, darker in light /
+  clearer in dark via `light-dark()`), `--lq-radius-pill`, `--lq-space-12` inset
+  (symmetric, matching a prominent `<TextField>`), gap `--lq-space-8`; hover
+  scales up (`--lq-motion-hover-scale`). Label is default weight for every role;
+  colour per `data-role`: neutral (role-less / `cancel`) →
+  `--lq-color-label-secondary-*`, `destructive` → `--lq-color-action-destructive`.
+- **Accessory controls:** a control in the accessory slot (`<TextField
+  variant="prominent">`) takes the same `--lq-alert-control-fill` solid fill with
+  `backdrop-filter` / `box-shadow` removed, so it reads flat inside the card.
 - **Motion:** the scrim/card animation tokens are Overlay's
   (`--lq-duration-*` / `--lq-easing-*`).
 - **`-ic` increased contrast** (ADR-0019) is colour-only and handled by the
@@ -185,8 +207,9 @@ Toggle.
   inline notification banner is a separate component.
 - **Multiple text fields / arbitrary form layout** — the accessory slot takes
   one small input; a full form belongs in a `Sheet`.
-- **`size` axis** — excluded; the dialog sizes to content (PresentationalProps,
-  ADR-0023).
+- **`size` axis on Alert** — excluded (PresentationalProps, ADR-0023); Alert
+  pins the composed Modal to `small`. The `size` axis lives on the shared
+  `<Modal>`, not on Alert's public API.
 - **Bottom-sheet presentation** — that is `ActionSheet` (LQ-729) / `Sheet`.
 - **Custom per-button tinting** — actions use the role palette
   (`default · cancel · destructive`); arbitrary per-action tint is deferred.

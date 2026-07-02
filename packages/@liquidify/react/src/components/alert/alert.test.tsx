@@ -100,9 +100,9 @@ describe("Alert — actions", () => {
     expect(screen.getByRole("button", { name: "Cancel" })).toHaveAttribute("data-role", "cancel")
   })
 
-  it("defaults an action with no role to data-role='default'", () => {
+  it("leaves a role-less action neutral (no data-role — a plain Button)", () => {
     render(<Alert title="Saved" actions={[{ label: "OK" }]} defaultOpen />)
-    expect(screen.getByRole("button", { name: "OK" })).toHaveAttribute("data-role", "default")
+    expect(screen.getByRole("button", { name: "OK" })).not.toHaveAttribute("data-role")
   })
 
   it("runs onPress then closes when an action is pressed (uncontrolled)", () => {
@@ -252,6 +252,48 @@ describe("Alert — disabled actions", () => {
 })
 
 // ---------------------------------------------------------------------------
+// 6c. Typography defaults
+// ---------------------------------------------------------------------------
+describe("Alert — typography", () => {
+  it("a title paired with a message is the title3 style, bold weight, primary colour", () => {
+    render(<Alert title="Delete file?" message="This can’t be undone." actions={[{ label: "OK" }]} defaultOpen />)
+    const title = document.querySelector(".lq-alert-header [data-variant]") as HTMLElement
+    expect(title).toHaveAttribute("data-variant", "title3")
+    expect(title).toHaveAttribute("data-color", "primary")
+    expect(title).toHaveAttribute("data-weight", "bold")
+  })
+
+  it("a title-only alert (no message) takes the body role: body style, default weight, secondary colour", () => {
+    render(<Alert title="Bookmarked" actions={[{ label: "OK" }]} defaultOpen />)
+    const title = document.querySelector(".lq-alert-header [data-variant]") as HTMLElement
+    expect(title).toHaveAttribute("data-variant", "body")
+    expect(title).toHaveAttribute("data-color", "secondary")
+    expect(title).not.toHaveAttribute("data-weight")
+  })
+
+  it("message is the body style, default weight, secondary colour", () => {
+    render(<Alert title="Delete file?" message="This can’t be undone." actions={[{ label: "OK" }]} defaultOpen />)
+    const message = document.querySelector(".lq-alert-message [data-variant]") as HTMLElement
+    expect(message).toHaveAttribute("data-variant", "body")
+    expect(message).toHaveAttribute("data-color", "secondary")
+    expect(message).not.toHaveAttribute("data-weight")
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 6d. Action buttons compose <Button>
+// ---------------------------------------------------------------------------
+describe("Alert — action buttons", () => {
+  it("each action is a plain <Button> carrying the shared tonal-fill class", () => {
+    render(<Alert title="Saved" actions={[{ label: "OK" }]} defaultOpen />)
+    const button = screen.getByRole("button", { name: "OK" })
+    expect(button).toHaveClass("lq-button")
+    expect(button).toHaveClass("lq-alert-action")
+    expect(button).toHaveAttribute("data-variant", "plain")
+  })
+})
+
+// ---------------------------------------------------------------------------
 // 7. Accessibility (axe)
 // ---------------------------------------------------------------------------
 describe("Alert — a11y", () => {
@@ -281,5 +323,20 @@ describe("Alert — glass surface", () => {
     expect(card).toHaveClass("lq-glass")
     expect(card).toHaveClass("extra")
     expect(card).toHaveAttribute("data-glass-material", "frosted")
+  })
+
+  it("defaults the card material to frosted when none is given", () => {
+    render(<Alert title="Saved" actions={[{ label: "OK" }]} defaultOpen />)
+    expect(document.querySelector(".lq-alert")).toHaveAttribute("data-glass-material", "frosted")
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 9. Size — Alert is not sizable (ADR-0023); it fixes the Modal card to small
+// ---------------------------------------------------------------------------
+describe("Alert — size", () => {
+  it("renders the card at the fixed small size", () => {
+    render(<Alert title="Saved" actions={[{ label: "OK" }]} defaultOpen />)
+    expect(document.querySelector(".lq-alert")).toHaveAttribute("data-size", "small")
   })
 })

@@ -295,8 +295,10 @@
   min-height: var(--lq-space-40);
   /* Square minimum (see small) — circle floor for an empty button. */
   min-width: var(--lq-space-40);
-  padding-inline: var(--lq-space-16);
-  padding-block: var(--lq-space-8);
+  /* Symmetric 12pt inset on both axes so a regular Button matches a prominent
+     TextField pill exactly (they share the accessory row in Alert). */
+  padding-inline: var(--lq-space-12);
+  padding-block: var(--lq-space-12);
   font-size: var(--lq-font-size-body);
   line-height: var(--lq-line-height-body);
 }
@@ -2591,9 +2593,9 @@
    so it wraps the corners. */
 .lq-text-field[data-variant="prominent"] .lq-text-field-shell {
   --lq-text-field-track-h: var(--lq-space-40);
-  --lq-text-field-pad: var(--lq-space-16);
-  /* Derive hpad from pad so both axes stay equal (ADR-0026); pad is space-16
-     here, so this is the same 16pt inset, now from one source. */
+  --lq-text-field-pad: var(--lq-space-12);
+  /* Derive hpad from pad so both axes stay equal (ADR-0026); pad is space-12
+     here — the same 12pt inset a regular Button uses, so the two pills match. */
   --lq-text-field-hpad: var(--lq-text-field-pad);
   border-radius: var(--lq-space-24);
 }
@@ -4303,8 +4305,9 @@
 /*   .lq-overlay        — the portalled root: fixed, full-viewport, grid     */
 /*                        place-items:center so the one child centers.       */
 /*   .lq-overlay-scrim  — the dim layer; pointer-down dismisses; behind.     */
-/*   .lq-overlay-panel  — the centered content host (role=dialog); lifts     */
-/*                        above the scrim. The consumer card brings glass.   */
+/*   .lq-overlay-panel  — the centered, semantics-free focus/trap host;      */
+/*                        lifts above the scrim. The composed Modal card      */
+/*                        (role=dialog) sits inside and brings the glass.     */
 /* No glass on the scrim (mirrors Toggle's "glass on the moving element").   */
 /* Geometry + colour via --lq-* tokens only (ADR-0003/0025).                 */
 /* ======================================================================== */
@@ -4337,7 +4340,6 @@
   position: fixed;
   inset: 0;
   background-color: var(--lq-overlay-scrim);
-  animation: lq-overlay-scrim-in var(--lq-duration-quick) var(--lq-easing-decelerate);
 }
 
 .lq-overlay-panel {
@@ -4345,7 +4347,28 @@
   z-index: 1;
   max-width: 100%;
   max-height: 100%;
+}
+
+/* Enter (data-state="open") — scrim fades in; the card settles from slightly
+   larger DOWN to actual size while fading in (a "zoom-back" bloom). */
+.lq-overlay[data-state="open"] .lq-overlay-scrim {
+  animation: lq-overlay-scrim-in var(--lq-duration-quick) var(--lq-easing-decelerate);
+}
+
+.lq-overlay[data-state="open"] .lq-overlay-panel {
   animation: lq-overlay-panel-in var(--lq-duration-standard) var(--lq-easing-spring-soft);
+}
+
+/* Exit (data-state="closed") — the reverse: scrim fades out; the card grows
+   PAST actual size as it fades away. Overlay keeps the node mounted for this
+   animation and unmounts on its animationend; `forwards` holds the ended
+   (invisible, enlarged) frame until then so there is no flash back to rest. */
+.lq-overlay[data-state="closed"] .lq-overlay-scrim {
+  animation: lq-overlay-scrim-out var(--lq-duration-quick) var(--lq-easing-accelerate) forwards;
+}
+
+.lq-overlay[data-state="closed"] .lq-overlay-panel {
+  animation: lq-overlay-panel-out var(--lq-duration-standard) var(--lq-easing-spring-soft) forwards;
 }
 
 @keyframes lq-overlay-scrim-in {
@@ -4354,19 +4377,86 @@
   }
 }
 
+@keyframes lq-overlay-scrim-out {
+  to {
+    opacity: 0;
+  }
+}
+
 @keyframes lq-overlay-panel-in {
   from {
     opacity: 0;
-    transform: scale(0.92);
+    transform: scale(1.08);
+  }
+}
+
+@keyframes lq-overlay-panel-out {
+  to {
+    opacity: 0;
+    transform: scale(1.08);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .lq-overlay-scrim,
-  .lq-overlay-panel {
-    /* Collapse the present animation to an instant show (ADR-0005). */
+  /* Collapse both directions to an instant show/hide (ADR-0005). Matches the
+     data-state specificity (0,2,0) so it overrides the animations above.
+     Overlay unmounts synchronously in this mode (no animationend to await). */
+  .lq-overlay[data-state] .lq-overlay-scrim,
+  .lq-overlay[data-state] .lq-overlay-panel {
     animation: none;
   }
+}
+
+/* ======================================================================== */
+/* Modal (LQ-721) — the shared dialog card centered inside Overlay.          */
+/*                                                                           */
+/* The glass surface carrying role=dialog + aria-modal (set in modal.tsx).   */
+/* Base card layout for a bare Modal; consumers (Alert) override width and    */
+/* refine the slots. Header labels + Body describes the dialog (aria wired    */
+/* by Modal); Footer is the actions region. Tokens-only (ADR-0003/0025).     */
+/* ======================================================================== */
+
+.lq-modal {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lq-space-16);
+  max-inline-size: 100%;
+  padding: var(--lq-space-20);
+  border-radius: var(--lq-radius-22);
+}
+
+/* Size axis (data-size). Widths are fixed rem measures — composed as a unitless
+   multiple of the largest space token (`--lq-space-64` = 4rem) so they stay
+   tokens-only (ADR-0003; no raw rem/pt literal). 5·/8·/11· → 20rem / 32rem /
+   44rem. `min-inline-size: min-content` floors each so it never narrows past its
+   content, and the base `max-inline-size: 100%` caps it inside the Overlay's
+   padded area on small screens. Height is content-driven (capped by the panel's
+   max-height:100%). `dynamic` keeps the base content width. `fullscreen` fills
+   the padded Overlay area — the overlay's space-20 inset is the "proper margin". */
+.lq-modal[data-size="small"] {
+  inline-size: calc(var(--lq-space-64) * 5);
+  min-inline-size: min-content;
+}
+
+.lq-modal[data-size="medium"] {
+  inline-size: calc(var(--lq-space-64) * 8);
+  min-inline-size: min-content;
+}
+
+.lq-modal[data-size="large"] {
+  inline-size: calc(var(--lq-space-64) * 11);
+  min-inline-size: min-content;
+}
+
+.lq-modal[data-size="fullscreen"] {
+  inline-size: 100%;
+  block-size: 100%;
+  max-inline-size: none;
+}
+
+.lq-modal-footer {
+  display: flex;
+  gap: var(--lq-space-8);
 }
 
 /* ======================================================================== */
@@ -4472,29 +4562,48 @@
 /* ======================================================================== */
 
 .lq-alert {
-  /* iOS-alert-ish fixed width, clamped to the viewport. Composed from a space
-     token (no raw width unit). */
-  --lq-alert-max-width: calc(var(--lq-space-64) * 4.5);
+  /* Width comes from Modal's size axis (data-size, default medium on Alert);
+     .lq-alert only owns the inset + concentric corner. Card inset drives the
+     corner radius so the card corners stay concentric with the action pills: a
+     regular Button is a pill, so its corner radius is half its height
+     (--lq-space-40 / 2 = --lq-space-20); the card corner = that pill radius +
+     this inset, the concentric-rounding rule. */
+  --lq-alert-inset: var(--lq-space-20);
+  /* Shared tonal fill for the controls Alert hosts — the action pills and any
+     accessory control (e.g. TextField). Solid grey, darker in light / clearer
+     in dark, matching the plain-button look. */
+  --lq-alert-control-fill: light-dark(
+    var(--lq-color-system-gray-2-default-light),
+    var(--lq-color-system-gray-3-default-dark)
+  );
 
   display: flex;
   flex-direction: column;
   gap: var(--lq-space-16);
-  inline-size: min(var(--lq-alert-max-width), 100%);
-  padding: var(--lq-space-20);
-  border-radius: var(--lq-radius-22);
+  padding: var(--lq-alert-inset);
+  border-radius: calc(var(--lq-alert-inset) + var(--lq-space-20));
 }
 
 .lq-alert-header {
-  display: flex;
-  flex-direction: column;
-  gap: var(--lq-space-4);
   /* Title-only alerts centre (refs "Bookmarked" / "Unsaved changes"); a
-     title+message block left-aligns (refs "Saved" / "Delete file?"). */
+     title+message block left-aligns (refs "Saved" / "Delete file?"). Title and
+     message are now sibling Modal slots (Header + Body), so alignment keys off
+     the card. Extra horizontal inset past the card's space-20 so the text
+     block breathes against the edges. */
   text-align: center;
+  padding-inline: var(--lq-space-12);
 }
 
-.lq-alert-header:has(.lq-alert-message) {
+.lq-alert:has(.lq-alert-message) .lq-alert-header,
+.lq-alert-message {
   text-align: left;
+}
+
+.lq-alert-message {
+  /* Title + message read as one text block. The card gap is 16; pull the
+     message back up to the original 4pt title/message spacing (tokens only). */
+  margin-block-start: calc(var(--lq-space-4) - var(--lq-space-16));
+  padding-inline: var(--lq-space-12);
 }
 
 .lq-alert-actions {
@@ -4510,41 +4619,39 @@
   flex-direction: row;
 }
 
-.lq-alert-action {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: var(--lq-space-12);
-  border: none;
-  border-radius: var(--lq-radius-pill);
-  background-color: var(--lq-color-action-secondary);
-  /* Default + cancel labels are the primary ink (cancel is bold, set on the
-     Text); the inner Text inherits this colour (color="inherit"). */
-  color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
-  cursor: pointer;
+/* The action buttons are `<Button variant="plain">` — no capsule glass, no
+   box-shadow, default label ink. Alert re-skins them into opaque grey pills:
+   a solid grey fill (darker in light, subtler in dark) — so they read as plain
+   buttons that merely carry a tonal fill. Hover scale stays (Button default).
+   Selector is `.lq-button.lq-alert-action` (0,2,0) so `--lq-button-fill` beats
+   plain's own transparent fill on source order; role tint (destructive → red)
+   still wins via `--lq-button-label`. */
+.lq-button.lq-alert-action {
+  --lq-button-fill: var(--lq-alert-control-fill);
 }
 
-.lq-alert-action[data-role="destructive"] {
-  color: var(--lq-color-action-destructive);
+/* Accessory controls (e.g. TextField) match the buttons: the control's glass
+   surface is flattened to the same solid tonal fill with no refraction and no
+   box-shadow, so it reads as a plain filled field rather than a glass shell.
+   `.lq-alert-accessory .lq-glass` (0,2,0) beats the engine `.lq-glass` (0,1,0). */
+.lq-alert-accessory .lq-glass {
+  background-color: var(--lq-alert-control-fill);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
 }
 
-.lq-alert-action:disabled {
-  /* Dimmed + inert (native disabled also removes it from focus + clicks). */
-  opacity: var(--lq-opacity-muted);
-  cursor: default;
+/* Restore the hover scale-up the plain variant suppresses. The plain-trio rule
+   `.lq-button[data-variant="plain"]:hover` (0,4,0) sets transform:none; this
+   matches its specificity and, coming later, wins — the grey pill lifts like a
+   default button. */
+.lq-button.lq-alert-action:hover:not(:disabled) {
+  transform: scale(var(--lq-motion-hover-scale));
 }
 
-/* Equal-width side-by-side buttons (kept after the base rule so specificity
-   ascends — biome noDescendingSpecificity). */
+/* Equal-width side-by-side buttons in the two-action row layout. */
 .lq-alert-actions[data-layout="row"] .lq-alert-action {
   flex: 1;
-}
-
-@media (pointer: coarse) and (hover: none) {
-  .lq-alert-action {
-    /* 44pt touch floor on coarse pointers. */
-    min-block-size: var(--lq-hit-target-touch);
-  }
 }
 
 /* ======================================================================== */

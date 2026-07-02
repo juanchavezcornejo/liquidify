@@ -6,9 +6,11 @@
  * The web analogue of SwiftUI `.alert(_:isPresented:actions:message:)`: a
  * blocking, centered glass card that confirms an action, surfaces a short
  * message, or collects one small input. It composes the shared {@link Overlay}
- * scaffold (scrim, centering, focus trap, dismissal) and owns the card content
- * — a bold title, an optional secondary message, an optional accessory slot
- * (e.g. a text field), and a row of role-coded action buttons.
+ * scaffold (scrim, centering, focus trap, dismissal) with the {@link Modal}
+ * dialog card (`role="dialog"`, aria auto-wiring) and fills the card slots —
+ * a bold title (`Modal.Header`), an optional secondary message (`Modal.Body`),
+ * an optional accessory slot (e.g. a text field), and a row of role-coded
+ * action buttons (`Modal.Footer`).
  *
  * @remarks
  * Spec: LQ-730. `AlertProps extends PresentationalProps` (ADR-0023) — Alert is
@@ -18,7 +20,9 @@
  * NOT a value-bearing control (no `value`/`checked`). Geometry + colour resolve
  * through `var(--lq-*)` tokens via `data-*` selectors in `styles.css`; no raw
  * units live in source (ADR-0003). Glass lives on the card only — never the
- * scrim or the tonal action pills.
+ * scrim or the tonal action pills — and the card renders through Modal's
+ * `GlassPrimitive` (glass is obligatory, ADR-0012/D3); Alert forwards
+ * `material` / `perf` to it and never mounts the engine itself.
  *
  * @example
  * ```tsx
@@ -34,11 +38,12 @@
  * />
  * ```
  */
-import { GlassPrimitive } from "@liquidify/glass"
-import { type ReactElement, type ReactNode, useCallback, useId, useState } from "react"
+import { type ReactElement, type ReactNode, useCallback, useState } from "react"
 import type { PresentationalProps } from "../../liquid-component-props"
+import { Modal } from "../../shared/modal"
 import { Overlay } from "../../shared/overlay"
 import "../../styles.css"
+import { Button } from "../button/button"
 import { Text } from "../text/text"
 
 export type { PresentationalProps } from "../../liquid-component-props"
@@ -60,10 +65,10 @@ export interface AlertAction {
 
 /** Props for {@link Alert}. */
 export interface AlertProps extends PresentationalProps {
-  /** The dialog title — required, bold, the `aria-labelledby` target. */
+  /** The dialog title — required, bold; Modal wires it as the `aria-labelledby` target. */
   readonly title: string
 
-  /** Optional secondary message — the `aria-describedby` target. */
+  /** Optional secondary message; Modal wires it as the `aria-describedby` target. */
   readonly message?: string
 
   /** The action buttons. Exactly two short actions lay out side by side; otherwise stacked. */
@@ -104,8 +109,6 @@ export const Alert = ({
   const isControlled = open !== undefined
   const [internalOpen, setInternalOpen] = useState(defaultOpen)
   const resolvedOpen = isControlled ? open : internalOpen
-  const titleId = useId()
-  const messageId = useId()
 
   const setOpen = useCallback(
     (next: boolean): void => {
@@ -119,54 +122,58 @@ export const Alert = ({
   const layout = actions.length === 2 ? "row" : "stack"
 
   return (
-    <Overlay
-      open={resolvedOpen}
-      onOpenChange={setOpen}
-      dismissible={dismissible}
-      aria-labelledby={titleId}
-      aria-describedby={message !== undefined ? messageId : undefined}
-    >
-      <GlassPrimitive material={material} perf={perf} className={["lq-alert", className].filter(Boolean).join(" ")}>
-        <div className="lq-alert-header">
-          <div id={titleId} className="lq-alert-title">
-            <Text variant="headline" weight="semibold" color="primary">
+    <Overlay open={resolvedOpen} onOpenChange={setOpen} dismissible={dismissible}>
+      <Modal
+        size="small"
+        material={material ?? "frosted"}
+        perf={perf}
+        className={["lq-alert", className].filter(Boolean).join(" ")}
+      >
+        <Modal.Header className="lq-alert-header">
+          {message !== undefined ? (
+            <Text variant="title3" weight="bold" color="primary">
               {title}
             </Text>
-          </div>
-          {message !== undefined ? (
-            <div id={messageId} className="lq-alert-message">
-              <Text variant="footnote" color="secondary">
-                {message}
-              </Text>
-            </div>
-          ) : null}
-        </div>
+          ) : (
+            // Title-only alert: the title carries the message role, so it takes
+            // the body style (body size, default weight, secondary colour).
+            <Text variant="body" color="secondary">
+              {title}
+            </Text>
+          )}
+        </Modal.Header>
+
+        {message !== undefined ? (
+          <Modal.Body className="lq-alert-message">
+            <Text variant="body" color="secondary">
+              {message}
+            </Text>
+          </Modal.Body>
+        ) : null}
 
         {children !== undefined ? <div className="lq-alert-accessory">{children}</div> : null}
 
-        <div className="lq-alert-actions" data-layout={layout}>
+        <Modal.Footer className="lq-alert-actions" data-layout={layout}>
           {actions.map((action) => {
             const role = action.role ?? "default"
             return (
-              <button
+              <Button
                 key={`${role}:${action.label}`}
-                type="button"
+                variant="plain"
+                role={role === "default" ? undefined : role}
                 className="lq-alert-action"
-                data-role={role}
                 disabled={action.disabled}
                 onClick={() => {
                   action.onPress?.()
                   setOpen(false)
                 }}
               >
-                <Text variant="body" color="inherit" weight={role === "cancel" ? "semibold" : "regular"}>
-                  {action.label}
-                </Text>
-              </button>
+                {action.label}
+              </Button>
             )
           })}
-        </div>
-      </GlassPrimitive>
+        </Modal.Footer>
+      </Modal>
     </Overlay>
   )
 }
