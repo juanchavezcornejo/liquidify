@@ -39,6 +39,7 @@
  */
 import { type GlassMaterial, type GlassPerf, GlassPrimitive, useThemeContext } from "@liquidify/glass"
 import {
+  type AnimationEvent,
   type AriaAttributes,
   type AriaRole,
   createContext,
@@ -59,7 +60,7 @@ import { Slot } from "../slot"
 import "../styles.css"
 
 /** Which side of the trigger the panel sits on (and the caret points from). */
-export type PopupPlacement = "top" | "bottom"
+export type PopupPlacement = "top" | "bottom" | "left" | "right"
 
 /** The `aria-haspopup` vocabulary a Popup trigger may advertise. */
 export type PopupHasPopup = NonNullable<AriaAttributes["aria-haspopup"]>
@@ -92,11 +93,25 @@ const usePopupContext = (part: string): PopupContextValue => {
   return ctx
 }
 
-/** The trigger anchor point for a placement: horizontal centre, top/bottom edge. */
-const anchorFor = (r: DOMRect, placement: PopupPlacement): Anchor => ({
-  x: r.left + r.width / 2,
-  y: placement === "top" ? r.top : r.bottom,
-})
+/**
+ * The trigger anchor point for a placement — the trigger edge the panel's
+ * matching edge seats on. Vertical placements (`top`/`bottom`) anchor the
+ * horizontal centre of the trigger's top/bottom edge; horizontal placements
+ * (`left`/`right`) anchor the vertical centre of the trigger's left/right edge.
+ * The CSS (`data-placement`) then translates the panel off that point.
+ */
+const anchorFor = (r: DOMRect, placement: PopupPlacement): Anchor => {
+  switch (placement) {
+    case "top":
+      return { x: r.left + r.width / 2, y: r.top }
+    case "bottom":
+      return { x: r.left + r.width / 2, y: r.bottom }
+    case "left":
+      return { x: r.left, y: r.top + r.height / 2 }
+    case "right":
+      return { x: r.right, y: r.top + r.height / 2 }
+  }
+}
 
 /** Props for the {@link Popup} root. */
 export interface PopupProps {
@@ -287,6 +302,39 @@ const PopupContent = ({
 }: PopupContentProps): ReactElement | null => {
   const { isOpen, contentId, panelRef, placement, anchor, themeScheme } = usePopupContext("Content")
 
+  // Keep the panel mounted through the close animation so the bloom can shrink
+  // back INTO its placement edge. When `isOpen` flips false we flag `exiting`,
+  // render `data-state="closed"` (the bloom-out keyframes), and drop the flag on
+  // the panel's animationend — then the node unmounts. Under reduced-motion (or
+  // SSR/jsdom, no `matchMedia`) there is no exit animation, so we never set the
+  // flag and the node unmounts at once.
+  //
+  // The open→close transition is derived DURING render (the React "adjusting
+  // state on prop change" pattern), NOT in a post-commit effect. A post-commit
+  // effect would let the closing render commit `null` first (panel unmounts),
+  // then remount it to play the exit — a painted flicker, and the remounted node
+  // loses its stamped `--lq-popup-anchor-*`, so it blooms out from the CSS
+  // default (screen centre) instead of its anchor. Setting state during render
+  // makes React re-render before commit, so the panel node stays mounted and
+  // anchored straight through the close.
+  const [exiting, setExiting] = useState(false)
+  const [prevOpen, setPrevOpen] = useState(isOpen)
+  if (isOpen !== prevOpen) {
+    setPrevOpen(isOpen)
+    const canAnimate =
+      typeof window !== "undefined" &&
+      typeof window.matchMedia === "function" &&
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    setExiting(!isOpen && canAnimate)
+  }
+
+  // The exit animation finished — unmount. Guard on the panel itself (child
+  // animations bubble here too) and on the closed state (the enter animation's
+  // animationend fires while still open).
+  const onAnimationEnd = (e: AnimationEvent<HTMLElement>): void => {
+    if (e.target === panelRef.current && !isOpen) setExiting(false)
+  }
+
   // Stamp the runtime anchor coordinate + the enclosing color-scheme via the
   // DOM API (not a JSX style prop) so the ADR-0003 carve-out holds. `isOpen` is
   // a dependency because the panel node REMOUNTS on every reopen (return null
@@ -304,20 +352,21 @@ const PopupContent = ({
     else el.style.removeProperty("color-scheme")
   }, [panelRef, anchor, themeScheme, isOpen])
 
-  if (!isOpen) return null
+  if (!isOpen && !exiting) return null
 
   const panel = (
     <GlassPrimitive
       ref={panelRef}
       id={contentId}
       role={role}
-      data-state="open"
+      data-state={isOpen ? "open" : "closed"}
       data-placement={placement}
       material={material}
       perf={perf}
       aria-label={ariaLabel}
       aria-labelledby={ariaLabelledby}
       className={["lq-popup-content", className].filter(Boolean).join(" ")}
+      onAnimationEnd={onAnimationEnd}
     >
       {caret ? <span className="lq-popup-caret" aria-hidden="true" /> : null}
       <div className="lq-popup-content-inner">{children}</div>

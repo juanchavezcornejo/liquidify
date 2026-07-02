@@ -3,7 +3,7 @@
  *
  * ActionSheet is the anchored action menu — the web analogue of SwiftUI
  * `.confirmationDialog(_:isPresented:titleVisibility:)`. It composes the `Popup`
- * primitive (anchor + caret + dismissal, no scrim) and owns an optional header
+ * primitive (anchor + dismissal, no scrim, no caret) and owns an optional header
  * (shown only when `titleVisibility="visible"`) and a vertical list of
  * role-coded action rows that run `onPress` then close.
  *
@@ -47,11 +47,18 @@ describe("ActionSheet — trigger + open/close", () => {
     expect(screen.getByRole("menuitem", { name: "Take Photo" })).toBeInTheDocument()
   })
 
-  it("renders the panel as a glass Popup surface with a caret", () => {
+  it("renders the panel as a glass Popup surface with no caret", () => {
     render(<ActionSheet trigger={trigger} actions={[{ label: "Take Photo" }]} defaultOpen />)
     const panel = document.querySelector(".lq-action-sheet") as HTMLElement
     expect(panel).toHaveClass("lq-glass")
-    expect(document.querySelector(".lq-popup-caret")).toBeInTheDocument()
+    // The sheet reuses the Modal/Alert card look — anchored, but no caret nub.
+    expect(document.querySelector(".lq-popup-caret")).not.toBeInTheDocument()
+  })
+
+  it("defaults the panel glass material to frosted (matching Alert)", () => {
+    render(<ActionSheet trigger={trigger} actions={[{ label: "Take Photo" }]} defaultOpen />)
+    const panel = document.querySelector(".lq-action-sheet") as HTMLElement
+    expect(panel).toHaveAttribute("data-glass-material", "frosted")
   })
 })
 

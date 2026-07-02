@@ -4490,24 +4490,61 @@
   border-radius: var(--lq-radius-14);
   padding: var(--lq-space-8);
   box-shadow: var(--lq-shadow-presentational);
-  /* Bloom in: scale + fade from the anchor edge. The `scale` property is
-     independent of `transform` (which carries the per-placement positioning),
-     so the two compose without clobbering each other. */
-  animation: lq-popup-bloom var(--lq-duration-standard) var(--lq-easing-spring-soft);
+}
+
+/* Bloom in/out: scale + fade from/to the anchor edge. The `scale` property is
+   independent of `transform` (which carries the per-placement positioning), so
+   the two compose without clobbering each other; `transform-origin` (set per
+   data-placement) makes the scale grow FROM and collapse TO the trigger-facing
+   edge. Open plays on mount; close plays while the panel is held mounted
+   (data-state="closed") until its animationend unmounts it. */
+.lq-popup-content[data-state="open"] {
+  animation: lq-popup-bloom-in var(--lq-duration-standard) var(--lq-easing-spring-soft);
+}
+
+.lq-popup-content[data-state="closed"] {
+  animation: lq-popup-bloom-out var(--lq-duration-quick) var(--lq-easing-accelerate) forwards;
 }
 
 .lq-popup-content[data-placement="bottom"] {
   /* Panel below the trigger: its top-centre seats on the anchor (trigger
-     bottom-centre), nudged down by one gap. */
+     bottom-centre), nudged down by one gap. The bloom springs from the trigger:
+     origin one gap ABOVE the panel's top edge (= the trigger), horizontally
+     centred. */
   transform: translate(-50%, var(--lq-space-8));
-  transform-origin: top center;
+  transform-origin: center calc(-1 * var(--lq-space-8));
+  /* Expand vertically only (Y collapsed), from the trigger edge downward. */
+  --lq-popup-bloom-scale: 1 0.9;
 }
 
 .lq-popup-content[data-placement="top"] {
   /* Panel above the trigger: its bottom-centre seats on the anchor (trigger
-     top-centre), lifted fully above and nudged up by one gap. */
+     top-centre), lifted fully above and nudged up by one gap. Origin one gap
+     BELOW the panel's bottom edge (= the trigger), horizontally centred. */
   transform: translate(-50%, calc(-100% - var(--lq-space-8)));
-  transform-origin: bottom center;
+  transform-origin: center calc(100% + var(--lq-space-8));
+  /* Expand vertically only (Y collapsed), from the trigger edge upward. */
+  --lq-popup-bloom-scale: 1 0.9;
+}
+
+.lq-popup-content[data-placement="right"] {
+  /* Panel to the right: its left-centre seats on the anchor (trigger
+     right-centre), nudged right by one gap. Origin one gap LEFT of the panel's
+     left edge (= the trigger), vertically centred. */
+  transform: translate(var(--lq-space-8), -50%);
+  transform-origin: calc(-1 * var(--lq-space-8)) center;
+  /* Expand horizontally only (X collapsed), from the trigger edge rightward. */
+  --lq-popup-bloom-scale: 0.9 1;
+}
+
+.lq-popup-content[data-placement="left"] {
+  /* Panel to the left: its right-centre seats on the anchor (trigger
+     left-centre), pulled fully left and nudged left by one gap. Origin one gap
+     RIGHT of the panel's right edge (= the trigger), vertically centred. */
+  transform: translate(calc(-100% - var(--lq-space-8)), -50%);
+  transform-origin: calc(100% + var(--lq-space-8)) center;
+  /* Expand horizontally only (X collapsed), from the trigger edge leftward. */
+  --lq-popup-bloom-scale: 0.9 1;
 }
 
 .lq-popup-content-inner {
@@ -4539,15 +4576,46 @@
   bottom: calc(var(--lq-space-8) * -1);
 }
 
-@keyframes lq-popup-bloom {
+/* Horizontal placements: caret rides the panel's near vertical edge, centred. */
+.lq-popup-content[data-placement="right"] .lq-popup-caret,
+.lq-popup-content[data-placement="left"] .lq-popup-caret {
+  top: 50%;
+  left: auto;
+}
+
+.lq-popup-content[data-placement="right"] .lq-popup-caret {
+  /* Trigger is to the left → caret on the panel's left edge. */
+  left: calc(var(--lq-space-8) * -1);
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.lq-popup-content[data-placement="left"] .lq-popup-caret {
+  /* Trigger is to the right → caret on the panel's right edge. */
+  right: calc(var(--lq-space-8) * -1);
+  transform: translateY(-50%) rotate(45deg);
+}
+
+/* Single-axis expansion. `--lq-popup-bloom-scale` (set per data-placement) keeps
+   the cross axis at 1 and only collapses the placement axis — so the panel
+   unfurls straight along the trigger direction (top↕bottom, left↔right) instead
+   of ballooning diagonally from the corner. */
+@keyframes lq-popup-bloom-in {
   from {
     opacity: 0;
-    scale: 0.9;
+    scale: var(--lq-popup-bloom-scale, 1 0.9);
+  }
+}
+
+@keyframes lq-popup-bloom-out {
+  to {
+    opacity: 0;
+    scale: var(--lq-popup-bloom-scale, 1 0.9);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .lq-popup-content {
+  .lq-popup-content[data-state="open"],
+  .lq-popup-content[data-state="closed"] {
     animation: none;
   }
 }
@@ -4657,9 +4725,12 @@
 /* ======================================================================== */
 /* ActionSheet (LQ-729) — anchored action menu.                              */
 /*                                                                           */
-/* The content of a Popup glass panel (.lq-popup-content carries the         */
-/* geometry/anchor/caret): an optional header + a vertical list of tonal     */
-/* action rows. No scrim — Popup dismisses on outside tap / Escape / action. */
+/* The content of a Popup glass panel (.lq-popup-content carries the anchor/ */
+/* geometry): an optional header + a vertical list of tonal action rows. No  */
+/* scrim, no caret — Popup dismisses on outside tap / Escape / action. The   */
+/* panel deliberately reuses the Modal/Alert look — frosted glass default    */
+/* (set in action-sheet.tsx), space-20 card inset, and tonal pill rows — so  */
+/* an anchored ActionSheet and a centered Alert read as one family.          */
 /* Tokens-only (ADR-0003/0025).                                              */
 /* ======================================================================== */
 
@@ -4667,36 +4738,65 @@
   /* Content floor so short labels still read as a menu (composed from a space
      token — no raw width unit). */
   --lq-action-sheet-min-width: calc(var(--lq-space-64) * 3.5);
+  /* The same tonal grey the Alert action pills carry (solid, darker in light /
+     clearer in dark) so the two surfaces' controls match. Mirrors
+     `--lq-alert-control-fill`. */
+  --lq-action-sheet-control-fill: light-dark(
+    var(--lq-color-system-gray-2-default-light),
+    var(--lq-color-system-gray-3-default-dark)
+  );
 
   min-inline-size: var(--lq-action-sheet-min-width);
+  /* Override the base Popup panel geometry with the Modal card values: the
+     space-20 inset + radius-22 corner (`.lq-action-sheet` follows
+     `.lq-popup-content` in source, so equal-specificity wins). */
+  padding: var(--lq-space-20);
+  border-radius: var(--lq-radius-22);
+}
+
+/* Header ↔ actions separation follows Modal's space-16 card gap (the base
+   `.lq-popup-content-inner` gap is space-2 for a bare menu). */
+.lq-action-sheet .lq-popup-content-inner {
+  gap: var(--lq-space-16);
 }
 
 .lq-action-sheet-header {
   display: flex;
   flex-direction: column;
-  gap: var(--lq-space-2);
-  padding: var(--lq-space-8);
-  text-align: center;
+  gap: var(--lq-space-4);
+  padding-inline: var(--lq-space-12);
 }
 
 .lq-action-sheet-actions {
   display: flex;
   flex-direction: column;
-  gap: var(--lq-space-2);
+  /* Alert stacked-actions gap. */
+  gap: var(--lq-space-8);
 }
 
+/* Rows read as the Alert tonal pills: solid grey fill, full-pill corner,
+   Button-like padding, and the same hover scale-up — just full-width and
+   carrying menu semantics (role=menuitem) instead of <Button>. */
 .lq-action-sheet-action {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: var(--lq-space-12);
+  padding-block: var(--lq-space-12);
+  padding-inline: var(--lq-space-20);
   border: none;
-  border-radius: var(--lq-radius-10);
-  background-color: var(--lq-color-action-secondary);
+  border-radius: var(--lq-radius-pill);
+  background-color: var(--lq-action-sheet-control-fill);
   /* default + cancel labels are the primary ink (cancel is bold on the Text);
      the inner Text inherits this colour (color="inherit"). */
   color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
   cursor: pointer;
+  transition:
+    background-color var(--lq-motion-press-duration) var(--lq-easing-standard),
+    transform var(--lq-duration-fast) var(--lq-easing-standard);
+}
+
+.lq-action-sheet-action:hover:not([data-disabled]) {
+  transform: scale(var(--lq-motion-hover-scale));
 }
 
 .lq-action-sheet-action[data-role="destructive"] {

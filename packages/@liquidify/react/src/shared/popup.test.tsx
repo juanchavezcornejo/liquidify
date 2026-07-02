@@ -32,7 +32,7 @@ const Basic = (props: {
   open?: boolean
   defaultOpen?: boolean
   onOpenChange?: (o: boolean) => void
-  placement?: "top" | "bottom"
+  placement?: "top" | "bottom" | "left" | "right"
   caret?: boolean
 }): ReactElement => (
   <Popup
@@ -176,10 +176,10 @@ describe("Popup.Content", () => {
     expect(document.body.querySelector(".lq-popup-content")).toHaveAttribute("data-placement", "bottom")
   })
 
-  it("honours an explicit placement", () => {
-    render(<Basic placement="top" />)
+  it.each(["top", "bottom", "left", "right"] as const)("honours the %s placement", (placement) => {
+    render(<Basic placement={placement} />)
     openTrigger()
-    expect(document.body.querySelector(".lq-popup-content")).toHaveAttribute("data-placement", "top")
+    expect(document.body.querySelector(".lq-popup-content")).toHaveAttribute("data-placement", placement)
   })
 
   it("renders a caret only when requested", () => {
@@ -220,6 +220,46 @@ describe("Popup.Content", () => {
       ),
     ).toThrow(/Popup\.Content/)
     spy.mockRestore()
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 2b. Close animation (exit)
+// ---------------------------------------------------------------------------
+describe("Popup — close animation", () => {
+  const realMatchMedia = window.matchMedia
+
+  afterEach(() => {
+    window.matchMedia = realMatchMedia
+  })
+
+  const stubMotion = (reduced: boolean): void => {
+    window.matchMedia = vi.fn().mockReturnValue({ matches: reduced }) as unknown as typeof window.matchMedia
+  }
+
+  it("holds the panel mounted as data-state='closed' through the exit, then unmounts on animationend", () => {
+    stubMotion(false) // motion allowed → exit animation plays
+    const { rerender } = render(<Basic open />)
+    expect(document.body.querySelector(".lq-popup-content")).toHaveAttribute("data-state", "open")
+
+    // Closing keeps the SAME node mounted (no unmount/remount flicker), flipped
+    // to data-state="closed" so the bloom-out plays.
+    rerender(<Basic open={false} />)
+    const closing = document.body.querySelector(".lq-popup-content") as HTMLElement
+    expect(closing).toBeInTheDocument()
+    expect(closing).toHaveAttribute("data-state", "closed")
+
+    // The panel's own animationend unmounts it.
+    fireEvent.animationEnd(closing)
+    expect(document.body.querySelector(".lq-popup-content")).not.toBeInTheDocument()
+  })
+
+  it("unmounts at once on close under reduced motion (no exit animation)", () => {
+    stubMotion(true)
+    const { rerender } = render(<Basic open />)
+    expect(document.body.querySelector(".lq-popup-content")).toBeInTheDocument()
+    rerender(<Basic open={false} />)
+    expect(document.body.querySelector(".lq-popup-content")).not.toBeInTheDocument()
   })
 })
 

@@ -6,12 +6,17 @@
  *
  * The web analogue of SwiftUI
  * `.confirmationDialog(_:isPresented:titleVisibility:)`: a short list of actions
- * in a floating glass panel anchored to its trigger with a caret, the iPad
+ * in a floating glass panel anchored to its trigger, the iPad
  * `.confirmationDialog` form. It composes the shared {@link Popup} primitive
- * (portal, anchoring, caret, dismissal, ARIA) and owns an optional header (shown
+ * (portal, anchoring, dismissal, ARIA) and owns an optional header (shown
  * only when `titleVisibility="visible"`) and the role-coded action rows. Unlike
  * {@link Alert} there is **no full-screen overlay** — the page stays visible and
  * the sheet dismisses on an outside tap, `Escape`, or any action.
+ *
+ * The panel reuses {@link Alert}'s / {@link Modal}'s look and feel — the same
+ * frosted glass default, card padding, and tonal action pills — so an anchored
+ * ActionSheet and a centered Alert read as one family; only the anchoring (no
+ * scrim, no caret) differs.
  *
  * @remarks
  * Spec: LQ-729. The panel's surface is the Liquid Glass material rendered by
@@ -186,8 +191,7 @@ export const ActionSheet = ({
       <Popup.Trigger asChild>{trigger}</Popup.Trigger>
       <Popup.Content
         role="menu"
-        caret
-        material={material}
+        material={material ?? "frosted"}
         perf={perf}
         className={["lq-action-sheet", className].filter(Boolean).join(" ")}
         aria-label={title ?? "Actions"}
@@ -195,13 +199,22 @@ export const ActionSheet = ({
         {showHeader ? (
           <div className="lq-action-sheet-header">
             {title !== undefined ? (
-              <Text variant="footnote" weight="semibold" color="secondary">
-                {title}
-              </Text>
+              // Mirror Alert's header type: a title carrying a message reads as
+              // the bold dialog title (title3/bold); a title-only header takes
+              // the softer body/secondary role.
+              message !== undefined ? (
+                <Text variant="title3" weight="bold" color="primary">
+                  {title}
+                </Text>
+              ) : (
+                <Text variant="body" color="secondary">
+                  {title}
+                </Text>
+              )
             ) : null}
             {message !== undefined ? (
               <div className="lq-action-sheet-message">
-                <Text variant="caption" color="tertiary">
+                <Text variant="body" color="secondary">
                   {message}
                 </Text>
               </div>
@@ -230,7 +243,7 @@ export const ActionSheet = ({
                 }}
                 onKeyDown={onMenuKeyDown}
               >
-                <Text variant="body" color="inherit" weight={role === "cancel" ? "semibold" : "regular"}>
+                <Text variant="body" color="inherit" weight="regular">
                   {action.label}
                 </Text>
               </button>

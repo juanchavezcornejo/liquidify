@@ -7,16 +7,21 @@ web analogue of SwiftUI `.confirmationDialog(_:isPresented:titleVisibility:)`.
 ## Purpose
 
 A short list of actions presented in a floating glass panel anchored to the
-trigger that opened it, with a caret pointing back at that trigger — the iPad
-`.confirmationDialog` form. Unlike `Alert` it has **no full-screen overlay**: the
-page stays visible and the sheet dismisses on an outside tap, `Escape`, or any
-action. It is the presentational counterpart to the shared `Popup` primitive it
-composes — Popup owns the portal, anchoring, caret, dismissal, and ARIA linkage;
-ActionSheet owns the optional header and the role-coded action rows.
+trigger that opened it — the iPad `.confirmationDialog` form. Unlike `Alert` it
+has **no full-screen overlay**: the page stays visible and the sheet dismisses on
+an outside tap, `Escape`, or any action. It is the presentational counterpart to
+the shared `Popup` primitive it composes — Popup owns the portal, anchoring,
+dismissal, and ARIA linkage; ActionSheet owns the optional header and the
+role-coded action rows.
+
+The panel deliberately reuses the `Modal`/`Alert` look and feel — the same
+frosted glass default, card inset, and tonal action pills — so an anchored
+ActionSheet and a centered Alert read as one family; only the anchoring (no
+scrim, no caret) differs.
 
 ActionSheet is a **presentational surface** (`ActionSheetProps extends
 PresentationalProps`, ADR-0023): the consumer may choose the panel's glass
-`material`.
+`material` (default `frosted`, matching Alert).
 
 ## Anatomy
 
@@ -24,17 +29,20 @@ Composes `<Popup>` (the shared anchored-popover primitive, LQ-726):
 
 - `<Popup.Trigger asChild>` wraps the consumer's `trigger` element (e.g. a
   `<Button>`), wiring `aria-haspopup="menu"` / `aria-expanded` / `aria-controls`.
-- `<Popup.Content role="menu" caret>` is the portalled glass panel
-  (`.lq-action-sheet`) with a caret nub pointing at the trigger. Inside it,
-  top to bottom:
-  - `.lq-action-sheet-header` — shown only when `titleVisibility="visible"`; an
-    optional `title` (`Text`, footnote, secondary) over an optional `message`
-    (`Text`, caption, tertiary).
+- `<Popup.Content role="menu">` is the portalled glass panel
+  (`.lq-action-sheet`), no caret. It carries the Modal card look (space-20 inset,
+  radius-22, frosted default). Inside it, top to bottom:
+  - `.lq-action-sheet-header` — shown only when `titleVisibility="visible"`;
+    left-aligned like the Alert header. When a `message` is present the `title`
+    is the bold dialog title (`Text` title3/bold/primary) over the `message`
+    (`Text` body/secondary); a title-only header takes the softer body/secondary
+    role.
   - `.lq-action-sheet-actions` — the vertical list of `.lq-action-sheet-action`
-    buttons (`role="menuitem"`), each carrying `data-role`.
+    tonal pills (`role="menuitem"`), each carrying `data-role`.
 
-Glass lives on the panel only (Popup's rule); the action rows are tonal. There
-is no scrim — dismissal is outside-tap / `Escape` / action (Popup's machinery).
+Glass lives on the panel only (Popup's rule); the action rows are tonal pills
+matching Alert's action buttons. There is no scrim and no caret — dismissal is
+outside-tap / `Escape` / action (Popup's machinery).
 
 ## Variants
 
@@ -53,18 +61,18 @@ inherited glass `material`.
 | `titleKey` | `title?: string` | shown only when `titleVisibility="visible"` |
 | `titleVisibility: Visibility` | `titleVisibility?: "automatic" \| "visible" \| "hidden"` | `visible` shows the header; `automatic`/`hidden` omit it |
 | `message: () -> Text` | `message?: string` | secondary header line (with `title`) |
-| `actions: () -> View` (Buttons) | `actions: ActionSheetAction[]` | `{ label, role?, onPress? }`; activation runs `onPress` then closes |
+| `actions: () -> View` (Buttons) | `actions: ActionSheetAction[]` | `{ label, role?, onPress?, disabled? }`; activation runs `onPress` then closes (mirrors `AlertAction`) |
 | `Button(role: .destructive)` | `role: "destructive"` | red label (`--lq-color-action-destructive`) |
-| `Button(role: .cancel)` | `role: "cancel"` | bold label |
-| (popover anchor side) | `placement?: "top" \| "bottom"` | forwarded to `Popup`; caret points at the trigger |
-| (presentation chrome) | `material?` / `perf?` | `PresentationalProps` — the panel's glass surface |
+| `Button(role: .cancel)` | `role: "cancel"` | the dismiss action |
+| (popover anchor side) | `placement?: "top" \| "bottom" \| "left" \| "right"` | forwarded to `Popup`; the panel sits on that trigger edge (no caret) |
+| (presentation chrome) | `material?` / `perf?` | `PresentationalProps` — the panel's glass surface (default `frosted`) |
 
 ## States
 
 | State          | Behaviour                                                       |
 |----------------|----------------------------------------------------------------|
 | `closed`       | Only the trigger is rendered; `Popup.Content` returns `null`. Trigger `aria-expanded="false"`. |
-| `open`         | The anchored glass panel + caret are portalled above the trigger; `aria-expanded="true"`, `aria-controls` links the panel. |
+| `open`         | The anchored glass panel is portalled beside the trigger (on the `placement` edge, no caret); `aria-expanded="true"`, `aria-controls` links the panel. |
 | `action-press` | An action is activated → its `onPress` runs, then the sheet closes (`onOpenChange(false)`). |
 | `action-disabled` | An action with `disabled: true` is `aria-disabled` + `data-disabled` — dimmed (`--lq-opacity-muted`), skipped by roving focus, and not activatable (click is guarded), but stays in the menu so a screen reader can discover it. |
 | `dismissed`    | An outside tap or `Escape` closes (Popup), firing `onOpenChange(false)`; focus returns to the trigger on Escape. |
@@ -93,8 +101,11 @@ clamps up to `--lq-hit-target-touch` (44pt).
   closes.
 - **Keyboard** (via Popup): `Escape` dismisses and returns focus to the trigger.
 - **Pointer:** a tap outside the panel dismisses; a tap inside does not.
-- **Motion:** the panel blooms from the anchor edge (Popup's `lq-popup-bloom`
-  scale + fade). `prefers-reduced-motion: reduce` collapses it to an instant show.
+- **Motion:** the panel blooms out of the trigger — a single-axis scale + fade
+  along the `placement` direction (Popup's `lq-popup-bloom-in`), and retracts the
+  same way on close (`lq-popup-bloom-out`, the panel held mounted through the exit
+  animation). `prefers-reduced-motion: reduce` collapses both to an instant
+  show/hide.
 
 ## Accessibility
 
@@ -119,17 +130,22 @@ or colour literals (ADR-0003/0025); resolution is via `data-*` attribute
 selectors, not inline `style`.
 
 - **Panel:** glass surface via Popup's `GlassPrimitive` (engine-owned
-  `--lq-glass-*`); `--lq-action-sheet-min-width` (content floor), `--lq-space-8`
-  (panel inset, Popup), `--lq-space-2` (row gap).
-- **Header:** `title` → `Text variant="footnote"` `weight="semibold"`
-  `color="secondary"` (`--lq-color-label-secondary-*`); `message` → `Text
-  variant="caption"` `color="tertiary"` (`--lq-color-label-tertiary-*`).
-- **Action row:** `--lq-color-action-secondary` fill, `--lq-radius-10` corners,
-  `--lq-space-12` inset. Label `Text variant="body"` `color="inherit"`; per
-  `data-role`: `default` → `--lq-color-label-primary-*`, `cancel` → same with
-  `--lq-font-weight-semibold`, `destructive` → `--lq-color-action-destructive`.
-- **Caret + anchoring + motion:** Popup's tokens (`--lq-popup-*`,
-  `--lq-duration-*`, `--lq-easing-*`).
+  `--lq-glass-*`); `--lq-action-sheet-min-width` (content floor), `--lq-space-20`
+  (Modal card inset, overriding Popup's base), `--lq-radius-22` (Modal card
+  corner), `--lq-space-16` (header↔actions gap, Modal card gap).
+- **Header:** left-aligned. With a `message`, `title` → `Text variant="title3"`
+  `weight="bold"` `color="primary"` over `message` → `Text variant="body"`
+  `color="secondary"`; a title-only header → `Text variant="body"`
+  `color="secondary"` — mirroring the Alert header type.
+- **Action row (tonal pill):** `--lq-action-sheet-control-fill` (the same tonal
+  grey as Alert's action pills), `--lq-radius-pill` corner, `--lq-space-12` block
+  / `--lq-space-20` inline padding, `--lq-space-8` row gap, hover
+  `--lq-motion-hover-scale`. Label `Text variant="body"` `weight="regular"`
+  `color="inherit"`; per `data-role`: `default`/`cancel` →
+  `--lq-color-label-primary-*`, `destructive` → `--lq-color-action-destructive`.
+- **Anchoring + motion:** Popup's tokens (`--lq-popup-*`, `--lq-duration-*`,
+  `--lq-easing-*`); per-placement `--lq-popup-bloom-scale` drives the single-axis
+  bloom.
 - **`-ic` increased contrast** (ADR-0019) is colour-only and handled by the token
   cascade — every colour token has an `-ic` sibling and the component does nothing.
 
