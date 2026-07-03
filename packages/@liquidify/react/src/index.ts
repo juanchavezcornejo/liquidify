@@ -41,6 +41,13 @@ export type { AlertAction, AlertActionRole, AlertProps } from "./components/aler
 export { Alert } from "./components/alert/alert"
 export type { ButtonProps, ButtonRole, ButtonSize, ButtonVariant } from "./components/button/button"
 export { Button } from "./components/button/button"
+export type {
+  ContextMenuItem,
+  ContextMenuItemRole,
+  ContextMenuPlacement,
+  ContextMenuProps,
+} from "./components/context-menu/context-menu"
+export { ContextMenu } from "./components/context-menu/context-menu"
 export type { PickerItem, PickerPlacement, PickerProps, PickerVariant } from "./components/picker/picker"
 export { Picker } from "./components/picker/picker"
 export type { ProgressIndicatorProps, ProgressIndicatorSize } from "./components/progress-indicator/progress-indicator"

@@ -5031,3 +5031,96 @@
     min-block-size: var(--lq-hit-target-touch);
   }
 }
+
+/* ======================================================================== */
+/* ContextMenu (LQ-721) — anchored, scrim-backed action menu.                */
+/*                                                                           */
+/* Three classes atop the composed Popup panel:                             */
+/*   .lq-context-menu-source — the invisible wrapper around `children`      */
+/*                              (Popup.Trigger's asChild target); lifts +    */
+/*                              scales while data-state="armed"|"open".      */
+/*   .lq-context-menu-scrim  — a full-screen dim, portalled alongside the    */
+/*                              panel; reuses Overlay's scrim tokens/formula */
+/*                              verbatim (own portal, so re-declared here    */
+/*                              rather than inherited from .lq-overlay).     */
+/*   .lq-context-menu-panel  — content sizing on top of .lq-popup-content.   */
+/* --lq-context-menu-lift-scale / -press-duration are scoped to .lq-context- */
+/* menu-source itself (ActionSheet's local-token pattern) — only the source  */
+/* reads them. Tokens-only (ADR-0003/0025).                                  */
+/* ======================================================================== */
+
+.lq-context-menu-source {
+  --lq-context-menu-lift-scale: 1.05;
+  --lq-context-menu-press-duration: 500ms;
+  display: inline-block;
+  transition: scale var(--lq-context-menu-press-duration) var(--lq-easing-standard);
+}
+
+.lq-context-menu-source[data-state="armed"],
+.lq-context-menu-source[data-state="open"] {
+  position: relative;
+  /* Above both the scrim and the anchored panel (--lq-z-overlay), regardless
+     of portal/DOM order (the source itself is never portalled). */
+  z-index: var(--lq-z-modal);
+  scale: var(--lq-context-menu-lift-scale);
+}
+
+.lq-context-menu-scrim {
+  /* Same formula as .lq-overlay's scrim (LQ-721 shared/overlay.tsx) —
+     re-declared here because this scrim is its OWN portal root, with no
+     styled ancestor in common with .lq-overlay's. */
+  --lq-overlay-scrim-opacity: var(--lq-opacity-muted);
+  --lq-overlay-scrim: color-mix(
+    in srgb,
+    light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark))
+      calc(var(--lq-overlay-scrim-opacity) * 100%),
+    transparent
+  );
+
+  position: fixed;
+  inset: 0;
+  z-index: var(--lq-z-overlay);
+  background-color: var(--lq-overlay-scrim);
+}
+
+.lq-context-menu-scrim[data-state="open"] {
+  animation: lq-context-menu-scrim-in var(--lq-duration-quick) var(--lq-easing-decelerate);
+}
+
+.lq-context-menu-scrim[data-state="closed"] {
+  animation: lq-context-menu-scrim-out var(--lq-duration-quick) var(--lq-easing-accelerate) forwards;
+}
+
+@keyframes lq-context-menu-scrim-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes lq-context-menu-scrim-out {
+  to {
+    opacity: 0;
+  }
+}
+
+.lq-context-menu-panel {
+  --lq-context-menu-min-width: calc(var(--lq-space-64) * 2.5);
+  min-inline-size: var(--lq-context-menu-min-width);
+  padding: var(--lq-space-8);
+  border-radius: var(--lq-radius-22);
+}
+
+.lq-context-menu-items {
+  display: flex;
+  flex-direction: column;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Collapse press-arm + scrim fade to an instant show/hide (ADR-0005). */
+  .lq-context-menu-source {
+    transition: none;
+  }
+  .lq-context-menu-scrim[data-state] {
+    animation: none;
+  }
+}
