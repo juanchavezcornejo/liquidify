@@ -50,16 +50,17 @@ test.describe("Sheet", () => {
     await expect(page.locator(".lq-sheet-grabber")).toHaveCount(0)
   })
 
-  test("dragging the handle down past the smallest detent dismisses the sheet", async ({ page }) => {
+  test("dragging the sheet body down past the smallest detent dismisses it", async ({ page }) => {
     await page.setViewportSize({ width: 768, height: 900 })
     await page.goto(STORY)
     await page.getByRole("button", { name: "Medium / Large detents" }).click()
-    await expect(page.getByRole("dialog")).toBeVisible()
-    const handle = page.locator(".lq-sheet-handle")
-    const box = await handle.boundingBox()
-    if (box === null) throw new Error("no handle box")
-    // Drag from the handle down nearly the full viewport → below the smallest detent.
-    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+    const sheet = page.locator(".lq-sheet")
+    await expect(sheet).toBeVisible()
+    const box = await sheet.boundingBox()
+    if (box === null) throw new Error("no sheet box")
+    // Drag from near the top of the body down nearly the full viewport → below
+    // the smallest detent (the whole body is the drag target).
+    await page.mouse.move(box.x + box.width / 2, box.y + 16)
     await page.mouse.down()
     await page.mouse.move(box.x + box.width / 2, 880, { steps: 10 })
     await page.mouse.up()

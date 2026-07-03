@@ -32,11 +32,14 @@ default centering grid). Inside the panel Sheet renders a single
   width; `block-size` is the active detent height (written to the
   `--lq-sheet-height` custom property); top corners round (`data-corner` →
   `--lq-sheet-corner`), bottom corners meet the edge square.
-- `.lq-sheet-handle` — the drag target at the top edge (`aria-hidden="true"`,
-  `touch-action: none`): a pointer drag on it resizes the sheet and, past the
-  smallest detent, dismisses it. It holds the decorative grabber pill
-  (`.lq-sheet-grabber`), rendered only when `dragIndicator="visible"`.
-- `children` — the sheet content, laid out in a column below the handle.
+- The **whole card is the drag target** (`onPointerDown` on the surface,
+  `cursor: grab`, `touch-action: none`): a pointer drag anywhere on the body
+  resizes the sheet and, past the smallest detent, dismisses it.
+- `.lq-sheet-handle` / `.lq-sheet-grabber` — the decorative grabber pill
+  (`aria-hidden`), rendered **only** when `dragIndicator="visible"`; when hidden
+  the handle is not rendered at all (the body is still draggable).
+- `.lq-sheet-content` — wraps `children`, fills the space below the grabber and
+  centers them both axes by default.
 
 Glass lives on the card only — never on the scrim (Overlay's rule).
 
@@ -79,8 +82,8 @@ derived from the resolved `open` value (controlled prop or internal seed).
 exposes no `size` prop; the `size` control axis (`mini · small · regular · large
 · xlarge`, ADR-0018) does not apply to a presentational surface. The sheet's
 height is a *presentation* concern set by `detents` (SwiftUI `.presentationDetents`),
-not the control `size` axis: named detents (`medium` ≈ 50 %, `large` ≈ 92 %,
-`full` = 100 %) or `{ fraction }` map to a viewport-height percentage written to
+not the control `size` axis: named detents (`medium` ≈ 50 %, `large` and `full`
+= 100 %) or `{ fraction }` map to a viewport-height percentage written to
 `--lq-sheet-height`. The card is always full viewport width.
 
 ## Interaction
@@ -92,12 +95,13 @@ not the control `size` axis: named detents (`medium` ≈ 50 %, `large` ≈ 92 %,
   otherwise `defaultOpen` seeds internal state. `onOpenChange` always fires with
   the next boolean.
 - **Detents** set the resting heights. The sheet opens at the **first** detent
-  (SwiftUI-faithful). Dragging the top handle resizes the sheet live (the height
-  tracks the pointer); on release it snaps to the nearest detent, and dragging
-  past halfway below the smallest detent dismisses the sheet.
-- **Drag indicator:** `dragIndicator="hidden"` omits the grabber pill; `"visible"`
-  (default) renders it. The handle (drag target) is always present, so the sheet
-  is draggable regardless.
+  (SwiftUI-faithful). Dragging **anywhere on the sheet body** resizes it live (the
+  height tracks the pointer); on release it snaps to the nearest detent, and
+  dragging past halfway below the smallest detent dismisses the sheet. On a
+  drag-dismiss the release height is frozen so the exit slide continues from
+  there rather than snapping back to full.
+- **Drag indicator:** `dragIndicator="hidden"` drops the grabber pill entirely;
+  `"visible"` (default) renders it. Either way the whole body is draggable.
 - **Keyboard** (via Overlay): `Escape` dismisses (when `dismissible`); `Tab` /
   `Shift+Tab` are trapped within the card; focus returns to the invoking element
   on close.
@@ -140,11 +144,14 @@ selectors and imperative custom properties, never inline `style`.
 - **Corner radius:** top corners `var(--lq-sheet-corner, var(--lq-radius-22))`;
   `data-corner` selects the token (`10 → --lq-radius-10`, `14 → --lq-radius-14`,
   `22 → --lq-radius-22`). Bottom corners meet the viewport edge square.
-- **Drag handle:** a full-width top strip (`min-block-size: --lq-space-20`,
-  `touch-action: none`) centering the grabber pill (`--lq-space-40` ×
-  `--lq-space-4`, `--lq-radius-pill`, colour
-  `light-dark(--lq-color-label-tertiary-light, …-dark)` so it reads as a subtle
-  handle in both schemes).
+- **Drag:** the card carries `cursor: grab` + `touch-action: none` (the whole
+  body is the drag target). The grabber pill (`--lq-space-40` × `--lq-space-4`,
+  `--lq-radius-pill`, colour `light-dark(--lq-color-label-tertiary-light, …-dark)`)
+  sits in a `min-block-size: --lq-space-20` handle strip, shown only when
+  `dragIndicator="visible"`.
+- **Content:** `.lq-sheet-content` is a centered (`justify/align: center`,
+  `text-align: center`) column filling the space below the grabber. The card's
+  bottom corners are square (`border-end-*-radius: 0`), meeting the viewport edge.
 - **Detent snap:** `block-size` transitions on `--lq-duration-standard` /
   `--lq-easing-standard`; the transition is suppressed (`data-dragging`) while a
   drag is in flight so the height tracks the pointer 1:1.

@@ -69,7 +69,7 @@ export type SheetCornerRadius = "10" | "14" | "22"
 /** Named-detent → viewport-height percentage. `large` leaves a small top inset. */
 const DETENT_VH: Record<"medium" | "large" | "full", number> = {
   medium: 50,
-  large: 92,
+  large: 100,
   full: 100,
 }
 
@@ -165,23 +165,32 @@ export const Sheet = ({
   // same one GlassPrimitive's own vars use).
   const cardRef = useRef<HTMLElement | null>(null)
 
+  // When a drag-to-dismiss releases, freeze the drag-release height here so the
+  // Overlay exit slide continues from that height instead of the card snapping
+  // back to the full detent on the exit remount (the "goes back then closes"
+  // jump). Cleared on the next open.
+  const dismissVh = useRef<number | null>(null)
+  const prevOpen = useRef(resolvedOpen)
+  if (resolvedOpen && !prevOpen.current) dismissVh.current = null
+  prevOpen.current = resolvedOpen
+
   const setCard = useCallback(
     (el: HTMLElement | null): void => {
       cardRef.current = el
-      // Snap to the resting detent on every attach (incl. the exit remount) and
-      // whenever the detent changes. A drag never triggers a re-render mid-gesture,
-      // so this never clobbers an in-flight drag height.
-      if (el !== null) el.style.setProperty("--lq-sheet-height", `${restingVh}dvh`)
+      // Height on every attach (incl. the exit remount): the frozen drag-dismiss
+      // height if closing mid-drag, else the resting detent. A drag never triggers
+      // a re-render mid-gesture, so this never clobbers an in-flight drag height.
+      if (el !== null) el.style.setProperty("--lq-sheet-height", `${dismissVh.current ?? restingVh}dvh`)
     },
     [restingVh],
   )
 
-  // Pointer drag on the handle resizes the sheet. The move/up listeners live on
-  // `window` (not the handle) so the drag keeps tracking when the pointer leaves
-  // the handle — no pointer capture needed. The height tracks the pointer 1:1;
-  // on release it snaps to the nearest detent, or dismisses when dragged past
-  // halfway toward zero (the `0` dismiss stop `nearest` seeds).
-  const onHandleDown = (event: ReactPointerEvent<HTMLDivElement>): void => {
+  // Pointer drag anywhere on the sheet body resizes it. The move/up listeners
+  // live on `window` (not the sheet) so the drag keeps tracking when the pointer
+  // leaves the card — no pointer capture needed. The height tracks the pointer
+  // 1:1; on release it snaps to the nearest detent, or dismisses when dragged
+  // past halfway toward zero (the `0` dismiss stop `nearest` seeds).
+  const onSheetPointerDown = (event: ReactPointerEvent<HTMLElement>): void => {
     const card = cardRef.current
     if (card === null) return
     const startY = event.clientY
@@ -205,6 +214,7 @@ export const Sheet = ({
         if (Math.abs(stop - current) < Math.abs(nearest - current)) nearest = stop
       }
       if (nearest === 0) {
+        dismissVh.current = current // freeze so the exit slide continues from here
         setOpen(false)
         return
       }
@@ -229,14 +239,16 @@ export const Sheet = ({
         aria-label={ariaLabel}
         aria-labelledby={ariaLabelledby}
         tabIndex={-1}
+        onPointerDown={onSheetPointerDown}
       >
-        {/* Drag handle — the pointer target that resizes/dismisses the sheet;
-            holds the decorative "grabber" pill (hidden when dragIndicator="hidden").
-            Decorative for AT (aria-hidden); keyboard users dismiss with Escape. */}
-        <div className="lq-sheet-handle" aria-hidden="true" onPointerDown={onHandleDown}>
-          {dragIndicator === "visible" ? <span className="lq-sheet-grabber" /> : null}
-        </div>
-        {children}
+        {/* Drag indicator ("grabber") — decorative only (the whole sheet body is
+            the drag target). Not rendered when dragIndicator="hidden". */}
+        {dragIndicator === "visible" ? (
+          <div className="lq-sheet-handle" aria-hidden="true">
+            <span className="lq-sheet-grabber" />
+          </div>
+        ) : null}
+        <div className="lq-sheet-content">{children}</div>
       </GlassPrimitive>
     </Overlay>
   )
