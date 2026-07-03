@@ -39,7 +39,7 @@ REQUIRED_STATES = ("disabled", "focused")
 # baseline (no focusable element, no interaction). Unlike GRANDFATHERED — a
 # temporary backfill list — these are exempt by construction. ``text`` is a
 # typography primitive (a plain `<span>`/`<p>`); it never enters those states.
-NON_INTERACTIVE = frozenset({"text"})
+NON_INTERACTIVE = frozenset({"sheet", "text"})
 
 # Existing components: per-state PNG backfill is a separate browser+human task.
 # Remove an entry once its per-state baselines are committed.

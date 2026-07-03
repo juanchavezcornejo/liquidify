@@ -4460,6 +4460,122 @@
 }
 
 /* ======================================================================== */
+/* Sheet (LQ-721) — bottom sheet: full-width glass pinned to the bottom edge.  */
+/*                                                                           */
+/* Keeps Overlay's scrim + focus trap, drops Modal. Sheet passes the          */
+/* `lq-overlay-sheet` class to Overlay's root. The PANEL is positioned `fixed`  */
+/* to the viewport's bottom edge, full width — NOT via the base grid centering, */
+/* so there is no alignment variable and rest is always the bottom edge. The    */
+/* card is the glass surface (role=dialog, set in sheet.tsx): full viewport      */
+/* width, `50dvh` tall so its top edge lands at vertical center, filling the     */
+/* bottom half. Top corners round, bottom corners meet the edge square.         */
+/*                                                                             */
+/* Motion lives on the PANEL (fixed, bottom): it slides up from fully below     */
+/* (translateY 100%) and its animationend is what Overlay awaits to unmount on  */
+/* close (overlay.tsx) — so the sheet must NOT suppress it. `backwards` fill on  */
+/* the enter holds the offscreen from-frame on first paint (no rest flash).      */
+/* Glass on the moving surface only (ADR-0012); geometry via --lq-* (ADR-0003). */
+/* ======================================================================== */
+
+.lq-overlay-sheet {
+  /* No centering — the panel positions ITSELF (fixed, below), so the base grid's
+     place-items:center is irrelevant here. Drop the centering padding. */
+  padding: 0;
+}
+
+/* The panel is the moving element: fixed to the viewport's bottom edge, full
+   width. Pinning it directly (not via the grid) removes every alignment
+   variable — its rest position is the bottom edge, and translateY(100%) parks
+   it exactly one panel-height (50dvh) below the fold. Height is content-driven
+   (the card's 50dvh). z-index keeps it above the scrim. */
+.lq-overlay-sheet .lq-overlay-panel {
+  position: fixed;
+  inset-inline: 0;
+  inset-block-end: 0;
+  z-index: 1;
+  max-inline-size: 100%;
+}
+
+.lq-sheet {
+  /* border-box so the space-20 padding lives INSIDE the 100% width — content-box
+     would add it on top, overflowing the right edge and cutting the sheet off. */
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--lq-space-16);
+  inline-size: 100%;
+  /* Active detent height — set imperatively on the element by sheet.tsx as a dvh
+     percentage (`--lq-sheet-height`); the 50dvh fallback covers first paint. */
+  block-size: var(--lq-sheet-height, 50dvh);
+  padding: var(--lq-space-20);
+  /* Top corner radius from the `cornerRadius` token key (data-corner); bottom
+     corners meet the viewport edge square. Default radius-22. */
+  border-start-start-radius: var(--lq-sheet-corner, var(--lq-radius-22));
+  border-start-end-radius: var(--lq-sheet-corner, var(--lq-radius-22));
+}
+
+.lq-sheet[data-corner="10"] {
+  --lq-sheet-corner: var(--lq-radius-10);
+}
+
+.lq-sheet[data-corner="14"] {
+  --lq-sheet-corner: var(--lq-radius-14);
+}
+
+.lq-sheet[data-corner="22"] {
+  --lq-sheet-corner: var(--lq-radius-22);
+}
+
+/* Drag indicator (the iOS "grabber") — a centered pill handle at the top edge.
+   Decorative (aria-hidden in sheet.tsx); colour is the tertiary label so it
+   reads as a subtle handle in both schemes. Tokens-only (ADR-0003). */
+.lq-sheet-grabber {
+  align-self: center;
+  flex: none;
+  inline-size: var(--lq-space-40);
+  block-size: var(--lq-space-4);
+  border-radius: var(--lq-radius-pill);
+  background-color: light-dark(var(--lq-color-label-tertiary-light), var(--lq-color-label-tertiary-dark));
+}
+
+/* Enter — pure slide: the panel rises from fully below the fold to its bottom
+   rest. `backwards` fill applies the from-frame (offscreen) on the very first
+   paint, so the sheet is NEVER shown at rest before the slide (the "pops in at
+   center" flash). translateY(100%) = the panel's 50dvh height → it starts one
+   full panel below the viewport bottom. `smooth` (400ms) + decelerate = a clean
+   ease-out settle, transform only — no scale, no fade. Double class beats the
+   base `.lq-overlay[data-state] .lq-overlay-panel` (equal element count). */
+.lq-overlay.lq-overlay-sheet[data-state="open"] .lq-overlay-panel {
+  animation: lq-sheet-in var(--lq-duration-smooth) var(--lq-easing-decelerate) backwards;
+}
+
+/* Exit — slide back down below the fold. `forwards` holds the offscreen frame
+   until the panel's animationend drives the unmount (same duration). */
+.lq-overlay.lq-overlay-sheet[data-state="closed"] .lq-overlay-panel {
+  animation: lq-sheet-out var(--lq-duration-smooth) var(--lq-easing-accelerate) forwards;
+}
+
+@keyframes lq-sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes lq-sheet-out {
+  to {
+    transform: translateY(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Instant show/hide (ADR-0005). Overlay unmounts synchronously here (it skips
+     the exit when reduced-motion is set, so no awaited animationend). */
+  .lq-overlay.lq-overlay-sheet[data-state] .lq-overlay-panel {
+    animation: none;
+  }
+}
+
+/* ======================================================================== */
 /* Popup (LQ-726) — shared anchored-popover primitive.                       */
 /*                                                                           */
 /* A floating glass panel portalled to <body>, anchored to its trigger with */

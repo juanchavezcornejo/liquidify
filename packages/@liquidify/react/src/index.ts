@@ -51,6 +51,13 @@ export type {
   SegmentedControlSize,
 } from "./components/segmented-control/segmented-control"
 export { SegmentedControl } from "./components/segmented-control/segmented-control"
+export type {
+  SheetCornerRadius,
+  SheetDetent,
+  SheetDragIndicator,
+  SheetProps,
+} from "./components/sheet/sheet"
+export { Sheet } from "./components/sheet/sheet"
 export type { SliderProps, SliderVariant } from "./components/slider/slider"
 export { Slider } from "./components/slider/slider"
 export type { StepperProps, StepperVariant } from "./components/stepper/stepper"
