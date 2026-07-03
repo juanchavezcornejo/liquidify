@@ -1,0 +1,141 @@
+"use client"
+
+/**
+ * useLongPress — the shared open-gesture hook of the `@liquidify/react`
+ * package (LQ-721).
+ *
+ * ContextMenu's three independent open gestures — a pointer hold (~500ms,
+ * cancelled by movement past a small deadzone), the native `contextmenu`
+ * (right-click) event, and a keyboard activation (`Enter` / `Space` /
+ * `ContextMenu` key) — collapse into one hook so the component only spreads
+ * the returned handlers onto its trigger element and reads `armed` for the
+ * press-scale animation. Lives at `src/shared/`, NOT under
+ * `components/<name>/`, so the five-file `component_files` convention does
+ * not apply — a building block, like Popup / Overlay / Thumb.
+ *
+ * @remarks
+ * - The pointer-hold timer and the deadzone origin are cleared on
+ *   `pointerup` / `pointercancel` / unmount, and reset on every fresh
+ *   `pointerdown` — so a cancelled hold never lingers into the next gesture.
+ * - `contextmenu` and the keyboard keys call `onOpen` directly (no
+ *   perceptible hold): the spec's `armed → open` transition for those two
+ *   paths collapses to a single tick, which the caller's own `resolvedOpen`
+ *   state supersedes on the next render regardless.
+ * - `LONG_PRESS_DURATION_MS` / `LONG_PRESS_DEADZONE_PX` are the hook's JS-side
+ *   timing constants; `styles.css` mirrors the duration in
+ *   `--lq-context-menu-press-duration` for the press-arm CSS transition (the
+ *   two are not runtime-linked, so keep them numerically in sync by hand).
+ *
+ * @example
+ * ```tsx
+ * const longPress = useLongPress(() => setOpen(true))
+ * <span data-state={armed ? "armed" : undefined} {...longPress.handlers} />
+ * ```
+ */
+import { type KeyboardEvent, type MouseEvent, type PointerEvent, useCallback, useEffect, useRef, useState } from "react"
+
+/** The pointer-hold threshold that opens the menu (~500ms, ADR-0003 §Tokens). */
+export const LONG_PRESS_DURATION_MS = 500
+
+/** Pointer movement past this radius (px) before the threshold cancels the hold. */
+export const LONG_PRESS_DEADZONE_PX = 10
+
+/** The keyboard keys that open the menu immediately (no hold). */
+const OPEN_KEYS = new Set(["Enter", " ", "Spacebar", "ContextMenu"])
+
+/** Spreadable handlers {@link useLongPress} returns for the trigger element. */
+export interface LongPressHandlers {
+  readonly onPointerDown: (e: PointerEvent) => void
+  readonly onPointerMove: (e: PointerEvent) => void
+  readonly onPointerUp: (e: PointerEvent) => void
+  readonly onPointerCancel: (e: PointerEvent) => void
+  readonly onContextMenu: (e: MouseEvent) => void
+  readonly onKeyDown: (e: KeyboardEvent) => void
+}
+
+/** Return value of {@link useLongPress}. */
+export interface UseLongPressResult {
+  /** `true` while a pointer hold is in progress, before the threshold elapses. */
+  readonly armed: boolean
+  /** Spread onto the trigger element. */
+  readonly handlers: LongPressHandlers
+}
+
+/**
+ * Wire the three ContextMenu open gestures onto a trigger element. Calls
+ * `onOpen` exactly once per completed gesture; never calls it for a hold
+ * cancelled by release or deadzone movement.
+ */
+export function useLongPress(onOpen: () => void): UseLongPressResult {
+  const [armed, setArmed] = useState(false)
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const originRef = useRef<{ x: number; y: number } | null>(null)
+
+  const clearHold = useCallback((): void => {
+    if (timerRef.current !== null) {
+      clearTimeout(timerRef.current)
+      timerRef.current = null
+    }
+    originRef.current = null
+    setArmed(false)
+  }, [])
+
+  // Unmounting mid-hold must not fire `onOpen` on a gone component.
+  useEffect(() => clearHold, [clearHold])
+
+  const onPointerDown = useCallback(
+    (e: PointerEvent): void => {
+      originRef.current = { x: e.clientX, y: e.clientY }
+      setArmed(true)
+      timerRef.current = setTimeout(() => {
+        timerRef.current = null
+        originRef.current = null
+        setArmed(false)
+        onOpen()
+      }, LONG_PRESS_DURATION_MS)
+    },
+    [onOpen],
+  )
+
+  const onPointerMove = useCallback(
+    (e: PointerEvent): void => {
+      const origin = originRef.current
+      if (origin === null) return
+      const dx = e.clientX - origin.x
+      const dy = e.clientY - origin.y
+      if (Math.hypot(dx, dy) > LONG_PRESS_DEADZONE_PX) clearHold()
+    },
+    [clearHold],
+  )
+
+  const onPointerUp = useCallback((): void => {
+    clearHold()
+  }, [clearHold])
+
+  const onPointerCancel = useCallback((): void => {
+    clearHold()
+  }, [clearHold])
+
+  const onContextMenu = useCallback(
+    (e: MouseEvent): void => {
+      e.preventDefault()
+      clearHold()
+      onOpen()
+    },
+    [clearHold, onOpen],
+  )
+
+  const onKeyDown = useCallback(
+    (e: KeyboardEvent): void => {
+      if (e.repeat || !OPEN_KEYS.has(e.key)) return
+      e.preventDefault()
+      onOpen()
+    },
+    [onOpen],
+  )
+
+  return {
+    armed,
+    handlers: { onPointerDown, onPointerMove, onPointerUp, onPointerCancel, onContextMenu, onKeyDown },
+  }
+}
