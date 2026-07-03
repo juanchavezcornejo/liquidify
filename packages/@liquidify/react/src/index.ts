@@ -58,6 +58,8 @@ export type {
   SegmentedControlSize,
 } from "./components/segmented-control/segmented-control"
 export { SegmentedControl } from "./components/segmented-control/segmented-control"
+export type { ShareLinkProps } from "./components/share-link/share-link"
+export { ShareLink } from "./components/share-link/share-link"
 export type {
   SheetCornerRadius,
   SheetDetent,

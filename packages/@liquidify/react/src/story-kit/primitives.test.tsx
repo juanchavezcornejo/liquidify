@@ -1,7 +1,7 @@
 /// <reference types="@testing-library/jest-dom" />
 import { cleanup, render, screen } from "@testing-library/react"
 import { afterEach, describe, expect, it } from "vitest"
-import { Block, Caption, Grid, Row, Stack, StoryBlock } from "."
+import { Block, Caption, Grid, Panel, Row, Stack, StoryBlock } from "."
 
 afterEach(cleanup)
 
@@ -138,5 +138,16 @@ describe("Block", () => {
     expect(div.style.width).toContain("calc(")
     expect(div.style.padding).toContain("var(--lq-space-24)")
     expect(div.style.getPropertyValue("--lq-picker-wheel-h")).toContain("calc(")
+  })
+})
+
+describe("Panel", () => {
+  it("fills with the named system-hue gradient and centres its child", () => {
+    const { container } = render(<Panel tint="blue">content</Panel>)
+    const div = container.querySelector("div") as HTMLDivElement
+    expect(div.style.background).toContain("linear-gradient(135deg,")
+    expect(div.style.background).toContain("--lq-color-system-blue-default-light")
+    expect(div.style.background).toContain("--lq-color-system-blue-default-dark")
+    expect(screen.getByText("content")).toBeInTheDocument()
   })
 })

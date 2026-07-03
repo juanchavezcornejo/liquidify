@@ -37,6 +37,7 @@ export type ButtonVariant =
   | "borderless"
   | "glass"
   | "glassProminent"
+  | "translucent"
 
 /**
  * Button role — the purpose of the action, **orthogonal** to {@link ButtonVariant}.

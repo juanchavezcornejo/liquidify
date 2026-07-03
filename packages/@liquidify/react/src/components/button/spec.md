@@ -50,8 +50,16 @@ target for each is its row in `refs/sim/button` (the fidelity oracle).
 | `borderless`        | None (chromeless)                            | systemBlue |
 | `glass`             | Live Liquid-Glass capsule (shared engine rim) | systemBlue |
 | `glassProminent`    | Solid tint fill (shared engine rim)          | white |
+| `translucent`       | Tint fill mixed 40% toward transparent (glass refracts through) | tint accent |
 
 Default `automatic` (SwiftUI's literal default — chromeless tinted text).
+
+`translucent` is not a SwiftUI `buttonStyle`; it surfaces the SwiftUI
+`.toggleStyle(.button)` "on" capsule (see Toggle `variant="button"`, checked
+state) as a standalone Button style — a tint-accent capsule mixed toward
+transparent so the engine glass refracts through it, with a matching accent
+label. `tint` recolours both the fill and the label across the full palette
+(`gray` pins to system-gray-1; unmapped in the tint palette otherwise).
 
 ### Roles
 
