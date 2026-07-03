@@ -41,16 +41,7 @@
  * ```
  */
 import { useThemeContext } from "@liquidify/glass"
-import {
-  type AnimationEvent,
-  type ReactElement,
-  type ReactNode,
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from "react"
+import { type AnimationEvent, type ReactElement, type ReactNode, useCallback, useEffect, useRef, useState } from "react"
 import { createPortal } from "react-dom"
 import "../styles.css"
 
@@ -141,9 +132,29 @@ export const Overlay = ({
   const restoreRef = useRef<HTMLElement | null>(null)
 
   // The enclosing <Theme>'s scheme, re-stamped on the portalled root so the
-  // scrim's light-dark() colour resolves outside the <Theme> DOM subtree.
+  // scrim's + card's light-dark() colours resolve outside the <Theme> DOM
+  // subtree (the portal lives at <body>, beyond Theme's `display:contents` wrap).
   const theme = useThemeContext()
   const themeScheme = theme === null ? undefined : theme.type === "system" ? "light dark" : theme.type
+
+  // Stamp the scheme through a CALLBACK REF, not an effect. On close the portal
+  // renders `null` for one commit (resolvedOpen=false, exiting not yet flagged)
+  // then remounts a FRESH root node for the exit animation — but `themeScheme`
+  // and `resolvedOpen` are unchanged across that remount, so a deps-keyed effect
+  // would NOT re-run and the new node would lose its `color-scheme`, falling back
+  // to the document's `light dark` (→ OS/dark). A callback ref fires on every
+  // node attach (incl. the remount) and re-fires when `themeScheme` changes
+  // (useCallback identity), so the stamp always lands. DOM API, not JSX `style`,
+  // keeps the ADR-0003 carve-out (two keywords, no length/colour literal).
+  const setRoot = useCallback(
+    (el: HTMLDivElement | null): void => {
+      rootRef.current = el
+      if (el === null) return
+      if (themeScheme !== undefined) el.style.setProperty("color-scheme", themeScheme)
+      else el.style.removeProperty("color-scheme")
+    },
+    [themeScheme],
+  )
 
   const setOpen = useCallback(
     (next: boolean): void => {
@@ -241,16 +252,6 @@ export const Overlay = ({
     return () => document.removeEventListener("keydown", onKeyDown)
   }, [resolvedOpen, dismissible, setOpen])
 
-  // Re-stamp color-scheme on the portalled root (DOM API, not JSX style, so the
-  // ADR-0003 carve-out holds — no raw value, just the enclosing scheme).
-  // biome-ignore lint/correctness/useExhaustiveDependencies: resolvedOpen re-runs the stamp when the portal root remounts on reopen.
-  useLayoutEffect(() => {
-    const el = rootRef.current
-    if (el === null) return
-    if (themeScheme !== undefined) el.style.setProperty("color-scheme", themeScheme)
-    else el.style.removeProperty("color-scheme")
-  }, [themeScheme, resolvedOpen])
-
   // The exit animation finished — unmount. Guard on the panel itself (child
   // animations bubble here too) and on the closed state (the enter animation's
   // animationend fires while still open).
@@ -262,7 +263,7 @@ export const Overlay = ({
 
   const node = (
     <div
-      ref={rootRef}
+      ref={setRoot}
       className={["lq-overlay", className].filter(Boolean).join(" ")}
       data-state={resolvedOpen ? "open" : "closed"}
     >
