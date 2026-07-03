@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from "react"
+import type { LiquidColor } from "../liquid-component-props"
 
 /**
  * Themed layout + caption primitives for Storybook pages (LQ-534, ADR-0020).
@@ -111,6 +112,46 @@ export const Block = ({ children, width, pad, vars }: BlockProps) => {
   } as CSSProperties
   return <div style={style}>{children}</div>
 }
+
+/** The gradient hue a {@link Panel} fills with — any restricted system colour. */
+export type PanelTint = LiquidColor
+
+// A fixed vivid gradient (135° light→dark of the chosen system hue). Every
+// {@link LiquidColor} has a `--lq-color-system-<hue>-default-{light,dark}` pair,
+// so the gradient is derived by name. Deliberately NOT theme-flipping — a demo
+// panel is a solid content surface, not chrome that tracks the scheme; the
+// on-accent label token reads on all thirteen hues.
+const panelGradient = (tint: PanelTint): string =>
+  `linear-gradient(135deg, var(--lq-color-system-${tint}-default-light), var(--lq-color-system-${tint}-default-dark))`
+
+const PANEL_STYLE: CSSProperties = {
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "center",
+  width: "calc(var(--lq-space-64) * 2)",
+  height: "calc(var(--lq-space-64) + var(--lq-space-24))",
+  borderRadius: "var(--lq-radius-14)",
+  // The on-accent label token (white-ish) — reads on all four vivid gradients.
+  color: "var(--lq-color-on-action-primary)",
+}
+
+/** Props for {@link Panel}. */
+export interface PanelProps {
+  readonly children: ReactNode
+  /** Which vivid gradient hue fills the rectangle. */
+  readonly tint: PanelTint
+}
+
+/**
+ * A gradient-filled rectangle a story uses as a content source — e.g. the
+ * anchor a {@link "../components/context-menu"} presents its menu from — so the
+ * demo reads as a panel rather than a button. Centres its child both axes
+ * (typically a `<Text color="inherit">`, which picks up the white panel
+ * colour). Dev-only story chrome.
+ */
+export const Panel = ({ children, tint }: PanelProps) => (
+  <div style={{ ...PANEL_STYLE, background: panelGradient(tint) }}>{children}</div>
+)
 
 /** Props for {@link Caption}. */
 export interface CaptionProps {

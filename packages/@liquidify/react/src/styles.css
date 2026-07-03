@@ -3300,25 +3300,8 @@
   cursor: default;
 }
 
-/* Fixed-width leading slot reserved on every row (selected or not) so labels
-   align; the <Icon name="checkmark"> shows only when selected, centred in the
-   slot, sized to the text (1em) and tinted with the row's own label colour
-   (inherit → black light / white dark), not the accent. */
-.lq-picker-checkmark {
-  width: var(--lq-picker-icon-size, var(--lq-space-20));
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: inherit;
-}
-
-.lq-picker-checkmark .lq-icon {
-  /* Sized to the row text (the option is font-size-body), matching the former
-     1em while honouring ADR-0003 (em is banned; use a rem token). */
-  width: var(--lq-font-size-body);
-  height: var(--lq-font-size-body);
-}
+/* The Picker menu option's leading checkmark slot is now the shared
+   `.lq-menu-row-leading` (Picker's option is a MenuRow) — see that rule. */
 
 /* ---- inline style ---- */
 
@@ -4979,49 +4962,45 @@
 /* Tokens-only (ADR-0003/0025).                                              */
 /* ======================================================================== */
 
-.lq-menu-row {
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  gap: var(--lq-space-8);
-  padding-block: var(--lq-space-12);
-  padding-inline: var(--lq-space-20);
-  border: none;
-  border-radius: var(--lq-radius-pill);
-  background-color: var(--lq-action-sheet-control-fill);
-  color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
-  cursor: pointer;
-  transition:
-    background-color var(--lq-motion-press-duration) var(--lq-easing-standard),
-    transform var(--lq-duration-fast) var(--lq-easing-standard);
-}
-
-.lq-menu-row:hover:not([data-disabled]) {
-  transform: scale(var(--lq-motion-hover-scale));
-}
-
+/* MenuRow reuses Picker's option (`.lq-picker-option`, LQ-716) verbatim for its
+   flat shape, instant 8%-tint hover (no transition — the hover is a state, not
+   an animation), focus ring, padding, radius, and colour. `.lq-menu-row` adds
+   only what a menu-of-actions needs beyond a value listbox option: the
+   destructive role colour and the leading icon slot. Disabled reuses Picker's
+   `.lq-picker-option--disabled`. */
 .lq-menu-row[data-role="destructive"] {
+  /* Beats .lq-picker-option's label-primary (attribute selector out-specifies
+     the plain class); the icon inherits it via the rule below. */
   color: var(--lq-color-action-destructive);
 }
 
 .lq-menu-row[data-disabled] {
-  /* Dimmed; click is guarded in JS and it is skipped by roving focus, but it
-     stays in the menu (aria-disabled) so a screen reader can discover it. */
+  /* Spec §States: disabled rows dim via opacity (uniformly, regardless of role —
+     Picker's `--disabled` only recolours, which a destructive row would override).
+     `.lq-picker-option--disabled` still supplies pointer-events:none. */
   opacity: var(--lq-opacity-muted);
-  cursor: default;
 }
 
-.lq-menu-row-icon {
-  /* Mirrors the spec's --lq-icon-size-sm intent as a locally-scoped token
-     (no such token exists in @liquidify/tokens yet; --lq-space-20 is Icon's
-     own existing default glyph size, so this stays visually identical). */
-  --lq-menu-row-icon-size: var(--lq-space-20);
+/* Fixed-width leading slot reserved on every row so labels align (the former
+   `.lq-picker-checkmark` + `.lq-menu-row-icon`, now one class since Picker's
+   option and ContextMenu's item are both MenuRow). Holds a checkmark on a
+   Picker's selected option, or a leading icon on a ContextMenu action. */
+.lq-menu-row-leading {
+  width: var(--lq-space-20);
+  flex-shrink: 0;
   display: inline-flex;
-  flex: none;
   align-items: center;
   justify-content: center;
-  width: var(--lq-menu-row-icon-size);
-  height: var(--lq-menu-row-icon-size);
+  color: inherit;
+}
+
+.lq-menu-row-leading .lq-icon {
+  /* Sized to the row text (option/item is font-size-body), matching the former
+     checkmark 1em while honouring ADR-0003 (em banned; rem token). Icon
+     hardcodes label-primary; force it to follow the row colour so a destructive
+     row's glyph goes red with its label (spec §Tokens/§a11y). */
+  width: var(--lq-font-size-body);
+  height: var(--lq-font-size-body);
   color: inherit;
 }
 
@@ -5033,16 +5012,12 @@
 }
 
 /* ======================================================================== */
-/* ContextMenu (LQ-721) — anchored, scrim-backed action menu.                */
+/* ContextMenu (LQ-721) — anchored action menu (no scrim).                   */
 /*                                                                           */
-/* Three classes atop the composed Popup panel:                             */
+/* Two classes atop the composed Popup panel:                               */
 /*   .lq-context-menu-source — the invisible wrapper around `children`      */
 /*                              (Popup.Trigger's asChild target); lifts +    */
 /*                              scales while data-state="armed"|"open".      */
-/*   .lq-context-menu-scrim  — a full-screen dim, portalled alongside the    */
-/*                              panel; reuses Overlay's scrim tokens/formula */
-/*                              verbatim (own portal, so re-declared here    */
-/*                              rather than inherited from .lq-overlay).     */
 /*   .lq-context-menu-panel  — content sizing on top of .lq-popup-content.   */
 /* --lq-context-menu-lift-scale / -press-duration are scoped to .lq-context- */
 /* menu-source itself (ActionSheet's local-token pattern) — only the source  */
@@ -5059,68 +5034,34 @@
 .lq-context-menu-source[data-state="armed"],
 .lq-context-menu-source[data-state="open"] {
   position: relative;
-  /* Above both the scrim and the anchored panel (--lq-z-overlay), regardless
-     of portal/DOM order (the source itself is never portalled). */
+  /* Above the anchored panel regardless of portal/DOM order (the source itself
+     is never portalled). */
   z-index: var(--lq-z-modal);
   scale: var(--lq-context-menu-lift-scale);
 }
 
-.lq-context-menu-scrim {
-  /* Same formula as .lq-overlay's scrim (LQ-721 shared/overlay.tsx) —
-     re-declared here because this scrim is its OWN portal root, with no
-     styled ancestor in common with .lq-overlay's. */
-  --lq-overlay-scrim-opacity: var(--lq-opacity-muted);
-  --lq-overlay-scrim: color-mix(
-    in srgb,
-    light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark))
-      calc(var(--lq-overlay-scrim-opacity) * 100%),
-    transparent
-  );
-
-  position: fixed;
-  inset: 0;
-  z-index: var(--lq-z-overlay);
-  background-color: var(--lq-overlay-scrim);
-}
-
-.lq-context-menu-scrim[data-state="open"] {
-  animation: lq-context-menu-scrim-in var(--lq-duration-quick) var(--lq-easing-decelerate);
-}
-
-.lq-context-menu-scrim[data-state="closed"] {
-  animation: lq-context-menu-scrim-out var(--lq-duration-quick) var(--lq-easing-accelerate) forwards;
-}
-
-@keyframes lq-context-menu-scrim-in {
-  from {
-    opacity: 0;
-  }
-}
-
-@keyframes lq-context-menu-scrim-out {
-  to {
-    opacity: 0;
-  }
-}
-
 .lq-context-menu-panel {
-  --lq-context-menu-min-width: calc(var(--lq-space-64) * 2.5);
+  /* Match Picker's listbox (LQ-716): flush, overflow-clipped rows in a
+     radius-14 glass box (overriding .lq-popup-content's space-8 inset +
+     radius-14) so a ContextMenu and a Picker menu read as one surface. */
+  --lq-context-menu-min-width: calc(var(--lq-space-48) * 3);
   min-inline-size: var(--lq-context-menu-min-width);
-  padding: var(--lq-space-8);
-  border-radius: var(--lq-radius-22);
+  padding: 0;
+  border-radius: var(--lq-radius-14);
+  overflow: hidden;
 }
 
 .lq-context-menu-items {
+  /* Rows stack flush (gap 0) so the hover fills abut, exactly like
+     .lq-picker-listbox-inner. */
   display: flex;
   flex-direction: column;
+  gap: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  /* Collapse press-arm + scrim fade to an instant show/hide (ADR-0005). */
+  /* Collapse the press-arm scale to an instant show/hide (ADR-0005). */
   .lq-context-menu-source {
     transition: none;
-  }
-  .lq-context-menu-scrim[data-state] {
-    animation: none;
   }
 }

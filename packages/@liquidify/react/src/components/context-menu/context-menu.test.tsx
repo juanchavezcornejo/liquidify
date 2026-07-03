@@ -1,11 +1,12 @@
 /**
  * Unit suite for the ContextMenu component (LQ-721).
  *
- * ContextMenu is the anchored, scrim-backed action menu — the web analogue of
- * SwiftUI `.contextMenu` / UIKit `UIContextMenuInteraction`. It composes the
- * `Popup` primitive (portal, anchoring, dismissal, ARIA) with its own
- * full-screen scrim, the source lift/scale (`data-state="armed"|"open"`,
- * driven by `useLongPress`), and an optional `preview` swap.
+ * ContextMenu is the anchored action menu — the web analogue of SwiftUI
+ * `.contextMenu` / UIKit `UIContextMenuInteraction`. It composes the `Popup`
+ * primitive (portal, anchoring, dismissal, ARIA) with the source lift/scale
+ * (`data-state="armed"|"open"`, driven by `useLongPress`) and an optional
+ * `preview` swap. No scrim — the page stays visible; dismissal is an outside
+ * tap / `Escape` (Popup's machinery).
  *
  * Coverage target (ADR-0002): 100% line.
  *
@@ -43,11 +44,10 @@ const firePointer = (el: Element, kind: Pointer, init: { clientX?: number; clien
 // 1. Closed rendering
 // ---------------------------------------------------------------------------
 describe("ContextMenu — closed", () => {
-  it("renders the source and no menu/scrim while closed", () => {
+  it("renders the source and no menu while closed", () => {
     render(<ContextMenu items={ITEMS}>{source}</ContextMenu>)
     expect(screen.getByRole("button", { name: "Message bubble" })).toBeInTheDocument()
     expect(screen.queryByRole("menu")).not.toBeInTheDocument()
-    expect(document.querySelector(".lq-context-menu-scrim")).not.toBeInTheDocument()
   })
 
   it("the closed source carries no data-state", () => {
@@ -120,28 +120,29 @@ describe("ContextMenu — open gestures", () => {
 })
 
 // ---------------------------------------------------------------------------
-// 3. Scrim
+// 3. Outside-tap dismissal (no scrim — Popup's own machinery)
 // ---------------------------------------------------------------------------
-describe("ContextMenu — scrim", () => {
-  it("renders an aria-hidden full-screen scrim while open", () => {
+describe("ContextMenu — outside dismissal", () => {
+  it("renders no scrim while open (the page stays visible)", () => {
     render(
       <ContextMenu items={ITEMS} defaultOpen>
         {source}
       </ContextMenu>,
     )
-    const scrim = document.querySelector(".lq-context-menu-scrim")
-    expect(scrim).toBeInTheDocument()
-    expect(scrim).toHaveAttribute("aria-hidden", "true")
+    expect(screen.getByRole("menu")).toBeInTheDocument()
+    expect(document.querySelector(".lq-context-menu-scrim")).not.toBeInTheDocument()
   })
 
-  it("a pointer-down on the scrim dismisses and fires onOpenChange(false)", () => {
+  it("a pointer-down outside the panel dismisses and fires onOpenChange(false)", () => {
     const onOpenChange = vi.fn()
     render(
       <ContextMenu items={ITEMS} defaultOpen onOpenChange={onOpenChange}>
         {source}
       </ContextMenu>,
     )
-    fireEvent.pointerDown(document.querySelector(".lq-context-menu-scrim") as Element)
+    // Popup listens on document for an outside pointer-down (target outside the
+    // trigger + panel) — click bare <body> to dismiss.
+    fireEvent.pointerDown(document.body)
     expect(onOpenChange).toHaveBeenCalledWith(false)
     expect(screen.queryByRole("menu")).not.toBeInTheDocument()
   })
@@ -431,79 +432,5 @@ describe("ContextMenu — controlled / glass / placement", () => {
       </ContextMenu>,
     )
     expect(await runAxeUnit(document.querySelector(".lq-context-menu-panel") as Element)).toEqual([])
-  })
-})
-
-// ---------------------------------------------------------------------------
-// 8. Scrim exit animation (reduced-motion branch)
-// ---------------------------------------------------------------------------
-describe("ContextMenu — scrim exit animation", () => {
-  const stubMatchMedia = (prefersReduced: boolean): void => {
-    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
-      matches: prefersReduced,
-      media: query,
-      onchange: null,
-      addListener: vi.fn(),
-      removeListener: vi.fn(),
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-      dispatchEvent: vi.fn(),
-    })) as unknown as typeof window.matchMedia
-  }
-
-  afterEach(() => {
-    window.matchMedia = undefined as unknown as typeof window.matchMedia
-  })
-
-  it("keeps the scrim mounted as data-state='closed' until its animationend, then unmounts", () => {
-    stubMatchMedia(false)
-    const { rerender } = render(
-      <ContextMenu items={ITEMS} open>
-        {source}
-      </ContextMenu>,
-    )
-    expect(document.querySelector(".lq-context-menu-scrim")).toHaveAttribute("data-state", "open")
-
-    rerender(
-      <ContextMenu items={ITEMS} open={false}>
-        {source}
-      </ContextMenu>,
-    )
-    const scrim = document.querySelector(".lq-context-menu-scrim")
-    expect(scrim).toBeInTheDocument()
-    expect(scrim).toHaveAttribute("data-state", "closed")
-
-    // A foreign animationend must not unmount (guarded on e.target === scrim).
-    fireEvent.animationEnd(document.querySelector(".lq-context-menu-panel") as Element)
-    expect(document.querySelector(".lq-context-menu-scrim")).toBeInTheDocument()
-
-    fireEvent.animationEnd(scrim as Element)
-    expect(document.querySelector(".lq-context-menu-scrim")).not.toBeInTheDocument()
-  })
-
-  it("prefers-reduced-motion unmounts the scrim immediately (no exit animation to await)", () => {
-    stubMatchMedia(true)
-    const { rerender } = render(
-      <ContextMenu items={ITEMS} open>
-        {source}
-      </ContextMenu>,
-    )
-    rerender(
-      <ContextMenu items={ITEMS} open={false}>
-        {source}
-      </ContextMenu>,
-    )
-    expect(document.querySelector(".lq-context-menu-scrim")).not.toBeInTheDocument()
-  })
-
-  it("ignores the enter animation's animationend while still open", () => {
-    stubMatchMedia(false)
-    render(
-      <ContextMenu items={ITEMS} open>
-        {source}
-      </ContextMenu>,
-    )
-    fireEvent.animationEnd(document.querySelector(".lq-context-menu-scrim") as Element)
-    expect(document.querySelector(".lq-context-menu-scrim")).toBeInTheDocument()
   })
 })

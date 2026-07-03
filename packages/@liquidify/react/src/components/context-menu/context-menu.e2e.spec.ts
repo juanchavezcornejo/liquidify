@@ -2,8 +2,8 @@
  * ContextMenu e2e + a11y + screenshot matrix — LQ-721.
  *
  * Drives the rendered Storybook surface (chrome-free /iframe.html) in real
- * Chromium: a right-click (`contextmenu`) opens the anchored, scrim-backed
- * menu — the deterministic e2e-tier open gesture (long-press timing and
+ * Chromium: a right-click (`contextmenu`) opens the anchored menu — the
+ * deterministic e2e-tier open gesture (long-press timing and
  * synthetic-pointer deadzone math are covered at unit tier,
  * context-menu.test.tsx); an outside tap and an item both dismiss it, an axe
  * accessibility scan runs the HIG-warn policy (ADR-0005), and screenshot
@@ -30,33 +30,34 @@ const VIEWPORTS = [
 ] as const
 
 test.describe("ContextMenu", () => {
-  test("right-click presents the anchored, scrim-backed menu", async ({ page }) => {
+  test("right-click presents the anchored menu (no scrim)", async ({ page }) => {
     await page.goto(STORY)
     await expect(page.getByRole("menu")).toHaveCount(0)
-    await page.getByRole("button", { name: "Basic menu" }).click({ button: "right" })
+    await page.getByText("Basic menu", { exact: true }).click({ button: "right" })
     await expect(page.getByRole("menu")).toBeVisible()
     await expect(page.getByRole("menuitem", { name: "Copy" })).toBeVisible()
-    await expect(page.locator(".lq-context-menu-scrim")).toBeVisible()
+    await expect(page.locator(".lq-context-menu-scrim")).toHaveCount(0)
   })
 
   test("pressing an item dismisses the menu", async ({ page }) => {
     await page.goto(STORY)
-    await page.getByRole("button", { name: "Basic menu" }).click({ button: "right" })
+    await page.getByText("Basic menu", { exact: true }).click({ button: "right" })
     await page.getByRole("menuitem", { name: "Copy" }).click()
     await expect(page.getByRole("menu")).toHaveCount(0)
   })
 
-  test("a scrim tap dismisses the menu", async ({ page }) => {
+  test("an outside tap dismisses the menu", async ({ page }) => {
     await page.goto(STORY)
-    await page.getByRole("button", { name: "Basic menu" }).click({ button: "right" })
+    await page.getByText("Basic menu", { exact: true }).click({ button: "right" })
     await expect(page.getByRole("menu")).toBeVisible()
-    await page.locator(".lq-context-menu-scrim").click({ position: { x: 5, y: 5 } })
+    // Tap a far corner, away from the trigger + panel — Popup's outside-pointerdown closes.
+    await page.mouse.click(5, 5)
     await expect(page.getByRole("menu")).toHaveCount(0)
   })
 
   test("Escape dismisses and restores focus to the source", async ({ page }) => {
     await page.goto(STORY)
-    await page.getByRole("button", { name: "Basic menu" }).click({ button: "right" })
+    await page.getByText("Basic menu", { exact: true }).click({ button: "right" })
     await expect(page.getByRole("menu")).toBeVisible()
     await page.keyboard.press("Escape")
     await expect(page.getByRole("menu")).toHaveCount(0)
@@ -64,14 +65,16 @@ test.describe("ContextMenu", () => {
 
   test("with preview: the source is replaced by the preview while open", async ({ page }) => {
     await page.goto(STORY)
-    await page.getByRole("button", { name: "With preview" }).click({ button: "right" })
+    await page.getByText("With preview", { exact: true }).click({ button: "right" })
     await expect(page.getByRole("menu")).toBeVisible()
-    await expect(page.getByText("Floating preview")).toBeVisible()
+    // Source label gone, preview (an image glyph) swapped in.
+    await expect(page.getByText("With preview", { exact: true })).toHaveCount(0)
+    await expect(page.locator('[data-icon="image"]')).toBeVisible()
   })
 
   test("axe: no blocking accessibility violations (HIG-warn policy)", async ({ page }) => {
     await page.goto(STORY)
-    await page.getByRole("button", { name: "Basic menu" }).click({ button: "right" })
+    await page.getByText("Basic menu", { exact: true }).click({ button: "right" })
     await expect(page.getByRole("menu")).toBeVisible()
     const blocking = await runAxeWithHigPolicy(page, ".lq-context-menu-panel")
     expect(blocking).toEqual([])
@@ -79,7 +82,7 @@ test.describe("ContextMenu", () => {
 
   test("forced-colors: a menu item keeps a visible focus ring (WCAG 2.4.7)", async ({ page }) => {
     await page.goto(STORY)
-    await page.getByRole("button", { name: "Basic menu" }).click({ button: "right" })
+    await page.getByText("Basic menu", { exact: true }).click({ button: "right" })
     await expect(page.getByRole("menu")).toBeVisible()
     await expectForcedColorsFocusRing(page, page.getByRole("menuitem", { name: "Copy" }))
   })
@@ -89,7 +92,7 @@ test.describe("ContextMenu", () => {
       await page.emulateMedia({ reducedMotion: "reduce" })
       await page.setViewportSize({ width: vp.width, height: vp.height })
       await page.goto(STORY)
-      await page.getByRole("button", { name: "Basic menu" }).click({ button: "right" })
+      await page.getByText("Basic menu", { exact: true }).click({ button: "right" })
       await expect(page.getByRole("menu")).toBeVisible()
       await expect(page).toHaveScreenshot(`context-menu-default-${vp.name}.png`, {
         maxDiffPixelRatio: 0.005,
@@ -103,7 +106,7 @@ test.describe("ContextMenu", () => {
     await page.emulateMedia({ reducedMotion: "reduce" })
     await page.setViewportSize({ width: 768, height: 600 })
     await page.goto(STORY)
-    await page.getByRole("button", { name: "With preview" }).click({ button: "right" })
+    await page.getByText("With preview", { exact: true }).click({ button: "right" })
     await expect(page.getByRole("menu")).toBeVisible()
     await expect(page).toHaveScreenshot("context-menu-preview-md.png", { maxDiffPixelRatio: 0.005 })
   })
@@ -112,7 +115,7 @@ test.describe("ContextMenu", () => {
     await page.emulateMedia({ reducedMotion: "reduce" })
     await page.setViewportSize({ width: 768, height: 600 })
     await page.goto(STORY)
-    await page.getByRole("button", { name: "Destructive item" }).click({ button: "right" })
+    await page.getByText("Destructive item", { exact: true }).click({ button: "right" })
     await expect(page.getByRole("menu")).toBeVisible()
     await expect(page).toHaveScreenshot("context-menu-destructive-md.png", { maxDiffPixelRatio: 0.005 })
   })
@@ -123,7 +126,7 @@ test.describe("ContextMenu", () => {
     await page.emulateMedia({ reducedMotion: "reduce" })
     await page.setViewportSize({ width: 768, height: 600 })
     await page.goto(STORY)
-    await page.getByRole("button", { name: "Basic menu" }).click({ button: "right" })
+    await page.getByText("Basic menu", { exact: true }).click({ button: "right" })
     await expect(page.getByRole("menu")).toBeVisible()
     await page.keyboard.press("ArrowDown") // keyboard nav → :focus-visible ring shows
     await expect(page).toHaveScreenshot("context-menu-focused-md.png", { maxDiffPixelRatio: 0.005 })
@@ -133,7 +136,7 @@ test.describe("ContextMenu", () => {
     await page.emulateMedia({ reducedMotion: "reduce" })
     await page.setViewportSize({ width: 768, height: 600 })
     await page.goto(STORY)
-    await page.getByRole("button", { name: "Disabled item" }).click({ button: "right" })
+    await page.getByText("Disabled item", { exact: true }).click({ button: "right" })
     await expect(page.getByRole("menu")).toBeVisible()
     await expect(page).toHaveScreenshot("context-menu-disabled-md.png", { maxDiffPixelRatio: 0.005 })
   })

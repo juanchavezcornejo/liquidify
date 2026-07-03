@@ -55,6 +55,7 @@ import {
 import { createPortal } from "react-dom"
 import { Icon } from "../../icon"
 import type { ControlProps } from "../../liquid-component-props"
+import { MenuRow } from "../../shared/menu-row"
 import { PressableSurface } from "../../shared/pressable-surface"
 import { type LabelProps, TextLabel } from "../../shared/text-label"
 import { Thumb } from "../../shared/thumb"
@@ -517,7 +518,7 @@ function PickerMenuImpl({
   // work the moment the menu opens — no Tab required (APG listbox, A8).
   useEffect(() => {
     if (!isOpen || activeIndex < 0) return
-    panelRef.current?.querySelector<HTMLElement>(`[data-option-index="${activeIndex}"]`)?.focus()
+    panelRef.current?.querySelector<HTMLElement>(`[data-menu-row-index="${activeIndex}"]`)?.focus()
   }, [isOpen, activeIndex])
 
   const handleSelect = (item: PickerItem): void => {
@@ -565,34 +566,24 @@ function PickerMenuImpl({
     >
       <div className="lq-picker-listbox-inner">
         {items.map((item, i) => (
-          <div
+          // The listbox option IS a MenuRow (the shared row every menu renders):
+          // ariaRole="option" + aria-selected, the checkmark reserved in the
+          // leading slot (shown only on the selected row so all labels align),
+          // and the label's per-instance typography (labelProps, ADR-0028).
+          // Enter/Space activation lives in MenuRow; Arrow/Home/End bubble up to
+          // the listbox container's own keydown handler above.
+          <MenuRow
             key={item.value}
-            role="option"
-            data-option-index={i}
-            aria-selected={item.value === selectedValue}
-            aria-disabled={item.disabled || undefined}
-            className={["lq-picker-option", item.disabled ? "lq-picker-option--disabled" : ""]
-              .filter(Boolean)
-              .join(" ")}
-            tabIndex={isOpen && i === activeIndex && !item.disabled ? 0 : -1}
-            onClick={() => handleSelect(item)}
-            onKeyDown={(e: KeyboardEvent<HTMLDivElement>) => {
-              if (e.key === "Enter" || e.key === " ") {
-                e.preventDefault()
-                handleSelect(item)
-              }
-            }}
-          >
-            {/* Always render the checkmark slot (fixed width) so unselected
-                rows reserve the same leading space and all labels align; the
-                <Icon> shows only on the selected row. */}
-            <span className="lq-picker-checkmark" aria-hidden="true">
-              {item.value === selectedValue && <Icon name="checkmark" />}
-            </span>
-            <TextLabel variant="body" color="inherit" {...labelProps}>
-              {item.label}
-            </TextLabel>
-          </div>
+            ariaRole="option"
+            index={i}
+            active={isOpen && i === activeIndex && !item.disabled}
+            selected={item.value === selectedValue}
+            disabled={item.disabled}
+            leading={item.value === selectedValue ? <Icon name="checkmark" /> : undefined}
+            labelProps={labelProps}
+            label={item.label}
+            onPress={() => handleSelect(item)}
+          />
         ))}
       </div>
     </GlassPrimitive>

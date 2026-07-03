@@ -1,27 +1,27 @@
 "use client"
 
 /**
- * ContextMenu — the anchored, scrim-backed action menu of the
- * `@liquidify/react` package (LQ-721).
+ * ContextMenu — the anchored action menu of the `@liquidify/react` package
+ * (LQ-721).
  *
  * The web analogue of SwiftUI `.contextMenu` / UIKit
  * `UIContextMenuInteraction`: an **invisible wrapper** around arbitrary
  * `children` (the "source"). A long-press, right-click, or keyboard press
  * (`useLongPress`, `src/shared/long-press.tsx`) lifts and slightly scales the
- * source, dims the rest of the page behind a full-screen scrim, and blooms a
- * glass menu of role-coded action rows anchored to the source — composing the
- * shared {@link Popup} primitive for the panel (portal, anchoring, dismissal,
- * ARIA) and its own scrim + source-lift + `preview` swap on top. An optional
- * `preview` render-prop swaps the lifted source with a floating preview while
- * the menu is open. Tapping an item, the scrim, or `Escape` closes the menu
- * and returns the source to rest.
+ * source and blooms a glass menu of role-coded action rows anchored to it —
+ * composing the shared {@link Popup} primitive for the panel (portal,
+ * anchoring, dismissal, ARIA) and its own source-lift + `preview` swap on top.
+ * An optional `preview` render-prop swaps the lifted source with a floating
+ * preview while the menu is open. Tapping an item, tapping outside, or `Escape`
+ * closes the menu and returns the source to rest.
  *
  * Unlike {@link ActionSheet} — the other Popup-composing menu, opened by a
- * click and carrying no scrim — ContextMenu is always scrim-backed and opened
- * by a hold/right-click/keyboard gesture rather than a click: Popup's own
- * click-toggle trigger is deliberately disabled (the source's `Popup.Trigger`
- * wrapper opts out via its `disabled` prop) and the source instead drives
- * Popup's `open` state, controlled, from `useLongPress`'s handlers.
+ * click — ContextMenu is opened by a hold/right-click/keyboard gesture: Popup's
+ * own click-toggle trigger is deliberately disabled (the source's
+ * `Popup.Trigger` wrapper opts out via its `disabled` prop) and the source
+ * instead drives Popup's `open` state, controlled, from `useLongPress`'s
+ * handlers. Neither carries a scrim — the page stays visible and dismissal is
+ * an outside tap / `Escape` (Popup's machinery).
  *
  * @remarks
  * Spec: LQ-721. `ContextMenuProps extends PresentationalProps` (ADR-0023) —
@@ -29,14 +29,14 @@
  * panel's glass `material` (default `frosted`, matching Alert/ActionSheet).
  * The panel's surface is the Liquid Glass material rendered by Popup's
  * `GlassPrimitive` (glass is obligatory, ADR-0012/D3); ContextMenu styles its
- * content only — the scrim, the source lift, and the item rows — never the
- * glass layer itself. The open state is a *presentation* triad
+ * content only — the source lift and the item rows — never the glass layer
+ * itself. The open state is a *presentation* triad
  * (`open`/`defaultOpen`/`onOpenChange`, ADR-0015), forwarded to Popup as
- * controlled; ContextMenu carries no value-bearing axis. Both
- * {@link ContextMenu} and {@link ActionSheet} render their rows via the
- * shared `MenuRow` primitive (`src/shared/menu-row.tsx`) so the two menus
- * read as one family; migrating ActionSheet's own inline rows onto it is a
- * deferred follow-up (spec.md §Out of scope). Geometry + colour resolve
+ * controlled; ContextMenu carries no value-bearing axis. ContextMenu and
+ * Picker's `menu` option render their rows via the shared `MenuRow` primitive
+ * (`src/shared/menu-row.tsx`) so every menu in the library is one surface;
+ * migrating ActionSheet's own inline rows onto it is a deferred follow-up
+ * (spec.md §Out of scope). Geometry + colour resolve
  * through `var(--lq-*)` tokens via `data-*` selectors in `styles.css`
  * (ADR-0003).
  *
@@ -52,28 +52,17 @@
  * </ContextMenu>
  * ```
  */
-import { useThemeContext } from "@liquidify/glass"
-import {
-  type AnimationEvent,
-  type KeyboardEvent,
-  type ReactElement,
-  type ReactNode,
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-} from "react"
-import { createPortal } from "react-dom"
+import { type KeyboardEvent, type ReactElement, type ReactNode, useCallback, useEffect, useRef, useState } from "react"
 import type { PresentationalProps } from "../../liquid-component-props"
 import { useLongPress } from "../../shared/long-press"
-import { MenuRow, type MenuRowRole } from "../../shared/menu-row"
+import { MenuRow } from "../../shared/menu-row"
 import { Popup, type PopupPlacement } from "../../shared/popup"
 import "../../styles.css"
 
 export type { PresentationalProps } from "../../liquid-component-props"
 
-/** The role of an item — drives its label/icon colour (ADR-0019). Alias of {@link MenuRowRole}. */
-export type ContextMenuItemRole = MenuRowRole
+/** The role of an item — drives its label/icon colour (ADR-0019). */
+export type ContextMenuItemRole = "default" | "destructive"
 
 /** Which side of the source the panel sits on — a public alias of the internal Popup placement. */
 export type ContextMenuPlacement = PopupPlacement
@@ -117,7 +106,7 @@ export interface ContextMenuProps extends PresentationalProps {
 }
 
 /**
- * The anchored, scrim-backed action menu. See {@link ContextMenuProps}.
+ * The anchored action menu. See {@link ContextMenuProps}.
  */
 export const ContextMenu = ({
   children,
@@ -179,7 +168,7 @@ export const ContextMenu = ({
     itemsRef.current?.querySelector<HTMLElement>(`[data-menu-row-index="${activeIndex}"]`)?.focus()
   }, [resolvedOpen, activeIndex])
 
-  const onMenuKeyDown = (e: KeyboardEvent<HTMLButtonElement>): void => {
+  const onMenuKeyDown = (e: KeyboardEvent<HTMLDivElement>): void => {
     if (e.key === "ArrowDown") {
       e.preventDefault()
       setActiveIndex((i) => moveActive(i, 1))
@@ -195,44 +184,8 @@ export const ContextMenu = ({
     }
   }
 
-  // Keep the scrim mounted through its own exit animation (mirrors Overlay's
-  // `exiting` pattern): on open→closed we flag `exiting` (unless reduced
-  // motion / no matchMedia, where there is nothing to await) and unmount on
-  // the scrim's own animationend instead of synchronously.
-  const [scrimExiting, setScrimExiting] = useState(false)
-  const wasOpen = useRef(resolvedOpen)
-  useEffect(() => {
-    const canAnimate =
-      typeof window !== "undefined" &&
-      typeof window.matchMedia === "function" &&
-      !window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    if (wasOpen.current && !resolvedOpen && canAnimate) setScrimExiting(true)
-    if (resolvedOpen) setScrimExiting(false)
-    wasOpen.current = resolvedOpen
-  }, [resolvedOpen])
-
-  // The scrim is a SEPARATE portal from Popup's own (internal) one, so it
-  // needs its own color-scheme re-stamp for `light-dark()` to resolve outside
-  // the <Theme> DOM subtree — mirrors Overlay's callback-ref stamp.
-  const scrimRef = useRef<HTMLDivElement>(null)
-  const theme = useThemeContext()
-  const themeScheme = theme === null ? undefined : theme.type === "system" ? "light dark" : theme.type
-  const setScrimRoot = useCallback(
-    (el: HTMLDivElement | null): void => {
-      scrimRef.current = el
-      if (el === null) return
-      if (themeScheme !== undefined) el.style.setProperty("color-scheme", themeScheme)
-      else el.style.removeProperty("color-scheme")
-    },
-    [themeScheme],
-  )
-
-  const onScrimAnimationEnd = (e: AnimationEvent<HTMLDivElement>): void => {
-    if (e.target === scrimRef.current && !resolvedOpen) setScrimExiting(false)
-  }
-
   // closed → rest (no data-state); armed → the pointer-hold/keyboard press-arm
-  // scale; open → the lifted (or preview-swapped) source above the scrim.
+  // scale; open → the lifted (or preview-swapped) source.
   const sourceState = resolvedOpen ? "open" : longPress.armed ? "armed" : undefined
   const sourceContent = resolvedOpen && preview !== undefined ? preview() : children
 
@@ -245,20 +198,6 @@ export const ContextMenu = ({
         </div>
       </Popup.Trigger>
 
-      {resolvedOpen || scrimExiting
-        ? createPortal(
-            <div
-              ref={setScrimRoot}
-              className="lq-context-menu-scrim"
-              data-state={resolvedOpen ? "open" : "closed"}
-              aria-hidden="true"
-              onPointerDown={() => setOpen(false)}
-              onAnimationEnd={onScrimAnimationEnd}
-            />,
-            document.body,
-          )
-        : null}
-
       <Popup.Content
         role="menu"
         material={material ?? "frosted"}
@@ -270,9 +209,10 @@ export const ContextMenu = ({
           {items.map((item, index) => (
             <MenuRow
               key={`${item.role ?? "default"}:${item.label}`}
+              ariaRole="menuitem"
               label={item.label}
-              icon={item.icon}
-              role={item.role}
+              leading={item.icon}
+              destructive={item.role === "destructive"}
               disabled={item.disabled}
               index={index}
               active={index === activeIndex}

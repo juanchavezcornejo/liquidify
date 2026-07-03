@@ -1,19 +1,24 @@
 "use client"
 
 import type { Meta, StoryObj } from "@storybook/react"
-import { Row, Stack, StoryBlock } from "../../story-kit"
-import { Button } from "../button/button"
+import { Icon } from "../../icon"
+import { Panel, Row, Stack, StoryBlock } from "../../story-kit"
+import { Text } from "../text/text"
 import { ContextMenu, type ContextMenuItem } from "./context-menu"
 
 /**
  * ContextMenu stories — the iOS-26 `.contextMenu` long-press/right-click/
- * keyboard menu. Each source presents its own scrim-backed menu; no in-story
- * provider wrappers (dark scheme is the Storybook global toggle, ADR-0020).
+ * keyboard menu. Each source presents its own anchored menu (no scrim); no
+ * in-story provider wrappers (dark scheme is the Storybook global toggle, ADR-0020).
  * Long-press (~500ms hold), right-click, or focus + Enter/Space/ContextMenu
  * key to open.
  */
 
-const BASIC_ITEMS: ContextMenuItem[] = [{ label: "Copy" }, { label: "Share" }, { label: "Delete", role: "destructive" }]
+const BASIC_ITEMS: ContextMenuItem[] = [
+  { label: "Copy", icon: <Icon name="copy" /> },
+  { label: "Share", icon: <Icon name="share" /> },
+  { label: "Delete", role: "destructive", icon: <Icon name="trash" /> },
+]
 
 const ContextMenuGallery = (): React.ReactElement => (
   <Stack>
@@ -23,17 +28,21 @@ const ContextMenuGallery = (): React.ReactElement => (
     >
       <Row gap="var(--lq-space-32)">
         <ContextMenu items={BASIC_ITEMS}>
-          <Button variant="bordered">Basic menu</Button>
+          <Panel tint="red">
+            <Text color="inherit">Basic menu</Text>
+          </Panel>
         </ContextMenu>
         <ContextMenu
           items={BASIC_ITEMS}
           preview={() => (
-            <Button variant="borderedProminent" tint="blue">
-              Floating preview
-            </Button>
+            <Panel tint="cyan">
+              <Icon name="image" />
+            </Panel>
           )}
         >
-          <Button variant="bordered">With preview</Button>
+          <Panel tint="blue">
+            <Text color="inherit">With preview</Text>
+          </Panel>
         </ContextMenu>
       </Row>
     </StoryBlock>
@@ -43,17 +52,26 @@ const ContextMenuGallery = (): React.ReactElement => (
       details="A destructive item (red label + icon) and a disabled item (dimmed, aria-disabled, skipped by roving focus) in a flat list."
     >
       <Row gap="var(--lq-space-32)">
-        <ContextMenu items={[{ label: "Duplicate" }, { label: "Delete", role: "destructive" }]}>
-          <Button variant="bordered">Destructive item</Button>
+        <ContextMenu
+          items={[
+            { label: "Duplicate", icon: <Icon name="copy" /> },
+            { label: "Delete", role: "destructive", icon: <Icon name="trash" /> },
+          ]}
+        >
+          <Panel tint="green">
+            <Text color="inherit">Destructive item</Text>
+          </Panel>
         </ContextMenu>
         <ContextMenu
           items={[
-            { label: "Duplicate" },
-            { label: "Move to Album", disabled: true },
-            { label: "Delete", role: "destructive" },
+            { label: "Duplicate", icon: <Icon name="copy" /> },
+            { label: "Move to Album", disabled: true, icon: <Icon name="folder" /> },
+            { label: "Delete", role: "destructive", icon: <Icon name="trash" /> },
           ]}
         >
-          <Button variant="bordered">Disabled item</Button>
+          <Panel tint="yellow">
+            <Text color="inherit">Disabled item</Text>
+          </Panel>
         </ContextMenu>
       </Row>
     </StoryBlock>

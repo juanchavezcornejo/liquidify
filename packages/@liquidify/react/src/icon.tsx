@@ -251,6 +251,98 @@ const ICON_GLYPHS = {
       d="M5 12.5 10 17.5 19 7"
     />
   ),
+  /**
+   * copy — two overlapping document rectangles, the "Copy" / "Duplicate" action.
+   * Self-drawn: a front rounded rect + a back document outline. Generic web name
+   * (NOT the SF Symbol `doc.on.doc`); no Apple vector paths.
+   */
+  copy: (
+    <>
+      <rect className="lq-icon-wave" strokeWidth="2" x="9" y="9" width="11" height="11" rx="2" />
+      <path
+        className="lq-icon-wave"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"
+      />
+    </>
+  ),
+  /**
+   * share — a tray with an up-arrow rising out of it, the "Share" action.
+   * Self-drawn: an up arrow over an open-topped box. Generic web name (NOT the
+   * SF Symbol `square.and.arrow.up`); no Apple vector paths.
+   */
+  share: (
+    <>
+      <path className="lq-icon-wave" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" d="M12 15V4" />
+      <path className="lq-icon-wave" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" d="M8 8l4-4 4 4" />
+      <path
+        className="lq-icon-wave"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M7 11H5a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7a1 1 0 0 0-1-1h-2"
+      />
+    </>
+  ),
+  /**
+   * trash — a waste bin with lid, handle, and two staves, the "Delete" action.
+   * Self-drawn from basic strokes. Generic web name (NOT the SF Symbol `trash`);
+   * no Apple vector paths.
+   */
+  trash: (
+    <>
+      <path className="lq-icon-wave" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" d="M4 7h16" />
+      <path
+        className="lq-icon-wave"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"
+      />
+      <path
+        className="lq-icon-wave"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M6 7l1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13"
+      />
+      <path className="lq-icon-wave" strokeWidth="2" strokeLinecap="round" d="M10 11v6M14 11v6" />
+    </>
+  ),
+  /**
+   * folder — a classic tabbed folder outline, the "Move to…" action.
+   * Self-drawn from a single stroked path. Generic web name (NOT the SF Symbol
+   * `folder`); no Apple vector paths.
+   */
+  folder: (
+    <path
+      className="lq-icon-wave"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      d="M3 7a1 1 0 0 1 1-1h5l2 2h8a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"
+    />
+  ),
+  /**
+   * image — a framed picture: rounded rect frame, a sun disc, and a mountain
+   * ridge, the generic "photo" glyph. LICENSING: path from Lucide (ISC), a
+   * permissive set allowed by the registry note above; not an SF Symbol.
+   */
+  image: (
+    <>
+      <rect className="lq-icon-wave" strokeWidth="2" x="3" y="3" width="18" height="18" rx="2" ry="2" />
+      <circle className="lq-icon-glyph" cx="9" cy="9" r="2" />
+      <path
+        className="lq-icon-wave"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"
+      />
+    </>
+  ),
 } satisfies Record<string, ReactNode>
 
 /**

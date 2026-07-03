@@ -1,10 +1,12 @@
 /**
  * Unit suite for the MenuRow shared primitive (LQ-721).
  *
- * One `role="menuitem"` row consumed by ContextMenu (and, later, ActionSheet
- * once it migrates — deferred). Covers the icon slot, the `default` /
- * `destructive` role colour, disabled handling, and the roving-focus
- * attributes a caller's own keyboard model reads/drives.
+ * The single row every menu renders: Picker's listbox `option` (with
+ * `aria-selected` + a checkmark in the reserved leading slot) and ContextMenu's
+ * `menuitem` (with an optional leading icon + `destructive` colour). Covers the
+ * leading slot, the ARIA role + selection, the destructive colour, disabled
+ * handling, Enter/Space activation, and the roving-focus attributes a caller's
+ * own keyboard model reads/drives.
  *
  * Coverage target (ADR-0002): 100% line.
  *
@@ -22,34 +24,52 @@ afterEach(() => {
 })
 
 describe("MenuRow — content", () => {
-  it("renders the label as its accessible name", () => {
+  it("renders the label as its accessible name (menuitem by default)", () => {
     render(<MenuRow label="Copy" index={0} active />)
     expect(screen.getByRole("menuitem", { name: "Copy" })).toBeInTheDocument()
   })
 
-  it("renders a leading icon when given", () => {
-    render(<MenuRow label="Share" icon={<svg data-testid="glyph" />} index={0} active />)
+  it("renders a leading slot with its content when given", () => {
+    render(<MenuRow label="Share" leading={<svg data-testid="glyph" />} index={0} active />)
     expect(screen.getByTestId("glyph")).toBeInTheDocument()
+    expect(document.querySelector(".lq-menu-row-leading")).toBeInTheDocument()
   })
 
-  it("renders no icon slot when omitted", () => {
+  it("renders no leading slot for a menuitem when omitted", () => {
     render(<MenuRow label="Share" index={0} active />)
-    expect(document.querySelector(".lq-menu-row-icon")).not.toBeInTheDocument()
+    expect(document.querySelector(".lq-menu-row-leading")).not.toBeInTheDocument()
+  })
+
+  it("always reserves the leading slot for an option (so labels align)", () => {
+    render(<MenuRow ariaRole="option" label="Red" index={0} active />)
+    expect(document.querySelector(".lq-menu-row-leading")).toBeInTheDocument()
   })
 })
 
-describe("MenuRow — role", () => {
-  it("defaults data-role to 'default'", () => {
-    render(<MenuRow label="Duplicate" index={0} active />)
-    expect(screen.getByRole("menuitem")).toHaveAttribute("data-role", "default")
+describe("MenuRow — role + selection", () => {
+  it("renders as a listbox option with aria-selected when ariaRole='option'", () => {
+    render(<MenuRow ariaRole="option" label="Green" selected index={0} active />)
+    expect(screen.getByRole("option", { name: "Green" })).toHaveAttribute("aria-selected", "true")
   })
 
-  it("stamps data-role='destructive'", () => {
-    // `role` here is MenuRow's own semantic-colour prop (rendered as
-    // data-role), NOT the DOM ARIA role — biome cannot tell the two apart.
-    // biome-ignore lint/a11y/useValidAriaRole: custom-component prop, not an ARIA role
-    render(<MenuRow label="Delete" role="destructive" index={0} active />)
+  it("an unselected option has aria-selected='false'", () => {
+    render(<MenuRow ariaRole="option" label="Red" index={0} active />)
+    expect(screen.getByRole("option")).toHaveAttribute("aria-selected", "false")
+  })
+
+  it("a menuitem carries no aria-selected", () => {
+    render(<MenuRow label="Copy" index={0} active />)
+    expect(screen.getByRole("menuitem")).not.toHaveAttribute("aria-selected")
+  })
+
+  it("stamps data-role='destructive' when destructive", () => {
+    render(<MenuRow label="Delete" destructive index={0} active />)
     expect(screen.getByRole("menuitem")).toHaveAttribute("data-role", "destructive")
+  })
+
+  it("carries no data-role when not destructive", () => {
+    render(<MenuRow label="Duplicate" index={0} active />)
+    expect(screen.getByRole("menuitem")).not.toHaveAttribute("data-role")
   })
 })
 
@@ -60,6 +80,7 @@ describe("MenuRow — disabled", () => {
     const row = screen.getByRole("menuitem")
     expect(row).toHaveAttribute("aria-disabled", "true")
     expect(row).toHaveAttribute("data-disabled")
+    expect(row).toHaveClass("lq-picker-option--disabled")
     fireEvent.click(row)
     expect(onPress).not.toHaveBeenCalled()
   })
@@ -69,6 +90,13 @@ describe("MenuRow — disabled", () => {
     const row = screen.getByRole("menuitem")
     expect(row).not.toHaveAttribute("aria-disabled")
     expect(row).not.toHaveAttribute("data-disabled")
+  })
+
+  it("a disabled row does not activate on Enter", () => {
+    const onPress = vi.fn()
+    render(<MenuRow label="Move" disabled index={0} active onPress={onPress} />)
+    fireEvent.keyDown(screen.getByRole("menuitem"), { key: "Enter" })
+    expect(onPress).not.toHaveBeenCalled()
   })
 })
 
@@ -80,9 +108,22 @@ describe("MenuRow — activation", () => {
     expect(onPress).toHaveBeenCalledOnce()
   })
 
-  it("a row with no onPress still guards cleanly on click", () => {
+  it("activates on Enter and on Space (a div has no native activation)", () => {
+    const onPress = vi.fn()
+    render(<MenuRow label="Copy" index={0} active onPress={onPress} />)
+    const row = screen.getByRole("menuitem")
+    fireEvent.keyDown(row, { key: "Enter" })
+    fireEvent.keyDown(row, { key: " " })
+    expect(onPress).toHaveBeenCalledTimes(2)
+  })
+
+  it("a row with no onPress still guards cleanly on click + Enter", () => {
     render(<MenuRow label="Copy" index={0} active />)
-    expect(() => fireEvent.click(screen.getByRole("menuitem"))).not.toThrow()
+    const row = screen.getByRole("menuitem")
+    expect(() => {
+      fireEvent.click(row)
+      fireEvent.keyDown(row, { key: "Enter" })
+    }).not.toThrow()
   })
 })
 
@@ -99,17 +140,20 @@ describe("MenuRow — roving focus", () => {
     expect(screen.getByRole("menuitem")).toHaveAttribute("tabindex", "-1")
   })
 
-  it("forwards onKeyDown to the row", () => {
+  it("forwards non-activation keys (Arrow) to the caller, not Enter/Space", () => {
     const onKeyDown = vi.fn()
     render(<MenuRow label="Copy" index={0} active onKeyDown={onKeyDown} />)
-    fireEvent.keyDown(screen.getByRole("menuitem"), { key: "ArrowDown" })
-    expect(onKeyDown).toHaveBeenCalledOnce()
+    const row = screen.getByRole("menuitem")
+    fireEvent.keyDown(row, { key: "ArrowDown" })
+    fireEvent.keyDown(row, { key: "Enter" })
+    // Only ArrowDown is forwarded; Enter is consumed as activation.
+    expect(onKeyDown).toHaveBeenCalledTimes(1)
   })
 })
 
 describe("MenuRow — className", () => {
   it("merges an extra className onto the row", () => {
     render(<MenuRow label="Copy" index={0} active className="extra" />)
-    expect(screen.getByRole("menuitem")).toHaveClass("lq-menu-row", "extra")
+    expect(screen.getByRole("menuitem")).toHaveClass("lq-menu-row", "lq-picker-option", "extra")
   })
 })
