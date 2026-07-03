@@ -11,7 +11,9 @@
  *
  * @remarks
  * The presentation surface mirrors SwiftUI's sheet modifiers: {@link SheetProps.detents | detents}
- * (`.presentationDetents`) choose the resting height, {@link SheetProps.dragIndicator | dragIndicator}
+ * (`.presentationDetents`) choose the resting heights (drag the top handle to
+ * snap between them, or past the smallest to dismiss),
+ * {@link SheetProps.dragIndicator | dragIndicator}
  * (`.presentationDragIndicator`) shows/hides the grabber, and
  * {@link SheetProps.cornerRadius | cornerRadius} (`.presentationCornerRadius`,
  * token-scale to stay ADR-0003 clean) sets the top corner radius. The open
@@ -31,7 +33,16 @@
  * ```
  */
 import { GlassPrimitive } from "@liquidify/glass"
-import { type AriaAttributes, type ReactElement, type ReactNode, useCallback, useState } from "react"
+import {
+  type AriaAttributes,
+  type ReactElement,
+  type ReactNode,
+  type PointerEvent as ReactPointerEvent,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react"
 import type { PresentationalProps } from "../../liquid-component-props"
 import { Overlay } from "../../shared/overlay"
 import "../../styles.css"
@@ -62,9 +73,12 @@ const DETENT_VH: Record<"medium" | "large" | "full", number> = {
   full: 100,
 }
 
+/** Clamp `n` to the inclusive `[lo, hi]` range. */
+const clamp = (n: number, lo: number, hi: number): number => Math.min(hi, Math.max(lo, n))
+
 /** Resolve a detent to its viewport-height percentage (fraction clamped to 0–100). */
 const detentVh = (detent: SheetDetent): number =>
-  typeof detent === "object" ? Math.min(100, Math.max(0, detent.fraction * 100)) : DETENT_VH[detent]
+  typeof detent === "object" ? clamp(detent.fraction * 100, 0, 100) : DETENT_VH[detent]
 
 /** Props for {@link Sheet}. */
 export interface SheetProps extends PresentationalProps, Pick<AriaAttributes, "aria-label" | "aria-labelledby"> {
@@ -73,8 +87,8 @@ export interface SheetProps extends PresentationalProps, Pick<AriaAttributes, "a
 
   /**
    * Available resting heights (SwiftUI `.presentationDetents`). The sheet opens
-   * at the FIRST detent (SwiftUI-faithful). Heights are static in this build —
-   * there is no interactive drag-to-resize yet.
+   * at the FIRST detent; dragging the top handle snaps between detents, and
+   * dragging past the smallest one dismisses the sheet.
    * @defaultValue `["large"]`
    */
   readonly detents?: readonly SheetDetent[]
@@ -134,24 +148,78 @@ export const Sheet = ({
     [isControlled, onOpenChange],
   )
 
-  // Resting height = the first detent (SwiftUI presents at the first detent).
-  const activeVh = detentVh(detents[0] ?? "large")
+  // Detents normalised (empty → the large default) and the current resting
+  // detent index. The sheet presents at the FIRST detent and resets to it on
+  // every close, mirroring SwiftUI.
+  const stops = (detents.length > 0 ? detents : (["large"] as const)).map(detentVh)
+  const [activeIndex, setActiveIndex] = useState(0)
+  const restingVh = stops[activeIndex] ?? DETENT_VH.large
 
-  // Write the resolved height to the card's `--lq-sheet-height` custom property
-  // imperatively — a runtime `dvh` length can't live in a JSX `style` literal
-  // under ADR-0003, but the engine's inline-custom-property carve-out covers a
-  // `.style.setProperty` on the surface (same as GlassPrimitive's own vars).
-  const setCardHeight = useCallback(
+  useEffect(() => {
+    if (!resolvedOpen) setActiveIndex(0)
+  }, [resolvedOpen])
+
+  // The live card node, for imperative height writes during a drag. Height lives
+  // in `--lq-sheet-height` (a `dvh` percentage) — written imperatively so a
+  // runtime length never enters a JSX `style` literal (ADR-0003 carve-out, the
+  // same one GlassPrimitive's own vars use).
+  const cardRef = useRef<HTMLElement | null>(null)
+
+  const setCard = useCallback(
     (el: HTMLElement | null): void => {
-      el?.style.setProperty("--lq-sheet-height", `${activeVh}dvh`)
+      cardRef.current = el
+      // Snap to the resting detent on every attach (incl. the exit remount) and
+      // whenever the detent changes. A drag never triggers a re-render mid-gesture,
+      // so this never clobbers an in-flight drag height.
+      if (el !== null) el.style.setProperty("--lq-sheet-height", `${restingVh}dvh`)
     },
-    [activeVh],
+    [restingVh],
   )
+
+  // Pointer drag on the handle resizes the sheet. The move/up listeners live on
+  // `window` (not the handle) so the drag keeps tracking when the pointer leaves
+  // the handle — no pointer capture needed. The height tracks the pointer 1:1;
+  // on release it snaps to the nearest detent, or dismisses when dragged past
+  // halfway toward zero (the `0` dismiss stop `nearest` seeds).
+  const onHandleDown = (event: ReactPointerEvent<HTMLDivElement>): void => {
+    const card = cardRef.current
+    if (card === null) return
+    const startY = event.clientY
+    const startVh = restingVh
+    card.setAttribute("data-dragging", "") // suppress the block-size snap transition
+
+    const heightAt = (clientY: number): number =>
+      clamp(startVh - ((clientY - startY) / window.innerHeight) * 100, 0, 100)
+
+    const onMove = (moveEvent: PointerEvent): void => {
+      card.style.setProperty("--lq-sheet-height", `${heightAt(moveEvent.clientY)}dvh`)
+    }
+    const onUp = (upEvent: PointerEvent): void => {
+      window.removeEventListener("pointermove", onMove)
+      window.removeEventListener("pointerup", onUp)
+      card.removeAttribute("data-dragging")
+
+      const current = heightAt(upEvent.clientY)
+      let nearest = 0 // the dismiss stop, below the smallest detent
+      for (const stop of stops) {
+        if (Math.abs(stop - current) < Math.abs(nearest - current)) nearest = stop
+      }
+      if (nearest === 0) {
+        setOpen(false)
+        return
+      }
+      card.style.setProperty("--lq-sheet-height", `${nearest}dvh`) // animate the snap
+      const index = stops.indexOf(nearest)
+      if (index !== activeIndex) setActiveIndex(index)
+    }
+    window.addEventListener("pointermove", onMove)
+    window.addEventListener("pointerup", onUp)
+  }
 
   return (
     <Overlay open={resolvedOpen} onOpenChange={setOpen} dismissible={dismissible} className="lq-overlay-sheet">
       <GlassPrimitive
-        ref={setCardHeight}
+        ref={setCard}
         material={material ?? "frosted"}
         perf={perf}
         className={["lq-sheet", className].filter(Boolean).join(" ")}
@@ -162,8 +230,12 @@ export const Sheet = ({
         aria-labelledby={ariaLabelledby}
         tabIndex={-1}
       >
-        {/* Drag indicator (the iOS "grabber") — decorative; hidden when dragIndicator="hidden". */}
-        {dragIndicator === "visible" ? <div className="lq-sheet-grabber" aria-hidden="true" /> : null}
+        {/* Drag handle — the pointer target that resizes/dismisses the sheet;
+            holds the decorative "grabber" pill (hidden when dragIndicator="hidden").
+            Decorative for AT (aria-hidden); keyboard users dismiss with Escape. */}
+        <div className="lq-sheet-handle" aria-hidden="true" onPointerDown={onHandleDown}>
+          {dragIndicator === "visible" ? <span className="lq-sheet-grabber" /> : null}
+        </div>
         {children}
       </GlassPrimitive>
     </Overlay>

@@ -16,7 +16,7 @@
 /// <reference types="@testing-library/jest-dom" />
 import { cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { type ReactElement, useState } from "react"
-import { afterEach, describe, expect, it, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { runAxeUnit } from "../../test-utils/axe-unit"
 import { Sheet } from "./sheet"
 
@@ -93,11 +93,11 @@ describe("Sheet — detents", () => {
 // 3. Drag indicator (grabber)
 // ---------------------------------------------------------------------------
 describe("Sheet — drag indicator", () => {
-  it("renders the grabber by default (visible)", () => {
+  it("renders the grabber by default (visible), inside the decorative handle", () => {
     render(<Sheet aria-label="Details" defaultOpen />)
-    const grabber = document.querySelector(".lq-sheet-grabber")
-    expect(grabber).toBeInTheDocument()
-    expect(grabber).toHaveAttribute("aria-hidden", "true")
+    expect(document.querySelector(".lq-sheet-grabber")).toBeInTheDocument()
+    // The drag handle is the aria-hidden decorative wrapper.
+    expect(document.querySelector(".lq-sheet-handle")).toHaveAttribute("aria-hidden", "true")
   })
 
   it("omits the grabber when dragIndicator='hidden'", () => {
@@ -225,5 +225,100 @@ describe("Sheet — a11y", () => {
       </Sheet>,
     )
     expect(await runAxeUnit(document.body)).toEqual([])
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 9. Drag to resize / dismiss
+// ---------------------------------------------------------------------------
+describe("Sheet — drag", () => {
+  const handle = (): HTMLElement => document.querySelector(".lq-sheet-handle") as HTMLElement
+
+  // jsdom has no global PointerEvent, so drive the handlers with a MouseEvent of
+  // the pointer type (it carries clientY; React's onPointerDown and the window
+  // pointermove/pointerup listeners fire for the matching native type).
+  // pointerdown targets the handle; move/up target window (where the drag
+  // listeners live).
+  const firePointer = (type: "pointerdown" | "pointermove" | "pointerup", clientY: number): void => {
+    const target: HTMLElement | Window = type === "pointerdown" ? handle() : window
+    const event = new MouseEvent(type, { bubbles: true, cancelable: true, clientY })
+    fireEvent(target, event)
+  }
+
+  // Deterministic viewport so a pixel delta maps to a known dvh delta (1vh = 10px).
+  const originalHeight = window.innerHeight
+  beforeEach(() => {
+    Object.defineProperty(window, "innerHeight", { value: 1000, configurable: true, writable: true })
+  })
+  afterEach(() => {
+    Object.defineProperty(window, "innerHeight", { value: originalHeight, configurable: true, writable: true })
+  })
+
+  it("suppresses the snap transition while dragging (data-dragging) and clears it on release", () => {
+    render(<Sheet aria-label="Details" detents={["medium", "large"]} defaultOpen />)
+    firePointer("pointerdown", 600)
+    expect(card()).toHaveAttribute("data-dragging")
+    firePointer("pointerup", 600)
+    expect(card()).not.toHaveAttribute("data-dragging")
+  })
+
+  it("tracks the finger while dragging (height follows the pointer)", () => {
+    render(<Sheet aria-label="Details" detents={["medium", "large"]} defaultOpen />)
+    firePointer("pointerdown", 600)
+    firePointer("pointermove", 400) // up 200px → +20dvh
+    expect(heightVar()).toBe("70dvh")
+  })
+
+  it("snaps UP to the larger detent when released past the midpoint", () => {
+    render(<Sheet aria-label="Details" detents={["medium", "large"]} defaultOpen />)
+    firePointer("pointerdown", 600)
+    firePointer("pointermove", 200) // up 400px → 90dvh
+    firePointer("pointerup", 200)
+    expect(heightVar()).toBe("92dvh")
+  })
+
+  it("snaps BACK to the same detent for a small drag", () => {
+    render(<Sheet aria-label="Details" detents={["medium", "large"]} defaultOpen />)
+    firePointer("pointerdown", 200)
+    firePointer("pointermove", 260) // down 60px → 44dvh
+    firePointer("pointerup", 260)
+    expect(heightVar()).toBe("50dvh")
+  })
+
+  it("dismisses when dragged down past the smallest detent (nearest stop is 0)", () => {
+    const onOpenChange = vi.fn()
+    render(<Sheet aria-label="Details" detents={["medium", "large"]} defaultOpen onOpenChange={onOpenChange} />)
+    firePointer("pointerdown", 200)
+    firePointer("pointermove", 550) // down 350px → 15dvh
+    firePointer("pointerup", 550)
+    expect(onOpenChange).toHaveBeenCalledWith(false)
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
+  })
+
+  it("ignores a pointermove / pointerup with no active drag", () => {
+    render(<Sheet aria-label="Details" detents={["medium"]} defaultOpen />)
+    firePointer("pointermove", 400)
+    firePointer("pointerup", 400)
+    // Height untouched; sheet still open.
+    expect(heightVar()).toBe("50dvh")
+    expect(screen.getByRole("dialog")).toBeInTheDocument()
+  })
+
+  it("is draggable even with the indicator hidden (handle is always present)", () => {
+    const onOpenChange = vi.fn()
+    render(
+      <Sheet
+        aria-label="Details"
+        detents={["medium"]}
+        dragIndicator="hidden"
+        defaultOpen
+        onOpenChange={onOpenChange}
+      />,
+    )
+    expect(document.querySelector(".lq-sheet-grabber")).not.toBeInTheDocument()
+    firePointer("pointerdown", 200)
+    firePointer("pointermove", 600) // down 400px → 10dvh → dismiss
+    firePointer("pointerup", 600)
+    expect(onOpenChange).toHaveBeenCalledWith(false)
   })
 })

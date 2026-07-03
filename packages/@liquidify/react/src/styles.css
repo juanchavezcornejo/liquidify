@@ -4512,6 +4512,13 @@
      corners meet the viewport edge square. Default radius-22. */
   border-start-start-radius: var(--lq-sheet-corner, var(--lq-radius-22));
   border-start-end-radius: var(--lq-sheet-corner, var(--lq-radius-22));
+  /* Animate the detent snap on drag release; suppressed mid-drag (data-dragging)
+     so the height tracks the finger 1:1. */
+  transition: block-size var(--lq-duration-standard) var(--lq-easing-standard);
+}
+
+.lq-sheet[data-dragging] {
+  transition: none;
 }
 
 .lq-sheet[data-corner="10"] {
@@ -4526,12 +4533,28 @@
   --lq-sheet-corner: var(--lq-radius-22);
 }
 
-/* Drag indicator (the iOS "grabber") — a centered pill handle at the top edge.
-   Decorative (aria-hidden in sheet.tsx); colour is the tertiary label so it
+/* Drag handle — the pointer target at the top edge that resizes / dismisses the
+   sheet. `touch-action: none` lets a pointer drag scroll-free; `flex: none` keeps
+   its height fixed. It centers the grabber pill. */
+.lq-sheet-handle {
+  flex: none;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  align-self: stretch;
+  min-block-size: var(--lq-space-20);
+  cursor: grab;
+  touch-action: none;
+}
+
+.lq-sheet-handle:active {
+  cursor: grabbing;
+}
+
+/* Drag indicator (the iOS "grabber") — a centered pill inside the handle.
+   Decorative (the handle is aria-hidden); colour is the tertiary label so it
    reads as a subtle handle in both schemes. Tokens-only (ADR-0003). */
 .lq-sheet-grabber {
-  align-self: center;
-  flex: none;
   inline-size: var(--lq-space-40);
   block-size: var(--lq-space-4);
   border-radius: var(--lq-radius-pill);

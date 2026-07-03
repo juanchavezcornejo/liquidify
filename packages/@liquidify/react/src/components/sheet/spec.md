@@ -32,10 +32,11 @@ default centering grid). Inside the panel Sheet renders a single
   width; `block-size` is the active detent height (written to the
   `--lq-sheet-height` custom property); top corners round (`data-corner` →
   `--lq-sheet-corner`), bottom corners meet the edge square.
-- `.lq-sheet-grabber` — the drag indicator ("grabber"): a centered decorative
-  pill (`aria-hidden="true"`) at the top edge, rendered only when
-  `dragIndicator="visible"`.
-- `children` — the sheet content, laid out in a column below the grabber.
+- `.lq-sheet-handle` — the drag target at the top edge (`aria-hidden="true"`,
+  `touch-action: none`): a pointer drag on it resizes the sheet and, past the
+  smallest detent, dismisses it. It holds the decorative grabber pill
+  (`.lq-sheet-grabber`), rendered only when `dragIndicator="visible"`.
+- `children` — the sheet content, laid out in a column below the handle.
 
 Glass lives on the card only — never on the scrim (Overlay's rule).
 
@@ -90,11 +91,13 @@ not the control `size` axis: named detents (`medium` ≈ 50 %, `large` ≈ 92 %,
   `false`), `onOpenChange(next)`. Passing `open` switches to controlled mode;
   otherwise `defaultOpen` seeds internal state. `onOpenChange` always fires with
   the next boolean.
-- **Detents** set the resting height. The sheet opens at the **first** detent
-  (SwiftUI-faithful). Heights are static in this build — there is no interactive
-  drag-to-resize between detents yet (out of scope).
-- **Drag indicator:** `dragIndicator="hidden"` omits the grabber; `"visible"`
-  (default) renders it.
+- **Detents** set the resting heights. The sheet opens at the **first** detent
+  (SwiftUI-faithful). Dragging the top handle resizes the sheet live (the height
+  tracks the pointer); on release it snaps to the nearest detent, and dragging
+  past halfway below the smallest detent dismisses the sheet.
+- **Drag indicator:** `dragIndicator="hidden"` omits the grabber pill; `"visible"`
+  (default) renders it. The handle (drag target) is always present, so the sheet
+  is draggable regardless.
 - **Keyboard** (via Overlay): `Escape` dismisses (when `dismissible`); `Tab` /
   `Shift+Tab` are trapped within the card; focus returns to the invoking element
   on close.
@@ -137,9 +140,14 @@ selectors and imperative custom properties, never inline `style`.
 - **Corner radius:** top corners `var(--lq-sheet-corner, var(--lq-radius-22))`;
   `data-corner` selects the token (`10 → --lq-radius-10`, `14 → --lq-radius-14`,
   `22 → --lq-radius-22`). Bottom corners meet the viewport edge square.
-- **Drag indicator:** `--lq-space-40` × `--lq-space-4`, `--lq-radius-pill`,
-  colour `light-dark(--lq-color-label-tertiary-light, …-dark)` so it reads as a
-  subtle handle in both schemes.
+- **Drag handle:** a full-width top strip (`min-block-size: --lq-space-20`,
+  `touch-action: none`) centering the grabber pill (`--lq-space-40` ×
+  `--lq-space-4`, `--lq-radius-pill`, colour
+  `light-dark(--lq-color-label-tertiary-light, …-dark)` so it reads as a subtle
+  handle in both schemes).
+- **Detent snap:** `block-size` transitions on `--lq-duration-standard` /
+  `--lq-easing-standard`; the transition is suppressed (`data-dragging`) while a
+  drag is in flight so the height tracks the pointer 1:1.
 - **Motion:** the slide + scrim tokens are Overlay's (`--lq-duration-*` /
   `--lq-easing-*`).
 - **`-ic` increased contrast** (ADR-0019) is colour-only and handled by the token
@@ -186,9 +194,11 @@ case, light + dark) on Chromium across the five viewport widths; device-emulated
 
 ## Out of scope
 
-- **Interactive drag-to-resize** — the grabber is decorative and heights are
-  static; dragging the sheet to snap between detents (and drag-down-to-dismiss)
-  is a follow-up.
+- **Keyboard detent control** — resizing between detents is a pointer gesture;
+  keyboard users dismiss with Escape but cannot change the detent from the
+  keyboard yet (the handle is decorative for AT). A follow-up.
+- **Velocity / rubber-band physics** — the snap picks the nearest detent by
+  position only; momentum flings and over-drag resistance are a follow-up.
 - **Freeform corner radius** — `cornerRadius` is a `--lq-radius-*` token key; an
   arbitrary CGFloat length would break ADR-0003.
 - **Stacked / nested sheets** — a single modal sheet at a time; presenting a
