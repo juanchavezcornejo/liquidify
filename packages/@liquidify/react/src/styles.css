@@ -4968,3 +4968,66 @@
     min-block-size: var(--lq-hit-target-touch);
   }
 }
+
+/* ======================================================================== */
+/* MenuRow (LQ-721) — shared menu-item row primitive.                        */
+/*                                                                           */
+/* One role=menuitem row: an optional leading icon slot + a Text label.      */
+/* Consumed by ContextMenu; ActionSheet keeps its own inline rows for now    */
+/* (migrating it onto this primitive is a deferred follow-up). Reuses        */
+/* ActionSheet's row tokens verbatim so the two menus read as one family.    */
+/* Tokens-only (ADR-0003/0025).                                              */
+/* ======================================================================== */
+
+.lq-menu-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--lq-space-8);
+  padding-block: var(--lq-space-12);
+  padding-inline: var(--lq-space-20);
+  border: none;
+  border-radius: var(--lq-radius-pill);
+  background-color: var(--lq-action-sheet-control-fill);
+  color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
+  cursor: pointer;
+  transition:
+    background-color var(--lq-motion-press-duration) var(--lq-easing-standard),
+    transform var(--lq-duration-fast) var(--lq-easing-standard);
+}
+
+.lq-menu-row:hover:not([data-disabled]) {
+  transform: scale(var(--lq-motion-hover-scale));
+}
+
+.lq-menu-row[data-role="destructive"] {
+  color: var(--lq-color-action-destructive);
+}
+
+.lq-menu-row[data-disabled] {
+  /* Dimmed; click is guarded in JS and it is skipped by roving focus, but it
+     stays in the menu (aria-disabled) so a screen reader can discover it. */
+  opacity: var(--lq-opacity-muted);
+  cursor: default;
+}
+
+.lq-menu-row-icon {
+  /* Mirrors the spec's --lq-icon-size-sm intent as a locally-scoped token
+     (no such token exists in @liquidify/tokens yet; --lq-space-20 is Icon's
+     own existing default glyph size, so this stays visually identical). */
+  --lq-menu-row-icon-size: var(--lq-space-20);
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--lq-menu-row-icon-size);
+  height: var(--lq-menu-row-icon-size);
+  color: inherit;
+}
+
+@media (pointer: coarse) and (hover: none) {
+  .lq-menu-row {
+    /* 44pt touch floor on coarse pointers. */
+    min-block-size: var(--lq-hit-target-touch);
+  }
+}
