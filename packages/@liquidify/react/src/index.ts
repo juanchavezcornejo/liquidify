@@ -48,6 +48,8 @@ export type {
   ContextMenuProps,
 } from "./components/context-menu/context-menu"
 export { ContextMenu } from "./components/context-menu/context-menu"
+export type { DividerProps } from "./components/divider/divider"
+export { Divider } from "./components/divider/divider"
 export type { PickerItem, PickerPlacement, PickerProps, PickerVariant } from "./components/picker/picker"
 export { Picker } from "./components/picker/picker"
 export type { ProgressIndicatorProps, ProgressIndicatorSize } from "./components/progress-indicator/progress-indicator"
