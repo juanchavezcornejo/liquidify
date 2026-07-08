@@ -93,6 +93,8 @@ class TestMetadata:
         assert ForcedColorsA11y.default_severity == "error"
 
     def test_non_interactive_set(self):
-        # progress-indicator (role=progressbar) and text (a typography primitive)
-        # are the non-focusable components exempt from the forced-colors proof.
-        assert NON_INTERACTIVE == frozenset({"progress-indicator", "text"})
+        # The non-focusable components exempt from the forced-colors proof:
+        # progress-indicator (role=progressbar), text (typography primitive),
+        # sheet (presentational container), and the divider (role=separator) /
+        # form (role=group) layout primitives — none take a tab stop.
+        assert NON_INTERACTIVE == frozenset({"divider", "form", "progress-indicator", "sheet", "text"})

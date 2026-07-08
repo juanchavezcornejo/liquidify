@@ -47,7 +47,7 @@ FORCED_COLORS_SIGNALS = ("expectForcedColorsFocusRing", "forcedColors")
 # Components with no focusable element / no focus ring are exempt from the
 # forced-colors focus proof (still owed the unit-axe proof). Keep this list
 # tight — only genuinely non-interactive displays belong here.
-NON_INTERACTIVE = frozenset({"progress-indicator", "sheet", "text"})
+NON_INTERACTIVE = frozenset({"divider", "form", "progress-indicator", "sheet", "text"})
 
 
 def _contains(path: Path, needles: tuple[str, ...]) -> bool:
