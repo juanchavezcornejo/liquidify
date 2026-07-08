@@ -1,0 +1,558 @@
+"use client"
+
+/**
+ * Form / Section — the grouped-settings layout pair of the `\@liquidify/react`
+ * package.
+ *
+ * The web analogue of SwiftUI `Form` (with `.formStyle(.grouped)`) and its
+ * `Section` child: a vertical stack of titled, opaque row-group cards — the
+ * "Profile" / "Preferences" shape of a settings screen. This one folder ships
+ * **two distinct public components**, because their anatomies are genuinely
+ * different (spec `## Anatomy`): `Form` owns the vertical `Section` stack, the
+ * inter-section gap, and the optional grouped page fill; `Section` owns its own
+ * opaque inset card, its header (above, headline/secondary)/footer (below,
+ * caption/secondary) typography, and its auto-inserted internal row
+ * separators. `Section` is exported standalone **and** re-attached as
+ * `Form.Section` for call-site discoverability, mirroring the SwiftUI
+ * `Form { Section("Profile") { … } }` composition.
+ *
+ * Both components are **purely presentational, non-interactive layout
+ * containers**: neither has a value, a runtime state machine, or a gesture of
+ * its own — each is a pure function of its props, re-evaluated every render,
+ * mirroring {@link GroupBox}/`LabeledContent`'s posture. All observable motion
+ * and interaction on a Form screen (a `Picker`'s menu popover, a `Toggle`'s
+ * knob slide, a `Slider`'s thumb drag) belongs entirely to the row controls
+ * composed into `children`.
+ *
+ * The headline boundary finding (spec `## Purpose`): `Form`/`Section` are
+ * **not** built by reusing `GroupBox` as a component, even though the two
+ * share a visual family — a `GroupBox`'s label lives *inside* its card; a
+ * `Section`'s header lives *outside/above* its card, and only `Section`
+ * carries a footer and auto-inserted internal row separators. What the two
+ * genuinely share is the opaque card *fill* + *corner-radius* treatment,
+ * captured at the token/CSS layer (`--lq-color-bg-secondary`, `--lq-radius-14`),
+ * never as a shared component.
+ *
+ * @remarks
+ * Spec: LQ-tbd. Geometry and colour resolve entirely through `var(--lq-*)`
+ * tokens via plain element/class selectors in `styles.css`; no raw units live
+ * in source (ADR-0003). `title`/`header` and `footer` route through the shared
+ * `TextLabel` guard (ADR-0028): a bare `string` is wrapped in the internal
+ * `Text` (header: `variant="headline"` `color="secondary"`; footer:
+ * `variant="caption"` `color="secondary"`), while any other `ReactNode` passes
+ * through unwrapped so the caller keeps ownership of its own typography.
+ *
+ * @example
+ * ```tsx
+ * <Form pageBackground="hidden">
+ *   <Section title="Profile">
+ *     <LabeledContent label="Name" value="Ada Lovelace" />
+ *     <Picker items={themeItems} aria-label="Theme" />
+ *   </Section>
+ *   <Section header="Preferences" footer="Applies to this device only.">
+ *     <Toggle aria-label="Notifications" />
+ *     <Slider aria-label="Volume" />
+ *   </Section>
+ * </Form>
+ * ```
+ */
+import { useGlass } from "@liquidify/glass"
+import { Children, cloneElement, isValidElement, type ReactElement, type ReactNode, useId } from "react"
+import type { ControlProps } from "../../liquid-component-props"
+import { Card } from "../../shared/card"
+import { useForwardedRef } from "../../shared/merge-refs"
+import type { LabelProps } from "../../shared/text-label"
+import { TextLabel } from "../../shared/text-label"
+import "../../styles.css"
+
+export type { ControlProps } from "../../liquid-component-props"
+export type { LabelProps } from "../../shared/text-label"
+
+/**
+ * The page-level fill posture of a {@link Form} root (SwiftUI
+ * `.scrollContentBackground(_:)`, inverted to a positive default).
+ */
+export type FormPageBackground = "grouped" | "hidden"
+
+/**
+ * Props for the {@link Form} component.
+ *
+ * Extends {@link ControlProps} (ADR-0023) — a plain presentational base, so no
+ * `material`/`perf`, no `tint`, and no `size`: `Form` has no tint surface and
+ * is not sizable.
+ *
+ * @remarks
+ * No controlled triad (ADR-0015/0017): `Form` holds no value/state of its
+ * own, so `children` (plus `pageBackground`) is one-directional display
+ * content, not a controlled/uncontrolled pair.
+ */
+export interface FormProps extends ControlProps {
+  /**
+   * The page-level fill of the `Form` root (SwiftUI
+   * `.scrollContentBackground(.hidden)`, inverted to a positive default).
+   * `"grouped"` paints the opaque page fill (`--lq-color-bg-primary`), Apple's
+   * own default; `"hidden"` leaves the root transparent so a host backdrop
+   * shows straight through the inter-section gaps.
+   *
+   * @defaultValue `"grouped"`
+   */
+  readonly pageBackground?: FormPageBackground
+
+  /**
+   * The Section stack (SwiftUI `Form(content:)` `{ … }` content closure) —
+   * content-agnostic, though the inter-child gap choreography assumes
+   * {@link Section} children.
+   */
+  readonly children: ReactNode
+}
+
+/**
+ * Props for the {@link Section} component.
+ *
+ * Extends {@link ControlProps} (ADR-0023) — a plain presentational base, so no
+ * `material`/`perf`, no `tint`, and no `size`: `Section` has no tint surface
+ * and is not sizable.
+ *
+ * @remarks
+ * No controlled triad (ADR-0015/0017): `Section` holds no value/state of its
+ * own — `title`/`header`/`footer`/`children` are one-directional display
+ * content, not a controlled/uncontrolled pair.
+ */
+export interface SectionProps extends ControlProps {
+  /**
+   * The card's title, as a plain string (SwiftUI `Section(_ titleKey:, content:)`
+   * — `Section("Profile") { … }`). Routes through the `TextLabel` guard into
+   * the header `Text` (`variant="headline"`, `color="secondary"`). Mutually
+   * exclusive convenience for {@link SectionProps.header} — `header`
+   * supersedes `title` when both are supplied.
+   */
+  readonly title?: string
+
+  /**
+   * The card's header, as arbitrary content (SwiftUI
+   * `Section(content:header:footer:)`). A bare `string` routes through
+   * `TextLabel` (same typography as {@link SectionProps.title}); any other
+   * `ReactNode` passes through unwrapped so the caller keeps ownership of its
+   * own typography. Supersedes `title` when both are supplied. Omitted
+   * entirely renders no header region and no `aria-labelledby` — an
+   * intentionally unnamed group.
+   */
+  readonly header?: ReactNode
+
+  /**
+   * The card's footer, as arbitrary content (SwiftUI
+   * `Section(content:header:footer:)`). A bare `string` routes through
+   * `TextLabel` into the footer `Text` (`variant="caption"`,
+   * `color="secondary"`); any other `ReactNode` passes through unwrapped.
+   * Omitted entirely renders no footer region and no `aria-describedby`.
+   */
+  readonly footer?: ReactNode
+
+  /**
+   * Per-instance typography override for a `string` {@link SectionProps.title}
+   * or {@link SectionProps.header}, forwarded to the header's internal `Text`
+   * (ADR-0028). Token-backed axes only; ignored when the header resolves to a
+   * `ReactNode` — the caller already owns that typography. Does not affect
+   * the footer's typography.
+   */
+  readonly labelProps?: LabelProps
+
+  /**
+   * The row controls (SwiftUI `{ … }` content closure). `Section`
+   * auto-inserts a hairline separator between every direct child but the
+   * first — none above the first row, none below the last.
+   */
+  readonly children: ReactNode
+}
+
+/**
+ * Section — the opaque inset row-group card of `\@liquidify/react`.
+ *
+ * Renders, in fixed vertical order: an optional header region above the
+ * card (present only when `title`/`header` is supplied), the opaque inset
+ * card itself (`<div role="group" class="lq-section-card">`, `--lq-radius-14`
+ * / `--lq-color-bg-secondary` — the same token pair `GroupBox` uses) wrapping
+ * `children` with auto-inserted hairline separators between direct children,
+ * and an optional footer region below the card (present only when `footer`
+ * is supplied). There is no moving element and no glass surface — `Section`
+ * is static, like `GroupBox`/`LabeledContent`.
+ *
+ * @param props - See {@link SectionProps}.
+ *
+ * @remarks
+ * - Named export only. No default export (ADR-0016, biome).
+ * - Styling tokens-only (ADR-0003).
+ * - The {@link useGlass} call is the obligatory-glass engine seam (ADR-0012
+ *   D3), called every render; its returned props are never applied — the
+ *   card always paints the opaque grouped-background fill via CSS instead.
+ * - No `tabIndex`: `Section` is never part of the tab sequence; any focusable
+ *   row control inside `children` is reached in natural DOM order.
+ *
+ * @example
+ * ```tsx
+ * <Section title="Profile">
+ *   <LabeledContent label="Name" value="Ada Lovelace" />
+ *   <Picker items={themeItems} aria-label="Theme" />
+ * </Section>
+ * ```
+ */
+export const Section = ({
+  title,
+  header,
+  footer,
+  labelProps,
+  children,
+  className,
+  ref: forwardedRef,
+}: SectionProps): ReactElement => {
+  // Engine seam (D3 / glass_required): called every render, but Section
+  // never applies the returned props — the opaque fill is a flat
+  // token-driven CSS background, not a glass surface (spec ## Anatomy /
+  // ## Glass).
+  useGlass({ material: "clear", perf: "low" })
+
+  const [, setRef] = useForwardedRef<HTMLElement>(forwardedRef)
+
+  const headerId = useId()
+  const footerId = useId()
+
+  // `header` supersedes `title` when both are given (spec ## Variants).
+  const resolvedHeader = header ?? title
+  const hasHeader = resolvedHeader !== undefined
+  const hasFooter = footer !== undefined
+
+  return (
+    <div ref={setRef} className={["lq-section", className].filter(Boolean).join(" ")}>
+      {hasHeader ? (
+        <div id={headerId} className="lq-section-header">
+          <TextLabel variant="headline" color="secondary" {...labelProps}>
+            {resolvedHeader}
+          </TextLabel>
+        </div>
+      ) : null}
+      {/* The opaque inset card + its auto-inserted hairline row separators are
+          the shared {@link Card} primitive; Section only adds the surrounding
+          header/footer regions and the aria wiring onto the card. */}
+      <Card
+        className="lq-section-card"
+        aria-labelledby={hasHeader ? headerId : undefined}
+        aria-describedby={hasFooter ? footerId : undefined}
+      >
+        {children}
+      </Card>
+      {hasFooter ? (
+        <div id={footerId} className="lq-section-footer">
+          <TextLabel variant="caption" color="secondary">
+            {footer}
+          </TextLabel>
+        </div>
+      ) : null}
+    </div>
+  )
+}
+
+Section.displayName = "Section"
+
+/**
+ * Form — the grouped page-level stack of `\@liquidify/react`.
+ *
+ * Renders a single non-interactive `<div role="group" class="lq-form" data-background="…">`
+ * containing `children` (typically {@link Section}s) stacked vertically with
+ * a uniform inter-child gap. When `pageBackground="grouped"` (default) the
+ * root paints an opaque page fill; when `"hidden"` the root is transparent
+ * and the host backdrop shows through the inter-section gaps. `Form` draws
+ * no card and no separator of
+ * its own — that is entirely `Section`'s responsibility. There is no moving
+ * element and no glass surface — `Form` is static, like `GroupBox`/
+ * `LabeledContent`.
+ *
+ * Exposed as a compound component: the callable root plus the
+ * {@link Section} accessor (`Form.Section`), the exact same component as the
+ * standalone `Section` export, re-attached purely for call-site
+ * discoverability.
+ *
+ * @param props - See {@link FormProps}.
+ *
+ * @remarks
+ * - Named export only. No default export (ADR-0016, biome).
+ * - Styling tokens-only (ADR-0003).
+ * - The {@link useGlass} call is the obligatory-glass engine seam (ADR-0012
+ *   D3), called every render; its returned props are never applied.
+ * - No `tabIndex`: `Form` is never part of the tab sequence.
+ * - Not a native `<form>` element: `Form` is a layout grouping for a settings
+ *   screen, not an HTML submission form — there is nothing to submit, no
+ *   `action`, no `method` (spec ## Accessibility).
+ *
+ * @example
+ * ```tsx
+ * <Form pageBackground="hidden">
+ *   <Form.Section title="Profile">
+ *     <LabeledContent label="Name" value="Ada Lovelace" />
+ *   </Form.Section>
+ * </Form>
+ * ```
+ */
+const FormRoot = ({ children, pageBackground = "grouped", className, ref: forwardedRef }: FormProps): ReactElement => {
+  // Engine seam (D3 / glass_required): called every render, but FormRoot
+  // never applies the returned props — the opaque page fill (when present)
+  // is a flat token-driven CSS background, not a glass surface (spec
+  // ## Anatomy / ## Glass).
+  useGlass({ material: "clear", perf: "low" })
+
+  const [, setRef] = useForwardedRef<HTMLElement>(forwardedRef)
+
+  const baseId = useId()
+
+  // Auto-associate composable Form.Header / Form.Footer with the Body they
+  // bracket (spec ## Accessibility): a Header immediately before a Body names
+  // it (aria-labelledby), a Footer immediately after describes it
+  // (aria-describedby). Ids are derived from a single stable useId() suffixed
+  // by child index, so they stay stable across renders. Non-Header/Footer/Body
+  // children pass through untouched.
+  const items = Children.toArray(children)
+  const typeOf = (node: ReactNode): unknown => (isValidElement(node) ? node.type : undefined)
+  const idFor = (node: ReactNode, index: number): string | undefined => {
+    if (typeOf(node) === Header) return `${baseId}-h${index}`
+    if (typeOf(node) === Footer) return `${baseId}-f${index}`
+    return undefined
+  }
+  const wired = items.map((node, index) => {
+    const kind = typeOf(node)
+    if (kind === Header || kind === Footer) {
+      return cloneElement(node as ReactElement<FormHeaderProps>, { id: idFor(node, index) })
+    }
+    if (kind === Body) {
+      const labelledby = typeOf(items[index - 1]) === Header ? idFor(items[index - 1], index - 1) : undefined
+      const describedby = typeOf(items[index + 1]) === Footer ? idFor(items[index + 1], index + 1) : undefined
+      if (!labelledby && !describedby) return node
+      return cloneElement(node as ReactElement<FormBodyProps>, {
+        "aria-labelledby": labelledby,
+        "aria-describedby": describedby,
+      })
+    }
+    return node
+  })
+
+  return (
+    // biome-ignore lint/a11y/useSemanticElements: SwiftUI Form is a settings-screen layout grouping, not an HTML submission form — rendering a native <form> would incorrectly imply submit semantics this component never provides (spec ## Accessibility). role="group" on a plain <div> is the correct WAI-ARIA primitive here.
+    <div
+      ref={setRef}
+      role="group"
+      data-background={pageBackground}
+      className={["lq-form", className].filter(Boolean).join(" ")}
+    >
+      {wired}
+    </div>
+  )
+}
+
+FormRoot.displayName = "Form"
+
+/**
+ * Props for the {@link Form.Body} component.
+ *
+ * Extends {@link ControlProps} (ADR-0023) — a plain presentational base, so no
+ * `material`/`perf`, no `tint`, and no `size`.
+ */
+export interface FormBodyProps extends ControlProps {
+  /**
+   * The row content. `Body` accepts arbitrary children and auto-inserts a
+   * hairline separator between every direct child but the first — the same
+   * rule as {@link Section}. Rows are typically {@link Form.Body.Row}s but any
+   * node is accepted.
+   */
+  readonly children: ReactNode
+
+  /**
+   * Accessible-name wiring, injected by {@link Form} when a {@link Form.Header}
+   * sits immediately before this `Body` (spec ## Accessibility). Not meant to be
+   * set by hand — a standalone `Body` is an intentionally unnamed group.
+   */
+  readonly "aria-labelledby"?: string
+
+  /**
+   * Accessible-description wiring, injected by {@link Form} when a
+   * {@link Form.Footer} sits immediately after this `Body`. Not meant to be set
+   * by hand.
+   */
+  readonly "aria-describedby"?: string
+}
+
+/**
+ * Props for the {@link Form.Body.Row} component.
+ *
+ * Extends {@link ControlProps} (ADR-0023) — a plain presentational base.
+ */
+export interface FormBodyRowProps extends ControlProps {
+  /**
+   * The row slots. Conventionally two children — the first aligns leading and
+   * grows to fill the row, the rest hug the trailing edge; neither stretches on
+   * the cross axis (they are vertically centred). There is no arity guard
+   * (matching MUI `Stack` / Chakra `Flex` / Mantine `Group`): one child fills
+   * the leading slot, three-plus each get a slot with only the first growing.
+   */
+  readonly children: ReactNode
+}
+
+/**
+ * Form.Body.Row — the two-slot flex row of a {@link Form.Body}.
+ *
+ * Renders `<div class="lq-form-body-row">` wrapping `children` verbatim. Layout
+ * lives entirely in `styles.css` (ADR-0003): `display:flex`,
+ * `align-items:center` (cross axis, no stretch), first child `flex:1 1 auto`
+ * (grows), later children `flex:0 0 auto` (hug) — so a two-child row reads as
+ * leading-label / trailing-value with only the label growing.
+ *
+ * @param props - See {@link FormBodyRowProps}.
+ *
+ * @remarks
+ * - No glass seam and no `role`: a pure layout wrapper. Focusable content
+ *   inside is reached in natural DOM order.
+ * - No arity guard by design (spec ## Variants).
+ */
+const Row = ({ children, className, ref: forwardedRef }: FormBodyRowProps): ReactElement => {
+  const [, setRef] = useForwardedRef<HTMLElement>(forwardedRef)
+
+  return (
+    <div ref={setRef} className={["lq-form-body-row", className].filter(Boolean).join(" ")}>
+      {children}
+    </div>
+  )
+}
+
+Row.displayName = "Form.Body.Row"
+
+/**
+ * Form.Body — the header/footer-less opaque row-group card of `Form`.
+ *
+ * The chrome-lite sibling of {@link Section}: it paints the same opaque inset
+ * card (`--lq-color-bg-secondary` / `--lq-radius-14`) and auto-inserts the same
+ * hairline {@link Divider} between every direct child but the first, but carries
+ * no header, no footer, no title, and no `aria-labelledby`/`aria-describedby` —
+ * an intentionally unnamed group for callers who want only the fill + separators
+ * + {@link Form.Body.Row} rows. Exposed as a compound accessor
+ * (`Form.Body.Row`).
+ *
+ * @param props - See {@link FormBodyProps}.
+ *
+ * @remarks
+ * - Styling tokens-only (ADR-0003).
+ * - The {@link useGlass} call is the obligatory-glass engine seam (ADR-0012
+ *   D3), called every render; its returned props are never applied — the card
+ *   paints a flat token-driven fill, exactly like {@link Section}'s card.
+ * - No `tabIndex`: never part of the tab sequence.
+ */
+const Body = ({
+  children,
+  className,
+  ref: forwardedRef,
+  "aria-labelledby": labelledBy,
+  "aria-describedby": describedBy,
+}: FormBodyProps): ReactElement => {
+  // Engine seam (D3 / glass_required): called every render, returned props
+  // never applied — the opaque fill is a flat token-driven CSS background, not
+  // a glass surface (mirrors Section).
+  useGlass({ material: "clear", perf: "low" })
+
+  // The opaque inset card + auto-inserted hairline row separators are the
+  // shared {@link Card} primitive; Form.Body is Card with no header/footer
+  // region and the `lq-form-body` scoping class (spec ## Anatomy).
+  return (
+    <Card
+      ref={forwardedRef}
+      className={["lq-form-body", className].filter(Boolean).join(" ")}
+      aria-labelledby={labelledBy}
+      aria-describedby={describedBy}
+    >
+      {children}
+    </Card>
+  )
+}
+
+Body.displayName = "Form.Body"
+
+/**
+ * `Form.Body` compound: the callable card plus its {@link Row} accessor.
+ */
+const FormBody = Object.assign(Body, { Row })
+
+/**
+ * Props for the {@link Form.Header} / {@link Form.Footer} components.
+ *
+ * Extends {@link ControlProps} (ADR-0023) — a plain presentational base.
+ */
+export interface FormHeaderProps extends ControlProps {
+  /**
+   * The header/footer content. A bare `string` routes through the shared
+   * `TextLabel` guard (ADR-0028) into the region's internal `Text` — `Header`
+   * as `variant="headline"` `color="secondary"`, `Footer` as `variant="caption"`
+   * `color="secondary"`, mirroring {@link Section}. Any other `ReactNode` passes
+   * through unwrapped so the caller keeps ownership of its own typography.
+   */
+  readonly children: ReactNode
+
+  /**
+   * Per-instance typography override for a `string` child, forwarded to the
+   * region's internal `Text` (ADR-0028). Token-backed axes only; ignored when
+   * the child is a `ReactNode` — the caller already owns that typography.
+   */
+  readonly labelProps?: LabelProps
+
+  /**
+   * The region's DOM `id`, injected by {@link Form} so the adjacent
+   * {@link Form.Body} can reference it via `aria-labelledby`/`aria-describedby`
+   * (spec ## Accessibility). Not meant to be set by hand.
+   */
+  readonly id?: string
+}
+
+/**
+ * Form.Header — a standalone, composable section header for a {@link Form}.
+ *
+ * The composition counterpart to {@link Section}'s `title`/`header` prop: place
+ * it immediately before a {@link Form.Body} and `Form` auto-wires the Body's
+ * `aria-labelledby` to this region's `id` (spec ## Accessibility). Renders
+ * `<div class="lq-form-header">` with the same headline/secondary typography as
+ * a `Section` header.
+ *
+ * @param props - See {@link FormHeaderProps}.
+ */
+const Header = ({ children, labelProps, className, id, ref: forwardedRef }: FormHeaderProps): ReactElement => {
+  const [, setRef] = useForwardedRef<HTMLElement>(forwardedRef)
+
+  return (
+    <div ref={setRef} id={id} className={["lq-form-header", className].filter(Boolean).join(" ")}>
+      <TextLabel variant="headline" color="secondary" {...labelProps}>
+        {children}
+      </TextLabel>
+    </div>
+  )
+}
+
+Header.displayName = "Form.Header"
+
+/**
+ * Form.Footer — a standalone, composable section footer for a {@link Form}.
+ *
+ * The composition counterpart to {@link Section}'s `footer` prop: place it
+ * immediately after a {@link Form.Body} and `Form` auto-wires the Body's
+ * `aria-describedby` to this region's `id`. Renders `<div class="lq-form-footer">`
+ * with the same caption/secondary typography as a `Section` footer.
+ *
+ * @param props - See {@link FormHeaderProps}.
+ */
+const Footer = ({ children, labelProps, className, id, ref: forwardedRef }: FormHeaderProps): ReactElement => {
+  const [, setRef] = useForwardedRef<HTMLElement>(forwardedRef)
+
+  return (
+    <div ref={setRef} id={id} className={["lq-form-footer", className].filter(Boolean).join(" ")}>
+      <TextLabel variant="caption" color="secondary" {...labelProps}>
+        {children}
+      </TextLabel>
+    </div>
+  )
+}
+
+Footer.displayName = "Form.Footer"
+
+export const Form = Object.assign(FormRoot, { Section, Body: FormBody, Header, Footer })

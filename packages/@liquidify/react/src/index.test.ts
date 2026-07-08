@@ -18,9 +18,11 @@ describe("@liquidify/react barrel", () => {
     expect(typeof api.Button).toBe("function")
     expect(typeof api.ContextMenu).toBe("function")
     expect(typeof api.Divider).toBe("function")
+    expect(typeof api.Form).toBe("function")
     expect(typeof api.Icon).toBe("function")
     expect(typeof api.Picker).toBe("function")
     expect(typeof api.ProgressIndicator).toBe("function")
+    expect(typeof api.Section).toBe("function")
     expect(typeof api.SegmentedControl).toBe("function")
     expect(typeof api.ShareLink).toBe("function")
     expect(typeof api.Sheet).toBe("function")
@@ -42,6 +44,7 @@ describe("@liquidify/react barrel", () => {
       "Button",
       "ContextMenu",
       "Divider",
+      "Form",
       "Icon",
       "LIQUID_ACCENT",
       "LIQUID_COLORS",
@@ -49,6 +52,7 @@ describe("@liquidify/react barrel", () => {
       "Picker",
       "ProgressIndicator",
       "SIZE_SCALE",
+      "Section",
       "SegmentedControl",
       "ShareLink",
       "Sheet",

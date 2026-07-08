@@ -5148,3 +5148,206 @@
   align-self: stretch;
   margin-inline: var(--lq-space-8);
 }
+
+/* ======================================================================== */
+/* Card (shared/card.tsx) — LQ-721: the opaque inset row-group card shared   */
+/* by Section and Form.Body. Owns the flat grouped-background fill + radius + */
+/* symmetric inset that both previously duplicated verbatim (spec ## Anatomy);*/
+/* the caller adds its own scoping class (.lq-section-card / .lq-form-body)   */
+/* alongside this base. No .lq-glass — the useGlass() seam stays on the host  */
+/* component (Section / Form.Body), not on this shared primitive.            */
+/* ======================================================================== */
+.lq-card {
+  /*
+   * Component-local geometry tokens (ADR-0026, padding_symmetry). The card has
+   * no thumb/track — a padded card sized to its content — but the checker's
+   * two-axis contract still applies: ONE --lq-card-pad drives BOTH padding
+   * axes; --lq-card-track-h/-thumb-h are the vestigial static-analysis anchors
+   * (never applied to layout), mirroring Section/GroupBox.
+   */
+  --lq-card-track-h: var(--lq-space-32);
+  --lq-card-pad: var(--lq-space-16);
+  --lq-card-thumb-h: calc(var(--lq-card-track-h, var(--lq-space-32)) - 2 * var(--lq-card-pad, var(--lq-space-16)));
+  --lq-card-hpad: var(--lq-card-pad, var(--lq-space-16));
+
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--lq-radius-14);
+  /* Scheme-aware card fill: --lq-color-bg-secondary reads well on light but
+     carries no scheme-aware -light/-dark pair (the known token-scale gap), so
+     on dark it stays too light. Pair it with a darker system grey
+     (--lq-color-system-gray-5-default-dark, #2C2C2E — two steps down from the
+     gray-3 the row divider uses) so the card sits clearly darker than its rows
+     in dark mode. */
+  background-color: light-dark(var(--lq-color-bg-secondary), var(--lq-color-system-gray-5-default-dark));
+  /* Symmetric inset (ADR-0026 padding_symmetry): ONE --lq-card-pad drives both
+     axes, so rows inset equally from every card edge. */
+  padding-block: var(--lq-card-pad, var(--lq-space-16));
+  padding-inline: var(--lq-card-hpad, var(--lq-space-16));
+}
+
+/* ======================================================================== */
+/* Form / Section — LQ-tbd (the grouped-settings layout pair, spec          */
+/* ## Purpose): two DOM roots sharing one card-fill/radius vocabulary.      */
+/*                                                                          */
+/* .lq-form is the page-level stack — it draws NO card and NO separator of  */
+/* its own, only the optional opaque page fill via [data-background]        */
+/* ("grouped" | "hidden"). .lq-section wraps the shared .lq-card (the opaque */
+/* inset row-group card, fill/radius/inset above) with an optional header    */
+/* above / footer below; .lq-card owns the auto-inserted hairline row        */
+/* separators (the shared <Divider>, role="separator").                     */
+/*                                                                          */
+/* Neither root ever carries .lq-glass — both call useGlass() only to       */
+/* satisfy the obligatory-glass engine seam (ADR-0012 D3); the visible      */
+/* surface is a flat token-driven fill (spec ## Glass).                     */
+/*                                                                          */
+/* Known token-scale gap (spec ## Tokens, inherited from GroupBox, tracked  */
+/* as follow-up, LQ-tbd): --lq-color-bg-primary/-secondary carry no         */
+/* scheme-aware -light/-dark pair today, so both fills are declared flat    */
+/* (not wrapped in light-dark()).                                          */
+/*                                                                          */
+/* Token-driven geometry (ADR-0026, padding_symmetry):                      */
+/*   --lq-form-pad         ONE inset token, both padding axes of the page   */
+/*                         stack; --lq-form-track-h/-thumb-h are vestigial  */
+/*                         checker anchors (Form sizes to its content, no   */
+/*                         real moving element — the LabeledContent/        */
+/*                         EmptyState/GroupBox vestigial-anchor pattern)    */
+/*   --lq-section-pad      ONE inset token, both padding axes of each row's */
+/*                         content inset inside the card; same vestigial-   */
+/*                         anchor contract via --lq-section-track-h/-thumb-h*/
+/* ======================================================================== */
+
+.lq-form {
+  /*
+   * Component-local geometry tokens (ADR-0026, padding_symmetry). Form has
+   * no thumb/track — it is a padded stack sized to its content — but the
+   * checker's two-axis contract still applies uniformly across the catalog:
+   * ONE --lq-form-pad token drives BOTH padding axes; --lq-form-track-h/
+   * -thumb-h are static-analysis safety nets the checker reads and are
+   * never applied to layout (mirrors GroupBox's vestigial-anchor pattern).
+   */
+  --lq-form-track-h: var(--lq-space-32);
+  --lq-form-pad: var(--lq-space-16);
+  --lq-form-thumb-h: calc(var(--lq-form-track-h, var(--lq-space-32)) - 2 * var(--lq-form-pad, var(--lq-space-16)));
+  --lq-form-hpad: var(--lq-form-pad, var(--lq-space-16));
+
+  /* Inter-Section gap (spec ## Tokens). */
+  --lq-form-gap: var(--lq-space-24);
+
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--lq-form-gap, var(--lq-space-24));
+  padding-block: var(--lq-form-pad, var(--lq-space-16));
+  padding-inline: var(--lq-form-hpad, var(--lq-space-16));
+}
+
+.lq-form[data-background="grouped"] {
+  /* Flat value, not light-dark() — see the known token-scale gap noted above. */
+  background-color: var(--lq-color-bg-primary);
+}
+
+.lq-form[data-background="hidden"] {
+  background-color: transparent;
+}
+
+.lq-section {
+  /*
+   * Component-local geometry tokens (ADR-0026, padding_symmetry). Section
+   * has no thumb/track — it is a padded card sized to its content — but the
+   * checker's two-axis contract still applies uniformly across the catalog:
+   * ONE --lq-section-pad token drives BOTH padding axes; --lq-section-
+   * track-h/-thumb-h are static-analysis safety nets the checker reads and
+   * are never applied to layout (mirrors GroupBox's vestigial-anchor
+   * pattern). --lq-section-hpad also doubles as the separator's leading
+   * inset offset, so the hairline starts under the row's own text.
+   */
+  --lq-section-track-h: var(--lq-space-32);
+  --lq-section-pad: var(--lq-space-16);
+  --lq-section-thumb-h: calc(
+    var(--lq-section-track-h, var(--lq-space-32)) -
+    2 *
+    var(--lq-section-pad, var(--lq-space-16))
+  );
+  --lq-section-hpad: var(--lq-section-pad, var(--lq-space-16));
+  /* Header/footer vertical inset — smaller than the horizontal by default. */
+  --lq-section-vpad: var(--lq-space-8);
+
+  /* Header/footer-to-card gaps (spec ## Tokens). Default 0 — the header/
+     footer own their spacing via padding-block; the margin seam stays
+     overridable for a themed gap. */
+  --lq-section-header-gap: 0;
+  --lq-section-footer-gap: 0;
+
+  box-sizing: border-box;
+  display: block;
+}
+
+.lq-section-header {
+  display: block;
+  margin-block-end: var(--lq-section-header-gap, var(--lq-space-8));
+  /* Vertical inset smaller than horizontal by default (spec ## Tokens). */
+  padding-block: var(--lq-section-vpad, var(--lq-space-8));
+  padding-inline: var(--lq-section-hpad, var(--lq-space-16));
+}
+
+/* .lq-section-card carries no visual of its own — the fill/radius/inset and
+   auto-separators are the shared .lq-card base (see above). This class remains
+   only as Section's scoping hook on the same element. */
+
+.lq-section-footer {
+  display: block;
+  margin-block-start: var(--lq-section-footer-gap, var(--lq-space-8));
+  /* Vertical inset smaller than horizontal by default (spec ## Tokens). */
+  padding-block: var(--lq-section-vpad, var(--lq-space-8));
+  padding-inline: var(--lq-section-hpad, var(--lq-space-16));
+}
+
+.lq-form-body {
+  /*
+   * The header/footer-less sibling of the Section card (spec ## Anatomy):
+   * fill/radius/inset + auto-inserted separators are the shared .lq-card base
+   * (this element carries both `lq-card` and `lq-form-body`). The only local
+   * token is the Row's two-slot gap, inherited by .lq-form-body-row children.
+   */
+  --lq-form-body-row-gap: var(--lq-space-16);
+}
+
+.lq-form-body-row {
+  box-sizing: border-box;
+  display: flex;
+  /* Cross axis: the two slots are vertically centred and neither stretches to
+     the row's height — a control (Toggle/Slider/Picker) centres against its
+     label, the standard settings-row look (spec ## Variants). */
+  align-items: center;
+  gap: var(--lq-form-body-row-gap, var(--lq-space-16));
+}
+
+/* First slot grows to fill the row; every later slot hugs its content and is
+   pushed to the trailing edge — "only left can grow, neither stretches"
+   (spec ## Variants). */
+.lq-form-body-row > :first-child {
+  flex: 1 1 auto;
+}
+
+.lq-form-body-row > :not(:first-child) {
+  flex: 0 0 auto;
+}
+
+.lq-form-header,
+.lq-form-footer {
+  /*
+   * Composable section header/footer for a Form — the standalone counterpart
+   * to Section's header/footer props, sharing their typography and inset so the
+   * text lines up with a Body's leading edge. Vertical inset smaller than
+   * horizontal by default, mirroring .lq-section-header/.lq-section-footer.
+   */
+  --lq-form-hf-hpad: var(--lq-space-16);
+  --lq-form-hf-vpad: var(--lq-space-8);
+
+  box-sizing: border-box;
+  display: block;
+  padding-block: var(--lq-form-hf-vpad, var(--lq-space-8));
+  padding-inline: var(--lq-form-hf-hpad, var(--lq-space-16));
+}
