@@ -145,17 +145,10 @@ DOM roots — two, one per public component, both non-interactive:
   composable counterpart to `Section`'s `footer` prop: same caption/secondary
   typography. Placed immediately **after** a `Form.Body`, `Form` auto-wires that
   Body's `aria-describedby` to this region's `id`.
-- **`Form.Body.Row`** — `<div class="lq-form-body-row">`, a two-slot flex row
-  for a `Body`. Layout is tokens-only CSS (ADR-0003): `display:flex`,
-  `align-items:center` (cross axis — the two slots are vertically centred and
-  neither stretches to the row height), the **first** child `flex:1 1 auto`
-  (grows to fill the leading slot) and every later child `flex:0 0 auto` (hugs
-  its content at the trailing edge), separated by `--lq-form-body-row-gap`. So a
-  two-child row reads leading-label / trailing-value with only the label
-  growing. No `role` and no glass — a pure layout wrapper. **No arity guard**
-  (matching MUI `Stack` / Chakra `Flex` / Mantine `Group`): one child fills the
-  leading slot, three-plus each get a slot with only the first growing. Reached
-  as `Form.Body.Row` (`Form.Body = Object.assign(Body, { Row })`).
+A `Body`'s rows are `LabeledContent`s: each seats a leading label that grows
+against a trailing value or control that hugs the edge (`align="center"` centres
+the label against a control) — the row layout `LabeledContent` owns directly, so
+`Form` ships no row primitive of its own.
 
 Division of labour (verbatim from `understand.md` §0, the resolved boundary):
 `Form` owns the vertical stack of `children`, the inter-section gap, and the
@@ -173,7 +166,7 @@ per `sim-brief.md`'s proposed vocabulary, each rendered light + dark:
 |---|---|
 | Layout | The full grouped/inset-grouped structure verbatim: `Form` with `pageBackground="hidden"` wrapping the two `Section` cards stacked with the inter-section gap — the demo's `.formStyle(.grouped)` + `.scrollContentBackground(.hidden)` composition. |
 | Content | `Section` composition in isolation: the `"Profile"` string-title section (`LabeledContent` + `Picker` rows) and the `"Preferences"` header/footer section (`Toggle` + `Slider` rows), demonstrating both header shapes, the footer, and the auto-inserted row separator. |
-| Rows | Composable `Form.Header` / `Form.Body` / `Form.Footer` with `Form.Body.Row` rows — Profile (`Name` / `Theme`) and Preferences (`Notifications` / `Volume`), a trailing footer. Each header names the Body it precedes; the footer describes the Body it follows. Every row uses exactly two children: a leading label `Text` that grows, and a trailing value/control that hugs the trailing edge, vertically centred. |
+| Rows | Composable `Form.Header` / `Form.Body` / `Form.Footer` with `LabeledContent` rows — Profile (`Name` / `Theme`) and Preferences (`Notifications` / `Volume`), a trailing footer. Each header names the Body it precedes; the footer describes the Body it follows. Each row is a `LabeledContent`: a leading label that grows against a trailing value or control that hugs the edge (`align="center"` centres the label against a control). |
 
 `Density` (`STORY_SECTION_VOCAB`) is not shipped in v1 — Form/Section expose
 no row-density axis (see Out of scope).
@@ -233,19 +226,18 @@ the reference exercises exactly one: `pageBackground="hidden"` wrapping a
 | `Section(_:isExpanded:content:)` / `init(isExpanded:content:header:)` (collapsible) | — (out of scope v1) | Not exercised (a `List`-sidebar affordance); would introduce a controlled `expanded`/`defaultExpanded`/`onExpandedChange` triad — deferred, see Out of scope. |
 | `init(header:content:)` / `init(footer:content:)` / `init(header:footer:content:)` (deprecated) | — | Superseded by `content:header:footer:`; not surfaced. |
 
-**Form.Body / Form.Body.Row** (Liquidify composition additions — no SwiftUI init)
+**Form.Body** (Liquidify composition addition — no SwiftUI init)
 
 | Construct | React prop | Notes |
 |---|---|---|
-| `Form.Body` | `children: ReactNode` (required) | Header/footer-less opaque card; auto-inserts hairline separators between direct children, exactly like `Section`'s card. No `title`/`header`/`footer`, no `aria-labelledby`/`aria-describedby`. |
-| `Form.Body.Row` | `children: ReactNode` (required) | Two-slot flex row: first child grows leading (`flex:1 1 auto`), the rest hug trailing (`flex:0 0 auto`), centred cross-axis, neither stretches. No arity guard. |
+| `Form.Body` | `children: ReactNode` (required) | Header/footer-less opaque card; auto-inserts hairline separators between direct children, exactly like `Section`'s card. No `title`/`header`/`footer`, no `aria-labelledby`/`aria-describedby`. Rows are `LabeledContent`s, which own their own two-slot layout. |
 | `Form.Header` | `children: ReactNode` (required), `labelProps?: LabelProps` | Composable section header: `string`→`TextLabel` (headline/secondary), `ReactNode` passthrough. Placed before a `Body`, `Form` wires the Body's `aria-labelledby` to its `id`. |
 | `Form.Footer` | `children: ReactNode` (required), `labelProps?: LabelProps` | Composable section footer: `string`→`TextLabel` (caption/secondary), `ReactNode` passthrough. Placed after a `Body`, `Form` wires the Body's `aria-describedby` to its `id`. |
 
-`FormBodyProps`/`FormBodyRowProps`/`FormHeaderProps extends ControlProps`
-(ADR-0023): plain presentational bases — no `material`/`perf`, no `tint`, no
-`size`, no value-control marker. `Form.Header`/`Form.Footer` share
-`FormHeaderProps`; their `id` is injected by `Form`, not set by hand.
+`FormBodyProps`/`FormHeaderProps extends ControlProps` (ADR-0023): plain
+presentational bases — no `material`/`perf`, no `tint`, no `size`, no
+value-control marker. `Form.Header`/`Form.Footer` share `FormHeaderProps`;
+their `id` is injected by `Form`, not set by hand.
 
 `FormProps`/`SectionProps extends ControlProps` (ADR-0023): both are plain
 presentational bases — no `material`/`perf`, no `tint`, no `size`. Neither

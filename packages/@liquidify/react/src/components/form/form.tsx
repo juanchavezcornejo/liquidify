@@ -358,7 +358,7 @@ export interface FormBodyProps extends ControlProps {
   /**
    * The row content. `Body` accepts arbitrary children and auto-inserts a
    * hairline separator between every direct child but the first — the same
-   * rule as {@link Section}. Rows are typically {@link Form.Body.Row}s but any
+   * rule as {@link Section}. Rows are typically {@link LabeledContent}s but any
    * node is accepted.
    */
   readonly children: ReactNode
@@ -379,50 +379,6 @@ export interface FormBodyProps extends ControlProps {
 }
 
 /**
- * Props for the {@link Form.Body.Row} component.
- *
- * Extends {@link ControlProps} (ADR-0023) — a plain presentational base.
- */
-export interface FormBodyRowProps extends ControlProps {
-  /**
-   * The row slots. Conventionally two children — the first aligns leading and
-   * grows to fill the row, the rest hug the trailing edge; neither stretches on
-   * the cross axis (they are vertically centred). There is no arity guard
-   * (matching MUI `Stack` / Chakra `Flex` / Mantine `Group`): one child fills
-   * the leading slot, three-plus each get a slot with only the first growing.
-   */
-  readonly children: ReactNode
-}
-
-/**
- * Form.Body.Row — the two-slot flex row of a {@link Form.Body}.
- *
- * Renders `<div class="lq-form-body-row">` wrapping `children` verbatim. Layout
- * lives entirely in `styles.css` (ADR-0003): `display:flex`,
- * `align-items:center` (cross axis, no stretch), first child `flex:1 1 auto`
- * (grows), later children `flex:0 0 auto` (hug) — so a two-child row reads as
- * leading-label / trailing-value with only the label growing.
- *
- * @param props - See {@link FormBodyRowProps}.
- *
- * @remarks
- * - No glass seam and no `role`: a pure layout wrapper. Focusable content
- *   inside is reached in natural DOM order.
- * - No arity guard by design (spec ## Variants).
- */
-const Row = ({ children, className, ref: forwardedRef }: FormBodyRowProps): ReactElement => {
-  const [, setRef] = useForwardedRef<HTMLElement>(forwardedRef)
-
-  return (
-    <div ref={setRef} className={["lq-form-body-row", className].filter(Boolean).join(" ")}>
-      {children}
-    </div>
-  )
-}
-
-Row.displayName = "Form.Body.Row"
-
-/**
  * Form.Body — the header/footer-less opaque row-group card of `Form`.
  *
  * The chrome-lite sibling of {@link Section}: it paints the same opaque inset
@@ -430,8 +386,7 @@ Row.displayName = "Form.Body.Row"
  * hairline {@link Divider} between every direct child but the first, but carries
  * no header, no footer, no title, and no `aria-labelledby`/`aria-describedby` —
  * an intentionally unnamed group for callers who want only the fill + separators
- * + {@link Form.Body.Row} rows. Exposed as a compound accessor
- * (`Form.Body.Row`).
+ * + rows (typically {@link LabeledContent}s).
  *
  * @param props - See {@link FormBodyProps}.
  *
@@ -470,11 +425,6 @@ const Body = ({
 }
 
 Body.displayName = "Form.Body"
-
-/**
- * `Form.Body` compound: the callable card plus its {@link Row} accessor.
- */
-const FormBody = Object.assign(Body, { Row })
 
 /**
  * Props for the {@link Form.Header} / {@link Form.Footer} components.
@@ -555,4 +505,4 @@ const Footer = ({ children, labelProps, className, id, ref: forwardedRef }: Form
 
 Footer.displayName = "Form.Footer"
 
-export const Form = Object.assign(FormRoot, { Section, Body: FormBody, Header, Footer })
+export const Form = Object.assign(FormRoot, { Section, Body, Header, Footer })

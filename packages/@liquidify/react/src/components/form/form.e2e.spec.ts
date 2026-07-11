@@ -98,19 +98,21 @@ test.describe("Form / Section", () => {
     }
   })
 
-  test("Form.Body.Row: first slot grows leading, trailing slot hugs the right edge", async ({ page }) => {
+  test("LabeledContent row: label pinned leading, trailing slot hugs the right edge", async ({ page }) => {
     await page.goto(STORY)
-    const row = page.locator(".lq-form-body-row").first()
+    // The Rows StorySection seats its controls in align='center' LabeledContent
+    // rows — the layout absorbed from the former Form.Body.Row.
+    const row = page.locator('.lq-form-body .lq-labeled-content[data-align="center"]').first()
     await expect(row).toBeVisible()
     const rowBox = await row.boundingBox()
     const left = await row.locator("> *").first().boundingBox()
     const right = await row.locator("> *").last().boundingBox()
     if (!rowBox || !left || !right) throw new Error("missing box")
-    // Leading slot pinned to the row's left edge.
+    // Leading label pinned to the row's left edge.
     expect(left.x).toBeLessThan(rowBox.x + 2)
-    // Trailing slot pushed to the row's right edge (only the leading slot grows).
+    // Trailing slot pushed to the row's right edge.
     expect(right.x + right.width).toBeGreaterThan(rowBox.x + rowBox.width - 2)
-    // The two slots do not overlap — the grown leading slot ends before the trailing one.
+    // The two slots do not overlap.
     expect(left.x + left.width).toBeLessThanOrEqual(right.x + 1)
   })
 

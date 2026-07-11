@@ -31,6 +31,7 @@ import { cleanup, render, screen } from "@testing-library/react"
 import { createRef } from "react"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
 import { runAxeUnit } from "../../test-utils/axe-unit"
+import { LabeledContent } from "../labeled-content/labeled-content"
 import { Form, Section } from "./form"
 
 beforeEach(() => {
@@ -615,97 +616,25 @@ describe("Form.Body — row separators", () => {
 })
 
 // ---------------------------------------------------------------------------
-// 12. Form.Body.Row — two-slot flex row (spec ## Variants)
+// 12. Form.Body row composition — rows are LabeledContents (spec ## Anatomy)
 // ---------------------------------------------------------------------------
-describe("Form.Body.Row", () => {
-  it("wraps children in a lq-form-body-row container, first child left", () => {
-    render(
-      <Form.Body.Row>
-        <span data-testid="left">Name</span>
-        <span data-testid="right">Ada</span>
-      </Form.Body.Row>,
-    )
-    const row = document.querySelector(".lq-form-body-row") as HTMLElement
-    expect(row).toBeInTheDocument()
-    expect(row.children[0]).toHaveAttribute("data-testid", "left")
-    expect(row.children[1]).toHaveAttribute("data-testid", "right")
-  })
-
-  it("renders a single child without error (no arity guard)", () => {
-    render(
-      <Form.Body.Row>
-        <span data-testid="solo">Solo</span>
-      </Form.Body.Row>,
-    )
-    const row = document.querySelector(".lq-form-body-row") as HTMLElement
-    expect(row.children).toHaveLength(1)
-    expect(row.children[0]).toHaveAttribute("data-testid", "solo")
-  })
-
-  it("renders three children without error or warning (no arity guard)", () => {
-    render(
-      <Form.Body.Row>
-        <span data-testid="a">a</span>
-        <span data-testid="b">b</span>
-        <span data-testid="c">c</span>
-      </Form.Body.Row>,
-    )
-    expect((document.querySelector(".lq-form-body-row") as HTMLElement).children).toHaveLength(3)
-  })
-
-  it("does NOT insert Dividers between its own two children", () => {
-    render(
-      <Form.Body.Row>
-        <span>left</span>
-        <span>right</span>
-      </Form.Body.Row>,
-    )
-    expect(document.querySelectorAll(".lq-form-body-row .lq-divider")).toHaveLength(0)
-  })
-
-  it("forwards a consumer className and an object ref to the row <div>", () => {
-    const ref = createRef<HTMLElement>()
-    render(
-      <Form.Body.Row className="custom-row" ref={ref}>
-        <span>left</span>
-        <span>right</span>
-      </Form.Body.Row>,
-    )
-    const row = document.querySelector(".lq-form-body-row") as HTMLElement
-    expect(row.className.split(/\s+/)).toContain("custom-row")
-    expect(ref.current).toBe(row)
-  })
-})
-
-// ---------------------------------------------------------------------------
-// 13. Form.Body + Row composition (spec ## Anatomy)
-// ---------------------------------------------------------------------------
-describe("Form.Body + Form.Body.Row composition", () => {
-  it("two Rows in a Body get one Divider between them, none inside a Row", () => {
+describe("Form.Body + LabeledContent composition", () => {
+  it("two LabeledContent rows in a Body get one Divider between them, none inside a row", () => {
     render(
       <Form.Body>
-        <Form.Body.Row>
-          <span>Name</span>
-          <span>Ada</span>
-        </Form.Body.Row>
-        <Form.Body.Row>
-          <span>Theme</span>
-          <span>Auto</span>
-        </Form.Body.Row>
+        <LabeledContent label="Name" value="Ada" />
+        <LabeledContent label="Theme" value="Auto" />
       </Form.Body>,
     )
     expect(document.querySelectorAll(".lq-form-body > .lq-divider")).toHaveLength(1)
-    expect(document.querySelectorAll(".lq-form-body-row .lq-divider")).toHaveLength(0)
+    expect(document.querySelectorAll(".lq-labeled-content .lq-divider")).toHaveLength(0)
   })
 
   it("Form draws no card of its own — only Body does", () => {
     render(
       <Form>
         <Form.Body>
-          <Form.Body.Row>
-            <span>Name</span>
-            <span>Ada</span>
-          </Form.Body.Row>
+          <LabeledContent label="Name" value="Ada" />
         </Form.Body>
       </Form>,
     )
