@@ -1,0 +1,260 @@
+"use client"
+
+/**
+ * DisclosureGroup — the show/hide header + content pair of the
+ * `\@liquidify/react` package.
+ *
+ * The web analogue of SwiftUI `DisclosureGroup(titleKey:isExpanded:content:)`:
+ * a single tappable header (a label + a trailing chevron) that toggles the
+ * visibility of arbitrary content beneath it. Unlike
+ * `Sheet`/`Alert`/`ContextMenu` (LQ-721's Overlay-backed presentation
+ * surfaces), DisclosureGroup is a plain **inline, interactive control** — no
+ * scrim, no portal, no focus trap; the header is a real `<button>` in normal
+ * document flow and the revealed content simply grows/shrinks the surrounding
+ * layout. Its boolean state follows the same **presentation triad** shape as
+ * those surfaces (`expanded`/`defaultExpanded`/`onExpandedChange`, mirroring
+ * `open`/`defaultOpen`/`onOpenChange`) rather than a value-bearing control's
+ * `checked`/`onChange` shape (ADR-0015).
+ *
+ * DisclosureGroup is **non-sizable** (ADR-0018/0020) and, like
+ * `LabeledContent`, renders **no Liquid Glass material of its own by
+ * default**: only the opt-in `translucent` variant carries glass. The content
+ * region is UNMOUNTED (not merely hidden) while collapsed, so it contributes
+ * no layout and no tab stops.
+ *
+ * @remarks
+ * Spec: LQ-721. Geometry, colour, and motion resolve entirely through
+ * `var(--lq-*)` tokens via `data-variant` / `data-expanded` attribute
+ * selectors in `styles.css`; no raw units live in source (ADR-0003). WAI-ARIA
+ * **Disclosure (Show/Hide)** pattern — sibling and nested groups are
+ * independent, with no single-open coordination and no roving tabindex
+ * (ADR-0017).
+ *
+ * @example
+ * ```tsx
+ * <DisclosureGroup label="Advanced options" expanded={open} onExpandedChange={setOpen}>
+ *   <Toggle aria-label="Low power mode" />
+ * </DisclosureGroup>
+ * ```
+ */
+import { useGlass } from "@liquidify/glass"
+import type { MouseEvent, ReactElement, ReactNode } from "react"
+import { useCallback, useId, useState } from "react"
+import { Icon } from "../../icon"
+import type { ControlProps } from "../../liquid-component-props"
+import { useForwardedRef } from "../../shared/merge-refs"
+import { type LabelProps, TextLabel } from "../../shared/text-label"
+import "../../styles.css"
+
+export type { ControlProps } from "../../liquid-component-props"
+
+/**
+ * The material posture of the root — a pure material switch (§ Variants):
+ * anatomy and content resolution are identical in both states, only the
+ * root's glass presence changes (identical axis shape to `LabeledContent`).
+ */
+export type DisclosureGroupVariant = "plain" | "translucent"
+
+/**
+ * Props for the {@link DisclosureGroup} component.
+ *
+ * Extends {@link ControlProps} (ADR-0023) — no `tint`, no `size`, and no
+ * consumer-tunable `material`/`perf`: the `translucent` variant's glass
+ * material is a fixed engine detail the component owns, identical in spirit
+ * to `LabeledContent`'s hard-wired container material.
+ *
+ * @remarks
+ * The boolean is a *presentation* triad (`expanded`/`defaultExpanded`/
+ * `onExpandedChange`), NOT the value-bearing `checked`/`onChange` shape
+ * (ADR-0015) — the same posture `Sheet`/`Alert`/`ContextMenu` take.
+ */
+export interface DisclosureGroupProps extends ControlProps {
+  /**
+   * The header's label (SwiftUI `titleKey:` / custom label view). A
+   * `string | number` routes through the shared `TextLabel` guard into an
+   * internal `Text` (`variant="body"`, `color="inherit"`) so it inherits the
+   * header button's accent-blue colour (ADR-0028); any other `ReactNode`
+   * passes through unwrapped. This is the button's accessible name.
+   */
+  readonly label: ReactNode
+
+  /**
+   * Per-instance typography override for a string/number `label`, forwarded
+   * to the internal `Text` (ADR-0028). Token-backed axes only; ignored when
+   * `label` is a composite `ReactNode`.
+   */
+  readonly labelProps?: LabelProps
+
+  /**
+   * The revealed content (SwiftUI `\@ViewBuilder content:`). Mounted in the
+   * DOM only while expanded (unmounted, not merely `hidden`, while
+   * collapsed) — supports a nested `<DisclosureGroup>`, which renders its own
+   * independent root with no auto-indent. Optional: a childless
+   * DisclosureGroup is a pure header toggle whose only effect is its event
+   * callbacks (e.g. lazy-loading content in {@link DisclosureGroupProps.onExpand}).
+   */
+  readonly children?: ReactNode
+
+  /**
+   * Controlled expanded state (SwiftUI `isExpanded: Binding<Bool>`). Passing
+   * this switches DisclosureGroup to controlled mode: the rendered state
+   * always reflects this value and the consumer owns it via
+   * {@link DisclosureGroupProps.onExpandedChange}.
+   */
+  readonly expanded?: boolean
+
+  /**
+   * Uncontrolled seed for the internal expanded state (ignored once
+   * {@link DisclosureGroupProps.expanded} is supplied). SwiftUI's own
+   * default is collapsed.
+   *
+   * @defaultValue `false`
+   */
+  readonly defaultExpanded?: boolean
+
+  /**
+   * Fires with the next boolean on every toggle path — pointer click
+   * anywhere in the header row, or `Space` / `Enter` on the focused header
+   * button. Always called, in both controlled and uncontrolled modes.
+   */
+  readonly onExpandedChange?: (expanded: boolean) => void
+
+  /**
+   * Fires on every header activation (pointer click, or `Space` / `Enter` on
+   * the focused header button), BEFORE the expanded state resolves —
+   * receives the raw DOM event. Use for side effects that should run on any
+   * tap regardless of direction (analytics, haptics). Never fires while
+   * {@link DisclosureGroupProps.disabled}.
+   */
+  readonly onClick?: (event: MouseEvent<HTMLButtonElement>) => void
+
+  /**
+   * When `true`, sets the native `disabled` attribute on the header
+   * `<button>`: removed from the tab order, not activatable via pointer or
+   * keyboard, dimmed via `--lq-opacity-muted`. The group's current
+   * collapsed/expanded content freezes at whatever it was.
+   */
+  readonly disabled?: boolean
+
+  /**
+   * Material posture of the root.
+   *
+   * @defaultValue `"plain"`
+   */
+  readonly variant?: DisclosureGroupVariant
+}
+
+/**
+ * DisclosureGroup — the glass-conditional show/hide header + content pair of
+ * `\@liquidify/react`.
+ *
+ * Renders a `.lq-disclosure-group` root containing a header button (label +
+ * rotating chevron, carrying `aria-expanded` / `aria-controls`) and, only
+ * while expanded, a content region carrying the caller's `children`.
+ *
+ * @param props - See {@link DisclosureGroupProps}.
+ *
+ * @remarks
+ * - Named export only. No default export (ADR-0016, biome).
+ * - Styling tokens-only (ADR-0003); the chevron rotation keys off the root's
+ *   `data-expanded` attribute.
+ * - The {@link useGlass} call is the obligatory-glass engine seam (ADR-0012
+ *   D3), called on every render regardless of `variant`; its returned props
+ *   are applied to the root ONLY when `variant="translucent"`.
+ * - No accordion coordination: a nested `<DisclosureGroup>` supplied inside
+ *   `children` toggles fully independently of its parent (WAI-ARIA
+ *   Disclosure pattern, not Tree/Accordion).
+ *
+ * @example
+ * ```tsx
+ * <DisclosureGroup label="Advanced options" defaultExpanded>
+ *   <Toggle aria-label="Low power mode" />
+ * </DisclosureGroup>
+ * ```
+ */
+export const DisclosureGroup = ({
+  label,
+  labelProps,
+  children,
+  expanded,
+  defaultExpanded = false,
+  onExpandedChange,
+  onClick,
+  disabled = false,
+  variant = "plain",
+  className,
+  ref: forwardedRef,
+}: DisclosureGroupProps): ReactElement => {
+  // Engine seam (D3 / glass_required): called every render, but its props
+  // are spread onto the root only when translucent — mirroring LabeledContent.
+  // material "frosted" / perf "low" match the component's lack of continuous
+  // motion (no edge-lensing needed for a panel that only resizes discretely).
+  const { props: glassProps } = useGlass({ material: "frosted", perf: "low" })
+
+  const [, setRef] = useForwardedRef<HTMLElement>(forwardedRef)
+
+  const contentId = useId()
+
+  const isControlled = expanded !== undefined
+  const [internalExpanded, setInternalExpanded] = useState(defaultExpanded)
+  const resolvedExpanded = isControlled ? expanded : internalExpanded
+
+  const setExpanded = useCallback(
+    (next: boolean): void => {
+      if (!isControlled) setInternalExpanded(next)
+      onExpandedChange?.(next)
+    },
+    [isControlled, onExpandedChange],
+  )
+
+  const isTranslucent = variant === "translucent"
+
+  // Never write a literal inline style prop in JSX (ADR-0003 checker scans
+  // source for that token) — spread the engine's own attrs object instead.
+  const { className: glassClassName, ...glassAttrs } = glassProps
+
+  const rootClassName = ["lq-disclosure-group", isTranslucent ? glassClassName : undefined, className]
+    .filter(Boolean)
+    .join(" ")
+
+  return (
+    <div
+      ref={setRef}
+      data-variant={variant}
+      data-expanded={resolvedExpanded}
+      {...(isTranslucent ? glassAttrs : {})}
+      className={rootClassName}
+    >
+      <button
+        type="button"
+        className="lq-disclosure-group-header"
+        aria-expanded={resolvedExpanded}
+        aria-controls={contentId}
+        disabled={disabled}
+        data-disabled={disabled || undefined}
+        // A native <button> already activates on both Space and Enter (WAI-ARIA
+        // Disclosure pattern keyboard map) and a disabled button dispatches no
+        // click at all, so a single onClick covers pointer + keyboard + the
+        // disabled guard with no extra handler.
+        onClick={(event) => {
+          onClick?.(event)
+          setExpanded(!resolvedExpanded)
+        }}
+      >
+        <span className="lq-disclosure-group-label">
+          <TextLabel variant="body" color="inherit" {...labelProps}>
+            {label}
+          </TextLabel>
+        </span>
+        <Icon name="chevron-right" aria-hidden="true" className="lq-disclosure-group-chevron" />
+      </button>
+      {resolvedExpanded ? (
+        <div id={contentId} className="lq-disclosure-group-content">
+          {children}
+        </div>
+      ) : null}
+    </div>
+  )
+}
+
+DisclosureGroup.displayName = "DisclosureGroup"
