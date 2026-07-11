@@ -1,0 +1,160 @@
+"use client"
+
+/**
+ * GroupBox — the opaque titled container of the `\@liquidify/react` package.
+ *
+ * The web analogue of SwiftUI `GroupBox` — a titled card that groups related
+ * content ("Account", "Terms", "Storage") behind a single, visually-distinct
+ * surface so a screen reads as sections rather than an undifferentiated list.
+ * Unlike every tinted or glass-surfaced control in the catalog, and unlike
+ * `LabeledContent`'s opt-in `translucent` variant, GroupBox paints an
+ * **opaque grouped-background fill by default** — it is material-less in the
+ * same sense as {@link Gauge}/`EmptyState` (no `lq-glass` surface ever
+ * mounts) but, unique among the plain presentational family, it is never
+ * transparent either: the fill hides the backdrop completely.
+ *
+ * GroupBox is **purely presentational, non-interactive, and non-sizable**: it
+ * has no value, no controlled state, and no gesture — a pure function of
+ * `label` + `children`, re-evaluated on every render. Any statefulness inside
+ * it (a nested `Toggle`'s `checked`, a `ProgressIndicator`'s `value`) belongs
+ * entirely to its children.
+ *
+ * @remarks
+ * Spec: LQ-tbd. Geometry and colour resolve entirely through `var(--lq-*)`
+ * tokens via plain element/class selectors — including the
+ * `.lq-group-box .lq-group-box` descendant selector that steps a nested
+ * instance's fill one shade lighter — in `styles.css`; no raw units live in
+ * source (ADR-0003). `label` routes through the shared `TextLabel` guard
+ * (ADR-0028): a bare `string` is wrapped in the internal `Text`
+ * (`variant="headline"`, `weight="semibold"`, `color="secondary"`), while any other `ReactNode`
+ * (e.g. an icon+text composite) passes through unwrapped so the caller keeps
+ * ownership of its own typography/icon. Nesting needs no explicit prop — it
+ * is a purely structural/CSS-cascade consequence of composition, resolved by
+ * the descendant selector alone.
+ *
+ * @example
+ * ```tsx
+ * <GroupBox label="Account">
+ *   <LabeledContent label="Name" value="Ada Lovelace" />
+ *   <LabeledContent label="Plan" value="Pro" />
+ * </GroupBox>
+ *
+ * <GroupBox label={<><Icon name="doc.text" /> Terms</>}>
+ *   <Toggle aria-label="I agree to the terms" />
+ * </GroupBox>
+ *
+ * <GroupBox label="Storage">
+ *   <GroupBox>
+ *     <ProgressIndicator value={0.62} aria-label="Storage used" />
+ *   </GroupBox>
+ * </GroupBox>
+ * ```
+ */
+import { useGlass } from "@liquidify/glass"
+import type { ReactElement, ReactNode } from "react"
+import { useId } from "react"
+import type { ControlProps } from "../../liquid-component-props"
+import { Card } from "../../shared/card"
+import { TextLabel } from "../../shared/text-label"
+import "../../styles.css"
+
+export type { ControlProps } from "../../liquid-component-props"
+
+/**
+ * Props for the {@link GroupBox} component.
+ *
+ * Extends {@link ControlProps} (ADR-0023) — a plain control base, so no
+ * `material`/`perf` (opaque-but-not-glass, confirmed by the reference) and no
+ * `tint`/`size`: GroupBox has no tint surface and is not sizable.
+ *
+ * @remarks
+ * No controlled triad (ADR-0015/0017): GroupBox holds no value/state of its
+ * own, so `label` and `children` are one-directional display content, not a
+ * controlled/uncontrolled pair — there is nothing for a consumer to "change
+ * back."
+ */
+export interface GroupBoxProps extends ControlProps {
+  /**
+   * The card's title (SwiftUI `GroupBox(_:content:)` / `GroupBox(content:label:)`).
+   * A `string` routes through the `TextLabel` guard into an internal `Text`
+   * (`variant="headline"`, `weight="semibold"`, `color="secondary"`) carrying the id the root's
+   * `aria-labelledby` targets. A `ReactNode` (e.g. an icon+text composite)
+   * passes through unwrapped so the caller keeps ownership of its own
+   * typography and icon. Omitted entirely renders no label region and no
+   * `aria-labelledby` — an intentionally unnamed group.
+   */
+  readonly label?: ReactNode
+
+  /**
+   * The grouped content (SwiftUI `{ … }` content closure) — content-agnostic:
+   * hosts `LabeledContent` rows, a `Toggle`, a `ProgressIndicator`, or a
+   * nested `GroupBox`.
+   */
+  readonly children: ReactNode
+}
+
+/**
+ * GroupBox — the material-less, opaque titled container of `\@liquidify/react`.
+ *
+ * Renders a single non-interactive `<div role="group">` (`.lq-group-box`)
+ * carrying a conditional `aria-labelledby` — present only when `label` is
+ * supplied, absent entirely otherwise. There is no moving element — GroupBox
+ * is static, like `LabeledContent`/`Gauge`/`EmptyState`; nothing repositions,
+ * resizes, or transitions on its own.
+ *
+ * @param props - See {@link GroupBoxProps}.
+ *
+ * @remarks
+ * - Named export only. No default export (ADR-0016, biome).
+ * - Styling tokens-only (ADR-0003).
+ * - The {@link useGlass} call is the obligatory-glass engine seam (ADR-0012
+ *   D3), called every render; its returned props are never applied — the
+ *   root always paints the opaque grouped-background fill via CSS instead
+ *   (a purely notional glass slot that is always empty).
+ * - No `tabIndex`: GroupBox is never part of the tab sequence; any focusable
+ *   descendant inside `children` is reached in natural DOM order.
+ *
+ * @example
+ * ```tsx
+ * <GroupBox label="Account">
+ *   <LabeledContent label="Name" value="Ada Lovelace" />
+ * </GroupBox>
+ * ```
+ */
+export const GroupBox = ({ label, children, className, ref: forwardedRef }: GroupBoxProps): ReactElement => {
+  // Engine seam (D3 / glass_required): called every render, but GroupBox
+  // never applies the returned props — the opaque fill is a flat token-driven
+  // CSS background, not a glass surface (spec ## Anatomy / ## Glass).
+  useGlass({ material: "clear", perf: "low" })
+
+  const labelId = useId()
+  const hasLabel = label !== undefined
+
+  // The root IS the shared Card (shared/card.tsx) — GroupBox reuses its opaque
+  // grouped-background surface (fill + radius + symmetric inset) and its
+  // role="group" verbatim, so no second group node mounts. `separators={false}`
+  // opts out of Card's auto-hairline rows: GroupBox hosts arbitrary content
+  // (a single Toggle, a ProgressIndicator, a nested GroupBox) with no row
+  // rules, matching SwiftUI GroupBox. The `.lq-group-box` scoping class rides
+  // alongside Card's `.lq-card` base, preserving the nested fill-elevation
+  // descendant selector (`.lq-group-box .lq-group-box`) unchanged.
+  return (
+    <Card
+      ref={forwardedRef}
+      separators={false}
+      aria-labelledby={hasLabel ? labelId : undefined}
+      className={["lq-group-box", className].filter(Boolean).join(" ")}
+    >
+      {hasLabel ? (
+        <div id={labelId} className="lq-group-box-label">
+          <TextLabel variant="headline" weight="semibold" color="secondary">
+            {label}
+          </TextLabel>
+        </div>
+      ) : null}
+      <div className="lq-group-box-content">{children}</div>
+    </Card>
+  )
+}
+
+GroupBox.displayName = "GroupBox"

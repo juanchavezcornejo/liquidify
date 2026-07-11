@@ -1,0 +1,99 @@
+/**
+ * GroupBox e2e + a11y + screenshot matrix.
+ *
+ * Drives the chrome-free Storybook surface (/iframe.html) in real Chromium:
+ * the role="group" + conditional aria-labelledby contract across every
+ * rendered card (the Content card, the Icons card, and the Layout outer +
+ * inner cards), an axe accessibility scan with the HIG-warn policy
+ * (ADR-0005), and full-viewport screenshot baselines across the platform ×
+ * viewport matrix declared in spec.md ## Platforms. GroupBox is
+ * non-interactive — no pointer/keyboard/focus tests of its own — so the
+ * accessibility roles and the visual matrix are the regression floor. Per
+ * spec's Acceptance criteria #3, the initial baseline covers the `Content`
+ * and `Icons` StorySections; the `Layout` (nested) StorySection is a v0.1
+ * follow-up (LQ-tbd).
+ *
+ * Mutation-Probe coverage: the screenshot baselines pin the rendered
+ * label/content card geometry and the opaque grouped-background fill;
+ * dropping the `--lq-color-bg-secondary` fill (or the nested one-shade-
+ * lighter step) shifts the captured render and the baseline diff goes red.
+ */
+import { expect, test } from "@playwright/test"
+import { runAxeWithHigPolicy } from "../../test-utils/axe"
+
+const STORY = "/iframe.html?id=presentational-groupbox--default&viewMode=story"
+
+const VIEWPORTS = [
+  { name: "sm", width: 640, height: 480 },
+  { name: "md", width: 768, height: 600 },
+  { name: "lg", width: 1024, height: 700 },
+  { name: "xl", width: 1280, height: 800 },
+  { name: "2xl", width: 1536, height: 900 },
+] as const
+
+test.describe("GroupBox", () => {
+  test("role=group on every card, aria-labelledby present only when labelled", async ({ page }) => {
+    await page.goto(STORY)
+    const groups = page.getByRole("group")
+    await expect(groups.first()).toBeVisible()
+    // Account + Terms + Storage (outer) + inner (label-less) = 4 cards.
+    expect(await groups.count()).toBeGreaterThanOrEqual(4)
+    const count = await groups.count()
+    let labelledCount = 0
+    let unlabelledCount = 0
+    for (let i = 0; i < count; i++) {
+      const group = groups.nth(i)
+      const labelledby = await group.getAttribute("aria-labelledby")
+      if (labelledby) labelledCount++
+      else unlabelledCount++
+    }
+    expect(labelledCount).toBeGreaterThan(0)
+    expect(unlabelledCount).toBeGreaterThan(0)
+  })
+
+  test("carries no tabindex — never part of the tab sequence", async ({ page }) => {
+    await page.goto(STORY)
+    await expect(page.getByRole("group").first()).not.toHaveAttribute("tabindex")
+  })
+
+  test("never carries the lq-glass surface class — opaque, material-less", async ({ page }) => {
+    await page.goto(STORY)
+    const groups = page.getByRole("group")
+    const count = await groups.count()
+    for (let i = 0; i < count; i++) {
+      await expect(groups.nth(i)).not.toHaveClass(/lq-glass/)
+    }
+  })
+
+  test("nested: the Layout section's inner card is a DOM descendant of the outer card", async ({ page }) => {
+    await page.goto(STORY)
+    const boxes = page.locator(".lq-group-box")
+    expect(await boxes.count()).toBeGreaterThanOrEqual(2)
+    // The nested pair are the last two .lq-group-box elements on the page
+    // (outer "Storage" then inner label-less) per the Layout section order.
+    const nestedCount = await page.locator(".lq-group-box .lq-group-box").count()
+    expect(nestedCount).toBeGreaterThanOrEqual(1)
+  })
+
+  test("axe: no blocking accessibility violations (HIG-warn policy)", async ({ page }) => {
+    await page.goto(STORY)
+    const blocking = await runAxeWithHigPolicy(page, ".lq-group-box")
+    expect(blocking).toEqual([])
+  })
+
+  for (const vp of VIEWPORTS) {
+    test(`screenshot baseline (${vp.name})`, { tag: "@visual" }, async ({ page }) => {
+      // Full-viewport capture across the five widths is what makes the matrix
+      // produce visually distinct baselines. Reduced motion keeps the capture
+      // deterministic (GroupBox has no motion of its own, but the shared
+      // engine seam still participates in the lifecycle).
+      await page.emulateMedia({ reducedMotion: "reduce" })
+      await page.setViewportSize({ width: vp.width, height: vp.height })
+      await page.goto(STORY)
+      await page.locator(".lq-group-box").first().waitFor()
+      await expect(page).toHaveScreenshot(`group-box-default-${vp.name}.png`, {
+        maxDiffPixelRatio: 0.005,
+      })
+    })
+  }
+})
