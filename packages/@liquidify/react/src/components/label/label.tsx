@@ -20,11 +20,8 @@
  * rule that every `Label` initialiser mandates a title.
  *
  * @remarks
- * TODO(LQ-tbd): API reactified (title/icon/variant/as/titleProps) but the build
- * is still a stub — no `spec.md`/`spec.lock`, tests, stories, or `index.ts`
- * export yet. Those are `/implement`-pipeline work. Geometry/colour resolve
- * through `var(--lq-*)` tokens via the `data-variant` selector in `styles.css`
- * (ADR-0003).
+ * Geometry/colour resolve through `var(--lq-*)` tokens via the `data-variant`
+ * selector in `styles.css` (ADR-0003).
  *
  * @example
  * ```tsx

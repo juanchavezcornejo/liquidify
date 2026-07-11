@@ -54,6 +54,8 @@ export type { FormPageBackground, FormProps, SectionProps } from "./components/f
 export { Form, Section } from "./components/form/form"
 export type { GroupBoxProps } from "./components/group-box/group-box"
 export { GroupBox } from "./components/group-box/group-box"
+export type { LabelProps, LabelTextProps, LabelVariant } from "./components/label/label"
+export { Label } from "./components/label/label"
 export type { PickerItem, PickerPlacement, PickerProps, PickerVariant } from "./components/picker/picker"
 export { Picker } from "./components/picker/picker"
 export type { ProgressIndicatorProps, ProgressIndicatorSize } from "./components/progress-indicator/progress-indicator"
