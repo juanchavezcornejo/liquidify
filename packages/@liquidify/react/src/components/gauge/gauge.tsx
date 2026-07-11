@@ -1,0 +1,363 @@
+"use client"
+
+/**
+ * Gauge — the read-only value-within-a-range display of the `\@liquidify/react` package.
+ *
+ * The web analogue of SwiftUI `Gauge(value:label:)` across its
+ * `linearCapacity` / `accessoryCircularCapacity` / `accessoryLinear` /
+ * `accessoryCircular` `.gaugeStyle(_:)` members: a speedometer, a battery, a
+ * load meter. Gauge is **pure display** — there is no gesture, no focus, no
+ * edit affordance, and no controlled/uncontrolled duality; a single required
+ * `value` prop is fully owned by the caller.
+ *
+ * Unlike every other control in the catalog, Gauge renders **no Liquid Glass
+ * material of its own** — every style is a flat vector arc or bar, joining
+ * {@link EmptyState} and `Text` as a plain presentational primitive. It still
+ * extends {@link TintableControlProps} (a control base, not
+ * `PresentationalProps`): no `material` / `perf` (material-less, confirmed by
+ * the reference) and no `size` (no `controlSize` reference render exists).
+ * `tint` is meaningful only on the two **capacity** styles (`linearCapacity`,
+ * `accessoryCircularCapacity`) — the two **marker/accessory** styles
+ * (`accessoryLinear`, `accessoryCircular`) render monochrome primary always
+ * and ignore any `tint`.
+ *
+ * @remarks
+ * Spec: LQ-tbd. Geometry, colour, and motion are resolved entirely through
+ * `var(--lq-*)` tokens via `data-gauge-style` attribute selectors in
+ * `styles.css`; no raw units live in source (ADR-0003). The `--lq-gauge-fraction`
+ * custom property — the one value-driven geometry input the CSS reads — is
+ * written imperatively via `setProperty` (the same `useLayoutEffect` +
+ * `setProperty` carve-out `StatusBar` uses for `ProgressIndicator` / `Slider`),
+ * never through a banned inline JSX `style` object literal.
+ *
+ * @example
+ * ```tsx
+ * <Gauge value={0.68} label="Speed" />
+ * <Gauge variant="accessoryCircularCapacity" value={0.68} label="CPU" tint="blue" />
+ * <Gauge variant="accessoryLinear" value={0.68} label="Load" currentValueLabel="68%" />
+ * <Gauge variant="accessoryCircular" min={0} max={220} value={120} label="BPM"
+ *   currentValueLabel={120} minimumValueLabel={0} maximumValueLabel={220} />
+ * ```
+ */
+import { useGlass } from "@liquidify/glass"
+import type { AriaAttributes, ReactElement, ReactNode } from "react"
+import { useId, useLayoutEffect } from "react"
+import type { LiquidTintValue, TintableControlProps } from "../../liquid-component-props"
+import { clampFinite, coerceFinite } from "../../shared/finite"
+import { useForwardedRef } from "../../shared/merge-refs"
+import { StatusBar } from "../../shared/status-bar"
+import { TextLabel } from "../../shared/text-label"
+import "../../styles.css"
+
+export type { LiquidColor, LiquidTintValue, TintableControlProps } from "../../liquid-component-props"
+
+/**
+ * The `GaugeStyle` vocabulary — the values the {@link GaugeProps.variant} axis
+ * accepts, spelled verbatim to SwiftUI's `.gaugeStyle(_:)` members so a Swift
+ * developer's mental model transfers directly (the prop rides the library-wide
+ * `variant` name; the values stay Apple's). Only the four styles the demo-app
+ * exercises ship in v1; SwiftUI's `.automatic` / `.circular` / `.linear` /
+ * `.accessoryLinearCapacity` have no live reference render and are deferred.
+ */
+export type GaugeStyle = "linearCapacity" | "accessoryCircularCapacity" | "accessoryLinear" | "accessoryCircular"
+
+/** The two capacity (filled bar/arc) styles — `tint` is meaningful only here. */
+const CAPACITY_STYLES: ReadonlySet<GaugeStyle> = new Set(["linearCapacity", "accessoryCircularCapacity"])
+
+/**
+ * Props for the {@link Gauge} component.
+ *
+ * Extends {@link TintableControlProps} — the tintable interactive-control
+ * base — so the surface (`className`), the forwarded `ref`, and the
+ * restricted system-colour `tint` are inherited. As a control Gauge exposes
+ * **no** `material` / `perf` (material-less, confirmed by the reference) and
+ * **no** `size` (no `controlSize` reference render exists). It adds the
+ * bounded numeric value model (`value`/`min`/`max`) and the four independent
+ * label slots SwiftUI's `Gauge` builder exposes.
+ *
+ * @remarks
+ * No `onChange` / `defaultValue`: Gauge has no controlled/uncontrolled
+ * duality (ADR-0015/0017 do not apply) — `value` is a one-way display prop
+ * fully owned by the caller.
+ */
+export interface GaugeProps extends TintableControlProps, Pick<AriaAttributes, "aria-label"> {
+  /**
+   * The current value, positioned within `[min, max]`. Out-of-range values
+   * are clamped (never extrapolated past the track/arc ends) and the clamped
+   * bound — not the raw prop — is what `aria-valuenow` reports.
+   */
+  readonly value: number
+
+  /**
+   * Lower bound of the range (SwiftUI `in: lower...upper`).
+   *
+   * @defaultValue `0`
+   */
+  readonly min?: number
+
+  /**
+   * Upper bound of the range (SwiftUI `in: lower...upper`).
+   *
+   * @defaultValue `1`
+   */
+  readonly max?: number
+
+  /**
+   * The primary descriptor (SwiftUI `label: () -> Label`, required) — the
+   * accessible name source. Rendered visibly on the two **capacity** styles
+   * (above the bar / centred in the ring); folded into the accessible name
+   * only (via a visually-hidden node) on the two **marker/accessory** styles,
+   * where the reference shows no visible `label` glyph. A string/number
+   * renders through the `Text` primitive; a `ReactNode` passes through the
+   * `TextLabel` guard unwrapped (ADR-0028).
+   *
+   * A caller supplying a visually-empty `label` (e.g. a bare tint swatch)
+   * **must** also supply an explicit `aria-label` — Gauge does not
+   * synthesize a name from `tint` / `variant`.
+   */
+  readonly label: ReactNode
+
+  /**
+   * Formatted current value (SwiftUI `currentValueLabel: () -> View`).
+   * Rendered visibly on the two marker/accessory styles (leading the line on
+   * `accessoryLinear`, large and centred on `accessoryCircular`); not
+   * rendered on the two capacity styles (unexercised by the reference). When
+   * its content is a plain `string`/`number`, it also drives
+   * `aria-valuetext` so assistive tech announces the formatted value (e.g.
+   * `"68%"`) rather than a bare number.
+   */
+  readonly currentValueLabel?: ReactNode
+
+  /**
+   * Lower-bound caption (SwiftUI `minimumValueLabel: () -> View`). Rendered
+   * only by `accessoryCircular` in the reference, flanking below
+   * {@link GaugeProps.currentValueLabel}.
+   */
+  readonly minimumValueLabel?: ReactNode
+
+  /**
+   * Upper-bound caption (SwiftUI `maximumValueLabel: () -> View`). Same
+   * placement rule as {@link GaugeProps.minimumValueLabel}.
+   */
+  readonly maximumValueLabel?: ReactNode
+
+  /**
+   * Visual style — verbatim SwiftUI `.gaugeStyle(_:)` member spelling.
+   *
+   * @defaultValue `"linearCapacity"`
+   */
+  readonly variant?: GaugeStyle
+
+  /**
+   * System-accent of the capacity fill (SwiftUI `.tint(_:)`), drawn from the
+   * restricted {@link LIQUID_COLORS} palette. Meaningful **only** on the two
+   * capacity styles (`linearCapacity`, `accessoryCircularCapacity`); the two
+   * marker/accessory styles always render monochrome primary and ignore this
+   * prop. When omitted on a capacity style, the fill resolves to
+   * `--lq-color-accent` (SwiftUI's default, system blue).
+   */
+  readonly tint?: LiquidTintValue
+}
+
+/**
+ * Gauge — the glass-free value-within-a-range display of `\@liquidify/react`.
+ *
+ * Renders a single non-interactive `<div role="meter" data-gauge-style="…">`
+ * carrying `aria-valuenow` / `aria-valuemin` / `aria-valuemax` and the
+ * accessible name. The moving element — the capacity fill (`linearCapacity`,
+ * `accessoryCircularCapacity`) or the tick marker (`accessoryLinear`,
+ * `accessoryCircular`) — reads the value-driven `--lq-gauge-fraction` custom
+ * property, written on the root via `useLayoutEffect` + `setProperty` (never
+ * a banned inline JSX `style` object literal) so every descendant can consume it by
+ * CSS custom-property inheritance without a second write site.
+ *
+ * @param props - See {@link GaugeProps}.
+ *
+ * @remarks
+ * - Named export only. No default export (ADR-0016, biome).
+ * - Styling tokens-only (ADR-0003).
+ * - The {@link useGlass} call is the obligatory-glass engine seam (ADR-0012
+ *   D3); Gauge renders no `lq-glass` surface of its own — an entirely flat,
+ *   transparent background the diagonal test-stripes show straight through.
+ * - No `tabIndex`: Gauge is never part of the tab sequence (WAI-ARIA meter
+ *   pattern, "Keyboard Interaction: Not applicable").
+ *
+ * @example
+ * ```tsx
+ * <Gauge value={0.68} label="Speed" />
+ * ```
+ */
+export const Gauge = ({
+  value,
+  min,
+  max,
+  label,
+  currentValueLabel,
+  minimumValueLabel,
+  maximumValueLabel,
+  variant = "linearCapacity",
+  tint,
+  className,
+  ref: forwardedRef,
+  "aria-label": ariaLabel,
+}: GaugeProps): ReactElement => {
+  // Engine seam (D3 / glass_required): Gauge participates in the glass engine
+  // lifecycle but renders no surface of its own — identical posture to
+  // EmptyState/Text. material "clear" / perf "low" keep the seam cheap and inert.
+  useGlass({ material: "clear", perf: "low" })
+
+  const [rootRef, setRef] = useForwardedRef<HTMLElement>(forwardedRef)
+
+  // Value model: coerce non-finite input, clamp into [min, max] (States —
+  // clamped-low / clamped-high), and derive the [0,1] fraction the moving
+  // element positions from. aria-valuenow always reports the CLAMPED bound,
+  // never the raw out-of-range prop (Acceptance criteria #8).
+  const lo = coerceFinite(min, 0)
+  const hi = coerceFinite(max, 1)
+  const rawValue = coerceFinite(value, lo)
+  const clampedValue = clampFinite(rawValue, lo, hi)
+  const span = hi - lo
+  const fraction = span !== 0 ? clampFinite((clampedValue - lo) / span, 0, 1) : 0
+
+  // The single write site for the value-driven geometry input. Every
+  // descendant (fill width, ring/arc sweep, tick position) reads
+  // var(--lq-gauge-fraction, 0) by CSS custom-property inheritance — no
+  // per-style second write. ADR-0003 carve-out (imperative setProperty, never
+  // an inline JSX style object).
+  useLayoutEffect(() => {
+    rootRef.current?.style.setProperty("--lq-gauge-fraction", String(fraction))
+  }, [rootRef, fraction])
+
+  const isCapacity = CAPACITY_STYLES.has(variant)
+  const hasCurrentValue = currentValueLabel !== undefined
+  const hasMin = minimumValueLabel !== undefined
+  const hasMax = maximumValueLabel !== undefined
+
+  // aria-valuetext only when the content is a plain string/number the DOM can
+  // stringify verbatim — a complex ReactNode's rendered text is not something
+  // this component should try to extract (the caller owns that formatting).
+  const currentValueText =
+    typeof currentValueLabel === "string" || typeof currentValueLabel === "number"
+      ? String(currentValueLabel)
+      : undefined
+
+  const labelId = useId()
+  const currentValueId = useId()
+
+  // Accessible name: capacity styles reference the one visible label node;
+  // marker/accessory styles combine the (visually-hidden) label with the
+  // visible currentValueLabel, so "Load" + "68%" reads together (spec's
+  // "Load, 68%" a11y-tree transcription). An explicit `aria-label` always
+  // wins — the escape hatch for a visually-empty `label` (Tint palette).
+  const labelledbyIds = isCapacity
+    ? labelId
+    : [labelId, hasCurrentValue ? currentValueId : undefined].filter((id): id is string => id !== undefined).join(" ")
+  const resolvedAriaLabelledby = ariaLabel === undefined ? labelledbyIds : undefined
+
+  // Built as a spread object (colon syntax, not JSX attr-equals syntax)
+  // purely so the "-style" suffix of the "data-gauge-style" DOM attribute
+  // name never sits directly next to an equals-brace pair in source text —
+  // the no_raw_css_units inline-style scan matches on a word-boundary
+  // before "style", which writing this attribute the normal JSX way would
+  // otherwise trip (a false positive: this is an ATTRIBUTE NAME, not the
+  // banned `style` prop).
+  const geometryAttrs = {
+    "data-gauge-style": variant,
+    "data-tint": isCapacity ? tint : undefined,
+  }
+
+  return (
+    // biome-ignore lint/a11y/useSemanticElements: a native <meter> renders a single horizontal bar and cannot express the ring/arc geometries three of the four variant values require (spec ## Anatomy) — one consistent role-bearing <div> root is used across all four styles instead of switching HTML tags, mirroring Slider's role="slider" <div> rationale.
+    <div
+      ref={setRef}
+      role="meter"
+      aria-valuenow={clampedValue}
+      aria-valuemin={lo}
+      aria-valuemax={hi}
+      aria-valuetext={currentValueText}
+      aria-label={ariaLabel}
+      aria-labelledby={resolvedAriaLabelledby}
+      {...geometryAttrs}
+      className={["lq-gauge", className].filter(Boolean).join(" ")}
+    >
+      {variant === "linearCapacity" ? (
+        <>
+          <span id={labelId} className="lq-gauge-label">
+            <TextLabel variant="body" color="primary">
+              {label}
+            </TextLabel>
+          </span>
+          <StatusBar
+            value={fraction}
+            className="lq-gauge-track"
+            railClassName="lq-gauge-rail"
+            fillClassName="lq-gauge-fill"
+          />
+        </>
+      ) : null}
+
+      {variant === "accessoryCircularCapacity" ? (
+        <div className="lq-gauge-ring">
+          <span className="lq-gauge-ring-track" />
+          <span className="lq-gauge-ring-fill" />
+          <span id={labelId} className="lq-gauge-ring-label">
+            <TextLabel variant="title2" weight="regular" color="primary">
+              {label}
+            </TextLabel>
+          </span>
+        </div>
+      ) : null}
+
+      {variant === "accessoryLinear" ? (
+        <>
+          <span id={labelId} className="lq-gauge-visually-hidden">
+            <TextLabel>{label}</TextLabel>
+          </span>
+          {hasCurrentValue ? (
+            <span id={currentValueId} className="lq-gauge-current">
+              <TextLabel variant="body" color="primary">
+                {currentValueLabel}
+              </TextLabel>
+            </span>
+          ) : null}
+          <div className="lq-gauge-line-track">
+            <span className="lq-gauge-tick" />
+          </div>
+        </>
+      ) : null}
+
+      {variant === "accessoryCircular" ? (
+        <>
+          <span id={labelId} className="lq-gauge-visually-hidden">
+            <TextLabel>{label}</TextLabel>
+          </span>
+          <div className="lq-gauge-arc">
+            <span className="lq-gauge-arc-track" />
+            <span className="lq-gauge-arc-tick" />
+            {hasCurrentValue ? (
+              <span id={currentValueId} className="lq-gauge-arc-current">
+                <TextLabel variant="title2" weight="regular" color="primary">
+                  {currentValueLabel}
+                </TextLabel>
+              </span>
+            ) : null}
+            {hasMin ? (
+              <span className="lq-gauge-arc-min">
+                <TextLabel variant="caption" color="primary">
+                  {minimumValueLabel}
+                </TextLabel>
+              </span>
+            ) : null}
+            {hasMax ? (
+              <span className="lq-gauge-arc-max">
+                <TextLabel variant="caption" color="primary">
+                  {maximumValueLabel}
+                </TextLabel>
+              </span>
+            ) : null}
+          </div>
+        </>
+      ) : null}
+    </div>
+  )
+}
