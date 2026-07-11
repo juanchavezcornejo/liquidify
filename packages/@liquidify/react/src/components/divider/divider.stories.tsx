@@ -61,13 +61,13 @@ export const Default: Story = {
 
       <StoryBlock
         title="Translucent"
-        details="The demo's On glass section: a Divider between two LabeledContent rows, each carrying variant=translucent — the one composition where Divider renders on top of a glass surface it does not itself own."
+        details="The demo's On glass section: a Divider between two LabeledContent rows on a glass panel — the one composition where Divider renders on top of a glass surface it does not itself own."
       >
         <Block>
           <Stack gap="var(--lq-space-8)">
-            <LabeledContent label="Version" value="2.6.0" variant="translucent" />
+            <LabeledContent label="Version" value="2.6.0" />
             <Divider />
-            <LabeledContent label="Wi-Fi" value="Liquid-5G" variant="translucent" />
+            <LabeledContent label="Wi-Fi" value="Liquid-5G" />
           </Stack>
         </Block>
       </StoryBlock>
