@@ -97,8 +97,21 @@ class TestMetadata:
         # progress-indicator (role=progressbar), text (typography primitive),
         # sheet (presentational container), empty-state (role=region placeholder
         # view), label (icon+title pairing, a plain <span>), group-box
-        # (role=group titled container), and the divider (role=separator) / form
-        # (role=group) layout primitives — none take a tab stop.
+        # (role=group titled container), gauge (role=meter read-only display),
+        # labeled-content (role=group label/value row), and the divider
+        # (role=separator) / form (role=group) layout primitives — none take a
+        # tab stop.
         assert NON_INTERACTIVE == frozenset(
-            {"divider", "empty-state", "form", "group-box", "label", "progress-indicator", "sheet", "text"}
+            {
+                "divider",
+                "empty-state",
+                "form",
+                "gauge",
+                "group-box",
+                "label",
+                "labeled-content",
+                "progress-indicator",
+                "sheet",
+                "text",
+            }
         )

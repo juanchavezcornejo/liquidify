@@ -62,10 +62,12 @@ RAW_COLOR_RE = re.compile(
 # ``mask`` shorthand) gradient uses ``#000`` / ``#fff`` as LUMINANCE stops, not
 # theme colours — only the alpha/luminance channel is read, the hue is never
 # painted, so a ``--lq-color-*`` token would be semantically wrong (it is not a
-# colour anyone sees). Grayscale black/white hex on a line that declares a mask
-# property is therefore exempt; a TINTED colour on a mask line still fails (it
-# would be a real colour mistake). Scoped per-line, matching the line-by-line
-# scan — a mask whose stops wrap onto a separate line is not covered.
+# colour anyone sees). Grayscale black/white hex inside a mask declaration is
+# therefore exempt; a TINTED colour on a mask line still fails (it would be a
+# real colour mistake). The mask declaration is tracked across wrapped lines
+# (opened by a mask property, closed by its terminating ``;``), so a stop that
+# sits on a continuation line of a multi-line ``mask: radial-gradient(…)`` is
+# covered too.
 MASK_PROP_RE = re.compile(
     r'(?:-webkit-)?mask(?:-image|-composite|-mode|-border[\w-]*)?\s*:',
     re.IGNORECASE,
@@ -331,13 +333,25 @@ class NoRawCssUnits(Checker):
                 continue
 
             content = _strip_block_comments(content)
+            # A3 multi-line: a mask declaration's luminance stops may wrap onto
+            # continuation lines. Carry the "inside an open mask declaration"
+            # state across lines — opened by a mask property, closed by the
+            # declaration's terminating ``;`` — so a grayscale stop stays exempt
+            # wherever it sits in the value. Reset per file.
+            in_mask = False
             for lineno, line in enumerate(content.splitlines(), start=1):
-                self._check_line(reports, fpath, lineno, line)
+                starts_mask = bool(MASK_PROP_RE.search(line))
+                mask_context = in_mask or starts_mask
+                self._check_line(reports, fpath, lineno, line, mask_context)
+                if starts_mask:
+                    in_mask = True
+                if ';' in line:
+                    in_mask = False
 
         return reports
 
     def _check_line(self, reports: list[Report], fpath: Path,
-                    lineno: int, line: str):
+                    lineno: int, line: str, mask_context: bool = False):
         zero_fallbacks = _zero_fallback_spans(line)
         for m in RAW_PX_RE.finditer(line):
             # A2: skip a ``0px`` that is a sanctioned ``var(--lq-*, 0px)`` default.
@@ -393,7 +407,7 @@ class NoRawCssUnits(Checker):
                     fix='Use a var(--lq-*) token (rem) instead',
                 ))
 
-        is_mask_line = bool(MASK_PROP_RE.search(line))
+        is_mask_line = mask_context or bool(MASK_PROP_RE.search(line))
         for m in RAW_COLOR_RE.finditer(line):
             val = m.group(0)
             # A3: grayscale luminance stop inside a mask gradient — exempt.

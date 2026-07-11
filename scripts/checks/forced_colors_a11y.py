@@ -48,7 +48,18 @@ FORCED_COLORS_SIGNALS = ("expectForcedColorsFocusRing", "forcedColors")
 # forced-colors focus proof (still owed the unit-axe proof). Keep this list
 # tight — only genuinely non-interactive displays belong here.
 NON_INTERACTIVE = frozenset(
-    {"divider", "empty-state", "form", "group-box", "label", "progress-indicator", "sheet", "text"}
+    {
+        "divider",
+        "empty-state",
+        "form",
+        "gauge",
+        "group-box",
+        "label",
+        "labeled-content",
+        "progress-indicator",
+        "sheet",
+        "text",
+    }
 )
 
 
