@@ -1,7 +1,8 @@
 {
   "space": {
     "$type": "dimension",
-    "$description": "4pt-grid spacing scale. macOS HIG layout values; pt→rem at build time.",
+    "$description": "4pt-grid spacing scale. macOS HIG layout values; pt→rem at build time. The 1pt step is the sub-grid device hairline (Divider/separator rule width), not a layout gutter.",
+    "1": { "$value": "1pt" },
     "2": { "$value": "2pt" },
     "4": { "$value": "4pt" },
     "8": { "$value": "8pt" },

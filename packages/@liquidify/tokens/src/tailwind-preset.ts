@@ -13,7 +13,7 @@
  * colour (LQ-533) composed via `light-dark()`.
  */
 
-const SPACE_STEPS = [2, 4, 8, 12, 16, 20, 24, 32, 40, 48, 56, 64] as const
+const SPACE_STEPS = [1, 2, 4, 8, 12, 16, 20, 24, 32, 40, 48, 56, 64] as const
 const RADII = ["4", "6", "8", "10", "14", "22", "pill"] as const
 const FONT_SIZES = [
   "caption2",

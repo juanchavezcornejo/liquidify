@@ -77,3 +77,33 @@ exact naming surface. This is a strictly better oracle than Figma or video.
   rationale.
 - **Commit sim frames as goldens.** Rejected as the default — heavy binaries,
   regenerable, agent-private. A curated "fidelity board" may be committed later.
+
+## Amendment (2026-07-06) · additive demo screens for not-yet-referenced components
+
+Decision §3 said the demo-app source is **READ-ONLY** — "we never edit it." That
+rule exists to keep the render oracle **stable**: an existing reference screen must
+not drift under us while a component is being graded against it.
+
+It over-reached in one direction. When a Liquidify component has **no demo-app
+screen at all** (e.g. the LQ-734…746 SwiftUI-gap batch: Label, SecureField,
+TextEditor, Gauge, DatePicker, Link, LabeledContent, DisclosureGroup, GroupBox,
+Form, Divider, NavigationBar, SearchField), there is nothing to capture — the
+pipeline cannot start. Forbidding the *addition* of a new screen blocks the build
+rather than protecting an oracle.
+
+**Amended rule:**
+
+1. **Adding a NEW `*Demo.swift` screen** (plus its `DemoCatalog` enum entry) for a
+   component that has no existing screen is **permitted**. New screens must use the
+   native `.glass` / `.glassEffect` surface and the shared scaffold
+   (`DemoScaffold` / `DemoSection` / `SizeSweep` / `TintSweep` / `Stateful`) so the
+   render stays authentic and consistent with the rest of the catalog.
+2. **Editing an EXISTING screen remains prohibited** while it is (or may be) an
+   active reference — the stability guarantee of §3 is unchanged for anything
+   already captured. Corrections to an existing screen are an **open question for
+   the human**, not an agent edit.
+3. New screens are added with `xcodegen generate` picking them up from the `Sources`
+   glob; no hand-editing of `project.pbxproj`.
+
+Rationale: §3's intent was "don't mutate the oracle," not "never grow the catalog."
+This amendment narrows the prohibition to mutation, leaving growth open.
