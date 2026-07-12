@@ -76,7 +76,10 @@ MASK_LUMINANCE_HEX_RE = re.compile(
     r'^#(?:0{3,4}|f{3,4}|0{6}|f{6}|0{6}ff|f{8})$', re.IGNORECASE,
 )
 
-TAILWIND_RE = re.compile(r'\b(tw-|@apply\b|theme\(|config\(\'|tailwind)', re.IGNORECASE)
+# `tailwind(?!-preset)`: @liquidify/tokens legitimately EXPORTS a Tailwind
+# preset (`export { liquidifyPreset } from "./tailwind-preset"`); the module
+# path must not trip the ban on *consuming* Tailwind utilities in src.
+TAILWIND_RE = re.compile(r'\b(tw-|@apply\b|theme\(|config\(\'|tailwind(?!-preset))', re.IGNORECASE)
 # §6.8/§12 gate table: a bare `\b` word boundary also fires between a hyphen
 # and the following word char, so a compound DOM attribute NAME like
 # `data-gauge-style={variant}` (Gauge's `geometryAttrs` object-spread dodge,
