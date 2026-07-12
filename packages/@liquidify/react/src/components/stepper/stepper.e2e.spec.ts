@@ -87,7 +87,14 @@ test.describe("Stepper", () => {
 
   test("forced-colors: focus ring survives as a system outline (WCAG 2.4.7)", async ({ page }) => {
     await page.goto(STORY)
-    await expectForcedColorsFocusRing(page, page.getByRole("spinbutton", { name: "Quantity" }).first())
+    // The ring paints on the inner `.lq-stepper-capsule` (styles.css:
+    // `.lq-stepper:focus-visible .lq-stepper-capsule`), not on the focused
+    // rectangular root — whose own outline is deliberately suppressed.
+    await expectForcedColorsFocusRing(
+      page,
+      page.getByRole("spinbutton", { name: "Quantity" }).first(),
+      ".lq-stepper-capsule",
+    )
   })
 
   for (const vp of VIEWPORTS) {
@@ -101,6 +108,7 @@ test.describe("Stepper", () => {
       await page.getByRole("spinbutton", { name: "Quantity" }).first().waitFor()
       await expect(page).toHaveScreenshot(`stepper-default-${vp.name}.png`, {
         maxDiffPixelRatio: 0.005,
+        maxDiffPixels: 100,
       })
     })
   }

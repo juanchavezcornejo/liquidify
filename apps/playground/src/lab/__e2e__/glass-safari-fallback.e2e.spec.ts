@@ -54,7 +54,12 @@ test.describe("Glass engine · material-layer survival", () => {
 
   test("opts out of the edge-light ::after — keeps the box-shadow edge only (LQ-70B glass-sim)", {
     tag: "@safari",
-  }, async ({ page }) => {
+  }, async ({ page, browserName }) => {
+    // WebKit-only contract: Chromium legitimately generates a `::after` (the
+    // LQ-524 corner-glint highlight), so asserting its absence there is wrong.
+    // The `visual` (Chromium) project runs every spec with no grep, so guard
+    // by engine rather than relying on the @safari tag alone.
+    test.skip(browserName !== "webkit", "asserts the WebKit edge contract — Chromium ships the ::after corner glint")
     // Real Safari mis-renders the padding-box mask-exclude ring, so the per-scheme
     // edge-light ::after is gated to Firefox (-moz-appearance). Safari therefore
     // generates NO ::after; its glass edge is the box-shadow (glass-edge-safari) +

@@ -25,10 +25,12 @@ import { expect, type Locator, type Page } from "@playwright/test"
 /**
  * Focus `focus` under emulated forced-colors and assert the focus ring host has
  * a non-`none` outline of positive width. `ringHostSelector`, when given, is
- * resolved via `el.closest(selector)` from the focused element — for rings the
- * CSS paints on an ancestor (`.lq-text-field-shell:focus-within`, the
- * segmented-control label's `:has(:focus-visible)`); otherwise the ring host is
- * the focused element itself.
+ * resolved via `el.closest(selector)` from the focused element, falling back to
+ * `el.querySelector(selector)` — the ring may paint on an ancestor
+ * (`.lq-text-field-shell:focus-within`, the segmented-control label's
+ * `:has(:focus-visible)`) or on a descendant (Slider / Stepper focus their
+ * rectangular layout root but draw the ring on the inner `.lq-slider-track` /
+ * `.lq-stepper-capsule`); otherwise the ring host is the focused element itself.
  */
 export async function expectForcedColorsFocusRing(
   page: Page,
@@ -42,7 +44,9 @@ export async function expectForcedColorsFocusRing(
   await page.keyboard.press("Tab")
   await focus.focus()
   const ring = await focus.evaluate((el, sel) => {
-    const host = sel ? ((el.closest(sel) as HTMLElement | null) ?? el) : el
+    const host = sel
+      ? ((el.closest(sel) as HTMLElement | null) ?? (el.querySelector(sel) as HTMLElement | null) ?? el)
+      : el
     const s = getComputedStyle(host)
     return { style: s.outlineStyle, width: Number.parseFloat(s.outlineWidth) || 0 }
   }, ringHostSelector)

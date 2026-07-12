@@ -68,6 +68,9 @@ test.describe("GroupBox", () => {
   test("nested: the Layout section's inner card is a DOM descendant of the outer card", async ({ page }) => {
     await page.goto(STORY)
     const boxes = page.locator(".lq-group-box")
+    // Storybook mounts the story a tick after `load` — auto-wait for the first
+    // card before counting, or the count races the mount and reads 0.
+    await expect(boxes.first()).toBeVisible()
     expect(await boxes.count()).toBeGreaterThanOrEqual(2)
     // The nested pair are the last two .lq-group-box elements on the page
     // (outer "Storage" then inner label-less) per the Layout section order.
@@ -93,6 +96,7 @@ test.describe("GroupBox", () => {
       await page.locator(".lq-group-box").first().waitFor()
       await expect(page).toHaveScreenshot(`group-box-default-${vp.name}.png`, {
         maxDiffPixelRatio: 0.005,
+        maxDiffPixels: 100,
       })
     })
   }

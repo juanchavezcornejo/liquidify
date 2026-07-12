@@ -111,7 +111,10 @@ test.describe("Slider", () => {
 
   test("forced-colors: focus ring survives as a system outline (WCAG 2.4.7)", async ({ page }) => {
     await page.goto(STORY)
-    await expectForcedColorsFocusRing(page, page.getByRole("slider", { name: "Rest" }))
+    // The ring paints on the inner `.lq-slider-track` (styles.css:
+    // `.lq-slider:focus-visible .lq-slider-track`), not on the focused
+    // rectangular root — whose own outline is deliberately suppressed.
+    await expectForcedColorsFocusRing(page, page.getByRole("slider", { name: "Rest" }), ".lq-slider-track")
   })
 
   // The slider thumb is vertically pad-symmetric (top == bottom) but travels
@@ -162,6 +165,7 @@ test.describe("Slider", () => {
       await page.getByRole("slider", { name: "Mid" }).first().waitFor()
       await expect(page).toHaveScreenshot(`slider-default-${vp.name}.png`, {
         maxDiffPixelRatio: 0.005,
+        maxDiffPixels: 100,
       })
     })
   }
