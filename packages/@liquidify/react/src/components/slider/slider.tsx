@@ -56,6 +56,7 @@ import { StatusBar } from "../../shared/status-bar"
 import { type LabelProps, TextLabel } from "../../shared/text-label"
 import "../../styles.css"
 import { Thumb } from "../../shared/thumb"
+import { useControllableState } from "../../shared/use-controllable-state"
 
 export type { LiquidColor, LiquidTintValue, TintableControlProps } from "../../liquid-component-props"
 
@@ -276,9 +277,23 @@ export const Slider = ({
     [loBound, hiBound, safeStep],
   )
 
-  const isControlled = value !== undefined
-  const [internalValue, setInternalValue] = useState(() => quantise(defaultValue ?? loBound))
-  const current = quantise(isControlled ? value : internalValue)
+  // The shared controlled/uncontrolled state machine (audit §6.1). Committed
+  // values are quantised at the call sites below; the stored/controlled value
+  // is re-quantised on read (`current`) so later bound/step changes re-clamp.
+  // The no-op policy compares against the QUANTISED previous value, so a
+  // request that leaves the rendered value unchanged — a drag re-snapping to
+  // the same detent, a key step at the floor/ceiling (the commitFromKey dedupe
+  // gap, §6.10), or a raw controlled value that quantises to the same number —
+  // emits nothing (A8/§8).
+  const [sliderValue, setSliderValue] = useControllableState<number>({
+    value,
+    defaultValue: quantise(defaultValue ?? loBound),
+    onChange,
+    shouldNotify: (next, previous) => !Object.is(next, quantise(previous)),
+    componentName: "Slider",
+    propName: "value",
+  })
+  const current = quantise(sliderValue)
 
   // The ROOT <div role="slider"> is the event target + forwarded ref; the inner
   // .lq-slider-track is the geometry/measurement basis (it is the element the
@@ -288,11 +303,16 @@ export const Slider = ({
   const trackRef = useRef<HTMLSpanElement>(null)
   const thumbRef = useRef<HTMLDivElement>(null)
   const seeded = useRef(false)
-  // The last value actually emitted via onChange — dedupes repeat commits during
-  // a drag so onChange fires once per distinct value, not per pointermove (A8).
+  // The last value actually emitted by a pointer commit — dedupes repeat
+  // commits during a drag MODE-INDEPENDENTLY (A8). Uncontrolled, the shared
+  // machine's previous value advances per accepted request and dedupes on its
+  // own; controlled, the previous value stays pinned to the parent's prop, so
+  // while a parent rejects (or defers) the request every pointermove inside
+  // one detent would otherwise re-fire onChange with the same value.
   const lastEmitted = useRef(current)
   const [dragging, setDragging] = useState(false)
-  // Keyboard-stepping coalescer: OS key-repeat fires a step every ~30–50ms, far
+  // Keyboard-stepping coalescer: OS key-repeat fires a step every few tens of
+  // milliseconds, far
   // faster than the underdamped position spring can settle, so a naive per-press
   // `moveTo` reads as unit-by-unit stutter. Instead a burst is treated like one
   // drag gesture — bloom once, follow each step with the smooth spring, deflate a
@@ -350,12 +370,14 @@ export const Slider = ({
   const commit = (raw: number): void => {
     const next = quantise(raw)
     // Emit only on a real value change — a drag fires many pointermoves that snap
-    // to the same detent (or repeat the same continuous value); dedupe so onChange
-    // fires once per distinct value while the lens still tracks every event (A8).
-    if (next !== lastEmitted.current) {
+    // to the same detent (or repeat the same continuous value); the ref dedupes
+    // in BOTH modes (see `lastEmitted`) so onChange fires once per distinct
+    // value while the lens still tracks every event (A8). The shared no-op
+    // policy behind setSliderValue additionally drops a request equal to the
+    // resolved value (§8).
+    if (!Object.is(next, lastEmitted.current)) {
       lastEmitted.current = next
-      if (!isControlled) setInternalValue(next)
-      onChange?.(next)
+      setSliderValue(next)
     }
     // Stepped (step > 0): jump the thumb + fill straight to the detent so the
     // snap is VISIBLE while dragging — the pointer-follow spring would smooth
@@ -374,8 +396,11 @@ export const Slider = ({
   // cleanly; a debounce deflates (`release`) a beat after the last keypress.
   const commitFromKey = (raw: number): void => {
     const next = quantise(raw)
-    if (!isControlled) setInternalValue(next)
-    onChange?.(next)
+    // Same shared no-op policy as `commit`: a key step that cannot move the
+    // value (held ArrowRight at max, Home at min) emits nothing — closing the
+    // key-repeat dedupe gap (§6.10). The lens burst below still runs so the
+    // thumb blooms under the pressed key.
+    setSliderValue(next)
     const px = lensX(fractionOf(next))
     keyGlide.current.lastPx = px
     if (!keyGlide.current.bursting) {

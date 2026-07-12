@@ -29,6 +29,7 @@ import userEvent from "@testing-library/user-event"
 import { createRef } from "react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { Icon } from "../../icon"
+import { describeControlledStateContract } from "../../shared/use-controllable-state.matrix"
 import { runAxeUnit } from "../../test-utils/axe-unit"
 import { Slider } from "./slider"
 
@@ -361,6 +362,23 @@ describe("Slider — controlled", () => {
     firePointer(slider, "pointerUp")
   })
 
+  it("dedupes repeat drag commits while the parent rejects the request — once per distinct value (A8)", () => {
+    const onChange = vi.fn()
+    // step 0.5 → detents at 0 / 0.5 / 1; the parent pins value at 0.5 and never
+    // accepts, so the machine's previous value stays 0.5 for the whole drag.
+    render(<Slider aria-label="Volume" value={0.5} step={0.5} onChange={onChange} />)
+    const slider = screen.getByRole("slider", NAME)
+    firePointer(slider, "pointerDown", { clientX: 90 }) // detent 1 — emits
+    firePointer(slider, "pointerMove", { clientX: 92, buttons: 1 }) // still detent 1 — silent
+    firePointer(slider, "pointerMove", { clientX: 96, buttons: 1 }) // still detent 1 — silent
+    expect(onChange).toHaveBeenCalledTimes(1)
+    expect(onChange).toHaveBeenCalledWith(1)
+    firePointer(slider, "pointerMove", { clientX: 10, buttons: 1 }) // detent 0 — a NEW distinct value emits
+    expect(onChange).toHaveBeenCalledTimes(2)
+    expect(onChange).toHaveBeenLastCalledWith(0)
+    firePointer(slider, "pointerUp")
+  })
+
   it("reflects a parent-driven value change", () => {
     const { rerender } = render(<Slider aria-label="Volume" value={0.2} />)
     expect(screen.getByRole("slider", NAME)).toHaveAttribute("aria-valuenow", "0.2")
@@ -476,14 +494,19 @@ describe("Slider — keyboard", () => {
     expect(onChange).toHaveBeenCalledWith(3)
   })
 
-  it("clamps at max — ArrowRight at the ceiling does not exceed max", async () => {
+  it("clamps at max — ArrowRight at the ceiling stays at max and emits nothing (§6.10 no-op)", async () => {
     const onChange = await press("{ArrowRight}", { min: 0, max: 10, step: 1, defaultValue: 10 })
-    expect(onChange).toHaveBeenCalledWith(10)
+    // The value cannot move, so the request is a no-op: aria-valuenow holds max
+    // and onChange stays silent (a held key at the ceiling no longer fires per
+    // repeat tick — audit 2026-07 §6.10/§8).
+    expect(screen.getByRole("slider", NAME)).toHaveAttribute("aria-valuenow", "10")
+    expect(onChange).not.toHaveBeenCalled()
   })
 
-  it("clamps at min — ArrowLeft at the floor does not drop below min", async () => {
+  it("clamps at min — ArrowLeft at the floor stays at min and emits nothing (§6.10 no-op)", async () => {
     const onChange = await press("{ArrowLeft}", { min: 0, max: 10, step: 1, defaultValue: 0 })
-    expect(onChange).toHaveBeenCalledWith(0)
+    expect(screen.getByRole("slider", NAME)).toHaveAttribute("aria-valuenow", "0")
+    expect(onChange).not.toHaveBeenCalled()
   })
 
   it("ignores an unhandled key (no onChange)", async () => {
@@ -700,4 +723,37 @@ describe("Slider — keyboard-glide idle deflate", () => {
       vi.useRealTimers()
     }
   })
+})
+
+// ---------------------------------------------------------------------------
+// Shared §9 ten-case controlled/uncontrolled matrix (audit 2026-07) — the
+// component-level twin of the hook suite: proves Slider's public triad
+// (`value` / `defaultValue` / `onChange`) is wired onto the shared machine —
+// including the quantise(defaultValue) seed and the dev mode-switch warning
+// naming Slider.value.
+// ---------------------------------------------------------------------------
+describeControlledStateContract<number>({
+  componentName: "Slider",
+  propName: "value",
+  initial: 0.25,
+  other: 0.75,
+  expectedRequest: 1, // End jumps to the max bound
+  element: ({ value, defaultValue, onChange }) => (
+    <Slider aria-label="Volume" value={value} defaultValue={defaultValue} onChange={onChange} />
+  ),
+  readValue: () => Number(screen.getByRole("slider", NAME).getAttribute("aria-valuenow")),
+  requestChange: () => fireEvent.keyDown(screen.getByRole("slider", NAME), { key: "End" }),
+  ssrMarker: (value) => `aria-valuenow="${value}"`,
+  silentInteractions: [
+    {
+      name: "a key step pinned at the floor (same-value request)",
+      element: (onChange) => <Slider aria-label="Volume" defaultValue={0} onChange={onChange} />,
+      interact: () => fireEvent.keyDown(screen.getByRole("slider", NAME), { key: "ArrowLeft" }),
+    },
+    {
+      name: "a disabled keyboard step",
+      element: (onChange) => <Slider aria-label="Volume" disabled onChange={onChange} />,
+      interact: () => fireEvent.keyDown(screen.getByRole("slider", NAME), { key: "End" }),
+    },
+  ],
 })

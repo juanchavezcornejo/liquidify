@@ -28,6 +28,7 @@ import userEvent from "@testing-library/user-event"
 import { createRef, useState } from "react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { Icon } from "../../icon"
+import { describeControlledStateContract } from "../../shared/use-controllable-state.matrix"
 import { runAxeUnit } from "../../test-utils/axe-unit"
 import { Text } from "../text/text"
 import { DisclosureGroup } from "./disclosure-group"
@@ -641,4 +642,45 @@ describe("DisclosureGroup — className & ref", () => {
     )
     expect(node).toBeInstanceOf(HTMLElement)
   })
+})
+
+// ---------------------------------------------------------------------------
+// Shared §9 ten-case controlled/uncontrolled matrix (audit 2026-07) — the
+// component-level twin of the hook suite: proves DisclosureGroup's public
+// presentation triad (`expanded` / `defaultExpanded` / `onExpandedChange`) is
+// wired onto the shared machine, including the dev mode-switch warning naming
+// DisclosureGroup.expanded.
+// ---------------------------------------------------------------------------
+const matrixHeader = (): HTMLElement => screen.getByRole("button", { name: "Advanced options" })
+
+describeControlledStateContract<boolean>({
+  componentName: "DisclosureGroup",
+  propName: "expanded",
+  initial: false,
+  other: true,
+  expectedRequest: true,
+  element: ({ value, defaultValue, onChange }) => (
+    <DisclosureGroup
+      label="Advanced options"
+      expanded={value}
+      defaultExpanded={defaultValue}
+      onExpandedChange={onChange}
+    >
+      content
+    </DisclosureGroup>
+  ),
+  readValue: () => matrixHeader().getAttribute("aria-expanded") === "true",
+  requestChange: () => fireEvent.click(matrixHeader()),
+  ssrMarker: (expanded) => `aria-expanded="${expanded}"`,
+  silentInteractions: [
+    {
+      name: "a disabled header click",
+      element: (onChange) => (
+        <DisclosureGroup label="Advanced options" disabled onExpandedChange={onChange}>
+          content
+        </DisclosureGroup>
+      ),
+      interact: () => fireEvent.click(matrixHeader()),
+    },
+  ],
 })

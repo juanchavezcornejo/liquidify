@@ -40,7 +40,6 @@ import {
   useCallback,
   useEffect,
   useRef,
-  useState,
 } from "react"
 import type { LiquidTintValue, TintableControlProps } from "../../liquid-component-props"
 import "../../styles.css"
@@ -48,6 +47,7 @@ import { PressableContent } from "../../shared/pressable-surface"
 import { type LabelProps, TextLabel } from "../../shared/text-label"
 import { Thumb } from "../../shared/thumb"
 import { Track } from "../../shared/track"
+import { useControllableState } from "../../shared/use-controllable-state"
 
 export type { LiquidColor, LiquidTintValue, TintableControlProps } from "../../liquid-component-props"
 
@@ -198,9 +198,17 @@ export const Toggle = ({
   "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledby,
 }: ToggleProps): ReactElement => {
-  const isControlled = checked !== undefined
-  const [internalChecked, setInternalChecked] = useState(defaultChecked)
-  const on = isControlled ? checked : internalChecked
+  // The shared controlled/uncontrolled state machine (audit §6.1): mode is
+  // resolved per render from `checked !== undefined`, `defaultChecked` seeds
+  // once, and the default no-op policy suppresses same-value requests — so a
+  // cancelled gesture settling back to the current side emits no onChange (§7).
+  const [on, setOn] = useControllableState<boolean>({
+    value: checked,
+    defaultValue: defaultChecked,
+    onChange,
+    componentName: "Toggle",
+    propName: "checked",
+  })
 
   const trackRef = useRef<HTMLButtonElement>(null)
   const thumbRef = useRef<HTMLDivElement>(null)
@@ -268,15 +276,10 @@ export const Toggle = ({
     seeded.current = true
   }, [lens, on, thumbCenterPx])
 
-  const commit = (next: boolean): void => {
-    if (!isControlled) setInternalChecked(next)
-    onChange?.(next)
-  }
-
   // Tap / flip: grow into the pill magnifier, slide to the far side, shrink —
   // the slider's grab → move → release sequence, reused verbatim.
   const flip = (next: boolean): void => {
-    commit(next)
+    setOn(next)
     lens?.grab()
     window.clearTimeout(flipTimer.current)
     flipTimer.current = window.setTimeout(() => {
@@ -289,8 +292,12 @@ export const Toggle = ({
   // down tree (A10).
   useEffect(() => () => window.clearTimeout(flipTimer.current), [])
 
+  // Settle after a drag or cancel: the lens always glides to the resolved
+  // side, but the state request routes through the shared no-op policy — a
+  // settle onto the CURRENT side (cancelled gesture, same-side release) is a
+  // no-op and emits no onChange (§7).
   const settle = (next: boolean): void => {
-    commit(next)
+    setOn(next)
     lens?.moveTo(thumbCenterPx(next ? CENTER_ON : CENTER_OFF))
     lens?.release()
   }

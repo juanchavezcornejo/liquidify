@@ -47,6 +47,7 @@ import { Icon } from "../../icon"
 import type { ControlProps } from "../../liquid-component-props"
 import { useForwardedRef } from "../../shared/merge-refs"
 import { TextLabel } from "../../shared/text-label"
+import { useControllableState } from "../../shared/use-controllable-state"
 import "../../styles.css"
 
 export type { ControlProps } from "../../liquid-component-props"
@@ -216,9 +217,18 @@ export const DisclosureGroup = ({
 
   const contentId = useId()
 
-  const isControlled = expanded !== undefined
-  const [internalExpanded, setInternalExpanded] = useState(defaultExpanded)
-  const resolvedExpanded = isControlled ? expanded : internalExpanded
+  // The shared controlled/uncontrolled state machine (audit §6.1): mode is
+  // resolved per render from `expanded !== undefined`, `defaultExpanded` seeds
+  // once, and `onExpandedChange` fires in both modes. A header click always
+  // requests the OPPOSITE of the resolved state, so the default same-value
+  // no-op policy never suppresses a real toggle.
+  const [resolvedExpanded, setResolvedExpanded] = useControllableState<boolean>({
+    value: expanded,
+    defaultValue: defaultExpanded,
+    onChange: onExpandedChange,
+    componentName: "DisclosureGroup",
+    propName: "expanded",
+  })
 
   // Only a children-bearing group has a content region to roll; a childless
   // header is a pure toggle with nothing to reveal.
@@ -270,10 +280,9 @@ export const DisclosureGroup = ({
     (next: boolean): void => {
       // A real toggle happened — arm the roll for this and every later change.
       setHasToggled(true)
-      if (!isControlled) setInternalExpanded(next)
-      onExpandedChange?.(next)
+      setResolvedExpanded(next)
     },
-    [isControlled, onExpandedChange],
+    [setResolvedExpanded],
   )
 
   const isTranslucent = variant === "translucent"

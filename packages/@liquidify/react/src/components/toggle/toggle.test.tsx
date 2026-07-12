@@ -31,6 +31,7 @@ import userEvent from "@testing-library/user-event"
 import { createRef } from "react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { Icon } from "../../icon"
+import { describeControlledStateContract } from "../../shared/use-controllable-state.matrix"
 import { runAxeUnit } from "../../test-utils/axe-unit"
 import { Text } from "../text/text"
 import { Toggle } from "./toggle"
@@ -365,13 +366,26 @@ describe("Toggle — drag", () => {
     expect(onChange).not.toHaveBeenCalled()
   })
 
-  it("a cancelled gesture settles back to the current state without flipping", () => {
+  it("a cancelled gesture settles back to the current state without flipping or emitting (§7)", () => {
     const onChange = vi.fn()
     render(labelled({ onChange }))
     const sw = screen.getByRole("switch", NAME)
     firePointer(sw, "pointerDown", { clientX: 4 })
     firePointer(sw, "pointerCancel")
-    expect(onChange).toHaveBeenCalledWith(false) // settled back to off
+    // A cancel is a no-op request: the switch stays off AND onChange stays
+    // silent (audit 2026-07 §7/§8 — cancelled/no-op interactions emit nothing).
+    expect(onChange).not.toHaveBeenCalled()
+    expect(sw).toHaveAttribute("aria-checked", "false")
+  })
+
+  it("a drag released on the starting side settles without emitting (§7 no-op)", () => {
+    const onChange = vi.fn()
+    render(labelled({ onChange }))
+    const sw = screen.getByRole("switch", NAME)
+    firePointer(sw, "pointerDown", { clientX: 4 })
+    firePointer(sw, "pointerMove", { clientX: 30 }) // past the deadzone, below midpoint
+    firePointer(sw, "pointerUp")
+    expect(onChange).not.toHaveBeenCalled()
     expect(sw).toHaveAttribute("aria-checked", "false")
   })
 })
@@ -568,4 +582,40 @@ describe("Toggle — button variant", () => {
     expect(screen.getByText("Bold")).toHaveAttribute("data-variant", "footnote")
     expect(document.querySelectorAll(".lq-toggle-btn-label .lq-text")).toHaveLength(1)
   })
+})
+
+// ---------------------------------------------------------------------------
+// Shared §9 ten-case controlled/uncontrolled matrix (audit 2026-07) — the
+// component-level twin of the hook suite: proves Toggle's public triad
+// (`checked` / `defaultChecked` / `onChange`) is wired onto the shared
+// machine, including the dev mode-switch warning naming Toggle.checked.
+// ---------------------------------------------------------------------------
+describeControlledStateContract<boolean>({
+  componentName: "Toggle",
+  propName: "checked",
+  initial: false,
+  other: true,
+  expectedRequest: true,
+  element: ({ value, defaultValue, onChange }) => (
+    <Toggle aria-label="Wi-Fi" checked={value} defaultChecked={defaultValue} onChange={onChange} />
+  ),
+  readValue: () => screen.getByRole("switch", NAME).getAttribute("aria-checked") === "true",
+  requestChange: () => fireEvent.keyDown(screen.getByRole("switch", NAME), { key: "Enter" }),
+  ssrMarker: (checked) => `aria-checked="${checked}"`,
+  silentInteractions: [
+    {
+      name: "a cancelled drag gesture (§7)",
+      element: (onChange) => <Toggle aria-label="Wi-Fi" onChange={onChange} />,
+      interact: () => {
+        const sw = screen.getByRole("switch", NAME)
+        firePointer(sw, "pointerDown", { clientX: 4 })
+        firePointer(sw, "pointerCancel")
+      },
+    },
+    {
+      name: "a disabled activation click",
+      element: (onChange) => <Toggle aria-label="Wi-Fi" disabled onChange={onChange} />,
+      interact: () => fireEvent.click(screen.getByRole("switch", NAME)),
+    },
+  ],
 })
