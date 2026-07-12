@@ -14,7 +14,8 @@ describe("Style Dictionary build — default font family (LQ-530)", () => {
   for (const platform of ["macos", "ios", "ipados"] as const) {
     it(`${platform} variables.css emits the --lq-font-family-sans stack`, () => {
       const cssPath = resolve(BUILD_ROOT, `${platform}/variables.css`)
-      if (!existsSync(cssPath)) return
+      // A missing artifact is a broken build, not a skippable state.
+      expect(existsSync(cssPath), `tokens build output missing: ${cssPath}`).toBe(true)
       const css = readFileSync(cssPath, "utf8")
       expect(css).toContain("--lq-font-family-sans")
       expect(css).toContain("Inter")

@@ -1541,7 +1541,6 @@
 /* Token-driven geometry (ADR-0026, padding_symmetry):                      */
 /*   --lq-stepper-pad        ONE inset token, both axes                     */
 /*   --lq-stepper-track-h    capsule height (the "track" for the checker)   */
-/*   --lq-stepper-thumb-h    inner content height = track-h − 2·pad        */
 /*   --lq-stepper-hpad       pure pad alias for the horizontal end inset    */
 /*   --lq-stepper-segment-w  width of each half segment                     */
 /*   --lq-stepper-divider-w  hairline divider width (a token reference)     */
@@ -1555,19 +1554,11 @@
    * fallbacks are static-analysis safety nets the checker reads — they never
    * resolve at runtime.
    *
-   * padding_symmetry contract: ONE --lq-stepper-pad drives BOTH axes.
-   * Vertical: --lq-stepper-thumb-h = track-h − 2·pad (top/bottom gap = pad).
-   * Horizontal: --lq-stepper-hpad is a pure alias of pad (end-gap = pad).
+   * ONE --lq-stepper-pad drives both axes; --lq-stepper-hpad is a pure
+   * alias of pad for the horizontal end inset (end-gap = pad).
    */
   --lq-stepper-pad: var(--lq-space-4);
   --lq-stepper-track-h: calc(var(--lq-space-32) + var(--lq-space-4));
-  /* thumb-h: inner content height = track-h − 2·pad (satisfies padding_symmetry vertical check) */
-  --lq-stepper-thumb-h: calc(
-    var(--lq-stepper-track-h, var(--lq-space-32)) -
-    2 *
-    var(--lq-stepper-pad, var(--lq-space-4))
-  );
-  /* hpad: pure alias for the horizontal end inset (satisfies padding_symmetry horizontal check) */
   --lq-stepper-hpad: var(--lq-stepper-pad, var(--lq-space-4));
   --lq-stepper-segment-w: calc(var(--lq-space-40) + var(--lq-space-4));
   --lq-stepper-divider-w: var(--lq-space-2);
@@ -2443,9 +2434,9 @@
    */
   --lq-text-field-pad: var(--lq-space-8);
   /*
-   * Inner content height: track-h − 2·pad (satisfies padding_symmetry vertical
-   * check). This is the line-height baseline the text content grows from in a
-   * multiline field. Used as a min-height on the native element.
+   * Inner content height: track-h − 2·pad. This is the line-height baseline
+   * the text content grows from in a multiline field. Used as a min-height on
+   * the native element.
    */
   --lq-text-field-thumb-h: calc(
     var(--lq-text-field-track-h, var(--lq-space-32)) -
@@ -3904,44 +3895,30 @@
      .lq-menu-submenu-chevron — trailing › on submenu parent
      .lq-menu-submenu-panel  — child menu panel
 
-   padding_symmetry contract (ADR-0026):
+   Geometry (ADR-0026):
      The button-style pill trigger uses ONE --lq-menu-pad token on BOTH axes:
        --lq-menu-track-h   = pill outer height
-       --lq-menu-thumb-h   = inner content height = track-h − 2·pad (vertical)
        --lq-menu-hpad      = pure pad alias driving the horizontal end inset
      The menuitem rows use ONE --lq-menu-item-pad token on BOTH axes:
        --lq-menu-item-track-h = row outer height
-       --lq-menu-item-thumb-h = inner content height = track-h − 2·pad
        --lq-menu-item-hpad    = pure pad alias driving the horizontal inset
    ========================================================================== */
 
 .lq-menu,
 .lq-menu-trigger {
   /*
-   * padding_symmetry (ADR-0026) — button-style pill trigger geometry.
-   * ONE --lq-menu-pad token drives BOTH axes: vertical (block) + horizontal (inline).
-   * --lq-menu-track-h  = pill outer height
-   * --lq-menu-thumb-h  = inner content height = track-h − 2·pad (top/bottom gap = pad)
-   * --lq-menu-hpad     = pure alias of pad (end-gap = pad, satisfies horizontal check)
+   * Button-style pill trigger geometry (ADR-0026). ONE --lq-menu-pad token
+   * drives BOTH axes; --lq-menu-hpad is a pure alias of pad (end-gap = pad).
    */
   --lq-menu-pad: var(--lq-space-8);
   --lq-menu-track-h: calc(var(--lq-space-32) + var(--lq-space-4));
-  --lq-menu-thumb-h: calc(var(--lq-menu-track-h, var(--lq-space-32)) - 2 * var(--lq-menu-pad, var(--lq-space-8)));
   --lq-menu-hpad: var(--lq-menu-pad, var(--lq-space-8));
   /*
-   * padding_symmetry (ADR-0026) — menuitem row geometry.
-   * ONE --lq-menu-item-pad token drives BOTH axes of each panel row.
-   * --lq-menu-item-track-h = row outer height
-   * --lq-menu-item-thumb-h = inner content height = track-h − 2·pad
-   * --lq-menu-item-hpad    = pure alias of pad
+   * Menuitem row geometry. ONE --lq-menu-item-pad token drives BOTH axes of
+   * each panel row; --lq-menu-item-hpad is a pure alias of pad.
    */
   --lq-menu-item-pad: var(--lq-space-8);
   --lq-menu-item-track-h: calc(var(--lq-space-32) + var(--lq-space-8));
-  --lq-menu-item-thumb-h: calc(
-    var(--lq-menu-item-track-h, var(--lq-space-40)) -
-    2 *
-    var(--lq-menu-item-pad, var(--lq-space-8))
-  );
   --lq-menu-item-hpad: var(--lq-menu-item-pad, var(--lq-space-8));
 }
 
@@ -4007,7 +3984,6 @@
 .lq-menu[data-size="small"],
 .lq-menu[data-size="small"] .lq-menu-trigger {
   --lq-menu-pad: var(--lq-space-4);
-  --lq-menu-thumb-h: calc(var(--lq-menu-track-h, var(--lq-space-32)) - 2 * var(--lq-menu-pad, var(--lq-space-4)));
   --lq-menu-hpad: var(--lq-menu-pad, var(--lq-space-4));
 }
 
