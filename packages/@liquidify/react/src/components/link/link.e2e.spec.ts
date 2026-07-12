@@ -1,0 +1,119 @@
+/**
+ * Link e2e + a11y + screenshot matrix — LQ-721.
+ *
+ * Drives the rendered Storybook surface (chrome-free /iframe.html) in real
+ * Chromium: the DOM-root contract (Link ALWAYS renders a native `<a>`, never a
+ * `<button>` element — the inline surface is a bare `.lq-link` anchor, the glass
+ * variants are the composed Button merged onto the `<a>`), keyboard
+ * focusability, an axe accessibility scan across both surfaces, the
+ * forced-colors focus ring, and screenshot baselines across the viewport matrix
+ * declared in spec.md ## Platforms.
+ *
+ * Navigation itself is not driven here (activating a real anchor would leave the
+ * page); the unit tier asserts `onClick`/`onPress` firing without an implicit
+ * `preventDefault()`.
+ */
+import { expect, test } from "@playwright/test"
+import { runAxeWithHigPolicy } from "../../test-utils/axe"
+import { expectForcedColorsFocusRing } from "../../test-utils/forced-colors"
+
+const STORY = "/iframe.html?id=controls-link--default&viewMode=story"
+
+const VIEWPORTS = [
+  { name: "sm", width: 640, height: 480 },
+  { name: "md", width: 768, height: 600 },
+  { name: "lg", width: 1024, height: 700 },
+  { name: "xl", width: 1280, height: 800 },
+  { name: "2xl", width: 1536, height: 900 },
+] as const
+
+test.describe("Link", () => {
+  test("always renders a native <a>, never a <button> element", async ({ page }) => {
+    await page.goto(STORY)
+    // Inline surface — the default: a .lq-link anchor flowing inside a <Text>.
+    const inline = page.getByRole("link", { name: "documentation" }).first()
+    await expect(inline).toBeVisible()
+    expect(await inline.evaluate((el) => el.tagName)).toBe("A")
+    expect(await inline.evaluate((el) => el.classList.contains("lq-link"))).toBe(true)
+    // Glass surface — the composed Button merged onto an <a>.
+    const glass = page.getByRole("link", { name: "Visit" }).first()
+    expect(await glass.evaluate((el) => el.tagName)).toBe("A")
+    expect(await glass.evaluate((el) => el.classList.contains("lq-button"))).toBe(true)
+    // Link never renders a native <button> element — every Link surface (inline
+    // `.lq-link` + glass `.lq-button`) is an anchor. (Storybook chrome may add
+    // its own buttons, so scope the check to Link's own elements.)
+    const linkTags = await page.locator(".lq-link, .lq-button").evaluateAll((els) => els.map((el) => el.tagName))
+    expect(linkTags.length).toBeGreaterThan(0)
+    expect(linkTags.every((tag) => tag === "A")).toBe(true)
+  })
+
+  test("is focusable via keyboard on both surfaces", async ({ page }) => {
+    await page.goto(STORY)
+    const inline = page.getByRole("link", { name: "documentation" }).first()
+    await inline.focus()
+    await expect(inline).toBeFocused()
+    const glass = page.getByRole("link", { name: "Visit" }).first()
+    await glass.focus()
+    await expect(glass).toBeFocused()
+  })
+
+  test("axe: no blocking accessibility violations (HIG-warn policy)", async ({ page }) => {
+    await page.goto(STORY)
+    // Per ADR-0005, color-contrast violations on HIG-tokenised surfaces warn but
+    // do not block; every other a11y rule still blocks. Scan both surfaces.
+    expect(await runAxeWithHigPolicy(page, ".lq-text")).toEqual([])
+    expect(await runAxeWithHigPolicy(page, ".lq-button")).toEqual([])
+  })
+
+  test("forced-colors: focus ring survives as a system outline (WCAG 2.4.7)", async ({ page }) => {
+    await page.goto(STORY)
+    await expectForcedColorsFocusRing(page, page.getByRole("link", { name: "Visit" }).first())
+  })
+
+  for (const vp of VIEWPORTS) {
+    test(`screenshot baseline (${vp.name})`, { tag: "@visual" }, async ({ page }) => {
+      // Capture the full viewport so the matrix produces 5 visually distinct
+      // baselines. Reduced motion removes hover/press timing as a variable.
+      await page.emulateMedia({ reducedMotion: "reduce" })
+      await page.setViewportSize({ width: vp.width, height: vp.height })
+      await page.goto(STORY)
+      await page.getByRole("link", { name: "Visit" }).first().waitFor()
+      await expect(page).toHaveScreenshot(`link-default-${vp.name}.png`, {
+        maxDiffPixelRatio: 0.005,
+      })
+    })
+  }
+
+  // Per-state visual baselines (state_baselines gate) — the focused ring and the
+  // external twin, captured from the Default story's own sections.
+  test("state baseline: focused", { tag: "@visual" }, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await page.goto(STORY)
+    const link = page.getByRole("link", { name: "Visit" }).first()
+    await link.focus()
+    await expect(link).toBeFocused()
+    await expect(link).toHaveScreenshot("link-focused.png", { maxDiffPixelRatio: 0.005 })
+  })
+
+  test("state baseline: external (target=_blank)", { tag: "@visual" }, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await page.goto(STORY)
+    const link = page.getByRole("link", { name: "new tab (opens in new tab)" })
+    await expect(link).toHaveAttribute("target", "_blank")
+    await expect(link).toHaveAttribute("rel", "noopener noreferrer")
+    await expect(link).toHaveScreenshot("link-external.png", { maxDiffPixelRatio: 0.005 })
+  })
+
+  // The Tint palette section lives below the fold; screenshot its row directly
+  // so visual regression covers the 13-tint prominent "Visit" sweep.
+  test("tint palette (Tint palette section)", { tag: "@visual" }, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await page.goto(STORY)
+    const heading = page.getByText("Tint palette", { exact: true })
+    await heading.scrollIntoViewIfNeeded()
+    await expect(heading.locator("..")).toHaveScreenshot("link-tint-palette.png", {
+      maxDiffPixelRatio: 0.005,
+    })
+  })
+})
