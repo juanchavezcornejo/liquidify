@@ -42,7 +42,6 @@ export function ensureFilterHost(): void {
   /* v8 ignore next -- SSR guard; jsdom always defines document, so the no-DOM early return is unreachable under test */
   if (typeof document === "undefined") return
   if (scheduled.has(document)) return
-  /* v8 ignore next -- already-hosted short-circuit for a pre-existing <Material>/cross-tree host; the auto-mount unit tests start from an empty document so this querySelector path is exercised only via the dedicated dedup integration test, not the jsdom unit env */
   if (document.querySelector(FILTER_HOST_SELECTOR) !== null) return
   scheduled.add(document)
   const container = document.createElement("div")

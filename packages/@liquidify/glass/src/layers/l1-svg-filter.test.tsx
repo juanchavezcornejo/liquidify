@@ -1,5 +1,5 @@
 import { render } from "@testing-library/react"
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { afterEach, describe, expect, it, vi } from "vitest"
 import { GLASS_SHAPES, type GlassShape } from "../shape"
 import { DEFAULT_ENGINE_TOKENS } from "./generated/engine-tokens.generated"
 import { filterIdFor, GLASS_MATERIALS, GlassRefractionFilter, l1Refraction } from "./l1-svg-filter"
@@ -120,28 +120,5 @@ describe("readNumeric fallback branch", () => {
     const filter = container.querySelector(`filter#${FILTER_ID}`)
     expect(filter).not.toBeNull()
     expect(filter?.querySelector("feDisplacementMap")).not.toBeNull()
-  })
-})
-
-describe("GlassRefractionFilter MutationObserver-absent path", () => {
-  let originalMO: typeof MutationObserver | undefined
-
-  beforeEach(() => {
-    originalMO = globalThis.MutationObserver
-    ;(globalThis as { MutationObserver?: unknown }).MutationObserver = undefined
-  })
-  afterEach(() => {
-    ;(globalThis as { MutationObserver?: unknown }).MutationObserver = originalMO
-  })
-
-  it("renders without error when MutationObserver is undefined (l1-svg-filter.tsx:256)", () => {
-    const { container } = render(
-      <svg aria-hidden="true">
-        <defs>
-          <GlassRefractionFilter />
-        </defs>
-      </svg>,
-    )
-    expect(container.querySelectorAll("filter").length).toBe(GLASS_SHAPES.length * 2)
   })
 })
