@@ -311,11 +311,8 @@ const FormRoot = ({ children, pageBackground = "grouped", className, ref: forwar
   // children pass through untouched.
   const items = Children.toArray(children)
   const typeOf = (node: ReactNode): unknown => (isValidElement(node) ? node.type : undefined)
-  const idFor = (node: ReactNode, index: number): string | undefined => {
-    if (typeOf(node) === Header) return `${baseId}-h${index}`
-    if (typeOf(node) === Footer) return `${baseId}-f${index}`
-    return undefined
-  }
+  const idFor = (node: ReactNode, index: number): string =>
+    typeOf(node) === Header ? `${baseId}-h${index}` : `${baseId}-f${index}`
   const wired = items.map((node, index) => {
     const kind = typeOf(node)
     if (kind === Header || kind === Footer) {

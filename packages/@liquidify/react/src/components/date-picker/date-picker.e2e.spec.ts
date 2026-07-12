@@ -34,8 +34,8 @@ test.describe("DatePicker", () => {
   test("clicking a day selects it (aria-selected moves)", async ({ page }) => {
     await page.goto(STORY)
     const grid = page.getByRole("grid", { name: "September 2021" }).first()
-    const day23 = grid.getByRole("gridcell", { name: "23 September 2021" })
-    const day5 = grid.getByRole("gridcell", { name: "5 September 2021" })
+    const day23 = grid.getByRole("gridcell", { name: "23 September 2021", exact: true })
+    const day5 = grid.getByRole("gridcell", { name: "5 September 2021", exact: true })
     await expect(day23).toHaveAttribute("aria-selected", "true")
     await expect(day5).toHaveAttribute("aria-selected", "false")
     await day5.click()

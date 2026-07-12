@@ -16,6 +16,7 @@
  */
 import { expect, test } from "@playwright/test"
 import { runAxeWithHigPolicy } from "../../test-utils/axe"
+import { expectForcedColorsFocusRing } from "../../test-utils/forced-colors"
 
 const STORY = "/iframe.html?id=controls-disclosuregroup--default&viewMode=story"
 
@@ -80,7 +81,7 @@ test.describe("DisclosureGroup", () => {
     await expect(wifi).toHaveAttribute("aria-expanded", "false")
     await wifi.click()
     await expect(wifi).toHaveAttribute("aria-expanded", "true")
-    await expect(page.getByText("Liquid-5G")).toBeVisible()
+    await expect(page.getByText("Liquid-5G", { exact: true })).toBeVisible()
     // The sibling "Cellular" group is untouched.
     await expect(page.getByRole("button", { name: "Cellular" })).toHaveAttribute("aria-expanded", "false")
   })
@@ -89,6 +90,11 @@ test.describe("DisclosureGroup", () => {
     await page.goto(STORY)
     const blocking = await runAxeWithHigPolicy(page, ".lq-disclosure-group")
     expect(blocking).toEqual([])
+  })
+
+  test("forced-colors: focus ring survives as a system outline (WCAG 2.4.7)", async ({ page }) => {
+    await page.goto(STORY)
+    await expectForcedColorsFocusRing(page, page.getByRole("button", { name: "Advanced options" }))
   })
 
   for (const vp of VIEWPORTS) {
