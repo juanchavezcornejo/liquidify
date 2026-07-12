@@ -6596,9 +6596,6 @@
   display: flex;
   align-items: center;
   gap: var(--lq-space-12);
-  /* Belongs to the calendar view — fade in with the grid when the wheel
-     collapses back. */
-  animation: lq-date-picker-fade-in var(--lq-duration-standard) var(--lq-easing-standard);
 }
 
 /* Prev/next month nav buttons — a day-cell-sized circular hitbox with the Icon
@@ -6640,12 +6637,12 @@
   display: flex;
   flex-direction: column;
   gap: var(--lq-date-picker-gap, var(--lq-space-8));
-  animation: lq-date-picker-fade-in var(--lq-duration-standard) var(--lq-easing-standard);
 }
 
-/* View-swap fade: the incoming view (calendar grid + nav, or the month/year
-   wheel) fades up as it mounts after the disclosure toggles. The outgoing view
-   unmounts instantly (no roll), so this reads as a clean cross-fade in. */
+/* Wheel-mount fade: the month/year wheel fades up as it mounts below the
+   header on expand (spec ## Interaction: the disclosure never auto-collapses
+   and the grid/nav stay mounted throughout, so only the wheel itself — the
+   one thing that actually mounts/unmounts — needs this). */
 @keyframes lq-date-picker-fade-in {
   from {
     opacity: 0;
@@ -6656,8 +6653,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .lq-date-picker-grid,
-  .lq-date-picker-nav,
   .lq-date-picker-monthyear {
     animation: none;
   }
