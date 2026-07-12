@@ -39,8 +39,10 @@ describe("forced-colors focus-ring fallback (A17)", () => {
     for (const sel of [
       ".lq-button[data-variant]:focus-visible",
       ".lq-toggle:focus-visible",
-      ".lq-slider:focus-visible",
-      ".lq-stepper:focus-visible",
+      // Slider / Stepper draw the ring on their inner rounded surface (the root
+      // is a rectangular layout container), so the Highlight remap follows it.
+      ".lq-slider:focus-visible .lq-slider-track",
+      ".lq-stepper:focus-visible .lq-stepper-capsule",
       ".lq-text-field-shell:focus-within",
       ".lq-picker:focus-visible",
     ]) {
