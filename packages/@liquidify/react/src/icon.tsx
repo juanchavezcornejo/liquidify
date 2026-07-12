@@ -18,9 +18,10 @@
  * decorative default all stay the same. An unregistered name renders the
  * placeholder, so a consumer is never blocked on the set being complete.
  *
- * Lives at the package `src/` root (alongside `slot.tsx`), NOT under
- * `components/<name>/`, so the five-file `component_files` convention does not
- * apply — it is a shared primitive, not a catalogued component.
+ * Lives at the package `src/` root, NOT under `components/<name>/`, so the
+ * five-file `component_files` convention does not apply — it is an exported
+ * primitive, not a catalogued component. (The internal `Slot` asChild primitive
+ * lives under `shared/`; Icon is public, so it stays at the entry-point root.)
  *
  * @example
  * ```tsx
@@ -371,6 +372,15 @@ const ICON_GLYPHS = {
  * unregistered name renders the placeholder — but the known names autocomplete.
  */
 export type IconName = keyof typeof ICON_GLYPHS
+
+/**
+ * Every registered glyph name, in registry declaration order — the runtime
+ * companion to the {@link IconName} type. Drives dynamic galleries (the
+ * Storybook page maps over this) so a newly-registered glyph shows up without a
+ * hand-edit. Not re-exported from the package barrel: it is a demo/introspection
+ * aid, not part of the consumer API surface.
+ */
+export const ICON_NAMES = Object.keys(ICON_GLYPHS) as IconName[]
 
 /**
  * Props for the {@link Icon} primitive.

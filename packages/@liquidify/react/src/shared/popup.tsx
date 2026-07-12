@@ -56,7 +56,7 @@ import {
   useState,
 } from "react"
 import { createPortal } from "react-dom"
-import { Slot } from "../slot"
+import { Slot } from "./slot"
 import "../styles.css"
 
 /** Which side of the trigger the panel sits on (and the caret points from). */

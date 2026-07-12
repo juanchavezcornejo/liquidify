@@ -15,7 +15,7 @@
  * like Thumb / Track. Styling is tokens-only (ADR-0003).
  */
 import type { ElementType, ReactElement, ReactNode, Ref } from "react"
-import { Slot } from "../slot"
+import { Slot } from "./slot"
 import "../styles.css"
 
 /** Props for {@link PressableContent}. */

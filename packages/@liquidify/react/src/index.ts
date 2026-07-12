@@ -127,5 +127,3 @@ export type {
 export { LIQUID_ACCENT, LIQUID_COLORS, LIQUID_TINTS } from "./liquid-component-props"
 export type { Size } from "./sizing"
 export { SIZE_SCALE } from "./sizing"
-export type { SlotProps } from "./slot"
-export { Slot } from "./slot"

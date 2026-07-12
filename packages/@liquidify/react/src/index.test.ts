@@ -13,8 +13,6 @@ import * as api from "./index"
 
 describe("@liquidify/react barrel", () => {
   it("re-exports the public value bindings", () => {
-    // Button is a plain function component; Slot is a forwardRef exotic
-    // (an object carrying `$$typeof`/`render`), so assert it merely resolves.
     expect(typeof api.Button).toBe("function")
     expect(typeof api.ContextMenu).toBe("function")
     expect(typeof api.Divider).toBe("function")
@@ -31,7 +29,6 @@ describe("@liquidify/react barrel", () => {
     expect(typeof api.Text).toBe("function")
     expect(typeof api.TextField).toBe("function")
     expect(typeof api.Toggle).toBe("function")
-    expect(api.Slot).toBeDefined()
     expect(Array.isArray(api.LIQUID_COLORS)).toBe(true)
     expect(Array.isArray(api.LIQUID_TINTS)).toBe(true)
     expect(Array.isArray(api.SIZE_SCALE)).toBe(true)
@@ -57,7 +54,6 @@ describe("@liquidify/react barrel", () => {
       "ShareLink",
       "Sheet",
       "Slider",
-      "Slot",
       "Stepper",
       "Text",
       "TextField",
