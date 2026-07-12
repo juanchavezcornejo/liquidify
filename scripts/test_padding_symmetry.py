@@ -193,3 +193,91 @@ def test_real_styles_css_passes(tmp_path):
     )
     reports = PaddingSymmetry(changed_files=[], stage="pre-commit").run([styles])
     assert reports == [], [f"{r.file}:{r.line}: {r.message}" for r in reports]
+
+
+# --------------------------------------------------------------------------
+# §6.8 / §16.5 — explicit moving-thumb registry (the "vestigial checker
+# anchors" fix).
+#
+# `padding_symmetry.py:51` currently infers moving-control geometry from ANY
+# component that happens to declare a `--lq-<comp>-pad` token, with no notion
+# of which components actually own a moving thumb/indicator. Static,
+# presentational components (EmptyState, Gauge, DisclosureGroup,
+# LabeledContent, GroupBox, Card, Form, Section) were forced to grow FAKE
+# `--lq-<comp>-track-h` / `-thumb-h` / `-hpad` "vestigial checker anchor"
+# declarations — CSS with no rendering purpose, authored solely to satisfy
+# this checker's over-broad inference (styles.css ~5175–6370, each block
+# explicitly commented "vestigial checker anchor").
+#
+# Fix: scope the checker to an explicit registry of components that own a
+# real moving thumb/indicator (Toggle, Slider, SegmentedControl, Picker, …) —
+# or infer only from selectors that apply the pad token to a REAL moving
+# element — so a non-registry component's `-pad` token (declared for any
+# other legitimate reason, e.g. plain content padding) is never required to
+# carry a fake thumb/track/hpad trio.
+# --------------------------------------------------------------------------
+
+# A presentational component's `-pad` token is ordinary content padding, not a
+# thumb/indicator inset — it has NO track-h/thumb-h at all. Today this trips
+# BOTH the "no vertical inset" and "no horizontal inset" errors even though
+# the component has no moving element to keep symmetric.
+NON_CONTROL_PLAIN_PAD = """
+.lq-empty-state {
+  --lq-empty-state-pad: var(--lq-space-24);
+  padding-block: var(--lq-empty-state-pad, var(--lq-space-24));
+  padding-inline: var(--lq-empty-state-pad, var(--lq-space-24));
+}
+"""
+
+
+def test_non_registry_component_with_plain_pad_token_is_not_flagged(tmp_path):
+    # EmptyState is not a moving-thumb control (no Sizes axis, no thumb, no
+    # track) — a `-pad` token it owns for ordinary content padding must not
+    # be required to carry a fake thumb/track pair.
+    reports = _run(tmp_path, NON_CONTROL_PLAIN_PAD)
+    assert reports == [], [r.message for r in reports]
+
+
+# Real controls (Toggle-shaped) must still be enforced — the registry scope
+# must not accidentally exempt everything.
+def test_registry_component_missing_horizontal_inset_still_flagged(tmp_path):
+    reports = _run(tmp_path, FAIL_NO_HORIZONTAL)
+    assert any("no horizontal rest inset" in r.message for r in reports)
+
+
+# Meta-test (explicitly required, §6.8/§16.5): "a static presentational
+# component needs no fake track/thumb tokens". Pinned against the REAL
+# production stylesheet's documented vestigial-anchor components — once the
+# checker is scoped by registry, these fake anchors serve no purpose and must
+# be deleted; this test enforces that cleanup by asserting the components have
+# NO `--lq-<comp>-track-h` / `-thumb-h` declarations left at all.
+STATIC_PRESENTATIONAL_COMPONENTS = (
+    "empty-state",
+    "gauge",
+    "disclosure-group",
+    "labeled-content",
+    "group-box",
+    "card",
+    "form",
+    "section",
+)
+
+
+def test_static_presentational_components_carry_no_vestigial_thumb_tokens():
+    styles = (
+        REPO_ROOT / "packages" / "@liquidify" / "react" / "src" / "styles.css"
+    )
+    content = styles.read_text()
+    offenders = []
+    for comp in STATIC_PRESENTATIONAL_COMPONENTS:
+        for suffix in ("track-h", "thumb-h"):
+            token = f"--lq-{comp}-{suffix}"
+            if token in content:
+                offenders.append(token)
+    assert offenders == [], (
+        "Static presentational components still declare vestigial "
+        f"checker-only thumb/track tokens: {offenders}. These exist only to "
+        "satisfy padding_symmetry's over-broad inference (§6.8/§16.5) — once "
+        "the checker is scoped to an explicit moving-thumb registry, delete "
+        "these fake declarations from styles.css."
+    )

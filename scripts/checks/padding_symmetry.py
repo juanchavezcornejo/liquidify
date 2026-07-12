@@ -44,6 +44,22 @@ FILE_GLOBS = (
 # auto-extends to future component dirs without an allow-list edit.
 PAD_DECL_RE = re.compile(r"--lq-([a-z][a-z0-9-]*?)-pad\s*:", re.IGNORECASE)
 
+# §6.8 / §16.5 — explicit registry of components that own a REAL moving
+# thumb/indicator. Only these carry the two-axis pad contract; any other
+# component's `--lq-<comp>-pad` token (declared for ordinary content padding,
+# or any other legitimate reason) is out of scope for this checker. Verified
+# against the shipped stylesheet: each of these renders a thumb/knob/selected
+# indicator that slides within a track. Extend this list — never widen the
+# inference — when a new moving-thumb control ships.
+MOVING_THUMB_REGISTRY: frozenset[str] = frozenset({
+    "toggle",
+    "slider",
+    "segmented",
+    "segmented-control",
+    "picker",
+    "progress-indicator",
+})
+
 # Comp names that are not controls with a moving thumb/indicator and therefore
 # carry no two-axis pad contract even if they happened to declare a `*-pad`
 # token. Empty today; present so a future non-control `-pad` token can be
@@ -198,7 +214,7 @@ class PaddingSymmetry(Checker):
         pad_comps: dict[str, int] = {}
         for m in PAD_DECL_RE.finditer(css):
             comp = m.group(1).lower()
-            if comp in NON_CONTROL_COMPS:
+            if comp in NON_CONTROL_COMPS or comp not in MOVING_THUMB_REGISTRY:
                 continue
             pad_comps.setdefault(comp, _line_of(css, m.start()))
 
@@ -240,6 +256,8 @@ class PaddingSymmetry(Checker):
         for m in inset_re.finditer(css):
             comp = m.group(1).lower()
             if comp in pad_comps or comp in NON_CONTROL_COMPS:
+                continue
+            if comp not in MOVING_THUMB_REGISTRY:
                 continue
             found.setdefault(comp, _line_of(css, m.start()))
         return found

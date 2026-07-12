@@ -1,0 +1,138 @@
+"""Unit tests for scripts/checks/e2e_tests.py (P0.A2 / §16.7 / §12 gate table).
+
+Audit finding: no command actually executes `*.e2e.spec.ts`. Vitest excludes
+them explicitly (`exclude: [..., '**/*.e2e.spec.ts']` in every package's
+vitest.config.ts — Playwright owns that suite instead), `scripts/checks/
+visual_regression.py` only runs a `--grep @visual`-filtered slice of the specs
+under a CHANGED component dir, and no `package.json` script nor CI workflow
+step runs the full Playwright suite. The state-baseline / activation / a11y
+assertions inside `*.e2e.spec.ts` files therefore verify nothing on a normal
+push — this is the OTHER half of why the share-link bug (P0.A2) shipped green.
+
+This checker is the gate that closes that hole: at pre-push it runs the full
+`*.e2e.spec.ts` suite (unfiltered by `@visual`, unlike visual_regression.py)
+and fails the push on any failing/crashed test.
+"""
+
+import types
+
+import pytest
+
+from scripts.checks import e2e_tests as mod
+from scripts.checks.e2e_tests import E2eTests
+
+
+def _fake_proc(stdout="", stderr="", returncode=0):
+    return types.SimpleNamespace(stdout=stdout, stderr=stderr, returncode=returncode)
+
+
+@pytest.fixture
+def patch_run(monkeypatch):
+    calls = []
+
+    def _install(proc):
+        def _fake(*args, **kwargs):
+            calls.append(args[0] if args else kwargs.get("cmd"))
+            return proc
+        monkeypatch.setattr(mod.subprocess, "run", _fake)
+        return calls
+    return _install
+
+
+def _run():
+    return E2eTests(changed_files=[], stage="pre-push").run()
+
+
+class TestCommandShape:
+    def test_invokes_playwright_not_vitest(self, patch_run):
+        calls = patch_run(_fake_proc(returncode=0, stdout='{"suites":[]}'))
+        _run()
+        assert calls, "checker never invoked a subprocess"
+        cmd = calls[0]
+        joined = " ".join(cmd)
+        assert "playwright" in joined
+        assert "vitest" not in joined
+
+    def test_does_not_scope_to_visual_project_only(self, patch_run):
+        # visual_regression.py deliberately restricts to `--project=visual
+        # --grep @visual` for a changed-component slice; THIS gate is the full
+        # suite and must not silently inherit that narrowing (or the a11y /
+        # activation specs stay unexecuted exactly as today).
+        calls = patch_run(_fake_proc(returncode=0, stdout='{"suites":[]}'))
+        _run()
+        cmd = calls[0]
+        assert "@visual" not in " ".join(cmd)
+
+    def test_targets_e2e_spec_files(self, patch_run):
+        calls = patch_run(_fake_proc(returncode=0, stdout='{"suites":[]}'))
+        _run()
+        joined = " ".join(calls[0])
+        assert "e2e.spec" in joined or "playwright.config" in joined
+
+
+class TestOutcomes:
+    def test_clean_run_yields_no_findings(self, patch_run):
+        patch_run(_fake_proc(returncode=0, stdout='{"suites":[]}'))
+        report = _run()
+        assert report.passed is True
+        assert not any(f.severity == "error" for f in report.findings)
+
+    def test_nonzero_exit_is_error(self, patch_run):
+        patch_run(_fake_proc(returncode=1, stdout="", stderr="1 failed"))
+        report = _run()
+        assert report.passed is False
+        assert any(f.severity == "error" for f in report.findings)
+
+    def test_playwright_binary_missing_is_error_not_silent(self, monkeypatch):
+        def _raise(*a, **kw):
+            raise FileNotFoundError("playwright not found")
+        monkeypatch.setattr(mod.subprocess, "run", _raise)
+        report = _run()
+        assert report.passed is False
+        assert any(f.severity == "error" for f in report.findings)
+
+    def test_failed_spec_names_appear_in_findings(self, patch_run):
+        payload = (
+            '{"suites":[{"specs":[{"title":"disabled twin",'
+            '"tests":[{"results":[{"status":"failed",'
+            '"error":{"message":"story not found"}}]}]}]}]}'
+        )
+        patch_run(_fake_proc(returncode=1, stdout=payload))
+        report = _run()
+        assert any("disabled twin" in f.message for f in report.findings)
+
+
+class TestMetadata:
+    def test_name_and_stage(self):
+        assert E2eTests.name == "e2e_tests"
+        assert E2eTests.stage == "pre-push"
+
+
+class TestCommandRegression:
+    def test_no_positional_glob_arg(self):
+        # Playwright treats bare positional args as regexes, not globs.
+        # '**/*.e2e.spec.ts' as a positional arg is an invalid regex
+        # ("Nothing to repeat") and silently yields 0 tests, 0 files —
+        # the gate would then pass every push without running anything.
+        # testMatch in playwright.config.ts already scopes the suite, so
+        # no positional arg should be passed at all.
+        for arg in mod.PLAYWRIGHT_CMD:
+            assert "*" not in arg, (
+                f"PLAYWRIGHT_CMD contains a glob-like positional arg {arg!r}; "
+                "Playwright parses positional args as regexes, not globs"
+            )
+
+
+class TestFailureParsingRecursion:
+    def test_finds_failures_in_nested_suites(self, patch_run):
+        # Playwright's JSON reporter nests suites recursively for describe
+        # blocks / projects. A single top-level suites[*].specs[*] walk
+        # misses failures buried in nested suites.
+        payload = (
+            '{"suites":[{"suites":[{"specs":[{"title":"nested spec",'
+            '"tests":[{"results":[{"status":"failed",'
+            '"error":{"message":"boom"}}]}]}]}]}]}'
+        )
+        patch_run(_fake_proc(returncode=1, stdout=payload))
+        report = _run()
+        assert any("nested spec" in f.message for f in report.findings)

@@ -42,14 +42,20 @@ class TestCleanBuild:
 
 
 class TestMissingBuild:
-    def test_missing_build_dir_warns(
+    def test_missing_build_dir_fails_not_warns(
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ):
+        # P0.B3 (A's corroborating half): several tokens build-output tests
+        # `return` a bare warning when the built CSS is missing — a partially
+        # failed or never-run build stays green instead of blocking the gate.
+        # This checker's whole purpose is asserting the EMITTED CSS is
+        # ADR-0003-clean; if there's no emitted CSS to scan, it cannot have
+        # verified that, so it must fail (error), not silently pass/warn.
         absent = tmp_path / "does-not-exist" / "build" / "web"
         monkeypatch.setattr(mod, "BUILD_GLOB_ROOT", absent)
         reports = _run(absent)
         assert len(reports) == 1
-        assert reports[0].severity == "warning"
+        assert reports[0].severity == "error"
         assert "not present" in reports[0].message
 
 

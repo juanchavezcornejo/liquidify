@@ -13,7 +13,7 @@ def _run_checker(branch: str, stage: str = "pre-push") -> CheckReport:
 
 class TestConstants:
     def test_patterns_count(self):
-        assert len(PATTERNS) == 4
+        assert len(PATTERNS) == 5
 
     def test_patterns_are_tuples(self):
         for item in PATTERNS:
@@ -26,7 +26,7 @@ class TestConstants:
 
     def test_has_lq_pattern(self):
         patterns = [p for p, _ in PATTERNS]
-        lq = [p for p in patterns if "LQ" in p]
+        lq = [p for p in patterns if r"\d{3,}" in p]
         assert len(lq) == 1
         assert r"\d{3,}" in lq[0]
 
@@ -40,6 +40,11 @@ class TestConstants:
         patterns = [p for p, _ in PATTERNS]
         rg = [p for p in patterns if "^rg-" in p]
         assert len(rg) == 1
+
+    def test_has_audit_phase_pattern(self):
+        patterns = [p for p, _ in PATTERNS]
+        audit = [p for p in patterns if "audit-phase" in p]
+        assert len(audit) == 1
 
 
 class TestValidBranchNames:
@@ -94,6 +99,14 @@ class TestValidBranchNames:
 
     def test_adr_with_hyphens(self):
         r = _run_checker("adr-0005-arch-decision")
+        assert r.passed
+
+    def test_audit_phase(self):
+        r = _run_checker("LQ-audit-phase-1-2")
+        assert r.passed
+
+    def test_audit_phase_single_number(self):
+        r = _run_checker("LQ-audit-phase-1")
         assert r.passed
 
 
@@ -156,6 +169,14 @@ class TestInvalidBranchNames:
 
     def test_master(self):
         r = _run_checker("master")
+        assert not r.passed
+
+    def test_audit_phase_no_number(self):
+        r = _run_checker("LQ-audit-phase")
+        assert not r.passed
+
+    def test_audit_phase_lowercase_lq(self):
+        r = _run_checker("lq-audit-phase-1")
         assert not r.passed
 
 

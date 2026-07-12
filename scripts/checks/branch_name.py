@@ -12,6 +12,10 @@ PATTERNS = [
     (r"^LQ-(?:\d{3,}|\d{2}[A-Z])-[a-z0-9][a-z0-9-]*$", "LQ-201-orchestrator"),
     (r"^adr-\d{4}-[a-z0-9][a-z0-9-]*$", "adr-0004-coverage"),
     (r"^rg-[a-z0-9]+-[a-z0-9][a-z0-9-]*$", "rg-tokens-rename"),
+    # Multi-cluster audit-remediation branches (docs/audit-2026-07-unified.md)
+    # aren't tied to one LQ ticket — phase + numeric sub-phase, e.g. the
+    # `LQ-audit-phase-1-2` branch clusters w1a/w1b land on.
+    (r"^LQ-audit-phase-\d+(?:-\d+)*$", "LQ-audit-phase-1-2"),
     (r"^main$", "main"),
 ]
 

@@ -77,7 +77,14 @@ MASK_LUMINANCE_HEX_RE = re.compile(
 )
 
 TAILWIND_RE = re.compile(r'\b(tw-|@apply\b|theme\(|config\(\'|tailwind)', re.IGNORECASE)
-INLINE_STYLE_RE = re.compile(r'\bstyle\s*=\s*\{', re.IGNORECASE)
+# §6.8/§12 gate table: a bare `\b` word boundary also fires between a hyphen
+# and the following word char, so a compound DOM attribute NAME like
+# `data-gauge-style={variant}` (Gauge's `geometryAttrs` object-spread dodge,
+# gauge.tsx ~257-267) trips the same regex as the real banned `style={{...}}`
+# prop. Require `style` to be a whole, non-compound attribute — not preceded
+# by a hyphen (or any other identifier char) — so `-style=` no longer matches
+# while the real `style=` prop still does.
+INLINE_STYLE_RE = re.compile(r'(?<![\w-])style\s*=\s*\{', re.IGNORECASE)
 
 # F-1 exception: ``style={{ '--lq-foo': 'var(--lq-bar)' }}``. The line
 # must contain at least one ``'--lq-*': 'var(--lq-*'`` pair (single or
