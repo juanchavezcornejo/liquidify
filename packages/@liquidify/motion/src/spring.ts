@@ -9,6 +9,7 @@
  * returning the next state. The frame scheduler (see `./scheduler`) calls it
  * once per frame.
  */
+import { MAX_FRAME_S } from "./constants"
 
 /** One axis of spring state: current value and its velocity. */
 export interface SpringState {
@@ -25,23 +26,19 @@ export interface SpringParams {
 }
 
 /**
- * Cap a single integration step so a long frame gap (tab backgrounded, GC pause)
- * cannot make a stiff spring diverge — physics advances at most this much per
- * frame (A10). Standard practice (Framer Motion / react-spring cap likewise);
- * 1/30s keeps a stiffness-900 spring inside its stable region.
- */
-const MAX_FRAME_S = 1 / 30
-
-/**
  * Advance the spring one step toward `target` over `rawDt` seconds. Pure —
  * returns a fresh state. `rawDt === 0` is a no-op (returns the same state) so a
  * paused or zero-delta frame never perturbs the value; a long gap is clamped to
- * {@link MAX_FRAME_S} so the integrator stays stable.
+ * {@link MAX_FRAME_S} (shared with the scheduler's own clamp, see `./constants`)
+ * so the integrator stays stable.
  */
 export function stepSpring(state: SpringState, target: number, rawDt: number, params: SpringParams): SpringState {
   if (rawDt === 0) return state
   const dt = Math.min(rawDt, MAX_FRAME_S)
-  const mass = params.mass ?? 1
+  // A non-positive mass would divide the force by zero (or flip its sign),
+  // poisoning `value`/`velocity` with Infinity/NaN forever — guard it to the
+  // same default as an omitted mass.
+  const mass = params.mass !== undefined && params.mass > 0 ? params.mass : 1
   const force = -params.stiffness * (state.value - target) - params.damping * state.velocity
   const acceleration = force / mass
   const velocity = state.velocity + acceleration * dt

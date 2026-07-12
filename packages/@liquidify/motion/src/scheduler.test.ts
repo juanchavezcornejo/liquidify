@@ -102,6 +102,70 @@ describe("createScheduler", () => {
     expect(calls).toBe(1)
   })
 
+  it("isolates a throwing subscriber so a healthy sibling keeps receiving frames", () => {
+    // Phase 1 item 1: loop() must wrap each subscriber invocation in
+    // try/catch (report/remove the throwing one) so one exception can't
+    // prevent the frameId re-arm and starve every other subscriber.
+    const clock = fakeRaf()
+    const sch = createScheduler({ raf: clock.raf, caf: clock.caf })
+    let healthyCalls = 0
+    sch.subscribe(() => {
+      throw new Error("boom")
+    })
+    sch.subscribe(() => healthyCalls++)
+    expect(() => clock.tick(1000)).not.toThrow()
+    expect(healthyCalls).toBe(1)
+    // The loop must have re-armed itself despite the throw.
+    expect(clock.pending).not.toBeNull()
+    clock.tick(1016)
+    expect(healthyCalls).toBe(2)
+  })
+
+  it("floors dt at 0 on a non-monotonic rAF timestamp (clock went backwards)", () => {
+    const clock = fakeRaf()
+    const sch = createScheduler({ raf: clock.raf, caf: clock.caf })
+    const dts: number[] = []
+    sch.subscribe((dt) => dts.push(dt))
+    clock.tick(1000) // first frame: dt 0
+    clock.tick(900) // timestamp went backwards
+    expect(dts[1]).toBeGreaterThanOrEqual(0)
+    expect(dts[1]).toBe(0)
+  })
+
+  it("reports and swallows a throwing raf() re-arm without stranding frameId", () => {
+    // Covers the restart guard's own try/catch: if raf() itself throws while
+    // re-arming the next frame, that must never propagate out of loop() (a
+    // throwing dispatch call is as dangerous as a throwing subscriber), and
+    // frameId must land back at null rather than a value raf() never
+    // actually returned — otherwise a later subscribe()/unsubscribe() could
+    // be stranded believing a frame is scheduled when none is.
+    let rafCalls = 0
+    let pending: FrameRequestCallback | null = null
+    const raf = (cb: FrameRequestCallback): number => {
+      rafCalls++
+      if (rafCalls === 2) {
+        throw new Error("raf boom")
+      }
+      pending = cb
+      return rafCalls
+    }
+    const caf = () => {}
+    const errors: unknown[] = []
+    const sch = createScheduler({ raf, caf, onSubscriberError: (err) => errors.push(err) })
+    let calls = 0
+    sch.subscribe(() => calls++)
+    expect(() => {
+      const cb = pending
+      pending = null
+      cb?.(1000)
+    }).not.toThrow()
+    expect(calls).toBe(1)
+    expect(errors).toEqual([new Error("raf boom")])
+    // frameId was reset to null by the catch, so a fresh subscribe() must be
+    // free to call raf() again rather than being stuck behind a stale id.
+    expect(pending).toBeNull()
+  })
+
   it("keeps running for remaining subscribers when one unsubscribes", () => {
     const clock = fakeRaf()
     const sch = createScheduler({ raf: clock.raf, caf: clock.caf })

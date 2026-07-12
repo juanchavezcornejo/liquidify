@@ -60,6 +60,19 @@ describe("stepSpring", () => {
     expect(Math.abs(s.value)).toBeLessThan(2)
   })
 
+  it("guards against a non-positive mass instead of dividing by zero into NaN", () => {
+    // mass <= 0 must not silently produce force / 0 => Infinity/NaN that
+    // poisons the spring state forever.
+    const start: SpringState = { value: 0, velocity: 0 }
+    const zeroMass = stepSpring(start, 1, 1 / 60, { stiffness: 170, damping: 12, mass: 0 })
+    expect(Number.isFinite(zeroMass.value)).toBe(true)
+    expect(Number.isFinite(zeroMass.velocity)).toBe(true)
+
+    const negativeMass = stepSpring(start, 1, 1 / 60, { stiffness: 170, damping: 12, mass: -5 })
+    expect(Number.isFinite(negativeMass.value)).toBe(true)
+    expect(Number.isFinite(negativeMass.velocity)).toBe(true)
+  })
+
   it("defaults mass to 1 when omitted", () => {
     // Covers the `params.mass ?? 1` fallback: a params object with no mass
     // must behave identically to mass: 1.
