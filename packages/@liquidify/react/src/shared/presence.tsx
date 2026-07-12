@@ -56,6 +56,15 @@
  * - **Interruptions.** Re-presenting mid-exit re-enters on the same node; the
  *   abandoned exit's `animationend` then belongs to the (re)enter and settles
  *   the node as `"mounted"`. Closing mid-enter exits on the same node.
+ * - **External kills.** An `animationcancel` on the node (React has no
+ *   synthetic event for it — a native listener is attached via the merged
+ *   ref) advances the machine ONLY when the canceled animation is still one
+ *   of the node's computed `animation-name`s: that is an external kill (e.g.
+ *   an ancestor going `display: none` mid-exit) whose `animationend` will
+ *   never arrive — without it the node strands at `data-state="exiting"`
+ *   forever. A cancel whose name is no longer specified is just the browser
+ *   replacing the animation on a state flip (enter ↔ exit swap) and must not
+ *   advance anything.
  * - Lives at `src/shared/`, NOT under `components/<name>/`, so the five-file
  *   `component_files` convention does not apply — a shared internal
  *   primitive, like Slot / Thumb / Track. Never exported from the package
@@ -68,7 +77,11 @@
  * </Presence>
  * ```
  */
-import { type AnimationEvent, cloneElement, type ReactElement, useState } from "react"
+import { type AnimationEvent, cloneElement, type ReactElement, type Ref, useCallback, useRef, useState } from "react"
+
+import { flushSync } from "react-dom"
+
+import { useMergedRefs } from "./merge-refs"
 
 /** The machine's states; `"unmounted"` renders nothing at all. */
 type PresenceState = "entering" | "mounted" | "exiting" | "unmounted"
@@ -87,6 +100,7 @@ const canAnimate = (): boolean =>
 interface PresenceChildProps {
   readonly "data-state"?: string
   readonly onAnimationEnd?: (event: AnimationEvent<HTMLElement>) => void
+  readonly ref?: Ref<HTMLElement>
 }
 
 /** Props for {@link Presence}: `present` in, `data-state` on the child out. */
@@ -134,6 +148,40 @@ export const Presence = ({ present, children }: PresenceProps): ReactElement | n
     setState((current) => (current === "entering" ? "mounted" : current === "exiting" ? "unmounted" : current))
   }
 
+  // An externally killed animation (ancestor `display: none`, node hidden…)
+  // fires `animationcancel` instead of `animationend` — with no reaction the
+  // node strands mid-machine (an exiting node would stay mounted forever).
+  // React has no synthetic `onAnimationCancel`, so the listener is native.
+  // The computed-name guard discriminates the external kill (the canceled
+  // animation is STILL among the node's specified `animation-name`s) from the
+  // browser replacing the animation on an enter ↔ exit swap (the abandoned
+  // animation's name is gone from the computed list — the machine holds).
+  const nodeRef = useRef<HTMLElement | null>(null)
+  const onAnimationCancel = useCallback((event: Event): void => {
+    const node = nodeRef.current
+    if (node === null || event.target !== node) return
+    const canceled = (event as Event & { animationName?: unknown }).animationName
+    if (typeof canceled !== "string") return
+    const specified = window.getComputedStyle(node).animationName.split(",")
+    if (!specified.some((name) => name.trim() === canceled)) return
+    // A native (non-React) listener gets no automatic sync flush — without
+    // flushSync the unmount would lag a task behind the kill, leaving the
+    // dead node painted (Radix Presence flushes its native listeners the
+    // same way).
+    flushSync(() => {
+      setState((current) => (current === "entering" ? "mounted" : current === "exiting" ? "unmounted" : current))
+    })
+  }, [])
+  const attachNode = useCallback(
+    (node: HTMLElement | null): void => {
+      nodeRef.current?.removeEventListener("animationcancel", onAnimationCancel)
+      nodeRef.current = node
+      node?.addEventListener("animationcancel", onAnimationCancel)
+    },
+    [onAnimationCancel],
+  )
+  const ref = useMergedRefs(children.props.ref, attachNode)
+
   if (state === "unmounted") return null
-  return cloneElement(children, { "data-state": state, onAnimationEnd })
+  return cloneElement(children, { "data-state": state, onAnimationEnd, ref })
 }

@@ -29,6 +29,12 @@
  *   SSR/legacy jsdom) no animation is awaited: mount lands as `"mounted"`,
  *   unmount is immediate.
  * - Survives StrictMode double-mount.
+ * - An `animationcancel` on the node advances the machine ONLY when the
+ *   canceled animation is still the node's computed `animation-name` (an
+ *   external kill, e.g. an ancestor going `display: none` mid-exit — the node
+ *   must not strand mounted at `data-state="exiting"` forever). A cancel whose
+ *   name is no longer specified is the browser replacing the animation on a
+ *   state flip (enter ↔ exit swap) and must NOT advance the machine.
  *
  * Coverage target (ADR-0002): 100% line.
  *
@@ -73,6 +79,28 @@ const unstubMatchMedia = (): void => {
 
 /** The presented child node, or null when unmounted. */
 const panel = (): HTMLElement | null => document.querySelector<HTMLElement>('[data-testid="panel"]')
+
+/**
+ * Dispatch a native `animationcancel` on `target`. React has no synthetic
+ * `onAnimationCancel` (the primitive listens natively) and jsdom has no
+ * `AnimationEvent` constructor, so a plain bubbling `Event` carries the
+ * `animationName` the handler reads.
+ */
+const dispatchAnimationCancel = (target: Element, animationName: string): void => {
+  const event = new Event("animationcancel", { bubbles: true })
+  Object.defineProperty(event, "animationName", { value: animationName })
+  target.dispatchEvent(event)
+}
+
+/**
+ * Stub `getComputedStyle` so the node's specified `animation-name` is
+ * `animationName` — jsdom computes none itself, and the cancel handler
+ * discriminates external kills from state-flip replacements by comparing the
+ * canceled name against it.
+ */
+const stubComputedAnimationName = (animationName: string): void => {
+  vi.spyOn(window, "getComputedStyle").mockReturnValue({ animationName } as CSSStyleDeclaration)
+}
 
 // ---------------------------------------------------------------------------
 // 1. The state machine (animations available, motion not reduced)
@@ -480,5 +508,135 @@ describe("Presence — StrictMode", () => {
     )
     expect(panel()).toBe(node)
     expect(node).toHaveAttribute("data-state", "entering")
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 6. animationcancel — externally killed animations must not strand the node
+// ---------------------------------------------------------------------------
+describe("Presence — animationcancel", () => {
+  beforeEach(() => stubMatchMedia(false))
+  afterEach(() => {
+    vi.restoreAllMocks()
+    unstubMatchMedia()
+  })
+
+  it("a canceled exit animation still unmounts (ancestor display:none kills the exit)", () => {
+    const { rerender } = render(
+      <Presence present>
+        <div data-testid="panel" />
+      </Presence>,
+    )
+    fireEvent.animationEnd(panel() as Element)
+    rerender(
+      <Presence present={false}>
+        <div data-testid="panel" />
+      </Presence>,
+    )
+    expect(panel()).toHaveAttribute("data-state", "exiting")
+    // The exit keyframes are killed externally (e.g. an ancestor goes
+    // display:none): animationend never fires — the cancel must unmount, or
+    // the node is stranded at data-state="exiting" forever.
+    stubComputedAnimationName("lq-exit")
+    dispatchAnimationCancel(panel() as Element, "lq-exit")
+    expect(panel()).not.toBeInTheDocument()
+  })
+
+  it("a canceled enter animation settles the node as mounted", () => {
+    render(
+      <Presence present>
+        <div data-testid="panel" />
+      </Presence>,
+    )
+    expect(panel()).toHaveAttribute("data-state", "entering")
+    stubComputedAnimationName("lq-enter")
+    dispatchAnimationCancel(panel() as Element, "lq-enter")
+    expect(panel()).toHaveAttribute("data-state", "mounted")
+  })
+
+  it("the enter animation's replacement-cancel on close must NOT skip the exit", () => {
+    const { rerender } = render(
+      <Presence present>
+        <div data-testid="panel" />
+      </Presence>,
+    )
+    rerender(
+      <Presence present={false}>
+        <div data-testid="panel" />
+      </Presence>,
+    )
+    expect(panel()).toHaveAttribute("data-state", "exiting")
+    // Flipping data-state entering → exiting swaps the CSS animation; the
+    // browser fires animationcancel for the ABANDONED enter. Its name is no
+    // longer the node's specified animation-name — the machine must hold.
+    stubComputedAnimationName("lq-exit")
+    dispatchAnimationCancel(panel() as Element, "lq-enter")
+    expect(panel()).toBeInTheDocument()
+    expect(panel()).toHaveAttribute("data-state", "exiting")
+  })
+
+  it("the exit animation's replacement-cancel on reopen must NOT unmount", () => {
+    const { rerender } = render(
+      <Presence present>
+        <div data-testid="panel" />
+      </Presence>,
+    )
+    fireEvent.animationEnd(panel() as Element)
+    rerender(
+      <Presence present={false}>
+        <div data-testid="panel" />
+      </Presence>,
+    )
+    rerender(
+      <Presence present>
+        <div data-testid="panel" />
+      </Presence>,
+    )
+    expect(panel()).toHaveAttribute("data-state", "entering")
+    // The abandoned exit's cancel fires after the reopen swapped the
+    // animation back to the enter — it must not touch the machine.
+    stubComputedAnimationName("lq-enter")
+    dispatchAnimationCancel(panel() as Element, "lq-exit")
+    expect(panel()).toBeInTheDocument()
+    expect(panel()).toHaveAttribute("data-state", "entering")
+  })
+
+  it("a descendant's animationcancel does not advance the machine", () => {
+    const { rerender } = render(
+      <Presence present>
+        <div data-testid="panel">
+          <span data-testid="inner" />
+        </div>
+      </Presence>,
+    )
+    fireEvent.animationEnd(panel() as Element)
+    rerender(
+      <Presence present={false}>
+        <div data-testid="panel">
+          <span data-testid="inner" />
+        </div>
+      </Presence>,
+    )
+    stubComputedAnimationName("lq-exit")
+    dispatchAnimationCancel(document.querySelector('[data-testid="inner"]') as Element, "lq-exit")
+    expect(panel()).toBeInTheDocument()
+    expect(panel()).toHaveAttribute("data-state", "exiting")
+  })
+
+  it("unmounts on a canceled exit whose name is one of several layered animations", () => {
+    const { rerender } = render(
+      <Presence present>
+        <div data-testid="panel" />
+      </Presence>,
+    )
+    fireEvent.animationEnd(panel() as Element)
+    rerender(
+      <Presence present={false}>
+        <div data-testid="panel" />
+      </Presence>,
+    )
+    stubComputedAnimationName("lq-fade, lq-exit")
+    dispatchAnimationCancel(panel() as Element, "lq-exit")
+    expect(panel()).not.toBeInTheDocument()
   })
 })
