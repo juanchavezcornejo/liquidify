@@ -48,20 +48,6 @@ test.describe("Link", () => {
     expect(linkTags.every((tag) => tag === "A")).toBe(true)
   })
 
-  test("button-variant links are never underlined; inline links underline on hover", async ({ page }) => {
-    await page.goto(STORY)
-    // Glass ("Visit", variant=bordered/…) — a Button surface, never underlined,
-    // at rest or on hover.
-    const glass = page.getByRole("link", { name: "Visit" }).first()
-    expect(await glass.evaluate((el) => getComputedStyle(el).textDecorationLine)).toBe("none")
-    await glass.hover()
-    expect(await glass.evaluate((el) => getComputedStyle(el).textDecorationLine)).toBe("none")
-    // Inline (.lq-link) — the standard inline-link affordance: underline on hover.
-    const inline = page.getByRole("link", { name: "documentation" }).first()
-    await inline.hover()
-    expect(await inline.evaluate((el) => getComputedStyle(el).textDecorationLine)).toBe("underline")
-  })
-
   test("is focusable via keyboard on both surfaces", async ({ page }) => {
     await page.goto(STORY)
     const inline = page.getByRole("link", { name: "documentation" }).first()
@@ -83,6 +69,20 @@ test.describe("Link", () => {
   test("forced-colors: focus ring survives as a system outline (WCAG 2.4.7)", async ({ page }) => {
     await page.goto(STORY)
     await expectForcedColorsFocusRing(page, page.getByRole("link", { name: "Visit" }).first())
+  })
+
+  test("only the inline surface underlines (on hover) — glass links never do", async ({ page }) => {
+    await page.goto(STORY)
+    // Glass (button) variant: no underline, resting or hovered.
+    const glass = page.getByRole("link", { name: "Visit" }).first()
+    expect(await glass.evaluate((el) => getComputedStyle(el).textDecorationLine)).toBe("none")
+    await glass.hover()
+    expect(await glass.evaluate((el) => getComputedStyle(el).textDecorationLine)).toBe("none")
+    // Inline surface: no underline at rest, underline on hover.
+    const inline = page.getByRole("link", { name: "documentation" }).first()
+    expect(await inline.evaluate((el) => getComputedStyle(el).textDecorationLine)).toBe("none")
+    await inline.hover()
+    expect(await inline.evaluate((el) => getComputedStyle(el).textDecorationLine)).toBe("underline")
   })
 
   for (const vp of VIEWPORTS) {
