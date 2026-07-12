@@ -64,6 +64,7 @@ import {
   useState,
 } from "react"
 import type { SizedControlProps } from "../../liquid-component-props"
+import { edgeIndex as sharedEdgeIndex, indexOf as sharedIndexOf, stepIndex } from "../../shared/list-navigation"
 import { type LabelProps, TextLabel } from "../../shared/text-label"
 import { Thumb } from "../../shared/thumb"
 import { Track } from "../../shared/track"
@@ -241,32 +242,27 @@ const DRAG_DEADZONE = 4
  */
 const GLIDE_DEFLATE_MS = 300
 
-/** Resolve the selected index for a value, clamped to a valid segment. */
+// The pure index-navigation primitives (indexOf / stepIndex / edgeIndex) live
+// in the leaf `shared/list-navigation` module (§6.5, §16.6) — SegmentedControl
+// no longer hand-rolls a local copy. `Segment` is a structural superset of
+// `NavItem` (`value` + optional `disabled`), so it flows in directly.
+//
+// SegmentedControl always needs a RENDER-safe index (it indexes into `items`
+// and positions the lens), unlike `shared/collection`'s id-reconciliation
+// which reports "no active item" as `undefined`. So both wrappers clamp
+// `list-navigation`'s not-found sentinel (-1) to the first segment (0) at
+// this call site, per `edgeIndex`'s own doc comment: the leaf module returns
+// -1 and leaves the render-safe fallback to the caller that can see the rest
+// of the resolution.
 const indexOf = (items: readonly Segment[], value: string): number => {
-  const i = items.findIndex((it) => it.value === value)
+  const i = sharedIndexOf(items, value)
   return i < 0 ? 0 : i
 }
 
-/**
- * Step from `from` toward `dir` (±1), skipping disabled segments, clamping at
- * the ends. Returns the next selectable index, or `from` when none lies ahead.
- */
-const stepIndex = (items: readonly Segment[], from: number, dir: 1 | -1): number => {
-  let i = from + dir
-  while (i >= 0 && i < items.length) {
-    if (!items[i]?.disabled) return i
-    i += dir
-  }
-  return from
-}
-
-/** First / last selectable index in a direction (for Home / End). */
+/** First / last selectable index in a direction (for Home / End), clamped to a valid segment. */
 const edgeIndex = (items: readonly Segment[], dir: 1 | -1): number => {
-  const start = dir === 1 ? 0 : items.length - 1
-  for (let i = start; i >= 0 && i < items.length; i += dir) {
-    if (!items[i]?.disabled) return i
-  }
-  return indexOf(items, items[0]?.value ?? "")
+  const i = sharedEdgeIndex(items, dir)
+  return i < 0 ? 0 : i
 }
 
 /**

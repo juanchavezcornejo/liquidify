@@ -593,31 +593,42 @@ describe("SegmentedControl — drag the active pill", () => {
 })
 
 // ---------------------------------------------------------------------------
-// 11. The tap-select inflate→glide sequence runs (timer-driven) without throwing
+// 11. The tap-select inflate→glide→deflate sequence (timer-driven): the pill
+//     actually moves and the bloom actually deflates, not just "doesn't throw".
 // ---------------------------------------------------------------------------
 describe("SegmentedControl — glide motion", () => {
-  it("runs the delayed glide after a tap-select", () => {
+  it("runs the delayed glide after a tap-select and moves the lens to the pressed segment", () => {
     vi.useFakeTimers()
     try {
       const onChange = vi.fn()
-      render(labelled({ onChange }))
+      const { container } = render(labelled({ onChange }))
+      const lensEl = container.querySelector('[style*="--lq-lens-x"]') as HTMLElement | null
+      if (lensEl === null) throw new Error("expected a glass lens element carrying --lq-lens-x")
+      const before = lensEl.style.getPropertyValue("--lq-lens-x")
       fireEvent.click(screen.getByRole("radio", { name: "Week" })) // grab + scheduled moveTo/release
-      vi.advanceTimersByTime(200) // fire the inflate→glide timeout
+      vi.advanceTimersByTime(200) // let the soft glide spring settle toward its target
       expect(onChange).toHaveBeenCalledWith("week")
+      expect(lensEl.style.getPropertyValue("--lq-lens-x")).not.toBe(before)
     } finally {
       vi.useRealTimers()
     }
   })
 
-  it("deflates the lens after the full hold (the delayed release timer)", () => {
+  it("deflates the lens after the full hold: --lq-lens-progress returns to 0 (resting pill)", () => {
     vi.useFakeTimers()
     try {
-      render(labelled())
-      fireEvent.click(screen.getByRole("radio", { name: "Week" })) // grab + schedule glide/deflate
-      // The deflate (lens release) fires at SELECT_GLIDE_DELAY_MS (90) +
-      // SELECT_GLIDE_HOLD_MS (360) = 450ms; advance past it so the real
-      // controller's release() runs and never throws into a live tree.
-      expect(() => vi.advanceTimersByTime(90 + 360 + 1)).not.toThrow()
+      const { container } = render(labelled())
+      const lensEl = container.querySelector('[style*="--lq-lens-x"]') as HTMLElement | null
+      if (lensEl === null) throw new Error("expected a glass lens element carrying --lq-lens-x")
+      fireEvent.click(screen.getByRole("radio", { name: "Week" })) // grab: blooms the lens open
+      // The spring's first animation frame primes the clock (dt=0); it starts
+      // moving on the second, so advance past a couple of frames.
+      vi.advanceTimersByTime(32)
+      expect(Number(lensEl.style.getPropertyValue("--lq-lens-progress"))).toBeGreaterThan(0)
+      // GLIDE_DEFLATE_MS (300) after the last move, release() fires and the bloom
+      // spring relaxes back toward 0 (the resting, unmagnified pill).
+      vi.advanceTimersByTime(300 + 500)
+      expect(Number(lensEl.style.getPropertyValue("--lq-lens-progress"))).toBe(0)
     } finally {
       vi.useRealTimers()
     }
