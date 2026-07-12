@@ -452,7 +452,10 @@ describe("DatePicker — visibleMonth navigation does not touch value", () => {
 //     wheel composition). Selecting a month/year row navigates visibleMonth
 //     exactly like the nav chevrons: no value change, no onChange.
 // ---------------------------------------------------------------------------
-describe("DatePicker — month/year disclosure", () => {
+// 15s budget: these tests wait out real disclosure/wheel animation frames
+// (~0.6-1.3s each in isolation) and exceed vitest's 5s default only under
+// full-suite coverage instrumentation load — headroom, not slack.
+describe("DatePicker — month/year disclosure", { timeout: 15_000 }, () => {
   // The disclosure header button's accessible name IS the live month/year
   // label, so it changes as visibleMonth moves — query it by its stable
   // class hook instead of a name that may already be stale by the time a
