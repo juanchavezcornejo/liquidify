@@ -48,9 +48,9 @@ const FormGallery = (): ReactElement => (
 
     <StoryBlock
       title="Content"
-      details="The Section header/footer shapes, chosen by which props you pass: title alone (a titled card), header + footer (a title plus a footnote), or neither (a bare, unlabelled card). Rows inside a card are separated automatically."
+      details='The Section header/footer shapes, chosen by which props you pass: title alone (a titled card), header + footer (a title plus a footnote), or neither (a bare, unlabelled card). Rows inside a card are separated automatically. No pageBackground prop — the default "grouped" opaque page fill.'
     >
-      <Stack gap="var(--lq-space-24)">
+      <Form>
         <Section title="Profile">
           <LabeledContent label="Name" value="Ada Lovelace" />
           <LabeledContent label="Role" value="Engineer" />
@@ -61,7 +61,7 @@ const FormGallery = (): ReactElement => (
         <Section>
           <LabeledContent label="Version" value="2.6.0" />
         </Section>
-      </Stack>
+      </Form>
     </StoryBlock>
 
     <StoryBlock

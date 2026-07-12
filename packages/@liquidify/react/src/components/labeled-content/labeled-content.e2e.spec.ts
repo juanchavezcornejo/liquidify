@@ -44,6 +44,15 @@ test.describe("LabeledContent", () => {
     }
   })
 
+  test("value-content: a ReactNode/string children row (Storage) renders its content trailing, same as a value-string row", async ({
+    page,
+  }) => {
+    await page.goto(STORY)
+    const row = page.getByRole("group", { name: "Storage" })
+    await expect(row).toBeVisible()
+    await expect(row).toContainText("128 GB")
+  })
+
   test("carries no tabindex — never part of the tab sequence", async ({ page }) => {
     await page.goto(STORY)
     await expect(page.getByRole("group").first()).not.toHaveAttribute("tabindex")

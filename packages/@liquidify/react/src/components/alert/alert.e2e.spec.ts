@@ -35,7 +35,7 @@ test.describe("Alert", () => {
     await expect(dialog).toContainText("Delete file?")
   })
 
-  test("Escape dismisses the dialog", async ({ page }) => {
+  test("dismissed: Escape dismisses the dialog", async ({ page }) => {
     await page.goto(STORY)
     await page.getByRole("button", { name: "Destructive + Cancel" }).click()
     await expect(page.getByRole("dialog")).toBeVisible()
@@ -43,7 +43,7 @@ test.describe("Alert", () => {
     await expect(page.getByRole("dialog")).toHaveCount(0)
   })
 
-  test("pressing an action dismisses the dialog", async ({ page }) => {
+  test("action-press: activating an action runs onPress, then the dialog closes", async ({ page }) => {
     await page.goto(STORY)
     await page.getByRole("button", { name: "Destructive + Cancel" }).click()
     await page.getByRole("button", { name: "Delete" }).click()
@@ -90,7 +90,7 @@ test.describe("Alert", () => {
     await expect(page).toHaveScreenshot("alert-focused-md.png", { maxDiffPixelRatio: 0.005 })
   })
 
-  test("screenshot baseline (disabled)", { tag: "@visual" }, async ({ page }) => {
+  test("screenshot baseline (action-disabled)", { tag: "@visual" }, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" })
     await page.setViewportSize({ width: 768, height: 600 })
     await page.goto(STORY)

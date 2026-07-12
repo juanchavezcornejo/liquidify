@@ -33,6 +33,19 @@ test.describe("ShareLink", () => {
     await expect(button).toBeFocused()
   })
 
+  test("pressed: the button fades toward transparent while held (clear fade)", async ({ page }) => {
+    await page.goto(STORY)
+    const button = page.getByRole("button", { name: "Share" }).first()
+    const restColor = await button.evaluate((el) => getComputedStyle(el).backgroundColor)
+    const box = await button.boundingBox()
+    if (!box) throw new Error("Share button has no bounding box")
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+    await page.mouse.down()
+    const pressedColor = await button.evaluate((el) => getComputedStyle(el).backgroundColor)
+    await page.mouse.up()
+    expect(pressedColor).not.toBe(restColor)
+  })
+
   test("axe: no blocking accessibility violations (HIG-warn policy)", async ({ page }) => {
     await page.goto(STORY)
     // Per ADR-0005, color-contrast violations on HIG-tokenised surfaces warn

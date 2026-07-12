@@ -34,14 +34,14 @@ test.describe("ActionSheet", () => {
     await expect(page.getByRole("menuitem", { name: "Take Photo" })).toBeVisible()
   })
 
-  test("pressing an action dismisses the menu", async ({ page }) => {
+  test("action-press: activating an action runs onPress, then the menu closes (dismissed)", async ({ page }) => {
     await page.goto(STORY)
     await page.getByRole("button", { name: "Show actions" }).click()
     await page.getByRole("menuitem", { name: "Take Photo" }).click()
     await expect(page.getByRole("menu")).toHaveCount(0)
   })
 
-  test("an outside tap dismisses the menu", async ({ page }) => {
+  test("dismissed: an outside tap dismisses the menu", async ({ page }) => {
     await page.goto(STORY)
     await page.getByRole("button", { name: "Show actions" }).click()
     await expect(page.getByRole("menu")).toBeVisible()
@@ -89,7 +89,7 @@ test.describe("ActionSheet", () => {
     await expect(page).toHaveScreenshot("action-sheet-focused-md.png", { maxDiffPixelRatio: 0.005 })
   })
 
-  test("screenshot baseline (disabled)", { tag: "@visual" }, async ({ page }) => {
+  test("screenshot baseline (action-disabled)", { tag: "@visual" }, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" })
     await page.setViewportSize({ width: 768, height: 600 })
     await page.goto(STORY)

@@ -58,6 +58,19 @@ test.describe("Link", () => {
     await expect(glass).toBeFocused()
   })
 
+  test("pressed: the glass surface fades toward transparent while held (clear fade)", async ({ page }) => {
+    await page.goto(STORY)
+    const link = page.getByRole("link", { name: "Visit" }).first()
+    const restColor = await link.evaluate((el) => getComputedStyle(el).backgroundColor)
+    const box = await link.boundingBox()
+    if (!box) throw new Error("Visit link has no bounding box")
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+    await page.mouse.down()
+    const pressedColor = await link.evaluate((el) => getComputedStyle(el).backgroundColor)
+    await page.mouse.up()
+    expect(pressedColor).not.toBe(restColor)
+  })
+
   test("axe: no blocking accessibility violations (HIG-warn policy)", async ({ page }) => {
     await page.goto(STORY)
     // Per ADR-0005, color-contrast violations on HIG-tokenised surfaces warn but

@@ -44,6 +44,15 @@ test.describe("Form / Section", () => {
     await expect(forms.first()).not.toHaveAttribute("tabindex")
   })
 
+  test("background-hidden vs background-grouped: Layout is hidden, Content is the grouped default", async ({
+    page,
+  }) => {
+    await page.goto(STORY)
+    const forms = page.locator(".lq-form")
+    await expect(forms.nth(0)).toHaveAttribute("data-background", "hidden") // Layout: pageBackground="hidden"
+    await expect(forms.nth(1)).toHaveAttribute("data-background", "grouped") // Content: no prop, defaults grouped
+  })
+
   test("Section cards: role=group, aria-labelledby present only when headered", async ({ page }) => {
     await page.goto(STORY)
     const cards = page.locator(".lq-section-card")

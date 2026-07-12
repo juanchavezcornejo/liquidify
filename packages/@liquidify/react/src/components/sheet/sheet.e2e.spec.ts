@@ -35,7 +35,7 @@ test.describe("Sheet", () => {
     await expect(dialog).toContainText("Medium / Large detents")
   })
 
-  test("Escape dismisses the sheet", async ({ page }) => {
+  test("dismissed: Escape dismisses the sheet", async ({ page }) => {
     await page.goto(STORY)
     await page.getByRole("button", { name: "Medium / Large detents" }).click()
     await expect(page.getByRole("dialog")).toBeVisible()
