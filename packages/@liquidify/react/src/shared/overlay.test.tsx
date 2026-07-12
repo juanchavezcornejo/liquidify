@@ -22,7 +22,7 @@
 /// <reference types="@testing-library/jest-dom" />
 import { Theme } from "@liquidify/glass"
 import { cleanup, fireEvent, render } from "@testing-library/react"
-import { type ReactElement, useState } from "react"
+import { type ReactElement, StrictMode, useState } from "react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { Overlay } from "./overlay"
 
@@ -365,6 +365,257 @@ describe("Overlay — background inert", () => {
     )
     expect(bg).not.toHaveAttribute("inert")
     expect(bg).not.toHaveAttribute("aria-hidden")
+    bg.remove()
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 6c. Hide-others isolation — reference-counted, snapshot-restoring
+//     (audit §5 P0.B5 / §16.10: the failing nested-overlay/pre-inert suite is
+//     written FIRST and is the permanent regression guard for the manager).
+// ---------------------------------------------------------------------------
+describe("Overlay — hide-others isolation (P0.B5)", () => {
+  /** Append a plain background div to <body>; caller removes it. */
+  const addBackground = (): HTMLElement => {
+    const bg = document.createElement("div")
+    bg.textContent = "background"
+    document.body.appendChild(bg)
+    return bg
+  }
+
+  /** Two sibling overlays portalled to body, individually switchable. */
+  const Stack = ({ a, b }: { readonly a: boolean; readonly b: boolean }): ReactElement => (
+    <>
+      <Overlay open={a} className="ov-a">
+        <button type="button">a</button>
+      </Overlay>
+      <Overlay open={b} className="ov-b">
+        <button type="button">b</button>
+      </Overlay>
+    </>
+  )
+
+  it("a body child already inert + aria-hidden before open keeps BOTH after close", () => {
+    const bg = addBackground()
+    bg.setAttribute("inert", "")
+    bg.setAttribute("aria-hidden", "true")
+
+    const { rerender } = render(
+      <Overlay open>
+        <button type="button">inside</button>
+      </Overlay>,
+    )
+    rerender(
+      <Overlay open={false}>
+        <button type="button">inside</button>
+      </Overlay>,
+    )
+    // The overlay never owned these attributes — closing must not strip them.
+    expect(bg).toHaveAttribute("inert")
+    expect(bg).toHaveAttribute("aria-hidden", "true")
+    bg.remove()
+  })
+
+  it("a pre-existing aria-hidden='false' is restored to 'false', not removed", () => {
+    const bg = addBackground()
+    bg.setAttribute("aria-hidden", "false")
+
+    const { rerender } = render(
+      <Overlay open>
+        <button type="button">inside</button>
+      </Overlay>,
+    )
+    rerender(
+      <Overlay open={false}>
+        <button type="button">inside</button>
+      </Overlay>,
+    )
+    expect(bg).toHaveAttribute("aria-hidden", "false")
+    expect(bg).not.toHaveAttribute("inert")
+    bg.remove()
+  })
+
+  it("stacked overlays: closing the top one keeps the background hidden for the bottom", () => {
+    const bg = addBackground()
+    const { rerender } = render(<Stack a b={false} />)
+    rerender(<Stack a b />)
+    expect(bg).toHaveAttribute("inert")
+
+    // Close the top (b) — the bottom (a) is still open, so the page must stay hidden.
+    rerender(<Stack a b={false} />)
+    expect(bg).toHaveAttribute("inert")
+    expect(bg).toHaveAttribute("aria-hidden", "true")
+    expect(document.querySelector(".ov-a")).not.toHaveAttribute("inert")
+
+    // Final owner releases — everything restored.
+    rerender(<Stack a={false} b={false} />)
+    expect(bg).not.toHaveAttribute("inert")
+    expect(bg).not.toHaveAttribute("aria-hidden")
+    bg.remove()
+  })
+
+  it("stacked overlays: closing the bottom one first keeps the background hidden for the top", () => {
+    const bg = addBackground()
+    const { rerender } = render(<Stack a b={false} />)
+    rerender(<Stack a b />)
+
+    // Close the bottom (a) while the top (b) stays open.
+    rerender(<Stack a={false} b />)
+    expect(bg).toHaveAttribute("inert")
+    expect(bg).toHaveAttribute("aria-hidden", "true")
+    expect(document.querySelector(".ov-b")).not.toHaveAttribute("inert")
+
+    rerender(<Stack a={false} b={false} />)
+    expect(bg).not.toHaveAttribute("inert")
+    expect(bg).not.toHaveAttribute("aria-hidden")
+    bg.remove()
+  })
+
+  it("an overlay's own portal root is never stamped inert by another overlay", () => {
+    const bg = addBackground()
+    const { rerender } = render(<Stack a b={false} />)
+    rerender(<Stack a b />)
+    // Both roots are live overlay owners — neither may be inert (overlay.tsx:191
+    // stamped the other overlay's root before the manager existed).
+    expect(document.querySelector(".ov-a")).not.toHaveAttribute("inert")
+    expect(document.querySelector(".ov-a")).not.toHaveAttribute("aria-hidden")
+    expect(document.querySelector(".ov-b")).not.toHaveAttribute("inert")
+    expect(document.querySelector(".ov-b")).not.toHaveAttribute("aria-hidden")
+    rerender(<Stack a={false} b={false} />)
+    bg.remove()
+  })
+
+  it("nested-in-JSX overlays: closing the inner one keeps the page hidden for the outer", () => {
+    const bg = addBackground()
+    const Nested = ({ inner }: { readonly inner: boolean }): ReactElement => (
+      <Overlay open className="ov-outer">
+        <button type="button">outer</button>
+        <Overlay open={inner} className="ov-inner">
+          <button type="button">inner</button>
+        </Overlay>
+      </Overlay>
+    )
+    const { rerender } = render(<Nested inner={false} />)
+    rerender(<Nested inner />)
+    expect(bg).toHaveAttribute("inert")
+    expect(document.querySelector(".ov-outer")).not.toHaveAttribute("inert")
+
+    rerender(<Nested inner={false} />)
+    // The outer overlay is still open — its isolation must survive the inner close.
+    expect(bg).toHaveAttribute("inert")
+    expect(bg).toHaveAttribute("aria-hidden", "true")
+    expect(document.querySelector(".ov-outer")).not.toHaveAttribute("inert")
+    bg.remove()
+  })
+
+  it("StrictMode: a pre-hidden child survives a full open/close cycle", () => {
+    const bg = addBackground()
+    bg.setAttribute("inert", "")
+    bg.setAttribute("aria-hidden", "true")
+
+    const { rerender } = render(
+      <StrictMode>
+        <Overlay open>
+          <button type="button">inside</button>
+        </Overlay>
+      </StrictMode>,
+    )
+    expect(bg).toHaveAttribute("inert")
+    rerender(
+      <StrictMode>
+        <Overlay open={false}>
+          <button type="button">inside</button>
+        </Overlay>
+      </StrictMode>,
+    )
+    // StrictMode double-invokes effects — the snapshot must not capture the
+    // overlay's own stamp as "pre-existing".
+    expect(bg).toHaveAttribute("inert")
+    expect(bg).toHaveAttribute("aria-hidden", "true")
+    bg.remove()
+  })
+
+  it("StrictMode: a clean child is hidden while open and fully restored on close", () => {
+    const bg = addBackground()
+    const { rerender } = render(
+      <StrictMode>
+        <Overlay open>
+          <button type="button">inside</button>
+        </Overlay>
+      </StrictMode>,
+    )
+    expect(bg).toHaveAttribute("inert")
+    expect(bg).toHaveAttribute("aria-hidden", "true")
+    rerender(
+      <StrictMode>
+        <Overlay open={false}>
+          <button type="button">inside</button>
+        </Overlay>
+      </StrictMode>,
+    )
+    expect(bg).not.toHaveAttribute("inert")
+    expect(bg).not.toHaveAttribute("aria-hidden")
+    bg.remove()
+  })
+
+  it("unmounting an open overlay (portal removed mid-lifetime) restores a pre-hidden child exactly", () => {
+    const bg = addBackground()
+    bg.setAttribute("inert", "")
+
+    const { unmount } = render(
+      <Overlay open>
+        <button type="button">inside</button>
+      </Overlay>,
+    )
+    unmount()
+    expect(bg).toHaveAttribute("inert")
+    expect(bg).not.toHaveAttribute("aria-hidden")
+    bg.remove()
+  })
+
+  it("a background element removed from the DOM while open does not break close", () => {
+    const bg = addBackground()
+    const { rerender } = render(
+      <Overlay open>
+        <button type="button">inside</button>
+      </Overlay>,
+    )
+    expect(bg).toHaveAttribute("inert")
+    bg.remove()
+    expect(() =>
+      rerender(
+        <Overlay open={false}>
+          <button type="button">inside</button>
+        </Overlay>,
+      ),
+    ).not.toThrow()
+    expect(document.querySelector(".lq-overlay")).not.toBeInTheDocument()
+  })
+
+  it("an element mounted mid-lifetime and hidden only by a later overlay does not lose the shared background's isolation on that overlay's close", () => {
+    const bg = addBackground()
+    const { rerender } = render(<Stack a b={false} />)
+    // `late` mounts while a is already open — only b (opened after) hides it.
+    const late = document.createElement("div")
+    late.textContent = "late"
+    document.body.appendChild(late)
+
+    rerender(<Stack a b />)
+    expect(late).toHaveAttribute("inert")
+
+    rerender(<Stack a b={false} />)
+    // b's release must not strip a's ownership of the shared background.
+    expect(bg).toHaveAttribute("inert")
+    expect(bg).toHaveAttribute("aria-hidden", "true")
+    // …but `late` WAS only ever owned by b (a never re-sweeps), so b's release
+    // restores it even though a is still modal — the documented hidden-at-acquire
+    // hole in the hide-others contract (see hide-others.ts TSDoc).
+    expect(late).not.toHaveAttribute("inert")
+    expect(late).not.toHaveAttribute("aria-hidden")
+
+    rerender(<Stack a={false} b={false} />)
+    expect(bg).not.toHaveAttribute("inert")
+    late.remove()
     bg.remove()
   })
 })
