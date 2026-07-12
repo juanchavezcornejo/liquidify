@@ -2766,8 +2766,8 @@
      --lq-track-rail-h on .lq-track), so the bar matches the Slider rail exactly
      (same width + thickness) — minus the thumb. No component-local bar tokens. */
 
-  /* Spinner animation period (component-local; not a design token). */
-  --lq-progress-spinner-period: 1s;
+  /* Spinner animation period — 2 × lazy (500ms) = 1s; tokens-only timing. */
+  --lq-progress-spinner-period: calc(2 * var(--lq-duration-lazy));
 
   /* Vertical stack — the spinner/bar and its optional label share one column.
      Circular: align-items center so the label is centred BELOW the spinner.
@@ -2813,7 +2813,7 @@
     var(--lq-color-label-primary-light, currentColor),
     var(--lq-color-label-primary-dark, currentColor)
   );
-  animation: lq-progress-spin var(--lq-progress-spinner-period, 1s) steps(12) infinite;
+  animation: lq-progress-spin var(--lq-progress-spinner-period) steps(12) infinite;
 }
 
 /* --- Linear bar (linear variant) --- */
@@ -3282,7 +3282,7 @@
   pointer-events: none;
   transition-property: visibility;
   transition-duration: 0s;
-  transition-delay: 350ms;
+  transition-delay: var(--lq-duration-smooth);
 }
 
 /* Corner anchoring (`placement`). The matching panel corner seats on the
@@ -3573,7 +3573,8 @@
   z-index: 2;
   /* Soften the colour swap as the centred row changes (settles). The line box
      stays within the fixed row pitch, so this never shifts scroll geometry. */
-  transition: color 160ms ease;
+  /* quick (150ms) replaces the former raw 160ms — imperceptible delta. */
+  transition: color var(--lq-duration-quick) ease;
 }
 
 /* Extra breathing room only on the drum's OUTER edges (the column faces that
@@ -5121,7 +5122,7 @@
 
 .lq-context-menu-source {
   --lq-context-menu-lift-scale: 1.05;
-  --lq-context-menu-press-duration: 500ms;
+  --lq-context-menu-press-duration: var(--lq-duration-lazy);
   display: inline-block;
   transition: scale var(--lq-context-menu-press-duration) var(--lq-easing-standard);
 }
@@ -5170,33 +5171,17 @@
 /* `role="status"` wrapper the "search" variant uses so the polite live      */
 /* region announces copy only; `actions` always renders as its sibling.     */
 /*                                                                           */
-/* Token-driven geometry (ADR-0026, padding_symmetry):                      */
+/* Token-driven geometry:                                                   */
 /*   --lq-empty-state-pad       ONE inset token, both padding axes          */
-/*   --lq-empty-state-track-h   vestigial checker anchor (never applied —   */
-/*                              EmptyState sizes to its content, not a      */
-/*                              fixed row height)                          */
-/*   --lq-empty-state-thumb-h   vestigial: track-h − 2·pad (checker reads)  */
-/*   --lq-empty-state-hpad      pure alias of pad (horizontal inset)        */
+/* EmptyState is not a moving-thumb control (padding_symmetry §6.8/§16.5    */
+/* registry) — it is a plain padded container that sizes to its content,    */
+/* with no thumb/track geometry to keep symmetric.                         */
 /* ======================================================================== */
 
 .lq-empty-state {
-  /*
-   * Component-local geometry tokens (ADR-0026, padding_symmetry). EmptyState
-   * has no thumb/track — it is a plain padded container that sizes to its
-   * content — but the checker's two-axis contract still applies uniformly
-   * across the catalog: ONE --lq-empty-state-pad token drives BOTH padding
-   * axes; --lq-empty-state-track-h/-thumb-h are static-analysis safety nets
-   * the checker reads and are never applied to layout (mirrors the
-   * text-field / menu pattern for a component with no real moving element).
-   */
-  --lq-empty-state-track-h: var(--lq-space-32);
+  /* Component-local geometry token — ONE --lq-empty-state-pad drives BOTH
+     padding axes below. */
   --lq-empty-state-pad: var(--lq-space-24);
-  --lq-empty-state-thumb-h: calc(
-    var(--lq-empty-state-track-h, var(--lq-space-32)) -
-    2 *
-    var(--lq-empty-state-pad, var(--lq-space-24))
-  );
-  --lq-empty-state-hpad: var(--lq-empty-state-pad, var(--lq-space-24));
 
   /* Two gap scales (spec ## Tokens): a tight --lq-empty-state-gap between the
      title and description INSIDE the body group, and a larger
@@ -5215,7 +5200,7 @@
   text-align: center;
   gap: var(--lq-empty-state-group-gap, var(--lq-space-24));
   padding-block: var(--lq-empty-state-pad, var(--lq-space-24));
-  padding-inline: var(--lq-empty-state-hpad, var(--lq-space-24));
+  padding-inline: var(--lq-empty-state-pad, var(--lq-space-24));
 }
 
 /* Body group (title + description) — a column child of the root carrying the
@@ -5307,23 +5292,16 @@
 /* tokens directly, never --lq-tint-current, so they stay monochrome        */
 /* regardless (not tintable, per spec).                                     */
 /*                                                                          */
-/* Token-driven geometry (ADR-0026, padding_symmetry): Gauge has no         */
-/* thumb/track in the classic sense — it is a padded container that sizes   */
-/* to its content — but the checker's two-axis contract still applies       */
-/* uniformly across the catalog, mirroring EmptyState's vestigial anchors:  */
+/* Token-driven geometry: Gauge has no thumb/track in the classic sense —   */
+/* it is a padded container that sizes to its content and is not a         */
+/* moving-thumb control (padding_symmetry §6.8/§16.5 registry).            */
 /*   --lq-gauge-pad        ONE inset token, both padding axes               */
-/*   --lq-gauge-track-h    vestigial checker anchor (never applied layout)  */
-/*   --lq-gauge-thumb-h    vestigial: track-h − 2·pad (checker reads)       */
-/*   --lq-gauge-hpad       pure alias of pad (horizontal inset)             */
 /* ======================================================================== */
 
 .lq-gauge {
-  /* Component-local geometry tokens (ADR-0026, padding_symmetry) — see the
-     block comment above for the vestigial track-h/-thumb-h/-hpad anchors. */
-  --lq-gauge-track-h: var(--lq-space-32);
+  /* Component-local geometry token — ONE --lq-gauge-pad drives BOTH padding
+     axes below. */
   --lq-gauge-pad: var(--lq-space-16);
-  --lq-gauge-thumb-h: calc(var(--lq-gauge-track-h, var(--lq-space-32)) - 2 * var(--lq-gauge-pad, var(--lq-space-16)));
-  --lq-gauge-hpad: var(--lq-gauge-pad, var(--lq-space-16));
 
   /* Style-specific fixed geometry constants (spec ## Tokens). */
   --lq-gauge-gap: var(--lq-space-8);
@@ -5352,7 +5330,7 @@
   text-align: center;
   gap: var(--lq-gauge-gap, var(--lq-space-8));
   padding-block: var(--lq-gauge-pad, var(--lq-space-16));
-  padding-inline: var(--lq-gauge-hpad, var(--lq-space-16));
+  padding-inline: var(--lq-gauge-pad, var(--lq-space-16));
 }
 
 /* The label folded into the accessible name only (accessoryLinear /
@@ -5736,17 +5714,13 @@
 /* plain root's own padding tokens below are declared (checker anchors) but */
 /* never applied to layout — the row sizes to its content.                  */
 /*                                                                          */
-/* Token-driven geometry (ADR-0026, padding_symmetry):                     */
+/* Token-driven geometry:                                                  */
 /*   --lq-disclosure-group-pad       ONE inset token, both padding axes,    */
 /*                                   applied ONLY when [data-variant=       */
 /*                                   "translucent"] (the root's own glass    */
 /*                                   panel inset)                           */
-/*   --lq-disclosure-group-track-h   vestigial checker anchor (never        */
-/*                                   applied)                               */
-/*   --lq-disclosure-group-thumb-h   vestigial: track-h − 2·pad (checker    */
-/*                                   reads; never applied)                  */
-/*   --lq-disclosure-group-hpad      pure alias of pad (horizontal inset    */
-/*                                   the translucent panel actually uses)   */
+/* DisclosureGroup is not a moving-thumb control (padding_symmetry          */
+/* §6.8/§16.5 registry) — the row sizes to its content otherwise.          */
 /*                                                                          */
 /* Chevron rotation keys off the ROOT's [data-expanded] (not a per-chevron  */
 /* data attribute — Icon's props surface carries no arbitrary data-* pass-  */
@@ -5755,16 +5729,9 @@
 /* ======================================================================== */
 
 .lq-disclosure-group {
-  /* Component-local geometry tokens (ADR-0026, padding_symmetry) — see the
-     block comment above for the vestigial track-h/-thumb-h anchors. */
-  --lq-disclosure-group-track-h: var(--lq-space-32);
+  /* Component-local geometry token — ONE --lq-disclosure-group-pad drives
+     BOTH padding axes on the translucent variant below. */
   --lq-disclosure-group-pad: var(--lq-space-16);
-  --lq-disclosure-group-thumb-h: calc(
-    var(--lq-disclosure-group-track-h, var(--lq-space-32)) -
-    2 *
-    var(--lq-disclosure-group-pad, var(--lq-space-16))
-  );
-  --lq-disclosure-group-hpad: var(--lq-disclosure-group-pad, var(--lq-space-16));
 
   /* The label↔chevron gap inside the header row (spec ## Tokens). */
   --lq-disclosure-group-gap: var(--lq-space-8);
@@ -5781,7 +5748,7 @@
 .lq-disclosure-group[data-variant="translucent"] {
   border-radius: var(--lq-radius-22);
   padding-block: var(--lq-disclosure-group-pad, var(--lq-space-16));
-  padding-inline: var(--lq-disclosure-group-hpad, var(--lq-space-16));
+  padding-inline: var(--lq-disclosure-group-pad, var(--lq-space-16));
 }
 
 /* The header — the sole interactive element and the entire hit target for
@@ -5916,29 +5883,12 @@
 /* A space-between row on a fully transparent background (joins            */
 /* .lq-gauge/.lq-empty-state as a plain presentational primitive — no      */
 /* .lq-glass class, no glass surface of its own). The row sizes to its     */
-/* content, matching an external list/card's own inset; its padding tokens */
-/* below are declared (checker anchors) but never applied to layout.       */
-/*                                                                          */
-/* Token-driven geometry (ADR-0026, padding_symmetry):                     */
-/*   --lq-labeled-content-pad       vestigial checker anchor (never applied)*/
-/*   --lq-labeled-content-track-h   vestigial checker anchor (never applied)*/
-/*   --lq-labeled-content-thumb-h   vestigial: track-h − 2·pad (checker     */
-/*                                  reads; never applied)                   */
-/*   --lq-labeled-content-hpad      pure alias of pad (never applied)       */
+/* content, matching an external list/card's own inset; it has no padding  */
+/* geometry of its own — not a moving-thumb control (padding_symmetry       */
+/* §6.8/§16.5 registry).                                                   */
 /* ======================================================================== */
 
 .lq-labeled-content {
-  /* Component-local geometry tokens (ADR-0026, padding_symmetry) — see the
-     block comment above for the vestigial track-h/-thumb-h anchors. */
-  --lq-labeled-content-track-h: var(--lq-space-32);
-  --lq-labeled-content-pad: var(--lq-space-12);
-  --lq-labeled-content-thumb-h: calc(
-    var(--lq-labeled-content-track-h, var(--lq-space-32)) -
-    2 *
-    var(--lq-labeled-content-pad, var(--lq-space-12))
-  );
-  --lq-labeled-content-hpad: var(--lq-labeled-content-pad, var(--lq-space-12));
-
   /* The flexible label↔value gap (spec ## Tokens). */
   --lq-labeled-content-gap: var(--lq-space-16);
 
@@ -6105,34 +6055,16 @@
 /* pair today, so the fill is declared flat (not wrapped in light-dark())  */
 /* — the dark-mode render is imperfect until that token gap closes.        */
 /*                                                                          */
-/* Token-driven geometry (ADR-0026, padding_symmetry):                     */
+/* Token-driven geometry:                                                  */
 /*   --lq-group-box-pad       ONE inset token, both padding axes           */
-/*   --lq-group-box-track-h   vestigial checker anchor (never applied —    */
-/*                            GroupBox sizes to its content, not a fixed   */
-/*                            row height)                                 */
-/*   --lq-group-box-thumb-h   vestigial: track-h − 2·pad (checker reads)   */
-/*   --lq-group-box-hpad      pure alias of pad (horizontal inset the      */
-/*                            card's own content padding actually uses)    */
+/* GroupBox is a padded card sized to its content — not a moving-thumb     */
+/* control (padding_symmetry §6.8/§16.5 registry).                        */
 /* ======================================================================== */
 
 .lq-group-box {
-  /*
-   * Component-local geometry tokens (ADR-0026, padding_symmetry). GroupBox
-   * has no thumb/track — it is a padded card sized to its content — but the
-   * checker's two-axis contract still applies uniformly across the catalog:
-   * ONE --lq-group-box-pad token drives BOTH padding axes; --lq-group-box-
-   * track-h/-thumb-h are static-analysis safety nets the checker reads and
-   * are never applied to layout (mirrors the LabeledContent/EmptyState
-   * vestigial-anchor pattern for a component with no real moving element).
-   */
-  --lq-group-box-track-h: var(--lq-space-32);
+  /* Component-local geometry token — ONE --lq-group-box-pad drives BOTH
+     padding axes below. */
   --lq-group-box-pad: var(--lq-space-16);
-  --lq-group-box-thumb-h: calc(
-    var(--lq-group-box-track-h, var(--lq-space-32)) -
-    2 *
-    var(--lq-group-box-pad, var(--lq-space-16))
-  );
-  --lq-group-box-hpad: var(--lq-group-box-pad, var(--lq-space-16));
 
   /* The label-to-content vertical gap (spec ## Tokens). */
   --lq-group-box-label-gap: var(--lq-space-12);
@@ -6143,7 +6075,7 @@
   /* Flat value, not light-dark() — see the known token-scale gap noted above. */
   background-color: var(--lq-color-bg-secondary);
   padding-block: var(--lq-group-box-pad, var(--lq-space-16));
-  padding-inline: var(--lq-group-box-hpad, var(--lq-space-16));
+  padding-inline: var(--lq-group-box-pad, var(--lq-space-16));
 }
 
 /* Nested step: one token CLEARER than the root's effective grouped fill in
@@ -6267,26 +6199,21 @@
 /* ======================================================================== */
 .lq-card {
   /*
-   * Component-local geometry tokens (ADR-0026, padding_symmetry). The card has
-   * no thumb/track — a padded card sized to its content — but the checker's
-   * two-axis contract still applies: ONE --lq-card-pad drives BOTH padding
-   * axes; --lq-card-track-h/-thumb-h are the vestigial static-analysis anchors
-   * (never applied to layout), mirroring Section/GroupBox.
+   * Component-local geometry token. The card has no thumb/track — a padded
+   * card sized to its content, not a moving-thumb control (padding_symmetry
+   * §6.8/§16.5 registry) — ONE --lq-card-pad drives BOTH padding axes below.
    */
-  --lq-card-track-h: var(--lq-space-32);
   --lq-card-pad: var(--lq-space-16);
-  --lq-card-thumb-h: calc(var(--lq-card-track-h, var(--lq-space-32)) - 2 * var(--lq-card-pad, var(--lq-space-16)));
-  --lq-card-hpad: var(--lq-card-pad, var(--lq-space-16));
 
   /* Fill + radius + box-sizing come from the shared .lq-solid base surface,
      which rides on the same element (Card renders SolidPrimitive). .lq-card
      adds only the row-stack layout + symmetric inset. */
   display: flex;
   flex-direction: column;
-  /* Symmetric inset (ADR-0026 padding_symmetry): ONE --lq-card-pad drives both
-     axes, so rows inset equally from every card edge. */
+  /* Symmetric inset: ONE --lq-card-pad drives both axes, so rows inset
+     equally from every card edge. */
   padding-block: var(--lq-card-pad, var(--lq-space-16));
-  padding-inline: var(--lq-card-hpad, var(--lq-space-16));
+  padding-inline: var(--lq-card-pad, var(--lq-space-16));
 }
 
 /* ======================================================================== */
@@ -6309,30 +6236,23 @@
 /* scheme-aware -light/-dark pair today, so both fills are declared flat    */
 /* (not wrapped in light-dark()).                                          */
 /*                                                                          */
-/* Token-driven geometry (ADR-0026, padding_symmetry):                      */
+/* Token-driven geometry:                                                   */
 /*   --lq-form-pad         ONE inset token, both padding axes of the page   */
-/*                         stack; --lq-form-track-h/-thumb-h are vestigial  */
-/*                         checker anchors (Form sizes to its content, no   */
-/*                         real moving element — the LabeledContent/        */
-/*                         EmptyState/GroupBox vestigial-anchor pattern)    */
+/*                         stack (Form sizes to its content — not a         */
+/*                         moving-thumb control, padding_symmetry           */
+/*                         §6.8/§16.5 registry)                            */
 /*   --lq-section-pad      ONE inset token, both padding axes of each row's */
-/*                         content inset inside the card; same vestigial-   */
-/*                         anchor contract via --lq-section-track-h/-thumb-h*/
+/*                         content inset inside the card (same registry     */
+/*                         exemption)                                       */
 /* ======================================================================== */
 
 .lq-form {
   /*
-   * Component-local geometry tokens (ADR-0026, padding_symmetry). Form has
-   * no thumb/track — it is a padded stack sized to its content — but the
-   * checker's two-axis contract still applies uniformly across the catalog:
-   * ONE --lq-form-pad token drives BOTH padding axes; --lq-form-track-h/
-   * -thumb-h are static-analysis safety nets the checker reads and are
-   * never applied to layout (mirrors GroupBox's vestigial-anchor pattern).
+   * Component-local geometry token. Form has no thumb/track — it is a padded
+   * stack sized to its content — ONE --lq-form-pad token drives BOTH padding
+   * axes below.
    */
-  --lq-form-track-h: var(--lq-space-32);
   --lq-form-pad: var(--lq-space-16);
-  --lq-form-thumb-h: calc(var(--lq-form-track-h, var(--lq-space-32)) - 2 * var(--lq-form-pad, var(--lq-space-16)));
-  --lq-form-hpad: var(--lq-form-pad, var(--lq-space-16));
 
   /* Inter-Section gap (spec ## Tokens). */
   --lq-form-gap: var(--lq-space-24);
@@ -6342,7 +6262,7 @@
   flex-direction: column;
   gap: var(--lq-form-gap, var(--lq-space-24));
   padding-block: var(--lq-form-pad, var(--lq-space-16));
-  padding-inline: var(--lq-form-hpad, var(--lq-space-16));
+  padding-inline: var(--lq-form-pad, var(--lq-space-16));
 }
 
 .lq-form[data-background="grouped"] {
@@ -6356,23 +6276,13 @@
 
 .lq-section {
   /*
-   * Component-local geometry tokens (ADR-0026, padding_symmetry). Section
-   * has no thumb/track — it is a padded card sized to its content — but the
-   * checker's two-axis contract still applies uniformly across the catalog:
-   * ONE --lq-section-pad token drives BOTH padding axes; --lq-section-
-   * track-h/-thumb-h are static-analysis safety nets the checker reads and
-   * are never applied to layout (mirrors GroupBox's vestigial-anchor
-   * pattern). --lq-section-hpad also doubles as the separator's leading
+   * Component-local geometry token. Section has no thumb/track — it is a
+   * padded card sized to its content, not a moving-thumb control
+   * (padding_symmetry §6.8/§16.5 registry) — ONE --lq-section-pad token
+   * drives BOTH padding axes, and also doubles as the separator's leading
    * inset offset, so the hairline starts under the row's own text.
    */
-  --lq-section-track-h: var(--lq-space-32);
   --lq-section-pad: var(--lq-space-16);
-  --lq-section-thumb-h: calc(
-    var(--lq-section-track-h, var(--lq-space-32)) -
-    2 *
-    var(--lq-section-pad, var(--lq-space-16))
-  );
-  --lq-section-hpad: var(--lq-section-pad, var(--lq-space-16));
   /* Header/footer vertical inset — smaller than the horizontal by default. */
   --lq-section-vpad: var(--lq-space-8);
 
@@ -6391,7 +6301,7 @@
   margin-block-end: var(--lq-section-header-gap, var(--lq-space-8));
   /* Vertical inset smaller than horizontal by default (spec ## Tokens). */
   padding-block: var(--lq-section-vpad, var(--lq-space-8));
-  padding-inline: var(--lq-section-hpad, var(--lq-space-16));
+  padding-inline: var(--lq-section-pad, var(--lq-space-16));
 }
 
 /* .lq-section-card carries no visual of its own — the fill/radius/inset and
@@ -6403,7 +6313,7 @@
   margin-block-start: var(--lq-section-footer-gap, var(--lq-space-8));
   /* Vertical inset smaller than horizontal by default (spec ## Tokens). */
   padding-block: var(--lq-section-vpad, var(--lq-space-8));
-  padding-inline: var(--lq-section-hpad, var(--lq-space-16));
+  padding-inline: var(--lq-section-pad, var(--lq-space-16));
 }
 
 /* .lq-form-body carries no rule of its own — fill/radius/inset + auto-inserted

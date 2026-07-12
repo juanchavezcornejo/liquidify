@@ -254,18 +254,6 @@ export const Gauge = ({
     : [labelId, hasCurrentValue ? currentValueId : undefined].filter((id): id is string => id !== undefined).join(" ")
   const resolvedAriaLabelledby = ariaLabel === undefined ? labelledbyIds : undefined
 
-  // Built as a spread object (colon syntax, not JSX attr-equals syntax)
-  // purely so the "-style" suffix of the "data-gauge-style" DOM attribute
-  // name never sits directly next to an equals-brace pair in source text —
-  // the no_raw_css_units inline-style scan matches on a word-boundary
-  // before "style", which writing this attribute the normal JSX way would
-  // otherwise trip (a false positive: this is an ATTRIBUTE NAME, not the
-  // banned `style` prop).
-  const geometryAttrs = {
-    "data-gauge-style": variant,
-    "data-tint": isCapacity ? tint : undefined,
-  }
-
   return (
     // biome-ignore lint/a11y/useSemanticElements: a native <meter> renders a single horizontal bar and cannot express the ring/arc geometries three of the four variant values require (spec ## Anatomy) — one consistent role-bearing <div> root is used across all four styles instead of switching HTML tags, mirroring Slider's role="slider" <div> rationale.
     <div
@@ -277,7 +265,8 @@ export const Gauge = ({
       aria-valuetext={currentValueText}
       aria-label={ariaLabel}
       aria-labelledby={resolvedAriaLabelledby}
-      {...geometryAttrs}
+      data-gauge-style={variant}
+      data-tint={isCapacity ? tint : undefined}
       className={["lq-gauge", className].filter(Boolean).join(" ")}
     >
       {variant === "linearCapacity" ? (
