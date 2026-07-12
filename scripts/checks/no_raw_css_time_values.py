@@ -35,6 +35,10 @@ VAR_ZERO_TIME_FALLBACK_RE = re.compile(
     r'var\(\s*--lq-[\w-]+\s*,\s*0(?:ms|s)?\s*\)', re.IGNORECASE,
 )
 
+# A `//` line comment opener: start-of-line or whitespace before the slashes,
+# so "https://…" inside a string never matches.
+LINE_COMMENT_RE = re.compile(r'(?:^|(?<=\s))//')
+
 FILE_GLOBS = (
     'packages/*/src/*.ts',
     'packages/*/src/*.tsx',
@@ -84,7 +88,13 @@ class NoRawCssTimeValues(Checker):
             except OSError:
                 continue
             content = _strip_block_comments(content)
+            is_script = fpath.suffix in ('.ts', '.tsx')
             for lineno, line in enumerate(content.splitlines(), start=1):
+                # Prose in // line comments (e.g. "≈ 300–360ms" describing a
+                # spring feel) is not a CSS time value — strip it in TS/TSX.
+                # `\s//` avoids cutting protocol-relative strings ("https://").
+                if is_script:
+                    line = LINE_COMMENT_RE.split(line, maxsplit=1)[0]
                 self._check_line(reports, fpath, lineno, line)
         return reports
 

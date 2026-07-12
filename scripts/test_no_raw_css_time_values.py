@@ -105,3 +105,22 @@ class TestMetadata:
     def test_name_and_stage(self):
         assert NoRawCssTimeValues.name == "no_raw_css_time_values"
         assert NoRawCssTimeValues.stage == "pre-commit"
+
+
+class TestLineCommentStripping:
+    """Prose in // line comments is not a CSS time value (LQ-747)."""
+
+    def test_ts_line_comment_prose_not_flagged(self, tmp_path):
+        from scripts.checks.no_raw_css_time_values import LINE_COMMENT_RE
+        line = "  // damping 26 / mass 1 ≈ 300–360ms, slight overshoot"
+        assert LINE_COMMENT_RE.split(line, maxsplit=1)[0].strip() == ""
+
+    def test_protocol_relative_string_survives(self):
+        from scripts.checks.no_raw_css_time_values import LINE_COMMENT_RE
+        line = '  const url = "https://example.com/a"'
+        assert LINE_COMMENT_RE.split(line, maxsplit=1)[0] == line
+
+    def test_code_before_comment_still_checked(self):
+        from scripts.checks.no_raw_css_time_values import LINE_COMMENT_RE
+        line = 'const t = "350ms" // real code value stays'
+        assert '"350ms"' in LINE_COMMENT_RE.split(line, maxsplit=1)[0]
