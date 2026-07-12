@@ -65,7 +65,8 @@ inherited glass `material`.
 | `Button(role: .destructive)` | `role: "destructive"` | red label (`--lq-color-action-destructive`) |
 | `Button(role: .cancel)` | `role: "cancel"` | the dismiss action |
 | (popover anchor side) | `placement?: "top" \| "bottom" \| "left" \| "right"` | forwarded to `Popup`; the panel sits on that trigger edge (no caret) |
-| (presentation chrome) | `material?` / `perf?` | `PresentationalProps` — the panel's glass surface (default `frosted`) |
+| (presentation chrome) | `material?` / `perf?` | `PresentationalProps` — the panel's glass surface (default `frosted`); the base is tint-free (P0.B6 — no `tint` axis; rows take the role palette) |
+| (no SwiftUI analogue) | `ref?` | forwarded to the semantic root — the portalled menu panel (the node carrying `role="menu"`); attached while the panel is mounted, `null` while closed |
 
 ## States
 

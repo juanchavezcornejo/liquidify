@@ -16,7 +16,7 @@
 
 /// <reference types="@testing-library/jest-dom" />
 import { cleanup, fireEvent, render, screen } from "@testing-library/react"
-import { type ReactElement, useState } from "react"
+import { createRef, type ReactElement, useState } from "react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { runAxeUnit } from "../../test-utils/axe-unit"
 import { Alert } from "./alert"
@@ -338,5 +338,33 @@ describe("Alert — size", () => {
   it("renders the card at the fixed small size", () => {
     render(<Alert title="Saved" actions={[{ label: "OK" }]} defaultOpen />)
     expect(document.querySelector(".lq-alert")).toHaveAttribute("data-size", "small")
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 10. Truthful prop base (P0.B6): ref reaches a real node, tint not accepted
+// ---------------------------------------------------------------------------
+describe("Alert — ref forwarding (P0.B6)", () => {
+  it("forwards ref to the rendered dialog card — the documented semantic root", () => {
+    const ref = createRef<HTMLElement>()
+    render(<Alert title="Saved" actions={[{ label: "OK" }]} defaultOpen ref={ref} />)
+    // `ref` rides in on the shared base type — it must reach a REAL rendered
+    // node, never stay a silent no-op (audit P0.B6: alert.tsx never
+    // destructures `ref`, so a consumer's ref is null forever).
+    expect(ref.current).toBeInstanceOf(HTMLElement)
+    expect(document.body.contains(ref.current)).toBe(true)
+    // The semantic root owns the alert content.
+    expect((ref.current as HTMLElement).contains(screen.getByRole("button", { name: "OK" }))).toBe(true)
+  })
+})
+
+describe("Alert — tint is not on the public surface (P0.B6)", () => {
+  it("type-rejects tint: the visual contract has no tint axis (no accept-and-ignore)", () => {
+    // The directive below must be CONSUMED, i.e. `tint` must be a type error.
+    // While Alert still inherits `tint` from its base, the directive is unused
+    // and `pnpm typecheck` fails (TS2578) — the failing state.
+    // @ts-expect-error — Alert does not support `tint`; it must not accept-and-ignore it
+    render(<Alert title="Saved" actions={[{ label: "OK" }]} defaultOpen tint="red" />)
+    expect(screen.getByRole("dialog")).toBeInTheDocument()
   })
 })

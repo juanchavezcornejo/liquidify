@@ -24,7 +24,12 @@
  * styles its content only — header + tonal action rows — never the glass layer.
  * `ActionSheetProps extends PresentationalProps` (ADR-0023) —
  * ActionSheet is a presentational surface, so the consumer may choose the
- * panel's glass `material`. The open state is a *presentation* triad
+ * panel's glass `material`. The base is tint-free (P0.B6): ActionSheet's rows
+ * take the role palette, so there is no `tint` axis to accept. The inherited
+ * `ref` targets the component's semantic root — the portalled menu panel
+ * (Popup.Content's glass element, the node carrying `role="menu"`); it is
+ * attached while the panel is mounted and `null` while closed.
+ * The open state is a *presentation* triad
  * (`open`/`defaultOpen`/`onOpenChange`, ADR-0015), forwarded to Popup as
  * controlled; it is NOT a value-bearing control. Geometry + colour resolve
  * through `var(--lq-*)` tokens via `data-*` selectors in `styles.css` (ADR-0003).
@@ -41,7 +46,16 @@
  * />
  * ```
  */
-import { type KeyboardEvent, type ReactElement, type ReactNode, useCallback, useEffect, useRef, useState } from "react"
+import {
+  type KeyboardEvent,
+  type ReactElement,
+  type ReactNode,
+  type Ref,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react"
 import type { PresentationalProps } from "../../liquid-component-props"
 import { Popup, type PopupPlacement } from "../../shared/popup"
 import "../../styles.css"
@@ -120,6 +134,7 @@ export const ActionSheet = ({
   material,
   perf,
   className,
+  ref,
 }: ActionSheetProps): ReactElement => {
   const isControlled = open !== undefined
   const [internalOpen, setInternalOpen] = useState(defaultOpen)
@@ -190,6 +205,7 @@ export const ActionSheet = ({
     <Popup open={resolvedOpen} onOpenChange={setOpen} placement={placement} hasPopup="menu">
       <Popup.Trigger asChild>{trigger}</Popup.Trigger>
       <Popup.Content
+        ref={ref as Ref<HTMLDivElement> | undefined}
         role="menu"
         material={material ?? "frosted"}
         perf={perf}

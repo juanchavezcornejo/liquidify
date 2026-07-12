@@ -79,7 +79,8 @@ inherited glass `material`.
 | (long-press gesture, implicit) | (built in — long-press / right-click / keyboard) | no gesture prop; `useLongPress` wires all three trigger paths |
 | `isPresented`-equivalent (implicit) | `open` / `defaultOpen` / `onOpenChange` | presentation triad (ADR-0015), forwarded to `Popup` |
 | (menu anchor side) | `placement?: PopupPlacement` | default `"bottom"`; forwarded to `Popup` — the panel sits on that source edge (no caret) |
-| (presentation chrome) | `material?` / `perf?` / `className?` | `PresentationalProps` (ADR-0023) — the panel's glass surface (default `frosted`) |
+| (presentation chrome) | `material?` / `perf?` / `className?` | `PresentationalProps` (ADR-0023) — the panel's glass surface (default `frosted`); the base is tint-free (P0.B6 — no `tint` axis; items take the role palette) |
+| (no SwiftUI analogue) | `ref?` | forwarded to the semantic root — the portalled menu panel (the node carrying `role="menu"`); attached while the panel is mounted, `null` while closed |
 
 ## States
 

@@ -18,7 +18,12 @@
  * {@link SheetProps.cornerRadius | cornerRadius} (`.presentationCornerRadius`,
  * token-scale to stay ADR-0003 clean) sets the top corner radius. The open
  * state is a *presentation* triad (`open`/`defaultOpen`/`onOpenChange`,
- * ADR-0015) forwarded to Overlay; it is not a value-bearing control. The card
+ * ADR-0015) resolved by the shared `useControllableState` machine (§6.1) and
+ * forwarded to Overlay; it is not a value-bearing control. The base is
+ * tint-free (P0.B6) — a sheet has no accent to adopt — and the inherited `ref`
+ * targets the component's semantic root: the glass dialog card (the node
+ * carrying `role="dialog"`), attached while the sheet is mounted and `null`
+ * while closed. The card
  * is the glass element (glass on the moving surface only, ADR-0012/D3); Overlay
  * owns the scrim, which is never glass. Motion + geometry resolve through
  * `var(--lq-*)` tokens in `styles.css` (ADR-0003); the active detent height is
@@ -39,12 +44,13 @@ import {
   type ReactNode,
   type PointerEvent as ReactPointerEvent,
   useCallback,
-  useEffect,
   useRef,
   useState,
 } from "react"
 import type { PresentationalProps } from "../../liquid-component-props"
+import { useMergedRefs } from "../../shared/merge-refs"
 import { Overlay } from "../../shared/overlay"
+import { useControllableState } from "../../shared/use-controllable-state"
 import "../../styles.css"
 
 export type { PresentationalProps } from "../../liquid-component-props"
@@ -133,31 +139,23 @@ export const Sheet = ({
   material,
   perf,
   className,
+  ref,
   "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledby,
 }: SheetProps): ReactElement => {
-  const isControlled = open !== undefined
-  const [internalOpen, setInternalOpen] = useState(defaultOpen)
-  const resolvedOpen = isControlled ? open : internalOpen
-
-  const setOpen = useCallback(
-    (next: boolean): void => {
-      if (!isControlled) setInternalOpen(next)
-      onOpenChange?.(next)
-    },
-    [isControlled, onOpenChange],
-  )
+  const [resolvedOpen, setOpen] = useControllableState<boolean>({
+    value: open,
+    defaultValue: defaultOpen,
+    onChange: onOpenChange,
+    componentName: "Sheet",
+    propName: "open",
+  })
 
   // Detents normalised (empty → the large default) and the current resting
-  // detent index. The sheet presents at the FIRST detent and resets to it on
-  // every close, mirroring SwiftUI.
+  // detent index. The sheet presents at the FIRST detent, mirroring SwiftUI.
   const stops = (detents.length > 0 ? detents : (["large"] as const)).map(detentVh)
   const [activeIndex, setActiveIndex] = useState(0)
   const restingVh = stops[activeIndex] ?? DETENT_VH.large
-
-  useEffect(() => {
-    if (!resolvedOpen) setActiveIndex(0)
-  }, [resolvedOpen])
 
   // The live card node, for imperative height writes during a drag. Height lives
   // in `--lq-sheet-height` (a `dvh` percentage) — written imperatively so a
@@ -171,7 +169,16 @@ export const Sheet = ({
   // jump). Cleared on the next open.
   const dismissVh = useRef<number | null>(null)
   const prevOpen = useRef(resolvedOpen)
-  if (resolvedOpen && !prevOpen.current) dismissVh.current = null
+  if (resolvedOpen && !prevOpen.current) {
+    dismissVh.current = null
+    // Re-present at the FIRST detent. The reset lives on the OPEN edge — never
+    // on close — so an exit after a drag-snap to a later detent keeps the
+    // pre-close height for the whole exit animation instead of snapping back
+    // to the first detent's height mid-exit (audit §6.4, state leg). The
+    // render-phase adjustment re-renders before commit, so the card never
+    // paints at the stale detent.
+    if (activeIndex !== 0) setActiveIndex(0)
+  }
   prevOpen.current = resolvedOpen
 
   const setCard = useCallback(
@@ -184,6 +191,10 @@ export const Sheet = ({
     },
     [restingVh],
   )
+
+  // The consumer's inherited `ref` observes the same node — the glass dialog
+  // card, the component's documented semantic root (P0.B6).
+  const cardRefs = useMergedRefs<HTMLElement>(setCard, ref)
 
   // Pointer drag anywhere on the sheet body resizes it. The move/up listeners
   // live on `window` (not the sheet) so the drag keeps tracking when the pointer
@@ -229,7 +240,7 @@ export const Sheet = ({
   return (
     <Overlay open={resolvedOpen} onOpenChange={setOpen} dismissible={dismissible} className="lq-overlay-sheet">
       <GlassPrimitive
-        ref={setCard}
+        ref={cardRefs}
         material={material ?? "frosted"}
         perf={perf}
         className={["lq-sheet", className].filter(Boolean).join(" ")}

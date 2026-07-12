@@ -43,6 +43,7 @@ import {
   isValidElement,
   type ReactElement,
   type ReactNode,
+  type Ref,
   useContext,
   useId,
 } from "react"
@@ -89,6 +90,7 @@ export const Modal = ({
   material,
   perf,
   className,
+  ref,
   size = "dynamic",
   "aria-label": ariaLabel,
 }: ModalProps): ReactElement => {
@@ -108,6 +110,7 @@ export const Modal = ({
 
   return (
     <GlassPrimitive
+      ref={ref as Ref<HTMLDivElement> | undefined}
       material={material}
       perf={perf}
       className={["lq-modal", className].filter(Boolean).join(" ")}

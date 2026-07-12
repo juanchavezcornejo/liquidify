@@ -15,7 +15,12 @@
  * @remarks
  * Spec: LQ-730. `AlertProps extends PresentationalProps` (ADR-0023) — Alert is
  * a presentational surface, so the consumer may choose the card's glass
- * `material`. The open state is a *presentation* triad
+ * `material`. The base is tint-free (P0.B6): actions take the role palette
+ * (`default · cancel · destructive`), so there is no `tint` axis to accept.
+ * The inherited `ref` targets the component's semantic root — the dialog card
+ * (Modal's glass element, the node carrying `role="dialog"`); it is attached
+ * while the alert is open and `null` while closed.
+ * The open state is a *presentation* triad
  * (`open`/`defaultOpen`/`onOpenChange`, ADR-0015), forwarded to Overlay; it is
  * NOT a value-bearing control (no `value`/`checked`). Geometry + colour resolve
  * through `var(--lq-*)` tokens via `data-*` selectors in `styles.css`; no raw
@@ -105,6 +110,7 @@ export const Alert = ({
   material,
   perf,
   className,
+  ref,
 }: AlertProps): ReactElement => {
   const isControlled = open !== undefined
   const [internalOpen, setInternalOpen] = useState(defaultOpen)
@@ -124,6 +130,7 @@ export const Alert = ({
   return (
     <Overlay open={resolvedOpen} onOpenChange={setOpen} dismissible={dismissible}>
       <Modal
+        ref={ref}
         size="small"
         material={material ?? "frosted"}
         perf={perf}

@@ -128,7 +128,7 @@ export type LiquidTintValue = LiquidColor | typeof LIQUID_ACCENT
  * @see {@link ControlProps} — interactive controls, tint-free (no material / no size)
  * @see {@link TintableControlProps} — controls that adopt the system accent (`tint`)
  * @see {@link SizedControlProps} — controls with a size axis
- * @see {@link PresentationalProps} — surfaces that set material (and may be tinted)
+ * @see {@link PresentationalProps} — surfaces that set material (tint-free)
  */
 export interface LiquidBaseProps {
   /**
@@ -229,6 +229,12 @@ export interface SizedControlProps extends ControlProps {
  * `prop ?? <Material default> ?? "regular"`, so a bare surface inherits the
  * enclosing provider default.
  *
+ * This base is **tint-free** (P0.B6, audit 2026-07): no presentational surface
+ * on the hierarchy today recolours itself from the system-accent palette, so
+ * the axis would be accepted-and-ignored. A surface that genuinely adopts an
+ * accent declares its own `tint?: LiquidTintValue` (Icon does exactly this)
+ * rather than inheriting a dead knob from the base.
+ *
  * @see {@link ControlProps} — interactive controls never expose `material`
  */
 export interface PresentationalProps extends LiquidBaseProps {
@@ -250,12 +256,4 @@ export interface PresentationalProps extends LiquidBaseProps {
    * @defaultValue derived from `<Backdrop type>`, else `"low"`
    */
   readonly perf?: GlassPerf
-
-  /**
-   * Optional system-accent of the surface — the RESTRICTED {@link LIQUID_COLORS}
-   * palette. Unlike a control, a presentational surface (e.g. `<Icon>`) may be
-   * tinted directly; `tint` rides here, not on {@link LiquidBaseProps}, so the
-   * axis stays opt-in. Resolved via `data-tint` selectors in CSS (ADR-0003).
-   */
-  readonly tint?: LiquidTintValue
 }

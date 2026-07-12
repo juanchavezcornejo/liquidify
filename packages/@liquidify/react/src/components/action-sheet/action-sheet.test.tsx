@@ -16,6 +16,7 @@
 
 /// <reference types="@testing-library/jest-dom" />
 import { cleanup, fireEvent, render, screen } from "@testing-library/react"
+import { createRef } from "react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { runAxeUnit } from "../../test-utils/axe-unit"
 import { ActionSheet } from "./action-sheet"
@@ -404,5 +405,33 @@ describe("ActionSheet — controlled / dismissal", () => {
     expect(panel).toHaveClass("extra")
     expect(panel).toHaveAttribute("data-placement", "top")
     expect(panel).toHaveAttribute("data-glass-material", "frosted")
+  })
+})
+
+// ---------------------------------------------------------------------------
+// Truthful prop base (P0.B6): ref reaches a real node, tint is not accepted
+// ---------------------------------------------------------------------------
+describe("ActionSheet — ref forwarding (P0.B6)", () => {
+  it("forwards ref to the rendered menu panel — the documented semantic root", () => {
+    const ref = createRef<HTMLElement>()
+    render(<ActionSheet trigger={trigger} actions={[{ label: "Take Photo" }]} defaultOpen ref={ref} />)
+    // `ref` rides in on the shared base type — it must reach a REAL rendered
+    // node, never stay a silent no-op (audit P0.B6: action-sheet.tsx never
+    // destructures `ref`, so a consumer's ref is null forever).
+    expect(ref.current).toBeInstanceOf(HTMLElement)
+    expect(document.body.contains(ref.current)).toBe(true)
+    // The semantic root owns the menu content.
+    expect((ref.current as HTMLElement).contains(screen.getByRole("menuitem", { name: "Take Photo" }))).toBe(true)
+  })
+})
+
+describe("ActionSheet — tint is not on the public surface (P0.B6)", () => {
+  it("type-rejects tint: the visual contract has no tint axis (no accept-and-ignore)", () => {
+    // The directive below must be CONSUMED, i.e. `tint` must be a type error.
+    // While ActionSheet still inherits `tint` from its base, the directive is
+    // unused and `pnpm typecheck` fails (TS2578) — the failing state.
+    // @ts-expect-error — ActionSheet does not support `tint`; it must not accept-and-ignore it
+    render(<ActionSheet trigger={trigger} actions={[{ label: "Take Photo" }]} tint="red" />)
+    expect(screen.getByRole("button", { name: "Show actions" })).toBeInTheDocument()
   })
 })

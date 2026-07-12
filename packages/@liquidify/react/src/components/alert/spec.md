@@ -63,7 +63,8 @@ inherited glass `material`.
 | `Button(role: .destructive)` | `role: "destructive"` | red label (`--lq-color-action-destructive`) |
 | `Button(role: .cancel)` | `role: "cancel"` | bold label; the Escape / scrim-dismiss default |
 | `actions: { TextField(…) }` | `children` | accessory slot above the buttons |
-| (presentation chrome) | `material?` / `perf?` | `PresentationalProps` — the card's glass surface |
+| (presentation chrome) | `material?` / `perf?` | `PresentationalProps` — the card's glass surface; the base is tint-free (P0.B6 — no `tint` axis; actions take the role palette) |
+| (no SwiftUI analogue) | `ref?` | forwarded to the semantic root — the dialog card (Modal's glass element, the node carrying `role="dialog"`); attached while the alert is open, `null` while closed |
 
 ## States
 

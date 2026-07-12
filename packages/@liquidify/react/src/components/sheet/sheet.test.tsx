@@ -15,7 +15,7 @@
 
 /// <reference types="@testing-library/jest-dom" />
 import { cleanup, fireEvent, render, screen } from "@testing-library/react"
-import { type ReactElement, useState } from "react"
+import { createRef, type ReactElement, useState } from "react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { runAxeUnit } from "../../test-utils/axe-unit"
 import { Sheet } from "./sheet"
@@ -342,5 +342,101 @@ describe("Sheet — drag", () => {
     firePointer("pointermove", 600) // down 400px → 10dvh → dismiss
     firePointer("pointerup", 600)
     expect(onOpenChange).toHaveBeenCalledWith(false)
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 10. Truthful prop base (P0.B6): ref reaches a real node, tint not accepted
+// ---------------------------------------------------------------------------
+describe("Sheet — ref forwarding (P0.B6)", () => {
+  it("forwards ref to the rendered dialog card — the documented semantic root", () => {
+    const ref = createRef<HTMLElement>()
+    render(
+      <Sheet aria-label="Details" defaultOpen ref={ref}>
+        <p>Body</p>
+      </Sheet>,
+    )
+    // `ref` rides in on the shared base type — it must reach a REAL rendered
+    // node, never stay a silent no-op (audit P0.B6: sheet.tsx never
+    // destructures `ref`, so a consumer's ref is null forever).
+    expect(ref.current).toBeInstanceOf(HTMLElement)
+    expect(document.body.contains(ref.current)).toBe(true)
+    // The semantic root owns the sheet content.
+    expect((ref.current as HTMLElement).contains(screen.getByText("Body"))).toBe(true)
+  })
+})
+
+describe("Sheet — tint is not on the public surface (P0.B6)", () => {
+  it("type-rejects tint: the visual contract has no tint axis (no accept-and-ignore)", () => {
+    // The directive below must be CONSUMED, i.e. `tint` must be a type error.
+    // While Sheet still inherits `tint` from its base, the directive is unused
+    // and `pnpm typecheck` fails (TS2578) — the failing state.
+    // @ts-expect-error — Sheet does not support `tint`; it must not accept-and-ignore it
+    render(<Sheet aria-label="Details" defaultOpen tint="red" />)
+    expect(screen.getByRole("dialog")).toBeInTheDocument()
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 11. Exit keeps the pre-close detent height (audit §6.4, state leg)
+// ---------------------------------------------------------------------------
+describe("Sheet — exit height after a drag-snap (§6.4)", () => {
+  // The exit animation only plays when matchMedia exists AND reduced motion is
+  // off (Overlay unmounts at once otherwise), so stub it for this suite.
+  const firePointer = (type: "pointerdown" | "pointermove" | "pointerup", clientY: number): void => {
+    const target: HTMLElement | Window = type === "pointerdown" ? card() : window
+    const event = new MouseEvent(type, { bubbles: true, cancelable: true, clientY })
+    fireEvent(target, event)
+  }
+
+  const originalHeight = window.innerHeight
+  beforeEach(() => {
+    Object.defineProperty(window, "innerHeight", { value: 1000, configurable: true, writable: true })
+    vi.stubGlobal("matchMedia", (q: string) => ({
+      matches: false, // motion allowed → the exit animation plays
+      media: q,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+    }))
+  })
+  afterEach(() => {
+    Object.defineProperty(window, "innerHeight", { value: originalHeight, configurable: true, writable: true })
+    vi.unstubAllGlobals()
+  })
+
+  it("Escape after a drag-snap to a later detent exits at THAT height (no snap to the first detent)", () => {
+    render(<Sheet aria-label="Details" detents={["medium", "large"]} defaultOpen />)
+    expect(heightVar()).toBe("50dvh") // opens at the first detent
+
+    // Drag-snap up to the large detent (index 1).
+    firePointer("pointerdown", 500)
+    firePointer("pointermove", 50) // up 450px → 95dvh → nearest stop is 100
+    firePointer("pointerup", 50)
+    expect(heightVar()).toBe("100dvh")
+
+    // Close via Escape. The exit animation is in flight, so the card is still
+    // mounted — and it must still sit at the pre-close height. Today the
+    // `activeIndex` reset-on-close effect runs BEFORE the exit finishes, so the
+    // exiting card snaps back to the first detent (50dvh) — the §6.4 bug.
+    fireEvent.keyDown(document, { key: "Escape" })
+    const exiting = document.querySelector(".lq-sheet") as HTMLElement | null
+    expect(exiting).not.toBeNull()
+    expect((exiting as HTMLElement).style.getPropertyValue("--lq-sheet-height")).toBe("100dvh")
+  })
+
+  it("scrim close after a drag-snap also exits at the pre-close height", () => {
+    render(<Sheet aria-label="Details" detents={[{ fraction: 0.3 }, "large"]} defaultOpen />)
+    expect(heightVar()).toBe("30dvh")
+
+    // Drag-snap up to large.
+    firePointer("pointerdown", 700)
+    firePointer("pointermove", 60) // up 640px → 94dvh → nearest stop is 100
+    firePointer("pointerup", 60)
+    expect(heightVar()).toBe("100dvh")
+
+    fireEvent.pointerDown(document.querySelector(".lq-overlay-scrim") as HTMLElement)
+    const exiting = document.querySelector(".lq-sheet") as HTMLElement | null
+    expect(exiting).not.toBeNull()
+    expect((exiting as HTMLElement).style.getPropertyValue("--lq-sheet-height")).toBe("100dvh")
   })
 })

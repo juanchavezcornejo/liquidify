@@ -17,6 +17,7 @@
 
 /// <reference types="@testing-library/jest-dom" />
 import { act, cleanup, createEvent, fireEvent, render, screen } from "@testing-library/react"
+import { createRef } from "react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { runAxeUnit } from "../../test-utils/axe-unit"
 import { ContextMenu, type ContextMenuItem } from "./context-menu"
@@ -432,5 +433,41 @@ describe("ContextMenu — controlled / glass / placement", () => {
       </ContextMenu>,
     )
     expect(await runAxeUnit(document.querySelector(".lq-context-menu-panel") as Element)).toEqual([])
+  })
+})
+
+// ---------------------------------------------------------------------------
+// Truthful prop base (P0.B6): ref reaches a real node, tint is not accepted
+// ---------------------------------------------------------------------------
+describe("ContextMenu — ref forwarding (P0.B6)", () => {
+  it("forwards ref to the rendered menu panel — the documented semantic root", () => {
+    const ref = createRef<HTMLElement>()
+    render(
+      <ContextMenu items={ITEMS} defaultOpen ref={ref}>
+        {source}
+      </ContextMenu>,
+    )
+    // `ref` rides in on the shared base type — it must reach a REAL rendered
+    // node, never stay a silent no-op (audit P0.B6: context-menu.tsx never
+    // destructures `ref`, so a consumer's ref is null forever).
+    expect(ref.current).toBeInstanceOf(HTMLElement)
+    expect(document.body.contains(ref.current)).toBe(true)
+    // The semantic root owns the menu content.
+    expect((ref.current as HTMLElement).contains(screen.getByRole("menuitem", { name: "Copy" }))).toBe(true)
+  })
+})
+
+describe("ContextMenu — tint is not on the public surface (P0.B6)", () => {
+  it("type-rejects tint: the visual contract has no tint axis (no accept-and-ignore)", () => {
+    // The directive below must be CONSUMED, i.e. `tint` must be a type error.
+    // While ContextMenu still inherits `tint` from its base, the directive is
+    // unused and `pnpm typecheck` fails (TS2578) — the failing state.
+    render(
+      // @ts-expect-error — ContextMenu does not support `tint`; it must not accept-and-ignore it
+      <ContextMenu items={ITEMS} tint="red">
+        {source}
+      </ContextMenu>,
+    )
+    expect(screen.getByRole("button", { name: "Message bubble" })).toBeInTheDocument()
   })
 })

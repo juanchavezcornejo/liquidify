@@ -61,7 +61,8 @@ visibility), and **cornerRadius** (top corner radius) — plus the inherited gla
 | `.large` / a full sheet | `"full"` detent | 100 % of the viewport height |
 | `.presentationDragIndicator(.hidden)` | `dragIndicator: "visible" \| "hidden"` | shows / hides the grabber |
 | `.presentationCornerRadius(_)` | `cornerRadius: "10" \| "14" \| "22"` | `--lq-radius-*` token key (ADR-0003 forbids a raw length) |
-| `.presentationBackground` (material) | `material?` / `perf?` | `PresentationalProps` — the card's glass surface |
+| `.presentationBackground` (material) | `material?` / `perf?` | `PresentationalProps` — the card's glass surface; the base is tint-free (P0.B6 — no `tint` axis; a sheet has no accent to adopt) |
+| (no SwiftUI analogue) | `ref?` | forwarded to the semantic root — the glass dialog card (the node carrying `role="dialog"`); attached while the sheet is mounted, `null` while closed |
 | (nameless surface) | `aria-label` / `aria-labelledby` | the accessible name for the dialog |
 
 ## States
@@ -99,7 +100,9 @@ not the control `size` axis: named detents (`medium` ≈ 50 %, `large` and `full
   height tracks the pointer); on release it snaps to the nearest detent, and
   dragging past halfway below the smallest detent dismisses the sheet. On a
   drag-dismiss the release height is frozen so the exit slide continues from
-  there rather than snapping back to full.
+  there rather than snapping back to full. Every close path (Escape, scrim,
+  drag) exits at the pre-close height — the reset to the first detent happens
+  on the next open, never mid-exit (audit 2026-07 §6.4).
 - **Drag indicator:** `dragIndicator="hidden"` drops the grabber pill entirely;
   `"visible"` (default) renders it. Either way the whole body is draggable.
 - **Keyboard** (via Overlay): `Escape` dismisses (when `dismissible`); `Tab` /

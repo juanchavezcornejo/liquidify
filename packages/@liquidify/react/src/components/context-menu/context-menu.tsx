@@ -27,6 +27,11 @@
  * Spec: LQ-721. `ContextMenuProps extends PresentationalProps` (ADR-0023) —
  * ContextMenu is a presentational surface, so the consumer may choose the
  * panel's glass `material` (default `frosted`, matching Alert/ActionSheet).
+ * The base is tint-free (P0.B6): items take the `default`/`destructive` role
+ * palette, so there is no `tint` axis to accept. The inherited `ref` targets
+ * the component's semantic root — the portalled menu panel (Popup.Content's
+ * glass element, the node carrying `role="menu"`); it is attached while the
+ * panel is mounted and `null` while closed.
  * The panel's surface is the Liquid Glass material rendered by Popup's
  * `GlassPrimitive` (glass is obligatory, ADR-0012/D3); ContextMenu styles its
  * content only — the source lift and the item rows — never the glass layer
@@ -52,7 +57,16 @@
  * </ContextMenu>
  * ```
  */
-import { type KeyboardEvent, type ReactElement, type ReactNode, useCallback, useEffect, useRef, useState } from "react"
+import {
+  type KeyboardEvent,
+  type ReactElement,
+  type ReactNode,
+  type Ref,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react"
 import type { PresentationalProps } from "../../liquid-component-props"
 import { useLongPress } from "../../shared/long-press"
 import { MenuRow } from "../../shared/menu-row"
@@ -119,6 +133,7 @@ export const ContextMenu = ({
   material,
   perf,
   className,
+  ref,
 }: ContextMenuProps): ReactElement => {
   const isControlled = open !== undefined
   const [internalOpen, setInternalOpen] = useState(defaultOpen)
@@ -199,6 +214,7 @@ export const ContextMenu = ({
       </Popup.Trigger>
 
       <Popup.Content
+        ref={ref as Ref<HTMLDivElement> | undefined}
         role="menu"
         material={material ?? "frosted"}
         perf={perf}
