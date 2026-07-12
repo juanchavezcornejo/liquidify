@@ -5875,13 +5875,44 @@
 }
 
 /* ======================================================================== */
-/* Link (LQ-721) — the navigation-trigger surface.                          */
+/* Link (LQ-721) — the navigation/action surface (always a native <a>).     */
 /*                                                                          */
-/* Link owns no tokens of its own — its entire visual surface is the       */
-/* composed Button, merged onto the anchor via asChild (see link.tsx). The */
-/* ONE rule below is the external-link accessible-name suffix, mirroring   */
-/* .lq-gauge-visually-hidden's clip technique verbatim.                    */
+/* Two surfaces. The GLASS surface (variant bordered / borderedProminent / */
+/* glass / … ) is the composed Button, merged onto the anchor via asChild  */
+/* — Link owns no tokens there. The INLINE surface (variant "inline", the  */
+/* default) is a Text-like anchor: accent-coloured, inheriting the ambient */
+/* typography so it flows inside a <Text> run. The .lq-link-visually-hidden */
+/* suffix is the shared external-link accessible-name clip, mirroring      */
+/* .lq-gauge-visually-hidden's technique verbatim.                         */
 /* ======================================================================== */
+
+/* Inline surface — the default. No font-size/weight of its own: it inherits
+   the surrounding text run so a Link drops cleanly into the middle of a
+   <Text>. Accent colour follows the shared [data-tint] map (--lq-tint-current),
+   falling back to the system accent. */
+.lq-link {
+  color: var(--lq-tint-current, var(--lq-color-accent));
+  text-decoration: none;
+  cursor: pointer;
+  border-radius: var(--lq-space-2);
+  transition: color var(--lq-duration-fast) var(--lq-easing-standard);
+}
+
+.lq-link:hover {
+  text-decoration: underline;
+}
+
+.lq-link:focus-visible {
+  outline: var(--lq-space-2) solid var(--lq-focus-ring-color, var(--lq-color-accent));
+  outline-offset: var(--lq-space-2);
+}
+
+.lq-link[aria-disabled="true"] {
+  opacity: var(--lq-opacity-disabled);
+  pointer-events: none;
+  cursor: default;
+  text-decoration: none;
+}
 
 .lq-link-visually-hidden {
   position: absolute;

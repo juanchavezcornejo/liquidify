@@ -1,19 +1,18 @@
 /**
  * Unit suite for the Link component (LQ-721).
  *
- * Link is polymorphic over its root: given an `href` it is a navigation trigger
- * — a native `<a href>` merged with the composed Button's glass via `asChild`;
- * given no `href` it is an action trigger — a native `<button>` (the shape
- * ShareLink composes for its share action). These tests cover both modes, the
- * full variant set + size axis forwarded to Button, the `leadingIcon` /
- * `trailingIcon` slots (icon-only requires `aria-label`), `disabled` semantics
- * per mode, `target="_blank"` → `rel` + visually-hidden suffix pairing, the
- * `onClick`/`onPress` passthrough, ref forwarding, and a11y.
+ * Link **always renders a native `<a>`**. Its `variant` selects the surface:
+ * `"inline"` (the default) is a Text-like inline anchor (class `lq-link`, no
+ * glass, no size); the glass variants (`bordered`, `borderedProminent`, `glass`,
+ * … — the full ButtonVariant set) render the composed Button's Liquid Glass
+ * surface merged onto the anchor via `asChild`, carrying `size`, the
+ * `leadingIcon` / `trailingIcon` slots, and press motion. An action-only glass
+ * Link (no `href`, e.g. ShareLink's surface) is an `<a role="button">`.
  *
  * Coverage targets (ADR-0002): 100% line, ≥85% branch.
  *
  * Mutation probe (ADR-0002): change the `variant` default in link.tsx from
- * `"plain"` to `"bordered"` — the "defaults variant to plain" test goes red.
+ * `"inline"` to `"bordered"` — the "defaults to the inline surface" test goes red.
  *
  * Testing libraries used:
  *   - React Testing Library (render, screen, fireEvent)
@@ -34,60 +33,56 @@ afterEach(() => {
 })
 
 // ---------------------------------------------------------------------------
-// 1. Navigation mode (href present) — native <a href>, never a <button>.
+// 1. Inline surface — the default. A Text-like anchor, no glass, no size.
 // ---------------------------------------------------------------------------
-describe("Link — navigation mode (href present)", () => {
-  it("renders a native <a href> element, not a button", () => {
+describe("Link — inline surface (default)", () => {
+  it("defaults to the inline surface — a bare .lq-link anchor, no glass capsule", () => {
     render(<Link href="https://liquidify.dev">Apple Developer</Link>)
     const link = screen.getByRole("link", { name: "Apple Developer" })
     expect(link.tagName).toBe("A")
+    expect(link).toHaveClass("lq-link")
+    expect(link.className).not.toContain("lq-button")
+    expect(link).not.toHaveAttribute("data-variant")
     expect(link).toHaveAttribute("href", "https://liquidify.dev")
-    expect(screen.queryByRole("button")).toBeNull()
   })
 
-  it("renders a native <a href> on the bordered variant too", () => {
+  it("flows inline (renders no PressableSurface content row)", () => {
+    render(<Link href="https://liquidify.dev">docs</Link>)
+    const link = screen.getByRole("link", { name: "docs" })
+    expect(link.querySelector(".lq-button-content")).toBeNull()
+    expect(link.querySelector(".lq-pressable-content")).toBeNull()
+  })
+
+  it("recolours via data-tint on the inline anchor", () => {
+    render(
+      <Link href="https://liquidify.dev" tint="red">
+        Visit
+      </Link>,
+    )
+    expect(screen.getByRole("link")).toHaveAttribute("data-tint", "red")
+  })
+
+  it("carries no data-tint when tint is omitted", () => {
+    render(<Link href="https://liquidify.dev">Apple Developer</Link>)
+    expect(screen.getByRole("link")).not.toHaveAttribute("data-tint")
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 2. Glass surface — the composed Button, merged onto the <a>.
+// ---------------------------------------------------------------------------
+describe("Link — glass surface (variant set)", () => {
+  it("renders the composed Button's glass class + data-variant on the anchor", () => {
     render(
       <Link href="https://liquidify.dev" variant="bordered">
         Documentation
       </Link>,
     )
-    expect(screen.getByRole("link", { name: "Documentation" }).tagName).toBe("A")
-  })
-})
-
-// ---------------------------------------------------------------------------
-// 2. Action mode (no href) — native <button>, the ShareLink composition shape.
-// ---------------------------------------------------------------------------
-describe("Link — action mode (no href)", () => {
-  it("renders a native <button>, not a link, when href is omitted", () => {
-    render(<Link onPress={() => {}}>Share</Link>)
-    const btn = screen.getByRole("button", { name: "Share" })
-    expect(btn.tagName).toBe("BUTTON")
-    expect(btn).not.toHaveAttribute("href")
-    expect(screen.queryByRole("link")).toBeNull()
-  })
-
-  it("fires onClick then onPress on activation", () => {
-    const onClick = vi.fn()
-    const onPress = vi.fn()
-    render(
-      <Link onClick={onClick} onPress={onPress}>
-        Go
-      </Link>,
-    )
-    fireEvent.click(screen.getByRole("button", { name: "Go" }))
-    expect(onClick).toHaveBeenCalledOnce()
-    expect(onPress).toHaveBeenCalledOnce()
-  })
-})
-
-// ---------------------------------------------------------------------------
-// 3. Variant — default plain, full ButtonVariant set forwarded to data-variant.
-// ---------------------------------------------------------------------------
-describe("Link — variant", () => {
-  it("defaults variant to plain via data-variant", () => {
-    render(<Link href="https://liquidify.dev">Apple Developer</Link>)
-    expect(screen.getByRole("link")).toHaveAttribute("data-variant", "plain")
+    const link = screen.getByRole("link", { name: "Documentation" })
+    expect(link.tagName).toBe("A")
+    expect(link.className).toContain("lq-button")
+    expect(link).toHaveAttribute("data-variant", "bordered")
+    expect(link).not.toHaveClass("lq-link")
   })
 
   it.each([
@@ -99,7 +94,7 @@ describe("Link — variant", () => {
     "glass",
     "glassProminent",
     "translucent",
-  ] as const)("forwards variant='%s' to the merged anchor", (variant) => {
+  ] as const)("forwards glass variant='%s' to data-variant", (variant) => {
     render(
       <Link href="https://liquidify.dev" variant={variant}>
         Visit
@@ -108,63 +103,16 @@ describe("Link — variant", () => {
     expect(screen.getByRole("link")).toHaveAttribute("data-variant", variant)
   })
 
-  it("carries Button's glass surface class on bordered", () => {
+  it.each(["small", "regular", "large"] as const)("forwards size='%s' via data-size (glass only)", (size) => {
     render(
-      <Link href="https://liquidify.dev" variant="bordered">
-        Documentation
-      </Link>,
-    )
-    expect(screen.getByRole("link").className).toContain("lq-button")
-  })
-})
-
-// ---------------------------------------------------------------------------
-// 4. Size — small · regular · large forwarded to the composed Button.
-// ---------------------------------------------------------------------------
-describe("Link — size", () => {
-  it.each(["small", "regular", "large"] as const)("forwards size='%s' via data-size", (size) => {
-    render(
-      <Link href="https://liquidify.dev" size={size}>
+      <Link href="https://liquidify.dev" variant="bordered" size={size}>
         Visit
       </Link>,
     )
     expect(screen.getByRole("link")).toHaveAttribute("data-size", size)
   })
 
-  it("forwards size in action mode too", () => {
-    render(
-      <Link size="large" onPress={() => {}}>
-        Share
-      </Link>,
-    )
-    expect(screen.getByRole("button")).toHaveAttribute("data-size", "large")
-  })
-})
-
-// ---------------------------------------------------------------------------
-// 5. Tint — forwarded verbatim to the composed Button's data-tint.
-// ---------------------------------------------------------------------------
-describe("Link — tint", () => {
-  it("forwards tint to the merged anchor", () => {
-    render(
-      <Link href="https://liquidify.dev" variant="bordered" tint="red">
-        Visit
-      </Link>,
-    )
-    expect(screen.getByRole("link")).toHaveAttribute("data-tint", "red")
-  })
-
-  it("carries no data-tint attribute when tint is omitted", () => {
-    render(<Link href="https://liquidify.dev">Apple Developer</Link>)
-    expect(screen.getByRole("link")).not.toHaveAttribute("data-tint")
-  })
-})
-
-// ---------------------------------------------------------------------------
-// 6. Icon slots — leading / trailing / icon-only, in both modes.
-// ---------------------------------------------------------------------------
-describe("Link — icon slots", () => {
-  it("renders leadingIcon and trailingIcon inside the anchor", () => {
+  it("renders leadingIcon and trailingIcon inside the anchor's content row", () => {
     render(
       <Link
         href="https://liquidify.dev"
@@ -176,39 +124,71 @@ describe("Link — icon slots", () => {
       </Link>,
     )
     const link = screen.getByRole("link", { name: "Documentation" })
+    expect(link.querySelector(".lq-button-content")).not.toBeNull()
     expect(link.querySelector('[data-icon="safari"]')).not.toBeNull()
     expect(link.querySelector('[data-icon="share"]')).not.toBeNull()
   })
 
-  it("renders an icon-only anchor named from aria-label", () => {
-    render(<Link href="https://liquidify.dev" leadingIcon={<Icon name="safari" />} aria-label="Open Safari" />)
+  it("names an icon-only glass Link from aria-label", () => {
+    render(
+      <Link
+        href="https://liquidify.dev"
+        variant="bordered"
+        leadingIcon={<Icon name="safari" />}
+        aria-label="Open Safari"
+      />,
+    )
     expect(screen.getByRole("link", { name: "Open Safari" })).toBeInTheDocument()
-  })
-
-  it("renders an icon-only action trigger named from aria-label", () => {
-    render(<Link leadingIcon={<Icon name="share" />} aria-label="Share" onPress={() => {}} />)
-    expect(screen.getByRole("button", { name: "Share" })).toBeInTheDocument()
   })
 })
 
 // ---------------------------------------------------------------------------
-// 7. Disabled — native on the <button>; aria-disabled + inert on the <a>.
+// 3. Action mode — a glass Link with no href is an <a role="button">.
 // ---------------------------------------------------------------------------
-describe("Link — disabled", () => {
-  it("sets the native disabled attribute in action mode and suppresses handlers", () => {
-    const onPress = vi.fn()
+describe("Link — action mode (glass, no href)", () => {
+  it("renders an <a role='button'> when a glass variant has no href", () => {
     render(
-      <Link disabled onPress={onPress}>
-        Nope
+      <Link variant="automatic" onPress={() => {}}>
+        Share
       </Link>,
     )
-    const btn = screen.getByRole("button", { name: "Nope" })
-    expect(btn).toBeDisabled()
-    fireEvent.click(btn)
-    expect(onPress).not.toHaveBeenCalled()
+    const btn = screen.getByRole("button", { name: "Share" })
+    expect(btn.tagName).toBe("A")
+    expect(btn).not.toHaveAttribute("href")
+    expect(btn).toHaveAttribute("tabindex", "0")
+    expect(screen.queryByRole("link")).toBeNull()
   })
 
-  it("marks the anchor aria-disabled and prevents navigation + handlers in nav mode", () => {
+  it("fires onClick then onPress on click", () => {
+    const onClick = vi.fn()
+    const onPress = vi.fn()
+    render(
+      <Link variant="automatic" onClick={onClick} onPress={onPress}>
+        Go
+      </Link>,
+    )
+    fireEvent.click(screen.getByRole("button", { name: "Go" }))
+    expect(onClick).toHaveBeenCalledOnce()
+    expect(onPress).toHaveBeenCalledOnce()
+  })
+
+  it("activates on Enter via the keyboard (hrefless anchor)", () => {
+    const onPress = vi.fn()
+    render(
+      <Link variant="automatic" onPress={onPress}>
+        Go
+      </Link>,
+    )
+    fireEvent.keyDown(screen.getByRole("button", { name: "Go" }), { key: "Enter" })
+    expect(onPress).toHaveBeenCalledOnce()
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 4. Disabled — aria-disabled + prevented navigation/handlers (any surface).
+// ---------------------------------------------------------------------------
+describe("Link — disabled", () => {
+  it("marks the anchor aria-disabled and prevents navigation + handlers", () => {
     const onPress = vi.fn()
     render(
       <Link href="https://liquidify.dev" disabled onPress={onPress}>
@@ -225,7 +205,7 @@ describe("Link — disabled", () => {
 })
 
 // ---------------------------------------------------------------------------
-// 8. target / rel — the pairing is never independently settable.
+// 5. target / rel — the pairing is never independently settable.
 // ---------------------------------------------------------------------------
 describe("Link — target & rel", () => {
   it("carries no target/rel by default (same-tab)", () => {
@@ -235,15 +215,16 @@ describe("Link — target & rel", () => {
     expect(link).not.toHaveAttribute("rel")
   })
 
-  it('target="_blank" auto-derives rel="noopener noreferrer"', () => {
+  it('target="_blank" auto-derives rel="noopener noreferrer" and the a11y suffix', () => {
     render(
       <Link href="https://liquidify.dev" target="_blank">
         Apple Developer
       </Link>,
     )
-    const link = screen.getByRole("link", { name: /Apple Developer/ })
+    const link = screen.getByRole("link", { name: "Apple Developer (opens in new tab)" })
     expect(link).toHaveAttribute("target", "_blank")
     expect(link).toHaveAttribute("rel", "noopener noreferrer")
+    expect(document.querySelector(".lq-link-visually-hidden")).toBeInTheDocument()
   })
 
   it('a non-"_blank" target carries no rel', () => {
@@ -257,16 +238,6 @@ describe("Link — target & rel", () => {
     expect(link).not.toHaveAttribute("rel")
   })
 
-  it('appends a visually-hidden "(opens in new tab)" suffix folded into the accessible name', () => {
-    render(
-      <Link href="https://liquidify.dev" target="_blank">
-        Apple Developer
-      </Link>,
-    )
-    expect(screen.getByRole("link", { name: "Apple Developer (opens in new tab)" })).toBeInTheDocument()
-    expect(document.querySelector(".lq-link-visually-hidden")).toBeInTheDocument()
-  })
-
   it("renders no visually-hidden suffix when target is not _blank", () => {
     render(<Link href="https://liquidify.dev">Apple Developer</Link>)
     expect(document.querySelector(".lq-link-visually-hidden")).not.toBeInTheDocument()
@@ -274,28 +245,7 @@ describe("Link — target & rel", () => {
 })
 
 // ---------------------------------------------------------------------------
-// 9. children — both init shapes: string title, and an icon+text node.
-// ---------------------------------------------------------------------------
-describe("Link — children", () => {
-  it("renders a string title", () => {
-    render(<Link href="https://liquidify.dev">Apple Developer</Link>)
-    expect(screen.getByText("Apple Developer")).toBeInTheDocument()
-  })
-
-  it("renders an icon+text node and names itself from the visible text", () => {
-    render(
-      <Link href="https://liquidify.dev">
-        <span data-testid="glyph" aria-hidden="true" />
-        Documentation
-      </Link>,
-    )
-    expect(screen.getByTestId("glyph")).toBeInTheDocument()
-    expect(screen.getByRole("link", { name: "Documentation" })).toBeInTheDocument()
-  })
-})
-
-// ---------------------------------------------------------------------------
-// 10. onClick / onPress passthrough — no implicit preventDefault().
+// 6. children, onClick / onPress passthrough — no implicit preventDefault().
 // ---------------------------------------------------------------------------
 describe("Link — onClick / onPress", () => {
   it("fires both onClick and onPress, in order, when both are supplied", () => {
@@ -322,10 +272,10 @@ describe("Link — onClick / onPress", () => {
 })
 
 // ---------------------------------------------------------------------------
-// 11. className merging & ref forwarding.
+// 7. className merging & ref forwarding — always an <a>.
 // ---------------------------------------------------------------------------
 describe("Link — className & ref", () => {
-  it("merges className onto the merged anchor", () => {
+  it("merges className onto the inline anchor", () => {
     render(
       <Link href="https://liquidify.dev" className="extra">
         Apple Developer
@@ -334,7 +284,16 @@ describe("Link — className & ref", () => {
     expect(screen.getByRole("link")).toHaveClass("extra")
   })
 
-  it("forwards a ref to the rendered <a> element in nav mode", () => {
+  it("merges className onto the glass anchor", () => {
+    render(
+      <Link href="https://liquidify.dev" variant="bordered" className="extra">
+        Apple Developer
+      </Link>,
+    )
+    expect(screen.getByRole("link")).toHaveClass("extra")
+  })
+
+  it("forwards a ref to the <a> in the inline surface", () => {
     const ref = createRef<HTMLAnchorElement>()
     render(
       <Link href="https://liquidify.dev" ref={ref}>
@@ -345,28 +304,27 @@ describe("Link — className & ref", () => {
     expect(ref.current?.getAttribute("href")).toBe("https://liquidify.dev")
   })
 
-  it("forwards a ref to the rendered <button> element in action mode", () => {
-    const ref = createRef<HTMLButtonElement>()
+  it("forwards a ref to the <a> in the glass surface", () => {
+    const ref = createRef<HTMLAnchorElement>()
     render(
-      <Link ref={ref} onPress={() => {}}>
-        Share
+      <Link href="https://liquidify.dev" variant="bordered" ref={ref}>
+        Apple Developer
       </Link>,
     )
-    expect(ref.current).toBeInstanceOf(HTMLButtonElement)
+    expect(ref.current).toBeInstanceOf(HTMLAnchorElement)
   })
 })
 
 // ---------------------------------------------------------------------------
-// 12. Accessibility — no axe violations by default; icon-only without
-//     aria-label fails (WCAG 2.1 SC 1.1.1).
+// 8. Accessibility — no axe violations; icon-only glass without aria-label fails.
 // ---------------------------------------------------------------------------
 describe("Link — a11y", () => {
-  it("has no axe violations with a string title", async () => {
+  it("has no axe violations on the inline surface", async () => {
     const { container } = render(<Link href="https://liquidify.dev">Apple Developer</Link>)
     expect(await runAxeUnit(container)).toEqual([])
   })
 
-  it("has no axe violations on the bordered/tinted surface", async () => {
+  it("has no axe violations on the bordered/tinted glass surface", async () => {
     const { container } = render(
       <Link href="https://liquidify.dev" variant="bordered" tint="blue">
         Documentation
@@ -375,11 +333,9 @@ describe("Link — a11y", () => {
     expect(await runAxeUnit(container)).toEqual([])
   })
 
-  it("an icon-only Link without aria-label fails an axe assertion", async () => {
+  it("an icon-only glass Link without aria-label fails an axe assertion", async () => {
     const { container } = render(
-      <Link href="https://liquidify.dev">
-        <span data-testid="glyph" aria-hidden="true" />
-      </Link>,
+      <Link href="https://liquidify.dev" variant="bordered" leadingIcon={<Icon name="safari" />} />,
     )
     const violations = await runAxeUnit(container)
     expect(violations.length).toBeGreaterThan(0)
