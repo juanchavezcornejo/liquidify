@@ -6,13 +6,5 @@
  * component's Storybook page uniform (ADR-0016, ADR-0020).
  */
 
-export type {
-  BlockProps,
-  CaptionProps,
-  GridProps,
-  PanelProps,
-  PanelTint,
-  StackProps,
-  StoryBlockProps,
-} from "./primitives"
-export { Block, Caption, Grid, Panel, Row, Stack, StoryBlock } from "./primitives"
+export type { BlockProps, CaptionProps, GridProps, StackProps, StoryBlockProps } from "./primitives"
+export { Block, Caption, Grid, Row, Stack, StoryBlock } from "./primitives"

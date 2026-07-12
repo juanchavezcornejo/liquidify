@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from "react"
-import type { LiquidColor } from "../liquid-component-props"
+import { Divider } from "../components/divider/divider"
 
 /**
  * Themed layout + caption primitives for Storybook pages (LQ-534, ADR-0020).
@@ -113,46 +113,6 @@ export const Block = ({ children, width, pad, vars }: BlockProps) => {
   return <div style={style}>{children}</div>
 }
 
-/** The gradient hue a {@link Panel} fills with — any restricted system colour. */
-export type PanelTint = LiquidColor
-
-// A fixed vivid gradient (135° light→dark of the chosen system hue). Every
-// {@link LiquidColor} has a `--lq-color-system-<hue>-default-{light,dark}` pair,
-// so the gradient is derived by name. Deliberately NOT theme-flipping — a demo
-// panel is a solid content surface, not chrome that tracks the scheme; the
-// on-accent label token reads on all thirteen hues.
-const panelGradient = (tint: PanelTint): string =>
-  `linear-gradient(135deg, var(--lq-color-system-${tint}-default-light), var(--lq-color-system-${tint}-default-dark))`
-
-const PANEL_STYLE: CSSProperties = {
-  display: "flex",
-  alignItems: "center",
-  justifyContent: "center",
-  width: "calc(var(--lq-space-64) * 2)",
-  height: "calc(var(--lq-space-64) + var(--lq-space-24))",
-  borderRadius: "var(--lq-radius-14)",
-  // The on-accent label token (white-ish) — reads on all four vivid gradients.
-  color: "var(--lq-color-on-action-primary)",
-}
-
-/** Props for {@link Panel}. */
-export interface PanelProps {
-  readonly children: ReactNode
-  /** Which vivid gradient hue fills the rectangle. */
-  readonly tint: PanelTint
-}
-
-/**
- * A gradient-filled rectangle a story uses as a content source — e.g. the
- * anchor a {@link "../components/context-menu"} presents its menu from — so the
- * demo reads as a panel rather than a button. Centres its child both axes
- * (typically a `<Text color="inherit">`, which picks up the white panel
- * colour). Dev-only story chrome.
- */
-export const Panel = ({ children, tint }: PanelProps) => (
-  <div style={{ ...PANEL_STYLE, background: panelGradient(tint) }}>{children}</div>
-)
-
 /** Props for {@link Caption}. */
 export interface CaptionProps {
   readonly children: ReactNode
@@ -188,6 +148,13 @@ const BLOCK_TITLE_STYLE: CSSProperties = {
   color: "light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark))",
 }
 
+// The Divider hairline colour (`.lq-divider` background, styles.css) lifted to
+// a token expression so the StoryBlock outer card outlines in the same
+// scheme-aware system-gray-3 rule the in-card Divider draws — one consistent
+// hairline for the whole block, not two separator tokens.
+const DIVIDER_HAIRLINE =
+  "light-dark(var(--lq-color-system-gray-3-default-light), var(--lq-color-system-gray-3-default-dark))"
+
 const BLOCK_DETAILS_STYLE: CSSProperties = {
   margin: 0,
   fontSize: "var(--lq-font-size-body)",
@@ -213,7 +180,7 @@ export const StoryBlock = ({ title, details, children }: StoryBlockProps) => (
       display: "flex",
       flexDirection: "column",
       gap: "var(--lq-space-12)",
-      border: "1.5px solid var(--lq-color-separator)",
+      border: `var(--lq-space-1) solid ${DIVIDER_HAIRLINE}`,
       borderRadius: "var(--lq-radius-14)",
       padding: "var(--lq-space-16)",
     }}
@@ -222,10 +189,9 @@ export const StoryBlock = ({ title, details, children }: StoryBlockProps) => (
       <p style={BLOCK_TITLE_STYLE}>{title}</p>
       <p style={BLOCK_DETAILS_STYLE}>{details}</p>
     </div>
+    <Divider />
     <div
       style={{
-        borderTop: "1.5px solid var(--lq-color-separator)",
-        paddingTop: "var(--lq-space-12)",
         display: "flex",
         justifyContent: "center",
         alignItems: "center",

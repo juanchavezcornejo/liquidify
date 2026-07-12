@@ -2,7 +2,7 @@
 
 import type { Meta, StoryObj } from "@storybook/react"
 import { Icon } from "../../icon"
-import { Panel, Row, Stack, StoryBlock } from "../../story-kit"
+import { Row, Stack, StoryBlock } from "../../story-kit"
 import { Text } from "../text/text"
 import { ContextMenu, type ContextMenuItem } from "./context-menu"
 
@@ -28,21 +28,10 @@ const ContextMenuGallery = (): React.ReactElement => (
     >
       <Row gap="var(--lq-space-32)">
         <ContextMenu items={BASIC_ITEMS}>
-          <Panel tint="red">
-            <Text color="inherit">Basic menu</Text>
-          </Panel>
+          <Text color="inherit">Basic menu</Text>
         </ContextMenu>
-        <ContextMenu
-          items={BASIC_ITEMS}
-          preview={() => (
-            <Panel tint="cyan">
-              <Icon name="image" />
-            </Panel>
-          )}
-        >
-          <Panel tint="blue">
-            <Text color="inherit">With preview</Text>
-          </Panel>
+        <ContextMenu items={BASIC_ITEMS} preview={() => <Icon name="image" />}>
+          <Text color="inherit">With preview</Text>
         </ContextMenu>
       </Row>
     </StoryBlock>
@@ -58,9 +47,7 @@ const ContextMenuGallery = (): React.ReactElement => (
             { label: "Delete", role: "destructive", icon: <Icon name="trash" /> },
           ]}
         >
-          <Panel tint="green">
-            <Text color="inherit">Destructive item</Text>
-          </Panel>
+          <Text color="inherit">Destructive item</Text>
         </ContextMenu>
         <ContextMenu
           items={[
@@ -69,9 +56,7 @@ const ContextMenuGallery = (): React.ReactElement => (
             { label: "Delete", role: "destructive", icon: <Icon name="trash" /> },
           ]}
         >
-          <Panel tint="yellow">
-            <Text color="inherit">Disabled item</Text>
-          </Panel>
+          <Text color="inherit">Disabled item</Text>
         </ContextMenu>
       </Row>
     </StoryBlock>

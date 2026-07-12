@@ -1,7 +1,7 @@
 /// <reference types="@testing-library/jest-dom" />
 import { cleanup, render, screen } from "@testing-library/react"
 import { afterEach, describe, expect, it } from "vitest"
-import { Block, Caption, Grid, Panel, Row, Stack, StoryBlock } from "."
+import { Block, Caption, Grid, Row, Stack, StoryBlock } from "."
 
 afterEach(cleanup)
 
@@ -97,18 +97,28 @@ describe("StoryBlock", () => {
     expect(screen.getByRole("button", { name: "demo" })).toBeInTheDocument()
   })
 
-  it("borders use the separator token, not a raw rgba literal (A20)", () => {
+  it("outer border uses the Divider hairline token, not a raw rgba literal (A20)", () => {
     const { container } = render(
       <StoryBlock title="t" details="d">
         <span>c</span>
       </StoryBlock>,
     )
     const outer = container.firstChild as HTMLDivElement
-    expect(outer.style.border).toContain("var(--lq-color-separator)")
+    expect(outer.style.border).toContain("var(--lq-color-system-gray-3-default-light)")
+    expect(outer.style.border).toContain("var(--lq-color-system-gray-3-default-dark)")
     expect(outer.style.border).not.toMatch(/rgba\(/)
+  })
+
+  it("separates the header from content with the shared Divider component", () => {
+    const { container } = render(
+      <StoryBlock title="t" details="d">
+        <span>c</span>
+      </StoryBlock>,
+    )
+    const outer = container.firstChild as HTMLDivElement
     const divider = outer.children[1] as HTMLDivElement
-    expect(divider.style.borderTop).toContain("var(--lq-color-separator)")
-    expect(divider.style.borderTop).not.toMatch(/rgba\(/)
+    expect(divider).toHaveAttribute("role", "separator")
+    expect(divider.className).toContain("lq-divider")
   })
 })
 
@@ -138,16 +148,5 @@ describe("Block", () => {
     expect(div.style.width).toContain("calc(")
     expect(div.style.padding).toContain("var(--lq-space-24)")
     expect(div.style.getPropertyValue("--lq-picker-wheel-h")).toContain("calc(")
-  })
-})
-
-describe("Panel", () => {
-  it("fills with the named system-hue gradient and centres its child", () => {
-    const { container } = render(<Panel tint="blue">content</Panel>)
-    const div = container.querySelector("div") as HTMLDivElement
-    expect(div.style.background).toContain("linear-gradient(135deg,")
-    expect(div.style.background).toContain("--lq-color-system-blue-default-light")
-    expect(div.style.background).toContain("--lq-color-system-blue-default-dark")
-    expect(screen.getByText("content")).toBeInTheDocument()
   })
 })
