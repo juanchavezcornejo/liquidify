@@ -166,33 +166,32 @@ try {
 }
 
 // ---------------------------------------------------------------------------
-// 4. Three-variant matrix proves real divergence.
-//    macOS Text Styles (smaller ramp) vs iOS HIG values — emitted CSS must
-//    differ. If macos/variables.css == ios/variables.css the variant
-//    pipeline is a no-op and the LQ-318 / LQ-319 work was decorative.
+// 4. iOS-baseline mirror identity (ADR-0014 / LQ-audit P0.B1).
+//    The three-variant matrix is retired — macOS/iPadOS raw sources are
+//    archived and unread; build/web/{macos,ipados}/variables.css are now
+//    byte-identical *copies* of the iOS build, emitted only so downstream
+//    tooling that still walks a `build/web/<platform>/` tree sees a
+//    complete, self-consistent build. If any of the three diverges, the
+//    mirror-copy step in build.mjs is broken (or reverted to reading the
+//    archived dirs again).
 // ---------------------------------------------------------------------------
 
 const macosCss = readFileSync(resolve(tokensDir, 'build/web/macos/variables.css'), 'utf8');
 const iosCss = readFileSync(resolve(tokensDir, 'build/web/ios/variables.css'), 'utf8');
 const ipadosCss = readFileSync(resolve(tokensDir, 'build/web/ipados/variables.css'), 'utf8');
 
-// LQ-324 follow-up — assert all three pairs differ. Earlier version
-// asserted (macos,ios) and (macos,ipados) but skipped (ios,ipados);
-// iPadOS today diverges from iOS only by shadow values. A future
-// change that collapses iPadOS shadows onto iOS would silently
-// reduce a three-variant matrix to two. Guard the third pair.
 const pairs = [
   ['macOS', 'iOS', macosCss, iosCss],
   ['macOS', 'iPadOS', macosCss, ipadosCss],
   ['iOS', 'iPadOS', iosCss, ipadosCss],
 ];
-const collapsed = pairs.filter(([, , a, b]) => a === b);
-if (collapsed.length === 0) {
-  pass('All three variant pairs emit distinct CSS (real three-variant matrix)');
+const diverged = pairs.filter(([, , a, b]) => a !== b);
+if (diverged.length === 0) {
+  pass('macOS/iOS/iPadOS mirrors are byte-identical (iOS-baseline mirror intact)');
 } else {
   fail(
-    'Variant matrix collapsed — pairs emit identical CSS',
-    collapsed.map(([a, b]) => `${a} ≡ ${b}`).join(', '),
+    'iOS-baseline mirror broken — platform outputs diverged',
+    diverged.map(([a, b]) => `${a} ≠ ${b}`).join(', '),
   );
 }
 
