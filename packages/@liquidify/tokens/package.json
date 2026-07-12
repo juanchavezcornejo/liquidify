@@ -24,9 +24,9 @@
     "*.css"
   ],
   "scripts": {
-    "build": "node build.mjs && tsup",
+    "build": "node build.mjs && node ../../../scripts/codegen/system-color-classes.mjs && tsup",
     "prepack": "pnpm run build",
-    "prepare": "node build.mjs",
+    "prepare": "node build.mjs && node ../../../scripts/codegen/system-color-classes.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "verify-gate": "node scripts/verify-done-gate.mjs"
