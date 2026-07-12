@@ -16,6 +16,7 @@ from scripts.lib.report import CheckReport
 VOCAB = {
     "Styles",
     "Button style",
+    "Inline",
     "Sizes",
     "Roles",
     "States & Content",
@@ -29,6 +30,7 @@ VOCAB = {
     "Placement",
     "Density",
     "Content",
+    "Rows",
     "Leading",
     "Tracking",
 }
