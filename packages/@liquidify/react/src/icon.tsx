@@ -327,6 +327,33 @@ const ICON_GLYPHS = {
     />
   ),
   /**
+   * doc.text — a document page with a folded top-right corner, the "file" /
+   * "Terms" glyph (the GroupBox "Label with icon" section). Dotted key mirrors
+   * the `ellipsis.circle`/`dot.radiowaves.right` precedent. LICENSING: path from
+   * Lucide (ISC), a permissive set allowed by the registry note above; not an
+   * Apple SF Symbol vector. Stroked (`.lq-icon-wave`, `fill: none`).
+   */
+  "doc.text": (
+    <>
+      {/* Page body */}
+      <path
+        className="lq-icon-wave"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"
+      />
+      {/* Folded corner */}
+      <path
+        className="lq-icon-wave"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M14 2v4a2 2 0 0 0 2 2h4"
+      />
+    </>
+  ),
+  /**
    * gear — a cog with eight rounded lobes and a centre bore, the "Settings"
    * glyph (the Label gallery's `titleAndIcon` pairing). LICENSING: path from
    * Lucide (ISC), a permissive set allowed by the registry note above; not an
@@ -363,6 +390,70 @@ const ICON_GLYPHS = {
         strokeLinejoin="round"
         d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"
       />
+    </>
+  ),
+  /**
+   * dot.radiowaves.right — a source dot with three arcs radiating rightward,
+   * the "signal emitting" glyph flanking the LabeledContent "Bluetooth" row.
+   * Self-drawn: a filled source dot + three concentric right-opening arcs (same
+   * `.lq-icon-wave` treatment as `volume-high`). Dotted key mirrors the existing
+   * `ellipsis.circle` precedent; no Apple SF Symbol vector paths (see registry
+   * note above) — the arcs are basic elliptical arcs, not Apple's glyph.
+   */
+  "dot.radiowaves.right": (
+    <>
+      {/* Source dot */}
+      <circle className="lq-icon-glyph" cx="6" cy="12" r="2" />
+      {/* Small arc */}
+      <path className="lq-icon-wave" strokeWidth="1.5" strokeLinecap="round" d="M10 9a4 4 0 0 1 0 6" />
+      {/* Medium arc */}
+      <path className="lq-icon-wave" strokeWidth="1.5" strokeLinecap="round" d="M13 7a6.5 6.5 0 0 1 0 10" />
+      {/* Large arc */}
+      <path className="lq-icon-wave" strokeWidth="1.5" strokeLinecap="round" d="M16 5a8.5 8.5 0 0 1 0 14" />
+    </>
+  ),
+  /**
+   * bookmark — a ribbon bookmark with a notched foot, the "saved item" glyph
+   * (EmptyState "No Bookmarks"). LICENSING: path from Lucide (ISC), a permissive
+   * set allowed by the registry note above; not an Apple SF Symbol.
+   */
+  bookmark: (
+    <path
+      className="lq-icon-wave"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      d="M6 4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17l-6-4-6 4z"
+    />
+  ),
+  /**
+   * search — a magnifying glass: a ring plus a diagonal handle, the "no results"
+   * glyph (EmptyState search). LICENSING: path from Lucide (ISC); not an SF Symbol.
+   */
+  search: (
+    <>
+      <circle className="lq-icon-wave" strokeWidth="2" cx="10.5" cy="10.5" r="6.5" />
+      <path className="lq-icon-wave" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" d="m20 20-4.8-4.8" />
+    </>
+  ),
+  /**
+   * wifi.slash — three signal arcs and a source dot crossed by a diagonal slash,
+   * the "no network connection" glyph (EmptyState offline). Self-drawn: same arc
+   * family as `dot.radiowaves.right`, upward-opening, plus a slash stroke. Dotted
+   * key mirrors the `ellipsis.circle` precedent; no Apple SF Symbol vector paths.
+   */
+  "wifi.slash": (
+    <>
+      {/* Large arc */}
+      <path className="lq-icon-wave" strokeWidth="1.5" strokeLinecap="round" d="M2 8.5a15 15 0 0 1 20 0" />
+      {/* Medium arc */}
+      <path className="lq-icon-wave" strokeWidth="1.5" strokeLinecap="round" d="M5 12a10 10 0 0 1 14 0" />
+      {/* Small arc */}
+      <path className="lq-icon-wave" strokeWidth="1.5" strokeLinecap="round" d="M8.5 15.5a5 5 0 0 1 7 0" />
+      {/* Source dot */}
+      <circle className="lq-icon-glyph" cx="12" cy="19" r="1.2" />
+      {/* Slash */}
+      <path className="lq-icon-wave" strokeWidth="2" strokeLinecap="round" d="M3 3 21 21" />
     </>
   ),
 } satisfies Record<string, ReactNode>
