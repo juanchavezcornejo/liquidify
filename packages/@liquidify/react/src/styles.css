@@ -4699,7 +4699,15 @@
   z-index: var(--lq-z-overlay);
   border-radius: var(--lq-radius-14);
   padding: var(--lq-space-8);
-  box-shadow: var(--lq-shadow-presentational);
+  /* Float the panel above the scrim by swapping ONLY the elevation arm of the
+     engine's box-shadow composite (specular, rim, elevation) for the larger
+     presentational cast — the same knob Button uses. A wholesale
+     `box-shadow: …` here would overwrite the whole composite and strip the
+     engine's edge specular + inset rim (LQ-721 regression: the frosted glass
+     panel read flat vs the sim). Overriding the arm keeps the specular/rim on
+     every engine path (Safari box-shadow, Chrome ::after) intact. ADR-0003:
+     the value is a var() token. */
+  --lq-glass-elevation: var(--lq-shadow-presentational);
 }
 
 /* Bloom in/out: scale + fade from/to the anchor edge. The `scale` property is
