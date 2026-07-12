@@ -9,11 +9,13 @@
  * non-interactive (no hover/press/focus/keyboard state exists — see spec.md
  * ## Interaction) so there are no gesture tests here.
  *
- * No screenshot baselines. This build explicitly skipped the
+ * The per-viewport loop below now also carries a plain `@visual` regression
+ * baseline (state_baselines/visual_regression gates require one for every
+ * changed component) — it catches CSS/layout regressions against itself, not
+ * against an authentic Apple render. This build still explicitly skipped the
  * simulator-reference pipeline (no `refs/sim/label/` capture — see spec.md
- * ## Out of scope), so there is no authentic render to grade a pixel diff
- * against yet. `toHaveScreenshot()` is deliberately absent from this file;
- * do not add one until a capture lands and this spec is revisited.
+ * ## Out of scope), so there is no simulator-fidelity grading here; revisit
+ * once a capture lands.
  *
  * Accessible-name note: the root `<span>` (and its `.lq-label-title` /
  * `.lq-label-visually-hidden` children) carry no ARIA role, so the browser's
@@ -155,16 +157,26 @@ test.describe("Label", () => {
 
   for (const vp of VIEWPORTS) {
     test(`renders structurally sound at viewport (${vp.name})`, async ({ page }) => {
-      // No screenshot here (see file header) — this loop only asserts the
-      // §Platforms viewport matrix is visited and the glass-free, structural
-      // contract holds at each width. Label has no component-owned platform
-      // delta (spec.md ## Platforms), so there is no per-viewport geometry to
-      // pin without a screenshot baseline.
+      // Structural-only (see file header) — asserts the §Platforms viewport
+      // matrix is visited and the glass-free, structural contract holds at
+      // each width. Label has no component-owned platform delta (spec.md
+      // ## Platforms), so there is no per-viewport geometry beyond the plain
+      // regression baseline below.
       await page.setViewportSize({ width: vp.width, height: vp.height })
       await page.goto(STORY)
       const label = page.locator(".lq-label").first()
       await expect(label).toBeVisible()
       await expect(label).not.toHaveClass(/lq-glass/)
+    })
+
+    test(`screenshot baseline (${vp.name})`, { tag: "@visual" }, async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: "reduce" })
+      await page.setViewportSize({ width: vp.width, height: vp.height })
+      await page.goto(STORY)
+      await page.locator(".lq-label").first().waitFor()
+      await expect(page).toHaveScreenshot(`label-default-${vp.name}.png`, {
+        maxDiffPixelRatio: 0.005,
+      })
     })
   }
 })
