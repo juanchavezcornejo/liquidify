@@ -327,6 +327,12 @@ describe("DisclosureGroup — roll transition", () => {
     expect(root).toHaveAttribute("data-animate", "true")
   })
 
+  // The roll is a pure-CSS keyframe (§12 exemption note, cf. button.test.tsx):
+  // jsdom has no Web Animations API to schedule or query, so `fireEvent.
+  // animationEnd(...)` below dispatches a real AnimationEvent at the content
+  // region — the same DOM signal a completed CSS Animation fires in a real
+  // browser — and asserts the unmount contract that signal drives.
+  //
   // Where matchMedia exists AND reduced-motion is off, collapse is deferred:
   // the region stays mounted (root data-expanded=false plays the roll-out) and
   // unmounts only on the content's animationend — synced with the chevron
