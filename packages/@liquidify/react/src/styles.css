@@ -3125,14 +3125,13 @@
   );
   /* Drum shows five rows: the centred row plus two fading neighbours each side. */
   --lq-picker-wheel-h: calc(var(--lq-picker-wheel-pitch) * 5);
-  /* Wheel selection pill: a rounded, lightly-filled capsule behind the centred
-     row (iOS UIPickerView). Both schemes share the same 0.6 alpha so the pill
-     reads as the same translucent raised surface in light + dark: light = the
-     systemGray-tinted bg-tertiary at 60%, dark = a light wash (bg-primary) at
-     60%. Radius + side inset shape the capsule. */
+  /* Wheel selection pill: a rounded capsule behind the centred row (iOS
+     UIPickerView), tinted with the quaternary label colour in each scheme — a pure
+     token per mode (no manual opacity/color-mix); the token already carries the
+     scheme-appropriate translucency. Radius + side inset shape the capsule. */
   --lq-picker-wheel-band-fill: light-dark(
-    color-mix(in srgb, var(--lq-color-bg-tertiary) 60%, transparent),
-    color-mix(in srgb, var(--lq-color-bg-primary) 60%, transparent)
+    var(--lq-color-label-quaternary-light),
+    var(--lq-color-label-quaternary-dark)
   );
   --lq-picker-wheel-band-radius: var(--lq-radius-pill);
   /* Wheel selection-pill inset — all four sides, mirroring how the
@@ -3449,13 +3448,16 @@
 /* ---- wheel style ---- */
 
 .lq-picker--wheel {
-  /* The root is the listbox + focus target only — it carries the focus ring,
-     so it must NOT be masked (a CSS mask clips the element's own outline /
-     box-shadow). The scroll + depth-fade mask live on the inner viewport.
-     Flexible box: fill the parent's width; take the drum height from the
-     --lq-picker-wheel-h token (default five rows). Consumers resize the drum by
-     overriding that token (or the element's height) on any ancestor. */
+  /* The frame is the presentational drum shell + focus target — it carries the
+     focus ring and the one shared selection band, so it must NOT be masked (a
+     CSS mask clips the element's own outline / box-shadow). The scroll + depth-
+     fade mask live on each inner column viewport.
+     A flex ROW of 1–3 column drums that split the width evenly; the drum height
+     comes from the --lq-picker-wheel-h token (default five rows). Consumers
+     resize the drum by overriding that token (or the height) on any ancestor. */
   position: relative;
+  display: flex;
+  flex-direction: row;
   width: 100%;
   height: var(--lq-picker-wheel-h, calc(var(--lq-space-48) * 3));
   border-radius: var(--lq-radius-14);
@@ -3467,7 +3469,14 @@
 .lq-picker-wheel-viewport {
   display: flex;
   flex-direction: column;
-  width: 100%;
+  /* One column of the flex-row frame: split the width evenly with its siblings
+     (flex: 1), never overflow a long label (min-width: 0). Positioned above the
+     shared band (z-index 2 > band's 1) so the row text reads on top of the pill
+     while the pill still shows through the drum's transparent background. */
+  flex: 1 1 0;
+  min-width: 0;
+  position: relative;
+  z-index: 2;
   height: 100%;
   overflow-y: scroll;
   scroll-snap-type: y mandatory;
@@ -3516,21 +3525,17 @@
 }
 
 .lq-picker-wheel-band {
-  /* Centre selection pill: a rounded, lightly-filled capsule behind the focused
-     row (iOS UIPickerView). Spans one row pitch, inset slightly from the drum
-     edges, and sits BEHIND the labels (z-index 1 < option z-index 2) so the
-     centred label reads on top of it. */
-  position: sticky;
+  /* ONE centre selection pill for the whole frame (iOS UIPickerView): a rounded
+     filled capsule spanning every column, inset slightly from the drum edges. It
+     lives on the unmasked frame (not inside a column viewport), absolutely
+     centred, and sits BEHIND the labels (z-index 1 < column z-index 2) so the
+     centred row of each column reads on top of it while the pill shows through
+     the columns' transparent backgrounds. Frame-level + unmasked, so it stays
+     crisp in the drum's opaque plateau. */
+  position: absolute;
   top: 50%;
   translate: 0 -50%;
-  /* Don't let the overflowing flex column shrink this empty item to 0 height. */
-  flex: 0 0 auto;
-  /* The sticky pill still reserves its height in normal flow; pull the following
-     spacer back up by that SAME height (band-h) so it stays flow-neutral and the
-     half-drum spacers alone set centring. Invariant: height + margin-bottom = 0. */
-  margin-bottom: calc(-1 * var(--lq-picker-wheel-band-h, var(--lq-space-40)));
-  width: calc(100% - 2 * var(--lq-picker-wheel-band-inset, var(--lq-space-4)));
-  margin-inline: var(--lq-picker-wheel-band-inset, var(--lq-space-4));
+  inset-inline: var(--lq-picker-wheel-band-inset, var(--lq-space-4));
   /* Band height = band-h (= pitch − 2×pad), giving a --lq-picker-pad vertical
      inset top+bottom. Centred on the row via top:50% / translate −50%, so a
      shorter pill stays centred on the selected option. */
