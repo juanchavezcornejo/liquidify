@@ -71,18 +71,36 @@ test.describe("Link", () => {
     await expectForcedColorsFocusRing(page, page.getByRole("link", { name: "Visit" }).first())
   })
 
-  test("only the inline surface underlines (on hover) — glass links never do", async ({ page }) => {
+  test("only the inline surface underlines — glass links never do", async ({ page }) => {
     await page.goto(STORY)
     // Glass (button) variant: no underline, resting or hovered.
     const glass = page.getByRole("link", { name: "Visit" }).first()
     expect(await glass.evaluate((el) => getComputedStyle(el).textDecorationLine)).toBe("none")
     await glass.hover()
     expect(await glass.evaluate((el) => getComputedStyle(el).textDecorationLine)).toBe("none")
-    // Inline surface: no underline at rest, underline on hover.
+    // Inline surface: underlined at rest AND on hover (the persistent text-link affordance).
     const inline = page.getByRole("link", { name: "documentation" }).first()
-    expect(await inline.evaluate((el) => getComputedStyle(el).textDecorationLine)).toBe("none")
+    expect(await inline.evaluate((el) => getComputedStyle(el).textDecorationLine)).toBe("underline")
     await inline.hover()
     expect(await inline.evaluate((el) => getComputedStyle(el).textDecorationLine)).toBe("underline")
+  })
+
+  test("inline focus-ring colour is dynamic — tracks the tint, not the static accent (the glass-ring model)", async ({
+    page,
+  }) => {
+    await page.goto(STORY)
+    // The inline surface feeds the shared focus ring `--lq-focus-ring-color` from
+    // its own tint (exactly as `.lq-button` feeds `--lq-button-ring`), so a tinted
+    // inline link rings in its tint rather than the fixed system accent.
+    const readRing = (name: string) =>
+      page
+        .getByRole("link", { name })
+        .first()
+        .evaluate((el) => getComputedStyle(el).getPropertyValue("--lq-focus-ring-color").trim())
+    const accentRing = await readRing("documentation") // untinted → resolves to the accent fallback
+    const pinkRing = await readRing("API reference") // tint="pink" → resolves to the pink tint
+    expect(accentRing).not.toBe("") // the inline surface sets the ring token (not inherited/empty)
+    expect(pinkRing).not.toBe(accentRing) // ring colour follows the tint axis
   })
 
   for (const vp of VIEWPORTS) {

@@ -111,8 +111,8 @@ variants add Button's motion.
 
 | State | Behaviour |
 |---|---|
-| `default` | Resting surface — accent text (inline), flat text (`plain`), or resting glass (capsule variants); pointer cursor. |
-| `hover` | Inline: underline appears (accent unchanged). Glass: subtle scale-up (`--lq-motion-hover-scale`) on the capsule variants. ≤120ms ease. |
+| `default` | Resting surface — accent, **underlined** text (inline), flat text (`plain`), or resting glass (capsule variants); pointer cursor. The inline underline is persistent (the classic text-link affordance); the glass variants never underline. |
+| `hover` | Inline: no visual change — the underline is already persistent (accent unchanged). Glass: subtle scale-up (`--lq-motion-hover-scale`) on the capsule variants. ≤120ms ease. |
 | `pressed` | Glass: Button's "clear fade" — fill + label ease toward transparent (`--lq-motion-press-clarity`). Inline: no capsule to fade; the browser's active state applies. Release fires navigation (href) or the action handler (no href). |
 | `focused` | `:focus-visible` ring — the inline surface's own `.lq-link` outline, or Button's glass-rendered ring on the capsule variants; keyboard-only, present on every surface. |
 | `disabled` | Action mode (`<button>`): the native `disabled` attribute (dropped from tab order, all interaction suppressed). Navigation mode (`<a>`): `aria-disabled="true"` (a native anchor has no `disabled`) — the inline surface dims (`--lq-opacity-disabled`) and drops pointer events, the glass anchor dims via Button; Link's click handler `preventDefault()`s and suppresses `onClick`/`onPress`. |
@@ -156,8 +156,9 @@ to `--lq-hit-target-touch` (44pt) via Button's touch clamp.
   alongside navigation and does **not** call `preventDefault()` on the
   consumer's behalf. Both fire, in order, when supplied.
 - **Motion:** CSS-driven; glass motion is inherited from the composed Button;
-  the inline surface's only motion is the hover underline + focus-ring
-  transition. `prefers-reduced-motion: reduce` collapses them to instant.
+  the inline surface's only motion is the focus-ring + colour transition (its
+  underline is persistent, not a hover reveal). `prefers-reduced-motion: reduce`
+  collapses them to instant.
 
 ## Accessibility
 
@@ -178,7 +179,10 @@ to `--lq-hit-target-touch` (44pt) via Button's touch clamp.
   so it folds into the computed accessible name (the WAI-ARIA APG convention).
 - **Focus:** keyboard-only `:focus-visible` ring on every surface — the inline
   `.lq-link` outline (`--lq-focus-ring-color` + `--lq-space-2` offset) or
-  Button's glass ring. Meets WCAG 2.2 SC 2.4.13.
+  Button's glass ring. Identical geometry on both surfaces (`--lq-space-2` solid,
+  `--lq-space-2` offset); the inline surface sources `--lq-focus-ring-color` from
+  its own `--lq-tint-current`, so the ring colour tracks the tint exactly as
+  Button's `--lq-button-ring` does. Meets WCAG 2.2 SC 2.4.13.
 - **Colour-only a11y (ADR-0019):** `prefers-contrast: more` remaps colour tokens
   to their `-ic` siblings only; the glass material is never demoted. Per ADR-0005
   the e2e axe `color-contrast` check is a warning for tint pairings that fall
@@ -190,9 +194,13 @@ The **inline** surface (`.lq-link`) is the only CSS Link owns:
 
 - **Colour:** `--lq-tint-current` (the shared `[data-tint]` map) with
   `--lq-color-accent` fallback — the inline link's text colour.
-- **Focus:** `--lq-focus-ring-color` (+ `--lq-color-accent` fallback),
-  `--lq-space-2` (outline width + offset), `--lq-radius`-adjacent `--lq-space-2`
-  (outline corner).
+- **Focus:** `--lq-focus-ring-color` — sourced on `.lq-link` from
+  `--lq-tint-current` (+ `--lq-color-accent` fallback) so the ring colour is
+  dynamic (tracks the tint), matching the glass Button ring; `--lq-space-2`
+  (outline width + offset), `--lq-radius`-adjacent `--lq-space-2` (outline corner).
+- **Underline:** `text-decoration: underline` — persistent on the inline surface
+  (dropped only on `[aria-disabled="true"]`); the glass surfaces reset it in
+  `.lq-button`.
 - **Disabled:** `--lq-opacity-disabled`.
 - **Motion:** `--lq-duration-fast`, `--lq-easing-standard` (the hover-colour
   transition).

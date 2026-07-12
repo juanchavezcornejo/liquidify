@@ -5895,15 +5895,20 @@
    <Text>. Accent colour follows the shared [data-tint] map (--lq-tint-current),
    falling back to the system accent. */
 .lq-link {
+  /* Feeds the shared library focus ring (see "LIBRARY FOCUS RING"): the inline
+     surface has no glass, so it sources the ring colour from its own tint — the
+     same `--lq-tint-current` that paints the text — mirroring how `.lq-button`
+     feeds `--lq-button-ring`. A tinted inline link therefore rings in its tint,
+     not the fixed accent, and reads identically to the glass Button ring. */
+  --lq-focus-ring-color: var(--lq-tint-current, var(--lq-color-accent));
   color: var(--lq-tint-current, var(--lq-color-accent));
-  text-decoration: none;
+  /* The persistent text-link affordance: the inline surface is the ONLY Link
+     surface that underlines (the glass variants reset the anchor underline in
+     `.lq-button`), and it carries the underline at rest, not just on hover. */
+  text-decoration: underline;
   cursor: pointer;
   border-radius: var(--lq-space-2);
   transition: color var(--lq-duration-fast) var(--lq-easing-standard);
-}
-
-.lq-link:hover {
-  text-decoration: underline;
 }
 
 .lq-link:focus-visible {
