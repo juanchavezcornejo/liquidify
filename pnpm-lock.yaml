@@ -93,6 +93,9 @@ importers:
       '@liquidify/motion':
         specifier: workspace:*
         version: link:../motion
+      '@liquidify/tokens':
+        specifier: workspace:*
+        version: link:../tokens
     devDependencies:
       '@testing-library/jest-dom':
         specifier: ^6.6.3

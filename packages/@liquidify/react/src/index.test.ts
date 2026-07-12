@@ -36,10 +36,13 @@ describe("@liquidify/react barrel", () => {
     expect(typeof api.Stepper).toBe("function")
     expect(typeof api.Text).toBe("function")
     expect(typeof api.TextField).toBe("function")
+    expect(typeof api.Theme).toBe("function")
     expect(typeof api.Toggle).toBe("function")
+    expect(typeof api.useThemeContext).toBe("function")
     expect(Array.isArray(api.LIQUID_COLORS)).toBe(true)
     expect(Array.isArray(api.LIQUID_TINTS)).toBe(true)
     expect(Array.isArray(api.SIZE_SCALE)).toBe(true)
+    expect(Array.isArray(api.THEME_SCHEMES)).toBe(true)
   })
 
   it("exposes exactly the documented value exports", () => {
@@ -71,9 +74,12 @@ describe("@liquidify/react barrel", () => {
       "Sheet",
       "Slider",
       "Stepper",
+      "THEME_SCHEMES",
       "Text",
       "TextField",
+      "Theme",
       "Toggle",
+      "useThemeContext",
     ])
   })
 })

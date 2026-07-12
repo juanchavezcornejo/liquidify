@@ -5,18 +5,14 @@
   "type": "module",
   "license": "SEE LICENSE IN LICENSE",
   "author": "Juan Chavez",
-  "engines": {
-    "node": ">=22"
+  "publishConfig": {
+    "access": "public"
   },
   "description": "React component library rendering Apple's Liquid Glass material with SwiftUI-grade fidelity",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
-    },
-    "./story-kit": {
-      "types": "./dist/story-kit/index.d.ts",
-      "import": "./dist/story-kit/index.js"
     },
     "./styles.css": "./dist/index.css"
   },

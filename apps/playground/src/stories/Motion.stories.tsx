@@ -20,9 +20,9 @@ import {
   useLiquidLens,
   type WarpController,
 } from "@liquidify/glass"
-import { StoryBlock } from "@liquidify/react/story-kit"
 import type { Meta, StoryObj } from "@storybook/react"
 import { type ReactElement, useEffect, useRef } from "react"
+import { StoryBlock } from "./story-block"
 
 const TRACK_W = 260
 const clamp = (v: number, lo: number, hi: number): number => Math.max(lo, Math.min(hi, v))

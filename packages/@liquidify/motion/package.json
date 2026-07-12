@@ -4,7 +4,9 @@
   "type": "module",
   "license": "SEE LICENSE IN LICENSE",
   "author": "Juan Chavez",
-  "engines": { "node": ">=22" },
+  "publishConfig": {
+    "access": "public"
+  },
   "description": "First-party motion engine for @liquidify glass \u2014 spring integrator + shared frame scheduler (ADR-0008). No third-party animation runtime.",
   "exports": {
     ".": {

@@ -29,6 +29,15 @@
  * @see §11 — Spec as source of truth (bible)
  */
 
+// Re-exported from `@liquidify/glass` so a single `pnpm add @liquidify/react`
+// is a complete, zero-config install — the README quick start wraps its
+// example in `<Theme>` without a second package install. `@liquidify/glass`
+// stays a direct dependency (declared in package.json) for consumers who
+// need the lower-level engine (e.g. `useGlass`, `Material`, `Backdrop`)
+// directly; this barrel only re-exports the top-level providers a typical
+// consumer reaches for first.
+export type { ThemeContextValue, ThemeProps, ThemeScheme } from "@liquidify/glass"
+export { THEME_SCHEMES, Theme, useThemeContext } from "@liquidify/glass"
 export type {
   ActionSheetAction,
   ActionSheetActionRole,

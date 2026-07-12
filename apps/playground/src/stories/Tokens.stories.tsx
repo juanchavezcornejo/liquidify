@@ -10,10 +10,10 @@
  * the `<Theme>` scope, so swatches reflect the active scheme.
  */
 
-import { StoryBlock } from "@liquidify/react/story-kit"
 import manifest from "@liquidify/tokens/tokens.json"
 import type { Meta, StoryObj } from "@storybook/react"
 import { type CSSProperties, type ReactElement, useEffect, useRef, useState } from "react"
+import { StoryBlock } from "./story-block"
 
 const TOKENS = manifest as Record<string, Record<string, unknown>>
 
