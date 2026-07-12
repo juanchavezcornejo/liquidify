@@ -5,13 +5,16 @@
  * package (LQ-726).
  *
  * A compound `Popup` / `Popup.Trigger` / `Popup.Content` that floats a glass
- * panel anchored to its trigger: ActionSheet (and future anchored surfaces)
- * build on it. The proven machinery is extracted from Picker's inline `menu`
- * presentation — portal to `<body>` (so no ancestor `overflow` clips it),
- * anchor-measure to the trigger, Escape + outside-pointerdown dismissal (focus
- * returns to the trigger on Escape), reflow on scroll/resize, a `color-scheme`
- * re-stamp across the portal, and ARIA `haspopup`/`expanded`/`controls` linkage
- * — plus an optional caret nub pointing at the anchor.
+ * panel anchored to its trigger: ActionSheet, ContextMenu, and Picker's menu
+ * (and future anchored surfaces) build on it. The machinery: portal to `<body>`
+ * (so no ancestor `overflow` clips it), production-grade positioning through
+ * the shared geometry layer (`src/shared/positioning.ts`, audit §6.3/§16.9 —
+ * collision flip, shift, viewport padding, available-size custom properties,
+ * and logical `start`/`end` placement resolved against the document direction
+ * for RTL), Escape + outside-pointerdown dismissal (focus returns to the
+ * trigger on Escape), reflow tracking on scroll/resize, a `color-scheme`
+ * re-stamp across the portal, and ARIA `haspopup`/`expanded`/`controls`
+ * linkage — plus an optional caret nub pointing at the anchor.
  *
  * **Named `Popup`, not `Popover`**, deliberately: a different `Popover`
  * component (with its own behaviour) ships later, so this reserves the name and
@@ -21,11 +24,21 @@
  *
  * @remarks
  * - **Controlled triad** (ADR-0015): `open` / `defaultOpen` / `onOpenChange` —
- *   a *presentation* triad (open/closed), not a value-bearing axis.
+ *   a *presentation* triad (open/closed), not a value-bearing axis. Owned by
+ *   the shared `useControllableState` machine (§6.1).
  * - **Glass on the panel only** (`Popup.Content`), via `GlassPrimitive`; the
  *   trigger and caret carry no glass (mirrors Toggle's moving-element rule).
  * - The panel is portalled out of the `<Theme>` DOM subtree, so the enclosing
  *   scheme is re-stamped on it for `light-dark()` token resolution.
+ * - Geometry contract (§6.3): `data-placement` carries the RESOLVED physical
+ *   side (after flip and logical resolution) and `data-align` the requested
+ *   cross-axis alignment; the panel is stamped with `--lq-popup-x` /
+ *   `--lq-popup-y` (viewport px of its top-left corner),
+ *   `--lq-popup-available-width` / `--lq-popup-available-height` (px of space
+ *   on the resolved side — the panel max-sizes itself against them so long
+ *   content scrolls instead of overflowing), and — with a caret —
+ *   `--lq-popup-caret-x` / `--lq-popup-caret-y` (panel-relative px of the
+ *   caret centre, so the nub keeps pointing at the trigger after a shift).
  *
  * @example
  * ```tsx
@@ -43,6 +56,7 @@ import {
   type AriaAttributes,
   type AriaRole,
   createContext,
+  type MouseEventHandler,
   type ReactElement,
   type ReactNode,
   type Ref,
@@ -56,20 +70,36 @@ import {
   useState,
 } from "react"
 import { createPortal } from "react-dom"
+import { useMergedRefs } from "./merge-refs"
+import {
+  type Alignment,
+  type LogicalSide,
+  observeAnchoredPosition,
+  type PhysicalSide,
+  resolveLogicalSide,
+} from "./positioning"
 import { Slot } from "./slot"
+import { useControllableState } from "./use-controllable-state"
 import "../styles.css"
 
-/** Which side of the trigger the panel sits on (and the caret points from). */
-export type PopupPlacement = "top" | "bottom" | "left" | "right"
+/**
+ * Which side of the trigger the panel sits on (and the caret points from).
+ * `"start"` / `"end"` are logical: they resolve against the document direction
+ * (LTR: start→left, end→right; RTL mirrored).
+ */
+export type PopupPlacement = LogicalSide
+
+/**
+ * Cross-axis alignment of the panel against the trigger. `"center"` (default)
+ * centres the panel on the trigger; `"start"` / `"end"` seat the panel's
+ * matching edge on the trigger's matching edge — for `top`/`bottom`
+ * placements these are logical (mirrored under `dir="rtl"`), for
+ * `left`/`right` placements start = top, end = bottom.
+ */
+export type PopupAlign = Alignment
 
 /** The `aria-haspopup` vocabulary a Popup trigger may advertise. */
 export type PopupHasPopup = NonNullable<AriaAttributes["aria-haspopup"]>
-
-/** A measured anchor point (trigger horizontal centre, top/bottom edge). */
-interface Anchor {
-  readonly x: number
-  readonly y: number
-}
 
 interface PopupContextValue {
   readonly isOpen: boolean
@@ -79,8 +109,8 @@ interface PopupContextValue {
   readonly triggerRef: RefObject<HTMLElement | null>
   readonly panelRef: RefObject<HTMLDivElement | null>
   readonly placement: PopupPlacement
+  readonly align: PopupAlign
   readonly hasPopup: PopupHasPopup
-  readonly anchor: Anchor | null
   readonly themeScheme: "light" | "dark" | "light dark" | undefined
 }
 
@@ -93,26 +123,6 @@ const usePopupContext = (part: string): PopupContextValue => {
   return ctx
 }
 
-/**
- * The trigger anchor point for a placement — the trigger edge the panel's
- * matching edge seats on. Vertical placements (`top`/`bottom`) anchor the
- * horizontal centre of the trigger's top/bottom edge; horizontal placements
- * (`left`/`right`) anchor the vertical centre of the trigger's left/right edge.
- * The CSS (`data-placement`) then translates the panel off that point.
- */
-const anchorFor = (r: DOMRect, placement: PopupPlacement): Anchor => {
-  switch (placement) {
-    case "top":
-      return { x: r.left + r.width / 2, y: r.top }
-    case "bottom":
-      return { x: r.left + r.width / 2, y: r.bottom }
-    case "left":
-      return { x: r.left, y: r.top + r.height / 2 }
-    case "right":
-      return { x: r.right, y: r.top + r.height / 2 }
-  }
-}
-
 /** Props for the {@link Popup} root. */
 export interface PopupProps {
   /** Controlled open state (switches Popup to controlled mode). */
@@ -123,6 +133,11 @@ export interface PopupProps {
   readonly onOpenChange?: (open: boolean) => void
   /** Which side of the trigger the panel sits on. Defaults to `"bottom"`. */
   readonly placement?: PopupPlacement
+  /**
+   * Cross-axis alignment of the panel against the trigger (see
+   * {@link PopupAlign}). Defaults to `"center"`.
+   */
+  readonly align?: PopupAlign
   /** The trigger's `aria-haspopup` value. Defaults to `"menu"`. */
   readonly hasPopup?: PopupHasPopup
   /** Exactly a `Popup.Trigger` and a `Popup.Content`. */
@@ -130,54 +145,40 @@ export interface PopupProps {
 }
 
 /**
- * The Popup root: owns the open-state triad, the trigger/panel refs, the
- * anchor measurement, and the dismiss/reflow machinery, exposing them to
- * {@link PopupTrigger} and {@link PopupContent} through context.
+ * The Popup root: owns the open-state triad, the trigger/panel refs, and the
+ * dismiss machinery, exposing them to {@link PopupTrigger} and
+ * {@link PopupContent} through context. Geometry lives in {@link PopupContent}
+ * (the panel positions itself through the shared geometry layer).
  */
 const PopupRoot = ({
   open,
   defaultOpen = false,
   onOpenChange,
   placement = "bottom",
+  align = "center",
   hasPopup = "menu",
   children,
 }: PopupProps): ReactElement => {
-  const isControlled = open !== undefined
-  const [internalOpen, setInternalOpen] = useState(defaultOpen)
-  const isOpen = isControlled ? open : internalOpen
+  const [isOpen, setOpen] = useControllableState<boolean>({
+    value: open,
+    defaultValue: defaultOpen,
+    onChange: onOpenChange,
+    componentName: "Popup",
+    propName: "open",
+  })
 
   const contentId = useId()
   const triggerRef = useRef<HTMLElement | null>(null)
   const panelRef = useRef<HTMLDivElement | null>(null)
-  const [anchor, setAnchor] = useState<Anchor | null>(null)
 
   const theme = useThemeContext()
   const themeScheme = theme === null ? undefined : theme.type === "system" ? "light dark" : theme.type
 
-  const setOpen = useCallback(
-    (next: boolean): void => {
-      if (!isControlled) setInternalOpen(next)
-      onOpenChange?.(next)
-    },
-    [isControlled, onOpenChange],
-  )
-
   const close = useCallback((): void => setOpen(false), [setOpen])
-  const toggle = useCallback((): void => setOpen(!isOpen), [setOpen, isOpen])
+  const toggle = useCallback((): void => setOpen((current) => !current), [setOpen])
 
-  // Measure the trigger so the portalled panel can position `fixed` against it.
-  const measure = useCallback((): void => {
-    const r = triggerRef.current?.getBoundingClientRect()
-    if (r !== undefined) setAnchor(anchorFor(r, placement))
-  }, [placement])
-
-  // Anchor the moment the panel opens (covers click-open and defaultOpen).
-  useLayoutEffect(() => {
-    if (isOpen) measure()
-  }, [isOpen, measure])
-
-  // While open: Escape (restore focus to trigger) + outside pointer-down close;
-  // scroll/resize reflow keeps the portalled panel tracking the trigger.
+  // While open: Escape (restore focus to trigger) + outside pointer-down close.
+  // Scroll/resize reflow is owned by the geometry layer (autoUpdate) in Content.
   useEffect(() => {
     if (!isOpen) return
     const onKeyDown = (e: KeyboardEvent): void => {
@@ -191,18 +192,13 @@ const PopupRoot = ({
       if (triggerRef.current?.contains(t) || panelRef.current?.contains(t)) return
       close()
     }
-    const onReflow = (): void => measure()
     document.addEventListener("keydown", onKeyDown)
     document.addEventListener("pointerdown", onPointerDown)
-    window.addEventListener("scroll", onReflow, true)
-    window.addEventListener("resize", onReflow)
     return () => {
       document.removeEventListener("keydown", onKeyDown)
       document.removeEventListener("pointerdown", onPointerDown)
-      window.removeEventListener("scroll", onReflow, true)
-      window.removeEventListener("resize", onReflow)
     }
-  }, [isOpen, close, measure])
+  }, [isOpen, close])
 
   const value: PopupContextValue = {
     isOpen,
@@ -212,8 +208,8 @@ const PopupRoot = ({
     triggerRef,
     panelRef,
     placement,
+    align,
     hasPopup,
-    anchor,
     themeScheme,
   }
 
@@ -230,6 +226,11 @@ export interface PopupTriggerProps {
   readonly disabled?: boolean
   /** Class merged onto the trigger element. */
   readonly className?: string
+  /**
+   * Consumer click handler, chained BEFORE the built-in open/close toggle
+   * (§6.3). Not called while `disabled`.
+   */
+  readonly onClick?: MouseEventHandler<HTMLElement>
 }
 
 /**
@@ -237,7 +238,7 @@ export interface PopupTriggerProps {
  * own element via Slot) wired with `aria-haspopup` / `aria-expanded` /
  * `aria-controls` and a click that toggles the panel.
  */
-const PopupTrigger = ({ children, asChild = false, disabled, className }: PopupTriggerProps): ReactElement => {
+const PopupTrigger = ({ children, asChild = false, disabled, className, onClick }: PopupTriggerProps): ReactElement => {
   const ctx = usePopupContext("Trigger")
   const triggerProps = {
     "aria-haspopup": ctx.hasPopup,
@@ -246,8 +247,10 @@ const PopupTrigger = ({ children, asChild = false, disabled, className }: PopupT
     "data-state": ctx.isOpen ? "open" : "closed",
     disabled,
     className: ["lq-popup-trigger", className].filter(Boolean).join(" "),
-    onClick: (): void => {
-      if (!disabled) ctx.toggle()
+    onClick: (e: React.MouseEvent<HTMLElement>): void => {
+      if (disabled) return
+      onClick?.(e)
+      ctx.toggle()
     },
   }
   if (asChild) {
@@ -268,6 +271,13 @@ const PopupTrigger = ({ children, asChild = false, disabled, className }: PopupT
 export interface PopupContentProps {
   /** The panel content. */
   readonly children: ReactNode
+  /**
+   * Consumer ref to the panel's semantic root — the portalled glass element
+   * (`.lq-popup-content`, the node carrying `role`/`id`). Attached while the
+   * panel is mounted (open, or exiting through the close animation); `null`
+   * while closed (P0.B6).
+   */
+  readonly ref?: Ref<HTMLDivElement>
   /** ARIA role of the panel (e.g. `"menu"`); the consumer owns the semantics. */
   readonly role?: AriaRole
   /** Render a caret nub on the anchor edge pointing at the trigger. */
@@ -286,12 +296,15 @@ export interface PopupContentProps {
 
 /**
  * The Popup panel — a `GlassPrimitive` portalled to `<body>`, positioned
- * `fixed` at the measured anchor (via `--lq-popup-anchor-*` custom props), with
- * its enclosing `<Theme>` scheme re-stamped so `light-dark()` resolves outside
- * the theme subtree. Returns `null` while closed.
+ * `fixed` at the geometry layer's resolved coordinates (stamped as
+ * `--lq-popup-x`/`--lq-popup-y` plus inline `left`/`top`), with its enclosing
+ * `<Theme>` scheme re-stamped so `light-dark()` resolves outside the theme
+ * subtree. `data-placement` carries the RESOLVED physical side. Returns `null`
+ * while closed.
  */
 const PopupContent = ({
   children,
+  ref: forwardedRef,
   role,
   caret = false,
   material,
@@ -300,7 +313,18 @@ const PopupContent = ({
   "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledby,
 }: PopupContentProps): ReactElement | null => {
-  const { isOpen, contentId, panelRef, placement, anchor, themeScheme } = usePopupContext("Content")
+  const { isOpen, contentId, triggerRef, panelRef, placement, align, themeScheme } = usePopupContext("Content")
+  const mergedPanelRef = useMergedRefs(panelRef as Ref<HTMLDivElement>, forwardedRef)
+  // The caret nub — handed to the geometry layer (arrow middleware) so the
+  // stamped caret centre keeps pointing at the trigger after alignment/shift.
+  const caretRef = useRef<HTMLSpanElement | null>(null)
+
+  // The requested side, with logical `start`/`end` resolved against the
+  // document direction. This is the panel's data-placement until the geometry
+  // layer reports the collision-resolved side.
+  const requestedSide = resolveLogicalSide(placement, triggerRef.current)
+  const [resolvedSide, setResolvedSide] = useState<PhysicalSide | null>(null)
+  const side = resolvedSide ?? requestedSide
 
   // Keep the panel mounted through the close animation so the bloom can shrink
   // back INTO its placement edge. When `isOpen` flips false we flag `exiting`,
@@ -313,14 +337,17 @@ const PopupContent = ({
   // state on prop change" pattern), NOT in a post-commit effect. A post-commit
   // effect would let the closing render commit `null` first (panel unmounts),
   // then remount it to play the exit — a painted flicker, and the remounted node
-  // loses its stamped `--lq-popup-anchor-*`, so it blooms out from the CSS
-  // default (screen centre) instead of its anchor. Setting state during render
-  // makes React re-render before commit, so the panel node stays mounted and
-  // anchored straight through the close.
+  // loses its stamped position, so it blooms out from the CSS default (screen
+  // centre) instead of its anchor. Setting state during render makes React
+  // re-render before commit, so the panel node stays mounted and anchored
+  // straight through the close.
   const [exiting, setExiting] = useState(false)
   const [prevOpen, setPrevOpen] = useState(isOpen)
   if (isOpen !== prevOpen) {
     setPrevOpen(isOpen)
+    // An open edge starts a fresh geometry pass: drop the previous open's
+    // resolved side so the new pass starts from the requested placement.
+    if (isOpen && resolvedSide !== null) setResolvedSide(null)
     const canAnimate =
       typeof window !== "undefined" &&
       typeof window.matchMedia === "function" &&
@@ -335,32 +362,64 @@ const PopupContent = ({
     if (e.target === panelRef.current && !isOpen) setExiting(false)
   }
 
-  // Stamp the runtime anchor coordinate + the enclosing color-scheme via the
-  // DOM API (not a JSX style prop) so the ADR-0003 carve-out holds. `isOpen` is
-  // a dependency because the panel node REMOUNTS on every reopen (return null
-  // while closed), so the new node must be re-stamped deterministically rather
-  // than relying on the anchor object's identity changing — mirrors Overlay.
+  // While open: anchor the panel to the trigger through the shared geometry
+  // layer. Every pass stamps the resolved coordinates + available size on the
+  // panel via the DOM API (the ADR-0003 carve-out: runtime viewport
+  // coordinates have no token form) and records the resolved side for
+  // data-placement. Inline `left`/`top` carry the same resolved coordinates;
+  // inline `transform: none` retires the CSS anchor-translate (the resolved
+  // coordinates are already the panel's final top-left). autoUpdate keeps the
+  // geometry current across scroll / resize / element resize.
+  useLayoutEffect(() => {
+    if (!isOpen) return
+    const anchor = triggerRef.current
+    const panel = panelRef.current
+    if (anchor === null || panel === null) return
+    return observeAnchoredPosition(anchor, panel, {
+      side: requestedSide,
+      align,
+      caret: caret ? caretRef.current : null,
+      onPosition: ({ x, y, side: nextSide, availableWidth, availableHeight, caretX, caretY }) => {
+        panel.style.setProperty("--lq-popup-x", `${x}px`)
+        panel.style.setProperty("--lq-popup-y", `${y}px`)
+        panel.style.setProperty("--lq-popup-available-width", `${availableWidth}px`)
+        panel.style.setProperty("--lq-popup-available-height", `${availableHeight}px`)
+        // Caret centre on the cross axis (only one axis applies per side); the
+        // CSS falls back to the panel's 50% centre when the vars are absent.
+        if (caretX !== null) panel.style.setProperty("--lq-popup-caret-x", `${caretX}px`)
+        else panel.style.removeProperty("--lq-popup-caret-x")
+        if (caretY !== null) panel.style.setProperty("--lq-popup-caret-y", `${caretY}px`)
+        else panel.style.removeProperty("--lq-popup-caret-y")
+        panel.style.setProperty("left", `${x}px`)
+        panel.style.setProperty("top", `${y}px`)
+        panel.style.setProperty("transform", "none")
+        setResolvedSide(nextSide)
+      },
+    })
+  }, [isOpen, requestedSide, align, caret, triggerRef, panelRef])
+
+  // Stamp the enclosing color-scheme via the DOM API (not a JSX style prop) so
+  // the ADR-0003 carve-out holds. `isOpen` is a dependency because the panel
+  // node REMOUNTS on every reopen (return null while closed), so the new node
+  // must be re-stamped deterministically — mirrors Overlay.
   // biome-ignore lint/correctness/useExhaustiveDependencies: isOpen re-runs the stamp when the portal panel remounts on reopen.
   useLayoutEffect(() => {
     const el = panelRef.current
     if (el === null) return
-    if (anchor !== null) {
-      el.style.setProperty("--lq-popup-anchor-x", `${anchor.x}px`)
-      el.style.setProperty("--lq-popup-anchor-y", `${anchor.y}px`)
-    }
     if (themeScheme !== undefined) el.style.setProperty("color-scheme", themeScheme)
     else el.style.removeProperty("color-scheme")
-  }, [panelRef, anchor, themeScheme, isOpen])
+  }, [panelRef, themeScheme, isOpen])
 
   if (!isOpen && !exiting) return null
 
   const panel = (
     <GlassPrimitive
-      ref={panelRef}
+      ref={mergedPanelRef}
       id={contentId}
       role={role}
       data-state={isOpen ? "open" : "closed"}
-      data-placement={placement}
+      data-placement={side}
+      data-align={align}
       material={material}
       perf={perf}
       aria-label={ariaLabel}
@@ -368,7 +427,7 @@ const PopupContent = ({
       className={["lq-popup-content", className].filter(Boolean).join(" ")}
       onAnimationEnd={onAnimationEnd}
     >
-      {caret ? <span className="lq-popup-caret" aria-hidden="true" /> : null}
+      {caret ? <span ref={caretRef} className="lq-popup-caret" aria-hidden="true" /> : null}
       <div className="lq-popup-content-inner">{children}</div>
     </GlassPrimitive>
   )

@@ -3237,98 +3237,10 @@
   );
 }
 
-/* ---- bloom popup listbox ---- */
+/* ---- menu option rows ---- */
 
-/* Copy-pasted behaviour of the flagship "Dropdown" example (Controls/Dropdown,
-   `lab/FlagshipMotion`): the liquid lens drives `--lq-lens-progress` 0→1 (open)
-   / 1→0 (close) on this panel and the menu BLOOMS FROM THE TRIGGER CENTRE.
-   The panel is PORTALLED to <body> (Popover behaviour) and positioned `fixed`
-   at the trigger's top-left corner (`--lq-picker-anchor-x/y`, set inline from
-   the trigger rect) so no ancestor `overflow:hidden` (e.g. a story SectionCard)
-   can clip it. The panel's own top-left seats on that point (origin top-left,
-   no translate) so it opens flush over the trigger; it scales 0.04→1 from there
-   — frosted while small, sharpening as the lens settles. Stays mounted so BOTH
-   the open and the close animate; the panel's own `data-state` gates
-   visibility/hit-testing (with a close delay so the bloom-out can play). */
-.lq-picker-listbox {
-  position: fixed;
-  left: var(--lq-picker-anchor-x, 50%);
-  top: var(--lq-picker-anchor-y, 50%);
-  z-index: 1000;
-  min-width: calc(var(--lq-space-48) * 3);
-  /* Seat the matching panel corner on the anchor point and grow out of it. The
-     anchored corner is chosen by `data-placement`: transform-origin pins it and
-     `--lq-picker-bloom-shift` translates the box so that corner lands on the
-     anchor (left/top is always the anchor; right/bottom corners pull back a full
-     width/height). Default top-left → no shift, grows down-right. */
-  --lq-picker-bloom-shift: 0, 0;
-  /* Extra radius added while the panel is small so it reads as a round droplet,
-     decaying to the tight panel radius as it blooms open. space-64 + space-8 =
-     72px equiv (ADR-0003: composed from pipeline tokens, no raw length). */
-  --lq-picker-bloom-radius: calc(var(--lq-space-64) + var(--lq-space-8));
-  transform-origin: 0 0;
-  transform: translate(var(--lq-picker-bloom-shift)) scale(calc(0.04 + 0.96 * var(--lq-lens-progress, 0)));
-  opacity: calc(var(--lq-lens-progress, 0) * 2.5);
-  /* Droplet-round while small, settling to the tight panel radius as it grows.
-     Settle close to the option radius so the corners don't leave an empty
-     curved gap above/below the rows; `overflow:hidden` clips the option hover
-     fills to this rounded box so they stay flush to the edges. */
-  border-radius: calc(var(--lq-radius-14) + (1 - var(--lq-lens-progress, 0)) * var(--lq-picker-bloom-radius));
-  overflow: hidden;
-  /* Closed by default: hide + ignore pointers AFTER the bloom-out finishes. */
-  visibility: hidden;
-  pointer-events: none;
-  transition-property: visibility;
-  transition-duration: 0s;
-  transition-delay: var(--lq-duration-smooth);
-}
-
-/* Corner anchoring (`placement`). The matching panel corner seats on the
-   trigger's same corner; the panel blooms away from it. */
-.lq-picker-listbox[data-placement="top-right"] {
-  transform-origin: 100% 0;
-  --lq-picker-bloom-shift: -100%, 0;
-}
-.lq-picker-listbox[data-placement="bottom-right"] {
-  transform-origin: 100% 100%;
-  --lq-picker-bloom-shift: -100%, -100%;
-}
-.lq-picker-listbox[data-placement="bottom-left"] {
-  transform-origin: 0 100%;
-  --lq-picker-bloom-shift: 0, -100%;
-}
-
-.lq-picker-listbox[data-state="open"] {
-  visibility: visible;
-  pointer-events: auto;
-  transition-delay: 0s;
-}
-
-/* Inner content row — carries the progress-driven blur so the options sharpen
-   as the lens settles (the panel surface itself must stay un-blurred). Matches
-   the Dropdown example: a bare flex column; the options carry their own inset. */
-.lq-picker-listbox-inner {
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-  filter: blur(calc((1 - var(--lq-lens-progress, 0)) * var(--lq-space-8)));
-}
-
-/* Reduced motion (ADR-0005): no bloom — the open panel shows settled instantly
-   (drop the scale/blur/round-in; top-left stays seated on the anchor). */
-@media (prefers-reduced-motion: reduce) {
-  .lq-picker-listbox[data-state="open"] {
-    /* No bloom scale, but keep the placement translate so the anchored corner
-       still seats on the trigger. */
-    transform: translate(var(--lq-picker-bloom-shift));
-    opacity: 1;
-    border-radius: var(--lq-radius-14);
-  }
-  .lq-picker-listbox[data-state="open"] .lq-picker-listbox-inner {
-    filter: none;
-  }
-}
-
+/* The menu's floating panel itself is the shared Popup (`.lq-popup-content`,
+   spec acceptance criterion 7) — Picker owns only its option rows below. */
 .lq-picker-option {
   display: flex;
   align-items: center;
@@ -4674,9 +4586,11 @@
 /*   .lq-popup-trigger  — the trigger; resets default button chrome (the     */
 /*                        consumer supplies its own).                        */
 /*   .lq-popup-content  — the portalled glass panel, positioned `fixed` at   */
-/*                        the measured anchor (--lq-popup-anchor-*), blooming */
-/*                        from the anchor edge per data-placement.           */
-/*   .lq-popup-caret    — the nub pointing at the trigger (anchor edge).     */
+/*                        the geometry layer's resolved coordinates (inline  */
+/*                        left/top + --lq-popup-x/y), blooming from the      */
+/*                        anchor edge per data-placement (+ data-align).     */
+/*   .lq-popup-caret    — the nub pointing at the trigger (anchor edge),     */
+/*                        seated at --lq-popup-caret-x/y after a shift.      */
 /* Named lq-popup-, NOT lq-popover- (that namespace is reserved for the      */
 /* distinct future Popover). Geometry + colour via --lq-* tokens (ADR-0003). */
 /* ======================================================================== */
@@ -4690,11 +4604,22 @@
 
 .lq-popup-content {
   position: fixed;
-  left: var(--lq-popup-anchor-x, 50%);
-  top: var(--lq-popup-anchor-y, 50%);
+  /* Screen-centre pre-position for the first paint only — the geometry layer
+     overrides it with the resolved inline left/top on the same frame. */
+  left: 50%;
+  top: 50%;
   z-index: var(--lq-z-overlay);
   border-radius: var(--lq-radius-14);
   padding: var(--lq-space-8);
+  /* Clamp the panel to the space the geometry layer measured on its resolved
+     side (§6.3): long content max-sizes itself and the inner column scrolls
+     instead of overflowing the viewport. Border-box so the clamp includes the
+     panel padding (the stamped values are whole-panel space). */
+  box-sizing: border-box;
+  max-inline-size: var(--lq-popup-available-width, none);
+  max-block-size: var(--lq-popup-available-height, none);
+  display: flex;
+  flex-direction: column;
   /* Float the panel above the scrim by swapping ONLY the elevation arm of the
      engine's box-shadow composite (specular, rim, elevation) for the larger
      presentational cast — the same knob Button uses. A wholesale
@@ -4761,18 +4686,49 @@
   --lq-popup-bloom-scale: 0.9 1;
 }
 
+/* Cross-axis alignment (`align="start"|"end"`, Picker's corner placement):
+   the panel edge-aligns with the trigger instead of centring on it, so the
+   pre-position translate drops/extends its cross-axis -50% and the bloom
+   origin moves to the anchored corner (the panel grows AWAY from it). */
+.lq-popup-content[data-placement="bottom"][data-align="start"] {
+  transform: translate(0, var(--lq-space-8));
+  transform-origin: left calc(-1 * var(--lq-space-8));
+}
+
+.lq-popup-content[data-placement="bottom"][data-align="end"] {
+  transform: translate(-100%, var(--lq-space-8));
+  transform-origin: right calc(-1 * var(--lq-space-8));
+}
+
+.lq-popup-content[data-placement="top"][data-align="start"] {
+  transform: translate(0, calc(-100% - var(--lq-space-8)));
+  transform-origin: left calc(100% + var(--lq-space-8));
+}
+
+.lq-popup-content[data-placement="top"][data-align="end"] {
+  transform: translate(-100%, calc(-100% - var(--lq-space-8)));
+  transform-origin: right calc(100% + var(--lq-space-8));
+}
+
 .lq-popup-content-inner {
   display: flex;
   flex-direction: column;
   gap: var(--lq-space-2);
+  /* The scroll container when the panel is clamped by the stamped available
+     size (min-block-size 0 lets this flex child shrink below its content). */
+  min-block-size: 0;
+  overflow-y: auto;
 }
 
 .lq-popup-caret {
   /* A rotated square seated on the anchor edge, inheriting the panel's base
      glass fill (--lq-glass-fill-0 cascades from the .lq-glass parent) so it
-     reads continuous with the panel. */
+     reads continuous with the panel. The geometry layer stamps the caret's
+     CENTRE (--lq-popup-caret-x/y, panel-relative px) so the nub keeps
+     pointing at the trigger after an alignment/shift adjustment; the panel's
+     own 50% centre is the pre-position fallback. */
   position: absolute;
-  left: 50%;
+  left: var(--lq-popup-caret-x, 50%);
   width: var(--lq-space-16);
   height: var(--lq-space-16);
   background-color: var(--lq-glass-fill-0);
@@ -4790,10 +4746,11 @@
   bottom: calc(var(--lq-space-8) * -1);
 }
 
-/* Horizontal placements: caret rides the panel's near vertical edge, centred. */
+/* Horizontal placements: caret rides the panel's near vertical edge, at the
+   stamped caret centre (falling back to the panel's vertical centre). */
 .lq-popup-content[data-placement="right"] .lq-popup-caret,
 .lq-popup-content[data-placement="left"] .lq-popup-caret {
-  top: 50%;
+  top: var(--lq-popup-caret-y, 50%);
   left: auto;
 }
 
@@ -5131,8 +5088,8 @@
 }
 
 .lq-context-menu-items {
-  /* Rows stack flush (gap 0) so the hover fills abut, exactly like
-     .lq-picker-listbox-inner. */
+  /* Rows stack flush (gap 0) so the hover fills abut, exactly like the
+     Picker menu's MenuRow stack. */
   display: flex;
   flex-direction: column;
   gap: 0;

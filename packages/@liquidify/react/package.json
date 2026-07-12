@@ -36,6 +36,7 @@
     "react-dom": "^19.0.0"
   },
   "dependencies": {
+    "@floating-ui/dom": "^1.8.0",
     "@liquidify/glass": "workspace:*",
     "@liquidify/tokens": "workspace:*"
   },

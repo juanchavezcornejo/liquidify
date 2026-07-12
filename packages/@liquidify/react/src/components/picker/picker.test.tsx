@@ -936,6 +936,32 @@ describe("Picker menu — open lifecycle", () => {
 })
 
 // ---------------------------------------------------------------------------
+// menu — corner placement (P0.B6: BOTH halves of the public corner survive
+// the mapping onto Popup: the vertical half becomes the open side, the
+// horizontal half the cross-axis alignment).
+// ---------------------------------------------------------------------------
+describe("Picker menu — corner placement → Popup geometry", () => {
+  it.each([
+    ["top-left", "bottom", "start"],
+    ["top-right", "bottom", "end"],
+    ["bottom-left", "top", "start"],
+    ["bottom-right", "top", "end"],
+  ] as const)("%s opens the panel with data-placement=%s and data-align=%s", (placement, side, align) => {
+    render(<Picker aria-label={LABEL} items={ITEMS} defaultValue="red" defaultOpen placement={placement} />)
+    const panel = document.body.querySelector(".lq-popup-content")
+    expect(panel).toHaveAttribute("data-placement", side)
+    expect(panel).toHaveAttribute("data-align", align)
+  })
+
+  it("defaults to the top-left corner (panel below the trigger, start-aligned)", () => {
+    render(<Picker aria-label={LABEL} items={ITEMS} defaultValue="red" defaultOpen />)
+    const panel = document.body.querySelector(".lq-popup-content")
+    expect(panel).toHaveAttribute("data-placement", "bottom")
+    expect(panel).toHaveAttribute("data-align", "start")
+  })
+})
+
+// ---------------------------------------------------------------------------
 // Labels via the Text primitive (ADR-0028) — trigger + all three styles
 // ---------------------------------------------------------------------------
 describe("Picker — labels via Text", () => {
@@ -989,5 +1015,44 @@ describe("Picker — labels via Text", () => {
     const node = screen.getByText("A node")
     expect(node.tagName).toBe("STRONG")
     expect(node.closest(".lq-text")).toBeNull()
+  })
+})
+
+// ---------------------------------------------------------------------------
+// menu — public controlled open triad (open/onOpenChange, audit §6.3)
+// ---------------------------------------------------------------------------
+describe("Picker menu — controlled open (open/onOpenChange)", () => {
+  it("controlled open drives the panel; a trigger click only notifies", () => {
+    const onOpenChange = vi.fn()
+    render(<Picker aria-label={LABEL} items={ITEMS} open={false} onOpenChange={onOpenChange} />)
+    fireEvent.click(screen.getByRole("button", { name: LABEL }))
+    expect(onOpenChange).toHaveBeenCalledWith(true)
+    // open is still false → stays closed (the parent owns it).
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument()
+    expect(screen.getByRole("button", { name: LABEL })).toHaveAttribute("aria-expanded", "false")
+  })
+
+  it("the parent opens and closes the panel through the open prop", () => {
+    const { rerender } = render(<Picker aria-label={LABEL} items={ITEMS} open />)
+    expect(screen.getByRole("listbox", { name: LABEL })).toBeInTheDocument()
+    rerender(<Picker aria-label={LABEL} items={ITEMS} open={false} />)
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument()
+  })
+
+  it("uncontrolled fires onOpenChange on open and on select-close", () => {
+    const onOpenChange = vi.fn()
+    render(<Picker aria-label={LABEL} items={ITEMS} onOpenChange={onOpenChange} />)
+    fireEvent.click(screen.getByRole("button", { name: LABEL }))
+    expect(onOpenChange).toHaveBeenLastCalledWith(true)
+    fireEvent.click(within(screen.getByRole("listbox")).getByRole("option", { name: /green/i }))
+    expect(onOpenChange).toHaveBeenLastCalledWith(false)
+  })
+
+  it("Escape notifies onOpenChange(false)", () => {
+    const onOpenChange = vi.fn()
+    render(<Picker aria-label={LABEL} items={ITEMS} defaultOpen onOpenChange={onOpenChange} />)
+    fireEvent.keyDown(document, { key: "Escape" })
+    expect(onOpenChange).toHaveBeenLastCalledWith(false)
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument()
   })
 })

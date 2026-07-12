@@ -89,6 +89,7 @@ selection indicators.
 | `Text(opts[i]).tag(i)` | `items: PickerItem[]` where `PickerItem = { value: string; label: ReactNode; disabled?: boolean; icon?: ReactNode }` | `.tag` → `value`; `Text`/`Label` → `label`; `Label(systemImage:)` → `icon`. A string/number `label` renders through the `Text` primitive (`variant="body"`, `color="inherit"` so each option/trigger keeps its own colour authority — accent trigger, primary/secondary option, the wheel selected-colour transition); an element label passes through unwrapped (ADR-0028). |
 | `.font(_:)` / `.foregroundStyle(_:)` on labels | `labelProps` (`Pick<TextProps, …>`) | Per-instance typography override forwarded to the internal `Text` of the trigger value **and** every option label (token-backed axes only; ADR-0028). Spread last, so an explicit value wins. Applies only to string/number labels. |
 | `.pickerStyle(.menu)` / `.wheel` / `.segmented` | `variant?: PickerVariant` (`"menu" \| "wheel" \| "segmented"`) | The whole variant axis. Default `"menu"`. |
+| menu presentation state (no SwiftUI counterpart — UIKit/AppKit own the menu presentation) | `open?: boolean` + `defaultOpen?: boolean` (default `false`) + `onOpenChange?(open: boolean)` | The `menu` panel's presentation triad (ADR-0015): `open` switches to controlled mode, `defaultOpen` seeds the uncontrolled state, `onOpenChange` fires on every open/close path (trigger click, selection, `Escape`, outside pointer-down). Delegated to the shared `Popup` primitive. Ignored by `segmented`/`wheel`. |
 | `.disabled(true)` | `disabled?: boolean` | Whole-control disable: `data-disabled` + `aria-disabled` + `pointer-events: none` + removed from tab order. Per-item via `PickerItem.disabled`. |
 | `.controlSize(_:)` | — (deferred; see Sizes) | No size axis in v1. |
 | `.tint(_:)` | — (deferred; see Out of scope) | No tint axis in v1; accent is always `--lq-color-accent`. |
@@ -324,7 +325,7 @@ Slider / Segmented.
    `material`/`perf`/`size`; glass is on `<Popover.Content>` and on the
    `GlassPrimitive` indicators only; `<Popover.Content>` extends
    `PresentationalProps`).
-7. The shared `<Popover>` primitive (`src/overlay/overlay.tsx`) is reused for
+7. The shared `Popup` primitive (`src/shared/popup.tsx`) is reused for
    the `menu` style — no per-component overlay is invented.
 
 ## Out of scope

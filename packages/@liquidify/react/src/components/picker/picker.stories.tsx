@@ -164,7 +164,7 @@ export const Default: Story = {
 
       <StoryBlock
         title="Layout"
-        details="Four placement corners — the menu bloom seats its matching corner on the trigger and grows away from it."
+        details="Four placement corners — the menu anchors to its matching trigger corner (top-* opens below, bottom-* above, aligned to the left/right trigger edge) and blooms away from it."
       >
         <Block pad="calc(var(--lq-space-56) * 2)">
           <Grid cols={2} gap="calc(var(--lq-space-56) * 3)">
