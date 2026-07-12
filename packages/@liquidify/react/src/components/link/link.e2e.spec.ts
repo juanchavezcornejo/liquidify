@@ -39,9 +39,10 @@ test.describe("Link", () => {
     const glass = page.getByRole("link", { name: "Visit" }).first()
     expect(await glass.evaluate((el) => el.tagName)).toBe("A")
     expect(await glass.evaluate((el) => el.classList.contains("lq-button"))).toBe(true)
-    // Link never renders a native <button> element — every Link surface (inline
-    // `.lq-link` + glass `.lq-button`) is an anchor. (Storybook chrome may add
-    // its own buttons, so scope the check to Link's own elements.)
+    // Every Link in the Default story navigates (each has an href), so every
+    // Link surface (inline `.lq-link` + glass `.lq-button`) is an <a>. (A glass
+    // Link with no href would be a native <button> — that action shape is
+    // covered by the unit tier; the story only exercises navigations.)
     const linkTags = await page.locator(".lq-link, .lq-button").evaluateAll((els) => els.map((el) => el.tagName))
     expect(linkTags.length).toBeGreaterThan(0)
     expect(linkTags.every((tag) => tag === "A")).toBe(true)

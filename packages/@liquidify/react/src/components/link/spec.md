@@ -1,9 +1,10 @@
 # Link
 
 A navigation/action surface of @liquidify/react, and the shared base
-`ShareLink` composes. **Always renders a native `<a>`**; its `variant` selects
-the surface — a Text-like inline link (default) or the composed Button's Liquid
-Glass capsule — with SwiftUI-grade fidelity across iOS 26, iPadOS 26, macOS 26.
+`ShareLink` composes. Its `variant` selects the surface — a Text-like inline
+link (default) or the composed Button's Liquid Glass capsule — and its root
+element follows semantics: an `<a>` when it navigates, a native `<button>` when
+it acts. SwiftUI-grade fidelity across iOS 26, iPadOS 26, macOS 26.
 
 ## Purpose
 
@@ -13,8 +14,9 @@ action, so it inherits the full `buttonStyle` surface; Link's React port mirrors
 that inheritance structurally by **composing** {@link Button} for its glass
 variants rather than re-implementing the glass rendering.
 
-Link **always renders a native `<a>`**. Its `variant` selects the *surface*,
-exactly as SwiftUI's `buttonStyle` does — not the DOM element:
+Link's `variant` selects the *surface* (exactly as SwiftUI's `buttonStyle`
+does); its *root element* follows semantics — an `<a>` when it navigates, a
+native `<button>` when it acts:
 
 - `"inline"` (**default**) — the plain SwiftUI `Link` in a text context: an
   accent-coloured `<a>` with no glass, no capsule, and no size, that inherits
@@ -22,8 +24,10 @@ exactly as SwiftUI's `buttonStyle` does — not the DOM element:
   run.
 - the glass variants (`bordered`, `borderedProminent`, `glass`, … — the full
   {@link ButtonVariant} set) — the composed Button's four-layer Liquid Glass
-  surface merged onto the anchor via `asChild`, carrying `size`, the
-  `leadingIcon` / `trailingIcon` slots, and press motion.
+  surface, carrying `size`, the `leadingIcon` / `trailingIcon` slots, and press
+  motion. **With an `href`** it navigates (surface merged onto an `<a>` via
+  `asChild`); **without an `href`** it is an action (a native `<button>` — the
+  shape ShareLink composes for its share).
 
 Authentic reference: `~/Projects/demo-app` `LinkDemo.swift` on the iOS-26
 simulator (read-only, ADR-0027). The Apple API surface is folded in from
@@ -32,22 +36,27 @@ design-intent authority, ADR-0005).
 
 ## Anatomy
 
-DOM root is **always a single native `<a>`**. What fills and wraps it depends on
-`variant`:
+DOM root follows semantics — an `<a>` when Link navigates (inline, or a glass
+variant with an `href`), a native `<button>` when it acts (a glass variant with
+no `href`). What fills and wraps it depends on `variant`:
 
 - **Inline surface** (`variant="inline"`, the default): a bare `<a class="lq-link">`
   whose only content is `children` (+ the optional external-link suffix). It sets
   no font of its own — the accent colour is the sole visual, so the link inherits
   the ambient text size/weight and flows inline. No `PressableSurface`, no glass
   layer, no content row.
-- **Glass surface** (any other variant): Link renders `<Button asChild variant={…}
-  size={…} tint={…}>` around the `<a>` (D4 Slot composition, per Button's own
-  spec: *"with `asChild` it merges its glass surface onto the single element
-  child… e.g. an `<a>`"*) — so the anchor IS the merged root, carrying Button's
-  glass class, `data-*` attributes, and handlers directly. Because that Slot seam
-  does not render Button's content row, Link assembles its own `PressableContent`
-  (`lq-button-content` host class) inside the anchor to carry the `leadingIcon` /
-  `trailingIcon` slots + gap.
+- **Glass navigation surface** (any other variant, **with** an `href`): Link
+  renders `<Button asChild variant={…} size={…} tint={…}>` around the `<a href>`
+  (D4 Slot composition, per Button's own spec: *"with `asChild` it merges its
+  glass surface onto the single element child… e.g. an `<a>`"*) — so the anchor
+  IS the merged root, carrying Button's glass class, `data-*` attributes, and
+  handlers directly. Because that Slot seam does not render Button's content row,
+  Link assembles its own `PressableContent` (`lq-button-content` host class)
+  inside the anchor to carry the `leadingIcon` / `trailingIcon` slots + gap.
+- **Glass action surface** (any other variant, **no** `href`): a share/command
+  with no destination is an ACTION, so Link renders a plain (non-`asChild`)
+  `<Button>` — a native `<button>` — which supplies the glass surface, content
+  row, icon slots, icon-only stamping, and native `disabled` directly.
 
 Link never calls `useGlass` directly (that call lives inside the composed
 Button). The only tokens Link owns are the inline `.lq-link` surface.
@@ -81,7 +90,7 @@ forwarded to the composed Button.
 
 | SwiftUI init / modifier | React prop | Notes |
 |---|---|---|
-| `destination: URL` | `href` | The URL to open — the anchor's native `href`. Optional: an action-only glass trigger (e.g. ShareLink) may omit it and drive the anchor via `onClick` / `onPress` (rendered as `<a role="button">`). |
+| `destination: URL` | `href` | The URL to open — the anchor's native `href`. Optional: an action-only glass trigger (e.g. ShareLink) may omit it and drive the control via `onClick` / `onPress` — Link then renders a native `<button>` instead of an `<a>`. |
 | `Link(_ title:, destination:)` / `Link(_ titleKey:, destination:)` | `children` (string) | Title-as-text form (demo: `plain`, `bordered`, `Visit`). |
 | `Link(destination:) { Label(...) }` | `children` (node) + `leadingIcon` / `trailingIcon` | Slot form — the label node, plus explicit glyph slots (glass variants only). |
 | `.buttonStyle(_:)` | `variant` | `"inline" \| ButtonVariant`. `"inline"` (default) = text link; the rest = glass surface. |
@@ -106,7 +115,7 @@ variants add Button's motion.
 | `hover` | Inline: underline appears (accent unchanged). Glass: subtle scale-up (`--lq-motion-hover-scale`) on the capsule variants. ≤120ms ease. |
 | `pressed` | Glass: Button's "clear fade" — fill + label ease toward transparent (`--lq-motion-press-clarity`). Inline: no capsule to fade; the browser's active state applies. Release fires navigation (href) or the action handler (no href). |
 | `focused` | `:focus-visible` ring — the inline surface's own `.lq-link` outline, or Button's glass-rendered ring on the capsule variants; keyboard-only, present on every surface. |
-| `disabled` | `aria-disabled="true"` on the `<a>`; the inline surface dims (`--lq-opacity-disabled`) and drops pointer events, the glass surface dims via Button. Link's click handler calls `preventDefault()` and suppresses `onClick`/`onPress` (a native anchor has no `disabled` attribute). |
+| `disabled` | Action mode (`<button>`): the native `disabled` attribute (dropped from tab order, all interaction suppressed). Navigation mode (`<a>`): `aria-disabled="true"` (a native anchor has no `disabled`) — the inline surface dims (`--lq-opacity-disabled`) and drops pointer events, the glass anchor dims via Button; Link's click handler `preventDefault()`s and suppresses `onClick`/`onPress`. |
 
 ## Sizes
 
@@ -134,12 +143,13 @@ to `--lq-hit-target-touch` (44pt) via Button's touch clamp.
 - **Pointer:** with an `href`, click/tap navigates via the native anchor's
   default action (`href`, optionally with `target`). Without an `href` (a glass
   action trigger), click/tap fires `onClick` then `onPress`.
-- **Keyboard:** a real `<a href>` is native — `Tab` focuses, `Enter` activates;
-  anchors do not respond to `Space`. A glass action trigger (no `href`) is an
-  `<a role="button" tabindex="0">`: `Tab` focuses, and Link's own key handler
-  activates it on **`Enter` and `Space`** (the button pattern).
-- **Disabled:** `aria-disabled="true"`; Link's click handler `preventDefault()`s
-  and suppresses `onClick`/`onPress`.
+- **Keyboard:** a navigating `<a href>` is native — `Tab` focuses, `Enter`
+  activates; anchors do not respond to `Space`. An action trigger (no `href`) is
+  a native `<button>` — `Tab` focuses, `Enter` **and** `Space` activate — all
+  native, no custom key handler.
+- **Disabled:** action mode uses the native `<button disabled>`; navigation mode
+  sets `aria-disabled="true"` and Link's click handler `preventDefault()`s and
+  suppresses `onClick`/`onPress`.
 - **`target` / `rel`:** `target="_blank"` opens a new browsing context; Link
   auto-derives `rel="noopener noreferrer"` — `rel` is never a settable prop.
 - **`onClick` / `onPress` passthrough:** optional; in navigation mode fires
@@ -152,14 +162,16 @@ to `--lq-hit-target-touch` (44pt) via Button's touch clamp.
 ## Accessibility
 
 - **Role:** `link` whenever an `href` is present (inline or glass) — the native
-  `<a href>`. A glass action trigger with **no** `href` carries `role="button"` +
-  `tabindex="0"` (an anchor acting as a button; semantic HTML first, ADR-0017).
+  `<a href>`. A glass action trigger with **no** `href` is a native `<button>`
+  (implicit role `button`) — semantic HTML first, no `role`/`tabindex` patching
+  (ADR-0017).
 - **Accessible name:** the string-title form names itself from `children`. For
   the glass icon+text slot form, the visible text supplies the name; a
   decorative glyph is `aria-hidden`. An **icon-only** glass trigger (no text
   `children`) requires an explicit `aria-label` (WCAG 2.1 SC 1.1.1).
-- **Disabled:** `aria-disabled="true"` on the `<a>` (a native anchor has no
-  `disabled` attribute), with navigation + handlers prevented in code.
+- **Disabled:** action mode uses the native `<button disabled>`; navigation mode
+  uses `aria-disabled="true"` on the `<a>` (a native anchor has no `disabled`
+  attribute), with navigation + handlers prevented in code.
 - **External-link semantics:** when `target="_blank"`, Link (a) emits
   `rel="noopener noreferrer"` and (b) appends a visually-hidden suffix
   (`.lq-link-visually-hidden`) reading `" (opens in new tab)"` inside the anchor
@@ -220,18 +232,18 @@ documentation carries no platform-conditional behaviour beyond what `Button`'s
 2. `pnpm --filter @liquidify/react test` is green; line coverage 100%, branch
    coverage ≥85% (ADR-0002 floor).
 3. `pnpm --filter @liquidify/react e2e` is green at `refs/sim/link` parity.
-4. DOM root is **always** a native `<a>`. `variant="inline"` (default) renders a
-   bare `.lq-link` anchor with no glass; a glass `variant` renders the composed
-   Button's surface merged onto the anchor (`lq-button` + `data-variant`) — both
-   unit-tested.
+4. DOM root follows semantics: `variant="inline"` (default) renders a bare
+   `.lq-link` anchor; a glass `variant` **with** an `href` renders the composed
+   Button's surface merged onto an `<a>` (`lq-button` + `data-variant`); a glass
+   `variant` **without** an `href` renders a native `<button>` — all unit-tested.
 5. `target="_blank"` always co-occurs with `rel="noopener noreferrer"` and the
    visually-hidden "(opens in new tab)" suffix — unit-tested.
 6. `size` and `leadingIcon` / `trailingIcon` apply on the glass variants
    (`data-size`, content row) and are absent from the inline surface —
    unit-tested; an icon-only glass trigger without `aria-label` fails an axe
    assertion (WCAG 2.1 SC 1.1.1).
-7. A glass trigger with no `href` is an `<a role="button" tabindex="0">` that
-   activates on click and `Enter` — unit-tested.
+7. A glass trigger with no `href` is a native `<button>` that activates on click
+   and carries the native `disabled` when disabled — unit-tested.
 8. `disabled` sets `aria-disabled` and prevents navigation + handlers on any
    surface — unit-tested.
 9. `onClick` / `onPress` fire without calling `preventDefault()` internally in

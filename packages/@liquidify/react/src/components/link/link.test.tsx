@@ -5,9 +5,9 @@
  * `"inline"` (the default) is a Text-like inline anchor (class `lq-link`, no
  * glass, no size); the glass variants (`bordered`, `borderedProminent`, `glass`,
  * … — the full ButtonVariant set) render the composed Button's Liquid Glass
- * surface merged onto the anchor via `asChild`, carrying `size`, the
- * `leadingIcon` / `trailingIcon` slots, and press motion. An action-only glass
- * Link (no `href`, e.g. ShareLink's surface) is an `<a role="button">`.
+ * surface, carrying `size`, the `leadingIcon` / `trailingIcon` slots, and press
+ * motion — merged onto an `<a>` when it navigates (has `href`), or a native
+ * `<button>` when it acts (no `href`, e.g. ShareLink's surface).
  *
  * Coverage targets (ADR-0002): 100% line, ≥85% branch.
  *
@@ -143,19 +143,19 @@ describe("Link — glass surface (variant set)", () => {
 })
 
 // ---------------------------------------------------------------------------
-// 3. Action mode — a glass Link with no href is an <a role="button">.
+// 3. Action mode — a glass Link with no href is a native <button> (an action,
+//    not a navigation).
 // ---------------------------------------------------------------------------
 describe("Link — action mode (glass, no href)", () => {
-  it("renders an <a role='button'> when a glass variant has no href", () => {
+  it("renders a native <button> when a glass variant has no href", () => {
     render(
       <Link variant="automatic" onPress={() => {}}>
         Share
       </Link>,
     )
     const btn = screen.getByRole("button", { name: "Share" })
-    expect(btn.tagName).toBe("A")
+    expect(btn.tagName).toBe("BUTTON")
     expect(btn).not.toHaveAttribute("href")
-    expect(btn).toHaveAttribute("tabindex", "0")
     expect(screen.queryByRole("link")).toBeNull()
   })
 
@@ -172,22 +172,25 @@ describe("Link — action mode (glass, no href)", () => {
     expect(onPress).toHaveBeenCalledOnce()
   })
 
-  it("activates on Enter via the keyboard (hrefless anchor)", () => {
+  it("uses the native disabled attribute and suppresses handlers in action mode", () => {
     const onPress = vi.fn()
     render(
-      <Link variant="automatic" onPress={onPress}>
-        Go
+      <Link variant="automatic" disabled onPress={onPress}>
+        Nope
       </Link>,
     )
-    fireEvent.keyDown(screen.getByRole("button", { name: "Go" }), { key: "Enter" })
-    expect(onPress).toHaveBeenCalledOnce()
+    const btn = screen.getByRole("button", { name: "Nope" })
+    expect(btn).toBeDisabled()
+    fireEvent.click(btn)
+    expect(onPress).not.toHaveBeenCalled()
   })
 })
 
 // ---------------------------------------------------------------------------
-// 4. Disabled — aria-disabled + prevented navigation/handlers (any surface).
+// 4. Disabled (navigation mode) — a native anchor has no `disabled`, so the
+//    link is aria-disabled and its navigation + handlers are prevented.
 // ---------------------------------------------------------------------------
-describe("Link — disabled", () => {
+describe("Link — disabled (navigation mode)", () => {
   it("marks the anchor aria-disabled and prevents navigation + handlers", () => {
     const onPress = vi.fn()
     render(

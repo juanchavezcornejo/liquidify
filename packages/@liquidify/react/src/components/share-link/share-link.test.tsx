@@ -122,22 +122,18 @@ describe("ShareLink — Button prop forwarding", () => {
     expect(screen.getByRole("button")).toHaveAttribute("data-tint", "red")
   })
 
-  it("forwards disabled as aria-disabled and suppresses the share action", () => {
-    // ShareLink composes a glass Link with no href — an <a role="button"> — which
-    // has no native `disabled`; it exposes `aria-disabled` and prevents the action.
-    const onShare = vi.fn()
-    render(<ShareLink item="https://liquidify.dev" disabled onShare={onShare} />)
-    const button = screen.getByRole("button")
-    expect(button).toHaveAttribute("aria-disabled", "true")
-    fireEvent.click(button)
-    expect(onShare).not.toHaveBeenCalled()
+  it("forwards disabled as the native button disabled attribute", () => {
+    // ShareLink composes a glass Link with no href — an ACTION — so the root is a
+    // native <button>, carrying the native `disabled` attribute.
+    render(<ShareLink item="x" disabled />)
+    expect(screen.getByRole("button")).toBeDisabled()
   })
 
-  it("forwards the ref to the rendered anchor", () => {
-    // Link always renders an <a>, so ShareLink's ref lands on an HTMLAnchorElement.
-    const ref = createRef<HTMLAnchorElement>()
+  it("forwards the ref to the rendered <button>", () => {
+    // A share is an action (no href), so Link renders a native <button>.
+    const ref = createRef<HTMLButtonElement>()
     render(<ShareLink item="x" ref={ref} />)
-    expect(ref.current).toBeInstanceOf(HTMLAnchorElement)
+    expect(ref.current).toBeInstanceOf(HTMLButtonElement)
   })
 
   it("merges className onto the Button surface", () => {

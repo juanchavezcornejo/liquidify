@@ -16,10 +16,11 @@ invocation) and one default label (the share glyph + "Share").
 ## Anatomy
 
 ShareLink renders a single glass {@link Link} in its action shape (no `href`); it
-introduces no DOM or glass of its own. Because a share has no destination, the
-composed Link renders an `<a role="button">` (Link always renders an `<a>`); the
-glass material is Link's composed {@link Button}. ShareLink never uses Link's
-inline (Text) surface. The composed anatomy:
+introduces no DOM or glass of its own. Because a share is an action with no
+destination, the composed Link renders a native `<button>` (Link renders a
+`<button>` for an action, an `<a>` only when it navigates); the glass material is
+Link's composed {@link Button}. ShareLink never uses Link's inline (Text)
+surface. The composed anatomy:
 
 - Glass surface (the composed Button's four-layer engine, via Link).
 - Content slot — the default label is the `share` `Icon` glyph (`leadingIcon`)
@@ -30,9 +31,9 @@ inline (Text) surface. The composed anatomy:
   `aria-label` to satisfy WCAG 2.1 SC 1.1.1.
 - Focus ring (the composed Button's CSS `outline`, via Link).
 
-DOM root is the composed Link's `<a role="button" tabindex="0">` (an anchor
-acting as a button — a share is an action, not a navigation); no nested
-interactive elements.
+DOM root is the composed Link's native `<button>` (a share is an action, not a
+navigation, so it is a real button — not an anchor); no nested interactive
+elements.
 
 ## Variants
 
@@ -85,8 +86,8 @@ hit-target clamp is Button's.
 ## Interaction
 
 - Pointer: click invokes the share. Hover/press/release per Button's State table.
-- Keyboard: `Space` / `Enter` activates (Link's action-mode key handler on the
-  `<a role="button">`); `Tab` focuses.
+- Keyboard: `Space` / `Enter` activates (the composed `<button>`'s native
+  handling); `Tab` focuses.
 - Share invocation: on activation ShareLink builds the Web Share payload from
   `item` (a value that parses as an absolute URL → `url`, else → `text`),
   `subject` (→ `title`), and `message` (→ `text`). When `navigator.share` exists
@@ -96,20 +97,18 @@ hit-target clamp is Button's.
   browser without it, including SSR where `navigator` is undefined) the click
   defers to `onShare(item)` — the consumer's clipboard / menu hook. It never
   throws.
-- Disabled: not focusable (no `tabindex`); click no-op — Link `preventDefault`s
-  and suppresses the handlers.
+- Disabled: the native `<button disabled>` — not focusable, click no-op.
 - Motion: inherited from the composed Button; collapses under
   `prefers-reduced-motion: reduce`.
 
 ## Accessibility
 
-- WAI-ARIA: explicit role `button` on the composed Link's action anchor
-  (`<a role="button">`; an anchor acting as a button, since a share is an action
-  with no destination).
+- WAI-ARIA: implicit role `button` on the composed Link's native `<button>`
+  (a share is an action with no destination, so it is a real button, not an
+  anchor).
 - The default label ("Share" + decorative `aria-hidden` glyph) is the accessible
   name. `aria-label` supplies the name in icon-only mode (no text `children`).
-- Disabled uses `aria-disabled="true"` on the anchor (a native anchor has no
-  `disabled` attribute); the action is prevented in code.
+- Disabled uses the native `<button>` `disabled` attribute (not `aria-disabled`).
 - Focus ring meets WCAG 2.2 SC 2.4.13 minimum thickness via Button's
   `:focus-visible` outline; the ring is tint-aware on the prominent / translucent
   surfaces (`--lq-button-ring`).

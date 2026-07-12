@@ -2,11 +2,12 @@
 
 /**
  * Link — the navigation/action surface of `\@liquidify/react`, and the shared
- * base {@link ShareLink} specialises. **Always renders a native `<a>`.**
+ * base {@link ShareLink} specialises.
  *
  * The web analogue of SwiftUI `Link(_:destination:)`. Its {@link
- * LinkProps.variant | variant} selects the *surface*, exactly as SwiftUI's
- * `buttonStyle` does — not the DOM element, which is always an anchor:
+ * LinkProps.variant | variant} selects the *surface* (exactly as SwiftUI's
+ * `buttonStyle` does); the *root element* follows semantics — an `<a>` when it
+ * navigates, a native `<button>` when it acts:
  *
  * - `"inline"` (**default**) — a Text-like inline link. No glass, no capsule,
  *   no size: an accent-coloured `<a>` that inherits the surrounding typography,
@@ -14,8 +15,10 @@
  *   SwiftUI `Link` in a text context.
  * - the glass variants (`bordered`, `borderedProminent`, `glass`, … — the full
  *   {@link ButtonVariant} set) — the composed {@link Button}'s Liquid Glass
- *   surface merged onto the anchor via `asChild` (D4 / Slot composition), with
- *   the `size`, `leadingIcon` / `trailingIcon`, and press motion Button ships.
+ *   surface, with the `size`, `leadingIcon` / `trailingIcon`, and press motion
+ *   Button ships. **With an `href`** it navigates, so the surface is merged onto
+ *   an `<a>` via `asChild`; **without an `href`** it is an action, so the root is
+ *   a native `<button>` (the shape ShareLink composes for its share).
  *
  * Glass obligation (ADR-0012 / D3): Link owns no glass surface of its own — the
  * material is the composed {@link Button}'s `useGlass()` engine; Link never
@@ -40,7 +43,7 @@
  * </Link>
  * ```
  */
-import type { KeyboardEvent, MouseEvent, ReactElement, ReactNode, Ref } from "react"
+import type { MouseEvent, ReactElement, ReactNode, Ref } from "react"
 import type { SizedControlProps, TintableControlProps } from "../../liquid-component-props"
 import { PressableContent } from "../../shared/pressable-surface"
 import "../../styles.css"
@@ -51,7 +54,8 @@ export type { ButtonSize, ButtonVariant, LiquidColor } from "../button/button"
 /**
  * Link's surface vocabulary. `"inline"` (the default) is the Text-like inline
  * anchor; the remaining values are the full {@link ButtonVariant} set, each
- * rendering the composed Button's glass surface merged onto the `<a>`.
+ * rendering the composed Button's glass surface (merged onto an `<a>` when it
+ * navigates, or a native `<button>` when it acts).
  */
 export type LinkVariant = "inline" | ButtonVariant
 
@@ -71,9 +75,9 @@ export type LinkTarget = "_blank" | "_self" | "_parent" | "_top"
 export interface LinkProps extends SizedControlProps, TintableControlProps {
   /**
    * The destination URL — SwiftUI `Link(destination:)`. Rendered as the anchor's
-   * native `href`. Optional: an action-only trigger (e.g. the surface
-   * {@link ShareLink} composes) may omit it and drive the anchor via
-   * {@link onClick} / {@link onPress}.
+   * native `href`. Optional: an action-only glass trigger (e.g. the surface
+   * {@link ShareLink} composes) may omit it — Link then renders a native
+   * `<button>` driven by {@link onClick} / {@link onPress} instead of an `<a>`.
    */
   readonly href?: string
 
@@ -90,7 +94,8 @@ export interface LinkProps extends SizedControlProps, TintableControlProps {
   /**
    * The surface — SwiftUI `buttonStyle`. `"inline"` (default) is the Text-like
    * inline link; the glass variants render the composed {@link Button}'s
-   * surface. Link always renders a native `<a>` regardless.
+   * surface. Orthogonal to the root element, which follows semantics (an `<a>`
+   * to navigate, a `<button>` to act).
    *
    * @defaultValue `"inline"`
    */
@@ -106,9 +111,9 @@ export interface LinkProps extends SizedControlProps, TintableControlProps {
   readonly size?: ButtonSize
 
   /**
-   * Disables the control. A native anchor has no `disabled` attribute, so Link
-   * marks the `<a>` `aria-disabled` and prevents its default navigation +
-   * handlers.
+   * Disables the control. In action mode this is the native `<button>`
+   * `disabled` attribute. In navigation mode a native anchor has no `disabled`,
+   * so Link marks the `<a>` `aria-disabled` and prevents navigation + handlers.
    */
   readonly disabled?: boolean
 
@@ -132,15 +137,17 @@ export interface LinkProps extends SizedControlProps, TintableControlProps {
    * Click / activation handler — surfaced for analytics/interception (or, when
    * {@link href} is omitted, as the action itself). In navigation mode it fires
    * alongside navigation and does **not** call `preventDefault()` internally.
+   * Typed `HTMLElement` because the root is an `<a>` (inline / navigation) or a
+   * `<button>` (action).
    */
-  readonly onClick?: (event: MouseEvent<HTMLAnchorElement>) => void
+  readonly onClick?: (event: MouseEvent<HTMLElement>) => void
 
   /**
    * Alternate spelling of {@link LinkProps.onClick | onClick}, matching the
    * `onPress` naming this package uses for row-level action closures. Both fire,
    * in order, when supplied.
    */
-  readonly onPress?: (event: MouseEvent<HTMLAnchorElement>) => void
+  readonly onPress?: (event: MouseEvent<HTMLElement>) => void
 
   /** Accessible name override — required when {@link LinkProps.children} is icon-only. */
   readonly "aria-label"?: string
@@ -153,9 +160,10 @@ export interface LinkProps extends SizedControlProps, TintableControlProps {
  *
  * @remarks
  * - Named export only. No default export (ADR, biome).
- * - Always a native `<a>`. The inline surface owns the `.lq-link` class; the
- *   glass surfaces own no tokens (every value is Button's, read through the
- *   `asChild` merge).
+ * - Root element follows semantics: an `<a>` when it navigates (inline, or a
+ *   glass variant with an `href`), a native `<button>` when it acts (a glass
+ *   variant with no `href`, e.g. ShareLink's share). The inline surface owns the
+ *   `.lq-link` class; the glass surfaces own no tokens (every value is Button's).
  */
 export const Link = ({
   href,
@@ -178,10 +186,10 @@ export const Link = ({
   // function of target, always co-occurring with target="_blank".
   const rel = isNewTab ? "noopener noreferrer" : undefined
 
-  const handleClick = (event: MouseEvent<HTMLAnchorElement>): void => {
+  const handleClick = (event: MouseEvent<HTMLElement>): void => {
     if (disabled) {
       // A native anchor has no `disabled`; guard it here — prevent navigation +
-      // suppress handlers.
+      // suppress handlers. (The action <button> also carries native `disabled`.)
       event.preventDefault()
       return
     }
@@ -216,28 +224,38 @@ export const Link = ({
     )
   }
 
-  // Glass surface — the composed Button's material merged onto the <a> via
-  // asChild. That Slot seam does not render Button's content row, so Link
-  // assembles its own PressableContent (matching Button's `lq-button-content`
-  // geometry) to carry the icon slots. `variant` is a ButtonVariant here.
+  // Glass surface — the composed Button. `variant` is a ButtonVariant here.
+  //
+  // Action mode (no href) — a share/command with no destination is an ACTION,
+  // so the root is a native `<button>` (correct semantics + native keyboard +
+  // native `disabled`). A plain (non-asChild) Button already renders `<button>`
+  // with the content row, icon slots, and icon-only stamping.
+  if (href === undefined) {
+    return (
+      <Button
+        variant={variant}
+        size={size}
+        tint={tint}
+        disabled={disabled}
+        className={className}
+        ref={forwardedRef}
+        onClick={handleClick}
+        leadingIcon={leadingIcon}
+        trailingIcon={trailingIcon}
+        aria-label={ariaLabel}
+      >
+        {children}
+      </Button>
+    )
+  }
+
+  // Navigation mode (href present) — a glass-styled link still NAVIGATES, so the
+  // root stays an `<a href>`; Button's material is merged onto it via asChild.
+  // That Slot seam does not render Button's content row, so Link assembles its
+  // own PressableContent (matching Button's `lq-button-content` geometry) to
+  // carry the icon slots.
   const hasLabel = children !== undefined && children !== null && children !== ""
   const iconOnly = !hasLabel && (leadingIcon !== undefined || trailingIcon !== undefined)
-  // An action-only glass Link (no href, e.g. ShareLink) is not natively
-  // focusable/operable as an anchor — make it a keyboard button.
-  const isAction = href === undefined
-  const handleKeyDown = isAction
-    ? (event: KeyboardEvent<HTMLAnchorElement>): void => {
-        if (disabled) return
-        if (event.key === "Enter" || event.key === " ") {
-          event.preventDefault()
-          event.currentTarget.click()
-        }
-      }
-    : undefined
-
-  // Button's onClick is typed to <button>; the asChild merge always lands it on
-  // our <a>, so re-narrow at this one seam rather than threading a cast through Button.
-  const onButtonClick = handleClick as unknown as (event: MouseEvent<HTMLButtonElement>) => void
 
   return (
     <Button
@@ -247,18 +265,15 @@ export const Link = ({
       tint={tint}
       className={className}
       ref={forwardedRef}
-      onClick={onButtonClick}
+      onClick={handleClick}
     >
       <a
         href={href}
         target={target}
         rel={rel}
-        role={isAction ? "button" : undefined}
-        tabIndex={isAction && !disabled ? 0 : undefined}
         aria-label={ariaLabel}
         aria-disabled={disabled || undefined}
         data-icon-only={iconOnly || undefined}
-        onKeyDown={handleKeyDown}
       >
         <PressableContent className="lq-button-content" leadingIcon={leadingIcon} trailingIcon={trailingIcon}>
           {children}
