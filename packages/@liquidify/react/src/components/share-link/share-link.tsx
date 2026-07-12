@@ -3,15 +3,17 @@
 /**
  * ShareLink — the system-share action surface of `\@liquidify/react`.
  *
- * A **presentational** wrapper over {@link Button}: it renders the same Liquid
- * Glass action surface (variant / size / tint / disabled all delegated to
- * Button, so it inherits the four-layer glass engine and `--lq-*` tokens
- * unchanged — ADR-0003/0009) and adds one behaviour — invoking the platform
- * share sheet via the Web Share API (`navigator.share`).
+ * A **presentational** specialisation of {@link Link}: it composes a glass
+ * {@link Link} (variant / size / tint / disabled all delegated, so it inherits
+ * the four-layer glass engine and `--lq-*` tokens unchanged — ADR-0003/0009)
+ * and adds one behaviour — invoking the platform share sheet via the Web Share
+ * API (`navigator.share`). Because a share has no destination, the composed Link
+ * is rendered in its action shape (no `href`), so it is an `<a role="button">`.
+ * ShareLink never uses Link's inline (Text) surface.
  *
  * Glass obligation (ADR-0012 / D3): ShareLink owns no surface of its own — the
- * obligatory Liquid Glass material is rendered by the composed {@link Button}
- * through its `useGlass()` engine; ShareLink never calls `useGlass` directly.
+ * obligatory Liquid Glass material is rendered by the composed {@link Link}
+ * (which composes {@link Link}); ShareLink never calls `useGlass` directly.
  *
  * Mirrors SwiftUI `ShareLink`: {@link ShareLinkProps.item | item} is the thing
  * to share, {@link ShareLinkProps.subject | subject} / {@link
@@ -49,7 +51,8 @@
 import type { ReactElement, ReactNode } from "react"
 import { Icon } from "../../icon"
 import type { SizedControlProps, TintableControlProps } from "../../liquid-component-props"
-import { Button, type ButtonSize, type ButtonVariant } from "../button/button"
+import type { ButtonSize, ButtonVariant } from "../button/button"
+import { Link } from "../link/link"
 
 export type { ButtonSize, ButtonVariant, LiquidColor } from "../button/button"
 
@@ -91,12 +94,12 @@ export interface ShareLinkProps extends SizedControlProps, TintableControlProps 
   readonly children?: ReactNode
 
   /**
-   * Leading glyph, forwarded to {@link Button}. Supplying either icon slot
+   * Leading glyph, forwarded to {@link Link}. Supplying either icon slot
    * suppresses the default `share` glyph so the consumer's icon stands alone.
    */
   readonly leadingIcon?: ReactNode
 
-  /** Trailing glyph, forwarded to {@link Button}. */
+  /** Trailing glyph, forwarded to {@link Link}. */
   readonly trailingIcon?: ReactNode
 
   /**
@@ -107,23 +110,23 @@ export interface ShareLinkProps extends SizedControlProps, TintableControlProps 
    */
   readonly onShare?: (item: string) => void
 
-  /** Glass style, delegated to {@link Button}. Defaults to `"automatic"`. */
+  /** Glass style, delegated to {@link Link}. Defaults to `"automatic"`. */
   readonly variant?: ButtonVariant
 
   /**
-   * Control size, delegated to {@link Button} — narrows the inherited
-   * {@link SizedControlProps} `size` axis to the three sizes Button ships.
+   * Control size, delegated to {@link Link} — narrows the inherited
+   * {@link SizedControlProps} `size` axis to the three sizes the glass surface ships.
    */
   readonly size?: ButtonSize
 
-  /** Disables the control, delegated to {@link Button}. */
+  /** Disables the control, delegated to {@link Link}. */
   readonly disabled?: boolean
 
   /** Accessible name override — required when {@link children} is icon-only. */
   readonly "aria-label"?: string
 
   // `tint` (system accent), `className` (surface class), and `ref` are inherited
-  // from TintableControlProps / SizedControlProps and forwarded to Button.
+  // from TintableControlProps / SizedControlProps and forwarded to Link.
 }
 
 /**
@@ -153,7 +156,7 @@ const isAbsoluteUrl = (value: string): boolean => {
  *
  * @remarks
  * - Named export only. No default export (ADR, biome).
- * - Adds no glass/CSS of its own — the surface is {@link Button}, the glyph is
+ * - Adds no glass/CSS of its own — the surface is {@link Link}, the glyph is
  *   {@link Icon}. Behaviour-only.
  */
 export const ShareLink = ({
@@ -201,7 +204,7 @@ export const ShareLink = ({
   const useDefaultLabel = children === undefined && leadingIcon === undefined && trailingIcon === undefined
 
   return (
-    <Button
+    <Link
       variant={variant}
       size={size}
       tint={tint}
@@ -212,8 +215,10 @@ export const ShareLink = ({
       aria-label={ariaLabel}
       leadingIcon={useDefaultLabel ? <Icon name="share" /> : leadingIcon}
       trailingIcon={trailingIcon}
+      // No href — a share has no destination, so Link renders its action shape
+      // (<a role="button">). ShareLink never uses Link's inline surface.
     >
       {children ?? (useDefaultLabel ? "Share" : undefined)}
-    </Button>
+    </Link>
   )
 }

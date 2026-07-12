@@ -1,33 +1,38 @@
 # ShareLink
 
-The system-share action surface of @liquidify/react. A presentational wrapper
-over Button that renders Apple's Liquid Glass material and invokes the platform
-share sheet — the SwiftUI `ShareLink` port, with SwiftUI-grade fidelity across
-iOS 26, iPadOS 26, and macOS 26.
+The system-share action surface of @liquidify/react. A presentational
+specialisation of Link (which composes Button) that renders Apple's Liquid Glass
+material and invokes the platform share sheet — the SwiftUI `ShareLink` port,
+with SwiftUI-grade fidelity across iOS 26, iPadOS 26, and macOS 26.
 
 ## Purpose
 
 A user-invokable control that shares content — the SwiftUI `ShareLink`. It owns
 no share UI of its own: the click invokes the Web Share API (`navigator.share`)
 and the operating system renders the sheet. ShareLink is presentational — its
-entire surface is a Button; it adds one behaviour (the share invocation) and one
-default label (the share glyph + "Share").
+entire surface is a glass {@link Link}; it adds one behaviour (the share
+invocation) and one default label (the share glyph + "Share").
 
 ## Anatomy
 
-ShareLink renders a single {@link Button}; it introduces no DOM or glass of its
-own. The composed anatomy is therefore Button's:
+ShareLink renders a single glass {@link Link} in its action shape (no `href`); it
+introduces no DOM or glass of its own. Because a share has no destination, the
+composed Link renders an `<a role="button">` (Link always renders an `<a>`); the
+glass material is Link's composed {@link Button}. ShareLink never uses Link's
+inline (Text) surface. The composed anatomy:
 
-- Glass surface (Button's four-layer engine).
+- Glass surface (the composed Button's four-layer engine, via Link).
 - Content slot — the default label is the `share` `Icon` glyph (`leadingIcon`)
   followed by the text "Share", matching SwiftUI's default `ShareLink` label.
   `children` replace the label; `leadingIcon` / `trailingIcon` place a custom
   glyph. Supplying `children` or either icon suppresses the default share glyph.
   Icon-only mode (no `children`, one icon) requires an accessible name via
   `aria-label` to satisfy WCAG 2.1 SC 1.1.1.
-- Focus ring (Button's CSS `outline`).
+- Focus ring (the composed Button's CSS `outline`, via Link).
 
-DOM root is Button's `<button type="button">`; no nested interactive elements.
+DOM root is the composed Link's `<a role="button" tabindex="0">` (an anchor
+acting as a button — a share is an action, not a navigation); no nested
+interactive elements.
 
 ## Variants
 
@@ -80,7 +85,8 @@ hit-target clamp is Button's.
 ## Interaction
 
 - Pointer: click invokes the share. Hover/press/release per Button's State table.
-- Keyboard: `Space` / `Enter` activates (Button's native handling); `Tab` focuses.
+- Keyboard: `Space` / `Enter` activates (Link's action-mode key handler on the
+  `<a role="button">`); `Tab` focuses.
 - Share invocation: on activation ShareLink builds the Web Share payload from
   `item` (a value that parses as an absolute URL → `url`, else → `text`),
   `subject` (→ `title`), and `message` (→ `text`). When `navigator.share` exists
@@ -90,15 +96,20 @@ hit-target clamp is Button's.
   browser without it, including SSR where `navigator` is undefined) the click
   defers to `onShare(item)` — the consumer's clipboard / menu hook. It never
   throws.
-- Disabled: not focusable; click no-op (Button).
-- Motion: inherited from Button; collapses under `prefers-reduced-motion: reduce`.
+- Disabled: not focusable (no `tabindex`); click no-op — Link `preventDefault`s
+  and suppresses the handlers.
+- Motion: inherited from the composed Button; collapses under
+  `prefers-reduced-motion: reduce`.
 
 ## Accessibility
 
-- WAI-ARIA: implicit role `button` via Button's `<button>`.
+- WAI-ARIA: explicit role `button` on the composed Link's action anchor
+  (`<a role="button">`; an anchor acting as a button, since a share is an action
+  with no destination).
 - The default label ("Share" + decorative `aria-hidden` glyph) is the accessible
   name. `aria-label` supplies the name in icon-only mode (no text `children`).
-- Disabled uses Button's native `disabled` (not `aria-disabled`).
+- Disabled uses `aria-disabled="true"` on the anchor (a native anchor has no
+  `disabled` attribute); the action is prevented in code.
 - Focus ring meets WCAG 2.2 SC 2.4.13 minimum thickness via Button's
   `:focus-visible` outline; the ring is tint-aware on the prominent / translucent
   surfaces (`--lq-button-ring`).
