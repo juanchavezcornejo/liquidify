@@ -76,6 +76,10 @@
   border-radius: var(--lq-radius-pill);
   font-weight: var(--lq-font-weight-medium);
   cursor: pointer;
+  /* A Button surface is never underlined — reset the UA anchor underline for the
+     asChild <a> case (a glass-variant Link renders <Button asChild><a>): only the
+     inline .lq-link surface carries the link underline affordance. */
+  text-decoration: none;
   /*
    * State transitions. background-color + color animate the press "clear fade"
    * (fill + label fade toward transparent) at the brisk press tempo

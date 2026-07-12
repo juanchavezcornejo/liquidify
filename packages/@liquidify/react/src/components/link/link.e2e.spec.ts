@@ -48,6 +48,20 @@ test.describe("Link", () => {
     expect(linkTags.every((tag) => tag === "A")).toBe(true)
   })
 
+  test("button-variant links are never underlined; inline links underline on hover", async ({ page }) => {
+    await page.goto(STORY)
+    // Glass ("Visit", variant=bordered/…) — a Button surface, never underlined,
+    // at rest or on hover.
+    const glass = page.getByRole("link", { name: "Visit" }).first()
+    expect(await glass.evaluate((el) => getComputedStyle(el).textDecorationLine)).toBe("none")
+    await glass.hover()
+    expect(await glass.evaluate((el) => getComputedStyle(el).textDecorationLine)).toBe("none")
+    // Inline (.lq-link) — the standard inline-link affordance: underline on hover.
+    const inline = page.getByRole("link", { name: "documentation" }).first()
+    await inline.hover()
+    expect(await inline.evaluate((el) => getComputedStyle(el).textDecorationLine)).toBe("underline")
+  })
+
   test("is focusable via keyboard on both surfaces", async ({ page }) => {
     await page.goto(STORY)
     const inline = page.getByRole("link", { name: "documentation" }).first()
