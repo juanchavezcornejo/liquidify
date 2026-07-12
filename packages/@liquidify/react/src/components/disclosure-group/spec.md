@@ -49,13 +49,16 @@ per ADR-0005, the same posture `LabeledContent`/`Gauge` take.
   leading → trailing:
   - **Label** (`.lq-disclosure-group-label`) — the caller's `label:
     ReactNode`. A `string | number` routes through the shared `TextLabel`
-    guard into an internal `Text` (`variant="body"`, `color="inherit"`) so it
-    inherits the button's accent-blue colour (ADR-0028); any other `ReactNode`
-    passes through unwrapped. This is the button's accessible name.
-  - **Chevron** (`.lq-disclosure-group-chevron`, an `<Icon name="chevron-right"
-    aria-hidden="true">`) — **the moving element**: a single glyph rotated via
-    CSS `transform: rotate(90deg)` when expanded, never swapped for a second
-    glyph. It is the web-conventional icon name, not the SF Symbol dotted name
+    guard into an internal `Text` styled `variant="headline"`, `weight="bold"`,
+    `color="primary"` — the fixed header typography (ADR-0028). Any other
+    `ReactNode` (e.g. the caller's own `<Text>`) passes through unwrapped and
+    owns its typography. This is the button's accessible name.
+  - **Chevron** (`.lq-disclosure-group-chevron`, a wrapper `<span
+    aria-hidden="true">` around the caller's `icon: ReactNode`, defaulting to
+    `<Icon name="chevron-right" tint="accent">`) — **the moving element**: the
+    wrapper is rotated via CSS `transform: rotate(90deg)` when expanded (so a
+    custom `icon` still animates), never swapped for a second glyph. The
+    default is the web-conventional icon name, not the SF Symbol dotted name
     (`chevron.right`/`chevron.down` are the source citation only — no Apple SF
     Symbol asset is bundled, per the `Icon` primitive's licensing rule).
 - **Content region** (`.lq-disclosure-group-content`, `id={contentId}`) — the
@@ -100,14 +103,15 @@ the root's glass presence changes (identical axis shape to `LabeledContent`).
 
 | SwiftUI init / modifier | React prop | Notes |
 |---|---|---|
-| `DisclosureGroup(_ titleKey:, content:)` (string label) | `label: ReactNode` | Title/header. A `string`/`number` routes through the internal `Text` (`variant="body"`, `color="inherit"`, ADR-0028) so it keeps the accent-blue button colour; any other node passes through unwrapped. Becomes the header button's accessible name. |
+| `DisclosureGroup(_ titleKey:, content:)` (string label) | `label: ReactNode` | Title/header. A `string`/`number` routes through the internal `Text` (`variant="headline"`, `weight="bold"`, `color="primary"`, ADR-0028); any other node passes through unwrapped. Becomes the header button's accessible name. |
 | `init(content:, label:)` (custom label view) | `label: ReactNode` | Same prop covers the custom-label case — element labels pass through `TextLabel` unwrapped. |
 | `content:` closure (`@ViewBuilder`, may be `EmptyView`) | `children?: ReactNode` | Arbitrary revealed content; supports a nested `<DisclosureGroup>` (no auto-indent — see Anatomy). **Optional** — a childless group is a pure header toggle whose effect is its callbacks; the expanded content region is simply empty. |
 | `isExpanded: Binding<Bool>` (controlled) | `expanded?: boolean` + `onExpandedChange?: (expanded: boolean) => void` | The binding splits into the controlled-state prop + change callback — the presentation triad (ADR-0015), not the value-bearing `checked`/`onChange` shape (see Interaction). |
 | — (no SwiftUI analogue; web `<button>` idiom) | `onClick?: (event: MouseEvent<HTMLButtonElement>) => void` | Escape-hatch tap handler on the header button. Fires on every activation (pointer click, or `Space`/`Enter` on the focused button), BEFORE the expanded state resolves, with the raw DOM event — for side effects (analytics, haptics) that need the event or must run regardless of direction. Never fires while `disabled` (native button suppresses the click). Directionful state changes still come from `onExpandedChange(next)`. |
 | bare init (uncontrolled, self-managed) | `defaultExpanded?: boolean` (default `false`) | Uncontrolled seed. SwiftUI's own default is collapsed. |
 | `.disabled(_:)` | `disabled?: boolean` | Standard control state; not exercised in the demo, part of the full SwiftUI surface. |
-| `.font(_:)` / `.foregroundStyle(_:)` on the label | `labelProps?: LabelProps` | Per-instance typography override forwarded to the header's internal `Text` (token-backed axes only, ADR-0028); applies only to string/number labels. |
+| `.font(_:)` / `.foregroundStyle(_:)` on the label | (pass your own `<Text>` as `label`) | No `labelProps` seam: a string label takes the fixed headline/bold/primary typography; to restyle, pass a composite `<Text>` node as `label`, which passes through unwrapped and owns its own axes. |
+| disclosure-indicator glyph (SF Symbol `chevron.right`) | `icon?: ReactNode` (default `<Icon name="chevron-right" tint="accent" />`) | The header's trailing glyph. Renders inside the rotating `.lq-disclosure-group-chevron` wrapper, so a custom `<Icon>` still animates on expand. Pass your own node to change glyph or colour. |
 | `.glassEffect(in: .rect(cornerRadius: 20))` wrapper (`"Nested on glass"`) | `variant?: "plain" \| "translucent"` (default `"plain"`) | The glass panel applies ONLY to the translucent variant — mirrors `LabeledContent`'s `variant="translucent"` convention exactly. |
 | `disclosureGroupStyle(_:)` | — | Not mapped for v1 — the demo exercises only the default `AutomaticDisclosureGroupStyle` (see Out of scope). |
 
@@ -201,8 +205,8 @@ single-open coordination and no roving tabindex (ADR-0017).
   so its descendants are never tab stops.
 - **Colour-independence (ADR-0019):** expanded vs. collapsed is conveyed by
   chevron orientation + `aria-expanded` + presence/absence of the content
-  region — never by colour alone (the label's accent-blue colour is constant
-  across both states).
+  region — never by colour alone (the chevron's accent tint and the label's
+  primary colour are both constant across the two states).
 - **Disabled:** native `disabled` on the header button — removed from tab
   order, not focusable, `data-disabled` styling hook.
 - **Hit target:** the whole header row is the tap target, clamped to
@@ -237,19 +241,29 @@ px or colour literals (ADR-0003/0025); resolution is via `data-variant` /
 
 ### Colour
 
-- **Label:** `--lq-color-accent` (system blue by default) via the internal
-  `Text color="inherit"` on the accent-tinted header button — stable across
-  light/dark.
-- **Chevron:** `--lq-color-label-primary` — inverts black↔white light/dark,
-  independent of the label's accent colour.
+- **Label:** `--lq-color-label-primary` via the internal `Text color="primary"`
+  (headline/bold) — inverts black↔white light/dark. (A caller who passes their
+  own `<Text>` owns its colour.)
+- **Chevron:** `--lq-color-accent` (system blue by default) via the default
+  `<Icon tint="accent">` — follows the app's system accent. The wrapper's own
+  `--lq-color-label-primary` `color` is only the currentColor fallback for an
+  untinted custom `icon`.
 - **`-ic` increased contrast** (ADR-0019) is colour-only and automatic via the
   token cascade; the component references only base tokens.
 
 ### Motion
 
-- Chevron rotation and the content-reveal reflow use `--lq-duration-standard`
-  / `--lq-easing-standard`; `prefers-reduced-motion: reduce` collapses both to
-  an instant show/hide.
+- Chevron rotation and the content **roll** run on the same
+  `--lq-duration-standard` / `--lq-easing-standard`, so the glyph and the reveal
+  move as one. The roll is a grid-row `0fr↔1fr` animation (height-agnostic, no
+  measured max-height) with the inner wrapper clipping overflow; roll-IN plays
+  on the expand, roll-OUT keeps the region mounted (`forwards`) and unmounts on
+  its `animationend`. The roll is gated on a `data-animate` latch that is absent
+  on the initial render, so a `defaultExpanded` group (and SSR/hydration)
+  renders at its resting height with **no roll on load** — the animation appears
+  only after a real toggle. Only a children-bearing group rolls.
+  `prefers-reduced-motion: reduce` collapses both to an instant show/hide (and
+  the JS skips the deferred unmount, so collapse is immediate).
 
 ### Glass (`translucent` variant only)
 

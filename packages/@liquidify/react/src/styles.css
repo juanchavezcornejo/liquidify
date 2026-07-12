@@ -64,10 +64,6 @@
   justify-content: center;
   gap: var(--lq-space-8);
   border: none;
-  /* A Button surface is never underlined — reset the UA anchor underline for the
-     asChild <a> case (a glass-variant Link renders <Button asChild><a>): only the
-     inline .lq-link surface carries the link underline affordance. */
-  text-decoration: none;
   /* Pin border-box (already the UA default for <button>) so the per-size
      `min-width = min-height` square-minimum stays correct under any consumer
      reset; matches the sibling controls. */
@@ -80,6 +76,10 @@
   border-radius: var(--lq-radius-pill);
   font-weight: var(--lq-font-weight-medium);
   cursor: pointer;
+  /* A Button surface is never underlined — reset the UA anchor underline for the
+     asChild <a> case (a glass-variant Link renders <Button asChild><a>): only the
+     inline .lq-link surface carries the link underline affordance. */
+  text-decoration: none;
   /*
    * State transitions. background-color + color animate the press "clear fade"
    * (fill + label fade toward transparent) at the brisk press tempo
@@ -3560,9 +3560,6 @@
   /* Horizontal text inset matches the SegmentedControl label (space-12) so the
      two row-text controls read with the same left/right breathing room. */
   padding-inline: var(--lq-space-12);
-  /* Small horizontal margin insets each row from the drum edges, matching the
-     centre band's inline inset (space-4) so rows and pill share one edge line. */
-  margin-inline: var(--lq-space-4);
   scroll-snap-align: center;
   cursor: pointer;
   user-select: none;
@@ -3577,6 +3574,18 @@
   /* Soften the colour swap as the centred row changes (settles). The line box
      stays within the fixed row pitch, so this never shifts scroll geometry. */
   transition: color 160ms ease;
+}
+
+/* Extra breathing room only on the drum's OUTER edges (the column faces that
+   meet the frame), so a long label (e.g. "September") clears the centre-band
+   pill's inline edge without widening the inter-column gutter. The inner edges
+   that face the gutter keep just the base padding, so multi-column drums stay
+   tight. `edge` is set per column by Wheel: start · end · both (single column). */
+.lq-picker-wheel-viewport[data-edge~="start"] .lq-picker-wheel-option {
+  margin-inline-start: var(--lq-space-16);
+}
+.lq-picker-wheel-viewport[data-edge~="end"] .lq-picker-wheel-option {
+  margin-inline-end: var(--lq-space-16);
 }
 
 .lq-picker-wheel-option--selected {
@@ -5833,9 +5842,62 @@
 }
 
 /* Content region carries no component-owned padding of its own (spec
-   ## Tokens); it sizes to `children`, matching SwiftUI's own content insets. */
+   ## Tokens); it sizes to `children`, matching SwiftUI's own content insets.
+   Show/hide is a height ROLL synced to the chevron rotation — same
+   --lq-duration-standard / --lq-easing-standard. The outer `.content` is a grid
+   whose single row animates 0fr↔1fr (height-agnostic, no measured max-height);
+   the inner clips (overflow:hidden, min-height:0) so children don't spill while
+   the row collapses. Roll-IN plays on the expand as a keyframe (a transition
+   would not fire on a freshly-mounted node); roll-OUT plays with `forwards`
+   (holds 0fr so it doesn't flash back open) while the component keeps the node
+   mounted, then unmounts on its animationend. */
 .lq-disclosure-group-content {
-  display: block;
+  display: grid;
+  grid-template-rows: 1fr;
+}
+
+/* Both rolls are gated on [data-animate="true"] — the component omits that
+   attribute on the initial render, so a `defaultExpanded` group renders at its
+   resting height with no animation on load; it appears only after a real
+   toggle. */
+.lq-disclosure-group[data-animate="true"][data-expanded="true"] .lq-disclosure-group-content {
+  animation: lq-disclosure-roll-in var(--lq-duration-standard) var(--lq-easing-standard);
+}
+
+.lq-disclosure-group[data-animate="true"][data-expanded="false"] .lq-disclosure-group-content {
+  animation: lq-disclosure-roll-out var(--lq-duration-standard) var(--lq-easing-standard) forwards;
+}
+
+.lq-disclosure-group-content-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+@keyframes lq-disclosure-roll-in {
+  from {
+    grid-template-rows: 0fr;
+  }
+  to {
+    grid-template-rows: 1fr;
+  }
+}
+
+@keyframes lq-disclosure-roll-out {
+  from {
+    grid-template-rows: 1fr;
+  }
+  to {
+    grid-template-rows: 0fr;
+  }
+}
+
+/* Reduced motion: no roll — an instant show/hide (the JS also skips the
+   deferred unmount, so collapse is immediate). Chevron transition is likewise
+   killed above. */
+@media (prefers-reduced-motion: reduce) {
+  .lq-disclosure-group-content {
+    animation: none;
+  }
 }
 
 /* Touch platforms clamp the header hit target to the 44pt floor (spec
@@ -6487,14 +6549,20 @@
   min-height: var(--lq-date-picker-cell, var(--lq-space-40));
 }
 
-/* The disclosed month + year wheel selector (spec ## Anatomy), rendered as
-   DisclosureGroup's `children` — mounted only while expanded. It is ONE
-   two-column Wheel (month · year) under a single shared band; the Wheel itself
-   lays its equal-width columns out. --lq-date-picker-gap is the same token the
-   rest of the card's vertical stack uses, so the selector sits one consistent
-   beat below the header row. */
+/* The disclosed month + year wheel selectors (spec ## Anatomy), rendered as
+   DisclosureGroup's `children` — mounted only while expanded. Equal-width
+   side-by-side wheels; --lq-date-picker-gap is the same token the rest of the
+   card's vertical stack uses, so the selector sits one consistent beat below
+   the header row. */
 .lq-date-picker-monthyear {
+  display: flex;
+  gap: var(--lq-space-12);
   margin-block-start: var(--lq-date-picker-gap, var(--lq-space-8));
+}
+
+.lq-date-picker-monthyear .lq-picker--wheel {
+  flex: 1;
+  min-width: 0;
 }
 
 /* Prev/next nav — in normal flow (a flex sibling of the DisclosureGroup) so the

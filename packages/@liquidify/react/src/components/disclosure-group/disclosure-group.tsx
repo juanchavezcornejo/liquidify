@@ -20,7 +20,10 @@
  * `LabeledContent`, renders **no Liquid Glass material of its own by
  * default**: only the opt-in `translucent` variant carries glass. The content
  * region is UNMOUNTED (not merely hidden) while collapsed, so it contributes
- * no layout and no tab stops.
+ * no layout and no tab stops. Show/hide is a height **roll** (a `0fr↔1fr` grid
+ * row) synced to the chevron rotation on the same `--lq-duration-standard`;
+ * on collapse a children-bearing region stays mounted for the roll-out and
+ * unmounts on its `animationend` (immediately under reduced motion / SSR).
  *
  * @remarks
  * Spec: LQ-721. Geometry, colour, and motion resolve entirely through
@@ -38,12 +41,12 @@
  * ```
  */
 import { useGlass } from "@liquidify/glass"
-import type { MouseEvent, ReactElement, ReactNode } from "react"
-import { useCallback, useId, useState } from "react"
+import type { AnimationEvent, MouseEvent, ReactElement, ReactNode } from "react"
+import { useCallback, useEffect, useId, useRef, useState } from "react"
 import { Icon } from "../../icon"
 import type { ControlProps } from "../../liquid-component-props"
 import { useForwardedRef } from "../../shared/merge-refs"
-import { type LabelProps, TextLabel } from "../../shared/text-label"
+import { TextLabel } from "../../shared/text-label"
 import "../../styles.css"
 
 export type { ControlProps } from "../../liquid-component-props"
@@ -72,18 +75,24 @@ export interface DisclosureGroupProps extends ControlProps {
   /**
    * The header's label (SwiftUI `titleKey:` / custom label view). A
    * `string | number` routes through the shared `TextLabel` guard into an
-   * internal `Text` (`variant="body"`, `color="inherit"`) so it inherits the
-   * header button's accent-blue colour (ADR-0028); any other `ReactNode`
-   * passes through unwrapped. This is the button's accessible name.
+   * internal `Text` styled `variant="headline"`, `weight="bold"`,
+   * `color="primary"` — the fixed header typography (ADR-0028). To style it
+   * differently, pass your OWN `<Text>` (any `ReactNode`), which passes
+   * through unwrapped and owns its typography. This is the button's
+   * accessible name.
    */
   readonly label: ReactNode
 
   /**
-   * Per-instance typography override for a string/number `label`, forwarded
-   * to the internal `Text` (ADR-0028). Token-backed axes only; ignored when
-   * `label` is a composite `ReactNode`.
+   * The header's trailing glyph (SwiftUI disclosure indicator). Defaults to a
+   * right-pointing chevron `<Icon name="chevron-right" tint="accent" />` that
+   * rotates 90° on expand. To use a different glyph or colour, pass your OWN
+   * `<Icon>` (any `ReactNode`); it renders inside the rotating
+   * `.lq-disclosure-group-chevron` wrapper, so it still animates on toggle.
+   *
+   * @defaultValue `<Icon name="chevron-right" tint="accent" />`
    */
-  readonly labelProps?: LabelProps
+  readonly icon?: ReactNode
 
   /**
    * The revealed content (SwiftUI `\@ViewBuilder content:`). Mounted in the
@@ -174,7 +183,7 @@ export interface DisclosureGroupProps extends ControlProps {
  */
 export const DisclosureGroup = ({
   label,
-  labelProps,
+  icon,
   children,
   expanded,
   defaultExpanded = false,
@@ -199,8 +208,55 @@ export const DisclosureGroup = ({
   const [internalExpanded, setInternalExpanded] = useState(defaultExpanded)
   const resolvedExpanded = isControlled ? expanded : internalExpanded
 
+  // Only a children-bearing group has a content region to roll; a childless
+  // header is a pure toggle with nothing to reveal.
+  const hasContent = children != null
+
+  // The roll must NOT play on the initial render (a `defaultExpanded` group
+  // would otherwise animate open on load) — only on a real user toggle. This
+  // latch flips true the first time `setExpanded` runs (header click, in both
+  // controlled and uncontrolled modes) and stamps `data-animate` on the root;
+  // the roll keyframes are scoped to `[data-animate="true"]`, so a freshly
+  // mounted (initial or SSR) group renders at its resting height with no
+  // animation.
+  const [hasToggled, setHasToggled] = useState(false)
+
+  // Keep the content mounted through the roll-OUT so the collapse actually
+  // animates (the region is otherwise UNMOUNTED while collapsed). When
+  // `resolvedExpanded` flips false we flag `exiting`; the root's
+  // [data-expanded="false"] plays the roll-out keyframe while the chevron
+  // rotates back on the same duration, and the content's animationend drops the
+  // flag → unmount. Gated on `hasToggled` so the deferred unmount only happens
+  // when the keyframe will actually play (same latch as the CSS) — otherwise a
+  // non-animating collapse would strand the content awaiting an animationend
+  // that never fires. Under reduced motion or without `matchMedia` (SSR/jsdom)
+  // there is no exit animation to await (`canAnimate` false), so the flag is
+  // never set and the content unmounts at once. Mirrors Overlay/Popup.
+  const contentRef = useRef<HTMLDivElement>(null)
+  const [exiting, setExiting] = useState(false)
+  const wasExpanded = useRef(resolvedExpanded)
+  useEffect(() => {
+    const canAnimate =
+      typeof window !== "undefined" &&
+      typeof window.matchMedia === "function" &&
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    if (wasExpanded.current && !resolvedExpanded && canAnimate && hasContent && hasToggled) setExiting(true)
+    if (resolvedExpanded) setExiting(false)
+    wasExpanded.current = resolvedExpanded
+  }, [resolvedExpanded, hasContent, hasToggled])
+
+  // The roll finished — unmount. Only the roll-OUT (collapsed) unmounts; guard
+  // on the content element itself so a nested group's roll bubbling here is
+  // ignored, and on the collapsed state so the roll-IN's animationend is a
+  // no-op.
+  const onContentAnimationEnd = (event: AnimationEvent<HTMLDivElement>): void => {
+    if (event.target === contentRef.current && !resolvedExpanded) setExiting(false)
+  }
+
   const setExpanded = useCallback(
     (next: boolean): void => {
+      // A real toggle happened — arm the roll for this and every later change.
+      setHasToggled(true)
       if (!isControlled) setInternalExpanded(next)
       onExpandedChange?.(next)
     },
@@ -222,6 +278,10 @@ export const DisclosureGroup = ({
       ref={setRef}
       data-variant={variant}
       data-expanded={resolvedExpanded}
+      // Animation latch (§ roll): absent on the initial render so a
+      // `defaultExpanded` group does not roll on load; the roll keyframes only
+      // match once a real toggle has stamped it.
+      data-animate={hasToggled || undefined}
       {...(isTranslucent ? glassAttrs : {})}
       className={rootClassName}
     >
@@ -242,15 +302,29 @@ export const DisclosureGroup = ({
         }}
       >
         <span className="lq-disclosure-group-label">
-          <TextLabel variant="body" color="inherit" {...labelProps}>
+          <TextLabel variant="headline" weight="bold" color="primary">
             {label}
           </TextLabel>
         </span>
-        <Icon name="chevron-right" aria-hidden="true" className="lq-disclosure-group-chevron" />
+        {/* The rotating chevron wrapper carries the transform/transition (rides
+            the root's [data-expanded]); the caller's `icon` (or the default
+            accent chevron) sits inside, so a custom glyph still animates. */}
+        <span className="lq-disclosure-group-chevron" aria-hidden="true">
+          {icon ?? <Icon name="chevron-right" tint="accent" />}
+        </span>
       </button>
-      {resolvedExpanded ? (
-        <div id={contentId} className="lq-disclosure-group-content">
-          {children}
+      {/* Rolling reveal (spec ## Motion): the outer `.content` is the animated
+          grid (0fr↔1fr row), the inner clips its overflow so `children` don't
+          spill while the row collapses. Mounted while expanded OR mid roll-out
+          (`exiting`); a childless group renders nothing to roll. */}
+      {hasContent && (resolvedExpanded || exiting) ? (
+        <div
+          ref={contentRef}
+          id={contentId}
+          className="lq-disclosure-group-content"
+          onAnimationEnd={onContentAnimationEnd}
+        >
+          <div className="lq-disclosure-group-content-inner">{children}</div>
         </div>
       ) : null}
     </div>
