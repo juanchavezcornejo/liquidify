@@ -130,9 +130,3 @@ const renderPage: Story["render"] = (args) => (
 
 // Default — the full ShareLink surface tour (SwiftUI ShareLink across axes).
 export const Default: Story = { render: renderPage }
-
-// Isolated single-control stories for the per-state visual baselines
-// (state_baselines gate): one focusable enabled control and its disabled twin.
-export const Enabled: Story = { args: { variant: "glass" } }
-
-export const Disabled: Story = { args: { variant: "glass", disabled: true } }
