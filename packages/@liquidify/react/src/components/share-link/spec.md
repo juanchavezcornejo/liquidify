@@ -90,9 +90,14 @@ hit-target clamp is Button's.
   handling); `Tab` focuses.
 - Share invocation: on activation ShareLink builds the Web Share payload from
   `item` (a value that parses as an absolute URL → `url`, else → `text`),
-  `subject` (→ `title`), and `message` (→ `text`). When `navigator.share` exists
-  it is awaited; on resolve `onShare(item)` fires. A user-cancelled share
-  (`AbortError`) — and any other rejection — is swallowed silently, as on iOS.
+  `subject` (→ `title`), and `message` (→ `text`). When `item` is not a URL,
+  `item` already occupies the `text` field, so a supplied `message` is appended
+  (`"{message}\n\n{item}"`) rather than overwriting it — the required `item`
+  content always reaches the share sheet. When `navigator.share` exists it is
+  awaited; on resolve `onShare(item)` fires. A user-cancelled share
+  (`AbortError`) is swallowed silently, as on iOS; any other rejection calls
+  `onError(error)` when supplied, or — as a documented fallback — is rethrown
+  as an unhandled promise rejection so it is never silently lost.
 - Fallback: when `navigator.share` is unavailable (non-secure context, or a
   browser without it, including SSR where `navigator` is undefined) the click
   defers to `onShare(item)` — the consumer's clipboard / menu hook. It never
@@ -155,8 +160,10 @@ parametrisation are a v0.1 follow-up, mirroring Button's matrix status.
 3. `pnpm --filter @liquidify/react e2e` is green. Visual baselines: the default
    ShareLink is captured on Chromium across the 5 viewport widths (sm, md, lg,
    xl, 2xl) with `maxDiffPixelRatio` ≤ 0.005.
-4. Web Share invocation, the URL-vs-text payload split, the `AbortError` /
-   rejection swallow, and the no-`navigator` fallback are all unit-tested.
+4. Web Share invocation, the URL-vs-text payload split (including the
+   non-URL-`item` + `message` merge), the `AbortError` swallow, the
+   `onError` hand-off for other rejections, and the no-`navigator` fallback
+   are all unit-tested.
 5. `component_files.py`, `spec_validate.py`, `spec_lock.py`,
    `viewport_matrix.py`, `no_default_export.py`, `no_raw_css_units.py`,
    `tsdoc_presence.py`, and `tsdoc_syntax.py` all green.

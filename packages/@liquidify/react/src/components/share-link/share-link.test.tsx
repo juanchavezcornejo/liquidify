@@ -167,6 +167,15 @@ describe("ShareLink — Web Share", () => {
     expect(share).toHaveBeenCalledWith({ url: "https://liquidify.dev", title: "Liquidify", text: "look" })
   })
 
+  it("a message alongside a non-URL item is appended to, not clobbering, item's text", () => {
+    // item is required and has no `url` field to fall back to when it isn't a
+    // URL — message must not overwrite item's content in the `text` field.
+    const share = stubShare(() => Promise.resolve())
+    render(<ShareLink item="hello world" message="look at this" />)
+    fireEvent.click(screen.getByRole("button"))
+    expect(share).toHaveBeenCalledWith({ text: "look at this\n\nhello world" })
+  })
+
   it("fires onShare(item) after a successful native share", async () => {
     stubShare(() => Promise.resolve())
     const onShare = vi.fn()
@@ -184,6 +193,34 @@ describe("ShareLink — Web Share", () => {
     await Promise.resolve()
     await Promise.resolve()
     expect(onShare).not.toHaveBeenCalled()
+  })
+
+  it("surfaces a non-AbortError rejection via onError, without calling onShare", async () => {
+    const failure = new Error("permission denied")
+    stubShare(() => Promise.reject(failure))
+    const onShare = vi.fn()
+    const onError = vi.fn()
+    render(<ShareLink item="https://liquidify.dev" onShare={onShare} onError={onError} />)
+    fireEvent.click(screen.getByRole("button"))
+    await vi.waitFor(() => expect(onError).toHaveBeenCalledWith(failure))
+    expect(onShare).not.toHaveBeenCalled()
+  })
+
+  it("rethrows a non-AbortError rejection as an unhandled rejection when no onError is given", async () => {
+    const failure = new Error("permission denied")
+    stubShare(() => Promise.reject(failure))
+    const onShare = vi.fn()
+    const seen: unknown[] = []
+    const onUnhandled = (reason: unknown) => seen.push(reason)
+    process.on("unhandledRejection", onUnhandled)
+    try {
+      render(<ShareLink item="https://liquidify.dev" onShare={onShare} />)
+      fireEvent.click(screen.getByRole("button"))
+      await vi.waitFor(() => expect(seen).toContain(failure))
+      expect(onShare).not.toHaveBeenCalled()
+    } finally {
+      process.off("unhandledRejection", onUnhandled)
+    }
   })
 
   it("falls back to onShare(item) when navigator.share is unavailable", () => {

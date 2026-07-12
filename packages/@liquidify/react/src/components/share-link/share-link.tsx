@@ -29,7 +29,9 @@
  * browser without it) the click is a no-op share and defers to the consumer via
  * {@link ShareLinkProps.onShare | onShare}, which also fires after a successful
  * native share. A user-cancelled share (`AbortError`) is swallowed silently, as
- * on iOS.
+ * on iOS; any other rejection surfaces via {@link ShareLinkProps.onError |
+ * onError} or, absent a handler, is rethrown as an unhandled promise
+ * rejection as a documented fallback — a real failure is never silently lost.
  *
  * @example
  * ```tsx
@@ -110,6 +112,16 @@ export interface ShareLinkProps extends SizedControlProps, TintableControlProps 
    */
   readonly onShare?: (item: string) => void
 
+  /**
+   * Called when the native share sheet rejects for a reason other than the
+   * user cancelling it (`AbortError`, which is always swallowed silently, as on
+   * iOS). Web Share can reject for e.g. a malformed payload or a permissions
+   * failure; without a handler the failure is rethrown as a documented
+   * fallback, surfacing as an unhandled promise rejection rather than being
+   * silently lost.
+   */
+  readonly onError?: (error: unknown) => void
+
   /** Glass style, delegated to {@link Link}. Defaults to `"automatic"`. */
   readonly variant?: ButtonVariant
 
@@ -167,6 +179,7 @@ export const ShareLink = ({
   leadingIcon,
   trailingIcon,
   onShare,
+  onError,
   variant = "automatic",
   size,
   tint,
@@ -176,11 +189,15 @@ export const ShareLink = ({
   "aria-label": ariaLabel,
 }: ShareLinkProps): ReactElement => {
   const handleShare = (): void => {
+    // `item` always reaches the payload: as `url` when it parses as an
+    // absolute URL, else as `text`. `message` maps to the Web Share `text`
+    // field too, but for a non-URL item that field is already carrying
+    // `item` — so `message` is appended rather than overwriting it, or the
+    // required `item` content would silently vanish from the share sheet.
     const payload: { url?: string; text?: string; title?: string } = isAbsoluteUrl(item)
-      ? { url: item }
-      : { text: item }
+      ? { url: item, ...(message !== undefined ? { text: message } : {}) }
+      : { text: message !== undefined ? `${message}\n\n${item}` : item }
     if (subject !== undefined) payload.title = subject
-    if (message !== undefined) payload.text = message
 
     const nav = typeof navigator === "undefined" ? undefined : (navigator as Navigator & ShareCapableNavigator)
 
@@ -188,9 +205,19 @@ export const ShareLink = ({
       nav
         .share(payload)
         .then(() => onShare?.(item))
-        // User-cancelled the native sheet (AbortError) — swallow silently, as on
-        // iOS. Any other rejection is also non-fatal for a presentational share.
-        .catch(() => {})
+        .catch((error: unknown) => {
+          // User-cancelled the native sheet (AbortError) — swallow silently,
+          // as on iOS. Any other rejection surfaces via onError when supplied.
+          // Documented fallback when no handler is given: rethrow, so it
+          // surfaces as an unhandled promise rejection (visible in devtools /
+          // error-reporting tooling) — a real failure is never silently lost.
+          if (error instanceof DOMException && error.name === "AbortError") return
+          if (onError) {
+            onError(error)
+            return
+          }
+          throw error
+        })
       return
     }
 
