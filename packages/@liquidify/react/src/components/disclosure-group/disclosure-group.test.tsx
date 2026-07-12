@@ -1,0 +1,644 @@
+/**
+ * Unit suite for the DisclosureGroup component (LQ-721).
+ *
+ * DisclosureGroup is the WAI-ARIA Disclosure (show/hide) control — a header
+ * `<button>` (label + rotating chevron) toggling a content region that is
+ * UNMOUNTED (not merely hidden) while collapsed. Its boolean state follows
+ * the presentation triad (`expanded`/`defaultExpanded`/`onExpandedChange`,
+ * ADR-0015), the same posture as `Sheet`/`Alert`, NOT the value-bearing
+ * `checked`/`onChange` shape — `controlled_props.py` is a deliberate no-op
+ * here (spec Acceptance criterion #8).
+ *
+ * Coverage targets (ADR-0002): 100% line, ≥85% branch.
+ *
+ * Mutation probe (ADR-0002): flip the `variant` default in
+ * disclosure-group.tsx from `"plain"` to `"translucent"` — the "defaults
+ * variant to plain, no lq-glass class" test goes red.
+ *
+ * Testing libraries used:
+ *   - React Testing Library (render, screen, fireEvent, cleanup)
+ *   - `@testing-library/user-event` for Space/Enter keyboard activation
+ *   - jest-dom matchers via vitest setup
+ *   - vitest (describe, it, expect, beforeEach, afterEach)
+ */
+
+/// <reference types="@testing-library/jest-dom" />
+import { cleanup, fireEvent, render, screen } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
+import { createRef, useState } from "react"
+import { afterEach, describe, expect, it, vi } from "vitest"
+import { Icon } from "../../icon"
+import { runAxeUnit } from "../../test-utils/axe-unit"
+import { Text } from "../text/text"
+import { DisclosureGroup } from "./disclosure-group"
+
+afterEach(() => {
+  cleanup()
+})
+
+// ---------------------------------------------------------------------------
+// 1. Anatomy & accessibility (spec ## Anatomy, ## Accessibility, Acceptance #5)
+// ---------------------------------------------------------------------------
+describe("DisclosureGroup — anatomy & accessibility", () => {
+  it("renders the header as a native <button type='button'>", () => {
+    render(<DisclosureGroup label="Advanced options">content</DisclosureGroup>)
+    const button = screen.getByRole("button", { name: "Advanced options" })
+    expect(button.tagName).toBe("BUTTON")
+    expect(button).toHaveAttribute("type", "button")
+  })
+
+  it("aria-expanded reflects the resolved collapsed state (false by default)", () => {
+    render(<DisclosureGroup label="Advanced options">content</DisclosureGroup>)
+    expect(screen.getByRole("button", { name: "Advanced options" })).toHaveAttribute("aria-expanded", "false")
+  })
+
+  it("aria-expanded reflects the resolved expanded state", () => {
+    render(
+      <DisclosureGroup label="Advanced options" defaultExpanded>
+        content
+      </DisclosureGroup>,
+    )
+    expect(screen.getByRole("button", { name: "Advanced options" })).toHaveAttribute("aria-expanded", "true")
+  })
+
+  it("aria-controls references the content region's id", () => {
+    render(
+      <DisclosureGroup label="Advanced options" defaultExpanded>
+        content
+      </DisclosureGroup>,
+    )
+    const button = screen.getByRole("button", { name: "Advanced options" })
+    const controls = button.getAttribute("aria-controls")
+    expect(controls).toBeTruthy()
+    const content = document.getElementById(controls as string)
+    expect(content).toBeInTheDocument()
+    expect(content).toHaveClass("lq-disclosure-group-content")
+  })
+
+  it("the content region is absent from the DOM while collapsed", () => {
+    render(<DisclosureGroup label="Advanced options">content</DisclosureGroup>)
+    expect(screen.queryByText("content")).not.toBeInTheDocument()
+    expect(document.querySelector(".lq-disclosure-group-content")).not.toBeInTheDocument()
+  })
+
+  it("the content region is present, carrying children, while expanded", () => {
+    render(
+      <DisclosureGroup label="Advanced options" defaultExpanded>
+        content
+      </DisclosureGroup>,
+    )
+    expect(screen.getByText("content")).toBeInTheDocument()
+  })
+
+  it("has no blocking axe violations when collapsed (unit, HIG-warn policy)", async () => {
+    const { container } = render(<DisclosureGroup label="Advanced options">content</DisclosureGroup>)
+    expect(await runAxeUnit(container)).toEqual([])
+  })
+
+  it("has no blocking axe violations when expanded (unit, HIG-warn policy)", async () => {
+    const { container } = render(
+      <DisclosureGroup label="Advanced options" defaultExpanded>
+        content
+      </DisclosureGroup>,
+    )
+    expect(await runAxeUnit(container)).toEqual([])
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 2. Label — string vs. composite ReactNode (spec ## Anatomy, ## Variants)
+// ---------------------------------------------------------------------------
+describe("DisclosureGroup — label", () => {
+  it("renders a string label through Text with the headline/bold/primary defaults", () => {
+    render(<DisclosureGroup label="Advanced options">content</DisclosureGroup>)
+    const text = screen.getByText("Advanced options")
+    expect(text).toHaveClass("lq-text")
+    expect(text).toHaveAttribute("data-variant", "headline")
+    expect(text).toHaveAttribute("data-weight", "bold")
+    expect(text).toHaveAttribute("data-color", "primary")
+  })
+
+  it("renders a composite ReactNode label unwrapped (caller owns typography)", () => {
+    render(
+      <DisclosureGroup
+        label={
+          <span data-testid="custom-label">
+            <strong>Advanced</strong> options
+          </span>
+        }
+      >
+        content
+      </DisclosureGroup>,
+    )
+    expect(screen.getByTestId("custom-label")).toBeInTheDocument()
+    expect(screen.getByTestId("custom-label").querySelector(".lq-text")).not.toBeInTheDocument()
+  })
+
+  it("passes a custom <Text> label through unwrapped, owning its own typography (no double-wrap)", () => {
+    render(<DisclosureGroup label={<Text color="secondary">Advanced options</Text>}>content</DisclosureGroup>)
+    const text = screen.getByText("Advanced options")
+    expect(text).toHaveAttribute("data-color", "secondary")
+    // The custom Text is NOT re-wrapped by TextLabel — exactly one .lq-text.
+    expect(document.querySelectorAll(".lq-text")).toHaveLength(1)
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 3. Controlled / uncontrolled (spec ## Interaction, Acceptance #6)
+// ---------------------------------------------------------------------------
+describe("DisclosureGroup — controlled / uncontrolled", () => {
+  it("uncontrolled: defaultExpanded seeds internal state", () => {
+    render(
+      <DisclosureGroup label="Advanced options" defaultExpanded>
+        content
+      </DisclosureGroup>,
+    )
+    expect(screen.getByText("content")).toBeInTheDocument()
+  })
+
+  it("uncontrolled: defaults to collapsed when defaultExpanded is omitted", () => {
+    render(<DisclosureGroup label="Advanced options">content</DisclosureGroup>)
+    expect(screen.queryByText("content")).not.toBeInTheDocument()
+  })
+
+  it("uncontrolled: clicking the header toggles the internal state and fires onExpandedChange", () => {
+    const onExpandedChange = vi.fn()
+    render(
+      <DisclosureGroup label="Advanced options" onExpandedChange={onExpandedChange}>
+        content
+      </DisclosureGroup>,
+    )
+    const button = screen.getByRole("button", { name: "Advanced options" })
+    fireEvent.click(button)
+    expect(onExpandedChange).toHaveBeenCalledWith(true)
+    expect(button).toHaveAttribute("aria-expanded", "true")
+    expect(screen.getByText("content")).toBeInTheDocument()
+
+    fireEvent.click(button)
+    expect(onExpandedChange).toHaveBeenCalledWith(false)
+    expect(button).toHaveAttribute("aria-expanded", "false")
+    expect(screen.queryByText("content")).not.toBeInTheDocument()
+  })
+
+  it("uncontrolled: toggles even with no onExpandedChange supplied", () => {
+    render(<DisclosureGroup label="Advanced options">content</DisclosureGroup>)
+    fireEvent.click(screen.getByRole("button", { name: "Advanced options" }))
+    expect(screen.getByText("content")).toBeInTheDocument()
+  })
+
+  it("controlled: expanded prop drives the rendered state; a click does not mutate it internally", () => {
+    const onExpandedChange = vi.fn()
+    render(
+      <DisclosureGroup label="Advanced options" expanded={false} onExpandedChange={onExpandedChange}>
+        content
+      </DisclosureGroup>,
+    )
+    const button = screen.getByRole("button", { name: "Advanced options" })
+    expect(button).toHaveAttribute("aria-expanded", "false")
+
+    fireEvent.click(button)
+    expect(onExpandedChange).toHaveBeenCalledWith(true)
+    // The parent did not re-render with the new value — resolved state stays
+    // collapsed (no internal state mutation in controlled mode).
+    expect(button).toHaveAttribute("aria-expanded", "false")
+    expect(screen.queryByText("content")).not.toBeInTheDocument()
+  })
+
+  it("controlled: a round-trip through the parent's own state updates the rendered result", () => {
+    const Harness = () => {
+      const [open, setOpen] = useState(false)
+      return (
+        <DisclosureGroup label="Advanced options" expanded={open} onExpandedChange={setOpen}>
+          content
+        </DisclosureGroup>
+      )
+    }
+    render(<Harness />)
+    const button = screen.getByRole("button", { name: "Advanced options" })
+    expect(button).toHaveAttribute("aria-expanded", "false")
+    fireEvent.click(button)
+    expect(button).toHaveAttribute("aria-expanded", "true")
+    expect(screen.getByText("content")).toBeInTheDocument()
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 4. Keyboard activation (spec ## Interaction, ## Accessibility)
+// ---------------------------------------------------------------------------
+describe("DisclosureGroup — keyboard", () => {
+  it("Space toggles expansion", async () => {
+    const user = userEvent.setup()
+    const onExpandedChange = vi.fn()
+    render(
+      <DisclosureGroup label="Advanced options" onExpandedChange={onExpandedChange}>
+        content
+      </DisclosureGroup>,
+    )
+    screen.getByRole("button", { name: "Advanced options" }).focus()
+    await user.keyboard(" ")
+    expect(onExpandedChange).toHaveBeenCalledWith(true)
+    expect(screen.getByText("content")).toBeInTheDocument()
+  })
+
+  it("Enter toggles expansion", async () => {
+    const user = userEvent.setup()
+    const onExpandedChange = vi.fn()
+    render(
+      <DisclosureGroup label="Advanced options" onExpandedChange={onExpandedChange}>
+        content
+      </DisclosureGroup>,
+    )
+    screen.getByRole("button", { name: "Advanced options" }).focus()
+    await user.keyboard("{Enter}")
+    expect(onExpandedChange).toHaveBeenCalledWith(true)
+    expect(screen.getByText("content")).toBeInTheDocument()
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 5. Chevron rotation (spec ## Anatomy, ## Tokens)
+// ---------------------------------------------------------------------------
+describe("DisclosureGroup — chevron", () => {
+  it("the root carries data-expanded=false at rest (chevron rest orientation)", () => {
+    render(<DisclosureGroup label="Advanced options">content</DisclosureGroup>)
+    expect(document.querySelector(".lq-disclosure-group")).toHaveAttribute("data-expanded", "false")
+    expect(document.querySelector(".lq-disclosure-group-chevron")).toBeInTheDocument()
+  })
+
+  it("the root carries data-expanded=true once expanded (chevron rotated)", () => {
+    render(
+      <DisclosureGroup label="Advanced options" defaultExpanded>
+        content
+      </DisclosureGroup>,
+    )
+    expect(document.querySelector(".lq-disclosure-group")).toHaveAttribute("data-expanded", "true")
+  })
+
+  it("defaults to a chevron-right glyph with an accent tint inside the rotating wrapper", () => {
+    render(<DisclosureGroup label="Advanced options">content</DisclosureGroup>)
+    const wrapper = document.querySelector(".lq-disclosure-group-chevron")
+    expect(wrapper).toBeInTheDocument()
+    const icon = wrapper?.querySelector(".lq-icon")
+    expect(icon).toHaveAttribute("data-icon", "chevron-right")
+    expect(icon).toHaveAttribute("data-tint", "accent")
+  })
+
+  it("renders a custom icon inside the rotating chevron wrapper, replacing the default", () => {
+    render(
+      <DisclosureGroup label="Advanced options" icon={<Icon name="chevron-up-down" tint="green" />}>
+        content
+      </DisclosureGroup>,
+    )
+    const wrapper = document.querySelector(".lq-disclosure-group-chevron")
+    expect(wrapper?.querySelector('[data-icon="chevron-up-down"]')).toBeInTheDocument()
+    expect(wrapper?.querySelector('[data-icon="chevron-right"]')).not.toBeInTheDocument()
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 5b. Roll transition — reveal grid + exit lifecycle (spec ## Motion)
+// ---------------------------------------------------------------------------
+describe("DisclosureGroup — roll transition", () => {
+  it("wraps expanded children in the rolling grid region (content + clipping inner)", () => {
+    render(
+      <DisclosureGroup label="Advanced options" defaultExpanded>
+        content
+      </DisclosureGroup>,
+    )
+    const region = document.querySelector(".lq-disclosure-group-content")
+    expect(region).toBeInTheDocument()
+    const inner = region?.querySelector(".lq-disclosure-group-content-inner")
+    expect(inner).toBeInTheDocument()
+    expect(inner).toHaveTextContent("content")
+  })
+
+  it("does not arm the roll on the initial render — only a real toggle stamps data-animate", () => {
+    // Even an initially-expanded group must NOT roll on load: the latch is
+    // absent until the user actually toggles.
+    render(
+      <DisclosureGroup label="Advanced options" defaultExpanded>
+        content
+      </DisclosureGroup>,
+    )
+    const root = document.querySelector(".lq-disclosure-group")
+    expect(root).not.toHaveAttribute("data-animate")
+
+    fireEvent.click(screen.getByRole("button", { name: "Advanced options" }))
+    expect(root).toHaveAttribute("data-animate", "true")
+  })
+
+  // The roll is a pure-CSS keyframe (§12 exemption note, cf. button.test.tsx):
+  // jsdom has no Web Animations API to schedule or query, so `fireEvent.
+  // animationEnd(...)` below dispatches a real AnimationEvent at the content
+  // region — the same DOM signal a completed CSS Animation fires in a real
+  // browser — and asserts the unmount contract that signal drives.
+  //
+  // Where matchMedia exists AND reduced-motion is off, collapse is deferred:
+  // the region stays mounted (root data-expanded=false plays the roll-out) and
+  // unmounts only on the content's animationend — synced with the chevron
+  // rotating back on the same duration.
+  describe("with an available exit animation", () => {
+    const stubMatchMedia = (prefersReduced: boolean): void => {
+      window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+        matches: prefersReduced,
+        media: query,
+        onchange: null,
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        dispatchEvent: vi.fn(),
+      })) as unknown as typeof window.matchMedia
+    }
+
+    afterEach(() => {
+      // Restore jsdom's default (no matchMedia) so the other suites keep taking
+      // the synchronous-unmount path.
+      window.matchMedia = undefined as unknown as typeof window.matchMedia
+    })
+
+    it("keeps content mounted through the roll-out, then unmounts on animationend", () => {
+      stubMatchMedia(false)
+      // Collapse via the header (a real toggle arms the roll latch); an external
+      // prop flip would not animate and would unmount at once.
+      render(
+        <DisclosureGroup label="Advanced options" defaultExpanded>
+          content
+        </DisclosureGroup>,
+      )
+      expect(screen.getByText("content")).toBeInTheDocument()
+
+      fireEvent.click(screen.getByRole("button", { name: "Advanced options" }))
+      // Still mounted for the roll-out, with the root flipped so the roll-out
+      // keyframe + chevron rotate-back run together.
+      const region = document.querySelector(".lq-disclosure-group-content")
+      expect(region).toBeInTheDocument()
+      expect(document.querySelector(".lq-disclosure-group")).toHaveAttribute("data-expanded", "false")
+
+      // The roll-out finished → unmount.
+      fireEvent.animationEnd(region as Element)
+      expect(document.querySelector(".lq-disclosure-group-content")).not.toBeInTheDocument()
+    })
+
+    it("ignores the roll-IN's animationend while still expanded", () => {
+      stubMatchMedia(false)
+      render(
+        <DisclosureGroup label="Advanced options" defaultExpanded>
+          content
+        </DisclosureGroup>,
+      )
+      fireEvent.animationEnd(document.querySelector(".lq-disclosure-group-content") as Element)
+      expect(document.querySelector(".lq-disclosure-group-content")).toBeInTheDocument()
+    })
+
+    it("prefers-reduced-motion collapses immediately (no roll-out to await)", () => {
+      stubMatchMedia(true)
+      render(
+        <DisclosureGroup label="Advanced options" defaultExpanded>
+          content
+        </DisclosureGroup>,
+      )
+      fireEvent.click(screen.getByRole("button", { name: "Advanced options" }))
+      expect(document.querySelector(".lq-disclosure-group-content")).not.toBeInTheDocument()
+    })
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 6. Variant — plain (default) vs. translucent (spec ## Variants, ## Tokens)
+//    Acceptance criteria #7
+// ---------------------------------------------------------------------------
+describe("DisclosureGroup — variant", () => {
+  it("defaults variant to plain, no lq-glass class", () => {
+    render(<DisclosureGroup label="Advanced options">content</DisclosureGroup>)
+    const root = document.querySelector(".lq-disclosure-group") as HTMLElement
+    expect(root).toHaveAttribute("data-variant", "plain")
+    expect(root).not.toHaveClass("lq-glass")
+    expect(root).not.toHaveAttribute("data-glass-material")
+  })
+
+  it("applies lq-glass + data-glass-* attributes only when variant=translucent", () => {
+    render(
+      <DisclosureGroup label="Advanced options" variant="translucent">
+        content
+      </DisclosureGroup>,
+    )
+    const root = document.querySelector(".lq-disclosure-group") as HTMLElement
+    expect(root).toHaveAttribute("data-variant", "translucent")
+    expect(root).toHaveClass("lq-glass")
+    expect(root).toHaveAttribute("data-glass-material")
+    expect(root).toHaveAttribute("data-glass-perf")
+  })
+
+  it("has no blocking axe violations when translucent (unit, HIG-warn policy)", async () => {
+    const { container } = render(
+      <DisclosureGroup label="Advanced options" variant="translucent">
+        content
+      </DisclosureGroup>,
+    )
+    expect(await runAxeUnit(container)).toEqual([])
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 7. Disabled (spec ## States, ## Accessibility)
+// ---------------------------------------------------------------------------
+describe("DisclosureGroup — disabled", () => {
+  it("renders a native disabled attribute", () => {
+    render(
+      <DisclosureGroup label="Advanced options" disabled>
+        content
+      </DisclosureGroup>,
+    )
+    expect(screen.getByRole("button", { name: "Advanced options" })).toBeDisabled()
+  })
+
+  it("stamps data-disabled as a styling hook", () => {
+    render(
+      <DisclosureGroup label="Advanced options" disabled>
+        content
+      </DisclosureGroup>,
+    )
+    expect(screen.getByRole("button", { name: "Advanced options" })).toHaveAttribute("data-disabled", "true")
+  })
+
+  it("leaves an unset disabled without the data-disabled hook", () => {
+    render(<DisclosureGroup label="Advanced options">content</DisclosureGroup>)
+    expect(screen.getByRole("button", { name: "Advanced options" })).not.toHaveAttribute("data-disabled")
+  })
+
+  it("a disabled header neither toggles nor fires onExpandedChange on click", () => {
+    const onExpandedChange = vi.fn()
+    render(
+      <DisclosureGroup label="Advanced options" disabled onExpandedChange={onExpandedChange}>
+        content
+      </DisclosureGroup>,
+    )
+    fireEvent.click(screen.getByRole("button", { name: "Advanced options" }))
+    expect(onExpandedChange).not.toHaveBeenCalled()
+    expect(screen.queryByText("content")).not.toBeInTheDocument()
+  })
+
+  it("a disabled header does not toggle on keyboard activation", async () => {
+    const user = userEvent.setup()
+    const onExpandedChange = vi.fn()
+    render(
+      <DisclosureGroup label="Advanced options" disabled onExpandedChange={onExpandedChange}>
+        content
+      </DisclosureGroup>,
+    )
+    // A disabled button is removed from the tab order — focus() is a no-op,
+    // so Space/Enter never reaches it. Assert no state change either way.
+    screen.getByRole("button", { name: "Advanced options" }).focus()
+    await user.keyboard(" ")
+    expect(onExpandedChange).not.toHaveBeenCalled()
+    expect(screen.queryByText("content")).not.toBeInTheDocument()
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 8. Nesting (spec ## Interaction — Nesting)
+// ---------------------------------------------------------------------------
+describe("DisclosureGroup — nesting", () => {
+  it("a nested DisclosureGroup renders its own independent root and toggles independently", () => {
+    render(
+      <DisclosureGroup label="Network" defaultExpanded>
+        <DisclosureGroup label="Wi-Fi">wifi content</DisclosureGroup>
+      </DisclosureGroup>,
+    )
+    const roots = document.querySelectorAll(".lq-disclosure-group")
+    expect(roots).toHaveLength(2)
+
+    const parent = screen.getByRole("button", { name: "Network" })
+    const child = screen.getByRole("button", { name: "Wi-Fi" })
+    expect(parent).toHaveAttribute("aria-expanded", "true")
+    expect(child).toHaveAttribute("aria-expanded", "false")
+    expect(screen.queryByText("wifi content")).not.toBeInTheDocument()
+
+    // Expanding the nested group does not affect the parent.
+    fireEvent.click(child)
+    expect(child).toHaveAttribute("aria-expanded", "true")
+    expect(screen.getByText("wifi content")).toBeInTheDocument()
+    expect(parent).toHaveAttribute("aria-expanded", "true")
+
+    // Collapsing the parent unmounts the nested group at its OWN current
+    // state (still expanded) rather than resetting it.
+    fireEvent.click(parent)
+    expect(parent).toHaveAttribute("aria-expanded", "false")
+    expect(screen.queryByRole("button", { name: "Wi-Fi" })).not.toBeInTheDocument()
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 8b. onClick escape hatch (spec ## Interaction — Tap callback)
+// ---------------------------------------------------------------------------
+describe("DisclosureGroup — onClick", () => {
+  it("fires onClick with the DOM event on a pointer activation, alongside the toggle", () => {
+    const onClick = vi.fn()
+    const onExpandedChange = vi.fn()
+    render(
+      <DisclosureGroup label="Advanced options" onClick={onClick} onExpandedChange={onExpandedChange}>
+        content
+      </DisclosureGroup>,
+    )
+    fireEvent.click(screen.getByRole("button", { name: "Advanced options" }))
+    expect(onClick).toHaveBeenCalledTimes(1)
+    expect(onClick.mock.calls[0]?.[0]).toHaveProperty("type", "click")
+    // Both handlers fire; the toggle still resolves.
+    expect(onExpandedChange).toHaveBeenCalledWith(true)
+  })
+
+  it("fires onClick on keyboard activation (Enter)", async () => {
+    const user = userEvent.setup()
+    const onClick = vi.fn()
+    render(
+      <DisclosureGroup label="Advanced options" onClick={onClick}>
+        content
+      </DisclosureGroup>,
+    )
+    screen.getByRole("button", { name: "Advanced options" }).focus()
+    await user.keyboard("{Enter}")
+    expect(onClick).toHaveBeenCalledTimes(1)
+  })
+
+  it("never fires onClick while disabled (native button suppresses the click)", () => {
+    const onClick = vi.fn()
+    render(
+      <DisclosureGroup label="Advanced options" disabled onClick={onClick}>
+        content
+      </DisclosureGroup>,
+    )
+    fireEvent.click(screen.getByRole("button", { name: "Advanced options" }))
+    expect(onClick).not.toHaveBeenCalled()
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 8c. Optional children — a childless group is a pure header toggle
+//     (spec ## Anatomy, prop map)
+// ---------------------------------------------------------------------------
+describe("DisclosureGroup — optional children", () => {
+  it("renders a childless group and toggles without mounting a content region", () => {
+    const onExpandedChange = vi.fn()
+    render(<DisclosureGroup label="Advanced options" onExpandedChange={onExpandedChange} />)
+    const button = screen.getByRole("button", { name: "Advanced options" })
+    expect(button).toHaveAttribute("aria-expanded", "false")
+
+    fireEvent.click(button)
+    expect(onExpandedChange).toHaveBeenCalledWith(true)
+    expect(button).toHaveAttribute("aria-expanded", "true")
+    // No children → nothing to roll: the reveal region only mounts for a
+    // children-bearing group.
+    expect(document.querySelector(".lq-disclosure-group-content")).not.toBeInTheDocument()
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 9. className composition & ref forwarding
+// ---------------------------------------------------------------------------
+describe("DisclosureGroup — className & ref", () => {
+  it("applies the lq-disclosure-group class and no literal 'undefined'", () => {
+    render(<DisclosureGroup label="Advanced options">content</DisclosureGroup>)
+    const root = document.querySelector(".lq-disclosure-group") as HTMLElement
+    expect(root.className).toContain("lq-disclosure-group")
+    expect(root.className.split(/\s+/)).not.toContain("undefined")
+  })
+
+  it("forwards a consumer className", () => {
+    render(
+      <DisclosureGroup label="Advanced options" className="custom-group">
+        content
+      </DisclosureGroup>,
+    )
+    const classes = (document.querySelector(".lq-disclosure-group") as HTMLElement).className.split(/\s+/)
+    expect(classes).toContain("lq-disclosure-group")
+    expect(classes).toContain("custom-group")
+  })
+
+  it("forwards an object ref to the rendered root <div>", () => {
+    const ref = createRef<HTMLElement>()
+    render(
+      <DisclosureGroup label="Advanced options" ref={ref}>
+        content
+      </DisclosureGroup>,
+    )
+    expect(ref.current).toBeInstanceOf(HTMLElement)
+    expect(ref.current?.tagName).toBe("DIV")
+    expect(ref.current).toHaveClass("lq-disclosure-group")
+  })
+
+  it("supports a callback ref", () => {
+    let node: HTMLElement | null = null
+    render(
+      <DisclosureGroup
+        label="Advanced options"
+        ref={(n) => {
+          node = n
+        }}
+      >
+        content
+      </DisclosureGroup>,
+    )
+    expect(node).toBeInstanceOf(HTMLElement)
+  })
+})

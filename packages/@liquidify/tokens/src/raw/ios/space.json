@@ -1,6 +1,7 @@
 {
   "space": {
     "$type": "dimension",
+    "1": { "$value": "1pt" },
     "2": { "$value": "2pt" },
     "4": { "$value": "4pt" },
     "8": { "$value": "8pt" },

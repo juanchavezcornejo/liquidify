@@ -97,18 +97,28 @@ describe("StoryBlock", () => {
     expect(screen.getByRole("button", { name: "demo" })).toBeInTheDocument()
   })
 
-  it("borders use the separator token, not a raw rgba literal (A20)", () => {
+  it("outer border uses the Divider hairline token, not a raw rgba literal (A20)", () => {
     const { container } = render(
       <StoryBlock title="t" details="d">
         <span>c</span>
       </StoryBlock>,
     )
     const outer = container.firstChild as HTMLDivElement
-    expect(outer.style.border).toContain("var(--lq-color-separator)")
+    expect(outer.style.border).toContain("var(--lq-color-system-gray-3-default-light)")
+    expect(outer.style.border).toContain("var(--lq-color-system-gray-3-default-dark)")
     expect(outer.style.border).not.toMatch(/rgba\(/)
+  })
+
+  it("separates the header from content with the shared Divider component", () => {
+    const { container } = render(
+      <StoryBlock title="t" details="d">
+        <span>c</span>
+      </StoryBlock>,
+    )
+    const outer = container.firstChild as HTMLDivElement
     const divider = outer.children[1] as HTMLDivElement
-    expect(divider.style.borderTop).toContain("var(--lq-color-separator)")
-    expect(divider.style.borderTop).not.toMatch(/rgba\(/)
+    expect(divider).toHaveAttribute("role", "separator")
+    expect(divider.className).toContain("lq-divider")
   })
 })
 

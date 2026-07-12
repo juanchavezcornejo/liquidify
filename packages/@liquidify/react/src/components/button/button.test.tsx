@@ -85,6 +85,7 @@ describe("Button — variant prop", () => {
     "borderless",
     "glass",
     "glassProminent",
+    "translucent",
   ] as const
 
   for (const variant of variants) {

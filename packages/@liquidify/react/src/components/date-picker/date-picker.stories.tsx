@@ -1,0 +1,86 @@
+"use client"
+
+import type { Meta, StoryObj } from "@storybook/react"
+import { type ReactElement, useEffect, useRef } from "react"
+import { Caption, Row, Stack, StoryBlock } from "../../story-kit"
+import { DatePicker } from "./date-picker"
+
+// Deterministic reference date — the reference screenshot's month + selection
+// (September 23, 2021). Never `new Date()` in a story: visual-parity grading
+// (`/check-component`) needs a fixed render, not today's real date.
+const SEP_23_2021 = new Date(2021, 8, 23)
+
+// Demo-only wrapper (dev tooling, not shipped component code): focuses the
+// roving-tabindex day cell after mount so the "focused" cell in the States &
+// Content section renders its real :focus-visible ring, not a simulated one.
+const FocusedDatePicker = (): ReactElement => {
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    ref.current?.querySelector<HTMLElement>('[tabindex="0"]')?.focus()
+  }, [])
+  return <DatePicker aria-label="Focused example" defaultValue={SEP_23_2021} ref={ref} />
+}
+
+// Demo-only wrapper: clicks the header's month/year DisclosureGroup open on
+// mount, so the disclosed month + year wheel selector renders for visual
+// review without a user interaction (mirrors FocusedDatePicker above).
+const ExpandedDatePicker = (): ReactElement => {
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    ref.current?.querySelector<HTMLButtonElement>(".lq-disclosure-group-header")?.click()
+  }, [])
+  return <DatePicker aria-label="Expanded example" defaultValue={SEP_23_2021} ref={ref} />
+}
+
+const meta = {
+  title: "Controls/DatePicker",
+  component: DatePicker,
+  args: { "aria-label": "Due date", defaultValue: SEP_23_2021 },
+  argTypes: {
+    disabled: { control: "boolean" },
+  },
+} satisfies Meta<typeof DatePicker>
+
+export default meta
+
+type Story = StoryObj<typeof meta>
+
+export const Default: Story = {
+  render: () => (
+    // No wrapper styling: the page renders DatePickers 1:1 with the engine;
+    // layout and prose come only from the sanctioned story-kit primitives
+    // (ADR-0020).
+    <Stack>
+      <StoryBlock
+        title="Styles"
+        details="The .graphical month-grid calendar pinned to the reference screenshot's month — September 2021, day 23 selected."
+      >
+        <DatePicker aria-label="Due date" defaultValue={SEP_23_2021} />
+      </StoryBlock>
+
+      <StoryBlock
+        title="States & Content"
+        details="Four control states — default (idle), focused (a day cell showing the :focus-visible ring), expanded (the header's month/year wheel disclosure open), and disabled."
+      >
+        <Row gap="var(--lq-space-24)">
+          <Stack gap="var(--lq-space-8)" align="center">
+            <DatePicker aria-label="Default example" defaultValue={SEP_23_2021} />
+            <Caption>default</Caption>
+          </Stack>
+          <Stack gap="var(--lq-space-8)" align="center">
+            <FocusedDatePicker />
+            <Caption>focused</Caption>
+          </Stack>
+          <Stack gap="var(--lq-space-8)" align="center">
+            <ExpandedDatePicker />
+            <Caption>expanded</Caption>
+          </Stack>
+          <Stack gap="var(--lq-space-8)" align="center">
+            <DatePicker aria-label="Disabled example" defaultValue={SEP_23_2021} disabled />
+            <Caption>disabled</Caption>
+          </Stack>
+        </Row>
+      </StoryBlock>
+    </Stack>
+  ),
+}

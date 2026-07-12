@@ -105,6 +105,20 @@ ancestry, which still reaches `ControlProps` / `SizedControlProps`);
 `shared_props_base` adds `TintableControlProps` to its base set;
 `restricted_colors` still validates any re-declared `tint` as `LiquidColor`.
 
+## Amendment (2026-07-11) — Link joins the tintable+sized controls (LQ-721)
+
+`Link` originally shipped as a fixed-geometry, restricted-variant control (its
+spec cited this ADR for the non-sizable stance). LQ-721 makes `Link` the shared
+base `ShareLink` composes, so it must carry ShareLink's full surface — the
+complete `ButtonVariant` set and the `small · regular · large` size axis. `Link`
+therefore moves to `extends SizedControlProps, TintableControlProps` (the
+tintable+sized pattern already sanctioned above, line "a tintable+sized control
+`extends SizedControlProps, TintableControlProps`"). No checker changes: it
+reaches `SizedControlProps` through its heritage, so `size_sized_controls_only`
+and `shared_props_base` accept it unchanged. This is a per-component application
+of the existing hierarchy, recorded here because Link's earlier spec named this
+ADR as the authority for its (now-lifted) non-sizable stance.
+
 ## Rejected alternatives
 
 - **Keep the single flat `LiquidComponentProps` base (ADR-0021).** It cannot

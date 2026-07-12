@@ -18,9 +18,10 @@
  * decorative default all stay the same. An unregistered name renders the
  * placeholder, so a consumer is never blocked on the set being complete.
  *
- * Lives at the package `src/` root (alongside `slot.tsx`), NOT under
- * `components/<name>/`, so the five-file `component_files` convention does not
- * apply — it is a shared primitive, not a catalogued component.
+ * Lives at the package `src/` root, NOT under `components/<name>/`, so the
+ * five-file `component_files` convention does not apply — it is an exported
+ * primitive, not a catalogued component. (The internal `Slot` asChild primitive
+ * lives under `shared/`; Icon is public, so it stays at the entry-point root.)
  *
  * @example
  * ```tsx
@@ -238,6 +239,37 @@ const ICON_GLYPHS = {
     </>
   ),
   /**
+   * chevron-left — a single left-pointing chevron, the "previous" affordance
+   * (e.g. a DatePicker's previous-month nav arrow). Self-drawn open polyline
+   * via `.lq-icon-wave`. Generic web name (NOT the SF Symbol `chevron.left`);
+   * no Apple vector paths (see registry note above).
+   */
+  "chevron-left": (
+    <path
+      className="lq-icon-wave"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      d="M14.5 7 9.5 12 14.5 17"
+    />
+  ),
+  /**
+   * chevron-right — a single right-pointing chevron, the "next" / "disclose"
+   * affordance (a DatePicker's next-month nav arrow and its month/year
+   * disclosure glyph). Self-drawn open polyline via `.lq-icon-wave`. Generic
+   * web name (NOT the SF Symbol `chevron.right`); no Apple vector paths (see
+   * registry note above).
+   */
+  "chevron-right": (
+    <path
+      className="lq-icon-wave"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      d="M9.5 7 14.5 12 9.5 17"
+    />
+  ),
+  /**
    * checkmark — a tick, the selected-row marker in a Picker menu / listbox.
    * Self-drawn open polyline via `.lq-icon-wave`. Generic web name (NOT the SF
    * Symbol `checkmark`); no Apple vector paths (see registry note above).
@@ -251,6 +283,210 @@ const ICON_GLYPHS = {
       d="M5 12.5 10 17.5 19 7"
     />
   ),
+  /**
+   * copy — two overlapping document rectangles, the "Copy" / "Duplicate" action.
+   * Self-drawn: a front rounded rect + a back document outline. Generic web name
+   * (NOT the SF Symbol `doc.on.doc`); no Apple vector paths.
+   */
+  copy: (
+    <>
+      <rect className="lq-icon-wave" strokeWidth="2" x="9" y="9" width="11" height="11" rx="2" />
+      <path
+        className="lq-icon-wave"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"
+      />
+    </>
+  ),
+  /**
+   * share — a tray with an up-arrow rising out of it, the "Share" action.
+   * Self-drawn: an up arrow over an open-topped box. Generic web name (NOT the
+   * SF Symbol `square.and.arrow.up`); no Apple vector paths.
+   */
+  share: (
+    <>
+      <path className="lq-icon-wave" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" d="M12 15V4" />
+      <path className="lq-icon-wave" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" d="M8 8l4-4 4 4" />
+      <path
+        className="lq-icon-wave"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M7 11H5a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7a1 1 0 0 0-1-1h-2"
+      />
+    </>
+  ),
+  /**
+   * trash — a waste bin with lid, handle, and two staves, the "Delete" action.
+   * Self-drawn from basic strokes. Generic web name (NOT the SF Symbol `trash`);
+   * no Apple vector paths.
+   */
+  trash: (
+    <>
+      <path className="lq-icon-wave" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" d="M4 7h16" />
+      <path
+        className="lq-icon-wave"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"
+      />
+      <path
+        className="lq-icon-wave"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M6 7l1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13"
+      />
+      <path className="lq-icon-wave" strokeWidth="2" strokeLinecap="round" d="M10 11v6M14 11v6" />
+    </>
+  ),
+  /**
+   * folder — a classic tabbed folder outline, the "Move to…" action.
+   * Self-drawn from a single stroked path. Generic web name (NOT the SF Symbol
+   * `folder`); no Apple vector paths.
+   */
+  folder: (
+    <path
+      className="lq-icon-wave"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      d="M3 7a1 1 0 0 1 1-1h5l2 2h8a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"
+    />
+  ),
+  /**
+   * doc.text — a document page with a folded top-right corner, the "file" /
+   * "Terms" glyph (the GroupBox "Label with icon" section). Dotted key mirrors
+   * the `ellipsis.circle`/`dot.radiowaves.right` precedent. LICENSING: path from
+   * Lucide (ISC), a permissive set allowed by the registry note above; not an
+   * Apple SF Symbol vector. Stroked (`.lq-icon-wave`, `fill: none`).
+   */
+  "doc.text": (
+    <>
+      {/* Page body */}
+      <path
+        className="lq-icon-wave"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"
+      />
+      {/* Folded corner */}
+      <path
+        className="lq-icon-wave"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M14 2v4a2 2 0 0 0 2 2h4"
+      />
+    </>
+  ),
+  /**
+   * gear — a cog with eight rounded lobes and a centre bore, the "Settings"
+   * glyph (the Label gallery's `titleAndIcon` pairing). LICENSING: path from
+   * Lucide (ISC), a permissive set allowed by the registry note above; not an
+   * Apple SF Symbol. Generic web name (`gear`, NOT the SF Symbol `gearshape`).
+   * Stroked (`.lq-icon-wave`, `fill: none`) like the other Lucide glyphs here.
+   */
+  gear: (
+    <>
+      {/* Cog body: eight rounded lobes around a circular hub */}
+      <path
+        className="lq-icon-wave"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"
+      />
+      {/* Centre bore */}
+      <circle className="lq-icon-wave" strokeWidth="2" cx="12" cy="12" r="3" />
+    </>
+  ),
+  /**
+   * image — a framed picture: rounded rect frame, a sun disc, and a mountain
+   * ridge, the generic "photo" glyph. LICENSING: path from Lucide (ISC), a
+   * permissive set allowed by the registry note above; not an SF Symbol.
+   */
+  image: (
+    <>
+      <rect className="lq-icon-wave" strokeWidth="2" x="3" y="3" width="18" height="18" rx="2" ry="2" />
+      <circle className="lq-icon-glyph" cx="9" cy="9" r="2" />
+      <path
+        className="lq-icon-wave"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"
+      />
+    </>
+  ),
+  /**
+   * dot.radiowaves.right — a source dot with three arcs radiating rightward,
+   * the "signal emitting" glyph flanking the LabeledContent "Bluetooth" row.
+   * Self-drawn: a filled source dot + three concentric right-opening arcs (same
+   * `.lq-icon-wave` treatment as `volume-high`). Dotted key mirrors the existing
+   * `ellipsis.circle` precedent; no Apple SF Symbol vector paths (see registry
+   * note above) — the arcs are basic elliptical arcs, not Apple's glyph.
+   */
+  "dot.radiowaves.right": (
+    <>
+      {/* Source dot */}
+      <circle className="lq-icon-glyph" cx="6" cy="12" r="2" />
+      {/* Small arc */}
+      <path className="lq-icon-wave" strokeWidth="1.5" strokeLinecap="round" d="M10 9a4 4 0 0 1 0 6" />
+      {/* Medium arc */}
+      <path className="lq-icon-wave" strokeWidth="1.5" strokeLinecap="round" d="M13 7a6.5 6.5 0 0 1 0 10" />
+      {/* Large arc */}
+      <path className="lq-icon-wave" strokeWidth="1.5" strokeLinecap="round" d="M16 5a8.5 8.5 0 0 1 0 14" />
+    </>
+  ),
+  /**
+   * bookmark — a ribbon bookmark with a notched foot, the "saved item" glyph
+   * (EmptyState "No Bookmarks"). LICENSING: path from Lucide (ISC), a permissive
+   * set allowed by the registry note above; not an Apple SF Symbol.
+   */
+  bookmark: (
+    <path
+      className="lq-icon-wave"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      d="M6 4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17l-6-4-6 4z"
+    />
+  ),
+  /**
+   * search — a magnifying glass: a ring plus a diagonal handle, the "no results"
+   * glyph (EmptyState search). LICENSING: path from Lucide (ISC); not an SF Symbol.
+   */
+  search: (
+    <>
+      <circle className="lq-icon-wave" strokeWidth="2" cx="10.5" cy="10.5" r="6.5" />
+      <path className="lq-icon-wave" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" d="m20 20-4.8-4.8" />
+    </>
+  ),
+  /**
+   * wifi.slash — three signal arcs and a source dot crossed by a diagonal slash,
+   * the "no network connection" glyph (EmptyState offline). Self-drawn: same arc
+   * family as `dot.radiowaves.right`, upward-opening, plus a slash stroke. Dotted
+   * key mirrors the `ellipsis.circle` precedent; no Apple SF Symbol vector paths.
+   */
+  "wifi.slash": (
+    <>
+      {/* Large arc */}
+      <path className="lq-icon-wave" strokeWidth="1.5" strokeLinecap="round" d="M2 8.5a15 15 0 0 1 20 0" />
+      {/* Medium arc */}
+      <path className="lq-icon-wave" strokeWidth="1.5" strokeLinecap="round" d="M5 12a10 10 0 0 1 14 0" />
+      {/* Small arc */}
+      <path className="lq-icon-wave" strokeWidth="1.5" strokeLinecap="round" d="M8.5 15.5a5 5 0 0 1 7 0" />
+      {/* Source dot */}
+      <circle className="lq-icon-glyph" cx="12" cy="19" r="1.2" />
+      {/* Slash */}
+      <path className="lq-icon-wave" strokeWidth="2" strokeLinecap="round" d="M3 3 21 21" />
+    </>
+  ),
 } satisfies Record<string, ReactNode>
 
 /**
@@ -258,6 +494,15 @@ const ICON_GLYPHS = {
  * unregistered name renders the placeholder — but the known names autocomplete.
  */
 export type IconName = keyof typeof ICON_GLYPHS
+
+/**
+ * Every registered glyph name, in registry declaration order — the runtime
+ * companion to the {@link IconName} type. Drives dynamic galleries (the
+ * Storybook page maps over this) so a newly-registered glyph shows up without a
+ * hand-edit. Not re-exported from the package barrel: it is a demo/introspection
+ * aid, not part of the consumer API surface.
+ */
+export const ICON_NAMES = Object.keys(ICON_GLYPHS) as IconName[]
 
 /**
  * Props for the {@link Icon} primitive.

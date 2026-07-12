@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from "react"
+import { Divider } from "../components/divider/divider"
 
 /**
  * Themed layout + caption primitives for Storybook pages (LQ-534, ADR-0020).
@@ -147,6 +148,13 @@ const BLOCK_TITLE_STYLE: CSSProperties = {
   color: "light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark))",
 }
 
+// The Divider hairline colour (`.lq-divider` background, styles.css) lifted to
+// a token expression so the StoryBlock outer card outlines in the same
+// scheme-aware system-gray-3 rule the in-card Divider draws — one consistent
+// hairline for the whole block, not two separator tokens.
+const DIVIDER_HAIRLINE =
+  "light-dark(var(--lq-color-system-gray-3-default-light), var(--lq-color-system-gray-3-default-dark))"
+
 const BLOCK_DETAILS_STYLE: CSSProperties = {
   margin: 0,
   fontSize: "var(--lq-font-size-body)",
@@ -172,7 +180,7 @@ export const StoryBlock = ({ title, details, children }: StoryBlockProps) => (
       display: "flex",
       flexDirection: "column",
       gap: "var(--lq-space-12)",
-      border: "1.5px solid var(--lq-color-separator)",
+      border: `var(--lq-space-1) solid ${DIVIDER_HAIRLINE}`,
       borderRadius: "var(--lq-radius-14)",
       padding: "var(--lq-space-16)",
     }}
@@ -181,10 +189,9 @@ export const StoryBlock = ({ title, details, children }: StoryBlockProps) => (
       <p style={BLOCK_TITLE_STYLE}>{title}</p>
       <p style={BLOCK_DETAILS_STYLE}>{details}</p>
     </div>
+    <Divider />
     <div
       style={{
-        borderTop: "1.5px solid var(--lq-color-separator)",
-        paddingTop: "var(--lq-space-12)",
         display: "flex",
         justifyContent: "center",
         alignItems: "center",

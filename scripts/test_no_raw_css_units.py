@@ -275,6 +275,51 @@ class TestMaskLuminanceCarveOut:
         colors = [r for r in reports if 'color' in r.message.lower()]
         assert len(colors) == 1
 
+    def test_multiline_mask_black_exempt(self, fake_tokens: Path):
+        # The #000 luminance stop wraps onto a continuation line of a multi-line
+        # mask declaration (the gauge track pattern) — still exempt.
+        content = (
+            ".x {\n"
+            "  mask: radial-gradient(\n"
+            "    circle at 50% 50%,\n"
+            "    transparent var(--lq-space-8),\n"
+            "    #000 var(--lq-space-8)\n"
+            "  );\n"
+            "}\n"
+        )
+        reports = _run_on(content, fake_tokens, suffix=".css")
+        colors = [r for r in reports if 'color' in r.message.lower()]
+        assert colors == []
+
+    def test_multiline_mask_tinted_still_flagged(self, fake_tokens: Path):
+        # A tinted stop on a mask continuation line is a real colour mistake —
+        # the multi-line carve-out must not launder it through.
+        content = (
+            ".x {\n"
+            "  mask: radial-gradient(\n"
+            "    circle at 50% 50%,\n"
+            "    transparent 0,\n"
+            "    #3af 100%\n"
+            "  );\n"
+            "}\n"
+        )
+        reports = _run_on(content, fake_tokens, suffix=".css")
+        colors = [r for r in reports if 'color' in r.message.lower()]
+        assert len(colors) == 1
+
+    def test_black_after_mask_decl_closed_still_flagged(self, fake_tokens: Path):
+        # Once the mask declaration's ``;`` closes, a later raw colour is NOT
+        # exempt — the carry-state must reset at the semicolon.
+        content = (
+            ".x {\n"
+            "  mask: radial-gradient(transparent, #000);\n"
+            "  color: #000;\n"
+            "}\n"
+        )
+        reports = _run_on(content, fake_tokens, suffix=".css")
+        colors = [r for r in reports if 'color' in r.message.lower()]
+        assert len(colors) == 1
+
 
 class TestRealStylesCss:
     def test_real_styles_css_has_zero_errors(self):

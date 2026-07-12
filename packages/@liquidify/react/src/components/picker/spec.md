@@ -47,8 +47,8 @@ root depends on the active `variant`:
 - **`wheel`** — root is `<div role="listbox" aria-label="…">` wrapping a
   custom scroll-snap drum. The drum is a scrollable column of option rows that
   snaps by row height; the center row is the selected value and sits on a
-  horizontal translucent glass band (`GlassPrimitive material="clear"
-  perf="high"`) spanning the full width. Neighbor rows fade with distance via
+  horizontal solid-fill selection band (`.lq-picker-wheel-band`, quaternary
+  label fill — see §Colour) spanning the full width. Neighbor rows fade with distance via
   CSS opacity off scroll position. The accessible surface provides a fallback
   (roving-`aria-selected` listbox) for AT; the visual drum is `aria-hidden` on
   its individual fading rows, leaving only the selected item announced.
@@ -234,9 +234,16 @@ lens/glass custom-prop carve-out via `GlassPrimitive` is permitted inline).
   `color-mix(in srgb, light-dark(var(--lq-color-bg-primary), …light-grey…)
   <indicator-alpha>%, transparent)` via `--lq-picker-indicator-alpha`; scheme-
   adaptive. Pill radius `--lq-radius-pill`; pill inset `--lq-picker-pad`.
-- **Selection band (`wheel`):** `GlassPrimitive material="clear"` horizontal
-  band spanning the full drum width; same coat mechanism. Radius
-  `--lq-radius-regular`; height `--lq-picker-wheel-band-h`.
+- **Selection band (`wheel`):** a solid-fill `aria-hidden` `<div
+  class="lq-picker-wheel-band">` spanning the drum width, inset
+  `--lq-picker-wheel-band-inset` each side. Fill `--lq-picker-wheel-band-fill`
+  = `light-dark(var(--lq-color-label-quaternary-light),
+  var(--lq-color-label-quaternary-dark))` — a pure per-scheme token (no manual
+  opacity / `color-mix`); the quaternary label colour already carries the
+  scheme-appropriate translucency, so the band reads as glass over the drum in
+  light and a raised surface in dark without hand-tuned alpha. Radius
+  `--lq-picker-wheel-band-radius` (`--lq-radius-pill`); height
+  `--lq-picker-wheel-band-h`.
 - **Option labels — selected:** `--lq-color-label-primary`. **Unselected:**
   `--lq-color-label-secondary`. All rows render at the same weight and size (no
   bold or larger step) — the non-colour distinguishing cue is the indicator / band
@@ -252,7 +259,7 @@ lens/glass custom-prop carve-out via `GlassPrimitive` is permitted inline).
   selection pill inset and the trigger button padding.
 - **Wheel geometry:** `--lq-picker-wheel-h` (drum visible height; anchored to
   the SwiftUI `.frame(height: 150)` = `~150pt`; resolved via `--lq-space-*`),
-  `--lq-picker-wheel-band-h` (center glass band height = one row), composed from
+  `--lq-picker-wheel-band-h` (center band height = one row), composed from
   `--lq-space-*`.
 - **Hit target:** `--lq-hit-target-touch` (44pt) via
   `(pointer: coarse) and (hover: none)` on each interactive element.

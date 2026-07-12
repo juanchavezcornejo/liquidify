@@ -29,8 +29,45 @@
  * @see §11 — Spec as source of truth (bible)
  */
 
+export type {
+  ActionSheetAction,
+  ActionSheetActionRole,
+  ActionSheetPlacement,
+  ActionSheetProps,
+  ActionSheetTitleVisibility,
+} from "./components/action-sheet/action-sheet"
+export { ActionSheet } from "./components/action-sheet/action-sheet"
+export type { AlertAction, AlertActionRole, AlertProps } from "./components/alert/alert"
+export { Alert } from "./components/alert/alert"
 export type { ButtonProps, ButtonRole, ButtonSize, ButtonVariant } from "./components/button/button"
 export { Button } from "./components/button/button"
+export type {
+  ContextMenuItem,
+  ContextMenuItemRole,
+  ContextMenuPlacement,
+  ContextMenuProps,
+} from "./components/context-menu/context-menu"
+export { ContextMenu } from "./components/context-menu/context-menu"
+export type { DatePickerProps } from "./components/date-picker/date-picker"
+export { DatePicker } from "./components/date-picker/date-picker"
+export type { DisclosureGroupProps, DisclosureGroupVariant } from "./components/disclosure-group/disclosure-group"
+export { DisclosureGroup } from "./components/disclosure-group/disclosure-group"
+export type { DividerProps } from "./components/divider/divider"
+export { Divider } from "./components/divider/divider"
+export type { EmptyStateProps } from "./components/empty-state/empty-state"
+export { EmptyState } from "./components/empty-state/empty-state"
+export type { FormPageBackground, FormProps, SectionProps } from "./components/form/form"
+export { Form, Section } from "./components/form/form"
+export type { GaugeProps, GaugeStyle } from "./components/gauge/gauge"
+export { Gauge } from "./components/gauge/gauge"
+export type { GroupBoxProps } from "./components/group-box/group-box"
+export { GroupBox } from "./components/group-box/group-box"
+export type { LabelProps, LabelTextProps, LabelVariant } from "./components/label/label"
+export { Label } from "./components/label/label"
+export type { LabeledContentAlign, LabeledContentProps } from "./components/labeled-content/labeled-content"
+export { LabeledContent } from "./components/labeled-content/labeled-content"
+export type { LinkProps, LinkTarget } from "./components/link/link"
+export { Link } from "./components/link/link"
 export type { PickerItem, PickerPlacement, PickerProps, PickerVariant } from "./components/picker/picker"
 export { Picker } from "./components/picker/picker"
 export type { ProgressIndicatorProps, ProgressIndicatorSize } from "./components/progress-indicator/progress-indicator"
@@ -41,6 +78,15 @@ export type {
   SegmentedControlSize,
 } from "./components/segmented-control/segmented-control"
 export { SegmentedControl } from "./components/segmented-control/segmented-control"
+export type { ShareLinkProps } from "./components/share-link/share-link"
+export { ShareLink } from "./components/share-link/share-link"
+export type {
+  SheetCornerRadius,
+  SheetDetent,
+  SheetDragIndicator,
+  SheetProps,
+} from "./components/sheet/sheet"
+export { Sheet } from "./components/sheet/sheet"
 export type { SliderProps, SliderVariant } from "./components/slider/slider"
 export { Slider } from "./components/slider/slider"
 export type { StepperProps, StepperVariant } from "./components/stepper/stepper"
@@ -81,5 +127,3 @@ export type {
 export { LIQUID_ACCENT, LIQUID_COLORS, LIQUID_TINTS } from "./liquid-component-props"
 export type { Size } from "./sizing"
 export { SIZE_SCALE } from "./sizing"
-export type { SlotProps } from "./slot"
-export { Slot } from "./slot"

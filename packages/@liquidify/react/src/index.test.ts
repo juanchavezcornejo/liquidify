@@ -13,19 +13,30 @@ import * as api from "./index"
 
 describe("@liquidify/react barrel", () => {
   it("re-exports the public value bindings", () => {
-    // Button is a plain function component; Slot is a forwardRef exotic
-    // (an object carrying `$$typeof`/`render`), so assert it merely resolves.
     expect(typeof api.Button).toBe("function")
+    expect(typeof api.ContextMenu).toBe("function")
+    expect(typeof api.DatePicker).toBe("function")
+    expect(typeof api.DisclosureGroup).toBe("function")
+    expect(typeof api.Divider).toBe("function")
+    expect(api.EmptyState).toBeDefined()
+    expect(typeof api.Form).toBe("function")
+    expect(typeof api.Gauge).toBe("function")
+    expect(typeof api.GroupBox).toBe("function")
     expect(typeof api.Icon).toBe("function")
+    expect(typeof api.Label).toBe("function")
+    expect(typeof api.LabeledContent).toBe("function")
+    expect(typeof api.Link).toBe("function")
     expect(typeof api.Picker).toBe("function")
     expect(typeof api.ProgressIndicator).toBe("function")
+    expect(typeof api.Section).toBe("function")
     expect(typeof api.SegmentedControl).toBe("function")
+    expect(typeof api.ShareLink).toBe("function")
+    expect(typeof api.Sheet).toBe("function")
     expect(typeof api.Slider).toBe("function")
     expect(typeof api.Stepper).toBe("function")
     expect(typeof api.Text).toBe("function")
     expect(typeof api.TextField).toBe("function")
     expect(typeof api.Toggle).toBe("function")
-    expect(api.Slot).toBeDefined()
     expect(Array.isArray(api.LIQUID_COLORS)).toBe(true)
     expect(Array.isArray(api.LIQUID_TINTS)).toBe(true)
     expect(Array.isArray(api.SIZE_SCALE)).toBe(true)
@@ -33,17 +44,32 @@ describe("@liquidify/react barrel", () => {
 
   it("exposes exactly the documented value exports", () => {
     expect(Object.keys(api).sort()).toEqual([
+      "ActionSheet",
+      "Alert",
       "Button",
+      "ContextMenu",
+      "DatePicker",
+      "DisclosureGroup",
+      "Divider",
+      "EmptyState",
+      "Form",
+      "Gauge",
+      "GroupBox",
       "Icon",
       "LIQUID_ACCENT",
       "LIQUID_COLORS",
       "LIQUID_TINTS",
+      "Label",
+      "LabeledContent",
+      "Link",
       "Picker",
       "ProgressIndicator",
       "SIZE_SCALE",
+      "Section",
       "SegmentedControl",
+      "ShareLink",
+      "Sheet",
       "Slider",
-      "Slot",
       "Stepper",
       "Text",
       "TextField",

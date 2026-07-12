@@ -55,10 +55,13 @@ import {
 import { createPortal } from "react-dom"
 import { Icon } from "../../icon"
 import type { ControlProps } from "../../liquid-component-props"
+import { edgeIndex, indexOf, stepIndex } from "../../shared/list-navigation"
+import { MenuRow } from "../../shared/menu-row"
 import { PressableSurface } from "../../shared/pressable-surface"
 import { type LabelProps, TextLabel } from "../../shared/text-label"
 import { Thumb } from "../../shared/thumb"
 import { Track } from "../../shared/track"
+import { Wheel } from "../../shared/wheel"
 import "../../styles.css"
 
 export type { ControlProps } from "../../liquid-component-props"
@@ -186,34 +189,10 @@ export interface PickerProps extends ControlProps, Pick<AriaAttributes, "aria-la
 // Shared helpers
 // ---------------------------------------------------------------------------
 
-/**
- * Resolve the selected index for a value, or -1 when the value is not in `items`
- * — the control then renders an empty selection rather than silently snapping to
- * `items[0]` and mutating the apparent value (A8). Native `<select>` semantics.
- */
-const indexOf = (items: readonly PickerItem[], value: string): number => items.findIndex((it) => it.value === value)
-
-/**
- * Step from `from` toward `dir` (±1), skipping disabled items, clamping at
- * the ends. Returns the next selectable index, or `from` when none lies ahead.
- */
-const stepIndex = (items: readonly PickerItem[], from: number, dir: 1 | -1): number => {
-  let i = from + dir
-  while (i >= 0 && i < items.length) {
-    if (!items[i]?.disabled) return i
-    i += dir
-  }
-  return from
-}
-
-/** First / last selectable index in a direction (for Home / End). */
-const edgeIndex = (items: readonly PickerItem[], dir: 1 | -1): number => {
-  const start = dir === 1 ? 0 : items.length - 1
-  for (let i = start; i >= 0 && i < items.length; i += dir) {
-    if (!items[i]?.disabled) return i
-  }
-  return 0
-}
+// The index navigation helpers (indexOf / stepIndex / edgeIndex) live in the
+// leaf `shared/list-navigation` module so both the `menu` / `segmented` styles
+// here and the shared `Wheel` drum can use them without an import cycle. A
+// `PickerItem` is a structural superset of their `NavItem` shape.
 
 /**
  * Palette gesture tuning — lifted verbatim from SegmentedControl so the
@@ -314,15 +293,13 @@ export const Picker = ({
   }
 
   if (variant === "wheel") {
+    // A single-column Wheel — the drum's own listbox carries the Picker's label,
+    // so there is no group wrapper and the ARIA surface is unchanged (LQ-721).
     return (
-      <PickerWheelImpl
-        items={items}
+      <Wheel
+        columns={[{ items, selectedValue: resolved, onSelect: handleSelect, ariaLabel, ariaLabelledby }]}
         labelProps={labelProps}
-        selectedValue={resolved}
         disabled={disabled}
-        ariaLabel={ariaLabel}
-        ariaLabelledby={ariaLabelledby}
-        onSelect={handleSelect}
         setRef={setRef}
         className={className}
       />
@@ -517,7 +494,7 @@ function PickerMenuImpl({
   // work the moment the menu opens — no Tab required (APG listbox, A8).
   useEffect(() => {
     if (!isOpen || activeIndex < 0) return
-    panelRef.current?.querySelector<HTMLElement>(`[data-option-index="${activeIndex}"]`)?.focus()
+    panelRef.current?.querySelector<HTMLElement>(`[data-menu-row-index="${activeIndex}"]`)?.focus()
   }, [isOpen, activeIndex])
 
   const handleSelect = (item: PickerItem): void => {
@@ -565,34 +542,24 @@ function PickerMenuImpl({
     >
       <div className="lq-picker-listbox-inner">
         {items.map((item, i) => (
-          <div
+          // The listbox option IS a MenuRow (the shared row every menu renders):
+          // ariaRole="option" + aria-selected, the checkmark reserved in the
+          // leading slot (shown only on the selected row so all labels align),
+          // and the label's per-instance typography (labelProps, ADR-0028).
+          // Enter/Space activation lives in MenuRow; Arrow/Home/End bubble up to
+          // the listbox container's own keydown handler above.
+          <MenuRow
             key={item.value}
-            role="option"
-            data-option-index={i}
-            aria-selected={item.value === selectedValue}
-            aria-disabled={item.disabled || undefined}
-            className={["lq-picker-option", item.disabled ? "lq-picker-option--disabled" : ""]
-              .filter(Boolean)
-              .join(" ")}
-            tabIndex={isOpen && i === activeIndex && !item.disabled ? 0 : -1}
-            onClick={() => handleSelect(item)}
-            onKeyDown={(e: KeyboardEvent<HTMLDivElement>) => {
-              if (e.key === "Enter" || e.key === " ") {
-                e.preventDefault()
-                handleSelect(item)
-              }
-            }}
-          >
-            {/* Always render the checkmark slot (fixed width) so unselected
-                rows reserve the same leading space and all labels align; the
-                <Icon> shows only on the selected row. */}
-            <span className="lq-picker-checkmark" aria-hidden="true">
-              {item.value === selectedValue && <Icon name="checkmark" />}
-            </span>
-            <TextLabel variant="body" color="inherit" {...labelProps}>
-              {item.label}
-            </TextLabel>
-          </div>
+            ariaRole="option"
+            index={i}
+            active={isOpen && i === activeIndex && !item.disabled}
+            selected={item.value === selectedValue}
+            disabled={item.disabled}
+            leading={item.value === selectedValue ? <Icon name="checkmark" /> : undefined}
+            labelProps={labelProps}
+            label={item.label}
+            onPress={() => handleSelect(item)}
+          />
         ))}
       </div>
     </GlassPrimitive>
@@ -909,239 +876,6 @@ function PickerSegmentedImpl({
           </TextLabel>
         </label>
       ))}
-    </div>
-  )
-}
-
-// ---------------------------------------------------------------------------
-// PickerWheelImpl — wheel style
-// ---------------------------------------------------------------------------
-
-interface WheelImplProps {
-  readonly items: readonly PickerItem[]
-  readonly labelProps?: LabelProps
-  readonly selectedValue: string
-  readonly disabled: boolean
-  readonly ariaLabel?: string
-  readonly ariaLabelledby?: string
-  readonly onSelect: (value: string) => void
-  readonly setRef: (node: HTMLDivElement | null) => void
-  readonly className?: string
-}
-
-/** Window (ms) after the last scroll event before the centred row commits. */
-const WHEEL_SETTLE_MS = 120
-/** How long the `programmatic` guard suppresses scroll-commits after a glide. */
-const WHEEL_GLIDE_GUARD_MS = 420
-/** Same guard, shortened for an instant (non-animated) jump. */
-const WHEEL_JUMP_GUARD_MS = 60
-
-function PickerWheelImpl({
-  items,
-  labelProps,
-  selectedValue,
-  disabled,
-  ariaLabel,
-  ariaLabelledby,
-  onSelect,
-  setRef,
-  className,
-}: WheelImplProps): ReactElement {
-  const selectedIndex = indexOf(items, selectedValue)
-  // Stable id base for the options, so the listbox root can point its
-  // aria-activedescendant at the selected row (options are not tab stops).
-  const optionIdBase = useId()
-
-  // The root is the ARIA listbox + focus target (it carries the focus ring,
-  // which a CSS mask would clip — so the mask lives on the inner viewport, not
-  // here). The viewport is the scroll drum. `viewportRef` drives scrollTop; the
-  // forwarded ref points at the root (the consumer's handle on the control).
-  const viewportRef = useRef<HTMLDivElement>(null)
-  const programmatic = useRef(false)
-  const settleTimer = useRef(0)
-  const guardTimer = useRef(0)
-  const seeded = useRef(false)
-
-  // Live drum geometry, read from the DOM so the scroll math is correct no
-  // matter how the spacers / sticky band / margins lay out. `firstTop` is the
-  // first option's offset within the scroller; `optH` the uniform row pitch;
-  // `viewport` the visible drum height. Returns null under jsdom (zero layout)
-  // when there is no measurable row, which makes the callers no-op safely.
-  const geometry = useCallback((): { el: HTMLDivElement; firstTop: number; optH: number; viewport: number } | null => {
-    const el = viewportRef.current
-    const first = el?.querySelector<HTMLElement>(".lq-picker-wheel-option")
-    if (el === null || first == null) return null
-    const optH = first.offsetHeight
-    if (optH === 0) return null
-    return { el, firstTop: first.offsetTop, optH, viewport: el.clientHeight }
-  }, [])
-
-  // Nearest selectable index to `from` — a scroll may settle on a disabled row.
-  const nearestEnabled = useCallback(
-    (from: number): number => {
-      if (items[from]?.disabled !== true) return from
-      for (let d = 1; d < items.length; d++) {
-        const lo = items[from - d]
-        if (lo !== undefined && lo.disabled !== true) return from - d
-        const hi = items[from + d]
-        if (hi !== undefined && hi.disabled !== true) return from + d
-      }
-      return from
-    },
-    [items],
-  )
-
-  // Scroll the drum so option `index` seats under the centre band. First pass
-  // after mount jumps (auto); later passes glide (smooth), honouring
-  // prefers-reduced-motion. The `programmatic` guard suppresses the scroll
-  // handler so our own scroll never re-commits a selection (no feedback loop).
-  const centerTo = useCallback(
-    (index: number, smooth: boolean): void => {
-      const g = geometry()
-      if (g === null) return
-      // Seat option `index`'s centre on the drum's vertical centre.
-      const target = g.firstTop + index * g.optH - (g.viewport - g.optH) / 2
-      if (Math.abs(g.el.scrollTop - target) < 1) return
-      const reduce =
-        typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true
-      const animate = smooth && !reduce
-      programmatic.current = true
-      window.clearTimeout(guardTimer.current)
-      guardTimer.current = window.setTimeout(
-        () => {
-          programmatic.current = false
-        },
-        animate ? WHEEL_GLIDE_GUARD_MS : WHEEL_JUMP_GUARD_MS,
-      )
-      if (typeof g.el.scrollTo === "function") {
-        g.el.scrollTo({ top: target, behavior: animate ? "smooth" : "auto" })
-      } else {
-        g.el.scrollTop = target
-      }
-    },
-    [geometry],
-  )
-
-  // Keep the centred row in sync with the selected value (keyboard, click, a
-  // settled scroll, or a controlled value change). First pass jumps; later
-  // passes glide.
-  useEffect(() => {
-    // No selection (value removed from items) → do not scroll to a -1 row (A8).
-    if (selectedIndex >= 0) centerTo(selectedIndex, seeded.current)
-    seeded.current = true
-  }, [selectedIndex, centerTo])
-
-  useEffect(
-    () => () => {
-      window.clearTimeout(settleTimer.current)
-      window.clearTimeout(guardTimer.current)
-    },
-    [],
-  )
-
-  // Mouse-wheel / trackpad / touch scrolling: after the scroll settles, commit
-  // the row nearest the centre band. Ignored while our own programmatic scroll
-  // is in flight.
-  const handleScroll = (): void => {
-    if (disabled || programmatic.current) return
-    const g = geometry()
-    if (g === null) return
-    window.clearTimeout(settleTimer.current)
-    settleTimer.current = window.setTimeout(() => {
-      const viewportCenter = g.el.scrollTop + g.viewport / 2
-      const raw = Math.round((viewportCenter - g.firstTop - g.optH / 2) / g.optH)
-      const clamped = Math.max(0, Math.min(items.length - 1, raw))
-      const next = nearestEnabled(clamped)
-      const nextItem = items[next]
-      if (nextItem !== undefined && next !== selectedIndex) onSelect(nextItem.value)
-    }, WHEEL_SETTLE_MS)
-  }
-
-  return (
-    // Outer frame: presentational, NOT scrollable and NOT masked, so it can host
-    // the focus ring (a CSS mask clips an element's own outline / box-shadow).
-    // The ring is drawn here on :has(viewport:focus-visible) — see styles.css.
-    <div
-      ref={setRef}
-      data-disabled={disabled || undefined}
-      className={["lq-picker", "lq-picker--wheel", className].filter(Boolean).join(" ")}
-    >
-      {/* The listbox IS the scroll drum — a scroll container is the one element
-          the browser already makes keyboard-focusable, so making it the listbox
-          yields a single, natural tab stop (no tabindex juggling). The mask
-          lives here; the ring lives on the unmasked frame above. */}
-      <div
-        ref={viewportRef}
-        role="listbox"
-        data-variant="wheel"
-        data-state="idle"
-        aria-label={ariaLabel}
-        aria-labelledby={ariaLabelledby}
-        aria-disabled={disabled || undefined}
-        aria-activedescendant={disabled || selectedIndex < 0 ? undefined : `${optionIdBase}-${selectedIndex}`}
-        tabIndex={disabled ? -1 : 0}
-        className="lq-picker-wheel-viewport"
-        onScroll={handleScroll}
-        onKeyDown={(e: KeyboardEvent<HTMLDivElement>) => {
-          if (disabled) return
-          let next: number | null = null
-          switch (e.key) {
-            case "ArrowDown":
-              next = stepIndex(items, selectedIndex, 1)
-              break
-            case "ArrowUp":
-              next = stepIndex(items, selectedIndex, -1)
-              break
-            case "Home":
-              next = edgeIndex(items, 1)
-              break
-            case "End":
-              next = edgeIndex(items, -1)
-              break
-            default:
-              return
-          }
-          e.preventDefault()
-          if (next === null || next === selectedIndex) return
-          const nextItem = items[next]
-          if (nextItem !== undefined) onSelect(nextItem.value)
-        }}
-      >
-        {/* Centre selection pill behind the focused row (iOS UIPickerView).
-            Reserved flow height is negated in CSS so the spacers set centring. */}
-        <div className="lq-picker-wheel-band" aria-hidden="true" />
-        {/* Half-drum spacer so the first option can scroll up to the pill. */}
-        <div className="lq-picker-wheel-spacer" aria-hidden="true" />
-        {items.map((item, i) => (
-          <div
-            key={item.value}
-            id={`${optionIdBase}-${i}`}
-            role="option"
-            aria-selected={i === selectedIndex}
-            aria-disabled={item.disabled || undefined}
-            tabIndex={-1}
-            className={["lq-picker-wheel-option", i === selectedIndex ? "lq-picker-wheel-option--selected" : ""]
-              .filter(Boolean)
-              .join(" ")}
-            onClick={() => {
-              if (disabled || item.disabled) return
-              onSelect(item.value)
-            }}
-            onKeyDown={(e: KeyboardEvent<HTMLDivElement>) => {
-              if (e.key === "Enter" || e.key === " ") {
-                e.preventDefault()
-                if (!disabled && !item.disabled) onSelect(item.value)
-              }
-            }}
-          >
-            <TextLabel variant="body" weight="medium" color="inherit" {...labelProps}>
-              {item.label}
-            </TextLabel>
-          </div>
-        ))}
-        {/* Half-drum spacer so the last option can scroll down to the pill. */}
-        <div className="lq-picker-wheel-spacer" aria-hidden="true" />
-      </div>
     </div>
   )
 }

@@ -100,10 +100,18 @@ class TestHookShims:
         assert "scripts/check.py" in content
         assert "--stage pre-push" in content
 
-    def test_hooks_use_exec(self):
-        for hook in ["pre-commit", "commit-msg", "pre-push"]:
+    def test_single_stage_hooks_use_exec(self):
+        # pre-push is a multi-stage CI gate mirror (build → codegen → gates →
+        # pytest → commit-lint → gates → pack), not a single check.py call, so
+        # it can't `exec` into one — see .githooks/pre-push's own header comment.
+        for hook in ["pre-commit", "commit-msg"]:
             content = (GITHOOKS_DIR / hook).read_text()
             assert "exec python3 scripts/check.py" in content, f"{hook} missing exec"
+
+    def test_pre_push_runs_the_full_ci_gate_set(self):
+        content = (GITHOOKS_DIR / "pre-push").read_text()
+        assert content.count("scripts/check.py") >= 2, "pre-push should invoke check.py across multiple stages"
+        assert "python3 -m pytest scripts/ -q" in content
 
     def test_pre_commit_passes_arguments_dry_run(self, requires_pnpm):
         result = subprocess.run(
@@ -132,9 +140,13 @@ class TestHookShims:
         "coverage-summary.json artefacts; run `pnpm -w test --coverage` first.",
     )
     def test_pre_push_passes_arguments_dry_run(self, requires_pnpm):
+        # _LQ_GITHOOKS_SELFTEST tells the nested pre-push to skip its own
+        # `pytest scripts/ -q` step — without it, that step would re-run this
+        # very test, spawning another nested pre-push, unboundedly.
         result = subprocess.run(
             [str(GITHOOKS_DIR / "pre-push")],
             capture_output=True, text=True, cwd=REPO_ROOT,
+            env={**os.environ, "_LQ_GITHOOKS_SELFTEST": "1"},
         )
         assert result.returncode == 0, result.stdout + result.stderr
 
