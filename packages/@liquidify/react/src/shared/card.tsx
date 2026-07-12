@@ -2,16 +2,15 @@
  * Card — the opaque inset row-group card shared by `Form`'s `Section` and
  * `Form.Body` (LQ-721).
  *
- * A single, purely presentational `<div role="group">` carrying the flat
- * grouped-background fill + corner radius + symmetric inset that both the
- * `Section` card and the header/footer-less `Form.Body` render identically
- * (spec `## Anatomy`): `--lq-radius-14`, the scheme-aware
- * `light-dark(--lq-color-bg-secondary, --lq-color-system-gray-3-default-dark)`
- * fill, and the `--lq-card-pad` inset — all on the `.lq-card` base class. It
- * also owns the **auto-inserted hairline row separators**: every direct child
- * but the first is preceded by the shared {@link Divider} (`role="separator"`,
- * horizontal), so a card of `N` rows draws `N − 1` rules, none above the first
- * or below the last.
+ * A single, purely presentational `<div role="group">` built on the shared
+ * {@link SolidPrimitive}: the fill + corner radius come from that primitive's
+ * `.lq-solid` surface (the scheme-aware grouped-background fill,
+ * `--lq-radius-14`), and `Card` layers the `--lq-card-pad` symmetric inset that
+ * both the `Section` card and the header/footer-less `Form.Body` render
+ * identically (spec `## Anatomy`). It also owns the **auto-inserted hairline row
+ * separators**: every direct child but the first is preceded by the shared
+ * {@link Divider} (`role="separator"`, horizontal), so a card of `N` rows draws
+ * `N − 1` rules, none above the first or below the last.
  *
  * This is the shared home for the card treatment `Section`/`Form.Body`
  * previously duplicated verbatim — it is **not** exported from the package
@@ -26,7 +25,7 @@
  */
 import { Children, type ReactElement, type ReactNode } from "react"
 import { Divider } from "../components/divider/divider"
-import { useForwardedRef } from "./merge-refs"
+import { SolidPrimitive } from "./solid-primitive"
 
 /**
  * Props for the {@link Card} shared primitive.
@@ -40,9 +39,19 @@ export interface CardProps {
 
   /**
    * Extra class(es) appended after the base `lq-card` — the caller's scoping
-   * hook (`lq-section-card` / `lq-form-body`).
+   * hook (`lq-section-card` / `lq-form-body` / `lq-group-box`).
    */
   readonly className?: string
+
+  /**
+   * Auto-insert the hairline row {@link Divider} between rows. `true` (default)
+   * is the `Section`/`Form.Body` posture — every direct child but the first is
+   * preceded by a rule (`N` rows ⇒ `N − 1` separators). `false` is the
+   * `GroupBox` posture — the card is the shared surface only (fill + radius +
+   * inset), hosting arbitrary content with no row rules (SwiftUI `GroupBox`
+   * draws none).
+   */
+  readonly separators?: boolean
 
   /** Accessible-name wiring, forwarded verbatim to the card root. */
   readonly "aria-labelledby"?: string
@@ -62,37 +71,48 @@ export interface CardProps {
 export const Card = ({
   children,
   className,
+  separators = true,
   "aria-labelledby": labelledBy,
   "aria-describedby": describedBy,
   ref: forwardedRef,
 }: CardProps): ReactElement => {
-  const [, setRef] = useForwardedRef<HTMLElement>(forwardedRef)
-
   // Auto-inserted hairline separators (spec ## Anatomy): every direct child
   // but the first is preceded by the shared {@link Divider}. `Children.map`
   // assigns a stable key derived from each child, so no manual `key` is needed.
-  const rows = Children.map(children, (row, index) =>
-    index > 0 ? (
-      <>
-        <Divider />
-        {row}
-      </>
-    ) : (
-      row
-    ),
-  )
+  // Suppressed (`separators={false}`) for the GroupBox surface posture, which
+  // hosts arbitrary content with no row rules.
+  const rows = separators
+    ? Children.map(children, (row, index) =>
+        index > 0 ? (
+          <>
+            <Divider />
+            {row}
+          </>
+        ) : (
+          row
+        ),
+      )
+    : children
 
   return (
-    // biome-ignore lint/a11y/useSemanticElements: a static row-group card has no form-association semantics — role="group" on a plain <div> is the correct WAI-ARIA primitive (mirrors GroupBox), never a native <fieldset>.
-    <div
-      ref={setRef}
+    // The fill + radius come from SolidPrimitive's `.lq-solid` base surface;
+    // Card rides the `.lq-card` scoping class alongside it for the inset +
+    // separators, and forwards ref/aria/role through as native props.
+    // role="group" is the correct WAI-ARIA primitive for a static row-group
+    // card with no form-association semantics (mirrors GroupBox), never a
+    // native <fieldset>. It rides a component here, so no a11y lint fires.
+    <SolidPrimitive
+      // SolidPrimitive defaults to `as="div"`, so its ref is typed to the
+      // concrete HTMLDivElement; CardProps widens to HTMLElement for callers,
+      // and the rendered node is always a div, so the narrowing is sound.
+      ref={forwardedRef as React.Ref<HTMLDivElement>}
       role="group"
       aria-labelledby={labelledBy}
       aria-describedby={describedBy}
       className={["lq-card", className].filter(Boolean).join(" ")}
     >
       {rows}
-    </div>
+    </SolidPrimitive>
   )
 }
 

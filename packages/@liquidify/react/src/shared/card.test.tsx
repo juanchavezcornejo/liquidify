@@ -2,10 +2,11 @@
  * Unit suite for the shared {@link Card} primitive (LQ-721).
  *
  * Card is the opaque inset row-group card shared by `Section` and `Form.Body`:
- * a `role="group"` `<div class="lq-card …">` that appends the caller's scoping
- * class, forwards `aria-labelledby`/`aria-describedby`/`ref`, and auto-inserts a
- * hairline `<Divider>` between every direct child but the first (`N` rows ⇒
- * `N − 1` separators).
+ * a `role="group"` `<div class="lq-solid lq-card …">` built on the shared
+ * {@link SolidPrimitive} (which supplies the `.lq-solid` fill + radius). It
+ * appends the caller's scoping class, forwards `aria-labelledby`/
+ * `aria-describedby`/`ref`, and auto-inserts a hairline `<Divider>` between
+ * every direct child but the first (`N` rows ⇒ `N − 1` separators).
  */
 import { cleanup, render, screen } from "@testing-library/react"
 import { createRef } from "react"
@@ -18,6 +19,13 @@ describe("Card", () => {
   it("renders role=group with the lq-card base class", () => {
     render(<Card>row</Card>)
     expect(screen.getByRole("group")).toHaveClass("lq-card")
+  })
+
+  it("rides the shared SolidPrimitive .lq-solid surface alongside lq-card", () => {
+    render(<Card>row</Card>)
+    const group = screen.getByRole("group")
+    expect(group).toHaveClass("lq-solid")
+    expect(group).toHaveClass("lq-card")
   })
 
   it("appends the caller's scoping className after lq-card, no literal 'undefined'", () => {

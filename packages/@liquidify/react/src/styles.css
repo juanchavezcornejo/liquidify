@@ -64,6 +64,10 @@
   justify-content: center;
   gap: var(--lq-space-8);
   border: none;
+  /* A Button surface is never underlined — reset the UA anchor underline for the
+     asChild <a> case (a glass-variant Link renders <Button asChild><a>): only the
+     inline .lq-link surface carries the link underline affordance. */
+  text-decoration: none;
   /* Pin border-box (already the UA default for <button>) so the per-size
      `min-width = min-height` square-minimum stays correct under any consumer
      reset; matches the sibling controls. */
@@ -76,10 +80,6 @@
   border-radius: var(--lq-radius-pill);
   font-weight: var(--lq-font-weight-medium);
   cursor: pointer;
-  /* A Button surface is never underlined — reset the UA anchor underline for the
-     asChild <a> case (a glass-variant Link renders <Button asChild><a>): only the
-     inline .lq-link surface carries the link underline affordance. */
-  text-decoration: none;
   /*
    * State transitions. background-color + color animate the press "clear fade"
    * (fill + label fade toward transparent) at the brisk press tempo
@@ -3560,6 +3560,9 @@
   /* Horizontal text inset matches the SegmentedControl label (space-12) so the
      two row-text controls read with the same left/right breathing room. */
   padding-inline: var(--lq-space-12);
+  /* Small horizontal margin insets each row from the drum edges, matching the
+     centre band's inline inset (space-4) so rows and pill share one edge line. */
+  margin-inline: var(--lq-space-4);
   scroll-snap-align: center;
   cursor: pointer;
   user-select: none;
@@ -5804,11 +5807,15 @@
   min-width: 0;
 }
 
-/* The chevron — the moving element. Coloured independently of the label's
-   accent (spec ## Tokens: --lq-color-label-primary, not --lq-color-accent),
-   and rotated via the ROOT's [data-expanded] rather than colour alone
-   (ADR-0019 colour-independence). */
+/* The chevron — the moving element. A wrapper span around the caller's `icon`
+   (or the default accent chevron), so a custom glyph still rotates. `inline-flex`
+   is required for `transform` to apply (it is ignored on `display: inline`) and
+   shrink-wraps the glyph. Rotated via the ROOT's [data-expanded] rather than
+   colour alone (ADR-0019 colour-independence). The default Icon carries its own
+   tint="accent"; the label-primary `color` here is the fallback for an untinted
+   custom glyph that inherits via currentColor. */
 .lq-disclosure-group-chevron {
+  display: inline-flex;
   flex-shrink: 0;
   color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
   transform: rotate(0deg);
@@ -6108,12 +6115,92 @@
 }
 
 /* ======================================================================== */
+/* SolidPrimitive (shared/solid-primitive.tsx) — LQ-721: the base opaque     */
+/* surface, the non-glass sibling of GlassPrimitive's .lq-glass. Owns the     */
+/* flat grouped-background fill + corner radius that every solid surface      */
+/* shares; consumers ride their own scoping class alongside .lq-solid and     */
+/* layer inset/rows on top (see .lq-card below). No .lq-glass — a flat        */
+/* token-driven fill, no specular/refraction.                                */
+/* ======================================================================== */
+.lq-solid {
+  box-sizing: border-box;
+  border-radius: var(--lq-radius-14);
+  /* Scheme-aware fill: --lq-color-bg-secondary reads well on light but carries
+     no scheme-aware -light/-dark pair (the known token-scale gap), so on dark
+     it stays too light. Pair it with a darker system grey
+     (--lq-color-system-gray-5-default-dark, #2C2C2E — two steps down from the
+     gray-3 the row divider uses) so the surface sits clearly darker than its
+     rows in dark mode. */
+  background-color: light-dark(var(--lq-color-bg-secondary), var(--lq-color-system-gray-5-default-dark));
+}
+
+/* Colour override (SolidPrimitive `color` prop): any --lq-color-system-* token,
+   resolved scheme-aware here so no raw colour is written inline (ADR-0003). The
+   attribute is set by the primitive; the default (no data-color) keeps the
+   grouped-background fill above. */
+.lq-solid[data-color="red"] {
+  background-color: light-dark(var(--lq-color-system-red-default-light), var(--lq-color-system-red-default-dark));
+}
+.lq-solid[data-color="orange"] {
+  background-color: light-dark(var(--lq-color-system-orange-default-light), var(--lq-color-system-orange-default-dark));
+}
+.lq-solid[data-color="yellow"] {
+  background-color: light-dark(var(--lq-color-system-yellow-default-light), var(--lq-color-system-yellow-default-dark));
+}
+.lq-solid[data-color="green"] {
+  background-color: light-dark(var(--lq-color-system-green-default-light), var(--lq-color-system-green-default-dark));
+}
+.lq-solid[data-color="mint"] {
+  background-color: light-dark(var(--lq-color-system-mint-default-light), var(--lq-color-system-mint-default-dark));
+}
+.lq-solid[data-color="teal"] {
+  background-color: light-dark(var(--lq-color-system-teal-default-light), var(--lq-color-system-teal-default-dark));
+}
+.lq-solid[data-color="cyan"] {
+  background-color: light-dark(var(--lq-color-system-cyan-default-light), var(--lq-color-system-cyan-default-dark));
+}
+.lq-solid[data-color="blue"] {
+  background-color: light-dark(var(--lq-color-system-blue-default-light), var(--lq-color-system-blue-default-dark));
+}
+.lq-solid[data-color="indigo"] {
+  background-color: light-dark(var(--lq-color-system-indigo-default-light), var(--lq-color-system-indigo-default-dark));
+}
+.lq-solid[data-color="purple"] {
+  background-color: light-dark(var(--lq-color-system-purple-default-light), var(--lq-color-system-purple-default-dark));
+}
+.lq-solid[data-color="pink"] {
+  background-color: light-dark(var(--lq-color-system-pink-default-light), var(--lq-color-system-pink-default-dark));
+}
+.lq-solid[data-color="brown"] {
+  background-color: light-dark(var(--lq-color-system-brown-default-light), var(--lq-color-system-brown-default-dark));
+}
+.lq-solid[data-color="gray-1"] {
+  background-color: light-dark(var(--lq-color-system-gray-1-default-light), var(--lq-color-system-gray-1-default-dark));
+}
+.lq-solid[data-color="gray-2"] {
+  background-color: light-dark(var(--lq-color-system-gray-2-default-light), var(--lq-color-system-gray-2-default-dark));
+}
+.lq-solid[data-color="gray-3"] {
+  background-color: light-dark(var(--lq-color-system-gray-3-default-light), var(--lq-color-system-gray-3-default-dark));
+}
+.lq-solid[data-color="gray-4"] {
+  background-color: light-dark(var(--lq-color-system-gray-4-default-light), var(--lq-color-system-gray-4-default-dark));
+}
+.lq-solid[data-color="gray-5"] {
+  background-color: light-dark(var(--lq-color-system-gray-5-default-light), var(--lq-color-system-gray-5-default-dark));
+}
+.lq-solid[data-color="gray-6"] {
+  background-color: light-dark(var(--lq-color-system-gray-6-default-light), var(--lq-color-system-gray-6-default-dark));
+}
+
+/* ======================================================================== */
 /* Card (shared/card.tsx) — LQ-721: the opaque inset row-group card shared   */
-/* by Section and Form.Body. Owns the flat grouped-background fill + radius + */
-/* symmetric inset that both previously duplicated verbatim (spec ## Anatomy);*/
-/* the caller adds its own scoping class (.lq-section-card / .lq-form-body)   */
-/* alongside this base. No .lq-glass — the useGlass() seam stays on the host  */
-/* component (Section / Form.Body), not on this shared primitive.            */
+/* by Section and Form.Body. Built on SolidPrimitive: the fill + radius come */
+/* from the .lq-solid base surface (above); .lq-card adds only the symmetric  */
+/* inset that both previously duplicated verbatim (spec ## Anatomy). The      */
+/* caller adds its own scoping class (.lq-section-card / .lq-form-body)       */
+/* alongside. No .lq-glass — the useGlass() seam stays on the host component  */
+/* (Section / Form.Body), not on this shared primitive.                      */
 /* ======================================================================== */
 .lq-card {
   /*
@@ -6128,17 +6215,11 @@
   --lq-card-thumb-h: calc(var(--lq-card-track-h, var(--lq-space-32)) - 2 * var(--lq-card-pad, var(--lq-space-16)));
   --lq-card-hpad: var(--lq-card-pad, var(--lq-space-16));
 
-  box-sizing: border-box;
+  /* Fill + radius + box-sizing come from the shared .lq-solid base surface,
+     which rides on the same element (Card renders SolidPrimitive). .lq-card
+     adds only the row-stack layout + symmetric inset. */
   display: flex;
   flex-direction: column;
-  border-radius: var(--lq-radius-14);
-  /* Scheme-aware card fill: --lq-color-bg-secondary reads well on light but
-     carries no scheme-aware -light/-dark pair (the known token-scale gap), so
-     on dark it stays too light. Pair it with a darker system grey
-     (--lq-color-system-gray-5-default-dark, #2C2C2E — two steps down from the
-     gray-3 the row divider uses) so the card sits clearly darker than its rows
-     in dark mode. */
-  background-color: light-dark(var(--lq-color-bg-secondary), var(--lq-color-system-gray-5-default-dark));
   /* Symmetric inset (ADR-0026 padding_symmetry): ONE --lq-card-pad drives both
      axes, so rows inset equally from every card edge. */
   padding-block: var(--lq-card-pad, var(--lq-space-16));
@@ -6406,20 +6487,14 @@
   min-height: var(--lq-date-picker-cell, var(--lq-space-40));
 }
 
-/* The disclosed month + year wheel selectors (spec ## Anatomy), rendered as
-   DisclosureGroup's `children` — mounted only while expanded. Equal-width
-   side-by-side wheels; --lq-date-picker-gap is the same token the rest of the
-   card's vertical stack uses, so the selector sits one consistent beat below
-   the header row. */
+/* The disclosed month + year wheel selector (spec ## Anatomy), rendered as
+   DisclosureGroup's `children` — mounted only while expanded. It is ONE
+   two-column Wheel (month · year) under a single shared band; the Wheel itself
+   lays its equal-width columns out. --lq-date-picker-gap is the same token the
+   rest of the card's vertical stack uses, so the selector sits one consistent
+   beat below the header row. */
 .lq-date-picker-monthyear {
-  display: flex;
-  gap: var(--lq-space-12);
   margin-block-start: var(--lq-date-picker-gap, var(--lq-space-8));
-}
-
-.lq-date-picker-monthyear .lq-picker--wheel {
-  flex: 1;
-  min-width: 0;
 }
 
 /* Prev/next nav — in normal flow (a flex sibling of the DisclosureGroup) so the
