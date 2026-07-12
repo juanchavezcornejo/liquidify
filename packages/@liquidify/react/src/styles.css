@@ -5814,6 +5814,7 @@
 .lq-disclosure-group-label {
   display: block;
   min-width: 0;
+  line-height: 1;
 }
 
 /* The chevron — the moving element. A wrapper span around the caller's `icon`

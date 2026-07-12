@@ -15,6 +15,7 @@ describe("@liquidify/react barrel", () => {
   it("re-exports the public value bindings", () => {
     expect(typeof api.Button).toBe("function")
     expect(typeof api.ContextMenu).toBe("function")
+    expect(typeof api.DisclosureGroup).toBe("function")
     expect(typeof api.Divider).toBe("function")
     expect(api.EmptyState).toBeDefined()
     expect(typeof api.Form).toBe("function")
@@ -46,6 +47,7 @@ describe("@liquidify/react barrel", () => {
       "Alert",
       "Button",
       "ContextMenu",
+      "DisclosureGroup",
       "Divider",
       "EmptyState",
       "Form",

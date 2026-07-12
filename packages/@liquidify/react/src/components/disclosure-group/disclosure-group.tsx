@@ -151,6 +151,17 @@ export interface DisclosureGroupProps extends ControlProps {
    * @defaultValue `"plain"`
    */
   readonly variant?: DisclosureGroupVariant
+
+  /**
+   * When `false`, the expand/collapse roll (and its deferred unmount) is
+   * suppressed: toggling shows/hides `children` instantly, exactly as under
+   * `prefers-reduced-motion`. The chevron still rotates via CSS; kill that
+   * per-instance if an instant swap is wanted there too. Used by DatePicker,
+   * whose month/year wheel disclosure must not animate.
+   *
+   * @defaultValue `true`
+   */
+  readonly animated?: boolean
 }
 
 /**
@@ -191,6 +202,7 @@ export const DisclosureGroup = ({
   onClick,
   disabled = false,
   variant = "plain",
+  animated = true,
   className,
   ref: forwardedRef,
 }: DisclosureGroupProps): ReactElement => {
@@ -237,13 +249,14 @@ export const DisclosureGroup = ({
   const wasExpanded = useRef(resolvedExpanded)
   useEffect(() => {
     const canAnimate =
+      animated &&
       typeof window !== "undefined" &&
       typeof window.matchMedia === "function" &&
       !window.matchMedia("(prefers-reduced-motion: reduce)").matches
     if (wasExpanded.current && !resolvedExpanded && canAnimate && hasContent && hasToggled) setExiting(true)
     if (resolvedExpanded) setExiting(false)
     wasExpanded.current = resolvedExpanded
-  }, [resolvedExpanded, hasContent, hasToggled])
+  }, [resolvedExpanded, hasContent, hasToggled, animated])
 
   // The roll finished — unmount. Only the roll-OUT (collapsed) unmounts; guard
   // on the content element itself so a nested group's roll bubbling here is
@@ -281,7 +294,7 @@ export const DisclosureGroup = ({
       // Animation latch (§ roll): absent on the initial render so a
       // `defaultExpanded` group does not roll on load; the roll keyframes only
       // match once a real toggle has stamped it.
-      data-animate={hasToggled || undefined}
+      data-animate={(animated && hasToggled) || undefined}
       {...(isTranslucent ? glassAttrs : {})}
       className={rootClassName}
     >
