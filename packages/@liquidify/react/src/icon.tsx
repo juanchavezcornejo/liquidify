@@ -239,6 +239,37 @@ const ICON_GLYPHS = {
     </>
   ),
   /**
+   * chevron-left — a single left-pointing chevron, the "previous" affordance
+   * (e.g. a DatePicker's previous-month nav arrow). Self-drawn open polyline
+   * via `.lq-icon-wave`. Generic web name (NOT the SF Symbol `chevron.left`);
+   * no Apple vector paths (see registry note above).
+   */
+  "chevron-left": (
+    <path
+      className="lq-icon-wave"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      d="M14.5 7 9.5 12 14.5 17"
+    />
+  ),
+  /**
+   * chevron-right — a single right-pointing chevron, the "next" / "disclose"
+   * affordance (a DatePicker's next-month nav arrow and its month/year
+   * disclosure glyph). Self-drawn open polyline via `.lq-icon-wave`. Generic
+   * web name (NOT the SF Symbol `chevron.right`); no Apple vector paths (see
+   * registry note above).
+   */
+  "chevron-right": (
+    <path
+      className="lq-icon-wave"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      d="M9.5 7 14.5 12 9.5 17"
+    />
+  ),
+  /**
    * checkmark — a tick, the selected-row marker in a Picker menu / listbox.
    * Self-drawn open polyline via `.lq-icon-wave`. Generic web name (NOT the SF
    * Symbol `checkmark`); no Apple vector paths (see registry note above).

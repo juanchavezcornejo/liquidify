@@ -6502,11 +6502,18 @@
   --lq-date-picker-cell: var(--lq-space-40);
   --lq-date-picker-gap: var(--lq-space-8);
   --lq-date-picker-icon-size: calc(var(--lq-space-24) - var(--lq-space-2));
+  /* The 7-column day grid's natural content width (7 cells + 6 gaps). Pinned
+     onto the card so the expanded month/year wheel view — whose intrinsic
+     width differs — inherits the SAME footprint as the calendar and the card
+     never resizes when the disclosure toggles (respects the main component's
+     original size). */
+  --lq-date-picker-width: calc(7 * var(--lq-date-picker-cell) + 6 * var(--lq-date-picker-gap));
 
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   gap: var(--lq-date-picker-gap, var(--lq-space-8));
+  width: calc(var(--lq-date-picker-width) + 2 * var(--lq-space-16));
   border-radius: var(--lq-radius-14);
   padding: var(--lq-space-16);
 }
@@ -6546,8 +6553,19 @@
    label-row height to the nav makes flex-start line their centres up. The
    DisclosureGroup header is already `align-items: center`, so the label sits in
    the middle of this height. */
+/* DatePicker's month/year disclosure is instant (animated={false}) — kill the
+   chevron's rotation transition too so the whole toggle has no motion. */
+.lq-date-picker-header .lq-disclosure-group-chevron {
+  transition: none;
+}
+
 .lq-date-picker-header .lq-disclosure-group-header {
   min-height: var(--lq-date-picker-cell, var(--lq-space-40));
+  /* Chevron hugs the month label (beside the text), rather than being pushed
+     to the far edge by DisclosureGroup's default `space-between`. `align-items:
+     center` (inherited) keeps it vertically centred on the label. */
+  justify-content: flex-start;
+  width: auto;
 }
 
 /* The disclosed month + year wheel selectors (spec ## Anatomy), rendered as
@@ -6559,6 +6577,7 @@
   display: flex;
   gap: var(--lq-space-12);
   margin-block-start: var(--lq-date-picker-gap, var(--lq-space-8));
+  animation: lq-date-picker-fade-in var(--lq-duration-standard) var(--lq-easing-standard);
 }
 
 .lq-date-picker-monthyear .lq-picker--wheel {
@@ -6577,6 +6596,9 @@
   display: flex;
   align-items: center;
   gap: var(--lq-space-12);
+  /* Belongs to the calendar view — fade in with the grid when the wheel
+     collapses back. */
+  animation: lq-date-picker-fade-in var(--lq-duration-standard) var(--lq-easing-standard);
 }
 
 /* Prev/next month nav buttons — a day-cell-sized circular hitbox with the Icon
@@ -6618,6 +6640,27 @@
   display: flex;
   flex-direction: column;
   gap: var(--lq-date-picker-gap, var(--lq-space-8));
+  animation: lq-date-picker-fade-in var(--lq-duration-standard) var(--lq-easing-standard);
+}
+
+/* View-swap fade: the incoming view (calendar grid + nav, or the month/year
+   wheel) fades up as it mounts after the disclosure toggles. The outgoing view
+   unmounts instantly (no roll), so this reads as a clean cross-fade in. */
+@keyframes lq-date-picker-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lq-date-picker-grid,
+  .lq-date-picker-nav,
+  .lq-date-picker-monthyear {
+    animation: none;
+  }
 }
 
 .lq-date-picker-weekday {

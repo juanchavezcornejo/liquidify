@@ -1,9 +1,7 @@
 "use client"
 
 import type { Meta, StoryObj } from "@storybook/react"
-import { type ReactElement, useState } from "react"
 import { Icon } from "../../icon"
-import { Wheel } from "../../shared/wheel"
 import { Block, Caption, Grid, Row, Stack, StoryBlock } from "../../story-kit"
 import { Picker, type PickerItem } from "./picker"
 
@@ -61,36 +59,6 @@ const SEGMENTED_ICONS: PickerItem[] = [
   { value: "grid", label: <Icon name="square-grid-2x2" aria-label="Grid" aria-hidden={undefined} /> },
   { value: "rows", label: <Icon name="rectangle-grid-1x2" aria-label="Rows" aria-hidden={undefined} /> },
 ]
-
-/** Two-digit numeric ranges for the multi-column (time-style) wheel demo. */
-const range = (count: number): PickerItem[] =>
-  Array.from({ length: count }, (_, n) => {
-    const label = String(n).padStart(2, "0")
-    return { value: label, label }
-  })
-const HOURS: PickerItem[] = range(24)
-const MINUTES: PickerItem[] = range(60)
-const SECONDS: PickerItem[] = range(60)
-
-/**
- * A 1–3 column {@link Wheel} sharing one selection band (iOS `.wheel` time
- * picker). Stateful so the demo spins and commits per column independently.
- */
-const TimeWheelDemo = (): ReactElement => {
-  const [hour, setHour] = useState("09")
-  const [minute, setMinute] = useState("41")
-  const [second, setSecond] = useState("00")
-  return (
-    <Wheel
-      ariaLabel="Time"
-      columns={[
-        { ariaLabel: "Hour", items: HOURS, selectedValue: hour, onSelect: setHour },
-        { ariaLabel: "Minute", items: MINUTES, selectedValue: minute, onSelect: setMinute },
-        { ariaLabel: "Second", items: SECONDS, selectedValue: second, onSelect: setSecond },
-      ]}
-    />
-  )
-}
 
 const meta = {
   title: "Controls/Picker",
@@ -153,12 +121,6 @@ export const Default: Story = {
                 <Picker aria-label="Month" items={MONTHS} variant="wheel" defaultValue="may" />
               </Block>
               <Caption>month · 7-row flexible height</Caption>
-            </Stack>
-            <Stack gap="var(--lq-space-8)">
-              <Block width="calc(var(--lq-space-56) * 5)">
-                <TimeWheelDemo />
-              </Block>
-              <Caption>hour · minute · second — 3 columns, one shared band</Caption>
             </Stack>
           </Stack>
         </Block>

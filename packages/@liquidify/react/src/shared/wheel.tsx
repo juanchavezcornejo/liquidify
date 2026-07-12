@@ -68,6 +68,12 @@ export interface WheelColumnSpec {
 interface WheelColumnProps extends WheelColumnSpec {
   readonly labelProps?: LabelProps
   readonly disabled: boolean
+  /**
+   * Which of this column's inline faces meet the drum frame, so only those
+   * outer edges get the extra row inset that clears the centre-band pill (the
+   * gutter-facing edges stay tight). `both` is the lone-column case.
+   */
+  readonly edge: "start" | "end" | "both" | ""
 }
 
 /**
@@ -83,6 +89,7 @@ function WheelColumn({
   ariaLabelledby,
   labelProps,
   disabled,
+  edge,
 }: WheelColumnProps): ReactElement {
   const selectedIndex = indexOf(items, selectedValue)
   // Stable id base for the options, so the listbox can point its
@@ -201,6 +208,7 @@ function WheelColumn({
       role="listbox"
       data-variant="wheel"
       data-state="idle"
+      data-edge={(edge === "both" ? "start end" : edge) || undefined}
       aria-label={ariaLabel}
       aria-labelledby={ariaLabelledby}
       aria-disabled={disabled || undefined}
@@ -321,9 +329,21 @@ export function Wheel({
       {/* One selection pill, centred on the frame, spanning all columns
           (iOS UIPickerView). Frame-level + unmasked, so it stays crisp. */}
       <div className="lq-picker-wheel-band" aria-hidden="true" />
-      {cols.map((c, i) => (
-        <WheelColumn key={c.ariaLabel ?? c.ariaLabelledby ?? i} {...c} labelProps={labelProps} disabled={disabled} />
-      ))}
+      {cols.map((c, i) => {
+        // Only the frame-facing (outer) edges get the row inset that clears the
+        // pill: the lone column insets both faces; the first/last inset their
+        // outer face; any middle column stays tight on both gutter faces.
+        const edge = cols.length === 1 ? "both" : i === 0 ? "start" : i === cols.length - 1 ? "end" : ""
+        return (
+          <WheelColumn
+            key={c.ariaLabel ?? c.ariaLabelledby ?? i}
+            {...c}
+            labelProps={labelProps}
+            disabled={disabled}
+            edge={edge}
+          />
+        )
+      })}
     </div>
   )
 }
