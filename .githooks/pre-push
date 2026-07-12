@@ -52,9 +52,16 @@ fi
 python3 scripts/check.py --stage pre-commit --strict --no-build \
   --skip branch_protection ${PC_PATHS:+--paths $PC_PATHS}
 
-# 4. checker self-tests (ci: checks-self-test job).
+# 4. checker self-tests (ci: checks-self-test job). Skip when this hook is
+#    itself being exercised BY scripts/test_githooks.py's dry-run test (it
+#    subprocess.run()s this exact file) — without the guard, this step would
+#    re-run that same test, which would spawn another nested pre-push, forever.
 echo "[pre-push] 4/7 checker pytest"
-python3 -m pytest scripts/ -q
+if [ "${_LQ_GITHOOKS_SELFTEST:-}" = "1" ]; then
+  echo "[pre-push] 4/7 skipped — nested under scripts/test_githooks.py"
+else
+  python3 -m pytest scripts/ -q
+fi
 
 # 5. commit-message lint over the push range (ci: commit-lint job). mutation_probe
 #    needs staged state — local-only, skipped here exactly as CI does.

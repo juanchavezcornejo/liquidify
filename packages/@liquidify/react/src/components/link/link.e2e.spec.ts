@@ -128,6 +128,14 @@ test.describe("Link", () => {
     await expect(link).toHaveScreenshot("link-focused.png", { maxDiffPixelRatio: 0.005 })
   })
 
+  test("state baseline: disabled", { tag: "@visual" }, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await page.goto(STORY)
+    const link = page.getByRole("link", { name: "Disabled" })
+    await link.scrollIntoViewIfNeeded()
+    await expect(link).toHaveScreenshot("link-disabled.png", { maxDiffPixelRatio: 0.005 })
+  })
+
   test("state baseline: external (target=_blank)", { tag: "@visual" }, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" })
     await page.goto(STORY)

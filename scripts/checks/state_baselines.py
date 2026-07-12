@@ -44,7 +44,7 @@ REQUIRED_STATES = ("disabled", "focused")
 # ``form`` (role=group) layout primitive are the same by construction — static
 # presentational nodes with no focus/disabled state to baseline.
 NON_INTERACTIVE = frozenset(
-    {"empty-state", "form", "gauge", "group-box", "label", "labeled-content", "sheet", "text"}
+    {"divider", "empty-state", "form", "gauge", "group-box", "label", "labeled-content", "sheet", "text"}
 )
 
 # Existing components: per-state PNG backfill is a separate browser+human task.

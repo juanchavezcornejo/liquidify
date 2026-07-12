@@ -105,6 +105,15 @@ const renderPage: Story["render"] = (args) => (
     </StoryBlock>
 
     <StoryBlock
+      title="States & Content"
+      details="The bordered surface disabled — aria-disabled, navigation + handlers suppressed."
+    >
+      <Link {...args} variant="bordered" disabled>
+        Disabled
+      </Link>
+    </StoryBlock>
+
+    <StoryBlock
       title="Sizes"
       details="Three controlSize steps — small, regular, large — on the bordered surface (glass variants only)."
     >

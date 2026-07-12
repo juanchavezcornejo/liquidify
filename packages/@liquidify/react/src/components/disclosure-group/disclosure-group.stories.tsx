@@ -65,6 +65,11 @@ export const Default: Story = {
                 Hidden until opened.
               </Text>
             </DisclosureGroup>
+            <DisclosureGroup label="Disabled" disabled defaultExpanded>
+              <Text variant="body" color="secondary">
+                Not interactive.
+              </Text>
+            </DisclosureGroup>
           </Stack>
         </Block>
       </StoryBlock>

@@ -89,6 +89,24 @@ test.describe("DatePicker", () => {
     await expectForcedColorsFocusRing(page, nextButton)
   })
 
+  // Per-state visual baselines (state_baselines gate) — the States & Content
+  // StorySection's disabled and focused examples.
+  test("state baseline: disabled", { tag: "@visual" }, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await page.goto(STORY)
+    const picker = page.getByRole("group", { name: "Disabled example" })
+    await picker.scrollIntoViewIfNeeded()
+    await expect(picker).toHaveScreenshot("date-picker-disabled.png", { maxDiffPixelRatio: 0.005 })
+  })
+
+  test("state baseline: focused", { tag: "@visual" }, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await page.goto(STORY)
+    const picker = page.getByRole("group", { name: "Focused example" })
+    await picker.scrollIntoViewIfNeeded()
+    await expect(picker).toHaveScreenshot("date-picker-focused.png", { maxDiffPixelRatio: 0.005 })
+  })
+
   for (const vp of VIEWPORTS) {
     test(`screenshot baseline (${vp.name})`, { tag: "@visual" }, async ({ page }) => {
       await page.emulateMedia({ reducedMotion: "reduce" })

@@ -97,6 +97,24 @@ test.describe("DisclosureGroup", () => {
     await expectForcedColorsFocusRing(page, page.getByRole("button", { name: "Advanced options" }))
   })
 
+  // Per-state visual baselines (state_baselines gate).
+  test("state baseline: disabled", { tag: "@visual" }, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await page.goto(STORY)
+    const header = page.getByRole("button", { name: "Disabled" })
+    await header.scrollIntoViewIfNeeded()
+    await expect(header).toHaveScreenshot("disclosure-group-disabled.png", { maxDiffPixelRatio: 0.005 })
+  })
+
+  test("state baseline: focused", { tag: "@visual" }, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await page.goto(STORY)
+    const header = page.getByRole("button", { name: "Advanced options" })
+    await header.focus()
+    await expect(header).toBeFocused()
+    await expect(header).toHaveScreenshot("disclosure-group-focused.png", { maxDiffPixelRatio: 0.005 })
+  })
+
   for (const vp of VIEWPORTS) {
     test(`screenshot baseline (${vp.name})`, { tag: "@visual" }, async ({ page }) => {
       // Full-viewport capture across the five widths is what makes the matrix
