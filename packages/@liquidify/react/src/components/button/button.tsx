@@ -126,6 +126,14 @@ export interface ButtonProps extends SizedControlProps, TintableControlProps, Sl
    * The button is removed from the tab order and all interaction is suppressed.
    * `aria-disabled` is NOT set — the native attribute provides full-suppression
    * semantics per the WAI-ARIA Button pattern (see spec.md § Accessibility).
+   *
+   * With {@link SlottableProps.asChild | asChild} the native attribute is
+   * unavailable on a non-form child (e.g. an `<a>`), so Button hard-suppresses
+   * instead (P0.B4): activation is cancelled (`preventDefault`, no navigation,
+   * no `onClick` — the Slot's `defaultPrevented` cancellation also silences the
+   * child's own handler) and the root carries `aria-disabled="true"`. In every
+   * mode the root is stamped with `data-disabled` for the CSS fallback
+   * (`.lq-button[data-disabled]`).
    */
   readonly disabled?: boolean
 
@@ -139,8 +147,12 @@ export interface ButtonProps extends SizedControlProps, TintableControlProps, Sl
   /**
    * Click handler. Suppressed automatically when `disabled` or `loading` is
    * `true`; consumers do not need to guard against those states themselves.
+   *
+   * The event is typed against `HTMLElement`, not `HTMLButtonElement` — with
+   * {@link SlottableProps.asChild | asChild} the rendered element can be any
+   * host element (e.g. an `<a>`), so the owner event must stay polymorphic.
    */
-  readonly onClick?: (event: MouseEvent<HTMLButtonElement>) => void
+  readonly onClick?: (event: MouseEvent<HTMLElement>) => void
 
   /**
    * Optional leading glyph rendered before the label (e.g. an `<Icon>`).
@@ -241,18 +253,13 @@ export const Button = ({
     style: { "--lq-glass-elevation": "var(--lq-shadow-interactive-idle)" } as CSSProperties,
   })
 
-  // Forward the consumer's ref to the rendered element (native <button> or the
-  // asChild element). Callback form so a Ref<HTMLElement> composes with the
-  // element's own ref type without an invariance clash.
-  const setRef = (node: HTMLElement | null): void => {
-    if (typeof forwardedRef === "function") forwardedRef(node)
-    else if (forwardedRef !== null && forwardedRef !== undefined) {
-      ;(forwardedRef as { current: HTMLElement | null }).current = node
-    }
-  }
-
   const handleClick = (event: MouseEvent<HTMLElement>) => {
-    if (loading) {
+    // Hard suppression (P0.B4): a disabled OR loading Button never activates.
+    // `disabled` matters in asChild mode, where the native `disabled` attribute
+    // cannot exist on a non-form element (e.g. an <a>): preventDefault() stops
+    // navigation AND — via Slot's defaultPrevented cancellation — stops the
+    // child's own onClick from firing.
+    if (disabled || loading) {
       event.preventDefault()
       return
     }
@@ -266,7 +273,7 @@ export const Button = ({
       el.getBoundingClientRect() // force reflow so the pop restarts on every click
       el.setAttribute("data-pop", "")
     }
-    onClick?.(event as MouseEvent<HTMLButtonElement>)
+    onClick?.(event)
   }
 
   const mergedClassName = ["lq-button", glassClassName].filter(Boolean).join(" ")
@@ -276,13 +283,20 @@ export const Button = ({
       {...glassAttrs}
       as="button"
       asChild={asChild}
-      ref={setRef}
+      ref={forwardedRef}
       type={asChild ? undefined : "button"}
       data-variant={variant}
       data-role={role}
       data-size={size}
       data-tint={tint}
+      // Always stamp data-disabled (P0.B4): `.lq-button:disabled` can never
+      // match a non-form asChild root (e.g. an <a>), so CSS carries a
+      // `.lq-button[data-disabled]` fallback keyed off this attribute.
+      data-disabled={disabled || undefined}
       disabled={asChild ? undefined : disabled}
+      // In asChild mode the native attribute is unavailable, so expose the
+      // disabled state to assistive tech via aria-disabled instead.
+      aria-disabled={asChild && disabled ? true : undefined}
       aria-busy={loading || undefined}
       aria-label={ariaLabel}
       aria-labelledby={ariaLabelledby}

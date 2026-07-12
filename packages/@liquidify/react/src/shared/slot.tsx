@@ -1,7 +1,6 @@
 "use client"
 
 import {
-  Children,
   type CSSProperties,
   cloneElement,
   type ForwardedRef,
@@ -11,27 +10,15 @@ import {
   type ReactNode,
   type Ref,
 } from "react"
+import { useMergedRefs } from "./merge-refs"
 
 /**
- * Compose two refs into one callback ref so both the library and the consumer
- * receive the node (D4 `asChild`). Object refs and callback refs are both
- * supported; `null`/`undefined` are skipped.
+ * Chain the slot's (owner) handler with the child's own handler.
+ *
+ * Handler order (P0.B4): the owner handler runs first, then the child's —
+ * UNLESS the owner handler cancels the event via `preventDefault()`, in which
+ * case the child handler is not invoked (`defaultPrevented` cancellation).
  */
-function setRef<T>(ref: Ref<T> | undefined, value: T | null): void {
-  if (typeof ref === "function") {
-    ref(value)
-  } else if (ref !== null && ref !== undefined) {
-    ;(ref as { current: T | null }).current = value
-  }
-}
-
-function composeRefs<T>(...refs: (Ref<T> | undefined)[]): (node: T | null) => void {
-  return (node) => {
-    for (const ref of refs) setRef(ref, node)
-  }
-}
-
-/** Chain two event handlers; the slot's runs first, then the child's. */
 function chain(
   ownHandler: ((event: unknown) => void) | undefined,
   childHandler: ((event: unknown) => void) | undefined,
@@ -40,9 +27,17 @@ function chain(
   if (childHandler === undefined) return ownHandler
   return (event) => {
     ownHandler(event)
+    if ((event as { defaultPrevented?: boolean } | null | undefined)?.defaultPrevented === true) return
     childHandler(event)
   }
 }
+
+/**
+ * The host elements on which the `disabled` attribute is valid. Slot must not
+ * merge `disabled` onto any other tag — `<div disabled="">` is invalid HTML
+ * (P0.B4: ContextMenu leaked exactly that).
+ */
+const FORM_DISABLED_TAGS = new Set(["button", "fieldset", "input", "optgroup", "option", "select", "textarea"])
 
 /** Props for {@link Slot}: arbitrary element props plus a single element child. */
 export interface SlotProps {
@@ -57,27 +52,34 @@ export interface SlotProps {
  *
  * - `className` — concatenated (slot first, child second) so both survive.
  * - `style` — shallow-merged, child wins on a key collision.
- * - `on*` event handlers — chained (slot then child).
- * - every other prop — slot value is the default, an explicit child prop wins.
- * - `ref` — composed, so the slot's ref and the child's ref both receive the
- *   node.
+ * - `on*` event handlers — chained: the slot's (owner) handler runs first,
+ *   then the child's, unless the owner handler calls `preventDefault()` —
+ *   a `defaultPrevented` event cancels the child handler (P0.B4).
+ * - `disabled` — merged only onto form controls (`button`, `input`, `select`,
+ *   …); on any other host tag the slot's `disabled` is dropped rather than
+ *   leaking an invalid attribute (the child's own explicit `disabled` is
+ *   left untouched).
+ * - every other prop (ARIA, `data-*`, …) — slot value is the default, an
+ *   explicit child prop wins.
+ * - `ref` — composed via the memoized {@link useMergedRefs}, so the slot's
+ *   ref and the child's ref both receive the node without detach/reattach
+ *   churn on re-render.
  *
- * The child must be a single valid React element; anything else throws in dev
- * and renders nothing in production, mirroring Radix's contract.
+ * The child must be exactly one valid React element; anything else (text,
+ * multiple children, or an array — even a single-element array) throws in
+ * EVERY build, production included (P0.B4).
  */
 export const Slot = forwardRef<HTMLElement, SlotProps>(function Slot(
   { children, ...slotProps },
   forwardedRef: ForwardedRef<HTMLElement>,
-): ReactElement | null {
+): ReactElement {
   if (!isValidElement(children)) {
-    if (process.env.NODE_ENV !== "production" && Children.count(children) > 1) {
-      throw new Error("Slot expects a single React element child when `asChild` is set.")
-    }
-    return null
+    throw new Error("Slot expects a single React element child when `asChild` is set.")
   }
 
   const child = children as ReactElement<Record<string, unknown> & { ref?: Ref<HTMLElement> }>
   const childProps = child.props
+  const mergedRef = useMergedRefs(forwardedRef, childProps.ref)
   const merged: Record<string, unknown> = { ...slotProps }
 
   for (const key of Object.keys(childProps)) {
@@ -95,6 +97,17 @@ export const Slot = forwardRef<HTMLElement, SlotProps>(function Slot(
     }
   }
 
-  merged.ref = composeRefs(forwardedRef, child.props.ref)
+  // `disabled` is a form-control attribute: never leak the slot's `disabled`
+  // onto a non-form host tag (the child's own explicit value is respected).
+  if (
+    "disabled" in merged &&
+    !("disabled" in childProps) &&
+    typeof child.type === "string" &&
+    !FORM_DISABLED_TAGS.has(child.type)
+  ) {
+    delete merged.disabled
+  }
+
+  merged.ref = mergedRef
   return cloneElement(child, merged)
 })

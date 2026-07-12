@@ -199,7 +199,12 @@
   animation: lq-button-pop var(--lq-motion-press-duration) var(--lq-easing-standard);
 }
 
-.lq-button:disabled {
+/* `[data-disabled]` fallback (P0.B4): `.lq-button:disabled` can never match a
+   non-form asChild root (a disabled Link-glass <a>), so Button stamps
+   `data-disabled` on its root in every mode and each disabled rule pairs the
+   attribute selector with the pseudo-class. */
+.lq-button:disabled,
+.lq-button[data-disabled] {
   /* Disabled: dim the surface and suppress interaction. The iOS disabled button
      is a noticeably muted / desaturated capsule (ref: light/roles-states--mid.png
      Disabled cell). Generic opacity-only dimming is a cross-variant safety net;
@@ -217,7 +222,8 @@
  * ≈ #C7C7CC / dark ≈ #48484A — the mid-range neutral that reads as inert.
  * Specificity (0,2,1) beats the base (0,2,0) so this wins over the tinted fill.
  */
-.lq-button[data-variant="borderedProminent"]:disabled {
+.lq-button[data-variant="borderedProminent"]:disabled,
+.lq-button[data-variant="borderedProminent"][data-disabled] {
   background-color: light-dark(
     var(--lq-color-system-gray-3-default-light, var(--lq-color-action-secondary)),
     var(--lq-color-system-gray-3-default-dark, var(--lq-color-action-secondary))
@@ -233,7 +239,8 @@
  * that reads as a disabled surface in both schemes).
  * Specificity (0,2,1) beats the base (0,2,0) so this wins over the tinted fill.
  */
-.lq-button[data-variant="glassProminent"]:disabled {
+.lq-button[data-variant="glassProminent"]:disabled,
+.lq-button[data-variant="glassProminent"][data-disabled] {
   background-color: light-dark(
     var(--lq-color-system-gray-3-default-light, var(--lq-color-action-secondary)),
     var(--lq-color-system-gray-3-default-dark, var(--lq-color-action-secondary))

@@ -25,12 +25,12 @@
 
 /// <reference types="@testing-library/jest-dom" />
 import { Backdrop, Material } from "@liquidify/glass"
-import { cleanup, fireEvent, render, screen } from "@testing-library/react"
+import { cleanup, createEvent, fireEvent, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { createRef } from "react"
+import { createRef, type MouseEvent as ReactMouseEvent } from "react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { runAxeUnit } from "../../test-utils/axe-unit"
-import { Button } from "./button"
+import { Button, type ButtonProps } from "./button"
 
 // ---------------------------------------------------------------------------
 // Per-test setup: pin the platform (some rendering is platform-scoped) and
@@ -390,6 +390,99 @@ describe("Button asChild (D4)", () => {
     const ref = createRef<HTMLButtonElement>()
     render(<Button ref={ref}>Go</Button>)
     expect(ref.current).toBeInstanceOf(HTMLButtonElement)
+  })
+})
+
+// ---------------------------------------------------------------------------
+// disabled hard-suppression in asChild mode (P0.B4) — the native `disabled`
+// attribute cannot exist on an <a>, so Button itself must suppress activation:
+// no onClick, defaultPrevented (no navigation), and a non-interactive surface.
+// ---------------------------------------------------------------------------
+describe("Button — disabled + asChild hard-suppression (P0.B4)", () => {
+  it("does NOT fire onClick and prevents navigation when disabled with an <a> child", () => {
+    const onClick = vi.fn()
+    render(
+      <Button asChild disabled onClick={onClick}>
+        <a href="/x">Go</a>
+      </Button>,
+    )
+    const link = screen.getByText("Go").closest("a") as HTMLAnchorElement
+    const clickEvent = createEvent.click(link)
+    fireEvent(link, clickEvent)
+    expect(onClick).not.toHaveBeenCalled()
+    expect(clickEvent.defaultPrevented).toBe(true)
+  })
+
+  it("does NOT fire the child's own onClick when disabled", () => {
+    const childClick = vi.fn()
+    render(
+      <Button asChild disabled>
+        <a href="/x" onClick={childClick}>
+          Go
+        </a>
+      </Button>,
+    )
+    fireEvent.click(screen.getByText("Go"))
+    expect(childClick).not.toHaveBeenCalled()
+  })
+
+  it("renders the disabled asChild root non-interactive (aria-disabled, data-disabled, no invalid `disabled` attribute)", () => {
+    render(
+      <Button asChild disabled>
+        <a href="/x">Go</a>
+      </Button>,
+    )
+    const link = screen.getByText("Go").closest("a") as HTMLAnchorElement
+    expect(link).toHaveAttribute("aria-disabled", "true")
+    expect(link).toHaveAttribute("data-disabled")
+    // `disabled` is invalid on a non-form element — it must NOT leak onto the <a>.
+    expect(link).not.toHaveAttribute("disabled")
+  })
+
+  it("fires onClick normally in asChild mode when NOT disabled", () => {
+    const onClick = vi.fn()
+    render(
+      <Button asChild onClick={onClick}>
+        <a href="/x">Go</a>
+      </Button>,
+    )
+    fireEvent.click(screen.getByRole("link", { name: "Go" }))
+    expect(onClick).toHaveBeenCalledTimes(1)
+  })
+})
+
+// ---------------------------------------------------------------------------
+// data-disabled styling hook (P0.B4) — `.lq-button:disabled` can never match
+// an <a>, so Button stamps `data-disabled` on its root in EVERY mode and CSS
+// carries a `.lq-button[data-disabled]` fallback.
+// ---------------------------------------------------------------------------
+describe("Button — data-disabled styling hook (P0.B4)", () => {
+  it("stamps data-disabled on the native button root when disabled", () => {
+    render(<Button disabled>Go</Button>)
+    const btn = screen.getByRole("button", { name: "Go" })
+    expect(btn).toBeDisabled()
+    expect(btn).toHaveAttribute("data-disabled")
+  })
+
+  it("does NOT stamp data-disabled when enabled", () => {
+    render(<Button>Go</Button>)
+    expect(screen.getByRole("button", { name: "Go" })).not.toHaveAttribute("data-disabled")
+  })
+})
+
+// ---------------------------------------------------------------------------
+// Polymorphic owner event typing (P0.B4) — with asChild the rendered element
+// is not necessarily a <button>, so the owner onClick must not be hard-typed
+// to MouseEvent<HTMLButtonElement>. (Type-level assertion — enforced by
+// `pnpm typecheck`, a no-op at runtime.)
+// ---------------------------------------------------------------------------
+describe("Button — polymorphic onClick typing (P0.B4)", () => {
+  it("owner onClick accepts a MouseEvent<HTMLElement> (not hard-typed to HTMLButtonElement)", () => {
+    type OwnerEvent = Parameters<NonNullable<ButtonProps["onClick"]>>[0]
+    // If OwnerEvent is MouseEvent<HTMLButtonElement>, MouseEvent<HTMLElement>
+    // does not extend it and this assignment is a compile error.
+    const accepts: ReactMouseEvent<HTMLElement> extends OwnerEvent ? true : false = true
+    expect(accepts).toBe(true)
   })
 })
 
