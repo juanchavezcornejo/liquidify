@@ -99,6 +99,29 @@ test.describe("Button", () => {
         maxDiffPixelRatio: 0.005,
         maxDiffPixels: 100,
       })
+      if (vp.name === "md") {
+        // Pair the disabled-state baseline with a functional assertion (audit
+        // §9-A "Link-disabled lesson") so a visually-plausible-but-broken
+        // disabled render can never become the canonical screenshot: the
+        // States & Content section's "Disabled" button must actually suppress
+        // clicks AND stay out of the tab order (Shape N), not merely look dim.
+        // Runs AFTER the screenshot so the interaction can't perturb the
+        // captured pixels (force-click leaves a lingering :active/hover paint).
+        const disabledButton = page.getByRole("button", { name: "Disabled" })
+        await disabledButton.evaluate((node) => {
+          const el = node as HTMLElement & { _clicks: number }
+          el._clicks = 0
+          el.addEventListener("click", () => {
+            el._clicks += 1
+          })
+        })
+        await disabledButton.click({ force: true })
+        const disabledClicks = await disabledButton.evaluate(
+          (node) => (node as HTMLElement & { _clicks: number })._clicks,
+        )
+        expect(disabledClicks).toBe(0)
+        await expect(disabledButton).toBeDisabled()
+      }
     })
   }
 

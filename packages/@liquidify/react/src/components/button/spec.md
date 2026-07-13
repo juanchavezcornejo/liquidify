@@ -48,16 +48,16 @@ type follows the `asChild` discriminant — see the prop map above).
 (`~/Projects/demo-app` ButtonDemo "Styles"). Exactly one per Button. The visual
 target for each is its row in `refs/sim/button` (the fidelity oracle).
 
-| `variant` (SwiftUI buttonStyle) | Surface                              | Label colour |
-|---------------------------------|--------------------------------------|--------------|
-| `automatic`         | None (chromeless) — context default          | systemBlue |
-| `plain`             | None (chromeless)                            | default label (black/white) |
-| `bordered`          | Frosted Liquid-Glass capsule (refracts bg)   | systemBlue |
-| `borderedProminent` | Solid systemBlue fill                        | white |
-| `borderless`        | None (chromeless)                            | systemBlue |
-| `glass`             | Live Liquid-Glass capsule (shared engine rim) | systemBlue |
-| `glassProminent`    | Solid tint fill (shared engine rim)          | white |
-| `translucent`       | Tint fill mixed 40% toward transparent (glass refracts through) | tint accent |
+| `variant` (SwiftUI buttonStyle) | SwiftUI `ButtonStyle` protocol | Surface                              | Label colour |
+|---------------------------------|---------------------------------|--------------------------------------|--------------|
+| `automatic`         | `ButtonStyle.automatic`        | None (chromeless) — context default          | systemBlue |
+| `plain`             | `ButtonStyle.plain`            | None (chromeless)                            | default label (black/white) |
+| `bordered`          | `ButtonStyle.bordered`         | Frosted Liquid-Glass capsule (refracts bg)   | systemBlue |
+| `borderedProminent` | `ButtonStyle.borderedProminent`| Solid systemBlue fill                        | white |
+| `borderless`        | `ButtonStyle.borderless`       | None (chromeless)                            | systemBlue |
+| `glass`             | `ButtonStyle.glass`            | Live Liquid-Glass capsule (shared engine rim) | systemBlue |
+| `glassProminent`    | `ButtonStyle.glassProminent`   | Solid tint fill (shared engine rim)          | white |
+| `translucent`       | *(no SwiftUI analogue — see below)* | Tint fill mixed 40% toward transparent (glass refracts through) | tint accent |
 
 Default `automatic` (SwiftUI's literal default — chromeless tinted text).
 
@@ -115,7 +115,8 @@ button. Per the sim Roles row a role changes label colour only.
 
 States are derived from props (`disabled`, `loading`) and from runtime
 (`:hover`, `:active`, `:focus-visible`). Variant ✗ state combinations are
-visually exhaustive (7 ✗ 6 = 42) and exercised by the test matrix.
+visually exhaustive (8 ✗ 6 = 48 — `ButtonVariant` has 8 values including
+`translucent`) and exercised by the test matrix.
 
 ## Sizes
 
