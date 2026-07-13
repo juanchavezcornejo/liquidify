@@ -238,7 +238,12 @@ export const Link = ({
         tint={tint}
         disabled={disabled}
         className={className}
-        ref={forwardedRef}
+        // Button's native arm targets `Ref<HTMLButtonElement>` (Phase 3,
+        // docs/api-conventions.md §4); Link's own `ref` stays `Ref<HTMLElement>`
+        // across both its modes (its own Phase 3 pass, tracked separately) — this
+        // action-mode call always renders a native `<button>`, so the cast is
+        // truthful at runtime.
+        ref={forwardedRef as Ref<HTMLButtonElement>}
         onClick={handleClick}
         leadingIcon={leadingIcon}
         trailingIcon={trailingIcon}

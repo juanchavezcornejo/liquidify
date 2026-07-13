@@ -11,7 +11,16 @@ const meta = {
   argTypes: {
     variant: {
       control: "select",
-      options: ["automatic", "plain", "bordered", "borderedProminent", "borderless", "glass", "glassProminent"],
+      options: [
+        "automatic",
+        "plain",
+        "bordered",
+        "borderedProminent",
+        "borderless",
+        "glass",
+        "glassProminent",
+        "translucent",
+      ],
     },
     size: { control: "select", options: ["small", "regular", "large"] },
     disabled: { control: "boolean" },
@@ -191,3 +200,26 @@ const renderPage: Story["render"] = (args) => (
 )
 
 export const Default: Story = { render: renderPage }
+
+// Translucent — the one ButtonVariant with no SwiftUI buttonStyle analogue
+// (spec.md § Variants): surfaces the SwiftUI .toggleStyle(.button) "on"
+// capsule as a standalone Button style. Kept out of the Styles demo-mirror
+// array (which stays 1:1 with ButtonDemo.swift) and exercised here instead,
+// via its own story ID, so the variant has real coverage.
+export const Translucent: Story = {
+  render: (args) => (
+    <StoryBlock
+      title="Translucent"
+      details="The translucent ButtonVariant — a tint-accent capsule mixed toward transparent so the engine glass refracts through it. No SwiftUI buttonStyle analogue; see spec.md."
+    >
+      <Row gap="var(--lq-space-16)">
+        <Stack gap="var(--lq-space-8)" align="center">
+          <Button {...args} variant="translucent">
+            Button
+          </Button>
+          <Caption>translucent</Caption>
+        </Stack>
+      </Row>
+    </StoryBlock>
+  ),
+}

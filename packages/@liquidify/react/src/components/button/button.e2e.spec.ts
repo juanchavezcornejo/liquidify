@@ -97,6 +97,7 @@ test.describe("Button", () => {
       await page.getByRole("button", { name: "Button" }).first().waitFor()
       await expect(page).toHaveScreenshot(`button-default-${vp.name}.png`, {
         maxDiffPixelRatio: 0.005,
+        maxDiffPixels: 100,
       })
     })
   }
@@ -115,6 +116,23 @@ test.describe("Button", () => {
     const row = confirm.locator("..")
     await expect(row).toHaveScreenshot("button-icons.png", {
       maxDiffPixelRatio: 0.005,
+      maxDiffPixels: 100,
+    })
+  })
+
+  // The translucent variant has no SwiftUI buttonStyle analogue (spec.md §
+  // Variants) and is kept out of the Styles demo-mirror grid, so it gets its
+  // own exported story ID. Screenshot paired with a functional assertion
+  // (data-variant renders) per the §9 baseline-plus-assertion rule.
+  test("translucent variant renders (Translucent story)", { tag: "@visual" }, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await page.setViewportSize({ width: 640, height: 480 })
+    await page.goto("/iframe.html?id=controls-button--translucent&viewMode=story")
+    const button = page.getByRole("button", { name: "Button" })
+    await expect(button).toHaveAttribute("data-variant", "translucent")
+    await expect(page).toHaveScreenshot("button-translucent.png", {
+      maxDiffPixelRatio: 0.005,
+      maxDiffPixels: 100,
     })
   })
 })

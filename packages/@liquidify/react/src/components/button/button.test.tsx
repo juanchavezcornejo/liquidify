@@ -32,7 +32,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { runAxeUnit } from "../../test-utils/axe-unit"
 import { renderSsrAndHydrate } from "../../test-utils/ssr-harness"
 import { assertNoLeaks, renderStrictModeTeardown } from "../../test-utils/strictmode-teardown"
-import { Button } from "./button"
+import { Button, type ButtonVariant } from "./button"
 
 // ---------------------------------------------------------------------------
 // Per-test setup: pin the platform (some rendering is platform-scoped) and
@@ -675,6 +675,28 @@ describe("Button — onPress activation (charter §1)", () => {
     fireEvent.click(btn)
     fireEvent.click(btn)
     expect(onPress).toHaveBeenCalledTimes(2)
+  })
+})
+
+// ---------------------------------------------------------------------------
+// Stories drift (inventory specDrift, audit §11) — the Storybook variant
+// control must offer every ButtonVariant value, not a stale hardcoded subset.
+// ---------------------------------------------------------------------------
+describe("Button — stories drift (variant coverage)", () => {
+  it("argTypes.variant.options covers the full ButtonVariant union", async () => {
+    const meta = (await import("./button.stories")).default
+    const options = (meta.argTypes?.variant as { options?: readonly ButtonVariant[] } | undefined)?.options
+    const expected: readonly ButtonVariant[] = [
+      "automatic",
+      "plain",
+      "bordered",
+      "borderedProminent",
+      "borderless",
+      "glass",
+      "glassProminent",
+      "translucent",
+    ]
+    expect(options).toEqual(expected)
   })
 })
 
