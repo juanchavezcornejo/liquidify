@@ -166,8 +166,9 @@ export interface ButtonProps extends SizedControlProps, TintableControlProps, Sl
    * `true` — a suppressed interaction emits nothing.
    *
    * Fires AFTER {@link ButtonProps.onClick | onClick}; if `onClick` calls
-   * `event.preventDefault()`, `onPress` is suppressed for that interaction
-   * (§1 rule 3).
+   * `event.preventDefault()`, `onPress` is suppressed for that interaction —
+   * and so is the internal glass `data-pop` stamp on the `glass` /
+   * `glassProminent` variants (§1 rule 3).
    */
   readonly onPress?: () => void
 
@@ -293,7 +294,9 @@ export interface ButtonAsChildProps extends Omit<ButtonProps, "asChild" | "ref" 
  * `glassProminent` variants add a one-shot click "pop" — a
  * `--lq-motion-press-scale` swell: the click handler toggles a `data-pop`
  * attribute that drives a CSS `@keyframes`, so the component still schedules no
- * `Element.animate()` (not WAAPI). All collapse under
+ * `Element.animate()` (not WAAPI). The pop only arms for un-cancelled
+ * activations — `event.preventDefault()` inside `onClick` suppresses it along
+ * with `onPress` (charter §1 rule 3). All collapse under
  * `prefers-reduced-motion: reduce`.
  *
  * @param props - See {@link ButtonProps} (native arm) / {@link ButtonAsChildProps}
@@ -359,6 +362,15 @@ export const Button = ({
       event.preventDefault()
       return
     }
+    // `onClick` is typed per-arm on the public props (HTMLButtonElement native /
+    // HTMLElement asChild); internally the discriminant has already been erased
+    // by destructuring the props union, so the call is cast back to the shared
+    // HTMLElement event this handler actually receives.
+    ;(onClick as ((event: MouseEvent<HTMLElement>) => void) | undefined)?.(event)
+    // Cancellation covers the WHOLE activation (§1 rule 3): preventDefault()
+    // inside onClick suppresses onPress AND the internal glass data-pop stamp
+    // below — a cancelled interaction never fires the click pop.
+    if (event.defaultPrevented) return
     // Glass click "pop" — fire the one-shot swell on the glass variants only.
     // remove → force reflow → re-add `data-pop` so the CSS @keyframes restarts
     // on every click (including rapid repeats); the keyframe ends at scale: 1,
@@ -369,12 +381,6 @@ export const Button = ({
       el.getBoundingClientRect() // force reflow so the pop restarts on every click
       el.setAttribute("data-pop", "")
     }
-    // `onClick` is typed per-arm on the public props (HTMLButtonElement native /
-    // HTMLElement asChild); internally the discriminant has already been erased
-    // by destructuring the props union, so the call is cast back to the shared
-    // HTMLElement event this handler actually receives.
-    ;(onClick as ((event: MouseEvent<HTMLElement>) => void) | undefined)?.(event)
-    if (event.defaultPrevented) return
     onPress?.()
   }
 

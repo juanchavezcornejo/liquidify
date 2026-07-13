@@ -146,7 +146,9 @@ holds on touch.
   (typed `MouseEvent<HTMLButtonElement>` natively; `MouseEvent<HTMLElement>`
   on the `asChild` arm) and fires FIRST; if the consumer calls
   `event.preventDefault()` inside it, `onPress` is suppressed for that
-  interaction (and, in `asChild` mode, the child's own handler is also
+  interaction — and so is the glass `data-pop` stamp on the `glass` /
+  `glassProminent` variants (a cancelled activation never fires the click
+  "pop") — (and, in `asChild` mode, the child's own handler is also
   suppressed via Slot's `defaultPrevented` cancellation, P0.B4).
 - Pointer: hover/press/release per the State table; a click fires `onClick`
   then `onPress` (unless cancelled).
