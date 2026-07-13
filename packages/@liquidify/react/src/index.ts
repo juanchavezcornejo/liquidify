@@ -119,7 +119,7 @@ export type {
   TextFieldVariant,
 } from "./components/text-field/text-field"
 export { TextField } from "./components/text-field/text-field"
-export type { ToggleProps } from "./components/toggle/toggle"
+export type { ToggleProps, ToggleSize } from "./components/toggle/toggle"
 export { Toggle } from "./components/toggle/toggle"
 export type { IconName, IconProps } from "./icon"
 export { Icon } from "./icon"

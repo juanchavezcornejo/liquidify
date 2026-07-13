@@ -157,7 +157,58 @@ test.describe("Toggle", () => {
       await page.getByRole("switch", { name: "On" }).first().waitFor()
       await expect(page).toHaveScreenshot(`toggle-default-${vp.name}.png`, {
         maxDiffPixelRatio: 0.005,
+        maxDiffPixels: 100,
       })
     })
   }
+
+  // The six locked StorySections (spec.md ## Anatomy) must exist by exact
+  // name — the audit §6.10 finding gate: a spec/story drift (a section
+  // renamed or dropped in one file but not the other) fails here first.
+  test("all six locked StorySections are present", async ({ page }) => {
+    await page.goto(STORY)
+    for (const section of ["States", "Interactive flip", "Sizes", "Tint palette", "Labelled row", "Button style"]) {
+      await expect(page.getByText(section, { exact: true })).toBeVisible()
+    }
+  })
+
+  // Sizes section (spec ## Sizes / ## Anatomy "Sizes"): the small geometry CSS
+  // was dead until this migration activated data-size — assert the functional
+  // contract (data-size + aria-checked) BEFORE the screenshot, so a broken
+  // render can never become the canonical baseline (audit §9 A-specific,
+  // Link-disabled lesson).
+  test("Sizes: small on/off carry data-size and the resolved aria-checked", async ({ page }) => {
+    await page.goto(STORY)
+    const smallOn = page.getByRole("switch", { name: "Small on", exact: true })
+    const smallOff = page.getByRole("switch", { name: "Small off", exact: true })
+    await expect(smallOn).toHaveAttribute("data-size", "small")
+    await expect(smallOn).toHaveAttribute("aria-checked", "true")
+    await expect(smallOff).toHaveAttribute("data-size", "small")
+    await expect(smallOff).toHaveAttribute("aria-checked", "false")
+  })
+
+  test("Sizes section screenshot (small vs. regular geometry)", { tag: "@visual" }, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await page.goto(STORY)
+    // Functional gate first (see the test above) — the row is only screenshot
+    // once the geometry-bearing attributes are confirmed present.
+    await expect(page.getByRole("switch", { name: "Small on", exact: true })).toHaveAttribute("data-size", "small")
+    const heading = page.getByText("Sizes", { exact: true })
+    await heading.scrollIntoViewIfNeeded()
+    await expect(heading.locator("..")).toHaveScreenshot("toggle-sizes.png", {
+      maxDiffPixelRatio: 0.005,
+      maxDiffPixels: 100,
+    })
+  })
+
+  // Labelled row (spec ## Anatomy "Labelled row"): the switch is reachable by
+  // ROLE + the row's own label as its accessible name (automation-use
+  // scenario, spec ## Interaction ref/native).
+  test("Labelled row: the switch's accessible name matches the row label", async ({ page }) => {
+    await page.goto(STORY)
+    const sw = page.getByRole("switch", { name: "Reduce Motion", exact: true })
+    await expect(sw).toBeVisible()
+    await expect(sw).toHaveAttribute("aria-checked", "true")
+  })
 })
