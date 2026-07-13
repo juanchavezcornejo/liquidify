@@ -27,7 +27,7 @@
 import { Backdrop, Material } from "@liquidify/glass"
 import { cleanup, createEvent, fireEvent, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { createRef } from "react"
+import { createRef, StrictMode } from "react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { runAxeUnit } from "../../test-utils/axe-unit"
 import { renderSsrAndHydrate } from "../../test-utils/ssr-harness"
@@ -864,6 +864,31 @@ describe("Button — invalid asChild child structure (P0.B4)", () => {
 describe("Button — StrictMode teardown", () => {
   it("leaves no leaked listeners/timers/observers/captures after unmount", () => {
     assertNoLeaks(renderStrictModeTeardown(<Button onPress={() => {}}>Save</Button>))
+  })
+})
+
+describe("Button — StrictMode double-mount activation", () => {
+  it("a single click fires onPress exactly once with no duplicate data-pop churn", () => {
+    // React 19 StrictMode double-mounts effects in dev; activation must stay
+    // at-most-once per click regardless — one onPress, and exactly one
+    // remove → reflow → re-add data-pop cycle (a doubled handler would stamp
+    // the pop attribute twice and restart the swell mid-flight).
+    const onPress = vi.fn()
+    render(
+      <StrictMode>
+        <Button variant="glass" onPress={onPress}>
+          Save
+        </Button>
+      </StrictMode>,
+    )
+    const btn = screen.getByRole("button", { name: "Save" })
+    const setSpy = vi.spyOn(btn, "setAttribute")
+    const removeSpy = vi.spyOn(btn, "removeAttribute")
+    fireEvent.click(btn)
+    expect(onPress).toHaveBeenCalledTimes(1)
+    expect(setSpy.mock.calls.filter(([name]) => name === "data-pop")).toHaveLength(1)
+    expect(removeSpy.mock.calls.filter(([name]) => name === "data-pop")).toHaveLength(1)
+    expect(btn).toHaveAttribute("data-pop")
   })
 })
 

@@ -40,7 +40,8 @@ control's accessible label text, not free-form content.
 
 Public `ref` target (charter §4): the native `<button>` (`Ref<HTMLButtonElement>`)
 by default; with `asChild` it is the merged child's own element instead (the
-type follows the `asChild` discriminant — see the prop map above).
+type follows the `asChild` discriminant — see the SwiftUI → React prop map in
+Variants below).
 
 ## Variants
 
@@ -162,9 +163,10 @@ holds on touch.
   removed from the tab order via the native `disabled` attribute. Shape A
   (`asChild`): stays focusable; activation is hard-suppressed instead
   (`event.preventDefault()`, no navigation, no `onClick`/`onPress`, and — via
-  Slot's `defaultPrevented` cancellation — no child handler). See charter §3;
-  "not focusable; pointer-events: none" describes Shape N's *visual* dimming
-  only, never the suppression mechanism itself.
+  Slot's `defaultPrevented` cancellation — no child handler). See charter §3.
+  Shape N leaves the tab order because of the native `disabled` attribute
+  alone — no `pointer-events: none` rule is involved, and the CSS dimming is
+  purely visual, never the suppression mechanism.
 - Motion: CSS-driven. Hover scales by `--lq-motion-hover-scale` and the focus
   ring eases at `--lq-duration-fast`; the press "clear fade" (fill + label →
   transparent by `--lq-motion-press-clarity`) eases at the `--lq-motion-press-duration`
