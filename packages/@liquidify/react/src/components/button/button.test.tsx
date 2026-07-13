@@ -601,6 +601,23 @@ describe("Button — onPress activation (charter §1)", () => {
     expect(onPress).not.toHaveBeenCalled()
   })
 
+  it("event.preventDefault() inside onClick suppresses the glass data-pop stamp (variant=glass)", () => {
+    // The cancellation contract covers the WHOLE activation (charter §1
+    // rule 3): a consumer cancelling in the onClick escape hatch must get
+    // neither onPress NOR the internal glass click "pop" — the data-pop
+    // stamp may only land after onClick has run un-cancelled.
+    const onPress = vi.fn()
+    render(
+      <Button variant="glass" onPress={onPress} onClick={(event) => event.preventDefault()}>
+        Go
+      </Button>,
+    )
+    const btn = screen.getByRole("button", { name: "Go" })
+    fireEvent.click(btn)
+    expect(btn).not.toHaveAttribute("data-pop")
+    expect(onPress).not.toHaveBeenCalled()
+  })
+
   it("asChild: preventDefault in owner onClick suppresses onPress AND the child's own handler", () => {
     const onPress = vi.fn()
     const childClick = vi.fn()
@@ -754,6 +771,84 @@ describe("Button — disabled shapes (charter §3)", () => {
 })
 
 // ---------------------------------------------------------------------------
+// Form containment + programmatic activation (testPlan item 14) — Button pins
+// `type="button"`, so it must never submit an enclosing <form>; and a real
+// DOM click dispatched through the forwarded ref runs the same activation
+// pipeline as a pointer click (onPress exactly once).
+// ---------------------------------------------------------------------------
+describe("Button — form containment + programmatic activation", () => {
+  it("never submits an enclosing <form> (type='button' pinned)", () => {
+    const onSubmit = vi.fn()
+    render(
+      <form onSubmit={onSubmit}>
+        <Button>Go</Button>
+      </form>,
+    )
+    fireEvent.click(screen.getByRole("button", { name: "Go" }))
+    expect(onSubmit).not.toHaveBeenCalled()
+  })
+
+  it("programmatic .click() via the forwarded ref fires onPress exactly once", () => {
+    const ref = createRef<HTMLButtonElement>()
+    const onPress = vi.fn()
+    render(
+      <Button ref={ref} onPress={onPress}>
+        Go
+      </Button>,
+    )
+    expect(ref.current).toBeInstanceOf(HTMLButtonElement)
+    ref.current?.click()
+    expect(onPress).toHaveBeenCalledTimes(1)
+  })
+})
+
+// ---------------------------------------------------------------------------
+// Invalid asChild child structure (testPlan item 16 / P0.B4) — asChild demands
+// exactly one valid React element child. Anything else (text node, multiple
+// children) throws the Slot single-element error in EVERY build — production
+// included; there is no silent-null prod fallback (see shared/slot.tsx).
+// ---------------------------------------------------------------------------
+describe("Button — invalid asChild child structure (P0.B4)", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs()
+  })
+
+  it("throws the dev-mode error on a text-node child (NODE_ENV=development)", () => {
+    vi.stubEnv("NODE_ENV", "development")
+    expect(() => render(<Button asChild>plain text</Button>)).toThrow(/single React element child/)
+  })
+
+  it("throws the dev-mode error on multiple element children (NODE_ENV=development)", () => {
+    vi.stubEnv("NODE_ENV", "development")
+    expect(() =>
+      render(
+        <Button asChild>
+          <a href="/x">A</a>
+          <a href="/y">B</a>
+        </Button>,
+      ),
+    ).toThrow(/single React element child/)
+  })
+
+  it("still throws on a text-node child in a production build (documented prod behavior)", () => {
+    vi.stubEnv("NODE_ENV", "production")
+    expect(() => render(<Button asChild>plain text</Button>)).toThrow(/single React element child/)
+  })
+
+  it("still throws on multiple element children in a production build", () => {
+    vi.stubEnv("NODE_ENV", "production")
+    expect(() =>
+      render(
+        <Button asChild>
+          <a href="/x">A</a>
+          <a href="/y">B</a>
+        </Button>,
+      ),
+    ).toThrow(/single React element child/)
+  })
+})
+
+// ---------------------------------------------------------------------------
 // Controlled matrix (docs/api-conventions.md §9 / audit matrix): N/A. Button
 // is a stateless command control — no value/checked/open triad, no items — so
 // there is nothing for the controlled/collection matrix to cover. Recorded
@@ -777,6 +872,49 @@ describe("Button — SSR", () => {
     const result = renderSsrAndHydrate(<Button onPress={() => {}}>Save</Button>)
     try {
       expect(result.html).toContain("<button")
+      expect(result.mismatches).toEqual([])
+    } finally {
+      result.unmount()
+    }
+  })
+
+  it("asChild arm: renderToString emits the merged <a> root with data-variant markup", () => {
+    const result = renderSsrAndHydrate(
+      <Button asChild variant="glass">
+        <a href="/next">Go</a>
+      </Button>,
+    )
+    try {
+      expect(result.html).toContain("<a")
+      expect(result.html).not.toContain("<button")
+      expect(result.html).toContain('data-variant="glass"')
+      expect(result.mismatches).toEqual([])
+    } finally {
+      result.unmount()
+    }
+  })
+
+  it("loading arm: renderToString emits aria-busy + data-variant markup", () => {
+    const result = renderSsrAndHydrate(
+      <Button loading variant="bordered">
+        Save
+      </Button>,
+    )
+    try {
+      expect(result.html).toContain('aria-busy="true"')
+      expect(result.html).toContain('data-variant="bordered"')
+      expect(result.mismatches).toEqual([])
+    } finally {
+      result.unmount()
+    }
+  })
+
+  it("disabled arm: renderToString emits native disabled + data-disabled markup", () => {
+    const result = renderSsrAndHydrate(<Button disabled>Save</Button>)
+    try {
+      expect(result.html).toContain('disabled=""')
+      expect(result.html).toContain('data-disabled="true"')
+      expect(result.html).toContain('data-variant="automatic"')
       expect(result.mismatches).toEqual([])
     } finally {
       result.unmount()
