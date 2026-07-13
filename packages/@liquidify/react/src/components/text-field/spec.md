@@ -24,9 +24,10 @@ The SwiftUI analogue is `TextField(_:text:)` / `SecureField(_:text:)` with
 ## Anatomy
 
 DOM root is a wrapper `<div data-component="text-field">` that carries the
-`data-variant`, `data-disabled`, and `data-tint` attribute axes. It is not
+`data-variant`, `data-distribution`, `data-sizing` (multiline only),
+`data-disabled`, `data-multiline`, and `data-tint` attribute axes. It is not
 interactive itself; it provides the styling container and glass surface for the
-field shell.
+field shell. **The public `ref` never targets the wrapper** — see below.
 
 Inside the root, two children:
 
@@ -42,13 +43,27 @@ Inside the root, two children:
    `defaultValue`, `disabled`, and the accessible name via `aria-label` /
    `aria-labelledby`. The native element is focusable; the wrapper is not.
 
+**Ref target (cross-component API charter §4 — the one *runtime* retarget in
+the catalog):** the public `ref` attaches to this native element — `Ref<
+HTMLInputElement>` on the single-line branch, `Ref<HTMLTextAreaElement>` on
+the multiline branch — the primary native interactive element, never the
+wrapper `<div>`. `TextFieldProps` is therefore a discriminated union
+(`TextFieldSingleLineProps | TextFieldMultilineProps`, discriminant
+`multiline`) so the ref type narrows with the branch instead of widening to a
+common ancestor. No public `rootRef` is added: no concrete need for a second
+handle to the wrapper survived charter review; the wrapper stays reachable via
+`.lq-text-field` / `[data-component="text-field"]` for styling only.
+
+**Children role:** `none` (native input) — TextField renders no `children`;
+its content is the native element's `value` / `placeholder`.
+
 Storybook page — locked **StorySections** from `STORY_SECTION_VOCAB`:
 
 | StorySection     | Shows                                                                       |
 |------------------|----------------------------------------------------------------------------|
 | Styles           | `automatic`, `plain`, `rounded`, and `prominent` variants, light + dark.   |
 | Content          | single-line, secure (masked dots), and multiline variants, light + dark.   |
-| Layout           | `display` (`fill` vs `fit`) and multiline `sizing` (`fixed`/`relative`/`content`). |
+| Layout           | `distribution` (`fill` vs `fit`) and multiline `sizing` (`fixed`/`relative`/`content`). |
 | States & Content | enabled and disabled fields, light + dark.                                 |
 | Tint palette     | the caret/selection accent across all thirteen `LiquidColor` tints.        |
 
@@ -79,19 +94,37 @@ reserve it for hero fields.
 
 ### SwiftUI → React prop map
 
+`TextFieldProps` is a discriminated union — `TextFieldSingleLineProps |
+TextFieldMultilineProps` on the `multiline` discriminant (charter §6 rule 2: a
+behavioural mode is a union, never a `variant` value). `secure` / `pattern`
+live on the single-line branch only; `sizing` / `lineLimit` live on the
+multiline branch only — the earlier flat interface silently accepted and
+ignored the wrong-branch combination (audit §6.6 P1.6); now it is a type
+error. `ref` narrows per branch (see Anatomy). `asChild` is not on the public
+surface — the field is a fixed shell+input structure (ADR-0016; charter
+P0.B6 truthful-base rule): a base that silently discarded it is no longer
+inherited.
+
 | SwiftUI `TextField` / `SecureField` | React `<TextField>` | Notes |
 |-------------------------------------|---------------------|-------|
 | `TextField(_ title:text:)` title arg | `placeholder` | The title string is the field's placeholder/prompt. Demo values: `"Placeholder"`, `"Editable"`, `"Multiline"`. |
-| `text: Binding<String>` | `value` (controlled) / `defaultValue` (uncontrolled seed) + `onChange(next: string)` | String-bearing controlled triad (ADR-0015). A `Binding<String>` splits into controlled `value`+`onChange`, or uncontrolled `defaultValue`. `onChange` fires the next string on every edit. Default `defaultValue=""`. |
-| `.textFieldStyle(.automatic \| .plain \| .roundedBorder)` + `prominent` (extension) | `variant?: "automatic" \| "plain" \| "rounded" \| "prominent"` | The SwiftUI style family → one `variant` prop, resolved via `data-variant` in CSS. Default `"rounded"`. `prominent` is a library extension (full-pill hero field) with no exact `.textFieldStyle` source. |
-| `SecureField(_:text:)` | `secure?: boolean` | Masked-dot rendering; renders as `<input type="password">`. Same rounded shell as the default variant. |
-| `TextField(…, axis: .vertical)` | `multiline?: boolean` | Vertical-growing field; renders as `<textarea>`. |
-| `.lineLimit(2...4)` | `lineLimit?: { min: number; max: number }` | Row-range bound for `multiline`; demo uses `min: 2, max: 4`. |
-| `.lineLimit(_:reservesSpace:)` / CSS `field-sizing` | `sizing?: "fixed" \| "relative" \| "content"` | Multiline height behaviour: `fixed` locks to `lineLimit.min` rows; `relative` grows `min`→`max` then scrolls (default); `content` grows to fit all content. Only affects `multiline`. Resolved via `data-sizing` in CSS. |
-| — (web layout axis, no SwiftUI source) | `display?: "fill" \| "fit"` | Root layout: `fill` (default) fills the container width; `fit` hugs its content. The TextField sibling of SegmentedControl's `distribution`. Resolved via `data-display` in CSS. |
-| `.disabled(true)` | `disabled?: boolean` | Inherited from `ControlProps`; uses native `disabled` attribute on the inner element. |
-| `.tint(color)` | `tint?: LiquidColor` (ADR-0024) | Recolours caret + selection highlight only — not the shell fill/border. The resting field is tint-independent. |
+| `text: Binding<String>` | `value` (controlled) / `defaultValue` (uncontrolled seed) + `onChange(next: string)` | String-bearing controlled triad (ADR-0015), wired through the shared `useControllableState` machine. A `Binding<String>` splits into controlled `value`+`onChange`, or uncontrolled `defaultValue` (read once, on mount). `onChange` fires the next string on every edit, in both modes, never while `disabled` or `readOnly`. Default `defaultValue=""`. |
+| `.textFieldStyle(.automatic \| .plain \| .roundedBorder)` + `prominent` (extension) | `variant?: "automatic" \| "plain" \| "rounded" \| "prominent"` | The SwiftUI style family → one `variant` prop, resolved via `data-variant` in CSS. Default `"rounded"`. `prominent` is a library extension (full-pill hero field) with no exact `.textFieldStyle` source (charter §6 rule 3). |
+| `SecureField(_:text:)` | `secure?: boolean` (single-line branch only) | Masked-dot rendering; renders as `<input type="password">`. Same rounded shell as the default variant. Combining with `multiline` is now a type error. |
+| — (no SwiftUI textarea pattern) | `pattern?: string` (single-line branch only) | Native validation `RegExp` source passthrough. |
+| `TextField(…, axis: .vertical)` | `multiline?: false` (single-line) \| `multiline: true` (multiline) | The union discriminant. Vertical-growing field; `multiline: true` renders as `<textarea>` and narrows `ref` to `Ref<HTMLTextAreaElement>`. |
+| `.lineLimit(2...4)` | `lineLimit?: { min: number; max: number }` (multiline branch only) | Row-range bound; demo uses `min: 2, max: 4`. **Sanitised at render**: a non-finite bound falls back to the `{2,4}` default, both bounds floor to an integer and clamp to a minimum of 1, and an inverted range (`min > max`) dev-warns once and clamps `max` up to `min` (audit §6.6 P2 — previously passed straight to `rows` + CSS vars unsanitised). |
+| `.lineLimit(_:reservesSpace:)` / CSS `field-sizing` | `sizing?: "fixed" \| "relative" \| "content"` (multiline branch only) | Multiline height behaviour: `fixed` locks to `lineLimit.min` rows; `relative` grows `min`→`max` then scrolls (default); `content` grows to fit all content. Resolved via `data-sizing` in CSS, stamped **only when `multiline`** (previously stamped, meaninglessly, on every field — audit §6.6 P2). Values mirror `.lineLimit(reservesSpace:)` / CSS `field-sizing`, not the `ControlSize` scale. |
+| — (web layout axis, no SwiftUI source) | `distribution?: "fill" \| "fit"` | Root layout: `fill` (default) fills the container width; `fit` hugs its content. Renamed from `display`/`data-display` (charter §5): the fill/hug axis has exactly one name across the catalog, `distribution`, with `NSSegmentedControl.Distribution` pedigree — `display` collided with the CSS property and had none. Resolved via `data-distribution` in CSS. |
+| `.disabled(true)` | `disabled?: boolean` | Inherited from `ControlProps`; uses native `disabled` attribute on the inner element (Shape N, charter §3). |
+| — (native form passthroughs) | `autoComplete?`, `inputMode?`, `readOnly?`, `maxLength?`, `minLength?` | React-DOM camelCase native passthroughs (audit §6.6 P1.6 — previously absent). `readOnly` hard-suppresses `onChange` in the component itself (charter §3), not only via the native attribute. |
+| — (low-level native passthrough) | `onFocus?(event)`, `onBlur?(event)` | "Low-level native passthrough" (charter §1 rule 2 wording), typed with the branch's concrete `FocusEvent<HTMLInputElement \| HTMLTextAreaElement>`. Never fire while `disabled`. |
+| `name` / `id` binding, form participation | `name?`, `id?`, `required?` | Native form field name / explicit id (falls back to a generated stable id) / native `required` + `aria-required` (A16). |
+| — (validation state) | `invalid?: boolean` + `aria-invalid?` | `invalid` sets `aria-invalid="true"`. An explicit `aria-invalid` on the same element always wins — including `"grammar"` / `"spelling"` / explicit `false` — via `ariaInvalid ?? (invalid \|\| undefined)`; `invalid=true` no longer clobbers a caller-supplied richer value (audit §6.6 P2 CONFIRMED). |
+| — (surface override) | `className?` | The overridable glass-surface class (ADR-0004/0016). |
+| `.tint(color)` | `tint?: LiquidTintValue` | Recolours caret + selection highlight only — not the shell fill/border. The resting field is tint-independent. Consumed (charter: a `.tint(_:)` analogue must be truthful). |
 | Accessible name (SwiftUI label / prompt) | `aria-label` / `aria-labelledby` | The demo `LabeledRow` captions are demo chrome; the field's accessible name must be supplied by the caller. |
+| — (error association) | `aria-describedby?` / `aria-errormessage?` | Forwarded to the native element for error-message association. |
 
 Advanced SwiftUI forms not in the demo — `keyboardType`, `textContentType`,
 `submitLabel`, `autocorrectionDisabled`, `onSubmit`, `prompt` as a styled
@@ -99,11 +132,17 @@ Advanced SwiftUI forms not in the demo — `keyboardType`, `textContentType`,
 
 ## States
 
+`data-state` is **static** — always `"idle"`; the wrapper carries no runtime
+state machine. Focus is conveyed entirely by native `:focus-visible` on the
+inner element (a prior spec draft claimed `data-state="focused"` existed; it
+does not — corrected here to match the shipped CSS, which drives the ring off
+`.lq-text-field-shell:focus-within`, not an attribute swap).
+
 | State      | Behaviour                                                                                     |
 |------------|-----------------------------------------------------------------------------------------------|
-| `idle`     | Field shell at rest: translucent fill + hairline border (rounded), or borderless (automatic/plain). Caret hidden. `data-state="idle"`. |
-| `focused`  | Native `:focus-visible` ring on the inner element; caret visible and blinking, tinted by `tint`. Selection highlight tinted by `tint`. `data-state="focused"`. |
-| `disabled` | Field fill dimmer/desaturated; text lower-contrast; field shape unchanged; `pointer-events: none`; native `disabled` attribute removes the field from tab order. `data-disabled`. |
+| `idle`     | Field shell at rest: translucent fill + hairline border (rounded), or borderless (automatic/plain). Caret hidden. `data-state="idle"` (static, always present). |
+| `focused`  | Native `:focus-visible` ring on the inner element; caret visible and blinking, tinted by `tint`. Selection highlight tinted by `tint`. No `data-state` change — CSS-pseudo-class-driven only. |
+| `disabled` | Field fill dimmer/desaturated; text lower-contrast; field shape unchanged; `pointer-events: none`; native `disabled` attribute removes the field from tab order (Shape N, charter §3). `data-disabled`. |
 
 State transition matrix (complete):
 
@@ -116,29 +155,48 @@ State transition matrix (complete):
 | `disabled` → `idle` | `idle`      | `disabled` prop cleared.                                       |
 
 The `focused` state is derived from native focus events on the inner element
-(`:focus-visible`). The `disabled` state is derived from the `disabled` prop.
-State is not colour-only: the focus ring is a visible geometric indicator
-(WCAG 2.2 SC 2.4.13), and the disabled fill also lowers text contrast.
+(`:focus-visible`) — a CSS-only signal, not a `data-state` write. The
+`disabled` state is derived from the `disabled` prop. State is not
+colour-only: the focus ring is a visible geometric indicator (WCAG 2.2 SC
+2.4.13), and the disabled fill also lowers text contrast.
 
 ## Sizes
 
-**Not sizable.** `TextFieldProps extends ControlProps` (ADR-0023) — no `size`
-axis; geometry is fixed. The `size_sized_controls_only` checker is satisfied
-because the base is `ControlProps`, which carries no `size`. The reference
-(`TextFieldDemo.swift`) contains no `SizeSweep` / `.controlSize(...)` — Apple
-ships a single text field geometry. On coarse pointers the hit target clamps up
-to `--lq-hit-target-touch` (44pt) via `(pointer: coarse) and (hover: none)`,
-so the field shell never falls below the touch floor.
+**Not sizable.** Both branches of `TextFieldProps` extend `TintableControlProps`
+(itself `ControlProps`, ADR-0023) — no `size` axis; geometry is fixed. The
+`size_sized_controls_only` checker is satisfied because neither branch reaches
+`SizedControlProps`. The reference (`TextFieldDemo.swift`) contains no
+`SizeSweep` / `.controlSize(...)` — Apple ships a single text field geometry.
+On coarse pointers the hit target clamps up to `--lq-hit-target-touch` (44pt)
+via `(pointer: coarse) and (hover: none)`, so the field shell never falls
+below the touch floor.
+
+**No `labelProps`.** Per the cross-component API charter §2 rule 5, TextField
+is a documented token-parity case: the native `<input>` / `<textarea>` cannot
+nest the internal `Text` primitive, so there is no per-instance typography
+seam to route — the field renders on the same `body` type-ramp token trio as
+`<Text variant="body">` instead (see the Tokens section's parity paragraph).
 
 ## Interaction
 
-- **controlled: yes.** String-bearing controlled triad (ADR-0015): `value?:
+- **controlled: yes.** String-bearing controlled triad (ADR-0015), wired
+  through the shared `useControllableState` machine (audit §6.1): `value?:
   string` (controlled current text), `defaultValue?: string` (uncontrolled
-  seed, default `""`), `onChange?(next: string)`. Passing `value` switches to
-  controlled mode; otherwise `defaultValue` seeds internal state. `onChange`
-  fires the next string on every edit (the SwiftUI `Binding<String>` write-back
-  analogue). The `controlled_props` checker is satisfied because the spec
-  declares `controlled: yes` and the component exposes all three props.
+  seed, read once on mount, default `""`), `onChange?(next: string)`. Passing
+  `value` switches to controlled mode; otherwise `defaultValue` seeds internal
+  state — a later `defaultValue` change is ignored, and a parent-driven
+  `value` change never calls `onChange`. `onChange` fires the next string on
+  every edit (the SwiftUI `Binding<String>` write-back analogue), in both
+  modes, and never while `disabled` or `readOnly` (hard-suppressed in the
+  handler, not only via the native attribute — charter §3). The
+  `controlled_props` checker is satisfied because the spec declares
+  `controlled: yes` and the component exposes all three props.
+- **Native form-participation props (audit §6.6 P1.6 — previously missing):**
+  `autoComplete`, `inputMode`, `readOnly`, `maxLength`, `minLength` on both
+  branches; `pattern` on the single-line branch only (no SwiftUI textarea
+  pattern analogue). `readOnly` keeps the field focusable and its value
+  submits with the enclosing form, but no edit is possible and `onChange`
+  never fires.
 - **No liquid-lens** — unlike Toggle/Slider there is no draggable thumb and no
   `useLiquidLens`. The field does not grow a magnifier; the signature motion is
   caret + selection (engine-owned focus styling) and the multiline height
@@ -154,14 +212,18 @@ so the field shell never falls below the touch floor.
   single-line `Enter` submits the enclosing form (input default). No custom key
   handling is added by the component.
 - **Multiline grow:** when `multiline={true}` the `<textarea>` grows vertically
-  between `lineLimit.min` and `lineLimit.max` rows as content wraps (the
-  SwiftUI `.lineLimit(2...4)` analogue). Height transition respects
+  between the sanitised `lineLimit.min` and `lineLimit.max` rows as content
+  wraps (the SwiftUI `.lineLimit(2...4)` analogue). `data-sizing` is stamped
+  only when `multiline` — it is meaningless on a single-line field and no
+  longer appears there (audit §6.6 P2). Height transition respects
   `prefers-reduced-motion: reduce` (snap, no transition).
-- **Secure:** when `secure={true}` the inner element is `<input type="password">`;
-  entered text renders as platform masked dots immediately. No per-character
-  reveal is implemented in v1.
+- **Secure:** when `secure={true}` (single-line branch only) the inner element
+  is `<input type="password">`; entered text renders as platform masked dots
+  immediately. No per-character reveal is implemented in v1.
 - **Disabled:** the native `disabled` attribute removes the field from the tab
-  order; `pointer-events: none` on the wrapper.
+  order; `pointer-events: none` on the wrapper; `onChange`/`onFocus`/`onBlur`
+  are hard-suppressed in the component regardless of the native mechanic
+  (Shape N, charter §3).
 - **Motion:** the only animated elements are the caret blink (platform-native),
   the focus ring transition, and the multiline height grow. All respect
   `prefers-reduced-motion: reduce` (snap, no transition). The component does not
@@ -195,8 +257,14 @@ so the field shell never falls below the touch floor.
   label pairings (`--lq-color-label-secondary` / `--lq-color-bg-primary`
   pairing); per ADR-0005 the e2e axe gate downgrades `color-contrast` to a
   warning, never a failure.
-- **`aria-invalid` / `aria-describedby`:** no error/validation state in the
-  v1 reference — out of scope (see Out of scope).
+- **`aria-invalid` precedence contract (audit §6.6 P2 CONFIRMED):** `invalid?:
+  boolean` sets `aria-invalid="true"` on the native element as a shorthand,
+  but an explicit `aria-invalid` on the same `<TextField>` always wins —
+  including `"grammar"` / `"spelling"` / explicit `false` — via `ariaInvalid ??
+  (invalid || undefined)`. `invalid=true` no longer clobbers a caller-supplied
+  richer value. `aria-describedby` / `aria-errormessage` are forwarded
+  verbatim to the native element for error-message association; the caller
+  owns the referenced element's content and lifecycle.
 
 ## Tokens
 
@@ -309,17 +377,24 @@ follow-up (LQ-tbd), consistent with Toggle and Slider.
    `viewport_matrix.py`, `controlled_props.py`, `shared_props_base.py`,
    `material_presentational_only.py`, `size_sized_controls_only.py`,
    `restricted_colors.py`, `no_default_export.py`, `no_raw_css_units.py`,
-   `tsdoc_presence.py`, `tsdoc_syntax.py`, `padding_symmetry.py`, and
-   `mutation_probe.py` all green (TextField extends `ControlProps`, declares
-   no `material`/`perf`/`size`, types `tint` as `LiquidColor`, exposes the
-   string-bearing controlled triad).
+   `tsdoc_presence.py`, `tsdoc_syntax.py`, `padding_symmetry.py`,
+   `component_api.py`, `public_prop_consumption.py`, and `mutation_probe.py`
+   all green (both `TextFieldProps` union arms extend `TintableControlProps`,
+   declare no `material`/`perf`/`size`, type `tint` as `LiquidTintValue`,
+   expose the string-bearing controlled triad, and reach a concrete `ref`).
+7. Phase 3 migration gates named in `docs/api-conventions.md`: the
+   controlled-matrix suite (`describeControlledStateContract<string>`, the
+   audit §9 ten-case contract, wired to `value`/`defaultValue`/`onChange`),
+   the callback-truth suite (one `onChange` per edit, semantic string
+   payload, never while `disabled`/`readOnly`), and the ref-truthfulness
+   suite (`ref` resolves to the concrete native element in both branches, a
+   callback ref nulls on unmount, `ref.current.focus()` focuses the field,
+   and `<form>` participation works via `FormData`) all pass.
 
 ## Out of scope
 
-- **`size` axis** — TextField extends `ControlProps`, not `SizedControlProps`
-  (ADR-0023). Apple ships a single text field geometry.
-- **`aria-invalid` / error states / validation** — no error state in the
-  reference; deferred to a v1 follow-up.
+- **`size` axis** — neither `TextFieldProps` union arm extends
+  `SizedControlProps` (ADR-0023). Apple ships a single text field geometry.
 - **`onSubmit` callback** — single-line `Enter` submits the enclosing form via
   native default; a dedicated `onSubmit` prop is deferred.
 - **`keyboardType`, `textContentType`, `submitLabel`, `autocorrectionDisabled`**
@@ -332,6 +407,9 @@ follow-up (LQ-tbd), consistent with Toggle and Slider.
   not used. There is no press-grows-into-magnifier gesture.
 - **GPU shader passes** — CSS/SVG only (ADR-0011); no shader.
 - **`asChild` / Slot composition** — the field is a fixed shell+input structure;
-  merging onto an arbitrary child is not meaningful (ADR-0016).
+  merging onto an arbitrary child is not meaningful (ADR-0016). Not on the
+  public surface: no union arm inherits `asChild` from an unrelated base
+  (P0.B6 truthful-base rule) — the rejection is now enforced by the type
+  system, not just documented here.
 - **`div[role=textbox]`** — rejected in favour of native `<input>` / `<textarea>`
   for IME, selection, caret, and platform keyboard fidelity.
