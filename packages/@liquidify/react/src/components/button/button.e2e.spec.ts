@@ -143,6 +143,42 @@ test.describe("Button", () => {
     })
   })
 
+  // asChild + disabled anchor (charter §3 Shape A, P0.B4) — the merged <a>
+  // must hard-suppress activation in a REAL browser: pointer press and hover
+  // produce no navigation and no glass data-pop, while the root stays
+  // focusable. Paired with its own baseline per the §9
+  // baseline-plus-assertion rule; the screenshot is captured FIRST so the
+  // interactions cannot perturb the accepted pixels.
+  test("asChild disabled anchor: no navigation, no pop (AsChildDisabled story)", { tag: "@visual" }, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await page.setViewportSize({ width: 640, height: 480 })
+    await page.goto("/iframe.html?id=controls-button--as-child-disabled&viewMode=story")
+    const link = page.getByRole("link", { name: "Open settings" })
+    await expect(link).toHaveAttribute("aria-disabled", "true")
+    await expect(link).toHaveAttribute("data-variant", "glass")
+    await expect(page).toHaveScreenshot("button-aschild-disabled.png", {
+      maxDiffPixelRatio: 0.005,
+      maxDiffPixels: 100,
+    })
+    const urlBefore = page.url()
+    // Hover + pointer press (force: the disabled surface is pointer-events:
+    // none, so actionability would otherwise wait forever) — no pop, and the
+    // href="#navigated" fragment must never land in the URL.
+    await link.hover({ force: true })
+    await link.click({ force: true })
+    // A programmatic click bypasses pointer-events entirely and dispatches a
+    // real activation into React — the handler itself must preventDefault.
+    await link.evaluate((node) => (node as HTMLElement).click())
+    expect(page.url()).toBe(urlBefore)
+    expect(page.url()).not.toContain("#navigated")
+    await expect(link).not.toHaveAttribute("data-pop")
+    // Shape A: the disabled asChild root STAYS focusable.
+    await link.focus()
+    await expect(link).toBeFocused()
+  })
+
   // The translucent variant has no SwiftUI buttonStyle analogue (spec.md §
   // Variants) and is kept out of the Styles demo-mirror grid, so it gets its
   // own exported story ID. Screenshot paired with a functional assertion
