@@ -166,3 +166,50 @@ def test_real_toggle_tint_is_liquid_color():
         return
     findings = _run([toggle])
     assert findings == [], [f.message for f in findings]
+
+
+# --- LQ-audit Phase 3: union `<Name>Props` aliases ---------------------------
+
+
+def test_union_alias_arm_with_bad_tint_is_rejected(tmp_path):
+    # A union arm re-declaring `tint` off-vocabulary is flagged — the alias
+    # must resolve into its arms rather than silently skipping.
+    body = """
+import type { ControlProps } from "../../liquid-component-props"
+
+export interface WidgetNavigationProps extends ControlProps {
+  readonly href: string
+}
+
+export interface WidgetActionProps extends ControlProps {
+  readonly onClick: () => void
+  readonly tint?: string
+}
+
+export type WidgetProps = WidgetNavigationProps | WidgetActionProps
+
+export const Widget = (props: WidgetProps) => null
+"""
+    findings = _run([_impl(tmp_path, "widget", body)])
+    assert len(findings) == 1
+    assert findings[0].severity == "error"
+
+
+def test_union_alias_arms_with_named_tint_pass(tmp_path):
+    body = """
+import type { ControlProps, LiquidColor } from "../../liquid-component-props"
+
+export interface WidgetNavigationProps extends ControlProps {
+  readonly href: string
+  readonly tint?: LiquidColor
+}
+
+export interface WidgetActionProps extends ControlProps {
+  readonly onClick: () => void
+}
+
+export type WidgetProps = WidgetNavigationProps | WidgetActionProps
+
+export const Widget = (props: WidgetProps) => null
+"""
+    assert _run([_impl(tmp_path, "widget", body)]) == []

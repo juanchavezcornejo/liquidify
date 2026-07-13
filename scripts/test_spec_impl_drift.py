@@ -87,3 +87,50 @@ class TestMetadata:
         assert SpecImplDrift.name == "spec_impl_drift"
         assert SpecImplDrift.stage == "pre-push"
         assert SpecImplDrift.default_severity == "warning"
+
+
+# --- LQ-audit Phase 3: union `<Name>Props` aliases + generic shared bases ----
+
+
+class TestUnionAndGenericHeritage:
+    def test_union_alias_base_in_arm_chain_passes(self, monkeypatch, tmp_path):
+        # `type LinkProps = A | B` where each arm extends ControlProps — a spec
+        # declaring `LinkProps extends ControlProps` is truth, not drift.
+        _component(
+            tmp_path, "link",
+            "## Anatomy\nLinkProps extends ControlProps.\n",
+            "interface ControlProps { className?: string }\n"
+            "interface LinkNavigationProps extends ControlProps { href: string }\n"
+            "interface LinkActionProps extends ControlProps { onClick?: () => void }\n"
+            "type LinkProps = LinkNavigationProps | LinkActionProps\n",
+        )
+        monkeypatch.chdir(tmp_path)
+        assert SpecImplDrift().run([]) == []
+
+    def test_union_alias_base_absent_still_flagged(self, monkeypatch, tmp_path):
+        _component(
+            tmp_path, "link",
+            "## Anatomy\nLinkProps extends SizedControlProps.\n",
+            "interface ControlProps { className?: string }\n"
+            "interface LinkNavigationProps extends ControlProps { href: string }\n"
+            "interface LinkActionProps extends ControlProps { onClick?: () => void }\n"
+            "type LinkProps = LinkNavigationProps | LinkActionProps\n",
+        )
+        monkeypatch.chdir(tmp_path)
+        reports = SpecImplDrift().run([])
+        assert len(reports) == 1
+        assert "base-class drift" in reports[0].message
+
+    def test_generic_base_instantiation_in_chain_passes(self, monkeypatch, tmp_path):
+        # The impl extends `ControlProps<HTMLButtonElement>` — the heritage
+        # walker must pass through the generic instantiation so the spec's
+        # declared base resolves.
+        _component(
+            tmp_path, "stepper",
+            "## Anatomy\nStepperProps extends ControlProps.\n",
+            "interface LiquidBaseProps<E> { className?: string }\n"
+            "interface ControlProps<E> extends LiquidBaseProps<E> {}\n"
+            "interface StepperProps extends ControlProps<HTMLButtonElement> { value?: number }\n",
+        )
+        monkeypatch.chdir(tmp_path)
+        assert SpecImplDrift().run([]) == []

@@ -237,3 +237,86 @@ class TestScope:
             tmp_path,
         )
         assert r.passed, _messages(r)
+
+
+# --- LQ-audit Phase 3: union `<Name>Props` aliases + generic shared bases ----
+
+UNION_WIDGET_DROPPED = """\
+import type { ReactElement } from "react"
+import type { ControlProps } from "../../liquid-component-props"
+
+export interface WidgetNavigationProps extends ControlProps {
+  readonly href: string
+}
+
+export interface WidgetActionProps extends ControlProps {
+  readonly onClick?: () => void
+}
+
+export type WidgetProps = WidgetNavigationProps | WidgetActionProps
+
+export const Widget = ({ href }: WidgetProps): ReactElement => <a href={href} />
+"""
+
+UNION_WIDGET_CONSUMED = """\
+import type { ReactElement } from "react"
+import type { ControlProps } from "../../liquid-component-props"
+
+export interface WidgetNavigationProps extends ControlProps {
+  readonly href: string
+}
+
+export interface WidgetActionProps extends ControlProps {
+  readonly onClick?: () => void
+}
+
+export type WidgetProps = WidgetNavigationProps | WidgetActionProps
+
+export const Widget = ({ href, ...rest }: WidgetProps): ReactElement => (
+  <a href={href} {...rest} />
+)
+"""
+
+GENERIC_PROPS_TS = """\
+import type { Ref } from "react"
+
+export interface LiquidBaseProps<E extends HTMLElement = HTMLElement> {
+  readonly className?: string
+  readonly ref?: Ref<E>
+}
+
+export interface ControlProps<E extends HTMLElement = HTMLElement>
+  extends LiquidBaseProps<E> {}
+"""
+
+
+class TestUnionAndGenericHeritage:
+    def test_union_alias_dropped_axes_fail(self, tmp_path: Path) -> None:
+        # The arms inherit `className` / `ref` from the shared base; the impl
+        # never reads them. The union alias must not silently bypass the gate.
+        r = _run({PROPS_PATH: PROPS_TS, WIDGET_PATH: UNION_WIDGET_DROPPED}, tmp_path)
+        assert not r.passed
+        assert "ref" in _messages(r)
+        assert "className" in _messages(r)
+
+    def test_union_alias_rest_spread_passes(self, tmp_path: Path) -> None:
+        r = _run({PROPS_PATH: PROPS_TS, WIDGET_PATH: UNION_WIDGET_CONSUMED}, tmp_path)
+        assert r.passed, _messages(r)
+
+    def test_generic_base_dropped_axes_fail(self, tmp_path: Path) -> None:
+        # `WidgetProps extends ControlProps<HTMLButtonElement>` — the generic
+        # instantiation must resolve to the base so its axes are policed.
+        widget = """\
+import type { ReactElement } from "react"
+import type { ControlProps } from "../../liquid-component-props"
+
+export interface WidgetProps extends ControlProps<HTMLButtonElement> {
+  readonly label: string
+}
+
+export const Widget = ({ label }: WidgetProps): ReactElement => <button>{label}</button>
+"""
+        r = _run({PROPS_PATH: GENERIC_PROPS_TS, WIDGET_PATH: widget}, tmp_path)
+        assert not r.passed
+        assert "ref" in _messages(r)
+        assert "className" in _messages(r)
