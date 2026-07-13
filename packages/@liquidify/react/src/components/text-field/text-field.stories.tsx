@@ -14,7 +14,7 @@ const meta = {
     secure: { control: "boolean" },
     multiline: { control: "boolean" },
     variant: { control: "select", options: ["automatic", "plain", "rounded", "prominent"] },
-    display: { control: "select", options: ["fill", "fit"] },
+    distribution: { control: "select", options: ["fill", "fit"] },
     sizing: { control: "select", options: ["fixed", "relative", "content"] },
     tint: { control: "select", options: LIQUID_COLORS },
   },
@@ -104,7 +104,7 @@ export const Default: Story = {
 
       <StoryBlock
         title="Layout"
-        details="Display modes (fill vs fit width) and height sizing modes (fixed, relative, content) for multiline fields."
+        details="Distribution modes (fill vs fit width) and height sizing modes (fixed, relative, content) for multiline fields."
       >
         <Block>
           <Stack gap="var(--lq-space-12)">
@@ -112,13 +112,13 @@ export const Default: Story = {
               <Block>
                 <TextField aria-label="Fill" variant="rounded" placeholder="fill — fills container" />
               </Block>
-              <Caption>display: fill (default)</Caption>
+              <Caption>distribution: fill (default)</Caption>
             </Stack>
             <Stack gap="var(--lq-space-8)">
               <Block>
-                <TextField aria-label="Fit hug" variant="rounded" display="fit" placeholder="fit — hugs content" />
+                <TextField aria-label="Fit hug" variant="rounded" distribution="fit" placeholder="fit — hugs content" />
               </Block>
-              <Caption>display: fit</Caption>
+              <Caption>distribution: fit</Caption>
             </Stack>
             <Stack gap="var(--lq-space-8)">
               <TextField

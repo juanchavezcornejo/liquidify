@@ -114,7 +114,9 @@ export type {
 export { Text } from "./components/text/text"
 export type {
   LineLimit,
+  TextFieldMultilineProps,
   TextFieldProps,
+  TextFieldSingleLineProps,
   TextFieldSizing,
   TextFieldVariant,
 } from "./components/text-field/text-field"

@@ -364,7 +364,7 @@ describe("TextField — native prop forwarding (audit §6.6 P1.6)", () => {
     const input = screen.getByRole("textbox", { name: "Name" })
     fireEvent.focus(input)
     expect(onFocus).toHaveBeenCalledTimes(1)
-    expect(onFocus.mock.calls[0][0].target).toBe(input)
+    expect(onFocus.mock.calls[0]?.[0]?.target).toBe(input)
     fireEvent.blur(input)
     expect(onBlur).toHaveBeenCalledTimes(1)
   })
@@ -376,6 +376,18 @@ describe("TextField — native prop forwarding (audit §6.6 P1.6)", () => {
     const input = screen.getByRole("textbox", { name: "Name" })
     fireEvent.focus(input)
     fireEvent.blur(input)
+    expect(onFocus).not.toHaveBeenCalled()
+    expect(onBlur).not.toHaveBeenCalled()
+  })
+
+  it("onFocus/onBlur never fire while disabled (multiline)", () => {
+    const onFocus = vi.fn()
+    const onBlur = vi.fn()
+    const { container } = render(<TextField aria-label="Bio" multiline disabled onFocus={onFocus} onBlur={onBlur} />)
+    const textarea = container.querySelector("textarea")
+    if (textarea === null) throw new Error("textarea not found")
+    fireEvent.focus(textarea)
+    fireEvent.blur(textarea)
     expect(onFocus).not.toHaveBeenCalled()
     expect(onBlur).not.toHaveBeenCalled()
   })
@@ -640,12 +652,26 @@ describe("TextField — ref (native retarget, charter §4)", () => {
     expect(ref.current).toBeInstanceOf(HTMLTextAreaElement)
   })
 
+  it("a callback ref also works for multiline", () => {
+    let node: HTMLTextAreaElement | null = null
+    render(
+      <TextField
+        aria-label="Bio"
+        multiline
+        ref={(n: HTMLTextAreaElement | null) => {
+          node = n
+        }}
+      />,
+    )
+    expect(node).toBeInstanceOf(HTMLTextAreaElement)
+  })
+
   it("a callback ref receives the native element and is called with null on unmount", () => {
     let node: HTMLInputElement | null = null
     const { unmount } = render(
       <TextField
         aria-label="Name"
-        ref={(n) => {
+        ref={(n: HTMLInputElement | null) => {
           node = n
         }}
       />,
@@ -728,9 +754,9 @@ describe("TextField — callback truth (§8)", () => {
     await user.click(input)
     await user.type(input, "Hi")
     expect(onChange).toHaveBeenCalledTimes(2)
-    expect(onChange.mock.calls[0][0]).toBe("H")
-    expect(onChange.mock.calls[1][0]).toBe("Hi")
-    expect(typeof onChange.mock.calls[0][0]).toBe("string")
+    expect(onChange.mock.calls[0]?.[0]).toBe("H")
+    expect(onChange.mock.calls[1]?.[0]).toBe("Hi")
+    expect(typeof onChange.mock.calls[0]?.[0]).toBe("string")
   })
 
   it("onChange fires with the next string on textarea input event", () => {
@@ -766,12 +792,12 @@ describe("TextField — teardown (§8 effect/transient-state)", () => {
     const { unmount } = render(
       <TextField
         aria-label="Name"
-        ref={(n) => {
+        ref={(n: HTMLInputElement | null) => {
           node = n
         }}
       />,
     )
-    node?.focus()
+    screen.getByRole("textbox", { name: "Name" }).focus()
     expect(() => unmount()).not.toThrow()
     expect(node).toBeNull()
   })
