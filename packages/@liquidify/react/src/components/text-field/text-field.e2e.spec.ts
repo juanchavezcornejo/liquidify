@@ -82,10 +82,13 @@ test.describe("TextField", () => {
       await page.goto(STORY)
       // Gate on the page having rendered before the full-viewport capture.
       await page.getByRole("textbox", { name: "Rounded", exact: true }).waitFor()
+      // 15s: the xl/2xl fullPage captures are the largest screenshots in the
+      // suite and exceed the 5s expect default only under full-gate load.
       await expect(page).toHaveScreenshot(`text-field-default-${vp.name}.png`, {
         maxDiffPixelRatio: 0.005,
         maxDiffPixels: 100,
         fullPage: true,
+        timeout: 15_000,
       })
     })
   }
