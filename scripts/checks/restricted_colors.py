@@ -35,7 +35,7 @@ import re
 from pathlib import Path
 
 from scripts.checks._base import Checker
-from scripts.checks._component_ast import extract, is_impl, pascalize
+from scripts.checks._component_ast import extract, is_impl, pascalize, resolve_props_surface
 from scripts.lib.report import Report
 
 # The member-signature text we read from ComponentFacts looks like
@@ -90,28 +90,37 @@ class RestrictedColors(Checker):
                 continue
 
             props_name = f"{pascalize(comp)}Props"
-            members = facts.props.get(props_name)
-            if not members or "tint" not in members:
-                # No own `tint` re-declaration → inherits `LiquidColor`, fine.
+            # A `<Name>Props` type alias resolves into its arms — each arm may
+            # re-declare `tint` and each re-declaration is vetted. (An alias
+            # the AST cannot analyse is reported by component_api /
+            # shared_props_base; there is no local tint declaration to vet.)
+            surface = resolve_props_surface(path, props_name, facts)
+            if surface is None or surface.error:
                 continue
 
-            tint_type = _tint_type(members["tint"])
-            if tint_type is None or _ALLOWED_TINT_RE.match(tint_type):
-                continue
+            for arm in surface.arms:
+                members = facts.props.get(arm)
+                if not members or "tint" not in members:
+                    # No own `tint` re-declaration → inherits `LiquidColor`, fine.
+                    continue
 
-            reports.append(Report(
-                checker=self.name,
-                severity="error",
-                message=(
-                    f'`{props_name}.tint` is typed `{tint_type}` — a control\'s '
-                    f"`tint` must resolve to `LiquidColor` (or an "
-                    f"`Extract<LiquidColor, …>` subset), the restricted "
-                    f"thirteen-colour palette (LQ-710). `string`, the legacy "
-                    f"`LiquidTint`, and inline string-literal unions are not "
-                    f"permitted."
-                ),
-                file=path,
-                fix="Type `tint?: LiquidColor` (or `Extract<LiquidColor, ...>`)",
-            ))
+                tint_type = _tint_type(members["tint"])
+                if tint_type is None or _ALLOWED_TINT_RE.match(tint_type):
+                    continue
+
+                reports.append(Report(
+                    checker=self.name,
+                    severity="error",
+                    message=(
+                        f'`{arm}.tint` is typed `{tint_type}` — a control\'s '
+                        f"`tint` must resolve to `LiquidColor` (or an "
+                        f"`Extract<LiquidColor, …>` subset), the restricted "
+                        f"thirteen-colour palette (LQ-710). `string`, the legacy "
+                        f"`LiquidTint`, and inline string-literal unions are not "
+                        f"permitted."
+                    ),
+                    file=path,
+                    fix="Type `tint?: LiquidColor` (or `Extract<LiquidColor, ...>`)",
+                ))
 
         return reports

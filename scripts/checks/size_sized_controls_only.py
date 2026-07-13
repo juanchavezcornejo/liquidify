@@ -26,10 +26,11 @@ from pathlib import Path
 
 from scripts.checks._base import Checker
 from scripts.checks._component_ast import (
-    effective_props,
     extract,
     is_impl,
     pascalize,
+    resolve_props_surface,
+    surface_effective_props,
 )
 from scripts.checks.shared_props_base import _ancestor_interfaces
 from scripts.lib.report import Report
@@ -60,32 +61,63 @@ class SizeSizedControlsOnly(Checker):
                 continue
 
             props_name = f"{pascalize(comp)}Props"
-            if props_name not in facts.props:
+            # A `<Name>Props` type alias resolves into its arms. A union arm
+            # carries its OWN heritage: each arm with a `size` axis must itself
+            # reach `SizedControlProps`. An alias the AST cannot analyse is an
+            # explicit error, never a silent skip.
+            surface = resolve_props_surface(path, props_name, facts)
+            if surface is None:
+                continue
+            if surface.error:
+                reports.append(Report(
+                    checker=self.name,
+                    severity="error",
+                    message=f"{surface.error} (LQ-710)",
+                    file=path,
+                ))
                 continue
 
-            props = effective_props(path, props_name, facts)
-            if "size" not in props:
-                # No size axis at all → trivially fine (e.g. Toggle).
-                continue
+            arm_props = surface_effective_props(path, surface)
+            if surface.kind == "union":
+                # Per-arm conformance: each arm is its own surface.
+                groups = [
+                    ([arm], props, {arm} | _ancestor_interfaces(path, arm))
+                    for arm, props in arm_props
+                ]
+            else:
+                # interface / single / intersection: one combined surface.
+                combined_props: set[str] = set().union(*(p for _, p in arm_props))
+                combined_anc: set[str] = set()
+                for arm, _p in arm_props:
+                    combined_anc |= {arm} | _ancestor_interfaces(path, arm)
+                groups = [([a for a, _p in arm_props], combined_props, combined_anc)]
 
-            ancestors = _ancestor_interfaces(path, props_name)
-            if SIZED_BASE in ancestors:
-                # The size axis comes from (or is permitted by) the sized base.
-                continue
+            for arms, props, ancestors in groups:
+                if "size" not in props:
+                    # No size axis at all → trivially fine (e.g. Toggle).
+                    continue
+                if SIZED_BASE in ancestors:
+                    # The size axis comes from (or is permitted by) the sized base.
+                    continue
 
-            reports.append(Report(
-                checker=self.name,
-                severity="error",
-                message=(
-                    f'`{props_name}` declares a `size` prop but does not extend '
-                    f'`{SIZED_BASE}` — a size axis is permitted only on a sized '
-                    f'control (LQ-710). A plain `ControlProps` control has fixed '
-                    f'geometry; promote it to `{SIZED_BASE}` to carry a size '
-                    f'scale.'
-                ),
-                file=path,
-                fix=f"Extend `{SIZED_BASE}` instead of `ControlProps`, or remove "
-                    f"the `size` prop",
-            ))
+                where = (
+                    f"`{props_name}` union arm `{arms[0]}`"
+                    if surface.kind == "union"
+                    else f"`{props_name}`"
+                )
+                reports.append(Report(
+                    checker=self.name,
+                    severity="error",
+                    message=(
+                        f'{where} declares a `size` prop but does not extend '
+                        f'`{SIZED_BASE}` — a size axis is permitted only on a sized '
+                        f'control (LQ-710). A plain `ControlProps` control has fixed '
+                        f'geometry; promote it to `{SIZED_BASE}` to carry a size '
+                        f'scale.'
+                    ),
+                    file=path,
+                    fix=f"Extend `{SIZED_BASE}` instead of `ControlProps`, or remove "
+                        f"the `size` prop",
+                ))
 
         return reports

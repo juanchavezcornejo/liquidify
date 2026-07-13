@@ -10,7 +10,13 @@ Scope: component implementation files
 """
 
 from scripts.checks._base import Checker
-from scripts.checks._component_ast import effective_props, extract, is_impl, pascalize
+from scripts.checks._component_ast import (
+    extract,
+    is_impl,
+    pascalize,
+    resolve_props_surface,
+    surface_effective_props,
+)
 from scripts.lib.report import CheckReport
 
 
@@ -55,18 +61,43 @@ class ComponentApi(Checker):
                 )
 
             # `ref` may be declared directly on `<Name>Props` or inherited from
-            # a shared base (e.g. `LiquidComponentProps`) — resolve heritage
-            # across same-file `extends` + one relative import hop so the shared
-            # base satisfies ref forwarding the same way it does the surface
-            # props in `shared_props_base`.
-            props = effective_props(path, props_name, facts) if props_name in facts.props else set()
-            if not facts.has_forward_ref and "ref" not in props:
+            # a shared base — resolve heritage across same-file `extends` + one
+            # relative import hop so the shared base satisfies ref forwarding
+            # the same way it does the surface props in `shared_props_base`.
+            # A `<Name>Props` that is a discriminated-union type alias resolves
+            # into its arms: `ref` must be reachable in EVERY arm (all-arms
+            # conformance) — an alias the AST cannot analyse is an error.
+            surface = resolve_props_surface(path, props_name, facts)
+            if surface is not None and surface.error:
                 report.add(
                     self.name,
-                    f"must forward a ref — add a `ref` prop to `{props_name}` or use forwardRef (ADR-0016).",
+                    f"{surface.error} (ADR-0016)",
                     file=posix,
                     severity="error",
                 )
+            elif not facts.has_forward_ref:
+                arm_props = surface_effective_props(path, surface) if surface else []
+                if surface is None or (
+                    surface.kind != "union"
+                    and "ref" not in set().union(*(p for _, p in arm_props))
+                ):
+                    report.add(
+                        self.name,
+                        f"must forward a ref — add a `ref` prop to `{props_name}` or use forwardRef (ADR-0016).",
+                        file=posix,
+                        severity="error",
+                    )
+                elif surface.kind == "union":
+                    for arm, props in arm_props:
+                        if "ref" not in props:
+                            report.add(
+                                self.name,
+                                f"must forward a ref in every `{props_name}` union arm — "
+                                f"arm `{arm}` does not reach a `ref` prop; add one or "
+                                f"extend a shared base that carries it (ADR-0016).",
+                                file=posix,
+                                severity="error",
+                            )
 
             for attr in sorted(set(facts.jsx_attrs)):
                 if attr.startswith("data-glass-"):

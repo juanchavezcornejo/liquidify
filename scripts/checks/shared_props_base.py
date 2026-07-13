@@ -46,6 +46,7 @@ from scripts.checks._component_ast import (
     extract,
     is_impl,
     pascalize,
+    resolve_props_surface,
 )
 from scripts.lib.report import CheckReport
 
@@ -136,12 +137,41 @@ class SharedPropsBase(Checker):
                 continue
 
             props_name = f"{pascalize(comp)}Props"
-            # No props interface at all is component_api's concern, not ours.
-            if props_name not in facts.props:
+            # No `<Name>Props` declaration at all is component_api's concern,
+            # not ours. A `<Name>Props` type alias resolves into its arms: a
+            # discriminated union conforms only when EVERY arm reaches a shared
+            # base; an alias the AST cannot analyse is an explicit error.
+            surface = resolve_props_surface(path, props_name, facts)
+            if surface is None:
+                continue
+            if surface.error:
+                report.add(
+                    self.name,
+                    f"{surface.error} (ADR-0016)",
+                    file=path.as_posix(),
+                    severity="error",
+                )
                 continue
 
-            ancestors = _ancestor_interfaces(path, props_name)
-            if not ancestors & set(SHARED_BASES):
+            def _reaches_base(arm: str) -> bool:
+                return bool(({arm} | _ancestor_interfaces(path, arm)) & set(SHARED_BASES))
+
+            if surface.kind == "union":
+                failing = [a for a in surface.arms if not _reaches_base(a)]
+                conforms = not failing
+            else:
+                failing = []
+                conforms = any(_reaches_base(a) for a in surface.arms)
+
+            if not conforms:
+                arm_note = (
+                    " Union arm(s) "
+                    + ", ".join(f"`{a}`" for a in failing)
+                    + " do not reach the hierarchy — every arm of a "
+                    "discriminated-union `<Name>Props` must."
+                    if failing and surface.kind == "union"
+                    else ""
+                )
                 report.add(
                     self.name,
                     f"`{props_name}` must extend one of the shared base "
@@ -150,7 +180,8 @@ class SharedPropsBase(Checker):
                     "control extends `ControlProps` / `SizedControlProps` and "
                     "never exposes `material`; only a presentational surface "
                     "extends `PresentationalProps`. The legacy single "
-                    "`LiquidComponentProps` base no longer satisfies this.",
+                    "`LiquidComponentProps` base no longer satisfies this."
+                    + arm_note,
                     file=path.as_posix(),
                     severity="error",
                 )

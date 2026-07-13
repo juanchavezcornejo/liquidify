@@ -29,8 +29,10 @@ from scripts.checks._component_ast import (
     _import_sources,
     _interfaces_in,
     _resolve_relative,
+    extract,
     is_impl,
     pascalize,
+    resolve_props_surface,
 )
 from scripts.lib.report import CheckReport
 from scripts.lib.ts_parse import node_text, parse
@@ -176,7 +178,20 @@ class PublicPropConsumption(Checker):
 
             props_name = f"{pascalize(comp)}Props"
             try:
-                axes = _inherited_axes(path, props_name)
+                # A `<Name>Props` type alias (discriminated union) resolves
+                # into its arms; any axis a base contributes to ANY arm can be
+                # passed by a consumer in that arm's mode, so the union of the
+                # arms' inherited axes is policed. (An alias the AST cannot
+                # analyse is reported by component_api / shared_props_base —
+                # here the axis list is simply unknown, so nothing is policed.)
+                facts = extract(path)
+                surface = resolve_props_surface(path, props_name, facts)
+                if surface is not None and surface.error:
+                    continue
+                roots = surface.arms if surface is not None else [props_name]
+                axes: set[str] = set()
+                for root in roots:
+                    axes |= _inherited_axes(path, root)
             except Exception as e:  # pragma: no cover - parse guard
                 report.add(self.name, f"parse failed: {e}", file=path.as_posix(), severity="warning")
                 continue

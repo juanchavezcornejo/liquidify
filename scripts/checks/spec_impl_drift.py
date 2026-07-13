@@ -37,7 +37,9 @@ from scripts.checks._component_ast import (
     _import_sources,
     _interfaces_in,
     _resolve_relative,
+    extract,
     pascalize,
+    resolve_props_surface,
 )
 from scripts.lib.report import Report
 
@@ -118,14 +120,28 @@ class SpecImplDrift(Checker):
             return  # spec states no base for this props interface — nothing to check
 
         try:
-            chain = _ancestor_interface_names(impl, f"{pascal}Props")
+            # A `<Name>Props` type alias (discriminated union) resolves into
+            # its arms; the chain is the union of every arm's heritage (plus
+            # the arm names themselves), so a spec naming a base ANY arm
+            # inherits is truth, not drift.
+            facts = extract(impl)
+            surface = resolve_props_surface(impl, f"{pascal}Props", facts)
+            roots = (
+                surface.arms
+                if surface is not None and not surface.error
+                else [f"{pascal}Props"]
+            )
             file_props, file_graph = _interfaces_in(impl)
+            full: set[str] = set()
+            for root in roots:
+                if root != f"{pascal}Props":
+                    full.add(root)
+                full |= _ancestor_interface_names(impl, root)
+                full |= set(file_graph.get(root, []))
         except Exception as e:  # pragma: no cover - parse guard
             reports.append(Report(checker=self.name, severity="warning",
                                   message=f"{name}: could not parse impl heritage: {e}", file=impl.relative_to(cwd)))
             return
-        direct = set(file_graph.get(f"{pascal}Props", []))
-        full = chain | direct
 
         if declared not in full:
             reports.append(Report(

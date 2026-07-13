@@ -34,10 +34,11 @@ from pathlib import Path
 from scripts.checks._base import Checker
 from scripts.checks._component_ast import (
     _jsx_element_names,
-    effective_props,
     extract,
     is_impl,
     pascalize,
+    resolve_props_surface,
+    surface_effective_props,
 )
 from scripts.checks.shared_props_base import _ancestor_interfaces
 from scripts.lib.report import Report
@@ -71,39 +72,72 @@ class MaterialPresentationalOnly(Checker):
                 continue
 
             props_name = f"{pascalize(comp)}Props"
-            if props_name not in facts.props:
+            # A `<Name>Props` type alias resolves into its arms. For a
+            # discriminated union the ban applies PER ARM (each arm carries its
+            # own heritage); an alias the AST cannot analyse is an explicit
+            # error, never a silent skip.
+            surface = resolve_props_surface(path, props_name, facts)
+            if surface is None:
+                continue
+            if surface.error:
+                reports.append(Report(
+                    checker=self.name,
+                    severity="error",
+                    message=f"{surface.error} (LQ-710)",
+                    file=path,
+                ))
                 continue
 
-            ancestors = _ancestor_interfaces(path, props_name)
-            is_control = bool(ancestors & CONTROL_BASES)
-            is_presentational = PRESENTATIONAL_BASE in ancestors
-            # Only a pure control (a control that is NOT also a presentational
-            # surface) is subject to the ban. A presentational surface may
-            # legitimately expose material/perf and mount <Material>.
-            if not is_control or is_presentational:
-                continue
+            arm_props = surface_effective_props(path, surface)
+            if surface.kind == "union":
+                groups = [
+                    ([arm], props, {arm} | _ancestor_interfaces(path, arm))
+                    for arm, props in arm_props
+                ]
+            else:
+                combined_props: set[str] = set().union(*(p for _, p in arm_props))
+                combined_anc: set[str] = set()
+                for arm, _p in arm_props:
+                    combined_anc |= {arm} | _ancestor_interfaces(path, arm)
+                groups = [([a for a, _p in arm_props], combined_props, combined_anc)]
 
-            props = effective_props(path, props_name, facts)
-            for knob in FORBIDDEN_CONTROL_PROPS:
-                if knob in props:
-                    reports.append(Report(
-                        checker=self.name,
-                        severity="error",
-                        message=(
-                            f'`{props_name}` is a control (extends '
-                            f'`ControlProps` / `SizedControlProps`) but declares '
-                            f'a `{knob}` prop — `material` / `perf` are '
-                            f'presentational-only (LQ-710). A control\'s surface '
-                            f'material is a fixed engine detail it owns, not a '
-                            f'consumer knob; only `PresentationalProps` surfaces '
-                            f'expose it.'
-                        ),
-                        file=path,
-                        fix=f"Remove `{knob}` from the props (extend "
-                            f"`PresentationalProps` only if it is a surface)",
-                    ))
+            any_pure_control = False
+            for arms, props, ancestors in groups:
+                is_control = bool(ancestors & CONTROL_BASES)
+                is_presentational = PRESENTATIONAL_BASE in ancestors
+                # Only a pure control (a control that is NOT also a
+                # presentational surface) is subject to the ban. A
+                # presentational surface may legitimately expose material/perf
+                # and mount <Material>.
+                if not is_control or is_presentational:
+                    continue
+                any_pure_control = True
 
-            if PROVIDER_TAG in _jsx_element_names(path):
+                where = (
+                    f"`{props_name}` union arm `{arms[0]}`"
+                    if surface.kind == "union"
+                    else f"`{props_name}`"
+                )
+                for knob in FORBIDDEN_CONTROL_PROPS:
+                    if knob in props:
+                        reports.append(Report(
+                            checker=self.name,
+                            severity="error",
+                            message=(
+                                f'{where} is a control (extends '
+                                f'`ControlProps` / `SizedControlProps`) but declares '
+                                f'a `{knob}` prop — `material` / `perf` are '
+                                f'presentational-only (LQ-710). A control\'s surface '
+                                f'material is a fixed engine detail it owns, not a '
+                                f'consumer knob; only `PresentationalProps` surfaces '
+                                f'expose it.'
+                            ),
+                            file=path,
+                            fix=f"Remove `{knob}` from the props (extend "
+                                f"`PresentationalProps` only if it is a surface)",
+                        ))
+
+            if any_pure_control and PROVIDER_TAG in _jsx_element_names(path):
                 reports.append(Report(
                     checker=self.name,
                     severity="error",

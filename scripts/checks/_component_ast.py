@@ -58,6 +58,40 @@ def is_stories(path: Path) -> str | None:
 
 
 @dataclass
+class PropsAlias:
+    """A ``type <Name> = …`` alias whose RHS is a type-level expression.
+
+    ``kind`` is ``"union"`` / ``"intersection"`` / ``"single"``; ``arms`` holds
+    the interface names the RHS resolves to (an ``Omit<X, …>`` / ``Pick<X, …>``
+    or plain generic arm contributes its base/head name via
+    :func:`_generic_base`); ``unsupported`` records the source text of any arm
+    that is *not* a resolvable type reference (inline object types, literal
+    unions, conditional types, …) so consumers can error explicitly instead of
+    silently skipping.
+    """
+
+    kind: str
+    arms: list[str] = field(default_factory=list)
+    unsupported: list[str] = field(default_factory=list)
+
+
+@dataclass
+class PropsSurface:
+    """The analyzable surface behind a component's ``<Name>Props`` name.
+
+    ``kind`` is ``"interface"`` (the classic single interface),
+    ``"union"`` / ``"intersection"`` / ``"single"`` (a type alias resolved into
+    its ``arms``). ``error`` is set when the declaration exists but cannot be
+    analysed — consumers MUST report it rather than skip (a discriminated
+    union that the checkers cannot see through must never go vacuously green).
+    """
+
+    kind: str
+    arms: list[str] = field(default_factory=list)
+    error: str | None = None
+
+
+@dataclass
 class ComponentFacts:
     """Structured facts extracted from one component/story source file."""
 
@@ -65,6 +99,7 @@ class ComponentFacts:
     type_unions: dict[str, list[str]] = field(default_factory=dict)
     props: dict[str, dict[str, str]] = field(default_factory=dict)
     prop_unions: dict[str, list[str]] = field(default_factory=dict)
+    props_aliases: dict[str, PropsAlias] = field(default_factory=dict)
     jsx_attrs: list[str] = field(default_factory=list)
     has_forward_ref: bool = False
     story_title: str | None = None
@@ -193,26 +228,39 @@ _MAPPED_BASE_UTILITIES = frozenset({"Omit", "Pick"})
 
 
 def _generic_base(node, src: bytes) -> str | None:
-    """Base interface inside an ``Omit<Base, …>`` / ``Pick<Base, …>`` extends head.
+    """Base interface behind a ``generic_type`` extends head (or alias arm).
 
-    *node* is the ``generic_type`` child of an ``extends_type_clause``. When its
-    head identifier is one of :data:`_MAPPED_BASE_UTILITIES`, the first
-    ``type_identifier`` in its ``type_arguments`` is the wrapped base; otherwise
-    (an unrelated generic base) there is no inheritable base name to add.
+    *node* is a ``generic_type`` node. Two shapes resolve to a base name:
+
+    - ``Omit<Base, …>`` / ``Pick<Base, …>`` (:data:`_MAPPED_BASE_UTILITIES`):
+      the first type argument is the wrapped base. A first argument that is
+      itself a generic instantiation (``Omit<ControlProps<E>, "tint">``)
+      recurses.
+    - a plain generic *instantiation* whose head is a type identifier
+      (``ControlProps<HTMLButtonElement>``, ``LiquidBaseProps<E>``): the head
+      IS the base — the charter's generic shared-props hierarchy
+      (``LiquidBaseProps<E extends HTMLElement>``) must not terminate heritage
+      resolution at the first generic ``extends``.
+
+    A head that is neither (e.g. a qualified ``React.X<…>`` name) yields None.
     """
     head = next(
         (node_text(c, src) for c in node.children if c.type in ("type_identifier", "identifier")),
         None,
     )
-    if head not in _MAPPED_BASE_UTILITIES:
+    if head is None:
         return None
+    if head not in _MAPPED_BASE_UTILITIES:
+        return head
     args = next((c for c in node.children if c.type == "type_arguments"), None)
     if args is None:
         return None
-    return next(
-        (node_text(c, src) for c in args.children if c.type in ("type_identifier", "identifier")),
-        None,
-    )
+    for c in args.children:
+        if c.type in ("type_identifier", "identifier"):
+            return node_text(c, src)
+        if c.type == "generic_type":
+            return _generic_base(c, src)
+    return None
 
 
 def _import_sources(path: Path) -> dict[str, str]:
@@ -310,6 +358,113 @@ def effective_props(path: Path, root: str, facts: ComponentFacts | None = None) 
     return out
 
 
+def _classify_alias_arm(node, src: bytes, arms: list[str], unsupported: list[str]) -> None:
+    """Classify one arm of a type-alias RHS into *arms* or *unsupported*."""
+    if node.type == "type_identifier":
+        arms.append(node_text(node, src))
+        return
+    if node.type == "generic_type":
+        base = _generic_base(node, src)
+        if base is not None:
+            arms.append(base)
+            return
+    unsupported.append(node_text(node, src).replace("\n", " ").strip())
+
+
+def _alias_of(node, src: bytes) -> PropsAlias | None:
+    """Parse a ``type_alias_declaration`` RHS into a :class:`PropsAlias`.
+
+    Returns None when the alias has no value node (defensive). A union /
+    intersection flattens same-operator nesting; a mixed ``A | (B & C)`` arm,
+    an inline object type, a literal union, etc. land in ``unsupported``.
+    """
+    value = node.children[-1] if node.children else None
+    if value is None or value.type in ("=",):
+        return None
+    arms: list[str] = []
+    unsupported: list[str] = []
+    if value.type in ("union_type", "intersection_type"):
+        kind = "union" if value.type == "union_type" else "intersection"
+        stack = [value]
+        while stack:
+            v = stack.pop()
+            for c in v.children:
+                if c.type == value.type:
+                    stack.append(c)
+                elif c.type in ("|", "&"):
+                    continue
+                else:
+                    _classify_alias_arm(c, src, arms, unsupported)
+    else:
+        kind = "single"
+        _classify_alias_arm(value, src, arms, unsupported)
+    return PropsAlias(kind=kind, arms=arms, unsupported=unsupported)
+
+
+def resolve_props_surface(path: Path, props_name: str, facts: ComponentFacts) -> PropsSurface | None:
+    """Resolve *props_name* into the arm interfaces the checkers analyse.
+
+    - a plain ``interface <Name>Props`` → ``kind="interface"``, one arm;
+    - a ``type <Name>Props = A | B`` alias of locally-declared (or
+      same-package-importable) interfaces → its arms, with ``Omit`` / ``Pick``
+      / generic-instantiation arms resolved through :func:`_generic_base`;
+    - an alias whose RHS is anything else → a surface carrying ``error``
+      (consumers must REPORT it — a props alias the checkers cannot analyse is
+      an explicit error, never a silent skip);
+    - no ``<Name>Props`` declaration at all → None (``component_api``'s
+      missing-export concern).
+    """
+    if props_name in facts.props:
+        return PropsSurface("interface", [props_name])
+    alias = facts.props_aliases.get(props_name)
+    if alias is None:
+        return None
+    if alias.unsupported or not alias.arms:
+        detail = (
+            "arm(s) " + ", ".join(f"`{u}`" for u in alias.unsupported)
+            if alias.unsupported
+            else "an empty right-hand side"
+        )
+        return PropsSurface(
+            alias.kind,
+            list(alias.arms),
+            error=(
+                f"`{props_name}` is a type alias whose right-hand side is not a "
+                f"union/intersection of resolvable interfaces (or `Omit`/`Pick` of "
+                f"one) — the props checkers cannot analyse {detail}. Declare each "
+                f"arm as a named interface."
+            ),
+        )
+    imports = _import_sources(path)
+    for arm in alias.arms:
+        if arm in facts.props:
+            continue
+        target = _resolve_relative(path, imports.get(arm, "")) if arm in imports else None
+        if target is not None:
+            try:
+                base_props, _bg = _interfaces_in(target)
+            except Exception:  # pragma: no cover - parse guard
+                base_props = {}
+            if arm in base_props:
+                continue
+        return PropsSurface(
+            alias.kind,
+            list(alias.arms),
+            error=(
+                f"`{props_name}` is a type alias but its arm `{arm}` does not "
+                f"resolve to a locally-declared interface (or one imported from a "
+                f"sibling module) — declare the arm as a named interface so the "
+                f"props checkers can analyse it."
+            ),
+        )
+    return PropsSurface(alias.kind, list(alias.arms))
+
+
+def surface_effective_props(path: Path, surface: PropsSurface) -> list[tuple[str, set[str]]]:
+    """``(arm, effective prop names)`` for each arm of *surface*."""
+    return [(arm, effective_props(path, arm)) for arm in surface.arms]
+
+
 def extract(path: Path) -> ComponentFacts:
     """Parse *path* once and return its :class:`ComponentFacts`."""
     facts = ComponentFacts()
@@ -345,6 +500,9 @@ def extract(path: Path) -> ComponentFacts:
                 members = _string_members(n, src)
                 if members:
                     facts.type_unions[nm] = members
+                alias = _alias_of(n, src)
+                if alias is not None:
+                    facts.props_aliases[nm] = alias
 
         elif n.type in ("interface_declaration",):
             nm = next(
