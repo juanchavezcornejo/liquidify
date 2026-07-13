@@ -162,10 +162,10 @@ colour-only: the focus ring is a visible geometric indicator (WCAG 2.2 SC
 
 ## Sizes
 
-**Not sizable.** Both branches of `TextFieldProps` extend `TintableControlProps`
-(itself `ControlProps`, ADR-0023) — no `size` axis; geometry is fixed. The
-`size_sized_controls_only` checker is satisfied because neither branch reaches
-`SizedControlProps`. The reference (`TextFieldDemo.swift`) contains no
+**Not sizable.** `TextFieldProps` extends `TintableControlProps` (itself
+`ControlProps`, ADR-0023) on every union arm — no `size` axis; geometry is
+fixed. The `size_sized_controls_only` checker is satisfied because neither
+branch reaches `SizedControlProps`. The reference (`TextFieldDemo.swift`) contains no
 `SizeSweep` / `.controlSize(...)` — Apple ships a single text field geometry.
 On coarse pointers the hit target clamps up to `--lq-hit-target-touch` (44pt)
 via `(pointer: coarse) and (hover: none)`, so the field shell never falls
@@ -393,8 +393,8 @@ follow-up (LQ-tbd), consistent with Toggle and Slider.
 
 ## Out of scope
 
-- **`size` axis** — neither `TextFieldProps` union arm extends
-  `SizedControlProps` (ADR-0023). Apple ships a single text field geometry.
+- **`size` axis** — no `TextFieldProps` union arm reaches `SizedControlProps`
+  (ADR-0023). Apple ships a single text field geometry.
 - **`onSubmit` callback** — single-line `Enter` submits the enclosing form via
   native default; a dedicated `onSubmit` prop is deferred.
 - **`keyboardType`, `textContentType`, `submitLabel`, `autocorrectionDisabled`**
