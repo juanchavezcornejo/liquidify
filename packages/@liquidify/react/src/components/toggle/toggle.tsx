@@ -132,8 +132,10 @@ export interface ToggleProps
 
   /**
    * Fires with the next boolean whenever the switch flips — pointer tap, drag
-   * past the midpoint, or `Space` / `Enter`. Always called, in both controlled
-   * and uncontrolled modes.
+   * past the midpoint, or `Space` / `Enter`. Fires at most once per effective
+   * flip, in both controlled and uncontrolled modes; a cancelled gesture, a
+   * drag settling back on its starting side, a repeated same-value request,
+   * or a disabled interaction emits nothing (the shared no-op policy).
    */
   readonly onChange?: (checked: boolean) => void
 

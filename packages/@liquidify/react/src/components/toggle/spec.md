@@ -74,7 +74,7 @@ value wins; it applies only to string/number children.
 
 | SwiftUI `Toggle` | React `<Toggle>` | Notes |
 |------------------|-------------------|-------|
-| `isOn: Binding<Bool>` | `checked` (controlled) / `defaultChecked` (uncontrolled seed) + `onChange(next: boolean)` | The controlled-value triad (ADR-0015); a `Binding` splits into the controlled `checked` + `onChange`, or the uncontrolled `defaultChecked`. `onChange` always fires the next boolean, in both modes. |
+| `isOn: Binding<Bool>` | `checked` (controlled) / `defaultChecked` (uncontrolled seed) + `onChange(next: boolean)` | The controlled-value triad (ADR-0015); a `Binding` splits into the controlled `checked` + `onChange`, or the uncontrolled `defaultChecked`. `onChange` fires at most once per effective flip, in both modes — cancelled gestures, same-side settles, repeated same-value requests, and disabled interaction emit nothing (see `## Interaction`). |
 | `.toggleStyle(.switch)` / `.toggleStyle(.button)` | `variant: "switch" \| "button"` | The style-protocol name is the value (charter §6); `"switch"` is the default sliding-thumb pill, `"button"` the pill capsule. |
 | `.tint(_:)` | `tint` | Restricted `LiquidColor` palette; default `"green"` (HIG switch-on divergence from the base `tint="accent"` default — documented in `## Tokens`). |
 | `.controlSize(_:)` | `size: ToggleSize` (`Extract<Size, "small" \| "regular">`) | `mini`/`large`/`xlarge` excluded — Apple ships no large switch. `data-size` is stamped unconditionally on the root (Button pattern); default `"regular"`. |
@@ -126,8 +126,12 @@ so `small` never falls below the touch floor.
 - **controlled: yes.** Controlled triad (ADR-0015): `checked` (controlled),
   `defaultChecked` (uncontrolled seed, default `false`),
   `onChange(next: boolean)`. Passing `checked` switches to controlled;
-  otherwise `defaultChecked` seeds internal state. `onChange` always fires
-  with the next boolean.
+  otherwise `defaultChecked` seeds internal state. `onChange` fires at most
+  once per effective flip, in both modes; cancelled gestures, same-side
+  drag releases, repeated same-value requests, and disabled interaction
+  emit nothing (the shared no-op policy, `useControllableState`). Switching
+  between controlled and uncontrolled mode across renders is unsupported
+  and warns in dev (naming `Toggle.checked`).
 - **Pointer tap** (anywhere on the track) → `flip(!checked)`: thumb floods
   to a ~42px circular glass lens in place (`grab`), then after ~130ms
   slides to the far side (`moveTo`) and contracts back opaque (`release`).
