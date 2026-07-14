@@ -4467,9 +4467,6 @@
   /* border-box so the space-20 padding lives INSIDE the 100% width — content-box
      would add it on top, overflowing the right edge and cutting the sheet off. */
   box-sizing: border-box;
-  /* The whole sheet body is the drag target. */
-  cursor: grab;
-  touch-action: none;
   display: flex;
   flex-direction: column;
   gap: var(--lq-space-16);
@@ -4505,9 +4502,6 @@
   --lq-sheet-corner: var(--lq-radius-22);
 }
 
-/* Drag handle — the pointer target at the top edge that resizes / dismisses the
-   sheet. `touch-action: none` lets a pointer drag scroll-free; `flex: none` keeps
-   its height fixed. It centers the grabber pill. */
 /* Content fills the space below the handle; centered both axes by default. */
 .lq-sheet-content {
   flex: 1;
@@ -4518,6 +4512,10 @@
   text-align: center;
 }
 
+/* Drag handle — the dedicated pan region at the top edge that resizes /
+   dismisses the sheet (always rendered; owns the gesture, so the card body is
+   not draggable). `cursor: grab` + `touch-action: none` let a pointer drag
+   scroll-free; `flex: none` keeps its height fixed. It centers the grabber pill. */
 .lq-sheet-handle {
   flex: none;
   display: flex;
@@ -4525,6 +4523,8 @@
   align-items: center;
   align-self: stretch;
   min-block-size: var(--lq-space-20);
+  cursor: grab;
+  touch-action: none;
 }
 
 .lq-sheet-handle:active {

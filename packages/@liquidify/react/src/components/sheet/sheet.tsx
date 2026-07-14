@@ -21,14 +21,23 @@
  * ADR-0015) resolved by the shared `useControllableState` machine (§6.1) and
  * forwarded to Overlay; it is not a value-bearing control. The base is
  * tint-free (P0.B6) — a sheet has no accent to adopt — and the inherited `ref`
- * targets the component's semantic root: the glass dialog card (the node
- * carrying `role="dialog"`), attached while the sheet is mounted and `null`
- * while closed. The card
- * is the glass element (glass on the moving surface only, ADR-0012/D3); Overlay
- * owns the scrim, which is never glass. Motion + geometry resolve through
- * `var(--lq-*)` tokens in `styles.css` (ADR-0003); the active detent height is
- * written to the `--lq-sheet-height` custom property imperatively (the same
- * carve-out the engine uses), never a JSX `style` literal.
+ * targets the component's semantic root: the glass dialog card (the
+ * `role="dialog"` GlassPrimitive `<div>`), narrowed to `Ref<HTMLDivElement>`
+ * (charter §4) and attached while the sheet is mounted, `null` while closed.
+ * The `children` slot carries the charter §8 role **content**.
+ *
+ * The resize gesture is owned by a dedicated top pan region — the
+ * `.lq-sheet-handle` strip, always rendered — NOT the whole card, so inputs,
+ * buttons, and scrollable content in the body work without triggering a resize.
+ * Dragging past the smallest detent dismisses only when `dismissible !== false`
+ * (parity with Escape / scrim). The drag runs under pointer capture and its
+ * `window` listeners are torn down on `pointerup` / `pointercancel` /
+ * `lostpointercapture` / window `blur` / close / unmount (no stale-closure
+ * listener leak). The card is the glass element (glass on the moving surface
+ * only, ADR-0012/D3); Overlay owns the scrim, which is never glass. Motion +
+ * geometry resolve through `var(--lq-*)` tokens in `styles.css` (ADR-0003); the
+ * active detent height is written to the `--lq-sheet-height` custom property
+ * imperatively (the same carve-out the engine uses), never a JSX `style` literal.
  *
  * @example
  * ```tsx
@@ -44,6 +53,7 @@ import {
   type ReactNode,
   type PointerEvent as ReactPointerEvent,
   useCallback,
+  useEffect,
   useRef,
   useState,
 } from "react"
@@ -86,21 +96,30 @@ const clamp = (n: number, lo: number, hi: number): number => Math.min(hi, Math.m
 const detentVh = (detent: SheetDetent): number =>
   typeof detent === "object" ? clamp(detent.fraction * 100, 0, 100) : DETENT_VH[detent]
 
-/** Props for {@link Sheet}. */
-export interface SheetProps extends PresentationalProps, Pick<AriaAttributes, "aria-label" | "aria-labelledby"> {
-  /** The sheet content — rendered inside the glass card. */
+/**
+ * Props for {@link Sheet}.
+ *
+ * `ref` is narrowed to `Ref<HTMLDivElement>` (charter §4) — the concrete
+ * `role="dialog"` GlassPrimitive `<div>` the sheet forwards it to.
+ */
+export interface SheetProps
+  extends PresentationalProps<HTMLDivElement>,
+    Pick<AriaAttributes, "aria-label" | "aria-labelledby"> {
+  /** The sheet content — rendered inside the glass card (charter §8 slot role: content). */
   readonly children?: ReactNode
 
   /**
    * Available resting heights (SwiftUI `.presentationDetents`). The sheet opens
    * at the FIRST detent; dragging the top handle snaps between detents, and
-   * dragging past the smallest one dismisses the sheet.
+   * dragging past the smallest one dismisses the sheet (when `dismissible`).
    * @defaultValue `["large"]`
    */
   readonly detents?: readonly SheetDetent[]
 
   /**
    * Whether the drag indicator (grabber) is shown — SwiftUI `.presentationDragIndicator`.
+   * The pan region (the top edge) stays draggable either way; only the grabber
+   * pill toggles.
    * @defaultValue `"visible"`
    */
   readonly dragIndicator?: SheetDragIndicator
@@ -117,10 +136,14 @@ export interface SheetProps extends PresentationalProps, Pick<AriaAttributes, "a
   /** Uncontrolled seed for the open state (default `false`). */
   readonly defaultOpen?: boolean
 
-  /** Fires with the next open state on every close path (Escape, scrim). */
+  /** Fires with the next open state on every close path (Escape, scrim tap, drag past the smallest detent). */
   readonly onOpenChange?: (open: boolean) => void
 
-  /** Whether Escape / a scrim tap dismiss the sheet (forwarded to Overlay). Defaults to `true`. */
+  /**
+   * Whether Escape, a scrim tap, and a drag past the smallest detent dismiss the
+   * sheet (`interactiveDismissDisabled`, inverse polarity). Escape / scrim are
+   * forwarded to Overlay; drag-dismiss is gated here. Defaults to `true`.
+   */
   readonly dismissible?: boolean
 }
 
@@ -161,7 +184,7 @@ export const Sheet = ({
   // in `--lq-sheet-height` (a `dvh` percentage) — written imperatively so a
   // runtime length never enters a JSX `style` literal (ADR-0003 carve-out, the
   // same one GlassPrimitive's own vars use).
-  const cardRef = useRef<HTMLElement | null>(null)
+  const cardRef = useRef<HTMLDivElement | null>(null)
 
   // When a drag-to-dismiss releases, freeze the drag-release height here so the
   // Overlay exit slide continues from that height instead of the card snapping
@@ -182,7 +205,7 @@ export const Sheet = ({
   prevOpen.current = resolvedOpen
 
   const setCard = useCallback(
-    (el: HTMLElement | null): void => {
+    (el: HTMLDivElement | null): void => {
       cardRef.current = el
       // Height on every attach (incl. the exit remount): the frozen drag-dismiss
       // height if closing mid-drag, else the resting detent. A drag never triggers
@@ -193,34 +216,82 @@ export const Sheet = ({
   )
 
   // The consumer's inherited `ref` observes the same node — the glass dialog
-  // card, the component's documented semantic root (P0.B6).
-  const cardRefs = useMergedRefs<HTMLElement>(setCard, ref)
+  // card, the component's documented semantic root (charter §4 / P0.B6).
+  const cardRefs = useMergedRefs<HTMLDivElement>(setCard, ref)
 
-  // Pointer drag anywhere on the sheet body resizes it. The move/up listeners
-  // live on `window` (not the sheet) so the drag keeps tracking when the pointer
-  // leaves the card — no pointer capture needed. The height tracks the pointer
-  // 1:1; on release it snaps to the nearest detent, or dismisses when dragged
-  // past halfway toward zero (the `0` dismiss stop `nearest` seeds).
-  const onSheetPointerDown = (event: ReactPointerEvent<HTMLElement>): void => {
+  // The in-flight drag: its pointer id + a teardown closure that removes every
+  // listener and releases pointer capture. Held in a ref so the effects below
+  // can end the gesture on close/unmount (no stale-closure leak, audit §6.4).
+  const dragRef = useRef<{ pointerId: number; teardown: () => void } | null>(null)
+
+  // Terminate a drag still in flight when the sheet closes (Escape / scrim tap
+  // mid-drag) — the listeners must not outlive the open state.
+  useEffect(() => {
+    if (resolvedOpen) return
+    const drag = dragRef.current
+    if (drag === null) return
+    drag.teardown()
+    dragRef.current = null
+    cardRef.current?.removeAttribute("data-dragging")
+  }, [resolvedOpen])
+
+  // …and on unmount, so an interrupted drag never leaves a window/handle
+  // listener referencing a detached node.
+  useEffect(
+    () => () => {
+      dragRef.current?.teardown()
+      dragRef.current = null
+    },
+    [],
+  )
+
+  // The resize gesture — owned by the top pan region (`.lq-sheet-handle`), not
+  // the card, so the body content stays interactive. Pointer capture keeps the
+  // drag tracking when the pointer leaves the strip; the height tracks the
+  // pointer 1:1, on release it snaps to the nearest detent, and (when
+  // `dismissible`) dragging past halfway toward zero dismisses. Every listener
+  // is registered together and torn down together (`end`), so cancel / lost
+  // capture / blur / close / unmount all end the gesture cleanly.
+  const onHandlePointerDown = (event: ReactPointerEvent<HTMLDivElement>): void => {
     const card = cardRef.current
-    if (card === null) return
+    if (card === null || dragRef.current !== null) return
+    const handle = event.currentTarget
+    const { pointerId } = event
     const startY = event.clientY
     const startVh = restingVh
     card.setAttribute("data-dragging", "") // suppress the block-size snap transition
+    try {
+      handle.setPointerCapture(pointerId)
+    } catch {
+      // jsdom / unsupported: the window listeners below still track the gesture.
+    }
 
     const heightAt = (clientY: number): number =>
       clamp(startVh - ((clientY - startY) / window.innerHeight) * 100, 0, 100)
 
+    // Idempotent gesture teardown (the ref guard makes a repeat call a no-op).
+    const end = (): void => {
+      const drag = dragRef.current
+      if (drag === null) return
+      drag.teardown()
+      dragRef.current = null
+      card.removeAttribute("data-dragging")
+    }
+
     const onMove = (moveEvent: PointerEvent): void => {
+      if (moveEvent.pointerId !== pointerId) return
       card.style.setProperty("--lq-sheet-height", `${heightAt(moveEvent.clientY)}dvh`)
     }
-    const onUp = (upEvent: PointerEvent): void => {
-      window.removeEventListener("pointermove", onMove)
-      window.removeEventListener("pointerup", onUp)
-      card.removeAttribute("data-dragging")
 
+    // Release: snap to the nearest detent, or dismiss past the smallest one —
+    // but ONLY when dismissible (audit §6.4). A non-dismissible sheet snaps back
+    // to the smallest detent instead of closing (parity with Escape / scrim).
+    const onUp = (upEvent: PointerEvent): void => {
+      if (upEvent.pointerId !== pointerId) return
+      end()
       const current = heightAt(upEvent.clientY)
-      let nearest = 0 // the dismiss stop, below the smallest detent
+      const canDismiss = dismissible !== false
+      let nearest = canDismiss ? 0 : Math.min(...stops) // the dismiss stop, or the smallest detent
       for (const stop of stops) {
         if (Math.abs(stop - current) < Math.abs(nearest - current)) nearest = stop
       }
@@ -233,8 +304,35 @@ export const Sheet = ({
       const index = stops.indexOf(nearest)
       if (index !== activeIndex) setActiveIndex(index)
     }
-    window.addEventListener("pointermove", onMove)
-    window.addEventListener("pointerup", onUp)
+
+    // Interrupted gesture (pointercancel / lost capture / window blur): abort with
+    // no dismissal, snapping back to the current resting detent.
+    const abort = (abortEvent: Event): void => {
+      if ("pointerId" in abortEvent && (abortEvent as PointerEvent).pointerId !== pointerId) return
+      end()
+      card.style.setProperty("--lq-sheet-height", `${restingVh}dvh`)
+    }
+
+    const registrations: readonly [EventTarget, string, EventListener][] = [
+      [window, "pointermove", onMove as EventListener],
+      [window, "pointerup", onUp as EventListener],
+      [window, "pointercancel", abort as EventListener],
+      [window, "blur", abort as EventListener],
+      [handle, "lostpointercapture", abort as EventListener],
+    ]
+    for (const [target, type, listener] of registrations) target.addEventListener(type, listener)
+
+    dragRef.current = {
+      pointerId,
+      teardown: () => {
+        for (const [target, type, listener] of registrations) target.removeEventListener(type, listener)
+        try {
+          handle.releasePointerCapture(pointerId)
+        } catch {
+          // already released / unsupported — nothing to do.
+        }
+      },
+    }
   }
 
   return (
@@ -250,15 +348,14 @@ export const Sheet = ({
         aria-label={ariaLabel}
         aria-labelledby={ariaLabelledby}
         tabIndex={-1}
-        onPointerDown={onSheetPointerDown}
       >
-        {/* Drag indicator ("grabber") — decorative only (the whole sheet body is
-            the drag target). Not rendered when dragIndicator="hidden". */}
-        {dragIndicator === "visible" ? (
-          <div className="lq-sheet-handle" aria-hidden="true">
-            <span className="lq-sheet-grabber" />
-          </div>
-        ) : null}
+        {/* Dedicated top pan region — owns the resize gesture, always rendered
+            (the top edge is draggable even with the pill hidden). It is
+            aria-hidden + decorative for AT; the grabber pill inside toggles
+            with `dragIndicator`. */}
+        <div className="lq-sheet-handle" aria-hidden="true" onPointerDown={onHandlePointerDown}>
+          {dragIndicator === "visible" ? <span className="lq-sheet-grabber" /> : null}
+        </div>
         <div className="lq-sheet-content">{children}</div>
       </GlassPrimitive>
     </Overlay>
