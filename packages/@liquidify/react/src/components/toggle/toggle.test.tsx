@@ -267,12 +267,17 @@ describe("Toggle — uncontrolled", () => {
     expect(sw).toHaveAttribute("aria-checked", "false")
   })
 
-  it("a pointer tap (down/up, no move) flips", () => {
+  it("a pointer tap (down/up, no move) alone does not commit — the trailing click does (charter §1 rule 3)", () => {
     const onChange = vi.fn()
     render(labelled({ onChange }))
     const sw = screen.getByRole("switch", NAME)
     firePointer(sw, "pointerDown", { clientX: 4 })
     firePointer(sw, "pointerUp")
+    // No commit yet — the tap defers to the trailing click so onClick's
+    // preventDefault can cancel it uniformly with the keyboard path.
+    expect(onChange).not.toHaveBeenCalled()
+    expect(sw).toHaveAttribute("aria-checked", "false")
+    fireEvent.click(sw, { detail: 0 })
     expect(onChange).toHaveBeenCalledWith(true)
     expect(sw).toHaveAttribute("aria-checked", "true")
   })
@@ -401,13 +406,15 @@ describe("Toggle — drag", () => {
     expect(sw).toHaveAttribute("aria-checked", "false")
   })
 
-  it("a move within the deadzone is not treated as a drag (still a tap flip)", () => {
+  it("a move within the deadzone is not treated as a drag (still a tap flip, via the trailing click)", () => {
     const onChange = vi.fn()
     render(labelled({ onChange }))
     const sw = screen.getByRole("switch", NAME)
     firePointer(sw, "pointerDown", { clientX: 4 })
     firePointer(sw, "pointerMove", { clientX: 6 }) // ~0.02, under the deadzone
     firePointer(sw, "pointerUp")
+    expect(onChange).not.toHaveBeenCalled() // still deferred to the click, not a drag settle
+    fireEvent.click(sw, { detail: 0 })
     expect(onChange).toHaveBeenCalledWith(true) // tap flip, not a settle
   })
 
@@ -623,6 +630,33 @@ describe("Toggle — onClick escape hatch", () => {
     screen.getByRole("switch", NAME).focus()
     await user.keyboard(" ")
     expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it("a pointer tap's trailing click honors preventDefault too — cancellation is uniform, not keyboard-only", () => {
+    const onChange = vi.fn()
+    const onClick = vi.fn((e: { preventDefault: () => void }) => e.preventDefault())
+    render(labelled({ onClick, onChange }))
+    const sw = screen.getByRole("switch", NAME)
+    firePointer(sw, "pointerDown", { clientX: 4 })
+    firePointer(sw, "pointerUp")
+    fireEvent.click(sw, { detail: 0 })
+    expect(onChange).not.toHaveBeenCalled()
+    expect(sw).toHaveAttribute("data-state", "off")
+    expect(sw).toHaveAttribute("aria-checked", "false")
+  })
+
+  it("a drag settle commits on pointerup and is NOT click-cancellable (documented, unlike a tap)", () => {
+    const onChange = vi.fn()
+    const onClick = vi.fn((e: { preventDefault: () => void }) => e.preventDefault())
+    render(labelled({ onClick, onChange }))
+    const sw = screen.getByRole("switch", NAME)
+    firePointer(sw, "pointerDown", { clientX: 0 })
+    firePointer(sw, "pointerMove", { clientX: 90 }) // past the deadzone and the midpoint
+    firePointer(sw, "pointerUp") // settle commits synchronously here
+    fireEvent.click(sw, { detail: 0 }) // a trailing click's preventDefault cannot undo it
+    expect(onChange).toHaveBeenCalledTimes(1)
+    expect(onChange).toHaveBeenCalledWith(true)
+    expect(sw).toHaveAttribute("aria-checked", "true")
   })
 })
 

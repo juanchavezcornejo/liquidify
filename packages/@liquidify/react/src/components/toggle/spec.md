@@ -138,8 +138,10 @@ so `small` never falls below the touch floor.
   The accent fill floods/drains coupled to the thumb position.
 - **Drag** → `onPointerDown` captures the pointer + `grab()`; past a ~4px
   deadzone `onPointerMove` calls `moveTo(center, { follow: true })` so the
-  lens tracks the finger; `onPointerUp` settles past `CENTER_MID`
-  (threshold crossing) or treats a non-move as a tap flip.
+  lens tracks the finger; `onPointerUp` settles past `CENTER_MID` (threshold
+  crossing) synchronously, or — for a non-move (a plain tap) — commits
+  nothing itself and defers to the trailing click event (see the `onClick`
+  escape hatch below).
 - **Keyboard:** `Space` / `Enter` flip via the same sequence; `Tab`
   focuses; arrows do nothing.
 - **Touch:** 44pt minimum hit target; tap flips.
@@ -150,15 +152,18 @@ so `small` never falls below the touch floor.
   from the documented type.
 - **`onClick` escape hatch (charter §1 rules 2–3):** a documented native
   passthrough — `onClick?: MouseEventHandler<HTMLButtonElement>` fires before
-  the internal flip on every click event dispatched to the root (pointer tap,
-  and the browser's Space-key click synthesis); `event.preventDefault()`
-  suppresses that click's flip **and** the resulting `onChange`. A pointer
-  drag/tap commits its state change synchronously in the pointer handlers
-  before the trailing click fires, so `onClick` still fires exactly once per
-  interaction (the synthesised-click swallow is preserved) but cannot
-  retroactively cancel a pointer-committed flip — only the Space-key path is
-  cancellable this way. `Enter` flips via a dedicated `keydown` handler and
-  does not dispatch a `click` event, so it does not route through `onClick`
+  the internal flip on every click event dispatched to the root (a pointer
+  tap's trailing click, and the browser's Space-key click synthesis);
+  `event.preventDefault()` suppresses that click's flip **and** the resulting
+  `onChange`. A plain pointer tap (no drag) defers its commit to this click
+  event rather than committing in the pointer handlers, so cancellation is
+  **uniform** across the pointer and keyboard (Space) paths. A drag settle
+  (past the midpoint) is the one exception: it commits synchronously in
+  `onPointerUp`, so its trailing click is swallowed rather than re-evaluated
+  — documented as NOT click-cancellable. Either way `onClick` still fires
+  exactly once per interaction (the synthesised-click swallow is preserved
+  for drags). `Enter` flips via a dedicated `keydown` handler and does not
+  dispatch a `click` event, so it does not route through `onClick`
   (documented, not silent).
 - **Motion:** reuse the lab `useLiquidLens` flood/slide/contract +
   drag-threshold behaviour verbatim (lens bound to the thumb; `--lq-lens-x`
@@ -264,8 +269,12 @@ across the five viewports on Chromium per scheme; device-emulated
 3. `pnpm --filter @liquidify/react e2e` is green. Visual baselines: the
    default-regular switch (on + off, light + dark) is captured on Chromium
    across the 5 viewport widths as full-viewport screenshots, with
-   `maxDiffPixelRatio` ≤ 0.005. Full (platform × size × tint) matrix
-   coverage is the v0.1 follow-up (LQ-tbd), not required for this gate.
+   `maxDiffPixelRatio` ≤ 0.005. The size axis (`small` + `regular`, on + off)
+   is additionally captured in the Sizes story-section baseline, each pairing
+   a functional `data-size` + `aria-checked` assertion BEFORE the screenshot
+   so a wrong render can never become the canonical baseline (audit §9). Full
+   (platform × size × tint) matrix coverage is the v0.1 follow-up (LQ-tbd),
+   not required for this gate.
 4. The mutation probe inserted in step 05 was confirmed red before being
    removed; `Mutation-Probe:` trailer present on the test commit.
 5. Cross-model adversarial review (different model than the implementer) on
