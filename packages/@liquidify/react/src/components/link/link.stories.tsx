@@ -4,7 +4,7 @@ import { LIQUID_COLORS } from "../../liquid-component-props"
 import { Caption, Row, Stack, StoryBlock } from "../../story-kit"
 import type { ButtonVariant } from "../button/button"
 import { Text } from "../text/text"
-import { Link } from "./link"
+import { Link, type LinkNavigationProps } from "./link"
 
 /**
  * Link gallery. Link always renders an `<a>`; its `variant` selects the surface
@@ -57,134 +57,142 @@ const VARIANTS: readonly ButtonVariant[] = [
 
 const SIZES = ["small", "regular", "large"] as const
 
-const renderPage: Story["render"] = (args) => (
-  <Stack>
-    {/* Inline — the default surface. A Link with variant="inline" renders a
+const renderPage: Story["render"] = (rawArgs) => {
+  // Every gallery cell below supplies `href` (the meta-level default) — the
+  // navigation arm. Storybook's inferred `args` type spans the full
+  // discriminated `LinkProps` union; narrow it once here so the JSX spreads
+  // below resolve against a single arm instead of confusing TS's union-prop
+  // spread resolution.
+  const args = rawArgs as LinkNavigationProps
+  return (
+    <Stack>
+      {/* Inline — the default surface. A Link with variant="inline" renders a
         Text-like anchor that inherits the surrounding typography, so it drops
         into the middle of a <Text> run. This is the signature Link surface. */}
-    <StoryBlock
-      title="Inline"
-      details="The default surface — an accent anchor that inherits the ambient typography and flows inside a <Text> run. tint recolours the link."
-    >
-      <Stack gap="var(--lq-space-8)">
-        <Text>
-          Read the{" "}
-          <Link {...args} variant="inline">
-            documentation
-          </Link>{" "}
-          before you begin, then jump to the{" "}
-          <Link {...args} variant="inline" tint="pink">
-            API reference
-          </Link>{" "}
-          or open it in a{" "}
-          <Link {...args} variant="inline" target="_blank">
-            new tab
-          </Link>
-          .
-        </Text>
-      </Stack>
-    </StoryBlock>
+      <StoryBlock
+        title="Inline"
+        details="The default surface — an accent anchor that inherits the ambient typography and flows inside a <Text> run. tint recolours the link."
+      >
+        <Stack gap="var(--lq-space-8)">
+          <Text>
+            Read the{" "}
+            <Link {...args} variant="inline">
+              documentation
+            </Link>{" "}
+            before you begin, then jump to the{" "}
+            <Link {...args} variant="inline" tint="pink">
+              API reference
+            </Link>{" "}
+            or open it in a{" "}
+            <Link {...args} variant="inline" target="_blank">
+              new tab
+            </Link>
+            .
+          </Text>
+        </Stack>
+      </StoryBlock>
 
-    {/* Styles — the glass variants, mirroring ShareLink's Styles container:
+      {/* Styles — the glass variants, mirroring ShareLink's Styles container:
         automatic adapts to context; glass / glassProminent apply the Liquid
         Glass material. */}
-    <StoryBlock
-      title="Styles"
-      details="The glass variants — Link delegates its surface to Button; automatic adapts to context, glass and glassProminent apply the Liquid Glass material."
-    >
-      <Row gap="var(--lq-space-16)">
-        {VARIANTS.map((variant) => (
-          <Stack key={variant} gap="var(--lq-space-8)" align="center">
-            <Link {...args} variant={variant}>
-              Visit
-            </Link>
-            <Caption>{variant}</Caption>
-          </Stack>
-        ))}
-      </Row>
-    </StoryBlock>
+      <StoryBlock
+        title="Styles"
+        details="The glass variants — Link delegates its surface to Button; automatic adapts to context, glass and glassProminent apply the Liquid Glass material."
+      >
+        <Row gap="var(--lq-space-16)">
+          {VARIANTS.map((variant) => (
+            <Stack key={variant} gap="var(--lq-space-8)" align="center">
+              <Link {...args} variant={variant}>
+                Visit
+              </Link>
+              <Caption>{variant}</Caption>
+            </Stack>
+          ))}
+        </Row>
+      </StoryBlock>
 
-    <StoryBlock
-      title="States & Content"
-      details="The bordered surface disabled — aria-disabled, navigation + handlers suppressed."
-    >
-      <Link {...args} variant="bordered" disabled>
-        Disabled
-      </Link>
-    </StoryBlock>
+      <StoryBlock
+        title="States & Content"
+        details="The bordered surface disabled — aria-disabled, navigation + handlers suppressed."
+      >
+        <Link {...args} variant="bordered" disabled>
+          Disabled
+        </Link>
+      </StoryBlock>
 
-    <StoryBlock
-      title="Sizes"
-      details="Three controlSize steps — small, regular, large — on the bordered surface (glass variants only)."
-    >
-      <Row gap="var(--lq-space-16)">
-        {SIZES.map((size) => (
-          <Stack key={size} gap="var(--lq-space-8)" align="center">
-            <Link {...args} variant="bordered" size={size}>
-              Visit
-            </Link>
-            <Caption>{size}</Caption>
-          </Stack>
-        ))}
-      </Row>
-    </StoryBlock>
+      <StoryBlock
+        title="Sizes"
+        details="Three controlSize steps — small, regular, large — on the bordered surface (glass variants only)."
+      >
+        <Row gap="var(--lq-space-16)">
+          {SIZES.map((size) => (
+            <Stack key={size} gap="var(--lq-space-8)" align="center">
+              <Link {...args} variant="bordered" size={size}>
+                Visit
+              </Link>
+              <Caption>{size}</Caption>
+            </Stack>
+          ))}
+        </Row>
+      </StoryBlock>
 
-    <StoryBlock title="Tint palette" details="The restricted accent palette on the prominent glass surface.">
-      <Row gap="var(--lq-space-16)">
-        {LIQUID_COLORS.map((tint) => (
-          <Stack key={tint} gap="var(--lq-space-8)" align="center">
-            <Link {...args} variant="glassProminent" tint={tint}>
-              Visit
-            </Link>
-            <Caption>{tint}</Caption>
-          </Stack>
-        ))}
-      </Row>
-    </StoryBlock>
+      <StoryBlock title="Tint palette" details="The restricted accent palette on the prominent glass surface.">
+        <Row gap="var(--lq-space-16)">
+          {LIQUID_COLORS.map((tint) => (
+            <Stack key={tint} gap="var(--lq-space-8)" align="center">
+              <Link {...args} variant="glassProminent" tint={tint}>
+                Visit
+              </Link>
+              <Caption>{tint}</Caption>
+            </Stack>
+          ))}
+        </Row>
+      </StoryBlock>
 
-    {/* Translucent — the tint-accent capsule mixed toward transparent so the
+      {/* Translucent — the tint-accent capsule mixed toward transparent so the
         glass refracts through it, across the full accent palette. */}
-    <StoryBlock title="Translucent" details="The translucent tint capsule across the full accent palette.">
-      <Row gap="var(--lq-space-16)">
-        {LIQUID_COLORS.map((tint) => (
-          <Stack key={tint} gap="var(--lq-space-8)" align="center">
-            <Link {...args} variant="translucent" tint={tint}>
-              Visit
-            </Link>
-            <Caption>{tint}</Caption>
-          </Stack>
-        ))}
-      </Row>
-    </StoryBlock>
+      <StoryBlock title="Translucent" details="The translucent tint capsule across the full accent palette.">
+        <Row gap="var(--lq-space-16)">
+          {LIQUID_COLORS.map((tint) => (
+            <Stack key={tint} gap="var(--lq-space-8)" align="center">
+              <Link {...args} variant="translucent" tint={tint}>
+                Visit
+              </Link>
+              <Caption>{tint}</Caption>
+            </Stack>
+          ))}
+        </Row>
+      </StoryBlock>
 
-    {/* Icons — leading / trailing / icon-only, on the glass surface. The glyph
+      {/* Icons — leading / trailing / icon-only, on the glass surface. The glyph
         inherits label colour via currentColor through PressableContent; the
         icon-only trigger takes its accessible name from aria-label. */}
-    <StoryBlock
-      title="Icons"
-      details="Leading, trailing, and icon-only slots on the glass surface — the glyph inherits label colour via currentColor through PressableContent."
-    >
-      <Row gap="var(--lq-space-16)">
-        <Stack gap="var(--lq-space-8)" align="center">
-          <Link {...args} variant="bordered" leadingIcon={<Icon name="safari" />}>
-            Docs
-          </Link>
-          <Caption>leading</Caption>
-        </Stack>
-        <Stack gap="var(--lq-space-8)" align="center">
-          <Link {...args} variant="bordered" trailingIcon={<Icon name="safari" />}>
-            Open
-          </Link>
-          <Caption>trailing</Caption>
-        </Stack>
-        <Stack gap="var(--lq-space-8)" align="center">
-          <Link {...args} variant="bordered" leadingIcon={<Icon name="safari" />} aria-label="Open Safari" />
-          <Caption>icon-only</Caption>
-        </Stack>
-      </Row>
-    </StoryBlock>
-  </Stack>
-)
+      <StoryBlock
+        title="Icons"
+        details="Leading, trailing, and icon-only slots on the glass surface — the glyph inherits label colour via currentColor through PressableContent."
+      >
+        <Row gap="var(--lq-space-16)">
+          <Stack gap="var(--lq-space-8)" align="center">
+            <Link {...args} variant="bordered" leadingIcon={<Icon name="safari" />}>
+              Docs
+            </Link>
+            <Caption>leading</Caption>
+          </Stack>
+          <Stack gap="var(--lq-space-8)" align="center">
+            <Link {...args} variant="bordered" trailingIcon={<Icon name="safari" />}>
+              Open
+            </Link>
+            <Caption>trailing</Caption>
+          </Stack>
+          <Stack gap="var(--lq-space-8)" align="center">
+            <Link {...args} variant="bordered" leadingIcon={<Icon name="safari" />} aria-label="Open Safari" />
+            <Caption>icon-only</Caption>
+          </Stack>
+        </Row>
+      </StoryBlock>
+    </Stack>
+  )
+}
 
 // Default — the full Link surface tour (inline + glass variants across axes).
 export const Default: Story = { render: renderPage }

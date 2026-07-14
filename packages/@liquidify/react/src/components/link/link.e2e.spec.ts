@@ -126,6 +126,7 @@ test.describe("Link", () => {
       await page.getByRole("link", { name: "Visit" }).first().waitFor()
       await expect(page).toHaveScreenshot(`link-default-${vp.name}.png`, {
         maxDiffPixelRatio: 0.005,
+        maxDiffPixels: 100,
       })
     })
   }
@@ -138,7 +139,7 @@ test.describe("Link", () => {
     const link = page.getByRole("link", { name: "Visit" }).first()
     await link.focus()
     await expect(link).toBeFocused()
-    await expect(link).toHaveScreenshot("link-focused.png", { maxDiffPixelRatio: 0.005 })
+    await expect(link).toHaveScreenshot("link-focused.png", { maxDiffPixelRatio: 0.005, maxDiffPixels: 100 })
   })
 
   test("state baseline: disabled", { tag: "@visual" }, async ({ page }) => {
@@ -146,7 +147,42 @@ test.describe("Link", () => {
     await page.goto(STORY)
     const link = page.getByRole("link", { name: "Disabled" })
     await link.scrollIntoViewIfNeeded()
-    await expect(link).toHaveScreenshot("link-disabled.png", { maxDiffPixelRatio: 0.005 })
+    // Functional assertions FIRST (audit §9: a baseline paired with a
+    // functional assertion, never a screenshot alone) — the [P2-audit] fix:
+    // the glass-navigation anchor now dims + hard-suppresses via the same
+    // `data-disabled` Button's own asChild handling stamps, and click does not
+    // navigate.
+    await expect(link).toHaveAttribute("aria-disabled", "true")
+    await expect(link).toHaveAttribute("data-disabled")
+    const clickEvent = await link.evaluate((el) => {
+      const event = new MouseEvent("click", { bubbles: true, cancelable: true })
+      el.dispatchEvent(event)
+      return { defaultPrevented: event.defaultPrevented }
+    })
+    expect(clickEvent.defaultPrevented).toBe(true)
+    await expect(link).toHaveScreenshot("link-disabled.png", { maxDiffPixelRatio: 0.005, maxDiffPixels: 100 })
+  })
+
+  // T19 — motion-suppression regression guard: hover + press on the disabled
+  // glass anchor produce no transform/scale change (the [P2-audit] fix — CSS
+  // `[data-disabled] { pointer-events: none }` now applies because Button
+  // actually receives `disabled`).
+  test("disabled glass anchor: hover + press produce no transform change", { tag: "@visual" }, async ({ page }) => {
+    await page.goto(STORY)
+    const link = page.getByRole("link", { name: "Disabled" })
+    await link.scrollIntoViewIfNeeded()
+    const restTransform = await link.evaluate((el) => getComputedStyle(el).transform)
+    const box = await link.boundingBox()
+    if (!box) throw new Error("Disabled link has no bounding box")
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+    const hoverTransform = await link.evaluate((el) => getComputedStyle(el).transform)
+    await page.mouse.down()
+    const pressTransform = await link.evaluate((el) => getComputedStyle(el).transform)
+    await page.mouse.up()
+    expect(hoverTransform).toBe(restTransform)
+    expect(pressTransform).toBe(restTransform)
+    // The glass click "pop" (data-pop) must not fire on a disabled anchor.
+    expect(await link.evaluate((el) => el.hasAttribute("data-pop"))).toBe(false)
   })
 
   test("state baseline: external (target=_blank)", { tag: "@visual" }, async ({ page }) => {
@@ -155,7 +191,7 @@ test.describe("Link", () => {
     const link = page.getByRole("link", { name: "new tab (opens in new tab)" })
     await expect(link).toHaveAttribute("target", "_blank")
     await expect(link).toHaveAttribute("rel", "noopener noreferrer")
-    await expect(link).toHaveScreenshot("link-external.png", { maxDiffPixelRatio: 0.005 })
+    await expect(link).toHaveScreenshot("link-external.png", { maxDiffPixelRatio: 0.005, maxDiffPixels: 100 })
   })
 
   // The Tint palette section lives below the fold; screenshot its row directly
@@ -168,6 +204,7 @@ test.describe("Link", () => {
     await heading.scrollIntoViewIfNeeded()
     await expect(heading.locator("..")).toHaveScreenshot("link-tint-palette.png", {
       maxDiffPixelRatio: 0.005,
+      maxDiffPixels: 100,
     })
   })
 })

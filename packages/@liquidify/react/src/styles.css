@@ -5908,7 +5908,10 @@
   outline-offset: var(--lq-space-2);
 }
 
-.lq-link[aria-disabled="true"] {
+/* Dimming keys on `[data-disabled]` (tokens-only, docs/api-conventions.md §9
+   rule 2 / §3) — the single CSS hook shared with every other shape;
+   `aria-disabled` stays the AT semantic, not itself a styling selector. */
+.lq-link[data-disabled] {
   opacity: var(--lq-opacity-disabled);
   pointer-events: none;
   cursor: default;

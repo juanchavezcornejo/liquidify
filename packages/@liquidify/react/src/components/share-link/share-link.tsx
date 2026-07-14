@@ -50,7 +50,7 @@
  * </ShareLink>
  * ```
  */
-import type { ReactElement, ReactNode } from "react"
+import type { ReactElement, ReactNode, Ref } from "react"
 import { Icon } from "../../icon"
 import type { SizedControlProps, TintableControlProps } from "../../liquid-component-props"
 import type { ButtonSize, ButtonVariant } from "../button/button"
@@ -237,7 +237,15 @@ export const ShareLink = ({
       tint={tint}
       disabled={disabled}
       className={className}
-      ref={forwardedRef}
+      // Widening→narrowing cast: ShareLink's OWN `ref` has not migrated to the
+      // charter's per-component narrowing yet (out of scope for this pass —
+      // ShareLink gets its own Phase 3 pass; `docs/api-conventions.md` §4
+      // Applicability already declares its target as `Ref<HTMLButtonElement>`).
+      // ShareLink never supplies `href` to the composed Link, so it always
+      // renders the action-mode `<button>` this cast documents — truthful at
+      // runtime today, and the cast itself disappears once ShareLink's own
+      // pass narrows `ShareLinkProps.ref` to `Ref<HTMLButtonElement>`.
+      ref={forwardedRef as Ref<HTMLButtonElement>}
       onClick={handleShare}
       aria-label={ariaLabel}
       leadingIcon={useDefaultLabel ? <Icon name="share" /> : leadingIcon}
