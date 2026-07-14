@@ -46,17 +46,38 @@ no `href`). What fills and wraps it depends on `variant`:
   the ambient text size/weight and flows inline. No `PressableSurface`, no glass
   layer, no content row.
 - **Glass navigation surface** (any other variant, **with** an `href`): Link
-  renders `<Button asChild variant={…} size={…} tint={…}>` around the `<a href>`
-  (D4 Slot composition, per Button's own spec: *"with `asChild` it merges its
-  glass surface onto the single element child… e.g. an `<a>`"*) — so the anchor
-  IS the merged root, carrying Button's glass class, `data-*` attributes, and
-  handlers directly. Because that Slot seam does not render Button's content row,
-  Link assembles its own `PressableContent` (`lq-button-content` host class)
-  inside the anchor to carry the `leadingIcon` / `trailingIcon` slots + gap.
+  renders `<Button asChild variant={…} size={…} tint={…} disabled={…}>` around
+  the `<a href>` (D4 Slot composition, per Button's own spec: *"with `asChild`
+  it merges its glass surface onto the single element child… e.g. an `<a>`"*)
+  — so the anchor IS the merged root, carrying Button's glass class, `data-*`
+  attributes, and handlers directly. `disabled` is forwarded to Button so its
+  own asChild handling (P0.B4) stamps `data-disabled` on the merged anchor and
+  hard-suppresses hover/press motion — Link's own `aria-disabled` is the
+  explicit, redundant-safe source of truth for assistive tech (Slot's "explicit
+  child prop wins" merge rule makes the two agree). In asChild composition
+  Button owns the disabled state; Slot repair (P0.B4) silences the child's own
+  handlers and the default action. Because that Slot seam does not render
+  Button's content row, Link assembles its own `PressableContent`
+  (`lq-button-content` host class) inside the anchor to carry the `leadingIcon`
+  / `trailingIcon` slots + gap. When the anchor has no visible text and at
+  least one icon slot, Link stamps `data-icon-only` on the `<a>` (mirroring
+  Button's own icon-only stamping) so Button's square icon-only geometry
+  selectors apply.
 - **Glass action surface** (any other variant, **no** `href`): a share/command
   with no destination is an ACTION, so Link renders a plain (non-`asChild`)
   `<Button>` — a native `<button>` — which supplies the glass surface, content
   row, icon slots, icon-only stamping, and native `disabled` directly.
+
+**Ref target + polymorphism:** the public ref target is the semantic root,
+which is also the interactive element — `HTMLAnchorElement` when Link
+navigates (inline, or glass + `href`), `HTMLButtonElement` when it acts (glass,
+no `href`). `LinkProps` is a discriminated union on `href`
+({@link LinkNavigationProps} \| {@link LinkActionProps}); `ref`, the `onClick`
+event type, and anchor-only attributes (`target`) follow the discriminant. No
+secondary refs.
+
+**children role:** `label` (token parity — Link's text renders through Button;
+no `labelProps` seam, per ADR-0028 rule 3 / charter §2 rule 5).
 
 Link never calls `useGlass` directly (that call lives inside the composed
 Button). The only tokens Link owns are the inline `.lq-link` surface.
@@ -81,6 +102,10 @@ Button's surface (forwarded verbatim).
 
 Default is `"inline"` — the plain SwiftUI `Link` in a text run.
 
+`LinkVariant` is exported from the package root barrel (`src/index.ts`), not
+just the component's deep path — the canonical surface-style vocabulary
+(charter §6) must be publicly nameable.
+
 `tint` (restricted `LiquidColor`, `TintableControlProps`) recolours the accent:
 on the inline surface it is the link's text colour (via the shared `[data-tint]`
 map → `--lq-tint-current`); on the glass variants it washes the capsule + label,
@@ -99,7 +124,8 @@ forwarded to the composed Button.
 | `.tint(color)` | `tint` | Restricted `LiquidColor` (13 system colours) — recolours the inline text / the glass capsule wash. |
 | *(web-only, no SwiftUI analogue)* | `target` | New-tab (`"_blank"`) vs same-tab (default). |
 | *(web-only, derived — not a prop)* | `rel` | Auto-computed `"noopener noreferrer"` whenever `target="_blank"`; never settable directly (security-critical, ADR-0017). |
-| `openURL` side-effect | `onClick` / `onPress` | Optional passthrough. In navigation mode does **not** call `preventDefault()`; both fire, in order, when supplied. |
+| `Link` action semantics (environment `openURL`) | `onPress?: () => void` | Payload-free semantic activation — the SwiftUI action-closure analogue (charter §1 rule 1). Fires at most once per interaction, after `onClick` when it did not cancel. |
+| *(web-only)* | `onClick?: (event) => void` | Low-level native passthrough; prefer `onPress`. Typed to the concrete element per mode (`MouseEvent<HTMLAnchorElement>` navigation, `MouseEvent<HTMLButtonElement>` action). Fires FIRST; `event.preventDefault()` there suppresses `onPress` **and** the default navigation (charter §1 rules 2–3). |
 
 **Controlled-triad splits:** none (ADR-0015). Link has no `value` / `checked` /
 `selected` and no `onChange` — see Interaction.
@@ -115,13 +141,16 @@ variants add Button's motion.
 | `hover` | Inline: no visual change — the underline is already persistent (accent unchanged). Glass: subtle scale-up (`--lq-motion-hover-scale`) on the capsule variants. ≤120ms ease. |
 | `pressed` | Glass: Button's "clear fade" — fill + label ease toward transparent (`--lq-motion-press-clarity`). Inline: no capsule to fade; the browser's active state applies. Release fires navigation (href) or the action handler (no href). |
 | `focused` | `:focus-visible` ring — the inline surface's own `.lq-link` outline, or Button's glass-rendered ring on the capsule variants; keyboard-only, present on every surface. |
-| `disabled` | Action mode (`<button>`): the native `disabled` attribute (dropped from tab order, all interaction suppressed). Navigation mode (`<a>`): `aria-disabled="true"` (a native anchor has no `disabled`) — the inline surface dims (`--lq-opacity-disabled`) and drops pointer events, the glass anchor dims via Button; Link's click handler `preventDefault()`s and suppresses `onClick`/`onPress`. |
+| `disabled` | Shape N (action `<button>`): native `disabled` + `data-disabled`, **no** `aria-disabled` (redundant with the native semantic). Shape A (any `<a>` mode — inline, or a glass variant with `href`): `aria-disabled="true"` + `data-disabled` + hard suppression — navigation prevented, `onClick`/`onPress` suppressed, hover/press motion suppressed (`[data-disabled] { pointer-events: none }`), the element **stays focusable**. Glass dimming keys on `[data-disabled]` with `--lq-opacity-disabled` (tokens-only) — the same hook Button's own asChild handling stamps, forwarded from Link's `disabled` prop. |
 
 ## Sizes
 
-**Sizable — glass variants only.** `LinkProps extends SizedControlProps,
-TintableControlProps` (ADR-0023, amended). The `size` axis is the `small ·
-regular · large` subset (`Extract<Size, "small" | "regular" | "large">`),
+**Sizable — glass variants only.** `LinkProps = LinkNavigationProps |
+LinkActionProps` (discriminated on `href`, ADR-0023 amended); each arm extends
+`SizedControlProps<E>` and `TintableControlProps<E>` (`E` = `HTMLAnchorElement`
+for navigation, `HTMLButtonElement` for action). The `size` axis is the
+`small · regular · large` subset — the truthful `ButtonSize` re-export
+(charter §7 rule 4: a composition wrapper may not mint its own `Extract`),
 forwarded verbatim to the composed {@link Button} and resolved via Button's
 `data-size` selectors.
 
@@ -149,12 +178,18 @@ to `--lq-hit-target-touch` (44pt) via Button's touch clamp.
   native, no custom key handler.
 - **Disabled:** action mode uses the native `<button disabled>`; navigation mode
   sets `aria-disabled="true"` and Link's click handler `preventDefault()`s and
-  suppresses `onClick`/`onPress`.
+  suppresses `onClick`/`onPress`. Disabled emits nothing (audit §8): no
+  callback fires and no state changes on any disabled surface (inline, glass
+  navigation, or glass action).
 - **`target` / `rel`:** `target="_blank"` opens a new browsing context; Link
   auto-derives `rel="noopener noreferrer"` — `rel` is never a settable prop.
-- **`onClick` / `onPress` passthrough:** optional; in navigation mode fires
-  alongside navigation and does **not** call `preventDefault()` on the
-  consumer's behalf. Both fire, in order, when supplied.
+- **`onClick` / `onPress` ordering + cancellation (charter §1 rules 1–3):**
+  `onClick` is the documented native escape hatch — typed to the concrete
+  element per mode, fires FIRST, and does **not** call `preventDefault()` on
+  the consumer's behalf. `onPress` is the payload-free semantic activation and
+  fires immediately after, UNLESS `onClick` called `event.preventDefault()`
+  (`event.defaultPrevented`), which suppresses `onPress` **and** the default
+  navigation. Each fires at most once per interaction.
 - **Motion:** CSS-driven; glass motion is inherited from the composed Button;
   the inline surface's only motion is the focus-ring + colour transition (its
   underline is persistent, not a hover reveal). `prefers-reduced-motion: reduce`
@@ -199,9 +234,10 @@ The **inline** surface (`.lq-link`) is the only CSS Link owns:
   dynamic (tracks the tint), matching the glass Button ring; `--lq-space-2`
   (outline width + offset), `--lq-radius`-adjacent `--lq-space-2` (outline corner).
 - **Underline:** `text-decoration: underline` — persistent on the inline surface
-  (dropped only on `[aria-disabled="true"]`); the glass surfaces reset it in
+  (dropped only on `[data-disabled]`); the glass surfaces reset it in
   `.lq-button`.
-- **Disabled:** `--lq-opacity-disabled`.
+- **Disabled:** `--lq-opacity-disabled`, keyed on `[data-disabled]` (tokens-only)
+  — the single CSS hook shared with every other shape's `disabled` (§3).
 - **Motion:** `--lq-duration-fast`, `--lq-easing-standard` (the hover-colour
   transition).
 
@@ -211,6 +247,10 @@ The **glass** surface owns no tokens of its own — every `var(--lq-…)` (geome
 colour `--lq-color-accent` / `--lq-glass-fill-0` / `--lq-color-action-primary` /
 `--lq-tint-current`, motion `--lq-motion-*`) is read through the composed Button's
 `styles.css` rules. The `.lq-link-visually-hidden` suffix reuses `--lq-space-2`.
+Disabled dimming on the glass-navigation anchor is the same
+`.lq-button[data-disabled] { opacity: var(--lq-opacity-disabled); pointer-events: none; }`
+rule Button owns — Link forwards `disabled` into the composed Button so it
+applies (audit §6.10 fix); Link mints no separate glass-disabled token.
 
 The four-layer glass surface (`--lq-glass-*`) is owned by the glass engine and
 applied through Button's `useGlass()` call; Link never references glass tokens
@@ -252,13 +292,22 @@ documentation carries no platform-conditional behaviour beyond what `Button`'s
    assertion (WCAG 2.1 SC 1.1.1).
 7. A glass trigger with no `href` is a native `<button>` that activates on click
    and carries the native `disabled` when disabled — unit-tested.
-8. `disabled` sets `aria-disabled` and prevents navigation + handlers on any
-   surface — unit-tested.
-9. `onClick` / `onPress` fire without calling `preventDefault()` internally in
-   navigation mode — unit-tested.
+8. `disabled` stamps `data-disabled` and dims + hard-suppresses hover/press
+   motion on the glass-navigation surface specifically (Button now receives
+   `disabled` in asChild mode); stays focusable; sets `aria-disabled` and
+   prevents navigation + handlers on every `<a>` surface (Shape A) — unit- and
+   e2e-tested.
+9. `onClick` (the documented native escape hatch, typed to the concrete
+   element per mode) fires before `onPress` (the payload-free semantic
+   activation); `event.preventDefault()` in `onClick` suppresses `onPress` and
+   the default navigation; each fires at most once per interaction — unit-tested.
 10. The mutation probe was confirmed red before removal; `Mutation-Probe:`
     trailer present on the test commit.
-11. `component_files.py`, `spec_validate.py`, `spec_lock.py`,
+11. The e2e disabled baseline (`link-disabled.png`) is paired with functional
+    assertions (`aria-disabled`, `data-disabled`, click does not navigate)
+    BEFORE the screenshot, not a screenshot alone (audit §9).
+12. `LinkVariant` is exported from the package root barrel (`src/index.ts`).
+13. `component_files.py`, `spec_validate.py`, `spec_lock.py`,
     `viewport_matrix.py`, `shared_props_base.py`, `no_default_export.py`,
     `no_raw_css_units.py`, `tsdoc_presence.py`, `tsdoc_syntax.py`, and
     `mutation_probe.py` all green.
@@ -278,9 +327,17 @@ documentation carries no platform-conditional behaviour beyond what `Button`'s
 **Superseded:** the earlier restricted-variant / non-sizable / href-required
 stance is lifted — Link now carries the full Button variant set (behind
 `"inline"`), the `small · regular · large` size axis on its glass variants, and
-an optional `href`. This is what lets `ShareLink` compose a glass `Link` verbatim
-(ADR-0023 amended, LQ-721).
+`href` present-vs-absent as the navigation/action discriminant. This is what
+lets `ShareLink` compose a glass `Link` verbatim (ADR-0023 amended, LQ-721).
+
+**Superseded (Phase 3, LQ-747):** the earlier single-bag `LinkProps extends
+SizedControlProps, TintableControlProps { href?: string; onClick?: (event:
+MouseEvent<HTMLElement>) => void; onPress?: (event: MouseEvent<HTMLElement>)
+=> void }` (co-firing `onClick`/`onPress`, a widened `ref`/`onClick` event
+type) is replaced by the `LinkNavigationProps | LinkActionProps` discriminated
+union documented above — `docs/api-conventions.md` (the cross-component API
+conventions charter).
 
 ---
 
-**Spec sign-off:** Juan Chavez · 2026-07-11 · LQ-721
+**Spec sign-off:** Juan Chavez · 2026-07-13 · LQ-747 (Phase 3 migration of LQ-721)
