@@ -42,10 +42,13 @@ Composes `<Popup>` (the shared anchored-popover primitive, LQ-726):
   - `.lq-action-sheet-actions` — the vertical list of `.lq-action-sheet-action`
     tonal pills (`role="menuitem"`), keyed and reconciled by each action's stable
     consumer-supplied `id` (audit §16.6 / §6.5 collection identity — never by
-    `role + label`), each carrying `data-role`. Each row is sourced from the
-    shared `shared/menu-row` row model (Shape R disabled handling, charter §3):
-    its label routes through the same `TextLabel` guard, the `cancel` role
-    carries `weight="bold"` (Apple's emphasised/separated Cancel), and
+    `role + label`), each carrying `data-role`. Each row is a native `<button
+    role="menuitem">` rendered directly by ActionSheet with hand-rolled Shape R
+    disabled handling (`aria-disabled` + `data-disabled` + a click guard,
+    charter §3) — adoption of the shared `shared/menu-row` primitive is deferred
+    (see ContextMenu spec ## Out of scope). Its label routes through the same
+    `TextLabel` guard `menu-row` uses (ADR-0028): the `cancel` role carries
+    `weight="bold"` (Apple's emphasised/separated Cancel), and
     `default`/`destructive` stay `weight="regular"`.
 
 Glass lives on the panel only (Popup's rule); the action rows are tonal pills
