@@ -2311,6 +2311,14 @@
   --lq-segmented-control-col-w: calc(100% / 8 - 2 * var(--lq-segmented-control-pad, var(--lq-space-2)));
 }
 
+/* No resolved selection (a missing controlled value / bogus seed, §Interaction
+   "missing selection"): the indicator pill rests hidden at index 0 without
+   claiming a segment. Opacity only — no geometry change, so the pill glides in
+   from index 0 the moment a real selection lands. */
+.lq-segmented-control[data-empty] .lq-segmented-control-indicator {
+  opacity: 0;
+}
+
 /* Whole-control disabled: dim the ENTIRE wrapper (track + indicator + labels) and
    suppress interaction. Opacity is the shared --lq-opacity-disabled scale. The
    selection stays legible by indicator position + label weight (ADR-0019). */
