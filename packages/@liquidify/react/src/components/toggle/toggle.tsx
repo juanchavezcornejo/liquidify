@@ -197,21 +197,20 @@ export interface ToggleProps
   /**
    * Documented native passthrough (charter §1): fires before Toggle's
    * internal flip on every click event dispatched to the root — a pointer
-   * tap's trailing click, or the browser's own click synthesis on `Space`.
+   * tap's trailing click, the browser's own click synthesis on `Space`, or
+   * the programmatic click Toggle dispatches on `Enter`.
    * `event.preventDefault()` suppresses that click's flip **and** the
    * resulting {@link ToggleProps.onChange}.
    *
    * A plain pointer tap defers its commit to this click event (rather than
-   * committing in the pointer handlers), so cancellation is uniform across
-   * the pointer and keyboard (`Space`) paths. A drag settle (past the
-   * midpoint) is the one exception: it commits synchronously in
-   * `onPointerUp`, so its trailing click is swallowed rather than
-   * re-evaluated — documented as NOT click-cancellable. Either way `onClick`
-   * still fires exactly once per interaction (the synthesised-click swallow
-   * is preserved for drags). `Enter` flips via a dedicated `keydown` handler
-   * and does not dispatch a `click` event, so it does not route through
-   * `onClick` (documented, not silent). Toggle has no `onPress` — its
-   * activation IS the value change.
+   * committing in the pointer handlers), and `Enter` routes through a single
+   * dispatched click, so cancellation is uniform across the pointer and
+   * keyboard (`Space` / `Enter`) paths. A drag settle (past the midpoint) is
+   * the one exception: it commits synchronously in `onPointerUp`, so its
+   * trailing click is swallowed rather than re-evaluated — documented as NOT
+   * click-cancellable. Either way `onClick` still fires exactly once per
+   * interaction (the synthesised-click swallow is preserved for drags).
+   * Toggle has no `onPress` — its activation IS the value change.
    */
   readonly onClick?: MouseEventHandler<HTMLButtonElement>
 }
@@ -288,6 +287,11 @@ export const Toggle = ({
   // Guards against a double-flip: a pointer gesture sets this so the trailing
   // synthesised click is swallowed (A8).
   const pointerHandled = useRef(false)
+  // A plain (non-moved) pointer tap grabbed the lens in onPointerDown but
+  // committed nothing in onPointerUp — it is awaiting its trailing click. If
+  // the consumer preventDefault()s that click, the lens must still settle
+  // back onto the current side, or the thumb stays flooded forever.
+  const tapPending = useRef(false)
   // The flip-slide timer id — cleared on a new flip (no overlapping slides) and on
   // unmount (no work after teardown) (A10).
   const flipTimer = useRef(0)
@@ -407,8 +411,18 @@ export const Toggle = ({
         // preventDefault() suppresses THIS click's flip (and, transitively,
         // onChange). A plain pointer tap defers its commit to this click (see
         // onPointerUp) precisely so it is cancellable here, uniformly with the
-        // keyboard (Space) path.
-        if (e.defaultPrevented) return
+        // keyboard (Space / Enter) path.
+        if (e.defaultPrevented) {
+          // A cancelled tap still grabbed the lens in onPointerDown — settle
+          // it back onto the current side so the thumb does not stay flooded.
+          // The state request is a same-value no-op, so no onChange (§7).
+          if (tapPending.current) {
+            tapPending.current = false
+            settle(on)
+          }
+          return
+        }
+        tapPending.current = false
         // A drag settle already committed synchronously in onPointerUp — its
         // trailing click is swallowed here (not retroactively cancellable,
         // documented). A plain tap did NOT commit in onPointerUp, so its
@@ -419,12 +433,21 @@ export const Toggle = ({
       onKeyDown={(e: KeyboardEvent<HTMLButtonElement>) => {
         // A native <button> already activates on Space; Enter is added so the
         // switch matches the WAI-ARIA APG switch pattern (both keys toggle).
+        // preventDefault() suppresses the browser's own Enter→click synthesis,
+        // then a single programmatic click is dispatched so Enter routes
+        // through the same onClick escape hatch as a pointer tap and Space —
+        // consumer onClick fires, and its preventDefault() cancels the flip
+        // uniformly (charter §1 rule 3).
         if (e.key === "Enter") {
           e.preventDefault()
-          flip(!on)
+          e.currentTarget.click()
         }
       }}
       onPointerDown={(e: PointerEvent<HTMLButtonElement>) => {
+        // A second pointer landing mid-gesture (multi-touch) must not re-grab
+        // the lens or reset the drag (F19) — the first pointer keeps
+        // ownership until its gesture resolves.
+        if (drag.current.active) return
         e.currentTarget.setPointerCapture(e.pointerId)
         const startFraction = thumbFraction(e.clientX)
         drag.current = { active: true, moved: false, startFraction, fraction: on ? CENTER_ON : CENTER_OFF }
@@ -453,12 +476,15 @@ export const Toggle = ({
             pointerHandled.current = false
           }, 0)
           settle(d.fraction > CENTER_MID)
+        } else {
+          // A plain tap (no move) does NOT commit here — it defers to the
+          // trailing click event (see onClick) so a consumer's preventDefault()
+          // can cancel it uniformly with the keyboard (Space / Enter) path
+          // (charter §1 rule 3). The browser always dispatches a click after a
+          // genuine pointer tap on a native <button>. Mark the tap pending so
+          // a preventDefault()ed click still settles the grabbed lens.
+          tapPending.current = true
         }
-        // A plain tap (no move) does NOT commit here — it defers to the
-        // trailing click event (see onClick) so a consumer's preventDefault()
-        // can cancel it uniformly with the keyboard (Space) path (charter §1
-        // rule 3). The browser always dispatches a click after a genuine
-        // pointer tap on a native <button>.
       }}
       onPointerCancel={() => {
         // A cancelled gesture (scroll steal, focus loss) settles back to the

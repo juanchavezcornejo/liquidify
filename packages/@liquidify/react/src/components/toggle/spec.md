@@ -153,18 +153,21 @@ so `small` never falls below the touch floor.
 - **`onClick` escape hatch (charter §1 rules 2–3):** a documented native
   passthrough — `onClick?: MouseEventHandler<HTMLButtonElement>` fires before
   the internal flip on every click event dispatched to the root (a pointer
-  tap's trailing click, and the browser's Space-key click synthesis);
+  tap's trailing click, the browser's Space-key click synthesis, and the
+  programmatic click Toggle dispatches on Enter);
   `event.preventDefault()` suppresses that click's flip **and** the resulting
   `onChange`. A plain pointer tap (no drag) defers its commit to this click
-  event rather than committing in the pointer handlers, so cancellation is
-  **uniform** across the pointer and keyboard (Space) paths. A drag settle
-  (past the midpoint) is the one exception: it commits synchronously in
-  `onPointerUp`, so its trailing click is swallowed rather than re-evaluated
-  — documented as NOT click-cancellable. Either way `onClick` still fires
-  exactly once per interaction (the synthesised-click swallow is preserved
-  for drags). `Enter` flips via a dedicated `keydown` handler and does not
-  dispatch a `click` event, so it does not route through `onClick`
-  (documented, not silent).
+  event rather than committing in the pointer handlers, and Enter routes
+  through a single dispatched click (its `keydown` handler suppresses the
+  browser's own Enter→click synthesis, then calls `click()`), so cancellation
+  is **uniform** across the pointer and keyboard (Space / Enter) paths. A
+  drag settle (past the midpoint) is the one exception: it commits
+  synchronously in `onPointerUp`, so its trailing click is swallowed rather
+  than re-evaluated — documented as NOT click-cancellable. Either way
+  `onClick` still fires exactly once per interaction (the synthesised-click
+  swallow is preserved for drags). A cancelled tap (a `preventDefault()`ed
+  trailing click) still settles the grabbed lens back onto the current side,
+  so the thumb never stays flooded.
 - **Motion:** reuse the lab `useLiquidLens` flood/slide/contract +
   drag-threshold behaviour verbatim (lens bound to the thumb; `--lq-lens-x`
   carries the thumb *centre*). ~260ms spring flip (response ≈ 0.30,

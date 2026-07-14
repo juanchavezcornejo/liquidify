@@ -807,3 +807,131 @@ describeControlledStateContract<boolean>({
     },
   ],
 })
+
+// ---------------------------------------------------------------------------
+// 16. Cancelled-tap lens settle: a pointer tap grabs the lens in
+//     onPointerDown; when the consumer preventDefault()s the trailing click,
+//     the lens must settle back onto the current side — the thumb must never
+//     stay flooded (verifier finding, LQ-747).
+// ---------------------------------------------------------------------------
+describe("Toggle — cancelled-tap lens settle", () => {
+  it("a preventDefault()ed trailing click settles the lens — the thumb does not stay flooded", () => {
+    // Reduced motion → idle lens mode: grab/release snap synchronously, so
+    // the flood state is readable straight off --lq-lens-progress without
+    // flushing rAF (the A2 controlled-reposition test's pattern).
+    vi.stubGlobal("matchMedia", (q: string) => ({
+      matches: q.includes("reduced-motion"),
+      media: q,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      addListener: () => {},
+      removeListener: () => {},
+      dispatchEvent: () => false,
+      onchange: null,
+    }))
+    try {
+      const onChange = vi.fn()
+      const onClick = vi.fn((e: { preventDefault: () => void }) => e.preventDefault())
+      const { container } = render(labelled({ onClick, onChange }))
+      const sw = screen.getByRole("switch", NAME)
+      firePointer(sw, "pointerDown", { clientX: 4 })
+      const lensEl = container.querySelector('[style*="--lq-lens-progress"]') as HTMLElement | null
+      if (lensEl === null) throw new Error("expected a grabbed lens element carrying --lq-lens-progress")
+      // The press flooded the thumb into the lens…
+      expect(Number.parseFloat(lensEl.style.getPropertyValue("--lq-lens-progress"))).toBe(1)
+      firePointer(sw, "pointerUp")
+      fireEvent.click(sw, { detail: 0 })
+      // …and the cancelled tap settles it back — not stuck at 1 forever.
+      expect(Number.parseFloat(lensEl.style.getPropertyValue("--lq-lens-progress"))).toBe(0)
+      expect(onChange).not.toHaveBeenCalled()
+      expect(sw).toHaveAttribute("aria-checked", "false")
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 17. Enter routes through the onClick escape hatch (charter §1 rule 3):
+//     the keydown handler suppresses the browser's own Enter→click synthesis
+//     and dispatches a single programmatic click, so consumer onClick fires
+//     and preventDefault() cancels uniformly with pointer taps and Space.
+// ---------------------------------------------------------------------------
+describe("Toggle — Enter routes through the onClick escape hatch", () => {
+  it("Enter fires consumer onClick exactly once and flips", () => {
+    const onClick = vi.fn()
+    const onChange = vi.fn()
+    render(labelled({ onClick, onChange }))
+    const sw = screen.getByRole("switch", NAME)
+    fireEvent.keyDown(sw, { key: "Enter" })
+    expect(onClick).toHaveBeenCalledTimes(1)
+    expect(onChange).toHaveBeenCalledWith(true)
+    expect(sw).toHaveAttribute("aria-checked", "true")
+  })
+
+  it("preventDefault() suppresses the Enter flip and onChange — cancellation is uniform, not Space-only", () => {
+    const onChange = vi.fn()
+    const onClick = vi.fn((e: { preventDefault: () => void }) => e.preventDefault())
+    render(labelled({ onClick, onChange }))
+    const sw = screen.getByRole("switch", NAME)
+    fireEvent.keyDown(sw, { key: "Enter" })
+    expect(onClick).toHaveBeenCalledTimes(1)
+    expect(onChange).not.toHaveBeenCalled()
+    expect(sw).toHaveAttribute("aria-checked", "false")
+  })
+
+  it("a full keyboard Enter (user-event, native synthesis suppressed) flips exactly once", async () => {
+    const user = userEvent.setup()
+    const onClick = vi.fn()
+    const onChange = vi.fn()
+    render(labelled({ onClick, onChange }))
+    screen.getByRole("switch", NAME).focus()
+    await user.keyboard("{Enter}")
+    expect(onClick).toHaveBeenCalledTimes(1)
+    expect(onChange).toHaveBeenCalledTimes(1)
+    expect(onChange).toHaveBeenCalledWith(true)
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 18. Approved-design coverage gaps (B5 order, B9 disabled onClick, F19
+//     double-grab guard) — the tests the design mandated but the first
+//     implementation pass shipped without.
+// ---------------------------------------------------------------------------
+describe("Toggle — escape-hatch coverage gaps", () => {
+  it("consumer onClick fires strictly BEFORE onChange (B5 call order)", () => {
+    const onClick = vi.fn()
+    const onChange = vi.fn()
+    render(labelled({ onClick, onChange }))
+    fireEvent.click(screen.getByRole("switch", NAME), { detail: 0 })
+    const clickOrder = onClick.mock.invocationCallOrder[0]
+    const changeOrder = onChange.mock.invocationCallOrder[0]
+    if (clickOrder === undefined || changeOrder === undefined) throw new Error("both handlers must have fired")
+    expect(clickOrder).toBeLessThan(changeOrder)
+  })
+
+  it("disabled: consumer onClick is never invoked (B9)", () => {
+    const onClick = vi.fn()
+    const onChange = vi.fn()
+    render(labelled({ disabled: true, onClick, onChange }))
+    fireEvent.click(screen.getByRole("switch", NAME))
+    expect(onClick).not.toHaveBeenCalled()
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it("a second pointerdown mid-drag neither re-grabs nor resets the gesture (F19)", () => {
+    const capture = vi.spyOn(HTMLElement.prototype, "setPointerCapture")
+    const onChange = vi.fn()
+    render(labelled({ onChange }))
+    const sw = screen.getByRole("switch", NAME)
+    firePointer(sw, "pointerDown", { clientX: 0 })
+    firePointer(sw, "pointerMove", { clientX: 90 }) // past the deadzone and the midpoint
+    firePointer(sw, "pointerDown", { clientX: 90, pointerId: 2 }) // second finger — ignored
+    firePointer(sw, "pointerUp")
+    // The second down never took ownership: no re-capture/re-grab, and the
+    // original drag still settles ON instead of being reset to a fresh tap.
+    expect(capture).toHaveBeenCalledTimes(1)
+    expect(onChange).toHaveBeenCalledWith(true)
+    expect(sw).toHaveAttribute("aria-checked", "true")
+  })
+})
