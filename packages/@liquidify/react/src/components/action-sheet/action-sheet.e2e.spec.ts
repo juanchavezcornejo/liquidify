@@ -49,6 +49,18 @@ test.describe("ActionSheet", () => {
     await expect(page.getByRole("menu")).toHaveCount(0)
   })
 
+  test("dismissed: focus leaving the menu (Tab-out) closes it and restores focus to the trigger", async ({ page }) => {
+    await page.goto(STORY)
+    const showActions = page.getByRole("button", { name: "Show actions" })
+    await showActions.click()
+    await expect(page.getByRole("menu")).toBeVisible()
+    // Focus enters the first menuitem on open; move focus out of the menu.
+    await page.getByRole("menuitem", { name: "Take Photo" }).focus()
+    await page.getByRole("button", { name: "With visible title & message" }).focus()
+    await expect(page.getByRole("menu")).toHaveCount(0)
+    await expect(showActions).toBeFocused()
+  })
+
   test("axe: no blocking accessibility violations (HIG-warn policy)", async ({ page }) => {
     await page.goto(STORY)
     await page.getByRole("button", { name: "Show actions" }).click()
@@ -73,6 +85,7 @@ test.describe("ActionSheet", () => {
       await expect(page.getByRole("menu")).toBeVisible()
       await expect(page).toHaveScreenshot(`action-sheet-default-${vp.name}.png`, {
         maxDiffPixelRatio: 0.005,
+        maxDiffPixels: 100,
       })
     })
   }
@@ -86,7 +99,7 @@ test.describe("ActionSheet", () => {
     await page.getByRole("button", { name: "Show actions" }).click()
     await expect(page.getByRole("menu")).toBeVisible()
     await page.keyboard.press("ArrowDown") // keyboard nav → :focus-visible ring shows
-    await expect(page).toHaveScreenshot("action-sheet-focused-md.png", { maxDiffPixelRatio: 0.005 })
+    await expect(page).toHaveScreenshot("action-sheet-focused-md.png", { maxDiffPixelRatio: 0.005, maxDiffPixels: 100 })
   })
 
   test("screenshot baseline (action-disabled)", { tag: "@visual" }, async ({ page }) => {
@@ -95,6 +108,9 @@ test.describe("ActionSheet", () => {
     await page.goto(STORY)
     await page.getByRole("button", { name: "Roles" }).click()
     await expect(page.getByRole("menu")).toBeVisible()
-    await expect(page).toHaveScreenshot("action-sheet-disabled-md.png", { maxDiffPixelRatio: 0.005 })
+    await expect(page).toHaveScreenshot("action-sheet-disabled-md.png", {
+      maxDiffPixelRatio: 0.005,
+      maxDiffPixels: 100,
+    })
   })
 })

@@ -282,6 +282,15 @@ export interface PopupContentProps {
   readonly role?: AriaRole
   /** Render a caret nub on the anchor edge pointing at the trigger. */
   readonly caret?: boolean
+  /**
+   * Dismiss on focus-loss (APG menu keyboard pattern): when focus leaves the
+   * panel to a node outside it — Tab-out or a programmatic blur — close the
+   * panel and restore focus to the trigger. The keyboard dismissal path beside
+   * `Escape` and outside-pointerdown. Opt-in (default `false`): a menu surface
+   * (ActionSheet) enables it; a hover/click popover that legitimately keeps
+   * focus elsewhere leaves it off.
+   */
+  readonly closeOnFocusOut?: boolean
   /** Glass material of the panel (`frosted · regular · clear`). */
   readonly material?: GlassMaterial
   /** Per-surface glass perf budget. */
@@ -307,13 +316,14 @@ const PopupContent = ({
   ref: forwardedRef,
   role,
   caret = false,
+  closeOnFocusOut = false,
   material,
   perf,
   className,
   "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledby,
 }: PopupContentProps): ReactElement | null => {
-  const { isOpen, contentId, triggerRef, panelRef, placement, align, themeScheme } = usePopupContext("Content")
+  const { isOpen, close, contentId, triggerRef, panelRef, placement, align, themeScheme } = usePopupContext("Content")
   const mergedPanelRef = useMergedRefs(panelRef as Ref<HTMLDivElement>, forwardedRef)
   // The caret nub — handed to the geometry layer (arrow middleware) so the
   // stamped caret centre keeps pointing at the trigger after alignment/shift.
@@ -409,6 +419,31 @@ const PopupContent = ({
     if (themeScheme !== undefined) el.style.setProperty("color-scheme", themeScheme)
     else el.style.removeProperty("color-scheme")
   }, [panelRef, themeScheme, isOpen])
+
+  // Optional focus-loss dismissal (APG menu pattern): while open, a focusout
+  // whose next focus target lies outside the panel (and is not the trigger)
+  // closes the panel and restores focus to the trigger — the keyboard
+  // dismissal path beside Escape and outside-pointerdown. The listener rides on
+  // the panel (focusout bubbles), so it tears down on close (isOpen → false) and
+  // on unmount; a focus move between rows keeps its relatedTarget inside the
+  // panel and is ignored.
+  useEffect(() => {
+    if (!isOpen || !closeOnFocusOut) return
+    const panelEl = panelRef.current
+    if (panelEl === null) return
+    const onFocusOut = (e: FocusEvent): void => {
+      const next = e.relatedTarget as Node | null
+      // Focus moved nowhere (window blur, pointer on a scrim): outside-
+      // pointerdown owns the tap case, so an incidental blur must not close.
+      if (next === null) return
+      // Still inside the menu, or landing back on the trigger — not a dismissal.
+      if (panelEl.contains(next) || triggerRef.current?.contains(next) === true) return
+      close()
+      triggerRef.current?.focus()
+    }
+    panelEl.addEventListener("focusout", onFocusOut)
+    return () => panelEl.removeEventListener("focusout", onFocusOut)
+  }, [isOpen, closeOnFocusOut, panelRef, triggerRef, close])
 
   if (!isOpen && !exiting) return null
 
