@@ -27,10 +27,12 @@
 import { Backdrop, Material } from "@liquidify/glass"
 import { cleanup, createEvent, fireEvent, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { createRef, type MouseEvent as ReactMouseEvent } from "react"
+import { createRef, StrictMode } from "react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { runAxeUnit } from "../../test-utils/axe-unit"
-import { Button, type ButtonProps } from "./button"
+import { renderSsrAndHydrate } from "../../test-utils/ssr-harness"
+import { assertNoLeaks, renderStrictModeTeardown } from "../../test-utils/strictmode-teardown"
+import { Button, type ButtonVariant } from "./button"
 
 // ---------------------------------------------------------------------------
 // Per-test setup: pin the platform (some rendering is platform-scoped) and
@@ -471,18 +473,477 @@ describe("Button — data-disabled styling hook (P0.B4)", () => {
 })
 
 // ---------------------------------------------------------------------------
-// Polymorphic owner event typing (P0.B4) — with asChild the rendered element
-// is not necessarily a <button>, so the owner onClick must not be hard-typed
-// to MouseEvent<HTMLButtonElement>. (Type-level assertion — enforced by
-// `pnpm typecheck`, a no-op at runtime.)
+// Ref / event typing (charter §4, docs/api-conventions.md) — ButtonProps is a
+// discriminated union on `asChild`: the native arm targets `Ref<HTMLButtonElement>`
+// / `MouseEvent<HTMLButtonElement>`, the asChild arm follows the merged child's
+// element instead. Superseded the old single-widened-type assertion this block
+// replaces (P0.B4 pre-Phase-3 contract: onClick was MouseEvent<HTMLElement> in
+// every mode) — that assertion is now FALSE for the native arm and is deleted
+// rather than edited to fit, per the migration table.
 // ---------------------------------------------------------------------------
-describe("Button — polymorphic onClick typing (P0.B4)", () => {
-  it("owner onClick accepts a MouseEvent<HTMLElement> (not hard-typed to HTMLButtonElement)", () => {
-    type OwnerEvent = Parameters<NonNullable<ButtonProps["onClick"]>>[0]
-    // If OwnerEvent is MouseEvent<HTMLButtonElement>, MouseEvent<HTMLElement>
-    // does not extend it and this assignment is a compile error.
-    const accepts: ReactMouseEvent<HTMLElement> extends OwnerEvent ? true : false = true
-    expect(accepts).toBe(true)
+describe("Button — ref/event typing (charter §4)", () => {
+  it("native mode: ref.current is truthfully an HTMLButtonElement", () => {
+    const ref = createRef<HTMLButtonElement>()
+    render(<Button ref={ref}>Go</Button>)
+    expect(ref.current).toBeInstanceOf(HTMLButtonElement)
+  })
+
+  it("asChild mode: ref.current is truthfully the merged child's own element", () => {
+    const ref = createRef<HTMLAnchorElement>()
+    render(
+      <Button asChild ref={ref}>
+        <a href="/x">Go</a>
+      </Button>,
+    )
+    expect(ref.current).toBeInstanceOf(HTMLAnchorElement)
+  })
+
+  it("native mode: ref REJECTS a ref typed to an unrelated element (compile-time)", () => {
+    const divRef = createRef<HTMLDivElement>()
+    // @ts-expect-error — native-mode ref targets HTMLButtonElement, not HTMLDivElement
+    render(<Button ref={divRef}>Go</Button>)
+  })
+
+  it("native mode: onClick parameter is typed MouseEvent<HTMLButtonElement> (compile-time)", () => {
+    render(
+      <Button
+        onClick={(event) => {
+          // `.type` exists on HTMLButtonElement but not the wider HTMLElement —
+          // this line only typechecks once `event.currentTarget` narrows.
+          const buttonType: string = event.currentTarget.type
+          void buttonType
+        }}
+      >
+        Go
+      </Button>,
+    )
+  })
+
+  it("asChild mode: onClick parameter stays MouseEvent<HTMLElement> (compile-time)", () => {
+    render(
+      <Button
+        asChild
+        onClick={(event) => {
+          // @ts-expect-error — the asChild arm's onClick stays MouseEvent<HTMLElement>;
+          // `.type` is an HTMLButtonElement-only member, not available here.
+          const buttonType: string = event.currentTarget.type
+          void buttonType
+        }}
+      >
+        <a href="/x">Go</a>
+      </Button>,
+    )
+  })
+})
+
+// ---------------------------------------------------------------------------
+// onPress activation (docs/api-conventions.md §1) — the primary, payload-free
+// activation convention. onClick is the documented native escape hatch: it
+// fires FIRST, and calling `event.preventDefault()` there suppresses onPress
+// (and, in asChild mode, the child's own handler via Slot cancellation, P0.B4).
+// ---------------------------------------------------------------------------
+describe("Button — onPress activation (charter §1)", () => {
+  it("click fires onPress exactly once", () => {
+    const onPress = vi.fn()
+    render(<Button onPress={onPress}>Save</Button>)
+    fireEvent.click(screen.getByRole("button", { name: "Save" }))
+    expect(onPress).toHaveBeenCalledTimes(1)
+  })
+
+  it("onPress is called with zero arguments (payload-free, semantic)", () => {
+    const onPress = vi.fn()
+    render(<Button onPress={onPress}>Save</Button>)
+    fireEvent.click(screen.getByRole("button", { name: "Save" }))
+    expect(onPress).toHaveBeenCalledWith()
+  })
+
+  it("Space activation fires onPress exactly once", async () => {
+    const user = userEvent.setup()
+    const onPress = vi.fn()
+    render(<Button onPress={onPress}>Go</Button>)
+    screen.getByRole("button", { name: "Go" }).focus()
+    await user.keyboard(" ")
+    expect(onPress).toHaveBeenCalledTimes(1)
+  })
+
+  it("Enter activation fires onPress exactly once", async () => {
+    const user = userEvent.setup()
+    const onPress = vi.fn()
+    render(<Button onPress={onPress}>Go</Button>)
+    screen.getByRole("button", { name: "Go" }).focus()
+    await user.keyboard("{Enter}")
+    expect(onPress).toHaveBeenCalledTimes(1)
+  })
+
+  it("onClick and onPress both fire on one click, onClick first, each exactly once", () => {
+    const order: string[] = []
+    const onClick = vi.fn(() => order.push("onClick"))
+    const onPress = vi.fn(() => order.push("onPress"))
+    render(
+      <Button onClick={onClick} onPress={onPress}>
+        Go
+      </Button>,
+    )
+    fireEvent.click(screen.getByRole("button", { name: "Go" }))
+    expect(order).toEqual(["onClick", "onPress"])
+    expect(onClick).toHaveBeenCalledTimes(1)
+    expect(onPress).toHaveBeenCalledTimes(1)
+  })
+
+  it("event.preventDefault() inside onClick suppresses onPress (native mode)", () => {
+    const onPress = vi.fn()
+    render(
+      <Button onPress={onPress} onClick={(event) => event.preventDefault()}>
+        Go
+      </Button>,
+    )
+    fireEvent.click(screen.getByRole("button", { name: "Go" }))
+    expect(onPress).not.toHaveBeenCalled()
+  })
+
+  it("event.preventDefault() inside onClick suppresses the glass data-pop stamp (variant=glass)", () => {
+    // The cancellation contract covers the WHOLE activation (charter §1
+    // rule 3): a consumer cancelling in the onClick escape hatch must get
+    // neither onPress NOR the internal glass click "pop" — the data-pop
+    // stamp may only land after onClick has run un-cancelled.
+    const onPress = vi.fn()
+    render(
+      <Button variant="glass" onPress={onPress} onClick={(event) => event.preventDefault()}>
+        Go
+      </Button>,
+    )
+    const btn = screen.getByRole("button", { name: "Go" })
+    fireEvent.click(btn)
+    expect(btn).not.toHaveAttribute("data-pop")
+    expect(onPress).not.toHaveBeenCalled()
+  })
+
+  it("asChild: preventDefault in owner onClick suppresses onPress AND the child's own handler", () => {
+    const onPress = vi.fn()
+    const childClick = vi.fn()
+    render(
+      <Button asChild onPress={onPress} onClick={(event) => event.preventDefault()}>
+        <a href="/x" onClick={childClick}>
+          Go
+        </a>
+      </Button>,
+    )
+    fireEvent.click(screen.getByRole("link", { name: "Go" }))
+    expect(onPress).not.toHaveBeenCalled()
+    expect(childClick).not.toHaveBeenCalled()
+  })
+
+  it("disabled: click fires neither onPress nor onClick — emits nothing", () => {
+    const onClick = vi.fn()
+    const onPress = vi.fn()
+    render(
+      <Button disabled onClick={onClick} onPress={onPress}>
+        Go
+      </Button>,
+    )
+    fireEvent.click(screen.getByRole("button", { name: "Go" }))
+    expect(onClick).not.toHaveBeenCalled()
+    expect(onPress).not.toHaveBeenCalled()
+  })
+
+  it("loading: click fires neither onPress nor onClick; element stays focusable", () => {
+    const onClick = vi.fn()
+    const onPress = vi.fn()
+    render(
+      <Button loading onClick={onClick} onPress={onPress}>
+        Go
+      </Button>,
+    )
+    // `loading` renders a nested status spinner, which folds into the accname
+    // computation — match by role alone (as the pre-existing loading tests do)
+    // rather than `{ name: "Go" }`.
+    const btn = screen.getByRole("button")
+    fireEvent.click(btn)
+    expect(onClick).not.toHaveBeenCalled()
+    expect(onPress).not.toHaveBeenCalled()
+    btn.focus()
+    expect(btn).toHaveFocus()
+  })
+
+  it("asChild + disabled: onPress, owner onClick, and child onClick are all silent; navigation defaultPrevented", () => {
+    const onClick = vi.fn()
+    const onPress = vi.fn()
+    const childClick = vi.fn()
+    render(
+      <Button asChild disabled onClick={onClick} onPress={onPress}>
+        <a href="/x" onClick={childClick}>
+          Go
+        </a>
+      </Button>,
+    )
+    const link = screen.getByText("Go").closest("a") as HTMLAnchorElement
+    const clickEvent = createEvent.click(link)
+    fireEvent(link, clickEvent)
+    expect(onClick).not.toHaveBeenCalled()
+    expect(onPress).not.toHaveBeenCalled()
+    expect(childClick).not.toHaveBeenCalled()
+    expect(clickEvent.defaultPrevented).toBe(true)
+  })
+
+  it("rapid double-click fires onPress exactly twice (no dedupe-swallow)", () => {
+    const onPress = vi.fn()
+    render(<Button onPress={onPress}>Go</Button>)
+    const btn = screen.getByRole("button", { name: "Go" })
+    fireEvent.click(btn)
+    fireEvent.click(btn)
+    expect(onPress).toHaveBeenCalledTimes(2)
+  })
+})
+
+// ---------------------------------------------------------------------------
+// Stories drift (inventory specDrift, audit §11) — the Storybook variant
+// control must offer every ButtonVariant value, not a stale hardcoded subset.
+// ---------------------------------------------------------------------------
+describe("Button — stories drift (variant coverage)", () => {
+  it("argTypes.variant.options covers the full ButtonVariant union", async () => {
+    const meta = (await import("./button.stories")).default
+    const options = (meta.argTypes?.variant as { options?: readonly ButtonVariant[] } | undefined)?.options
+    const expected: readonly ButtonVariant[] = [
+      "automatic",
+      "plain",
+      "bordered",
+      "borderedProminent",
+      "borderless",
+      "glass",
+      "glassProminent",
+      "translucent",
+    ]
+    expect(options).toEqual(expected)
+  })
+})
+
+// ---------------------------------------------------------------------------
+// Disabled shapes (docs/api-conventions.md §3) — Shape N (native, default) vs
+// Shape A (asChild). Universal invariants (data-disabled, hard suppression,
+// "disabling emits nothing") are covered above; this block pins the two
+// shapes' distinguishing mechanics.
+// ---------------------------------------------------------------------------
+describe("Button — disabled shapes (charter §3)", () => {
+  it("Shape N (native, default): removed from the tab order, no aria-disabled", () => {
+    render(<Button disabled>Go</Button>)
+    const btn = screen.getByRole("button", { name: "Go" })
+    expect(btn).toBeDisabled()
+    expect(btn).not.toHaveAttribute("aria-disabled")
+    expect(btn).toHaveAttribute("data-disabled")
+  })
+
+  it("Shape A (asChild): STAYS focusable (Tab reaches it), aria-disabled + data-disabled", () => {
+    render(
+      <Button asChild disabled>
+        <a href="/x">Go</a>
+      </Button>,
+    )
+    const link = screen.getByText("Go").closest("a") as HTMLAnchorElement
+    link.focus()
+    expect(link).toHaveFocus()
+    expect(link).toHaveAttribute("aria-disabled", "true")
+    expect(link).toHaveAttribute("data-disabled")
+  })
+
+  it("glass/glassProminent + disabled: click does not stamp data-pop", () => {
+    render(
+      <Button variant="glass" disabled>
+        Go
+      </Button>,
+    )
+    const btn = screen.getByRole("button", { name: "Go" })
+    fireEvent.click(btn)
+    expect(btn).not.toHaveAttribute("data-pop")
+  })
+
+  it("glass/glassProminent + loading: click does not stamp data-pop", () => {
+    render(
+      <Button variant="glassProminent" loading>
+        Go
+      </Button>,
+    )
+    // `loading` renders a nested status spinner, which folds into the accname
+    // computation — match by role alone rather than `{ name: "Go" }`.
+    const btn = screen.getByRole("button")
+    fireEvent.click(btn)
+    expect(btn).not.toHaveAttribute("data-pop")
+  })
+})
+
+// ---------------------------------------------------------------------------
+// Form containment + programmatic activation (testPlan item 14) — Button pins
+// `type="button"`, so it must never submit an enclosing <form>; and a real
+// DOM click dispatched through the forwarded ref runs the same activation
+// pipeline as a pointer click (onPress exactly once).
+// ---------------------------------------------------------------------------
+describe("Button — form containment + programmatic activation", () => {
+  it("never submits an enclosing <form> (type='button' pinned)", () => {
+    const onSubmit = vi.fn()
+    render(
+      <form onSubmit={onSubmit}>
+        <Button>Go</Button>
+      </form>,
+    )
+    fireEvent.click(screen.getByRole("button", { name: "Go" }))
+    expect(onSubmit).not.toHaveBeenCalled()
+  })
+
+  it("programmatic .click() via the forwarded ref fires onPress exactly once", () => {
+    const ref = createRef<HTMLButtonElement>()
+    const onPress = vi.fn()
+    render(
+      <Button ref={ref} onPress={onPress}>
+        Go
+      </Button>,
+    )
+    expect(ref.current).toBeInstanceOf(HTMLButtonElement)
+    ref.current?.click()
+    expect(onPress).toHaveBeenCalledTimes(1)
+  })
+})
+
+// ---------------------------------------------------------------------------
+// Invalid asChild child structure (testPlan item 16 / P0.B4) — asChild demands
+// exactly one valid React element child. Anything else (text node, multiple
+// children) throws the Slot single-element error in EVERY build — production
+// included; there is no silent-null prod fallback (see shared/slot.tsx).
+// ---------------------------------------------------------------------------
+describe("Button — invalid asChild child structure (P0.B4)", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs()
+  })
+
+  it("throws the dev-mode error on a text-node child (NODE_ENV=development)", () => {
+    vi.stubEnv("NODE_ENV", "development")
+    expect(() => render(<Button asChild>plain text</Button>)).toThrow(/single React element child/)
+  })
+
+  it("throws the dev-mode error on multiple element children (NODE_ENV=development)", () => {
+    vi.stubEnv("NODE_ENV", "development")
+    expect(() =>
+      render(
+        <Button asChild>
+          <a href="/x">A</a>
+          <a href="/y">B</a>
+        </Button>,
+      ),
+    ).toThrow(/single React element child/)
+  })
+
+  it("still throws on a text-node child in a production build (documented prod behavior)", () => {
+    vi.stubEnv("NODE_ENV", "production")
+    expect(() => render(<Button asChild>plain text</Button>)).toThrow(/single React element child/)
+  })
+
+  it("still throws on multiple element children in a production build", () => {
+    vi.stubEnv("NODE_ENV", "production")
+    expect(() =>
+      render(
+        <Button asChild>
+          <a href="/x">A</a>
+          <a href="/y">B</a>
+        </Button>,
+      ),
+    ).toThrow(/single React element child/)
+  })
+})
+
+// ---------------------------------------------------------------------------
+// Controlled matrix (docs/api-conventions.md §9 / audit matrix): N/A. Button
+// is a stateless command control — no value/checked/open triad, no items — so
+// there is nothing for the controlled/collection matrix to cover. Recorded
+// explicitly here (rather than silently skipped) so the matrix audit trail is
+// complete for this component.
+// ---------------------------------------------------------------------------
+
+// ---------------------------------------------------------------------------
+// Effect / teardown (audit §8 effect contract, §9) — Button registers no
+// global listeners, timers, or observers of its own, so both harnesses assert
+// zero leaks; the SSR harness asserts no server/client hydration mismatch.
+// ---------------------------------------------------------------------------
+describe("Button — StrictMode teardown", () => {
+  it("leaves no leaked listeners/timers/observers/captures after unmount", () => {
+    assertNoLeaks(renderStrictModeTeardown(<Button onPress={() => {}}>Save</Button>))
+  })
+})
+
+describe("Button — StrictMode double-mount activation", () => {
+  it("a single click fires onPress exactly once with no duplicate data-pop churn", () => {
+    // React 19 StrictMode double-mounts effects in dev; activation must stay
+    // at-most-once per click regardless — one onPress, and exactly one
+    // remove → reflow → re-add data-pop cycle (a doubled handler would stamp
+    // the pop attribute twice and restart the swell mid-flight).
+    const onPress = vi.fn()
+    render(
+      <StrictMode>
+        <Button variant="glass" onPress={onPress}>
+          Save
+        </Button>
+      </StrictMode>,
+    )
+    const btn = screen.getByRole("button", { name: "Save" })
+    const setSpy = vi.spyOn(btn, "setAttribute")
+    const removeSpy = vi.spyOn(btn, "removeAttribute")
+    fireEvent.click(btn)
+    expect(onPress).toHaveBeenCalledTimes(1)
+    expect(setSpy.mock.calls.filter(([name]) => name === "data-pop")).toHaveLength(1)
+    expect(removeSpy.mock.calls.filter(([name]) => name === "data-pop")).toHaveLength(1)
+    expect(btn).toHaveAttribute("data-pop")
+  })
+})
+
+describe("Button — SSR", () => {
+  it("renders via renderToString and hydrates with no server/client mismatch", () => {
+    const result = renderSsrAndHydrate(<Button onPress={() => {}}>Save</Button>)
+    try {
+      expect(result.html).toContain("<button")
+      expect(result.mismatches).toEqual([])
+    } finally {
+      result.unmount()
+    }
+  })
+
+  it("asChild arm: renderToString emits the merged <a> root with data-variant markup", () => {
+    const result = renderSsrAndHydrate(
+      <Button asChild variant="glass">
+        <a href="/next">Go</a>
+      </Button>,
+    )
+    try {
+      expect(result.html).toContain("<a")
+      expect(result.html).not.toContain("<button")
+      expect(result.html).toContain('data-variant="glass"')
+      expect(result.mismatches).toEqual([])
+    } finally {
+      result.unmount()
+    }
+  })
+
+  it("loading arm: renderToString emits aria-busy + data-variant markup", () => {
+    const result = renderSsrAndHydrate(
+      <Button loading variant="bordered">
+        Save
+      </Button>,
+    )
+    try {
+      expect(result.html).toContain('aria-busy="true"')
+      expect(result.html).toContain('data-variant="bordered"')
+      expect(result.mismatches).toEqual([])
+    } finally {
+      result.unmount()
+    }
+  })
+
+  it("disabled arm: renderToString emits native disabled + data-disabled markup", () => {
+    const result = renderSsrAndHydrate(<Button disabled>Save</Button>)
+    try {
+      expect(result.html).toContain('disabled=""')
+      expect(result.html).toContain('data-disabled="true"')
+      expect(result.html).toContain('data-variant="automatic"')
+      expect(result.mismatches).toEqual([])
+    } finally {
+      result.unmount()
+    }
   })
 })
 
