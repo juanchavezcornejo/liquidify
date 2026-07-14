@@ -39,6 +39,12 @@ base) — these are the locked **StorySections**, each rendered light + dark:
 | Sizes             | `small` and `regular`, each on + off, to verify geometry.  |
 | Tint palette      | on-track across the system-colour `tint` set.              |
 | Labelled row      | a switch in a settings-style labelled row (alignment + hit target). |
+| Button style      | `.toggleStyle(.button)` — checked/unchecked/disabled across the default and one alternate tint. |
+
+`children` (`variant="button"` only) carries the **label** role: the visible
+button-variant capsule text (icon, string, or icon+text), routed through the
+`TextLabel` guard. Ignored — documented, not silent — under the default
+`"switch"` variant, which renders no text of its own.
 
 ## Variants
 
@@ -64,6 +70,22 @@ guard unwrapped (ADR-0028). A per-instance `labelProps` (`Pick<TextProps, …>`,
 token-backed axes only) forwards to that `Text`, spread last so an explicit
 value wins; it applies only to string/number children.
 
+### SwiftUI → React prop map
+
+| SwiftUI `Toggle` | React `<Toggle>` | Notes |
+|------------------|-------------------|-------|
+| `isOn: Binding<Bool>` | `checked` (controlled) / `defaultChecked` (uncontrolled seed) + `onChange(next: boolean)` | The controlled-value triad (ADR-0015); a `Binding` splits into the controlled `checked` + `onChange`, or the uncontrolled `defaultChecked`. `onChange` fires at most once per effective flip, in both modes — cancelled gestures, same-side settles, repeated same-value requests, and disabled interaction emit nothing (see `## Interaction`). |
+| `.toggleStyle(.switch)` / `.toggleStyle(.button)` | `variant: "switch" \| "button"` | The style-protocol name is the value (charter §6); `"switch"` is the default sliding-thumb pill, `"button"` the pill capsule. |
+| `.tint(_:)` | `tint` | Restricted `LiquidColor` palette; default `"green"` (HIG switch-on divergence from the base `tint="accent"` default — documented in `## Tokens`). |
+| `.controlSize(_:)` | `size: ToggleSize` (`Extract<Size, "small" \| "regular">`) | `mini`/`large`/`xlarge` excluded — Apple ships no large switch. `data-size` is stamped unconditionally on the root (Button pattern); default `"regular"`. |
+| `.disabled(_:)` | `disabled` | Shape N: native `disabled` + `data-disabled`; no `aria-disabled` (full-suppression semantics, charter §3). |
+| `Toggle(_:isOn:) { label }` closure | `children` | Visible label for `variant="button"` only (icon, text, or icon+text); ignored — documented, not silent — under `"switch"` (charter §8 `children` role: label). |
+| label-view modifiers (`.bold()`, …) | `labelProps` (`Pick<TextProps, …>`) | Per-instance typography override forwarded to the internal `Text` (ADR-0028); token-backed axes only, applies only to string/number `children`. |
+| `.accessibilityLabel(_:)` / `.labelsHidden()` (nameless switch) | `aria-label` / `aria-labelledby` | Required accessible-name source under `variant="switch"` — the control renders no text of its own. |
+| — (web-only) | `className` | Overridable glass-surface class (`LiquidBaseProps`, inherited). |
+| — (web-only) | `ref: Ref<HTMLButtonElement>` | Forwarded to the native `<button role="switch">` track — the charter-truthful ref target (charter §4). |
+| — (web-only) | `onClick?: MouseEventHandler<HTMLButtonElement>` | Documented native escape hatch (charter §1): fires before the internal flip on every click event (pointer tap, Space); `event.preventDefault()` suppresses the flip and `onChange`. Toggle has no `onPress` — its activation IS the value change (charter §1 rule 4). |
+
 ## States
 
 | State        | Behaviour                                                      |
@@ -81,9 +103,13 @@ and from runtime (`:focus-visible`, the in-flight lens). The position cue
 
 ## Sizes
 
+Toggle extends `SizedControlProps` with `size` narrowed to
 `export type ToggleSize = Extract<Size, "small" | "regular">`, default
-`regular`. Geometry resolves via `data-size` attribute selectors in CSS off
-the shared `--lq-space-*` / `--lq-radius-*` scale — never inline px.
+`regular`. The root stamps `data-size` **unconditionally** (the Button
+pattern, not the `data-variant`-style omit-on-default) so both values are
+always addressable in CSS/tests. Geometry resolves via `data-size` attribute
+selectors in CSS off the shared `--lq-space-*` / `--lq-radius-*` scale —
+never inline px.
 
 | Size      | Track            | Thumb (rest)     | Notes                       |
 |-----------|------------------|------------------|-----------------------------|
@@ -100,20 +126,48 @@ so `small` never falls below the touch floor.
 - **controlled: yes.** Controlled triad (ADR-0015): `checked` (controlled),
   `defaultChecked` (uncontrolled seed, default `false`),
   `onChange(next: boolean)`. Passing `checked` switches to controlled;
-  otherwise `defaultChecked` seeds internal state. `onChange` always fires
-  with the next boolean.
+  otherwise `defaultChecked` seeds internal state. `onChange` fires at most
+  once per effective flip, in both modes; cancelled gestures, same-side
+  drag releases, repeated same-value requests, and disabled interaction
+  emit nothing (the shared no-op policy, `useControllableState`). Switching
+  between controlled and uncontrolled mode across renders is unsupported
+  and warns in dev (naming `Toggle.checked`).
 - **Pointer tap** (anywhere on the track) → `flip(!checked)`: thumb floods
   to a ~42px circular glass lens in place (`grab`), then after ~130ms
   slides to the far side (`moveTo`) and contracts back opaque (`release`).
   The accent fill floods/drains coupled to the thumb position.
 - **Drag** → `onPointerDown` captures the pointer + `grab()`; past a ~4px
   deadzone `onPointerMove` calls `moveTo(center, { follow: true })` so the
-  lens tracks the finger; `onPointerUp` settles past `CENTER_MID`
-  (threshold crossing) or treats a non-move as a tap flip.
+  lens tracks the finger; `onPointerUp` settles past `CENTER_MID` (threshold
+  crossing) synchronously, or — for a non-move (a plain tap) — commits
+  nothing itself and defers to the trailing click event (see the `onClick`
+  escape hatch below).
 - **Keyboard:** `Space` / `Enter` flip via the same sequence; `Tab`
   focuses; arrows do nothing.
 - **Touch:** 44pt minimum hit target; tap flips.
 - **Disabled:** not focusable; `pointer-events: none`.
+- **Ref (charter §4 ref/native):** the public `ref` targets `HTMLButtonElement`
+  — the native `<button role="switch">` track itself, not a wrapper. Truthful
+  at both the type level and runtime: there is no wrapper element to diverge
+  from the documented type.
+- **`onClick` escape hatch (charter §1 rules 2–3):** a documented native
+  passthrough — `onClick?: MouseEventHandler<HTMLButtonElement>` fires before
+  the internal flip on every click event dispatched to the root (a pointer
+  tap's trailing click, the browser's Space-key click synthesis, and the
+  programmatic click Toggle dispatches on Enter);
+  `event.preventDefault()` suppresses that click's flip **and** the resulting
+  `onChange`. A plain pointer tap (no drag) defers its commit to this click
+  event rather than committing in the pointer handlers, and Enter routes
+  through a single dispatched click (its `keydown` handler suppresses the
+  browser's own Enter→click synthesis, then calls `click()`), so cancellation
+  is **uniform** across the pointer and keyboard (Space / Enter) paths. A
+  drag settle (past the midpoint) is the one exception: it commits
+  synchronously in `onPointerUp`, so its trailing click is swallowed rather
+  than re-evaluated — documented as NOT click-cancellable. Either way
+  `onClick` still fires exactly once per interaction (the synthesised-click
+  swallow is preserved for drags). A cancelled tap (a `preventDefault()`ed
+  trailing click) still settles the grabbed lens back onto the current side,
+  so the thumb never stays flooded.
 - **Motion:** reuse the lab `useLiquidLens` flood/slide/contract +
   drag-threshold behaviour verbatim (lens bound to the thumb; `--lq-lens-x`
   carries the thumb *centre*). ~260ms spring flip (response ≈ 0.30,
@@ -129,8 +183,11 @@ so `small` never falls below the touch floor.
 - **Keyboard** matches the APG switch pattern: `Space` and `Enter` both
   toggle; `Tab` moves focus.
 - **Accessible name** is required — supply `aria-label` or
-  `aria-labelledby` (or associate a `<label>`). The control renders no text
-  of its own.
+  `aria-labelledby` (or associate a `<label>`). Under the default
+  `"switch"` variant the control renders no text of its own; the `"button"`
+  variant additionally renders `children` as a *visible* label, but an
+  explicit `aria-label` / `aria-labelledby` is still required (the visible
+  content may be an icon without a text label — see `## Variants`).
 - **Disabled** uses native `disabled` (removed from tab order, not
   focusable) plus a `data-disabled` styling hook.
 - **Color-only** (ADR-0019): on/off is conveyed by thumb *position*
@@ -215,8 +272,12 @@ across the five viewports on Chromium per scheme; device-emulated
 3. `pnpm --filter @liquidify/react e2e` is green. Visual baselines: the
    default-regular switch (on + off, light + dark) is captured on Chromium
    across the 5 viewport widths as full-viewport screenshots, with
-   `maxDiffPixelRatio` ≤ 0.005. Full (platform × size × tint) matrix
-   coverage is the v0.1 follow-up (LQ-tbd), not required for this gate.
+   `maxDiffPixelRatio` ≤ 0.005. The size axis (`small` + `regular`, on + off)
+   is additionally captured in the Sizes story-section baseline, each pairing
+   a functional `data-size` + `aria-checked` assertion BEFORE the screenshot
+   so a wrong render can never become the canonical baseline (audit §9). Full
+   (platform × size × tint) matrix coverage is the v0.1 follow-up (LQ-tbd),
+   not required for this gate.
 4. The mutation probe inserted in step 05 was confirmed red before being
    removed; `Mutation-Probe:` trailer present on the test commit.
 5. Cross-model adversarial review (different model than the implementer) on
@@ -225,7 +286,8 @@ across the five viewports on Chromium per scheme; device-emulated
 6. `component_files.py`, `spec_validate.py`, `spec_lock.py`,
    `viewport_matrix.py`, `controlled_props.py`, `shared_props_base.py`,
    `no_default_export.py`, `no_raw_css_units.py`, `tsdoc_presence.py`,
-   `tsdoc_syntax.py`, and `mutation_probe.py` all green.
+   `tsdoc_syntax.py`, `mutation_probe.py`, `component_sizes.py`, and
+   `story_sections.py` all green.
 
 ## Out of scope
 

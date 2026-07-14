@@ -12,13 +12,19 @@
  * side, and contracts back opaque — the signature switch motion lifted verbatim
  * from the engine-v2 bench (LQ-514) and tokenised for production.
  *
- * Toggle is an interactive control: it extends {@link ControlProps}, so it
- * carries the identity axes (`className` / `ref` / `asChild`) and the restricted
- * system-colour `tint`, but exposes **no** `material` / `perf` / `size`. The
- * glass material is a fixed engine detail (`clear`), not a consumer knob, and a
- * switch has no size axis. Toggle is the first control to implement the
+ * Toggle is an interactive control: it extends {@link TintableControlProps}
+ * and {@link SizedControlProps}, so it carries the identity axes (`className` /
+ * `ref`), the restricted system-colour `tint`, and the `size` axis narrowed to
+ * {@link ToggleSize} — but exposes **no** `material` / `perf` / `asChild`. The
+ * glass material is a fixed engine detail (`clear`), not a consumer knob, and
+ * the switch is two fixed internal elements, so `asChild` composition is out
+ * of scope (ADR-0016). Toggle is the first control to implement the
  * `data-tint` CSS axis; the on-track accent defaults to iOS system green (HIG)
- * and follows the `tint` prop across the {@link LIQUID_COLORS} palette.
+ * and follows the `tint` prop across the {@link LIQUID_COLORS} palette. The
+ * public `ref` targets the concrete `HTMLButtonElement` (charter §4) — the
+ * `<button role="switch">` track IS the rendered root, so there is no wrapper
+ * to diverge from the documented type. A documented `onClick` escape hatch
+ * (charter §1) fires before the internal flip on every native click event.
  *
  * @remarks
  * Spec: LQ-710. Geometry, colour, and motion are resolved entirely through
@@ -34,46 +40,67 @@ import { LENS_PRESETS, useGlass, useLiquidLens } from "@liquidify/glass"
 import {
   type AriaAttributes,
   type KeyboardEvent,
+  type MouseEventHandler,
   type PointerEvent,
   type ReactElement,
   type ReactNode,
+  type Ref,
   useCallback,
   useEffect,
   useRef,
 } from "react"
-import type { LiquidTintValue, TintableControlProps } from "../../liquid-component-props"
+import type { LiquidTintValue, SizedControlProps, TintableControlProps } from "../../liquid-component-props"
 import "../../styles.css"
 import { PressableContent } from "../../shared/pressable-surface"
 import { type LabelProps, TextLabel } from "../../shared/text-label"
 import { Thumb } from "../../shared/thumb"
 import { Track } from "../../shared/track"
 import { useControllableState } from "../../shared/use-controllable-state"
+import type { Size } from "../../sizing"
 
-export type { LiquidColor, LiquidTintValue, TintableControlProps } from "../../liquid-component-props"
+export type {
+  LiquidColor,
+  LiquidTintValue,
+  SizedControlProps,
+  TintableControlProps,
+} from "../../liquid-component-props"
+
+/** The subset of the canonical size scale Toggle implements (ADR-0018). */
+export type ToggleSize = Extract<Size, "small" | "regular">
 
 /**
  * Props for the {@link Toggle} component.
  *
- * Extends {@link TintableControlProps} — the tintable interactive-control base —
- * so the surface (`className`), the forwarded `ref`, `asChild`, and the
- * restricted system-colour `tint` are inherited. As a control Toggle exposes **no**
- * `material` / `perf` (the surface material is the fixed engine detail `clear`,
- * not a consumer knob) and **no** `size` (a switch has no size axis). It adds
- * the boolean controlled triad (ADR-0015) and `disabled`.
+ * Extends {@link TintableControlProps} (the restricted system-colour `tint`)
+ * and {@link SizedControlProps} (the `size` axis, narrowed to
+ * {@link ToggleSize}) — Toggle is a sized, tintable interactive control
+ * (charter §7). It inherits the surface (`className`) and the forwarded
+ * `ref`, but — like every control — exposes **no** `material` / `perf` (the
+ * surface material is the fixed engine detail `clear`, not a consumer knob).
+ * It adds the boolean controlled triad (ADR-0015), `disabled`, and the
+ * documented `onClick` native escape hatch.
  *
  * @remarks
- * No `children`: the switch renders no text of its own, so an accessible name
- * **must** be supplied via `aria-label` / `aria-labelledby` (or an associated
- * `<label>`). `asChild` is inherited from the base but unused (out of scope per
- * spec) — the switch is two fixed internal elements with engine-driven motion,
- * so merging onto an arbitrary child is not meaningful (ADR-0016).
+ * No `asChild`: the switch is two fixed internal elements with engine-driven
+ * motion, so merging onto an arbitrary child is not meaningful (ADR-0016) —
+ * Toggle does not extend `SlottableProps`, so `asChild` type-rejects rather
+ * than being silently accepted-and-ignored (A15). Under the default
+ * `"switch"` variant the control renders no text of its own, so an
+ * accessible name **must** be supplied via `aria-label` / `aria-labelledby`
+ * (or an associated `<label>`).
  */
-export interface ToggleProps extends TintableControlProps, Pick<AriaAttributes, "aria-label" | "aria-labelledby"> {
+export interface ToggleProps
+  extends TintableControlProps,
+    SizedControlProps,
+    Pick<AriaAttributes, "aria-label" | "aria-labelledby"> {
   /**
    * Visible label content for the `"button"` variant (the iOS `.toggleStyle(.button)` analogue).
    * When supplied with `variant="button"`, this content renders inside the pill capsule —
    * an icon glyph, text, or an icon+text pair — and the capsule sizes to it.
-   * Ignored for the default `"switch"` variant (a switch renders no visible text of its own).
+   * Ignored — documented, not silent — for the default `"switch"` variant (a
+   * switch renders no visible text of its own).
+   *
+   * children role: `label` (charter §8).
    *
    * @remarks
    * `aria-label` / `aria-labelledby` is STILL required even when `children` is set,
@@ -108,8 +135,10 @@ export interface ToggleProps extends TintableControlProps, Pick<AriaAttributes, 
 
   /**
    * Fires with the next boolean whenever the switch flips — pointer tap, drag
-   * past the midpoint, or `Space` / `Enter`. Always called, in both controlled
-   * and uncontrolled modes.
+   * past the midpoint, or `Space` / `Enter`. Fires at most once per effective
+   * flip, in both controlled and uncontrolled modes; a cancelled gesture, a
+   * drag settling back on its starting side, a repeated same-value request,
+   * or a disabled interaction emits nothing (the shared no-op policy).
    */
   readonly onChange?: (checked: boolean) => void
 
@@ -144,6 +173,46 @@ export interface ToggleProps extends TintableControlProps, Pick<AriaAttributes, 
    * @defaultValue `"switch"`
    */
   readonly variant?: "switch" | "button"
+
+  /**
+   * Size of the switch — the `small · regular` subset of the canonical
+   * {@link SizedControlProps.size | size scale} (the SwiftUI
+   * `.controlSize(_:)` analogue, ADR-0018). Resolved to geometry via
+   * `data-size` attribute selectors in `styles.css`; the root stamps
+   * `data-size` **unconditionally** (the Button pattern), so both values are
+   * always addressable. `mini` / `large` / `xlarge` are excluded — Apple
+   * ships no large switch.
+   *
+   * @defaultValue `"regular"`
+   */
+  readonly size?: ToggleSize
+
+  /**
+   * Forwarded ref to the rendered element — the native
+   * `<button role="switch">` track itself (charter §4 truthful ref; there is
+   * no wrapper element to diverge from this type).
+   */
+  readonly ref?: Ref<HTMLButtonElement>
+
+  /**
+   * Documented native passthrough (charter §1): fires before Toggle's
+   * internal flip on every click event dispatched to the root — a pointer
+   * tap's trailing click, the browser's own click synthesis on `Space`, or
+   * the programmatic click Toggle dispatches on `Enter`.
+   * `event.preventDefault()` suppresses that click's flip **and** the
+   * resulting {@link ToggleProps.onChange}.
+   *
+   * A plain pointer tap defers its commit to this click event (rather than
+   * committing in the pointer handlers), and `Enter` routes through a single
+   * dispatched click, so cancellation is uniform across the pointer and
+   * keyboard (`Space` / `Enter`) paths. A drag settle (past the midpoint) is
+   * the one exception: it commits synchronously in `onPointerUp`, so its
+   * trailing click is swallowed rather than re-evaluated — documented as NOT
+   * click-cancellable. Either way `onClick` still fires exactly once per
+   * interaction (the synthesised-click swallow is preserved for drags).
+   * Toggle has no `onPress` — its activation IS the value change.
+   */
+  readonly onClick?: MouseEventHandler<HTMLButtonElement>
 }
 
 // Thumb position is reasoned about internally as a 0..1 fraction of the track
@@ -193,8 +262,10 @@ export const Toggle = ({
   disabled = false,
   tint = "green",
   variant = "switch",
+  size = "regular",
   className,
   ref: forwardedRef,
+  onClick,
   "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledby,
 }: ToggleProps): ReactElement => {
@@ -216,6 +287,11 @@ export const Toggle = ({
   // Guards against a double-flip: a pointer gesture sets this so the trailing
   // synthesised click is swallowed (A8).
   const pointerHandled = useRef(false)
+  // A plain (non-moved) pointer tap grabbed the lens in onPointerDown but
+  // committed nothing in onPointerUp — it is awaiting its trailing click. If
+  // the consumer preventDefault()s that click, the lens must still settle
+  // back onto the current side, or the thumb stays flooded forever.
+  const tapPending = useRef(false)
   // The flip-slide timer id — cleared on a new flip (no overlapping slides) and on
   // unmount (no work after teardown) (A10).
   const flipTimer = useRef(0)
@@ -240,7 +316,7 @@ export const Toggle = ({
     trackRef.current = node
     if (typeof forwardedRef === "function") forwardedRef(node)
     else if (forwardedRef !== null && forwardedRef !== undefined) {
-      ;(forwardedRef as { current: HTMLElement | null }).current = node
+      ;(forwardedRef as { current: HTMLButtonElement | null }).current = node
     }
   }
 
@@ -325,24 +401,53 @@ export const Toggle = ({
       data-disabled={disabled || undefined}
       data-tint={tint}
       data-variant={variant !== "switch" ? variant : undefined}
+      data-size={size}
       className={["lq-toggle", glassClassName].filter(Boolean).join(" ")}
       onClick={(e) => {
-        // A click synthesised after a pointer gesture (touch tap / mouse up) is
-        // swallowed — the pointer handlers already flipped (A8). Only a genuine
-        // keyboard activation (Space, reported as detail 0) routes to flip; the
-        // flood/slide/contract sequence then runs the same as the pointer path.
+        // Escape hatch (charter §1): the consumer's onClick fires first, on
+        // every click event dispatched to the root — a pointer tap's trailing
+        // click, or the browser's own click synthesis on Space.
+        onClick?.(e)
+        // preventDefault() suppresses THIS click's flip (and, transitively,
+        // onChange). A plain pointer tap defers its commit to this click (see
+        // onPointerUp) precisely so it is cancellable here, uniformly with the
+        // keyboard (Space / Enter) path.
+        if (e.defaultPrevented) {
+          // A cancelled tap still grabbed the lens in onPointerDown — settle
+          // it back onto the current side so the thumb does not stay flooded.
+          // The state request is a same-value no-op, so no onChange (§7).
+          if (tapPending.current) {
+            tapPending.current = false
+            settle(on)
+          }
+          return
+        }
+        tapPending.current = false
+        // A drag settle already committed synchronously in onPointerUp — its
+        // trailing click is swallowed here (not retroactively cancellable,
+        // documented). A plain tap did NOT commit in onPointerUp, so its
+        // trailing click reaches this point and performs the flip.
         if (pointerHandled.current) return
-        if (e.detail === 0) flip(!on)
+        flip(!on)
       }}
       onKeyDown={(e: KeyboardEvent<HTMLButtonElement>) => {
         // A native <button> already activates on Space; Enter is added so the
         // switch matches the WAI-ARIA APG switch pattern (both keys toggle).
+        // preventDefault() suppresses the browser's own Enter→click synthesis,
+        // then a single programmatic click is dispatched so Enter routes
+        // through the same onClick escape hatch as a pointer tap and Space —
+        // consumer onClick fires, and its preventDefault() cancels the flip
+        // uniformly (charter §1 rule 3).
         if (e.key === "Enter") {
           e.preventDefault()
-          flip(!on)
+          e.currentTarget.click()
         }
       }}
       onPointerDown={(e: PointerEvent<HTMLButtonElement>) => {
+        // A second pointer landing mid-gesture (multi-touch) must not re-grab
+        // the lens or reset the drag (F19) — the first pointer keeps
+        // ownership until its gesture resolves.
+        if (drag.current.active) return
         e.currentTarget.setPointerCapture(e.pointerId)
         const startFraction = thumbFraction(e.clientX)
         drag.current = { active: true, moved: false, startFraction, fraction: on ? CENTER_ON : CENTER_OFF }
@@ -361,14 +466,25 @@ export const Toggle = ({
         const d = drag.current
         if (!d.active) return
         d.active = false
-        // Mark the gesture handled so the trailing synthesised click is swallowed
-        // (A8); reset next macrotask so a later keyboard click still activates.
-        pointerHandled.current = true
-        window.setTimeout(() => {
-          pointerHandled.current = false
-        }, 0)
-        if (d.moved) settle(d.fraction > CENTER_MID)
-        else flip(!on)
+        if (d.moved) {
+          // A drag settle commits synchronously here — documented as NOT
+          // click-cancellable. Mark the gesture handled so the trailing
+          // synthesised click is swallowed instead of re-flipping (A8);
+          // reset next macrotask so a later keyboard click still activates.
+          pointerHandled.current = true
+          window.setTimeout(() => {
+            pointerHandled.current = false
+          }, 0)
+          settle(d.fraction > CENTER_MID)
+        } else {
+          // A plain tap (no move) does NOT commit here — it defers to the
+          // trailing click event (see onClick) so a consumer's preventDefault()
+          // can cancel it uniformly with the keyboard (Space / Enter) path
+          // (charter §1 rule 3). The browser always dispatches a click after a
+          // genuine pointer tap on a native <button>. Mark the tap pending so
+          // a preventDefault()ed click still settles the grabbed lens.
+          tapPending.current = true
+        }
       }}
       onPointerCancel={() => {
         // A cancelled gesture (scroll steal, focus loss) settles back to the

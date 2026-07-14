@@ -2,10 +2,10 @@
 
 The size axis is the `mini · small · regular · large · xlarge` scale, and it is
 declared on exactly one base: `SizedControlProps` (`liquid-component-props.ts`).
-A control whose geometry is fixed (Toggle — a switch has one size) extends the
-plain `ControlProps` base, which carries no `size`. So a component may expose a
-`size` prop ONLY if its `<Name>Props` reaches `SizedControlProps` through its
-heritage.
+A control whose geometry is fixed (e.g. Slider — the rail has one thickness)
+extends the plain `ControlProps` base, which carries no `size`. So a component
+may expose a `size` prop ONLY if its `<Name>Props` reaches `SizedControlProps`
+through its heritage.
 
 A component that declares a `size` prop — whether typed against the canonical
 `Size`, a narrowing `<Name>Size` alias, or an inline union — while NOT extending
@@ -19,7 +19,8 @@ ADR-0018); this checker is purely about *where* a size prop is allowed to live.
 Scope: component implementation files
 ``packages/@liquidify/react/src/components/<name>/<name>.tsx``.
 
-Toggle extends `ControlProps` and declares no `size` prop → green.
+Toggle (LQ-710, Phase 3 charter migration) extends `SizedControlProps` and
+declares `size?: ToggleSize` → green, the sized-control case.
 """
 
 from pathlib import Path
