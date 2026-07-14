@@ -32,14 +32,17 @@ default centering grid). Inside the panel Sheet renders a single
   width; `block-size` is the active detent height (written to the
   `--lq-sheet-height` custom property); top corners round (`data-corner` →
   `--lq-sheet-corner`), bottom corners meet the edge square.
-- The **whole card is the drag target** (`onPointerDown` on the surface,
-  `cursor: grab`, `touch-action: none`): a pointer drag anywhere on the body
-  resizes the sheet and, past the smallest detent, dismisses it.
-- `.lq-sheet-handle` / `.lq-sheet-grabber` — the decorative grabber pill
-  (`aria-hidden`), rendered **only** when `dragIndicator="visible"`; when hidden
-  the handle is not rendered at all (the body is still draggable).
-- `.lq-sheet-content` — wraps `children`, fills the space below the grabber and
-  centers them both axes by default.
+- The drag gesture is owned by a **dedicated top pan region** — the
+  `.lq-sheet-handle` strip (`onPointerDown`, `cursor: grab`, `touch-action: none`),
+  **always rendered** as the gesture owner. A pointer drag from the strip resizes
+  the sheet and, past the smallest detent, dismisses it (gated by `dismissible`).
+  Pointer-down on `.lq-sheet-content` does NOT resize, so inputs / buttons /
+  scrollable content in the body work normally.
+- `.lq-sheet-grabber` — the decorative grabber pill (`aria-hidden`, inside the
+  handle strip), shown **only** when `dragIndicator="visible"`; when `hidden` the
+  pan strip remains (the top edge is still draggable) but the pill is not rendered.
+- `.lq-sheet-content` — wraps `children` (charter §8 slot role: **content**),
+  fills the space below the grabber and centers them both axes by default.
 
 Glass lives on the card only — never on the scrim (Overlay's rule).
 
@@ -54,15 +57,16 @@ visibility), and **cornerRadius** (top corner radius) — plus the inherited gla
 
 | SwiftUI `.sheet` | React `<Sheet>` | Notes |
 |------------------|-----------------|-------|
-| `isPresented: Binding<Bool>` | `open` / `defaultOpen` / `onOpenChange` | presentation triad (ADR-0015), forwarded to `Overlay` |
-| `content: () -> View` | `children` | the sheet body |
+| `isPresented: Binding<Bool>` | `open` / `defaultOpen` / `onOpenChange` | presentation triad (ADR-0015), forwarded to `Overlay` via the shared `useControllableState` machine (§6.1) |
+| `content: () -> View` | `children` | the sheet body (charter §8 slot role: content) |
+| `.interactiveDismissDisabled(_)` | `dismissible` | inverse polarity (consistent with Overlay/Alert/ActionSheet) — gates Escape, scrim, **and** drag-dismiss |
 | `.presentationDetents([.medium, .large])` | `detents: SheetDetent[]` | resting heights; opens at the first detent |
 | `.fraction(0.6)` | `{ fraction: 0.6 }` detent | a fraction (0–1) of the viewport height |
 | `.large` / a full sheet | `"full"` detent | 100 % of the viewport height |
 | `.presentationDragIndicator(.hidden)` | `dragIndicator: "visible" \| "hidden"` | shows / hides the grabber |
 | `.presentationCornerRadius(_)` | `cornerRadius: "10" \| "14" \| "22"` | `--lq-radius-*` token key (ADR-0003 forbids a raw length) |
 | `.presentationBackground` (material) | `material?` / `perf?` | `PresentationalProps` — the card's glass surface; the base is tint-free (P0.B6 — no `tint` axis; a sheet has no accent to adopt) |
-| (no SwiftUI analogue) | `ref?` | forwarded to the semantic root — the glass dialog card (the node carrying `role="dialog"`); attached while the sheet is mounted, `null` while closed |
+| (no SwiftUI analogue) | `ref?` | forwarded to the semantic root — the glass dialog card (`role="dialog"`); typed `Ref<HTMLDivElement>` (charter §4, narrowed to the concrete GlassPrimitive `<div>`); attached while the sheet is mounted, `null` while closed |
 | (nameless surface) | `aria-label` / `aria-labelledby` | the accessible name for the dialog |
 
 ## States
@@ -71,11 +75,15 @@ visibility), and **cornerRadius** (top corner radius) — plus the inherited gla
 |-------------|---------------------------------------------------------------------------|
 | `closed`    | Nothing rendered (Overlay returns `null`). `open=false`.                   |
 | `open`      | Scrim + card slid up to the active detent height; focus moves into the card; background inert. `open=true`. |
-| `dismissed` | Escape or a scrim tap closes (Overlay), firing `onOpenChange(false)`; focus returns to the invoker. |
+| `dismissed` | Escape, a scrim tap, or a drag past the smallest detent closes, firing `onOpenChange(false)`; focus returns to the invoker. |
 
 Transition matrix: `closed → open` (consumer sets `open`); `open → closed` via
-(a) Escape, (b) scrim tap. Every close path fires `onOpenChange(false)`. State is
-derived from the resolved `open` value (controlled prop or internal seed).
+(a) Escape, (b) scrim tap, (c) a drag past the smallest detent — all three gated
+by `dismissible` and each firing `onOpenChange(false)` exactly once, exiting at
+the pre-close height. A non-dismissible sheet (`dismissible={false}`) treats all
+three as no-ops (Escape/scrim inert, over-drag snaps back to the smallest detent
+and stays open). State is derived from the resolved `open` value (controlled prop
+or internal seed) via the shared `useControllableState` machine.
 
 ## Sizes
 
@@ -96,15 +104,23 @@ not the control `size` axis: named detents (`medium` ≈ 50 %, `large` and `full
   otherwise `defaultOpen` seeds internal state. `onOpenChange` always fires with
   the next boolean.
 - **Detents** set the resting heights. The sheet opens at the **first** detent
-  (SwiftUI-faithful). Dragging **anywhere on the sheet body** resizes it live (the
-  height tracks the pointer); on release it snaps to the nearest detent, and
-  dragging past halfway below the smallest detent dismisses the sheet. On a
+  (SwiftUI-faithful). The drag originates on the **handle strip**
+  (`.lq-sheet-handle`, the dedicated pan region) and the height tracks the pointer
+  via pointer capture + `pointerId`; pointer-down on `.lq-sheet-content` is inert.
+  On release it snaps to the nearest detent, and dragging past halfway below the
+  smallest detent dismisses the sheet **only when `dismissible !== false`** —
+  otherwise it snaps back to the smallest detent and stays open. On a
   drag-dismiss the release height is frozen so the exit slide continues from
   there rather than snapping back to full. Every close path (Escape, scrim,
   drag) exits at the pre-close height — the reset to the first detent happens
   on the next open, never mid-exit (audit 2026-07 §6.4).
-- **Drag indicator:** `dragIndicator="hidden"` drops the grabber pill entirely;
-  `"visible"` (default) renders it. Either way the whole body is draggable.
+- **Drag transient state** (charter §8 Effect): the move/up listeners live under
+  pointer capture and are torn down on `pointerup` / `pointercancel` /
+  `lostpointercapture` / window `blur` / close / unmount — no stale-closure
+  listener leak, and an interrupted drag ends cleanly.
+- **Drag indicator:** `dragIndicator="hidden"` drops the grabber pill; `"visible"`
+  (default) renders it. Either way the handle strip (pan region) is present, so
+  the top edge is always draggable.
 - **Keyboard** (via Overlay): `Escape` dismisses (when `dismissible`); `Tab` /
   `Shift+Tab` are trapped within the card; focus returns to the invoking element
   on close.
@@ -147,8 +163,9 @@ selectors and imperative custom properties, never inline `style`.
 - **Corner radius:** top corners `var(--lq-sheet-corner, var(--lq-radius-22))`;
   `data-corner` selects the token (`10 → --lq-radius-10`, `14 → --lq-radius-14`,
   `22 → --lq-radius-22`). Bottom corners meet the viewport edge square.
-- **Drag:** the card carries `cursor: grab` + `touch-action: none` (the whole
-  body is the drag target). The grabber pill (`--lq-space-40` × `--lq-space-4`,
+- **Drag:** the `.lq-sheet-handle` pan region carries `cursor: grab` +
+  `touch-action: none` (the pan strip is the drag target, always rendered — the
+  card itself is not draggable). The grabber pill (`--lq-space-40` × `--lq-space-4`,
   `--lq-radius-pill`, colour `light-dark(--lq-color-label-tertiary-light, …-dark)`)
   sits in a `min-block-size: --lq-space-20` handle strip, shown only when
   `dragIndicator="visible"`.
@@ -220,4 +237,4 @@ case, light + dark) on Chromium across the five viewport widths; device-emulated
 
 ---
 
-**Spec sign-off:** Juan Chavez · 2026-07-02 · LQ-721
+**Spec sign-off:** Juan Chavez · 2026-07-14 · LQ-721 (Phase-3 §6.4 migration)
