@@ -51,6 +51,9 @@ const AlertGallery = (): React.ReactElement => {
           <Button variant="bordered" onClick={() => setOpen("disabled")}>
             Disabled action
           </Button>
+          <Button variant="bordered" onClick={() => setOpen("blocking")}>
+            Blocking (no dismiss)
+          </Button>
         </Row>
       </StoryBlock>
 
@@ -59,15 +62,23 @@ const AlertGallery = (): React.ReactElement => {
         onOpenChange={close}
         title="Saved"
         message="Your changes were saved."
-        actions={[{ label: "OK" }]}
+        actions={[{ id: "ok", label: "OK" }]}
       />
-      <Alert open={open === "titleOnly"} onOpenChange={close} title="Bookmarked" actions={[{ label: "OK" }]} />
+      <Alert
+        open={open === "titleOnly"}
+        onOpenChange={close}
+        title="Bookmarked"
+        actions={[{ id: "ok", label: "OK" }]}
+      />
       <Alert
         open={open === "field"}
         onOpenChange={close}
         title="Rename"
         message="Enter a new name."
-        actions={[{ label: "Cancel", role: "cancel" }, { label: "OK" }]}
+        actions={[
+          { id: "cancel", label: "Cancel", role: "cancel" },
+          { id: "ok", label: "OK" },
+        ]}
       >
         <TextField variant="prominent" aria-label="Name" placeholder="Name" />
       </Alert>
@@ -77,15 +88,19 @@ const AlertGallery = (): React.ReactElement => {
         title="Delete file?"
         message="This can’t be undone."
         actions={[
-          { label: "Cancel", role: "cancel" },
-          { label: "Delete", role: "destructive" },
+          { id: "cancel", label: "Cancel", role: "cancel" },
+          { id: "delete", label: "Delete", role: "destructive" },
         ]}
       />
       <Alert
         open={open === "three"}
         onOpenChange={close}
         title="Unsaved changes"
-        actions={[{ label: "Save" }, { label: "Discard", role: "destructive" }, { label: "Cancel", role: "cancel" }]}
+        actions={[
+          { id: "save", label: "Save" },
+          { id: "discard", label: "Discard", role: "destructive" },
+          { id: "cancel", label: "Cancel", role: "cancel" },
+        ]}
       />
       <Alert
         open={open === "disabled"}
@@ -93,9 +108,17 @@ const AlertGallery = (): React.ReactElement => {
         title="Submit form?"
         message="Complete the required fields first."
         actions={[
-          { label: "Cancel", role: "cancel" },
-          { label: "Submit", disabled: true },
+          { id: "cancel", label: "Cancel", role: "cancel" },
+          { id: "submit", label: "Submit", disabled: true },
         ]}
+      />
+      <Alert
+        open={open === "blocking"}
+        onOpenChange={close}
+        dismissible={false}
+        title="Signing out…"
+        message="Finish signing out to continue. Escape and a scrim tap are disabled — the action is the only dismiss path."
+        actions={[{ id: "done", label: "Done" }]}
       />
     </Stack>
   )

@@ -50,6 +50,27 @@ test.describe("Alert", () => {
     await expect(page.getByRole("dialog")).toHaveCount(0)
   })
 
+  test("dismissible=false: Escape does not dismiss the blocking dialog", async ({ page }) => {
+    await page.goto(STORY)
+    await page.getByRole("button", { name: "Blocking (no dismiss)" }).click()
+    await expect(page.getByRole("dialog")).toBeVisible()
+    await page.keyboard.press("Escape")
+    // No dismiss path but the action — Escape is inert.
+    await expect(page.getByRole("dialog")).toBeVisible()
+    // The enabled action is the guaranteed dismiss path.
+    await page.getByRole("button", { name: "Done" }).click()
+    await expect(page.getByRole("dialog")).toHaveCount(0)
+  })
+
+  test("dismissible=false: a scrim tap does not dismiss the blocking dialog", async ({ page }) => {
+    await page.goto(STORY)
+    await page.getByRole("button", { name: "Blocking (no dismiss)" }).click()
+    await expect(page.getByRole("dialog")).toBeVisible()
+    // Tap the top-left scrim corner, safely outside the centered card.
+    await page.mouse.click(8, 8)
+    await expect(page.getByRole("dialog")).toBeVisible()
+  })
+
   test("axe: no blocking accessibility violations (HIG-warn policy)", async ({ page }) => {
     await page.goto(STORY)
     await page.getByRole("button", { name: "Destructive + Cancel" }).click()
@@ -74,6 +95,7 @@ test.describe("Alert", () => {
       await expect(page.getByRole("dialog")).toBeVisible()
       await expect(page).toHaveScreenshot(`alert-default-${vp.name}.png`, {
         maxDiffPixelRatio: 0.005,
+        maxDiffPixels: 100,
       })
     })
   }
@@ -87,7 +109,7 @@ test.describe("Alert", () => {
     await page.getByRole("button", { name: "Destructive + Cancel" }).click()
     await expect(page.getByRole("dialog")).toBeVisible()
     await page.keyboard.press("Tab") // keyboard modality → :focus-visible ring shows
-    await expect(page).toHaveScreenshot("alert-focused-md.png", { maxDiffPixelRatio: 0.005 })
+    await expect(page).toHaveScreenshot("alert-focused-md.png", { maxDiffPixelRatio: 0.005, maxDiffPixels: 100 })
   })
 
   test("screenshot baseline (action-disabled)", { tag: "@visual" }, async ({ page }) => {
@@ -96,6 +118,6 @@ test.describe("Alert", () => {
     await page.goto(STORY)
     await page.getByRole("button", { name: "Disabled action" }).click()
     await expect(page.getByRole("dialog")).toBeVisible()
-    await expect(page).toHaveScreenshot("alert-disabled-md.png", { maxDiffPixelRatio: 0.005 })
+    await expect(page).toHaveScreenshot("alert-disabled-md.png", { maxDiffPixelRatio: 0.005, maxDiffPixels: 100 })
   })
 })
