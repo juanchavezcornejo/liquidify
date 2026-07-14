@@ -75,7 +75,13 @@ export type { LabelProps, LabelTextProps, LabelVariant } from "./components/labe
 export { Label } from "./components/label/label"
 export type { LabeledContentAlign, LabeledContentProps } from "./components/labeled-content/labeled-content"
 export { LabeledContent } from "./components/labeled-content/labeled-content"
-export type { LinkProps, LinkTarget } from "./components/link/link"
+export type {
+  LinkActionProps,
+  LinkNavigationProps,
+  LinkProps,
+  LinkTarget,
+  LinkVariant,
+} from "./components/link/link"
 export { Link } from "./components/link/link"
 export type { PickerItem, PickerPlacement, PickerProps, PickerVariant } from "./components/picker/picker"
 export { Picker } from "./components/picker/picker"
