@@ -15,9 +15,9 @@ import { ContextMenu, type ContextMenuItem } from "./context-menu"
  */
 
 const BASIC_ITEMS: ContextMenuItem[] = [
-  { label: "Copy", icon: <Icon name="copy" /> },
-  { label: "Share", icon: <Icon name="share" /> },
-  { label: "Delete", role: "destructive", icon: <Icon name="trash" /> },
+  { id: "copy", label: "Copy", icon: <Icon name="copy" /> },
+  { id: "share", label: "Share", icon: <Icon name="share" /> },
+  { id: "delete", label: "Delete", role: "destructive", icon: <Icon name="trash" /> },
 ]
 
 const ContextMenuGallery = (): React.ReactElement => (
@@ -43,17 +43,17 @@ const ContextMenuGallery = (): React.ReactElement => (
       <Row gap="var(--lq-space-32)">
         <ContextMenu
           items={[
-            { label: "Duplicate", icon: <Icon name="copy" /> },
-            { label: "Delete", role: "destructive", icon: <Icon name="trash" /> },
+            { id: "duplicate", label: "Duplicate", icon: <Icon name="copy" /> },
+            { id: "delete", label: "Delete", role: "destructive", icon: <Icon name="trash" /> },
           ]}
         >
           <Text color="inherit">Destructive item</Text>
         </ContextMenu>
         <ContextMenu
           items={[
-            { label: "Duplicate", icon: <Icon name="copy" /> },
-            { label: "Move to Album", disabled: true, icon: <Icon name="folder" /> },
-            { label: "Delete", role: "destructive", icon: <Icon name="trash" /> },
+            { id: "duplicate", label: "Duplicate", icon: <Icon name="copy" /> },
+            { id: "move", label: "Move to Album", disabled: true, icon: <Icon name="folder" /> },
+            { id: "delete", label: "Delete", role: "destructive", icon: <Icon name="trash" /> },
           ]}
         >
           <Text color="inherit">Disabled item</Text>

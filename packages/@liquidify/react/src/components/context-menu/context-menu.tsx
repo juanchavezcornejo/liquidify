@@ -24,53 +24,53 @@
  * an outside tap / `Escape` (Popup's machinery).
  *
  * @remarks
- * Spec: LQ-721. `ContextMenuProps extends PresentationalProps` (ADR-0023) —
- * ContextMenu is a presentational surface, so the consumer may choose the
- * panel's glass `material` (default `frosted`, matching Alert/ActionSheet).
- * The base is tint-free (P0.B6): items take the `default`/`destructive` role
- * palette, so there is no `tint` axis to accept. The inherited `ref` targets
- * the component's semantic root — the portalled menu panel (Popup.Content's
- * glass element, the node carrying `role="menu"`); it is attached while the
- * panel is mounted and `null` while closed.
+ * Spec: LQ-721. `ContextMenuProps extends PresentationalProps<HTMLDivElement>`
+ * (ADR-0023) — ContextMenu is a presentational surface, so the consumer may
+ * choose the panel's glass `material` (default `frosted`, matching
+ * Alert/ActionSheet). The base is tint-free (P0.B6): items take the
+ * `default`/`destructive` role palette, so there is no `tint` axis to accept —
+ * `tint=` type-rejects. The forwarded `ref` targets the **source host**
+ * `.lq-context-menu-source` (the invisible `<div>` wrapper), narrowed to
+ * `Ref<HTMLDivElement>` (charter §4): it is the component's stable semantic root
+ * and is **always attached, open or closed** — never the portalled panel that
+ * is `null` while closed.
  * The panel's surface is the Liquid Glass material rendered by Popup's
  * `GlassPrimitive` (glass is obligatory, ADR-0012/D3); ContextMenu styles its
  * content only — the source lift and the item rows — never the glass layer
  * itself. The open state is a *presentation* triad
- * (`open`/`defaultOpen`/`onOpenChange`, ADR-0015), forwarded to Popup as
- * controlled; ContextMenu carries no value-bearing axis. ContextMenu and
- * Picker's `menu` option render their rows via the shared `MenuRow` primitive
- * (`src/shared/menu-row.tsx`) so every menu in the library is one surface;
- * migrating ActionSheet's own inline rows onto it is a deferred follow-up
- * (spec.md §Out of scope). Geometry + colour resolve
- * through `var(--lq-*)` tokens via `data-*` selectors in `styles.css`
- * (ADR-0003).
+ * (`open`/`defaultOpen`/`onOpenChange`, ADR-0015), owned by the shared
+ * {@link useControllableState} machine and forwarded to Popup as controlled;
+ * ContextMenu carries no value-bearing axis. Each item carries a required stable
+ * `id` (the shared collection contract, `src/shared/collection`, §16.6): rows
+ * key on `id`, duplicate labels are permitted, a duplicate `id` is a dev error,
+ * and the roving cursor reconciles by `id` on removal / disable / reorder.
+ * ContextMenu and Picker's `menu` option render their rows via the shared
+ * `MenuRow` primitive (`src/shared/menu-row.tsx`) so every menu in the library
+ * is one surface; migrating ActionSheet's own inline rows onto it is a deferred
+ * follow-up (spec.md §Out of scope). Geometry + colour resolve through
+ * `var(--lq-*)` tokens via `data-*` selectors in `styles.css` (ADR-0003).
  *
  * @example
  * ```tsx
  * <ContextMenu
  *   items={[
- *     { label: "Copy", onPress: copy },
- *     { label: "Delete", role: "destructive", onPress: remove },
+ *     { id: "copy", label: "Copy", onPress: copy },
+ *     { id: "delete", label: "Delete", role: "destructive", onPress: remove },
  *   ]}
  * >
  *   <MessageBubble />
  * </ContextMenu>
  * ```
  */
-import {
-  type KeyboardEvent,
-  type ReactElement,
-  type ReactNode,
-  type Ref,
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-} from "react"
+import { type KeyboardEvent, type ReactElement, type ReactNode, useCallback, useEffect, useRef, useState } from "react"
 import type { PresentationalProps } from "../../liquid-component-props"
+import { resolveActiveId, resolveCollection } from "../../shared/collection/collection"
+import { edgeIndex, stepIndex } from "../../shared/list-navigation"
 import { useLongPress } from "../../shared/long-press"
 import { MenuRow } from "../../shared/menu-row"
 import { Popup, type PopupPlacement } from "../../shared/popup"
+import type { LabelProps } from "../../shared/text-label"
+import { useControllableState } from "../../shared/use-controllable-state"
 import "../../styles.css"
 
 export type { PresentationalProps } from "../../liquid-component-props"
@@ -83,6 +83,13 @@ export type ContextMenuPlacement = PopupPlacement
 
 /** One row in a {@link ContextMenu}. */
 export interface ContextMenuItem {
+  /**
+   * Stable, consumer-supplied identity (never an array index): rows key on it,
+   * so duplicate labels are permitted and the roving cursor reconciles by `id`
+   * on removal / disable / reorder. A duplicate `id` is a dev-mode error
+   * (§16.6, the shared collection contract).
+   */
+  readonly id: string
   /** The visible row label (also its accessible name). */
   readonly label: string
   /** Optional leading icon slot. */
@@ -96,11 +103,11 @@ export interface ContextMenuItem {
 }
 
 /** Props for {@link ContextMenu}. */
-export interface ContextMenuProps extends PresentationalProps {
-  /** The source — wrapped invisibly, wired with the three `useLongPress` open gestures. */
+export interface ContextMenuProps extends PresentationalProps<HTMLDivElement> {
+  /** The source (`children` role: `trigger`) — wrapped invisibly, wired with the three `useLongPress` open gestures. */
   readonly children: ReactNode
 
-  /** The menu's action rows. */
+  /** The menu's action rows; each carries a stable `id` (§16.6). */
   readonly items: readonly ContextMenuItem[]
 
   /** Render-prop; when supplied, replaces the lifted source while the menu is open. */
@@ -117,7 +124,17 @@ export interface ContextMenuProps extends PresentationalProps {
 
   /** Fires with the next open state on every open/close path. */
   readonly onOpenChange?: (open: boolean) => void
+
+  /** Accessible name of the panel (`role="menu"`). Defaults to `"Context menu"`. */
+  readonly "aria-label"?: string
+
+  /** Per-instance typography override spread last into every item's label (ADR-0028), applied uniformly over all rows. */
+  readonly labelProps?: LabelProps
 }
+
+/** The id of the first enabled row, or `undefined` when the list is empty / all-disabled. */
+const firstEnabledId = (rows: readonly ContextMenuItem[]): string | undefined =>
+  rows.find((it) => it.disabled !== true)?.id
 
 /**
  * The anchored action menu. See {@link ContextMenuProps}.
@@ -133,49 +150,57 @@ export const ContextMenu = ({
   material,
   perf,
   className,
+  labelProps,
+  "aria-label": ariaLabel = "Context menu",
   ref,
 }: ContextMenuProps): ReactElement => {
-  const isControlled = open !== undefined
-  const [internalOpen, setInternalOpen] = useState(defaultOpen)
-  const resolvedOpen = isControlled ? open : internalOpen
-
-  const setOpen = useCallback(
-    (next: boolean): void => {
-      if (!isControlled) setInternalOpen(next)
-      onOpenChange?.(next)
-    },
-    [isControlled, onOpenChange],
-  )
+  // The open-state presentation triad, owned by the shared controllable-state
+  // machine (§6.1): controlled via `open`, uncontrolled via `defaultOpen`,
+  // notifying `onOpenChange` once per accepted change. Forwarded to Popup as
+  // controlled — the component owns the state so the source lift / preview swap
+  // and the roving cursor read the same resolved value Popup renders against.
+  const [resolvedOpen, setOpen] = useControllableState<boolean>({
+    value: open,
+    defaultValue: defaultOpen,
+    onChange: onOpenChange,
+    componentName: "ContextMenu",
+    propName: "open",
+  })
 
   const openMenu = useCallback((): void => setOpen(true), [setOpen])
   const longPress = useLongPress(openMenu)
 
+  // Collection identity (§16.6, the shared contract): dedupe rows by their
+  // consumer `id` (first occurrence wins) and dev-error on a duplicate id. This
+  // replaces the previous role+label keying — duplicate labels are now fine.
+  const rows = resolveCollection(items, "ContextMenu")
+
   // APG menu keyboard model: roving DOM focus across the ENABLED items
-  // (disabled rows are skipped, mirroring ActionSheet/Picker). The panel is
-  // portalled, so it is queried through the items-container ref rather than
-  // threading a panel ref out of Popup.
+  // (disabled rows are skipped, mirroring ActionSheet/Picker). The cursor is
+  // tracked by row `id`, not index, so a mutation (removal / disable / reorder)
+  // re-resolves it to a valid enabled row rather than pointing at a stale slot.
+  // The panel is portalled, so it is queried through the items-container ref.
   const itemsRef = useRef<HTMLDivElement>(null)
-  const [activeIndex, setActiveIndex] = useState(0)
-  const openedEdge = useRef(false)
+  // Lazy seed: if the menu is already open at mount (`defaultOpen` /
+  // controlled `open`), the cursor starts on the first enabled row — no
+  // transient frame parks it on index 0 (§7 A).
+  const [rawActiveId, setRawActiveId] = useState<string | undefined>(() =>
+    resolvedOpen ? firstEnabledId(rows) : undefined,
+  )
 
-  const enabled = items.flatMap((it, i) => (it.disabled === true ? [] : [i]))
-  const moveActive = (cur: number, dir: 1 | -1): number => {
-    const next = enabled.indexOf(cur) + dir
-    return next < 0 || next >= enabled.length ? cur : (enabled[next] as number)
-  }
+  // Reconcile every render (§7 B): re-resolve the cursor id against the current
+  // rows (removal → gone, disable → next enabled, reorder → same id). A cursor
+  // that resolves to nothing while rows remain falls back to the first enabled
+  // row, so an open menu always parks focus on a real, enabled row (or nowhere
+  // when every row is disabled / the list is empty).
+  const activeId = resolvedOpen ? (resolveActiveId(rows, rawActiveId) ?? firstEnabledId(rows)) : undefined
+  const activeIndex = rows.findIndex((it) => it.id === activeId)
 
-  // Opening seeds the cursor to the first ENABLED item (APG: open + focus
-  // first). Guarded to the open EDGE so a parent re-render (new `items`
-  // identity) does not reset the cursor mid-navigation.
+  // Reset the roving cursor on close so a reopen re-seeds to the first enabled
+  // row rather than restoring the last-focused one.
   useEffect(() => {
-    if (!resolvedOpen) {
-      openedEdge.current = false
-      return
-    }
-    if (openedEdge.current) return
-    openedEdge.current = true
-    setActiveIndex(items.findIndex((it) => it.disabled !== true))
-  }, [resolvedOpen, items])
+    if (!resolvedOpen) setRawActiveId(undefined)
+  }, [resolvedOpen])
 
   // Move real DOM focus onto the active row whenever it changes while open.
   useEffect(() => {
@@ -183,19 +208,24 @@ export const ContextMenu = ({
     itemsRef.current?.querySelector<HTMLElement>(`[data-menu-row-index="${activeIndex}"]`)?.focus()
   }, [resolvedOpen, activeIndex])
 
+  // Roving navigation over the id-keyed rows, delegated to the shared leaf
+  // `list-navigation` helpers (skip-disabled, clamp-at-ends, -1 sentinel).
+  const navItems = rows.map((it) => ({ value: it.id, disabled: it.disabled }))
+  const setActiveByIndex = (index: number): void => setRawActiveId(rows[index]?.id)
   const onMenuKeyDown = (e: KeyboardEvent<HTMLDivElement>): void => {
+    const cur = rows.findIndex((it) => it.id === activeId)
     if (e.key === "ArrowDown") {
       e.preventDefault()
-      setActiveIndex((i) => moveActive(i, 1))
+      setActiveByIndex(stepIndex(navItems, cur, 1))
     } else if (e.key === "ArrowUp") {
       e.preventDefault()
-      setActiveIndex((i) => moveActive(i, -1))
+      setActiveByIndex(stepIndex(navItems, cur, -1))
     } else if (e.key === "Home") {
       e.preventDefault()
-      setActiveIndex(enabled[0] ?? -1)
+      setActiveByIndex(edgeIndex(navItems, 1))
     } else if (e.key === "End") {
       e.preventDefault()
-      setActiveIndex(enabled.at(-1) ?? -1)
+      setActiveByIndex(edgeIndex(navItems, -1))
     }
   }
 
@@ -208,30 +238,30 @@ export const ContextMenu = ({
     <Popup open={resolvedOpen} onOpenChange={setOpen} placement={placement} hasPopup="menu">
       <Popup.Trigger asChild disabled>
         {/* biome-ignore lint/a11y/noNoninteractiveTabindex: a focusable gesture host, not a semantic button — a native <button> can't host arbitrary nested interactive `children`, and role="button" would double up with a `children` that is itself a button/link; the keyboard-openable affordance is aria-haspopup/aria-expanded (from Popup.Trigger's merge) */}
-        <div className="lq-context-menu-source" data-state={sourceState} tabIndex={0} {...longPress.handlers}>
+        <div className="lq-context-menu-source" data-state={sourceState} tabIndex={0} ref={ref} {...longPress.handlers}>
           {sourceContent}
         </div>
       </Popup.Trigger>
 
       <Popup.Content
-        ref={ref as Ref<HTMLDivElement> | undefined}
         role="menu"
         material={material ?? "frosted"}
         perf={perf}
         className={["lq-context-menu-panel", className].filter(Boolean).join(" ")}
-        aria-label="Context menu"
+        aria-label={ariaLabel}
       >
         <div className="lq-context-menu-items" ref={itemsRef}>
-          {items.map((item, index) => (
+          {rows.map((item, index) => (
             <MenuRow
-              key={`${item.role ?? "default"}:${item.label}`}
+              key={item.id}
               ariaRole="menuitem"
               label={item.label}
               leading={item.icon}
               destructive={item.role === "destructive"}
               disabled={item.disabled}
               index={index}
-              active={index === activeIndex}
+              active={item.id === activeId}
+              labelProps={labelProps}
               onPress={() => {
                 item.onPress?.()
                 setOpen(false)
