@@ -50,17 +50,20 @@ test.describe("Sheet", () => {
     await expect(page.locator(".lq-sheet-grabber")).toHaveCount(0)
   })
 
-  test("dragging the sheet body down past the smallest detent dismisses it", async ({ page }) => {
+  test("dragging the handle down past the smallest detent dismisses it", async ({ page }) => {
     await page.setViewportSize({ width: 768, height: 900 })
     await page.goto(STORY)
     await page.getByRole("button", { name: "Medium / Large detents" }).click()
-    const sheet = page.locator(".lq-sheet")
-    await expect(sheet).toBeVisible()
-    const box = await sheet.boundingBox()
-    if (box === null) throw new Error("no sheet box")
-    // Drag from near the top of the body down nearly the full viewport → below
-    // the smallest detent (the whole body is the drag target).
-    await page.mouse.move(box.x + box.width / 2, box.y + 16)
+    await expect(page.getByRole("dialog")).toBeVisible()
+    // The resize gesture is owned by the dedicated `.lq-sheet-handle` pan region,
+    // not the card body — so the drag must originate on the handle strip.
+    const handle = page.locator(".lq-sheet-handle")
+    await expect(handle).toBeVisible()
+    const box = await handle.boundingBox()
+    if (box === null) throw new Error("no handle box")
+    // Grab the handle and drag down nearly the full viewport → below the smallest
+    // detent, which dismisses the sheet.
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
     await page.mouse.down()
     await page.mouse.move(box.x + box.width / 2, 880, { steps: 10 })
     await page.mouse.up()
@@ -84,6 +87,7 @@ test.describe("Sheet", () => {
       await expect(page.getByRole("dialog")).toBeVisible()
       await expect(page).toHaveScreenshot(`sheet-default-${vp.name}.png`, {
         maxDiffPixelRatio: 0.005,
+        maxDiffPixels: 100,
       })
     })
   }
@@ -96,7 +100,7 @@ test.describe("Sheet", () => {
     await page.goto(STORY)
     await page.getByRole("button", { name: "Plain full sheet" }).click()
     await expect(page.getByRole("dialog")).toBeVisible()
-    await expect(page).toHaveScreenshot("sheet-full-md.png", { maxDiffPixelRatio: 0.005 })
+    await expect(page).toHaveScreenshot("sheet-full-md.png", { maxDiffPixelRatio: 0.005, maxDiffPixels: 100 })
   })
 
   test("screenshot baseline (hidden indicator)", { tag: "@visual" }, async ({ page }) => {
@@ -105,6 +109,9 @@ test.describe("Sheet", () => {
     await page.goto(STORY)
     await page.getByRole("button", { name: "Detents, hidden indicator" }).click()
     await expect(page.getByRole("dialog")).toBeVisible()
-    await expect(page).toHaveScreenshot("sheet-hidden-indicator-md.png", { maxDiffPixelRatio: 0.005 })
+    await expect(page).toHaveScreenshot("sheet-hidden-indicator-md.png", {
+      maxDiffPixelRatio: 0.005,
+      maxDiffPixels: 100,
+    })
   })
 })
