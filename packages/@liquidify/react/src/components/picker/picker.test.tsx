@@ -1186,7 +1186,7 @@ describe("Picker — collection identity & fallback", () => {
     fireEvent.click(screen.getByRole("button", { name: LABEL }))
     const options = within(screen.getByRole("listbox")).getAllByRole("option")
     expect(options).toHaveLength(2)
-    fireEvent.click(options[1])
+    fireEvent.click(options[1] as HTMLElement)
     expect(onChange).toHaveBeenCalledWith("b")
   })
 
@@ -1205,6 +1205,20 @@ describe("Picker — collection identity & fallback", () => {
     expect(options).toHaveLength(2)
     const active = options.filter((o) => o.getAttribute("tabindex") === "0")
     expect(active).toHaveLength(1)
+  })
+
+  it("menu: a controlled value change while open keeps the current active cursor", () => {
+    const { rerender } = render(<Picker aria-label={LABEL} items={ITEMS} value="red" defaultOpen />)
+    // Seeded on red (index 0); ArrowDown moves the active cursor to green (1).
+    fireEvent.keyDown(within(screen.getByRole("listbox")).getAllByRole("option")[0] as HTMLElement, {
+      key: "ArrowDown",
+    })
+    // A parent-driven selection change (still a valid, in-range cursor) must NOT
+    // reset the active cursor back to the new selection.
+    rerender(<Picker aria-label={LABEL} items={ITEMS} value="blue" defaultOpen />)
+    const options = within(screen.getByRole("listbox")).getAllByRole("option")
+    const active = options.filter((o) => o.getAttribute("tabindex") === "0")
+    expect(active).toEqual([options[1]])
   })
 })
 

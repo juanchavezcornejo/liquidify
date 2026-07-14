@@ -117,11 +117,15 @@ export interface PickerItem {
  *
  * @remarks
  * The control renders no group text of its own, so an accessible name **must**
- * be supplied via `aria-label` / `aria-labelledby`. `asChild` is inherited from
- * the base but unused (out of scope per spec — the control is fixed internal
- * elements, ADR-0016).
+ * be supplied via `aria-label` / `aria-labelledby`. The public `ref` is narrowed
+ * to the outer root `<div>` (`ControlProps<HTMLDivElement>`, charter §4). No
+ * `asChild` seam is exposed (the base is `ControlProps`, not `SlottableProps`) —
+ * the control is fixed internal elements (ADR-0016), and its options are supplied
+ * via `items`, never as JSX children (charter §8 children role: none).
  */
-export interface PickerProps extends ControlProps, Pick<AriaAttributes, "aria-label" | "aria-labelledby"> {
+export interface PickerProps
+  extends ControlProps<HTMLDivElement>,
+    Pick<AriaAttributes, "aria-label" | "aria-labelledby"> {
   /** The selectable options, rendered in order. At least one item is required. */
   readonly items: readonly PickerItem[]
 
@@ -274,27 +278,51 @@ export const Picker = ({
   "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledby,
 }: PickerProps): ReactElement => {
-  const isControlled = value !== undefined
-  const [internalValue, setInternalValue] = useState(() => defaultValue ?? items[0]?.value ?? "")
-  const resolved = isControlled ? value : internalValue
+  // The value triad, owned by the shared controlled/uncontrolled machine (§6.1,
+  // P1.1). Replaces Picker's former local isControlled/setInternalValue copy —
+  // so a same-value select emits nothing (Object.is-equal request dropped) and a
+  // controlled↔uncontrolled mode switch dev-warns, both for free. The uncontrolled
+  // seed mirrors the old behaviour: defaultValue, else the first item, else "".
+  const [resolved, handleSelect] = useControllableState<string>({
+    value,
+    defaultValue: defaultValue ?? items[0]?.value ?? "",
+    onChange,
+    componentName: "Picker",
+    propName: "value",
+  })
+
+  // Item `value`s are the collection identity (§16.6): dev-warn on a duplicate so
+  // the silent "first match wins" resolution below is a diagnosed choice, not a
+  // hidden data-loss bug. Duplicate labels are permitted. Dev-only; production
+  // resolves the first match with no warning.
+  useEffect(() => {
+    if (process.env.NODE_ENV === "production") return
+    const seen = new Set<string>()
+    for (const item of items) {
+      if (seen.has(item.value)) {
+        // Read `error` off `console` at call time (keeps test spies observable;
+        // `no_debug_statements` guards direct console.* call sites, not this
+        // intentional dev diagnostic — mirrors useControllableState).
+        const { error: reportDuplicate } = console
+        reportDuplicate(
+          `Picker: duplicate item value ${JSON.stringify(item.value)} — item \`value\`s must be unique; ` +
+            `the first match wins and later duplicates are unreachable.`,
+        )
+        break
+      }
+      seen.add(item.value)
+    }
+  }, [items])
 
   const rootRef = useRef<HTMLDivElement>(null)
 
   const setRef = (node: HTMLDivElement | null): void => {
-    ;(rootRef as { current: HTMLDivElement | null }).current = node
+    rootRef.current = node
     if (typeof forwardedRef === "function") forwardedRef(node)
     else if (forwardedRef != null) {
-      ;(forwardedRef as { current: HTMLElement | null }).current = node
+      ;(forwardedRef as { current: HTMLDivElement | null }).current = node
     }
   }
-
-  const handleSelect = useCallback(
-    (next: string): void => {
-      if (!isControlled) setInternalValue(next)
-      onChange?.(next)
-    },
-    [isControlled, onChange],
-  )
 
   if (variant === "segmented") {
     return (
@@ -400,13 +428,26 @@ function PickerMenuImpl({
   // The open-state presentation triad (ADR-0015), owned by the shared
   // controlled/uncontrolled machine (§6.1) and forwarded to Popup as
   // controlled so Picker's root data-state and Popup always agree.
-  const [isOpen, setOpen] = useControllableState<boolean>({
+  const [rawOpen, setRawOpen] = useControllableState<boolean>({
     value: open,
     defaultValue: defaultOpen,
     onChange: onOpenChange,
     componentName: "Picker",
     propName: "open",
   })
+
+  // `disabled` HARD-SUPPRESSES open (charter §3): a `defaultOpen`/`open={true}`
+  // cannot open the panel while disabled, and every open request is dropped so
+  // `onOpenChange` never fires. The raw machine still tracks the controlled prop
+  // (so the mode-switch warning stays accurate); the effective state is gated.
+  const isOpen = disabled ? false : rawOpen
+  const setOpen = useCallback(
+    (next: boolean): void => {
+      if (disabled) return
+      setRawOpen(next)
+    },
+    [disabled, setRawOpen],
+  )
 
   // The keyboard cursor among the options (APG listbox). -1 while closed; seeded
   // to the selection (or first enabled) on open, and DOM focus follows it (A8).
@@ -419,14 +460,23 @@ function PickerMenuImpl({
   const panelRef = useRef<HTMLDivElement>(null)
 
   // Seed/reset the active option as the menu opens/closes (A8). On open, start at
-  // the current selection, else the first enabled option; on close, clear it.
+  // the current selection, else the first enabled option; on close, clear it. A
+  // live `items` change (an option removed / disabled while open) RE-RESOLVES a
+  // now-invalid cursor — keeping a prior index that is out of range or points at
+  // a freshly-disabled row would strand focus past the end.
   useEffect(() => {
     if (!isOpen) {
       setActiveIndex(-1)
       return
     }
     const seedIndex = items.findIndex((it) => it.value === selectedValue)
-    setActiveIndex((prev) => (prev >= 0 ? prev : seedIndex >= 0 ? seedIndex : edgeIndex(items, 1)))
+    setActiveIndex((prev) =>
+      prev >= 0 && prev < items.length && items[prev]?.disabled !== true
+        ? prev
+        : seedIndex >= 0
+          ? seedIndex
+          : edgeIndex(items, 1),
+    )
   }, [isOpen, items, selectedValue])
 
   // Move DOM focus onto the active option so ArrowUp/Down/Home/End and Enter/Space
@@ -462,7 +512,10 @@ function PickerMenuImpl({
     }
   }
 
-  const selectedLabel = items.find((it) => it.value === selectedValue)?.label ?? selectedValue
+  // Missing-selection fallback (a controlled `value` absent from `items`): render
+  // the empty/placeholder label — NEVER the raw `value` key (§16.6). Mirrors
+  // segmented's "no checked radio" and wheel's "no aria-activedescendant".
+  const selectedLabel = items.find((it) => it.value === selectedValue)?.label ?? ""
 
   // Both halves of the public corner placement, mapped onto Popup geometry.
   const { side: popupSide, align: popupAlign } = popupGeometryFor(placement)
@@ -496,6 +549,17 @@ function PickerMenuImpl({
             className="lq-picker-trigger"
             contentClassName="lq-picker-trigger-content"
             tabIndex={disabled ? -1 : 0}
+            onKeyDown={(e: KeyboardEvent<HTMLButtonElement>) => {
+              // APG listbox-button: ArrowDown on the collapsed trigger opens the
+              // panel; the open effect then seeds the active option (selection,
+              // else first-enabled). Enter/Space open via the native <button>
+              // click. Hard-suppressed while disabled.
+              if (disabled) return
+              if (e.key === "ArrowDown") {
+                e.preventDefault()
+                setOpen(true)
+              }
+            }}
             trailingIcon={<Icon name="chevron-up-down" className="lq-picker-chevron" />}
           >
             <span className="lq-picker-trigger-label">
