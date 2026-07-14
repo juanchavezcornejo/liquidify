@@ -127,3 +127,60 @@ Prop **names** are unchanged: `children` (role `trigger`), `items`, `preview`, `
 - RETARGET (delete + rewrite) all drag unit tests that `firePointer("pointerdown", …)` on `card()` → fire on `.lq-sheet-handle`; add a body-pointer-down-is-inert test.
 - UPDATE ref test generic `createRef<HTMLElement>()` → `createRef<HTMLDivElement>()` + new type-level assertion.
 - e2e `"dragging the sheet body down…"` comment/label updated (drag origin already at `box.y+16`, on the handle — minimal churn).
+
+---
+
+# Phase 3 breaking changes — Wave 3: Picker · SegmentedControl · DisclosureGroup
+
+Wave-3 of the Phase 3 component migration (charter: `docs/api-conventions.md`;
+audit: `docs/audit-2026-07-unified.md`). These are **breaking** public-API
+changes; the library is v0 with no back-compat shims (charter Scope).
+
+## Picker — Phase 3 breaking-change table (v0, no compat aliases)
+
+No public **prop is renamed** (see name audit in specChanges — every name already conforms to the charter + SwiftUI mapping). All breaks below are type-level or behavioral.
+
+| # | Surface | Before | After | Kind | Who breaks / migration |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `ref` type | `Ref<HTMLElement>` (inherited `ControlProps` default) | `Ref<HTMLDivElement>` (`PickerProps extends ControlProps<HTMLDivElement>`, charter §4) | type-level | Consumers who annotated `RefObject<HTMLElement>`/`createRef<HTMLElement>()` must narrow to `HTMLDivElement`. Existing test `picker.test.tsx:526` (`createRef<HTMLElement>()`) is now obsolete → deleted + replaced with a `createRef<HTMLDivElement>()` test. |
+| 2 | `menu` trigger label when controlled `value` ∉ `items` | echoes the raw `value` string (`… ?? selectedValue`, picker.tsx:465) | renders the defined empty/placeholder label — no raw key echo (matches segmented "no checked radio" / wheel "no activedescendant") | behavioral | Anyone relying on the raw-key echo (a data-loss bug); the new single fallback is documented in spec §Interaction. |
+| 3 | `disabled` + `defaultOpen`/`open={true}` | panel could seed/stay open while disabled (no guard at picker.tsx:403–409) | `disabled` hard-suppresses open — panel stays closed, `onOpenChange` never fires | behavioral | Consumers pre-opening a disabled menu; charter §3 "disabling emits nothing / suppresses all interaction". |
+| 4 | Duplicate item `value` | silent; undefined dupe behavior | dev-time `console.error` warning; production first-match wins (locked) | dev + behavioral | Collections with colliding `value`s (§16.6 identity contract). Duplicate **labels** remain valid. |
+| 5 | `menu` trigger `ArrowDown` | no-op (no handler) | opens the panel and seeds the active option (selection, else first-enabled) | behavioral (additive) | Spec §Interaction / APG listbox-button contract; a consumer relying on ArrowDown being inert (unlikely). |
+| 6 | value-triad mode switch | silent | dev-warns on controlled↔uncontrolled switch (via shared `useControllableState`) | dev behavioral | Consumers who toggled `value` between `undefined` and a string after mount; charter/§8 mode-switch is unsupported. |
+
+Spec-only truth fixes (not consumer-observable, but break `spec_lock`/`spec_impl_drift` until re-signed): §Anatomy `Popover`/`overlay.tsx`→`Popup`/`popup.tsx`; segmented `<div role="radio">`→native `<input type="radio">`; "five pickerStyle variants"→"three"; root `data-size` claim reconciled; tri-platform header reconciled to the ADR-0014 iOS baseline. `spec.lock` re-signed after edits.
+
+---
+
+## SegmentedControl — Phase 3 breaking-change table
+
+Charter: `docs/api-conventions.md`; audit: `docs/audit-2026-07-unified.md`. v0, no back-compat shims. Kinds: **type** (compile-time only), **behavior** (same name, changed runtime contract), **doc/contract** (declared truth, no shape change). **No prop or attribute renames** — every SegmentedControl name (`distribution`/`data-distribution`, `onChange`, `labelProps`, `disabled`, `size`, `value`/`defaultValue`) already conforms to the charter; SegmentedControl is the *canonical source* the other components rename toward (§5 distribution, §7 full 5-step scale).
+
+| # | Prop / shape | Before | After | Kind | Consumer migration |
+|---|---|---|---|---|---|
+| 1 | `ref` | `ref?: Ref<HTMLElement>` (inherited `SizedControlProps` default `E = HTMLElement`) | `ref?: Ref<HTMLDivElement>` — `SegmentedControlProps extends SizedControlProps<HTMLDivElement>` (charter §4 rule 1; target = `role="radiogroup"` div) | type | Retype any `useRef<HTMLElement>()` / `RefObject<HTMLElement>` bound to SegmentedControl to `HTMLDivElement`. Runtime target unchanged (already the radiogroup root). |
+| 2 | Missing controlled `value` (behavior) | a `value` matching no `.Item` silently falls back to visual index 0 — the first segment renders `aria-checked="true"` (local `indexOf` clamps the `-1` not-found sentinel to `0`) | resolves to **no selection**: every segment `aria-checked="false"`, the indicator pill rests hidden at index 0 without claiming a segment, roving `tabIndex={0}` moves to the first enabled segment for keyboard entry (via `shared/collection` `resolveActiveId`, §8 collection contract: "a missing controlled value never silently displays another selection") | behavior | A bogus/stale controlled `value` no longer shows a wrong selection. Pass a `value` that matches an `.Item`, or accept an unselected control. Same rule applies to an explicit `defaultValue` that matches nothing (uncontrolled). |
+| 3 | Duplicate `.Item` `value` | accepted silently; duplicate `value`s produce colliding React keys / an ambiguous selection | dev-mode `console.error` naming the duplicate value(s); production keeps the first occurrence and drops the rest (via `shared/collection` `resolveCollection`, §16.6 + §8) | behavior (dev warning) | Give every `.Item` a unique `value`. Duplicate visible **labels** remain fully supported (identity is `value`, never the label). |
+| 4 | Non-`.Item` children | fragments, wrapper components, and stray nodes are silently filtered out (`type === SegmentedControl.Item` filter drops them) | dev-mode `console.error` when `children` contains any non-`.Item` node (fragments/wrappers/text); production still filters so a shipped app degrades rather than crashes (charter §8 `items` role: "arbitrary children are a dev-mode error") | behavior (dev warning) | Pass only `SegmentedControl.Item` children directly (no Fragment/`.map` wrapper element around them; a bare array from `.map` is fine). |
+| 5 | `onChange` firing (behavior) | fires when the local `select()` sees `next.value !== resolved` | fires **exactly once per accepted request** through `useControllableState` (§6.1 shared triad; §8 callback contract): no-op re-selection, disabled interaction, and a parent-driven controlled change all emit nothing | behavior | Consumers counting emissions per gesture may see fewer/none for no-op taps. Parent-driven `value` changes never re-enter `onChange`. |
+| 6 | Controlled↔uncontrolled mode switch | undetected; switching between `value` and `defaultValue` after mount silently mis-behaves | dev-mode `console.error` (via `useControllableState` mode guard, §8) | behavior (dev warning) | Decide the mode at mount and keep it for the component's lifetime. |
+| 7 | `SegmentedControlSize` | `export type SegmentedControlSize = Size` (bare alias of the shared union) | `export type SegmentedControlSize = Extract<Size, "mini" \| "small" \| "regular" \| "large" \| "xlarge">` — an explicit own `Extract` (charter §7 rules 3–4: no cross-aliasing; sizable-ness readable from the type graph) | type (resolved type identical) | None — the resolved union is byte-identical (all five members). Cosmetic type-source change so the scale can evolve without aliasing bare `Size`. |
+| 8 | `asChild` (doc drift) | component + props TSDoc claim `asChild` is "inherited from the base but unused" | claim removed — `SizedControlProps` does **not** carry `asChild` (it lives on the opt-in `SlottableProps` mixin), so the surface already type-rejects `asChild`; TSDoc made truthful | doc/contract | None. `asChild=` was already a type error; docs now say so. |
+| 9 | `tint` (doc drift) | spec Out-of-scope claims `SegmentedControlProps extends Omit<SizedControlProps, "tint">` | claim corrected to `extends SizedControlProps` — the sized base is tint-free by construction (no `Omit`); `tint=` remains a type error and no `data-tint` is written (charter §2/§6; P0.B6 lock) | doc/contract | None. |
+| 10 | `children` role (contract) | undocumented | declared `children role: items` in `.Item`-parent TSDoc + spec anatomy; `.Item` children role: `label` (charter §8) | doc/contract | None. |
+| 11 | SwiftUI→React prop map | absent from `spec.md` | added `### SwiftUI → React prop map` under Variants (charter §6 rule 3; audit §11) | doc/contract | None. |
+
+Exports unchanged: `SegmentedControl`, `SegmentedControlProps`, `SegmentedControlItemProps`, `SegmentedControlSize`. No new exported members (contrast ContextMenu/Alert, which added `id`).
+
+---
+
+## DisclosureGroup — Phase 3 breaking-change table (v0, no compat aliases)
+
+| # | Change | Before | After | Kind | Consumer impact & remediation |
+|---|--------|--------|-------|------|------------------------------|
+| 1 | **Remove public `onClick`** (charter §1) | `onClick?: (event: MouseEvent<HTMLButtonElement>) => void` — fired on every header activation before state resolved | prop deleted from `DisclosureGroupProps`; header's internal `onClick` wiring is now an implementation detail | Runtime + type break | Consumers using `onClick` for analytics/haptics/side-effects migrate to `onExpandedChange(next)` (fires on every toggle, both modes). No `onPress` replacement — DisclosureGroup is a value/presentation control, not a command control (§1 rule 4). Passing `onClick` becomes a TS error and is silently ignored at runtime. |
+| 2 | **Narrow `ref` type** (charter §4) | `ref?: Ref<HTMLElement>` (inherited, bare) | `ref?: Ref<HTMLDivElement>` (semantic root `.lq-disclosure-group` div) | Type break (runtime target unchanged) | Source-compatible for consumers who annotated `useRef<HTMLDivElement>()` or read from a callback ref; breaks consumers who bound `RefObject<HTMLElement>` and now pass a wider ref — retype to `HTMLDivElement`. |
+| 3 | **Add `labelProps`** (charter §2, fixes DatePicker §7 spec phantom) | no per-instance label typography seam; restyling required passing a whole `<Text>` node as `label` | `labelProps?: LabelProps` (shared `Pick<TextProps, "variant"\|"weight"\|"color"\|"tint"\|"tracking"\|"transform"\|"italic"\|"lineHeight"\|"wrap">` from `shared/text-label`), spread last into the header's primary `TextLabel` | Additive (non-breaking) | New optional prop; existing call sites unaffected. Makes DatePicker's spec'd `labelProps` pass-through to DisclosureGroup truthful. |
+| 4 | **Delete obsolete `onClick` unit tests, add replacement failing test** (charter test policy) | `describe("DisclosureGroup — onClick")` — 3 tests asserting onClick fires on pointer/Enter and is suppressed while disabled | those 3 tests deleted (convention invalidated them); new failing test asserts DisclosureGroup exposes no public click-level prop and a stray `onClick` is not wired to a consumer handler | Test-surface break (in-policy) | Recorded here per charter: an obsolete test is deleted beside a new failing test, never edited to fit the implementation. |
+| 5 | **Header `:focus-visible` ring added** (audit §6.10/§7, WCAG 2.2 SC 2.4.13) | `.lq-disclosure-group-header` had no keyboard focus indicator | header joins the shared LIBRARY FOCUS RING selector list | Additive visual change | New keyboard-focus outline appears; e2e visual baselines for the header regenerate. |
