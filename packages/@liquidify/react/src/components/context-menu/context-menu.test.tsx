@@ -17,7 +17,7 @@
 
 /// <reference types="@testing-library/jest-dom" />
 import { act, cleanup, createEvent, fireEvent, render, screen } from "@testing-library/react"
-import { createRef } from "react"
+import { createRef, StrictMode } from "react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { runAxeUnit } from "../../test-utils/axe-unit"
 import { ContextMenu, type ContextMenuItem } from "./context-menu"
@@ -28,7 +28,11 @@ afterEach(() => {
 
 const source = <button type="button">Message bubble</button>
 
-const ITEMS: ContextMenuItem[] = [{ label: "Copy" }, { label: "Share" }, { label: "Delete", role: "destructive" }]
+const ITEMS: ContextMenuItem[] = [
+  { id: "copy", label: "Copy" },
+  { id: "share", label: "Share" },
+  { id: "delete", label: "Delete", role: "destructive" },
+]
 
 // jsdom's PointerEvent constructor drops `clientX`/`clientY` from the init
 // dict (mirrors slider.test.tsx / long-press.test.tsx). Construct the event
@@ -40,6 +44,8 @@ const firePointer = (el: Element, kind: Pointer, init: { clientX?: number; clien
   if (init.clientY !== undefined) Object.defineProperty(ev, "clientY", { value: init.clientY })
   fireEvent(el, ev)
 }
+
+const sourceHost = (): HTMLElement => document.querySelector(".lq-context-menu-source") as HTMLElement
 
 // ---------------------------------------------------------------------------
 // 1. Closed rendering
@@ -53,14 +59,13 @@ describe("ContextMenu — closed", () => {
 
   it("the closed source carries no data-state", () => {
     render(<ContextMenu items={ITEMS}>{source}</ContextMenu>)
-    expect(document.querySelector(".lq-context-menu-source")).not.toHaveAttribute("data-state")
+    expect(sourceHost()).not.toHaveAttribute("data-state")
   })
 
   it("advertises aria-haspopup=menu and aria-expanded=false on the source", () => {
     render(<ContextMenu items={ITEMS}>{source}</ContextMenu>)
-    const wrapper = document.querySelector(".lq-context-menu-source") as HTMLElement
-    expect(wrapper).toHaveAttribute("aria-haspopup", "menu")
-    expect(wrapper).toHaveAttribute("aria-expanded", "false")
+    expect(sourceHost()).toHaveAttribute("aria-haspopup", "menu")
+    expect(sourceHost()).toHaveAttribute("aria-expanded", "false")
   })
 })
 
@@ -77,7 +82,7 @@ describe("ContextMenu — open gestures", () => {
 
   it("a long-press hold arms then opens the menu", () => {
     render(<ContextMenu items={ITEMS}>{source}</ContextMenu>)
-    const wrapper = document.querySelector(".lq-context-menu-source") as HTMLElement
+    const wrapper = sourceHost()
     firePointer(wrapper, "pointerDown", { clientX: 0, clientY: 0 })
     expect(wrapper).toHaveAttribute("data-state", "armed")
     expect(screen.queryByRole("menu")).not.toBeInTheDocument()
@@ -88,7 +93,7 @@ describe("ContextMenu — open gestures", () => {
 
   it("a hold cancelled by movement past the deadzone does not open the menu", () => {
     render(<ContextMenu items={ITEMS}>{source}</ContextMenu>)
-    const wrapper = document.querySelector(".lq-context-menu-source") as HTMLElement
+    const wrapper = sourceHost()
     firePointer(wrapper, "pointerDown", { clientX: 0, clientY: 0 })
     firePointer(wrapper, "pointerMove", { clientX: 50, clientY: 0 })
     expect(wrapper).not.toHaveAttribute("data-state")
@@ -98,7 +103,7 @@ describe("ContextMenu — open gestures", () => {
 
   it("contextmenu (right-click) opens the menu immediately, preventing the native menu", () => {
     render(<ContextMenu items={ITEMS}>{source}</ContextMenu>)
-    const wrapper = document.querySelector(".lq-context-menu-source") as HTMLElement
+    const wrapper = sourceHost()
     const event = new MouseEvent("contextmenu", { bubbles: true, cancelable: true })
     const preventDefault = vi.spyOn(event, "preventDefault")
     fireEvent(wrapper, event)
@@ -108,8 +113,7 @@ describe("ContextMenu — open gestures", () => {
 
   it.each(["Enter", " ", "ContextMenu"])("keyboard '%s' opens the menu immediately", (key) => {
     render(<ContextMenu items={ITEMS}>{source}</ContextMenu>)
-    const wrapper = document.querySelector(".lq-context-menu-source") as HTMLElement
-    fireEvent.keyDown(wrapper, { key })
+    fireEvent.keyDown(sourceHost(), { key })
     expect(screen.getByRole("menu")).toBeInTheDocument()
   })
 
@@ -117,6 +121,19 @@ describe("ContextMenu — open gestures", () => {
     render(<ContextMenu items={ITEMS}>{source}</ContextMenu>)
     fireEvent.click(screen.getByRole("button", { name: "Message bubble" }))
     expect(screen.queryByRole("menu")).not.toBeInTheDocument()
+  })
+
+  it("an unmount during an in-flight long-press clears the pending open (no onOpenChange after unmount)", () => {
+    const onOpenChange = vi.fn()
+    const { unmount } = render(
+      <ContextMenu items={ITEMS} onOpenChange={onOpenChange}>
+        {source}
+      </ContextMenu>,
+    )
+    firePointer(sourceHost(), "pointerDown", { clientX: 0, clientY: 0 })
+    unmount()
+    act(() => vi.advanceTimersByTime(500))
+    expect(onOpenChange).not.toHaveBeenCalled()
   })
 })
 
@@ -141,11 +158,24 @@ describe("ContextMenu — outside dismissal", () => {
         {source}
       </ContextMenu>,
     )
-    // Popup listens on document for an outside pointer-down (target outside the
-    // trigger + panel) — click bare <body> to dismiss.
     fireEvent.pointerDown(document.body)
     expect(onOpenChange).toHaveBeenCalledWith(false)
     expect(screen.queryByRole("menu")).not.toBeInTheDocument()
+  })
+
+  it("leaves pre-existing body siblings interactive while open (non-modal, no hide-others)", () => {
+    const sibling = document.createElement("div")
+    sibling.setAttribute("data-testid", "page-sibling")
+    document.body.appendChild(sibling)
+    render(
+      <ContextMenu items={ITEMS} defaultOpen>
+        {source}
+      </ContextMenu>,
+    )
+    expect(screen.getByRole("menu")).toBeInTheDocument()
+    expect(sibling).not.toHaveAttribute("inert")
+    expect(sibling).not.toHaveAttribute("aria-hidden")
+    document.body.removeChild(sibling)
   })
 })
 
@@ -198,7 +228,7 @@ describe("ContextMenu — items", () => {
 
   it("renders a leading icon when an item supplies one", () => {
     render(
-      <ContextMenu items={[{ label: "Copy", icon: <svg data-testid="icon-glyph" /> }]} defaultOpen>
+      <ContextMenu items={[{ id: "copy", label: "Copy", icon: <svg data-testid="icon-glyph" /> }]} defaultOpen>
         {source}
       </ContextMenu>,
     )
@@ -218,7 +248,7 @@ describe("ContextMenu — items", () => {
     const onPress = vi.fn()
     const onOpenChange = vi.fn()
     render(
-      <ContextMenu items={[{ label: "Copy", onPress }]} defaultOpen onOpenChange={onOpenChange}>
+      <ContextMenu items={[{ id: "copy", label: "Copy", onPress }]} defaultOpen onOpenChange={onOpenChange}>
         {source}
       </ContextMenu>,
     )
@@ -228,9 +258,25 @@ describe("ContextMenu — items", () => {
     expect(screen.queryByRole("menu")).not.toBeInTheDocument()
   })
 
+  it("item-press runs item.onPress BEFORE the close onOpenChange(false)", () => {
+    const calls: string[] = []
+    const onOpenChange = vi.fn(() => calls.push("close"))
+    render(
+      <ContextMenu
+        items={[{ id: "copy", label: "Copy", onPress: () => calls.push("press") }]}
+        defaultOpen
+        onOpenChange={onOpenChange}
+      >
+        {source}
+      </ContextMenu>,
+    )
+    fireEvent.click(screen.getByRole("menuitem", { name: "Copy" }))
+    expect(calls).toEqual(["press", "close"])
+  })
+
   it("an item without onPress still closes on item-press", () => {
     render(
-      <ContextMenu items={[{ label: "Copy" }]} defaultOpen>
+      <ContextMenu items={[{ id: "copy", label: "Copy" }]} defaultOpen>
         {source}
       </ContextMenu>,
     )
@@ -243,7 +289,10 @@ describe("ContextMenu — items", () => {
     const onOpenChange = vi.fn()
     render(
       <ContextMenu
-        items={[{ label: "Copy" }, { label: "Delete", disabled: true, onPress }]}
+        items={[
+          { id: "copy", label: "Copy" },
+          { id: "delete", label: "Delete", disabled: true, onPress },
+        ]}
         defaultOpen
         onOpenChange={onOpenChange}
       >
@@ -261,11 +310,36 @@ describe("ContextMenu — items", () => {
 
   it("seeds roving focus to the first ENABLED item, skipping a leading item-disabled row", () => {
     render(
-      <ContextMenu items={[{ label: "Unavailable", disabled: true }, { label: "Copy" }]} defaultOpen>
+      <ContextMenu
+        items={[
+          { id: "unavailable", label: "Unavailable", disabled: true },
+          { id: "copy", label: "Copy" },
+        ]}
+        defaultOpen
+      >
         {source}
       </ContextMenu>,
     )
     expect(document.activeElement).toBe(screen.getByRole("menuitem", { name: "Copy" }))
+  })
+
+  it("with a leading disabled item + defaultOpen, the disabled row is never the roving cursor (no transient index-0 frame)", () => {
+    render(
+      <ContextMenu
+        items={[
+          { id: "unavailable", label: "Unavailable", disabled: true },
+          { id: "copy", label: "Copy" },
+        ]}
+        defaultOpen
+      >
+        {source}
+      </ContextMenu>,
+    )
+    // Lazy-seeded to the first enabled row: the disabled leading row carries the
+    // inert -1 tabindex on the FIRST commit (never a 0 that a later effect
+    // corrects), and the enabled row owns the cursor.
+    expect(screen.getByRole("menuitem", { name: "Unavailable" })).toHaveAttribute("tabindex", "-1")
+    expect(screen.getByRole("menuitem", { name: "Copy" })).toHaveAttribute("tabindex", "0")
   })
 })
 
@@ -276,6 +350,20 @@ describe("ContextMenu — keyboard roving + Escape", () => {
   it("moves focus to the first item on open (APG menu)", () => {
     render(
       <ContextMenu items={ITEMS} defaultOpen>
+        {source}
+      </ContextMenu>,
+    )
+    expect(document.activeElement).toBe(screen.getByRole("menuitem", { name: "Copy" }))
+  })
+
+  it("moves focus to the first enabled item on programmatic controlled open", () => {
+    const { rerender } = render(
+      <ContextMenu items={ITEMS} open={false}>
+        {source}
+      </ContextMenu>,
+    )
+    rerender(
+      <ContextMenu items={ITEMS} open>
         {source}
       </ContextMenu>,
     )
@@ -314,7 +402,14 @@ describe("ContextMenu — keyboard roving + Escape", () => {
 
   it("ArrowDown skips an item-disabled row; ArrowDown at the last enabled clamps", () => {
     render(
-      <ContextMenu items={[{ label: "A" }, { label: "B", disabled: true }, { label: "C" }]} defaultOpen>
+      <ContextMenu
+        items={[
+          { id: "a", label: "A" },
+          { id: "b", label: "B", disabled: true },
+          { id: "c", label: "C" },
+        ]}
+        defaultOpen
+      >
         {source}
       </ContextMenu>,
     )
@@ -354,7 +449,7 @@ describe("ContextMenu — keyboard roving + Escape", () => {
     )
     fireEvent.keyDown(document, { key: "Escape" })
     expect(screen.queryByRole("menu")).not.toBeInTheDocument()
-    expect(document.activeElement).toBe(document.querySelector(".lq-context-menu-source"))
+    expect(document.activeElement).toBe(sourceHost())
   })
 
   it("dismissed: an outside pointer-down closes", () => {
@@ -383,6 +478,57 @@ describe("ContextMenu — controlled / glass / placement", () => {
     expect(onOpenChange).toHaveBeenCalledWith(false)
     // open is still true (controlled) → stays mounted.
     expect(screen.getByRole("menu")).toBeInTheDocument()
+  })
+
+  it("a controlled request re-emitting the current open value fires no extra onOpenChange", () => {
+    const onOpenChange = vi.fn()
+    render(
+      <ContextMenu items={ITEMS} open={false} onOpenChange={onOpenChange}>
+        {source}
+      </ContextMenu>,
+    )
+    // A plain click never opens; the value stays false — no notification.
+    fireEvent.click(screen.getByRole("button", { name: "Message bubble" }))
+    expect(onOpenChange).not.toHaveBeenCalled()
+  })
+
+  it("a later defaultOpen change is ignored once mounted (uncontrolled seed reads once)", () => {
+    const { rerender } = render(
+      <ContextMenu items={ITEMS} defaultOpen={false}>
+        {source}
+      </ContextMenu>,
+    )
+    rerender(
+      <ContextMenu items={ITEMS} defaultOpen>
+        {source}
+      </ContextMenu>,
+    )
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument()
+  })
+
+  it("warns in dev when the open mode switches controlled ↔ uncontrolled", () => {
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {})
+    const { rerender } = render(
+      <ContextMenu items={ITEMS} open={false}>
+        {source}
+      </ContextMenu>,
+    )
+    rerender(<ContextMenu items={ITEMS}>{source}</ContextMenu>)
+    expect(spy).toHaveBeenCalledWith(expect.stringContaining("ContextMenu"))
+    spy.mockRestore()
+  })
+
+  it("onOpenChange receives a boolean, never a DOM event", () => {
+    const onOpenChange = vi.fn()
+    render(
+      <ContextMenu items={ITEMS} defaultOpen onOpenChange={onOpenChange}>
+        {source}
+      </ContextMenu>,
+    )
+    fireEvent.click(screen.getByRole("menuitem", { name: "Copy" }))
+    expect(onOpenChange).toHaveBeenCalledTimes(1)
+    expect(onOpenChange).toHaveBeenCalledWith(false)
+    expect(typeof onOpenChange.mock.calls[0]?.[0]).toBe("boolean")
   })
 
   it("renders the panel as a glass Popup surface with no caret", () => {
@@ -417,13 +563,22 @@ describe("ContextMenu — controlled / glass / placement", () => {
     expect(panel).toHaveAttribute("data-glass-material", "clear")
   })
 
-  it("labels the panel 'Context menu'", () => {
+  it("labels the panel 'Context menu' by default", () => {
     render(
       <ContextMenu items={ITEMS} defaultOpen>
         {source}
       </ContextMenu>,
     )
     expect(screen.getByRole("menu")).toHaveAttribute("aria-label", "Context menu")
+  })
+
+  it("forwards a supplied aria-label to the panel, overriding the default", () => {
+    render(
+      <ContextMenu items={ITEMS} defaultOpen aria-label="Message actions">
+        {source}
+      </ContextMenu>,
+    )
+    expect(screen.getByRole("menu")).toHaveAttribute("aria-label", "Message actions")
   })
 
   it("has no axe-detectable violations when open", async () => {
@@ -434,34 +589,76 @@ describe("ContextMenu — controlled / glass / placement", () => {
     )
     expect(await runAxeUnit(document.querySelector(".lq-context-menu-panel") as Element)).toEqual([])
   })
+
+  it("opens correctly under StrictMode double-mount with no duplicate menus", () => {
+    render(
+      <StrictMode>
+        <ContextMenu items={ITEMS} defaultOpen>
+          {source}
+        </ContextMenu>
+      </StrictMode>,
+    )
+    expect(screen.getAllByRole("menu")).toHaveLength(1)
+    expect(document.activeElement).toBe(screen.getByRole("menuitem", { name: "Copy" }))
+  })
 })
 
 // ---------------------------------------------------------------------------
-// Truthful prop base (P0.B6): ref reaches a real node, tint is not accepted
+// 8. Ref forwarding — the SOURCE HOST, always attached (charter §4, P0.B6)
 // ---------------------------------------------------------------------------
-describe("ContextMenu — ref forwarding (P0.B6)", () => {
-  it("forwards ref to the rendered menu panel — the documented semantic root", () => {
-    const ref = createRef<HTMLElement>()
+describe("ContextMenu — ref forwarding to the source host (charter §4)", () => {
+  it("forwards ref to the always-attached source host while the menu is CLOSED", () => {
+    const ref = createRef<HTMLDivElement>()
+    render(
+      <ContextMenu items={ITEMS} ref={ref}>
+        {source}
+      </ContextMenu>,
+    )
+    // The retargeted ref reaches the invisible source wrapper — non-null even
+    // while closed (the panel is not mounted; the source always is).
+    expect(ref.current).toBeInstanceOf(HTMLDivElement)
+    expect(ref.current).toHaveClass("lq-context-menu-source")
+    expect(document.body.contains(ref.current)).toBe(true)
+  })
+
+  it("targets the source host, NOT the portalled panel (ref.current holds no menu items)", () => {
+    const ref = createRef<HTMLDivElement>()
     render(
       <ContextMenu items={ITEMS} defaultOpen ref={ref}>
         {source}
       </ContextMenu>,
     )
-    // `ref` rides in on the shared base type — it must reach a REAL rendered
-    // node, never stay a silent no-op (audit P0.B6: context-menu.tsx never
-    // destructures `ref`, so a consumer's ref is null forever).
-    expect(ref.current).toBeInstanceOf(HTMLElement)
-    expect(document.body.contains(ref.current)).toBe(true)
-    // The semantic root owns the menu content.
-    expect((ref.current as HTMLElement).contains(screen.getByRole("menuitem", { name: "Copy" }))).toBe(true)
+    expect(ref.current).toHaveClass("lq-context-menu-source")
+    expect(ref.current?.contains(screen.getByRole("menuitem", { name: "Copy" }))).toBe(false)
+  })
+
+  it("keeps the same node across an open → close → open cycle", () => {
+    const ref = createRef<HTMLDivElement>()
+    const { rerender } = render(
+      <ContextMenu items={ITEMS} open={false} ref={ref}>
+        {source}
+      </ContextMenu>,
+    )
+    const closed = ref.current
+    rerender(
+      <ContextMenu items={ITEMS} open ref={ref}>
+        {source}
+      </ContextMenu>,
+    )
+    const opened = ref.current
+    rerender(
+      <ContextMenu items={ITEMS} open={false} ref={ref}>
+        {source}
+      </ContextMenu>,
+    )
+    expect(closed).not.toBeNull()
+    expect(opened).toBe(closed)
+    expect(ref.current).toBe(closed)
   })
 })
 
 describe("ContextMenu — tint is not on the public surface (P0.B6)", () => {
   it("type-rejects tint: the visual contract has no tint axis (no accept-and-ignore)", () => {
-    // The directive below must be CONSUMED, i.e. `tint` must be a type error.
-    // While ContextMenu still inherits `tint` from its base, the directive is
-    // unused and `pnpm typecheck` fails (TS2578) — the failing state.
     render(
       // @ts-expect-error — ContextMenu does not support `tint`; it must not accept-and-ignore it
       <ContextMenu items={ITEMS} tint="red">
@@ -469,5 +666,231 @@ describe("ContextMenu — tint is not on the public surface (P0.B6)", () => {
       </ContextMenu>,
     )
     expect(screen.getByRole("button", { name: "Message bubble" })).toBeInTheDocument()
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 9. Collection identity — id-keyed rows (§16.6, P1.5)
+// ---------------------------------------------------------------------------
+describe("ContextMenu — collection identity (§16.6)", () => {
+  it("renders two items with duplicate labels but distinct ids, no key warning", () => {
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {})
+    render(
+      <ContextMenu
+        items={[
+          { id: "copy-a", label: "Copy" },
+          { id: "copy-b", label: "Copy" },
+        ]}
+        defaultOpen
+      >
+        {source}
+      </ContextMenu>,
+    )
+    expect(screen.getAllByRole("menuitem", { name: "Copy" })).toHaveLength(2)
+    expect(spy).not.toHaveBeenCalled()
+    spy.mockRestore()
+  })
+
+  it("dev-errors on a duplicate id and keeps only the first occurrence", () => {
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {})
+    render(
+      <ContextMenu
+        items={[
+          { id: "dup", label: "First" },
+          { id: "dup", label: "Second" },
+        ]}
+        defaultOpen
+      >
+        {source}
+      </ContextMenu>,
+    )
+    expect(spy).toHaveBeenCalledWith(expect.stringContaining("dup"))
+    expect(screen.getByRole("menuitem", { name: "First" })).toBeInTheDocument()
+    expect(screen.queryByRole("menuitem", { name: "Second" })).not.toBeInTheDocument()
+    spy.mockRestore()
+  })
+
+  it("opens an empty items list as an empty role=menu (no rows, no crash)", () => {
+    render(
+      <ContextMenu items={[]} defaultOpen>
+        {source}
+      </ContextMenu>,
+    )
+    const menu = screen.getByRole("menu")
+    expect(menu).toBeInTheDocument()
+    expect(screen.queryAllByRole("menuitem")).toHaveLength(0)
+  })
+
+  it("renders a single item", () => {
+    render(
+      <ContextMenu items={[{ id: "only", label: "Only" }]} defaultOpen>
+        {source}
+      </ContextMenu>,
+    )
+    expect(screen.getByRole("menuitem", { name: "Only" })).toBeInTheDocument()
+  })
+
+  it("with every item disabled, nothing is focused and there is no crash", () => {
+    render(
+      <ContextMenu
+        items={[
+          { id: "a", label: "A", disabled: true },
+          { id: "b", label: "B", disabled: true },
+        ]}
+        defaultOpen
+      >
+        {source}
+      </ContextMenu>,
+    )
+    expect(screen.getByRole("menuitem", { name: "A" })).toHaveAttribute("tabindex", "-1")
+    expect(screen.getByRole("menuitem", { name: "B" })).toHaveAttribute("tabindex", "-1")
+    expect(document.activeElement).not.toBe(screen.getByRole("menuitem", { name: "A" }))
+    expect(document.activeElement).not.toBe(screen.getByRole("menuitem", { name: "B" }))
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 10. Active-item reconciliation — id-based roving cursor (§7 B)
+// ---------------------------------------------------------------------------
+describe("ContextMenu — active-item reconciliation (§7 B)", () => {
+  const three: ContextMenuItem[] = [
+    { id: "a", label: "A" },
+    { id: "b", label: "B" },
+    { id: "c", label: "C" },
+  ]
+
+  it("re-resolves focus to a valid enabled row when the active item is REMOVED while open", () => {
+    const { rerender } = render(
+      <ContextMenu items={three} defaultOpen>
+        {source}
+      </ContextMenu>,
+    )
+    // Move the cursor onto B, then remove B.
+    fireEvent.keyDown(screen.getByRole("menuitem", { name: "A" }), { key: "ArrowDown" })
+    expect(document.activeElement).toBe(screen.getByRole("menuitem", { name: "B" }))
+    rerender(
+      <ContextMenu
+        items={[
+          { id: "a", label: "A" },
+          { id: "c", label: "C" },
+        ]}
+        defaultOpen
+      >
+        {source}
+      </ContextMenu>,
+    )
+    // The cursor resolves to a valid enabled row (not the removed one).
+    const active = document.activeElement as HTMLElement
+    expect(active).toHaveAttribute("role", "menuitem")
+    expect(["A", "C"]).toContain(active.textContent)
+  })
+
+  it("re-resolves focus to the next enabled row when the active item is DISABLED while open", () => {
+    const { rerender } = render(
+      <ContextMenu items={three} defaultOpen>
+        {source}
+      </ContextMenu>,
+    )
+    fireEvent.keyDown(screen.getByRole("menuitem", { name: "A" }), { key: "ArrowDown" })
+    expect(document.activeElement).toBe(screen.getByRole("menuitem", { name: "B" }))
+    rerender(
+      <ContextMenu
+        items={[
+          { id: "a", label: "A" },
+          { id: "b", label: "B", disabled: true },
+          { id: "c", label: "C" },
+        ]}
+        defaultOpen
+      >
+        {source}
+      </ContextMenu>,
+    )
+    expect(document.activeElement).toBe(screen.getByRole("menuitem", { name: "C" }))
+  })
+
+  it("preserves the id-based cursor when items are REORDERED (does not reset to index 0)", () => {
+    const { rerender } = render(
+      <ContextMenu items={three} defaultOpen>
+        {source}
+      </ContextMenu>,
+    )
+    fireEvent.keyDown(screen.getByRole("menuitem", { name: "A" }), { key: "ArrowDown" })
+    expect(document.activeElement).toBe(screen.getByRole("menuitem", { name: "B" }))
+    // New array identity, reordered contents (C, B, A).
+    rerender(
+      <ContextMenu
+        items={[
+          { id: "c", label: "C" },
+          { id: "b", label: "B" },
+          { id: "a", label: "A" },
+        ]}
+        defaultOpen
+      >
+        {source}
+      </ContextMenu>,
+    )
+    // The cursor stays on B (identity), NOT reset to the first row.
+    expect(document.activeElement).toBe(screen.getByRole("menuitem", { name: "B" }))
+  })
+
+  it("re-seeds to the first enabled row on reopen (cursor resets on close)", () => {
+    const { rerender } = render(
+      <ContextMenu items={three} open>
+        {source}
+      </ContextMenu>,
+    )
+    fireEvent.keyDown(screen.getByRole("menuitem", { name: "A" }), { key: "End" })
+    expect(document.activeElement).toBe(screen.getByRole("menuitem", { name: "C" }))
+    rerender(
+      <ContextMenu items={three} open={false}>
+        {source}
+      </ContextMenu>,
+    )
+    rerender(
+      <ContextMenu items={three} open>
+        {source}
+      </ContextMenu>,
+    )
+    expect(document.activeElement).toBe(screen.getByRole("menuitem", { name: "A" }))
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 11. labelProps seam (charter §2, ADR-0028)
+// ---------------------------------------------------------------------------
+describe("ContextMenu — labelProps typography seam (charter §2)", () => {
+  it("spreads component-level labelProps uniformly into every item label", () => {
+    render(
+      <ContextMenu items={ITEMS} defaultOpen labelProps={{ weight: "bold" }}>
+        {source}
+      </ContextMenu>,
+    )
+    for (const name of ["Copy", "Share", "Delete"]) {
+      const label = screen.getByRole("menuitem", { name }).querySelector(".lq-text") as HTMLElement
+      expect(label).toHaveAttribute("data-weight", "bold")
+    }
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 12. P0.B4 — the source host is a non-form <div>: no invalid `disabled` attr
+// ---------------------------------------------------------------------------
+describe("ContextMenu — source host (P0.B4)", () => {
+  it("renders no `disabled` attribute on the non-form source <div>", () => {
+    render(<ContextMenu items={ITEMS}>{source}</ContextMenu>)
+    expect(sourceHost()).not.toHaveAttribute("disabled")
+  })
+
+  it("preserves the source child's own handlers (Slot does not disabled-suppress them)", () => {
+    const onClick = vi.fn()
+    render(
+      <ContextMenu items={ITEMS}>
+        <button type="button" onClick={onClick}>
+          Message bubble
+        </button>
+      </ContextMenu>,
+    )
+    fireEvent.click(screen.getByRole("button", { name: "Message bubble" }))
+    expect(onClick).toHaveBeenCalledOnce()
   })
 })
