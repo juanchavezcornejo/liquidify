@@ -27,10 +27,11 @@
 import { Backdrop, Material } from "@liquidify/glass"
 import { cleanup, createEvent, fireEvent, render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { createRef } from "react"
+import { createRef, type Ref } from "react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { describeControlledStateContract } from "../../shared/use-controllable-state.matrix"
 import { runAxeUnit } from "../../test-utils/axe-unit"
-import { Picker, type PickerItem } from "./picker"
+import { Picker, type PickerItem, type PickerProps } from "./picker"
 
 // ---------------------------------------------------------------------------
 // Shared fixtures
@@ -522,11 +523,19 @@ describe("Picker — glass surface contract", () => {
 // 10. ref forwarding
 // ---------------------------------------------------------------------------
 describe("Picker — ref forwarding", () => {
-  it("forwards a ref to the root wrapper div", () => {
-    const ref = createRef<HTMLElement>()
+  it("forwards a ref to the root wrapper div, typed HTMLDivElement (charter §4)", () => {
+    // The public ref narrows to the root <div> — `PickerProps extends
+    // ControlProps<HTMLDivElement>`. A `createRef<HTMLDivElement>()` (not the
+    // former widened `createRef<HTMLElement>()`) attaches to the data-variant
+    // root. The type-level lock below fails to compile against the old wide ref.
+    const ref = createRef<HTMLDivElement>()
     render(<Picker aria-label={LABEL} items={ITEMS} ref={ref} />)
     expect(ref.current).toBeInstanceOf(HTMLDivElement)
     expect(ref.current).toHaveAttribute("data-variant", "menu")
+    // Type-level: PickerProps["ref"] is Ref<HTMLDivElement> (assignment only
+    // type-checks when the prop is narrowed; a widened Ref<HTMLElement> rejects).
+    const _typedRef: Ref<HTMLDivElement> | undefined = ({ items: ITEMS } as PickerProps).ref
+    void _typedRef
   })
 
   it("supports a callback ref", () => {
@@ -1054,5 +1063,203 @@ describe("Picker menu — controlled open (open/onOpenChange)", () => {
     fireEvent.keyDown(document, { key: "Escape" })
     expect(onOpenChange).toHaveBeenLastCalledWith(false)
     expect(screen.queryByRole("listbox")).not.toBeInTheDocument()
+  })
+})
+
+// ---------------------------------------------------------------------------
+// value triad — the shared controlled/uncontrolled ten-case matrix (§9).
+// Picker's `value` migrated onto the shared `useControllableState` machine
+// (P1.1). Before the migration case 8 (mode-switch dev-warn) and the
+// same-value silent case (a menu re-select of the current value) are RED.
+// ---------------------------------------------------------------------------
+const VALUE_LABEL = "Color"
+const openMenuAndPick = (optionName: RegExp): void => {
+  fireEvent.click(screen.getByRole("button", { name: VALUE_LABEL }))
+  fireEvent.click(within(screen.getByRole("listbox")).getByRole("option", { name: optionName }))
+}
+
+describeControlledStateContract<string>({
+  componentName: "Picker",
+  propName: "value",
+  initial: "red",
+  other: "blue",
+  expectedRequest: "green",
+  element: ({ value, defaultValue, onChange }) => (
+    <Picker aria-label={VALUE_LABEL} items={ITEMS} value={value} defaultValue={defaultValue} onChange={onChange} />
+  ),
+  readValue: () => screen.getByRole("button", { name: VALUE_LABEL }).getAttribute("data-value") ?? "",
+  requestChange: () => openMenuAndPick(/green/i),
+  ssrMarker: (value) => `data-value="${value}"`,
+  silentInteractions: [
+    {
+      name: "a menu re-select of the current value (§6 same-value policy)",
+      element: (onChange) => <Picker aria-label={VALUE_LABEL} items={ITEMS} defaultValue="red" onChange={onChange} />,
+      interact: () => openMenuAndPick(/red/i),
+    },
+    {
+      name: "a disabled trigger activation (§7)",
+      element: (onChange) => <Picker aria-label={VALUE_LABEL} items={ITEMS} disabled onChange={onChange} />,
+      interact: () => fireEvent.click(screen.getByRole("button", { name: VALUE_LABEL })),
+    },
+  ],
+})
+
+// ---------------------------------------------------------------------------
+// open triad — disabled hard-suppress + mode-switch (charter §3).
+// The full ten-case matrix is not run through the shared harness for the open
+// triad: its case 10 (SSR) renders the panel OPEN, and an open Popup portals to
+// <body> — react-dom's server renderer throws on portals. The client-observable
+// contract is covered by "controlled open" / "open lifecycle" above; these lock
+// the disabled hard-suppress (RED before the guard) and the mode-switch warning.
+// ---------------------------------------------------------------------------
+describe("Picker menu — open triad: disabled hard-suppress + mode-switch", () => {
+  it("disabled suppresses defaultOpen — panel stays closed, onOpenChange never fires", () => {
+    const onOpenChange = vi.fn()
+    render(<Picker aria-label={LABEL} items={ITEMS} disabled defaultOpen onOpenChange={onOpenChange} />)
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument()
+    expect(screen.getByRole("button", { name: LABEL })).toHaveAttribute("aria-expanded", "false")
+    expect(onOpenChange).not.toHaveBeenCalled()
+  })
+
+  it("disabled suppresses a controlled open={true} — panel closed, no onOpenChange", () => {
+    const onOpenChange = vi.fn()
+    render(<Picker aria-label={LABEL} items={ITEMS} disabled open onOpenChange={onOpenChange} />)
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument()
+    expect(onOpenChange).not.toHaveBeenCalled()
+  })
+
+  it("warns in dev on a controlled→uncontrolled `open` switch, naming Picker.open", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {})
+    try {
+      const { rerender } = render(<Picker aria-label={LABEL} items={ITEMS} open={false} />)
+      rerender(<Picker aria-label={LABEL} items={ITEMS} />)
+      const messages = error.mock.calls.map((c) => c.join(" ")).join("\n")
+      expect(messages).toContain("controlled to uncontrolled")
+      expect(messages).toContain("Picker")
+      expect(messages).toContain("open")
+    } finally {
+      error.mockRestore()
+    }
+  })
+})
+
+// ---------------------------------------------------------------------------
+// collection identity & fallback (§16.6): value is the stable identity, dupes
+// are a dev-error (first match wins), and a missing controlled value renders no
+// raw-key echo.
+// ---------------------------------------------------------------------------
+describe("Picker — collection identity & fallback", () => {
+  it("menu: a controlled value absent from items renders the empty label, not the raw key", () => {
+    render(<Picker aria-label={LABEL} items={ITEMS} value="purple" />)
+    const trigger = screen.getByRole("button", { name: LABEL })
+    // data-value still reflects the controlled key…
+    expect(trigger).toHaveAttribute("data-value", "purple")
+    // …but the visible trigger label must NOT echo the raw key.
+    expect(trigger).not.toHaveTextContent("purple")
+  })
+
+  it("duplicate item values dev-error and select the first match", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {})
+    try {
+      const dupes: PickerItem[] = [
+        { value: "x", label: "First X" },
+        { value: "x", label: "Second X" },
+        { value: "y", label: "Y" },
+      ]
+      render(<Picker aria-label={LABEL} items={dupes} value="x" />)
+      const messages = error.mock.calls.map((c) => c.join(" ")).join("\n")
+      expect(messages).toMatch(/duplicate/i)
+      // First match wins: the trigger shows the FIRST "x" row's label.
+      expect(screen.getByRole("button", { name: LABEL })).toHaveTextContent("First X")
+    } finally {
+      error.mockRestore()
+    }
+  })
+
+  it("duplicate labels with unique values render and select correctly", () => {
+    const onChange = vi.fn()
+    const twins: PickerItem[] = [
+      { value: "a", label: "Twin" },
+      { value: "b", label: "Twin" },
+    ]
+    render(<Picker aria-label={LABEL} items={twins} defaultValue="a" onChange={onChange} />)
+    fireEvent.click(screen.getByRole("button", { name: LABEL }))
+    const options = within(screen.getByRole("listbox")).getAllByRole("option")
+    expect(options).toHaveLength(2)
+    fireEvent.click(options[1])
+    expect(onChange).toHaveBeenCalledWith("b")
+  })
+
+  it("menu: the active option re-resolves when the selected item is removed while open", () => {
+    const four: PickerItem[] = [
+      { value: "red", label: "Red" },
+      { value: "green", label: "Green" },
+      { value: "blue", label: "Blue" },
+      { value: "cyan", label: "Cyan" },
+    ]
+    const { rerender } = render(<Picker aria-label={LABEL} items={four} defaultValue="cyan" defaultOpen />)
+    // Opened on the last option (cyan → active index 3). Shrink the list so
+    // index 3 no longer exists: the active row must not strand past the end.
+    rerender(<Picker aria-label={LABEL} items={four.slice(0, 2)} defaultValue="cyan" defaultOpen />)
+    const options = within(screen.getByRole("listbox")).getAllByRole("option")
+    expect(options).toHaveLength(2)
+    const active = options.filter((o) => o.getAttribute("tabindex") === "0")
+    expect(active).toHaveLength(1)
+  })
+})
+
+// ---------------------------------------------------------------------------
+// menu trigger keyboard — APG listbox-button: ArrowDown opens + seeds (RED
+// before the handler is added).
+// ---------------------------------------------------------------------------
+describe("Picker menu — trigger keyboard (APG listbox-button)", () => {
+  it("ArrowDown on the closed trigger opens the panel and seeds the active option", () => {
+    render(<Picker aria-label={LABEL} items={ITEMS} defaultValue="green" />)
+    const trigger = screen.getByRole("button", { name: LABEL })
+    expect(trigger).toHaveAttribute("aria-expanded", "false")
+    fireEvent.keyDown(trigger, { key: "ArrowDown" })
+    expect(trigger).toHaveAttribute("aria-expanded", "true")
+    // Seeded on the current selection (green = index 1).
+    expect(within(screen.getByRole("listbox")).getAllByRole("option")[1]).toHaveFocus()
+  })
+
+  it("ArrowDown on a disabled trigger does not open the panel", () => {
+    const onOpenChange = vi.fn()
+    render(<Picker aria-label={LABEL} items={ITEMS} disabled onOpenChange={onOpenChange} />)
+    fireEvent.keyDown(screen.getByRole("button", { name: LABEL }), { key: "ArrowDown" })
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument()
+    expect(onOpenChange).not.toHaveBeenCalled()
+  })
+})
+
+// ---------------------------------------------------------------------------
+// native surface + teardown (charter §4 / §8): segmented is native radios, the
+// panel ref reaches the listbox node, mid-drag unmount is clean.
+// ---------------------------------------------------------------------------
+describe("Picker — native surface & teardown", () => {
+  it("segmented: each segment is a native <input type='radio'>", () => {
+    render(<Picker aria-label={LABEL} items={ITEMS} variant="segmented" defaultValue="red" />)
+    const radios = screen.getAllByRole("radio")
+    expect(radios).toHaveLength(3)
+    for (const r of radios) {
+      expect(r).toBeInstanceOf(HTMLInputElement)
+      expect(r).toHaveAttribute("type", "radio")
+    }
+  })
+
+  it("menu: the panel ref target is the role='listbox' Popup.Content node", () => {
+    render(<Picker aria-label={LABEL} items={ITEMS} defaultValue="red" defaultOpen />)
+    const listbox = screen.getByRole("listbox", { name: LABEL })
+    expect(listbox).toHaveClass("lq-popup-content")
+  })
+
+  it("segmented: unmounting mid-drag tears down without throwing", () => {
+    const { container, unmount } = render(
+      <Picker aria-label={LABEL} items={ITEMS} variant="segmented" defaultValue="red" />,
+    )
+    const root = container.querySelector('[data-variant="segmented"]') as HTMLElement
+    firePointer(root, "pointerDown", { clientX: 10 })
+    firePointer(root, "pointerMove", { clientX: 120 })
+    expect(() => unmount()).not.toThrow()
   })
 })

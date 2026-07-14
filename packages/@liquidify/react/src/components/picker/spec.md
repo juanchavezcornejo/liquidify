@@ -1,9 +1,10 @@
 # Picker
 
 A multi-style value-selection control rendering Apple's Liquid Glass material
-via the glass engine, with SwiftUI-grade fidelity across iOS 26, iPadOS 26, and
-macOS 26. The web analogue of SwiftUI `Picker(…)` with its five `pickerStyle`
-variants.
+via the glass engine. Fidelity is authored against the single iOS 26 baseline
+engine (ADR-0014); iPadOS 26 and macOS 26 are framed as overrides of that one
+engine, not independent targets. The web analogue of SwiftUI `Picker(…)` with
+its three `pickerStyle` variants (`menu` / `wheel` / `segmented`).
 
 ## Purpose
 
@@ -29,20 +30,25 @@ shape with the standalone Segmented component but is owned by Picker for its
 
 ## Anatomy
 
-The DOM root is a wrapper `<div>` with `data-variant`, `data-disabled`, and
-`data-size` attributes set. The root carries no ARIA role of its own — the ARIA
-root depends on the active `variant`:
+The DOM root is a wrapper `<div>` carrying `data-variant` and (when disabled)
+`data-disabled`. It exposes **no public `size` prop and stamps no public
+`data-size`** on the menu/wheel roots (see §Sizes); the `segmented` root's
+`data-size="regular"` is a fixed non-public geometry constant inherited from
+SegmentedControl's single canonical size, not a public axis. The root carries no
+ARIA role of its own for the `menu` style — the ARIA root depends on the active
+`variant`:
 
-- **`menu`** — root renders a `<Popover>` compound component (the shared
-  `src/overlay/overlay.tsx` primitive — do NOT invent a per-component overlay).
-  `<Popover.Trigger>` is a `<button>` with `aria-haspopup="listbox"`,
-  `aria-expanded`, and `aria-controls` wired automatically by the primitive.
-  `<Popover.Content>` carries `role="listbox"` and `material="frosted"` (the
-  floating glass panel). Inside the panel, each option is a `<div
-  role="option">` with `aria-selected`; the selected option shows a leading
-  checkmark glyph (`aria-hidden`). The trigger text renders the current value in
-  `--lq-color-accent` (system blue by default) with a trailing chevron icon
-  (`aria-hidden`).
+- **`menu`** — root renders the shared **`Popup`** compound primitive
+  (`src/shared/popup.tsx` — do NOT invent a per-component overlay). `Popup.Trigger`
+  (used `asChild` onto a `PressableSurface` `<button>`) carries
+  `aria-haspopup="listbox"`, `aria-expanded`, and `aria-controls`, all wired
+  automatically by the primitive. `Popup.Content` carries `role="listbox"` (the
+  floating glass panel; material fixed by the engine). Inside the panel, each
+  option is a shared **`MenuRow`** rendered as a `<div role="option">` with
+  `aria-selected`; the selected option shows a leading checkmark glyph in the
+  reserved leading slot (`aria-hidden`). The trigger text renders the current
+  value in `--lq-color-accent` (system blue by default) with a trailing
+  up/down chevron icon (`aria-hidden`).
 
 - **`wheel`** — root is `<div role="listbox" aria-label="…">` wrapping a
   custom scroll-snap drum. The drum is a scrollable column of option rows that
@@ -53,14 +59,21 @@ root depends on the active `variant`:
   (roving-`aria-selected` listbox) for AT; the visual drum is `aria-hidden` on
   its individual fading rows, leaving only the selected item announced.
 
-- **`segmented`** — root is `<div role="radiogroup" aria-label="…">`. Options
-  are `<div role="radio" aria-checked>` items in a horizontal row. The selected
-  option rides a `GlassPrimitive material="clear" perf="high" shape="pill"` pill
-  using roving tabindex + the same liquid-lens indicator motion as Segmented.
+- **`segmented`** — root is `<div role="radiogroup" aria-label="…">`. Each
+  segment is a visually-hidden native **`<input type="radio">`** behind its
+  `<label>` (native radio semantics + `aria-checked`, roving tabindex — superior
+  to a hand-rolled `role="radio"` div, and identical to the canonical
+  SegmentedControl surface). The selected option rides a shared `Thumb` glass
+  pill on a shared `Track` using the same liquid-lens indicator motion as
+  Segmented.
 
-The component forwards a `ref` to the outer root wrapper `<div>`. The shared
-`<Popover>` primitive owns all portal rendering, Escape-dismiss, outside-click
-dismiss, and focus-restore — Picker never re-implements these (ADR-0016).
+The component forwards a `ref` to the outer root wrapper `<div>`, typed
+**`Ref<HTMLDivElement>`** (`PickerProps extends ControlProps<HTMLDivElement>`,
+charter §4); the trigger and panel are reachable through the documented
+internals. **Children role: none** — the options are supplied via the `items`
+prop, never as JSX children (charter §8). The shared **`Popup`** primitive owns
+all portal rendering, positioning, Escape-dismiss, outside-pointerdown dismiss,
+and focus-restore — Picker never re-implements these (ADR-0016).
 
 ## Variants
 
@@ -104,10 +117,10 @@ additional per-option state.
 | State | Behaviour |
 |-------|-----------|
 | `idle` | Default: trigger/row/pill at rest; selection indicator at the selected item. `data-state="idle"`. |
-| `open` | (`menu` only) Popover panel is visible; trigger has `aria-expanded="true"`; `data-state="open"`. |
+| `open` | (`menu` only) Popup panel is visible; trigger has `aria-expanded="true"`; `data-state="open"`. |
 | `dragging` | (`segmented` / `wheel` only) Indicator pill/band is in mid-glide or the drum is scrolling; `data-state="dragging"`. |
 | `focused` | `:focus-visible` ring on the focused element; visible only on keyboard. |
-| `disabled` | Whole-control: `data-disabled`; `aria-disabled="true"`; trigger/row dimmed at reduced opacity; `pointer-events: none`; removed from tab order. |
+| `disabled` | Whole-control: `data-disabled`; `aria-disabled="true"`; trigger/row dimmed at reduced opacity; `pointer-events: none`; removed from tab order. Hard-suppresses open: `defaultOpen`/`open` cannot open the `menu` panel and `onOpenChange` never fires. |
 | `item-disabled` | Per-item: `PickerItem.disabled`; option greyed; `aria-disabled` on that option; ignored by pointer + keyboard navigation. |
 
 Full transition matrix:
@@ -126,11 +139,15 @@ Full transition matrix:
 
 ## Sizes
 
-**Not sizable.** `PickerProps extends ControlProps` (ADR-0023) — no `size`
-axis; geometry is fixed. PickerDemo applies no `.controlSize(...)` and provides
-no per-size reference frames; adding a `size` axis with no authentic reference
-would be inference-only. On coarse pointers the hit target clamps up to
-`--lq-hit-target-touch` (44pt).
+**Not sizable.** `PickerProps extends ControlProps<HTMLDivElement>` (ADR-0023) —
+**no public `size` prop**; geometry is fixed. PickerDemo applies no
+`.controlSize(...)` and provides no per-size reference frames; adding a `size`
+axis with no authentic reference would be inference-only. The menu and wheel
+roots stamp no `data-size`. The `segmented` root carries an internal
+`data-size="regular"` — a **fixed non-public geometry constant** inherited
+verbatim from SegmentedControl's single canonical size, not a consumer-facing
+axis. On coarse pointers the hit target clamps up to `--lq-hit-target-touch`
+(44pt).
 
 ## Interaction
 
@@ -140,15 +157,33 @@ would be inference-only. On coarse pointers the hit target clamps up to
   to controlled; otherwise `defaultValue ?? items[0].value` seeds internal state.
   `onChange` always fires the next selected item's `value` string. This is the
   same string-value triad as Segmented (not the boolean `checked` triad of
-  Toggle).
+  Toggle). Both the value triad and the `menu` open triad are owned by the shared
+  `useControllableState` machine (§6.1) — a same-value select emits nothing
+  (`Object.is`-equal request dropped), and switching a control between
+  controlled and uncontrolled after mount is unsupported and dev-warns
+  (naming `Picker.value` / `Picker.open`).
+- **Collection identity & fallback:**
+  - `value` is the stable, consumer-supplied item identity (§16.6 applied to a
+    value-keyed collection); the rendered selection resolves by `value`, so
+    reordering `items` keeps the selection on the same option.
+  - **Duplicate `value`s are a dev-time error** (`console.error` in dev; the
+    first match wins in production). Duplicate **labels** are permitted (unique
+    `value`s disambiguate them).
+  - **Missing-selection fallback** (a controlled `value` not present in
+    `items`): a single defined behaviour, no raw-key echo — the `menu` trigger
+    renders the empty/placeholder label (never the raw `value` string),
+    `segmented` renders no checked radio, `wheel` renders no
+    `aria-activedescendant`.
 - **`menu` pointer / keyboard:**
-  - Trigger click or `Enter`/`Space`/`↓` opens the listbox popover.
+  - Trigger click or `Enter`/`Space` opens the listbox popover; `↓` (`ArrowDown`)
+    on the trigger opens the panel **and seeds the active option** (the current
+    selection, else the first enabled option — APG listbox-button contract).
   - `↑`/`↓` moves the active option; `Enter` selects + closes; `Escape` closes
     without change; outside-click dismisses.
   - Typeahead (optional): first-character matching moves focus to the matching
     option.
   - Focus is restored to the trigger on close regardless of dismissal method
-    (handled by `<Popover>` primitive).
+    (handled by the shared `Popup` primitive).
 - **`segmented` pointer / keyboard:**
   - Click/tap selects the tapped option; the glass pill glides to it (identical
     to Segmented's indicator motion: `grab()` + `moveTo(index * segWidth)` +
@@ -164,6 +199,9 @@ would be inference-only. On coarse pointers the hit target clamps up to
     `End` to first/last; `Enter` confirms.
   - 44pt minimum touch target per row via `--lq-hit-target-touch`.
 - **Disabled:** `pointer-events: none`; not focusable (`tabIndex={-1}`); dimmed.
+  `disabled` **hard-suppresses open** — a `defaultOpen`/`open={true}` cannot open
+  the `menu` panel while disabled, and `onOpenChange` never fires (charter §3:
+  disabling emits nothing / suppresses all interaction).
 - **Per-item `disabled`:** option ignored on pointer tap and keyboard navigation;
   `aria-disabled` set on that option element.
 - **Touch:** 44pt minimum hit target per interactive element.
@@ -172,18 +210,19 @@ would be inference-only. On coarse pointers the hit target clamps up to
   Toggle/Slider/Segmented: rest pill grows into the glassy magnifier on `grab`,
   glides to the destination, contracts back on `release`. `prefers-reduced-motion:
   reduce` is honoured by the engine idle mode (snap, no glide/magnify); no
-  component-level work. `menu` open/close uses the `<Popover>` primitive's
+  component-level work. `menu` open/close uses the shared `Popup` primitive's
   built-in scale/fade settle.
 
 ## Accessibility
 
 - **ARIA roles per style (WAI-ARIA APG):**
-  - `menu` — `<Popover.Trigger>` is a `<button>` with `aria-haspopup="listbox"`
-    + `aria-expanded` + `aria-controls`; `<Popover.Content>` carries
-    `role="listbox"`; each option `role="option"` + `aria-selected`. (APG
-    *Select-Only Combobox / Listbox-button* pattern.)
-  - `segmented` — `role="radiogroup"` root; `role="radio"` + `aria-checked` items.
-    (APG *Radio Group* pattern — identical shape to Segmented.)
+  - `menu` — `Popup.Trigger` is a `<button>` with `aria-haspopup="listbox"`
+    + `aria-expanded` + `aria-controls`; `Popup.Content` carries
+    `role="listbox"`; each option (a shared `MenuRow`) is `role="option"` +
+    `aria-selected`. (APG *Select-Only Combobox / Listbox-button* pattern.)
+  - `segmented` — `role="radiogroup"` root; each segment is a native
+    `<input type="radio">` (+ `aria-checked`) behind its `<label>`. (APG
+    *Radio Group* pattern — native radio semantics, identical shape to Segmented.)
   - `wheel` — `role="listbox"` accessible fallback with `role="option"` +
     `aria-selected`; the visual drum rows are `aria-hidden` except the selected
     one which is announced.
@@ -193,7 +232,7 @@ would be inference-only. On coarse pointers the hit target clamps up to
   the selected item, `tabIndex={-1}` on the rest; `Tab` is one stop
   into/out of the group.
 - **Keyboard map summary:**
-  - `menu` trigger: `Enter`, `Space`, `↓` open; `Esc` close.
+  - `menu` trigger: `Enter`, `Space` open; `↓` opens and seeds the active option; `Esc` close.
   - `wheel` (listbox): `↑`/`↓` move + select; `Home`/`End`; `Enter` confirms.
   - `segmented` (radiogroup): `←`/`→`/`↑`/`↓` move + select; `Home`/`End`.
   - Disabled items are skipped; no wrap (clamp at ends) — mirrors Segmented.
@@ -225,8 +264,8 @@ lens/glass custom-prop carve-out via `GlassPrimitive` is permitted inline).
   `--lq-color-accent` (theme-stable system blue by default; replaces `--lq-color-
   system-blue-default-{light,dark}` with the shared accent token so the control
   is consistent with the rest of the system).
-- **Popover panel (`menu`):** `GlassPrimitive material="frosted"`
-  inside `<Popover.Content>`; the four-layer glass surface (`--lq-glass-*`) is
+- **Popup panel (`menu`):** `GlassPrimitive material="frosted"`
+  inside `Popup.Content`; the four-layer glass surface (`--lq-glass-*`) is
   owned by the engine via `useGlass`; Picker never references `--lq-glass-*`
   directly. Drop shadow `--lq-shadow-ambient-*`; radius `--lq-radius-large`.
 - **Selection indicator (`segmented`):** `GlassPrimitive material="clear"`
@@ -289,7 +328,7 @@ screenshot suite.
 | ipados  | ✓  | ✓  | ✓  | ✓  | ✓   |
 
 Platform-specific notes:
-- **iOS/iPadOS:** `menu` popovers use the shared `<Popover>` frosted glass panel
+- **iOS/iPadOS:** `menu` popovers use the shared `Popup` frosted glass panel
   (same as macOS); 44pt touch targets enforced on all options. HIG source:
   [iOS 26 Pickers](https://developer.apple.com/design/human-interface-guidelines/pickers).
 - **macOS:** `wheel` style is visually unusual on macOS (no native analogue);
@@ -321,12 +360,14 @@ Slider / Segmented.
    `controlled_props.py`, `shared_props_base.py`, `material_presentational_only.py`,
    `size_sized_controls_only.py`, `restricted_colors.py`, `no_default_export.py`,
    `no_raw_css_units.py`, `tsdoc_presence.py`, `tsdoc_syntax.py`, and
-   `mutation_probe.py` all green (`PickerProps extends ControlProps`, declares no
-   `material`/`perf`/`size`; glass is on `<Popover.Content>` and on the
-   `GlassPrimitive` indicators only; `<Popover.Content>` extends
-   `PresentationalProps`).
-7. The shared `Popup` primitive (`src/shared/popup.tsx`) is reused for
-   the `menu` style — no per-component overlay is invented.
+   `mutation_probe.py` all green (`PickerProps extends ControlProps<HTMLDivElement>`,
+   declares no `material`/`perf`/`size`; glass is on `Popup.Content` and on the
+   `GlassPrimitive` indicators only; `Popup.Content` owns its material
+   internally).
+7. **Verified.** The shared `Popup` primitive (`src/shared/popup.tsx`) is reused
+   for the `menu` style — portal, positioning, Escape/outside-pointerdown
+   dismissal, and focus-restore all live there; no hand-rolled overlay, portal,
+   or dismissal remains in Picker.
 
 ## Out of scope
 
@@ -344,7 +385,7 @@ Slider / Segmented.
 - **Real icon set for `segmented`** — `PickerItem.icon` accepts a `ReactNode`; in
   v1 consumers pass the LQ-710 `<Icon>` or any node. A full glyph registry is a
   follow-up.
-- **`navigationLink` native routing** — the web equivalent is a `<Popover>`
+- **`navigationLink` native routing** — the web equivalent is a `Popup`
   sheet, not a real navigation push; full router integration is deferred.
 - **GPU shader passes** — CSS/SVG only (ADR-0011).
 - **`asChild` / Slot composition** — omitted; the control is fixed internal
