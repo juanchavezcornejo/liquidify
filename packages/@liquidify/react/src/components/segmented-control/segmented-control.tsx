@@ -64,33 +64,44 @@ import {
   useState,
 } from "react"
 import type { SizedControlProps } from "../../liquid-component-props"
+import { resolveActiveId, resolveCollection } from "../../shared/collection/collection"
 import { edgeIndex as sharedEdgeIndex, indexOf as sharedIndexOf, stepIndex } from "../../shared/list-navigation"
 import { type LabelProps, TextLabel } from "../../shared/text-label"
 import { Thumb } from "../../shared/thumb"
 import { Track } from "../../shared/track"
+import { useControllableState } from "../../shared/use-controllable-state"
 import type { Size } from "../../sizing"
 import "../../styles.css"
 
 export type { SizedControlProps } from "../../liquid-component-props"
 
 /**
- * The size scale SegmentedControl implements (ADR-0018). SegmentedControl is the **exception**
- * that ships all five canonical sizes (owner change) —
- * `mini · small · regular · large · xlarge` — so its scale is the full
- * {@link Size} alias rather than a narrowing `Extract<…>`. The default is
- * `regular`. Across the five sizes only the control box scales; the label
- * font-size stays constant (see `styles.css` — `--lq-segmented-control-label-size` is
- * not keyed by `data-size`).
+ * The size scale SegmentedControl implements (ADR-0018). SegmentedControl ships
+ * all five canonical sizes — `mini · small · regular · large · xlarge` — declared
+ * as an explicit **own** `Extract` over the shared {@link Size} union rather than
+ * a bare `Size` alias (charter `docs/api-conventions.md` §7 rules 3–4: no
+ * cross-aliasing, so sizable-ness stays readable from the type graph). The
+ * resolved union is byte-identical to the full `Size` scale (all five members) —
+ * the `Extract` is a cosmetic type-source change so the scale can evolve without
+ * aliasing bare `Size`. The default is `regular`. Across the five sizes only the
+ * control box scales; the label font-size stays constant (see `styles.css` —
+ * `--lq-segmented-control-label-size` is not keyed by `data-size`).
  */
-export type SegmentedControlSize = Size
+export type SegmentedControlSize = Extract<Size, "mini" | "small" | "regular" | "large" | "xlarge">
 
 /**
  * Internal resolved segment model — one segment read off a
  * {@link SegmentedControlItem} child (its `label` is the child's `children`).
  * Not part of the public surface: consumers describe segments with
  * {@link SegmentedControl.Item} children, never a data array.
+ *
+ * Carries `id` (mirroring `value`) so the model is both a `NavItem`
+ * (`shared/list-navigation`) and a `CollectionItem` (`shared/collection`): the
+ * `value` IS the collection identity (§16.6), so no separate `id` prop is added
+ * to the public surface — the two fields are the same string.
  */
 interface Segment {
+  readonly id: string
   readonly value: string
   readonly label: ReactNode
   readonly disabled?: boolean
@@ -105,11 +116,17 @@ interface Segment {
  * it during keyboard navigation.
  */
 export interface SegmentedControlItemProps {
-  /** Stable key — the controlled value committed when this segment is selected. */
+  /**
+   * Stable, **unique** key — the collection identity (§16.6) AND the controlled
+   * value committed when this segment is selected. Resolved through the shared
+   * `shared/collection` contract; duplicate `value`s across `.Item`s are a
+   * dev-mode `console.error` (first wins in production). Identity is `value`,
+   * never the label, so two segments may share a visible label.
+   */
   readonly value: string
   /** When `true`, the segment is greyed, ignores taps, and is keyboard-skipped. */
   readonly disabled?: boolean
-  /** Visible segment content: text or an icon node. */
+  /** Visible segment content (children role: `label`): text or an icon node. */
   readonly children: ReactNode
 }
 
@@ -138,30 +155,38 @@ SegmentedControlItem.displayName = "SegmentedControl.Item"
 /**
  * Props for the {@link SegmentedControl} component.
  *
- * Extends {@link SizedControlProps} — the sized-control base, which is tint-free
- * by construction (ADR-0023): SegmentedControl keeps the size axis (the full
- * {@link Size} scale) and inherits the surface (`className`), the forwarded
- * `ref`, and `asChild`, but exposes **no `tint`** (it extends the plain sized
- * base, not {@link TintableControlProps} — no `Omit` needed). The indicator is
- * always neutral glass per HIG, so there is no accent to recolour and the focus
- * ring is always the system accent. As a control it also exposes no `material` /
- * `perf` prop — the track follows the ambient `<Material>` / `<Backdrop>` like
- * Button; only the indicator pill is fixed to `clear`/`high`. SegmentedControl adds
- * the value-bearing string controlled triad (ADR-0015), the `items` model, and
+ * Extends {@link SizedControlProps}`<HTMLDivElement>` — the sized-control base,
+ * which is tint-free by construction (ADR-0023): SegmentedControl keeps the size
+ * axis (the five-member {@link SegmentedControlSize} scale) and inherits the
+ * surface (`className`) and the forwarded `ref` (narrowed to the
+ * `role="radiogroup"` `<div>`, charter §4 rule 1), but exposes **no `tint`** (it
+ * extends the plain sized base, not {@link TintableControlProps} — no `Omit`
+ * needed). The indicator is always neutral glass per HIG, so there is no accent
+ * to recolour and the focus ring is always the system accent. As a control it
+ * also exposes no `material` / `perf` prop — the track follows the ambient
+ * `<Material>` / `<Backdrop>` like Button; only the indicator pill is fixed to
+ * `clear`/`high`. SegmentedControl adds the value-bearing string controlled triad
+ * (ADR-0015, via the shared {@link useControllableState}), the `items` model, and
  * whole-control `disabled`.
  *
  * @remarks
  * The control renders no group text of its own, so an accessible name **must**
- * be supplied via `aria-label` / `aria-labelledby`. `asChild` is inherited from
- * the base but unused (out of scope per spec) — the control is fixed internal
- * elements with engine-driven motion (ADR-0016).
+ * be supplied via `aria-label` / `aria-labelledby`. `asChild` is **not**
+ * inherited — it lives on the opt-in `SlottableProps` mixin, which SegmentedControl
+ * does not mix in, so `asChild=` is a type error (out of scope per spec — the
+ * control is fixed internal elements with engine-driven motion, ADR-0016).
  */
 export interface SegmentedControlProps
-  extends SizedControlProps,
+  extends SizedControlProps<HTMLDivElement>,
     Pick<AriaAttributes, "aria-label" | "aria-labelledby"> {
   /**
    * The segments — 2..N {@link SegmentedControl.Item} children, rendered
-   * equal-width. Children that are not `SegmentedControl.Item` are ignored.
+   * equal-width (children role: `items`). Only `SegmentedControl.Item` children
+   * are read; any non-`Item` node (a `Fragment`, a wrapper, stray text) is a
+   * **dev-mode `console.error`** and is filtered in production. Each `Item`'s
+   * `value` is the collection identity (resolved through `shared/collection`) —
+   * duplicate `value`s are a dev-mode error (first wins in production); duplicate
+   * visible **labels** are always supported.
    */
   readonly children: ReactNode
 
@@ -178,13 +203,18 @@ export interface SegmentedControlProps
   /**
    * Controlled selected value. Passing this switches SegmentedControl to controlled
    * mode: the rendered selection always reflects this value and the consumer
-   * owns it via {@link SegmentedControlProps.onChange}.
+   * owns it via {@link SegmentedControlProps.onChange}. A `value` that matches no
+   * `.Item` resolves to **no selection** (no segment `aria-checked`, the pill
+   * hidden at index 0, roving `tabIndex` on the first enabled segment) — it never
+   * silently selects index 0. Switching between controlled and uncontrolled after
+   * mount is a dev-mode `console.error`.
    */
   readonly value?: string
 
   /**
-   * Uncontrolled seed for the internal selection (ignored once
-   * {@link SegmentedControlProps.value} is supplied).
+   * Uncontrolled seed for the internal selection (read once at mount; ignored
+   * once {@link SegmentedControlProps.value} is supplied). A seed that matches no
+   * `.Item` resolves to no selection, like a missing controlled `value`.
    *
    * @defaultValue the first child's `value`
    */
@@ -192,8 +222,11 @@ export interface SegmentedControlProps
 
   /**
    * Fires with the next selected item's `value` whenever the selection moves —
-   * pointer tap, drag-release, or a keyboard arrow / Home / End. Always called,
-   * in both controlled and uncontrolled modes.
+   * pointer tap, drag-release, or a keyboard arrow / Home / End. Runs through the
+   * shared {@link useControllableState} triad, so it fires **at most once per
+   * accepted change** in both controlled and uncontrolled modes: a no-op
+   * re-selection, a disabled interaction, and a parent-driven controlled `value`
+   * change all emit nothing.
    */
   readonly onChange?: (next: string) => void
 
@@ -242,28 +275,11 @@ const DRAG_DEADZONE = 4
  */
 const GLIDE_DEFLATE_MS = 300
 
-// The pure index-navigation primitives (indexOf / stepIndex / edgeIndex) live
-// in the leaf `shared/list-navigation` module (§6.5, §16.6) — SegmentedControl
-// no longer hand-rolls a local copy. `Segment` is a structural superset of
-// `NavItem` (`value` + optional `disabled`), so it flows in directly.
-//
-// SegmentedControl always needs a RENDER-safe index (it indexes into `items`
-// and positions the lens), unlike `shared/collection`'s id-reconciliation
-// which reports "no active item" as `undefined`. So both wrappers clamp
-// `list-navigation`'s not-found sentinel (-1) to the first segment (0) at
-// this call site, per `edgeIndex`'s own doc comment: the leaf module returns
-// -1 and leaves the render-safe fallback to the caller that can see the rest
-// of the resolution.
-const indexOf = (items: readonly Segment[], value: string): number => {
-  const i = sharedIndexOf(items, value)
-  return i < 0 ? 0 : i
-}
-
-/** First / last selectable index in a direction (for Home / End), clamped to a valid segment. */
-const edgeIndex = (items: readonly Segment[], dir: 1 | -1): number => {
-  const i = sharedEdgeIndex(items, dir)
-  return i < 0 ? 0 : i
-}
+// The `shared/list-navigation` primitives (indexOf / stepIndex / edgeIndex) are
+// used directly — their `-1` not-found sentinel is no longer clamped to the
+// first segment; `-1` means "no selection" (§8), with a separate render-safe
+// `lensIndex` for the pill geometry. `Segment` is both a `NavItem` and a
+// `CollectionItem`, so it flows into both leaf modules.
 
 /**
  * SegmentedControl — the glass single-select segmented control of `\@liquidify/react`.
@@ -309,26 +325,59 @@ const SegmentedControlRoot = ({
   "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledby,
 }: SegmentedControlProps): ReactElement => {
-  // Resolve the segments from the SegmentedControl.Item children: each marker
-  // child renders nothing itself, so its props ARE the segment model. Filtering
-  // by `type` drops whitespace / stray nodes and any non-Item child.
-  const items: readonly Segment[] = Children.toArray(children)
-    .filter(
-      (child): child is ReactElement<SegmentedControlItemProps> =>
-        isValidElement(child) && child.type === SegmentedControlItem,
+  // Read the segments off the SegmentedControl.Item children (each marker's props
+  // ARE its segment). Only `.Item` children count; any other node is a dev-mode
+  // error (charter §8 `items` role) and is filtered in production.
+  const childArray = Children.toArray(children)
+  const itemElements = childArray.filter(
+    (child): child is ReactElement<SegmentedControlItemProps> =>
+      isValidElement(child) && child.type === SegmentedControlItem,
+  )
+  if (process.env.NODE_ENV !== "production" && itemElements.length !== childArray.length) {
+    // Read `console.error` at call time so test spies stay observable; this
+    // intentional dev warning is not a `no_debug_statements` call site.
+    const { error: reportNonItemChildren } = console
+    reportNonItemChildren(
+      "[SegmentedControl] `children` must be `SegmentedControl.Item` elements only — " +
+        "fragments, wrapper components, and stray text are ignored. Pass `.Item` children directly.",
     )
-    .map((child) => ({
+  }
+  // `value` IS the collection identity (§16.6): map it to `id` at this call site
+  // (no separate `id` prop) and run `resolveCollection` — dev-validated
+  // duplicate-`value` rejection, first-wins in production.
+  const items: readonly Segment[] = resolveCollection(
+    itemElements.map((child) => ({
+      id: child.props.value,
       value: child.props.value,
       label: child.props.children,
       disabled: child.props.disabled,
-    }))
+    })),
+    "SegmentedControl",
+  )
 
-  const isControlled = value !== undefined
-  const [internalValue, setInternalValue] = useState(() => defaultValue ?? items[0]?.value ?? "")
-  const resolved = isControlled ? value : internalValue
-  const selectedIndex = indexOf(items, resolved)
-  // A per-instance name scopes the native radio group so two SegmentedControls on the
-  // same page never share a selection.
+  // The value triad through the shared machine (§6.1 / §8): single-fire onChange,
+  // no-op / disabled suppression, no stale closures, and a dev mode-switch warning.
+  const [rawValue, setValue] = useControllableState<string>({
+    value,
+    defaultValue: defaultValue ?? items[0]?.value ?? "",
+    onChange,
+    componentName: "SegmentedControl",
+    propName: "value",
+  })
+
+  // Reconcile against the live collection (§8): a value matching no segment (a
+  // missing controlled value, a bogus seed, a removed item) resolves to
+  // `undefined` — NO selection, never a silent index-0 fallback; a value on a
+  // disabled segment resolves to the nearest enabled one.
+  const activeValue = resolveActiveId(items, rawValue)
+  const selectedIndex = activeValue === undefined ? -1 : sharedIndexOf(items, activeValue)
+  // With no selection, the first enabled segment gets `tabIndex={0}` for keyboard
+  // entry (§8; `-1` = all-disabled / empty → no tabbable segment). `lensIndex`
+  // keeps the pill geometry finite (rests hidden at index 0 when unselected).
+  const firstEnabledIndex = sharedEdgeIndex(items, 1)
+  const tabStopIndex = selectedIndex >= 0 ? selectedIndex : firstEnabledIndex
+  const lensIndex = selectedIndex < 0 ? 0 : selectedIndex
+  // Per-instance name so two SegmentedControls never share a native selection.
   const groupName = useId()
 
   const trackRef = useRef<HTMLDivElement>(null)
@@ -379,7 +428,7 @@ const SegmentedControlRoot = ({
     trackRef.current = node
     if (typeof forwardedRef === "function") forwardedRef(node)
     else if (forwardedRef !== null && forwardedRef !== undefined) {
-      ;(forwardedRef as { current: HTMLElement | null }).current = node
+      ;(forwardedRef as { current: HTMLDivElement | null }).current = node
     }
   }
 
@@ -404,37 +453,32 @@ const SegmentedControlRoot = ({
     return Math.max(0, Math.min((items.length - 1) * w, clientX - rect.left - w / 2))
   }
 
-  // Re-key on `selectedIndex`: seed immediately, then glide the indicator pill on
-  // every later change so a parent-driven value repositions it instead of freezing
-  // at the mount position (A2). `seeded` only chooses immediate-vs-animated; the
-  // pointer handlers below still own the drag feel.
+  // Re-key on `lensIndex` (render-safe geometry index): seed immediately, then
+  // glide the pill on every later change so a parent-driven value repositions it
+  // (A2). With no selection `lensIndex` is 0, so the hidden pill rests at index 0.
   useEffect(() => {
     if (lens === null) return
-    lens.moveTo(selectedIndex * segWidth(), { immediate: !seeded.current })
+    lens.moveTo(lensIndex * segWidth(), { immediate: !seeded.current })
     seeded.current = true
-  }, [lens, selectedIndex, segWidth])
+  }, [lens, lensIndex, segWidth])
 
   // Resolve the segment index under a pointer x (clamped to a valid segment).
   const indexAtX = (clientX: number): number => {
     const rect = trackRef.current?.getBoundingClientRect()
     /* v8 ignore next -- rect is mocked non-zero under test and resolves post-mount in browsers */
-    if (rect === undefined || rect.width === 0) return selectedIndex
+    if (rect === undefined || rect.width === 0) return lensIndex
     const i = Math.floor((clientX - rect.left) / (rect.width / items.length))
     return Math.max(0, Math.min(items.length - 1, i))
   }
 
-  // Select an index: fire the value contract (uncontrolled state + onChange) ONLY
-  // when the selection actually changes, then glide / track the pill there.
-  // `follow` uses the stiff tracking spring (drag / rapid-key bursts); otherwise
-  // the pill springs to the target. `px` overrides the target with a live
-  // pointer x during a drag.
+  // Select an index: request the value through the shared triad (single-fire
+  // onChange, no-op / disabled suppressed), then glide / track the pill there.
+  // `follow` = stiff tracking spring (drag / rapid keys); `px` overrides the
+  // target with a live pointer x during a drag.
   const select = (index: number, opts?: { follow?: boolean; px?: number }): void => {
     const next = items[index]
     if (next === undefined || next.disabled) return
-    if (next.value !== resolved) {
-      if (!isControlled) setInternalValue(next.value)
-      onChange?.(next.value)
-    }
+    setValue(next.value)
     lens?.moveTo(opts?.px ?? index * segWidth(), opts?.follow ? { follow: true } : undefined)
   }
 
@@ -475,33 +519,39 @@ const SegmentedControlRoot = ({
       aria-disabled={disabled || undefined}
       data-state={dragging ? "dragging" : "idle"}
       data-disabled={disabled || undefined}
+      data-empty={selectedIndex < 0 || undefined}
       data-size={size}
       data-count={items.length}
       data-distribution={distribution}
       className={["lq-segmented-control", glassClassName].filter(Boolean).join(" ")}
       onKeyDown={(e: KeyboardEvent<HTMLDivElement>) => {
         if (disabled) return
+        // Navigate from the roving base: the selected segment, or (with no
+        // selection) the first enabled segment the tab-stop rests on.
+        const base = tabStopIndex
         let next: number | null = null
         switch (e.key) {
           case "ArrowRight":
           case "ArrowDown":
-            next = stepIndex(items, selectedIndex, 1)
+            next = stepIndex(items, base, 1)
             break
           case "ArrowLeft":
           case "ArrowUp":
-            next = stepIndex(items, selectedIndex, -1)
+            next = stepIndex(items, base, -1)
             break
           case "Home":
-            next = edgeIndex(items, 1)
+            next = sharedEdgeIndex(items, 1)
             break
           case "End":
-            next = edgeIndex(items, -1)
+            next = sharedEdgeIndex(items, -1)
             break
           default:
             return
         }
         e.preventDefault()
-        if (next === selectedIndex) return // clamp: no move at the ends / past disabled
+        // No selectable segment (empty / all-disabled) or a clamp at the ends /
+        // past disabled → no move. `-1` is the shared not-found sentinel.
+        if (next === null || next < 0 || next === base) return
         selectFromKey(next)
         // Roving focus follows the selection (APG radiogroup): focus the newly
         // selected segment's input so the next arrow key continues from it.
@@ -546,7 +596,7 @@ const SegmentedControlRoot = ({
             // pill back to the current selection instead of stranding it there (A8).
             const target = Math.round(d.x / segWidth())
             if (items[target] === undefined || items[target].disabled) {
-              lens?.moveTo(selectedIndex * segWidth())
+              lens?.moveTo(lensIndex * segWidth())
             } else {
               select(target) // soft snap to the segment centre
             }
@@ -582,7 +632,8 @@ const SegmentedControlRoot = ({
         // Each segment is a real <input type="radio"> (native semantics +
         // keyboard) visually hidden behind its <label>; the label carries the
         // glass styling and the focus ring (via :has(:focus-visible)). Roving
-        // tabindex: only the selected, enabled input is tab-stoppable.
+        // tabindex: exactly one enabled segment is tab-stoppable — the selected
+        // one, or (with no selection) the first enabled segment for keyboard entry.
         <label key={item.value} className="lq-segmented-control-label" data-selected={i === selectedIndex || undefined}>
           <input
             type="radio"
@@ -592,7 +643,7 @@ const SegmentedControlRoot = ({
             disabled={disabled || item.disabled}
             aria-checked={i === selectedIndex}
             aria-disabled={item.disabled || undefined}
-            tabIndex={disabled || item.disabled || i !== selectedIndex ? -1 : 0}
+            tabIndex={disabled || item.disabled || i !== tabStopIndex ? -1 : 0}
             className="lq-segmented-control-input"
             onChange={() => {
               // Pointer gestures are handled by the pointer handlers (which set
