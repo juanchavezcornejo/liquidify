@@ -49,14 +49,14 @@ export interface UseControllableStateOptions<T> {
  * The one controlled/uncontrolled state machine behind every controlled triad
  * (`checked` / `value` / `expanded` / `open`), replacing the per-component
  * copies audited in §6.1 (2026-07). Consumed by Toggle (`checked`), Slider
- * (`value`), and DisclosureGroup (`expanded`).
+ * (`value`), DisclosureGroup (`expanded`), and Picker (both its `value` and its
+ * `menu` `open` triad — migrated with the Popup/Picker consolidation §6.3).
  *
- * Documented exception (audit Phase 2 exit criterion): Picker (`value`,
- * picker.tsx) and Sheet (`open`, sheet.tsx) still carry local copies of this
- * machine. Their migrations are deliberately deferred to the clusters that own
- * those files — the Popup/Picker consolidation (§6.3) and the Sheet
- * presence/gesture rework (§6.4) — so this cluster does not reshape surfaces
- * those reworks are about to rebuild. Both migrate here as part of that work.
+ * Documented exception (audit Phase 2 exit criterion): Sheet (`open`, sheet.tsx)
+ * still carries a local copy of this machine. Its migration is deliberately
+ * deferred to the cluster that owns that file — the Sheet presence/gesture
+ * rework (§6.4) — so this cluster does not reshape a surface that rework is
+ * about to rebuild. It migrates here as part of that work.
  *
  * Contract (§8):
  * - Mode is `value !== undefined`, resolved each render; switching modes after
