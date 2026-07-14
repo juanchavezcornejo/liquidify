@@ -97,7 +97,10 @@ export interface ToggleProps
    * Visible label content for the `"button"` variant (the iOS `.toggleStyle(.button)` analogue).
    * When supplied with `variant="button"`, this content renders inside the pill capsule —
    * an icon glyph, text, or an icon+text pair — and the capsule sizes to it.
-   * Ignored for the default `"switch"` variant (a switch renders no visible text of its own).
+   * Ignored — documented, not silent — for the default `"switch"` variant (a
+   * switch renders no visible text of its own).
+   *
+   * children role: `label` (charter §8).
    *
    * @remarks
    * `aria-label` / `aria-labelledby` is STILL required even when `children` is set,
@@ -194,17 +197,21 @@ export interface ToggleProps
   /**
    * Documented native passthrough (charter §1): fires before Toggle's
    * internal flip on every click event dispatched to the root — a pointer
-   * tap, or the browser's own click synthesis on `Space`. `event.preventDefault()`
-   * suppresses that click's flip **and** the resulting {@link ToggleProps.onChange}.
+   * tap's trailing click, or the browser's own click synthesis on `Space`.
+   * `event.preventDefault()` suppresses that click's flip **and** the
+   * resulting {@link ToggleProps.onChange}.
    *
-   * A pointer tap or drag commits its state change synchronously in the
-   * pointer handlers, before the trailing click event fires, so `onClick`
+   * A plain pointer tap defers its commit to this click event (rather than
+   * committing in the pointer handlers), so cancellation is uniform across
+   * the pointer and keyboard (`Space`) paths. A drag settle (past the
+   * midpoint) is the one exception: it commits synchronously in
+   * `onPointerUp`, so its trailing click is swallowed rather than
+   * re-evaluated — documented as NOT click-cancellable. Either way `onClick`
    * still fires exactly once per interaction (the synthesised-click swallow
-   * is preserved) but cannot retroactively cancel a pointer-committed flip —
-   * only the `Space`-key path is cancellable this way. `Enter` flips via a
-   * dedicated `keydown` handler and does not dispatch a `click` event, so it
-   * does not route through `onClick` (documented, not silent). Toggle has no
-   * `onPress` — its activation IS the value change.
+   * is preserved for drags). `Enter` flips via a dedicated `keydown` handler
+   * and does not dispatch a `click` event, so it does not route through
+   * `onClick` (documented, not silent). Toggle has no `onPress` — its
+   * activation IS the value change.
    */
   readonly onClick?: MouseEventHandler<HTMLButtonElement>
 }
@@ -394,20 +401,20 @@ export const Toggle = ({
       className={["lq-toggle", glassClassName].filter(Boolean).join(" ")}
       onClick={(e) => {
         // Escape hatch (charter §1): the consumer's onClick fires first, on
-        // every click event dispatched to the root — a pointer-tap's trailing
-        // synthesised click, or the browser's own click synthesis on Space.
+        // every click event dispatched to the root — a pointer tap's trailing
+        // click, or the browser's own click synthesis on Space.
         onClick?.(e)
         // preventDefault() suppresses THIS click's flip (and, transitively,
-        // onChange). A pointer tap already committed its flip synchronously
-        // in onPointerUp before this click fires, so it cannot be retroactively
-        // cancelled here — only the keyboard (Space) path is cancellable.
+        // onChange). A plain pointer tap defers its commit to this click (see
+        // onPointerUp) precisely so it is cancellable here, uniformly with the
+        // keyboard (Space) path.
         if (e.defaultPrevented) return
-        // A click synthesised after a pointer gesture (touch tap / mouse up) is
-        // swallowed — the pointer handlers already flipped (A8). Only a genuine
-        // keyboard activation (Space, reported as detail 0) routes to flip; the
-        // flood/slide/contract sequence then runs the same as the pointer path.
+        // A drag settle already committed synchronously in onPointerUp — its
+        // trailing click is swallowed here (not retroactively cancellable,
+        // documented). A plain tap did NOT commit in onPointerUp, so its
+        // trailing click reaches this point and performs the flip.
         if (pointerHandled.current) return
-        if (e.detail === 0) flip(!on)
+        flip(!on)
       }}
       onKeyDown={(e: KeyboardEvent<HTMLButtonElement>) => {
         // A native <button> already activates on Space; Enter is added so the
@@ -436,14 +443,22 @@ export const Toggle = ({
         const d = drag.current
         if (!d.active) return
         d.active = false
-        // Mark the gesture handled so the trailing synthesised click is swallowed
-        // (A8); reset next macrotask so a later keyboard click still activates.
-        pointerHandled.current = true
-        window.setTimeout(() => {
-          pointerHandled.current = false
-        }, 0)
-        if (d.moved) settle(d.fraction > CENTER_MID)
-        else flip(!on)
+        if (d.moved) {
+          // A drag settle commits synchronously here — documented as NOT
+          // click-cancellable. Mark the gesture handled so the trailing
+          // synthesised click is swallowed instead of re-flipping (A8);
+          // reset next macrotask so a later keyboard click still activates.
+          pointerHandled.current = true
+          window.setTimeout(() => {
+            pointerHandled.current = false
+          }, 0)
+          settle(d.fraction > CENTER_MID)
+        }
+        // A plain tap (no move) does NOT commit here — it defers to the
+        // trailing click event (see onClick) so a consumer's preventDefault()
+        // can cancel it uniformly with the keyboard (Space) path (charter §1
+        // rule 3). The browser always dispatches a click after a genuine
+        // pointer tap on a native <button>.
       }}
       onPointerCancel={() => {
         // A cancelled gesture (scroll steal, focus loss) settles back to the
