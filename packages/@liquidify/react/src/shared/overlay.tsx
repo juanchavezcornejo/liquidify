@@ -44,7 +44,6 @@ import { useThemeContext } from "@liquidify/glass"
 import { type AnimationEvent, type ReactElement, type ReactNode, useCallback, useEffect, useRef, useState } from "react"
 import { createPortal } from "react-dom"
 import { hideOthers } from "./hide-others"
-import "../styles.css"
 
 /** Tab-stop selector for the modal focus trap (visible, enabled focusables). */
 const FOCUSABLE_SELECTOR =

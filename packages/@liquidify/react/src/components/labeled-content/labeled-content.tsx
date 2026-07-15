@@ -47,7 +47,6 @@ import { useId } from "react"
 import type { ControlProps } from "../../liquid-component-props"
 import { useForwardedRef } from "../../shared/merge-refs"
 import { type LabelProps, TextLabel } from "../../shared/text-label"
-import "../../styles.css"
 
 export type { ControlProps } from "../../liquid-component-props"
 

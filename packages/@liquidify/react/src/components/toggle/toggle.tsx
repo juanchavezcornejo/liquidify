@@ -50,7 +50,6 @@ import {
   useRef,
 } from "react"
 import type { LiquidTintValue, SizedControlProps, TintableControlProps } from "../../liquid-component-props"
-import "../../styles.css"
 import { PressableContent } from "../../shared/pressable-surface"
 import { type LabelProps, TextLabel } from "../../shared/text-label"
 import { Thumb } from "../../shared/thumb"

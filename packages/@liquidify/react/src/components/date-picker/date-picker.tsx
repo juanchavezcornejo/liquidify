@@ -45,7 +45,6 @@ import {
   isValidDate,
 } from "../../shared/date-math"
 import { useForwardedRef } from "../../shared/merge-refs"
-import "../../styles.css"
 import type { LabelProps } from "../../shared/text-label"
 import { useControllableState } from "../../shared/use-controllable-state"
 import { Wheel } from "../../shared/wheel"

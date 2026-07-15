@@ -64,7 +64,6 @@ import { Thumb } from "../../shared/thumb"
 import { Track } from "../../shared/track"
 import { useControllableState } from "../../shared/use-controllable-state"
 import { Wheel } from "../../shared/wheel"
-import "../../styles.css"
 
 export type { ControlProps } from "../../liquid-component-props"
 

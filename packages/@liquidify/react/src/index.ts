@@ -29,6 +29,16 @@
  * @see §11 — Spec as source of truth (bible)
  */
 
+// The aggregate stylesheet — the whole catalog's rules plus the base-token /
+// glass-engine @imports. Component `.tsx` files no longer side-effect-import
+// styles.css themselves (LQ-audit Phase 4 · §6.7): a per-component subpath
+// (`@liquidify/react/<name>`) ships only its own composed CSS module, while
+// this aggregate entry pulls the full sheet so `@liquidify/react` stays a
+// zero-config convenience. `styles.css` is the authoritative source; the
+// per-component modules are a deterministic decomposition of it
+// (scripts/build/compose_react_styles.py, enforced by react_styles_composed_fresh).
+import "./styles.css"
+
 // Re-exported from `@liquidify/glass` so a single `pnpm add @liquidify/react`
 // is a complete, zero-config install — the README quick start wraps its
 // example in `<Theme>` without a second package install. `@liquidify/glass`

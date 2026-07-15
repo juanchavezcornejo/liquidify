@@ -53,7 +53,6 @@ import type { ControlProps } from "../../liquid-component-props"
 import { clampFinite, coerceFinite } from "../../shared/finite"
 import { type LabelProps, TextLabel } from "../../shared/text-label"
 import { useControllableState } from "../../shared/use-controllable-state"
-import "../../styles.css"
 
 export type { ControlProps } from "../../liquid-component-props"
 

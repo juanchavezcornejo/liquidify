@@ -39,7 +39,6 @@ import { useForwardedRef } from "../../shared/merge-refs"
 // which would collide with this module's own `LabelProps` (Label's public
 // props interface). Not re-exported (charter §2.2, no public alias).
 import { type LabelProps as SharedLabelProps, TextLabel } from "../../shared/text-label"
-import "../../styles.css"
 
 export type { ControlProps } from "../../liquid-component-props"
 

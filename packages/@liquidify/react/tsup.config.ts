@@ -11,8 +11,25 @@ import { defineConfig } from "tsup"
 // allowlist) — imported by `*.stories.tsx` via relative path, never through
 // the package entry point, so it is intentionally NOT a build entry here and
 // never ships in `dist` / the published tarball.
+// Per-component subpath entries (LQ-audit Phase 4 · §6.7): `@liquidify/react/<name>`
+// ships only that component's JS + its composed CSS module, so a single-component
+// consumer pays for nothing else. `splitting: false` keeps every entry self-
+// contained (shared helpers are duplicated per entry rather than pulled through a
+// shared chunk) — the RSC `"use client"` boundary is then stamped onto each entry
+// file (never a chunk) by scripts/postbuild/add-use-client.mjs. Keep in lockstep
+// with package.json `exports` and src/entries/* (enforced by publint/attw in CI).
+const COMPONENT_ENTRIES = [
+  "button", "toggle", "slider", "stepper", "icon", "segmented-control", "text-field",
+  "progress-indicator", "picker", "text", "sheet", "alert", "action-sheet",
+  "context-menu", "empty-state", "gauge", "disclosure-group", "labeled-content",
+  "link", "label", "group-box", "form", "divider", "date-picker", "share-link",
+]
+
 export default defineConfig({
-  entry: { index: "src/index.ts" },
+  entry: {
+    index: "src/index.ts",
+    ...Object.fromEntries(COMPONENT_ENTRIES.map((n) => [`entries/${n}`, `src/entries/${n}.ts`])),
+  },
   format: ["esm"],
   target: "es2022",
   outDir: "dist",

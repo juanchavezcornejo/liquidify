@@ -39,7 +39,6 @@ import { useGlass } from "@liquidify/glass"
 import type { ReactElement } from "react"
 import type { ControlProps } from "../../liquid-component-props"
 import { useForwardedRef } from "../../shared/merge-refs"
-import "../../styles.css"
 
 export type { ControlProps } from "../../liquid-component-props"
 

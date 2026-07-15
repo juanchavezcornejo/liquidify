@@ -9,10 +9,15 @@ import "@fontsource/inter/600.css"
 import "@fontsource/inter/700.css"
 // Token custom properties (macOS variant) must load first so every
 // var(--lq-*) reference downstream resolves. Then the glass engine surface
-// styles. Component styles (styles.css) ride along with each component import.
+// styles.
 import "@liquidify/tokens/variables.css"
 import "@liquidify/tokens/system-color-classes.css"
 import "@liquidify/glass/glass.css"
+// The full react component stylesheet. Component `.tsx` files no longer
+// side-effect-import styles.css (LQ-audit Phase 4 · §6.7 — per-component subpath
+// CSS modules); the preview loads the aggregate so every story renders with the
+// complete cascade, keeping the committed visual baselines byte-for-byte stable.
+import "../../../packages/@liquidify/react/src/styles.css"
 // LQ-425 — scopes the four --lq-glass-engine-* tokens under
 // :root[data-platform="…"] so the platform toolbar swap repaints refraction
 // without remounting stories. Generated from the canonical JSON sources at

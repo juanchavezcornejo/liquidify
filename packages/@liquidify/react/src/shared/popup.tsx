@@ -80,7 +80,6 @@ import {
 } from "./positioning"
 import { Slot } from "./slot"
 import { useControllableState } from "./use-controllable-state"
-import "../styles.css"
 
 /**
  * Which side of the trigger the panel sits on (and the caret points from).

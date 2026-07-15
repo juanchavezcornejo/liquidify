@@ -50,7 +50,6 @@
 import type { MouseEvent, ReactElement, ReactNode, Ref } from "react"
 import type { SizedControlProps, TintableControlProps } from "../../liquid-component-props"
 import { PressableContent } from "../../shared/pressable-surface"
-import "../../styles.css"
 import { Button, type ButtonSize, type ButtonVariant } from "../button/button"
 
 export type { ButtonSize, ButtonVariant, LiquidColor } from "../button/button"

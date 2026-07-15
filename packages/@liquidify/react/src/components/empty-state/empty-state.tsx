@@ -56,7 +56,6 @@
  */
 import { type ReactElement, type ReactNode, useId } from "react"
 import type { ControlProps } from "../../liquid-component-props"
-import "../../styles.css"
 
 /**
  * Props for {@link EmptyState} — a flat presentational surface. `title` is the

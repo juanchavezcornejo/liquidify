@@ -35,7 +35,6 @@
 import { useGlass } from "@liquidify/glass"
 import type { ElementType, ReactElement, ReactNode, Ref } from "react"
 import type { ControlProps, LiquidColor } from "../../liquid-component-props"
-import "../../styles.css"
 
 export type { ControlProps, LiquidColor } from "../../liquid-component-props"
 

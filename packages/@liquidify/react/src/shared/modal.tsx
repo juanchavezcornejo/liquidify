@@ -48,7 +48,6 @@ import {
   useId,
 } from "react"
 import type { PresentationalProps } from "../liquid-component-props"
-import "../styles.css"
 
 /** Ids the Header / Body slots stamp so Modal can point aria-* at them. */
 interface ModalSlotIds {

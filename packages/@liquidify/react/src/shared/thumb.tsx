@@ -32,7 +32,6 @@
  */
 import { GlassPrimitive } from "@liquidify/glass"
 import type { ReactElement, Ref } from "react"
-import "../styles.css"
 
 /**
  * Props for the {@link Thumb} primitive.

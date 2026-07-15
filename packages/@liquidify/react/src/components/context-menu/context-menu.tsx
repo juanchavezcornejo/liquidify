@@ -71,7 +71,6 @@ import { MenuRow } from "../../shared/menu-row"
 import { Popup, type PopupPlacement } from "../../shared/popup"
 import type { LabelProps } from "../../shared/text-label"
 import { useControllableState } from "../../shared/use-controllable-state"
-import "../../styles.css"
 
 export type { PresentationalProps } from "../../liquid-component-props"
 

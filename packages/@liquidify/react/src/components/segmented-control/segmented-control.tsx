@@ -71,7 +71,6 @@ import { Thumb } from "../../shared/thumb"
 import { Track } from "../../shared/track"
 import { useControllableState } from "../../shared/use-controllable-state"
 import type { Size } from "../../sizing"
-import "../../styles.css"
 
 export type { SizedControlProps } from "../../liquid-component-props"
 

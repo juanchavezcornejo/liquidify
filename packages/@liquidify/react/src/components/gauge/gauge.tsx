@@ -55,7 +55,6 @@ import { clampFinite, coerceFinite } from "../../shared/finite"
 import { useForwardedRef } from "../../shared/merge-refs"
 import { StatusBar } from "../../shared/status-bar"
 import { type LabelProps, TextLabel } from "../../shared/text-label"
-import "../../styles.css"
 
 export type { LiquidColor, LiquidTintValue, TintableControlProps } from "../../liquid-component-props"
 

@@ -35,7 +35,6 @@
  * ```
  */
 import { type ReactElement, type ReactNode, type Ref, useLayoutEffect } from "react"
-import "../styles.css"
 import { useForwardedRef } from "./merge-refs"
 import { Track } from "./track"
 

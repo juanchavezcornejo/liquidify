@@ -57,7 +57,6 @@ import { isRtl } from "../../shared/direction"
 import { clampFinite, coerceFinite } from "../../shared/finite"
 import { StatusBar } from "../../shared/status-bar"
 import { type LabelProps, TextLabel } from "../../shared/text-label"
-import "../../styles.css"
 import { Thumb } from "../../shared/thumb"
 import { useControllableState } from "../../shared/use-controllable-state"
 

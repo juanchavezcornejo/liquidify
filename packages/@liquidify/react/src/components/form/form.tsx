@@ -63,7 +63,6 @@ import { Card } from "../../shared/card"
 import { useForwardedRef } from "../../shared/merge-refs"
 import type { LabelProps } from "../../shared/text-label"
 import { TextLabel } from "../../shared/text-label"
-import "../../styles.css"
 
 /**
  * Merge a caller-supplied space-separated IDREFs string with `Form`'s own

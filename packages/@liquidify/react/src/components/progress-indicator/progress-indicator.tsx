@@ -39,7 +39,6 @@ import { clampFinite } from "../../shared/finite"
 import { StatusBar } from "../../shared/status-bar"
 import { type LabelProps, TextLabel } from "../../shared/text-label"
 import type { Size } from "../../sizing"
-import "../../styles.css"
 
 export type { LiquidColor, LiquidTintValue } from "../../liquid-component-props"
 export type { Size } from "../../sizing"

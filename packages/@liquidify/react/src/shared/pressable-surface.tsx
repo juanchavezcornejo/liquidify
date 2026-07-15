@@ -16,7 +16,6 @@
  */
 import type { ElementType, ReactElement, ReactNode, Ref } from "react"
 import { Slot } from "./slot"
-import "../styles.css"
 
 /** Props for {@link PressableContent}. */
 export interface PressableContentProps {

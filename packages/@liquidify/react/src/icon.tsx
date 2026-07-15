@@ -45,7 +45,6 @@
  */
 import type { ReactElement, ReactNode, Ref } from "react"
 import type { LiquidTintValue } from "./liquid-component-props"
-import "./styles.css"
 
 /**
  * The placeholder glyph — a rounded square in the `0 0 24 24` viewBox, filled

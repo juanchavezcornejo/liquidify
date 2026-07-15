@@ -48,7 +48,6 @@ import {
 import type { LiquidTintValue, TintableControlProps } from "../../liquid-component-props"
 import { coerceFinite } from "../../shared/finite"
 import { useControllableState } from "../../shared/use-controllable-state"
-import "../../styles.css"
 
 export type { LiquidColor, LiquidTintValue, TintableControlProps } from "../../liquid-component-props"
 

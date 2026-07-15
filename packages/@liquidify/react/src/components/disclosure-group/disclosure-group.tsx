@@ -57,7 +57,6 @@ import { useForwardedRef } from "../../shared/merge-refs"
 import { Presence } from "../../shared/presence"
 import { type LabelProps, TextLabel } from "../../shared/text-label"
 import { useControllableState } from "../../shared/use-controllable-state"
-import "../../styles.css"
 
 export type { ControlProps } from "../../liquid-component-props"
 

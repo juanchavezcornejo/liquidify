@@ -22,7 +22,6 @@ import type { CSSProperties, MouseEvent, ReactElement, ReactNode, Ref } from "re
 import type { SizedControlProps, SlottableProps, TintableControlProps } from "../../liquid-component-props"
 import { PressableSurface } from "../../shared/pressable-surface"
 import type { Size } from "../../sizing"
-import "../../styles.css"
 
 export type { LiquidColor, SizedControlProps, TintableControlProps } from "../../liquid-component-props"
 

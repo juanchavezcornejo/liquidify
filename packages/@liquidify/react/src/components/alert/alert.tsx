@@ -67,7 +67,6 @@ import { Modal } from "../../shared/modal"
 import { Overlay } from "../../shared/overlay"
 import { type LabelProps, TextLabel } from "../../shared/text-label"
 import { useControllableState } from "../../shared/use-controllable-state"
-import "../../styles.css"
 import { Button } from "../button/button"
 
 export type { PresentationalProps } from "../../liquid-component-props"

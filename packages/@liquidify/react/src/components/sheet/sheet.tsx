@@ -61,7 +61,6 @@ import type { PresentationalProps } from "../../liquid-component-props"
 import { useMergedRefs } from "../../shared/merge-refs"
 import { Overlay } from "../../shared/overlay"
 import { useControllableState } from "../../shared/use-controllable-state"
-import "../../styles.css"
 
 export type { PresentationalProps } from "../../liquid-component-props"
 
