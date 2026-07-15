@@ -18,8 +18,9 @@
 
 /// <reference types="@testing-library/jest-dom" />
 import { cleanup, render, screen } from "@testing-library/react"
-import { createRef } from "react"
-import { afterEach, describe, expect, it } from "vitest"
+import { createRef, StrictMode } from "react"
+import { renderToString } from "react-dom/server"
+import { afterEach, describe, expect, it, vi } from "vitest"
 import { runAxeUnit } from "../../test-utils/axe-unit"
 import { Text } from "../text/text"
 import { ProgressIndicator } from "./progress-indicator"
@@ -172,6 +173,48 @@ describe("ProgressIndicator — variant resolution", () => {
 })
 
 // ---------------------------------------------------------------------------
+// 4b. Circular determinacy fix (audit §7 P2 CONFIRMED) — variant="circular" is
+//     ALWAYS indeterminate. Determinacy is scoped to variant="linear" only, so
+//     ARIA never disagrees with the perpetually-spinning circular visual.
+// ---------------------------------------------------------------------------
+describe("ProgressIndicator — circular determinacy (always indeterminate)", () => {
+  it("variant='circular' + value set → data-state stays 'indeterminate'", () => {
+    render(<ProgressIndicator aria-label="Loading" variant="circular" value={0.5} />)
+    expect(screen.getByRole("progressbar")).toHaveAttribute("data-state", "indeterminate")
+  })
+
+  it("variant='circular' + value set → aria-valuenow is absent", () => {
+    render(<ProgressIndicator aria-label="Loading" variant="circular" value={0.5} />)
+    expect(screen.getByRole("progressbar")).not.toHaveAttribute("aria-valuenow")
+  })
+
+  it("variant='circular' + value set → aria-valuemin and aria-valuemax are absent", () => {
+    render(<ProgressIndicator aria-label="Loading" variant="circular" value={0.5} />)
+    const el = screen.getByRole("progressbar")
+    expect(el).not.toHaveAttribute("aria-valuemin")
+    expect(el).not.toHaveAttribute("aria-valuemax")
+  })
+
+  it("variant='circular' + value set → ARIA agrees with the visual: spinner renders, no fill/track", () => {
+    const { container } = render(<ProgressIndicator aria-label="Loading" variant="circular" value={0.5} />)
+    const el = screen.getByRole("progressbar")
+    expect(el).toHaveAttribute("data-state", "indeterminate")
+    const spinner = container.querySelector(".lq-progress-spinner")
+    expect(spinner).toBeInTheDocument()
+    expect(spinner).toHaveAttribute("aria-hidden", "true")
+    expect(container.querySelector(".lq-progress-fill")).toBeNull()
+    expect(container.querySelector(".lq-track")).toBeNull()
+  })
+
+  it("auto-resolved linear (value set, no explicit variant) is unaffected — still determinate", () => {
+    render(<ProgressIndicator aria-label="Loading" value={0.5} />)
+    const el = screen.getByRole("progressbar")
+    expect(el).toHaveAttribute("data-state", "determinate")
+    expect(el).toHaveAttribute("aria-valuenow", "50")
+  })
+})
+
+// ---------------------------------------------------------------------------
 // 5. Default tint is blue (mutation probe target); tint prop drives data-tint
 // ---------------------------------------------------------------------------
 describe("ProgressIndicator — tint", () => {
@@ -317,10 +360,14 @@ describe("ProgressIndicator — non-interactive", () => {
 // 10. ref forwarding
 // ---------------------------------------------------------------------------
 describe("ProgressIndicator — ref", () => {
-  it("forwards a ref to the rendered root element", () => {
-    const ref = createRef<HTMLElement>()
+  // charter §4: ProgressIndicatorProps extends SizedControlProps<HTMLDivElement>
+  // — ref narrows to the semantic-root <div role="progressbar">. The prior
+  // createRef<HTMLElement>() object-ref test is obsolete (TS2322 under the
+  // narrowed base — RefObject is invariant) and is replaced by this test.
+  it("forwards a ref to the rendered root <div> element (narrowed to HTMLDivElement)", () => {
+    const ref = createRef<HTMLDivElement>()
     render(<ProgressIndicator aria-label="Loading" ref={ref} />)
-    expect(ref.current).toBeInstanceOf(HTMLElement)
+    expect(ref.current).toBeInstanceOf(HTMLDivElement)
   })
 
   it("supports a callback ref", () => {
@@ -334,6 +381,12 @@ describe("ProgressIndicator — ref", () => {
       />,
     )
     expect(node).toBeInstanceOf(HTMLElement)
+  })
+
+  it("the forwarded ref points at the same node returned by getByRole('progressbar')", () => {
+    const ref = createRef<HTMLDivElement>()
+    render(<ProgressIndicator aria-label="Loading" ref={ref} />)
+    expect(ref.current).toBe(screen.getByRole("progressbar"))
   })
 })
 
@@ -351,6 +404,12 @@ describe("ProgressIndicator — circular spinner element", () => {
   it("does not render spinner for linear variant", () => {
     const { container } = render(<ProgressIndicator aria-label="Loading" variant="linear" value={0.5} />)
     expect(container.querySelector(".lq-progress-spinner")).toBeNull()
+  })
+
+  it("the spinner contains the 12 spoke rects (hoisted module-level SPOKES, behavior unchanged)", () => {
+    const { container } = render(<ProgressIndicator aria-label="Loading" />)
+    const spinner = container.querySelector(".lq-progress-spinner")
+    expect(spinner?.querySelectorAll("rect")).toHaveLength(12)
   })
 })
 
@@ -387,5 +446,72 @@ describe("ProgressIndicator — fill width", () => {
     const { container } = render(<ProgressIndicator value={1} />)
     const track = container.querySelector(".lq-track") as HTMLElement
     expect(track.style.getPropertyValue("--lq-sb-fill-w")).toBe("100%")
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 14. §8 derived-visual-follows-prop — no stale ARIA frame across rerenders.
+//     ProgressIndicator is non-interactive (no controlled triad); this is the
+//     applicable derived-visual slice for a one-way display prop.
+// ---------------------------------------------------------------------------
+describe("ProgressIndicator — value transitions (no stale ARIA frame)", () => {
+  it("determinate → indeterminate: aria-valuenow is removed in the same commit as data-state flips", () => {
+    const { rerender } = render(<ProgressIndicator aria-label="Loading" value={0.5} />)
+    const el = screen.getByRole("progressbar")
+    expect(el).toHaveAttribute("data-state", "determinate")
+    expect(el).toHaveAttribute("aria-valuenow", "50")
+    rerender(<ProgressIndicator aria-label="Loading" value={undefined} />)
+    expect(el).toHaveAttribute("data-state", "indeterminate")
+    expect(el).not.toHaveAttribute("aria-valuenow")
+  })
+
+  it("no callback prop exists — repeated value updates never throw / never emit", () => {
+    const { rerender } = render(<ProgressIndicator aria-label="Loading" value={0.1} />)
+    expect(() => {
+      rerender(<ProgressIndicator aria-label="Loading" value={0.5} />)
+      rerender(<ProgressIndicator aria-label="Loading" value={0.9} />)
+      rerender(<ProgressIndicator aria-label="Loading" />)
+    }).not.toThrow()
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 15. Lifecycle — StrictMode double-invoke and unmount safety (StatusBar's
+//     useLayoutEffect + setProperty must dispose cleanly; the spinner is pure
+//     CSS with no effect to leak).
+// ---------------------------------------------------------------------------
+describe("ProgressIndicator — lifecycle", () => {
+  it("renders exactly one progressbar under StrictMode and unmounts without error", () => {
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {})
+    try {
+      const { unmount } = render(
+        <StrictMode>
+          <ProgressIndicator aria-label="Loading" />
+        </StrictMode>,
+      )
+      expect(screen.getAllByRole("progressbar")).toHaveLength(1)
+      expect(() => unmount()).not.toThrow()
+    } finally {
+      errorSpy.mockRestore()
+    }
+  })
+
+  it("unmounting a determinate linear indicator does not throw (StatusBar effect disposes cleanly)", () => {
+    const { unmount } = render(<ProgressIndicator aria-label="Uploading" value={0.6} />)
+    expect(() => unmount()).not.toThrow()
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 16. SSR smoke — renderToString must not throw; fill width is simply unset
+//     server-side (StatusBar's useLayoutEffect is client-only).
+// ---------------------------------------------------------------------------
+describe("ProgressIndicator — SSR", () => {
+  it("renderToString does not throw and emits role='progressbar'", () => {
+    let html = ""
+    expect(() => {
+      html = renderToString(<ProgressIndicator aria-label="Loading" value={0.5} />)
+    }).not.toThrow()
+    expect(html).toContain('role="progressbar"')
   })
 })
