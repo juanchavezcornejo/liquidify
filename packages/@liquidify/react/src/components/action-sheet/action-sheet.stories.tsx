@@ -13,9 +13,9 @@ import { ActionSheet, type ActionSheetAction } from "./action-sheet"
 
 /** Shared action fixture for the placement gallery. */
 const LAYOUT_ACTIONS: ActionSheetAction[] = [
-  { label: "Take Photo" },
-  { label: "Choose from Library" },
-  { label: "Cancel", role: "cancel" },
+  { id: "take-photo", label: "Take Photo" },
+  { id: "library", label: "Choose from Library" },
+  { id: "cancel", label: "Cancel", role: "cancel" },
 ]
 const ActionSheetGallery = (): React.ReactElement => (
   <Stack>
@@ -27,10 +27,10 @@ const ActionSheetGallery = (): React.ReactElement => (
         <ActionSheet
           trigger={<Button variant="bordered">Show actions</Button>}
           actions={[
-            { label: "Take Photo" },
-            { label: "Choose from Library" },
-            { label: "Delete", role: "destructive" },
-            { label: "Cancel", role: "cancel" },
+            { id: "take-photo", label: "Take Photo" },
+            { id: "library", label: "Choose from Library" },
+            { id: "delete", label: "Delete", role: "destructive" },
+            { id: "cancel", label: "Cancel", role: "cancel" },
           ]}
         />
         <ActionSheet
@@ -38,7 +38,11 @@ const ActionSheetGallery = (): React.ReactElement => (
           title="Choose an option"
           message="These appear above the buttons."
           titleVisibility="visible"
-          actions={[{ label: "Option A" }, { label: "Option B" }, { label: "Cancel", role: "cancel" }]}
+          actions={[
+            { id: "a", label: "Option A" },
+            { id: "b", label: "Option B" },
+            { id: "cancel", label: "Cancel", role: "cancel" },
+          ]}
         />
       </Row>
     </StoryBlock>
@@ -51,10 +55,10 @@ const ActionSheetGallery = (): React.ReactElement => (
         <ActionSheet
           trigger={<Button variant="bordered">Roles</Button>}
           actions={[
-            { label: "Duplicate" },
-            { label: "Move to Album", disabled: true },
-            { label: "Delete", role: "destructive" },
-            { label: "Cancel", role: "cancel" },
+            { id: "duplicate", label: "Duplicate" },
+            { id: "move", label: "Move to Album", disabled: true },
+            { id: "delete", label: "Delete", role: "destructive" },
+            { id: "cancel", label: "Cancel", role: "cancel" },
           ]}
         />
       </Row>

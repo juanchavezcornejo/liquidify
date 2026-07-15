@@ -7,6 +7,11 @@
  * (shown only when `titleVisibility="visible"`) and a vertical list of
  * role-coded action rows that run `onPress` then close.
  *
+ * Rows carry a consumer-supplied stable `id` (audit §16.6 / §6.5): they are
+ * keyed and roving/active-item reconciled by `id`, never `role + label`. The
+ * `cancel` role renders bold; focus leaving the menu is a fourth dismissal path
+ * (APG). Open state rides the shared `useControllableState` machine (§6.1).
+ *
  * Coverage target (ADR-0002): 100% line.
  *
  * Mutation probe (ADR-0002): drop the `setOpen(false)` after an action's
@@ -16,7 +21,8 @@
 
 /// <reference types="@testing-library/jest-dom" />
 import { cleanup, fireEvent, render, screen } from "@testing-library/react"
-import { createRef } from "react"
+import { createRef, StrictMode } from "react"
+import { renderToString } from "react-dom/server"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { runAxeUnit } from "../../test-utils/axe-unit"
 import { ActionSheet } from "./action-sheet"
@@ -36,20 +42,20 @@ const open = (): void => {
 // ---------------------------------------------------------------------------
 describe("ActionSheet — trigger + open/close", () => {
   it("renders the trigger and no panel while closed", () => {
-    render(<ActionSheet trigger={trigger} actions={[{ label: "Take Photo" }]} />)
+    render(<ActionSheet trigger={trigger} actions={[{ id: "photo", label: "Take Photo" }]} />)
     expect(screen.getByRole("button", { name: "Show actions" })).toBeInTheDocument()
     expect(screen.queryByRole("menu")).not.toBeInTheDocument()
   })
 
   it("opens the anchored menu on trigger click", () => {
-    render(<ActionSheet trigger={trigger} actions={[{ label: "Take Photo" }]} />)
+    render(<ActionSheet trigger={trigger} actions={[{ id: "photo", label: "Take Photo" }]} />)
     open()
     expect(screen.getByRole("menu")).toBeInTheDocument()
     expect(screen.getByRole("menuitem", { name: "Take Photo" })).toBeInTheDocument()
   })
 
   it("renders the panel as a glass Popup surface with no caret", () => {
-    render(<ActionSheet trigger={trigger} actions={[{ label: "Take Photo" }]} defaultOpen />)
+    render(<ActionSheet trigger={trigger} actions={[{ id: "photo", label: "Take Photo" }]} defaultOpen />)
     const panel = document.querySelector(".lq-action-sheet") as HTMLElement
     expect(panel).toHaveClass("lq-glass")
     // The sheet reuses the Modal/Alert card look — anchored, but no caret nub.
@@ -57,7 +63,7 @@ describe("ActionSheet — trigger + open/close", () => {
   })
 
   it("defaults the panel glass material to frosted (matching Alert)", () => {
-    render(<ActionSheet trigger={trigger} actions={[{ label: "Take Photo" }]} defaultOpen />)
+    render(<ActionSheet trigger={trigger} actions={[{ id: "photo", label: "Take Photo" }]} defaultOpen />)
     const panel = document.querySelector(".lq-action-sheet") as HTMLElement
     expect(panel).toHaveAttribute("data-glass-material", "frosted")
   })
@@ -71,7 +77,11 @@ describe("ActionSheet — actions", () => {
     render(
       <ActionSheet
         trigger={trigger}
-        actions={[{ label: "Take Photo" }, { label: "Choose from Library" }, { label: "Delete", role: "destructive" }]}
+        actions={[
+          { id: "photo", label: "Take Photo" },
+          { id: "library", label: "Choose from Library" },
+          { id: "delete", label: "Delete", role: "destructive" },
+        ]}
         defaultOpen
       />,
     )
@@ -85,9 +95,9 @@ describe("ActionSheet — actions", () => {
       <ActionSheet
         trigger={trigger}
         actions={[
-          { label: "Delete", role: "destructive" },
-          { label: "Cancel", role: "cancel" },
-          { label: "Take Photo" },
+          { id: "delete", label: "Delete", role: "destructive" },
+          { id: "cancel", label: "Cancel", role: "cancel" },
+          { id: "photo", label: "Take Photo" },
         ]}
         defaultOpen
       />,
@@ -103,7 +113,7 @@ describe("ActionSheet — actions", () => {
     render(
       <ActionSheet
         trigger={trigger}
-        actions={[{ label: "Take Photo", onPress }]}
+        actions={[{ id: "photo", label: "Take Photo", onPress }]}
         defaultOpen
         onOpenChange={onOpenChange}
       />,
@@ -115,14 +125,208 @@ describe("ActionSheet — actions", () => {
   })
 
   it("an action without onPress still closes", () => {
-    render(<ActionSheet trigger={trigger} actions={[{ label: "Take Photo" }]} defaultOpen />)
+    render(<ActionSheet trigger={trigger} actions={[{ id: "photo", label: "Take Photo" }]} defaultOpen />)
     fireEvent.click(screen.getByRole("menuitem", { name: "Take Photo" }))
     expect(screen.queryByRole("menu")).not.toBeInTheDocument()
   })
 })
 
 // ---------------------------------------------------------------------------
-// 3. Header (titleVisibility)
+// 2a. Role weight — cancel is bold, the rest regular (audit P2)
+// ---------------------------------------------------------------------------
+describe("ActionSheet — role weight", () => {
+  const weightOf = (name: string): string | null =>
+    screen.getByRole("menuitem", { name }).querySelector(".lq-text")?.getAttribute("data-weight") ?? null
+
+  it("renders the cancel role bold", () => {
+    render(
+      <ActionSheet
+        trigger={trigger}
+        actions={[
+          { id: "photo", label: "Take Photo" },
+          { id: "cancel", label: "Cancel", role: "cancel" },
+        ]}
+        defaultOpen
+      />,
+    )
+    expect(weightOf("Cancel")).toBe("bold")
+  })
+
+  it("keeps default and destructive rows regular weight", () => {
+    render(
+      <ActionSheet
+        trigger={trigger}
+        actions={[
+          { id: "photo", label: "Take Photo" },
+          { id: "delete", label: "Delete", role: "destructive" },
+          { id: "cancel", label: "Cancel", role: "cancel" },
+        ]}
+        defaultOpen
+      />,
+    )
+    expect(weightOf("Take Photo")).toBe("regular")
+    expect(weightOf("Delete")).toBe("regular")
+    // Sanity: cancel is the only bold row.
+    expect(weightOf("Cancel")).toBe("bold")
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 2b. Collection identity — stable id keying + reconciliation (§16.6 / §6.5)
+// ---------------------------------------------------------------------------
+describe("ActionSheet — collection identity", () => {
+  it("requires a stable id on every action (omitting it is a type error)", () => {
+    // @ts-expect-error — `id` is required on ActionSheetAction; omitting it must not typecheck.
+    render(<ActionSheet trigger={trigger} actions={[{ label: "Take Photo" }]} defaultOpen />)
+    expect(screen.getByRole("menuitem", { name: "Take Photo" })).toBeInTheDocument()
+  })
+
+  it("renders both rows when two actions share a label but carry distinct ids", () => {
+    render(
+      <ActionSheet
+        trigger={trigger}
+        actions={[
+          { id: "photo-1", label: "Take Photo" },
+          { id: "photo-2", label: "Take Photo" },
+        ]}
+        defaultOpen
+      />,
+    )
+    expect(screen.getAllByRole("menuitem", { name: "Take Photo" })).toHaveLength(2)
+  })
+
+  it("keys rows by id, not role+label: identical role+label with distinct ids press independently", () => {
+    const first = vi.fn()
+    const second = vi.fn()
+    render(
+      <ActionSheet
+        trigger={trigger}
+        actions={[
+          { id: "a", label: "Retry", onPress: first },
+          { id: "b", label: "Retry", onPress: second },
+        ]}
+        defaultOpen
+      />,
+    )
+    const rows = screen.getAllByRole("menuitem", { name: "Retry" })
+    expect(rows).toHaveLength(2)
+    fireEvent.click(rows[1] as HTMLElement)
+    expect(second).toHaveBeenCalledOnce()
+    expect(first).not.toHaveBeenCalled()
+  })
+
+  it("reports a duplicate id loudly in dev and drops the later occurrence", () => {
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {})
+    render(
+      <ActionSheet
+        trigger={trigger}
+        actions={[
+          { id: "dup", label: "First" },
+          { id: "dup", label: "Second" },
+        ]}
+        defaultOpen
+      />,
+    )
+    expect(spy).toHaveBeenCalledWith(expect.stringContaining("ActionSheet"))
+    expect(spy.mock.calls[0]?.[0]).toContain("dup")
+    // First occurrence wins; the duplicate is dropped from the DOM.
+    expect(screen.getByRole("menuitem", { name: "First" })).toBeInTheDocument()
+    expect(screen.queryByRole("menuitem", { name: "Second" })).not.toBeInTheDocument()
+    spy.mockRestore()
+  })
+
+  it("re-resolves roving focus by id (not index) when the active action is removed", () => {
+    const { rerender } = render(
+      <ActionSheet
+        trigger={trigger}
+        actions={[
+          { id: "a", label: "A" },
+          { id: "b", label: "B" },
+          { id: "c", label: "C" },
+        ]}
+        defaultOpen
+      />,
+    )
+    fireEvent.keyDown(screen.getByRole("menuitem", { name: "A" }), { key: "ArrowDown" })
+    expect(screen.getByRole("menuitem", { name: "B" })).toHaveAttribute("tabindex", "0")
+    // Remove B — C now occupies B's old index. Index-based roving would leave
+    // the cursor on whatever sits at index 1 (C); id-based roving does not
+    // silently promote C to the active row.
+    rerender(
+      <ActionSheet
+        trigger={trigger}
+        actions={[
+          { id: "a", label: "A" },
+          { id: "c", label: "C" },
+        ]}
+        defaultOpen
+      />,
+    )
+    expect(screen.getByRole("menuitem", { name: "C" })).toHaveAttribute("tabindex", "-1")
+  })
+
+  it("keeps roving focus on the same id when the actions reorder", () => {
+    const { rerender } = render(
+      <ActionSheet
+        trigger={trigger}
+        actions={[
+          { id: "a", label: "A" },
+          { id: "b", label: "B" },
+          { id: "c", label: "C" },
+        ]}
+        defaultOpen
+      />,
+    )
+    fireEvent.keyDown(screen.getByRole("menuitem", { name: "A" }), { key: "ArrowDown" })
+    expect(screen.getByRole("menuitem", { name: "B" })).toHaveAttribute("tabindex", "0")
+    // Reorder: B jumps to the front. Id-based roving follows B, not index 1.
+    rerender(
+      <ActionSheet
+        trigger={trigger}
+        actions={[
+          { id: "b", label: "B" },
+          { id: "a", label: "A" },
+          { id: "c", label: "C" },
+        ]}
+        defaultOpen
+      />,
+    )
+    expect(screen.getByRole("menuitem", { name: "B" })).toHaveAttribute("tabindex", "0")
+    expect(screen.getByRole("menuitem", { name: "A" })).toHaveAttribute("tabindex", "-1")
+  })
+
+  it("renders an empty menu without crashing when actions is empty", () => {
+    render(<ActionSheet trigger={trigger} actions={[]} defaultOpen />)
+    expect(screen.getByRole("menu")).toBeInTheDocument()
+    expect(screen.queryAllByRole("menuitem")).toHaveLength(0)
+  })
+
+  it("renders a single action", () => {
+    render(<ActionSheet trigger={trigger} actions={[{ id: "only", label: "Only" }]} defaultOpen />)
+    expect(screen.getByRole("menuitem", { name: "Only" })).toHaveAttribute("tabindex", "0")
+  })
+
+  it("focuses nothing and stays open when every action is disabled; arrows are no-ops", () => {
+    render(
+      <ActionSheet
+        trigger={trigger}
+        actions={[
+          { id: "a", label: "A", disabled: true },
+          { id: "b", label: "B", disabled: true },
+        ]}
+        defaultOpen
+      />,
+    )
+    expect(screen.getByRole("menuitem", { name: "A" })).toHaveAttribute("tabindex", "-1")
+    expect(screen.getByRole("menuitem", { name: "B" })).toHaveAttribute("tabindex", "-1")
+    fireEvent.keyDown(screen.getByRole("menuitem", { name: "A" }), { key: "ArrowDown" })
+    expect(screen.getByRole("menuitem", { name: "A" })).toHaveAttribute("tabindex", "-1")
+    expect(screen.getByRole("menu")).toBeInTheDocument()
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 3. Header (titleVisibility) + typography seams
 // ---------------------------------------------------------------------------
 describe("ActionSheet — header", () => {
   it("hides the header by default (titleVisibility automatic)", () => {
@@ -131,7 +335,7 @@ describe("ActionSheet — header", () => {
         trigger={trigger}
         title="Photo"
         message="pick one"
-        actions={[{ label: "Take Photo" }]}
+        actions={[{ id: "photo", label: "Take Photo" }]}
         defaultOpen
       />,
     )
@@ -144,7 +348,7 @@ describe("ActionSheet — header", () => {
         trigger={trigger}
         title="Photo"
         titleVisibility="hidden"
-        actions={[{ label: "Take Photo" }]}
+        actions={[{ id: "photo", label: "Take Photo" }]}
         defaultOpen
       />,
     )
@@ -158,7 +362,10 @@ describe("ActionSheet — header", () => {
         title="Choose an option"
         message="These appear above the buttons."
         titleVisibility="visible"
-        actions={[{ label: "Option A" }, { label: "Option B" }]}
+        actions={[
+          { id: "a", label: "Option A" },
+          { id: "b", label: "Option B" },
+        ]}
         defaultOpen
       />,
     )
@@ -174,7 +381,7 @@ describe("ActionSheet — header", () => {
         trigger={trigger}
         title="Choose an option"
         titleVisibility="visible"
-        actions={[{ label: "Option A" }]}
+        actions={[{ id: "a", label: "Option A" }]}
         defaultOpen
       />,
     )
@@ -184,7 +391,14 @@ describe("ActionSheet — header", () => {
   })
 
   it("renders no header when visible but neither title nor message is given", () => {
-    render(<ActionSheet trigger={trigger} titleVisibility="visible" actions={[{ label: "Option A" }]} defaultOpen />)
+    render(
+      <ActionSheet
+        trigger={trigger}
+        titleVisibility="visible"
+        actions={[{ id: "a", label: "Option A" }]}
+        defaultOpen
+      />,
+    )
     expect(document.querySelector(".lq-action-sheet-header")).not.toBeInTheDocument()
   })
 
@@ -194,7 +408,7 @@ describe("ActionSheet — header", () => {
         trigger={trigger}
         message="These appear above the buttons."
         titleVisibility="visible"
-        actions={[{ label: "Option A" }]}
+        actions={[{ id: "a", label: "Option A" }]}
         defaultOpen
       />,
     )
@@ -205,35 +419,195 @@ describe("ActionSheet — header", () => {
 
   it("labels the menu with the title when present, else a default", () => {
     const { rerender } = render(
-      <ActionSheet trigger={trigger} title="Photo" actions={[{ label: "Take Photo" }]} defaultOpen />,
+      <ActionSheet trigger={trigger} title="Photo" actions={[{ id: "photo", label: "Take Photo" }]} defaultOpen />,
     )
     expect(screen.getByRole("menu")).toHaveAttribute("aria-label", "Photo")
-    rerender(<ActionSheet trigger={trigger} actions={[{ label: "Take Photo" }]} defaultOpen />)
+    rerender(<ActionSheet trigger={trigger} actions={[{ id: "photo", label: "Take Photo" }]} defaultOpen />)
     expect(screen.getByRole("menu")).toHaveAttribute("aria-label", "Actions")
+  })
+
+  it("elides the header title Text for an empty-string title (TextLabel guard)", () => {
+    render(
+      <ActionSheet
+        trigger={trigger}
+        title=""
+        titleVisibility="visible"
+        actions={[{ id: "a", label: "Option A" }]}
+        defaultOpen
+      />,
+    )
+    // An empty title yields no header at all (no stray empty <Text> node).
+    expect(document.querySelector(".lq-action-sheet-header")).not.toBeInTheDocument()
+  })
+
+  it("routes the header title through TextLabel and lets labelProps override its weight", () => {
+    render(
+      <ActionSheet
+        trigger={trigger}
+        title="Choose an option"
+        message="These appear above the buttons."
+        titleVisibility="visible"
+        labelProps={{ weight: "regular" }}
+        actions={[{ id: "a", label: "Option A" }]}
+        defaultOpen
+      />,
+    )
+    const header = document.querySelector(".lq-action-sheet-header") as HTMLElement
+    // Default with a message is title3/bold; labelProps (spread last) wins.
+    const titleText = header.querySelector(".lq-text") as HTMLElement
+    expect(titleText).toHaveTextContent("Choose an option")
+    expect(titleText).toHaveAttribute("data-weight", "regular")
+  })
+
+  it("routes the header message through TextLabel and lets messageProps override its colour", () => {
+    render(
+      <ActionSheet
+        trigger={trigger}
+        message="These appear above the buttons."
+        titleVisibility="visible"
+        messageProps={{ color: "primary" }}
+        actions={[{ id: "a", label: "Option A" }]}
+        defaultOpen
+      />,
+    )
+    const messageText = document.querySelector(".lq-action-sheet-message .lq-text") as HTMLElement
+    expect(messageText).toHaveTextContent("These appear above the buttons.")
+    expect(messageText).toHaveAttribute("data-color", "primary")
+  })
+
+  it("routes each row label through the shared Text guard", () => {
+    render(<ActionSheet trigger={trigger} actions={[{ id: "photo", label: "Take Photo" }]} defaultOpen />)
+    const label = screen.getByRole("menuitem", { name: "Take Photo" }).querySelector(".lq-text") as HTMLElement
+    expect(label).toHaveTextContent("Take Photo")
   })
 })
 
 // ---------------------------------------------------------------------------
-// 4. Controlled / dismissal / placement / glass
+// 4. Controlled contract / dismissal / placement / glass (ADR-0015 §8)
 // ---------------------------------------------------------------------------
 describe("ActionSheet — controlled / dismissal", () => {
+  it("seeds the uncontrolled open state from defaultOpen", () => {
+    render(<ActionSheet trigger={trigger} actions={[{ id: "photo", label: "Take Photo" }]} defaultOpen />)
+    expect(screen.getByRole("menu")).toBeInTheDocument()
+  })
+
+  it("flips internal state on an uncontrolled action press (self-closes)", () => {
+    render(<ActionSheet trigger={trigger} actions={[{ id: "photo", label: "Take Photo" }]} defaultOpen />)
+    fireEvent.click(screen.getByRole("menuitem", { name: "Take Photo" }))
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument()
+  })
+
   it("controlled open prop drives visibility; an action only notifies", () => {
     const onOpenChange = vi.fn()
-    render(<ActionSheet trigger={trigger} actions={[{ label: "Take Photo" }]} open onOpenChange={onOpenChange} />)
+    render(
+      <ActionSheet
+        trigger={trigger}
+        actions={[{ id: "photo", label: "Take Photo" }]}
+        open
+        onOpenChange={onOpenChange}
+      />,
+    )
     fireEvent.click(screen.getByRole("menuitem", { name: "Take Photo" }))
     expect(onOpenChange).toHaveBeenCalledWith(false)
     // open is still true → stays mounted (parent owns it).
     expect(screen.getByRole("menu")).toBeInTheDocument()
   })
 
+  it("a parent-driven controlled open toggle updates visibility without calling onOpenChange", () => {
+    const onOpenChange = vi.fn()
+    const { rerender } = render(
+      <ActionSheet
+        trigger={trigger}
+        actions={[{ id: "photo", label: "Take Photo" }]}
+        open={false}
+        onOpenChange={onOpenChange}
+      />,
+    )
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument()
+    rerender(
+      <ActionSheet
+        trigger={trigger}
+        actions={[{ id: "photo", label: "Take Photo" }]}
+        open
+        onOpenChange={onOpenChange}
+      />,
+    )
+    expect(screen.getByRole("menu")).toBeInTheDocument()
+    expect(onOpenChange).not.toHaveBeenCalled()
+  })
+
+  it("ignores a later defaultOpen change once mounted (uncontrolled seed read once)", () => {
+    const { rerender } = render(
+      <ActionSheet trigger={trigger} actions={[{ id: "photo", label: "Take Photo" }]} defaultOpen={false} />,
+    )
+    rerender(<ActionSheet trigger={trigger} actions={[{ id: "photo", label: "Take Photo" }]} defaultOpen />)
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument()
+  })
+
+  it("does not fire onOpenChange when re-rendered with the same controlled open value", () => {
+    const onOpenChange = vi.fn()
+    const { rerender } = render(
+      <ActionSheet
+        trigger={trigger}
+        actions={[{ id: "photo", label: "Take Photo" }]}
+        open
+        onOpenChange={onOpenChange}
+      />,
+    )
+    rerender(
+      <ActionSheet
+        trigger={trigger}
+        actions={[{ id: "photo", label: "Take Photo" }]}
+        open
+        onOpenChange={onOpenChange}
+      />,
+    )
+    expect(onOpenChange).not.toHaveBeenCalled()
+  })
+
+  it("warns in dev when the open prop switches from uncontrolled to controlled", () => {
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {})
+    const { rerender } = render(<ActionSheet trigger={trigger} actions={[{ id: "photo", label: "Take Photo" }]} />)
+    rerender(<ActionSheet trigger={trigger} actions={[{ id: "photo", label: "Take Photo" }]} open />)
+    expect(spy).toHaveBeenCalledWith(expect.stringContaining("uncontrolled to controlled"))
+    spy.mockRestore()
+  })
+
+  it("seeds first-enabled focus exactly once under StrictMode", () => {
+    render(
+      <StrictMode>
+        <ActionSheet
+          trigger={trigger}
+          actions={[
+            { id: "photo", label: "Take Photo" },
+            { id: "delete", label: "Delete", role: "destructive" },
+          ]}
+          defaultOpen
+        />
+      </StrictMode>,
+    )
+    expect(document.activeElement).toBe(screen.getByRole("menuitem", { name: "Take Photo" }))
+  })
+
+  it("server-renders the trigger and no panel", () => {
+    const html = renderToString(
+      <ActionSheet
+        trigger={<button type="button">Show actions</button>}
+        actions={[{ id: "photo", label: "Take Photo" }]}
+      />,
+    )
+    expect(html).toContain("Show actions")
+    expect(html).not.toContain("Take Photo")
+  })
+
   it("Escape closes via the Popup primitive", () => {
-    render(<ActionSheet trigger={trigger} actions={[{ label: "Take Photo" }]} defaultOpen />)
+    render(<ActionSheet trigger={trigger} actions={[{ id: "photo", label: "Take Photo" }]} defaultOpen />)
     fireEvent.keyDown(document, { key: "Escape" })
     expect(screen.queryByRole("menu")).not.toBeInTheDocument()
   })
 
   it("an outside pointer-down closes", () => {
-    render(<ActionSheet trigger={trigger} actions={[{ label: "Take Photo" }]} defaultOpen />)
+    render(<ActionSheet trigger={trigger} actions={[{ id: "photo", label: "Take Photo" }]} defaultOpen />)
     fireEvent.pointerDown(document.body)
     expect(screen.queryByRole("menu")).not.toBeInTheDocument()
   })
@@ -242,7 +616,10 @@ describe("ActionSheet — controlled / dismissal", () => {
     render(
       <ActionSheet
         trigger={trigger}
-        actions={[{ label: "Take Photo" }, { label: "Delete", role: "destructive" }]}
+        actions={[
+          { id: "photo", label: "Take Photo" },
+          { id: "delete", label: "Delete", role: "destructive" },
+        ]}
         defaultOpen
       />,
     )
@@ -253,7 +630,11 @@ describe("ActionSheet — controlled / dismissal", () => {
     render(
       <ActionSheet
         trigger={trigger}
-        actions={[{ label: "Take Photo" }, { label: "Choose from Library" }, { label: "Delete", role: "destructive" }]}
+        actions={[
+          { id: "photo", label: "Take Photo" },
+          { id: "library", label: "Choose from Library" },
+          { id: "delete", label: "Delete", role: "destructive" },
+        ]}
         defaultOpen
       />,
     )
@@ -272,7 +653,11 @@ describe("ActionSheet — controlled / dismissal", () => {
     render(
       <ActionSheet
         trigger={trigger}
-        actions={[{ label: "Take Photo" }, { label: "Choose from Library" }, { label: "Delete", role: "destructive" }]}
+        actions={[
+          { id: "photo", label: "Take Photo" },
+          { id: "library", label: "Choose from Library" },
+          { id: "delete", label: "Delete", role: "destructive" },
+        ]}
         defaultOpen
       />,
     )
@@ -288,7 +673,10 @@ describe("ActionSheet — controlled / dismissal", () => {
     render(
       <ActionSheet
         trigger={trigger}
-        actions={[{ label: "Take Photo" }, { label: "Delete", role: "destructive" }]}
+        actions={[
+          { id: "photo", label: "Take Photo" },
+          { id: "delete", label: "Delete", role: "destructive" },
+        ]}
         defaultOpen
       />,
     )
@@ -302,7 +690,10 @@ describe("ActionSheet — controlled / dismissal", () => {
     render(
       <ActionSheet
         trigger={trigger}
-        actions={[{ label: "Take Photo" }, { label: "Delete", role: "destructive", disabled: true, onPress }]}
+        actions={[
+          { id: "photo", label: "Take Photo" },
+          { id: "delete", label: "Delete", role: "destructive", disabled: true, onPress },
+        ]}
         defaultOpen
         onOpenChange={onOpenChange}
       />,
@@ -320,7 +711,10 @@ describe("ActionSheet — controlled / dismissal", () => {
     render(
       <ActionSheet
         trigger={trigger}
-        actions={[{ label: "Unavailable", disabled: true }, { label: "Take Photo" }]}
+        actions={[
+          { id: "x", label: "Unavailable", disabled: true },
+          { id: "photo", label: "Take Photo" },
+        ]}
         defaultOpen
       />,
     )
@@ -331,7 +725,11 @@ describe("ActionSheet — controlled / dismissal", () => {
     render(
       <ActionSheet
         trigger={trigger}
-        actions={[{ label: "A" }, { label: "B", disabled: true }, { label: "C" }]}
+        actions={[
+          { id: "a", label: "A" },
+          { id: "b", label: "B", disabled: true },
+          { id: "c", label: "C" },
+        ]}
         defaultOpen
       />,
     )
@@ -347,7 +745,11 @@ describe("ActionSheet — controlled / dismissal", () => {
     render(
       <ActionSheet
         trigger={trigger}
-        actions={[{ label: "A" }, { label: "B" }, { label: "C", disabled: true }]}
+        actions={[
+          { id: "a", label: "A" },
+          { id: "b", label: "B" },
+          { id: "c", label: "C", disabled: true },
+        ]}
         defaultOpen
       />,
     )
@@ -359,7 +761,10 @@ describe("ActionSheet — controlled / dismissal", () => {
     render(
       <ActionSheet
         trigger={trigger}
-        actions={[{ label: "Unavailable", disabled: true }, { label: "Take Photo" }]}
+        actions={[
+          { id: "x", label: "Unavailable", disabled: true },
+          { id: "photo", label: "Take Photo" },
+        ]}
         defaultOpen
       />,
     )
@@ -368,7 +773,7 @@ describe("ActionSheet — controlled / dismissal", () => {
   })
 
   it("ignores a non-navigation key on a menuitem", () => {
-    render(<ActionSheet trigger={trigger} actions={[{ label: "Take Photo" }]} defaultOpen />)
+    render(<ActionSheet trigger={trigger} actions={[{ id: "photo", label: "Take Photo" }]} defaultOpen />)
     const item = screen.getByRole("menuitem", { name: "Take Photo" })
     fireEvent.keyDown(item, { key: "x" })
     expect(screen.getByRole("menu")).toBeInTheDocument()
@@ -381,7 +786,10 @@ describe("ActionSheet — controlled / dismissal", () => {
         title="Photo"
         titleVisibility="visible"
         message="pick one"
-        actions={[{ label: "Take Photo" }, { label: "Delete", role: "destructive" }]}
+        actions={[
+          { id: "photo", label: "Take Photo" },
+          { id: "delete", label: "Delete", role: "destructive" },
+        ]}
         defaultOpen
       />,
     )
@@ -394,7 +802,7 @@ describe("ActionSheet — controlled / dismissal", () => {
     render(
       <ActionSheet
         trigger={trigger}
-        actions={[{ label: "Take Photo" }]}
+        actions={[{ id: "photo", label: "Take Photo" }]}
         placement="top"
         material="frosted"
         className="extra"
@@ -409,29 +817,176 @@ describe("ActionSheet — controlled / dismissal", () => {
 })
 
 // ---------------------------------------------------------------------------
-// Truthful prop base (P0.B6): ref reaches a real node, tint is not accepted
+// 5. Focus-loss dismissal (APG menu keyboard pattern) — audit P2
 // ---------------------------------------------------------------------------
-describe("ActionSheet — ref forwarding (P0.B6)", () => {
-  it("forwards ref to the rendered menu panel — the documented semantic root", () => {
-    const ref = createRef<HTMLElement>()
-    render(<ActionSheet trigger={trigger} actions={[{ label: "Take Photo" }]} defaultOpen ref={ref} />)
-    // `ref` rides in on the shared base type — it must reach a REAL rendered
-    // node, never stay a silent no-op (audit P0.B6: action-sheet.tsx never
-    // destructures `ref`, so a consumer's ref is null forever).
-    expect(ref.current).toBeInstanceOf(HTMLElement)
-    expect(document.body.contains(ref.current)).toBe(true)
-    // The semantic root owns the menu content.
-    expect((ref.current as HTMLElement).contains(screen.getByRole("menuitem", { name: "Take Photo" }))).toBe(true)
+describe("ActionSheet — focus-loss dismissal", () => {
+  const Outside = (): React.ReactElement => (
+    <button type="button" data-testid="outside">
+      Outside
+    </button>
+  )
+
+  it("closes and fires onOpenChange(false) once when focus leaves the menu (Tab-out)", () => {
+    const onOpenChange = vi.fn()
+    render(
+      <div>
+        <ActionSheet
+          trigger={trigger}
+          actions={[{ id: "photo", label: "Take Photo" }]}
+          defaultOpen
+          onOpenChange={onOpenChange}
+        />
+        <Outside />
+      </div>,
+    )
+    const item = screen.getByRole("menuitem", { name: "Take Photo" })
+    fireEvent.focusOut(item, { relatedTarget: screen.getByTestId("outside") })
+    expect(onOpenChange).toHaveBeenCalledTimes(1)
+    expect(onOpenChange).toHaveBeenCalledWith(false)
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument()
+  })
+
+  it("restores focus to the trigger on focus-loss", () => {
+    render(
+      <div>
+        <ActionSheet trigger={trigger} actions={[{ id: "photo", label: "Take Photo" }]} defaultOpen />
+        <Outside />
+      </div>,
+    )
+    const item = screen.getByRole("menuitem", { name: "Take Photo" })
+    fireEvent.focusOut(item, { relatedTarget: screen.getByTestId("outside") })
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Show actions" }))
+  })
+
+  it("does not close when focus moves between menu rows (relatedTarget inside the panel)", () => {
+    render(
+      <ActionSheet
+        trigger={trigger}
+        actions={[
+          { id: "a", label: "A" },
+          { id: "b", label: "B" },
+        ]}
+        defaultOpen
+      />,
+    )
+    const a = screen.getByRole("menuitem", { name: "A" })
+    const b = screen.getByRole("menuitem", { name: "B" })
+    fireEvent.focusOut(a, { relatedTarget: b })
+    expect(screen.getByRole("menu")).toBeInTheDocument()
+  })
+
+  it("ignores a focusout with no relatedTarget (incidental blur)", () => {
+    const onOpenChange = vi.fn()
+    render(
+      <ActionSheet
+        trigger={trigger}
+        actions={[{ id: "photo", label: "Take Photo" }]}
+        defaultOpen
+        onOpenChange={onOpenChange}
+      />,
+    )
+    fireEvent.focusOut(screen.getByRole("menuitem", { name: "Take Photo" }), { relatedTarget: null })
+    expect(onOpenChange).not.toHaveBeenCalled()
+    expect(screen.getByRole("menu")).toBeInTheDocument()
+  })
+
+  it("in controlled mode, focus-loss notifies but does not self-close", () => {
+    const onOpenChange = vi.fn()
+    render(
+      <div>
+        <ActionSheet
+          trigger={trigger}
+          actions={[{ id: "photo", label: "Take Photo" }]}
+          open
+          onOpenChange={onOpenChange}
+        />
+        <Outside />
+      </div>,
+    )
+    const item = screen.getByRole("menuitem", { name: "Take Photo" })
+    fireEvent.focusOut(item, { relatedTarget: screen.getByTestId("outside") })
+    expect(onOpenChange).toHaveBeenCalledTimes(1)
+    expect(onOpenChange).toHaveBeenCalledWith(false)
+    // Parent owns the mount — the panel stays.
+    expect(screen.getByRole("menu")).toBeInTheDocument()
+  })
+
+  it("tears the focus-loss listener down on close (no post-close callback)", () => {
+    const onOpenChange = vi.fn()
+    render(
+      <div>
+        <ActionSheet
+          trigger={trigger}
+          actions={[{ id: "photo", label: "Take Photo" }]}
+          defaultOpen
+          onOpenChange={onOpenChange}
+        />
+        <Outside />
+      </div>,
+    )
+    const item = screen.getByRole("menuitem", { name: "Take Photo" })
+    // Close via Escape, then a stray focusout must not re-fire the callback.
+    fireEvent.keyDown(document, { key: "Escape" })
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument()
+    onOpenChange.mockClear()
+    fireEvent.focusOut(item, { relatedTarget: screen.getByTestId("outside") })
+    expect(onOpenChange).not.toHaveBeenCalled()
+  })
+
+  it("binds the focus-loss listener exactly once under StrictMode", () => {
+    const onOpenChange = vi.fn()
+    render(
+      <StrictMode>
+        <div>
+          <ActionSheet
+            trigger={trigger}
+            actions={[{ id: "photo", label: "Take Photo" }]}
+            defaultOpen
+            onOpenChange={onOpenChange}
+          />
+          <Outside />
+        </div>
+      </StrictMode>,
+    )
+    const item = screen.getByRole("menuitem", { name: "Take Photo" })
+    fireEvent.focusOut(item, { relatedTarget: screen.getByTestId("outside") })
+    // A double-bound listener would fire onOpenChange twice.
+    expect(onOpenChange).toHaveBeenCalledTimes(1)
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 6. Truthful prop base (P0.B6 + charter §4): ref narrowed to HTMLDivElement
+// ---------------------------------------------------------------------------
+describe("ActionSheet — ref forwarding + narrowing (charter §4)", () => {
+  it("forwards ref to the role=menu panel and null while closed", () => {
+    const ref = createRef<HTMLDivElement>()
+    render(<ActionSheet trigger={trigger} actions={[{ id: "photo", label: "Take Photo" }]} ref={ref} defaultOpen />)
+    // Open → the ref is the portalled menu panel (a concrete HTMLDivElement).
+    expect(ref.current).toBeInstanceOf(HTMLDivElement)
+    expect(ref.current).toBe(screen.getByRole("menu"))
+    expect(ref.current?.contains(screen.getByRole("menuitem", { name: "Take Photo" }))).toBe(true)
+    // Closed → the panel unmounts, so the ref target drops back to null (P0.B6).
+    fireEvent.keyDown(document, { key: "Escape" })
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument()
+    expect(ref.current).toBeNull()
+  })
+
+  it("type-rejects a ref bound to the wrong element (narrowing bites)", () => {
+    const wrong = createRef<HTMLSpanElement>()
+    render(
+      // @ts-expect-error — ref is Ref<HTMLDivElement>; a span ref must not typecheck.
+      <ActionSheet trigger={trigger} actions={[{ id: "photo", label: "Take Photo" }]} ref={wrong} defaultOpen />,
+    )
+    expect(screen.getByRole("menu")).toBeInTheDocument()
   })
 })
 
 describe("ActionSheet — tint is not on the public surface (P0.B6)", () => {
   it("type-rejects tint: the visual contract has no tint axis (no accept-and-ignore)", () => {
     // The directive below must be CONSUMED, i.e. `tint` must be a type error.
-    // While ActionSheet still inherits `tint` from its base, the directive is
-    // unused and `pnpm typecheck` fails (TS2578) — the failing state.
     // @ts-expect-error — ActionSheet does not support `tint`; it must not accept-and-ignore it
-    render(<ActionSheet trigger={trigger} actions={[{ label: "Take Photo" }]} tint="red" />)
+    render(<ActionSheet trigger={trigger} actions={[{ id: "photo", label: "Take Photo" }]} tint="red" />)
     expect(screen.getByRole("button", { name: "Show actions" })).toBeInTheDocument()
   })
 })
