@@ -23,11 +23,12 @@
 
 /// <reference types="@testing-library/jest-dom" />
 import { cleanup, render, screen } from "@testing-library/react"
-import { createRef } from "react"
-import { afterEach, beforeEach, describe, expect, it } from "vitest"
+import type { Ref } from "react"
+import { createRef, StrictMode } from "react"
+import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from "vitest"
 import { Icon } from "../../icon"
 import { runAxeUnit } from "../../test-utils/axe-unit"
-import { LabeledContent } from "./labeled-content"
+import { LabeledContent, type LabeledContentProps } from "./labeled-content"
 
 beforeEach(() => {
   document.documentElement.setAttribute("data-platform", "macos")
@@ -223,12 +224,43 @@ describe("LabeledContent — className & ref", () => {
     expect(classes).toContain("custom-row")
   })
 
-  it("forwards an object ref to the rendered root <div>", () => {
-    const ref = createRef<HTMLElement>()
+  it("forwards an object ref to the rendered root <div> — typed Ref<HTMLDivElement> (charter §4)", () => {
+    const ref = createRef<HTMLDivElement>()
     render(<LabeledContent label="Version" value="2.6.0" ref={ref} />)
-    expect(ref.current).toBeInstanceOf(HTMLElement)
+    expect(ref.current).toBeInstanceOf(HTMLDivElement)
     expect(ref.current?.tagName).toBe("DIV")
     expect(ref.current).toHaveClass("lq-labeled-content")
+    expect(ref.current).toHaveAttribute("role", "group")
+  })
+
+  it("type-level: ref narrows to Ref<HTMLDivElement> (charter §4 rule 1/2)", () => {
+    expectTypeOf<LabeledContentProps["ref"]>().toEqualTypeOf<Ref<HTMLDivElement> | undefined>()
+  })
+
+  it("type-rejects a ref typed to the wrong element (@ts-expect-error)", () => {
+    // The semantic root is a <div>; a Ref<HTMLSpanElement> must not be accepted.
+    const wrong = createRef<HTMLSpanElement>()
+    render(
+      <LabeledContent
+        label="Version"
+        value="2.6.0"
+        // @ts-expect-error — ref narrows to Ref<HTMLDivElement> (charter §4)
+        ref={wrong}
+      />,
+    )
+    expect(screen.getByRole("group")).toBeInTheDocument()
+  })
+
+  it("type-rejects a size prop — LabeledContentProps does not extend SizedControlProps (@ts-expect-error)", () => {
+    render(
+      <LabeledContent
+        label="Version"
+        value="2.6.0"
+        // @ts-expect-error — LabeledContent is non-sizable, extends ControlProps not SizedControlProps
+        size="large"
+      />,
+    )
+    expect(screen.getByRole("group")).toBeInTheDocument()
   })
 
   it("supports a callback ref", () => {
@@ -243,5 +275,151 @@ describe("LabeledContent — className & ref", () => {
       />,
     )
     expect(node).toBeInstanceOf(HTMLElement)
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 6. labelProps / valueProps typography seams (charter §2, spec ## Anatomy)
+// ---------------------------------------------------------------------------
+describe("LabeledContent — labelProps / valueProps seams", () => {
+  it("labelProps overrides the string-label TextLabel's default primary/weight axes", () => {
+    render(<LabeledContent label="Version" value="2.6.0" labelProps={{ weight: "regular", color: "secondary" }} />)
+    const label = screen.getByText("Version")
+    expect(label).toHaveAttribute("data-color", "secondary")
+    expect(label).toHaveAttribute("data-weight", "regular")
+  })
+
+  it("labelProps is ignored on a composite ReactNode label (passes through unwrapped)", () => {
+    render(
+      <LabeledContent
+        label={
+          <>
+            <Icon name="dot.radiowaves.right" />
+            Bluetooth
+          </>
+        }
+        value="On"
+        labelProps={{ color: "secondary", weight: "bold" }}
+      />,
+    )
+    const group = screen.getByRole("group")
+    expect(group.querySelector("svg")).toBeInTheDocument()
+    const bluetooth = screen.getByText("Bluetooth")
+    expect(bluetooth).not.toHaveClass("lq-text")
+    expect(bluetooth).not.toHaveAttribute("data-color")
+  })
+
+  it("valueProps overrides the value-string TextLabel's default secondary color", () => {
+    render(<LabeledContent label="Version" value="2.6.0" valueProps={{ color: "primary" }} />)
+    const value = screen.getByText("2.6.0")
+    expect(value).toHaveAttribute("data-color", "primary")
+  })
+
+  it("valueProps overrides a bare-string children TextLabel's default secondary color", () => {
+    render(
+      <LabeledContent label="Storage" valueProps={{ color: "primary" }}>
+        128 GB
+      </LabeledContent>,
+    )
+    const value = screen.getByText("128 GB")
+    expect(value).toHaveAttribute("data-color", "primary")
+  })
+
+  it("valueProps is ignored on a ReactNode children (passes through unwrapped)", () => {
+    render(
+      <LabeledContent label="Downloaded" valueProps={{ color: "primary" }}>
+        <time dateTime="2026-07-07" data-testid="formatted-date">
+          7 Jul
+        </time>
+      </LabeledContent>,
+    )
+    const node = screen.getByTestId("formatted-date")
+    expect(node).not.toHaveClass("lq-text")
+    expect(node).not.toHaveAttribute("data-color")
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 7. value / children mutual-exclusivity dev enforcement
+//    (audit §7 P2 line 266, charter §8, spec Acceptance #7)
+// ---------------------------------------------------------------------------
+describe("LabeledContent — value/children exclusivity (dev warning)", () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
+  it("both value and children supplied: dev console.error fires AND value wins in the DOM", () => {
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {})
+    render(
+      <LabeledContent label="Version" value="2.6.0">
+        ignored
+      </LabeledContent>,
+    )
+    expect(spy).toHaveBeenCalled()
+    expect(spy.mock.calls.map((c) => String(c[0])).join("\n")).toMatch(/value.*children|children.*value/i)
+    expect(screen.getByText("2.6.0")).toBeInTheDocument()
+    expect(screen.queryByText("ignored")).not.toBeInTheDocument()
+  })
+
+  it('value="" (empty) + children supplied: dev console.error fires and the empty value wins deterministically', () => {
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {})
+    render(
+      <LabeledContent label="Version" value="">
+        ignored
+      </LabeledContent>,
+    )
+    expect(spy).toHaveBeenCalled()
+    expect(screen.queryByText("ignored")).not.toBeInTheDocument()
+    const value = document.querySelector(".lq-labeled-content-value") as HTMLElement
+    expect(value).toHaveTextContent("")
+  })
+
+  it('value="" alone (no children): renders an empty value slot with no warning', () => {
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {})
+    render(<LabeledContent label="Version" value="" />)
+    expect(spy).not.toHaveBeenCalled()
+    const value = document.querySelector(".lq-labeled-content-value") as HTMLElement
+    expect(value).toHaveTextContent("")
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 8. §8 contracts — controlled matrix (N/A, one-direction only), StrictMode
+// ---------------------------------------------------------------------------
+describe("LabeledContent — §8 contract: one-direction content, StrictMode", () => {
+  it("a parent re-render from value to children updates the trailing slot with no retained internal state", () => {
+    const { rerender } = render(<LabeledContent label="Version" value="a" />)
+    expect(screen.getByText("a")).toBeInTheDocument()
+    rerender(<LabeledContent label="Version">b</LabeledContent>)
+    expect(screen.queryByText("a")).not.toBeInTheDocument()
+    expect(screen.getByText("b")).toBeInTheDocument()
+  })
+
+  it("type-level: LabeledContentProps has no onChange / callback prop (non-interactive)", () => {
+    expectTypeOf<LabeledContentProps>().not.toHaveProperty("onChange")
+  })
+
+  it("StrictMode double-invoke mounts exactly one role=group with a stable, resolvable aria-labelledby", () => {
+    render(
+      <StrictMode>
+        <LabeledContent label="Version" value="2.6.0" />
+      </StrictMode>,
+    )
+    expect(screen.getAllByRole("group")).toHaveLength(1)
+    const group = screen.getByRole("group")
+    const labelledby = group.getAttribute("aria-labelledby")
+    expect(labelledby).toBeTruthy()
+    expect(document.getElementById(labelledby as string)).toBeInTheDocument()
+  })
+
+  it("an arbitrary ReactNode children renders without a dev console.error (children role: content is free-form)", () => {
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {})
+    render(
+      <LabeledContent label="Downloaded">
+        <time dateTime="2026-07-07">7 Jul</time>
+      </LabeledContent>,
+    )
+    expect(spy).not.toHaveBeenCalled()
+    spy.mockRestore()
   })
 })
