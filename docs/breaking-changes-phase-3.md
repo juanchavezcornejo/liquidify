@@ -304,3 +304,38 @@ Charter: `docs/api-conventions.md`; audit: `docs/audit-2026-07-unified.md` §7 I
 | 5 | `glyph?: ReactNode` custom-glyph prop added | none | present on the custom arm | No (additive) | none |
 
 Exports: `IconName`/`IconProps`/`Icon` unchanged as export names; `IconProps`'s shape changes per row 2. `ICON_NAMES` newly re-exported (row 4).
+
+---
+
+## Gauge — Phase 3 breaking / behavior changes
+
+No public prop is **renamed**: every current name (`value`, `min`, `max`, `label`, `currentValueLabel`, `minimumValueLabel`, `maximumValueLabel`, `variant`, `tint`, `className`, `ref`, `aria-label`) is already the SwiftUI-faithful, charter-conforming spelling (charter §2/§4/§6/§7/§8 mark Gauge "add"/"narrow"/"conforms" — never "rename"). The breaks below are type-surface and behavioral.
+
+| # | Change | Before | After | Kind | Impact |
+|---|--------|--------|-------|------|--------|
+| 1 | Ref narrowed to concrete element (charter §4) | `GaugeProps extends TintableControlProps` → `ref?: Ref<HTMLElement>` | `GaugeProps extends TintableControlProps<HTMLDivElement>` → `ref?: Ref<HTMLDivElement>` (targets the `role="meter"` root `<div>`, unchanged runtime target) | Type breaking | Consumers who bound `RefObject<HTMLElement>`/`createRef<HTMLElement>()` must retype to `HTMLDivElement`. Source-compatible for correctly-annotated consumers. Existing `createRef<HTMLElement>()` ref test is invalidated → deleted + replaced (charter migration protocol). |
+| 2 | Inverted bounds normalized before ARIA + geometry (audit §7 B-finding) | `min > max` yields `span < 0`: `aria-valuemin > aria-valuemax` (invalid ARIA) and a poisoned `--lq-gauge-fraction` | `lo = min(min,max)`, `hi = max(min,max)`; ARIA triad + fraction computed from the sorted pair; value clamped into `[lo,hi]` | Behavior breaking | Any consumer relying on the prior broken min>max render changes output. Correct/ordered-bounds callers unaffected. |
+| 3 | `labelProps?: LabelProps` seam added (charter §2, ADR-0028) | absent (spec listed it **out of scope**) | additive prop; the shared `LabelProps` `Pick` spread **last** into the primary `label` Text (linearCapacity + accessoryCircularCapacity ring label) | Additive | none for existing callers; retires the "out of scope" spec claim. |
+| 4 | `valueProps?: LabelProps` secondary seam added (charter §2 rule 3) | absent | additive prop; spread **last** into the `currentValueLabel` Text (accessoryLinear `.lq-gauge-current` + accessoryCircular `.lq-gauge-arc-current`) | Additive | none for existing callers. |
+| 5 | Ring/arc sweep spec-drift reconciled to shipped geometry (audit §7 A-medium ×2 CONFIRMED) | spec Anatomy/Tokens say ring ≈300° (gapped) / arc ≈270°; CSS ships ring `360deg` (full donut) / arc `230deg`; CSS comments cite stale 270°/225°/135° math | spec documents shipped geometry (full-donut ring, no gap; ~230° arc); CSS comments corrected to 230°; **CSS geometry unchanged** so visual baselines stay green | Doc/comment | none — public API and render unchanged; the fidelity oracle (committed baseline) is authoritative over the pre-implementation spec estimate. |
+
+---
+
+## ProgressIndicator — Phase 3 breaking changes
+
+**Prop renames: none.** Every public prop already conforms to its charter section and SwiftUI mapping, so no rename is in-policy (charter says rename ONLY where required):
+- `variant` (`circular | linear`) = §6 presentation-style axis, `ProgressViewStyle` — conforms.
+- `value` = SwiftUI `ProgressView(value:)` — conforms.
+- `tint` = §6/ADR-0024 color axis — conforms.
+- `size` (`ProgressIndicatorSize`) = §7 sizable subset — conforms.
+- `children` = §8 role `label` — conforms.
+- `labelProps` = §2 canonical seam name — conforms.
+
+Two breaking changes ship (both in-policy for v0, no compat aliases):
+
+| # | Change | Kind | Before | After | Consumer migration |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `ProgressIndicatorProps extends SizedControlProps` → `extends SizedControlProps<HTMLDivElement>` (charter §4; ref narrows to the semantic-root `<div role="progressbar">`) | Type-level | `ref?: Ref<HTMLElement>` | `ref?: Ref<HTMLDivElement>` | Annotate handles as `HTMLDivElement` (`useRef<HTMLDivElement>(null)` / `createRef<HTMLDivElement>()`). Source-compatible for correctly-annotated consumers; breaks bindings typed `RefObject<HTMLElement>` (`RefObject.current` is invariant → not assignable). **Recorded test migration:** the existing object-ref test `progress-indicator.test.tsx:320-324` (`createRef<HTMLElement>()`) becomes a `tsc --noEmit` error under `include:["src"]` and is deleted as obsolete; a new failing test using `createRef<HTMLDivElement>()` is added beside it (charter "new failing test beside a deleted obsolete one"). The callback-ref test at 326-337 is untouched — its `(n) => …` param is contextually re-typed to `HTMLDivElement | null`, still compiles, still passes. |
+| 2 | `variant="circular"` is now **always indeterminate** — determinacy is scoped to `variant="linear"` (audit §7 P2 CONFIRMED; charter §6 "the style axis can't lie to AT") | Behavioral + ARIA | `variant="circular" value={0.5}` → `data-state="determinate"`, `aria-valuenow="50"`, `aria-valuemin="0"`, `aria-valuemax="100"`, but a perpetually spinning visual (ARIA↔visual disagree) | Same input → `data-state="indeterminate"`, **no** `aria-valuenow`/`aria-valuemin`/`aria-valuemax`; spinner renders; ARIA now agrees with the visual | For a determinate readout use `variant="linear"` (or omit `variant` so a numeric `value` auto-resolves to linear). No existing test is invalidated (the only circular+value test, 163-166, asserts `data-variant` alone and stays green); new assertive tests are added. A filled-arc determinate ring stays out of scope (no new render path invented — the judge-rejected over-reach is deliberately not taken). |
+
+Non-breaking fixes shipped in the same pass (recorded here for completeness, no API/behavior change): spec `§Tokens` spoke-color token corrected to match shipped CSS (no pixel change); spec `§Anatomy`/`§Accessibility` reconciled to the shipped `<div role="progressbar">`; internal 12-spoke SVG array hoisted to a module const.
