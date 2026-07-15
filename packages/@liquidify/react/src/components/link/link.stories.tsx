@@ -7,6 +7,31 @@ import { Text } from "../text/text"
 import { Link, type LinkNavigationProps } from "./link"
 
 /**
+ * A compass glyph standing in for "open in browser" — self-drawn (circle +
+ * diamond needle), not a registered {@link IconName}. Deliberately routed
+ * through Icon's `glyph` custom path rather than the registry: an actual
+ * Safari-brand glyph is Apple-trademarked art the {@link ICON_GLYPHS} registry
+ * cannot bundle (see the registry's LICENSING note in `icon.tsx`), which makes
+ * this the canonical real-world case for the explicit custom/fallback path.
+ */
+// Stroked with explicit `currentColor` (not the `.lq-icon-wave` class) — ADR-0020
+// bans `className` in catalog stories; the glyph still recolours with the Link's
+// label the same way a registered `.lq-icon-wave` glyph would.
+const compassGlyph = (
+  <>
+    <circle stroke="currentColor" fill="none" strokeWidth="2" cx="12" cy="12" r="9" />
+    <path
+      stroke="currentColor"
+      fill="none"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      d="m14.5 9.5-2 5-5 2 2-5z"
+    />
+  </>
+)
+
+/**
  * Link gallery. Link always renders an `<a>`; its `variant` selects the surface
  * — `"inline"` (the default) is a Text-like inline link that flows inside a
  * `<Text>` run, and the glass variants render the composed Button's Liquid Glass
@@ -173,19 +198,24 @@ const renderPage: Story["render"] = (rawArgs) => {
       >
         <Row gap="var(--lq-space-16)">
           <Stack gap="var(--lq-space-8)" align="center">
-            <Link {...args} variant="bordered" leadingIcon={<Icon name="safari" />}>
+            <Link {...args} variant="bordered" leadingIcon={<Icon glyph={compassGlyph} name="safari" />}>
               Docs
             </Link>
             <Caption>leading</Caption>
           </Stack>
           <Stack gap="var(--lq-space-8)" align="center">
-            <Link {...args} variant="bordered" trailingIcon={<Icon name="safari" />}>
+            <Link {...args} variant="bordered" trailingIcon={<Icon glyph={compassGlyph} name="safari" />}>
               Open
             </Link>
             <Caption>trailing</Caption>
           </Stack>
           <Stack gap="var(--lq-space-8)" align="center">
-            <Link {...args} variant="bordered" leadingIcon={<Icon name="safari" />} aria-label="Open Safari" />
+            <Link
+              {...args}
+              variant="bordered"
+              leadingIcon={<Icon glyph={compassGlyph} name="safari" />}
+              aria-label="Open Safari"
+            />
             <Caption>icon-only</Caption>
           </Stack>
         </Row>

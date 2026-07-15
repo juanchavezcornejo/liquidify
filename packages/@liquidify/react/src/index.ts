@@ -136,7 +136,7 @@ export { TextField } from "./components/text-field/text-field"
 export type { ToggleProps, ToggleSize } from "./components/toggle/toggle"
 export { Toggle } from "./components/toggle/toggle"
 export type { IconName, IconProps } from "./icon"
-export { Icon } from "./icon"
+export { ICON_NAMES, Icon } from "./icon"
 export type {
   ControlProps,
   LiquidColor,

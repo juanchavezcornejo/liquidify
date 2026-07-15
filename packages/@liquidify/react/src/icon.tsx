@@ -10,13 +10,26 @@
  * (`minIcon` / `maxIcon`), and is exported for general use.
  *
  * @remarks
- * v1 renders a **placeholder glyph** (a rounded square) keyed by `name` through
- * the {@link ICON_GLYPHS} registry. Shipping a real glyph is a one-line, drop-in
- * change: replace that name's placeholder value in the registry with the glyph's
- * SVG inner content — the Icon plumbing, `--lq-*` sizing/stroke tokens
- * (ADR-0003/0025), `currentColor` fill, `data-tint` recolour, and `aria-hidden`
- * decorative default all stay the same. An unregistered name renders the
- * placeholder, so a consumer is never blocked on the set being complete.
+ * `name` is a **strict, registered** {@link IconName} — audit §7 (Phase 3)
+ * dropped the `(string & {})` widening that let ANY string compile and
+ * silently rendered a placeholder for an unregistered one, killing
+ * autocomplete and type-safety. Registered names render their
+ * {@link ICON_GLYPHS} entry; shipping a real glyph is a one-line, drop-in
+ * change (replace the registry value) — the Icon plumbing, `--lq-*`
+ * sizing/stroke tokens (ADR-0003/0025), `currentColor` fill, `data-tint`
+ * recolour, and `aria-hidden` decorative default all stay the same.
+ *
+ * For a glyph that isn't in the registry, use the explicit `glyph?: ReactNode`
+ * custom/fallback path — bring-your-own SVG inner content (this library stays
+ * icon-agnostic, see `docs/s20-out-of-scope.md`). `glyph` and a registered
+ * `name` are mutually exclusive (`glyph?: never` on the registered-name arm);
+ * on the custom arm `name?: string` is optional and only feeds `data-icon`
+ * (defaulting to `"custom"` when omitted).
+ *
+ * children role: **none**. Icon takes no `children` — custom glyphs arrive via
+ * the named `glyph` prop, never `children` (charter §8). Icon deliberately does
+ * NOT extend `SizedControlProps` — it has no `size` prop on the canonical scale;
+ * the glyph tracks the type ramp via `--lq-*` tokens (charter §7).
  *
  * Lives at the package `src/` root, NOT under `components/<name>/`, so the
  * five-file `component_files` convention does not apply — it is an exported
@@ -27,6 +40,7 @@
  * ```tsx
  * <Slider aria-label="Volume" variant="bounds"
  *   minIcon={<Icon name="volume" />} maxIcon={<Icon name="volume-high" />} />
+ * <Icon glyph={<path d="…" />} name="brand-logo" />
  * ```
  */
 import type { ReactElement, ReactNode, Ref } from "react"
@@ -490,8 +504,9 @@ const ICON_GLYPHS = {
 } satisfies Record<string, ReactNode>
 
 /**
- * A registered glyph name. The `name` prop also accepts any other string — an
- * unregistered name renders the placeholder — but the known names autocomplete.
+ * A registered glyph name — the strict `name` type. Unlike v1, an arbitrary
+ * string is NOT assignable here (audit §7): pass a registered name, or use the
+ * explicit `glyph?: ReactNode` custom/fallback path for anything else.
  */
 export type IconName = keyof typeof ICON_GLYPHS
 
@@ -499,27 +514,20 @@ export type IconName = keyof typeof ICON_GLYPHS
  * Every registered glyph name, in registry declaration order — the runtime
  * companion to the {@link IconName} type. Drives dynamic galleries (the
  * Storybook page maps over this) so a newly-registered glyph shows up without a
- * hand-edit. Not re-exported from the package barrel: it is a demo/introspection
- * aid, not part of the consumer API surface.
+ * hand-edit. Re-exported from the package barrel (`\@liquidify/react`) — it is
+ * the enumeration a consumer builds the strict-`name` path from, not just a
+ * demo/introspection aid.
  */
 export const ICON_NAMES = Object.keys(ICON_GLYPHS) as IconName[]
 
 /**
- * Props for the {@link Icon} primitive.
- *
- * Icon is a glyph, not a glass surface, so it exposes ONLY `className`, `ref`,
- * and `tint` (plus `name` and the ARIA axes). It deliberately does NOT extend
- * {@link PresentationalProps} — `material` / `perf` / `asChild` have no meaning
- * on a tokens-only `currentColor` glyph and were silent no-ops before (A12).
+ * Shared axes across both {@link IconProps} arms — a glyph, not a glass
+ * surface, so it exposes ONLY `className`, `ref`, and `tint` (plus the ARIA
+ * axes). It deliberately does NOT extend {@link PresentationalProps} —
+ * `material` / `perf` / `asChild` have no meaning on a tokens-only
+ * `currentColor` glyph and were silent no-ops before (A12).
  */
-export interface IconProps {
-  /**
-   * The glyph to render. A registered {@link IconName} (`"volume"` /
-   * `"volume-high"`) draws that glyph; any other string falls back to the
-   * placeholder, so a consumer is never blocked on the set being complete.
-   */
-  readonly name: IconName | (string & {})
-
+interface IconBaseProps {
   /** Extra class names merged onto the `.lq-icon` `<svg>`. */
   readonly className?: string
 
@@ -555,13 +563,58 @@ export interface IconProps {
 }
 
 /**
+ * Props for the {@link Icon} primitive — a discriminated union of a strict
+ * registered-name arm and an explicit custom-glyph arm (audit §7).
+ *
+ * - **Registered arm**: `name` is a strict {@link IconName}; `glyph` may not
+ *   be supplied (`?: never`).
+ * - **Custom arm**: `glyph` is a required `ReactNode` (bring-your-own SVG
+ *   inner content); `name` is an optional string that, if given, only feeds
+ *   `data-icon` (defaults to `"custom"` when omitted).
+ *
+ * Exported as the general union shape for documentation/typing purposes. The
+ * `Icon` component's own call signature is additionally keyed off the literal
+ * `name` value so that combining a registered `name` with `glyph` is a real
+ * compile error, not just a leniency gap (see `IconPropsFor` below).
+ */
+export type IconProps =
+  | (IconBaseProps & {
+      /** A registered {@link IconName} — draws that glyph from the registry. */
+      readonly name: IconName
+      readonly glyph?: never
+    })
+  | (IconBaseProps & {
+      /** Optional label; only feeds `data-icon` on the custom-glyph arm. */
+      readonly name?: string
+      /** Custom/fallback glyph content — the `<svg>`'s inner content. */
+      readonly glyph: ReactNode
+    })
+
+/**
+ * Per-callsite prop resolution for {@link Icon}. Generic over the literal type
+ * of `name` (`N`) so that when `N` is a registered {@link IconName}, `glyph`
+ * collapses to `never` — making `<Icon name="volume" glyph={…} />` a compile
+ * error instead of silently matching the custom arm (which a plain,
+ * non-generic union of {@link IconProps}'s two members cannot express, since
+ * both arms accept `name?: string` structurally). Not part of the public
+ * surface; {@link IconProps} is the documented, consumer-facing shape.
+ */
+type IconPropsFor<N extends string | undefined> = IconBaseProps &
+  ([N] extends [IconName]
+    ? { readonly name: N; readonly glyph?: never }
+    : { readonly name?: N; readonly glyph: ReactNode })
+
+/**
  * Icon — the named glyph primitive of `\@liquidify/react`.
  *
- * Renders an `<svg>` whose inner content is looked up from {@link ICON_GLYPHS}
- * by `name`, falling back to the placeholder for an unregistered name.
- * Decorative by default (`aria-hidden="true"`); a consumer that needs a
- * standalone, announced icon supplies its own `aria-label` + `role` via the
- * forwarded surface props.
+ * Renders an `<svg>`. On the registered arm, the inner content is looked up
+ * from {@link ICON_GLYPHS} by `name` (falling back to the placeholder only as
+ * a runtime defensive measure for an untyped JS caller — the type system
+ * rejects an unregistered name at compile time, audit §7). On the custom arm,
+ * the supplied `glyph` renders directly, with an optional `name` feeding
+ * `data-icon`. Decorative by default (`aria-hidden="true"`); a consumer that
+ * needs a standalone, announced icon supplies its own `aria-label` + `role`
+ * via the forwarded surface props.
  *
  * @param props - See {@link IconProps}.
  *
@@ -570,23 +623,39 @@ export interface IconProps {
  * - Tokens-only (ADR-0003): geometry comes from `--lq-*` via the `.lq-icon` CSS,
  *   the fill is `currentColor`.
  * - The glyph set is a registry ({@link ICON_GLYPHS}); real icons are a drop-in.
+ * - No `size` prop (charter §7); no `children` (charter §8) — custom content
+ *   is the explicit `glyph` prop.
+ * - Ref target: the rendered `<svg>` (`Ref<SVGSVGElement>`), truthfully the
+ *   same `.lq-icon` node in the DOM.
  *
  * @example
  * ```tsx
  * <Icon name="volume" tint="blue" />
+ * <Icon glyph={<path d="…" />} name="brand-logo" />
  * ```
  */
-export const Icon = ({
-  name,
-  tint,
-  className,
-  ref: forwardedRef,
-  role,
-  "aria-label": ariaLabel,
-  "aria-labelledby": ariaLabelledby,
-  "aria-hidden": ariaHidden,
-}: IconProps): ReactElement => {
-  const glyph = (ICON_GLYPHS as Record<string, ReactNode>)[name] ?? PLACEHOLDER_GLYPH
+export const Icon = <N extends string | undefined = undefined>(props: IconPropsFor<N>): ReactElement => {
+  // `IconPropsFor<N>` is, for every instantiation of `N`, structurally one of
+  // `IconProps`'s two arms — the cast just lets the body destructure the
+  // documented public shape once instead of per-instantiation.
+  const {
+    name,
+    glyph: customGlyph,
+    tint,
+    className,
+    ref: forwardedRef,
+    role,
+    "aria-label": ariaLabel,
+    "aria-labelledby": ariaLabelledby,
+    "aria-hidden": ariaHidden,
+  } = props as unknown as IconProps
+
+  const hasCustomGlyph = customGlyph !== undefined
+  const glyph = hasCustomGlyph
+    ? customGlyph
+    : ((ICON_GLYPHS as Record<string, ReactNode>)[name as string] ?? PLACEHOLDER_GLYPH)
+  const dataIcon = hasCustomGlyph ? (name ?? "custom") : name
+
   // A labelled icon is meaningful: expose it as an `img` and let AT announce it.
   // An unlabelled icon is decorative: hide it from the a11y tree (the default).
   const labelled = ariaLabel !== undefined || ariaLabelledby !== undefined
@@ -597,7 +666,7 @@ export const Icon = ({
       aria-label={ariaLabel}
       aria-labelledby={ariaLabelledby}
       aria-hidden={ariaHidden ?? (labelled ? undefined : true)}
-      data-icon={name}
+      data-icon={dataIcon}
       data-tint={tint}
       viewBox="0 0 24 24"
       className={["lq-icon", className].filter(Boolean).join(" ")}
