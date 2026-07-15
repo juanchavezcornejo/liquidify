@@ -213,6 +213,24 @@ Wave-4 of the Phase 3 component migration (charter: `docs/api-conventions.md`;
 audit: `docs/audit-2026-07-unified.md`). These are **breaking** public-API
 changes; the library is v0 with no back-compat shims (charter Scope).
 
+## Slider — Phase 3 breaking-change table (v0, no compatibility aliases)
+
+No public prop is **renamed** — every Slider prop already maps faithfully to its SwiftUI initializer parameter under idiomatic-React spelling (`value`/`defaultValue`←`value:`, `min`/`max`←`in:`, `step`←`step:`, `onEditingChanged`←`onEditingChanged:`, `minLabel`/`maxLabel`←`minimumValueLabel:`/`maximumValueLabel:`), and the charter's applicability rows for Slider read "conforms / keep" on §1 (value control, no `onPress`), §2 (`labelProps` — has/keep), §5 (no distribution axis), §6 (variant maps to init forms), §7 (non-sizable), §8 (no children). The breaking changes are all **type-narrowing + behavioral hardening**, per charter §3/§4 and the audit §6.10/§7 Slider rows.
+
+| # | Change | Before | After | Impact / migration |
+|---|--------|--------|-------|--------------------|
+| B1 | **Ref type narrowed** (charter §4 rules 1–2, 4) | `SliderProps extends TintableControlProps` → `ref?: Ref<HTMLElement>` (widened) | `SliderProps extends TintableControlProps<HTMLDivElement>` → `ref?: Ref<HTMLDivElement>` | Type-level break: consumers who annotated `RefObject<HTMLElement>` must narrow to `HTMLDivElement`. Source-compatible for anyone who inferred or wrote `HTMLDivElement`. Ref still targets the `role="slider"` root. |
+| B2 | **Keyboard commit dedup unified** (audit §6.10 high / §7 P2, finding 1) | `commitFromKey` calls `setSliderValue` directly, bypassing the `lastEmitted` ref that pointer `commit` uses | keyboard commit shares the same `lastEmitted` cross-mode dedup as pointer commit | Behavioral break for consumers relying on repeat `onChange` fires: a **controlled** slider whose parent defers/rejects, held ArrowRight, now fires `onChange` **once per distinct value** instead of every key-repeat tick. (Buggy behavior removed.) |
+| B3 | **Disabled suppresses pointer-move** (charter §3 Shape-W "every handler", finding 2) | `onPointerMove` processes moves without a `disabled` re-check | `onPointerMove` early-returns when `disabled` | Behavioral: a slider disabled mid-gesture no longer commits stray moves. |
+| B4 | **Blur-on-disable** (charter §3 migration note, "Shape W every-handler") | disabling a focused slider leaves it focused | disabling blurs the root (loses focus alongside `tabIndex={-1}`) | Behavioral: focus leaves the control when it becomes disabled. |
+| B5 | **RTL pointer mapping** (audit §7 P2, finding 3) | `valueAt` hard-codes `(clientX − rect.left)/rect.width` (LTR only) | maps against the effective document direction; under `dir="rtl"` the axis mirrors (left edge → max) | Behavioral break for RTL consumers: drags now map forward instead of backward. (Buggy behavior removed.) |
+| B6 | **Continuous values quantised to finite precision** (audit §7 P2, finding 6) | continuous (`step=0`) values reach `onChange`/`aria-valuenow` with float noise (e.g. `0.30000000000000004`) | continuous commits are rounded to a bounded precision derived from the range | Behavioral: `onChange` and `aria-valuenow` emit clean numbers; consumers doing exact `===` on raw float output may observe rounded values. |
+| B7 | **`onEditingChanged(false)` on unmount mid-drag** (audit §7 P2, finding 5) | unmounting during a press emits `true` and never `false` | teardown emits `onEditingChanged(false)` if a gesture was in flight at unmount | New callback emission at unmount; consumers gain a guaranteed editing-end signal (matches SwiftUI's balanced begin/end). |
+| B8 | **Bound-update re-clamp semantics defined** (audit §7 P2, finding 7) | shrinking `max` re-quantises on read only; expanding bounds back **resurrects** the stale internal value | shrinking bounds commits the clamp, so a later expand does not resurrect the old value | Behavioral: `value`/`aria-valuenow` stays at the clamped value after bounds change; documented in spec §Interaction. |
+| B9 | **Vacuous keyboard-glide test replaced** (audit §9 A-addition, finding 4) | `slider.test.tsx:712–726` executes the deflate path with zero `expect` calls | deleted; replaced by an asserting test on the same code path | Test-suite change only — recorded here per charter "obsolete test deleted beside a new failing one." |
+
+---
+
 ## Stepper — Phase 3 breaking-change table (v0, no compat aliases)
 
 | # | Change | Before | After | Kind | Consumer migration |
