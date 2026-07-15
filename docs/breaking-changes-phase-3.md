@@ -271,4 +271,20 @@ Charter: `docs/api-conventions.md`; audit: `docs/audit-2026-07-unified.md` §6.1
 | 6 | Localization | English names + Sunday-first hardcoded | new `locale?: string` (Intl names/numerals), `firstDayOfWeek?: 0..6`, `calendar?: string`; defaults reproduce `en-US`/Sunday-first byte-for-byte | additive | Low | Omitting all three reproduces current output; non-breaking for existing callers. |
 | 7 | `labelProps` seam | no `labelProps`; spec falsely documented one threaded to DisclosureGroup | `labelProps?: LabelProps` (shared `Pick<TextProps, …>`) threaded into the header `DisclosureGroup`'s existing `labelProps` | additive | Low | New optional prop; spec becomes truthful. |
 
+---
+
+## ShareLink — Phase 3 breaking-change table
+
+No prop is *renamed* — every SwiftUI-faithful name already lands (`item` / `subject` / `message` = `ShareLink(item:subject:message:)`, `variant` = `.buttonStyle`, `size` = `.controlSize`, `tint` = `.tint`, `onShare` = completion). The charter demands three shape changes: one type narrowing (breaking) and two additive activation props.
+
+| Change | Old surface | New surface | Kind | Charter | Consumer impact |
+|---|---|---|---|---|---|
+| `ref` type narrowed | `ref?: Ref<HTMLElement>` (inherited from `SizedControlProps`/`TintableControlProps` defaulted to `HTMLElement`); impl carried `forwardedRef as Ref<HTMLButtonElement>` widening cast | `ref?: Ref<HTMLButtonElement>` via `extends SizedControlProps<HTMLButtonElement>, TintableControlProps<HTMLButtonElement>`; widening cast deleted | **Breaking (type-level only)** | §4 rule 1–2, table row `ShareLink → Ref<HTMLButtonElement> / native <button>` | Source-compatible for consumers who annotated `Ref<HTMLButtonElement>` or used `createRef<HTMLButtonElement>()`; **breaks** anyone who bound `RefObject<HTMLElement>`. Runtime target unchanged (always the composed Link's action-mode `<button>`). |
+| add `onPress` | none — activation was only observable via `onShare` (completion) | `onPress?: () => void` — payload-free semantic activation, fires at invocation, at most once per interaction | Additive | §1 rule 1, table row `ShareLink → add (fires at invocation; onShare stays completion)` | New capability; no existing call breaks. |
+| add `onClick` escape hatch | none (internal `onClick={handleShare}` was library-private) | `onClick?: (event: MouseEvent<HTMLButtonElement>) => void` — "Low-level native passthrough; prefer `onPress`." Fires FIRST; `event.preventDefault()` suppresses `onPress` **and** the share invocation | Additive | §1 rule 2–3, table row `ShareLink → keep (documented escape hatch)` | New capability; no existing call breaks. |
+| `children` role declared | undeclared | TSDoc gains standard sentence `children role: label` (token parity via Button, no `labelProps`) | Non-breaking (doc/contract) | §8 row `ShareLink → label`; §2 row `ShareLink → n/a token parity via Button` | Contract now explicit; changing it later is breaking. |
+| `size` / sizable signal | `extends SizedControlProps`, `size?: ButtonSize` | unchanged — kept as truthful `ButtonSize` re-export; sizable readable from the type graph | Non-breaking (locked) | §7 rule 3–4 (composition-wrapper exception) | none. |
+
+**Not changed (conforms, locked):** `variant: ButtonVariant`, `disabled` (Shape N — native `<button disabled>`, no `aria-disabled`), `className`, `aria-label`, `onShare` (completion callback — charter §1 explicitly *unchanged*), `onError`, exported types `ButtonSize`/`ButtonVariant`/`LiquidColor`. No `distribution` axis (§5 n/a), no `labelProps` seam (§2 token parity).
+
 Value triad now flows through the shared `useControllableState` machine (§6.1): a controlled↔uncontrolled mode switch dev-warns; a parent re-render with an equal `value` emits no `onChange`. Exports unchanged. `spec.lock` re-signed after the spec truth-up.
