@@ -119,7 +119,7 @@ describe("Link — glass surface (variant set)", () => {
       <Link
         href="https://liquidify.dev"
         variant="bordered"
-        leadingIcon={<Icon name="safari" />}
+        leadingIcon={<Icon glyph={<path />} name="safari" />}
         trailingIcon={<Icon name="share" />}
       >
         Documentation
@@ -136,7 +136,7 @@ describe("Link — glass surface (variant set)", () => {
       <Link
         href="https://liquidify.dev"
         variant="bordered"
-        leadingIcon={<Icon name="safari" />}
+        leadingIcon={<Icon glyph={<path />} name="safari" />}
         aria-label="Open Safari"
       />,
     )
@@ -151,7 +151,7 @@ describe("Link — glass surface (variant set)", () => {
       <Link
         href="https://liquidify.dev"
         variant="bordered"
-        leadingIcon={<Icon name="safari" />}
+        leadingIcon={<Icon glyph={<path />} name="safari" />}
         aria-label="Open Safari"
       />,
     )
@@ -160,7 +160,7 @@ describe("Link — glass surface (variant set)", () => {
 
   it("does not stamp data-icon-only on a labelled glass-navigation anchor", () => {
     render(
-      <Link href="https://liquidify.dev" variant="bordered" leadingIcon={<Icon name="safari" />}>
+      <Link href="https://liquidify.dev" variant="bordered" leadingIcon={<Icon glyph={<path />} name="safari" />}>
         Documentation
       </Link>,
     )
@@ -659,7 +659,7 @@ describe("Link — a11y", () => {
 
   it("an icon-only glass Link without aria-label fails an axe assertion", async () => {
     const { container } = render(
-      <Link href="https://liquidify.dev" variant="bordered" leadingIcon={<Icon name="safari" />} />,
+      <Link href="https://liquidify.dev" variant="bordered" leadingIcon={<Icon glyph={<path />} name="safari" />} />,
     )
     const violations = await runAxeUnit(container)
     expect(violations.length).toBeGreaterThan(0)

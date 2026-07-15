@@ -288,3 +288,19 @@ No prop is *renamed* — every SwiftUI-faithful name already lands (`item` / `su
 **Not changed (conforms, locked):** `variant: ButtonVariant`, `disabled` (Shape N — native `<button disabled>`, no `aria-disabled`), `className`, `aria-label`, `onShare` (completion callback — charter §1 explicitly *unchanged*), `onError`, exported types `ButtonSize`/`ButtonVariant`/`LiquidColor`. No `distribution` axis (§5 n/a), no `labelProps` seam (§2 token parity).
 
 Value triad now flows through the shared `useControllableState` machine (§6.1): a controlled↔uncontrolled mode switch dev-warns; a parent re-render with an equal `value` emits no `onChange`. Exports unchanged. `spec.lock` re-signed after the spec truth-up.
+
+---
+
+## Icon — Phase 3 breaking-change table (v0, no compat aliases)
+
+Charter: `docs/api-conventions.md`; audit: `docs/audit-2026-07-unified.md` §7 Icon row (line 259). Icon is a root-level exported primitive (`src/icon.tsx`), not a catalogued `components/<name>/` component — no `spec.md`/`spec.lock`; its contract lives in TSDoc. Kinds: **type** (compile-time only), **behavioral** (same name, changed runtime contract, surfaced at compile time here).
+
+| # | Change | Before | After | Breaking? | Who breaks / migration |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `name` type narrowed to strict `IconName` | `name: IconName \| (string & {})` — any string compiled; unknown → placeholder | `name: IconName` (registered arm); arbitrary strings are a compile error | Yes (type) | Consumers passing a non-registered string literal/dynamic `string` to `name`. Migration: use a registered `IconName`, or move to the new `glyph` custom path. Internal callers (Slider `bounds` `minIcon`/`maxIcon` use `volume`/`volume-high`) unaffected. Runtime keeps a defensive `?? PLACEHOLDER_GLYPH` for untyped JS callers, so no runtime crash — only the type advertises less. |
+| 2 | `IconProps` becomes a discriminated union | flat interface, `name` always required, no `glyph` | union: `{name: IconName; glyph?: never}` \| `{name?: string; glyph: ReactNode}`, with the `Icon` component's own call signature additionally keyed off the literal `name` value so the two arms are truly mutually exclusive | Yes (type) | Consumers that typed a value as `IconProps` and mutated `name`/spread conditionally may need to pick an arm. Common `<Icon name="volume" />` usage is source-compatible. |
+| 3 | Silent placeholder-for-unknown-name behaviour removed from the public contract | `<Icon name="anything" />` → rounded-square placeholder, no diagnostic | unknown name is a compile error; explicit `glyph` renders custom content | Yes (behavioural, compile-time surfaced) | Anyone relying on the placeholder as a runtime fallback for dynamic names. Migration: supply `glyph` for custom glyphs. `link.stories.tsx`/`link.test.tsx`'s `<Icon name="safari" />` (an unregistered, Apple-trademarked glyph that was never a good registry candidate) moved to the `glyph` path. |
+| 4 | `ICON_NAMES` added to root barrel | not exported from `src/index.ts` | `export { ICON_NAMES }` | No (additive) | none |
+| 5 | `glyph?: ReactNode` custom-glyph prop added | none | present on the custom arm | No (additive) | none |
+
+Exports: `IconName`/`IconProps`/`Icon` unchanged as export names; `IconProps`'s shape changes per row 2. `ICON_NAMES` newly re-exported (row 4).
