@@ -50,6 +50,11 @@ changes — is style-dependent: the capacity fill (`linearCapacity`,
 `accessoryCircular`). There is no draggable thumb; nothing responds to
 pointer/keyboard input (see Interaction).
 
+**`children` role: none** (charter §8) — Gauge takes structured content only
+through its `label` / `currentValueLabel` / `minimumValueLabel` /
+`maximumValueLabel` props; it declares no `children` prop and renders no
+`children`.
+
 ### `variant="linearCapacity"` anatomy (`styles--top.png`, row `linear`)
 
 1. **`label`** (`.lq-gauge-label`) — centred **above** the bar, via `Text`.
@@ -59,9 +64,11 @@ pointer/keyboard input (see Interaction).
 
 ### `variant="accessoryCircularCapacity"` anatomy (`styles--top.png`, row `circular`; also the Tint palette ring)
 
-An SVG (or `conic-gradient`) open ring, ≈300° sweep with a gap at the bottom:
+A `conic-gradient` **full-donut ring, 360° sweep with no gap** (shipped
+geometry, `styles.css:5284`; supersedes the pre-implementation ≈300°-with-gap
+estimate — the committed visual baseline is the fidelity oracle):
 
-1. **Track arc** (`.lq-gauge-ring-track`) — the full ≈300° sweep at low alpha.
+1. **Track arc** (`.lq-gauge-ring-track`) — the full 360° sweep at low alpha.
 2. **Fill arc** (`.lq-gauge-ring-fill`) — the moving element; sweep angle =
    `fraction * ringSweep`, tint-coloured (or monochrome-primary when untinted).
 3. **`label`** (`.lq-gauge-ring-label`) — centred inside the ring, via `Text`.
@@ -79,9 +86,11 @@ An SVG (or `conic-gradient`) open ring, ≈300° sweep with a gap at the bottom:
 
 ### `variant="accessoryCircular"` anatomy (`styles--top.png`, row `bounded`)
 
-A speedometer-style open arc, ≈270° sweep with a gap at the bottom:
+A speedometer-style open arc, **~230° sweep with a gap at the bottom**
+(shipped geometry, `styles.css:5285`; supersedes the pre-implementation
+≈270° estimate — the committed visual baseline is the fidelity oracle):
 
-1. **Track arc** (`.lq-gauge-arc-track`) — the full ≈270° sweep, monochrome
+1. **Track arc** (`.lq-gauge-arc-track`) — the full ~230° sweep, monochrome
    primary, no fill segment (marker sub-family, like `accessoryLinear`).
 2. **Tick** (`.lq-gauge-arc-tick`) — the moving element; a dot positioned at
    `fraction * arcSweep` along the arc.
@@ -140,15 +149,18 @@ live capture if Apple ships one).
 | `minimumValueLabel: () -> View` | `minimumValueLabel?: ReactNode` | Rendered only by `accessoryCircular` in the reference (flanks below the current-value label). |
 | `maximumValueLabel: () -> View` | `maximumValueLabel?: ReactNode` | Same placement rule as `minimumValueLabel`. |
 | `.gaugeStyle(.linearCapacity)` etc. | `variant?: "linearCapacity" \| "accessoryCircularCapacity" \| "accessoryLinear" \| "accessoryCircular"` | `.<control>Style(_:)` → library-wide `variant` (Toggle/Picker/Progress convention); values are verbatim SwiftUI member spelling; default `"linearCapacity"` (SwiftUI's `.automatic` resolves to this on iOS). |
-| `.tint(Color)` | `tint?: LiquidColor` (via `TintableControlProps`) | Drives the capacity-fill hue; the restricted 13-colour palette (ADR-0024). No effect on `accessoryLinear` / `accessoryCircular` (see above). |
+| `.tint(Color)` | `tint?: LiquidTintValue` (via `TintableControlProps`) | Drives the capacity-fill hue; the restricted 13-colour palette plus the `"accent"` system-default sentinel (ADR-0023/0024). No effect on `accessoryLinear` / `accessoryCircular` (see above). |
 | `.tint(Gradient)` | — (Out of scope) | Not authored in the demo; Apple's built-in per-tint arc gradient (desaturated→saturated) is likewise not reproduced — ship a solid fill (see Tokens, Out of scope). |
 | `markedValueLabels:` | — (Out of scope) | Not exercised; omitted from v1. |
 | `Text(value, format:)` inside a label closure | (caller's responsibility) | Value formatting is a *label content* concern, not a Gauge prop — the caller formats `currentValueLabel`'s content itself. |
+| *(no analogue — web-only)* | `labelProps?: LabelProps` | Per-instance typography override seam (ADR-0028, charter §2), spread **last** onto the primary `label` `Text` (`linearCapacity`'s `.lq-gauge-label`, `accessoryCircularCapacity`'s `.lq-gauge-ring-label`) so an explicit value wins over the component's computed default. |
+| *(no analogue — web-only)* | `valueProps?: LabelProps` | Secondary typography-override seam (charter §2 rule 3), spread **last** onto the `currentValueLabel` `Text` (`accessoryLinear`'s `.lq-gauge-current`, `accessoryCircular`'s `.lq-gauge-arc-current`). `minimumValueLabel`/`maximumValueLabel` intentionally have **no** override seam — the charter names only `labelProps` + `valueProps` for Gauge. |
 
-`GaugeProps extends TintableControlProps` (ADR-0023): a control base, so no
-`material` / `perf` (material-less, confirmed above) and no `size` (see
-Sizes); `tint` rides the inherited `TintableControlProps` axis, restricted to
-`LiquidColor` (`restricted_colors` checker).
+`GaugeProps extends TintableControlProps<HTMLDivElement>` (ADR-0023): a
+control base, so no `material` / `perf` (material-less, confirmed above) and
+no `size` (see Sizes); `tint` rides the inherited `TintableControlProps` axis,
+typed `LiquidTintValue` (`LiquidColor | "accent"`, `restricted_colors`
+checker).
 
 ## States
 
@@ -169,14 +181,29 @@ overshoots `max`). Each transition drives the (inferred, not render-derived —
 the reference is entirely static) settle animation on the moving element (see
 Interaction → Motion); there is no state to persist across a re-render.
 
+**Inverted bounds (`min > max`):** a caller may pass an inverted range (e.g.
+`min={10} max={0}`). Rather than propagating a negative span into invalid ARIA
+(`aria-valuemin > aria-valuemax`) or a poisoned `--lq-gauge-fraction`, the
+bounds are normalized before ARIA and geometry are derived: `lo = min(min,
+max)`, `hi = max(min, max)`. `aria-valuemin`/`aria-valuemax` report the sorted
+`lo`/`hi` (so `aria-valuemin ≤ aria-valuemax` always holds), `value` is clamped
+into `[lo, hi]`, and `fraction` is computed from the sorted pair — staying
+finite and in `[0, 1]`. This is the resolved behaviour for the previously
+undocumented `min > max` case (audit §7 B-finding).
+
 ## Sizes
 
-**Not sizable.** `GaugeProps extends TintableControlProps` (ADR-0023) — no
-`size` axis. The demo exercises no `SizeSweep`; SwiftUI's `controlSize` is
-undemonstrated for `Gauge` (no reference render at a second size), so no
-`GaugeSize` type or `SIZE_SCALE` mapping is authored (ADR-0018/0020). Gauge
-has no interactive hit target of its own to clamp — it is not focusable (see
-Accessibility) — so `--lq-hit-target-touch` does not apply to it directly.
+**Not sizable.** `GaugeProps extends TintableControlProps<HTMLDivElement>`
+(ADR-0023) — non-sizable; does **not** extend `SizedControlProps` (charter
+§7 conforms), so no `size` axis. The `<HTMLDivElement>` parameter narrows the
+inherited `ref` to the concrete `role="meter"` root `<div>` Gauge renders
+(charter §4) — every `variant` shares the same root element, so one concrete
+type covers all four styles. The demo exercises no `SizeSweep`; SwiftUI's
+`controlSize` is undemonstrated for `Gauge` (no reference render at a second
+size), so no `GaugeSize` type or `SIZE_SCALE` mapping is authored
+(ADR-0018/0020). Gauge has no interactive hit target of its own to clamp — it
+is not focusable (see Accessibility) — so `--lq-hit-target-touch` does not
+apply to it directly.
 
 ## Interaction
 
@@ -253,12 +280,14 @@ literal).
 - `--lq-gauge-bar-h` — `linearCapacity` bar height (fixed, single value).
 - `--lq-gauge-ring-d` — `accessoryCircularCapacity` ring diameter.
 - `--lq-gauge-ring-stroke` — ring/arc stroke width (both circular styles).
-- `--lq-gauge-ring-sweep` — the `accessoryCircularCapacity` sweep angle
-  (≈300°, `tint-palette--gray.png`, `styles--top.png`); a component-local
-  fixed geometry constant (non-spatial, like ProgressIndicator's spinner
-  period token), not composed from `--lq-space-*`.
-- `--lq-gauge-arc-sweep` — the `accessoryCircular` (bounded) sweep angle
-  (≈270°, `styles--top.png`), same fixed-constant treatment.
+- `--lq-gauge-ring-sweep` — the `accessoryCircularCapacity` sweep angle —
+  **360° (full donut, no gap)**, the shipped geometry (`styles.css:5284`); a
+  component-local fixed geometry constant (non-spatial, like
+  ProgressIndicator's spinner period token), not composed from
+  `--lq-space-*`.
+- `--lq-gauge-arc-sweep` — the `accessoryCircular` (bounded) sweep angle —
+  **~230°**, the shipped geometry (`styles.css:5285`), same fixed-constant
+  treatment.
 - `--lq-gauge-tick-d` — the accessory-style tick marker diameter.
 - `--lq-gauge-line-h` — `accessoryLinear` track line thickness.
 - `--lq-radius-pill` — `linearCapacity` bar end-cap radius.
@@ -285,11 +314,17 @@ literal).
   token — very light tint in light mode, dark desaturated tint in dark mode
   (`tint-palette--gray.png`). Ships as a **solid** low-alpha fill, not
   Apple's built-in desaturated→saturated arc gradient (see Out of scope).
-- **Label text:** `Text` primitive tokens — `label` at
-  `variant="footnote"`/`"body"` `color="secondary"` (row captions) or
-  `color="primary"` (centred style labels); `currentValueLabel` at
-  `weight="bold"` `color="primary"`; `minimumValueLabel`/`maximumValueLabel`
-  at `variant="caption"` `color="secondary"`.
+- **Label text:** `Text` primitive tokens. The `variant="footnote"`/`"body"`
+  `color="secondary"` treatment belongs to the **Storybook row caption**
+  (story-kit's `<Caption>` element, e.g. "linearCapacity" under each Styles
+  row) — it is never rendered by Gauge itself; the prior wording
+  misattributed it to Gauge's `label`. Gauge's own treatments: `label` →
+  `variant="body"` (`accessoryLinear`/`accessoryCircular`, visually-hidden)
+  or `variant="title2"` (`accessoryCircularCapacity` ring label), both
+  `color="primary"`; `currentValueLabel` → `color="primary"` (`weight`
+  inherits the `Text` default; `accessoryCircular`/`accessoryCircularCapacity`
+  use `variant="title2"`); `minimumValueLabel`/`maximumValueLabel` at
+  `variant="caption"` `color="primary"`.
 - **`-ic` increased contrast** (ADR-0019/ADR-0024) is colour-only and
   automatic via the token cascade — every colour token referenced here has an
   `-ic` sibling; the component does nothing extra.
@@ -361,15 +396,22 @@ catalog.
    `material_presentational_only.py`, `restricted_colors.py`,
    `size_sized_controls_only.py`, `padding_symmetry.py`, `no_default_export.py`,
    `no_raw_css_units.py`, `tsdoc_presence.py`, `tsdoc_syntax.py`, and
-   `mutation_probe.py` all green. (`GaugeProps extends TintableControlProps`;
-   no `material`/`perf`/`size` props; `tint?: LiquidColor`; `useGlass()`
-   called without ever applying `lq-glass`.)
+   `mutation_probe.py` all green. (`GaugeProps extends
+   TintableControlProps<HTMLDivElement>`; no `material`/`perf`/`size` props;
+   `tint?: LiquidTintValue`; `useGlass()` called without ever applying
+   `lq-glass`.)
 7. `role="meter"` with `aria-valuenow`/`aria-valuemin`/`aria-valuemax` is
    present on every `variant`, and the root carries no `tabindex` —
    verified by a unit test.
 8. Out-of-range `value` (`< min` or `> max`) renders clamped (`clamped-low` /
    `clamped-high`) and reports the clamped bound, not the raw prop, on
    `aria-valuenow` — verified by a unit test (States).
+9. An inverted range (`min > max`) is normalized before ARIA + geometry are
+   derived — `aria-valuemin ≤ aria-valuemax` always holds and
+   `--lq-gauge-fraction` stays finite in `[0, 1]` — verified by a unit test
+   (States).
+10. `ref` forwards to the `role="meter"` root `<div>` typed `HTMLDivElement`
+    (charter §4) — verified by a unit test (ref).
 
 ## Out of scope
 
@@ -388,12 +430,6 @@ catalog.
 - **Value formatting helpers** — `Text(value, format: .percent…)` is the
   caller's responsibility inside `currentValueLabel`'s content; Gauge exposes
   no formatting prop.
-- **`labelProps` typography override** — unlike Toggle/Slider/
-  ProgressIndicator's `labelProps` seam, Gauge's four independent label slots
-  (`label`, `currentValueLabel`, `minimumValueLabel`, `maximumValueLabel`)
-  each carry their own fixed `Text` treatment (see Tokens) with no
-  per-instance override in v1, to avoid four inconsistent override surfaces
-  on one component. Revisit if a real use case emerges.
 - **`size` axis** — non-sizable; no `controlSize` reference render exists
   (ADR-0018).
 - **`asChild` / Slot composition** — omitted: Gauge's DOM shape varies by
