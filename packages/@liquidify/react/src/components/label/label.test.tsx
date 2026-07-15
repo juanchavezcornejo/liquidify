@@ -10,8 +10,9 @@
  * every render per ADR-0012 D3); the `TextLabel` (ADR-0028) routing of a
  * `string | number` title into an internal `Text` vs. an unwrapped
  * non-primitive `ReactNode`; `icon` passthrough as-is; the `as` element
- * axis; `titleProps` override precedence; `className` passthrough; and ref
- * forwarding.
+ * axis; `labelProps` override precedence (charter §2 rename from
+ * `titleProps`); `className` passthrough; and ref forwarding narrowed to
+ * `Ref<HTMLSpanElement>` (charter §4).
  *
  * Coverage targets (ADR-0002): 100% line, ≥85% branch.
  *
@@ -19,6 +20,11 @@
  * "defaults data-variant to titleAndIcon" test from `"titleAndIcon"` to
  * `"iconOnly"` — confirmed red against the current label.tsx (which resolves
  * `variant = "titleAndIcon"` by default), then restored to the correct value.
+ *
+ * Mutation-Probe (Phase 3, charter §2): spread `labelProps` FIRST instead of
+ * LAST in `label.tsx` (`<TextLabel {...labelProps} variant="body" ... />`) —
+ * confirmed the "labelProps override" tests (A1/A2 below) go red, then
+ * restored the correct spread-last order.
  *
  * Testing libraries used:
  *   - React Testing Library (render, screen, cleanup)
@@ -28,7 +34,7 @@
 
 /// <reference types="@testing-library/jest-dom" />
 import { cleanup, render, screen } from "@testing-library/react"
-import { createRef } from "react"
+import { createRef, StrictMode } from "react"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
 import { Icon } from "../../icon"
 import { runAxeUnit } from "../../test-utils/axe-unit"
@@ -211,13 +217,29 @@ describe("Label — as", () => {
 })
 
 // ---------------------------------------------------------------------------
-// 8. titleProps — per-instance override wins over the component default
+// 8. labelProps — per-instance override wins over the component default
+//    (charter §2 rename from `titleProps`; audit §7 cross-component item 1)
 // ---------------------------------------------------------------------------
-describe("Label — titleProps override", () => {
-  it("lets titleProps.color win over the default color=primary", () => {
-    render(<Label title="Settings" titleProps={{ color: "secondary" }} />)
+describe("Label — labelProps override", () => {
+  it("A1: lets labelProps.color win over the default color=primary", () => {
+    render(<Label title="Settings" labelProps={{ color: "secondary" }} />)
     const text = screen.getByText("Settings")
     expect(text).toHaveAttribute("data-color", "secondary")
+  })
+
+  it("A2: lets labelProps.variant win over the default variant=body (spread-last precedence)", () => {
+    render(<Label title="Settings" labelProps={{ variant: "footnote" }} />)
+    const text = screen.getByText("Settings")
+    expect(text).toHaveAttribute("data-variant", "footnote")
+  })
+
+  it("A3: rejects the removed titleProps prop at the type level (public-API surface)", () => {
+    // @ts-expect-error — `titleProps` no longer exists on LabelProps (charter §2); the
+    // seam is `labelProps` only, no compatibility alias (v0).
+    render(<Label title="Settings" titleProps={{ color: "secondary" }} />)
+    // Runtime: an unknown prop is simply not applied — the title keeps its default color.
+    const text = screen.getByText("Settings")
+    expect(text).toHaveAttribute("data-color", "primary")
   })
 })
 
@@ -257,16 +279,33 @@ describe("Label — className & ref", () => {
     expect(classes).toContain("custom-row")
   })
 
-  it("forwards an object ref to the rendered root <span>", () => {
-    const ref = createRef<HTMLElement>()
+  it("C1: forwards a Ref<HTMLSpanElement> object ref to the rendered root <span>", () => {
+    const ref = createRef<HTMLSpanElement>()
     render(<Label title="Settings" ref={ref} />)
-    expect(ref.current).toBeInstanceOf(HTMLElement)
+    expect(ref.current).toBeInstanceOf(HTMLSpanElement)
     expect(ref.current?.tagName).toBe("SPAN")
     expect(ref.current).toHaveClass("lq-label")
   })
 
+  it("C2: ref target stays the root <span> even when the title's `as` axis is polymorphic (as='p')", () => {
+    const ref = createRef<HTMLSpanElement>()
+    render(<Label title="Settings" as="p" ref={ref} />)
+    // `as` only ever changes the title element, never the ref root — a
+    // regression that silently retargets the ref would flip this to "P".
+    expect(ref.current?.tagName).toBe("SPAN")
+    expect(ref.current).toHaveClass("lq-label")
+  })
+
+  it("C3: the forwarded node is a real, queryable DOM node in a consumer fixture (charter §4 rule 4)", () => {
+    const ref = createRef<HTMLSpanElement>()
+    render(<Label title="Settings" ref={ref} />)
+    expect(ref.current).not.toBeNull()
+    expect(document.contains(ref.current)).toBe(true)
+    expect(ref.current).toBe(document.querySelector(".lq-label"))
+  })
+
   it("supports a callback ref", () => {
-    let node: HTMLElement | null = null
+    let node: HTMLSpanElement | null = null
     render(
       <Label
         title="Settings"
@@ -275,6 +314,56 @@ describe("Label — className & ref", () => {
         }}
       />,
     )
-    expect(node).toBeInstanceOf(HTMLElement)
+    expect(node).toBeInstanceOf(HTMLSpanElement)
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 11. Section-8 canonical contracts (charter §8) applicable to Label
+// ---------------------------------------------------------------------------
+describe("Label — controlled/derived-visuals-follow-prop (negative: non-controlled)", () => {
+  it("D1: exposes no value/checked/defaultValue/onChange in the type surface", () => {
+    // @ts-expect-error — Label is non-controlled; `onChange` is not a valid prop.
+    render(<Label title="Settings" onChange={() => {}} />)
+    expect(screen.getByText("Settings")).toBeInTheDocument()
+  })
+
+  it("D1: re-rendering with a new variant reflects immediately, holding no internal state", () => {
+    const { rerender } = render(<Label title="Settings" icon={<Icon name="gear" />} variant="titleAndIcon" />)
+    expect(document.querySelector(".lq-label-icon")).toBeInTheDocument()
+
+    rerender(<Label title="Settings" icon={<Icon name="gear" />} variant="iconOnly" />)
+    const hidden = screen.getByText("Settings").closest(".lq-label-visually-hidden")
+    expect(hidden).toBeInTheDocument()
+    expect(document.querySelector(".lq-label-icon")).toBeInTheDocument()
+
+    rerender(<Label title="Settings" icon={<Icon name="gear" />} variant="titleOnly" />)
+    expect(document.querySelector(".lq-label-icon")).not.toBeInTheDocument()
+    expect(screen.getByText("Settings").closest(".lq-label-title")).toBeInTheDocument()
+  })
+})
+
+describe("Label — callback truth (negative: no callbacks exist)", () => {
+  it("D3: fires nothing — no handler prop is part of the type surface", () => {
+    // @ts-expect-error — Label exposes no onClick; nothing to fire.
+    render(<Label title="Settings" onClick={() => {}} />)
+    expect(screen.getByText("Settings")).toBeInTheDocument()
+  })
+})
+
+describe("Label — effect/transient-state under StrictMode (D4)", () => {
+  it("mounts glass-free with no lq-glass class or data-glass-* attribute under StrictMode double-invoke, and unmounts cleanly", () => {
+    const { unmount } = render(
+      <StrictMode>
+        <Label title="Settings" />
+      </StrictMode>,
+    )
+    const root = document.querySelector(".lq-label") as HTMLElement
+    expect(root).not.toHaveClass("lq-glass")
+    expect(root).not.toHaveAttribute("data-glass-material")
+    expect(root).not.toHaveAttribute("data-glass-perf")
+
+    unmount()
+    expect(document.querySelector(".lq-label")).not.toBeInTheDocument()
   })
 })
