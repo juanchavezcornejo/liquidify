@@ -1053,14 +1053,15 @@ describe("Form — strict direct-slot children (children role: items)", () => {
     spy.mockRestore()
   })
 
-  it("dev: Fragment-wrapped Sections flatten via Children.toArray — no error, both wire normally", () => {
+  it("dev: a Fragment-wrapped pair of Sections is itself flagged — Children.toArray does not unwrap a Fragment (mirrors SegmentedControl's identical Fragment posture) — but both Sections still render", () => {
     vi.stubEnv("NODE_ENV", "development")
     const spy = vi.spyOn(console, "error").mockImplementation(() => {})
     render(
       <Form>
         {/* biome-ignore lint/complexity/noUselessFragments: intentional — asserts
-            Children.toArray flattens a literal Fragment child (charter §8 `items`
-            role), not a stand-in for direct multi-child JSX. */}
+            the DIRECT-CHILD Fragment itself is what Form's items-role check sees
+            (Children.toArray does not descend into it), not a stand-in for
+            direct multi-child JSX. */}
         <>
           <Section title="Profile">
             <span>a</span>
@@ -1069,6 +1070,24 @@ describe("Form — strict direct-slot children (children role: items)", () => {
             <span>b</span>
           </Section>
         </>
+      </Form>,
+    )
+    expect(spy).toHaveBeenCalled()
+    expect(document.querySelectorAll(".lq-section")).toHaveLength(2)
+    spy.mockRestore()
+  })
+
+  it("dev: Sections spread as direct top-level children (no Fragment wrapper) fire no error", () => {
+    vi.stubEnv("NODE_ENV", "development")
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {})
+    render(
+      <Form>
+        <Section title="Profile">
+          <span>a</span>
+        </Section>
+        <Section title="Preferences">
+          <span>b</span>
+        </Section>
       </Form>,
     )
     expect(spy).not.toHaveBeenCalled()

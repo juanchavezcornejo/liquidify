@@ -71,7 +71,13 @@ export type { DividerProps } from "./components/divider/divider"
 export { Divider } from "./components/divider/divider"
 export type { EmptyStateProps } from "./components/empty-state/empty-state"
 export { EmptyState } from "./components/empty-state/empty-state"
-export type { FormPageBackground, FormProps, SectionProps } from "./components/form/form"
+export type {
+  FormBodyProps,
+  FormHeaderProps,
+  FormPageBackground,
+  FormProps,
+  SectionProps,
+} from "./components/form/form"
 export { Form, Section } from "./components/form/form"
 export type { GaugeProps, GaugeStyle } from "./components/gauge/gauge"
 export { Gauge } from "./components/gauge/gauge"

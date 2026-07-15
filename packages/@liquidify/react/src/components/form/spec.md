@@ -210,7 +210,7 @@ the reference exercises exactly one: `pageBackground="hidden"` wrapping a
 
 | SwiftUI init / modifier | React prop | Notes |
 |---|---|---|
-| `Form(content:)` | `children: ReactNode` (required) | **children role: `items`** (charter §8) — `Section` / `Form.Body` / `Form.Header` / `Form.Footer` only. Strict direct-slot semantics: any other direct child is a dev-mode `console.error` (still rendered — pass-through, mirroring the `SegmentedControl` fragment/wrapper diagnostic, audit §7); production builds render silently. Fragments flatten via `Children.toArray`. |
+| `Form(content:)` | `children: ReactNode` (required) | **children role: `items`** (charter §8) — `Section` / `Form.Body` / `Form.Header` / `Form.Footer` only. Strict direct-slot semantics: any other direct child — including a `Fragment` wrapping otherwise-valid slots, which `Children.toArray` does NOT unwrap — is a dev-mode `console.error` (still rendered — pass-through, mirroring `SegmentedControl`'s identical fragment/wrapper diagnostic, audit §7); production builds render silently. Spread slot elements as direct top-level children rather than wrapping them in a `Fragment`. |
 | `.scrollContentBackground(.hidden)` | `pageBackground?: "grouped" \| "hidden"` (default `"grouped"`) | Inverted to a positive default: Apple's own default paints the page fill; the demo opts into `"hidden"`. |
 | `.frame(height:)` | — | Demo-local layout, not a component prop. |
 | `Form(_ configuration:)` / `FormStyle` protocol | — (out of scope v1) | Only the default grouped style is exercised; no custom-style plumbing. |

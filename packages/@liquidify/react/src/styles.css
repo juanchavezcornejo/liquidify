@@ -6205,8 +6205,9 @@
 /* ## Purpose): two DOM roots sharing one card-fill/radius vocabulary.      */
 /*                                                                          */
 /* .lq-form is the page-level stack — it draws NO card and NO separator of  */
-/* its own, only the optional opaque page fill via [data-background]        */
-/* ("grouped" | "hidden"). .lq-section wraps the shared .lq-card (the opaque */
+/* its own, only the optional opaque page fill via [data-page-background]   */
+/* ("grouped" | "hidden" — the attribute name equals the pageBackground     */
+/* prop name, charter §9). .lq-section wraps the shared .lq-card (the opaque */
 /* inset row-group card, fill/radius/inset above) with an optional header    */
 /* above / footer below; .lq-card owns the auto-inserted hairline row        */
 /* separators (the shared <Divider>, role="separator").                     */
@@ -6249,12 +6250,12 @@
   padding-inline: var(--lq-form-pad, var(--lq-space-16));
 }
 
-.lq-form[data-background="grouped"] {
+.lq-form[data-page-background="grouped"] {
   /* Flat value, not light-dark() — see the known token-scale gap noted above. */
   background-color: var(--lq-color-bg-primary);
 }
 
-.lq-form[data-background="hidden"] {
+.lq-form[data-page-background="hidden"] {
   background-color: transparent;
 }
 
