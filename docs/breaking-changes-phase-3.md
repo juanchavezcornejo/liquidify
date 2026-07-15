@@ -339,3 +339,21 @@ Two breaking changes ship (both in-policy for v0, no compat aliases):
 | 2 | `variant="circular"` is now **always indeterminate** — determinacy is scoped to `variant="linear"` (audit §7 P2 CONFIRMED; charter §6 "the style axis can't lie to AT") | Behavioral + ARIA | `variant="circular" value={0.5}` → `data-state="determinate"`, `aria-valuenow="50"`, `aria-valuemin="0"`, `aria-valuemax="100"`, but a perpetually spinning visual (ARIA↔visual disagree) | Same input → `data-state="indeterminate"`, **no** `aria-valuenow`/`aria-valuemin`/`aria-valuemax`; spinner renders; ARIA now agrees with the visual | For a determinate readout use `variant="linear"` (or omit `variant` so a numeric `value` auto-resolves to linear). No existing test is invalidated (the only circular+value test, 163-166, asserts `data-variant` alone and stays green); new assertive tests are added. A filled-arc determinate ring stays out of scope (no new render path invented — the judge-rejected over-reach is deliberately not taken). |
 
 Non-breaking fixes shipped in the same pass (recorded here for completeness, no API/behavior change): spec `§Tokens` spoke-color token corrected to match shipped CSS (no pixel change); spec `§Anatomy`/`§Accessibility` reconciled to the shipped `<div role="progressbar">`; internal 12-spoke SVG array hoisted to a module const.
+
+---
+
+## GroupBox — Phase 3 breaking changes
+
+No public prop is **renamed**: `label` and `children` are already the
+SwiftUI-faithful spelling (`GroupBox(_:content:)`/`GroupBox(content:label:)`
+title view = `label`; content closure = `children`). One behavioral bugfix,
+one type-level ref narrowing, and two additive/contract-clarification changes
+ship (all in-policy for v0, no compat aliases).
+
+| Old surface | New surface | Kind | Consumer impact |
+| --- | --- | --- | --- |
+| `label={false}` (and `null`) rendered an empty `<div class="lq-group-box-label">` and set `aria-labelledby` at that empty element | `label={false}`/`null`/`true`/`""` render **no** label region and set **no** `aria-labelledby` (treated as label-less, matching an omitted `label`) | Behavioral break (bugfix, audit §7 CONFIRMED) | Any consumer relying on a rendered-but-empty label region or a dangling `aria-labelledby` disappears. Accessible name for these boxes is now correctly absent (unnamed group). Low real-world blast radius; corrects a spec violation. |
+| `ref?: Ref<HTMLElement>` (via `GroupBoxProps extends ControlProps`) | `ref?: Ref<HTMLDivElement>` (via `extends ControlProps<HTMLDivElement>`) | Type-level break (charter §4) | Consumers who annotated `RefObject<HTMLElement>`/`createRef<HTMLElement>()` get a type error; retype to `HTMLDivElement`. Source-compatible for consumers who let the ref type infer or already used `HTMLDivElement`. Runtime unchanged (still the same `<div>`). **Recorded test migration:** the existing object-ref test (`group-box.test.tsx`, `createRef<HTMLElement>()`) is deleted as obsolete and replaced by a new `createRef<HTMLDivElement>()` test beside it. |
+| — (no seam) | `labelProps?: LabelProps` (shared `Pick<TextProps,…>` from `shared/text-label`) | Additive (non-breaking, charter §2) | New per-instance typography override on the string-`label` path, spread **last** so a consumer value wins over the `headline`/`semibold`/`secondary` default. No effect when `label` is a `ReactNode` (passes through `TextLabel` unwrapped) or absent. |
+| `children` TSDoc did not declare its role | `children` TSDoc carries the standard sentence "children role: `content`" (charter §8) | Contract clarification (non-breaking) | Documents the already-true content role; enables the candidate `children_role` gate. |
+| `styles.css` (confirmed): no `--lq-group-box-track-h` / `--lq-group-box-thumb-h` present | Unchanged CSS; add a meta-test locking their absence; group-box stays out of `MOVING_THUMB_REGISTRY` | No break (audit §6.8 / §16.5 confirmed-clean + regression lock) | None. Prevents re-introduction of vestigial checker-only tokens. |
