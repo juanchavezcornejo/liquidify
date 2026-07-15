@@ -1,4 +1,4 @@
-import { defineConfig } from 'vitest/config';
+import { configDefaults, defineConfig } from 'vitest/config';
 
 /**
  * Shared Vitest preset for every package in the workspace.
@@ -17,6 +17,17 @@ import { defineConfig } from 'vitest/config';
  */
 export default defineConfig({
   test: {
+    // `.tsbuild/` is the TypeScript project-references output directory
+    // (`tsconfig.refs.json` → `outDir: ./.tsbuild`), gitignored build
+    // artefacts. It contains COMPILED copies of every `*.test.ts` as
+    // `*.test.js`. Vitest's default discovery would run those stale
+    // duplicates alongside the real `src/**` tests; the glass compiled
+    // copies read `./glass.css` relative to `.tsbuild/` (absent there) and
+    // throw at collection time, failing the suite before the v8 provider
+    // writes `coverage-summary.json` — so `fresh_coverage.py` sees no
+    // summary at all. Excluding the whole output dir (default excludes
+    // cover `dist/` but not `.tsbuild/`) keeps discovery on source only.
+    exclude: [...configDefaults.exclude, '**/.tsbuild/**'],
     coverage: {
       provider: 'v8',
       reporter: ['text', 'json', 'json-summary'],
