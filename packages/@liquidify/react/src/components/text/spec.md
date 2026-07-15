@@ -31,6 +31,14 @@ are no internal elements and no glass surface: Text calls the glass engine seam
 the obligatory-glass contract, D3) but deliberately does **not** apply the
 `lq-glass` surface class, so no `backdrop-filter` ever renders behind type.
 
+The forwarded `ref` targets the rendered element, and its **type is
+conditional on `as`** — `HTMLSpanElement` by default, `HTMLParagraphElement`
+for `p`, `HTMLPreElement` for `pre`, `HTMLDivElement` for `div`, `HTMLElement`
+for the remaining inline tags — never a bare `Ref<HTMLElement>` (charter §4).
+
+children role: **content** — Text *is* the text; `children` render verbatim as
+body content (no `TextLabel` routing, no `items` strictness).
+
 Storybook page (`Presentational/Text`) — the locked **StorySections**, each
 rendered light + dark:
 
@@ -78,6 +86,27 @@ Several orthogonal axes refine — not branch — the variant (each = a SwiftUI 
 
 Colour (`color` / `tint`) is the **States** axis below, not a variant.
 
+### SwiftUI → React prop map
+
+| SwiftUI init / modifier | React prop | Notes |
+|---|---|---|
+| `Font.TextStyle` / `.font(_:)` | `variant` | Charter §6 canonical — the primary typographic axis; KEEP. |
+| `Font.Weight` / `.fontWeight(_:)` | `weight` | KEEP. |
+| `.foregroundStyle(.secondary)` (hierarchical) | `color` | Idiomatic; KEEP (Phase 3 fixes only the exported `TextColor` type to include `inherit`, already emitted at runtime). |
+| `.foregroundStyle(Color.<hue>)` | `tint` | Catalog-consistent system-hue name; KEEP. |
+| `.italic()` | `italic` | KEEP. |
+| `.lineSpacing(_:)` | `lineHeight` | Kept as the idiomatic React/CSS name — SwiftUI `.lineSpacing` is additive point spacing, semantically distinct; `lineHeight` is more truthful to the CSS mechanic. KEEP. |
+| `.tracking(_:)` | `tracking` | `tracking` IS Apple's term; KEEP. |
+| `.textCase(_:)` | `transform` | Deliberately NOT renamed to `textCase`: the value set (`uppercase\|lowercase\|capitalize`) is broader than SwiftUI's two-value `.textCase`, so no clean 1:1 mapping exists; `transform` maps to the CSS `text-transform` mechanic it drives. KEEP. |
+| `.lineLimit` / `.truncationMode` | `wrap` | No clean SwiftUI noun; kept as the CSS `text-wrap` idiom. KEEP. |
+| *(no analogue — web-only)* | `as` | Element polymorphism; idiomatic React. KEEP. |
+| *(no analogue — web-only)* | `children` / `className` | KEEP. |
+
+**No prop renames.** Every Text prop already maps 1:1 to its SwiftUI modifier
+and is idiomatic React (charter §6/§8); Phase 3 (LQ-audit-phase-3-4) changes
+only the `ref` type (conditional on `as`, below) and the `TextColor` union
+(adds `inherit`), never a prop name.
+
 ## States
 
 Text is non-interactive, so it has no runtime states; its "states" are the
@@ -99,8 +128,8 @@ The `-ic` increased-contrast palette is automatic via the token cascade
 
 ## Sizes
 
-Text is **not sizable**: `TextProps extends ControlProps`, not
-`SizedControlProps`, and it exposes **no** `size` prop. The typographic scale is
+Text is **not sizable**: `TextProps<As> extends ControlProps<HTMLElementFor<As>>`,
+not `SizedControlProps`, and it exposes **no** `size` prop. The typographic scale is
 the `variant` axis (the SwiftUI `Font.TextStyle` ramp), resolved via
 `data-variant`, never the `mini · small · regular · large · xlarge` geometry
 scale (ADR-0018). A geometry size axis would be meaningless for type — the eleven
@@ -138,7 +167,10 @@ selectors in `styles.css`, never inline `style`.
 - **Family:** `--lq-font-family-sans` (the base `.lq-text` family).
 - **Variant trio** (per `data-variant`): `--lq-font-size-{large-title, title1,
   title2, title3, headline, subheadline, body, callout, footnote, caption1,
-  caption2}` with the matching `--lq-line-height-*` and `--lq-letter-spacing-*`.
+  caption2}` with the matching `--lq-line-height-*` and `--lq-letter-spacing-*`
+  — every variant, **including `caption` (→ caption1)**, applies the full
+  size + line-height + letter-spacing trio; a single-leg caption rule is a
+  fidelity regression (audit §6.10).
 - **Weight** (per `data-weight`): `--lq-font-weight-{ultra-light, thin, light,
   regular, medium, semibold, bold, heavy, black}`. `headline` bakes
   `--lq-font-weight-semibold`; the base is `--lq-font-weight-regular`.
@@ -193,6 +225,12 @@ with the rest of the catalog.
    `size_sized_controls_only.py`, `restricted_colors.py`, `no_default_export.py`,
    `no_raw_css_units.py`, `css_namespaced.py`, `theme_aware_color.py`,
    `tsdoc_presence.py`, and `tsdoc_syntax.py` all green.
+6. The caption variant's computed `line-height` and `letter-spacing` resolve to
+   the `--lq-*-caption1` tokens in a real browser (e2e computed-style
+   assertion), not the initial/inherited fallback. The Default-story caption
+   baseline is re-captured after the CSS fix.
+7. The forwarded `ref` attaches to the correct concrete element for every `as`
+   value in a consumer fixture (charter §4 rule 4 truthfulness).
 
 ## Out of scope
 
@@ -207,7 +245,19 @@ with the rest of the catalog.
 - **`asChild` / Slot composition** — `as` already covers element polymorphism;
   merging onto an arbitrary child is not meaningful for a leaf type primitive
   (ADR-0016).
+- **Removing the obligatory `useGlass` seam call** — audit §7 item 24 (dropping
+  the discarded `useGlass` call for intentionally non-glass components —
+  Text/GroupBox/EmptyState/Form — and the `glass_required.py` gate itself) is a
+  shared-engine + gate + ADR decision spanning four components, not a
+  Text-local reactify pass; deferred as a cross-component follow-up. The seam
+  and `glass_required.py` stay green here.
 
 ---
 
 **Spec sign-off:** Juan Chavez · 2026-06-28 · LQ-728
+
+**Phase 3 migration (LQ-audit-phase-3-4):** Juan Chavez · 2026-07-15 —
+reactify-and-harden pass: no prop renames (all names conform to charter §6/§8
+and SwiftUI vocabulary); `ref` narrowed to conditional-on-`as`
+(`TextProps<As>`, §4); `TextColor` gains `inherit`; caption trio restored
+(§6.10); weight/element/inherit test + story coverage completed.

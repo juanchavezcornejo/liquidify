@@ -14,18 +14,28 @@
  * text.tsx to `"caption"` — the "defaults variant to body" test goes red.
  * Verified red, then reverted; probe trailer recorded on the test commit.
  *
+ * Phase 3 (LQ-audit-phase-3-4) additions: `TextColor` gains `"inherit"`; `ref`
+ * narrows per `as` (charter §4) — verified both at runtime (concrete instance)
+ * and at the type level (`expectTypeOf`); coverage-closing tests for
+ * `weight="thin"` and all eleven `TextElement` values; teardown/StrictMode
+ * safety. Per spec §Interaction, Text is a non-interactive presentational
+ * primitive: the controlled-value matrix (§8), collection contract, and
+ * callback-truth contract from the component-contract charter do not apply —
+ * Text has no `value`, no collection, and no callbacks.
+ *
  * Testing libraries used:
  *   - React Testing Library (render, screen, cleanup)
  *   - jest-dom matchers via vitest setup
- *   - vitest (describe, it, expect, beforeEach, afterEach)
+ *   - vitest (describe, it, expect, expectTypeOf, beforeEach, afterEach)
  */
 
 /// <reference types="@testing-library/jest-dom" />
 import { cleanup, render, screen } from "@testing-library/react"
-import { createRef } from "react"
-import { afterEach, beforeEach, describe, expect, it } from "vitest"
+import type { Ref } from "react"
+import { createRef, StrictMode } from "react"
+import { afterEach, beforeEach, describe, expect, expectTypeOf, it } from "vitest"
 import { runAxeUnit } from "../../test-utils/axe-unit"
-import { Text } from "./text"
+import { Text, type TextColor, type TextElement, type TextProps } from "./text"
 
 beforeEach(() => {
   document.documentElement.setAttribute("data-platform", "macos")
@@ -284,5 +294,161 @@ describe("Text — ref", () => {
       </Text>,
     )
     expect(node).toBeInstanceOf(HTMLSpanElement)
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 8. TextColor gains 'inherit' (audit §7 P2 / spec §States line 92)
+// ---------------------------------------------------------------------------
+describe("Text — TextColor type", () => {
+  it("TextColor includes 'inherit' as a member (type contract)", () => {
+    expectTypeOf<"inherit">().toMatchTypeOf<TextColor>()
+    expectTypeOf<TextColor>().toEqualTypeOf<"primary" | "secondary" | "tertiary" | "quaternary" | "inherit">()
+  })
+
+  it("a bare TextColor variable may be assigned 'inherit' without a cast", () => {
+    const c: TextColor = "inherit"
+    expect(c).toBe("inherit")
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 9. weight="thin" (coverage-closing — audit §7 P2, the weight loop above
+//    omitted it though TextWeight includes all 9 Font.Weight steps)
+// ---------------------------------------------------------------------------
+describe("Text — weight (coverage-closing)", () => {
+  it("weight='thin' sets data-weight='thin'", () => {
+    render(<Text weight="thin">thin</Text>)
+    expect(screen.getByText("thin")).toHaveAttribute("data-weight", "thin")
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 10. All eleven TextElement values render the correct tag (audit §7 P2 —
+//     previously only p/strong were covered though the type permits 11)
+// ---------------------------------------------------------------------------
+describe("Text — all TextElement values render the matching tag", () => {
+  const elements: ReadonlyArray<{ readonly as: TextElement; readonly tag: string }> = [
+    { as: "span", tag: "SPAN" },
+    { as: "div", tag: "DIV" },
+    { as: "p", tag: "P" },
+    { as: "b", tag: "B" },
+    { as: "strong", tag: "STRONG" },
+    { as: "i", tag: "I" },
+    { as: "em", tag: "EM" },
+    { as: "pre", tag: "PRE" },
+    { as: "code", tag: "CODE" },
+    { as: "sup", tag: "SUP" },
+    { as: "sub", tag: "SUB" },
+  ]
+
+  for (const { as, tag } of elements) {
+    it(`as="${as}" renders a <${tag}> carrying the lq-text class`, () => {
+      render(<Text as={as}>{`el-${as}`}</Text>)
+      const el = screen.getByText(`el-${as}`)
+      expect(el.tagName).toBe(tag)
+      expect(el).toHaveClass("lq-text")
+    })
+  }
+})
+
+// ---------------------------------------------------------------------------
+// 11. Ref narrowed & truthful per `as` (charter §4 rule 3+4, audit §7 item 7,
+//     spec §Anatomy ref-target sentence, §8 ref/native contract, §9
+//     "exact ref type and runtime target" polymorphic scenario)
+// ---------------------------------------------------------------------------
+describe("Text — ref narrowed per `as` (charter §4)", () => {
+  const CTORS = {
+    HTMLSpanElement,
+    HTMLParagraphElement,
+    HTMLDivElement,
+    HTMLPreElement,
+    HTMLElement,
+  } as const
+
+  const cases: ReadonlyArray<{ readonly as: TextElement; readonly ctor: keyof typeof CTORS; readonly tag: string }> = [
+    { as: "span", ctor: "HTMLSpanElement", tag: "SPAN" },
+    { as: "p", ctor: "HTMLParagraphElement", tag: "P" },
+    { as: "div", ctor: "HTMLDivElement", tag: "DIV" },
+    { as: "pre", ctor: "HTMLPreElement", tag: "PRE" },
+    { as: "code", ctor: "HTMLElement", tag: "CODE" },
+    { as: "b", ctor: "HTMLElement", tag: "B" },
+    { as: "strong", ctor: "HTMLElement", tag: "STRONG" },
+    { as: "i", ctor: "HTMLElement", tag: "I" },
+    { as: "em", ctor: "HTMLElement", tag: "EM" },
+    { as: "sup", ctor: "HTMLElement", tag: "SUP" },
+    { as: "sub", ctor: "HTMLElement", tag: "SUB" },
+  ]
+
+  for (const { as, ctor, tag } of cases) {
+    it(`ref targets a concrete ${ctor} for as="${as}", tagName is <${tag}>`, () => {
+      const ref = createRef<HTMLElement>()
+      render(
+        <Text as={as} ref={ref}>
+          {`ref-${as}`}
+        </Text>,
+      )
+      expect(ref.current).toBeInstanceOf(CTORS[ctor])
+      expect(ref.current?.tagName).toBe(tag)
+    })
+  }
+
+  it("ref type is conditional on `as` (type contract, charter §4)", () => {
+    expectTypeOf<TextProps["ref"]>().toEqualTypeOf<Ref<HTMLSpanElement> | undefined>()
+    expectTypeOf<TextProps<"p">["ref"]>().toEqualTypeOf<Ref<HTMLParagraphElement> | undefined>()
+    expectTypeOf<TextProps<"div">["ref"]>().toEqualTypeOf<Ref<HTMLDivElement> | undefined>()
+    expectTypeOf<TextProps<"pre">["ref"]>().toEqualTypeOf<Ref<HTMLPreElement> | undefined>()
+    expectTypeOf<TextProps<"code">["ref"]>().toEqualTypeOf<Ref<HTMLElement> | undefined>()
+  })
+
+  it('as="p" rejects an HTMLAnchorElement ref — not source-compatible with a mismatched concrete ref', () => {
+    const okProps: TextProps<"p"> = { as: "p", ref: createRef<HTMLParagraphElement>() }
+    expect(okProps.as).toBe("p")
+
+    // @ts-expect-error — an HTMLAnchorElement ref is not assignable to the p-narrowed ref.
+    const badProps: TextProps<"p"> = { as: "p", ref: createRef<HTMLAnchorElement>() }
+    expect(badProps).toBeDefined()
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 12. Attribute preservation (§8 ref/native contract, reduced form): Text is
+//     a closed-prop primitive (ADR-0016, no rest-spread) — assert the exact
+//     data-* hook set is stamped, nothing stray leaks.
+// ---------------------------------------------------------------------------
+describe("Text — attribute preservation (no stray data-* leaks)", () => {
+  it("stamps only the documented data-* hooks for the active axes", () => {
+    render(
+      <Text variant="body" weight="bold" color="secondary" italic>
+        exact-attrs
+      </Text>,
+    )
+    const el = screen.getByText("exact-attrs")
+    const dataAttrs = Array.from(el.attributes)
+      .map((a) => a.name)
+      .filter((n) => n.startsWith("data-"))
+      .sort()
+    expect(dataAttrs).toEqual(["data-color", "data-italic", "data-variant", "data-weight"])
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 13. Teardown / effect (§8 effect/transient-state) — Text's only effect is
+//     the useGlass engine seam; assert clean unmount and StrictMode safety.
+// ---------------------------------------------------------------------------
+describe("Text — teardown & effect seam", () => {
+  it("unmounts cleanly without throwing, removing the node", () => {
+    const { unmount } = render(<Text>Bye</Text>)
+    expect(() => unmount()).not.toThrow()
+    expect(screen.queryByText("Bye")).not.toBeInTheDocument()
+  })
+
+  it("renders once cleanly under StrictMode double-invoke (useGlass seam, no leak/error)", () => {
+    render(
+      <StrictMode>
+        <Text>Strict</Text>
+      </StrictMode>,
+    )
+    expect(screen.getAllByText("Strict")).toHaveLength(1)
   })
 })

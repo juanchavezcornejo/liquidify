@@ -32,6 +32,37 @@ test.describe("Text", () => {
     expect(blocking).toEqual([])
   })
 
+  test("caption variant applies the full line-height + letter-spacing trio (audit §6.10)", async ({ page }) => {
+    // RED against the pre-fix CSS: .lq-text[data-variant="caption"] applied only
+    // font-size, so line-height stayed the browser's inherited/initial "normal"
+    // instead of resolving --lq-line-height-caption1 (the unitless 1.15
+    // multiplier) against the caption1 font-size — a Dynamic-Type fidelity
+    // regression invisible to unit tests that assert only data-variant.
+    //
+    // letter-spacing is not independently assertable via computed style here:
+    // --lq-letter-spacing-caption1 is 0rem, and Chromium's getComputedStyle
+    // serializes an exactly-zero letter-spacing as "normal" whether or not the
+    // declaration is even present — the *correctly* styled footnote variant
+    // (same 0rem token, never had this bug) reports "normal" too. line-height
+    // is this regression's only browser-observable signal.
+    await page.goto(STORY)
+    const caption = page.locator('.lq-text[data-variant="caption"]').first()
+    await caption.waitFor()
+
+    const metrics = await caption.evaluate((el) => {
+      const cs = getComputedStyle(el)
+      return { lineHeight: cs.lineHeight, fontSize: cs.fontSize }
+    })
+
+    // Must not sit at the CSS-default "normal" …
+    expect(metrics.lineHeight).not.toBe("normal")
+    // … and must resolve to the token's 1.15 multiplier against the caption1
+    // font-size, not merely some non-"normal" value.
+    const fontSizePx = Number.parseFloat(metrics.fontSize)
+    const lineHeightPx = Number.parseFloat(metrics.lineHeight)
+    expect(lineHeightPx / fontSizePx).toBeCloseTo(1.15, 2)
+  })
+
   for (const vp of VIEWPORTS) {
     test(`screenshot baseline (${vp.name})`, { tag: "@visual" }, async ({ page }) => {
       // Full-viewport capture across the five widths is what makes the matrix
@@ -42,6 +73,7 @@ test.describe("Text", () => {
       await page.locator(".lq-text").first().waitFor()
       await expect(page).toHaveScreenshot(`text-default-${vp.name}.png`, {
         maxDiffPixelRatio: 0.005,
+        maxDiffPixels: 100,
       })
     })
   }
