@@ -1,0 +1,30 @@
+{
+  "name": "lq-consumer-fixture-next",
+  "private": true,
+  "version": "0.0.0",
+  "scripts": {
+    "build": "next build"
+  },
+  "dependencies": {
+    "next": "^15.0.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "@liquidify/react": "file:./vendor/liquidify-react.tgz",
+    "@liquidify/glass": "file:./vendor/liquidify-glass.tgz",
+    "@liquidify/motion": "file:./vendor/liquidify-motion.tgz",
+    "@liquidify/tokens": "file:./vendor/liquidify-tokens.tgz"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.0",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0"
+  },
+  "pnpm": {
+    "overrides": {
+      "@liquidify/glass": "file:./vendor/liquidify-glass.tgz",
+      "@liquidify/motion": "file:./vendor/liquidify-motion.tgz",
+      "@liquidify/tokens": "file:./vendor/liquidify-tokens.tgz"
+    }
+  }
+}
