@@ -357,3 +357,88 @@ ship (all in-policy for v0, no compat aliases).
 | — (no seam) | `labelProps?: LabelProps` (shared `Pick<TextProps,…>` from `shared/text-label`) | Additive (non-breaking, charter §2) | New per-instance typography override on the string-`label` path, spread **last** so a consumer value wins over the `headline`/`semibold`/`secondary` default. No effect when `label` is a `ReactNode` (passes through `TextLabel` unwrapped) or absent. |
 | `children` TSDoc did not declare its role | `children` TSDoc carries the standard sentence "children role: `content`" (charter §8) | Contract clarification (non-breaking) | Documents the already-true content role; enables the candidate `children_role` gate. |
 | `styles.css` (confirmed): no `--lq-group-box-track-h` / `--lq-group-box-thumb-h` present | Unchanged CSS; add a meta-test locking their absence; group-box stays out of `MOVING_THUMB_REGISTRY` | No break (audit §6.8 / §16.5 confirmed-clean + regression lock) | None. Prevents re-introduction of vestigial checker-only tokens. |
+
+---
+
+## Form — Phase 3 breaking-change table
+
+No public **prop** is renamed. Every prop name (`pageBackground`, `title`, `header`, `footer`, `labelProps`, `children`) is already SwiftUI-faithful and charter-conformant (§2 seam is already `labelProps`; §5/§6 axes are n/a for a layout grouping). The breaks below are the DOM contract (§9), the ref type (§4), the phantom-prop drift (§6.10), and the two auto-wiring composability defects.
+
+| # | Surface | Before | After | Kind | Consumer impact |
+|---|---|---|---|---|---|
+| 1 | `Form` root DOM attribute | `data-background="grouped\|hidden"` | `data-page-background="grouped\|hidden"` | DOM/CSS (§9) | Any consumer selecting `[data-background]` in custom CSS/tests must retarget. styles.css selector, 3 unit tests, 2 e2e assertions updated in lockstep. |
+| 2 | `FormProps.ref` / `SectionProps.ref` | `Ref<HTMLElement>` (inherited default) | `Ref<HTMLDivElement>` (`ControlProps<HTMLDivElement>`) | Type-level (§4) | Source-compatible for consumers who annotated correctly; breaking for those who bound `RefObject<HTMLElement>`. Ref target unchanged at runtime (the `role="group"` div). |
+| 3 | `FormBodyProps.ref` / `FormHeaderProps.ref` (Body/Header/Footer) | `Ref<HTMLElement>` | `Ref<HTMLDivElement>` | Type-level (§4) | Same as #2 for the three compound sub-components (all render a `div`). |
+| 4 | `FormProps.formStyle` | Documented in spec.md (Variants + prop-map + Out-of-scope) as `"grouped"` single-member enum | Removed from spec.md; **never existed in code** | Spec/doc contract (§6.10 High) | No runtime break (the prop was phantom). Doc/`spec.lock` change only. A future form-presentation axis, if added, is `variant` per §6 — not `formStyle`. |
+| 5 | `Form` auto-wiring → `Form.Body` `aria-labelledby`/`aria-describedby` | `cloneElement` **overwrites** any caller-supplied value | **Merges**: caller-supplied IDREFs preserved, Form's injected header/footer id appended (space-joined, deduped) | Behavioral (§7 A High) | Break only for a consumer relying on the old clobber. Fixes composability: caller's label AND the Header's label are now both announced. |
+| 6 | `Form` auto-wiring → `Form.Header`/`Form.Footer` `id` | `cloneElement` **overwrites** any caller-supplied `id` with a generated one | Caller-supplied `id` preserved; the resolved id (caller's, else generated) is what the adjacent Body references | Behavioral (§7 A) | Break only for a consumer relying on the old clobber. Caller `id` now survives and drives the wiring. |
+| 7 | `Form` direct children | Content-agnostic; arbitrary children accepted silently | **Strict direct slots** (children role `items`, §8): only `Section` / `Form.Body` / `Form.Header` / `Form.Footer`; any other child is a dev-mode `console.error` (first-wins/pass-through in prod, mirroring SegmentedControl) | Behavioral, dev-only (§7 P2) | No prod behavior change; dev consumers passing wrapper elements/arbitrary nodes now see a warning. Fragments still flatten via `Children.toArray`. |
+| 8 | Package root exports | `FormBodyProps`, `FormHeaderProps` not exported | Both exported from `index.ts` | Additive (§7 P2) | Not breaking — enables consumers to type JSX props / narrow the compound-component types. |
+
+---
+
+## EmptyState — Phase 3 migration (breaking-change table)
+
+v0 pre-release: breaking changes in-policy, NO compatibility aliases. EmptyState's public prop *names* are already Apple-faithful idiomatic React (`ContentUnavailableView(_ title:, systemImage:, description:, actions:)` → `title` + `icon` + `description` + `children` accessory slot), so there are **zero prop renames**. The breaks below are behavioral/semantic and spec-truthfulness fixes.
+
+| Aspect | Before | After | Breaking? | Consumer migration |
+| --- | --- | --- | --- | --- |
+| Prop names (`title`, `description`, `icon`, `children`, `className`, `ref`) | as shipped | unchanged | No | none — surface already conforms to charter §1/§5/§6/§7 (non-interactive, no distribution/variant/size axis) |
+| Slot presence guard for `description` / `icon` / `children` | rendered when `value !== undefined`; `null` produced an empty labelled node + a dangling `aria-describedby` (GroupBox-class bug, audit §7) | rendered when `value != null` via the shared presence helper (both `undefined` and `null` mean "absent") | **Yes (behavioral)** | omit or pass `null`/`undefined` to hide a slot — now identical. Callers that relied on `description={null}` emitting an empty described node must pass real content |
+| `EmptyStateProps` type declaration | spec.md L107 `interface EmptyStateProps extends Omit<ControlProps, "ref">` (contradicts spec L139 and impl L58) | `interface EmptyStateProps extends ControlProps` — `ref?: Ref<HTMLElement>` targets the `<section>` root (charter §4; no narrower DOM interface than `HTMLElement` exists) | No (additive — impl already forwarded ref) | `ref` is now part of the documented, typed contract |
+| Internal `useGlass` engine seam | `useGlass({ material: "clear", perf: "low" })` called then discarded (renders no `lq-glass`) | removed; EmptyState no longer participates in the glass engine lifecycle | No (internal — `material`/`perf` never public; `ControlProps` not `PresentationalProps`) | none |
+| `glass_required` gate | keys on `useGlass`/`lq-glass`/`GlassPrimitive` markers with no exemption | EmptyState added to the non-glass presentational registry (coordinated with GroupBox/Text/Form, audit §7 L265) | No (build-time) | none |
+| CSS `.lq-empty-state-status` / `role="status"` "search variant" comment (styles.css ~5138–5140, echoed in title/description comments ~5215/5228) | stale comment implies a polite live-region wrapper the "search variant" uses | comment deleted; contract: **no** `role="status"`, no live region, "search" is a composed `described` state not a variant | No | none |
+
+---
+
+## Text — Phase 3 breaking-change table
+
+| # | Change | Old surface | New surface | Runtime break | Type break | Notes |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | `ref` narrowed to the rendered element, conditional on `as` (charter §4 rule 3 + applicability row "conditional on `as`") | `ref?: Ref<HTMLElement>` on non-generic `TextProps` | `TextProps<As extends TextElement = "span">` with `as?: As` and `ref?: Ref<HTMLElementFor<As>>` (`HTMLSpanElement` default, `HTMLParagraphElement` for `p`, `HTMLPreElement` for `pre`, `HTMLElement` for `code/sub/sup/em/i/b/strong`, `HTMLDivElement` for `div`) | No — still forwards to the same rendered node | Yes — source-compatible for correctly-annotated consumers (`Ref<HTMLSpanElement>` default), breaking for anyone who bound `RefObject<HTMLElement>` explicitly. Ripples to `shared/text-label.tsx` (`TextLabelProps = TextProps` resolves to the `span` default; still compiles) | Charter §4 migration note: "narrowing is source-compatible for consumers who annotated correctly, breaking for those who bound `RefObject<HTMLElement>`." |
+| 2 | `TextColor` union gains `'inherit'`; prop type simplifies from `TextColor \| 'inherit'` to `TextColor` | `type TextColor = 'primary'\|'secondary'\|'tertiary'\|'quaternary'`; `color?: TextColor \| 'inherit'` | `type TextColor = 'primary'\|'secondary'\|'tertiary'\|'quaternary'\|'inherit'`; `color?: TextColor` | No — impl already emits `data-color="inherit"` | Type-surface only — call-site compatible; exported-type consumers doing an exhaustive `switch`/match over `TextColor` gain a new member | Audit §7 P2 / spec §States line 92 already documents `inherit`; code catches up to spec. |
+| 3 | Caption Dynamic-Type trio restored | `.lq-text[data-variant="caption"] { font-size: var(--lq-font-size-caption1) }` (single leg) | full trio: `font-size: --lq-font-size-caption1; line-height: --lq-line-height-caption1; letter-spacing: --lq-letter-spacing-caption1` | Visual/metrics change for caption text (line-height + tracking now applied) | No | Not an API break, but shifts the committed Playwright baseline — the Default story caption row re-renders; requires a canonical re-baseline. |
+| 4 | Storybook controls widened to the full surface | `color` options `['primary','secondary','tertiary','quaternary']`; `as` options `['span','p','strong','em','code']`; `COLORS` const omits `inherit` | `color` gains `inherit`; `as` gains `div,b,i,pre,sup,sub` (all 11); `COLORS` includes `inherit` | No | No | Story/dev-surface only; no shipped-API change. |
+
+No public **prop renames**: every Text prop already maps 1:1 to its SwiftUI modifier and is idiomatic React — see specChanges for the full mapping table and the reason each name is kept.
+
+---
+
+## Label — Phase 3 breaking-change table
+
+| # | Surface | Before | After | Break class | Who is affected |
+|---|---|---|---|---|---|
+| 1 | Prop | `titleProps?: LabelTextProps` | `labelProps?: <shared Text-seam Pick>` | Prop rename (no alias, v0) | Any consumer passing `titleProps={...}` — must rename to `labelProps`. Runtime + type break. |
+| 2 | Public type | `export type LabelTextProps` (index.ts:80, label.tsx:38/42) | removed | Type removal (no alias) | Consumers importing `LabelTextProps` — must switch to `LabelProps["labelProps"]` (seam is reachable structurally). |
+| 3 | Inherited `ref` type | `Ref<HTMLElement>` (via `extends ControlProps`) | `Ref<HTMLSpanElement>` (via `extends ControlProps<HTMLSpanElement>`) | Type narrowing | Consumers who bound `RefObject<HTMLElement>` to Label's `ref`; source-compatible for correctly-annotated `HTMLSpanElement`/inference. No runtime change (already the root span). |
+| — | `title` / `icon` / `variant` / `as` / `className` / `data-variant` | unchanged | unchanged | none | SwiftUI-faithful already (`title`/`icon` = init labels; `variant` = charter §6 LabelStyle axis; `as` = web-only Text affordance). No rename warranted. |
+
+---
+
+## LabeledContent — Phase 3 breaking changes
+
+Charter: `docs/api-conventions.md`; audit: `docs/audit-2026-07-unified.md` §7 (P2, line 266) + cross-component items 1/7/8. v0, no back-compat shims. Kinds: **rename** (same behaviour, new name/attribute), **addition** (new surface), **behavior** (same name, changed runtime contract).
+
+**No prop is renamed** — `label`, `value`, `children`, `align` are already SwiftUI-faithful (`init(_ titleKey:, value:)`, `@ViewBuilder content:` → `children`, `@ViewBuilder label:` → `label`; `align` is a documented web-only axis with no SwiftUI analogue). The migration is a ref retype, two additive typography seams, and a dev-mode exclusivity warning.
+
+| Old API | New API | Kind | Migration note |
+| --- | --- | --- | --- |
+| `LabeledContentProps extends ControlProps` → `ref?: Ref<HTMLElement>` (bare); `useForwardedRef<HTMLElement>` | `LabeledContentProps extends ControlProps<HTMLDivElement>` → `ref?: Ref<HTMLDivElement>`; `useForwardedRef<HTMLDivElement>` | behavior (type) | Ref narrows to the concrete `role="group"` root (charter §4 rule 1/2; audit §7 item 7 — only TextField narrowed before). **No runtime retarget** — the ref already lands on that same `<div>`. Source-compatible for consumers who annotated `Ref<HTMLDivElement>`/inferred; breaking for those who bound `RefObject<HTMLElement>`. |
+| *(no typography override on the label)* | `labelProps?: LabelProps` | addition | Charter §2 seam (audit §7 item 1). Shared `Pick<TextProps, "variant"\|"weight"\|"color"\|"tint"\|"tracking"\|"transform"\|"italic"\|"lineHeight"\|"wrap">` from `shared/text-label`, spread **last** into the label `TextLabel` (default `color="primary"`), so a consumer override wins. Applies only to a `string\|number` label; a composite `ReactNode` label passes through unwrapped and owns its own typography. |
+| *(no typography override on the value)* | `valueProps?: LabelProps` | addition | Charter §2 rule 3 secondary seam (`valueProps` for LabeledContent's value readout). Same shared `Pick`, spread **last** into the value `TextLabel` (default `color="secondary"`). Applies only to a `string\|number` `value` or bare `string\|number` `children`; a `ReactNode` child passes through unwrapped. |
+| `value` + `children` both supplied → `value` silently wins (`value !== undefined`); `value=""` (empty) silently swallows `children` | both supplied → **dev-mode `console.error`** warning; production fallback unchanged (`value` wins, `value !== undefined` retained so a legitimate empty-string value still renders) | behavior | Charter §8 ("exclusivity enforced in dev, fixes `value=""` silently winning"); audit §7 P2 line 266. Mutual exclusivity was undocumented and unenforced. Dev now surfaces the misuse via the call-time `console.error` pattern (Alert/SegmentedControl); the deterministic value-wins fallback is documented, not silent. |
+| `children` role undeclared (five-way `ReactNode` ambiguity) | `children` TSDoc declares *"children role: `content`"* (charter §8) | rename (contract/doc) | The value area is the free-form `content` slot, exclusive with `value`. No runtime change; makes the axis checkable (`children_role` candidate gate). |
+| exports: `LabeledContentAlign`, `LabeledContentProps`, `ControlProps` (re-export) | + reference the shared `LabelProps` Pick (imported from `shared/text-label`, exported once at package scope) | addition | `labelProps`/`valueProps` are typed by the shared `LabelProps` Pick (charter §2 rule 2 — one shape, one export site). No new per-component type is minted. |
+
+**Unchanged / confirmed-conforming:** stays `extends ControlProps<…>` (**not** `SizedControlProps`) — non-sizable, no `size`, no `tint`, no `material`/`perf` (charter §7 type-hierarchy signal). `data-align` attribute name equals the `align` prop name (charter §9). `align` is not `variant`/`distribution` (charter §5/§6 — different axis). No `onChange`/activation callback (non-interactive; charter §1).
+
+---
+
+## Divider — Phase 3 breaking-change table
+
+| # | Change | Before | After | Kind | Consumer impact | Migration |
+|---|--------|--------|-------|------|-----------------|-----------|
+| 1 | Public `ref` narrowed to the concrete root element (charter §4 rules 1/2/4; §4 applicability row: Divider → `Ref<HTMLDivElement>` → `role="separator"` root) | `DividerProps extends ControlProps` ⇒ inherited `ref?: Ref<HTMLElement>` | `DividerProps extends ControlProps<HTMLDivElement>` ⇒ `ref?: Ref<HTMLDivElement>` | Type-level breaking (no runtime change) | Source-compatible for consumers who left the ref inferred or used `useRef<HTMLDivElement>(null)`; breaks consumers who bound `RefObject<HTMLElement>` / `createRef<HTMLElement>()` (invariant `current` ⇒ not assignable to `Ref<HTMLDivElement>`) | Retype the ref holder to `HTMLDivElement` (`useRef<HTMLDivElement>(null)` / `createRef<HTMLDivElement>()`) |
+
+No public prop is renamed. `orientation` is already Apple-faithful + idiomatic React: SwiftUI `Divider()` is parameter-less and infers its axis from the enclosing stack (`VStack`⇒horizontal, `HStack`⇒vertical); the web has no implicit container axis, so the axis is promoted to an explicit `orientation` prop that mirrors ARIA `aria-orientation`. Charter §5 ("Divider — orientation axis is separate") and §6 ("no variant; conforms") both bless the name. `className` is unchanged; there is no `style`/`tint`/`size`/`variant`/`distribution`/`onPress`/`labelProps`/`disabled`/`children` surface to rename (§1–§8 all mark Divider n/a).
