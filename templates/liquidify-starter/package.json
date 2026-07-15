@@ -8,9 +8,9 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@liquidify/glass": "latest",
-    "@liquidify/react": "latest",
-    "@liquidify/tokens": "latest",
+    "@liquidify/glass": "workspace:*",
+    "@liquidify/react": "workspace:*",
+    "@liquidify/tokens": "workspace:*",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
