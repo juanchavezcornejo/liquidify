@@ -96,7 +96,7 @@ test.describe("DatePicker", () => {
     await page.goto(STORY)
     const picker = page.getByRole("group", { name: "Disabled example" })
     await picker.scrollIntoViewIfNeeded()
-    await expect(picker).toHaveScreenshot("date-picker-disabled.png", { maxDiffPixelRatio: 0.005 })
+    await expect(picker).toHaveScreenshot("date-picker-disabled.png", { maxDiffPixelRatio: 0.005, maxDiffPixels: 100 })
   })
 
   test("state baseline: focused", { tag: "@visual" }, async ({ page }) => {
@@ -104,7 +104,7 @@ test.describe("DatePicker", () => {
     await page.goto(STORY)
     const picker = page.getByRole("group", { name: "Focused example" })
     await picker.scrollIntoViewIfNeeded()
-    await expect(picker).toHaveScreenshot("date-picker-focused.png", { maxDiffPixelRatio: 0.005 })
+    await expect(picker).toHaveScreenshot("date-picker-focused.png", { maxDiffPixelRatio: 0.005, maxDiffPixels: 100 })
   })
 
   for (const vp of VIEWPORTS) {
@@ -115,6 +115,7 @@ test.describe("DatePicker", () => {
       await page.getByRole("grid", { name: "September 2021" }).first().waitFor()
       await expect(page).toHaveScreenshot(`date-picker-default-${vp.name}.png`, {
         maxDiffPixelRatio: 0.005,
+        maxDiffPixels: 100,
       })
     })
   }

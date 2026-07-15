@@ -89,6 +89,7 @@ test.describe("LabeledContent", () => {
       await page.locator(".lq-labeled-content").first().waitFor()
       await expect(page).toHaveScreenshot(`labeled-content-default-${vp.name}.png`, {
         maxDiffPixelRatio: 0.005,
+        maxDiffPixels: 100,
       })
     })
   }

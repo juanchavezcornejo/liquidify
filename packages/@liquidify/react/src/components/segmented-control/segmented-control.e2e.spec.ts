@@ -159,6 +159,7 @@ test.describe("SegmentedControl", () => {
       await page.getByRole("radiogroup", { name: "3 segments" }).first().waitFor()
       await expect(page).toHaveScreenshot(`segmented-control-default-${vp.name}.png`, {
         maxDiffPixelRatio: 0.005,
+        maxDiffPixels: 100,
       })
     })
   }

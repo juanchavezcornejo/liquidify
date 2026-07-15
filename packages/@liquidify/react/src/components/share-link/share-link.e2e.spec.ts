@@ -70,6 +70,7 @@ test.describe("ShareLink", () => {
       await page.getByRole("button", { name: "Share" }).first().waitFor()
       await expect(page).toHaveScreenshot(`sharelink-default-${vp.name}.png`, {
         maxDiffPixelRatio: 0.005,
+        maxDiffPixels: 100,
       })
     })
   }
@@ -81,7 +82,7 @@ test.describe("ShareLink", () => {
     await page.goto("/iframe.html?id=controls-sharelink--disabled&viewMode=story")
     const button = page.getByRole("button", { name: "Share" })
     await button.waitFor()
-    await expect(button).toHaveScreenshot("sharelink-disabled.png", { maxDiffPixelRatio: 0.005 })
+    await expect(button).toHaveScreenshot("sharelink-disabled.png", { maxDiffPixelRatio: 0.005, maxDiffPixels: 100 })
   })
 
   test("state baseline: focused", { tag: "@visual" }, async ({ page }) => {
@@ -90,7 +91,7 @@ test.describe("ShareLink", () => {
     const button = page.getByRole("button", { name: "Share" })
     await button.focus()
     await expect(button).toBeFocused()
-    await expect(button).toHaveScreenshot("sharelink-focused.png", { maxDiffPixelRatio: 0.005 })
+    await expect(button).toHaveScreenshot("sharelink-focused.png", { maxDiffPixelRatio: 0.005, maxDiffPixels: 100 })
   })
 
   // The Translucent section lives below the fold; screenshot its row directly so
@@ -103,6 +104,7 @@ test.describe("ShareLink", () => {
     await heading.scrollIntoViewIfNeeded()
     await expect(heading.locator("..")).toHaveScreenshot("sharelink-translucent.png", {
       maxDiffPixelRatio: 0.005,
+      maxDiffPixels: 100,
     })
   })
 })

@@ -176,6 +176,7 @@ test.describe("Label", () => {
       await page.locator(".lq-label").first().waitFor()
       await expect(page).toHaveScreenshot(`label-default-${vp.name}.png`, {
         maxDiffPixelRatio: 0.005,
+        maxDiffPixels: 100,
       })
     })
   }

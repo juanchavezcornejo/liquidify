@@ -96,6 +96,7 @@ test.describe("ContextMenu", () => {
       await expect(page.getByRole("menu")).toBeVisible()
       await expect(page).toHaveScreenshot(`context-menu-default-${vp.name}.png`, {
         maxDiffPixelRatio: 0.005,
+        maxDiffPixels: 100,
       })
     })
   }
@@ -108,7 +109,7 @@ test.describe("ContextMenu", () => {
     await page.goto(STORY)
     await page.getByText("With preview", { exact: true }).click({ button: "right" })
     await expect(page.getByRole("menu")).toBeVisible()
-    await expect(page).toHaveScreenshot("context-menu-preview-md.png", { maxDiffPixelRatio: 0.005 })
+    await expect(page).toHaveScreenshot("context-menu-preview-md.png", { maxDiffPixelRatio: 0.005, maxDiffPixels: 100 })
   })
 
   test("screenshot baseline (destructive)", { tag: "@visual" }, async ({ page }) => {
@@ -117,7 +118,10 @@ test.describe("ContextMenu", () => {
     await page.goto(STORY)
     await page.getByText("Destructive item", { exact: true }).click({ button: "right" })
     await expect(page.getByRole("menu")).toBeVisible()
-    await expect(page).toHaveScreenshot("context-menu-destructive-md.png", { maxDiffPixelRatio: 0.005 })
+    await expect(page).toHaveScreenshot("context-menu-destructive-md.png", {
+      maxDiffPixelRatio: 0.005,
+      maxDiffPixels: 100,
+    })
   })
 
   // Universal per-state baselines (state_baselines.py): a keyboard-focused
@@ -129,7 +133,7 @@ test.describe("ContextMenu", () => {
     await page.getByText("Basic menu", { exact: true }).click({ button: "right" })
     await expect(page.getByRole("menu")).toBeVisible()
     await page.keyboard.press("ArrowDown") // keyboard nav → :focus-visible ring shows
-    await expect(page).toHaveScreenshot("context-menu-focused-md.png", { maxDiffPixelRatio: 0.005 })
+    await expect(page).toHaveScreenshot("context-menu-focused-md.png", { maxDiffPixelRatio: 0.005, maxDiffPixels: 100 })
   })
 
   test("screenshot baseline (disabled)", { tag: "@visual" }, async ({ page }) => {
@@ -138,6 +142,9 @@ test.describe("ContextMenu", () => {
     await page.goto(STORY)
     await page.getByText("Disabled item", { exact: true }).click({ button: "right" })
     await expect(page.getByRole("menu")).toBeVisible()
-    await expect(page).toHaveScreenshot("context-menu-disabled-md.png", { maxDiffPixelRatio: 0.005 })
+    await expect(page).toHaveScreenshot("context-menu-disabled-md.png", {
+      maxDiffPixelRatio: 0.005,
+      maxDiffPixels: 100,
+    })
   })
 })

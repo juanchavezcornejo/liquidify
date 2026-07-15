@@ -82,6 +82,7 @@ test.describe("ProgressIndicator", () => {
       await page.waitForLoadState("networkidle")
       await expect(page).toHaveScreenshot(`progress-indicator-${vp.name}.png`, {
         maxDiffPixelRatio: 0.005,
+        maxDiffPixels: 100,
         fullPage: false,
       })
     })

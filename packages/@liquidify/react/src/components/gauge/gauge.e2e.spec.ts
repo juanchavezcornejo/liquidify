@@ -67,6 +67,7 @@ test.describe("Gauge", () => {
       await page.locator(".lq-gauge").first().waitFor()
       await expect(page).toHaveScreenshot(`gauge-default-${vp.name}.png`, {
         maxDiffPixelRatio: 0.005,
+        maxDiffPixels: 100,
       })
     })
   }

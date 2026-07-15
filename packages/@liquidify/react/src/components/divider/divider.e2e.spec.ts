@@ -86,6 +86,7 @@ test.describe("Divider", () => {
       await page.locator(".lq-divider").first().waitFor()
       await expect(page).toHaveScreenshot(`divider-default-${vp.name}.png`, {
         maxDiffPixelRatio: 0.005,
+        maxDiffPixels: 100,
       })
     })
   }

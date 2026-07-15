@@ -103,7 +103,10 @@ test.describe("DisclosureGroup", () => {
     await page.goto(STORY)
     const header = page.getByRole("button", { name: "Disabled" })
     await header.scrollIntoViewIfNeeded()
-    await expect(header).toHaveScreenshot("disclosure-group-disabled.png", { maxDiffPixelRatio: 0.005 })
+    await expect(header).toHaveScreenshot("disclosure-group-disabled.png", {
+      maxDiffPixelRatio: 0.005,
+      maxDiffPixels: 100,
+    })
   })
 
   test("state baseline: focused", { tag: "@visual" }, async ({ page }) => {
@@ -112,7 +115,10 @@ test.describe("DisclosureGroup", () => {
     const header = page.getByRole("button", { name: "Advanced options" })
     await header.focus()
     await expect(header).toBeFocused()
-    await expect(header).toHaveScreenshot("disclosure-group-focused.png", { maxDiffPixelRatio: 0.005 })
+    await expect(header).toHaveScreenshot("disclosure-group-focused.png", {
+      maxDiffPixelRatio: 0.005,
+      maxDiffPixels: 100,
+    })
   })
 
   for (const vp of VIEWPORTS) {
@@ -126,6 +132,7 @@ test.describe("DisclosureGroup", () => {
       await page.locator(".lq-disclosure-group").first().waitFor()
       await expect(page).toHaveScreenshot(`disclosure-group-default-${vp.name}.png`, {
         maxDiffPixelRatio: 0.005,
+        maxDiffPixels: 100,
       })
     })
   }

@@ -68,6 +68,7 @@ test.describe("Picker", () => {
       await page.getByRole("button", { name: "Choice" }).first().waitFor()
       await expect(page).toHaveScreenshot(`picker-default-${vp.name}.png`, {
         maxDiffPixelRatio: 0.005,
+        maxDiffPixels: 100,
       })
     })
   }
