@@ -11,6 +11,16 @@
  * Mutation-Probe coverage: an assertion that the sheet is gone after Escape —
  * dropping Overlay's Escape → `onOpenChange(false)` path leaves it mounted and
  * the test goes red.
+ *
+ * Cross-browser matrix (audit §6.9 / §9): the core interactive contracts
+ * (present, Escape dismiss, axe) additionally carry `@safari`/`@firefox`
+ * tags so `--project=visual-webkit` and `--project=visual-firefox`
+ * (playwright.config.ts) exercise the same behavior in WebKit and Gecko.
+ * The drag-to-dismiss gesture stays Chromium-only — pointer-drag emulation
+ * via `page.mouse` is not reliably reproducible across engines and is not a
+ * semantic contract the audit requires per-engine. Two representative
+ * per-engine visual states are added below (not the full 5-viewport
+ * matrix); Chromium's existing baselines are untouched.
  */
 import { expect, test } from "@playwright/test"
 import { runAxeWithHigPolicy } from "../../test-utils/axe"
@@ -26,7 +36,7 @@ const VIEWPORTS = [
 ] as const
 
 test.describe("Sheet", () => {
-  test("a trigger presents the modal bottom sheet", async ({ page }) => {
+  test("a trigger presents the modal bottom sheet", { tag: ["@safari", "@firefox"] }, async ({ page }) => {
     await page.goto(STORY)
     await expect(page.getByRole("dialog")).toHaveCount(0)
     await page.getByRole("button", { name: "Medium / Large detents" }).click()
@@ -35,7 +45,7 @@ test.describe("Sheet", () => {
     await expect(dialog).toContainText("Medium / Large detents")
   })
 
-  test("dismissed: Escape dismisses the sheet", async ({ page }) => {
+  test("dismissed: Escape dismisses the sheet", { tag: ["@safari", "@firefox"] }, async ({ page }) => {
     await page.goto(STORY)
     await page.getByRole("button", { name: "Medium / Large detents" }).click()
     await expect(page.getByRole("dialog")).toBeVisible()
@@ -70,7 +80,9 @@ test.describe("Sheet", () => {
     await expect(page.getByRole("dialog")).toHaveCount(0)
   })
 
-  test("axe: no blocking accessibility violations (HIG-warn policy)", async ({ page }) => {
+  test("axe: no blocking accessibility violations (HIG-warn policy)", { tag: ["@safari", "@firefox"] }, async ({
+    page,
+  }) => {
     await page.goto(STORY)
     await page.getByRole("button", { name: "Medium / Large detents" }).click()
     await expect(page.getByRole("dialog")).toBeVisible()
@@ -113,5 +125,27 @@ test.describe("Sheet", () => {
       maxDiffPixelRatio: 0.005,
       maxDiffPixels: 100,
     })
+  })
+
+  // Representative per-engine visual states (audit §6.9): one default-state
+  // capture each in WebKit and Firefox, NOT the full 5-viewport matrix — the
+  // per-project `snapshotPathTemplate` segment already isolates these from the
+  // Chromium `visual` baselines, so neither collides nor overwrites the other.
+  test("screenshot baseline (webkit default)", { tag: ["@visual", "@safari"] }, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await page.setViewportSize({ width: 768, height: 600 })
+    await page.goto(STORY)
+    await page.getByRole("button", { name: "Medium / Large detents" }).click()
+    await expect(page.getByRole("dialog")).toBeVisible()
+    await expect(page).toHaveScreenshot("sheet-default-md.png", { maxDiffPixelRatio: 0.01, maxDiffPixels: 200 })
+  })
+
+  test("screenshot baseline (firefox default)", { tag: ["@visual", "@firefox"] }, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await page.setViewportSize({ width: 768, height: 600 })
+    await page.goto(STORY)
+    await page.getByRole("button", { name: "Medium / Large detents" }).click()
+    await expect(page.getByRole("dialog")).toBeVisible()
+    await expect(page).toHaveScreenshot("sheet-default-md.png", { maxDiffPixelRatio: 0.01, maxDiffPixels: 200 })
   })
 })
