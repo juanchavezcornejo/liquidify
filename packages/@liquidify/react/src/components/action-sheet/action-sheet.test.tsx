@@ -152,6 +152,25 @@ describe("ActionSheet — role weight", () => {
     expect(weightOf("Cancel")).toBe("bold")
   })
 
+  // Spec ## States `action-cancel`: the cancel-role row renders bold weight
+  // AND carries the `cancel` menuitem role semantics (data-role), still an
+  // activatable menuitem like any other action.
+  it("action-cancel: the cancel row is bold and role-coded", () => {
+    render(
+      <ActionSheet
+        trigger={trigger}
+        actions={[
+          { id: "photo", label: "Take Photo" },
+          { id: "cancel", label: "Cancel", role: "cancel" },
+        ]}
+        defaultOpen
+      />,
+    )
+    const cancel = screen.getByRole("menuitem", { name: "Cancel" })
+    expect(cancel).toHaveAttribute("data-role", "cancel")
+    expect(weightOf("Cancel")).toBe("bold")
+  })
+
   it("keeps default and destructive rows regular weight", () => {
     render(
       <ActionSheet
