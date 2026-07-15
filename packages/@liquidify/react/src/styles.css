@@ -4160,6 +4160,8 @@
 }
 .lq-text[data-variant="caption"] {
   font-size: var(--lq-font-size-caption1);
+  line-height: var(--lq-line-height-caption1);
+  letter-spacing: var(--lq-letter-spacing-caption1);
 }
 .lq-text[data-variant="caption2"] {
   font-size: var(--lq-font-size-caption2);

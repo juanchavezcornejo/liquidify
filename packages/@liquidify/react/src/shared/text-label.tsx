@@ -30,14 +30,18 @@
  * ```
  */
 import type { ReactElement } from "react"
-import { Text, type TextProps } from "../components/text/text"
+import { Text, type TextElement, type TextProps } from "../components/text/text"
 
 /**
  * Props for {@link TextLabel}. The full {@link TextProps} surface (so a call site
  * can set `as` / `className` / the typographic axes) with `children` as the
- * label content to wrap-or-pass-through.
+ * label content to wrap-or-pass-through. Generic over `As` — the
+ * {@link TextElement} the internal `Text` renders as — mirroring {@link TextProps}
+ * so a caller passing a non-default `as` (Label's own `as` prop is the full
+ * {@link TextElement} union) keeps a truthfully narrowed `ref` instead of being
+ * clamped to the `"span"` default.
  */
-export type TextLabelProps = TextProps
+export type TextLabelProps<As extends TextElement = "span"> = TextProps<As>
 
 /**
  * The per-instance typography override seam a component exposes as its
@@ -58,7 +62,10 @@ export type LabelProps = Pick<
  *   remaining props forward to the internal `Text` when (and only when) a
  *   `string | number` child is wrapped.
  */
-export const TextLabel = ({ children, ...textProps }: TextLabelProps): ReactElement | null => {
+export const TextLabel = <As extends TextElement = "span">({
+  children,
+  ...textProps
+}: TextLabelProps<As>): ReactElement | null => {
   // Nothing to render — match React's own falsy-child elision.
   if (children == null || children === false || children === true) return null
 

@@ -37,14 +37,17 @@ const meta = {
       control: "select",
       options: ["ultraLight", "thin", "light", "regular", "medium", "semibold", "bold", "heavy", "black"],
     },
-    color: { control: "inline-radio", options: ["primary", "secondary", "tertiary", "quaternary"] },
+    color: { control: "inline-radio", options: ["primary", "secondary", "tertiary", "quaternary", "inherit"] },
     tint: { control: "select", options: LIQUID_COLORS },
     italic: { control: "boolean" },
     lineHeight: { control: "inline-radio", options: ["tight", "standard", "relaxed", "loose"] },
     tracking: { control: "inline-radio", options: ["tight", "standard", "wide"] },
     transform: { control: "inline-radio", options: ["uppercase", "lowercase", "capitalize"] },
     wrap: { control: "inline-radio", options: ["nowrap", "balance", "pretty", "breakWord"] },
-    as: { control: "select", options: ["span", "p", "strong", "em", "code"] },
+    as: {
+      control: "select",
+      options: ["span", "div", "p", "b", "strong", "i", "em", "pre", "code", "sup", "sub"],
+    },
   },
 } satisfies Meta<typeof Text>
 
@@ -78,7 +81,7 @@ const WEIGHTS: readonly TextWeight[] = [
   "black",
 ]
 
-const COLORS: readonly TextColor[] = ["primary", "secondary", "tertiary", "quaternary"]
+const COLORS: readonly TextColor[] = ["primary", "secondary", "tertiary", "quaternary", "inherit"]
 const LEADINGS: readonly TextLineHeight[] = ["tight", "standard", "relaxed", "loose"]
 const TRACKINGS: readonly TextTracking[] = ["tight", "standard", "wide"]
 const TRANSFORMS: readonly TextTransform[] = ["uppercase", "lowercase", "capitalize"]
@@ -127,12 +130,14 @@ export const Default: Story = {
 
       <StoryBlock
         title="Palette"
-        details="The four Apple label-colour roles — primary, secondary, tertiary, quaternary."
+        details="The four Apple label-colour roles — primary, secondary, tertiary, quaternary — plus inherit, the host-colour seam (ADR-0028)."
       >
         <Stack gap="var(--lq-space-8)">
           {COLORS.map((color) => (
             <Text key={color} color={color}>
-              {color} label — de-emphasis increases down the hierarchy.
+              {color === "inherit"
+                ? "inherit — takes the surrounding host's colour"
+                : `${color} label — de-emphasis increases down the hierarchy.`}
             </Text>
           ))}
         </Stack>
@@ -188,7 +193,7 @@ export const Default: Story = {
 
       <StoryBlock
         title="Content"
-        details="Wrapping behaviours and polymorphic `as` elements with the right HTML semantics."
+        details="Wrapping behaviours and all eleven polymorphic `as` elements with the right HTML semantics."
       >
         <Stack gap="var(--lq-space-12)">
           <Stack gap="var(--lq-space-8)">
@@ -200,9 +205,12 @@ export const Default: Story = {
             ))}
           </Stack>
           <Text as="p">
-            A paragraph rendered as a real <Text as="strong">&lt;strong&gt;</Text> and <Text as="em">&lt;em&gt;</Text>{" "}
-            with inline <Text as="code">code()</Text>.
+            A paragraph rendered as a real <Text as="strong">&lt;strong&gt;</Text>, <Text as="b">&lt;b&gt;</Text>,{" "}
+            <Text as="em">&lt;em&gt;</Text>, and <Text as="i">&lt;i&gt;</Text>, with inline{" "}
+            <Text as="code">code()</Text>, x<Text as="sup">2</Text>, and H<Text as="sub">2</Text>O.
           </Text>
+          <Text as="div">A block rendered as a real &lt;div&gt;.</Text>
+          <Text as="pre">A block rendered as a real &lt;pre&gt;.</Text>
         </Stack>
       </StoryBlock>
     </Stack>
