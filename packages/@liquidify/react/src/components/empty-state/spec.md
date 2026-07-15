@@ -35,10 +35,11 @@ decides whether to mount EmptyState at all, mirroring SwiftUI's
 ## Anatomy
 
 DOM root is a single non-interactive `<section>` (`.lq-empty-state`) carrying
-no glass surface class — the component calls the glass engine seam (`useGlass`)
-to satisfy the obligatory glass contract (ADR-0012 D3) but never applies
-`lq-glass`, identical to Text's posture as a plain presentational primitive.
-The `<section>` carries `aria-labelledby` → the title's `id`, which gives it a
+no glass surface class. EmptyState does not participate in the glass engine at
+all — it imports no `useGlass` and renders no `lq-glass` surface; it is
+registered in the `glass_required` non-glass presentational exemption registry
+(audit §7, coordinated with GroupBox/Text/Form). The `<section>` carries
+`aria-labelledby` → the title's `id`, which gives it a
 native `role="region"` mapping (no explicit `role` attribute — biome's
 `useSemanticElements` rejects one on a named `<section>`). There is **no moving
 element**: EmptyState renders no entrance, loop, or transition animation of its
@@ -58,7 +59,17 @@ top-level groups, in fixed vertical order:
 3. **Children** (`.lq-empty-state-actions`, optional) — the caller's freeform
    `children` (typically recovery `<Button>`s), wrapped in a single column
    group so the multiple actions inherit the root's column alignment and a
-   tight inter-child gap rather than the larger group gap.
+   tight inter-child gap rather than the larger group gap. children role:
+   `accessory` (supplementary recovery-actions slot beside the prop-driven
+   title/description; charter §8 applicability row).
+
+Optional-slot presence (`icon`/`description`/`children`) is resolved with the
+shared presence idiom (`!= null`): `null` and `undefined` both mean "absent"
+(no node rendered, and no `aria-describedby` for `description`); a
+defined-but-empty `ReactNode` is the caller's own concern. This fixes the
+GroupBox-class `!== undefined` bug — which rendered an empty labelled node and
+a dangling `aria-describedby` for `description={null}` — consistently with
+sibling presentational components.
 
 Content is centred horizontally and vertically within its host; a small
 `--lq-empty-state-gap` sits between title→description and between multiple
@@ -104,13 +115,27 @@ are each independently optional (see States).
 | `static func search(text:)` | `title` + `icon={<Icon name="search" />}` + `description` | No dedicated preset — the caller supplies the localized "No Results for …" title and copy directly. |
 
 ```ts
-interface EmptyStateProps extends Omit<ControlProps, "ref"> {
+interface EmptyStateProps extends ControlProps {
   title: string
   description?: ReactNode
   icon?: ReactNode
   children?: ReactNode
 }
 ```
+
+`ref` forwards to the `<section>` root, typed `Ref<HTMLElement>` (charter
+§4 — `<section>` has no narrower DOM interface); it is the semantic-root
+target policy of §4 rule 2.
+
+EmptyState is a documented token-parity case (charter §2 rule 5): it exposes
+**no** `labelProps`/`descriptionProps`. `title` and `description` render
+outside `Text`/`TextLabel` because those primitives cannot carry the
+heading-level `id`/`as` the `role="region"` (`aria-labelledby`/
+`aria-describedby`) wiring requires; their typography is byte-for-byte the
+tokens `<Text variant="title2" weight="bold" color="primary">` and `<Text
+variant="body" color="secondary">` apply, so no per-instance typography seam
+is exposed. Should `Text` later accept `id` + heading `as`, EmptyState gains
+`labelProps`/`descriptionProps` (charter §2 applicability row).
 
 ## States
 
@@ -149,7 +174,10 @@ EmptyState has no interactive hit target of its own to clamp — the 44pt
 - **Controlled: no** (ADR-0017 marker). EmptyState has no `value`, `checked`,
   `selected`, or any other controlled/uncontrolled axis — ADR-0015's
   controlled triad does not apply. It takes no `onChange`; it is a pure
-  function of `title`/`icon`/`description`/`children`.
+  function of `title`/`icon`/`description`/`children`. EmptyState takes no
+  `value`/`onChange`/`onPress` and exposes no callbacks; the ten-case
+  controlled matrix (§8/§9) is N/A and is asserted-absent by test, not merely
+  omitted.
 - **Pointer / keyboard / drag:** none intrinsic. Every observable interaction
   belongs to whatever the caller composes into `children` — hover, press,
   focus, and keyboard activation are entirely delegated to those components.
@@ -170,6 +198,9 @@ EmptyState has no interactive hit target of its own to clamp — the 44pt
   title. Content is static once mounted — not a live region. No explicit `role`
   attribute is written (a named `<section>` maps to `region` natively, and
   biome's `useSemanticElements` rejects a redundant one).
+- **No live region:** no `role="status"` and no live region is ever rendered;
+  the root is a static `region`. "Search" is a composed `described` state, not
+  a variant or a live-region mode.
 - **Title:** the primary accessible name, rendered as a heading-level element
   (`h2` in v1; see Out of scope) bearing the `id` the root's `aria-labelledby`
   targets.
@@ -222,6 +253,10 @@ selectors, never inline `style`.
 - **Description:** `--lq-font-size-body` /
   `--lq-color-label-secondary-{light,dark}` (same grey both themes) —
   byte-for-byte `<Text variant="body" color="secondary">`.
+- **Token-parity case (charter §2 rule 5):** `title`/`description` render
+  outside `Text`/`TextLabel` (they need the heading-level `id`/`as` those
+  primitives don't yet accept) but apply the exact tokens above — no
+  `labelProps`/`descriptionProps` seam is exposed; see §Variants.
 - **Icons:** `bookmark`, `search`, and `wifi.slash` are self-drawn glyphs in
   `icon.tsx`'s `ICON_GLYPHS` registry (permissively-licensed or self-drawn
   paths — no SF Symbol vectors; licensing note in `icon.tsx`).
@@ -280,7 +315,10 @@ catalog.
    `tsdoc_presence.py`, `tsdoc_syntax.py`, `forced_colors_a11y.py`,
    `state_baselines.py`, and `mutation_probe.py` all green (EmptyState extends
    `ControlProps`, declares no `material`/`perf`/`size`/`tint`, and is
-   registered non-interactive).
+   registered non-interactive). `glass_required.py`: EmptyState is registered
+   in the non-glass presentational exemption registry — it imports no
+   `useGlass` at all, and the gate is satisfied by the registry entry, not by
+   an inert engine seam.
 
 ## Out of scope
 
@@ -310,6 +348,8 @@ catalog.
   child is not meaningful (ADR-0016 applies `asChild` "where meaningful").
 - **GPU shader passes** — moot; EmptyState has no motion to shade
   (ADR-0011).
+- **`labelProps` / `descriptionProps`** — token-parity case per charter §2
+  rule 5 (see §Variants / §Tokens).
 
 ---
 
