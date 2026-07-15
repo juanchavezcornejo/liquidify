@@ -12,6 +12,15 @@
  * Navigation itself is not driven here (activating a real anchor would leave the
  * page); the unit tier asserts `onClick`/`onPress` firing without an implicit
  * `preventDefault()`.
+ *
+ * Browser matrix (audit §6.9/§9): the DOM-root/focus/press/axe/forced-colors/
+ * underline/focus-ring behavior tests below are tagged `@browser-matrix`
+ * (playwright.config wires that tag into the `visual-webkit` and
+ * `visual-firefox` projects too, in addition to the default `visual`/Chromium
+ * project) so the behavioral contract is proven on all three engines. The
+ * screenshot baselines stay `@visual`-only (Chromium) per the existing gate;
+ * one representative per-engine visual state is added separately, tagged
+ * `@safari`/`@firefox`, with its own engine-specific baseline.
  */
 import { expect, test } from "@playwright/test"
 import { runAxeWithHigPolicy } from "../../test-utils/axe"
@@ -28,7 +37,7 @@ const VIEWPORTS = [
 ] as const
 
 test.describe("Link", () => {
-  test("always renders a native <a>, never a <button> element", async ({ page }) => {
+  test("always renders a native <a>, never a <button> element", { tag: "@browser-matrix" }, async ({ page }) => {
     await page.goto(STORY)
     // Inline surface — the default: a .lq-link anchor flowing inside a <Text>.
     const inline = page.getByRole("link", { name: "documentation" }).first()
@@ -48,7 +57,7 @@ test.describe("Link", () => {
     expect(linkTags.every((tag) => tag === "A")).toBe(true)
   })
 
-  test("is focusable via keyboard on both surfaces", async ({ page }) => {
+  test("is focusable via keyboard on both surfaces", { tag: "@browser-matrix" }, async ({ page }) => {
     await page.goto(STORY)
     const inline = page.getByRole("link", { name: "documentation" }).first()
     await inline.focus()
@@ -58,7 +67,9 @@ test.describe("Link", () => {
     await expect(glass).toBeFocused()
   })
 
-  test("pressed: the glass surface fades toward transparent while held (clear fade)", async ({ page }) => {
+  test("pressed: the glass surface fades toward transparent while held (clear fade)", {
+    tag: "@browser-matrix",
+  }, async ({ page }) => {
     await page.goto(STORY)
     const link = page.getByRole("link", { name: "Visit" }).first()
     const restColor = await link.evaluate((el) => getComputedStyle(el).backgroundColor)
@@ -71,7 +82,7 @@ test.describe("Link", () => {
     expect(pressedColor).not.toBe(restColor)
   })
 
-  test("axe: no blocking accessibility violations (HIG-warn policy)", async ({ page }) => {
+  test("axe: no blocking accessibility violations (HIG-warn policy)", { tag: "@browser-matrix" }, async ({ page }) => {
     await page.goto(STORY)
     // Per ADR-0005, color-contrast violations on HIG-tokenised surfaces warn but
     // do not block; every other a11y rule still blocks. Scan both surfaces.
@@ -79,12 +90,14 @@ test.describe("Link", () => {
     expect(await runAxeWithHigPolicy(page, ".lq-button")).toEqual([])
   })
 
-  test("forced-colors: focus ring survives as a system outline (WCAG 2.4.7)", async ({ page }) => {
+  test("forced-colors: focus ring survives as a system outline (WCAG 2.4.7)", { tag: "@browser-matrix" }, async ({
+    page,
+  }) => {
     await page.goto(STORY)
     await expectForcedColorsFocusRing(page, page.getByRole("link", { name: "Visit" }).first())
   })
 
-  test("only the inline surface underlines — glass links never do", async ({ page }) => {
+  test("only the inline surface underlines — glass links never do", { tag: "@browser-matrix" }, async ({ page }) => {
     await page.goto(STORY)
     // Glass (button) variant: no underline, resting or hovered.
     const glass = page.getByRole("link", { name: "Visit" }).first()
@@ -98,9 +111,9 @@ test.describe("Link", () => {
     expect(await inline.evaluate((el) => getComputedStyle(el).textDecorationLine)).toBe("underline")
   })
 
-  test("inline focus-ring colour is dynamic — tracks the tint, not the static accent (the glass-ring model)", async ({
-    page,
-  }) => {
+  test("inline focus-ring colour is dynamic — tracks the tint, not the static accent (the glass-ring model)", {
+    tag: "@browser-matrix",
+  }, async ({ page }) => {
     await page.goto(STORY)
     // The inline surface feeds the shared focus ring `--lq-focus-ring-color` from
     // its own tint (exactly as `.lq-button` feeds `--lq-button-ring`), so a tinted
@@ -205,6 +218,25 @@ test.describe("Link", () => {
     await expect(heading.locator("..")).toHaveScreenshot("link-tint-palette.png", {
       maxDiffPixelRatio: 0.005,
       maxDiffPixels: 100,
+    })
+  })
+
+  // Browser matrix (audit §6.9/§9): one representative visual state captured
+  // on WebKit and Firefox in addition to Chromium — an engine-specific
+  // baseline alongside the Chromium `@visual` matrix above (own filename, own
+  // `{projectName}` snapshot folder), paired with the same functional
+  // assertion the Chromium "always renders a native <a>" test carries.
+  test("browser-matrix: glass link renders as a native <a> (per-engine visual)", {
+    tag: ["@safari", "@firefox"],
+  }, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await page.setViewportSize({ width: 768, height: 600 })
+    await page.goto(STORY)
+    const link = page.getByRole("link", { name: "Visit" }).first()
+    expect(await link.evaluate((el) => el.tagName)).toBe("A")
+    await expect(link).toHaveScreenshot("link-browser-matrix-visit.png", {
+      maxDiffPixelRatio: 0.01,
+      maxDiffPixels: 150,
     })
   })
 })

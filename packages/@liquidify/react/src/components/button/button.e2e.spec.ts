@@ -10,6 +10,15 @@
  *
  * No live Figma reference exists (see tmp/refs/button.md); the current render
  * is the accepted baseline per the LQ-419 decision.
+ *
+ * Browser matrix (audit §6.9/§9): the activation/hover/axe/forced-colors
+ * behavior tests below are tagged `@browser-matrix` (playwright.config wires
+ * that tag into the `visual-webkit` and `visual-firefox` projects too, in
+ * addition to the default `visual`/Chromium project) so the behavioral
+ * contract is proven on all three engines, not just Chromium. The screenshot
+ * baselines stay `@visual`-only (Chromium) per the existing gate; one
+ * representative per-engine visual state is added separately, tagged
+ * `@safari`/`@firefox`, with its own engine-specific baseline.
  */
 import { expect, test } from "@playwright/test"
 import { runAxeWithHigPolicy } from "../../test-utils/axe"
@@ -32,7 +41,7 @@ const VIEWPORTS = [
 // the executed page context.
 
 test.describe("Button", () => {
-  test("activates on pointer click, Space, and Enter", async ({ page }) => {
+  test("activates on pointer click, Space, and Enter", { tag: "@browser-matrix" }, async ({ page }) => {
     await page.goto(STORY)
     const button = page.getByRole("button", { name: "Enabled" })
     await button.evaluate((node) => {
@@ -52,7 +61,7 @@ test.describe("Button", () => {
     expect(clicks).toBe(3)
   })
 
-  test("hover schedules a Web Animations API animation", async ({ page }) => {
+  test("hover schedules a Web Animations API animation", { tag: "@browser-matrix" }, async ({ page }) => {
     // The WAAPI hover pulse is gated on prefers-reduced-motion. Force the
     // CI runner's media preference to no-preference so the assertion never
     // races a reduced-motion default.
@@ -69,7 +78,7 @@ test.describe("Button", () => {
       .toBeGreaterThan(0)
   })
 
-  test("axe: no blocking accessibility violations (HIG-warn policy)", async ({ page }) => {
+  test("axe: no blocking accessibility violations (HIG-warn policy)", { tag: "@browser-matrix" }, async ({ page }) => {
     await page.goto(STORY)
     // Per ADR-0005, color-contrast violations on HIG-tokenised surfaces
     // warn but do not block; every other a11y rule still blocks.
@@ -77,7 +86,9 @@ test.describe("Button", () => {
     expect(blocking).toEqual([])
   })
 
-  test("forced-colors: focus ring survives as a system outline (WCAG 2.4.7)", async ({ page }) => {
+  test("forced-colors: focus ring survives as a system outline (WCAG 2.4.7)", { tag: "@browser-matrix" }, async ({
+    page,
+  }) => {
     await page.goto(STORY)
     await expectForcedColorsFocusRing(page, page.getByRole("button", { name: "Enabled" }))
   })
@@ -183,6 +194,26 @@ test.describe("Button", () => {
   // Variants) and is kept out of the Styles demo-mirror grid, so it gets its
   // own exported story ID. Screenshot paired with a functional assertion
   // (data-variant renders) per the §9 baseline-plus-assertion rule.
+  // Browser matrix (audit §6.9/§9): one representative visual state captured
+  // on WebKit and Firefox in addition to Chromium — NOT a replacement for the
+  // Chromium `@visual` matrix above, an engine-specific baseline alongside it
+  // (own filename, own `{projectName}` snapshot folder — no existing baseline
+  // is touched). Paired with the same functional assertion the Chromium
+  // baseline carries (audit §9 baseline-plus-assertion rule).
+  test("browser-matrix: enabled button renders (per-engine visual)", { tag: ["@safari", "@firefox"] }, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await page.setViewportSize({ width: 768, height: 600 })
+    await page.goto(STORY)
+    const button = page.getByRole("button", { name: "Enabled" })
+    await expect(button).toBeVisible()
+    await expect(button).toHaveScreenshot("button-browser-matrix-enabled.png", {
+      maxDiffPixelRatio: 0.01,
+      maxDiffPixels: 150,
+    })
+  })
+
   test("translucent variant renders (Translucent story)", { tag: "@visual" }, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" })
     await page.setViewportSize({ width: 640, height: 480 })
