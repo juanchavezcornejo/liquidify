@@ -14,12 +14,13 @@
  * material of its own** — every style is a flat vector arc or bar, joining
  * {@link EmptyState} and `Text` as a plain presentational primitive. It still
  * extends {@link TintableControlProps} (a control base, not
- * `PresentationalProps`): no `material` / `perf` (material-less, confirmed by
- * the reference) and no `size` (no `controlSize` reference render exists).
- * `tint` is meaningful only on the two **capacity** styles (`linearCapacity`,
- * `accessoryCircularCapacity`) — the two **marker/accessory** styles
- * (`accessoryLinear`, `accessoryCircular`) render monochrome primary always
- * and ignore any `tint`.
+ * `PresentationalProps`), narrowed to `<HTMLDivElement>` (charter §4): no
+ * `material` / `perf` (material-less, confirmed by the reference) and no
+ * `size` (no `controlSize` reference render exists — does not extend
+ * `SizedControlProps`). `tint` is meaningful only on the two **capacity**
+ * styles (`linearCapacity`, `accessoryCircularCapacity`) — the two
+ * **marker/accessory** styles (`accessoryLinear`, `accessoryCircular`) render
+ * monochrome primary always and ignore any `tint`.
  *
  * @remarks
  * Spec: LQ-tbd. Geometry, colour, and motion are resolved entirely through
@@ -29,6 +30,13 @@
  * written imperatively via `setProperty` (the same `useLayoutEffect` +
  * `setProperty` carve-out `StatusBar` uses for `ProgressIndicator` / `Slider`),
  * never through a banned inline JSX `style` object literal.
+ *
+ * An inverted range (`min > max`) is normalized — `lo = min(min, max)`,
+ * `hi = max(min, max)` — before ARIA and the fraction are derived, so
+ * `aria-valuemin` never exceeds `aria-valuemax` and the fraction stays finite
+ * in `[0, 1]` (audit §7). `labelProps` / `valueProps` (ADR-0028) let a caller
+ * override the primary label's / the current-value readout's typography,
+ * spread last so an explicit value wins over the computed default.
  *
  * @example
  * ```tsx
@@ -46,7 +54,7 @@ import type { LiquidTintValue, TintableControlProps } from "../../liquid-compone
 import { clampFinite, coerceFinite } from "../../shared/finite"
 import { useForwardedRef } from "../../shared/merge-refs"
 import { StatusBar } from "../../shared/status-bar"
-import { TextLabel } from "../../shared/text-label"
+import { type LabelProps, TextLabel } from "../../shared/text-label"
 import "../../styles.css"
 
 export type { LiquidColor, LiquidTintValue, TintableControlProps } from "../../liquid-component-props"
@@ -67,20 +75,28 @@ const CAPACITY_STYLES: ReadonlySet<GaugeStyle> = new Set(["linearCapacity", "acc
 /**
  * Props for the {@link Gauge} component.
  *
- * Extends {@link TintableControlProps} — the tintable interactive-control
- * base — so the surface (`className`), the forwarded `ref`, and the
- * restricted system-colour `tint` are inherited. As a control Gauge exposes
- * **no** `material` / `perf` (material-less, confirmed by the reference) and
- * **no** `size` (no `controlSize` reference render exists). It adds the
- * bounded numeric value model (`value`/`min`/`max`) and the four independent
- * label slots SwiftUI's `Gauge` builder exposes.
+ * Extends {@link TintableControlProps}, narrowed to `<HTMLDivElement>`
+ * (charter §4) — the tintable interactive-control base — so the surface
+ * (`className`), the forwarded `ref` (typed to the concrete `role="meter"`
+ * root `<div>` every `variant` shares), and the restricted system-colour
+ * `tint` are inherited. As a control Gauge exposes **no** `material` / `perf`
+ * (material-less, confirmed by the reference) and **no** `size` (no
+ * `controlSize` reference render exists — does not extend
+ * {@link SizedControlProps}). It adds the bounded numeric value model
+ * (`value`/`min`/`max`) and the four independent label slots SwiftUI's
+ * `Gauge` builder exposes.
  *
  * @remarks
  * No `onChange` / `defaultValue`: Gauge has no controlled/uncontrolled
  * duality (ADR-0015/0017 do not apply) — `value` is a one-way display prop
  * fully owned by the caller.
+ *
+ * `children` role: **none** (charter §8) — Gauge takes structured content
+ * only through `label` / `currentValueLabel` / `minimumValueLabel` /
+ * `maximumValueLabel`; it declares no `children` prop and renders no
+ * `children`.
  */
-export interface GaugeProps extends TintableControlProps, Pick<AriaAttributes, "aria-label"> {
+export interface GaugeProps extends TintableControlProps<HTMLDivElement>, Pick<AriaAttributes, "aria-label"> {
   /**
    * The current value, positioned within `[min, max]`. Out-of-range values
    * are clamped (never extrapolated past the track/arc ends) and the clamped
@@ -118,6 +134,17 @@ export interface GaugeProps extends TintableControlProps, Pick<AriaAttributes, "
   readonly label: ReactNode
 
   /**
+   * Per-instance typography override for the primary {@link GaugeProps.label}
+   * (ADR-0028, charter §2). Token-backed axes only; spread **last** onto the
+   * internal `Text` so an explicit value wins over the component's computed
+   * default. Applies to the visible label on `linearCapacity`
+   * (`.lq-gauge-label`) and `accessoryCircularCapacity`
+   * (`.lq-gauge-ring-label`). Has no effect on the two marker/accessory
+   * styles, where `label` renders visually-hidden.
+   */
+  readonly labelProps?: LabelProps
+
+  /**
    * Formatted current value (SwiftUI `currentValueLabel: () -> View`).
    * Rendered visibly on the two marker/accessory styles (leading the line on
    * `accessoryLinear`, large and centred on `accessoryCircular`); not
@@ -127,6 +154,16 @@ export interface GaugeProps extends TintableControlProps, Pick<AriaAttributes, "
    * `"68%"`) rather than a bare number.
    */
   readonly currentValueLabel?: ReactNode
+
+  /**
+   * Per-instance typography override for {@link GaugeProps.currentValueLabel}
+   * (charter §2 rule 3). Token-backed axes only; spread **last** onto the
+   * internal `Text` so an explicit value wins over the component's computed
+   * default. Applies to `accessoryLinear` (`.lq-gauge-current`) and
+   * `accessoryCircular` (`.lq-gauge-arc-current`). {@link GaugeProps.minimumValueLabel}
+   * / {@link GaugeProps.maximumValueLabel} carry no override seam.
+   */
+  readonly valueProps?: LabelProps
 
   /**
    * Lower-bound caption (SwiftUI `minimumValueLabel: () -> View`). Rendered
@@ -176,6 +213,10 @@ export interface GaugeProps extends TintableControlProps, Pick<AriaAttributes, "
  * @remarks
  * - Named export only. No default export (ADR-0016, biome).
  * - Styling tokens-only (ADR-0003).
+ * - `ref` forwards to this root `<div>`, typed `Ref<HTMLDivElement>` (charter
+ *   §4) — every `variant` shares the same concrete element.
+ * - Renders no `children` (charter §8) — structured content arrives only via
+ *   `label` / `currentValueLabel` / `minimumValueLabel` / `maximumValueLabel`.
  * - The {@link useGlass} call is the obligatory-glass engine seam (ADR-0012
  *   D3); Gauge renders no `lq-glass` surface of its own — an entirely flat,
  *   transparent background the diagonal test-stripes show straight through.
@@ -192,7 +233,9 @@ export const Gauge = ({
   min,
   max,
   label,
+  labelProps,
   currentValueLabel,
+  valueProps,
   minimumValueLabel,
   maximumValueLabel,
   variant = "linearCapacity",
@@ -206,14 +249,19 @@ export const Gauge = ({
   // EmptyState/Text. material "clear" / perf "low" keep the seam cheap and inert.
   useGlass({ material: "clear", perf: "low" })
 
-  const [rootRef, setRef] = useForwardedRef<HTMLElement>(forwardedRef)
+  const [rootRef, setRef] = useForwardedRef<HTMLDivElement>(forwardedRef)
 
-  // Value model: coerce non-finite input, clamp into [min, max] (States —
-  // clamped-low / clamped-high), and derive the [0,1] fraction the moving
-  // element positions from. aria-valuenow always reports the CLAMPED bound,
-  // never the raw out-of-range prop (Acceptance criteria #8).
-  const lo = coerceFinite(min, 0)
-  const hi = coerceFinite(max, 1)
+  // Value model: coerce non-finite input, NORMALIZE an inverted range
+  // (min > max) by sorting to lo/hi so aria-valuemin <= aria-valuemax always
+  // holds and the fraction math never sees a negative span (audit §7
+  // B-finding), clamp into [lo, hi] (States — clamped-low / clamped-high),
+  // and derive the [0,1] fraction the moving element positions from.
+  // aria-valuenow always reports the CLAMPED bound, never the raw
+  // out-of-range prop (Acceptance criteria #8).
+  const rawLo = coerceFinite(min, 0)
+  const rawHi = coerceFinite(max, 1)
+  const lo = Math.min(rawLo, rawHi)
+  const hi = Math.max(rawLo, rawHi)
   const rawValue = coerceFinite(value, lo)
   const clampedValue = clampFinite(rawValue, lo, hi)
   const span = hi - lo
@@ -272,7 +320,7 @@ export const Gauge = ({
       {variant === "linearCapacity" ? (
         <>
           <span id={labelId} className="lq-gauge-label">
-            <TextLabel variant="body" color="primary">
+            <TextLabel variant="body" color="primary" {...labelProps}>
               {label}
             </TextLabel>
           </span>
@@ -290,7 +338,7 @@ export const Gauge = ({
           <span className="lq-gauge-ring-track" />
           <span className="lq-gauge-ring-fill" />
           <span id={labelId} className="lq-gauge-ring-label">
-            <TextLabel variant="title2" weight="regular" color="primary">
+            <TextLabel variant="title2" weight="regular" color="primary" {...labelProps}>
               {label}
             </TextLabel>
           </span>
@@ -304,7 +352,7 @@ export const Gauge = ({
           </span>
           {hasCurrentValue ? (
             <span id={currentValueId} className="lq-gauge-current">
-              <TextLabel variant="body" color="primary">
+              <TextLabel variant="body" color="primary" {...valueProps}>
                 {currentValueLabel}
               </TextLabel>
             </span>
@@ -325,7 +373,7 @@ export const Gauge = ({
             <span className="lq-gauge-arc-tick" />
             {hasCurrentValue ? (
               <span id={currentValueId} className="lq-gauge-arc-current">
-                <TextLabel variant="title2" weight="regular" color="primary">
+                <TextLabel variant="title2" weight="regular" color="primary" {...valueProps}>
                   {currentValueLabel}
                 </TextLabel>
               </span>
