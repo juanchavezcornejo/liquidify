@@ -72,7 +72,7 @@ TextField has **no** `labelProps` (charter §2 rule 5 token-parity case).
 
 ---
 
-# Phase 3 breaking changes — Wave 2: Alert · ContextMenu · Sheet
+# Phase 3 breaking changes — Wave 2: Alert · ContextMenu · Sheet · ActionSheet
 
 Wave-2 of the Phase 3 component migration (charter: `docs/api-conventions.md`;
 audit: `docs/audit-2026-07-unified.md`). Same terms as Wave 1: **breaking**
@@ -127,6 +127,26 @@ Prop **names** are unchanged: `children` (role `trigger`), `items`, `preview`, `
 - RETARGET (delete + rewrite) all drag unit tests that `firePointer("pointerdown", …)` on `card()` → fire on `.lq-sheet-handle`; add a body-pointer-down-is-inert test.
 - UPDATE ref test generic `createRef<HTMLElement>()` → `createRef<HTMLDivElement>()` + new type-level assertion.
 - e2e `"dragging the sheet body down…"` comment/label updated (drag origin already at `box.y+16`, on the handle — minimal churn).
+
+## ActionSheet
+
+Charter: `docs/api-conventions.md`; audit: `docs/audit-2026-07-unified.md`. v0, no back-compat shims. Kinds: **type** (compile-time only), **behavior** (same name, changed runtime contract), **additive** (new optional surface), **doc/contract** (declared truth, no shape change).
+
+| # | Prop / shape | Before | After | Kind | Consumer migration |
+|---|---|---|---|---|---|
+| 1 | `ActionSheetAction.id` | absent; rows keyed internally by `` `${role}:${label}` `` | **`id: string` required** on every action; React key + roving/active-item reconciliation derive from `id` (charter §8 rule 2 + §16.6 collection identity; fixes audit §6.5) | source-breaking | Add a stable, unique `id` to every `ActionSheetAction`. Two actions may now share a `label` without colliding, and roving focus follows the action's identity across reorder/removal (never a stale index). |
+| 2 | Collection keying (behavior) | duplicate `role+label` collide (key clash / last wins) | duplicate labels supported; identity is `id`, label-independent; a duplicate `id` is a dev-mode `console.error` (first occurrence wins in production, via `shared/collection`) | behavior (dev warning) | None beyond #1; previously-broken duplicate-label sheets now render both rows. Give every action a unique `id`. |
+| 3 | `cancel` role weight | rendered `weight="regular"` like every other row (audit §7 item 4: cancel never bold) | `role="cancel"` renders **`weight="bold"`** — Apple's emphasised/separated Cancel; `default`/`destructive` stay `regular` (emphasis is weight, not colour-only) | behavior (visual) | None (source-compatible). Cancel rows now render bold; visual baselines regenerate. |
+| 4 | `ref` | `ref?: Ref<HTMLElement>` (inherited `PresentationalProps` default), cast internally via `ref as Ref<HTMLDivElement>` | `ref?: Ref<HTMLDivElement>` — `ActionSheetProps extends PresentationalProps<HTMLDivElement>` (charter §4; target = the `role="menu"` glass `<div>`); the internal cast is gone | type-breaking | Retype any `useRef<HTMLElement>()`/`RefObject<HTMLElement>` bound to ActionSheet to `HTMLDivElement`. Runtime target unchanged (the portalled menu panel; `null` while closed). |
+| 5 | `tint` | inherited-and-ignored on the base (P0.B6) | not on the surface — `tint=` is a **type error** (base already tint-free; rows take the role palette) | type-reject (P0.B6 lock) | Recolor via action `role` (`destructive`), not `tint`. |
+| 6 | `labelProps` | absent | **add** `labelProps?: LabelProps` (shared `Pick<TextProps,…>` from `shared/text-label`), spread last into the header `title` `Text` via `TextLabel` (charter §2, ADR-0028) | additive | Optional. |
+| 7 | `messageProps` | absent | **add** `messageProps?: LabelProps`, spread last into the header `message` `Text` via `TextLabel` (charter §2) | additive | Optional. |
+| 8 | Focus-loss dismissal (behavior) | focus leaving the open menu (Tab-out / programmatic blur to an outside node) left the sheet open — APG menu-pattern violation, previously untested | a fourth dismissal path: focus-out to a node outside the panel closes it and restores focus to the trigger (opt-in `Popup` `closeOnFocusOut`); an incidental blur (`relatedTarget === null`) and inter-row focus moves are ignored; a controlled consumer still owns the mount and only receives `onOpenChange(false)` | behavior | Consumers that relied on the menu surviving a Tab-out will now see it dismiss. Keyboard focus management matches the APG menu pattern. |
+| 9 | Empty/blank header text (behavior) | an empty-string `title`/`message` rendered a stray empty `Text` node | routed through the shared `TextLabel` guard (ADR-0028): an empty/absent string elides the element entirely | behavior (bugfix) | None; blank headers no longer emit empty nodes. |
+| 10 | Open-state machine | hand-rolled `isControlled`/`useState`/`useCallback` triad | shared `useControllableState` machine (§6.1): dev-warns on a controlled↔uncontrolled `open` mode switch and drops same-value no-op notifications | behavior (dev warning) | Decide `open` vs `defaultOpen` at mount and keep it for the component's lifetime. |
+| 11 | `children` role (contract) | undocumented | declared `children role: none` — structured content is the `actions` prop only (charter §8, §16.6) | doc/contract | None. |
+
+Exports unchanged: `ActionSheet`, `ActionSheetProps`, `ActionSheetAction`, `ActionSheetActionRole`, `ActionSheetPlacement`. Deferred (documented in the ContextMenu spec `## Out of scope`): adoption of the shared `shared/menu-row` primitive for the action rows — ActionSheet keeps its hand-rolled Shape-R rows (native `<button role="menuitem">` + `aria-disabled`/`data-disabled` + click guard) for this wave.
 
 ---
 
