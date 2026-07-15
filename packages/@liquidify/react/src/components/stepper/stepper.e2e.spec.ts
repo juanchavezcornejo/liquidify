@@ -11,6 +11,14 @@
  * Mutation-Probe coverage: a keyboard step assertion that reads aria-valuenow
  * before and after pressing ArrowUp — dropping the keyboard `onChange` call
  * leaves aria-valuenow unchanged and the test goes red.
+ *
+ * Browser matrix (audit §6.9/§9): the behavioural + a11y tests carry
+ * `@safari`/`@firefox` tags so `visual-webkit`/`visual-firefox`
+ * (playwright.config project `grep`) exercise the same
+ * keyboard/click/disabled/axe/forced-colors contract on WebKit and Firefox,
+ * not just Chromium. The full 5-viewport screenshot matrix stays
+ * Chromium-only; one representative per-engine visual state is added
+ * instead of regenerating the whole matrix.
  */
 import { expect, test } from "@playwright/test"
 import { runAxeWithHigPolicy } from "../../test-utils/axe"
@@ -27,7 +35,9 @@ const VIEWPORTS = [
 ] as const
 
 test.describe("Stepper", () => {
-  test("increments value with ArrowUp keyboard (WAI-ARIA spinbutton pattern)", async ({ page }) => {
+  test("increments value with ArrowUp keyboard (WAI-ARIA spinbutton pattern)", {
+    tag: ["@safari", "@firefox"],
+  }, async ({ page }) => {
     await page.goto(STORY)
     const sb = page.getByRole("spinbutton", { name: "Quantity" }).first()
     await sb.focus()
@@ -37,7 +47,7 @@ test.describe("Stepper", () => {
     expect(Number(after)).toBe(Number(before) + 1)
   })
 
-  test("decrements value with ArrowDown keyboard", async ({ page }) => {
+  test("decrements value with ArrowDown keyboard", { tag: ["@safari", "@firefox"] }, async ({ page }) => {
     await page.goto(STORY)
     const sb = page.getByRole("spinbutton", { name: "Quantity" }).first()
     await sb.focus()
@@ -47,7 +57,7 @@ test.describe("Stepper", () => {
     expect(Number(after)).toBe(Number(before) - 1)
   })
 
-  test("increments value on + button click", async ({ page }) => {
+  test("increments value on + button click", { tag: ["@safari", "@firefox"] }, async ({ page }) => {
     await page.goto(STORY)
     const sb = page.getByRole("spinbutton", { name: "Quantity" }).first()
     const before = await sb.getAttribute("aria-valuenow")
@@ -56,7 +66,7 @@ test.describe("Stepper", () => {
     expect(Number(after)).toBe(Number(before) + 1)
   })
 
-  test("decrements value on − button click", async ({ page }) => {
+  test("decrements value on − button click", { tag: ["@safari", "@firefox"] }, async ({ page }) => {
     await page.goto(STORY)
     const sb = page.getByRole("spinbutton", { name: "Quantity" }).first()
     const before = await sb.getAttribute("aria-valuenow")
@@ -65,27 +75,35 @@ test.describe("Stepper", () => {
     expect(Number(after)).toBe(Number(before) - 1)
   })
 
-  test("at-min: decrement button is aria-disabled when at lower bound", async ({ page }) => {
+  test("at-min: decrement button is aria-disabled when at lower bound", { tag: ["@safari", "@firefox"] }, async ({
+    page,
+  }) => {
     await page.goto(STORY)
     // The "At min" stepper is defaultValue=0 = min
     const dec = page.getByRole("button", { name: "At min, Decrement" })
     await expect(dec).toBeDisabled()
   })
 
-  test("at-max: increment button is aria-disabled when at upper bound", async ({ page }) => {
+  test("at-max: increment button is aria-disabled when at upper bound", { tag: ["@safari", "@firefox"] }, async ({
+    page,
+  }) => {
     await page.goto(STORY)
     // The "At max" stepper is defaultValue=10 = max
     const inc = page.getByRole("button", { name: "At max, Increment" })
     await expect(inc).toBeDisabled()
   })
 
-  test("axe: no blocking accessibility violations (HIG-warn policy)", async ({ page }) => {
+  test("axe: no blocking accessibility violations (HIG-warn policy)", { tag: ["@safari", "@firefox"] }, async ({
+    page,
+  }) => {
     await page.goto(STORY)
     const blocking = await runAxeWithHigPolicy(page, ".lq-stepper")
     expect(blocking).toEqual([])
   })
 
-  test("forced-colors: focus ring survives as a system outline (WCAG 2.4.7)", async ({ page }) => {
+  test("forced-colors: focus ring survives as a system outline (WCAG 2.4.7)", { tag: ["@safari", "@firefox"] }, async ({
+    page,
+  }) => {
     await page.goto(STORY)
     // The ring paints on the inner `.lq-stepper-capsule` (styles.css:
     // `.lq-stepper:focus-visible .lq-stepper-capsule`), not on the focused
@@ -112,4 +130,30 @@ test.describe("Stepper", () => {
       })
     })
   }
+
+  // Representative per-engine visual states (audit §6.9/§9): one baseline
+  // each for WebKit and Firefox in their own `{projectName}`-scoped folder
+  // via snapshotPathTemplate — never collides with, and never regenerates,
+  // the Chromium `visual` baselines above. Not part of GATE_PROJECTS.
+  test("state baseline (WebKit): default rest state", { tag: ["@visual", "@safari"] }, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await page.setViewportSize({ width: 768, height: 600 })
+    await page.goto(STORY)
+    await page.getByRole("spinbutton", { name: "Quantity" }).first().waitFor()
+    await expect(page).toHaveScreenshot("stepper-webkit-md.png", {
+      maxDiffPixelRatio: 0.005,
+      maxDiffPixels: 100,
+    })
+  })
+
+  test("state baseline (Firefox): default rest state", { tag: ["@visual", "@firefox"] }, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await page.setViewportSize({ width: 768, height: 600 })
+    await page.goto(STORY)
+    await page.getByRole("spinbutton", { name: "Quantity" }).first().waitFor()
+    await expect(page).toHaveScreenshot("stepper-firefox-md.png", {
+      maxDiffPixelRatio: 0.005,
+      maxDiffPixels: 100,
+    })
+  })
 })
