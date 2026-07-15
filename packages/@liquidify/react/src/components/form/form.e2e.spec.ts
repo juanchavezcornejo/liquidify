@@ -2,7 +2,8 @@
  * Form / Section e2e + a11y + screenshot matrix.
  *
  * Drives the chrome-free Storybook surface (/iframe.html) in real Chromium:
- * the `Form` root's `role="group"` + `data-background` contract, the
+ * the `Form` root's `role="group"` + `data-page-background` contract (charter
+ * §9 — the attribute name equals the `pageBackground` prop name), the
  * `Section` card's `role="group"` + conditional `aria-labelledby`/
  * `aria-describedby` contract across every rendered card (the Layout
  * section's two cards, the Content section's three cards), the auto-inserted
@@ -34,13 +35,25 @@ const VIEWPORTS = [
 ] as const
 
 test.describe("Form / Section", () => {
-  test("Form root: role=group with data-background, no tabindex", async ({ page }) => {
+  test("story id resolves: the presentational-form--default story mounts the FormGallery's 3 Forms", async ({
+    page,
+  }) => {
+    // Guards STORY (and every other test in this file) against a stale/renamed
+    // story id: a bad id renders no `.lq-form` at all, distinct from a wired
+    // story rendering fewer/more roots than the gallery's fixed 3 StoryBlocks
+    // (Layout, Content, Rows — see form.stories.tsx).
+    await page.goto(STORY)
+    await expect(page.locator(".lq-form").first()).toBeVisible()
+    expect(await page.locator(".lq-form").count()).toBe(3)
+  })
+
+  test("Form root: role=group with data-page-background, no tabindex", async ({ page }) => {
     await page.goto(STORY)
     const forms = page.locator(".lq-form")
     await expect(forms.first()).toBeVisible()
     // Layout section renders one Form (pageBackground="hidden").
     expect(await forms.count()).toBeGreaterThanOrEqual(1)
-    await expect(forms.first()).toHaveAttribute("data-background", "hidden")
+    await expect(forms.first()).toHaveAttribute("data-page-background", "hidden")
     await expect(forms.first()).not.toHaveAttribute("tabindex")
   })
 
@@ -49,8 +62,8 @@ test.describe("Form / Section", () => {
   }) => {
     await page.goto(STORY)
     const forms = page.locator(".lq-form")
-    await expect(forms.nth(0)).toHaveAttribute("data-background", "hidden") // Layout: pageBackground="hidden"
-    await expect(forms.nth(1)).toHaveAttribute("data-background", "grouped") // Content: no prop, defaults grouped
+    await expect(forms.nth(0)).toHaveAttribute("data-page-background", "hidden") // Layout: pageBackground="hidden"
+    await expect(forms.nth(1)).toHaveAttribute("data-page-background", "grouped") // Content: no prop, defaults grouped
   })
 
   test("Section cards: role=group, aria-labelledby present only when headered", async ({ page }) => {

@@ -51,8 +51,10 @@ public export.
 
 DOM roots — two, one per public component, both non-interactive:
 
-- **`Form`** — `<div role="group" class="lq-form" data-background="grouped" | "hidden">`
-  (`.lq-form`). Contains its `children` (typically `Section`s) stacked
+- **`Form`** — `<div role="group" class="lq-form" data-page-background="grouped" | "hidden">`
+  (`.lq-form`). The DOM attribute name equals the `pageBackground` prop name
+  (charter §9: every enum-valued visual axis resolves via a `data-<prop-name>`
+  attribute). Contains its `children` (typically `Section`s) stacked
   vertically with a uniform inter-child gap (`--lq-form-gap`), inset from its
   own edges by a single page-level pad (`--lq-form-pad`). When
   `pageBackground="grouped"` (default) the root paints an opaque page fill
@@ -173,13 +175,15 @@ no row-density axis (see Out of scope).
 
 ## Variants
 
-`Form` exposes two independent presentational axes — `formStyle` (currently
-single-valued) and `pageBackground` — neither of which changes `Section`'s
-own anatomy:
+`Form` exposes ONE presentational axis — `pageBackground` — which does not
+change `Section`'s own anatomy. (An earlier draft also modelled a
+single-member `formStyle` axis; it was never declared on `FormProps` — pure
+spec/code drift, audit §6.10 — and is removed here. A future form-presentation-
+style axis, if ever added, is spelled `variant` per charter §6, never
+`formStyle`; see Out of scope.)
 
 | Form axis | Values | Description |
 |---|---|---|
-| `formStyle` | `"grouped"` (default, only member in v1) | SwiftUI's `.formStyle(.grouped)` — the only style the reference exercises. Modelled as a single-member enum (not hardcoded) so `"columns"`/`"plain"` can extend it later without a breaking rename (see Out of scope). |
 | `pageBackground` | `"grouped"` (default) \| `"hidden"` | SwiftUI's `.scrollContentBackground(.hidden)` toggle, inverted into a positive-default prop: `"grouped"` paints the opaque page fill (Apple's own default); `"hidden"` leaves the root transparent so a host backdrop shows through the inter-section gaps — the shape the demo actually exercises, by explicitly opting in via `pageBackground="hidden"`. |
 
 `Section` exposes one structural axis — the shape of its header/footer,
@@ -206,8 +210,7 @@ the reference exercises exactly one: `pageBackground="hidden"` wrapping a
 
 | SwiftUI init / modifier | React prop | Notes |
 |---|---|---|
-| `Form(content:)` | `children: ReactNode` (required) | The `Section` stack (or bare rows — content-agnostic, though the gap/header/footer choreography assumes `Section` children; see Out of scope). |
-| `.formStyle(.grouped)` | `formStyle?: "grouped"` (default `"grouped"`) | Single-member enum kept extensible to `"columns"`/`"plain"` later — out of scope v1. |
+| `Form(content:)` | `children: ReactNode` (required) | **children role: `items`** (charter §8) — `Section` / `Form.Body` / `Form.Header` / `Form.Footer` only. Strict direct-slot semantics: any other direct child is a dev-mode `console.error` (still rendered — pass-through, mirroring the `SegmentedControl` fragment/wrapper diagnostic, audit §7); production builds render silently. Fragments flatten via `Children.toArray`. |
 | `.scrollContentBackground(.hidden)` | `pageBackground?: "grouped" \| "hidden"` (default `"grouped"`) | Inverted to a positive default: Apple's own default paints the page fill; the demo opts into `"hidden"`. |
 | `.frame(height:)` | — | Demo-local layout, not a component prop. |
 | `Form(_ configuration:)` / `FormStyle` protocol | — (out of scope v1) | Only the default grouped style is exercised; no custom-style plumbing. |
@@ -230,22 +233,31 @@ the reference exercises exactly one: `pageBackground="hidden"` wrapping a
 
 | Construct | React prop | Notes |
 |---|---|---|
-| `Form.Body` | `children: ReactNode` (required) | Header/footer-less opaque card; auto-inserts hairline separators between direct children, exactly like `Section`'s card. No `title`/`header`/`footer`, no `aria-labelledby`/`aria-describedby`. Rows are `LabeledContent`s, which own their own two-slot layout. |
-| `Form.Header` | `children: ReactNode` (required), `labelProps?: LabelProps` | Composable section header: `string`→`TextLabel` (headline/secondary), `ReactNode` passthrough. Placed before a `Body`, `Form` wires the Body's `aria-labelledby` to its `id`. |
-| `Form.Footer` | `children: ReactNode` (required), `labelProps?: LabelProps` | Composable section footer: `string`→`TextLabel` (caption/secondary), `ReactNode` passthrough. Placed after a `Body`, `Form` wires the Body's `aria-describedby` to its `id`. |
+| `Form.Body` | `children: ReactNode` (required), `aria-labelledby?: string`, `aria-describedby?: string` | Header/footer-less opaque card; auto-inserts hairline separators between direct children, exactly like `Section`'s card. No `title`/`header`/`footer`. **children role: `content`.** A caller-supplied `aria-labelledby`/`aria-describedby` is preserved; when `Form` also wires in an adjacent `Header`/`Footer`'s id, the two are MERGED (caller value first, injected id space-appended, deduped) rather than overwritten — see Accessibility. Rows are `LabeledContent`s, which own their own two-slot layout. |
+| `Form.Header` | `children: ReactNode` (required), `labelProps?: LabelProps`, `id?: string` | Composable section header: `string`→`TextLabel` (headline/secondary), `ReactNode` passthrough. **children role: `label`.** Placed before a `Body`, `Form` wires the Body's `aria-labelledby` to this region's `id` — a caller-supplied `id` is preserved and used as the wiring target; only an omitted `id` is generated. |
+| `Form.Footer` | `children: ReactNode` (required), `labelProps?: LabelProps`, `id?: string` | Composable section footer: `string`→`TextLabel` (caption/secondary), `ReactNode` passthrough. **children role: `label`.** Placed after a `Body`, `Form` wires the Body's `aria-describedby` to this region's `id` — same caller-`id`-preserved posture as `Form.Header`. |
 
-`FormBodyProps`/`FormHeaderProps extends ControlProps` (ADR-0023): plain
-presentational bases — no `material`/`perf`, no `tint`, no `size`, no
-value-control marker. `Form.Header`/`Form.Footer` share `FormHeaderProps`;
-their `id` is injected by `Form`, not set by hand.
+`FormBodyProps`/`FormHeaderProps extends ControlProps<HTMLDivElement>`
+(ADR-0023, charter §4): plain presentational bases — no `material`/`perf`, no
+`tint`, no `size`, no value-control marker. `ref` targets the rendered
+`role="group"` (`Body`) / plain (`Header`/`Footer`) `<div>`. `Form.Header`/
+`Form.Footer` share `FormHeaderProps`; a caller-supplied `id` is preserved
+(see the prop-map notes above), never clobbered by `Form`'s auto-wiring.
+`FormBodyProps` and `FormHeaderProps` are exported from the package root
+alongside `FormProps`/`SectionProps`/`FormPageBackground` (audit §7 P2) — the
+compound sub-components are part of the public API, so their prop types are
+independently importable for JSX prop typing.
 
-`FormProps`/`SectionProps extends ControlProps` (ADR-0023): both are plain
-presentational bases — no `material`/`perf`, no `tint`, no `size`. Neither
-component carries a value-control marker (ADR-0015/0017): `children`
-(+ `title`/`header`/`footer`/`formStyle`/`pageBackground`) is one-directional
-display content, not controlled state, on either `Form` or `Section` — every
-row control composed into `children` is independently controlled and owns
-its own value/checked + default + onChange triad entirely on its own.
+`FormProps`/`SectionProps extends ControlProps<HTMLDivElement>` (ADR-0023,
+charter §4): both are plain presentational bases — no `material`/`perf`, no
+`tint`, no `size`; `ref` targets the `role="group"` root `<div>` on each.
+Neither component carries a value-control marker (ADR-0015/0017): `children`
+(+ `title`/`header`/`footer`/`pageBackground`) is one-directional display
+content, not controlled state, on either `Form` or `Section` — every row
+control composed into `children` is independently controlled and owns its own
+value/checked + default + onChange triad entirely on its own. `Form.children`
+is role `items` (strict direct-slot, see the prop-map row above);
+`Section.children` is role `content`.
 
 ## States
 
@@ -291,7 +303,7 @@ is independently and fully determined by its props, identical to
 
 ## Sizes
 
-**Not sizable.** `FormProps`/`SectionProps extends ControlProps` (ADR-0023) —
+**Not sizable.** `FormProps`/`SectionProps extends ControlProps<HTMLDivElement>` (ADR-0023) —
 no `size` axis on either component; the demo exercises no `.controlSize`/
 `SizeSweep` for `Form` or `Section` (ADR-0018/0020), so no `FormSize`/
 `SectionSize` type is authored. Embedded row controls (`Picker`, `Toggle`,
@@ -355,17 +367,33 @@ control composed into `children` clamps its own hit target independently.
   `aria-describedby` points at the footer's `id`, so AT reads "Applies to
   this device only." as the group's description, not as a second heading.
   Absent entirely when no footer is supplied.
-- **`Form.Body` naming — composed, not prop-driven.** A `Form.Body` is an
-  intentionally unnamed `role="group"` on its own. When a `Form.Header` sits
-  immediately before it (or a `Form.Footer` immediately after) as a sibling
-  `Form` child, `Form` injects the Body's `aria-labelledby`/`aria-describedby`
-  to the header/footer region's `id` — the same group-label/description
-  treatment as a `Section`, reached by composition rather than by prop. Ids are
-  derived from a single stable `useId()` suffixed by child index, so they are
-  stable across renders. A `Body` with no adjacent `Form.Header`/`Form.Footer`
-  carries neither attribute; the association is strictly nearest-sibling
-  (a header names the Body at the next index, a footer describes the Body at the
-  previous index), so multiple `Header`/`Body` pairs each wire independently.
+- **`Form.Body` naming — composed, not prop-driven, and MERGED, not
+  overwritten (audit §7 A, High).** A `Form.Body` is an intentionally unnamed
+  `role="group"` on its own. When a `Form.Header` sits immediately before it
+  (or a `Form.Footer` immediately after) as a sibling `Form` child, `Form`
+  injects the header/footer region's resolved `id` into the Body's
+  `aria-labelledby`/`aria-describedby` — the same group-label/description
+  treatment as a `Section`, reached by composition rather than by prop. A
+  caller-supplied `aria-labelledby`/`aria-describedby` on the `Body` is
+  **preserved**: the injected id is space-appended to it (deduped if already
+  present), never overwrites it — so a caller-labelled `Body` composed next to
+  a `Form.Header` ends up named by both IDREFs. Ids are derived from a single
+  stable `useId()` suffixed by child index unless the adjacent `Form.Header`/
+  `Form.Footer` carries its own caller-supplied `id`, in which case that `id`
+  is preserved and used as the wiring target instead of a generated one
+  (`Form` never clobbers a caller `id`). A `Body` with no adjacent
+  `Form.Header`/`Form.Footer` and no caller-supplied aria prop carries neither
+  attribute; the association is strictly nearest-sibling (a header names the
+  Body at the next index, a footer describes the Body at the previous index),
+  so multiple `Header`/`Body` pairs each wire independently and re-resolve
+  correctly when reordered or when a pair is inserted between two existing
+  pairs (each render recomputes wiring from the current child order — no
+  stale-frame risk, since neither component holds internal state).
+- **Ref target (charter §4).** `Form`, `Section`, `Form.Body`, `Form.Header`,
+  and `Form.Footer` all forward `ref` as `Ref<HTMLDivElement>` (narrowed from
+  the inherited `Ref<HTMLElement>` default), targeting the rendered
+  `role="group"` / plain `<div>` documented above on each — never a widened
+  ancestor type.
 - **Header: group-label, not heading.** The iOS AX read-back exposes section
   headers as `Heading` (`sim-brief.md`'s a11y tree). This spec deliberately
   maps the header to a **group label via `aria-labelledby`**, not
@@ -574,7 +602,7 @@ screenshots. Device-emulated `ios`/`ipados` projects are a v0.1 follow-up
    `padding_symmetry.py`, `no_default_export.py`, `no_raw_css_units.py`,
    `css_namespaced.py`, `theme_aware_color.py`, `story_sections.py`,
    `tsdoc_presence.py`, `tsdoc_syntax.py`, and `mutation_probe.py` all green
-   (`FormProps`/`SectionProps extends ControlProps`; neither declares
+   (`FormProps`/`SectionProps extends ControlProps<HTMLDivElement>`; neither declares
    `material`/`perf`/`size`/`tint`; `useGlass()` called every render on both,
    `lq-glass` never applied, while `Section`'s card and `Form`'s
    `pageBackground="grouped"` root always paint their opaque fills).
@@ -599,12 +627,16 @@ screenshots. Device-emulated `ios`/`ipados` projects are a v0.1 follow-up
 
 ## Out of scope
 
-- **`formStyle` values beyond `"grouped"`** — SwiftUI's `.columns`/plain
-  `Form` styles are not exercised by the reference; `formStyle` is modelled
-  as a single-member enum for forward-compat, not implemented beyond
-  `"grouped"` in v1.
-- **`FormStyle` / `.formStyle(_:)` custom style plumbing** — only the default
-  grouped style is authored; no custom `FormStyle` protocol surface ships.
+- **A form-presentation-style axis (SwiftUI `.formStyle(_:)`)** — not
+  implemented in v1; `pageBackground` is `Form`'s only presentational axis
+  (see Variants). A prior draft modelled this as `formStyle` on `FormProps`,
+  but the prop was never declared in code — pure spec drift (audit §6.10),
+  removed here. If a form-presentation-style axis is ever added, it is named
+  `variant` per charter §6 (the SwiftUI `.formStyle(_:)` → React naming
+  convention every other component in the catalog follows) — never
+  reintroduced as `formStyle`.
+- **`FormStyle` custom style plumbing** — only the default grouped
+  presentation is authored; no custom `FormStyle` protocol surface ships.
 - **Collapsible `Section`** — SwiftUI's `Section(_:isExpanded:content:)` is a
   `List`-sidebar affordance, not exercised by the reference, and would
   introduce a controlled `expanded`/`defaultExpanded`/`onExpandedChange`
@@ -627,12 +659,14 @@ screenshots. Device-emulated `ios`/`ipados` projects are a v0.1 follow-up
   `--lq-color-bg-primary-{light,dark}` / `--lq-color-bg-secondary-{light,dark}`
   to `@liquidify/tokens` (mirroring the existing `--lq-color-label-*`
   convention) is tracked as a shared follow-up (LQ-tbd), not this spec.
-- **Bare non-`Section` rows directly inside `Form`** — `children` is
-  content-agnostic per the SwiftUI API map, so a bare row composed directly
-  into `Form` (skipping `Section`) is structurally accepted, but the
-  reference never exercises it and `Form`'s own gap/fill choreography is
-  designed around `Section` boundaries; treat as an uncited, unsupported
-  composition in v1.
+- **Bare non-slot rows directly inside `Form`** — `Form.children` is role
+  `items` (strict direct-slot, see the SwiftUI → React prop map): only
+  `Section` / `Form.Body` / `Form.Header` / `Form.Footer` are documented
+  slots. A bare row composed directly into `Form` (skipping `Section`) still
+  renders (pass-through — `Form`'s own gap/fill choreography is designed
+  around `Section`/`Body` boundaries, but nothing filters the node), and logs
+  a dev-mode `console.error`; the reference never exercises this shape and it
+  remains an uncited, unsupported composition in v1.
 - **Nested `Section` inside `Section`** — not exercised by the reference (no
   `GroupBox`-style nested-elevation step is defined for `Section`); behaviour
   is undefined in v1.
