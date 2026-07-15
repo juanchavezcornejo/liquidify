@@ -26,10 +26,16 @@ export function firstWeekday(year: number, month: number): number {
  * `Date` per in-month day, `null` for every leading/trailing pad slot. Always
  * 6 rows regardless of how many weeks the month actually spans, so the grid
  * geometry never reflows between months.
+ *
+ * `firstDayOfWeek` (0 = Sunday … 6 = Saturday, default `0`) rotates the column
+ * order: the leading-pad count becomes the first weekday minus `firstDayOfWeek`,
+ * modulo 7, so a Monday-first (`1`) calendar puts one fewer leading pad before a
+ * Wednesday-start month than the Sunday-first default. Omitting the argument
+ * preserves the historic Sunday-first grid exactly.
  */
-export function buildMonthMatrix(year: number, month: number): (Date | null)[][] {
+export function buildMonthMatrix(year: number, month: number, firstDayOfWeek = 0): (Date | null)[][] {
   const total = daysInMonth(year, month)
-  const offset = firstWeekday(year, month)
+  const offset = (firstWeekday(year, month) - firstDayOfWeek + 7) % 7
   const matrix: (Date | null)[][] = []
   let day = 1
   for (let week = 0; week < 6; week++) {
@@ -46,6 +52,25 @@ export function buildMonthMatrix(year: number, month: number): (Date | null)[][]
 /** Whether `a` and `b` fall on the same local calendar day. */
 export function isSameDay(a: Date, b: Date): boolean {
   return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate()
+}
+
+/**
+ * Whether `d` is a usable calendar date rather than an Invalid Date (the
+ * `NaN`-timestamp value `new Date("nonsense")` yields). DatePicker rejects
+ * invalid `value`/`defaultValue`/`min`/`max` inputs so malformed data never
+ * corrupts the grid's `NaN` arithmetic.
+ */
+export function isValidDate(d: Date): boolean {
+  return !Number.isNaN(d.getTime())
+}
+
+/**
+ * The local-midnight timestamp of `d`'s calendar day — the day-granular
+ * ordinal DatePicker compares against `min`/`max` so a time-of-day component
+ * never tips a boundary day in or out of range.
+ */
+export function dayOrdinal(d: Date): number {
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()
 }
 
 /** `date` shifted by `n` days (negative moves backward); local Y/M/D arithmetic. */

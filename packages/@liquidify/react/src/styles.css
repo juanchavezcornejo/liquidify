@@ -6555,6 +6555,14 @@
    programmatic aria-selected so selection is never colour-only (ADR-0019,
    spec ## Accessibility). Higher specificity than .lq-text[data-color] wins
    the numeral recolour without an !important. */
+/* Out-of-[min,max]-range day: non-interactive, de-emphasised (the numeral
+   already resolves color="tertiary" via Text). The programmatic
+   aria-disabled/data-disabled pair carries the state so it is never
+   colour-only (ADR-0019, spec ## Accessibility). */
+.lq-date-picker-day[data-disabled] {
+  cursor: default;
+}
+
 .lq-date-picker-day[data-selected] {
   background-color: var(--lq-color-accent);
 }
