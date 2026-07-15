@@ -8,7 +8,7 @@
  * the four-layer glass engine and `--lq-*` tokens unchanged — ADR-0003/0009)
  * and adds one behaviour — invoking the platform share sheet via the Web Share
  * API (`navigator.share`). Because a share has no destination, the composed Link
- * is rendered in its action shape (no `href`), so it is an `<a role="button">`.
+ * is rendered in its action shape (no `href`), so it is a native `<button>`.
  * ShareLink never uses Link's inline (Text) surface.
  *
  * Glass obligation (ADR-0012 / D3): ShareLink owns no surface of its own — the
@@ -33,6 +33,13 @@
  * onError} or, absent a handler, is rethrown as an unhandled promise
  * rejection as a documented fallback — a real failure is never silently lost.
  *
+ * Activation (`docs/api-conventions.md` §1): {@link ShareLinkProps.onPress |
+ * onPress} is the payload-free semantic activation, firing once per
+ * interaction; {@link ShareLinkProps.onClick | onClick} is the documented
+ * low-level escape hatch and fires FIRST — `event.preventDefault()` there
+ * suppresses `onPress` AND the share invocation. `onShare` stays a
+ * *completion* callback, unaffected by that ordering.
+ *
  * @example
  * ```tsx
  * <ShareLink item="https://liquidify.dev" subject="Liquidify" />
@@ -50,7 +57,8 @@
  * </ShareLink>
  * ```
  */
-import type { ReactElement, ReactNode, Ref } from "react"
+import type { MouseEvent, ReactElement, ReactNode } from "react"
+import { useEffect, useRef } from "react"
 import { Icon } from "../../icon"
 import type { SizedControlProps, TintableControlProps } from "../../liquid-component-props"
 import type { ButtonSize, ButtonVariant } from "../button/button"
@@ -66,8 +74,12 @@ export type { ButtonSize, ButtonVariant, LiquidColor } from "../button/button"
  * with a fixed action. It adds the share payload (`item` / `subject` /
  * `message`, the SwiftUI `ShareLink(item:subject:message:)` triad) and the
  * post-share hook (`onShare`).
+ *
+ * `ref` targets the composed Link's native `<button>` — the charter-declared
+ * target for ShareLink (`docs/api-conventions.md` §4): ShareLink never
+ * supplies `href`, so it always renders Link's action shape.
  */
-export interface ShareLinkProps extends SizedControlProps, TintableControlProps {
+export interface ShareLinkProps extends SizedControlProps<HTMLButtonElement>, TintableControlProps<HTMLButtonElement> {
   /**
    * The content to share — SwiftUI `ShareLink(item:)`. A value that parses as an
    * absolute URL is shared as the payload's `url`; anything else as its `text`.
@@ -92,6 +104,10 @@ export interface ShareLinkProps extends SizedControlProps, TintableControlProps 
    * `share` {@link Icon} glyph, matching SwiftUI's default `ShareLink` label.
    * Omit alongside a {@link leadingIcon} / {@link trailingIcon} for an
    * icon-only trigger (supply an `aria-label` in that case).
+   *
+   * children role: `label` (token parity — ShareLink's text renders through
+   * Button, via Link; no `labelProps` seam, per ADR-0028 rule 3 / charter §2
+   * rule 5).
    */
   readonly children?: ReactNode
 
@@ -105,10 +121,26 @@ export interface ShareLinkProps extends SizedControlProps, TintableControlProps 
   readonly trailingIcon?: ReactNode
 
   /**
+   * Semantic activation — SwiftUI's share action closure, payload-free and
+   * fired at most once per interaction (charter §1 rule 1). Fires AFTER the
+   * {@link onClick} escape hatch when it did not cancel, and immediately
+   * before the Web Share invocation. Disabled emits nothing.
+   */
+  readonly onPress?: () => void
+
+  /**
+   * Low-level native passthrough; prefer `onPress`. Fires FIRST — call
+   * `event.preventDefault()` here to suppress `onPress` **and** the share
+   * invocation (charter §1 rules 2–3).
+   */
+  readonly onClick?: (event: MouseEvent<HTMLButtonElement>) => void
+
+  /**
    * Called with {@link item} after a successful native share, AND as the
    * fallback when the Web Share API is unavailable — the consumer's hook to copy
    * to the clipboard, open a custom menu, or record analytics. Not called when
-   * the user cancels the native sheet.
+   * the user cancels the native sheet. A *completion* callback, not activation
+   * — unchanged by the `onPress` addition (charter §1).
    */
   readonly onShare?: (item: string) => void
 
@@ -178,6 +210,8 @@ export const ShareLink = ({
   children,
   leadingIcon,
   trailingIcon,
+  onPress,
+  onClick,
   onShare,
   onError,
   variant = "automatic",
@@ -188,6 +222,17 @@ export const ShareLink = ({
   ref: forwardedRef,
   "aria-label": ariaLabel,
 }: ShareLinkProps): ReactElement => {
+  // Guards the async `navigator.share` completion (`onShare` / `onError`)
+  // against firing into a torn-down tree — the promise can settle after the
+  // consumer has already unmounted ShareLink (charter §8/§9).
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+
   const handleShare = (): void => {
     // `item` always reaches the payload: as `url` when it parses as an
     // absolute URL, else as `text`. `message` maps to the Web Share `text`
@@ -204,7 +249,9 @@ export const ShareLink = ({
     if (nav?.share) {
       nav
         .share(payload)
-        .then(() => onShare?.(item))
+        .then(() => {
+          if (mountedRef.current) onShare?.(item)
+        })
         .catch((error: unknown) => {
           // User-cancelled the native sheet (AbortError) — swallow silently,
           // as on iOS. Any other rejection surfaces via onError when supplied.
@@ -213,7 +260,7 @@ export const ShareLink = ({
           // error-reporting tooling) — a real failure is never silently lost.
           if (error instanceof DOMException && error.name === "AbortError") return
           if (onError) {
-            onError(error)
+            if (mountedRef.current) onError(error)
             return
           }
           throw error
@@ -237,21 +284,28 @@ export const ShareLink = ({
       tint={tint}
       disabled={disabled}
       className={className}
-      // Widening→narrowing cast: ShareLink's OWN `ref` has not migrated to the
-      // charter's per-component narrowing yet (out of scope for this pass —
-      // ShareLink gets its own Phase 3 pass; `docs/api-conventions.md` §4
-      // Applicability already declares its target as `Ref<HTMLButtonElement>`).
-      // ShareLink never supplies `href` to the composed Link, so it always
-      // renders the action-mode `<button>` this cast documents — truthful at
-      // runtime today, and the cast itself disappears once ShareLink's own
-      // pass narrows `ShareLinkProps.ref` to `Ref<HTMLButtonElement>`.
-      ref={forwardedRef as Ref<HTMLButtonElement>}
-      onClick={handleShare}
+      // Truthful, uncast — Link's action mode (no `href` below) targets
+      // `Ref<HTMLButtonElement>`, matching ShareLink's own narrowed ref
+      // (charter §4). ShareLink never supplies `href`, so this is always the
+      // action-mode arm.
+      ref={forwardedRef}
+      // The native escape hatch (charter §1 rule 2) forwards verbatim; Link's
+      // own ordering/cancellation contract (onClick fires first,
+      // preventDefault() there suppresses onPress) carries the guarantee.
+      onClick={onClick}
+      // Semantic activation (charter §1 rule 1): the consumer's onPress runs
+      // first, then the share invocation — both suppressed together by a
+      // cancelled onClick, since Link only invokes its own onPress when the
+      // escape hatch above did not call preventDefault().
+      onPress={() => {
+        onPress?.()
+        handleShare()
+      }}
       aria-label={ariaLabel}
       leadingIcon={useDefaultLabel ? <Icon name="share" /> : leadingIcon}
       trailingIcon={trailingIcon}
       // No href — a share has no destination, so Link renders its action shape
-      // (<a role="button">). ShareLink never uses Link's inline surface.
+      // (a native <button>). ShareLink never uses Link's inline surface.
     >
       {children ?? (useDefaultLabel ? "Share" : undefined)}
     </Link>

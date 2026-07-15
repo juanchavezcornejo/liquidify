@@ -35,6 +35,13 @@ DOM root is the composed Link's native `<button>` (a share is an action, not a
 navigation, so it is a real button — not an anchor); no nested interactive
 elements.
 
+Public `ref` target (charter §4): `Ref<HTMLButtonElement>` — narrowed this pass
+(`ShareLinkProps` now `extends SizedControlProps<HTMLButtonElement>,
+TintableControlProps<HTMLButtonElement>`, replacing the inherited
+`Ref<HTMLElement>` widening). ShareLink never supplies `href` to the composed
+Link, so the runtime target has always been, and remains, the native
+action-mode `<button>`; this pass makes the type say so.
+
 ## Variants
 
 `variant` is forwarded verbatim to Button — the SwiftUI `buttonStyle` surface
@@ -54,6 +61,27 @@ taxonomy plus the `translucent` tint capsule. Exactly one per ShareLink.
 Default `automatic`. `tint` recolours the prominent and `translucent` surfaces
 across the restricted `LiquidColor` palette (`gray` pins to system-gray-1).
 
+### SwiftUI → React prop map
+
+| SwiftUI init / modifier | React prop | Notes |
+|---|---|---|
+| `ShareLink(item:)` | `item` (required) | A value that parses as an absolute URL → payload `url`; anything else → payload `text`. A ShareLink with nothing to share has no meaning. |
+| `ShareLink(subject:)` | `subject` | → payload `title` (e.g. the pre-filled subject line of an email share). |
+| `ShareLink(message:)` | `message` | → payload `text`. Appended to a non-URL `item` (`"{message}\n\n{item}"`) rather than overwriting it — the required `item` content never vanishes from the share sheet. |
+| `ShareLink { label }` | `children` (node) + `leadingIcon` / `trailingIcon` | children role: `label` (token parity — ShareLink's text renders through Button; no `labelProps` seam, ADR-0028 rule 3 / charter §2 rule 5). Omit for the default "Share" + share-glyph label. |
+| `.buttonStyle(_:)` | `variant` | `ButtonVariant`, forwarded to Button. |
+| `.controlSize(_:)` | `size` | `small \| regular \| large`, the truthful `ButtonSize` re-export (charter §7 rule 4, composition-wrapper exception). |
+| `.tint(color)` | `tint` | Restricted `LiquidColor` palette; recolours the prominent/translucent surfaces only. |
+| `.disabled(_:)` | `disabled` | Shape N: native `<button disabled>`, no `aria-disabled` (the composed Link always renders its action-mode button here). |
+| Share action closure | `onPress?: () => void` | Payload-free semantic activation (charter §1 rule 1) — fires at invocation, at most once per interaction. Fires after `onClick` when it did not cancel. Disabled emits nothing. |
+| *(web-only)* | `onClick?: (event: MouseEvent<HTMLButtonElement>) => void` | Low-level native passthrough; prefer `onPress`. Fires FIRST; `event.preventDefault()` suppresses `onPress` **and** the share invocation (charter §1 rules 2–3). |
+| Completion (no SwiftUI analogue — `ShareLink` has no completion handler) | `onShare?: (item: string) => void` | Fires after a successful native share, OR as the fallback when `navigator.share` is unavailable. Not called on a user-cancelled share (`AbortError`). *Unchanged by this pass — stays a completion callback, not activation (charter §1).* |
+| *(web-only)* | `onError?: (error: unknown) => void` | Non-`AbortError` rejections. Absent handler ⇒ rethrown as an unhandled promise rejection (documented fallback). |
+
+**Controlled-triad splits: none.** ShareLink is an activation control, not a
+value control (ADR-0015) — no `value` / `checked` / `expanded` / `open` triad,
+so the §8 controlled ten-case matrix is N/A.
+
 ## States
 
 States are Button's, driven by the forwarded `disabled` plus runtime pointer /
@@ -67,8 +95,9 @@ keyboard state.
 | `focused`  | Focus ring; visible only on keyboard.                    |
 | `disabled` | Glass desaturated; not focusable; click no-op.           |
 
-There is no distinct "shared" state — invoking the native sheet is a transient
-OS hand-off, not a persisted control state.
+There is no distinct "shared" or "loading" state — invoking the native sheet is
+a transient OS hand-off, not a persisted control state, and Web Share exposes
+no sheet-lifetime hook to observe. This is intentional, not a gap.
 
 ## Sizes
 
@@ -88,6 +117,16 @@ hit-target clamp is Button's.
 - Pointer: click invokes the share. Hover/press/release per Button's State table.
 - Keyboard: `Space` / `Enter` activates (the composed `<button>`'s native
   handling); `Tab` focuses.
+- Activation ordering (charter §1 rules 1–3): on activation the native
+  `onClick` escape hatch fires first, with the composed button's
+  `MouseEvent<HTMLButtonElement>`. If it calls `event.preventDefault()`, both
+  `onPress` and the share invocation are suppressed — nothing else happens.
+  Otherwise `onPress` fires next (payload-free semantic activation, once),
+  then the Web Share payload is built and invoked, and `onShare(item)` fires
+  on completion/fallback. `disabled` hard-suppresses the whole chain —
+  `onClick` / `onPress` / the share invocation / `onShare` all emit nothing,
+  because the native `<button disabled>` never dispatches (charter §8
+  "disabling emits nothing").
 - Share invocation: on activation ShareLink builds the Web Share payload from
   `item` (a value that parses as an absolute URL → `url`, else → `text`),
   `subject` (→ `title`), and `message` (→ `text`). When `item` is not a URL,
@@ -113,6 +152,13 @@ hit-target clamp is Button's.
   anchor).
 - The default label ("Share" + decorative `aria-hidden` glyph) is the accessible
   name. `aria-label` supplies the name in icon-only mode (no text `children`).
+  The glyph's decorativeness is not ShareLink's own mechanism — the default
+  `share` glyph is rendered by the `Icon` primitive, which stamps
+  `aria-hidden="true"` by default for an unlabelled icon
+  (`icon.tsx`: `aria-hidden={ariaHidden ?? (labelled ? undefined : true)}`).
+  ShareLink relies on that default and adds no `aria-label` to the glyph
+  itself, so the accessible name is exactly the "Share" text (or the
+  consumer's `aria-label` in icon-only mode). Pinned by a unit test.
 - Disabled uses the native `<button>` `disabled` attribute (not `aria-disabled`).
 - Focus ring meets WCAG 2.2 SC 2.4.13 minimum thickness via Button's
   `:focus-visible` outline; the ring is tint-aware on the prominent / translucent
@@ -163,7 +209,12 @@ parametrisation are a v0.1 follow-up, mirroring Button's matrix status.
 4. Web Share invocation, the URL-vs-text payload split (including the
    non-URL-`item` + `message` merge), the `AbortError` swallow, the
    `onError` hand-off for other rejections, and the no-`navigator` fallback
-   are all unit-tested.
+   are all unit-tested. Also unit-tested: `onPress` semantic-activation firing
+   and its ordering after `onClick`, the `onClick` escape hatch cancelling the
+   share (`preventDefault()` suppresses `onPress` and the share invocation),
+   `disabled` suppressing the whole callback chain, the decorative glyph's
+   `aria-hidden` assertion, and the `ref` typed as `Ref<HTMLButtonElement>`
+   (type-level and runtime).
 5. `component_files.py`, `spec_validate.py`, `spec_lock.py`,
    `viewport_matrix.py`, `no_default_export.py`, `no_raw_css_units.py`,
    `tsdoc_presence.py`, and `tsdoc_syntax.py` all green.
