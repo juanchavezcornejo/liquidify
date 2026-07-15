@@ -9,7 +9,8 @@ staying green.
 
 This checker pairs each ``<name>.e2e.spec.ts`` with its sibling
 ``<name>.stories.tsx``, computes the CSF story-id Storybook itself would
-produce (``toId(kebab(title), kebab(exportName))`` joined by ``--``) for
+produce (``toId(title, storyNameFromExport(exportName))`` — the export name
+start-cased into words before the id sanitizer, joined by ``--``) for
 every exported story, and flags any ``id=<story-id>`` referenced in a
 ``page.goto(...)``/literal string in the spec that is NOT in that set — a
 spec can never target a nonexistent story again.
@@ -47,12 +48,39 @@ CONST_ASSIGN_TEMPLATE = r"""const\s+{name}\s*=\s*["'`]([^"'`]+)["'`]"""
 
 _NON_ALNUM_RE = re.compile(r"[^a-z0-9]+")
 
+# ``toStartCaseStr`` (@storybook/core ``src/csf/toStartCaseStr.ts``), replicated
+# verbatim — the word-boundary splitter ``storyNameFromExport`` applies to an
+# export key before ``toId`` sanitizes it. The sequence and each regex mirror
+# the shipped implementation exactly.
+_SC_CAMEL3_RE = re.compile(r"([^\n])([A-Z])([a-z])")
+_SC_CAMEL2_RE = re.compile(r"([a-z])([A-Z])")
+_SC_ALPHA_NUM_RE = re.compile(r"([a-z])([0-9])", re.IGNORECASE)
+_SC_NUM_ALPHA_RE = re.compile(r"([0-9])([a-z])", re.IGNORECASE)
+_SC_WORD_START_RE = re.compile(r"(\s|^)(\w)")
+_SC_SPACES_RE = re.compile(r" +")
+
+
+def _start_case(name: str) -> str:
+    """``storyNameFromExport`` = ``toStartCaseStr``: split ``_``/``-``/``.`` and
+    camelCase/PascalCase/letter↔digit boundaries into spaced words, then
+    title-case each. ``AsChildDisabled`` → ``As Child Disabled``; ``Title3`` →
+    ``Title 3``; a single word (``Default``) is unchanged."""
+    s = name.replace("_", " ").replace("-", " ").replace(".", " ")
+    s = _SC_CAMEL3_RE.sub(lambda m: f"{m.group(1)} {m.group(2)}{m.group(3)}", s)
+    s = _SC_CAMEL2_RE.sub(lambda m: f"{m.group(1)} {m.group(2)}", s)
+    s = _SC_ALPHA_NUM_RE.sub(lambda m: f"{m.group(1)} {m.group(2)}", s)
+    s = _SC_NUM_ALPHA_RE.sub(lambda m: f"{m.group(1)} {m.group(2)}", s)
+    s = _SC_WORD_START_RE.sub(lambda m: f"{m.group(1)}{m.group(2).upper()}", s)
+    s = _SC_SPACES_RE.sub(" ", s)
+    return s.strip()
+
 
 def _kebab(name: str) -> str:
     """Storybook's ``toId`` sanitizer (``@storybook/csf``): lowercase, collapse
     runs of non-alphanumerics to a single hyphen, trim edges. NOT camelCase-
-    aware — ``ShareLink`` sanitizes to ``sharelink``, not ``share-link``,
-    matching Storybook's own regex exactly (no word-boundary insertion)."""
+    aware on its own — it is the export NAME that is ``storyNameFromExport``-
+    split into words first (see ``_start_case``); a raw title is sanitized as-is
+    (``Controls/ShareLink`` → ``controls-sharelink``)."""
     s = name.lower()
     s = _NON_ALNUM_RE.sub("-", s)
     return s.strip("-")
@@ -187,7 +215,11 @@ def _valid_story_ids(stories_src: str) -> set[str]:
         export_name = m.group(1)
         if export_name == "default":
             continue
-        ids.add(f"{title_slug}--{_kebab(export_name)}")
+        # Storybook: toId(title, storyNameFromExport(exportName)) — the export
+        # name is start-cased into words BEFORE the id sanitizer runs, so a
+        # PascalCase export produces a hyphenated id (AsChildDisabled →
+        # as-child-disabled), never a bare concatenation.
+        ids.add(f"{title_slug}--{_kebab(_start_case(export_name))}")
     return ids
 
 

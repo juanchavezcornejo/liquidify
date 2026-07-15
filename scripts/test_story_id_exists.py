@@ -157,6 +157,106 @@ test("x", async ({ page }) => { await page.goto("/iframe.html?id=controls-widget
     assert "controls-widget--disabled" in reports[0].fix
 
 
+class TestStoryNameFromExportStartCase:
+    """Storybook 8.6 computes a story id as
+    ``toId(title, storyNameFromExport(exportKey))`` — and
+    ``storyNameFromExport`` runs ``toStartCaseStr`` first, so a PascalCase /
+    camelCase export name is word-split BEFORE the id sanitizer collapses the
+    inserted spaces to hyphens (``AsChildDisabled`` → ``As Child Disabled`` →
+    ``as-child-disabled``). The checker must reproduce that, or it flags a
+    correct multi-word navigation as targeting a nonexistent story.
+    """
+
+    MULTIWORD_STORIES = """
+const meta = {
+  title: "Controls/Button",
+}
+export default meta
+
+export const Default = { render: renderPage }
+export const AsChildDisabled = { render: renderPage }
+"""
+
+    def test_multiword_export_matches_startcased_storybook_id(self, tmp_path):
+        # The real Storybook id is hyphenated between the word boundaries.
+        _, spec = _write_pair(
+            tmp_path,
+            stories_body=self.MULTIWORD_STORIES,
+            spec_body="""
+import { test } from "@playwright/test"
+test("asChild disabled", async ({ page }) => {
+  await page.goto("/iframe.html?id=controls-button--as-child-disabled&viewMode=story")
+})
+""",
+        )
+        assert _run(spec) == []
+
+    def test_naive_concatenated_id_is_flagged(self, tmp_path):
+        # The pre-fix (buggy) slug — a bare lowercase concatenation with no
+        # word boundaries — is NOT a real Storybook id and must be rejected.
+        _, spec = _write_pair(
+            tmp_path,
+            stories_body=self.MULTIWORD_STORIES,
+            spec_body="""
+import { test } from "@playwright/test"
+test("wrong slug", async ({ page }) => {
+  await page.goto("/iframe.html?id=controls-button--aschilddisabled&viewMode=story")
+})
+""",
+        )
+        reports = _run(spec)
+        assert len(reports) == 1
+        assert "controls-button--aschilddisabled" in reports[0].message
+
+    def test_single_word_export_behavior_pinned(self, tmp_path):
+        # A single-word export start-cases to itself, so its id is unchanged —
+        # the fix must not regress the common case.
+        _, spec = _write_pair(
+            tmp_path,
+            stories_body=self.MULTIWORD_STORIES,
+            spec_body="""
+import { test } from "@playwright/test"
+test("default", async ({ page }) => {
+  await page.goto("/iframe.html?id=controls-button--default&viewMode=story")
+})
+""",
+        )
+        assert _run(spec) == []
+
+    def test_number_boundary_matches_storybook_id(self, tmp_path):
+        # toStartCaseStr also splits at letter↔digit boundaries (Title3 →
+        # "Title 3" → title-3), so pin one digit case too.
+        _, spec = _write_pair(
+            tmp_path,
+            stories_body="""
+const meta = { title: "Presentational/Text" }
+export default meta
+export const Title3 = { render: renderPage }
+""",
+            spec_body="""
+import { test } from "@playwright/test"
+test("title3", async ({ page }) => {
+  await page.goto("/iframe.html?id=presentational-text--title-3&viewMode=story")
+})
+""",
+        )
+        assert _run(spec) == []
+
+
+# The real button false-positive, pinned directly against the repo tree: the
+# spec navigates to `controls-button--as-child-disabled` (the id Storybook
+# actually mints from the `AsChildDisabled` export), which the pre-fix checker
+# mis-computed as `controls-button--aschilddisabled` and flagged.
+class TestRealButtonRegressionFixed:
+    def test_button_e2e_only_targets_exported_stories(self):
+        repo_root = Path(__file__).resolve().parent.parent
+        spec = repo_root / "packages/@liquidify/react/src/components/button/button.e2e.spec.ts"
+        if not spec.exists():
+            pytest.skip("button component not present")
+        reports = StoryIdExists(changed_files=[], stage="pre-push").run([spec])
+        assert reports == [], [r.message for r in reports]
+
+
 class TestMetadata:
     def test_name_and_stage(self):
         assert StoryIdExists.name == "story_id_exists"
