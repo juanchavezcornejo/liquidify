@@ -17,6 +17,15 @@
  * hairline geometry and separator colour; dropping the scheme-aware
  * system-gray-3 fill, the `--lq-space-1` thickness, or the `--lq-space-8`
  * default margin shifts the captured render and the baseline diff goes red.
+ *
+ * Browser matrix (audit §6.9 / P1.9): the behavioral/a11y tests below carry
+ * `@safari`/`@firefox` tags so `visual-webkit` and `visual-firefox`
+ * (playwright.config.ts) run them alongside the untagged `visual` (Chromium)
+ * project. One representative cross-engine screenshot is added at the `md`
+ * breakpoint — the existing per-viewport Chromium baselines above are
+ * untouched; WebKit/Firefox baselines for the new representative test are
+ * generated on first run on a machine with those engines installed
+ * (expected-if-installed locally, per the Phase 4 browser matrix task).
  */
 import { expect, test } from "@playwright/test"
 import { runAxeWithHigPolicy } from "../../test-utils/axe"
@@ -32,7 +41,7 @@ const VIEWPORTS = [
 ] as const
 
 test.describe("Divider", () => {
-  test("role=separator on every rendered rule", async ({ page }) => {
+  test("role=separator on every rendered rule", { tag: ["@safari", "@firefox"] }, async ({ page }) => {
     await page.goto(STORY)
     const separators = page.getByRole("separator")
     await expect(separators.first()).toBeVisible()
@@ -41,25 +50,31 @@ test.describe("Divider", () => {
     expect(await separators.count()).toBeGreaterThanOrEqual(5)
   })
 
-  test("Layout section: horizontal rules carry aria-orientation=horizontal", async ({ page }) => {
+  test("Layout section: horizontal rules carry aria-orientation=horizontal", { tag: ["@safari", "@firefox"] }, async ({
+    page,
+  }) => {
     await page.goto(STORY)
     const horizontal = page.locator('.lq-divider[data-orientation="horizontal"]').first()
     await expect(horizontal).toHaveAttribute("aria-orientation", "horizontal")
   })
 
-  test("Layout section: vertical rules carry aria-orientation=vertical", async ({ page }) => {
+  test("Layout section: vertical rules carry aria-orientation=vertical", { tag: ["@safari", "@firefox"] }, async ({
+    page,
+  }) => {
     await page.goto(STORY)
     const vertical = page.locator('.lq-divider[data-orientation="vertical"]').first()
     await expect(vertical).toBeVisible()
     await expect(vertical).toHaveAttribute("aria-orientation", "vertical")
   })
 
-  test("carries no tabindex — never part of the tab sequence", async ({ page }) => {
+  test("carries no tabindex — never part of the tab sequence", { tag: ["@safari", "@firefox"] }, async ({ page }) => {
     await page.goto(STORY)
     await expect(page.getByRole("separator").first()).not.toHaveAttribute("tabindex")
   })
 
-  test("never carries the lq-glass surface class — material-less by construction", async ({ page }) => {
+  test("never carries the lq-glass surface class — material-less by construction", {
+    tag: ["@safari", "@firefox"],
+  }, async ({ page }) => {
     await page.goto(STORY)
     const separators = page.getByRole("separator")
     const count = await separators.count()
@@ -68,7 +83,9 @@ test.describe("Divider", () => {
     }
   })
 
-  test("axe: no blocking accessibility violations (HIG-warn policy)", async ({ page }) => {
+  test("axe: no blocking accessibility violations (HIG-warn policy)", { tag: ["@safari", "@firefox"] }, async ({
+    page,
+  }) => {
     await page.goto(STORY)
     const blocking = await runAxeWithHigPolicy(page, ".lq-divider")
     expect(blocking).toEqual([])
@@ -90,4 +107,25 @@ test.describe("Divider", () => {
       })
     })
   }
+
+  // Representative cross-engine visual state (audit §6.9 / P1.9 browser
+  // matrix): a single `md` breakpoint capture tagged for both WebKit and
+  // Firefox, distinct from the Chromium-only per-viewport baselines above.
+  // Runs on `visual` (Chromium, untagged-inclusive), `visual-webkit`, and
+  // `visual-firefox`; each project's baseline lives under its own
+  // `{projectName}` snapshot subfolder (playwright.config.ts
+  // snapshotPathTemplate) so none collide with or overwrite the existing
+  // per-viewport Chromium baselines.
+  test("screenshot baseline — cross-engine representative (md)", { tag: ["@visual", "@safari", "@firefox"] }, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await page.setViewportSize({ width: 768, height: 600 })
+    await page.goto(STORY)
+    await page.locator(".lq-divider").first().waitFor()
+    await expect(page).toHaveScreenshot(`divider-cross-engine-md.png`, {
+      maxDiffPixelRatio: 0.005,
+      maxDiffPixels: 100,
+    })
+  })
 })

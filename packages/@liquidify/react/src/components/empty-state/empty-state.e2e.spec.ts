@@ -30,7 +30,7 @@ const VIEWPORTS = [
 ] as const
 
 test.describe("EmptyState", () => {
-  test("role=region, aria-labelledby the title", async ({ page }) => {
+  test("role=region, aria-labelledby the title", { tag: ["@safari", "@firefox"] }, async ({ page }) => {
     await page.goto(STORY)
     const region = page.getByRole("region").first()
     await expect(region).toBeVisible()
@@ -38,12 +38,16 @@ test.describe("EmptyState", () => {
     expect(labelledby).toBeTruthy()
   })
 
-  test("never renders role=alert (an empty state is not an error)", async ({ page }) => {
+  test("never renders role=alert (an empty state is not an error)", { tag: ["@safari", "@firefox"] }, async ({
+    page,
+  }) => {
     await page.goto(STORY)
     await expect(page.getByRole("alert")).toHaveCount(0)
   })
 
-  test("axe: no blocking accessibility violations (HIG-warn policy)", async ({ page }) => {
+  test("axe: no blocking accessibility violations (HIG-warn policy)", { tag: ["@safari", "@firefox"] }, async ({
+    page,
+  }) => {
     await page.goto(STORY)
     const blocking = await runAxeWithHigPolicy(page, ".lq-empty-state")
     expect(blocking).toEqual([])
@@ -65,4 +69,25 @@ test.describe("EmptyState", () => {
       })
     })
   }
+
+  // Representative cross-engine visual state (audit §6.9 / P1.9 browser
+  // matrix): a single `md` breakpoint capture tagged for both WebKit and
+  // Firefox, distinct from the Chromium-only per-viewport baselines above.
+  // Runs on `visual` (Chromium, untagged-inclusive), `visual-webkit`, and
+  // `visual-firefox`; each project's baseline lives under its own
+  // `{projectName}` snapshot subfolder (playwright.config.ts
+  // snapshotPathTemplate) so none collide with or overwrite the existing
+  // per-viewport Chromium baselines.
+  test("screenshot baseline — cross-engine representative (md)", { tag: ["@visual", "@safari", "@firefox"] }, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await page.setViewportSize({ width: 768, height: 600 })
+    await page.goto(STORY)
+    await page.locator(".lq-empty-state").first().waitFor()
+    await expect(page).toHaveScreenshot(`empty-state-cross-engine-md.png`, {
+      maxDiffPixelRatio: 0.005,
+      maxDiffPixels: 100,
+    })
+  })
 })

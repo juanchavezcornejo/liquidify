@@ -30,7 +30,7 @@ const VIEWPORTS = [
 ] as const
 
 test.describe("LabeledContent", () => {
-  test("role=group with aria-labelledby on every row", async ({ page }) => {
+  test("role=group with aria-labelledby on every row", { tag: ["@safari", "@firefox"] }, async ({ page }) => {
     await page.goto(STORY)
     const groups = page.getByRole("group")
     await expect(groups.first()).toBeVisible()
@@ -44,21 +44,23 @@ test.describe("LabeledContent", () => {
     }
   })
 
-  test("value-content: a ReactNode/string children row (Storage) renders its content trailing, same as a value-string row", async ({
-    page,
-  }) => {
+  test("value-content: a ReactNode/string children row (Storage) renders its content trailing, same as a value-string row", {
+    tag: ["@safari", "@firefox"],
+  }, async ({ page }) => {
     await page.goto(STORY)
     const row = page.getByRole("group", { name: "Storage" })
     await expect(row).toBeVisible()
     await expect(row).toContainText("128 GB")
   })
 
-  test("carries no tabindex — never part of the tab sequence", async ({ page }) => {
+  test("carries no tabindex — never part of the tab sequence", { tag: ["@safari", "@firefox"] }, async ({ page }) => {
     await page.goto(STORY)
     await expect(page.getByRole("group").first()).not.toHaveAttribute("tabindex")
   })
 
-  test("no row carries the lq-glass surface — LabeledContent is glass-free", async ({ page }) => {
+  test("no row carries the lq-glass surface — LabeledContent is glass-free", { tag: ["@safari", "@firefox"] }, async ({
+    page,
+  }) => {
     await page.goto(STORY)
     const groups = page.getByRole("group")
     // Await first paint before counting — goto resolves on `load`, ahead of
@@ -71,7 +73,9 @@ test.describe("LabeledContent", () => {
     }
   })
 
-  test("axe: no blocking accessibility violations (HIG-warn policy)", async ({ page }) => {
+  test("axe: no blocking accessibility violations (HIG-warn policy)", { tag: ["@safari", "@firefox"] }, async ({
+    page,
+  }) => {
     await page.goto(STORY)
     const blocking = await runAxeWithHigPolicy(page, ".lq-labeled-content")
     expect(blocking).toEqual([])
@@ -93,4 +97,25 @@ test.describe("LabeledContent", () => {
       })
     })
   }
+
+  // Representative cross-engine visual state (audit §6.9 / P1.9 browser
+  // matrix): a single `md` breakpoint capture tagged for both WebKit and
+  // Firefox, distinct from the Chromium-only per-viewport baselines above.
+  // Runs on `visual` (Chromium, untagged-inclusive), `visual-webkit`, and
+  // `visual-firefox`; each project's baseline lives under its own
+  // `{projectName}` snapshot subfolder (playwright.config.ts
+  // snapshotPathTemplate) so none collide with or overwrite the existing
+  // per-viewport Chromium baselines.
+  test("screenshot baseline — cross-engine representative (md)", { tag: ["@visual", "@safari", "@firefox"] }, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await page.setViewportSize({ width: 768, height: 600 })
+    await page.goto(STORY)
+    await page.locator(".lq-labeled-content").first().waitFor()
+    await expect(page).toHaveScreenshot(`labeled-content-cross-engine-md.png`, {
+      maxDiffPixelRatio: 0.005,
+      maxDiffPixels: 100,
+    })
+  })
 })

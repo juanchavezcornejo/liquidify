@@ -52,9 +52,9 @@ const VIEWPORTS = [
 ] as const
 
 test.describe("Label", () => {
-  test("titleAndIcon (default variant): icon and title both render, title text is in the a11y tree", async ({
-    page,
-  }) => {
+  test("titleAndIcon (default variant): icon and title both render, title text is in the a11y tree", {
+    tag: ["@safari", "@firefox"],
+  }, async ({ page }) => {
     await page.goto(STORY)
     const label = page.locator('.lq-label[data-variant="titleAndIcon"]').first()
     await expect(label).toBeVisible()
@@ -74,9 +74,9 @@ test.describe("Label", () => {
     expect(await label.ariaSnapshot()).toContain(titleText as string)
   })
 
-  test("iconOnly: title is clipped (.lq-label-visually-hidden), not removed — stays in the DOM and the a11y tree", async ({
-    page,
-  }) => {
+  test("iconOnly: title is clipped (.lq-label-visually-hidden), not removed — stays in the DOM and the a11y tree", {
+    tag: ["@safari", "@firefox"],
+  }, async ({ page }) => {
     await page.goto(STORY)
     const label = page.locator('.lq-label[data-variant="iconOnly"]').first()
     await expect(label).toBeVisible()
@@ -101,9 +101,9 @@ test.describe("Label", () => {
     expect(await label.ariaSnapshot()).toContain(titleText as string)
   })
 
-  test("titleOnly: icon is dropped from the DOM entirely, even when supplied — title remains in the a11y tree", async ({
-    page,
-  }) => {
+  test("titleOnly: icon is dropped from the DOM entirely, even when supplied — title remains in the a11y tree", {
+    tag: ["@safari", "@firefox"],
+  }, async ({ page }) => {
     await page.goto(STORY)
     const label = page.locator('.lq-label[data-variant="titleOnly"]').first()
     await expect(label).toBeVisible()
@@ -121,9 +121,9 @@ test.describe("Label", () => {
     expect(await label.ariaSnapshot()).toContain(titleText as string)
   })
 
-  test("no .lq-label instance carries the lq-glass class or a data-glass-* attribute — Label is material-less", async ({
-    page,
-  }) => {
+  test("no .lq-label instance carries the lq-glass class or a data-glass-* attribute — Label is material-less", {
+    tag: ["@safari", "@firefox"],
+  }, async ({ page }) => {
     await page.goto(STORY)
     const labels = page.locator(".lq-label")
     await expect(labels.first()).toBeVisible()
@@ -139,7 +139,9 @@ test.describe("Label", () => {
     }
   })
 
-  test("no .lq-label instance carries tabindex — never part of the tab sequence", async ({ page }) => {
+  test("no .lq-label instance carries tabindex — never part of the tab sequence", {
+    tag: ["@safari", "@firefox"],
+  }, async ({ page }) => {
     await page.goto(STORY)
     const labels = page.locator(".lq-label")
     await expect(labels.first()).toBeVisible()
@@ -149,14 +151,16 @@ test.describe("Label", () => {
     }
   })
 
-  test("axe: no blocking accessibility violations (HIG-warn policy)", async ({ page }) => {
+  test("axe: no blocking accessibility violations (HIG-warn policy)", { tag: ["@safari", "@firefox"] }, async ({
+    page,
+  }) => {
     await page.goto(STORY)
     const blocking = await runAxeWithHigPolicy(page, ".lq-label")
     expect(blocking).toEqual([])
   })
 
   for (const vp of VIEWPORTS) {
-    test(`renders structurally sound at viewport (${vp.name})`, async ({ page }) => {
+    test(`renders structurally sound at viewport (${vp.name})`, { tag: ["@safari", "@firefox"] }, async ({ page }) => {
       // Structural-only (see file header) — asserts the §Platforms viewport
       // matrix is visited and the glass-free, structural contract holds at
       // each width. Label has no component-owned platform delta (spec.md
@@ -180,4 +184,25 @@ test.describe("Label", () => {
       })
     })
   }
+
+  // Representative cross-engine visual state (audit §6.9 / P1.9 browser
+  // matrix): a single `md` breakpoint capture tagged for both WebKit and
+  // Firefox, distinct from the Chromium-only per-viewport baselines above.
+  // Runs on `visual` (Chromium, untagged-inclusive), `visual-webkit`, and
+  // `visual-firefox`; each project's baseline lives under its own
+  // `{projectName}` snapshot subfolder (playwright.config.ts
+  // snapshotPathTemplate) so none collide with or overwrite the existing
+  // per-viewport Chromium baselines.
+  test("screenshot baseline — cross-engine representative (md)", { tag: ["@visual", "@safari", "@firefox"] }, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await page.setViewportSize({ width: 768, height: 600 })
+    await page.goto(STORY)
+    await page.locator(".lq-label").first().waitFor()
+    await expect(page).toHaveScreenshot(`label-cross-engine-md.png`, {
+      maxDiffPixelRatio: 0.005,
+      maxDiffPixels: 100,
+    })
+  })
 })

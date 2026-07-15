@@ -35,9 +35,9 @@ const VIEWPORTS = [
 ] as const
 
 test.describe("Form / Section", () => {
-  test("story id resolves: the presentational-form--default story mounts the FormGallery's 3 Forms", async ({
-    page,
-  }) => {
+  test("story id resolves: the presentational-form--default story mounts the FormGallery's 3 Forms", {
+    tag: ["@safari", "@firefox"],
+  }, async ({ page }) => {
     // Guards STORY (and every other test in this file) against a stale/renamed
     // story id: a bad id renders no `.lq-form` at all, distinct from a wired
     // story rendering fewer/more roots than the gallery's fixed 3 StoryBlocks
@@ -47,7 +47,9 @@ test.describe("Form / Section", () => {
     expect(await page.locator(".lq-form").count()).toBe(3)
   })
 
-  test("Form root: role=group with data-page-background, no tabindex", async ({ page }) => {
+  test("Form root: role=group with data-page-background, no tabindex", { tag: ["@safari", "@firefox"] }, async ({
+    page,
+  }) => {
     await page.goto(STORY)
     const forms = page.locator(".lq-form")
     await expect(forms.first()).toBeVisible()
@@ -57,16 +59,18 @@ test.describe("Form / Section", () => {
     await expect(forms.first()).not.toHaveAttribute("tabindex")
   })
 
-  test("background-hidden vs background-grouped: Layout is hidden, Content is the grouped default", async ({
-    page,
-  }) => {
+  test("background-hidden vs background-grouped: Layout is hidden, Content is the grouped default", {
+    tag: ["@safari", "@firefox"],
+  }, async ({ page }) => {
     await page.goto(STORY)
     const forms = page.locator(".lq-form")
     await expect(forms.nth(0)).toHaveAttribute("data-page-background", "hidden") // Layout: pageBackground="hidden"
     await expect(forms.nth(1)).toHaveAttribute("data-page-background", "grouped") // Content: no prop, defaults grouped
   })
 
-  test("Section cards: role=group, aria-labelledby present only when headered", async ({ page }) => {
+  test("Section cards: role=group, aria-labelledby present only when headered", {
+    tag: ["@safari", "@firefox"],
+  }, async ({ page }) => {
     await page.goto(STORY)
     const cards = page.locator(".lq-section-card")
     // Storybook mounts the story a tick after `load` — auto-wait for the first
@@ -89,7 +93,9 @@ test.describe("Form / Section", () => {
     expect(unlabelledCount).toBeGreaterThan(0)
   })
 
-  test("Section cards: aria-describedby present only when footered", async ({ page }) => {
+  test("Section cards: aria-describedby present only when footered", { tag: ["@safari", "@firefox"] }, async ({
+    page,
+  }) => {
     await page.goto(STORY)
     const cards = page.locator(".lq-section-card")
     await expect(cards.first()).toBeVisible() // gate on the async story mount
@@ -103,7 +109,9 @@ test.describe("Form / Section", () => {
     expect(describedCount).toBeGreaterThanOrEqual(2)
   })
 
-  test("auto-inserted row separators: at least one multi-row card carries exactly one separator", async ({ page }) => {
+  test("auto-inserted row separators: at least one multi-row card carries exactly one separator", {
+    tag: ["@safari", "@firefox"],
+  }, async ({ page }) => {
     await page.goto(STORY)
     const separators = page.locator(".lq-section-card .lq-divider")
     await expect(separators.first()).toBeVisible() // gate on the async story mount
@@ -113,7 +121,7 @@ test.describe("Form / Section", () => {
     }
   })
 
-  test("Form.Body: role=group cards render alongside Sections", async ({ page }) => {
+  test("Form.Body: role=group cards render alongside Sections", { tag: ["@safari", "@firefox"] }, async ({ page }) => {
     // The Rows StorySection hand-builds two Form.Body cards (Profile,
     // Preferences), each labelled by a preceding Form.Header — so the
     // "header/footer-less" no-aria variant this test once asserted does not
@@ -130,7 +138,9 @@ test.describe("Form / Section", () => {
     }
   })
 
-  test("LabeledContent row: label pinned leading, trailing slot hugs the right edge", async ({ page }) => {
+  test("LabeledContent row: label pinned leading, trailing slot hugs the right edge", {
+    tag: ["@safari", "@firefox"],
+  }, async ({ page }) => {
     await page.goto(STORY)
     // The Rows StorySection seats its controls in align='center' LabeledContent
     // rows — the layout absorbed from the former Form.Body.Row.
@@ -148,7 +158,9 @@ test.describe("Form / Section", () => {
     expect(left.x + left.width).toBeLessThanOrEqual(right.x + 1)
   })
 
-  test("Form.Header/Footer: auto-wire aria-labelledby/aria-describedby onto the bracketed Body", async ({ page }) => {
+  test("Form.Header/Footer: auto-wire aria-labelledby/aria-describedby onto the bracketed Body", {
+    tag: ["@safari", "@firefox"],
+  }, async ({ page }) => {
     await page.goto(STORY)
     // First Body in the Rows section is preceded by a "Profile" Form.Header.
     const body = page.locator(".lq-form-body").first()
@@ -164,7 +176,7 @@ test.describe("Form / Section", () => {
     await expect(page.locator(`#${describedby}`)).toHaveClass(/lq-form-footer/)
   })
 
-  test("Form.Body: auto-inserted row separators between rows", async ({ page }) => {
+  test("Form.Body: auto-inserted row separators between rows", { tag: ["@safari", "@firefox"] }, async ({ page }) => {
     await page.goto(STORY)
     const separators = page.locator(".lq-form-body > .lq-divider")
     await expect(separators.first()).toBeVisible() // gate on the async story mount
@@ -174,13 +186,17 @@ test.describe("Form / Section", () => {
     }
   })
 
-  test("carries no tabindex on Form or Section — never part of the tab sequence", async ({ page }) => {
+  test("carries no tabindex on Form or Section — never part of the tab sequence", {
+    tag: ["@safari", "@firefox"],
+  }, async ({ page }) => {
     await page.goto(STORY)
     await expect(page.locator(".lq-form").first()).not.toHaveAttribute("tabindex")
     await expect(page.locator(".lq-section").first()).not.toHaveAttribute("tabindex")
   })
 
-  test("never carries the lq-glass surface class — opaque, material-less", async ({ page }) => {
+  test("never carries the lq-glass surface class — opaque, material-less", { tag: ["@safari", "@firefox"] }, async ({
+    page,
+  }) => {
     await page.goto(STORY)
     const forms = page.locator(".lq-form")
     for (const form of await forms.all()) {
@@ -192,7 +208,9 @@ test.describe("Form / Section", () => {
     }
   })
 
-  test("axe: no blocking accessibility violations (HIG-warn policy)", async ({ page }) => {
+  test("axe: no blocking accessibility violations (HIG-warn policy)", { tag: ["@safari", "@firefox"] }, async ({
+    page,
+  }) => {
     await page.goto(STORY)
     const blocking = await runAxeWithHigPolicy(page, ".lq-form")
     expect(blocking).toEqual([])
@@ -214,4 +232,25 @@ test.describe("Form / Section", () => {
       })
     })
   }
+
+  // Representative cross-engine visual state (audit §6.9 / P1.9 browser
+  // matrix): a single `md` breakpoint capture tagged for both WebKit and
+  // Firefox, distinct from the Chromium-only per-viewport baselines above.
+  // Runs on `visual` (Chromium, untagged-inclusive), `visual-webkit`, and
+  // `visual-firefox`; each project's baseline lives under its own
+  // `{projectName}` snapshot subfolder (playwright.config.ts
+  // snapshotPathTemplate) so none collide with or overwrite the existing
+  // per-viewport Chromium baselines.
+  test("screenshot baseline — cross-engine representative (md)", { tag: ["@visual", "@safari", "@firefox"] }, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await page.setViewportSize({ width: 768, height: 600 })
+    await page.goto(STORY)
+    await page.locator(".lq-form").first().waitFor()
+    await expect(page).toHaveScreenshot(`form-cross-engine-md.png`, {
+      maxDiffPixelRatio: 0.005,
+      maxDiffPixels: 100,
+    })
+  })
 })
