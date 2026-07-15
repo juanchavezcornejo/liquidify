@@ -13,7 +13,6 @@ const meta = {
     max: { control: "number" },
     step: { control: "number" },
     disabled: { control: "boolean" },
-    variant: { control: "select", options: ["value", "callback"] },
   },
 } satisfies Meta<typeof Stepper>
 
@@ -65,7 +64,7 @@ export const Default: Story = {
             <Caption>0–5 range</Caption>
           </Stack>
           <Stack gap="var(--lq-space-8)" align="center">
-            <Stepper aria-label="Custom actions" variant="callback" onIncrement={() => {}} onDecrement={() => {}} />
+            <Stepper aria-label="Custom actions" onIncrement={() => {}} onDecrement={() => {}} />
             <Caption>callback</Caption>
           </Stack>
         </Row>

@@ -22,11 +22,12 @@
 /// <reference types="@testing-library/jest-dom" />
 import { cleanup, fireEvent, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { createRef } from "react"
+import { createRef, StrictMode } from "react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { describeControlledStateContract } from "../../shared/use-controllable-state.matrix"
 import { runAxeUnit } from "../../test-utils/axe-unit"
 import { Text } from "../text/text"
-import { Stepper } from "./stepper"
+import { Stepper, type StepperCallbackProps, type StepperValueProps } from "./stepper"
 
 // ---------------------------------------------------------------------------
 // jsdom shims — pointer capture (Stepper uses buttons, but glass may trigger it)
@@ -102,10 +103,10 @@ describe("Stepper — ARIA spinbutton contract", () => {
     expect(screen.getByRole("spinbutton", { name: LABEL })).toHaveAttribute("aria-valuetext", "3 guests")
   })
 
-  it("omits value attributes in callback-only mode", () => {
+  it("omits value attributes in callback mode — inferred from onIncrement/onDecrement, no variant prop exists", () => {
     const onIncrement = vi.fn()
     const onDecrement = vi.fn()
-    render(<Stepper aria-label={LABEL} variant="callback" onIncrement={onIncrement} onDecrement={onDecrement} />)
+    render(<Stepper aria-label={LABEL} onIncrement={onIncrement} onDecrement={onDecrement} />)
     const sb = screen.getByRole("spinbutton", { name: LABEL })
     expect(sb).not.toHaveAttribute("aria-valuenow")
     expect(sb).not.toHaveAttribute("aria-valuemin")
@@ -130,6 +131,21 @@ describe("Stepper — segment buttons", () => {
   it("renders increment button with aria-label '<label>, Increment'", () => {
     render(labelled({ min: 0, max: 10, defaultValue: 5 }))
     expect(screen.getByRole("button", { name: `${LABEL}, Increment` })).toBeInTheDocument()
+  })
+
+  it("aria-labelledby-only: segment names reference the labelled element + suffix, never a leading-comma string (audit 6.10)", () => {
+    render(
+      <>
+        <span id="lbl">Guests</span>
+        <Stepper aria-labelledby="lbl" min={0} max={10} defaultValue={3} />
+      </>,
+    )
+    // getByRole with a `name` matcher fails to find the element outright if the
+    // computed accessible name is the malformed ", Decrement"/", Increment"
+    // string — this alone proves no leading-comma-only name is produced.
+    expect(screen.getByRole("button", { name: /Guests.*Decrement/ })).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: /Guests.*Increment/ })).toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: /^,/ })).toBeNull()
   })
 
   it("renders a glass capsule element with lq-stepper-capsule class", () => {
@@ -222,6 +238,7 @@ describe("Stepper — uncontrolled", () => {
     render(labelled({ min: 0, max: 10, defaultValue: 5, onChange }))
     const inc = screen.getByRole("button", { name: `${LABEL}, Increment` })
     fireEvent.click(inc)
+    expect(onChange).toHaveBeenCalledTimes(1)
     expect(onChange).toHaveBeenCalledWith(6)
     expect(screen.getByRole("spinbutton", { name: LABEL })).toHaveAttribute("aria-valuenow", "6")
   })
@@ -295,6 +312,11 @@ describe("Stepper — controlled", () => {
     render(<Stepper aria-label={LABEL} min={0} max={10} value={15} />)
     expect(screen.getByRole("spinbutton", { name: LABEL })).toHaveAttribute("aria-valuenow", "10")
   })
+
+  it("defaultValue is ignored once controlled (§8 controlled matrix)", () => {
+    render(<Stepper aria-label={LABEL} min={0} max={10} value={5} defaultValue={2} />)
+    expect(screen.getByRole("spinbutton", { name: LABEL })).toHaveAttribute("aria-valuenow", "5")
+  })
 })
 
 // ---------------------------------------------------------------------------
@@ -304,7 +326,7 @@ describe("Stepper — callback-only mode", () => {
   it("pressing + fires onIncrement (not onChange)", () => {
     const onIncrement = vi.fn()
     const onDecrement = vi.fn()
-    render(<Stepper aria-label={LABEL} variant="callback" onIncrement={onIncrement} onDecrement={onDecrement} />)
+    render(<Stepper aria-label={LABEL} onIncrement={onIncrement} onDecrement={onDecrement} />)
     fireEvent.click(screen.getByRole("button", { name: `${LABEL}, Increment` }))
     expect(onIncrement).toHaveBeenCalledTimes(1)
     expect(onDecrement).not.toHaveBeenCalled()
@@ -313,7 +335,7 @@ describe("Stepper — callback-only mode", () => {
   it("pressing − fires onDecrement (not onChange)", () => {
     const onIncrement = vi.fn()
     const onDecrement = vi.fn()
-    render(<Stepper aria-label={LABEL} variant="callback" onIncrement={onIncrement} onDecrement={onDecrement} />)
+    render(<Stepper aria-label={LABEL} onIncrement={onIncrement} onDecrement={onDecrement} />)
     fireEvent.click(screen.getByRole("button", { name: `${LABEL}, Decrement` }))
     expect(onDecrement).toHaveBeenCalledTimes(1)
     expect(onIncrement).not.toHaveBeenCalled()
@@ -322,7 +344,7 @@ describe("Stepper — callback-only mode", () => {
   it("in callback mode both segments are always active (never at-min/at-max)", () => {
     const onIncrement = vi.fn()
     const onDecrement = vi.fn()
-    render(<Stepper aria-label={LABEL} variant="callback" onIncrement={onIncrement} onDecrement={onDecrement} />)
+    render(<Stepper aria-label={LABEL} onIncrement={onIncrement} onDecrement={onDecrement} />)
     const dec = screen.getByRole("button", { name: `${LABEL}, Decrement` })
     const inc = screen.getByRole("button", { name: `${LABEL}, Increment` })
     expect(dec).not.toHaveAttribute("aria-disabled")
@@ -353,6 +375,28 @@ describe("Stepper — onEditingChanged", () => {
     fireEvent.pointerDown(dec)
     fireEvent.pointerCancel(dec)
     expect(onEditingChanged).toHaveBeenLastCalledWith(false)
+  })
+
+  it("teardown: pointerdown then unmount does not throw, and a fresh remount does not leak a residual editing state", () => {
+    const onEditingChanged = vi.fn()
+    const { unmount } = render(labelled({ min: 0, max: 10, defaultValue: 5, onEditingChanged }))
+    const inc = screen.getByRole("button", { name: `${LABEL}, Increment` })
+    fireEvent.pointerDown(inc)
+    expect(onEditingChanged).toHaveBeenLastCalledWith(true)
+    expect(() => unmount()).not.toThrow()
+
+    // StrictMode remount: a fresh instance re-arms cleanly with no leaked
+    // "true" editing state from the torn-down instance above.
+    const onEditingChanged2 = vi.fn()
+    render(
+      <StrictMode>{labelled({ min: 0, max: 10, defaultValue: 5, onEditingChanged: onEditingChanged2 })}</StrictMode>,
+    )
+    expect(onEditingChanged2).not.toHaveBeenCalled()
+    const inc2 = screen.getByRole("button", { name: `${LABEL}, Increment` })
+    fireEvent.pointerDown(inc2)
+    expect(onEditingChanged2).toHaveBeenLastCalledWith(true)
+    fireEvent.pointerUp(inc2)
+    expect(onEditingChanged2).toHaveBeenLastCalledWith(false)
   })
 })
 
@@ -420,6 +464,52 @@ describe("Stepper — keyboard", () => {
     render(labelled({ min: 0, max: 10, defaultValue: 5, disabled: true, onChange }))
     const sb = screen.getByRole("spinbutton", { name: LABEL })
     sb.focus()
+    await user.keyboard("{ArrowUp}")
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it("Home/End resolve against coerced-finite bounds — a non-finite min/max never yields -Infinity/NaN (audit 6.10)", async () => {
+    const user = userEvent.setup()
+    render(labelled({ min: Number.NaN, max: Number.NaN, defaultValue: 5 }))
+    const sb = screen.getByRole("spinbutton", { name: LABEL })
+    sb.focus()
+    await user.keyboard("{Home}")
+    let now = sb.getAttribute("aria-valuenow")
+    expect(now).not.toBe("-Infinity")
+    expect(now).not.toBe("NaN")
+    expect(Number.isFinite(Number(now))).toBe(true)
+    await user.keyboard("{End}")
+    now = sb.getAttribute("aria-valuenow")
+    expect(now).not.toBe("Infinity")
+    expect(now).not.toBe("NaN")
+    expect(Number.isFinite(Number(now))).toBe(true)
+  })
+
+  it("Home is a no-op when min is undefined (unbounded axis)", async () => {
+    const onChange = await press("{Home}", { min: undefined })
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it("End is a no-op when max is undefined (unbounded axis)", async () => {
+    const onChange = await press("{End}", { max: undefined })
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it("dedupe commit vs keyboard tail (§7): a controlled out-of-bounds value reconciles once via ArrowUp", async () => {
+    const user = userEvent.setup()
+    const onChange = vi.fn()
+    render(<Stepper aria-label={LABEL} min={0} max={10} value={15} onChange={onChange} />)
+    screen.getByRole("spinbutton", { name: LABEL }).focus()
+    await user.keyboard("{ArrowUp}")
+    expect(onChange).toHaveBeenCalledTimes(1)
+    expect(onChange).toHaveBeenCalledWith(10)
+  })
+
+  it("dedupe commit vs keyboard tail (§7): a controlled in-bounds value at max stays a no-op via ArrowUp", async () => {
+    const user = userEvent.setup()
+    const onChange = vi.fn()
+    render(<Stepper aria-label={LABEL} min={0} max={10} value={10} onChange={onChange} />)
+    screen.getByRole("spinbutton", { name: LABEL }).focus()
     await user.keyboard("{ArrowUp}")
     expect(onChange).not.toHaveBeenCalled()
   })
@@ -529,6 +619,26 @@ describe("Stepper — numeric robustness (A9)", () => {
     expect(sb).toHaveAttribute("aria-valuemin", "0")
     expect(sb).toHaveAttribute("aria-valuemax", "10")
   })
+
+  it("rejects a negative step — it coerces to the default 1 and does NOT reverse direction (§7)", () => {
+    const onChange = vi.fn()
+    render(labelled({ step: -5, defaultValue: 4, min: 0, max: 10, onChange }))
+    fireEvent.click(screen.getByRole("button", { name: `${LABEL}, Increment` }))
+    expect(onChange).toHaveBeenCalledWith(5) // + moves UP by the coerced step of 1, not down
+    fireEvent.click(screen.getByRole("button", { name: `${LABEL}, Decrement` }))
+    expect(onChange).toHaveBeenCalledWith(4) // − moves DOWN by 1 from the now-current 5
+  })
+
+  it("a NaN controlled value respects the no-op guard instead of defeating it (§7)", () => {
+    const onChange = vi.fn()
+    render(labelled({ value: Number.NaN, min: 0, max: 10, onChange }))
+    // NaN coerces to the min (0) — a genuine at-min no-op.
+    fireEvent.click(screen.getByRole("button", { name: `${LABEL}, Decrement` }))
+    expect(onChange).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole("button", { name: `${LABEL}, Increment` }))
+    expect(onChange).toHaveBeenCalledTimes(1)
+    expect(onChange).toHaveBeenCalledWith(1)
+  })
 })
 
 // ---------------------------------------------------------------------------
@@ -590,4 +700,74 @@ describe("Stepper — visible label via Text", () => {
     expect(label).toHaveAttribute("data-variant", "footnote")
     expect(document.querySelectorAll(".lq-text")).toHaveLength(1)
   })
+})
+
+// ---------------------------------------------------------------------------
+// 12. Type contracts (charter §4/§6) — compile-time, enforced by
+//     `pnpm run typecheck` (tsc --noEmit). A `@ts-expect-error` line fails
+//     typecheck if the guarded error stops occurring (the contract regressed).
+// ---------------------------------------------------------------------------
+describe("Stepper — type contracts", () => {
+  it("value mode rejects onIncrement/onDecrement — mixing a value binding with callback props is a compile error (charter §6)", () => {
+    const bad: StepperValueProps = {
+      "aria-label": LABEL,
+      value: 5,
+      // @ts-expect-error — `onIncrement` is typed `never` on the value arm.
+      onIncrement: () => {},
+    }
+    expect(bad).toBeDefined()
+  })
+
+  it("callback mode rejects a value binding — mixing callback props with `value` is a compile error (charter §6)", () => {
+    const bad: StepperCallbackProps = {
+      "aria-label": LABEL,
+      onIncrement: () => {},
+      // @ts-expect-error — `value` is typed `never` on the callback arm.
+      value: 5,
+    }
+    expect(bad).toBeDefined()
+  })
+
+  it("ref narrows to HTMLDivElement — a ref typed for a different element is a compile error (charter §4)", () => {
+    const bad: StepperValueProps = {
+      "aria-label": LABEL,
+      // @ts-expect-error — `ref` must target `HTMLDivElement`, not `HTMLSpanElement`.
+      ref: createRef<HTMLSpanElement>(),
+    }
+    expect(bad).toBeDefined()
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 13. Shared controlled/uncontrolled contract (§9 ten-case matrix) — proves
+//     Stepper delegates the `value` triad to the shared useControllableState
+//     machine through its real DOM surface (mode-switch warning, StrictMode,
+//     SSR, same-value/disabled no-ops).
+// ---------------------------------------------------------------------------
+describeControlledStateContract<number>({
+  componentName: "Stepper",
+  propName: "value",
+  initial: 5,
+  other: 8,
+  expectedRequest: 6, // ArrowUp increments by 1 from 5
+  element: ({ value, defaultValue, onChange }) => (
+    <Stepper aria-label={LABEL} min={0} max={10} value={value} defaultValue={defaultValue} onChange={onChange} />
+  ),
+  readValue: () => Number(screen.getByRole("spinbutton", { name: LABEL }).getAttribute("aria-valuenow")),
+  requestChange: () => fireEvent.keyDown(screen.getByRole("spinbutton", { name: LABEL }), { key: "ArrowUp" }),
+  ssrMarker: (value) => `aria-valuenow="${value}"`,
+  silentInteractions: [
+    {
+      name: "an increment pinned at the ceiling (same-value request)",
+      element: (onChange) => <Stepper aria-label={LABEL} min={0} max={10} defaultValue={10} onChange={onChange} />,
+      interact: () => fireEvent.keyDown(screen.getByRole("spinbutton", { name: LABEL }), { key: "ArrowUp" }),
+    },
+    {
+      name: "a disabled increment",
+      element: (onChange) => (
+        <Stepper aria-label={LABEL} min={0} max={10} defaultValue={5} disabled onChange={onChange} />
+      ),
+      interact: () => fireEvent.click(screen.getByRole("button", { name: `${LABEL}, Increment` })),
+    },
+  ],
 })

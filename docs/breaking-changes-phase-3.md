@@ -204,3 +204,35 @@ Exports unchanged: `SegmentedControl`, `SegmentedControlProps`, `SegmentedContro
 | 3 | **Add `labelProps`** (charter §2, fixes DatePicker §7 spec phantom) | no per-instance label typography seam; restyling required passing a whole `<Text>` node as `label` | `labelProps?: LabelProps` (shared `Pick<TextProps, "variant"\|"weight"\|"color"\|"tint"\|"tracking"\|"transform"\|"italic"\|"lineHeight"\|"wrap">` from `shared/text-label`), spread last into the header's primary `TextLabel` | Additive (non-breaking) | New optional prop; existing call sites unaffected. Makes DatePicker's spec'd `labelProps` pass-through to DisclosureGroup truthful. |
 | 4 | **Delete obsolete `onClick` unit tests, add replacement failing test** (charter test policy) | `describe("DisclosureGroup — onClick")` — 3 tests asserting onClick fires on pointer/Enter and is suppressed while disabled | those 3 tests deleted (convention invalidated them); new failing test asserts DisclosureGroup exposes no public click-level prop and a stray `onClick` is not wired to a consumer handler | Test-surface break (in-policy) | Recorded here per charter: an obsolete test is deleted beside a new failing test, never edited to fit the implementation. |
 | 5 | **Header `:focus-visible` ring added** (audit §6.10/§7, WCAG 2.2 SC 2.4.13) | `.lq-disclosure-group-header` had no keyboard focus indicator | header joins the shared LIBRARY FOCUS RING selector list | Additive visual change | New keyboard-focus outline appears; e2e visual baselines for the header regenerate. |
+
+---
+
+# Phase 3 breaking changes — Wave 4: Stepper
+
+Wave-4 of the Phase 3 component migration (charter: `docs/api-conventions.md`;
+audit: `docs/audit-2026-07-unified.md`). These are **breaking** public-API
+changes; the library is v0 with no back-compat shims (charter Scope).
+
+## Stepper — Phase 3 breaking-change table (v0, no compat aliases)
+
+| # | Change | Before | After | Kind | Consumer migration |
+|---|--------|--------|-------|------|--------------------|
+| 1 | `variant` prop removed | `<Stepper variant="callback" onIncrement=… onDecrement=… />` / `variant="value"` | Mode inferred: supply `onIncrement`/`onDecrement` (no value binding) for callback mode; omit them for value mode | API (breaking) | Delete `variant`; callback callers already pass `onIncrement`/`onDecrement`, so just drop the prop. No compat alias (v0). |
+| 2 | `StepperVariant` type export removed | `import { StepperVariant } from "@liquidify/react"` | — | API (breaking) | Remove the import; the type has no referent. |
+| 3 | `StepperProps` is now a discriminated union | flat interface allowing value props **and** `onIncrement`/`onDecrement` together | `StepperValueProps \| StepperCallbackProps` — opposite-arm props typed `never` | Type (breaking) | A props object that mixed a value binding with `onIncrement`/`onDecrement` is now a type error; split into one mode. |
+| 4 | `ref` narrowed | `Ref<HTMLElement>` | `Ref<HTMLDivElement>` | Type (breaking, source-compatible if correctly annotated) | Retype `RefObject<HTMLElement>` → `RefObject<HTMLDivElement>`. Runtime target unchanged (spinbutton root div). |
+| 5 | Negative `step` no longer reverses direction | `step={-5}` decremented on `+` press | `step={-5}` coerced to `1` (positive) | Behaviour (breaking) | Use a positive `step`; put direction in the button pressed, not the sign. |
+| 6 | Home/End use coerced-finite bounds | `min={NaN}` + Home set `aria-valuenow="-Infinity"` permanently; Home/End fired on unbounded axes reading raw prop | Home/End resolve against `lo`/`hi` (coerced) and no-op when that bound is unbounded (undefined/non-finite) | Behaviour (bug-fix, breaking) | None for finite bounds; non-finite/undefined-bound callers relying on the old jump lose it (was invalid). |
+| 7 | NaN controlled `value` respects the no-op guard | every press emitted `onChange` (NaN defeated the equality guard) | `value={NaN}` coerced to a finite in-bounds value; a press at the coerced bound emits nothing | Behaviour (bug-fix, breaking) | Pass a finite `value`; a genuine at-bound no-op now correctly stays silent. |
+| 8 | `aria-labelledby`-only segment names fixed | segments read `", Decrement"` / `", Increment"` (malformed leading comma) | segments reference the labelled element + the `Decrement`/`Increment` suffix — no leading comma, label included | Behaviour/a11y (bug-fix, breaking) | AT users relying on the (broken) comma-only name see the corrected name; assertions on `", Decrement"` must update. |
+| 9 | Obsolete tests replaced | tests passing `variant="callback"` | callback mode asserted via `onIncrement`/`onDecrement` presence only | Test (breaking) | Charter: delete the obsolete `variant`-based tests beside the new failing ones (recorded in test plan). |
+
+Spec-only truth fix (not consumer-observable, but broke `spec_impl_drift` until
+reconciled): §Tokens named a phantom `--lq-stepper-disabled-opacity` custom
+property (never declared in source or `styles.css`); the real mechanism is
+`opacity: var(--lq-opacity-muted)` on `.lq-stepper-capsule` under
+`.lq-stepper[data-disabled]`. `spec.lock` re-signed after edits.
+
+Exports: `StepperProps` replaced by `StepperValueProps` + `StepperCallbackProps`
+(both newly exported; `StepperProps` remains exported as their union).
+`StepperVariant` removed — no replacement.
