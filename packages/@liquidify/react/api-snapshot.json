@@ -1,0 +1,1406 @@
+{
+  ".": {
+    "ActionSheet": {
+      "from": "./entries/action-sheet.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "ActionSheetAction": {
+      "from": "./entries/action-sheet.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "ActionSheetActionRole": {
+      "from": "./entries/action-sheet.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "ActionSheetPlacement": {
+      "from": "./entries/action-sheet.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "ActionSheetProps": {
+      "from": "./entries/action-sheet.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "ActionSheetTitleVisibility": {
+      "from": "./entries/action-sheet.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "Alert": {
+      "from": "./entries/alert.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "AlertAction": {
+      "from": "./entries/alert.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "AlertActionRole": {
+      "from": "./entries/alert.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "AlertProps": {
+      "from": "./entries/alert.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "Button": {
+      "from": "./entries/button.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "ButtonAsChildProps": {
+      "from": "./entries/button.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "ButtonProps": {
+      "from": "./entries/button.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "ButtonRole": {
+      "from": "./entries/button.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "ButtonSize": {
+      "from": "./entries/button.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "ButtonVariant": {
+      "from": "./entries/button.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "ContextMenu": {
+      "from": "./entries/context-menu.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "ContextMenuItem": {
+      "from": "./entries/context-menu.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "ContextMenuItemRole": {
+      "from": "./entries/context-menu.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "ContextMenuPlacement": {
+      "from": "./entries/context-menu.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "ContextMenuProps": {
+      "from": "./entries/context-menu.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "ControlProps": {
+      "from": "./liquid-component-props-DtcyVzJk.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "DatePicker": {
+      "from": "./date-picker-C8uPYl2_.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "DatePickerProps": {
+      "from": "./date-picker-C8uPYl2_.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "DisclosureGroup": {
+      "from": "./entries/disclosure-group.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "DisclosureGroupProps": {
+      "from": "./entries/disclosure-group.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "DisclosureGroupVariant": {
+      "from": "./entries/disclosure-group.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "Divider": {
+      "from": "./entries/divider.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "DividerProps": {
+      "from": "./entries/divider.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "EmptyState": {
+      "from": "./entries/empty-state.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "EmptyStateProps": {
+      "from": "./entries/empty-state.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "Form": {
+      "from": "./entries/form.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "FormBodyProps": {
+      "from": "./entries/form.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "FormHeaderProps": {
+      "from": "./entries/form.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "FormPageBackground": {
+      "from": "./entries/form.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "FormProps": {
+      "from": "./entries/form.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "Gauge": {
+      "from": "./entries/gauge.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "GaugeProps": {
+      "from": "./entries/gauge.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "GaugeStyle": {
+      "from": "./entries/gauge.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "GroupBox": {
+      "from": "./entries/group-box.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "GroupBoxProps": {
+      "from": "./entries/group-box.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "ICON_NAMES": {
+      "from": "./entries/icon.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "Icon": {
+      "from": "./entries/icon.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "IconName": {
+      "from": "./entries/icon.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "IconProps": {
+      "from": "./entries/icon.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "LIQUID_ACCENT": {
+      "from": "./liquid-component-props-DtcyVzJk.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "LIQUID_COLORS": {
+      "from": "./liquid-component-props-DtcyVzJk.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "LIQUID_TINTS": {
+      "from": "./liquid-component-props-DtcyVzJk.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "Label": {
+      "from": "./entries/label.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "LabelProps": {
+      "from": "./entries/label.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "LabelVariant": {
+      "from": "./entries/label.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "LabeledContent": {
+      "from": "./entries/labeled-content.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "LabeledContentAlign": {
+      "from": "./entries/labeled-content.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "LabeledContentProps": {
+      "from": "./entries/labeled-content.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "LineLimit": {
+      "from": "./entries/text-field.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "Link": {
+      "from": "./entries/link.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "LinkActionProps": {
+      "from": "./entries/link.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "LinkNavigationProps": {
+      "from": "./entries/link.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "LinkProps": {
+      "from": "./entries/link.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "LinkTarget": {
+      "from": "./entries/link.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "LinkVariant": {
+      "from": "./entries/link.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "LiquidColor": {
+      "from": "./liquid-component-props-DtcyVzJk.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "LiquidTint": {
+      "from": "./liquid-component-props-DtcyVzJk.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "LiquidTintValue": {
+      "from": "./liquid-component-props-DtcyVzJk.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "Picker": {
+      "from": "./entries/picker.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "PickerItem": {
+      "from": "./entries/picker.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "PickerPlacement": {
+      "from": "./entries/picker.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "PickerProps": {
+      "from": "./entries/picker.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "PickerVariant": {
+      "from": "./entries/picker.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "PresentationalProps": {
+      "from": "./liquid-component-props-DtcyVzJk.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "ProgressIndicator": {
+      "from": "./entries/progress-indicator.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "ProgressIndicatorProps": {
+      "from": "./entries/progress-indicator.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "ProgressIndicatorSize": {
+      "from": "./entries/progress-indicator.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "SIZE_SCALE": {
+      "from": "./liquid-component-props-DtcyVzJk.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "Section": {
+      "from": "./entries/form.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "SectionProps": {
+      "from": "./entries/form.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "SegmentedControl": {
+      "from": "./entries/segmented-control.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "SegmentedControlItemProps": {
+      "from": "./entries/segmented-control.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "SegmentedControlProps": {
+      "from": "./entries/segmented-control.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "SegmentedControlSize": {
+      "from": "./entries/segmented-control.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "ShareLink": {
+      "from": "./entries/share-link.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "ShareLinkProps": {
+      "from": "./entries/share-link.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "Sheet": {
+      "from": "./entries/sheet.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "SheetCornerRadius": {
+      "from": "./entries/sheet.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "SheetDetent": {
+      "from": "./entries/sheet.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "SheetDragIndicator": {
+      "from": "./entries/sheet.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "SheetProps": {
+      "from": "./entries/sheet.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "Size": {
+      "from": "./liquid-component-props-DtcyVzJk.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "SizedControlProps": {
+      "from": "./liquid-component-props-DtcyVzJk.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "Slider": {
+      "from": "./entries/slider.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "SliderProps": {
+      "from": "./entries/slider.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "SliderVariant": {
+      "from": "./entries/slider.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "SlottableProps": {
+      "from": "./liquid-component-props-DtcyVzJk.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "Stepper": {
+      "from": "./entries/stepper.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "StepperCallbackProps": {
+      "from": "./entries/stepper.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "StepperProps": {
+      "from": "./entries/stepper.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "StepperValueProps": {
+      "from": "./entries/stepper.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "THEME_SCHEMES": {
+      "from": "@liquidify/glass",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "Text": {
+      "from": "./entries/text.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "TextColor": {
+      "from": "./entries/text.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "TextElement": {
+      "from": "./entries/text.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "TextField": {
+      "from": "./entries/text-field.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "TextFieldMultilineProps": {
+      "from": "./entries/text-field.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "TextFieldProps": {
+      "from": "./entries/text-field.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "TextFieldSingleLineProps": {
+      "from": "./entries/text-field.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "TextFieldSizing": {
+      "from": "./entries/text-field.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "TextFieldVariant": {
+      "from": "./entries/text-field.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "TextLineHeight": {
+      "from": "./entries/text.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "TextProps": {
+      "from": "./entries/text.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "TextStyle": {
+      "from": "./entries/text.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "TextTracking": {
+      "from": "./entries/text.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "TextTransform": {
+      "from": "./entries/text.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "TextWeight": {
+      "from": "./entries/text.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "TextWrap": {
+      "from": "./entries/text.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "Theme": {
+      "from": "@liquidify/glass",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "ThemeContextValue": {
+      "from": "@liquidify/glass",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "ThemeProps": {
+      "from": "@liquidify/glass",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "ThemeScheme": {
+      "from": "@liquidify/glass",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "TintableControlProps": {
+      "from": "./liquid-component-props-DtcyVzJk.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "Toggle": {
+      "from": "./entries/toggle.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "ToggleProps": {
+      "from": "./entries/toggle.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "ToggleSize": {
+      "from": "./entries/toggle.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "useThemeContext": {
+      "from": "@liquidify/glass",
+      "kind": "re-export",
+      "typeOnly": false
+    }
+  },
+  "./action-sheet": {
+    "ActionSheet": {
+      "kind": "value",
+      "signature": "declare const ActionSheet: ({ trigger, actions, title, message, titleVisibility, placement, open, defaultOpen, onOpenChange, labelProps, messageProps, material, perf, className, ref, }: ActionSheetProps) => ReactElement;",
+      "typeOnly": false
+    },
+    "ActionSheetAction": {
+      "kind": "interface",
+      "signature": "interface ActionSheetAction { /** * Stable identity supplied by the consumer \u2014 the key rows are rendered and * roving/active-item reconciled by (audit \u00a716.6 / \u00a76.5), never `role + label`. * A duplicate `id` is a dev-mode error (first occurrence wins in production). */ readonly id: string; /** The visible row label (also its accessible name). */ readonly label: string; /** Semantic role: `default` (plain), `cancel` (bold), `destructive` (red). */ readonly role?: ActionSheetActionRole; /** Run when the row is activated; the sheet then closes. */ readonly onPress?: () => void; /** Disable the row \u2014 dimmed, `aria-disabled`, skipped by roving focus, not activatable. */ readonly disabled?: boolean; }",
+      "typeOnly": true
+    },
+    "ActionSheetActionRole": {
+      "kind": "type",
+      "signature": "type ActionSheetActionRole = \"default\" | \"cancel\" | \"destructive\";",
+      "typeOnly": true
+    },
+    "ActionSheetPlacement": {
+      "kind": "type",
+      "signature": "type ActionSheetPlacement = PopupPlacement;",
+      "typeOnly": true
+    },
+    "ActionSheetProps": {
+      "kind": "interface",
+      "signature": "interface ActionSheetProps extends PresentationalProps<HTMLDivElement> { /** The element that opens the sheet \u2014 merged onto `Popup.Trigger` via `asChild`. */ readonly trigger: ReactNode; /** The action rows, each carrying a stable `id` (keying + reconciliation identity). */ readonly actions: readonly ActionSheetAction[]; /** Optional title \u2014 shown in the header only when `titleVisibility=\"visible\"`. */ readonly title?: string; /** Optional secondary message \u2014 shown beneath the title when the header is visible. */ readonly message?: string; /** Whether the title/message header shows. `visible` shows it; `automatic`/`hidden` omit it. */ readonly titleVisibility?: ActionSheetTitleVisibility; /** Which side of the trigger the panel sits on. Forwarded to Popup. Defaults to `\"bottom\"`. */ readonly placement?: ActionSheetPlacement; /** Controlled open state. Passing it switches ActionSheet to controlled mode. */ readonly open?: boolean; /** Uncontrolled seed for the open state (default `false`). */ readonly defaultOpen?: boolean; /** Fires with the next open state on every close path (action, Escape, outside tap, focus-loss). */ readonly onOpenChange?: (open: boolean) => void; /** Per-instance typography override spread last into the header `title` Text (ADR-0028). */ readonly labelProps?: LabelProps; /** Per-instance typography override spread last into the header `message` Text (ADR-0028). */ readonly messageProps?: LabelProps; }",
+      "typeOnly": true
+    },
+    "ActionSheetTitleVisibility": {
+      "kind": "type",
+      "signature": "type ActionSheetTitleVisibility = \"automatic\" | \"visible\" | \"hidden\";",
+      "typeOnly": true
+    },
+    "PresentationalProps": {
+      "kind": "unknown",
+      "typeOnly": false
+    }
+  },
+  "./alert": {
+    "Alert": {
+      "kind": "value",
+      "signature": "declare const Alert: ({ title, message, actions, children, labelProps, messageProps, open, defaultOpen, onOpenChange, dismissible, material, perf, className, ref, }: AlertProps) => ReactElement;",
+      "typeOnly": false
+    },
+    "AlertAction": {
+      "kind": "interface",
+      "signature": "interface AlertAction { /** * Stable, consumer-supplied identity (charter \u00a78, \u00a716.6). The React key and * collection identity \u2014 never derived from `role`/`label`, so two actions may * share a visible `label` without colliding. A duplicate `id` is a dev error. */ readonly id: string; /** The visible button label (also its accessible name). */ readonly label: string; /** Semantic role: `default` (plain), `cancel` (bold, the dismiss), `destructive` (red). */ readonly role?: AlertActionRole; /** Run when the action is activated; the alert then closes. */ readonly onPress?: () => void; /** Disable the action \u2014 dimmed, not focusable, not activatable (SwiftUI `.disabled`). */ readonly disabled?: boolean; }",
+      "typeOnly": true
+    },
+    "AlertActionRole": {
+      "kind": "type",
+      "signature": "type AlertActionRole = \"default\" | \"cancel\" | \"destructive\";",
+      "typeOnly": true
+    },
+    "AlertProps": {
+      "kind": "interface",
+      "signature": "interface AlertProps extends PresentationalProps<HTMLDivElement> { /** The dialog title \u2014 required, bold; Modal wires it as the `aria-labelledby` target. */ readonly title: string; /** Optional secondary message; Modal wires it as the `aria-describedby` target. */ readonly message?: string; /** The action buttons. Exactly two short actions lay out side by side; otherwise stacked. */ readonly actions: readonly AlertAction[]; /** Optional accessory content (e.g. a `<TextField>`) between the message and the actions. */ readonly children?: ReactNode; /** * Per-instance typography override for the title, forwarded to the internal * {@link Text} (ADR-0028). Spread **last** over the computed default * (`title3`/`bold`/`primary` with a message, else `body`/`secondary`), so an * explicit consumer value wins. */ readonly labelProps?: LabelProps; /** * Per-instance typography override for the message, forwarded to the internal * {@link Text} (ADR-0028). Spread **last** over the `body`/`secondary` default. */ readonly messageProps?: LabelProps; /** Controlled open state. Passing it switches Alert to controlled mode. */ readonly open?: boolean; /** Uncontrolled seed for the open state (default `false`). */ readonly defaultOpen?: boolean; /** Fires with the next open state on every close path (action, Escape, scrim). */ readonly onOpenChange?: (open: boolean) => void; /** Whether Escape / a scrim tap dismiss the alert (forwarded to Overlay). Defaults to `true`. */ readonly dismissible?: boolean; }",
+      "typeOnly": true
+    },
+    "PresentationalProps": {
+      "kind": "unknown",
+      "typeOnly": false
+    }
+  },
+  "./button": {
+    "Button": {
+      "kind": "value",
+      "signature": "declare const Button: ({ children, variant, role, size, tint, disabled, loading, onClick, onPress, className, asChild, ref: forwardedRef, leadingIcon, trailingIcon, \"aria-label\": ariaLabel, \"aria-labelledby\": ariaLabelledby, }: ButtonProps | ButtonAsChildProps) => ReactElement;",
+      "typeOnly": false
+    },
+    "ButtonAsChildProps": {
+      "kind": "interface",
+      "signature": "interface ButtonAsChildProps extends Omit<ButtonProps, \"asChild\" | \"ref\" | \"onClick\"> { /** Pinned `true` \u2014 see {@link ButtonProps.asChild} for the native arm. */ readonly asChild: true; /** * Forwarded ref to the merged child element (charter \u00a74 rule 3: ref types * follow the `asChild` discriminant, not a widened common ancestor). The * concrete element type is whatever the consumer's child renders (e.g. * `HTMLAnchorElement` for an `<a>`); `HTMLElement` is the common bound. */ readonly ref?: Ref<HTMLElement>; /** * Low-level native passthrough; prefer `onPress`. * * Fires FIRST, before `onPress`; if the handler calls * `event.preventDefault()`, `onPress` AND the child's own `onClick` are * both suppressed (Slot's `defaultPrevented` cancellation, P0.B4). Typed * `MouseEvent<HTMLElement>` \u2014 with `asChild` the rendered element can be * any host element (e.g. an `<a>`), so the owner event stays polymorphic. */ readonly onClick?: (event: MouseEvent<HTMLElement>) => void; }",
+      "typeOnly": true
+    },
+    "ButtonProps": {
+      "kind": "interface",
+      "signature": "interface ButtonProps extends SizedControlProps, TintableControlProps, SlottableProps { /** * The visible label and accessible name for the button. Optional. * Single line of text (or icon + text via `leadingIcon` / `trailingIcon` slots). * * children role: `label` (charter \u00a78) \u2014 token parity (see spec.md \u00a7 Tokens); * Button exposes no `labelProps` seam, unlike most `TextLabel`-backed * components (ADR-0028 rule 3). * * When {@link SlottableProps.asChild | asChild} is set, this must be the * single element to merge the glass surface onto (e.g. an `<a>`), not a text node. */ readonly children?: ReactNode; /** * Visual variant of the button surface \u2014 the SwiftUI `buttonStyle`, surfaced * as the `data-variant` attribute and resolved to chrome + label colour in CSS. * * - `automatic` \u2014 context default; text-only, system-blue label, no capsule. * - `plain` \u2014 text-only, no capsule; label is the **default label colour** * (black in light / white in dark). * - `bordered` \u2014 frosted Liquid-Glass capsule that refracts the backdrop; * system-blue label. * - `borderedProminent` \u2014 solid systemBlue fill, white label. * - `borderless` \u2014 text-only, no capsule; system-blue label. * - `glass` \u2014 live Liquid-Glass capsule refracting the backdrop; blue label. * - `glassProminent` \u2014 solid tint fill with a prominent Liquid-Glass specular edge. * - `translucent` \u2014 no SwiftUI `buttonStyle` analogue (see spec.md \u00a7 Variants); * a tint-accent capsule mixed toward transparent so the engine glass * refracts through it, with a matching accent label. * * @defaultValue `\"automatic\"` */ readonly variant?: ButtonVariant; /** * The button's {@link ButtonRole | role} \u2014 its purpose, **orthogonal** to * {@link ButtonProps.variant | variant} (SwiftUI `Button(role:)`). Surfaced as * `data-role` (a styling hook only \u2014 never the DOM `role` attribute, which would * clobber the implicit `button` role). Omit for a neutral button. * * - `destructive` \u2014 irreversible / data-loss action; red label (red fill on the * prominent variants). * - `cancel` \u2014 dismisses without committing; rendered like a neutral button. */ readonly role?: ButtonRole; /** * Size of the button \u2014 the `small \u00b7 regular \u00b7 large` subset of the canonical * {@link SizedControlProps.size | size scale}. Resolved to geometry via * `data-size` attribute selectors in `styles.css`, which compose min-height * and padding from the shared `--lq-space-*` scale and the label from * `--lq-font-size-*` (see `docs/components/button/token-vocabulary.md`). * * @defaultValue `\"regular\"` */ readonly size?: ButtonSize; /** * When `true`, sets the native `disabled` attribute on the `<button>` element. * The button is removed from the tab order and all interaction (`onClick` / * `onPress`) is suppressed. `aria-disabled` is NOT set \u2014 the native attribute * provides full-suppression semantics per the WAI-ARIA Button pattern (Shape * N, `docs/api-conventions.md` \u00a73; see spec.md \u00a7 Accessibility). * * With {@link SlottableProps.asChild | asChild} the native attribute is * unavailable on a non-form child (e.g. an `<a>`), so Button hard-suppresses * instead (Shape A, P0.B4): activation is cancelled (`preventDefault`, no * navigation, no `onClick` / `onPress` \u2014 the Slot's `defaultPrevented` * cancellation also silences the child's own handler) and the root carries * `aria-disabled=\"true\"`, STAYING focusable. In every mode the root is * stamped with `data-disabled` for the CSS fallback (`.lq-button[data-disabled]`). */ readonly disabled?: boolean; /** * When `true`, the button is in a loading state: `aria-busy=\"true\"` is set, * a spinner indicator is rendered, and `onClick` / `onPress` are suppressed. * The button remains focusable while loading (unlike `disabled`). */ readonly loading?: boolean; /** * Primary activation callback \u2014 SwiftUI `Button(action:)`. Payload-free and * semantic: fires at most once per interaction (`docs/api-conventions.md` * \u00a71 rule 1). Suppressed automatically when `disabled` or `loading` is * `true` \u2014 a suppressed interaction emits nothing. * * Fires AFTER {@link ButtonProps.onClick | onClick}; if `onClick` calls * `event.preventDefault()`, `onPress` is suppressed for that interaction \u2014 * and so is the internal glass `data-pop` stamp on the `glass` / * `glassProminent` variants (\u00a71 rule 3). */ readonly onPress?: () => void; /** * Low-level native passthrough; prefer `onPress`. * * Fires FIRST, before `onPress`. Suppressed automatically when `disabled` * or `loading` is `true`; consumers do not need to guard against those * states themselves. * * Typed against the native `<button>` element (`asChild` false/omitted \u2014 * see {@link ButtonAsChildProps.onClick} for the `asChild` arm, whose event * stays polymorphic). */ readonly onClick?: (event: MouseEvent<HTMLButtonElement>) => void; /** * Optional leading glyph rendered before the label (e.g. an `<Icon>`). * Pairs with `trailingIcon` to frame the label on left and right. * * When present alongside no visible text (icon-only mode), an accessible name * **must** be supplied via {@link ButtonProps.\"aria-label\" | aria-label} or * {@link ButtonProps.\"aria-labelledby\" | aria-labelledby} (or an associated * `<label>`). An icon-only button with no accessible name is not perceivable * to screen-reader users and violates WCAG 2.1 SC 1.1.1 (ADR-0019). */ readonly leadingIcon?: ReactNode; /** * Optional trailing glyph rendered after the label. * Pairs with `leadingIcon` to frame the label on left and right. * * When present alongside no visible text (icon-only mode), an accessible name * **must** be supplied via {@link ButtonProps.\"aria-label\" | aria-label} or * {@link ButtonProps.\"aria-labelledby\" | aria-labelledby} (or an associated * `<label>`). An icon-only button with no accessible name is not perceivable * to screen-reader users and violates WCAG 2.1 SC 1.1.1 (ADR-0019). */ readonly trailingIcon?: ReactNode; /** * Accessible name \u2014 **REQUIRED** for an icon-only button (no visible text). * Sets the native `aria-label` attribute on the rendered element. * Alternative to `aria-labelledby` for labelling buttons that have no visible text. */ readonly \"aria-label\"?: string; /** * Accessible name by reference \u2014 alternative to `aria-label`. * Sets the native `aria-labelledby` attribute on the rendered element. * Points to the `id` of another element that describes the button. * Useful when the label is already in the DOM and should be reused. */ readonly \"aria-labelledby\"?: string; /** * Discriminant (charter \u00a74 rule 3): `false` or omitted renders the native * `<button>` arm ({@link ButtonProps}). Set `true` to switch to the * {@link ButtonAsChildProps} arm instead \u2014 merges the glass surface onto * the single element child (D4 / Slot composition) rather than rendering * its own root, so a Button can become a link or wrap another library's * element while keeping the glass look. * * @defaultValue `false` */ readonly asChild?: false; /** * Forwarded ref to the native `<button>` \u2014 the charter-documented ref * target for Button's native arm (`docs/api-conventions.md` \u00a74). */ readonly ref?: Ref<HTMLButtonElement>; }",
+      "typeOnly": true
+    },
+    "ButtonRole": {
+      "kind": "type",
+      "signature": "type ButtonRole = \"destructive\" | \"cancel\";",
+      "typeOnly": true
+    },
+    "ButtonSize": {
+      "kind": "type",
+      "signature": "type ButtonSize = Extract<Size, \"small\" | \"regular\" | \"large\">;",
+      "typeOnly": true
+    },
+    "ButtonVariant": {
+      "kind": "type",
+      "signature": "type ButtonVariant = \"automatic\" | \"plain\" | \"bordered\" | \"borderedProminent\" | \"borderless\" | \"glass\" | \"glassProminent\" | \"translucent\";",
+      "typeOnly": true
+    },
+    "LiquidColor": {
+      "from": "../liquid-component-props-DtcyVzJk.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "SizedControlProps": {
+      "kind": "unknown",
+      "typeOnly": false
+    },
+    "TintableControlProps": {
+      "kind": "unknown",
+      "typeOnly": false
+    }
+  },
+  "./context-menu": {
+    "ContextMenu": {
+      "kind": "value",
+      "signature": "declare const ContextMenu: ({ children, items, preview, placement, open, defaultOpen, onOpenChange, material, perf, className, labelProps, \"aria-label\": ariaLabel, ref, }: ContextMenuProps) => ReactElement;",
+      "typeOnly": false
+    },
+    "ContextMenuItem": {
+      "kind": "interface",
+      "signature": "interface ContextMenuItem { /** * Stable, consumer-supplied identity (never an array index): rows key on it, * so duplicate labels are permitted and the roving cursor reconciles by `id` * on removal / disable / reorder. A duplicate `id` is a dev-mode error * (\u00a716.6, the shared collection contract). */ readonly id: string; /** The visible row label (also its accessible name). */ readonly label: string; /** Optional leading icon slot. */ readonly icon?: ReactNode; /** Semantic role: `default` (plain) or `destructive` (red). Defaults to `default`. */ readonly role?: ContextMenuItemRole; /** Run when the row is activated; the menu then closes. */ readonly onPress?: () => void; /** Disable the row \u2014 dimmed, `aria-disabled`, skipped by roving focus, not activatable. */ readonly disabled?: boolean; }",
+      "typeOnly": true
+    },
+    "ContextMenuItemRole": {
+      "kind": "type",
+      "signature": "type ContextMenuItemRole = \"default\" | \"destructive\";",
+      "typeOnly": true
+    },
+    "ContextMenuPlacement": {
+      "kind": "type",
+      "signature": "type ContextMenuPlacement = PopupPlacement;",
+      "typeOnly": true
+    },
+    "ContextMenuProps": {
+      "kind": "interface",
+      "signature": "interface ContextMenuProps extends PresentationalProps<HTMLDivElement> { /** The source (`children` role: `trigger`) \u2014 wrapped invisibly, wired with the three `useLongPress` open gestures. */ readonly children: ReactNode; /** The menu's action rows; each carries a stable `id` (\u00a716.6). */ readonly items: readonly ContextMenuItem[]; /** Render-prop; when supplied, replaces the lifted source while the menu is open. */ readonly preview?: () => ReactNode; /** Which side of the source the panel sits on. Forwarded to Popup. Defaults to `\"bottom\"`. */ readonly placement?: ContextMenuPlacement; /** Controlled open state. Passing it switches ContextMenu to controlled mode. */ readonly open?: boolean; /** Uncontrolled seed for the open state (default `false`). */ readonly defaultOpen?: boolean; /** Fires with the next open state on every open/close path. */ readonly onOpenChange?: (open: boolean) => void; /** Accessible name of the panel (`role=\"menu\"`). Defaults to `\"Context menu\"`. */ readonly \"aria-label\"?: string; /** Per-instance typography override spread last into every item's label (ADR-0028), applied uniformly over all rows. */ readonly labelProps?: LabelProps; }",
+      "typeOnly": true
+    },
+    "PresentationalProps": {
+      "kind": "unknown",
+      "typeOnly": false
+    }
+  },
+  "./date-picker": {
+    "ControlProps": {
+      "from": "../liquid-component-props-DtcyVzJk.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "DatePicker": {
+      "from": "../date-picker-C8uPYl2_.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "DatePickerProps": {
+      "from": "../date-picker-C8uPYl2_.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "addDays": {
+      "kind": "function",
+      "signature": "declare function addDays(date: Date, n: number): Date;",
+      "typeOnly": false
+    },
+    "addMonths": {
+      "kind": "function",
+      "signature": "declare function addMonths(date: Date, n: number): Date;",
+      "typeOnly": false
+    },
+    "buildMonthMatrix": {
+      "kind": "function",
+      "signature": "declare function buildMonthMatrix(year: number, month: number, firstDayOfWeek?: number): (Date | null)[][];",
+      "typeOnly": false
+    },
+    "daysInMonth": {
+      "kind": "function",
+      "signature": "declare function daysInMonth(year: number, month: number): number;",
+      "typeOnly": false
+    },
+    "firstWeekday": {
+      "kind": "function",
+      "signature": "declare function firstWeekday(year: number, month: number): number;",
+      "typeOnly": false
+    },
+    "isSameDay": {
+      "kind": "function",
+      "signature": "declare function isSameDay(a: Date, b: Date): boolean;",
+      "typeOnly": false
+    },
+    "startOfMonth": {
+      "kind": "function",
+      "signature": "declare function startOfMonth(year: number, month: number): Date;",
+      "typeOnly": false
+    }
+  },
+  "./disclosure-group": {
+    "ControlProps": {
+      "kind": "unknown",
+      "typeOnly": false
+    },
+    "DisclosureGroup": {
+      "kind": "value",
+      "signature": "declare const DisclosureGroup: { ({ label, labelProps, icon, children, expanded, defaultExpanded, onExpandedChange, disabled, variant, animated, className, ref: forwardedRef, }: DisclosureGroupProps): ReactElement; displayName: string; };",
+      "typeOnly": false
+    },
+    "DisclosureGroupProps": {
+      "kind": "interface",
+      "signature": "interface DisclosureGroupProps extends ControlProps<HTMLDivElement> { /** * The header's label (SwiftUI `titleKey:` / custom label view). A * `string | number` routes through the shared `TextLabel` guard into an * internal `Text` styled `variant=\"headline\"`, `weight=\"bold\"`, * `color=\"primary\"` \u2014 the fixed header typography (ADR-0028). To style it * differently, pass your OWN `<Text>` (any `ReactNode`), which passes * through unwrapped and owns its typography, OR use * {@link DisclosureGroupProps.labelProps} to override individual axes while * keeping the fixed structure. This is the button's accessible name. */ readonly label: ReactNode; /** * Per-instance typography override for a `string | number` {@link * DisclosureGroupProps.label} (ADR-0028 rule 2, charter \u00a72) \u2014 spread last * into the header's primary `TextLabel`, so an explicit value here wins * over the fixed `variant=\"headline\"`/`weight=\"bold\"`/`color=\"primary\"` * defaults. Ignored when `label` is already a `ReactNode` element (e.g. a * caller-supplied `<Text>`), which passes through unwrapped and owns its * own axes. */ readonly labelProps?: LabelProps; /** * The header's trailing glyph (SwiftUI disclosure indicator). Defaults to a * right-pointing chevron `<Icon name=\"chevron-right\" tint=\"accent\" />` that * rotates 90\u00b0 on expand. To use a different glyph or colour, pass your OWN * `<Icon>` (any `ReactNode`); it renders inside the rotating * `.lq-disclosure-group-chevron` wrapper, so it still animates on toggle. * * @defaultValue `<Icon name=\"chevron-right\" tint=\"accent\" />` */ readonly icon?: ReactNode; /** * The revealed content (SwiftUI `\\@ViewBuilder content:`). Mounted in the * DOM only while expanded (unmounted, not merely `hidden`, while * collapsed) \u2014 supports a nested `<DisclosureGroup>`, which renders its own * independent root with no auto-indent. Optional: a childless * DisclosureGroup is a pure header toggle whose only effect is its event * callbacks (e.g. lazy-loading content in {@link DisclosureGroupProps.onExpandedChange}). */ readonly children?: ReactNode; /** * Controlled expanded state (SwiftUI `isExpanded: Binding<Bool>`). Passing * this switches DisclosureGroup to controlled mode: the rendered state * always reflects this value and the consumer owns it via * {@link DisclosureGroupProps.onExpandedChange}. */ readonly expanded?: boolean; /** * Uncontrolled seed for the internal expanded state (ignored once * {@link DisclosureGroupProps.expanded} is supplied). SwiftUI's own * default is collapsed. * * @defaultValue `false` */ readonly defaultExpanded?: boolean; /** * Fires with the next boolean on every toggle path \u2014 pointer click * anywhere in the header row, or `Space` / `Enter` on the focused header * button. Always called, in both controlled and uncontrolled modes. The * sole semantic callback (charter \u00a71 rule 5) \u2014 there is no public * click-level prop. */ readonly onExpandedChange?: (expanded: boolean) => void; /** * When `true`, sets the native `disabled` attribute on the header * `<button>`: removed from the tab order, not activatable via pointer or * keyboard, dimmed via `--lq-opacity-muted`. The group's current * collapsed/expanded content freezes at whatever it was. */ readonly disabled?: boolean; /** * Material posture of the root. * * @defaultValue `\"plain\"` */ readonly variant?: DisclosureGroupVariant; /** * When `false`, the expand/collapse roll (and its deferred unmount via * {@link Presence}) is suppressed: toggling shows/hides `children` * instantly, exactly as under `prefers-reduced-motion`. The chevron still * rotates via CSS; kill that per-instance if an instant swap is wanted * there too. Used by DatePicker, whose month/year wheel disclosure must not * animate. * * @defaultValue `true` */ readonly animated?: boolean; }",
+      "typeOnly": true
+    },
+    "DisclosureGroupVariant": {
+      "kind": "type",
+      "signature": "type DisclosureGroupVariant = \"plain\" | \"translucent\";",
+      "typeOnly": true
+    }
+  },
+  "./divider": {
+    "ControlProps": {
+      "kind": "unknown",
+      "typeOnly": false
+    },
+    "Divider": {
+      "kind": "value",
+      "signature": "declare const Divider: { ({ orientation, className, ref: forwardedRef }: DividerProps): ReactElement; displayName: string; };",
+      "typeOnly": false
+    },
+    "DividerProps": {
+      "kind": "interface",
+      "signature": "interface DividerProps extends ControlProps<HTMLDivElement> { /** * The rule's axis \u2014 the web analogue of SwiftUI inferring orientation from * the enclosing stack (`VStack` \u21d2 horizontal, `HStack` \u21d2 vertical). Drives * both the visual geometry and `aria-orientation` in one. * * @defaultValue `\"horizontal\"` */ readonly orientation?: \"horizontal\" | \"vertical\"; }",
+      "typeOnly": true
+    }
+  },
+  "./empty-state": {
+    "EmptyState": {
+      "kind": "value",
+      "signature": "declare const EmptyState: { ({ className, title, description, icon, children, ref: forwardedRef, }: EmptyStateProps): ReactElement; displayName: string; };",
+      "typeOnly": false
+    },
+    "EmptyStateProps": {
+      "kind": "interface",
+      "signature": "interface EmptyStateProps extends ControlProps { /** The accessible name \u2014 required; rendered as the heading-level title. */ readonly title: string; /** * Secondary explanatory copy (SwiftUI `description: () -> Text?`). A * string/number renders through the component's own token-styled text * element; a `ReactNode` passes through unwrapped. */ readonly description?: ReactNode; /** * Decorative glyph, e.g. `<Icon name=\"bookmark\" />` (SwiftUI * `systemImage:` / `image:`). Always `aria-hidden` regardless of what the * supplied node itself sets. */ readonly icon?: ReactNode; /** * Freeform slot the caller composes their own content into (SwiftUI * `actions: () -> Actions`) \u2014 typically `<Button>`s, e.g. * `variant=\"borderedProminent\"` for the primary action. Rendered as a direct * flex child so it respects the root's column alignment; EmptyState enforces * no structure on it. */ readonly children?: ReactNode; }",
+      "typeOnly": true
+    }
+  },
+  "./form": {
+    "ControlProps": {
+      "kind": "unknown",
+      "typeOnly": false
+    },
+    "Form": {
+      "kind": "value",
+      "signature": "declare const Form: { ({ children, pageBackground, className, ref: forwardedRef }: FormProps): ReactElement; displayName: string; } & { Section: { ({ title, header, footer, labelProps, children, className, ref: forwardedRef, }: SectionProps): ReactElement; displayName: string; }; Body: { ({ children, className, ref: forwardedRef, \"aria-labelledby\": labelledBy, \"aria-describedby\": describedBy, }: FormBodyProps): ReactElement; displayName: string; }; Header: { ({ children, labelProps, className, id, ref: forwardedRef }: FormHeaderProps): ReactElement; displayName: string; }; Footer: { ({ children, labelProps, className, id, ref: forwardedRef }: FormHeaderProps): ReactElement; displayName: string; }; };",
+      "typeOnly": false
+    },
+    "FormBodyProps": {
+      "kind": "interface",
+      "signature": "interface FormBodyProps extends ControlProps<HTMLDivElement> { /** * The row content. `Body` accepts arbitrary children and auto-inserts a * hairline separator between every direct child but the first \u2014 the same * rule as {@link Section}. Rows are typically {@link LabeledContent}s but any * node is accepted. * * children role: `content` (charter \u00a78) \u2014 free-form row content, rendered * as-is. */ readonly children: ReactNode; /** * Accessible-name wiring. A caller-supplied value is preserved verbatim; if * a {@link Form.Header} also sits immediately before this `Body` as a * sibling `Form` child, `Form` MERGES its injected header id into this * value (caller's IDREFs first, the header id space-appended and deduped) * rather than overwriting it (spec ## Accessibility, audit \u00a77 A High). A * standalone `Body` with neither a caller value nor an adjacent `Header` is * an intentionally unnamed group. */ readonly \"aria-labelledby\"?: string; /** * Accessible-description wiring \u2014 same caller-preserved, `Form`-merged * posture as `aria-labelledby` above, but for an adjacent {@link Form.Footer}. */ readonly \"aria-describedby\"?: string; }",
+      "typeOnly": true
+    },
+    "FormHeaderProps": {
+      "kind": "interface",
+      "signature": "interface FormHeaderProps extends ControlProps<HTMLDivElement> { /** * The header/footer content. A bare `string` routes through the shared * `TextLabel` guard (ADR-0028) into the region's internal `Text` \u2014 `Header` * as `variant=\"headline\"` `color=\"secondary\"`, `Footer` as `variant=\"caption\"` * `color=\"secondary\"`, mirroring {@link Section}. Any other `ReactNode` passes * through unwrapped so the caller keeps ownership of its own typography. * * children role: `label` (charter \u00a78) \u2014 routed through `TextLabel`. */ readonly children: ReactNode; /** * Per-instance typography override for a `string` child, forwarded to the * region's internal `Text` (ADR-0028). Token-backed axes only; ignored when * the child is a `ReactNode` \u2014 the caller already owns that typography. */ readonly labelProps?: LabelProps; /** * The region's DOM `id`. When omitted, {@link Form} generates one and wires * the adjacent {@link Form.Body}'s `aria-labelledby`/`aria-describedby` to * it (spec ## Accessibility). A caller-supplied `id` is preserved verbatim \u2014 * never overwritten \u2014 and becomes the wiring target instead (audit \u00a77 A). */ readonly id?: string; }",
+      "typeOnly": true
+    },
+    "FormPageBackground": {
+      "kind": "type",
+      "signature": "type FormPageBackground = \"grouped\" | \"hidden\";",
+      "typeOnly": true
+    },
+    "FormProps": {
+      "kind": "interface",
+      "signature": "interface FormProps extends ControlProps<HTMLDivElement> { /** * The page-level fill of the `Form` root (SwiftUI * `.scrollContentBackground(.hidden)`, inverted to a positive default). * `\"grouped\"` paints the opaque page fill (`--lq-color-bg-primary`), Apple's * own default; `\"hidden\"` leaves the root transparent so a host backdrop * shows straight through the inter-section gaps. Resolves to the * `data-page-background` DOM attribute \u2014 the name equals this prop's name * (charter \u00a79). * * @defaultValue `\"grouped\"` */ readonly pageBackground?: FormPageBackground; /** * The Section stack (SwiftUI `Form(content:)` `{ \u2026 }` content closure). * * children role: `items` (charter \u00a78) \u2014 {@link Section} / {@link Form.Body} / * {@link Form.Header} / {@link Form.Footer} are the only documented direct * slots. Strict, but non-destructive: any other direct child \u2014 including a * `Fragment` wrapping otherwise-valid slots, which `Children.toArray` does * NOT unwrap, mirroring `SegmentedControl`'s identical Fragment posture \u2014 is * a dev-mode `console.error` and still renders verbatim (pass-through \u2014 * `Form` never filters, unlike `SegmentedControl`'s `.Item`-only filtering) * so a production build never throws or drops content. Spread `Section`/ * `Form.Body`/`Form.Header`/`Form.Footer` as direct top-level children * rather than wrapping them in a `Fragment`. */ readonly children: ReactNode; }",
+      "typeOnly": true
+    },
+    "LabelProps": {
+      "kind": "unknown",
+      "typeOnly": false
+    },
+    "Section": {
+      "kind": "value",
+      "signature": "declare const Section: { ({ title, header, footer, labelProps, children, className, ref: forwardedRef, }: SectionProps): ReactElement; displayName: string; };",
+      "typeOnly": false
+    },
+    "SectionProps": {
+      "kind": "interface",
+      "signature": "interface SectionProps extends ControlProps<HTMLDivElement> { /** * The card's title, as a plain string (SwiftUI `Section(_ titleKey:, content:)` * \u2014 `Section(\"Profile\") { \u2026 }`). Routes through the `TextLabel` guard into * the header `Text` (`variant=\"headline\"`, `color=\"secondary\"`). Mutually * exclusive convenience for {@link SectionProps.header} \u2014 `header` * supersedes `title` when both are supplied. */ readonly title?: string; /** * The card's header, as arbitrary content (SwiftUI * `Section(content:header:footer:)`). A bare `string` routes through * `TextLabel` (same typography as {@link SectionProps.title}); any other * `ReactNode` passes through unwrapped so the caller keeps ownership of its * own typography. Supersedes `title` when both are supplied. Omitted * entirely renders no header region and no `aria-labelledby` \u2014 an * intentionally unnamed group. */ readonly header?: ReactNode; /** * The card's footer, as arbitrary content (SwiftUI * `Section(content:header:footer:)`). A bare `string` routes through * `TextLabel` into the footer `Text` (`variant=\"caption\"`, * `color=\"secondary\"`); any other `ReactNode` passes through unwrapped. * Omitted entirely renders no footer region and no `aria-describedby`. */ readonly footer?: ReactNode; /** * Per-instance typography override for a `string` {@link SectionProps.title} * or {@link SectionProps.header}, forwarded to the header's internal `Text` * (ADR-0028). Token-backed axes only; ignored when the header resolves to a * `ReactNode` \u2014 the caller already owns that typography. Does not affect * the footer's typography. */ readonly labelProps?: LabelProps; /** * The row controls (SwiftUI `{ \u2026 }` content closure). `Section` * auto-inserts a hairline separator between every direct child but the * first \u2014 none above the first row, none below the last. * * children role: `content` (charter \u00a78) \u2014 free-form row content, rendered * as-is. */ readonly children: ReactNode; }",
+      "typeOnly": true
+    }
+  },
+  "./gauge": {
+    "Gauge": {
+      "kind": "value",
+      "signature": "declare const Gauge: ({ value, min, max, label, labelProps, currentValueLabel, valueProps, minimumValueLabel, maximumValueLabel, variant, tint, className, ref: forwardedRef, \"aria-label\": ariaLabel, }: GaugeProps) => ReactElement;",
+      "typeOnly": false
+    },
+    "GaugeProps": {
+      "kind": "interface",
+      "signature": "interface GaugeProps extends TintableControlProps<HTMLDivElement>, Pick<AriaAttributes, \"aria-label\"> { /** * The current value, positioned within `[min, max]`. Out-of-range values * are clamped (never extrapolated past the track/arc ends) and the clamped * bound \u2014 not the raw prop \u2014 is what `aria-valuenow` reports. */ readonly value: number; /** * Lower bound of the range (SwiftUI `in: lower...upper`). * * @defaultValue `0` */ readonly min?: number; /** * Upper bound of the range (SwiftUI `in: lower...upper`). * * @defaultValue `1` */ readonly max?: number; /** * The primary descriptor (SwiftUI `label: () -> Label`, required) \u2014 the * accessible name source. Rendered visibly on the two **capacity** styles * (above the bar / centred in the ring); folded into the accessible name * only (via a visually-hidden node) on the two **marker/accessory** styles, * where the reference shows no visible `label` glyph. A string/number * renders through the `Text` primitive; a `ReactNode` passes through the * `TextLabel` guard unwrapped (ADR-0028). * * A caller supplying a visually-empty `label` (e.g. a bare tint swatch) * **must** also supply an explicit `aria-label` \u2014 Gauge does not * synthesize a name from `tint` / `variant`. */ readonly label: ReactNode; /** * Per-instance typography override for the primary {@link GaugeProps.label} * (ADR-0028, charter \u00a72). Token-backed axes only; spread **last** onto the * internal `Text` so an explicit value wins over the component's computed * default. Applies to the visible label on `linearCapacity` * (`.lq-gauge-label`) and `accessoryCircularCapacity` * (`.lq-gauge-ring-label`). Has no effect on the two marker/accessory * styles, where `label` renders visually-hidden. */ readonly labelProps?: LabelProps; /** * Formatted current value (SwiftUI `currentValueLabel: () -> View`). * Rendered visibly on the two marker/accessory styles (leading the line on * `accessoryLinear`, large and centred on `accessoryCircular`); not * rendered on the two capacity styles (unexercised by the reference). When * its content is a plain `string`/`number`, it also drives * `aria-valuetext` so assistive tech announces the formatted value (e.g. * `\"68%\"`) rather than a bare number. */ readonly currentValueLabel?: ReactNode; /** * Per-instance typography override for {@link GaugeProps.currentValueLabel} * (charter \u00a72 rule 3). Token-backed axes only; spread **last** onto the * internal `Text` so an explicit value wins over the component's computed * default. Applies to `accessoryLinear` (`.lq-gauge-current`) and * `accessoryCircular` (`.lq-gauge-arc-current`). {@link GaugeProps.minimumValueLabel} * / {@link GaugeProps.maximumValueLabel} carry no override seam. */ readonly valueProps?: LabelProps; /** * Lower-bound caption (SwiftUI `minimumValueLabel: () -> View`). Rendered * only by `accessoryCircular` in the reference, flanking below * {@link GaugeProps.currentValueLabel}. */ readonly minimumValueLabel?: ReactNode; /** * Upper-bound caption (SwiftUI `maximumValueLabel: () -> View`). Same * placement rule as {@link GaugeProps.minimumValueLabel}. */ readonly maximumValueLabel?: ReactNode; /** * Visual style \u2014 verbatim SwiftUI `.gaugeStyle(_:)` member spelling. * * @defaultValue `\"linearCapacity\"` */ readonly variant?: GaugeStyle; /** * System-accent of the capacity fill (SwiftUI `.tint(_:)`), drawn from the * restricted {@link LIQUID_COLORS} palette. Meaningful **only** on the two * capacity styles (`linearCapacity`, `accessoryCircularCapacity`); the two * marker/accessory styles always render monochrome primary and ignore this * prop. When omitted on a capacity style, the fill resolves to * `--lq-color-accent` (SwiftUI's default, system blue). */ readonly tint?: LiquidTintValue; }",
+      "typeOnly": true
+    },
+    "GaugeStyle": {
+      "kind": "type",
+      "signature": "type GaugeStyle = \"linearCapacity\" | \"accessoryCircularCapacity\" | \"accessoryLinear\" | \"accessoryCircular\";",
+      "typeOnly": true
+    },
+    "LiquidColor": {
+      "from": "../liquid-component-props-DtcyVzJk.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "LiquidTintValue": {
+      "kind": "unknown",
+      "typeOnly": false
+    },
+    "TintableControlProps": {
+      "kind": "unknown",
+      "typeOnly": false
+    }
+  },
+  "./group-box": {
+    "ControlProps": {
+      "kind": "unknown",
+      "typeOnly": false
+    },
+    "GroupBox": {
+      "kind": "value",
+      "signature": "declare const GroupBox: { ({ label, labelProps, children, className, ref: forwardedRef, }: GroupBoxProps): ReactElement; displayName: string; };",
+      "typeOnly": false
+    },
+    "GroupBoxProps": {
+      "kind": "interface",
+      "signature": "interface GroupBoxProps extends ControlProps<HTMLDivElement> { /** * The card's title (SwiftUI `GroupBox(_:content:)` / `GroupBox(content:label:)`). * A `string` routes through the `TextLabel` guard into an internal `Text` * (`variant=\"headline\"`, `weight=\"semibold\"`, `color=\"secondary\"` by * default, overridable per-instance via `labelProps`) carrying the id the * root's `aria-labelledby` targets. A `ReactNode` (e.g. an icon+text * composite) passes through unwrapped so the caller keeps ownership of its * own typography and icon (`labelProps` has no effect on this shape). * Omitted, or supplied as a non-renderable value (`false` / `null` / * `true` / `\"\"`), renders no label region and no `aria-labelledby` \u2014 an * intentionally unnamed group. */ readonly label?: ReactNode; /** * Per-instance typography override for a `string` `label` (ADR-0028, * charter \u00a72) \u2014 spread last onto the internal `Text` so an explicit value * wins over the `headline`/`semibold`/`secondary` default. No effect when * `label` is a `ReactNode` (passes through `TextLabel` unwrapped) or * omitted/non-renderable. */ readonly labelProps?: LabelProps; /** * The grouped content (SwiftUI `{ \u2026 }` content closure, children role: * `content`) \u2014 content-agnostic: hosts `LabeledContent` rows, a `Toggle`, * a `ProgressIndicator`, or a nested `GroupBox`. */ readonly children: ReactNode; }",
+      "typeOnly": true
+    }
+  },
+  "./icon": {
+    "ICON_NAMES": {
+      "kind": "value",
+      "signature": "declare const ICON_NAMES: IconName[];",
+      "typeOnly": false
+    },
+    "Icon": {
+      "kind": "value",
+      "signature": "declare const Icon: <N extends string | undefined = undefined>(props: IconPropsFor<N>) => ReactElement;",
+      "typeOnly": false
+    },
+    "IconName": {
+      "kind": "type",
+      "signature": "type IconName = keyof typeof ICON_GLYPHS;",
+      "typeOnly": true
+    },
+    "IconProps": {
+      "kind": "type",
+      "signature": "type IconProps = (IconBaseProps & { /** A registered {@link IconName} \u2014 draws that glyph from the registry. */ readonly name: IconName; readonly glyph?: never; }) | (IconBaseProps & { /** Optional label; only feeds `data-icon` on the custom-glyph arm. */ readonly name?: string; /** Custom/fallback glyph content \u2014 the `<svg>`'s inner content. */ readonly glyph: ReactNode; });",
+      "typeOnly": true
+    }
+  },
+  "./label": {
+    "ControlProps": {
+      "kind": "unknown",
+      "typeOnly": false
+    },
+    "Label": {
+      "kind": "value",
+      "signature": "declare const Label: { ({ title, icon, variant, as, labelProps, className, ref: forwardedRef, }: LabelProps): ReactElement; displayName: string; };",
+      "typeOnly": false
+    },
+    "LabelProps": {
+      "kind": "interface",
+      "signature": "interface LabelProps extends ControlProps<HTMLSpanElement> { /** * The title (SwiftUI `_:` / `title:`) \u2014 the accessible name, always present. * A `string | number` renders through the `TextLabel` guard into an internal * `Text`; any other `ReactNode` passes through unwrapped so the caller keeps * ownership of its typography. */ readonly title: ReactNode; /** * The leading icon (SwiftUI `systemImage:` / `icon:`). Decorative * (`aria-hidden`) \u2014 the title carries the accessible name. Omit for a * title-only label; ignored when {@link LabelProps.variant} is `\"titleOnly\"`. */ readonly icon?: ReactNode; /** * Which of the pairing to render (SwiftUI `.labelStyle(_:)`). `\"iconOnly\"` * keeps the title in the DOM (visually hidden) so the accessible name * survives. * * @defaultValue `\"titleAndIcon\"` */ readonly variant?: LabelVariant; /** * The HTML element the title's {@link Text} renders as, so the type carries * the right semantics (SwiftUI has no analogue \u2014 a web affordance). Only * applies when the title is wrapped (a `string | number`). * * @defaultValue `\"span\"` */ readonly as?: TextElement; /** * Per-instance typography override for the title `Text` (ADR-0028, charter * \u00a72 \u2014 the catalog-wide typography seam name), spread last so an explicit * consumer value wins over the component default. * * @defaultValue `undefined` */ readonly labelProps?: LabelProps$1; }",
+      "typeOnly": true
+    },
+    "LabelVariant": {
+      "kind": "type",
+      "signature": "type LabelVariant = \"titleAndIcon\" | \"iconOnly\" | \"titleOnly\";",
+      "typeOnly": true
+    }
+  },
+  "./labeled-content": {
+    "ControlProps": {
+      "kind": "unknown",
+      "typeOnly": false
+    },
+    "LabeledContent": {
+      "kind": "value",
+      "signature": "declare const LabeledContent: { ({ label, value, children, align, className, labelProps, valueProps, ref: forwardedRef, }: LabeledContentProps): ReactElement; displayName: string; };",
+      "typeOnly": false
+    },
+    "LabeledContentAlign": {
+      "kind": "type",
+      "signature": "type LabeledContentAlign = \"baseline\" | \"center\";",
+      "typeOnly": true
+    },
+    "LabeledContentProps": {
+      "kind": "interface",
+      "signature": "interface LabeledContentProps extends ControlProps<HTMLDivElement> { /** * The leading descriptor (SwiftUI `titleKey:` / `label:`) \u2014 the accessible * name source. A `string | number` renders through the `TextLabel` guard * into an internal `Text` (default `color=\"primary\"`, overridable via * {@link LabeledContentProps.labelProps}); any other `ReactNode` (e.g. an * icon+text composite) passes through unwrapped \u2014 `labelProps` is * ignored \u2014 so the caller keeps ownership of its own typography and icon. */ readonly label: ReactNode; /** * The trailing value, as a plain string (SwiftUI `init(_:value:)`). * Routed through `TextLabel` (default `color=\"secondary\"`, overridable via * {@link LabeledContentProps.valueProps}). Mutually exclusive with * {@link LabeledContentProps.children} \u2014 supply exactly one per instance; * when both are supplied, `value` wins (the `value !== undefined` gate is * retained, so a legitimate empty-string `value` still wins), and a dev * build additionally fires a `console.error` (charter \u00a78; audit \u00a77 P2). */ readonly value?: string; /** * The trailing value, as rich/formatted content (SwiftUI * `@ViewBuilder content:`) \u2014 a styled `Text`, a formatted date, or any * other node. A bare `string | number` child is wrapped `color=\"secondary\"` * (overridable via {@link LabeledContentProps.valueProps}) via `TextLabel`, * same as {@link LabeledContentProps.value}; any other `ReactNode` passes * through unchanged and ignores `valueProps`. Mutually exclusive with * `value` (see `value` for the both-supplied dev-warning contract). * * children role: `content` (charter \u00a78) \u2014 the free-form value slot. */ readonly children?: ReactNode; /** * Cross-axis alignment of the label against the trailing slot. Leave * `\"baseline\"` (the default) for a text \"key: value\" row; pass `\"center\"` * to seat a control (Toggle/Slider/Picker) \u2014 taller than one text line \u2014 * against its label, the settings-row posture absorbed from the removed * `Form.Body.Row`. * * @defaultValue `\"baseline\"` */ readonly align?: LabeledContentAlign; /** * Per-instance typography override for the leading label \u2014 the web-only * seam for SwiftUI's `.font(_:)` / `.foregroundStyle(_:)` on the label * (ADR-0028). Spread **last** into the label `TextLabel`, so an explicit * value here wins over the component's `color=\"primary\"` default. Applies * only when {@link LabeledContentProps.label} is a `string | number`; a * composite `ReactNode` label ignores this prop entirely. */ readonly labelProps?: LabelProps; /** * Per-instance typography override for the trailing value \u2014 the web-only * seam for SwiftUI's `.font(_:)` / `.foregroundStyle(_:)` on the value * content (ADR-0028). Spread **last** into the value `TextLabel`, so an * explicit value here wins over the component's `color=\"secondary\"` * default. Applies only to a `string | number` {@link LabeledContentProps.value} * or a bare `string | number` {@link LabeledContentProps.children}; a * `ReactNode` child ignores this prop entirely. */ readonly valueProps?: LabelProps; }",
+      "typeOnly": true
+    }
+  },
+  "./link": {
+    "ButtonSize": {
+      "kind": "unknown",
+      "typeOnly": false
+    },
+    "ButtonVariant": {
+      "kind": "unknown",
+      "typeOnly": false
+    },
+    "Link": {
+      "kind": "value",
+      "signature": "declare const Link: ({ children, variant, size, tint, disabled, leadingIcon, trailingIcon, onPress, className, ref: forwardedRef, \"aria-label\": ariaLabel, href, target, onClick, }: LinkProps) => ReactElement;",
+      "typeOnly": false
+    },
+    "LinkActionProps": {
+      "kind": "interface",
+      "signature": "interface LinkActionProps extends SizedControlProps<HTMLButtonElement>, TintableControlProps<HTMLButtonElement>, LinkCommonProps { /** Absent in action mode \u2014 an action has no destination. */ readonly href?: undefined; /** * Control size \u2014 the `small \u00b7 regular \u00b7 large` subset, forwarded to * {@link Button}. Narrows the inherited {@link SizedControlProps} `size` axis * to the three sizes the glass surface ships \u2014 the truthful `ButtonSize` * re-export (charter \u00a77 rule 4). * * @defaultValue Button's own default (`\"regular\"`). */ readonly size?: ButtonSize; /** Absent in action mode \u2014 `target` is an anchor-only axis. */ readonly target?: undefined; /** * Low-level native passthrough; prefer `onPress`. Fires FIRST, before * `onPress` \u2014 call `event.preventDefault()` here to suppress `onPress` * (charter \u00a71 rules 2\u20133). */ readonly onClick?: (event: MouseEvent<HTMLButtonElement>) => void; }",
+      "typeOnly": true
+    },
+    "LinkNavigationProps": {
+      "kind": "interface",
+      "signature": "interface LinkNavigationProps extends SizedControlProps<HTMLAnchorElement>, TintableControlProps<HTMLAnchorElement>, LinkCommonProps { /** * The destination URL \u2014 SwiftUI `Link(destination:)`. Rendered as the * anchor's native `href`. */ readonly href: string; /** * Control size \u2014 the `small \u00b7 regular \u00b7 large` subset, forwarded to * {@link Button}. **Glass variants only**; ignored on the `\"inline\"` surface, * which inherits the surrounding text size. Narrows the inherited * {@link SizedControlProps} `size` axis to the three sizes the glass surface * ships \u2014 the truthful `ButtonSize` re-export (charter \u00a77 rule 4, the * composition-wrapper exception: Link may not mint its own `Extract`). * * @defaultValue Button's own default (`\"regular\"`). */ readonly size?: ButtonSize; /** * New-tab vs same-tab navigation (web-only; SwiftUI's `openURL` has no \"new * window\" concept). `\"_blank\"` opens a new browsing context, auto-adds * `rel=\"noopener noreferrer\"` (never independently settable), and appends a * visually-hidden `\" (opens in new tab)\"` suffix to the accessible name. * * @defaultValue same-tab (no `target` attribute) */ readonly target?: LinkTarget; /** * Low-level native passthrough; prefer `onPress`. Fires FIRST, before * `onPress` \u2014 call `event.preventDefault()` here to suppress `onPress` and * the default navigation (charter \u00a71 rules 2\u20133). */ readonly onClick?: (event: MouseEvent<HTMLAnchorElement>) => void; }",
+      "typeOnly": true
+    },
+    "LinkProps": {
+      "kind": "type",
+      "signature": "type LinkProps = LinkNavigationProps | LinkActionProps;",
+      "typeOnly": true
+    },
+    "LinkTarget": {
+      "kind": "type",
+      "signature": "type LinkTarget = \"_blank\" | \"_self\" | \"_parent\" | \"_top\";",
+      "typeOnly": true
+    },
+    "LinkVariant": {
+      "kind": "type",
+      "signature": "type LinkVariant = \"inline\" | ButtonVariant;",
+      "typeOnly": true
+    },
+    "LiquidColor": {
+      "from": "../liquid-component-props-DtcyVzJk.js",
+      "kind": "re-export",
+      "typeOnly": false
+    }
+  },
+  "./picker": {
+    "ControlProps": {
+      "kind": "unknown",
+      "typeOnly": false
+    },
+    "Picker": {
+      "kind": "value",
+      "signature": "declare const Picker: ({ items, labelProps, value, defaultValue, onChange, disabled, variant, className, ref: forwardedRef, open, defaultOpen, onOpenChange, placement, \"aria-label\": ariaLabel, \"aria-labelledby\": ariaLabelledby, }: PickerProps) => ReactElement;",
+      "typeOnly": false
+    },
+    "PickerItem": {
+      "kind": "interface",
+      "signature": "interface PickerItem { /** Stable key \u2014 the controlled value committed when this item is selected. */ readonly value: string; /** Visible item content: text or an icon node. */ readonly label: ReactNode; /** When `true`, the item is greyed, ignores taps, and is keyboard-skipped. */ readonly disabled?: boolean; /** Optional leading icon for the `segmented` style. */ readonly icon?: ReactNode; }",
+      "typeOnly": true
+    },
+    "PickerPlacement": {
+      "kind": "type",
+      "signature": "type PickerPlacement = \"top-left\" | \"top-right\" | \"bottom-left\" | \"bottom-right\";",
+      "typeOnly": true
+    },
+    "PickerProps": {
+      "kind": "interface",
+      "signature": "interface PickerProps extends ControlProps<HTMLDivElement>, Pick<AriaAttributes, \"aria-label\" | \"aria-labelledby\"> { /** The selectable options, rendered in order. At least one item is required. */ readonly items: readonly PickerItem[]; /** * Per-instance typography override for the trigger value and the option labels, * forwarded to the internal {@link Text} (ADR-0028). Token-backed axes only; the * HIG default is `variant=\"body\"` with `color=\"inherit\"`, so each label adopts * its host's colour (accent trigger, primary/secondary option, the wheel's * selected colour transition). Applies only to string/number labels \u2014 an * `<Icon>` / element label passes through unwrapped. */ readonly labelProps?: LabelProps; /** * Controlled selected value. Passing this switches Picker to controlled mode: * the rendered selection always reflects this value and the consumer owns it * via {@link PickerProps.onChange}. */ readonly value?: string; /** * Uncontrolled seed for the internal selection (ignored once * {@link PickerProps.value} is supplied). * * @defaultValue `items[0].value` */ readonly defaultValue?: string; /** * Fires with the next selected item's `value` whenever the selection changes. * Always called, in both controlled and uncontrolled modes. */ readonly onChange?: (next: string) => void; /** * When `true`, the whole control is dimmed, removed from the tab order, and * all interaction is suppressed. Since the roots vary by style (some are * `<div>`, some `<button>`), `data-disabled` provides the CSS hook and * `aria-disabled` is set on the appropriate ARIA root. */ readonly disabled?: boolean; /** * The visual variant of the picker \u2014 maps to SwiftUI `pickerStyle`. * * @defaultValue `\"menu\"` */ readonly variant?: PickerVariant; /** * Controlled open state of the menu popover panel (ADR-0015 presentation * triad, with {@link PickerProps.defaultOpen} / {@link PickerProps.onOpenChange}). * Passing it switches the open state to controlled mode: the panel follows * this prop and every open/close request only notifies. Ignored for * `segmented` and `wheel` styles. */ readonly open?: boolean; /** * Uncontrolled seed for the open state of the menu popover panel. Ignored * for `segmented` and `wheel` styles. * * Pass `defaultOpen={true}` in a Storybook story or test to pre-open the * listbox panel for visual grading without a user interaction. * * @defaultValue `false` */ readonly defaultOpen?: boolean; /** * Fires with the next open state on every open/close path of the menu * popover panel \u2014 trigger click, item selection, Escape, and outside * pointer-down. Ignored for `segmented` and `wheel` styles. */ readonly onOpenChange?: (open: boolean) => void; /** * Which trigger corner the `menu` panel anchors to \u2014 the corner picks the * open side (`top-*` below the trigger, `bottom-*` above) and the trigger * edge the panel aligns with (`*-left` / `*-right`), so the menu grows away * from that corner (see {@link PickerPlacement}). Ignored for `segmented` * and `wheel` styles. * * @defaultValue `\"top-left\"` */ readonly placement?: PickerPlacement; }",
+      "typeOnly": true
+    },
+    "PickerVariant": {
+      "kind": "type",
+      "signature": "type PickerVariant = \"menu\" | \"wheel\" | \"segmented\";",
+      "typeOnly": true
+    }
+  },
+  "./progress-indicator": {
+    "LiquidColor": {
+      "from": "../liquid-component-props-DtcyVzJk.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "LiquidTintValue": {
+      "kind": "unknown",
+      "typeOnly": false
+    },
+    "ProgressIndicator": {
+      "kind": "value",
+      "signature": "declare const ProgressIndicator: ({ variant, value, children, labelProps, size, tint, className, ref: forwardedRef, \"aria-label\": ariaLabel, \"aria-labelledby\": ariaLabelledby, }: ProgressIndicatorProps) => ReactElement;",
+      "typeOnly": false
+    },
+    "ProgressIndicatorProps": {
+      "kind": "interface",
+      "signature": "interface ProgressIndicatorProps extends SizedControlProps<HTMLDivElement>, Pick<AriaAttributes, \"aria-label\" | \"aria-labelledby\"> { /** * Display variant \u2014 `\"circular\"` renders the spoked spinner; `\"linear\"` renders * the horizontal pill track + fill. When omitted, the variant resolves by `value` * presence: `undefined` \u2192 `\"circular\"`, number \u2192 `\"linear\"` (the SwiftUI * `.progressViewStyle(.automatic)` analogue). * * An explicit `variant` overrides which shape renders, but **does not** * grant a circular indicator determinacy: `variant=\"circular\"` is always * indeterminate, regardless of `value` (audit \u00a77 P2 \u2014 a determinate ARIA * state over a perpetually-spinning visual disagreed with the eyes). * Determinacy is scoped to `variant=\"linear\"` only. */ readonly variant?: \"circular\" | \"linear\"; /** * Fractional progress value in `[0, 1]`. Applies **only when the resolved * `variant` is `\"linear\"`** \u2014 on `variant=\"circular\"` the value is ignored * for ARIA/state purposes and the spinner stays indeterminate. When omitted * (`undefined`) the linear indicator is **indeterminate** \u2014 the bar shimmers * with no fill fraction. When set on a linear indicator, it is * **determinate** \u2014 the fill encodes the fraction. Out-of-range values are * clamped silently. * * This is a **one-way display prop**: `ProgressIndicator` reads it but never * calls back with a new value. */ readonly value?: number; /** * Optional visible label rendered as a sibling `<span>` to the spinner or * bar, styled with the secondary-label token. The SwiftUI `ProgressView(\"Loading\")` * / `{ Text(\"\u2026\") }` analogue \u2014 the indicator's text content. */ readonly children?: ReactNode; /** * Per-instance typography override for the visible label, forwarded to the * internal {@link Text} (ADR-0028). Token-backed axes only; the HIG default is * `variant=\"body\"` with `color=\"secondary\"` (circular) / `\"primary\"` (linear). * Applies only when {@link ProgressIndicatorProps.children} is a string/number. */ readonly labelProps?: LabelProps; /** * Size of the circular spinner, drawn from the subset `\"small\" | \"regular\" | \"large\"`. * The linear bar has a fixed geometry (Apple ships a single bar height) \u2014 the * `size` prop applies **only to the circular variant**. * * @defaultValue `\"regular\"` */ readonly size?: ProgressIndicatorSize; /** * System-accent of the determinate fill and the spinner arc \u2014 drawn from the * restricted {@link LIQUID_COLORS} palette and applied via the `data-tint` * attribute selector in CSS (ADR-0024). Per Apple HIG the linear bar fill is * system blue by default. * * @defaultValue `\"blue\"` */ readonly tint?: LiquidTintValue; }",
+      "typeOnly": true
+    },
+    "ProgressIndicatorSize": {
+      "kind": "type",
+      "signature": "type ProgressIndicatorSize = Extract<Size, \"small\" | \"regular\" | \"large\">;",
+      "typeOnly": true
+    },
+    "Size": {
+      "kind": "unknown",
+      "typeOnly": false
+    }
+  },
+  "./segmented-control": {
+    "SegmentedControl": {
+      "kind": "value",
+      "signature": "declare const SegmentedControl: { ({ children, labelProps, value, defaultValue, onChange, disabled, size, distribution, className, ref: forwardedRef, \"aria-label\": ariaLabel, \"aria-labelledby\": ariaLabelledby, }: SegmentedControlProps): ReactElement; displayName: string; } & { Item: { (_props: SegmentedControlItemProps): null; displayName: string; }; };",
+      "typeOnly": false
+    },
+    "SegmentedControlItemProps": {
+      "kind": "interface",
+      "signature": "interface SegmentedControlItemProps { /** * Stable, **unique** key \u2014 the collection identity (\u00a716.6) AND the controlled * value committed when this segment is selected. Resolved through the shared * `shared/collection` contract; duplicate `value`s across `.Item`s are a * dev-mode `console.error` (first wins in production). Identity is `value`, * never the label, so two segments may share a visible label. */ readonly value: string; /** When `true`, the segment is greyed, ignores taps, and is keyboard-skipped. */ readonly disabled?: boolean; /** Visible segment content (children role: `label`): text or an icon node. */ readonly children: ReactNode; }",
+      "typeOnly": true
+    },
+    "SegmentedControlProps": {
+      "kind": "interface",
+      "signature": "interface SegmentedControlProps extends SizedControlProps<HTMLDivElement>, Pick<AriaAttributes, \"aria-label\" | \"aria-labelledby\"> { /** * The segments \u2014 2..N {@link SegmentedControl.Item} children, rendered * equal-width (children role: `items`). Only `SegmentedControl.Item` children * are read; any non-`Item` node (a `Fragment`, a wrapper, stray text) is a * **dev-mode `console.error`** and is filtered in production. Each `Item`'s * `value` is the collection identity (resolved through `shared/collection`) \u2014 * duplicate `value`s are a dev-mode error (first wins in production); duplicate * visible **labels** are always supported. */ readonly children: ReactNode; /** * Per-instance typography override for the segment labels, forwarded to the * internal {@link Text} (ADR-0028). Token-backed axes only; the HIG default is * `variant=\"body\"` with `color=\"inherit\"`, so each label adopts the segment's * own selected/unselected colour (system-gray-1 unselected, primary selected). * Applies only to string/number segment labels \u2014 an `<Icon>` segment passes * through unwrapped. */ readonly labelProps?: LabelProps; /** * Controlled selected value. Passing this switches SegmentedControl to controlled * mode: the rendered selection always reflects this value and the consumer * owns it via {@link SegmentedControlProps.onChange}. A `value` that matches no * `.Item` resolves to **no selection** (no segment `aria-checked`, the pill * hidden at index 0, roving `tabIndex` on the first enabled segment) \u2014 it never * silently selects index 0. Switching between controlled and uncontrolled after * mount is a dev-mode `console.error`. */ readonly value?: string; /** * Uncontrolled seed for the internal selection (read once at mount; ignored * once {@link SegmentedControlProps.value} is supplied). A seed that matches no * `.Item` resolves to no selection, like a missing controlled `value`. * * @defaultValue the first child's `value` */ readonly defaultValue?: string; /** * Fires with the next selected item's `value` whenever the selection moves \u2014 * pointer tap, drag-release, or a keyboard arrow / Home / End. Runs through the * shared {@link useControllableState} triad, so it fires **at most once per * accepted change** in both controlled and uncontrolled modes: a no-op * re-selection, a disabled interaction, and a parent-driven controlled `value` * change all emit nothing. */ readonly onChange?: (next: string) => void; /** * When `true`, the whole control is dimmed, removed from the tab order * (every segment `tabIndex={-1}`), and all interaction is suppressed. Since * the root is a `<div role=\"radiogroup\">` (no native `disabled`), this sets * `aria-disabled` plus a `data-disabled` styling hook. */ readonly disabled?: boolean; /** * Width distribution \u2014 the `NSSegmentedControl.Distribution` analogue. * `\"fill\"` (the default) makes the control **fill its container** * (`display: grid`); `\"fit\"` makes it **hug its content** * (`display: inline-grid`). Either way the segments stay equal-width; only * container-fill vs content-hug differs. Resolved via the `data-distribution` * attribute selector in `styles.css`. * * @defaultValue `\"fill\"` */ readonly distribution?: \"fill\" | \"fit\"; /** * Size of the control \u2014 the full canonical {@link SegmentedControlSize} scale * (`mini \u00b7 small \u00b7 regular \u00b7 large \u00b7 xlarge`). SegmentedControl is the exception that * ships all five sizes (owner change). Resolved to geometry via the `data-size` * attribute selector in `styles.css`; across the five sizes only the box * scales \u2014 the label font-size stays constant. * * @defaultValue `\"regular\"` */ readonly size?: SegmentedControlSize; }",
+      "typeOnly": true
+    },
+    "SegmentedControlSize": {
+      "kind": "type",
+      "signature": "type SegmentedControlSize = Extract<Size, \"mini\" | \"small\" | \"regular\" | \"large\" | \"xlarge\">;",
+      "typeOnly": true
+    },
+    "SizedControlProps": {
+      "kind": "unknown",
+      "typeOnly": false
+    }
+  },
+  "./share-link": {
+    "ButtonSize": {
+      "kind": "unknown",
+      "typeOnly": false
+    },
+    "ButtonVariant": {
+      "kind": "unknown",
+      "typeOnly": false
+    },
+    "LiquidColor": {
+      "from": "../liquid-component-props-DtcyVzJk.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "ShareLink": {
+      "kind": "value",
+      "signature": "declare const ShareLink: ({ item, subject, message, children, leadingIcon, trailingIcon, onPress, onClick, onShare, onError, variant, size, tint, disabled, className, ref: forwardedRef, \"aria-label\": ariaLabel, }: ShareLinkProps) => ReactElement;",
+      "typeOnly": false
+    },
+    "ShareLinkProps": {
+      "kind": "interface",
+      "signature": "interface ShareLinkProps extends SizedControlProps<HTMLButtonElement>, TintableControlProps<HTMLButtonElement> { /** * The content to share \u2014 SwiftUI `ShareLink(item:)`. A value that parses as an * absolute URL is shared as the payload's `url`; anything else as its `text`. * Required: a ShareLink with nothing to share has no meaning. */ readonly item: string; /** * Optional share title \u2014 SwiftUI `ShareLink(subject:)`. Maps to the Web Share * payload's `title` (e.g. the pre-filled subject line of an email share). */ readonly subject?: string; /** * Optional accompanying message \u2014 SwiftUI `ShareLink(message:)`. Maps to the * Web Share payload's `text`, shown alongside a shared `url`. */ readonly message?: string; /** * Custom label. Omit for the default \u2014 the \"Share\" text preceded by the * `share` {@link Icon} glyph, matching SwiftUI's default `ShareLink` label. * Omit alongside a {@link leadingIcon} / {@link trailingIcon} for an * icon-only trigger (supply an `aria-label` in that case). * * children role: `label` (token parity \u2014 ShareLink's text renders through * Button, via Link; no `labelProps` seam, per ADR-0028 rule 3 / charter \u00a72 * rule 5). */ readonly children?: ReactNode; /** * Leading glyph, forwarded to {@link Link}. Supplying either icon slot * suppresses the default `share` glyph so the consumer's icon stands alone. */ readonly leadingIcon?: ReactNode; /** Trailing glyph, forwarded to {@link Link}. */ readonly trailingIcon?: ReactNode; /** * Semantic activation \u2014 SwiftUI's share action closure, payload-free and * fired at most once per interaction (charter \u00a71 rule 1). Fires AFTER the * {@link onClick} escape hatch when it did not cancel, and immediately * before the Web Share invocation. Disabled emits nothing. */ readonly onPress?: () => void; /** * Low-level native passthrough; prefer `onPress`. Fires FIRST \u2014 call * `event.preventDefault()` here to suppress `onPress` **and** the share * invocation (charter \u00a71 rules 2\u20133). */ readonly onClick?: (event: MouseEvent<HTMLButtonElement>) => void; /** * Called with {@link item} after a successful native share, AND as the * fallback when the Web Share API is unavailable \u2014 the consumer's hook to copy * to the clipboard, open a custom menu, or record analytics. Not called when * the user cancels the native sheet. A *completion* callback, not activation * \u2014 unchanged by the `onPress` addition (charter \u00a71). */ readonly onShare?: (item: string) => void; /** * Called when the native share sheet rejects for a reason other than the * user cancelling it (`AbortError`, which is always swallowed silently, as on * iOS). Web Share can reject for e.g. a malformed payload or a permissions * failure; without a handler the failure is rethrown as a documented * fallback, surfacing as an unhandled promise rejection rather than being * silently lost. */ readonly onError?: (error: unknown) => void; /** Glass style, delegated to {@link Link}. Defaults to `\"automatic\"`. */ readonly variant?: ButtonVariant; /** * Control size, delegated to {@link Link} \u2014 narrows the inherited * {@link SizedControlProps} `size` axis to the three sizes the glass surface ships. */ readonly size?: ButtonSize; /** Disables the control, delegated to {@link Link}. */ readonly disabled?: boolean; /** Accessible name override \u2014 required when {@link children} is icon-only. */ readonly \"aria-label\"?: string; }",
+      "typeOnly": true
+    }
+  },
+  "./sheet": {
+    "PresentationalProps": {
+      "kind": "unknown",
+      "typeOnly": false
+    },
+    "Sheet": {
+      "kind": "value",
+      "signature": "declare const Sheet: ({ children, detents, dragIndicator, cornerRadius, open, defaultOpen, onOpenChange, dismissible, material, perf, className, ref, \"aria-label\": ariaLabel, \"aria-labelledby\": ariaLabelledby, }: SheetProps) => ReactElement;",
+      "typeOnly": false
+    },
+    "SheetCornerRadius": {
+      "kind": "type",
+      "signature": "type SheetCornerRadius = \"10\" | \"14\" | \"22\";",
+      "typeOnly": true
+    },
+    "SheetDetent": {
+      "kind": "type",
+      "signature": "type SheetDetent = \"medium\" | \"large\" | \"full\" | { readonly fraction: number; };",
+      "typeOnly": true
+    },
+    "SheetDragIndicator": {
+      "kind": "type",
+      "signature": "type SheetDragIndicator = \"visible\" | \"hidden\";",
+      "typeOnly": true
+    },
+    "SheetProps": {
+      "kind": "interface",
+      "signature": "interface SheetProps extends PresentationalProps<HTMLDivElement>, Pick<AriaAttributes, \"aria-label\" | \"aria-labelledby\"> { /** The sheet content \u2014 rendered inside the glass card (charter \u00a78 slot role: content). */ readonly children?: ReactNode; /** * Available resting heights (SwiftUI `.presentationDetents`). The sheet opens * at the FIRST detent; dragging the top handle snaps between detents, and * dragging past the smallest one dismisses the sheet (when `dismissible`). * @defaultValue `[\"large\"]` */ readonly detents?: readonly SheetDetent[]; /** * Whether the drag indicator (grabber) is shown \u2014 SwiftUI `.presentationDragIndicator`. * The pan region (the top edge) stays draggable either way; only the grabber * pill toggles. * @defaultValue `\"visible\"` */ readonly dragIndicator?: SheetDragIndicator; /** * Top corner radius of the card, as a `--lq-radius-*` token key \u2014 SwiftUI `.presentationCornerRadius`. * @defaultValue `\"22\"` */ readonly cornerRadius?: SheetCornerRadius; /** Controlled open state. Passing it switches Sheet to controlled mode. */ readonly open?: boolean; /** Uncontrolled seed for the open state (default `false`). */ readonly defaultOpen?: boolean; /** Fires with the next open state on every close path (Escape, scrim tap, drag past the smallest detent). */ readonly onOpenChange?: (open: boolean) => void; /** * Whether Escape, a scrim tap, and a drag past the smallest detent dismiss the * sheet (`interactiveDismissDisabled`, inverse polarity). Escape / scrim are * forwarded to Overlay; drag-dismiss is gated here. Defaults to `true`. */ readonly dismissible?: boolean; }",
+      "typeOnly": true
+    }
+  },
+  "./slider": {
+    "LiquidColor": {
+      "from": "../liquid-component-props-DtcyVzJk.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "LiquidTintValue": {
+      "kind": "unknown",
+      "typeOnly": false
+    },
+    "Slider": {
+      "kind": "value",
+      "signature": "declare const Slider: ({ value, defaultValue, onChange, onEditingChanged, min, max, step, variant, minLabel, maxLabel, labelProps, disabled, tint, className, ref: forwardedRef, \"aria-label\": ariaLabel, \"aria-labelledby\": ariaLabelledby, \"aria-valuetext\": ariaValueText, }: SliderProps) => ReactElement;",
+      "typeOnly": false
+    },
+    "SliderProps": {
+      "kind": "interface",
+      "signature": "interface SliderProps extends TintableControlProps<HTMLDivElement>, Pick<AriaAttributes, \"aria-label\" | \"aria-labelledby\" | \"aria-valuetext\"> { /** * Controlled value. Passing this switches Slider to controlled mode: the * rendered value always reflects this prop (clamped into `[min, max]`) and the * consumer owns it via {@link SliderProps.onChange}. */ readonly value?: number; /** * Uncontrolled seed for the internal value (ignored once * {@link SliderProps.value} is supplied). Clamped into `[min, max]`. * * @defaultValue `min` */ readonly defaultValue?: number; /** * Fires with the next clamped/snapped number whenever the value moves \u2014 * pointer jump, drag, or a keyboard step. Always called, in both controlled * and uncontrolled modes. */ readonly onChange?: (next: number) => void; /** * Fires `true` on press / drag start and `false` on release \u2014 the SwiftUI * `onEditingChanged` analogue. */ readonly onEditingChanged?: (editing: boolean) => void; /** * Lower bound of the value range. * * @defaultValue `0` */ readonly min?: number; /** * Upper bound of the value range. * * @defaultValue `1` */ readonly max?: number; /** * Snap increment. `0` is continuous (free movement); a positive value snaps * the committed value to the nearest `min + round((raw - min) / step) * step` * and drives the `stepped` keyboard increment. * * @defaultValue `0` (continuous) */ readonly step?: number; /** * The init-form family of the slider ({@link SliderVariant}), resolved via the * `data-variant` CSS selector. * * @defaultValue `\"plain\"` */ readonly variant?: SliderVariant; /** * Leading bound label for `variant=\"bounds\"` \u2014 an `<Icon>` / `ReactNode` * flanking the shortened track (the SwiftUI `minimumValueLabel` analogue). * Decorative; it does not supply the accessible name. */ readonly minLabel?: ReactNode; /** * Trailing bound label for `variant=\"bounds\"` \u2014 an `<Icon>` / `ReactNode` * flanking the shortened track (the SwiftUI `maximumValueLabel` analogue). * Decorative; it does not supply the accessible name. */ readonly maxLabel?: ReactNode; /** * Per-instance typography override for the bound labels, forwarded to the * internal {@link Text} (ADR-0028). Token-backed axes only; the HIG default is * `variant=\"footnote\"` / `color=\"secondary\"`. Applies only when a bound label * is a string/number \u2014 an `<Icon>` / element bound passes through unwrapped. */ readonly labelProps?: LabelProps; /** * When `true`, the slider is dimmed (fill dimmed + thumb greyed), removed from * the tab order (`tabIndex={-1}`), and all pointer / keyboard interaction is * suppressed. Since the root is a `<div role=\"slider\">` (no native * `disabled`), this sets `aria-disabled` plus a `data-disabled` styling hook. */ readonly disabled?: boolean; /** * System-accent of the minimum-track fill (the SwiftUI `.tint(_:)` analogue), * drawn from the restricted {@link LIQUID_COLORS} palette and applied via the * `data-tint` attribute selector in CSS. Per Apple HIG the slider fill is * system blue, so Slider defaults to `\"blue\"` (unlike Toggle's green). * * @defaultValue `\"blue\"` */ readonly tint?: LiquidTintValue; }",
+      "typeOnly": true
+    },
+    "SliderVariant": {
+      "kind": "type",
+      "signature": "type SliderVariant = \"plain\" | \"stepped\" | \"bounds\";",
+      "typeOnly": true
+    },
+    "TintableControlProps": {
+      "kind": "unknown",
+      "typeOnly": false
+    }
+  },
+  "./stepper": {
+    "ControlProps": {
+      "kind": "unknown",
+      "typeOnly": false
+    },
+    "Stepper": {
+      "kind": "value",
+      "signature": "declare const Stepper: ({ value, defaultValue, onChange, min, max, step, children, labelProps, onIncrement, onDecrement, onEditingChanged, disabled, className, ref: forwardedRef, \"aria-label\": ariaLabel, \"aria-labelledby\": ariaLabelledby, \"aria-valuetext\": ariaValueText, }: StepperProps) => ReactElement;",
+      "typeOnly": false
+    },
+    "StepperCallbackProps": {
+      "kind": "interface",
+      "signature": "interface StepperCallbackProps extends StepperCommonProps { /** Absent in callback mode \u2014 no value binding exists. */ readonly value?: never; /** Absent in callback mode \u2014 no value binding exists. */ readonly defaultValue?: never; /** Absent in callback mode \u2014 no value binding exists. */ readonly onChange?: never; /** Absent in callback mode \u2014 there is no range to bound. */ readonly min?: never; /** Absent in callback mode \u2014 there is no range to bound. */ readonly max?: never; /** Absent in callback mode \u2014 there is no value to step. */ readonly step?: never; /** Fires on each `+` press. */ readonly onIncrement?: () => void; /** Fires on each `\u2212` press. */ readonly onDecrement?: () => void; }",
+      "typeOnly": true
+    },
+    "StepperProps": {
+      "kind": "type",
+      "signature": "type StepperProps = StepperValueProps | StepperCallbackProps;",
+      "typeOnly": true
+    },
+    "StepperValueProps": {
+      "kind": "interface",
+      "signature": "interface StepperValueProps extends StepperCommonProps { /** * Controlled value. Passing this switches Stepper to controlled mode: the * rendered value always reflects this (clamped) and the consumer owns it * via {@link StepperValueProps.onChange}. */ readonly value?: number; /** * Uncontrolled seed for the internal value (ignored once * {@link StepperValueProps.value} is supplied). Clamped into `[min, max]`. * * @defaultValue `min` (when bounded), else `0` */ readonly defaultValue?: number; /** * Fires with the next clamped value whenever the value changes. Called in * both controlled and uncontrolled modes. */ readonly onChange?: (next: number) => void; /** * Lower bound of the value range. * * @defaultValue `undefined` (unbounded) */ readonly min?: number; /** * Upper bound of the value range. * * @defaultValue `undefined` (unbounded) */ readonly max?: number; /** * Increment / decrement magnitude. A zero, `NaN`, non-finite, or negative * `step` coerces to the default `1` (a negative `step` no longer reverses * direction). * * @defaultValue `1` */ readonly step?: number; /** Not on the value branch \u2014 callback-only mode is mutually exclusive with a value binding (charter \u00a76). */ readonly onIncrement?: never; /** See {@link StepperValueProps.onIncrement}. */ readonly onDecrement?: never; }",
+      "typeOnly": true
+    }
+  },
+  "./text": {
+    "ControlProps": {
+      "kind": "unknown",
+      "typeOnly": false
+    },
+    "HTMLElementFor": {
+      "kind": "type",
+      "signature": "type HTMLElementFor<E extends TextElement> = E extends \"p\" ? HTMLParagraphElement : E extends \"pre\" ? HTMLPreElement : E extends \"div\" ? HTMLDivElement : E extends \"span\" ? HTMLSpanElement : HTMLElement;",
+      "typeOnly": true
+    },
+    "LiquidColor": {
+      "kind": "unknown",
+      "typeOnly": false
+    },
+    "Text": {
+      "kind": "value",
+      "signature": "declare const Text: <As extends TextElement = \"span\">({ children, variant, weight, color, tint, italic, lineHeight, tracking, transform, wrap, as, className, ref: forwardedRef, }: TextProps<As>) => ReactElement;",
+      "typeOnly": false
+    },
+    "TextColor": {
+      "kind": "type",
+      "signature": "type TextColor = \"primary\" | \"secondary\" | \"tertiary\" | \"quaternary\" | \"inherit\";",
+      "typeOnly": true
+    },
+    "TextElement": {
+      "kind": "type",
+      "signature": "type TextElement = \"span\" | \"div\" | \"p\" | \"b\" | \"strong\" | \"i\" | \"em\" | \"pre\" | \"code\" | \"sup\" | \"sub\";",
+      "typeOnly": true
+    },
+    "TextLineHeight": {
+      "kind": "type",
+      "signature": "type TextLineHeight = \"tight\" | \"standard\" | \"relaxed\" | \"loose\";",
+      "typeOnly": true
+    },
+    "TextProps": {
+      "kind": "interface",
+      "signature": "interface TextProps<As extends TextElement = \"span\"> extends ControlProps<HTMLElementFor<As>> { /** The content to render with the resolved typography. */ readonly children?: ReactNode; /** * The Apple Dynamic Type style \u2014 the primary typographic axis (SwiftUI * `Font.TextStyle`). Resolves size + line-height + letter-spacing together via * the `data-variant` selector. * * @defaultValue `\"body\"` */ readonly variant?: TextStyle; /** * Font weight (SwiftUI `Font.Weight`), resolved to `--lq-font-weight-*` via * `data-weight`. When omitted, the weight baked into {@link TextProps.variant} * applies (e.g. `headline` is semibold); an explicit value overrides it. */ readonly weight?: TextWeight; /** * Apple label-colour hierarchy \u2014 `\"primary\"` (default), `\"secondary\"`, * `\"tertiary\"`, or `\"quaternary\"` (increasing de-emphasis) \u2014 or `\"inherit\"` * to take the colour of the surrounding host. Theme-aware via `light-dark()`; * the `-ic` increased-contrast variants apply automatically through the token * cascade. Ignored when {@link TextProps.tint} is set. * * `\"inherit\"` is the seam for a Text nested inside a colour-bearing element * (an accent picker trigger, a state-recoloured toggle-button label): it emits * `data-color=\"inherit\"` so the type inherits the host's colour instead of * forcing a label-hierarchy colour (ADR-0028). * * @defaultValue `\"primary\"` */ readonly color?: TextColor; /** * Line height \u2014 a named leading scale (the SwiftUI `.lineSpacing(_:)` analogue). * Overrides the variant's baked line-height via `data-leading` \u2192 * `--lq-line-height-*`. When omitted, the variant's own leading applies. */ readonly lineHeight?: TextLineHeight; /** * Letter-spacing \u2014 a named tracking scale (the SwiftUI `.tracking(_:)` analogue). * Overrides the variant's baked tracking via `data-tracking` \u2192 * `--lq-letter-spacing-*`. When omitted, the variant's own tracking applies. */ readonly tracking?: TextTracking; /** * Text case \u2014 the SwiftUI `.textCase(_:)` analogue; CSS `text-transform` via * `data-transform`. When omitted, the text renders as authored. */ readonly transform?: TextTransform; /** * Wrapping behaviour via `data-wrap`: `\"nowrap\"` (single line), `\"balance\"` / * `\"pretty\"` (CSS `text-wrap`), or `\"breakWord\"` (break long unbreakable * strings). When omitted, text wraps normally. */ readonly wrap?: TextWrap; /** * Optional system-colour text \u2014 the SwiftUI `.foregroundStyle(Color.<hue>)` * analogue, drawn from the restricted thirteen-hue {@link LiquidColor} palette * and resolved via the shared `[data-tint]` \u2192 `--lq-tint-current` map. When set, * it overrides {@link TextProps.color}. */ readonly tint?: LiquidColor; /** * Italic styling (SwiftUI `.italic()`) \u2014 `font-style: italic` via `data-italic`. * * @defaultValue `false` */ readonly italic?: boolean; /** * The rendered HTML element \u2014 polymorphic over the inline/block typographic * set, so Text carries the right semantics (`<p>`, `<strong>`, `<code>`, \u2026). * Drives the {@link TextProps.ref} target type: `<Text as=\"p\">` narrows * `ref` to `Ref<HTMLParagraphElement>`, not a bare `Ref<HTMLElement>`. * * @defaultValue `\"span\"` */ readonly as?: As; /** * Forwarded ref to the rendered element \u2014 its type is conditional on * {@link TextProps.as} via {@link HTMLElementFor}: `HTMLSpanElement` by * default, `HTMLParagraphElement` for `as=\"p\"`, `HTMLPreElement` for * `as=\"pre\"`, `HTMLDivElement` for `as=\"div\"`, and `HTMLElement` for the * remaining inline tags (`b \u00b7 strong \u00b7 i \u00b7 em \u00b7 code \u00b7 sup \u00b7 sub`) \u2014 never a * bare `Ref<HTMLElement>` (charter \u00a74). */ readonly ref?: Ref<HTMLElementFor<As>>; }",
+      "typeOnly": true
+    },
+    "TextStyle": {
+      "kind": "type",
+      "signature": "type TextStyle = \"largeTitle\" | \"title\" | \"title2\" | \"title3\" | \"headline\" | \"subheadline\" | \"body\" | \"callout\" | \"footnote\" | \"caption\" | \"caption2\";",
+      "typeOnly": true
+    },
+    "TextTracking": {
+      "kind": "type",
+      "signature": "type TextTracking = \"tight\" | \"standard\" | \"wide\";",
+      "typeOnly": true
+    },
+    "TextTransform": {
+      "kind": "type",
+      "signature": "type TextTransform = \"uppercase\" | \"lowercase\" | \"capitalize\";",
+      "typeOnly": true
+    },
+    "TextWeight": {
+      "kind": "type",
+      "signature": "type TextWeight = \"ultraLight\" | \"thin\" | \"light\" | \"regular\" | \"medium\" | \"semibold\" | \"bold\" | \"heavy\" | \"black\";",
+      "typeOnly": true
+    },
+    "TextWrap": {
+      "kind": "type",
+      "signature": "type TextWrap = \"nowrap\" | \"balance\" | \"pretty\" | \"breakWord\";",
+      "typeOnly": true
+    }
+  },
+  "./text-field": {
+    "LineLimit": {
+      "kind": "interface",
+      "signature": "interface LineLimit { /** Minimum number of rows (initial rendered height). */ readonly min: number; /** Maximum number of rows the textarea may grow to. */ readonly max: number; }",
+      "typeOnly": true
+    },
+    "LiquidColor": {
+      "from": "../liquid-component-props-DtcyVzJk.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "LiquidTintValue": {
+      "kind": "unknown",
+      "typeOnly": false
+    },
+    "TextField": {
+      "kind": "value",
+      "signature": "declare const TextField: ({ value, defaultValue, onChange, variant, distribution, placeholder, disabled, tint, className, id, name, required, invalid, \"aria-label\": ariaLabel, \"aria-labelledby\": ariaLabelledby, \"aria-describedby\": ariaDescribedby, \"aria-invalid\": ariaInvalidProp, \"aria-errormessage\": ariaErrorMessage, autoComplete, inputMode, readOnly, maxLength, minLength, ...rest }: TextFieldProps) => ReactElement;",
+      "typeOnly": false
+    },
+    "TextFieldMultilineProps": {
+      "kind": "interface",
+      "signature": "interface TextFieldMultilineProps extends Omit<TintableControlProps, \"ref\">, Pick<AriaAttributes, \"aria-label\" | \"aria-labelledby\" | \"aria-describedby\" | \"aria-invalid\" | \"aria-errormessage\"> { /** Ref forwarded to the native `<textarea>` \u2014 the field's primary interactive element. */ readonly ref?: Ref<HTMLTextAreaElement>; /** Discriminant: `true` selects the multiline (`<textarea>`) branch. */ readonly multiline: true; /** See {@link TextFieldSingleLineProps.name}. */ readonly name?: string; /** See {@link TextFieldSingleLineProps.id}. */ readonly id?: string; /** See {@link TextFieldSingleLineProps.required}. */ readonly required?: boolean; /** See {@link TextFieldSingleLineProps.invalid}. */ readonly invalid?: boolean; /** See {@link TextFieldSingleLineProps.value}. */ readonly value?: string; /** See {@link TextFieldSingleLineProps.defaultValue}. */ readonly defaultValue?: string; /** See {@link TextFieldSingleLineProps.onChange}. */ readonly onChange?: (next: string) => void; /** See {@link TextFieldSingleLineProps.variant}. */ readonly variant?: TextFieldVariant; /** See {@link TextFieldSingleLineProps.distribution}. */ readonly distribution?: \"fill\" | \"fit\"; /** * Not on the multiline branch \u2014 `secure` is single-line-only (SwiftUI has * no `SecureField(axis: .vertical)`). Typed `never` for the same real- * type-error reason as {@link TextFieldSingleLineProps.sizing}. */ readonly secure?: never; /** Not on the multiline branch \u2014 `pattern` is single-line-only. See {@link TextFieldMultilineProps.secure}. */ readonly pattern?: never; /** * Multiline height behaviour \u2014 `\"fixed\"` locks to `lineLimit.min` rows, * `\"relative\"` grows `min`\u2192`max` rows then scrolls, `\"content\"` grows to fit * all content. Resolved via `data-sizing` in CSS (multiline-only attribute). * * @defaultValue `\"relative\"` */ readonly sizing?: TextFieldSizing; /** * Row-range bound \u2014 maps to SwiftUI's `.lineLimit(min...max)`. See * {@link LineLimit} for the sanitisation policy applied at render time. * * @defaultValue `{ min: 2, max: 4 }` */ readonly lineLimit?: LineLimit; /** See {@link TextFieldSingleLineProps.placeholder}. */ readonly placeholder?: string; /** See {@link TextFieldSingleLineProps.disabled}. */ readonly disabled?: boolean; /** See {@link TextFieldSingleLineProps.tint}. */ readonly tint?: LiquidTintValue; /** See {@link TextFieldSingleLineProps.autoComplete}. */ readonly autoComplete?: string; /** See {@link TextFieldSingleLineProps.inputMode}. */ readonly inputMode?: TextFieldInputMode; /** See {@link TextFieldSingleLineProps.readOnly}. */ readonly readOnly?: boolean; /** See {@link TextFieldSingleLineProps.maxLength}. */ readonly maxLength?: number; /** See {@link TextFieldSingleLineProps.minLength}. */ readonly minLength?: number; /** * Low-level native passthrough; fires on native focus of the `<textarea>`. * Never fires while {@link TextFieldMultilineProps.disabled} is `true`. */ readonly onFocus?: (event: FocusEvent<HTMLTextAreaElement>) => void; /** * Low-level native passthrough; fires on native blur of the `<textarea>`. * Never fires while {@link TextFieldMultilineProps.disabled} is `true`. */ readonly onBlur?: (event: FocusEvent<HTMLTextAreaElement>) => void; }",
+      "typeOnly": true
+    },
+    "TextFieldProps": {
+      "kind": "type",
+      "signature": "type TextFieldProps = TextFieldSingleLineProps | TextFieldMultilineProps;",
+      "typeOnly": true
+    },
+    "TextFieldSingleLineProps": {
+      "kind": "interface",
+      "signature": "interface TextFieldSingleLineProps extends Omit<TintableControlProps, \"ref\">, Pick<AriaAttributes, \"aria-label\" | \"aria-labelledby\" | \"aria-describedby\" | \"aria-invalid\" | \"aria-errormessage\"> { /** Ref forwarded to the native `<input>` \u2014 the field's primary interactive element. */ readonly ref?: Ref<HTMLInputElement>; /** Discriminant: absent/`false` selects the single-line (`<input>`) branch. */ readonly multiline?: false; /** * Native form field name. When set, the input participates in form * submission and React Hook Form can register it (A16). */ readonly name?: string; /** * Explicit id for the native input. Falls back to a generated stable id so an * external `<label htmlFor>` or error message can target the field (A16). */ readonly id?: string; /** Marks the field required \u2014 sets the native `required` + `aria-required`. */ readonly required?: boolean; /** * Marks the field invalid \u2014 sets `aria-invalid=\"true\"` for AT / validation * styling. An explicit `aria-invalid` on the same element always wins * (including `\"false\"` / `\"grammar\"` / `\"spelling\"`); `invalid` is only the * shorthand fallback. */ readonly invalid?: boolean; /** * Controlled current text value. Passing this switches TextField to * controlled mode: the rendered value always reflects this prop and the * consumer owns it via {@link TextFieldSingleLineProps.onChange}. */ readonly value?: string; /** * Uncontrolled seed for the internal value (ignored once * {@link TextFieldSingleLineProps.value} is supplied). Read once, on mount. * * @defaultValue `\"\"` */ readonly defaultValue?: string; /** * Fires with the next string whenever the field content changes \u2014 the * SwiftUI `Binding<String>` write-back analogue. Always called in both * controlled and uncontrolled modes; never called for a disabled or * read-only field. */ readonly onChange?: (next: string) => void; /** * Visual style of the field (the SwiftUI `.textFieldStyle(\u2026)` family). * `\"automatic\"`/`\"plain\"` are bare text containers (no glass); `\"rounded\"` * draws the translucent-glass rounded-rect shell; `\"prominent\"` is a * full-pill glassy \"main field\" for the one or two hero fields per screen. * * @defaultValue `\"rounded\"` */ readonly variant?: TextFieldVariant; /** * Layout of the field's DOM root \u2014 the TextField sibling of SegmentedControl's * `distribution` axis (`NSSegmentedControl.Distribution` pedigree, charter \u00a75). * `\"fill\"` fills the container width; `\"fit\"` hugs its content. Resolved via * the `data-distribution` attribute selector in `styles.css`. * * @defaultValue `\"fill\"` */ readonly distribution?: \"fill\" | \"fit\"; /** * When `true`, the element is `<input type=\"password\">` and entered text * renders as platform masked dots. Single-line only \u2014 combining with * `multiline` is a type error (was silently ignored pre-Phase-3). * * @defaultValue `false` */ readonly secure?: boolean; /** * Native validation pattern (a `RegExp` source string) \u2014 single-line only, * the SwiftUI surface has no textarea pattern analogue. */ readonly pattern?: string; /** * Not on the single-line branch \u2014 `sizing` is multiline-only. Typed `never` * (rather than simply absent) so a caller combining it with a single-line * field is a real type error, not a leniency gap in TypeScript's excess- * property checking against union types. */ readonly sizing?: never; /** Not on the single-line branch \u2014 `lineLimit` is multiline-only. See {@link TextFieldSingleLineProps.sizing}. */ readonly lineLimit?: never; /** * Placeholder text shown when the field is empty \u2014 the SwiftUI title-arg * analogue (the `prompt` parameter). */ readonly placeholder?: string; /** * When `true`, the native `disabled` attribute is set on the inner element: * the field is removed from the tab order and all input is suppressed. A * `data-disabled` styling hook dims the shell. `aria-disabled` is NOT set \u2014 * the native `disabled` attribute provides full-suppression semantics. */ readonly disabled?: boolean; /** * System-accent of the caret and selection highlight (the SwiftUI * `.tint(_:)` analogue). Drawn from the restricted {@link LIQUID_COLORS} * palette; resolved via `data-tint` attribute selectors in CSS. The resting * shell fill and border are tint-independent. * * @defaultValue `\"blue\"` (iOS system blue caret / selection) */ readonly tint?: LiquidTintValue; /** Native `autocomplete` passthrough. */ readonly autoComplete?: string; /** Native `inputmode` passthrough \u2014 hints the on-screen keyboard variant. */ readonly inputMode?: TextFieldInputMode; /** * When `true`, the field stays focusable and its value is submitted, but no * edit is possible: the native `readOnly` attribute is set and the * component hard-suppresses `onChange` (never a silent CSS-only block). */ readonly readOnly?: boolean; /** Native `maxlength` passthrough. */ readonly maxLength?: number; /** Native `minlength` passthrough. */ readonly minLength?: number; /** * Low-level native passthrough; fires on native focus of the `<input>`. * Never fires while {@link TextFieldSingleLineProps.disabled} is `true`. */ readonly onFocus?: (event: FocusEvent<HTMLInputElement>) => void; /** * Low-level native passthrough; fires on native blur of the `<input>`. * Never fires while {@link TextFieldSingleLineProps.disabled} is `true`. */ readonly onBlur?: (event: FocusEvent<HTMLInputElement>) => void; }",
+      "typeOnly": true
+    },
+    "TextFieldSizing": {
+      "kind": "type",
+      "signature": "type TextFieldSizing = \"fixed\" | \"relative\" | \"content\";",
+      "typeOnly": true
+    },
+    "TextFieldVariant": {
+      "kind": "type",
+      "signature": "type TextFieldVariant = \"automatic\" | \"plain\" | \"rounded\" | \"prominent\";",
+      "typeOnly": true
+    },
+    "TintableControlProps": {
+      "kind": "unknown",
+      "typeOnly": false
+    }
+  },
+  "./toggle": {
+    "LiquidColor": {
+      "from": "../liquid-component-props-DtcyVzJk.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "LiquidTintValue": {
+      "kind": "unknown",
+      "typeOnly": false
+    },
+    "SizedControlProps": {
+      "kind": "unknown",
+      "typeOnly": false
+    },
+    "TintableControlProps": {
+      "kind": "unknown",
+      "typeOnly": false
+    },
+    "Toggle": {
+      "kind": "value",
+      "signature": "declare const Toggle: ({ children, labelProps, checked, defaultChecked, onChange, disabled, tint, variant, size, className, ref: forwardedRef, onClick, \"aria-label\": ariaLabel, \"aria-labelledby\": ariaLabelledby, }: ToggleProps) => ReactElement;",
+      "typeOnly": false
+    },
+    "ToggleProps": {
+      "kind": "interface",
+      "signature": "interface ToggleProps extends TintableControlProps, SizedControlProps, Pick<AriaAttributes, \"aria-label\" | \"aria-labelledby\"> { /** * Visible label content for the `\"button\"` variant (the iOS `.toggleStyle(.button)` analogue). * When supplied with `variant=\"button\"`, this content renders inside the pill capsule \u2014 * an icon glyph, text, or an icon+text pair \u2014 and the capsule sizes to it. * Ignored \u2014 documented, not silent \u2014 for the default `\"switch\"` variant (a * switch renders no visible text of its own). * * children role: `label` (charter \u00a78). * * @remarks * `aria-label` / `aria-labelledby` is STILL required even when `children` is set, * because the visible children may be an icon without an accessible text label. */ readonly children?: ReactNode; /** * Per-instance typography override for the `\"button\"`-variant label, forwarded * to the internal {@link Text} (ADR-0028). Token-backed axes only; the HIG * default is `variant=\"body\"` with `color=\"inherit\"`, so the label keeps the * button's state colour (accent unchecked, on-fill checked, grey disabled). * Applies only when {@link ToggleProps.children} is a string/number \u2014 an icon * or icon+text element passes through unwrapped. */ readonly labelProps?: LabelProps; /** * Controlled checked state. Passing this switches Toggle to controlled mode: * the rendered state always reflects this value and the consumer owns it via * {@link ToggleProps.onChange}. */ readonly checked?: boolean; /** * Uncontrolled seed for the internal checked state (ignored once * {@link ToggleProps.checked} is supplied). * * @defaultValue `false` */ readonly defaultChecked?: boolean; /** * Fires with the next boolean whenever the switch flips \u2014 pointer tap, drag * past the midpoint, or `Space` / `Enter`. Fires at most once per effective * flip, in both controlled and uncontrolled modes; a cancelled gesture, a * drag settling back on its starting side, a repeated same-value request, * or a disabled interaction emits nothing (the shared no-op policy). */ readonly onChange?: (checked: boolean) => void; /** * When `true`, sets the native `disabled` attribute on the `<button>`: the * switch is removed from the tab order, all interaction is suppressed, and a * `data-disabled` styling hook dims the surface. `aria-disabled` is NOT set \u2014 * the native attribute provides full-suppression semantics. */ readonly disabled?: boolean; /** * System-accent of the on-track (the SwiftUI `.tint(_:)` analogue), drawn * from the restricted {@link LIQUID_COLORS} palette and applied via the * `data-tint` attribute selector in CSS. Per Apple HIG a switch's \"on\" track * is system green, so Toggle defaults to `\"green\"`. * * For `variant=\"button\"` the `tint` is the button accent \u2014 the checked fill * and the label colour in both checked and unchecked \u2014 following the palette * (default systemBlue). Disabled greys the text but keeps the checked tint fill. * * @defaultValue `\"green\"` */ readonly tint?: LiquidTintValue; /** * Visual style of the toggle. `\"switch\"` (default) renders the sliding-thumb * switch; `\"button\"` renders a pill capsule (the SwiftUI `.toggleStyle(.button)` * analogue) used for formatting toolbars and single-option on/off buttons \u2014 the * whole capsule fills with the tint accent when on. * * @defaultValue `\"switch\"` */ readonly variant?: \"switch\" | \"button\"; /** * Size of the switch \u2014 the `small \u00b7 regular` subset of the canonical * {@link SizedControlProps.size | size scale} (the SwiftUI * `.controlSize(_:)` analogue, ADR-0018). Resolved to geometry via * `data-size` attribute selectors in `styles.css`; the root stamps * `data-size` **unconditionally** (the Button pattern), so both values are * always addressable. `mini` / `large` / `xlarge` are excluded \u2014 Apple * ships no large switch. * * @defaultValue `\"regular\"` */ readonly size?: ToggleSize; /** * Forwarded ref to the rendered element \u2014 the native * `<button role=\"switch\">` track itself (charter \u00a74 truthful ref; there is * no wrapper element to diverge from this type). */ readonly ref?: Ref<HTMLButtonElement>; /** * Documented native passthrough (charter \u00a71): fires before Toggle's * internal flip on every click event dispatched to the root \u2014 a pointer * tap's trailing click, the browser's own click synthesis on `Space`, or * the programmatic click Toggle dispatches on `Enter`. * `event.preventDefault()` suppresses that click's flip **and** the * resulting {@link ToggleProps.onChange}. * * A plain pointer tap defers its commit to this click event (rather than * committing in the pointer handlers), and `Enter` routes through a single * dispatched click, so cancellation is uniform across the pointer and * keyboard (`Space` / `Enter`) paths. A drag settle (past the midpoint) is * the one exception: it commits synchronously in `onPointerUp`, so its * trailing click is swallowed rather than re-evaluated \u2014 documented as NOT * click-cancellable. Either way `onClick` still fires exactly once per * interaction (the synthesised-click swallow is preserved for drags). * Toggle has no `onPress` \u2014 its activation IS the value change. */ readonly onClick?: MouseEventHandler<HTMLButtonElement>; }",
+      "typeOnly": true
+    },
+    "ToggleSize": {
+      "kind": "type",
+      "signature": "type ToggleSize = Extract<Size, \"small\" | \"regular\">;",
+      "typeOnly": true
+    }
+  }
+}

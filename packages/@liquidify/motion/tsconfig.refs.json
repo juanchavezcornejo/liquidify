@@ -1,0 +1,11 @@
+{
+  // See packages/@liquidify/tokens/tsconfig.refs.json for the rationale
+  // (composite/tsup-dts incompatibility) and why this is a SEPARATE file
+  // from tsconfig.json (LQ-audit Phase 4 §12/§14).
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "composite": true,
+    "outDir": "./.tsbuild"
+  },
+  "include": ["src"]
+}

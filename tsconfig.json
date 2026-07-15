@@ -1,0 +1,18 @@
+{
+  // Workspace TS project-reference root (LQ-audit Phase 4 §12/§14). Carries
+  // no compiler options of its own — it exists purely so `tsc -b` (or
+  // `pnpm run typecheck:refs`) can walk the whole composite graph from one
+  // entry point, in dependency order, without any project silently
+  // typechecking against a stale sibling `.d.ts`. Points at each package's
+  // `tsconfig.refs.json`, NOT its `tsconfig.json` — see
+  // packages/@liquidify/tokens/tsconfig.refs.json for why the composite
+  // build has to live in a separate file (tsup's dts step is incompatible
+  // with `composite: true` on the config it builds from).
+  "files": [],
+  "references": [
+    { "path": "packages/@liquidify/tokens/tsconfig.refs.json" },
+    { "path": "packages/@liquidify/motion/tsconfig.refs.json" },
+    { "path": "packages/@liquidify/glass/tsconfig.refs.json" },
+    { "path": "packages/@liquidify/react/tsconfig.refs.json" }
+  ]
+}

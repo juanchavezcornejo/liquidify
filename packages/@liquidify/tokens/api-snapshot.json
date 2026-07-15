@@ -1,0 +1,26 @@
+{
+  ".": {
+    "PT_REM_RATIO": {
+      "kind": "value",
+      "signature": "declare const PT_REM_RATIO: number;",
+      "typeOnly": false
+    },
+    "ptToRem": {
+      "kind": "function",
+      "signature": "declare function ptToRem(tokenValue: string | number): string;",
+      "typeOnly": false
+    },
+    "ptToRemFilter": {
+      "kind": "function",
+      "signature": "declare function ptToRemFilter(tokenValue: unknown): boolean;",
+      "typeOnly": false
+    }
+  },
+  "./tailwind-preset": {
+    "liquidifyPreset": {
+      "kind": "value",
+      "signature": "declare const liquidifyPreset: { theme: { extend: { colors: { \"bg-primary\": string; \"bg-secondary\": string; \"bg-tertiary\": string; \"fg-primary\": string; \"fg-secondary\": string; accent: string; separator: string; label: string; \"label-secondary\": string; }; spacing: Record<string, string>; borderRadius: Record<string, string>; fontFamily: { sans: string; }; fontSize: Record<string, string>; }; }; };",
+      "typeOnly": false
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  // TS project-reference build for this package (LQ-audit Phase 4 §12/§14).
+  // Deliberately NOT `tsconfig.json`: tsup's dts step (rollup-plugin-dts)
+  // builds its own minimal, entry-only ts.Program from whatever tsconfig
+  // it is pointed at, and `composite: true` makes that ad-hoc program
+  // reject every transitively-imported file with TS6307 ("not listed
+  // within the file list of project") because composite mode demands a
+  // program whose `include` covers every file it touches — a real,
+  // reproduced incompatibility between `composite` and tsup/rollup-plugin-
+  // dts, not a hypothetical one. Keeping `composite` out of `tsconfig.json`
+  // (still used by tsup's build AND by `pnpm --filter <pkg> typecheck`)
+  // leaves both untouched; this file exists solely for `tsc -b`.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "composite": true,
+    // `./.tsbuild`, not `./dist` — tsup's publishable bundle stays
+    // untouched by this verification-only build.
+    "outDir": "./.tsbuild"
+  },
+  "include": ["src"]
+}
