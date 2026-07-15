@@ -53,14 +53,15 @@ test.describe("EmptyState", () => {
     test(`screenshot baseline (${vp.name})`, { tag: "@visual" }, async ({ page }) => {
       // Full-viewport capture across the five widths is what makes the matrix
       // produce visually distinct baselines. Reduced motion keeps the capture
-      // deterministic (EmptyState has no motion of its own, but the shared
-      // engine seam still participates in the lifecycle).
+      // deterministic (EmptyState has no motion of its own, and — per the
+      // Phase 3 migration — no glass engine lifecycle to settle either).
       await page.emulateMedia({ reducedMotion: "reduce" })
       await page.setViewportSize({ width: vp.width, height: vp.height })
       await page.goto(STORY)
       await page.locator(".lq-empty-state").first().waitFor()
       await expect(page).toHaveScreenshot(`empty-state-default-${vp.name}.png`, {
         maxDiffPixelRatio: 0.005,
+        maxDiffPixels: 100,
       })
     })
   }

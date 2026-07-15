@@ -5135,9 +5135,13 @@
 /*                                                                           */
 /* A centred icon → title → description → actions column on a fully         */
 /* transparent background (joins .lq-text as a plain presentational         */
-/* primitive — no .lq-glass class here). `.lq-empty-state-status` is the     */
-/* `role="status"` wrapper the "search" variant uses so the polite live      */
-/* region announces copy only; `actions` always renders as its sibling.     */
+/* primitive — no .lq-glass class here; EmptyState imports no useGlass and   */
+/* does not participate in the glass engine lifecycle at all — audit §7,    */
+/* registered in the glass_required.py non-glass presentational exemption   */
+/* registry). No role="status" and no live region is ever rendered — the    */
+/* root is a static region; "search" is a composed `described` state (an    */
+/* author-supplied query-bearing title + description), never a distinct     */
+/* variant or live-region mode.                                            */
 /*                                                                           */
 /* Token-driven geometry:                                                   */
 /*   --lq-empty-state-pad       ONE inset token, both padding axes          */
@@ -5211,7 +5215,8 @@
 
 /* Title — heading-level, byte-for-byte the same tokens <Text variant="title2"
    weight="bold" color="primary"> would apply (rendered as a native <h2> so it
-   can carry the id the region/status wiring needs — see empty-state.tsx). */
+   can carry the id the role="region" aria-labelledby wiring needs — see
+   empty-state.tsx). */
 .lq-empty-state-title {
   margin: 0;
   font-family: var(--lq-font-family-sans);
@@ -5222,8 +5227,9 @@
 }
 
 /* Description — byte-for-byte the same tokens <Text variant="body"
-   color="secondary"> would apply; the "search" derivation reuses this exact
-   treatment (only the copy source changes, never the colour/type role). */
+   color="secondary"> would apply; the "search" composed state reuses this
+   exact treatment (only the copy source changes, never the colour/type
+   role — search is not a distinct component variant). */
 .lq-empty-state-description {
   margin: 0;
   font-family: var(--lq-font-family-sans);
