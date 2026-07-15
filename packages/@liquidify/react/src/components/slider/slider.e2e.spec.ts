@@ -103,6 +103,22 @@ test.describe("Slider", () => {
     expect(Number(await slider.getAttribute("aria-valuenow"))).toBeGreaterThan(0.7)
   })
 
+  // RTL: the pointer→value axis mirrors, so under dir="rtl" the LEFT edge maps
+  // to max (a reading-forward, leftward drag raises the value). Behavioural
+  // assertion — paired with the JS-unit RTL test (audit §9: RTL belongs to both
+  // unit and the e2e cross-browser matrix).
+  test("RTL: pointer maps forward — left edge raises the value toward max", async ({ page }) => {
+    await page.goto(STORY)
+    await page.evaluate(() => document.documentElement.setAttribute("dir", "rtl"))
+    const slider = page.getByRole("slider", { name: "Mid" })
+    const box = await slider.boundingBox()
+    if (box === null) throw new Error("slider has no bounding box")
+    // Click near the LEFT physical edge → under RTL that is the max end.
+    await page.mouse.click(box.x + box.width * 0.1, box.y + box.height / 2)
+    expect(Number(await slider.getAttribute("aria-valuenow"))).toBeGreaterThan(0.7)
+    await page.evaluate(() => document.documentElement.removeAttribute("dir"))
+  })
+
   test("axe: no blocking accessibility violations (HIG-warn policy)", async ({ page }) => {
     await page.goto(STORY)
     const blocking = await runAxeWithHigPolicy(page, ".lq-slider")

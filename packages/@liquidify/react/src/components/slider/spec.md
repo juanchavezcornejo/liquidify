@@ -41,6 +41,11 @@ event target only; it draws no glass material of its own. It carries
 `aria-orientation="horizontal"`, an optional `aria-valuetext`, and a
 required accessible name (`aria-label` / `aria-labelledby`).
 
+The public `ref` is `Ref<HTMLDivElement>` (charter §4 rules 1–2) and
+targets this `role="slider"` root — the geometry/measurement basis and the
+single forwarded node. There are **no** secondary refs; the inner track and
+thumb are internal.
+
 Inside the root, three children:
 
 1. **Track (neutral rail)** — the maximum-track groove: a thin neutral
@@ -164,14 +169,16 @@ thumb coat resolves to a neutral grey rather than white.
 
 ## Sizes
 
-**Slider is not sizable.** `SliderProps extends ControlProps` (NOT
-`SizedControlProps`, ADR-0023): there is **no `size` prop and no
+**Slider is not sizable.** `SliderProps extends TintableControlProps<HTMLDivElement>`
+(NOT `SizedControlProps`, ADR-0023): there is **no `size` prop and no
 `SliderSize` type** — the previous `Extract<Size, "small" | "regular">`
 axis is removed entirely. Apple ships a single slider geometry, so Slider
 has one fixed track/thumb geometry, resolved from component-local
 `var(--lq-*)` tokens (never inline px, ADR-0003/0025). The
-`size_sized_controls_only` checker is satisfied because the base is
-`ControlProps`, which carries no `size`.
+`size_sized_controls_only` checker is satisfied because the base is a
+tint-only control base, which carries no `size`. The `<HTMLDivElement>`
+type argument (charter §4) narrows the forwarded `ref` to the concrete
+`role="slider"` root instead of the widened `Ref<HTMLElement>` default.
 
 The thumb reuses **Toggle's exact pill + magnifier geometry** — the rest
 pill is the same box as `--lq-toggle-thumb-w`/`-thumb-h` and the pressed
@@ -197,7 +204,17 @@ the thin track never falls below the touch floor.
   to `min + round((raw - min) / step) * step`, clamped to `[min, max]`.
   `value` and `defaultValue` clamp into range. The track width is measured
   at runtime (`getBoundingClientRect`), so `--lq-lens-x` (px) and the fill
-  width share one basis without re-encoding px in JS.
+  width share one basis without re-encoding px in JS. **Continuous
+  precision:** continuous (`step=0`) commits are quantised to a finite
+  precision derived from the range span before they reach
+  `onChange` / `aria-valuenow`, so a value never carries floating-point
+  noise (e.g. `0.30000000000000004` is emitted as `0.3`); stepped commits
+  already snap to `step`. **Bound-update re-clamp:** when `min` / `max` /
+  `step` change while a value is held, the stored value is re-clamped and
+  committed into the new range — shrinking the range **commits** the clamp
+  (an uncontrolled slider fires `onChange` with the clamped value), so a
+  later re-expansion of the bounds does **not** resurrect a stale
+  pre-clamp value; `value` / `aria-valuenow` stay at the clamped value.
 - **Clamp (rest vs. glassy):** the thumb's allowed travel depends on the
   lens-progress state. At **rest** (`--lq-lens-progress` ≈ 0, not glassy)
   the thumb is clamped so its full pill stays **inside** the track bounds —
@@ -214,7 +231,20 @@ the thin track never falls below the touch floor.
   `onPointerMove` (`e.buttons > 0`) calls `lens.moveTo(px, { follow: true })`
   so the magnifier tracks the finger; `onPointerUp` / `onPointerCancel` call
   `lens.release()` + `onEditingChanged?(false)`. The fill width tracks
-  `--lq-lens-x` 1:1 (instant, no spring).
+  `--lq-lens-x` 1:1 (instant, no spring). The pointer-to-value mapping
+  resolves against the **effective document direction** (the nearest
+  `[dir]` ancestor, else `<html dir>`): under `dir="rtl"` the track axis
+  mirrors — the **left** edge maps to `max` and the leading (right) edge to
+  `min`, so a reading-forward (leftward) drag raises the value — reusing the
+  shared `resolveDirection` RTL convention (`shared/direction.ts`, the same
+  reader `positioning.ts` uses for logical `start`/`end`).
+- **Balanced editing signal + keyboard dedup:** `onEditingChanged(false)`
+  is **guaranteed** on unmount/teardown if a gesture was in flight (so the
+  begin/end pair is always balanced, matching SwiftUI). Keyboard commits
+  share the pointer commit's cross-mode `lastEmitted` dedup, so a held key
+  at a bound — or against a controlled parent that rejects the request —
+  fires `onChange` at most **once per distinct value** rather than on every
+  key-repeat tick.
 - **Keyboard** (ARIA-APG slider, ADR-0017): `→`/`↑` increment, `←`/`↓`
   decrement by `step` (or 1% of range when `plain`/continuous); `Home` →
   `min`, `End` → `max`; `PageUp`/`PageDown` → ±10% of range. Each keypress
@@ -222,7 +252,11 @@ the thin track never falls below the touch floor.
   (spring, no `follow`) animates the thumb to the new position.
 - **Touch:** 44pt minimum hit target.
 - **Disabled:** not focusable (`tabIndex={-1}`); `pointer-events: none`;
-  dimmed fill + grey thumb.
+  dimmed fill + grey thumb. Every pointer and key handler hard-suppresses
+  when `disabled` — including `onPointerMove`, so a slider disabled
+  mid-gesture commits no stray moves (charter §3 Shape-W "every handler").
+  Toggling `disabled` **true** while the root is focused **blurs** it, so
+  focus leaves the control alongside its removal from the tab order.
 - **Motion:** reuse the lab `useLiquidLens` on the **track** (shape
   `"pill"`) verbatim — press grows the thumb into a translucent magnifier,
   drag follows the pointer, the fill tracks the lens 1:1, release contracts
@@ -248,10 +282,18 @@ the thin track never falls below the touch floor.
   `aria-labelledby`. The control renders no text of its own; the `bounds`
   glyphs (`minLabel`/`maxLabel`) are decorative (`aria-hidden`) and do not
   supply the name.
+- **RTL:** pointer-to-value mapping resolves against the effective document
+  direction, so under `dir="rtl"` the axis mirrors — the **left** edge maps
+  to `max` and a reading-forward (leftward) drag raises the value, matching
+  the platform RTL slider. The keyboard arrows keep their APG physical
+  meaning.
 - **Disabled:** since the root is a `<div role="slider">` (no native
   `disabled`), disabled state uses `aria-disabled` + a `data-disabled`
   styling hook + `pointer-events: none`, and removes the root from tab
-  order (`tabIndex={-1}`).
+  order (`tabIndex={-1}`). Every pointer/key handler additionally
+  hard-returns when `disabled` (Shape-W every-handler suppression,
+  including `onPointerMove`), and disabling a focused slider **blurs** the
+  root so focus does not linger on a control that has left the tab order.
 - **Color-only** (ADR-0019): the value is conveyed by thumb *position* and
   fill *width*, not colour alone — satisfied by construction. The `-ic`
   increased-contrast palette is automatic via the token cascade
@@ -365,8 +407,9 @@ parametrisation are a v0.1 follow-up (LQ-tbd), consistent with Toggle.
    `material_presentational_only.py`, `size_sized_controls_only.py`,
    `restricted_colors.py`, `no_default_export.py`, `no_raw_css_units.py`,
    `tsdoc_presence.py`, `tsdoc_syntax.py`, and `mutation_probe.py` all green
-   (Slider extends `ControlProps`, declares no `material`/`perf`/`size`, and
-   types `tint` as `LiquidColor`).
+   (Slider extends `TintableControlProps<HTMLDivElement>`, declares no
+   `material`/`perf`/`size`, types `tint` as `LiquidTintValue`, and forwards
+   `ref` as `Ref<HTMLDivElement>` to the `role="slider"` root).
 
 ## Out of scope
 
@@ -396,3 +439,8 @@ parametrisation are a v0.1 follow-up (LQ-tbd), consistent with Toggle.
 ---
 
 **Spec sign-off:** Juan Chavez · 2026-06-14 · LQ-711
+**Phase 3 pass:** 2026-07-14 · LQ-audit-phase-3-4 — ref narrowed to
+`Ref<HTMLDivElement>` (charter §4); keyboard/pointer commit dedup unified;
+`onPointerMove` disabled-suppressed; blur-on-disable; RTL pointer mapping;
+continuous-precision quantise; balanced `onEditingChanged` on unmount;
+bound-update re-clamp semantics.
