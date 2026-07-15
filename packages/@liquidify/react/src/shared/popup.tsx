@@ -430,6 +430,9 @@ const PopupContent = ({
     if (!isOpen || !closeOnFocusOut) return
     const panelEl = panelRef.current
     if (panelEl === null) return
+    // Restore focus to the trigger, guarded so a restore that lands after the
+    // whole component unmounts (triggerRef cleared) is a safe no-op.
+    const restoreFocus = (): void => triggerRef.current?.focus()
     const onFocusOut = (e: FocusEvent): void => {
       const next = e.relatedTarget as Node | null
       // Focus moved nowhere (window blur, pointer on a scrim): outside-
@@ -438,7 +441,18 @@ const PopupContent = ({
       // Still inside the menu, or landing back on the trigger — not a dismissal.
       if (panelEl.contains(next) || triggerRef.current?.contains(next) === true) return
       close()
-      triggerRef.current?.focus()
+      // Restore focus to the trigger (spec mandate). The focusout fires MID
+      // focus-change: a synchronous `focus()` here is clobbered when the
+      // browser then commits the in-flight move to the tabbed-to element, so
+      // the trigger never regains focus in a real engine. Re-assert on the
+      // next frame — after the browser has settled focus on that element — so
+      // our restore wins. The rAF is deliberately NOT cancelled on teardown:
+      // `close()` unmounts this panel and tears this effect down, but the
+      // restore must still fire (that IS the intended post-close behaviour).
+      // The synchronous call keeps jsdom — which has no competing native focus
+      // move and never runs the rAF — green.
+      restoreFocus()
+      requestAnimationFrame(restoreFocus)
     }
     panelEl.addEventListener("focusout", onFocusOut)
     return () => panelEl.removeEventListener("focusout", onFocusOut)
