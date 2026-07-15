@@ -1,13 +1,27 @@
 /**
  * Picker e2e + a11y + screenshot matrix — LQ-716.
  *
- * Drives the rendered Storybook surface (chrome-free /iframe.html) in real
- * Chromium: keyboard navigation (menu open/close/select, inline ArrowDown),
- * an axe accessibility scan with the HIG-warn policy (ADR-0005 downgrades
- * color-contrast on the neutral pairings to a warning), and screenshot
- * baselines across the platform × viewport matrix declared in spec.md ## Platforms.
- * Baselines land under tests/__screenshots__/ (playwright.config
- * snapshotPathTemplate).
+ * Drives the rendered Storybook surface (chrome-free /iframe.html): keyboard
+ * navigation (menu open/close/select, inline ArrowDown), an axe accessibility
+ * scan with the HIG-warn policy (ADR-0005 downgrades color-contrast on the
+ * neutral pairings to a warning), and screenshot baselines across the
+ * platform × viewport matrix declared in spec.md ## Platforms. Baselines
+ * land under tests/__screenshots__/ (playwright.config snapshotPathTemplate,
+ * keyed by `{projectName}` so Chromium/WebKit/Firefox never collide).
+ *
+ * Browser matrix (audit §6.9/§9): every behavioral test below carries
+ * `@safari` + `@firefox` so it also runs under the `visual-webkit` /
+ * `visual-firefox` Playwright projects (playwright.config `grep`), in
+ * addition to the ungrepped `visual` (Chromium) project which always runs
+ * everything. The Chromium `@visual` screenshot matrix is untouched — a
+ * single representative `@visual` case is duplicated per non-Chromium engine
+ * (`screenshot baseline — menu rest, webkit` / `, firefox`) so each engine
+ * gets its own reviewed baseline under its own `{projectName}` directory
+ * (tests/__screenshots__/.../visual-webkit/, .../visual-firefox/) without
+ * regenerating the Chromium PNGs. WebKit/Firefox glass renders without the
+ * SVG-filter-in-backdrop by design (LQ-70B grandfather) — the two committed
+ * baselines here are a first capture pending human pixel review, not yet a
+ * pre-push gate (visual_regression.py GATE_PROJECTS stays chromium-only).
  *
  * Mutation-Probe coverage: a menu-open assertion that reads aria-expanded
  * before and after clicking the trigger — removing the open handler leaves
@@ -19,6 +33,10 @@ import { expectForcedColorsFocusRing } from "../../test-utils/forced-colors"
 
 const STORY = "/iframe.html?id=controls-picker--default&viewMode=story"
 
+// Runs the behavioral matrix under WebKit + Firefox in addition to the
+// ungrepped Chromium `visual` project (playwright.config projects[].grep).
+const CROSS_ENGINE = ["@safari", "@firefox"]
+
 const VIEWPORTS = [
   { name: "sm", width: 640, height: 480 },
   { name: "md", width: 768, height: 600 },
@@ -28,7 +46,7 @@ const VIEWPORTS = [
 ] as const
 
 test.describe("Picker", () => {
-  test("menu trigger opens and closes the listbox", async ({ page }) => {
+  test("menu trigger opens and closes the listbox", { tag: CROSS_ENGINE }, async ({ page }) => {
     await page.goto(STORY)
     const trigger = page.getByRole("button", { name: "Choice" }).first()
     await expect(trigger).toHaveAttribute("aria-expanded", "false")
@@ -40,7 +58,7 @@ test.describe("Picker", () => {
     await expect(trigger).toHaveAttribute("aria-expanded", "false")
   })
 
-  test("menu: selecting an option closes the popover", async ({ page }) => {
+  test("menu: selecting an option closes the popover", { tag: CROSS_ENGINE }, async ({ page }) => {
     await page.goto(STORY)
     const trigger = page.getByRole("button", { name: "Choice" }).first()
     await trigger.click()
@@ -49,13 +67,15 @@ test.describe("Picker", () => {
     await expect(trigger).toHaveAttribute("data-value", "three")
   })
 
-  test("axe: no blocking accessibility violations (HIG-warn policy)", async ({ page }) => {
+  test("axe: no blocking accessibility violations (HIG-warn policy)", { tag: CROSS_ENGINE }, async ({ page }) => {
     await page.goto(STORY)
     const blocking = await runAxeWithHigPolicy(page, ".lq-picker")
     expect(blocking).toEqual([])
   })
 
-  test("forced-colors: focus ring survives as a system outline (WCAG 2.4.7)", async ({ page }) => {
+  test("forced-colors: focus ring survives as a system outline (WCAG 2.4.7)", { tag: CROSS_ENGINE }, async ({
+    page,
+  }) => {
     await page.goto(STORY)
     await expectForcedColorsFocusRing(page, page.getByRole("button", { name: "Choice" }).first())
   })
@@ -68,7 +88,41 @@ test.describe("Picker", () => {
       await page.getByRole("button", { name: "Choice" }).first().waitFor()
       await expect(page).toHaveScreenshot(`picker-default-${vp.name}.png`, {
         maxDiffPixelRatio: 0.005,
+        maxDiffPixels: 50,
       })
     })
   }
+
+  // Representative per-engine visual states (audit §6.9 tiered fix): one
+  // rest-state capture each for WebKit and Firefox, at the `md` viewport
+  // used across the suite's non-matrix screenshot tests. Baselines are
+  // per-`{projectName}` (playwright.config snapshotPathTemplate) so these
+  // never collide with the Chromium `visual` PNGs above.
+  test("screenshot baseline — menu rest, webkit", { tag: ["@visual", "@safari"] }, async ({ page }, testInfo) => {
+    // The `visual` (Chromium) project has no grep — it runs every test,
+    // including this one. Skip there: this baseline is keyed to WebKit's
+    // render and only makes sense under `visual-webkit`.
+    test.skip(testInfo.project.name !== "visual-webkit", "WebKit-only baseline")
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await page.setViewportSize({ width: 768, height: 600 })
+    await page.goto(STORY)
+    await page.getByRole("button", { name: "Choice" }).first().waitFor()
+    await expect(page).toHaveScreenshot("picker-default-webkit-md.png", {
+      maxDiffPixelRatio: 0.005,
+      maxDiffPixels: 50,
+    })
+  })
+
+  test("screenshot baseline — menu rest, firefox", { tag: ["@visual", "@firefox"] }, async ({ page }, testInfo) => {
+    // Same rationale as the WebKit case above, mirrored for `visual-firefox`.
+    test.skip(testInfo.project.name !== "visual-firefox", "Firefox-only baseline")
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await page.setViewportSize({ width: 768, height: 600 })
+    await page.goto(STORY)
+    await page.getByRole("button", { name: "Choice" }).first().waitFor()
+    await expect(page).toHaveScreenshot("picker-default-firefox-md.png", {
+      maxDiffPixelRatio: 0.005,
+      maxDiffPixels: 50,
+    })
+  })
 })

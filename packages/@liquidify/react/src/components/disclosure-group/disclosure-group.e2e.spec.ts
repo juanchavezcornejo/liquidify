@@ -13,12 +13,29 @@
  * Mutation-Probe coverage: an assertion that reads aria-expanded before and
  * after a header click — dropping DisclosureGroup's `setExpanded` call from
  * the header's onClick leaves aria-expanded unchanged and the test goes red.
+ *
+ * Browser matrix (audit §6.9/§9): every behavioral test below carries
+ * `@safari` + `@firefox` so it also runs under the `visual-webkit` /
+ * `visual-firefox` Playwright projects (playwright.config `grep`), in
+ * addition to the ungrepped `visual` (Chromium) project which always runs
+ * everything. The Chromium `@visual` screenshot/state-baseline matrix is
+ * untouched — one representative rest-state case is duplicated per non-
+ * Chromium engine so each gets its own reviewed baseline under its own
+ * `{projectName}` directory (tests/__screenshots__/.../visual-webkit/,
+ * .../visual-firefox/). WebKit/Firefox glass renders without the
+ * SVG-filter-in-backdrop by design (LQ-70B grandfather) — the two committed
+ * baselines here are a first capture pending human pixel review, not yet a
+ * pre-push gate (visual_regression.py GATE_PROJECTS stays chromium-only).
  */
 import { expect, test } from "@playwright/test"
 import { runAxeWithHigPolicy } from "../../test-utils/axe"
 import { expectForcedColorsFocusRing } from "../../test-utils/forced-colors"
 
 const STORY = "/iframe.html?id=controls-disclosuregroup--default&viewMode=story"
+
+// Runs the behavioral matrix under WebKit + Firefox in addition to the
+// ungrepped Chromium `visual` project (playwright.config projects[].grep).
+const CROSS_ENGINE = ["@safari", "@firefox"]
 
 const VIEWPORTS = [
   { name: "sm", width: 640, height: 480 },
@@ -29,9 +46,9 @@ const VIEWPORTS = [
 ] as const
 
 test.describe("DisclosureGroup", () => {
-  test("the expanded 'Advanced options' header carries aria-expanded=true and a resolvable aria-controls", async ({
-    page,
-  }) => {
+  test("the expanded 'Advanced options' header carries aria-expanded=true and a resolvable aria-controls", {
+    tag: CROSS_ENGINE,
+  }, async ({ page }) => {
     await page.goto(STORY)
     const header = page.getByRole("button", { name: "Advanced options" })
     await expect(header).toHaveAttribute("aria-expanded", "true")
@@ -40,9 +57,9 @@ test.describe("DisclosureGroup", () => {
     await expect(page.locator(`#${controls}`)).toBeVisible()
   })
 
-  test("the collapsed 'Collapsed by default' header carries aria-expanded=false and no content in the DOM", async ({
-    page,
-  }) => {
+  test("the collapsed 'Collapsed by default' header carries aria-expanded=false and no content in the DOM", {
+    tag: CROSS_ENGINE,
+  }, async ({ page }) => {
     await page.goto(STORY)
     const header = page.getByRole("button", { name: "Collapsed by default" })
     await expect(header).toHaveAttribute("aria-expanded", "false")
@@ -51,7 +68,7 @@ test.describe("DisclosureGroup", () => {
     await expect(page.locator(`#${controls}`)).toHaveCount(0)
   })
 
-  test("a pointer click on the header toggles the content region", async ({ page }) => {
+  test("a pointer click on the header toggles the content region", { tag: CROSS_ENGINE }, async ({ page }) => {
     await page.goto(STORY)
     const header = page.getByRole("button", { name: "Collapsed by default" })
     await expect(header).toHaveAttribute("aria-expanded", "false")
@@ -63,7 +80,9 @@ test.describe("DisclosureGroup", () => {
     await expect(page.getByText("Hidden until opened.")).toHaveCount(0)
   })
 
-  test("Space and Enter both toggle the header (WAI-ARIA Disclosure keyboard pattern)", async ({ page }) => {
+  test("Space and Enter both toggle the header (WAI-ARIA Disclosure keyboard pattern)", { tag: CROSS_ENGINE }, async ({
+    page,
+  }) => {
     await page.goto(STORY)
     const header = page.getByRole("button", { name: "Collapsed by default" })
     await header.focus()
@@ -73,7 +92,9 @@ test.describe("DisclosureGroup", () => {
     await expect(header).toHaveAttribute("aria-expanded", "false")
   })
 
-  test("a nested DisclosureGroup toggles independently of its parent (no accordion coordination)", async ({ page }) => {
+  test("a nested DisclosureGroup toggles independently of its parent (no accordion coordination)", {
+    tag: CROSS_ENGINE,
+  }, async ({ page }) => {
     await page.goto(STORY)
     const network = page.getByRole("button", { name: "Network" })
     const wifi = page.getByRole("button", { name: "Wi-Fi" })
@@ -86,13 +107,15 @@ test.describe("DisclosureGroup", () => {
     await expect(page.getByRole("button", { name: "Cellular" })).toHaveAttribute("aria-expanded", "false")
   })
 
-  test("axe: no blocking accessibility violations (HIG-warn policy)", async ({ page }) => {
+  test("axe: no blocking accessibility violations (HIG-warn policy)", { tag: CROSS_ENGINE }, async ({ page }) => {
     await page.goto(STORY)
     const blocking = await runAxeWithHigPolicy(page, ".lq-disclosure-group")
     expect(blocking).toEqual([])
   })
 
-  test("forced-colors: focus ring survives as a system outline (WCAG 2.4.7)", async ({ page }) => {
+  test("forced-colors: focus ring survives as a system outline (WCAG 2.4.7)", { tag: CROSS_ENGINE }, async ({
+    page,
+  }) => {
     await page.goto(STORY)
     await expectForcedColorsFocusRing(page, page.getByRole("button", { name: "Advanced options" }))
   })
@@ -103,7 +126,10 @@ test.describe("DisclosureGroup", () => {
     await page.goto(STORY)
     const header = page.getByRole("button", { name: "Disabled" })
     await header.scrollIntoViewIfNeeded()
-    await expect(header).toHaveScreenshot("disclosure-group-disabled.png", { maxDiffPixelRatio: 0.005 })
+    await expect(header).toHaveScreenshot("disclosure-group-disabled.png", {
+      maxDiffPixelRatio: 0.005,
+      maxDiffPixels: 50,
+    })
   })
 
   test("state baseline: focused", { tag: "@visual" }, async ({ page }) => {
@@ -112,7 +138,10 @@ test.describe("DisclosureGroup", () => {
     const header = page.getByRole("button", { name: "Advanced options" })
     await header.focus()
     await expect(header).toBeFocused()
-    await expect(header).toHaveScreenshot("disclosure-group-focused.png", { maxDiffPixelRatio: 0.005 })
+    await expect(header).toHaveScreenshot("disclosure-group-focused.png", {
+      maxDiffPixelRatio: 0.005,
+      maxDiffPixels: 50,
+    })
   })
 
   for (const vp of VIEWPORTS) {
@@ -126,7 +155,41 @@ test.describe("DisclosureGroup", () => {
       await page.locator(".lq-disclosure-group").first().waitFor()
       await expect(page).toHaveScreenshot(`disclosure-group-default-${vp.name}.png`, {
         maxDiffPixelRatio: 0.005,
+        maxDiffPixels: 50,
       })
     })
   }
+
+  // Representative per-engine visual states (audit §6.9 tiered fix): one
+  // rest-state capture each for WebKit and Firefox, at the `md` viewport
+  // used across the suite's non-matrix screenshot tests. Baselines are
+  // per-`{projectName}` (playwright.config snapshotPathTemplate) so these
+  // never collide with the Chromium `visual` PNGs above.
+  test("screenshot baseline, webkit", { tag: ["@visual", "@safari"] }, async ({ page }, testInfo) => {
+    // The `visual` (Chromium) project has no grep — it runs every test,
+    // including this one. Skip there: this baseline is keyed to WebKit's
+    // render and only makes sense under `visual-webkit`.
+    test.skip(testInfo.project.name !== "visual-webkit", "WebKit-only baseline")
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await page.setViewportSize({ width: 768, height: 600 })
+    await page.goto(STORY)
+    await page.locator(".lq-disclosure-group").first().waitFor()
+    await expect(page).toHaveScreenshot("disclosure-group-default-webkit-md.png", {
+      maxDiffPixelRatio: 0.005,
+      maxDiffPixels: 50,
+    })
+  })
+
+  test("screenshot baseline, firefox", { tag: ["@visual", "@firefox"] }, async ({ page }, testInfo) => {
+    // Same rationale as the WebKit case above, mirrored for `visual-firefox`.
+    test.skip(testInfo.project.name !== "visual-firefox", "Firefox-only baseline")
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await page.setViewportSize({ width: 768, height: 600 })
+    await page.goto(STORY)
+    await page.locator(".lq-disclosure-group").first().waitFor()
+    await expect(page).toHaveScreenshot("disclosure-group-default-firefox-md.png", {
+      maxDiffPixelRatio: 0.005,
+      maxDiffPixels: 50,
+    })
+  })
 })
