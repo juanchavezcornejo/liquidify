@@ -207,7 +207,7 @@ Exports unchanged: `SegmentedControl`, `SegmentedControlProps`, `SegmentedContro
 
 ---
 
-# Phase 3 breaking changes — Wave 4: Stepper
+# Phase 3 breaking changes — Wave 4: Slider · Stepper · DatePicker
 
 Wave-4 of the Phase 3 component migration (charter: `docs/api-conventions.md`;
 audit: `docs/audit-2026-07-unified.md`). These are **breaking** public-API
@@ -236,3 +236,21 @@ property (never declared in source or `styles.css`); the real mechanism is
 Exports: `StepperProps` replaced by `StepperValueProps` + `StepperCallbackProps`
 (both newly exported; `StepperProps` remains exported as their union).
 `StepperVariant` removed — no replacement.
+
+---
+
+## DatePicker — Phase 3 breaking-change table (v0, no compat aliases)
+
+Charter: `docs/api-conventions.md`; audit: `docs/audit-2026-07-unified.md` §6.10/§7. v0, no back-compat shims. Kinds: **type** (compile-time only), **behavior** (same name, changed runtime contract), **additive** (new surface, existing callers unaffected).
+
+| # | Change | Old contract | New contract | Kind | Severity | Migration |
+|---|--------|--------------|--------------|------|----------|-----------|
+| 1 | `ref` type narrowed | `ref?: Ref<HTMLElement>` (inherited un-narrowed); `useForwardedRef<HTMLElement>` | `DatePickerProps extends ControlProps<HTMLDivElement>`; `ref?: Ref<HTMLDivElement>`; `useForwardedRef<HTMLDivElement>` | type (runtime target identical) | Low | Consumers who typed `RefObject<HTMLElement>` narrow to `HTMLDivElement`; correctly-annotated consumers unaffected. |
+| 2 | Same-month controlled `value` sync | the value-sync effect moved the roving-tabindex stop ONLY on a month-boundary crossing; a same-month `value` A→B left `tabindex="0"` on the stale day (APG grid violation) | the effect re-resolves the roving stop on ANY controlled `value` change, same-month or cross-month; `tabindex="0"` always lands on the current `value`'s day when visible | behavior (bugfix) | High | None for correct consumers; consumers depending on the stale-stop bug break (intended). |
+| 3 | Invalid `Date` handling | any `Date` accepted, incl. `new Date("x")` → NaN arithmetic silently corrupts the grid | an invalid `Date` in `value`/`defaultValue`/`min`/`max` is rejected: falls back to the deterministic default and warns in dev (`console.error`) | behavior | Medium | Pass a valid `Date`; malformed input no longer renders a broken grid. |
+| 4 | Default determinism / SSR | `new Date()` resolved at mount AND `const today = new Date()` recomputed every render → SSR/CSR hydration divergence | "today" resolved once (stable mount value); supply `defaultValue` for a deterministic server render | behavior (SSR) | Medium | For deterministic SSR, supply `defaultValue`; the uncontrolled client-only default is unchanged visually post-mount. |
+| 5 | Bounded range | no `min`/`max`; every in-month day active; year wheel hardcoded 1900–2100 | new `min?: Date` / `max?: Date`; days outside `[min,max]` are `aria-disabled`+`data-disabled`, non-selectable, excluded from roving; the year wheel's range derives from `[min,max]` (default 1900–2100) | additive + behavioral when set | Medium | Omitting both preserves prior behavior; setting them disables out-of-range days. |
+| 6 | Localization | English names + Sunday-first hardcoded | new `locale?: string` (Intl names/numerals), `firstDayOfWeek?: 0..6`, `calendar?: string`; defaults reproduce `en-US`/Sunday-first byte-for-byte | additive | Low | Omitting all three reproduces current output; non-breaking for existing callers. |
+| 7 | `labelProps` seam | no `labelProps`; spec falsely documented one threaded to DisclosureGroup | `labelProps?: LabelProps` (shared `Pick<TextProps, …>`) threaded into the header `DisclosureGroup`'s existing `labelProps` | additive | Low | New optional prop; spec becomes truthful. |
+
+Value triad now flows through the shared `useControllableState` machine (§6.1): a controlled↔uncontrolled mode switch dev-warns; a parent re-render with an equal `value` emits no `onChange`. Exports unchanged. `spec.lock` re-signed after the spec truth-up.

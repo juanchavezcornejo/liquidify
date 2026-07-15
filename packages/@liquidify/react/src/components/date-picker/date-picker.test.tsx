@@ -25,7 +25,8 @@
 
 /// <reference types="@testing-library/jest-dom" />
 import { cleanup, fireEvent, render, screen } from "@testing-library/react"
-import { createRef } from "react"
+import { createRef, StrictMode } from "react"
+import { renderToString } from "react-dom/server"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { runAxeUnit } from "../../test-utils/axe-unit"
 import {
@@ -33,6 +34,7 @@ import {
   addMonths,
   buildMonthMatrix,
   DatePicker,
+  type DatePickerProps,
   daysInMonth,
   firstWeekday,
   isSameDay,
@@ -672,5 +674,252 @@ describe("DatePicker — ref", () => {
       />,
     )
     expect(node).toBeInstanceOf(HTMLDivElement)
+  })
+
+  it("attaches the ref to the role='group' root (charter §4)", () => {
+    const ref = createRef<HTMLDivElement>()
+    render(<DatePicker aria-label="Due date" defaultValue={SEP_23_2021} ref={ref} />)
+    expect(ref.current).toBeInstanceOf(HTMLDivElement)
+    expect(ref.current).toHaveAttribute("role", "group")
+  })
+
+  it("type: ref is narrowed to Ref<HTMLDivElement>, not Ref<HTMLElement> (charter §4)", () => {
+    // Compile-time (enforced by the typecheck gate): a widened HTMLElement ref
+    // must NOT satisfy the narrowed prop; the concrete HTMLDivElement ref must.
+    // @ts-expect-error charter §4 — DatePickerProps["ref"] is Ref<HTMLDivElement>; HTMLElement is too wide.
+    const _tooWide: DatePickerProps["ref"] = createRef<HTMLElement>()
+    void _tooWide
+    const concrete: DatePickerProps["ref"] = createRef<HTMLDivElement>()
+    expect(concrete).toBeDefined()
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 13. Same-month controlled value sync — the roving stop re-resolves on ANY
+//     external value change, not only a month-boundary crossing (audit §6.10).
+// ---------------------------------------------------------------------------
+describe("DatePicker — controlled value sync (roving stop)", () => {
+  it("a same-month controlled value A→B moves the roving tabindex to B (APG grid)", () => {
+    const { rerender } = render(<DatePicker aria-label="Due date" value={SEP_1_2021} />)
+    expect(dayCell("1 September 2021")).toHaveAttribute("tabindex", "0")
+    rerender(<DatePicker aria-label="Due date" value={SEP_23_2021} />)
+    expect(dayCell("23 September 2021")).toHaveAttribute("tabindex", "0")
+    expect(dayCell("1 September 2021")).toHaveAttribute("tabindex", "-1")
+    expect(dayCell("1 September 2021")).toHaveAttribute("aria-selected", "false")
+  })
+
+  it("keeps exactly one tabbable stop across a controlled value change and a chevron nav", () => {
+    const { container, rerender } = render(<DatePicker aria-label="Due date" value={SEP_1_2021} />)
+    const count = (): number => container.querySelectorAll('.lq-date-picker-day[tabindex="0"]').length
+    expect(count()).toBe(1)
+    rerender(<DatePicker aria-label="Due date" value={SEP_23_2021} />)
+    expect(count()).toBe(1)
+    fireEvent.click(screen.getByRole("button", { name: "Next month" }))
+    expect(count()).toBe(1)
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 14. labelProps — the header month/year DisclosureGroup label typography seam
+//     (fixes the spec phantom; charter §2).
+// ---------------------------------------------------------------------------
+describe("DatePicker — labelProps", () => {
+  const headerText = (container: HTMLElement): Element | null =>
+    container.querySelector(".lq-disclosure-group-header .lq-text")
+
+  it("threads labelProps into the header DisclosureGroup label", () => {
+    const { container } = render(labelled({ defaultValue: SEP_23_2021, labelProps: { weight: "regular" } }))
+    expect(headerText(container)).toHaveAttribute("data-weight", "regular")
+  })
+
+  it("omitting labelProps leaves DisclosureGroup's bold default", () => {
+    const { container } = render(labelled({ defaultValue: SEP_23_2021 }))
+    expect(headerText(container)).toHaveAttribute("data-weight", "bold")
+  })
+
+  it("type: labelProps is on DatePickerProps", () => {
+    const props: DatePickerProps = { "aria-label": "x", labelProps: { color: "secondary" } }
+    expect(props.labelProps?.color).toBe("secondary")
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 15. Deterministic default (SSR contract) — "today" resolved once at mount;
+//     supply defaultValue for a deterministic server render.
+// ---------------------------------------------------------------------------
+describe("DatePicker — deterministic default", () => {
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  it("resolves 'today' once at mount — a later clock tick does not move data-today", () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date(2021, 8, 15, 12))
+    const { rerender } = render(<DatePicker aria-label="Due date" />)
+    expect(dayCell("15 September 2021")).toHaveAttribute("data-today")
+    vi.setSystemTime(new Date(2021, 8, 20, 12))
+    rerender(<DatePicker aria-label="Due date" />)
+    expect(dayCell("15 September 2021")).toHaveAttribute("data-today")
+    expect(dayCell("20 September 2021")).not.toHaveAttribute("data-today")
+  })
+
+  it("SSR: renderToString is deterministic and selects the supplied defaultValue", () => {
+    const markup = <DatePicker aria-label="Due date" defaultValue={SEP_23_2021} />
+    const a = renderToString(markup)
+    const b = renderToString(markup)
+    expect(a).toBe(b)
+    expect(a).toContain("23 September 2021")
+    expect(a).toContain('aria-selected="true"')
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 16. Invalid Date sanitization — malformed input never corrupts the grid.
+// ---------------------------------------------------------------------------
+describe("DatePicker — invalid Date sanitization", () => {
+  it("rejects an invalid value: renders a valid default grid and dev-warns", () => {
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {})
+    render(<DatePicker aria-label="Due date" value={new Date("nonsense")} />)
+    for (const cell of screen.getAllByRole("gridcell")) {
+      expect(cell.getAttribute("aria-label") ?? "").not.toMatch(/NaN|Invalid/)
+    }
+    expect(spy).toHaveBeenCalledWith(expect.stringContaining("invalid Date"))
+  })
+
+  it("rejects an invalid defaultValue and dev-warns", () => {
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {})
+    render(<DatePicker aria-label="Due date" defaultValue={new Date("bad")} />)
+    expect(spy).toHaveBeenCalledWith(expect.stringContaining("`defaultValue`"))
+  })
+
+  it("rejects an invalid min/max: every day stays enabled and dev-warns", () => {
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {})
+    render(labelled({ defaultValue: SEP_23_2021, min: new Date("bad"), max: new Date("worse") }))
+    expect(dayCell("1 September 2021")).not.toHaveAttribute("data-disabled")
+    expect(spy).toHaveBeenCalledWith(expect.stringContaining("`min`"))
+    expect(spy).toHaveBeenCalledWith(expect.stringContaining("`max`"))
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 17. min / max bounded range — out-of-range days disabled; wheel range derived.
+// ---------------------------------------------------------------------------
+describe("DatePicker — min/max bounded range", { timeout: 15_000 }, () => {
+  const RANGE = { min: new Date(2021, 8, 10), max: new Date(2021, 8, 20) }
+
+  it("disables days outside [min,max]: aria-disabled, data-disabled, non-tabbable, non-selectable", () => {
+    const onChange = vi.fn()
+    render(labelled({ defaultValue: new Date(2021, 8, 15), onChange, ...RANGE }))
+    for (const outside of ["5 September 2021", "25 September 2021"]) {
+      expect(dayCell(outside)).toHaveAttribute("aria-disabled", "true")
+      expect(dayCell(outside)).toHaveAttribute("data-disabled")
+      expect(dayCell(outside)).toHaveAttribute("tabindex", "-1")
+    }
+    fireEvent.click(dayCell("5 September 2021"))
+    expect(onChange).not.toHaveBeenCalled()
+    // Boundary days (inclusive) and interior days stay enabled + selectable.
+    expect(dayCell("10 September 2021")).not.toHaveAttribute("data-disabled")
+    expect(dayCell("20 September 2021")).not.toHaveAttribute("data-disabled")
+    fireEvent.click(dayCell("12 September 2021"))
+    expect(onChange).toHaveBeenCalledTimes(1)
+  })
+
+  it("a selected day below min is not the roving stop; the first in-range day is", () => {
+    render(labelled({ defaultValue: new Date(2021, 8, 5), min: new Date(2021, 8, 10) }))
+    expect(dayCell("10 September 2021")).toHaveAttribute("tabindex", "0")
+    expect(dayCell("5 September 2021")).toHaveAttribute("tabindex", "-1")
+  })
+
+  it("an entirely out-of-range month leaves no day tabbable", () => {
+    const { container } = render(labelled({ defaultValue: new Date(2021, 8, 15), ...RANGE }))
+    fireEvent.click(screen.getByRole("button", { name: "Next month" }))
+    expect(screen.getByRole("grid", { name: "October 2021" })).toBeInTheDocument()
+    expect(container.querySelectorAll('.lq-date-picker-day[tabindex="0"]')).toHaveLength(0)
+  })
+
+  it("derives the year wheel range from [min,max]", () => {
+    render(labelled({ defaultValue: new Date(2021, 8, 15), min: new Date(2019, 0, 1), max: new Date(2023, 11, 31) }))
+    const header = document.querySelector<HTMLButtonElement>(".lq-disclosure-group-header")
+    if (header === null) throw new Error("expected a disclosure header")
+    fireEvent.click(header)
+    expect(screen.getByRole("option", { name: "2019" })).toBeInTheDocument()
+    expect(screen.getByRole("option", { name: "2023" })).toBeInTheDocument()
+    expect(screen.queryByRole("option", { name: "2018" })).not.toBeInTheDocument()
+    expect(screen.queryByRole("option", { name: "1900" })).not.toBeInTheDocument()
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 18. Localization — locale / firstDayOfWeek / calendar (Intl-driven), with the
+//     default (all omitted) reproducing the historic English/Sunday-first grid.
+// ---------------------------------------------------------------------------
+describe("DatePicker — localization", () => {
+  it("locale='fr-FR' renders French month/weekday names and a Monday-first header", () => {
+    render(labelled({ defaultValue: SEP_23_2021, locale: "fr-FR" }))
+    expect(screen.getByRole("grid", { name: "septembre 2021" })).toBeInTheDocument()
+    expect(screen.getByRole("gridcell", { name: "23 septembre 2021" })).toBeInTheDocument()
+    const headers = screen.getAllByRole("columnheader")
+    expect(headers[0]).toHaveAccessibleName("lundi") // fr-FR derives Monday-first
+    expect(headers.map((h) => h.getAttribute("aria-label"))).toContain("dimanche")
+  })
+
+  it("firstDayOfWeek=1 (Monday) reorders headers and reduces the leading pad count", () => {
+    const { container } = render(labelled({ defaultValue: SEP_23_2021, firstDayOfWeek: 1 }))
+    expect(screen.getAllByRole("columnheader")[0]).toHaveAccessibleName("Monday")
+    // September 2021 starts Wednesday; Monday-first → 2 leading pads (Sunday-first was 3).
+    const firstWeek = container.querySelectorAll(".lq-date-picker-week")[0]
+    expect(firstWeek?.querySelectorAll(".lq-date-picker-pad")).toHaveLength(2)
+  })
+
+  it("calendar='gregory' is accepted; default output stays English/Sunday-first (regression guard)", () => {
+    render(labelled({ defaultValue: SEP_23_2021, calendar: "gregory" }))
+    expect(screen.getByRole("grid", { name: "September 2021" })).toBeInTheDocument()
+    const headers = screen.getAllByRole("columnheader")
+    expect(headers[0]).toHaveAccessibleName("Sunday")
+    expect(headers[0]).toHaveTextContent("SUN")
+    expect(headers[6]).toHaveAccessibleName("Saturday")
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 19. §8 controlled contracts — mode switch, later defaultValue, same-value,
+//     at-most-once, StrictMode.
+// ---------------------------------------------------------------------------
+describe("DatePicker — §8 controlled contracts", () => {
+  it("ignores a later defaultValue once controlled", () => {
+    const { rerender } = render(<DatePicker aria-label="Due date" value={SEP_1_2021} />)
+    rerender(<DatePicker aria-label="Due date" value={SEP_1_2021} defaultValue={SEP_23_2021} />)
+    expect(dayCell("1 September 2021")).toHaveAttribute("aria-selected", "true")
+  })
+
+  it("a parent re-render with an equal value emits no onChange", () => {
+    const onChange = vi.fn()
+    const { rerender } = render(<DatePicker aria-label="Due date" value={SEP_23_2021} onChange={onChange} />)
+    rerender(<DatePicker aria-label="Due date" value={new Date(2021, 8, 23)} onChange={onChange} />)
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it("dev-warns on a controlled↔uncontrolled mode switch", () => {
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {})
+    const { rerender } = render(<DatePicker aria-label="Due date" value={SEP_1_2021} />)
+    rerender(<DatePicker aria-label="Due date" />)
+    expect(spy).toHaveBeenCalledWith(expect.stringContaining("controlled"))
+  })
+
+  it("clicking the already-selected day fires onChange exactly once (at most once)", () => {
+    const onChange = vi.fn()
+    render(labelled({ defaultValue: SEP_23_2021, onChange }))
+    fireEvent.click(dayCell("23 September 2021"))
+    expect(onChange).toHaveBeenCalledTimes(1)
+    expect(onChange.mock.calls[0]?.[0]).toBeInstanceOf(Date)
+  })
+
+  it("mounts cleanly under StrictMode with exactly one tabbable stop", () => {
+    const { container } = render(
+      <StrictMode>
+        <DatePicker aria-label="Due date" defaultValue={SEP_23_2021} />
+      </StrictMode>,
+    )
+    expect(container.querySelectorAll('.lq-date-picker-day[tabindex="0"]')).toHaveLength(1)
   })
 })
