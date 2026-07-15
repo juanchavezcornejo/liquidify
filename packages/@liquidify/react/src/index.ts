@@ -110,7 +110,7 @@ export type {
 export { Sheet } from "./components/sheet/sheet"
 export type { SliderProps, SliderVariant } from "./components/slider/slider"
 export { Slider } from "./components/slider/slider"
-export type { StepperProps, StepperVariant } from "./components/stepper/stepper"
+export type { StepperCallbackProps, StepperProps, StepperValueProps } from "./components/stepper/stepper"
 export { Stepper } from "./components/stepper/stepper"
 export type {
   TextColor,
