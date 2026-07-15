@@ -45,6 +45,14 @@ describe("@liquidify/react barrel", () => {
     expect(Array.isArray(api.THEME_SCHEMES)).toBe(true)
   })
 
+  it("re-exports ICON_NAMES — the runtime companion to the strict IconName type (audit §7)", () => {
+    expect(Array.isArray(api.ICON_NAMES)).toBe(true)
+    expect(api.ICON_NAMES.length).toBeGreaterThan(0)
+    for (const name of api.ICON_NAMES) {
+      expect(typeof name).toBe("string")
+    }
+  })
+
   it("exposes exactly the documented value exports", () => {
     expect(Object.keys(api).sort()).toEqual([
       "ActionSheet",
@@ -58,6 +66,7 @@ describe("@liquidify/react barrel", () => {
       "Form",
       "Gauge",
       "GroupBox",
+      "ICON_NAMES",
       "Icon",
       "LIQUID_ACCENT",
       "LIQUID_COLORS",
