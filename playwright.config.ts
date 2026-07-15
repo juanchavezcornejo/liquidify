@@ -60,27 +60,32 @@ export default defineConfig({
       name: 'visual',
       use: { ...devices['Desktop Chrome'] },
     },
-    // `visual-webkit` (Safari) runs only `@safari`-tagged tests — the glass
-    // isolation baselines and the SVG-filter-fallback contract. Scoping by tag
-    // means Chromium-only specs (e.g. the Button composite baselines) are not
-    // forced to carry a second, Safari-rendered baseline they do not need.
+    // `visual-webkit` (Safari) runs `@safari`-tagged tests — the glass
+    // isolation baselines and the SVG-filter-fallback contract — PLUS
+    // `@browser-matrix`-tagged tests (audit §6.9/§9 "Browser matrix": full
+    // behavior coverage per interactive component across Chromium/WebKit/
+    // Firefox, not just Chromium visuals). Scoping by tag means Chromium-only
+    // specs (e.g. the Button composite baselines) are not forced to carry a
+    // second, Safari-rendered baseline they do not need.
     {
       name: 'visual-webkit',
       use: { ...devices['Desktop Safari'] },
-      grep: /@safari/,
+      grep: /@safari|@browser-matrix/,
     },
-    // `visual-firefox` (Gecko) is wired for the eventual cross-browser matrix
-    // (LQ-70B · B5) but, like `visual-webkit`, runs only its own tag — and NO
-    // spec is tagged `@firefox` yet, so it is an inert no-op today (0 specs ⇒
-    // the binary is never launched). The pre-push gate does NOT select it
-    // (visual_regression.py `GATE_PROJECTS` is chromium-only): Firefox renders
-    // glass differently by design, so its per-component baselines need human
-    // pixel-review first. Do not tag a spec `@firefox` until the firefox binary
-    // is installed in the CI verify job (ci.yml `playwright install`).
+    // `visual-firefox` (Gecko) runs `@firefox`-tagged tests PLUS
+    // `@browser-matrix`-tagged tests — the same audit §6.9/§9 behavior-matrix
+    // rationale as `visual-webkit` above. The pre-push gate does NOT select
+    // either non-Chromium project (visual_regression.py `GATE_PROJECTS` is
+    // chromium-only): Safari and Firefox render glass differently by design,
+    // so their per-component *visual* baselines still need human pixel-review
+    // before they could gate. `@browser-matrix` specs are activation/keyboard/
+    // a11y/geometry assertions (not `toHaveScreenshot`), so they carry no such
+    // baseline-review dependency and are safe to run unconditionally once the
+    // firefox binary is installed (ci.yml `playwright install`).
     {
       name: 'visual-firefox',
       use: { ...devices['Desktop Firefox'] },
-      grep: /@firefox/,
+      grep: /@firefox|@browser-matrix/,
     },
   ],
 });
