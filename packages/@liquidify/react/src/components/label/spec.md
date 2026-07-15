@@ -13,6 +13,15 @@ already-approved, already-implemented `label.tsx`; this spec documents that
 implementation as built, not a design proposal preceding it (see Out of
 scope for what that means for visual-parity grading).
 
+**Phase 3 migration (charter conformance):** the typography seam is renamed
+`titleProps` → `labelProps` (charter §2, BINDING — the catalog-wide seam
+name) with no compatibility alias, the public `LabelTextProps` type alias is
+removed in favor of the shared `shared/text-label` `LabelProps` seam type
+(charter §2.2), and the inherited `ref` narrows from `Ref<HTMLElement>` to
+`Ref<HTMLSpanElement>` (charter §4, targeting the root `<span>`). See the
+SwiftUI → React prop map and Acceptance criteria below for the conforming
+shape.
+
 ## Purpose
 
 Pair a leading icon with a title so the two read as one unit — the "gear +
@@ -69,7 +78,7 @@ Inside the root, in fixed leading→trailing order:
    The title itself routes through the shared `TextLabel` guard
    (`shared/text-label.tsx`, ADR-0028): a `string | number` title renders
    through an internal `Text` (`as`, `variant="body"`, `color="primary"`,
-   `{...titleProps}` spread last so a consumer override wins); any other
+   `{...labelProps}` spread last so a consumer override wins); any other
    `ReactNode` passes through unwrapped so the caller keeps ownership of its
    own typography (no double-`.lq-text` nesting).
 
@@ -80,14 +89,25 @@ class swap), **not** by a `.lq-label[data-variant="…"]` CSS rule; no such
 attribute selector exists in `styles.css` today (contrast `.lq-button
 [data-variant="…"]`, which does drive fill/border).
 
-There is no Storybook page yet (`label.stories.tsx` does not exist — this
-build is a stub per the `label.tsx` TSDoc `@remarks` TODO). A future
-`Presentational/Label` page, once authored, should draw its StorySections
-from `STORY_SECTION_VOCAB`: a `Styles` section sweeping the three `variant`
-values side by side, and an `Icons` section showing the icon+title pairing
-with a representative glyph (mirroring `GroupBox`'s `Icons` section, which
-already stages a `Label`-shaped icon+text composite). This is a plan for
-follow-up work, not a claim about what exists today.
+**`children` role (charter §8):** none. Label takes no `children` prop at
+all — its content flows exclusively through `title` (required) and `icon`
+(optional). This is a declared axis for the `children_role` gate, not an
+omission: SwiftUI's `Label` initialisers accept `title`/`icon` arguments,
+never freeform child content, and this component preserves that shape.
+
+The forwarded `ref` (charter §4) is typed to the concrete rendered root
+element — `Ref<HTMLSpanElement>` — and always targets the outer
+`<span class="lq-label">`, regardless of the title's `as` axis (which only
+ever changes the *title's* element, never the ref root).
+
+The shipped `Presentational/Label` Storybook page (`label.stories.tsx`)
+draws its single `Default` story from `STORY_SECTION_VOCAB`'s `Styles`
+convention: a `Row` sweeping the three `variant` values side by side
+(`titleAndIcon`/`iconOnly`/`titleOnly`), each instance sharing the same
+`title="Settings"` + gear `icon`. `argTypes` exposes `title` (text control),
+`variant` (radio over the three values), `as` (select over the supported
+title elements), and hides `icon`/`labelProps` from the Controls table
+(object-shaped, no meaningful literal control).
 
 ## Variants
 
@@ -102,13 +122,25 @@ CSS attribute selector currently reads it).
 | `"iconOnly"` | `.labelStyle(.iconOnly)` | Icon visible; title still rendered but visually hidden (`.lq-label-visually-hidden`) so it remains the accessible name — VoiceOver reads the title even though nothing shows it. |
 | `"titleOnly"` | `.labelStyle(.titleOnly)` | Title visible; icon dropped entirely from the DOM (not merely hidden) — no `icon` prop value ever reaches the render in this variant. |
 
-There is no `tint`, no `size`, and no `material`/`perf` prop — `LabelProps`
-extends the plain `ControlProps` base (ADR-0023), not `TintableControlProps`,
+There is no `tint`, no `size`, and no `material`/`perf` prop — `LabelProps
+extends ControlProps<HTMLSpanElement>` (ADR-0023), not `TintableControlProps`,
 `SizedControlProps`, or `PresentationalProps`. Nothing in `tmp/refs/label.md`
 exposes a tinted, sized, or material-tunable label; SwiftUI's own `Label`
 carries no such axis either (colour/size come from the ambient environment
 or an enclosing control, never a `Label`-local modifier in the vocabulary
-bundle).
+bundle). The `<HTMLSpanElement>` type argument (charter §4) narrows the
+inherited `ref?: Ref<HTMLSpanElement>` to the concrete root element Label
+always renders — no other `@liquidify/react` component's `ControlProps`
+extension left this generic at its untyped `HTMLElement` default other than
+TextField, which narrowed it first (audit §7 cross-component item 7).
+
+The typography seam is named `labelProps` (charter §2, BINDING — the one
+name every catalog component uses for its per-instance `Text` override,
+spread last). Label was previously the sole catalog component naming this
+seam `titleProps` with its own public `LabelTextProps` alias; both are gone
+as of this migration — `LabelTextProps` is no longer exported from the
+package entry point (charter §2.2). A consumer that needs the seam's shape
+reaches it structurally via `LabelProps["labelProps"]`.
 
 ### SwiftUI → React prop map
 
@@ -121,11 +153,11 @@ bundle).
 | `.labelStyle(_:)` + `.automatic`/`.titleAndIcon`/`.iconOnly`/`.titleOnly` | `variant?: "titleAndIcon" \| "iconOnly" \| "titleOnly"` | A style *modifier* becomes one `variant` prop, never a fan of booleans (`showIcon`/`showTitle`). `.automatic` collapses into `"titleAndIcon"` (the default) since every reference use of `.automatic` resolves to showing both. |
 | *(no title-only single-argument `Label(_:)` exists in SwiftUI)* | `variant="titleOnly"` (title always required as a separate prop) | SwiftUI has no bare-title initialiser (`tmp/refs/label.md` §Initialisers note); this component preserves that shape — `title` is a required prop regardless of `variant`, and `"titleOnly"` is a *presentation* choice, not a different constructor. |
 | *(no analogue — web-only)* | `as?: TextElement`, default `"span"` | The HTML element the title's `Text` renders as (`span`/`div`/`p`/`b`/`strong`/`i`/`em`/`pre`/`code`/`sup`/`sub`) — a semantic-HTML affordance SwiftUI has no need for (it has no DOM). Applies only when the title is a `string`/`number` wrapped by `TextLabel`. |
-| *(no analogue — web-only, ADR-0028)* | `titleProps?: LabelTextProps` (`Pick<TextProps, "variant" \| "weight" \| "color" \| "tint" \| "tracking" \| "transform" \| "italic" \| "lineHeight" \| "wrap">`) | Per-instance typography override for the title, spread last so an explicit value wins over the component default (`variant="body"`, `color="primary"`). |
+| *(no analogue — web-only, ADR-0028/charter §2)* | `labelProps?: LabelProps["labelProps"]` (`Pick<TextProps, "variant" \| "weight" \| "color" \| "tint" \| "tracking" \| "transform" \| "italic" \| "lineHeight" \| "wrap">` — the shared `shared/text-label` Text seam) | Per-instance typography override for the title, spread last so an explicit value wins over the component default (`variant="body"`, `color="primary"`). Named `labelProps` (not `titleProps`) to match the catalog-wide seam name (charter §2); no public `LabelTextProps` alias — the shape is reachable via `LabelProps["labelProps"]`. |
 
 **Controlled-triad splits:** none. Label has no `value`/`checked` and no
 `onChange` — ADR-0015/0017's controlled-triad marker does not apply; it is a
-pure, stateless function of `title`/`icon`/`variant`/`as`/`titleProps` (plus
+pure, stateless function of `title`/`icon`/`variant`/`as`/`labelProps` (plus
 standard passthrough props).
 
 ## States
@@ -154,8 +186,9 @@ model.
 
 ## Sizes
 
-**Not sizable.** `LabelProps extends ControlProps` (ADR-0023) — no `size`
-axis; geometry is fixed (the icon and title each size to their own content,
+**Not sizable.** `LabelProps extends ControlProps<HTMLSpanElement>`
+(ADR-0023) — no `size` axis; geometry is fixed (the icon and title each
+size to their own content,
 gapped by the fixed `--lq-label-gap` token). `tmp/refs/label.md` exposes no
 `controlSize`/size-sweep axis for `Label` either. Label has no interactive
 hit target of its own to clamp — it is not focusable, takes no gesture, and
@@ -258,7 +291,7 @@ selectors, never inline `style` (`styles.css:5899-5939`).
   selectors — `variant="body"` resolves `--lq-font-size-body` /
   `--lq-line-height-body`; `color="primary"` resolves
   `light-dark(var(--lq-color-label-primary-light),
-  var(--lq-color-label-primary-dark))`. A `titleProps` override substitutes
+  var(--lq-color-label-primary-dark))`. A `labelProps` override substitutes
   any of these via `Text`'s own `data-variant`/`data-color` token
   selectors; Label itself owns no typography/colour tokens.
 - **Icon:** whatever token surface the caller's own `icon` node carries
@@ -290,9 +323,8 @@ platform).
 
 The column headers below are **viewport breakpoints** (the canonical
 labels `viewport_matrix.py` requires), NOT the `variant` prop. The matrix
-asserts every (platform, viewport) cell is visited by the e2e screenshot
-suite once e2e coverage exists (see Out of scope — no `label.e2e.spec.ts`
-is authored yet).
+asserts every (platform, viewport) cell is visited by the shipped
+`label.e2e.spec.ts` screenshot suite.
 
 |         | sm | md | lg | xl | 2xl |
 |---------|----|----|----|----|-----|
@@ -316,11 +348,12 @@ HIG/API references:
    branch.
 2. `pnpm --filter @liquidify/react test` is green; line coverage 100%,
    branch coverage ≥85% (ADR-0002 floor).
-3. `pnpm --filter @liquidify/react e2e` is green once authored (see Out of
-   scope — no `label.e2e.spec.ts`/`label.stories.tsx` exist yet); visual
-   baselines are not required for this gate, since this build explicitly
-   skipped the simulator-reference pipeline (no `refs/sim/label/` render to
-   grade against — see Out of scope).
+3. `pnpm --filter @liquidify/react e2e` is green: `label.e2e.spec.ts` and
+   `label.stories.tsx` are present and MUST be green; visual baselines exist
+   (`label-default-<vp>.png` for every viewport in §Platforms). Perceptual-
+   parity grading against an authentic demo-app render does not apply, since
+   this build explicitly skipped the simulator-reference pipeline (no
+   `refs/sim/label/` render to grade against — see Out of scope).
 4. The mutation probe inserted in step 05 (once the test-authoring phase
    runs) was confirmed red before being removed; `Mutation-Probe:` trailer
    present on the test commit.
@@ -328,12 +361,12 @@ HIG/API references:
    `shared_props_base.py`, `glass_required.py`,
    `material_presentational_only.py`, `size_sized_controls_only.py`,
    `no_default_export.py`, `no_raw_css_units.py`, `css_namespaced.py`,
-   `theme_aware_color.py`, `tsdoc_presence.py`, `tsdoc_syntax.py`, and
-   `mutation_probe.py` all green (`LabelProps extends ControlProps`;
-   declares no `material`/`perf`/`size`/`tint`; no `--lq-label-pad`
-   declared, so `padding_symmetry.py` does not fire for this component;
-   `useGlass()` called every render, its props never applied — no glass
-   surface). `viewport_matrix.py` applies once e2e coverage lands.
+   `theme_aware_color.py`, `tsdoc_presence.py`, `tsdoc_syntax.py`,
+   `viewport_matrix.py`, and `mutation_probe.py` all green (`LabelProps
+   extends ControlProps<HTMLSpanElement>`; declares no
+   `material`/`perf`/`size`/`tint`; no `--lq-label-pad` declared, so
+   `padding_symmetry.py` does not fire for this component; `useGlass()`
+   called every render, its props never applied — no glass surface).
 6. `title` is a required prop (a TypeScript compile-time guarantee, not
    just a runtime check) — no `Label` instance can omit it, mirroring
    SwiftUI's own "every initialiser mandates a title" contract — verified
@@ -356,8 +389,16 @@ HIG/API references:
     asserting their absence.
 11. A `string`/`number` `title` routes through `TextLabel` into an internal
     `Text` (`variant="body"`, `color="primary"`, overridable via
-    `titleProps`); a non-primitive `ReactNode` `title` passes through
+    `labelProps`); a non-primitive `ReactNode` `title` passes through
     unwrapped — verified by a unit test covering both shapes.
+12. The typography seam is named `labelProps` (not `titleProps`) and its
+    precedence is spread-last — an explicit `labelProps` value always wins
+    over the component's computed default (charter §2 conformance) —
+    verified by unit tests overriding both `color` and `variant`.
+13. `ref` is typed `Ref<HTMLSpanElement>` and attaches to the rendered root
+    `<span>` in a real, queryable DOM fixture (`document.contains`),
+    regardless of the title's `as` value (charter §4 rule 4) — verified by
+    unit tests using `createRef<HTMLSpanElement>()`.
 
 ## Out of scope
 
@@ -369,11 +410,10 @@ HIG/API references:
   component and is deferred — there is no reference render to grade
   against. If a `refs/sim/label/` capture is produced later, this spec
   should be revisited against it and any drift reconciled.
-- **`label.e2e.spec.ts` / `label.stories.tsx` / `index.ts` export** — per
-  the `label.tsx` TSDoc `@remarks` TODO, the build is presently a stub:
-  `spec.md` (this document), unit tests, e2e tests, Storybook stories, and
-  the package-entry export are outstanding `/implement`-pipeline work, not
-  covered by this spec's authoring.
+- **Shipped deliverables** — `spec.md` (this document), unit tests
+  (`label.test.tsx`), e2e tests (`label.e2e.spec.ts`), Storybook stories
+  (`label.stories.tsx`), and the package-entry export (`index.ts`) all ship
+  with this build; none are outstanding.
 - **Dedicated `systemImage`/`image` name-lookup props** — SwiftUI's
   convenience initialisers accept a symbol/asset **name** and resolve the
   glyph internally; this component instead accepts a pre-rendered `icon:
