@@ -35,6 +35,7 @@
  * form and are stamped through the DOM API).
  */
 import { arrow, autoUpdate, computePosition, flip, offset, type Placement, shift, size } from "@floating-ui/dom"
+import { resolveDirection } from "./direction"
 
 /** A physical side of the anchor the panel can sit on. */
 export type PhysicalSide = "top" | "bottom" | "left" | "right"
@@ -70,10 +71,7 @@ export const COLLISION_PADDING_PX = 8
  */
 export const resolveLogicalSide = (side: LogicalSide, el: Element | null): PhysicalSide => {
   if (side !== "start" && side !== "end") return side
-  const dir =
-    el?.closest("[dir]")?.getAttribute("dir") ??
-    (typeof document !== "undefined" ? document.documentElement.getAttribute("dir") : null)
-  const isRtl = dir?.toLowerCase() === "rtl"
+  const isRtl = resolveDirection(el) === "rtl"
   if (side === "start") return isRtl ? "right" : "left"
   return isRtl ? "left" : "right"
 }
