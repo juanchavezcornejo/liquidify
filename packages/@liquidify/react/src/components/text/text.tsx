@@ -40,6 +40,23 @@ import "../../styles.css"
 export type { ControlProps, LiquidColor } from "../../liquid-component-props"
 
 /**
+ * Maps a {@link TextElement} to the concrete DOM interface it renders — the
+ * `ref` target type for {@link TextProps.ref}, narrowed per `as` (charter §4
+ * rule 3). `span` is the default; `p` / `pre` / `div` get their own interface;
+ * every remaining inline tag (`b · strong · i · em · code · sup · sub`) shares
+ * the plain `HTMLElement` interface (no dedicated DOM subtype exists for them).
+ */
+export type HTMLElementFor<E extends TextElement> = E extends "p"
+  ? HTMLParagraphElement
+  : E extends "pre"
+    ? HTMLPreElement
+    : E extends "div"
+      ? HTMLDivElement
+      : E extends "span"
+        ? HTMLSpanElement
+        : HTMLElement
+
+/**
  * The SwiftUI `Font.TextStyle` ramp — Text's primary typographic axis. Each
  * value maps 1:1 to a `--lq-font-size-* / --lq-line-height-* / --lq-letter-spacing-*`
  * token trio (`title → title1` and `caption → caption1` are the only non-identity
@@ -74,8 +91,10 @@ export type TextWeight =
  * The Apple label-colour hierarchy (SwiftUI `.foregroundStyle(.secondary)` etc.) —
  * `primary` / `secondary` / `tertiary` / `quaternary` map to the
  * `--lq-color-label-*` token pairs (de-emphasis increases down the scale).
+ * `inherit` is the host-colour seam (ADR-0028): it takes the colour of the
+ * surrounding element instead of forcing a label-hierarchy colour.
  */
-export type TextColor = "primary" | "secondary" | "tertiary" | "quaternary"
+export type TextColor = "primary" | "secondary" | "tertiary" | "quaternary" | "inherit"
 
 /**
  * Named line-height (leading) scale — the SwiftUI `.lineSpacing(_:)` analogue.
@@ -104,14 +123,19 @@ export type TextElement = "span" | "div" | "p" | "b" | "strong" | "i" | "em" | "
 /**
  * Props for the {@link Text} component.
  *
- * Extends {@link ControlProps} — the plain (tint-free, non-sized) base — so the
- * overridable surface `className` and the forwarded `ref` are inherited. As a
- * presentational primitive Text exposes **no** `material` / `perf` (it renders no
- * glass surface) and **no** `size` (its scale is the {@link TextProps.variant}
- * ramp, not the geometry scale). It re-declares its own `tint` as a
- * {@link LiquidColor} system hue (a colour, not a control accent).
+ * Generic over `As` — the {@link TextElement} `as` renders (charter §4 rule 3),
+ * default `"span"` — so `ref` narrows to {@link HTMLElementFor}`<As>` instead of
+ * a bare `Ref<HTMLElement>`: `ref` on a default `<Text ref={r} />` is
+ * `Ref<HTMLSpanElement>`, on `<Text as="p" ref={r} />` it is
+ * `Ref<HTMLParagraphElement>`, and so on. Extends {@link ControlProps} — the
+ * plain (tint-free, non-sized) base — so the overridable surface `className`
+ * and the narrowed `ref` are inherited. As a presentational primitive Text
+ * exposes **no** `material` / `perf` (it renders no glass surface) and **no**
+ * `size` (its scale is the {@link TextProps.variant} ramp, not the geometry
+ * scale). It re-declares its own `tint` as a {@link LiquidColor} system hue (a
+ * colour, not a control accent).
  */
-export interface TextProps extends ControlProps {
+export interface TextProps<As extends TextElement = "span"> extends ControlProps<HTMLElementFor<As>> {
   /** The content to render with the resolved typography. */
   readonly children?: ReactNode
 
@@ -145,7 +169,7 @@ export interface TextProps extends ControlProps {
    *
    * @defaultValue `"primary"`
    */
-  readonly color?: TextColor | "inherit"
+  readonly color?: TextColor
 
   /**
    * Line height — a named leading scale (the SwiftUI `.lineSpacing(_:)` analogue).
@@ -192,13 +216,22 @@ export interface TextProps extends ControlProps {
   /**
    * The rendered HTML element — polymorphic over the inline/block typographic
    * set, so Text carries the right semantics (`<p>`, `<strong>`, `<code>`, …).
+   * Drives the {@link TextProps.ref} target type: `<Text as="p">` narrows
+   * `ref` to `Ref<HTMLParagraphElement>`, not a bare `Ref<HTMLElement>`.
    *
    * @defaultValue `"span"`
    */
-  readonly as?: TextElement
+  readonly as?: As
 
-  /** Forwarded ref to the rendered element. */
-  readonly ref?: Ref<HTMLElement>
+  /**
+   * Forwarded ref to the rendered element — its type is conditional on
+   * {@link TextProps.as} via {@link HTMLElementFor}: `HTMLSpanElement` by
+   * default, `HTMLParagraphElement` for `as="p"`, `HTMLPreElement` for
+   * `as="pre"`, `HTMLDivElement` for `as="div"`, and `HTMLElement` for the
+   * remaining inline tags (`b · strong · i · em · code · sup · sub`) — never a
+   * bare `Ref<HTMLElement>` (charter §4).
+   */
+  readonly ref?: Ref<HTMLElementFor<As>>
 }
 
 /**
@@ -209,7 +242,9 @@ export interface TextProps extends ControlProps {
  * `data-italic` styling hooks. All typography resolves from `--lq-*` tokens in
  * CSS; the component computes no geometry in JS.
  *
- * @param props - See {@link TextProps}.
+ * @param props - See {@link TextProps}. Generic over `As` — the {@link TextElement}
+ *   `as` renders — so a consumer's `ref` narrows per instantiation instead of
+ *   staying a bare `Ref<HTMLElement>` (charter §4).
  *
  * @remarks
  * - Named export only. No default export (ADR-0016, biome).
@@ -222,7 +257,7 @@ export interface TextProps extends ControlProps {
  * <Text variant="title" weight="bold">Settings</Text>
  * ```
  */
-export const Text = ({
+export const Text = <As extends TextElement = "span">({
   children,
   variant = "body",
   weight,
@@ -236,7 +271,7 @@ export const Text = ({
   as,
   className,
   ref: forwardedRef,
-}: TextProps): ReactElement => {
+}: TextProps<As>): ReactElement => {
   // Engine seam (D3 / glass_required): Text participates in the glass engine
   // lifecycle — the shared SVG filter host mounts — but renders PLAIN type, so
   // the `lq-glass` surface class and its backdrop-filter are intentionally not
