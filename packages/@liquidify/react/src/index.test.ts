@@ -8,7 +8,8 @@
  * (ADR-0002 line floor) and guards the public API shape against an accidental
  * drop or rename of a named export.
  */
-import { describe, expect, it } from "vitest"
+import { describe, expect, expectTypeOf, it } from "vitest"
+import type { FormBodyProps, FormHeaderProps } from "./index"
 import * as api from "./index"
 
 describe("@liquidify/react barrel", () => {
@@ -43,6 +44,15 @@ describe("@liquidify/react barrel", () => {
     expect(Array.isArray(api.LIQUID_TINTS)).toBe(true)
     expect(Array.isArray(api.SIZE_SCALE)).toBe(true)
     expect(Array.isArray(api.THEME_SCHEMES)).toBe(true)
+  })
+
+  it("exports FormBodyProps / FormHeaderProps from the package root (audit §7 P2)", () => {
+    // Type-level: fails to compile (and to typecheck via `pnpm -w typecheck`)
+    // if either type is not re-exported from the barrel — Form.Body / Form.Header
+    // / Form.Footer are public compound sub-components, so their prop types must
+    // be independently importable for JSX prop typing.
+    expectTypeOf<FormBodyProps>().toHaveProperty("children")
+    expectTypeOf<FormHeaderProps>().toHaveProperty("children")
   })
 
   it("re-exports ICON_NAMES — the runtime companion to the strict IconName type (audit §7)", () => {

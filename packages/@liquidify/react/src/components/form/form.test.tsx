@@ -2,8 +2,9 @@
  * Failing-first unit suite for the Form / Section components (LQ-tbd).
  *
  * Tests are derived from spec.md: `Form`'s `role="group"` root with
- * `pageBackground` toggling `data-background` (`"grouped"` default vs.
- * `"hidden"`, spec Acceptance criteria #10), `Section`'s `role="group"` card
+ * `pageBackground` toggling `data-page-background` (charter §9 — the
+ * attribute name equals the prop name; `"grouped"` default vs. `"hidden"`,
+ * spec Acceptance criteria #10), `Section`'s `role="group"` card
  * with conditional `aria-labelledby` (present only when `title`/`header` is
  * supplied) and conditional `aria-describedby` (present only when `footer` is
  * supplied — Acceptance criteria #7), the `title` (string) vs. `header`
@@ -28,10 +29,12 @@
  */
 
 import { cleanup, render, screen } from "@testing-library/react"
-import { createRef } from "react"
-import { afterEach, beforeEach, describe, expect, it } from "vitest"
+import type { Ref } from "react"
+import { createRef, StrictMode } from "react"
+import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from "vitest"
 import { runAxeUnit } from "../../test-utils/axe-unit"
 import { LabeledContent } from "../labeled-content/labeled-content"
+import type { FormBodyProps, FormHeaderProps, FormProps, SectionProps } from "./form"
 import { Form, Section } from "./form"
 
 beforeEach(() => {
@@ -87,19 +90,23 @@ describe("Form — anatomy & accessibility", () => {
 // 2. Form — pageBackground axis (spec ## Variants, ## States, Acceptance #10)
 // ---------------------------------------------------------------------------
 describe("Form — pageBackground", () => {
-  it('defaults to "grouped" when omitted', () => {
+  it('defaults to "grouped" when omitted, via data-page-background (charter §9)', () => {
     render(<Form>content</Form>)
-    expect(screen.getByRole("group")).toHaveAttribute("data-background", "grouped")
+    const el = screen.getByRole("group")
+    expect(el).toHaveAttribute("data-page-background", "grouped")
+    expect(el).not.toHaveAttribute("data-background")
   })
 
   it('pageBackground="grouped" is explicit-settable', () => {
     render(<Form pageBackground="grouped">content</Form>)
-    expect(screen.getByRole("group")).toHaveAttribute("data-background", "grouped")
+    expect(screen.getByRole("group")).toHaveAttribute("data-page-background", "grouped")
   })
 
   it('pageBackground="hidden" paints no page fill (differs from the default)', () => {
     render(<Form pageBackground="hidden">content</Form>)
-    expect(screen.getByRole("group")).toHaveAttribute("data-background", "hidden")
+    const el = screen.getByRole("group")
+    expect(el).toHaveAttribute("data-page-background", "hidden")
+    expect(el).not.toHaveAttribute("data-background")
   })
 })
 
@@ -187,15 +194,15 @@ describe("Form — glass seam, className & ref", () => {
   })
 
   it("forwards an object ref to the rendered root <div>", () => {
-    const ref = createRef<HTMLElement>()
+    const ref = createRef<HTMLDivElement>()
     render(<Form ref={ref}>content</Form>)
-    expect(ref.current).toBeInstanceOf(HTMLElement)
+    expect(ref.current).toBeInstanceOf(HTMLDivElement)
     expect(ref.current?.tagName).toBe("DIV")
     expect(ref.current).toHaveClass("lq-form")
   })
 
   it("supports a callback ref", () => {
-    let node: HTMLElement | null = null
+    let node: HTMLDivElement | null = null
     render(
       <Form
         ref={(n) => {
@@ -205,7 +212,11 @@ describe("Form — glass seam, className & ref", () => {
         content
       </Form>,
     )
-    expect(node).toBeInstanceOf(HTMLElement)
+    expect(node).toBeInstanceOf(HTMLDivElement)
+  })
+
+  it("types the ref against the concrete role=group <div> element (charter §4)", () => {
+    expectTypeOf<FormProps["ref"]>().toEqualTypeOf<Ref<HTMLDivElement> | undefined>()
   })
 })
 
@@ -456,19 +467,19 @@ describe("Section — glass seam, className & ref", () => {
   })
 
   it("forwards an object ref to the rendered root <div>", () => {
-    const ref = createRef<HTMLElement>()
+    const ref = createRef<HTMLDivElement>()
     render(
       <Section title="Profile" ref={ref}>
         <span>row</span>
       </Section>,
     )
-    expect(ref.current).toBeInstanceOf(HTMLElement)
+    expect(ref.current).toBeInstanceOf(HTMLDivElement)
     expect(ref.current?.tagName).toBe("DIV")
     expect(ref.current).toHaveClass("lq-section")
   })
 
   it("supports a callback ref", () => {
-    let node: HTMLElement | null = null
+    let node: HTMLDivElement | null = null
     render(
       <Section
         title="Profile"
@@ -479,7 +490,11 @@ describe("Section — glass seam, className & ref", () => {
         <span>row</span>
       </Section>,
     )
-    expect(node).toBeInstanceOf(HTMLElement)
+    expect(node).toBeInstanceOf(HTMLDivElement)
+  })
+
+  it("types the ref against the concrete role=group <div> element (charter §4)", () => {
+    expectTypeOf<SectionProps["ref"]>().toEqualTypeOf<Ref<HTMLDivElement> | undefined>()
   })
 })
 
@@ -553,13 +568,13 @@ describe("Form.Body — anatomy & accessibility", () => {
   })
 
   it("forwards an object ref to the rendered card <div>", () => {
-    const ref = createRef<HTMLElement>()
+    const ref = createRef<HTMLDivElement>()
     render(
       <Form.Body ref={ref}>
         <span>row</span>
       </Form.Body>,
     )
-    expect(ref.current).toBeInstanceOf(HTMLElement)
+    expect(ref.current).toBeInstanceOf(HTMLDivElement)
     expect(ref.current?.tagName).toBe("DIV")
     expect(ref.current).toHaveClass("lq-form-body")
   })
@@ -571,6 +586,10 @@ describe("Form.Body — anatomy & accessibility", () => {
       </Form.Body>,
     )
     expect(await runAxeUnit(container)).toEqual([])
+  })
+
+  it("types the ref against the concrete <div> element (charter §4)", () => {
+    expectTypeOf<FormBodyProps["ref"]>().toEqualTypeOf<Ref<HTMLDivElement> | undefined>()
   })
 })
 
@@ -680,8 +699,8 @@ describe("Form.Header / Form.Footer — typography", () => {
   })
 
   it("forwards className and an object ref on both regions", () => {
-    const hRef = createRef<HTMLElement>()
-    const fRef = createRef<HTMLElement>()
+    const hRef = createRef<HTMLDivElement>()
+    const fRef = createRef<HTMLDivElement>()
     render(
       <>
         <Form.Header className="custom-h" ref={hRef}>
@@ -694,8 +713,14 @@ describe("Form.Header / Form.Footer — typography", () => {
     )
     expect((document.querySelector(".lq-form-header") as HTMLElement).className.split(/\s+/)).toContain("custom-h")
     expect((document.querySelector(".lq-form-footer") as HTMLElement).className.split(/\s+/)).toContain("custom-f")
+    expect(hRef.current).toBeInstanceOf(HTMLDivElement)
+    expect(fRef.current).toBeInstanceOf(HTMLDivElement)
     expect(hRef.current).toHaveClass("lq-form-header")
     expect(fRef.current).toHaveClass("lq-form-footer")
+  })
+
+  it("types the ref against the concrete <div> element (charter §4)", () => {
+    expectTypeOf<FormHeaderProps["ref"]>().toEqualTypeOf<Ref<HTMLDivElement> | undefined>()
   })
 })
 
@@ -786,6 +811,74 @@ describe("Form.Header / Form.Footer — Body association", () => {
     expect((headers[0] as HTMLElement).id).not.toBe((headers[1] as HTMLElement).id)
   })
 
+  it("inserting a Header+Body pair between two existing pairs re-resolves every Body to its own preceding Header (§8 collection re-resolution)", () => {
+    const { rerender } = render(
+      <Form>
+        <Form.Header>Profile</Form.Header>
+        <Form.Body>
+          <span>a</span>
+        </Form.Body>
+        <Form.Header>Billing</Form.Header>
+        <Form.Body>
+          <span>c</span>
+        </Form.Body>
+      </Form>,
+    )
+    rerender(
+      <Form>
+        <Form.Header>Profile</Form.Header>
+        <Form.Body>
+          <span>a</span>
+        </Form.Body>
+        <Form.Header>Preferences</Form.Header>
+        <Form.Body>
+          <span>b</span>
+        </Form.Body>
+        <Form.Header>Billing</Form.Header>
+        <Form.Body>
+          <span>c</span>
+        </Form.Body>
+      </Form>,
+    )
+    const bodies = document.querySelectorAll(".lq-form-body")
+    const headers = document.querySelectorAll(".lq-form-header")
+    expect(headers).toHaveLength(3)
+    expect(bodies).toHaveLength(3)
+    for (let i = 0; i < 3; i++) {
+      expect((bodies[i] as HTMLElement).getAttribute("aria-labelledby")).toBe((headers[i] as HTMLElement).id)
+    }
+  })
+
+  it("reordering Header/Body/Footer around a Body follows the new adjacency (§8 collection re-resolution)", () => {
+    const { rerender } = render(
+      <Form>
+        <Form.Header>Profile</Form.Header>
+        <Form.Body>
+          <span>row</span>
+        </Form.Body>
+        <Form.Footer>Note</Form.Footer>
+      </Form>,
+    )
+    const initialBody = document.querySelector(".lq-form-body") as HTMLElement
+    const initialHeaderId = (document.querySelector(".lq-form-header") as HTMLElement).id
+    expect(initialBody.getAttribute("aria-labelledby")).toBe(initialHeaderId)
+
+    // Swap the Header out for a different one and drop the Footer — the Body
+    // re-resolves to the new adjacency, not the stale ids.
+    rerender(
+      <Form>
+        <Form.Header>Preferences</Form.Header>
+        <Form.Body>
+          <span>row</span>
+        </Form.Body>
+      </Form>,
+    )
+    const body = document.querySelector(".lq-form-body") as HTMLElement
+    const header = document.querySelector(".lq-form-header") as HTMLElement
+    expect(body.getAttribute("aria-labelledby")).toBe(header.id)
+    expect(body).not.toHaveAttribute("aria-describedby")
+  })
+
   it("has no blocking axe violations for a Header + Body + Footer group", async () => {
     const { container } = render(
       <Form>
@@ -802,5 +895,243 @@ describe("Form.Header / Form.Footer — Body association", () => {
   it("Form.Header / Form.Footer are reachable as compound accessors", () => {
     expect(typeof Form.Header).toBe("function")
     expect(typeof Form.Footer).toBe("function")
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 16. Form.Body — aria MERGE, not clobber (spec ## Accessibility, audit §7 A
+//     High). A caller-supplied aria-labelledby/aria-describedby on a Body is
+//     preserved; Form's injected header/footer id is space-appended, deduped.
+// ---------------------------------------------------------------------------
+describe("Form.Body — aria merge with caller-supplied IDREFs", () => {
+  it("caller aria-labelledby + adjacent Header: merges as 'caller headerId', caller first", () => {
+    render(
+      <Form>
+        <Form.Header>Profile</Form.Header>
+        <Form.Body aria-labelledby="ext-a">
+          <span>row</span>
+        </Form.Body>
+      </Form>,
+    )
+    const body = document.querySelector(".lq-form-body") as HTMLElement
+    const header = document.querySelector(".lq-form-header") as HTMLElement
+    expect(body.getAttribute("aria-labelledby")).toBe(`ext-a ${header.id}`)
+  })
+
+  it("caller aria-describedby + adjacent Footer: merges as 'caller footerId', caller first", () => {
+    render(
+      <Form>
+        <Form.Body aria-describedby="ext-d">
+          <span>row</span>
+        </Form.Body>
+        <Form.Footer>Note</Form.Footer>
+      </Form>,
+    )
+    const body = document.querySelector(".lq-form-body") as HTMLElement
+    const footer = document.querySelector(".lq-form-footer") as HTMLElement
+    expect(body.getAttribute("aria-describedby")).toBe(`ext-d ${footer.id}`)
+  })
+
+  it("caller aria-labelledby with NO adjacent Header: value passes through untouched", () => {
+    render(
+      <Form>
+        <Form.Body aria-labelledby="ext-a">
+          <span>row</span>
+        </Form.Body>
+      </Form>,
+    )
+    const body = document.querySelector(".lq-form-body") as HTMLElement
+    expect(body.getAttribute("aria-labelledby")).toBe("ext-a")
+  })
+
+  it("caller id === injected id: deduped, appears once", () => {
+    render(
+      <Form>
+        <Form.Header id="shared-id">Profile</Form.Header>
+        <Form.Body aria-labelledby="shared-id">
+          <span>row</span>
+        </Form.Body>
+      </Form>,
+    )
+    const body = document.querySelector(".lq-form-body") as HTMLElement
+    expect(body.getAttribute("aria-labelledby")).toBe("shared-id")
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 17. Form.Header / Form.Footer — caller id preservation (spec ##
+//     Accessibility, audit §7 A). A caller-supplied id survives Form's
+//     auto-wiring and drives the adjacent Body's wiring.
+// ---------------------------------------------------------------------------
+describe("Form.Header / Form.Footer — caller id preservation", () => {
+  it("Form.Header id='my-h' before a Body: Header keeps 'my-h' AND Body aria-labelledby === 'my-h'", () => {
+    render(
+      <Form>
+        <Form.Header id="my-h">Profile</Form.Header>
+        <Form.Body>
+          <span>row</span>
+        </Form.Body>
+      </Form>,
+    )
+    const header = document.querySelector(".lq-form-header") as HTMLElement
+    const body = document.querySelector(".lq-form-body") as HTMLElement
+    expect(header.id).toBe("my-h")
+    expect(body.getAttribute("aria-labelledby")).toBe("my-h")
+  })
+
+  it("Form.Footer id='my-f' after a Body: Footer keeps 'my-f' AND Body aria-describedby === 'my-f'", () => {
+    render(
+      <Form>
+        <Form.Body>
+          <span>row</span>
+        </Form.Body>
+        <Form.Footer id="my-f">Note</Form.Footer>
+      </Form>,
+    )
+    const footer = document.querySelector(".lq-form-footer") as HTMLElement
+    const body = document.querySelector(".lq-form-body") as HTMLElement
+    expect(footer.id).toBe("my-f")
+    expect(body.getAttribute("aria-describedby")).toBe("my-f")
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 18. Form — strict direct-slot children (spec ## Anatomy / SwiftUI → React
+//     prop map, charter §7 P2 / §8 `items` role). Only Section / Form.Body /
+//     Form.Header / Form.Footer are documented slots; any other direct child
+//     is a dev-mode console.error and still renders (pass-through — Form
+//     never filters, unlike SegmentedControl's `.Item`-only filtering).
+// ---------------------------------------------------------------------------
+describe("Form — strict direct-slot children (children role: items)", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs()
+  })
+
+  it("dev: a non-slot child fires a console.error", () => {
+    vi.stubEnv("NODE_ENV", "development")
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {})
+    render(
+      <Form>
+        <div>rogue</div>
+      </Form>,
+    )
+    expect(spy).toHaveBeenCalled()
+    spy.mockRestore()
+  })
+
+  it("prod: a non-slot child fires NO console.error, is passed through, and does not throw", () => {
+    vi.stubEnv("NODE_ENV", "production")
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {})
+    expect(() =>
+      render(
+        <Form>
+          <div data-testid="rogue">rogue</div>
+        </Form>,
+      ),
+    ).not.toThrow()
+    expect(spy).not.toHaveBeenCalled()
+    expect(screen.getByTestId("rogue")).toBeInTheDocument()
+    spy.mockRestore()
+  })
+
+  it("dev: valid slots (Section, Form.Body, Form.Header, Form.Footer) fire no error", () => {
+    vi.stubEnv("NODE_ENV", "development")
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {})
+    render(
+      <Form>
+        <Section title="Profile">
+          <span>row</span>
+        </Section>
+        <Form.Body>
+          <span>row</span>
+        </Form.Body>
+        <Form.Header>Header</Form.Header>
+        <Form.Footer>Footer</Form.Footer>
+      </Form>,
+    )
+    expect(spy).not.toHaveBeenCalled()
+    spy.mockRestore()
+  })
+
+  it("dev: a Fragment-wrapped pair of Sections is itself flagged — Children.toArray does not unwrap a Fragment (mirrors SegmentedControl's identical Fragment posture) — but both Sections still render", () => {
+    vi.stubEnv("NODE_ENV", "development")
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {})
+    render(
+      <Form>
+        {/* biome-ignore lint/complexity/noUselessFragments: intentional — asserts
+            the DIRECT-CHILD Fragment itself is what Form's items-role check sees
+            (Children.toArray does not descend into it), not a stand-in for
+            direct multi-child JSX. */}
+        <>
+          <Section title="Profile">
+            <span>a</span>
+          </Section>
+          <Section title="Preferences">
+            <span>b</span>
+          </Section>
+        </>
+      </Form>,
+    )
+    expect(spy).toHaveBeenCalled()
+    expect(document.querySelectorAll(".lq-section")).toHaveLength(2)
+    spy.mockRestore()
+  })
+
+  it("dev: Sections spread as direct top-level children (no Fragment wrapper) fire no error", () => {
+    vi.stubEnv("NODE_ENV", "development")
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {})
+    render(
+      <Form>
+        <Section title="Profile">
+          <span>a</span>
+        </Section>
+        <Section title="Preferences">
+          <span>b</span>
+        </Section>
+      </Form>,
+    )
+    expect(spy).not.toHaveBeenCalled()
+    expect(document.querySelectorAll(".lq-section")).toHaveLength(2)
+    spy.mockRestore()
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 19. Form / Section — controlled matrix + teardown contracts (spec ##
+//     Interaction, charter §8). Neither holds internal state: re-render is a
+//     pure function of props, and no onChange/callback surface exists. The
+//     only stateful seam (useId-generated header/footer ids) stays stable
+//     under React StrictMode's double-invoked render.
+// ---------------------------------------------------------------------------
+describe("Form / Section — controlled matrix + StrictMode", () => {
+  it("re-renders reflect changed props immediately — pure function of props, no stale frame", () => {
+    const { rerender } = render(<Form pageBackground="grouped">content</Form>)
+    expect(screen.getByRole("group")).toHaveAttribute("data-page-background", "grouped")
+    rerender(<Form pageBackground="hidden">content</Form>)
+    expect(screen.getByRole("group")).toHaveAttribute("data-page-background", "hidden")
+  })
+
+  it("exposes no onChange/callback surface — Form/Section are pure display, not controlled (ADR-0015/0017 N/A)", () => {
+    expectTypeOf<FormProps>().not.toHaveProperty("onChange")
+    expectTypeOf<SectionProps>().not.toHaveProperty("onChange")
+  })
+
+  it("StrictMode: double-invoked render keeps generated header/footer ids stable and the aria wiring correct", () => {
+    render(
+      <StrictMode>
+        <Form>
+          <Form.Header>Profile</Form.Header>
+          <Form.Body>
+            <span>row</span>
+          </Form.Body>
+          <Form.Footer>Note</Form.Footer>
+        </Form>
+      </StrictMode>,
+    )
+    const header = document.querySelector(".lq-form-header") as HTMLElement
+    const footer = document.querySelector(".lq-form-footer") as HTMLElement
+    const body = document.querySelector(".lq-form-body") as HTMLElement
+    expect(body.getAttribute("aria-labelledby")).toBe(header.id)
+    expect(body.getAttribute("aria-describedby")).toBe(footer.id)
   })
 })
