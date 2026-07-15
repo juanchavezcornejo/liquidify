@@ -497,6 +497,29 @@ describe("Sheet — drag lifecycle teardown", () => {
     expect(() => pointer.move(100)).not.toThrow()
     expect(detached.style.getPropertyValue("--lq-sheet-height")).toBe(frozen)
   })
+
+  it("closing a controlled sheet mid-drag terminates the in-flight drag (window listeners removed)", () => {
+    // The `resolvedOpen → false` effect (§6.4 leak, sheet.tsx L228-235) must
+    // end a drag still in flight when the consumer closes the sheet (Escape /
+    // scrim tap mid-drag): it runs `drag.teardown()` (removing the window
+    // move/up/cancel/blur listeners) and clears `dragRef`. Drive it via the
+    // controlled `open` prop so `false` arrives with `dragRef.current` set.
+    const { rerender } = render(<Sheet aria-label="Details" detents={["medium", "large"]} open />)
+    const detached = card()
+    pointer.down(handleEl(), 600)
+    expect(detached).toHaveAttribute("data-dragging")
+    // A live drag tracks the pointer 1:1: move up 100px → +10dvh (innerHeight
+    // 1000), from the medium resting 50dvh to 60dvh.
+    pointer.move(500)
+    const tracked = detached.style.getPropertyValue("--lq-sheet-height")
+    expect(tracked).toBe("60dvh")
+
+    // Close mid-drag: without the effect's `teardown()` the window listeners
+    // would survive and the next pointermove would still track (to 100dvh).
+    rerender(<Sheet aria-label="Details" detents={["medium", "large"]} open={false} />)
+    expect(() => pointer.move(100)).not.toThrow()
+    expect(detached.style.getPropertyValue("--lq-sheet-height")).toBe(tracked)
+  })
 })
 
 // ---------------------------------------------------------------------------
