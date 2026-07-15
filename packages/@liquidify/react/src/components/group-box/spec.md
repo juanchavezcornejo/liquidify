@@ -67,21 +67,31 @@ empty**; the card's visible surface is a flat token-driven fill, not glass.
 Inside the root, in fixed vertical order:
 
 1. **Label** (`.lq-group-box-label`, `id={labelId}`, present only when
-   `label` is supplied) — sits top-left, above the content, sharing the
-   content's leading inset. A `string` routes through the `TextLabel` guard
-   into an internal `Text` (`variant="headline"`, `weight="semibold"`,
-   `color="secondary"`, ADR-0028) — the headline-weight title matching the
-   sim's own render (`"Account"`, `"Storage"`); the `secondary` colour resolves through `light-dark()`, so
-   the title reads dark-grey on light and light-grey on dark. A `ReactNode` label (e.g.
-   a leading SF-Symbol-style glyph + text composite, the `"Terms"` row) passes
-   through unwrapped so the caller keeps ownership of its own icon+text
-   layout; the icon sits leading, baseline-aligned with the bold text, small
-   gap (`light/all-sections--default.png` middle card).
-2. **Content** (`.lq-group-box-content`) — the caller's `children`, rendered
-   verbatim with no restyling. Inset from the card edges on all sides with
-   comfortable padding, sharing the label's leading inset. Content-agnostic:
-   the reference hosts `LabeledContent` rows, a `Toggle`, a `ProgressView`,
-   and a nested `GroupBox`.
+   `label` is a **renderable node** — a non-empty `string`/`number` or a
+   `ReactNode` other than `null`/`undefined`/`true`/`false`/`""`) — sits
+   top-left, above the content, sharing the content's leading inset. A
+   `string` routes through the `TextLabel` guard into an internal `Text`
+   (`variant="headline"`, `weight="semibold"`, `color="secondary"` by
+   default, overridable per-instance via `labelProps`, ADR-0028) — the
+   headline-weight title matching the sim's own render (`"Account"`,
+   `"Storage"`); the `secondary` colour resolves through `light-dark()`, so
+   the title reads dark-grey on light and light-grey on dark. A `ReactNode`
+   label (e.g. a leading SF-Symbol-style glyph + text composite, the
+   `"Terms"` row) passes through unwrapped so the caller keeps ownership of
+   its own icon+text layout (`labelProps` has no effect on this shape); the
+   icon sits leading, baseline-aligned with the bold text, small gap
+   (`light/all-sections--default.png` middle card). `label={false}`,
+   `label={null}`, `label={true}`, and `label=""` all render **no** label
+   region and set **no** `aria-labelledby` — treated identically to an
+   omitted `label` (label-less; fixes a prior spec-drift bug where the
+   `!== undefined` presence check rendered an empty label region for these
+   values — audit §7).
+2. **Content** (`.lq-group-box-content`, children role: `content`) — the
+   caller's `children`, rendered verbatim with no restyling and no
+   restructuring, even for an arbitrary mixed-node tree. Inset from the card
+   edges on all sides with comfortable padding, sharing the label's leading
+   inset. Content-agnostic: the reference hosts `LabeledContent` rows, a
+   `Toggle`, a `ProgressView`, and a nested `GroupBox`.
 
 When a `GroupBox` is mounted inside another `GroupBox`'s content slot, the
 inner root is detected via a CSS descendant selector
@@ -125,7 +135,7 @@ not from an enum. All three shapes are exercised verbatim by the reference:
 |---|---|---|
 | `label-string` | `GroupBox("Account") { … }` — `GroupBox(_:content:)` | `label` is a `string`; rendered through `TextLabel` into an internal `Text` (`variant="headline"`, `weight="semibold"`, `color="secondary"`) carrying the id the root's `aria-labelledby` targets. |
 | `label-node` | `GroupBox { … } label: { Label("Terms", systemImage: "doc") }` — `GroupBox(content:label:)` | `label` is an arbitrary `ReactNode` (icon+text composite, e.g. a `<Label>` with a `doc.text` glyph); passes through unwrapped, caller owns typography and the id it must supply for `aria-labelledby` to resolve. |
-| `label-less` | `GroupBox { … }` — `GroupBox(content:)` | `label` omitted; no label region emitted, `children` is the only rendered slot; root carries no `aria-labelledby`. |
+| `label-less` | `GroupBox { … }` — `GroupBox(content:)` | `label` omitted, `false`, `null`, `true`, or `""` (any non-renderable value); no label region emitted, `children` is the only rendered slot; root carries no `aria-labelledby`. |
 
 Nesting (the fill-elevation step described in Anatomy) is orthogonal to the
 label-shape axis — the `"Nested"` demo section pairs `label-string` (outer,
@@ -137,16 +147,21 @@ label-shape axis — the `"Nested"` demo section pairs `label-string` (outer,
 |---|---|---|
 | `GroupBox(_:content:)` — `String`/`LocalizedStringKey` title | `label?: string` | Routed through the `TextLabel` guard into an internal `Text` (ADR-0028). |
 | `GroupBox(content:label:)` — custom `label` view | `label?: ReactNode` | Same `label` prop, union `string \| ReactNode`; a node label renders verbatim — the caller composes its own icon+text pairing. |
-| `GroupBox(content:)` — label-less | `label` omitted | No label region emitted; `children` is the only slot. |
+| `GroupBox(content:)` — label-less | `label` omitted (or `false`/`null`/`true`/`""`) | No label region emitted; `children` is the only slot. |
 | `GroupBox(label:content:)` (deprecated) | — | Not surfaced; superseded by `content:label:` in the demo and in SwiftUI's own docs. |
-| `{ … }` content closure | `children: ReactNode` (required) | Content slot, content-agnostic — hosts `LabeledContent`, `VStack`-equivalent layout, `Toggle`, `ProgressView`, or a nested `GroupBox`. |
-| `.font(_:)` / `.foregroundStyle(_:)` on the label | — | No per-instance typography override; a `string` label renders at the fixed `headline`/`semibold`/`secondary` heading style, and a `ReactNode` label (e.g. a `<Label>`) owns its own typography. |
+| `{ … }` content closure | `children: ReactNode` (required, children role: `content`) | Content slot, content-agnostic — hosts `LabeledContent`, `VStack`-equivalent layout, `Toggle`, `ProgressView`, or a nested `GroupBox`. |
 | `init(_ configuration: GroupBoxStyleConfiguration)` / `.groupBoxStyle(_:)` / `GroupBoxStyle` protocol | — (Out of scope v1) | Only the default (`.automatic`/`DefaultGroupBoxStyle`) is exercised by the demo; no custom-style plumbing ships in v1. |
 | `controlSize` | — | Non-sizable; no size prop (see Sizes). |
 | `.tint(_:)` | — | GroupBox has no tint surface; no `tint` prop. |
+| `.font(_:)` / `.foregroundStyle(_:)` on a `string` title | `labelProps?: LabelProps` | Per-instance typography override seam (ADR-0028, charter §2), spread **last** onto the string-`label` path's internal `Text` so an explicit consumer value wins over the `headline`/`semibold`/`secondary` default. No effect when `label` is a `ReactNode` (passes through `TextLabel` unwrapped) or omitted/non-renderable. |
+| *(no analogue — web-only)* | `ref?: Ref<HTMLDivElement>` | `GroupBoxProps extends ControlProps<HTMLDivElement>` (charter §4) — forwarded to the concrete `role="group"` root `<div>` (the shared `Card` primitive's rendered element), not a bare `Ref<HTMLElement>`. |
 
-`GroupBoxProps extends ControlProps` (ADR-0023): a plain control base, so no
+`GroupBoxProps extends ControlProps<HTMLDivElement>` (ADR-0023; charter §4): a
+plain control base narrowed to the concrete root element, so no
 `material`/`perf` (opaque-but-not-glass, confirmed above) and no `tint`/`size`.
+The `<HTMLDivElement>` argument types the inherited `ref` as
+`Ref<HTMLDivElement>`, truthfully targeting the `role="group"` root `<div>`
+GroupBox always renders (the shared `Card` primitive).
 
 There is no controlled triad here (ADR-0015/0017): GroupBox holds no
 value/state of its own, so `label` and `children` are one-directional display
@@ -164,7 +179,7 @@ exclusive content/elevation shapes actually exercised by the reference:
 |---|---|---|
 | `label-string` | `label` is a `string` | Card renders a semibold headline title top-left; root carries `aria-labelledby` → the title's id — the `"Account"`/`"Storage"` shape. |
 | `label-node` | `label` is a `ReactNode` | Card renders the caller's icon+text composite top-left, unwrapped; root's `aria-labelledby` resolves to whatever id the caller's node exposes — the `"Terms"` shape. |
-| `label-less` | `label` omitted | No label region; root carries no `aria-labelledby`, no `aria-label` — an intentionally unnamed group — the inner `"Nested"` card's shape. |
+| `label-less` | `label` omitted, or a non-renderable value (`false`/`null`/`true`/`""`) | No label region; root carries no `aria-labelledby`, no `aria-label` — an intentionally unnamed group — the inner `"Nested"` card's shape. |
 | `top-level` | Not nested inside another `.lq-group-box` | Fill = the base secondary-grouped-background token (see Tokens). |
 | `nested` | Rendered inside another `.lq-group-box`'s content slot | Fill steps one shade toward the foreground via the descendant selector (see Anatomy); corner radius tightens to the concentric `--lq-group-box-pad − --lq-radius-14`; same inset otherwise. |
 
@@ -184,12 +199,15 @@ fully determined by its props and its position in the DOM, identical to
 
 ## Sizes
 
-**Not sizable.** `GroupBoxProps extends ControlProps` (ADR-0023) — no `size`
-axis. The demo exercises no `.controlSize`/`SizeSweep` for `GroupBox`
-(ADR-0018/0020), so no `GroupBoxSize` type is authored. GroupBox has no
-interactive hit target of its own to clamp — it is not focusable (see
-Accessibility) — so `--lq-hit-target-touch` does not apply to it directly;
-any focusable control a caller nests in `children` clamps its own hit target.
+**Not sizable.** `GroupBoxProps extends ControlProps<HTMLDivElement>`
+(ADR-0023; charter §4) — no `size` axis. The `<HTMLDivElement>` argument
+narrows the inherited `ref` to the concrete `role="group"` root `<div>`
+GroupBox renders (the shared `Card` primitive's own root). The demo
+exercises no `.controlSize`/`SizeSweep` for `GroupBox` (ADR-0018/0020), so
+no `GroupBoxSize` type is authored. GroupBox has no interactive hit target
+of its own to clamp — it is not focusable (see Accessibility) — so
+`--lq-hit-target-touch` does not apply to it directly; any focusable control
+a caller nests in `children` clamps its own hit target.
 
 ## Interaction
 
@@ -225,7 +243,10 @@ any focusable control a caller nests in `children` clamps its own hit target.
   does not, matching every icon-bearing label in the catalog).
 - **`label-less` variant:** no `aria-labelledby`, no `aria-label` — an
   intentionally **unnamed** group. GroupBox never synthesizes a name from
-  `children`; do not invent one.
+  `children`; do not invent one. This applies identically whether `label`
+  is omitted or supplied as a non-renderable value (`false`/`null`/`true`/
+  `""`) — no consumer-supplied value ever produces a rendered-but-empty
+  label region or a dangling `aria-labelledby` pointing at nothing.
 - **Focus:** GroupBox itself is not focusable and takes no tab stop (no
   `tabindex`); focus order is purely its content's, per ADR-0019. No keyboard
   interaction map exists — nothing to operate at the container level.
@@ -251,17 +272,12 @@ nesting, never inline `style`.
 ### Spacing / geometry
 
 - `--lq-group-box-pad` — the single padding token feeding both axes of the
-  root container (ADR-0026 `padding_symmetry`), composed from
-  `--lq-space-*`. GroupBox has no thumb/track — it is a padded card sized to
-  its content — but the checker's two-axis contract still applies uniformly
-  across the catalog, mirroring `LabeledContent`/`EmptyState`/`Gauge`'s
-  vestigial-anchor pattern:
-  - `--lq-group-box-track-h` — vestigial checker anchor (never applied to
-    layout).
-  - `--lq-group-box-thumb-h` — vestigial: `track-h − 2·pad` (checker reads
-    it; never applied).
-  - `--lq-group-box-hpad` — pure alias of `pad` (the horizontal inset the
-    card's own content padding actually uses).
+  root container directly (composed from `--lq-space-*`). GroupBox has no
+  thumb/track — it is a static, non-interactive padded card sized to its
+  content — so it is correctly excluded from `padding_symmetry`'s
+  `MOVING_THUMB_REGISTRY` (audit §6.8/§16.5: "a static presentational
+  component needs no fake track/thumb tokens"); no `--lq-group-box-track-h`/
+  `-thumb-h`/`-hpad` anchor tokens exist, and none should be added.
 - `--lq-group-box-label-gap` — the label-to-content vertical gap (composed
   from `--lq-space-*`; `light/all-sections--default.png`).
 - `--lq-radius-14` — the card corner radius. The render shows a medium
@@ -379,13 +395,15 @@ the catalog.
    `padding_symmetry.py`, `no_default_export.py`, `no_raw_css_units.py`,
    `css_namespaced.py`, `theme_aware_color.py`, `story_sections.py`,
    `tsdoc_presence.py`, `tsdoc_syntax.py`, and `mutation_probe.py` all green
-   (`GroupBoxProps extends ControlProps`; no `material`/`perf`/`size`/`tint`;
-   `useGlass()` called every render, its `lq-glass` class never applied,
-   while the root always paints the opaque grouped-background fill).
+   (`GroupBoxProps extends ControlProps<HTMLDivElement>`; no
+   `material`/`perf`/`size`/`tint`; `useGlass()` called every render, its
+   `lq-glass` class never applied, while the root always paints the opaque
+   grouped-background fill).
 6. `role="group"` is present on every render; `aria-labelledby` points at the
-   label's `id` when `label` is supplied (`label-string`/`label-node`), and
-   is absent entirely when `label` is omitted (`label-less`); the root
-   carries no `tabindex` — verified by a unit test covering all three shapes.
+   label's `id` when `label` is a renderable node (`label-string`/
+   `label-node`), and is absent entirely when `label` is omitted or a
+   non-renderable value — `false`/`null`/`true`/`""` (`label-less`); the root
+   carries no `tabindex` — verified by a unit test covering all shapes.
 7. A `GroupBox` rendered inside another `GroupBox`'s `children` resolves the
    one-token-clearer nested fill (`light-dark(bg-primary, gray-4-default-dark)`
    vs. the outer's `light-dark(bg-secondary, gray-5-default-dark)`) via the
@@ -393,8 +411,12 @@ the catalog.
    required to opt in — verified by a unit test asserting the computed
    background differs between a top-level and a nested instance.
 8. A `string` `label` renders through `TextLabel` at `variant="headline"`
-   `weight="semibold"` `color="secondary"`; a `ReactNode` `label` passes through unwrapped —
-   verified by a unit test.
+   `weight="semibold"` `color="secondary"` (overridable per-instance via
+   `labelProps`, spread last); a `ReactNode` `label` passes through unwrapped,
+   unaffected by `labelProps` — verified by a unit test.
+9. `ref` forwards to the concrete `role="group"` root `<div>`, typed
+   `Ref<HTMLDivElement>` (charter §4) — verified by a unit test binding
+   `createRef<HTMLDivElement>()` and asserting `instanceof HTMLDivElement`.
 
 ## Out of scope
 
@@ -402,7 +424,8 @@ the catalog.
   the default/automatic style is authored; no custom `GroupBoxStyle` ships,
   and no `style`/`variant` prop exists in v1 (see Variants).
 - **`tint`** — not exposed; no `.tint(...)` in the SwiftUI source or demo.
-  `GroupBoxProps extends ControlProps`, not `TintableControlProps`.
+  `GroupBoxProps extends ControlProps<HTMLDivElement>`, not
+  `TintableControlProps`.
 - **`size` axis** — non-sizable; no `controlSize` reference render exists
   (ADR-0018).
 - **Scheme-aware grouped-background tokens** — `--lq-color-bg-primary`/
