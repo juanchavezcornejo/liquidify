@@ -1,0 +1,204 @@
+{
+  "generated": "phase5-prepare run",
+  "roster": [
+    {
+      "rosterReason": "",
+      "name": "toggle-checkbox",
+      "component": "toggle",
+      "kind": "variant",
+      "referenceMode": "design",
+      "wave": 1,
+      "include": true,
+      "ticket": "LQ-752",
+      "note": "Toggle .checkbox variant; no demo-app screen (macOS-only style); design-driven per DatePicker precedent"
+    },
+    {
+      "rosterReason": "",
+      "name": "picker-radio-group",
+      "component": "picker",
+      "kind": "variant",
+      "referenceMode": "partial-sim",
+      "simScreen": "Picker",
+      "simSection": "inline style section",
+      "wave": 1,
+      "include": true,
+      "ticket": "LQ-753",
+      "note": "Picker .radioGroup variant; nearest sim analog = Picker screen .inline style"
+    },
+    {
+      "rosterReason": "",
+      "name": "page-control",
+      "kind": "new",
+      "referenceMode": "sim",
+      "simScreen": "Page Control",
+      "wave": 1,
+      "include": true,
+      "ticket": "LQ-715"
+    },
+    {
+      "rosterReason": "board says \"Implemented as GroupBox (Presentational)\"",
+      "name": "panel",
+      "kind": "new",
+      "referenceMode": "partial-sim",
+      "simScreen": "Group Box",
+      "wave": 1,
+      "include": true,
+      "ticket": "LQ-742",
+      "note": "canonical public glass surface; board ticket LQ-742 claims GroupBox covers this — brief MUST define Panel vs existing GroupBox relationship (distinct public surface? alias? drop?) as an open question for the human checkpoint"
+    },
+    {
+      "rosterReason": "",
+      "name": "banner",
+      "kind": "new",
+      "referenceMode": "design",
+      "wave": 1,
+      "include": true,
+      "ticket": "LQ-751"
+    },
+    {
+      "rosterReason": "",
+      "name": "text-editor",
+      "kind": "new",
+      "referenceMode": "sim",
+      "simScreen": "Text Editor",
+      "wave": 1,
+      "include": true,
+      "ticket": "LQ-736",
+      "note": "standalone on TextField foundation per audit decision 16.3"
+    },
+    {
+      "rosterReason": "",
+      "name": "tabs",
+      "kind": "new",
+      "referenceMode": "sim",
+      "simScreen": "Tab Bar",
+      "wave": 1,
+      "include": true,
+      "ticket": "LQ-719",
+      "note": "board ticket LQ-719 names this TabBar (iOS 26 floating glass bottom tab bar) — spec decides final React name via SwiftUI map; flag naming for checkpoint"
+    },
+    {
+      "rosterReason": "",
+      "name": "search-field",
+      "kind": "new",
+      "referenceMode": "sim",
+      "simScreen": "Search Field",
+      "wave": 1,
+      "include": true,
+      "ticket": "LQ-746"
+    },
+    {
+      "rosterReason": "",
+      "name": "popover",
+      "kind": "new",
+      "referenceMode": "sim",
+      "simScreen": "Popover",
+      "wave": 2,
+      "include": true,
+      "ticket": "LQ-726"
+    },
+    {
+      "rosterReason": "",
+      "name": "dialog",
+      "kind": "new",
+      "referenceMode": "sim",
+      "simScreen": "Alert",
+      "wave": 2,
+      "include": true,
+      "ticket": "LQ-748"
+    },
+    {
+      "rosterReason": "",
+      "name": "menu",
+      "kind": "new",
+      "referenceMode": "sim",
+      "simScreen": "Menu",
+      "wave": 2,
+      "include": true,
+      "ticket": "LQ-722"
+    },
+    {
+      "rosterReason": "no iOS primitive — confirm at human checkpoint",
+      "name": "tooltip",
+      "kind": "new",
+      "referenceMode": "design",
+      "wave": 2,
+      "include": true,
+      "ticket": "LQ-749",
+      "note": "no iOS primitive; flag as open question for human checkpoint"
+    },
+    {
+      "rosterReason": "",
+      "name": "color-picker",
+      "kind": "new",
+      "referenceMode": "sim",
+      "simScreen": "Color Picker",
+      "wave": 3,
+      "include": true,
+      "ticket": "LQ-725"
+    },
+    {
+      "rosterReason": "",
+      "name": "combobox",
+      "kind": "new",
+      "referenceMode": "design",
+      "simScreen": "Pop-up Button",
+      "wave": 3,
+      "include": true,
+      "ticket": "LQ-750",
+      "note": "design-driven; Pop-up Button screen is a non-editable visual anchor only"
+    }
+  ],
+  "captures": [
+    {
+      "name": "picker-radio-group",
+      "ok": true,
+      "notes": "Capture complete for both light+dark, Diagonal background. sim-brief.md written to /Users/juan/Projects/liquidify/tmp/refs/picker-radio-group/sim-brief.md. Key finding: the demo-app's \"inline\" DemoSection (task focus) renders and behaves identically to \"wheel\" (AX-exposed as an adjustable Slider, not a checkmarked list) — the canonical radio-group visual (checkmark rows, single-select) is actually the \"navigationLink\" section's destination screen, which auto-pops back to the parent after selection. Flagged as the top open question for the human before /plan-spec, since it affects component scope. STORY_SECTION_VOCAB literal list was not found checked into the repo in this session — proposed sections instead mirror existing shipped-component StoryBlock titles (Toggle's \"States\"/\"Interactive flip\"/\"Tint palette\") and are flagged for confirmation. Frames: light/ has 12 PNGs (full--top, full--scrolled, full--scrolled2, full--bottom-palette, inline--tap-top, inline--tap-bottom, inline--after-swipe-up, palette--state, palette--full, palette--tap-one, navigationLink--destination, navigationLink--select-one); dark/ has 10 PNGs (full--top, full--scrolled, full--scrolled2, full--scrolled3, full--bottom-palette, inline--tap-top, inline--tap-bottom, palette--tap-one, navigationLink--destination, navigationLink--select-three). Demo-app source read: ~/Projects/demo-app/Sources/Screens/Controls/PickerDemo.swift (read-only, not modified). No commits made; git status clean/untracked as required."
+    },
+    {
+      "name": "page-control",
+      "ok": true,
+      "notes": "Captured light (6 frames) + dark (5 frames) for all three PageControlDemo.swift DemoSections verbatim: \"Dots with backing\" (backgroundDisplayMode: .always, 4 pages), \"Plain dots\" (bare .tabViewStyle(.page), no backing, 3 pages), \"Interactive backing\" (backgroundDisplayMode: .interactive, 4 pages). Brief at /Users/juan/Projects/liquidify/tmp/refs/page-control/sim-brief.md. Key findings: no size/tint axis applies to PageControl itself (no SizeSweep/TintSweep/Stateful used in source, confirmed against VariantGrid.swift); naming surface is TabView's .tabViewStyle(.page(indexDisplayMode:)) + .indexViewStyle(.page(backgroundDisplayMode:)) with values always/interactive/automatic(implicit). Two open items needing human input: (1) the \"interactive\" backing plate never appeared in captured frames because it requires a direct tap on the dot row itself (not a card swipe), and the dots aren't exposed as labelled a11y elements — driver's tap-label/swipe verbs couldn't trigger it; a coordinate tap was considered out of the README-sanctioned scope (only toolbar is coordinate-tappable) so this was left unresolved rather than tapped speculatively. (2) STORY_SECTION_VOCAB's canonical enumerated list wasn't locatable in the repo snapshot — proposed two sections (\"Backing\", \"Interactive states\") by analogy to Form/Toggle spec.md precedent; flagged for human confirmation before /plan-spec. No demo-app source touched (read-only); nothing committed per task instructions."
+    },
+    {
+      "name": "panel",
+      "ok": true,
+      "notes": "Demo-app screen \"Group Box\" (SwiftUI GroupBox; no literal \"Panel\" screen exists). All 3 DemoSections (\"Labeled\", \"Label with icon\", \"Nested\") render on one non-scrolling screen, so light+dark passes each yielded a single composed frame: refs/sim/panel/light/labeled--default.png and refs/sim/panel/dark/labeled--default.png (Diagonal background, both themes verified via toggle-theme + screenshot readback). Source read: ~/Projects/demo-app/Sources/Screens/Presentation/GroupBoxDemo.swift + DemoCatalog.swift:132 (case .groupBox, icon square.dashed, section Presentation). Naming surface captured: two GroupBox init forms (string-title vs label:-view), nesting (GroupBox-in-GroupBox), no size/tint/style modifiers used in source. Render notes (frame-cited): outer GroupBox = hairline-bordered region (background shows through, no fill), inner/leaf content = distinct filled glass surface — nesting depth changes visual treatment. Both recolor correctly light↔dark, no hardcoded color inferred. No GroupBox-owned motion observed (static screen, no expand/collapse). One flagged issue: tap on nested Toggle (\"I agree to the terms\") in \"Label with icon\" did not visibly toggle state (a11y tree stayed val=0 across two tap attempts) — noted as open question, doesn't block GroupBox container capture since toggle state is incidental to Panel scope. Full brief with proposed StorySections mapping (Default/Variants/Nested) and 4 open questions for the human at tmp/refs/panel/sim-brief.md. Nothing staged or committed; both refs/sim/panel and tmp/refs/panel are gitignored (git status clean). demo-app untouched (build/install/launch only)."
+    },
+    {
+      "name": "text-editor",
+      "ok": true,
+      "notes": "Captured demo-app \"Text Editor\" screen (Controls category, between Secure Field and Gauge in DemoCatalog.swift) on iPhone 17 Pro / iOS 26.5, diagonal background, light+dark. 6 frames: {light,dark}/editable--default.png, {light,dark}/editable--focused.png, {light,dark}/disabled--tap-no-focus.png. Two DemoSections verbatim from TextEditorDemo.swift: \"Editable\" (TextEditor with seeded multi-line text, 160pt frame, .glassEffect(in: .rect(cornerRadius:18))) and \"Disabled\" (.disabled(true) TextEditor, 80pt frame, same glass shape). No size/tint sweep exercised for this control (no VariantGrid usage) — API surface is just the SwiftUI TextEditor(text:) binding plus enabled/disabled. Key finding: disabled panel accepts no focus/cursor and tapping it dismisses any existing focus on the editable panel, with no visible glass-material difference between enabled/disabled states (flagged as open question for closer pixel check in /check-component). Navigation quirk worth flagging back to scripts/sim maintainers: idb tap/tap-label on list rows scrolled very close to the screen's top/bottom edge (e.g. y<110pt or y>800pt) intermittently fails to trigger the NavigationLink push (silently no-ops), while the same row tapped once safely mid-screen (~y 600-770) works reliably — the driver's swipe verb also needed several small increments (single big swipes plateau) to reach a list row this far down. Full sim-brief written to tmp/refs/text-editor/sim-brief.md including source excerpt, naming surface, render/motion notes each citing a frame, proposed StorySections (Default/Focus/Disabled/Dark), and 4 open questions (placeholder/empty state, auto-grow vs fixed height, disabled-state material diff, tint support) for human review before /understand and /plan-spec. No demo-app source was modified; no repo changes staged or committed."
+    },
+    {
+      "name": "tabs",
+      "ok": true,
+      "notes": "Captured demo-app \"Tab Bar\" screen (TabBarDemo.swift) in light+dark, diagonal background. Two DemoSections found and matched to source: \"Basic tabs\" (Home/Search/Profile, no badges) and \"With badges\" (Inbox .badge(8) / Sent / Alerts .badge(\"!\")). 9 frames: light/basic-tabs--{home,search,profile}.png, light/with-badges--{inbox,alerts}.png, dark/basic-tabs--{home,search}.png, dark/with-badges--{inbox,alerts}.png. Key findings: floating glass capsule tab bar separate from content panel (18pt rounded content vs fully-rounded bar); selected tab gets its own smaller glass \"chip\" surface that slides between tabs; selected tint is always system accent blue regardless of underlying sample-content colour; numeric and string badges both render as red circles and persist through selection changes; no TabView(selection:) binding, no .tabViewStyle, no .tint override, and no size/tint sweep exists for this component in VariantGrid.swift (confirmed absent via grep). idb's a11y tree only exposes the selected tab's icon label + an opaque \"Group: Tab Bar\" — unselected tabs had to be tapped by computed coordinate against the group's frame (3 equal segments), not by tap-label; documented as a hybrid workaround, not a blocker. sim-brief.md written to tmp/refs/tabs/sim-brief.md with proposed StorySections (Default, States, Variants, Dark Mode; Sizes not applicable) and 5 open questions (badge type Int|String, controlled vs uncontrolled selection prop, tint customizability, unobserved mid-transition motion, reduced-motion not exercised). No demo-app or library source touched; nothing staged/committed."
+    },
+    {
+      "name": "search-field",
+      "ok": true,
+      "notes": "Captured light (6 frames) + dark (5 frames) passes for the demo-app's single DemoSection \"searchable + scope\" (SearchFieldDemo.swift): initial/idle, focused-empty, typing-filtered-with-scope-bar, scope-installed-selected, cleared-focused (light only), and unfocused-cancel. Diagonal background + both themes confirmed by screenshot before each pass. Brief written to /Users/juan/Projects/liquidify/tmp/refs/search-field/sim-brief.md with verbatim Swift source (SearchFieldDemo.swift + DemoCatalog.swift row), naming surface (Scope enum \"All\"/\"Installed\", prompt \"Search components\", list [\"Label\",\"Gauge\",\"Date Picker\",\"Search Field\",\"Toolbar\",\"Sidebar\"]), frame-cited render/motion notes, proposed StorySections (States, Content, Composition — inferred from existing repo StoryBlock title usage since no canonical STORY_SECTION_VOCAB file was locatable), and 4 open questions (scope-bar timing trigger, scope being non-functional in the demo, whether Composition should be a separate section, and disabled-state coverage gap). No demo-app or library source touched; nothing staged or committed; refs/ and tmp/ remain gitignored (git status clean)."
+    },
+    {
+      "name": "popover",
+      "ok": true,
+      "notes": "Captured light+dark (4 frames each) for demo-app screen \"Popover\" (~/Projects/demo-app/Sources/Screens/Presentation/PopoverDemo.swift), Diagonal background, both themes verified via toolbar screenshot before navigating. All 3 verbatim DemoSections captured open in both themes: \"Default (adapts to sheet)\" (adapts to full sheet on compact width, no popover chrome), \"Forced popover on iPhone\" (.presentationCompactAdaptation(.popover), true anchored glass-card popover with caret above anchor), \"Explicit arrow edge (.top)\" (attachmentAnchor: .point(.center), arrowEdge: .top — caret below anchor, inverted vs example 2). Plus 00-navigated.png (closed baseline) per theme. Brief written to /Users/juan/Projects/liquidify/tmp/refs/popover/sim-brief.md with verbatim section/example strings, naming surface (@State bools adapts/forced/edged, PopoverAttachmentAnchor, Edge.top, presentationCompactAdaptation), frame-cited render notes (glass card material light↔dark, blur-through of diagonal bg, caret direction), motion notes, and proposed StorySections (Adaptation / Anchoring / Arrow Edge).\n\nTwo hiccups worth flagging to the human: (1) idb swipe could not dismiss the sheet-adapted example in this session (tried multiple start points/distances) — worked around via `drive.mjs reset` (terminate+relaunch); flagged as an open question rather than asserted as product behavior. (2) No literal `STORY_SECTION_VOCAB` enumeration file exists anywhere in the repo (grepped exhaustively) — proposed section names follow the naming style of precedent locked specs (e.g. disclosure-group's \"States & Content\"/\"Translucent\") but should be confirmed against whatever is actually authoritative. Nothing was committed; git status is clean (refs/ and tmp/ are gitignored). demo-app source was not touched — build/install/launch only, per ADR-0027."
+    },
+    {
+      "name": "dialog",
+      "ok": true,
+      "notes": "Captured demo-app \"Alert\" screen (AlertDemo.swift) — single \"Triggers\" DemoSection, 5 examples: Simple, Destructive + Cancel, Three buttons, With text field, Title only (no message). 12 frames total (6 light + 6 dark, incl. base pre-trigger state) at refs/sim/dialog/{light,dark}/triggers--*.png. Brief written to /Users/juan/Projects/liquidify/tmp/refs/dialog/sim-brief.md with verbatim section/example names, naming surface (isPresented bindings, button roles .destructive/.cancel, title+optional message pattern, nested TextField), render notes citing frames (glass card material, backdrop scrim, destructive red persists across themes, 2-button side-by-side vs 3+-button stacked layout, compact no-message height), and open questions (motion/transition not observed — only static frames, no mid-animation capture; text-field nested-well token modeling; cancel-button emphasis parity; \"dialog\" vs \"Alert\" naming confirmation). Demo-app untouched (build/install/launch only, per ADR-0027). Nothing committed. One quirk: `drive.mjs navigate` and `toggle-theme` reset to the home list top each call — had to manually swipe (in-bounds point coords, not pixel coords) to reach the \"Presentation\" section each pass; documented as a driver fact but not written back into scripts/sim/README.md (read-only task scope)."
+    },
+    {
+      "name": "menu",
+      "ok": true,
+      "notes": "Captured light+dark, Diagonal background, for all 5 MenuDemo.swift DemoSections: Basic, \"Icons, sections & roles\", Nested submenu (incl. drilled-in \"Open Recent\" expanded state), Sizes (button menu) — both Small and Regular open, and Disabled (verified inert via before/after tap). 13 frames per theme in refs/sim/menu/{light,dark}/ (some retained from an earlier pass this run, e.g. overview.png/disabled--rest.png, plus new frames from this pass: overview--closed, basic--open, icons-sections-roles--open, nested-submenu--open/--expanded, sizes-small--open, sizes-regular--open, disabled--tapped).\n\nBrief written/updated at /Users/juan/Projects/liquidify/tmp/refs/menu/sim-brief.md, merging this pass's new frame citations into the prior pass's brief (which already used the correct STORY_SECTION_VOCAB: Styles, Roles, Content, Sizes, States & Content). Read MenuDemo.swift directly for the naming surface (Menu(_:), Menu{}label:, Section(_:)/Section{}, nested Menu-in-Menu, Button(role:.destructive), .menuStyle(.button), .disabled(true), SizeSweep(only:[\"Small\",\"Regular\"])).\n\nKey render notes: menu popover is a genuine Liquid Glass rounded-rect panel (continuous corners, soft shadow, frosted/refracted diagonal-stripe backdrop) in both light (frosted white) and dark (translucent charcoal) — the strongest glass read on the screen; trigger itself is plain accent-blue text with no chrome at rest. Destructive role stays red in both themes. Button-style menu (regular vs small) renders as a filled glass capsule/pill that scales visibly between sizes. Disabled trigger is dimmed gray and produces zero popover on tap (re-verified this pass with explicit before/after frames).\n\nDriver gotcha hit and documented: tap-label \"Menu\" is ambiguous (3 PopUpButton triggers + 1 nav Heading share the label \"Menu\") — first-match resolves to the inert nav-bar heading, so raw coordinate `tap x y` (via `describe` first) was used instead for the Sizes and Disabled interactions. No demo-app source was modified. Nothing committed — git status clean, refs/ remains gitignored.\n\nOpen questions carried in the brief: (1) scaffold description mentions \"primary action\" but no Menu(primaryAction:) example exists in source; (2) submenu back-affordance shows a downward chevron rather than the usual leading \"<\" — worth confirming against Apple HIG intent; (3) resting-state chrome for .menuStyle(.button) wasn't distinctly visible before opening; (4) no Reduced Motion pass was done; (5) only Small/Regular of the 5-step SIZE_SCALE are exercised for Menu — confirm scope with spec-writer."
+    },
+    {
+      "name": "color-picker",
+      "ok": true,
+      "notes": "Captured light+dark (diagonal bg) for demo-app \"Color Picker\" screen, matching ColorPickerDemo.swift's 4 DemoSections verbatim: \"With label\", \"Opacity\", \"Hidden label & states\", \"Custom label\". 12 PNGs under refs/sim/color-picker/{light,dark}/: overview.png (both themes), plus system ColorPicker sheet captures for Grid/Spectrum/Sliders tabs (light has all 3 + dark has all 3), the supportsOpacity:false sheet (both themes, confirms no OPACITY row when false), and a custom-label (\"Brush color\") sheet (light only). Brief written to /Users/juan/Projects/liquidify/tmp/refs/color-picker/sim-brief.md — covers naming surface (ColorPicker initializers, supportsOpacity param, .labelsHidden()/.disabled() modifiers, shared @State c1/c2 bindings), render notes (rainbow-ring swatch chrome, sheet glass translucency showing diagonal bg bleed-through, three-tab sheet layout, opacity row presence/absence), motion (sheet present/dismiss, tab switching — no live drag captured), proposed StorySections, and 6 open questions for the human (notably: swatch-only tap target vs full-row, disabled state has NO visual dimming in SwiftUI which conflicts with library's usual disabled convention, and labelsHidden+disabled conflated in one demo section). No demo-app or library source was edited; build/install/launch only. Did not commit (2 attempts allowed, this is attempt 1, no failures encountered)."
+    }
+  ]
+}
