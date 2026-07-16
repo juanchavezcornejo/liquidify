@@ -38,16 +38,26 @@
   /* Severity accent — glyph colour + the leading edge only. Default (info) is
      system blue; the data-status rules below re-point it per severity. */
   --lq-banner-accent: light-dark(var(--lq-color-system-blue-default-light), var(--lq-color-system-blue-default-dark));
+  /* Leading severity-edge width — the canonical thin-border grade (matches the
+     --lq-space-2 border width used elsewhere in styles.css). Drawn below as an
+     inset box-shadow, NOT a border, so it never enters the box model. */
+  --lq-banner-edge: var(--lq-space-2);
 
   display: flex;
   align-items: flex-start;
   gap: var(--lq-banner-gap);
   padding: var(--lq-banner-pad);
   border-radius: var(--lq-radius-14);
-  box-shadow: var(--lq-shadow-presentational);
-  /* The leading severity edge — the only surface colour Banner draws, kept to
-     a thin inline-start border so the glass reading stays intact (ADR-0019). */
-  border-inline-start: var(--lq-space-2) solid var(--lq-banner-accent);
+  /* The leading severity edge is the only surface colour Banner draws (ADR-0019),
+     painted as a layout-neutral inset box-shadow rather than a border: a
+     border-inline-start on this content-box bar would add --lq-banner-edge to
+     the inline size and shove the content inward on the leading side only,
+     breaking the one-symmetric-pad-feeds-both-axes intent above (ADR-0026). The
+     inset shadow keeps padding truly symmetric and still follows the corner
+     radius. Layered under the presentational drop shadow. */
+  box-shadow:
+    inset var(--lq-banner-edge) 0 0 0 var(--lq-banner-accent),
+    var(--lq-shadow-presentational);
 }
 
 /* Severity accent palette (glyph + leading edge). */
@@ -76,6 +86,15 @@
   display: inline-flex;
   flex: none;
   color: var(--lq-banner-accent);
+}
+
+/* The glyph is a custom-glyph Icon, and `.lq-icon` hardcodes its own
+   color: label-primary — which would override the accent inherited from the
+   wrapper above, leaving every severity glyph the same near-black ink. Restore
+   inheritance (the icon.css `.lq-pressable-content .lq-icon` precedent) so the
+   glyph actually paints in --lq-banner-accent. */
+.lq-banner-glyph .lq-icon {
+  color: inherit;
 }
 
 /* Text stack — title over optional message. Takes the remaining width so the
