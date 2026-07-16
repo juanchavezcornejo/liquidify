@@ -1,0 +1,125 @@
+/**
+ * Tabs e2e + a11y + screenshot matrix — LQ-719.
+ *
+ * Drives the rendered Storybook surface (chrome-free /iframe.html) in real
+ * Chromium: pointer + keyboard activation, an axe accessibility scan with the
+ * HIG-warn policy (ADR-0005), the forced-colors focus ring (WCAG 2.4.7), and
+ * screenshot baselines across the viewport matrix declared in spec.md
+ * `## Platforms` (5 breakpoints, Chromium, light scheme — the initial v0
+ * coverage; device-emulated ios/ipados projects and tint×badge
+ * parametrisation are the v0.1 follow-up per spec ## Platforms).
+ *
+ * Every test below is RED against the tabs.tsx skeleton — it renders only an
+ * empty `.lq-tabs` wrapper with no tablist, no tabs, no tabpanel.
+ *
+ * Mutation-Probe coverage: an activation assertion that reads aria-selected
+ * before and after a tab click — flipping the (future) implementation's
+ * activation commit to a no-op leaves aria-selected unchanged and this test
+ * goes red.
+ */
+import { expect, test } from "@playwright/test"
+import { runAxeWithHigPolicy } from "../../test-utils/axe"
+import { expectForcedColorsFocusRing } from "../../test-utils/forced-colors"
+
+const STORY = "/iframe.html?id=controls-tabs--default&viewMode=story"
+
+const VIEWPORTS = [
+  { name: "sm", width: 640, height: 480 },
+  { name: "md", width: 768, height: 600 },
+  { name: "lg", width: 1024, height: 700 },
+  { name: "xl", width: 1280, height: 800 },
+  { name: "2xl", width: 1536, height: 900 },
+] as const
+
+test.describe("Tabs", () => {
+  test("activates a tab on pointer click and swaps the panel", { tag: "@browser-matrix" }, async ({ page }) => {
+    await page.goto(STORY)
+    const tab = page.getByRole("tab", { name: "Library", exact: true }).first()
+    await expect(tab).toHaveAttribute("aria-selected", "false")
+    await tab.click()
+    await expect(tab).toHaveAttribute("aria-selected", "true")
+  })
+
+  test("ArrowRight/ArrowLeft move the roving focus and select automatically", {
+    tag: "@browser-matrix",
+  }, async ({ page }) => {
+    await page.goto(STORY)
+    const first = page.getByRole("tab", { name: "Watch Now", exact: true }).first()
+    await first.focus()
+    await page.keyboard.press("ArrowRight")
+    await expect(page.getByRole("tab", { name: "Library", exact: true }).first()).toHaveAttribute(
+      "aria-selected",
+      "true",
+    )
+    await page.keyboard.press("ArrowLeft")
+    await expect(first).toHaveAttribute("aria-selected", "true")
+  })
+
+  test("Home/End jump to the first/last tab", { tag: "@browser-matrix" }, async ({ page }) => {
+    await page.goto(STORY)
+    const first = page.getByRole("tab", { name: "Watch Now", exact: true }).first()
+    await first.focus()
+    await page.keyboard.press("End")
+    await expect(page.getByRole("tab", { name: "Search", exact: true }).first()).toHaveAttribute(
+      "aria-selected",
+      "true",
+    )
+    await page.keyboard.press("Home")
+    await expect(first).toHaveAttribute("aria-selected", "true")
+  })
+
+  test("axe: no blocking accessibility violations (HIG-warn policy)", { tag: "@browser-matrix" }, async ({ page }) => {
+    await page.goto(STORY)
+    const blocking = await runAxeWithHigPolicy(page, ".lq-tabs")
+    expect(blocking).toEqual([])
+  })
+
+  test("forced-colors: focus ring survives as a system outline (WCAG 2.4.7)", {
+    tag: "@browser-matrix",
+  }, async ({ page }) => {
+    await page.goto(STORY)
+    await expectForcedColorsFocusRing(page, page.getByRole("tab", { name: "Watch Now", exact: true }).first())
+  })
+
+  // The three locked StorySections (spec.md ## Anatomy) must exist by exact
+  // name — a spec/story drift (a section renamed or dropped in one file but
+  // not the other) fails here first.
+  test("all three locked StorySections are present", { tag: "@browser-matrix" }, async ({ page }) => {
+    await page.goto(STORY)
+    for (const section of ["States & Content", "Styles", "Tint palette"]) {
+      await expect(page.getByText(section, { exact: true })).toBeVisible()
+    }
+  })
+
+  for (const vp of VIEWPORTS) {
+    test(`screenshot baseline (${vp.name})`, { tag: "@visual" }, async ({ page }) => {
+      // Full-viewport capture, reduced motion so the chip glide timing is not
+      // a snapshot variable (mirrors Toggle/Picker).
+      await page.emulateMedia({ reducedMotion: "reduce" })
+      await page.setViewportSize({ width: vp.width, height: vp.height })
+      await page.goto(STORY)
+      await page.getByRole("tablist").first().waitFor()
+      await expect(page).toHaveScreenshot(`tabs-default-${vp.name}.png`, {
+        maxDiffPixelRatio: 0.005,
+        maxDiffPixels: 100,
+      })
+    })
+  }
+
+  // Browser matrix (audit §6.9/§9): one representative visual state captured
+  // on WebKit and Firefox in addition to Chromium.
+  test("browser-matrix: tab activates and toggles aria-selected (per-engine visual)", {
+    tag: ["@safari", "@firefox"],
+  }, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await page.setViewportSize({ width: 768, height: 600 })
+    await page.goto(STORY)
+    const tab = page.getByRole("tab", { name: "Library", exact: true }).first()
+    await tab.click()
+    await expect(tab).toHaveAttribute("aria-selected", "true")
+    await expect(page.getByRole("tablist").first()).toHaveScreenshot("tabs-browser-matrix-selected.png", {
+      maxDiffPixelRatio: 0.01,
+      maxDiffPixels: 150,
+    })
+  })
+})

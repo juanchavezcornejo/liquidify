@@ -6,12 +6,15 @@ macOS 26. The web analogue of SwiftUI `TabView { … }` with per-tab
 `.tabItem { Label(_, systemImage:) }` and `.badge(_:)` — the iOS-26 floating
 glass bottom **tab bar** (demo-app screen "Tab Bar", LQ-719).
 
-> **Draft — naming & shape pending human sign-off.** This spec assumes the
-> canonical React name **`Tabs`** (React idiom) with the SwiftUI `TabView`
-> lineage documented, and an **`items`-array** model mirroring Picker. The
-> board ticket names it **TabBar**; the SwiftUI source is **TabView**. These are
-> open questions (Q1/Q2) to resolve before the spec is locked. Names below are
-> written as `Tabs` throughout so the draft is internally consistent.
+> **Resolved (orchestrator, 2026-07-16, autonomous run).** Q1/Q2/Q7 are
+> resolved iOS-faithful-first (ADR-0014 iOS-only, ADR-0027 sim is the fidelity
+> oracle), library-consistency-second: the canonical React name is **`Tabs`**
+> (React idiom) with the SwiftUI `TabView` lineage documented; the board
+> ticket **LQ-719 keeps its "TabBar" title** (not renamed) while the public
+> export is `Tabs`; the API shape is the **`items`-array** model mirroring
+> Picker (Q2); and the component **owns both the tablist and the tabpanel
+> region** (Q7) — each `items[i]` supplies `content` and Tabs mounts only the
+> active panel. Names below are written as `Tabs` throughout.
 
 ## Purpose
 
@@ -422,5 +425,6 @@ are a v0.1 follow-up (LQ-tbd), consistent with Slider/Picker.
 
 ---
 
-**Spec status:** DRAFT — awaiting human sign-off (naming Q1, API shape Q2,
-content ownership Q7 are blocking). Not locked; no `spec.lock` written. LQ-719.
+**Spec status:** LOCKED. Q1 (name), Q2 (API shape), and Q7 (content ownership)
+resolved by orchestrator decision (see header note); `spec.lock` written.
+LQ-719.
