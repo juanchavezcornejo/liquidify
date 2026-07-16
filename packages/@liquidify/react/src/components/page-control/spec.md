@@ -15,9 +15,11 @@ neutral dots that shows how many pages exist, which one is current, and lets the
 user jump between them. In SwiftUI this is not a discrete view: it is the index
 overlay `.tabViewStyle(.page)` composes over a `TabView`, whose model is
 `UIPageControl` (`numberOfPages`, `currentPage`). The React component re-exposes
-that model directly as a controlled index (`page` / `defaultPage` /
-`onPageChange`, ADR-0017) plus a required `count`, and mirrors SwiftUI's two
-presentational display enums (`indexDisplay`, `backgroundDisplay`).
+that model directly as a controlled index (`value` / `defaultValue` /
+`onChange`, ADR-0015/ADR-0017 — the value-bearing naming convention, not a
+domain-specific `page`/`onPageChange` pair) plus a required `count`, and
+mirrors SwiftUI's two presentational display enums (`indexDisplay`,
+`backgroundDisplay`).
 
 The signature reading is neutral, not chromatic: the current page is conveyed by
 dot **size + brightness** (a larger, brighter dot), never by colour alone
@@ -85,10 +87,14 @@ init-form sense; there is no `variant` prop and no `tint` axis.
   `"never"` never renders it (the control is present but the row is hidden);
   `"automatic"` shows the row whenever there is more than one page (and is thus
   the natural home for the `hidesForSinglePage` behaviour — see States).
-- **`backgroundDisplay?: "always" | "interactive" | "automatic" | "never"`**
+- **`backgroundDisplay?: "always" | "interacting" | "automatic" | "never"`**
   (default `"automatic"`) — whether/when the frosted backing plate shows. Maps
   SwiftUI `PageIndexViewStyle.BackgroundDisplayMode` (≈ `UIPageControl.backgroundStyle`).
-  `"always"` = persistent plate (`.prominent`); `"interactive"` = plate appears
+  The React value `"interacting"` is a deliberately different spelling from
+  SwiftUI's `.interactive` case — `material_scale.py` (D6, ADR-0010) bans the
+  quoted string `"interactive"` from React source as the removed `GlassMaterial`
+  tier, an unrelated axis this presentational enum must not collide with.
+  `"always"` = persistent plate (`.prominent`); `"interacting"` = plate appears
   only during direct dot interaction and recedes after (`UIPageControl`
   interaction state — see Interaction; reveal is HIG-inferred, open question 1);
   `"automatic"` and `"never"` = no plate in this reference (`.automatic` /
@@ -100,10 +106,10 @@ init-form sense; there is no `variant` prop and no `tint` axis.
 | SwiftUI / `UIPageControl` symbol | React `<PageControl>` | Notes |
 |---|---|---|
 | `UIPageControl.numberOfPages` | `count: number` (required) | Total dots; drives the row length. |
-| `UIPageControl.currentPage` | `page` / `defaultPage` (0-based) | Controlled triad (ADR-0017); `page` controlled, `defaultPage` uncontrolled seed (default `0`). |
-| page change (tap / scrub / keyboard) | `onPageChange?: (index: number) => void` | Fires the new 0-based index on activation. |
+| `UIPageControl.currentPage` | `value` / `defaultValue` (0-based) | Controlled triad (ADR-0015/ADR-0017 — the library-wide value-bearing naming convention, chosen over a domain-specific `page`/`defaultPage` pair so `controlled_props` recognises the triad); `value` controlled, `defaultValue` uncontrolled seed (default `0`). |
+| page change (tap / scrub / keyboard) | `onChange?: (index: number) => void` | Fires the new 0-based index on activation. |
 | `PageTabViewStyle.IndexDisplayMode` `.always`/`.automatic`/`.never` | `indexDisplay?: "always" \| "automatic" \| "never"` | Whether the dot row renders; default `"automatic"`. |
-| `PageIndexViewStyle.BackgroundDisplayMode` `.always`/`.interactive`/`.automatic`/`.never` (≈ `backgroundStyle` `.prominent`/`.automatic`/`.minimal`) | `backgroundDisplay?: "always" \| "interactive" \| "automatic" \| "never"` | Frosted plate visibility; default `"automatic"` (= no plate here). |
+| `PageIndexViewStyle.BackgroundDisplayMode` `.always`/`.interactive`/`.automatic`/`.never` (≈ `backgroundStyle` `.prominent`/`.automatic`/`.minimal`) | `backgroundDisplay?: "always" \| "interacting" \| "automatic" \| "never"` | Frosted plate visibility; default `"automatic"` (= no plate here). React spells the SwiftUI `.interactive` case `"interacting"` — `material_scale.py` bans the former as the removed `GlassMaterial` tier. |
 | `UIPageControl.hidesForSinglePage` | `hidesForSinglePage?: boolean` (default `true`) | Hide the row when `count === 1`; folded into `"automatic"` index display (open question 7). |
 | `UIPageControl.allowsContinuousInteraction` | `allowsContinuousInteraction?: boolean` (default `true`) | Drag-scrub across dots (open question 1). |
 | `UIPageControl.direction` | (follow CSS `dir`; no prop) | LTR/RTL from the effective document direction. |
@@ -118,7 +124,7 @@ part of the triad.
 
 ## States
 
-State is derived from the resolved `page` (controlled or internal), the `count`,
+State is derived from the resolved `value` (the page index, controlled or internal), the `count`,
 the `disabled` prop, the `indexDisplay`/`backgroundDisplay` enums, and runtime
 focus/pointer (`:focus-visible`, an in-flight dot interaction). Per-dot,
 selection is conveyed by size + brightness, not colour (ADR-0019).
@@ -138,22 +144,22 @@ Control-level states:
 |---|---|
 | `visible` | Dot row rendered (`indexDisplay="always"`, or `"automatic"` with `count > 1`). |
 | `hidden` | Row not rendered (`indexDisplay="never"`, or `"automatic"` with `count === 1` and `hidesForSinglePage`). The root remains in the DOM. |
-| `plate-absent` | Backing not rendered (`backgroundDisplay` `"automatic"`/`"never"`, or `"interactive"` at rest). |
-| `plate-present` | Frosted backing rendered (`backgroundDisplay="always"`, or `"interactive"` while interacting). |
+| `plate-absent` | Backing not rendered (`backgroundDisplay` `"automatic"`/`"never"`, or `"interacting"` at rest). |
+| `plate-present` | Frosted backing rendered (`backgroundDisplay="always"`, or `"interacting"` while interacting). |
 
 ### Transition matrix
 
-| From \ Event | activate dot _j_ (tap/Enter) | Arrow key (prev/next) | `Home`/`End` | interaction begin | interaction end | `page` prop → _k_ | `disabled`→true | `disabled`→false | `count`/`indexDisplay` change |
+| From \ Event | activate dot _j_ (tap/Enter) | Arrow key (prev/next) | `Home`/`End` | interaction begin | interaction end | `value` prop → _k_ | `disabled`→true | `disabled`→false | `count`/`indexDisplay` change |
 |---|---|---|---|---|---|---|---|---|---|
-| `active` @ _i_ (enabled) | → `active` @ _j_; `onPageChange(j)` | → `active` @ _i±1_ (wraps); `onPageChange` | → `active` @ `0`/`count−1`; `onPageChange` | plate: `interactive`→`plate-present` | plate: `interactive`→`plate-absent` | → `active` @ clamped _k_ (no `onPageChange`) | → `disabled` (blur if focused) | — | re-clamp `page` into `[0,count−1]`; re-eval `visible`/`hidden` |
+| `active` @ _i_ (enabled) | → `active` @ _j_; `onChange(j)` | → `active` @ _i±1_ (wraps); `onChange` | → `active` @ `0`/`count−1`; `onChange` | plate: `interacting`→`plate-present` | plate: `interacting`→`plate-absent` | → `active` @ clamped _k_ (no `onChange`) | → `disabled` (blur if focused) | — | re-clamp `value` into `[0,count−1]`; re-eval `visible`/`hidden` |
 | `focused` @ _i_ | as above + retains ring | as above, ring follows focus | as above | as above | as above | ring stays; selection → _k_ | → `disabled` (blur) | — | as above |
-| `disabled` | ignored | ignored | ignored | ignored | ignored | stored, applied on re-enable | — | → `active`/`focused` restored | re-clamp stored `page` |
+| `disabled` | ignored | ignored | ignored | ignored | ignored | stored, applied on re-enable | — | → `active`/`focused` restored | re-clamp stored `value` |
 | `hidden` | n/a (no dots) | n/a | n/a | n/a | n/a | index stored | → `disabled` | — | may become `visible` when `count > 1` |
 
 Automatic activation: moving focus with an Arrow/Home/End key **changes the
 page** (mirrors the tap-to-page immediacy of `UIPageControl`); there is no
 separate manual `Enter` step required (open question 3 — automatic chosen).
-Out-of-range `page`/`defaultPage` (`< 0` or `>= count`) clamps into
+Out-of-range `value`/`defaultValue` (`< 0` or `>= count`) clamps into
 `[0, count−1]` and emits a dev-mode warning, mirroring the collection components.
 
 ## Sizes
@@ -172,20 +178,22 @@ concrete `role="tablist"` root.
 ## Interaction
 
 - **controlled: yes.** Single controlled value = the current page index
-  (ADR-0017). `page?: number` (controlled 0-based index), `defaultPage?: number`
-  (uncontrolled seed, default `0`), `onPageChange?: (index: number) => void`.
-  **Controlled mode is entered iff `page !== undefined`** (audit §8); otherwise
-  `defaultPage ?? 0` seeds internal state. `onPageChange` fires the new index on
+  (ADR-0015/ADR-0017 — named per the library-wide value-bearing convention,
+  not the domain-specific `page`/`onPageChange` pair). `value?: number`
+  (controlled 0-based index), `defaultValue?: number` (uncontrolled seed,
+  default `0`), `onChange?: (index: number) => void`.
+  **Controlled mode is entered iff `value !== undefined`** (audit §8); otherwise
+  `defaultValue ?? 0` seeds internal state. `onChange` fires the new index on
   every dot activation, keyboard move, or scrub commit; a controlled parent that
-  ignores it leaves the control frozen (standard dev-mode warning when `page` is
-  supplied without `onPageChange`).
-- **Dot tap.** Pointer-down on a dot activates that page: `onPageChange(j)` and
+  ignores it leaves the control frozen (standard dev-mode warning when `value` is
+  supplied without `onChange`).
+- **Dot tap.** Pointer-down on a dot activates that page: `onChange(j)` and
   (uncontrolled) internal index → _j_. Following `UIPageControl`, a tap on the
   leading/trailing region can also be interpreted as prev/next by one; v1 treats
   a direct dot tap as jump-to-that-dot (the unambiguous mapping).
 - **Continuous scrub.** With `allowsContinuousInteraction` (default `true`), a
   press-drag across the dot row scrubs the active index dot-to-dot, committing
-  the settled index on release. During the gesture, `backgroundDisplay="interactive"`
+  the settled index on release. During the gesture, `backgroundDisplay="interacting"`
   reveals the frosted plate, which recedes on release (HIG-inferred; the reveal
   was not driver-observable and must be validated by a coordinate dot-tap in
   implement — open question 1).
@@ -203,7 +211,7 @@ concrete `role="tablist"` root.
     activation, but honoured).
   - Each handled key `preventDefault`s and commits the new index. A held
     Arrow at a boundary (with wrap) keeps advancing; a held key against a
-    controlled parent that rejects the request fires `onPageChange` at most once
+    controlled parent that rejects the request fires `onChange` at most once
     per distinct index (cross-mode dedup), never on every key-repeat tick.
 - **Disabled.** `disabled` removes every dot from the tab order
   (`tabIndex={-1}`), sets `pointer-events: none`, and hard-suppresses every
@@ -331,9 +339,9 @@ device-emulated `ios`/`ipados` projects and the full
    `material`/`perf`/`size`/`tint`; `ref` forwards as `Ref<HTMLDivElement>` to
    the `role="tablist"` root; no inherited `LiquidBaseProps` is silently
    discarded (audit §16).
-5. Controlled mode is entered iff `page !== undefined`; `onPageChange` fires the
+5. Controlled mode is entered iff `value !== undefined`; `onChange` fires the
    new 0-based index exactly once per distinct commit (cross-mode dedup);
-   out-of-range `page`/`defaultPage` clamps into `[0, count−1]` with a dev-mode
+   out-of-range `value`/`defaultValue` clamps into `[0, count−1]` with a dev-mode
    warning.
 6. The root is `role="tablist"` with a required accessible name; each dot is a
    `role="tab"` with `aria-selected`, a stable deterministic id, and the
