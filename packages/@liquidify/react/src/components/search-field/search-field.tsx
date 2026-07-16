@@ -8,27 +8,35 @@
  * `.searchScopes(_:activation:)` view modifiers — the system search field.
  * A `<search>` landmark wrapping a `GlassPrimitive material="regular"` pill
  * field shell (leading magnifier glyph, native `<input type="search">`,
- * in-field clear button), an optional outer circular cancel button, and an
- * optional scope bar (a `role="radiogroup"` reusing the SegmentedControl
- * material contract).
+ * in-field clear button), an optional outer cancel button, and an optional
+ * scope bar (a `role="radiogroup"` reusing the SegmentedControl collection
+ * contract).
  *
- * **Pre-implementation skeleton** (TDD red, component-agent-preamble §5): this
- * file declares SearchField's full public API per `spec.md`, but does not yet
- * wire the glass surface, the clear/cancel affordances, the scope bar, the
- * active/presentation state machine, or the two-step `Escape` keymap. Every
- * assertion in `search-field.test.tsx` / `search-field.e2e.spec.ts` that
- * exercises those behaviours is expected to fail (red) against this stub —
- * the failing suite lands first (this commit); `/implement` makes it green
- * next (`tdd_ordering`).
+ * The signature behaviour is the progressive reveal: an idle pill focuses to
+ * show a caret + the outer cancel button; typing reveals both the in-field
+ * clear glyph and the scope bar; clearing retracts them; cancelling defocuses
+ * and restores the idle pill. State is derived from three controlled triads —
+ * query text, scope selection, and active/presentation — all resolved through
+ * the shared {@link useControllableState} machine (ADR-0015/0017).
  *
  * @remarks
  * Spec: LQ-746. `SearchFieldProps extends ControlProps` (ADR-0023) — no
- * `size`/`tint`/`material`/`perf` axis; geometry and material are fixed
- * engine details. Two required controlled triads (query text, scope
- * selection) plus one optional (active/presentation), all resolved through
- * the shared `useControllableState` machine (ADR-0015/0017). The public
- * `ref` targets the native `<input type="search">` — never the `<search>`
- * landmark (cross-component API charter §4).
+ * `size`/`tint`/`material`/`perf` axis; geometry and material are fixed engine
+ * details. The public `ref` targets the native `<input type="search">` — never
+ * the `<search>` landmark (cross-component API charter §4).
+ *
+ * Resolved open questions (autonomous Phase-5 run, 2026-07-16 — iOS-faithful
+ * first, ADR-0014/ADR-0027):
+ * - **scope-bar trigger** defaults to `"onTextEntry"` (the sim render: absent
+ *   at bare focus, present once the query is non-empty).
+ * - **cancel button** ships whenever the field is active (`showsCancelButton`
+ *   defaults `true`) — the iOS idiom the sim shows on focus; a fine-pointer
+ *   host may opt out via `showsCancelButton={false}`. It is never CSS-hidden on
+ *   fine pointers (the DOM affordance must stay real for keyboard + AT).
+ * - **scope filtering** is presentational only — the caller owns filtering.
+ * - **tint** — no axis (neutral scope glass + system-accent focus ring).
+ * - **two-step Escape** — first press clears a non-empty query, a second
+ *   (or Escape on an empty field) cancels.
  *
  * @example
  * ```tsx
@@ -38,8 +46,21 @@
  * </SearchField>
  * ```
  */
-import type { ReactElement, ReactNode, Ref } from "react"
+import { GlassPrimitive } from "@liquidify/glass"
+import {
+  type ChangeEvent,
+  Children,
+  isValidElement,
+  type KeyboardEvent,
+  type ReactElement,
+  type ReactNode,
+  type Ref,
+  useRef,
+} from "react"
 import type { ControlProps } from "../../liquid-component-props"
+import { resolveActiveId, resolveCollection } from "../../shared/collection/collection"
+import { edgeIndex, indexOf } from "../../shared/list-navigation"
+import { useControllableState } from "../../shared/use-controllable-state"
 
 export type { ControlProps } from "../../liquid-component-props"
 
@@ -182,9 +203,11 @@ export interface SearchFieldProps extends Omit<ControlProps<HTMLInputElement>, "
   readonly onActiveChange?: (next: boolean) => void
 
   /**
-   * Governs whether the outer cancel button ships.
+   * Governs whether the outer cancel button ships while active.
    *
-   * @defaultValue `true` on coarse-pointer/touch platforms, `false` on fine-pointer (macOS)
+   * @defaultValue `true` (iOS-faithful — the sim shows the cancel button on
+   * focus). Set `false` on a fine-pointer host that wants only the inline
+   * clear affordance.
    */
   readonly showsCancelButton?: boolean
 
@@ -221,49 +244,237 @@ export interface SearchFieldProps extends Omit<ControlProps<HTMLInputElement>, "
   readonly ref?: Ref<HTMLInputElement>
 }
 
+/** Internal resolved scope model — one segment read off a `SearchField.Scope` child. */
+interface Scope {
+  readonly id: string
+  readonly value: string
+  readonly label: ReactNode
+  readonly disabled?: boolean
+}
+
+/** A ReactNode label reduced to the string used as the segment's accessible name. */
+const labelText = (label: ReactNode): string | undefined =>
+  typeof label === "string" || typeof label === "number" ? String(label) : undefined
+
 /**
  * SearchField — the glass search-field control of `\@liquidify/react`. See
  * {@link SearchFieldProps}.
  *
- * @remarks
- * Skeleton stub (LQ-746 TDD red) — see the module remarks above. Renders a
- * bare `<search>` landmark wrapping a plain native `<input type="search">`
- * carrying only `placeholder` / `disabled` / the accessible name / `ref`;
- * every other prop (`value`/`defaultValue`/`onChange`, the scope triad, the
- * active triad, the clear/cancel affordances, `scopeActivation`) is a
- * deliberate no-op in this stub — the failing suite exercises them.
+ * Renders a `<search>` landmark wrapping a `GlassPrimitive material="regular"`
+ * pill shell (leading glyph, native `<input type="search">`, in-field clear
+ * button), an outer cancel button while active, and — when `SearchField.Scope`
+ * children are supplied and the `scopeActivation` predicate is met — a
+ * `role="radiogroup"` scope bar. Controlled or uncontrolled per ADR-0015 (three
+ * triads via the shared `useControllableState` machine); the public `ref`
+ * forwards to the native `<input>` (charter §4).
  */
 const SearchFieldRoot = ({
+  value,
+  defaultValue = "",
+  onChange,
   placeholder,
+  children,
+  scope,
+  defaultScope,
+  onScopeChange,
+  scopeActivation = "onTextEntry",
+  active,
+  defaultActive = false,
+  onActiveChange,
+  showsCancelButton = true,
+  onCancel,
+  onClear,
+  clearLabel = "Clear search",
+  cancelLabel = "Cancel",
   disabled = false,
   className,
   ref,
   "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledby,
 }: SearchFieldProps): ReactElement => {
-  // TODO(LQ-746 /implement): query/scope/active controlled triads
-  // (useControllableState), the clear + cancel affordances, the scope bar
-  // (resolveCollection over SearchField.Scope children), scopeActivation
-  // reveal predicate, the two-step Escape keymap, and the glass surface
-  // (GlassPrimitive). `className` / `disabled` / `placeholder` / the
-  // accessible name / `ref` are already wired onto the stub input
-  // (public_prop_consumption, P0.B6) so a consumer never gets a silent no-op
-  // on those axes even before the full behaviour lands.
+  // Read the scope segments off the SearchField.Scope children (each marker's
+  // props ARE its segment). Only `.Scope` children count; any other node is a
+  // dev-mode error (charter §8 `items` role) and is filtered in production.
+  const childArray = Children.toArray(children)
+  const scopeElements = childArray.filter(
+    (child): child is ReactElement<SearchFieldScopeProps> => isValidElement(child) && child.type === SearchFieldScope,
+  )
+  if (process.env.NODE_ENV !== "production" && scopeElements.length !== childArray.length) {
+    // Read `console.error` at call time so test spies stay observable; this
+    // intentional dev warning is not a `no_debug_statements` call site.
+    const { error: reportNonScopeChildren } = console
+    reportNonScopeChildren(
+      "[SearchField] `children` must be `SearchField.Scope` elements only — " +
+        "fragments, wrapper components, and stray text are ignored. Pass `.Scope` children directly.",
+    )
+  }
+  // `value` IS the collection identity (§16.6): map it to `id` and run
+  // `resolveCollection` — dev-validated duplicate rejection, first-wins in prod.
+  const scopes: readonly Scope[] = resolveCollection(
+    scopeElements.map((child) => ({
+      id: child.props.value,
+      value: child.props.value,
+      label: child.props.children,
+      disabled: child.props.disabled,
+    })),
+    "SearchField",
+  )
+  const hasScopes = scopes.length > 0
+
+  // The query triad through the shared machine (§6.1 / §8).
+  const [query, setQuery] = useControllableState<string>({
+    value,
+    defaultValue,
+    onChange,
+    componentName: "SearchField",
+    propName: "value",
+  })
+
+  // The scope triad — seeded from the first scope's value when uncontrolled.
+  const [rawScope, setScope] = useControllableState<string>({
+    value: scope,
+    defaultValue: defaultScope ?? scopes[0]?.value ?? "",
+    onChange: onScopeChange,
+    componentName: "SearchField",
+    propName: "scope",
+  })
+  // Reconcile against the live collection (§8): a scope matching no segment
+  // resolves to no selection, never a silent index-0 fallback.
+  const activeScope = resolveActiveId(scopes, rawScope)
+  const selectedScopeIndex = activeScope === undefined ? -1 : indexOf(scopes, activeScope)
+  const firstEnabledScopeIndex = edgeIndex(scopes, 1)
+  const scopeTabStop = selectedScopeIndex >= 0 ? selectedScopeIndex : firstEnabledScopeIndex
+
+  // The active/presentation triad — internally managed off focus/blur when the
+  // `active` prop is omitted.
+  const [activeState, setActive] = useControllableState<boolean>({
+    value: active,
+    defaultValue: defaultActive,
+    onChange: onActiveChange,
+    componentName: "SearchField",
+    propName: "active",
+  })
+
+  const inputRef = useRef<HTMLInputElement>(null)
+  const setInputRef = (node: HTMLInputElement | null): void => {
+    inputRef.current = node
+    if (typeof ref === "function") ref(node)
+    else if (ref != null) (ref as { current: HTMLInputElement | null }).current = node
+  }
+
+  const clearVisible = query !== "" && !disabled
+  const cancelVisible = activeState && !disabled && showsCancelButton
+  const revealScopes = hasScopes && (scopeActivation === "onTextEntry" ? query !== "" : activeState)
+
+  const handleInputChange = (event: ChangeEvent<HTMLInputElement>): void => {
+    // Hard suppression (charter §3): a disabled field emits nothing even if a
+    // synthetic change reaches here.
+    if (disabled) return
+    setQuery(event.target.value)
+  }
+
+  const handleClear = (): void => {
+    setQuery("")
+    onClear?.()
+    inputRef.current?.focus()
+  }
+
+  const cancel = (): void => {
+    setActive(false)
+    onCancel?.()
+    inputRef.current?.blur()
+  }
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>): void => {
+    if (event.key !== "Escape" || disabled) return
+    // Two-step Escape (HIG search): a non-empty query clears first without
+    // deactivating; a second Escape (or Escape on an empty field) cancels.
+    if (query !== "") setQuery("")
+    else cancel()
+  }
+
+  const selectScope = (segment: Scope): void => {
+    if (disabled || segment.disabled) return
+    setScope(segment.value)
+  }
+
   return (
     <search
       className={["lq-search-field", className].filter(Boolean).join(" ")}
-      data-active={false}
+      data-component="search-field"
+      data-active={String(activeState)}
       data-disabled={disabled || undefined}
+      data-has-scopes={hasScopes || undefined}
+      data-scope-activation={scopeActivation}
     >
-      <input
-        ref={ref}
-        type="search"
-        placeholder={placeholder}
-        disabled={disabled}
-        aria-label={ariaLabel}
-        aria-labelledby={ariaLabelledby}
-        className="lq-search-field-input"
-      />
+      <div className="lq-search-field-row">
+        <GlassPrimitive as="div" material="regular" className="lq-search-field-shell">
+          <span aria-hidden="true" className="lq-search-field-glyph">
+            <svg viewBox="0 0 16 16" fill="none" focusable="false" aria-hidden="true">
+              <circle cx="7" cy="7" r="4.5" stroke="currentColor" strokeWidth="1.5" />
+              <path d="M10.5 10.5 14 14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+            </svg>
+          </span>
+          <input
+            ref={setInputRef}
+            type="search"
+            className="lq-search-field-input"
+            placeholder={placeholder}
+            value={query}
+            disabled={disabled}
+            aria-label={ariaLabel}
+            aria-labelledby={ariaLabelledby}
+            onChange={handleInputChange}
+            onFocus={() => setActive(true)}
+            onBlur={() => {
+              if (query === "") setActive(false)
+            }}
+            onKeyDown={handleKeyDown}
+          />
+          {clearVisible && (
+            <button type="button" className="lq-search-field-clear" aria-label={clearLabel} onClick={handleClear}>
+              <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                <path
+                  d="M5.5 5.5 10.5 10.5M10.5 5.5 5.5 10.5"
+                  stroke="currentColor"
+                  strokeWidth="1.75"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </button>
+          )}
+        </GlassPrimitive>
+        {cancelVisible && (
+          <button type="button" className="lq-search-field-cancel" onClick={cancel}>
+            {cancelLabel}
+          </button>
+        )}
+      </div>
+      {revealScopes && (
+        <div role="radiogroup" aria-label="Search scope" className="lq-search-field-scope-bar">
+          {scopes.map((segment, index) => {
+            const checked = segment.value === activeScope
+            return (
+              // biome-ignore lint/a11y/useSemanticElements: a native <input type="radio"> carries no text content, but the scope-segment's collection identity (§16.6) is read off the rendered element's text; the WAI-ARIA radiogroup/radio pattern on a <button> is the correct primitive here (spec ## Accessibility), mirroring SegmentedControl's radio semantics.
+              <button
+                key={segment.value}
+                type="button"
+                role="radio"
+                aria-checked={checked}
+                aria-label={labelText(segment.label)}
+                data-value={segment.value}
+                data-selected={checked || undefined}
+                disabled={segment.disabled}
+                tabIndex={segment.disabled || index !== scopeTabStop ? -1 : 0}
+                className="lq-search-field-scope"
+                onClick={() => selectScope(segment)}
+              >
+                {segment.value}
+              </button>
+            )
+          })}
+        </div>
+      )}
     </search>
   )
 }
