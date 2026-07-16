@@ -28,7 +28,7 @@
 import { Backdrop, Material } from "@liquidify/glass"
 import { cleanup, createEvent, fireEvent, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import type { Ref } from "react"
+import type { MouseEvent, Ref } from "react"
 import { createRef } from "react"
 import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from "vitest"
 import { Icon } from "../../icon"
@@ -38,6 +38,28 @@ import type { Size } from "../../sizing"
 import { runAxeUnit } from "../../test-utils/axe-unit"
 import { Text } from "../text/text"
 import { Toggle, type ToggleProps, type ToggleSize } from "./toggle"
+
+// ---------------------------------------------------------------------------
+// Phase-5 checkbox variant (LQ-752) — spec.md `variant="checkbox"` +
+// `indeterminate`. Neither is on `ToggleProps` yet (tdd_ordering: tests land
+// before toggle.tsx is touched), so a single cast point stands in for the
+// widened type the implementation phase folds into `ToggleProps` directly —
+// preferred over a `\@ts-expect-error` on every call site below, since nearly
+// every test in this block exercises the new surface. `CheckboxToggle` IS
+// `Toggle` at runtime (same function reference), so every assertion below
+// exercises the real component, not a stub.
+// ---------------------------------------------------------------------------
+interface CheckboxToggleProps extends Omit<ToggleProps, "variant"> {
+  readonly variant?: "switch" | "button" | "checkbox"
+  /**
+   * Tri-state display overlay (`checkbox` only, web-only extension — no
+   * SwiftUI `Toggle` equivalent). Mirrors AppKit `allowsMixedState`: renders
+   * `aria-checked="mixed"` + a dash glyph while `checked`/`onChange` stay
+   * boolean. See spec.md `## Interaction`.
+   */
+  readonly indeterminate?: boolean
+}
+const CheckboxToggle = Toggle as unknown as (props: CheckboxToggleProps) => ReturnType<typeof Toggle>
 
 // jsdom's PointerEvent constructor drops `clientX` from the init dict, so
 // fireEvent.pointer*(el, { clientX }) leaves the synthetic event's coordinate
@@ -963,5 +985,334 @@ describe("Toggle — escape-hatch coverage gaps", () => {
     expect(capture).toHaveBeenCalledTimes(1)
     expect(onChange).toHaveBeenCalledWith(true)
     expect(sw).toHaveAttribute("aria-checked", "true")
+  })
+})
+
+// ===========================================================================
+// Phase-5 checkbox variant (LQ-752, spec.md `variant="checkbox"`).
+//
+// `.toggleStyle(.checkbox)` (macOS `CheckboxToggleStyle`) — a small glass box
+// (leading) with a trailing label, no thumb / no liquid-lens. Authored
+// design-first from Apple HIG (ADR-0005) — no simulator oracle. Every test
+// below is RED against the current skeleton: `toggle.tsx` only recognises
+// `variant: "switch" | "button"`, so `variant="checkbox"` renders as a
+// (unmodified) switch — `role="switch"`, no box, no glyph, no tint override.
+//
+// Open-question resolutions applied in this suite (orchestrator, 2026-07-16,
+// autonomous run): checkbox has no iOS simulator oracle (macOS-only,
+// ADR-0027/ADR-0014), so open spec questions resolve library-consistency-
+// second rather than iOS-faithful-first:
+//   - O1 (tint auto-override): `variant="checkbox"` auto-defaults `tint` to
+//     `"accent"` (system blue) unless the caller passes an explicit `tint`.
+//   - O2 (Enter keyboard): kept — `Enter` also toggles the checkbox, matching
+//     `switch`/`button`'s cross-variant keyboard model (Toggle's own
+//     consistency, since APG's Space-only checkbox letter has no oracle here
+//     to override it).
+//   - O3 (mixed-activation commit): per acceptance criterion 8, activating a
+//     `mixed` box commits a concrete `onChange(true)` (APG default).
+//   - O4 (size axis): held at the existing two-value `small | regular` axis
+//     (no `mini`), per the orchestrator directive.
+// ===========================================================================
+
+const checkboxLabelled = (extra?: Record<string, unknown>) => (
+  <CheckboxToggle variant="checkbox" {...extra}>
+    Wi-Fi
+  </CheckboxToggle>
+)
+
+// ---------------------------------------------------------------------------
+// Checkbox — ARIA contract (acceptance criterion 7): role="checkbox" (NOT
+// role="switch"), aria-checked reflecting off/on/mixed, data-state mirroring.
+// ---------------------------------------------------------------------------
+describe("Toggle — checkbox variant: ARIA contract", () => {
+  it('renders role="checkbox" on the native <button>, not role="switch"', () => {
+    render(checkboxLabelled())
+    expect(screen.queryByRole("switch", { name: "Wi-Fi" })).toBeNull()
+    const box = screen.getByRole("checkbox", { name: "Wi-Fi" })
+    expect(box.tagName).toBe("BUTTON")
+    expect(box).toHaveAttribute("type", "button")
+  })
+
+  it('aria-checked="false" and data-state="off" when unchecked', () => {
+    render(checkboxLabelled())
+    const box = screen.getByRole("checkbox", { name: "Wi-Fi" })
+    expect(box).toHaveAttribute("aria-checked", "false")
+    expect(box).toHaveAttribute("data-state", "off")
+  })
+
+  it('aria-checked="true" and data-state="on" when checked', () => {
+    render(checkboxLabelled({ defaultChecked: true }))
+    const box = screen.getByRole("checkbox", { name: "Wi-Fi" })
+    expect(box).toHaveAttribute("aria-checked", "true")
+    expect(box).toHaveAttribute("data-state", "on")
+  })
+
+  it('stamps data-variant="checkbox"', () => {
+    render(checkboxLabelled())
+    expect(screen.getByRole("checkbox", { name: "Wi-Fi" })).toHaveAttribute("data-variant", "checkbox")
+  })
+})
+
+// ---------------------------------------------------------------------------
+// Checkbox — mixed / indeterminate display (spec ## States, ## Interaction).
+// A controlled DISPLAY overlay: aria-checked="mixed" while checked/onChange
+// stay boolean underneath.
+// ---------------------------------------------------------------------------
+describe("Toggle — checkbox variant: mixed (indeterminate) display", () => {
+  it('renders aria-checked="mixed" and data-state="mixed" when indeterminate', () => {
+    render(checkboxLabelled({ indeterminate: true }))
+    const box = screen.getByRole("checkbox", { name: "Wi-Fi" })
+    expect(box).toHaveAttribute("aria-checked", "mixed")
+    expect(box).toHaveAttribute("data-state", "mixed")
+  })
+
+  it("indeterminate overlays mixed regardless of the underlying checked value", () => {
+    render(checkboxLabelled({ indeterminate: true, defaultChecked: true }))
+    expect(screen.getByRole("checkbox", { name: "Wi-Fi" })).toHaveAttribute("aria-checked", "mixed")
+  })
+
+  it("activating a mixed checkbox commits a concrete onChange(true) (APG default, O3)", () => {
+    const onChange = vi.fn()
+    render(checkboxLabelled({ indeterminate: true, defaultChecked: false, onChange }))
+    fireEvent.click(screen.getByRole("checkbox", { name: "Wi-Fi" }), { detail: 0 })
+    expect(onChange).toHaveBeenCalledTimes(1)
+    expect(onChange).toHaveBeenCalledWith(true)
+  })
+})
+
+// ---------------------------------------------------------------------------
+// Checkbox — structural glyph cue (acceptance criterion 9, ADR-0019): on/off
+// is conveyed by glyph PRESENCE, not colour alone — checkmark / dash / empty.
+// Asserted structurally: unchecked has no glyph node, checked/mixed do, and
+// the two non-empty glyphs are distinguishable in the DOM.
+// ---------------------------------------------------------------------------
+describe("Toggle — checkbox variant: structural glyph cue", () => {
+  it("renders no glyph node when unchecked", () => {
+    const { container } = render(checkboxLabelled())
+    expect(container.querySelector("[data-glyph]")).toBeNull()
+  })
+
+  it('renders a "check" glyph node when checked', () => {
+    const { container } = render(checkboxLabelled({ defaultChecked: true }))
+    expect(container.querySelector('[data-glyph="check"]')).toBeInTheDocument()
+  })
+
+  it('renders a "dash" glyph node when mixed (distinct from the checked glyph)', () => {
+    const { container } = render(checkboxLabelled({ indeterminate: true }))
+    expect(container.querySelector('[data-glyph="dash"]')).toBeInTheDocument()
+    expect(container.querySelector('[data-glyph="check"]')).toBeNull()
+  })
+
+  it("the glyph is aria-hidden (the accessible state lives on aria-checked, not the glyph)", () => {
+    const { container } = render(checkboxLabelled({ defaultChecked: true }))
+    const glyph = container.querySelector('[data-glyph="check"]')
+    expect(glyph).toHaveAttribute("aria-hidden", "true")
+  })
+})
+
+// ---------------------------------------------------------------------------
+// Checkbox — anatomy: leading box + trailing children label (spec ##
+// Anatomy), routed through the same TextLabel guard / labelProps contract as
+// the "button" variant (ADR-0028).
+// ---------------------------------------------------------------------------
+describe("Toggle — checkbox variant: anatomy (box + label)", () => {
+  it("renders a leading box element ahead of the trailing label in DOM order", () => {
+    const { container } = render(checkboxLabelled())
+    const box = container.querySelector(".lq-toggle-checkbox-box")
+    expect(box).toBeInTheDocument()
+    const label = screen.getByText("Wi-Fi")
+    // compareDocumentPosition: box precedes label (DOM order == visual leading/trailing)
+    expect(box?.compareDocumentPosition(label)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+  })
+
+  it("renders a string label through Text with colour inherited (ADR-0028)", () => {
+    render(checkboxLabelled())
+    const label = screen.getByText("Wi-Fi")
+    expect(label).toHaveClass("lq-text")
+    expect(label).toHaveAttribute("data-variant", "body")
+    expect(label).toHaveAttribute("data-color", "inherit")
+  })
+
+  it("forwards labelProps to the internal Text", () => {
+    render(
+      <CheckboxToggle variant="checkbox" labelProps={{ weight: "bold" }}>
+        Wi-Fi
+      </CheckboxToggle>,
+    )
+    expect(screen.getByText("Wi-Fi")).toHaveAttribute("data-weight", "bold")
+  })
+
+  it("does not double-wrap an icon+text element label (no nested .lq-text)", () => {
+    render(
+      <CheckboxToggle variant="checkbox">
+        <Icon name="bold" />
+      </CheckboxToggle>,
+    )
+    expect(document.querySelector(".lq-toggle-checkbox-label .lq-text")).toBeNull()
+  })
+
+  it("requires an explicit accessible name even with a visible label (icon-only case)", () => {
+    render(
+      <CheckboxToggle variant="checkbox">
+        <Icon name="bold" />
+      </CheckboxToggle>,
+    )
+    // No aria-label/aria-labelledby and no text content — the checkbox is not
+    // reachable by an inferred accessible name.
+    expect(screen.queryByRole("checkbox")).toBeNull()
+  })
+})
+
+// ---------------------------------------------------------------------------
+// Checkbox — controlled contract additions (acceptance criterion 8): the
+// shared no-op policy applies (repeated same value / disabled / cancelled
+// click emit nothing), on top of the mixed-activation case tested above.
+// ---------------------------------------------------------------------------
+describe("Toggle — checkbox variant: controlled contract", () => {
+  it("checked !== undefined selects controlled mode: clicking does not self-flip", () => {
+    const onChange = vi.fn()
+    render(checkboxLabelled({ checked: false, onChange }))
+    fireEvent.click(screen.getByRole("checkbox", { name: "Wi-Fi" }), { detail: 0 })
+    expect(onChange).toHaveBeenCalledWith(true)
+    expect(screen.getByRole("checkbox", { name: "Wi-Fi" })).toHaveAttribute("aria-checked", "false")
+  })
+
+  it("does not fire onChange on click when disabled", () => {
+    const onChange = vi.fn()
+    render(checkboxLabelled({ disabled: true, onChange }))
+    fireEvent.click(screen.getByRole("checkbox", { name: "Wi-Fi" }))
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it("a cancelled activation (preventDefault()ed onClick) emits no onChange", () => {
+    const onChange = vi.fn()
+    const onClick = vi.fn((e: MouseEvent<HTMLButtonElement>) => e.preventDefault())
+    render(checkboxLabelled({ onClick, onChange }))
+    fireEvent.click(screen.getByRole("checkbox", { name: "Wi-Fi" }), { detail: 0 })
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it("onChange fires at most once per effective flip (uncontrolled)", () => {
+    const onChange = vi.fn()
+    render(checkboxLabelled({ onChange }))
+    fireEvent.click(screen.getByRole("checkbox", { name: "Wi-Fi" }), { detail: 0 })
+    expect(onChange).toHaveBeenCalledTimes(1)
+    expect(onChange).toHaveBeenCalledWith(true)
+  })
+})
+
+// ---------------------------------------------------------------------------
+// Checkbox — keyboard (acceptance criterion 10): Space toggles a focused
+// checkbox; Tab focuses; arrows do nothing. Enter is kept for cross-variant
+// consistency (O2, resolved library-consistency-second — see the file-header
+// note above).
+// ---------------------------------------------------------------------------
+describe("Toggle — checkbox variant: keyboard", () => {
+  it("Space toggles a focused checkbox", async () => {
+    const user = userEvent.setup()
+    render(checkboxLabelled())
+    const box = screen.getByRole("checkbox", { name: "Wi-Fi" })
+    box.focus()
+    await user.keyboard("[Space]")
+    expect(box).toHaveAttribute("aria-checked", "true")
+  })
+
+  it("Enter also toggles a focused checkbox (Toggle cross-variant consistency, O2)", async () => {
+    const user = userEvent.setup()
+    render(checkboxLabelled())
+    const box = screen.getByRole("checkbox", { name: "Wi-Fi" })
+    box.focus()
+    await user.keyboard("[Enter]")
+    expect(box).toHaveAttribute("aria-checked", "true")
+  })
+
+  it("Tab focuses the checkbox (not removed from the tab order)", () => {
+    render(checkboxLabelled())
+    const box = screen.getByRole("checkbox", { name: "Wi-Fi" })
+    expect(box).not.toHaveAttribute("tabindex", "-1")
+  })
+
+  it("Arrow keys do nothing (a lone checkbox is not a radiogroup)", () => {
+    const onChange = vi.fn()
+    render(checkboxLabelled({ onChange }))
+    const box = screen.getByRole("checkbox", { name: "Wi-Fi" })
+    box.focus()
+    fireEvent.keyDown(box, { key: "ArrowRight" })
+    fireEvent.keyDown(box, { key: "ArrowLeft" })
+    expect(onChange).not.toHaveBeenCalled()
+  })
+})
+
+// ---------------------------------------------------------------------------
+// Checkbox — tint auto-default (open question O1, resolved: auto-override).
+// HIG paints the checkbox-on accent (system blue), diverging from the
+// switch's green default.
+// ---------------------------------------------------------------------------
+describe("Toggle — checkbox variant: tint auto-default (O1)", () => {
+  it('defaults data-tint to "accent" under variant="checkbox" (diverging from the switch green default)', () => {
+    render(checkboxLabelled())
+    expect(screen.getByRole("checkbox", { name: "Wi-Fi" })).toHaveAttribute("data-tint", "accent")
+  })
+
+  it("an explicit tint still overrides the checkbox auto-default", () => {
+    render(checkboxLabelled({ tint: "orange" }))
+    expect(screen.getByRole("checkbox", { name: "Wi-Fi" })).toHaveAttribute("data-tint", "orange")
+  })
+
+  it('the "switch" variant is unaffected — still defaults to green', () => {
+    render(labelled())
+    expect(screen.getByRole("switch", NAME)).toHaveAttribute("data-tint", "green")
+  })
+})
+
+// ---------------------------------------------------------------------------
+// Checkbox — size axis reuse (spec ## Sizes): shares the two-value
+// small|regular axis and unconditional data-size stamping (O4, held).
+// ---------------------------------------------------------------------------
+describe("Toggle — checkbox variant: size axis reuse", () => {
+  it("default size is regular via data-size (stamped unconditionally)", () => {
+    render(checkboxLabelled())
+    expect(screen.getByRole("checkbox", { name: "Wi-Fi" })).toHaveAttribute("data-size", "regular")
+  })
+
+  it('size="small" sets data-size="small"', () => {
+    render(checkboxLabelled({ size: "small" }))
+    expect(screen.getByRole("checkbox", { name: "Wi-Fi" })).toHaveAttribute("data-size", "small")
+  })
+
+  it("rejects sizes outside the small|regular subset (shared ToggleSize)", () => {
+    // @ts-expect-error — "large" is not a member of ToggleSize
+    render(<CheckboxToggle variant="checkbox" size="large" aria-label="X" />)
+  })
+})
+
+// ---------------------------------------------------------------------------
+// Checkbox — ref + no thumb/lens (spec ## Anatomy: "no thumb / no
+// liquid-lens" under variant="checkbox").
+// ---------------------------------------------------------------------------
+describe("Toggle — checkbox variant: ref + fixed geometry", () => {
+  it('forwards ref to the native <button role="checkbox">', () => {
+    const ref = createRef<HTMLButtonElement>()
+    render(
+      <CheckboxToggle variant="checkbox" ref={ref} aria-label="Wi-Fi">
+        Wi-Fi
+      </CheckboxToggle>,
+    )
+    expect(ref.current).toBe(screen.getByRole("checkbox", { name: "Wi-Fi" }))
+  })
+
+  it('renders no .lq-toggle-thumb under variant="checkbox" (no sliding thumb / no lens)', () => {
+    const { container } = render(checkboxLabelled())
+    expect(container.querySelector(".lq-toggle-thumb")).toBeNull()
+  })
+})
+
+// ---------------------------------------------------------------------------
+// Checkbox — a11y smoke (ADR-0005 HIG-warn policy, same as the switch twin).
+// ---------------------------------------------------------------------------
+describe("Toggle — checkbox variant: accessibility", () => {
+  it("has no blocking axe violations", async () => {
+    const { container } = render(checkboxLabelled())
+    expect(await runAxeUnit(container)).toEqual([])
   })
 })
