@@ -61,7 +61,11 @@ describe("Banner — anatomy", () => {
   })
 
   it("renders no action buttons when actions is omitted", () => {
-    render(<Banner title="Upload failed" />)
+    // `dismissible={false}` isolates the actions concern: the default dismiss
+    // control is itself a role="button" (asserted below and per the locked
+    // spec's `dismissible: true` default), so it is removed here to leave the
+    // count measuring only the action row.
+    render(<Banner title="Upload failed" dismissible={false} />)
     expect(screen.queryAllByRole("button")).toHaveLength(0)
   })
 
