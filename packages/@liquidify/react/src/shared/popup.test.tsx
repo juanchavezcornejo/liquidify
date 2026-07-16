@@ -614,6 +614,44 @@ describe("Popup — production positioning (§6.3/§16.9)", () => {
     })
   })
 
+  it("stamps the caret cross-axis centre for a side placement (--lq-popup-caret-y)", async () => {
+    // A roomy centred trigger so a `right` placement resolves without flipping.
+    // A side placement makes the caret's free axis vertical, so the geometry
+    // layer reports caretY (not caretX) and the panel stamps --lq-popup-caret-y.
+    stubRects(domRect(500, 300, 100, 40), domRect(0, 0, 200, 150))
+    render(
+      <Popup placement="right">
+        <Popup.Trigger>Show actions</Popup.Trigger>
+        <Popup.Content role="menu" caret aria-label="Actions">
+          <button type="button">Take Photo</button>
+        </Popup.Content>
+      </Popup>,
+    )
+    openTrigger()
+    await waitFor(() => {
+      expect(panelEl()).toHaveAttribute("data-placement", "right")
+      expect(panelEl().style.getPropertyValue("--lq-popup-caret-y")).not.toBe("")
+    })
+  })
+
+  it("drops the prior resolved side on reopen so a fresh pass starts from the request (popup.tsx:359)", async () => {
+    stubRects(domRect(400, 100, 120, 40), domRect(0, 0, 200, 150))
+    const { rerender } = render(<Basic open placement="bottom" />)
+    // Wait for the first pass to resolve and stamp geometry — that also records
+    // the resolved side in state, the precondition for the reopen reset branch.
+    await waitFor(() => {
+      expect(panelEl().style.getPropertyValue("--lq-popup-x")).not.toBe("")
+    })
+    rerender(<Basic open={false} placement="bottom" />)
+    expect(document.body.querySelector(".lq-popup-content")).not.toBeInTheDocument()
+    // Reopen: the open edge carries a non-null resolved side from the prior pass,
+    // so the render-phase reset clears it before the new geometry pass.
+    rerender(<Basic open placement="bottom" />)
+    await waitFor(() => {
+      expect(panelEl()).toHaveAttribute("data-placement", "bottom")
+    })
+  })
+
   describe("logical placement (RTL)", () => {
     // A roomy centred trigger so collision handling never interferes with the
     // logical→physical resolution under test.

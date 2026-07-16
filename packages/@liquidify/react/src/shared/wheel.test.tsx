@@ -251,6 +251,76 @@ describe("Wheel — scroll + key guard coverage", () => {
 })
 
 // ---------------------------------------------------------------------------
+// 3c. centerTo scroll-into-view geometry (coverage)
+// ---------------------------------------------------------------------------
+// Under real jsdom, geometry() returns null (zero layout), so the picker + wheel
+// suites only reach centerTo's guard. These tests mock a full drum geometry
+// (row pitch, viewport height, a spy-able scrollTo) so centerTo runs to
+// completion, exercising the already-centred early return (144), the smooth
+// glide arm (147/154/157), and the reduced-motion downgrade (146).
+describe("Wheel — centerTo scroll geometry (coverage)", () => {
+  const realMatchMedia = window.matchMedia
+  let heightSpy: ReturnType<typeof vi.spyOn> | undefined
+  let scrollToMock: ReturnType<typeof vi.fn> | undefined
+  let clientHeightPatched = false
+
+  // rowPitch → every element's offsetHeight (the option pitch); viewport →
+  // every element's clientHeight (the drum height). scrollTo is absent in jsdom,
+  // so install a spy to take the scrollTo() arm (behaviour: smooth | auto)
+  // instead of the scrollTop-assignment fallback.
+  const patchGeometry = (rowPitch: number, viewport: number): void => {
+    heightSpy = vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(rowPitch)
+    Object.defineProperty(HTMLElement.prototype, "clientHeight", {
+      configurable: true,
+      get() {
+        return viewport
+      },
+    })
+    clientHeightPatched = true
+    scrollToMock = vi.fn()
+    ;(HTMLElement.prototype as unknown as { scrollTo: () => void }).scrollTo = scrollToMock as unknown as () => void
+  }
+
+  afterEach(() => {
+    heightSpy?.mockRestore()
+    heightSpy = undefined
+    if (clientHeightPatched) {
+      Reflect.deleteProperty(HTMLElement.prototype, "clientHeight")
+      clientHeightPatched = false
+    }
+    Reflect.deleteProperty(HTMLElement.prototype, "scrollTo")
+    scrollToMock = undefined
+    window.matchMedia = realMatchMedia
+  })
+
+  it("no-ops when the selected row already sits on the centre band (wheel.tsx:144)", () => {
+    // rowPitch === viewport → the first option's target scrollTop is 0, which
+    // equals the drum's initial scrollTop, so centerTo returns before scrolling.
+    patchGeometry(48, 48)
+    render(<Wheel columns={[col({ items: MONTHS, selectedValue: "1", ariaLabel: "Month" })]} />)
+    expect(scrollToMock).not.toHaveBeenCalled()
+  })
+
+  it("glides smoothly to the newly selected row (wheel.tsx:147/154/157)", () => {
+    // viewport ≠ rowPitch → a non-zero target, so the mount jump and the
+    // post-mount glide both scroll. The second pass is `seeded` → smooth glide.
+    patchGeometry(48, 240)
+    const { rerender } = render(<Wheel columns={[col({ items: MONTHS, selectedValue: "1", ariaLabel: "Month" })]} />)
+    rerender(<Wheel columns={[col({ items: MONTHS, selectedValue: "2", ariaLabel: "Month" })]} />)
+    expect(scrollToMock).toHaveBeenLastCalledWith(expect.objectContaining({ behavior: "smooth" }))
+  })
+
+  it("downgrades the glide to an instant jump under reduced motion (wheel.tsx:146)", () => {
+    window.matchMedia = vi.fn().mockReturnValue({ matches: true }) as unknown as typeof window.matchMedia
+    patchGeometry(48, 240)
+    const { rerender } = render(<Wheel columns={[col({ items: MONTHS, selectedValue: "1", ariaLabel: "Month" })]} />)
+    rerender(<Wheel columns={[col({ items: MONTHS, selectedValue: "2", ariaLabel: "Month" })]} />)
+    // prefers-reduced-motion → the glide collapses to behaviour "auto".
+    expect(scrollToMock).toHaveBeenLastCalledWith(expect.objectContaining({ behavior: "auto" }))
+  })
+})
+
+// ---------------------------------------------------------------------------
 // 4. Accessibility
 // ---------------------------------------------------------------------------
 describe("Wheel — a11y", () => {
