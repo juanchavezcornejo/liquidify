@@ -507,7 +507,10 @@ describeControlledStateContract<string>({
       <SearchField.Scope value="installed">Installed</SearchField.Scope>
     </SearchField>
   ),
-  readValue: () => screen.getByRole("radio", { checked: true }).textContent ?? "",
+  // Read the resolved scope *identity* off `data-value`, never the visible
+  // label: the segment now renders its `.Scope` children ("All"/"Installed"),
+  // which are decoupled from the `value` identity ("all"/"installed").
+  readValue: () => (screen.getByRole("radio", { checked: true }) as HTMLElement).dataset.value ?? "",
   requestChange: () => fireEvent.click(screen.getByRole("radio", { name: "Installed" })),
   ssrMarker: (scope) => (scope === "all" ? "All" : "Installed"),
   silentInteractions: [

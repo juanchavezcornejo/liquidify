@@ -451,11 +451,21 @@ const SearchFieldRoot = ({
         )}
       </div>
       {revealScopes && (
-        <div role="radiogroup" aria-label="Search scope" className="lq-search-field-scope-bar">
+        // The scope bar reuses the SegmentedControl track contract: a `regular`
+        // glass surface over `--lq-glass-fill-0` (never a flat light background
+        // token — that vanished in dark mode), holding one `clear` glass
+        // indicator pill under the selected segment.
+        <GlassPrimitive
+          as="div"
+          material="regular"
+          role="radiogroup"
+          aria-label="Search scope"
+          className="lq-search-field-scope-bar"
+        >
           {scopes.map((segment, index) => {
             const checked = segment.value === activeScope
             return (
-              // biome-ignore lint/a11y/useSemanticElements: a native <input type="radio"> carries no text content, but the scope-segment's collection identity (§16.6) is read off the rendered element's text; the WAI-ARIA radiogroup/radio pattern on a <button> is the correct primitive here (spec ## Accessibility), mirroring SegmentedControl's radio semantics.
+              // biome-ignore lint/a11y/useSemanticElements: a native <input type="radio"> carries no text content, but the scope-segment's collection identity (§16.6) is carried on `data-value`; the WAI-ARIA radiogroup/radio pattern on a <button> is the correct primitive here (spec ## Accessibility), mirroring SegmentedControl's radio semantics.
               <button
                 key={segment.value}
                 type="button"
@@ -469,11 +479,21 @@ const SearchFieldRoot = ({
                 className="lq-search-field-scope"
                 onClick={() => selectScope(segment)}
               >
-                {segment.value}
+                {checked && (
+                  <GlassPrimitive
+                    as="span"
+                    material="clear"
+                    aria-hidden="true"
+                    className="lq-search-field-scope-indicator"
+                  />
+                )}
+                {/* The visible label is the `.Scope` children, NOT the `value`
+                    identity — two scopes may share a label but never a value. */}
+                <span className="lq-search-field-scope-label">{segment.label}</span>
               </button>
             )
           })}
-        </div>
+        </GlassPrimitive>
       )}
     </search>
   )
