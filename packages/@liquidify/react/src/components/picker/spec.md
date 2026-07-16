@@ -4,18 +4,21 @@ A multi-style value-selection control rendering Apple's Liquid Glass material
 via the glass engine. Fidelity is authored against the single iOS 26 baseline
 engine (ADR-0014); iPadOS 26 and macOS 26 are framed as overrides of that one
 engine, not independent targets. The web analogue of SwiftUI `Picker(…)` with
-its three `pickerStyle` variants (`menu` / `wheel` / `segmented`).
+its four `pickerStyle` variants (`menu` / `wheel` / `segmented` / `radioGroup`).
 
 ## Purpose
 
 A single-select control that chooses one value from a discrete set of options.
 The picker's visual form varies entirely with its `variant` prop — each
-`variant` value corresponds to a SwiftUI `pickerStyle` modifier, yielding three distinct
+`variant` value corresponds to a SwiftUI `pickerStyle` modifier, yielding four distinct
 interaction surfaces from the same props surface. The canonical glass materials
 appear on the **moving and floating elements only**: the floating popover panel
 (`menu` style), the sliding selection pill (`segmented` style), and
 the center selection band (`wheel` style). Container bodies and rows are not
-glass.
+glass. The `radioGroup` style is the one variant with **no glass surface and no
+moving element at all** — a flat vertical stack of radio rows whose selection is
+a per-row indicator toggle (the SwiftUI `.pickerStyle(.radioGroup)` analogue, a
+macOS/visionOS style).
 
 The default style is `"menu"`: a compact current-value button that opens a
 frosted-glass Liquid Glass popover listing the options (the SwiftUI `.menu`
@@ -26,7 +29,12 @@ Toggle, Slider, and Segmented.
 This component is scoped to the **picker-unique** styles. The `segmented`
 style here is a presentational-only horizontal pill group that shares its ARIA
 shape with the standalone Segmented component but is owned by Picker for its
-`variant` prop surface.
+`variant` prop surface. The `radioGroup` style reuses the **same native-radio
+ARIA shape** as `segmented` (a `role="radiogroup"` of `<input type="radio">`
+rows) but lays the rows out **vertically** with a flat token-filled selection
+indicator instead of a gliding glass pill — it is the project's decided form for
+"radio button" (checkbox/radio are Picker/Toggle variants, never standalone
+components).
 
 ## Anatomy
 
@@ -67,6 +75,19 @@ ARIA role of its own for the `menu` style — the ARIA root depends on the activ
   pill on a shared `Track` using the same liquid-lens indicator motion as
   Segmented.
 
+- **`radioGroup`** — root is `<div role="radiogroup" aria-label="…">` carrying
+  `data-variant="radioGroup"`. Its children are a **vertical** stack of option
+  rows (one per `PickerItem`), unlike `segmented`'s horizontal track. Each row is
+  a visually-hidden native **`<input type="radio">`** behind its `<label>`
+  (native radio semantics + `aria-checked`, roving tabindex — same shape as
+  `segmented`). Each row contains a **leading selection-indicator slot** (a
+  flat token-filled radio dot / checkmark glyph, `aria-hidden`) and the text
+  label rendered through the `Text` primitive (`variant="body"`,
+  `color="inherit"`, ADR-0028). **There is no glass surface and no moving
+  element** — no popover panel, no gliding pill, no scroll drum; selection is a
+  per-row indicator toggle, so this variant uses **no `GlassPrimitive` and no
+  `useLiquidLens`**. The rows sit on the plain group container (no glass card).
+
 The component forwards a `ref` to the outer root wrapper `<div>`, typed
 **`Ref<HTMLDivElement>`** (`PickerProps extends ControlProps<HTMLDivElement>`,
 charter §4); the trigger and panel are reachable through the documented
@@ -85,13 +106,16 @@ variant axis, mapping SwiftUI `pickerStyle` modifiers to React string literals:
 | `"menu"`         | `.menu`                  | Compact current-value button in system blue + chevron; opens a frosted-glass popover listbox. |
 | `"wheel"`        | `.wheel`                 | Scrolling drum, center selection on a horizontal glass band; snaps to center.|
 | `"segmented"`    | `.segmented`             | Horizontal segmented pill group; selected item on a glass pill; icon support via `PickerItem.icon`. |
+| `"radioGroup"`   | `.radioGroup`            | Vertical stack of radio rows (leading token-filled dot/checkmark + label); flat, **no glass, no moving element**; a macOS/visionOS style. |
 
 There is no `tint` axis (not exercised in PickerDemo; default accent is
 `--lq-color-accent` = system blue). There is no `size` axis in v1 (not
 exercised; see Sizes). The shared `material` and `perf` props are **not** exposed
 on `PickerProps` (a control fixes its own materials per ADR-0016/0023); `material`
 is set internally to `"frosted"` on the popover panel and `"clear"` on the
-selection indicators.
+`segmented`/`wheel` selection indicators. The `radioGroup` variant sets **no
+material at all** — its selection indicator is a flat token-filled shape, the one
+Picker variant with no glass or liquid-lens.
 
 ### SwiftUI → React prop map
 
@@ -101,7 +125,8 @@ selection indicators.
 | `@State sel = 1` seed | `defaultValue?: string` (default `items[0].value`) | Uncontrolled seed; mirrors Segmented exactly. |
 | `Text(opts[i]).tag(i)` | `items: PickerItem[]` where `PickerItem = { value: string; label: ReactNode; disabled?: boolean; icon?: ReactNode }` | `.tag` → `value`; `Text`/`Label` → `label`; `Label(systemImage:)` → `icon`. A string/number `label` renders through the `Text` primitive (`variant="body"`, `color="inherit"` so each option/trigger keeps its own colour authority — accent trigger, primary/secondary option, the wheel selected-colour transition); an element label passes through unwrapped (ADR-0028). |
 | `.font(_:)` / `.foregroundStyle(_:)` on labels | `labelProps` (`Pick<TextProps, …>`) | Per-instance typography override forwarded to the internal `Text` of the trigger value **and** every option label (token-backed axes only; ADR-0028). Spread last, so an explicit value wins. Applies only to string/number labels. |
-| `.pickerStyle(.menu)` / `.wheel` / `.segmented` | `variant?: PickerVariant` (`"menu" \| "wheel" \| "segmented"`) | The whole variant axis. Default `"menu"`. |
+| `.pickerStyle(.menu)` / `.wheel` / `.segmented` / `.radioGroup` | `variant?: PickerVariant` (`"menu" \| "wheel" \| "segmented" \| "radioGroup"`) | The whole variant axis. Default `"menu"`. `radioGroup` is the SwiftUI macOS/visionOS `.radioGroup` style — a vertical native-radio group with a flat token-filled indicator. |
+| `.radioGroup` selection idiom (`Picker(selection:)` single `Binding<Hashable>`) | reuses `value` / `defaultValue` / `onChange` (value-bearing **string** triad, NOT the boolean `checked` triad) | `radioGroup` maps its single-select `Binding` to the **same string `value` triad** as `menu`/`wheel`/`segmented` and to Segmented — never Toggle's `checked`. The resolved `value` maps to the checked radio row; a controlled `value` absent from `items` renders no checked row (no raw-key echo). |
 | menu presentation state (no SwiftUI counterpart — UIKit/AppKit own the menu presentation) | `open?: boolean` + `defaultOpen?: boolean` (default `false`) + `onOpenChange?(open: boolean)` | The `menu` panel's presentation triad (ADR-0015): `open` switches to controlled mode, `defaultOpen` seeds the uncontrolled state, `onOpenChange` fires on every open/close path (trigger click, selection, `Escape`, outside pointer-down). Delegated to the shared `Popup` primitive. Ignored by `segmented`/`wheel`. |
 | `.disabled(true)` | `disabled?: boolean` | Whole-control disable: `data-disabled` + `aria-disabled` + `pointer-events: none` + removed from tab order. Per-item via `PickerItem.disabled`. |
 | `.controlSize(_:)` | — (deferred; see Sizes) | No size axis in v1. |
@@ -116,10 +141,10 @@ additional per-option state.
 
 | State | Behaviour |
 |-------|-----------|
-| `idle` | Default: trigger/row/pill at rest; selection indicator at the selected item. `data-state="idle"`. |
+| `idle` | Default: trigger/row/pill at rest; selection indicator at the selected item. `data-state="idle"`. For `radioGroup` this is the only resting visual state — the checked row shows its indicator, others show none. |
 | `open` | (`menu` only) Popup panel is visible; trigger has `aria-expanded="true"`; `data-state="open"`. |
-| `dragging` | (`segmented` / `wheel` only) Indicator pill/band is in mid-glide or the drum is scrolling; `data-state="dragging"`. |
-| `focused` | `:focus-visible` ring on the focused element; visible only on keyboard. |
+| `dragging` | (`segmented` / `wheel` only) Indicator pill/band is in mid-glide or the drum is scrolling; `data-state="dragging"`. **Never entered by `radioGroup`** — it has no moving element; selection is an instant indicator toggle (a short opacity/scale settle on the dot, engine-idle). |
+| `focused` | `:focus-visible` ring on the focused element; visible only on keyboard. For `radioGroup`, the ring is on the focused radio row. |
 | `disabled` | Whole-control: `data-disabled`; `aria-disabled="true"`; trigger/row dimmed at reduced opacity; `pointer-events: none`; removed from tab order. Hard-suppresses open: `defaultOpen`/`open` cannot open the `menu` panel and `onOpenChange` never fires. |
 | `item-disabled` | Per-item: `PickerItem.disabled`; option greyed; `aria-disabled` on that option; ignored by pointer + keyboard navigation. |
 
@@ -129,9 +154,10 @@ Full transition matrix:
 |-----------|---------|
 | `idle → open` | `menu`: trigger click / `Enter` / `Space` / `↓` |
 | `open → idle` | `menu`: option selected / `Escape` / outside-click / `Tab` (focus leaves panel) |
-| `idle → dragging` | `segmented`: pointer-down on a non-selected option starts glide; `wheel`: scroll begins |
+| `idle → dragging` | `segmented`: pointer-down on a non-selected option starts glide; `wheel`: scroll begins. (`radioGroup` has no `dragging` state.) |
 | `dragging → idle` | Pointer-up / scroll snap complete / `release()` from lens |
-| `idle → focused` | `Tab` brings keyboard focus into the control |
+| `idle → idle` (selection) | `radioGroup`: click/`Space` on an unchecked row, or `↑`/`↓`/`←`/`→` onto an enabled row — the indicator moves to that row instantly, `onChange` fires; no intermediate state |
+| `idle → focused` | `Tab` brings keyboard focus into the control (for `radioGroup`, onto the checked radio, else the first radio) |
 | `focused → idle` | `Tab` moves focus out of the control |
 | `any → disabled` | `disabled` prop becomes `true` |
 | `disabled → idle` | `disabled` prop becomes `false` |
@@ -142,12 +168,14 @@ Full transition matrix:
 **Not sizable.** `PickerProps extends ControlProps<HTMLDivElement>` (ADR-0023) —
 **no public `size` prop**; geometry is fixed. PickerDemo applies no
 `.controlSize(...)` and provides no per-size reference frames; adding a `size`
-axis with no authentic reference would be inference-only. The menu and wheel
-roots stamp no `data-size`. The `segmented` root carries an internal
+axis with no authentic reference would be inference-only. The menu, wheel, and
+`radioGroup` roots stamp no `data-size`. The `segmented` root carries an internal
 `data-size="regular"` — a **fixed non-public geometry constant** inherited
 verbatim from SegmentedControl's single canonical size, not a consumer-facing
 axis. On coarse pointers the hit target clamps up to `--lq-hit-target-touch`
-(44pt).
+(44pt) — for `radioGroup` each row is a ≥44pt hit target. (macOS radio buttons do
+honour `.controlSize`, but PickerDemo exercises none and there is no per-size
+reference frame, so `radioGroup` stays non-sizable like the rest.)
 
 ## Interaction
 
@@ -191,6 +219,22 @@ axis. On coarse pointers the hit target clamps up to `--lq-hit-target-touch`
   - `←`/`→`/`↑`/`↓` move focus AND selection (APG radiogroup: arrows both move
     and select); `Home`/`End` first/last; disabled options skipped; no wrap.
   - Roving tabindex: `tabIndex={0}` on the selected, `tabIndex={-1}` on rest.
+- **`radioGroup` pointer / keyboard:**
+  - Click/tap on a row selects it: the leading indicator (radio dot / checkmark)
+    turns on for that row and off for the previously-selected row, **in place**
+    (no navigation, no glide), firing `onChange` with the newly-selected item's
+    `value`. Clicking the already-checked row emits nothing.
+  - `↑`/`←` select the previous enabled row; `↓`/`→` select the next enabled row —
+    arrows **both move focus AND change selection** (APG Radio Group semantics),
+    firing `onChange`. `Space` selects the focused row if not already selected.
+  - `Home`/`End` → first/last enabled row. Disabled options are **skipped**;
+    **no wrap** (clamp at ends) — mirrors `segmented`/Segmented.
+  - Roving tabindex: `tabIndex={0}` on the checked (or first) radio, `tabIndex={-1}`
+    on the rest; `Tab` is one stop into/out of the group.
+  - Motion: selection is an **instant indicator toggle** (checkmark appears /
+    radio dot fills) with an optional short opacity/scale settle on the dot — **no
+    `useLiquidLens`, no sliding pill, no drum**. This is the one variant with no
+    moving glass element.
 - **`wheel` pointer / keyboard:**
   - Continuous scroll-snap drum; pointer/touch drag scrolls the drum; release
     snaps to the nearest row (CSS `scroll-snap-type: y mandatory`); the centered
@@ -211,7 +255,9 @@ axis. On coarse pointers the hit target clamps up to `--lq-hit-target-touch`
   glides to the destination, contracts back on `release`. `prefers-reduced-motion:
   reduce` is honoured by the engine idle mode (snap, no glide/magnify); no
   component-level work. `menu` open/close uses the shared `Popup` primitive's
-  built-in scale/fade settle.
+  built-in scale/fade settle. `radioGroup` uses **no lens** at all — its
+  indicator fill is an instant token-driven toggle (a short opacity/scale settle
+  that snaps under `prefers-reduced-motion: reduce`).
 
 ## Accessibility
 
@@ -223,26 +269,35 @@ axis. On coarse pointers the hit target clamps up to `--lq-hit-target-touch`
   - `segmented` — `role="radiogroup"` root; each segment is a native
     `<input type="radio">` (+ `aria-checked`) behind its `<label>`. (APG
     *Radio Group* pattern — native radio semantics, identical shape to Segmented.)
+  - `radioGroup` — `role="radiogroup"` root; each vertical row is a native
+    `<input type="radio">` (+ `aria-checked`) behind its `<label>`, the leading
+    dot/checkmark glyph `aria-hidden`. (APG *Radio Group* pattern — same native
+    radio shape as `segmented`, laid out vertically.)
   - `wheel` — `role="listbox"` accessible fallback with `role="option"` +
     `aria-selected`; the visual drum rows are `aria-hidden` except the selected
     one which is announced.
 - **Accessible name:** `aria-label` or `aria-labelledby` required on the root;
   the control renders no group text of its own (mirrors Segmented).
-- **Roving tabindex:** for `segmented` and `wheel` — `tabIndex={0}` on
-  the selected item, `tabIndex={-1}` on the rest; `Tab` is one stop
-  into/out of the group.
+- **Roving tabindex:** for `segmented`, `wheel`, and `radioGroup` — `tabIndex={0}`
+  on the selected item (or first radio if none checked), `tabIndex={-1}` on the
+  rest; `Tab` is one stop into/out of the group.
 - **Keyboard map summary:**
   - `menu` trigger: `Enter`, `Space` open; `↓` opens and seeds the active option; `Esc` close.
   - `wheel` (listbox): `↑`/`↓` move + select; `Home`/`End`; `Enter` confirms.
   - `segmented` (radiogroup): `←`/`→`/`↑`/`↓` move + select; `Home`/`End`.
+  - `radioGroup` (radiogroup): `↑`/`←` previous, `↓`/`→` next — arrows move + select;
+    `Space` selects the focused row; `Home`/`End` first/last.
   - Disabled items are skipped; no wrap (clamp at ends) — mirrors Segmented.
 - **`aria-disabled`:** whole-control and per-item disabled both use
   `aria-disabled` (not `disabled` attribute, since most roots are `<div>` not
   native `<input>`); `data-disabled` provides the CSS hook.
 - **Color-only (ADR-0019):** selection is conveyed by indicator / band
   **position** (`segmented` / `wheel`) + the checkmark glyph in the `menu` popover
-  (`Two ✓` — cite: `light/menu--open.png`), never colour alone. The system-blue
-  accent is supplementary. The `-ic` increased-contrast palette is automatic via
+  (`Two ✓` — cite: `light/menu--open.png`), never colour alone. For `radioGroup`
+  the cue is the **filled radio dot / checkmark glyph** (a shape cue), never the
+  blue tint alone (cite the iOS single-select analog
+  `light/navigationLink--destination.png`, which shows a checkmark, not merely a
+  tint). The system-blue accent is supplementary. The `-ic` increased-contrast palette is automatic via
   the token cascade (`data-glass-contrast`); the component references only base
   tokens (no hand-named `-ic` colour, ADR-0024).
 - **Focus ring:** WCAG 2.2 SC 2.4.13 two-stop `box-shadow` on `:focus-visible`:
@@ -284,6 +339,23 @@ lens/glass custom-prop carve-out via `GlassPrimitive` is permitted inline).
   light and a raised surface in dark without hand-tuned alpha. Radius
   `--lq-picker-wheel-band-radius` (`--lq-radius-pill`); height
   `--lq-picker-wheel-band-h`.
+- **Selection indicator (`radioGroup`):** a **flat token-filled** shape — no
+  glass, no `color-mix`, no lens. Unselected = ring stroke at
+  `--lq-color-label-tertiary` (the radio ring) with transparent fill; selected =
+  ring/dot filled with `--lq-color-accent` (theme-stable system blue, unchanged
+  light↔dark) plus a contrasting centre dot at `--lq-color-bg-primary`. In the
+  checkmark idiom the selected row instead shows a trailing checkmark glyph at
+  `--lq-color-accent`, `--lq-icon-size-small`, `aria-hidden`. Indicator diameter
+  `--lq-icon-size-small`. (Checkmark-row vs radio-dot idiom is the open render↔HIG
+  question — both draw only from these tokens.)
+- **`radioGroup` row labels — selected & unselected:** both at
+  `--lq-color-label-primary` (the iOS list analog renders every label at full
+  primary contrast — selection is carried by the indicator glyph, not by dimming
+  the other labels, unlike the `wheel`/`segmented` secondary-label rule).
+  Item-disabled → `--lq-color-label-secondary`.
+- **`radioGroup` row separators (checkmark idiom only):** optional hairline
+  dividers between rows at `--lq-color-separator`; the macOS radio-dot idiom uses
+  plain row spacing with no dividers (rides the render↔HIG open question).
 - **Option labels — selected:** `--lq-color-label-primary`. **Unselected:**
   `--lq-color-label-secondary`. All rows render at the same weight and size (no
   bold or larger step) — the non-colour distinguishing cue is the indicator / band
@@ -296,7 +368,8 @@ lens/glass custom-prop carve-out via `GlassPrimitive` is permitted inline).
   `--lq-icon-size-small`; `aria-hidden="true"`.
 - **`--lq-picker-pad`:** the single component-local padding token feeding BOTH
   block and inline axes (ADR-0026 `padding_symmetry`). Applied to the segmented
-  selection pill inset and the trigger button padding.
+  selection pill inset, the trigger button padding, and each `radioGroup` row's
+  block+inline padding (the gap between the indicator, label, and row edge).
 - **Wheel geometry:** `--lq-picker-wheel-h` (drum visible height; anchored to
   the SwiftUI `.frame(height: 150)` = `~150pt`; resolved via `--lq-space-*`),
   `--lq-picker-wheel-band-h` (center band height = one row), composed from
@@ -334,6 +407,16 @@ Platform-specific notes:
 - **macOS:** `wheel` style is visually unusual on macOS (no native analogue);
   it is spec'd and shipped but is a secondary concern. The `menu` style is the
   primary macOS style. HIG source: [macOS 26 Pop-up Buttons](https://developer.apple.com/design/human-interface-guidelines/pop-up-buttons).
+- **`radioGroup` is a macOS/visionOS-native style** (SwiftUI `.pickerStyle(.radioGroup)`);
+  `.radioGroup` is **not available on iOS/iPadOS**, where the HIG single-select
+  idiom is a checkmark list. There is no first-party iOS render of a radio group
+  in the demo-app capture (the sim runs iOS 26). The captured single-select analog
+  is the `.navigationLink` destination checkmark list
+  (`light/navigationLink--destination.png`, light+dark). The render↔HIG idiom
+  choice — trailing **checkmark row** (iOS) vs leading **radio dot** (macOS), or
+  platform-conditional both — is an open question (below), not an auto-win for the
+  render (ADR-0005/0027). HIG source (macOS radio buttons):
+  [macOS 26 Toggles](https://developer.apple.com/design/human-interface-guidelines/toggles).
 - **iPadOS:** same styles as iOS; popover positions relative to the trigger.
 
 Initial Playwright coverage captures the default `menu` style (closed rest, light
@@ -368,6 +451,21 @@ Slider / Segmented.
    for the `menu` style — portal, positioning, Escape/outside-pointerdown
    dismissal, and focus-restore all live there; no hand-rolled overlay, portal,
    or dismissal remains in Picker.
+8. **`radioGroup` variant.** `variant="radioGroup"` renders a `role="radiogroup"`
+   root of native `<input type="radio">` rows laid out vertically, each with a
+   flat token-filled indicator (radio dot / checkmark) and a `Text` label; the
+   variant declares **no `GlassPrimitive` and no `useLiquidLens`** (grep-checkable
+   absence in the `radioGroup` render path), and its indicator draws only
+   `--lq-color-accent` / `--lq-color-label-*` / `--lq-color-separator` tokens.
+9. **`radioGroup` keyboard.** `↑`/`←` selects previous enabled row, `↓`/`→` next,
+   `Space` selects the focused row, `Home`/`End` first/last; disabled rows are
+   skipped and selection clamps (no wrap); every arrow move fires `onChange` with
+   the newly-selected `value` (APG Radio Group). Roving tabindex places one tab
+   stop on the checked row (or first if none checked).
+10. **`radioGroup` selection is color-independent.** The checked row is marked by
+    the indicator glyph/dot shape, not by colour alone; a controlled `value`
+    absent from `items` renders no checked row (no raw-key echo), matching the
+    other variants' missing-selection rule.
 
 ## Out of scope
 
@@ -378,7 +476,17 @@ Slider / Segmented.
 - **`.inline` style** — removed; the SwiftUI `.inline` pickerStyle is out of scope.
 - **`.navigationLink` style** — removed; the SwiftUI `.navigationLink` pickerStyle is out of scope.
 - **Multi-select** — `Picker(sources:selection:…)` binding form is out of scope;
-  single-select string value only.
+  single-select string value only (applies to `radioGroup` too).
+- **`radioGroup` horizontal orientation** — the group is **vertical-only** in v1
+  (HIG radio groups and the captured single-select analog are vertical); no
+  `orientation` axis.
+- **`radioGroup` glass/material on the indicator** — the selection dot/checkmark
+  is a flat token-filled shape by decision; no `material` prop, no
+  `GlassPrimitive`, no `useLiquidLens` on this variant (unlike every other Picker
+  variant). Any future glassy radio treatment is a follow-up.
+- **`radioGroup` per-size / tint** — no `size` or `tint` axis; the indicator is
+  always `--lq-color-accent`. macOS `.controlSize` on radio buttons is deferred
+  (no per-size reference frame).
 - **Tick marks / step indicators** — no drawn notches in the wheel drum in v1.
 - **Advanced 26-era SwiftUI forms** — `neutralValue`, `enabledBounds`,
   `currentValueLabel`, `ticks`/`tick` builders deferred.
