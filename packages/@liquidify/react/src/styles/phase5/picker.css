@@ -27,6 +27,12 @@
   display: flex;
   flex-direction: column;
   position: relative;
+  /* Fill the container instead of shrink-wrapping to the widest label: the
+     list occupies the full available width so each row stretches and its
+     trailing checkmark seats at the true trailing edge (iOS list idiom), not
+     hugging the label. */
+  width: 100%;
+  align-self: stretch;
 }
 
 /* --- radioGroup row (the native-radio <label>) --- */
@@ -51,9 +57,18 @@
 }
 
 /* Hairline row divider — a per-scheme separator token between rows (iOS
-   checkmark-row idiom). Drawn on every row after the first via a top border. */
-.lq-picker-radio-row + .lq-picker-radio-row {
+   checkmark-row idiom). Drawn on every row after the first via a top border,
+   inset on the leading edge to --lq-picker-pad so the hairline begins at the
+   label (iOS inset separators), not full-bleed to the row edge. The row is
+   position:relative, so an absolutely-positioned top border layers cleanly. */
+.lq-picker-radio-row + .lq-picker-radio-row::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  inset-inline-start: var(--lq-picker-pad, var(--lq-space-12));
+  inset-inline-end: 0;
   border-top: var(--lq-space-1) solid var(--lq-color-separator);
+  pointer-events: none;
 }
 
 /* Per-item disabled: grey the label (secondaryLabel) and block interaction. */
@@ -106,6 +121,14 @@
   width: var(--lq-picker-radio-check-size, var(--lq-space-20));
   height: var(--lq-picker-radio-check-size, var(--lq-space-20));
   color: var(--lq-color-accent);
+}
+
+/* Disabled (whole-group or per-row): the selected checkmark drops from full
+   accent to the secondary label token, so the indicator dims in step with the
+   greyed labels instead of staying vivid over a disabled list. */
+.lq-picker[data-variant="radioGroup"][data-disabled] .lq-picker-radio-check,
+.lq-picker-radio-row[data-disabled] .lq-picker-radio-check {
+  color: light-dark(var(--lq-color-label-secondary-light), var(--lq-color-label-secondary-dark));
 }
 
 /* Reduced motion: the indicator settle snaps (no opacity/scale beat). The
