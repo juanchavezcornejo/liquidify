@@ -407,49 +407,66 @@ const SearchFieldRoot = ({
       data-has-scopes={hasScopes || undefined}
       data-scope-activation={scopeActivation}
     >
-      <div className="lq-search-field-row">
-        <GlassPrimitive as="div" material="regular" className="lq-search-field-shell">
-          <span aria-hidden="true" className="lq-search-field-glyph">
-            <svg viewBox="0 0 16 16" fill="none" focusable="false" aria-hidden="true">
-              <circle cx="7" cy="7" r="4.5" stroke="currentColor" strokeWidth="1.5" />
-              <path d="M10.5 10.5 14 14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      <GlassPrimitive as="div" material="regular" className="lq-search-field-shell">
+        <span aria-hidden="true" className="lq-search-field-glyph">
+          <svg viewBox="0 0 16 16" fill="none" focusable="false" aria-hidden="true">
+            <circle cx="7" cy="7" r="4.5" stroke="currentColor" strokeWidth="1.5" />
+            <path d="M10.5 10.5 14 14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+          </svg>
+        </span>
+        <input
+          ref={setInputRef}
+          type="search"
+          className="lq-search-field-input"
+          placeholder={placeholder}
+          value={query}
+          disabled={disabled}
+          aria-label={ariaLabel}
+          aria-labelledby={ariaLabelledby}
+          onChange={handleInputChange}
+          onFocus={() => setActive(true)}
+          onBlur={() => {
+            if (query === "") setActive(false)
+          }}
+          onKeyDown={handleKeyDown}
+        />
+        {clearVisible && (
+          <button type="button" className="lq-search-field-clear" aria-label={clearLabel} onClick={handleClear}>
+            <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+              <path
+                d="M5.5 5.5 10.5 10.5M10.5 5.5 5.5 10.5"
+                stroke="currentColor"
+                strokeWidth="1.75"
+                strokeLinecap="round"
+              />
             </svg>
-          </span>
-          <input
-            ref={setInputRef}
-            type="search"
-            className="lq-search-field-input"
-            placeholder={placeholder}
-            value={query}
-            disabled={disabled}
-            aria-label={ariaLabel}
-            aria-labelledby={ariaLabelledby}
-            onChange={handleInputChange}
-            onFocus={() => setActive(true)}
-            onBlur={() => {
-              if (query === "") setActive(false)
-            }}
-            onKeyDown={handleKeyDown}
-          />
-          {clearVisible && (
-            <button type="button" className="lq-search-field-clear" aria-label={clearLabel} onClick={handleClear}>
-              <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-                <path
-                  d="M5.5 5.5 10.5 10.5M10.5 5.5 5.5 10.5"
-                  stroke="currentColor"
-                  strokeWidth="1.75"
-                  strokeLinecap="round"
-                />
-              </svg>
-            </button>
-          )}
-        </GlassPrimitive>
-        {cancelVisible && (
-          <button type="button" className="lq-search-field-cancel" onClick={cancel}>
-            {cancelLabel}
           </button>
         )}
-      </div>
+      </GlassPrimitive>
+      {cancelVisible && (
+        // The outer cancel is its OWN circular glass button (brief ## Anatomy:
+        // "a separate circular `GlassPrimitive`") — an `x` glyph on a `regular`
+        // glass disc, NOT a transparent accent text label. Accessible name is
+        // carried by `aria-label` (the glyph is `aria-hidden`), so the public
+        // `cancelLabel` contract is unchanged.
+        <GlassPrimitive
+          as="button"
+          material="regular"
+          type="button"
+          className="lq-search-field-cancel"
+          aria-label={cancelLabel}
+          onClick={cancel}
+        >
+          <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+            <path
+              d="M5.5 5.5 10.5 10.5M10.5 5.5 5.5 10.5"
+              stroke="currentColor"
+              strokeWidth="1.75"
+              strokeLinecap="round"
+            />
+          </svg>
+        </GlassPrimitive>
+      )}
       {revealScopes && (
         // The scope bar reuses the SegmentedControl track contract: a `regular`
         // glass surface over `--lq-glass-fill-0` (never a flat light background

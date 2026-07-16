@@ -18,21 +18,24 @@
   --lq-search-field-pad: var(--lq-space-8);
   --lq-search-field-scope-gap: var(--lq-space-8);
 
-  display: flex;
-  flex-direction: column;
-  gap: var(--lq-search-field-scope-gap);
+  /* Two-column grid: the field shell owns the flexible first column and the
+     trailing cancel button the auto-sized second. The scope bar is placed in
+     the FIRST column only (see `.lq-search-field-scope-bar`) so it aligns
+     "directly under the field" (brief ## Anatomy) rather than spanning the
+     shell + cancel width — the geometry the field previously rendered as a
+     column-flex where every child stretched full width. */
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  column-gap: var(--lq-space-8);
+  row-gap: var(--lq-search-field-scope-gap);
   font-family: var(--lq-font-family-sans);
 }
 
-.lq-search-field-row {
-  display: flex;
-  align-items: center;
-  gap: var(--lq-space-8);
-}
-
 .lq-search-field-shell {
+  grid-column: 1;
+
   display: flex;
-  flex: 1;
   align-items: center;
   gap: var(--lq-space-8);
   padding-inline: var(--lq-search-field-pad);
@@ -74,6 +77,12 @@
 }
 
 .lq-search-field-clear {
+  /* The `x.circle.fill` chip is a SUBTLE / translucent fill (brief ## Colour),
+     not a solid secondary-label slab: mix the secondary-label token down to a
+     partial alpha via color-mix so the pill's glass reads through the chip.
+     Tuned as a local custom property, mirroring the scope-indicator recipe. */
+  --lq-search-field-clear-fill-alpha: 45%;
+
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;
@@ -83,10 +92,15 @@
   padding: var(--lq-space-2);
   border: none;
   border-radius: var(--lq-radius-pill);
-  background: light-dark(var(--lq-color-label-secondary-light), var(--lq-color-label-secondary-dark));
-  /* Theme-aware glyph: the page-surface white punches through the grey chip in
-     light; in dark the chip is a LIGHT grey, so a near-black glyph (the light
-     scheme's primary label) keeps the "×" legible (was a flat white token). */
+  background-color: color-mix(
+    in srgb,
+    light-dark(var(--lq-color-label-secondary-light), var(--lq-color-label-secondary-dark))
+      var(--lq-search-field-clear-fill-alpha, 45%),
+    transparent
+  );
+  /* Theme-aware glyph: the page-surface white reads over the translucent grey
+     chip in light; in dark the chip is a LIGHT grey, so a near-black glyph (the
+     light scheme's primary label) keeps the "×" legible (was a flat white). */
   color: light-dark(var(--lq-color-bg-primary), var(--lq-color-label-primary-light));
   cursor: pointer;
 }
@@ -97,17 +111,29 @@
 }
 
 .lq-search-field-cancel {
+  /* The outer cancel is a round GLASS button (brief ## Anatomy / ## Colour): a
+     circular `regular`-glass disc (fill painted by the GlassPrimitive) holding
+     a secondary-label `x` glyph — NOT a transparent accent text label. Equal
+     width/height + a pill radius give the circle; the glyph is centred. */
+  grid-column: 2;
+  align-self: center;
+
+  display: inline-flex;
   flex-shrink: 0;
-  padding-inline: var(--lq-space-4);
-  padding-block: var(--lq-space-4);
+  align-items: center;
+  justify-content: center;
+  width: var(--lq-space-32);
+  height: var(--lq-space-32);
+  padding: var(--lq-space-8);
   border: none;
-  background: transparent;
-  color: var(--lq-color-accent);
-  font-family: var(--lq-font-family-sans);
-  font-size: var(--lq-font-size-body);
-  line-height: var(--lq-line-height-body);
-  letter-spacing: var(--lq-letter-spacing-body);
+  border-radius: var(--lq-radius-pill);
+  color: light-dark(var(--lq-color-label-secondary-light), var(--lq-color-label-secondary-dark));
   cursor: pointer;
+}
+
+.lq-search-field-cancel svg {
+  width: var(--lq-space-16);
+  height: var(--lq-space-16);
 }
 
 .lq-search-field-scope-bar {
@@ -115,7 +141,11 @@
      `regular` glass material (the element is a GlassPrimitive), never a flat
      light `--lq-color-bg-*` token — that read as an invisible slab in dark mode
      and washed the selected label to white-on-white. `--lq-glass-fill-0` is the
-     same scheme-neutral track fill SegmentedControl uses. */
+     same scheme-neutral track fill SegmentedControl uses. Placed in the FIRST
+     grid column so it aligns directly under the field shell (brief ## Anatomy),
+     never spanning the trailing cancel button's column. */
+  grid-column: 1;
+
   display: flex;
   gap: var(--lq-space-4);
   padding: var(--lq-space-2);
