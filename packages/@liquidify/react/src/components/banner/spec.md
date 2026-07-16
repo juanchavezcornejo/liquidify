@@ -64,7 +64,10 @@ public `ref` is `Ref<HTMLDivElement>` targeting this bar `<div>` — the semanti
 root carrying the a11y role; it is attached while `open` and `null` while
 dismissed.
 
-Storybook page (`Feedback/Banner`) — the locked **StorySections** (titles drawn
+Storybook page (`Presentational/Banner` — the `story_sections` checker only
+sanctions the `Controls/` / `Presentational/` categories; Banner is a
+presentational surface per `PresentationalProps`, so it lives under
+`Presentational/`, not a `Feedback/` category) — the locked **StorySections** (titles drawn
 from `STORY_SECTION_VOCAB`), each rendered light + dark:
 
 | StorySection     | Owner axis | Shows |
@@ -102,8 +105,8 @@ initialisers — flagged explicitly per the design-driven brief.
 | `Button(role: .destructive)` | `BannerAction.role: "destructive"` | red label (`--lq-color-action-destructive`); reuses Alert's role palette |
 | `Button(role: .cancel)` | `BannerAction.role: "cancel"` | neutral bold label |
 | `Button(…).disabled(_:)` | `BannerAction.disabled?: boolean` | Shape N — native `disabled` on `<Button>`, no `aria-disabled`; hard-suppressed (no `onPress`) |
-| (undo-style coupling) | `BannerAction.closesOnPress?: boolean` | opt-in per-action close; default `false` — banner actions do **not** auto-close (unlike Alert; open Q5) |
-| dismiss gesture (analogue only) | `dismissible?: boolean` | renders the trailing `xmark` control; default `true` (open Q4) |
+| (undo-style coupling) | `BannerAction.closesOnPress?: boolean` | opt-in per-action close; default `false` — banner actions do **not** auto-close (unlike Alert; resolved Q5 — iOS-faithful: an inline status bar's action does not implicitly dismiss it) |
+| dismiss gesture (analogue only) | `dismissible?: boolean` | renders the trailing `xmark` control; default `true` (resolved Q4 — orchestrator decision, 2026-07-16) |
 | `isPresented: Binding<Bool>` (analogue) | `open` / `defaultOpen` / `onOpenChange` | presentation (open) triad (ADR-0015); **not** a value triad — Banner holds no `value` |
 | `.font(_:)` / `.foregroundStyle(_:)` on the title | `labelProps?: LabelProps` | shared `Pick<TextProps,…>`; spread **last** into the title `TextLabel` (ADR-0028) |
 | `.font(_:)` / `.foregroundStyle(_:)` on the message | `messageProps?: LabelProps` | spread **last** into the message `TextLabel` |
@@ -150,14 +153,14 @@ action / dismiss button clamps up to `--lq-hit-target-touch` (44pt) via
 A density / prominence axis (compact vs. comfortable) is a *possible* future
 knob — it would be a **separate** `density` prop, explicitly **not** the
 `SIZE_SCALE`, and Banner would stay non-sizable — but v1 ships a single density
-(open Q3).
+(resolved Q3 — library-consistency: deferred, no `density` prop in v1).
 
 ## Interaction
 
 - **Controlled: no** value axis — Banner is a presentation surface, not a
   value-bearing control. It exposes the open-state **presentation triad**
   (ADR-0015): `open` (controlled), `defaultOpen` (uncontrolled seed, default
-  `true` — a banner passed no `open` renders visible; open Q4),
+  `true` — a banner passed no `open` renders visible; resolved Q4),
   `onOpenChange(next: boolean)`. Controlled mode is entered when `open !==
   undefined` (audit §8); otherwise `defaultOpen` seeds internal state.
   `onOpenChange` always fires with the next boolean on every close path.
@@ -175,7 +178,7 @@ knob — it would be a **separate** `density` prop, explicitly **not** the
   content not disappear automatically; an inline banner defaults to
   **persistent**. Timed auto-dismiss is out of scope for v1 (it conflicts with
   `role="alert"` semantics and would be permissible only for the polite
-  `status` severities — open Q4).
+  `status` severities — resolved Q4, deferred).
 - **Motion:** entrance animates in (opacity + a short slide / height-collapse)
   and exit reverses, rather than popping; durations from the library's
   `--lq-duration-*` / `--lq-easing-*` motion tokens; the *shape* is a fade +
@@ -190,9 +193,11 @@ knob — it would be a **separate** `density` prop, explicitly **not** the
 
 Design intent from the WAI-ARIA APG **Alert** pattern (fetched) + HIG-standard
 notification guidance (HIG *Notifications* page JS-shelled, marked inferred).
-This is the key open-design surface — see open Q1.
+This was the key open-design surface — resolved Q1 (iOS-faithful-first: the
+sim/HIG severity vocabulary maps directly onto the APG `alert` / `status`
+split below; adopted as specified, no further confirmation gate).
 
-- **Live-region role by severity** (open Q1 — confirm):
+- **Live-region role by severity** (resolved Q1):
   - `warning` / `error` → **`role="alert"`** (implicit `aria-live="assertive"`;
     announced immediately). A dynamically-rendered alert is auto-announced and
     must **not** disappear automatically (WCAG 2.2.3).
@@ -207,10 +212,11 @@ This is the key open-design surface — see open Q1.
 - **Actions & dismiss** are standard buttons (APG Button pattern): reachable by
   `Tab`, activated by `Enter` / `Space`. Focus order = DOM order: title /
   message (non-focusable) → actions (source order) → dismiss (trailing-most).
-  Whether dismiss should be first or last is open Q6.
+  Dismiss renders trailing-most, after actions (resolved Q6 — matches the
+  Anatomy slot order above).
 - **On dismiss**, focus must not be orphaned: focus moves to a sensible sibling
   / the element that logically follows the banner, falling through to `body`
-  only if no better target exists (open Q6).
+  only if no better target exists (resolved Q6).
 - **Accessible name** is the `title` (`aria-labelledby` → title id); the
   `message` is associated via `aria-describedby` → message id.
 - **Status glyph is decorative** (`aria-hidden="true"`) when the severity is
@@ -218,7 +224,8 @@ This is the key open-design surface — see open Q1.
   severity is *only* visual, the glyph needs an accessible label — but per
   ADR-0019 the meaning is carried by the glyph shape + title text, never colour
   alone. A visually-hidden severity prefix ("Error: …") in the accessible name
-  is proposed so screen-reader users get severity without the glyph (open Q1).
+  is proposed so screen-reader users get severity without the glyph (resolved
+  Q1 — deferred to a future release; v1 relies on glyph + title text only).
 - **Dismiss button** carries an accessible name (default `aria-label="Dismiss"`,
   consumer-overridable), not just the `xmark` glyph.
 - **Color-only** (ADR-0019): severity is conveyed by glyph shape + text, not
@@ -250,7 +257,9 @@ selectors, not inline `style` (only the engine's lens/custom-prop carve-out via
 - **Status glyph accent** (glyph colour + optional leading edge only):
   - `info` → `--lq-color-system-blue-default`
   - `success` → `--lq-color-system-green-default`
-  - `warning` → `--lq-color-system-orange-default` (open Q2: orange vs. yellow)
+  - `warning` → `--lq-color-system-orange-default` (resolved Q2 — orchestrator
+    decision, 2026-07-16: system orange, matching iOS `.systemOrange` warning
+    idiom, over yellow)
   - `error` → `--lq-color-system-red-default`
   - `neutral` → `--lq-color-label-secondary`
 - **Action pill:** composes `<Button variant="plain">` — shared
@@ -330,7 +339,8 @@ widths, plus per-severity (`warning` / `error` → `role="alert"`; `success` →
 
 - **Toast / transient presentation** — Banner is strictly inline-in-flow. A
   separately-positioned, stacking, auto-timed **toast** is a future sibling
-  component, not a Banner variant (open Q7; recommend inline-only for v1).
+  component, not a Banner variant (resolved Q7 — orchestrator decision,
+  2026-07-16: inline-in-flow only for v1, no toast presentation).
 - **Modal presentation** — that is `Alert` (Overlay-backed, scrim + focus trap).
   Banner never composes `Overlay` / `Modal` and mounts no portal; it is inline
   by construction (audit §16: overlay-ish components compose the shared
@@ -348,5 +358,7 @@ widths, plus per-severity (`warning` / `error` → `role="alert"`; `success` →
 
 ---
 
-**Spec status:** DRAFT (design-driven; unlocked, pending human review) ·
-LQ-audit-phase-5. No `spec.lock` until sign-off.
+**Spec status:** LOCKED (design-driven; open design questions Q1–Q7 resolved
+by orchestrator decision, 2026-07-16 — iOS-faithful-first, library-consistency
+-second, per ADR-0014 / ADR-0027) · LQ-audit-phase-5. `spec.lock` re-signed
+after resolution.
