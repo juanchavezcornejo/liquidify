@@ -59,40 +59,40 @@ SECTIONS: list[tuple[int, str]] = [
     (595, "toggle"),
     (616, "_shared_thumb"),         # Toggle/Slider shared thumb-pill geometry
     (629, "toggle"),
-    (1050, "_shared_progress_geom"),  # shared progress-bar geometry
-    (1087, "slider"),
-    (1401, "_shared_tint"),         # shared [data-tint] axis
-    (1489, "slider"),
-    (1530, "stepper"),
-    (1765, "_shared_focus_ring"),   # LIBRARY FOCUS RING
-    (1803, "icon"),
-    (1867, "segmented-control"),
-    (2415, "text-field"),
-    (2753, "progress-indicator"),
-    (3032, "_shared_popover"),      # shared overlay popover primitive
-    (3107, "picker"),
-    (4064, "_shared_forced_colors"),  # forced-colors focus-ring fallback
-    (4102, "text"),
-    (4296, "_shared_overlay"),
-    (4406, "_shared_modal"),
-    (4458, "sheet"),
-    (4610, "_shared_popup"),
-    (4824, "alert"),
-    (4926, "action-sheet"),
-    (5021, "_shared_menu_row"),
-    (5080, "context-menu"),
-    (5135, "empty-state"),
-    (5243, "gauge"),
-    (5680, "disclosure-group"),
-    (5869, "labeled-content"),
-    (5922, "link"),
-    (5982, "label"),
-    (6025, "group-box"),
-    (6104, "_shared_solid"),
-    (6183, "_shared_card"),
-    (6211, "form"),
-    (6335, "divider"),
-    (6376, "date-picker"),
+    (1203, "_shared_progress_geom"),  # shared progress-bar geometry
+    (1240, "slider"),
+    (1554, "_shared_tint"),         # shared [data-tint] axis
+    (1642, "slider"),
+    (1683, "stepper"),
+    (1918, "_shared_focus_ring"),   # LIBRARY FOCUS RING
+    (1956, "icon"),
+    (2020, "segmented-control"),
+    (2568, "text-field"),
+    (2906, "progress-indicator"),
+    (3185, "_shared_popover"),      # shared overlay popover primitive
+    (3260, "picker"),
+    (4217, "_shared_forced_colors"),  # forced-colors focus-ring fallback
+    (4255, "text"),
+    (4449, "_shared_overlay"),
+    (4559, "_shared_modal"),
+    (4611, "sheet"),
+    (4763, "_shared_popup"),
+    (4977, "alert"),
+    (5079, "action-sheet"),
+    (5174, "_shared_menu_row"),
+    (5233, "context-menu"),
+    (5288, "empty-state"),
+    (5396, "gauge"),
+    (5833, "disclosure-group"),
+    (6022, "labeled-content"),
+    (6075, "link"),
+    (6135, "label"),
+    (6178, "group-box"),
+    (6257, "_shared_solid"),
+    (6336, "_shared_card"),
+    (6364, "form"),
+    (6488, "divider"),
+    (6529, "date-picker"),
 ]
 
 # Components that reuse another component's selectors as descendants (genuine

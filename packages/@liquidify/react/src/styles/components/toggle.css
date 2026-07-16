@@ -445,3 +445,156 @@
     transform: translate(-50%, -50%);
   }
 }
+
+/*
+ * Checkbox variant (LQ-752) — Toggle `variant="checkbox"`. Tokens-only
+ * (ADR-0003) and lq-namespaced (css_namespaced) like every other component
+ * stylesheet. Authored design-first from Apple HIG (ADR-0005) — no simulator
+ * oracle (macOS-only, absent from the iOS demo-app). No moving thumb / no
+ * liquid-lens: fixed geometry (spec ## Anatomy), so — unlike the switch —
+ * there is no `--lq-<comp>-pad` two-axis contract here.
+ */
+
+/*
+ * Root: the checkbox is a leading box + trailing label ROW, not a glass pill.
+ * Strip the switch track geometry and the engine glass chrome (the BOX, not the
+ * root, is the accent surface) and lay the two regions out inline. The row is
+ * chrome-less like the button variant's borderless unchecked capsule.
+ */
+.lq-toggle[data-variant="checkbox"] {
+  width: auto;
+  height: auto;
+  padding: 0;
+  border-radius: var(--lq-radius-6);
+  background-color: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--lq-space-8);
+  color: inherit;
+  cursor: pointer;
+}
+
+/* Strip the engine corner-light glint (.lq-glass::after) on the chrome-less
+   checkbox root — no surface, no corner to highlight. */
+.lq-toggle[data-variant="checkbox"]::after {
+  display: none;
+}
+
+/*
+ * Keep the checked/mixed ROW transparent. The shared switch on-track rule
+ * `.lq-toggle[data-tint][data-state="on"]` (0,3,0) out-specifies the checkbox
+ * root reset (0,2,0), so without this the whole row floods accent and reads as
+ * a switch/button pill (and the neutral label renders white-on-accent). This
+ * state-scoped override (0,3,0) wins on later source order and confines the
+ * accent to the BOX surface across both sizes; the label reverts to primary.
+ */
+.lq-toggle[data-variant="checkbox"][data-state="on"],
+.lq-toggle[data-variant="checkbox"][data-state="mixed"] {
+  background-color: transparent;
+}
+
+/*
+ * The box: a small rounded-SQUARE glass surface (leading) holding the state
+ * glyph. Off = hairline-bordered neutral fill; on/mixed = accent fill (the tint
+ * axis) with a white glyph. Radius is a small-square step (NOT --lq-radius-pill).
+ *
+ * The off-state border is theme-split via light-dark(): --lq-color-separator is
+ * a black-alpha hairline that reads fine on light surfaces but collapses to
+ * near-invisible on a solid dark surface, so dark swaps to the stronger neutral
+ * --lq-color-label-tertiary-dark to keep an interactive unchecked box (and its
+ * dimmed disabled-off variant) perceptible (LQ-752 visual-parity pass 2).
+ */
+.lq-toggle[data-variant="checkbox"] .lq-toggle-checkbox-box {
+  box-sizing: border-box;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--lq-space-20);
+  height: var(--lq-space-20);
+  border-radius: var(--lq-radius-6);
+  border: var(--lq-space-1) solid light-dark(var(--lq-color-separator), var(--lq-color-label-tertiary-dark));
+  background-color: var(--lq-color-action-secondary);
+  color: var(--lq-color-bg-primary);
+  transition:
+    background-color var(--lq-duration-standard) var(--lq-easing-standard),
+    border-color var(--lq-duration-standard) var(--lq-easing-standard);
+}
+
+/*
+ * Checked / mixed: accent-filled box (the tint axis via the shared
+ * --lq-tint-current, set by the [data-tint] map in styles.css; defaults to the
+ * app accent) with a matching accent border, so the box reads as a solid filled
+ * square behind the white glyph.
+ */
+.lq-toggle[data-variant="checkbox"][data-state="on"] .lq-toggle-checkbox-box,
+.lq-toggle[data-variant="checkbox"][data-state="mixed"] .lq-toggle-checkbox-box {
+  background-color: var(--lq-tint-current, var(--lq-color-accent));
+  border-color: var(--lq-tint-current, var(--lq-color-accent));
+}
+
+/*
+ * The structural state glyph (checkmark / dash) — the non-colour, position-
+ * independent on/off cue (ADR-0019). Stroked in the box foreground colour
+ * (white on the accent fill), fill: none. Its viewBox coordinates are unitless
+ * SVG-space, not CSS lengths.
+ */
+.lq-toggle-checkbox-glyph {
+  display: block;
+  width: var(--lq-space-16);
+  height: var(--lq-space-16);
+}
+
+.lq-toggle-checkbox-glyph-path {
+  fill: none;
+  stroke: currentColor;
+}
+
+/*
+ * The trailing label — HIG body text inheriting the row's primary label colour.
+ * Lays out an icon + text child pair with the shared small gap.
+ */
+.lq-toggle[data-variant="checkbox"] .lq-toggle-checkbox-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--lq-space-4);
+  font-size: var(--lq-font-size-body);
+  color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
+}
+
+/*
+ * Small size: a compact box + glyph, sharing the two-value data-size axis. Step
+ * the box radius DOWN with the box: at 16px the fixed --lq-radius-6 reads ~38%
+ * rounded (vs ~30% on the 20px regular box), drifting toward a button-pill read.
+ * --lq-radius-4 keeps a consistent square across the size axis (spec ## Sizes).
+ */
+.lq-toggle[data-variant="checkbox"][data-size="small"] .lq-toggle-checkbox-box {
+  width: var(--lq-space-16);
+  height: var(--lq-space-16);
+  border-radius: var(--lq-radius-4);
+}
+
+.lq-toggle[data-variant="checkbox"][data-size="small"] .lq-toggle-checkbox-glyph {
+  width: var(--lq-space-12);
+  height: var(--lq-space-12);
+}
+
+/* Disabled: dim the whole control, matching the switch/button disabled dim. */
+.lq-toggle[data-variant="checkbox"]:disabled {
+  opacity: var(--lq-opacity-disabled);
+}
+
+/*
+ * Touch platforms clamp the row to the 44pt hit-target floor (spec §5 scopes the
+ * touch floor to coarse pointer AND no hover, mirroring the switch); on desktop
+ * the checkbox row stays compact at its natural box + label height so it doesn't
+ * inflate vertical rhythm in its primary form/list context.
+ */
+@media (pointer: coarse) and (hover: none) {
+  .lq-toggle[data-variant="checkbox"] {
+    min-height: var(--lq-hit-target-touch);
+  }
+}

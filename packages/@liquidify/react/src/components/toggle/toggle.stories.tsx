@@ -7,10 +7,6 @@ import { LIQUID_COLORS } from "../../liquid-component-props"
 import { Caption, Row, Stack, StoryBlock } from "../../story-kit"
 import { LabeledContent } from "../labeled-content/labeled-content"
 import { Toggle } from "./toggle"
-// TEMPORARY phase-5 staging import (LQ-752): the checkbox variant's CSS lives in
-// src/styles/phase5/toggle.css until the serial lander merges it into the
-// aggregate styles.css. Remove this import when the lander lands those rules.
-import "../../styles/phase5/toggle.css"
 
 const meta = {
   title: "Controls/Toggle",
