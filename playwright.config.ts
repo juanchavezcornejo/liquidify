@@ -13,10 +13,31 @@ import { defineConfig, devices } from '@playwright/test';
  * @see ADR-0003 — `__screenshots__/**` is in the raw-CSS allow-list
  * @see §10 — Vertical sprint pipeline (bible)
  */
+// Storybook port. Overridable via `PLAYWRIGHT_STORYBOOK_PORT` so a serial
+// landing run in the main checkout can pick a free port when a concurrent
+// sibling worktree's `storybook dev` already holds the default 6006 (each
+// worktree is a full repo copy that can run its own dev server at the same
+// time). Unset, behaviour is byte-identical to the historical hardcoded 6006.
+const STORYBOOK_PORT = process.env.PLAYWRIGHT_STORYBOOK_PORT ?? '6006';
+const STORYBOOK_URL = `http://localhost:${STORYBOOK_PORT}`;
+
 export default defineConfig({
   testDir: '.',
   testMatch: '**/*.e2e.spec.ts',
-  testIgnore: ['**/node_modules/**', '**/dist/**', '**/playwright-report/**'],
+  // `.claude/worktrees/**` holds sibling git worktrees checked out for the
+  // parallel phase-5 build (each a full repo copy with its own node_modules
+  // and its own component spec files). Left unignored, testDir: '.' walks
+  // into them too: their spec files import `@playwright/test` from their OWN
+  // node_modules, a second physical copy loaded in the same process, which
+  // trips playwright's own duplicate-require guard (`Requiring @playwright/test
+  // second time`) and kills collection before a single test runs — this bit
+  // the very first main-checkout run once sibling worktrees existed.
+  testIgnore: [
+    '**/node_modules/**',
+    '**/dist/**',
+    '**/playwright-report/**',
+    '**/.claude/worktrees/**',
+  ],
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   reporter: [
@@ -28,7 +49,7 @@ export default defineConfig({
   // without SVG-filter-in-backdrop and must have its own accepted pixels.
   snapshotPathTemplate: 'tests/__screenshots__/{testFilePath}/{projectName}/{arg}{ext}',
   use: {
-    baseURL: 'http://localhost:6006',
+    baseURL: STORYBOOK_URL,
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
   },
@@ -45,9 +66,9 @@ export default defineConfig({
   // network fetch, no `pnpm dlx` cold-cache flake vector.
   webServer: {
     command: process.env.CI
-      ? 'pnpm --filter @liquidify/playground build && pnpm exec http-server apps/playground/storybook-static -p 6006 -s -c-1'
+      ? `pnpm --filter @liquidify/playground build && pnpm exec http-server apps/playground/storybook-static -p ${STORYBOOK_PORT} -s -c-1`
       : 'pnpm --filter @liquidify/playground dev',
-    url: 'http://localhost:6006',
+    url: STORYBOOK_URL,
     timeout: 180_000,
     reuseExistingServer: !process.env.CI,
   },
