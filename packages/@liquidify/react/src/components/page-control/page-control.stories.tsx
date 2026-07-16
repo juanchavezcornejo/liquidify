@@ -2,9 +2,6 @@
 
 import type { Meta, StoryObj } from "@storybook/react"
 import { Caption, Row, Stack, StoryBlock } from "../../story-kit"
-// TEMPORARY (phase-5 staging): the serial lander merges this into styles.css and
-// removes both the file and this import. See src/styles/phase5/page-control.css.
-import "../../styles/phase5/page-control.css"
 import { PageControl } from "./page-control"
 
 const meta = {

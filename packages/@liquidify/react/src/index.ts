@@ -105,6 +105,8 @@ export type {
   LinkVariant,
 } from "./components/link/link"
 export { Link } from "./components/link/link"
+export type { PageControlProps } from "./components/page-control/page-control"
+export { PageControl } from "./components/page-control/page-control"
 export type { PickerItem, PickerPlacement, PickerProps, PickerVariant } from "./components/picker/picker"
 export { Picker } from "./components/picker/picker"
 export type { ProgressIndicatorProps, ProgressIndicatorSize } from "./components/progress-indicator/progress-indicator"
