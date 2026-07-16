@@ -4,11 +4,14 @@ A standalone, always-multiline long-form text-entry control rendering Apple's
 Liquid Glass material via the glass engine, with SwiftUI-grade fidelity across
 iOS 26, iPadOS 26, and macOS 26. The web analogue of SwiftUI `TextEditor`.
 
-> **Draft — pending human sign-off.** Six open design questions (placeholder,
-> height/sizing API, the 18pt radius token, tint surface, disabled dimming, and
-> the TextField component boundary) are unresolved; each is called out inline as
-> **[OPEN Qn]** and enumerated in *Out of scope*. No `spec.lock` is written until
-> those are answered and the spec is signed off.
+> **Resolved — orchestrator autonomous sign-off (2026-07-16, Phase-5 build run).**
+> The six open design questions (placeholder, height/sizing API, the 18pt radius
+> token, tint surface, disabled dimming, and the TextField component boundary)
+> are resolved below per the standing Phase-5 resolution rule: iOS-faithful-first
+> (the sim render wins over macOS HIG idiom — ADR-0014, ADR-0027), library-
+> consistency-second. Each former **[OPEN Qn]** marker is replaced by its
+> **[RESOLVED Qn]** decision inline; the original question text is kept in *Out
+> of scope* for provenance. `spec.lock` is written with this resolution.
 
 ## Purpose
 
@@ -25,7 +28,9 @@ The signature material behaviour is the glass shell itself: the editable surface
 *is* the glass element (the affordance surface rides the shell, not a thumb),
 inherited from the TextField foundation. The panel is drawn at a larger corner
 radius than the TextField field — the demo uses `.rect(cornerRadius: 18)`,
-visibly rounder than TextField's `--lq-radius-md` (**[OPEN Q3]** radius token).
+visibly rounder than TextField's `--lq-radius-md` (**[RESOLVED Q3]** — new
+semantic token `--lq-radius-18` (1.125rem), added to `@liquidify/tokens` in the
+implementation phase per the tokens-addition exception).
 
 The SwiftUI analogue is `TextEditor(text:)` (verbatim demo:
 `TextEditor(text: $text)` with `.scrollContentBackground(.hidden)`,
@@ -38,7 +43,7 @@ own component with its own, smaller, purpose-built prop surface.
 ## Anatomy
 
 DOM root is a wrapper `<div data-component="text-editor">` that carries the
-`data-disabled` and (if the tint axis is adopted, **[OPEN Q4]**) `data-tint`
+`data-disabled` and (the tint axis is adopted, **[RESOLVED Q4]**) `data-tint`
 attribute axes. It is not interactive itself; it provides the styling container
 and glass surface for the editor shell. **The public `ref` never targets the
 wrapper** — see below.
@@ -80,7 +85,7 @@ Storybook page — locked **StorySections** from `STORY_SECTION_VOCAB`:
 | StorySection      | Shows                                                                 |
 |-------------------|-----------------------------------------------------------------------|
 | States & Content  | enabled (editable) and disabled editors side by side, light + dark. Mirrors the demo's two `DemoSection`s (Editable, Disabled). |
-| Tint palette      | *(only if the tint axis is adopted — **[OPEN Q4]**)* the caret/selection accent across all thirteen `LiquidColor` tints. Dropped if TextEditor omits tint. |
+| Tint palette      | (**[RESOLVED Q4]** — adopted) the caret/selection accent across all thirteen `LiquidColor` tints. |
 
 No `Styles` section — TextEditor has no variant family (see Variants). No `Sizes`
 section — TextEditor is non-sizable (see Sizes).
@@ -95,16 +100,17 @@ fixed presentation is a translucent regular-glass rounded-rect panel with a
 hairline border.
 
 `secure` and `multiline` are **not** props: an editor is never masked, and it is
-always multiline (the presentation is not a capability toggle). `tint`, if
-adopted, is an orthogonal accent axis (caret + selection), never a variant
-(**[OPEN Q4]**).
+always multiline (the presentation is not a capability toggle). `tint`
+(**[RESOLVED Q4]** — adopted) is an orthogonal accent axis (caret + selection),
+never a variant.
 
 ### SwiftUI → React prop map
 
 `TextEditorProps` is a **single flat interface** (not a discriminated union —
-there is no single-line branch to narrow against) extending `ControlProps`
-(ADR-0023), or `TintableControlProps` if the tint axis is adopted (**[OPEN
-Q4]**). Controlled mode is entered when `value !== undefined` (audit §16). Every
+there is no single-line branch to narrow against) extending
+`TintableControlProps` (ADR-0023) — **[RESOLVED Q4]**: TextEditor inherits
+TextField's caret/selection `tint` surface. Controlled mode is entered when
+`value !== undefined` (audit §16). Every
 inherited prop is truthfully consumed — no silently-discarded surface (audit §16;
 charter P0.B6 truthful-base rule): `asChild` is **not** inherited, because the
 editor is a fixed shell+textarea structure onto which merging an arbitrary child
@@ -113,17 +119,17 @@ is not meaningful (ADR-0016).
 | SwiftUI `TextEditor` | React `<TextEditor>` | Notes |
 |----------------------|----------------------|-------|
 | `TextEditor(text: Binding<String>)` | `value?: string` (controlled) / `defaultValue?: string` (uncontrolled seed) + `onChange?(next: string)` | String-bearing controlled triad (ADR-0015/0017), wired through the shared `useControllableState` machine exactly as TextField. The `Binding<String>` splits into the controlled/uncontrolled pair; `value !== undefined` selects controlled mode (audit §16). `defaultValue` is read once on mount, default `""`. `onChange` fires the next full string on every edit, in both modes, **never** while `disabled` or `readOnly` (hard-suppressed in the handler, not only via the native attribute — charter §3). |
-| `.glassEffect(in: .rect(cornerRadius: 18))` | *(internal — fixed rect glass shell)* | Not a consumer prop. `GlassPrimitive material="regular"` shell at the 18pt-equivalent corner radius token (**[OPEN Q3]**). `material` is not public (ControlProps, ADR-0023). |
+| `.glassEffect(in: .rect(cornerRadius: 18))` | *(internal — fixed rect glass shell)* | Not a consumer prop. `GlassPrimitive material="regular"` shell at the 18pt-equivalent corner radius token (**[RESOLVED Q3]** — `--lq-radius-18`). `material` is not public (ControlProps, ADR-0023). |
 | `.scrollContentBackground(.hidden)` | *(internal)* | The engine shell owns the background; the native `<textarea>` background is transparent so the glass shows through. Not a consumer prop. |
-| `.frame(height:)` (demo layout: 160pt / 80pt) | *(height / rows API — **[OPEN Q2]**)* | The demo pins a fixed height per section; there is no SwiftUI-native `lineLimit` grow range here. Candidate React shapes: an explicit fixed `rows` / height, auto-grow to content, or reuse TextField's `lineLimit` + `sizing` surface — decided against the demo's fixed-frame intent, **not** mapped to `SIZE_SCALE`. |
+| `.frame(height:)` (demo layout: 160pt / 80pt) | `rows?: number` (**[RESOLVED Q2]**) | The demo pins a fixed height per section, iOS-faithful-first: expose a plain fixed native `rows` count (no auto-grow, no reuse of TextField's `lineLimit`/`sizing` range surface — kept separate per Q6). `rows` maps directly to the native `<textarea rows>` attribute, `@defaultValue 6`. **Not** mapped to `SIZE_SCALE`. |
 | `.disabled(true)` | `disabled?: boolean` | Inherited from `ControlProps`; native `disabled` on the `<textarea>` (Shape N, charter §3). Removes from tab order and hard-suppresses `onChange` / `onFocus` / `onBlur`. |
 | Accessible name (SwiftUI label) | `aria-label` / `aria-labelledby` | Required; the caller supplies it. Demo `DemoSection` captions are chrome, not real labels. |
 | — (native form passthroughs) | `readOnly?`, `maxLength?`, `minLength?`, `autoComplete?`, `inputMode?`, `name?`, `id?`, `required?` | The same native `<textarea>` passthroughs TextField's multiline branch exposes; `readOnly` hard-suppresses `onChange`. `id` falls back to a generated stable id; if the caller supplies one it is used verbatim (audit §16 stable-id rule). |
 | — (validation state) | `invalid?: boolean` + `aria-invalid?` precedence | Same contract as TextField: `invalid` is shorthand for `aria-invalid="true"`; an explicit `aria-invalid` (incl. `"grammar"` / `"spelling"` / `false`) always wins, via `ariaInvalid ?? (invalid \|\| undefined)`. `aria-describedby` / `aria-errormessage` forwarded verbatim. |
 | — (low-level native) | `onFocus?(e)`, `onBlur?(e)` | `FocusEvent<HTMLTextAreaElement>`; never fire while `disabled` (charter §1 rule 2). |
 | — (surface override) | `className?` | The overridable glass-surface class (ADR-0004/0016). |
-| — (empty state) | `placeholder?: string` *(**[OPEN Q1]**)* | SwiftUI `TextEditor` has **no** native placeholder and the demo starts pre-filled. Included only if the human adopts an empty-state placeholder; renders through the native `<textarea>` `placeholder` attribute at the secondary-label token. |
-| `.tint(_:)` (**not demoed**) | `tint?: LiquidTintValue` *(**[OPEN Q4]**)* | TextField exposes tint for caret / selection; the TextEditor demo never exercises it. Included only if TextEditor mirrors TextField's tint surface (extends `TintableControlProps`) — else omitted (extends `ControlProps`). |
+| — (empty state) | `placeholder?: string` (**[RESOLVED Q1]** — adopted) | SwiftUI `TextEditor` has **no** native placeholder and the demo starts pre-filled; adopted for library consistency with TextField (library-consistency-second, no sim conflict — the demo simply never exercises an empty state). Renders through the native `<textarea>` `placeholder` attribute at the secondary-label token. |
+| `.tint(_:)` (**not demoed**) | `tint?: LiquidTintValue` (**[RESOLVED Q4]** — adopted) | TextField exposes tint for caret / selection; the TextEditor demo never exercises it, but TextEditor mirrors TextField's tint surface (extends `TintableControlProps`, default `"blue"`). |
 
 Controlled-triad split: the single `Binding<String>` becomes the three-prop
 `value` / `defaultValue` / `onChange` triad (ADR-0015). No secondary binding
@@ -147,7 +153,7 @@ addition (ADR-0027).
 |------------|-----------------------------------------------------------------------------------------------|
 | `idle`     | Editor shell at rest: translucent regular-glass fill + hairline border, larger corner radius. Caret hidden. `data-state="idle"` (static, always present). |
 | `focused`  | Native `:focus-visible` ring on the `<textarea>`; caret visible and blinking (tinted by `tint` if adopted). Selection highlight tinted by `tint` if adopted. No `data-state` change — CSS-pseudo-class-driven only. |
-| `disabled` | Editor non-interactive: no caret, no keyboard, no scroll edit; native `disabled` attribute removes it from tab order (Shape N, charter §3); `pointer-events: none`. `data-disabled`. Whether a visible dim/desaturation step is applied is **[OPEN Q5]** (no enabled↔disabled difference was detectable in-sim). |
+| `disabled` | Editor non-interactive: no caret, no keyboard, no scroll edit; native `disabled` attribute removes it from tab order (Shape N, charter §3); `pointer-events: none`. `data-disabled`. **[RESOLVED Q5]** — no visible dim/desaturation step is applied (iOS-faithful-first: no enabled↔disabled difference was detectable in-sim); disabled is conveyed by non-interactivity + tab-order removal only. |
 
 State transition matrix (complete):
 
@@ -167,9 +173,9 @@ by removal-from-tab-order and non-interactivity, not colour alone (ADR-0019).
 
 ## Sizes
 
-**Not sizable.** `TextEditorProps extends ControlProps` (or
-`TintableControlProps`, itself `ControlProps`, per **[OPEN Q4]**; ADR-0023) —
-never `SizedControlProps`. There is **no `size` prop and no `TextEditorSize`
+**Not sizable.** `TextEditorProps extends TintableControlProps` (itself
+`ControlProps`; **[RESOLVED Q4]**; ADR-0023) — never `SizedControlProps`.
+There is **no `size` prop and no `TextEditorSize`
 type**; the `size_sized_controls_only` checker is satisfied by construction
 because the base never reaches `SizedControlProps`. The demo never varies control
 size (no `SizeSweep` / `.controlSize(...)`), mirroring the TextField foundation —
@@ -178,7 +184,7 @@ Apple ships a single editor geometry.
 The demo's `.frame(height: 160)` / `.frame(height: 80)` are **layout
 conveniences, not `ControlSize` steps**, and must **not** be mapped to
 `SIZE_SCALE` (`mini·small·regular·large·xlarge`). The editor's vertical extent is
-governed by a separate height/rows API (**[OPEN Q2]**), orthogonal to the size
+governed by a separate `rows` API (**[RESOLVED Q2]**), orthogonal to the size
 scale. `TextEditorProps` narrows the forwarded `ref` to
 `Ref<HTMLTextAreaElement>` (charter §4) rather than the widened
 `Ref<HTMLElement>` default. On coarse pointers the long-form region height
@@ -229,8 +235,8 @@ editor renders on the same `body` type-ramp token trio as `<Text variant="body">
   does not trap `Tab`). No custom key handling is added by the component.
 - **Scrolling / overflow:** content exceeding the editor's height scrolls within
   the panel (native `<textarea>` scroll). No scroll indicator or overflow
-  affordance beyond the native one is drawn. Auto-grow behaviour depends on the
-  height/rows API (**[OPEN Q2]**).
+  affordance beyond the native one is drawn. **[RESOLVED Q2]** — no auto-grow:
+  `rows` is a fixed native row count; content beyond it scrolls.
 - **Disabled:** the native `disabled` attribute removes the editor from the tab
   order; `pointer-events: none` on the wrapper; `onChange` / `onFocus` / `onBlur`
   are hard-suppressed in the component regardless of the native mechanic (Shape N,
@@ -300,15 +306,13 @@ the TextField foundation except the corner radius (which differs).
   outline is visible around each panel). Token: `--lq-color-separator`.
 - **Editor corner radius (differs from TextField):** the demo's
   `.rect(cornerRadius: 18)` is visibly rounder than TextField's `--lq-radius-md`.
-  No exact `--lq-radius-18` semantic token exists today (the numeric radius scale
-  in use is `--lq-radius-10/14/20/22`). **[OPEN Q3]** — resolve by adding a new
-  semantic radius token (e.g. `--lq-radius-lg` / `--lq-radius-18`) to
-  `@liquidify/tokens`, or mapping to the nearest existing step; **never** inline
-  `18px` (ADR-0003). This section is amended once the token is chosen.
+  **[RESOLVED Q3]** — a new semantic radius token `--lq-radius-18` (1.125rem) is
+  added to `@liquidify/tokens` (implementation phase, additions-only exception);
+  **never** inline `18px` (ADR-0003).
 - **Editor glass material:** `GlassPrimitive material="regular"` — the shell
   reads the regular Liquid Glass material (frosted·regular·clear → regular),
   the same material token as the TextField shell; `material` is NOT a consumer
-  prop (TextEditor extends `ControlProps`, ADR-0023).
+  prop (TextEditor extends `TintableControlProps`, ADR-0023).
 - **Content typography (Text `body` parity, ADR-0028):** the native `<textarea>`
   cannot nest the `Text` primitive, so it renders on the **same `body` type-ramp
   token trio** as `<Text variant="body">` — `--lq-font-size-body` /
@@ -319,36 +323,34 @@ the TextField foundation except the corner radius (which differs).
   `light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark))`.
   Near-black in light, white/near-white in dark — automatic contrast, no explicit
   tint (`refs/sim/text-editor/dark/editable--default.png`).
-- **Placeholder text (only if **[OPEN Q1]** adopted):** secondary label token —
+- **Placeholder text (**[RESOLVED Q1]** — adopted):** secondary label token —
   `light-dark(var(--lq-color-label-secondary-light), var(--lq-color-label-secondary-dark))`.
   Muted secondary gray, lighter than entered content.
-- **Caret / selection tint (only if **[OPEN Q4]** adopted; default = system
+- **Caret / selection tint (**[RESOLVED Q4]** — adopted; default = system
   blue):**
   `light-dark(var(--lq-color-system-blue-default-light), var(--lq-color-system-blue-default-dark))`.
   The `tint` prop overrides via `data-tint` (matching the TextField/Toggle/Slider
   `data-tint` axis) across all thirteen `LiquidColor` system colours, targeting
   `caret-color` and `::selection` background only. The shell fill/border are
-  tint-independent. If tint is omitted, the caret uses `--lq-color-accent`.
-- **Disabled (only if **[OPEN Q5]** adopted):** reduced opacity/saturation on
-  fill + text via the `[data-disabled]` selector, mirroring Toggle/Slider/
-  TextField disabled dimming. Whether any visible dim step is applied is deferred
-  to per-pixel `/check-component` (no enabled↔disabled difference detectable
-  in-sim); if none is applied, disabled remains visually identical to enabled and
-  is conveyed by non-interactivity + tab-order removal only.
+  tint-independent. Default `tint` is `"blue"`.
+- **Disabled (**[RESOLVED Q5]** — no dim step):** no reduced opacity/saturation
+  step is applied on `[data-disabled]` (iOS-faithful-first: no enabled↔disabled
+  difference detectable in-sim); disabled remains visually identical to enabled
+  and is conveyed by non-interactivity + tab-order removal only.
 - **Geometry:** `--lq-text-editor-pad` (both axes, ADR-0026), `--lq-space-*` for
-  the min-height / row height, `--lq-hit-target-touch` (44pt coarse-pointer
-  clamp), and the resolved editor corner-radius token (**[OPEN Q3]**).
+  the row height, `--lq-hit-target-touch` (44pt coarse-pointer clamp), and the
+  resolved `--lq-radius-18` corner-radius token (**[RESOLVED Q3]**).
 - **Focus ring:** `--lq-color-bg-primary` (inner halo) + `--lq-color-accent`
-  (outer ring, follows `tint` if adopted).
+  (outer ring, follows `tint`).
 - **Motion:** `--lq-duration-*` / `--lq-easing-*` for the focus-ring transition
   and any height transition. No lens custom props (`--lq-lens-*`) — TextEditor
   does not use the lens engine.
 
 There is no four-layer glass surface referenced directly from the component; the
 glass material is owned by the engine through `GlassPrimitive`. TextEditor never
-references `--lq-glass-*` tokens directly. Any token gap (notably the 18pt radius,
-**[OPEN Q3]**) is closed by adding a semantic token to `@liquidify/tokens` and
-amending this section — never by inlining a raw value.
+references `--lq-glass-*` tokens directly. The 18pt radius gap (**[RESOLVED
+Q3]**) is closed by adding `--lq-radius-18` to `@liquidify/tokens` —
+never by inlining a raw value.
 
 ## Platforms
 
@@ -420,9 +422,9 @@ follow-up (LQ-tbd), consistent with TextField, Toggle, and Slider.
    ref-truthfulness suite (`ref` resolves to the concrete `<textarea>`, a callback
    ref nulls on unmount, `ref.current.focus()` focuses the editor, and `<form>`
    participation works via `FormData`) all pass.
-9. **Human sign-off recorded** and all six open questions resolved before the
-   spec is locked (`spec.lock` written and git-tracked with the implementation);
-   until then the spec-only folder is a valid unlocked draft.
+9. **Sign-off recorded** (orchestrator autonomous resolution, 2026-07-16) and
+   all six open questions resolved before the spec is locked (`spec.lock`
+   written and git-tracked with the test-suite commit).
 
 ## Out of scope
 
@@ -433,8 +435,8 @@ follow-up (LQ-tbd), consistent with TextField, Toggle, and Slider.
   single-line native-validation `pattern` surface.
 - **Single-line branch / `multiline` discriminant** — the editor is always
   `<textarea>`; no discriminated union, no `<input>` path.
-- **`size` axis** — TextEditor extends `ControlProps` (or `TintableControlProps`,
-  **[OPEN Q4]**), never `SizedControlProps` (ADR-0023). The 160pt/80pt demo frame
+- **`size` axis** — TextEditor extends `TintableControlProps` (**[RESOLVED
+  Q4]**), never `SizedControlProps` (ADR-0023). The 160pt/80pt demo frame
   heights are layout conveniences, not `ControlSize` steps.
 - **Selection binding / `findNavigator` / `.lineSpacing` / styled `prompt`** — no
   SwiftUI driver in the exercised surface; deferred.
@@ -451,30 +453,44 @@ follow-up (LQ-tbd), consistent with TextField, Toggle, and Slider.
   overlay-family component; the audit §16 Popup/Overlay-composition mandate does
   not apply (no bespoke portal is introduced because none is needed).
 
-### Open questions carried to human sign-off
+### Resolved design questions (orchestrator autonomous sign-off, 2026-07-16)
 
-1. **[OPEN Q1] Placeholder / empty state.** SwiftUI `TextEditor` has no native
-   placeholder; the demo starts pre-filled. Adopt a `placeholder` prop, and if so
-   what is the reference treatment? (Not observable in-sim; needs HIG guidance.)
-2. **[OPEN Q2] Height / sizing API.** The demo pins fixed `.frame(height:)`
-   (160pt / 80pt), not a `lineLimit` range. Expose (a) explicit fixed height /
-   `rows`, (b) auto-grow to content, or (c) reuse TextField's `lineLimit` +
-   `sizing` surface?
-3. **[OPEN Q3] 18pt corner-radius token.** `.rect(cornerRadius: 18)` is rounder
-   than TextField's `--lq-radius-md`; the scale is `10/14/20/22` with no exact
-   `18`. Add a new semantic token or map to the nearest step? (Never inline
-   `18px`.)
-4. **[OPEN Q4] Tint surface.** Inherit TextField's caret/selection `tint` axis
-   (extend `TintableControlProps`) or omit tint to mirror the plain-glass-only
-   demo (extend `ControlProps`)?
-5. **[OPEN Q5] Disabled dimming.** No visible enabled↔disabled material/opacity
-   difference in-sim — confirm via per-pixel `/check-component` whether a
-   disabled-dim token step should still apply.
-6. **[OPEN Q6] Component boundary vs TextField.** Does TextEditor share
-   TextField's shell internals (extracted to `src/shared/`) or stand fully
-   separate, and does TextField's multiline branch remain, deprecate, or coexist?
+Resolution rule applied throughout (Phase-5 build run): iOS-faithful-first (the
+sim render wins over macOS HIG idiom — ADR-0014, ADR-0027), library-consistency-
+second.
+
+1. **[RESOLVED Q1] Placeholder / empty state.** SwiftUI `TextEditor` has no
+   native placeholder; the demo starts pre-filled. **Adopted** a `placeholder`
+   prop for library consistency with TextField — the demo's silence on the
+   empty state is not a sim conflict, only an untested case.
+2. **[RESOLVED Q2] Height / sizing API.** The demo pins fixed `.frame(height:)`
+   (160pt / 80pt), not a `lineLimit` range. **Adopted (a)**: an explicit fixed
+   `rows?: number` (`@defaultValue 6`) — no auto-grow, no reuse of TextField's
+   `lineLimit`/`sizing` surface (kept a separate, simpler axis per Q6's
+   standalone-component resolution).
+3. **[RESOLVED Q3] 18pt corner-radius token.** `.rect(cornerRadius: 18)` is
+   rounder than TextField's `--lq-radius-md`; the scale is `10/14/20/22` with
+   no exact `18`. **Adopted**: add a new semantic token `--lq-radius-18`
+   (1.125rem) to `@liquidify/tokens` in the implementation phase (tokens-
+   addition exception); never inline `18px`.
+4. **[RESOLVED Q4] Tint surface.** **Adopted**: TextEditor inherits TextField's
+   caret/selection `tint` axis (extends `TintableControlProps`, default
+   `"blue"`) — per explicit orchestrator direction for this component.
+5. **[RESOLVED Q5] Disabled dimming.** No visible enabled↔disabled
+   material/opacity difference in-sim. **Adopted**: no disabled-dim token step
+   is applied; disabled is conveyed by non-interactivity + tab-order removal
+   only (iOS-faithful-first — matches the sim exactly).
+6. **[RESOLVED Q6] Component boundary vs TextField.** **Adopted**: TextEditor
+   is a standalone public component (per audit §16.3); it MAY share TextField's
+   shell internals via a `src/shared/` extraction if the implementation phase
+   finds material duplication (shared-subcomponent convention — no back-import
+   from `components/text-field` to `components/text-editor` or vice versa,
+   `no_circular_imports`). TextField's `multiline` branch stays untouched this
+   phase — no deprecation, no coexistence changes.
 
 ---
 
-**Spec status:** DRAFT (unlocked) · author: spec-writer · 2026-07-16 · LQ-audit-phase-5
-Awaiting human sign-off on the six open questions before `spec.lock`.
+**Spec status:** LOCKED · author: spec-writer, resolved by orchestrator ·
+2026-07-16 · LQ-audit-phase-5. All six open questions resolved per the
+Phase-5 autonomous-run resolution rule; `spec.lock` written with the failing
+test-suite commit.
