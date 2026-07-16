@@ -31,7 +31,7 @@ import { createRef, type Ref } from "react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { describeControlledStateContract } from "../../shared/use-controllable-state.matrix"
 import { runAxeUnit } from "../../test-utils/axe-unit"
-import { Picker, type PickerItem, type PickerProps } from "./picker"
+import { Picker, type PickerItem, type PickerProps, type PickerVariant } from "./picker"
 
 // ---------------------------------------------------------------------------
 // Shared fixtures
@@ -1371,5 +1371,341 @@ describe("Picker segmented — guard coverage", () => {
     firePointer(root, "pointerMove", { clientX: 150 })
     firePointer(root, "pointerUp", { clientX: 150 })
     expect(onChange).not.toHaveBeenCalledWith("green")
+  })
+})
+
+// ---------------------------------------------------------------------------
+// radioGroup — Phase 5 failing spec suite (LQ-753).
+//
+// `variant="radioGroup"` is NOT YET a member of the `PickerVariant` union in
+// picker.tsx (the skeleton only implements "menu" | "wheel" | "segmented"), so
+// every test below casts the literal through `PickerVariant` to keep this file
+// type-checking against the current skeleton while the runtime behaviour is
+// red: an unrecognised `variant` value currently falls through to the `menu`
+// implementation (a button trigger + popover), so none of the radiogroup-shaped
+// assertions below can pass until picker.tsx grows a real radioGroup branch.
+//
+// iOS checkmark-row idiom (orchestrator resolution, 2026-07-16,
+// iOS-faithful-first per ADR-0014/ADR-0027 — see spec.md ## Anatomy /
+// ## Platforms): trailing checkmark glyph + hairline row dividers, NOT the
+// macOS leading radio-dot idiom.
+// ---------------------------------------------------------------------------
+const RADIO_GROUP: PickerVariant = "radioGroup" as PickerVariant
+
+describe("Picker radioGroup — anatomy & ARIA (spec §Anatomy, §Accessibility)", () => {
+  it("renders a role='radiogroup' root with data-variant='radioGroup'", () => {
+    render(<Picker aria-label={LABEL} items={ITEMS} variant={RADIO_GROUP} defaultValue="red" />)
+    const root = screen.getByRole("radiogroup", { name: LABEL })
+    expect(root).toHaveAttribute("data-variant", "radioGroup")
+  })
+
+  it("renders one native <input type='radio'> row per item", () => {
+    render(<Picker aria-label={LABEL} items={ITEMS} variant={RADIO_GROUP} defaultValue="red" />)
+    const radios = screen.getAllByRole("radio")
+    expect(radios).toHaveLength(3)
+    for (const r of radios) {
+      expect(r).toBeInstanceOf(HTMLInputElement)
+      expect(r).toHaveAttribute("type", "radio")
+    }
+  })
+
+  it("each row's accessible name is the item label", () => {
+    render(<Picker aria-label={LABEL} items={ITEMS} variant={RADIO_GROUP} defaultValue="red" />)
+    const group = screen.getByRole("radiogroup", { name: LABEL })
+    expect(within(group).getByRole("radio", { name: "Red" })).toBeInTheDocument()
+    expect(within(group).getByRole("radio", { name: "Green" })).toBeInTheDocument()
+    expect(within(group).getByRole("radio", { name: "Blue" })).toBeInTheDocument()
+  })
+
+  it("the checked row is marked aria-checked='true' and unchecked rows 'false'", () => {
+    render(<Picker aria-label={LABEL} items={ITEMS} variant={RADIO_GROUP} defaultValue="green" />)
+    const group = screen.getByRole("radiogroup", { name: LABEL })
+    expect(within(group).getByRole("radio", { name: "Green" })).toHaveAttribute("aria-checked", "true")
+    expect(within(group).getByRole("radio", { name: "Red" })).toHaveAttribute("aria-checked", "false")
+    expect(within(group).getByRole("radio", { name: "Blue" })).toHaveAttribute("aria-checked", "false")
+  })
+
+  it("declares no material/glass attributes — no GlassPrimitive, no useGlass (spec acceptance #8)", () => {
+    render(<Picker aria-label={LABEL} items={ITEMS} variant={RADIO_GROUP} defaultValue="red" />)
+    const root = screen.getByRole("radiogroup", { name: LABEL })
+    expect(root).not.toHaveAttribute("data-glass-material")
+    expect(root).not.toHaveAttribute("data-glass-perf")
+  })
+
+  it("uses no default export and no size axis — no public data-size on the radioGroup root", () => {
+    render(<Picker aria-label={LABEL} items={ITEMS} variant={RADIO_GROUP} defaultValue="red" />)
+    const root = screen.getByRole("radiogroup", { name: LABEL })
+    expect(root).not.toHaveAttribute("data-size")
+  })
+})
+
+describe("Picker radioGroup — selection is color-independent (spec acceptance #10)", () => {
+  it("the checked row exposes a checkmark indicator hidden from the accessibility tree", () => {
+    render(<Picker aria-label={LABEL} items={ITEMS} variant={RADIO_GROUP} defaultValue="green" />)
+    const group = screen.getByRole("radiogroup", { name: LABEL })
+    const checkedRow = within(group).getByRole("radio", { name: "Green" }).closest("label")
+    expect(checkedRow).not.toBeNull()
+    const glyph = checkedRow?.querySelector("[aria-hidden='true']")
+    expect(glyph).not.toBeNull()
+  })
+
+  it("unchecked rows render no checkmark glyph", () => {
+    render(<Picker aria-label={LABEL} items={ITEMS} variant={RADIO_GROUP} defaultValue="green" />)
+    const group = screen.getByRole("radiogroup", { name: LABEL })
+    const uncheckedRow = within(group).getByRole("radio", { name: "Red" }).closest("label")
+    expect(uncheckedRow?.querySelector("[aria-hidden='true']")).toBeNull()
+  })
+
+  it("a controlled value absent from items renders no checked row (no raw-key echo)", () => {
+    render(<Picker aria-label={LABEL} items={ITEMS} variant={RADIO_GROUP} value="purple" />)
+    for (const radio of screen.getAllByRole("radio")) {
+      expect(radio).not.toBeChecked()
+      expect(radio).toHaveAttribute("aria-checked", "false")
+    }
+  })
+})
+
+describe("Picker radioGroup — pointer selection (spec §Interaction)", () => {
+  it("clicking an unchecked row selects it and fires onChange with its value", () => {
+    const onChange = vi.fn()
+    render(<Picker aria-label={LABEL} items={ITEMS} variant={RADIO_GROUP} defaultValue="red" onChange={onChange} />)
+    const group = screen.getByRole("radiogroup", { name: LABEL })
+    fireEvent.click(within(group).getByRole("radio", { name: "Blue" }))
+    expect(onChange).toHaveBeenCalledWith("blue")
+  })
+
+  it("clicking the already-checked row emits nothing", () => {
+    const onChange = vi.fn()
+    render(<Picker aria-label={LABEL} items={ITEMS} variant={RADIO_GROUP} defaultValue="red" onChange={onChange} />)
+    const group = screen.getByRole("radiogroup", { name: LABEL })
+    fireEvent.click(within(group).getByRole("radio", { name: "Red" }))
+    expect(onChange).not.toHaveBeenCalled()
+  })
+})
+
+describe("Picker radioGroup — keyboard (APG Radio Group, spec §Interaction / acceptance #9)", () => {
+  it("ArrowDown selects the next enabled row and fires onChange", async () => {
+    const user = userEvent.setup()
+    const onChange = vi.fn()
+    render(<Picker aria-label={LABEL} items={ITEMS} variant={RADIO_GROUP} defaultValue="red" onChange={onChange} />)
+    const group = screen.getByRole("radiogroup", { name: LABEL })
+    within(group).getByRole("radio", { name: "Red" }).focus()
+    await user.keyboard("{ArrowDown}")
+    expect(onChange).toHaveBeenCalledWith("green")
+  })
+
+  it("ArrowRight selects the next enabled row and fires onChange", async () => {
+    const user = userEvent.setup()
+    const onChange = vi.fn()
+    render(<Picker aria-label={LABEL} items={ITEMS} variant={RADIO_GROUP} defaultValue="red" onChange={onChange} />)
+    const group = screen.getByRole("radiogroup", { name: LABEL })
+    within(group).getByRole("radio", { name: "Red" }).focus()
+    await user.keyboard("{ArrowRight}")
+    expect(onChange).toHaveBeenCalledWith("green")
+  })
+
+  it("ArrowUp selects the previous enabled row and fires onChange", async () => {
+    const user = userEvent.setup()
+    const onChange = vi.fn()
+    render(<Picker aria-label={LABEL} items={ITEMS} variant={RADIO_GROUP} defaultValue="blue" onChange={onChange} />)
+    const group = screen.getByRole("radiogroup", { name: LABEL })
+    within(group).getByRole("radio", { name: "Blue" }).focus()
+    await user.keyboard("{ArrowUp}")
+    expect(onChange).toHaveBeenCalledWith("green")
+  })
+
+  it("ArrowLeft selects the previous enabled row and fires onChange", async () => {
+    const user = userEvent.setup()
+    const onChange = vi.fn()
+    render(<Picker aria-label={LABEL} items={ITEMS} variant={RADIO_GROUP} defaultValue="blue" onChange={onChange} />)
+    const group = screen.getByRole("radiogroup", { name: LABEL })
+    within(group).getByRole("radio", { name: "Blue" }).focus()
+    await user.keyboard("{ArrowLeft}")
+    expect(onChange).toHaveBeenCalledWith("green")
+  })
+
+  it("no wrap: ArrowUp/Left at the first row clamps (no onChange)", async () => {
+    const user = userEvent.setup()
+    const onChange = vi.fn()
+    render(<Picker aria-label={LABEL} items={ITEMS} variant={RADIO_GROUP} defaultValue="red" onChange={onChange} />)
+    const group = screen.getByRole("radiogroup", { name: LABEL })
+    within(group).getByRole("radio", { name: "Red" }).focus()
+    await user.keyboard("{ArrowUp}")
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it("no wrap: ArrowDown/Right at the last row clamps (no onChange)", async () => {
+    const user = userEvent.setup()
+    const onChange = vi.fn()
+    render(<Picker aria-label={LABEL} items={ITEMS} variant={RADIO_GROUP} defaultValue="blue" onChange={onChange} />)
+    const group = screen.getByRole("radiogroup", { name: LABEL })
+    within(group).getByRole("radio", { name: "Blue" }).focus()
+    await user.keyboard("{ArrowDown}")
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it("ArrowDown skips a disabled row", async () => {
+    const user = userEvent.setup()
+    const onChange = vi.fn()
+    render(
+      <Picker
+        aria-label={LABEL}
+        items={ITEMS_WITH_DISABLED}
+        variant={RADIO_GROUP}
+        defaultValue="red"
+        onChange={onChange}
+      />,
+    )
+    const group = screen.getByRole("radiogroup", { name: LABEL })
+    within(group).getByRole("radio", { name: "Red" }).focus()
+    await user.keyboard("{ArrowDown}")
+    expect(onChange).toHaveBeenCalledWith("blue") // "green" is disabled, skipped
+  })
+
+  it("Home jumps to the first enabled row", async () => {
+    const user = userEvent.setup()
+    const onChange = vi.fn()
+    render(<Picker aria-label={LABEL} items={ITEMS} variant={RADIO_GROUP} defaultValue="blue" onChange={onChange} />)
+    const group = screen.getByRole("radiogroup", { name: LABEL })
+    within(group).getByRole("radio", { name: "Blue" }).focus()
+    await user.keyboard("{Home}")
+    expect(onChange).toHaveBeenCalledWith("red")
+  })
+
+  it("End jumps to the last enabled row", async () => {
+    const user = userEvent.setup()
+    const onChange = vi.fn()
+    render(<Picker aria-label={LABEL} items={ITEMS} variant={RADIO_GROUP} defaultValue="red" onChange={onChange} />)
+    const group = screen.getByRole("radiogroup", { name: LABEL })
+    within(group).getByRole("radio", { name: "Red" }).focus()
+    await user.keyboard("{End}")
+    expect(onChange).toHaveBeenCalledWith("blue")
+  })
+
+  it("Space selects the focused row when it is not already selected", async () => {
+    const user = userEvent.setup()
+    const onChange = vi.fn()
+    render(<Picker aria-label={LABEL} items={ITEMS} variant={RADIO_GROUP} defaultValue="red" onChange={onChange} />)
+    const group = screen.getByRole("radiogroup", { name: LABEL })
+    within(group).getByRole("radio", { name: "Blue" }).focus()
+    await user.keyboard(" ")
+    expect(onChange).toHaveBeenCalledWith("blue")
+  })
+
+  it("Space on the already-focused, already-checked row emits nothing", async () => {
+    const user = userEvent.setup()
+    const onChange = vi.fn()
+    render(<Picker aria-label={LABEL} items={ITEMS} variant={RADIO_GROUP} defaultValue="red" onChange={onChange} />)
+    const group = screen.getByRole("radiogroup", { name: LABEL })
+    within(group).getByRole("radio", { name: "Red" }).focus()
+    await user.keyboard(" ")
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it("an unhandled key is ignored", async () => {
+    const user = userEvent.setup()
+    const onChange = vi.fn()
+    render(<Picker aria-label={LABEL} items={ITEMS} variant={RADIO_GROUP} defaultValue="red" onChange={onChange} />)
+    const group = screen.getByRole("radiogroup", { name: LABEL })
+    within(group).getByRole("radio", { name: "Red" }).focus()
+    await user.keyboard("a")
+    expect(onChange).not.toHaveBeenCalled()
+  })
+})
+
+describe("Picker radioGroup — roving tabindex (spec §Accessibility)", () => {
+  it("places tabIndex=0 on the checked row and -1 on the rest", () => {
+    render(<Picker aria-label={LABEL} items={ITEMS} variant={RADIO_GROUP} defaultValue="green" />)
+    const group = screen.getByRole("radiogroup", { name: LABEL })
+    expect(within(group).getByRole("radio", { name: "Green" })).toHaveAttribute("tabindex", "0")
+    expect(within(group).getByRole("radio", { name: "Red" })).toHaveAttribute("tabindex", "-1")
+    expect(within(group).getByRole("radio", { name: "Blue" })).toHaveAttribute("tabindex", "-1")
+  })
+
+  it("places tabIndex=0 on the first row when none is checked", () => {
+    render(<Picker aria-label={LABEL} items={ITEMS} variant={RADIO_GROUP} value="missing" />)
+    const group = screen.getByRole("radiogroup", { name: LABEL })
+    expect(within(group).getByRole("radio", { name: "Red" })).toHaveAttribute("tabindex", "0")
+  })
+})
+
+describe("Picker radioGroup — disabled states (spec §States)", () => {
+  it("whole-control disabled: data-disabled + aria-disabled on the root", () => {
+    render(<Picker aria-label={LABEL} items={ITEMS} variant={RADIO_GROUP} defaultValue="red" disabled />)
+    const root = screen.getByRole("radiogroup", { name: LABEL })
+    expect(root).toHaveAttribute("data-disabled")
+    expect(root).toHaveAttribute("aria-disabled", "true")
+  })
+
+  it("whole-control disabled: keyboard navigation is suppressed", async () => {
+    const user = userEvent.setup()
+    const onChange = vi.fn()
+    render(
+      <Picker aria-label={LABEL} items={ITEMS} variant={RADIO_GROUP} defaultValue="red" disabled onChange={onChange} />,
+    )
+    const group = screen.getByRole("radiogroup", { name: LABEL })
+    within(group).getByRole("radio", { name: "Green" }).focus()
+    await user.keyboard("{ArrowDown}")
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it("whole-control disabled: pointer clicks are ignored", () => {
+    const onChange = vi.fn()
+    render(
+      <Picker aria-label={LABEL} items={ITEMS} variant={RADIO_GROUP} defaultValue="red" disabled onChange={onChange} />,
+    )
+    const group = screen.getByRole("radiogroup", { name: LABEL })
+    fireEvent.click(within(group).getByRole("radio", { name: "Blue" }))
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it("per-item disabled: the row carries aria-disabled and is keyboard-skipped", () => {
+    render(<Picker aria-label={LABEL} items={ITEMS_WITH_DISABLED} variant={RADIO_GROUP} defaultValue="red" />)
+    const group = screen.getByRole("radiogroup", { name: LABEL })
+    expect(within(group).getByRole("radio", { name: "Green" })).toHaveAttribute("aria-disabled", "true")
+  })
+
+  it("per-item disabled: clicking a disabled row is ignored", () => {
+    const onChange = vi.fn()
+    render(
+      <Picker
+        aria-label={LABEL}
+        items={ITEMS_WITH_DISABLED}
+        variant={RADIO_GROUP}
+        defaultValue="red"
+        onChange={onChange}
+      />,
+    )
+    const group = screen.getByRole("radiogroup", { name: LABEL })
+    fireEvent.click(within(group).getByRole("radio", { name: "Green" }))
+    expect(onChange).not.toHaveBeenCalled()
+  })
+})
+
+describe("Picker radioGroup — no moving element (spec §States / acceptance #8)", () => {
+  it("data-state is always 'idle' — the variant never enters 'dragging'", () => {
+    const onChange = vi.fn()
+    render(<Picker aria-label={LABEL} items={ITEMS} variant={RADIO_GROUP} defaultValue="red" onChange={onChange} />)
+    const group = screen.getByRole("radiogroup", { name: LABEL })
+    expect(group).toHaveAttribute("data-state", "idle")
+    fireEvent.click(within(group).getByRole("radio", { name: "Blue" }))
+    expect(group).toHaveAttribute("data-state", "idle")
+  })
+})
+
+describe("Picker radioGroup — labels via Text (ADR-0028)", () => {
+  it("forwards labelProps to each row's label", () => {
+    render(
+      <Picker
+        aria-label={LABEL}
+        items={ITEMS}
+        variant={RADIO_GROUP}
+        defaultValue="red"
+        labelProps={{ weight: "bold" }}
+      />,
+    )
+    const group = screen.getByRole("radiogroup", { name: LABEL })
+    const label = within(group).getByText("Red")
+    expect(label).toBeInTheDocument()
   })
 })

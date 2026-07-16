@@ -80,10 +80,12 @@ ARIA role of its own for the `menu` style — the ARIA root depends on the activ
   rows (one per `PickerItem`), unlike `segmented`'s horizontal track. Each row is
   a visually-hidden native **`<input type="radio">`** behind its `<label>`
   (native radio semantics + `aria-checked`, roving tabindex — same shape as
-  `segmented`). Each row contains a **leading selection-indicator slot** (a
-  flat token-filled radio dot / checkmark glyph, `aria-hidden`) and the text
-  label rendered through the `Text` primitive (`variant="body"`,
-  `color="inherit"`, ADR-0028). **There is no glass surface and no moving
+  `segmented`). Each row renders the text label (through the `Text` primitive,
+  `variant="body"`, `color="inherit"`, ADR-0028) followed by a **trailing
+  selection-indicator slot** — a flat token-filled checkmark glyph, `aria-hidden`
+  — the iOS checkmark-row idiom (resolved iOS-faithful-first per ADR-0014/0027;
+  see §Tokens). Rows are separated by hairline dividers at `--lq-color-separator`.
+  **There is no glass surface and no moving
   element** — no popover panel, no gliding pill, no scroll drum; selection is a
   per-row indicator toggle, so this variant uses **no `GlassPrimitive` and no
   `useLiquidLens`**. The rows sit on the plain group container (no glass card).
@@ -106,7 +108,7 @@ variant axis, mapping SwiftUI `pickerStyle` modifiers to React string literals:
 | `"menu"`         | `.menu`                  | Compact current-value button in system blue + chevron; opens a frosted-glass popover listbox. |
 | `"wheel"`        | `.wheel`                 | Scrolling drum, center selection on a horizontal glass band; snaps to center.|
 | `"segmented"`    | `.segmented`             | Horizontal segmented pill group; selected item on a glass pill; icon support via `PickerItem.icon`. |
-| `"radioGroup"`   | `.radioGroup`            | Vertical stack of radio rows (leading token-filled dot/checkmark + label); flat, **no glass, no moving element**; a macOS/visionOS style. |
+| `"radioGroup"`   | `.radioGroup`            | Vertical stack of radio rows (label + trailing token-filled checkmark, hairline dividers); flat, **no glass, no moving element**; iOS checkmark-row idiom. |
 
 There is no `tint` axis (not exercised in PickerDemo; default accent is
 `--lq-color-accent` = system blue). There is no `size` axis in v1 (not
@@ -125,7 +127,7 @@ Picker variant with no glass or liquid-lens.
 | `@State sel = 1` seed | `defaultValue?: string` (default `items[0].value`) | Uncontrolled seed; mirrors Segmented exactly. |
 | `Text(opts[i]).tag(i)` | `items: PickerItem[]` where `PickerItem = { value: string; label: ReactNode; disabled?: boolean; icon?: ReactNode }` | `.tag` → `value`; `Text`/`Label` → `label`; `Label(systemImage:)` → `icon`. A string/number `label` renders through the `Text` primitive (`variant="body"`, `color="inherit"` so each option/trigger keeps its own colour authority — accent trigger, primary/secondary option, the wheel selected-colour transition); an element label passes through unwrapped (ADR-0028). |
 | `.font(_:)` / `.foregroundStyle(_:)` on labels | `labelProps` (`Pick<TextProps, …>`) | Per-instance typography override forwarded to the internal `Text` of the trigger value **and** every option label (token-backed axes only; ADR-0028). Spread last, so an explicit value wins. Applies only to string/number labels. |
-| `.pickerStyle(.menu)` / `.wheel` / `.segmented` / `.radioGroup` | `variant?: PickerVariant` (`"menu" \| "wheel" \| "segmented" \| "radioGroup"`) | The whole variant axis. Default `"menu"`. `radioGroup` is the SwiftUI macOS/visionOS `.radioGroup` style — a vertical native-radio group with a flat token-filled indicator. |
+| `.pickerStyle(.menu)` / `.wheel` / `.segmented` / `.radioGroup` | `variant?: PickerVariant` (`"menu" \| "wheel" \| "segmented" \| "radioGroup"`) | The whole variant axis. Default `"menu"`. `radioGroup` is the SwiftUI macOS/visionOS `.radioGroup` style, rendered web-side with the iOS checkmark-row idiom (resolved ADR-0014/0027) — a vertical native-radio group with a trailing flat token-filled checkmark indicator. |
 | `.radioGroup` selection idiom (`Picker(selection:)` single `Binding<Hashable>`) | reuses `value` / `defaultValue` / `onChange` (value-bearing **string** triad, NOT the boolean `checked` triad) | `radioGroup` maps its single-select `Binding` to the **same string `value` triad** as `menu`/`wheel`/`segmented` and to Segmented — never Toggle's `checked`. The resolved `value` maps to the checked radio row; a controlled `value` absent from `items` renders no checked row (no raw-key echo). |
 | menu presentation state (no SwiftUI counterpart — UIKit/AppKit own the menu presentation) | `open?: boolean` + `defaultOpen?: boolean` (default `false`) + `onOpenChange?(open: boolean)` | The `menu` panel's presentation triad (ADR-0015): `open` switches to controlled mode, `defaultOpen` seeds the uncontrolled state, `onOpenChange` fires on every open/close path (trigger click, selection, `Escape`, outside pointer-down). Delegated to the shared `Popup` primitive. Ignored by `segmented`/`wheel`. |
 | `.disabled(true)` | `disabled?: boolean` | Whole-control disable: `data-disabled` + `aria-disabled` + `pointer-events: none` + removed from tab order. Per-item via `PickerItem.disabled`. |
@@ -220,8 +222,8 @@ reference frame, so `radioGroup` stays non-sizable like the rest.)
     and select); `Home`/`End` first/last; disabled options skipped; no wrap.
   - Roving tabindex: `tabIndex={0}` on the selected, `tabIndex={-1}` on rest.
 - **`radioGroup` pointer / keyboard:**
-  - Click/tap on a row selects it: the leading indicator (radio dot / checkmark)
-    turns on for that row and off for the previously-selected row, **in place**
+  - Click/tap on a row selects it: the trailing checkmark indicator turns on for
+    that row and off for the previously-selected row, **in place**
     (no navigation, no glide), firing `onChange` with the newly-selected item's
     `value`. Clicking the already-checked row emits nothing.
   - `↑`/`←` select the previous enabled row; `↓`/`→` select the next enabled row —
@@ -231,8 +233,8 @@ reference frame, so `radioGroup` stays non-sizable like the rest.)
     **no wrap** (clamp at ends) — mirrors `segmented`/Segmented.
   - Roving tabindex: `tabIndex={0}` on the checked (or first) radio, `tabIndex={-1}`
     on the rest; `Tab` is one stop into/out of the group.
-  - Motion: selection is an **instant indicator toggle** (checkmark appears /
-    radio dot fills) with an optional short opacity/scale settle on the dot — **no
+  - Motion: selection is an **instant indicator toggle** (checkmark appears)
+    with an optional short opacity/scale settle on the glyph — **no
     `useLiquidLens`, no sliding pill, no drum**. This is the one variant with no
     moving glass element.
 - **`wheel` pointer / keyboard:**
@@ -294,7 +296,7 @@ reference frame, so `radioGroup` stays non-sizable like the rest.)
 - **Color-only (ADR-0019):** selection is conveyed by indicator / band
   **position** (`segmented` / `wheel`) + the checkmark glyph in the `menu` popover
   (`Two ✓` — cite: `light/menu--open.png`), never colour alone. For `radioGroup`
-  the cue is the **filled radio dot / checkmark glyph** (a shape cue), never the
+  the cue is the **trailing checkmark glyph** (a shape cue), never the
   blue tint alone (cite the iOS single-select analog
   `light/navigationLink--destination.png`, which shows a checkmark, not merely a
   tint). The system-blue accent is supplementary. The `-ic` increased-contrast palette is automatic via
@@ -340,22 +342,18 @@ lens/glass custom-prop carve-out via `GlassPrimitive` is permitted inline).
   `--lq-picker-wheel-band-radius` (`--lq-radius-pill`); height
   `--lq-picker-wheel-band-h`.
 - **Selection indicator (`radioGroup`):** a **flat token-filled** shape — no
-  glass, no `color-mix`, no lens. Unselected = ring stroke at
-  `--lq-color-label-tertiary` (the radio ring) with transparent fill; selected =
-  ring/dot filled with `--lq-color-accent` (theme-stable system blue, unchanged
-  light↔dark) plus a contrasting centre dot at `--lq-color-bg-primary`. In the
-  checkmark idiom the selected row instead shows a trailing checkmark glyph at
-  `--lq-color-accent`, `--lq-icon-size-small`, `aria-hidden`. Indicator diameter
-  `--lq-icon-size-small`. (Checkmark-row vs radio-dot idiom is the open render↔HIG
-  question — both draw only from these tokens.)
+  glass, no `color-mix`, no lens. iOS checkmark-row idiom (resolved
+  ADR-0014/0027, iOS-faithful-first over the macOS radio-dot idiom): unselected
+  rows show no indicator glyph; the selected row shows a trailing checkmark
+  glyph at `--lq-color-accent`, `--lq-icon-size-small`, `aria-hidden`. Indicator
+  diameter `--lq-icon-size-small`.
 - **`radioGroup` row labels — selected & unselected:** both at
   `--lq-color-label-primary` (the iOS list analog renders every label at full
   primary contrast — selection is carried by the indicator glyph, not by dimming
   the other labels, unlike the `wheel`/`segmented` secondary-label rule).
   Item-disabled → `--lq-color-label-secondary`.
-- **`radioGroup` row separators (checkmark idiom only):** optional hairline
-  dividers between rows at `--lq-color-separator`; the macOS radio-dot idiom uses
-  plain row spacing with no dividers (rides the render↔HIG open question).
+- **`radioGroup` row separators:** hairline dividers between rows at
+  `--lq-color-separator` (iOS checkmark-row idiom).
 - **Option labels — selected:** `--lq-color-label-primary`. **Unselected:**
   `--lq-color-label-secondary`. All rows render at the same weight and size (no
   bold or larger step) — the non-colour distinguishing cue is the indicator / band
@@ -412,10 +410,13 @@ Platform-specific notes:
   idiom is a checkmark list. There is no first-party iOS render of a radio group
   in the demo-app capture (the sim runs iOS 26). The captured single-select analog
   is the `.navigationLink` destination checkmark list
-  (`light/navigationLink--destination.png`, light+dark). The render↔HIG idiom
-  choice — trailing **checkmark row** (iOS) vs leading **radio dot** (macOS), or
-  platform-conditional both — is an open question (below), not an auto-win for the
-  render (ADR-0005/0027). HIG source (macOS radio buttons):
+  (`light/navigationLink--destination.png`, light+dark). **Resolved** (autonomous
+  Phase-5 run, 2026-07-16, iOS-faithful-first per ADR-0014/ADR-0027 — the sim
+  render wins over the macOS HIG idiom): the web render uses the captured iOS
+  **trailing checkmark row** idiom with hairline row dividers, not the macOS
+  leading radio-dot idiom, across every platform/viewport cell (no
+  platform-conditional branching). HIG source (macOS radio buttons, superseded
+  by the resolution above):
   [macOS 26 Toggles](https://developer.apple.com/design/human-interface-guidelines/toggles).
 - **iPadOS:** same styles as iOS; popover positions relative to the trigger.
 
@@ -453,7 +454,8 @@ Slider / Segmented.
    or dismissal remains in Picker.
 8. **`radioGroup` variant.** `variant="radioGroup"` renders a `role="radiogroup"`
    root of native `<input type="radio">` rows laid out vertically, each with a
-   flat token-filled indicator (radio dot / checkmark) and a `Text` label; the
+   `Text` label followed by a trailing flat token-filled checkmark indicator
+   (iOS checkmark-row idiom) and a hairline row divider; the
    variant declares **no `GlassPrimitive` and no `useLiquidLens`** (grep-checkable
    absence in the `radioGroup` render path), and its indicator draws only
    `--lq-color-accent` / `--lq-color-label-*` / `--lq-color-separator` tokens.
