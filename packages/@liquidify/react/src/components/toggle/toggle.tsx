@@ -50,6 +50,7 @@ import {
   useRef,
 } from "react"
 import type { LiquidTintValue, SizedControlProps, TintableControlProps } from "../../liquid-component-props"
+import { CheckboxFace } from "../../shared/checkbox-face"
 import { PressableContent } from "../../shared/pressable-surface"
 import { type LabelProps, TextLabel } from "../../shared/text-label"
 import { Thumb } from "../../shared/thumb"
@@ -159,7 +160,12 @@ export interface ToggleProps
    * and the label colour in both checked and unchecked — following the palette
    * (default systemBlue). Disabled greys the text but keeps the checked tint fill.
    *
-   * @defaultValue `"green"`
+   * For `variant="checkbox"` the HIG default is the app **`"accent"`** (system
+   * blue) — the checked/mixed box fill — diverging from the switch's green (open
+   * question O1, resolved: `"checkbox"` auto-overrides the green default unless
+   * an explicit `tint` is supplied). An explicit `tint` always wins.
+   *
+   * @defaultValue `"green"` (`"accent"` under `variant="checkbox"`)
    */
   readonly tint?: LiquidTintValue
 
@@ -167,11 +173,30 @@ export interface ToggleProps
    * Visual style of the toggle. `"switch"` (default) renders the sliding-thumb
    * switch; `"button"` renders a pill capsule (the SwiftUI `.toggleStyle(.button)`
    * analogue) used for formatting toolbars and single-option on/off buttons — the
-   * whole capsule fills with the tint accent when on.
+   * whole capsule fills with the tint accent when on; `"checkbox"` renders a
+   * small rounded-square glass box (leading) with a trailing `children` label
+   * (the macOS-family `CheckboxToggleStyle` analogue) — no sliding thumb, no
+   * liquid-lens. The checkbox box carries `role="checkbox"`, a structural state
+   * glyph (checkmark / dash / empty — ADR-0019), and defaults its `tint` to the
+   * app `"accent"` (system blue) per Apple HIG, diverging from the switch green.
    *
    * @defaultValue `"switch"`
    */
-  readonly variant?: "switch" | "button"
+  readonly variant?: "switch" | "button" | "checkbox"
+
+  /**
+   * Tri-state DISPLAY overlay for `variant="checkbox"` (the AppKit
+   * `NSButton.allowsMixedState` / `NSControl.StateValue.mixed` lineage) — a
+   * **web-only extension** with no SwiftUI `Toggle` equivalent. When `true` the
+   * box announces `aria-checked="mixed"` (`data-state="mixed"`) and paints a dash
+   * glyph, while the underlying value contract stays boolean: `checked` /
+   * `onChange` never carry `"mixed"`. Activating a mixed box commits a concrete
+   * `onChange(true)` (the WAI-ARIA APG default). Ignored — documented, not
+   * silent — under `"switch"` / `"button"` (a switch has no tri-state).
+   *
+   * @defaultValue `false`
+   */
+  readonly indeterminate?: boolean
 
   /**
    * Size of the switch — the `small · regular` subset of the canonical
@@ -259,8 +284,9 @@ export const Toggle = ({
   defaultChecked = false,
   onChange,
   disabled = false,
-  tint = "green",
+  tint,
   variant = "switch",
+  indeterminate = false,
   size = "regular",
   className,
   ref: forwardedRef,
@@ -386,19 +412,44 @@ export const Toggle = ({
     return Math.max(0, Math.min(1, (clientX - rect.left) / rect.width))
   }
 
+  // Variant/state resolution — the checkbox tri-state overlay + tint auto-default.
+  const isCheckbox = variant === "checkbox"
+  // `indeterminate` is a checkbox-only DISPLAY overlay: it announces `mixed` and
+  // paints the dash glyph while the underlying boolean value is untouched
+  // (ignored — documented — under switch/button, which have no tri-state).
+  const mixed = isCheckbox && indeterminate
+  // Resting visual state — mixed wins over on/off for the checkbox.
+  const dataState = mixed ? "mixed" : on ? "on" : "off"
+  // HIG tint default is variant-dependent (open question O1, resolved): the
+  // switch on-track is green, the checkbox-on box is the app accent (system
+  // blue, `--lq-color-accent`). An explicit `tint` always wins.
+  const resolvedTint = tint ?? (isCheckbox ? "accent" : "green")
+  // A checkbox with no inferable accessible name (no aria-label/-labelledby and a
+  // non-text label — e.g. icon-only children) is NOT exposed as a checkbox: an
+  // unlabelled checkbox is a defect, so the role is withheld rather than shipped.
+  const checkboxNamed =
+    ariaLabel !== undefined ||
+    ariaLabelledby !== undefined ||
+    typeof children === "string" ||
+    typeof children === "number"
+  const role = isCheckbox ? (checkboxNamed ? "checkbox" : undefined) : "switch"
+  // Role + aria-checked travel together, so aria-checked never lands on an
+  // implicit `button` role (the nameless checkbox) that does not support it.
+  const roleProps: { role?: "checkbox" | "switch"; "aria-checked"?: boolean | "mixed" } =
+    role === undefined ? {} : { role, "aria-checked": mixed ? "mixed" : on }
+
   return (
     <button
       {...glassAttrs}
+      {...roleProps}
       ref={setRef}
       type="button"
-      role="switch"
-      aria-checked={on}
       aria-label={ariaLabel}
       aria-labelledby={ariaLabelledby}
       disabled={disabled}
-      data-state={on ? "on" : "off"}
+      data-state={dataState}
       data-disabled={disabled || undefined}
-      data-tint={tint}
+      data-tint={resolvedTint}
       data-variant={variant !== "switch" ? variant : undefined}
       data-size={size}
       className={["lq-toggle", glassClassName].filter(Boolean).join(" ")}
@@ -427,6 +478,14 @@ export const Toggle = ({
         // documented). A plain tap did NOT commit in onPointerUp, so its
         // trailing click reaches this point and performs the flip.
         if (pointerHandled.current) return
+        // Checkbox: fixed geometry, no thumb / no liquid-lens — commit the value
+        // directly (no grab/slide/contract). Activating a `mixed` box commits a
+        // concrete `onChange(true)` (WAI-ARIA APG default, O3); otherwise it
+        // flips the underlying boolean.
+        if (isCheckbox) {
+          setOn(mixed ? true : !on)
+          return
+        }
         flip(!on)
       }}
       onKeyDown={(e: KeyboardEvent<HTMLButtonElement>) => {
@@ -492,19 +551,29 @@ export const Toggle = ({
         settle(on)
       }}
     >
-      {/* button variant: render the visible label content (icon/text/icon+text)
-          inside the pill capsule. The thumb is still in the DOM for engine
-          binding but is hidden via CSS — the capsule fill IS the visual. */}
-      {variant === "button" && children !== undefined ? (
-        <PressableContent className="lq-toggle-btn-label">
-          <TextLabel variant="body" color="inherit" {...labelProps}>
-            {children}
-          </TextLabel>
-        </PressableContent>
-      ) : null}
-      <Track className="lq-toggle-indicator-track">
-        <Thumb ref={thumbRef} className="lq-toggle-thumb" coatClassName="lq-toggle-coat" />
-      </Track>
+      {isCheckbox ? (
+        // Checkbox anatomy (spec ## Anatomy): leading box + state glyph, then the
+        // trailing label. No thumb / no liquid-lens — the Track/Thumb are absent.
+        <CheckboxFace state={dataState} labelProps={labelProps}>
+          {children}
+        </CheckboxFace>
+      ) : (
+        <>
+          {/* button variant: render the visible label content (icon/text/icon+text)
+              inside the pill capsule. The thumb is still in the DOM for engine
+              binding but is hidden via CSS — the capsule fill IS the visual. */}
+          {variant === "button" && children !== undefined ? (
+            <PressableContent className="lq-toggle-btn-label">
+              <TextLabel variant="body" color="inherit" {...labelProps}>
+                {children}
+              </TextLabel>
+            </PressableContent>
+          ) : null}
+          <Track className="lq-toggle-indicator-track">
+            <Thumb ref={thumbRef} className="lq-toggle-thumb" coatClassName="lq-toggle-coat" />
+          </Track>
+        </>
+      )}
     </button>
   )
 }

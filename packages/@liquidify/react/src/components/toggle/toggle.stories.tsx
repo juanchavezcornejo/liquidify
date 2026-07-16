@@ -7,6 +7,10 @@ import { LIQUID_COLORS } from "../../liquid-component-props"
 import { Caption, Row, Stack, StoryBlock } from "../../story-kit"
 import { LabeledContent } from "../labeled-content/labeled-content"
 import { Toggle } from "./toggle"
+// TEMPORARY phase-5 staging import (LQ-752): the checkbox variant's CSS lives in
+// src/styles/phase5/toggle.css until the serial lander merges it into the
+// aggregate styles.css. Remove this import when the lander lands those rules.
+import "../../styles/phase5/toggle.css"
 
 const meta = {
   title: "Controls/Toggle",
@@ -174,6 +178,62 @@ export const Default: Story = {
             <Caption>tint: red</Caption>
           </Stack>
         </Stack>
+      </StoryBlock>
+    </Stack>
+  ),
+}
+
+// A controlled mixed (indeterminate) checkbox — starts tri-state and, on
+// activation, commits a concrete `true` and clears the overlay (the APG default,
+// O3): the consumer owns `indeterminate`, so the story wires it down alongside
+// `checked`. Deriving mixed from child selection is caller logic; here it is a
+// simple parent-of-group demo.
+const MixedCheckbox = () => {
+  const [checked, setChecked] = useState(false)
+  const [indeterminate, setIndeterminate] = useState(true)
+  return (
+    <Toggle
+      variant="checkbox"
+      checked={checked}
+      indeterminate={indeterminate}
+      onChange={(next) => {
+        setChecked(next)
+        setIndeterminate(false)
+      }}
+    >
+      Mixed
+    </Toggle>
+  )
+}
+
+// The `.toggleStyle(.checkbox)` analogue (macOS-family `CheckboxToggleStyle`) —
+// a leading rounded-square glass box with a trailing label, no thumb / no
+// liquid-lens. Drives the checkbox e2e + a11y + screenshot matrix
+// (toggle.checkbox.e2e.spec.ts). Each sample's accessible name comes from its
+// visible text label; the checked/mixed box tint auto-defaults to accent (O1).
+export const Checkbox: Story = {
+  render: () => (
+    <Stack>
+      <StoryBlock
+        title="States & Content"
+        details="Checkbox toggleStyle — off (empty bordered box), on (accent fill + checkmark), mixed (accent fill + dash, from the tri-state allowsMixedState lineage), disabled, and the small·regular size axis. On/off is the glyph, not colour alone (ADR-0019)."
+      >
+        <Row gap="var(--lq-space-16)" align="center">
+          <Toggle variant="checkbox">Off</Toggle>
+          <Toggle variant="checkbox" defaultChecked>
+            On
+          </Toggle>
+          <MixedCheckbox />
+          <Toggle variant="checkbox" disabled>
+            Disabled off
+          </Toggle>
+          <Toggle variant="checkbox" size="small" defaultChecked>
+            Small on
+          </Toggle>
+          <Toggle variant="checkbox" size="small">
+            Small off
+          </Toggle>
+        </Row>
       </StoryBlock>
     </Stack>
   ),
