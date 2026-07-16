@@ -3813,13 +3813,24 @@
    display:none) so roving tabindex and :focus-visible work. */
 .lq-picker-radio-input {
   position: absolute;
-  width: var(--lq-space-1);
-  height: var(--lq-space-1);
+  width: var(--lq-space-2);
+  height: var(--lq-space-2);
   margin: 0;
   padding: 0;
   opacity: 0;
-  pointer-events: none;
-  clip-path: inset(50%);
+  /* pointer-events stays auto (unlike a purely decorative visually-hidden
+     node): position:absolute already stacks this above the in-flow label
+     text/icon at its own coordinates, so it — not the overlapping text — is
+     the hit-test target there. `pointer-events: none` would make it
+     transparent to hit-testing entirely, which is what previously made a
+     direct click on the input (as opposed to anywhere else in the enclosing
+     <label>) resolve to the covering text and never reach the input.
+     No `clip-path`, unlike a decorative sr-only span: opacity:0 at this tiny
+     footprint is already visually invisible, and (verified empirically)
+     Chromium excludes a `clip-path`-clipped element from hit-testing at its
+     own clipped-in point even when that point is nominally inside the clip
+     region — clip-path would silently reintroduce the same "text intercepts
+     pointer events" failure this rule exists to fix. */
 }
 
 /* WCAG 2.2 SC 2.4.13 keyboard focus ring — a two-stop ring on the row when its
