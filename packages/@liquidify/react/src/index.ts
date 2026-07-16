@@ -114,6 +114,12 @@ export { Picker } from "./components/picker/picker"
 export type { ProgressIndicatorProps, ProgressIndicatorSize } from "./components/progress-indicator/progress-indicator"
 export { ProgressIndicator } from "./components/progress-indicator/progress-indicator"
 export type {
+  SearchFieldProps,
+  SearchFieldScopeActivation,
+  SearchFieldScopeProps,
+} from "./components/search-field/search-field"
+export { SearchField } from "./components/search-field/search-field"
+export type {
   SegmentedControlItemProps,
   SegmentedControlProps,
   SegmentedControlSize,

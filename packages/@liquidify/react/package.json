@@ -40,6 +40,7 @@
     "./divider": { "types": "./dist/entries/divider.d.ts", "import": "./dist/entries/divider.js" },
     "./date-picker": { "types": "./dist/entries/date-picker.d.ts", "import": "./dist/entries/date-picker.js" },
     "./share-link": { "types": "./dist/entries/share-link.d.ts", "import": "./dist/entries/share-link.js" },
+    "./search-field": { "types": "./dist/entries/search-field.d.ts", "import": "./dist/entries/search-field.js" },
     "./page-control": { "types": "./dist/entries/page-control.d.ts", "import": "./dist/entries/page-control.js" },
     "./banner": { "types": "./dist/entries/banner.d.ts", "import": "./dist/entries/banner.js" }
   },
