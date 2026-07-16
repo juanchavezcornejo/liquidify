@@ -3,11 +3,6 @@
 import type { Meta, StoryObj } from "@storybook/react"
 import { Row, Stack, StoryBlock } from "../../story-kit"
 import { Banner } from "./banner"
-// TEMPORARY (LQ-751 phase-5 staging): side-effect import of Banner's staged CSS
-// so local Storybook / e2e renders carry its rules. The serial lander merges
-// styles/phase5/banner.css into styles.css and removes THIS import — see the
-// header of that file.
-import "../../styles/phase5/banner.css"
 
 /**
  * Banner stories — LQ-751 (Phase 5).
