@@ -1,6 +1,13 @@
 import type { Meta, StoryObj } from "@storybook/react"
 import { LIQUID_COLORS } from "../../liquid-component-props"
 import { Block, Caption, Grid, Stack, StoryBlock } from "../../story-kit"
+// TEMPORARY (Phase-5 staging): the TextEditor CSS lives in the staging file
+// `src/styles/phase5/text-editor.css` (outside the forbidden shared
+// `styles.css` aggregate and the GENERATED `styles/components/` dir). Importing
+// it here lets Storybook + the e2e harness render the real surface without
+// touching a shared file. The serial lander merges the staging rules into
+// `styles.css` and removes both the file AND this import.
+import "../../styles/phase5/text-editor.css"
 import { TextEditor } from "./text-editor"
 
 const meta = {

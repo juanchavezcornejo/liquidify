@@ -10,12 +10,15 @@
  * has no `secure` / `pattern` masking — see spec.md for the full anatomy.
  *
  * @remarks
- * Spec: LQ-736. **Scaffold stub (phase-5 test commit):** this file wires only
- * the obligatory glass engine seam (ADR-0012 D3) — no wrapper, no shell, no
- * native `<textarea>`, no controlled-state wiring, no ARIA. It exists so
- * `text-editor.test.tsx` / `text-editor.e2e.spec.ts` typecheck against the
- * real `TextEditorProps` surface while failing red; the `/implement` phase
- * builds the described behaviour to green.
+ * Spec: LQ-736. The DOM root is a wrapper `<div data-component="text-editor">`
+ * that is not interactive itself; inside it a `GlassPrimitive material="regular"`
+ * shell wraps the native `<textarea>` — always a `<textarea>`, there is no
+ * `<input>` path and no `multiline` discriminant. Geometry, colour, and state
+ * resolve entirely through `var(--lq-*)` tokens via `data-*` attribute selectors
+ * in `styles.css` (ADR-0003); the panel corner radius is the new `--lq-radius-18`
+ * token. Controlled/uncontrolled per ADR-0015 via the shared
+ * `useControllableState` machine; `:focus-visible` ring on the inner element;
+ * disabled via the native `disabled` attribute.
  *
  * Six open spec design questions were resolved by orchestrator autonomous
  * sign-off (2026-07-16, iOS-faithful-first / library-consistency-second —
@@ -31,9 +34,10 @@
  * <TextEditor aria-label="Notes" defaultValue="Draft…" onChange={setNotes} />
  * ```
  */
-import { useGlass } from "@liquidify/glass"
-import type { AriaAttributes, FocusEvent, ReactElement, Ref } from "react"
+import { GlassPrimitive } from "@liquidify/glass"
+import { type AriaAttributes, type ChangeEvent, type FocusEvent, type ReactElement, type Ref, useId } from "react"
 import type { LiquidTintValue, TintableControlProps } from "../../liquid-component-props"
+import { useControllableState } from "../../shared/use-controllable-state"
 
 export type { LiquidColor, LiquidTintValue, TintableControlProps } from "../../liquid-component-props"
 
@@ -147,21 +151,126 @@ export interface TextEditorProps
 /**
  * TextEditor — the glass long-form text-editing region of `@liquidify/react`.
  *
- * **Scaffold stub (LQ-736):** renders nothing yet — no wrapper
- * `data-component="text-editor"`, no glass shell, no native `<textarea>`. See
- * the module remarks above.
+ * Renders a `<div data-component="text-editor">` wrapper (not interactive)
+ * around a `GlassPrimitive material="regular"` shell holding the native
+ * `<textarea>` — always a `<textarea>`, no `<input>` path. `ref` forwards to
+ * that native element directly (charter §4). Controlled or uncontrolled per
+ * ADR-0015 (via the shared `useControllableState` machine); `:focus-visible`
+ * ring on the inner element; disabled via the native `disabled` attribute.
  *
  * @param props - See {@link TextEditorProps}.
+ *
+ * @remarks
+ * - Named export only. No default export (ADR, biome).
+ * - Styling tokens-only (ADR-0003). No inline `style` — the glass surface is
+ *   owned by `GlassPrimitive`; the wrapper is plain.
+ * - No `useLiquidLens` — TextEditor has no draggable thumb (out of scope).
+ * - `asChild` is not on the public surface (P0.B6 truthful-base rule).
+ *
+ * @example
+ * ```tsx
+ * <TextEditor
+ *   aria-label="Notes"
+ *   placeholder="Start writing…"
+ *   value={notes}
+ *   onChange={setNotes}
+ *   tint="blue"
+ * />
+ * ```
  */
-export const TextEditor = ({ className, tint, ref }: TextEditorProps): ReactElement | null => {
-  // Obligatory glass engine seam (ADR-0012 D3) — wired to the inherited axes
-  // from the first commit, discarded until `/implement` builds the real
-  // GlassPrimitive shell these feed.
-  useGlass({ className })
-  // The public ref targets the not-yet-rendered native `<textarea>`; nothing
-  // to attach it to in the scaffold. `tint` likewise has no `data-tint`
-  // surface to drive yet.
-  void ref
-  void tint
-  return null
+export const TextEditor = ({
+  value,
+  defaultValue = "",
+  onChange,
+  placeholder,
+  rows = 6,
+  disabled = false,
+  tint = "blue",
+  className,
+  id,
+  name,
+  required,
+  invalid,
+  "aria-label": ariaLabel,
+  "aria-labelledby": ariaLabelledby,
+  "aria-describedby": ariaDescribedby,
+  "aria-invalid": ariaInvalidProp,
+  "aria-errormessage": ariaErrorMessage,
+  autoComplete,
+  inputMode,
+  readOnly,
+  maxLength,
+  minLength,
+  onFocus,
+  onBlur,
+  ref,
+}: TextEditorProps): ReactElement => {
+  const reactId = useId()
+  const editorId = id ?? reactId
+
+  // The shared controlled/uncontrolled state machine (audit §6.1): mode is
+  // resolved per render from `value !== undefined`, `defaultValue` seeds once,
+  // and the default no-op policy suppresses same-value requests.
+  const [resolvedValue, setValue] = useControllableState<string>({
+    value,
+    defaultValue,
+    onChange,
+    componentName: "TextEditor",
+    propName: "value",
+  })
+
+  const handleChange = (e: ChangeEvent<HTMLTextAreaElement>): void => {
+    // Hard suppression, not a native-only guarantee (charter §3): disabled and
+    // read-only both emit nothing, even if a synthetic event reaches here.
+    if (disabled || readOnly) return
+    setValue(e.target.value)
+  }
+
+  // Explicit aria-invalid always wins over the `invalid` shorthand — audit
+  // §6.6 P2: `invalid=true` must not clobber a caller-supplied richer value
+  // ("grammar" / "spelling" / explicit `false`).
+  const ariaInvalid = ariaInvalidProp ?? (invalid || undefined)
+
+  const setTextareaRef = (node: HTMLTextAreaElement | null): void => {
+    if (typeof ref === "function") ref(node)
+    else if (ref != null) (ref as { current: HTMLTextAreaElement | null }).current = node
+  }
+
+  return (
+    <div
+      data-component="text-editor"
+      data-state="idle"
+      data-disabled={disabled || undefined}
+      data-tint={tint}
+      className={["lq-text-editor", className].filter(Boolean).join(" ")}
+    >
+      <GlassPrimitive as="div" material="regular" className="lq-text-editor-shell">
+        <textarea
+          ref={setTextareaRef}
+          id={editorId}
+          name={name}
+          rows={rows}
+          required={required || undefined}
+          aria-label={ariaLabel}
+          aria-labelledby={ariaLabelledby}
+          aria-describedby={ariaDescribedby}
+          aria-invalid={ariaInvalid}
+          aria-required={required || undefined}
+          aria-errormessage={ariaErrorMessage}
+          disabled={disabled}
+          placeholder={placeholder}
+          autoComplete={autoComplete}
+          inputMode={inputMode}
+          readOnly={readOnly}
+          maxLength={maxLength}
+          minLength={minLength}
+          value={resolvedValue}
+          onChange={handleChange}
+          onFocus={disabled ? undefined : onFocus}
+          onBlur={disabled ? undefined : onBlur}
+          className="lq-text-editor-input"
+        />
+      </GlassPrimitive>
+    </div>
+  )
 }
