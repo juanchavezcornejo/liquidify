@@ -2,6 +2,12 @@
 
 import type { Meta, StoryObj } from "@storybook/react"
 import { Icon } from "../../icon"
+// PHASE-5 STAGING IMPORT (LQ-753): the radioGroup variant's CSS lives in the
+// staging file src/styles/phase5/picker.css because the aggregate src/styles.css
+// is a forbidden shared edit during this build wave. Imported here so Storybook
+// and the Playwright e2e render the variant styled. The serial lander merges the
+// staging file into styles.css and REMOVES this import.
+import "../../styles/phase5/picker.css"
 import { Block, Caption, Grid, Row, Stack, StoryBlock } from "../../story-kit"
 import { Picker, type PickerItem } from "./picker"
 
@@ -52,6 +58,19 @@ const SEGMENTED_5: PickerItem[] = [
   { value: "4", label: "4" },
   { value: "5", label: "5" },
 ]
+/** radioGroup fixtures — a short vertical single-select list (the iOS
+ *  checkmark-row idiom); the three-item shape the e2e matrix asserts. */
+const RADIO_ITEMS: PickerItem[] = [
+  { value: "low", label: "Low" },
+  { value: "medium", label: "Medium" },
+  { value: "high", label: "High" },
+]
+const RADIO_WITH_DISABLED: PickerItem[] = [
+  { value: "low", label: "Low" },
+  { value: "medium", label: "Medium", disabled: true },
+  { value: "high", label: "High" },
+]
+
 // Icon-only segments — accessible name via aria-label on the Icon (mirrors the
 // SegmentedControl ICONS fixture).
 const SEGMENTED_ICONS: PickerItem[] = [
@@ -163,6 +182,39 @@ export const Default: Story = {
       </StoryBlock>
 
       <StoryBlock
+        title="Roles"
+        details="radioGroup style — a flat vertical stack of native-radio rows with a trailing checkmark on the selected row and hairline dividers (the iOS checkmark-row idiom). No glass, no moving element; disabled dims a row or the whole group."
+      >
+        <Block>
+          <Stack gap="var(--lq-space-24)">
+            <Stack gap="var(--lq-space-8)">
+              <Picker aria-label="Priority" items={RADIO_ITEMS} variant="radioGroup" defaultValue="low" />
+              <Caption>radio group</Caption>
+            </Stack>
+            <Stack gap="var(--lq-space-8)">
+              <Picker
+                aria-label="Priority with disabled row"
+                items={RADIO_WITH_DISABLED}
+                variant="radioGroup"
+                defaultValue="low"
+              />
+              <Caption>item disabled</Caption>
+            </Stack>
+            <Stack gap="var(--lq-space-8)">
+              <Picker
+                aria-label="Disabled priority"
+                items={RADIO_ITEMS}
+                variant="radioGroup"
+                defaultValue="low"
+                disabled
+              />
+              <Caption>disabled</Caption>
+            </Stack>
+          </Stack>
+        </Block>
+      </StoryBlock>
+
+      <StoryBlock
         title="Layout"
         details="Four placement corners — the menu anchors to its matching trigger corner (top-* opens below, bottom-* above, aligned to the left/right trigger edge) and blooms away from it."
       >
@@ -186,6 +238,25 @@ export const Default: Story = {
             </Stack>
           </Grid>
         </Block>
+      </StoryBlock>
+    </Stack>
+  ),
+}
+
+/**
+ * radioGroup — the isolated variant page the Playwright e2e matrix targets
+ * (`controls-picker--radio-group`): a single vertical native-radio group with a
+ * trailing checkmark on the selected row and hairline dividers (the iOS
+ * checkmark-row idiom). No glass, no moving element (spec acceptance #8).
+ */
+export const RadioGroup: Story = {
+  render: () => (
+    <Stack>
+      <StoryBlock
+        title="Roles"
+        details="A flat vertical stack of native-radio rows — arrows move focus AND selection, the trailing checkmark marks the checked row, hairline dividers separate rows. No glass, no sliding indicator."
+      >
+        <Picker aria-label="Priority" items={RADIO_ITEMS} variant="radioGroup" defaultValue="low" />
       </StoryBlock>
     </Stack>
   ),

@@ -4,13 +4,16 @@
  * Picker — the multi-style value-selection control of the `\@liquidify/react`
  * package.
  *
- * The web analogue of SwiftUI `Picker(…)` with its three `pickerStyle`
- * variants: `menu`, `wheel`, and `segmented`.
+ * The web analogue of SwiftUI `Picker(…)` with its four `pickerStyle`
+ * variants: `menu`, `wheel`, `segmented`, and `radioGroup`.
  * Renders Apple's Liquid Glass material via the CSS/SVG glass engine
  * (ADR-0009). The glass material appears on the floating popover panel
  * (`menu` style) and on the sliding selection pill
  * (`segmented` style) and the center selection band (`wheel` style).
- * Container bodies and rows are not glass.
+ * Container bodies and rows are not glass. The `radioGroup` style is the one
+ * variant with **no glass surface and no moving element** — a flat vertical
+ * stack of native-radio rows with a trailing token-filled checkmark indicator
+ * (the iOS checkmark-row idiom; resolved iOS-faithful-first per ADR-0014/0027).
  *
  * @remarks
  * Spec: LQ-716. Geometry, colour, and motion are resolved entirely through
@@ -68,7 +71,7 @@ import { Wheel } from "../../shared/wheel"
 export type { ControlProps } from "../../liquid-component-props"
 
 /** The visual variants of the Picker — maps to SwiftUI `pickerStyle`. */
-export type PickerVariant = "menu" | "wheel" | "segmented"
+export type PickerVariant = "menu" | "wheel" | "segmented" | "radioGroup"
 
 /**
  * The trigger corner the `menu` panel anchors to.
@@ -348,6 +351,22 @@ export const Picker = ({
         columns={[{ items, selectedValue: resolved, onSelect: handleSelect, ariaLabel, ariaLabelledby }]}
         labelProps={labelProps}
         disabled={disabled}
+        setRef={setRef}
+        className={className}
+      />
+    )
+  }
+
+  if (variant === "radioGroup") {
+    return (
+      <PickerRadioGroupImpl
+        items={items}
+        labelProps={labelProps}
+        selectedValue={resolved}
+        disabled={disabled}
+        ariaLabel={ariaLabel}
+        ariaLabelledby={ariaLabelledby}
+        onSelect={handleSelect}
         setRef={setRef}
         className={className}
       />
@@ -867,6 +886,157 @@ function PickerSegmentedImpl({
           <TextLabel variant="body" color="inherit" {...labelProps}>
             {item.label}
           </TextLabel>
+        </label>
+      ))}
+    </div>
+  )
+}
+
+// ---------------------------------------------------------------------------
+// PickerRadioGroupImpl — radioGroup style
+// ---------------------------------------------------------------------------
+
+interface RadioGroupImplProps {
+  readonly items: readonly PickerItem[]
+  readonly labelProps?: LabelProps
+  readonly selectedValue: string
+  readonly disabled: boolean
+  readonly ariaLabel?: string
+  readonly ariaLabelledby?: string
+  readonly onSelect: (value: string) => void
+  readonly setRef: (node: HTMLDivElement | null) => void
+  readonly className?: string
+}
+
+/**
+ * The `radioGroup` style — the SwiftUI `.pickerStyle(.radioGroup)` analogue,
+ * rendered web-side with the **iOS checkmark-row idiom** (resolved
+ * iOS-faithful-first per ADR-0014/0027: the sim's trailing-checkmark list wins
+ * over the macOS leading radio-dot). A `role="radiogroup"` root of native
+ * `<input type="radio">` rows laid out **vertically**, each with a `Text` label
+ * followed by a trailing flat token-filled checkmark (only on the selected row)
+ * and a hairline divider.
+ *
+ * This is the **one Picker variant with no glass surface and no moving
+ * element** (spec acceptance criterion 8): no `GlassPrimitive`, no
+ * `useLiquidLens`, no popover, no drum — `data-state` is always `"idle"`.
+ * Selection is an instant per-row indicator toggle. Keyboard follows the APG
+ * *Radio Group* pattern: arrows move focus AND selection, `Space` selects the
+ * focused row, `Home`/`End` jump to the first/last enabled row, disabled rows
+ * are skipped, and there is no wrap (clamp at the ends). Roving tabindex places
+ * the single tab stop on the checked row (or the first enabled row when none is
+ * checked).
+ */
+function PickerRadioGroupImpl({
+  items,
+  labelProps,
+  selectedValue,
+  disabled,
+  ariaLabel,
+  ariaLabelledby,
+  onSelect,
+  setRef,
+  className,
+}: RadioGroupImplProps): ReactElement {
+  const selectedIndex = indexOf(items, selectedValue)
+  // A per-instance name scopes the native radio group so two radioGroup pickers
+  // never share a selection.
+  const groupName = useId()
+  // Roving-tabindex target: the checked row, else the first enabled row (so a
+  // missing / absent selection still keeps exactly one tab stop into the group).
+  const tabTarget = selectedIndex < 0 ? edgeIndex(items, 1) : selectedIndex
+
+  // Commit a selection by index — fire onSelect ONLY when the value actually
+  // changes (a re-select of the checked row emits nothing) and never for a
+  // disabled / out-of-range row.
+  const select = (index: number): void => {
+    const next = items[index]
+    if (next === undefined || next.disabled) return
+    if (next.value !== selectedValue) onSelect(next.value)
+  }
+
+  return (
+    <div
+      ref={setRef}
+      role="radiogroup"
+      data-variant="radioGroup"
+      aria-label={ariaLabel}
+      aria-labelledby={ariaLabelledby}
+      aria-disabled={disabled || undefined}
+      // No moving element: the radioGroup never leaves the idle state (spec
+      // §States / acceptance #8) — selection is an instant indicator toggle.
+      data-state="idle"
+      data-disabled={disabled || undefined}
+      className={["lq-picker", "lq-picker-radio-group", className].filter(Boolean).join(" ")}
+      onKeyDown={(e: KeyboardEvent<HTMLDivElement>) => {
+        if (disabled) return
+        let next: number | null = null
+        switch (e.key) {
+          case "ArrowDown":
+          case "ArrowRight":
+            next = stepIndex(items, selectedIndex, 1)
+            break
+          case "ArrowUp":
+          case "ArrowLeft":
+            next = stepIndex(items, selectedIndex, -1)
+            break
+          case "Home":
+            next = edgeIndex(items, 1)
+            break
+          case "End":
+            next = edgeIndex(items, -1)
+            break
+          default:
+            // Space selection is owned by the native radio `change` (below); any
+            // other key is not ours — let it pass without preventing default.
+            return
+        }
+        e.preventDefault()
+        if (next < 0 || next === selectedIndex) return // clamp: no move / no change at the ends
+        select(next)
+        // Roving focus follows the selection (APG radiogroup): focus the newly
+        // selected row's input so the next arrow continues from it.
+        const inputs = e.currentTarget.querySelectorAll<HTMLInputElement>(".lq-picker-radio-input")
+        inputs[next]?.focus()
+      }}
+    >
+      {items.map((item, i) => (
+        // Each row is a native <input type="radio"> (native semantics + keyboard)
+        // visually hidden behind its <label>; the label carries the row styling,
+        // the hairline divider, and the focus ring. Roving tabindex: only the
+        // checked (or first-enabled) input is tab-stoppable.
+        <label
+          key={item.value}
+          className="lq-picker-radio-row"
+          data-selected={i === selectedIndex || undefined}
+          data-disabled={item.disabled || undefined}
+        >
+          <input
+            type="radio"
+            name={groupName}
+            value={item.value}
+            checked={i === selectedIndex}
+            disabled={disabled || item.disabled}
+            aria-checked={i === selectedIndex}
+            aria-disabled={item.disabled || undefined}
+            tabIndex={disabled || item.disabled || i !== tabTarget ? -1 : 0}
+            className="lq-picker-radio-input"
+            // Fires for click / Space / assistive-tech selection (a native radio
+            // `change` is never emitted for an already-checked row, so a re-select
+            // is a no-op automatically). Guard whole-control `disabled`: a
+            // synthetic click can still reach a disabled input, so drop it here.
+            onChange={() => {
+              if (disabled) return
+              select(i)
+            }}
+          />
+          <TextLabel variant="body" color="inherit" {...labelProps}>
+            {item.label}
+          </TextLabel>
+          {/* Trailing selection indicator — the iOS checkmark-row cue, a flat
+              token-filled glyph shown ONLY on the checked row (a shape cue, not
+              colour alone; ADR-0019). Decorative: Icon's default aria-hidden. */}
+          {i === selectedIndex ? <Icon name="checkmark" className="lq-picker-radio-check" /> : null}
         </label>
       ))}
     </div>
