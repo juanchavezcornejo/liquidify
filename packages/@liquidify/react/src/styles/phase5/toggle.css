@@ -22,7 +22,6 @@
 .lq-toggle[data-variant="checkbox"] {
   width: auto;
   height: auto;
-  min-height: var(--lq-hit-target-touch);
   padding: 0;
   border-radius: var(--lq-radius-6);
   background-color: transparent;
@@ -105,10 +104,16 @@
   color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
 }
 
-/* Small size: a compact box + glyph, sharing the two-value data-size axis. */
+/*
+ * Small size: a compact box + glyph, sharing the two-value data-size axis. Step
+ * the box radius DOWN with the box: at 16px the fixed --lq-radius-6 reads ~38%
+ * rounded (vs ~30% on the 20px regular box), drifting toward a button-pill read.
+ * --lq-radius-4 keeps a consistent square across the size axis (spec ## Sizes).
+ */
 .lq-toggle[data-variant="checkbox"][data-size="small"] .lq-toggle-checkbox-box {
   width: var(--lq-space-16);
   height: var(--lq-space-16);
+  border-radius: var(--lq-radius-4);
 }
 
 .lq-toggle[data-variant="checkbox"][data-size="small"] .lq-toggle-checkbox-glyph {
@@ -119,4 +124,16 @@
 /* Disabled: dim the whole control, matching the switch/button disabled dim. */
 .lq-toggle[data-variant="checkbox"]:disabled {
   opacity: var(--lq-opacity-disabled);
+}
+
+/*
+ * Touch platforms clamp the row to the 44pt hit-target floor (spec §5 scopes the
+ * touch floor to coarse pointer AND no hover, mirroring the switch); on desktop
+ * the checkbox row stays compact at its natural box + label height so it doesn't
+ * inflate vertical rhythm in its primary form/list context.
+ */
+@media (pointer: coarse) and (hover: none) {
+  .lq-toggle[data-variant="checkbox"] {
+    min-height: var(--lq-hit-target-touch);
+  }
 }
