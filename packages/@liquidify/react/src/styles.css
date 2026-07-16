@@ -3730,6 +3730,134 @@
   }
 }
 
+/* ---- radioGroup variant (LQ-753) ----
+   iOS checkmark-row idiom (ADR-0014/0027, iOS-faithful-first): a flat
+   vertical stack of native-radio rows, each a text label followed by a
+   trailing token-filled checkmark on the selected row, separated by hairline
+   dividers. NO glass, NO moving element, NO lens — the one Picker variant
+   with a flat token-filled indicator (spec acceptance #8). */
+
+.lq-picker[data-variant="radioGroup"] {
+  /* One inset token feeding BOTH axes of every row (ADR-0026 padding_symmetry
+     spirit): the gap between the row edge, the label, and the indicator. */
+  --lq-picker-pad: var(--lq-space-12);
+  /* Trailing checkmark diameter — the small-icon step (no shared icon-size
+     token exists; mirrors the local --lq-picker-icon-size convention). */
+  --lq-picker-radio-check-size: var(--lq-space-20);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  /* Fill the container instead of shrink-wrapping to the widest label: the
+     list occupies the full available width so each row stretches and its
+     trailing checkmark seats at the true trailing edge (iOS list idiom), not
+     hugging the label. */
+  width: 100%;
+  align-self: stretch;
+}
+
+/* radioGroup row (the native-radio <label>) */
+
+.lq-picker-radio-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--lq-space-8);
+  padding-block: var(--lq-picker-pad, var(--lq-space-12));
+  padding-inline: var(--lq-picker-pad, var(--lq-space-12));
+  cursor: pointer;
+  user-select: none;
+  position: relative;
+  /* iOS list analog: every label renders at full primary contrast — selection
+     is carried by the trailing checkmark glyph, not by dimming other labels
+     (unlike the wheel/segmented secondary-label rule). TextLabel inherits this
+     via color="inherit" (ADR-0028). */
+  color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
+  /* 44pt minimum hit target on coarse pointers (spec §Sizes / §Interaction). */
+  min-height: var(--lq-hit-target-touch);
+}
+
+/* Hairline row divider — a per-scheme separator token between rows (iOS
+   checkmark-row idiom). Drawn on every row after the first via a top border,
+   inset on the leading edge to --lq-picker-pad so the hairline begins at the
+   label (iOS inset separators), not full-bleed to the row edge. The row is
+   position:relative, so an absolutely-positioned top border layers cleanly. */
+.lq-picker-radio-row + .lq-picker-radio-row::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  inset-inline-start: var(--lq-picker-pad, var(--lq-space-12));
+  inset-inline-end: 0;
+  border-top: var(--lq-space-1) solid var(--lq-color-separator);
+  pointer-events: none;
+}
+
+/* Per-item disabled: grey the label (secondaryLabel) and block interaction. */
+.lq-picker-radio-row[data-disabled] {
+  color: light-dark(var(--lq-color-label-secondary-light), var(--lq-color-label-secondary-dark));
+  cursor: default;
+}
+
+/* Whole-control disabled: the root drops pointer events and dims (matching the
+   other Picker variants' disabled treatment). */
+.lq-picker[data-variant="radioGroup"][data-disabled] {
+  pointer-events: none;
+}
+
+.lq-picker[data-variant="radioGroup"][data-disabled] .lq-picker-radio-row {
+  color: light-dark(var(--lq-color-label-secondary-light), var(--lq-color-label-secondary-dark));
+}
+
+/* the visually-hidden native radio input: the <input type="radio"> carries
+   the semantics + keyboard + focus, but is visually hidden behind its
+   <label>; the label is the painted surface. Kept focusable (not
+   display:none) so roving tabindex and :focus-visible work. */
+.lq-picker-radio-input {
+  position: absolute;
+  width: var(--lq-space-1);
+  height: var(--lq-space-1);
+  margin: 0;
+  padding: 0;
+  opacity: 0;
+  pointer-events: none;
+  clip-path: inset(50%);
+}
+
+/* WCAG 2.2 SC 2.4.13 keyboard focus ring — a two-stop ring on the row when its
+   input is focus-visible (the input itself is visually hidden). */
+.lq-picker-radio-row:has(.lq-picker-radio-input:focus-visible) {
+  outline: var(--lq-space-2) solid var(--lq-color-accent);
+  outline-offset: calc(-1 * var(--lq-space-2));
+  border-radius: var(--lq-radius-8);
+}
+
+/* the trailing checkmark indicator (selected row only): a flat token-filled
+   glyph — NO glass, NO color-mix, NO lens. The accent colour is
+   supplementary; the shape (checkmark presence) is the real cue (ADR-0019
+   colour-only). */
+.lq-picker-radio-check {
+  flex-shrink: 0;
+  width: var(--lq-picker-radio-check-size, var(--lq-space-20));
+  height: var(--lq-picker-radio-check-size, var(--lq-space-20));
+  color: var(--lq-color-accent);
+}
+
+/* Disabled (whole-group or per-row): the selected checkmark drops from full
+   accent to the secondary label token, so the indicator dims in step with the
+   greyed labels instead of staying vivid over a disabled list. */
+.lq-picker[data-variant="radioGroup"][data-disabled] .lq-picker-radio-check,
+.lq-picker-radio-row[data-disabled] .lq-picker-radio-check {
+  color: light-dark(var(--lq-color-label-secondary-light), var(--lq-color-label-secondary-dark));
+}
+
+/* Reduced motion: the indicator settle snaps (no opacity/scale beat). The
+   variant has no lens, so only the glyph's own transition is suppressed. */
+@media (prefers-reduced-motion: reduce) {
+  .lq-picker-radio-check {
+    transition: none;
+    animation: none;
+  }
+}
+
 /* ==========================================================================
    Pop-up Button (LQ-720)
    ========================================================================== */

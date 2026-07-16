@@ -2,12 +2,6 @@
 
 import type { Meta, StoryObj } from "@storybook/react"
 import { Icon } from "../../icon"
-// PHASE-5 STAGING IMPORT (LQ-753): the radioGroup variant's CSS lives in the
-// staging file src/styles/phase5/picker.css because the aggregate src/styles.css
-// is a forbidden shared edit during this build wave. Imported here so Storybook
-// and the Playwright e2e render the variant styled. The serial lander merges the
-// staging file into styles.css and REMOVES this import.
-import "../../styles/phase5/picker.css"
 import { Block, Caption, Grid, Row, Stack, StoryBlock } from "../../story-kit"
 import { Picker, type PickerItem } from "./picker"
 
