@@ -58,6 +58,12 @@
  * The box: a small rounded-SQUARE glass surface (leading) holding the state
  * glyph. Off = hairline-bordered neutral fill; on/mixed = accent fill (the tint
  * axis) with a white glyph. Radius is a small-square step (NOT --lq-radius-pill).
+ *
+ * The off-state border is theme-split via light-dark(): --lq-color-separator is
+ * a black-alpha hairline that reads fine on light surfaces but collapses to
+ * near-invisible on a solid dark surface, so dark swaps to the stronger neutral
+ * --lq-color-label-tertiary-dark to keep an interactive unchecked box (and its
+ * dimmed disabled-off variant) perceptible (LQ-752 visual-parity pass 2).
  */
 .lq-toggle[data-variant="checkbox"] .lq-toggle-checkbox-box {
   box-sizing: border-box;
@@ -68,7 +74,7 @@
   width: var(--lq-space-20);
   height: var(--lq-space-20);
   border-radius: var(--lq-radius-6);
-  border: var(--lq-space-1) solid var(--lq-color-separator);
+  border: var(--lq-space-1) solid light-dark(var(--lq-color-separator), var(--lq-color-label-tertiary-dark));
   background-color: var(--lq-color-action-secondary);
   color: var(--lq-color-bg-primary);
   transition:
