@@ -45,7 +45,7 @@ afterEach(() => {
   cleanup()
 })
 
-const tabs = (container: HTMLElement) => within(container).getAllByRole("tab")
+const tabs = (container: HTMLElement) => within(container).queryAllByRole("tab")
 
 // ---------------------------------------------------------------------------
 // Anatomy
