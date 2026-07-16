@@ -42,6 +42,19 @@
 }
 
 /*
+ * Keep the checked/mixed ROW transparent. The shared switch on-track rule
+ * `.lq-toggle[data-tint][data-state="on"]` (0,3,0) out-specifies the checkbox
+ * root reset (0,2,0), so without this the whole row floods accent and reads as
+ * a switch/button pill (and the neutral label renders white-on-accent). This
+ * state-scoped override (0,3,0) wins on later source order and confines the
+ * accent to the BOX surface across both sizes; the label reverts to primary.
+ */
+.lq-toggle[data-variant="checkbox"][data-state="on"],
+.lq-toggle[data-variant="checkbox"][data-state="mixed"] {
+  background-color: transparent;
+}
+
+/*
  * The box: a small rounded-SQUARE glass surface (leading) holding the state
  * glyph. Off = hairline-bordered neutral fill; on/mixed = accent fill (the tint
  * axis) with a white glyph. Radius is a small-square step (NOT --lq-radius-pill).
