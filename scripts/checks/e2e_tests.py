@@ -33,6 +33,14 @@ PLAYWRIGHT_CMD = [
     "--reporter=json",
 ]
 
+# One engine at a time: a single fullyParallel invocation races
+# Chromium/WebKit/Firefox against each other on one machine, and
+# timing-sensitive assertions (WAAPI polls, drag-dismiss transitions,
+# screenshot renders) fail nondeterministically under that contention
+# while passing reliably in isolation. Serializing preserves the gate's
+# semantics (same tests, same pass criteria) and removes the races.
+PROJECTS = ("visual", "visual-webkit", "visual-firefox")
+
 
 class E2eTests(Checker):
     name = "e2e_tests"
@@ -43,42 +51,44 @@ class E2eTests(Checker):
         report = CheckReport(stage=self._stage)
         cwd = Path.cwd()
 
-        try:
-            result = subprocess.run(
-                PLAYWRIGHT_CMD,
-                capture_output=True,
-                text=True,
-                cwd=cwd,
-                timeout=PLAYWRIGHT_TIMEOUT,
-            )
-        except FileNotFoundError:
-            report.add(
-                self.name,
-                "Playwright invocation failed: 'pnpm'/'playwright' not found "
-                "— run 'pnpm install'",
-                severity="error",
-            )
-            return report
-        except subprocess.TimeoutExpired:
-            report.add(
-                self.name,
-                f"Full e2e suite timed out after {PLAYWRIGHT_TIMEOUT}s",
-                severity="error",
-            )
-            return report
+        for project in PROJECTS:
+            try:
+                result = subprocess.run(
+                    [*PLAYWRIGHT_CMD, "--project", project],
+                    capture_output=True,
+                    text=True,
+                    cwd=cwd,
+                    timeout=PLAYWRIGHT_TIMEOUT,
+                )
+            except FileNotFoundError:
+                report.add(
+                    self.name,
+                    "Playwright invocation failed: 'pnpm'/'playwright' not found "
+                    "— run 'pnpm install'",
+                    severity="error",
+                )
+                return report
+            except subprocess.TimeoutExpired:
+                report.add(
+                    self.name,
+                    f"e2e suite ({project}) timed out after {PLAYWRIGHT_TIMEOUT}s",
+                    severity="error",
+                )
+                continue
 
-        if result.returncode == 0:
-            return report
+            if result.returncode == 0:
+                continue
 
-        self._parse_failures(result.stdout, report)
-        if not report.findings:
-            stderr = (result.stderr or "").strip()
-            report.add(
-                self.name,
-                f"e2e suite failed with exit code {result.returncode}"
-                + (f": {stderr}" if stderr else ""),
-                severity="error",
-            )
+            before = len(report.findings)
+            self._parse_failures(result.stdout, report)
+            if len(report.findings) == before:
+                stderr = (result.stderr or "").strip()
+                report.add(
+                    self.name,
+                    f"e2e suite ({project}) failed with exit code {result.returncode}"
+                    + (f": {stderr}" if stderr else ""),
+                    severity="error",
+                )
         return report
 
     def _parse_failures(self, stdout: str, report: CheckReport) -> None:

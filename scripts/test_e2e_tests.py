@@ -108,6 +108,38 @@ class TestMetadata:
         assert E2eTests.stage == "pre-push"
 
 
+class TestPerProjectSerialization:
+    # Running all three engine projects in one fullyParallel invocation
+    # races Chromium/WebKit/Firefox against each other on one machine;
+    # timing-sensitive assertions (WAAPI polls, drag-dismiss transitions,
+    # screenshot renders) then fail nondeterministically (3/4 pre-push
+    # runs red on a different test, every failure green in isolation).
+    # The gate must run one engine at a time — same tests, same pass
+    # criteria, no cross-engine contention.
+    def test_runs_each_engine_project_serially(self, patch_run):
+        calls = patch_run(_fake_proc(returncode=0, stdout='{"suites":[]}'))
+        _run()
+        projects = []
+        for cmd in calls:
+            joined = " ".join(cmd)
+            assert "--project" in joined, (
+                f"expected a per-project invocation, got {joined!r}"
+            )
+            projects.append(cmd[cmd.index("--project") + 1])
+        assert projects == ["visual", "visual-webkit", "visual-firefox"]
+
+    def test_failures_aggregate_across_projects(self, patch_run):
+        payload = (
+            '{"suites":[{"specs":[{"title":"engine spec",'
+            '"tests":[{"results":[{"status":"failed",'
+            '"error":{"message":"boom"}}]}]}]}]}'
+        )
+        calls = patch_run(_fake_proc(returncode=1, stdout=payload))
+        report = _run()
+        assert len(calls) == 3, "a failing project must not stop later projects"
+        assert sum("engine spec" in f.message for f in report.findings) == 3
+
+
 class TestCommandRegression:
     def test_no_positional_glob_arg(self):
         # Playwright treats bare positional args as regexes, not globs.
