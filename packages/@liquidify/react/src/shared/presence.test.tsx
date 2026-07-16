@@ -639,4 +639,95 @@ describe("Presence — animationcancel", () => {
     dispatchAnimationCancel(panel() as Element, "lq-exit")
     expect(panel()).not.toBeInTheDocument()
   })
+
+  it("ignores an animationcancel that carries no animation name (presence.tsx:164)", () => {
+    render(
+      <Presence present>
+        <div data-testid="panel" />
+      </Presence>,
+    )
+    fireEvent.animationEnd(panel() as Element) // → mounted
+    // A cancel whose `animationName` is not a string (undefined here) is
+    // discarded before the computed-name comparison; the node holds.
+    const node = panel() as Element
+    const event = new Event("animationcancel", { bubbles: true })
+    node.dispatchEvent(event) // no animationName property → typeof !== "string"
+    expect(panel()).toHaveAttribute("data-state", "mounted")
+  })
+
+  it("a matching-name cancel while already mounted is a no-op (presence.tsx:172)", () => {
+    render(
+      <Presence present>
+        <div data-testid="panel" />
+      </Presence>,
+    )
+    fireEvent.animationEnd(panel() as Element) // entering → mounted
+    // The cancel passes every guard but the state updater's fall-through keeps
+    // a `mounted` node mounted (neither entering nor exiting).
+    stubComputedAnimationName("lq-enter")
+    dispatchAnimationCancel(panel() as Element, "lq-enter")
+    expect(panel()).toHaveAttribute("data-state", "mounted")
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 7. onAnimationEnd — child's own handler + stray-frame fall-through
+// ---------------------------------------------------------------------------
+describe("Presence — onAnimationEnd passthrough", () => {
+  beforeEach(() => stubMatchMedia(false))
+  afterEach(unstubMatchMedia)
+
+  it("forwards animationend to the child's own onAnimationEnd (presence.tsx:146)", () => {
+    const childHandler = vi.fn()
+    render(
+      <Presence present>
+        <div data-testid="panel" onAnimationEnd={childHandler} />
+      </Presence>,
+    )
+    fireEvent.animationEnd(panel() as Element)
+    expect(childHandler).toHaveBeenCalledTimes(1)
+  })
+
+  it("a stray animationend while mounted holds the state (presence.tsx:148 fall-through)", () => {
+    render(
+      <Presence present>
+        <div data-testid="panel" />
+      </Presence>,
+    )
+    fireEvent.animationEnd(panel() as Element) // entering → mounted
+    expect(panel()).toHaveAttribute("data-state", "mounted")
+    // A second animationend arrives while mounted — the updater's `: current`
+    // arm leaves the machine untouched.
+    fireEvent.animationEnd(panel() as Element)
+    expect(panel()).toHaveAttribute("data-state", "mounted")
+  })
+
+  it("reopening under reduced motion re-enters directly as mounted (presence.tsx:137)", () => {
+    unstubMatchMedia()
+    stubMatchMedia(true) // prefers-reduced-motion: reduce → cannot animate
+    try {
+      const { rerender } = render(
+        <Presence present>
+          <div data-testid="panel" />
+        </Presence>,
+      )
+      expect(panel()).toHaveAttribute("data-state", "mounted")
+      rerender(
+        <Presence present={false}>
+          <div data-testid="panel" />
+        </Presence>,
+      )
+      expect(panel()).not.toBeInTheDocument() // exit is immediate under reduce
+      rerender(
+        <Presence present>
+          <div data-testid="panel" />
+        </Presence>,
+      )
+      // The present flip re-enters, and with animation unavailable the
+      // `canAnimate() ? "entering" : "mounted"` arm lands directly on mounted.
+      expect(panel()).toHaveAttribute("data-state", "mounted")
+    } finally {
+      unstubMatchMedia()
+    }
+  })
 })

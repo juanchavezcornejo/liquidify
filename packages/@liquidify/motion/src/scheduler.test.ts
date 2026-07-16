@@ -84,6 +84,18 @@ describe("createScheduler", () => {
     expect(calls).toBe(1)
   })
 
+  it("is idempotent when the same unsubscribe runs twice (stop() early-return)", () => {
+    // The second unsubscribe re-enters stop() with frameId already null: the
+    // guard must early-return instead of cancelling a frame it never scheduled.
+    const clock = fakeRaf()
+    const sch = createScheduler({ raf: clock.raf, caf: clock.caf })
+    const off = sch.subscribe(() => {})
+    off()
+    expect(clock.cafCalls).toBe(1)
+    off() // frameId is already null — stop() returns without a second caf()
+    expect(clock.cafCalls).toBe(1)
+  })
+
   it("self-cancels the loop when a subscriber unsubscribes itself mid-frame", () => {
     // Covers the loop's "subscribers emptied during dispatch" path: the frame
     // ends with zero subscribers, so it schedules no next frame.

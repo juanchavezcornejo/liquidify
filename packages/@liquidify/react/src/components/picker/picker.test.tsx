@@ -1176,6 +1176,32 @@ describe("Picker — collection identity & fallback", () => {
     }
   })
 
+  it("skips the duplicate-value dev-error in production (picker.tsx:298)", () => {
+    // The dev-only duplicate-value diagnostic early-returns under
+    // NODE_ENV=production; the first match still wins, silently.
+    const error = vi.spyOn(console, "error").mockImplementation(() => {})
+    vi.stubEnv("NODE_ENV", "production")
+    try {
+      const dupes: PickerItem[] = [
+        { value: "x", label: "First X" },
+        { value: "x", label: "Second X" },
+      ]
+      render(<Picker aria-label={LABEL} items={dupes} value="x" />)
+      const messages = error.mock.calls.map((c) => c.join(" ")).join("\n")
+      expect(messages).not.toMatch(/duplicate/i)
+    } finally {
+      vi.unstubAllEnvs()
+      error.mockRestore()
+    }
+  })
+
+  it("seeds an empty uncontrolled value when items is empty (picker.tsx:287)", () => {
+    // No defaultValue and no items → the `?? ""` tail of the uncontrolled seed
+    // resolves to the empty string rather than throwing.
+    expect(() => render(<Picker aria-label={LABEL} items={[]} />)).not.toThrow()
+    expect(screen.getByRole("button", { name: LABEL })).toBeInTheDocument()
+  })
+
   it("duplicate labels with unique values render and select correctly", () => {
     const onChange = vi.fn()
     const twins: PickerItem[] = [
@@ -1275,5 +1301,75 @@ describe("Picker — native surface & teardown", () => {
     firePointer(root, "pointerDown", { clientX: 10 })
     firePointer(root, "pointerMove", { clientX: 120 })
     expect(() => unmount()).not.toThrow()
+  })
+})
+
+// ---------------------------------------------------------------------------
+// Coverage — segmented-variant early-return guards not reached above.
+// ---------------------------------------------------------------------------
+describe("Picker segmented — guard coverage", () => {
+  const segRoot = () => screen.getByRole("radiogroup")
+
+  it("ignores keyboard navigation while disabled (picker.tsx:760)", () => {
+    const onChange = vi.fn()
+    render(
+      <Picker aria-label={LABEL} items={ITEMS} variant="segmented" defaultValue="red" disabled onChange={onChange} />,
+    )
+    fireEvent.keyDown(segRoot(), { key: "ArrowRight" })
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it("no-ops a keyboard move that clamps at the current edge (picker.tsx:781)", () => {
+    const onChange = vi.fn()
+    render(<Picker aria-label={LABEL} items={ITEMS} variant="segmented" defaultValue="red" onChange={onChange} />)
+    // "red" is already the first segment; Home resolves to index 0 === the
+    // current selection, so the guard bails before re-selecting.
+    fireEvent.keyDown(segRoot(), { key: "Home" })
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it("ignores a pointermove with no active drag (picker.tsx:802)", () => {
+    const onChange = vi.fn()
+    render(<Picker aria-label={LABEL} items={ITEMS} variant="segmented" defaultValue="red" onChange={onChange} />)
+    firePointer(segRoot(), "pointerMove", { clientX: 150 }) // no preceding pointerdown
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it("ignores a pointerup with no active drag (picker.tsx:811)", () => {
+    const onChange = vi.fn()
+    render(<Picker aria-label={LABEL} items={ITEMS} variant="segmented" defaultValue="red" onChange={onChange} />)
+    firePointer(segRoot(), "pointerUp") // no preceding pointerdown
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it("suppresses the radio onChange while a pointer gesture owns the selection (picker.tsx:862)", () => {
+    const onChange = vi.fn()
+    render(<Picker aria-label={LABEL} items={ITEMS} variant="segmented" defaultValue="red" onChange={onChange} />)
+    const root = segRoot()
+    firePointer(root, "pointerDown", { clientX: 10 }) // flags pointerActive (never released)
+    onChange.mockClear()
+    fireEvent.click(screen.getAllByRole("radio")[2] as HTMLElement) // "blue" input change
+    expect(onChange).not.toHaveBeenCalledWith("blue")
+  })
+
+  it("ignores a drag that settles on a disabled segment (picker.tsx:713)", () => {
+    const onChange = vi.fn()
+    render(
+      <Picker
+        aria-label={LABEL}
+        items={ITEMS_WITH_DISABLED}
+        variant="segmented"
+        defaultValue="red"
+        onChange={onChange}
+      />,
+    )
+    const root = segRoot()
+    // Press the first (enabled) segment, then drag onto the middle (disabled)
+    // one: select() rejects the disabled target rather than committing it.
+    firePointer(root, "pointerDown", { clientX: 10 })
+    onChange.mockClear()
+    firePointer(root, "pointerMove", { clientX: 150 })
+    firePointer(root, "pointerUp", { clientX: 150 })
+    expect(onChange).not.toHaveBeenCalledWith("green")
   })
 })

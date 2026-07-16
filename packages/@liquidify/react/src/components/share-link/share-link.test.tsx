@@ -238,6 +238,21 @@ describe("ShareLink — Web Share", () => {
     render(<ShareLink item="https://liquidify.dev" />)
     expect(() => fireEvent.click(screen.getByRole("button"))).not.toThrow()
   })
+
+  it("falls back to onShare(item) when navigator itself is absent (share-link.tsx:247)", () => {
+    // A non-browser (SSR-equivalent) global has no `navigator` at all; the
+    // `typeof navigator === "undefined"` guard must resolve `nav` to undefined
+    // and take the consumer-fallback path rather than throwing.
+    const onShare = vi.fn()
+    render(<ShareLink item="https://liquidify.dev" onShare={onShare} />)
+    vi.stubGlobal("navigator", undefined)
+    try {
+      fireEvent.click(screen.getByRole("button"))
+    } finally {
+      vi.unstubAllGlobals()
+    }
+    expect(onShare).toHaveBeenCalledWith("https://liquidify.dev")
+  })
 })
 
 // ---------------------------------------------------------------------------

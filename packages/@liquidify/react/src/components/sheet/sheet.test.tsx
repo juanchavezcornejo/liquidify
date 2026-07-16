@@ -767,3 +767,77 @@ describe("Sheet — non-dismissible (§9)", () => {
     vi.unstubAllGlobals()
   })
 })
+
+// ---------------------------------------------------------------------------
+// Coverage — drag-gesture pointer-id filters + teardown guards. The shared
+// `pointer` helper leaves pointerId undefined (so the id filter always passes);
+// these dispatch explicit, mismatched ids to drive the reject branches.
+// ---------------------------------------------------------------------------
+describe("Sheet — gesture guard coverage", () => {
+  const downId = (target: HTMLElement, clientY: number, pointerId: number): void => {
+    const ev = new MouseEvent("pointerdown", { bubbles: true, cancelable: true, clientY })
+    Object.defineProperty(ev, "pointerId", { value: pointerId })
+    fireEvent(target, ev)
+  }
+  const winId = (type: string, clientY: number, pointerId: number): void => {
+    const ev = new MouseEvent(type, { bubbles: true, cancelable: true, clientY })
+    Object.defineProperty(ev, "pointerId", { value: pointerId })
+    fireEvent(window, ev)
+  }
+
+  it("ignores a second pointerdown while a drag is already active (sheet.tsx:256)", () => {
+    render(<Sheet aria-label="Details" defaultOpen />)
+    downId(handleEl(), 600, 1)
+    // A second press mid-gesture must be a no-op (the ref guard bails).
+    expect(() => downId(handleEl(), 500, 2)).not.toThrow()
+    expect(card()).toHaveAttribute("data-dragging")
+  })
+
+  it("ignores a pointermove from a different pointer (sheet.tsx:281)", () => {
+    render(<Sheet aria-label="Details" defaultOpen />)
+    downId(handleEl(), 600, 1)
+    const before = heightVar()
+    winId("pointermove", 300, 2) // wrong pointer id → filtered out
+    expect(heightVar()).toBe(before)
+  })
+
+  it("ignores a pointerup from a different pointer (sheet.tsx:289)", () => {
+    render(<Sheet aria-label="Details" defaultOpen />)
+    downId(handleEl(), 600, 1)
+    winId("pointerup", 300, 2) // wrong pointer id → gesture stays live
+    expect(card()).toHaveAttribute("data-dragging")
+  })
+
+  it("ignores a pointercancel from a different pointer (sheet.tsx:310)", () => {
+    render(<Sheet aria-label="Details" defaultOpen />)
+    downId(handleEl(), 600, 1)
+    winId("pointercancel", 300, 2) // wrong pointer id → abort filtered out
+    expect(card()).toHaveAttribute("data-dragging")
+  })
+
+  it("tears down an in-flight drag when the sheet closes (sheet.tsx:234)", () => {
+    const { rerender } = render(<Sheet aria-label="Details" open />)
+    downId(handleEl(), 600, 1) // arm a live drag (dragRef set)
+    expect(card()).toHaveAttribute("data-dragging")
+    // Closing while the drag is live runs the resolvedOpen effect: it tears the
+    // gesture down (removing the window listeners) and closes the dialog.
+    rerender(<Sheet aria-label="Details" open={false} />)
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
+    // A now-orphaned pointermove must not throw or mutate anything.
+    expect(() => winId("pointermove", 100, 1)).not.toThrow()
+  })
+
+  it("re-presents at the first detent after a drag-snap to a later one (sheet.tsx:202)", () => {
+    const { rerender } = render(<Sheet aria-label="Details" detents={["medium", "large"]} open />)
+    expect(heightVar()).toBe("50dvh") // opens at the first detent (medium)
+    // Drag up and release near the large detent → activeIndex settles at 1.
+    downId(handleEl(), 600, 1)
+    winId("pointermove", 50, 1)
+    winId("pointerup", 50, 1)
+    expect(heightVar()).toBe("100dvh")
+    // Close, then reopen: the open-edge reset returns to the first detent.
+    rerender(<Sheet aria-label="Details" detents={["medium", "large"]} open={false} />)
+    rerender(<Sheet aria-label="Details" detents={["medium", "large"]} open />)
+    expect(heightVar()).toBe("50dvh")
+  })
+})

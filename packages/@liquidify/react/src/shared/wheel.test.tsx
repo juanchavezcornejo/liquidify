@@ -15,7 +15,7 @@
  */
 
 /// <reference types="@testing-library/jest-dom" />
-import { cleanup, render, screen, within } from "@testing-library/react"
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { createRef } from "react"
 import { afterEach, describe, expect, it, vi } from "vitest"
@@ -207,6 +207,46 @@ describe("Wheel — disabled", () => {
     const month = screen.getByRole("listbox", { name: "Month" })
     await user.click(within(month).getByRole("option", { name: "February" }))
     expect(onSelect).not.toHaveBeenCalled()
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 3b. Scroll + option-key early-return guards (coverage)
+// ---------------------------------------------------------------------------
+describe("Wheel — scroll + key guard coverage", () => {
+  it("disabled: viewport keydown and scroll are inert (wheel.tsx:219, 186)", () => {
+    const onSelect = vi.fn()
+    render(<Wheel disabled columns={[col({ items: MONTHS, selectedValue: "1", onSelect, ariaLabel: "Month" })]} />)
+    const vp = screen.getByRole("listbox", { name: "Month" })
+    fireEvent.keyDown(vp, { key: "ArrowDown" }) // disabled → onKeyDown bails (219)
+    fireEvent.scroll(vp) // disabled → handleScroll bails (186)
+    expect(onSelect).not.toHaveBeenCalled()
+  })
+
+  it("an enabled scroll settle is inert without measurable geometry (wheel.tsx:188)", () => {
+    const onSelect = vi.fn()
+    render(<Wheel columns={[col({ items: MONTHS, selectedValue: "1", onSelect, ariaLabel: "Month" })]} />)
+    // jsdom lays nothing out, so geometry() returns null and the settle bails.
+    fireEvent.scroll(screen.getByRole("listbox", { name: "Month" }))
+    expect(onSelect).not.toHaveBeenCalled()
+  })
+
+  it("geometry bails when a column renders no option rows (wheel.tsx:113)", () => {
+    const onSelect = vi.fn()
+    render(<Wheel columns={[col({ items: [], onSelect, ariaLabel: "Empty" })]} />)
+    const vp = screen.getByRole("listbox", { name: "Empty" })
+    expect(() => fireEvent.scroll(vp)).not.toThrow()
+    expect(onSelect).not.toHaveBeenCalled()
+  })
+
+  it("Enter on an option selects it; a non-activation key is ignored (wheel.tsx:261)", () => {
+    const onSelect = vi.fn()
+    render(<Wheel columns={[col({ items: MONTHS, selectedValue: "1", onSelect, ariaLabel: "Month" })]} />)
+    const march = within(screen.getByRole("listbox", { name: "Month" })).getByRole("option", { name: "March" })
+    fireEvent.keyDown(march, { key: "x" }) // neither Enter nor Space → no-op
+    expect(onSelect).not.toHaveBeenCalled()
+    fireEvent.keyDown(march, { key: "Enter" }) // activation → select
+    expect(onSelect).toHaveBeenCalledWith("3")
   })
 })
 

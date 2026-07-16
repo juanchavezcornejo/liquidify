@@ -1132,3 +1132,53 @@ describe("SegmentedControl — teardown", () => {
     expect(() => unmount()).not.toThrow()
   })
 })
+
+// ---------------------------------------------------------------------------
+// Coverage — early-return guards not reached by the behavioural suites above.
+// ---------------------------------------------------------------------------
+describe("SegmentedControl — guard coverage", () => {
+  it("renders SegmentedControl.Item in isolation as null (segmented-control.tsx:151)", () => {
+    // Item is a declarative marker: the parent reads its props via Children and
+    // never mounts it. Rendered directly it must produce no DOM.
+    const { container } = render(<SegmentedControl.Item value="solo">Solo</SegmentedControl.Item>)
+    expect(container).toBeEmptyDOMElement()
+  })
+
+  it("ignores keyboard navigation while disabled (segmented-control.tsx:527)", () => {
+    const onChange = vi.fn()
+    render(labelled({ disabled: true, defaultValue: "day", onChange }))
+    const group = screen.getByRole("radiogroup", NAME)
+    fireEvent.keyDown(group, { key: "ArrowRight" })
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it("ignores a pointer press that lands on a disabled segment (segmented-control.tsx:563)", () => {
+    const onChange = vi.fn()
+    render(
+      <SegmentedControl aria-label="View" defaultValue="day" onChange={onChange}>
+        {segs([
+          { value: "day", label: "Day" },
+          { value: "week", label: "Week", disabled: true },
+          { value: "month", label: "Month" },
+        ])}
+      </SegmentedControl>,
+    )
+    const group = screen.getByRole("radiogroup", NAME)
+    // The 300px track splits into three 100px segments; 150 lands in the
+    // middle (disabled) one — the press must be ignored.
+    firePointer(group, "pointerDown", { clientX: 150 })
+    firePointer(group, "pointerUp", { clientX: 150 })
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it("suppresses the input onChange while a pointer gesture is active (segmented-control.tsx:651)", () => {
+    const onChange = vi.fn()
+    render(labelled({ defaultValue: "day", onChange }))
+    const group = screen.getByRole("radiogroup", NAME)
+    // A pointerdown flags the gesture active (never released here), so a
+    // subsequent radio change event is owned by the pointer path and ignored.
+    firePointer(group, "pointerDown", { clientX: 40 })
+    fireEvent.click(screen.getByRole("radio", { name: "Month" }))
+    expect(onChange).not.toHaveBeenCalledWith("month")
+  })
+})

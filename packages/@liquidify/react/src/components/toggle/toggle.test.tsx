@@ -406,6 +406,21 @@ describe("Toggle — drag", () => {
     expect(sw).toHaveAttribute("aria-checked", "false")
   })
 
+  it("swallows the trailing click after a drag settle — no double flip (toggle.tsx:429)", () => {
+    const onChange = vi.fn()
+    render(labelled({ onChange }))
+    const sw = screen.getByRole("switch", NAME)
+    firePointer(sw, "pointerDown", { clientX: 0 })
+    firePointer(sw, "pointerMove", { clientX: 90 }) // drag settle → commits ON
+    firePointer(sw, "pointerUp")
+    expect(onChange).toHaveBeenCalledTimes(1)
+    // The gesture's synthesised trailing click is marked handled: onClick
+    // early-returns instead of flipping the switch back off.
+    fireEvent.click(sw, { detail: 0 })
+    expect(onChange).toHaveBeenCalledTimes(1)
+    expect(sw).toHaveAttribute("aria-checked", "true")
+  })
+
   it("a move within the deadzone is not treated as a drag (still a tap flip, via the trailing click)", () => {
     const onChange = vi.fn()
     render(labelled({ onChange }))
@@ -464,6 +479,21 @@ describe("Toggle — flood/slide/contract motion", () => {
       fireEvent.click(sw, { detail: 0 }) // flip → grab + scheduled moveTo/release
       vi.advanceTimersByTime(200) // fire the FLIP_SLIDE_DELAY_MS timeout
       expect(onChange).toHaveBeenCalledWith(true)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it("glides the lens to the OFF centre after a flip-off (toggle.tsx:361 CENTER_OFF arm)", () => {
+    vi.useFakeTimers()
+    try {
+      const onChange = vi.fn()
+      render(labelled({ defaultChecked: true, onChange }))
+      const sw = screen.getByRole("switch", NAME)
+      fireEvent.click(sw, { detail: 0 }) // flip on → off; schedules the slide
+      vi.advanceTimersByTime(200) // fires moveTo with next=false → CENTER_OFF
+      expect(onChange).toHaveBeenCalledWith(false)
+      expect(sw).toHaveAttribute("aria-checked", "false")
     } finally {
       vi.useRealTimers()
     }

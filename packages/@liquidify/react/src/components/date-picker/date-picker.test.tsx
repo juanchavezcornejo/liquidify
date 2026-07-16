@@ -792,6 +792,20 @@ describe("DatePicker — invalid Date sanitization", () => {
     expect(spy).toHaveBeenCalledWith(expect.stringContaining("`defaultValue`"))
   })
 
+  it("skips the invalid-Date diagnostic in production (date-picker.tsx:283)", () => {
+    // The dev-only warn effect early-returns under NODE_ENV=production, so a
+    // malformed value renders the fallback grid silently.
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {})
+    vi.stubEnv("NODE_ENV", "production")
+    try {
+      render(<DatePicker aria-label="Due date" value={new Date("nonsense")} />)
+      expect(spy).not.toHaveBeenCalled()
+    } finally {
+      vi.unstubAllEnvs()
+      spy.mockRestore()
+    }
+  })
+
   it("rejects an invalid min/max: every day stays enabled and dev-warns", () => {
     const spy = vi.spyOn(console, "error").mockImplementation(() => {})
     render(labelled({ defaultValue: SEP_23_2021, min: new Date("bad"), max: new Date("worse") }))

@@ -127,6 +127,82 @@ describe("LQ-425 · GlassPrimitive shape-aware curvature", () => {
     expect(el.style.getPropertyValue("--lq-glass-corner-radius")).toBe("24px")
   })
 
+  it("reads uniform computed corner radii and forwards them (GlassPrimitive.tsx:154-159,169)", () => {
+    // jsdom's getComputedStyle returns "" for every corner, so the computed
+    // (non-fallback) branch never runs under the default env. Mock the host's
+    // computed style to expose uniform pixel corners so the `computed !== ""`
+    // path (line 169 true side) and the `uniform ? tl : …` path are exercised.
+    const orig = window.getComputedStyle.bind(window)
+    vi.spyOn(window, "getComputedStyle").mockImplementation((el, pseudo) => {
+      if ((el as HTMLElement)?.dataset?.testid === "surface") {
+        return {
+          borderTopLeftRadius: "20px",
+          borderTopRightRadius: "20px",
+          borderBottomRightRadius: "20px",
+          borderBottomLeftRadius: "20px",
+        } as unknown as CSSStyleDeclaration
+      }
+      return orig(el, pseudo)
+    })
+    const { container } = render(
+      <Material>
+        <GlassPrimitive style={{ borderRadius: "4px" }} data-testid="surface">
+          hi
+        </GlassPrimitive>
+      </Material>,
+    )
+    const el = container.querySelector('[data-testid="surface"]') as HTMLElement
+    // The computed 20px corners win over the 4px inline fallback.
+    expect(el.style.getPropertyValue("--lq-glass-corner-radius")).toBe("20px")
+  })
+
+  it("emits a four-value shorthand for non-uniform computed corners (GlassPrimitive.tsx:158-159)", () => {
+    const orig = window.getComputedStyle.bind(window)
+    vi.spyOn(window, "getComputedStyle").mockImplementation((el, pseudo) => {
+      if ((el as HTMLElement)?.dataset?.testid === "surface") {
+        return {
+          borderTopLeftRadius: "8px",
+          borderTopRightRadius: "16px",
+          borderBottomRightRadius: "8px",
+          borderBottomLeftRadius: "16px",
+        } as unknown as CSSStyleDeclaration
+      }
+      return orig(el, pseudo)
+    })
+    const { container } = render(
+      <Material>
+        <GlassPrimitive style={{ borderRadius: "4px" }} data-testid="surface">
+          hi
+        </GlassPrimitive>
+      </Material>,
+    )
+    const el = container.querySelector('[data-testid="surface"]') as HTMLElement
+    // Non-uniform corners produce the full four-value shorthand, not a proxy.
+    expect(el.style.getPropertyValue("--lq-glass-corner-radius")).toBe("8px 16px 8px 16px")
+  })
+
+  it("falls back to the inline radius when getComputedStyle returns null (GlassPrimitive.tsx:154-159)", () => {
+    // A SSR-equivalent runtime can hand back a null computed style; the optional
+    // chaining then short-circuits every corner read to "" and the inline
+    // consumer value is used instead.
+    const orig = window.getComputedStyle.bind(window)
+    vi.spyOn(window, "getComputedStyle").mockImplementation((el, pseudo) => {
+      if ((el as HTMLElement)?.dataset?.testid === "surface") {
+        return null as unknown as CSSStyleDeclaration
+      }
+      return orig(el, pseudo)
+    })
+    const { container } = render(
+      <Material>
+        <GlassPrimitive style={{ borderRadius: "14px" }} data-testid="surface">
+          hi
+        </GlassPrimitive>
+      </Material>,
+    )
+    const el = container.querySelector('[data-testid="surface"]') as HTMLElement
+    expect(el.style.getPropertyValue("--lq-glass-corner-radius")).toBe("14px")
+  })
+
   it("forwards an object ref to the host element (GlassPrimitive.tsx:150-152)", () => {
     const ref = createRef<HTMLDivElement>()
     render(

@@ -377,6 +377,23 @@ describe("Stepper — onEditingChanged", () => {
     expect(onEditingChanged).toHaveBeenLastCalledWith(false)
   })
 
+  it("fires false on decrement pointerup and increment pointercancel (mirror handlers)", () => {
+    // The behavioural tests above exercise increment-pointerup and
+    // decrement-pointercancel; the mirror handlers (stepper.tsx:415, 438) need
+    // decrement-pointerup and increment-pointercancel to settle editing state.
+    const onEditingChanged = vi.fn()
+    render(labelled({ min: 0, max: 10, defaultValue: 5, onEditingChanged }))
+    const dec = screen.getByRole("button", { name: `${LABEL}, Decrement` })
+    fireEvent.pointerDown(dec)
+    fireEvent.pointerUp(dec)
+    expect(onEditingChanged).toHaveBeenLastCalledWith(false)
+
+    const inc = screen.getByRole("button", { name: `${LABEL}, Increment` })
+    fireEvent.pointerDown(inc)
+    fireEvent.pointerCancel(inc)
+    expect(onEditingChanged).toHaveBeenLastCalledWith(false)
+  })
+
   it("teardown: pointerdown then unmount does not throw, and a fresh remount does not leak a residual editing state", () => {
     const onEditingChanged = vi.fn()
     const { unmount } = render(labelled({ min: 0, max: 10, defaultValue: 5, onEditingChanged }))

@@ -50,6 +50,21 @@ describe("Slot — chain()", () => {
     fireEvent.click(screen.getByRole("button"))
     expect(handler).toHaveBeenCalledTimes(1)
   })
+
+  it("keeps the slot handler when the child's on* prop is explicitly undefined (slot.tsx:27)", () => {
+    // The child carries the `onClick` KEY (so the merge loop calls chain) but
+    // its value is undefined, driving the `childHandler === undefined` arm.
+    const handler = vi.fn()
+    render(
+      <Slot onClick={handler}>
+        <button type="button" onClick={undefined}>
+          go
+        </button>
+      </Slot>,
+    )
+    fireEvent.click(screen.getByRole("button"))
+    expect(handler).toHaveBeenCalledTimes(1)
+  })
 })
 
 // ---------------------------------------------------------------------------
