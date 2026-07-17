@@ -50,6 +50,31 @@
       "kind": "re-export",
       "typeOnly": false
     },
+    "Banner": {
+      "from": "./entries/banner.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "BannerAction": {
+      "from": "./entries/banner.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "BannerActionRole": {
+      "from": "./entries/banner.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "BannerProps": {
+      "from": "./entries/banner.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "BannerStatus": {
+      "from": "./entries/banner.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
     "Button": {
       "from": "./entries/button.js",
       "kind": "re-export",
@@ -80,6 +105,16 @@
       "kind": "re-export",
       "typeOnly": false
     },
+    "ColorPicker": {
+      "from": "./entries/color-picker.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "ColorPickerProps": {
+      "from": "./entries/color-picker.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
     "ContextMenu": {
       "from": "./entries/context-menu.js",
       "kind": "re-export",
@@ -106,17 +141,42 @@
       "typeOnly": false
     },
     "ControlProps": {
-      "from": "./liquid-component-props-DtcyVzJk.js",
+      "from": "./liquid-component-props-CScwo9-v.js",
       "kind": "re-export",
       "typeOnly": false
     },
     "DatePicker": {
-      "from": "./date-picker-C8uPYl2_.js",
+      "from": "./date-picker-Ch1eJP7P.js",
       "kind": "re-export",
       "typeOnly": false
     },
     "DatePickerProps": {
-      "from": "./date-picker-C8uPYl2_.js",
+      "from": "./date-picker-Ch1eJP7P.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "Dialog": {
+      "from": "./entries/dialog.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "DialogAction": {
+      "from": "./entries/dialog.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "DialogActionRole": {
+      "from": "./entries/dialog.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "DialogProps": {
+      "from": "./entries/dialog.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "DialogSize": {
+      "from": "./entries/dialog.js",
       "kind": "re-export",
       "typeOnly": false
     },
@@ -226,17 +286,17 @@
       "typeOnly": false
     },
     "LIQUID_ACCENT": {
-      "from": "./liquid-component-props-DtcyVzJk.js",
+      "from": "./liquid-component-props-CScwo9-v.js",
       "kind": "re-export",
       "typeOnly": false
     },
     "LIQUID_COLORS": {
-      "from": "./liquid-component-props-DtcyVzJk.js",
+      "from": "./liquid-component-props-CScwo9-v.js",
       "kind": "re-export",
       "typeOnly": false
     },
     "LIQUID_TINTS": {
-      "from": "./liquid-component-props-DtcyVzJk.js",
+      "from": "./liquid-component-props-CScwo9-v.js",
       "kind": "re-export",
       "typeOnly": false
     },
@@ -306,17 +366,72 @@
       "typeOnly": false
     },
     "LiquidColor": {
-      "from": "./liquid-component-props-DtcyVzJk.js",
+      "from": "./liquid-component-props-CScwo9-v.js",
       "kind": "re-export",
       "typeOnly": false
     },
     "LiquidTint": {
-      "from": "./liquid-component-props-DtcyVzJk.js",
+      "from": "./liquid-component-props-CScwo9-v.js",
       "kind": "re-export",
       "typeOnly": false
     },
     "LiquidTintValue": {
-      "from": "./liquid-component-props-DtcyVzJk.js",
+      "from": "./liquid-component-props-CScwo9-v.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "Menu": {
+      "from": "./entries/menu.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "MenuItem": {
+      "from": "./entries/menu.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "MenuItemRole": {
+      "from": "./entries/menu.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "MenuNode": {
+      "from": "./entries/menu.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "MenuPlacement": {
+      "from": "./entries/menu.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "MenuProps": {
+      "from": "./entries/menu.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "MenuSection": {
+      "from": "./entries/menu.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "MenuSize": {
+      "from": "./entries/menu.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "MenuSubmenu": {
+      "from": "./entries/menu.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "PageControl": {
+      "from": "./entries/page-control.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "PageControlProps": {
+      "from": "./entries/page-control.js",
       "kind": "re-export",
       "typeOnly": false
     },
@@ -346,7 +461,7 @@
       "typeOnly": false
     },
     "PresentationalProps": {
-      "from": "./liquid-component-props-DtcyVzJk.js",
+      "from": "./liquid-component-props-CScwo9-v.js",
       "kind": "re-export",
       "typeOnly": false
     },
@@ -366,7 +481,27 @@
       "typeOnly": false
     },
     "SIZE_SCALE": {
-      "from": "./liquid-component-props-DtcyVzJk.js",
+      "from": "./liquid-component-props-CScwo9-v.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "SearchField": {
+      "from": "./entries/search-field.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "SearchFieldProps": {
+      "from": "./entries/search-field.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "SearchFieldScopeActivation": {
+      "from": "./entries/search-field.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "SearchFieldScopeProps": {
+      "from": "./entries/search-field.js",
       "kind": "re-export",
       "typeOnly": false
     },
@@ -436,12 +571,12 @@
       "typeOnly": false
     },
     "Size": {
-      "from": "./liquid-component-props-DtcyVzJk.js",
+      "from": "./liquid-component-props-CScwo9-v.js",
       "kind": "re-export",
       "typeOnly": false
     },
     "SizedControlProps": {
-      "from": "./liquid-component-props-DtcyVzJk.js",
+      "from": "./liquid-component-props-CScwo9-v.js",
       "kind": "re-export",
       "typeOnly": false
     },
@@ -461,7 +596,7 @@
       "typeOnly": false
     },
     "SlottableProps": {
-      "from": "./liquid-component-props-DtcyVzJk.js",
+      "from": "./liquid-component-props-CScwo9-v.js",
       "kind": "re-export",
       "typeOnly": false
     },
@@ -490,6 +625,21 @@
       "kind": "re-export",
       "typeOnly": false
     },
+    "TabItem": {
+      "from": "./entries/tabs.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "Tabs": {
+      "from": "./entries/tabs.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "TabsProps": {
+      "from": "./entries/tabs.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
     "Text": {
       "from": "./entries/text.js",
       "kind": "re-export",
@@ -497,6 +647,21 @@
     },
     "TextColor": {
       "from": "./entries/text.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "TextEditor": {
+      "from": "./entries/text-editor.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "TextEditorInputMode": {
+      "from": "./entries/text-editor.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "TextEditorProps": {
+      "from": "./entries/text-editor.js",
       "kind": "re-export",
       "typeOnly": false
     },
@@ -591,7 +756,7 @@
       "typeOnly": false
     },
     "TintableControlProps": {
-      "from": "./liquid-component-props-DtcyVzJk.js",
+      "from": "./liquid-component-props-CScwo9-v.js",
       "kind": "re-export",
       "typeOnly": false
     },
@@ -678,6 +843,37 @@
       "typeOnly": false
     }
   },
+  "./banner": {
+    "Banner": {
+      "kind": "value",
+      "signature": "declare const Banner: ({ title, message, icon, status, actions, dismissible, live, open, defaultOpen, onOpenChange, labelProps, messageProps, dismissLabel, id, className, material, perf, ref, }: BannerProps) => ReactElement | null;",
+      "typeOnly": false
+    },
+    "BannerAction": {
+      "kind": "interface",
+      "signature": "interface BannerAction { /** * Stable, consumer-supplied identity (charter \u00a78, \u00a716.6) \u2014 the React key and * collection identity, never derived from `role`/`label`. A duplicate `id` is * a dev-time error; two actions may share a visible `label`. */ readonly id: string; /** The visible button label (also its accessible name). */ readonly label: string; /** Semantic role: `default` (plain), `cancel` (bold), `destructive` (red). */ readonly role?: BannerActionRole; /** Run when the action is activated. Fires at most once per press. */ readonly onPress?: () => void; /** Disable the action \u2014 dimmed, not focusable, not activatable (Shape N). */ readonly disabled?: boolean; /** * Opt-in per-action close: when `true`, `onPress` runs then `onOpenChange(false)` * fires once, in that order. Default `false` \u2014 banner actions do not * auto-close (unlike Alert). */ readonly closesOnPress?: boolean; }",
+      "typeOnly": true
+    },
+    "BannerActionRole": {
+      "kind": "type",
+      "signature": "type BannerActionRole = \"default\" | \"cancel\" | \"destructive\";",
+      "typeOnly": true
+    },
+    "BannerProps": {
+      "kind": "interface",
+      "signature": "interface BannerProps extends PresentationalProps<HTMLDivElement> { /** The bar's primary text \u2014 required, the `aria-labelledby` target. */ readonly title: string; /** Optional secondary copy; the `aria-describedby` target. */ readonly message?: string | ReactNode; /** * Leading status glyph. An SF-Symbol-style name string or a node; when * omitted a status-default glyph is derived from {@link BannerProps.status}. */ readonly icon?: string | ReactNode; /** * Severity axis \u2014 selects the default glyph + accent colour (glyph/edge * only, never a full-surface wash, ADR-0019) and the derived a11y `role`. * * @defaultValue `\"info\"` */ readonly status?: BannerStatus; /** Trailing action row, keyed by each action's stable `id`. */ readonly actions?: readonly BannerAction[]; /** * Renders the trailing `xmark` dismiss control when `true`. * * @defaultValue `true` */ readonly dismissible?: boolean; /** * When `false`, the banner is a static, labelled `role=\"region\"` (not a live * region) \u2014 for banners present at page load rather than dynamically raised. * * @defaultValue `true` */ readonly live?: boolean; /** Controlled open state. Passing it switches Banner to controlled mode. */ readonly open?: boolean; /** * Uncontrolled seed for the open state \u2014 a banner passed no `open` renders * visible. * * @defaultValue `true` */ readonly defaultOpen?: boolean; /** Fires with the next boolean on every close path (dismiss, or `closesOnPress` action). */ readonly onOpenChange?: (open: boolean) => void; /** * Per-instance typography override for the title, forwarded to the internal * `Text` (ADR-0028). Spread last over the computed default. */ readonly labelProps?: LabelProps; /** * Per-instance typography override for the message, forwarded to the * internal `Text` (ADR-0028). Spread last over the `footnote`/`secondary` * default. */ readonly messageProps?: LabelProps; /** Accessible name override for the dismiss control. @defaultValue `\"Dismiss\"` */ readonly dismissLabel?: string; /** * Native `id` forwarded to the bar root (charter \u00a78: no silently-discarded * inherited props). */ readonly id?: string; /** * Forwarded ref to the rendered element \u2014 the bar `<div>` carrying the a11y * role; attached while `open` and `null` while dismissed. */ readonly ref?: Ref<HTMLDivElement>; }",
+      "typeOnly": true
+    },
+    "BannerStatus": {
+      "kind": "type",
+      "signature": "type BannerStatus = \"info\" | \"success\" | \"warning\" | \"error\" | \"neutral\";",
+      "typeOnly": true
+    },
+    "PresentationalProps": {
+      "kind": "unknown",
+      "typeOnly": false
+    }
+  },
   "./button": {
     "Button": {
       "kind": "value",
@@ -710,7 +906,7 @@
       "typeOnly": true
     },
     "LiquidColor": {
-      "from": "../liquid-component-props-DtcyVzJk.js",
+      "from": "../liquid-component-props-CScwo9-v.js",
       "kind": "re-export",
       "typeOnly": false
     },
@@ -719,6 +915,22 @@
       "typeOnly": false
     },
     "TintableControlProps": {
+      "kind": "unknown",
+      "typeOnly": false
+    }
+  },
+  "./color-picker": {
+    "ColorPicker": {
+      "kind": "value",
+      "signature": "declare const ColorPicker: ({ label, labelProps, value, defaultValue, onChange, supportsOpacity, labelsHidden, disabled, open, defaultOpen, onOpenChange, className, ref, }: ColorPickerProps) => ReactElement;",
+      "typeOnly": false
+    },
+    "ColorPickerProps": {
+      "kind": "interface",
+      "signature": "interface ColorPickerProps extends ControlProps<HTMLDivElement> { /** * Visible label content \u2014 a string/number routes through the shared `Text` * primitive (`color=\"inherit\"`, ADR-0028); an element (e.g. * `Label(systemImage:)`) passes through unwrapped. Required for an * accessible name unless an explicit `aria-label`/`aria-labelledby` is * supplied via the inherited props. */ readonly label?: ReactNode; /** * Per-instance typography override for a string/number {@link label}, * forwarded to the internal `Text` (ADR-0028). */ readonly labelProps?: LabelProps; /** * Controlled current colour. Passing this switches ColorPicker to * controlled mode: the rendered disc always reflects this value and the * consumer owns it via {@link ColorPickerProps.onChange}. Serialised as * `#RRGGBB`, or `#RRGGBBAA` when {@link ColorPickerProps.supportsOpacity}. */ readonly value?: string; /** * Uncontrolled seed for the internal colour (ignored once * {@link ColorPickerProps.value} is supplied). * * @defaultValue `\"#000000\"` */ readonly defaultValue?: string; /** * Fires with the next committed hex string on every colour commit inside * the picker sheet. A same-value commit emits nothing. */ readonly onChange?: (next: string) => void; /** * Gates the alpha channel and the sheet's OPACITY row. * * @defaultValue `true` */ readonly supportsOpacity?: boolean; /** * Removes the visible label text while the accessible name persists * (a visually-hidden label / `aria-label`). * * @defaultValue `false` */ readonly labelsHidden?: boolean; /** * When `true`, the whole control is dimmed, removed from the tab order, * and all interaction (including an `open`/`defaultOpen` request) is * suppressed. * * @defaultValue `false` */ readonly disabled?: boolean; /** * Controlled open state of the picker sheet \u2014 the presentation triad * (ADR-0015), separate from the value triad. */ readonly open?: boolean; /** * Uncontrolled seed for the picker sheet's open state. * * @defaultValue `false` */ readonly defaultOpen?: boolean; /** * Fires with the next open state on every open/close path of the picker * sheet (well click, \"X\", outside tap, `Escape`, focus-loss). */ readonly onOpenChange?: (open: boolean) => void; /** * Forwarded ref to the rendered element \u2014 the outer wrapper `<div>` * (charter \u00a74 truthful ref; the documented semantic root, audit \u00a78). */ readonly ref?: Ref<HTMLDivElement>; }",
+      "typeOnly": true
+    },
+    "ControlProps": {
       "kind": "unknown",
       "typeOnly": false
     }
@@ -756,17 +968,17 @@
   },
   "./date-picker": {
     "ControlProps": {
-      "from": "../liquid-component-props-DtcyVzJk.js",
+      "from": "../liquid-component-props-CScwo9-v.js",
       "kind": "re-export",
       "typeOnly": false
     },
     "DatePicker": {
-      "from": "../date-picker-C8uPYl2_.js",
+      "from": "../date-picker-Ch1eJP7P.js",
       "kind": "re-export",
       "typeOnly": false
     },
     "DatePickerProps": {
-      "from": "../date-picker-C8uPYl2_.js",
+      "from": "../date-picker-Ch1eJP7P.js",
       "kind": "re-export",
       "typeOnly": false
     },
@@ -803,6 +1015,37 @@
     "startOfMonth": {
       "kind": "function",
       "signature": "declare function startOfMonth(year: number, month: number): Date;",
+      "typeOnly": false
+    }
+  },
+  "./dialog": {
+    "Dialog": {
+      "kind": "value",
+      "signature": "declare const Dialog: ({ title, description, children, actions, labelProps, descriptionProps, size, open, defaultOpen, onOpenChange, dismissible, material, perf, className, ref, }: DialogProps) => ReactElement;",
+      "typeOnly": false
+    },
+    "DialogAction": {
+      "kind": "interface",
+      "signature": "interface DialogAction { /** * Stable, consumer-supplied identity (charter \u00a78, \u00a716.6). The React key and * collection identity \u2014 never derived from `role`/`label`, so two actions * may share a visible `label` without colliding. A duplicate `id` is a dev * error. */ readonly id: string; /** The visible button label (also its accessible name). */ readonly label: string; /** Semantic role: `default` (plain), `cancel` (the Escape/scrim dismiss default), `destructive` (red). */ readonly role?: DialogActionRole; /** Run when the action is activated; the dialog then closes. */ readonly onPress?: () => void; /** Disable the action \u2014 dimmed, not focusable, not activatable (SwiftUI `.disabled`). */ readonly disabled?: boolean; }",
+      "typeOnly": true
+    },
+    "DialogActionRole": {
+      "kind": "type",
+      "signature": "type DialogActionRole = \"default\" | \"cancel\" | \"destructive\";",
+      "typeOnly": true
+    },
+    "DialogProps": {
+      "kind": "interface",
+      "signature": "interface DialogProps extends SizedPresentationalProps<HTMLDivElement> { /** The dialog title \u2014 required; the `aria-labelledby` target. */ readonly title: string; /** Optional secondary description; the `aria-describedby` target. */ readonly description?: string; /** Arbitrary body content \u2014 the generic-Dialog superset over Alert's single-string `message`. */ readonly children?: ReactNode; /** The action buttons. Exactly two lay out side by side; otherwise stacked. */ readonly actions: readonly DialogAction[]; /** Per-instance typography override for the title (ADR-0028). Spread last. */ readonly labelProps?: LabelProps; /** Per-instance typography override for the description (ADR-0028). Spread last. */ readonly descriptionProps?: LabelProps; /** * Card size \u2014 the `small \u00b7 regular \u00b7 large` subset of the canonical size * scale (Dialog-only; Alert pins `small`). * * @defaultValue `\"regular\"` */ readonly size?: DialogSize; /** Controlled open state. Passing it switches Dialog to controlled mode. */ readonly open?: boolean; /** Uncontrolled seed for the open state (default `false`). */ readonly defaultOpen?: boolean; /** Fires with the next open state on every close path (action, Escape, scrim). */ readonly onOpenChange?: (open: boolean) => void; /** Whether Escape / a scrim tap dismiss the dialog (forwarded to Overlay). Defaults to `true`. */ readonly dismissible?: boolean; }",
+      "typeOnly": true
+    },
+    "DialogSize": {
+      "kind": "type",
+      "signature": "type DialogSize = \"small\" | \"regular\" | \"large\";",
+      "typeOnly": true
+    },
+    "SizedPresentationalProps": {
+      "kind": "unknown",
       "typeOnly": false
     }
   },
@@ -917,7 +1160,7 @@
       "typeOnly": true
     },
     "LiquidColor": {
-      "from": "../liquid-component-props-DtcyVzJk.js",
+      "from": "../liquid-component-props-CScwo9-v.js",
       "kind": "re-export",
       "typeOnly": false
     },
@@ -1050,9 +1293,86 @@
       "typeOnly": true
     },
     "LiquidColor": {
-      "from": "../liquid-component-props-DtcyVzJk.js",
+      "from": "../liquid-component-props-CScwo9-v.js",
       "kind": "re-export",
       "typeOnly": false
+    }
+  },
+  "./menu": {
+    "LiquidColor": {
+      "from": "../liquid-component-props-CScwo9-v.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "LiquidTintValue": {
+      "from": "../liquid-component-props-CScwo9-v.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "Menu": {
+      "kind": "value",
+      "signature": "declare const Menu: ({ label, icon, items, className, ref, style, size, disabled, open, defaultOpen, onOpenChange, placement, labelProps, \"aria-label\": ariaLabel, }: MenuProps) => ReactElement;",
+      "typeOnly": false
+    },
+    "MenuItem": {
+      "kind": "interface",
+      "signature": "interface MenuItem { readonly kind: \"item\"; /** Stable, consumer-supplied identity (never an array index) \u2014 \u00a716.6, the shared collection contract. */ readonly id: string; /** The visible row label (also its accessible name). */ readonly label: string; /** Optional leading icon slot. */ readonly icon?: ReactNode; /** Semantic role: `default` (plain) or `destructive` (red). Defaults to `default`. */ readonly role?: MenuItemRole; /** Run when the row is activated; the menu then dismisses. */ readonly onSelect?: () => void; /** Disable the row \u2014 dimmed, `aria-disabled`, skipped by roving focus, not activatable. */ readonly disabled?: boolean; }",
+      "typeOnly": true
+    },
+    "MenuItemRole": {
+      "kind": "type",
+      "signature": "type MenuItemRole = \"default\" | \"destructive\";",
+      "typeOnly": true
+    },
+    "MenuNode": {
+      "kind": "type",
+      "signature": "type MenuNode = MenuItem | MenuSection | MenuSubmenu;",
+      "typeOnly": true
+    },
+    "MenuPlacement": {
+      "kind": "type",
+      "signature": "type MenuPlacement = PopupPlacement;",
+      "typeOnly": true
+    },
+    "MenuProps": {
+      "kind": "interface",
+      "signature": "interface MenuProps extends SizedControlProps<HTMLButtonElement> { /** Fixed trigger text/content (the SwiftUI `Menu(_ title:, content:)` analogue) \u2014 NOT a current-value display. */ readonly label: ReactNode; /** Optional leading icon in the trigger's reserved gutter, `aria-hidden`. */ readonly icon?: ReactNode; /** The declarative command tree; each node carries a required stable `id` (\u00a716.6). */ readonly items?: readonly MenuNode[]; /** * Visual style of the trigger. `\"menu\"` (default) is a plain accent-text * trigger with no chrome at rest (`.menuStyle(.automatic)` analogue); * `\"button\"` is a `size`-scaled glass-capsule trigger (`.menuStyle(.button)` * analogue). * * @defaultValue `\"menu\"` */ readonly style?: \"menu\" | \"button\"; /** * Size of the `style=\"button\"` trigger capsule (the SwiftUI * `.controlSize(_:)` analogue). `mini` / `large` / `xlarge` are deferred \u2014 * no authentic reference frame (spec `## Out of scope`). * * @defaultValue `\"regular\"` */ readonly size?: MenuSize; /** Whole-control disable: desaturates the trigger, `aria-disabled` + `data-disabled`, removed from tab order, cannot open. */ readonly disabled?: boolean; /** Controlled open state. Passing it switches Menu to controlled mode. */ readonly open?: boolean; /** Uncontrolled seed for the open state. @defaultValue `false` */ readonly defaultOpen?: boolean; /** Fires with the next open state on every open/close path. */ readonly onOpenChange?: (open: boolean) => void; /** Which side of the trigger the panel sits on. Forwarded to Popup. */ readonly placement?: MenuPlacement; /** Accessible name of the panel (`role=\"menu\"`). Defaults to the trigger's accessible name. */ readonly \"aria-label\"?: string; /** Per-instance typography override spread last into every row's label (ADR-0028). */ readonly labelProps?: LabelProps; }",
+      "typeOnly": true
+    },
+    "MenuSection": {
+      "kind": "interface",
+      "signature": "interface MenuSection { readonly kind: \"section\"; readonly id: string; readonly label?: string; readonly items: readonly MenuNode[]; }",
+      "typeOnly": true
+    },
+    "MenuSize": {
+      "kind": "type",
+      "signature": "type MenuSize = Extract<Size, \"small\" | \"regular\">;",
+      "typeOnly": true
+    },
+    "MenuSubmenu": {
+      "kind": "interface",
+      "signature": "interface MenuSubmenu { readonly kind: \"submenu\"; readonly id: string; readonly label: string; readonly icon?: ReactNode; readonly items: readonly MenuNode[]; }",
+      "typeOnly": true
+    },
+    "SizedControlProps": {
+      "kind": "unknown",
+      "typeOnly": false
+    }
+  },
+  "./page-control": {
+    "ControlProps": {
+      "kind": "unknown",
+      "typeOnly": false
+    },
+    "PageControl": {
+      "kind": "value",
+      "signature": "declare const PageControl: ({ count, value, defaultValue, onChange, indexDisplay, backgroundDisplay, hidesForSinglePage, disabled, id, className, ref: forwardedRef, \"aria-label\": ariaLabel, \"aria-labelledby\": ariaLabelledby, }: PageControlProps) => ReactElement;",
+      "typeOnly": false
+    },
+    "PageControlProps": {
+      "kind": "interface",
+      "signature": "interface PageControlProps extends ControlProps<HTMLDivElement> { /** Total number of pages (`UIPageControl.numberOfPages`). Required. */ readonly count: number; /** Controlled current page index (0-based). */ readonly value?: number; /** Uncontrolled seed for the current page index. @defaultValue `0` */ readonly defaultValue?: number; /** Fires with the next 0-based index whenever the page changes. */ readonly onChange?: (index: number) => void; /** Whether the dot row renders. @defaultValue `\"automatic\"` */ readonly indexDisplay?: \"always\" | \"automatic\" | \"never\"; /** * Whether/when the frosted backing plate renders. Maps SwiftUI * `PageIndexViewStyle.BackgroundDisplayMode.interactive` (the plate reveals * only during a live dot interaction) to the React value `\"interacting\"` \u2014 * a deliberately different spelling from the removed `GlassMaterial` tier * of the same era (D6, ADR-0010), which `material_scale.py` bans from * `packages/*` source on an unrelated axis (the glass-surface material, * not this presentational display enum). See spec.md `## Variants` for the * full SwiftUI \u2192 React naming rationale. * * @defaultValue `\"automatic\"` */ readonly backgroundDisplay?: \"always\" | \"interacting\" | \"automatic\" | \"never\"; /** Hide the row when `count === 1` under `indexDisplay=\"automatic\"`. @defaultValue `true` */ readonly hidesForSinglePage?: boolean; /** Enables press-drag scrubbing across the dot row. @defaultValue `true` */ readonly allowsContinuousInteraction?: boolean; /** Disables the whole control. @defaultValue `false` */ readonly disabled?: boolean; /** Base id for the deterministic per-dot ids (`${id}-tab-${i}`). */ readonly id?: string; /** Required accessible name (the tablist renders no visible label). */ readonly \"aria-label\"?: string; /** Required accessible name via reference (alternative to `aria-label`). */ readonly \"aria-labelledby\"?: string; }",
+      "typeOnly": true
     }
   },
   "./picker": {
@@ -1082,13 +1402,13 @@
     },
     "PickerVariant": {
       "kind": "type",
-      "signature": "type PickerVariant = \"menu\" | \"wheel\" | \"segmented\";",
+      "signature": "type PickerVariant = \"menu\" | \"wheel\" | \"segmented\" | \"radioGroup\";",
       "typeOnly": true
     }
   },
   "./progress-indicator": {
     "LiquidColor": {
-      "from": "../liquid-component-props-DtcyVzJk.js",
+      "from": "../liquid-component-props-CScwo9-v.js",
       "kind": "re-export",
       "typeOnly": false
     },
@@ -1114,6 +1434,32 @@
     "Size": {
       "kind": "unknown",
       "typeOnly": false
+    }
+  },
+  "./search-field": {
+    "ControlProps": {
+      "kind": "unknown",
+      "typeOnly": false
+    },
+    "SearchField": {
+      "kind": "value",
+      "signature": "declare const SearchField: { ({ value, defaultValue, onChange, placeholder, children, scope, defaultScope, onScopeChange, scopeActivation, active, defaultActive, onActiveChange, showsCancelButton, onCancel, onClear, clearLabel, cancelLabel, disabled, className, ref, \"aria-label\": ariaLabel, \"aria-labelledby\": ariaLabelledby, }: SearchFieldProps): ReactElement; displayName: string; } & { Scope: { (_props: SearchFieldScopeProps): null; displayName: string; }; };",
+      "typeOnly": false
+    },
+    "SearchFieldProps": {
+      "kind": "interface",
+      "signature": "interface SearchFieldProps extends Omit<ControlProps<HTMLInputElement>, \"ref\"> { /** * Controlled query text. Passing this switches SearchField to controlled * mode for the query triad: the rendered input value always reflects this * prop and the consumer owns it via {@link SearchFieldProps.onChange}. */ readonly value?: string; /** * Uncontrolled seed for the internal query text (read once on mount; * ignored once {@link SearchFieldProps.value} is supplied). * * @defaultValue `\"\"` */ readonly defaultValue?: string; /** * Fires with the next full query string on every edit and on clear (`\"\"`), * in both controlled and uncontrolled modes; never while `disabled`. */ readonly onChange?: (next: string) => void; /** The field's prompt/placeholder text. Not a substitute for the accessible name. */ readonly placeholder?: string; /** * The scope bar's segments \u2014 0..N {@link SearchField.Scope} children * (children role: `items`). The scope bar renders only when at least one * `.Scope` child is supplied AND the `scopeActivation` reveal predicate is * met. Non-`SearchField.Scope` children are a dev-mode `console.error`, * filtered in production. */ readonly children?: ReactNode; /** * Controlled scope selection. Passing this switches SearchField to * controlled mode for the scope triad. Present only when * {@link SearchField.Scope} children are supplied. Selection identity is the * scope's `value` (never the label). A value matching no scope resolves to * no selection. */ readonly scope?: string; /** * Uncontrolled seed for the internal scope selection (ignored once * {@link SearchFieldProps.scope} is supplied). * * @defaultValue the first `SearchField.Scope`'s `value` */ readonly defaultScope?: string; /** * Fires with the next selected scope's `value` whenever the scope selection * moves. Purely presentational \u2014 does not filter the query results (the * caller owns filtering). */ readonly onScopeChange?: (next: string) => void; /** Governs when the scope bar reveals. @defaultValue `\"onTextEntry\"` */ readonly scopeActivation?: SearchFieldScopeActivation; /** * Controlled active/presentation state. Passing this switches SearchField * to controlled mode for the (optional) active triad. If omitted, active * is internally managed off focus/blur. */ readonly active?: boolean; /** * Uncontrolled seed for the internal active state (ignored once * {@link SearchFieldProps.active} is supplied). * * @defaultValue `false` */ readonly defaultActive?: boolean; /** Fires with the next boolean whenever the active/presentation state resolves. */ readonly onActiveChange?: (next: boolean) => void; /** * Governs whether the outer cancel button ships while active. * * @defaultValue `true` (iOS-faithful \u2014 the sim shows the cancel button on * focus). Set `false` on a fine-pointer host that wants only the inline * clear affordance. */ readonly showsCancelButton?: boolean; /** Fires when the outer cancel button is tapped (defocus + reset). */ readonly onCancel?: () => void; /** Fires when the in-field clear button is tapped (query resets to `\"\"`). */ readonly onClear?: () => void; /** Accessible name override for the in-field clear button. @defaultValue `\"Clear search\"` */ readonly clearLabel?: string; /** Accessible name override for the outer cancel button. @defaultValue `\"Cancel\"` */ readonly cancelLabel?: string; /** * When `true`, sets the native `disabled` attribute on the inner input: the * field is removed from the tab order, all interaction is suppressed, and a * `data-disabled` styling hook dims the surface. */ readonly disabled?: boolean; /** Required accessible name for the field. The `placeholder` is not a substitute. */ readonly \"aria-label\"?: string; /** Required accessible name for the field, via a referenced element. */ readonly \"aria-labelledby\"?: string; /** * Forwarded ref to the rendered element \u2014 the native `<input type=\"search\">` * (charter \u00a74 truthful ref; the `<search>` landmark is never the ref * target). */ readonly ref?: Ref<HTMLInputElement>; }",
+      "typeOnly": true
+    },
+    "SearchFieldScopeActivation": {
+      "kind": "type",
+      "signature": "type SearchFieldScopeActivation = \"onTextEntry\" | \"onSearchPresentation\";",
+      "typeOnly": true
+    },
+    "SearchFieldScopeProps": {
+      "kind": "interface",
+      "signature": "interface SearchFieldScopeProps { /** * Stable, **unique** key \u2014 the collection identity (\u00a716.6) AND the * controlled value committed when this scope is selected. Resolved through * the shared `shared/collection` contract; duplicate `value`s across * `.Scope`s are a dev-mode `console.error` (first wins in production). * Identity is `value`, never the label, so two scopes may share a visible * label. */ readonly value: string; /** When `true`, the scope is greyed, ignores taps, and is keyboard-skipped. */ readonly disabled?: boolean; /** Visible scope segment content (children role: `label`). */ readonly children: ReactNode; }",
+      "typeOnly": true
     }
   },
   "./segmented-control": {
@@ -1152,7 +1498,7 @@
       "typeOnly": false
     },
     "LiquidColor": {
-      "from": "../liquid-component-props-DtcyVzJk.js",
+      "from": "../liquid-component-props-CScwo9-v.js",
       "kind": "re-export",
       "typeOnly": false
     },
@@ -1200,7 +1546,7 @@
   },
   "./slider": {
     "LiquidColor": {
-      "from": "../liquid-component-props-DtcyVzJk.js",
+      "from": "../liquid-component-props-CScwo9-v.js",
       "kind": "re-export",
       "typeOnly": false
     },
@@ -1252,6 +1598,37 @@
       "kind": "interface",
       "signature": "interface StepperValueProps extends StepperCommonProps { /** * Controlled value. Passing this switches Stepper to controlled mode: the * rendered value always reflects this (clamped) and the consumer owns it * via {@link StepperValueProps.onChange}. */ readonly value?: number; /** * Uncontrolled seed for the internal value (ignored once * {@link StepperValueProps.value} is supplied). Clamped into `[min, max]`. * * @defaultValue `min` (when bounded), else `0` */ readonly defaultValue?: number; /** * Fires with the next clamped value whenever the value changes. Called in * both controlled and uncontrolled modes. */ readonly onChange?: (next: number) => void; /** * Lower bound of the value range. * * @defaultValue `undefined` (unbounded) */ readonly min?: number; /** * Upper bound of the value range. * * @defaultValue `undefined` (unbounded) */ readonly max?: number; /** * Increment / decrement magnitude. A zero, `NaN`, non-finite, or negative * `step` coerces to the default `1` (a negative `step` no longer reverses * direction). * * @defaultValue `1` */ readonly step?: number; /** Not on the value branch \u2014 callback-only mode is mutually exclusive with a value binding (charter \u00a76). */ readonly onIncrement?: never; /** See {@link StepperValueProps.onIncrement}. */ readonly onDecrement?: never; }",
       "typeOnly": true
+    }
+  },
+  "./tabs": {
+    "LiquidColor": {
+      "from": "../liquid-component-props-CScwo9-v.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "LiquidTintValue": {
+      "from": "../liquid-component-props-CScwo9-v.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "TabItem": {
+      "kind": "interface",
+      "signature": "interface TabItem { /** Stable key \u2014 the controlled value committed when this tab is selected. */ readonly value: string; /** Visible tab label, routed through `Text` (`variant=\"caption\"`). */ readonly label: ReactNode; /** Optional leading icon (the SwiftUI `systemImage:` analogue). */ readonly icon?: ReactNode; /** Optional badge value \u2014 a red notification capsule (`.badge(_:)` analogue). */ readonly badge?: number | string; /** When `true`, this tab is greyed, ignores taps, and is keyboard-skipped. */ readonly disabled?: boolean; /** The panel content Tabs mounts when this tab is selected. */ readonly content: ReactNode; }",
+      "typeOnly": true
+    },
+    "Tabs": {
+      "kind": "value",
+      "signature": "declare const Tabs: ({ items, value, defaultValue, onChange, disabled, orientation, tint, className, ref, \"aria-label\": ariaLabel, \"aria-labelledby\": ariaLabelledby, }: TabsProps) => ReactElement;",
+      "typeOnly": false
+    },
+    "TabsProps": {
+      "kind": "interface",
+      "signature": "interface TabsProps extends TintableControlProps<HTMLDivElement> { /** The tabs, rendered in order. At least one item is required. */ readonly items: readonly TabItem[]; /** * Controlled selected-tab key. Passing this switches Tabs to controlled * mode: the rendered selection always reflects this value and the consumer * owns it via {@link TabsProps.onChange}. */ readonly value?: string; /** * Uncontrolled seed for the internal selection (ignored once * {@link TabsProps.value} is supplied). * * @defaultValue `items[0].value` */ readonly defaultValue?: string; /** * Fires with the newly selected tab's `value` on activation. A same-value * activation is dropped (no-op policy, ADR-0015). */ readonly onChange?: (value: string) => void; /** * When `true`, the whole control is dimmed, removed from the tab order, and * all interaction is suppressed. */ readonly disabled?: boolean; /** * Layout axis of the tab bar. Only `\"horizontal\"` is implemented in v1 * (spec `## Out of scope`); the root still stamps `data-orientation`. * * @defaultValue `\"horizontal\"` */ readonly orientation?: \"horizontal\" | \"vertical\"; /** Accessible name for the `role=\"tablist\"` bar \u2014 required (no default text). */ readonly \"aria-label\"?: string; /** Accessible name reference for the `role=\"tablist\"` bar. */ readonly \"aria-labelledby\"?: string; }",
+      "typeOnly": true
+    },
+    "TintableControlProps": {
+      "kind": "unknown",
+      "typeOnly": false
     }
   },
   "./text": {
@@ -1319,6 +1696,36 @@
       "typeOnly": true
     }
   },
+  "./text-editor": {
+    "LiquidColor": {
+      "from": "../liquid-component-props-CScwo9-v.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "LiquidTintValue": {
+      "kind": "unknown",
+      "typeOnly": false
+    },
+    "TextEditor": {
+      "kind": "value",
+      "signature": "declare const TextEditor: ({ value, defaultValue, onChange, placeholder, rows, disabled, tint, className, id, name, required, invalid, \"aria-label\": ariaLabel, \"aria-labelledby\": ariaLabelledby, \"aria-describedby\": ariaDescribedby, \"aria-invalid\": ariaInvalidProp, \"aria-errormessage\": ariaErrorMessage, autoComplete, inputMode, readOnly, maxLength, minLength, onFocus, onBlur, ref, }: TextEditorProps) => ReactElement;",
+      "typeOnly": false
+    },
+    "TextEditorInputMode": {
+      "kind": "type",
+      "signature": "type TextEditorInputMode = \"none\" | \"text\" | \"search\" | \"tel\" | \"url\" | \"email\" | \"numeric\" | \"decimal\";",
+      "typeOnly": true
+    },
+    "TextEditorProps": {
+      "kind": "interface",
+      "signature": "interface TextEditorProps extends Omit<TintableControlProps, \"ref\">, Pick<AriaAttributes, \"aria-label\" | \"aria-labelledby\" | \"aria-describedby\" | \"aria-invalid\" | \"aria-errormessage\"> { /** Ref forwarded to the native `<textarea>` \u2014 the editor's only interactive element. */ readonly ref?: Ref<HTMLTextAreaElement>; /** * Controlled current text value. Passing this switches TextEditor to * controlled mode: the rendered value always reflects this prop and the * consumer owns it via {@link TextEditorProps.onChange}. */ readonly value?: string; /** * Uncontrolled seed for the internal value (ignored once * {@link TextEditorProps.value} is supplied). Read once, on mount. * * @defaultValue `\"\"` */ readonly defaultValue?: string; /** * Fires with the next string whenever the editor content changes \u2014 the * SwiftUI `Binding<String>` write-back analogue. Never called while * {@link TextEditorProps.disabled} or {@link TextEditorProps.readOnly}. */ readonly onChange?: (next: string) => void; /** * Empty-state prompt text (**Resolved Q1** \u2014 adopted for library * consistency with TextField; SwiftUI `TextEditor` has no native * placeholder). */ readonly placeholder?: string; /** * Fixed native row count (**Resolved Q2** \u2014 no auto-grow, a separate axis * from TextField's `lineLimit`/`sizing`). * * @defaultValue `6` */ readonly rows?: number; /** * When `true`, the native `disabled` attribute is set: the editor is * removed from the tab order and all input is suppressed. No visible dim * step is applied (**Resolved Q5**). */ readonly disabled?: boolean; /** * System-accent of the caret and selection highlight (**Resolved Q4**). * * @defaultValue `\"blue\"` */ readonly tint?: LiquidTintValue; /** Native form field name. */ readonly name?: string; /** Explicit id for the native textarea; falls back to a generated stable id. */ readonly id?: string; /** Marks the editor required \u2014 sets the native `required` + `aria-required`. */ readonly required?: boolean; /** * Marks the editor invalid \u2014 sets `aria-invalid=\"true\"`. An explicit * `aria-invalid` on the same element always wins. */ readonly invalid?: boolean; /** Native `autocomplete` passthrough. */ readonly autoComplete?: string; /** Native `inputmode` passthrough. */ readonly inputMode?: TextEditorInputMode; /** * When `true`, the editor stays focusable and its value submits with the * enclosing form, but no edit is possible; `onChange` is hard-suppressed. */ readonly readOnly?: boolean; /** Native `maxlength` passthrough. */ readonly maxLength?: number; /** Native `minlength` passthrough. */ readonly minLength?: number; /** Low-level native passthrough; never fires while {@link TextEditorProps.disabled}. */ readonly onFocus?: (event: FocusEvent<HTMLTextAreaElement>) => void; /** Low-level native passthrough; never fires while {@link TextEditorProps.disabled}. */ readonly onBlur?: (event: FocusEvent<HTMLTextAreaElement>) => void; }",
+      "typeOnly": true
+    },
+    "TintableControlProps": {
+      "kind": "unknown",
+      "typeOnly": false
+    }
+  },
   "./text-field": {
     "LineLimit": {
       "kind": "interface",
@@ -1326,7 +1733,7 @@
       "typeOnly": true
     },
     "LiquidColor": {
-      "from": "../liquid-component-props-DtcyVzJk.js",
+      "from": "../liquid-component-props-CScwo9-v.js",
       "kind": "re-export",
       "typeOnly": false
     },
@@ -1371,7 +1778,7 @@
   },
   "./toggle": {
     "LiquidColor": {
-      "from": "../liquid-component-props-DtcyVzJk.js",
+      "from": "../liquid-component-props-CScwo9-v.js",
       "kind": "re-export",
       "typeOnly": false
     },
