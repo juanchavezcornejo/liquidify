@@ -33,7 +33,7 @@ const VIEWPORTS = [
 test.describe("Popover", () => {
   test("a trigger presents the anchored bubble with a caret", { tag: ["@safari", "@firefox"] }, async ({ page }) => {
     await page.goto(STORY)
-    const section = page.getByText("States & Content").locator("..")
+    const section = page.getByText("States & Content").locator("../..")
     await expect(page.getByRole("dialog")).toHaveCount(0)
     await section.getByRole("button", { name: "Show popover" }).click()
     await expect(page.getByRole("dialog")).toBeVisible()
@@ -42,7 +42,7 @@ test.describe("Popover", () => {
 
   test("dismissed: an outside tap dismisses the bubble", { tag: ["@safari", "@firefox"] }, async ({ page }) => {
     await page.goto(STORY)
-    const section = page.getByText("States & Content").locator("..")
+    const section = page.getByText("States & Content").locator("../..")
     await section.getByRole("button", { name: "Show popover" }).click()
     await expect(page.getByRole("dialog")).toBeVisible()
     await page.mouse.click(5, 5)
@@ -51,7 +51,7 @@ test.describe("Popover", () => {
 
   test("dismissed: Escape closes the bubble and restores focus to the trigger", async ({ page }) => {
     await page.goto(STORY)
-    const section = page.getByText("States & Content").locator("..")
+    const section = page.getByText("States & Content").locator("../..")
     const showPopover = section.getByRole("button", { name: "Show popover" })
     await showPopover.click()
     await expect(page.getByRole("dialog")).toBeVisible()
@@ -62,7 +62,7 @@ test.describe("Popover", () => {
 
   test("dismissed: focus leaving the panel (Tab-out) closes it and restores focus to the trigger", async ({ page }) => {
     await page.goto(STORY)
-    const section = page.getByText("Placement").locator("..")
+    const section = page.getByText("Placement").locator("../..")
     const bottom = section.getByRole("button", { name: "Bottom" })
     await bottom.click()
     await expect(page.getByRole("dialog")).toBeVisible()
@@ -75,7 +75,7 @@ test.describe("Popover", () => {
     page,
   }) => {
     await page.goto(STORY)
-    const section = page.getByText("States & Content").locator("..")
+    const section = page.getByText("States & Content").locator("../..")
     await section.getByRole("button", { name: "Show popover" }).click()
     await expect(page.getByRole("dialog")).toBeVisible()
     const blocking = await runAxeWithHigPolicy(page, ".lq-popover")
@@ -84,7 +84,7 @@ test.describe("Popover", () => {
 
   test("forced-colors: the trigger keeps a visible focus ring (WCAG 2.4.7)", async ({ page }) => {
     await page.goto(STORY)
-    const section = page.getByText("States & Content").locator("..")
+    const section = page.getByText("States & Content").locator("../..")
     await expectForcedColorsFocusRing(page, section.getByRole("button", { name: "Show popover" }))
   })
 
@@ -93,7 +93,7 @@ test.describe("Popover", () => {
       await page.emulateMedia({ reducedMotion: "reduce" })
       await page.setViewportSize({ width: vp.width, height: vp.height })
       await page.goto(STORY)
-      const section = page.getByText("States & Content").locator("..")
+      const section = page.getByText("States & Content").locator("../..")
       await section.getByRole("button", { name: "Show popover" }).click()
       await expect(page.getByRole("dialog")).toBeVisible()
       await expect(page).toHaveScreenshot(`popover-default-${vp.name}.png`, {
@@ -109,7 +109,7 @@ test.describe("Popover", () => {
     await page.emulateMedia({ reducedMotion: "reduce" })
     await page.setViewportSize({ width: 768, height: 600 })
     await page.goto(STORY)
-    const section = page.getByText("States & Content").locator("..")
+    const section = page.getByText("States & Content").locator("../..")
     await section.getByRole("button", { name: "Show popover" }).click()
     await expect(page.getByRole("dialog")).toBeVisible()
     await expect(page).toHaveScreenshot("popover-default-md.png", {
@@ -122,7 +122,7 @@ test.describe("Popover", () => {
     await page.emulateMedia({ reducedMotion: "reduce" })
     await page.setViewportSize({ width: 768, height: 600 })
     await page.goto(STORY)
-    const section = page.getByText("States & Content").locator("..")
+    const section = page.getByText("States & Content").locator("../..")
     await section.getByRole("button", { name: "Show popover" }).click()
     await expect(page.getByRole("dialog")).toBeVisible()
     await expect(page).toHaveScreenshot("popover-default-md.png", {
