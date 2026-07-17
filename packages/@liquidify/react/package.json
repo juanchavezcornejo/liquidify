@@ -23,6 +23,10 @@
       "types": "./dist/entries/toggle.d.ts",
       "import": "./dist/entries/toggle.js"
     },
+    "./tooltip": {
+      "types": "./dist/entries/tooltip.d.ts",
+      "import": "./dist/entries/tooltip.js"
+    },
     "./slider": {
       "types": "./dist/entries/slider.d.ts",
       "import": "./dist/entries/slider.js"

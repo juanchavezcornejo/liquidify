@@ -182,6 +182,8 @@ export type {
 export { TextField } from "./components/text-field/text-field"
 export type { ToggleProps, ToggleSize } from "./components/toggle/toggle"
 export { Toggle } from "./components/toggle/toggle"
+export type { TooltipAlign, TooltipPlacement, TooltipProps } from "./components/tooltip/tooltip"
+export { DEFAULT_TOOLTIP_DELAY_MS, Tooltip } from "./components/tooltip/tooltip"
 export type { IconName, IconProps } from "./icon"
 export { ICON_NAMES, Icon } from "./icon"
 export type {
