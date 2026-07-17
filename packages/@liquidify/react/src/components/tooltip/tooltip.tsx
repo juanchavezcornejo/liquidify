@@ -35,7 +35,7 @@
  * remains a follow-up (spec Open questions §7).
  */
 import type { ReactElement, ReactNode } from "react"
-import { useCallback, useEffect, useRef } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import { flushSync } from "react-dom"
 import type { PresentationalProps } from "../../liquid-component-props"
 import { useMergedRefs } from "../../shared/merge-refs"
@@ -145,6 +145,12 @@ export const Tooltip = ({
 
   const panelRef = useRef<HTMLDivElement | null>(null)
   const mergedPanelRef = useMergedRefs(panelRef, forwardedRef)
+  // The trigger DOM node, captured through the Slot chain. Show/hide wiring
+  // rides NATIVE listeners on this node (not React props merged onto the
+  // consumer's element): a curated component trigger (e.g. Button) does not
+  // forward arbitrary focus/pointer handler props, so prop merging silently
+  // drops them — native listeners work with any trigger element.
+  const [triggerEl, setTriggerEl] = useState<HTMLElement | null>(null)
 
   // One pending timer at a time: either the hover-open delay or the
   // leave-grace hide. Cleared on every transition and on unmount.
@@ -192,6 +198,45 @@ export const Tooltip = ({
     }, HOVER_GRACE_MS)
   }, [clearTimer, isOpen, setOpen])
 
+  // Trigger show/hide wiring: native listeners on the trigger node (see
+  // `triggerEl` above). Focus shows immediately; blur hides; pointer-enter
+  // arms the delay; pointer-leave cancels or schedules the grace hide.
+  useEffect(() => {
+    if (triggerEl === null) return
+    const onFocus = (): void => show()
+    const onBlur = (): void => hide()
+    const onEnter = (): void => onTriggerPointerEnter()
+    const onLeave = (): void => onTriggerPointerLeave()
+    triggerEl.addEventListener("focus", onFocus)
+    triggerEl.addEventListener("blur", onBlur)
+    triggerEl.addEventListener("pointerenter", onEnter)
+    triggerEl.addEventListener("pointerleave", onLeave)
+    return () => {
+      triggerEl.removeEventListener("focus", onFocus)
+      triggerEl.removeEventListener("blur", onBlur)
+      triggerEl.removeEventListener("pointerenter", onEnter)
+      triggerEl.removeEventListener("pointerleave", onLeave)
+    }
+  }, [triggerEl, show, hide, onTriggerPointerEnter, onTriggerPointerLeave])
+
+  // The `aria-describedby` linkage is ALSO stamped imperatively on the
+  // trigger node: Popup.Trigger stamps it as a merged React prop, but a
+  // curated component trigger (Button) does not forward unknown aria-* props
+  // to its DOM element, so the merged prop dies there (the same gap that
+  // motivated the native listeners above; follow-up: curated components
+  // should forward merged ARIA/data attributes). On a plain-element trigger
+  // both paths write the identical value.
+  useEffect(() => {
+    if (triggerEl === null) return
+    const panelId = panelRef.current?.id
+    if (isOpen && panelId !== undefined) {
+      triggerEl.setAttribute("aria-describedby", panelId)
+      return () => triggerEl.removeAttribute("aria-describedby")
+    }
+    triggerEl.removeAttribute("aria-describedby")
+    return undefined
+  }, [triggerEl, isOpen])
+
   // Panel hover handlers ride native listeners on the panel node (the panel
   // is portalled by Popup; there is no prop seam for pointer events, and the
   // panel only exists while shown).
@@ -232,14 +277,7 @@ export const Tooltip = ({
   return (
     <Popup open={isOpen} onOpenChange={setOpen} placement={placement} align={align} ariaLinkage="describedby">
       <Popup.Trigger asChild toggleOnClick={false}>
-        <Slot
-          onFocus={show}
-          onBlur={hide}
-          onPointerEnter={onTriggerPointerEnter}
-          onPointerLeave={onTriggerPointerLeave}
-        >
-          {trigger}
-        </Slot>
+        <Slot ref={setTriggerEl}>{trigger}</Slot>
       </Popup.Trigger>
       <Popup.Content
         ref={mergedPanelRef}

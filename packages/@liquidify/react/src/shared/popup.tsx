@@ -205,7 +205,18 @@ const PopupRoot = ({
       if (e.key !== "Escape") return
       e.preventDefault()
       close()
-      triggerRef.current?.focus()
+      // Restore focus to the trigger ONLY when focus is currently within THIS
+      // popup (its trigger or its panel). Every open popup carries this
+      // document-level listener, so one Escape closes them all — an
+      // unconditional restore would let the LAST popup steal focus to its own
+      // trigger (observed with several defaultOpen tooltips on one page).
+      const active = document.activeElement
+      const withinThisPopup =
+        active === null ||
+        active === document.body ||
+        triggerRef.current?.contains(active) === true ||
+        panelRef.current?.contains(active) === true
+      if (withinThisPopup) triggerRef.current?.focus()
     }
     const onPointerDown = (e: PointerEvent): void => {
       const t = e.target as Node
@@ -438,6 +449,26 @@ const PopupContent = ({
   const onAnimationEnd = (e: AnimationEvent<HTMLElement>): void => {
     if (e.target === panelRef.current && !isOpen) setExiting(false)
   }
+
+  // Exit-hold safety valve: the hold assumes the closed render actually
+  // starts an exit animation (the `data-state="closed"` bloom-out). A custom
+  // `stateVocab` (Tooltip's `hidden`) matches no such keyframes, so
+  // `animationend` never fires and the node would stay mounted forever.
+  // After the closing commit, if no animation is running on the panel,
+  // unmount immediately.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: panelRef.current is read post-commit by design — the ref identity is stable and the effect must re-run on the exiting/isOpen transitions only.
+  useEffect(() => {
+    if (!exiting || isOpen) return
+    const panel = panelRef.current
+    if (panel === null) {
+      setExiting(false)
+      return
+    }
+    // Without the Web Animations API (jsdom) keep the hold — the unit tier
+    // drives `animationend` itself; a real engine always has getAnimations.
+    if (typeof panel.getAnimations !== "function") return
+    if (panel.getAnimations({ subtree: true }).length === 0) setExiting(false)
+  }, [exiting, isOpen])
 
   // While open: anchor the panel to the trigger through the shared geometry
   // layer. Every pass stamps the resolved coordinates + available size on the
