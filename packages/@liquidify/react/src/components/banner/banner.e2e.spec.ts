@@ -33,20 +33,29 @@ const VIEWPORTS = [
 ] as const
 
 test.describe("Banner", () => {
+  // The gallery's "States & Content" StoryBlock (spec-locked) carries two
+  // "Upload failed" banners — one with an enabled Retry action, one with it
+  // disabled — plus a "Styles" StoryBlock with five more implicit/explicit
+  // `status="info"` bars. Scope every locator to the one bar with an enabled
+  // Retry action so `bar`/button queries stay a single-element match instead
+  // of resolving ambiguously across the gallery (Playwright strict mode).
+  const openInfoBar = (page: import("@playwright/test").Page) =>
+    page.locator(".lq-banner").filter({ has: page.getByRole("button", { name: "Retry", disabled: false }) })
+
   test("renders the open info banner with title, message, action, and dismiss", async ({ page }) => {
     await page.goto(STORY)
-    const bar = page.locator(".lq-banner").first()
+    const bar = openInfoBar(page)
     await expect(bar).toBeVisible()
     await expect(bar).toContainText("Upload failed")
-    await expect(page.getByRole("button", { name: "Retry" })).toBeVisible()
-    await expect(page.getByRole("button", { name: "Dismiss" })).toBeVisible()
+    await expect(bar.getByRole("button", { name: "Retry" })).toBeVisible()
+    await expect(bar.getByRole("button", { name: "Dismiss" })).toBeVisible()
   })
 
   test("dismiss: pressing the dismiss control removes the banner", async ({ page }) => {
     await page.goto(STORY)
-    const bar = page.locator(".lq-banner").first()
+    const bar = openInfoBar(page)
     await expect(bar).toBeVisible()
-    await page.getByRole("button", { name: "Dismiss" }).first().click()
+    await bar.getByRole("button", { name: "Dismiss" }).click()
     await expect(bar).toHaveCount(0)
   })
 
@@ -54,8 +63,8 @@ test.describe("Banner", () => {
     page,
   }) => {
     await page.goto(STORY)
-    const bar = page.locator(".lq-banner").first()
-    await page.getByRole("button", { name: "Retry" }).click()
+    const bar = openInfoBar(page)
+    await bar.getByRole("button", { name: "Retry" }).click()
     await expect(bar).toBeVisible()
   })
 
@@ -71,7 +80,10 @@ test.describe("Banner", () => {
     await page.goto(STORY)
     const success = page.locator('.lq-banner[data-status="success"]')
     await expect(success).toHaveAttribute("role", "status")
-    const info = page.locator('.lq-banner[data-status="info"]')
+    // Multiple `status="info"` bars exist in the gallery (default-status bars
+    // in "States & Content" plus the explicit one in "Styles") — narrow to
+    // the "Styles" block's, identified by its unique message text.
+    const info = page.locator('.lq-banner[data-status="info"]').filter({ hasText: "Info message." })
     await expect(info).toHaveAttribute("role", "status")
   })
 
