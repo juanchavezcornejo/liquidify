@@ -119,12 +119,11 @@ test.describe("Tooltip", () => {
     test(`shown tooltip (label + caret) renders at ${viewport.name} — light`, async ({ page }) => {
       await page.setViewportSize({ width: viewport.width, height: viewport.height })
       await page.goto(STORY)
-      const section = page.getByTestId("shown-section")
-      // The portalled panel paints over the section's page area (top
-      // placement above its trigger), so the element screenshot captures
-      // label + caret without the panel being a DOM descendant.
-      await expect(page.locator(".lq-tooltip").first()).toBeVisible()
-      await expect(section).toHaveScreenshot(`tooltip-shown-${viewport.name}-light.png`, {
+      // Screenshot the portalled panel itself — the shown-section testid
+      // wraps only the trigger row, so a section capture crops the label out.
+      const panel = page.locator(".lq-tooltip").first()
+      await expect(panel).toBeVisible()
+      await expect(panel).toHaveScreenshot(`tooltip-shown-${viewport.name}-light.png`, {
         maxDiffPixelRatio: 0.005,
         maxDiffPixels: 100,
       })
@@ -133,9 +132,9 @@ test.describe("Tooltip", () => {
     test(`shown tooltip (label + caret) renders at ${viewport.name} — dark`, async ({ page }) => {
       await page.setViewportSize({ width: viewport.width, height: viewport.height })
       await page.goto(`${STORY}&globals=labTheme:dark`)
-      const section = page.getByTestId("shown-section")
-      await expect(page.locator(".lq-tooltip").first()).toBeVisible()
-      await expect(section).toHaveScreenshot(`tooltip-shown-${viewport.name}-dark.png`, {
+      const panel = page.locator(".lq-tooltip").first()
+      await expect(panel).toBeVisible()
+      await expect(panel).toHaveScreenshot(`tooltip-shown-${viewport.name}-dark.png`, {
         maxDiffPixelRatio: 0.005,
         maxDiffPixels: 100,
       })
