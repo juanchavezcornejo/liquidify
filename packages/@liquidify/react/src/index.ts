@@ -150,6 +150,8 @@ export type {
   TextWrap,
 } from "./components/text/text"
 export { Text } from "./components/text/text"
+export type { TextEditorInputMode, TextEditorProps } from "./components/text-editor/text-editor"
+export { TextEditor } from "./components/text-editor/text-editor"
 export type {
   LineLimit,
   TextFieldMultilineProps,
