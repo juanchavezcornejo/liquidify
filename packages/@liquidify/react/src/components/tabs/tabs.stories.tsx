@@ -1,6 +1,7 @@
 "use client"
 
 import type { Meta, StoryObj } from "@storybook/react"
+import { Icon } from "../../icon"
 import { LIQUID_COLORS } from "../../liquid-component-props"
 import { Caption, Row, Stack, StoryBlock } from "../../story-kit"
 // TEMPORARY (Phase-5 staging): the Tabs CSS lives in the staging file
@@ -36,6 +37,15 @@ const BADGED_ITEMS: TabItem[] = [
   { value: "watch-now", label: "Watch Now", badge: 8, content: "Watch Now panel" },
   { value: "library", label: "Library", content: "Library panel" },
   { value: "search", label: "Search", badge: "!", content: "Search panel" },
+]
+
+// Icon-bearing tabs (the SwiftUI `.tabItem { Label(_, systemImage:) }` shape) so
+// the badge's pinned-to-icon geometry from the brief is exercised — the red
+// circle/capsule sits over the icon's top-right, not inline after a bare label.
+const ICON_ITEMS: TabItem[] = [
+  { value: "watch-now", label: "Watch Now", icon: <Icon name="image" />, content: "Watch Now panel" },
+  { value: "library", label: "Library", icon: <Icon name="bookmark" />, badge: 8, content: "Library panel" },
+  { value: "search", label: "Search", icon: <Icon name="search" />, badge: "!", content: "Search panel" },
 ]
 
 const DISABLED_ITEMS: TabItem[] = [
@@ -81,6 +91,10 @@ export const Default: Story = {
           <Stack gap="var(--lq-space-8)">
             <Tabs aria-label="With badges" items={BADGED_ITEMS} />
             <Caption>with badges</Caption>
+          </Stack>
+          <Stack gap="var(--lq-space-8)">
+            <Tabs aria-label="With icons and badges" items={ICON_ITEMS} />
+            <Caption>icons + pinned badge</Caption>
           </Stack>
         </Row>
       </StoryBlock>

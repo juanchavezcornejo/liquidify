@@ -127,6 +127,10 @@
 }
 
 .lq-tabs-label {
+  /* iOS tab labels stay single-line; a two-word label (e.g. "Watch Now") must
+     not wrap and make the selected cell read taller than its single-word
+     neighbours — the bar grows in width instead (inline-flex root). */
+  white-space: nowrap;
   font-size: var(--lq-font-size-caption1);
   line-height: var(--lq-line-height-caption1);
   letter-spacing: var(--lq-letter-spacing-caption1);

@@ -214,14 +214,21 @@ export const Tabs = ({
   const lens = useLiquidLens(chipRef, { shape: "pill", ...LENS_PRESETS.segmented })
   const seeded = useRef(false)
 
-  // One tab's width off the live bar box so the chip's px target follows the
-  // container width without re-encoding lengths in JS.
-  const tabWidth = useCallback((): number => {
-    const rect = barRef.current?.getBoundingClientRect()
-    if (rect === undefined || rect.width === 0 || items.length === 0) return 1
-    /* v8 ignore next -- browser-only measured width; jsdom returns a 0-width rect so the fallback above is what tests exercise */
-    return rect.width / items.length
-  }, [items.length])
+  // The chip's px target, measured off the live layout: the selected tab
+  // button's left edge relative to the chip track. This follows the *actual*
+  // button box — so it honours the bar's `--lq-tabs-pad` inset and inter-tab
+  // `--lq-tabs-gap` — instead of an even `barWidth / N` split that lands the
+  // chip short of every non-first tab. No length is re-encoded in JS: both
+  // offsets come straight from the DOM.
+  const chipOffset = useCallback((index: number): number => {
+    const bar = barRef.current
+    const track = bar?.querySelector<HTMLElement>(".lq-tabs-indicator-track")
+    const tab = bar?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[index]
+    const barBox = bar?.getBoundingClientRect()
+    if (track == null || tab == null || barBox === undefined || barBox.width === 0) return 0
+    /* v8 ignore next -- browser-only measured geometry; jsdom returns 0-width rects so the width===0 fallback above is what tests exercise */
+    return tab.getBoundingClientRect().left - track.getBoundingClientRect().left
+  }, [])
 
   // Seed the chip immediately on mount, then glide it on every later selection
   // change (a parent-driven controlled value repositions it too). No selection →
@@ -229,9 +236,9 @@ export const Tabs = ({
   // engine idle mode (the chip cuts instead of gliding) — no component work.
   useEffect(() => {
     if (lens === null || selectedIndex < 0) return
-    lens.moveTo(selectedIndex * tabWidth(), { immediate: !seeded.current })
+    lens.moveTo(chipOffset(selectedIndex), { immediate: !seeded.current })
     seeded.current = true
-  }, [lens, selectedIndex, tabWidth])
+  }, [lens, selectedIndex, chipOffset])
 
   const focusTab = (index: number): void => {
     barRef.current?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[index]?.focus()
