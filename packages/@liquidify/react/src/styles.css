@@ -7924,3 +7924,158 @@
   inset-inline-end: calc(-1 * var(--lq-tabs-badge-offset));
   margin-inline-start: 0;
 }
+
+/* ======================================================================== */
+/* ColorPicker (LQ-725) — the well trigger + Popup-composed frosted picker  */
+/* sheet (spectrum / hue / opacity tracks + hex field).                     */
+/*                                                                          */
+/* Tokens-only (ADR-0003/0025), `.lq-color-picker*`-namespaced. The rim is a */
+/* fixed system-hue conic gradient — theme-INVARIANT, never tinted. The     */
+/* selected colour is the single runtime carve-out, delivered via the       */
+/* `--lq-color-picker-value` custom prop written inline on the well.        */
+/* ======================================================================== */
+
+.lq-color-picker {
+  /* One padding token feeding BOTH axes (ADR-0026, padding_symmetry-ready): the
+     label -> well row gap and the sheet content inset. */
+  --lq-color-picker-pad: var(--lq-space-8);
+  /* Well geometry. */
+  --lq-color-picker-well-size: var(--lq-space-24);
+  --lq-color-picker-rim-w: var(--lq-space-2);
+  /* Fixed system chrome: the full-hue conic rainbow rim. Theme-INVARIANT — it
+     is composed from the fixed `-default-light` system hues so it renders
+     identically in light and dark, and it is never tinted or recoloured. */
+  --lq-color-picker-rim: conic-gradient(
+    var(--lq-color-system-red-default-light),
+    var(--lq-color-system-orange-default-light),
+    var(--lq-color-system-yellow-default-light),
+    var(--lq-color-system-green-default-light),
+    var(--lq-color-system-teal-default-light),
+    var(--lq-color-system-cyan-default-light),
+    var(--lq-color-system-blue-default-light),
+    var(--lq-color-system-indigo-default-light),
+    var(--lq-color-system-purple-default-light),
+    var(--lq-color-system-pink-default-light),
+    var(--lq-color-system-red-default-light)
+  );
+  /* The selected colour. The inline `--lq-color-picker-value` custom prop on the
+     well always overrides this; the declaration here is the resting fallback and
+     the static-analysis anchor (token_refs_exist). */
+  --lq-color-picker-value: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
+
+  display: inline-flex;
+  align-items: center;
+  gap: var(--lq-color-picker-pad);
+  box-sizing: border-box;
+}
+
+.lq-color-picker[data-disabled] {
+  /* Non-colour disabled signal (ADR-0019): a dim + inert treatment, never a
+     colour shift. */
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+/* --- label row -------------------------------------------------------------- */
+
+.lq-color-picker-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--lq-color-picker-pad);
+  cursor: default;
+}
+
+/* --- the well (trigger) ----------------------------------------------------- */
+
+.lq-color-picker-well {
+  position: relative;
+  box-sizing: border-box;
+  inline-size: var(--lq-color-picker-well-size);
+  block-size: var(--lq-color-picker-well-size);
+  flex: none;
+  padding: 0;
+  border: none;
+  border-radius: var(--lq-radius-pill);
+  /* The conic rainbow rim is the well's own background; the centre disc is
+     stacked on top via ::after. No glass — a gradient plus a fill. */
+  background: var(--lq-color-picker-rim);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.lq-color-picker-well::after {
+  content: "";
+  position: absolute;
+  inset: var(--lq-color-picker-rim-w);
+  border-radius: var(--lq-radius-pill);
+  /* The centre disc — the selected colour (runtime carve-out). */
+  background: var(--lq-color-picker-value);
+}
+
+/* Coarse-pointer touch clamp: the swatch never falls below the 44pt floor. */
+@media (pointer: coarse) and (hover: none) {
+  .lq-color-picker-well {
+    min-inline-size: var(--lq-hit-target-touch);
+    min-block-size: var(--lq-hit-target-touch);
+  }
+}
+
+/* WCAG 2.2 SC 2.4.13 two-stop focus ring (keyboard only). */
+.lq-color-picker-well:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 var(--lq-space-2) var(--lq-color-bg-primary),
+    0 0 0 calc(2 * var(--lq-space-2)) var(--lq-color-accent);
+}
+
+/* --- the picker sheet (frosted, Popup-owned glass) -------------------------- */
+
+.lq-color-picker-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lq-color-picker-pad);
+  padding: var(--lq-color-picker-pad);
+  inline-size: var(--lq-space-64);
+}
+
+/* The spectrum / hue / opacity tracks (queried against the wrapper, not the
+   portalled sheet — see color-picker.tsx). */
+.lq-color-picker-fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lq-color-picker-pad);
+  inline-size: var(--lq-space-64);
+}
+
+.lq-color-picker-spectrum {
+  position: relative;
+  inline-size: 100%;
+  block-size: var(--lq-space-48);
+  border-radius: var(--lq-radius-8);
+}
+
+.lq-color-picker-hue,
+.lq-color-picker-opacity {
+  position: relative;
+  inline-size: 100%;
+  block-size: var(--lq-space-8);
+  border-radius: var(--lq-radius-pill);
+}
+
+.lq-color-picker-hue {
+  background: var(--lq-color-picker-rim);
+}
+
+.lq-color-picker-opacity {
+  background: var(--lq-color-picker-value);
+}
+
+.lq-color-picker-hex {
+  box-sizing: border-box;
+  inline-size: 100%;
+  padding: var(--lq-color-picker-pad);
+  border: none;
+  border-radius: var(--lq-radius-8);
+  background: light-dark(var(--lq-color-bg-secondary), var(--lq-color-bg-secondary));
+  color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
+}

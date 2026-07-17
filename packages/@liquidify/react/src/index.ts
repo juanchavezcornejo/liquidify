@@ -68,6 +68,8 @@ export type {
   ButtonVariant,
 } from "./components/button/button"
 export { Button } from "./components/button/button"
+export type { ColorPickerProps } from "./components/color-picker/color-picker"
+export { ColorPicker } from "./components/color-picker/color-picker"
 export type {
   ContextMenuItem,
   ContextMenuItemRole,
