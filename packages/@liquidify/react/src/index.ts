@@ -126,6 +126,8 @@ export type { PageControlProps } from "./components/page-control/page-control"
 export { PageControl } from "./components/page-control/page-control"
 export type { PickerItem, PickerPlacement, PickerProps, PickerVariant } from "./components/picker/picker"
 export { Picker } from "./components/picker/picker"
+export type { PopoverAlign, PopoverPlacement, PopoverProps } from "./components/popover/popover"
+export { Popover } from "./components/popover/popover"
 export type { ProgressIndicatorProps, ProgressIndicatorSize } from "./components/progress-indicator/progress-indicator"
 export { ProgressIndicator } from "./components/progress-indicator/progress-indicator"
 export type {
