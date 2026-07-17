@@ -3,6 +3,11 @@
 import type { Meta, StoryObj } from "@storybook/react"
 import { Icon } from "../../icon"
 import { Row, Stack, StoryBlock } from "../../story-kit"
+// TEMPORARY phase-5 staging import: the ColorPicker CSS lives in
+// `src/styles/phase5/color-picker.css` until the serial lander merges it into
+// the aggregate `styles.css`. The lander removes this line when it deletes the
+// staging file. It renders the well + sheet locally for Storybook/e2e.
+import "../../styles/phase5/color-picker.css"
 import { ColorPicker } from "./color-picker"
 
 const meta = {
