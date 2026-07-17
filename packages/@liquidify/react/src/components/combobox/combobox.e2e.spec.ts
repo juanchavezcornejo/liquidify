@@ -34,7 +34,9 @@ const VIEWPORTS = [
 ] as const
 
 test.describe("Combobox", () => {
-  test("renders the idle field with role=combobox and no open listbox", async ({ page }) => {
+  test("renders the idle field with role=combobox and no open listbox", { tag: ["@safari", "@firefox"] }, async ({
+    page,
+  }) => {
     await page.goto(STORY)
     const field = page.getByRole("combobox").first()
     await expect(field).toBeVisible()
@@ -42,7 +44,7 @@ test.describe("Combobox", () => {
     await expect(page.getByRole("listbox")).toHaveCount(0)
   })
 
-  test("typing opens the popup and filters options live", async ({ page }) => {
+  test("typing opens the popup and filters options live", { tag: ["@safari", "@firefox"] }, async ({ page }) => {
     await page.goto(STORY)
     const field = page.getByRole("combobox").first()
     await field.click()
@@ -51,7 +53,9 @@ test.describe("Combobox", () => {
     await expect(page.getByRole("option", { name: "Apple" }).first()).toBeVisible()
   })
 
-  test("ArrowDown then Enter commits the active option into the field", async ({ page }) => {
+  test("ArrowDown then Enter commits the active option into the field", { tag: ["@safari", "@firefox"] }, async ({
+    page,
+  }) => {
     await page.goto(STORY)
     const field = page.getByRole("combobox").first()
     await field.click()
@@ -61,7 +65,9 @@ test.describe("Combobox", () => {
     await expect(page.getByRole("listbox")).toHaveCount(0)
   })
 
-  test("focus stays on the input while navigating the open popup", async ({ page }) => {
+  test("focus stays on the input while navigating the open popup", { tag: ["@safari", "@firefox"] }, async ({
+    page,
+  }) => {
     await page.goto(STORY)
     const field = page.getByRole("combobox").first()
     await field.click()
@@ -70,7 +76,9 @@ test.describe("Combobox", () => {
     await expect(field).toBeFocused()
   })
 
-  test("Escape closes the popup and retains the current field value", async ({ page }) => {
+  test("Escape closes the popup and retains the current field value", { tag: ["@safari", "@firefox"] }, async ({
+    page,
+  }) => {
     await page.goto(STORY)
     const field = page.getByRole("combobox").first()
     await field.click()
@@ -80,7 +88,9 @@ test.describe("Combobox", () => {
     await expect(field).toHaveValue("Ap")
   })
 
-  test("disabled field cannot be opened by typing or the chevron", async ({ page }) => {
+  test("disabled field cannot be opened by typing or the chevron", { tag: ["@safari", "@firefox"] }, async ({
+    page,
+  }) => {
     await page.goto(STORY)
     const field = page.getByRole("combobox", { name: "Fruit (disabled)" })
     await expect(field).toBeDisabled()
