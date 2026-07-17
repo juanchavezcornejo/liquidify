@@ -59,6 +59,7 @@ SHARED_BASES: tuple[str, ...] = (
     "TintableControlProps",
     "SizedControlProps",
     "PresentationalProps",
+    "SizedPresentationalProps",
 )
 
 

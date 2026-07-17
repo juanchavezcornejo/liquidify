@@ -36,7 +36,13 @@ from scripts.checks._component_ast import (
 from scripts.checks.shared_props_base import _ancestor_interfaces
 from scripts.lib.report import Report
 
+# `SizedControlProps` (a sized interactive control) or `SizedPresentationalProps`
+# (a sized presentational surface, e.g. Dialog — ADR-0023 amendment, LQ-748):
+# either base owns a `size` axis; a plain `ControlProps` / `PresentationalProps`
+# component does not.
 SIZED_BASE = "SizedControlProps"
+SIZED_PRESENTATIONAL_BASE = "SizedPresentationalProps"
+SIZED_BASES = {SIZED_BASE, SIZED_PRESENTATIONAL_BASE}
 
 
 class SizeSizedControlsOnly(Checker):
@@ -97,8 +103,8 @@ class SizeSizedControlsOnly(Checker):
                 if "size" not in props:
                     # No size axis at all → trivially fine (e.g. Toggle).
                     continue
-                if SIZED_BASE in ancestors:
-                    # The size axis comes from (or is permitted by) the sized base.
+                if SIZED_BASES & ancestors:
+                    # The size axis comes from (or is permitted by) a sized base.
                     continue
 
                 where = (
@@ -111,14 +117,17 @@ class SizeSizedControlsOnly(Checker):
                     severity="error",
                     message=(
                         f'{where} declares a `size` prop but does not extend '
-                        f'`{SIZED_BASE}` — a size axis is permitted only on a sized '
-                        f'control (LQ-710). A plain `ControlProps` control has fixed '
-                        f'geometry; promote it to `{SIZED_BASE}` to carry a size '
-                        f'scale.'
+                        f'`{SIZED_BASE}` or `{SIZED_PRESENTATIONAL_BASE}` — a size axis '
+                        f'is permitted only on a sized control or sized presentational '
+                        f'surface (LQ-710 / LQ-748). A plain `ControlProps` control has '
+                        f'fixed geometry; promote it to `{SIZED_BASE}` (or, for a '
+                        f'presentational surface, `{SIZED_PRESENTATIONAL_BASE}`) to '
+                        f'carry a size scale.'
                     ),
                     file=path,
-                    fix=f"Extend `{SIZED_BASE}` instead of `ControlProps`, or remove "
-                        f"the `size` prop",
+                    fix=f"Extend `{SIZED_BASE}` instead of `ControlProps`, or "
+                        f"`{SIZED_PRESENTATIONAL_BASE}` instead of `PresentationalProps`, "
+                        f"or remove the `size` prop",
                 ))
 
         return reports

@@ -264,3 +264,28 @@ export interface PresentationalProps<E extends HTMLElement = HTMLElement> extend
    */
   readonly perf?: GlassPerf
 }
+
+/**
+ * The base for a presentational surface that additionally exposes a **size
+ * axis** (Dialog, LQ-748).
+ *
+ * Identical to {@link PresentationalProps} but adds the canonical {@link Size}
+ * scale — the presentational twin of {@link SizedControlProps}. A
+ * presentational surface with fixed geometry (Alert, which pins its card to a
+ * single width) extends {@link PresentationalProps} directly and carries no
+ * `size`; one that lets the consumer choose a card width (Dialog) extends
+ * this base instead.
+ *
+ * @remarks Added alongside `size_sized_controls_only` (ADR-0023 amendment,
+ * LQ-748): that checker permits a `size` prop when the component's
+ * `<Name>Props` reaches either this base or `SizedControlProps`.
+ */
+export interface SizedPresentationalProps<E extends HTMLElement = HTMLElement> extends PresentationalProps<E> {
+  /**
+   * Size of the surface, drawn from the canonical {@link Size} scale
+   * (`mini · small · regular · large · xlarge`, ADR-0018). Resolved to
+   * geometry via `data-size` attribute selectors in CSS. A component narrows
+   * this to the subset it implements; `regular` is the default.
+   */
+  readonly size?: Size
+}
