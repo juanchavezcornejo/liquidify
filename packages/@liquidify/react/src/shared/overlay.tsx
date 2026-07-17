@@ -41,7 +41,16 @@
  * ```
  */
 import { useThemeContext } from "@liquidify/glass"
-import { type AnimationEvent, type ReactElement, type ReactNode, useCallback, useEffect, useRef, useState } from "react"
+import {
+  type AnimationEvent,
+  type ReactElement,
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react"
 import { createPortal } from "react-dom"
 import { hideOthers } from "./hide-others"
 
@@ -130,6 +139,21 @@ export const Overlay = ({
   const panelRef = useRef<HTMLDivElement>(null)
   // The element focus returns to on close (APG dialog "focus returns to invoker").
   const restoreRef = useRef<HTMLElement | null>(null)
+
+  // SSR-safe portal gate. `createPortal` throws in the server renderer, so an
+  // OPEN overlay rendered via `renderToString` (a modal presentation whose
+  // open-state seed is `true`) must emit its content INLINE, not portalled.
+  // `typeof document` alone is insufficient under jsdom, where `document` is
+  // defined during `renderToString` too — so we detect the server render
+  // proper: `useSyncExternalStore` returns the server snapshot (`true`) during
+  // `renderToString` and the client snapshot (`false`, read synchronously on
+  // the very first client render) everywhere else, leaving client behaviour —
+  // and effect timing — unchanged.
+  const isServer = useSyncExternalStore(
+    () => () => {},
+    () => false,
+    () => true,
+  )
 
   // The enclosing <Theme>'s scheme, re-stamped on the portalled root so the
   // scrim's + card's light-dark() colours resolve outside the <Theme> DOM
@@ -273,5 +297,5 @@ export const Overlay = ({
     </div>
   )
 
-  return typeof document !== "undefined" ? createPortal(node, document.body) : node
+  return !isServer && typeof document !== "undefined" ? createPortal(node, document.body) : node
 }

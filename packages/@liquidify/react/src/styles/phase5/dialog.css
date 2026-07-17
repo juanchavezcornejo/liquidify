@@ -1,0 +1,131 @@
+/* ======================================================================== */
+/* Dialog (LQ-748) — the generic modal-dialog container.                     */
+/*                                                                           */
+/* PHASE-5 STAGING FILE. This is NOT a shipped stylesheet: the serial lander */
+/* merges these rules into `src/styles.css` (the single global sheet) and    */
+/* deletes this file. It lives outside both the component folder             */
+/* (`component_files` forbids extra files there) and the generated           */
+/* `styles/components/` dir (owned by compose_react_styles.py). The stories  */
+/* file imports it directly so Storybook / e2e render the component locally.  */
+/*                                                                           */
+/* Dialog is the public promotion of the shared Modal: a centered glass card */
+/* with a title, an optional description / body, an optional accessory well, */
+/* and a role-coded action row (two short actions side by side, else         */
+/* stacked). Glass on the card only; the action pills + accessory read as    */
+/* flat tonal wells. Tokens-only (ADR-0003/0025), `.lq-dialog*`-namespaced.   */
+/* ======================================================================== */
+
+.lq-dialog {
+  /* One symmetric card inset feeds both axes (ADR-0026, padding_symmetry). The
+     card inset also drives the corner radius so the card corners stay
+     concentric with the action pills: a regular Button is a pill (corner radius
+     = half its height = --lq-space-40 / 2 = --lq-space-20); the card corner =
+     that pill radius + this inset (the concentric-rounding rule). */
+  --lq-dialog-pad: var(--lq-space-20);
+  /* Shared tonal fill for the controls Dialog hosts — the action pills and any
+     accessory control. Solid grey, darker in light / clearer in dark, matching
+     the plain-button look. */
+  --lq-dialog-control-fill: light-dark(
+    var(--lq-color-system-gray-2-default-light),
+    var(--lq-color-system-gray-3-default-dark)
+  );
+  /* Card widths per public size (spec ## Sizes). Composed from --lq-space-64,
+     mirroring the Modal small/medium/large steps so a Dialog and an Alert read
+     as one family. */
+  --lq-dialog-w-small: calc(var(--lq-space-64) * 5);
+  --lq-dialog-w-regular: calc(var(--lq-space-64) * 8);
+  --lq-dialog-w-large: calc(var(--lq-space-64) * 11);
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--lq-space-16);
+  padding: var(--lq-dialog-pad);
+  border-radius: calc(var(--lq-dialog-pad) + var(--lq-space-20));
+}
+
+/* Public size vocab drives the card width. `.lq-dialog[data-size]` follows the
+   Modal width block in the merged sheet, so on the small/large sizes it wins
+   over `.lq-modal[data-size]` on source order at equal specificity; `regular`
+   has no Modal competitor. */
+.lq-dialog[data-size="small"] {
+  inline-size: var(--lq-dialog-w-small);
+  min-inline-size: min-content;
+}
+
+.lq-dialog[data-size="regular"] {
+  inline-size: var(--lq-dialog-w-regular);
+  min-inline-size: min-content;
+}
+
+.lq-dialog[data-size="large"] {
+  inline-size: var(--lq-dialog-w-large);
+  min-inline-size: min-content;
+}
+
+.lq-dialog-header {
+  /* Title-only dialogs centre; a title+description block left-aligns. Title and
+     description are sibling Modal slots (Header + Body), so alignment keys off
+     the card. Extra horizontal inset past the card's space-20 so the text block
+     breathes against the edges. */
+  text-align: center;
+  padding-inline: var(--lq-space-12);
+}
+
+.lq-dialog:has(.lq-dialog-body) .lq-dialog-header,
+.lq-dialog-body {
+  text-align: left;
+}
+
+.lq-dialog-body {
+  /* Title + description read as one text block. The card gap is 16; pull the
+     body back up to the original 4pt title/description spacing (tokens only). */
+  margin-block-start: calc(var(--lq-space-4) - var(--lq-space-16));
+  padding-inline: var(--lq-space-12);
+}
+
+.lq-dialog-actions {
+  display: flex;
+  gap: var(--lq-space-8);
+}
+
+.lq-dialog-actions[data-layout="stack"] {
+  flex-direction: column;
+}
+
+.lq-dialog-actions[data-layout="row"] {
+  flex-direction: row;
+}
+
+/* The action buttons are `<Button variant="plain">` — no capsule glass, no
+   box-shadow, default label ink. Dialog re-skins them into opaque grey pills:
+   a solid grey fill (darker in light, subtler in dark). Selector
+   `.lq-button.lq-dialog-action` (0,2,0) so `--lq-button-fill` beats plain's own
+   transparent fill on source order; a role tint (destructive → red) still wins
+   via `--lq-button-label`. */
+.lq-button.lq-dialog-action {
+  --lq-button-fill: var(--lq-dialog-control-fill);
+}
+
+/* Restore the hover scale-up the plain variant suppresses. The plain-trio rule
+   `.lq-button[data-variant="plain"]:hover` (0,4,0) sets transform:none; this
+   matches its specificity and, coming later, wins — the grey pill lifts like a
+   default button. */
+.lq-button.lq-dialog-action:hover:not(:disabled) {
+  transform: scale(var(--lq-motion-hover-scale));
+}
+
+/* Equal-width side-by-side buttons in the two-action row layout. */
+.lq-dialog-actions[data-layout="row"] .lq-dialog-action {
+  flex: 1;
+}
+
+/* Accessory controls (e.g. TextField) match the buttons: the control's glass
+   surface is flattened to the same solid tonal fill with no refraction and no
+   box-shadow, so it reads as a flat nested well rather than glass-on-glass.
+   `.lq-dialog-accessory .lq-glass` (0,2,0) beats the engine `.lq-glass` (0,1,0). */
+.lq-dialog-accessory .lq-glass {
+  background-color: var(--lq-dialog-control-fill);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
+}

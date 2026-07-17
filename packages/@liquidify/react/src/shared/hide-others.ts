@@ -43,6 +43,8 @@
 interface Snapshot {
   /** Whether the element already had the `inert` attribute. */
   readonly inert: boolean
+  /** The prior `inert` IDL-property value (set alongside the attribute; the modern DOM API). */
+  readonly inertProp: boolean
   /** The prior `aria-hidden` value, or `null` when the attribute was absent. */
   readonly ariaHidden: string | null
 }
@@ -79,15 +81,34 @@ export const hideOthers = (except: HTMLElement): (() => void) => {
   const exemptRoots = new Set<HTMLElement>()
   for (const live of liveOwners) exemptRoots.add(live.except)
 
-  for (const el of Array.from(document.body.children) as HTMLElement[]) {
-    if (exemptRoots.has(el)) continue
+  // Collect every background element OUTSIDE the exempt overlay subtrees. We
+  // descend the full subtree (not just the top-level `<body>` children) so the
+  // actual background content — a `<main>` nested inside a framework's render
+  // root, not only the root wrapper — is itself isolated, matching the APG
+  // dialog-modal "hide others" intent even when the app mounts under a wrapper.
+  // An exempt root (a live overlay's own portal) and everything inside it is
+  // skipped so the modal stays interactive.
+  const targets: HTMLElement[] = []
+  const collect = (el: HTMLElement): void => {
+    if (exemptRoots.has(el)) return
+    targets.push(el)
+    for (const child of Array.from(el.children) as HTMLElement[]) collect(child)
+  }
+  for (const el of Array.from(document.body.children) as HTMLElement[]) collect(el)
+
+  for (const el of targets) {
     const entry = hiddenEntries.get(el)
     if (entry === undefined) {
       hiddenEntries.set(el, {
         count: 1,
-        snapshot: { inert: el.hasAttribute("inert"), ariaHidden: el.getAttribute("aria-hidden") },
+        snapshot: {
+          inert: el.hasAttribute("inert"),
+          inertProp: el.inert === true,
+          ariaHidden: el.getAttribute("aria-hidden"),
+        },
       })
       el.setAttribute("inert", "")
+      el.inert = true
       el.setAttribute("aria-hidden", "true")
     } else {
       entry.count += 1
@@ -108,6 +129,7 @@ export const hideOthers = (except: HTMLElement): (() => void) => {
       hiddenEntries.delete(el)
       if (entry.snapshot.inert) el.setAttribute("inert", "")
       else el.removeAttribute("inert")
+      el.inert = entry.snapshot.inertProp
       if (entry.snapshot.ariaHidden === null) el.removeAttribute("aria-hidden")
       else el.setAttribute("aria-hidden", entry.snapshot.ariaHidden)
     }
