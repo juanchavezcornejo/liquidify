@@ -36,7 +36,9 @@
  *   `--lq-popup-y` (viewport px of its top-left corner),
  *   `--lq-popup-available-width` / `--lq-popup-available-height` (px of space
  *   on the resolved side — the panel max-sizes itself against them so long
- *   content scrolls instead of overflowing), and — with a caret —
+ *   content scrolls instead of overflowing), `--lq-popup-anchor-width` (px of
+ *   the measured trigger, so a width-matching panel can seat itself at least as
+ *   wide as its anchor), and — with a caret —
  *   `--lq-popup-caret-x` / `--lq-popup-caret-y` (panel-relative px of the
  *   caret centre, so the nub keeps pointing at the trigger after a shift).
  *
@@ -492,6 +494,13 @@ const PopupContent = ({
         panel.style.setProperty("--lq-popup-y", `${y}px`)
         panel.style.setProperty("--lq-popup-available-width", `${availableWidth}px`)
         panel.style.setProperty("--lq-popup-available-height", `${availableHeight}px`)
+        // The measured trigger (anchor) width, published so a width-matching
+        // panel (e.g. a combobox listbox that must be at least the field width,
+        // not content-shrunk) can seat itself via a min-inline-size that reads
+        // the stamped anchor-width var. A runtime viewport measurement has no
+        // token form (the ADR-0003 carve-out), so it rides the DOM API here
+        // beside the other stamped geometry vars.
+        panel.style.setProperty("--lq-popup-anchor-width", `${anchor.getBoundingClientRect().width}px`)
         // Caret centre on the cross axis (only one axis applies per side); the
         // CSS falls back to the panel's 50% centre when the vars are absent.
         if (caretX !== null) panel.style.setProperty("--lq-popup-caret-x", `${caretX}px`)

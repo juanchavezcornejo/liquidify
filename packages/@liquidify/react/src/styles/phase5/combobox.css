@@ -33,6 +33,12 @@
   padding-inline: var(--lq-combobox-pad);
   padding-block: var(--lq-combobox-pad);
   border-radius: var(--lq-radius-10);
+  /* Damp the regular-glass elevation from the default heavy ambient-2 cast (a
+     floating-card look) to the interactive-at-rest arm (wraps ambient-1) so the
+     closed field reads as a flatter inline text field, matching the
+     TextField/SearchField shell rather than a lifted popover. Button/Stepper
+     precedent for a resting interactive control. */
+  --lq-glass-elevation: var(--lq-shadow-interactive-idle);
 }
 
 .lq-combobox-input {
@@ -67,15 +73,50 @@
 }
 
 .lq-combobox-chevron-glyph {
-  width: var(--lq-space-16);
-  height: var(--lq-space-16);
+  /* Fill the standard small-icon box (space-20, the Icon default + DatePicker
+     nav-chevron precedent) — at space-16 the chevron-up-down artwork, which
+     occupies only the central band of its 24-unit viewBox, under-filled and
+     read faint like a native <select> caret. */
+  width: var(--lq-space-20);
+  height: var(--lq-space-20);
 }
 
-/* The floating panel is the shared Popup surface; only the option checkmark
-   accent + row scroll inset are Combobox-authored (the row surface itself is the
-   shared `.lq-picker-option`). */
+/* The Icon primitive hardcodes color: label-primary on `.lq-icon`, which would
+   override the chevron button's secondary-gray affordance colour by inheritance.
+   Re-inherit the parent's `--lq-color-label-secondary` here at raised
+   specificity (after the base `.lq-icon` rule) so the disclosure glyph reads as
+   a crisp secondary-gray chevron, not full-weight primary. */
+.lq-combobox-chevron .lq-combobox-chevron-glyph {
+  color: inherit;
+}
+
+/* The floating panel is the shared Popup surface; only the min-width anchor, the
+   option checkmark accent, the active-row fill, + row scroll inset are
+   Combobox-authored (the row surface itself is the shared `.lq-picker-option`). */
+
+/* Anchor the suggestions panel to at least the field (trigger) width rather than
+   letting it content-shrink to a small detached card — Apple's combo-box pop-up
+   list matches the field. `--lq-popup-anchor-width` is the measured trigger
+   width the shared Popup geometry layer stamps on this same panel node. */
+.lq-combobox-listbox {
+  min-inline-size: var(--lq-popup-anchor-width, auto);
+}
+
 .lq-combobox-option {
   scroll-margin-block: var(--lq-space-4);
+}
+
+/* Keyboard active-descendant feedback: DOM focus never leaves the input (APG
+   editable combobox), so `.lq-picker-option:hover`/`:focus-visible` never fire
+   during ↑/↓ navigation. The active row (tracked by `aria-activedescendant`) is
+   flagged `data-active`; give it the same subtle label-tinted fill the shared
+   row uses on hover so keyboard users get a visible active-row highlight. */
+.lq-combobox-option[data-active] {
+  background-color: color-mix(
+    in srgb,
+    light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark)) 8%,
+    transparent
+  );
 }
 
 .lq-combobox-check {
