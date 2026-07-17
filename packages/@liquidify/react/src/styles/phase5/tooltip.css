@@ -1,0 +1,24 @@
+/* ======================================================================== */
+/* Tooltip (LQ-749) — anchored glass help label.                             */
+/*                                                                           */
+/* Phase-5 STAGING file: the serial lander merges these rules into the       */
+/* aggregate styles.css and deletes this file. Tooltip composes the shared   */
+/* Popup primitive (`.lq-popup-content`: portal + anchoring + caret) and     */
+/* restyles only the label surface: a tight caption-scale bubble with a      */
+/* readable measure cap. Glass + caret fill come from Popup. Tokens-only     */
+/* (ADR-0003/0025).                                                          */
+/* ======================================================================== */
+
+.lq-tooltip {
+  /* Readable measure cap for the short help text (the `--lq-tooltip-max-width`
+     token remains a spec follow-up; composed from a space token — no raw
+     length). */
+  max-inline-size: calc(var(--lq-space-64) * 4);
+  /* One symmetric inset on both axes (ADR-0026): a tight label bubble. */
+  padding: var(--lq-space-8);
+  border-radius: var(--lq-radius-10);
+  /* Caption scale for the short help text; label colour inherits from the
+     glass surface (GlassPrimitive owns the scheme-composed label colour). */
+  font-size: var(--lq-font-size-caption1);
+  line-height: var(--lq-line-height-caption1);
+}

@@ -111,6 +111,7 @@ interface PopupContextValue {
   readonly placement: PopupPlacement
   readonly align: PopupAlign
   readonly hasPopup: PopupHasPopup
+  readonly ariaLinkage: "disclosure" | "describedby"
   readonly themeScheme: "light" | "dark" | "light dark" | undefined
 }
 
@@ -148,6 +149,16 @@ export interface PopupProps {
   readonly align?: PopupAlign
   /** The trigger's `aria-haspopup` value. Defaults to `"menu"`. */
   readonly hasPopup?: PopupHasPopup
+  /**
+   * How the trigger references the panel (WAI-ARIA):
+   *
+   * - `"disclosure"` (default) — the interactive-popup triad:
+   *   `aria-haspopup` / `aria-expanded` / `aria-controls`.
+   * - `"describedby"` — the Tooltip pattern: `aria-describedby` → panel id
+   *   while open, and NONE of the disclosure triad (a tooltip is a
+   *   description, not an operable popup).
+   */
+  readonly ariaLinkage?: "disclosure" | "describedby"
   /** Exactly a `Popup.Trigger` and a `Popup.Content`. */
   readonly children: ReactNode
 }
@@ -165,6 +176,7 @@ const PopupRoot = ({
   placement = "bottom",
   align = "center",
   hasPopup = "menu",
+  ariaLinkage = "disclosure",
   children,
 }: PopupProps): ReactElement => {
   const [isOpen, setOpen] = useControllableState<boolean>({
@@ -218,6 +230,7 @@ const PopupRoot = ({
     placement,
     align,
     hasPopup,
+    ariaLinkage,
     themeScheme,
   }
 
@@ -239,6 +252,12 @@ export interface PopupTriggerProps {
    * (§6.3). Not called while `disabled`.
    */
   readonly onClick?: MouseEventHandler<HTMLElement>
+  /**
+   * Toggle the panel on click (default `true`). A hover/focus-driven surface
+   * (Tooltip) disables this — its trigger's click activates the underlying
+   * control, never the panel.
+   */
+  readonly toggleOnClick?: boolean
 }
 
 /**
@@ -246,19 +265,34 @@ export interface PopupTriggerProps {
  * own element via Slot) wired with `aria-haspopup` / `aria-expanded` /
  * `aria-controls` and a click that toggles the panel.
  */
-const PopupTrigger = ({ children, asChild = false, disabled, className, onClick }: PopupTriggerProps): ReactElement => {
+const PopupTrigger = ({
+  children,
+  asChild = false,
+  disabled,
+  className,
+  onClick,
+  toggleOnClick = true,
+}: PopupTriggerProps): ReactElement => {
   const ctx = usePopupContext("Trigger")
+  // ARIA linkage per the root's mode: the disclosure triad for operable
+  // popups; `aria-describedby` (only while open, per APG) for tooltips.
+  const ariaProps =
+    ctx.ariaLinkage === "describedby"
+      ? { "aria-describedby": ctx.isOpen ? ctx.contentId : undefined }
+      : {
+          "aria-haspopup": ctx.hasPopup,
+          "aria-expanded": ctx.isOpen,
+          "aria-controls": ctx.isOpen ? ctx.contentId : undefined,
+        }
   const triggerProps = {
-    "aria-haspopup": ctx.hasPopup,
-    "aria-expanded": ctx.isOpen,
-    "aria-controls": ctx.isOpen ? ctx.contentId : undefined,
+    ...ariaProps,
     "data-state": ctx.isOpen ? "open" : "closed",
     disabled,
     className: ["lq-popup-trigger", className].filter(Boolean).join(" "),
     onClick: (e: React.MouseEvent<HTMLElement>): void => {
       if (disabled) return
       onClick?.(e)
-      ctx.toggle()
+      if (toggleOnClick) ctx.toggle()
     },
   }
   if (asChild) {
@@ -308,6 +342,11 @@ export interface PopupContentProps {
    * ColorPicker manage their own focus targets; Popover enables it.
    */
   readonly focusOnOpen?: boolean
+  /**
+   * Vocabulary for the panel's `data-state` attribute. Defaults to
+   * `open` / `closed`; Tooltip's spec vocabulary is `shown` / `hidden`.
+   */
+  readonly stateVocab?: { readonly open: string; readonly closed: string }
   /** Glass material of the panel (`frosted · regular · clear`). */
   readonly material?: GlassMaterial
   /** Per-surface glass perf budget. */
@@ -335,6 +374,7 @@ const PopupContent = ({
   caret = false,
   closeOnFocusOut = false,
   focusOnOpen = false,
+  stateVocab = { open: "open", closed: "closed" },
   material,
   perf,
   className,
@@ -513,7 +553,7 @@ const PopupContent = ({
       ref={mergedPanelRef}
       id={contentId}
       role={role}
-      data-state={isOpen ? "open" : "closed"}
+      data-state={isOpen ? stateVocab.open : stateVocab.closed}
       data-placement={side}
       data-align={align}
       material={material}

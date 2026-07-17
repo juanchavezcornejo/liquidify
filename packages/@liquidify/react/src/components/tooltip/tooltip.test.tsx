@@ -261,9 +261,14 @@ describe("Tooltip — no interactive content (APG)", () => {
 describe("Tooltip — surface props", () => {
   it("forwards ref to the semantic root (the role=tooltip panel), null while hidden", () => {
     const ref = { current: null as HTMLDivElement | null }
-    const { rerender } = render(<Tooltip trigger={trigger} label="Helpful text" ref={ref} />)
+    // Two fresh mounts, not a rerender: a defaultOpen appearing AFTER mount is
+    // a later default-prop change, which the controlled-state machine ignores
+    // by contract (ten-case matrix, case 5) — the original rerender-based
+    // assertion contradicted that contract.
+    const { unmount } = render(<Tooltip trigger={trigger} label="Helpful text" ref={ref} />)
     expect(ref.current).toBeNull()
-    rerender(<Tooltip trigger={trigger} label="Helpful text" ref={ref} defaultOpen />)
+    unmount()
+    render(<Tooltip trigger={trigger} label="Helpful text" ref={ref} defaultOpen />)
     expect(ref.current).not.toBeNull()
     expect(ref.current).toBe(screen.getByRole("tooltip"))
   })
@@ -333,7 +338,13 @@ describeControlledStateContract<boolean>({
   element: renderTriad,
   readValue: readOpen,
   requestChange: requestOpen,
-  ssrMarker: (open) => (open ? 'role="tooltip"' : ""),
+  // SSR marker lives on the TRIGGER (`aria-describedby` appears only while
+  // shown): the portalled panel is deliberately absent from server HTML — the
+  // shared Popup renders it client-only (hydration-safe `isClient` guard,
+  // same as Popover, whose marker is the trigger's `aria-expanded`). The
+  // original `role="tooltip"` marker demanded a server-rendered portal panel
+  // the primitive's design intentionally never emits.
+  ssrMarker: (open) => (open ? "aria-describedby" : ""),
   silentInteractions: [
     {
       name: "focusing an already-shown tooltip (same-value request)",

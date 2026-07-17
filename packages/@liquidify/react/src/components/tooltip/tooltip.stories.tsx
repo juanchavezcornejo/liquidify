@@ -4,6 +4,11 @@ import type { Meta, StoryObj } from "@storybook/react"
 import { Row, Stack, StoryBlock } from "../../story-kit"
 import { Button } from "../button/button"
 import { Tooltip } from "./tooltip"
+// TEMPORARY (phase-5 staging): the serial lander merges src/styles/phase5/tooltip.css
+// into the aggregate styles.css and removes both this import and that file. It is
+// imported here so local Storybook / e2e render the tooltip bubble geometry without
+// touching the shared styles.css.
+import "../../styles/phase5/tooltip.css"
 
 /**
  * Tooltip stories — the hover/focus-driven glass label (LQ-749, draft/design-
