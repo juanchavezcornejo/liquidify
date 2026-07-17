@@ -78,7 +78,9 @@ describe("@liquidify/react barrel", () => {
       "Banner",
       "Button",
       "ColorPicker",
+      "Combobox",
       "ContextMenu",
+      "DEFAULT_TOOLTIP_DELAY_MS",
       "DatePicker",
       "Dialog",
       "DisclosureGroup",
@@ -98,6 +100,7 @@ describe("@liquidify/react barrel", () => {
       "Menu",
       "PageControl",
       "Picker",
+      "Popover",
       "ProgressIndicator",
       "SIZE_SCALE",
       "SearchField",
@@ -114,6 +117,7 @@ describe("@liquidify/react barrel", () => {
       "TextField",
       "Theme",
       "Toggle",
+      "Tooltip",
       "useThemeContext",
     ])
   })
