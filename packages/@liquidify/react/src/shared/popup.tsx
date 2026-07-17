@@ -299,6 +299,15 @@ export interface PopupContentProps {
    * focus elsewhere leaves it off.
    */
   readonly closeOnFocusOut?: boolean
+  /**
+   * Move focus INTO the panel on open — the first focusable child, else the
+   * panel itself (stamped `tabIndex={-1}`). A `closeOnFocusOut` surface whose
+   * consumer does not place focus itself needs this, or the focus-loss
+   * dismissal contract is unreachable (focus never enters the panel, so its
+   * `focusout` never fires). Opt-in (default `false`): ActionSheet and
+   * ColorPicker manage their own focus targets; Popover enables it.
+   */
+  readonly focusOnOpen?: boolean
   /** Glass material of the panel (`frosted · regular · clear`). */
   readonly material?: GlassMaterial
   /** Per-surface glass perf budget. */
@@ -325,6 +334,7 @@ const PopupContent = ({
   role,
   caret = false,
   closeOnFocusOut = false,
+  focusOnOpen = false,
   material,
   perf,
   className,
@@ -476,6 +486,25 @@ const PopupContent = ({
     return () => panelEl.removeEventListener("focusout", onFocusOut)
   }, [isOpen, closeOnFocusOut, panelRef, triggerRef, close])
 
+  // Focus ENTRY (opt-in, `focusOnOpen`): a panel that closes on focus-out must
+  // first RECEIVE focus, or the dismissal contract is unreachable — focus stays
+  // on the trigger, Tab moves through the page, and the panel's focusout never
+  // fires (the real-engine gap behind the Popover Tab-out e2e). On open, move
+  // focus to the first focusable child, falling back to the panel itself
+  // (tabIndex −1 below). Guarded so a consumer that has already placed focus
+  // inside the panel keeps its own choice — child effects run before this
+  // parent's.
+  useEffect(() => {
+    if (!isOpen || !focusOnOpen) return
+    const panelEl = panelRef.current
+    if (panelEl === null) return
+    if (panelEl.contains(document.activeElement)) return
+    const first = panelEl.querySelector<HTMLElement>(
+      'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+    )
+    ;(first ?? panelEl).focus()
+  }, [isOpen, focusOnOpen, panelRef])
+
   // Nothing to render while closed, or during a server render (no portal there).
   if ((!isOpen && !exiting) || !isClient) return null
 
@@ -491,6 +520,9 @@ const PopupContent = ({
       perf={perf}
       aria-label={ariaLabel}
       aria-labelledby={ariaLabelledby}
+      // Focus-entry fallback target: a focusOnOpen panel with no focusable
+      // children receives focus itself (see the entry effect above).
+      tabIndex={focusOnOpen ? -1 : undefined}
       className={["lq-popup-content", className].filter(Boolean).join(" ")}
       onAnimationEnd={onAnimationEnd}
     >

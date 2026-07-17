@@ -33,3 +33,12 @@
   padding: var(--lq-popover-pad);
   border-radius: var(--lq-radius-22);
 }
+
+.lq-popover .lq-popup-content-inner {
+  /* The free-form bubble never consumes Popup's stamped available-size clamp,
+     so its content region is not a real scroll container. Firefox rounds a
+     single text line's height up 1px, and axe then flags a "scrollable"
+     region with no keyboard access (scrollable-region-focusable) that cannot
+     actually scroll. `visible` restores the truth: not scrollable. */
+  overflow-y: visible;
+}

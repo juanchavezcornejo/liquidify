@@ -318,6 +318,22 @@ describe("Popover — focus-loss dismissal", () => {
     </button>
   )
 
+  it("moves focus onto the panel's first focusable child on open", () => {
+    render(
+      <Popover trigger={trigger}>
+        <button type="button">Inside</button>
+      </Popover>,
+    )
+    open()
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Inside" }))
+  })
+
+  it("falls back to focusing the panel itself when it has no focusable children", () => {
+    render(<Popover trigger={trigger}>Plain text body</Popover>)
+    open()
+    expect(document.activeElement).toBe(screen.getByRole("dialog"))
+  })
+
   it("closes and fires onOpenChange(false) once when focus leaves the panel (Tab-out)", () => {
     const onOpenChange = vi.fn()
     render(

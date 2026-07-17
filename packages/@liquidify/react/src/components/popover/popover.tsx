@@ -132,6 +132,7 @@ export const Popover = ({
         role="dialog"
         caret
         closeOnFocusOut
+        focusOnOpen
         material={material ?? "frosted"}
         perf={perf}
         className={["lq-popover", className].filter(Boolean).join(" ")}
