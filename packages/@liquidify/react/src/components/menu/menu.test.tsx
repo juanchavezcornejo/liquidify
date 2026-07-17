@@ -119,7 +119,16 @@ describe("Menu — anatomy", () => {
 
   it("forwards ref to the trigger <button>, a non-null HTMLButtonElement while closed", () => {
     let el: HTMLButtonElement | null = null
-    render(<Menu label="Actions" aria-label="Actions" items={BASIC_ITEMS} ref={(node) => (el = node)} />)
+    render(
+      <Menu
+        label="Actions"
+        aria-label="Actions"
+        items={BASIC_ITEMS}
+        ref={(node) => {
+          el = node
+        }}
+      />,
+    )
     expect(el).toBeInstanceOf(HTMLButtonElement)
   })
 
