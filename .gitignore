@@ -13,9 +13,6 @@ node_modules/
 dist/
 build/
 out/
-.next/
-.source/
-apps/site/public/playground/
 .turbo/
 *.tsbuildinfo
 # TS project-reference verification build (LQ-audit Phase 4 §12/§14) — real
