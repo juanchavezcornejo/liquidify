@@ -62,7 +62,11 @@ the portalled `role="dialog"` glass panel (`.lq-popover`); it is attached while
 the popover is mounted (open) and `null` while closed. There are no secondary
 refs (audit §8: ref forwarded to a documented semantic root).
 
-Storybook page (`Overlays/Popover`) — these are the locked **StorySections**
+Storybook page (`Presentational/Popover` — orchestrator resolution 2026-07-16:
+the sanctioned `story_sections` categories are `Controls/` and `Presentational/`
+only, so the spec's original `Overlays/Popover` label is corrected to match the
+enforced convention, consistent with the sibling `Presentational/ActionSheet` /
+`Presentational/Alert` pages) — these are the locked **StorySections**
 (each rendered light + dark, per ADR-0020 / `no_story_styling`; the dark scheme
 is the Storybook global toggle, never an in-story provider wrapper). Because the
 demo reuses the identical `"Show popover"` trigger label three times, every
@@ -72,8 +76,8 @@ per-section container / `within`), never by label text.
 | StorySection | Owner axis | Shows |
 |--------------|------------|-------|
 | States & Content | States | `closed` (trigger only) and `open` (bubble + caret, free-form body) side by side. |
-| Anchoring | Placement | the bubble anchored on each `placement` edge of the trigger (`top` / `bottom` / `left` / `right`), caret tracking the anchor. |
-| Materials | Material | the bubble across the `frosted` (default) / `regular` / `clear` glass materials (glass-v2 charter). |
+| Placement | Placement | the bubble anchored on each `placement` edge of the trigger (`top` / `bottom` / `left` / `right`), caret tracking the anchor. (Orchestrator resolution 2026-07-16: titled `Placement`, not `Anchoring` — the `story_sections` vocabulary is closed and does not include `Anchoring`; `Placement` is both sanctioned and the section's own `Owner axis` name.) |
+| Styles | Material | the bubble across the `frosted` (default) / `regular` / `clear` glass materials (glass-v2 charter). (Orchestrator resolution 2026-07-16: titled `Styles`, not `Materials` — off-vocabulary; `Styles` is the closest sanctioned title.) |
 
 ## Variants
 
