@@ -6,11 +6,6 @@ import { Row, Stack, StoryBlock } from "../../story-kit"
 import { Button } from "../button/button"
 import { TextField } from "../text-field/text-field"
 import { Dialog } from "./dialog"
-// TEMPORARY (phase-5 staging): the serial lander merges
-// `src/styles/phase5/dialog.css` into the aggregate `styles.css` and removes
-// both this import and that file. Imported here so Storybook / e2e render the
-// component locally without touching the forbidden shared `styles.css`.
-import "../../styles/phase5/dialog.css"
 
 /**
  * Dialog stories — the generic modal-dialog container across its

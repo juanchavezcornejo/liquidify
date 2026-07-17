@@ -77,6 +77,8 @@ export type {
 export { ContextMenu } from "./components/context-menu/context-menu"
 export type { DatePickerProps } from "./components/date-picker/date-picker"
 export { DatePicker } from "./components/date-picker/date-picker"
+export type { DialogAction, DialogActionRole, DialogProps, DialogSize } from "./components/dialog/dialog"
+export { Dialog } from "./components/dialog/dialog"
 export type { DisclosureGroupProps, DisclosureGroupVariant } from "./components/disclosure-group/disclosure-group"
 export { DisclosureGroup } from "./components/disclosure-group/disclosure-group"
 export type { DividerProps } from "./components/divider/divider"
