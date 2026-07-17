@@ -85,9 +85,15 @@ test.describe("Menu", () => {
     expect(blocking).toEqual([])
   })
 
-  test("forced-colors: a menu item keeps a visible focus ring (WCAG 2.4.7)", {
-    tag: "@browser-matrix",
-  }, async ({ page }) => {
+  // Chromium-only (not @browser-matrix), matching ContextMenu/ActionSheet/Alert's
+  // identical menu-item forced-colors tests: the target is a roving-tabindex
+  // menu row reached only by scripted `.focus()` inside an already-open popup,
+  // never by a real Tab keypress — WebKit does not extend :focus-visible's
+  // keyboard-modality carry-over to a *different* element than the one Tab
+  // actually reached (unlike Blink), so the shared expectForcedColorsFocusRing
+  // trick only holds for a naturally-first-tabbable target (e.g. Picker's own
+  // trigger button, which IS cross-engine tagged).
+  test("forced-colors: a menu item keeps a visible focus ring (WCAG 2.4.7)", async ({ page }) => {
     await page.goto(STORY)
     await page.getByRole("button", { name: "Actions", exact: true }).first().click()
     await expectForcedColorsFocusRing(page, page.getByRole("menuitem", { name: "Copy" }).first())
@@ -141,8 +147,9 @@ test.describe("Menu", () => {
     await page.emulateMedia({ reducedMotion: "reduce" })
     await page.setViewportSize({ width: 768, height: 600 })
     await page.goto(STORY)
-    // The Content StoryBlock's trigger — the third "Actions" trigger on the page.
-    await page.getByRole("button", { name: "Actions", exact: true }).nth(2).click()
+    // The Content StoryBlock's trigger — the fourth "Actions" trigger on the
+    // page (Styles renders two, Roles one, then this one).
+    await page.getByRole("button", { name: "Actions", exact: true }).nth(3).click()
     await page.getByRole("menuitem", { name: "Open Recent" }).first().click()
     await expect(page.getByRole("menuitem", { name: "Document 1" }).first()).toBeVisible()
     await expect(page).toHaveScreenshot("menu-nested-submenu-md.png", { maxDiffPixelRatio: 0.005, maxDiffPixels: 100 })
