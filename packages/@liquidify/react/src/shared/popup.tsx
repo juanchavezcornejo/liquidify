@@ -114,6 +114,7 @@ interface PopupContextValue {
   readonly align: PopupAlign
   readonly hasPopup: PopupHasPopup
   readonly ariaLinkage: "disclosure" | "describedby"
+  readonly anchorRef: RefObject<HTMLElement | null> | undefined
   readonly themeScheme: "light" | "dark" | "light dark" | undefined
 }
 
@@ -161,6 +162,13 @@ export interface PopupProps {
    *   description, not an operable popup).
    */
   readonly ariaLinkage?: "disclosure" | "describedby"
+  /**
+   * Geometry anchor override. The panel anchors to (and publishes the width
+   * of) this element instead of the trigger — for a trigger seam that is an
+   * inner element of a larger visual field (Combobox: the trigger is the
+   * `<input>`, the dropdown must seat against the whole field shell).
+   */
+  readonly anchorRef?: RefObject<HTMLElement | null>
   /** Exactly a `Popup.Trigger` and a `Popup.Content`. */
   readonly children: ReactNode
 }
@@ -179,6 +187,7 @@ const PopupRoot = ({
   align = "center",
   hasPopup = "menu",
   ariaLinkage = "disclosure",
+  anchorRef,
   children,
 }: PopupProps): ReactElement => {
   const [isOpen, setOpen] = useControllableState<boolean>({
@@ -244,6 +253,7 @@ const PopupRoot = ({
     align,
     hasPopup,
     ariaLinkage,
+    anchorRef,
     themeScheme,
   }
 
@@ -394,7 +404,8 @@ const PopupContent = ({
   "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledby,
 }: PopupContentProps): ReactElement | null => {
-  const { isOpen, close, contentId, triggerRef, panelRef, placement, align, themeScheme } = usePopupContext("Content")
+  const { isOpen, close, contentId, triggerRef, panelRef, placement, align, anchorRef, themeScheme } =
+    usePopupContext("Content")
   const mergedPanelRef = useMergedRefs(panelRef as Ref<HTMLDivElement>, forwardedRef)
   // The caret nub — handed to the geometry layer (arrow middleware) so the
   // stamped caret centre keeps pointing at the trigger after alignment/shift.
@@ -482,7 +493,9 @@ const PopupContent = ({
   // geometry current across scroll / resize / element resize.
   useLayoutEffect(() => {
     if (!isOpen) return
-    const anchor = triggerRef.current
+    // Geometry anchor: the explicit override (a wider field shell around an
+    // inner trigger seam) or the trigger itself.
+    const anchor = anchorRef?.current ?? triggerRef.current
     const panel = panelRef.current
     if (anchor === null || panel === null) return
     return observeAnchoredPosition(anchor, panel, {
@@ -513,7 +526,7 @@ const PopupContent = ({
         setResolvedSide(nextSide)
       },
     })
-  }, [isOpen, requestedSide, align, caret, triggerRef, panelRef])
+  }, [isOpen, requestedSide, align, caret, triggerRef, panelRef, anchorRef])
 
   // Stamp the enclosing color-scheme via the DOM API (not a JSX style prop) so
   // the ADR-0003 carve-out holds. `isOpen` is a dependency because the panel

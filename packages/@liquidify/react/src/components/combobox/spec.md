@@ -188,7 +188,7 @@ State transition matrix (complete):
 | `open → committed-text` | `committed-text` | `Enter`/blur with **no** active option → commits current free text; `onChange(freeText)`; `onOpenChange(false)`; **no** `onSelect`. |
 | `open → idle` | `idle` | `Enter`/click on an active option → fills field with the option's `value`; `onChange(value)` + `onSelect(item)`; `onOpenChange(false)`. Or `Escape` (one-step), outside pointer-down, or `Tab` closes with the current value retained. |
 | `focused → no-matches` | `no-matches` | Typing yields zero matching items; popup stays closed; `onOpenChange` does not fire (it was already closed). |
-| `no-matches → open` | `open` | Editing the query back to a matching prefix re-opens; `onOpenChange(true)`. |
+| `no-matches → open` | `open` | Editing the query back to a matching string re-opens; `onOpenChange(true)`. |
 | `no-matches → committed-text` | `committed-text` | `Enter`/blur commits the free text; `onChange(freeText)`. |
 | `committed-text → open` | `open` | Focused again and typing/`↓` re-opens the filtered popup. |
 | `any → disabled` | `disabled` | `disabled` prop set `true`; if focused, the input **blurs** (focus leaves alongside tab-order removal); any open popup closes and `onOpenChange` does **not** fire. |
@@ -254,7 +254,7 @@ field — it renders on the same `body` type-ramp token trio as
   **Duplicate `id`s are a dev-time error** (`console.error` in dev; first match
   wins in production); duplicate `value`s and duplicate `label`s are permitted.
 - **Filtering:** the option list narrows live to items whose `value`/`label`
-  matches the typed string. The default match rule is **case-insensitive prefix**
+  matches the typed string. The default match rule is **case-insensitive substring**
   (APG: suggestions "complete or logically correspond to the characters typed");
   `autocomplete="none"` disables filtering (static list).
 - **Open triggers:** typing a printable character opens the popup and filters;

@@ -257,6 +257,9 @@ export const Combobox = ({
   const activeDescendantId = activeItemId === undefined ? undefined : optionDomId(activeItemId)
 
   const inputRef = useRef<HTMLInputElement | null>(null)
+  // The visual field shell — the popup's geometry anchor (the trigger seam is
+  // the inner <input>; the dropdown must seat against the whole field).
+  const shellRef = useRef<HTMLDivElement | null>(null)
   const setInputRef = (node: HTMLInputElement | null): void => {
     inputRef.current = node
     if (typeof ref === "function") ref(node)
@@ -367,8 +370,15 @@ export const Combobox = ({
           aria-haspopup linkage all live there. The open triad is owned HERE
           (so the mode-switch warning names Combobox) and forwarded to Popup as
           controlled. */}
-      <Popup open={isPanelOpen} onOpenChange={requestOpen} hasPopup="listbox" placement="bottom" align="start">
-        <GlassPrimitive as="div" material="regular" className="lq-combobox-shell">
+      <Popup
+        open={isPanelOpen}
+        onOpenChange={requestOpen}
+        hasPopup="listbox"
+        placement="bottom"
+        align="start"
+        anchorRef={shellRef}
+      >
+        <GlassPrimitive as="div" ref={shellRef} material="regular" className="lq-combobox-shell">
           <Popup.Trigger asChild disabled={disabled}>
             <input
               ref={setInputRef}
