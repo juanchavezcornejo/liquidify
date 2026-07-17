@@ -9,7 +9,7 @@
  * drop or rename of a named export.
  */
 import { describe, expect, expectTypeOf, it } from "vitest"
-import type { FormBodyProps, FormHeaderProps } from "./index"
+import type { BannerStatus, FormBodyProps, FormHeaderProps } from "./index"
 import * as api from "./index"
 
 describe("@liquidify/react barrel", () => {
@@ -53,6 +53,14 @@ describe("@liquidify/react barrel", () => {
     // be independently importable for JSX prop typing.
     expectTypeOf<FormBodyProps>().toHaveProperty("children")
     expectTypeOf<FormHeaderProps>().toHaveProperty("children")
+  })
+
+  it("exports BannerStatus from the package root (LQ-751)", () => {
+    // Type-level: fails to compile (and to typecheck via `pnpm -w typecheck`)
+    // if BannerStatus is not re-exported from the barrel — consumers narrowing
+    // on Banner's status prop need this type independently importable from
+    // `@liquidify/react`, not just from the component module.
+    expectTypeOf<BannerStatus>().toEqualTypeOf<"info" | "success" | "warning" | "error" | "neutral">()
   })
 
   it("re-exports ICON_NAMES — the runtime companion to the strict IconName type (audit §7)", () => {
