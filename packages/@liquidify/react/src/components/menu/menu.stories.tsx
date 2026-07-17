@@ -28,7 +28,8 @@ const SECTIONED_ITEMS: MenuNode[] = [
     id: "edit",
     label: "Edit",
     items: [
-      { kind: "item", id: "copy", label: "Copy" },
+      // Leading icon exercises the reserved MenuRow icon gutter (spec §StorySections).
+      { kind: "item", id: "copy", label: "Copy", icon: <span aria-hidden="true">⧉</span> },
       { kind: "item", id: "duplicate", label: "Duplicate" },
     ],
   },
@@ -40,6 +41,13 @@ const SECTIONED_ITEMS: MenuNode[] = [
       { kind: "item", id: "doc-1", label: "Document 1" },
       { kind: "item", id: "doc-2", label: "Document 2" },
     ],
+  },
+  // Unlabelled section → a divider-only group boundary (leading separator),
+  // so the hairline lq-menu-separator is gradeable (spec §StorySections).
+  {
+    kind: "section",
+    id: "danger",
+    items: [{ kind: "item", id: "delete", label: "Delete", role: "destructive" }],
   },
 ]
 

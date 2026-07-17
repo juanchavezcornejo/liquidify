@@ -395,6 +395,84 @@ export const Menu = ({
     }
   }
 
+  // Drill into a submenu: swap the panel to that submenu's level and park the
+  // child cursor on its first enabled row (§Interaction, submenu-open).
+  const openSubmenu = (node: MenuSubmenu): void => {
+    setSubmenuId(node.id)
+    setSubActiveId(firstEnabledId(flattenFocusable(node.items)))
+  }
+  // Collapse the drilled-in submenu back to the top level, restoring the top
+  // cursor to the parent row (mirrors the ArrowLeft key path).
+  const collapseSubmenu = (parentId: string): void => {
+    setSubmenuId(undefined)
+    setRawTopActiveId(parentId)
+  }
+
+  /**
+   * The submenu parent row — the same `menuitem` surface in two states: a
+   * collapsed row in the top level (trailing `›`, `aria-expanded=false`,
+   * activate → drill in) and the drill-in header of the expanded submenu
+   * (trailing `⌄`, `aria-expanded=true`, activate → collapse). Its ARIA
+   * `aria-haspopup="menu"` + `aria-expanded` honour the APG Menu contract in
+   * both states (spec §Platforms).
+   */
+  const renderSubmenuParent = (
+    node: MenuSubmenu,
+    opts: { key?: string; expanded: boolean; index: number; tabIndex: number },
+  ): ReactElement => (
+    <div
+      key={opts.key}
+      role="menuitem"
+      aria-haspopup="menu"
+      aria-expanded={opts.expanded}
+      data-menu-row-index={opts.index}
+      tabIndex={opts.tabIndex}
+      className={`lq-picker-option lq-menu-row lq-menu-submenu-parent${opts.expanded ? " lq-menu-submenu-header" : ""}`}
+      onClick={opts.expanded ? () => collapseSubmenu(node.id) : () => openSubmenu(node)}
+      onKeyDown={(e) => {
+        if (!opts.expanded && e.key === "ArrowRight") {
+          e.preventDefault()
+          openSubmenu(node)
+        }
+      }}
+    >
+      {node.icon !== undefined ? (
+        <span className="lq-menu-row-leading" aria-hidden="true">
+          {node.icon}
+        </span>
+      ) : null}
+      <TextLabel variant="body" color="inherit" {...labelProps}>
+        {node.label}
+      </TextLabel>
+      <span className="lq-menu-chevron" aria-hidden="true">
+        {opts.expanded ? "⌄" : "›"}
+      </span>
+    </div>
+  )
+
+  /**
+   * The drilled-in submenu level, rendered *in place* of the top level (the iOS
+   * in-place drill-in, spec §Platforms): the collapse header, a hairline
+   * separator above the children, and the children inside their own nested
+   * `role="menu"` (the APG a11y contract). Returned as a keyed array (not a
+   * Fragment) sharing the collapsed level's parent-row `key`, so React reuses
+   * the parent's DOM node across the expand/collapse swap — the row simply flips
+   * `aria-expanded` + its chevron rather than remounting (§Platforms, §States).
+   */
+  const renderSubmenuLevel = (node: MenuSubmenu): readonly ReactElement[] => [
+    renderSubmenuParent(node, { key: node.id, expanded: true, index: -1, tabIndex: -1 }),
+    <hr key={`${node.id}--sep`} className="lq-menu-separator" />,
+    <div
+      key={`${node.id}--items`}
+      role="menu"
+      aria-label={node.label}
+      className="lq-menu-items lq-menu-submenu-items"
+      ref={submenuItemsRef}
+    >
+      {node.items.map((child) => renderNode(child, childIndexById, subActiveId))}
+    </div>,
+  ]
+
   /**
    * Render one node at a given menu level. `indexById` maps the level's row ids
    * to their flat roving index; `activeId` is that level's cursor.
@@ -422,47 +500,16 @@ export const Menu = ({
     }
 
     if (node.kind === "submenu") {
-      const isSubOpen = submenuId === node.id
-      const openThis = (): void => {
-        setSubmenuId(node.id)
-        setSubActiveId(firstEnabledId(flattenFocusable(node.items)))
-      }
-      return (
-        <div key={node.id} className="lq-menu-submenu">
-          <div
-            role="menuitem"
-            aria-haspopup="menu"
-            aria-expanded={isSubOpen}
-            data-menu-row-index={indexById.get(node.id) ?? -1}
-            tabIndex={activeId === node.id ? 0 : -1}
-            className="lq-picker-option lq-menu-row lq-menu-submenu-parent"
-            onClick={openThis}
-            onKeyDown={(e) => {
-              if (e.key === "ArrowRight") {
-                e.preventDefault()
-                openThis()
-              }
-            }}
-          >
-            <TextLabel variant="body" color="inherit" {...labelProps}>
-              {node.label}
-            </TextLabel>
-            <span className="lq-menu-chevron" aria-hidden="true">
-              ›
-            </span>
-          </div>
-          {isSubOpen ? (
-            <div
-              role="menu"
-              aria-label={node.label}
-              className="lq-menu-items lq-menu-submenu-items"
-              ref={submenuItemsRef}
-            >
-              {node.items.map((child) => renderNode(child, childIndexById, subActiveId))}
-            </div>
-          ) : null}
-        </div>
-      )
+      // Collapsed parent row only. When this submenu is the expanded one the top
+      // level is not rendered at all — the drill-in header + children replace it
+      // (renderSubmenuLevel), so a submenu node here is always at-rest (chevron
+      // `›`, aria-expanded=false).
+      return renderSubmenuParent(node, {
+        key: node.id,
+        expanded: false,
+        index: indexById.get(node.id) ?? -1,
+        tabIndex: activeId === node.id ? 0 : -1,
+      })
     }
 
     return (
@@ -515,7 +562,9 @@ export const Menu = ({
       {mounted ? (
         <Popup.Content role="menu" ref={panelRef} material="frosted" aria-label={panelLabel} className="lq-menu-panel">
           <div className="lq-menu-items" ref={topItemsRef}>
-            {topNodes.map((node) => renderNode(node, topIndexById, topActiveId))}
+            {openSubmenuNode !== undefined
+              ? renderSubmenuLevel(openSubmenuNode)
+              : topNodes.map((node) => renderNode(node, topIndexById, topActiveId))}
           </div>
         </Popup.Content>
       ) : null}

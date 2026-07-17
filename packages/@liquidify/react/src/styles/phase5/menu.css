@@ -33,6 +33,10 @@
 }
 
 .lq-menu-trigger[data-size="small"] {
+  /* The small capsule is perceptibly more compact than regular: it steps the
+     shared pad token down alongside the footnote type, so the whole capsule —
+     not just the glyph — shrinks (spec §Sizes). */
+  --lq-menu-pad: var(--lq-space-8);
   font-size: var(--lq-font-size-footnote);
 }
 
@@ -94,12 +98,6 @@
   background-color: var(--lq-color-separator);
 }
 
-.lq-menu-submenu {
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-}
-
 .lq-menu-submenu-parent {
   /* Reuses the MenuRow surface; the trailing chevron pushes to the row end. */
   justify-content: space-between;
@@ -113,9 +111,18 @@
   color: inherit;
 }
 
+.lq-menu-submenu-header {
+  /* The drill-in collapse header sits above the divider; its `⌄` chevron and
+     label follow the item text colour (spec §Tokens). */
+  justify-content: space-between;
+}
+
 .lq-menu-submenu-items {
-  /* The nested submenu drills in on the same surface (spec §Platforms). */
-  padding-inline-start: var(--lq-space-8);
+  /* The submenu drills in *in place* of the top level (spec §Platforms): its
+     children are full-width rows on the same glass surface, not indented. */
+  display: flex;
+  flex-direction: column;
+  gap: 0;
 }
 
 @media (pointer: coarse) and (hover: none) {
