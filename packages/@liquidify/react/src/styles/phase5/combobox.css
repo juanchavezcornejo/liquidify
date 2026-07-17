@@ -106,6 +106,17 @@
   scroll-margin-block: var(--lq-space-4);
 }
 
+/* Forced-colors (A17 / WCAG 2.4.7): the input's own `outline: none` above
+   outranks the shared early forced-colors block by order, so the restoration
+   must sit AFTER it (the color-picker well precedent). System Highlight ink;
+   geometry from space tokens. */
+@media (forced-colors: active) {
+  .lq-combobox-input:focus-visible {
+    outline: var(--lq-space-2) solid Highlight;
+    outline-offset: var(--lq-space-2);
+  }
+}
+
 /* Keyboard active-descendant feedback: DOM focus never leaves the input (APG
    editable combobox), so `.lq-picker-option:hover`/`:focus-visible` never fire
    during ↑/↓ navigation. The active row (tracked by `aria-activedescendant`) is
