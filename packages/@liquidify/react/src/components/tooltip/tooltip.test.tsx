@@ -170,6 +170,22 @@ describe("Tooltip — hide triggers (WCAG 1.4.13)", () => {
     expect(screen.getByRole("tooltip")).toBeInTheDocument()
   })
 
+  it("hides after the hover grace elapses when the pointer leaves the trigger and never reaches the panel", () => {
+    vi.useFakeTimers()
+    try {
+      render(<Tooltip trigger={trigger} label="Helpful text" defaultOpen />)
+      fireEvent.pointerLeave(screen.getByRole("button", { name: "Info" }))
+      // Still shown inside the grace window (the pointer may be travelling
+      // onto the panel, WCAG 1.4.13 hoverable)…
+      expect(screen.getByRole("tooltip")).toBeInTheDocument()
+      // …and hidden once the grace elapses with the panel never entered.
+      vi.advanceTimersByTime(200)
+      expect(screen.queryByRole("tooltip")).not.toBeInTheDocument()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   it("hides once the pointer leaves both the trigger and the panel", () => {
     render(<Tooltip trigger={trigger} label="Helpful text" defaultOpen />)
     const button = screen.getByRole("button", { name: "Info" })

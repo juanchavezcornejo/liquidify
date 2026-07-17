@@ -115,6 +115,26 @@
       "kind": "re-export",
       "typeOnly": false
     },
+    "Combobox": {
+      "from": "./entries/combobox.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "ComboboxAutocomplete": {
+      "from": "./entries/combobox.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "ComboboxItem": {
+      "from": "./entries/combobox.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "ComboboxProps": {
+      "from": "./entries/combobox.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
     "ContextMenu": {
       "from": "./entries/context-menu.js",
       "kind": "re-export",
@@ -142,6 +162,11 @@
     },
     "ControlProps": {
       "from": "./liquid-component-props-CScwo9-v.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "DEFAULT_TOOLTIP_DELAY_MS": {
+      "from": "./entries/tooltip.js",
       "kind": "re-export",
       "typeOnly": false
     },
@@ -460,6 +485,26 @@
       "kind": "re-export",
       "typeOnly": false
     },
+    "Popover": {
+      "from": "./entries/popover.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "PopoverAlign": {
+      "from": "./entries/popover.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "PopoverPlacement": {
+      "from": "./entries/popover.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "PopoverProps": {
+      "from": "./entries/popover.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
     "PresentationalProps": {
       "from": "./liquid-component-props-CScwo9-v.js",
       "kind": "re-export",
@@ -775,6 +820,26 @@
       "kind": "re-export",
       "typeOnly": false
     },
+    "Tooltip": {
+      "from": "./entries/tooltip.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "TooltipAlign": {
+      "from": "./entries/tooltip.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "TooltipPlacement": {
+      "from": "./entries/tooltip.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "TooltipProps": {
+      "from": "./entries/tooltip.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
     "useThemeContext": {
       "from": "@liquidify/glass",
       "kind": "re-export",
@@ -928,6 +993,32 @@
     "ColorPickerProps": {
       "kind": "interface",
       "signature": "interface ColorPickerProps extends ControlProps<HTMLDivElement> { /** * Visible label content \u2014 a string/number routes through the shared `Text` * primitive (`color=\"inherit\"`, ADR-0028); an element (e.g. * `Label(systemImage:)`) passes through unwrapped. Required for an * accessible name unless an explicit `aria-label`/`aria-labelledby` is * supplied via the inherited props. */ readonly label?: ReactNode; /** * Per-instance typography override for a string/number {@link label}, * forwarded to the internal `Text` (ADR-0028). */ readonly labelProps?: LabelProps; /** * Controlled current colour. Passing this switches ColorPicker to * controlled mode: the rendered disc always reflects this value and the * consumer owns it via {@link ColorPickerProps.onChange}. Serialised as * `#RRGGBB`, or `#RRGGBBAA` when {@link ColorPickerProps.supportsOpacity}. */ readonly value?: string; /** * Uncontrolled seed for the internal colour (ignored once * {@link ColorPickerProps.value} is supplied). * * @defaultValue `\"#000000\"` */ readonly defaultValue?: string; /** * Fires with the next committed hex string on every colour commit inside * the picker sheet. A same-value commit emits nothing. */ readonly onChange?: (next: string) => void; /** * Gates the alpha channel and the sheet's OPACITY row. * * @defaultValue `true` */ readonly supportsOpacity?: boolean; /** * Removes the visible label text while the accessible name persists * (a visually-hidden label / `aria-label`). * * @defaultValue `false` */ readonly labelsHidden?: boolean; /** * When `true`, the whole control is dimmed, removed from the tab order, * and all interaction (including an `open`/`defaultOpen` request) is * suppressed. * * @defaultValue `false` */ readonly disabled?: boolean; /** * Controlled open state of the picker sheet \u2014 the presentation triad * (ADR-0015), separate from the value triad. */ readonly open?: boolean; /** * Uncontrolled seed for the picker sheet's open state. * * @defaultValue `false` */ readonly defaultOpen?: boolean; /** * Fires with the next open state on every open/close path of the picker * sheet (well click, \"X\", outside tap, `Escape`, focus-loss). */ readonly onOpenChange?: (open: boolean) => void; /** * Forwarded ref to the rendered element \u2014 the outer wrapper `<div>` * (charter \u00a74 truthful ref; the documented semantic root, audit \u00a78). */ readonly ref?: Ref<HTMLDivElement>; }",
+      "typeOnly": true
+    },
+    "ControlProps": {
+      "kind": "unknown",
+      "typeOnly": false
+    }
+  },
+  "./combobox": {
+    "Combobox": {
+      "kind": "value",
+      "signature": "declare const Combobox: ({ items, value, defaultValue, onChange, open, defaultOpen, onOpenChange, onSelect, autocomplete, placeholder, disabled, className, ref, \"aria-label\": ariaLabel, \"aria-labelledby\": ariaLabelledby, }: ComboboxProps) => ReactElement;",
+      "typeOnly": false
+    },
+    "ComboboxAutocomplete": {
+      "kind": "type",
+      "signature": "type ComboboxAutocomplete = \"list\" | \"both\" | \"none\";",
+      "typeOnly": true
+    },
+    "ComboboxItem": {
+      "kind": "interface",
+      "signature": "interface ComboboxItem { /** Stable identity, supplied by the consumer \u2014 never an array index. */ readonly id: string; /** The string committed into the field when this row is chosen. */ readonly value: string; /** Visible row content. Defaults to {@link ComboboxItem.value} when omitted. */ readonly label?: ReactNode; /** Skips this row on pointer tap and `\u2191`/`\u2193` active-option navigation. */ readonly disabled?: boolean; }",
+      "typeOnly": true
+    },
+    "ComboboxProps": {
+      "kind": "interface",
+      "signature": "interface ComboboxProps extends ControlProps<HTMLInputElement>, Pick<AriaAttributes, \"aria-label\" | \"aria-labelledby\"> { /** The suggestion collection. Supplied via this prop, never as JSX children. */ readonly items: readonly ComboboxItem[]; /** Controlled field text. Switches Combobox to controlled mode for the value triad. */ readonly value?: string; /** Uncontrolled seed for the field text (read once). @defaultValue `\"\"` */ readonly defaultValue?: string; /** Fires the next full string on every edit and on commit (free text or picked option). */ readonly onChange?: (next: string) => void; /** Controlled popup presentation. Switches Combobox to controlled mode for the open triad. */ readonly open?: boolean; /** Uncontrolled seed for the popup presentation. @defaultValue `false` */ readonly defaultOpen?: boolean; /** Fires on every open/close path. Hard-suppressed while `disabled`. */ readonly onOpenChange?: (open: boolean) => void; /** Fires only when a list option is committed (not on free-text commit). */ readonly onSelect?: (item: ComboboxItem) => void; /** Completion behaviour, mapped 1:1 to `aria-autocomplete`. @defaultValue `\"list\"` */ readonly autocomplete?: ComboboxAutocomplete; /** Secondary-gray prompt shown when the field is empty. Not a substitute for the accessible name. */ readonly placeholder?: string; /** Visible-row cap before the popup panel scrolls (inferred; open question 3). */ readonly visibleItemCount?: number; /** Native `disabled` on the input; dims, removes from tab order, hard-suppresses open. */ readonly disabled?: boolean; }",
       "typeOnly": true
     },
     "ControlProps": {
@@ -1406,6 +1497,32 @@
       "typeOnly": true
     }
   },
+  "./popover": {
+    "Popover": {
+      "kind": "value",
+      "signature": "declare const Popover: ({ trigger, children, placement, align, open, defaultOpen, onOpenChange, material, perf, className, ref, \"aria-label\": ariaLabel, \"aria-labelledby\": ariaLabelledby, }: PopoverProps) => ReactElement;",
+      "typeOnly": false
+    },
+    "PopoverAlign": {
+      "kind": "type",
+      "signature": "type PopoverAlign = \"start\" | \"center\" | \"end\";",
+      "typeOnly": true
+    },
+    "PopoverPlacement": {
+      "kind": "type",
+      "signature": "type PopoverPlacement = PopupPlacement;",
+      "typeOnly": true
+    },
+    "PopoverProps": {
+      "kind": "interface",
+      "signature": "interface PopoverProps extends PresentationalProps<HTMLDivElement> { /** The element that opens the popover \u2014 merged onto `Popup.Trigger` via `asChild`. */ readonly trigger: ReactNode; /** Free-form body of the bubble. */ readonly children: ReactNode; /** Which side of the trigger the bubble sits on (the caret follows). Defaults to `\"bottom\"`. */ readonly placement?: PopoverPlacement; /** Cross-axis alignment of the bubble. Defaults to `\"center\"`. */ readonly align?: PopoverAlign; /** Controlled open state. Passing it switches Popover to controlled mode. */ readonly open?: boolean; /** Uncontrolled seed for the open state (default `false`). */ readonly defaultOpen?: boolean; /** Fires with the next open state on every open/close path (Escape, outside tap, focus-loss). */ readonly onOpenChange?: (open: boolean) => void; /** Accessible name of the panel (default `\"Popover\"`). */ readonly \"aria-label\"?: string; /** Id of the element labelling the panel. */ readonly \"aria-labelledby\"?: string; }",
+      "typeOnly": true
+    },
+    "PresentationalProps": {
+      "kind": "unknown",
+      "typeOnly": false
+    }
+  },
   "./progress-indicator": {
     "LiquidColor": {
       "from": "../liquid-component-props-CScwo9-v.js",
@@ -1807,6 +1924,33 @@
     "ToggleSize": {
       "kind": "type",
       "signature": "type ToggleSize = Extract<Size, \"small\" | \"regular\">;",
+      "typeOnly": true
+    }
+  },
+  "./tooltip": {
+    "DEFAULT_TOOLTIP_DELAY_MS": {
+      "kind": "value",
+      "signature": "declare const DEFAULT_TOOLTIP_DELAY_MS = 500;",
+      "typeOnly": false
+    },
+    "Tooltip": {
+      "kind": "value",
+      "signature": "declare const Tooltip: ({ label, trigger, placement, align, delay, open, defaultOpen, onOpenChange, material, perf, className, ref: forwardedRef, \"aria-label\": ariaLabel, \"aria-labelledby\": ariaLabelledby, }: TooltipProps) => ReactElement;",
+      "typeOnly": false
+    },
+    "TooltipAlign": {
+      "kind": "type",
+      "signature": "type TooltipAlign = \"start\" | \"center\" | \"end\";",
+      "typeOnly": true
+    },
+    "TooltipPlacement": {
+      "kind": "type",
+      "signature": "type TooltipPlacement = \"top\" | \"bottom\" | \"left\" | \"right\";",
+      "typeOnly": true
+    },
+    "TooltipProps": {
+      "kind": "interface",
+      "signature": "interface TooltipProps extends PresentationalProps<HTMLDivElement> { /** The tooltip's short text body \u2014 mirrors `.help`'s single text argument. */ readonly label: ReactNode; /** The anchored trigger element, merged via `Popup.Trigger asChild`. */ readonly trigger: ReactNode; /** * Which trigger edge the panel sits on (forwarded to `Popup`; caret * enabled). * * @defaultValue `\"top\"` */ readonly placement?: TooltipPlacement; /** * Cross-axis alignment of the panel against the trigger. * * @defaultValue `\"center\"` */ readonly align?: TooltipAlign; /** * Hover-open delay in milliseconds; keyboard focus opens immediately. * * @defaultValue {@link DEFAULT_TOOLTIP_DELAY_MS} */ readonly delay?: number; /** Controlled open state. */ readonly open?: boolean; /** * Uncontrolled seed for the open state. * * @defaultValue `false` */ readonly defaultOpen?: boolean; /** Fires with the next boolean on every show/hide path. */ readonly onOpenChange?: (open: boolean) => void; /** Accessible name of the panel itself, if needed beyond `aria-describedby`. */ readonly \"aria-label\"?: string; /** Id of the element labelling the panel. */ readonly \"aria-labelledby\"?: string; }",
       "typeOnly": true
     }
   }

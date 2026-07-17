@@ -21,6 +21,7 @@
  */
 import { expect, type Locator, type Page, test } from "@playwright/test"
 import { runAxeWithHigPolicy } from "../../test-utils/axe"
+import { expectForcedColorsFocusRing } from "../../test-utils/forced-colors"
 
 const STORY = "/iframe.html?id=presentational-tooltip--default&viewMode=story"
 
@@ -104,6 +105,15 @@ test.describe("Tooltip", () => {
     await page.keyboard.press("Tab")
     await expect(panel).toHaveCount(0)
     await expect(trigger).not.toHaveAttribute("aria-describedby")
+  })
+
+  test("forced-colors: the trigger keeps a visible focus ring (WCAG 2.4.7)", async ({ page }) => {
+    await page.goto(STORY)
+    // The tooltip panel itself is never focusable (role=tooltip, no tab
+    // stop) — the A17 contract lives on the TRIGGER, which must keep a
+    // visible ring while the label is shown under forced colors.
+    const trigger = page.getByTestId("hidden-section").getByRole("button", { name: "Hover me" })
+    await expectForcedColorsFocusRing(page, trigger)
   })
 
   test("axe: the shown tooltip passes the HIG-warn accessibility policy", async ({ page }) => {

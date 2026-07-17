@@ -1,3 +1,4 @@
+import { readdirSync } from "node:fs"
 import { defineConfig } from "tsup"
 
 // @liquidify/react — every public control is a client component. esbuild drops
@@ -18,14 +19,15 @@ import { defineConfig } from "tsup"
 // shared chunk) — the RSC `"use client"` boundary is then stamped onto each entry
 // file (never a chunk) by scripts/postbuild/add-use-client.mjs. Keep in lockstep
 // with package.json `exports` and src/entries/* (enforced by publint/attw in CI).
-const COMPONENT_ENTRIES = [
-  "button", "toggle", "slider", "stepper", "icon", "segmented-control", "text-field",
-  "progress-indicator", "picker", "text", "sheet", "alert", "action-sheet",
-  "context-menu", "empty-state", "gauge", "disclosure-group", "labeled-content",
-  "link", "label", "group-box", "form", "divider", "date-picker", "share-link",
-  "search-field", "page-control", "banner", "text-editor", "tabs", "dialog",
-  "menu", "color-picker",
-]
+// Derived from the src/entries/ directory so a newly wired component can never
+// silently miss the build (the hand-list drifted: popover/tooltip/combobox were
+// wired in exports but absent here, and publint caught the hole only at pack
+// time). Every src/entries/<name>.ts IS a public subpath by construction —
+// package_export_map / publint keep the exports map honest.
+const COMPONENT_ENTRIES = readdirSync(new URL("src/entries", import.meta.url), { withFileTypes: true })
+  .filter((d) => d.isFile() && d.name.endsWith(".ts"))
+  .map((d) => d.name.replace(/\.ts$/, ""))
+  .sort()
 
 export default defineConfig({
   entry: {
