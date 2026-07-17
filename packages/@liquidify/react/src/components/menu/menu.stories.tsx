@@ -2,6 +2,10 @@
 
 import type { Meta, StoryObj } from "@storybook/react"
 import { Row, Stack, StoryBlock } from "../../story-kit"
+// TEMPORARY (LQ-722): the component CSS lives in the phase-5 staging file until
+// the serial lander merges it into styles.css and removes both this import and
+// the file. Loaded here so local Storybook / e2e render the panel + rows.
+import "../../styles/phase5/menu.css"
 import { Menu, type MenuNode } from "./menu"
 
 /**

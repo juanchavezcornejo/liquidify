@@ -1,0 +1,126 @@
+/* ======================================================================== */
+/* Menu (LQ-722) — sectioned, nestable command menu.                         */
+/*                                                                           */
+/* STAGING FILE. The serial lander merges these rules into the aggregate     */
+/* `src/styles.css` and deletes this file; it is imported temporarily from   */
+/* `menu.stories.tsx` for local Storybook / e2e rendering only (no shared    */
+/* file is touched in this phase).                                           */
+/*                                                                           */
+/* The floating panel itself is the shared Popup (`.lq-popup-content`) and    */
+/* the rows are the shared MenuRow (`.lq-picker-option` + `.lq-menu-row`);    */
+/* Menu owns only its trigger, panel sizing, sections, and submenu chrome.    */
+/* Tokens-only (ADR-0003/0025); geometry via `data-*` selectors.             */
+/* ======================================================================== */
+
+.lq-menu-trigger {
+  /* One pad token feeds both padding axes on the button-style capsule (ADR-0026). */
+  --lq-menu-pad: var(--lq-space-12);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--lq-space-8);
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  /* data-style="menu" (default): plain system-accent text, no chrome. */
+  color: var(--lq-color-accent);
+}
+
+.lq-menu-trigger[data-style="button"] {
+  /* data-style="button": a size-scaled glass capsule (glass class applied in TSX). */
+  padding: var(--lq-menu-pad);
+  border-radius: var(--lq-radius-pill);
+  color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
+}
+
+.lq-menu-trigger[data-size="small"] {
+  font-size: var(--lq-font-size-footnote);
+}
+
+.lq-menu-trigger[data-disabled] {
+  /* Whole-control disabled: desaturated gray, muted (spec §Tokens). */
+  color: light-dark(var(--lq-color-label-secondary-light), var(--lq-color-label-secondary-dark));
+  opacity: var(--lq-opacity-muted);
+  cursor: default;
+}
+
+.lq-menu-trigger:focus-visible {
+  outline: var(--lq-space-2) solid var(--lq-color-accent);
+  outline-offset: var(--lq-space-2);
+}
+
+.lq-menu-trigger-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lq-menu-panel {
+  /* Match Picker's listbox + ContextMenu's panel: flush, overflow-clipped rows
+     in a radius-14 glass box so every menu in the library is one surface. */
+  --lq-menu-min-width: calc(var(--lq-space-48) * 3);
+  min-inline-size: var(--lq-menu-min-width);
+  padding: 0;
+  border-radius: var(--lq-radius-14);
+  overflow: hidden;
+}
+
+.lq-menu-items {
+  /* Rows stack flush (gap 0) so the hover fills abut. */
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.lq-menu-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.lq-menu-section-label {
+  /* Secondary-gray caption header above a labelled section's items. */
+  padding-block: var(--lq-space-8);
+  padding-inline: var(--lq-space-12);
+  color: light-dark(var(--lq-color-label-secondary-light), var(--lq-color-label-secondary-dark));
+  font-size: var(--lq-font-size-footnote);
+}
+
+.lq-menu-separator {
+  /* Hairline rule between groups / above a divider-only section (an <hr>, so
+     its UA border is cleared in favour of a token-driven fill). */
+  block-size: var(--lq-space-1);
+  margin-block: var(--lq-space-4);
+  border: none;
+  background-color: var(--lq-color-separator);
+}
+
+.lq-menu-submenu {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.lq-menu-submenu-parent {
+  /* Reuses the MenuRow surface; the trailing chevron pushes to the row end. */
+  justify-content: space-between;
+}
+
+.lq-menu-chevron {
+  margin-inline-start: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: inherit;
+}
+
+.lq-menu-submenu-items {
+  /* The nested submenu drills in on the same surface (spec §Platforms). */
+  padding-inline-start: var(--lq-space-8);
+}
+
+@media (pointer: coarse) and (hover: none) {
+  .lq-menu-trigger {
+    /* 44pt touch floor on coarse pointers (spec §Sizes). */
+    min-block-size: var(--lq-hit-target-touch);
+  }
+}
