@@ -68,3 +68,15 @@
 .lq-toggle[data-variant="button"] .lq-toggle-btn-label .lq-icon {
   color: inherit;
 }
+
+/* The Icon hardcodes color: label-primary as its standalone default. Banner's
+   leading severity glyph is a custom-glyph Icon inside `.lq-banner-glyph`,
+   which carries the severity accent (--lq-banner-accent) as its `color`; the
+   Icon's own hardcoded color would override that inherited accent, leaving
+   every severity glyph the same near-black ink. Restore inheritance (the
+   `.lq-pressable-content .lq-icon` precedent above) so the glyph actually
+   paints in the wrapper's current severity colour. Placed after the base
+   .lq-icon rule so specificity ascends (noDescendingSpecificity). */
+.lq-banner-glyph .lq-icon {
+  color: inherit;
+}

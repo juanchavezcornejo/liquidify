@@ -2017,6 +2017,18 @@
   color: inherit;
 }
 
+/* The Icon hardcodes color: label-primary as its standalone default. Banner's
+   leading severity glyph is a custom-glyph Icon inside `.lq-banner-glyph`,
+   which carries the severity accent (--lq-banner-accent) as its `color`; the
+   Icon's own hardcoded color would override that inherited accent, leaving
+   every severity glyph the same near-black ink. Restore inheritance (the
+   `.lq-pressable-content .lq-icon` precedent above) so the glyph actually
+   paints in the wrapper's current severity colour. Placed after the base
+   .lq-icon rule so specificity ascends (noDescendingSpecificity). */
+.lq-banner-glyph .lq-icon {
+  color: inherit;
+}
+
 /* ======================================================================== */
 /* SegmentedControl (LQ-712) — the glass single-select segmented control.          */
 /*                                                                          */
@@ -7343,14 +7355,11 @@
   color: var(--lq-banner-accent);
 }
 
-/* The glyph is a custom-glyph Icon, and `.lq-icon` hardcodes its own
-   color: label-primary — which would override the accent inherited from the
-   wrapper above, leaving every severity glyph the same near-black ink. Restore
-   inheritance (the icon.css `.lq-pressable-content .lq-icon` precedent) so the
-   glyph actually paints in --lq-banner-accent. */
-.lq-banner-glyph .lq-icon {
-  color: inherit;
-}
+/* The glyph is a custom-glyph Icon; the color: inherit override that restores
+   --lq-banner-accent over Icon's own hardcoded label-primary lives with Icon's
+   other cross-component color-inherit overrides — see icon.css /
+   `.lq-banner-glyph .lq-icon` (css_selector_leakage: Banner must not paint
+   Icon's own selector). */
 
 /* Text stack — title over optional message. Takes the remaining width so the
    actions / dismiss sit trailing. */
@@ -8026,6 +8035,18 @@
   box-shadow:
     0 0 0 var(--lq-space-2) var(--lq-color-bg-primary),
     0 0 0 calc(2 * var(--lq-space-2)) var(--lq-color-accent);
+}
+
+/* A17 — forced-colors fallback (WCAG 2.4.7), same rationale as the shared
+   block above: this rule must land AFTER the well's own :focus-visible rule
+   (which sets outline: none for the box-shadow ring) so it wins the cascade
+   at equal specificity — the shared block earlier in the file would
+   otherwise be overridden by the well's own later rule. */
+@media (forced-colors: active) {
+  .lq-color-picker-well:focus-visible {
+    outline: var(--lq-space-2) solid Highlight;
+    outline-offset: var(--lq-space-2);
+  }
 }
 
 /* --- the picker sheet (frosted, Popup-owned glass) -------------------------- */

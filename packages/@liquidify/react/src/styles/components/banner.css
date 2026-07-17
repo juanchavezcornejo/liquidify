@@ -79,14 +79,11 @@
   color: var(--lq-banner-accent);
 }
 
-/* The glyph is a custom-glyph Icon, and `.lq-icon` hardcodes its own
-   color: label-primary — which would override the accent inherited from the
-   wrapper above, leaving every severity glyph the same near-black ink. Restore
-   inheritance (the icon.css `.lq-pressable-content .lq-icon` precedent) so the
-   glyph actually paints in --lq-banner-accent. */
-.lq-banner-glyph .lq-icon {
-  color: inherit;
-}
+/* The glyph is a custom-glyph Icon; the color: inherit override that restores
+   --lq-banner-accent over Icon's own hardcoded label-primary lives with Icon's
+   other cross-component color-inherit overrides — see icon.css /
+   `.lq-banner-glyph .lq-icon` (css_selector_leakage: Banner must not paint
+   Icon's own selector). */
 
 /* Text stack — title over optional message. Takes the remaining width so the
    actions / dismiss sit trailing. */

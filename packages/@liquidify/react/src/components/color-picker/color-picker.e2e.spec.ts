@@ -16,6 +16,7 @@
  */
 import { expect, test } from "@playwright/test"
 import { runAxeWithHigPolicy } from "../../test-utils/axe"
+import { expectForcedColorsFocusRing } from "../../test-utils/forced-colors"
 
 const STORY = "/iframe.html?id=controls-colorpicker--default&viewMode=story"
 const STORY_DARK = `${STORY}&globals=labTheme:dark`
@@ -69,6 +70,13 @@ test.describe("ColorPicker", () => {
     await page.getByRole("button", { name: "Stroke" }).click()
     const blocking = await runAxeWithHigPolicy(page, '[role="dialog"]')
     expect(blocking).toEqual([])
+  })
+
+  test("forced-colors: focus ring survives as a system outline (WCAG 2.4.7)", { tag: "@browser-matrix" }, async ({
+    page,
+  }) => {
+    await page.goto(STORY)
+    await expectForcedColorsFocusRing(page, page.getByRole("button", { name: "Stroke" }))
   })
 
   // Acceptance criterion 3: the default labelled well, closed/rest, light +
