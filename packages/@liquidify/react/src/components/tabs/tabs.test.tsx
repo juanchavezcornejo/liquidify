@@ -254,6 +254,16 @@ describe("Tabs — badge (ADR-0019 color-not-alone)", () => {
     fireEvent.click(screen.getByRole("tab", { name: /Library/ }))
     expect(screen.getByText("8")).toBeInTheDocument()
   })
+
+  it("with an icon present, pins the badge inside the icon slot rather than trailing the label", () => {
+    const items: TabItem[] = ITEMS.map((it) =>
+      it.value === "watch-now" ? { ...it, icon: <svg data-testid="watch-now-icon" />, badge: 8 } : it,
+    )
+    render(<Tabs aria-label="Main" items={items} />)
+    const icon = screen.getByTestId("watch-now-icon")
+    expect(icon.closest(".lq-tabs-icon-slot")).not.toBeNull()
+    expect(icon.closest(".lq-tabs-icon-slot")?.querySelector(".lq-tabs-badge")).toHaveTextContent("8")
+  })
 })
 
 describe("Tabs — whole-control disabled", () => {

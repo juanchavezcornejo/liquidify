@@ -347,6 +347,30 @@ describe("Menu — submenus", () => {
     expect(parent).toHaveAttribute("aria-expanded", "false")
     expect(parent).toHaveFocus()
   })
+
+  it("clicking an open submenu's header row collapses it back to the top level", () => {
+    render(menu({ items: SUBMENU_ITEMS }))
+    fireEvent.click(screen.getByRole("button", NAME))
+    const parent = screen.getByRole("menuitem", { name: "Open Recent" })
+    fireEvent.keyDown(parent, { key: "ArrowRight" })
+    expect(screen.getByRole("menuitem", { name: "Open Recent" })).toHaveAttribute("aria-expanded", "true")
+    fireEvent.click(screen.getByRole("menuitem", { name: "Open Recent" }))
+    expect(screen.getByRole("menuitem", { name: "Open Recent" })).toHaveAttribute("aria-expanded", "false")
+  })
+
+  it("renders a submenu parent's leading icon", () => {
+    const items: MenuNode[] = [
+      submenu({
+        id: "open-recent",
+        label: "Open Recent",
+        icon: <svg data-testid="open-recent-icon" />,
+        items: [item({ id: "doc-1", label: "Document 1" })],
+      }),
+    ]
+    render(menu({ items }))
+    fireEvent.click(screen.getByRole("button", NAME))
+    expect(screen.getByTestId("open-recent-icon").closest(".lq-menu-row-leading")).not.toBeNull()
+  })
 })
 
 // ---------------------------------------------------------------------------
