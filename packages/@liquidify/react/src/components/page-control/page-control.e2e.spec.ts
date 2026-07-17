@@ -30,9 +30,15 @@ const VIEWPORTS = [
 ] as const
 
 test.describe("PageControl", () => {
+  // The Default story's first StoryBlock row ("Plain dots" / "Dots with
+  // backing") seeds defaultValue={1} — only the "Rest" tablist (States row)
+  // is left at defaultValue={0}, so it is the anchor for tests that assume
+  // dot 0 is the resting/active page. Scoping by accessible name (rather
+  // than the page-wide `getByRole("tab")`, which spans every tablist in the
+  // story) keeps these tests correct without touching the story itself.
   test("dot-tap activates the tapped page and updates aria-selected", { tag: "@browser-matrix" }, async ({ page }) => {
     await page.goto(STORY)
-    const tabs = page.getByRole("tab")
+    const tabs = page.getByRole("tablist", { name: "Rest" }).getByRole("tab")
     await expect(tabs.nth(0)).toHaveAttribute("aria-selected", "true")
     await tabs.nth(2).click()
     await expect(tabs.nth(2)).toHaveAttribute("aria-selected", "true")
@@ -43,7 +49,7 @@ test.describe("PageControl", () => {
     tag: "@browser-matrix",
   }, async ({ page }) => {
     await page.goto(STORY)
-    const tabs = page.getByRole("tab")
+    const tabs = page.getByRole("tablist", { name: "Rest" }).getByRole("tab")
     await tabs.nth(0).focus()
     await page.keyboard.press("ArrowLeft")
     await expect(tabs.last()).toHaveAttribute("aria-selected", "true")
@@ -51,7 +57,7 @@ test.describe("PageControl", () => {
 
   test("keyboard: Home/End jump to the first/last dot", { tag: "@browser-matrix" }, async ({ page }) => {
     await page.goto(STORY)
-    const tabs = page.getByRole("tab")
+    const tabs = page.getByRole("tablist", { name: "Rest" }).getByRole("tab")
     await tabs.nth(0).focus()
     await page.keyboard.press("End")
     await expect(tabs.last()).toHaveAttribute("aria-selected", "true")
@@ -78,9 +84,14 @@ test.describe("PageControl", () => {
     await page.goto(STORY)
     const disabledTabs = page.getByRole("tablist", { name: "Disabled" }).getByRole("tab")
     await expect(disabledTabs.first()).toHaveAttribute("tabIndex", "-1")
-    await disabledTabs.nth(1).click({ force: true })
+    // The "Disabled" block seeds defaultValue={1} — dot 1 is the resting
+    // selected page, not dot 0. Force-click a *different* dot (2) and assert
+    // neither the clicked dot activates nor the resting selection moves.
+    await expect(disabledTabs.nth(1)).toHaveAttribute("aria-selected", "true")
+    await disabledTabs.nth(2).click({ force: true })
+    await expect(disabledTabs.nth(2)).toHaveAttribute("aria-selected", "false")
     // The selected dot must not have moved off its resting page.
-    await expect(disabledTabs.nth(1)).toHaveAttribute("aria-selected", "false")
+    await expect(disabledTabs.nth(1)).toHaveAttribute("aria-selected", "true")
   })
 
   test("a single page under automatic indexDisplay renders no dots", { tag: "@browser-matrix" }, async ({ page }) => {
