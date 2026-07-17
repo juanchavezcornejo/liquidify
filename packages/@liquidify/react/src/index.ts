@@ -58,7 +58,7 @@ export type {
 export { ActionSheet } from "./components/action-sheet/action-sheet"
 export type { AlertAction, AlertActionRole, AlertProps } from "./components/alert/alert"
 export { Alert } from "./components/alert/alert"
-export type { BannerAction, BannerActionRole, BannerProps } from "./components/banner/banner"
+export type { BannerAction, BannerActionRole, BannerProps, BannerStatus } from "./components/banner/banner"
 export { Banner } from "./components/banner/banner"
 export type {
   ButtonAsChildProps,
