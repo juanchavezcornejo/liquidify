@@ -132,7 +132,7 @@ test.describe("Tooltip", () => {
 
     test(`shown tooltip (label + caret) renders at ${viewport.name} — dark`, async ({ page }) => {
       await page.setViewportSize({ width: viewport.width, height: viewport.height })
-      await page.goto(`${STORY}&globals=theme:dark`)
+      await page.goto(`${STORY}&globals=labTheme:dark`)
       const section = page.getByTestId("shown-section")
       await expect(page.locator(".lq-tooltip").first()).toBeVisible()
       await expect(section).toHaveScreenshot(`tooltip-shown-${viewport.name}-dark.png`, {
