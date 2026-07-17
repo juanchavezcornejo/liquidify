@@ -210,7 +210,7 @@ export const Tabs = ({
   // The selection chip — the only moving glass. Bound to the liquid-lens
   // controller so it glides between tabs on activation (same magnification
   // family + preset as SegmentedControl/Picker's segmented pill).
-  const chipRef = useRef<HTMLSpanElement>(null)
+  const chipRef = useRef<HTMLDivElement>(null)
   const lens = useLiquidLens(chipRef, { shape: "pill", ...LENS_PRESETS.segmented })
   const seeded = useRef(false)
 
