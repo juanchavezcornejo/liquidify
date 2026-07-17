@@ -1,0 +1,35 @@
+---
+title: Documentation
+description: Build React interfaces with Liquidify components, materials, tokens, and motion primitives.
+---
+
+# Liquidify documentation
+
+Liquidify is an independent web implementation inspired by Apple's Liquid Glass design language. It provides React controls, a CSS/SVG material engine, design tokens, and framework-agnostic motion primitives.
+
+Start with `@liquidify/react`. It installs the material and token packages it needs, exposes the component catalog, and ships one aggregate stylesheet.
+
+```sh
+pnpm add @liquidify/react
+```
+
+## Recommended path
+
+1. [Install Liquidify](/docs/getting-started/installation) and import its stylesheet once.
+2. Complete the [quick start](/docs/getting-started/quick-start).
+3. Choose the [framework recipe](/docs/getting-started/frameworks) that matches your application.
+4. Learn how [providers](/docs/concepts/providers), [controlled state](/docs/concepts/controlled-state), and [composition](/docs/concepts/composition) work.
+5. Explore the component catalog and use the generated API reference as the source of truth.
+
+## Package map
+
+| Package | Use it for |
+| --- | --- |
+| [`@liquidify/react`](/docs/packages/react) | The primary React component library |
+| [`@liquidify/glass`](/docs/packages/glass) | Providers, glass primitives, and lower-level material APIs |
+| [`@liquidify/tokens`](/docs/packages/tokens) | CSS variables, JSON tokens, and the Tailwind preset |
+| [`@liquidify/motion`](/docs/packages/motion) | Spring integration and shared frame scheduling |
+
+The public API is still experimental. Pin a version when evaluating Liquidify and review the documentation for that version before upgrading.
+
+> Liquidify is not affiliated with or endorsed by Apple Inc.

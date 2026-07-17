@@ -1,0 +1,310 @@
+{
+  "slug": "search-field",
+  "name": "SearchField",
+  "packageName": "@liquidify/react",
+  "category": "controls",
+  "maturity": "stable",
+  "summary": "A user-editable control for entering a search query, with a leading magnifier glyph, an in-field clear affordance, an optional outer cancel button while active, and an optional scope bar (a segmented single-select) beneath the field — the canonical glass search field.",
+  "importPath": "@liquidify/react/search-field",
+  "sourcePath": "packages/@liquidify/react/src/components/search-field/search-field.tsx",
+  "specPath": "packages/@liquidify/react/src/components/search-field/spec.md",
+  "docsPath": "apps/site/content/component-source/search-field.md",
+  "documentationStatus": "stable",
+  "storyIds": [
+    "controls-search-field--default",
+    "controls-search-field--gallery"
+  ],
+  "additionalExports": [
+    "ControlProps",
+    "SearchFieldScopeActivation",
+    "SearchFieldScopeProps"
+  ],
+  "anatomy": [],
+  "props": [
+    {
+      "name": "active",
+      "type": "boolean | undefined",
+      "required": false,
+      "description": "Controlled active/presentation state. Passing this switches SearchField to controlled mode for the (optional) active triad. If omitted, active is internally managed off focus/blur.",
+      "declaredIn": "packages/@liquidify/react/src/components/search-field/search-field.tsx"
+    },
+    {
+      "name": "aria-label",
+      "type": "string | undefined",
+      "required": false,
+      "description": "Required accessible name for the field. The `placeholder` is not a substitute.",
+      "declaredIn": "packages/@liquidify/react/src/components/search-field/search-field.tsx"
+    },
+    {
+      "name": "aria-labelledby",
+      "type": "string | undefined",
+      "required": false,
+      "description": "Required accessible name for the field, via a referenced element.",
+      "declaredIn": "packages/@liquidify/react/src/components/search-field/search-field.tsx"
+    },
+    {
+      "name": "cancelLabel",
+      "type": "string | undefined",
+      "required": false,
+      "description": "Accessible name override for the outer cancel button.",
+      "defaultValue": "`\"Cancel\"`",
+      "declaredIn": "packages/@liquidify/react/src/components/search-field/search-field.tsx"
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false,
+      "description": "The scope bar's segments — 0..N {@link SearchField.Scope} children (children role: `items`). The scope bar renders only when at least one `.Scope` child is supplied AND the `scopeActivation` reveal predicate is met. Non-`SearchField.Scope` children are a dev-mode `console.error`, filtered in production.",
+      "declaredIn": "packages/@liquidify/react/src/components/search-field/search-field.tsx"
+    },
+    {
+      "name": "className",
+      "type": "string | undefined",
+      "required": false,
+      "description": "Optional additional CSS class merged into the glass surface class. The supported per-instance customisation seam: override any `--lq-*` custom property from this class's CSS — the token cascade the engine reads (ADR-0004). No raw inline style is involved, so this stays ADR-0003 clean.",
+      "declaredIn": "packages/@liquidify/react/src/liquid-component-props.ts"
+    },
+    {
+      "name": "clearLabel",
+      "type": "string | undefined",
+      "required": false,
+      "description": "Accessible name override for the in-field clear button.",
+      "defaultValue": "`\"Clear search\"`",
+      "declaredIn": "packages/@liquidify/react/src/components/search-field/search-field.tsx"
+    },
+    {
+      "name": "defaultActive",
+      "type": "boolean | undefined",
+      "required": false,
+      "description": "Uncontrolled seed for the internal active state (ignored once {@link SearchFieldProps.active} is supplied).",
+      "defaultValue": "`false`",
+      "declaredIn": "packages/@liquidify/react/src/components/search-field/search-field.tsx"
+    },
+    {
+      "name": "defaultScope",
+      "type": "string | undefined",
+      "required": false,
+      "description": "Uncontrolled seed for the internal scope selection (ignored once {@link SearchFieldProps.scope} is supplied).",
+      "defaultValue": "the first `SearchField.Scope`'s `value`",
+      "declaredIn": "packages/@liquidify/react/src/components/search-field/search-field.tsx"
+    },
+    {
+      "name": "defaultValue",
+      "type": "string | undefined",
+      "required": false,
+      "description": "Uncontrolled seed for the internal query text (read once on mount; ignored once {@link SearchFieldProps.value} is supplied).",
+      "defaultValue": "`\"\"`",
+      "declaredIn": "packages/@liquidify/react/src/components/search-field/search-field.tsx"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean | undefined",
+      "required": false,
+      "description": "When `true`, sets the native `disabled` attribute on the inner input: the field is removed from the tab order, all interaction is suppressed, and a `data-disabled` styling hook dims the surface.",
+      "declaredIn": "packages/@liquidify/react/src/components/search-field/search-field.tsx"
+    },
+    {
+      "name": "onActiveChange",
+      "type": "((next: boolean) => void) | undefined",
+      "required": false,
+      "description": "Fires with the next boolean whenever the active/presentation state resolves.",
+      "declaredIn": "packages/@liquidify/react/src/components/search-field/search-field.tsx"
+    },
+    {
+      "name": "onCancel",
+      "type": "(() => void) | undefined",
+      "required": false,
+      "description": "Fires when the outer cancel button is tapped (defocus + reset).",
+      "declaredIn": "packages/@liquidify/react/src/components/search-field/search-field.tsx"
+    },
+    {
+      "name": "onChange",
+      "type": "((next: string) => void) | undefined",
+      "required": false,
+      "description": "Fires with the next full query string on every edit and on clear (`\"\"`), in both controlled and uncontrolled modes; never while `disabled`.",
+      "declaredIn": "packages/@liquidify/react/src/components/search-field/search-field.tsx"
+    },
+    {
+      "name": "onClear",
+      "type": "(() => void) | undefined",
+      "required": false,
+      "description": "Fires when the in-field clear button is tapped (query resets to `\"\"`).",
+      "declaredIn": "packages/@liquidify/react/src/components/search-field/search-field.tsx"
+    },
+    {
+      "name": "onScopeChange",
+      "type": "((next: string) => void) | undefined",
+      "required": false,
+      "description": "Fires with the next selected scope's `value` whenever the scope selection moves. Purely presentational — does not filter the query results (the caller owns filtering).",
+      "declaredIn": "packages/@liquidify/react/src/components/search-field/search-field.tsx"
+    },
+    {
+      "name": "placeholder",
+      "type": "string | undefined",
+      "required": false,
+      "description": "The field's prompt/placeholder text. Not a substitute for the accessible name.",
+      "declaredIn": "packages/@liquidify/react/src/components/search-field/search-field.tsx"
+    },
+    {
+      "name": "ref",
+      "type": "Ref<HTMLInputElement> | undefined",
+      "required": false,
+      "description": "Forwarded ref to the rendered element — the native `<input type=\"search\">` (charter §4 truthful ref; the `<search>` landmark is never the ref target).",
+      "declaredIn": "packages/@liquidify/react/src/components/search-field/search-field.tsx"
+    },
+    {
+      "name": "scope",
+      "type": "string | undefined",
+      "required": false,
+      "description": "Controlled scope selection. Passing this switches SearchField to controlled mode for the scope triad. Present only when {@link SearchField.Scope} children are supplied. Selection identity is the scope's `value` (never the label). A value matching no scope resolves to no selection.",
+      "declaredIn": "packages/@liquidify/react/src/components/search-field/search-field.tsx"
+    },
+    {
+      "name": "scopeActivation",
+      "type": "SearchFieldScopeActivation | undefined",
+      "required": false,
+      "description": "Governs when the scope bar reveals.",
+      "defaultValue": "`\"onTextEntry\"`",
+      "declaredIn": "packages/@liquidify/react/src/components/search-field/search-field.tsx"
+    },
+    {
+      "name": "showsCancelButton",
+      "type": "boolean | undefined",
+      "required": false,
+      "description": "Governs whether the outer cancel button ships while active.",
+      "defaultValue": "`true` (iOS-faithful — the sim shows the cancel button on\nfocus). Set `false` on a fine-pointer host that wants only the inline\nclear affordance.",
+      "declaredIn": "packages/@liquidify/react/src/components/search-field/search-field.tsx"
+    },
+    {
+      "name": "value",
+      "type": "string | undefined",
+      "required": false,
+      "description": "Controlled query text. Passing this switches SearchField to controlled mode for the query triad: the rendered input value always reflects this prop and the consumer owns it via {@link SearchFieldProps.onChange}.",
+      "declaredIn": "packages/@liquidify/react/src/components/search-field/search-field.tsx"
+    }
+  ],
+  "swiftUIMap": [
+    {
+      "swiftUI": "`.searchable(text:)` `text: Binding<String>`",
+      "react": "`value` (controlled) / `defaultValue` (uncontrolled seed, default `\"\"`) + `onChange(next: string)`",
+      "notes": "String-bearing controlled triad. A `Binding<String>` splits into controlled `value`+`onChange`, or uncontrolled `defaultValue` (read once on mount). `onChange` fires the next full string on every edit and on clear (`\"\"`); never while `disabled`.",
+      "relationship": "direct"
+    },
+    {
+      "swiftUI": "`.searchable(prompt:)` `prompt: LocalizedStringKey`",
+      "react": "`placeholder?: string`",
+      "notes": "The field's prompt/placeholder text. Demo literal: `\"Search components\"`. Not a substitute for the accessible name.",
+      "relationship": "direct"
+    },
+    {
+      "swiftUI": "`.searchable(placement:)` `SearchFieldPlacement`",
+      "react": "**not a prop** (out of scope)",
+      "notes": "Placement is a nav-integration concern; a standalone React field has no nav-bar host. The demo's `.navigationBarDrawer(displayMode: .always)` maps to \"always-visible inline field\".",
+      "relationship": "direct"
+    },
+    {
+      "swiftUI": "`.searchScopes($scope) { … }` `scope: Binding`",
+      "react": "`scope` (controlled) / `defaultScope` (uncontrolled seed, default the first `Scope`'s `value`) + `onScopeChange(next: string)`",
+      "notes": "Second controlled triad, a segmented radio-group over the `SearchField.Scope` collection. Selection identity is the item `value`, not its label (SegmentedControl collection contract). Present only when scopes are supplied.",
+      "relationship": "direct"
+    },
+    {
+      "swiftUI": "`.searchScopes { ForEach { Text().tag(_:) } }`",
+      "react": "`SearchField.Scope` compound children (`value`, `disabled?`, `children` label)",
+      "notes": "Each SwiftUI `.tag(_:)` → a `SearchField.Scope` with a required stable `value` + a visible label (children). Demo scopes: `all=\"All\"`, `installed=\"Installed\"` (raw values are the segment labels).",
+      "relationship": "direct"
+    },
+    {
+      "swiftUI": "`.searchScopes(_:activation:)` `SearchScopeActivation` (`.automatic`/`.onTextEntry`/`.onSearchPresentation`)",
+      "react": "`scopeActivation?: \"onTextEntry\" | \"onSearchPresentation\"`",
+      "notes": "When the scope bar appears; default `\"onTextEntry\"` (matches the render). See Variants + open question 1.",
+      "relationship": "direct"
+    },
+    {
+      "swiftUI": "clear affordance (`x.circle.fill`, system-drawn)",
+      "react": "built-in **clear button** + `onClear?()` + `clearLabel?: string`",
+      "notes": "Not a distinct modifier — the system draws it when text is non-empty. Renders as an in-field `<button>`; clearing sets the query to `\"\"`, fires `onChange(\"\")` then `onClear?()`.",
+      "relationship": "direct"
+    },
+    {
+      "swiftUI": "cancel affordance (outer \"X\", system-drawn)",
+      "react": "built-in **cancel button** + `showsCancelButton?: boolean` + `onCancel?()` + `cancelLabel?: string` + the optional active triad below",
+      "notes": "Appears while active; defocuses on tap.",
+      "relationship": "direct"
+    },
+    {
+      "swiftUI": "— (presentation state, no direct modifier)",
+      "react": "`active` (controlled) / `defaultActive` (default `false`) + `onActiveChange(next: boolean)`",
+      "notes": "**Optional** third triad to externally drive the focused/cancel-visible state. If omitted, active is internally managed off focus/blur.",
+      "relationship": "direct"
+    },
+    {
+      "swiftUI": "`.disabled(true)`",
+      "react": "`disabled?: boolean`",
+      "notes": "Inherited from `ControlProps`; native `disabled` on the inner input; HIG/TextField dimming fallback (open question 4).",
+      "relationship": "direct"
+    },
+    {
+      "swiftUI": "Accessible name (SwiftUI label)",
+      "react": "`aria-label` / `aria-labelledby`",
+      "notes": "Required accessible name for the field; the placeholder is not a substitute.",
+      "relationship": "direct"
+    },
+    {
+      "swiftUI": "— (surface override)",
+      "react": "`className?`",
+      "notes": "The overridable glass-surface class (ADR-0004/0016).",
+      "relationship": "direct"
+    },
+    {
+      "swiftUI": "— (web-only)",
+      "react": "`ref`",
+      "notes": "`Ref<HTMLInputElement>` → the native `<input type=\"search\">` (see Anatomy).",
+      "relationship": "web-only"
+    }
+  ],
+  "tokens": [
+    "--lq-color-accent",
+    "--lq-color-bg-primary",
+    "--lq-color-fill-primary-dark",
+    "--lq-color-fill-primary-light",
+    "--lq-color-fill-secondary",
+    "--lq-color-label-primary",
+    "--lq-color-label-primary-dark",
+    "--lq-color-label-primary-light",
+    "--lq-color-label-secondary",
+    "--lq-color-label-secondary-dark",
+    "--lq-color-label-secondary-light",
+    "--lq-color-separator",
+    "--lq-color-system-blue-default-dark",
+    "--lq-color-system-blue-default-light",
+    "--lq-duration-",
+    "--lq-easing-",
+    "--lq-font-family-sans",
+    "--lq-font-size-body",
+    "--lq-glass-",
+    "--lq-glass-fill-0",
+    "--lq-hit-target-touch",
+    "--lq-lens-progress",
+    "--lq-lens-stretch",
+    "--lq-lens-x",
+    "--lq-letter-spacing-body",
+    "--lq-line-height-body",
+    "--lq-radius-full",
+    "--lq-radius-md",
+    "--lq-radius-pill",
+    "--lq-search-field-pad",
+    "--lq-search-field-scope-gap",
+    "--lq-segmented-control-indicator-alpha",
+    "--lq-shadow-ambient-1",
+    "--lq-space-"
+  ],
+  "keyboard": [
+    {
+      "key": "Keyboard",
+      "action": "Keyboard map:"
+    }
+  ],
+  "variants": [],
+  "variantPages": []
+}

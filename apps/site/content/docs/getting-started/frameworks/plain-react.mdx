@@ -1,0 +1,32 @@
+---
+title: Plain React
+description: Use Liquidify in a bundler-neutral React 19 application.
+---
+
+# Plain React
+
+Liquidify publishes ESM and CSS package exports. Use a bundler or application runtime that understands package exports and CSS imports.
+
+```sh
+pnpm add react react-dom @liquidify/react
+```
+
+Mount the application and import the stylesheet once:
+
+```tsx
+import { createRoot } from "react-dom/client"
+import { Button, Theme } from "@liquidify/react"
+import "@liquidify/react/styles.css"
+
+function App() {
+  return (
+    <Theme type="system">
+      <Button onPress={() => console.log("continue")}>Continue</Button>
+    </Theme>
+  )
+}
+
+createRoot(document.getElementById("root")!).render(<App />)
+```
+
+Liquidify does not require a framework adapter. The host build must support React 19, ESM, and importing CSS from dependencies.

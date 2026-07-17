@@ -1,0 +1,15 @@
+{
+  "title": "Documentation",
+  "pages": [
+    "index",
+    "getting-started",
+    "concepts",
+    "components",
+    "packages",
+    "tokens",
+    "examples",
+    "ai",
+    "versions",
+    "community"
+  ]
+}

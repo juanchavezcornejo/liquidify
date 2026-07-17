@@ -1,0 +1,236 @@
+{
+  "slug": "combobox",
+  "name": "Combobox",
+  "packageName": "@liquidify/react",
+  "category": "controls",
+  "maturity": "stable",
+  "summary": "A user-editable text field a person can type free text into, paired with a filterable list of suggestions that drops down beneath it in a floating frosted-glass panel.",
+  "importPath": "@liquidify/react/combobox",
+  "sourcePath": "packages/@liquidify/react/src/components/combobox/combobox.tsx",
+  "specPath": "packages/@liquidify/react/src/components/combobox/spec.md",
+  "docsPath": "apps/site/content/component-source/combobox.md",
+  "documentationStatus": "stable",
+  "storyIds": [
+    "controls-combobox--default"
+  ],
+  "additionalExports": [
+    "ComboboxAutocomplete",
+    "ComboboxItem",
+    "ControlProps"
+  ],
+  "anatomy": [],
+  "props": [
+    {
+      "name": "autocomplete",
+      "type": "ComboboxAutocomplete | undefined",
+      "required": false,
+      "description": "Completion behaviour, mapped 1:1 to `aria-autocomplete`.",
+      "defaultValue": "`\"list\"`",
+      "declaredIn": "packages/@liquidify/react/src/components/combobox/combobox.tsx"
+    },
+    {
+      "name": "className",
+      "type": "string | undefined",
+      "required": false,
+      "description": "Optional additional CSS class merged into the glass surface class. The supported per-instance customisation seam: override any `--lq-*` custom property from this class's CSS — the token cascade the engine reads (ADR-0004). No raw inline style is involved, so this stays ADR-0003 clean.",
+      "declaredIn": "packages/@liquidify/react/src/liquid-component-props.ts"
+    },
+    {
+      "name": "defaultOpen",
+      "type": "boolean | undefined",
+      "required": false,
+      "description": "Uncontrolled seed for the popup presentation.",
+      "defaultValue": "`false`",
+      "declaredIn": "packages/@liquidify/react/src/components/combobox/combobox.tsx"
+    },
+    {
+      "name": "defaultValue",
+      "type": "string | undefined",
+      "required": false,
+      "description": "Uncontrolled seed for the field text (read once).",
+      "defaultValue": "`\"\"`",
+      "declaredIn": "packages/@liquidify/react/src/components/combobox/combobox.tsx"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean | undefined",
+      "required": false,
+      "description": "Native `disabled` on the input; dims, removes from tab order, hard-suppresses open.",
+      "declaredIn": "packages/@liquidify/react/src/components/combobox/combobox.tsx"
+    },
+    {
+      "name": "items",
+      "type": "readonly ComboboxItem[]",
+      "required": true,
+      "description": "The suggestion collection. Supplied via this prop, never as JSX children.",
+      "declaredIn": "packages/@liquidify/react/src/components/combobox/combobox.tsx"
+    },
+    {
+      "name": "onChange",
+      "type": "((next: string) => void) | undefined",
+      "required": false,
+      "description": "Fires the next full string on every edit and on commit (free text or picked option).",
+      "declaredIn": "packages/@liquidify/react/src/components/combobox/combobox.tsx"
+    },
+    {
+      "name": "onOpenChange",
+      "type": "((open: boolean) => void) | undefined",
+      "required": false,
+      "description": "Fires on every open/close path. Hard-suppressed while `disabled`.",
+      "declaredIn": "packages/@liquidify/react/src/components/combobox/combobox.tsx"
+    },
+    {
+      "name": "onSelect",
+      "type": "((item: ComboboxItem) => void) | undefined",
+      "required": false,
+      "description": "Fires only when a list option is committed (not on free-text commit).",
+      "declaredIn": "packages/@liquidify/react/src/components/combobox/combobox.tsx"
+    },
+    {
+      "name": "open",
+      "type": "boolean | undefined",
+      "required": false,
+      "description": "Controlled popup presentation. Switches Combobox to controlled mode for the open triad.",
+      "declaredIn": "packages/@liquidify/react/src/components/combobox/combobox.tsx"
+    },
+    {
+      "name": "placeholder",
+      "type": "string | undefined",
+      "required": false,
+      "description": "Secondary-gray prompt shown when the field is empty. Not a substitute for the accessible name.",
+      "declaredIn": "packages/@liquidify/react/src/components/combobox/combobox.tsx"
+    },
+    {
+      "name": "ref",
+      "type": "Ref<HTMLInputElement> | undefined",
+      "required": false,
+      "description": "Forwarded ref to the rendered element — the component's native root (or the merged child element on a component that opts into {@link SlottableProps}). Generic over `E` (charter `docs/api-conventions.md` §4 rule 1, default `HTMLElement`) so a component with a polymorphic root (Link's navigation / action mode union, Text's `as`) can instantiate the concrete element per variant instead of leaving every consumer with a widened `Ref<HTMLElement>`. A component that does not narrow simply inherits the `HTMLElement` default — source-compatible with every pre-existing non-generic `extends ControlProps`.",
+      "declaredIn": "packages/@liquidify/react/src/liquid-component-props.ts"
+    },
+    {
+      "name": "value",
+      "type": "string | undefined",
+      "required": false,
+      "description": "Controlled field text. Switches Combobox to controlled mode for the value triad.",
+      "declaredIn": "packages/@liquidify/react/src/components/combobox/combobox.tsx"
+    },
+    {
+      "name": "visibleItemCount",
+      "type": "number | undefined",
+      "required": false,
+      "description": "Visible-row cap before the popup panel scrolls (inferred; open question 3).",
+      "declaredIn": "packages/@liquidify/react/src/components/combobox/combobox.tsx"
+    }
+  ],
+  "swiftUIMap": [
+    {
+      "swiftUI": "`NSComboBox.stringValue` / `TextField(text: Binding<String>)`",
+      "react": "`value?: string` (controlled) / `defaultValue?: string` (uncontrolled seed, default `\"\"`) + `onChange?(next: string)`",
+      "notes": "**String-bearing controlled triad** via `useControllableState`. The field is free-text: `value` is the literal typed/committed string, **not** an item id (open question 2). A `Binding<String>` splits into controlled `value`+`onChange` or read-once `defaultValue`. `onChange` fires the next full string on every edit and on commit (free text **or** picked option); never while `disabled`.",
+      "relationship": "direct"
+    },
+    {
+      "swiftUI": "suggestion list (`addItems(withObjectValues:)` / data source)",
+      "react": "`items: ComboboxItem[]` where `ComboboxItem = { id: string; value: string; label?: ReactNode; disabled?: boolean }`",
+      "notes": "Mirrors `PickerItem`. `id` = the stable collection identity + React key (audit §16). `value` = the string written into the field when the row is chosen. `label` = the row's display (defaults to `value`). Options are supplied via `items`, **never** as JSX children (charter §8).",
+      "relationship": "direct"
+    },
+    {
+      "swiftUI": "menu presentation (AppKit-owned; no SwiftUI binding)",
+      "react": "`open?: boolean` (controlled) / `defaultOpen?: boolean` (default `false`) + `onOpenChange?(open: boolean)`",
+      "notes": "**Presentation triad** (ADR-0015), delegated to the shared `Popup` primitive exactly as Picker `menu` does. Fires on every open/close path (typing opens, selection closes, `Escape`, outside pointer-down, chevron toggle). Hard-suppressed while `disabled` (never fires — Picker precedent).",
+      "relationship": "direct"
+    },
+    {
+      "swiftUI": "choosing a row (distinct from typing)",
+      "react": "`onSelect?(item: ComboboxItem)`",
+      "notes": "Optional convenience callback fired **only** when a list option is committed (not on free-text commit). `onChange` still fires the resulting `value` string; `onSelect` disambiguates list-pick from free-type (open question 2).",
+      "relationship": "direct"
+    },
+    {
+      "swiftUI": "`NSComboBox.completes` (inline completion)",
+      "react": "`autocomplete?: \"list\" | \"both\" | \"none\"` (default `\"list\"`)",
+      "notes": "Maps to `aria-autocomplete`. See Variants.",
+      "relationship": "direct"
+    },
+    {
+      "swiftUI": "`TextField(prompt:)` / placeholder",
+      "react": "`placeholder?: string`",
+      "notes": "Secondary-gray prompt shown when the field is empty; not a substitute for the accessible name.",
+      "relationship": "direct"
+    },
+    {
+      "swiftUI": "`NSComboBox.numberOfVisibleItems`",
+      "react": "`visibleItemCount?: number` (inferred; open question 3)",
+      "notes": "Visible-row cap before the panel scrolls. May instead resolve to a fixed max-height token — see Tokens + open question 3.",
+      "relationship": "direct"
+    },
+    {
+      "swiftUI": "`.disabled(true)`",
+      "react": "`disabled?: boolean`",
+      "notes": "Inherited from `ControlProps`; native `disabled` on the input; dims, removes from tab order, hard-suppresses open (`onOpenChange` never fires while disabled).",
+      "relationship": "direct"
+    },
+    {
+      "swiftUI": "Accessible name (SwiftUI/AppKit label)",
+      "react": "`aria-label` / `aria-labelledby`",
+      "notes": "Required accessible name; the placeholder is not a substitute.",
+      "relationship": "direct"
+    },
+    {
+      "swiftUI": "`.controlSize(_:)`",
+      "react": "— (deferred; see Sizes / open question 5)",
+      "notes": "Non-sizable in v1.",
+      "relationship": "direct"
+    },
+    {
+      "swiftUI": "`.tint(_:)`",
+      "react": "— (deferred)",
+      "notes": "No `tint` axis in v1; accent is always `--lq-color-accent`.",
+      "relationship": "direct"
+    },
+    {
+      "swiftUI": "— (surface override)",
+      "react": "`className?`",
+      "notes": "The overridable glass-surface class (ADR-0004/0016).",
+      "relationship": "direct"
+    },
+    {
+      "swiftUI": "— (web-only)",
+      "react": "`ref`",
+      "notes": "`Ref<HTMLInputElement>` → the native `<input type=\"text\">` (see Anatomy).",
+      "relationship": "web-only"
+    }
+  ],
+  "tokens": [
+    "--lq-color-accent",
+    "--lq-color-bg-primary",
+    "--lq-color-fill-primary-dark",
+    "--lq-color-fill-primary-light",
+    "--lq-color-fill-secondary",
+    "--lq-color-label-primary",
+    "--lq-color-label-primary-dark",
+    "--lq-color-label-primary-light",
+    "--lq-color-label-secondary",
+    "--lq-color-label-secondary-dark",
+    "--lq-color-label-secondary-light",
+    "--lq-color-separator",
+    "--lq-combobox-pad",
+    "--lq-combobox-panel-gap",
+    "--lq-combobox-panel-max-h",
+    "--lq-font-family-sans",
+    "--lq-font-size-body",
+    "--lq-glass-",
+    "--lq-hit-target-touch",
+    "--lq-icon-size-small",
+    "--lq-letter-spacing-body",
+    "--lq-line-height-body",
+    "--lq-radius-large",
+    "--lq-radius-md",
+    "--lq-shadow-ambient-",
+    "--lq-space-"
+  ],
+  "keyboard": [],
+  "variants": [],
+  "variantPages": []
+}

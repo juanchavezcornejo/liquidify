@@ -1,0 +1,13 @@
+{
+  "title": "Concepts",
+  "pages": [
+    "index",
+    "liquid-glass",
+    "providers",
+    "composition",
+    "controlled-state",
+    "accessibility",
+    "browser-support",
+    "ssr-and-rsc"
+  ]
+}

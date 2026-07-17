@@ -1,0 +1,57 @@
+---
+title: Next.js
+description: Use Liquidify with the Next.js App Router and React Server Components.
+---
+
+# Next.js App Router
+
+Install the React package:
+
+```sh
+pnpm add @liquidify/react
+```
+
+Import the stylesheet from the root layout:
+
+```tsx
+// app/layout.tsx
+import "@liquidify/react/styles.css"
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en">
+      <body>{children}</body>
+    </html>
+  )
+}
+```
+
+Liquidify's interactive components and providers are client components. Keep the page server-rendered and introduce a small client boundary where interaction begins:
+
+```tsx
+// app/settings/save-button.tsx
+"use client"
+
+import { Button } from "@liquidify/react"
+
+export function SaveButton() {
+  return <Button onPress={() => console.log("save")}>Save</Button>
+}
+```
+
+```tsx
+// app/settings/page.tsx
+import { SaveButton } from "./save-button"
+
+export default async function SettingsPage() {
+  const settings = await loadSettings()
+  return (
+    <main>
+      <h1>{settings.title}</h1>
+      <SaveButton />
+    </main>
+  )
+}
+```
+
+Do not pass functions or other non-serializable values from a Server Component into a client boundary. Fetch on the server, pass serializable data, and handle interaction in the client component.

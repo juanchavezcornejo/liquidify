@@ -1,8 +1,8 @@
 /**
- * PhotoBackground — the real photographic backdrop (`/background.jpg`).
+ * PhotoBackground — the real photographic backdrop (`background.jpg`).
  *
  * Served from `apps/playground/public/` via the Storybook `staticDirs` mapping,
- * so it loads at the site root as `/background.jpg`. A static raster is
+ * so it loads from the active Vite base path. A static raster is
  * byte-identical across hosts, so it is screenshot-deterministic (a stronger
  * guarantee than the prior CSS-gradient stand-in) and is the truest backdrop
  * for grading backdrop saturation (dim 4) and chromatic aberration (dim 8)
@@ -22,7 +22,9 @@ export const PhotoBackground = (): ReactElement => {
       style={{
         ...labBackgroundStyle,
         backgroundColor: "#1a1a2e",
-        backgroundImage: "url(/background.jpg)",
+        // A document-relative URL works at `/iframe.html` in development and
+        // `/playground/iframe.html` in the public build without runtime config.
+        backgroundImage: "url(background.jpg)",
         backgroundSize: "cover",
         // LQ-516: new hi-res portrait source (3024×4032, the grille ceiling). At
         // the 390×844 frame, cover fills the full photo height and centre-crops the

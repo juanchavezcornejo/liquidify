@@ -1,0 +1,4 @@
+{
+  "title": "Framework recipes",
+  "pages": ["index", "vite", "nextjs", "react-router", "astro", "plain-react"]
+}

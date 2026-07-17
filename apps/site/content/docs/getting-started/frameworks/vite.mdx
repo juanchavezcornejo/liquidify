@@ -1,0 +1,41 @@
+---
+title: Vite
+description: Add Liquidify to a Vite-powered React application.
+---
+
+# Vite
+
+Install Liquidify in an existing Vite React application:
+
+```sh
+pnpm add @liquidify/react
+```
+
+Import the stylesheet from your application entry, before application-specific styles that intentionally override public tokens:
+
+```tsx
+// src/main.tsx
+import { StrictMode } from "react"
+import { createRoot } from "react-dom/client"
+import "@liquidify/react/styles.css"
+import "./app.css"
+import { App } from "./App"
+
+createRoot(document.getElementById("root")!).render(
+  <StrictMode>
+    <App />
+  </StrictMode>,
+)
+```
+
+Components can then be used from any React module:
+
+```tsx
+import { Button } from "@liquidify/react"
+
+export function App() {
+  return <Button onPress={() => alert("Hello")}>Continue</Button>
+}
+```
+
+No Vite plugin or asset loader is required by Liquidify.

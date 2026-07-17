@@ -1,0 +1,38 @@
+---
+title: Controlled form
+description: Coordinate Liquidify field and toggle values in React state.
+---
+
+# Controlled form
+
+```tsx
+import { useState } from "react"
+import { Button, TextField, Toggle } from "@liquidify/react"
+import "@liquidify/react/styles.css"
+
+export function ProfileForm() {
+  const [name, setName] = useState("")
+  const [discoverable, setDiscoverable] = useState(false)
+
+  const save = () => console.log({ name, discoverable })
+
+  return (
+    <form onSubmit={(event) => event.preventDefault()}>
+      <label htmlFor="display-name">Display name</label>
+      <TextField id="display-name" value={name} onChange={setName} />
+
+      <Toggle
+        aria-label="Show profile in search"
+        checked={discoverable}
+        onChange={setDiscoverable}
+      />
+
+      <Button variant="glassProminent" onPress={save}>
+        Save profile
+      </Button>
+    </form>
+  )
+}
+```
+
+The same state values must be used for the server output and first client render in an SSR application.
