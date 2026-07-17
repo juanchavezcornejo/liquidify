@@ -7716,6 +7716,154 @@
 }
 
 /* ======================================================================== */
+/* Combobox (LQ-750) — glass editable field + suggestions listbox.          */
+/*                                                                          */
+/* A GlassPrimitive material="regular" rounded-rect field shell (a text     */
+/* field, NOT SearchField's pill) holding the native input + a trailing     */
+/* out-of-tab-order disclosure chevron; the suggestions panel is the shared */
+/* Popup (frosted glass) and each option reuses the Picker-menu row surface */
+/* plus the rules below. Tokens-only (ADR-0003/0025).                       */
+/* ======================================================================== */
+
+.lq-combobox {
+  /* One padding token feeding BOTH axes of the field shell (ADR-0026). */
+  --lq-combobox-pad: var(--lq-space-8);
+
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 100%;
+  font-family: var(--lq-font-family-sans);
+}
+
+.lq-combobox-shell {
+  display: flex;
+  align-items: center;
+  gap: var(--lq-space-8);
+  padding-inline: var(--lq-combobox-pad);
+  padding-block: var(--lq-combobox-pad);
+  border-radius: var(--lq-radius-10);
+  /* Damp the regular-glass elevation from the default heavy ambient-2 cast (a
+     floating-card look) to the interactive-at-rest arm (wraps ambient-1) so the
+     closed field reads as a flatter inline text field, matching the
+     TextField/SearchField shell rather than a lifted popover. Button/Stepper
+     precedent for a resting interactive control. */
+  --lq-glass-elevation: var(--lq-shadow-interactive-idle);
+}
+
+.lq-combobox-input {
+  flex: 1;
+  min-width: var(--lq-space-8);
+  border: none;
+  background: transparent;
+  outline: none;
+  cursor: text;
+  color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
+  font-family: var(--lq-font-family-sans);
+  font-size: var(--lq-font-size-body);
+  line-height: var(--lq-line-height-body);
+  letter-spacing: var(--lq-letter-spacing-body);
+  caret-color: var(--lq-color-accent);
+}
+
+.lq-combobox-input::placeholder {
+  color: light-dark(var(--lq-color-label-secondary-light), var(--lq-color-label-secondary-dark));
+}
+
+.lq-combobox-chevron {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  padding: var(--lq-space-2);
+  border: none;
+  background: transparent;
+  color: light-dark(var(--lq-color-label-secondary-light), var(--lq-color-label-secondary-dark));
+  cursor: pointer;
+}
+
+.lq-combobox-chevron-glyph {
+  /* Fill the standard small-icon box (space-20, the Icon default + DatePicker
+     nav-chevron precedent) — at space-16 the chevron-up-down artwork, which
+     occupies only the central band of its 24-unit viewBox, under-filled and
+     read faint like a native <select> caret. */
+  width: var(--lq-space-20);
+  height: var(--lq-space-20);
+}
+
+/* The Icon primitive hardcodes color: label-primary on `.lq-icon`, which would
+   override the chevron button's secondary-gray affordance colour by inheritance.
+   Re-inherit the parent's `--lq-color-label-secondary` here at raised
+   specificity (after the base `.lq-icon` rule) so the disclosure glyph reads as
+   a crisp secondary-gray chevron, not full-weight primary. */
+.lq-combobox-chevron .lq-combobox-chevron-glyph {
+  color: inherit;
+}
+
+/* The floating panel is the shared Popup surface; only the min-width anchor, the
+   option checkmark accent, the active-row fill, + row scroll inset are
+   Combobox-authored (the row surface itself is the shared `.lq-picker-option`). */
+
+/* Anchor the suggestions panel to at least the field (trigger) width rather than
+   letting it content-shrink to a small detached card — Apple's combo-box pop-up
+   list matches the field. `--lq-popup-anchor-width` is the measured trigger
+   width the shared Popup geometry layer stamps on this same panel node. */
+.lq-combobox-listbox {
+  min-inline-size: var(--lq-popup-anchor-width, auto);
+}
+
+.lq-combobox-option {
+  scroll-margin-block: var(--lq-space-4);
+}
+
+/* Forced-colors (A17 / WCAG 2.4.7): the input's own `outline: none` above
+   outranks the shared early forced-colors block by order, so the restoration
+   must sit AFTER it (the color-picker well precedent). System Highlight ink;
+   geometry from space tokens. */
+@media (forced-colors: active) {
+  .lq-combobox-input:focus-visible {
+    outline: var(--lq-space-2) solid Highlight;
+    outline-offset: var(--lq-space-2);
+  }
+}
+
+/* Keyboard active-descendant feedback: DOM focus never leaves the input (APG
+   editable combobox), so `.lq-picker-option:hover`/`:focus-visible` never fire
+   during ↑/↓ navigation. The active row (tracked by `aria-activedescendant`) is
+   flagged `data-active`; give it the same subtle label-tinted fill the shared
+   row uses on hover so keyboard users get a visible active-row highlight. */
+.lq-combobox-option[data-active] {
+  background-color: color-mix(
+    in srgb,
+    light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark)) 8%,
+    transparent
+  );
+}
+
+.lq-combobox-check {
+  width: var(--lq-space-16);
+  height: var(--lq-space-16);
+  color: var(--lq-color-accent);
+}
+
+/* Touch: clamp the field, the chevron, and each option to the 44pt floor on
+   coarse pointers so no affordance falls below the hit-target minimum. */
+@media (pointer: coarse) and (hover: none) {
+  .lq-combobox-shell {
+    min-block-size: var(--lq-hit-target-touch);
+  }
+
+  .lq-combobox-chevron {
+    min-inline-size: var(--lq-hit-target-touch);
+    min-block-size: var(--lq-hit-target-touch);
+  }
+
+  .lq-combobox-option {
+    min-block-size: var(--lq-hit-target-touch);
+  }
+}
+
+/* ======================================================================== */
 /* TextEditor (LQ-736) — glass long-form multiline text editor.             */
 /*                                                                          */
 /* A GlassPrimitive (material="regular") shell wrapping a native <textarea> */

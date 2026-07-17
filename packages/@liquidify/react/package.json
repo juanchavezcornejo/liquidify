@@ -154,6 +154,10 @@
     "./color-picker": {
       "types": "./dist/entries/color-picker.d.ts",
       "import": "./dist/entries/color-picker.js"
+    },
+    "./combobox": {
+      "types": "./dist/entries/combobox.d.ts",
+      "import": "./dist/entries/combobox.js"
     }
   },
   "files": [

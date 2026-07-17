@@ -3,11 +3,6 @@
 import type { Meta, StoryObj } from "@storybook/react"
 import { Stack, StoryBlock } from "../../story-kit"
 // TEMPORARY (phase-5 staging): the component CSS lives in the git-tracked
-// staging file src/styles/phase5/combobox.css until the serial lander merges it
-// into the aggregate src/styles.css. Imported here so local Storybook / e2e
-// renders are styled without touching a shared file; the lander removes both
-// this import and the staging file.
-import "../../styles/phase5/combobox.css"
 import { Combobox, type ComboboxItem } from "./combobox"
 
 const FRUIT: ComboboxItem[] = [

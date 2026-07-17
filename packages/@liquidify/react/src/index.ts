@@ -70,6 +70,8 @@ export type {
 export { Button } from "./components/button/button"
 export type { ColorPickerProps } from "./components/color-picker/color-picker"
 export { ColorPicker } from "./components/color-picker/color-picker"
+export type { ComboboxAutocomplete, ComboboxItem, ComboboxProps } from "./components/combobox/combobox"
+export { Combobox } from "./components/combobox/combobox"
 export type {
   ContextMenuItem,
   ContextMenuItemRole,
