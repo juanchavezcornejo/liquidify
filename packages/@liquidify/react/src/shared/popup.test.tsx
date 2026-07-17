@@ -254,6 +254,25 @@ describe("Popup — close animation", () => {
     expect(document.body.querySelector(".lq-popup-content")).not.toBeInTheDocument()
   })
 
+  it("unmounts at once on close when no exit animation actually runs (exit-hold safety valve)", () => {
+    // A custom stateVocab (Tooltip's shown/hidden) matches no bloom-out
+    // keyframes, so animationend never fires — the valve checks the Web
+    // Animations API after the closing commit and unmounts on zero running
+    // animations. jsdom has no getAnimations; stub an empty registry.
+    stubMotion(false)
+    const proto = window.HTMLElement.prototype as HTMLElement & { getAnimations?: () => Animation[] }
+    const hadGetAnimations = "getAnimations" in proto
+    proto.getAnimations = () => []
+    try {
+      const { rerender } = render(<Basic open />)
+      expect(document.body.querySelector(".lq-popup-content")).toBeInTheDocument()
+      rerender(<Basic open={false} />)
+      expect(document.body.querySelector(".lq-popup-content")).not.toBeInTheDocument()
+    } finally {
+      if (!hadGetAnimations) delete proto.getAnimations
+    }
+  })
+
   it("unmounts at once on close under reduced motion (no exit animation)", () => {
     stubMotion(true)
     const { rerender } = render(<Basic open />)

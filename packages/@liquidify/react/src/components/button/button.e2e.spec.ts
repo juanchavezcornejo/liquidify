@@ -68,13 +68,25 @@ test.describe("Button", () => {
     await page.emulateMedia({ reducedMotion: "no-preference" })
     await page.goto(STORY)
     const button = page.getByRole("button", { name: "Enabled" })
+    // The pulse runs for 120ms with no fill mode, so ANY post-hoc
+    // getAnimations() read races the pulse window under load. Instrument the
+    // WAAPI entry point BEFORE hovering instead: a counter bump on
+    // Element.animate is immune to when the assertion lands.
+    await page.evaluate(() => {
+      const w = window as Window & { __animateCalls?: number }
+      w.__animateCalls = 0
+      const orig = Element.prototype.animate
+      Element.prototype.animate = function patched(this: Element, ...args: Parameters<Element["animate"]>) {
+        const win = window as Window & { __animateCalls?: number }
+        win.__animateCalls = (win.__animateCalls ?? 0) + 1
+        return orig.apply(this, args)
+      }
+    })
     await button.hover()
-    // The pulse runs for 120ms with no fill mode, so getAnimations() can
-    // return 0 if the eval lands after the animation finishes. Poll until
-    // either an animation is present or a short window elapses — same
-    // contract as before, no race.
     await expect
-      .poll(async () => await button.evaluate((el) => el.getAnimations().length), { timeout: 1000 })
+      .poll(async () => await page.evaluate(() => (window as Window & { __animateCalls?: number }).__animateCalls), {
+        timeout: 3000,
+      })
       .toBeGreaterThan(0)
   })
 

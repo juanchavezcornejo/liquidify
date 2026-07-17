@@ -69,6 +69,12 @@ test.describe("Sheet", () => {
     // not the card body — so the drag must originate on the handle strip.
     const handle = page.locator(".lq-sheet-handle")
     await expect(handle).toBeVisible()
+    // Let the enter animation fully settle before grabbing the handle: a drag
+    // that starts while the card is still translating reads a moving geometry
+    // and can end short of the dismiss threshold under parallel-worker load.
+    await page
+      .locator(".lq-sheet")
+      .evaluate((el) => Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished)).catch(() => {}))
     const box = await handle.boundingBox()
     if (box === null) throw new Error("no handle box")
     // Grab the handle and drag down nearly the full viewport → below the smallest
