@@ -1,0 +1,150 @@
+/**
+ * Tabs component styles — LQ-719 (Phase 5 staging).
+ *
+ * STAGING FILE. Written here (outside the component folder and outside the
+ * GENERATED `src/styles/components/` dir) so it does not touch the forbidden
+ * shared `src/styles.css` aggregate. The Phase-5 serial lander merges these
+ * rules into `styles.css` (in component order) and deletes this file; the
+ * temporary `@import` from `tabs.stories.tsx` is removed at the same time.
+ *
+ * Tokens-only (ADR-0003/ADR-0025): every length is a `var(--lq-*)` rem token or
+ * a locally-declared `--lq-tabs-*` custom property; every colour is a
+ * `--lq-color-*` token (via `light-dark()`), never a raw literal. The single
+ * `--lq-tabs-pad` feeds BOTH axes of the bar inset and the tab padding
+ * (ADR-0026). Selectors are namespaced `lq-` (css_namespaced). The only glass is
+ * the bar's (`regular`, via useGlass) and the chip's (`clear`, via <Thumb>) —
+ * their `--lq-glass-*` come from the engine, never referenced here.
+ */
+
+.lq-tabs {
+  --lq-tabs-pad: var(--lq-space-8);
+  --lq-tabs-gap: var(--lq-space-4);
+  --lq-tabs-bar-h: var(--lq-space-48);
+  --lq-tabs-chip-h: var(--lq-space-32);
+  --lq-tabs-badge-size: var(--lq-space-16);
+  --lq-tabs-badge-offset: var(--lq-space-2);
+
+  display: inline-flex;
+  flex-direction: column;
+  gap: var(--lq-tabs-pad);
+  font-family: var(--lq-font-family-sans);
+}
+
+.lq-tabs-panel {
+  outline: none;
+  color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
+}
+
+.lq-tabs-panel:focus-visible {
+  outline: var(--lq-space-2) solid var(--lq-tint-current, var(--lq-color-accent));
+  outline-offset: var(--lq-space-2);
+  border-radius: var(--lq-radius-8);
+}
+
+/* Floating tab bar — the `regular` glass capsule (useGlass supplies .lq-glass). */
+.lq-tabs-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--lq-tabs-gap);
+  min-height: var(--lq-tabs-bar-h);
+  padding-inline: var(--lq-tabs-pad);
+  padding-block: var(--lq-tabs-pad);
+  border-radius: var(--lq-radius-pill);
+  box-shadow: var(--lq-shadow-ambient-2);
+}
+
+.lq-tabs-bar[data-state="disabled"] {
+  opacity: var(--lq-opacity-disabled);
+  pointer-events: none;
+}
+
+/* Selection chip — the only moving glass; the shared Thumb reads --lq-lens-x. */
+.lq-tabs-indicator-track {
+  position: absolute;
+  inset-block: var(--lq-tabs-pad);
+  inset-inline-start: var(--lq-tabs-pad);
+  pointer-events: none;
+}
+
+.lq-tabs-chip {
+  height: var(--lq-tabs-chip-h);
+  border-radius: var(--lq-radius-pill);
+  transform: translateX(var(--lq-lens-x, 0px));
+}
+
+.lq-tabs-coat {
+  border-radius: var(--lq-radius-pill);
+  background: light-dark(var(--lq-color-bg-primary), var(--lq-color-bg-tertiary));
+  opacity: calc(1 - var(--lq-lens-progress, 0));
+}
+
+/* Tab button — not glass; label + optional icon + optional badge. */
+.lq-tabs-tab {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: var(--lq-tabs-gap);
+  min-height: var(--lq-hit-target-touch);
+  padding-inline: var(--lq-tabs-pad);
+  padding-block: var(--lq-tabs-pad);
+  border: none;
+  border-radius: var(--lq-radius-pill);
+  background: transparent;
+  color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
+  cursor: pointer;
+}
+
+.lq-tabs-tab[data-selected] {
+  color: var(--lq-tint-current, var(--lq-color-accent));
+}
+
+.lq-tabs-tab[aria-disabled="true"] {
+  opacity: var(--lq-opacity-disabled);
+  cursor: default;
+}
+
+.lq-tabs-tab:focus-visible {
+  outline: var(--lq-space-2) solid var(--lq-tint-current, var(--lq-color-accent));
+  outline-offset: var(--lq-space-2);
+}
+
+.lq-tabs-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.lq-tabs-icon:empty {
+  display: none;
+}
+
+.lq-tabs-icon svg {
+  width: var(--lq-space-20);
+  height: var(--lq-space-20);
+}
+
+.lq-tabs-label {
+  font-size: var(--lq-font-size-caption1);
+  line-height: var(--lq-line-height-caption1);
+  letter-spacing: var(--lq-letter-spacing-caption1);
+}
+
+/* Badge — filled system-red capsule pinned to the icon's top-right, its value
+   folded into the tab's accessible name (visible text, never colour-alone). */
+.lq-tabs-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--lq-tabs-badge-size);
+  height: var(--lq-tabs-badge-size);
+  margin-inline-start: var(--lq-tabs-badge-offset);
+  padding-inline: var(--lq-tabs-badge-offset);
+  border-radius: var(--lq-radius-pill);
+  background: light-dark(var(--lq-color-system-red-default-light), var(--lq-color-system-red-default-dark));
+  color: var(--lq-color-on-action-primary);
+  font-size: var(--lq-font-size-caption2);
+  line-height: var(--lq-line-height-caption2);
+}
