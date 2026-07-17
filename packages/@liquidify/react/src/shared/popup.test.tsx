@@ -261,7 +261,7 @@ describe("Popup — close animation", () => {
     // animations. jsdom has no getAnimations; stub an empty registry.
     stubMotion(false)
     const proto = window.HTMLElement.prototype as HTMLElement & { getAnimations?: () => Animation[] }
-    const hadGetAnimations = "getAnimations" in proto
+    const previousGetAnimations = proto.getAnimations
     proto.getAnimations = () => []
     try {
       const { rerender } = render(<Basic open />)
@@ -269,7 +269,8 @@ describe("Popup — close animation", () => {
       rerender(<Basic open={false} />)
       expect(document.body.querySelector(".lq-popup-content")).not.toBeInTheDocument()
     } finally {
-      if (!hadGetAnimations) delete proto.getAnimations
+      if (previousGetAnimations === undefined) Reflect.deleteProperty(proto, "getAnimations")
+      else proto.getAnimations = previousGetAnimations
     }
   })
 

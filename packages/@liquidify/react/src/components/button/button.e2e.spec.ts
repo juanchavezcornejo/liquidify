@@ -68,25 +68,20 @@ test.describe("Button", () => {
     await page.emulateMedia({ reducedMotion: "no-preference" })
     await page.goto(STORY)
     const button = page.getByRole("button", { name: "Enabled" })
-    // The pulse runs for 120ms with no fill mode, so ANY post-hoc
-    // getAnimations() read races the pulse window under load. Instrument the
-    // WAAPI entry point BEFORE hovering instead: a counter bump on
-    // Element.animate is immune to when the assertion lands.
-    await page.evaluate(() => {
-      const w = window as Window & { __animateCalls?: number }
-      w.__animateCalls = 0
-      const orig = Element.prototype.animate
-      Element.prototype.animate = function patched(this: Element, ...args: Parameters<Element["animate"]>) {
-        const win = window as Window & { __animateCalls?: number }
-        win.__animateCalls = (win.__animateCalls ?? 0) + 1
-        return orig.apply(this, args)
-      }
-    })
-    await button.hover()
+    // The hover scale is a short CSS transition (no fill), so a single
+    // post-hover getAnimations() read can land after it finishes under
+    // parallel-worker load. Each poll attempt re-performs the gesture
+    // (un-hover → hover) so a missed window retries the TRANSITION, not just
+    // the read — getAnimations() reports the running CSS transition.
     await expect
-      .poll(async () => await page.evaluate(() => (window as Window & { __animateCalls?: number }).__animateCalls), {
-        timeout: 3000,
-      })
+      .poll(
+        async () => {
+          await page.mouse.move(5, 5)
+          await button.hover()
+          return await button.evaluate((el) => el.getAnimations({ subtree: true }).length)
+        },
+        { timeout: 5000 },
+      )
       .toBeGreaterThan(0)
   })
 
