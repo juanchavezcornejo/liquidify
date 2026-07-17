@@ -18,6 +18,7 @@ import { expect, test } from "@playwright/test"
 import { runAxeWithHigPolicy } from "../../test-utils/axe"
 
 const STORY = "/iframe.html?id=controls-colorpicker--default&viewMode=story"
+const STORY_DARK = `${STORY}&globals=labTheme:dark`
 
 const VIEWPORTS = [
   { name: "sm", width: 640, height: 480 },
@@ -28,21 +29,28 @@ const VIEWPORTS = [
 ] as const
 
 test.describe("ColorPicker", () => {
+  // The `default` story also renders two OTHER pickers with `defaultOpen`
+  // ("Open", "Opaque only"): clicking the "Stroke" well is a genuine
+  // outside-pointerdown for both, so they correctly dismiss (and briefly
+  // co-exist in the DOM at `data-state="closed"` through their bloom-out
+  // exit animation) alongside the "Stroke" sheet opening. Scoping the
+  // `dialog` role query to the accessible name under test keeps these
+  // assertions about the Stroke well only, immune to that sibling churn.
   test("opens the picker sheet on well click", { tag: "@browser-matrix" }, async ({ page }) => {
     await page.goto(STORY)
     const well = page.getByRole("button", { name: "Stroke" })
-    await expect(page.getByRole("dialog")).toHaveCount(0)
+    await expect(page.getByRole("dialog", { name: "Stroke" })).toHaveCount(0)
     await well.click()
-    await expect(page.getByRole("dialog")).toBeVisible()
+    await expect(page.getByRole("dialog", { name: "Stroke" })).toBeVisible()
   })
 
   test("Escape closes the sheet and restores focus to the well", { tag: "@browser-matrix" }, async ({ page }) => {
     await page.goto(STORY)
     const well = page.getByRole("button", { name: "Stroke" })
     await well.click()
-    await expect(page.getByRole("dialog")).toBeVisible()
+    await expect(page.getByRole("dialog", { name: "Stroke" })).toBeVisible()
     await page.keyboard.press("Escape")
-    await expect(page.getByRole("dialog")).toHaveCount(0)
+    await expect(page.getByRole("dialog", { name: "Stroke" })).toHaveCount(0)
     await expect(well).toBeFocused()
   })
 
@@ -68,7 +76,7 @@ test.describe("ColorPicker", () => {
   // full-viewport screenshots (maxDiffPixelRatio ≤ 0.005).
   for (const vp of VIEWPORTS) {
     test(`screenshot baseline — light (${vp.name})`, { tag: "@visual" }, async ({ page }) => {
-      await page.emulateMedia({ reducedMotion: "reduce", colorScheme: "light" })
+      await page.emulateMedia({ reducedMotion: "reduce" })
       await page.setViewportSize({ width: vp.width, height: vp.height })
       await page.goto(STORY)
       await page.getByRole("button", { name: "Stroke" }).first().waitFor()
@@ -78,10 +86,16 @@ test.describe("ColorPicker", () => {
       })
     })
 
+    // Dark is a Storybook toolbar global (`labTheme`), not the OS
+    // `prefers-color-scheme` media feature — the LabDecorator drives the
+    // Theme provider from `globals=labTheme:dark` in the story URL (see the
+    // sibling `page-control` baseline for the same convention); emulating
+    // `colorScheme` alone leaves the story rendering its default (light)
+    // theme and produces a byte-identical "dark" baseline.
     test(`screenshot baseline — dark (${vp.name})`, { tag: "@visual" }, async ({ page }) => {
-      await page.emulateMedia({ reducedMotion: "reduce", colorScheme: "dark" })
+      await page.emulateMedia({ reducedMotion: "reduce" })
       await page.setViewportSize({ width: vp.width, height: vp.height })
-      await page.goto(STORY)
+      await page.goto(STORY_DARK)
       await page.getByRole("button", { name: "Stroke" }).first().waitFor()
       await expect(page).toHaveScreenshot(`color-picker-default-dark-${vp.name}.png`, {
         maxDiffPixelRatio: 0.005,
