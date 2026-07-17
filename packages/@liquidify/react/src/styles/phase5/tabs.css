@@ -112,6 +112,13 @@
   outline-offset: var(--lq-space-2);
 }
 
+/* Positioned container for the icon + its pinned badge (icon-bearing tabs). */
+.lq-tabs-icon-slot {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
 .lq-tabs-icon {
   display: inline-flex;
   flex-shrink: 0;
@@ -136,8 +143,9 @@
   letter-spacing: var(--lq-letter-spacing-caption1);
 }
 
-/* Badge — filled system-red capsule pinned to the icon's top-right, its value
-   folded into the tab's accessible name (visible text, never colour-alone). */
+/* Badge — filled system-red capsule, its value folded into the tab's accessible
+   name (visible text, never colour-alone). Base layout is the no-icon fallback:
+   the badge trails the label inline. */
 .lq-tabs-badge {
   display: inline-flex;
   align-items: center;
@@ -151,4 +159,13 @@
   color: var(--lq-color-on-action-primary);
   font-size: var(--lq-font-size-caption2);
   line-height: var(--lq-line-height-caption2);
+}
+
+/* Icon-bearing tabs: pin the badge to the icon's top-right corner, overhanging
+   by --lq-tabs-badge-offset (the SwiftUI `.badge` over `systemImage:` idiom). */
+.lq-tabs-icon-slot .lq-tabs-badge {
+  position: absolute;
+  inset-block-start: calc(-1 * var(--lq-tabs-badge-offset));
+  inset-inline-end: calc(-1 * var(--lq-tabs-badge-offset));
+  margin-inline-start: 0;
 }

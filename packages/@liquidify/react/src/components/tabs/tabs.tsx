@@ -326,13 +326,25 @@ export const Tabs = ({
               onClick={() => activate(index)}
               onKeyDown={(event) => handleKeyDown(event, index)}
             >
-              <span aria-hidden="true" className="lq-tabs-icon">
-                {item.icon}
-              </span>
+              {item.icon != null ? (
+                // Icon present: the badge pins to the icon's top-right (brief
+                // §Colour/material). The slot is the positioned container; the
+                // badge is absolute inside it, the icon stays aria-hidden.
+                <span className="lq-tabs-icon-slot">
+                  <span aria-hidden="true" className="lq-tabs-icon">
+                    {item.icon}
+                  </span>
+                  {item.badge != null && <span className="lq-tabs-badge">{item.badge}</span>}
+                </span>
+              ) : (
+                <span aria-hidden="true" className="lq-tabs-icon" />
+              )}
               <TextLabel variant="caption" color="inherit" className="lq-tabs-label">
                 {item.label}
               </TextLabel>
-              {item.badge != null && <span className="lq-tabs-badge">{item.badge}</span>}
+              {/* No-icon fallback: the badge trails the label inline (there is
+                  no icon corner to pin to). */}
+              {item.icon == null && item.badge != null && <span className="lq-tabs-badge">{item.badge}</span>}
             </button>
           )
         })}
