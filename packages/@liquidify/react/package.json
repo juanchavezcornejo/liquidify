@@ -45,7 +45,8 @@
     "./banner": { "types": "./dist/entries/banner.d.ts", "import": "./dist/entries/banner.js" },
     "./text-editor": { "types": "./dist/entries/text-editor.d.ts", "import": "./dist/entries/text-editor.js" },
     "./tabs": { "types": "./dist/entries/tabs.d.ts", "import": "./dist/entries/tabs.js" },
-    "./dialog": { "types": "./dist/entries/dialog.d.ts", "import": "./dist/entries/dialog.js" }
+    "./dialog": { "types": "./dist/entries/dialog.d.ts", "import": "./dist/entries/dialog.js" },
+    "./menu": { "types": "./dist/entries/menu.d.ts", "import": "./dist/entries/menu.js" }
   },
   "files": [
     "dist",

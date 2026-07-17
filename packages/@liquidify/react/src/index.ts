@@ -109,6 +109,17 @@ export type {
   LinkVariant,
 } from "./components/link/link"
 export { Link } from "./components/link/link"
+export type {
+  MenuItem,
+  MenuItemRole,
+  MenuNode,
+  MenuPlacement,
+  MenuProps,
+  MenuSection,
+  MenuSize,
+  MenuSubmenu,
+} from "./components/menu/menu"
+export { Menu } from "./components/menu/menu"
 export type { PageControlProps } from "./components/page-control/page-control"
 export { PageControl } from "./components/page-control/page-control"
 export type { PickerItem, PickerPlacement, PickerProps, PickerVariant } from "./components/picker/picker"

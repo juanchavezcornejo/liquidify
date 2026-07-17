@@ -82,23 +82,24 @@ SECTIONS: list[tuple[int, str]] = [
     (5343, "action-sheet"),
     (5438, "_shared_menu_row"),
     (5497, "context-menu"),
-    (5552, "empty-state"),
-    (5660, "gauge"),
-    (6097, "disclosure-group"),
-    (6286, "labeled-content"),
-    (6339, "link"),
-    (6399, "label"),
-    (6442, "group-box"),
-    (6521, "_shared_solid"),
-    (6600, "_shared_card"),
-    (6628, "form"),
-    (6752, "divider"),
-    (6793, "date-picker"),
-    (7041, "page-control"),
-    (7143, "banner"),
-    (7308, "search-field"),
-    (7519, "text-editor"),
-    (7633, "tabs"),
+    (5552, "menu"),
+    (5681, "empty-state"),
+    (5789, "gauge"),
+    (6226, "disclosure-group"),
+    (6415, "labeled-content"),
+    (6468, "link"),
+    (6528, "label"),
+    (6571, "group-box"),
+    (6650, "_shared_solid"),
+    (6729, "_shared_card"),
+    (6757, "form"),
+    (6881, "divider"),
+    (6922, "date-picker"),
+    (7170, "page-control"),
+    (7272, "banner"),
+    (7437, "search-field"),
+    (7648, "text-editor"),
+    (7762, "tabs"),
 ]
 
 # Components that reuse another component's selectors as descendants (genuine
@@ -112,6 +113,9 @@ COMPONENT_DEPS: dict[str, list[str]] = {
     "segmented-control": ["toggle"],
     # LabeledContent renders an optional leading Icon.
     "labeled-content": ["icon"],
+    # Menu's rows are the shared MenuRow primitive, which renders Picker's
+    # `.lq-picker-option` class verbatim (menu-row.tsx).
+    "menu": ["picker"],
 }
 
 SHARED_HEADER = """\
