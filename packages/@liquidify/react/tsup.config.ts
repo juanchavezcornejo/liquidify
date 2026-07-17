@@ -23,6 +23,8 @@ const COMPONENT_ENTRIES = [
   "progress-indicator", "picker", "text", "sheet", "alert", "action-sheet",
   "context-menu", "empty-state", "gauge", "disclosure-group", "labeled-content",
   "link", "label", "group-box", "form", "divider", "date-picker", "share-link",
+  "search-field", "page-control", "banner", "text-editor", "tabs", "dialog",
+  "menu", "color-picker",
 ]
 
 export default defineConfig({
