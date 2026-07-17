@@ -5,6 +5,11 @@ import { Block, Grid, Row, Stack, StoryBlock } from "../../story-kit"
 import { Button } from "../button/button"
 import { Text } from "../text/text"
 import { Popover } from "./popover"
+// TEMPORARY (phase-5 staging): the serial lander merges src/styles/phase5/popover.css
+// into the aggregate styles.css and removes both this import and that file. It is
+// imported here so local Storybook / e2e render the Popover card geometry without
+// touching the shared styles.css.
+import "../../styles/phase5/popover.css"
 
 /**
  * Popover stories — the iOS-26 `.popover` anchored, caret-bearing free-form

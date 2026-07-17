@@ -68,6 +68,7 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  useSyncExternalStore,
 } from "react"
 import { createPortal } from "react-dom"
 import { useMergedRefs } from "./merge-refs"
@@ -114,6 +115,14 @@ interface PopupContextValue {
 }
 
 const PopupContext = createContext<PopupContextValue | null>(null)
+
+// `useSyncExternalStore` args for the client-only portal guard (stable module
+// singletons so the hook never re-subscribes). The store never changes, so
+// `subscribe` returns a no-op teardown; the snapshots are the constant
+// client/server booleans.
+const subscribeNoop = (): (() => void) => () => {}
+const getClientSnapshot = (): boolean => true
+const getServerSnapshot = (): boolean => false
 
 /** Read the Popup context, failing loudly when a part is used unwrapped. */
 const usePopupContext = (part: string): PopupContextValue => {
@@ -328,6 +337,15 @@ const PopupContent = ({
   // stamped caret centre keeps pointing at the trigger after alignment/shift.
   const caretRef = useRef<HTMLSpanElement | null>(null)
 
+  // Client-only portal (SSR safety): React's server renderer rejects portals.
+  // `useSyncExternalStore` resolves to its server snapshot (`false`) during a
+  // server render and its client snapshot (`true`) on the client — and, unlike a
+  // mount effect, the client value is already `true` on the FIRST client commit,
+  // so the panel still mounts in one pass (consumers focusing into it on open
+  // are unaffected). On the server the panel renders nothing; the trigger
+  // (rendered by `Popup.Trigger`) still carries the SSR `aria-expanded` marker.
+  const isClient = useSyncExternalStore(subscribeNoop, getClientSnapshot, getServerSnapshot)
+
   // The requested side, with logical `start`/`end` resolved against the
   // document direction. This is the panel's data-placement until the geometry
   // layer reports the collision-resolved side.
@@ -458,7 +476,8 @@ const PopupContent = ({
     return () => panelEl.removeEventListener("focusout", onFocusOut)
   }, [isOpen, closeOnFocusOut, panelRef, triggerRef, close])
 
-  if (!isOpen && !exiting) return null
+  // Nothing to render while closed, or during a server render (no portal there).
+  if ((!isOpen && !exiting) || !isClient) return null
 
   const panel = (
     <GlassPrimitive
