@@ -72,7 +72,7 @@ test.describe("Dialog", () => {
     await page.getByRole("button", { name: "With text field" }).click()
     await expect(page.getByRole("dialog")).toBeVisible()
     await expect(page.locator(".lq-dialog-accessory")).toBeVisible()
-    await expect(page.getByLabel("Name")).toBeVisible()
+    await expect(page.getByLabel("Name", { exact: true })).toBeVisible()
   })
 
   test("size: a small dialog stamps data-size=small on the card", async ({ page }) => {
