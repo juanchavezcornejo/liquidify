@@ -25,6 +25,7 @@ import { createRef, StrictMode } from "react"
 import { renderToString } from "react-dom/server"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { runAxeUnit } from "../../test-utils/axe-unit"
+import { Button } from "../button/button"
 import { ActionSheet } from "./action-sheet"
 
 afterEach(() => {
@@ -36,6 +37,33 @@ const trigger = <button type="button">Show actions</button>
 const open = (): void => {
   fireEvent.click(screen.getByRole("button", { name: "Show actions" }))
 }
+
+// ---------------------------------------------------------------------------
+// Systemic ARIA/data passthrough: a CURATED Button used as the `trigger` must
+// expose the Slot-merged disclosure attributes (aria-haspopup=menu /
+// aria-expanded / aria-controls / data-state) in the real DOM. A curated
+// component that drops the unknown aria-*/data-* keys renders a trigger with no
+// disclosure ARIA; a raw `<button>` trigger cannot regress-catch that.
+// ---------------------------------------------------------------------------
+describe("ActionSheet — curated Button trigger forwards Slot-merged ARIA/data", () => {
+  it("stamps aria-haspopup=menu / aria-expanded / data-state on a Button trigger", () => {
+    render(<ActionSheet trigger={<Button>Show actions</Button>} actions={[{ id: "photo", label: "Take Photo" }]} />)
+    const btn = screen.getByRole("button", { name: "Show actions" })
+    expect(btn).toHaveAttribute("aria-haspopup", "menu")
+    expect(btn).toHaveAttribute("aria-expanded", "false")
+    expect(btn).toHaveAttribute("data-state", "closed")
+    expect(btn).not.toHaveAttribute("aria-controls")
+  })
+
+  it("flips aria-expanded / aria-controls / data-state when a Button trigger opens the sheet", () => {
+    render(<ActionSheet trigger={<Button>Show actions</Button>} actions={[{ id: "photo", label: "Take Photo" }]} />)
+    const btn = screen.getByRole("button", { name: "Show actions" })
+    fireEvent.click(btn)
+    expect(btn).toHaveAttribute("aria-expanded", "true")
+    expect(btn).toHaveAttribute("aria-controls", screen.getByRole("menu").id)
+    expect(btn).toHaveAttribute("data-state", "open")
+  })
+})
 
 // ---------------------------------------------------------------------------
 // 1. Trigger + open/close

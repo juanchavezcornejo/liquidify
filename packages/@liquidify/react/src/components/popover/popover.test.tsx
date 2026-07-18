@@ -27,6 +27,8 @@ import { renderToString } from "react-dom/server"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { describeControlledStateContract } from "../../shared/use-controllable-state.matrix"
 import { runAxeUnit } from "../../test-utils/axe-unit"
+import { Button } from "../button/button"
+import { Link } from "../link/link"
 import { Popover } from "./popover"
 
 afterEach(() => {
@@ -38,6 +40,48 @@ const trigger = <button type="button">Show popover</button>
 const open = (): void => {
   fireEvent.click(screen.getByRole("button", { name: "Show popover" }))
 }
+
+// ---------------------------------------------------------------------------
+// Systemic ARIA/data passthrough: a CURATED component (Button / Link) used as
+// the `trigger` must expose the Slot-merged disclosure attributes in the real
+// DOM. Popup.Trigger stamps `aria-haspopup` / `aria-expanded` / `aria-controls`
+// / `data-state` as merged React props via Slot; a curated trigger that
+// destructures its own props and never forwards the unknown aria-*/data-* keys
+// silently drops them (the trigger renders with none of the disclosure ARIA).
+// A raw `<button>` trigger cannot regress-catch this — a host element spreads
+// every prop; only a curated component can drop them.
+// ---------------------------------------------------------------------------
+describe("Popover — curated trigger forwards Slot-merged ARIA/data", () => {
+  it("stamps aria-haspopup / aria-expanded / data-state on a Button trigger while closed", () => {
+    render(<Popover trigger={<Button>Details</Button>}>Body</Popover>)
+    const btn = screen.getByRole("button", { name: "Details" })
+    expect(btn).toHaveAttribute("aria-haspopup", "dialog")
+    expect(btn).toHaveAttribute("aria-expanded", "false")
+    expect(btn).toHaveAttribute("data-state", "closed")
+    expect(btn).not.toHaveAttribute("aria-controls")
+  })
+
+  it("flips aria-expanded / aria-controls / data-state when a Button trigger opens the popover", () => {
+    render(<Popover trigger={<Button>Details</Button>}>Body</Popover>)
+    const btn = screen.getByRole("button", { name: "Details" })
+    fireEvent.click(btn)
+    const dialog = screen.getByRole("dialog")
+    expect(btn).toHaveAttribute("aria-expanded", "true")
+    expect(btn).toHaveAttribute("aria-controls", dialog.id)
+    expect(btn).toHaveAttribute("data-state", "open")
+  })
+
+  it("stamps the disclosure ARIA/data on a Link trigger too (sibling curated component)", () => {
+    render(<Popover trigger={<Link>Details</Link>}>Body</Popover>)
+    const link = screen.getByText("Details")
+    expect(link).toHaveAttribute("aria-haspopup", "dialog")
+    expect(link).toHaveAttribute("aria-expanded", "false")
+    expect(link).toHaveAttribute("data-state", "closed")
+    fireEvent.click(link)
+    expect(link).toHaveAttribute("aria-expanded", "true")
+    expect(link).toHaveAttribute("aria-controls", screen.getByRole("dialog").id)
+  })
+})
 
 // ---------------------------------------------------------------------------
 // 1. Trigger + open/close
