@@ -23,11 +23,28 @@ Known deviation: this resolves the *workspace build output* through the
 symbol/variant drift are still caught (pnpm's strict resolution + `tsc`
 against real emitted types).
 
+Site-doc coverage (§14 "every example run against packed artifacts"): the
+README is not the only place a runnable example ships. The standalone docs
+site (`liquidify-page`) carries the getting-started / concepts / examples /
+packages guide pages, each a complete importable module that drifts against
+the public API exactly like the README once did. When a site checkout is
+reachable — `LQ_SITE_PATH`, else the conventional sibling `../liquidify-page`
+— every guide MDX fence is typechecked against the same built package, each
+fence as its own module. Diagnostics are filtered to real Liquidify-API drift
+(removed exports, prop/type mismatches on the `@liquidify/react` surface);
+resolution gaps for things the checker's env legitimately lacks but a real
+consumer installs (`react-router`, `react-dom/client` types, `@liquidify/motion`,
+the reader's own `./App`) are tolerated. Absent a site checkout it is a silent
+no-op. (component-source `.md` fragment snippets — bare-JSX teaching fragments
+with shared preambles — are deliberately NOT covered here: they are not
+standalone modules. They are verified out-of-band against the packed tarballs.)
+
 Stage: pre-push — building the package and shelling out to `tsc` is too slow
 for pre-commit, and README drift only matters once work leaves the branch.
 """
 
 import json
+import os
 import re
 import subprocess
 import tempfile
@@ -75,6 +92,108 @@ def strip_css_imports(source: str) -> str:
     verified separately (string + on-disk file check), not by the compiler.
     """
     return _CSS_IMPORT_LINE_RE.sub("", source)
+
+
+# --- Site documentation coverage -------------------------------------------
+#
+# §14: "every example run against packed artifacts." The package README is not
+# the only place a runnable example ships — the standalone docs site
+# (`liquidify-page`) carries the getting-started / concepts / examples guide
+# pages, each a complete, importable module. Those drift against the public API
+# exactly like the README once did, so this checker also typechecks every guide
+# MDX fence against the built package when a site checkout is reachable.
+#
+# The site lives in a SEPARATE repo, so its path is a configurable input:
+# `LQ_SITE_PATH` (explicit), else the conventional sibling `../liquidify-page`.
+# Absent either, site coverage is a silent no-op — a contributor without the
+# site checkout is never blocked, and CI opts in by exporting `LQ_SITE_PATH`.
+
+SITE_PATH_ENV = "LQ_SITE_PATH"
+SITE_DOCS_SUBDIR = Path("content/docs")
+SITE_DOCS_GLOB = "**/*.mdx"
+
+
+def resolve_site_docs_root(repo_root: Path) -> Path | None:
+    """Return the docs-site root whose ``content/docs`` tree exists, or None.
+
+    ``LQ_SITE_PATH`` wins when set; otherwise the conventional sibling
+    ``<repo_root>/../liquidify-page`` is tried. Either candidate is accepted
+    only when it actually holds a ``content/docs`` directory, so a stale env
+    value or a missing sibling degrades to a no-op rather than a crash.
+    """
+    env = os.environ.get(SITE_PATH_ENV)
+    candidates = [Path(env)] if env else [repo_root.parent / "liquidify-page"]
+    for candidate in candidates:
+        if (candidate / SITE_DOCS_SUBDIR).is_dir():
+            return candidate
+    return None
+
+
+def iter_site_fences(site_root: Path) -> list[tuple[Path, int, str]]:
+    """Every ```ts```/```tsx``` fence under ``<site_root>/content/docs``.
+
+    Returns ``(relative_path, fence_index, body)`` tuples — the index and path
+    let a failure name the exact fence a maintainer must open.
+    """
+    docs = site_root / SITE_DOCS_SUBDIR
+    out: list[tuple[Path, int, str]] = []
+    for mdx in sorted(docs.glob(SITE_DOCS_GLOB)):
+        fences = extract_ts_fences(mdx.read_text(encoding="utf-8"))
+        for i, body in enumerate(fences):
+            out.append((mdx.relative_to(site_root), i, body))
+    return out
+
+
+_MODULE_REF_RE = re.compile(r"module '([^']+)'")
+# The public surface whose module resolution the gate insists on. The §12 bug
+# this checker exists for was a removed EXPORT / bad PROP on `@liquidify/react`
+# (TS2305 / TS2322 / TS2353) — never a module-resolution miss. So resolution
+# failures are treated as environment gaps, EXCEPT for the aggregate entry
+# itself: if `@liquidify/react` (or a subpath) cannot be found, the example is
+# genuinely broken (or the package is unbuilt), and that must surface.
+_GATED_SURFACE = "@liquidify/react"
+# Diagnostics about *finding* a module or its type declarations — an artifact
+# of the checker's resolution env, not of the example's Liquidify usage.
+_RESOLUTION_CODES = ("TS2307", "TS7016")
+
+
+def _is_gated_surface(module: str) -> bool:
+    return module == _GATED_SURFACE or module.startswith(_GATED_SURFACE + "/")
+
+
+def classify_site_errors(tsc_output: str) -> list[str]:
+    """Keep only diagnostics that indicate real Liquidify-API drift.
+
+    Framework-integration guides legitimately reference things the checker's
+    resolution env does not carry but a real consumer does: (a) external
+    framework packages the reader installs (`react-router`, `react-dom/client`
+    types, `@liquidify/motion`), (b) the reader's own sibling modules (`./App`,
+    `./save-button`), and (c) illustrative placeholder identifiers
+    (`loadSettings`). None are Liquidify defects, so:
+
+    - A module-resolution diagnostic (TS2307 "Cannot find module", TS7016
+      "Could not find a declaration file") is ignored UNLESS it names the
+      gated public surface `@liquidify/react` (or a subpath) — that one must
+      always resolve, exactly as the README quick-start must.
+    - ``Cannot find name '…'`` (TS2304 / TS2552) is ignored — an undefined
+      placeholder, never a prop/symbol defect.
+
+    Everything else that carries ``error TS`` survives: missing exports
+    (TS2305 — the removed-symbol class), prop/type mismatches (TS2322 /
+    TS2353 / TS2769), and a `@liquidify/react` module that fails to resolve.
+    """
+    real: list[str] = []
+    for line in tsc_output.splitlines():
+        if "error TS" not in line:
+            continue
+        if any(code in line for code in _RESOLUTION_CODES):
+            module_ref = _MODULE_REF_RE.search(line)
+            if module_ref is None or not _is_gated_surface(module_ref.group(1)):
+                continue
+        if "Cannot find name" in line:
+            continue
+        real.append(line.strip())
+    return real
 
 
 class PublicReadmeSmoke(Checker):
@@ -211,7 +330,106 @@ class PublicReadmeSmoke(Checker):
                 )
             )
 
+        # Site guide docs — same built-package resolution, every guide fence.
+        # No-op when no site checkout is reachable (see resolve_site_docs_root).
+        site_root = resolve_site_docs_root(cwd)
+        if site_root is not None:
+            reports.extend(self._site_reports(site_root, playground_dir))
+
         return reports
+
+    def _site_reports(self, site_root: Path, playground_dir: Path) -> list[Report]:
+        """Typecheck every guide MDX fence under *site_root* against the built
+        package, plus a removed-symbol string guard, mirroring the README path.
+        """
+        fences = iter_site_fences(site_root)
+        if not fences:
+            return []
+
+        reports: list[Report] = []
+        combined = "\n\n".join(body for _rel, _idx, body in fences)
+        for symbol in REMOVED_SYMBOLS:
+            if re.search(rf"\b{re.escape(symbol)}\b", combined):
+                reports.append(
+                    Report(
+                        checker=self.name,
+                        severity="error",
+                        message=(
+                            f"A site guide example references removed '{symbol}' — it "
+                            "is no longer part of the public API."
+                        ),
+                    )
+                )
+
+        real_errors = classify_site_errors(self._typecheck_site(playground_dir, fences))
+        if real_errors:
+            reports.append(
+                Report(
+                    checker=self.name,
+                    severity="error",
+                    message=(
+                        "Site guide example(s) fail to typecheck against the built "
+                        "package (via apps/playground) — temp filenames encode the "
+                        "source MDX path and fence index:\n" + "\n".join(real_errors)
+                    ),
+                )
+            )
+        return reports
+
+    @staticmethod
+    def _typecheck_site(playground_dir: Path, fences: list[tuple[Path, int, str]]) -> str:
+        """Compile every guide fence as its OWN module in one `tsc` program,
+        resolving `@liquidify/*` through apps/playground. Separate files give
+        separate module scope (no cross-fence redeclaration collisions), and
+        each temp filename encodes its source MDX path + fence index so a
+        diagnostic points back to the exact fence. Returns the raw combined
+        stdout/stderr (``""`` when clean).
+
+        One program (not one-per-fence) keeps the cost near the README's single
+        `tsc`. Guide fences are complete, syntactically valid modules; a real
+        syntax error still surfaces (it just suppresses *other* files' semantic
+        diagnostics for that run, which resolve on the next push once fixed).
+        """
+        with tempfile.TemporaryDirectory(dir=playground_dir, prefix=".site-smoke-") as tmp:
+            tmp_dir = Path(tmp)
+            names: list[str] = []
+            for rel, idx, body in fences:
+                slug = str(rel).replace("/", "_").replace(".", "_")
+                name = f"{slug}__{idx}.tsx"
+                (tmp_dir / name).write_text(strip_css_imports(body), encoding="utf-8")
+                names.append(name)
+
+            tsconfig = tmp_dir / "tsconfig.json"
+            tsconfig.write_text(
+                json.dumps(
+                    {
+                        "extends": "../../../tsconfig.base.json",
+                        "compilerOptions": {
+                            "noEmit": True,
+                            "jsx": "react-jsx",
+                            "skipLibCheck": True,
+                        },
+                        "include": names,
+                    }
+                ),
+                encoding="utf-8",
+            )
+
+            rel_tsconfig = tsconfig.relative_to(playground_dir)
+            try:
+                result = subprocess.run(
+                    ["pnpm", "exec", "tsc", "-p", str(rel_tsconfig)],
+                    cwd=playground_dir,
+                    capture_output=True,
+                    text=True,
+                    timeout=180,
+                )
+            except (FileNotFoundError, subprocess.TimeoutExpired) as e:
+                return str(e)
+
+            if result.returncode != 0:
+                return (result.stdout + "\n" + result.stderr).strip()
+            return ""
 
     @staticmethod
     def _typecheck(playground_dir: Path, source: str) -> str | None:
