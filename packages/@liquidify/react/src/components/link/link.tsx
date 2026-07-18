@@ -49,6 +49,7 @@
  */
 import type { MouseEvent, ReactElement, ReactNode, Ref } from "react"
 import type { SizedControlProps, TintableControlProps } from "../../liquid-component-props"
+import { ariaDataProps } from "../../shared/passthrough"
 import { PressableContent } from "../../shared/pressable-surface"
 import { Button, type ButtonSize, type ButtonVariant } from "../button/button"
 
@@ -270,7 +271,14 @@ export const Link = ({
   href,
   target,
   onClick,
+  ...rest
 }: LinkProps): ReactElement => {
+  // Slot-merged aria-*/data-* passthrough (e.g. the disclosure ARIA a
+  // `Popup.Trigger asChild` stamps when a Link is used as an overlay trigger).
+  // Filtered to the aria-*/data-* subset, forwarded onto whichever root this
+  // Link mode renders. Spread FIRST at every root so Link's own explicit
+  // aria-*/data-* attributes below always win.
+  const passthrough = ariaDataProps(rest)
   const isNewTab = target === "_blank"
   // rel is never independently settable (security-critical, ADR-0017) — a pure
   // function of target, always co-occurring with target="_blank".
@@ -295,6 +303,7 @@ export const Link = ({
     const handleClick = makeHandleClick<HTMLAnchorElement>(disabled, navOnClick, onPress)
     return (
       <a
+        {...passthrough}
         href={href}
         target={target}
         rel={rel}
@@ -324,6 +333,7 @@ export const Link = ({
     const handleClick = makeHandleClick<HTMLButtonElement>(disabled, actionOnClick, onPress)
     return (
       <Button
+        {...passthrough}
         variant={variant}
         size={size}
         tint={tint}
@@ -377,6 +387,7 @@ export const Link = ({
       onClick={handleClick as (event: MouseEvent<HTMLElement>) => void}
     >
       <a
+        {...passthrough}
         href={href}
         target={target}
         rel={rel}

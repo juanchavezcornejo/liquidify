@@ -220,12 +220,12 @@ export const Tooltip = ({
   }, [triggerEl, show, hide, onTriggerPointerEnter, onTriggerPointerLeave])
 
   // The `aria-describedby` linkage is ALSO stamped imperatively on the
-  // trigger node: Popup.Trigger stamps it as a merged React prop, but a
-  // curated component trigger (Button) does not forward unknown aria-* props
-  // to its DOM element, so the merged prop dies there (the same gap that
-  // motivated the native listeners above; follow-up: curated components
-  // should forward merged ARIA/data attributes). On a plain-element trigger
-  // both paths write the identical value.
+  // trigger node. Popup.Trigger stamps it as a merged React prop; curated
+  // component triggers (Button, Link) now forward Slot-merged aria-* / data-*
+  // onto their root (see shared/passthrough.ts), so that prop reaches the DOM
+  // on its own — this imperative write is defensive belt-and-suspenders that
+  // also covers the native-listener capture path above. On every trigger both
+  // paths write the identical value.
   useEffect(() => {
     if (triggerEl === null) return
     const panelId = panelRef.current?.id

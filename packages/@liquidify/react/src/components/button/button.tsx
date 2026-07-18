@@ -20,6 +20,7 @@
 import { useGlass } from "@liquidify/glass"
 import type { CSSProperties, MouseEvent, ReactElement, ReactNode, Ref } from "react"
 import type { SizedControlProps, SlottableProps, TintableControlProps } from "../../liquid-component-props"
+import { ariaDataProps } from "../../shared/passthrough"
 import { PressableSurface } from "../../shared/pressable-surface"
 import type { Size } from "../../sizing"
 
@@ -331,6 +332,7 @@ export const Button = ({
   trailingIcon,
   "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledby,
+  ...rest
 }: ButtonProps | ButtonAsChildProps): ReactElement => {
   const {
     props: { className: glassClassName, ...glassAttrs },
@@ -388,6 +390,13 @@ export const Button = ({
   return (
     <PressableSurface
       {...glassAttrs}
+      // Forward Slot-merged aria-*/data-* onto the root (e.g. the
+      // aria-haspopup / aria-expanded / aria-controls / data-state a
+      // `Popup.Trigger asChild` stamps when a Button is used as an overlay
+      // trigger). Filtered to the aria-*/data-* subset only — a curated
+      // control is not an arbitrary prop sink. Placed before the explicit
+      // attributes below so Button's own data-*/aria-* always win.
+      {...ariaDataProps(rest)}
       as="button"
       asChild={asChild}
       ref={forwardedRef}
