@@ -90,7 +90,16 @@ def _stories_path_for(spec: Path) -> Path:
     name = spec.name
     assert name.endswith(".e2e.spec.ts")
     base = name[: -len(".e2e.spec.ts")]
-    return spec.with_name(f"{base}.stories.tsx")
+    sibling = spec.with_name(f"{base}.stories.tsx")
+    if not sibling.exists() and "." in base:
+        # Variant spec (`toggle.checkbox.e2e.spec.ts`): the variant's stories
+        # are exported from the component's own stories file, not a sibling —
+        # resolve ids against `toggle.stories.tsx` instead.
+        component = base.split(".", 1)[0]
+        fallback = spec.with_name(f"{component}.stories.tsx")
+        if fallback.exists():
+            return fallback
+    return sibling
 
 
 def _strip_comments(src: str) -> str:

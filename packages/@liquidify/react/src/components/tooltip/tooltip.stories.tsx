@@ -111,10 +111,11 @@ const TooltipGallery = (): React.ReactElement => (
   </Stack>
 )
 
-const meta: Meta<typeof TooltipGallery> = {
+const meta = {
   title: "Presentational/Tooltip",
   component: TooltipGallery,
-}
+} satisfies Meta<typeof TooltipGallery>
+
 export default meta
 
 type Story = StoryObj<typeof TooltipGallery>

@@ -347,3 +347,58 @@ test("wrong slug", async ({ page }) => {
         reports = _run(spec)
         assert len(reports) == 1
         assert "settings--default" in reports[0].message
+
+
+def test_variant_spec_falls_back_to_component_stories_file(tmp_path):
+    """`widget.checkbox.e2e.spec.ts` has no `widget.checkbox.stories.tsx` —
+    variant stories are exported from the component's own stories file, so the
+    checker must resolve ids against `widget.stories.tsx` instead of flagging
+    the sibling as missing."""
+    comp_dir = tmp_path / COMPONENT_DIR
+    comp_dir.mkdir(parents=True)
+    (comp_dir / "widget.stories.tsx").write_text(
+        """
+const meta = {
+  title: "Controls/Widget",
+}
+export default meta
+
+export const Default = { render: renderPage }
+export const Checkbox = { render: renderCheckboxPage }
+"""
+    )
+    spec = comp_dir / "widget.checkbox.e2e.spec.ts"
+    spec.write_text(
+        """
+import { test } from "@playwright/test"
+const STORY = "/iframe.html?id=controls-widget--checkbox&viewMode=story"
+test("renders", async ({ page }) => { await page.goto(STORY) })
+"""
+    )
+    assert _run(spec) == []
+
+
+def test_variant_spec_bad_id_still_flagged_via_fallback(tmp_path):
+    comp_dir = tmp_path / COMPONENT_DIR
+    comp_dir.mkdir(parents=True)
+    (comp_dir / "widget.stories.tsx").write_text(
+        """
+const meta = {
+  title: "Controls/Widget",
+}
+export default meta
+
+export const Default = { render: renderPage }
+"""
+    )
+    spec = comp_dir / "widget.checkbox.e2e.spec.ts"
+    spec.write_text(
+        """
+import { test } from "@playwright/test"
+const STORY = "/iframe.html?id=controls-widget--checkbox&viewMode=story"
+test("renders", async ({ page }) => { await page.goto(STORY) })
+"""
+    )
+    reports = _run(spec)
+    assert len(reports) == 1
+    assert "controls-widget--checkbox" in reports[0].message

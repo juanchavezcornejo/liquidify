@@ -150,7 +150,10 @@ class VisualRegression(Checker):
             parts = rel.parts
             if parts:
                 comp_dir = root / parts[0]
-                if comp_dir.is_dir():
+                # A spec-only folder (parked component: spec.md, no .tsx
+                # implementation) has nothing for the visual project to run and
+                # cannot carry a baseline — docs-only changes there don't gate.
+                if comp_dir.is_dir() and any(comp_dir.glob("*.tsx")):
                     found.add(comp_dir)
 
         return sorted(found)

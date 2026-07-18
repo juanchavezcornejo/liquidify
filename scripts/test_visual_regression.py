@@ -356,3 +356,32 @@ class TestDiscovery:
         found = discover_checkers()
         names = [c.name for c in found]
         assert "visual_regression" in names
+
+
+class TestSpecOnlyComponentExempt:
+    def test_spec_only_component_dir_is_not_gated(self, monkeypatch, tmp_path):
+        """A parked component folder holding only spec.md (no .tsx
+        implementation, nothing for the visual project to run) cannot carry a
+        baseline — a docs-only change there must not block push."""
+        comp_root = tmp_path / COMPONENT_ROOT
+        _make_component(comp_root, "panel", files=["spec.md"])
+        monkeypatch.chdir(tmp_path)
+
+        changed = [
+            Path("packages/@liquidify/react/src/components/panel/spec.md"),
+        ]
+        checker = VisualRegression(changed_files=changed, stage="pre-push")
+        report = checker.run()
+        assert report.passed
+
+    def test_component_with_implementation_still_gated(self, monkeypatch, tmp_path):
+        comp_root = tmp_path / COMPONENT_ROOT
+        _make_component(comp_root, "panel", files=["spec.md", "panel.tsx"])
+        monkeypatch.chdir(tmp_path)
+
+        changed = [
+            Path("packages/@liquidify/react/src/components/panel/spec.md"),
+        ]
+        checker = VisualRegression(changed_files=changed, stage="pre-push")
+        report = checker.run()
+        assert not report.passed
