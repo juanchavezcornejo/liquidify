@@ -942,7 +942,7 @@
   "./button": {
     "Button": {
       "kind": "value",
-      "signature": "declare const Button: ({ children, variant, role, size, tint, disabled, loading, onClick, onPress, className, asChild, ref: forwardedRef, leadingIcon, trailingIcon, \"aria-label\": ariaLabel, \"aria-labelledby\": ariaLabelledby, }: ButtonProps | ButtonAsChildProps) => ReactElement;",
+      "signature": "declare const Button: ({ children, variant, role, size, tint, disabled, loading, onClick, onPress, className, asChild, ref: forwardedRef, leadingIcon, trailingIcon, \"aria-label\": ariaLabel, \"aria-labelledby\": ariaLabelledby, ...rest }: ButtonProps | ButtonAsChildProps) => ReactElement;",
       "typeOnly": false
     },
     "ButtonAsChildProps": {
@@ -1355,7 +1355,7 @@
     },
     "Link": {
       "kind": "value",
-      "signature": "declare const Link: ({ children, variant, size, tint, disabled, leadingIcon, trailingIcon, onPress, className, ref: forwardedRef, \"aria-label\": ariaLabel, href, target, onClick, }: LinkProps) => ReactElement;",
+      "signature": "declare const Link: ({ children, variant, size, tint, disabled, leadingIcon, trailingIcon, onPress, className, ref: forwardedRef, \"aria-label\": ariaLabel, href, target, onClick, ...rest }: LinkProps) => ReactElement;",
       "typeOnly": false
     },
     "LinkActionProps": {
