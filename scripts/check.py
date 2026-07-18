@@ -11,6 +11,7 @@ Usage:
 import argparse
 import inspect
 import json
+import os
 import pkgutil
 import subprocess
 import sys
@@ -204,6 +205,10 @@ def main():
 
     p = [Path(p) for p in args.paths] if args.paths else None
     skip = {s.strip() for s in args.skip.split(",") if s.strip()}
+    # LQ_CHECK_SKIP: additive env form of --skip, for a wrapping process to
+    # thin gate re-runs it cannot pass flags into (the pre-push hook's pytest
+    # step spawns nested check.py runs via test scripts with fixed CLIs).
+    skip |= {s.strip() for s in os.environ.get("LQ_CHECK_SKIP", "").split(",") if s.strip()}
 
     code = run_stage(args.stage, strict=args.strict, paths=p,
                      json_output=args.json, no_build=args.no_build, skip=skip)

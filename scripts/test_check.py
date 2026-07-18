@@ -584,3 +584,27 @@ def test_no_raw_css_units_exempts_generated_dirs(tmp_path, monkeypatch):
     rel_ts = gen_ts.relative_to(tmp_path)
     reports = checker.run([rel_css, rel_ts])
     assert reports == [], f"Generated files must be exempt, got: {[r.message for r in reports]}"
+
+
+class TestEnvSkip:
+    def test_lq_check_skip_env_merges_into_skip_set(self, monkeypatch):
+        """LQ_CHECK_SKIP lets a wrapping process (the pre-push hook's pytest
+        step) thin nested gate re-runs without editing every call site."""
+        import scripts.check as check_mod
+
+        captured = {}
+
+        def fake_run_stage(stage, **kwargs):
+            captured.update(kwargs)
+            return 0
+
+        monkeypatch.setattr(check_mod, "run_stage", fake_run_stage)
+        monkeypatch.setenv("LQ_CHECK_SKIP", "e2e_tests, visual_regression")
+        monkeypatch.setattr(
+            "sys.argv", ["check.py", "--stage", "pre-push", "--skip", "branch_name"]
+        )
+        try:
+            check_mod.main()
+        except SystemExit as e:
+            assert e.code == 0
+        assert captured["skip"] == {"e2e_tests", "visual_regression", "branch_name"}
