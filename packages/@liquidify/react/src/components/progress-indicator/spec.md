@@ -90,6 +90,7 @@ Storybook StorySections (each rendered light + dark):
 | States & Content | `"Determinate (linear)"` — `value` at 0/25/50/75/100% + label. |
 | Sizes            | `"Sizes (circular)"` — `small`, `regular`, `large` sweep.      |
 | Tint palette     | `"Tint palette (linear)"` — 13 `LiquidColor` tints at 60%.     |
+| Controlled       | a live, parent-driven bar — `value` has no internal state (one-way display input), so a button advances it through parent `useState`. |
 
 ## Variants
 

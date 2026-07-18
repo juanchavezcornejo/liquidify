@@ -1,6 +1,10 @@
+"use client"
+
 import type { Meta, StoryObj } from "@storybook/react"
+import { useState } from "react"
 import { LIQUID_COLORS } from "../../liquid-component-props"
 import { Block, Caption, Grid, Row, Stack, StoryBlock } from "../../story-kit"
+import { Button } from "../button/button"
 import { ProgressIndicator } from "./progress-indicator"
 
 const meta = {
@@ -18,6 +22,28 @@ const meta = {
 export default meta
 
 type Story = StoryObj<typeof meta>
+
+// A controlled, live example — ProgressIndicator has no internal state at all
+// (`value` is a one-way display input, spec `## Interaction`), so every use is
+// "controlled" by the parent; this drives that external `value` from a real
+// button click rather than a fixed snapshot.
+const LiveProgress = () => {
+  const [value, setValue] = useState(0)
+  const next = (): void => setValue((v) => (v >= 1 ? 0 : Math.min(1, v + 0.25)))
+  return (
+    <Stack gap="var(--lq-space-12)">
+      <ProgressIndicator aria-label="Controlled progress" value={value}>
+        {Math.round(value * 100)}%
+      </ProgressIndicator>
+      <Row gap="var(--lq-space-8)" align="center">
+        <Button variant="bordered" onClick={next}>
+          Advance
+        </Button>
+        <Caption>{Math.round(value * 100)}%</Caption>
+      </Row>
+    </Stack>
+  )
+}
 
 export const Default: Story = {
   render: () => (
@@ -101,6 +127,15 @@ export const Default: Story = {
               </Stack>
             ))}
           </Grid>
+        </Block>
+      </StoryBlock>
+
+      <StoryBlock
+        title="Controlled"
+        details="A live, parent-driven bar — `value` is a one-way display input (no internal state), so a button advances it through parent state."
+      >
+        <Block>
+          <LiveProgress />
         </Block>
       </StoryBlock>
     </Stack>

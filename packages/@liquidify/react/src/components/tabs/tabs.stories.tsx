@@ -1,6 +1,7 @@
 "use client"
 
 import type { Meta, StoryObj } from "@storybook/react"
+import { useState } from "react"
 import { Icon } from "../../icon"
 import { LIQUID_COLORS } from "../../liquid-component-props"
 import { Caption, Row, Stack, StoryBlock } from "../../story-kit"
@@ -46,6 +47,19 @@ const DISABLED_ITEMS: TabItem[] = [
   { value: "library", label: "Library", disabled: true, content: "Library panel" },
   { value: "search", label: "Search", content: "Search panel" },
 ]
+
+// A controlled, live example — owns its own selected-value state so `value` +
+// `onChange` drive the tab selection from a real gesture, not a fixed
+// defaultValue snapshot.
+const LiveTabs = () => {
+  const [value, setValue] = useState("watch-now")
+  return (
+    <Stack gap="var(--lq-space-8)">
+      <Tabs aria-label="Controlled main" items={BASIC_ITEMS} value={value} onChange={setValue} />
+      <Caption>{value}</Caption>
+    </Stack>
+  )
+}
 
 export const Default: Story = {
   render: () => (
@@ -104,6 +118,13 @@ export const Default: Story = {
             </Stack>
           ))}
         </Row>
+      </StoryBlock>
+
+      <StoryBlock
+        title="Controlled"
+        details="A live, controlled tab bar — value + onChange round-trip through parent state; the caption mirrors the committed value."
+      >
+        <LiveTabs />
       </StoryBlock>
     </Stack>
   ),

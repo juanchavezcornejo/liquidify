@@ -94,6 +94,7 @@ wrappers (dark is the Storybook global toggle, ADR-0020):
 | Content           | leading icons, labelled + unlabeled sections, and a nested submenu.   |
 | Sizes             | the `small` and `regular` button-menu triggers side by side.          |
 | States & Content  | rest and **disabled** trigger.                                        |
+| Controlled        | a live, controlled menu — `open` + `onOpenChange` round-trip through parent `useState`, caption mirrors the presentation state. |
 
 ## Variants
 

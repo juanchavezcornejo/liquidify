@@ -84,6 +84,7 @@ the Storybook global toggle, never an in-story provider wrapper; ADR-0020,
 | Labelled row | Variants | the default labelled well (leading label + trailing well), closed. |
 | States & Content | States | `closed` and `open` (sheet) side by side, `disabled`, and `supportsOpacity` true/false (opacity row present vs absent). |
 | Content | Content | the custom-label well (leading glyph + text via `Label(systemImage:)`) and the `labelsHidden` well-only form. |
+| Controlled | States | a live, controlled well — `value` + `onChange` round-trip through parent `useState`, caption mirrors the committed hex string. |
 
 ## Variants
 

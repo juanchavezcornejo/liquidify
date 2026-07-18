@@ -97,6 +97,7 @@ black-background "fill" section is removed; **States** leads:
 | Counts            | 2-seg (On/Off), 3-seg (Day/Week/Month), 5-seg (1–5).           |
 | Styles            | text segments vs icon-only segments (list / grid / rows).      |
 | Sizes             | all five — `mini · small · regular · large · xlarge` — to verify the box scales while the label font-size stays constant. |
+| Controlled        | a live, controlled control — `value` + `onChange` round-trip through parent `useState`, caption mirrors the committed value. |
 
 There is **no Tint palette section** — SegmentedControl has no tint axis.
 

@@ -1,7 +1,7 @@
 "use client"
 
 import type { Meta, StoryObj } from "@storybook/react"
-import { type ReactElement, useEffect, useRef } from "react"
+import { type ReactElement, useEffect, useRef, useState } from "react"
 import { Caption, Row, Stack, StoryBlock } from "../../story-kit"
 import { DatePicker } from "./date-picker"
 
@@ -30,6 +30,19 @@ const ExpandedDatePicker = (): ReactElement => {
     ref.current?.querySelector<HTMLButtonElement>(".lq-disclosure-group-header")?.click()
   }, [])
   return <DatePicker aria-label="Expanded example" defaultValue={SEP_23_2021} ref={ref} />
+}
+
+// A controlled, live example — owns its own selected-date state so `value` +
+// `onChange` drive the day-cell selection from a real gesture, not a fixed
+// defaultValue snapshot.
+const LiveDatePicker = (): ReactElement => {
+  const [date, setDate] = useState(SEP_23_2021)
+  return (
+    <Stack gap="var(--lq-space-8)" align="center">
+      <DatePicker aria-label="Controlled example" value={date} onChange={setDate} />
+      <Caption>{date.toDateString()}</Caption>
+    </Stack>
+  )
 }
 
 const meta = {
@@ -80,6 +93,13 @@ export const Default: Story = {
             <Caption>disabled</Caption>
           </Stack>
         </Row>
+      </StoryBlock>
+
+      <StoryBlock
+        title="Controlled"
+        details="A live, controlled calendar — value + onChange round-trip through parent state; the caption mirrors the committed date."
+      >
+        <LiveDatePicker />
       </StoryBlock>
     </Stack>
   ),

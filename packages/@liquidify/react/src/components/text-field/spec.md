@@ -66,6 +66,7 @@ Storybook page — locked **StorySections** from `STORY_SECTION_VOCAB`:
 | Layout           | `distribution` (`fill` vs `fit`) and multiline `sizing` (`fixed`/`relative`/`content`). |
 | States & Content | enabled and disabled fields, light + dark.                                 |
 | Tint palette     | the caret/selection accent across all thirteen `LiquidColor` tints.        |
+| Controlled       | a live, controlled field — `value` + `onChange` round-trip through parent `useState`, caption mirrors the committed text. |
 
 No `Sizes` section — TextField is non-sizable (see Sizes).
 

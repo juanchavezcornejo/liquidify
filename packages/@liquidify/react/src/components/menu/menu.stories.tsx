@@ -1,7 +1,8 @@
 "use client"
 
 import type { Meta, StoryObj } from "@storybook/react"
-import { Row, Stack, StoryBlock } from "../../story-kit"
+import { useState } from "react"
+import { Caption, Row, Stack, StoryBlock } from "../../story-kit"
 import { Menu, type MenuNode } from "./menu"
 
 /**
@@ -47,6 +48,19 @@ const SECTIONED_ITEMS: MenuNode[] = [
   },
 ]
 
+// A controlled, live example — owns its own open state so `open` +
+// `onOpenChange` drive presentation from a real gesture, not the menu's own
+// internal defaultOpen state.
+const LiveMenu = (): React.ReactElement => {
+  const [open, setOpen] = useState(false)
+  return (
+    <Stack gap="var(--lq-space-8)" align="center">
+      <Menu label="Controlled" aria-label="Controlled" items={BASIC_ITEMS} open={open} onOpenChange={setOpen} />
+      <Caption>{open ? "open" : "closed"}</Caption>
+    </Stack>
+  )
+}
+
 const MenuGallery = (): React.ReactElement => (
   <Stack>
     <StoryBlock title="Styles" details="The default accent-text trigger, and the button-style capsule trigger.">
@@ -76,6 +90,13 @@ const MenuGallery = (): React.ReactElement => (
         <Menu label="Actions" aria-label="Actions" items={BASIC_ITEMS} />
         <Menu label="Actions" aria-label="Actions disabled" items={BASIC_ITEMS} disabled />
       </Row>
+    </StoryBlock>
+
+    <StoryBlock
+      title="Controlled"
+      details="A live, controlled menu — open + onOpenChange round-trip through parent state; the caption mirrors the presentation state."
+    >
+      <LiveMenu />
     </StoryBlock>
   </Stack>
 )

@@ -78,6 +78,7 @@ per-section container / `within`), never by label text.
 | States & Content | States | `closed` (trigger only) and `open` (bubble + caret, free-form body) side by side. |
 | Placement | Placement | the bubble anchored on each `placement` edge of the trigger (`top` / `bottom` / `left` / `right`), caret tracking the anchor. (Orchestrator resolution 2026-07-16: titled `Placement`, not `Anchoring` — the `story_sections` vocabulary is closed and does not include `Anchoring`; `Placement` is both sanctioned and the section's own `Owner axis` name.) |
 | Styles | Material | the bubble across the `frosted` (default) / `regular` / `clear` glass materials (glass-v2 charter). (Orchestrator resolution 2026-07-16: titled `Styles`, not `Materials` — off-vocabulary; `Styles` is the closest sanctioned title.) |
+| Controlled | States | a live, controlled bubble — `open` + `onOpenChange` round-trip through parent `useState`, caption mirrors the presentation state. |
 
 ## Variants
 

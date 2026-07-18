@@ -1,6 +1,7 @@
 "use client"
 
 import type { Meta, StoryObj } from "@storybook/react"
+import { useState } from "react"
 import { Caption, Row, Stack, StoryBlock } from "../../story-kit"
 import { PageControl } from "./page-control"
 
@@ -21,6 +22,19 @@ const meta = {
 export default meta
 
 type Story = StoryObj<typeof meta>
+
+// A controlled, live example — owns its own page-index state so `value` +
+// `onChange` drive the dot row from a real drag/tap gesture, not a fixed
+// defaultValue snapshot.
+const LivePageControl = () => {
+  const [page, setPage] = useState(0)
+  return (
+    <Stack gap="var(--lq-space-8)" align="center">
+      <PageControl aria-label="Controlled pages" count={4} value={page} onChange={setPage} />
+      <Caption>page {page + 1} of 4</Caption>
+    </Stack>
+  )
+}
 
 // Minimal placeholder page — the scaffold stage only needs the two sanctioned
 // StorySections (Styles / States) to exist by name; the full presentation
@@ -59,6 +73,13 @@ export const Default: Story = {
             <Caption>single page (hidden)</Caption>
           </Stack>
         </Row>
+      </StoryBlock>
+
+      <StoryBlock
+        title="Controlled"
+        details="A live, controlled dot row — value + onChange round-trip through parent state; the caption mirrors the committed page index."
+      >
+        <LivePageControl />
       </StoryBlock>
     </Stack>
   ),

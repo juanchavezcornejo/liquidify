@@ -74,6 +74,7 @@ rendered light + dark:
 |-----------------|--------------------------|-------|
 | States & Content | `"States"` + value/label content of `"Variants"` | Enabled / Disabled / at-min (+ at-max inferred) / live-label content (`"Quantity: 3"` → `"Quantity: 4"`). |
 | Styles          | `"Variants"` | value-bound (`Quantity: \(qty)`), bounded-range (`Bounded 0–10`), callback-only (`Custom actions`). |
+| Controlled      | value/onChange round-trip | a live, controlled stepper — `value` + `onChange` round-trip through parent `useState`, caption mirrors the committed count. |
 
 No in-story provider wrappers — dark scheme is the Storybook global toggle
 (ADR-0020, `no_story_styling`).

@@ -1,6 +1,7 @@
 "use client"
 
 import type { Meta, StoryObj } from "@storybook/react"
+import { useState } from "react"
 import { Icon } from "../../icon"
 import { Block, Caption, Grid, Row, Stack, StoryBlock } from "../../story-kit"
 import { Picker, type PickerItem } from "./picker"
@@ -87,6 +88,19 @@ const meta = {
 export default meta
 
 type Story = StoryObj<typeof meta>
+
+// A controlled, live example — owns its own selected-value state so `value` +
+// `onChange` drive the menu selection from a real gesture, not a fixed
+// defaultValue snapshot.
+const LivePicker = () => {
+  const [value, setValue] = useState("two")
+  return (
+    <Stack gap="var(--lq-space-8)" align="center">
+      <Picker aria-label="Controlled choice" items={ITEMS} value={value} onChange={setValue} />
+      <Caption>{value}</Caption>
+    </Stack>
+  )
+}
 
 /**
  * Default — the menu Picker as a borderless Button: the current value plus a
@@ -232,6 +246,13 @@ export const Default: Story = {
             </Stack>
           </Grid>
         </Block>
+      </StoryBlock>
+
+      <StoryBlock
+        title="Controlled"
+        details="A live, controlled menu picker — value + onChange round-trip through parent state; the caption mirrors the committed value."
+      >
+        <LivePicker />
       </StoryBlock>
     </Stack>
   ),

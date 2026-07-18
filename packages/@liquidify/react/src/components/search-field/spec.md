@@ -98,6 +98,7 @@ in the vocabulary, so it resolves to `Content` + `Layout`), each rendered light
 | States       | idle, focused-empty (cancel shown), typing-filtered (clear + scope bar), cleared, and cancelled/idle — plus a `disabled` field. |
 | Content      | field with and without a scope bar; two-scope (`All` / `Installed`) and three-scope collections; custom placeholder. |
 | Layout       | the field + scope-bar unit at container-fill width and its trailing-cancel arrangement. |
+| Controlled   | a live, controlled field — `value` + `onChange` round-trip through parent `useState`, caption mirrors the committed query text. |
 
 No `Sizes` section — SearchField is non-sizable (see Sizes). No `Tint palette`
 section — SearchField has no tint axis (see Variants).

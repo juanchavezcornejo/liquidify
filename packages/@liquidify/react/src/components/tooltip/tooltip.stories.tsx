@@ -1,7 +1,8 @@
 "use client"
 
 import type { Meta, StoryObj } from "@storybook/react"
-import { Row, Stack, StoryBlock } from "../../story-kit"
+import { useState } from "react"
+import { Caption, Row, Stack, StoryBlock } from "../../story-kit"
 import { Button } from "../button/button"
 import { Tooltip } from "./tooltip"
 
@@ -11,6 +12,24 @@ import { Tooltip } from "./tooltip"
  * disambiguate by container, not label text. No in-story provider wrappers
  * (dark scheme is the Storybook global toggle, ADR-0020).
  */
+
+// A controlled, live example — owns its own open state so `open` +
+// `onOpenChange` drive presentation from parent state, not the tooltip's own
+// internal defaultOpen state.
+const LiveTooltip = (): React.ReactElement => {
+  const [open, setOpen] = useState(false)
+  return (
+    <Stack gap="var(--lq-space-8)" align="center">
+      <Tooltip
+        trigger={<Button variant="bordered">Controlled</Button>}
+        label="Controlled label"
+        open={open}
+        onOpenChange={setOpen}
+      />
+      <Caption>{open ? "shown" : "hidden"}</Caption>
+    </Stack>
+  )
+}
 
 const TooltipGallery = (): React.ReactElement => (
   <Stack>
@@ -66,6 +85,13 @@ const TooltipGallery = (): React.ReactElement => (
           />
         </div>
       </Row>
+    </StoryBlock>
+
+    <StoryBlock
+      title="Controlled"
+      details="A live, controlled label — open + onOpenChange round-trip through parent state; the caption mirrors the presentation state."
+    >
+      <LiveTooltip />
     </StoryBlock>
   </Stack>
 )

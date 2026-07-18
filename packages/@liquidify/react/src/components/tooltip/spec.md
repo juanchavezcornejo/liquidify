@@ -99,6 +99,7 @@ per-section container / `within`), never by label text.
 | States & Content | States | `hidden` (trigger only) and `shown` (label + caret, short text) side by side. |
 | Placement | Placement | the label anchored on each `placement` edge of the trigger (`top` (default) / `bottom` / `left` / `right`), caret tracking the anchor. |
 | Materials | Material | the label across the `frosted` (default) / `regular` / `clear` glass materials (glass-v2 charter). |
+| Controlled | States | a live, controlled label — `open` + `onOpenChange` round-trip through parent `useState`, caption mirrors the presentation state. |
 
 > **StorySection vocab note:** `States & Content` and `Placement` are in the
 > sanctioned `STORY_SECTION_VOCAB` (`scripts/checks/story_sections.py`);

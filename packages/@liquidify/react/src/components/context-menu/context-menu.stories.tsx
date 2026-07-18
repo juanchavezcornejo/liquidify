@@ -1,8 +1,10 @@
 "use client"
 
 import type { Meta, StoryObj } from "@storybook/react"
+import { useState } from "react"
 import { Icon } from "../../icon"
-import { Row, Stack, StoryBlock } from "../../story-kit"
+import { Caption, Row, Stack, StoryBlock } from "../../story-kit"
+import { Button } from "../button/button"
 import { Text } from "../text/text"
 import { ContextMenu, type ContextMenuItem } from "./context-menu"
 
@@ -19,6 +21,24 @@ const BASIC_ITEMS: ContextMenuItem[] = [
   { id: "share", label: "Share", icon: <Icon name="share" /> },
   { id: "delete", label: "Delete", role: "destructive", icon: <Icon name="trash" /> },
 ]
+
+// A controlled, live example — owns its own open state so `open` +
+// `onOpenChange` drive presentation from a real gesture OR the external
+// button, not the menu's own internal defaultOpen state.
+const LiveContextMenu = (): React.ReactElement => {
+  const [open, setOpen] = useState(false)
+  return (
+    <Stack gap="var(--lq-space-8)" align="center">
+      <ContextMenu items={BASIC_ITEMS} open={open} onOpenChange={setOpen}>
+        <Text color="inherit">Right-click, or use the button</Text>
+      </ContextMenu>
+      <Button variant="bordered" onClick={() => setOpen(true)}>
+        Open externally
+      </Button>
+      <Caption>{open ? "open" : "closed"}</Caption>
+    </Stack>
+  )
+}
 
 const ContextMenuGallery = (): React.ReactElement => (
   <Stack>
@@ -59,6 +79,13 @@ const ContextMenuGallery = (): React.ReactElement => (
           <Text color="inherit">Disabled item</Text>
         </ContextMenu>
       </Row>
+    </StoryBlock>
+
+    <StoryBlock
+      title="Controlled"
+      details="A live, controlled menu — open + onOpenChange round-trip through parent state; the caption mirrors the presentation state."
+    >
+      <LiveContextMenu />
     </StoryBlock>
   </Stack>
 )

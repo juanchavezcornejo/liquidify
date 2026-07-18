@@ -1,6 +1,7 @@
 "use client"
 
 import type { Meta, StoryObj } from "@storybook/react"
+import { useState } from "react"
 import { Block, Caption, Grid, Row, Stack, StoryBlock } from "../../story-kit"
 import { Button } from "../button/button"
 import { ActionSheet, type ActionSheetAction } from "./action-sheet"
@@ -17,6 +18,28 @@ const LAYOUT_ACTIONS: ActionSheetAction[] = [
   { id: "library", label: "Choose from Library" },
   { id: "cancel", label: "Cancel", role: "cancel" },
 ]
+// A controlled, live example — owns its own open state so `open` +
+// `onOpenChange` drive presentation from a real gesture, not the sheet's own
+// internal defaultOpen state.
+const LiveActionSheet = (): React.ReactElement => {
+  const [open, setOpen] = useState(false)
+  return (
+    <Stack gap="var(--lq-space-8)" align="center">
+      <ActionSheet
+        trigger={<Button variant="bordered">Controlled sheet</Button>}
+        open={open}
+        onOpenChange={setOpen}
+        actions={[
+          { id: "take-photo", label: "Take Photo" },
+          { id: "library", label: "Choose from Library" },
+          { id: "cancel", label: "Cancel", role: "cancel" },
+        ]}
+      />
+      <Caption>{open ? "open" : "closed"}</Caption>
+    </Stack>
+  )
+}
+
 const ActionSheetGallery = (): React.ReactElement => (
   <Stack>
     <StoryBlock
@@ -96,6 +119,13 @@ const ActionSheetGallery = (): React.ReactElement => (
           </Stack>
         </Grid>
       </Block>
+    </StoryBlock>
+
+    <StoryBlock
+      title="Controlled"
+      details="A live, controlled sheet — open + onOpenChange round-trip through parent state; the caption mirrors the presentation state."
+    >
+      <LiveActionSheet />
     </StoryBlock>
   </Stack>
 )

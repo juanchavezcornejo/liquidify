@@ -1,7 +1,8 @@
 "use client"
 
 import type { Meta, StoryObj } from "@storybook/react"
-import { Row, Stack, StoryBlock } from "../../story-kit"
+import { useState } from "react"
+import { Caption, Row, Stack, StoryBlock } from "../../story-kit"
 import { SearchField } from "./search-field"
 
 /**
@@ -31,6 +32,19 @@ export const Default: Story = {
       <SearchField.Scope value="installed">Installed</SearchField.Scope>
     </SearchField>
   ),
+}
+
+// A controlled, live example — owns its own query-text state so `value` +
+// `onChange` drive the field from real typing, not a fixed defaultValue
+// snapshot.
+const LiveSearchField = () => {
+  const [text, setText] = useState("")
+  return (
+    <Stack gap="var(--lq-space-8)">
+      <SearchField aria-label="Controlled search" value={text} onChange={setText} placeholder="Search…" />
+      <Caption>{text || "(empty)"}</Caption>
+    </Stack>
+  )
 }
 
 /** The catalog gallery — the locked StorySections rendered light + dark. */
@@ -74,6 +88,13 @@ export const Gallery: Story = {
             <SearchField.Scope value="installed">Installed</SearchField.Scope>
           </SearchField>
         </Row>
+      </StoryBlock>
+
+      <StoryBlock
+        title="Controlled"
+        details="A live, controlled field — value + onChange round-trip through parent state; the caption mirrors the committed query text."
+      >
+        <LiveSearchField />
       </StoryBlock>
     </Stack>
   ),

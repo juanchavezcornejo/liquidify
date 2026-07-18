@@ -86,6 +86,7 @@ Storybook page — locked **StorySections** from `STORY_SECTION_VOCAB`:
 |-------------------|-----------------------------------------------------------------------|
 | States & Content  | enabled (editable) and disabled editors side by side, light + dark. Mirrors the demo's two `DemoSection`s (Editable, Disabled). |
 | Tint palette      | (**[RESOLVED Q4]** — adopted) the caret/selection accent across all thirteen `LiquidColor` tints. |
+| Controlled        | a live, controlled editor — `value` + `onChange` round-trip through parent `useState`, caption mirrors the committed character count. |
 
 No `Styles` section — TextEditor has no variant family (see Variants). No `Sizes`
 section — TextEditor is non-sizable (see Sizes).

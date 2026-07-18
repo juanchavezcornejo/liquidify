@@ -125,7 +125,9 @@ section renders the default calendar pinned to the reference screenshot's
 month (September 2021, day 23 selected, light + dark) as the primary visual
 oracle comparison; a `"States & Content"` section sweeps `default` /
 `focused` (a day cell showing the `:focus-visible` ring) / `expanded` (the
-header's month/year wheel disclosure open) / `disabled`.
+header's month/year wheel disclosure open) / `disabled`; a `"Controlled"`
+section wires a live calendar — `value` + `onChange` round-trip through
+parent `useState`, caption mirrors the committed date.
 
 ## Variants
 

@@ -1,9 +1,23 @@
 "use client"
 
 import type { Meta, StoryObj } from "@storybook/react"
+import { useState } from "react"
 import { Icon } from "../../icon"
-import { Row, Stack, StoryBlock } from "../../story-kit"
+import { Caption, Row, Stack, StoryBlock } from "../../story-kit"
 import { ColorPicker } from "./color-picker"
+
+// A controlled, live example — owns its own hex-string state so `value` +
+// `onChange` drive the well/sheet round-trip from a real selection, not a
+// fixed defaultValue snapshot.
+const LiveSwatch = () => {
+  const [color, setColor] = useState("#007aff")
+  return (
+    <Stack gap="var(--lq-space-8)" align="center">
+      <ColorPicker aria-label="Live swatch" label="Live" value={color} onChange={setColor} />
+      <Caption>{color}</Caption>
+    </Stack>
+  )
+}
 
 const meta = {
   title: "Controls/ColorPicker",
@@ -53,6 +67,13 @@ export const Default: Story = {
           />
           <ColorPicker label="Highlight" defaultValue="#ffd60a" labelsHidden />
         </Row>
+      </StoryBlock>
+
+      <StoryBlock
+        title="Controlled"
+        details="A live, controlled well — value + onChange round-trip through parent state; the caption mirrors the committed hex string."
+      >
+        <LiveSwatch />
       </StoryBlock>
     </Stack>
   ),

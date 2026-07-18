@@ -100,6 +100,7 @@ Storybook page (`Controls/Tabs`) — locked **StorySections** drawn from
 | States & Content  | States     | **rest** (a three-tab bar, first selected) and **disabled** side by side; plus a per-item disabled tab. |
 | Styles            | Variants   | **Basic tabs** (no badges) and **With badges** (numeric `8` + string `!`), the two structural sections from the demo. |
 | Tint palette      | Tint palette | the selected chip/label accent across the `LiquidColor` tints (default blue). |
+| Controlled        | States | a live, controlled tab bar — `value` + `onChange` round-trip through parent `useState`, caption mirrors the committed value. |
 
 ## Variants
 

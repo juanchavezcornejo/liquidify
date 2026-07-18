@@ -1,7 +1,8 @@
 "use client"
 
 import type { Meta, StoryObj } from "@storybook/react"
-import { Block, Grid, Row, Stack, StoryBlock } from "../../story-kit"
+import { useState } from "react"
+import { Block, Caption, Grid, Row, Stack, StoryBlock } from "../../story-kit"
 import { Button } from "../button/button"
 import { Text } from "../text/text"
 import { Popover } from "./popover"
@@ -11,6 +12,21 @@ import { Popover } from "./popover"
  * bubble. Every story/section uses SCOPED queries (a per-section container),
  * never the repeated `"Show popover"` trigger label, per spec.md.
  */
+
+// A controlled, live example — owns its own open state so `open` +
+// `onOpenChange` drive presentation from a real gesture, not the popover's
+// own internal defaultOpen state.
+const LivePopover = (): React.ReactElement => {
+  const [open, setOpen] = useState(false)
+  return (
+    <Stack gap="var(--lq-space-8)" align="center">
+      <Popover trigger={<Button variant="bordered">Controlled popover</Button>} open={open} onOpenChange={setOpen}>
+        <Text>Controlled content.</Text>
+      </Popover>
+      <Caption>{open ? "open" : "closed"}</Caption>
+    </Stack>
+  )
+}
 
 const PopoverGallery = (): React.ReactElement => (
   <Stack>
@@ -56,6 +72,13 @@ const PopoverGallery = (): React.ReactElement => (
           <Text>Clear</Text>
         </Popover>
       </Row>
+    </StoryBlock>
+
+    <StoryBlock
+      title="Controlled"
+      details="A live, controlled bubble — open + onOpenChange round-trip through parent state; the caption mirrors the presentation state."
+    >
+      <LivePopover />
     </StoryBlock>
   </Stack>
 )

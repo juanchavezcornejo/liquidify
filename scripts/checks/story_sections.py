@@ -22,6 +22,7 @@ VOCAB = {
     "States",
     "States & Content",
     "Interactive flip",
+    "Controlled",
     "Labelled row",
     "Icons",
     "Tint palette",

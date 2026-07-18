@@ -69,8 +69,10 @@ the array position.
 The Storybook page (`Controls/PageControl`) uses only titles from the sanctioned
 `STORY_SECTION_VOCAB` (resolves open question 8): **Styles** (the
 `indexDisplay` × `backgroundDisplay` presentation matrix — dots-with-backing,
-plain dots, interactive backing) and **States** (rest, focused, disabled, and
-the single-page/hidden case). No off-vocabulary "Backing" / "Interactive states"
+plain dots, interactive backing), **States** (rest, focused, disabled, and
+the single-page/hidden case), and **Controlled** (a live, controlled dot row —
+`value` + `onChange` round-trip through parent `useState`, caption mirrors the
+committed page index). No off-vocabulary "Backing" / "Interactive states"
 titles. Every section is rendered light + dark; no in-story provider wrappers
 (dark is the Storybook global toggle, ADR-0020 / `no_story_styling`).
 

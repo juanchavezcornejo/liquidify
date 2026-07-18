@@ -1,7 +1,8 @@
 "use client"
 
 import type { Meta, StoryObj } from "@storybook/react"
-import { Stack, StoryBlock } from "../../story-kit"
+import { useState } from "react"
+import { Caption, Stack, StoryBlock } from "../../story-kit"
 // TEMPORARY (phase-5 staging): the component CSS lives in the git-tracked
 import { Combobox, type ComboboxItem } from "./combobox"
 
@@ -28,6 +29,25 @@ export default meta
 
 type Story = StoryObj<typeof meta>
 
+// A controlled, live example — owns its own field-text state so `value` +
+// `onChange` drive the typing/filter/commit round-trip from a real gesture,
+// not a fixed defaultValue snapshot.
+const LiveCombobox = () => {
+  const [text, setText] = useState("")
+  return (
+    <Stack gap="var(--lq-space-8)" align="center">
+      <Combobox
+        aria-label="Fruit (controlled)"
+        items={FRUIT}
+        placeholder="Search fruit…"
+        value={text}
+        onChange={setText}
+      />
+      <Caption>{text || "(empty)"}</Caption>
+    </Stack>
+  )
+}
+
 export const Default: Story = {
   render: () => (
     // No wrapper styling: renders 1:1 with the engine (ADR-0020).
@@ -51,6 +71,13 @@ export const Default: Story = {
           <Combobox aria-label="Fruit (both)" items={FRUIT} autocomplete="both" />
           <Combobox aria-label="Fruit (none)" items={FRUIT} autocomplete="none" />
         </Stack>
+      </StoryBlock>
+
+      <StoryBlock
+        title="Controlled"
+        details="A live, controlled field — value + onChange round-trip through parent state; the caption mirrors the committed text."
+      >
+        <LiveCombobox />
       </StoryBlock>
     </Stack>
   ),

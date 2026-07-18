@@ -83,11 +83,14 @@ four axes map onto the sanctioned vocabulary as follows:
 | States & Content  | States            | **rest** and **disabled** side by side (one States section only). Disabled = dimmed fill + **grey** thumb, like Toggle. |
 | Styles            | Variants          | `plain` (continuous, full-width), `stepped` (discrete via `step`, showing the step count), and `bounds` (start/end volume icons flanking a shortened track). |
 | Tint palette      | Tint palette      | the accent fill across the thirteen `LiquidColor` tints.    |
+| Controlled        | States            | a live, controlled track — `value` + `onChange` round-trip through parent `useState`, caption mirrors the committed percentage (LQ-audit-phase-5 gap-closure; reinstated as its own scoped section, distinct from the earlier mixed-in interaction demo dropped below). |
 
 The previous duplicated "States & Content" / "Sizes" / "Layout" sections
-and the live interaction-demo section are dropped: there is exactly **one**
-States section (the kept "second" one), and no Sizes section (Slider is not
-sizable — see Sizes).
+and the earlier live interaction-demo section (which mixed a controlled
+example into the States section rather than owning its own) are dropped:
+the static "States & Content" section stays exactly **one** section, and
+there is no Sizes section (Slider is not sizable — see Sizes). The
+`Controlled` section above is a distinct, single-purpose story added later.
 
 ## Variants
 

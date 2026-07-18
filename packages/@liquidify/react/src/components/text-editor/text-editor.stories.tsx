@@ -1,4 +1,7 @@
+"use client"
+
 import type { Meta, StoryObj } from "@storybook/react"
+import { useState } from "react"
 import { LIQUID_COLORS } from "../../liquid-component-props"
 import { Block, Caption, Grid, Stack, StoryBlock } from "../../story-kit"
 import { TextEditor } from "./text-editor"
@@ -19,6 +22,19 @@ const meta = {
 export default meta
 
 type Story = StoryObj<typeof meta>
+
+// A controlled, live example — owns its own text state so `value` +
+// `onChange` drive the editor from real typing, not a fixed defaultValue
+// snapshot.
+const LiveTextEditor = () => {
+  const [text, setText] = useState("Edit me…")
+  return (
+    <Stack gap="var(--lq-space-8)">
+      <TextEditor aria-label="Controlled notes" value={text} onChange={setText} />
+      <Caption>{text.length} characters</Caption>
+    </Stack>
+  )
+}
 
 export const Default: Story = {
   render: () => (
@@ -56,6 +72,15 @@ export const Default: Story = {
               </Stack>
             ))}
           </Grid>
+        </Block>
+      </StoryBlock>
+
+      <StoryBlock
+        title="Controlled"
+        details="A live, controlled editor — value + onChange round-trip through parent state; the caption mirrors the committed character count."
+      >
+        <Block>
+          <LiveTextEditor />
         </Block>
       </StoryBlock>
     </Stack>

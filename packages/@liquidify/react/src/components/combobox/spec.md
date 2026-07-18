@@ -100,6 +100,7 @@ light + dark:
 |--------------|-------|
 | States       | idle/closed, focused/closed, open-filtering (active option highlighted), committed free text, committed option (checkmark), no-matches, and a `disabled` field. |
 | Content      | the three `autocomplete` modes (`"list"` default, `"both"` inline tail, `"none"` static list); short vs long (scrolling) collections; custom placeholder. |
+| Controlled   | a live, controlled field — `value` + `onChange` round-trip through parent `useState`, caption mirrors the committed text. |
 
 No `Sizes` StorySection — Combobox is non-sizable (see Sizes). No `Tint palette`
 section — Combobox has no tint axis (see Variants).

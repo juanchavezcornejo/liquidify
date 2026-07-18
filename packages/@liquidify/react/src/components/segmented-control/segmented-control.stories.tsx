@@ -1,5 +1,7 @@
+"use client"
+
 import type { Meta, StoryObj } from "@storybook/react"
-import type { ReactNode } from "react"
+import { type ReactNode, useState } from "react"
 import { Icon } from "../../icon"
 import { Block, Caption, Row, Stack, StoryBlock } from "../../story-kit"
 import { SegmentedControl } from "./segmented-control"
@@ -81,6 +83,21 @@ const meta = {
 export default meta
 
 type Story = StoryObj<typeof meta>
+
+// A controlled, live example — owns its own selected-value state so `value` +
+// `onChange` drive the glide indicator from a real gesture, not a fixed
+// defaultValue snapshot.
+const LiveSegmentedControl = () => {
+  const [value, setValue] = useState("week")
+  return (
+    <Stack gap="var(--lq-space-8)" align="center">
+      <SegmentedControl aria-label="Controlled period" value={value} onChange={setValue}>
+        {segs(COUNT_3)}
+      </SegmentedControl>
+      <Caption>{value}</Caption>
+    </Stack>
+  )
+}
 
 export const Default: Story = {
   render: () => (
@@ -179,6 +196,13 @@ export const Default: Story = {
             </Stack>
           </Stack>
         </Block>
+      </StoryBlock>
+
+      <StoryBlock
+        title="Controlled"
+        details="A live, controlled control — value + onChange round-trip through parent state; the caption mirrors the committed value."
+      >
+        <LiveSegmentedControl />
       </StoryBlock>
     </Stack>
   ),
