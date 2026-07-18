@@ -80,6 +80,20 @@ const PopoverGallery = (): React.ReactElement => (
     >
       <LivePopover />
     </StoryBlock>
+
+    <StoryBlock title="Disabled" details="A disabled trigger — the bubble can never be presented.">
+      <Row gap="var(--lq-space-16)">
+        <Popover
+          trigger={
+            <Button variant="bordered" disabled>
+              Show popover
+            </Button>
+          }
+        >
+          <Text>Free-form popover content.</Text>
+        </Popover>
+      </Row>
+    </StoryBlock>
   </Stack>
 )
 

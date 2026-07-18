@@ -150,4 +150,23 @@ test.describe("Tooltip", () => {
       })
     })
   }
+
+  test("screenshot baseline (focused)", { tag: "@visual" }, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await page.setViewportSize({ width: 768, height: 600 })
+    await page.goto(STORY)
+    const trigger = page.getByTestId("hidden-section").getByRole("button", { name: "Hover me" })
+    await focusForPanel(page, trigger)
+    await expect(page).toHaveScreenshot("tooltip-focused-md.png", { maxDiffPixelRatio: 0.005, maxDiffPixels: 100 })
+  })
+
+  test("screenshot baseline (disabled)", { tag: "@visual" }, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await page.setViewportSize({ width: 768, height: 600 })
+    await page.goto(STORY)
+    const trigger = page.getByTestId("disabled-section").getByRole("button", { name: "Hover me" })
+    await expect(trigger).toBeDisabled()
+    await trigger.scrollIntoViewIfNeeded()
+    await expect(page).toHaveScreenshot("tooltip-disabled-md.png", { maxDiffPixelRatio: 0.005, maxDiffPixels: 100 })
+  })
 })

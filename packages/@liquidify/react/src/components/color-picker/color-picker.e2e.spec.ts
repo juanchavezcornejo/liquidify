@@ -112,6 +112,27 @@ test.describe("ColorPicker", () => {
     })
   }
 
+  test("screenshot baseline (focused)", { tag: "@visual" }, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await page.setViewportSize({ width: 768, height: 600 })
+    await page.goto(STORY)
+    const well = page.getByRole("button", { name: "Stroke" })
+    await page.keyboard.press("Tab") // keyboard modality → :focus-visible ring shows
+    await well.focus()
+    await expect(page).toHaveScreenshot("color-picker-focused-md.png", { maxDiffPixelRatio: 0.005, maxDiffPixels: 100 })
+  })
+
+  test("screenshot baseline (disabled)", { tag: "@visual" }, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await page.setViewportSize({ width: 768, height: 600 })
+    await page.goto(STORY)
+    await expect(page.getByRole("button", { name: "Disabled" })).toBeDisabled()
+    await expect(page).toHaveScreenshot("color-picker-disabled-md.png", {
+      maxDiffPixelRatio: 0.005,
+      maxDiffPixels: 100,
+    })
+  })
+
   // The three locked StorySections (spec.md ## Anatomy) must exist by exact
   // name — a spec/story drift (a section renamed or dropped in one file but
   // not the other) fails here first.

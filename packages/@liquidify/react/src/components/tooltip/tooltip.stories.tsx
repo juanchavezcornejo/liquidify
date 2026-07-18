@@ -93,6 +93,21 @@ const TooltipGallery = (): React.ReactElement => (
     >
       <LiveTooltip />
     </StoryBlock>
+
+    <StoryBlock title="Disabled" details="A disabled trigger — the label can never be shown.">
+      <Row gap="var(--lq-space-16)">
+        <div data-testid="disabled-section">
+          <Tooltip
+            trigger={
+              <Button variant="bordered" disabled>
+                Hover me
+              </Button>
+            }
+            label="Wi-Fi settings"
+          />
+        </div>
+      </Row>
+    </StoryBlock>
   </Stack>
 )
 

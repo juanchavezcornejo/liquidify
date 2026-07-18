@@ -116,6 +116,25 @@ test.describe("Combobox", () => {
     await expectForcedColorsFocusRing(page, page.getByRole("combobox").first(), ".lq-combobox-input")
   })
 
+  test("screenshot baseline (focused)", { tag: "@visual" }, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await page.setViewportSize({ width: 768, height: 600 })
+    await page.goto(STORY)
+    const field = page.getByRole("combobox").first()
+    await page.keyboard.press("Tab") // keyboard modality → :focus-visible ring shows
+    await field.focus()
+    await expect(page).toHaveScreenshot("combobox-focused-md.png", { maxDiffPixelRatio: 0.005, maxDiffPixels: 100 })
+  })
+
+  test("screenshot baseline (disabled)", { tag: "@visual" }, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await page.setViewportSize({ width: 768, height: 600 })
+    await page.goto(STORY)
+    const field = page.getByRole("combobox", { name: "Fruit (disabled)" })
+    await expect(field).toBeDisabled()
+    await expect(page).toHaveScreenshot("combobox-disabled-md.png", { maxDiffPixelRatio: 0.005, maxDiffPixels: 100 })
+  })
+
   for (const vp of VIEWPORTS) {
     test(`screenshot baseline — idle, closed (${vp.name})`, { tag: "@visual" }, async ({ page }) => {
       await page.emulateMedia({ reducedMotion: "reduce" })

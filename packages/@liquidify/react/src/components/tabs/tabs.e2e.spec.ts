@@ -91,6 +91,23 @@ test.describe("Tabs", () => {
     }
   })
 
+  test("screenshot baseline (focused)", { tag: "@visual" }, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await page.setViewportSize({ width: 768, height: 600 })
+    await page.goto(STORY)
+    const tab = page.getByRole("tab", { name: "Watch Now", exact: true }).first()
+    await tab.focus()
+    await expect(page).toHaveScreenshot("tabs-focused-md.png", { maxDiffPixelRatio: 0.005, maxDiffPixels: 100 })
+  })
+
+  test("screenshot baseline (disabled)", { tag: "@visual" }, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await page.setViewportSize({ width: 768, height: 600 })
+    await page.goto(STORY)
+    await expect(page.getByRole("tablist", { name: "Main disabled" })).toBeVisible()
+    await expect(page).toHaveScreenshot("tabs-disabled-md.png", { maxDiffPixelRatio: 0.005, maxDiffPixels: 100 })
+  })
+
   for (const vp of VIEWPORTS) {
     test(`screenshot baseline (${vp.name})`, { tag: "@visual" }, async ({ page }) => {
       // Full-viewport capture, reduced motion so the chip glide timing is not

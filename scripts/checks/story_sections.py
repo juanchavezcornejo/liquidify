@@ -21,6 +21,7 @@ VOCAB = {
     "Roles",
     "States",
     "States & Content",
+    "Disabled",
     "Interactive flip",
     "Controlled",
     "Labelled row",

@@ -127,6 +127,16 @@ test.describe("Banner", () => {
     await expect(page).toHaveScreenshot("banner-error-md.png", { maxDiffPixelRatio: 0.005, maxDiffPixels: 100 })
   })
 
+  test("screenshot baseline (focused)", { tag: "@visual" }, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await page.setViewportSize({ width: 768, height: 600 })
+    await page.goto(STORY)
+    const bar = openInfoBar(page)
+    await bar.getByRole("button", { name: "Retry" }).click()
+    await page.keyboard.press("Tab") // keyboard modality → :focus-visible ring shows
+    await expect(page).toHaveScreenshot("banner-focused-md.png", { maxDiffPixelRatio: 0.005, maxDiffPixels: 100 })
+  })
+
   test("screenshot baseline (action-disabled)", { tag: "@visual" }, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" })
     await page.setViewportSize({ width: 768, height: 600 })

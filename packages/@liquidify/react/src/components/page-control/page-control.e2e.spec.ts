@@ -127,6 +127,26 @@ test.describe("PageControl", () => {
     })
   }
 
+  test("screenshot baseline (focused)", { tag: "@visual" }, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await page.setViewportSize({ width: 768, height: 600 })
+    await page.goto(STORY)
+    const tabs = page.getByRole("tablist", { name: "Rest" }).getByRole("tab")
+    await tabs.nth(0).focus()
+    await expect(page).toHaveScreenshot("page-control-focused-md.png", { maxDiffPixelRatio: 0.005, maxDiffPixels: 100 })
+  })
+
+  test("screenshot baseline (disabled)", { tag: "@visual" }, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await page.setViewportSize({ width: 768, height: 600 })
+    await page.goto(STORY)
+    await expect(page.getByRole("tablist", { name: "Disabled" })).toBeVisible()
+    await expect(page).toHaveScreenshot("page-control-disabled-md.png", {
+      maxDiffPixelRatio: 0.005,
+      maxDiffPixels: 100,
+    })
+  })
+
   // The two locked StorySections (spec.md ## Anatomy StorySections) must
   // exist by exact name — a spec/story drift fails here first.
   test("both locked StorySections are present", { tag: "@browser-matrix" }, async ({ page }) => {

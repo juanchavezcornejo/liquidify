@@ -130,4 +130,24 @@ test.describe("Popover", () => {
       maxDiffPixels: 200,
     })
   })
+
+  test("screenshot baseline (focused)", { tag: "@visual" }, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await page.setViewportSize({ width: 768, height: 600 })
+    await page.goto(STORY)
+    const section = page.getByText("States & Content").locator("../..")
+    await section.getByRole("button", { name: "Show popover" }).focus()
+    await expect(page).toHaveScreenshot("popover-focused-md.png", { maxDiffPixelRatio: 0.005, maxDiffPixels: 100 })
+  })
+
+  test("screenshot baseline (disabled)", { tag: "@visual" }, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await page.setViewportSize({ width: 768, height: 600 })
+    await page.goto(STORY)
+    const section = page.getByText("Disabled").locator("../..")
+    const trigger = section.getByRole("button", { name: "Show popover" })
+    await expect(trigger).toBeDisabled()
+    await trigger.scrollIntoViewIfNeeded()
+    await expect(page).toHaveScreenshot("popover-disabled-md.png", { maxDiffPixelRatio: 0.005, maxDiffPixels: 100 })
+  })
 })

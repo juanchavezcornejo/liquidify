@@ -23,6 +23,7 @@ import { runAxeWithHigPolicy } from "../../test-utils/axe"
 import { expectForcedColorsFocusRing } from "../../test-utils/forced-colors"
 
 const STORY = "/iframe.html?id=controls-searchfield--default&viewMode=story"
+const GALLERY_STORY = "/iframe.html?id=controls-searchfield--gallery&viewMode=story"
 
 const VIEWPORTS = [
   { name: "sm", width: 640, height: 480 },
@@ -104,6 +105,27 @@ test.describe("SearchField", () => {
   test("forced-colors: the input keeps a visible focus ring (WCAG 2.4.7)", async ({ page }) => {
     await page.goto(STORY)
     await expectForcedColorsFocusRing(page, page.getByRole("searchbox").first(), ".lq-search-field-input")
+  })
+
+  test("screenshot baseline (focused)", { tag: "@visual" }, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await page.setViewportSize({ width: 768, height: 600 })
+    await page.goto(STORY)
+    const search = page.getByRole("searchbox").first()
+    await search.click()
+    await expect(page.getByRole("button", { name: "Cancel" }).first()).toBeVisible()
+    await expect(page).toHaveScreenshot("search-field-focused-md.png", { maxDiffPixelRatio: 0.005, maxDiffPixels: 100 })
+  })
+
+  test("screenshot baseline (disabled)", { tag: "@visual" }, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await page.setViewportSize({ width: 768, height: 600 })
+    await page.goto(GALLERY_STORY)
+    await expect(page.locator(".lq-search-field[data-disabled]").first()).toBeVisible()
+    await expect(page).toHaveScreenshot("search-field-disabled-md.png", {
+      maxDiffPixelRatio: 0.005,
+      maxDiffPixels: 100,
+    })
   })
 
   for (const vp of VIEWPORTS) {

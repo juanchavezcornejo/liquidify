@@ -104,6 +104,22 @@ test.describe("TextEditor", () => {
     })
   }
 
+  test("screenshot baseline (focused)", { tag: "@visual" }, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await page.setViewportSize({ width: 768, height: 600 })
+    await page.goto(STORY)
+    await page.getByRole("textbox", { name: "Editable", exact: true }).click()
+    await expect(page).toHaveScreenshot("text-editor-focused-md.png", { maxDiffPixelRatio: 0.005, maxDiffPixels: 100 })
+  })
+
+  test("screenshot baseline (disabled)", { tag: "@visual" }, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await page.setViewportSize({ width: 768, height: 600 })
+    await page.goto(STORY)
+    await expect(page.getByRole("textbox", { name: "Disabled" })).toBeVisible()
+    await expect(page).toHaveScreenshot("text-editor-disabled-md.png", { maxDiffPixelRatio: 0.005, maxDiffPixels: 100 })
+  })
+
   // Browser matrix (audit §6.9/§9): one representative visual state captured
   // on WebKit and Firefox in addition to Chromium — an engine-specific
   // baseline alongside the Chromium `@visual` matrix above (own filename, own
