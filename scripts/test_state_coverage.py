@@ -51,3 +51,23 @@ class TestCoverage:
         files = {f"{COMP}/toggle/spec.md": SPEC, f"{COMP}/toggle/toggle.e2e.spec.ts": e2e}
         r = _run(files, tmp_path)
         assert all("disabled" not in f.message for f in r.findings)
+
+
+class TestSpecOnlyComponentExempt:
+    def test_parked_spec_only_component_is_skipped(self, tmp_path: Path) -> None:
+        """A parked component folder holding only spec.md (no .tsx
+        implementation) has no tests that COULD cover its states — a docs-only
+        change there must not warn."""
+        report = _run({f"{COMP}/panel/spec.md": SPEC}, tmp_path)
+        assert report.passed
+        assert report.findings == []
+
+    def test_component_with_implementation_still_warns(self, tmp_path: Path) -> None:
+        report = _run(
+            {
+                f"{COMP}/panel/spec.md": SPEC,
+                f"{COMP}/panel/panel.tsx": "export const Panel = () => null\n",
+            },
+            tmp_path,
+        )
+        assert len(report.findings) == 3

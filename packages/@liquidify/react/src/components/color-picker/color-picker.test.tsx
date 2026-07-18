@@ -196,6 +196,27 @@ describe("ColorPicker — states", () => {
     well.focus()
     expect(well).toHaveFocus()
   })
+
+  it("idle: Tab moves the well from idle into focused", async () => {
+    const user = userEvent.setup()
+    render(labelled())
+    const well = screen.getByRole("button", NAME)
+    expect(well).not.toHaveFocus()
+    await user.tab()
+    expect(well).toHaveFocus()
+  })
+
+  it("any: setting disabled true while open closes the sheet and blurs focus off the well, from any prior state", () => {
+    const { rerender } = render(labelled())
+    const well = screen.getByRole("button", NAME)
+    fireEvent.click(well)
+    well.focus()
+    expect(screen.getByRole("dialog")).toBeInTheDocument()
+    expect(well).toHaveFocus()
+    rerender(labelled({ disabled: true }))
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
+    expect(well).not.toHaveFocus()
+  })
 })
 
 // ---------------------------------------------------------------------------

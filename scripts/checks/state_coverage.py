@@ -51,6 +51,15 @@ class StateCoverage(Checker):
                 continue
             name, comp_dir = c[0], path.parent
 
+            # A spec-only folder (parked component: spec.md alone, no
+            # implementation and no test files) has no tests that could cover
+            # its states — docs-only changes there don't warn.
+            if not any(
+                (comp_dir / fn).exists()
+                for fn in (f"{name}.tsx", f"{name}.test.tsx", f"{name}.e2e.spec.ts")
+            ):
+                continue
+
             try:
                 states = _states_from_spec(path.read_text(encoding="utf-8"))
             except (OSError, UnicodeDecodeError):

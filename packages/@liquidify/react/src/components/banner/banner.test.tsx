@@ -252,6 +252,16 @@ describe("Banner — interaction", () => {
     expect(onOpenChange).toHaveBeenCalledWith(false)
   })
 
+  it("dismissed: dismiss control fires onOpenChange(false) and the bar unmounts", () => {
+    const onOpenChange = vi.fn()
+    render(<Banner title="Update available" defaultOpen onOpenChange={onOpenChange} />)
+    expect(document.querySelector(".lq-banner")).toBeInTheDocument()
+    fireEvent.click(screen.getByRole("button", { name: "Dismiss" }))
+    expect(onOpenChange).toHaveBeenCalledTimes(1)
+    expect(onOpenChange).toHaveBeenCalledWith(false)
+    expect(document.querySelector(".lq-banner")).not.toBeInTheDocument()
+  })
+
   it("uncontrolled: dismiss removes the bar from the DOM", () => {
     render(<Banner title="Update available" defaultOpen />)
     expect(document.querySelector(".lq-banner")).toBeInTheDocument()

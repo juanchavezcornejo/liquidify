@@ -219,6 +219,27 @@ describe("Combobox — open, filter, commit", () => {
     render(combobox({ autocomplete: "both" }))
     expect(input()).toHaveAttribute("aria-autocomplete", "both")
   })
+
+  it("committed-text: Enter on free text closes the popup and keeps the text with no checkmark", () => {
+    const onChange = vi.fn()
+    render(combobox({ onChange }))
+    fireEvent.change(input(), { target: { value: "Xyz" } })
+    fireEvent.keyDown(input(), { key: "Enter" })
+    expect(input()).toHaveValue("Xyz")
+    expect(onChange).toHaveBeenCalledWith("Xyz")
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument()
+    expect(document.querySelector(".lq-combobox")).toHaveAttribute("data-open", "false")
+  })
+
+  it("no-matches: a query with zero matching items keeps the popup closed and stays free-text committable", () => {
+    const onChange = vi.fn()
+    render(combobox({ onChange }))
+    fireEvent.change(input(), { target: { value: "zzz" } })
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument()
+    expect(document.querySelector(".lq-combobox")).toHaveAttribute("data-open", "false")
+    fireEvent.keyDown(input(), { key: "Enter" })
+    expect(onChange).toHaveBeenCalledWith("zzz")
+  })
 })
 
 // ---------------------------------------------------------------------------
@@ -281,6 +302,19 @@ describe("Combobox — disabled", () => {
     fireEvent.keyDown(input(), { key: "ArrowDown" })
     fireEvent.click(screen.getByRole("option", { name: "Banana" }))
     expect(onChange).not.toHaveBeenCalledWith("Banana")
+  })
+
+  it("item-disabled: a disabled ComboboxItem carries aria-disabled and a pointer tap on it commits nothing and leaves the popup open", () => {
+    const onChange = vi.fn()
+    render(combobox({ items: ITEMS_WITH_DISABLED, onChange }))
+    fireEvent.change(input(), { target: { value: "" } })
+    fireEvent.keyDown(input(), { key: "ArrowDown" })
+    const listbox = screen.getByRole("listbox")
+    const banana = within(listbox).getByRole("option", { name: "Banana" })
+    expect(banana).toHaveAttribute("aria-disabled", "true")
+    fireEvent.click(banana)
+    expect(onChange).not.toHaveBeenCalled()
+    expect(screen.getByRole("listbox")).toBeInTheDocument()
   })
 })
 

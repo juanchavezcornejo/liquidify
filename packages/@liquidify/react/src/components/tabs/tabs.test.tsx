@@ -228,6 +228,82 @@ describe("Tabs — keyboard (APG Tabs, horizontal, automatic activation)", () =>
   })
 })
 
+describe("Tabs — states (spec ## States)", () => {
+  it("idle: data-state='idle' on the bar at rest", () => {
+    render(labelled())
+    const root = screen.getByRole("tablist", LABEL)
+    expect(root).toHaveAttribute("data-state", "idle")
+  })
+
+  it("dragging: the chip's --lq-lens-progress rises above 0 mid-glide, then settles back once the glide completes", () => {
+    // jsdom returns 0-width rects for every element, so the chip's real
+    // measured travel (spec: "mid-glide between the previous and the newly
+    // activated tab") never happens without faking layout — stub
+    // getBoundingClientRect so each tab occupies a distinct box, matching
+    // the real DOM-measured offsets `chipOffset` reads (tabs.tsx).
+    const rectOf = (el: Element): DOMRect => {
+      const asTab = el.closest('[role="tab"]')
+      if (asTab !== null) {
+        const tabs = Array.from(el.ownerDocument.querySelectorAll('[role="tab"]'))
+        const index = tabs.indexOf(asTab)
+        return {
+          left: index * 100,
+          right: index * 100 + 80,
+          top: 0,
+          bottom: 0,
+          width: 80,
+          height: 0,
+          x: index * 100,
+          y: 0,
+          toJSON: () => ({}),
+        } as DOMRect
+      }
+      return {
+        left: 0,
+        right: 300,
+        top: 0,
+        bottom: 0,
+        width: 300,
+        height: 0,
+        x: 0,
+        y: 0,
+        toJSON: () => ({}),
+      } as DOMRect
+    }
+    const rectSpy = vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      return rectOf(this)
+    })
+    vi.useFakeTimers()
+    try {
+      const { container } = render(labelled())
+      const chip = container.querySelector(".lq-tabs-chip") as HTMLElement | null
+      if (chip === null) throw new Error("expected the selection chip")
+      fireEvent.click(screen.getByRole("tab", { name: "Search" }))
+      vi.advanceTimersByTime(64)
+      expect(Number(chip.style.getPropertyValue("--lq-lens-progress"))).toBeGreaterThan(0)
+      vi.advanceTimersByTime(2000)
+      expect(Number(chip.style.getPropertyValue("--lq-lens-progress"))).toBe(0)
+    } finally {
+      vi.useRealTimers()
+      rectSpy.mockRestore()
+    }
+  })
+
+  it("item-disabled: a TabItem.disabled tab is aria-disabled and skipped by both pointer and keyboard navigation", () => {
+    const onChange = vi.fn()
+    const items: TabItem[] = withDisabled("library")
+    render(<Tabs aria-label="Main" items={items} onChange={onChange} />)
+    const disabledTab = screen.getByRole("tab", { name: "Library" })
+    expect(disabledTab).toHaveAttribute("aria-disabled", "true")
+    fireEvent.click(disabledTab)
+    expect(onChange).not.toHaveBeenCalled()
+    fireEvent.keyDown(screen.getByRole("tab", { name: "Watch Now" }), { key: "ArrowRight" })
+    expect(onChange).toHaveBeenCalledWith("search")
+  })
+})
+
 describe("Tabs — badge (ADR-0019 color-not-alone)", () => {
   it("renders a badge's value as visible text", () => {
     const items: TabItem[] = withBadge("watch-now", 8)
@@ -253,6 +329,14 @@ describe("Tabs — badge (ADR-0019 color-not-alone)", () => {
     render(<Tabs aria-label="Main" items={items} />)
     fireEvent.click(screen.getByRole("tab", { name: /Library/ }))
     expect(screen.getByText("8")).toBeInTheDocument()
+  })
+
+  it("badged: item.badge != null renders a badge that persists across a selection change", () => {
+    const items: TabItem[] = withBadge("search", 3)
+    render(<Tabs aria-label="Main" items={items} />)
+    expect(screen.getByText("3")).toBeInTheDocument()
+    fireEvent.click(screen.getByRole("tab", { name: /Search/ }))
+    expect(screen.getByText("3")).toBeInTheDocument()
   })
 
   it("with an icon present, pins the badge inside the icon slot rather than trailing the label", () => {

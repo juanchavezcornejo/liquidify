@@ -334,6 +334,13 @@ export const Menu = ({
     if (disabled) triggerElRef.current?.blur()
   }, [disabled])
 
+  // Spec §States transition: | any-open | `disabled` toggled `true` | `closed`
+  // (blurs, `onOpenChange(false)`) |. `effectiveOpen` already derives the
+  // close; the dismissal event must still fire.
+  useEffect(() => {
+    if (disabled && resolvedOpen) setOpen(false)
+  }, [disabled, resolvedOpen, setOpen])
+
   // Move real DOM focus onto the active row (in whichever level owns focus)
   // whenever it changes while open.
   // biome-ignore lint/correctness/useExhaustiveDependencies: topRows/childRows/refs are derived; the primitive cursor + level deps below capture every focus-moving change.

@@ -239,6 +239,20 @@ describe("Tooltip — coarse pointer fallback", () => {
       vi.unstubAllGlobals()
     }
   })
+
+  it("any: with hover unavailable (coarse pointer), every hover path is suppressed and only the focus path opens the tooltip", () => {
+    stubMatchMedia({ coarse: true })
+    try {
+      render(<Tooltip trigger={trigger} label="Helpful text" />)
+      const button = screen.getByRole("button", { name: "Info" })
+      fireEvent.pointerEnter(button)
+      expect(screen.queryByRole("tooltip")).not.toBeInTheDocument()
+      fireEvent.focus(button)
+      expect(screen.getByRole("tooltip")).toBeInTheDocument()
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
 })
 
 // ---------------------------------------------------------------------------

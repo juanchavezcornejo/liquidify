@@ -238,6 +238,33 @@ describe("Menu — open/close", () => {
     expect(onSelect).toHaveBeenCalledTimes(1)
     expect(screen.queryByRole("menu")).not.toBeInTheDocument()
   })
+
+  it("item-press: activating an item via Enter runs onSelect once and fires onOpenChange(false)", () => {
+    const onSelect = vi.fn()
+    const onOpenChange = vi.fn()
+    render(menu({ items: [item({ id: "copy", label: "Copy", onSelect })], onOpenChange }))
+    fireEvent.click(screen.getByRole("button", NAME))
+    fireEvent.keyDown(screen.getByRole("menuitem", { name: "Copy" }), { key: "Enter" })
+    expect(onSelect).toHaveBeenCalledTimes(1)
+    expect(onOpenChange).toHaveBeenCalledWith(false)
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument()
+  })
+
+  it("dismissed: an outside pointer-down fires onOpenChange(false)", () => {
+    const onOpenChange = vi.fn()
+    render(
+      <div>
+        {menu({ onOpenChange })}
+        <div data-testid="outside">outside</div>
+      </div>,
+    )
+    const trigger = screen.getByRole("button", NAME)
+    fireEvent.click(trigger)
+    onOpenChange.mockClear()
+    fireEvent.pointerDown(document.body)
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument()
+    expect(onOpenChange).toHaveBeenCalledWith(false)
+  })
 })
 
 // ---------------------------------------------------------------------------
@@ -267,6 +294,14 @@ describe("Menu — rows", () => {
     fireEvent.click(row)
     expect(onSelect).not.toHaveBeenCalled()
     expect(screen.getByRole("menu")).toBeInTheDocument()
+  })
+
+  it("item-disabled: a disabled item carries data-disabled and stays discoverable in the tree", () => {
+    render(menu({ items: [item({ id: "move", label: "Move", disabled: true })] }))
+    fireEvent.click(screen.getByRole("button", NAME))
+    const row = screen.getByRole("menuitem", { name: "Move" })
+    expect(row).toHaveAttribute("data-disabled", "true")
+    expect(row).toBeVisible()
   })
 
   it("a disabled item is skipped by roving ArrowDown focus", () => {
@@ -329,6 +364,16 @@ describe("Menu — submenus", () => {
     fireEvent.keyDown(parent, { key: "ArrowRight" })
     expect(parent).toHaveAttribute("aria-expanded", "true")
     expect(screen.getByRole("menuitem", { name: "Document 1" })).toHaveFocus()
+  })
+
+  it("submenu-open: clicking a collapsed submenu parent row opens it and expands aria-expanded", () => {
+    render(menu({ items: SUBMENU_ITEMS }))
+    fireEvent.click(screen.getByRole("button", NAME))
+    const parent = screen.getByRole("menuitem", { name: "Open Recent" })
+    expect(parent).toHaveAttribute("aria-expanded", "false")
+    fireEvent.click(parent)
+    expect(parent).toHaveAttribute("aria-expanded", "true")
+    expect(screen.getByRole("menuitem", { name: "Document 1" })).toBeInTheDocument()
   })
 
   it("the submenu's children render inside a nested role=menu", () => {
@@ -439,6 +484,44 @@ describe("Menu — disabled", () => {
     rerender(menu({ open: true, disabled: true }))
     expect(screen.queryByRole("menu")).not.toBeInTheDocument()
     expect(trigger).not.toHaveFocus()
+  })
+
+  it("any-open: toggling disabled to true while a submenu is open also force-closes it, blurs the trigger, and fires onOpenChange(false)", () => {
+    const onOpenChange = vi.fn()
+    const { rerender } = render(menu({ items: SUBMENU_ITEMS, open: true, onOpenChange }))
+    const trigger = screen.getByRole("button", NAME)
+    fireEvent.keyDown(screen.getByRole("menuitem", { name: "Open Recent" }), { key: "ArrowRight" })
+    expect(screen.getAllByRole("menu")).toHaveLength(2)
+    trigger.focus()
+    rerender(menu({ items: SUBMENU_ITEMS, open: true, disabled: true, onOpenChange }))
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument()
+    expect(trigger).not.toHaveFocus()
+    // Spec §States transition row: | any-open | `disabled` toggled `true` |
+    // `closed` (blurs, `onOpenChange(false)`) |
+    expect(onOpenChange).toHaveBeenCalledWith(false)
+  })
+
+  // The bloom is a CSS keyframe (§12, cf. disclosure-group.test.tsx): jsdom has
+  // no Web Animations API to query, so `fireEvent.animationEnd(...)` dispatches
+  // the same DOM signal a completed CSS Animation fires in a real browser and
+  // asserts the exit-hold contract that signal drives (Popup's WAAPI valve).
+  it("close plays the bloom-out: the panel holds mounted as data-state='closed', then unmounts on animationend", () => {
+    const realMatchMedia = window.matchMedia
+    window.matchMedia = vi.fn().mockReturnValue({ matches: false }) as unknown as typeof window.matchMedia
+    try {
+      const { rerender } = render(menu({ open: true }))
+      expect(document.body.querySelector(".lq-popup-content")).toHaveAttribute("data-state", "open")
+
+      rerender(menu({ open: false }))
+      const closing = document.body.querySelector(".lq-popup-content") as HTMLElement
+      expect(closing).toBeInTheDocument()
+      expect(closing).toHaveAttribute("data-state", "closed")
+
+      fireEvent.animationEnd(closing)
+      expect(document.body.querySelector(".lq-popup-content")).not.toBeInTheDocument()
+    } finally {
+      window.matchMedia = realMatchMedia
+    }
   })
 })
 

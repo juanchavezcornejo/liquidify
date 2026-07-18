@@ -175,6 +175,23 @@ describe("PageControl — backgroundDisplay", () => {
     const { container } = render(<PageControl count={3} aria-label="Pages" backgroundDisplay="interacting" />)
     expect(container.querySelector('[aria-hidden="true"]')).not.toBeInTheDocument()
   })
+
+  it("plate-absent: backgroundDisplay=automatic/never/interacting-at-rest render no frosted backing", () => {
+    for (const backgroundDisplay of ["automatic", "never", "interacting"] as const) {
+      const { container, unmount } = render(
+        <PageControl count={3} aria-label="Pages" backgroundDisplay={backgroundDisplay} />,
+      )
+      expect(container.querySelector(".lq-page-control-plate")).not.toBeInTheDocument()
+      unmount()
+    }
+  })
+
+  it("plate-present: backgroundDisplay=always renders the frosted backing plate", () => {
+    const { container } = render(<PageControl count={3} aria-label="Pages" backgroundDisplay="always" />)
+    const plate = container.querySelector(".lq-page-control-plate")
+    expect(plate).toBeInTheDocument()
+    expect(plate).toHaveAttribute("aria-hidden", "true")
+  })
 })
 
 // ---------------------------------------------------------------------------
