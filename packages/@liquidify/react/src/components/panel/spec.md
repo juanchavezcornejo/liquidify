@@ -8,6 +8,12 @@ cornerRadius: 24))`). Panel is the **glass sibling of `GroupBox`**: where
 mounts), Panel mounts a *real* Liquid Glass surface with a consumer-selectable
 `material` (`frosted · regular · clear`).
 
+> **PARKED (2026-07-18)** — explicitly deferred as a **beta roadmap gap** per
+> audit §15.14 ("implemented or explicitly marked as beta roadmap gaps") and the
+> Phase 6 completion decision. Not part of the first public beta surface; the
+> Panel-vs-GroupBox question stays open for a post-beta decision. No
+> implementation, exports, docs page, or catalog entry ship for Panel.
+>
 > **DRAFT — resting on an unresolved human checkpoint.** This spec is authored
 > for future **(c) DISTINCT** in the Panel-vs-GroupBox decision (see Out of
 > scope §Panel-vs-GroupBox and carried-forward open question #1). `panel`'s only
