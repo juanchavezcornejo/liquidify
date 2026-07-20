@@ -32,15 +32,15 @@
     "Firefox >= 121"
   ],
   "devDependencies": {
-    "@biomejs/biome": "2.4.15",
-    "@commitlint/cli": "^21.1.0",
-    "@microsoft/tsdoc": "^0.15.1",
-    "@playwright/test": "1.60.0",
+    "@biomejs/biome": "2.5.4",
+    "@commitlint/cli": "^21.2.1",
+    "@microsoft/tsdoc": "^0.16.0",
+    "@playwright/test": "1.61.1",
     "@types/node": "^22",
     "http-server": "^14.1.1",
     "tsup": "^8.5.1",
-    "tsx": "^4.20.6",
-    "turbo": "^2.9.14",
+    "tsx": "^4.23.1",
+    "turbo": "^2.10.5",
     "typescript": "^5.9.3"
   },
   "pnpm": {
