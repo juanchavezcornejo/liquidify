@@ -32,7 +32,7 @@
     "verify-gate": "node scripts/verify-done-gate.mjs"
   },
   "devDependencies": {
-    "@vitest/coverage-v8": "^3.1.0",
+    "@vitest/coverage-v8": "^4.1.10",
     "typescript": "^5.7.0",
     "vitest": "^3.1.0"
   },
