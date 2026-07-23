@@ -4,7 +4,11 @@
     "outDir": "./dist",
     "rootDir": "./src",
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
-    "types": ["react", "react-dom"]
+    // node is needed by the CSS/material golden tests (node:fs / node:path /
+    // import.meta.dirname reading generated artefacts). TypeScript 7 no longer
+    // auto-includes @types/node, and vitest 4 dropped it as a surfaced peer, so it
+    // must be listed explicitly — TS5 + vitest 3 resolved it transitively.
+    "types": ["react", "react-dom", "node"]
   },
   "include": ["src"]
 }

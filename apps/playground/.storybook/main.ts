@@ -2,12 +2,13 @@ import { existsSync } from "node:fs"
 import { resolve } from "node:path"
 import type { StorybookConfig } from "@storybook/react-vite"
 
-const SCREENSHOTS_DIR = resolve(__dirname, "../../../__screenshots__")
+// Storybook 10 loads this config as native ESM, where `__dirname` is undefined;
+// `import.meta.dirname` (Node 20.11+) is the ESM equivalent.
+const SCREENSHOTS_DIR = resolve(import.meta.dirname, "../../../__screenshots__")
 
 const config: StorybookConfig = {
   framework: "@storybook/react-vite",
   stories: ["../src/**/*.stories.@(ts|tsx)", "../../../packages/@liquidify/*/src/**/*.stories.@(ts|tsx)"],
-  addons: ["@storybook/addon-essentials"],
   // Serve apps/playground/public/ at the site root so the photo Lab background
   // can reference the real backdrop at `/background.jpg`. A static raster is
   // byte-identical across hosts (screenshot-deterministic) and the no_raster

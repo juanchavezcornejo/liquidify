@@ -37,11 +37,13 @@ export default defineConfig({
   format: ["esm"],
   target: "es2022",
   outDir: "dist",
-  // The production graph keeps one `process.env.NODE_ENV` dev-guard (slot.tsx) so
-  // consumer bundlers can dead-code-eliminate it. The strict `typecheck` script
-  // still forbids Node globals in authored source; we only widen `types` for the
-  // declaration emit so the d.ts program can resolve `process`.
-  dts: { compilerOptions: { types: ["react", "react-dom", "node"] } },
+  // Declarations are emitted by `tsc -p tsconfig.build.json` in the build
+  // script, not tsup: TypeScript 7's compiler API is not supported by the
+  // rollup-plugin-dts that tsup's `dts` bundler runs on (it throws on the TS7
+  // program). tsconfig.build.json widens `types` to include node for the
+  // declaration program (slot.tsx's one `process.env.NODE_ENV` dev-guard);
+  // the strict `typecheck` script still forbids Node globals in source.
+  dts: false,
   sourcemap: true,
   clean: true,
   splitting: false,

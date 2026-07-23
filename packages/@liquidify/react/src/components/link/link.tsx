@@ -286,8 +286,17 @@ export const Link = ({
 
   const newTabSuffix = isNewTab ? (
     // External-link semantics (WAI-ARIA APG): a visually-hidden suffix folds
-    // into the computed accessible name without a visible change.
-    <span className="lq-link-visually-hidden"> (opens in new tab)</span>
+    // into the computed accessible name without a visible change. The separating
+    // space is a text node BEFORE the span, not the span's leading character:
+    // the accessible-name algorithm trims each element's own leading/trailing
+    // whitespace, so a space inside the span is dropped from the flattened name
+    // ("Apple Developer(opens in new tab)"). As a sibling text node it survives
+    // the concatenation, and because the span is `position:absolute` (out of
+    // flow) the space collapses as trailing whitespace — no visible change.
+    <>
+      {" "}
+      <span className="lq-link-visually-hidden">(opens in new tab)</span>
+    </>
   ) : null
 
   // Inline surface — the default. A Text-like anchor: no glass, no PressableSurface,

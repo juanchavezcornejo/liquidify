@@ -1,0 +1,11 @@
+{
+  // Declaration-emit config for the build (`tsup && tsc -p tsconfig.build.json && …`).
+  // tsup emits the JS; this emits the d.ts with the real TypeScript compiler,
+  // because tsup's rollup-plugin-dts bundler does not support the TS7 program.
+  // Tests are excluded so no *.test.d.ts lands in the published dist.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "emitDeclarationOnly": true
+  },
+  "exclude": ["src/**/*.test.ts", "src/**/*.test.tsx", "src/**/*.stories.tsx", "src/**/__tests__/**"]
+}

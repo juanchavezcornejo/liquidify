@@ -26,7 +26,7 @@
     "*.css"
   ],
   "scripts": {
-    "build": "node build.mjs && node ../../../scripts/codegen/system-color-classes.mjs && tsup",
+    "build": "node build.mjs && node ../../../scripts/codegen/system-color-classes.mjs && tsup && tsc -p tsconfig.build.json",
     "prepack": "pnpm run build",
     "prepare": "node build.mjs && node ../../../scripts/codegen/system-color-classes.mjs",
     "typecheck": "tsc --noEmit",
@@ -34,9 +34,10 @@
     "verify-gate": "node scripts/verify-done-gate.mjs"
   },
   "devDependencies": {
-    "@vitest/coverage-v8": "^3.1.0",
-    "typescript": "^5.7.0",
-    "vitest": "^3.1.0"
+    "@types/node": "^26",
+    "@vitest/coverage-v8": "^4.1.10",
+    "typescript": "^7.0.2",
+    "vitest": "^4.1.10"
   },
   "dependencies": {
     "style-dictionary": "4"
