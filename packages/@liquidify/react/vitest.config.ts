@@ -53,7 +53,11 @@ export default mergeConfig(shared, {
   },
   test: {
     environment: 'jsdom',
-    setupFiles: ['./vitest.setup.ts'],
+    // vitest.polyfills.ts MUST come first: it restores the AnimationEvent /
+    // TransitionEvent constructors jsdom 29 dropped, and must run before
+    // vitest.setup.ts imports @testing-library/react (→ react-dom), which
+    // feature-detects those constructors when its event plugins register.
+    setupFiles: ['./vitest.polyfills.ts', './vitest.setup.ts'],
     // Playwright owns *.e2e.spec.ts (LQ-419). Keep them out of the Vitest
     // unit run — the @playwright/test runner cannot execute under Vitest.
     exclude: ['**/node_modules/**', '**/*.e2e.spec.ts'],

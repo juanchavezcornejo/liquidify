@@ -99,3 +99,8 @@ refs/video/
 # /capture-reference simulator captures of the authentic demo-app render
 # (ADR-0027). Agent-private, regenerable on demand; never committed.
 refs/sim/
+
+# tsup writes a transient bundled config next to a TS tsup.config.ts while it
+# resolves the config; it is deleted on a clean run but can linger if a build is
+# interrupted. Never commit it.
+tsup.config.bundled_*.mjs

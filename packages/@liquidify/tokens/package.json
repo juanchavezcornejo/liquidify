@@ -24,7 +24,7 @@
     "*.css"
   ],
   "scripts": {
-    "build": "node build.mjs && node ../../../scripts/codegen/system-color-classes.mjs && tsup",
+    "build": "node build.mjs && node ../../../scripts/codegen/system-color-classes.mjs && tsup && tsc -p tsconfig.build.json",
     "prepack": "pnpm run build",
     "prepare": "node build.mjs && node ../../../scripts/codegen/system-color-classes.mjs",
     "typecheck": "tsc --noEmit",

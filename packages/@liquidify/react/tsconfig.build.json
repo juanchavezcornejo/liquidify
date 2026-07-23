@@ -1,0 +1,15 @@
+{
+  // Declaration-emit config for the build (`tsup && tsc -p tsconfig.build.json && …`).
+  // tsup emits the JS; this emits the d.ts with the real TypeScript compiler,
+  // because tsup's rollup-plugin-dts bundler does not support the TS7 program.
+  // `types` is widened with node here (the declaration program must resolve the
+  // one `process.env.NODE_ENV` dev-guard in slot.tsx) — the strict `typecheck`
+  // script keeps its react/react-dom-only `types`, so authored source still may
+  // not touch Node globals. Tests + stories are excluded from the emit.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "emitDeclarationOnly": true,
+    "types": ["react", "react-dom", "node"]
+  },
+  "exclude": ["src/**/*.test.ts", "src/**/*.test.tsx", "src/**/*.stories.tsx", "src/**/__tests__/**"]
+}
