@@ -17,7 +17,7 @@
   "files": ["dist", "LICENSE"],
   "sideEffects": false,
   "scripts": {
-    "build": "tsup && tsc -p tsconfig.build.json",
+    "build": "tsup && tsc -p tsconfig.build.json && node ../../../scripts/postbuild/rewrite-dts-extensions.mjs",
     "prepack": "pnpm run build",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"

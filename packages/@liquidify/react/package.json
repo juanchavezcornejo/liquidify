@@ -168,7 +168,7 @@
     "*.css"
   ],
   "scripts": {
-    "build": "tsup && tsc -p tsconfig.build.json && node ../../../scripts/postbuild/add-use-client.mjs",
+    "build": "tsup && tsc -p tsconfig.build.json && node ../../../scripts/postbuild/rewrite-dts-extensions.mjs && node ../../../scripts/postbuild/add-use-client.mjs",
     "prepack": "pnpm run build",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",

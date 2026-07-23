@@ -26,7 +26,7 @@
     "*.css"
   ],
   "scripts": {
-    "build": "node build.mjs && node ../../../scripts/codegen/system-color-classes.mjs && tsup && tsc -p tsconfig.build.json",
+    "build": "node build.mjs && node ../../../scripts/codegen/system-color-classes.mjs && tsup && tsc -p tsconfig.build.json && node ../../../scripts/postbuild/rewrite-dts-extensions.mjs",
     "prepack": "pnpm run build",
     "prepare": "node build.mjs && node ../../../scripts/codegen/system-color-classes.mjs",
     "typecheck": "tsc --noEmit",

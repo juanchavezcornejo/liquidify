@@ -10,7 +10,6 @@
   "compilerOptions": {
     "composite": true,
     "outDir": "./.tsbuild",
-    "baseUrl": ".",
     "paths": {
       "@liquidify/glass": ["../glass/.tsbuild/index.d.ts"],
       "@liquidify/tokens": ["../tokens/.tsbuild/index.d.ts"]
