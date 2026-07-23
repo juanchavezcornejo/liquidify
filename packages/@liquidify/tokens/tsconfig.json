@@ -2,7 +2,12 @@
   "extends": "../../../tsconfig.base.json",
   "compilerOptions": {
     "outDir": "./dist",
-    "rootDir": "./src"
+    "rootDir": "./src",
+    // The Style Dictionary tests read generated artefacts off disk with node:fs /
+    // node:path / __dirname. TypeScript 7 no longer auto-includes @types/node from
+    // node_modules the way TS5 did, and vitest 4 dropped it as a surfaced peer, so
+    // node must be listed explicitly for the test program to resolve those builtins.
+    "types": ["node"]
   },
   "include": ["src"]
 }
