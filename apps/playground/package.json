@@ -22,6 +22,6 @@
     "@storybook/react-vite": "^10.5.3",
     "@types/react": "^19.2.17",
     "storybook": "^8.6.0",
-    "typescript": "^5.7.0"
+    "typescript": "^7.0.2"
   }
 }
