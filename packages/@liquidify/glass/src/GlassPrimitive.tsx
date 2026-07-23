@@ -148,9 +148,9 @@ export function GlassPrimitive<E extends ElementType = "div">(props: GlassPrimit
       // shorthand) is widened to a CSS length so `String(8)` doesn't emit a
       // unit-less `8` for the custom property.
       //
-      // Read all four corners so non-uniform radii (e.g. "8px 16px") produce
-      // the correct four-value shorthand rather than silently using only the
-      // top-left corner as a uniform proxy.
+      // Read all four corners so non-uniform radii (two or more distinct corner
+      // values) produce the correct four-value shorthand rather than silently
+      // using only the top-left corner as a uniform proxy.
       const tl = (cs?.borderTopLeftRadius ?? "").trim()
       const tr = (cs?.borderTopRightRadius ?? "").trim()
       const br = (cs?.borderBottomRightRadius ?? "").trim()
@@ -166,7 +166,15 @@ export function GlassPrimitive<E extends ElementType = "div">(props: GlassPrimit
       } else if (el.style.borderRadius !== "") {
         fallback = el.style.borderRadius
       }
-      const radius = computed !== "" ? computed : fallback
+      // Prefer the consumer's explicit inline radius; fall back to the computed
+      // longhands only for a class-driven radius (no inline value). jsdom (unit
+      // env) resolves the border-radius longhands to zero rather than the real
+      // declared value the way a real browser does, so a computed-first order
+      // would clobber an explicit inline radius with zero under test. In a real
+      // browser the inline value and the computed longhands agree, so this only
+      // changes the jsdom/SSR path; the class-only branch still reads a genuine
+      // non-zero computed radius (a computed zero is treated as unresolved).
+      const radius = fallback !== "" ? fallback : Number.parseFloat(computed) ? computed : ""
       if (radius !== "") {
         el.style.setProperty(CORNER_RADIUS_VAR, radius)
         // §04 wiring: the same measurement that feeds the custom property
