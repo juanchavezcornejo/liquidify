@@ -208,20 +208,21 @@ describe("ShareLink — Web Share", () => {
     expect(onShare).not.toHaveBeenCalled()
   })
 
-  it("rethrows a non-AbortError rejection as an unhandled rejection when no onError is given", async () => {
+  it("surfaces a non-AbortError rejection via globalThis.reportError when no onError is given", async () => {
     const failure = new Error("permission denied")
     stubShare(() => Promise.reject(failure))
     const onShare = vi.fn()
-    const seen: unknown[] = []
-    const onUnhandled = (reason: unknown) => seen.push(reason)
-    process.on("unhandledRejection", onUnhandled)
+    // The documented no-`onError` fallback reports the failure to the global
+    // error-reporting path instead of leaving it as an untrackable unhandled
+    // promise rejection (which would non-deterministically fail the runner).
+    const reportError = vi.spyOn(globalThis, "reportError").mockImplementation(() => {})
     try {
       render(<ShareLink item="https://liquidify.dev" onShare={onShare} />)
       fireEvent.click(screen.getByRole("button"))
-      await vi.waitFor(() => expect(seen).toContain(failure))
+      await vi.waitFor(() => expect(reportError).toHaveBeenCalledWith(failure))
       expect(onShare).not.toHaveBeenCalled()
     } finally {
-      process.off("unhandledRejection", onUnhandled)
+      reportError.mockRestore()
     }
   })
 

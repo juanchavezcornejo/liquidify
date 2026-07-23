@@ -30,8 +30,8 @@
  * {@link ShareLinkProps.onShare | onShare}, which also fires after a successful
  * native share. A user-cancelled share (`AbortError`) is swallowed silently, as
  * on iOS; any other rejection surfaces via {@link ShareLinkProps.onError |
- * onError} or, absent a handler, is rethrown as an unhandled promise
- * rejection as a documented fallback — a real failure is never silently lost.
+ * onError} or, absent a handler, is handed to {@link globalThis.reportError} as
+ * a documented fallback — a real failure is never silently lost.
  *
  * Activation (`docs/api-conventions.md` §1): {@link ShareLinkProps.onPress |
  * onPress} is the payload-free semantic activation, firing once per
@@ -148,8 +148,9 @@ export interface ShareLinkProps extends SizedControlProps<HTMLButtonElement>, Ti
    * Called when the native share sheet rejects for a reason other than the
    * user cancelling it (`AbortError`, which is always swallowed silently, as on
    * iOS). Web Share can reject for e.g. a malformed payload or a permissions
-   * failure; without a handler the failure is rethrown as a documented
-   * fallback, surfacing as an unhandled promise rejection rather than being
+   * failure; without a handler the failure is handed to
+   * {@link globalThis.reportError} as a documented fallback — surfacing to the
+   * global error-reporting path (`window.onerror` / devtools) rather than being
    * silently lost.
    */
   readonly onError?: (error: unknown) => void
@@ -255,15 +256,19 @@ export const ShareLink = ({
         .catch((error: unknown) => {
           // User-cancelled the native sheet (AbortError) — swallow silently,
           // as on iOS. Any other rejection surfaces via onError when supplied.
-          // Documented fallback when no handler is given: rethrow, so it
-          // surfaces as an unhandled promise rejection (visible in devtools /
-          // error-reporting tooling) — a real failure is never silently lost.
+          // Documented fallback when no handler is given: hand the failure to
+          // globalThis.reportError, so it reaches the global error-reporting
+          // path (window.onerror / devtools / error tooling) — a real failure
+          // is never silently lost. Deliberately NOT re-thrown: a rethrow here
+          // is a fire-and-forget unhandled promise rejection, which is
+          // untrackable and non-deterministic under a test runner; reportError
+          // surfaces just as loudly without poisoning the process.
           if (error instanceof DOMException && error.name === "AbortError") return
           if (onError) {
             if (mountedRef.current) onError(error)
             return
           }
-          throw error
+          globalThis.reportError(error)
         })
       return
     }

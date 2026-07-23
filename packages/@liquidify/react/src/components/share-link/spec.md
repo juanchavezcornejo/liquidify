@@ -76,7 +76,7 @@ across the restricted `LiquidColor` palette (`gray` pins to system-gray-1).
 | Share action closure | `onPress?: () => void` | Payload-free semantic activation (charter §1 rule 1) — fires at invocation, at most once per interaction. Fires after `onClick` when it did not cancel. Disabled emits nothing. |
 | *(web-only)* | `onClick?: (event: MouseEvent<HTMLButtonElement>) => void` | Low-level native passthrough; prefer `onPress`. Fires FIRST; `event.preventDefault()` suppresses `onPress` **and** the share invocation (charter §1 rules 2–3). |
 | Completion (no SwiftUI analogue — `ShareLink` has no completion handler) | `onShare?: (item: string) => void` | Fires after a successful native share, OR as the fallback when `navigator.share` is unavailable. Not called on a user-cancelled share (`AbortError`). *Unchanged by this pass — stays a completion callback, not activation (charter §1).* |
-| *(web-only)* | `onError?: (error: unknown) => void` | Non-`AbortError` rejections. Absent handler ⇒ rethrown as an unhandled promise rejection (documented fallback). |
+| *(web-only)* | `onError?: (error: unknown) => void` | Non-`AbortError` rejections. Absent handler ⇒ handed to `globalThis.reportError` (documented fallback). |
 
 **Controlled-triad splits: none.** ShareLink is an activation control, not a
 value control (ADR-0015) — no `value` / `checked` / `expanded` / `open` triad,
@@ -135,8 +135,9 @@ hit-target clamp is Button's.
   content always reaches the share sheet. When `navigator.share` exists it is
   awaited; on resolve `onShare(item)` fires. A user-cancelled share
   (`AbortError`) is swallowed silently, as on iOS; any other rejection calls
-  `onError(error)` when supplied, or — as a documented fallback — is rethrown
-  as an unhandled promise rejection so it is never silently lost.
+  `onError(error)` when supplied, or — as a documented fallback — is handed to
+  `globalThis.reportError(error)`, surfacing to the global error-reporting path
+  (`window.onerror` / devtools) so it is never silently lost.
 - Fallback: when `navigator.share` is unavailable (non-secure context, or a
   browser without it, including SSR where `navigator` is undefined) the click
   defers to `onShare(item)` — the consumer's clipboard / menu hook. It never
