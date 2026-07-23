@@ -47,10 +47,18 @@ export interface CalendarFormat {
 // deterministically, independent of the run date.
 const refWeekday = (weekday: number): Date => new Date(2021, 0, 3 + weekday)
 
-// `Intl.Locale#getWeekInfo().firstDay` is 1 = Monday … 7 = Sunday; `% 7` maps
-// it to the 0 = Sunday … 6 = Saturday convention DatePicker's grid uses.
+// `firstDay` is 1 = Monday … 7 = Sunday; `% 7` maps it to the 0 = Sunday …
+// 6 = Saturday convention DatePicker's grid uses. The week data is exposed as
+// the `getWeekInfo()` method on newer V8 (Node ≥ 24) but as the `weekInfo`
+// accessor on older V8 (Node 22, the CI floor) — read whichever is present so
+// locale-derived first-day works across the supported Node range. When neither
+// exists (very old runtimes) fall back to Sunday.
 const deriveFirstDay = (locale: string): number => {
-  const info = (new Intl.Locale(locale) as Intl.Locale & { getWeekInfo?: () => { firstDay: number } }).getWeekInfo?.()
+  const loc = new Intl.Locale(locale) as Intl.Locale & {
+    getWeekInfo?: () => { firstDay: number }
+    weekInfo?: { firstDay: number }
+  }
+  const info = loc.getWeekInfo?.() ?? loc.weekInfo
   return info ? info.firstDay % 7 : 0
 }
 

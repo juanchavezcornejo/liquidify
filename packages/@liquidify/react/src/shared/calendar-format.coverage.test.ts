@@ -3,24 +3,40 @@ import { resolveCalendarFormat } from "./calendar-format"
 
 /**
  * Focused coverage for {@link resolveCalendarFormat}'s locale-derived
- * first-day-of-week fallback. Modern engines expose
- * `Intl.Locale#getWeekInfo()`, so the `?.()` optional-call's undefined arm
- * (calendar-format.ts:54) is only reached on a runtime that lacks it.
+ * first-day-of-week fallback. The week data is exposed as the `getWeekInfo()`
+ * method on newer V8 (Node ≥ 24) and as the `weekInfo` accessor on older V8
+ * (Node 22); `deriveFirstDay` reads whichever is present. The final `: 0`
+ * fallback arm is only reached on a runtime that exposes neither.
  */
 describe("resolveCalendarFormat — first-day derivation", () => {
-  it("derives the first day from the locale when getWeekInfo is present", () => {
+  it("derives the first day from the locale when week info is present", () => {
     // en-US weeks start on Sunday (0) per CLDR.
     expect(resolveCalendarFormat({ locale: "en-US" }).firstDayOfWeek).toBe(0)
   })
 
-  it("falls back to Sunday when getWeekInfo is unavailable (calendar-format.ts:54)", () => {
-    const spy = vi
-      .spyOn(Intl.Locale.prototype as unknown as { getWeekInfo: () => unknown }, "getWeekInfo")
-      .mockReturnValue(undefined)
+  it("falls back to Sunday when neither getWeekInfo nor weekInfo is available", () => {
+    // Neutralize BOTH shapes so the `: 0` fallback arm is reached regardless of
+    // which one the host V8 provides.
+    const proto = Intl.Locale.prototype as unknown as {
+      getWeekInfo?: () => unknown
+      weekInfo?: unknown
+    }
+    const getSpy =
+      typeof proto.getWeekInfo === "function"
+        ? vi.spyOn(proto as { getWeekInfo: () => unknown }, "getWeekInfo").mockReturnValue(undefined)
+        : undefined
+    const hadWeekInfo = "weekInfo" in proto
+    const originalWeekInfo = Object.getOwnPropertyDescriptor(proto, "weekInfo")
+    Object.defineProperty(proto, "weekInfo", { value: undefined, configurable: true })
     try {
       expect(resolveCalendarFormat({ locale: "fr-FR" }).firstDayOfWeek).toBe(0)
     } finally {
-      spy.mockRestore()
+      getSpy?.mockRestore()
+      if (hadWeekInfo && originalWeekInfo) {
+        Object.defineProperty(proto, "weekInfo", originalWeekInfo)
+      } else {
+        delete proto.weekInfo
+      }
     }
   })
 
