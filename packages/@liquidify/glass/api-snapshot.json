@@ -1,268 +1,268 @@
 {
   ".": {
     "BACKDROP_TYPES": {
-      "kind": "value",
-      "signature": "declare const BACKDROP_TYPES: readonly [\"static\", \"low\", \"high\"];",
+      "from": "./Backdrop.js",
+      "kind": "re-export",
       "typeOnly": false
     },
     "Backdrop": {
-      "kind": "function",
-      "signature": "declare function Backdrop({ children, type }: BackdropProps): ReactElement;",
+      "from": "./Backdrop.js",
+      "kind": "re-export",
       "typeOnly": false
     },
     "BackdropContextValue": {
-      "kind": "interface",
-      "signature": "interface BackdropContextValue { /** Declared volatility for the subtree. */ readonly type: BackdropType; }",
+      "from": "./Backdrop.js",
+      "kind": "re-export",
       "typeOnly": true
     },
     "BackdropProps": {
-      "kind": "interface",
-      "signature": "interface BackdropProps { /** Subtree whose glass surfaces share this volatility declaration. */ readonly children?: ReactNode; /** * How volatile the backdrop is: `static` (will not change \u2014 paint once, no * animation loop) \u00b7 `low` (changes a little \u2014 throttled, the default) \u00b7 * `high` (changes every frame \u2014 continuous loop). Defaults to `\"low\"`. */ readonly type?: BackdropType; }",
+      "from": "./Backdrop.js",
+      "kind": "re-export",
       "typeOnly": true
     },
     "BackdropType": {
-      "kind": "type",
-      "signature": "type BackdropType = (typeof BACKDROP_TYPES)[number];",
+      "from": "./Backdrop.js",
+      "kind": "re-export",
       "typeOnly": true
     },
     "CONTRAST_LEVELS": {
-      "kind": "value",
-      "signature": "declare const CONTRAST_LEVELS: readonly [\"auto\", \"on\", \"off\"];",
+      "from": "./IncreaseContrast.js",
+      "kind": "re-export",
       "typeOnly": false
     },
     "ContrastLevel": {
-      "kind": "type",
-      "signature": "type ContrastLevel = (typeof CONTRAST_LEVELS)[number];",
+      "from": "./IncreaseContrast.js",
+      "kind": "re-export",
       "typeOnly": true
     },
     "GLASS_MATERIALS": {
-      "kind": "value",
-      "signature": "declare const GLASS_MATERIALS: readonly [\"frosted\", \"regular\", \"clear\"];",
+      "from": "./layers/index.js",
+      "kind": "re-export",
       "typeOnly": false
     },
     "GLASS_PERF_MODES": {
-      "kind": "value",
-      "signature": "declare const GLASS_PERF_MODES: readonly [\"low\", \"high\"];",
+      "from": "./layers/index.js",
+      "kind": "re-export",
       "typeOnly": false
     },
     "GLASS_SHAPES": {
-      "kind": "value",
-      "signature": "declare const GLASS_SHAPES: readonly [\"rect\", \"pill\", \"circle\", \"squircle\"];",
+      "from": "./shape/index.js",
+      "kind": "re-export",
       "typeOnly": false
     },
     "GlassLayer": {
-      "kind": "interface",
-      "signature": "interface GlassLayer { /** Stable identifier, e.g. `\"l3-gradient\"`. */ readonly id: string; /** Position in the three-layer stack (\u00a704). */ readonly level: 1 | 2 | 3; /** Whether the layer renders identically on the server (no canvas/GPU). */ readonly ssrSafe: boolean; /** Produce the layer's token-backed custom-property contribution. */ vars(): LayerStyle; }",
+      "from": "./types.js",
+      "kind": "re-export",
       "typeOnly": true
     },
     "GlassMaterial": {
-      "kind": "type",
-      "signature": "type GlassMaterial = (typeof GLASS_MATERIALS)[number];",
+      "from": "./layers/index.js",
+      "kind": "re-export",
       "typeOnly": true
     },
     "GlassPerf": {
-      "kind": "type",
-      "signature": "type GlassPerf = (typeof GLASS_PERF_MODES)[number];",
+      "from": "./layers/index.js",
+      "kind": "re-export",
       "typeOnly": true
     },
     "GlassPrimitive": {
-      "kind": "function",
-      "signature": "declare function GlassPrimitive<E extends ElementType = \"div\">(props: GlassPrimitiveProps<E>): ReactElement;",
+      "from": "./GlassPrimitive.js",
+      "kind": "re-export",
       "typeOnly": false
     },
     "GlassPrimitiveProps": {
-      "kind": "type",
-      "signature": "type GlassPrimitiveProps<E extends ElementType = \"div\"> = GlassOwnProps & { /** Element or component to render as. Defaults to `\"div\"`. */ readonly as?: E; } & Omit<ComponentPropsWithRef<E>, keyof GlassOwnProps | \"as\">;",
+      "from": "./GlassPrimitive.js",
+      "kind": "re-export",
       "typeOnly": true
     },
     "GlassRefractionFilter": {
-      "kind": "function",
-      "signature": "declare function GlassRefractionFilter(): ReactElement;",
+      "from": "./layers/index.js",
+      "kind": "re-export",
       "typeOnly": false
     },
     "GlassShape": {
-      "kind": "type",
-      "signature": "type GlassShape = (typeof GLASS_SHAPES)[number];",
+      "from": "./shape/index.js",
+      "kind": "re-export",
       "typeOnly": true
     },
     "GlassSurfaceProps": {
-      "kind": "interface",
-      "signature": "interface GlassSurfaceProps { /** The `lq-glass` class consumed by `glass.css`. */ readonly className: string; /** * Material (\u00a706, ADR-0007). The cascade in `glass.css` and the generated * material tokens key the filter id and blur/fill off this attribute. */ readonly \"data-glass-material\": GlassMaterial; /** * Perf budget (ADR-0006/0007). Pairs with `data-glass-material` so the * `[data-glass-material][data-glass-perf]` selector resolves the matching * filter id. */ readonly \"data-glass-perf\": GlassPerf; /** * Declared backdrop volatility (\u00a704) \u2014 `static \u00b7 low \u00b7 high`, from the * enclosing `<Backdrop>`. The render-mode machinery (idle / light-only / * live) keys off this attribute; CSS can also scope animation to it. */ readonly \"data-glass-backdrop\": BackdropType; /** * Surface silhouette (\u00a704). The `[data-glass-shape][data-glass-perf]` * cascade routes the matching shape-parametric filter. */ readonly \"data-glass-shape\": GlassShape; /** * App-forced high contrast (LQ-532/534). Present only when an enclosing * `<IncreaseContrast level=\"on\">` (or a `contrast=\"on\"` prop) forces the * subtree; the `glass.css` `[data-glass-contrast=\"on\"]` cascade then remaps * the colour tokens to their -ic siblings (colour only \u2014 no engine change). * Absent on the default (`auto`/`off`) path. */ readonly \"data-glass-contrast\"?: \"on\"; /** * The composed `--lq-glass-*` custom properties (ADR-0004), with any * consumer `style` merged on top. Spread onto the element \u2014 never written * as a literal `style={\u2026}` in package source, so the ADR-0003 checker's * single carve-out is honoured by construction. */ readonly style: CSSProperties; }",
+      "from": "./useGlass.js",
+      "kind": "re-export",
       "typeOnly": true
     },
     "GovernorSignals": {
-      "kind": "interface",
-      "signature": "interface GovernorSignals { /** `prefers-reduced-motion: reduce` \u2014 freeze animation. */ readonly reducedMotion: boolean; /** `prefers-reduced-transparency: reduce` \u2014 demote to frosted. */ readonly reducedTransparency: boolean; /** `navigator.connection.saveData` \u2014 drop the animation loop. */ readonly saveData: boolean; /** `navigator.deviceMemory` (GiB). Low memory downgrades. */ readonly deviceMemory: number; }",
+      "from": "./perf-governor.js",
+      "kind": "re-export",
       "typeOnly": true
     },
     "IncreaseContrast": {
-      "kind": "function",
-      "signature": "declare function IncreaseContrast({ children, level }: IncreaseContrastProps): ReactElement;",
+      "from": "./IncreaseContrast.js",
+      "kind": "re-export",
       "typeOnly": false
     },
     "IncreaseContrastContextValue": {
-      "kind": "interface",
-      "signature": "interface IncreaseContrastContextValue { /** Resolved contrast level for the subtree. */ readonly level: ContrastLevel; }",
+      "from": "./IncreaseContrast.js",
+      "kind": "re-export",
       "typeOnly": true
     },
     "IncreaseContrastProps": {
-      "kind": "interface",
-      "signature": "interface IncreaseContrastProps { /** Subtree whose glass surfaces share this contrast level. */ readonly children?: ReactNode; /** * `auto` (follow the OS setting, default) \u00b7 `on` (force high contrast) \u00b7 * `off` (no app-level forcing; cancels an ancestor `on`). */ readonly level?: ContrastLevel; }",
+      "from": "./IncreaseContrast.js",
+      "kind": "re-export",
       "typeOnly": true
     },
     "LENS_PRESETS": {
-      "kind": "value",
-      "signature": "declare const LENS_PRESETS: { /** Toggle & Slider \u2014 the canonical thumb bloom + glide. */ readonly thumb: { readonly progressParams: SpringParams; readonly positionParams: SpringParams; }; /** * Segmented \u2014 the thumb bloom spring plus a SUBTLE velocity-coupled * CONTRACTION, and a slightly SLOWER glide. The pill is a full-segment-wide * capsule (not a small disc like the Toggle/Slider thumb), so the thumb's * one-axis WIDEN blew it into an oval that overflowed its neighbours mid-glide. * `positionParams` softens the travel (stiffness 340, ~11% slower than the * thumb's 420) so the pill glides rather than darts; `stretchMax` 1.4 / * `stretchRef` 900 make `--lq-lens-stretch` a 1\u21921.4 velocity SIGNAL that engages * mid-glide. The CSS reads that signal but shrinks BOTH axes below 1 * (scaleX & scaleY) \u2014 the pill pulls in / contracts while it glides and snaps * back to 1\u00d71 on landing, never widening past its segment. The bloom * (`travelBoostRef`) is unchanged. */ readonly segmented: { readonly positionParams: { readonly stiffness: 340; readonly damping: 26; readonly mass: 1; }; readonly stretchMax: 1.4; readonly stretchRef: 900; readonly travelBoostRef: 520; readonly progressParams: SpringParams; }; };",
+      "from": "./lens-presets.js",
+      "kind": "re-export",
       "typeOnly": false
     },
     "LayerStyle": {
-      "kind": "type",
-      "signature": "type LayerStyle = Record<`--lq-glass-${string}`, string>;",
+      "from": "./types.js",
+      "kind": "re-export",
       "typeOnly": true
     },
     "LensPreset": {
-      "kind": "type",
-      "signature": "type LensPreset = keyof typeof LENS_PRESETS;",
+      "from": "./lens-presets.js",
+      "kind": "re-export",
       "typeOnly": true
     },
     "LiquidLens": {
-      "kind": "interface",
-      "signature": "interface LiquidLens { /** Spring the lens progress to 1 \u2014 rest \u2192 glass (press, open). */ grab(): void; /** Spring the lens progress back to 0 \u2014 glass \u2192 rest (release, close). */ release(): void; /** * Spring `--lq-lens-x` toward `x` (px). While the travel is fast the lens * progress is floored by the velocity (auto-glass mid-slide) and * `--lq-lens-stretch` rises with it. `follow: true` swaps in the stiff * critically-damped follow spring (pointer-follow during a drag \u2014 smooth, * no overshoot); `immediate: true` snaps without entering the frame loop * (seeding an initial position). */ moveTo(x: number, options?: { readonly immediate?: boolean; readonly follow?: boolean; }): void; /** Tear down: remove the custom properties and the coupled warp. */ stop(): void; }",
+      "from": "./liquid-lens.js",
+      "kind": "re-export",
       "typeOnly": true
     },
     "LiquidLensOptions": {
-      "kind": "interface",
-      "signature": "interface LiquidLensOptions { /** The glass surface element to morph. */ readonly el: HTMLElement; /** Silhouette for the coupled backdrop warp (\u00a704). */ readonly shape: GlassShape; /** Shared frame scheduler (one rAF loop for every animating surface). */ readonly scheduler: Scheduler; /** * Rest\u21c4lens morph spring (`--lq-lens-progress`). Default tuned to the * ~280 ms grow/settle measured in `videos/slider.mov`. */ readonly progressParams?: SpringParams; /** * Travel spring (`--lq-lens-x`). Default deliberately underdamped \u2014 the * segmented indicator in `videos/switch.mov` lands ~8% past the target and * pulls back. */ readonly positionParams?: SpringParams; /** * Pointer-follow spring (`moveTo` with `follow: true`). Default stiff and * critically damped: it smooths the steps between pointer samples without * lagging or overshooting \u2014 a drag must read fluid, never rough. */ readonly followParams?: SpringParams; /** Warp displacement at rest (engine token). Default 44. */ readonly restScale?: number; /** Warp displacement at full lens (`progress = 1`). Default 120. */ readonly peakScale?: number; /** * Travel speed (px/s) at which a slide reads as fully glass. The lens * progress is floored at `|velocity| / travelBoostRef` while moving, so a * `moveTo` turns the surface to glass mid-slide without an explicit * `grab()` (switch.mov). Default 700. */ readonly travelBoostRef?: number; /** Travel speed (px/s) at which the stretch saturates. Default 2400. */ readonly stretchRef?: number; /** Stretch at saturation (`--lq-lens-stretch` peak). Default 1.2. */ readonly stretchMax?: number; /** Declared backdrop volatility (\u00a704). Default `\"low\"`. */ readonly backdrop?: BackdropType; /** Governor signals override \u2014 tests inject; live callers omit (\u00a704). */ readonly signals?: GovernorSignals; /** Edge-attenuation for the coupled warp's lens map. Default 0.7. */ readonly edgeAttenuation?: number; }",
+      "from": "./liquid-lens.js",
+      "kind": "re-export",
       "typeOnly": true
     },
     "LiquidTokenContextValue": {
-      "kind": "interface",
-      "signature": "interface LiquidTokenContextValue { /** The full set of `--lq-*` overrides in effect for this subtree (merged). */ readonly tokens: LiquidTokenOverrides; }",
+      "from": "./LiquidTokenProvider.js",
+      "kind": "re-export",
       "typeOnly": true
     },
     "LiquidTokenOverrides": {
-      "kind": "type",
-      "signature": "type LiquidTokenOverrides = Partial<Record<`--lq-${string}`, string>>;",
+      "from": "./LiquidTokenProvider.js",
+      "kind": "re-export",
       "typeOnly": true
     },
     "LiquidTokenProvider": {
-      "kind": "function",
-      "signature": "declare function LiquidTokenProvider({ children, tokens }: LiquidTokenProviderProps): ReactElement;",
+      "from": "./LiquidTokenProvider.js",
+      "kind": "re-export",
       "typeOnly": false
     },
     "LiquidTokenProviderProps": {
-      "kind": "interface",
-      "signature": "interface LiquidTokenProviderProps { /** Subtree the overrides apply to. */ readonly children?: ReactNode; /** * The `--lq-*` tokens to override for this subtree (accent, system colours, * glass/material, radii, motion, \u2026). A key that does not start with `--lq-` * is dropped \u2014 a dev no-op, never a silent leak. */ readonly tokens?: LiquidTokenOverrides; }",
+      "from": "./LiquidTokenProvider.js",
+      "kind": "re-export",
       "typeOnly": true
     },
     "Material": {
-      "kind": "function",
-      "signature": "declare function Material({ children, default: defaultMaterial }: MaterialProps): ReactElement;",
+      "from": "./Material.js",
+      "kind": "re-export",
       "typeOnly": false
     },
     "MaterialContextValue": {
-      "kind": "interface",
-      "signature": "interface MaterialContextValue { /** Id of the default refraction filter (rect \u00d7 low). */ readonly filterId: string; /** * Default material for every surface in the subtree (\u00a706). A surface's * explicit `material` prop always wins: `prop ?? context ?? \"regular\"`. */ readonly defaultMaterial: GlassMaterial; }",
+      "from": "./Material.js",
+      "kind": "re-export",
       "typeOnly": true
     },
     "MaterialProps": {
-      "kind": "interface",
-      "signature": "interface MaterialProps { /** Subtree that may contain glass surfaces. */ readonly children?: ReactNode; /** * Default material for descendant surfaces \u2014 `frosted \u00b7 regular \u00b7 clear` * (\u00a706). Named `default` (not `material`) so `<Material material=\u2026>` * never stutters. Defaults to `\"regular\"`. */ readonly default?: GlassMaterial; }",
+      "from": "./Material.js",
+      "kind": "re-export",
       "typeOnly": true
     },
     "RENDER_LADDER": {
-      "kind": "value",
-      "signature": "declare const RENDER_LADDER: readonly [\"animated\", \"static\", \"frosted\", \"solid\"];",
+      "from": "./perf-governor.js",
+      "kind": "re-export",
       "typeOnly": false
     },
     "RenderMode": {
-      "kind": "type",
-      "signature": "type RenderMode = (typeof RENDER_LADDER)[number];",
+      "from": "./perf-governor.js",
+      "kind": "re-export",
       "typeOnly": true
     },
     "SurfaceRenderMode": {
-      "kind": "type",
-      "signature": "type SurfaceRenderMode = \"idle\" | \"interaction\" | \"live\";",
+      "from": "./render-mode.js",
+      "kind": "re-export",
       "typeOnly": true
     },
     "THEME_SCHEMES": {
-      "kind": "value",
-      "signature": "declare const THEME_SCHEMES: readonly [\"light\", \"dark\", \"system\"];",
+      "from": "./Theme.js",
+      "kind": "re-export",
       "typeOnly": false
     },
     "Theme": {
-      "kind": "function",
-      "signature": "declare function Theme({ children, type }: ThemeProps): ReactElement;",
+      "from": "./Theme.js",
+      "kind": "re-export",
       "typeOnly": false
     },
     "ThemeContextValue": {
-      "kind": "interface",
-      "signature": "interface ThemeContextValue { /** Declared scheme for the subtree. */ readonly type: ThemeScheme; }",
+      "from": "./Theme.js",
+      "kind": "re-export",
       "typeOnly": true
     },
     "ThemeProps": {
-      "kind": "interface",
-      "signature": "interface ThemeProps { /** Subtree rendered under this scheme. */ readonly children?: ReactNode; /** * Colour scheme \u2014 `light \u00b7 dark \u00b7 system`. `system` follows the user's * preference (`color-scheme: light dark`). Defaults to `\"light\"`. */ readonly type?: ThemeScheme; }",
+      "from": "./Theme.js",
+      "kind": "re-export",
       "typeOnly": true
     },
     "ThemeScheme": {
-      "kind": "type",
-      "signature": "type ThemeScheme = (typeof THEME_SCHEMES)[number];",
+      "from": "./Theme.js",
+      "kind": "re-export",
       "typeOnly": true
     },
     "UseGlassOptions": {
-      "kind": "interface",
-      "signature": "interface UseGlassOptions { /** * Consumer class merged after the base `lq-glass` class. This is the * supported per-surface customisation seam: a component points its own * class here and overrides any `--lq-glass-*` custom property from that * class's CSS \u2014 the token cascade `glass.css` reads (ADR-0004). No raw * inline style is involved, so the override path stays ADR-0003 clean. */ readonly className?: string; /** * Consumer inline style, merged *after* the layer-composed `--lq-glass-*` * properties so a surface can override a single custom property without a * dedicated class. The engine itself only ever sets `--lq-glass-*: var(\u2026)` * pairs (the ADR-0003 carve-out); any raw declarations here are the * consumer's own and are forwarded untouched. * * Stabilise the object identity if you pass overrides (e.g. `useMemo`): * `useGlass` keys its result memo on `style` by reference, so a fresh * literal each render produces a fresh result object. The output is * value-equal, so it is a perf rather than a correctness concern. */ readonly style?: CSSProperties; /** * Material of the surface \u2014 `frosted \u00b7 regular \u00b7 clear` (\u00a706, D6). * Drives the `data-glass-material` attribute the cascade reads in * `glass.css` (filter id) and the generated material tokens (blur + fill). * Override chain: this prop, else the enclosing `<Material default>`, else * `\"regular\"`. */ readonly material?: GlassMaterial; /** * Perf budget of the surface. Drives `data-glass-perf` so the * `[data-glass-material][data-glass-perf]` selector picks the matching * filter id (ADR-0006/0007). When omitted, derives from the enclosing * `<Backdrop type>` \u2014 `high` volatility opts into the edge-lensing filter, * `static`/`low` stay on the cheap one. Override chain: * `prop ?? backdrop-derived ?? \"low\"`. */ readonly perf?: GlassPerf; /** * Silhouette of the surface \u2014 `rect \u00b7 pill \u00b7 circle \u00b7 squircle` (\u00a704). * Drives `data-glass-shape`, which routes the surface to the matching * shape-parametric lens filter (and, for `squircle`, the superellipse * `clip-path`). Defaults to `\"rect\"`; `GlassPrimitive` upgrades it * automatically from the measured corner radius, so fully-rounded surfaces * (switch thumbs, sliders) refract as pills/circles with no opt-in. */ readonly shape?: GlassShape; /** * App-forced high-contrast level (\u00a706, LQ-532/534). Override chain: * `prop ?? <IncreaseContrast level> ?? \"auto\"`. When the resolved level is * `\"on\"`, the surface stamps `data-glass-contrast=\"on\"`, which the `glass.css` * cascade reads to remap the colour tokens to their increased-contrast (-ic) * siblings. Colour only \u2014 the material, blur, and refraction warp are * untouched (ADR-0019: accessibility never alters the engine). */ readonly contrast?: ContrastLevel; }",
+      "from": "./useGlass.js",
+      "kind": "re-export",
       "typeOnly": true
     },
     "UseGlassResult": {
-      "kind": "interface",
-      "signature": "interface UseGlassResult { /** Spreadable props for the glass surface element. */ readonly props: GlassSurfaceProps; }",
+      "from": "./useGlass.js",
+      "kind": "re-export",
       "typeOnly": true
     },
     "UseLiquidLensOptions": {
-      "kind": "type",
-      "signature": "type UseLiquidLensOptions = Omit<LiquidLensOptions, \"el\" | \"scheduler\"> & { /** Scheduler override \u2014 tests inject; live callers use the shared loop. */ readonly scheduler?: LiquidLensOptions[\"scheduler\"]; };",
+      "from": "./useLiquidLens.js",
+      "kind": "re-export",
       "typeOnly": true
     },
     "Vec2": {
-      "kind": "type",
-      "signature": "type Vec2 = readonly [number, number];",
+      "from": "./shape/index.js",
+      "kind": "re-export",
       "typeOnly": true
     },
     "WarpController": {
-      "kind": "interface",
-      "signature": "interface WarpController { /** * Spring the displacement scale toward `scale`. Pass a value above the * rest scale to inflate (press), the rest scale to relax (release). */ setTarget(scale: number): void; /** Tear down: restore the shared filter, remove the private one. */ stop(): void; }",
+      "from": "./warp-controller.js",
+      "kind": "re-export",
       "typeOnly": true
     },
     "WarpControllerOptions": {
-      "kind": "interface",
-      "signature": "interface WarpControllerOptions { /** The glass surface element to warp. */ readonly el: HTMLElement; /** Silhouette whose lens map the private filter clones (\u00a704). */ readonly shape: GlassShape; /** Shared frame scheduler (one rAF loop for every animating surface). */ readonly scheduler: Scheduler; /** Spring tuning for the warp glide. Default: snappy, slight overshoot. */ readonly params?: SpringParams; /** Resting displacement scale (the engine token value). Default 44. */ readonly restScale?: number; /** Declared backdrop volatility (\u00a704). Default `\"low\"`. */ readonly backdrop?: BackdropType; /** Governor signals override \u2014 tests inject; live callers omit (\u00a704). */ readonly signals?: GovernorSignals; /** Edge-attenuation for the cloned lens map. Default 0.7 (iOS token). */ readonly edgeAttenuation?: number; }",
+      "from": "./warp-controller.js",
+      "kind": "re-export",
       "typeOnly": true
     },
     "classifyShape": {
-      "kind": "function",
-      "signature": "declare function classifyShape(width: number, height: number, cornerRadius: number): GlassShape;",
+      "from": "./shape/index.js",
+      "kind": "re-export",
       "typeOnly": false
     },
     "createLiquidLens": {
-      "kind": "function",
-      "signature": "declare function createLiquidLens(options: LiquidLensOptions): LiquidLens;",
+      "from": "./liquid-lens.js",
+      "kind": "re-export",
       "typeOnly": false
     },
     "createWarpController": {
-      "kind": "function",
-      "signature": "declare function createWarpController(options: WarpControllerOptions): WarpController;",
+      "from": "./warp-controller.js",
+      "kind": "re-export",
       "typeOnly": false
     },
     "deriveRenderMode": {
-      "kind": "function",
-      "signature": "declare function deriveRenderMode(backdrop: BackdropType, signals: GovernorSignals): SurfaceRenderMode;",
+      "from": "./render-mode.js",
+      "kind": "re-export",
       "typeOnly": false
     },
     "filterIdFor": {
-      "kind": "function",
-      "signature": "declare function filterIdFor(shape: GlassShape, perf: GlassPerf): string;",
+      "from": "./layers/index.js",
+      "kind": "re-export",
       "typeOnly": false
     },
     "getSharedScheduler": {
@@ -271,83 +271,83 @@
       "typeOnly": false
     },
     "glassLayers": {
-      "kind": "value",
-      "signature": "declare const glassLayers: readonly GlassLayer[];",
+      "from": "./layers/index.js",
+      "kind": "re-export",
       "typeOnly": false
     },
     "l1Refraction": {
-      "kind": "value",
-      "signature": "declare const l1Refraction: GlassLayer;",
+      "from": "./layers/index.js",
+      "kind": "re-export",
       "typeOnly": false
     },
     "l2Backdrop": {
-      "kind": "value",
-      "signature": "declare const l2Backdrop: GlassLayer;",
+      "from": "./layers/index.js",
+      "kind": "re-export",
       "typeOnly": false
     },
     "l3Gradient": {
-      "kind": "value",
-      "signature": "declare const l3Gradient: GlassLayer;",
+      "from": "./layers/index.js",
+      "kind": "re-export",
       "typeOnly": false
     },
     "readGovernorSignals": {
-      "kind": "function",
-      "signature": "declare function readGovernorSignals(): GovernorSignals;",
+      "from": "./perf-governor.js",
+      "kind": "re-export",
       "typeOnly": false
     },
     "resolveRenderMode": {
-      "kind": "function",
-      "signature": "declare function resolveRenderMode(backdrop: BackdropType, signals: GovernorSignals): RenderMode;",
+      "from": "./perf-governor.js",
+      "kind": "re-export",
       "typeOnly": false
     },
     "shapeEdgeMaskUri": {
-      "kind": "function",
-      "signature": "declare function shapeEdgeMaskUri(shape: GlassShape): string;",
+      "from": "./shape/index.js",
+      "kind": "re-export",
       "typeOnly": false
     },
     "shapeLensMapUri": {
-      "kind": "function",
-      "signature": "declare function shapeLensMapUri(shape: GlassShape, edgeAttenuation: number): string;",
+      "from": "./shape/index.js",
+      "kind": "re-export",
       "typeOnly": false
     },
     "squirclePathD": {
-      "kind": "function",
-      "signature": "declare function squirclePathD(segments?: number): string;",
+      "from": "./shape/index.js",
+      "kind": "re-export",
       "typeOnly": false
     },
     "useBackdropContext": {
-      "kind": "function",
-      "signature": "declare function useBackdropContext(): BackdropContextValue | null;",
+      "from": "./Backdrop.js",
+      "kind": "re-export",
       "typeOnly": false
     },
     "useGlass": {
-      "kind": "function",
-      "signature": "declare function useGlass(options?: UseGlassOptions): UseGlassResult;",
+      "from": "./useGlass.js",
+      "kind": "re-export",
       "typeOnly": false
     },
     "useIncreaseContrastContext": {
-      "kind": "function",
-      "signature": "declare function useIncreaseContrastContext(): IncreaseContrastContextValue | null;",
+      "from": "./IncreaseContrast.js",
+      "kind": "re-export",
       "typeOnly": false
     },
     "useLiquidLens": {
-      "kind": "function",
-      "signature": "declare function useLiquidLens(ref: RefObject<HTMLElement | null>, options: UseLiquidLensOptions): LiquidLens | null;",
+      "from": "./useLiquidLens.js",
+      "kind": "re-export",
       "typeOnly": false
     },
     "useLiquidTokenContext": {
-      "kind": "function",
-      "signature": "declare function useLiquidTokenContext(): LiquidTokenContextValue | null;",
+      "from": "./LiquidTokenProvider.js",
+      "kind": "re-export",
       "typeOnly": false
     },
     "useMaterialContext": {
-      "kind": "function",
-      "signature": "declare function useMaterialContext(): MaterialContextValue | null;",
+      "from": "./Material.js",
+      "kind": "re-export",
       "typeOnly": false
     },
     "useThemeContext": {
-      "kind": "function",
-      "signature": "declare function useThemeContext(): ThemeContextValue | null;",
+      "from": "./Theme.js",
+      "kind": "re-export",
       "typeOnly": false
     }
   }

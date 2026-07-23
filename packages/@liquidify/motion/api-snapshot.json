@@ -1,48 +1,48 @@
 {
   ".": {
     "FrameCallback": {
-      "kind": "type",
-      "signature": "type FrameCallback = (deltaSeconds: number) => void;",
+      "from": "./scheduler.js",
+      "kind": "re-export",
       "typeOnly": true
     },
     "Scheduler": {
-      "kind": "interface",
-      "signature": "interface Scheduler { /** Register a per-frame callback; returns an unsubscribe fn. */ subscribe(cb: FrameCallback): () => void; }",
+      "from": "./scheduler.js",
+      "kind": "re-export",
       "typeOnly": true
     },
     "SchedulerDeps": {
-      "kind": "interface",
-      "signature": "interface SchedulerDeps { readonly raf?: (cb: FrameRequestCallback) => number; readonly caf?: (id: number) => void; /** * Called (never thrown) when a subscriber throws mid-frame, after it has * already been removed. Defaults to a no-op so a misbehaving subscriber * can never unwind through `loop` \u2014 that would skip every sibling still * due this frame and, worse, stop the frameId from re-arming. */ readonly onSubscriberError?: (err: unknown) => void; }",
+      "from": "./scheduler.js",
+      "kind": "re-export",
       "typeOnly": true
     },
     "SpringParams": {
-      "kind": "interface",
-      "signature": "interface SpringParams { readonly stiffness: number; readonly damping: number; /** Defaults to 1 when omitted. */ readonly mass?: number; }",
+      "from": "./spring.js",
+      "kind": "re-export",
       "typeOnly": true
     },
     "SpringState": {
-      "kind": "interface",
-      "signature": "interface SpringState { readonly value: number; readonly velocity: number; }",
+      "from": "./spring.js",
+      "kind": "re-export",
       "typeOnly": true
     },
     "createScheduler": {
-      "kind": "function",
-      "signature": "declare function createScheduler(deps?: SchedulerDeps): Scheduler;",
+      "from": "./scheduler.js",
+      "kind": "re-export",
       "typeOnly": false
     },
     "getSharedScheduler": {
       "kind": "function",
-      "signature": "declare function getSharedScheduler(): Scheduler;",
+      "signature": "export declare function getSharedScheduler(): Scheduler;",
       "typeOnly": false
     },
     "isSettled": {
-      "kind": "function",
-      "signature": "declare function isSettled(state: SpringState, target: number, epsilon?: number): boolean;",
+      "from": "./spring.js",
+      "kind": "re-export",
       "typeOnly": false
     },
     "stepSpring": {
-      "kind": "function",
-      "signature": "declare function stepSpring(state: SpringState, target: number, rawDt: number, params: SpringParams): SpringState;",
+      "from": "./spring.js",
+      "kind": "re-export",
       "typeOnly": false
     }
   }

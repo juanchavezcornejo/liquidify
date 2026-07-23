@@ -1,4 +1,5 @@
-import { readFileSync } from "node:fs"
+import { existsSync, readFileSync } from "node:fs"
+import { dirname, resolve } from "node:path"
 import { createInterface } from "node:readline"
 // typescript@7 (native-preview) drops the classic compiler API this script
 // relies on. Pin the real 5.x API via alias.
@@ -8,14 +9,15 @@ import * as ts from "typescript-classic"
 // _tsdoc_parse.ts). Invoked by scripts/checks/public_api_snapshot.py and by
 // scripts/public_api_snapshot.py (the standalone regenerate CLI).
 //
-// Reads one absolute path to a rolled-up `.d.ts` per stdin line (tsup's dts
-// bundler — or rollup-plugin-dts generally — always emits ONE self-contained
-// declaration file per entry: every locally-declared symbol as an unexported
-// `declare const/function/class/interface/type/enum`, with the public
-// surface named ONCE in a trailing `export { A, type B, C as D };`
-// statement, plus any `export { X } from "other-package"` re-export
-// passthroughs). No type-checker/Program is needed — this is a pure
-// syntactic walk of one already-resolved file.
+// Reads one absolute path to an entry `.d.ts` per stdin line. Historically
+// tsup's dts bundler emitted ONE self-contained rolled-up file per entry, so a
+// single syntactic walk saw the whole surface. TS7's compiler drops the
+// rollup-plugin-dts bundler, so declarations are now emitted per-file by raw
+// `tsc` and an entry is typically a thin barrel of `export * from "./x.js"` /
+// `export { A } from "./x.js"` re-exports. To recover the full surface without
+// a type-checker/Program, this walk RESOLVES relative (in-package) re-export
+// targets and recurses into them (memoised, cycle-guarded); bare-specifier
+// (cross-package) re-exports stay opaque `re-export` passthroughs as before.
 //
 // For each input file, prints one NDJSON line:
 //   {"file": "<path>", "exports": {"<name>": {"kind": ..., "signature": ...,
@@ -60,7 +62,29 @@ function nodeText(node: ts.Node, sf: ts.SourceFile): string {
   return collapse(sf.text.slice(node.getStart(sf, false), node.getEnd()))
 }
 
-function extractOne(filePath: string): { file: string; exports: Record<string, ExportEntry> } {
+// A relative specifier is in-package and its target `.d.ts` can be read and
+// recursed into; a bare specifier (`react`, `@liquidify/glass`) is another
+// package's surface, kept opaque. `.js` maps to the sibling `.d.ts`; a
+// directory maps to its `index.d.ts` — mirroring node16 resolution.
+function resolveLocalDts(fromFile: string, spec: string): string | undefined {
+  if (!spec.startsWith("./") && !spec.startsWith("../")) return undefined
+  const base = resolve(dirname(fromFile), spec.replace(/\.js$/, ""))
+  if (existsSync(`${base}.d.ts`)) return `${base}.d.ts`
+  if (existsSync(`${base}/index.d.ts`)) return `${base}/index.d.ts`
+  return undefined
+}
+
+function extractOne(
+  filePath: string,
+  memo: Map<string, Record<string, ExportEntry>> = new Map(),
+  stack: Set<string> = new Set(),
+): { file: string; exports: Record<string, ExportEntry> } {
+  const cached = memo.get(filePath)
+  if (cached) return { file: filePath, exports: cached }
+  // Re-export cycle: return what is known so far rather than recursing forever.
+  if (stack.has(filePath)) return { file: filePath, exports: {} }
+  stack.add(filePath)
+
   const contents = readFileSync(filePath, "utf8")
   const sf = ts.createSourceFile(filePath, contents, ts.ScriptTarget.Latest, true)
 
@@ -74,8 +98,17 @@ function extractOne(filePath: string): { file: string; exports: Record<string, E
 
   for (const stmt of sf.statements) {
     if (ts.isVariableStatement(stmt)) {
+      // Raw `tsc` keeps the export inline (`export declare const Foo = …`)
+      // where the old dts bundler rewrote it to a trailing `export { Foo }`.
+      // A directly-exported const IS public surface, so record it here — the
+      // export-declaration pass below only sees `export { … }` statements.
+      const exported = (ts.getCombinedModifierFlags(stmt) & ts.ModifierFlags.Export) !== 0
       for (const decl of stmt.declarationList.declarations) {
-        if (ts.isIdentifier(decl.name)) remember(decl.name.text, "value", stmt)
+        if (!ts.isIdentifier(decl.name)) continue
+        remember(decl.name.text, "value", stmt)
+        if (exported) {
+          exportsOut[decl.name.text] = { kind: "value", signature: nodeText(stmt, sf), typeOnly: false }
+        }
       }
       continue
     }
@@ -100,11 +133,28 @@ function extractOne(filePath: string): { file: string; exports: Record<string, E
 
   for (const stmt of sf.statements) {
     if (!ts.isExportDeclaration(stmt)) continue
-    const clause = stmt.exportClause
-    if (!clause || !ts.isNamedExports(clause)) continue
-
     const fromModule =
       stmt.moduleSpecifier && ts.isStringLiteral(stmt.moduleSpecifier) ? stmt.moduleSpecifier.text : undefined
+
+    const clause = stmt.exportClause
+
+    // `export * from "./x.js"` — no clause. Resolve in-package targets and
+    // merge their surface; a bare specifier's star is opaque and skipped
+    // (matches the pre-TS7 bundler, which inlined only in-package sources).
+    if (!clause) {
+      if (!fromModule) continue
+      const target = resolveLocalDts(filePath, fromModule)
+      if (!target) continue
+      const nested = extractOne(target, memo, stack).exports
+      const starTypeOnly = Boolean(stmt.isTypeOnly)
+      for (const [name, entry] of Object.entries(nested)) {
+        if (name in exportsOut) continue
+        exportsOut[name] = starTypeOnly ? { ...entry, typeOnly: true } : entry
+      }
+      continue
+    }
+
+    if (!ts.isNamedExports(clause)) continue
 
     for (const el of clause.elements) {
       const exportedName = el.name.text
@@ -123,6 +173,8 @@ function extractOne(filePath: string): { file: string; exports: Record<string, E
     }
   }
 
+  stack.delete(filePath)
+  memo.set(filePath, exportsOut)
   return { file: filePath, exports: exportsOut }
 }
 
