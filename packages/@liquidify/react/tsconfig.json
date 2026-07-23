@@ -4,14 +4,16 @@
     "outDir": "./dist",
     "rootDir": "./src",
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
-    // `types` is restricted on purpose: by listing only react + react-dom we
-    // opt out of automatic inclusion of every @types/* package in
-    // node_modules (e.g. @types/node), which would otherwise leak `process`,
-    // `Buffer`, etc. into component source where they have no business. Tests
-    // import named symbols from vitest / RTL directly, so they don't need
-    // globals. If a contributor adds a new ambient dep (e.g. a runtime that
-    // injects globals), append it here — do not delete the restriction.
-    "types": ["react", "react-dom"]
+    // `types` is a curated allowlist on purpose: listing packages explicitly
+    // opts out of automatic inclusion of every @types/* in node_modules, so an
+    // ambient dep can only leak globals into source if it is named here. `node`
+    // is on the list because the styles-*/group-box golden tests read generated
+    // artefacts off disk (node:fs / node:path / import.meta.dirname) and slot.tsx
+    // carries the one sanctioned `process.env.NODE_ENV` dev-guard. Until vitest 3
+    // it rode in transitively as a surfaced peer; vitest 4 dropped that, and
+    // TypeScript 7 no longer auto-includes it, so it must be declared. If a
+    // contributor adds a new ambient dep, append it here — do not delete the list.
+    "types": ["react", "react-dom", "node"]
   },
   "include": ["src"]
 }
