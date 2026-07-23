@@ -34,7 +34,7 @@
   "devDependencies": {
     "@vitest/coverage-v8": "^4.1.10",
     "typescript": "^7.0.2",
-    "vitest": "^3.1.0"
+    "vitest": "^4.1.10"
   },
   "dependencies": {
     "style-dictionary": "4"
