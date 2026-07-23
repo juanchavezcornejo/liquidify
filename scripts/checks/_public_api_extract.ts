@@ -1,6 +1,8 @@
 import { readFileSync } from "node:fs"
 import { createInterface } from "node:readline"
-import * as ts from "typescript"
+// typescript@7 (native-preview) drops the classic compiler API this script
+// relies on. Pin the real 5.x API via alias.
+import * as ts from "typescript-classic"
 
 // Underscore-prefixed so check.py's discover_checkers() skips it (mirrors
 // _tsdoc_parse.ts). Invoked by scripts/checks/public_api_snapshot.py and by

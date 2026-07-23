@@ -45,7 +45,8 @@
     "tsup": "^8.5.1",
     "tsx": "^4.23.1",
     "turbo": "^2.10.6",
-    "typescript": "^7.0.2"
+    "typescript": "^7.0.2",
+    "typescript-classic": "npm:typescript@^5.7.0"
   },
   "pnpm": {
     "overrides": {}
