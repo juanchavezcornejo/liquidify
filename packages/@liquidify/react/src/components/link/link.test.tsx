@@ -376,14 +376,26 @@ describe("Link — target & rel", () => {
 // ---------------------------------------------------------------------------
 describe("Link — activation contract (onClick / onPress)", () => {
   it("does not call preventDefault() internally — navigation is not implicitly swallowed", () => {
+    // Observe defaultPrevented at the moment the consumer's onClick runs: if the
+    // component swallowed navigation it would already be prevented here. Asserted
+    // at handler time rather than on the post-dispatch event because the test
+    // harness installs a global navigation suppressor (vitest.setup.ts) that
+    // prevents the default at the document bubble phase — jsdom cannot navigate,
+    // and the un-suppressed async attempt crashes the worker on some Node
+    // versions. That suppressor runs strictly after this handler.
+    let preventedWhenHandlerRan: boolean | undefined
     render(
-      <Link href="https://liquidify.dev" onClick={() => {}}>
+      <Link
+        href="https://liquidify.dev"
+        onClick={(event) => {
+          preventedWhenHandlerRan = event.defaultPrevented
+        }}
+      >
         Apple Developer
       </Link>,
     )
-    const event = new MouseEvent("click", { bubbles: true, cancelable: true })
-    screen.getByRole("link").dispatchEvent(event)
-    expect(event.defaultPrevented).toBe(false)
+    fireEvent.click(screen.getByRole("link"))
+    expect(preventedWhenHandlerRan).toBe(false)
   })
 
   // T3 — callback truth: onPress is payload-free (called with zero arguments).
