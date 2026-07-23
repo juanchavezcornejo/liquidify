@@ -55,6 +55,14 @@ class _CommitMsgChecker(Checker):
 
 
 class TestCLI:
+    @pytest.fixture(autouse=True)
+    def _isolate_check_skip(self, monkeypatch):
+        # The pre-push hook runs this suite with LQ_CHECK_SKIP set (so nested
+        # gate runs skip e2e/visual/coverage). These CLI tests exercise main()
+        # in-process and assert the parsed `skip` set, so the ambient env would
+        # leak in; clear it. The dedicated LQ_CHECK_SKIP test re-sets it itself.
+        monkeypatch.delenv("LQ_CHECK_SKIP", raising=False)
+
     def test_stage_required(self):
         with pytest.raises(SystemExit) as exc:
             with patch("sys.argv", ["check.py"]):
