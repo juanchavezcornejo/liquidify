@@ -473,11 +473,12 @@ const PopupContent = ({
   useEffect(() => {
     if (!exiting || isOpen) return
     const panel = panelRef.current
-    /* v8 ignore next 4 -- defensive: the exit-hold exists precisely to keep the panel mounted (ref attached) through the close; a null ref here would mean the hold already failed */
+    /* v8 ignore start -- defensive: the exit-hold exists precisely to keep the panel mounted (ref attached) through the close; a null ref here would mean the hold already failed */
     if (panel === null) {
       setExiting(false)
       return
     }
+    /* v8 ignore stop -- end of the defensive null-ref guard (unreachable while the exit-hold keeps the panel mounted) */
     // Without the Web Animations API (jsdom) keep the hold — the unit tier
     // drives `animationend` itself; a real engine always has getAnimations.
     if (typeof panel.getAnimations !== "function") return

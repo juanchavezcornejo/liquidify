@@ -152,6 +152,13 @@ describe("Combobox — open, filter, commit", () => {
     expect(screen.getByRole("listbox")).toBeInTheDocument()
   })
 
+  it("pressing the trailing chevron prevents default so DOM focus stays on the field", () => {
+    render(combobox())
+    const chevron = screen.getByRole("button", { name: "Show suggestions" })
+    const prevented = !fireEvent.mouseDown(chevron)
+    expect(prevented).toBe(true)
+  })
+
   it("Enter on the active option fills the field, fires onChange + onSelect, and closes", () => {
     const onChange = vi.fn()
     const onSelect = vi.fn()
