@@ -22,7 +22,18 @@ from pathlib import Path
 from scripts.checks._base import Checker
 from scripts.lib.report import CheckReport
 
-PLAYWRIGHT_TIMEOUT = 900
+# Two-layer budget per engine project:
+#   PLAYWRIGHT_GLOBAL_TIMEOUT_MS — Playwright's own wall-clock cap. When hit,
+#     Playwright stops the run *cleanly* and still emits its JSON report, so a
+#     hung project surfaces as parseable failures rather than silence.
+#   PLAYWRIGHT_TIMEOUT — the outer subprocess backstop. Strictly LARGER than
+#     the global timeout so Playwright's clean stop wins in the normal case;
+#     this SIGKILL only fires if Playwright itself wedges past its own cap
+#     (and then yields no report). Before this budget a wedged suite could run
+#     the full per-project subprocess timeout with no upper bound at the
+#     Playwright layer — three of those stacked the ~39min CI run.
+PLAYWRIGHT_GLOBAL_TIMEOUT_MS = 600_000  # 600s clean cap per project
+PLAYWRIGHT_TIMEOUT = 900  # 900s subprocess backstop (> global cap)
 
 PLAYWRIGHT_CMD = [
     "pnpm",
@@ -31,6 +42,7 @@ PLAYWRIGHT_CMD = [
     "test",
     "--config=playwright.config.ts",
     "--reporter=json",
+    f"--global-timeout={PLAYWRIGHT_GLOBAL_TIMEOUT_MS}",
 ]
 
 # One engine at a time: a single fullyParallel invocation races

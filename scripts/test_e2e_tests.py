@@ -222,6 +222,21 @@ class TestCommandRegression:
             )
 
 
+class TestTimeoutBudget:
+    # A hung suite must be bounded at the Playwright layer (clean stop, JSON
+    # report emitted) rather than only by the outer subprocess SIGKILL (which
+    # yields no report). Three unbounded per-project runs stacked the ~39min
+    # CI run; the global timeout caps each one.
+    def test_passes_global_timeout_to_playwright(self):
+        assert f"--global-timeout={mod.PLAYWRIGHT_GLOBAL_TIMEOUT_MS}" in mod.PLAYWRIGHT_CMD
+
+    def test_subprocess_backstop_exceeds_playwright_cap(self):
+        # The outer subprocess timeout must be strictly larger than the
+        # Playwright global cap, so Playwright's clean stop (with a report)
+        # wins over the report-less SIGKILL in the normal hung-suite case.
+        assert mod.PLAYWRIGHT_TIMEOUT * 1000 > mod.PLAYWRIGHT_GLOBAL_TIMEOUT_MS
+
+
 class TestFailureParsingRecursion:
     def test_finds_failures_in_nested_suites(self, patch_run):
         # Playwright's JSON reporter nests suites recursively for describe
