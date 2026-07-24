@@ -11,8 +11,11 @@ from scripts.checks.visual_regression import (
     GREP_TAG,
     PLAYWRIGHT_ARGS,
     SCREENSHOT_ROOT,
+    TIMEOUT_CEILING_S,
     VisualRegression,
+    _global_timeout_ms,
     _playwright_args,
+    _subprocess_timeout,
 )
 from scripts.lib.report import CheckReport
 
@@ -188,6 +191,9 @@ class TestPlaywrightInvocation:
         # The component dir is passed as a path filter so all its e2e specs are
         # eligible; --grep @visual narrows to the screenshot baselines.
         assert str(comp_root / "Button") in cmd
+        # A Playwright-layer wall-clock cap is appended (scaled by component
+        # count) so a hung run stops cleanly with a report.
+        assert any(a.startswith("--global-timeout=") for a in cmd)
 
     def test_multiple_components_all_in_cmd(self, monkeypatch, tmp_path):
         comp_root = tmp_path / COMPONENT_ROOT
@@ -200,6 +206,28 @@ class TestPlaywrightInvocation:
         cmd = checker._build_playwright_cmd(components)
         assert str(comp_root / "Button") in cmd
         assert str(comp_root / "Toggle") in cmd
+
+
+class TestTimeoutScaling:
+    # The old flat 300s cap killed the gate on a large audit branch (36 changed
+    # components). The budget now scales with component count and is bounded by
+    # a ceiling; a Playwright global-timeout stops a hung run cleanly under the
+    # subprocess SIGKILL backstop.
+    def test_timeout_grows_with_component_count(self):
+        assert _subprocess_timeout(1) < _subprocess_timeout(36)
+
+    def test_timeout_is_bounded_by_ceiling(self):
+        assert _subprocess_timeout(10_000) == TIMEOUT_CEILING_S
+
+    def test_large_branch_gets_more_than_old_flat_cap(self):
+        # 36 components must budget well beyond the old flat 300s.
+        assert _subprocess_timeout(36) > 300
+
+    def test_global_timeout_is_under_subprocess_cap(self):
+        # Playwright's clean stop (with report) must win over the report-less
+        # SIGKILL backstop, so its cap sits strictly below the subprocess cap.
+        for n in (1, 36, 10_000):
+            assert _global_timeout_ms(n) < _subprocess_timeout(n) * 1000
 
 
 class TestMatrixParametrization:
