@@ -160,8 +160,12 @@ jobs:
         with:
           name: tokens-build-web
           path: ${{ env.TOKENS_BUILD_DIR }}
-      # Playwright (visual_regression) needs its browser binaries.
-      - run: pnpm exec playwright install --with-deps chromium
+      # Playwright needs its browser binaries. Install every engine the
+      # config declares (no explicit browser list) so this step can never
+      # drift from the projects e2e_tests.py / playwright.config.ts run: the
+      # e2e gate serially exercises visual (chromium), visual-webkit, and
+      # visual-firefox, so chromium-only left firefox/webkit unprovisioned.
+      - run: pnpm exec playwright install --with-deps
       # coverage_floor reads coverage/coverage-summary.json per package, and
       # unit_tests greps turbo's stdout for a "<pkg>:test: {json}" line. The
       # bare `test` script (vitest run) produces neither. Run the suite once

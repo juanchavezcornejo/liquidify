@@ -26,6 +26,17 @@ def _fake_proc(stdout="", stderr="", returncode=0):
     return types.SimpleNamespace(stdout=stdout, stderr=stderr, returncode=returncode)
 
 
+def _is_probe(cmd):
+    # The preflight binary-presence probe is `node -e <script>`; the actual
+    # suite invocations carry "playwright" as a list element (PLAYWRIGHT_CMD).
+    return list(cmd[:2]) == ["node", "-e"]
+
+
+def _pw_calls(calls):
+    """The Playwright suite invocations, excluding the preflight node probe."""
+    return [c for c in calls if not _is_probe(c)]
+
+
 @pytest.fixture
 def patch_run(monkeypatch):
     calls = []
@@ -47,9 +58,9 @@ class TestCommandShape:
     def test_invokes_playwright_not_vitest(self, patch_run):
         calls = patch_run(_fake_proc(returncode=0, stdout='{"suites":[]}'))
         _run()
-        assert calls, "checker never invoked a subprocess"
-        cmd = calls[0]
-        joined = " ".join(cmd)
+        pw = _pw_calls(calls)
+        assert pw, "checker never invoked playwright"
+        joined = " ".join(pw[0])
         assert "playwright" in joined
         assert "vitest" not in joined
 
@@ -60,13 +71,13 @@ class TestCommandShape:
         # activation specs stay unexecuted exactly as today).
         calls = patch_run(_fake_proc(returncode=0, stdout='{"suites":[]}'))
         _run()
-        cmd = calls[0]
+        cmd = _pw_calls(calls)[0]
         assert "@visual" not in " ".join(cmd)
 
     def test_targets_e2e_spec_files(self, patch_run):
         calls = patch_run(_fake_proc(returncode=0, stdout='{"suites":[]}'))
         _run()
-        joined = " ".join(calls[0])
+        joined = " ".join(_pw_calls(calls)[0])
         assert "e2e.spec" in joined or "playwright.config" in joined
 
 
@@ -120,7 +131,7 @@ class TestPerProjectSerialization:
         calls = patch_run(_fake_proc(returncode=0, stdout='{"suites":[]}'))
         _run()
         projects = []
-        for cmd in calls:
+        for cmd in _pw_calls(calls):
             joined = " ".join(cmd)
             assert "--project" in joined, (
                 f"expected a per-project invocation, got {joined!r}"
@@ -136,8 +147,64 @@ class TestPerProjectSerialization:
         )
         calls = patch_run(_fake_proc(returncode=1, stdout=payload))
         report = _run()
-        assert len(calls) == 3, "a failing project must not stop later projects"
+        assert len(_pw_calls(calls)) == 3, (
+            "a failing project must not stop later projects"
+        )
         assert sum("engine spec" in f.message for f in report.findings) == 3
+
+
+class TestEnginePreflight:
+    # Each project binds to one browser engine; a missing binary must fail
+    # fast with one actionable line, not a per-test launch storm (485
+    # "Executable doesn't exist" errors surfaced ~39min into CI once the gate
+    # ran all three engines but the install list named only chromium).
+    def _dispatch(self, monkeypatch, engines, pw_proc):
+        calls = []
+
+        def _fake(cmd, *a, **kw):
+            calls.append(cmd)
+            if _is_probe(cmd):
+                import json as _j
+                return _fake_proc(returncode=0, stdout=_j.dumps(engines))
+            return pw_proc
+
+        monkeypatch.setattr(mod.subprocess, "run", _fake)
+        return calls
+
+    def test_missing_engine_skips_launch_and_errors(self, monkeypatch):
+        calls = self._dispatch(
+            monkeypatch,
+            {"chromium": True, "firefox": False, "webkit": True},
+            _fake_proc(returncode=0, stdout='{"suites":[]}'),
+        )
+        report = _run()
+        launched = [c[c.index("--project") + 1] for c in _pw_calls(calls)]
+        # firefox binary absent -> visual-firefox never launched
+        assert launched == ["visual", "visual-webkit"]
+        errs = [f for f in report.findings if f.severity == "error"]
+        assert len(errs) == 1
+        assert "firefox" in errs[0].message
+        assert "playwright install firefox" in errs[0].message
+
+    def test_inconclusive_probe_launches_all(self, monkeypatch):
+        # Probe cannot run (node missing) -> do NOT block; launch normally.
+        def _fake(cmd, *a, **kw):
+            if _is_probe(cmd):
+                raise FileNotFoundError("node not found")
+            return _fake_proc(returncode=0, stdout='{"suites":[]}')
+
+        monkeypatch.setattr(mod.subprocess, "run", _fake)
+        report = _run()
+        assert report.passed is True
+
+    def test_all_present_launches_all_three(self, monkeypatch):
+        calls = self._dispatch(
+            monkeypatch,
+            {"chromium": True, "firefox": True, "webkit": True},
+            _fake_proc(returncode=0, stdout='{"suites":[]}'),
+        )
+        _run()
+        assert len(_pw_calls(calls)) == 3
 
 
 class TestCommandRegression:

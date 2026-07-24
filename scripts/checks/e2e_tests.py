@@ -41,6 +41,29 @@ PLAYWRIGHT_CMD = [
 # semantics (same tests, same pass criteria) and removes the races.
 PROJECTS = ("visual", "visual-webkit", "visual-firefox")
 
+# Each Playwright project binds to one browser engine (via its `devices`
+# preset). The preflight below maps project -> engine so a missing binary
+# fails fast with one actionable line instead of a per-test launch storm
+# (485 "Executable doesn't exist" errors surfaced ~39min into CI once the
+# gate began running all three engines but the install list still named
+# only chromium). Keep in sync with playwright.config.ts.
+PROJECT_ENGINE = {
+    "visual": "chromium",
+    "visual-webkit": "webkit",
+    "visual-firefox": "firefox",
+}
+
+# Node one-liner: for each engine print whether its resolved executable
+# exists on disk. Best-effort — if this probe cannot run (node missing,
+# playwright unresolved), the gate falls back to launching normally rather
+# than blocking on an inconclusive preflight.
+_PROBE = (
+    "const p=require('@playwright/test'),fs=require('fs'),o={};"
+    "for(const e of['chromium','firefox','webkit']){"
+    "try{o[e]=fs.existsSync(p[e].executablePath())}catch(_){o[e]=false}}"
+    "process.stdout.write(JSON.stringify(o))"
+)
+
 
 class E2eTests(Checker):
     name = "e2e_tests"
@@ -51,7 +74,22 @@ class E2eTests(Checker):
         report = CheckReport(stage=self._stage)
         cwd = Path.cwd()
 
+        engines = self._installed_engines(cwd)
+
         for project in PROJECTS:
+            engine = PROJECT_ENGINE.get(project)
+            # Only skip when the probe conclusively reports the binary absent
+            # (engines is not None and the engine is False). An inconclusive
+            # probe (engines is None) falls through and launches normally.
+            if engines is not None and engine and not engines.get(engine, True):
+                report.add(
+                    self.name,
+                    f"e2e engine '{project}' ({engine}) browser binary missing "
+                    f"— run 'pnpm -w exec playwright install {engine}'",
+                    severity="error",
+                )
+                continue
+
             try:
                 result = subprocess.run(
                     [*PLAYWRIGHT_CMD, "--project", project],
@@ -90,6 +128,26 @@ class E2eTests(Checker):
                     severity="error",
                 )
         return report
+
+    def _installed_engines(self, cwd: Path) -> dict | None:
+        """Map engine name -> bool (binary present). None if inconclusive."""
+        try:
+            result = subprocess.run(
+                ["node", "-e", _PROBE],
+                capture_output=True,
+                text=True,
+                cwd=cwd,
+                timeout=30,
+            )
+        except (FileNotFoundError, subprocess.TimeoutExpired, OSError):
+            return None
+        if result.returncode != 0:
+            return None
+        try:
+            data = json.loads(result.stdout.strip())
+        except (json.JSONDecodeError, ValueError):
+            return None
+        return data if isinstance(data, dict) else None
 
     def _parse_failures(self, stdout: str, report: CheckReport) -> None:
         try:
