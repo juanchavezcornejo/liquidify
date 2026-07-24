@@ -222,6 +222,32 @@ class TestCommandRegression:
             )
 
 
+class TestNonChromiumIgnoresSnapshots:
+    # Only chromium `visual` baselines gate (visual_regression.py GATE_PROJECTS).
+    # WebKit/Firefox render glass differently and lack CI-valid baselines, so
+    # the gate runs them with --ignore-snapshots: behavioral assertions execute,
+    # screenshot expectations are skipped. Without this, every component's
+    # webkit/firefox toHaveScreenshot fails in CI Linux (283 failures observed).
+    def test_non_gating_projects_ignore_snapshots(self, patch_run):
+        calls = patch_run(_fake_proc(returncode=0, stdout='{"suites":[]}'))
+        _run()
+        for cmd in _pw_calls(calls):
+            project = cmd[cmd.index("--project") + 1]
+            has_flag = "--ignore-snapshots" in cmd
+            if project in mod.SNAPSHOT_GATING_PROJECTS:
+                assert not has_flag, f"{project} must keep screenshot gating"
+            else:
+                assert has_flag, f"{project} must skip screenshots (no CI baseline)"
+
+    def test_chromium_still_gates_screenshots(self, patch_run):
+        calls = patch_run(_fake_proc(returncode=0, stdout='{"suites":[]}'))
+        _run()
+        chromium = [c for c in _pw_calls(calls)
+                    if c[c.index("--project") + 1] == "visual"]
+        assert chromium, "chromium visual project must run"
+        assert "--ignore-snapshots" not in chromium[0]
+
+
 class TestTimeoutBudget:
     # A hung suite must be bounded at the Playwright layer (clean stop, JSON
     # report emitted) rather than only by the outer subprocess SIGKILL (which

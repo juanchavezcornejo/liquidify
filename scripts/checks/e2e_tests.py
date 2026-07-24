@@ -53,6 +53,19 @@ PLAYWRIGHT_CMD = [
 # semantics (same tests, same pass criteria) and removes the races.
 PROJECTS = ("visual", "visual-webkit", "visual-firefox")
 
+# Only chromium's `toHaveScreenshot` baselines gate (they are the committed,
+# CI-Linux-matching regression set — same engine visual_regression.py enforces
+# via GATE_PROJECTS). WebKit/Firefox render glass differently by design and
+# their per-component visual baselines "still need human pixel-review before
+# they could gate" (playwright.config.ts) — several are macOS-rendered or
+# uncommitted, so running their screenshot assertions in CI Linux fails every
+# component. Run the non-chromium projects with `--ignore-snapshots`: their
+# behavioral assertions (activation / keyboard / a11y / geometry — the point
+# of the cross-engine matrix) still execute; only the screenshot expectations
+# are skipped. Chromium keeps its screenshots. Keep in sync with the
+# GATE_PROJECTS rationale in visual_regression.py.
+SNAPSHOT_GATING_PROJECTS = ("visual",)
+
 # Each Playwright project binds to one browser engine (via its `devices`
 # preset). The preflight below maps project -> engine so a missing binary
 # fails fast with one actionable line instead of a per-test launch storm
@@ -102,9 +115,15 @@ class E2eTests(Checker):
                 )
                 continue
 
+            cmd = [*PLAYWRIGHT_CMD, "--project", project]
+            # Non-gating engines run behavioral assertions only — skip their
+            # screenshot expectations (no CI-valid baseline; see above).
+            if project not in SNAPSHOT_GATING_PROJECTS:
+                cmd.append("--ignore-snapshots")
+
             try:
                 result = subprocess.run(
-                    [*PLAYWRIGHT_CMD, "--project", project],
+                    cmd,
                     capture_output=True,
                     text=True,
                     cwd=cwd,

@@ -99,10 +99,13 @@ export default defineConfig({
     // either non-Chromium project (visual_regression.py `GATE_PROJECTS` is
     // chromium-only): Safari and Firefox render glass differently by design,
     // so their per-component *visual* baselines still need human pixel-review
-    // before they could gate. `@browser-matrix` specs are activation/keyboard/
-    // a11y/geometry assertions (not `toHaveScreenshot`), so they carry no such
-    // baseline-review dependency and are safe to run unconditionally once the
-    // firefox binary is installed (ci.yml `playwright install`).
+    // before they could gate. Many `@browser-matrix` specs DO carry a
+    // `toHaveScreenshot` (the "per-engine visual" assertions), so the e2e
+    // gate (e2e_tests.py) runs the non-chromium projects with
+    // `--ignore-snapshots` — their behavioral assertions (activation/keyboard/
+    // a11y/geometry) execute and gate, while the screenshot expectations are
+    // skipped until a reviewed, CI-matching baseline exists. Only the firefox
+    // binary being installed (ci.yml `playwright install`) is required.
     {
       name: 'visual-firefox',
       use: { ...devices['Desktop Firefox'] },
