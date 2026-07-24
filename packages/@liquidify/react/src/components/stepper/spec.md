@@ -32,6 +32,8 @@ not a sliding lens.
 The root is a focusable `<div role="spinbutton">` carrying the accessible value
 attributes and keyboard handler — mirroring Slider's choice of a role-bearing
 `<div>` over a native element, which would forfeit the glass capsule rendering.
+`ref` is typed `Ref<HTMLDivElement>` (charter §4) and attaches to this
+`role="spinbutton"` root — the semantic root, not the glass capsule.
 The root carries `aria-valuenow` (= current value), `aria-valuemin` (= `min`),
 `aria-valuemax` (= `max`), optional `aria-valuetext`, `aria-disabled` when
 disabled, and a required accessible name (`aria-label` or `aria-labelledby`).
@@ -72,37 +74,48 @@ rendered light + dark:
 |-----------------|--------------------------|-------|
 | States & Content | `"States"` + value/label content of `"Variants"` | Enabled / Disabled / at-min (+ at-max inferred) / live-label content (`"Quantity: 3"` → `"Quantity: 4"`). |
 | Styles          | `"Variants"` | value-bound (`Quantity: \(qty)`), bounded-range (`Bounded 0–10`), callback-only (`Custom actions`). |
+| Controlled      | value/onChange round-trip | a live, controlled stepper — `value` + `onChange` round-trip through parent `useState`, caption mirrors the committed count. |
 
 No in-story provider wrappers — dark scheme is the Storybook global toggle
 (ADR-0020, `no_story_styling`).
 
 ## Variants
 
-`variant?: "value" | "callback"`, default `"value"`. These map the two SwiftUI
-initializer families onto one discriminant prop:
+Stepper exposes **no** `variant` (presentation-style) axis. Per the API charter
+(`docs/api-conventions.md` §6), `variant` is reserved exclusively for the Apple
+style-vocabulary axis (SwiftUI's `.xxxStyle(_:)` modifier family); Stepper's
+value/callback split is a **behavioural mode**, not a style, so it is not a
+`variant` value. The two SwiftUI initialiser families instead map onto a
+**discriminated props union**, `StepperProps = StepperValueProps |
+StepperCallbackProps`, with the active mode **inferred from the props
+supplied** — never a discriminant prop:
 
-| Variant      | Trigger                    | Behaviour |
-|--------------|----------------------------|-----------|
-| `"value"`    | default (no `onIncrement`/`onDecrement` without a value prop) | Value-bound form: the controlled-numeric triad (ADR-0015) drives the displayed value. Clamped to `[min, max]`; at a bound, the corresponding segment dims. The SwiftUI analogue of `Stepper(value:in:step:label:)`. |
-| `"callback"` | `onIncrement` / `onDecrement` supplied without `value`/`defaultValue` | Callback-only form: no value binding; both segments are always active; pressing fires the callback only. The SwiftUI analogue of `Stepper(_:onIncrement:onDecrement:)`. The iOS a11y tree exposes `val=null` for this form. |
+| Mode                          | Trigger                    | Behaviour |
+|-------------------------------|-----------------------------|-----------|
+| `StepperValueProps` (default) | no `onIncrement`/`onDecrement` | Value-bound form: the controlled-numeric triad (ADR-0015) drives the displayed value. Clamped to `[min, max]`; at a bound, the corresponding segment dims. The SwiftUI analogue of `Stepper(value:in:step:label:)`. |
+| `StepperCallbackProps`        | `onIncrement` / `onDecrement` supplied | Callback-only form: no value binding; both segments are always active; pressing fires the callback only. The SwiftUI analogue of `Stepper(_:onIncrement:onDecrement:)`. The iOS a11y tree exposes `val=null` for this form. |
 
-The two variants share the same single glass capsule rendering; only the value
-wiring and segment-disable logic differ. `tint` is not a supported axis for
-Stepper (the demo renders no accent; see Tokens).
+The two arms share the same single glass capsule rendering; only the value
+wiring and segment-disable logic differ. Each arm types the OPPOSITE arm's
+props `never` (the value-binding props on the callback arm, and
+`onIncrement`/`onDecrement` on the value arm), so a props object combining
+both modes — e.g. `value` alongside `onIncrement` — is a compile-time error,
+not a runtime ambiguity. `tint` is not a supported axis for Stepper (the demo
+renders no accent; see Tokens).
 
 ### SwiftUI → React prop map
 
 | SwiftUI `Stepper` | React `<Stepper>` | Notes |
 |-------------------|-------------------|-------|
-| `value: Binding<V>` | `value` (controlled) / `defaultValue` (uncontrolled seed) | The controlled-numeric triad (ADR-0015). A `Binding` splits into controlled `value` + `onChange`, or uncontrolled `defaultValue`. Presence selects `variant="value"`. |
-| `in: ClosedRange<V>` | `min` / `max` | Inclusive range bounds. Demo uses `0...10`, `0...5`. Omitting both defaults to unbounded (`-Infinity` / `Infinity`). |
-| `step: V.Stride` | `step` | Increment/decrement magnitude. SwiftUI default `1`; demo never sets it explicitly. React default `1`. |
+| `value: Binding<V>` | `value` (controlled) / `defaultValue` (uncontrolled seed) | The controlled-numeric triad (ADR-0015), on the `StepperValueProps` arm. A `Binding` splits into controlled `value` + `onChange`, or uncontrolled `defaultValue`. Presence selects the value arm — the default when neither `onIncrement` nor `onDecrement` is supplied. |
+| `in: ClosedRange<V>` | `min` / `max` | Inclusive range bounds, `StepperValueProps` only. Demo uses `0...10`, `0...5`. Omitting both defaults to unbounded (`-Infinity` / `Infinity`). |
+| `step: V.Stride` | `step` | Increment/decrement magnitude, `StepperValueProps` only. SwiftUI default `1`; demo never sets it explicitly. React default `1` — a zero, `NaN`, non-finite, or **negative** `step` also coerces to `1` (a negative step no longer reverses direction). |
 | `init(_ titleKey:)` / `label: () -> Label` | `children` (ReactNode / string) | Leading visible label content rendered next to the capsule **through the `Text` primitive** (default `variant="body"` / `color="primary"`) when `children` is a string/number; a label *element* the consumer passes is rendered as-is (no double-wrap, ADR-0028). The accessible name is sourced from `aria-label` / `aria-labelledby`, not `children`. Demo: `"Quantity: \(qty)"`, `Text("Bounded 0–10")`, `"Custom actions"`. |
 | `.font(_:)` / `.foregroundStyle(_:)` on the label | `labelProps` (`Pick<TextProps, …>`) | Per-instance typography override forwarded to the internal `Text` (token-backed axes only — `variant`/`weight`/`color`/`tint`/`tracking`/…; ADR-0028). Spread last, so an explicit value wins over the `body`/`primary` default. Applies only to string/number `children`. |
-| `onIncrement: (() -> Void)?` | `onIncrement?` | Callback-only mode (`variant="callback"`). Fires on each `+` press. |
-| `onDecrement: (() -> Void)?` | `onDecrement?` | Callback-only mode. Fires on each `−` press. |
-| `onEditingChanged: (Bool) -> Void` | `onEditingChanged?(editing: boolean)` | Fires `true` on segment press-start, `false` on release. Optional; mirrors Slider's adoption of this pattern. |
-| `.disabled(true)` | `disabled` (from `ControlProps`) | Whole-control dim; both segments inert. |
+| `onIncrement: (() -> Void)?` | `onIncrement?` | Callback mode (`StepperCallbackProps`), the discriminant. Fires on each `+` press. |
+| `onDecrement: (() -> Void)?` | `onDecrement?` | Callback mode (`StepperCallbackProps`), the discriminant. Fires on each `−` press. |
+| `onEditingChanged: (Bool) -> Void` | `onEditingChanged?(editing: boolean)` | Fires `true` on segment press-start, `false` on release. Optional; shared by both arms; mirrors Slider's adoption of this pattern. |
+| `.disabled(true)` | `disabled` (from `ControlProps`) | Whole-control dim; both segments inert. Shared by both arms. |
 | `format:` (FormatStyle variants) | (out of scope v1) | Deferred number-formatting forms. |
 | `.tint(_:)` | (not present) | No tint axis for Stepper (demo renders no accent). |
 
@@ -119,7 +132,7 @@ states plus the segment-level dim as a derived overlay:
 | `at-max` | Increment (`+`) segment glyph dims to `--lq-color-label-tertiary`; decrement (`−`) stays full strength; capsule geometry/material unchanged. | `data-state="idle" data-at-max` on root; `data-at-max` on increment segment |
 | `at-both` | Both bounds hit simultaneously (`min === max`); both glyphs dim; functionally identical to `disabled` but structurally distinct. | `data-at-min data-at-max` on root |
 | `focused` | `:focus-visible` ring on the root; visible on keyboard nav only. | native `:focus-visible` |
-| `disabled` | Both segments dimmed uniformly by `--lq-stepper-disabled-opacity`; both inert; `pointer-events: none`. | `data-disabled` on root; `aria-disabled="true"` |
+| `disabled` | Both segments dimmed uniformly by `opacity: var(--lq-opacity-muted)` on the capsule; both inert; `pointer-events: none`. | `data-disabled` on root; `aria-disabled="true"` |
 
 **Full transition matrix:**
 
@@ -156,21 +169,30 @@ thin capsule never falls below the touch floor.
   when bounded, or `0` when unbounded), `onChange(next: number)`. Passing `value`
   switches to controlled; otherwise `defaultValue` seeds internal state. `onChange`
   always fires with the next clamped/snapped value in BOTH controlled and
-  uncontrolled modes.
+  uncontrolled modes. The controlled/uncontrolled state itself is driven by the
+  shared `useControllableState` machine (audit §6.1): mode is
+  `value !== undefined`, resolved every render; a same-value/at-bound request
+  emits nothing via its `shouldNotify` no-op policy; and a post-mount
+  controlled↔uncontrolled switch is unsupported and warns in dev (§8 controlled
+  contract).
 - **Value model:** `min` (default `undefined` / `-Infinity` for unbounded),
   `max` (default `undefined` / `Infinity` for unbounded), `step` (default `1`).
   Every produced value is clamped: `Math.min(max, Math.max(min, value))`. When `min`
   and `max` are both `undefined`, no clamping is applied. The `value` and
   `defaultValue` props are themselves clamped into `[min, max]` on mount.
+  `step` must be POSITIVE: a zero, `NaN`, non-finite, OR NEGATIVE `step`
+  coerces to the default `1` (a negative `step` no longer reverses which
+  direction a press moves the value — every resolved value stays finite).
 - **Decrement press** → value decreases by `step`; if the result equals `min` the
   decrement segment becomes inert (`data-at-min`). If value is already `min` (or
   `disabled`), the tap is a no-op.
 - **Increment press** → value increases by `step`; if the result equals `max` the
   increment segment becomes inert (`data-at-max`). If value is already `max` (or
   `disabled`), the tap is a no-op.
-- **Callback-only mode** (`variant="callback"`): `onIncrement` fires on `+` press,
-  `onDecrement` fires on `−` press; no internal value or bound-clamping applies;
-  both segments are always enabled.
+- **Callback-only mode** (`StepperCallbackProps`, inferred from `onIncrement`/
+  `onDecrement`): `onIncrement` fires on `+` press, `onDecrement` fires on `−`
+  press; no internal value or bound-clamping applies; both segments are always
+  enabled.
 - **Press feedback** (HIG design intent, ADR-0005): a brief per-segment press
   highlight + spring settle driven by `GlassPrimitive` on the capsule. The pressed
   segment's glass layer activates the engine's press-state idle mode.
@@ -179,11 +201,15 @@ thin capsule never falls below the touch floor.
 - **Autorepeat (press-and-hold):** not shipped in v1 (deferred; see Out of scope).
   Single-step-per-press only.
 - **Keyboard** (WAI-ARIA APG spinbutton pattern, ADR-0017): on the `role="spinbutton"`
-  root, `↑` increments by `step`; `↓` decrements by `step`; `Home` sets to `min`
-  (if defined); `End` sets to `max` (if defined); `PageUp` increments by `step × 10`
+  root, `↑` increments by `step`; `↓` decrements by `step`; `Home` sets to the
+  COERCED-FINITE lower bound (if bounded — a no-op when `min` is undefined,
+  `NaN`, or non-finite); `End` sets to the coerced-finite upper bound (if
+  bounded, same no-op rule); `PageUp` increments by `step × 10`
   (the macOS Shift-click quick-change analogue); `PageDown` decrements by `step × 10`.
   Each key press `preventDefault`s, clamps the result, fires `onChange`, and updates
-  `aria-valuenow`.
+  `aria-valuenow`. Home/End resolving against the coerced-finite bound (rather
+  than the raw `min`/`max` prop) preserves the invariant that every resolved
+  value is finite — an unbounded axis's Home/End never jumps to `±Infinity`.
 - **Touch:** 44pt minimum hit target per segment (coarse-pointer media query).
 - **Disabled:** neither segment nor root is focusable (`tabIndex={-1}` on root,
   `disabled` on segment buttons); `pointer-events: none` on root; `aria-disabled`
@@ -206,10 +232,20 @@ thin capsule never falls below the touch floor.
   pointer-operable and screen-reader-pressable; keyboard value editing goes through
   the root `spinbutton` arrow-key handler.
 - **Accessible name** is required on the root — supply `aria-label` or
-  `aria-labelledby`. The segments derive their names from the root `aria-label`
-  + the `"Decrement"` / `"Increment"` suffix. The control renders its own visible
-  text if `children` is provided; the accessible name still comes from
-  `aria-label` / `aria-labelledby`, which is mandatory.
+  `aria-labelledby`. The control renders its own visible text if `children` is
+  provided; the accessible name still comes from `aria-label` /
+  `aria-labelledby`, which is mandatory.
+- **Segment accessible name derivation:** when `aria-label` is supplied, each
+  segment carries the iOS a11y literal `aria-label="<label>, Decrement"` /
+  `aria-label="<label>, Increment"` (unchanged). When ONLY `aria-labelledby`
+  is supplied (no `aria-label`), each segment instead chains
+  `aria-labelledby` to the root's labelled element ID PLUS a local
+  visually-hidden `"Decrement"` / `"Increment"` suffix node's ID — computing an
+  accessible name equivalent to `"<label> Decrement"` / `"<label> Increment"`.
+  This never produces the malformed leading-comma string (`", Decrement"`) an
+  empty-label fallback would; `aria-labelledby` always wins over `aria-label`
+  per the HTML accessible-name algorithm, so the chain is applied only when
+  `aria-label` is absent.
 - **Keyboard map** (APG spinbutton, normative):
 
   | Key | Action |
@@ -262,10 +298,12 @@ via `GlassPrimitive` is allowed inline).
 - **At-limit glyph dim:** `--lq-color-label-tertiary` for the inert segment glyph
   (the reduced-opacity/secondary-label colour); replaces `--lq-color-label-primary`
   on the bound-hit segment.
-- **Whole-control disabled opacity:** `--lq-stepper-disabled-opacity` (a
-  component-local custom property referencing `--lq-opacity-disabled`); applied
-  uniformly to both segments' glyph and container when `disabled` is set. Distinct
-  from the per-segment at-limit dim.
+- **Whole-control disabled opacity:** `opacity: var(--lq-opacity-muted)` applied
+  to `.lq-stepper-capsule` under `.lq-stepper[data-disabled]` — a uniform
+  whole-capsule fade over the glyphs, divider, AND glass fill together (not a
+  component-local `--lq-stepper-disabled-opacity` custom property; there is no
+  such token). Distinct from the per-segment at-limit dim, which uses
+  `--lq-opacity-faint` + `--lq-color-label-secondary` on the individual segment.
 - **Centre divider:** `--lq-color-separator` (the tertiary-stroke hairline
   colour).
 - **Capsule radius:** `--lq-radius-pill` (fully rounded ends).

@@ -19,9 +19,9 @@
 
 /// <reference types="@testing-library/jest-dom" />
 import { Theme } from "@liquidify/glass"
-import { cleanup, fireEvent, render } from "@testing-library/react"
-import type { ReactElement } from "react"
-import { afterEach, describe, expect, it, vi } from "vitest"
+import { cleanup, fireEvent, render, waitFor } from "@testing-library/react"
+import { createRef, type ReactElement } from "react"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { Popup } from "./popup"
 
 afterEach(() => {
@@ -254,6 +254,26 @@ describe("Popup — close animation", () => {
     expect(document.body.querySelector(".lq-popup-content")).not.toBeInTheDocument()
   })
 
+  it("unmounts at once on close when no exit animation actually runs (exit-hold safety valve)", () => {
+    // A custom stateVocab (Tooltip's shown/hidden) matches no bloom-out
+    // keyframes, so animationend never fires — the valve checks the Web
+    // Animations API after the closing commit and unmounts on zero running
+    // animations. jsdom has no getAnimations; stub an empty registry.
+    stubMotion(false)
+    const proto = window.HTMLElement.prototype as HTMLElement & { getAnimations?: () => Animation[] }
+    const previousGetAnimations = proto.getAnimations
+    proto.getAnimations = () => []
+    try {
+      const { rerender } = render(<Basic open />)
+      expect(document.body.querySelector(".lq-popup-content")).toBeInTheDocument()
+      rerender(<Basic open={false} />)
+      expect(document.body.querySelector(".lq-popup-content")).not.toBeInTheDocument()
+    } finally {
+      if (previousGetAnimations === undefined) Reflect.deleteProperty(proto, "getAnimations")
+      else proto.getAnimations = previousGetAnimations
+    }
+  })
+
   it("unmounts at once on close under reduced motion (no exit animation)", () => {
     stubMotion(true)
     const { rerender } = render(<Basic open />)
@@ -369,5 +389,401 @@ describe("Popup — theme re-stamp", () => {
   it("stamps no color-scheme when there is no enclosing <Theme>", () => {
     render(<Basic defaultOpen />)
     expect((document.body.querySelector(".lq-popup-content") as HTMLElement).style.colorScheme).toBe("")
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 6. Production-grade positioning (audit §6.3, decided §16.9)
+// ---------------------------------------------------------------------------
+// Contract pinned by these tests — the engine choice (proven floating library
+// vs in-house placement matrix) stays free as long as it satisfies them:
+//
+//   - `data-placement` on the panel carries the RESOLVED physical side after
+//     collision handling (flip) and logical-placement resolution (RTL).
+//   - The geometry layer stamps the resolved panel position on the panel as
+//     `--lq-popup-x` / `--lq-popup-y` (px, viewport coordinates of the panel's
+//     top-left corner), shifted along the alignment axis so the panel stays
+//     inside the viewport with the default collision padding of 8px.
+//   - It stamps `--lq-popup-available-width` / `--lq-popup-available-height`
+//     (px) — the space available to the panel on its resolved side — so the
+//     content can max-size itself (long menus scroll instead of overflowing).
+//   - `placement` additionally accepts the logical sides `"start"` / `"end"`,
+//     resolved against the document direction (LTR: start→left, end→right;
+//     RTL mirrored).
+//
+// Floating engines resolve positions asynchronously (promise-based), so every
+// geometry assertion polls via `waitFor`.
+describe("Popup — production positioning (§6.3/§16.9)", () => {
+  const VIEWPORT = { width: 1024, height: 768 } as const
+  const COLLISION_PADDING = 8
+
+  const domRect = (left: number, top: number, width: number, height: number): DOMRect =>
+    ({
+      x: left,
+      y: top,
+      left,
+      top,
+      width,
+      height,
+      right: left + width,
+      bottom: top + height,
+      toJSON: () => ({}),
+    }) as DOMRect
+
+  let rectSpy: ReturnType<typeof vi.spyOn> | undefined
+
+  /** Route rect measurement by element: trigger rect, panel rect, else viewport. */
+  const stubRects = (trigger: DOMRect, panel: DOMRect): void => {
+    rectSpy = vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+      if (this.classList.contains("lq-popup-trigger") || this.closest(".lq-popup-trigger") !== null) return trigger
+      // The caret nub measures as a point (before the panel routing — it lives
+      // INSIDE the panel) so the arrow middleware resolves its ideal centre.
+      if (this.classList.contains("lq-popup-caret")) return domRect(0, 0, 0, 0)
+      if (this.classList.contains("lq-popup-content") || this.closest(".lq-popup-content") !== null) return panel
+      return domRect(0, 0, VIEWPORT.width, VIEWPORT.height)
+    })
+  }
+
+  // jsdom reports zero client sizes and no ResizeObserver; pin a deterministic
+  // viewport so any engine (library or in-house) measures the same geometry.
+  const originalOffsetWidth = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "offsetWidth")
+  const originalOffsetHeight = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "offsetHeight")
+
+  beforeEach(() => {
+    Object.defineProperty(window, "innerWidth", { configurable: true, writable: true, value: VIEWPORT.width })
+    Object.defineProperty(window, "innerHeight", { configurable: true, writable: true, value: VIEWPORT.height })
+    Object.defineProperty(document.documentElement, "clientWidth", { configurable: true, value: VIEWPORT.width })
+    Object.defineProperty(document.documentElement, "clientHeight", { configurable: true, value: VIEWPORT.height })
+    Object.defineProperty(HTMLElement.prototype, "offsetWidth", {
+      configurable: true,
+      get(this: HTMLElement) {
+        return this.getBoundingClientRect().width
+      },
+    })
+    Object.defineProperty(HTMLElement.prototype, "offsetHeight", {
+      configurable: true,
+      get(this: HTMLElement) {
+        return this.getBoundingClientRect().height
+      },
+    })
+    if (typeof globalThis.ResizeObserver === "undefined") {
+      vi.stubGlobal(
+        "ResizeObserver",
+        class {
+          observe(): void {}
+          unobserve(): void {}
+          disconnect(): void {}
+        },
+      )
+    }
+  })
+
+  afterEach(() => {
+    rectSpy?.mockRestore()
+    rectSpy = undefined
+    Reflect.deleteProperty(document.documentElement, "clientWidth")
+    Reflect.deleteProperty(document.documentElement, "clientHeight")
+    if (originalOffsetWidth) Object.defineProperty(HTMLElement.prototype, "offsetWidth", originalOffsetWidth)
+    if (originalOffsetHeight) Object.defineProperty(HTMLElement.prototype, "offsetHeight", originalOffsetHeight)
+    vi.unstubAllGlobals()
+    document.documentElement.removeAttribute("dir")
+  })
+
+  const panelEl = (): HTMLElement => document.body.querySelector(".lq-popup-content") as HTMLElement
+
+  it("flips bottom→top when there is no room below the trigger", async () => {
+    // Trigger sits 28px above the bottom edge; a 300px-tall panel cannot fit
+    // below but fits comfortably above → the resolved side must flip to top.
+    stubRects(domRect(400, 700, 120, 40), domRect(0, 0, 200, 300))
+    render(<Basic placement="bottom" />)
+    openTrigger()
+    await waitFor(() => {
+      expect(panelEl()).toHaveAttribute("data-placement", "top")
+    })
+  })
+
+  it("keeps the requested side when the panel fits (no gratuitous flip)", async () => {
+    stubRects(domRect(400, 100, 120, 40), domRect(0, 0, 200, 300))
+    render(<Basic placement="bottom" />)
+    openTrigger()
+    await waitFor(() => {
+      expect(panelEl()).toHaveAttribute("data-placement", "bottom")
+    })
+  })
+
+  it("shifts along the alignment axis to stay inside the viewport padding", async () => {
+    // Trigger hugs the left edge (centre x = 20); a 300px-wide centre-aligned
+    // panel would start at x = -130. The engine must shift it right so the
+    // panel sits fully inside the viewport with the 8px collision padding —
+    // and shifting, not flipping, keeps the resolved side "bottom".
+    stubRects(domRect(0, 300, 40, 30), domRect(0, 0, 300, 150))
+    render(<Basic placement="bottom" />)
+    openTrigger()
+    await waitFor(() => {
+      const panel = panelEl()
+      const x = Number.parseFloat(panel.style.getPropertyValue("--lq-popup-x"))
+      const y = Number.parseFloat(panel.style.getPropertyValue("--lq-popup-y"))
+      expect(Number.isNaN(x)).toBe(false)
+      expect(Number.isNaN(y)).toBe(false)
+      expect(x).toBeGreaterThanOrEqual(COLLISION_PADDING)
+      expect(x + 300).toBeLessThanOrEqual(VIEWPORT.width - COLLISION_PADDING)
+      expect(y).toBeGreaterThanOrEqual(330) // still below the trigger
+      expect(panel).toHaveAttribute("data-placement", "bottom")
+    })
+  })
+
+  it("keeps the caret pointing at the trigger after a shift adjustment", async () => {
+    // Same edge-hugging setup as the shift test: the panel slides right, so a
+    // hard-centred caret would no longer point at the trigger. The stamped
+    // caret centre (--lq-popup-caret-x, panel-relative) must land back on the
+    // trigger's centre x (viewport 20) after the shift.
+    stubRects(domRect(0, 300, 40, 30), domRect(0, 0, 300, 150))
+    render(<Basic placement="bottom" caret />)
+    openTrigger()
+    await waitFor(() => {
+      const panel = panelEl()
+      const x = Number.parseFloat(panel.style.getPropertyValue("--lq-popup-x"))
+      const caretX = Number.parseFloat(panel.style.getPropertyValue("--lq-popup-caret-x"))
+      expect(Number.isNaN(x)).toBe(false)
+      expect(Number.isNaN(caretX)).toBe(false)
+      expect(x + caretX).toBe(20) // trigger centre in viewport coordinates
+    })
+  })
+
+  it("re-resolves the stamped position when the anchor moves (scroll/resize reflow)", async () => {
+    // First pass: trigger at y=100 → panel top = 100 + 40 + 8px gap = 148.
+    stubRects(domRect(400, 100, 120, 40), domRect(0, 0, 200, 150))
+    render(<Basic placement="bottom" />)
+    openTrigger()
+    await waitFor(() => {
+      expect(Number.parseFloat(panelEl().style.getPropertyValue("--lq-popup-y"))).toBe(148)
+    })
+    // The anchor moves (as a scroll would move it) and the scroll fires: the
+    // observer must re-resolve, not merely not-throw — the stamped position
+    // follows the anchor to 300 + 40 + 8 = 348.
+    rectSpy?.mockRestore()
+    stubRects(domRect(400, 300, 120, 40), domRect(0, 0, 200, 150))
+    fireEvent.scroll(window)
+    await waitFor(() => {
+      expect(Number.parseFloat(panelEl().style.getPropertyValue("--lq-popup-y"))).toBe(348)
+    })
+  })
+
+  describe("cross-axis alignment (corner seating)", () => {
+    const trigger = domRect(400, 100, 120, 40)
+    const panel = domRect(0, 0, 200, 150)
+
+    const Aligned = (props: { align: "start" | "end" }): ReactElement => (
+      <Popup placement="bottom" align={props.align}>
+        <Popup.Trigger>Show actions</Popup.Trigger>
+        <Popup.Content role="menu" aria-label="Actions">
+          <button type="button">Take Photo</button>
+        </Popup.Content>
+      </Popup>
+    )
+
+    it("align='start' seats the panel's left edge on the trigger's left edge", async () => {
+      stubRects(trigger, panel)
+      render(<Aligned align="start" />)
+      openTrigger()
+      await waitFor(() => {
+        expect(panelEl()).toHaveAttribute("data-align", "start")
+        expect(Number.parseFloat(panelEl().style.getPropertyValue("--lq-popup-x"))).toBe(400)
+      })
+    })
+
+    it("align='end' seats the panel's right edge on the trigger's right edge", async () => {
+      stubRects(trigger, panel)
+      render(<Aligned align="end" />)
+      openTrigger()
+      await waitFor(() => {
+        expect(panelEl()).toHaveAttribute("data-align", "end")
+        // trigger right edge 520 − panel width 200 = 320.
+        expect(Number.parseFloat(panelEl().style.getPropertyValue("--lq-popup-x"))).toBe(320)
+      })
+    })
+
+    it("defaults to centre alignment (data-align='center', panel centred on the trigger)", async () => {
+      stubRects(trigger, panel)
+      render(<Basic placement="bottom" />)
+      openTrigger()
+      await waitFor(() => {
+        expect(panelEl()).toHaveAttribute("data-align", "center")
+        // trigger centre 460 − half the panel width 100 = 360.
+        expect(Number.parseFloat(panelEl().style.getPropertyValue("--lq-popup-x"))).toBe(360)
+      })
+    })
+  })
+
+  it("stamps --lq-popup-available-width/height for the resolved side", async () => {
+    // Trigger bottom edge at y = 140 → at most 628px of space below (before
+    // padding). The stamped available size lets content max-height itself.
+    stubRects(domRect(400, 100, 120, 40), domRect(0, 0, 200, 150))
+    render(<Basic placement="bottom" />)
+    openTrigger()
+    await waitFor(() => {
+      const panel = panelEl()
+      const availableWidth = Number.parseFloat(panel.style.getPropertyValue("--lq-popup-available-width"))
+      const availableHeight = Number.parseFloat(panel.style.getPropertyValue("--lq-popup-available-height"))
+      expect(Number.isNaN(availableWidth)).toBe(false)
+      expect(Number.isNaN(availableHeight)).toBe(false)
+      expect(availableHeight).toBeGreaterThan(0)
+      expect(availableHeight).toBeLessThanOrEqual(VIEWPORT.height - 140)
+      expect(availableWidth).toBeGreaterThan(0)
+      expect(availableWidth).toBeLessThanOrEqual(VIEWPORT.width)
+    })
+  })
+
+  it("stamps the caret cross-axis centre for a side placement (--lq-popup-caret-y)", async () => {
+    // A roomy centred trigger so a `right` placement resolves without flipping.
+    // A side placement makes the caret's free axis vertical, so the geometry
+    // layer reports caretY (not caretX) and the panel stamps --lq-popup-caret-y.
+    stubRects(domRect(500, 300, 100, 40), domRect(0, 0, 200, 150))
+    render(
+      <Popup placement="right">
+        <Popup.Trigger>Show actions</Popup.Trigger>
+        <Popup.Content role="menu" caret aria-label="Actions">
+          <button type="button">Take Photo</button>
+        </Popup.Content>
+      </Popup>,
+    )
+    openTrigger()
+    await waitFor(() => {
+      expect(panelEl()).toHaveAttribute("data-placement", "right")
+      expect(panelEl().style.getPropertyValue("--lq-popup-caret-y")).not.toBe("")
+    })
+  })
+
+  it("drops the prior resolved side on reopen so a fresh pass starts from the request (popup.tsx:359)", async () => {
+    stubRects(domRect(400, 100, 120, 40), domRect(0, 0, 200, 150))
+    const { rerender } = render(<Basic open placement="bottom" />)
+    // Wait for the first pass to resolve and stamp geometry — that also records
+    // the resolved side in state, the precondition for the reopen reset branch.
+    await waitFor(() => {
+      expect(panelEl().style.getPropertyValue("--lq-popup-x")).not.toBe("")
+    })
+    rerender(<Basic open={false} placement="bottom" />)
+    expect(document.body.querySelector(".lq-popup-content")).not.toBeInTheDocument()
+    // Reopen: the open edge carries a non-null resolved side from the prior pass,
+    // so the render-phase reset clears it before the new geometry pass.
+    rerender(<Basic open placement="bottom" />)
+    await waitFor(() => {
+      expect(panelEl()).toHaveAttribute("data-placement", "bottom")
+    })
+  })
+
+  describe("logical placement (RTL)", () => {
+    // A roomy centred trigger so collision handling never interferes with the
+    // logical→physical resolution under test.
+    const centredTrigger = domRect(500, 300, 100, 40)
+    const smallPanel = domRect(0, 0, 200, 150)
+
+    const Logical = (props: { placement: "start" | "end" }): ReactElement => (
+      <Popup placement={props.placement}>
+        <Popup.Trigger>Show actions</Popup.Trigger>
+        <Popup.Content role="menu" aria-label="Actions">
+          <button type="button">Take Photo</button>
+        </Popup.Content>
+      </Popup>
+    )
+
+    it("'end' resolves to the right side in LTR", async () => {
+      stubRects(centredTrigger, smallPanel)
+      render(<Logical placement="end" />)
+      openTrigger()
+      await waitFor(() => {
+        expect(panelEl()).toHaveAttribute("data-placement", "right")
+      })
+    })
+
+    it("'end' resolves to the left side under dir='rtl'", async () => {
+      document.documentElement.setAttribute("dir", "rtl")
+      stubRects(centredTrigger, smallPanel)
+      render(<Logical placement="end" />)
+      openTrigger()
+      await waitFor(() => {
+        expect(panelEl()).toHaveAttribute("data-placement", "left")
+      })
+    })
+
+    it("'start' resolves to the right side under dir='rtl'", async () => {
+      document.documentElement.setAttribute("dir", "rtl")
+      stubRects(centredTrigger, smallPanel)
+      render(<Logical placement="start" />)
+      openTrigger()
+      await waitFor(() => {
+        expect(panelEl()).toHaveAttribute("data-placement", "right")
+      })
+    })
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 7. Popup.Content ref (P0.B6) + PopupTrigger onClick passthrough (§6.3)
+// ---------------------------------------------------------------------------
+describe("Popup.Content — ref forwarding (P0.B6)", () => {
+  it("threads a consumer ref through to the panel DOM node", () => {
+    const ref = createRef<HTMLDivElement>()
+    render(
+      <Popup defaultOpen>
+        <Popup.Trigger>Show</Popup.Trigger>
+        <Popup.Content ref={ref} role="menu" aria-label="Actions">
+          <button type="button">x</button>
+        </Popup.Content>
+      </Popup>,
+    )
+    expect(ref.current).not.toBeNull()
+    expect(ref.current).toHaveClass("lq-popup-content")
+  })
+
+  it("the ref is null while closed and populated after open", () => {
+    const ref = createRef<HTMLDivElement>()
+    render(
+      <Popup>
+        <Popup.Trigger>Show</Popup.Trigger>
+        <Popup.Content ref={ref} role="menu" aria-label="Actions">
+          <button type="button">x</button>
+        </Popup.Content>
+      </Popup>,
+    )
+    expect(ref.current).toBeNull()
+    openTrigger()
+    expect(ref.current).not.toBeNull()
+    expect(ref.current).toBe(document.body.querySelector(".lq-popup-content"))
+  })
+})
+
+describe("Popup.Trigger — onClick passthrough (§6.3)", () => {
+  it("fires a consumer onClick on the non-asChild path, alongside the toggle", () => {
+    const onClick = vi.fn()
+    render(
+      <Popup>
+        <Popup.Trigger onClick={onClick}>Show</Popup.Trigger>
+        <Popup.Content role="menu" aria-label="Actions">
+          <button type="button">x</button>
+        </Popup.Content>
+      </Popup>,
+    )
+    openTrigger()
+    expect(onClick).toHaveBeenCalledTimes(1)
+    // Passthrough augments the built-in toggle — it must not replace it.
+    expect(document.body.querySelector(".lq-popup-content")).toBeInTheDocument()
+  })
+
+  it("does not fire the consumer onClick when disabled", () => {
+    const onClick = vi.fn()
+    render(
+      <Popup>
+        <Popup.Trigger disabled onClick={onClick}>
+          Show
+        </Popup.Trigger>
+        <Popup.Content role="menu" aria-label="Actions">
+          <button type="button">x</button>
+        </Popup.Content>
+      </Popup>,
+    )
+    openTrigger()
+    expect(onClick).not.toHaveBeenCalled()
+    expect(document.body.querySelector(".lq-popup-content")).not.toBeInTheDocument()
   })
 })

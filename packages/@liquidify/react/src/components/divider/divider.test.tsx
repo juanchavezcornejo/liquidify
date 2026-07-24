@@ -22,10 +22,11 @@
 
 /// <reference types="@testing-library/jest-dom" />
 import { cleanup, render, screen } from "@testing-library/react"
-import { createRef } from "react"
-import { afterEach, beforeEach, describe, expect, it } from "vitest"
+import type { Ref } from "react"
+import { createRef, StrictMode } from "react"
+import { afterEach, beforeEach, describe, expect, expectTypeOf, it } from "vitest"
 import { runAxeUnit } from "../../test-utils/axe-unit"
-import { Divider } from "./divider"
+import { Divider, type DividerProps } from "./divider"
 
 beforeEach(() => {
   document.documentElement.setAttribute("data-platform", "macos")
@@ -132,13 +133,15 @@ describe("Divider — className & glass seam", () => {
 })
 
 // ---------------------------------------------------------------------------
-// 4. ref forwarding
+// 4. ref forwarding (charter §4 rules 1/2/4 — ref narrowed to
+//    `Ref<HTMLDivElement>`, truthfully targeting the `role="separator"`
+//    root <div>)
 // ---------------------------------------------------------------------------
 describe("Divider — ref", () => {
-  it("forwards an object ref to the rendered root <div>", () => {
-    const ref = createRef<HTMLElement>()
+  it("forwards an object ref typed HTMLDivElement to the role=separator root", () => {
+    const ref = createRef<HTMLDivElement>()
     render(<Divider ref={ref} />)
-    expect(ref.current).toBeInstanceOf(HTMLElement)
+    expect(ref.current).toBeInstanceOf(HTMLDivElement)
     expect(ref.current?.tagName).toBe("DIV")
     expect(ref.current).toHaveClass("lq-divider")
   })
@@ -154,5 +157,40 @@ describe("Divider — ref", () => {
     )
     expect(node).toBeInstanceOf(HTMLElement)
     expect((node as HTMLElement | null)?.tagName).toBe("DIV")
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 5. Type contracts (charter §4) — compile-time, enforced by
+//    `pnpm run typecheck` (tsc --noEmit). `expectTypeOf` assertions run as
+//    harmless no-ops under `vitest run`; a `@ts-expect-error` line fails
+//    typecheck if the guarded error stops occurring (the contract regressed).
+// ---------------------------------------------------------------------------
+describe("Divider — type contracts", () => {
+  it("ref is narrowed to Ref<HTMLDivElement>", () => {
+    expectTypeOf<DividerProps["ref"]>().toEqualTypeOf<Ref<HTMLDivElement> | undefined>()
+  })
+
+  it("rejects a ref typed to a different element (type-only)", () => {
+    // @ts-expect-error — `Ref<HTMLSpanElement>` is not assignable to `Ref<HTMLDivElement>`.
+    const bad: DividerProps = { ref: createRef<HTMLSpanElement>() }
+    expect(bad).toBeDefined()
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 6. StrictMode teardown (§8 effect/transient-state contract — the
+//    obligatory-glass `useGlass` seam double-invokes under StrictMode)
+// ---------------------------------------------------------------------------
+describe("Divider — StrictMode", () => {
+  it("renders exactly one separator under StrictMode and tears down cleanly on unmount", () => {
+    const { unmount } = render(
+      <StrictMode>
+        <Divider />
+      </StrictMode>,
+    )
+    expect(screen.getAllByRole("separator")).toHaveLength(1)
+    expect(() => unmount()).not.toThrow()
+    expect(screen.queryByRole("separator")).not.toBeInTheDocument()
   })
 })

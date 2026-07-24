@@ -41,9 +41,18 @@
  * ```
  */
 import { useThemeContext } from "@liquidify/glass"
-import { type AnimationEvent, type ReactElement, type ReactNode, useCallback, useEffect, useRef, useState } from "react"
+import {
+  type AnimationEvent,
+  type ReactElement,
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react"
 import { createPortal } from "react-dom"
-import "../styles.css"
+import { hideOthers } from "./hide-others"
 
 /** Tab-stop selector for the modal focus trap (visible, enabled focusables). */
 const FOCUSABLE_SELECTOR =
@@ -131,6 +140,21 @@ export const Overlay = ({
   // The element focus returns to on close (APG dialog "focus returns to invoker").
   const restoreRef = useRef<HTMLElement | null>(null)
 
+  // SSR-safe portal gate. `createPortal` throws in the server renderer, so an
+  // OPEN overlay rendered via `renderToString` (a modal presentation whose
+  // open-state seed is `true`) must emit its content INLINE, not portalled.
+  // `typeof document` alone is insufficient under jsdom, where `document` is
+  // defined during `renderToString` too — so we detect the server render
+  // proper: `useSyncExternalStore` returns the server snapshot (`true`) during
+  // `renderToString` and the client snapshot (`false`, read synchronously on
+  // the very first client render) everywhere else, leaving client behaviour —
+  // and effect timing — unchanged.
+  const isServer = useSyncExternalStore(
+    () => () => {},
+    () => false,
+    () => true,
+  )
+
   // The enclosing <Theme>'s scheme, re-stamped on the portalled root so the
   // scrim's + card's light-dark() colours resolve outside the <Theme> DOM
   // subtree (the portal lives at <body>, beyond Theme's `display:contents` wrap).
@@ -164,40 +188,36 @@ export const Overlay = ({
     [isControlled, onOpenChange],
   )
 
-  // On open: remember the active element, then move focus into the panel (its
-  // first focusable, else the panel itself). On close: restore focus to the
-  // remembered invoker (effect cleanup).
+  // Focus management + background isolation share ONE effect because their
+  // ordering is load-bearing in a real browser (jsdom treats `inert` as a bare
+  // attribute, so only the nested_overlay_isolation browser gate sees it):
+  //
+  // - Open: capture the active element BEFORE hide-others stamps `inert` — a
+  //   browser blurs a focused element the moment an ancestor turns inert, so
+  //   stamping first would capture `<body>` and focus could never return.
+  // - Close: release hide-others BEFORE restoring focus — an inert ancestor
+  //   refuses `.focus()`, so restoring first would silently no-op.
+  //
+  // The isolation itself is the robust complement to aria-modal (whose
+  // AT/browser support is incomplete). The reference-counted hide-others
+  // manager stamps every top-level <body> child (never a live overlay's own
+  // portal root) `inert` + `aria-hidden`, and restores the SNAPSHOTTED
+  // pre-open state only when the final owner releases — so nested/stacked
+  // overlays never undo each other and a child that was already inert/hidden
+  // stays that way after close (audit P0.B5 / §16.10).
   useEffect(() => {
     if (!resolvedOpen) return
     restoreRef.current = document.activeElement as HTMLElement | null
-    const panel = panelRef.current
-    if (panel === null) return
-    const focusables = focusableWithin(panel)
-    ;(focusables[0] ?? panel).focus()
-    return () => {
-      restoreRef.current?.focus?.()
-    }
-  }, [resolvedOpen])
-
-  // Make the rest of the page inert while the modal is open — the robust
-  // complement to aria-modal (whose AT/browser support is incomplete). Mark
-  // every top-level <body> child except the portal root `inert` + `aria-hidden`,
-  // and restore on close so a screen-reader virtual cursor / find-in-page cannot
-  // reach the background (APG dialog-modal "hide others", as Radix/React-Aria do).
-  useEffect(() => {
-    if (!resolvedOpen) return
     const root = rootRef.current
-    if (root === null) return
-    const backgrounds = (Array.from(document.body.children) as HTMLElement[]).filter((el) => el !== root)
-    for (const el of backgrounds) {
-      el.setAttribute("inert", "")
-      el.setAttribute("aria-hidden", "true")
+    const release = root === null ? undefined : hideOthers(root)
+    const panel = panelRef.current
+    if (panel !== null) {
+      const focusables = focusableWithin(panel)
+      ;(focusables[0] ?? panel).focus()
     }
     return () => {
-      for (const el of backgrounds) {
-        el.removeAttribute("inert")
-        el.removeAttribute("aria-hidden")
-      }
+      release?.()
+      restoreRef.current?.focus?.()
     }
   }, [resolvedOpen])
 
@@ -277,5 +297,5 @@ export const Overlay = ({
     </div>
   )
 
-  return typeof document !== "undefined" ? createPortal(node, document.body) : node
+  return !isServer && typeof document !== "undefined" ? createPortal(node, document.body) : node
 }

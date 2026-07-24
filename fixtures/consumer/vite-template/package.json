@@ -1,0 +1,29 @@
+{
+  "name": "lq-consumer-fixture-vite",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "build": "vite build"
+  },
+  "dependencies": {
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "@liquidify/react": "file:./vendor/liquidify-react.tgz",
+    "@liquidify/glass": "file:./vendor/liquidify-glass.tgz",
+    "@liquidify/motion": "file:./vendor/liquidify-motion.tgz",
+    "@liquidify/tokens": "file:./vendor/liquidify-tokens.tgz"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.0",
+    "typescript": "^5.7.0",
+    "vite": "^6.0.0"
+  },
+  "pnpm": {
+    "overrides": {
+      "@liquidify/glass": "file:./vendor/liquidify-glass.tgz",
+      "@liquidify/motion": "file:./vendor/liquidify-motion.tgz",
+      "@liquidify/tokens": "file:./vendor/liquidify-tokens.tgz"
+    }
+  }
+}

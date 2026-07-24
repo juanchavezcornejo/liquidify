@@ -27,8 +27,15 @@ probe.
 | Package | Line coverage | Branch coverage |
 |---|---|---|
 | `@liquidify/glass` | 100% | 90% |
+| `@liquidify/motion` | 100% | 90% |
 | `@liquidify/react` and any future component package | 100% | 85% |
 | `@liquidify/tokens` | 100% | 85% |
+
+`@liquidify/motion` (LQ-audit §6.11) is held to the same floor as
+`@liquidify/glass` — both are engine-layer packages driving the render loop,
+not component surface — and `fresh_coverage` (P0.B3) enforces the same
+`scripts/checks/coverage_floor.FLOORS` table this ADR documents; the two
+never drift independently.
 
 **Every new test ships with a mutation probe** — a one-line patch to the
 implementation that should make the test fail. The probe is captured in the
@@ -36,8 +43,16 @@ commit body under a `Mutation-Probe:` trailer. The `commit-msg` hook enforces
 its presence for any commit that adds or modifies `*.test.tsx`, `*.test.ts`,
 or `*.e2e.spec.ts`.
 
-Coverage is measured by Vitest's v8 provider, output as JSON, parsed by
-`scripts/checks/coverage_floor.py`, enforced at `pre-push`.
+Coverage is measured by Vitest's v8 provider, output as JSON. As of
+LQ-audit P0.B3, `scripts/checks/fresh_coverage.py` is the sole authoritative
+generator: one `test:coverage` command per pre-push, writing to a run-
+specific directory keyed by the current tree's content hash, executed
+immediately before floors are read — stale run directories from earlier
+trees are purged first, so a report can never outlive the tree it was
+measured against. `scripts/checks/coverage_floor.py` reads the same
+`FLOORS` table against whatever summary is already on disk (used outside
+the pre-push freshness path, e.g. ad-hoc local runs); both are enforced at
+`pre-push`.
 
 ## Consequences
 

@@ -35,11 +35,12 @@ import type { ReactElement, ReactNode } from "react"
 import type { TextElement } from "../../components/text/text"
 import type { ControlProps } from "../../liquid-component-props"
 import { useForwardedRef } from "../../shared/merge-refs"
-import { type LabelProps as LabelTextProps, TextLabel } from "../../shared/text-label"
-import "../../styles.css"
+// Local import alias — the shared seam type is itself named `LabelProps`,
+// which would collide with this module's own `LabelProps` (Label's public
+// props interface). Not re-exported (charter §2.2, no public alias).
+import { type LabelProps as SharedLabelProps, TextLabel } from "../../shared/text-label"
 
 export type { ControlProps } from "../../liquid-component-props"
-export type { LabelTextProps }
 
 /**
  * The rendered composition of a {@link Label} — the SwiftUI `.labelStyle(_:)`
@@ -52,13 +53,15 @@ export type LabelVariant = "titleAndIcon" | "iconOnly" | "titleOnly"
 /**
  * Props for the {@link Label} component.
  *
- * Extends {@link ControlProps} — the plain (tint-free, non-sized) base — so
- * `className` and the forwarded `ref` are inherited. As a presentational,
- * non-interactive pairing Label exposes **no** `material` / `perf` (renders no
- * glass surface), **no** `size`, and **no** controlled state: `title`/`icon` are
- * display content flowing one direction (props → render).
+ * Extends {@link ControlProps}, narrowed to `HTMLSpanElement` — the plain
+ * (tint-free, non-sized) base — so `className` and the forwarded `ref`
+ * (typed `Ref<HTMLSpanElement>`, charter §4) are inherited, always targeting
+ * the root `<span>`. As a presentational, non-interactive pairing Label
+ * exposes **no** `material` / `perf` (renders no glass surface), **no**
+ * `size`, and **no** controlled state: `title`/`icon` are display content
+ * flowing one direction (props → render).
  */
-export interface LabelProps extends ControlProps {
+export interface LabelProps extends ControlProps<HTMLSpanElement> {
   /**
    * The title (SwiftUI `_:` / `title:`) — the accessible name, always present.
    * A `string | number` renders through the `TextLabel` guard into an internal
@@ -93,12 +96,13 @@ export interface LabelProps extends ControlProps {
   readonly as?: TextElement
 
   /**
-   * Per-instance typography override for the title `Text` (ADR-0028), spread
-   * last so an explicit consumer value wins over the component default.
+   * Per-instance typography override for the title `Text` (ADR-0028, charter
+   * §2 — the catalog-wide typography seam name), spread last so an explicit
+   * consumer value wins over the component default.
    *
    * @defaultValue `undefined`
    */
-  readonly titleProps?: LabelTextProps
+  readonly labelProps?: SharedLabelProps
 }
 
 /**
@@ -121,7 +125,7 @@ export const Label = ({
   icon,
   variant = "titleAndIcon",
   as = "span",
-  titleProps,
+  labelProps,
   className,
   ref: forwardedRef,
 }: LabelProps): ReactElement => {
@@ -130,7 +134,7 @@ export const Label = ({
   // no glass surface, exactly like Text/LabeledContent.
   useGlass({ material: "clear", perf: "low" })
 
-  const [, setRef] = useForwardedRef<HTMLElement>(forwardedRef)
+  const [, setRef] = useForwardedRef<HTMLSpanElement>(forwardedRef)
 
   const rootClassName = ["lq-label", className].filter(Boolean).join(" ")
 
@@ -149,7 +153,7 @@ export const Label = ({
         </span>
       ) : null}
       <span className={titleClassName}>
-        <TextLabel as={as} variant="body" color="primary" {...titleProps}>
+        <TextLabel as={as} variant="body" color="primary" {...labelProps}>
           {title}
         </TextLabel>
       </span>

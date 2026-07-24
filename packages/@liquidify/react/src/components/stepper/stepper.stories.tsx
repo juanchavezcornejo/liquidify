@@ -1,4 +1,7 @@
+"use client"
+
 import type { Meta, StoryObj } from "@storybook/react"
+import { useState } from "react"
 import { Caption, Row, Stack, StoryBlock } from "../../story-kit"
 import { Stepper } from "./stepper"
 
@@ -13,13 +16,25 @@ const meta = {
     max: { control: "number" },
     step: { control: "number" },
     disabled: { control: "boolean" },
-    variant: { control: "select", options: ["value", "callback"] },
   },
 } satisfies Meta<typeof Stepper>
 
 export default meta
 
 type Story = StoryObj<typeof meta>
+
+// A controlled, live example — owns its own value state so `value` +
+// `onChange` drive the increment/decrement round-trip from a real gesture,
+// not a fixed defaultValue snapshot.
+const LiveStepper = () => {
+  const [value, setValue] = useState(5)
+  return (
+    <Stack gap="var(--lq-space-8)" align="center">
+      <Stepper aria-label="Controlled quantity" min={0} max={10} value={value} onChange={setValue} />
+      <Caption>{value}</Caption>
+    </Stack>
+  )
+}
 
 export const Default: Story = {
   render: () => (
@@ -65,10 +80,17 @@ export const Default: Story = {
             <Caption>0–5 range</Caption>
           </Stack>
           <Stack gap="var(--lq-space-8)" align="center">
-            <Stepper aria-label="Custom actions" variant="callback" onIncrement={() => {}} onDecrement={() => {}} />
+            <Stepper aria-label="Custom actions" onIncrement={() => {}} onDecrement={() => {}} />
             <Caption>callback</Caption>
           </Stack>
         </Row>
+      </StoryBlock>
+
+      <StoryBlock
+        title="Controlled"
+        details="A live, controlled stepper — value + onChange round-trip through parent state; the caption mirrors the committed count."
+      >
+        <LiveStepper />
       </StoryBlock>
     </Stack>
   ),

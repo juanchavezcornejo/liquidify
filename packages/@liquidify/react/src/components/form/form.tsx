@@ -63,7 +63,20 @@ import { Card } from "../../shared/card"
 import { useForwardedRef } from "../../shared/merge-refs"
 import type { LabelProps } from "../../shared/text-label"
 import { TextLabel } from "../../shared/text-label"
-import "../../styles.css"
+
+/**
+ * Merge a caller-supplied space-separated IDREFs string with `Form`'s own
+ * injected id (charter audit §7 A, High): the caller's value is preserved
+ * verbatim and kept first, the injected id is appended only when present and
+ * not already listed. Never overwrites — the fix for the auto-wiring
+ * `cloneElement` clobber this migration removes.
+ */
+const mergeIdRefs = (caller: string | undefined, injected: string | undefined): string | undefined => {
+  if (!injected) return caller
+  if (!caller) return injected
+  const ids = caller.split(/\s+/).filter(Boolean)
+  return ids.includes(injected) ? caller : `${caller} ${injected}`
+}
 
 export type { ControlProps } from "../../liquid-component-props"
 export type { LabelProps } from "../../shared/text-label"
@@ -77,31 +90,43 @@ export type FormPageBackground = "grouped" | "hidden"
 /**
  * Props for the {@link Form} component.
  *
- * Extends {@link ControlProps} (ADR-0023) — a plain presentational base, so no
- * `material`/`perf`, no `tint`, and no `size`: `Form` has no tint surface and
- * is not sizable.
+ * Extends `ControlProps<HTMLDivElement>` (ADR-0023, charter §4) — a
+ * plain presentational base, so no `material`/`perf`, no `tint`, and no
+ * `size`: `Form` has no tint surface and is not sizable. `ref` targets the
+ * rendered `role="group"` root `<div>`.
  *
  * @remarks
  * No controlled triad (ADR-0015/0017): `Form` holds no value/state of its
  * own, so `children` (plus `pageBackground`) is one-directional display
  * content, not a controlled/uncontrolled pair.
  */
-export interface FormProps extends ControlProps {
+export interface FormProps extends ControlProps<HTMLDivElement> {
   /**
    * The page-level fill of the `Form` root (SwiftUI
    * `.scrollContentBackground(.hidden)`, inverted to a positive default).
    * `"grouped"` paints the opaque page fill (`--lq-color-bg-primary`), Apple's
    * own default; `"hidden"` leaves the root transparent so a host backdrop
-   * shows straight through the inter-section gaps.
+   * shows straight through the inter-section gaps. Resolves to the
+   * `data-page-background` DOM attribute — the name equals this prop's name
+   * (charter §9).
    *
    * @defaultValue `"grouped"`
    */
   readonly pageBackground?: FormPageBackground
 
   /**
-   * The Section stack (SwiftUI `Form(content:)` `{ … }` content closure) —
-   * content-agnostic, though the inter-child gap choreography assumes
-   * {@link Section} children.
+   * The Section stack (SwiftUI `Form(content:)` `{ … }` content closure).
+   *
+   * children role: `items` (charter §8) — {@link Section} / {@link Form.Body} /
+   * {@link Form.Header} / {@link Form.Footer} are the only documented direct
+   * slots. Strict, but non-destructive: any other direct child — including a
+   * `Fragment` wrapping otherwise-valid slots, which `Children.toArray` does
+   * NOT unwrap, mirroring `SegmentedControl`'s identical Fragment posture — is
+   * a dev-mode `console.error` and still renders verbatim (pass-through —
+   * `Form` never filters, unlike `SegmentedControl`'s `.Item`-only filtering)
+   * so a production build never throws or drops content. Spread `Section`/
+   * `Form.Body`/`Form.Header`/`Form.Footer` as direct top-level children
+   * rather than wrapping them in a `Fragment`.
    */
   readonly children: ReactNode
 }
@@ -109,16 +134,17 @@ export interface FormProps extends ControlProps {
 /**
  * Props for the {@link Section} component.
  *
- * Extends {@link ControlProps} (ADR-0023) — a plain presentational base, so no
- * `material`/`perf`, no `tint`, and no `size`: `Section` has no tint surface
- * and is not sizable.
+ * Extends `ControlProps<HTMLDivElement>` (ADR-0023, charter §4) — a
+ * plain presentational base, so no `material`/`perf`, no `tint`, and no
+ * `size`: `Section` has no tint surface and is not sizable. `ref` targets the
+ * rendered `role="group"` root `<div>`.
  *
  * @remarks
  * No controlled triad (ADR-0015/0017): `Section` holds no value/state of its
  * own — `title`/`header`/`footer`/`children` are one-directional display
  * content, not a controlled/uncontrolled pair.
  */
-export interface SectionProps extends ControlProps {
+export interface SectionProps extends ControlProps<HTMLDivElement> {
   /**
    * The card's title, as a plain string (SwiftUI `Section(_ titleKey:, content:)`
    * — `Section("Profile") { … }`). Routes through the `TextLabel` guard into
@@ -161,6 +187,9 @@ export interface SectionProps extends ControlProps {
    * The row controls (SwiftUI `{ … }` content closure). `Section`
    * auto-inserts a hairline separator between every direct child but the
    * first — none above the first row, none below the last.
+   *
+   * children role: `content` (charter §8) — free-form row content, rendered
+   * as-is.
    */
   readonly children: ReactNode
 }
@@ -211,7 +240,7 @@ export const Section = ({
   // ## Glass).
   useGlass({ material: "clear", perf: "low" })
 
-  const [, setRef] = useForwardedRef<HTMLElement>(forwardedRef)
+  const [, setRef] = useForwardedRef<HTMLDivElement>(forwardedRef)
 
   const headerId = useId()
   const footerId = useId()
@@ -256,7 +285,8 @@ Section.displayName = "Section"
 /**
  * Form — the grouped page-level stack of `\@liquidify/react`.
  *
- * Renders a single non-interactive `<div role="group" class="lq-form" data-background="…">`
+ * Renders a single non-interactive `<div role="group" class="lq-form" data-page-background="…">`
+ * (the attribute name equals the `pageBackground` prop name, charter §9)
  * containing `children` (typically {@link Section}s) stacked vertically with
  * a uniform inter-child gap. When `pageBackground="grouped"` (default) the
  * root paints an opaque page fill; when `"hidden"` the root is transparent
@@ -299,30 +329,68 @@ const FormRoot = ({ children, pageBackground = "grouped", className, ref: forwar
   // ## Anatomy / ## Glass).
   useGlass({ material: "clear", perf: "low" })
 
-  const [, setRef] = useForwardedRef<HTMLElement>(forwardedRef)
+  const [, setRef] = useForwardedRef<HTMLDivElement>(forwardedRef)
 
   const baseId = useId()
+
+  const items = Children.toArray(children)
+  const typeOf = (node: ReactNode): unknown => (isValidElement(node) ? node.type : undefined)
+
+  // Strict direct-slot children (children role `items`, charter §8): only
+  // Section / Form.Body / Form.Header / Form.Footer are documented slots.
+  // Diagnostic-only, never a filter — a non-slot child still renders
+  // verbatim below (spec ## Anatomy "Bare non-slot rows"); the dev-mode
+  // console.error is read at call time so test spies stay observable
+  // (mirrors SegmentedControl's fragment/wrapper diagnostic, audit §7).
+  if (process.env.NODE_ENV !== "production") {
+    const isFormSlot = (node: ReactNode): boolean => {
+      const kind = typeOf(node)
+      return kind === Section || kind === Body || kind === Header || kind === Footer
+    }
+    if (items.some((item) => !isFormSlot(item))) {
+      const { error: reportNonSlotChild } = console
+      reportNonSlotChild(
+        "[Form] `children` should be `Section` / `Form.Body` / `Form.Header` / `Form.Footer` elements only — " +
+          "other direct children still render, but are not part of the documented `items` contract.",
+      )
+    }
+  }
 
   // Auto-associate composable Form.Header / Form.Footer with the Body they
   // bracket (spec ## Accessibility): a Header immediately before a Body names
   // it (aria-labelledby), a Footer immediately after describes it
   // (aria-describedby). Ids are derived from a single stable useId() suffixed
-  // by child index, so they stay stable across renders. Non-Header/Footer/Body
-  // children pass through untouched.
-  const items = Children.toArray(children)
-  const typeOf = (node: ReactNode): unknown => (isValidElement(node) ? node.type : undefined)
+  // by child index, so they stay stable across renders — UNLESS the Header/
+  // Footer itself carries a caller-supplied `id`, which is preserved and used
+  // as the wiring target instead of a generated one (never clobbered, audit
+  // §7 A). A caller-supplied Body `aria-labelledby`/`aria-describedby` is
+  // preserved and MERGED with the injected id (caller's IDREFs first, the
+  // injected id space-appended and deduped) rather than overwritten. Non-
+  // Header/Footer/Body children pass through untouched.
   const idFor = (node: ReactNode, index: number): string =>
     typeOf(node) === Header ? `${baseId}-h${index}` : `${baseId}-f${index}`
+  const resolvedIds = items.map((node, index) => {
+    const kind = typeOf(node)
+    if (kind !== Header && kind !== Footer) return undefined
+    const callerId = (node as ReactElement<FormHeaderProps>).props.id
+    return callerId ?? idFor(node, index)
+  })
   const wired = items.map((node, index) => {
     const kind = typeOf(node)
     if (kind === Header || kind === Footer) {
-      return cloneElement(node as ReactElement<FormHeaderProps>, { id: idFor(node, index) })
+      const element = node as ReactElement<FormHeaderProps>
+      return element.props.id ? node : cloneElement(element, { id: resolvedIds[index] })
     }
     if (kind === Body) {
-      const labelledby = typeOf(items[index - 1]) === Header ? idFor(items[index - 1], index - 1) : undefined
-      const describedby = typeOf(items[index + 1]) === Footer ? idFor(items[index + 1], index + 1) : undefined
-      if (!labelledby && !describedby) return node
-      return cloneElement(node as ReactElement<FormBodyProps>, {
+      const element = node as ReactElement<FormBodyProps>
+      const injectedLabelledby = typeOf(items[index - 1]) === Header ? resolvedIds[index - 1] : undefined
+      const injectedDescribedby = typeOf(items[index + 1]) === Footer ? resolvedIds[index + 1] : undefined
+      const labelledby = mergeIdRefs(element.props["aria-labelledby"], injectedLabelledby)
+      const describedby = mergeIdRefs(element.props["aria-describedby"], injectedDescribedby)
+      const unchanged =
+        labelledby === element.props["aria-labelledby"] && describedby === element.props["aria-describedby"]
+      if (unchanged) return node
+      return cloneElement(element, {
         "aria-labelledby": labelledby,
         "aria-describedby": describedby,
       })
@@ -335,7 +403,7 @@ const FormRoot = ({ children, pageBackground = "grouped", className, ref: forwar
     <div
       ref={setRef}
       role="group"
-      data-background={pageBackground}
+      data-page-background={pageBackground}
       className={["lq-form", className].filter(Boolean).join(" ")}
     >
       {wired}
@@ -348,29 +416,36 @@ FormRoot.displayName = "Form"
 /**
  * Props for the {@link Form.Body} component.
  *
- * Extends {@link ControlProps} (ADR-0023) — a plain presentational base, so no
- * `material`/`perf`, no `tint`, and no `size`.
+ * Extends `ControlProps<HTMLDivElement>` (ADR-0023, charter §4) — a
+ * plain presentational base, so no `material`/`perf`, no `tint`, and no
+ * `size`. `ref` targets the rendered `role="group"` card `<div>`.
  */
-export interface FormBodyProps extends ControlProps {
+export interface FormBodyProps extends ControlProps<HTMLDivElement> {
   /**
    * The row content. `Body` accepts arbitrary children and auto-inserts a
    * hairline separator between every direct child but the first — the same
    * rule as {@link Section}. Rows are typically {@link LabeledContent}s but any
    * node is accepted.
+   *
+   * children role: `content` (charter §8) — free-form row content, rendered
+   * as-is.
    */
   readonly children: ReactNode
 
   /**
-   * Accessible-name wiring, injected by {@link Form} when a {@link Form.Header}
-   * sits immediately before this `Body` (spec ## Accessibility). Not meant to be
-   * set by hand — a standalone `Body` is an intentionally unnamed group.
+   * Accessible-name wiring. A caller-supplied value is preserved verbatim; if
+   * a {@link Form.Header} also sits immediately before this `Body` as a
+   * sibling `Form` child, `Form` MERGES its injected header id into this
+   * value (caller's IDREFs first, the header id space-appended and deduped)
+   * rather than overwriting it (spec ## Accessibility, audit §7 A High). A
+   * standalone `Body` with neither a caller value nor an adjacent `Header` is
+   * an intentionally unnamed group.
    */
   readonly "aria-labelledby"?: string
 
   /**
-   * Accessible-description wiring, injected by {@link Form} when a
-   * {@link Form.Footer} sits immediately after this `Body`. Not meant to be set
-   * by hand.
+   * Accessible-description wiring — same caller-preserved, `Form`-merged
+   * posture as `aria-labelledby` above, but for an adjacent {@link Form.Footer}.
    */
   readonly "aria-describedby"?: string
 }
@@ -411,7 +486,12 @@ const Body = ({
   // region and the `lq-form-body` scoping class (spec ## Anatomy).
   return (
     <Card
-      ref={forwardedRef}
+      // Card's own ref prop is typed Ref<HTMLElement> (widened for every
+      // caller, see shared/card.tsx); Form.Body's public ref narrows to
+      // Ref<HTMLDivElement> (charter §4) and Card always renders a <div>, so
+      // the widen-back-out cast here is sound — the same posture Card takes
+      // internally for its own SolidPrimitive ref.
+      ref={forwardedRef as React.Ref<HTMLElement>}
       className={["lq-form-body", className].filter(Boolean).join(" ")}
       aria-labelledby={labelledBy}
       aria-describedby={describedBy}
@@ -426,15 +506,18 @@ Body.displayName = "Form.Body"
 /**
  * Props for the {@link Form.Header} / {@link Form.Footer} components.
  *
- * Extends {@link ControlProps} (ADR-0023) — a plain presentational base.
+ * Extends `ControlProps<HTMLDivElement>` (ADR-0023, charter §4) — a
+ * plain presentational base. `ref` targets the rendered `<div>`.
  */
-export interface FormHeaderProps extends ControlProps {
+export interface FormHeaderProps extends ControlProps<HTMLDivElement> {
   /**
    * The header/footer content. A bare `string` routes through the shared
    * `TextLabel` guard (ADR-0028) into the region's internal `Text` — `Header`
    * as `variant="headline"` `color="secondary"`, `Footer` as `variant="caption"`
    * `color="secondary"`, mirroring {@link Section}. Any other `ReactNode` passes
    * through unwrapped so the caller keeps ownership of its own typography.
+   *
+   * children role: `label` (charter §8) — routed through `TextLabel`.
    */
   readonly children: ReactNode
 
@@ -446,9 +529,10 @@ export interface FormHeaderProps extends ControlProps {
   readonly labelProps?: LabelProps
 
   /**
-   * The region's DOM `id`, injected by {@link Form} so the adjacent
-   * {@link Form.Body} can reference it via `aria-labelledby`/`aria-describedby`
-   * (spec ## Accessibility). Not meant to be set by hand.
+   * The region's DOM `id`. When omitted, {@link Form} generates one and wires
+   * the adjacent {@link Form.Body}'s `aria-labelledby`/`aria-describedby` to
+   * it (spec ## Accessibility). A caller-supplied `id` is preserved verbatim —
+   * never overwritten — and becomes the wiring target instead (audit §7 A).
    */
   readonly id?: string
 }
@@ -465,7 +549,7 @@ export interface FormHeaderProps extends ControlProps {
  * @param props - See {@link FormHeaderProps}.
  */
 const Header = ({ children, labelProps, className, id, ref: forwardedRef }: FormHeaderProps): ReactElement => {
-  const [, setRef] = useForwardedRef<HTMLElement>(forwardedRef)
+  const [, setRef] = useForwardedRef<HTMLDivElement>(forwardedRef)
 
   return (
     <div ref={setRef} id={id} className={["lq-form-header", className].filter(Boolean).join(" ")}>
@@ -489,7 +573,7 @@ Header.displayName = "Form.Header"
  * @param props - See {@link FormHeaderProps}.
  */
 const Footer = ({ children, labelProps, className, id, ref: forwardedRef }: FormHeaderProps): ReactElement => {
-  const [, setRef] = useForwardedRef<HTMLElement>(forwardedRef)
+  const [, setRef] = useForwardedRef<HTMLDivElement>(forwardedRef)
 
   return (
     <div ref={setRef} id={id} className={["lq-form-footer", className].filter(Boolean).join(" ")}>

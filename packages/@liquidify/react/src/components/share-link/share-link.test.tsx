@@ -21,7 +21,9 @@
 
 /// <reference types="@testing-library/jest-dom" />
 import { cleanup, fireEvent, render, screen } from "@testing-library/react"
-import { createRef } from "react"
+import userEvent from "@testing-library/user-event"
+import type { FormEvent, MouseEvent } from "react"
+import { createRef, StrictMode } from "react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { runAxeUnit } from "../../test-utils/axe-unit"
 import { ShareLink } from "./share-link"
@@ -167,6 +169,15 @@ describe("ShareLink — Web Share", () => {
     expect(share).toHaveBeenCalledWith({ url: "https://liquidify.dev", title: "Liquidify", text: "look" })
   })
 
+  it("a message alongside a non-URL item is appended to, not clobbering, item's text", () => {
+    // item is required and has no `url` field to fall back to when it isn't a
+    // URL — message must not overwrite item's content in the `text` field.
+    const share = stubShare(() => Promise.resolve())
+    render(<ShareLink item="hello world" message="look at this" />)
+    fireEvent.click(screen.getByRole("button"))
+    expect(share).toHaveBeenCalledWith({ text: "look at this\n\nhello world" })
+  })
+
   it("fires onShare(item) after a successful native share", async () => {
     stubShare(() => Promise.resolve())
     const onShare = vi.fn()
@@ -186,6 +197,35 @@ describe("ShareLink — Web Share", () => {
     expect(onShare).not.toHaveBeenCalled()
   })
 
+  it("surfaces a non-AbortError rejection via onError, without calling onShare", async () => {
+    const failure = new Error("permission denied")
+    stubShare(() => Promise.reject(failure))
+    const onShare = vi.fn()
+    const onError = vi.fn()
+    render(<ShareLink item="https://liquidify.dev" onShare={onShare} onError={onError} />)
+    fireEvent.click(screen.getByRole("button"))
+    await vi.waitFor(() => expect(onError).toHaveBeenCalledWith(failure))
+    expect(onShare).not.toHaveBeenCalled()
+  })
+
+  it("surfaces a non-AbortError rejection via globalThis.reportError when no onError is given", async () => {
+    const failure = new Error("permission denied")
+    stubShare(() => Promise.reject(failure))
+    const onShare = vi.fn()
+    // The documented no-`onError` fallback reports the failure to the global
+    // error-reporting path instead of leaving it as an untrackable unhandled
+    // promise rejection (which would non-deterministically fail the runner).
+    const reportError = vi.spyOn(globalThis, "reportError").mockImplementation(() => {})
+    try {
+      render(<ShareLink item="https://liquidify.dev" onShare={onShare} />)
+      fireEvent.click(screen.getByRole("button"))
+      await vi.waitFor(() => expect(reportError).toHaveBeenCalledWith(failure))
+      expect(onShare).not.toHaveBeenCalled()
+    } finally {
+      reportError.mockRestore()
+    }
+  })
+
   it("falls back to onShare(item) when navigator.share is unavailable", () => {
     clearShare()
     const onShare = vi.fn()
@@ -199,6 +239,21 @@ describe("ShareLink — Web Share", () => {
     render(<ShareLink item="https://liquidify.dev" />)
     expect(() => fireEvent.click(screen.getByRole("button"))).not.toThrow()
   })
+
+  it("falls back to onShare(item) when navigator itself is absent (share-link.tsx:247)", () => {
+    // A non-browser (SSR-equivalent) global has no `navigator` at all; the
+    // `typeof navigator === "undefined"` guard must resolve `nav` to undefined
+    // and take the consumer-fallback path rather than throwing.
+    const onShare = vi.fn()
+    render(<ShareLink item="https://liquidify.dev" onShare={onShare} />)
+    vi.stubGlobal("navigator", undefined)
+    try {
+      fireEvent.click(screen.getByRole("button"))
+    } finally {
+      vi.unstubAllGlobals()
+    }
+    expect(onShare).toHaveBeenCalledWith("https://liquidify.dev")
+  })
 })
 
 // ---------------------------------------------------------------------------
@@ -208,5 +263,185 @@ describe("ShareLink — a11y", () => {
   it("has no axe violations", async () => {
     const { container } = render(<ShareLink item="https://liquidify.dev" />)
     expect(await runAxeUnit(container)).toEqual([])
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 6. Activation convention (docs/api-conventions.md §1 / §8 callback truth).
+//    onPress is the payload-free semantic activation; onClick is the native
+//    escape hatch and fires FIRST; preventDefault() there cancels the WHOLE
+//    activation (onPress AND the share invocation).
+// ---------------------------------------------------------------------------
+describe("ShareLink — onPress activation (charter §1)", () => {
+  it("onPress fires (payload-free) on click", () => {
+    const share = stubShare(() => Promise.resolve())
+    const onPress = vi.fn()
+    render(<ShareLink item="https://liquidify.dev" onPress={onPress} />)
+    fireEvent.click(screen.getByRole("button"))
+    expect(onPress).toHaveBeenCalledTimes(1)
+    expect(onPress).toHaveBeenCalledWith()
+    expect(share).toHaveBeenCalledTimes(1)
+  })
+
+  it("onPress fires exactly once per interaction (single click ⇒ one call)", () => {
+    stubShare(() => Promise.resolve())
+    const onPress = vi.fn()
+    render(<ShareLink item="https://liquidify.dev" onPress={onPress} />)
+    fireEvent.click(screen.getByRole("button"))
+    expect(onPress).toHaveBeenCalledTimes(1)
+  })
+
+  it("onClick escape hatch fires FIRST, before onPress, with a MouseEvent<HTMLButtonElement>", () => {
+    stubShare(() => Promise.resolve())
+    const order: string[] = []
+    let sawButtonTarget = false
+    const onClick = vi.fn((event: MouseEvent<HTMLButtonElement>) => {
+      order.push("onClick")
+      sawButtonTarget = event.currentTarget instanceof HTMLButtonElement
+    })
+    const onPress = vi.fn(() => order.push("onPress"))
+    render(<ShareLink item="https://liquidify.dev" onClick={onClick} onPress={onPress} />)
+    fireEvent.click(screen.getByRole("button"))
+    expect(order).toEqual(["onClick", "onPress"])
+    expect(sawButtonTarget).toBe(true)
+  })
+
+  it("onClick calling preventDefault() suppresses onPress AND the share invocation", () => {
+    const share = stubShare(() => Promise.resolve())
+    const onPress = vi.fn()
+    const onShare = vi.fn()
+    render(
+      <ShareLink
+        item="https://liquidify.dev"
+        onClick={(event) => event.preventDefault()}
+        onPress={onPress}
+        onShare={onShare}
+      />,
+    )
+    fireEvent.click(screen.getByRole("button"))
+    expect(onPress).not.toHaveBeenCalled()
+    expect(share).not.toHaveBeenCalled()
+    expect(onShare).not.toHaveBeenCalled()
+  })
+
+  it("full ordering: onClick → onPress → navigator.share → onShare(item) completion", async () => {
+    const order: string[] = []
+    stubShare(() => {
+      order.push("share")
+      return Promise.resolve()
+    })
+    const onClick = vi.fn(() => order.push("onClick"))
+    const onPress = vi.fn(() => order.push("onPress"))
+    const onShare = vi.fn(() => order.push("onShare"))
+    render(<ShareLink item="https://liquidify.dev" onClick={onClick} onPress={onPress} onShare={onShare} />)
+    fireEvent.click(screen.getByRole("button"))
+    await vi.waitFor(() => expect(onShare).toHaveBeenCalled())
+    expect(order).toEqual(["onClick", "onPress", "share", "onShare"])
+  })
+
+  it("onShare still fires on successful native share independent of onPress (completion vs activation)", async () => {
+    stubShare(() => Promise.resolve())
+    const onShare = vi.fn()
+    // No onPress supplied at all — onShare (completion) must still fire.
+    render(<ShareLink item="https://liquidify.dev" onShare={onShare} />)
+    fireEvent.click(screen.getByRole("button"))
+    await vi.waitFor(() => expect(onShare).toHaveBeenCalledWith("https://liquidify.dev"))
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 7. Callback truth on disabled (charter §8 "disabling emits nothing").
+// ---------------------------------------------------------------------------
+describe("ShareLink — disabled emits nothing (charter §8)", () => {
+  it("disabled click fires none of onClick / onPress / navigator.share / onShare", () => {
+    const share = stubShare(() => Promise.resolve())
+    const onClick = vi.fn()
+    const onPress = vi.fn()
+    const onShare = vi.fn()
+    render(<ShareLink item="https://liquidify.dev" disabled onClick={onClick} onPress={onPress} onShare={onShare} />)
+    fireEvent.click(screen.getByRole("button"))
+    expect(onClick).not.toHaveBeenCalled()
+    expect(onPress).not.toHaveBeenCalled()
+    expect(share).not.toHaveBeenCalled()
+    expect(onShare).not.toHaveBeenCalled()
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 8. Ref / native (charter §4, §8 ref/native contract).
+// ---------------------------------------------------------------------------
+describe("ShareLink — ref / native (charter §4)", () => {
+  it("ref REJECTS a ref typed to an unrelated element (compile-time)", () => {
+    const divRef = createRef<HTMLDivElement>()
+    // @ts-expect-error — ShareLink's ref targets HTMLButtonElement (charter §4), not HTMLDivElement.
+    render(<ShareLink item="x" ref={divRef} />)
+  })
+
+  it("Enter/Space activate the composed <button>, and it never submits an enclosing <form>", async () => {
+    const user = userEvent.setup()
+    const onSubmit = vi.fn((event: FormEvent) => event.preventDefault())
+    const onPress = vi.fn()
+    stubShare(() => Promise.resolve())
+    render(
+      <form onSubmit={onSubmit}>
+        <ShareLink item="https://liquidify.dev" onPress={onPress} />
+      </form>,
+    )
+    const button = screen.getByRole("button")
+    button.focus()
+    await user.keyboard("{Enter}")
+    await user.keyboard(" ")
+    expect(onPress).toHaveBeenCalledTimes(2)
+    expect(onSubmit).not.toHaveBeenCalled()
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 9. Accessibility — decorative glyph lock (spec-drift finding).
+// ---------------------------------------------------------------------------
+describe("ShareLink — decorative glyph aria-hidden (spec lock)", () => {
+  it("the default share glyph carries aria-hidden='true', so the accessible name is exactly 'Share'", () => {
+    const { container } = render(<ShareLink item="https://liquidify.dev" />)
+    const glyph = container.querySelector('svg[data-icon="share"]')
+    expect(glyph).toHaveAttribute("aria-hidden", "true")
+    expect(screen.getByRole("button", { name: "Share" })).toBeInTheDocument()
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 10. Teardown / async completion after unmount (charter §8/§9).
+// ---------------------------------------------------------------------------
+describe("ShareLink — teardown / async completion", () => {
+  it("unmounting after click but before navigator.share settles does not throw and does not call onShare/onError", async () => {
+    let resolveShare: () => void = () => {}
+    stubShare(
+      () =>
+        new Promise<void>((resolve) => {
+          resolveShare = resolve
+        }),
+    )
+    const onShare = vi.fn()
+    const onError = vi.fn()
+    const { unmount } = render(<ShareLink item="https://liquidify.dev" onShare={onShare} onError={onError} />)
+    fireEvent.click(screen.getByRole("button"))
+    expect(() => unmount()).not.toThrow()
+    resolveShare()
+    await Promise.resolve()
+    await Promise.resolve()
+    expect(onShare).not.toHaveBeenCalled()
+    expect(onError).not.toHaveBeenCalled()
+  })
+
+  it("StrictMode double-mount: a single click results in exactly one navigator.share call and one onShare", async () => {
+    const share = stubShare(() => Promise.resolve())
+    const onShare = vi.fn()
+    render(
+      <StrictMode>
+        <ShareLink item="https://liquidify.dev" onShare={onShare} />
+      </StrictMode>,
+    )
+    fireEvent.click(screen.getByRole("button"))
+    await vi.waitFor(() => expect(onShare).toHaveBeenCalledTimes(1))
+    expect(share).toHaveBeenCalledTimes(1)
   })
 })

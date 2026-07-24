@@ -56,3 +56,42 @@ class TestBanned:
         )
         r = _run({f"{COMP}/field/field.tsx": src, f"{COMP}/field/spec.md": SPEC_CONTROLLED}, tmp_path)
         assert not r.passed
+
+
+class TestUnionPropsAlias:
+    # LQ-audit Phase 3: `type <Name>Props = A | B` (discriminated union). The
+    # controlled contract is satisfied by the union surface as a whole — the
+    # union of the arms' own members (e.g. the charter's value-mode arm carries
+    # `value`/`defaultValue`/`onChange`).
+    def test_union_alias_with_controlled_arm_passes(self, tmp_path: Path) -> None:
+        src = (
+            'import { useGlass } from "@liquidify/glass"\n'
+            "export interface FieldValueProps {\n"
+            "  readonly value?: string\n"
+            "  readonly defaultValue?: string\n"
+            "  readonly onChange?: (v: string) => void\n"
+            "}\n"
+            "export interface FieldCallbackProps {\n"
+            "  readonly onIncrement?: () => void\n"
+            "}\n"
+            "export type FieldProps = FieldValueProps | FieldCallbackProps\n"
+            "export const Field = (_: FieldProps) => { useGlass({}); return <input /> }\n"
+        )
+        r = _run({f"{COMP}/field/field.tsx": src, f"{COMP}/field/spec.md": SPEC_CONTROLLED}, tmp_path)
+        assert r.passed, [f.message for f in r.findings]
+
+    def test_union_alias_missing_onchange_everywhere_blocked(self, tmp_path: Path) -> None:
+        src = (
+            'import { useGlass } from "@liquidify/glass"\n'
+            "export interface FieldValueProps {\n"
+            "  readonly value?: string\n"
+            "  readonly defaultValue?: string\n"
+            "}\n"
+            "export interface FieldCallbackProps {\n"
+            "  readonly onIncrement?: () => void\n"
+            "}\n"
+            "export type FieldProps = FieldValueProps | FieldCallbackProps\n"
+            "export const Field = (_: FieldProps) => { useGlass({}); return <input /> }\n"
+        )
+        r = _run({f"{COMP}/field/field.tsx": src, f"{COMP}/field/spec.md": SPEC_CONTROLLED}, tmp_path)
+        assert not r.passed

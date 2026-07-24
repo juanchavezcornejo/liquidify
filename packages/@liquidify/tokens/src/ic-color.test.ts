@@ -27,9 +27,13 @@ function expectedIc(name: string): string {
 
 const isIc = (name: string): boolean => /-ic$|-ic-(light|dark)$/.test(name)
 
-function readVars(platform: string): Map<string, string> | null {
+function readVars(platform: string): Map<string, string> {
   const cssPath = resolve(BUILD_ROOT, platform, "variables.css")
-  if (!existsSync(cssPath)) return null // build hasn't run — skip rather than fail misleadingly
+  // A missing artifact is a broken build, not a skippable state (audit P0.B3
+  // corollary: a partially failed build must not stay green).
+  if (!existsSync(cssPath)) {
+    throw new Error(`tokens build output missing: ${cssPath} — run 'pnpm --filter @liquidify/tokens build'`)
+  }
   const css = readFileSync(cssPath, "utf8")
   const map = new Map<string, string>()
   for (const m of css.matchAll(/--lq-color-([a-z0-9-]+)\s*:\s*([^;]+);/g)) {
@@ -43,7 +47,6 @@ describe("Style Dictionary build — increased-contrast (-ic) colour siblings (L
   for (const platform of PLATFORMS) {
     it(`${platform}: every base colour token has an -ic sibling`, () => {
       const vars = readVars(platform)
-      if (!vars) return
       const names = [...vars.keys()]
       const icNames = new Set(names.filter(isIc))
       const baseNames = names.filter((n) => !isIc(n))
@@ -56,7 +59,6 @@ describe("Style Dictionary build — increased-contrast (-ic) colour siblings (L
 
   it("chromatics use Apple's accessible variants (accent, destructive)", () => {
     const vars = readVars("ios")
-    if (!vars) return
     expect(vars.get("accent-ic")).toBe("#0040dd")
     expect(vars.get("action-destructive-ic")).toBe("#d70015")
     expect(vars.get("on-action-tinted-ic")).toBe("#0040dd")
@@ -65,21 +67,16 @@ describe("Style Dictionary build — increased-contrast (-ic) colour siblings (L
   it("achromatic labels map to themselves (per platform label colour)", () => {
     const ios = readVars("ios")
     const macos = readVars("macos")
-    if (ios) {
-      expect(ios.get("label-primary-ic-light")).toBe(ios.get("label-primary-light"))
-      expect(ios.get("label-primary-ic-dark")).toBe(ios.get("label-primary-dark"))
-      expect(ios.get("on-action-primary-ic")).toBe(ios.get("on-action-primary"))
-    }
-    if (macos) {
-      // macOS labelColor is near-black #1d1d1f, not pure black — still identity.
-      expect(macos.get("label-primary-ic-light")).toBe(macos.get("label-primary-light"))
-    }
+    expect(ios.get("label-primary-ic-light")).toBe(ios.get("label-primary-light"))
+    expect(ios.get("label-primary-ic-dark")).toBe(ios.get("label-primary-dark"))
+    expect(ios.get("on-action-primary-ic")).toBe(ios.get("on-action-primary"))
+    // The macos dir is a byte-identical iOS mirror since ADR-0014 — identity holds.
+    expect(macos.get("label-primary-ic-light")).toBe(macos.get("label-primary-light"))
   })
 
   it("glass-tint stays identical under contrast — a11y never alters the engine (directive 5)", () => {
     for (const platform of PLATFORMS) {
       const vars = readVars(platform)
-      if (!vars) continue
       expect(vars.get("glass-tint-ic-light"), platform).toBe(vars.get("glass-tint-light"))
       expect(vars.get("glass-tint-ic-dark"), platform).toBe(vars.get("glass-tint-dark"))
       expect(vars.get("glass-tint-accent-ic"), platform).toBe(vars.get("glass-tint-accent"))

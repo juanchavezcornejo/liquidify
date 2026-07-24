@@ -1,4 +1,7 @@
+"use client"
+
 import type { Meta, StoryObj } from "@storybook/react"
+import { useState } from "react"
 import { LIQUID_COLORS } from "../../liquid-component-props"
 import { Block, Caption, Grid, Stack, StoryBlock } from "../../story-kit"
 import { TextField } from "./text-field"
@@ -14,7 +17,7 @@ const meta = {
     secure: { control: "boolean" },
     multiline: { control: "boolean" },
     variant: { control: "select", options: ["automatic", "plain", "rounded", "prominent"] },
-    display: { control: "select", options: ["fill", "fit"] },
+    distribution: { control: "select", options: ["fill", "fit"] },
     sizing: { control: "select", options: ["fixed", "relative", "content"] },
     tint: { control: "select", options: LIQUID_COLORS },
   },
@@ -23,6 +26,19 @@ const meta = {
 export default meta
 
 type Story = StoryObj<typeof meta>
+
+// A controlled, live example — owns its own text state so `value` +
+// `onChange` drive the field from real typing, not a fixed defaultValue
+// snapshot.
+const LiveTextField = () => {
+  const [text, setText] = useState("")
+  return (
+    <Stack gap="var(--lq-space-8)">
+      <TextField aria-label="Controlled field" variant="rounded" value={text} onChange={setText} placeholder="Type…" />
+      <Caption>{text || "(empty)"}</Caption>
+    </Stack>
+  )
+}
 
 export const Default: Story = {
   render: () => (
@@ -104,7 +120,7 @@ export const Default: Story = {
 
       <StoryBlock
         title="Layout"
-        details="Display modes (fill vs fit width) and height sizing modes (fixed, relative, content) for multiline fields."
+        details="Distribution modes (fill vs fit width) and height sizing modes (fixed, relative, content) for multiline fields."
       >
         <Block>
           <Stack gap="var(--lq-space-12)">
@@ -112,13 +128,13 @@ export const Default: Story = {
               <Block>
                 <TextField aria-label="Fill" variant="rounded" placeholder="fill — fills container" />
               </Block>
-              <Caption>display: fill (default)</Caption>
+              <Caption>distribution: fill (default)</Caption>
             </Stack>
             <Stack gap="var(--lq-space-8)">
               <Block>
-                <TextField aria-label="Fit hug" variant="rounded" display="fit" placeholder="fit — hugs content" />
+                <TextField aria-label="Fit hug" variant="rounded" distribution="fit" placeholder="fit — hugs content" />
               </Block>
-              <Caption>display: fit</Caption>
+              <Caption>distribution: fit</Caption>
             </Stack>
             <Stack gap="var(--lq-space-8)">
               <TextField
@@ -188,6 +204,15 @@ export const Default: Story = {
               </Stack>
             ))}
           </Grid>
+        </Block>
+      </StoryBlock>
+
+      <StoryBlock
+        title="Controlled"
+        details="A live, controlled field — value + onChange round-trip through parent state; the caption mirrors the committed text."
+      >
+        <Block>
+          <LiveTextField />
         </Block>
       </StoryBlock>
     </Stack>

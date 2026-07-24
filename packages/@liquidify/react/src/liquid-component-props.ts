@@ -128,9 +128,9 @@ export type LiquidTintValue = LiquidColor | typeof LIQUID_ACCENT
  * @see {@link ControlProps} — interactive controls, tint-free (no material / no size)
  * @see {@link TintableControlProps} — controls that adopt the system accent (`tint`)
  * @see {@link SizedControlProps} — controls with a size axis
- * @see {@link PresentationalProps} — surfaces that set material (and may be tinted)
+ * @see {@link PresentationalProps} — surfaces that set material (tint-free)
  */
-export interface LiquidBaseProps {
+export interface LiquidBaseProps<E extends HTMLElement = HTMLElement> {
   /**
    * Optional additional CSS class merged into the glass surface class. The
    * supported per-instance customisation seam: override any `--lq-*` custom
@@ -142,8 +142,15 @@ export interface LiquidBaseProps {
   /**
    * Forwarded ref to the rendered element — the component's native root (or the
    * merged child element on a component that opts into {@link SlottableProps}).
+   *
+   * Generic over `E` (charter `docs/api-conventions.md` §4 rule 1, default
+   * `HTMLElement`) so a component with a polymorphic root (Link's navigation /
+   * action mode union, Text's `as`) can instantiate the concrete element per
+   * variant instead of leaving every consumer with a widened `Ref<HTMLElement>`.
+   * A component that does not narrow simply inherits the `HTMLElement` default —
+   * source-compatible with every pre-existing non-generic `extends ControlProps`.
    */
-  readonly ref?: Ref<HTMLElement>
+  readonly ref?: Ref<E>
 }
 
 /**
@@ -178,7 +185,7 @@ export interface SlottableProps {
  * via `Omit<…, "tint">`. A control without a size axis extends this directly;
  * one with a size axis extends {@link SizedControlProps}.
  */
-export interface ControlProps extends LiquidBaseProps {}
+export interface ControlProps<E extends HTMLElement = HTMLElement> extends LiquidBaseProps<E> {}
 
 /**
  * The base for an interactive control that **adopts the system accent** via
@@ -189,7 +196,7 @@ export interface ControlProps extends LiquidBaseProps {}
  * and simply does not carry the axis (no `Omit` needed). A tintable+sized
  * control (Button) extends both `SizedControlProps` and this.
  */
-export interface TintableControlProps extends ControlProps {
+export interface TintableControlProps<E extends HTMLElement = HTMLElement> extends ControlProps<E> {
   /**
    * System-accent of the control — drawn from the RESTRICTED {@link LIQUID_COLORS}
    * palette (the thirteen Apple system colours). **Orthogonal to a component's
@@ -208,7 +215,7 @@ export interface TintableControlProps extends ControlProps {
  * Like every control it still may NOT set `material` / `perf` — sizing is a
  * geometry axis, not a glass-material knob.
  */
-export interface SizedControlProps extends ControlProps {
+export interface SizedControlProps<E extends HTMLElement = HTMLElement> extends ControlProps<E> {
   /**
    * Size of the control, drawn from the canonical {@link Size} scale
    * (`mini · small · regular · large · xlarge`, ADR-0018). Resolved to geometry
@@ -229,9 +236,15 @@ export interface SizedControlProps extends ControlProps {
  * `prop ?? <Material default> ?? "regular"`, so a bare surface inherits the
  * enclosing provider default.
  *
+ * This base is **tint-free** (P0.B6, audit 2026-07): no presentational surface
+ * on the hierarchy today recolours itself from the system-accent palette, so
+ * the axis would be accepted-and-ignored. A surface that genuinely adopts an
+ * accent declares its own `tint?: LiquidTintValue` (Icon does exactly this)
+ * rather than inheriting a dead knob from the base.
+ *
  * @see {@link ControlProps} — interactive controls never expose `material`
  */
-export interface PresentationalProps extends LiquidBaseProps {
+export interface PresentationalProps<E extends HTMLElement = HTMLElement> extends LiquidBaseProps<E> {
   /**
    * Material of the glass surface — `frosted · regular · clear` (§06).
    * Forwarded to the engine, which resolves the chain
@@ -250,12 +263,29 @@ export interface PresentationalProps extends LiquidBaseProps {
    * @defaultValue derived from `<Backdrop type>`, else `"low"`
    */
   readonly perf?: GlassPerf
+}
 
+/**
+ * The base for a presentational surface that additionally exposes a **size
+ * axis** (Dialog, LQ-748).
+ *
+ * Identical to {@link PresentationalProps} but adds the canonical {@link Size}
+ * scale — the presentational twin of {@link SizedControlProps}. A
+ * presentational surface with fixed geometry (Alert, which pins its card to a
+ * single width) extends {@link PresentationalProps} directly and carries no
+ * `size`; one that lets the consumer choose a card width (Dialog) extends
+ * this base instead.
+ *
+ * @remarks Added alongside `size_sized_controls_only` (ADR-0023 amendment,
+ * LQ-748): that checker permits a `size` prop when the component's
+ * `<Name>Props` reaches either this base or `SizedControlProps`.
+ */
+export interface SizedPresentationalProps<E extends HTMLElement = HTMLElement> extends PresentationalProps<E> {
   /**
-   * Optional system-accent of the surface — the RESTRICTED {@link LIQUID_COLORS}
-   * palette. Unlike a control, a presentational surface (e.g. `<Icon>`) may be
-   * tinted directly; `tint` rides here, not on {@link LiquidBaseProps}, so the
-   * axis stays opt-in. Resolved via `data-tint` selectors in CSS (ADR-0003).
+   * Size of the surface, drawn from the canonical {@link Size} scale
+   * (`mini · small · regular · large · xlarge`, ADR-0018). Resolved to
+   * geometry via `data-size` attribute selectors in CSS. A component narrows
+   * this to the subset it implements; `regular` is the default.
    */
-  readonly tint?: LiquidTintValue
+  readonly size?: Size
 }

@@ -46,12 +46,14 @@ exposes it to a consumer). Inside, in fixed top-to-bottom order:
    nav below never moves when the disclosed content grows the header taller):
    - **Month-year disclosure** — the visible month/year (e.g. "September
      2021") is a real, actionable **`DisclosureGroup`** (`../disclosure-group/
-     disclosure-group`), not a decorative glyph. `label={headerLabel}` with
-     `labelProps={{ variant: "headline", weight: "bold", color: "primary" }}`
-     keeps the label's look identical to the reference screenshot (DisclosureGroup's
-     own default label colour is the accent-blue header-button colour via
-     `color="inherit"`, which the explicit `labelProps` override replaces).
-     `defaultExpanded={false}` — the open/closed state is **internal UI
+     disclosure-group`), not a decorative glyph. `label={headerLabel}` with the
+     component's `labelProps?: LabelProps` (a shared `Pick<TextProps, …>` from
+     `shared/text-label`) threaded **verbatim** into DisclosureGroup's own
+     `labelProps` seam. No literal typography object is hardcoded: when a
+     consumer omits `labelProps`, DisclosureGroup's own headline/bold/primary
+     defaults govern the label's look, matching the reference screenshot; a
+     consumer that supplies `labelProps` retypes those axes (spread last, so an
+     explicit value wins). `defaultExpanded={false}` — the open/closed state is **internal UI
      state**, exactly like `visibleMonth`; it is never a `DatePickerProps`
      prop (see Interaction). `disabled={disabled}` cascades the whole
      control's disabled state onto the header button. DisclosureGroup renders
@@ -65,12 +67,14 @@ exposes it to a consumer). Inside, in fixed top-to-bottom order:
      - **Month wheel** — `aria-label="Month"`, 12 items (`MONTH_ITEMS`,
        `value` = the month index `"0".."11"` as a string, matching
        `Date#getMonth()`), `value={String(visible.month)}`.
-     - **Year wheel** — `aria-label="Year"`, a fixed, deterministic
-       `value="1900".."2100"` range (201 items, `YEAR_ITEMS` — not derived
-       from `new Date()`, so the wheel's row count never depends on the
+     - **Year wheel** — `aria-label="Year"`, a range **derived from
+       `[min,max]`** (`min`'s year … `max`'s year), falling back to a fixed,
+       deterministic `1900 … 2100` window when neither bound is set (not
+       derived from `new Date()`, so the wheel's row count never depends on the
        run date), `value={String(visible.year)}`.
      Selecting either row navigates `visibleMonth` — never `value`, never
-     `onChange` (see Interaction).
+     `onChange` (see Interaction). Month names + numerals are `Intl`-formatted
+     (see `locale`/`calendar` under Variants).
    - **Prev/next month chevrons** — two separate real `<button>` elements
      (`Icon name="chevron-left"` / `"chevron-right"`, label-primary
      `currentColor`, day-cell-sized circular hitboxes), `aria-label="Previous
@@ -121,7 +125,9 @@ section renders the default calendar pinned to the reference screenshot's
 month (September 2021, day 23 selected, light + dark) as the primary visual
 oracle comparison; a `"States & Content"` section sweeps `default` /
 `focused` (a day cell showing the `:focus-visible` ring) / `expanded` (the
-header's month/year wheel disclosure open) / `disabled`.
+header's month/year wheel disclosure open) / `disabled`; a `"Controlled"`
+section wires a live calendar — `value` + `onChange` round-trip through
+parent `useState`, caption mirrors the committed date.
 
 ## Variants
 
@@ -132,8 +138,10 @@ SwiftUI `.compact` and `.wheel` `datePickerStyle`s are Out of scope, not a
 partially-implemented second/third `variant` value.
 
 There is no `tint`, no `size`, and no `material`/`perf` prop —
-`DatePickerProps extends ControlProps` (ADR-0023), the plain tint-free,
-non-sized interactive-control base (the same base Picker itself extends) —
+`DatePickerProps extends ControlProps<HTMLDivElement>` (ADR-0023; charter §4 —
+the concrete `role="group"` root, so `ref` is `Ref<HTMLDivElement>`), the plain
+tint-free, non-sized interactive-control base (the same base Picker itself
+extends) —
 **not** `PresentationalProps` (DatePicker is a real interactive, controlled
 control per Interaction, not a card/panel a consumer materials) and **not**
 `SizedControlProps` (no reference exercises a `.controlSize` sweep for
@@ -149,11 +157,16 @@ frosted card material is fixed internally via `useGlass`.
 | `.datePickerStyle(.graphical)` | `variant?: "graphical"` (default, only member) | The whole variant axis in v1. |
 | `.datePickerStyle(.compact)` | — (Out of scope) | Compact text-field-with-popover style; deferred. |
 | `.datePickerStyle(.wheel)` | — (Out of scope) | Scrolling wheel style; deferred. |
-| `init(_:selection:in: ClosedRange<Date>, displayedComponents:)` | `min?: Date` / `max?: Date` (Out of scope v1) | The bounded-range, disabled-out-of-range-day behaviour visible in the reference screenshot's greyed 24–30 (a `DatePicker(in: …23)` bound) is deferred; v1 has no `min`/`max` and renders every in-month day active. |
+| `init(_:selection:in: ClosedRange<Date>, displayedComponents:)` | `min?: Date` / `max?: Date` | **In scope** (Phase 3). Days outside `[min,max]` are `aria-disabled` + `data-disabled`, non-selectable, and excluded from the roving tabindex (the reference screenshot's greyed 24–30 behaviour). The year wheel's range derives from `[min,max]` (default `1900–2100`). An Invalid Date bound is ignored with a dev warning. |
 | `displayedComponents: .date` (default) | (implicit — no prop) | Date-only; the only supported shape in v1. |
 | `displayedComponents: .hourAndMinute` / `[.date, .hourAndMinute]` | — (Out of scope) | No time-of-day wheel in v1. |
+| `Calendar.firstWeekday` | `firstDayOfWeek?: 0..6` | First weekday column (0 = Sunday … 6 = Saturday); reorders the weekday headers and the leading-pad offset. Default derived from `locale` (`Intl.Locale#getWeekInfo`), else `0` (Sunday). |
+| `Text.environment(\.locale)` / `Environment(\.locale)` | `locale?: string` | BCP-47 locale for `Intl` month/weekday names + day numerals. Default `"en-US"` (omitting it reproduces the historic English output byte-for-byte). |
+| `environment(\.calendar)` | `calendar?: string` | `Intl` calendar id for name/numeral **formatting only**; the grid stays Gregorian in v1 (alternate-calendar month arithmetic is a scoped follow-up — see Out of scope). Default derived from `locale`, else `"gregory"`. |
+| `.datePickerStyle`'s label-view typography | `labelProps?: LabelProps` | Header month/year label typography overrides (ADR-0028), threaded verbatim into the internal `DisclosureGroup`'s own `labelProps`; omitted → DisclosureGroup's headline/bold/primary defaults govern. |
 | `.disabled(true)` | `disabled?: boolean` | Whole-control disable: `aria-disabled` + `data-disabled` + `pointer-events: none` + every day cell removed from the tab order (mirrors Segmented/Picker). |
 | `@ViewBuilder label` (hidden in `.graphical`) | `aria-label` / `aria-labelledby` (required) | SwiftUI's `.graphical` style never shows the label visibly; this component renders no group text of its own either — an accessible name **must** be supplied by the caller. |
+| *(no analogue — web-only)* | `ref?: Ref<HTMLDivElement>` | `DatePickerProps extends ControlProps<HTMLDivElement>` — the concrete `role="group"` root element (charter §4 rule 1/2; `useForwardedRef<HTMLDivElement>`), not a bare `Ref<HTMLElement>`. |
 | *(no analogue — web-only)* | no `size` / `material` / `perf` prop | Not sizable (ADR-0018/0023); the frosted card material is fixed internally, never a consumer knob. |
 | *(no analogue — web-only)* | `visibleMonth` — **internal state, not a prop** | The displayed year+month. Prev/next chevrons and `PageUp`/`PageDown` move it without changing `value`; selecting a day sets `value` and, if the day is outside `visibleMonth`, syncs `visibleMonth` to match. See Interaction. |
 | `GraphicalDatePickerStyle`'s header disclosure (month/year → wheel morph) | `DisclosureGroup` (`../disclosure-group`) wrapping two `Picker variant="wheel"` selectors (`../picker`) | **In scope** — a composition of two already-built catalog components, not a new prop: `DatePickerProps` gains no disclosure-open / month / year prop. The disclosure's expanded/collapsed state is internal UI state, exactly like `visibleMonth`. |
@@ -182,7 +195,7 @@ Full transition matrix:
 | `disabled → idle` | `disabled` prop becomes `false` |
 | `value: unset → set` / `value: A → B` | `Enter`/`Space` on the focused day, or a pointer tap/click on any day cell — commits that date as `value`, fires `onChange` |
 | `visibleMonth: M → M±1` | Prev/next chevron click, `PageUp`/`PageDown`, or an arrow-key move that crosses a month boundary — moves `visibleMonth` only; does **not** change `value` |
-| `visibleMonth: M → M'` (sync) | A day selected outside the currently-visible month (reachable only via `value`/`defaultValue` changing from outside the grid, since in-grid navigation always keeps the focused day inside `visibleMonth`) syncs `visibleMonth` to the month containing the new `value` |
+| `visibleMonth: M → M'` (sync) | **Any** external `value`/`defaultValue` change — same-month OR cross-month — re-resolves the roving-tabindex stop onto the new selection (and syncs `visibleMonth` when the new `value` is in a different month). The stale-stop same-month case (roving `tabindex="0"` left on the prior day) is **forbidden** (W3C APG grid pattern; audit §6.10 fix). In-grid keyboard/pointer navigation always keeps the focused day inside `visibleMonth`, so this sync path fires only for external changes. |
 
 ## Sizes
 
@@ -212,6 +225,20 @@ DatePicker's domain is a continuous calendar date, not an enumerable set, so
 `value`/`defaultValue` are typed `Date`, not `string`. This is a deliberate,
 documented narrowing of the ADR-0015 shape to fit a continuous domain — the
 triad's *shape* (controlled + uncontrolled seed + `onChange`) is unchanged.
+
+**Controlled contract (§8 obligations).** Routed through the shared
+`useControllableState` machine (§6.1): the mode is `value !== undefined`,
+resolved each render. A later `defaultValue` is ignored once controlled; a
+controlled↔uncontrolled mode switch after mount is unsupported and dev-warns.
+A parent re-render with an equal `value` emits no `onChange` (it never fires on
+a prop change — only on a user commit). Committing a day always fires
+`onChange` exactly once, even re-selecting the already-selected day (a discrete
+user action; `shouldNotify` never suppresses it on value equality). An Invalid
+`Date` in `value`/`defaultValue`/`min`/`max` is sanitized (rejected, with a dev
+`console.error`) and the control falls back to its deterministic default.
+**Deterministic SSR:** "today" is resolved once at mount; supply `defaultValue`
+for a byte-stable server render — without it, the uncontrolled seed resolves to
+the client's "today" at mount.
 
 **`visibleMonth` is separate internal state, not part of the controlled
 triad.** It is never exposed as a prop and never appears in `onChange`.
@@ -349,9 +376,12 @@ class/`data-*` selectors, never inline `style`.
   (`variant="caption"`, `color="secondary"`, uppercase transform); day
   numerals use `Text` (`variant="body"`, `color="primary"`, or
   `color="on-accent"`-equivalent via `--lq-color-on-action-primary` when
-  selected); a future out-of-range/disabled day (Out of scope v1's `min`/
-  `max`) resolves `color="tertiary"`. The month/year wheel option labels are
-  `Picker`'s own typography contract, not overridden here.
+  selected); an out-of-`[min,max]`-range day resolves `color="tertiary"`
+  (paired with `aria-disabled`/`data-disabled`, so the state is never
+  colour-only). The month/year wheel option labels are `Picker`'s own
+  typography contract, not overridden here. Localized month/weekday names and
+  day/year numerals render through `Intl` into the same `Text` tokens — no new
+  colour or unit literals are introduced by localization.
 - **`--lq-date-picker-cell`** — the day cell's square side length (and the
   selected-day disc's diameter, and each nav chevron's circular hitbox).
   Named per ADR-0026 (`-cell`, never `-pad`) — this is a fixed geometry
@@ -501,19 +531,36 @@ HIG/API references:
      change `value` or fire `onChange`; the wheels reflect a `visibleMonth`
      change made via the nav chevrons or `PageUp`/`PageDown`; `disabled`
      disables the disclosure header button.
+   - A same-month controlled `value` A→B re-resolves the roving-tabindex stop
+     onto B (no stale `tabindex="0"` on A); exactly one day cell is tabbable
+     after any `value` change or `visibleMonth` nav.
+   - An Invalid `Date` in `value`/`defaultValue`/`min`/`max` is sanitized
+     (deterministic-default fallback, no `NaN` grid, dev `console.error`).
+   - "today" is resolved once at mount (a later clock tick does not move
+     `data-today`); `renderToString` with a supplied `defaultValue` is
+     deterministic and selects it (SSR contract).
+   - `min`/`max` disable out-of-range days (`aria-disabled` + `data-disabled`,
+     non-tabbable, non-selectable) and derive the year wheel's range.
+   - `locale` renders non-English month/weekday names; `firstDayOfWeek`
+     reorders the weekday headers and the leading-pad offset; the default
+     (all localization props omitted) is byte-identical English/Sunday-first.
+   - The §8 controlled matrix: later `defaultValue` ignored once controlled;
+     an equal-`value` re-render emits nothing; re-selecting the selected day
+     fires `onChange` at most once; a mode switch dev-warns; a StrictMode
+     double-mount leaves exactly one tabbable stop.
+   - `labelProps` threads into the header `DisclosureGroup` label; a typed
+     `Ref<HTMLDivElement>` attaches to the `role="group"` root.
 
 ## Out of scope
 
 - **`.compact` and `.wheel` `datePickerStyle`s** — only `.graphical` ships in
   v1; `variant` is a single-member axis (see Variants).
-- **`min`/`max` bounded range + disabled out-of-range days** — the reference
-  screenshot's greyed 24–30 (a `DatePicker(in: …23)` bound); v1 has no
-  `min`/`max` prop and renders every in-month day active/selectable.
 - **Time-of-day** (`displayedComponents: .hourAndMinute` and combined date +
   time pickers) — date-only in v1.
-- **Localization / `firstDayOfWeek` configuration** — Sunday-first is
-  hardcoded in v1; no locale-aware weekday-start or month/weekday-name
-  translation.
+- **Alternate-calendar grid arithmetic** — the `calendar` prop drives `Intl`
+  name/numeral **formatting** in v1; the day grid's month arithmetic stays
+  Gregorian. Non-Gregorian month lengths/leap rules (a Hijri or Hebrew grid)
+  are a scoped follow-up, not an undocumented middle state (charter §2).
 - **Range / multi-date selection** — single `Date` only; no
   `Picker(sources:selection:)`-style multi-select analogue.
 - **Simulator-reference capture** — this build explicitly skipped

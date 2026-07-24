@@ -1,9 +1,12 @@
 """package_boundaries.py — enforce allowed cross-package imports (LQ-322).
 
 The import graph is strictly layered:
-  react → glass → tokens  (never upward)
+  react → glass → motion → tokens  (never upward)
 
-Violation: ``@liquidify/tokens`` importing from ``@liquidify/react``.
+glass also imports motion directly (liquid-lens.ts, warp-controller.ts,
+useLiquidLens.ts, index.ts) — a real dependency edge (§6.11 / §12 gate
+table). Violation: ``@liquidify/tokens`` importing from ``@liquidify/react``,
+or ``@liquidify/motion`` importing from ``@liquidify/glass``/``@liquidify/react``.
 """
 
 import re
@@ -13,14 +16,15 @@ from scripts.checks._base import Checker
 from scripts.lib.report import Report
 
 IMPORT_RE = re.compile(
-    r"""from\s+['"](@liquidify/(react|glass|tokens)[^'"]*)['"]""",
+    r"""from\s+['"](@liquidify/(react|glass|motion|tokens)[^'"]*)['"]""",
     re.IGNORECASE,
 )
 
 PACKAGE_RANK = {
     '@liquidify/tokens': 0,
-    '@liquidify/glass': 1,
-    '@liquidify/react': 2,
+    '@liquidify/motion': 1,
+    '@liquidify/glass': 2,
+    '@liquidify/react': 3,
 }
 
 FILE_GLOBS = (
@@ -35,6 +39,8 @@ def _own_package(filepath: str) -> str | None:
         return '@liquidify/react'
     if '/@liquidify/glass/' in filepath or filepath.startswith('packages/@liquidify/glass/'):
         return '@liquidify/glass'
+    if '/@liquidify/motion/' in filepath or filepath.startswith('packages/@liquidify/motion/'):
+        return '@liquidify/motion'
     if '/@liquidify/tokens/' in filepath or filepath.startswith('packages/@liquidify/tokens/'):
         return '@liquidify/tokens'
     return None

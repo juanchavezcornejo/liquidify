@@ -1,0 +1,49 @@
+{
+  ".": {
+    "FrameCallback": {
+      "from": "./scheduler.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "Scheduler": {
+      "from": "./scheduler.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "SchedulerDeps": {
+      "from": "./scheduler.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "SpringParams": {
+      "from": "./spring.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "SpringState": {
+      "from": "./spring.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "createScheduler": {
+      "from": "./scheduler.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "getSharedScheduler": {
+      "kind": "function",
+      "signature": "export declare function getSharedScheduler(): Scheduler;",
+      "typeOnly": false
+    },
+    "isSettled": {
+      "from": "./spring.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "stepSpring": {
+      "from": "./spring.js",
+      "kind": "re-export",
+      "typeOnly": false
+    }
+  }
+}

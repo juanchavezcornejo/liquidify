@@ -5,8 +5,8 @@
   "type": "module",
   "license": "SEE LICENSE IN LICENSE",
   "author": "Juan Chavez",
-  "engines": {
-    "node": ">=22"
+  "publishConfig": {
+    "access": "public"
   },
   "description": "React component library rendering Apple's Liquid Glass material with SwiftUI-grade fidelity",
   "exports": {
@@ -14,11 +14,151 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
-    "./story-kit": {
-      "types": "./dist/story-kit/index.d.ts",
-      "import": "./dist/story-kit/index.js"
+    "./styles.css": "./dist/index.css",
+    "./button": {
+      "types": "./dist/entries/button.d.ts",
+      "import": "./dist/entries/button.js"
     },
-    "./styles.css": "./dist/index.css"
+    "./toggle": {
+      "types": "./dist/entries/toggle.d.ts",
+      "import": "./dist/entries/toggle.js"
+    },
+    "./tooltip": {
+      "types": "./dist/entries/tooltip.d.ts",
+      "import": "./dist/entries/tooltip.js"
+    },
+    "./slider": {
+      "types": "./dist/entries/slider.d.ts",
+      "import": "./dist/entries/slider.js"
+    },
+    "./stepper": {
+      "types": "./dist/entries/stepper.d.ts",
+      "import": "./dist/entries/stepper.js"
+    },
+    "./icon": {
+      "types": "./dist/entries/icon.d.ts",
+      "import": "./dist/entries/icon.js"
+    },
+    "./segmented-control": {
+      "types": "./dist/entries/segmented-control.d.ts",
+      "import": "./dist/entries/segmented-control.js"
+    },
+    "./text-field": {
+      "types": "./dist/entries/text-field.d.ts",
+      "import": "./dist/entries/text-field.js"
+    },
+    "./progress-indicator": {
+      "types": "./dist/entries/progress-indicator.d.ts",
+      "import": "./dist/entries/progress-indicator.js"
+    },
+    "./picker": {
+      "types": "./dist/entries/picker.d.ts",
+      "import": "./dist/entries/picker.js"
+    },
+    "./popover": {
+      "types": "./dist/entries/popover.d.ts",
+      "import": "./dist/entries/popover.js"
+    },
+    "./text": {
+      "types": "./dist/entries/text.d.ts",
+      "import": "./dist/entries/text.js"
+    },
+    "./sheet": {
+      "types": "./dist/entries/sheet.d.ts",
+      "import": "./dist/entries/sheet.js"
+    },
+    "./alert": {
+      "types": "./dist/entries/alert.d.ts",
+      "import": "./dist/entries/alert.js"
+    },
+    "./action-sheet": {
+      "types": "./dist/entries/action-sheet.d.ts",
+      "import": "./dist/entries/action-sheet.js"
+    },
+    "./context-menu": {
+      "types": "./dist/entries/context-menu.d.ts",
+      "import": "./dist/entries/context-menu.js"
+    },
+    "./empty-state": {
+      "types": "./dist/entries/empty-state.d.ts",
+      "import": "./dist/entries/empty-state.js"
+    },
+    "./gauge": {
+      "types": "./dist/entries/gauge.d.ts",
+      "import": "./dist/entries/gauge.js"
+    },
+    "./disclosure-group": {
+      "types": "./dist/entries/disclosure-group.d.ts",
+      "import": "./dist/entries/disclosure-group.js"
+    },
+    "./labeled-content": {
+      "types": "./dist/entries/labeled-content.d.ts",
+      "import": "./dist/entries/labeled-content.js"
+    },
+    "./link": {
+      "types": "./dist/entries/link.d.ts",
+      "import": "./dist/entries/link.js"
+    },
+    "./label": {
+      "types": "./dist/entries/label.d.ts",
+      "import": "./dist/entries/label.js"
+    },
+    "./group-box": {
+      "types": "./dist/entries/group-box.d.ts",
+      "import": "./dist/entries/group-box.js"
+    },
+    "./form": {
+      "types": "./dist/entries/form.d.ts",
+      "import": "./dist/entries/form.js"
+    },
+    "./divider": {
+      "types": "./dist/entries/divider.d.ts",
+      "import": "./dist/entries/divider.js"
+    },
+    "./date-picker": {
+      "types": "./dist/entries/date-picker.d.ts",
+      "import": "./dist/entries/date-picker.js"
+    },
+    "./share-link": {
+      "types": "./dist/entries/share-link.d.ts",
+      "import": "./dist/entries/share-link.js"
+    },
+    "./search-field": {
+      "types": "./dist/entries/search-field.d.ts",
+      "import": "./dist/entries/search-field.js"
+    },
+    "./page-control": {
+      "types": "./dist/entries/page-control.d.ts",
+      "import": "./dist/entries/page-control.js"
+    },
+    "./banner": {
+      "types": "./dist/entries/banner.d.ts",
+      "import": "./dist/entries/banner.js"
+    },
+    "./text-editor": {
+      "types": "./dist/entries/text-editor.d.ts",
+      "import": "./dist/entries/text-editor.js"
+    },
+    "./tabs": {
+      "types": "./dist/entries/tabs.d.ts",
+      "import": "./dist/entries/tabs.js"
+    },
+    "./dialog": {
+      "types": "./dist/entries/dialog.d.ts",
+      "import": "./dist/entries/dialog.js"
+    },
+    "./menu": {
+      "types": "./dist/entries/menu.d.ts",
+      "import": "./dist/entries/menu.js"
+    },
+    "./color-picker": {
+      "types": "./dist/entries/color-picker.d.ts",
+      "import": "./dist/entries/color-picker.js"
+    },
+    "./combobox": {
+      "types": "./dist/entries/combobox.d.ts",
+      "import": "./dist/entries/combobox.js"
+    }
   },
   "files": [
     "dist",
@@ -28,7 +168,7 @@
     "*.css"
   ],
   "scripts": {
-    "build": "tsup && tsc -p tsconfig.build.json && node ../../../scripts/postbuild/add-use-client.mjs",
+    "build": "tsup && tsc -p tsconfig.build.json && node ../../../scripts/postbuild/rewrite-dts-extensions.mjs && node ../../../scripts/postbuild/add-use-client.mjs",
     "prepack": "pnpm run build",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
@@ -40,6 +180,7 @@
     "react-dom": "^19.0.0"
   },
   "dependencies": {
+    "@floating-ui/dom": "^1.8.0",
     "@liquidify/glass": "workspace:*",
     "@liquidify/tokens": "workspace:*"
   },

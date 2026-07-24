@@ -1,11 +1,21 @@
 /**
- * Unit suite for the Sheet component (LQ-721).
+ * Unit suite for the Sheet component (LQ-721 · Phase-3 §6.4 migration).
  *
  * Sheet is the modal bottom sheet — the web analogue of SwiftUI
  * `.sheet(isPresented:content:)`. It composes the `Overlay` scaffold (scrim +
  * fixed bottom panel + focus trap + dismissal) and owns the glass card: a
  * detent-driven height, an optional drag indicator, and a token-scale corner
  * radius.
+ *
+ * The resize gesture is owned by a dedicated top pan region — the
+ * `.lq-sheet-handle` strip (always rendered) — NOT the whole card, so content
+ * (inputs, buttons, scroll) is interactive without triggering a resize. Drag
+ * past the smallest detent dismisses ONLY when `dismissible !== false`. The
+ * gesture is torn down on pointerup / pointercancel / lostpointercapture /
+ * window blur / close / unmount (no stale-closure listener leak).
+ *
+ * Collection contract (charter §8/§9): N/A — Sheet renders free-form `content`
+ * children and holds no keyed collection, so there is no collection to assert.
  *
  * Coverage target (ADR-0002): 100% line.
  *
@@ -15,7 +25,8 @@
 
 /// <reference types="@testing-library/jest-dom" />
 import { cleanup, fireEvent, render, screen } from "@testing-library/react"
-import { type ReactElement, useState } from "react"
+import { createRef, type ReactElement, StrictMode, useState } from "react"
+import { renderToStaticMarkup } from "react-dom/server"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { runAxeUnit } from "../../test-utils/axe-unit"
 import { Sheet } from "./sheet"
@@ -25,7 +36,37 @@ afterEach(() => {
 })
 
 const card = (): HTMLElement => document.querySelector(".lq-sheet") as HTMLElement
+const handleEl = (): HTMLElement => document.querySelector(".lq-sheet-handle") as HTMLElement
+const contentEl = (): HTMLElement => document.querySelector(".lq-sheet-content") as HTMLElement
 const heightVar = (): string => card().style.getPropertyValue("--lq-sheet-height")
+
+// jsdom has no global PointerEvent, so drive the handlers with a MouseEvent of
+// the pointer type (it carries `clientY`; the native window/handle listeners and
+// React's `onPointerDown` fire for the matching type regardless of constructor,
+// and `pointerId` is `undefined` on both sides so the id filter passes). The
+// gesture is owned by the handle strip: `down` targets an explicit element
+// (normally the handle); the move/up/cancel listeners live on `window`; window
+// `blur` and the handle's `lostpointercapture` are their own dispatches.
+const pointer = {
+  down: (target: HTMLElement, clientY: number): void => {
+    fireEvent(target, new MouseEvent("pointerdown", { bubbles: true, cancelable: true, clientY }))
+  },
+  move: (clientY: number): void => {
+    fireEvent(window, new MouseEvent("pointermove", { bubbles: true, cancelable: true, clientY }))
+  },
+  up: (clientY: number): void => {
+    fireEvent(window, new MouseEvent("pointerup", { bubbles: true, cancelable: true, clientY }))
+  },
+  cancel: (clientY: number): void => {
+    fireEvent(window, new MouseEvent("pointercancel", { bubbles: true, cancelable: true, clientY }))
+  },
+  blur: (): void => {
+    fireEvent(window, new Event("blur"))
+  },
+  lostCapture: (target: HTMLElement): void => {
+    fireEvent(target, new Event("lostpointercapture"))
+  },
+}
 
 // ---------------------------------------------------------------------------
 // 1. Open / closed
@@ -90,18 +131,26 @@ describe("Sheet — detents", () => {
 })
 
 // ---------------------------------------------------------------------------
-// 3. Drag indicator (grabber)
+// 3. Drag indicator (grabber) + the always-present pan region
 // ---------------------------------------------------------------------------
 describe("Sheet — drag indicator", () => {
   it("renders the grabber by default (visible), inside the decorative handle", () => {
     render(<Sheet aria-label="Details" defaultOpen />)
     expect(document.querySelector(".lq-sheet-grabber")).toBeInTheDocument()
     // The drag handle is the aria-hidden decorative wrapper.
-    expect(document.querySelector(".lq-sheet-handle")).toHaveAttribute("aria-hidden", "true")
+    expect(handleEl()).toHaveAttribute("aria-hidden", "true")
   })
 
-  it("omits the grabber when dragIndicator='hidden'", () => {
+  it("omits the grabber pill when dragIndicator='hidden'", () => {
     render(<Sheet aria-label="Details" dragIndicator="hidden" defaultOpen />)
+    expect(document.querySelector(".lq-sheet-grabber")).not.toBeInTheDocument()
+  })
+
+  it("keeps the .lq-sheet-handle pan region even when dragIndicator='hidden'", () => {
+    // Apple-faithful: the top edge stays draggable without a visible pill — the
+    // pan region is the gesture owner, the grabber is purely decorative.
+    render(<Sheet aria-label="Details" dragIndicator="hidden" defaultOpen />)
+    expect(handleEl()).toBeInTheDocument()
     expect(document.querySelector(".lq-sheet-grabber")).not.toBeInTheDocument()
   })
 })
@@ -229,20 +278,9 @@ describe("Sheet — a11y", () => {
 })
 
 // ---------------------------------------------------------------------------
-// 9. Drag to resize / dismiss
+// 9. Drag to resize — gesture owned by the dedicated pan region
 // ---------------------------------------------------------------------------
-describe("Sheet — drag", () => {
-  // jsdom has no global PointerEvent, so drive the handlers with a MouseEvent of
-  // the pointer type (it carries clientY; React's onPointerDown on the card and
-  // the window pointermove/pointerup listeners fire for the matching native
-  // type). pointerdown targets the whole sheet body (the card); move/up target
-  // window (where the drag listeners live).
-  const firePointer = (type: "pointerdown" | "pointermove" | "pointerup", clientY: number): void => {
-    const target: HTMLElement | Window = type === "pointerdown" ? card() : window
-    const event = new MouseEvent(type, { bubbles: true, cancelable: true, clientY })
-    fireEvent(target, event)
-  }
-
+describe("Sheet — drag (pan region)", () => {
   // Deterministic viewport so a pixel delta maps to a known dvh delta (1vh = 10px).
   const originalHeight = window.innerHeight
   beforeEach(() => {
@@ -252,45 +290,72 @@ describe("Sheet — drag", () => {
     Object.defineProperty(window, "innerHeight", { value: originalHeight, configurable: true, writable: true })
   })
 
-  it("suppresses the snap transition while dragging (data-dragging) and clears it on release", () => {
+  it("pointer-down on .lq-sheet-content does NOT start a resize (no data-dragging, height unchanged)", () => {
     render(<Sheet aria-label="Details" detents={["medium", "large"]} defaultOpen />)
-    firePointer("pointerdown", 600)
-    expect(card()).toHaveAttribute("data-dragging")
-    firePointer("pointerup", 600)
+    const before = heightVar()
+    pointer.down(contentEl(), 600)
+    pointer.move(400) // would be +20dvh if the body were the drag target
     expect(card()).not.toHaveAttribute("data-dragging")
+    expect(heightVar()).toBe(before)
   })
 
-  it("tracks the finger while dragging (height follows the pointer)", () => {
+  it("pointer-down on .lq-sheet-handle starts the drag and tracks the pointer 1:1", () => {
     render(<Sheet aria-label="Details" detents={["medium", "large"]} defaultOpen />)
-    firePointer("pointerdown", 600)
-    firePointer("pointermove", 400) // up 200px → +20dvh
+    pointer.down(handleEl(), 600)
+    expect(card()).toHaveAttribute("data-dragging")
+    pointer.move(400) // up 200px → +20dvh
     expect(heightVar()).toBe("70dvh")
+  })
+
+  it("suppresses the snap transition while dragging (data-dragging) and clears it on release", () => {
+    render(<Sheet aria-label="Details" detents={["medium", "large"]} defaultOpen />)
+    pointer.down(handleEl(), 600)
+    expect(card()).toHaveAttribute("data-dragging")
+    pointer.up(600)
+    expect(card()).not.toHaveAttribute("data-dragging")
   })
 
   it("snaps UP to the larger detent when released past the midpoint", () => {
     render(<Sheet aria-label="Details" detents={["medium", "large"]} defaultOpen />)
-    firePointer("pointerdown", 600)
-    firePointer("pointermove", 100) // up 500px → 100dvh
-    firePointer("pointerup", 100)
-    expect(heightVar()).toBe("100dvh") // large now fills the viewport
+    pointer.down(handleEl(), 600)
+    pointer.move(100) // up 500px → 100dvh
+    pointer.up(100)
+    expect(heightVar()).toBe("100dvh")
   })
 
   it("snaps BACK to the same detent for a small drag", () => {
     render(<Sheet aria-label="Details" detents={["medium", "large"]} defaultOpen />)
-    firePointer("pointerdown", 200)
-    firePointer("pointermove", 260) // down 60px → 44dvh
-    firePointer("pointerup", 260)
+    pointer.down(handleEl(), 200)
+    pointer.move(260) // down 60px → 44dvh
+    pointer.up(260)
     expect(heightVar()).toBe("50dvh")
   })
 
-  it("dismisses when dragged down past the smallest detent (nearest stop is 0)", () => {
+  it("ignores a pointermove / pointerup with no active drag", () => {
+    render(<Sheet aria-label="Details" detents={["medium"]} defaultOpen />)
+    pointer.move(400)
+    pointer.up(400)
+    expect(heightVar()).toBe("50dvh")
+    expect(screen.getByRole("dialog")).toBeInTheDocument()
+  })
+
+  it("with dragIndicator='hidden' the handle pan region still drives a drag (grabber absent)", () => {
     const onOpenChange = vi.fn()
-    render(<Sheet aria-label="Details" detents={["medium", "large"]} defaultOpen onOpenChange={onOpenChange} />)
-    firePointer("pointerdown", 200)
-    firePointer("pointermove", 550) // down 350px → 15dvh
-    firePointer("pointerup", 550)
+    render(
+      <Sheet
+        aria-label="Details"
+        detents={["medium"]}
+        dragIndicator="hidden"
+        defaultOpen
+        onOpenChange={onOpenChange}
+      />,
+    )
+    expect(document.querySelector(".lq-sheet-grabber")).not.toBeInTheDocument()
+    expect(handleEl()).toBeInTheDocument()
+    pointer.down(handleEl(), 200)
+    pointer.move(600) // down 400px → 10dvh → past the smallest detent
+    pointer.up(600)
     expect(onOpenChange).toHaveBeenCalledWith(false)
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
   })
 
   it("resets to the resting detent on reopen after a drag-dismiss (frozen height cleared)", () => {
@@ -306,41 +371,473 @@ describe("Sheet — drag", () => {
       )
     }
     render(<Harness />)
-    // Drag-dismiss → freezes the small release height for the exit.
-    firePointer("pointerdown", 200)
-    firePointer("pointermove", 600) // down 400px → 10dvh → dismiss
-    firePointer("pointerup", 600)
+    pointer.down(handleEl(), 200)
+    pointer.move(600) // down 400px → 10dvh → dismiss
+    pointer.up(600)
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
-    // Reopen → the frozen height is cleared, so it opens at the resting detent.
     fireEvent.click(screen.getByRole("button", { name: "reopen" }))
     expect(heightVar()).toBe("50dvh")
   })
+})
 
-  it("ignores a pointermove / pointerup with no active drag", () => {
-    render(<Sheet aria-label="Details" detents={["medium"]} defaultOpen />)
-    firePointer("pointermove", 400)
-    firePointer("pointerup", 400)
-    // Height untouched; sheet still open.
-    expect(heightVar()).toBe("50dvh")
-    expect(screen.getByRole("dialog")).toBeInTheDocument()
+// ---------------------------------------------------------------------------
+// 9b. Drag-to-dismiss is gated on `dismissible` (§6.4 — the live bug)
+// ---------------------------------------------------------------------------
+describe("Sheet — drag-dismiss honours `dismissible`", () => {
+  const originalHeight = window.innerHeight
+  beforeEach(() => {
+    Object.defineProperty(window, "innerHeight", { value: 1000, configurable: true, writable: true })
+  })
+  afterEach(() => {
+    Object.defineProperty(window, "innerHeight", { value: originalHeight, configurable: true, writable: true })
   })
 
-  it("is draggable from the body even with the indicator hidden (no handle rendered)", () => {
+  it("over-drag with dismissible omitted (default true) dismisses and fires onOpenChange(false) once", () => {
+    const onOpenChange = vi.fn()
+    render(<Sheet aria-label="Details" detents={["medium"]} defaultOpen onOpenChange={onOpenChange} />)
+    pointer.down(handleEl(), 200)
+    pointer.move(600) // down 400px → 10dvh → past the smallest detent
+    pointer.up(600)
+    expect(onOpenChange).toHaveBeenCalledTimes(1)
+    expect(onOpenChange).toHaveBeenCalledWith(false)
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
+  })
+
+  it("over-drag with dismissible={true} dismisses", () => {
+    const onOpenChange = vi.fn()
+    render(<Sheet aria-label="Details" detents={["medium"]} dismissible defaultOpen onOpenChange={onOpenChange} />)
+    pointer.down(handleEl(), 200)
+    pointer.move(600)
+    pointer.up(600)
+    expect(onOpenChange).toHaveBeenCalledWith(false)
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
+  })
+
+  it("over-drag with dismissible={false} snaps back to the smallest detent and stays open (no onOpenChange)", () => {
     const onOpenChange = vi.fn()
     render(
       <Sheet
         aria-label="Details"
-        detents={["medium"]}
-        dragIndicator="hidden"
+        detents={["medium", "large"]}
+        dismissible={false}
         defaultOpen
         onOpenChange={onOpenChange}
       />,
     )
-    expect(document.querySelector(".lq-sheet-grabber")).not.toBeInTheDocument()
-    expect(document.querySelector(".lq-sheet-handle")).not.toBeInTheDocument()
-    firePointer("pointerdown", 200)
-    firePointer("pointermove", 600) // down 400px → 10dvh → dismiss
-    firePointer("pointerup", 600)
+    pointer.down(handleEl(), 500)
+    pointer.move(950) // down 450px → below the smallest detent
+    pointer.up(950)
+    expect(onOpenChange).not.toHaveBeenCalled()
+    expect(screen.getByRole("dialog")).toBeInTheDocument()
+    expect(heightVar()).toBe("50dvh") // snapped back to the smallest detent (medium)
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 9c. Drag lifecycle teardown (§6.4 leak + charter §8 transient-state contract)
+// ---------------------------------------------------------------------------
+describe("Sheet — drag lifecycle teardown", () => {
+  const originalHeight = window.innerHeight
+  beforeEach(() => {
+    Object.defineProperty(window, "innerHeight", { value: 1000, configurable: true, writable: true })
+  })
+  afterEach(() => {
+    Object.defineProperty(window, "innerHeight", { value: originalHeight, configurable: true, writable: true })
+  })
+
+  it("unmounting mid-drag removes the window listeners — a later pointermove is inert (no stale closure)", () => {
+    const { unmount } = render(<Sheet aria-label="Details" detents={["medium", "large"]} defaultOpen />)
+    const detached = card()
+    pointer.down(handleEl(), 600)
+    const frozen = detached.style.getPropertyValue("--lq-sheet-height")
+    unmount()
+    // A stray window pointermove after unmount must not reach the detached node.
+    expect(() => pointer.move(100)).not.toThrow()
+    expect(detached.style.getPropertyValue("--lq-sheet-height")).toBe(frozen)
+  })
+
+  it("pointercancel terminates an in-flight drag (data-dragging cleared, listeners removed)", () => {
+    render(<Sheet aria-label="Details" detents={["medium", "large"]} defaultOpen />)
+    pointer.down(handleEl(), 600)
+    expect(card()).toHaveAttribute("data-dragging")
+    pointer.cancel(600)
+    expect(card()).not.toHaveAttribute("data-dragging")
+    // Listeners are gone: a subsequent move no longer tracks.
+    const after = heightVar()
+    pointer.move(100)
+    expect(heightVar()).toBe(after)
+  })
+
+  it("lostpointercapture terminates an in-flight drag", () => {
+    render(<Sheet aria-label="Details" detents={["medium", "large"]} defaultOpen />)
+    pointer.down(handleEl(), 600)
+    expect(card()).toHaveAttribute("data-dragging")
+    pointer.lostCapture(handleEl())
+    expect(card()).not.toHaveAttribute("data-dragging")
+  })
+
+  it("window blur terminates an in-flight drag", () => {
+    render(<Sheet aria-label="Details" detents={["medium", "large"]} defaultOpen />)
+    pointer.down(handleEl(), 600)
+    expect(card()).toHaveAttribute("data-dragging")
+    pointer.blur()
+    expect(card()).not.toHaveAttribute("data-dragging")
+  })
+
+  it("StrictMode mount/unmount leaves no leaked drag listeners after teardown", () => {
+    const { unmount } = render(
+      <StrictMode>
+        <Sheet aria-label="Details" detents={["medium", "large"]} defaultOpen />
+      </StrictMode>,
+    )
+    const detached = card()
+    pointer.down(handleEl(), 600)
+    const frozen = detached.style.getPropertyValue("--lq-sheet-height")
+    unmount()
+    expect(() => pointer.move(100)).not.toThrow()
+    expect(detached.style.getPropertyValue("--lq-sheet-height")).toBe(frozen)
+  })
+
+  it("closing a controlled sheet mid-drag terminates the in-flight drag (window listeners removed)", () => {
+    // The `resolvedOpen → false` effect (§6.4 leak, sheet.tsx L228-235) must
+    // end a drag still in flight when the consumer closes the sheet (Escape /
+    // scrim tap mid-drag): it runs `drag.teardown()` (removing the window
+    // move/up/cancel/blur listeners) and clears `dragRef`. Drive it via the
+    // controlled `open` prop so `false` arrives with `dragRef.current` set.
+    const { rerender } = render(<Sheet aria-label="Details" detents={["medium", "large"]} open />)
+    const detached = card()
+    pointer.down(handleEl(), 600)
+    expect(detached).toHaveAttribute("data-dragging")
+    // A live drag tracks the pointer 1:1: move up 100px → +10dvh (innerHeight
+    // 1000), from the medium resting 50dvh to 60dvh.
+    pointer.move(500)
+    const tracked = detached.style.getPropertyValue("--lq-sheet-height")
+    expect(tracked).toBe("60dvh")
+
+    // Close mid-drag: without the effect's `teardown()` the window listeners
+    // would survive and the next pointermove would still track (to 100dvh).
+    rerender(<Sheet aria-label="Details" detents={["medium", "large"]} open={false} />)
+    expect(() => pointer.move(100)).not.toThrow()
+    expect(detached.style.getPropertyValue("--lq-sheet-height")).toBe(tracked)
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 10. Truthful ref (charter §4 + P0.B6): ref reaches the glass dialog <div>
+// ---------------------------------------------------------------------------
+describe("Sheet — ref forwarding (charter §4 / P0.B6)", () => {
+  it("forwards ref to the rendered dialog card — the documented semantic root", () => {
+    const ref = createRef<HTMLDivElement>()
+    render(
+      <Sheet aria-label="Details" defaultOpen ref={ref}>
+        <p>Body</p>
+      </Sheet>,
+    )
+    // `ref` rides in on the shared base type — it must reach a REAL rendered
+    // node, never stay a silent no-op (P0.B6). Charter §4: the type is narrowed
+    // to the concrete GlassPrimitive `<div>`.
+    expect(ref.current).toBeInstanceOf(HTMLDivElement)
+    expect(document.body.contains(ref.current)).toBe(true)
+    // The semantic root owns the sheet content.
+    expect(ref.current?.contains(screen.getByText("Body"))).toBe(true)
+  })
+
+  it("type-rejects a ref for the wrong element (Ref<HTMLSpanElement>) — charter §4", () => {
+    const span = createRef<HTMLSpanElement>()
+    // @ts-expect-error — Sheet's ref targets the glass dialog <div>, not a <span>
+    render(<Sheet aria-label="Details" defaultOpen ref={span} />)
+    expect(screen.getByRole("dialog")).toBeInTheDocument()
+  })
+})
+
+describe("Sheet — tint is not on the public surface (P0.B6)", () => {
+  it("type-rejects tint: the visual contract has no tint axis (no accept-and-ignore)", () => {
+    // Regression-lock: `tint` is off PresentationalProps (removed in P0.B6), so
+    // the directive below is CONSUMED — passing `tint` is a type error.
+    // @ts-expect-error — Sheet does not support `tint`; it must not accept-and-ignore it
+    render(<Sheet aria-label="Details" defaultOpen tint="red" />)
+    expect(screen.getByRole("dialog")).toBeInTheDocument()
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 11. Exit keeps the pre-close detent height (audit §6.4, state leg)
+// ---------------------------------------------------------------------------
+describe("Sheet — exit height after a drag-snap (§6.4)", () => {
+  // The exit animation only plays when matchMedia exists AND reduced motion is
+  // off (Overlay unmounts at once otherwise), so stub it for this suite.
+  const originalHeight = window.innerHeight
+  beforeEach(() => {
+    Object.defineProperty(window, "innerHeight", { value: 1000, configurable: true, writable: true })
+    vi.stubGlobal("matchMedia", (q: string) => ({
+      matches: false, // motion allowed → the exit animation plays
+      media: q,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+    }))
+  })
+  afterEach(() => {
+    Object.defineProperty(window, "innerHeight", { value: originalHeight, configurable: true, writable: true })
+    vi.unstubAllGlobals()
+  })
+
+  it("Escape after a drag-snap to a later detent exits at THAT height (no snap to the first detent)", () => {
+    render(<Sheet aria-label="Details" detents={["medium", "large"]} defaultOpen />)
+    expect(heightVar()).toBe("50dvh") // opens at the first detent
+
+    // Drag-snap up to the large detent (index 1).
+    pointer.down(handleEl(), 500)
+    pointer.move(50) // up 450px → 95dvh → nearest stop is 100
+    pointer.up(50)
+    expect(heightVar()).toBe("100dvh")
+
+    // Close via Escape. The exit animation is in flight, so the card is still
+    // mounted — and it must still sit at the pre-close height (not snap back to
+    // the first detent mid-exit).
+    fireEvent.keyDown(document, { key: "Escape" })
+    const exiting = document.querySelector(".lq-sheet") as HTMLElement | null
+    expect(exiting).not.toBeNull()
+    expect((exiting as HTMLElement).style.getPropertyValue("--lq-sheet-height")).toBe("100dvh")
+  })
+
+  it("scrim close after a drag-snap also exits at the pre-close height", () => {
+    render(<Sheet aria-label="Details" detents={[{ fraction: 0.3 }, "large"]} defaultOpen />)
+    expect(heightVar()).toBe("30dvh")
+
+    // Drag-snap up to large.
+    pointer.down(handleEl(), 700)
+    pointer.move(60) // up 640px → 94dvh → nearest stop is 100
+    pointer.up(60)
+    expect(heightVar()).toBe("100dvh")
+
+    fireEvent.pointerDown(document.querySelector(".lq-overlay-scrim") as HTMLElement)
+    const exiting = document.querySelector(".lq-sheet") as HTMLElement | null
+    expect(exiting).not.toBeNull()
+    expect((exiting as HTMLElement).style.getPropertyValue("--lq-sheet-height")).toBe("100dvh")
+  })
+
+  it("a non-dismissible sheet snaps back on over-drag, then still exits at the snapped-back height when the parent closes it", () => {
+    // Controlled: the parent owns `open`. (A DOM close button would be inert while
+    // the modal is open — hideOthers — so the parent drives the close via a prop.)
+    const props = { "aria-label": "Details", detents: ["medium", "large"] as const, dismissible: false } as const
+    const { rerender } = render(<Sheet {...props} open onOpenChange={() => undefined} />)
+    // Over-drag → snaps back to the smallest detent, stays open.
+    pointer.down(handleEl(), 500)
+    pointer.move(950)
+    pointer.up(950)
+    expect(screen.getByRole("dialog")).toBeInTheDocument()
+    expect(heightVar()).toBe("50dvh")
+    // A later parent-driven close still exits at the pre-close (snapped-back) height.
+    rerender(<Sheet {...props} open={false} onOpenChange={() => undefined} />)
+    const exiting = document.querySelector(".lq-sheet") as HTMLElement | null
+    expect(exiting).not.toBeNull()
+    expect((exiting as HTMLElement).style.getPropertyValue("--lq-sheet-height")).toBe("50dvh")
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 12. Controlled / uncontrolled matrix (charter §8 + §9) — the open triad
+// ---------------------------------------------------------------------------
+describe("Sheet — open-triad state contract (§8/§9)", () => {
+  it("reads defaultOpen exactly once — a later change to it is ignored", () => {
+    const Harness = ({ seed }: { seed: boolean }): ReactElement => <Sheet aria-label="Details" defaultOpen={seed} />
+    const { rerender } = render(<Harness seed />)
+    expect(screen.getByRole("dialog")).toBeInTheDocument()
+    // Flipping the seed prop after mount must not re-seed the internal state.
+    rerender(<Harness seed={false} />)
+    expect(screen.getByRole("dialog")).toBeInTheDocument()
+  })
+
+  it("a snap-back drag emits nothing (no-op interaction → onOpenChange not called)", () => {
+    const onOpenChange = vi.fn()
+    Object.defineProperty(window, "innerHeight", { value: 1000, configurable: true, writable: true })
+    render(<Sheet aria-label="Details" detents={["medium", "large"]} defaultOpen onOpenChange={onOpenChange} />)
+    pointer.down(handleEl(), 200)
+    pointer.move(240) // small drag → snaps back to the same detent
+    pointer.up(240)
+    expect(onOpenChange).not.toHaveBeenCalled()
+  })
+
+  it("a stray pointermove/up with no active drag emits nothing", () => {
+    const onOpenChange = vi.fn()
+    render(<Sheet aria-label="Details" detents={["medium"]} defaultOpen onOpenChange={onOpenChange} />)
+    pointer.move(400)
+    pointer.up(400)
+    expect(onOpenChange).not.toHaveBeenCalled()
+  })
+
+  it("warns in dev when switching controlled → uncontrolled (useControllableState)", () => {
+    const spy = vi.spyOn(console, "error").mockImplementation(() => undefined)
+    const { rerender } = render(<Sheet aria-label="Details" open onOpenChange={() => undefined} />)
+    rerender(<Sheet aria-label="Details" onOpenChange={() => undefined} />)
+    expect(spy).toHaveBeenCalledWith(expect.stringContaining("controlled to uncontrolled"))
+    spy.mockRestore()
+  })
+
+  it("StrictMode renders exactly one dialog and no leaked state", () => {
+    render(
+      <StrictMode>
+        <Sheet aria-label="Details" defaultOpen />
+      </StrictMode>,
+    )
+    expect(screen.getAllByRole("dialog")).toHaveLength(1)
+  })
+
+  it("SSR: renders nothing when closed (no hydration mismatch)", () => {
+    expect(renderToStaticMarkup(<Sheet aria-label="Details" />)).toBe("")
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 13. Callback truth (§8): onOpenChange fires once per close path, payload false
+// ---------------------------------------------------------------------------
+describe("Sheet — onOpenChange truth (§8)", () => {
+  const originalHeight = window.innerHeight
+  beforeEach(() => {
+    Object.defineProperty(window, "innerHeight", { value: 1000, configurable: true, writable: true })
+  })
+  afterEach(() => {
+    Object.defineProperty(window, "innerHeight", { value: originalHeight, configurable: true, writable: true })
+  })
+
+  it("Escape fires onOpenChange exactly once with the boolean false", () => {
+    const onOpenChange = vi.fn()
+    render(<Sheet aria-label="Details" defaultOpen onOpenChange={onOpenChange} />)
+    fireEvent.keyDown(document, { key: "Escape" })
+    expect(onOpenChange).toHaveBeenCalledTimes(1)
     expect(onOpenChange).toHaveBeenCalledWith(false)
+  })
+
+  it("a scrim tap fires onOpenChange exactly once with the boolean false", () => {
+    const onOpenChange = vi.fn()
+    render(<Sheet aria-label="Details" defaultOpen onOpenChange={onOpenChange} />)
+    fireEvent.pointerDown(document.querySelector(".lq-overlay-scrim") as HTMLElement)
+    expect(onOpenChange).toHaveBeenCalledTimes(1)
+    expect(onOpenChange.mock.calls[0]?.[0]).toBe(false)
+  })
+
+  it("a drag-dismiss fires onOpenChange exactly once with the boolean false", () => {
+    const onOpenChange = vi.fn()
+    render(<Sheet aria-label="Details" detents={["medium"]} defaultOpen onOpenChange={onOpenChange} />)
+    pointer.down(handleEl(), 200)
+    pointer.move(600)
+    pointer.up(600)
+    expect(onOpenChange).toHaveBeenCalledTimes(1)
+    expect(onOpenChange.mock.calls[0]?.[0]).toBe(false)
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 14. Non-dismissible: every dismissal path is a no-op (§9 Overlay scenarios)
+// ---------------------------------------------------------------------------
+describe("Sheet — non-dismissible (§9)", () => {
+  const originalHeight = window.innerHeight
+  beforeEach(() => {
+    Object.defineProperty(window, "innerHeight", { value: 1000, configurable: true, writable: true })
+  })
+  afterEach(() => {
+    Object.defineProperty(window, "innerHeight", { value: originalHeight, configurable: true, writable: true })
+  })
+
+  it("Escape, scrim tap, and over-drag are all no-ops (dialog stays; onOpenChange not called)", () => {
+    const onOpenChange = vi.fn()
+    render(
+      <Sheet aria-label="Details" detents={["medium"]} dismissible={false} defaultOpen onOpenChange={onOpenChange} />,
+    )
+    fireEvent.keyDown(document, { key: "Escape" })
+    fireEvent.pointerDown(document.querySelector(".lq-overlay-scrim") as HTMLElement)
+    pointer.down(handleEl(), 200)
+    pointer.move(600)
+    pointer.up(600)
+    expect(onOpenChange).not.toHaveBeenCalled()
+    expect(screen.getByRole("dialog")).toBeInTheDocument()
+  })
+
+  it("reduced motion collapses the close to an instant hide (no exit remount stall)", () => {
+    vi.stubGlobal("matchMedia", (q: string) => ({
+      matches: true, // prefers-reduced-motion: reduce
+      media: q,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+    }))
+    render(<Sheet aria-label="Details" defaultOpen />)
+    expect(screen.getByRole("dialog")).toBeInTheDocument()
+    fireEvent.keyDown(document, { key: "Escape" })
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
+    vi.unstubAllGlobals()
+  })
+})
+
+// ---------------------------------------------------------------------------
+// Coverage — drag-gesture pointer-id filters + teardown guards. The shared
+// `pointer` helper leaves pointerId undefined (so the id filter always passes);
+// these dispatch explicit, mismatched ids to drive the reject branches.
+// ---------------------------------------------------------------------------
+describe("Sheet — gesture guard coverage", () => {
+  const downId = (target: HTMLElement, clientY: number, pointerId: number): void => {
+    const ev = new MouseEvent("pointerdown", { bubbles: true, cancelable: true, clientY })
+    Object.defineProperty(ev, "pointerId", { value: pointerId })
+    fireEvent(target, ev)
+  }
+  const winId = (type: string, clientY: number, pointerId: number): void => {
+    const ev = new MouseEvent(type, { bubbles: true, cancelable: true, clientY })
+    Object.defineProperty(ev, "pointerId", { value: pointerId })
+    fireEvent(window, ev)
+  }
+
+  it("ignores a second pointerdown while a drag is already active (sheet.tsx:256)", () => {
+    render(<Sheet aria-label="Details" defaultOpen />)
+    downId(handleEl(), 600, 1)
+    // A second press mid-gesture must be a no-op (the ref guard bails).
+    expect(() => downId(handleEl(), 500, 2)).not.toThrow()
+    expect(card()).toHaveAttribute("data-dragging")
+  })
+
+  it("ignores a pointermove from a different pointer (sheet.tsx:281)", () => {
+    render(<Sheet aria-label="Details" defaultOpen />)
+    downId(handleEl(), 600, 1)
+    const before = heightVar()
+    winId("pointermove", 300, 2) // wrong pointer id → filtered out
+    expect(heightVar()).toBe(before)
+  })
+
+  it("ignores a pointerup from a different pointer (sheet.tsx:289)", () => {
+    render(<Sheet aria-label="Details" defaultOpen />)
+    downId(handleEl(), 600, 1)
+    winId("pointerup", 300, 2) // wrong pointer id → gesture stays live
+    expect(card()).toHaveAttribute("data-dragging")
+  })
+
+  it("ignores a pointercancel from a different pointer (sheet.tsx:310)", () => {
+    render(<Sheet aria-label="Details" defaultOpen />)
+    downId(handleEl(), 600, 1)
+    winId("pointercancel", 300, 2) // wrong pointer id → abort filtered out
+    expect(card()).toHaveAttribute("data-dragging")
+  })
+
+  it("tears down an in-flight drag when the sheet closes (sheet.tsx:234)", () => {
+    const { rerender } = render(<Sheet aria-label="Details" open />)
+    downId(handleEl(), 600, 1) // arm a live drag (dragRef set)
+    expect(card()).toHaveAttribute("data-dragging")
+    // Closing while the drag is live runs the resolvedOpen effect: it tears the
+    // gesture down (removing the window listeners) and closes the dialog.
+    rerender(<Sheet aria-label="Details" open={false} />)
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
+    // A now-orphaned pointermove must not throw or mutate anything.
+    expect(() => winId("pointermove", 100, 1)).not.toThrow()
+  })
+
+  it("re-presents at the first detent after a drag-snap to a later one (sheet.tsx:202)", () => {
+    const { rerender } = render(<Sheet aria-label="Details" detents={["medium", "large"]} open />)
+    expect(heightVar()).toBe("50dvh") // opens at the first detent (medium)
+    // Drag up and release near the large detent → activeIndex settles at 1.
+    downId(handleEl(), 600, 1)
+    winId("pointermove", 50, 1)
+    winId("pointerup", 50, 1)
+    expect(heightVar()).toBe("100dvh")
+    // Close, then reopen: the open-edge reset returns to the first detent.
+    rerender(<Sheet aria-label="Details" detents={["medium", "large"]} open={false} />)
+    rerender(<Sheet aria-label="Details" detents={["medium", "large"]} open />)
+    expect(heightVar()).toBe("50dvh")
   })
 })

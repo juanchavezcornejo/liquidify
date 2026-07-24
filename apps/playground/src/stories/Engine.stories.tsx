@@ -19,9 +19,9 @@ import {
   type GlassShape,
   IncreaseContrast,
 } from "@liquidify/glass"
-import { StoryBlock } from "@liquidify/react/story-kit"
 import type { Meta, StoryObj } from "@storybook/react"
 import type { CSSProperties, ReactElement } from "react"
+import { StoryBlock } from "./story-block"
 
 const LABEL_SECONDARY = "light-dark(var(--lq-color-label-secondary-light), var(--lq-color-label-secondary-dark))"
 

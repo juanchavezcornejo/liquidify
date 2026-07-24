@@ -15,7 +15,7 @@
  */
 
 /// <reference types="@testing-library/jest-dom" />
-import { cleanup, render, screen, within } from "@testing-library/react"
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { createRef } from "react"
 import { afterEach, describe, expect, it, vi } from "vitest"
@@ -207,6 +207,116 @@ describe("Wheel — disabled", () => {
     const month = screen.getByRole("listbox", { name: "Month" })
     await user.click(within(month).getByRole("option", { name: "February" }))
     expect(onSelect).not.toHaveBeenCalled()
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 3b. Scroll + option-key early-return guards (coverage)
+// ---------------------------------------------------------------------------
+describe("Wheel — scroll + key guard coverage", () => {
+  it("disabled: viewport keydown and scroll are inert (wheel.tsx:219, 186)", () => {
+    const onSelect = vi.fn()
+    render(<Wheel disabled columns={[col({ items: MONTHS, selectedValue: "1", onSelect, ariaLabel: "Month" })]} />)
+    const vp = screen.getByRole("listbox", { name: "Month" })
+    fireEvent.keyDown(vp, { key: "ArrowDown" }) // disabled → onKeyDown bails (219)
+    fireEvent.scroll(vp) // disabled → handleScroll bails (186)
+    expect(onSelect).not.toHaveBeenCalled()
+  })
+
+  it("an enabled scroll settle is inert without measurable geometry (wheel.tsx:188)", () => {
+    const onSelect = vi.fn()
+    render(<Wheel columns={[col({ items: MONTHS, selectedValue: "1", onSelect, ariaLabel: "Month" })]} />)
+    // jsdom lays nothing out, so geometry() returns null and the settle bails.
+    fireEvent.scroll(screen.getByRole("listbox", { name: "Month" }))
+    expect(onSelect).not.toHaveBeenCalled()
+  })
+
+  it("geometry bails when a column renders no option rows (wheel.tsx:113)", () => {
+    const onSelect = vi.fn()
+    render(<Wheel columns={[col({ items: [], onSelect, ariaLabel: "Empty" })]} />)
+    const vp = screen.getByRole("listbox", { name: "Empty" })
+    expect(() => fireEvent.scroll(vp)).not.toThrow()
+    expect(onSelect).not.toHaveBeenCalled()
+  })
+
+  it("Enter on an option selects it; a non-activation key is ignored (wheel.tsx:261)", () => {
+    const onSelect = vi.fn()
+    render(<Wheel columns={[col({ items: MONTHS, selectedValue: "1", onSelect, ariaLabel: "Month" })]} />)
+    const march = within(screen.getByRole("listbox", { name: "Month" })).getByRole("option", { name: "March" })
+    fireEvent.keyDown(march, { key: "x" }) // neither Enter nor Space → no-op
+    expect(onSelect).not.toHaveBeenCalled()
+    fireEvent.keyDown(march, { key: "Enter" }) // activation → select
+    expect(onSelect).toHaveBeenCalledWith("3")
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 3c. centerTo scroll-into-view geometry (coverage)
+// ---------------------------------------------------------------------------
+// Under real jsdom, geometry() returns null (zero layout), so the picker + wheel
+// suites only reach centerTo's guard. These tests mock a full drum geometry
+// (row pitch, viewport height, a spy-able scrollTo) so centerTo runs to
+// completion, exercising the already-centred early return (144), the smooth
+// glide arm (147/154/157), and the reduced-motion downgrade (146).
+describe("Wheel — centerTo scroll geometry (coverage)", () => {
+  const realMatchMedia = window.matchMedia
+  let heightSpy: ReturnType<typeof vi.spyOn> | undefined
+  let scrollToMock: ReturnType<typeof vi.fn> | undefined
+  let clientHeightPatched = false
+
+  // rowPitch → every element's offsetHeight (the option pitch); viewport →
+  // every element's clientHeight (the drum height). scrollTo is absent in jsdom,
+  // so install a spy to take the scrollTo() arm (behaviour: smooth | auto)
+  // instead of the scrollTop-assignment fallback.
+  const patchGeometry = (rowPitch: number, viewport: number): void => {
+    heightSpy = vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(rowPitch)
+    Object.defineProperty(HTMLElement.prototype, "clientHeight", {
+      configurable: true,
+      get() {
+        return viewport
+      },
+    })
+    clientHeightPatched = true
+    scrollToMock = vi.fn()
+    ;(HTMLElement.prototype as unknown as { scrollTo: () => void }).scrollTo = scrollToMock as unknown as () => void
+  }
+
+  afterEach(() => {
+    heightSpy?.mockRestore()
+    heightSpy = undefined
+    if (clientHeightPatched) {
+      Reflect.deleteProperty(HTMLElement.prototype, "clientHeight")
+      clientHeightPatched = false
+    }
+    Reflect.deleteProperty(HTMLElement.prototype, "scrollTo")
+    scrollToMock = undefined
+    window.matchMedia = realMatchMedia
+  })
+
+  it("no-ops when the selected row already sits on the centre band (wheel.tsx:144)", () => {
+    // rowPitch === viewport → the first option's target scrollTop is 0, which
+    // equals the drum's initial scrollTop, so centerTo returns before scrolling.
+    patchGeometry(48, 48)
+    render(<Wheel columns={[col({ items: MONTHS, selectedValue: "1", ariaLabel: "Month" })]} />)
+    expect(scrollToMock).not.toHaveBeenCalled()
+  })
+
+  it("glides smoothly to the newly selected row (wheel.tsx:147/154/157)", () => {
+    // viewport ≠ rowPitch → a non-zero target, so the mount jump and the
+    // post-mount glide both scroll. The second pass is `seeded` → smooth glide.
+    patchGeometry(48, 240)
+    const { rerender } = render(<Wheel columns={[col({ items: MONTHS, selectedValue: "1", ariaLabel: "Month" })]} />)
+    rerender(<Wheel columns={[col({ items: MONTHS, selectedValue: "2", ariaLabel: "Month" })]} />)
+    expect(scrollToMock).toHaveBeenLastCalledWith(expect.objectContaining({ behavior: "smooth" }))
+  })
+
+  it("downgrades the glide to an instant jump under reduced motion (wheel.tsx:146)", () => {
+    window.matchMedia = vi.fn().mockReturnValue({ matches: true }) as unknown as typeof window.matchMedia
+    patchGeometry(48, 240)
+    const { rerender } = render(<Wheel columns={[col({ items: MONTHS, selectedValue: "1", ariaLabel: "Month" })]} />)
+    rerender(<Wheel columns={[col({ items: MONTHS, selectedValue: "2", ariaLabel: "Month" })]} />)
+    // prefers-reduced-motion → the glide collapses to behaviour "auto".
+    expect(scrollToMock).toHaveBeenLastCalledWith(expect.objectContaining({ behavior: "auto" }))
   })
 })
 

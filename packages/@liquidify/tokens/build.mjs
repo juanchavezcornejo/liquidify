@@ -2,17 +2,19 @@
  * Build script for @liquidify/tokens.
  *
  * Registers the custom pt→rem transform (LQ-302), the custom
- * transform group, then runs Style Dictionary for each platform
- * variant (macOS, iOS, iPadOS) — emitting the three-variant matrix
- * (LQ-318, LQ-319).
+ * transform group, then runs Style Dictionary for the iOS baseline
+ * platform (ADR-0014 — single iOS baseline; macOS/iPadOS sources
+ * stay archived on disk under `src/raw/{macos,ipados}/` and are
+ * never read by this build).
  *
  * Also writes flat build/web/tokens.json and build/web/variables.css
- * (copies of the macOS outputs) for use by checker scripts (LQ-303).
+ * (copies of the iOS baseline outputs) for use by checker scripts
+ * (LQ-303) and as the default public artifacts (LQ-audit P0.B1).
  *
  * Usage: node build.mjs
  */
 
-import { copyFileSync, readFileSync, writeFileSync } from 'fs';
+import { copyFileSync, mkdirSync } from 'fs';
 import { PT_REM_RATIO } from './src/transforms/pt-to-rem.ts';
 import { makePlatformConfig } from './style-dictionary.config.ts';
 import StyleDictionary from 'style-dictionary';
@@ -89,33 +91,37 @@ StyleDictionary.registerTransformGroup({
 });
 
 // ---------------------------------------------------------------------------
-// Build all three platform variants
+// Build the iOS baseline (ADR-0014 — the only platform this build reads;
+// macOS/iPadOS raw sources under src/raw/{macos,ipados}/ stay archived
+// and unreferenced)
 // ---------------------------------------------------------------------------
 
-const PLATFORMS = /** @type {const} */ (['macos', 'ios', 'ipados']);
+const PLATFORMS = /** @type {const} */ (['ios']);
 
 for (const platform of PLATFORMS) {
   const sd = new StyleDictionary(makePlatformConfig(platform));
   await sd.buildAllPlatforms();
 }
 
-// LQ-303 — flat outputs consumed by checker scripts (token_refs_exist, no_raw_css_units)
-copyFileSync('build/web/macos/tokens.json', 'build/web/tokens.json');
-copyFileSync('build/web/macos/variables.css', 'build/web/variables.css');
+// LQ-303 / LQ-audit P0.B1 — flat default outputs consumed by checker
+// scripts (token_refs_exist, no_raw_css_units) and by the package's
+// `./variables.css` / `./tokens.json` exports. These are byte-identical
+// copies of the iOS baseline build — the only default public artifacts
+// (exported_platform_token_identity enforces this).
+copyFileSync('build/web/ios/tokens.json', 'build/web/tokens.json');
+copyFileSync('build/web/ios/variables.css', 'build/web/variables.css');
 
-// LQ-324 follow-up — the default top-level variables.css is a *macOS-only*
-// snapshot (the variant matrix lives under build/web/<platform>/). Prepend
-// a comment so a downstream consumer who imports the un-suffixed file does
-// not silently inherit the macOS ramp on iOS/iPadOS surfaces.
-const DEFAULT_CSS = 'build/web/variables.css';
-const variantBanner =
-  '/*\n' +
-  ' * Default = macOS variant. For platform-specific values import\n' +
-  ' *   build/web/macos/variables.css   (HIG macOS Text Styles)\n' +
-  ' *   build/web/ios/variables.css     (HIG iOS Text Styles)\n' +
-  ' *   build/web/ipados/variables.css  (HIG iPadOS Text Styles)\n' +
-  ' * See ADR-0003 § Build-output enforcement.\n' +
-  ' */\n';
-writeFileSync(DEFAULT_CSS, variantBanner + readFileSync(DEFAULT_CSS, 'utf8'));
+// LQ-audit P0.B1 — `build/web/{macos,ipados}/*` are byte-identical copies
+// of the iOS baseline build output (NOT re-derived from the archived
+// `src/raw/{macos,ipados}/**` sources, which stay unread per ADR-0014).
+// These mirrors exist solely so downstream tooling that still walks a
+// `build/web/<platform>/` tree (e.g. token_platform_parity) sees a
+// complete, self-consistent build rather than a partial one — the
+// archived per-platform *source* values are not consulted here.
+for (const platform of ['macos', 'ipados']) {
+  mkdirSync(`build/web/${platform}`, { recursive: true });
+  copyFileSync('build/web/ios/tokens.json', `build/web/${platform}/tokens.json`);
+  copyFileSync('build/web/ios/variables.css', `build/web/${platform}/variables.css`);
+}
 
-console.log('Tokens build complete (macOS + iOS + iPadOS).');
+console.log('Tokens build complete (iOS baseline).');

@@ -32,7 +32,9 @@ const VIEWPORTS = [
 ] as const
 
 test.describe("GroupBox", () => {
-  test("role=group on every card, aria-labelledby present only when labelled", async ({ page }) => {
+  test("role=group on every card, aria-labelledby present only when labelled", {
+    tag: ["@safari", "@firefox"],
+  }, async ({ page }) => {
     await page.goto(STORY)
     const groups = page.getByRole("group")
     await expect(groups.first()).toBeVisible()
@@ -51,12 +53,14 @@ test.describe("GroupBox", () => {
     expect(unlabelledCount).toBeGreaterThan(0)
   })
 
-  test("carries no tabindex — never part of the tab sequence", async ({ page }) => {
+  test("carries no tabindex — never part of the tab sequence", { tag: ["@safari", "@firefox"] }, async ({ page }) => {
     await page.goto(STORY)
     await expect(page.getByRole("group").first()).not.toHaveAttribute("tabindex")
   })
 
-  test("never carries the lq-glass surface class — opaque, material-less", async ({ page }) => {
+  test("never carries the lq-glass surface class — opaque, material-less", { tag: ["@safari", "@firefox"] }, async ({
+    page,
+  }) => {
     await page.goto(STORY)
     const groups = page.getByRole("group")
     const count = await groups.count()
@@ -65,9 +69,14 @@ test.describe("GroupBox", () => {
     }
   })
 
-  test("nested: the Layout section's inner card is a DOM descendant of the outer card", async ({ page }) => {
+  test("nested: the Layout section's inner card is a DOM descendant of the outer card", {
+    tag: ["@safari", "@firefox"],
+  }, async ({ page }) => {
     await page.goto(STORY)
     const boxes = page.locator(".lq-group-box")
+    // Storybook mounts the story a tick after `load` — auto-wait for the first
+    // card before counting, or the count races the mount and reads 0.
+    await expect(boxes.first()).toBeVisible()
     expect(await boxes.count()).toBeGreaterThanOrEqual(2)
     // The nested pair are the last two .lq-group-box elements on the page
     // (outer "Storage" then inner label-less) per the Layout section order.
@@ -75,7 +84,9 @@ test.describe("GroupBox", () => {
     expect(nestedCount).toBeGreaterThanOrEqual(1)
   })
 
-  test("axe: no blocking accessibility violations (HIG-warn policy)", async ({ page }) => {
+  test("axe: no blocking accessibility violations (HIG-warn policy)", { tag: ["@safari", "@firefox"] }, async ({
+    page,
+  }) => {
     await page.goto(STORY)
     const blocking = await runAxeWithHigPolicy(page, ".lq-group-box")
     expect(blocking).toEqual([])
@@ -93,7 +104,29 @@ test.describe("GroupBox", () => {
       await page.locator(".lq-group-box").first().waitFor()
       await expect(page).toHaveScreenshot(`group-box-default-${vp.name}.png`, {
         maxDiffPixelRatio: 0.005,
+        maxDiffPixels: 100,
       })
     })
   }
+
+  // Representative cross-engine visual state (audit §6.9 / P1.9 browser
+  // matrix): a single `md` breakpoint capture tagged for both WebKit and
+  // Firefox, distinct from the Chromium-only per-viewport baselines above.
+  // Runs on `visual` (Chromium, untagged-inclusive), `visual-webkit`, and
+  // `visual-firefox`; each project's baseline lives under its own
+  // `{projectName}` snapshot subfolder (playwright.config.ts
+  // snapshotPathTemplate) so none collide with or overwrite the existing
+  // per-viewport Chromium baselines.
+  test("screenshot baseline — cross-engine representative (md)", { tag: ["@visual", "@safari", "@firefox"] }, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await page.setViewportSize({ width: 768, height: 600 })
+    await page.goto(STORY)
+    await page.locator(".lq-group-box").first().waitFor()
+    await expect(page).toHaveScreenshot(`group-box-cross-engine-md.png`, {
+      maxDiffPixelRatio: 0.005,
+      maxDiffPixels: 100,
+    })
+  })
 })

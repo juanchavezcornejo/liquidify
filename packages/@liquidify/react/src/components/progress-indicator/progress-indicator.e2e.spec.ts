@@ -14,6 +14,15 @@
  * - The default circular indeterminate spinner (Styles section)
  * - A mid-value (50%) linear bar (States & Content section)
  * Both in light + dark, across the five viewports on Chromium.
+ *
+ * Browser matrix (audit §6.9): the role/aria-attribute and reduced-motion
+ * behavioral tests are tagged `@safari`/`@firefox` so `visual-webkit`/
+ * `visual-firefox` (playwright.config) run the same contract checks —
+ * reduced-motion `animationName` collapse is engine-observable, not
+ * Chromium-only. One representative per-engine visual state is added below,
+ * `browserName` skip-guarded to its own project so it never runs — and never
+ * needs a baseline — under the grep-less `visual` (Chromium) project; the
+ * existing five-viewport Chromium baselines above are untouched.
  */
 import { expect, test } from "@playwright/test"
 import { runAxeWithHigPolicy } from "../../test-utils/axe"
@@ -29,7 +38,9 @@ const VIEWPORTS = [
 ] as const
 
 test.describe("ProgressIndicator", () => {
-  test("indeterminate spinner: role=progressbar with no aria-valuenow", async ({ page }) => {
+  test("indeterminate spinner: role=progressbar with no aria-valuenow", { tag: ["@safari", "@firefox"] }, async ({
+    page,
+  }) => {
     await page.goto(STORY)
     const spinner = page.getByRole("progressbar", { name: "Loading" }).first()
     await expect(spinner).toBeVisible()
@@ -38,7 +49,9 @@ test.describe("ProgressIndicator", () => {
     await expect(spinner).toHaveAttribute("data-variant", "circular")
   })
 
-  test("determinate linear bar: role=progressbar with aria-valuenow=50", async ({ page }) => {
+  test("determinate linear bar: role=progressbar with aria-valuenow=50", { tag: ["@safari", "@firefox"] }, async ({
+    page,
+  }) => {
     await page.goto(STORY)
     // The "50% with label" bar in States & Content
     const bar = page.getByRole("progressbar", { name: "50%" })
@@ -50,7 +63,9 @@ test.describe("ProgressIndicator", () => {
     await expect(bar).toHaveAttribute("data-variant", "linear")
   })
 
-  test("reduced-motion: spinner stops at its rest pose (animation collapsed), not hidden", async ({ page }) => {
+  test("reduced-motion: spinner stops at its rest pose (animation collapsed), not hidden", {
+    tag: ["@safari", "@firefox"],
+  }, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" })
     await page.goto(STORY)
     const spinner = page.getByRole("progressbar", { name: "Loading" }).first()
@@ -67,7 +82,9 @@ test.describe("ProgressIndicator", () => {
     expect(animationName).toBe("none")
   })
 
-  test("axe: no blocking accessibility violations (HIG-warn policy)", async ({ page }) => {
+  test("axe: no blocking accessibility violations (HIG-warn policy)", { tag: ["@safari", "@firefox"] }, async ({
+    page,
+  }) => {
     await page.goto(STORY)
     const blocking = await runAxeWithHigPolicy(page, ".lq-progress")
     expect(blocking).toEqual([])
@@ -82,8 +99,35 @@ test.describe("ProgressIndicator", () => {
       await page.waitForLoadState("networkidle")
       await expect(page).toHaveScreenshot(`progress-indicator-${vp.name}.png`, {
         maxDiffPixelRatio: 0.005,
+        maxDiffPixels: 100,
         fullPage: false,
       })
     })
   }
+
+  test("state baseline: default (WebKit)", { tag: ["@visual", "@safari"] }, async ({ page, browserName }) => {
+    test.skip(browserName !== "webkit", "WebKit-only engine baseline")
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await page.setViewportSize({ width: 1024, height: 700 })
+    await page.goto(STORY)
+    await page.waitForLoadState("networkidle")
+    await expect(page).toHaveScreenshot("progress-indicator-webkit.png", {
+      maxDiffPixelRatio: 0.005,
+      maxDiffPixels: 100,
+      fullPage: false,
+    })
+  })
+
+  test("state baseline: default (Firefox)", { tag: ["@visual", "@firefox"] }, async ({ page, browserName }) => {
+    test.skip(browserName !== "firefox", "Firefox-only engine baseline")
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await page.setViewportSize({ width: 1024, height: 700 })
+    await page.goto(STORY)
+    await page.waitForLoadState("networkidle")
+    await expect(page).toHaveScreenshot("progress-indicator-firefox.png", {
+      maxDiffPixelRatio: 0.005,
+      maxDiffPixels: 100,
+      fullPage: false,
+    })
+  })
 })

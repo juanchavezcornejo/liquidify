@@ -190,3 +190,51 @@ def test_real_toggle_is_green():
         return
     findings = _run([toggle])
     assert findings == [], [f.message for f in findings]
+
+
+# --- LQ-audit Phase 3: union `<Name>Props` aliases ---------------------------
+
+
+def test_union_alias_clean_control_arms_pass(tmp_path):
+    body = """
+import type { ControlProps } from "../../liquid-component-props"
+
+export interface WidgetNavigationProps extends ControlProps {
+  readonly href: string
+}
+
+export interface WidgetActionProps extends ControlProps {
+  readonly onClick: () => void
+}
+
+export type WidgetProps = WidgetNavigationProps | WidgetActionProps
+
+export const Widget = (props: WidgetProps) => null
+"""
+    assert _run([_impl(tmp_path, "widget", body)]) == []
+
+
+def test_union_alias_control_arm_with_material_is_rejected(tmp_path):
+    # One arm of the union is a control that declares `material` — the ban
+    # applies per arm; the alias must not be silently skipped.
+    body = """
+import type { GlassMaterial } from "@liquidify/glass"
+import type { ControlProps } from "../../liquid-component-props"
+
+export interface WidgetNavigationProps extends ControlProps {
+  readonly href: string
+}
+
+export interface WidgetActionProps extends ControlProps {
+  readonly onClick: () => void
+  readonly material?: GlassMaterial
+}
+
+export type WidgetProps = WidgetNavigationProps | WidgetActionProps
+
+export const Widget = (props: WidgetProps) => null
+"""
+    findings = _run([_impl(tmp_path, "widget", body)])
+    assert len(findings) == 1
+    assert findings[0].severity == "error"
+    assert "material" in findings[0].message

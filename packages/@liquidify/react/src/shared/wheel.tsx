@@ -26,7 +26,6 @@
 import { type KeyboardEvent, type ReactElement, type ReactNode, useCallback, useEffect, useId, useRef } from "react"
 import { edgeIndex, indexOf, type NavItem, stepIndex } from "./list-navigation"
 import { type LabelProps, TextLabel } from "./text-label"
-import "../styles.css"
 
 /** Window (ms) after the last scroll event before the centred row commits. */
 const WHEEL_SETTLE_MS = 120

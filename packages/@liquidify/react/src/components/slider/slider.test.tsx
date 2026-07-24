@@ -26,11 +26,12 @@
 import { Backdrop, Material } from "@liquidify/glass"
 import { cleanup, createEvent, fireEvent, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { createRef } from "react"
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { createRef, type Ref, StrictMode } from "react"
+import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from "vitest"
 import { Icon } from "../../icon"
+import { describeControlledStateContract } from "../../shared/use-controllable-state.matrix"
 import { runAxeUnit } from "../../test-utils/axe-unit"
-import { Slider } from "./slider"
+import { Slider, type SliderProps } from "./slider"
 
 // jsdom's PointerEvent constructor drops `clientX` from the init dict, so
 // fireEvent.pointer*(el, { clientX }) leaves the synthetic event's coordinate
@@ -292,6 +293,40 @@ describe("Slider — onEditingChanged", () => {
     firePointer(slider, "pointerCancel")
     expect(onEditingChanged).toHaveBeenLastCalledWith(false)
   })
+
+  it("emits onEditingChanged(false) on unmount mid-drag (F5, balanced editing signal)", () => {
+    // SwiftUI balances every onEditingChanged(true) with a (false): unmounting
+    // during a press must still emit the end signal (audit §7 P2 finding 5).
+    const onEditingChanged = vi.fn()
+    const { unmount } = render(labelled({ onEditingChanged }))
+    const slider = screen.getByRole("slider", NAME)
+    firePointer(slider, "pointerDown", { clientX: 50 })
+    expect(onEditingChanged).toHaveBeenLastCalledWith(true)
+    unmount()
+    expect(onEditingChanged).toHaveBeenLastCalledWith(false)
+  })
+
+  it("emits onEditingChanged(false) on unmount mid-drag under StrictMode (§8 teardown)", () => {
+    const onEditingChanged = vi.fn()
+    const { unmount } = render(
+      <StrictMode>
+        <Slider aria-label="Volume" onEditingChanged={onEditingChanged} />
+      </StrictMode>,
+    )
+    const slider = screen.getByRole("slider", NAME)
+    firePointer(slider, "pointerDown", { clientX: 50 })
+    unmount()
+    expect(onEditingChanged).toHaveBeenLastCalledWith(false)
+  })
+
+  it("does not emit an unmount editing-end when no gesture was in flight (balanced-only)", () => {
+    // A clean unmount with no active press emits nothing — the teardown only
+    // balances an OPEN gesture, it does not fabricate a spurious end.
+    const onEditingChanged = vi.fn()
+    const { unmount } = render(labelled({ onEditingChanged }))
+    unmount()
+    expect(onEditingChanged).not.toHaveBeenCalled()
+  })
 })
 
 // ---------------------------------------------------------------------------
@@ -359,6 +394,38 @@ describe("Slider — controlled", () => {
     // Controlled: the value does not move until the parent passes a new prop.
     expect(slider).toHaveAttribute("aria-valuenow", "0.5")
     firePointer(slider, "pointerUp")
+  })
+
+  it("dedupes repeat drag commits while the parent rejects the request — once per distinct value (A8)", () => {
+    const onChange = vi.fn()
+    // step 0.5 → detents at 0 / 0.5 / 1; the parent pins value at 0.5 and never
+    // accepts, so the machine's previous value stays 0.5 for the whole drag.
+    render(<Slider aria-label="Volume" value={0.5} step={0.5} onChange={onChange} />)
+    const slider = screen.getByRole("slider", NAME)
+    firePointer(slider, "pointerDown", { clientX: 90 }) // detent 1 — emits
+    firePointer(slider, "pointerMove", { clientX: 92, buttons: 1 }) // still detent 1 — silent
+    firePointer(slider, "pointerMove", { clientX: 96, buttons: 1 }) // still detent 1 — silent
+    expect(onChange).toHaveBeenCalledTimes(1)
+    expect(onChange).toHaveBeenCalledWith(1)
+    firePointer(slider, "pointerMove", { clientX: 10, buttons: 1 }) // detent 0 — a NEW distinct value emits
+    expect(onChange).toHaveBeenCalledTimes(2)
+    expect(onChange).toHaveBeenLastCalledWith(0)
+    firePointer(slider, "pointerUp")
+  })
+
+  it("controlled + rejecting parent: a held key fires onChange once per distinct value (F1, §6.10)", () => {
+    // The parent pins value at 5 and never accepts, so every ArrowRight resolves
+    // the same next value (6). Keyboard commit shares the pointer commit's
+    // cross-mode `lastEmitted` dedup, so onChange fires ONCE — not per key-repeat
+    // tick (audit §6.10 high / §7 P2 finding 1).
+    const onChange = vi.fn()
+    render(<Slider aria-label="Volume" value={5} min={0} max={10} step={1} onChange={onChange} />)
+    const slider = screen.getByRole("slider", NAME)
+    slider.focus()
+    fireEvent.keyDown(slider, { key: "ArrowRight" })
+    fireEvent.keyDown(slider, { key: "ArrowRight" })
+    expect(onChange).toHaveBeenCalledTimes(1)
+    expect(onChange).toHaveBeenCalledWith(6)
   })
 
   it("reflects a parent-driven value change", () => {
@@ -476,14 +543,19 @@ describe("Slider — keyboard", () => {
     expect(onChange).toHaveBeenCalledWith(3)
   })
 
-  it("clamps at max — ArrowRight at the ceiling does not exceed max", async () => {
+  it("clamps at max — ArrowRight at the ceiling stays at max and emits nothing (§6.10 no-op)", async () => {
     const onChange = await press("{ArrowRight}", { min: 0, max: 10, step: 1, defaultValue: 10 })
-    expect(onChange).toHaveBeenCalledWith(10)
+    // The value cannot move, so the request is a no-op: aria-valuenow holds max
+    // and onChange stays silent (a held key at the ceiling no longer fires per
+    // repeat tick — audit 2026-07 §6.10/§8).
+    expect(screen.getByRole("slider", NAME)).toHaveAttribute("aria-valuenow", "10")
+    expect(onChange).not.toHaveBeenCalled()
   })
 
-  it("clamps at min — ArrowLeft at the floor does not drop below min", async () => {
+  it("clamps at min — ArrowLeft at the floor stays at min and emits nothing (§6.10 no-op)", async () => {
     const onChange = await press("{ArrowLeft}", { min: 0, max: 10, step: 1, defaultValue: 0 })
-    expect(onChange).toHaveBeenCalledWith(0)
+    expect(screen.getByRole("slider", NAME)).toHaveAttribute("aria-valuenow", "0")
+    expect(onChange).not.toHaveBeenCalled()
   })
 
   it("ignores an unhandled key (no onChange)", async () => {
@@ -591,6 +663,82 @@ describe("Slider — rest-vs-glassy clamp", () => {
 })
 
 // ---------------------------------------------------------------------------
+// RTL pointer mapping (F3) — the pointer→value axis resolves against the
+// effective document direction, so under dir="rtl" the leading (right) edge
+// maps to max and drags run FORWARD (audit §7 P2 finding 3).
+// ---------------------------------------------------------------------------
+describe("Slider — RTL pointer mapping", () => {
+  it("maps a pointer forward under dir='rtl' (leading edge → max)", () => {
+    const onChange = vi.fn()
+    render(
+      <div dir="rtl">
+        <Slider aria-label="Volume" onChange={onChange} />
+      </div>,
+    )
+    const slider = screen.getByRole("slider", NAME)
+    // clientX 10 of a 0..100 track: LTR fraction 0.1; RTL mirrors → 0.9.
+    firePointer(slider, "pointerDown", { clientX: 10 })
+    expect(onChange).toHaveBeenCalledWith(0.9)
+    firePointer(slider, "pointerUp")
+  })
+
+  it("maps LTR normally (clientX 10 → 0.1) as the symmetric baseline", () => {
+    const onChange = vi.fn()
+    render(<Slider aria-label="Volume" onChange={onChange} />)
+    const slider = screen.getByRole("slider", NAME)
+    firePointer(slider, "pointerDown", { clientX: 10 })
+    expect(onChange).toHaveBeenCalledWith(0.1)
+    firePointer(slider, "pointerUp")
+  })
+})
+
+// ---------------------------------------------------------------------------
+// Continuous precision (F6) — continuous (step=0) commits are quantised to a
+// finite range-derived precision, so onChange / aria-valuenow never carry
+// floating-point noise (audit §7 P2 finding 6).
+// ---------------------------------------------------------------------------
+describe("Slider — continuous precision", () => {
+  it("quantises a continuous commit to finite precision — no float noise (F6)", () => {
+    const onChange = vi.fn()
+    // clientX 10 of a 0..100 track maps to fraction 0.1; value = 0.1 * 0.7 =
+    // 0.06999999999999999 in raw float — must reach the consumer as 0.07.
+    render(<Slider aria-label="Volume" min={0} max={0.7} step={0} onChange={onChange} />)
+    const slider = screen.getByRole("slider", NAME)
+    firePointer(slider, "pointerDown", { clientX: 10 })
+    expect(onChange).toHaveBeenCalledWith(0.07)
+    const now = slider.getAttribute("aria-valuenow") ?? ""
+    expect(now).toBe("0.07")
+    expect(now).not.toMatch(/\d{12,}/) // no 15-digit float tail
+    firePointer(slider, "pointerUp")
+  })
+})
+
+// ---------------------------------------------------------------------------
+// Bound-update re-clamp (F7) — shrinking bounds commits the clamp, so a later
+// expansion does not resurrect the stale pre-clamp value (audit §7 P2 finding 7).
+// ---------------------------------------------------------------------------
+describe("Slider — bound-update re-clamp", () => {
+  it("does not resurrect a stale value after the bounds expand again (F7)", () => {
+    const { rerender } = render(<Slider aria-label="Volume" defaultValue={8} min={0} max={10} />)
+    const slider = screen.getByRole("slider", NAME)
+    expect(slider).toHaveAttribute("aria-valuenow", "8")
+    rerender(<Slider aria-label="Volume" defaultValue={8} min={0} max={5} />)
+    expect(slider).toHaveAttribute("aria-valuenow", "5")
+    // Expanding back must NOT resurrect 8 — the shrink committed the clamp.
+    rerender(<Slider aria-label="Volume" defaultValue={8} min={0} max={10} />)
+    expect(slider).toHaveAttribute("aria-valuenow", "5")
+  })
+
+  it("commits the clamp on a bounds shrink — uncontrolled fires onChange with the clamped value", () => {
+    const onChange = vi.fn()
+    const { rerender } = render(<Slider aria-label="Volume" defaultValue={8} min={0} max={10} onChange={onChange} />)
+    expect(onChange).not.toHaveBeenCalled() // no spurious commit on mount
+    rerender(<Slider aria-label="Volume" defaultValue={8} min={0} max={5} onChange={onChange} />)
+    expect(onChange).toHaveBeenCalledWith(5)
+  })
+})
+
+// ---------------------------------------------------------------------------
 // 11. className composition + the glass THUMB (the only glass element)
 // ---------------------------------------------------------------------------
 describe("Slider — className + glass thumb", () => {
@@ -666,6 +814,14 @@ describe("Slider — ref", () => {
     )
     expect(node).toBeInstanceOf(HTMLDivElement)
   })
+
+  it("types the public ref as Ref<HTMLDivElement> (charter §4, B1)", () => {
+    // Compile-time (tsc --noEmit) assertion: the forwarded ref is narrowed to
+    // the concrete role="slider" root, not the widened Ref<HTMLElement> default.
+    // A bare Ref<HTMLSpanElement> must NOT satisfy it.
+    expectTypeOf<SliderProps["ref"]>().toEqualTypeOf<Ref<HTMLDivElement> | undefined>()
+    expectTypeOf<SliderProps["ref"]>().not.toEqualTypeOf<Ref<HTMLSpanElement> | undefined>()
+  })
 })
 
 // ---------------------------------------------------------------------------
@@ -680,24 +836,100 @@ describe("Slider — disabled suppresses interaction", () => {
     expect(onChange).not.toHaveBeenCalled()
     expect(slider).toHaveAttribute("data-state", "idle")
   })
+
+  it("does not process a pointer-move when disabled (F2, Shape-W every-handler)", () => {
+    // A slider disabled mid-gesture must commit no stray moves: onPointerMove
+    // hard-returns on `disabled` just like every other handler (charter §3).
+    const onChange = vi.fn()
+    render(labelled({ disabled: true, onChange }))
+    const slider = screen.getByRole("slider", NAME)
+    firePointer(slider, "pointerDown", { clientX: 20 })
+    firePointer(slider, "pointerMove", { clientX: 80, buttons: 1 })
+    expect(onChange).not.toHaveBeenCalled()
+    expect(slider).toHaveAttribute("data-state", "idle")
+  })
+
+  it("blurs the root when disabled becomes true while focused (B4, Shape-W)", () => {
+    // Toggling disabled=true on a focused slider drops focus alongside the
+    // tabIndex={-1} removal from the tab order (charter §3 blur-on-disable).
+    const { rerender } = render(labelled({ defaultValue: 0.4 }))
+    const slider = screen.getByRole("slider", NAME)
+    slider.focus()
+    expect(slider).toHaveFocus()
+    rerender(<Slider aria-label="Volume" defaultValue={0.4} disabled />)
+    expect(slider).not.toHaveFocus()
+  })
 })
 
 // ---------------------------------------------------------------------------
-// keyboard-glide idle deflate — the debounced timer that releases the lens a
-// beat after the last arrow key (commitFromKey's setTimeout).
+// keyboard-glide idle deflate (F4) — the debounced timer that releases the lens
+// a beat after the last arrow key (commitFromKey's setTimeout). The former test
+// here executed the path with ZERO assertions (audit §9 A-addition); it is
+// replaced by one that asserts the commit AND that a fresh step after the
+// deflate still commits (proving the burst reset, not just executed).
 // ---------------------------------------------------------------------------
 describe("Slider — keyboard-glide idle deflate", () => {
-  it("fires the deflate timer after the idle window", () => {
+  it("commits each keypress and a step after the idle deflate still commits (F4)", () => {
     vi.useFakeTimers()
+    const onChange = vi.fn()
     try {
-      render(labelled({ min: 0, max: 10, step: 1, defaultValue: 4 }))
+      render(labelled({ min: 0, max: 10, step: 1, defaultValue: 4, onChange }))
       const slider = screen.getByRole("slider", NAME)
       slider.focus()
       fireEvent.keyDown(slider, { key: "ArrowRight" })
-      // > KEY_GLIDE_IDLE_MS (140ms): runs the burst-idle deflate callback.
+      expect(onChange).toHaveBeenLastCalledWith(5)
+      expect(slider).toHaveAttribute("aria-valuenow", "5")
+      // > KEY_GLIDE_IDLE_MS (140ms): the burst goes idle and the deflate fires.
       vi.advanceTimersByTime(200)
+      // A fresh keypress after the deflate must still commit the next value.
+      fireEvent.keyDown(slider, { key: "ArrowRight" })
+      expect(slider).toHaveAttribute("aria-valuenow", "6")
+      expect(onChange).toHaveBeenCalledTimes(2)
+      expect(onChange).toHaveBeenLastCalledWith(6)
     } finally {
       vi.useRealTimers()
     }
   })
+})
+
+// ---------------------------------------------------------------------------
+// Shared §9 ten-case controlled/uncontrolled matrix (audit 2026-07) — the
+// component-level twin of the hook suite: proves Slider's public triad
+// (`value` / `defaultValue` / `onChange`) is wired onto the shared machine —
+// including the quantise(defaultValue) seed and the dev mode-switch warning
+// naming Slider.value.
+// ---------------------------------------------------------------------------
+describeControlledStateContract<number>({
+  componentName: "Slider",
+  propName: "value",
+  initial: 0.25,
+  other: 0.75,
+  expectedRequest: 1, // End jumps to the max bound
+  element: ({ value, defaultValue, onChange }) => (
+    <Slider aria-label="Volume" value={value} defaultValue={defaultValue} onChange={onChange} />
+  ),
+  readValue: () => Number(screen.getByRole("slider", NAME).getAttribute("aria-valuenow")),
+  requestChange: () => fireEvent.keyDown(screen.getByRole("slider", NAME), { key: "End" }),
+  ssrMarker: (value) => `aria-valuenow="${value}"`,
+  silentInteractions: [
+    {
+      name: "a key step pinned at the floor (same-value request)",
+      element: (onChange) => <Slider aria-label="Volume" defaultValue={0} onChange={onChange} />,
+      interact: () => fireEvent.keyDown(screen.getByRole("slider", NAME), { key: "ArrowLeft" }),
+    },
+    {
+      name: "a disabled keyboard step",
+      element: (onChange) => <Slider aria-label="Volume" disabled onChange={onChange} />,
+      interact: () => fireEvent.keyDown(screen.getByRole("slider", NAME), { key: "End" }),
+    },
+    {
+      name: "a disabled pointer-move (Shape-W every-handler)",
+      element: (onChange) => <Slider aria-label="Volume" disabled onChange={onChange} />,
+      interact: () => {
+        const slider = screen.getByRole("slider", NAME)
+        firePointer(slider, "pointerDown", { clientX: 20 })
+        firePointer(slider, "pointerMove", { clientX: 80, buttons: 1 })
+      },
+    },
+  ],
 })

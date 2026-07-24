@@ -25,7 +25,7 @@
 
 /// <reference types="@testing-library/jest-dom" />
 import { cleanup, render, screen } from "@testing-library/react"
-import { createRef } from "react"
+import { createRef, StrictMode } from "react"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
 import { runAxeUnit } from "../../test-utils/axe-unit"
 import { Gauge } from "./gauge"
@@ -440,16 +440,19 @@ describe("Gauge — className & glass seam", () => {
 // 9. ref forwarding
 // ---------------------------------------------------------------------------
 describe("Gauge — ref", () => {
-  it("forwards an object ref to the rendered root <div>", () => {
-    const ref = createRef<HTMLElement>()
+  // Charter §4: ref is narrowed to the concrete role="meter" root element
+  // (HTMLDivElement), not a bare Ref<HTMLElement>. Replaces the pre-narrowing
+  // createRef<HTMLElement>() test (charter migration protocol).
+  it("forwards an object ref typed HTMLDivElement to the role=meter root", () => {
+    const ref = createRef<HTMLDivElement>()
     render(<Gauge value={0.5} label="x" ref={ref} />)
-    expect(ref.current).toBeInstanceOf(HTMLElement)
-    expect(ref.current?.tagName).toBe("DIV")
+    expect(ref.current).toBeInstanceOf(HTMLDivElement)
+    expect(ref.current).toHaveAttribute("role", "meter")
     expect(ref.current).toHaveClass("lq-gauge")
   })
 
-  it("supports a callback ref", () => {
-    let node: HTMLElement | null = null
+  it("supports a callback ref receiving the HTMLDivElement role=meter root", () => {
+    let node: HTMLDivElement | null = null
     render(
       <Gauge
         value={0.5}
@@ -459,7 +462,176 @@ describe("Gauge — ref", () => {
         }}
       />,
     )
-    expect(node).toBeInstanceOf(HTMLElement)
-    expect((node as HTMLElement | null)?.tagName).toBe("DIV")
+    expect(node).toBeInstanceOf(HTMLDivElement)
+    expect(node as HTMLDivElement | null).toHaveAttribute("role", "meter")
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 10. Inverted bounds (min > max) — audit §7 B-finding
+// ---------------------------------------------------------------------------
+describe("Gauge — inverted bounds (min > max)", () => {
+  it("normalizes aria-valuemin/-valuemax to the sorted pair and reports the mid fraction", () => {
+    render(<Gauge value={5} min={10} max={0} label="x" />)
+    const meter = screen.getByRole("meter")
+    expect(meter).toHaveAttribute("aria-valuemin", "0")
+    expect(meter).toHaveAttribute("aria-valuemax", "10")
+    expect(meter).toHaveAttribute("aria-valuenow", "5")
+    expect(meter.style.getPropertyValue("--lq-gauge-fraction")).toBe("0.5")
+  })
+
+  it("inverted + out-of-range high clamps to the sorted max with fraction 1", () => {
+    render(<Gauge value={20} min={10} max={0} label="x" />)
+    const meter = screen.getByRole("meter")
+    expect(meter).toHaveAttribute("aria-valuenow", "10")
+    expect(meter.style.getPropertyValue("--lq-gauge-fraction")).toBe("1")
+  })
+
+  it("inverted + out-of-range low clamps to the sorted min with fraction 0", () => {
+    render(<Gauge value={-5} min={10} max={0} label="x" />)
+    const meter = screen.getByRole("meter")
+    expect(meter).toHaveAttribute("aria-valuenow", "0")
+    expect(meter.style.getPropertyValue("--lq-gauge-fraction")).toBe("0")
+  })
+
+  it("keeps the fraction finite and non-negative under inversion (poisoned-span regression guard)", () => {
+    render(<Gauge value={5} min={10} max={0} label="x" />)
+    const meter = screen.getByRole("meter")
+    const fraction = Number(meter.style.getPropertyValue("--lq-gauge-fraction"))
+    expect(Number.isFinite(fraction)).toBe(true)
+    expect(fraction).toBeGreaterThanOrEqual(0)
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 11. labelProps seam (charter §2, ADR-0028)
+// ---------------------------------------------------------------------------
+describe("Gauge — labelProps seam", () => {
+  it("forwards labelProps to the linearCapacity label Text", () => {
+    render(<Gauge value={0.5} label="Speed" labelProps={{ weight: "bold" }} />)
+    const label = document.querySelector(".lq-gauge-label")
+    expect(label?.querySelector("[data-weight='bold']")).toBeInTheDocument()
+  })
+
+  it("forwards labelProps to the accessoryCircularCapacity ring label Text", () => {
+    render(<Gauge variant="accessoryCircularCapacity" value={0.5} label="CPU" labelProps={{ weight: "bold" }} />)
+    const label = document.querySelector(".lq-gauge-ring-label")
+    expect(label?.querySelector("[data-weight='bold']")).toBeInTheDocument()
+  })
+
+  it("an explicit labelProps value wins over the component's computed default (spread last)", () => {
+    render(<Gauge value={0.5} label="Speed" labelProps={{ color: "secondary" }} />)
+    const label = document.querySelector(".lq-gauge-label")
+    const text = label?.querySelector("[data-color]")
+    expect(text).toHaveAttribute("data-color", "secondary")
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 12. valueProps seam (charter §2 rule 3)
+// ---------------------------------------------------------------------------
+describe("Gauge — valueProps seam", () => {
+  it("forwards valueProps to the accessoryLinear current-value Text", () => {
+    render(
+      <Gauge
+        variant="accessoryLinear"
+        value={0.68}
+        label="Load"
+        currentValueLabel="68%"
+        valueProps={{ weight: "bold" }}
+      />,
+    )
+    const current = document.querySelector(".lq-gauge-current")
+    expect(current?.querySelector("[data-weight='bold']")).toBeInTheDocument()
+  })
+
+  it("forwards valueProps to the accessoryCircular arc current-value Text", () => {
+    render(
+      <Gauge
+        variant="accessoryCircular"
+        value={120}
+        min={0}
+        max={220}
+        label="BPM"
+        currentValueLabel={120}
+        valueProps={{ weight: "bold" }}
+      />,
+    )
+    const current = document.querySelector(".lq-gauge-arc-current")
+    expect(current?.querySelector("[data-weight='bold']")).toBeInTheDocument()
+  })
+
+  it("does not affect the min/max captions — they have no valueProps seam", () => {
+    render(
+      <Gauge
+        variant="accessoryCircular"
+        value={120}
+        min={0}
+        max={220}
+        label="BPM"
+        minimumValueLabel={0}
+        valueProps={{ weight: "bold" }}
+      />,
+    )
+    const min = document.querySelector(".lq-gauge-arc-min")
+    expect(min?.querySelector("[data-weight='bold']")).not.toBeInTheDocument()
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 13. children role = none (charter §8)
+// ---------------------------------------------------------------------------
+describe("Gauge — children role", () => {
+  it("renders no children — Gauge takes structured content only via label/*ValueLabel props", () => {
+    render(
+      // @ts-expect-error — Gauge declares no `children` prop; verifying runtime behavior if force-passed.
+      <Gauge value={0.5} label="x">
+        IGNORED
+      </Gauge>,
+    )
+    expect(screen.queryByText("IGNORED")).not.toBeInTheDocument()
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 14. §8 contract — controlled/callback truth (one-way display, negatives)
+// ---------------------------------------------------------------------------
+describe("Gauge — §8 contract: controlled/callback", () => {
+  it("a parent-driven value update is reflected synchronously in both aria-valuenow and --lq-gauge-fraction", () => {
+    const { rerender } = render(<Gauge value={0.2} min={0} max={1} label="x" />)
+    rerender(<Gauge value={0.9} min={0} max={1} label="x" />)
+    const meter = screen.getByRole("meter")
+    expect(meter).toHaveAttribute("aria-valuenow", "0.9")
+    expect(meter.style.getPropertyValue("--lq-gauge-fraction")).toBe("0.9")
+  })
+
+  it("exposes no onChange/defaultValue — identical rerenders produce stable ARIA output", () => {
+    const { rerender } = render(<Gauge value={0.4} min={0} max={1} label="x" />)
+    const before = screen.getByRole("meter").getAttribute("aria-valuenow")
+    rerender(<Gauge value={0.4} min={0} max={1} label="x" />)
+    const after = screen.getByRole("meter").getAttribute("aria-valuenow")
+    expect(after).toBe(before)
+    expect("onChange" in ({} as object)).toBe(false)
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 15. §8 contract — effect/teardown
+// ---------------------------------------------------------------------------
+describe("Gauge — §8 contract: effect/teardown", () => {
+  it("StrictMode double-invoke still writes the correct fraction (guards the layout-effect write)", () => {
+    render(
+      <StrictMode>
+        <Gauge value={0.4} min={0} max={1} label="x" />
+      </StrictMode>,
+    )
+    const meter = screen.getByRole("meter")
+    expect(meter.style.getPropertyValue("--lq-gauge-fraction")).toBe("0.4")
+  })
+
+  it("unmount does not throw and leaves no residual node", () => {
+    const { unmount } = render(<Gauge value={0.4} label="x" />)
+    expect(() => unmount()).not.toThrow()
+    expect(screen.queryByRole("meter")).not.toBeInTheDocument()
   })
 })

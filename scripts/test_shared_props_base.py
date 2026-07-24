@@ -266,3 +266,201 @@ def test_real_toggle_extends_control_props(tmp_path):
         return
     findings = _run([toggle])
     assert findings == [], [f.message for f in findings]
+
+
+# --- LQ-audit Phase 3: union `<Name>Props` aliases + generic shared bases ----
+
+# The generic hierarchy per the Phase 3 charter (docs/api-conventions.md):
+# `LiquidBaseProps<E extends HTMLElement = HTMLElement>` and every base below
+# it instantiate the element type parameter.
+GENERIC_BASE_MODULE = """
+import type { GlassMaterial, GlassPerf } from "@liquidify/glass"
+import type { Ref } from "react"
+import type { Size } from "./sizing"
+
+export interface LiquidBaseProps<E extends HTMLElement = HTMLElement> {
+  readonly className?: string
+  readonly ref?: Ref<E>
+}
+
+export interface ControlProps<E extends HTMLElement = HTMLElement>
+  extends LiquidBaseProps<E> {}
+
+export interface SizedControlProps<E extends HTMLElement = HTMLElement>
+  extends ControlProps<E> {
+  readonly size?: Size
+}
+
+export interface PresentationalProps<E extends HTMLElement = HTMLElement>
+  extends LiquidBaseProps<E> {
+  readonly material?: GlassMaterial
+  readonly perf?: GlassPerf
+}
+"""
+
+
+def _pkg_generic(tmp_path: Path) -> Path:
+    src = tmp_path / "packages" / "@liquidify" / "react" / "src"
+    src.mkdir(parents=True, exist_ok=True)
+    (src / "liquid-component-props.ts").write_text(GENERIC_BASE_MODULE)
+    return src
+
+
+def _impl_generic(tmp_path: Path, name: str, body: str) -> Path:
+    src = _pkg_generic(tmp_path) / "components" / name / f"{name}.tsx"
+    src.parent.mkdir(parents=True, exist_ok=True)
+    src.write_text(body)
+    return src
+
+
+def test_union_alias_all_arms_on_hierarchy_passes(tmp_path):
+    # `type WidgetProps = A | B` where every arm extends a shared base — the
+    # checker resolves the alias into its arms; all conform → green.
+    body = """
+import type { ControlProps } from "../../liquid-component-props"
+
+export interface WidgetNavigationProps extends ControlProps {
+  readonly href: string
+}
+
+export interface WidgetActionProps extends ControlProps {
+  readonly onClick: () => void
+}
+
+export type WidgetProps = WidgetNavigationProps | WidgetActionProps
+
+export const Widget = (props: WidgetProps) => null
+"""
+    assert _run([_impl(tmp_path, "widget", body)]) == []
+
+
+def test_union_alias_arm_off_hierarchy_is_rejected(tmp_path):
+    # Strict all-arms conformance: one arm not extending a shared base is an
+    # error — never a silent vacuous green because the alias is not an
+    # interface_declaration.
+    body = """
+import type { ControlProps } from "../../liquid-component-props"
+
+export interface WidgetNavigationProps extends ControlProps {
+  readonly href: string
+}
+
+export interface WidgetActionProps {
+  readonly onClick: () => void
+}
+
+export type WidgetProps = WidgetNavigationProps | WidgetActionProps
+
+export const Widget = (props: WidgetProps) => null
+"""
+    findings = _run([_impl(tmp_path, "widget", body)])
+    assert len(findings) == 1
+    assert findings[0].severity == "error"
+    assert "WidgetActionProps" in findings[0].message
+
+
+def test_union_alias_omit_arm_passes(tmp_path):
+    # A union arm that is itself `Omit<X, …>` reuses the generic handling.
+    body = """
+import type { ControlProps } from "../../liquid-component-props"
+
+export interface WidgetNavigationProps extends ControlProps {
+  readonly href: string
+  readonly download?: string
+}
+
+export interface WidgetActionProps extends ControlProps {
+  readonly onClick: () => void
+}
+
+export type WidgetProps = Omit<WidgetNavigationProps, "download"> | WidgetActionProps
+
+export const Widget = (props: WidgetProps) => null
+"""
+    assert _run([_impl(tmp_path, "widget", body)]) == []
+
+
+def test_alias_with_unsupported_rhs_is_rejected(tmp_path):
+    # An alias whose RHS is not a union/intersection of resolvable interfaces
+    # (inline object arm) is an explicit error, not a skip.
+    body = """
+import type { ControlProps } from "../../liquid-component-props"
+
+export interface WidgetActionProps extends ControlProps {
+  readonly onClick: () => void
+}
+
+export type WidgetProps = { href: string } | WidgetActionProps
+
+export const Widget = (props: WidgetProps) => null
+"""
+    findings = _run([_impl(tmp_path, "widget", body)])
+    assert len(findings) == 1
+    assert findings[0].severity == "error"
+
+
+def test_alias_to_unresolvable_name_is_rejected(tmp_path):
+    body = """
+export type WidgetProps = SomethingUndeclared
+
+export const Widget = (props: WidgetProps) => null
+"""
+    findings = _run([_impl(tmp_path, "widget", body)])
+    assert len(findings) == 1
+    assert findings[0].severity == "error"
+
+
+def test_intersection_alias_reaching_hierarchy_passes(tmp_path):
+    # `type WidgetProps = A & B` conforms when the combined heritage reaches a
+    # shared base (the intersection carries every arm's ancestry).
+    body = """
+import type { ControlProps } from "../../liquid-component-props"
+
+export interface WidgetOwnProps {
+  readonly label: string
+}
+
+export interface WidgetBaseProps extends ControlProps {
+  readonly checked?: boolean
+}
+
+export type WidgetProps = WidgetOwnProps & WidgetBaseProps
+
+export const Widget = (props: WidgetProps) => null
+"""
+    assert _run([_impl(tmp_path, "widget", body)]) == []
+
+
+def test_generic_base_instantiation_passes(tmp_path):
+    # `WidgetProps extends ControlProps<HTMLButtonElement>` — heritage must
+    # pass through the generic instantiation to the shared base.
+    body = """
+import type { ControlProps } from "../../liquid-component-props"
+
+export interface WidgetProps extends ControlProps<HTMLButtonElement> {
+  readonly checked?: boolean
+}
+
+export const Widget = (props: WidgetProps) => null
+"""
+    assert _run([_impl_generic(tmp_path, "widget", body)]) == []
+
+
+def test_generic_union_combined_passes(tmp_path):
+    # Both mechanisms together — the charter's Link shape.
+    body = """
+import type { ControlProps } from "../../liquid-component-props"
+
+export interface WidgetNavigationProps extends ControlProps<HTMLAnchorElement> {
+  readonly href: string
+}
+
+export interface WidgetActionProps extends ControlProps<HTMLButtonElement> {
+  readonly onClick: () => void
+}
+
+export type WidgetProps = WidgetNavigationProps | WidgetActionProps
+
+export const Widget = (props: WidgetProps) => null
+"""
+    assert _run([_impl_generic(tmp_path, "widget", body)]) == []

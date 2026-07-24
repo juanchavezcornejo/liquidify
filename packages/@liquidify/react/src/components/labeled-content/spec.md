@@ -25,6 +25,14 @@ identity contract this spec's Accessibility section formalises as
 `role="group"` + `aria-labelledby`, since no existing WAI-ARIA widget pattern
 is a perfect fit (`LabeledContent` is a term/value pairing, not a control).
 
+**Phase 3 migration (LQ-747):** this spec was retrofitted per the binding
+cross-component API charter (`docs/api-conventions.md`) and the drift findings
+at `docs/audit-2026-07-unified.md` §7 (P2, line 266) + cross-component items
+1/7/8 — no prop renamed; a ref retype (`ControlProps<HTMLDivElement>`), two
+additive typography seams (`labelProps`/`valueProps`), and a dev-mode
+`value`/`children` exclusivity warning. See breaking-change table in
+`docs/breaking-changes-phase-3.md`.
+
 The headline fidelity finding, cited at
 `refs/sim/labeled-content/{light,dark}/all-sections.png`: the row carries
 **no glass surface of its own**. The `"Value rows"` and `"With icon label"`
@@ -51,16 +59,28 @@ Inside the root, in a fixed leading→trailing row:
 
 1. **Label** (`.lq-labeled-content-label`, `id={labelId}`) — the caller's
    `label: ReactNode`. A `string | number` routes through the `TextLabel`
-   guard into an internal `Text` (`color="primary"`, ADR-0028); any other
-   `ReactNode` (e.g. an icon+text composite) passes through unwrapped so the
-   caller keeps ownership of its own typography and icon.
+   guard into an internal `Text` (default `color="primary"`, ADR-0028) with
+   the caller's `labelProps?: LabelProps` (the shared `Pick<TextProps,
+   "variant"|"weight"|"color"|"tint"|"tracking"|"transform"|"italic"|
+   "lineHeight"|"wrap">` from `shared/text-label`) spread **last**, so an
+   explicit consumer override wins over the `primary` default; any other
+   `ReactNode` (e.g. an icon+text composite) passes through unwrapped —
+   `labelProps` is ignored — so the caller keeps ownership of its own
+   typography and icon.
 2. **Value** (`.lq-labeled-content-value`) — either the `value: string` path
-   (routed through `TextLabel`, `color="secondary"`) or the `children:
-   ReactNode` path (rich/formatted content — a styled `Text`, a formatted
-   date — passed through `TextLabel` the same way: a bare `string | number`
-   child is wrapped `color="secondary"`, any element passes through
-   unchanged). Exactly one of `value` / `children` is supplied per instance
-   (see Variants).
+   (routed through `TextLabel`, default `color="secondary"`) or the
+   `children: ReactNode` path (rich/formatted content — a styled `Text`, a
+   formatted date — passed through `TextLabel` the same way: a bare
+   `string | number` child is wrapped `color="secondary"`, any element passes
+   through unchanged). Both a string `value` and a bare-string/number
+   `children` accept the caller's `valueProps?: LabelProps` (same shared
+   `Pick`) spread **last** into the value `TextLabel`; a `ReactNode`
+   `children` passes through unwrapped and ignores `valueProps`. Exactly one
+   of `value` / `children` is supplied per instance — supplying both is a
+   misuse the component surfaces in dev (see Variants / States).
+
+`children` role: `content` (charter §8) — the free-form value slot, exclusive
+with `value`.
 
 Label and value sit at opposite ends of the row with a flexible gap between
 (space-between layout) and share one text baseline — both single-line in the
@@ -110,7 +130,9 @@ root; the label↔value gap (`--lq-labeled-content-gap`) is shared by both.
 | `init(_ configuration: LabeledContentStyleConfiguration)` | ✗ | Style-plumbing internal; not a public React prop. |
 | `.labeledContentStyle(_:)` | ✗ (no custom style used in the demo) | Not surfaced; only the default/automatic layout ships in v1 (see Out of scope). |
 | `Label(_:, systemImage:)` in the `label` slot | ✅ | `label` is a plain `ReactNode` — the caller composes its own icon+text node (e.g. `<><Icon name="wifi" />Bluetooth</>`); no dedicated `icon` prop in v1 (see Out of scope). |
-| `.foregroundStyle(.secondary)` on value content | ✅ (explicit on "Storage", matching the automatic default) | `value`/`children` default to `color="secondary"` via the internal `TextLabel` routing — never opted out. |
+| `.foregroundStyle(.secondary)` on value content | ✅ (explicit on "Storage", matching the automatic default) | `value`/`children` default to `color="secondary"` via the internal `TextLabel` routing — overridable via `valueProps` below, never opted out entirely. |
+| `.font(_:)` / `.foregroundStyle(_:)` on the label | ~ (web-only seam, ADR-0028) | `labelProps?: LabelProps` — the shared `Pick<TextProps, …>` from `shared/text-label`, spread last into the label `TextLabel`. Applies only to a `string \| number` label; a composite `ReactNode` label bypasses it. |
+| `.font(_:)` / `.foregroundStyle(_:)` on value content | ~ (web-only seam, ADR-0028) | `valueProps?: LabelProps` — same shared `Pick`, spread last into the value `TextLabel`. Applies only to a `string \| number` `value` or bare `string \| number` `children`; a `ReactNode` child bypasses it. |
 | `.glassEffect(in: .rect(cornerRadius: 20))` on a row container | ✅ | Not a LabeledContent prop — glass belongs to the surrounding container, an external composition (see Out of scope). |
 | `Divider()` between stacked rows | ✅ | Not a LabeledContent primitive — external composition (see Out of scope). |
 
@@ -127,8 +149,9 @@ content/material shapes actually exercised by the reference:
 
 | State | Condition | Behaviour |
 |---|---|---|
-| `value-string` | `value` supplied, `children` absent | Trailing text renders `value` through `TextLabel` (`color="secondary"`) — the "Version … 2.6.0" / "Wi-Fi … Liquid-5G" shape. |
-| `value-content` | `children` supplied, `value` absent | Trailing content renders `children` through `TextLabel` (a bare string/number defaults `color="secondary"`; a `ReactNode` passes through unwrapped) — the "Storage … 128 GB" / "Downloaded … 7 Jul" shape. |
+| `value-string` | `value` supplied, `children` absent | Trailing text renders `value` through `TextLabel` (`color="secondary"`, overridable via `valueProps`) — the "Version … 2.6.0" / "Wi-Fi … Liquid-5G" shape. |
+| `value-content` | `children` supplied, `value` absent | Trailing content renders `children` through `TextLabel` (a bare string/number defaults `color="secondary"`, overridable via `valueProps`; a `ReactNode` passes through unwrapped and ignores `valueProps`) — the "Storage … 128 GB" / "Downloaded … 7 Jul" shape. |
+| `value-and-children` (misuse) | both `value` and `children` supplied | `value` wins deterministically (the `value !== undefined` gate is retained, so a legitimate empty-string `value` still renders and beats `children`); dev builds additionally fire a `console.error` — this axis is a mutual-exclusivity violation, not a supported combination (charter §8, audit §7 P2 line 266). |
 | `label-node` | `label` is a `ReactNode` other than a bare string/number | Leading label renders the caller's composite unwrapped (icon+text) — the "Bluetooth" row; orthogonal to the `value-*` axis (demonstrated paired with `value-content`, but valid with `value-string` too — untested combination, inference). |
 
 Full transition matrix: because LabeledContent holds no internal state, every
@@ -140,13 +163,14 @@ identical to `Gauge`/`EmptyState`'s transition model.
 
 ## Sizes
 
-**Not sizable.** `LabeledContentProps extends ControlProps` (ADR-0023) — no
-`size` axis. The demo exercises no `.controlSize`/`SizeSweep` for
-`LabeledContent` (ADR-0018/0020), so no `LabeledContentSize` type is
-authored. LabeledContent has no interactive hit target of its own to clamp —
-it is not focusable (see Accessibility) — so `--lq-hit-target-touch` does not
-apply to it directly; any focusable control a caller nests in `children`
-clamps its own hit target.
+**Not sizable.** `LabeledContentProps extends ControlProps<HTMLDivElement>`
+(ADR-0023; charter `docs/api-conventions.md` §4/§7) — **not**
+`SizedControlProps` — no `size` axis. The demo exercises no
+`.controlSize`/`SizeSweep` for `LabeledContent` (ADR-0018/0020), so no
+`LabeledContentSize` type is authored. LabeledContent has no interactive hit
+target of its own to clamp — it is not focusable (see Accessibility) — so
+`--lq-hit-target-touch` does not apply to it directly; any focusable control a
+caller nests in `children` clamps its own hit target.
 
 ## Interaction
 
@@ -176,6 +200,9 @@ clamps its own hit target.
   the label and value form "a single accessible element" (Apple developer
   JSON, cited). AT reads the row as one unit ("Version, 2.6.0"), not two
   disconnected text nodes.
+- **Ref target:** `ref?: Ref<HTMLDivElement>` (charter §4 rule 1/2) forwards
+  to this same `role="group"` `<div>` — a type narrow from the previously
+  inherited bare `Ref<HTMLElement>`, no runtime retarget.
 - **Considered alternative — description list.** A `<dl>`/`<dt>`/`<dd>`
   term/definition pairing was weighed (Open Question 7, understand.md) since
   `LabeledContent` is semantically a term/value pair, not a widget. Rejected
@@ -239,6 +266,10 @@ attribute selector, never inline `style`.
     own).
 - `--lq-labeled-content-gap` — the flexible label↔value gap (space-between
   layout; composed from `--lq-space-*`).
+
+`labelProps` / `valueProps` add **no token** — both retype the existing
+`Text`/`TextLabel` typography axes already covered above (ADR-0028/0003); no
+new `--lq-*` custom property is introduced by either seam.
 
 ### Colour
 
@@ -312,19 +343,33 @@ screenshots. The device-emulated `ios`/`ipados` projects are a v0.1 follow-up
    `padding_symmetry.py`, `no_default_export.py`, `no_raw_css_units.py`,
    `css_namespaced.py`, `theme_aware_color.py`, `tsdoc_presence.py`,
    `tsdoc_syntax.py`, and `mutation_probe.py` all green
-   (`LabeledContentProps extends ControlProps`; no `material`/`perf`/`size`/
-   `tint`; `useGlass()` called every render, its props never applied — no
-   glass surface).
+   (`LabeledContentProps extends ControlProps<HTMLDivElement>`; no
+   `material`/`perf`/`size`/`tint`; `useGlass()` called every render, its
+   props never applied — no glass surface). Candidate gates for this
+   migration: `ref_concrete_type`, `labelprops_seam`, `children_role`.
 6. `role="group"` with `aria-labelledby` pointing at the label's `id` is
    present on every render, and the root carries no `tabindex` — verified by
    a unit test.
-7. Exactly one of `value` / `children` is supplied per instance; a unit test
-   asserts the `value` path and the `children` path each render their
-   content trailing, `color="secondary"`-styled when the content is a bare
-   string/number.
+7. Exactly one of `value` / `children` is supplied per instance. Both
+   supplied is a misuse: `value` wins deterministically in every environment
+   (`value !== undefined` retained, so a legitimate empty-string `value`
+   still beats `children`), and a dev build additionally fires a
+   `console.error` (charter §8; audit §7 P2 line 266). A unit test asserts
+   the `value` path and the `children` path each render their content
+   trailing, `color="secondary"`-styled when the content is a bare
+   string/number, and that both-supplied warns in dev while `value` still
+   wins in the DOM.
 8. The root never carries the `lq-glass` class or `data-glass-*` attributes —
    LabeledContent renders no glass surface — verified by a unit test asserting
    their absence.
+9. `labelProps`/`valueProps` seams: (a) each overrides its `TextLabel`
+   default axes for a `string | number` source (unit test); (b) a
+   `ReactNode` label/child ignores its seam and passes through unwrapped
+   (unit test).
+10. `ref` is typed `Ref<HTMLDivElement>` and its runtime target is the
+    `role="group"` `<div>` (unit + type test); `LabeledContentProps` does not
+    accept a `size` prop (type test) — it does not extend
+    `SizedControlProps`.
 
 ## Out of scope
 
@@ -368,4 +413,4 @@ screenshots. The device-emulated `ios`/`ipados` projects are a v0.1 follow-up
 
 ---
 
-**Spec sign-off:** Juan Chavez · 2026-07-07 · LQ-tbd
+**Spec sign-off:** Juan Chavez · 2026-07-15 · LQ-747

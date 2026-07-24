@@ -1,26 +1,28 @@
 # @liquidify/react
 
-React component library that renders Apple's **Liquid Glass** material with SwiftUI-grade fidelity. Built on `@liquidify/glass` (four-layer glass engine) and `@liquidify/tokens` (design tokens).
+React component library that renders Apple's **Liquid Glass** material with SwiftUI-grade fidelity. Built on `@liquidify/glass` (four-layer glass engine) and `@liquidify/tokens` (design tokens) — both installed automatically as direct dependencies, so a single package install is all a consumer needs.
 
 ## Install
 
 ```bash
-pnpm add @liquidify/react @liquidify/glass @liquidify/tokens
+pnpm add @liquidify/react
 ```
 
 Requires `react` 19+ and `react-dom` 19+ as peer dependencies.
 
 ## Usage
 
+`Theme` is re-exported from `@liquidify/react` (it lives in `@liquidify/glass`) so the zero-config quick start needs no second install.
+
 ```tsx
-import { GlassRoot } from '@liquidify/glass';
-import { Button } from '@liquidify/react';
+import { Button, Theme } from '@liquidify/react';
+import '@liquidify/react/styles.css';
 
 function App() {
   return (
-    <GlassRoot>
-      <Button variant="primary">Hello, Liquid Glass</Button>
-    </GlassRoot>
+    <Theme type="dark">
+      <Button variant="borderedProminent">Hello, Liquid Glass</Button>
+    </Theme>
   );
 }
 ```

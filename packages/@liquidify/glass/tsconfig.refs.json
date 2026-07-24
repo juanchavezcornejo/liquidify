@@ -1,0 +1,20 @@
+{
+  // See packages/@liquidify/tokens/tsconfig.refs.json for the rationale
+  // (composite/tsup-dts incompatibility) and why this is a SEPARATE file
+  // from tsconfig.json (LQ-audit Phase 4 §12/§14). `paths` routes the
+  // workspace-dependency specifiers to the sibling project's OWN composite
+  // build output (never `node_modules`, which would resolve tsup's
+  // last-published `dist/*.d.ts` — exactly the stale-declaration hazard
+  // project references exist to close).
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "composite": true,
+    "outDir": "./.tsbuild",
+    "paths": {
+      "@liquidify/motion": ["../motion/.tsbuild/index.d.ts"],
+      "@liquidify/tokens": ["../tokens/.tsbuild/index.d.ts"]
+    }
+  },
+  "references": [{ "path": "../motion/tsconfig.refs.json" }, { "path": "../tokens/tsconfig.refs.json" }],
+  "include": ["src"]
+}

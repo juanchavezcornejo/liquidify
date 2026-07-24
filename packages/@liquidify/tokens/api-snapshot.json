@@ -1,0 +1,26 @@
+{
+  ".": {
+    "PT_REM_RATIO": {
+      "from": "./transforms/pt-to-rem.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "ptToRem": {
+      "from": "./transforms/pt-to-rem.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "ptToRemFilter": {
+      "from": "./transforms/pt-to-rem.js",
+      "kind": "re-export",
+      "typeOnly": false
+    }
+  },
+  "./tailwind-preset": {
+    "liquidifyPreset": {
+      "kind": "value",
+      "signature": "export declare const liquidifyPreset: { theme: { extend: { colors: { \"bg-primary\": string; \"bg-secondary\": string; \"bg-tertiary\": string; \"fg-primary\": string; \"fg-secondary\": string; accent: string; separator: string; label: string; \"label-secondary\": string; }; spacing: Record<string, string>; borderRadius: Record<string, string>; fontFamily: { sans: string; }; fontSize: Record<string, string>; }; }; };",
+      "typeOnly": false
+    }
+  }
+}

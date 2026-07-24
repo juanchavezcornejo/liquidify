@@ -1,15 +1,19 @@
 /**
- * Failing-first unit suite for the SegmentedControl component (LQ-712).
+ * Unit suite for the SegmentedControl component (LQ-712), Phase-3 migration.
  *
- * Tests are derived from spec.md and the WAI-ARIA radiogroup pattern in
- * tmp/refs/segmented-control/. Every test is RED against the scaffold stub
- * (segmented-control.tsx renders an empty <div>); the implementation makes them green.
+ * Tests are derived from spec.md and the WAI-ARIA radiogroup pattern. The
+ * Phase-3 additions (controlled matrix, collection identity, callback truth,
+ * ref narrowing, teardown) are failing-first against the pre-migration
+ * implementation and are driven green by adopting the shared
+ * `use-controllable-state` + `collection` primitives.
  *
  * Coverage targets (ADR-0002): 100% line, ≥85% branch.
  *
- * Mutation probe (ADR-0002): replace the ArrowRight branch's `commit(next)` with
- * a no-op — the "ArrowRight moves and selects the next segment" test goes red.
- * Verified red, then reverted; probe trailer recorded on the scaffold commit.
+ * Mutation probe (ADR-0002): replace `resolveActiveId`'s missing-value
+ * `undefined` return with `0` — the "a missing controlled value selects
+ * nothing" test goes red (a bogus value would silently check the first
+ * segment again). Verified red, then reverted; probe trailer recorded on the
+ * test commit.
  *
  * Testing libraries used:
  *   - React Testing Library (render, screen, fireEvent, within)
@@ -29,7 +33,8 @@
 import { Backdrop, Material } from "@liquidify/glass"
 import { cleanup, createEvent, fireEvent, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { createRef } from "react"
+import { createRef, StrictMode } from "react"
+import { renderToString } from "react-dom/server"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { Icon } from "../../icon"
 import { runAxeUnit } from "../../test-utils/axe-unit"
@@ -593,31 +598,42 @@ describe("SegmentedControl — drag the active pill", () => {
 })
 
 // ---------------------------------------------------------------------------
-// 11. The tap-select inflate→glide sequence runs (timer-driven) without throwing
+// 11. The tap-select inflate→glide→deflate sequence (timer-driven): the pill
+//     actually moves and the bloom actually deflates, not just "doesn't throw".
 // ---------------------------------------------------------------------------
 describe("SegmentedControl — glide motion", () => {
-  it("runs the delayed glide after a tap-select", () => {
+  it("runs the delayed glide after a tap-select and moves the lens to the pressed segment", () => {
     vi.useFakeTimers()
     try {
       const onChange = vi.fn()
-      render(labelled({ onChange }))
+      const { container } = render(labelled({ onChange }))
+      const lensEl = container.querySelector('[style*="--lq-lens-x"]') as HTMLElement | null
+      if (lensEl === null) throw new Error("expected a glass lens element carrying --lq-lens-x")
+      const before = lensEl.style.getPropertyValue("--lq-lens-x")
       fireEvent.click(screen.getByRole("radio", { name: "Week" })) // grab + scheduled moveTo/release
-      vi.advanceTimersByTime(200) // fire the inflate→glide timeout
+      vi.advanceTimersByTime(200) // let the soft glide spring settle toward its target
       expect(onChange).toHaveBeenCalledWith("week")
+      expect(lensEl.style.getPropertyValue("--lq-lens-x")).not.toBe(before)
     } finally {
       vi.useRealTimers()
     }
   })
 
-  it("deflates the lens after the full hold (the delayed release timer)", () => {
+  it("deflates the lens after the full hold: --lq-lens-progress returns to 0 (resting pill)", () => {
     vi.useFakeTimers()
     try {
-      render(labelled())
-      fireEvent.click(screen.getByRole("radio", { name: "Week" })) // grab + schedule glide/deflate
-      // The deflate (lens release) fires at SELECT_GLIDE_DELAY_MS (90) +
-      // SELECT_GLIDE_HOLD_MS (360) = 450ms; advance past it so the real
-      // controller's release() runs and never throws into a live tree.
-      expect(() => vi.advanceTimersByTime(90 + 360 + 1)).not.toThrow()
+      const { container } = render(labelled())
+      const lensEl = container.querySelector('[style*="--lq-lens-x"]') as HTMLElement | null
+      if (lensEl === null) throw new Error("expected a glass lens element carrying --lq-lens-x")
+      fireEvent.click(screen.getByRole("radio", { name: "Week" })) // grab: blooms the lens open
+      // The spring's first animation frame primes the clock (dt=0); it starts
+      // moving on the second, so advance past a couple of frames.
+      vi.advanceTimersByTime(32)
+      expect(Number(lensEl.style.getPropertyValue("--lq-lens-progress"))).toBeGreaterThan(0)
+      // GLIDE_DEFLATE_MS (300) after the last move, release() fires and the bloom
+      // spring relaxes back toward 0 (the resting, unmagnified pill).
+      vi.advanceTimersByTime(300 + 500)
+      expect(Number(lensEl.style.getPropertyValue("--lq-lens-progress"))).toBe(0)
     } finally {
       vi.useRealTimers()
     }
@@ -781,5 +797,388 @@ describe("SegmentedControl — labels via Text", () => {
     expect(screen.getByText("A")).toHaveAttribute("data-variant", "caption")
     // One Text for "A" (consumer's) + one for "B" (wrapped) = 2 total.
     expect(document.querySelectorAll(".lq-text")).toHaveLength(2)
+  })
+})
+
+// GLIDE_DEFLATE_MS in the implementation (the beat after the last move before
+// the magnifier releases). Mirrored here as a local literal so the teardown /
+// timer assertions read against the same delay without exporting an internal.
+const GLIDE_DEFLATE_MS = 300
+
+// ---------------------------------------------------------------------------
+// 15. Controlled matrix (§8) — the shared useControllableState triad: the seed
+//     is read once, a mode switch warns in dev, a parent-driven change and a
+//     no-op re-selection fire nothing, StrictMode fires once, SSR does not throw.
+// ---------------------------------------------------------------------------
+describe("SegmentedControl — controlled matrix", () => {
+  it("ignores a later defaultValue change after mount (seed read once)", () => {
+    const { rerender } = render(labelled({ defaultValue: "day" }))
+    expect(screen.getByRole("radio", { name: "Day" })).toHaveAttribute("aria-checked", "true")
+    rerender(
+      <SegmentedControl aria-label="View" defaultValue="month">
+        {segs(ITEMS)}
+      </SegmentedControl>,
+    )
+    // A new defaultValue does not move the selection — the seed is read once.
+    expect(screen.getByRole("radio", { name: "Day" })).toHaveAttribute("aria-checked", "true")
+  })
+
+  it("warns in dev when switching controlled → uncontrolled after mount", () => {
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {})
+    const { rerender } = render(
+      <SegmentedControl aria-label="View" value="day">
+        {segs(ITEMS)}
+      </SegmentedControl>,
+    )
+    rerender(<SegmentedControl aria-label="View">{segs(ITEMS)}</SegmentedControl>)
+    expect(spy.mock.calls.map((c) => String(c[0])).join("\n")).toMatch(/controlled to uncontrolled/i)
+    spy.mockRestore()
+  })
+
+  it("warns in dev when switching uncontrolled → controlled after mount", () => {
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {})
+    const { rerender } = render(<SegmentedControl aria-label="View">{segs(ITEMS)}</SegmentedControl>)
+    rerender(
+      <SegmentedControl aria-label="View" value="week">
+        {segs(ITEMS)}
+      </SegmentedControl>,
+    )
+    expect(spy.mock.calls.map((c) => String(c[0])).join("\n")).toMatch(/uncontrolled to controlled/i)
+    spy.mockRestore()
+  })
+
+  it("a parent-driven controlled value change does NOT invoke onChange", () => {
+    const onChange = vi.fn()
+    const { rerender } = render(
+      <SegmentedControl aria-label="View" value="day" onChange={onChange}>
+        {segs(ITEMS)}
+      </SegmentedControl>,
+    )
+    rerender(
+      <SegmentedControl aria-label="View" value="week" onChange={onChange}>
+        {segs(ITEMS)}
+      </SegmentedControl>,
+    )
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it("re-selecting the already-selected segment emits no onChange", () => {
+    const onChange = vi.fn()
+    render(labelled({ defaultValue: "week", onChange }))
+    fireEvent.click(screen.getByRole("radio", { name: "Week" }))
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it("StrictMode: one tap fires onChange once and the deflate timer stays clean", () => {
+    vi.useFakeTimers()
+    try {
+      const onChange = vi.fn()
+      render(
+        <StrictMode>
+          <SegmentedControl aria-label="View" onChange={onChange}>
+            {segs(ITEMS)}
+          </SegmentedControl>
+        </StrictMode>,
+      )
+      fireEvent.click(screen.getByRole("radio", { name: "Week" }))
+      expect(onChange).toHaveBeenCalledTimes(1)
+      expect(() => vi.advanceTimersByTime(GLIDE_DEFLATE_MS + 500)).not.toThrow()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it("SSR: renderToString does not throw with no measured rect", () => {
+    expect(() =>
+      renderToString(
+        <SegmentedControl aria-label="View" defaultValue="week">
+          {segs(ITEMS)}
+        </SegmentedControl>,
+      ),
+    ).not.toThrow()
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 16. Collection identity (§8) — value IS the stable consumer key resolved
+//     through shared/collection: a missing value selects NOTHING (never index
+//     0), duplicate values are a dev error (first wins), non-Item children are a
+//     dev error (filtered), and remove/reorder re-resolve by value.
+// ---------------------------------------------------------------------------
+describe("SegmentedControl — collection identity", () => {
+  it("a missing controlled value selects nothing (never index 0)", () => {
+    render(
+      <SegmentedControl aria-label="View" value="zzz">
+        {segs(ITEMS)}
+      </SegmentedControl>,
+    )
+    for (const r of radios()) expect(r).toHaveAttribute("aria-checked", "false")
+    expect(document.querySelector(".lq-segmented-control-label[data-selected]")).toBeNull()
+    // Roving entry falls to the first enabled segment.
+    expect(screen.getByRole("radio", { name: "Day" })).toHaveAttribute("tabindex", "0")
+    expect(screen.getByRole("radio", { name: "Week" })).toHaveAttribute("tabindex", "-1")
+    expect(screen.getByRole("radio", { name: "Month" })).toHaveAttribute("tabindex", "-1")
+  })
+
+  it("a bogus uncontrolled defaultValue selects nothing", () => {
+    render(labelled({ defaultValue: "zzz" }))
+    for (const r of radios()) expect(r).toHaveAttribute("aria-checked", "false")
+    expect(document.querySelector(".lq-segmented-control-label[data-selected]")).toBeNull()
+  })
+
+  it("duplicate .Item value logs a dev error and renders only the first", () => {
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {})
+    render(
+      <SegmentedControl aria-label="View" defaultValue="day">
+        <SegmentedControl.Item value="day">Day</SegmentedControl.Item>
+        <SegmentedControl.Item value="day">Day 2</SegmentedControl.Item>
+        <SegmentedControl.Item value="week">Week</SegmentedControl.Item>
+      </SegmentedControl>,
+    )
+    expect(spy.mock.calls.map((c) => String(c[0])).join("\n")).toMatch(/day/)
+    // Only the first "day" survives; the duplicate is dropped.
+    expect(screen.queryByRole("radio", { name: "Day 2" })).toBeNull()
+    expect(radios()).toHaveLength(2)
+    spy.mockRestore()
+  })
+
+  it("duplicate visible labels with distinct values are independently selectable", () => {
+    const onChange = vi.fn()
+    render(
+      <SegmentedControl aria-label="View" onChange={onChange}>
+        <SegmentedControl.Item value="a">Same</SegmentedControl.Item>
+        <SegmentedControl.Item value="b">Same</SegmentedControl.Item>
+      </SegmentedControl>,
+    )
+    const both = screen.getAllByRole("radio", { name: "Same" })
+    expect(both).toHaveLength(2)
+    // Seed is "a" (first item); tapping it is a no-op, tapping "b" then back to "a" moves.
+    fireEvent.click(both[1] as HTMLElement)
+    expect(onChange).toHaveBeenLastCalledWith("b")
+    fireEvent.click(both[0] as HTMLElement)
+    expect(onChange).toHaveBeenLastCalledWith("a")
+  })
+
+  it("non-Item children log a dev error and are filtered out", () => {
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {})
+    render(
+      <SegmentedControl aria-label="View" defaultValue="day">
+        <SegmentedControl.Item value="day">Day</SegmentedControl.Item>
+        <div>stray</div>
+        {"loose text"}
+        <SegmentedControl.Item value="week">Week</SegmentedControl.Item>
+      </SegmentedControl>,
+    )
+    expect(spy).toHaveBeenCalled()
+    // Only the two real Items render; the wrapper div and stray text are dropped.
+    expect(radios()).toHaveLength(2)
+    expect(screen.queryByText("stray")).toBeNull()
+    spy.mockRestore()
+  })
+
+  it("empty children render an empty radiogroup without crashing", () => {
+    expect(() => render(<SegmentedControl aria-label="View">{[]}</SegmentedControl>)).not.toThrow()
+    expect(screen.queryAllByRole("radio")).toHaveLength(0)
+  })
+
+  it("single item: arrow / Home / End are no-ops", async () => {
+    const user = userEvent.setup()
+    const onChange = vi.fn()
+    render(
+      <SegmentedControl aria-label="View" onChange={onChange}>
+        <SegmentedControl.Item value="only">Only</SegmentedControl.Item>
+      </SegmentedControl>,
+    )
+    screen.getByRole("radio", { name: "Only" }).focus()
+    await user.keyboard("{ArrowRight}{ArrowLeft}{Home}{End}")
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it("all-disabled: nothing selected, no tabbable segment, keyboard is a no-op", async () => {
+    const user = userEvent.setup()
+    const onChange = vi.fn()
+    const items: readonly Segment[] = [
+      { value: "a", label: "A", disabled: true },
+      { value: "b", label: "B", disabled: true },
+    ]
+    render(
+      <SegmentedControl aria-label="View" onChange={onChange}>
+        {segs(items)}
+      </SegmentedControl>,
+    )
+    for (const r of radios()) {
+      expect(r).toHaveAttribute("aria-checked", "false")
+      expect(r).toHaveAttribute("tabindex", "-1")
+    }
+    ;(radios()[0] as HTMLElement).focus()
+    await user.keyboard("{ArrowRight}")
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it("removing the selected uncontrolled item re-resolves selection to nothing", () => {
+    const { rerender } = render(labelled({ defaultValue: "week" }))
+    expect(screen.getByRole("radio", { name: "Week" })).toHaveAttribute("aria-checked", "true")
+    rerender(
+      <SegmentedControl aria-label="View" defaultValue="week">
+        <SegmentedControl.Item value="day">Day</SegmentedControl.Item>
+        <SegmentedControl.Item value="month">Month</SegmentedControl.Item>
+      </SegmentedControl>,
+    )
+    for (const r of radios()) expect(r).toHaveAttribute("aria-checked", "false")
+  })
+
+  it("reordering items keeps the selection keyed to value, not position", () => {
+    const { rerender } = render(labelled({ defaultValue: "month" }))
+    expect(screen.getByRole("radio", { name: "Month" })).toHaveAttribute("aria-checked", "true")
+    rerender(
+      <SegmentedControl aria-label="View" defaultValue="month">
+        {segs([...ITEMS].reverse())}
+      </SegmentedControl>,
+    )
+    expect(screen.getByRole("radio", { name: "Month" })).toHaveAttribute("aria-checked", "true")
+  })
+
+  it("rapid taps settle on the final value with exactly one selection", () => {
+    render(labelled())
+    fireEvent.click(screen.getByRole("radio", { name: "Week" }))
+    fireEvent.click(screen.getByRole("radio", { name: "Month" }))
+    fireEvent.click(screen.getByRole("radio", { name: "Day" }))
+    const checked = radios().filter((r) => r.getAttribute("aria-checked") === "true")
+    expect(checked).toHaveLength(1)
+    expect(screen.getByRole("radio", { name: "Day" })).toHaveAttribute("aria-checked", "true")
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 17. Callback truth (§8) — assert real emission counts and that a cancelled
+//     gesture clears the pending deflate timer.
+// ---------------------------------------------------------------------------
+describe("SegmentedControl — callback truth", () => {
+  it("each ArrowRight fires onChange exactly once", async () => {
+    const user = userEvent.setup()
+    const onChange = vi.fn()
+    render(labelled({ defaultValue: "day", onChange }))
+    screen.getByRole("radio", { name: "Day" }).focus()
+    await user.keyboard("{ArrowRight}")
+    expect(onChange).toHaveBeenCalledTimes(1)
+    expect(onChange).toHaveBeenCalledWith("week")
+  })
+
+  it("pointerCancel resets state and clears the pending deflate timer", () => {
+    vi.useFakeTimers()
+    try {
+      const { container } = render(labelled())
+      const group = screen.getByRole("radiogroup", NAME)
+      const lensEl = container.querySelector('[style*="--lq-lens-x"]') as HTMLElement | null
+      if (lensEl === null) throw new Error("expected a glass lens element carrying --lq-lens-x")
+      firePointer(group, "pointerDown", { clientX: 40 })
+      firePointer(group, "pointerCancel")
+      expect(() => vi.advanceTimersByTime(GLIDE_DEFLATE_MS + 500)).not.toThrow()
+      expect(Number(lensEl.style.getPropertyValue("--lq-lens-progress"))).toBe(0)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 18. Ref type narrowing (charter §4) — the public `ref` is Ref<HTMLDivElement>
+//     (the radiogroup root), rejecting a foreign-element ref at compile time.
+// ---------------------------------------------------------------------------
+describe("SegmentedControl — ref type narrowing", () => {
+  it("accepts a Ref<HTMLDivElement> and type-rejects a foreign-element ref", () => {
+    const divRef = createRef<HTMLDivElement>()
+    const ok = (
+      <SegmentedControl aria-label="View" ref={divRef}>
+        {segs(ITEMS)}
+      </SegmentedControl>
+    )
+    // A foreign HTML element ref (`HTMLButtonElement` is not structurally a
+    // `<div>` — it lacks the deprecated `align`, unlike input/img) is a compile
+    // error against the narrowed `ref?: Ref<HTMLDivElement>`.
+    const buttonRef = createRef<HTMLButtonElement>()
+    const bad = (
+      // @ts-expect-error — ref must be Ref<HTMLDivElement>, not Ref<HTMLButtonElement> (charter §4 rule 1)
+      <SegmentedControl aria-label="View" ref={buttonRef}>
+        {segs(ITEMS)}
+      </SegmentedControl>
+    )
+    expect(ok).toBeTruthy()
+    expect(bad).toBeTruthy()
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 19. Teardown (§8) — unmount mid-glide / mid-drag clears timers, no throw.
+// ---------------------------------------------------------------------------
+describe("SegmentedControl — teardown", () => {
+  it("unmount mid-glide clears the deflate timer (no throw)", () => {
+    vi.useFakeTimers()
+    try {
+      const { unmount } = render(labelled())
+      fireEvent.click(screen.getByRole("radio", { name: "Week" })) // schedules the deflate
+      unmount()
+      expect(() => vi.advanceTimersByTime(GLIDE_DEFLATE_MS + 500)).not.toThrow()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it("unmount mid-drag does not throw", () => {
+    const { unmount } = render(labelled())
+    const group = screen.getByRole("radiogroup", NAME)
+    firePointer(group, "pointerDown", { clientX: 40 })
+    firePointer(group, "pointerMove", { clientX: 120 })
+    expect(() => unmount()).not.toThrow()
+  })
+})
+
+// ---------------------------------------------------------------------------
+// Coverage — early-return guards not reached by the behavioural suites above.
+// ---------------------------------------------------------------------------
+describe("SegmentedControl — guard coverage", () => {
+  it("renders SegmentedControl.Item in isolation as null (segmented-control.tsx:151)", () => {
+    // Item is a declarative marker: the parent reads its props via Children and
+    // never mounts it. Rendered directly it must produce no DOM.
+    const { container } = render(<SegmentedControl.Item value="solo">Solo</SegmentedControl.Item>)
+    expect(container).toBeEmptyDOMElement()
+  })
+
+  it("ignores keyboard navigation while disabled (segmented-control.tsx:527)", () => {
+    const onChange = vi.fn()
+    render(labelled({ disabled: true, defaultValue: "day", onChange }))
+    const group = screen.getByRole("radiogroup", NAME)
+    fireEvent.keyDown(group, { key: "ArrowRight" })
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it("ignores a pointer press that lands on a disabled segment (segmented-control.tsx:563)", () => {
+    const onChange = vi.fn()
+    render(
+      <SegmentedControl aria-label="View" defaultValue="day" onChange={onChange}>
+        {segs([
+          { value: "day", label: "Day" },
+          { value: "week", label: "Week", disabled: true },
+          { value: "month", label: "Month" },
+        ])}
+      </SegmentedControl>,
+    )
+    const group = screen.getByRole("radiogroup", NAME)
+    // The 300px track splits into three 100px segments; 150 lands in the
+    // middle (disabled) one — the press must be ignored.
+    firePointer(group, "pointerDown", { clientX: 150 })
+    firePointer(group, "pointerUp", { clientX: 150 })
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it("suppresses the input onChange while a pointer gesture is active (segmented-control.tsx:651)", () => {
+    const onChange = vi.fn()
+    render(labelled({ defaultValue: "day", onChange }))
+    const group = screen.getByRole("radiogroup", NAME)
+    // A pointerdown flags the gesture active (never released here), so a
+    // subsequent radio change event is owned by the pointer path and ignored.
+    firePointer(group, "pointerDown", { clientX: 40 })
+    fireEvent.click(screen.getByRole("radio", { name: "Month" }))
+    expect(onChange).not.toHaveBeenCalledWith("month")
   })
 })

@@ -7,10 +7,8 @@ const BUILD_ROOT = resolve(__dirname, "../build/web")
 describe("Style Dictionary build — system colors", () => {
   it("ios variables.css contains system red token", () => {
     const cssPath = resolve(BUILD_ROOT, "ios/variables.css")
-    if (!existsSync(cssPath)) {
-      // Build hasn't run yet — skip rather than fail misleadingly
-      return
-    }
+    // A missing artifact is a broken build, not a skippable state.
+    expect(existsSync(cssPath), `tokens build output missing: ${cssPath}`).toBe(true)
     const css = readFileSync(cssPath, "utf8")
     expect(css).toContain("--lq-color-system-red-default-light")
     expect(css).toContain("--lq-color-system-blue-default-dark")

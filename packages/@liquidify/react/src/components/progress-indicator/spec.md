@@ -36,16 +36,31 @@ HIG reference: https://developer.apple.com/design/human-interface-guidelines/pro
 
 The component renders one of two DOM shapes, selected by `variant`.
 
+Both variants share a single DOM root shape: a `<div role="progressbar">` with
+hand-wired `aria-valuenow`/`aria-valuemin`/`aria-valuemax` (present only when
+the resolved variant is `linear` AND `value` is a finite number —
+"determinate") and `aria-label`/`aria-labelledby` forwarded from the props. A
+native `<progress>` element was evaluated and rejected: it cannot host the SVG
+spoked spinner (`variant="circular"`) or the tokens-only tint axis uniformly
+across both variants, so `<progress>` is not used anywhere — the
+`<div>`+`aria-*` path below is the chosen implementation, not a fallback.
+
+`ref` forwards to the root `<div role="progressbar">` (`HTMLDivElement`);
+`ProgressIndicatorProps extends SizedControlProps<HTMLDivElement>`.
+
 ### `variant="circular"` (default for indeterminate)
 
-DOM root is an `<output role="status">` (or `<div role="progressbar">`) — a
-non-interactive landmark the AT can describe without a tab-stop.
+Inside the shared `<div role="progressbar">` root: a single **spinner
+element** (`<svg aria-hidden="true" class="lq-progress-spinner">`) holding 12
+radial spoke `<rect>`s at 30° intervals with a per-spoke opacity ramp, rotated
+via a CSS `@keyframes steps(12) infinite` loop — one moving element, one CSS
+animation, no JS animation frame. The spinner element is the **only moving
+element**; the root draws no glass material.
 
-Inside: a single **spinner element** (`<span aria-hidden>`) that holds the
-spoked ring. The ring is a CSS-animated `conic-gradient` or an SVG circle
-with `stroke-dasharray` keyframe animation — one moving element, one CSS
-`@keyframes` loop, no JS animation frame. The spinner element is the
-**only moving element**; the root draws no glass material.
+`variant="circular"` is **always indeterminate** — `aria-valuenow` /
+`aria-valuemin` / `aria-valuemax` are never set on the circular root, and
+`data-state` is always `"indeterminate"`, regardless of whether a numeric
+`value` was supplied. See § Variants for the resolved contract.
 
 The optional `children` slot renders beneath or beside the spinner (sibling in
 DOM order) through the `Text` primitive — `<span class="lq-progress-label lq-text">`
@@ -54,18 +69,14 @@ flex layout (ADR-0028).
 
 ### `variant="linear"` (default for determinate)
 
-DOM root is a `<progress>` element — the native HTML analogue carries an
-implicit `role="progressbar"`, maps `value`/`max` semantics directly, and
-avoids hand-wiring `aria-valuenow`/`aria-valuemin`/`aria-valuemax` (less ARIA
-is safer, mirrors the approach of using `<button>` in Toggle). When `value`
-is omitted the native `<progress>` without a `value` attribute signals
-indeterminate to AT natively.
-
-Inside: the native `<progress>` is styled to suppress its UA shadow-DOM track
-and replaced by two CSS pseudo-elements — a **track** (`::before`, the neutral
-groove) and a **fill** (`::after`, the tinted bar), or by a wrapping `<div>`
-containing an inner fill `<div>` where pseudo-elements are insufficient.
-Neither is a glass surface.
+Inside the shared `<div role="progressbar">` root: a track (`.lq-progress-track`
+→ shared `StatusBar`/`Track` primitive) containing a **rail** (`.lq-progress-rail`,
+the neutral groove) and a **fill** (`.lq-progress-fill`, the tinted bar) whose
+width is driven by the `--lq-sb-fill-w` custom property (written by `StatusBar`
+via `useLayoutEffect` + `setProperty` — ADR-0003 carve-out). Neither is a glass
+surface. When `value` is omitted the linear bar is indeterminate (no fill
+width driven, `aria-valuenow` absent); when `value` is a finite number the bar
+is determinate.
 
 The optional `children` slot renders as a sibling to the bar through the `Text`
 primitive; over the linear bar it steps up to `color="primary"` for full-contrast
@@ -79,25 +90,36 @@ Storybook StorySections (each rendered light + dark):
 | States & Content | `"Determinate (linear)"` — `value` at 0/25/50/75/100% + label. |
 | Sizes            | `"Sizes (circular)"` — `small`, `regular`, `large` sweep.      |
 | Tint palette     | `"Tint palette (linear)"` — 13 `LiquidColor` tints at 60%.     |
+| Controlled       | a live, parent-driven bar — `value` has no internal state (one-way display input), so a button advances it through parent `useState`. |
 
 ## Variants
 
 `variant?: "circular" | "linear"`. Default resolution: when `value` is
 `undefined` the default is `"circular"`; when `value` is a number the default
-is `"linear"`. An explicit `variant` overrides the default, allowing a
-determinate circular variant (a loaded ring) or an indeterminate linear bar
-(an animated shimmer).
+is `"linear"`. An explicit `variant` overrides which shape renders, but
+**does not** grant a circular indicator determinacy — see the resolved
+contract below.
 
 | Variant    | Trigger                    | Behaviour                                                    |
 |------------|----------------------------|--------------------------------------------------------------|
-| `circular` | `variant="circular"` or `value` omitted | Spoked spinner ring. Rotates continuously (indeterminate) or fills the ring arc (determinate). The `size` prop controls the diameter (Small / Regular / Large). |
+| `circular` | `variant="circular"` or `value` omitted | Rotates continuously — always indeterminate. The `size` prop controls the diameter (Small / Regular / Large). |
 | `linear`   | `variant="linear"` or `value` is a number | Horizontal pill track + fill. Fill width is `value * 100%`. The `size` prop is **not applied** to the linear bar; geometry is fixed (only the circular form is sizable). |
 
-Indeterminate vs determinate is driven by `value` presence:
-- `value === undefined` → indeterminate (no fill, spinner rotates or bar shimmers).
-- `value ∈ [0, 1]` → determinate (fill encodes the fraction).
+**Resolved contract: `variant="circular"` is always indeterminate.**
+Determinacy is a property of `variant="linear"` only. An explicit
+`variant="circular"` combined with a numeric `value` renders the spinner and
+ignores `value` for ARIA/state purposes — `data-state="indeterminate"`,
+`aria-valuenow`/`aria-valuemin`/`aria-valuemax` are all omitted (audit §7 P2
+CONFIRMED: a determinate ARIA state over a perpetually-spinning visual made
+ARIA and the eyes disagree). For a determinate readout use `variant="linear"`
+(or omit `variant` so a numeric `value` auto-resolves to `"linear"`).
 
-Out-of-range `value` is clamped to `[0, 1]` silently.
+Indeterminate vs determinate, scoped to the resolved `variant`:
+- `variant="circular"` → always indeterminate, unconditionally.
+- `variant="linear"` and `value === undefined` → indeterminate (no fill, bar shimmers).
+- `variant="linear"` and `value ∈ [0, 1]` → determinate (fill encodes the fraction).
+
+Out-of-range `value` is clamped to `[0, 1]` silently (linear only).
 
 ### SwiftUI → React prop map
 
@@ -121,19 +143,24 @@ Progress is a **non-interactive status display** — there is no pressed, hovere
 focused, or disabled state. The state machine has two axes: **mode** (indeterminate
 vs determinate) and **value** (the fraction when determinate).
 
-| State / mode       | Condition                   | Behaviour                                                             |
-|--------------------|-----------------------------|-----------------------------------------------------------------------|
-| `indeterminate`    | `value === undefined`       | Spinner rotates continuously; `aria-valuenow` absent; `data-state="indeterminate"`. |
-| `determinate`      | `value ∈ [0, 1]`            | Fill encodes fraction; `aria-valuenow` set; `data-state="determinate"`. |
-| `complete`         | `value === 1` (clamped)     | Fill is full-width; `aria-valuenow="100"` (scaled). Visually identical to determinate — no distinct treatment in v1. |
+`data-state="determinate"` and `aria-valuenow` appear **only** when the
+resolved `variant` is `"linear"`. A `variant="circular"` indicator stays
+`data-state="indeterminate"` (no `aria-valuenow`) unconditionally, even with a
+numeric `value` — see § Variants.
+
+| State / mode       | Condition                                    | Behaviour                                                             |
+|--------------------|-----------------------------------------------|-----------------------------------------------------------------------|
+| `indeterminate`    | `variant="circular"`, OR `variant="linear"` with `value === undefined` | Spinner rotates continuously (circular) / bar shimmers (linear); `aria-valuenow` absent; `data-state="indeterminate"`. |
+| `determinate`      | `variant="linear"` with `value ∈ [0, 1]`       | Fill encodes fraction; `aria-valuenow` set; `data-state="determinate"`. |
+| `complete`         | `variant="linear"` with `value === 1` (clamped)| Fill is full-width; `aria-valuenow="100"` (scaled). Visually identical to determinate — no distinct treatment in v1. |
 
 Full transition matrix (all transitions are host-driven — the consumer updates
 `value`; the component never self-transitions):
 
 | From           | Event                      | To           | Side-effect                               |
 |----------------|----------------------------|--------------|-------------------------------------------|
-| `indeterminate`| `value` set to `0…1`       | `determinate`| Fill appears; spinner stops (if linear → circular is also determinate, arc draws). |
-| `indeterminate`| `value` set to `0…1 → 1`   | `complete`   | Fill reaches full width.                  |
+| `indeterminate`| `value` set to `0…1` (linear only) | `determinate`| Fill appears. Determinacy applies to the linear bar **only**; a circular indicator stays indeterminate and keeps spinning regardless of `value`. |
+| `indeterminate`| `value` set to `0…1 → 1` (linear only) | `complete`   | Fill reaches full width.                  |
 | `determinate`  | `value` set to `undefined` | `indeterminate` | Fill disappears; spinner resumes.        |
 | `determinate`  | `value` changed `0…1`      | `determinate`| Fill width transitions via `--lq-duration-standard` / `--lq-easing-standard`. |
 | `complete`     | `value` set to `undefined` | `indeterminate` | Fill disappears; spinner resumes.        |
@@ -159,12 +186,20 @@ resolves via `data-size` attribute selectors in CSS off `var(--lq-space-*)` /
 
 `mini` and `xlarge` are intentionally excluded — the demo's `SizeSweep(only:
 ["Small","Regular","Large"])` signals Apple does not visually differentiate them
-for this control. `ProgressIndicatorProps extends SizedControlProps` (ADR-0023)
-with the size narrowed to the `Extract<Size, "small" | "regular" | "large">`
-subset; the `size_sized_controls_only` checker is satisfied because
-`SizedControlProps` carries `size`. On coarse pointers the rendered hit target
-for any surrounding interactive context is governed by `--lq-hit-target-touch`;
-the indicator itself is not interactive.
+for this control. `ProgressIndicatorProps extends SizedControlProps<HTMLDivElement>`
+(ADR-0023, charter §4) with the size narrowed to the
+`Extract<Size, "small" | "regular" | "large">` subset; the
+`size_sized_controls_only` checker is satisfied because `SizedControlProps`
+carries `size`. On coarse pointers the rendered hit target for any surrounding
+interactive context is governed by `--lq-hit-target-touch`; the indicator
+itself is not interactive.
+
+`ProgressIndicatorSize` is its **own** `Extract<Size, …>` and deliberately
+does **not** alias `ButtonSize`, even though their value sets currently
+coincide (`"small" | "regular" | "large"`). The two are unrelated axes on
+unrelated components; the sizable signal a checker or consumer should read is
+`extends SizedControlProps`, not a cross-component type alias (charter §7.4,
+cross-component audit item 5 — resolved: no alias).
 
 ## Interaction
 
@@ -197,23 +232,22 @@ hover, drag, or keyboard activation does anything. There is no controlled triad
 
 ## Accessibility
 
-- **WAI-ARIA `progressbar` role** (W3C WAI-ARIA 1.2 §6.6.17). The native
-  `<progress>` element carries implicit `role="progressbar"` and maps
-  `value`/`max` directly — preferred as the DOM root for the linear variant.
-  The circular variant wraps a `<div role="progressbar">` or `<output>`.
-- **Determinate** (`value` set):
-  - On `<progress>`: set `value` (scaled to `max`; default `max="1"`) and
-    `max="1"` — the browser exposes `aria-valuenow` automatically.
-  - On `<div>` fallback: set `aria-valuenow` (0–100 percentage scale),
-    `aria-valuemin="0"`, `aria-valuemax="100"`.
-  - Add `aria-valuetext` when the bare percentage is unclear (e.g. `"Loading 47%"`).
-- **Indeterminate** (`value` omitted):
-  - On `<progress>`: omit the `value` attribute — the browser signals indeterminate
-    natively.
-  - On `<div>` fallback: omit `aria-valuenow` — that omission is the indeterminate
-    signal per ARIA 1.2.
-  - Optionally add `aria-busy="true"` on the **region** the indicator describes,
-    not on the indicator itself.
+- **WAI-ARIA `progressbar` role** (W3C WAI-ARIA 1.2 §6.6.17). Both variants
+  share one DOM root shape: `<div role="progressbar">` with hand-wired
+  `aria-*`. A native `<progress>` element was evaluated and rejected — it
+  cannot host the SVG spoked spinner or the tokens-only tint axis uniformly
+  across both variants — so the `<div>`+`aria-*` path is the chosen
+  implementation, not a fallback.
+- **Determinate** (`variant="linear"` with `value` set): set `aria-valuenow`
+  (0–100 percentage scale), `aria-valuemin="0"`, `aria-valuemax="100"`.
+- **Indeterminate** (`variant="circular"` unconditionally, OR
+  `variant="linear"` with `value` omitted): omit `aria-valuenow` /
+  `aria-valuemin` / `aria-valuemax` — that omission is the indeterminate
+  signal per ARIA 1.2. A `variant="circular"` root omits these three
+  attributes even when a numeric `value` is supplied (§ Variants resolved
+  contract) — ARIA must agree with the perpetually-spinning visual.
+  Optionally add `aria-busy="true"` on the **region** the indicator
+  describes, not on the indicator itself.
 - **Accessible name — required** (the `progressbar` role is "name required" in ARIA
   1.2): supply `aria-label` or `aria-labelledby` on the root, or associate the
   `children` slot text via `id` + `aria-labelledby`. The demo's `"Loading"` / `"NN%"`
@@ -225,8 +259,8 @@ hover, drag, or keyboard activation does anything. There is no controlled triad
   (geometry)** + `aria-valuenow`, not colour alone; the tint is decorative.
   The increased-contrast (`-ic`) palette is automatic via the token cascade
   (`data-glass-contrast`) — the component references only base tokens.
-- **Live region** — the `<progress>` / `role="progressbar"` is inherently a live
-  region for AT; no additional `aria-live` is needed on the indicator itself.
+- **Live region** — `role="progressbar"` is inherently a live region for AT;
+  no additional `aria-live` is needed on the indicator itself.
 
 ## Tokens
 
@@ -260,11 +294,14 @@ pc, in, or colour literals (ADR-0003 / ADR-0025). The component references
 - **Track (linear):** `--lq-color-separator` — the neutral low-opacity
   groove line that flips scheme-aware (light: faint dark-on-light;
   dark: faint light-on-dark).
-- **Spinner spokes (indeterminate):** `--lq-color-label-secondary` — the
-  secondary/material foreground token; scheme-aware mid-grey (light) /
-  near-white (dark). The spinner is **not** tinted by default; `tint`
-  applies to the indeterminate arc only when `variant="circular"` and
-  `value` is set (determinate arc).
+- **Spinner spokes (indeterminate):** `--lq-color-label-primary` — the
+  primary-label foreground token; scheme-aware near-black (light) /
+  near-white (dark). The full-opacity leading spoke reads at maximum
+  contrast against the sim reference; the per-spoke opacity ramp handles
+  the fade toward the trailing spoke independently of the base colour. The
+  spinner is **not** tinted — `variant="circular"` never carries a
+  determinate arc (§ Variants resolved contract), so there is no tinted
+  arc state to describe here.
 - **Label text:** `--lq-color-label-secondary` — secondary grey caption
   matching the sim's `"Loading"` label in both schemes.
 - **Increased contrast (`-ic`)** (ADR-0019 / ADR-0024) — every colour token
@@ -333,10 +370,11 @@ coverage is a v0.1 follow-up (LQ-tbd).
    `material_presentational_only.py`, `size_sized_controls_only.py`,
    `restricted_colors.py`, `no_default_export.py`, `no_raw_css_units.py`,
    `tsdoc_presence.py`, `tsdoc_syntax.py`, and `mutation_probe.py` all green.
-   (`ProgressIndicatorProps extends SizedControlProps` with `size` narrowed
-   to `Extract<Size, "small" | "regular" | "large">` and `tint?: LiquidColor`;
-   no `material`/`perf`/`disabled`/`onChange` props; `controlled_props` is
-   satisfied vacuously — there is no interactive `value`+`onChange` pair.)
+   (`ProgressIndicatorProps extends SizedControlProps<HTMLDivElement>` with
+   `size` narrowed to `Extract<Size, "small" | "regular" | "large">` and
+   `tint?: LiquidColor`; no `material`/`perf`/`disabled`/`onChange` props;
+   `controlled_props` is satisfied vacuously — there is no interactive
+   `value`+`onChange` pair.)
 7. The indeterminate spinner stops (does not hide) under
    `prefers-reduced-motion: reduce` — verified in the e2e suite via the
    Playwright `reducedMotion` emulation option.
@@ -354,6 +392,9 @@ coverage is a v0.1 follow-up (LQ-tbd).
   demo's `SizeSweep(only: …)` signal).
 - **Determinate circular (ring arc) variant** — the demo shows only indeterminate
   circular + determinate linear; a filled-arc circular ring is a v0.1 addition.
+  Resolved: `variant="circular"` is now always indeterminate by type AND by
+  implementation (§ Variants) — there is no determinate-arc render path to
+  invent, closing the prior spec-vs-impl gap without taking on new scope.
 - **Spinner tint for indeterminate** — tint on `variant="circular"` with
   `value=undefined` (i.e. a tinted spinning ring) is not demonstrated. Deferred
   to v0.1 pending HIG confirmation (open Q4).

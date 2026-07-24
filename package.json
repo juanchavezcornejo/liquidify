@@ -9,6 +9,8 @@
   },
   "scripts": {
     "typecheck": "turbo run typecheck",
+    "typecheck:refs": "tsc -b tsconfig.json",
+    "typecheck:refs:clean": "tsc -b tsconfig.json --clean",
     "test": "turbo run test",
     "build": "turbo run build",
     "setup": "sh scripts/bootstrap.sh",
@@ -32,16 +34,19 @@
     "Firefox >= 121"
   ],
   "devDependencies": {
+    "@arethetypeswrong/cli": "^0.18.5",
     "@biomejs/biome": "2.5.5",
     "@commitlint/cli": "^21.2.1",
     "@microsoft/tsdoc": "^0.16.0",
     "@playwright/test": "1.61.1",
     "@types/node": "^26",
     "http-server": "^14.1.1",
+    "publint": "^0.3.21",
     "tsup": "^8.5.1",
     "tsx": "^4.23.1",
     "turbo": "^2.10.6",
-    "typescript": "^7.0.2"
+    "typescript": "^7.0.2",
+    "typescript-classic": "npm:typescript@^5.7.0"
   },
   "pnpm": {
     "overrides": {}

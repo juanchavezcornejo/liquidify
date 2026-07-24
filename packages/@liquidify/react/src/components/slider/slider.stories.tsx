@@ -1,4 +1,7 @@
+"use client"
+
 import type { Meta, StoryObj } from "@storybook/react"
+import { useState } from "react"
 import { Icon } from "../../icon"
 import { LIQUID_COLORS } from "../../liquid-component-props"
 import { Block, Caption, Grid, Stack, StoryBlock } from "../../story-kit"
@@ -23,6 +26,19 @@ const meta = {
 export default meta
 
 type Story = StoryObj<typeof meta>
+
+// A controlled, live example — owns its own value state so `value` +
+// `onChange` drive the thumb from a real drag/keyboard gesture, not a fixed
+// defaultValue snapshot.
+const LiveSlider = () => {
+  const [value, setValue] = useState(0.5)
+  return (
+    <Stack gap="var(--lq-space-8)">
+      <Slider aria-label="Controlled volume" value={value} onChange={setValue} />
+      <Caption>{Math.round(value * 100)}%</Caption>
+    </Stack>
+  )
+}
 
 export const Default: Story = {
   render: () => (
@@ -96,6 +112,15 @@ export const Default: Story = {
               </Stack>
             ))}
           </Grid>
+        </Block>
+      </StoryBlock>
+
+      <StoryBlock
+        title="Controlled"
+        details="A live, controlled track — value + onChange round-trip through parent state; the caption mirrors the committed percentage."
+      >
+        <Block>
+          <LiveSlider />
         </Block>
       </StoryBlock>
     </Stack>

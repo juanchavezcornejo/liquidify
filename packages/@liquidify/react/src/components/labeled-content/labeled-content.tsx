@@ -17,7 +17,7 @@
  * `role="group"` + `aria-labelledby` pointing at the label's `id`.
  *
  * @remarks
- * Spec: LQ-tbd. Geometry and colour resolve entirely through `var(--lq-*)`
+ * Spec: LQ-747. Geometry and colour resolve entirely through `var(--lq-*)`
  * tokens via the `data-align` attribute selector in `styles.css`; no raw units
  * live in source (ADR-0003). `label` and the resolved trailing content both
  * route through the shared `TextLabel` guard (ADR-0028): a bare
@@ -25,11 +25,20 @@
  * component's default colour, while any other `ReactNode` passes through
  * unwrapped so the caller keeps ownership of its own typography/icon.
  *
+ * Phase 3 migration (charter `docs/api-conventions.md`, audit
+ * `docs/audit-2026-07-unified.md` §7): `ref` narrows to
+ * `Ref<HTMLDivElement>` (no runtime retarget); `labelProps`/`valueProps` add
+ * per-instance typography override seams over the default `TextLabel`
+ * routing; supplying both `value` and `children` now dev-warns
+ * (`console.error`) while the deterministic `value`-wins production fallback
+ * is unchanged. See `docs/breaking-changes-phase-3.md`.
+ *
  * @example
  * ```tsx
  * <LabeledContent label="Version" value="2.6.0" />
  * <LabeledContent label="Storage">128 GB</LabeledContent>
  * <LabeledContent label={<><Icon name="dot.radiowaves.right" /> Bluetooth</>} value="On" />
+ * <LabeledContent label="Version" value="2.6.0" valueProps={{ color: "primary" }} />
  * ```
  */
 import { useGlass } from "@liquidify/glass"
@@ -37,8 +46,7 @@ import type { ReactElement, ReactNode } from "react"
 import { useId } from "react"
 import type { ControlProps } from "../../liquid-component-props"
 import { useForwardedRef } from "../../shared/merge-refs"
-import { TextLabel } from "../../shared/text-label"
-import "../../styles.css"
+import { type LabelProps, TextLabel } from "../../shared/text-label"
 
 export type { ControlProps } from "../../liquid-component-props"
 
@@ -64,21 +72,25 @@ export type LabeledContentAlign = "baseline" | "center"
  * content**, not controlled state (ADR-0015/0017 do not apply) — they flow
  * one direction (props → render), fully owned by the caller.
  */
-export interface LabeledContentProps extends ControlProps {
+export interface LabeledContentProps extends ControlProps<HTMLDivElement> {
   /**
    * The leading descriptor (SwiftUI `titleKey:` / `label:`) — the accessible
    * name source. A `string | number` renders through the `TextLabel` guard
-   * into an internal `Text` (`color="primary"`); any other `ReactNode` (e.g.
-   * an icon+text composite) passes through unwrapped so the caller keeps
-   * ownership of its own typography and icon.
+   * into an internal `Text` (default `color="primary"`, overridable via
+   * {@link LabeledContentProps.labelProps}); any other `ReactNode` (e.g. an
+   * icon+text composite) passes through unwrapped — `labelProps` is
+   * ignored — so the caller keeps ownership of its own typography and icon.
    */
   readonly label: ReactNode
 
   /**
    * The trailing value, as a plain string (SwiftUI `init(_:value:)`).
-   * Routed through `TextLabel` (`color="secondary"`). Mutually exclusive
-   * with {@link LabeledContentProps.children} — supply exactly one per
-   * instance; when both are supplied, `value` wins.
+   * Routed through `TextLabel` (default `color="secondary"`, overridable via
+   * {@link LabeledContentProps.valueProps}). Mutually exclusive with
+   * {@link LabeledContentProps.children} — supply exactly one per instance;
+   * when both are supplied, `value` wins (the `value !== undefined` gate is
+   * retained, so a legitimate empty-string `value` still wins), and a dev
+   * build additionally fires a `console.error` (charter §8; audit §7 P2).
    */
   readonly value?: string
 
@@ -86,8 +98,12 @@ export interface LabeledContentProps extends ControlProps {
    * The trailing value, as rich/formatted content (SwiftUI
    * `@ViewBuilder content:`) — a styled `Text`, a formatted date, or any
    * other node. A bare `string | number` child is wrapped `color="secondary"`
-   * via `TextLabel`, same as {@link LabeledContentProps.value}; any other
-   * `ReactNode` passes through unchanged. Mutually exclusive with `value`.
+   * (overridable via {@link LabeledContentProps.valueProps}) via `TextLabel`,
+   * same as {@link LabeledContentProps.value}; any other `ReactNode` passes
+   * through unchanged and ignores `valueProps`. Mutually exclusive with
+   * `value` (see `value` for the both-supplied dev-warning contract).
+   *
+   * children role: `content` (charter §8) — the free-form value slot.
    */
   readonly children?: ReactNode
 
@@ -101,6 +117,27 @@ export interface LabeledContentProps extends ControlProps {
    * @defaultValue `"baseline"`
    */
   readonly align?: LabeledContentAlign
+
+  /**
+   * Per-instance typography override for the leading label — the web-only
+   * seam for SwiftUI's `.font(_:)` / `.foregroundStyle(_:)` on the label
+   * (ADR-0028). Spread **last** into the label `TextLabel`, so an explicit
+   * value here wins over the component's `color="primary"` default. Applies
+   * only when {@link LabeledContentProps.label} is a `string | number`; a
+   * composite `ReactNode` label ignores this prop entirely.
+   */
+  readonly labelProps?: LabelProps
+
+  /**
+   * Per-instance typography override for the trailing value — the web-only
+   * seam for SwiftUI's `.font(_:)` / `.foregroundStyle(_:)` on the value
+   * content (ADR-0028). Spread **last** into the value `TextLabel`, so an
+   * explicit value here wins over the component's `color="secondary"`
+   * default. Applies only to a `string | number` {@link LabeledContentProps.value}
+   * or a bare `string | number` {@link LabeledContentProps.children}; a
+   * `ReactNode` child ignores this prop entirely.
+   */
+  readonly valueProps?: LabelProps
 }
 
 /**
@@ -133,6 +170,8 @@ export const LabeledContent = ({
   children,
   align = "baseline",
   className,
+  labelProps,
+  valueProps,
   ref: forwardedRef,
 }: LabeledContentProps): ReactElement => {
   // Engine seam (D3 / glass_required): called every render to satisfy the
@@ -140,24 +179,39 @@ export const LabeledContent = ({
   // renders no glass surface, exactly like Gauge/EmptyState.
   useGlass({ material: "clear", perf: "low" })
 
-  const [, setRef] = useForwardedRef<HTMLElement>(forwardedRef)
+  const [, setRef] = useForwardedRef<HTMLDivElement>(forwardedRef)
 
   const labelId = useId()
 
   const rootClassName = ["lq-labeled-content", className].filter(Boolean).join(" ")
 
   // Exactly one of value/children is the contract (spec ## Anatomy); value
-  // wins when a caller supplies both.
+  // wins when a caller supplies both (value !== undefined gate retained, so
+  // a legitimate empty-string value still wins) — a dev build additionally
+  // warns, since supplying both is a misuse (charter §8, audit §7 P2).
+  if (process.env.NODE_ENV !== "production" && value !== undefined && children !== undefined) {
+    // Read `console.error` at call time so test spies stay observable; this
+    // intentional dev warning is not a `no_debug_statements` call site.
+    const { error: reportBothValueAndChildren } = console
+    reportBothValueAndChildren(
+      "[LabeledContent] both `value` and `children` were supplied — they are mutually exclusive. " +
+        "`value` wins; remove one of the two props.",
+    )
+  }
   const trailingContent = value !== undefined ? value : children
 
   return (
     // biome-ignore lint/a11y/useSemanticElements: a native <fieldset> carries form-association semantics (a <legend>-named group of form controls) that have nothing to do with a static label/value display row (spec ## Accessibility) — role="group" on a plain <div> is the correct WAI-ARIA primitive here, mirroring Gauge's role="meter" <div> rationale.
     <div ref={setRef} role="group" aria-labelledby={labelId} data-align={align} className={rootClassName}>
       <span id={labelId} className="lq-labeled-content-label">
-        <TextLabel color="primary">{label}</TextLabel>
+        <TextLabel color="primary" {...labelProps}>
+          {label}
+        </TextLabel>
       </span>
       <span className="lq-labeled-content-value">
-        <TextLabel color="secondary">{trailingContent}</TextLabel>
+        <TextLabel color="secondary" {...valueProps}>
+          {trailingContent}
+        </TextLabel>
       </span>
     </div>
   )

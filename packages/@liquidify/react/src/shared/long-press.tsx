@@ -70,6 +70,10 @@ export function useLongPress(onOpen: () => void): UseLongPressResult {
   const [armed, setArmed] = useState(false)
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const originRef = useRef<{ x: number; y: number } | null>(null)
+  // The pointerId currently holding — distinguishes "my" pointer's up/move/
+  // cancel from a stray second pointer (a second finger, etc.) so it can
+  // never cancel or complete a hold it didn't arm.
+  const pointerIdRef = useRef<number | null>(null)
 
   const clearHold = useCallback((): void => {
     if (timerRef.current !== null) {
@@ -77,6 +81,7 @@ export function useLongPress(onOpen: () => void): UseLongPressResult {
       timerRef.current = null
     }
     originRef.current = null
+    pointerIdRef.current = null
     setArmed(false)
   }, [])
 
@@ -85,20 +90,34 @@ export function useLongPress(onOpen: () => void): UseLongPressResult {
 
   const onPointerDown = useCallback(
     (e: PointerEvent): void => {
+      // Only the primary button/touch arms the hold — a middle/secondary
+      // click has no `contextmenu` event to rescue it, so it must never arm.
+      // Touch/pen pointerdown events (and some synthetic test events) carry
+      // no `button` at all, which the Pointer Events spec's own default (0)
+      // treats as primary — only a defined non-zero value is a real
+      // secondary/middle click.
+      if (e.button != null && e.button !== 0) return
+      // A fresh pointerdown always clears any pending timer from a prior
+      // pointer first — an orphaned timer can never outlive it and fire
+      // `onOpen` after this pointer's own release or the component's unmount.
+      clearHold()
+      pointerIdRef.current = e.pointerId
       originRef.current = { x: e.clientX, y: e.clientY }
       setArmed(true)
       timerRef.current = setTimeout(() => {
         timerRef.current = null
         originRef.current = null
+        pointerIdRef.current = null
         setArmed(false)
         onOpen()
       }, LONG_PRESS_DURATION_MS)
     },
-    [onOpen],
+    [clearHold, onOpen],
   )
 
   const onPointerMove = useCallback(
     (e: PointerEvent): void => {
+      if (pointerIdRef.current !== e.pointerId) return
       const origin = originRef.current
       if (origin === null) return
       const dx = e.clientX - origin.x
@@ -108,13 +127,21 @@ export function useLongPress(onOpen: () => void): UseLongPressResult {
     [clearHold],
   )
 
-  const onPointerUp = useCallback((): void => {
-    clearHold()
-  }, [clearHold])
+  const onPointerUp = useCallback(
+    (e: PointerEvent): void => {
+      if (pointerIdRef.current !== e.pointerId) return
+      clearHold()
+    },
+    [clearHold],
+  )
 
-  const onPointerCancel = useCallback((): void => {
-    clearHold()
-  }, [clearHold])
+  const onPointerCancel = useCallback(
+    (e: PointerEvent): void => {
+      if (pointerIdRef.current !== e.pointerId) return
+      clearHold()
+    },
+    [clearHold],
+  )
 
   const onContextMenu = useCallback(
     (e: MouseEvent): void => {

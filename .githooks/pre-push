@@ -60,7 +60,13 @@ echo "[pre-push] 4/7 checker pytest"
 if [ "${_LQ_GITHOOKS_SELFTEST:-}" = "1" ]; then
   echo "[pre-push] 4/7 skipped — nested under scripts/test_githooks.py"
 else
-  python3 -m pytest scripts/ -q
+  # LQ_CHECK_SKIP: the pytest step spawns nested full-gate runs (test_githooks'
+  # dry-run hook, test_ws2's strict re-run) that duplicate the exact browser +
+  # coverage gates step 6 below executes anyway — during a push that tripled
+  # the suite load on one machine (parallel-worker focus stealing, engine
+  # timeouts, starved coverage runs). The env skip thins ONLY those nested
+  # re-runs; the standalone pytest run (CI checks-self-test) is unaffected.
+  LQ_CHECK_SKIP="e2e_tests,visual_regression,fresh_coverage" python3 -m pytest scripts/ -q
 fi
 
 # 5. commit-message lint over the push range (ci: commit-lint job). mutation_probe

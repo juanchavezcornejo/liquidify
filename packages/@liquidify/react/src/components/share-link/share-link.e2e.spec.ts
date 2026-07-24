@@ -10,6 +10,15 @@
  * The share invocation itself (`navigator.share`) is unit-tested — it needs a
  * transient user activation + a real OS share sheet, so the e2e tier asserts
  * the surface (render, focus, a11y, visual), not the OS hand-off.
+ *
+ * Browser matrix (audit §6.9): the four behavioral tests (focus, pressed-state
+ * color read, axe, forced-colors) are tagged `@safari`/`@firefox` so
+ * `visual-webkit`/`visual-firefox` (playwright.config) exercise the same
+ * assertions — no `getComputedStyle` or `navigator.share` shim is
+ * Chromium-only here. The two engine-specific state baselines below are new,
+ * additive per-engine visual states (`browserName` skip-guarded so they run
+ * only under their own project); the existing five-viewport + state Chromium
+ * baselines above are untouched.
  */
 import { expect, test } from "@playwright/test"
 import { runAxeWithHigPolicy } from "../../test-utils/axe"
@@ -26,14 +35,18 @@ const VIEWPORTS = [
 ] as const
 
 test.describe("ShareLink", () => {
-  test("renders the default share button, focusable via keyboard", async ({ page }) => {
+  test("renders the default share button, focusable via keyboard", { tag: ["@safari", "@firefox"] }, async ({
+    page,
+  }) => {
     await page.goto(STORY)
     const button = page.getByRole("button", { name: "Share" }).first()
     await button.focus()
     await expect(button).toBeFocused()
   })
 
-  test("pressed: the button fades toward transparent while held (clear fade)", async ({ page }) => {
+  test("pressed: the button fades toward transparent while held (clear fade)", {
+    tag: ["@safari", "@firefox"],
+  }, async ({ page }) => {
     await page.goto(STORY)
     const button = page.getByRole("button", { name: "Share" }).first()
     const restColor = await button.evaluate((el) => getComputedStyle(el).backgroundColor)
@@ -46,7 +59,9 @@ test.describe("ShareLink", () => {
     expect(pressedColor).not.toBe(restColor)
   })
 
-  test("axe: no blocking accessibility violations (HIG-warn policy)", async ({ page }) => {
+  test("axe: no blocking accessibility violations (HIG-warn policy)", { tag: ["@safari", "@firefox"] }, async ({
+    page,
+  }) => {
     await page.goto(STORY)
     // Per ADR-0005, color-contrast violations on HIG-tokenised surfaces warn
     // but do not block; every other a11y rule still blocks.
@@ -54,7 +69,9 @@ test.describe("ShareLink", () => {
     expect(blocking).toEqual([])
   })
 
-  test("forced-colors: focus ring survives as a system outline (WCAG 2.4.7)", async ({ page }) => {
+  test("forced-colors: focus ring survives as a system outline (WCAG 2.4.7)", { tag: ["@safari", "@firefox"] }, async ({
+    page,
+  }) => {
     await page.goto(STORY)
     await expectForcedColorsFocusRing(page, page.getByRole("button", { name: "Share" }).first())
   })
@@ -70,6 +87,7 @@ test.describe("ShareLink", () => {
       await page.getByRole("button", { name: "Share" }).first().waitFor()
       await expect(page).toHaveScreenshot(`sharelink-default-${vp.name}.png`, {
         maxDiffPixelRatio: 0.005,
+        maxDiffPixels: 100,
       })
     })
   }
@@ -81,7 +99,7 @@ test.describe("ShareLink", () => {
     await page.goto("/iframe.html?id=controls-sharelink--disabled&viewMode=story")
     const button = page.getByRole("button", { name: "Share" })
     await button.waitFor()
-    await expect(button).toHaveScreenshot("sharelink-disabled.png", { maxDiffPixelRatio: 0.005 })
+    await expect(button).toHaveScreenshot("sharelink-disabled.png", { maxDiffPixelRatio: 0.005, maxDiffPixels: 100 })
   })
 
   test("state baseline: focused", { tag: "@visual" }, async ({ page }) => {
@@ -90,7 +108,7 @@ test.describe("ShareLink", () => {
     const button = page.getByRole("button", { name: "Share" })
     await button.focus()
     await expect(button).toBeFocused()
-    await expect(button).toHaveScreenshot("sharelink-focused.png", { maxDiffPixelRatio: 0.005 })
+    await expect(button).toHaveScreenshot("sharelink-focused.png", { maxDiffPixelRatio: 0.005, maxDiffPixels: 100 })
   })
 
   // The Translucent section lives below the fold; screenshot its row directly so
@@ -103,6 +121,35 @@ test.describe("ShareLink", () => {
     await heading.scrollIntoViewIfNeeded()
     await expect(heading.locator("..")).toHaveScreenshot("sharelink-translucent.png", {
       maxDiffPixelRatio: 0.005,
+      maxDiffPixels: 100,
+    })
+  })
+
+  // Representative per-engine visual states (audit §6.9). Each is skip-guarded
+  // to its own engine so it never runs — and never needs a baseline — under
+  // the `visual` (Chromium) project, which has no tag grep and would
+  // otherwise execute every test regardless of tag.
+  test("state baseline: default (WebKit)", { tag: ["@visual", "@safari"] }, async ({ page, browserName }) => {
+    test.skip(browserName !== "webkit", "WebKit-only engine baseline")
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await page.goto("/iframe.html?id=controls-sharelink--enabled&viewMode=story")
+    const button = page.getByRole("button", { name: "Share" }).first()
+    await button.waitFor()
+    await expect(button).toHaveScreenshot("sharelink-default-webkit.png", {
+      maxDiffPixelRatio: 0.005,
+      maxDiffPixels: 100,
+    })
+  })
+
+  test("state baseline: default (Firefox)", { tag: ["@visual", "@firefox"] }, async ({ page, browserName }) => {
+    test.skip(browserName !== "firefox", "Firefox-only engine baseline")
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await page.goto("/iframe.html?id=controls-sharelink--enabled&viewMode=story")
+    const button = page.getByRole("button", { name: "Share" }).first()
+    await button.waitFor()
+    await expect(button).toHaveScreenshot("sharelink-default-firefox.png", {
+      maxDiffPixelRatio: 0.005,
+      maxDiffPixels: 100,
     })
   })
 })

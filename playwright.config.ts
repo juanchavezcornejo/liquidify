@@ -13,10 +13,31 @@ import { defineConfig, devices } from '@playwright/test';
  * @see ADR-0003 — `__screenshots__/**` is in the raw-CSS allow-list
  * @see §10 — Vertical sprint pipeline (bible)
  */
+// Storybook port. Overridable via `PLAYWRIGHT_STORYBOOK_PORT` so a serial
+// landing run in the main checkout can pick a free port when a concurrent
+// sibling worktree's `storybook dev` already holds the default 6006 (each
+// worktree is a full repo copy that can run its own dev server at the same
+// time). Unset, behaviour is byte-identical to the historical hardcoded 6006.
+const STORYBOOK_PORT = process.env.PLAYWRIGHT_STORYBOOK_PORT ?? '6006';
+const STORYBOOK_URL = `http://localhost:${STORYBOOK_PORT}`;
+
 export default defineConfig({
   testDir: '.',
   testMatch: '**/*.e2e.spec.ts',
-  testIgnore: ['**/node_modules/**', '**/dist/**', '**/playwright-report/**'],
+  // `.claude/worktrees/**` holds sibling git worktrees checked out for the
+  // parallel phase-5 build (each a full repo copy with its own node_modules
+  // and its own component spec files). Left unignored, testDir: '.' walks
+  // into them too: their spec files import `@playwright/test` from their OWN
+  // node_modules, a second physical copy loaded in the same process, which
+  // trips playwright's own duplicate-require guard (`Requiring @playwright/test
+  // second time`) and kills collection before a single test runs — this bit
+  // the very first main-checkout run once sibling worktrees existed.
+  testIgnore: [
+    '**/node_modules/**',
+    '**/dist/**',
+    '**/playwright-report/**',
+    '**/.claude/worktrees/**',
+  ],
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   reporter: [
@@ -28,7 +49,7 @@ export default defineConfig({
   // without SVG-filter-in-backdrop and must have its own accepted pixels.
   snapshotPathTemplate: 'tests/__screenshots__/{testFilePath}/{projectName}/{arg}{ext}',
   use: {
-    baseURL: 'http://localhost:6006',
+    baseURL: STORYBOOK_URL,
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
   },
@@ -45,9 +66,9 @@ export default defineConfig({
   // network fetch, no `pnpm dlx` cold-cache flake vector.
   webServer: {
     command: process.env.CI
-      ? 'pnpm --filter @liquidify/playground build && pnpm exec http-server apps/playground/storybook-static -p 6006 -s -c-1'
+      ? `pnpm --filter @liquidify/playground build && pnpm exec http-server apps/playground/storybook-static -p ${STORYBOOK_PORT} -s -c-1`
       : 'pnpm --filter @liquidify/playground dev',
-    url: 'http://localhost:6006',
+    url: STORYBOOK_URL,
     timeout: 180_000,
     reuseExistingServer: !process.env.CI,
   },
@@ -60,27 +81,35 @@ export default defineConfig({
       name: 'visual',
       use: { ...devices['Desktop Chrome'] },
     },
-    // `visual-webkit` (Safari) runs only `@safari`-tagged tests — the glass
-    // isolation baselines and the SVG-filter-fallback contract. Scoping by tag
-    // means Chromium-only specs (e.g. the Button composite baselines) are not
-    // forced to carry a second, Safari-rendered baseline they do not need.
+    // `visual-webkit` (Safari) runs `@safari`-tagged tests — the glass
+    // isolation baselines and the SVG-filter-fallback contract — PLUS
+    // `@browser-matrix`-tagged tests (audit §6.9/§9 "Browser matrix": full
+    // behavior coverage per interactive component across Chromium/WebKit/
+    // Firefox, not just Chromium visuals). Scoping by tag means Chromium-only
+    // specs (e.g. the Button composite baselines) are not forced to carry a
+    // second, Safari-rendered baseline they do not need.
     {
       name: 'visual-webkit',
       use: { ...devices['Desktop Safari'] },
-      grep: /@safari/,
+      grep: /@safari|@browser-matrix/,
     },
-    // `visual-firefox` (Gecko) is wired for the eventual cross-browser matrix
-    // (LQ-70B · B5) but, like `visual-webkit`, runs only its own tag — and NO
-    // spec is tagged `@firefox` yet, so it is an inert no-op today (0 specs ⇒
-    // the binary is never launched). The pre-push gate does NOT select it
-    // (visual_regression.py `GATE_PROJECTS` is chromium-only): Firefox renders
-    // glass differently by design, so its per-component baselines need human
-    // pixel-review first. Do not tag a spec `@firefox` until the firefox binary
-    // is installed in the CI verify job (ci.yml `playwright install`).
+    // `visual-firefox` (Gecko) runs `@firefox`-tagged tests PLUS
+    // `@browser-matrix`-tagged tests — the same audit §6.9/§9 behavior-matrix
+    // rationale as `visual-webkit` above. The pre-push gate does NOT select
+    // either non-Chromium project (visual_regression.py `GATE_PROJECTS` is
+    // chromium-only): Safari and Firefox render glass differently by design,
+    // so their per-component *visual* baselines still need human pixel-review
+    // before they could gate. Many `@browser-matrix` specs DO carry a
+    // `toHaveScreenshot` (the "per-engine visual" assertions), so the e2e
+    // gate (e2e_tests.py) runs the non-chromium projects with
+    // `--ignore-snapshots` — their behavioral assertions (activation/keyboard/
+    // a11y/geometry) execute and gate, while the screenshot expectations are
+    // skipped until a reviewed, CI-matching baseline exists. Only the firefox
+    // binary being installed (ci.yml `playwright install`) is required.
     {
       name: 'visual-firefox',
       use: { ...devices['Desktop Firefox'] },
-      grep: /@firefox/,
+      grep: /@firefox|@browser-matrix/,
     },
   ],
 });

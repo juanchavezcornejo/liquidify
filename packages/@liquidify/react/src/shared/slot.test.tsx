@@ -50,15 +50,71 @@ describe("Slot — chain()", () => {
     fireEvent.click(screen.getByRole("button"))
     expect(handler).toHaveBeenCalledTimes(1)
   })
+
+  it("keeps the slot handler when the child's on* prop is explicitly undefined (slot.tsx:27)", () => {
+    // The child carries the `onClick` KEY (so the merge loop calls chain) but
+    // its value is undefined, driving the `childHandler === undefined` arm.
+    const handler = vi.fn()
+    render(
+      <Slot onClick={handler}>
+        <button type="button" onClick={undefined}>
+          go
+        </button>
+      </Slot>,
+    )
+    fireEvent.click(screen.getByRole("button"))
+    expect(handler).toHaveBeenCalledTimes(1)
+  })
 })
 
 // ---------------------------------------------------------------------------
-// Invalid children paths
+// defaultPrevented cancellation (P0.B4) — the chained handler must respect
+// event.defaultPrevented: when the owner (slot) handler cancels the event,
+// the child's own handler is NOT invoked.
+// ---------------------------------------------------------------------------
+describe("Slot — defaultPrevented cancellation", () => {
+  it("does NOT invoke the child handler after the owner handler calls preventDefault", () => {
+    const ownerHandler = vi.fn((event: Event) => event.preventDefault())
+    const childHandler = vi.fn()
+    render(
+      <Slot onClick={ownerHandler}>
+        <button type="button" onClick={childHandler}>
+          go
+        </button>
+      </Slot>,
+    )
+    fireEvent.click(screen.getByRole("button"))
+    expect(ownerHandler).toHaveBeenCalledTimes(1)
+    expect(childHandler).not.toHaveBeenCalled()
+  })
+
+  it("invokes both handlers when the owner handler does not cancel", () => {
+    const ownerHandler = vi.fn()
+    const childHandler = vi.fn()
+    render(
+      <Slot onClick={ownerHandler}>
+        <button type="button" onClick={childHandler}>
+          go
+        </button>
+      </Slot>,
+    )
+    fireEvent.click(screen.getByRole("button"))
+    expect(ownerHandler).toHaveBeenCalledTimes(1)
+    expect(childHandler).toHaveBeenCalledTimes(1)
+  })
+})
+
+// ---------------------------------------------------------------------------
+// Invalid children paths (P0.B4) — exactly one valid React element, enforced
+// in ALL builds. A single-element array must throw, not return null silently.
 // ---------------------------------------------------------------------------
 describe("Slot — invalid children", () => {
-  it("renders null when child is a plain string", () => {
-    const { container } = render(<Slot>{"text"}</Slot>)
-    expect(container.firstChild).toBeNull()
+  afterEach(() => {
+    vi.unstubAllEnvs()
+  })
+
+  it("throws when child is a plain string (not a valid element)", () => {
+    expect(() => render(<Slot>{"text"}</Slot>)).toThrow(/single React element/)
   })
 
   it("throws in dev when multiple element children are passed", () => {
@@ -70,6 +126,96 @@ describe("Slot — invalid children", () => {
         </Slot>,
       ),
     ).toThrow("Slot expects a single React element child")
+  })
+
+  it("throws when a single-element ARRAY is passed (must not return null silently)", () => {
+    expect(() =>
+      render(
+        <Slot>
+          {[
+            <a key="only" href="/x">
+              go
+            </a>,
+          ]}
+        </Slot>,
+      ),
+    ).toThrow(/single React element/)
+  })
+
+  it("still throws on invalid children in a production build", () => {
+    vi.stubEnv("NODE_ENV", "production")
+    expect(() =>
+      render(
+        <Slot>
+          <span>a</span>
+          <span>b</span>
+        </Slot>,
+      ),
+    ).toThrow(/single React element/)
+    expect(() =>
+      render(
+        <Slot>
+          {[
+            <a key="only" href="/x">
+              go
+            </a>,
+          ]}
+        </Slot>,
+      ),
+    ).toThrow(/single React element/)
+  })
+})
+
+// ---------------------------------------------------------------------------
+// disabled leakage (P0.B4) — `disabled` is a form-control attribute. Slot must
+// not merge it onto non-form asChild targets (ContextMenu rendered
+// `<div disabled="">`); form targets keep it.
+// ---------------------------------------------------------------------------
+describe("Slot — disabled attribute on asChild targets", () => {
+  it("does NOT stamp `disabled` on a non-form element (div)", () => {
+    render(
+      <Slot disabled data-testid="target">
+        <div>x</div>
+      </Slot>,
+    )
+    expect(screen.getByTestId("target")).not.toHaveAttribute("disabled")
+  })
+
+  it("does NOT stamp `disabled` on an anchor", () => {
+    render(
+      <Slot disabled>
+        <a href="/x">go</a>
+      </Slot>,
+    )
+    expect(screen.getByRole("link")).not.toHaveAttribute("disabled")
+  })
+
+  it("keeps `disabled` on a native form control (button)", () => {
+    render(
+      <Slot disabled>
+        <button type="button">go</button>
+      </Slot>,
+    )
+    expect(screen.getByRole("button")).toBeDisabled()
+  })
+})
+
+// ---------------------------------------------------------------------------
+// ARIA / data attribute preservation through the merge (P0.B4)
+// ---------------------------------------------------------------------------
+describe("Slot — ARIA and data attribute preservation", () => {
+  it("preserves slot ARIA and data-* alongside the child's own", () => {
+    render(
+      <Slot aria-label="Save" data-variant="glass">
+        <a href="/x" data-owner="child" aria-describedby="hint">
+          go
+        </a>
+      </Slot>,
+    )
+    const link = screen.getByRole("link", { name: "Save" })
+    expect(link).toHaveAttribute("data-variant", "glass")
+    expect(link).toHaveAttribute("data-owner", "child")
+    expect(link).toHaveAttribute("aria-describedby", "hint")
   })
 })
 
@@ -135,5 +281,29 @@ describe("Slot — ref forwarding", () => {
       </Slot>,
     )
     expect(node).toBeInstanceOf(HTMLButtonElement)
+  })
+
+  it("keeps a memoized merged-ref identity across re-renders (no detach/reattach churn)", () => {
+    const calls: (HTMLButtonElement | null)[] = []
+    const childRef = (el: HTMLButtonElement | null): void => {
+      calls.push(el)
+    }
+    const slotRef = createRef<HTMLElement>()
+    const ui = (label: string) => (
+      <Slot ref={slotRef}>
+        <button type="button" ref={childRef} aria-label={label}>
+          go
+        </button>
+      </Slot>
+    )
+    const { rerender } = render(ui("go"))
+    expect(calls).toHaveLength(1)
+    expect(calls[0]).toBeInstanceOf(HTMLButtonElement)
+
+    // Same ref inputs → the merged ref must be identity-stable, so React must
+    // NOT call the child ref with null and then the node again on re-render.
+    rerender(ui("go"))
+    rerender(ui("go"))
+    expect(calls).toHaveLength(1)
   })
 })

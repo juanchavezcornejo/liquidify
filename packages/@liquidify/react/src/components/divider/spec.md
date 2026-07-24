@@ -63,13 +63,16 @@ axis in one).
 
 | Orientation | SwiftUI analogue | Description |
 |---|---|---|
-| `"horizontal"` (default) | `Divider()` inside a `VStack` (or standalone, per Apple's "horizontal when not in a stack" default) | Full inline-width hairline; `block-size: var(--lq-space-2)`. Mirrors SwiftUI's own default when no enclosing stack forces vertical. |
-| `"vertical"` | `Divider()` inside an `HStack` | Full block-size (stretches to fill the flex parent's height via `align-self: stretch`); `inline-size: var(--lq-space-2)`. Reuses the proven `.lq-stepper-divider` recipe verbatim (`styles.css:1650-1656`). |
+| `"horizontal"` (default) | `Divider()` inside a `VStack` (or standalone, per Apple's "horizontal when not in a stack" default) | Full inline-width hairline; `block-size: var(--lq-space-1)`. Mirrors SwiftUI's own default when no enclosing stack forces vertical. |
+| `"vertical"` | `Divider()` inside an `HStack` | Full block-size (stretches to fill the flex parent's height via `align-self: stretch`); `inline-size: var(--lq-space-1)`. Reuses the proven `.lq-stepper-divider` recipe verbatim (`styles.css:1650-1656`). |
 
 There is no `tint`, no `size`, and no `material`/`perf` prop — `DividerProps`
-extends the plain `ControlProps` base (ADR-0023), not `TintableControlProps`,
-`SizedControlProps`, or `PresentationalProps`. Nothing in the demo or the HIG
-exercises a tinted, sized, or material-tunable divider.
+extends the plain `ControlProps<HTMLDivElement>` base (ADR-0023; charter §4),
+not `TintableControlProps`, `SizedControlProps`, or `PresentationalProps`.
+Nothing in the demo or the HIG exercises a tinted, sized, or material-tunable
+divider. The `<HTMLDivElement>` type argument narrows the inherited `ref` from
+`Ref<HTMLElement>` to `Ref<HTMLDivElement>` (charter §4 rules 1/2/4), so the
+forwarded ref attaches truthfully to the `role="separator"` root `<div>`.
 
 ### SwiftUI → React prop map
 
@@ -77,7 +80,7 @@ exercises a tinted, sized, or material-tunable divider.
 |---|---|---|
 | `Divider()` inside `VStack` (minor-axis = horizontal) | `<Divider />` / `<Divider orientation="horizontal" />` | Default. SwiftUI infers this from the parent stack's axis; the web has no implicit container axis, so orientation is promoted to an explicit prop. |
 | `Divider()` inside `HStack` (minor-axis = vertical) | `<Divider orientation="vertical" />` | Web analogue of placing the rule inside a row; the caller opts in explicitly (no auto-detection of a flex parent's axis). |
-| implicit thickness (OS 1-device-pixel hairline) | *(no prop)* | Fixed via `--lq-space-2` (see Tokens); not exposed — no `Divider()` call in the demo sets a custom `.frame(height:/width:)`. |
+| implicit thickness (OS 1-device-pixel hairline) | *(no prop)* | Fixed via `--lq-space-1` (see Tokens); not exposed — no `Divider()` call in the demo sets a custom `.frame(height:/width:)`. |
 | implicit colour (`separator` role) | *(no prop)* | Fixed via the scheme-aware `light-dark()` over `system-gray-3` (light `#C7C7CC` / dark `#48484A`); no `tint`/`.foregroundColor`/`.overlay` anywhere in the demo or this component. |
 | container length / default margin | *(no prop)* | Full inline-/block-size to the parent, plus a default `--lq-space-8` margin on the rule's minor axis so adjacent content never abuts the hairline. A caller-tunable `inset`/`margin` prop is deferred (see Out of scope). |
 | `.glassEffect(...)` on the *container* | *(no prop — not part of `Divider`)* | Glass belongs to whatever wraps the Divider; the Divider itself never carries `material`/`perf`. |
@@ -85,7 +88,7 @@ exercises a tinted, sized, or material-tunable divider.
 **Controlled-triad splits:** none. `Divider` has no `value`/`checked` and no
 `onChange` — ADR-0015/0017's controlled-triad marker does not apply; it is a
 pure, stateless function of `orientation` and the standard passthrough props
-(`className`, `style`, `aria-*`).
+(`className`, `style`, `aria-*`, `ref?: Ref<HTMLDivElement>`).
 
 ## States
 
@@ -111,7 +114,7 @@ Interaction).
 
 ## Sizes
 
-**Not sizable.** `DividerProps extends ControlProps` (ADR-0023) — no `size`
+**Not sizable.** `DividerProps extends ControlProps<HTMLDivElement>` (ADR-0023) — no `size`
 axis; geometry is fixed. `Divider()` exposes no `controlSize` and is absent
 from any `VariantGrid.swift` sweep (ADR-0018/0020), so no `DividerSize` type
 is authored. Divider has no interactive hit target of its own to clamp — it
@@ -223,7 +226,7 @@ mismatch. This is the same recipe the Slider/Progress rail already ships
 
 §05 platform precedence — macOS is the base, iOS/iPadOS override. Divider
 carries **no component-owned platform delta**: the same `system-gray-3`
-/ `--lq-space-2` / `--lq-space-8` tokens resolve identically across all three platforms, and
+/ `--lq-space-1` / `--lq-space-8` tokens resolve identically across all three platforms, and
 it has no interactive hit target of its own to clamp (`--lq-hit-target-touch`
 does not apply — a static, non-focusable separator is never a tap target on
 any platform).
@@ -268,9 +271,10 @@ consistent with the rest of the catalog.
    `material_presentational_only.py`, `size_sized_controls_only.py`,
    `no_default_export.py`, `no_raw_css_units.py`, `css_namespaced.py`,
    `theme_aware_color.py`, `tsdoc_presence.py`, `tsdoc_syntax.py`, and
-   `mutation_probe.py` all green (`DividerProps` extends `ControlProps`;
-   declares no `material`/`perf`/`size`/`tint`; no `--lq-divider-pad`
-   declared, so `padding_symmetry.py` does not fire for this component).
+   `mutation_probe.py` all green (`DividerProps` extends
+   `ControlProps<HTMLDivElement>`; declares no `material`/`perf`/`size`/`tint`;
+   no `--lq-divider-pad` declared, so `padding_symmetry.py` does not fire for
+   this component).
 6. `role="separator"` with `aria-orientation` mirroring the `orientation`
    prop (default `"horizontal"`) is present on every render, and the root
    carries no `tabindex` — verified by a unit test.
@@ -280,6 +284,10 @@ consistent with the rest of the catalog.
    the absence of `lq-glass`/`data-glass-*` on the root.
 8. Divider accepts no `children` — a unit test (or the component's type
    signature) confirms the prop shape carries no `children` field.
+9. The public `ref` is `Ref<HTMLDivElement>` (charter §4 rule 4) and, in a
+   real consumer fixture, `ref.current` is the `role="separator"` root
+   `<div>` carrying `lq-divider` — verified by a unit test binding
+   `createRef<HTMLDivElement>()`.
 
 ## Out of scope
 
@@ -292,7 +300,7 @@ consistent with the rest of the catalog.
   An explicit prop to opt into `aria-hidden` instead is deferred pending a
   concrete caller need.
 - **`tint`** — not exposed; no `.tint(...)` in the SwiftUI source or demo.
-  `DividerProps extends ControlProps`, not `TintableControlProps`.
+  `DividerProps extends ControlProps<HTMLDivElement>`, not `TintableControlProps`.
 - **`size` axis** — non-sizable; `Divider()` exposes no `controlSize`
   (ADR-0018).
 - **Custom thickness / colour props** — no `Divider()` call in the demo sets
@@ -315,4 +323,4 @@ consistent with the rest of the catalog.
 
 ---
 
-**Spec sign-off:** Juan Chavez · 2026-07-07 · LQ-tbd
+**Spec sign-off:** Juan Chavez · 2026-07-15 · LQ-747

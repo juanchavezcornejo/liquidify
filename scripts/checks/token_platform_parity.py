@@ -16,9 +16,16 @@ iOS/iPadOS, L7/L180) and the stale deleted-L4 engine keys
 that invariant with no exceptions.
 
 Source of truth: the built ``build/web/<platform>/variables.css`` (the exact
-emitted output). That tree is gitignored and absent on a Python-only runner, so
-the gate **no-ops when it is missing** (checks-self-test) and runs for real in
-the CI verify job + local pre-push, where the build exists.
+emitted output). That tree is gitignored, so it is absent on a Python-only
+runner unless the tokens package has been built first.
+
+P0.B3: a checker that silently returns ``[]`` when its input artifact is
+missing (or only partially built) lets a never-run or interrupted build pass
+the gate as if the platforms were at parity — "not enough platforms built to
+compare" is a different fact from "the platforms are at parity", and the gate
+must say so loudly (an error report) rather than no-op. Callers that only have
+a Python runner (no token build) must build the tokens package first, exactly
+as ``.githooks/pre-push`` already does.
 
 Stage: pre-push.
 """
@@ -43,8 +50,24 @@ class TokenPlatformParity(Checker):
     def run(self, files: list[Path]) -> list[Report]:
         cwd = Path.cwd()
         root = cwd / BUILD_WEB
+
+        def _absent_build_report(message: str) -> list[Report]:
+            return [
+                Report(
+                    checker=self.name,
+                    severity="error",
+                    message=message,
+                    file=Path(BUILD_WEB),
+                    fix="Run `pnpm --filter @liquidify/tokens build` to produce all platform outputs before this gate runs",
+                )
+            ]
+
         if not root.is_dir():
-            return []  # build absent (Python-only runner) — no-op
+            return _absent_build_report(
+                f"{BUILD_WEB} is absent — cannot verify token platform parity "
+                "because no platform has been built (P0.B3: a missing build is "
+                "an error, not silent parity)"
+            )
 
         keys: dict[str, set[str]] = {}
         for plat in PLATFORMS:
@@ -55,7 +78,12 @@ class TokenPlatformParity(Checker):
                 except OSError:  # pragma: no cover
                     continue
         if len(keys) < 2:
-            return []  # not enough platforms built to compare
+            built = ", ".join(sorted(keys)) or "none"
+            return _absent_build_report(
+                f"only {len(keys)} platform(s) built ({built}) — cannot verify token "
+                "platform parity from a partial build (P0.B3: a partial build is an "
+                "error, not silent parity)"
+            )
 
         union: set[str] = set().union(*keys.values())
         reports: list[Report] = []

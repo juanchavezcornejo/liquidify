@@ -31,13 +31,21 @@ PresentationalProps`, ADR-0023): the consumer may choose the panel's glass
 ## Anatomy
 
 Composes `<Popup>` (the shared anchored-popover primitive, LQ-726) — no scrim,
-no separate portal of its own:
+no separate portal of its own. The `children` role is **`trigger`** — the
+instrumented source; `items` carries the menu's rows.
 
 - The **source** — `children`, wrapped invisibly via `<Popup.Trigger asChild>`
   and wired with the `useLongPress` hook (long-press / `contextmenu` /
-  keyboard) instead of Popup's default click toggle. While armed or open the
-  source is lifted (`data-state="armed" | "open"`) and scaled via
+  keyboard) instead of Popup's default click toggle, rendered on the
+  always-attached **source host** `.lq-context-menu-source` (the invisible
+  `<div>` wrapper, the component's forwarded-`ref` target). While armed or open
+  the source is lifted (`data-state="armed" | "open"`) and scaled via
   `--lq-context-menu-lift-scale`.
+- The **items** — `items: ContextMenuItem[]` where each item carries a stable
+  consumer-supplied `id` (§16.6); the rows key on `id` (never on role+label),
+  so duplicate labels are permitted and a duplicate `id` is a dev-mode error
+  (first occurrence wins). The roving cursor tracks the active row by `id`, so a
+  removal / disable / reorder re-resolves focus to a valid enabled row.
 - The **preview** (optional) — when `preview` is supplied, the lifted source
   cross-fades to `preview()`, floating in the same anchored position; on close
   it cross-fades back to the source.
@@ -72,14 +80,18 @@ inherited glass `material`.
 | SwiftUI `.contextMenu` | React `<ContextMenu>` | Notes |
 |-------------------------|------------------------|-------|
 | (the modified view) | `children: ReactNode` | the source, wrapped invisibly via `Popup.Trigger asChild` |
-| `menuItems: () -> View` (Buttons) | `items: ContextMenuItem[]` | `{ label, icon?, role?, onPress?, disabled? }`; activation runs `onPress` then closes |
+| `menuItems: () -> View` (Buttons) | `items: ContextMenuItem[]` | `{ id, label, icon?, role?, onPress?, disabled? }`; each row carries a required stable `id` (§16.6 — rows key on `id`, duplicate `id` is a dev error); activation runs `onPress` then closes |
+| `.tag(_:)` / `id` (collection identity) | `id: string` (required, per item) | consumer-supplied stable identity; the roving cursor + reconciliation key on it |
 | `Button`'s `Label(_:systemImage:)` | `icon?: ReactNode` | leading icon slot per item |
 | `Button(role: .destructive)` | `role: "destructive"` | red label + icon (`--lq-color-action-destructive`) |
 | `preview: () -> Preview` | `preview?: () => ReactNode` | render-prop; when present, replaces the lifted source while open |
 | (long-press gesture, implicit) | (built in — long-press / right-click / keyboard) | no gesture prop; `useLongPress` wires all three trigger paths |
 | `isPresented`-equivalent (implicit) | `open` / `defaultOpen` / `onOpenChange` | presentation triad (ADR-0015), forwarded to `Popup` |
 | (menu anchor side) | `placement?: PopupPlacement` | default `"bottom"`; forwarded to `Popup` — the panel sits on that source edge (no caret) |
-| (presentation chrome) | `material?` / `perf?` / `className?` | `PresentationalProps` (ADR-0023) — the panel's glass surface (default `frosted`) |
+| (presentation chrome) | `material?` / `perf?` / `className?` | `PresentationalProps` (ADR-0023) — the panel's glass surface (default `frosted`); the base is tint-free (P0.B6 — **no `tint` prop**; `tint=` type-rejects; items take the role palette) |
+| (menu accessible name) | `aria-label?: string` | the panel's `role="menu"` accessible name; default `"Context menu"`, forwarded to `Popup.Content` |
+| (per-instance typography) | `labelProps?: LabelProps` | charter §2 seam — `Pick<TextProps, "variant"\|"weight"\|"color"\|"tint"\|"tracking"\|"transform"\|"italic"\|"lineHeight"\|"wrap">` spread last into every item's `TextLabel` (ADR-0028), applied uniformly over all rows (rule 4) |
+| (no SwiftUI analogue) | `ref?` | forwarded to the **source host** `.lq-context-menu-source` (the invisible wrapper), typed `Ref<HTMLDivElement>`, always attached (open or closed) — charter §4 (concrete element, semantic-root policy) |
 
 ## States
 
@@ -152,9 +164,11 @@ clamps up to `--lq-hit-target-touch` (44pt).
   item is `role="menuitem"` (ADR-0017). The trigger is keyboard-openable
   (`Enter`/`Space`/`ContextMenu` key) so the interaction is never
   pointer-only.
-- **Panel** accessible name is a supplied `aria-label` ("Context menu" by
-  default) — ContextMenu carries no title.
-- **Focus:** opening via keyboard moves focus to the first enabled item;
+- **Panel** accessible name is the `aria-label` prop, defaulting to "Context
+  menu" — ContextMenu carries no title. The prop is forwarded to
+  `Popup.Content` so a consumer can name the menu for its context.
+- **Focus:** opening moves focus to the first enabled item — via keyboard AND
+  via a programmatic controlled open (`open={true}`), not only `defaultOpen`;
   roving `ArrowUp`/`ArrowDown`/`Home`/`End` focus (ContextMenu's own model,
   driven through the shared `MenuRow` roving attrs). `Escape` and item
   activation both return focus to the source.
@@ -266,6 +280,18 @@ follow-up, consistent with Toggle.
    (`ariaRole="option"`)**, is not exported from the package barrel, and renders
    a `<div>` with `data-role` + roving-focus attributes. Migrating ActionSheet
    onto it is deferred (out of scope).
+10. The forwarded `ref` reaches `.lq-context-menu-source` (the source host) and
+    is a non-null `HTMLDivElement` **while the menu is closed** (charter §4);
+    it is never the portalled panel.
+11. Each item carries a required stable `id`; a **duplicate `id`** raises a
+    dev-mode error (first occurrence wins in every build); duplicate labels are
+    permitted. The active-row cursor reconciles by `id` on removal / disable /
+    reorder to a valid enabled row.
+12. `aria-label` overrides the default panel name `"Context menu"`.
+13. The source host renders **no `disabled` attribute** (invalid on a `<div>`;
+    the shared Slot repair, P0.B4).
+14. `--lq-context-menu-min-width` (the panel content floor) is defined and
+    applied at `.lq-context-menu-panel` (`min-inline-size`).
 
 ## Out of scope
 
@@ -275,7 +301,9 @@ follow-up, consistent with Toggle.
 - **Drag-reorder** — the `items` list is static; no drag-to-reorder affordance.
 - **Arbitrary per-item tint** — items use the `default`/`destructive` role
   palette only; custom per-item colour is explicitly declined (mirrors
-  ActionSheet/Alert).
+  ActionSheet/Alert). The base carries **no `tint` prop** (P0.B6 — tint-free
+  `PresentationalProps`); a `tint=` on `<ContextMenu>` is a compile-time type
+  error, never accepted-and-ignored.
 - **Refactoring ActionSheet onto the shared `menu-row`** — deferred; ActionSheet
   keeps its inline rows. The primitive matches ActionSheet's row shape so the
   migration is mechanical when it happens.

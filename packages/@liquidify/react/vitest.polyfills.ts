@@ -39,3 +39,14 @@ if (typeof globalThis.TransitionEvent === "undefined") {
   }
   globalThis.TransitionEvent = TransitionEventPolyfill as unknown as typeof TransitionEvent
 }
+
+// jsdom (v29) does not implement the WHATWG `reportError` global. Real browsers
+// ship it — it is ShareLink's documented no-`onError` fallback, surfacing a
+// rejected native share to the global error-reporting path instead of leaking a
+// non-deterministic unhandled promise rejection. Route the jsdom fallback to
+// console.error so the call site can stay unconditional.
+if (typeof globalThis.reportError === "undefined") {
+  globalThis.reportError = (error: unknown): void => {
+    console.error(error)
+  }
+}

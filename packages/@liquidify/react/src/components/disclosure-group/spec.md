@@ -42,7 +42,10 @@ per ADR-0005, the same posture `LabeledContent`/`Gauge` take.
   `data-expanded` reflecting the resolved boolean) — one DOM unit per
   `<DisclosureGroup>` instance. A nested `<DisclosureGroup>` supplied inside
   `children` renders its **own** independent root; the parent imposes no
-  wrapper indent (see Content, below).
+  wrapper indent (see Content, below). `ref?: Ref<HTMLDivElement>` forwards to
+  this root `<div>` (charter `docs/api-conventions.md` §4; the DOM target is
+  unchanged from the pre-Phase-3 API — only the declared type narrows from the
+  inherited bare `HTMLElement`).
 - **Header** (`.lq-disclosure-group-header`, `<button type="button"
   aria-expanded aria-controls={contentId}>`) — the sole interactive element
   and the entire hit target for the row (label + chevron together). Contains,
@@ -52,7 +55,11 @@ per ADR-0005, the same posture `LabeledContent`/`Gauge` take.
     guard into an internal `Text` styled `variant="headline"`, `weight="bold"`,
     `color="primary"` — the fixed header typography (ADR-0028). Any other
     `ReactNode` (e.g. the caller's own `<Text>`) passes through unwrapped and
-    owns its typography. This is the button's accessible name.
+    owns its typography. This is the button's accessible name. Per-instance
+    restyling of a string/number label uses `labelProps?: LabelProps` (the
+    shared `Pick<TextProps, …>` from `shared/text-label`, ADR-0028 rule 2),
+    spread last into the header's primary `TextLabel`; a caller-supplied
+    `<Text>` node still passes through unwrapped and owns its own axes.
   - **Chevron** (`.lq-disclosure-group-chevron`, a wrapper `<span
     aria-hidden="true">` around the caller's `icon: ReactNode`, defaulting to
     `<Icon name="chevron-right" tint="accent">`) — **the moving element**: the
@@ -69,7 +76,8 @@ per ADR-0005, the same posture `LabeledContent`/`Gauge` take.
   collapsed behaviour). Imposes no alignment of its own: children lay out in
   normal block flow, so a leading-aligned column and a plain text node render
   exactly as their own styling dictates (see Out of scope for the one
-  reference pixel this deliberately does not reproduce).
+  reference pixel this deliberately does not reproduce). children role:
+  content (the disclosed panel; `label` prop is the header).
 - **The glass surface** — conditional, mirroring `LabeledContent`'s posture
   exactly: the **root itself**, not a separate panel, becomes a Liquid Glass
   surface when `variant="translucent"`; `variant="plain"` (default) applies no
@@ -93,6 +101,8 @@ is non-sizable, see Sizes below.)
 `variant?: "plain" | "translucent"`, default `"plain"`. A pure material
 switch — anatomy and content resolution are identical in both states, only
 the root's glass presence changes (identical axis shape to `LabeledContent`).
+This is the disclosure presentation axis, with its Apple analogue documented
+per row below (charter §6 rule 3).
 
 | Variant | SwiftUI analogue | Description |
 |---|---|---|
@@ -106,11 +116,10 @@ the root's glass presence changes (identical axis shape to `LabeledContent`).
 | `DisclosureGroup(_ titleKey:, content:)` (string label) | `label: ReactNode` | Title/header. A `string`/`number` routes through the internal `Text` (`variant="headline"`, `weight="bold"`, `color="primary"`, ADR-0028); any other node passes through unwrapped. Becomes the header button's accessible name. |
 | `init(content:, label:)` (custom label view) | `label: ReactNode` | Same prop covers the custom-label case — element labels pass through `TextLabel` unwrapped. |
 | `content:` closure (`@ViewBuilder`, may be `EmptyView`) | `children?: ReactNode` | Arbitrary revealed content; supports a nested `<DisclosureGroup>` (no auto-indent — see Anatomy). **Optional** — a childless group is a pure header toggle whose effect is its callbacks; the expanded content region is simply empty. |
-| `isExpanded: Binding<Bool>` (controlled) | `expanded?: boolean` + `onExpandedChange?: (expanded: boolean) => void` | The binding splits into the controlled-state prop + change callback — the presentation triad (ADR-0015), not the value-bearing `checked`/`onChange` shape (see Interaction). |
-| — (no SwiftUI analogue; web `<button>` idiom) | `onClick?: (event: MouseEvent<HTMLButtonElement>) => void` | Escape-hatch tap handler on the header button. Fires on every activation (pointer click, or `Space`/`Enter` on the focused button), BEFORE the expanded state resolves, with the raw DOM event — for side effects (analytics, haptics) that need the event or must run regardless of direction. Never fires while `disabled` (native button suppresses the click). Directionful state changes still come from `onExpandedChange(next)`. |
+| `isExpanded: Binding<Bool>` (controlled) | `expanded?: boolean` + `onExpandedChange?: (expanded: boolean) => void` | The binding splits into the controlled-state prop + change callback — the presentation triad (ADR-0015), not the value-bearing `checked`/`onChange` shape (see Interaction). No public click-level prop exists (charter §1 rule 5): DisclosureGroup's header button is an internal interactive element, so `onExpandedChange(next)` is the sole semantic callback. |
 | bare init (uncontrolled, self-managed) | `defaultExpanded?: boolean` (default `false`) | Uncontrolled seed. SwiftUI's own default is collapsed. |
 | `.disabled(_:)` | `disabled?: boolean` | Standard control state; not exercised in the demo, part of the full SwiftUI surface. |
-| `.font(_:)` / `.foregroundStyle(_:)` on the label | (pass your own `<Text>` as `label`) | No `labelProps` seam: a string label takes the fixed headline/bold/primary typography; to restyle, pass a composite `<Text>` node as `label`, which passes through unwrapped and owns its own axes. |
+| `.font(_:)` / `.foregroundStyle(_:)` on the label | `labelProps?: LabelProps` | Structured, token-backed typography override seam (ADR-0028) spread last into the header's primary `TextLabel`; a whole `<Text>` node passed as `label` bypasses it and owns its own axes. |
 | disclosure-indicator glyph (SF Symbol `chevron.right`) | `icon?: ReactNode` (default `<Icon name="chevron-right" tint="accent" />`) | The header's trailing glyph. Renders inside the rotating `.lq-disclosure-group-chevron` wrapper, so a custom `<Icon>` still animates on expand. Pass your own node to change glyph or colour. |
 | `.glassEffect(in: .rect(cornerRadius: 20))` wrapper (`"Nested on glass"`) | `variant?: "plain" \| "translucent"` (default `"plain"`) | The glass panel applies ONLY to the translucent variant — mirrors `LabeledContent`'s `variant="translucent"` convention exactly. |
 | `disclosureGroupStyle(_:)` | — | Not mapped for v1 — the demo exercises only the default `AutomaticDisclosureGroupStyle` (see Out of scope). |
@@ -121,7 +130,7 @@ the root's glass presence changes (identical axis shape to `LabeledContent`).
 |---|---|---|
 | `collapsed` | `expanded` (resolved) is `false` | Chevron points right (rest orientation); content region unmounted, contributing no layout or tab stops. `aria-expanded="false"`. |
 | `expanded` | `expanded` (resolved) is `true` | Chevron rotated 90° (points down); content region mounted, pushing following layout down. `aria-expanded="true"`. |
-| `disabled` | `disabled` prop is `true` | Header renders a native `disabled` button — dimmed (`--lq-opacity-muted`), removed from tab order, not activatable; the group's current `collapsed`/`expanded` content freezes at whatever it was. |
+| `disabled` | `disabled` prop is `true` | Header renders a native `disabled` button — dimmed (`--lq-opacity-muted`), removed from tab order, not activatable; the group's current `collapsed`/`expanded` content freezes at whatever it was. Shape N: the native `disabled` attribute lives on the header `<button>`, mirrored as `data-disabled` on the root (charter §3). |
 | `focused` | `:focus-visible` on the header | Visible keyboard focus ring; no visual effect on the chevron/content. |
 
 Full transition matrix: `collapsed → expanded` and `expanded → collapsed` both
@@ -139,8 +148,9 @@ coordination — see Accessibility).
 
 ## Sizes
 
-**Not sizable.** `DisclosureGroupProps extends ControlProps` (ADR-0023) — no
-`size` axis; geometry is fixed. On coarse pointers the header's hit target
+**Not sizable.** `DisclosureGroupProps extends ControlProps<HTMLDivElement>`
+(ADR-0023) — no `size` axis; geometry is fixed. It does NOT extend
+`SizedControlProps` (charter §7). On coarse pointers the header's hit target
 clamps up to `--lq-hit-target-touch` (44pt).
 
 ## Interaction
@@ -159,12 +169,11 @@ clamps up to `--lq-hit-target-touch` (44pt).
   intentionally does not apply here — see Acceptance criteria.)
 - **Pointer:** a click anywhere in the header row (label + chevron together)
   toggles `expanded`.
-- **Tap callback:** `onClick?: (event) => void` — an optional escape hatch on
-  the header button, fired on every activation (pointer + `Space`/`Enter`)
-  BEFORE the state resolves, receiving the raw DOM event. No SwiftUI analogue
-  (SwiftUI observes state only via `isExpanded`); a web `<button>` idiom for
-  side effects that need the event. Never fires while `disabled`. The
-  directional source of truth stays `onExpandedChange(next)`.
+- **No click-level prop:** the header `<button>`'s interactive element is
+  internal — DisclosureGroup exposes no click-level prop (charter §1 rule 5).
+  Its only semantic callback is `onExpandedChange(next)`, which fires on every
+  activation (pointer + `Space`/`Enter`). Internal `onClick` wiring on the
+  header stays an implementation detail.
 - **Keyboard:** `Tab` focuses the header button; `Space` **and** `Enter`
   toggle expansion (WAI-ARIA Disclosure pattern); arrow keys do nothing — this
   is a disclosure, not an accordion or tree, so there is no roving tabindex
@@ -181,7 +190,12 @@ clamps up to `--lq-hit-target-touch` (44pt).
   panel resizes to fit its content along with the reflow. `prefers-reduced-
   motion: reduce` collapses both directions to an instant show/hide — no
   chevron tween, no slide/fade — matching every other component's reduced-
-  motion posture in this catalog (Sheet, Alert).
+  motion posture in this catalog (Sheet, Alert). `animated?: boolean` (default
+  `true`) suppresses the roll AND its deferred unmount per-instance —
+  `animated={false}` shows/hides `children` instantly, exactly like reduced
+  motion, regardless of the OS setting; under `prefers-reduced-motion: reduce`
+  the component never animates regardless of `animated`. Load-bearing for
+  DatePicker's month/year wheel disclosure, which must not animate.
 
 ## Accessibility
 
@@ -207,6 +221,10 @@ single-open coordination and no roving tabindex (ADR-0017).
   chevron orientation + `aria-expanded` + presence/absence of the content
   region — never by colour alone (the chevron's accent tint and the label's
   primary colour are both constant across the two states).
+- **Focus ring:** `.lq-disclosure-group-header:focus-visible` joins the shared
+  LIBRARY FOCUS RING block (single source of truth, parity with
+  `.lq-button`/`.lq-picker-trigger`) — a token-driven `outline`, WCAG 2.2
+  SC 2.4.13.
 - **Disabled:** native `disabled` on the header button — removed from tab
   order, not focusable, `data-disabled` styling hook.
 - **Hit target:** the whole header row is the tap target, clamped to
@@ -239,11 +257,22 @@ px or colour literals (ADR-0003/0025); resolution is via `data-variant` /
   `children` (matching SwiftUI, where the content view controls its own
   insets).
 
+### Focus
+
+- `.lq-disclosure-group-header:focus-visible` joins the shared LIBRARY FOCUS
+  RING selector list (single source of truth) —
+  `outline: var(--lq-space-2) solid var(--lq-focus-ring-color,
+  var(--lq-color-accent))` at `outline-offset: var(--lq-space-2)`, WCAG 2.2
+  SC 2.4.13. DisclosureGroup has no `tint` axis, so `--lq-focus-ring-color` is
+  unset and the ring always resolves to `--lq-color-accent`.
+
 ### Colour
 
 - **Label:** `--lq-color-label-primary` via the internal `Text color="primary"`
   (headline/bold) — inverts black↔white light/dark. (A caller who passes their
-  own `<Text>` owns its colour.)
+  own `<Text>` owns its colour.) A `labelProps` override composes over this
+  default (e.g. `color="secondary"` swaps the token), spread last so an
+  explicit value wins.
 - **Chevron:** `--lq-color-accent` (system blue by default) via the default
   `<Icon tint="accent">` — follows the app's system accent. The wrapper's own
   `--lq-color-label-primary` `color` is only the currentColor fallback for an
@@ -263,7 +292,10 @@ px or colour literals (ADR-0003/0025); resolution is via `data-variant` /
   renders at its resting height with **no roll on load** — the animation appears
   only after a real toggle. Only a children-bearing group rolls.
   `prefers-reduced-motion: reduce` collapses both to an instant show/hide (and
-  the JS skips the deferred unmount, so collapse is immediate).
+  the JS skips the deferred unmount, so collapse is immediate). `animated=
+  {false}` collapses both directions to the same instant show/hide
+  per-instance, independent of the OS reduced-motion setting (see
+  ## Interaction).
 
 ### Glass (`translucent` variant only)
 
@@ -341,6 +373,12 @@ consistent with the rest of the catalog.
    `expanded`/`defaultExpanded`/`onExpandedChange` presentation triad this
    component exposes (identical posture to `Sheet`/`Alert`/`ContextMenu`,
    which also omit the marker for the same reason).
+9. Phase 3 migration (charter `docs/api-conventions.md`): (a) the header
+   carries a token-driven `:focus-visible` ring via the shared LIBRARY FOCUS
+   RING block; (b) `onClick` is not a public prop; (c) `labelProps` overrides
+   the header label typography; (d) `ref` is typed `Ref<HTMLDivElement>` and
+   attaches to the root `<div>` in a real fixture; (e) `animated={false}` and
+   reduced-motion instant-show/hide are both covered by unit tests.
 
 ## Out of scope
 

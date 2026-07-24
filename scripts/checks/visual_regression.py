@@ -57,7 +57,32 @@ COMPONENT_ROOT = "packages/@liquidify/react/src/components"
 # Baselines live under this root, keyed by spec path (snapshotPathTemplate).
 SCREENSHOT_ROOT = "tests/__screenshots__"
 
-PLAYWRIGHT_TIMEOUT = 300
+# Timeout scales with the number of changed components: a single-component
+# PR keeps a tight cap; a large audit branch (36 changed components observed
+# on LQ-audit-phase-5) legitimately needs room and was dying on the old flat
+# 300s. Two layers, mirroring e2e_tests.py: Playwright's own --global-timeout
+# stops a run cleanly and still emits its JSON report, just under the outer
+# subprocess SIGKILL backstop (which yields no report).
+TIMEOUT_BASE_S = 180
+TIMEOUT_PER_COMPONENT_S = 40
+TIMEOUT_CEILING_S = 1800
+GLOBAL_TIMEOUT_MARGIN_S = 30
+
+
+def _subprocess_timeout(n_components: int) -> int:
+    """Outer subprocess backstop (seconds), scaled by changed-component count."""
+    return min(
+        TIMEOUT_BASE_S + TIMEOUT_PER_COMPONENT_S * n_components,
+        TIMEOUT_CEILING_S,
+    )
+
+
+def _global_timeout_ms(n_components: int) -> int:
+    """Playwright's own wall-clock cap (ms), a margin under the subprocess cap."""
+    return max(
+        TIMEOUT_BASE_S,
+        _subprocess_timeout(n_components) - GLOBAL_TIMEOUT_MARGIN_S,
+    ) * 1000
 
 # Projects the gate actively enforces. The matrix is config-ready (see module
 # docstring); only chromium `visual` gates today. Adding a browser here without a
@@ -150,7 +175,10 @@ class VisualRegression(Checker):
             parts = rel.parts
             if parts:
                 comp_dir = root / parts[0]
-                if comp_dir.is_dir():
+                # A spec-only folder (parked component: spec.md, no .tsx
+                # implementation) has nothing for the visual project to run and
+                # cannot carry a baseline — docs-only changes there don't gate.
+                if comp_dir.is_dir() and any(comp_dir.glob("*.tsx")):
                     found.add(comp_dir)
 
         return sorted(found)
@@ -173,12 +201,17 @@ class VisualRegression(Checker):
         # the screenshot baselines.
         for comp in components:
             cmd.append(str(comp))
+        # Playwright-layer wall-clock cap (clean stop + report), scaled by the
+        # number of changed components. Appended after the path filters so the
+        # static _playwright_args() contract stays byte-identical.
+        cmd.append(f"--global-timeout={_global_timeout_ms(len(components))}")
         return cmd
 
     def _run_playwright(
         self, cwd: Path, components: list[Path],
     ) -> tuple[int | None, str, str]:
         cmd = self._build_playwright_cmd(components)
+        timeout_s = _subprocess_timeout(len(components))
 
         try:
             result = subprocess.run(
@@ -186,13 +219,13 @@ class VisualRegression(Checker):
                 capture_output=True,
                 text=True,
                 cwd=cwd,
-                timeout=PLAYWRIGHT_TIMEOUT,
+                timeout=timeout_s,
             )
             return result.returncode, result.stdout, result.stderr
         except FileNotFoundError:
             return None, "", "pnpm not found -- run pnpm install"
         except subprocess.TimeoutExpired:
-            return None, "", f"Playwright timed out after {PLAYWRIGHT_TIMEOUT}s"
+            return None, "", f"Playwright timed out after {timeout_s}s"
 
     def _parse_failures(
         self, stdout: str, report: CheckReport, cwd: Path,

@@ -39,17 +39,19 @@ import { useGlass } from "@liquidify/glass"
 import type { ReactElement } from "react"
 import type { ControlProps } from "../../liquid-component-props"
 import { useForwardedRef } from "../../shared/merge-refs"
-import "../../styles.css"
 
 export type { ControlProps } from "../../liquid-component-props"
 
 /**
  * Props for the {@link Divider} component.
  *
- * Extends {@link ControlProps} (ADR-0023) — a plain control base: no
- * `material`/`perf` (material-less, confirmed by the reference), no `tint`
- * (nothing in the demo or the HIG exercises a tinted divider), and no
- * `size` (Divider is not sizable — geometry is fixed).
+ * Extends {@link ControlProps}`<HTMLDivElement>` (ADR-0023; charter §4) — a
+ * plain control base narrowed to the concrete root element: no `material`/
+ * `perf` (material-less, confirmed by the reference), no `tint` (nothing in
+ * the demo or the HIG exercises a tinted divider), and no `size` (Divider is
+ * not sizable — geometry is fixed). The `<HTMLDivElement>` argument types the
+ * inherited `ref` as `Ref<HTMLDivElement>`, truthfully targeting the
+ * `role="separator"` root `<div>`.
  *
  * @remarks
  * No controlled triad (ADR-0015/0017): Divider has no `value`/`checked` and
@@ -57,7 +59,7 @@ export type { ControlProps } from "../../liquid-component-props"
  * standard passthrough props. No `children`: Divider is a rule, not a
  * container, and accepts none.
  */
-export interface DividerProps extends ControlProps {
+export interface DividerProps extends ControlProps<HTMLDivElement> {
   /**
    * The rule's axis — the web analogue of SwiftUI inferring orientation from
    * the enclosing stack (`VStack` ⇒ horizontal, `HStack` ⇒ vertical). Drives
@@ -100,7 +102,7 @@ export const Divider = ({ orientation = "horizontal", className, ref: forwardedR
   // cheap and inert.
   useGlass({ material: "clear", perf: "low" })
 
-  const [, setRef] = useForwardedRef<HTMLElement>(forwardedRef)
+  const [, setRef] = useForwardedRef<HTMLDivElement>(forwardedRef)
 
   return (
     // biome-ignore lint/a11y/useFocusableInteractive: this is the static WAI-ARIA separator pattern (never focusable, no tabindex), not the focusable window-splitter variant — per spec ## Accessibility / ## Interaction, Divider is intentionally excluded from the tab order.

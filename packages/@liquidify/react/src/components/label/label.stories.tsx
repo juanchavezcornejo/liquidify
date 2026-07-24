@@ -30,7 +30,7 @@ const meta = {
   },
   argTypes: {
     title: { control: "text" },
-    // `icon`/`titleProps` are ReactNode / object-shaped props — no meaningful
+    // `icon`/`labelProps` are ReactNode / object-shaped props — no meaningful
     // literal control, so they're hidden from the Controls table rather than
     // left to Storybook's auto-inferred (and unusable) object control.
     icon: { control: false },
@@ -42,7 +42,7 @@ const meta = {
       control: "select",
       options: ["span", "div", "p", "b", "strong", "i", "em", "pre", "code", "sup", "sub"],
     },
-    titleProps: { control: false },
+    labelProps: { control: false },
   },
 } satisfies Meta<typeof Label>
 

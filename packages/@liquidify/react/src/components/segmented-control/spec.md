@@ -44,7 +44,20 @@ dividers (the inset pill alone implies separation, confirmed from the reference
 frames). The default `data-distribution="fill"` is a block-level grid (`display: grid`)
 that fills the parent; `data-distribution="fit"` is an inline-level grid
 (`display: inline-grid`) that hugs its content. The component forwards a `ref` to
-the root.
+the root — typed `Ref<HTMLDivElement>` (`SegmentedControlProps extends
+SizedControlProps<HTMLDivElement>`, charter §4 rule 1), the `role="radiogroup"`
+`<div>`.
+
+**children role: `items`** — SegmentedControl's `children` is the collection of
+segments: only `SegmentedControl.Item` children are read (via `Children.toArray`
+filtering to `type === SegmentedControl.Item`). Any non-`Item` node (a `Fragment`,
+a wrapper component, stray text) is a **dev-mode `console.error`** and is filtered
+in production so a shipped app degrades rather than crashes (charter §8 `items`
+role). Each `SegmentedControl.Item`'s own **children role: `label`** — the visible
+segment content (text or an icon node). Segment identity is the `Item`'s required
+`value` (the collection identity, resolved through the shared `shared/collection`
+contract — never the label), so duplicate visible **labels** are supported while
+duplicate `value`s are a dev-mode error (first wins in production).
 
 Inside the track:
 
@@ -84,6 +97,7 @@ black-background "fill" section is removed; **States** leads:
 | Counts            | 2-seg (On/Off), 3-seg (Day/Week/Month), 5-seg (1–5).           |
 | Styles            | text segments vs icon-only segments (list / grid / rows).      |
 | Sizes             | all five — `mini · small · regular · large · xlarge` — to verify the box scales while the label font-size stays constant. |
+| Controlled        | a live, controlled control — `value` + `onChange` round-trip through parent `useState`, caption mirrors the committed value. |
 
 There is **no Tint palette section** — SegmentedControl has no tint axis.
 
@@ -115,6 +129,28 @@ icon-size rule. A per-instance `labelProps` (`Pick<TextProps, …>`, token-backe
 axes only) forwards to the segment `Text`; spread last, so an explicit value
 wins. Applies only to text segments.
 
+### SwiftUI → React prop map
+
+The public surface mapped to its SwiftUI / Apple source (charter §6 rule 3,
+audit §11):
+
+| React prop | SwiftUI / Apple source | Default | Controlled role | Notes |
+|---|---|---|---|---|
+| `value` | `Picker(selection:)` get | — | controlled selection | string identity |
+| `defaultValue` | `@State` initial selection | first `.Item`'s `value` | uncontrolled seed | web-only idiom (ADR-0015) |
+| `onChange` | `Picker(selection:)` set | — | change callback (both modes) | `(next: string) => void` |
+| `children` (`.Item`) | `content:` `ForEach { … .tag(_:) }` | — | — | children role: `items` |
+| `.Item.value` | `.tag(_:)` | — | identity | required, unique |
+| `.Item.disabled` | `.disabled(_:)` on the tagged view | `false` | — | per-segment skip |
+| `.Item.children` | the `Text`/`Image` label view | — | — | children role: `label` |
+| `disabled` | `.disabled(_:)` on the `Picker` | `false` | — | Shape W (§3): `aria-disabled` + `data-disabled` |
+| `size` | `.controlSize(_:)` (`ControlSize`) | `regular` | — | full 5-step (toolbar-density, §7) |
+| `distribution` | AppKit `NSSegmentedControl.Distribution` (`.fill`/`.fit`) | `fill` | — | no SwiftUI analogue; Apple-API pedigree (§5) |
+| `labelProps` | label-view modifiers (`.font`/`.fontWeight`/`.foregroundStyle`) | — | — | ADR-0028 seam; text segments only |
+| `className` | — | — | — | web-only glass surface override |
+| `ref` | — | — | — | web-only; `Ref<HTMLDivElement>` (radiogroup) |
+| `aria-label` / `aria-labelledby` | `.accessibilityLabel(_:)` / label view | — | — | required accessible name |
+
 ## States
 
 | State        | Behaviour                                                       |
@@ -133,11 +169,15 @@ in-flight lens drives `data-state`). The selection is conveyed by indicator
 
 ## Sizes
 
-`export type SegmentedControlSize = Size`, default `regular`. SegmentedControl is the
-**exception** that ships all five canonical sizes (owner change): `mini ·
-small · regular · large · xlarge`. Geometry resolves via `data-size` attribute
-selectors in CSS off the shared `--lq-space-*` / `--lq-radius-*` scale — never
-inline px.
+`export type SegmentedControlSize = Extract<Size, "mini" | "small" | "regular" | "large" | "xlarge">`
+(an explicit **own** `Extract` over the shared union, NOT a bare `Size` alias — no
+cross-aliasing, so sizable-ness stays readable from the type graph, charter §7
+rules 3–4), default `regular`. SegmentedControl ships all five canonical sizes:
+`mini · small · regular · large · xlarge`; the resolved union is byte-identical to
+the full `Size` scale (all five members) — the `Extract` is a cosmetic
+type-source change so the scale can evolve without aliasing bare `Size`. Geometry
+resolves via `data-size` attribute selectors in CSS off the shared `--lq-space-*`
+/ `--lq-radius-*` scale — never inline px.
 
 Across the five sizes only the **control box scales** — track height, vertical
 padding, indicator inset, and overall control footprint grow from `mini` to
@@ -160,11 +200,38 @@ smaller sizes never fall below the touch floor.
 
 ## Interaction
 
-- **controlled: yes.** VALUE-bearing controlled triad (ADR-0015): string
+- **controlled: yes.** VALUE-bearing controlled triad (ADR-0015), run through the
+  shared `useControllableState<string>` primitive (§6.1 shared triad, §8): string
   `value` (controlled), `defaultValue` (uncontrolled seed, default the first
-  child's `value`), `onChange(next: string)`. Passing `value` switches to
-  controlled; otherwise `defaultValue ?? firstChild.value` seeds internal state.
-  `onChange` always fires with the next selected item's `value`.
+  child's `value`), `onChange(next: string)`. Mode is `value !== undefined`,
+  resolved per render; `defaultValue` seeds once (later changes ignored). Passing
+  `value` switches to controlled; otherwise `defaultValue ?? firstChild.value`
+  seeds internal state. `onChange` fires **at most once per accepted change** in
+  both modes — a no-op re-selection (tapping the already-selected segment), a
+  disabled interaction, and a parent-driven controlled `value` change all emit
+  nothing. Switching between controlled and uncontrolled after mount is a
+  **dev-mode `console.error`** (the `useControllableState` mode guard, §8) — decide
+  the mode at mount and keep it for the component's lifetime.
+- **Value model (collection identity):** `value` is the collection identity — the
+  stable, consumer-supplied key required on every `SegmentedControl.Item`,
+  resolved through the shared `shared/collection` contract (it is already the
+  React key AND the controlled key, the faithful analogue of SwiftUI `.tag(_:)`;
+  there is no separate `id` prop). **Duplicate `value`s are a dev-mode
+  `console.error`** (first wins in production, via `resolveCollection`); duplicate
+  visible **labels** are always supported (identity is `value`, never the label).
+  **Non-`SegmentedControl.Item` children** (fragments, wrappers, stray text) are a
+  dev-mode `console.error` and are filtered in production (charter §8 `items`
+  role).
+- **Missing / absent selection:** when the resolved `value` (controlled prop or
+  uncontrolled seed) matches no `SegmentedControl.Item`, the control shows **no
+  selection** — no segment is `aria-checked`, the indicator pill rests hidden at
+  index 0 without claiming a segment, and roving `tabIndex={0}` falls to the first
+  enabled segment for keyboard entry (via `shared/collection` `resolveActiveId`,
+  §8 collection contract). It never silently selects index 0. Edge collections:
+  **empty** (0 items) → an empty radiogroup, no selection, no crash; **one item**
+  → that item selected, arrows are no-ops; **all-disabled** → no tabbable segment,
+  keyboard is a no-op. Removing or reordering items re-resolves the selection by
+  `value` (never by stale position).
 - **Value model (compound children):** segments are passed as
   `<SegmentedControl.Item value disabled?>{label}</SegmentedControl.Item>` children
   (2..N, equal width) — there is **no `items` array prop**. `SegmentedControl.Item`
@@ -356,12 +423,31 @@ a v0.1 follow-up (LQ-tbd), consistent with Toggle/Slider.
    `viewport_matrix.py`, `controlled_props.py`, `shared_props_base.py`,
    `size_sized_controls_only.py`, `no_default_export.py`, `no_raw_css_units.py`,
    `tsdoc_presence.py`, `tsdoc_syntax.py`, and `mutation_probe.py` all green.
+7. The Phase-3 failing-first suites are green: the **controlled matrix**
+   (later-`defaultValue`-ignored, mode-switch dev warning, parent-driven change
+   fires no `onChange`, no-op re-selection is silent, StrictMode single-fire +
+   timer cleanup, SSR `renderToString`), the **collection identity** scenarios
+   (missing controlled `value` / bogus `defaultValue` select nothing, duplicate
+   `value` dev-error + first-wins, duplicate labels independently selectable,
+   non-`Item` children dev-error + filtered, empty / single / all-disabled edges,
+   remove/reorder re-resolve by `value`), the **callback truth** assertions
+   (`toHaveBeenCalledTimes`, `pointerCancel` clears the deflate timer), the
+   **ref/native** type-level `@ts-expect-error` narrowing to `HTMLDivElement`, and
+   the **teardown** suite (unmount mid-glide / mid-drag clears timers, no throw).
+8. The component adopts the shared primitives: `shared/use-controllable-state`
+   (the value triad) and `shared/collection` (`resolveCollection` +
+   `resolveActiveId`, keyed on `value`) — the local `isControlled`/`useState`
+   triad and the `-1 → 0` clamp on the selection path are removed (a render-safe
+   `lensIndex = max(selectedIndex, 0)` is kept for pill geometry only).
 
 ## Out of scope
 
 - **Tint axis** — SegmentedControl has **no `tint`**: the indicator is always neutral
   glass per HIG, so there is no accent to expose. `SegmentedControlProps extends
-  Omit<SizedControlProps, "tint">`.
+  SizedControlProps<HTMLDivElement>` — the sized base is **tint-free by
+  construction** (no `Omit`): `tint` lives only on the opt-in
+  `TintableControlProps` mixin, which SegmentedControl does not mix in, so `tint=`
+  is a type error and no `data-tint` is written (charter §2/§6; P0.B6 lock).
 - **Hairline dividers** — the inset glass pill alone implies separation
   (confirmed from the reference frames); no drawn separators in v1.
 - **Multi-select** — SegmentedControl is single-select (one `aria-checked` radio at a
@@ -375,9 +461,12 @@ a v0.1 follow-up (LQ-tbd), consistent with Toggle/Slider.
   sizes by design; only the box scales. A size-scaled label is explicitly not
   wanted.
 - **Vertical orientation** — horizontal-only for v1; vertical is deferred.
-- **`asChild` / Slot composition** — omitted: the control is fixed internal
+- **`asChild` / Slot composition** — out of scope: the control is fixed internal
   elements with engine-driven motion, so merging onto an arbitrary child is not
-  meaningful (ADR-0016 applies `asChild` "where meaningful").
+  meaningful (ADR-0016 applies `asChild` "where meaningful"). `asChild` lives on
+  the opt-in `SlottableProps` mixin — it is **not** inherited from the sized base
+  — so SegmentedControl simply does not mix it in and the surface type-rejects
+  `asChild=` (it is a compile error, not an accepted-and-ignored prop).
 - **GPU shader passes** — CSS/SVG only (ADR-0011); the lens glide/magnify is the
   engine's custom-property motion, no shader.
 

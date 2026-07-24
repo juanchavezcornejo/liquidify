@@ -40,9 +40,27 @@ class TestRun:
         monkeypatch.chdir(tmp_path)
         assert len(TokenPlatformParity().run([])) == 1
 
-    def test_absent_build_is_noop(self, monkeypatch, tmp_path):
+    def test_absent_build_is_error_not_noop(self, monkeypatch, tmp_path):
+        # P0.B3 (A's corroborating half): a checker that silently returns []
+        # when the build it's supposed to verify is missing lets a partially
+        # failed (or never-run) build pass the gate as if it were clean. The
+        # gate must fail loudly instead — "not enough platforms built to
+        # compare" is not the same fact as "the platforms are at parity".
         monkeypatch.chdir(tmp_path)
-        assert TokenPlatformParity().run([]) == []
+        reports = TokenPlatformParity().run([])
+        assert len(reports) == 1
+        assert reports[0].severity == "error"
+
+    def test_partial_build_only_one_platform_is_error_not_noop(self, monkeypatch, tmp_path):
+        # Same silent-pass class, different trigger: BUILD_WEB exists but only
+        # one platform actually built (an interrupted/partial build) — the
+        # "not enough platforms built to compare" branch must also fail, not
+        # return [] as if nothing needed checking.
+        _platform(tmp_path, "ios", ["--lq-color-label-primary"])
+        monkeypatch.chdir(tmp_path)
+        reports = TokenPlatformParity().run([])
+        assert len(reports) == 1
+        assert reports[0].severity == "error"
 
 
 class TestRealTree:

@@ -11,7 +11,8 @@
  * (portal, anchoring, dismissal, ARIA) and owns an optional header (shown
  * only when `titleVisibility="visible"`) and the role-coded action rows. Unlike
  * {@link Alert} there is **no full-screen overlay** — the page stays visible and
- * the sheet dismisses on an outside tap, `Escape`, or any action.
+ * the sheet dismisses on an outside tap, `Escape`, any action, **or focus
+ * leaving the menu** (APG menu keyboard pattern).
  *
  * The panel reuses {@link Alert}'s / {@link Modal}'s look and feel — the same
  * frosted glass default, card padding, and tonal action pills — so an anchored
@@ -22,30 +23,50 @@
  * Spec: LQ-729. The panel's surface is the Liquid Glass material rendered by
  * Popup's `GlassPrimitive` (glass is obligatory, ADR-0012/D3); ActionSheet
  * styles its content only — header + tonal action rows — never the glass layer.
- * `ActionSheetProps extends PresentationalProps` (ADR-0023) —
- * ActionSheet is a presentational surface, so the consumer may choose the
- * panel's glass `material`. The open state is a *presentation* triad
- * (`open`/`defaultOpen`/`onOpenChange`, ADR-0015), forwarded to Popup as
- * controlled; it is NOT a value-bearing control. Geometry + colour resolve
- * through `var(--lq-*)` tokens via `data-*` selectors in `styles.css` (ADR-0003).
+ * `ActionSheetProps extends PresentationalProps<HTMLDivElement>` (ADR-0023,
+ * charter §4) — ActionSheet is a presentational surface, so the consumer may
+ * choose the panel's glass `material`, and the inherited `ref` is narrowed to
+ * the concrete `Ref<HTMLDivElement>` (the `role="menu"` glass `<div>`). The base
+ * is tint-free (P0.B6): ActionSheet's rows take the role palette, so there is no
+ * `tint` axis to accept. The inherited `ref` targets the component's semantic
+ * root — the portalled menu panel (Popup.Content's glass element, the node
+ * carrying `role="menu"`); it is attached while the panel is mounted and `null`
+ * while closed.
+ *
+ * Each row is keyed and roving/active-item reconciled by its consumer-supplied
+ * stable `id` (audit §16.6 / §6.5 collection identity, via `shared/collection`),
+ * never `role + label`; a duplicate `id` is a dev-mode error. Labels route
+ * through the shared `TextLabel` guard (ADR-0028): the `cancel` role renders
+ * `weight="bold"` (Apple's emphasised/separated Cancel), `default`/`destructive`
+ * stay `weight="regular"`. The header `title`/`message` route through the same
+ * guard and accept per-instance typography via `labelProps`/`messageProps`.
+ *
+ * The open state is a *presentation* triad
+ * (`open`/`defaultOpen`/`onOpenChange`, ADR-0015), owned by the shared
+ * `useControllableState` machine (§6.1) and forwarded to Popup as controlled;
+ * it is NOT a value-bearing control. Geometry + colour resolve through
+ * `var(--lq-*)` tokens via `data-*` selectors in `styles.css` (ADR-0003).
  *
  * @example
  * ```tsx
  * <ActionSheet
  *   trigger={<Button>Show actions</Button>}
  *   actions={[
- *     { label: "Take Photo" },
- *     { label: "Choose from Library" },
- *     { label: "Delete", role: "destructive", onPress: remove },
+ *     { id: "take-photo", label: "Take Photo" },
+ *     { id: "library", label: "Choose from Library" },
+ *     { id: "delete", label: "Delete", role: "destructive", onPress: remove },
+ *     { id: "cancel", label: "Cancel", role: "cancel" },
  *   ]}
  * />
  * ```
  */
-import { type KeyboardEvent, type ReactElement, type ReactNode, useCallback, useEffect, useRef, useState } from "react"
+import { type KeyboardEvent, type ReactElement, type ReactNode, useEffect, useRef, useState } from "react"
 import type { PresentationalProps } from "../../liquid-component-props"
+import { resolveActiveId, resolveCollection } from "../../shared/collection/collection"
+import { edgeIndex, indexOf, type NavItem, stepIndex } from "../../shared/list-navigation"
 import { Popup, type PopupPlacement } from "../../shared/popup"
-import "../../styles.css"
-import { Text } from "../text/text"
+import { type LabelProps, TextLabel } from "../../shared/text-label"
+import { useControllableState } from "../../shared/use-controllable-state"
 
 export type { PresentationalProps } from "../../liquid-component-props"
 
@@ -64,6 +85,12 @@ export type ActionSheetPlacement = PopupPlacement
 
 /** One row in an {@link ActionSheet}. */
 export interface ActionSheetAction {
+  /**
+   * Stable identity supplied by the consumer — the key rows are rendered and
+   * roving/active-item reconciled by (audit §16.6 / §6.5), never `role + label`.
+   * A duplicate `id` is a dev-mode error (first occurrence wins in production).
+   */
+  readonly id: string
   /** The visible row label (also its accessible name). */
   readonly label: string
   /** Semantic role: `default` (plain), `cancel` (bold), `destructive` (red). */
@@ -75,11 +102,11 @@ export interface ActionSheetAction {
 }
 
 /** Props for {@link ActionSheet}. */
-export interface ActionSheetProps extends PresentationalProps {
+export interface ActionSheetProps extends PresentationalProps<HTMLDivElement> {
   /** The element that opens the sheet — merged onto `Popup.Trigger` via `asChild`. */
   readonly trigger: ReactNode
 
-  /** The action rows. */
+  /** The action rows, each carrying a stable `id` (keying + reconciliation identity). */
   readonly actions: readonly ActionSheetAction[]
 
   /** Optional title — shown in the header only when `titleVisibility="visible"`. */
@@ -100,8 +127,14 @@ export interface ActionSheetProps extends PresentationalProps {
   /** Uncontrolled seed for the open state (default `false`). */
   readonly defaultOpen?: boolean
 
-  /** Fires with the next open state on every close path (action, Escape, outside tap). */
+  /** Fires with the next open state on every close path (action, Escape, outside tap, focus-loss). */
   readonly onOpenChange?: (open: boolean) => void
+
+  /** Per-instance typography override spread last into the header `title` Text (ADR-0028). */
+  readonly labelProps?: LabelProps
+
+  /** Per-instance typography override spread last into the header `message` Text (ADR-0028). */
+  readonly messageProps?: LabelProps
 }
 
 /**
@@ -117,39 +150,43 @@ export const ActionSheet = ({
   open,
   defaultOpen = false,
   onOpenChange,
+  labelProps,
+  messageProps,
   material,
   perf,
   className,
+  ref,
 }: ActionSheetProps): ReactElement => {
-  const isControlled = open !== undefined
-  const [internalOpen, setInternalOpen] = useState(defaultOpen)
-  const resolvedOpen = isControlled ? open : internalOpen
+  // The open-state presentation triad, owned by the shared controllable-state
+  // machine (§6.1) rather than a hand-rolled copy: mode resolves from `open`,
+  // the same-value no-op policy and the dev mode-switch warning come for free,
+  // and the resolved value is forwarded to Popup as controlled.
+  const [resolvedOpen, setOpen] = useControllableState<boolean>({
+    value: open,
+    defaultValue: defaultOpen,
+    onChange: onOpenChange,
+    componentName: "ActionSheet",
+    propName: "open",
+  })
 
-  const setOpen = useCallback(
-    (next: boolean): void => {
-      if (!isControlled) setInternalOpen(next)
-      onOpenChange?.(next)
-    },
-    [isControlled, onOpenChange],
-  )
+  // Collection identity (§6.5): validate id-uniqueness (dev error on a
+  // duplicate) and render the deduped list. Roving + reconciliation key off
+  // `id`, never `role + label` or an array index.
+  const resolvedActions = resolveCollection(actions, "ActionSheet")
+  const nav: readonly NavItem[] = resolvedActions.map((a) => ({ value: a.id, disabled: a.disabled }))
 
-  // APG menu keyboard model: roving DOM focus across the ENABLED menuitems
-  // (disabled rows are skipped, mirroring Picker). `activeIndex` is the roving
-  // cursor; the panel is portalled, so we query it through the actions container
-  // ref rather than threading a panel ref out of Popup.
+  // APG menu keyboard model: roving DOM focus across the ENABLED rows, tracked
+  // by the active row's `id`. The panel is portalled, so it is queried through
+  // the actions-container ref rather than threading a panel ref out of Popup.
   const actionsRef = useRef<HTMLDivElement>(null)
-  const [activeIndex, setActiveIndex] = useState(0)
+  const [activeId, setActiveId] = useState<string | undefined>(undefined)
   const opened = useRef(false)
 
-  // The enabled action indices, in order — the roving ring.
-  const enabled = actions.flatMap((a, i) => (a.disabled === true ? [] : [i]))
-  // Step the cursor by `dir` within the enabled ring, clamped at the ends.
-  const moveActive = (cur: number, dir: 1 | -1): number => {
-    const next = enabled.indexOf(cur) + dir
-    return next < 0 || next >= enabled.length ? cur : (enabled[next] as number)
-  }
+  // Reconcile the roving id against the current collection every render, so a
+  // removal / disable / reorder re-resolves by identity (never a stale index).
+  const rovingId = resolveActiveId(resolvedActions, activeId)
 
-  // Opening seeds the cursor to the first ENABLED item (APG: open + focus first).
+  // Opening seeds the cursor to the first ENABLED row (APG: open + focus first).
   // Guarded to the open EDGE so a parent re-render (new `actions` identity) does
   // not reset the cursor mid-navigation.
   useEffect(() => {
@@ -159,38 +196,47 @@ export const ActionSheet = ({
     }
     if (opened.current) return
     opened.current = true
-    setActiveIndex(actions.findIndex((a) => a.disabled !== true))
-  }, [resolvedOpen, actions])
+    setActiveId(resolvedActions.find((a) => a.disabled !== true)?.id)
+  }, [resolvedOpen, resolvedActions])
 
-  // Move real DOM focus onto the active menuitem whenever it changes while open.
+  // Move real DOM focus onto the active row (the one carrying tabIndex 0)
+  // whenever the roving id changes while open.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: rovingId is a trigger dependency — the effect refocuses when the active row changes, but locates the row by its live tabindex rather than reading rovingId in the body.
   useEffect(() => {
     if (!resolvedOpen) return
-    actionsRef.current?.querySelector<HTMLElement>(`[data-action-index="${activeIndex}"]`)?.focus()
-  }, [resolvedOpen, activeIndex])
+    actionsRef.current?.querySelector<HTMLElement>('[tabindex="0"]')?.focus()
+  }, [resolvedOpen, rovingId])
 
   const onMenuKeyDown = (e: KeyboardEvent<HTMLButtonElement>): void => {
+    const cur = indexOf(nav, rovingId ?? "")
     if (e.key === "ArrowDown") {
       e.preventDefault()
-      setActiveIndex((i) => moveActive(i, 1))
+      setActiveId(nav[stepIndex(nav, cur, 1)]?.value)
     } else if (e.key === "ArrowUp") {
       e.preventDefault()
-      setActiveIndex((i) => moveActive(i, -1))
+      setActiveId(nav[stepIndex(nav, cur, -1)]?.value)
     } else if (e.key === "Home") {
       e.preventDefault()
-      setActiveIndex(enabled[0] ?? -1)
+      const first = edgeIndex(nav, 1)
+      if (first >= 0) setActiveId(nav[first]?.value)
     } else if (e.key === "End") {
       e.preventDefault()
-      setActiveIndex(enabled.at(-1) ?? -1)
+      const last = edgeIndex(nav, -1)
+      if (last >= 0) setActiveId(nav[last]?.value)
     }
   }
 
-  const showHeader = titleVisibility === "visible" && (title !== undefined || message !== undefined)
+  const hasTitle = title !== undefined && title !== ""
+  const hasMessage = message !== undefined && message !== ""
+  const showHeader = titleVisibility === "visible" && (hasTitle || hasMessage)
 
   return (
     <Popup open={resolvedOpen} onOpenChange={setOpen} placement={placement} hasPopup="menu">
       <Popup.Trigger asChild>{trigger}</Popup.Trigger>
       <Popup.Content
+        ref={ref}
         role="menu"
+        closeOnFocusOut
         material={material ?? "frosted"}
         perf={perf}
         className={["lq-action-sheet", className].filter(Boolean).join(" ")}
@@ -198,40 +244,41 @@ export const ActionSheet = ({
       >
         {showHeader ? (
           <div className="lq-action-sheet-header">
-            {title !== undefined ? (
+            {hasTitle ? (
               // Mirror Alert's header type: a title carrying a message reads as
               // the bold dialog title (title3/bold); a title-only header takes
-              // the softer body/secondary role.
-              message !== undefined ? (
-                <Text variant="title3" weight="bold" color="primary">
+              // the softer body/secondary role. Routed through TextLabel and
+              // overridable via labelProps (spread last, ADR-0028).
+              hasMessage ? (
+                <TextLabel variant="title3" weight="bold" color="primary" {...labelProps}>
                   {title}
-                </Text>
+                </TextLabel>
               ) : (
-                <Text variant="body" color="secondary">
+                <TextLabel variant="body" color="secondary" {...labelProps}>
                   {title}
-                </Text>
+                </TextLabel>
               )
             ) : null}
-            {message !== undefined ? (
+            {hasMessage ? (
               <div className="lq-action-sheet-message">
-                <Text variant="body" color="secondary">
+                <TextLabel variant="body" color="secondary" {...messageProps}>
                   {message}
-                </Text>
+                </TextLabel>
               </div>
             ) : null}
           </div>
         ) : null}
 
         <div className="lq-action-sheet-actions" ref={actionsRef}>
-          {actions.map((action, index) => {
+          {resolvedActions.map((action, index) => {
             const role = action.role ?? "default"
             return (
               <button
-                key={`${role}:${action.label}`}
+                key={action.id}
                 type="button"
                 role="menuitem"
                 data-action-index={index}
-                tabIndex={index === activeIndex ? 0 : -1}
+                tabIndex={action.id === rovingId ? 0 : -1}
                 aria-disabled={action.disabled || undefined}
                 data-disabled={action.disabled || undefined}
                 className="lq-action-sheet-action"
@@ -243,9 +290,12 @@ export const ActionSheet = ({
                 }}
                 onKeyDown={onMenuKeyDown}
               >
-                <Text variant="body" color="inherit" weight="regular">
+                {/* Label routes through the shared TextLabel guard (the same
+                    guard shared/menu-row uses); cancel renders bold, the rest
+                    regular (Apple's emphasised/separated Cancel). */}
+                <TextLabel variant="body" color="inherit" weight={role === "cancel" ? "bold" : "regular"}>
                   {action.label}
-                </Text>
+                </TextLabel>
               </button>
             )
           })}

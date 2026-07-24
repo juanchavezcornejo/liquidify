@@ -3,29 +3,41 @@
 /**
  * Stepper — the discrete-step value control of the `\@liquidify/react` package.
  *
- * The web analogue of SwiftUI `Stepper(value:in:step:)` with Liquid Glass
- * fidelity. A single horizontal glass capsule (`GlassPrimitive material="regular"`)
- * hosts two equal-width segments (decrement `−` / increment `+`) split by a
- * hairline divider. The root is a focusable `<div role="spinbutton">` carrying
- * the accessible value attributes and keyboard handler. The capsule is the
- * **only** glass element; the root draws no glass of its own.
+ * The web analogue of SwiftUI `Stepper(value:in:step:)`. A single horizontal
+ * glass capsule (`GlassPrimitive material="regular"`) hosts two equal-width
+ * segments (decrement `−` / increment `+`) split by a hairline divider. The
+ * root is a focusable `<div role="spinbutton">` carrying the accessible value
+ * attributes and keyboard handler. The capsule is the **only** glass element;
+ * the root draws no glass of its own.
  *
- * Two variants map the two SwiftUI Stepper init families:
- * - `"value"` (default): value-bound form — controlled-numeric triad (ADR-0015),
- *   clamped to `[min, max]`, at-bound segment dimming.
- * - `"callback"`: callback-only form — no value binding; both segments always
- *   active; presses fire `onIncrement` / `onDecrement`.
+ * `StepperProps` is a **discriminated union** (charter `docs/api-conventions.md`
+ * §6 rule 2 / §4 migration notes): {@link StepperValueProps} (the SwiftUI
+ * `Stepper(value:in:step:label:)` family — a controlled-numeric triad,
+ * ADR-0015) vs {@link StepperCallbackProps} (the SwiftUI
+ * `Stepper(_:onIncrement:onDecrement:)` family — no value binding). There is
+ * **no** `variant` prop selecting between them: per charter §6, `variant` names
+ * only an Apple presentation *style*, never a behavioural mode. The active mode
+ * is instead **inferred** from which props are supplied — callback mode is
+ * selected when `onIncrement` / `onDecrement` is present — and each arm types
+ * the opposite mode's props `never`, so a props object combining both modes is
+ * a compile-time error, not a runtime ambiguity.
  *
  * @remarks
  * Spec: LQ-713. Geometry, colour, and interaction resolve entirely through
  * `var(--lq-*)` tokens via `data-*` attribute selectors in `styles.css`; no
  * raw units live in source (ADR-0003). The glass material is fixed to `regular`
- * (the frosted frosted pill), not a consumer knob. No tint axis (demo renders
- * an untinted capsule).
+ * (the frosted pill), not a consumer knob. No tint axis (demo renders an
+ * untinted capsule).
  *
  * @example
  * ```tsx
  * <Stepper aria-label="Quantity" min={0} max={10} defaultValue={3} onChange={setQty} />
+ * ```
+ *
+ * @example
+ * ```tsx
+ * // Callback-only mode — inferred from onIncrement/onDecrement, no `variant`.
+ * <Stepper aria-label="Volume" onIncrement={raise} onDecrement={lower} />
  * ```
  */
 import { GlassPrimitive } from "@liquidify/glass"
@@ -35,63 +47,80 @@ import {
   type KeyboardEvent,
   type ReactElement,
   type ReactNode,
-  useState,
+  useId,
 } from "react"
 import type { ControlProps } from "../../liquid-component-props"
 import { clampFinite, coerceFinite } from "../../shared/finite"
 import { type LabelProps, TextLabel } from "../../shared/text-label"
-import "../../styles.css"
+import { useControllableState } from "../../shared/use-controllable-state"
 
 export type { ControlProps } from "../../liquid-component-props"
 
 /**
- * The initialiser-family discriminant for {@link Stepper}.
- *
- * - `"value"` — value-bound form: the controlled-numeric triad drives the
- *   displayed value and the segment dim/active state (default).
- * - `"callback"` — callback-only form: no value binding; `onIncrement` /
- *   `onDecrement` fire on each press; both segments are always active.
+ * Props shared by both {@link StepperValueProps} and {@link StepperCallbackProps}
+ * — every axis that means the same thing regardless of mode.
  */
-export type StepperVariant = "value" | "callback"
-
-/**
- * Props for the {@link Stepper} component.
- *
- * Extends {@link ControlProps} — the tint-free interactive-control base —
- * so the surface (`className`), the forwarded `ref`, and `asChild` are
- * inherited. As a control Stepper exposes **no** `material` / `perf` (the
- * capsule material is the fixed engine detail `regular`) and **no** `size`
- * (Apple ships one iOS stepper geometry, ADR-0023). No `tint` — the demo
- * renders an untinted capsule (ADR-0024).
- */
-export interface StepperProps
-  extends ControlProps,
+interface StepperCommonProps
+  extends ControlProps<HTMLDivElement>,
     Pick<AriaAttributes, "aria-label" | "aria-labelledby" | "aria-valuetext"> {
   /**
-   * Variant — `"value"` (default) or `"callback"`.
+   * Optional visible label content, rendered next to the capsule in a row —
+   * the SwiftUI `label:` closure / `init(_ titleKey:)` analogue
+   * (`<Stepper aria-label="Quantity">Quantity</Stepper>`). The accessible name
+   * is **not** sourced from here; supply `aria-label` / `aria-labelledby` for
+   * the screen-reader name (the segment buttons derive theirs from it).
    *
-   * @defaultValue `"value"`
+   * children role: `label`.
    */
-  readonly variant?: StepperVariant
+  readonly children?: ReactNode
 
   /**
-   * Controlled value (value mode). Passing this switches Stepper to controlled
-   * mode: the rendered value always reflects this (clamped) and the consumer
-   * owns it via {@link StepperProps.onChange}.
+   * Per-instance typography override for the visible label, forwarded to the
+   * internal {@link Text} (ADR-0028). Token-backed axes only (`variant`,
+   * `weight`, `color`, `tint`, `tracking`, …); the HIG default is
+   * `variant="body"` / `color="primary"`. Applies only when {@link StepperCommonProps.children}
+   * is a string/number — a label element the consumer passes is rendered as-is.
+   */
+  readonly labelProps?: LabelProps
+
+  /**
+   * Fires `true` on segment `pointerdown`, `false` on `pointerup` /
+   * `pointercancel` — the SwiftUI `onEditingChanged` analogue.
+   */
+  readonly onEditingChanged?: (editing: boolean) => void
+
+  /**
+   * When `true`, both segments are inert; `aria-disabled` + `data-disabled` on
+   * the root; `disabled` on each segment button; `tabIndex={-1}` on the root.
+   */
+  readonly disabled?: boolean
+}
+
+/**
+ * Stepper in **value mode** — the SwiftUI `Stepper(value:in:step:label:)`
+ * family. The controlled-numeric triad (ADR-0015) drives the displayed value;
+ * `onIncrement` / `onDecrement` are absent (typed `never`) — mixing a value
+ * binding with the callback-mode props is a compile error (charter §6).
+ */
+export interface StepperValueProps extends StepperCommonProps {
+  /**
+   * Controlled value. Passing this switches Stepper to controlled mode: the
+   * rendered value always reflects this (clamped) and the consumer owns it
+   * via {@link StepperValueProps.onChange}.
    */
   readonly value?: number
 
   /**
    * Uncontrolled seed for the internal value (ignored once
-   * {@link StepperProps.value} is supplied). Clamped into `[min, max]`.
+   * {@link StepperValueProps.value} is supplied). Clamped into `[min, max]`.
    *
    * @defaultValue `min` (when bounded), else `0`
    */
   readonly defaultValue?: number
 
   /**
-   * Fires with the next clamped value whenever the value changes (value mode).
-   * Called in both controlled and uncontrolled modes.
+   * Fires with the next clamped value whenever the value changes. Called in
+   * both controlled and uncontrolled modes.
    */
   readonly onChange?: (next: number) => void
 
@@ -110,52 +139,54 @@ export interface StepperProps
   readonly max?: number
 
   /**
-   * Increment / decrement magnitude.
+   * Increment / decrement magnitude. A zero, `NaN`, non-finite, or negative
+   * `step` coerces to the default `1` (a negative `step` no longer reverses
+   * direction).
    *
    * @defaultValue `1`
    */
   readonly step?: number
 
-  /**
-   * Optional visible label content, rendered next to the capsule in a row —
-   * the SwiftUI `label:` closure / `init(_ titleKey:)` analogue
-   * (`<Stepper aria-label="Quantity">Quantity</Stepper>`). The accessible name
-   * is **not** sourced from here; supply `aria-label` / `aria-labelledby` for
-   * the screen-reader name (the segment buttons derive theirs from it).
-   */
-  readonly children?: ReactNode
+  /** Not on the value branch — callback-only mode is mutually exclusive with a value binding (charter §6). */
+  readonly onIncrement?: never
 
-  /**
-   * Per-instance typography override for the visible label, forwarded to the
-   * internal {@link Text} (ADR-0028). Token-backed axes only (`variant`,
-   * `weight`, `color`, `tint`, `tracking`, …); the HIG default is
-   * `variant="body"` / `color="primary"`. Applies only when {@link StepperProps.children}
-   * is a string/number — a label element the consumer passes is rendered as-is.
-   */
-  readonly labelProps?: LabelProps
+  /** See {@link StepperValueProps.onIncrement}. */
+  readonly onDecrement?: never
+}
 
-  /**
-   * Fires on each `+` press in callback-only mode.
-   */
+/**
+ * Stepper in **callback mode** — the SwiftUI `Stepper(_:onIncrement:onDecrement:)`
+ * family. No value binding exists (typed `never`); both segments are always
+ * active and pressing one fires the corresponding callback only.
+ */
+export interface StepperCallbackProps extends StepperCommonProps {
+  /** Absent in callback mode — no value binding exists. */
+  readonly value?: never
+  /** Absent in callback mode — no value binding exists. */
+  readonly defaultValue?: never
+  /** Absent in callback mode — no value binding exists. */
+  readonly onChange?: never
+  /** Absent in callback mode — there is no range to bound. */
+  readonly min?: never
+  /** Absent in callback mode — there is no range to bound. */
+  readonly max?: never
+  /** Absent in callback mode — there is no value to step. */
+  readonly step?: never
+
+  /** Fires on each `+` press. */
   readonly onIncrement?: () => void
 
-  /**
-   * Fires on each `−` press in callback-only mode.
-   */
+  /** Fires on each `−` press. */
   readonly onDecrement?: () => void
-
-  /**
-   * Fires `true` on segment `pointerdown`, `false` on `pointerup` /
-   * `pointercancel` — the SwiftUI `onEditingChanged` analogue.
-   */
-  readonly onEditingChanged?: (editing: boolean) => void
-
-  /**
-   * When `true`, both segments are inert; `aria-disabled` + `data-disabled` on
-   * the root; `disabled` on each segment button; `tabIndex={-1}` on the root.
-   */
-  readonly disabled?: boolean
 }
+
+/**
+ * Props for the {@link Stepper} component — a discriminated union (charter
+ * `docs/api-conventions.md` §6 rule 2): {@link StepperValueProps} (value mode,
+ * the default) or {@link StepperCallbackProps} (callback mode, inferred when
+ * `onIncrement` / `onDecrement` is supplied). There is no `variant` prop.
+ */
+export type StepperProps = StepperValueProps | StepperCallbackProps
 
 /**
  * Stepper — the glass discrete-step control of `\@liquidify/react`.
@@ -172,6 +203,8 @@ export interface StepperProps
  * - Styling tokens-only (ADR-0003). The data-* attributes drive CSS selectors;
  *   no raw units or inline styles in component source.
  * - No tint axis — the demo renders an untinted frosted capsule.
+ * - `ref` targets the `role="spinbutton"` root (`HTMLDivElement`), not the
+ *   glass capsule (charter §4).
  *
  * @example
  * ```tsx
@@ -179,7 +212,6 @@ export interface StepperProps
  * ```
  */
 export const Stepper = ({
-  variant = "value",
   value,
   defaultValue,
   onChange,
@@ -198,53 +230,64 @@ export const Stepper = ({
   "aria-labelledby": ariaLabelledby,
   "aria-valuetext": ariaValueText,
 }: StepperProps): ReactElement => {
-  const isCallback = variant === "callback"
+  // Callback mode is INFERRED, never a discriminant prop (charter §6): present
+  // when either callback fires. The opposite arm's `never` typing keeps a
+  // props object that also supplies a value binding a compile-time error, so
+  // this runtime check never has to disambiguate an illegal combination.
+  const isCallback = onIncrement !== undefined || onDecrement !== undefined
 
   // Derive effective bounds: undefined OR non-finite (NaN/±Infinity) = unbounded
-  // (±Infinity sentinel for math); swap inverted finite bounds; reject a NaN/0/
-  // non-finite step (preserve the documented default of 1) so a non-finite value
-  // never reaches aria-valuenow and PageUp's step×10 cannot blow up (A9).
-  const safeStep = Number.isFinite(step) && step !== 0 ? step : 1
+  // (±Infinity sentinel for math); swap inverted finite bounds; reject a
+  // non-positive/NaN/non-finite step (preserve the documented default of 1) so
+  // a negative step can no longer reverse direction and a non-finite value
+  // never reaches aria-valuenow (A9).
+  const safeStep = Number.isFinite(step) && step > 0 ? step : 1
   const loRaw = coerceFinite(min, -Infinity)
   const hiRaw = coerceFinite(max, Infinity)
   const lo = Math.min(loRaw, hiRaw)
   const hi = Math.max(loRaw, hiRaw)
+  const loFallback = lo === -Infinity ? 0 : lo
 
-  // Uncontrolled seed — coerced finite, then clamped to [lo, hi]
+  // Uncontrolled seed — coerced finite, then clamped to [lo, hi].
   const seed = clampFinite(defaultValue !== undefined ? coerceFinite(defaultValue, 0) : coerceFinite(min, 0), lo, hi)
 
-  const isControlled = value !== undefined
-  const [internalValue, setInternalValue] = useState(seed)
+  // The shared controlled/uncontrolled state machine (audit §6.1): mode is
+  // `value !== undefined`, `defaultValue` seeds once, a post-mount mode switch
+  // warns in dev, and StrictMode/SSR are handled for free. `shouldNotify`
+  // compares the requested value against the COERCED (not clamped) previous
+  // value: a NaN controlled `value` coerces to a finite fallback so it can no
+  // longer defeat the no-op guard (A9), while a genuinely out-of-bounds finite
+  // controlled `value` (e.g. 15 against max 10) stays unclamped here so the
+  // first press still reconciles it once (A8) — `commit` below clamps the
+  // *request*, not this comparison target.
+  const [stepperValue, setStepperValue] = useControllableState<number>({
+    value,
+    defaultValue: seed,
+    onChange,
+    shouldNotify: (next, previous) => !Object.is(next, coerceFinite(previous, loFallback)),
+    componentName: "Stepper",
+    propName: "value",
+  })
 
-  // The resolved current value, coerced finite then clamped (never NaN/±Infinity)
-  const resolved = isControlled ? coerceFinite(value, lo === -Infinity ? 0 : lo) : internalValue
-  const current = isCallback ? seed : clampFinite(resolved, lo, hi)
+  const current = isCallback ? 0 : clampFinite(coerceFinite(stepperValue, loFallback), lo, hi)
 
   const atMin = !isCallback && current <= lo && lo !== -Infinity
   const atMax = !isCallback && current >= hi && hi !== Infinity
 
-  // Derive accessible label string for segment buttons (the iOS a11y literal)
-  const accessibleLabel = ariaLabel ?? ""
-
-  // The ref forwarder pattern — merges forwardedRef with rootRef logic
+  // The ref forwarder pattern — merges forwardedRef with rootRef logic.
   const setRef = (node: HTMLDivElement | null): void => {
     if (typeof forwardedRef === "function") forwardedRef(node)
     else if (forwardedRef !== null && forwardedRef !== undefined) {
-      ;(forwardedRef as { current: HTMLElement | null }).current = node
+      ;(forwardedRef as { current: HTMLDivElement | null }).current = node
     }
   }
 
-  // True when a controlled `value` sits outside [lo, hi] — then a press toward
-  // the bound must still emit the clamped value once so the parent can reconcile,
-  // even though `clamped === current` (A8).
-  const valueOutOfBounds = isControlled && value !== undefined && value !== current
-
-  const commit = (next: number): void => {
-    const clamped = clampFinite(next, lo, hi)
-    // No-op only when the value is genuinely unchanged AND in range.
-    if (clamped === current && !valueOutOfBounds) return
-    if (!isControlled) setInternalValue(clamped)
-    onChange?.(clamped)
+  // ONE commit path for both pointer and keyboard presses (fixes the audit §7
+  // duplicate-commit-path finding): every request is clamped into [lo, hi] and
+  // handed to the shared state machine, which alone decides accept/reject —
+  // pointer and keyboard can no longer diverge on the no-op guard.
+  const commit = (rawNext: number): void => {
+    setStepperValue(clampFinite(rawNext, lo, hi))
   }
 
   const handleIncrement = (): void => {
@@ -276,10 +319,13 @@ export const Stepper = ({
         next = current - safeStep
         break
       case "Home":
-        if (min !== undefined) next = min
+        // Resolve against the COERCED-FINITE bound, not the raw prop: a no-op
+        // when unbounded (undefined/NaN/±Infinity) rather than jumping to
+        // ±Infinity (A9).
+        if (lo !== -Infinity) next = lo
         break
       case "End":
-        if (max !== undefined) next = max
+        if (hi !== Infinity) next = hi
         break
       case "PageUp":
         next = current + safeStep * 10
@@ -292,15 +338,10 @@ export const Stepper = ({
     }
     if (next === null) return
     e.preventDefault()
-    // Only fire on a real change — except a controlled out-of-bounds value, which
-    // emits the clamped value once so the parent can reconcile (A8).
-    const clamped = clampFinite(next, lo, hi)
-    if (clamped === current && !valueOutOfBounds) return
-    if (!isControlled) setInternalValue(clamped)
-    onChange?.(clamped)
+    commit(next)
   }
 
-  // Value-mode ARIA attributes
+  // Value-mode ARIA attributes.
   const valueAttrs = !isCallback
     ? {
         "aria-valuenow": current,
@@ -309,6 +350,26 @@ export const Stepper = ({
         "aria-valuetext": ariaValueText,
       }
     : {}
+
+  // Segment accessible names (audit §6.10): with `aria-label` the segment name
+  // is the iOS literal "<label>, Decrement" / "<label>, Increment" (unchanged).
+  // With ONLY `aria-labelledby` (no `aria-label`), the segment instead chains
+  // `aria-labelledby` to the root's labelled element PLUS a local
+  // visually-hidden "Decrement"/"Increment" suffix node — never a malformed
+  // leading-comma string built from an empty label. `aria-labelledby` always
+  // wins over `aria-label` per the HTML accessible-name algorithm, so it is
+  // omitted whenever `aria-label` is present.
+  const reactId = useId()
+  const decSuffixId = `${reactId}-dec`
+  const incSuffixId = `${reactId}-inc`
+  const decLabelledby =
+    ariaLabel === undefined
+      ? [ariaLabelledby, decSuffixId].filter((v): v is string => v !== undefined).join(" ")
+      : undefined
+  const incLabelledby =
+    ariaLabel === undefined
+      ? [ariaLabelledby, incSuffixId].filter((v): v is string => v !== undefined).join(" ")
+      : undefined
 
   return (
     <div
@@ -343,7 +404,8 @@ export const Stepper = ({
         <button
           type="button"
           tabIndex={-1}
-          aria-label={`${accessibleLabel}, Decrement`}
+          aria-label={ariaLabel !== undefined ? `${ariaLabel}, Decrement` : undefined}
+          aria-labelledby={decLabelledby}
           aria-disabled={atMin || undefined}
           data-at-min={atMin || undefined}
           disabled={disabled || undefined}
@@ -356,12 +418,16 @@ export const Stepper = ({
           <span aria-hidden="true" className="lq-stepper-glyph">
             −
           </span>
+          <span id={decSuffixId} className="lq-stepper-visually-hidden">
+            Decrement
+          </span>
         </button>
         <div aria-hidden="true" className="lq-stepper-divider" />
         <button
           type="button"
           tabIndex={-1}
-          aria-label={`${accessibleLabel}, Increment`}
+          aria-label={ariaLabel !== undefined ? `${ariaLabel}, Increment` : undefined}
+          aria-labelledby={incLabelledby}
           aria-disabled={atMax || undefined}
           data-at-max={atMax || undefined}
           disabled={disabled || undefined}
@@ -373,6 +439,9 @@ export const Stepper = ({
         >
           <span aria-hidden="true" className="lq-stepper-glyph">
             +
+          </span>
+          <span id={incSuffixId} className="lq-stepper-visually-hidden">
+            Increment
           </span>
         </button>
       </GlassPrimitive>

@@ -12,12 +12,31 @@
  * Mutation-Probe coverage: an arrow-navigation assertion that reads aria-checked
  * before and after pressing ArrowRight — dropping the keyboard `commit` leaves
  * the selection unchanged and the test goes red.
+ *
+ * Browser matrix (audit §6.9/§9): every behavioral test below carries
+ * `@safari` + `@firefox` so it also runs under the `visual-webkit` /
+ * `visual-firefox` Playwright projects (playwright.config `grep`), in
+ * addition to the ungrepped `visual` (Chromium) project which always runs
+ * everything. The geometry test is exempted (WAAPI spring-settle timing is
+ * an engine-specific variable, not part of the cross-engine behavior
+ * contract). The Chromium `@visual` screenshot matrix is untouched — one
+ * representative rest-state case is duplicated per non-Chromium engine so
+ * each gets its own reviewed baseline under its own `{projectName}`
+ * directory (tests/__screenshots__/.../visual-webkit/, .../visual-firefox/).
+ * WebKit/Firefox glass renders without the SVG-filter-in-backdrop by design
+ * (LQ-70B grandfather) — the two committed baselines here are a first
+ * capture pending human pixel review, not yet a pre-push gate
+ * (visual_regression.py GATE_PROJECTS stays chromium-only).
  */
 import { expect, type Locator, test } from "@playwright/test"
 import { runAxeWithHigPolicy } from "../../test-utils/axe"
 import { expectForcedColorsFocusRing } from "../../test-utils/forced-colors"
 
 const STORY = "/iframe.html?id=controls-segmentedcontrol--default&viewMode=story"
+
+// Runs the behavioral matrix under WebKit + Firefox in addition to the
+// ungrepped Chromium `visual` project (playwright.config projects[].grep).
+const CROSS_ENGINE = ["@safari", "@firefox"]
 
 // Equal indicator↔track padding (ADR-0026): the resting pill's gap to the track
 // is the one --lq-segmented-control-pad on BOTH axes. On an END segment the OUTER-edge
@@ -72,7 +91,9 @@ const VIEWPORTS = [
 ] as const
 
 test.describe("SegmentedControl", () => {
-  test("moves and selects with the arrow keys (WAI-ARIA radiogroup pattern)", async ({ page }) => {
+  test("moves and selects with the arrow keys (WAI-ARIA radiogroup pattern)", { tag: CROSS_ENGINE }, async ({
+    page,
+  }) => {
     await page.goto(STORY)
     const group = page.getByRole("radiogroup", { name: "3 segments" })
     const week = group.getByRole("radio", { name: "Week" })
@@ -85,7 +106,7 @@ test.describe("SegmentedControl", () => {
     await expect(week).toHaveAttribute("aria-checked", "true")
   })
 
-  test("Home and End jump to the bounds", async ({ page }) => {
+  test("Home and End jump to the bounds", { tag: CROSS_ENGINE }, async ({ page }) => {
     await page.goto(STORY)
     const group = page.getByRole("radiogroup", { name: "3 segments" })
     await group.getByRole("radio", { name: "Week" }).focus()
@@ -95,7 +116,7 @@ test.describe("SegmentedControl", () => {
     await expect(group.getByRole("radio", { name: "Day" })).toHaveAttribute("aria-checked", "true")
   })
 
-  test("a pointer tap selects the segment", async ({ page }) => {
+  test("a pointer tap selects the segment", { tag: CROSS_ENGINE }, async ({ page }) => {
     await page.goto(STORY)
     const group = page.getByRole("radiogroup", { name: "3 segments" })
     const month = group.getByRole("radio", { name: "Month" })
@@ -106,13 +127,15 @@ test.describe("SegmentedControl", () => {
     await expect(month).toHaveAttribute("aria-checked", "true")
   })
 
-  test("axe: no blocking accessibility violations (HIG-warn policy)", async ({ page }) => {
+  test("axe: no blocking accessibility violations (HIG-warn policy)", { tag: CROSS_ENGINE }, async ({ page }) => {
     await page.goto(STORY)
     const blocking = await runAxeWithHigPolicy(page, ".lq-segmented-control")
     expect(blocking).toEqual([])
   })
 
-  test("forced-colors: focus ring survives as a system outline (WCAG 2.4.7)", async ({ page }) => {
+  test("forced-colors: focus ring survives as a system outline (WCAG 2.4.7)", { tag: CROSS_ENGINE }, async ({
+    page,
+  }) => {
     await page.goto(STORY)
     // Scope to one radiogroup — the showcase renders "Week" in several.
     const group = page.getByRole("radiogroup", { name: "3 segments" })
@@ -159,7 +182,41 @@ test.describe("SegmentedControl", () => {
       await page.getByRole("radiogroup", { name: "3 segments" }).first().waitFor()
       await expect(page).toHaveScreenshot(`segmented-control-default-${vp.name}.png`, {
         maxDiffPixelRatio: 0.005,
+        maxDiffPixels: 100,
       })
     })
   }
+
+  // Representative per-engine visual states (audit §6.9 tiered fix): one
+  // rest-state capture each for WebKit and Firefox, at the `md` viewport
+  // used across the suite's non-matrix screenshot tests. Baselines are
+  // per-`{projectName}` (playwright.config snapshotPathTemplate) so these
+  // never collide with the Chromium `visual` PNGs above.
+  test("screenshot baseline, webkit", { tag: ["@visual", "@safari"] }, async ({ page }, testInfo) => {
+    // The `visual` (Chromium) project has no grep — it runs every test,
+    // including this one. Skip there: this baseline is keyed to WebKit's
+    // render and only makes sense under `visual-webkit`.
+    test.skip(testInfo.project.name !== "visual-webkit", "WebKit-only baseline")
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await page.setViewportSize({ width: 768, height: 600 })
+    await page.goto(STORY)
+    await page.getByRole("radiogroup", { name: "3 segments" }).first().waitFor()
+    await expect(page).toHaveScreenshot("segmented-control-default-webkit-md.png", {
+      maxDiffPixelRatio: 0.005,
+      maxDiffPixels: 50,
+    })
+  })
+
+  test("screenshot baseline, firefox", { tag: ["@visual", "@firefox"] }, async ({ page }, testInfo) => {
+    // Same rationale as the WebKit case above, mirrored for `visual-firefox`.
+    test.skip(testInfo.project.name !== "visual-firefox", "Firefox-only baseline")
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await page.setViewportSize({ width: 768, height: 600 })
+    await page.goto(STORY)
+    await page.getByRole("radiogroup", { name: "3 segments" }).first().waitFor()
+    await expect(page).toHaveScreenshot("segmented-control-default-firefox-md.png", {
+      maxDiffPixelRatio: 0.005,
+      maxDiffPixels: 50,
+    })
+  })
 })

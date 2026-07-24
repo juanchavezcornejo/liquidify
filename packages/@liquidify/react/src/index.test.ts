@@ -8,7 +8,8 @@
  * (ADR-0002 line floor) and guards the public API shape against an accidental
  * drop or rename of a named export.
  */
-import { describe, expect, it } from "vitest"
+import { describe, expect, expectTypeOf, it } from "vitest"
+import type { BannerStatus, FormBodyProps, FormHeaderProps } from "./index"
 import * as api from "./index"
 
 describe("@liquidify/react barrel", () => {
@@ -36,25 +37,59 @@ describe("@liquidify/react barrel", () => {
     expect(typeof api.Stepper).toBe("function")
     expect(typeof api.Text).toBe("function")
     expect(typeof api.TextField).toBe("function")
+    expect(typeof api.Theme).toBe("function")
     expect(typeof api.Toggle).toBe("function")
+    expect(typeof api.useThemeContext).toBe("function")
     expect(Array.isArray(api.LIQUID_COLORS)).toBe(true)
     expect(Array.isArray(api.LIQUID_TINTS)).toBe(true)
     expect(Array.isArray(api.SIZE_SCALE)).toBe(true)
+    expect(Array.isArray(api.THEME_SCHEMES)).toBe(true)
+  })
+
+  it("exports FormBodyProps / FormHeaderProps from the package root (audit §7 P2)", () => {
+    // Type-level: fails to compile (and to typecheck via `pnpm -w typecheck`)
+    // if either type is not re-exported from the barrel — Form.Body / Form.Header
+    // / Form.Footer are public compound sub-components, so their prop types must
+    // be independently importable for JSX prop typing.
+    expectTypeOf<FormBodyProps>().toHaveProperty("children")
+    expectTypeOf<FormHeaderProps>().toHaveProperty("children")
+  })
+
+  it("exports BannerStatus from the package root (LQ-751)", () => {
+    // Type-level: fails to compile (and to typecheck via `pnpm -w typecheck`)
+    // if BannerStatus is not re-exported from the barrel — consumers narrowing
+    // on Banner's status prop need this type independently importable from
+    // `@liquidify/react`, not just from the component module.
+    expectTypeOf<BannerStatus>().toEqualTypeOf<"info" | "success" | "warning" | "error" | "neutral">()
+  })
+
+  it("re-exports ICON_NAMES — the runtime companion to the strict IconName type (audit §7)", () => {
+    expect(Array.isArray(api.ICON_NAMES)).toBe(true)
+    expect(api.ICON_NAMES.length).toBeGreaterThan(0)
+    for (const name of api.ICON_NAMES) {
+      expect(typeof name).toBe("string")
+    }
   })
 
   it("exposes exactly the documented value exports", () => {
     expect(Object.keys(api).sort()).toEqual([
       "ActionSheet",
       "Alert",
+      "Banner",
       "Button",
+      "ColorPicker",
+      "Combobox",
       "ContextMenu",
+      "DEFAULT_TOOLTIP_DELAY_MS",
       "DatePicker",
+      "Dialog",
       "DisclosureGroup",
       "Divider",
       "EmptyState",
       "Form",
       "Gauge",
       "GroupBox",
+      "ICON_NAMES",
       "Icon",
       "LIQUID_ACCENT",
       "LIQUID_COLORS",
@@ -62,18 +97,28 @@ describe("@liquidify/react barrel", () => {
       "Label",
       "LabeledContent",
       "Link",
+      "Menu",
+      "PageControl",
       "Picker",
+      "Popover",
       "ProgressIndicator",
       "SIZE_SCALE",
+      "SearchField",
       "Section",
       "SegmentedControl",
       "ShareLink",
       "Sheet",
       "Slider",
       "Stepper",
+      "THEME_SCHEMES",
+      "Tabs",
       "Text",
+      "TextEditor",
       "TextField",
+      "Theme",
       "Toggle",
+      "Tooltip",
+      "useThemeContext",
     ])
   })
 })

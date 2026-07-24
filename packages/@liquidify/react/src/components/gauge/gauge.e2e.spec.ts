@@ -15,6 +15,14 @@
  * label/track/fill/tick geometry; dropping a token mapping (e.g. the ring
  * sweep or the fraction-driven fill width) shifts the captured layout and
  * the baseline diff goes red.
+ *
+ * Browser matrix (audit §6.9): the ARIA-role/tabindex/axe assertions are
+ * tagged `@safari`/`@firefox` so `visual-webkit`/`visual-firefox`
+ * (playwright.config) run the same meter-contract checks. One representative
+ * per-engine visual state is added below, `browserName` skip-guarded to its
+ * own project so it never runs — and never needs a baseline — under the
+ * grep-less `visual` (Chromium) project; the existing five-viewport Chromium
+ * baselines above are untouched.
  */
 import { expect, test } from "@playwright/test"
 import { runAxeWithHigPolicy } from "../../test-utils/axe"
@@ -30,7 +38,9 @@ const VIEWPORTS = [
 ] as const
 
 test.describe("Gauge", () => {
-  test("role=meter with the required aria-value* triad on every variant row", async ({ page }) => {
+  test("role=meter with the required aria-value* triad on every variant row", { tag: ["@safari", "@firefox"] }, async ({
+    page,
+  }) => {
     await page.goto(STORY)
     const meters = page.getByRole("meter")
     await expect(meters.first()).toBeVisible()
@@ -45,12 +55,14 @@ test.describe("Gauge", () => {
     }
   })
 
-  test("carries no tabindex — Gauge is never in the tab order", async ({ page }) => {
+  test("carries no tabindex — Gauge is never in the tab order", { tag: ["@safari", "@firefox"] }, async ({ page }) => {
     await page.goto(STORY)
     await expect(page.getByRole("meter").first()).not.toHaveAttribute("tabindex")
   })
 
-  test("axe: no blocking accessibility violations (HIG-warn policy)", async ({ page }) => {
+  test("axe: no blocking accessibility violations (HIG-warn policy)", { tag: ["@safari", "@firefox"] }, async ({
+    page,
+  }) => {
     await page.goto(STORY)
     const blocking = await runAxeWithHigPolicy(page, ".lq-gauge")
     expect(blocking).toEqual([])
@@ -67,7 +79,32 @@ test.describe("Gauge", () => {
       await page.locator(".lq-gauge").first().waitFor()
       await expect(page).toHaveScreenshot(`gauge-default-${vp.name}.png`, {
         maxDiffPixelRatio: 0.005,
+        maxDiffPixels: 100,
       })
     })
   }
+
+  test("state baseline: default (WebKit)", { tag: ["@visual", "@safari"] }, async ({ page, browserName }) => {
+    test.skip(browserName !== "webkit", "WebKit-only engine baseline")
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await page.setViewportSize({ width: 1024, height: 700 })
+    await page.goto(STORY)
+    await page.locator(".lq-gauge").first().waitFor()
+    await expect(page).toHaveScreenshot("gauge-default-webkit.png", {
+      maxDiffPixelRatio: 0.005,
+      maxDiffPixels: 100,
+    })
+  })
+
+  test("state baseline: default (Firefox)", { tag: ["@visual", "@firefox"] }, async ({ page, browserName }) => {
+    test.skip(browserName !== "firefox", "Firefox-only engine baseline")
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await page.setViewportSize({ width: 1024, height: 700 })
+    await page.goto(STORY)
+    await page.locator(".lq-gauge").first().waitFor()
+    await expect(page).toHaveScreenshot("gauge-default-firefox.png", {
+      maxDiffPixelRatio: 0.005,
+      maxDiffPixels: 100,
+    })
+  })
 })

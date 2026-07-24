@@ -10,6 +10,15 @@
  * Mutation-Probe coverage: an assertion that the dialog is gone after pressing
  * an action — dropping Alert's `setOpen(false)` after `onPress` leaves the
  * dialog mounted and the test goes red.
+ *
+ * Cross-browser matrix (audit §6.9 / §9): the core interactive contracts
+ * (present, dismiss, action-press dismiss, axe) additionally carry
+ * `@safari`/`@firefox` tags so `--project=visual-webkit` and
+ * `--project=visual-firefox` (playwright.config.ts) exercise the same
+ * behavior in WebKit and Gecko — engine-specific glass rendering is a
+ * separate concern from the semantic dialog contract. Two representative
+ * per-engine visual states are added below (not the full 5-viewport
+ * matrix); Chromium's existing baselines are untouched.
  */
 import { expect, test } from "@playwright/test"
 import { runAxeWithHigPolicy } from "../../test-utils/axe"
@@ -26,7 +35,7 @@ const VIEWPORTS = [
 ] as const
 
 test.describe("Alert", () => {
-  test("a trigger presents the modal dialog", async ({ page }) => {
+  test("a trigger presents the modal dialog", { tag: ["@safari", "@firefox"] }, async ({ page }) => {
     await page.goto(STORY)
     await expect(page.getByRole("dialog")).toHaveCount(0)
     await page.getByRole("button", { name: "Destructive + Cancel" }).click()
@@ -35,7 +44,7 @@ test.describe("Alert", () => {
     await expect(dialog).toContainText("Delete file?")
   })
 
-  test("dismissed: Escape dismisses the dialog", async ({ page }) => {
+  test("dismissed: Escape dismisses the dialog", { tag: ["@safari", "@firefox"] }, async ({ page }) => {
     await page.goto(STORY)
     await page.getByRole("button", { name: "Destructive + Cancel" }).click()
     await expect(page.getByRole("dialog")).toBeVisible()
@@ -43,14 +52,39 @@ test.describe("Alert", () => {
     await expect(page.getByRole("dialog")).toHaveCount(0)
   })
 
-  test("action-press: activating an action runs onPress, then the dialog closes", async ({ page }) => {
+  test("action-press: activating an action runs onPress, then the dialog closes", {
+    tag: ["@safari", "@firefox"],
+  }, async ({ page }) => {
     await page.goto(STORY)
     await page.getByRole("button", { name: "Destructive + Cancel" }).click()
     await page.getByRole("button", { name: "Delete" }).click()
     await expect(page.getByRole("dialog")).toHaveCount(0)
   })
 
-  test("axe: no blocking accessibility violations (HIG-warn policy)", async ({ page }) => {
+  test("dismissible=false: Escape does not dismiss the blocking dialog", async ({ page }) => {
+    await page.goto(STORY)
+    await page.getByRole("button", { name: "Blocking (no dismiss)" }).click()
+    await expect(page.getByRole("dialog")).toBeVisible()
+    await page.keyboard.press("Escape")
+    // No dismiss path but the action — Escape is inert.
+    await expect(page.getByRole("dialog")).toBeVisible()
+    // The enabled action is the guaranteed dismiss path.
+    await page.getByRole("button", { name: "Done" }).click()
+    await expect(page.getByRole("dialog")).toHaveCount(0)
+  })
+
+  test("dismissible=false: a scrim tap does not dismiss the blocking dialog", async ({ page }) => {
+    await page.goto(STORY)
+    await page.getByRole("button", { name: "Blocking (no dismiss)" }).click()
+    await expect(page.getByRole("dialog")).toBeVisible()
+    // Tap the top-left scrim corner, safely outside the centered card.
+    await page.mouse.click(8, 8)
+    await expect(page.getByRole("dialog")).toBeVisible()
+  })
+
+  test("axe: no blocking accessibility violations (HIG-warn policy)", { tag: ["@safari", "@firefox"] }, async ({
+    page,
+  }) => {
     await page.goto(STORY)
     await page.getByRole("button", { name: "Destructive + Cancel" }).click()
     await expect(page.getByRole("dialog")).toBeVisible()
@@ -74,6 +108,7 @@ test.describe("Alert", () => {
       await expect(page.getByRole("dialog")).toBeVisible()
       await expect(page).toHaveScreenshot(`alert-default-${vp.name}.png`, {
         maxDiffPixelRatio: 0.005,
+        maxDiffPixels: 100,
       })
     })
   }
@@ -87,7 +122,7 @@ test.describe("Alert", () => {
     await page.getByRole("button", { name: "Destructive + Cancel" }).click()
     await expect(page.getByRole("dialog")).toBeVisible()
     await page.keyboard.press("Tab") // keyboard modality → :focus-visible ring shows
-    await expect(page).toHaveScreenshot("alert-focused-md.png", { maxDiffPixelRatio: 0.005 })
+    await expect(page).toHaveScreenshot("alert-focused-md.png", { maxDiffPixelRatio: 0.005, maxDiffPixels: 100 })
   })
 
   test("screenshot baseline (action-disabled)", { tag: "@visual" }, async ({ page }) => {
@@ -96,6 +131,28 @@ test.describe("Alert", () => {
     await page.goto(STORY)
     await page.getByRole("button", { name: "Disabled action" }).click()
     await expect(page.getByRole("dialog")).toBeVisible()
-    await expect(page).toHaveScreenshot("alert-disabled-md.png", { maxDiffPixelRatio: 0.005 })
+    await expect(page).toHaveScreenshot("alert-disabled-md.png", { maxDiffPixelRatio: 0.005, maxDiffPixels: 100 })
+  })
+
+  // Representative per-engine visual states (audit §6.9): one default-state
+  // capture each in WebKit and Firefox, NOT the full 5-viewport matrix — the
+  // per-project `snapshotPathTemplate` segment already isolates these from the
+  // Chromium `visual` baselines, so neither collides nor overwrites the other.
+  test("screenshot baseline (webkit default)", { tag: ["@visual", "@safari"] }, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await page.setViewportSize({ width: 768, height: 600 })
+    await page.goto(STORY)
+    await page.getByRole("button", { name: "Destructive + Cancel" }).click()
+    await expect(page.getByRole("dialog")).toBeVisible()
+    await expect(page).toHaveScreenshot("alert-default-md.png", { maxDiffPixelRatio: 0.01, maxDiffPixels: 200 })
+  })
+
+  test("screenshot baseline (firefox default)", { tag: ["@visual", "@firefox"] }, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await page.setViewportSize({ width: 768, height: 600 })
+    await page.goto(STORY)
+    await page.getByRole("button", { name: "Destructive + Cancel" }).click()
+    await expect(page.getByRole("dialog")).toBeVisible()
+    await expect(page).toHaveScreenshot("alert-default-md.png", { maxDiffPixelRatio: 0.01, maxDiffPixels: 200 })
   })
 })

@@ -162,19 +162,22 @@ export function GlassPrimitive<E extends ElementType = "div">(props: GlassPrimit
         fallback = `${consumerBorderRadius}px`
       } else if (typeof consumerBorderRadius === "string" && consumerBorderRadius !== "") {
         fallback = consumerBorderRadius
-        /* v8 ignore next 3 -- inline-style fallback only reached when getComputedStyle is absent (SSR-equivalent); jsdom supplies computed values, so this branch never runs under test */
+        /* v8 ignore start -- inline-style fallback only reached when getComputedStyle is absent (SSR-equivalent); jsdom supplies computed values, so this branch never runs under test */
       } else if (el.style.borderRadius !== "") {
         fallback = el.style.borderRadius
       }
-      // Prefer the consumer's explicit inline radius; fall back to the computed
-      // longhands only for a class-driven radius (no inline value). jsdom (unit
+      /* v8 ignore stop -- end of the SSR-equivalent inline-radius fallback branch (unreachable under jsdom) */
+      // Prefer the computed longhands when they resolve to a *meaningful*
+      // (non-zero) radius — this is what carries a non-uniform four-value
+      // shorthand (two or more distinct corners) and a class-driven radius
+      // through to the custom property. A computed zero is unresolved: jsdom (unit
       // env) resolves the border-radius longhands to zero rather than the real
-      // declared value the way a real browser does, so a computed-first order
-      // would clobber an explicit inline radius with zero under test. In a real
-      // browser the inline value and the computed longhands agree, so this only
-      // changes the jsdom/SSR path; the class-only branch still reads a genuine
-      // non-zero computed radius (a computed zero is treated as unresolved).
-      const radius = fallback !== "" ? fallback : Number.parseFloat(computed) ? computed : ""
+      // declared value the way a real browser does, so a bare computed-first
+      // order would clobber an explicit inline radius with zero under test.
+      // Falling through to the inline value on a zero/empty computed keeps the
+      // consumer's explicit radius while still letting genuine (non-zero)
+      // computed corners win. In a real browser the two agree.
+      const radius = computed !== "" && Number.parseFloat(computed) ? computed : fallback !== "" ? fallback : ""
       if (radius !== "") {
         el.style.setProperty(CORNER_RADIUS_VAR, radius)
         // §04 wiring: the same measurement that feeds the custom property

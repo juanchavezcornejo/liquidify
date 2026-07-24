@@ -1,11 +1,16 @@
 /**
- * Unit suite for the TextField component (LQ-710, text-field).
+ * Unit suite for the TextField component (LQ-710, text-field) — Phase 3
+ * migration (docs/api-conventions.md; audit §6.6 / §8 / §9).
  *
  * Tests are derived from spec.md: the DOM anatomy, the ARIA textbox role (via
- * native <input> / <textarea>), the controlled string triad (ADR-0015), the
- * variant axis (automatic / plain / rounded), the secure and multiline props,
- * the tint axis (caret / selection accent), the disabled state, ref forwarding,
- * and className composition. Every test is RED against the scaffold stub.
+ * native <input> / <textarea>), the controlled string triad (ADR-0015, via the
+ * shared `useControllableState` machine), the variant axis (all four, incl.
+ * `prominent`), the `distribution` axis (renamed from `display`), the
+ * multiline `sizing` axis and `lineLimit` sanitisation, the secure and
+ * multiline discriminated-union branches, native form-passthrough props, the
+ * `aria-invalid` precedence contract, the tint axis, the disabled state,
+ * charter-truthful ref forwarding to the concrete native element, and
+ * className composition.
  *
  * Coverage targets (ADR-0002): 100% line, ≥85% branch.
  *
@@ -13,8 +18,15 @@
  * TextField default arg — the "default variant is rounded" test goes red.
  * Verified red, then reverted; probe trailer recorded on the scaffold commit.
  *
+ * Type-level assertions (A7) live in this file via `@ts-expect-error` above a
+ * `render(...)` call the directive must make illegal — validated by
+ * `pnpm --filter @liquidify/react typecheck` (`tsc --noEmit`), not by vitest
+ * itself (vitest transpiles without type-checking).
+ *
+ * Collection contract: N/A — TextField is not a collection component.
+ *
  * Testing libraries used:
- *   - React Testing Library (render, screen, fireEvent)
+ *   - React Testing Library (render, screen, fireEvent, cleanup)
  *   - \@testing-library/user-event (keyboard input)
  *   - jest-dom matchers via vitest setup
  *   - vitest (describe, it, expect, vi, beforeEach, afterEach)
@@ -23,8 +35,10 @@
 /// <reference types="@testing-library/jest-dom" />
 import { cleanup, fireEvent, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { createRef } from "react"
+import { createRef, StrictMode } from "react"
+import { renderToString } from "react-dom/server"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { describeControlledStateContract } from "../../shared/use-controllable-state.matrix"
 import { runAxeUnit } from "../../test-utils/axe-unit"
 import { TextField } from "./text-field"
 
@@ -129,30 +143,146 @@ describe("TextField — ARIA contract", () => {
 })
 
 // ---------------------------------------------------------------------------
-// 3. Variant axis — automatic, plain, rounded (mutation probe: default)
+// 3. aria-invalid precedence — explicit aria-invalid always wins (audit §6.6 P2)
 // ---------------------------------------------------------------------------
-describe("TextField — variant", () => {
-  it("default variant is 'rounded' via data-variant (mutation probe)", () => {
-    const { container } = render(<TextField aria-label="Name" />)
-    const wrapper = container.querySelector("[data-component='text-field']")
-    expect(wrapper).toHaveAttribute("data-variant", "rounded")
+describe("TextField — aria-invalid precedence (audit §6.6 P2 CONFIRMED)", () => {
+  it("invalid alone sets aria-invalid='true'", () => {
+    render(<TextField aria-label="Email" invalid />)
+    expect(screen.getByRole("textbox", { name: "Email" })).toHaveAttribute("aria-invalid", "true")
   })
 
-  it("variant='automatic' sets data-variant='automatic'", () => {
-    const { container } = render(<TextField aria-label="Name" variant="automatic" />)
-    const wrapper = container.querySelector("[data-component='text-field']")
-    expect(wrapper).toHaveAttribute("data-variant", "automatic")
+  it("an explicit richer aria-invalid wins over invalid=true", () => {
+    render(<TextField aria-label="Email" invalid aria-invalid="grammar" />)
+    expect(screen.getByRole("textbox", { name: "Email" })).toHaveAttribute("aria-invalid", "grammar")
   })
 
-  it("variant='plain' sets data-variant='plain'", () => {
-    const { container } = render(<TextField aria-label="Name" variant="plain" />)
-    const wrapper = container.querySelector("[data-component='text-field']")
-    expect(wrapper).toHaveAttribute("data-variant", "plain")
+  it("an explicit aria-invalid={false} wins over invalid=true (no clobber)", () => {
+    render(<TextField aria-label="Email" invalid aria-invalid={false} />)
+    expect(screen.getByRole("textbox", { name: "Email" })).toHaveAttribute("aria-invalid", "false")
+  })
+
+  it("no aria-invalid attribute when neither invalid nor aria-invalid is set", () => {
+    render(<TextField aria-label="Email" />)
+    expect(screen.getByRole("textbox", { name: "Email" })).not.toHaveAttribute("aria-invalid")
   })
 })
 
 // ---------------------------------------------------------------------------
-// 4. States — idle, focused (CSS-driven), disabled
+// 4. Variant axis — all four, incl. prominent (audit §6.6 P2: prominent untested)
+// ---------------------------------------------------------------------------
+describe("TextField — variant", () => {
+  const variants = ["automatic", "plain", "rounded", "prominent"] as const
+
+  it.each(variants)("variant='%s' sets data-variant and keeps the glass shell", (variant) => {
+    const { container } = render(<TextField aria-label="Name" variant={variant} />)
+    const wrapper = container.querySelector("[data-component='text-field']")
+    expect(wrapper).toHaveAttribute("data-variant", variant)
+    expect(container.querySelector(".lq-text-field-shell")).toHaveAttribute("data-glass-material", "regular")
+  })
+
+  it("default variant is 'rounded' (mutation probe)", () => {
+    const { container } = render(<TextField aria-label="Name" />)
+    expect(container.querySelector("[data-component='text-field']")).toHaveAttribute("data-variant", "rounded")
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 5. distribution axis — renamed from display/data-display (charter §5)
+// ---------------------------------------------------------------------------
+describe("TextField — distribution (renamed from display, charter §5)", () => {
+  it("defaults to data-distribution='fill' and never renders data-display", () => {
+    const { container } = render(<TextField aria-label="Name" />)
+    const wrapper = container.querySelector("[data-component='text-field']")
+    expect(wrapper).toHaveAttribute("data-distribution", "fill")
+    expect(wrapper).not.toHaveAttribute("data-display")
+  })
+
+  it("distribution='fit' sets data-distribution='fit'", () => {
+    const { container } = render(<TextField aria-label="Name" distribution="fit" />)
+    expect(container.querySelector("[data-component='text-field']")).toHaveAttribute("data-distribution", "fit")
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 6. sizing axis — multiline only (audit §6.6 P2: sizing untested + data-sizing scope)
+// ---------------------------------------------------------------------------
+describe("TextField — sizing (multiline only, audit §6.6 P2)", () => {
+  const sizings = ["fixed", "relative", "content"] as const
+
+  it.each(sizings)("multiline sizing='%s' stamps data-sizing", (sizing) => {
+    const { container } = render(<TextField aria-label="Bio" multiline sizing={sizing} />)
+    expect(container.querySelector("[data-component='text-field']")).toHaveAttribute("data-sizing", sizing)
+  })
+
+  it("defaults to 'relative' when multiline and sizing is omitted", () => {
+    const { container } = render(<TextField aria-label="Bio" multiline />)
+    expect(container.querySelector("[data-component='text-field']")).toHaveAttribute("data-sizing", "relative")
+  })
+
+  it("single-line fields never stamp data-sizing", () => {
+    const { container } = render(<TextField aria-label="Name" />)
+    expect(container.querySelector("[data-component='text-field']")).not.toHaveAttribute("data-sizing")
+  })
+
+  it("writes --lq-text-field-rows-min/max from sanitized lineLimit; toggling off removes them", () => {
+    const { container, rerender } = render(<TextField aria-label="Bio" multiline lineLimit={{ min: 3, max: 6 }} />)
+    const wrapper = container.querySelector("[data-component='text-field']") as HTMLElement
+    expect(wrapper.style.getPropertyValue("--lq-text-field-rows-min")).toBe("3")
+    expect(wrapper.style.getPropertyValue("--lq-text-field-rows-max")).toBe("6")
+    rerender(<TextField aria-label="Bio" />)
+    expect(wrapper.style.getPropertyValue("--lq-text-field-rows-min")).toBe("")
+    expect(wrapper.style.getPropertyValue("--lq-text-field-rows-max")).toBe("")
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 7. lineLimit sanitization (audit §6.6 P2 CONFIRMED)
+// ---------------------------------------------------------------------------
+describe("TextField — lineLimit sanitization (audit §6.6 P2 CONFIRMED)", () => {
+  const bounds = (container: HTMLElement) => {
+    const wrapper = container.querySelector("[data-component='text-field']") as HTMLElement
+    return {
+      min: wrapper.style.getPropertyValue("--lq-text-field-rows-min"),
+      max: wrapper.style.getPropertyValue("--lq-text-field-rows-max"),
+    }
+  }
+
+  it("clamps a negative min to 1", () => {
+    const { container } = render(<TextField aria-label="Bio" multiline lineLimit={{ min: -3, max: 4 }} />)
+    expect(container.querySelector("textarea")).toHaveAttribute("rows", "1")
+    expect(bounds(container).min).toBe("1")
+  })
+
+  it("clamps a zero min/max to 1", () => {
+    const { container } = render(<TextField aria-label="Bio" multiline lineLimit={{ min: 0, max: 0 }} />)
+    expect(container.querySelector("textarea")).toHaveAttribute("rows", "1")
+    expect(bounds(container).max).toBe("1")
+  })
+
+  it("dev-warns once and clamps max up to min when the range is inverted", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined)
+    const { container } = render(<TextField aria-label="Bio" multiline lineLimit={{ min: 5, max: 2 }} />)
+    expect(warn).toHaveBeenCalledTimes(1)
+    expect(bounds(container).max).toBe("5")
+  })
+
+  it("floors non-integer bounds", () => {
+    const { container } = render(<TextField aria-label="Bio" multiline lineLimit={{ min: 2.7, max: 4.9 }} />)
+    expect(container.querySelector("textarea")).toHaveAttribute("rows", "2")
+    expect(bounds(container).max).toBe("4")
+  })
+
+  it("falls back to the default 2/4 for non-finite bounds", () => {
+    const { container } = render(
+      <TextField aria-label="Bio" multiline lineLimit={{ min: Number.NaN, max: Number.POSITIVE_INFINITY }} />,
+    )
+    expect(container.querySelector("textarea")).toHaveAttribute("rows", "2")
+    expect(bounds(container).max).toBe("4")
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 8. States — idle, focused (CSS-driven), disabled
 // ---------------------------------------------------------------------------
 describe("TextField — states", () => {
   it("idle: data-state='idle' at rest", () => {
@@ -177,7 +307,94 @@ describe("TextField — states", () => {
 })
 
 // ---------------------------------------------------------------------------
-// 5. Uncontrolled — defaultValue seeds internal state
+// 9. Native prop forwarding (audit §6.6 P1.6 — previously missing)
+// ---------------------------------------------------------------------------
+describe("TextField — native prop forwarding (audit §6.6 P1.6)", () => {
+  it("forwards autoComplete to the native input", () => {
+    const { container } = render(<TextField aria-label="Name" autoComplete="email" />)
+    expect(container.querySelector("input")).toHaveAttribute("autocomplete", "email")
+  })
+
+  it("forwards inputMode to the native input", () => {
+    const { container } = render(<TextField aria-label="Name" inputMode="numeric" />)
+    expect(container.querySelector("input")).toHaveAttribute("inputmode", "numeric")
+  })
+
+  it("forwards maxLength to the native input", () => {
+    const { container } = render(<TextField aria-label="Name" maxLength={10} />)
+    expect(container.querySelector("input")).toHaveAttribute("maxlength", "10")
+  })
+
+  it("forwards minLength to the native input", () => {
+    const { container } = render(<TextField aria-label="Name" minLength={2} />)
+    expect(container.querySelector("input")).toHaveAttribute("minlength", "2")
+  })
+
+  it("forwards pattern to the native input (single-line only)", () => {
+    const { container } = render(<TextField aria-label="Name" pattern="[a-z]+" />)
+    expect(container.querySelector("input")).toHaveAttribute("pattern", "[a-z]+")
+  })
+
+  it("forwards autoComplete/inputMode/maxLength/minLength to the native textarea too", () => {
+    const { container } = render(
+      <TextField aria-label="Bio" multiline autoComplete="off" inputMode="text" maxLength={100} minLength={1} />,
+    )
+    const textarea = container.querySelector("textarea")
+    expect(textarea).toHaveAttribute("autocomplete", "off")
+    expect(textarea).toHaveAttribute("inputmode", "text")
+    expect(textarea).toHaveAttribute("maxlength", "100")
+    expect(textarea).toHaveAttribute("minlength", "1")
+  })
+
+  it("readOnly sets the attribute, keeps the field focusable, and blocks onChange", () => {
+    const onChange = vi.fn()
+    render(<TextField aria-label="Name" readOnly onChange={onChange} />)
+    const input = screen.getByRole("textbox", { name: "Name" })
+    expect(input).toHaveAttribute("readonly")
+    input.focus()
+    expect(input).toHaveFocus()
+    fireEvent.change(input, { target: { value: "X" } })
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it("onFocus/onBlur fire with the native FocusEvent of the concrete element", () => {
+    const onFocus = vi.fn()
+    const onBlur = vi.fn()
+    render(<TextField aria-label="Name" onFocus={onFocus} onBlur={onBlur} />)
+    const input = screen.getByRole("textbox", { name: "Name" })
+    fireEvent.focus(input)
+    expect(onFocus).toHaveBeenCalledTimes(1)
+    expect(onFocus.mock.calls[0]?.[0]?.target).toBe(input)
+    fireEvent.blur(input)
+    expect(onBlur).toHaveBeenCalledTimes(1)
+  })
+
+  it("onFocus/onBlur never fire while disabled", () => {
+    const onFocus = vi.fn()
+    const onBlur = vi.fn()
+    render(<TextField aria-label="Name" disabled onFocus={onFocus} onBlur={onBlur} />)
+    const input = screen.getByRole("textbox", { name: "Name" })
+    fireEvent.focus(input)
+    fireEvent.blur(input)
+    expect(onFocus).not.toHaveBeenCalled()
+    expect(onBlur).not.toHaveBeenCalled()
+  })
+
+  it("onFocus/onBlur never fire while disabled (multiline)", () => {
+    const onFocus = vi.fn()
+    const onBlur = vi.fn()
+    const { container } = render(<TextField aria-label="Bio" multiline disabled onFocus={onFocus} onBlur={onBlur} />)
+    const textarea = container.querySelector("textarea")
+    if (textarea === null) throw new Error("textarea not found")
+    fireEvent.focus(textarea)
+    fireEvent.blur(textarea)
+    expect(onFocus).not.toHaveBeenCalled()
+    expect(onBlur).not.toHaveBeenCalled()
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 10. Uncontrolled — defaultValue seeds internal state
 // ---------------------------------------------------------------------------
 describe("TextField — uncontrolled", () => {
   it("seeds from defaultValue", () => {
@@ -204,8 +421,8 @@ describe("TextField — uncontrolled", () => {
 })
 
 // ---------------------------------------------------------------------------
-// 6. Controlled — value owns state; onChange fires but value does not update
-//    unless the parent re-renders with a new `value`
+// 11. Controlled — value owns state; onChange fires but value does not update
+//     unless the parent re-renders with a new `value`
 // ---------------------------------------------------------------------------
 describe("TextField — controlled", () => {
   it("ignores internal state: typing fires onChange but value stays put", async () => {
@@ -230,7 +447,68 @@ describe("TextField — controlled", () => {
 })
 
 // ---------------------------------------------------------------------------
-// 7. Secure — renders <input type="password">
+// Shared §9 ten-case controlled/uncontrolled matrix (audit 2026-07) — the
+// component-level twin of the hook suite: proves TextField's public triad
+// (`value` / `defaultValue` / `onChange`) is wired onto the shared machine,
+// including the dev mode-switch warning naming TextField.value.
+// ---------------------------------------------------------------------------
+describeControlledStateContract<string>({
+  componentName: "TextField",
+  propName: "value",
+  initial: "",
+  other: "seed",
+  expectedRequest: "X",
+  element: ({ value, defaultValue, onChange }) => (
+    <TextField aria-label="Name" value={value} defaultValue={defaultValue} onChange={onChange} />
+  ),
+  readValue: () => (screen.getByRole("textbox", { name: "Name" }) as HTMLInputElement).value,
+  requestChange: () => fireEvent.change(screen.getByRole("textbox", { name: "Name" }), { target: { value: "X" } }),
+  ssrMarker: (v) => `value="${v}"`,
+  silentInteractions: [
+    {
+      name: "a disabled field edit",
+      element: (onChange) => <TextField aria-label="Name" disabled onChange={onChange} />,
+      interact: () => fireEvent.change(screen.getByRole("textbox", { name: "Name" }), { target: { value: "X" } }),
+    },
+    {
+      name: "a read-only field edit",
+      element: (onChange) => <TextField aria-label="Name" readOnly onChange={onChange} />,
+      interact: () => fireEvent.change(screen.getByRole("textbox", { name: "Name" }), { target: { value: "X" } }),
+    },
+  ],
+})
+
+// ---------------------------------------------------------------------------
+// 12. StrictMode / SSR — TextField-specific extras beyond the shared matrix
+// ---------------------------------------------------------------------------
+describe("TextField — StrictMode (multiline row vars stay single-set)", () => {
+  it("writes --lq-text-field-rows-* once under StrictMode double-invoked effects", () => {
+    const { container } = render(
+      <StrictMode>
+        <TextField aria-label="Bio" multiline lineLimit={{ min: 3, max: 6 }} />
+      </StrictMode>,
+    )
+    const wrapper = container.querySelector("[data-component='text-field']") as HTMLElement
+    expect(wrapper.style.getPropertyValue("--lq-text-field-rows-min")).toBe("3")
+    expect(wrapper.style.getPropertyValue("--lq-text-field-rows-max")).toBe("6")
+  })
+})
+
+describe("TextField — SSR smoke (plain aria-label, no value)", () => {
+  it("renderToString does not throw and contains the native input markup", () => {
+    const html = renderToString(<TextField aria-label="Name" />)
+    expect(html).toContain("<input")
+    expect(html).toContain('aria-label="Name"')
+  })
+
+  it("renderToString for multiline contains the native textarea markup", () => {
+    const html = renderToString(<TextField aria-label="Bio" multiline />)
+    expect(html).toContain("<textarea")
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 13. Secure — renders <input type="password"> (single-line branch only)
 // ---------------------------------------------------------------------------
 describe("TextField — secure", () => {
   it("secure=true renders <input type='password'>", () => {
@@ -247,7 +525,7 @@ describe("TextField — secure", () => {
 })
 
 // ---------------------------------------------------------------------------
-// 8. Multiline — renders <textarea>
+// 14. Multiline — renders <textarea>
 // ---------------------------------------------------------------------------
 describe("TextField — multiline", () => {
   it("multiline=true renders a <textarea>", () => {
@@ -275,7 +553,7 @@ describe("TextField — multiline", () => {
 })
 
 // ---------------------------------------------------------------------------
-// 9. Tint — default is "blue" (caret / selection); tint prop drives data-tint
+// 15. Tint — default is "blue" (caret / selection); tint prop drives data-tint
 // ---------------------------------------------------------------------------
 describe("TextField — tint", () => {
   it("default tint is 'blue' via data-tint", () => {
@@ -295,7 +573,7 @@ describe("TextField — tint", () => {
 })
 
 // ---------------------------------------------------------------------------
-// 10. Placeholder — forwarded to the native input / textarea
+// 16. Placeholder — forwarded to the native input / textarea
 // ---------------------------------------------------------------------------
 describe("TextField — placeholder", () => {
   it("forwards placeholder to the native input", () => {
@@ -312,7 +590,7 @@ describe("TextField — placeholder", () => {
 })
 
 // ---------------------------------------------------------------------------
-// 11. className composition
+// 17. className composition
 // ---------------------------------------------------------------------------
 describe("TextField — className", () => {
   it("applies lq-text-field to the wrapper and no literal 'undefined'", () => {
@@ -332,7 +610,7 @@ describe("TextField — className", () => {
 })
 
 // ---------------------------------------------------------------------------
-// 12. Glass surface on the field shell (GlassPrimitive regular)
+// 18. Glass surface on the field shell (GlassPrimitive regular)
 // ---------------------------------------------------------------------------
 describe("TextField — glass surface", () => {
   it("the field shell carries data-glass-material='regular'", () => {
@@ -349,40 +627,136 @@ describe("TextField — glass surface", () => {
 })
 
 // ---------------------------------------------------------------------------
-// 13. ref forwarding — forwards to the wrapper <div>
+// 19. ref — retargeted to the native element (charter §4, the one runtime
+//     retarget in the catalog; audit §6.6 form-ecosystem compatibility).
+//     Replaces the retired "forwards a ref to the wrapper <div>" contract.
 // ---------------------------------------------------------------------------
-describe("TextField — ref", () => {
-  it("forwards a ref to the wrapper <div>", () => {
-    const ref = createRef<HTMLDivElement>()
+describe("TextField — ref (native retarget, charter §4)", () => {
+  it("ref attaches to the native <input> for single-line", () => {
+    const ref = createRef<HTMLInputElement>()
     render(<TextField aria-label="Name" ref={ref} />)
-    expect(ref.current).toBeInstanceOf(HTMLDivElement)
-    expect(ref.current).toHaveAttribute("data-component", "text-field")
+    expect(ref.current).toBeInstanceOf(HTMLInputElement)
+    expect(ref.current?.tagName).toBe("INPUT")
   })
 
-  it("supports a callback ref", () => {
-    let node: HTMLElement | null = null
+  it("ref attaches to the native <input type='password'> when secure", () => {
+    const ref = createRef<HTMLInputElement>()
+    render(<TextField aria-label="Password" secure ref={ref} />)
+    expect(ref.current).toBeInstanceOf(HTMLInputElement)
+    expect(ref.current).toHaveAttribute("type", "password")
+  })
+
+  it("ref attaches to the native <textarea> for multiline", () => {
+    const ref = createRef<HTMLTextAreaElement>()
+    render(<TextField aria-label="Bio" multiline ref={ref} />)
+    expect(ref.current).toBeInstanceOf(HTMLTextAreaElement)
+  })
+
+  it("a callback ref also works for multiline", () => {
+    let node: HTMLTextAreaElement | null = null
     render(
       <TextField
-        aria-label="Name"
-        ref={(n) => {
+        aria-label="Bio"
+        multiline
+        ref={(n: HTMLTextAreaElement | null) => {
           node = n
         }}
       />,
     )
-    expect(node).toBeInstanceOf(HTMLDivElement)
+    expect(node).toBeInstanceOf(HTMLTextAreaElement)
+  })
+
+  it("a callback ref receives the native element and is called with null on unmount", () => {
+    let node: HTMLInputElement | null = null
+    const { unmount } = render(
+      <TextField
+        aria-label="Name"
+        ref={(n: HTMLInputElement | null) => {
+          node = n
+        }}
+      />,
+    )
+    expect(node).toBeInstanceOf(HTMLInputElement)
+    unmount()
+    expect(node).toBeNull()
+  })
+
+  it("ref.current.focus() focuses the field", () => {
+    const ref = createRef<HTMLInputElement>()
+    render(<TextField aria-label="Name" ref={ref} />)
+    ref.current?.focus()
+    expect(document.activeElement).toBe(ref.current)
+  })
+
+  it("form participation: name + defaultValue submit via FormData", () => {
+    const { container } = render(
+      <form>
+        <TextField aria-label="Email" name="email" defaultValue="x" />
+      </form>,
+    )
+    const form = container.querySelector("form") as HTMLFormElement
+    const data = new FormData(form)
+    expect(data.get("email")).toBe("x")
+  })
+
+  it("required + empty fails native validity", () => {
+    render(<TextField aria-label="Email" name="email" required />)
+    const input = screen.getByRole("textbox", { name: "Email" }) as HTMLInputElement
+    expect(input.checkValidity()).toBe(false)
   })
 })
 
 // ---------------------------------------------------------------------------
-// 14. onChange fires with the native change event value
+// 20. Type-level contract (A7) — validated by `tsc --noEmit`, not vitest.
 // ---------------------------------------------------------------------------
-describe("TextField — onChange fires", () => {
-  it("onChange fires with the next string on input event", () => {
+describe("TextField — type-level contract (discriminated union)", () => {
+  it("type-rejects a textarea ref on the single-line branch", () => {
+    const ref = createRef<HTMLTextAreaElement>()
+    // @ts-expect-error — single-line TextField's ref targets HTMLInputElement, not HTMLTextAreaElement
+    render(<TextField aria-label="Name" ref={ref} />)
+  })
+
+  it("type-rejects secure combined with multiline", () => {
+    // @ts-expect-error — `secure` lives on the single-line branch only; illegal with `multiline`
+    render(<TextField aria-label="Name" multiline secure />)
+  })
+
+  it("type-rejects lineLimit without multiline", () => {
+    // @ts-expect-error — `lineLimit` lives on the multiline branch only
+    render(<TextField aria-label="Name" lineLimit={{ min: 2, max: 4 }} />)
+  })
+
+  it("type-rejects sizing without multiline", () => {
+    // @ts-expect-error — `sizing` lives on the multiline branch only
+    render(<TextField aria-label="Name" sizing="fixed" />)
+  })
+
+  it("type-rejects pattern combined with multiline", () => {
+    // @ts-expect-error — `pattern` lives on the single-line branch only
+    render(<TextField aria-label="Name" multiline pattern="[a-z]+" />)
+  })
+
+  it("type-rejects asChild — not on the public surface", () => {
+    // @ts-expect-error — TextField does not accept asChild (P0.B6 truthful-base rule)
+    render(<TextField aria-label="Name" asChild />)
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 21. Callback truth (§8) — one onChange per edit, semantic string payload
+// ---------------------------------------------------------------------------
+describe("TextField — callback truth (§8)", () => {
+  it("fires exactly one onChange per keystroke with the semantic next-string payload", async () => {
     const onChange = vi.fn()
+    const user = userEvent.setup()
     render(<TextField aria-label="Name" onChange={onChange} />)
     const input = screen.getByRole("textbox", { name: "Name" })
-    fireEvent.change(input, { target: { value: "Hello" } })
-    expect(onChange).toHaveBeenCalledWith("Hello")
+    await user.click(input)
+    await user.type(input, "Hi")
+    expect(onChange).toHaveBeenCalledTimes(2)
+    expect(onChange.mock.calls[0]?.[0]).toBe("H")
+    expect(onChange.mock.calls[1]?.[0]).toBe("Hi")
+    expect(typeof onChange.mock.calls[0]?.[0]).toBe("string")
   })
 
   it("onChange fires with the next string on textarea input event", () => {
@@ -396,17 +770,46 @@ describe("TextField — onChange fires", () => {
 })
 
 // ---------------------------------------------------------------------------
-// 15. disabled suppresses interaction
+// 22. disabled suppresses interaction
 // ---------------------------------------------------------------------------
 describe("TextField — disabled suppresses interaction", () => {
-  it("does not fire onChange when disabled (native disabled blocks events)", () => {
+  it("does not fire onChange when disabled (hard-suppressed, charter §3)", () => {
     const onChange = vi.fn()
     render(<TextField aria-label="Name" disabled onChange={onChange} />)
     const input = screen.getByRole("textbox", { name: "Name" })
-    // Disabled native input blocks events in JSDOM
     fireEvent.change(input, { target: { value: "X" } })
-    // Note: JSDOM doesn't fully block change on disabled inputs, so we check
-    // that the disabled attribute is present (native browser enforces the block)
+    expect(onChange).not.toHaveBeenCalled()
     expect(input).toBeDisabled()
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 23. Teardown / effect (§8 effect/transient-state)
+// ---------------------------------------------------------------------------
+describe("TextField — teardown (§8 effect/transient-state)", () => {
+  it("unmounting mid-focus leaks nothing and nulls the callback ref", () => {
+    let node: HTMLInputElement | null = null
+    const { unmount } = render(
+      <TextField
+        aria-label="Name"
+        ref={(n: HTMLInputElement | null) => {
+          node = n
+        }}
+      />,
+    )
+    screen.getByRole("textbox", { name: "Name" }).focus()
+    expect(() => unmount()).not.toThrow()
+    expect(node).toBeNull()
+  })
+
+  it("StrictMode mount leaves one consistent set of multiline row vars", () => {
+    const { container } = render(
+      <StrictMode>
+        <TextField aria-label="Bio" multiline lineLimit={{ min: 2, max: 5 }} />
+      </StrictMode>,
+    )
+    const wrapper = container.querySelector("[data-component='text-field']") as HTMLElement
+    expect(wrapper.style.getPropertyValue("--lq-text-field-rows-min")).toBe("2")
+    expect(wrapper.style.getPropertyValue("--lq-text-field-rows-max")).toBe("5")
   })
 })

@@ -22,11 +22,13 @@
  * the bar end — a pure-CSS interpolation off `--lq-lens-progress` (no JS layout
  * animation).
  *
- * Slider is an interactive control: `SliderProps extends TintableControlProps`,
- * so it carries `className` / `ref` / `asChild` and the restricted system-colour
- * `tint`, but exposes **no** `material` / `perf` / `size`. The fill defaults to
- * system blue (HIG slider fill, unlike Toggle's green) and follows the `tint`
- * prop across the {@link LIQUID_COLORS} palette.
+ * Slider is an interactive control whose props extend the tintable control
+ * base (parameterised on `HTMLDivElement`), so it carries `className`, a
+ * `Ref<HTMLDivElement>` narrowed to the `role="slider"` root (charter §4), and
+ * the restricted system-colour `tint`, but exposes **no** `material` / `perf` /
+ * `size` and no `asChild`. The fill defaults to system blue (HIG slider fill,
+ * unlike Toggle's green) and follows the `tint` prop across the
+ * {@link LIQUID_COLORS} palette.
  *
  * @remarks
  * Spec: LQ-711. Geometry, colour, and motion resolve entirely through
@@ -51,11 +53,12 @@ import {
   useState,
 } from "react"
 import type { LiquidTintValue, TintableControlProps } from "../../liquid-component-props"
+import { isRtl } from "../../shared/direction"
 import { clampFinite, coerceFinite } from "../../shared/finite"
 import { StatusBar } from "../../shared/status-bar"
 import { type LabelProps, TextLabel } from "../../shared/text-label"
-import "../../styles.css"
 import { Thumb } from "../../shared/thumb"
+import { useControllableState } from "../../shared/use-controllable-state"
 
 export type { LiquidColor, LiquidTintValue, TintableControlProps } from "../../liquid-component-props"
 
@@ -86,12 +89,15 @@ export type SliderVariant = "plain" | "stepped" | "bounds"
  * No `children`: the slider renders no text of its own, so an accessible name
  * **must** be supplied via `aria-label` / `aria-labelledby`. An optional
  * `aria-valuetext` is forwarded for stepped / labelled values where a bare
- * number is unclear. `asChild` is inherited from the base but unused (out of
- * scope per spec) — the slider is fixed internal elements with engine-driven
- * motion (ADR-0016).
+ * number is unclear. `asChild` is deliberately NOT inherited (Slider does not
+ * mix in `SlottableProps`) — its internal elements have engine-driven motion,
+ * so merging onto an arbitrary child is not meaningful (ADR-0016). The base's
+ * `HTMLDivElement` type argument (charter §4) narrows the forwarded
+ * {@link SliderProps.ref} to `Ref<HTMLDivElement>` — the concrete
+ * `role="slider"` root, not the widened `Ref<HTMLElement>` default.
  */
 export interface SliderProps
-  extends TintableControlProps,
+  extends TintableControlProps<HTMLDivElement>,
     Pick<AriaAttributes, "aria-label" | "aria-labelledby" | "aria-valuetext"> {
   /**
    * Controlled value. Passing this switches Slider to controlled mode: the
@@ -195,6 +201,20 @@ export interface SliderProps
 
 /** Continuous (step=0) keyboard increment as a fraction of the range (1%). */
 const CONTINUOUS_STEP_FRACTION = 0.01
+/** Fractional digits kept beyond the range magnitude for continuous commits. */
+const CONTINUOUS_PRECISION_DIGITS = 6
+/**
+ * Round a continuous (step=0) value to a finite precision **derived from the
+ * range span**, so `onChange` / `aria-valuenow` never carry floating-point
+ * noise (audit §7 P2 finding 6, `0.06999999999999999` → `0.07`). Decimals scale
+ * with the span, clamped to `[0, 15]`; a non-positive span returns `n` as-is.
+ */
+const roundToRange = (n: number, span: number): number => {
+  if (span <= 0) return n
+  const decimals = Math.max(0, Math.min(15, Math.ceil(-Math.log10(span)) + CONTINUOUS_PRECISION_DIGITS))
+  const factor = 10 ** decimals
+  return Math.round(n * factor) / factor
+}
 /** PageUp / PageDown jump as a fraction of the range (10%). */
 const PAGE_STEP_FRACTION = 0.1
 /**
@@ -251,69 +271,88 @@ export const Slider = ({
   "aria-labelledby": ariaLabelledby,
   "aria-valuetext": ariaValueText,
 }: SliderProps): ReactElement => {
-  // Sanitise numeric props: a non-finite min/max/step (NaN/±Infinity) or inverted
-  // bounds (min > max) would poison clamp/quantise into aria-valuenow="NaN". Coerce
-  // to finite, swap inverted bounds, and treat a non-positive/non-finite step as
-  // continuous (A9). Valid inputs are unchanged: loBound===min, hiBound===max.
+  // Sanitise numeric props: a non-finite min/max/step or inverted bounds would
+  // poison clamp/quantise into aria-valuenow="NaN". Coerce to finite, swap
+  // inverted bounds, treat a non-positive/non-finite step as continuous (A9).
   const rawMin = coerceFinite(min, 0)
   const rawMax = coerceFinite(max, 1)
   const loBound = Math.min(rawMin, rawMax)
   const hiBound = Math.max(rawMin, rawMax)
   const safeStep = Number.isFinite(step) && step > 0 ? step : 0
 
-  // `stepped` snaps to the `step` prop even when no positive step is given by
-  // falling back to no-op (continuous): only a positive step quantises.
-  // Quantise a raw value into the consumer's domain: clamp to [min, max], then
-  // snap to the nearest step when stepped. One funnel for every commit path
-  // (pointer, keyboard, controlled clamp).
+  // Quantise a raw value into the consumer's domain (clamp to [min,max], then
+  // snap when stepped) — one funnel for every commit path (pointer, keyboard,
+  // controlled/bound clamp).
   const quantise = useCallback(
     (raw: number): number => {
       const bounded = clampFinite(raw, loBound, hiBound)
-      if (safeStep <= 0) return bounded
+      // Continuous (step=0): round to a finite, range-derived precision so the
+      // committed number sheds float noise (finding 6). Stepped: snap to `step`.
+      if (safeStep <= 0) return roundToRange(bounded, hiBound - loBound)
       const snapped = loBound + Math.round((bounded - loBound) / safeStep) * safeStep
       return clampFinite(snapped, loBound, hiBound)
     },
     [loBound, hiBound, safeStep],
   )
 
-  const isControlled = value !== undefined
-  const [internalValue, setInternalValue] = useState(() => quantise(defaultValue ?? loBound))
-  const current = quantise(isControlled ? value : internalValue)
+  // The shared controlled/uncontrolled state machine (audit §6.1). Every stored
+  // value is quantised (seed here, commits via `quantise`), so the default no-op
+  // policy `!Object.is(next, previous)` drops read-equal requests; per-value
+  // gesture dedup is layered on by `lastEmitted` (below), closing the repeat gap
+  // (§6.10). The default policy is also what lets the bound-clamp effect COMMIT a
+  // clamp — the clamped value differs from the stale stored value (finding 7).
+  const [sliderValue, setSliderValue] = useControllableState<number>({
+    value,
+    defaultValue: quantise(defaultValue ?? loBound),
+    onChange,
+    componentName: "Slider",
+    propName: "value",
+  })
+  const current = quantise(sliderValue)
 
   // The ROOT <div role="slider"> is the event target + forwarded ref; the inner
-  // .lq-slider-track is the geometry/measurement basis (it is the element the
-  // lens binds to, so for the `bounds` variant the shortened track — not the
-  // root — drives the value mapping). They coincide for plain / stepped.
+  // .lq-slider-track is the geometry/measurement basis the lens binds to (so the
+  // `bounds` shortened track drives the mapping; they coincide for plain/stepped).
   const rootRef = useRef<HTMLDivElement>(null)
   const trackRef = useRef<HTMLSpanElement>(null)
   const thumbRef = useRef<HTMLDivElement>(null)
   const seeded = useRef(false)
-  // The last value actually emitted via onChange — dedupes repeat commits during
-  // a drag so onChange fires once per distinct value, not per pointermove (A8).
+  // The last value actually emitted by a commit — dedupes repeat commits
+  // MODE-INDEPENDENTLY (A8): controlled, the machine's `previous` stays pinned
+  // to the parent's prop, so without this every pointermove/key-repeat inside
+  // one detent would re-fire onChange with the same value.
   const lastEmitted = useRef(current)
   const [dragging, setDragging] = useState(false)
-  // Keyboard-stepping coalescer: OS key-repeat fires a step every ~30–50ms, far
-  // faster than the underdamped position spring can settle, so a naive per-press
-  // `moveTo` reads as unit-by-unit stutter. Instead a burst is treated like one
-  // drag gesture — bloom once, follow each step with the smooth spring, deflate a
-  // beat after the last key. `bursting` gates the one-time grab; `timer` is the
-  // debounced deflate; `lastPx` is the most recent target (the deflate rests on
-  // it). Refs (not state) so the burst never re-renders mid-step.
+  // Keyboard-stepping coalescer: OS key-repeat fires far faster than the spring
+  // settles, so a burst is treated like one drag gesture — bloom once, follow
+  // each step, deflate a beat after the last key. `bursting` gates the one-time
+  // grab; `timer` is the debounced deflate; `lastPx` the latest target. Refs
+  // (not state) so the burst never re-renders mid-step.
   const keyGlide = useRef({ bursting: false, timer: 0, lastPx: 0 })
+  // Is a pointer gesture in flight (editing(true) emitted, (false) pending)? The
+  // teardown effect reads it to emit the balancing (false) on unmount mid-drag
+  // (finding 5); the ref-held callback keeps that teardown on the latest prop.
+  const editingRef = useRef(false)
+  const onEditingChangedRef = useRef(onEditingChanged)
+  onEditingChangedRef.current = onEditingChanged
+  // Emit an editing transition, keeping `editingRef` and the caller in lockstep
+  // so begin/end always balance (press/release, cancel, unmount).
+  const emitEditing = (editing: boolean): void => {
+    editingRef.current = editing
+    onEditingChanged?.(editing)
+  }
 
-  // The lens binds to the inner TRACK (not the thumb): --lq-lens-* custom
-  // properties inherit to the fill + thumb (both track children), so the thumb
-  // transform AND the accent fill width read the same smoothed --lq-lens-x and
-  // can never desync. shape "pill" matches the knob. The shared thumb preset
-  // (D2) gives Slider the tuned bloom + glide instead of the engine default —
-  // the same magnifier feel as Toggle / Segmented, one source of truth.
+  // The lens binds to the inner TRACK (not the thumb): the inherited --lq-lens-*
+  // props drive both the thumb transform and the fill width from one smoothed
+  // source, so they never desync. The shared thumb preset (D2) gives the tuned
+  // bloom + glide — the same magnifier feel as Toggle / Segmented.
   const lens = useLiquidLens(trackRef, { shape: "pill", ...LENS_PRESETS.thumb })
 
   const setRef = (node: HTMLDivElement | null): void => {
     rootRef.current = node
     if (typeof forwardedRef === "function") forwardedRef(node)
     else if (forwardedRef !== null && forwardedRef !== undefined) {
-      ;(forwardedRef as { current: HTMLElement | null }).current = node
+      ;(forwardedRef as { current: HTMLDivElement | null }).current = node
     }
   }
 
@@ -325,11 +364,9 @@ export const Slider = ({
   )
 
   // Map a 0..1 fraction to the --lq-lens-x px channel: the TRUE value position on
-  // the measured track. This is the fill width AND the un-clamped thumb centre;
-  // the rest-vs-glassy clamp (#6) is applied in CSS off --lq-lens-progress (the
-  // thumb stays inside at rest, overhangs while glassy). Falls back to the raw
-  // fraction when the rect is unmeasurable (jsdom 0×0) so the lens still
-  // receives a finite value.
+  // the measured track (fill width AND un-clamped thumb centre; the rest-vs-
+  // glassy clamp is CSS off --lq-lens-progress). Falls back to the raw fraction
+  // when the rect is unmeasurable (jsdom 0×0) so the lens still gets a finite px.
   const lensX = useCallback((fraction: number): number => {
     const rect = trackRef.current?.getBoundingClientRect()
     /* v8 ignore next -- jsdom getBoundingClientRect is mocked non-zero in the unit suite, so the 0-width fallback is the unreachable browser-only guard; real browsers always measure a non-zero track post-mount */
@@ -337,45 +374,66 @@ export const Slider = ({
     return fraction * rect.width
   }, [])
 
-  // Re-key on `current`: seed immediately, then glide on every later change so a
-  // parent-driven value repositions the fill/thumb instead of freezing at the
-  // mount position (A2). `seeded` only chooses immediate-vs-animated; the pointer
-  // and keyboard handlers below still own the drag-follow feel.
+  // Re-key on `current`: seed immediately, then glide on later changes so a
+  // parent-driven value repositions the fill/thumb (A2). `seeded` only chooses
+  // immediate-vs-animated; the handlers below own the drag-follow feel.
   useEffect(() => {
+    // Re-sync the cross-mode emit dedup on every resolved-value change so
+    // `lastEmitted` never goes stale (finding 1). A held-key burst against a
+    // rejecting controlled parent leaves `current` unchanged, so this does not
+    // fire mid-burst — the per-value dedup in `commitFromKey` holds.
+    lastEmitted.current = current
     if (lens === null) return
     lens.moveTo(lensX(fractionOf(current)), { immediate: !seeded.current })
     seeded.current = true
   }, [lens, current, fractionOf, lensX])
 
+  // Bound-update re-clamp (finding 7): when the bounds/step change, commit the
+  // clamp of an out-of-range stored value so a later re-expansion cannot
+  // RESURRECT it (`current` re-quantises on read, but the stored value must move
+  // too). Uncontrolled only — a controlled parent clamps its own value.
+  useEffect(() => {
+    if (value !== undefined) return
+    const clamped = quantise(sliderValue)
+    if (!Object.is(clamped, sliderValue)) setSliderValue(clamped)
+  }, [value, quantise, sliderValue, setSliderValue])
+
+  // Blur-on-disable (charter §3 Shape-W): disabling a focused slider drops focus
+  // alongside its `tabIndex={-1}` removal from the tab order.
+  useEffect(() => {
+    if (disabled) rootRef.current?.blur()
+  }, [disabled])
+
   const commit = (raw: number): void => {
     const next = quantise(raw)
-    // Emit only on a real value change — a drag fires many pointermoves that snap
-    // to the same detent (or repeat the same continuous value); dedupe so onChange
-    // fires once per distinct value while the lens still tracks every event (A8).
-    if (next !== lastEmitted.current) {
+    // Emit once per distinct value — a drag fires many pointermoves snapping to
+    // the same detent; the ref dedupes in BOTH modes (`lastEmitted`) while the
+    // lens still tracks every event (A8).
+    if (!Object.is(next, lastEmitted.current)) {
       lastEmitted.current = next
-      if (!isControlled) setInternalValue(next)
-      onChange?.(next)
+      setSliderValue(next)
     }
-    // Stepped (step > 0): jump the thumb + fill straight to the detent so the
-    // snap is VISIBLE while dragging — the pointer-follow spring would smooth
-    // over the discrete steps and read as continuous motion. Continuous
-    // (step === 0): smooth pointer-follow during a drag.
+    // Stepped: jump straight to the detent so the snap is VISIBLE while dragging
+    // (the follow spring would smooth over discrete steps). Continuous: smooth
+    // pointer-follow during a drag.
     const snapping = safeStep > 0
     lens?.moveTo(lensX(fractionOf(next)), snapping ? { immediate: dragging } : { follow: dragging })
   }
 
-  // Keyboard commit: same per-keypress value contract as `commit` (state +
-  // onChange + aria fire every step), but the LENS is coalesced into a single
-  // drag-like gesture so a held arrow glides smoothly instead of stuttering
-  // unit-by-unit. First step of a burst blooms in place (`grab`); every step —
-  // including rapid repeats — retargets with the stiff follow spring (the same
-  // smooth tracking a pointer drag uses), so the moving target is chased
-  // cleanly; a debounce deflates (`release`) a beat after the last keypress.
+  // Keyboard commit: same per-keypress value contract as `commit`, but the LENS
+  // is coalesced into one drag-like gesture so a held arrow glides smoothly.
+  // First step blooms in place (`grab`); every step retargets with the follow
+  // spring; a debounce deflates (`release`) a beat after the last keypress.
   const commitFromKey = (raw: number): void => {
     const next = quantise(raw)
-    if (!isControlled) setInternalValue(next)
-    onChange?.(next)
+    // Share the pointer commit's cross-mode `lastEmitted` dedup (finding 1): a
+    // held key resolving the same value every tick — at a bound, or against a
+    // rejecting controlled parent — fires onChange once per distinct value, not
+    // per repeat tick (§6.10). The lens burst below still blooms the thumb.
+    if (!Object.is(next, lastEmitted.current)) {
+      lastEmitted.current = next
+      setSliderValue(next)
+    }
     const px = lensX(fractionOf(next))
     keyGlide.current.lastPx = px
     if (!keyGlide.current.bursting) {
@@ -390,17 +448,31 @@ export const Slider = ({
     }, KEY_GLIDE_IDLE_MS)
   }
 
-  // Cancel a pending keyboard-glide deflate if the slider unmounts mid-burst, so
-  // the timer never fires `release()` on a torn-down lens.
-  useEffect(() => () => window.clearTimeout(keyGlide.current.timer), [])
+  // Teardown: cancel a pending keyboard-glide deflate (so the timer never
+  // `release()`s a torn-down lens), AND emit the balancing onEditingChanged
+  // (false) if a gesture was still in flight at unmount (finding 5).
+  useEffect(
+    () => () => {
+      window.clearTimeout(keyGlide.current.timer)
+      if (editingRef.current) {
+        editingRef.current = false
+        onEditingChangedRef.current?.(false)
+      }
+    },
+    [],
+  )
 
-  // Pointer x → a value in the consumer domain (jump-to-pointer). The track box
-  // is measured live so the mapping tracks the container width.
+  // Pointer x → a value in the consumer domain (jump-to-pointer); the track box
+  // is measured live. The axis resolves against the effective document
+  // direction: under `dir="rtl"` the fraction mirrors (left edge → max), so a
+  // drag maps forward (finding 3), reusing the shared `resolveDirection`.
   const valueAt = (clientX: number): number => {
     const rect = trackRef.current?.getBoundingClientRect()
     /* v8 ignore next -- the rect is mocked non-zero under test and resolves post-mount in browsers; the undefined/zero-width guard is unreachable in both */
     if (rect === undefined || rect.width === 0) return current
-    return loBound + clampFinite((clientX - rect.left) / rect.width, 0, 1) * (hiBound - loBound)
+    const raw = clampFinite((clientX - rect.left) / rect.width, 0, 1)
+    const fraction = isRtl(trackRef.current) ? 1 - raw : raw
+    return loBound + fraction * (hiBound - loBound)
   }
 
   // Resolve the next value for a keyboard key, or null for an unhandled key.
@@ -464,22 +536,23 @@ export const Slider = ({
         keyGlide.current.bursting = false
         e.currentTarget.setPointerCapture(e.pointerId)
         setDragging(true)
-        onEditingChanged?.(true)
+        emitEditing(true)
         lens?.grab() // press = grow the thumb into the magnifier in place
         commit(valueAt(e.clientX)) // jump-to-pointer
       }}
       onPointerMove={(e: PointerEvent<HTMLDivElement>) => {
+        if (disabled) return // Shape-W: every handler hard-suppresses when disabled
         if (e.buttons === 0) return // not an active drag
         commit(valueAt(e.clientX)) // lens follows the pointer (dragging → follow)
       }}
       onPointerUp={() => {
         setDragging(false)
-        onEditingChanged?.(false)
+        emitEditing(false)
         lens?.release()
       }}
       onPointerCancel={() => {
         setDragging(false)
-        onEditingChanged?.(false)
+        emitEditing(false)
         lens?.release()
       }}
     >

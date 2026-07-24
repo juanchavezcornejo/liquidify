@@ -44,8 +44,12 @@ const EmptyStateGallery = (): ReactElement => (
       title="Content"
       details="The With actions composition in isolation — the full icon → title → description → children hierarchy, with a filled-capsule primary action and a plain-text secondary action."
     >
+      {/* Title differs from the States & Content instance above: EmptyState's
+          <section aria-labelledby> maps to a region landmark, and axe's
+          landmark-unique rule (rightly) rejects two landmarks sharing one
+          accessible name on the same page. */}
       <EmptyState
-        title="No Network Connection"
+        title="Connection Lost"
         icon={<Icon name="wifi.slash" />}
         description="Check your connection and try again."
       >

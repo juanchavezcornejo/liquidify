@@ -1,9 +1,16 @@
 /**
- * Unit suite for the Icon primitive (LQ-711).
+ * Unit suite for the Icon primitive (LQ-711 / Phase-3 audit §7).
  *
  * Icon is the minimal presentational glyph the Slider `bounds` variant flanks
- * its track with. v1 is a placeholder SVG keyed by `name`, decorative by default
- * (`aria-hidden`). Coverage target (ADR-0002): 100% line.
+ * its track with. `name` is a strict, registered {@link IconName} — no
+ * `(string & {})` widening — and an explicit `glyph?: ReactNode` prop carries
+ * bring-your-own custom/fallback glyph content, discriminated with `name`.
+ * Decorative by default (`aria-hidden`). Coverage target (ADR-0002): 100% line.
+ *
+ * n/a — by construction, not exercised below: controlled/uncontrolled matrix
+ * (Icon has no value/controlled state), collection identity (not a
+ * collection), callback truth (no callbacks), effect/teardown (pure render —
+ * no listeners/timers/observers). Icon is a stateless presentational glyph.
  */
 
 /// <reference types="@testing-library/jest-dom" />
@@ -15,7 +22,7 @@ import { Icon } from "./icon"
 afterEach(cleanup)
 
 describe("Icon", () => {
-  it("renders an <svg> placeholder glyph keyed by name", () => {
+  it("renders an <svg> placeholder glyph keyed by a registered name", () => {
     const { container } = render(<Icon name="volume" />)
     const svg = container.querySelector("svg")
     expect(svg).toBeInTheDocument()
@@ -47,17 +54,38 @@ describe("Icon", () => {
     expect(container.querySelector("svg")).toHaveAttribute("data-tint", "blue")
   })
 
-  it("renders the same placeholder for an unknown name", () => {
+  it("rejects an unregistered name at the type level (audit §7 — strict IconName)", () => {
+    // @ts-expect-error — "totally-unknown-glyph" is not a registered IconName and no `glyph` was supplied
     const { container } = render(<Icon name="totally-unknown-glyph" />)
-    const svg = container.querySelector("svg")
-    expect(svg).toHaveAttribute("data-icon", "totally-unknown-glyph")
-    expect(svg?.querySelector(".lq-icon-glyph")).toBeInTheDocument()
+    // Runtime still doesn't crash for an untyped JS caller (defensive fallback).
+    expect(container.querySelector("svg")).toBeInTheDocument()
   })
 
-  it("forwards a ref to the rendered <svg>", () => {
+  it("renders the supplied glyph on the explicit custom path, not the placeholder", () => {
+    const { container } = render(<Icon glyph={<path data-testid="custom-path" />} />)
+    const svg = container.querySelector("svg")
+    expect(svg).toBeInTheDocument()
+    expect(svg?.querySelector("[data-testid='custom-path']")).toBeInTheDocument()
+    expect(svg?.querySelector(".lq-icon-glyph")).not.toBeInTheDocument()
+    expect(svg).toHaveAttribute("data-icon", "custom")
+  })
+
+  it("carries an explicit custom name onto data-icon alongside a custom glyph", () => {
+    const { container } = render(<Icon glyph={<path />} name="brand-logo" />)
+    expect(container.querySelector("svg")).toHaveAttribute("data-icon", "brand-logo")
+  })
+
+  it("rejects combining a registered name with a custom glyph (audit §7 — mutually exclusive)", () => {
+    // @ts-expect-error — `glyph` is `never` on the registered-name arm
+    const { container } = render(<Icon name="volume" glyph={<path />} />)
+    expect(container.querySelector("svg")).toBeInTheDocument()
+  })
+
+  it("forwards a ref to the rendered <svg>, identical to the rendered .lq-icon node", () => {
     const ref = createRef<SVGSVGElement>()
-    render(<Icon name="volume" ref={ref} />)
+    const { container } = render(<Icon name="volume" ref={ref} />)
     expect(ref.current).toBeInstanceOf(SVGSVGElement)
+    expect(ref.current).toBe(container.querySelector(".lq-icon"))
   })
 
   it("rejects the removed dead props at the type level (A12)", () => {
@@ -67,6 +95,16 @@ describe("Icon", () => {
     expect(() => render(<Icon name="volume" perf="high" />)).not.toThrow()
     // @ts-expect-error — `asChild` is not an Icon prop
     expect(() => render(<Icon name="volume" asChild />)).not.toThrow()
+  })
+
+  it("rejects a size prop at the type level (charter §7 — no canonical size axis)", () => {
+    // @ts-expect-error — Icon does not extend SizedControlProps
+    expect(() => render(<Icon name="volume" size="large" />)).not.toThrow()
+  })
+
+  it("rejects children at the type level (charter §8 — children role: none)", () => {
+    // @ts-expect-error — Icon takes no children; custom glyphs use `glyph`, never `children`
+    expect(() => render(<Icon name="volume">nope</Icon>)).not.toThrow()
   })
 
   it("is not a glass surface (no data-glass-* on the svg)", () => {

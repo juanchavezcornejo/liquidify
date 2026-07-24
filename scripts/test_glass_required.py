@@ -55,3 +55,21 @@ class TestAllowed:
     def test_files_outside_components_ignored(self, tmp_path: Path) -> None:
         r = _run({"packages/@liquidify/react/src/Theme.tsx": "export const Theme = () => null\n"}, tmp_path)
         assert r.passed
+
+
+class TestNonGlassExemptRegistry:
+    """LQ-747 Phase 3 (audit §7): a registered component needs no useGlass call at all."""
+
+    def test_registered_component_with_no_glass_markers_passes(self, tmp_path: Path) -> None:
+        r = _run(
+            {f"{COMP}/empty-state/empty-state.tsx": "export const EmptyState = () => <section />\n"},
+            tmp_path,
+        )
+        assert r.passed
+
+    def test_unregistered_component_with_no_glass_markers_still_blocked(self, tmp_path: Path) -> None:
+        r = _run(
+            {f"{COMP}/card/card.tsx": "export const Card = () => <section />\n"},
+            tmp_path,
+        )
+        assert not r.passed

@@ -33,11 +33,16 @@ class NoRawCssUnitsInBuild(Checker):
         reports: list[Report] = []
 
         if not BUILD_GLOB_ROOT.exists():
-            # Build hasn't run yet — surface as a warning, not an error,
-            # so a fresh clone with no build/ doesn't fail the gate.
+            # P0.B3 (A's corroborating half): a missing build has NOT been
+            # verified ADR-0003-clean — that is exactly the "partially
+            # failed build stays green" shape the audit calls out. Fail
+            # hard rather than warn; check.py's `_ensure_tokens_build`
+            # auto-builds before dispatch on a fresh clone, so a real CI/
+            # local run always has this directory by the time this checker
+            # executes.
             reports.append(Report(
                 checker=self.name,
-                severity="warning",
+                severity="error",
                 message=(
                     f"{BUILD_GLOB_ROOT} not present — run "
                     "`pnpm --filter @liquidify/tokens build` before "

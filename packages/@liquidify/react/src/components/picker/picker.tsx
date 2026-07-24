@@ -4,25 +4,30 @@
  * Picker — the multi-style value-selection control of the `\@liquidify/react`
  * package.
  *
- * The web analogue of SwiftUI `Picker(…)` with its three `pickerStyle`
- * variants: `menu`, `wheel`, and `segmented`.
+ * The web analogue of SwiftUI `Picker(…)` with its four `pickerStyle`
+ * variants: `menu`, `wheel`, `segmented`, and `radioGroup`.
  * Renders Apple's Liquid Glass material via the CSS/SVG glass engine
  * (ADR-0009). The glass material appears on the floating popover panel
  * (`menu` style) and on the sliding selection pill
  * (`segmented` style) and the center selection band (`wheel` style).
- * Container bodies and rows are not glass.
+ * Container bodies and rows are not glass. The `radioGroup` style is the one
+ * variant with **no glass surface and no moving element** — a flat vertical
+ * stack of native-radio rows with a trailing token-filled checkmark indicator
+ * (the iOS checkmark-row idiom; resolved iOS-faithful-first per ADR-0014/0027).
  *
  * @remarks
  * Spec: LQ-716. Geometry, colour, and motion are resolved entirely through
  * `var(--lq-*)` tokens via `data-*` attribute selectors in `styles.css`; no raw
  * units live in source (ADR-0003). The `menu` trigger is a
  * borderless Button (accent label + trailing up/down arrows icon); clicking it
- * blooms a glass listbox open via the shared liquid-lens "Bloom" animation
- * (`useLiquidLens`, the same controller the flagship "Dropdown" drives). The
- * panel is portalled to `<body>` so no ancestor `overflow` can clip it, and it
- * inherits the enclosing `<Material>` / `<Backdrop>` (React context crosses the
- * portal) and re-stamps the `<Theme>` scope; it stays mounted so both the open
- * and the close animate.
+ * opens a glass listbox panel through the shared {@link Popup} primitive
+ * (spec acceptance criterion 7: no per-component overlay). Popup owns the
+ * portal to `<body>` (so no ancestor `overflow` clips the panel), the
+ * production positioning (collision flip / shift / viewport padding through
+ * the shared geometry layer, §6.3), Escape + outside-pointerdown dismissal
+ * with focus restore, and the `<Theme>` scheme re-stamp across the portal;
+ * the enclosing `<Material>` / `<Backdrop>` still apply (React context
+ * crosses the portal).
  *
  * @example
  * ```tsx
@@ -38,7 +43,7 @@
  * />
  * ```
  */
-import { GlassPrimitive, LENS_PRESETS, useGlass, useLiquidLens, useThemeContext } from "@liquidify/glass"
+import { LENS_PRESETS, useGlass, useLiquidLens } from "@liquidify/glass"
 import {
   type AriaAttributes,
   type KeyboardEvent,
@@ -48,34 +53,38 @@ import {
   useCallback,
   useEffect,
   useId,
-  useLayoutEffect,
   useRef,
   useState,
 } from "react"
-import { createPortal } from "react-dom"
 import { Icon } from "../../icon"
 import type { ControlProps } from "../../liquid-component-props"
 import { edgeIndex, indexOf, stepIndex } from "../../shared/list-navigation"
 import { MenuRow } from "../../shared/menu-row"
+import { Popup } from "../../shared/popup"
 import { PressableSurface } from "../../shared/pressable-surface"
 import { type LabelProps, TextLabel } from "../../shared/text-label"
 import { Thumb } from "../../shared/thumb"
 import { Track } from "../../shared/track"
+import { useControllableState } from "../../shared/use-controllable-state"
 import { Wheel } from "../../shared/wheel"
-import "../../styles.css"
 
 export type { ControlProps } from "../../liquid-component-props"
 
 /** The visual variants of the Picker — maps to SwiftUI `pickerStyle`. */
-export type PickerVariant = "menu" | "wheel" | "segmented"
+export type PickerVariant = "menu" | "wheel" | "segmented" | "radioGroup"
 
 /**
- * The corner the `menu` bloom panel anchors to.
+ * The trigger corner the `menu` panel anchors to.
  *
- * The panel overlaps the trigger: its matching corner seats on the trigger's
- * same corner and the bloom grows away from it — `"top-left"` grows down-right,
- * `"top-right"` down-left, `"bottom-left"` up-right, `"bottom-right"` up-left.
- * Ignored by the `segmented` and `wheel` styles (no popover).
+ * The corner picks the side the panel opens on and the trigger edge it aligns
+ * with: `top-*` opens BELOW the trigger and grows downward, `bottom-*` opens
+ * ABOVE and grows upward; `*-left` aligns the panel's left edge with the
+ * trigger's left edge, `*-right` the right edges (mirrored under `dir="rtl"`).
+ * So `"top-left"` grows down-right, `"top-right"` down-left, `"bottom-left"`
+ * up-right, `"bottom-right"` up-left, each one anchor gap off the trigger.
+ * Near a viewport edge the shared geometry layer may flip/shift the panel to
+ * keep it on screen (§6.3). Ignored by the `segmented` and `wheel` styles
+ * (no popover).
  */
 export type PickerPlacement = "top-left" | "top-right" | "bottom-left" | "bottom-right"
 
@@ -110,11 +119,15 @@ export interface PickerItem {
  *
  * @remarks
  * The control renders no group text of its own, so an accessible name **must**
- * be supplied via `aria-label` / `aria-labelledby`. `asChild` is inherited from
- * the base but unused (out of scope per spec — the control is fixed internal
- * elements, ADR-0016).
+ * be supplied via `aria-label` / `aria-labelledby`. The public `ref` is narrowed
+ * to the outer root `<div>` (`ControlProps<HTMLDivElement>`, charter §4). No
+ * `asChild` seam is exposed (the base is `ControlProps`, not `SlottableProps`) —
+ * the control is fixed internal elements (ADR-0016), and its options are supplied
+ * via `items`, never as JSX children (charter §8 children role: none).
  */
-export interface PickerProps extends ControlProps, Pick<AriaAttributes, "aria-label" | "aria-labelledby"> {
+export interface PickerProps
+  extends ControlProps<HTMLDivElement>,
+    Pick<AriaAttributes, "aria-label" | "aria-labelledby"> {
   /** The selectable options, rendered in order. At least one item is required. */
   readonly items: readonly PickerItem[]
 
@@ -165,6 +178,15 @@ export interface PickerProps extends ControlProps, Pick<AriaAttributes, "aria-la
   readonly variant?: PickerVariant
 
   /**
+   * Controlled open state of the menu popover panel (ADR-0015 presentation
+   * triad, with {@link PickerProps.defaultOpen} / {@link PickerProps.onOpenChange}).
+   * Passing it switches the open state to controlled mode: the panel follows
+   * this prop and every open/close request only notifies. Ignored for
+   * `segmented` and `wheel` styles.
+   */
+  readonly open?: boolean
+
+  /**
    * Uncontrolled seed for the open state of the menu popover panel. Ignored
    * for `segmented` and `wheel` styles.
    *
@@ -176,9 +198,18 @@ export interface PickerProps extends ControlProps, Pick<AriaAttributes, "aria-la
   readonly defaultOpen?: boolean
 
   /**
-   * Which corner the `menu` bloom panel anchors to — its matching corner seats
-   * on the trigger's same corner and the panel grows away from it. Ignored for
-   * `segmented` and `wheel` styles.
+   * Fires with the next open state on every open/close path of the menu
+   * popover panel — trigger click, item selection, Escape, and outside
+   * pointer-down. Ignored for `segmented` and `wheel` styles.
+   */
+  readonly onOpenChange?: (open: boolean) => void
+
+  /**
+   * Which trigger corner the `menu` panel anchors to — the corner picks the
+   * open side (`top-*` below the trigger, `bottom-*` above) and the trigger
+   * edge the panel aligns with (`*-left` / `*-right`), so the menu grows away
+   * from that corner (see {@link PickerPlacement}). Ignored for `segmented`
+   * and `wheel` styles.
    *
    * @defaultValue `"top-left"`
    */
@@ -205,12 +236,6 @@ export interface PickerProps extends ControlProps, Pick<AriaAttributes, "aria-la
  */
 const DRAG_DEADZONE = 4
 const GLIDE_DEFLATE_MS = 300
-
-/**
- * Lens peak scale for the `menu` dropdown's Bloom (Motion → "Bloom" default).
- * Drives the `--lq-lens-progress` spring the panel CSS reads to grow-from-point.
- */
-const BLOOM_PEAK_SCALE = 70
 
 // ---------------------------------------------------------------------------
 // Picker — the public component
@@ -248,32 +273,58 @@ export const Picker = ({
   variant = "menu",
   className,
   ref: forwardedRef,
+  open,
   defaultOpen = false,
+  onOpenChange,
   placement = "top-left",
   "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledby,
 }: PickerProps): ReactElement => {
-  const isControlled = value !== undefined
-  const [internalValue, setInternalValue] = useState(() => defaultValue ?? items[0]?.value ?? "")
-  const resolved = isControlled ? value : internalValue
+  // The value triad, owned by the shared controlled/uncontrolled machine (§6.1,
+  // P1.1). Replaces Picker's former local isControlled/setInternalValue copy —
+  // so a same-value select emits nothing (Object.is-equal request dropped) and a
+  // controlled↔uncontrolled mode switch dev-warns, both for free. The uncontrolled
+  // seed mirrors the old behaviour: defaultValue, else the first item, else "".
+  const [resolved, handleSelect] = useControllableState<string>({
+    value,
+    defaultValue: defaultValue ?? items[0]?.value ?? "",
+    onChange,
+    componentName: "Picker",
+    propName: "value",
+  })
+
+  // Item `value`s are the collection identity (§16.6): dev-warn on a duplicate so
+  // the silent "first match wins" resolution below is a diagnosed choice, not a
+  // hidden data-loss bug. Duplicate labels are permitted. Dev-only; production
+  // resolves the first match with no warning.
+  useEffect(() => {
+    if (process.env.NODE_ENV === "production") return
+    const seen = new Set<string>()
+    for (const item of items) {
+      if (seen.has(item.value)) {
+        // Read `error` off `console` at call time (keeps test spies observable;
+        // `no_debug_statements` guards direct console.* call sites, not this
+        // intentional dev diagnostic — mirrors useControllableState).
+        const { error: reportDuplicate } = console
+        reportDuplicate(
+          `Picker: duplicate item value ${JSON.stringify(item.value)} — item \`value\`s must be unique; ` +
+            `the first match wins and later duplicates are unreachable.`,
+        )
+        break
+      }
+      seen.add(item.value)
+    }
+  }, [items])
 
   const rootRef = useRef<HTMLDivElement>(null)
 
   const setRef = (node: HTMLDivElement | null): void => {
-    ;(rootRef as { current: HTMLDivElement | null }).current = node
+    rootRef.current = node
     if (typeof forwardedRef === "function") forwardedRef(node)
     else if (forwardedRef != null) {
-      ;(forwardedRef as { current: HTMLElement | null }).current = node
+      ;(forwardedRef as { current: HTMLDivElement | null }).current = node
     }
   }
-
-  const handleSelect = useCallback(
-    (next: string): void => {
-      if (!isControlled) setInternalValue(next)
-      onChange?.(next)
-    },
-    [isControlled, onChange],
-  )
 
   if (variant === "segmented") {
     return (
@@ -306,6 +357,22 @@ export const Picker = ({
     )
   }
 
+  if (variant === "radioGroup") {
+    return (
+      <PickerRadioGroupImpl
+        items={items}
+        labelProps={labelProps}
+        selectedValue={resolved}
+        disabled={disabled}
+        ariaLabel={ariaLabel}
+        ariaLabelledby={ariaLabelledby}
+        onSelect={handleSelect}
+        setRef={setRef}
+        className={className}
+      />
+    )
+  }
+
   return (
     <PickerMenuImpl
       items={items}
@@ -317,7 +384,9 @@ export const Picker = ({
       onSelect={handleSelect}
       setRef={setRef}
       className={className}
+      open={open}
       defaultOpen={defaultOpen}
+      onOpenChange={onOpenChange}
       placement={placement}
     />
   )
@@ -328,13 +397,19 @@ export const Picker = ({
 // ---------------------------------------------------------------------------
 
 /**
- * The viewport anchor point for a placement — the trigger corner the bloom
- * panel's matching corner seats on. The CSS (`data-placement`) handles the
- * transform-origin + translate that grow the panel away from that corner.
+ * Map the Picker's corner placement onto Popup geometry — BOTH axes of the
+ * corner survive (P0.B6: no half-discarded public prop). The vertical half
+ * picks the side the panel opens towards: a `top-*` corner grows downward
+ * (panel below the trigger → `"bottom"`), a `bottom-*` corner grows upward
+ * (panel above → `"top"`). The horizontal half picks the cross-axis
+ * alignment: `*-left` seats the panel's left edge on the trigger's left edge
+ * (`"start"`), `*-right` the right edges (`"end"`). Collision handling
+ * (flip / shift / viewport padding) then belongs to the shared geometry
+ * layer inside Popup (§6.3).
  */
-const anchorForPlacement = (r: DOMRect, placement: PickerPlacement): { x: number; y: number } => ({
-  x: placement === "top-right" || placement === "bottom-right" ? r.right : r.left,
-  y: placement === "bottom-left" || placement === "bottom-right" ? r.bottom : r.top,
+const popupGeometryFor = (placement: PickerPlacement): { side: "top" | "bottom"; align: "start" | "end" } => ({
+  side: placement === "bottom-left" || placement === "bottom-right" ? "top" : "bottom",
+  align: placement === "top-left" || placement === "bottom-left" ? "start" : "end",
 })
 
 interface MenuImplProps {
@@ -347,7 +422,9 @@ interface MenuImplProps {
   readonly onSelect: (value: string) => void
   readonly setRef: (node: HTMLDivElement | null) => void
   readonly className?: string
+  readonly open?: boolean
   readonly defaultOpen?: boolean
+  readonly onOpenChange?: (open: boolean) => void
   readonly placement: PickerPlacement
 }
 
@@ -361,133 +438,63 @@ function PickerMenuImpl({
   onSelect,
   setRef,
   className,
+  open,
   defaultOpen = false,
+  onOpenChange,
   placement,
 }: MenuImplProps): ReactElement {
-  const [isOpen, setIsOpen] = useState(defaultOpen)
-  // The bloom origin: the trigger's centre in viewport coords. The panel is
-  // portalled to <body> (Popover behaviour) so no ancestor `overflow` can clip
-  // it; it is positioned `fixed` at this point and grows up out of it.
-  const [anchor, setAnchor] = useState<{ x: number; y: number } | null>(null)
-  const listboxId = useId()
+  // The open-state presentation triad (ADR-0015), owned by the shared
+  // controlled/uncontrolled machine (§6.1) and forwarded to Popup as
+  // controlled so Picker's root data-state and Popup always agree.
+  const [rawOpen, setRawOpen] = useControllableState<boolean>({
+    value: open,
+    defaultValue: defaultOpen,
+    onChange: onOpenChange,
+    componentName: "Picker",
+    propName: "open",
+  })
+
+  // `disabled` HARD-SUPPRESSES open (charter §3): a `defaultOpen`/`open={true}`
+  // cannot open the panel while disabled, and every open request is dropped so
+  // `onOpenChange` never fires. The raw machine still tracks the controlled prop
+  // (so the mode-switch warning stays accurate); the effective state is gated.
+  const isOpen = disabled ? false : rawOpen
+  const setOpen = useCallback(
+    (next: boolean): void => {
+      if (disabled) return
+      setRawOpen(next)
+    },
+    [disabled, setRawOpen],
+  )
+
   // The keyboard cursor among the options (APG listbox). -1 while closed; seeded
   // to the selection (or first enabled) on open, and DOM focus follows it (A8).
   const [activeIndex, setActiveIndex] = useState(-1)
 
-  const rootElRef = useRef<HTMLDivElement>(null)
-  const triggerRef = useRef<HTMLButtonElement>(null)
+  // The trigger button (focus restore after a selection) and the Popup panel
+  // (roving-focus queries) — the panel node arrives through Popup.Content's
+  // forwarded ref (P0.B6).
+  const triggerRef = useRef<HTMLElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
 
-  // Bloom popup: the liquid lens drives `--lq-lens-progress` 0→1 (open) and
-  // 1→0 (close) on the panel; the panel's transform/opacity/radius/blur read
-  // it from CSS. Mirrors the flagship "Dropdown" (peakScale 70, shape "rect").
-  const lens = useLiquidLens(panelRef, { shape: "rect", peakScale: BLOOM_PEAK_SCALE })
-
-  // The panel is portalled to <body>, leaving the <Theme> DOM subtree. Material
-  // / Backdrop / contrast survive (React context crosses the portal), but the
-  // <Theme> scope is DOM-inherited — `color-scheme` (which resolves every
-  // `light-dark()` token) and the `:where([data-lq-theme])` default label
-  // colour + font. Re-stamp that scope on the portalled panel so the dropdown
-  // matches its enclosing <Theme> instead of the document default.
-  const theme = useThemeContext()
-  const themeScheme = theme === null ? undefined : theme.type === "system" ? "light dark" : theme.type
-
-  // Stamp the portalled panel via the DOM API rather than a JSX `style` prop:
-  //  - the bloom anchor is a RUNTIME viewport coordinate (measured trigger
-  //    corner) with no token form — CSS reads `--lq-picker-anchor-x/y` for the
-  //    `fixed` position (the `var(…, 50%)` fallback covers the pre-measure paint);
-  //  - color-scheme re-applies the enclosing <Theme>'s scheme so light-dark()
-  //    tokens resolve correctly outside the <Theme> DOM subtree. It is set
-  //    inline-on-the-element (not below-root CSS) exactly as <Theme> does —
-  //    ADR-0011/0020 — and via the DOM API, not JSX style — ADR-0003.
-  useLayoutEffect(() => {
-    const el = panelRef.current
-    if (el === null) return
-    if (anchor !== null) {
-      el.style.setProperty("--lq-picker-anchor-x", `${anchor.x}px`)
-      el.style.setProperty("--lq-picker-anchor-y", `${anchor.y}px`)
-    }
-    if (themeScheme !== undefined) el.style.setProperty("color-scheme", themeScheme)
-    else el.style.removeProperty("color-scheme")
-  }, [anchor, themeScheme])
-
-  // Merge the local root ref with the forwarded ref so the dismiss handlers
-  // can hit-test outside clicks against the rendered root.
-  const setRootRef = (node: HTMLDivElement | null): void => {
-    ;(rootElRef as { current: HTMLDivElement | null }).current = node
-    setRef(node)
-  }
-
-  // Re-measure the trigger corner named by `placement` — the portalled panel's
-  // `fixed` anchor. The panel's matching corner seats on this point (CSS
-  // transform-origin + translate per `data-placement`) so it opens flush over
-  // the trigger and blooms away from that corner.
-  const measure = useCallback((): void => {
-    const r = triggerRef.current?.getBoundingClientRect()
-    if (r !== undefined) setAnchor(anchorForPlacement(r, placement))
-  }, [placement])
-
-  const open = useCallback((): void => {
-    measure()
-    setIsOpen(true)
-    lens?.grab()
-  }, [lens, measure])
-
-  const close = useCallback((): void => {
-    setIsOpen(false)
-    lens?.release()
-  }, [lens])
-
-  // defaultOpen: anchor + bloom in once the lens controller is ready.
-  const seededOpen = useRef(false)
-  useEffect(() => {
-    if (defaultOpen && !seededOpen.current && lens !== null) {
-      seededOpen.current = true
-      measure()
-      lens.grab()
-    }
-  }, [defaultOpen, lens, measure])
-
-  // Dismiss while open: Escape or an outside pointer-down. Reposition on scroll
-  // / resize so the portalled panel tracks the trigger. Focus returns to the
-  // trigger on Escape (APG listbox restore contract); an outside click leaves
-  // focus where the user put it.
-  useEffect(() => {
-    if (!isOpen) return
-    const onKeyDown = (e: globalThis.KeyboardEvent): void => {
-      if (e.key === "Escape") {
-        e.preventDefault()
-        close()
-        triggerRef.current?.focus()
-      }
-    }
-    const onPointerDown = (e: PointerEvent): void => {
-      const t = e.target as Node
-      if (rootElRef.current?.contains(t) || panelRef.current?.contains(t)) return
-      close()
-    }
-    const onReflow = (): void => measure()
-    document.addEventListener("keydown", onKeyDown)
-    document.addEventListener("pointerdown", onPointerDown)
-    window.addEventListener("scroll", onReflow, true)
-    window.addEventListener("resize", onReflow)
-    return () => {
-      document.removeEventListener("keydown", onKeyDown)
-      document.removeEventListener("pointerdown", onPointerDown)
-      window.removeEventListener("scroll", onReflow, true)
-      window.removeEventListener("resize", onReflow)
-    }
-  }, [isOpen, close, measure])
-
   // Seed/reset the active option as the menu opens/closes (A8). On open, start at
-  // the current selection, else the first enabled option; on close, clear it.
+  // the current selection, else the first enabled option; on close, clear it. A
+  // live `items` change (an option removed / disabled while open) RE-RESOLVES a
+  // now-invalid cursor — keeping a prior index that is out of range or points at
+  // a freshly-disabled row would strand focus past the end.
   useEffect(() => {
     if (!isOpen) {
       setActiveIndex(-1)
       return
     }
     const seedIndex = items.findIndex((it) => it.value === selectedValue)
-    setActiveIndex((prev) => (prev >= 0 ? prev : seedIndex >= 0 ? seedIndex : edgeIndex(items, 1)))
+    setActiveIndex((prev) =>
+      prev >= 0 && prev < items.length && items[prev]?.disabled !== true
+        ? prev
+        : seedIndex >= 0
+          ? seedIndex
+          : edgeIndex(items, 1),
+    )
   }, [isOpen, items, selectedValue])
 
   // Move DOM focus onto the active option so ArrowUp/Down/Home/End and Enter/Space
@@ -500,109 +507,114 @@ function PickerMenuImpl({
   const handleSelect = (item: PickerItem): void => {
     if (item.disabled) return
     onSelect(item.value)
-    close()
+    setOpen(false)
     triggerRef.current?.focus()
   }
 
-  const selectedLabel = items.find((it) => it.value === selectedValue)?.label ?? selectedValue
+  // Arrow / Home / End move the active option (APG listbox); Enter/Space
+  // activation lives inside MenuRow. Attached per-row (the focused option is
+  // the event target), mirroring ContextMenu's roving-focus model.
+  const onOptionKeyDown = (e: KeyboardEvent<HTMLDivElement>): void => {
+    if (e.key === "ArrowDown") {
+      e.preventDefault()
+      setActiveIndex((i) => stepIndex(items, i, 1))
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault()
+      setActiveIndex((i) => stepIndex(items, i, -1))
+    } else if (e.key === "Home") {
+      e.preventDefault()
+      setActiveIndex(edgeIndex(items, 1))
+    } else if (e.key === "End") {
+      e.preventDefault()
+      setActiveIndex(edgeIndex(items, -1))
+    }
+  }
 
-  // The portalled bloom panel — stays mounted so both open and close animate;
-  // its own `data-state` gates visibility / pointer-events (CSS). Positioned
-  // `fixed` at the trigger centre (`--lq-picker-anchor-*`).
-  const panel = (
-    <GlassPrimitive
-      ref={panelRef}
-      id={listboxId}
-      role="listbox"
-      data-state={isOpen ? "open" : "idle"}
-      data-placement={placement}
-      data-lq-theme={theme?.type}
-      aria-label={ariaLabel}
-      aria-labelledby={ariaLabelledby}
-      aria-hidden={!isOpen}
-      perf="high"
-      className="lq-picker-listbox"
-      onKeyDown={(e: KeyboardEvent<HTMLDivElement>) => {
-        // Arrow / Home / End move the active option (APG listbox); the focused
-        // option's own handler below does Enter/Space select (A8).
-        if (e.key === "ArrowDown") {
-          e.preventDefault()
-          setActiveIndex((i) => stepIndex(items, i, 1))
-        } else if (e.key === "ArrowUp") {
-          e.preventDefault()
-          setActiveIndex((i) => stepIndex(items, i, -1))
-        } else if (e.key === "Home") {
-          e.preventDefault()
-          setActiveIndex(edgeIndex(items, 1))
-        } else if (e.key === "End") {
-          e.preventDefault()
-          setActiveIndex(edgeIndex(items, -1))
-        }
-      }}
-    >
-      <div className="lq-picker-listbox-inner">
-        {items.map((item, i) => (
-          // The listbox option IS a MenuRow (the shared row every menu renders):
-          // ariaRole="option" + aria-selected, the checkmark reserved in the
-          // leading slot (shown only on the selected row so all labels align),
-          // and the label's per-instance typography (labelProps, ADR-0028).
-          // Enter/Space activation lives in MenuRow; Arrow/Home/End bubble up to
-          // the listbox container's own keydown handler above.
-          <MenuRow
-            key={item.value}
-            ariaRole="option"
-            index={i}
-            active={isOpen && i === activeIndex && !item.disabled}
-            selected={item.value === selectedValue}
-            disabled={item.disabled}
-            leading={item.value === selectedValue ? <Icon name="checkmark" /> : undefined}
-            labelProps={labelProps}
-            label={item.label}
-            onPress={() => handleSelect(item)}
-          />
-        ))}
-      </div>
-    </GlassPrimitive>
-  )
+  // Missing-selection fallback (a controlled `value` absent from `items`): render
+  // the empty/placeholder label — NEVER the raw `value` key (§16.6). Mirrors
+  // segmented's "no checked radio" and wheel's "no aria-activedescendant".
+  const selectedLabel = items.find((it) => it.value === selectedValue)?.label ?? ""
+
+  // Both halves of the public corner placement, mapped onto Popup geometry.
+  const { side: popupSide, align: popupAlign } = popupGeometryFor(placement)
 
   return (
     <div
-      ref={setRootRef}
+      ref={setRef}
       data-variant="menu"
       data-state={isOpen ? "open" : "idle"}
       data-disabled={disabled || undefined}
       aria-disabled={disabled || undefined}
       className={["lq-picker", className].filter(Boolean).join(" ")}
     >
-      {/* Trigger — a borderless Button: accent label + trailing up/down arrows. */}
-      <PressableSurface
-        as="button"
-        ref={triggerRef as React.RefObject<HTMLElement>}
-        type="button"
-        aria-haspopup="listbox"
-        aria-expanded={isOpen}
-        aria-controls={isOpen ? listboxId : undefined}
-        aria-label={ariaLabel}
-        aria-labelledby={ariaLabelledby}
-        disabled={disabled}
-        data-value={selectedValue}
-        className="lq-picker-trigger"
-        contentClassName="lq-picker-trigger-content"
-        tabIndex={disabled ? -1 : 0}
-        trailingIcon={<Icon name="chevron-up-down" className="lq-picker-chevron" />}
-        onClick={() => {
-          if (disabled) return
-          if (isOpen) close()
-          else open()
-        }}
-      >
-        <span className="lq-picker-trigger-label">
-          <TextLabel variant="body" color="inherit" {...labelProps}>
-            {selectedLabel}
-          </TextLabel>
-        </span>
-      </PressableSurface>
-      {typeof document !== "undefined" ? createPortal(panel, document.body) : panel}
+      {/* The panel presentation is the shared Popup (spec acceptance criterion
+          7: no per-component overlay): portal, geometry (collision flip /
+          shift / viewport padding, §6.3), dismissal, focus restore, ARIA
+          linkage, and the Theme re-stamp all live there. */}
+      <Popup open={isOpen} onOpenChange={setOpen} placement={popupSide} align={popupAlign} hasPopup="listbox">
+        {/* Trigger — a borderless Button: accent label + trailing up/down
+            arrows. Popup.Trigger merges the popover wiring (aria-expanded /
+            aria-controls, the open/close toggle, its trigger ref) onto it. */}
+        <Popup.Trigger asChild disabled={disabled}>
+          <PressableSurface
+            as="button"
+            ref={triggerRef}
+            type="button"
+            aria-label={ariaLabel}
+            aria-labelledby={ariaLabelledby}
+            disabled={disabled}
+            data-value={selectedValue}
+            className="lq-picker-trigger"
+            contentClassName="lq-picker-trigger-content"
+            tabIndex={disabled ? -1 : 0}
+            onKeyDown={(e: KeyboardEvent<HTMLButtonElement>) => {
+              // APG listbox-button: ArrowDown on the collapsed trigger opens the
+              // panel; the open effect then seeds the active option (selection,
+              // else first-enabled). Enter/Space open via the native <button>
+              // click. Hard-suppressed while disabled.
+              if (disabled) return
+              if (e.key === "ArrowDown") {
+                e.preventDefault()
+                setOpen(true)
+              }
+            }}
+            trailingIcon={<Icon name="chevron-up-down" className="lq-picker-chevron" />}
+          >
+            <span className="lq-picker-trigger-label">
+              <TextLabel variant="body" color="inherit" {...labelProps}>
+                {selectedLabel}
+              </TextLabel>
+            </span>
+          </PressableSurface>
+        </Popup.Trigger>
+        <Popup.Content
+          ref={panelRef}
+          role="listbox"
+          perf="high"
+          aria-label={ariaLabel}
+          aria-labelledby={ariaLabelledby}
+        >
+          {items.map((item, i) => (
+            // The listbox option IS a MenuRow (the shared row every menu renders):
+            // ariaRole="option" + aria-selected, the checkmark reserved in the
+            // leading slot (shown only on the selected row so all labels align),
+            // and the label's per-instance typography (labelProps, ADR-0028).
+            <MenuRow
+              key={item.value}
+              ariaRole="option"
+              index={i}
+              active={isOpen && i === activeIndex && !item.disabled}
+              selected={item.value === selectedValue}
+              disabled={item.disabled}
+              leading={item.value === selectedValue ? <Icon name="checkmark" /> : undefined}
+              labelProps={labelProps}
+              label={item.label}
+              onPress={() => handleSelect(item)}
+              onKeyDown={onOptionKeyDown}
+            />
+          ))}
+        </Popup.Content>
+      </Popup>
     </div>
   )
 }
@@ -874,6 +886,157 @@ function PickerSegmentedImpl({
           <TextLabel variant="body" color="inherit" {...labelProps}>
             {item.label}
           </TextLabel>
+        </label>
+      ))}
+    </div>
+  )
+}
+
+// ---------------------------------------------------------------------------
+// PickerRadioGroupImpl — radioGroup style
+// ---------------------------------------------------------------------------
+
+interface RadioGroupImplProps {
+  readonly items: readonly PickerItem[]
+  readonly labelProps?: LabelProps
+  readonly selectedValue: string
+  readonly disabled: boolean
+  readonly ariaLabel?: string
+  readonly ariaLabelledby?: string
+  readonly onSelect: (value: string) => void
+  readonly setRef: (node: HTMLDivElement | null) => void
+  readonly className?: string
+}
+
+/**
+ * The `radioGroup` style — the SwiftUI `.pickerStyle(.radioGroup)` analogue,
+ * rendered web-side with the **iOS checkmark-row idiom** (resolved
+ * iOS-faithful-first per ADR-0014/0027: the sim's trailing-checkmark list wins
+ * over the macOS leading radio-dot). A `role="radiogroup"` root of native
+ * `<input type="radio">` rows laid out **vertically**, each with a `Text` label
+ * followed by a trailing flat token-filled checkmark (only on the selected row)
+ * and a hairline divider.
+ *
+ * This is the **one Picker variant with no glass surface and no moving
+ * element** (spec acceptance criterion 8): no `GlassPrimitive`, no
+ * `useLiquidLens`, no popover, no drum — `data-state` is always `"idle"`.
+ * Selection is an instant per-row indicator toggle. Keyboard follows the APG
+ * *Radio Group* pattern: arrows move focus AND selection, `Space` selects the
+ * focused row, `Home`/`End` jump to the first/last enabled row, disabled rows
+ * are skipped, and there is no wrap (clamp at the ends). Roving tabindex places
+ * the single tab stop on the checked row (or the first enabled row when none is
+ * checked).
+ */
+function PickerRadioGroupImpl({
+  items,
+  labelProps,
+  selectedValue,
+  disabled,
+  ariaLabel,
+  ariaLabelledby,
+  onSelect,
+  setRef,
+  className,
+}: RadioGroupImplProps): ReactElement {
+  const selectedIndex = indexOf(items, selectedValue)
+  // A per-instance name scopes the native radio group so two radioGroup pickers
+  // never share a selection.
+  const groupName = useId()
+  // Roving-tabindex target: the checked row, else the first enabled row (so a
+  // missing / absent selection still keeps exactly one tab stop into the group).
+  const tabTarget = selectedIndex < 0 ? edgeIndex(items, 1) : selectedIndex
+
+  // Commit a selection by index — fire onSelect ONLY when the value actually
+  // changes (a re-select of the checked row emits nothing) and never for a
+  // disabled / out-of-range row.
+  const select = (index: number): void => {
+    const next = items[index]
+    if (next === undefined || next.disabled) return
+    if (next.value !== selectedValue) onSelect(next.value)
+  }
+
+  return (
+    <div
+      ref={setRef}
+      role="radiogroup"
+      data-variant="radioGroup"
+      aria-label={ariaLabel}
+      aria-labelledby={ariaLabelledby}
+      aria-disabled={disabled || undefined}
+      // No moving element: the radioGroup never leaves the idle state (spec
+      // §States / acceptance #8) — selection is an instant indicator toggle.
+      data-state="idle"
+      data-disabled={disabled || undefined}
+      className={["lq-picker", "lq-picker-radio-group", className].filter(Boolean).join(" ")}
+      onKeyDown={(e: KeyboardEvent<HTMLDivElement>) => {
+        if (disabled) return
+        let next: number | null = null
+        switch (e.key) {
+          case "ArrowDown":
+          case "ArrowRight":
+            next = stepIndex(items, selectedIndex, 1)
+            break
+          case "ArrowUp":
+          case "ArrowLeft":
+            next = stepIndex(items, selectedIndex, -1)
+            break
+          case "Home":
+            next = edgeIndex(items, 1)
+            break
+          case "End":
+            next = edgeIndex(items, -1)
+            break
+          default:
+            // Space selection is owned by the native radio `change` (below); any
+            // other key is not ours — let it pass without preventing default.
+            return
+        }
+        e.preventDefault()
+        if (next < 0 || next === selectedIndex) return // clamp: no move / no change at the ends
+        select(next)
+        // Roving focus follows the selection (APG radiogroup): focus the newly
+        // selected row's input so the next arrow continues from it.
+        const inputs = e.currentTarget.querySelectorAll<HTMLInputElement>(".lq-picker-radio-input")
+        inputs[next]?.focus()
+      }}
+    >
+      {items.map((item, i) => (
+        // Each row is a native <input type="radio"> (native semantics + keyboard)
+        // visually hidden behind its <label>; the label carries the row styling,
+        // the hairline divider, and the focus ring. Roving tabindex: only the
+        // checked (or first-enabled) input is tab-stoppable.
+        <label
+          key={item.value}
+          className="lq-picker-radio-row"
+          data-selected={i === selectedIndex || undefined}
+          data-disabled={item.disabled || undefined}
+        >
+          <input
+            type="radio"
+            name={groupName}
+            value={item.value}
+            checked={i === selectedIndex}
+            disabled={disabled || item.disabled}
+            aria-checked={i === selectedIndex}
+            aria-disabled={item.disabled || undefined}
+            tabIndex={disabled || item.disabled || i !== tabTarget ? -1 : 0}
+            className="lq-picker-radio-input"
+            // Fires for click / Space / assistive-tech selection (a native radio
+            // `change` is never emitted for an already-checked row, so a re-select
+            // is a no-op automatically). Guard whole-control `disabled`: a
+            // synthetic click can still reach a disabled input, so drop it here.
+            onChange={() => {
+              if (disabled) return
+              select(i)
+            }}
+          />
+          <TextLabel variant="body" color="inherit" {...labelProps}>
+            {item.label}
+          </TextLabel>
+          {/* Trailing selection indicator — the iOS checkmark-row cue, a flat
+              token-filled glyph shown ONLY on the checked row (a shape cue, not
+              colour alone; ADR-0019). Decorative: Icon's default aria-hidden. */}
+          {i === selectedIndex ? <Icon name="checkmark" className="lq-picker-radio-check" /> : null}
         </label>
       ))}
     </div>

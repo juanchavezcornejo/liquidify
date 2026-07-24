@@ -6,6 +6,10 @@
     "8": { "$value": "8pt" },
     "10": { "$value": "10pt" },
     "14": { "$value": "14pt" },
+    "18": {
+      "$value": "18pt",
+      "$description": "SwiftUI TextEditor .rect(cornerRadius: 18) — the long-form editor panel radius (LQ-736)."
+    },
     "22": { "$value": "22pt" },
     "pill": { "$value": "9999rem", "$description": "Sentinel pill radius — sourced as rem to honor ADR-0003." }
   }

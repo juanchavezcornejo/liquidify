@@ -1,13 +1,14 @@
 /**
- * Unit suite for the Link component (LQ-721).
+ * Unit suite for the Link component (LQ-721; Phase 3 migration LQ-747 —
+ * `docs/api-conventions.md`).
  *
- * Link **always renders a native `<a>`**. Its `variant` selects the surface:
- * `"inline"` (the default) is a Text-like inline anchor (class `lq-link`, no
- * glass, no size); the glass variants (`bordered`, `borderedProminent`, `glass`,
- * … — the full ButtonVariant set) render the composed Button's Liquid Glass
- * surface, carrying `size`, the `leadingIcon` / `trailingIcon` slots, and press
- * motion — merged onto an `<a>` when it navigates (has `href`), or a native
- * `<button>` when it acts (no `href`, e.g. ShareLink's surface).
+ * `LinkProps` is a discriminated union on `href`: {@link LinkNavigationProps}
+ * (an `<a>`, navigates — inline surface, or a glass variant merged via
+ * `asChild`) vs {@link LinkActionProps} (a native `<button>`, acts — the shape
+ * ShareLink composes). `ref`, `onClick`'s event type, and the anchor-only
+ * `target` follow that discriminant. `onPress` is the payload-free semantic
+ * activation (charter §1); `onClick` is the documented native escape hatch,
+ * firing first, whose `preventDefault()` suppresses `onPress`.
  *
  * Coverage targets (ADR-0002): 100% line, ≥85% branch.
  *
@@ -15,18 +16,19 @@
  * `"inline"` to `"bordered"` — the "defaults to the inline surface" test goes red.
  *
  * Testing libraries used:
- *   - React Testing Library (render, screen, fireEvent)
+ *   - React Testing Library (render, screen, fireEvent, createEvent)
  *   - jest-dom matchers via vitest setup
- *   - vitest (describe, it, expect, vi, afterEach)
+ *   - vitest (describe, it, expect, expectTypeOf, vi, afterEach)
  */
 
 /// <reference types="@testing-library/jest-dom" />
-import { cleanup, fireEvent, render, screen } from "@testing-library/react"
-import { createRef } from "react"
-import { afterEach, describe, expect, it, vi } from "vitest"
+import { cleanup, createEvent, fireEvent, render, screen } from "@testing-library/react"
+import type { MouseEvent, Ref } from "react"
+import { createRef, StrictMode } from "react"
+import { afterEach, describe, expect, expectTypeOf, it, vi } from "vitest"
 import { Icon } from "../../icon"
 import { runAxeUnit } from "../../test-utils/axe-unit"
-import { Link } from "./link"
+import { Link, type LinkActionProps, type LinkNavigationProps } from "./link"
 
 afterEach(() => {
   cleanup()
@@ -117,7 +119,7 @@ describe("Link — glass surface (variant set)", () => {
       <Link
         href="https://liquidify.dev"
         variant="bordered"
-        leadingIcon={<Icon name="safari" />}
+        leadingIcon={<Icon glyph={<path />} name="safari" />}
         trailingIcon={<Icon name="share" />}
       >
         Documentation
@@ -134,11 +136,35 @@ describe("Link — glass surface (variant set)", () => {
       <Link
         href="https://liquidify.dev"
         variant="bordered"
-        leadingIcon={<Icon name="safari" />}
+        leadingIcon={<Icon glyph={<path />} name="safari" />}
         aria-label="Open Safari"
       />,
     )
     expect(screen.getByRole("link", { name: "Open Safari" })).toBeInTheDocument()
+  })
+
+  // T12 [spec-drift fix] — data-icon-only is stamped on the glass-navigation
+  // anchor exactly when there is no visible text and at least one icon slot
+  // (mirrors Button's own icon-only stamping); now documented in spec Anatomy.
+  it("stamps data-icon-only on an icon-only glass-navigation anchor", () => {
+    render(
+      <Link
+        href="https://liquidify.dev"
+        variant="bordered"
+        leadingIcon={<Icon glyph={<path />} name="safari" />}
+        aria-label="Open Safari"
+      />,
+    )
+    expect(screen.getByRole("link", { name: "Open Safari" })).toHaveAttribute("data-icon-only")
+  })
+
+  it("does not stamp data-icon-only on a labelled glass-navigation anchor", () => {
+    render(
+      <Link href="https://liquidify.dev" variant="bordered" leadingIcon={<Icon glyph={<path />} name="safari" />}>
+        Documentation
+      </Link>,
+    )
+    expect(screen.getByRole("link", { name: "Documentation" })).not.toHaveAttribute("data-icon-only")
   })
 })
 
@@ -159,19 +185,6 @@ describe("Link — action mode (glass, no href)", () => {
     expect(screen.queryByRole("link")).toBeNull()
   })
 
-  it("fires onClick then onPress on click", () => {
-    const onClick = vi.fn()
-    const onPress = vi.fn()
-    render(
-      <Link variant="automatic" onClick={onClick} onPress={onPress}>
-        Go
-      </Link>,
-    )
-    fireEvent.click(screen.getByRole("button", { name: "Go" }))
-    expect(onClick).toHaveBeenCalledOnce()
-    expect(onPress).toHaveBeenCalledOnce()
-  })
-
   it("uses the native disabled attribute and suppresses handlers in action mode", () => {
     const onPress = vi.fn()
     render(
@@ -184,13 +197,59 @@ describe("Link — action mode (glass, no href)", () => {
     fireEvent.click(btn)
     expect(onPress).not.toHaveBeenCalled()
   })
+
+  // T7 — Shape N purity (docs/api-conventions.md §3): the native tab-order
+  // control carries `disabled` + `data-disabled`, and NO `aria-disabled`
+  // (redundant with the native semantic).
+  it("Shape N: disabled action button carries native disabled + data-disabled, never aria-disabled", () => {
+    render(
+      <Link variant="automatic" disabled>
+        Nope
+      </Link>,
+    )
+    const btn = screen.getByRole("button", { name: "Nope" })
+    expect(btn).toBeDisabled()
+    expect(btn).toHaveAttribute("data-disabled")
+    expect(btn).not.toHaveAttribute("aria-disabled")
+  })
+
+  // T11 — keyboard semantics: a native <button> activates on Enter AND Space;
+  // a disabled one activates on neither.
+  it("activates onPress via Enter and Space (native <button> semantics)", () => {
+    const onPress = vi.fn()
+    render(
+      <Link variant="automatic" onPress={onPress}>
+        Go
+      </Link>,
+    )
+    const btn = screen.getByRole("button", { name: "Go" })
+    fireEvent.keyDown(btn, { key: "Enter", code: "Enter" })
+    fireEvent.click(btn) // jsdom does not synthesize the native Enter→click activation
+    fireEvent.keyDown(btn, { key: " ", code: "Space" })
+    fireEvent.keyUp(btn, { key: " ", code: "Space" })
+    fireEvent.click(btn) // jsdom does not synthesize the native Space→click activation
+    expect(onPress).toHaveBeenCalledTimes(2)
+  })
+
+  it("does not activate a disabled action button via Enter or Space", () => {
+    const onPress = vi.fn()
+    render(
+      <Link variant="automatic" disabled onPress={onPress}>
+        Go
+      </Link>,
+    )
+    const btn = screen.getByRole("button", { name: "Go" })
+    fireEvent.keyDown(btn, { key: "Enter", code: "Enter" })
+    fireEvent.keyDown(btn, { key: " ", code: "Space" })
+    expect(onPress).not.toHaveBeenCalled()
+  })
 })
 
 // ---------------------------------------------------------------------------
-// 4. Disabled (navigation mode) — a native anchor has no `disabled`, so the
-//    link is aria-disabled and its navigation + handlers are prevented.
+// 4. Disabled (navigation mode, inline) — a native anchor has no `disabled`,
+//    so the link is aria-disabled and its navigation + handlers are prevented.
 // ---------------------------------------------------------------------------
-describe("Link — disabled (navigation mode)", () => {
+describe("Link — disabled (navigation mode, inline)", () => {
   it("marks the anchor aria-disabled and prevents navigation + handlers", () => {
     const onPress = vi.fn()
     render(
@@ -205,10 +264,74 @@ describe("Link — disabled (navigation mode)", () => {
     expect(event.defaultPrevented).toBe(true)
     expect(onPress).not.toHaveBeenCalled()
   })
+
+  it("stamps data-disabled on the disabled inline anchor (universal styling hook)", () => {
+    render(
+      <Link href="https://liquidify.dev" disabled>
+        Nope
+      </Link>,
+    )
+    expect(screen.getByRole("link", { name: "Nope" })).toHaveAttribute("data-disabled")
+  })
+
+  it("carries no data-disabled when enabled", () => {
+    render(<Link href="https://liquidify.dev">Yep</Link>)
+    expect(screen.getByRole("link", { name: "Yep" })).not.toHaveAttribute("data-disabled")
+  })
 })
 
 // ---------------------------------------------------------------------------
-// 5. target / rel — the pairing is never independently settable.
+// 5. Disabled (navigation mode, glass) — the [P2-audit] fix: `disabled` now
+//    reaches the composed Button in asChild mode, so the glass anchor dims,
+//    hard-suppresses motion, and stays focusable (Shape A).
+// ---------------------------------------------------------------------------
+describe("Link — disabled (navigation mode, glass)", () => {
+  it("T1: stamps aria-disabled + data-disabled, fires neither callback, prevents navigation, stays focusable", () => {
+    const onClick = vi.fn()
+    const onPress = vi.fn()
+    render(
+      <Link href="https://liquidify.dev" variant="bordered" disabled onClick={onClick} onPress={onPress}>
+        Nope
+      </Link>,
+    )
+    const link = screen.getByRole("link", { name: "Nope" })
+    expect(link).toHaveAttribute("aria-disabled", "true")
+    expect(link).toHaveAttribute("data-disabled")
+
+    const clickEvent = createEvent.click(link)
+    fireEvent(link, clickEvent)
+    expect(onClick).not.toHaveBeenCalled()
+    expect(onPress).not.toHaveBeenCalled()
+    expect(clickEvent.defaultPrevented).toBe(true)
+
+    link.focus()
+    expect(link).toHaveFocus()
+    expect(link.tabIndex).not.toBe(-1)
+  })
+
+  it("T2: suppresses the glass click 'pop' press-state attribute Button uses", () => {
+    render(
+      <Link href="https://liquidify.dev" variant="glass" disabled>
+        Nope
+      </Link>,
+    )
+    const link = screen.getByRole("link", { name: "Nope" })
+    fireEvent.click(link)
+    expect(link).not.toHaveAttribute("data-pop")
+  })
+
+  it("does not leak an invalid disabled attribute onto the anchor", () => {
+    render(
+      <Link href="https://liquidify.dev" variant="bordered" disabled>
+        Nope
+      </Link>,
+    )
+    expect(screen.getByRole("link", { name: "Nope" })).not.toHaveAttribute("disabled")
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 6. target / rel — the pairing is never independently settable.
 // ---------------------------------------------------------------------------
 describe("Link — target & rel", () => {
   it("carries no target/rel by default (same-tab)", () => {
@@ -248,10 +371,61 @@ describe("Link — target & rel", () => {
 })
 
 // ---------------------------------------------------------------------------
-// 6. children, onClick / onPress passthrough — no implicit preventDefault().
+// 7. Activation contract — onPress (payload-free), onClick (escape hatch),
+//    ordering + cancellation (charter §1 rules 1–3).
 // ---------------------------------------------------------------------------
-describe("Link — onClick / onPress", () => {
-  it("fires both onClick and onPress, in order, when both are supplied", () => {
+describe("Link — activation contract (onClick / onPress)", () => {
+  it("does not call preventDefault() internally — navigation is not implicitly swallowed", () => {
+    // Observe defaultPrevented at the moment the consumer's onClick runs: if the
+    // component swallowed navigation it would already be prevented here. Asserted
+    // at handler time rather than on the post-dispatch event because the test
+    // harness installs a global navigation suppressor (vitest.setup.ts) that
+    // prevents the default at the document bubble phase — jsdom cannot navigate,
+    // and the un-suppressed async attempt crashes the worker on some Node
+    // versions. That suppressor runs strictly after this handler.
+    let preventedWhenHandlerRan: boolean | undefined
+    render(
+      <Link
+        href="https://liquidify.dev"
+        onClick={(event) => {
+          preventedWhenHandlerRan = event.defaultPrevented
+        }}
+      >
+        Apple Developer
+      </Link>,
+    )
+    fireEvent.click(screen.getByRole("link"))
+    expect(preventedWhenHandlerRan).toBe(false)
+  })
+
+  // T3 — callback truth: onPress is payload-free (called with zero arguments).
+  it("T3: onPress fires exactly once, with zero arguments, on a glass action Link", () => {
+    const onPress = vi.fn()
+    render(
+      <Link variant="automatic" onPress={onPress}>
+        Go
+      </Link>,
+    )
+    fireEvent.click(screen.getByRole("button", { name: "Go" }))
+    expect(onPress).toHaveBeenCalledOnce()
+    expect(onPress).toHaveBeenCalledWith()
+  })
+
+  it("T3: onPress fires exactly once, with zero arguments, on a navigation Link", () => {
+    const onPress = vi.fn()
+    render(
+      <Link href="https://liquidify.dev" onPress={onPress}>
+        Go
+      </Link>,
+    )
+    fireEvent.click(screen.getByRole("link", { name: "Go" }))
+    expect(onPress).toHaveBeenCalledOnce()
+    expect(onPress).toHaveBeenCalledWith()
+  })
+
+  // T4 — ordering: onClick (escape hatch) fires before onPress, once each, in
+  // both navigation and action modes.
+  it("T4: onClick fires before onPress, once each (navigation mode)", () => {
     const calls: string[] = []
     render(
       <Link href="https://liquidify.dev" onClick={() => calls.push("click")} onPress={() => calls.push("press")}>
@@ -262,20 +436,87 @@ describe("Link — onClick / onPress", () => {
     expect(calls).toEqual(["click", "press"])
   })
 
-  it("does not call preventDefault() internally — navigation is not implicitly swallowed", () => {
+  it("T4: onClick fires before onPress, once each (action mode)", () => {
+    const calls: string[] = []
     render(
-      <Link href="https://liquidify.dev" onClick={() => {}}>
+      <Link variant="automatic" onClick={() => calls.push("click")} onPress={() => calls.push("press")}>
+        Go
+      </Link>,
+    )
+    fireEvent.click(screen.getByRole("button", { name: "Go" }))
+    expect(calls).toEqual(["click", "press"])
+  })
+
+  // T5 — cancellation: preventDefault() in onClick suppresses onPress AND
+  // navigation, in both modes.
+  it("T5: onClick's preventDefault() suppresses onPress and navigation (navigation mode)", () => {
+    const onPress = vi.fn()
+    render(
+      <Link href="https://liquidify.dev" onClick={(event) => event.preventDefault()} onPress={onPress}>
         Apple Developer
       </Link>,
     )
-    const event = new MouseEvent("click", { bubbles: true, cancelable: true })
-    screen.getByRole("link").dispatchEvent(event)
-    expect(event.defaultPrevented).toBe(false)
+    const link = screen.getByRole("link")
+    const clickEvent = createEvent.click(link)
+    fireEvent(link, clickEvent)
+    expect(onPress).not.toHaveBeenCalled()
+    expect(clickEvent.defaultPrevented).toBe(true)
+  })
+
+  it("T5: onClick's preventDefault() suppresses onPress (action mode)", () => {
+    const onPress = vi.fn()
+    render(
+      <Link variant="automatic" onClick={(event) => event.preventDefault()} onPress={onPress}>
+        Go
+      </Link>,
+    )
+    fireEvent.click(screen.getByRole("button", { name: "Go" }))
+    expect(onPress).not.toHaveBeenCalled()
+  })
+
+  // T6 — disabled emits nothing, on every surface (audit §8).
+  it("T6: disabled emits nothing — inline navigation", () => {
+    const onClick = vi.fn()
+    const onPress = vi.fn()
+    render(
+      <Link href="https://liquidify.dev" disabled onClick={onClick} onPress={onPress}>
+        Nope
+      </Link>,
+    )
+    fireEvent.click(screen.getByRole("link", { name: "Nope" }))
+    expect(onClick).not.toHaveBeenCalled()
+    expect(onPress).not.toHaveBeenCalled()
+  })
+
+  it("T6: disabled emits nothing — glass navigation", () => {
+    const onClick = vi.fn()
+    const onPress = vi.fn()
+    render(
+      <Link href="https://liquidify.dev" variant="bordered" disabled onClick={onClick} onPress={onPress}>
+        Nope
+      </Link>,
+    )
+    fireEvent.click(screen.getByRole("link", { name: "Nope" }))
+    expect(onClick).not.toHaveBeenCalled()
+    expect(onPress).not.toHaveBeenCalled()
+  })
+
+  it("T6: disabled emits nothing — glass action", () => {
+    const onClick = vi.fn()
+    const onPress = vi.fn()
+    render(
+      <Link variant="automatic" disabled onClick={onClick} onPress={onPress}>
+        Nope
+      </Link>,
+    )
+    fireEvent.click(screen.getByRole("button", { name: "Nope" }))
+    expect(onClick).not.toHaveBeenCalled()
+    expect(onPress).not.toHaveBeenCalled()
   })
 })
 
 // ---------------------------------------------------------------------------
-// 7. className merging & ref forwarding — always an <a>.
+// 8. className merging & ref forwarding.
 // ---------------------------------------------------------------------------
 describe("Link — className & ref", () => {
   it("merges className onto the inline anchor", () => {
@@ -294,6 +535,15 @@ describe("Link — className & ref", () => {
       </Link>,
     )
     expect(screen.getByRole("link")).toHaveClass("extra")
+  })
+
+  it("merges className onto the action button", () => {
+    render(
+      <Link variant="bordered" className="extra">
+        Go
+      </Link>,
+    )
+    expect(screen.getByRole("button")).toHaveClass("extra")
   })
 
   it("forwards a ref to the <a> in the inline surface", () => {
@@ -316,10 +566,93 @@ describe("Link — className & ref", () => {
     )
     expect(ref.current).toBeInstanceOf(HTMLAnchorElement)
   })
+
+  // T9 — ref/native truth (charter §4 rule 4): action mode's ref receives the
+  // real <button>, never an <a>.
+  it("T9: forwards a ref to the <button> in action mode", () => {
+    const ref = createRef<HTMLButtonElement>()
+    render(
+      <Link variant="bordered" ref={ref}>
+        Go
+      </Link>,
+    )
+    expect(ref.current).toBeInstanceOf(HTMLButtonElement)
+  })
+
+  // T10 — base props reach the rendered root in every mode, never silently
+  // dropped (P0.B6 class).
+  it("T10: aria-label reaches the root in every mode", () => {
+    render(<Link href="https://liquidify.dev" aria-label="Inline label" />)
+    expect(screen.getByRole("link", { name: "Inline label" })).toBeInTheDocument()
+    cleanup()
+
+    render(<Link href="https://liquidify.dev" variant="bordered" aria-label="Glass nav label" />)
+    expect(screen.getByRole("link", { name: "Glass nav label" })).toBeInTheDocument()
+    cleanup()
+
+    render(
+      <Link variant="bordered" aria-label="Glass action label">
+        {undefined}
+      </Link>,
+    )
+    expect(screen.getByRole("button", { name: "Glass action label" })).toBeInTheDocument()
+  })
 })
 
 // ---------------------------------------------------------------------------
-// 8. Accessibility — no axe violations; icon-only glass without aria-label fails.
+// 9. StrictMode / teardown — Link owns no timers or listeners of its own, so
+//    a StrictMode double-render + unmount must be silent (T13).
+// ---------------------------------------------------------------------------
+describe("Link — StrictMode / teardown", () => {
+  it("T13: renders and unmounts under StrictMode with handlers attached, with no stray calls", () => {
+    const onClick = vi.fn()
+    const onPress = vi.fn()
+    const { unmount } = render(
+      <StrictMode>
+        <Link href="https://liquidify.dev" onClick={onClick} onPress={onPress}>
+          Apple Developer
+        </Link>
+      </StrictMode>,
+    )
+    expect(() => unmount()).not.toThrow()
+    expect(onClick).not.toHaveBeenCalled()
+    expect(onPress).not.toHaveBeenCalled()
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 10. Type contracts (charter §4/§6) — compile-time, enforced by
+//     `pnpm run typecheck` (tsc --noEmit). `expectTypeOf` assertions run as
+//     harmless no-ops under `vitest run`; a `@ts-expect-error` line fails
+//     typecheck if the guarded error stops occurring (the contract regressed).
+// ---------------------------------------------------------------------------
+describe("Link — type contracts", () => {
+  it("onPress is payload-free on both modes (T16)", () => {
+    expectTypeOf<NonNullable<LinkNavigationProps["onPress"]>>().parameters.toEqualTypeOf<[]>()
+    expectTypeOf<NonNullable<LinkActionProps["onPress"]>>().parameters.toEqualTypeOf<[]>()
+  })
+
+  it("onClick's event type follows the discriminant (T15)", () => {
+    expectTypeOf<NonNullable<LinkNavigationProps["onClick"]>>()
+      .parameter(0)
+      .toEqualTypeOf<MouseEvent<HTMLAnchorElement>>()
+    expectTypeOf<NonNullable<LinkActionProps["onClick"]>>().parameter(0).toEqualTypeOf<MouseEvent<HTMLButtonElement>>()
+  })
+
+  it("ref follows the discriminant (T15)", () => {
+    expectTypeOf<LinkNavigationProps["ref"]>().toEqualTypeOf<Ref<HTMLAnchorElement> | undefined>()
+    expectTypeOf<LinkActionProps["ref"]>().toEqualTypeOf<Ref<HTMLButtonElement> | undefined>()
+  })
+
+  it("action mode excludes anchor-only props — target without href is a type error (T14)", () => {
+    // @ts-expect-error — `target` is not assignable on the href-less action arm.
+    const bad: LinkActionProps = { target: "_blank" }
+    expect(bad).toBeDefined()
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 11. Accessibility — no axe violations; icon-only glass without aria-label fails.
 // ---------------------------------------------------------------------------
 describe("Link — a11y", () => {
   it("has no axe violations on the inline surface", async () => {
@@ -338,7 +671,7 @@ describe("Link — a11y", () => {
 
   it("an icon-only glass Link without aria-label fails an axe assertion", async () => {
     const { container } = render(
-      <Link href="https://liquidify.dev" variant="bordered" leadingIcon={<Icon name="safari" />} />,
+      <Link href="https://liquidify.dev" variant="bordered" leadingIcon={<Icon glyph={<path />} name="safari" />} />,
     )
     const violations = await runAxeUnit(container)
     expect(violations.length).toBeGreaterThan(0)

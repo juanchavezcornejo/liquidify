@@ -51,6 +51,44 @@ describe("mergeRefs", () => {
   })
 })
 
+describe("useMergedRefs (P0.B4 — memoized N-ref merge)", () => {
+  // Slot's ref composition must be memoized: a fresh callback identity every
+  // render makes React detach (ref(null)) and reattach the node each render.
+  // The hook form of mergeRefs must return a stable identity while its ref
+  // inputs are stable.
+  it("returns an identity-stable callback across re-renders with stable inputs", async () => {
+    const mod = (await import("./merge-refs")) as Record<string, unknown>
+    const useMergedRefs = mod.useMergedRefs as
+      | (<T>(...refs: (React.Ref<T> | undefined)[]) => React.RefCallback<T>)
+      | undefined
+    expect(typeof useMergedRefs).toBe("function")
+    if (useMergedRefs === undefined) return
+
+    const a = createRef<HTMLDivElement>()
+    const callbackCalls: (HTMLDivElement | null)[] = []
+    const b = (node: HTMLDivElement | null): void => {
+      callbackCalls.push(node)
+    }
+    const identities: React.RefCallback<HTMLDivElement>[] = []
+    const Probe = ({ label }: { readonly label: string }): React.ReactElement => {
+      const merged = useMergedRefs<HTMLDivElement>(a, b)
+      identities.push(merged)
+      return <div data-label={label} ref={merged} />
+    }
+    const { rerender, container } = render(<Probe label="x" />)
+    rerender(<Probe label="x" />)
+    rerender(<Probe label="x" />)
+
+    expect(identities.length).toBeGreaterThanOrEqual(3)
+    expect(identities[1]).toBe(identities[0])
+    expect(identities[2]).toBe(identities[0])
+    // Both refs observe the node; no detach/reattach churn across re-renders.
+    const node = container.querySelector("div")
+    expect(a.current).toBe(node)
+    expect(callbackCalls).toEqual([node])
+  })
+})
+
 describe("useForwardedRef", () => {
   it("the local ref and the forwarded ref both observe the mounted node; both get null on unmount", () => {
     const forwarded = createRef<HTMLDivElement>()

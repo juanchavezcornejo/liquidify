@@ -9,6 +9,12 @@ via a glass primitive) **or** apply the `lq-glass` class.
 Scope: component implementation files only —
 ``packages/@liquidify/react/src/components/<name>/<name>.tsx`` (not the
 test / stories / e2e siblings, which carry no surface of their own).
+
+Phase 3 (LQ-747 audit §7) adds an explicit ``NON_GLASS_EXEMPT`` registry: a
+component that renders no glass surface AND does not participate in the
+engine lifecycle at all (no ``useGlass`` call whatsoever, not even a
+discarded one) is exempt from the marker scan entirely, provided its spec
+documents the same posture. See ``NON_GLASS_EXEMPT`` below.
 """
 
 from pathlib import Path
@@ -20,6 +26,21 @@ COMPONENT_ROOT = "packages/@liquidify/react/src/components/"
 
 # Markers that prove a component renders through the engine.
 GLASS_MARKERS = ("useGlass", "lq-glass", "GlassPrimitive")
+
+# Phase 3 (LQ-747 audit §7) — components registered as non-glass
+# presentational surfaces: they render no `lq-glass` surface and do not
+# participate in the glass engine lifecycle AT ALL (no `useGlass` import, no
+# discarded engine-seam call). This is distinct from the older "obligatory
+# discarded seam" idiom (Text/GroupBox/Form today) — an inert
+# `useGlass({ material: "clear", perf: "low" })` call that satisfies this
+# checker's GLASS_MARKERS scan while applying no surface. A component's spec
+# must document the same posture (## Anatomy) before joining this registry.
+# Coordinated migration target: GroupBox/Text/Form (audit §7) — not yet
+# migrated off the discarded-seam idiom, so they are intentionally absent
+# here; they continue to satisfy this checker via GLASS_MARKERS.
+NON_GLASS_EXEMPT: frozenset[str] = frozenset({
+    "empty-state",
+})
 
 
 def _is_component_impl(posix: str) -> bool:
@@ -49,6 +70,9 @@ class GlassRequired(Checker):
         for path in self._changed_files:
             posix = path.as_posix()
             if not _is_component_impl(posix):
+                continue
+            comp_name = Path(posix).parent.name
+            if comp_name in NON_GLASS_EXEMPT:
                 continue
             try:
                 text = path.read_text(encoding="utf-8")

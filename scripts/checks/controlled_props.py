@@ -13,7 +13,7 @@ Scope: component implementation files
 import re
 
 from scripts.checks._base import Checker
-from scripts.checks._component_ast import extract, is_impl, pascalize
+from scripts.checks._component_ast import extract, is_impl, pascalize, resolve_props_surface
 from scripts.lib.report import CheckReport
 
 CONTROLLED_RE = re.compile(r"controlled\s*:\s*yes", re.IGNORECASE)
@@ -47,7 +47,19 @@ class ControlledProps(Checker):
             except Exception:  # pragma: no cover - parse guard
                 continue
 
-            props = set(facts.props.get(f"{pascalize(comp)}Props", {}).keys())
+            # A `<Name>Props` type alias (e.g. the charter's discriminated
+            # value-mode | callback-mode union) resolves into its arms; the
+            # controlled contract is satisfied by the union surface as a whole
+            # (the value-mode arm carries `value` / `defaultValue` / `onChange`).
+            # An unresolvable alias contributes no props — the missing-API
+            # errors below fire, and component_api / shared_props_base report
+            # the alias itself.
+            props_name = f"{pascalize(comp)}Props"
+            surface = resolve_props_surface(path, props_name, facts)
+            arms = surface.arms if surface is not None and not surface.error else [props_name]
+            props: set[str] = set()
+            for arm in arms:
+                props |= set(facts.props.get(arm, {}).keys())
             posix = path.as_posix()
 
             if not ({"value", "checked"} & props):

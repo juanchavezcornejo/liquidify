@@ -60,6 +60,56 @@ def _run_on(content: str, fake_tokens: Path, suffix: str = ".tsx") -> list:
 # ---------------------------------------------------------------------------
 
 
+class TestStyleWordBoundaryTightening:
+    """§6.8/§12 gate table: tighten the inline-style word-boundary regex.
+
+    `INLINE_STYLE_RE = re.compile(r'\\bstyle\\s*=\\s*\\{')` matches on a
+    `\\b` boundary that fires between a hyphen and a following word char —
+    so a plain DOM data-attribute name like `data-gauge-style={variant}`
+    (an attribute NAME, not the banned `style=` prop) trips the same regex
+    as a real `style={{...}}` object literal. Gauge dodges this false
+    positive today with an object-spread contortion
+    (`{...{"data-gauge-style": variant}}`, `gauge.tsx:264`) purely so the
+    "-style" substring never sits next to `={` in source text. Once the
+    regex requires `style` to be a whole, non-compound attribute name, that
+    contortion has no reason to exist and can be removed.
+    """
+
+    def test_compound_dash_attribute_named_style_is_not_flagged(self, fake_tokens: Path):
+        content = '<div data-gauge-style={variant} />\n'
+        reports = _run_on(content, fake_tokens)
+        assert reports == [], [r.message for r in reports]
+
+    def test_other_compound_dash_style_attribute_is_not_flagged(self, fake_tokens: Path):
+        content = '<div data-foo-style={x} />\n'
+        reports = _run_on(content, fake_tokens)
+        assert reports == [], [r.message for r in reports]
+
+    def test_real_inline_style_prop_is_still_flagged(self, fake_tokens: Path):
+        # Regression guard: the tightened regex must not stop catching the
+        # actual banned prop.
+        content = "<div style={{ color: 'red' }} />\n"
+        reports = _run_on(content, fake_tokens)
+        assert any('Inline style' in r.message for r in reports)
+
+    def test_gauge_plain_jsx_attribute_form_needs_no_spread_contortion(self, fake_tokens: Path):
+        # Pins the actual deletion this fix enables: Gauge can go back to
+        # writing `data-gauge-style={variant}` as an ordinary JSX attribute
+        # instead of routing it through an object-spread purely to dodge this
+        # checker (gauge.tsx:257-267 "Built as a spread object ... purely so
+        # the -style suffix ... never sits directly next to an equals-brace
+        # pair").
+        content = (
+            "<div\n"
+            "  data-gauge-style={variant}\n"
+            '  data-tint={isCapacity ? tint : undefined}\n'
+            "  className=\"lq-gauge\"\n"
+            "/>\n"
+        )
+        reports = _run_on(content, fake_tokens)
+        assert reports == [], [r.message for r in reports]
+
+
 class TestInlineStyleException:
     def test_token_only_inline_style_is_exempt(self, fake_tokens: Path):
         content = (

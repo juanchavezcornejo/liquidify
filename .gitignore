@@ -15,6 +15,11 @@ build/
 out/
 .turbo/
 *.tsbuildinfo
+# TS project-reference verification build (LQ-audit Phase 4 §12/§14) — real
+# `tsc -b` emit target, kept separate from tsup's `dist/` so the composite
+# graph's incremental .d.ts output never collides with the publishable
+# bundle. See project_references_fresh checker + tsconfig.json (root).
+.tsbuild/
 
 # ── Test / coverage artefacts ────────────────────────────────────────────────
 coverage/

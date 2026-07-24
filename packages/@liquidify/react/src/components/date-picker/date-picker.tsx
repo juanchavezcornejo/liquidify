@@ -6,60 +6,47 @@
  * The web analogue of SwiftUI `DatePicker(_:selection:)` with
  * `.datePickerStyle(.graphical)`: a header naming the visible month, a row of
  * weekday initials, and a 7-column grid of day cells, one of which may be
- * selected. Renders Apple's Liquid Glass material on its own frosted card
- * surface via the CSS/SVG glass engine (ADR-0009) — the card material is a
- * fixed engine detail the component owns, mirroring Picker's popover panel
- * and Segmented's track; there is no `material` / `perf` prop.
+ * selected. Renders Apple's Liquid Glass on its own frosted card via the
+ * CSS/SVG engine (ADR-0009) — a fixed engine detail (no `material`/`perf`).
  *
- * DatePicker is a real interactive, controlled control (unlike
- * `Label`/`LabeledContent`/`Divider`/`Gauge`): it extends {@link ControlProps}
- * (ADR-0023) — tint-free, non-sized — and adds the value-bearing controlled
- * triad `value` / `defaultValue` / `onChange` (ADR-0015), typed `Date` rather
- * than the catalog's usual `string` (a deliberate, documented narrowing: a
- * calendar date is a continuous domain, not an enumerable option set like
- * Picker/Segmented). The displayed month (`visibleMonth`) is separate
- * internal state, never exposed as a prop: the prev/next chevrons and
- * `PageUp`/`PageDown` move it without touching `value`; selecting a day sets
- * `value`, fires `onChange`, and — only when reachable from an external
- * `value`/`defaultValue` change — syncs `visibleMonth` to match.
+ * It extends {@link ControlProps}`<HTMLDivElement>` (ADR-0023; charter §4 — the
+ * root is a `<div role="group">`, so `ref` is the concrete `HTMLDivElement`)
+ * and routes the controlled triad `value` / `defaultValue` / `onChange`
+ * (ADR-0015) through the shared {@link useControllableState} machine, typed
+ * `Date` rather than the catalog's usual `string` (a documented narrowing).
+ * `visibleMonth` is separate internal state (never a prop): chevrons and
+ * `PageUp`/`PageDown` move it without touching `value`; any external
+ * `value`/`defaultValue` change syncs it and the roving-tabindex stop.
  *
- * Follows the W3C APG "Date Picker Dialog" grid keyboard pattern (the bare
- * calendar grid, not the popover/dialog chrome around a date field), reusing
- * the roving-tabindex + `onKeyDown` idiom from `segmented-control.tsx`: one
- * day cell carries `tabindex="0"` at a time (the selected day if visible,
- * else the first day of `visibleMonth`), arrow keys move the stop (crossing a
- * month boundary re-navigates `visibleMonth`), `Home`/`End` jump within the
- * focused week, `PageUp`/`PageDown` change month, and `Enter`/`Space` commits
- * the focused day as `value`.
- *
- * Unlike Toggle/Slider/Segmented, DatePicker binds no `useLiquidLens` — there
- * is no glass thumb/pill/band that glides. Selecting a day or moving
- * `visibleMonth` re-renders the grid's content directly; the thing that
- * repositions per interaction is the roving-tabindex focus, not a moving
- * glass element.
+ * Follows the W3C APG "Date Picker Dialog" grid keyboard pattern, reusing the
+ * roving-tabindex + `onKeyDown` idiom from `segmented-control.tsx`: one day
+ * cell is `tabindex="0"` at a time, arrows move the stop, `Home`/`End` jump
+ * within the week, `PageUp`/`PageDown` page months, `Enter`/`Space` commits. No
+ * `useLiquidLens` — the moving part is focus, not a glass element.
  *
  * @remarks
- * Spec: LQ-738. Design-driven build (the simulator-reference pipeline was
- * skipped per explicit human instruction, the same posture as Label/
- * ContextMenu) — the authoritative visual reference is a single SwiftUI
- * `.graphical` screenshot documented in `tmp/refs/date-picker/understand.md`.
- * Geometry and colour resolve entirely through `var(--lq-*)` tokens via
- * class/`data-*` selectors in `styles.css`; no raw units live in source
- * (ADR-0003). Sunday-first week order and English month/weekday names are
- * hardcoded in v1 (no locale/`firstDayOfWeek` configuration).
- *
- * @example
- * ```tsx
- * <DatePicker aria-label="Due date" value={due} onChange={setDue} />
- * ```
+ * Spec: LQ-738 (Phase 3 migration: LQ-747). Design-driven build; tokens-only
+ * (ADR-0003). Month/weekday names and day numerals localize through `Intl`
+ * (`locale` / `firstDayOfWeek` / `calendar`); with all three omitted the output
+ * is the historic `en-US` / Sunday-first calendar.
  */
 import { useGlass } from "@liquidify/glass"
-import { type AriaAttributes, type KeyboardEvent, type ReactElement, useEffect, useRef, useState } from "react"
+import { type AriaAttributes, type KeyboardEvent, type ReactElement, useEffect, useMemo, useRef, useState } from "react"
 import { Icon } from "../../icon"
 import type { ControlProps } from "../../liquid-component-props"
-import { addDays, addMonths, buildMonthMatrix, daysInMonth, isSameDay } from "../../shared/date-math"
+import { resolveCalendarFormat } from "../../shared/calendar-format"
+import {
+  addDays,
+  addMonths,
+  buildMonthMatrix,
+  dayOrdinal,
+  daysInMonth,
+  isSameDay,
+  isValidDate,
+} from "../../shared/date-math"
 import { useForwardedRef } from "../../shared/merge-refs"
-import "../../styles.css"
+import type { LabelProps } from "../../shared/text-label"
+import { useControllableState } from "../../shared/use-controllable-state"
 import { Wheel } from "../../shared/wheel"
 import { DisclosureGroup } from "../disclosure-group/disclosure-group"
 import type { PickerItem } from "../picker/picker"
@@ -67,9 +54,8 @@ import { Text } from "../text/text"
 
 export type { ControlProps } from "../../liquid-component-props"
 
-// Pure date-math helpers live in shared/date-math.ts (component_loc L26) and
-// are re-exported here for the public/test surface (spec Acceptance criteria
-// #2: "Exported for independent unit testing").
+// Pure date-math helpers live in shared/date-math.ts, re-exported here for the
+// public/test surface (spec Acceptance criteria #2: unit-tested independently).
 export {
   addDays,
   addMonths,
@@ -80,110 +66,116 @@ export {
   startOfMonth,
 } from "../../shared/date-math"
 
-// ---------------------------------------------------------------------------
-// Internal formatting — Sunday-first, English, hardcoded (spec: no
-// localization in v1). Not exported: presentation detail, not date-math.
-// ---------------------------------------------------------------------------
-
-const MONTH_NAMES = [
-  "January",
-  "February",
-  "March",
-  "April",
-  "May",
-  "June",
-  "July",
-  "August",
-  "September",
-  "October",
-  "November",
-  "December",
-] as const
-
-const WEEKDAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"] as const
-const WEEKDAY_ABBR = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"] as const
-
-// The header's disclosed month/year wheel selectors (spec ## Anatomy). `value`
-// is the month INDEX as a string ("0".."11", the `Date#getMonth()` convention)
-// so it round-trips through `visible.month` via a plain `Number(next)`.
-const MONTH_ITEMS: readonly PickerItem[] = MONTH_NAMES.map((name, i) => ({ value: String(i), label: name }))
-
-// A fixed, deterministic year range for the year wheel — NOT `new Date()`-
-// derived (would make the wheel depend on the run date, breaking deterministic
-// snapshots). 1900–2100 (201 rows) generously brackets any realistic
-// birthday/anniversary/due-date use case.
+// Deterministic fallback bounds for the year wheel when neither `min` nor `max`
+// narrows the range — NOT `new Date()`-derived (would depend on the run date).
 const YEAR_RANGE_START = 1900
 const YEAR_RANGE_END = 2100
-const YEAR_ITEMS: readonly PickerItem[] = Array.from({ length: YEAR_RANGE_END - YEAR_RANGE_START + 1 }, (_, i) => {
-  const year = YEAR_RANGE_START + i
-  return { value: String(year), label: String(year) }
-})
 
-const monthYearLabel = (year: number, month: number): string => `${MONTH_NAMES[month]} ${year}`
-const fullDateLabel = (d: Date): string => `${d.getDate()} ${MONTH_NAMES[d.getMonth()]} ${d.getFullYear()}`
+const monthOf = (d: Date): { year: number; month: number } => ({ year: d.getFullYear(), month: d.getMonth() })
 const pad2 = (n: number): string => String(n).padStart(2, "0")
 const isoDate = (d: Date): string => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`
-const monthOf = (d: Date): { year: number; month: number } => ({ year: d.getFullYear(), month: d.getMonth() })
 
-/** The roving-tabindex stop: `selected` if it lies in `vm`, else `vm`'s first day. */
-const rovingDay = (vm: { year: number; month: number }, selected: Date): Date =>
-  vm.year === selected.getFullYear() && vm.month === selected.getMonth() ? selected : new Date(vm.year, vm.month, 1)
+// Drop an Invalid Date (`new Date("nonsense")` → NaN) so malformed input never
+// corrupts the grid's arithmetic — the sanitized value falls back to default.
+const sanitize = (d: Date | undefined): Date | undefined => (d !== undefined && isValidDate(d) ? d : undefined)
 
 /**
  * Props for the {@link DatePicker} component.
  *
- * Extends {@link ControlProps} (ADR-0023) — the plain, tint-free, non-sized
- * control base (the same base Picker itself extends): no `tint` (the accent
- * is always `--lq-color-accent`), no `size` (geometry is fixed — no
- * `.controlSize` reference exercises `.graphical`), and no `material`/`perf`
- * (the frosted card material is a fixed engine detail, never a consumer
- * knob).
+ * Extends {@link ControlProps}`<HTMLDivElement>` (ADR-0023; charter §4) — the
+ * plain, tint-free, non-sized control base, narrowed to the concrete
+ * `role="group"` root: no `tint`, no `size`, no `material`/`perf` (the frosted
+ * card material is a fixed engine detail).
  *
  * @remarks
- * DatePicker renders no visible title of its own (SwiftUI hides the label in
- * `.graphical`), so an accessible name **must** be supplied via `aria-label`
- * / `aria-labelledby`.
+ * `.graphical` renders no visible title, so an accessible name **must** be
+ * supplied via `aria-label` / `aria-labelledby`.
  */
-export interface DatePickerProps extends ControlProps, Pick<AriaAttributes, "aria-label" | "aria-labelledby"> {
+export interface DatePickerProps
+  extends ControlProps<HTMLDivElement>,
+    Pick<AriaAttributes, "aria-label" | "aria-labelledby"> {
   /**
-   * Controlled selection. Passing this switches DatePicker to controlled
-   * mode: the rendered selection always reflects this `Date` and the
-   * consumer owns it via {@link DatePickerProps.onChange}. Continuous-domain
-   * `Date`, not the catalog's usual `string` — a deliberate narrowing of the
-   * ADR-0015 shape (see spec `## Variants`).
+   * Controlled selection. Passing this switches DatePicker to controlled mode
+   * (consumer owns it via {@link DatePickerProps.onChange}). Continuous-domain
+   * `Date`, not the catalog's usual `string` — a documented narrowing of the
+   * ADR-0015 shape. An Invalid Date is rejected (dev warning) and the control
+   * falls back to its deterministic default.
    */
   readonly value?: Date
 
   /**
-   * Uncontrolled seed for the internal selection (ignored once
-   * {@link DatePickerProps.value} is supplied).
+   * Uncontrolled seed (ignored once {@link DatePickerProps.value} is supplied).
+   * For deterministic SSR, supply this; otherwise the seed resolves to the
+   * client's "today" at mount.
    *
-   * @defaultValue today's date at runtime
+   * @defaultValue today's date, resolved once at mount
    */
   readonly defaultValue?: Date
 
   /**
-   * Fires with the next selected `Date` whenever a day is committed —
-   * `Enter`/`Space` on the focused day, or a pointer tap/click on any day
-   * cell. Always called, in both controlled and uncontrolled modes. Never
-   * fires for `visibleMonth` navigation (chevrons / `PageUp`/`PageDown`
-   * alone).
+   * Fires with the next selected `Date` whenever a day is committed
+   * (`Enter`/`Space` or tap/click), in both modes. Never fires for
+   * `visibleMonth` navigation, nor for a disabled or out-of-`[min,max]` day.
    */
   readonly onChange?: (next: Date) => void
 
   /**
-   * When `true`, the whole control is dimmed, `aria-disabled`/`data-disabled`
-   * are set on the root, `pointer-events: none` suppresses interaction, every
-   * day cell is removed from the tab order (`tabindex="-1"`), and both
-   * chevron `<button>`s carry the native `disabled` attribute.
+   * Earliest selectable day (inclusive). Days before `min` are `aria-disabled`
+   * + `data-disabled`, non-selectable, and excluded from the roving tabindex;
+   * `min`'s year lowers the year wheel's range. Invalid → ignored (dev warning).
+   * The web analogue of `DatePicker(_:in:)`'s lower bound.
+   */
+  readonly min?: Date
+
+  /**
+   * Latest selectable day (inclusive) — the upper-bound counterpart of
+   * {@link DatePickerProps.min}; `max`'s year raises the year wheel's range.
+   */
+  readonly max?: Date
+
+  /**
+   * BCP-47 locale for `Intl` month/weekday names and day numerals. Omitting it
+   * reproduces the historic `en-US` output exactly.
+   *
+   * @defaultValue `"en-US"`
+   */
+  readonly locale?: string
+
+  /**
+   * First weekday column, `0` (Sunday) … `6` (Saturday) — reorders the weekday
+   * headers and the leading-pad offset. When omitted, derived from `locale`
+   * (`Intl.Locale#getWeekInfo`), else `0`. The analogue of `Calendar.firstWeekday`.
+   *
+   * @defaultValue derived from `locale`, else `0` (Sunday)
+   */
+  readonly firstDayOfWeek?: 0 | 1 | 2 | 3 | 4 | 5 | 6
+
+  /**
+   * `Intl` calendar id for name/numeral formatting only (the grid stays
+   * Gregorian in v1; alternate-calendar arithmetic is out of scope). When
+   * omitted, derived from `locale`, else `"gregory"`.
+   *
+   * @defaultValue derived from `locale`, else `"gregory"`
+   */
+  readonly calendar?: string
+
+  /**
+   * Per-instance typography overrides for the header's month-year label,
+   * threaded verbatim into the internal `DisclosureGroup`'s own `labelProps`
+   * (ADR-0028). Omitted → DisclosureGroup's headline/bold/primary defaults.
+   */
+  readonly labelProps?: LabelProps
+
+  /**
+   * When `true`, dims the control, sets `aria-disabled`/`data-disabled` on the
+   * root, removes every day cell from the tab order, and natively disables both
+   * chevron `<button>`s.
    */
   readonly disabled?: boolean
 
   /**
-   * Visual style — a single-member, forward-compatible axis (mirrors how
-   * Picker tables its multi-member `variant`). `"graphical"` (the month-grid
-   * calendar) is the default and the ONLY member in v1; SwiftUI's `.compact`
-   * and `.wheel` `datePickerStyle`s are Out of scope.
+   * Visual style — a single-member, forward-compatible axis. `"graphical"` is
+   * the default and only member in v1; `.compact`/`.wheel` are Out of scope.
    *
    * @defaultValue `"graphical"`
    */
@@ -193,22 +185,13 @@ export interface DatePickerProps extends ControlProps, Pick<AriaAttributes, "ari
 /**
  * DatePicker — the glass month-grid calendar of `\@liquidify/react`.
  *
- * Renders a `<div role="group">` (the frosted `useGlass` card surface)
- * containing a header (a `DisclosureGroup`-driven month-year label that
- * discloses two `Picker variant="wheel"` selectors for month/year + real
- * prev/next chevron `<button>`s), a `role="row"` of seven `role="columnheader"`
- * weekday cells, and a `role="grid"` of `role="row"`/`role="gridcell"` day
- * cells built from the pure {@link buildMonthMatrix} helper. No glass thumb —
- * selection and month navigation re-render the grid directly; the moving part
- * is the roving-tabindex focus.
+ * Renders a `<div role="group">` (the frosted `useGlass` card) with a
+ * `DisclosureGroup`-driven month-year header (disclosing two `Picker wheel`
+ * selectors) + prev/next chevron `<button>`s, a `role="row"` of seven
+ * `role="columnheader"` weekday cells, and a `role="grid"` of `role="gridcell"`
+ * day cells from the pure {@link buildMonthMatrix} helper.
  *
  * @param props - See {@link DatePickerProps}.
- *
- * @remarks
- * - Named export only. No default export (ADR-0016, biome).
- * - Styling tokens-only (ADR-0003).
- * - Glass surface via `useGlass({ material: "frosted" })` — a fixed engine
- *   detail, never a consumer knob.
  *
  * @example
  * ```tsx
@@ -219,6 +202,12 @@ export const DatePicker = ({
   value,
   defaultValue,
   onChange,
+  min: minProp,
+  max: maxProp,
+  locale,
+  firstDayOfWeek,
+  calendar,
+  labelProps,
   disabled = false,
   variant = "graphical",
   className,
@@ -226,43 +215,106 @@ export const DatePicker = ({
   "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledby,
 }: DatePickerProps): ReactElement => {
-  const isControlled = value !== undefined
-  const [internalValue, setInternalValue] = useState<Date>(() => defaultValue ?? new Date())
-  const selected = isControlled ? (value as Date) : internalValue
+  const safeValue = sanitize(value)
+  const safeDefault = sanitize(defaultValue)
+  const min = sanitize(minProp)
+  const max = sanitize(maxProp)
+
+  // "today" is resolved ONCE per mount (stable seed + data-today marker), never
+  // recomputed per render — so an uncontrolled default never drifts and SSR is
+  // deterministic with a supplied `defaultValue`.
+  const todayRef = useRef<Date | null>(null)
+  if (todayRef.current === null) todayRef.current = new Date()
+  const today = todayRef.current
+
+  // The controlled value triad (ADR-0015) via the shared machine (§6.1):
+  // mode-switch dev-warns for free. `shouldNotify: () => true` — re-selecting
+  // the selected day is a discrete action that fires `onChange`
+  // (Enter-on-selected-day), so value equality never suppresses it.
+  const [selected, requestSelect] = useControllableState<Date>({
+    value: safeValue,
+    defaultValue: safeDefault ?? today,
+    onChange,
+    shouldNotify: () => true,
+    componentName: "DatePicker",
+    propName: "value",
+  })
+  const isControlled = safeValue !== undefined
+
+  // Day-granular `[min,max]` membership (a time-of-day component never tips a
+  // boundary day). An out-of-range day is disabled and never the roving stop.
+  const outOfRange = (d: Date): boolean =>
+    (min !== undefined && dayOrdinal(d) < dayOrdinal(min)) || (max !== undefined && dayOrdinal(d) > dayOrdinal(max))
+
+  const firstFocusableDay = (vm: { year: number; month: number }): Date => {
+    const total = daysInMonth(vm.year, vm.month)
+    for (let day = 1; day <= total; day++) {
+      const date = new Date(vm.year, vm.month, day)
+      if (!outOfRange(date)) return date
+    }
+    return new Date(vm.year, vm.month, 1)
+  }
+
+  /** The roving-tabindex stop: `sel` if it lies in `vm` and is in range, else `vm`'s first focusable day. */
+  const rovingDay = (vm: { year: number; month: number }, sel: Date): Date =>
+    vm.year === sel.getFullYear() && vm.month === sel.getMonth() && !outOfRange(sel) ? sel : firstFocusableDay(vm)
 
   const [visible, setVisible] = useState(() => monthOf(selected))
   const [focusedDay, setFocusedDay] = useState<Date>(() => rovingDay(monthOf(selected), selected))
   const [gridFocused, setGridFocused] = useState(false)
 
-  const [, setRootRef] = useForwardedRef<HTMLElement>(forwardedRef)
+  const [, setRootRef] = useForwardedRef<HTMLDivElement>(forwardedRef)
   const gridRef = useRef<HTMLDivElement>(null)
   const pendingFocusRef = useRef<string | null>(null)
 
-  // The frosted card material is a fixed engine detail (spec ## Anatomy) —
-  // never a consumer prop, mirroring Picker's popover panel.
+  const format = useMemo(
+    () => resolveCalendarFormat({ locale, firstDayOfWeek, calendar }),
+    [locale, firstDayOfWeek, calendar],
+  )
+
+  // The frosted card material is a fixed engine detail, never a consumer prop.
   const {
     props: { className: glassClassName, ...glassAttrs },
   } = useGlass({ className, material: "frosted" })
 
-  // Sync `visibleMonth` (+ the roving stop) when a CONTROLLED `value` moves
-  // outside the currently visible month from OUTSIDE the grid (spec ##
-  // Interaction "visibleMonth: M → M' (sync)"). In-grid keyboard/pointer
-  // selection always targets a day already inside `visible`, so this effect
-  // is the only path that can desync the two.
+  // Dev-only: warn on an Invalid Date so the silent fall-back is a diagnosed
+  // choice. `error` read off `console` at call time keeps test spies observable.
   useEffect(() => {
-    if (value === undefined) return
-    const vm = monthOf(value)
-    if (vm.year !== visible.year || vm.month !== visible.month) {
-      setVisible(vm)
-      setFocusedDay(value)
+    if (process.env.NODE_ENV === "production") return
+    for (const [name, raw] of [
+      ["value", value],
+      ["defaultValue", defaultValue],
+      ["min", minProp],
+      ["max", maxProp],
+    ] as const) {
+      if (raw !== undefined && !isValidDate(raw)) {
+        const { error: reportInvalid } = console
+        reportInvalid(`DatePicker: the \`${name}\` prop is an invalid Date and was ignored.`)
+      }
     }
-  }, [value, visible.year, visible.month])
+  }, [value, defaultValue, minProp, maxProp])
 
-  // Move real DOM focus to the roving-tabindex cell after a keyboard-driven
-  // navigation re-renders the grid (a month-boundary crossing swaps every day
-  // cell's underlying Date, so the target element does not exist yet at
-  // handler time) — deferred via the pending-focus ref so only an EXPLICIT
-  // navigation request steals focus, never an external prop sync.
+  // Sync `visibleMonth` + the roving stop on ANY external `value` change —
+  // same-month OR cross-month (audit §6.10: the old effect only synced on a
+  // month-boundary crossing, so a same-month A→B left `tabindex="0"` on the
+  // stale day — a W3C APG grid violation). Keyed on the selected day's identity
+  // so an in-grid chevron nav (changes `visible`, not `selected`) never re-pins.
+  const selectedKey = `${selected.getFullYear()}-${selected.getMonth()}-${selected.getDate()}`
+  const prevSelectedKeyRef = useRef(selectedKey)
+  useEffect(() => {
+    if (!isControlled) {
+      prevSelectedKeyRef.current = selectedKey
+      return
+    }
+    if (prevSelectedKeyRef.current === selectedKey) return
+    prevSelectedKeyRef.current = selectedKey
+    const vm = monthOf(selected)
+    setVisible((cur) => (cur.year === vm.year && cur.month === vm.month ? cur : vm))
+    setFocusedDay(selected)
+  }, [isControlled, selectedKey, selected])
+
+  // Move real DOM focus to the roving cell after a keyboard nav re-renders the
+  // grid; deferred via the pending-focus ref so only an EXPLICIT nav steals it.
   // biome-ignore lint/correctness/useExhaustiveDependencies: `focusedDay` is not read in the body — it is the intentional RE-RUN TRIGGER (a ref alone would not re-fire the effect when a new focus request is queued).
   useEffect(() => {
     const iso = pendingFocusRef.current
@@ -271,14 +323,9 @@ export const DatePicker = ({
     gridRef.current?.querySelector<HTMLElement>(`[data-date="${iso}"]`)?.focus()
   }, [focusedDay])
 
-  const commit = (next: Date): void => {
-    if (!isControlled) setInternalValue(next)
-    onChange?.(next)
-  }
-
   const selectDay = (date: Date): void => {
-    if (disabled) return
-    commit(date)
+    if (disabled || outOfRange(date)) return
+    requestSelect(date)
     setFocusedDay(date)
     pendingFocusRef.current = isoDate(date)
   }
@@ -291,29 +338,24 @@ export const DatePicker = ({
   }
 
   // The shared "move visibleMonth only" primitive — every navigation surface
-  // (nav chevrons, the disclosed month/year wheels, and indirectly PageUp/
-  // PageDown via pageMonth below) funnels through this so `value`/`onChange`
-  // stay untouched and the roving-tabindex stop always lands on a day that
-  // actually exists in the new `vm` (spec ## Interaction).
+  // (chevrons, the month/year wheels, PageUp/PageDown) funnels through this so
+  // `value`/`onChange` stay untouched and the roving stop lands on a day that
+  // exists (and is in range) in the new `vm` (spec ## Interaction).
   const navigateToMonth = (vm: { year: number; month: number }): void => {
     setVisible(vm)
     setFocusedDay(rovingDay(vm, selected))
   }
 
-  // No internal `disabled` guard here: both call sites are the chevron
-  // `<button disabled={disabled}>`s, whose NATIVE disabled attribute already
-  // fully suppresses the click (no onClick fires) in both real browsers and
-  // jsdom — mirrors Toggle/DisclosureGroup, which likewise rely on the native
-  // attribute rather than duplicating the check in the handler.
+  // No internal `disabled` guard: both call sites are chevron `<button
+  // disabled={disabled}>`s whose native disabled attribute already suppresses
+  // the click (mirrors Toggle/DisclosureGroup).
   const goToAdjacentMonth = (dir: 1 | -1): void => {
     navigateToMonth(monthOf(addMonths(new Date(visible.year, visible.month, 1), dir)))
   }
 
-  // The disclosed month/year wheels (spec ## Anatomy): selecting a row
-  // navigates `visibleMonth` exactly like the nav chevrons — no `value`
-  // change, no `onChange` (spec ## Interaction). Each Picker is fully
-  // controlled off `visible`, so it also stays in sync when the chevrons or
-  // PageUp/PageDown move the month from elsewhere.
+  // The disclosed month/year wheels navigate `visibleMonth` like the chevrons —
+  // no `value`/`onChange`. Each Picker is controlled off `visible`, so it stays
+  // in sync when the chevrons or PageUp/PageDown move the month elsewhere.
   const handleMonthChange = (next: string): void => {
     navigateToMonth({ year: visible.year, month: Number(next) })
   }
@@ -376,9 +418,22 @@ export const DatePicker = ({
     }
   }
 
-  const matrix = buildMonthMatrix(visible.year, visible.month)
-  const today = new Date()
-  const headerLabel = monthYearLabel(visible.year, visible.month)
+  const monthItems = useMemo<readonly PickerItem[]>(
+    () => Array.from({ length: 12 }, (_, i) => ({ value: String(i), label: format.monthName(i) })),
+    [format],
+  )
+  const yearItems = useMemo<readonly PickerItem[]>(() => {
+    const start = min !== undefined ? min.getFullYear() : YEAR_RANGE_START
+    const end = max !== undefined ? max.getFullYear() : YEAR_RANGE_END
+    return Array.from({ length: Math.max(0, end - start) + 1 }, (_, i) => {
+      const year = start + i
+      return { value: String(year), label: format.formatNumber(year) }
+    })
+  }, [format, min, max])
+
+  const weekdayOrder = Array.from({ length: 7 }, (_, i) => (format.firstDayOfWeek + i) % 7)
+  const matrix = buildMonthMatrix(visible.year, visible.month, format.firstDayOfWeek)
+  const headerLabel = format.monthYearLabel(visible.year, visible.month)
 
   return (
     // biome-ignore lint/a11y/useSemanticElements: a labelled calendar card is a WAI-ARIA group, not a native landmark/form element.
@@ -395,18 +450,17 @@ export const DatePicker = ({
       className={["lq-date-picker", glassClassName].filter(Boolean).join(" ")}
     >
       <div className="lq-date-picker-header">
-        {/* Month/year disclosure (spec ## Anatomy): a real DisclosureGroup, not
-            a glyph. Uncontrolled (`defaultExpanded={false}`) — its own
-            open/closed state is internal UI state DatePickerProps never
-            exposes (spec ## Interaction), orthogonal to the nav chevrons and
-            grid below, which stay mounted regardless. DisclosureGroup's own
-            defaults already give the label headline/bold/primary and the
-            chevron an accent tint — no per-instance overrides needed. */}
-        <DisclosureGroup label={headerLabel} defaultExpanded={false} disabled={disabled} animated={false}>
-          {/* One two-column wheel (month · year) under a single shared band,
-              controlled off `visible` (stays in sync with nav-chevron /
-              PageUp/PageDown moves too). Selecting a row navigates visibleMonth
-              only (spec ## Interaction) — never value/onChange. */}
+        {/* Month/year disclosure: a real, uncontrolled DisclosureGroup.
+            `labelProps` threads consumer header typography into its own seam. */}
+        <DisclosureGroup
+          label={headerLabel}
+          labelProps={labelProps}
+          defaultExpanded={false}
+          disabled={disabled}
+          animated={false}
+        >
+          {/* Two-column wheel (month · year), controlled off `visible`. Selecting
+              a row navigates visibleMonth only. Year range derives from [min,max]. */}
           <div className="lq-date-picker-monthyear">
             <Wheel
               ariaLabel="Month and year"
@@ -414,13 +468,13 @@ export const DatePicker = ({
               columns={[
                 {
                   ariaLabel: "Month",
-                  items: MONTH_ITEMS,
+                  items: monthItems,
                   selectedValue: String(visible.month),
                   onSelect: handleMonthChange,
                 },
                 {
                   ariaLabel: "Year",
-                  items: YEAR_ITEMS,
+                  items: yearItems,
                   selectedValue: String(visible.year),
                   onSelect: handleYearChange,
                 },
@@ -428,9 +482,7 @@ export const DatePicker = ({
             />
           </div>
         </DisclosureGroup>
-        {/* Prev/next chevrons page the day grid; pinned to the header's
-            top-right regardless of the disclosure's expanded/collapsed
-            height (spec ## Anatomy) — always mounted alongside the grid. */}
+        {/* Prev/next chevrons page the day grid, pinned to the header's top-right. */}
         <div className="lq-date-picker-nav">
           <button
             type="button"
@@ -467,24 +519,24 @@ export const DatePicker = ({
       >
         {/* biome-ignore lint/a11y/useFocusableInteractive lint/a11y/useSemanticElements: the weekday LABEL row is intentionally never focusable (it names columns, it is not a data row) — role="row" on a plain <div>, not a native <tr>, matching the grid root's own div+role choice. */}
         <div role="row" className="lq-date-picker-weekdays">
-          {WEEKDAY_ABBR.map((abbr, i) => (
+          {weekdayOrder.map((weekday) => (
             // biome-ignore lint/a11y/useFocusableInteractive lint/a11y/useSemanticElements: a column-header LABEL is never a roving-tabindex stop (only day gridcells are, spec ## Accessibility) — role="columnheader" on a plain <div>, not a native <th>.
-            <div key={abbr} role="columnheader" aria-label={WEEKDAY_NAMES[i]} className="lq-date-picker-weekday">
+            <div
+              key={weekday}
+              role="columnheader"
+              aria-label={format.weekdayLong(weekday)}
+              className="lq-date-picker-weekday"
+            >
               <Text variant="caption" color="secondary" transform="uppercase">
-                {abbr}
+                {format.weekdayAbbr(weekday)}
               </Text>
             </div>
           ))}
         </div>
         {matrix.map((week, wi) => {
-          // A week with no in-month day at all (the 6th row pads out short
-          // months, e.g. September 2021) exposes NO accessible row children —
-          // every cell is aria-hidden — so it must not claim role="row"
-          // either (axe aria-required-children): a row-less div still holds
-          // the geometry, but carries no ARIA row semantics. `role` is a
-          // dynamic ternary here (never a literal "row"), which is also why
-          // biome's useSemanticElements/useFocusableInteractive do not fire
-          // on this element the way they do on the literal-role rows above.
+          // An all-pad week (the 6th row of a short month) exposes no accessible
+          // row children, so it must not claim role="row" either (axe
+          // aria-required-children): a row-less div holds only the geometry.
           const hasRealDay = week.some((d) => d !== null)
           return (
             <div
@@ -503,23 +555,26 @@ export const DatePicker = ({
                 }
                 const isSelected = isSameDay(date, selected)
                 const isRoving = isSameDay(date, focusedDay)
+                const isOutOfRange = outOfRange(date)
                 return (
                   // biome-ignore lint/a11y/useKeyWithClickEvents: Enter/Space activation is handled by the GRID's delegated onKeyDown (the roving-tabindex + onKeyDown idiom from segmented-control.tsx), not a per-cell handler.
                   // biome-ignore lint/a11y/useSemanticElements: role="gridcell" on a plain <div>, not a native <td> — mirrors the grid/row/columnheader div+role choices above.
                   <div
                     key={isoDate(date)}
                     role="gridcell"
-                    tabIndex={disabled ? -1 : isRoving ? 0 : -1}
+                    tabIndex={disabled || isOutOfRange ? -1 : isRoving ? 0 : -1}
                     aria-selected={isSelected}
-                    aria-label={fullDateLabel(date)}
+                    aria-disabled={isOutOfRange || undefined}
+                    aria-label={format.fullDateLabel(date)}
                     data-date={isoDate(date)}
                     data-selected={isSelected || undefined}
+                    data-disabled={isOutOfRange || undefined}
                     data-today={isSameDay(date, today) || undefined}
                     className="lq-date-picker-day"
                     onClick={() => selectDay(date)}
                   >
-                    <Text variant="body" color="primary">
-                      {date.getDate()}
+                    <Text variant="body" color={isOutOfRange ? "tertiary" : "primary"}>
+                      {format.formatNumber(date.getDate())}
                     </Text>
                   </div>
                 )

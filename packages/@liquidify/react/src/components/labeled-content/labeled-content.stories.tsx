@@ -45,7 +45,7 @@ export const Default: Story = {
 
       <StoryBlock
         title="Icons"
-        details="The With icon label row: a <Label> (dot.radiowaves.right glyph + Bluetooth) composed as the LabeledContent label, value On. Label's default body/primary matches LabeledContent's own label typography, so no titleProps override is needed."
+        details="The With icon label row: a <Label> (dot.radiowaves.right glyph + Bluetooth) composed as the LabeledContent label, value On. Label's default body/primary matches LabeledContent's own label typography, so no labelProps override is needed."
       >
         <Block>
           <LabeledContent label={<Label title="Bluetooth" icon={<Icon name="dot.radiowaves.right" />} />} value="On" />

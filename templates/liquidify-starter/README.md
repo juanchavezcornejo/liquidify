@@ -15,6 +15,22 @@ pnpm install
 pnpm dev
 ```
 
+### Pre-publication note
+
+This template pins `@liquidify/*` packages to `workspace:*`, which resolves to the
+current workspace versions during monorepo development. Once the Liquidify packages
+are published, update `package.json` to pin specific versions:
+
+```json
+{
+  "@liquidify/glass": "^0.1.0",
+  "@liquidify/react": "^0.1.0",
+  "@liquidify/tokens": "^0.1.0"
+}
+```
+
+(Replace `0.1.0` with the published version.)
+
 ## What it shows
 
 `src/main.tsx` loads the token CSS variables and the glass stylesheet once at the

@@ -4,7 +4,9 @@
   "type": "module",
   "license": "SEE LICENSE IN LICENSE",
   "author": "Juan Chavez",
-  "engines": { "node": ">=22" },
+  "publishConfig": {
+    "access": "public"
+  },
   "description": "CSS/SVG Liquid Glass engine for @liquidify/react \u2014 SVG refraction, backdrop blur, gradient specular; no capture, no GPU pass (ADR-0011)",
   "exports": {
     ".": {
@@ -19,7 +21,7 @@
     "*.css"
   ],
   "scripts": {
-    "build": "tsup && tsc -p tsconfig.build.json && node ../../../scripts/postbuild/add-use-client.mjs",
+    "build": "tsup && tsc -p tsconfig.build.json && node ../../../scripts/postbuild/rewrite-dts-extensions.mjs && node ../../../scripts/postbuild/add-use-client.mjs",
     "prepack": "pnpm run build",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
@@ -29,7 +31,8 @@
     "react-dom": "^19.0.0"
   },
   "dependencies": {
-    "@liquidify/motion": "workspace:*"
+    "@liquidify/motion": "workspace:*",
+    "@liquidify/tokens": "workspace:*"
   },
   "devDependencies": {
     "@testing-library/jest-dom": "^6.6.3",

@@ -4,8 +4,10 @@
   "type": "module",
   "license": "SEE LICENSE IN LICENSE",
   "author": "Juan Chavez",
-  "engines": { "node": ">=22" },
-  "description": "First-party motion engine for @liquidify glass \u2014 spring integrator + shared frame scheduler + a11y-gated sensor adapters (ADR-0008/0009). No third-party animation runtime.",
+  "publishConfig": {
+    "access": "public"
+  },
+  "description": "First-party motion engine for @liquidify glass \u2014 spring integrator + shared frame scheduler (ADR-0008). No third-party animation runtime.",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -15,7 +17,7 @@
   "files": ["dist", "LICENSE"],
   "sideEffects": false,
   "scripts": {
-    "build": "tsup && tsc -p tsconfig.build.json",
+    "build": "tsup && tsc -p tsconfig.build.json && node ../../../scripts/postbuild/rewrite-dts-extensions.mjs",
     "prepack": "pnpm run build",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"

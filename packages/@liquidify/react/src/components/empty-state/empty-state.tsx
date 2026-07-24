@@ -15,7 +15,9 @@
  * icon, title, description, and the freeform {@link EmptyStateProps.children |
  * children} — is a direct flex child, so `children` (typically the primary /
  * secondary `<Button>`s) inherits the same column alignment as the copy above
- * it without any special-casing.
+ * it without any special-casing. `children` role: `accessory` (a
+ * supplementary recovery-actions slot beside the prop-driven title/
+ * description; charter §8 applicability row).
  *
  * EmptyState is **purely presentational, non-interactive, and non-sizable**:
  * it has no value, no controlled state, and is a pure function of its props,
@@ -23,6 +25,11 @@
  * lives entirely in the caller, which decides whether to mount EmptyState at
  * all, mirroring SwiftUI's `if results.isEmpty { ContentUnavailableView(...) }`
  * overlay idiom.
+ *
+ * EmptyState does not participate in the glass engine at all — it imports no
+ * `useGlass` and renders no `lq-glass` surface; it is registered in the
+ * `glass_required` non-glass presentational exemption registry (audit §7,
+ * coordinated with GroupBox/Text/Form).
  *
  * @remarks
  * Spec: LQ-tbd. Geometry, colour, and typography resolve entirely through
@@ -32,7 +39,9 @@
  * `id`s the `role="region"` accessibility wiring needs — `Text` does not yet
  * accept an `id` prop or a heading `as` value. The resolved typography is
  * byte-for-byte the same `--lq-font-size-title2` / `--lq-font-weight-bold` /
- * `--lq-color-label-*` tokens `Text` would apply.
+ * `--lq-color-label-*` tokens `Text` would apply — a documented token-parity
+ * case (charter §2 rule 5), so no `labelProps`/`descriptionProps` seam is
+ * exposed.
  *
  * @example
  * ```tsx
@@ -45,15 +54,16 @@
  * </EmptyState>
  * ```
  */
-import { useGlass } from "@liquidify/glass"
 import { type ReactElement, type ReactNode, useId } from "react"
 import type { ControlProps } from "../../liquid-component-props"
-import "../../styles.css"
 
 /**
  * Props for {@link EmptyState} — a flat presentational surface. `title` is the
  * only required member; `description`, `icon`, and `children` are independently
  * optional.
+ *
+ * `ref` forwards to the rendered `<section>` root, typed `Ref<HTMLElement>`
+ * (charter §4 — `<section>` has no narrower DOM interface than `HTMLElement`).
  */
 export interface EmptyStateProps extends ControlProps {
   /** The accessible name — required; rendered as the heading-level title. */
@@ -95,26 +105,32 @@ export interface EmptyStateProps extends ControlProps {
  * @remarks
  * - Named export only. No default export (ADR-0016, biome).
  * - Styling tokens-only (ADR-0003).
- * - The {@link useGlass} call is the obligatory-glass engine seam (D3);
- *   EmptyState renders no `lq-glass` surface — a fully transparent background.
+ * - EmptyState does not participate in the glass engine at all — it imports
+ *   no `useGlass` and renders no `lq-glass` surface; it is registered in the
+ *   `glass_required` non-glass presentational exemption registry (audit §7,
+ *   coordinated with GroupBox/Text/Form).
  *
  * @example
  * ```tsx
  * <EmptyState title="No Results" icon={<Icon name="magnifyingglass" />} />
  * ```
  */
-export const EmptyState = (props: EmptyStateProps): ReactElement => {
-  // Engine seam (D3 / glass_required): EmptyState participates in the glass
-  // engine lifecycle but renders no surface of its own, so material "clear" /
-  // perf "low" keep the seam cheap and inert — identical posture to Text.
-  useGlass({ material: "clear", perf: "low" })
-
+export const EmptyState = ({
+  className,
+  title,
+  description,
+  icon,
+  children,
+  ref: forwardedRef,
+}: EmptyStateProps): ReactElement => {
   const titleId = useId()
   const descriptionId = useId()
 
-  const { className, title, description, icon, children, ref: forwardedRef } = props
   const rootClassName = ["lq-empty-state", className].filter(Boolean).join(" ")
-  const hasDescription = description !== undefined
+  // Shared presence idiom: `null` and `undefined` both mean "absent" — fixes
+  // the GroupBox-class bug where `description={null}` rendered an empty
+  // labelled node and a dangling `aria-describedby` (audit §7).
+  const hasDescription = description != null
 
   return (
     // A <section> with an accessible name maps natively to role="region" (no
@@ -127,7 +143,7 @@ export const EmptyState = (props: EmptyStateProps): ReactElement => {
       aria-describedby={hasDescription ? descriptionId : undefined}
       className={rootClassName}
     >
-      {icon !== undefined ? (
+      {icon != null ? (
         <span className="lq-empty-state-icon" aria-hidden="true">
           {icon}
         </span>
@@ -142,7 +158,7 @@ export const EmptyState = (props: EmptyStateProps): ReactElement => {
           </div>
         ) : null}
       </div>
-      {children !== undefined ? <div className="lq-empty-state-actions">{children}</div> : null}
+      {children != null ? <div className="lq-empty-state-actions">{children}</div> : null}
     </section>
   )
 }

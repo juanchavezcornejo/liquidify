@@ -39,10 +39,28 @@ import { clampFinite } from "../../shared/finite"
 import { StatusBar } from "../../shared/status-bar"
 import { type LabelProps, TextLabel } from "../../shared/text-label"
 import type { Size } from "../../sizing"
-import "../../styles.css"
 
 export type { LiquidColor, LiquidTintValue } from "../../liquid-component-props"
 export type { Size } from "../../sizing"
+
+/**
+ * The 12 radial spoke descriptors for the circular spinner SVG — one per 30°
+ * step, each carrying its pre-computed opacity. Static geometry, hoisted to a
+ * module-level constant so it is computed once at module-eval time rather than
+ * recomputed via `Array.from` on every render (spec-drift audit nit).
+ *
+ * Exponential falloff: the leading spoke (`i = 11`) is at full opacity (1.0)
+ * while trailing spokes fade rapidly toward the minimum (spoke 0 ≈ 0.007).
+ * Squaring the linear fraction `(i + 1) / 12` gives a steeper fade matching
+ * the iOS `CAReplicatorLayer` spoke-fade depth: spoke 0 ≈ 0.01, spoke 11 =
+ * 1.0 (12:1 ratio collapses to ~100:1 perceived contrast, matching the
+ * pronounced falloff in the iOS sim reference
+ * refs/sim/progress-indicator/light/sizes-circular--small-regular-large.png).
+ */
+const SPOKES: ReadonlyArray<{ readonly deg: number; readonly opacity: string }> = Array.from({ length: 12 }, (_, i) => {
+  const t = (i + 1) / 12
+  return { deg: i * 30, opacity: (t * t).toFixed(3) }
+})
 
 /**
  * The size subset supported by the circular spinner (spec § Sizes).
@@ -54,8 +72,12 @@ export type ProgressIndicatorSize = Extract<Size, "small" | "regular" | "large">
 /**
  * Props for the {@link ProgressIndicator} component.
  *
- * Extends {@link SizedControlProps} — the sized interactive-control base — so
- * the surface (`className`), the forwarded `ref`, `asChild`, and `size` are
+ * Extends {@link SizedControlProps}, narrowed to `HTMLDivElement` — the
+ * charter §4 rule that a component with a fixed (non-polymorphic) root
+ * instantiates the concrete element instead of leaving every consumer with a
+ * widened `Ref<HTMLElement>`. `ProgressIndicator`'s DOM root is always a
+ * `<div role="progressbar">`, so `ref` narrows to `Ref<HTMLDivElement>`. The
+ * surface (`className`), the forwarded `ref`, `asChild`, and `size` are
  * inherited. The `size` prop is narrowed to `ProgressIndicatorSize`
  * (`"small" | "regular" | "large"`). A tintable display prop `tint` is added
  * (ADR-0024). The `controlled_props` checker is satisfied vacuously — there is
@@ -67,7 +89,7 @@ export type ProgressIndicatorSize = Extract<Size, "small" | "regular" | "large">
  * - No `onChange` — `value` is read-only from the component's perspective.
  */
 export interface ProgressIndicatorProps
-  extends SizedControlProps,
+  extends SizedControlProps<HTMLDivElement>,
     Pick<AriaAttributes, "aria-label" | "aria-labelledby"> {
   /**
    * Display variant — `"circular"` renders the spoked spinner; `"linear"` renders
@@ -75,15 +97,22 @@ export interface ProgressIndicatorProps
    * presence: `undefined` → `"circular"`, number → `"linear"` (the SwiftUI
    * `.progressViewStyle(.automatic)` analogue).
    *
-   * An explicit `variant` overrides the auto-resolution.
+   * An explicit `variant` overrides which shape renders, but **does not**
+   * grant a circular indicator determinacy: `variant="circular"` is always
+   * indeterminate, regardless of `value` (audit §7 P2 — a determinate ARIA
+   * state over a perpetually-spinning visual disagreed with the eyes).
+   * Determinacy is scoped to `variant="linear"` only.
    */
   readonly variant?: "circular" | "linear"
 
   /**
-   * Fractional progress value in `[0, 1]`. When omitted (`undefined`) the
-   * indicator is **indeterminate** — the spinner rotates or the bar shimmers
-   * with no fill fraction. When set, the indicator is **determinate** — the fill
-   * encodes the fraction. Out-of-range values are clamped silently.
+   * Fractional progress value in `[0, 1]`. Applies **only when the resolved
+   * `variant` is `"linear"`** — on `variant="circular"` the value is ignored
+   * for ARIA/state purposes and the spinner stays indeterminate. When omitted
+   * (`undefined`) the linear indicator is **indeterminate** — the bar shimmers
+   * with no fill fraction. When set on a linear indicator, it is
+   * **determinate** — the fill encodes the fraction. Out-of-range values are
+   * clamped silently.
    *
    * This is a **one-way display prop**: `ProgressIndicator` reads it but never
    * calls back with a new value.
@@ -163,16 +192,19 @@ export const ProgressIndicator = ({
   // Resolve the variant: explicit > auto-by-value
   const resolvedVariant = variant ?? (value !== undefined ? "linear" : "circular")
 
-  // A non-finite value (NaN/±Infinity) degrades to the indeterminate spinner
-  // rather than rendering aria-valuenow="NaN" / a NaN fill width (A9).
-  const isDeterminate = value !== undefined && Number.isFinite(value)
+  // variant="circular" is ALWAYS indeterminate (audit §7 P2 CONFIRMED) — a
+  // determinate ARIA state over a perpetually-spinning visual made ARIA and
+  // the eyes disagree. Determinacy is scoped to variant="linear" only. A
+  // non-finite value (NaN/±Infinity) also degrades to indeterminate rather
+  // than rendering aria-valuenow="NaN" / a NaN fill width (A9).
+  const isDeterminate = resolvedVariant === "linear" && value !== undefined && Number.isFinite(value)
   const clamped = isDeterminate ? clampFinite(value, 0, 1) : 0
   const ariaValueNow = isDeterminate ? Math.round(clamped * 100) : undefined
 
   const setRef = (node: HTMLDivElement | null): void => {
     if (typeof forwardedRef === "function") forwardedRef(node)
     else if (forwardedRef !== null && forwardedRef !== undefined) {
-      ;(forwardedRef as { current: HTMLElement | null }).current = node
+      ;(forwardedRef as { current: HTMLDivElement | null }).current = node
     }
   }
 
@@ -200,31 +232,19 @@ export const ProgressIndicator = ({
            The SVG is sized by the --lq-progress-spinner-d CSS custom prop
            (resolved via [data-size] attribute selectors in styles.css). */
         <svg aria-hidden="true" className="lq-progress-spinner" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-          {Array.from({ length: 12 }, (_, i) => {
-            const deg = i * 30
-            // Exponential falloff: the leading spoke (i=11) is at full opacity
-            // (1.0) while trailing spokes fade rapidly toward the minimum
-            // (spoke 0 ≈ 0.007). Squaring the linear fraction (i+1)/12 gives a steeper
-            // fade matching the iOS CAReplicatorLayer spoke-fade depth: spoke 0
-            // ≈ 0.01, spoke 11 = 1.0 (12:1 ratio collapses to ~100:1 perceived
-            // contrast, matching the pronounced falloff in the iOS sim reference
-            // refs/sim/progress-indicator/light/sizes-circular--small-regular-large.png).
-            const t = (i + 1) / 12
-            const opacity = (t * t).toFixed(3)
-            return (
-              <rect
-                key={deg}
-                x="11"
-                y="3"
-                width="2"
-                height="5"
-                rx="1"
-                fill="currentColor"
-                opacity={opacity}
-                transform={`rotate(${deg} 12 12)`}
-              />
-            )
-          })}
+          {SPOKES.map(({ deg, opacity }) => (
+            <rect
+              key={deg}
+              x="11"
+              y="3"
+              width="2"
+              height="5"
+              rx="1"
+              fill="currentColor"
+              opacity={opacity}
+              transform={`rotate(${deg} 12 12)`}
+            />
+          ))}
         </svg>
       ) : null}
       {/* One label render, ordered by the flex-column DOM sequence:

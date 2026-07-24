@@ -15,6 +15,14 @@
  * Mutation-Probe coverage: an assertion that reads aria-selected before and
  * after clicking a day — replacing `selectDay`'s `commit(date)` call with a
  * no-op leaves aria-selected unchanged and the test goes red.
+ *
+ * Browser matrix (audit §6.9/§9): the behavioural + a11y tests carry
+ * `@safari`/`@firefox` tags so `visual-webkit`/`visual-firefox`
+ * (playwright.config project `grep`) exercise the same click/chevron/grid-
+ * keyboard-nav/axe/forced-colors contract on WebKit and Firefox, not just
+ * Chromium. The full 5-viewport screenshot matrix (plus the disabled/focused
+ * state baselines) stays Chromium-only; one representative per-engine
+ * visual state is added instead of regenerating the whole matrix.
  */
 import { expect, test } from "@playwright/test"
 import { runAxeWithHigPolicy } from "../../test-utils/axe"
@@ -31,7 +39,7 @@ const VIEWPORTS = [
 ] as const
 
 test.describe("DatePicker", () => {
-  test("clicking a day selects it (aria-selected moves)", async ({ page }) => {
+  test("clicking a day selects it (aria-selected moves)", { tag: ["@safari", "@firefox"] }, async ({ page }) => {
     await page.goto(STORY)
     const grid = page.getByRole("grid", { name: "September 2021" }).first()
     const day23 = grid.getByRole("gridcell", { name: "23 September 2021", exact: true })
@@ -43,7 +51,9 @@ test.describe("DatePicker", () => {
     await expect(day23).toHaveAttribute("aria-selected", "false")
   })
 
-  test("chevrons navigate the visible month without changing the selection", async ({ page }) => {
+  test("chevrons navigate the visible month without changing the selection", { tag: ["@safari", "@firefox"] }, async ({
+    page,
+  }) => {
     await page.goto(STORY)
     // The "Styles" section's calendar is the first .lq-date-picker on the page.
     const picker = page.locator(".lq-date-picker").first()
@@ -54,7 +64,9 @@ test.describe("DatePicker", () => {
     await expect(picker.getByRole("gridcell", { name: "23 September 2021" })).toHaveAttribute("aria-selected", "true")
   })
 
-  test("keyboard grid navigation moves the roving-tabindex stop with the arrow keys", async ({ page }) => {
+  test("keyboard grid navigation moves the roving-tabindex stop with the arrow keys", {
+    tag: ["@safari", "@firefox"],
+  }, async ({ page }) => {
     await page.goto(STORY)
     const day23 = page
       .getByRole("grid", { name: "September 2021" })
@@ -68,13 +80,17 @@ test.describe("DatePicker", () => {
     await expect(day24).toHaveAttribute("aria-selected", "true")
   })
 
-  test("axe: no blocking accessibility violations (HIG-warn policy)", async ({ page }) => {
+  test("axe: no blocking accessibility violations (HIG-warn policy)", { tag: ["@safari", "@firefox"] }, async ({
+    page,
+  }) => {
     await page.goto(STORY)
     const blocking = await runAxeWithHigPolicy(page, ".lq-date-picker")
     expect(blocking).toEqual([])
   })
 
-  test("forced-colors: focused day cell focus ring survives as a system outline (WCAG 2.4.7)", async ({ page }) => {
+  test("forced-colors: focused day cell focus ring survives as a system outline (WCAG 2.4.7)", {
+    tag: ["@safari", "@firefox"],
+  }, async ({ page }) => {
     await page.goto(STORY)
     const day23 = page
       .getByRole("grid", { name: "September 2021" })
@@ -83,7 +99,9 @@ test.describe("DatePicker", () => {
     await expectForcedColorsFocusRing(page, day23)
   })
 
-  test("forced-colors: chevron button focus ring survives as a system outline (WCAG 2.4.7)", async ({ page }) => {
+  test("forced-colors: chevron button focus ring survives as a system outline (WCAG 2.4.7)", {
+    tag: ["@safari", "@firefox"],
+  }, async ({ page }) => {
     await page.goto(STORY)
     const nextButton = page.getByRole("button", { name: "Next month" }).first()
     await expectForcedColorsFocusRing(page, nextButton)
@@ -96,7 +114,7 @@ test.describe("DatePicker", () => {
     await page.goto(STORY)
     const picker = page.getByRole("group", { name: "Disabled example" })
     await picker.scrollIntoViewIfNeeded()
-    await expect(picker).toHaveScreenshot("date-picker-disabled.png", { maxDiffPixelRatio: 0.005 })
+    await expect(picker).toHaveScreenshot("date-picker-disabled.png", { maxDiffPixelRatio: 0.005, maxDiffPixels: 100 })
   })
 
   test("state baseline: focused", { tag: "@visual" }, async ({ page }) => {
@@ -104,7 +122,7 @@ test.describe("DatePicker", () => {
     await page.goto(STORY)
     const picker = page.getByRole("group", { name: "Focused example" })
     await picker.scrollIntoViewIfNeeded()
-    await expect(picker).toHaveScreenshot("date-picker-focused.png", { maxDiffPixelRatio: 0.005 })
+    await expect(picker).toHaveScreenshot("date-picker-focused.png", { maxDiffPixelRatio: 0.005, maxDiffPixels: 100 })
   })
 
   for (const vp of VIEWPORTS) {
@@ -115,7 +133,34 @@ test.describe("DatePicker", () => {
       await page.getByRole("grid", { name: "September 2021" }).first().waitFor()
       await expect(page).toHaveScreenshot(`date-picker-default-${vp.name}.png`, {
         maxDiffPixelRatio: 0.005,
+        maxDiffPixels: 100,
       })
     })
   }
+
+  // Representative per-engine visual states (audit §6.9/§9): one baseline
+  // each for WebKit and Firefox in their own `{projectName}`-scoped folder
+  // via snapshotPathTemplate — never collides with, and never regenerates,
+  // the Chromium `visual` baselines above. Not part of GATE_PROJECTS.
+  test("state baseline (WebKit): default calendar grid", { tag: ["@visual", "@safari"] }, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await page.setViewportSize({ width: 768, height: 600 })
+    await page.goto(STORY)
+    await page.getByRole("grid", { name: "September 2021" }).first().waitFor()
+    await expect(page).toHaveScreenshot("date-picker-webkit-md.png", {
+      maxDiffPixelRatio: 0.005,
+      maxDiffPixels: 100,
+    })
+  })
+
+  test("state baseline (Firefox): default calendar grid", { tag: ["@visual", "@firefox"] }, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await page.setViewportSize({ width: 768, height: 600 })
+    await page.goto(STORY)
+    await page.getByRole("grid", { name: "September 2021" }).first().waitFor()
+    await expect(page).toHaveScreenshot("date-picker-firefox-md.png", {
+      maxDiffPixelRatio: 0.005,
+      maxDiffPixels: 100,
+    })
+  })
 })

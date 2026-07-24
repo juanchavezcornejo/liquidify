@@ -37,11 +37,20 @@ export const stepIndex = (items: readonly NavItem[], from: number, dir: 1 | -1):
   return from
 }
 
-/** First / last selectable index in a direction (for Home / End). */
+/**
+ * First / last selectable index in a direction (for Home / End). Falls back to
+ * -1 — the same not-found sentinel `indexOf` returns — when the collection is
+ * empty or every item is disabled, rather than `0`: there is no selectable
+ * item, so nothing should be reported as "selected". Callers that need a safe
+ * render index (e.g. clamping to the first segment) apply that fallback
+ * themselves at the call site, where they can see the rest of the resolution
+ * (a controlled value, a seed index, …) instead of this leaf module silently
+ * picking `items[0]`.
+ */
 export const edgeIndex = (items: readonly NavItem[], dir: 1 | -1): number => {
   const start = dir === 1 ? 0 : items.length - 1
   for (let i = start; i >= 0 && i < items.length; i += dir) {
     if (!items[i]?.disabled) return i
   }
-  return 0
+  return -1
 }

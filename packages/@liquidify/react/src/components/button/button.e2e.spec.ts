@@ -10,6 +10,15 @@
  *
  * No live Figma reference exists (see tmp/refs/button.md); the current render
  * is the accepted baseline per the LQ-419 decision.
+ *
+ * Browser matrix (audit §6.9/§9): the activation/hover/axe/forced-colors
+ * behavior tests below are tagged `@browser-matrix` (playwright.config wires
+ * that tag into the `visual-webkit` and `visual-firefox` projects too, in
+ * addition to the default `visual`/Chromium project) so the behavioral
+ * contract is proven on all three engines, not just Chromium. The screenshot
+ * baselines stay `@visual`-only (Chromium) per the existing gate; one
+ * representative per-engine visual state is added separately, tagged
+ * `@safari`/`@firefox`, with its own engine-specific baseline.
  */
 import { expect, test } from "@playwright/test"
 import { runAxeWithHigPolicy } from "../../test-utils/axe"
@@ -32,7 +41,7 @@ const VIEWPORTS = [
 // the executed page context.
 
 test.describe("Button", () => {
-  test("activates on pointer click, Space, and Enter", async ({ page }) => {
+  test("activates on pointer click, Space, and Enter", { tag: "@browser-matrix" }, async ({ page }) => {
     await page.goto(STORY)
     const button = page.getByRole("button", { name: "Enabled" })
     await button.evaluate((node) => {
@@ -52,24 +61,31 @@ test.describe("Button", () => {
     expect(clicks).toBe(3)
   })
 
-  test("hover schedules a Web Animations API animation", async ({ page }) => {
+  test("hover schedules a Web Animations API animation", { tag: "@browser-matrix" }, async ({ page }) => {
     // The WAAPI hover pulse is gated on prefers-reduced-motion. Force the
     // CI runner's media preference to no-preference so the assertion never
     // races a reduced-motion default.
     await page.emulateMedia({ reducedMotion: "no-preference" })
     await page.goto(STORY)
     const button = page.getByRole("button", { name: "Enabled" })
-    await button.hover()
-    // The pulse runs for 120ms with no fill mode, so getAnimations() can
-    // return 0 if the eval lands after the animation finishes. Poll until
-    // either an animation is present or a short window elapses — same
-    // contract as before, no race.
+    // The hover scale is a short CSS transition (no fill), so a single
+    // post-hover getAnimations() read can land after it finishes under
+    // parallel-worker load. Each poll attempt re-performs the gesture
+    // (un-hover → hover) so a missed window retries the TRANSITION, not just
+    // the read — getAnimations() reports the running CSS transition.
     await expect
-      .poll(async () => await button.evaluate((el) => el.getAnimations().length), { timeout: 1000 })
+      .poll(
+        async () => {
+          await page.mouse.move(5, 5)
+          await button.hover()
+          return await button.evaluate((el) => el.getAnimations({ subtree: true }).length)
+        },
+        { timeout: 5000 },
+      )
       .toBeGreaterThan(0)
   })
 
-  test("axe: no blocking accessibility violations (HIG-warn policy)", async ({ page }) => {
+  test("axe: no blocking accessibility violations (HIG-warn policy)", { tag: "@browser-matrix" }, async ({ page }) => {
     await page.goto(STORY)
     // Per ADR-0005, color-contrast violations on HIG-tokenised surfaces
     // warn but do not block; every other a11y rule still blocks.
@@ -77,7 +93,9 @@ test.describe("Button", () => {
     expect(blocking).toEqual([])
   })
 
-  test("forced-colors: focus ring survives as a system outline (WCAG 2.4.7)", async ({ page }) => {
+  test("forced-colors: focus ring survives as a system outline (WCAG 2.4.7)", { tag: "@browser-matrix" }, async ({
+    page,
+  }) => {
     await page.goto(STORY)
     await expectForcedColorsFocusRing(page, page.getByRole("button", { name: "Enabled" }))
   })
@@ -97,7 +115,31 @@ test.describe("Button", () => {
       await page.getByRole("button", { name: "Button" }).first().waitFor()
       await expect(page).toHaveScreenshot(`button-default-${vp.name}.png`, {
         maxDiffPixelRatio: 0.005,
+        maxDiffPixels: 100,
       })
+      if (vp.name === "md") {
+        // Pair the disabled-state baseline with a functional assertion (audit
+        // §9-A "Link-disabled lesson") so a visually-plausible-but-broken
+        // disabled render can never become the canonical screenshot: the
+        // States & Content section's "Disabled" button must actually suppress
+        // clicks AND stay out of the tab order (Shape N), not merely look dim.
+        // Runs AFTER the screenshot so the interaction can't perturb the
+        // captured pixels (force-click leaves a lingering :active/hover paint).
+        const disabledButton = page.getByRole("button", { name: "Disabled" })
+        await disabledButton.evaluate((node) => {
+          const el = node as HTMLElement & { _clicks: number }
+          el._clicks = 0
+          el.addEventListener("click", () => {
+            el._clicks += 1
+          })
+        })
+        await disabledButton.click({ force: true })
+        const disabledClicks = await disabledButton.evaluate(
+          (node) => (node as HTMLElement & { _clicks: number })._clicks,
+        )
+        expect(disabledClicks).toBe(0)
+        await expect(disabledButton).toBeDisabled()
+      }
     })
   }
 
@@ -115,6 +157,79 @@ test.describe("Button", () => {
     const row = confirm.locator("..")
     await expect(row).toHaveScreenshot("button-icons.png", {
       maxDiffPixelRatio: 0.005,
+      maxDiffPixels: 100,
+    })
+  })
+
+  // asChild + disabled anchor (charter §3 Shape A, P0.B4) — the merged <a>
+  // must hard-suppress activation in a REAL browser: pointer press and hover
+  // produce no navigation and no glass data-pop, while the root stays
+  // focusable. Paired with its own baseline per the §9
+  // baseline-plus-assertion rule; the screenshot is captured FIRST so the
+  // interactions cannot perturb the accepted pixels.
+  test("asChild disabled anchor: no navigation, no pop (AsChildDisabled story)", { tag: "@visual" }, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await page.setViewportSize({ width: 640, height: 480 })
+    await page.goto("/iframe.html?id=controls-button--as-child-disabled&viewMode=story")
+    const link = page.getByRole("link", { name: "Open settings" })
+    await expect(link).toHaveAttribute("aria-disabled", "true")
+    await expect(link).toHaveAttribute("data-variant", "glass")
+    await expect(page).toHaveScreenshot("button-aschild-disabled.png", {
+      maxDiffPixelRatio: 0.005,
+      maxDiffPixels: 100,
+    })
+    const urlBefore = page.url()
+    // Hover + pointer press (force: the disabled surface is pointer-events:
+    // none, so actionability would otherwise wait forever) — no pop, and the
+    // href="#navigated" fragment must never land in the URL.
+    await link.hover({ force: true })
+    await link.click({ force: true })
+    // A programmatic click bypasses pointer-events entirely and dispatches a
+    // real activation into React — the handler itself must preventDefault.
+    await link.evaluate((node) => (node as HTMLElement).click())
+    expect(page.url()).toBe(urlBefore)
+    expect(page.url()).not.toContain("#navigated")
+    await expect(link).not.toHaveAttribute("data-pop")
+    // Shape A: the disabled asChild root STAYS focusable.
+    await link.focus()
+    await expect(link).toBeFocused()
+  })
+
+  // The translucent variant has no SwiftUI buttonStyle analogue (spec.md §
+  // Variants) and is kept out of the Styles demo-mirror grid, so it gets its
+  // own exported story ID. Screenshot paired with a functional assertion
+  // (data-variant renders) per the §9 baseline-plus-assertion rule.
+  // Browser matrix (audit §6.9/§9): one representative visual state captured
+  // on WebKit and Firefox in addition to Chromium — NOT a replacement for the
+  // Chromium `@visual` matrix above, an engine-specific baseline alongside it
+  // (own filename, own `{projectName}` snapshot folder — no existing baseline
+  // is touched). Paired with the same functional assertion the Chromium
+  // baseline carries (audit §9 baseline-plus-assertion rule).
+  test("browser-matrix: enabled button renders (per-engine visual)", { tag: ["@safari", "@firefox"] }, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await page.setViewportSize({ width: 768, height: 600 })
+    await page.goto(STORY)
+    const button = page.getByRole("button", { name: "Enabled" })
+    await expect(button).toBeVisible()
+    await expect(button).toHaveScreenshot("button-browser-matrix-enabled.png", {
+      maxDiffPixelRatio: 0.01,
+      maxDiffPixels: 150,
+    })
+  })
+
+  test("translucent variant renders (Translucent story)", { tag: "@visual" }, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await page.setViewportSize({ width: 640, height: 480 })
+    await page.goto("/iframe.html?id=controls-button--translucent&viewMode=story")
+    const button = page.getByRole("button", { name: "Button" })
+    await expect(button).toHaveAttribute("data-variant", "translucent")
+    await expect(page).toHaveScreenshot("button-translucent.png", {
+      maxDiffPixelRatio: 0.005,
+      maxDiffPixels: 100,
     })
   })
 })

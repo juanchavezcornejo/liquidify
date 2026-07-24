@@ -35,22 +35,30 @@ button is never narrower than a circle.
 
 DOM root is `<button type="button">`; no nested interactive elements.
 
+`children` role: `label` (charter §8) — token parity (see Tokens); it is the
+control's accessible label text, not free-form content.
+
+Public `ref` target (charter §4): the native `<button>` (`Ref<HTMLButtonElement>`)
+by default; with `asChild` it is the merged child's own element instead (the
+type follows the `asChild` discriminant — see the SwiftUI → React prop map in
+Variants below).
+
 ## Variants
 
 `variant` is the SwiftUI `buttonStyle`, names kept 1:1 with Apple
 (`~/Projects/demo-app` ButtonDemo "Styles"). Exactly one per Button. The visual
 target for each is its row in `refs/sim/button` (the fidelity oracle).
 
-| `variant` (SwiftUI buttonStyle) | Surface                              | Label colour |
-|---------------------------------|--------------------------------------|--------------|
-| `automatic`         | None (chromeless) — context default          | systemBlue |
-| `plain`             | None (chromeless)                            | default label (black/white) |
-| `bordered`          | Frosted Liquid-Glass capsule (refracts bg)   | systemBlue |
-| `borderedProminent` | Solid systemBlue fill                        | white |
-| `borderless`        | None (chromeless)                            | systemBlue |
-| `glass`             | Live Liquid-Glass capsule (shared engine rim) | systemBlue |
-| `glassProminent`    | Solid tint fill (shared engine rim)          | white |
-| `translucent`       | Tint fill mixed 40% toward transparent (glass refracts through) | tint accent |
+| `variant` (SwiftUI buttonStyle) | SwiftUI `ButtonStyle` protocol | Surface                              | Label colour |
+|---------------------------------|---------------------------------|--------------------------------------|--------------|
+| `automatic`         | `ButtonStyle.automatic`        | None (chromeless) — context default          | systemBlue |
+| `plain`             | `ButtonStyle.plain`            | None (chromeless)                            | default label (black/white) |
+| `bordered`          | `ButtonStyle.bordered`         | Frosted Liquid-Glass capsule (refracts bg)   | systemBlue |
+| `borderedProminent` | `ButtonStyle.borderedProminent`| Solid systemBlue fill                        | white |
+| `borderless`        | `ButtonStyle.borderless`       | None (chromeless)                            | systemBlue |
+| `glass`             | `ButtonStyle.glass`            | Live Liquid-Glass capsule (shared engine rim) | systemBlue |
+| `glassProminent`    | `ButtonStyle.glassProminent`   | Solid tint fill (shared engine rim)          | white |
+| `translucent`       | *(no SwiftUI analogue — see below)* | Tint fill mixed 40% toward transparent (glass refracts through) | tint accent |
 
 Default `automatic` (SwiftUI's literal default — chromeless tinted text).
 
@@ -60,6 +68,28 @@ state) as a standalone Button style — a tint-accent capsule mixed toward
 transparent so the engine glass refracts through it, with a matching accent
 label. `tint` recolours both the fill and the label across the full palette
 (`gray` pins to system-gray-1; unmapped in the tint palette otherwise).
+
+### SwiftUI → React prop map
+
+| SwiftUI init / modifier | React prop | Notes |
+|---|---|---|
+| `Button(action:) { label }` | `children` | children role: `label`, token parity (see Tokens). `action` is payload-free, mirrored by `onPress` below. |
+| `action: () -> Void` | `onPress` | The primary activation convention (charter §1) — payload-free, fires at most once per interaction. |
+| *(no SwiftUI analogue — DOM passthrough)* | `onClick` | Low-level native passthrough; prefer `onPress`. Fires first; `event.preventDefault()` here suppresses `onPress` (and, in `asChild` mode, the child's own handler via Slot cancellation, P0.B4). |
+| `.buttonStyle(_:)` | `variant` | `ButtonVariant`, 1:1 with Apple's `ButtonStyle` values; `translucent` is the one style with no direct Apple analogue (see above). |
+| `Button(role:)` | `role` | Orthogonal to `variant`; recolours the label (and prominent fill) only. |
+| `.controlSize(_:)` | `size` | `small \| regular \| large` — the canonical 3-step button-shaped-control subset (charter §7). |
+| `.tint(_:)` | `tint` | Restricted `LiquidColor` (13 system colours); orthogonal to `variant`. |
+| `.disabled(_:)` | `disabled` | Shape N (native `<button disabled>`, no `aria-disabled`) by default; Shape A (`aria-disabled` + `data-disabled` + hard suppression, stays focusable) when `asChild` (charter §3). |
+| *(web-only, no SwiftUI analogue)* | `loading` | `aria-busy="true"` + spinner; suppresses activation like `disabled` but stays focusable. |
+| *(web-only, no SwiftUI analogue)* | `className` | Inherited surface axis (`LiquidBaseProps`) — merges into the glass class. |
+| *(web-only — D4 Slot composition)* | `asChild` | Discriminant: `false`/omitted renders `<button>`; `true` merges the surface onto the single element child instead (e.g. an `<a>`). |
+| *(no SwiftUI analogue — refs)* | `ref` | Typed to the charter-declared target: `Ref<HTMLButtonElement>` when `asChild` is `false`/omitted (native `<button>`); the child's own element type via Slot merge when `asChild` is `true` (charter §4). |
+| `Label(_:systemImage:)` | `leadingIcon` / `trailingIcon` | Icon placement either side of the label; icon-only mode requires `aria-label`/`aria-labelledby` (ADR-0019). |
+| *(web-only, accessibility)* | `aria-label` / `aria-labelledby` | Accessible-name overrides for icon-only Buttons. |
+
+**Controlled-triad splits:** none (ADR-0015). Button has no `value` / `checked`
+and no `onChange` — it is a stateless command control, not a value control.
 
 ### Roles
 
@@ -81,12 +111,13 @@ button. Per the sim Roles row a role changes label colour only.
 | `hover`    | Subtle scale-up (`--lq-motion-hover-scale`); no shadow change; ≤120ms ease. |
 | `pressed`  | "Clear fade" — fill + label fade toward transparent (`--lq-motion-press-clarity`); brisk `--lq-motion-press-duration` ease. On `glass` / `glassProminent`, a click also fires a one-shot swell to `--lq-motion-press-scale` and back (the lensing "pop"). |
 | `focused`  | Glass-rendered focus ring; visible only on keyboard.     |
-| `disabled` | Glass desaturated to 60%; pointer-events: none.          |
+| `disabled` | Glass desaturated to 60%. Shape N (default): native `disabled`, removed from tab order, no `aria-disabled`. Shape A (`asChild`): stays focusable, `aria-disabled="true"` + `data-disabled` + hard suppression of every handler (own, `onPress`, and — via Slot cancellation, P0.B4 — the child's own handler). See charter §3. |
 | `loading`  | Label replaced by spinner; aria-busy=true; click no-op.  |
 
 States are derived from props (`disabled`, `loading`) and from runtime
 (`:hover`, `:active`, `:focus-visible`). Variant ✗ state combinations are
-visually exhaustive (7 ✗ 6 = 42) and exercised by the test matrix.
+visually exhaustive (8 ✗ 6 = 48 — `ButtonVariant` has 8 values including
+`translucent`) and exercised by the test matrix.
 
 ## Sizes
 
@@ -110,11 +141,32 @@ holds on touch.
 
 ## Interaction
 
-- Pointer: hover/press/release per the State table.
-- Keyboard: `Space` / `Enter` activates; `Tab` focuses; arrow keys do nothing.
+- Activation (charter §1): `onPress?: () => void` is the semantic, payload-free
+  activation callback — Button's primary contract, fired at most once per
+  interaction. `onClick` survives as a documented low-level escape hatch
+  (typed `MouseEvent<HTMLButtonElement>` natively; `MouseEvent<HTMLElement>`
+  on the `asChild` arm) and fires FIRST; if the consumer calls
+  `event.preventDefault()` inside it, `onPress` is suppressed for that
+  interaction — and so is the glass `data-pop` stamp on the `glass` /
+  `glassProminent` variants (a cancelled activation never fires the click
+  "pop") — (and, in `asChild` mode, the child's own handler is also
+  suppressed via Slot's `defaultPrevented` cancellation, P0.B4).
+- Pointer: hover/press/release per the State table; a click fires `onClick`
+  then `onPress` (unless cancelled).
+- Keyboard: `Space` / `Enter` activates (fires the same `onClick` → `onPress`
+  sequence via the native `<button>` click semantics); `Tab` focuses; arrow
+  keys do nothing.
 - Touch: 44pt minimum hit target on iOS/iPadOS; tap activates.
-- Loading: clicks suppressed (no-op handler) while `loading=true`.
-- Disabled: not focusable; pointer-events: none.
+- Loading: clicks suppressed (no-op — neither `onClick` nor `onPress` fires)
+  while `loading=true`; the element stays focusable.
+- Disabled: emits nothing (`onClick`/`onPress` never fire). Shape N (default):
+  removed from the tab order via the native `disabled` attribute. Shape A
+  (`asChild`): stays focusable; activation is hard-suppressed instead
+  (`event.preventDefault()`, no navigation, no `onClick`/`onPress`, and — via
+  Slot's `defaultPrevented` cancellation — no child handler). See charter §3.
+  Shape N leaves the tab order because of the native `disabled` attribute
+  alone — no `pointer-events: none` rule is involved, and the CSS dimming is
+  purely visual, never the suppression mechanism.
 - Motion: CSS-driven. Hover scales by `--lq-motion-hover-scale` and the focus
   ring eases at `--lq-duration-fast`; the press "clear fade" (fill + label →
   transparent by `--lq-motion-press-clarity`) eases at the `--lq-motion-press-duration`
@@ -130,8 +182,12 @@ holds on touch.
   SwiftUI action role (`destructive` / `cancel`), surfaced as `data-role` for
   styling only — it is NOT the ARIA `role` attribute and adds no ARIA semantics;
   the implicit `button` role is unchanged.
-- Disabled state uses native `disabled` (not `aria-disabled`); loading uses
-  `aria-busy="true"` and keeps focusability.
+- Disabled state (charter §3): Shape N (default) uses native `disabled` (not
+  `aria-disabled`) and drops out of the tab order. Shape A (`asChild`, no
+  native `disabled` on a non-form child) uses `aria-disabled="true"` instead
+  and STAYS focusable, so assistive tech can still perceive and reach the
+  disabled control. Loading uses `aria-busy="true"` and keeps focusability in
+  every mode.
 - Label is the accessible name; `aria-label` / `aria-labelledby` supplies it in
   icon-only mode (no text `children`).
 - Focus ring meets WCAG 2.2 SC 2.4.13 minimum thickness on `:focus-visible`
@@ -176,7 +232,10 @@ falling back to `--lq-color-accent`).
   `Text` callout/body/title3 ramp tokens directly; a `LiquidTokenProvider`
   override of those tokens flows into the label exactly as it flows into `Text`.
   A consumer who needs explicit per-label typography can pass their own `<Text>`
-  as `children` (it is rendered verbatim).
+  as `children` (it is rendered verbatim). **Button is a documented `labelProps`
+  token-parity case (charter §2 rules 1 & 5, ADR-0028 rule 3):** it exposes
+  **no** `labelProps` prop; ramp parity is achieved via the callout/body/title3
+  token trio directly, not the structured per-instance seam.
 - **Color:** `--lq-color-action-primary` / `--lq-color-on-action-primary`
   (prominent solid fills + their white label), `--lq-glass-fill-0` (the
   `bordered` / `glass` capsule fill, via the engine), the `--lq-color-system-blue-*`

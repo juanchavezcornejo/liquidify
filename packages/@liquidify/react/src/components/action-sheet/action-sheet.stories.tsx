@@ -1,6 +1,7 @@
 "use client"
 
 import type { Meta, StoryObj } from "@storybook/react"
+import { useState } from "react"
 import { Block, Caption, Grid, Row, Stack, StoryBlock } from "../../story-kit"
 import { Button } from "../button/button"
 import { ActionSheet, type ActionSheetAction } from "./action-sheet"
@@ -13,10 +14,32 @@ import { ActionSheet, type ActionSheetAction } from "./action-sheet"
 
 /** Shared action fixture for the placement gallery. */
 const LAYOUT_ACTIONS: ActionSheetAction[] = [
-  { label: "Take Photo" },
-  { label: "Choose from Library" },
-  { label: "Cancel", role: "cancel" },
+  { id: "take-photo", label: "Take Photo" },
+  { id: "library", label: "Choose from Library" },
+  { id: "cancel", label: "Cancel", role: "cancel" },
 ]
+// A controlled, live example — owns its own open state so `open` +
+// `onOpenChange` drive presentation from a real gesture, not the sheet's own
+// internal defaultOpen state.
+const LiveActionSheet = (): React.ReactElement => {
+  const [open, setOpen] = useState(false)
+  return (
+    <Stack gap="var(--lq-space-8)" align="center">
+      <ActionSheet
+        trigger={<Button variant="bordered">Controlled sheet</Button>}
+        open={open}
+        onOpenChange={setOpen}
+        actions={[
+          { id: "take-photo", label: "Take Photo" },
+          { id: "library", label: "Choose from Library" },
+          { id: "cancel", label: "Cancel", role: "cancel" },
+        ]}
+      />
+      <Caption>{open ? "open" : "closed"}</Caption>
+    </Stack>
+  )
+}
+
 const ActionSheetGallery = (): React.ReactElement => (
   <Stack>
     <StoryBlock
@@ -27,10 +50,10 @@ const ActionSheetGallery = (): React.ReactElement => (
         <ActionSheet
           trigger={<Button variant="bordered">Show actions</Button>}
           actions={[
-            { label: "Take Photo" },
-            { label: "Choose from Library" },
-            { label: "Delete", role: "destructive" },
-            { label: "Cancel", role: "cancel" },
+            { id: "take-photo", label: "Take Photo" },
+            { id: "library", label: "Choose from Library" },
+            { id: "delete", label: "Delete", role: "destructive" },
+            { id: "cancel", label: "Cancel", role: "cancel" },
           ]}
         />
         <ActionSheet
@@ -38,7 +61,11 @@ const ActionSheetGallery = (): React.ReactElement => (
           title="Choose an option"
           message="These appear above the buttons."
           titleVisibility="visible"
-          actions={[{ label: "Option A" }, { label: "Option B" }, { label: "Cancel", role: "cancel" }]}
+          actions={[
+            { id: "a", label: "Option A" },
+            { id: "b", label: "Option B" },
+            { id: "cancel", label: "Cancel", role: "cancel" },
+          ]}
         />
       </Row>
     </StoryBlock>
@@ -51,10 +78,10 @@ const ActionSheetGallery = (): React.ReactElement => (
         <ActionSheet
           trigger={<Button variant="bordered">Roles</Button>}
           actions={[
-            { label: "Duplicate" },
-            { label: "Move to Album", disabled: true },
-            { label: "Delete", role: "destructive" },
-            { label: "Cancel", role: "cancel" },
+            { id: "duplicate", label: "Duplicate" },
+            { id: "move", label: "Move to Album", disabled: true },
+            { id: "delete", label: "Delete", role: "destructive" },
+            { id: "cancel", label: "Cancel", role: "cancel" },
           ]}
         />
       </Row>
@@ -92,6 +119,13 @@ const ActionSheetGallery = (): React.ReactElement => (
           </Stack>
         </Grid>
       </Block>
+    </StoryBlock>
+
+    <StoryBlock
+      title="Controlled"
+      details="A live, controlled sheet — open + onOpenChange round-trip through parent state; the caption mirrors the presentation state."
+    >
+      <LiveActionSheet />
     </StoryBlock>
   </Stack>
 )

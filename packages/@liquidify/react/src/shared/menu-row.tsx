@@ -37,7 +37,6 @@
  * ```
  */
 import type { KeyboardEvent, ReactElement, ReactNode } from "react"
-import "../styles.css"
 import { type LabelProps, TextLabel } from "./text-label"
 
 /** The ARIA role a MenuRow presents — a listbox `option` or a menu `menuitem`. */

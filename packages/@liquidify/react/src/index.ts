@@ -29,6 +29,25 @@
  * @see §11 — Spec as source of truth (bible)
  */
 
+// The aggregate stylesheet — the whole catalog's rules plus the base-token /
+// glass-engine @imports. Component `.tsx` files no longer side-effect-import
+// styles.css themselves (LQ-audit Phase 4 · §6.7): a per-component subpath
+// (`@liquidify/react/<name>`) ships only its own composed CSS module, while
+// this aggregate entry pulls the full sheet so `@liquidify/react` stays a
+// zero-config convenience. `styles.css` is the authoritative source; the
+// per-component modules are a deterministic decomposition of it
+// (scripts/build/compose_react_styles.py, enforced by react_styles_composed_fresh).
+import "./styles.css"
+
+// Re-exported from `@liquidify/glass` so a single `pnpm add @liquidify/react`
+// is a complete, zero-config install — the README quick start wraps its
+// example in `<Theme>` without a second package install. `@liquidify/glass`
+// stays a direct dependency (declared in package.json) for consumers who
+// need the lower-level engine (e.g. `useGlass`, `Material`, `Backdrop`)
+// directly; this barrel only re-exports the top-level providers a typical
+// consumer reaches for first.
+export type { ThemeContextValue, ThemeProps, ThemeScheme } from "@liquidify/glass"
+export { THEME_SCHEMES, Theme, useThemeContext } from "@liquidify/glass"
 export type {
   ActionSheetAction,
   ActionSheetActionRole,
@@ -39,8 +58,20 @@ export type {
 export { ActionSheet } from "./components/action-sheet/action-sheet"
 export type { AlertAction, AlertActionRole, AlertProps } from "./components/alert/alert"
 export { Alert } from "./components/alert/alert"
-export type { ButtonProps, ButtonRole, ButtonSize, ButtonVariant } from "./components/button/button"
+export type { BannerAction, BannerActionRole, BannerProps, BannerStatus } from "./components/banner/banner"
+export { Banner } from "./components/banner/banner"
+export type {
+  ButtonAsChildProps,
+  ButtonProps,
+  ButtonRole,
+  ButtonSize,
+  ButtonVariant,
+} from "./components/button/button"
 export { Button } from "./components/button/button"
+export type { ColorPickerProps } from "./components/color-picker/color-picker"
+export { ColorPicker } from "./components/color-picker/color-picker"
+export type { ComboboxAutocomplete, ComboboxItem, ComboboxProps } from "./components/combobox/combobox"
+export { Combobox } from "./components/combobox/combobox"
 export type {
   ContextMenuItem,
   ContextMenuItemRole,
@@ -50,28 +81,63 @@ export type {
 export { ContextMenu } from "./components/context-menu/context-menu"
 export type { DatePickerProps } from "./components/date-picker/date-picker"
 export { DatePicker } from "./components/date-picker/date-picker"
+export type { DialogAction, DialogActionRole, DialogProps, DialogSize } from "./components/dialog/dialog"
+export { Dialog } from "./components/dialog/dialog"
 export type { DisclosureGroupProps, DisclosureGroupVariant } from "./components/disclosure-group/disclosure-group"
 export { DisclosureGroup } from "./components/disclosure-group/disclosure-group"
 export type { DividerProps } from "./components/divider/divider"
 export { Divider } from "./components/divider/divider"
 export type { EmptyStateProps } from "./components/empty-state/empty-state"
 export { EmptyState } from "./components/empty-state/empty-state"
-export type { FormPageBackground, FormProps, SectionProps } from "./components/form/form"
+export type {
+  FormBodyProps,
+  FormHeaderProps,
+  FormPageBackground,
+  FormProps,
+  SectionProps,
+} from "./components/form/form"
 export { Form, Section } from "./components/form/form"
 export type { GaugeProps, GaugeStyle } from "./components/gauge/gauge"
 export { Gauge } from "./components/gauge/gauge"
 export type { GroupBoxProps } from "./components/group-box/group-box"
 export { GroupBox } from "./components/group-box/group-box"
-export type { LabelProps, LabelTextProps, LabelVariant } from "./components/label/label"
+export type { LabelProps, LabelVariant } from "./components/label/label"
 export { Label } from "./components/label/label"
 export type { LabeledContentAlign, LabeledContentProps } from "./components/labeled-content/labeled-content"
 export { LabeledContent } from "./components/labeled-content/labeled-content"
-export type { LinkProps, LinkTarget } from "./components/link/link"
+export type {
+  LinkActionProps,
+  LinkNavigationProps,
+  LinkProps,
+  LinkTarget,
+  LinkVariant,
+} from "./components/link/link"
 export { Link } from "./components/link/link"
+export type {
+  MenuItem,
+  MenuItemRole,
+  MenuNode,
+  MenuPlacement,
+  MenuProps,
+  MenuSection,
+  MenuSize,
+  MenuSubmenu,
+} from "./components/menu/menu"
+export { Menu } from "./components/menu/menu"
+export type { PageControlProps } from "./components/page-control/page-control"
+export { PageControl } from "./components/page-control/page-control"
 export type { PickerItem, PickerPlacement, PickerProps, PickerVariant } from "./components/picker/picker"
 export { Picker } from "./components/picker/picker"
+export type { PopoverAlign, PopoverPlacement, PopoverProps } from "./components/popover/popover"
+export { Popover } from "./components/popover/popover"
 export type { ProgressIndicatorProps, ProgressIndicatorSize } from "./components/progress-indicator/progress-indicator"
 export { ProgressIndicator } from "./components/progress-indicator/progress-indicator"
+export type {
+  SearchFieldProps,
+  SearchFieldScopeActivation,
+  SearchFieldScopeProps,
+} from "./components/search-field/search-field"
+export { SearchField } from "./components/search-field/search-field"
 export type {
   SegmentedControlItemProps,
   SegmentedControlProps,
@@ -89,8 +155,10 @@ export type {
 export { Sheet } from "./components/sheet/sheet"
 export type { SliderProps, SliderVariant } from "./components/slider/slider"
 export { Slider } from "./components/slider/slider"
-export type { StepperProps, StepperVariant } from "./components/stepper/stepper"
+export type { StepperCallbackProps, StepperProps, StepperValueProps } from "./components/stepper/stepper"
 export { Stepper } from "./components/stepper/stepper"
+export type { TabItem, TabsProps } from "./components/tabs/tabs"
+export { Tabs } from "./components/tabs/tabs"
 export type {
   TextColor,
   TextElement,
@@ -103,17 +171,23 @@ export type {
   TextWrap,
 } from "./components/text/text"
 export { Text } from "./components/text/text"
+export type { TextEditorInputMode, TextEditorProps } from "./components/text-editor/text-editor"
+export { TextEditor } from "./components/text-editor/text-editor"
 export type {
   LineLimit,
+  TextFieldMultilineProps,
   TextFieldProps,
+  TextFieldSingleLineProps,
   TextFieldSizing,
   TextFieldVariant,
 } from "./components/text-field/text-field"
 export { TextField } from "./components/text-field/text-field"
-export type { ToggleProps } from "./components/toggle/toggle"
+export type { ToggleProps, ToggleSize } from "./components/toggle/toggle"
 export { Toggle } from "./components/toggle/toggle"
+export type { TooltipAlign, TooltipPlacement, TooltipProps } from "./components/tooltip/tooltip"
+export { DEFAULT_TOOLTIP_DELAY_MS, Tooltip } from "./components/tooltip/tooltip"
 export type { IconName, IconProps } from "./icon"
-export { Icon } from "./icon"
+export { ICON_NAMES, Icon } from "./icon"
 export type {
   ControlProps,
   LiquidColor,

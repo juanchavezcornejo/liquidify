@@ -12,6 +12,17 @@
  * Mutation-Probe coverage: an arrow-step assertion that reads aria-valuenow
  * before and after pressing ArrowRight — dropping the keyboard `commit` leaves
  * aria-valuenow unchanged and the test goes red.
+ *
+ * Browser matrix (audit §6.9/§9): the behavioural + a11y tests below carry
+ * `@safari`/`@firefox` tags so `visual-webkit`/`visual-firefox`
+ * (playwright.config project `grep`) exercise the same keyboard/pointer/RTL/
+ * axe/forced-colors contract as Chromium — WebKit and Firefox implement
+ * pointer/keyboard events and ARIA differently enough that behavior can
+ * silently diverge. The full 5-viewport screenshot matrix stays
+ * Chromium-only (that is the pre-push gate's `GATE_PROJECTS`); one
+ * representative per-engine visual state is added per engine instead of
+ * regenerating the whole matrix, each landing in its own
+ * `{projectName}`-scoped baseline folder.
  */
 import { expect, type Locator, test } from "@playwright/test"
 import { runAxeWithHigPolicy } from "../../test-utils/axe"
@@ -72,7 +83,9 @@ const VIEWPORTS = [
 ] as const
 
 test.describe("Slider", () => {
-  test("steps the value with the arrow keys (WAI-ARIA slider keyboard pattern)", async ({ page }) => {
+  test("steps the value with the arrow keys (WAI-ARIA slider keyboard pattern)", {
+    tag: ["@safari", "@firefox"],
+  }, async ({ page }) => {
     await page.goto(STORY)
     const slider = page.getByRole("slider", { name: "Rest" })
     await slider.focus()
@@ -84,7 +97,7 @@ test.describe("Slider", () => {
     await expect(slider).toHaveAttribute("aria-valuenow", before ?? "0")
   })
 
-  test("Home and End jump to the bounds", async ({ page }) => {
+  test("Home and End jump to the bounds", { tag: ["@safari", "@firefox"] }, async ({ page }) => {
     await page.goto(STORY)
     const slider = page.getByRole("slider", { name: "Rest" })
     await slider.focus()
@@ -94,7 +107,7 @@ test.describe("Slider", () => {
     await expect(slider).toHaveAttribute("aria-valuenow", "0")
   })
 
-  test("a pointer-down jumps the value to the pointer", async ({ page }) => {
+  test("a pointer-down jumps the value to the pointer", { tag: ["@safari", "@firefox"] }, async ({ page }) => {
     await page.goto(STORY)
     const slider = page.getByRole("slider", { name: "Mid" })
     const box = await slider.boundingBox()
@@ -103,15 +116,40 @@ test.describe("Slider", () => {
     expect(Number(await slider.getAttribute("aria-valuenow"))).toBeGreaterThan(0.7)
   })
 
-  test("axe: no blocking accessibility violations (HIG-warn policy)", async ({ page }) => {
+  // RTL: the pointer→value axis mirrors, so under dir="rtl" the LEFT edge maps
+  // to max (a reading-forward, leftward drag raises the value). Behavioural
+  // assertion — paired with the JS-unit RTL test (audit §9: RTL belongs to both
+  // unit and the e2e cross-browser matrix).
+  test("RTL: pointer maps forward — left edge raises the value toward max", { tag: ["@safari", "@firefox"] }, async ({
+    page,
+  }) => {
+    await page.goto(STORY)
+    await page.evaluate(() => document.documentElement.setAttribute("dir", "rtl"))
+    const slider = page.getByRole("slider", { name: "Mid" })
+    const box = await slider.boundingBox()
+    if (box === null) throw new Error("slider has no bounding box")
+    // Click near the LEFT physical edge → under RTL that is the max end.
+    await page.mouse.click(box.x + box.width * 0.1, box.y + box.height / 2)
+    expect(Number(await slider.getAttribute("aria-valuenow"))).toBeGreaterThan(0.7)
+    await page.evaluate(() => document.documentElement.removeAttribute("dir"))
+  })
+
+  test("axe: no blocking accessibility violations (HIG-warn policy)", { tag: ["@safari", "@firefox"] }, async ({
+    page,
+  }) => {
     await page.goto(STORY)
     const blocking = await runAxeWithHigPolicy(page, ".lq-slider")
     expect(blocking).toEqual([])
   })
 
-  test("forced-colors: focus ring survives as a system outline (WCAG 2.4.7)", async ({ page }) => {
+  test("forced-colors: focus ring survives as a system outline (WCAG 2.4.7)", { tag: ["@safari", "@firefox"] }, async ({
+    page,
+  }) => {
     await page.goto(STORY)
-    await expectForcedColorsFocusRing(page, page.getByRole("slider", { name: "Rest" }))
+    // The ring paints on the inner `.lq-slider-track` (styles.css:
+    // `.lq-slider:focus-visible .lq-slider-track`), not on the focused
+    // rectangular root — whose own outline is deliberately suppressed.
+    await expectForcedColorsFocusRing(page, page.getByRole("slider", { name: "Rest" }), ".lq-slider-track")
   })
 
   // The slider thumb is vertically pad-symmetric (top == bottom) but travels
@@ -119,7 +157,9 @@ test.describe("Slider", () => {
   // UISlider): left-gap ≈ 0 at min, right-gap ≈ 0 at max — unlike the toggle /
   // segmented indicator, which is pad-inset on all sides (ADR-0026). The track is
   // .lq-slider-track (the measurement basis); the moving element is .lq-slider-thumb.
-  test("thumb is vertically centred and flush at the track extremes", { tag: "@geometry" }, async ({ page }) => {
+  test("thumb is vertically centred and flush at the track extremes", {
+    tag: ["@geometry", "@safari", "@firefox"],
+  }, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" })
     await page.goto(STORY)
     const slider = page.getByRole("slider", { name: "Rest" })
@@ -162,7 +202,36 @@ test.describe("Slider", () => {
       await page.getByRole("slider", { name: "Mid" }).first().waitFor()
       await expect(page).toHaveScreenshot(`slider-default-${vp.name}.png`, {
         maxDiffPixelRatio: 0.005,
+        maxDiffPixels: 100,
       })
     })
   }
+
+  // Representative per-engine visual states (audit §6.9/§9): one baseline
+  // each for WebKit and Firefox, landing in their own
+  // `{projectName}`-scoped folder via snapshotPathTemplate — never collides
+  // with, and never regenerates, the Chromium `visual` baselines above.
+  // Not part of GATE_PROJECTS, so these do not gate pre-push; they exist so
+  // the two non-Chromium fidelity floors are spot-checkable.
+  test("state baseline (WebKit): mid-value rest state", { tag: ["@visual", "@safari"] }, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await page.setViewportSize({ width: 768, height: 600 })
+    await page.goto(STORY)
+    await page.getByRole("slider", { name: "Mid" }).first().waitFor()
+    await expect(page).toHaveScreenshot("slider-webkit-md.png", {
+      maxDiffPixelRatio: 0.005,
+      maxDiffPixels: 100,
+    })
+  })
+
+  test("state baseline (Firefox): mid-value rest state", { tag: ["@visual", "@firefox"] }, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await page.setViewportSize({ width: 768, height: 600 })
+    await page.goto(STORY)
+    await page.getByRole("slider", { name: "Mid" }).first().waitFor()
+    await expect(page).toHaveScreenshot("slider-firefox-md.png", {
+      maxDiffPixelRatio: 0.005,
+      maxDiffPixels: 100,
+    })
+  })
 })

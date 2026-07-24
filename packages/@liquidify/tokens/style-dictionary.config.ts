@@ -41,7 +41,7 @@ export type TokenCategory = (typeof CATEGORIES)[number];
  * Outputs:
  *   - CSS custom properties  → `build/web/<platform>/variables.css`  (LQ-303)
  *   - JSON manifest          → `build/web/<platform>/tokens.json`     (LQ-303)
- *   - TS declarations (macOS only) → `build/tokens.ts`               (LQ-303)
+ *   - TS declarations (iOS baseline only) → `build/tokens.ts`        (LQ-303)
  *
  * Transform groups `custom/css` and `custom/ts` must be registered by
  * the caller before invoking `sd.buildAllPlatforms()`.
@@ -82,7 +82,7 @@ export function makePlatformConfig(platform: Platform): Config {
     },
   };
 
-  if (platform === 'macos') {
+  if (platform === 'ios') {
     config.platforms!.ts = {
       transformGroup: 'custom/ts',
       buildPath: 'build/',

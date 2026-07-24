@@ -25,22 +25,33 @@ scrim + a centered focus host. Inside it Alert renders a `<Modal>` (the shared
 dialog card, `role="dialog"` + aria auto-wiring, a `GlassPrimitive` under
 `.lq-alert`, the frosted glass surface) whose slots hold, top to bottom:
 
-- `Modal.Header` (`.lq-alert-header`) — the title `Text`: `title3` bold primary
-  when a message is present, else the body role (body size, default weight,
-  secondary colour) for a title-only alert. Modal wires it as the dialog's
+- `Modal.Header` (`.lq-alert-header`) — the title, routed through the shared
+  `TextLabel` guard (ADR-0028): `title3` bold primary when a message is present,
+  else the body role (body size, default weight, secondary colour) for a
+  title-only alert. `labelProps` spreads **last** so a consumer typography
+  override wins over that computed default. Modal wires it as the dialog's
   `aria-labelledby` target.
 - `Modal.Body` (`.lq-alert-message`) — when a message is present, a secondary
-  `Text`; Modal wires it as the `aria-describedby` target.
-- `.lq-alert-accessory` — an optional slot (`children`) for one small input,
-  e.g. a `<TextField variant="prominent">` (the "Rename" reference). Accessory
-  controls take the same solid tonal fill as the action pills (no glass, no
-  shadow) so they read as flat controls inside the glass card.
+  `Text` routed through `TextLabel`; `messageProps` spreads **last** over the
+  `body`/`secondary` default. Modal wires it as the `aria-describedby` target.
+- `.lq-alert-accessory` — an optional slot (`children`, **children role:
+  accessory**) for one small input, e.g. a `<TextField variant="prominent">`
+  (the "Rename" reference). Accessory controls take the same solid tonal fill as
+  the action pills (no glass, no shadow) so they read as flat controls inside the
+  glass card.
 - `Modal.Footer` (`.lq-alert-actions`) — the button row. `data-layout="row"`
   when exactly two actions (side by side), else `data-layout="stack"`
   (full-width, stacked). Each action composes a `<Button variant="plain">`
   (`.lq-alert-action`) — a shadowless tonal pill with a shared grey fill;
   `destructive` / `cancel` set `data-role` (red / neutral label), a role-less
-  action stays neutral (no `data-role`).
+  action stays neutral (no `data-role`). Rows key by the action's stable,
+  consumer-supplied `id` (never `role+label`), so two actions may share a visible
+  `label` without colliding; a duplicate `id`, or an empty `actions` collection,
+  is a dev-time error.
+
+The `ref` is a `Ref<HTMLDivElement>` targeting that Modal dialog card (the
+`<div>` carrying `role="dialog"`); it is attached while the alert is open and
+`null` while closed.
 
 Glass lives on the card only — never on the scrim (Overlay's rule) and never on
 the individual action buttons (they are tonal pills inside the glass card).
@@ -59,11 +70,16 @@ inherited glass `material`.
 | `isPresented: Binding<Bool>` | `open` / `defaultOpen` / `onOpenChange` | presentation triad (ADR-0015), forwarded to `Overlay` |
 | `titleKey: Text` (the title) | `title: string` | required; bold; the `aria-labelledby` target |
 | `message: () -> Text` | `message?: string` | secondary; the `aria-describedby` target |
-| `actions: () -> View` (Buttons) | `actions: AlertAction[]` | `{ label, role?, onPress? }`; activation runs `onPress` then closes |
+| `actions: () -> View` (Buttons) | `actions: AlertAction[]` | `{ id, label, role?, onPress?, disabled? }`; each action carries a stable, consumer-supplied `id` — rows key by `id` (never `role+label`), duplicate labels are supported, a duplicate `id` or an empty collection is a dev-time error; activation runs `onPress` then closes |
+| `Button.id` (collection identity) | `AlertAction.id: string` | required; the React key + collection identity (§16.6) |
 | `Button(role: .destructive)` | `role: "destructive"` | red label (`--lq-color-action-destructive`) |
 | `Button(role: .cancel)` | `role: "cancel"` | bold label; the Escape / scrim-dismiss default |
-| `actions: { TextField(…) }` | `children` | accessory slot above the buttons |
-| (presentation chrome) | `material?` / `perf?` | `PresentationalProps` — the card's glass surface |
+| `Button(…).disabled(_:)` | `disabled?: boolean` | Shape N — native `disabled` on `<Button>`, no `aria-disabled`; hard-suppressed (no `onPress`, no close) |
+| `actions: { TextField(…) }` | `children` | accessory slot above the buttons (**children role: accessory**) |
+| `.font(_:)` / `.foregroundStyle(_:)` on the title | `labelProps?: LabelProps` | shared `Pick<TextProps,…>`; spread **last** into the title `TextLabel`, so a consumer override wins over the computed `title3`/`bold`/`primary` (message present) vs `body`/`secondary` (title-only) default |
+| `.font(_:)` / `.foregroundStyle(_:)` on the message | `messageProps?: LabelProps` | spread **last** into the message `TextLabel` over its `body`/`secondary` default |
+| (presentation chrome) | `material?` / `perf?` | `PresentationalProps` — the card's glass surface; the base is tint-free (P0.B6 — no `tint` axis; actions take the role palette) |
+| (no SwiftUI analogue) | `ref?: Ref<HTMLDivElement>` | forwarded to the semantic root — the dialog card (Modal's glass element, the `<div>` carrying `role="dialog"`); attached while the alert is open, `null` while closed |
 
 ## States
 
@@ -71,9 +87,10 @@ inherited glass `material`.
 |--------------|-----------------------------------------------------------------|
 | `closed`     | Nothing rendered (Overlay returns `null`). `open=false`.         |
 | `open`       | Scrim + centered card; focus moves into the card; background inert. `open=true`. |
-| `action-press` | An action button is activated → its `onPress` runs, then Alert closes (`onOpenChange(false)`). |
-| `action-disabled` | An action with `disabled: true` renders a native `disabled` button — dimmed (`--lq-opacity-muted`), removed from tab order, not activatable. |
+| `action-press` | An action button is activated → its `onPress` runs (once), then Alert closes (`onOpenChange(false)`, once). |
+| `action-disabled` | An action with `disabled: true` is **Shape N**: a native `disabled` `<Button>` — dimmed (`--lq-opacity-muted`), removed from tab order, not activatable — with **no `aria-disabled`** and hard suppression (no `onPress`, no close). |
 | `dismissed`  | Escape or a scrim tap closes (Overlay), firing `onOpenChange(false)`. The `cancel` role is the semantic dismissal. |
+| `no-dismiss-path` (dev error) | A degenerate config with no way to escape — empty `actions`, or `dismissible={false}` with no enabled action — is invalid: it dev-warns (`console.error`) because it would otherwise focus-trap the modal with no exit. Production render is unchanged. |
 
 Transition matrix: `closed → open` (consumer sets `open`); `open → closed` via
 (a) any action press, (b) Escape, (c) scrim tap. Every path fires
@@ -97,8 +114,16 @@ up to `--lq-hit-target-touch` (44pt).
   `false`), `onOpenChange(next)`. Passing `open` switches to controlled mode;
   otherwise `defaultOpen` seeds internal state. `onOpenChange` always fires with
   the next boolean.
-- **Action press** (pointer or keyboard) → runs the action's `onPress`, then
-  closes the alert (`onOpenChange(false)`).
+- **Action press** (pointer or keyboard) → runs the action's `onPress` **once**,
+  then closes the alert (`onOpenChange(false)` **once**), in that order
+  (charter §8 callback contract). A `disabled` action emits neither. Escape and a
+  scrim tap fire only `onOpenChange(false)`.
+- **Dismiss-path invariant.** Every non-empty `actions` press closes the alert,
+  so an enabled action is always a dismiss path; `dismissible` gates only the
+  Escape / scrim paths on top of that. The degenerate configs that would leave no
+  escape — empty `actions`, or `dismissible={false}` with no enabled action — are
+  invalid and dev-warn (see the `no-dismiss-path` state); the guaranteed contract
+  is that a well-formed Alert always retains at least one dismiss path.
 - **Keyboard** (via Overlay): `Escape` dismisses (when `dismissible`); `Tab` /
   `Shift+Tab` are trapped, cycling the focusable actions + accessory; focus
   returns to the invoking element on close.
@@ -140,11 +165,14 @@ selectors, not inline `style`.
   `calc(--lq-alert-inset + --lq-space-20)` so the card corners stay concentric
   with the action pills, `--lq-space-16` (header→accessory→actions gap),
   `--lq-shadow-presentational` (elevation, inherited from Overlay's panel).
-- **Title:** with a message → `Text variant="title3"` `weight="bold"`
-  `color="primary"` → `--lq-color-label-primary-*`; title-only → the body role,
-  `Text variant="body"` (default weight) `color="secondary"`.
-- **Message:** `Text variant="body"` (default weight) `color="secondary"` →
-  `--lq-color-label-secondary-*`.
+- **Title:** routed through the shared `TextLabel`; with a message →
+  `variant="title3"` `weight="bold"` `color="primary"` → `--lq-color-label-primary-*`;
+  title-only → the body role, `variant="body"` (default weight) `color="secondary"`.
+  A consumer `labelProps` (`Pick<TextProps,…>`) spreads **last**, so an explicit
+  override wins over that computed default.
+- **Message:** routed through `TextLabel`, `variant="body"` (default weight)
+  `color="secondary"` → `--lq-color-label-secondary-*`; a consumer `messageProps`
+  spreads **last** over that default.
 - **Action button:** composes `<Button variant="plain">` as a shadowless tonal
   pill — shared `--lq-alert-control-fill` (a solid grey, darker in light /
   clearer in dark via `light-dark()`), `--lq-radius-pill`, `--lq-space-12` inset
@@ -183,8 +211,9 @@ inside each viewport.
 | ios     | ✓  | ✓  | ✓  | ✓  | ✓   |
 | ipados  | ✓  | ✓  | ✓  | ✓  | ✓   |
 
-Initial Playwright coverage captures the open dialog (the destructive + cancel
-two-button case, light + dark) on Chromium across the five viewport widths;
+Initial Playwright coverage captures the open two-button dialog (the destructive
++ cancel case) on Chromium across the five viewport widths, plus `focused` and
+`action-disabled` per-state baselines. The light+dark scheme split and
 device-emulated `ios`/`ipados` projects are a v0.1 follow-up, consistent with
 Toggle.
 
@@ -193,8 +222,9 @@ Toggle.
 1. `pnpm run check --stage pre-push --strict` passes on the component branch.
 2. `pnpm --filter @liquidify/react test` is green; line coverage 100%, branch
    coverage ≥85% (ADR-0002 floor).
-3. `pnpm --filter @liquidify/react e2e` is green; the open two-button dialog
-   (light + dark) is captured on Chromium across the 5 viewport widths.
+3. `pnpm --filter @liquidify/react e2e` is green; the open two-button dialog is
+   captured on Chromium across the 5 viewport widths, plus `focused` and
+   `action-disabled` per-state baselines.
 4. The mutation probe was confirmed red before removal; `Mutation-Probe:`
    trailer present on the test commit.
 5. `spec_validate`, `spec_lock`, `component_files`, `shared_props_base`,
