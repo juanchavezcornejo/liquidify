@@ -2642,6 +2642,11 @@
    */
   --lq-text-field-hpad: var(--lq-text-field-pad, var(--lq-space-8));
 
+  /* Gap between the text and the in-shell slots (leading icon, trailing clear
+     chip). One token feeds both sides so the field stays symmetric whichever
+     slots are present. */
+  --lq-text-field-slot-gap: var(--lq-space-8);
+
   /*
    * Shell fill token — a component-scoped alias of --lq-glass-fill-0 at 80%
    * opacity. Balances the "clearly visible near-white translucent surface" look
@@ -2687,6 +2692,10 @@
   min-height: var(--lq-text-field-track-h, var(--lq-space-36));
   padding-block: var(--lq-text-field-pad, var(--lq-space-8));
   padding-inline: var(--lq-text-field-hpad, var(--lq-space-8));
+  /* Row layout: leading icon → input → trailing clear. With no slots the gap
+     is inert (a single flex item), so plain fields are geometrically
+     unchanged. */
+  gap: var(--lq-text-field-slot-gap, var(--lq-space-8));
   border-radius: var(--lq-radius-8);
   /* Glass fill: reduced-opacity translucent fill — 55% of the regular material
      base so the backdrop content (diagonal-stripe lab background) remains
@@ -2732,6 +2741,60 @@
   color: light-dark(var(--lq-color-label-secondary-light), var(--lq-color-label-secondary-dark));
 }
 
+/* type="search" ships a UA cancel button in Chromium/WebKit. The component
+   owns the clear affordance (`clearable`), so the native one is suppressed —
+   otherwise a search field shows two × glyphs, only one of which honours the
+   controlled triad. */
+.lq-text-field-input::-webkit-search-cancel-button {
+  appearance: none;
+}
+
+/* Leading icon slot: takes the SAME primary-label colour as the field's text
+   (not the dimmer placeholder weight), so glyph and content read as one
+   typographic unit. Never shrinks when the value is long. */
+.lq-text-field-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
+}
+
+.lq-text-field-icon svg {
+  width: var(--lq-space-16);
+  height: var(--lq-space-16);
+}
+
+/* Trailing clear affordance (`xmark.circle.fill`). The button paints NOTHING —
+   no background, no padding: the SVG disc is the whole chip, filled in the same
+   primary-label ink as the field's text and its leading icon, with the × masked
+   OUT of it so the shell's glass shows through the stroke. That is why there is
+   no second glyph colour to keep legible per scheme. */
+.lq-text-field-clear {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  border-radius: var(--lq-radius-pill);
+  background: none;
+  color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
+  cursor: pointer;
+}
+
+.lq-text-field-clear svg {
+  width: var(--lq-space-16);
+  height: var(--lq-space-16);
+}
+
+/* The clear button is a real focus stop (it sits after the field in tab
+   order), so it carries the same ring contract as the shell — WCAG 2.2
+   SC 2.4.13. */
+.lq-text-field-clear:focus-visible {
+  outline: var(--lq-space-2) solid var(--lq-text-field-ring, var(--lq-color-accent));
+  outline-offset: var(--lq-space-2);
+}
+
 /* Multiline (textarea) variant: the shell height grows with the content rows.
    The [data-multiline] attribute is stamped on the wrapper div when multiline=true.
    The shell removes its single-row min-height so the textarea drives the height
@@ -2749,6 +2812,19 @@
   min-height: unset;
   height: auto;
   overflow-y: auto;
+}
+
+/* On a multiline field the shell is top-aligned, so the slots pin to the FIRST
+   text row (one row = font-size × line-height) instead of drifting to the
+   middle of a grown box. */
+.lq-text-field[data-multiline] .lq-text-field-icon {
+  height: calc(var(--lq-font-size-body) * var(--lq-line-height-body));
+}
+
+/* The clear chip keeps its own circular geometry; only its anchor moves to the
+   first row. */
+.lq-text-field[data-multiline] .lq-text-field-clear {
+  align-self: flex-start;
 }
 
 /*
@@ -4855,7 +4931,6 @@
   justify-content: center;
   align-items: center;
   align-self: stretch;
-  min-block-size: var(--lq-space-20);
   cursor: grab;
   touch-action: none;
 }
@@ -4914,17 +4989,15 @@
 /* ======================================================================== */
 /* Popup (LQ-726) — shared anchored-popover primitive.                       */
 /*                                                                           */
-/* A floating glass panel portalled to <body>, anchored to its trigger with */
-/* an optional caret. The reusable substrate ActionSheet builds on. Three    */
-/* classes (+ a caret + an inner column):                                    */
+/* A floating glass panel portalled to <body>, anchored to its trigger. The */
+/* reusable substrate ActionSheet builds on. Two classes (+ an inner        */
+/* column):                                                                  */
 /*   .lq-popup-trigger  — the trigger; resets default button chrome (the     */
 /*                        consumer supplies its own).                        */
 /*   .lq-popup-content  — the portalled glass panel, positioned `fixed` at   */
 /*                        the geometry layer's resolved coordinates (inline  */
 /*                        left/top + --lq-popup-x/y), blooming from the      */
 /*                        anchor edge per data-placement (+ data-align).     */
-/*   .lq-popup-caret    — the nub pointing at the trigger (anchor edge),     */
-/*                        seated at --lq-popup-caret-x/y after a shift.      */
 /* Named lq-popup-, NOT lq-popover- (that namespace is reserved for the      */
 /* distinct future Popover). Geometry + colour via --lq-* tokens (ADR-0003). */
 /* ======================================================================== */
@@ -5054,52 +5127,6 @@
   overflow-y: auto;
 }
 
-.lq-popup-caret {
-  /* A rotated square seated on the anchor edge, inheriting the panel's base
-     glass fill (--lq-glass-fill-0 cascades from the .lq-glass parent) so it
-     reads continuous with the panel. The geometry layer stamps the caret's
-     CENTRE (--lq-popup-caret-x/y, panel-relative px) so the nub keeps
-     pointing at the trigger after an alignment/shift adjustment; the panel's
-     own 50% centre is the pre-position fallback. */
-  position: absolute;
-  left: var(--lq-popup-caret-x, 50%);
-  width: var(--lq-space-16);
-  height: var(--lq-space-16);
-  background-color: var(--lq-glass-fill-0);
-  border-radius: var(--lq-radius-4);
-  transform: translateX(-50%) rotate(45deg);
-}
-
-.lq-popup-content[data-placement="bottom"] .lq-popup-caret {
-  /* Trigger is above → caret on the panel's top edge. */
-  top: calc(var(--lq-space-8) * -1);
-}
-
-.lq-popup-content[data-placement="top"] .lq-popup-caret {
-  /* Trigger is below → caret on the panel's bottom edge. */
-  bottom: calc(var(--lq-space-8) * -1);
-}
-
-/* Horizontal placements: caret rides the panel's near vertical edge, at the
-   stamped caret centre (falling back to the panel's vertical centre). */
-.lq-popup-content[data-placement="right"] .lq-popup-caret,
-.lq-popup-content[data-placement="left"] .lq-popup-caret {
-  top: var(--lq-popup-caret-y, 50%);
-  left: auto;
-}
-
-.lq-popup-content[data-placement="right"] .lq-popup-caret {
-  /* Trigger is to the left → caret on the panel's left edge. */
-  left: calc(var(--lq-space-8) * -1);
-  transform: translateY(-50%) rotate(45deg);
-}
-
-.lq-popup-content[data-placement="left"] .lq-popup-caret {
-  /* Trigger is to the right → caret on the panel's right edge. */
-  right: calc(var(--lq-space-8) * -1);
-  transform: translateY(-50%) rotate(45deg);
-}
-
 /* Single-axis expansion. `--lq-popup-bloom-scale` (set per data-placement) keeps
    the cross axis at 1 and only collapses the placement axis — so the panel
    unfurls straight along the trigger direction (top↕bottom, left↔right) instead
@@ -5148,6 +5175,15 @@
   --lq-alert-control-fill: light-dark(
     var(--lq-color-system-gray-2-default-light),
     var(--lq-color-system-gray-3-default-dark)
+  );
+  /* Hover fill for those same controls: two steps along Apple's system-grey
+     ramp, which inverts by scheme — so the hovered pill reads LIGHTER on light
+     (gray-2 → gray-4, #AEAEB2 → #D1D1D6) and DARKER on dark (gray-3 → gray-5,
+     #48484A → #2C2C2E). Mirrors `--lq-action-sheet-control-fill-hover` so the
+     two surfaces' controls keep matching on hover as well as at rest. */
+  --lq-alert-control-fill-hover: light-dark(
+    var(--lq-color-system-gray-4-default-light),
+    var(--lq-color-system-gray-5-default-dark)
   );
 
   display: flex;
@@ -5217,8 +5253,12 @@
 /* Restore the hover scale-up the plain variant suppresses. The plain-trio rule
    `.lq-button[data-variant="plain"]:hover` (0,4,0) sets transform:none; this
    matches its specificity and, coming later, wins — the grey pill lifts like a
-   default button. */
+   default button. The same rule re-points `--lq-button-fill` at the hover tone:
+   this selector (0,4,0) out-specifies the resting `.lq-button.lq-alert-action`
+   (0,2,0) declaration, so the reader `.lq-button[data-variant]` paints the
+   hover fill without Alert touching `background-color` itself. */
 .lq-button.lq-alert-action:hover:not(:disabled) {
+  --lq-button-fill: var(--lq-alert-control-fill-hover);
   transform: scale(var(--lq-motion-hover-scale));
 }
 
@@ -5250,6 +5290,16 @@
   --lq-dialog-control-fill: light-dark(
     var(--lq-color-system-gray-2-default-light),
     var(--lq-color-system-gray-3-default-dark)
+  );
+  /* Hover fill for those same controls: two steps along Apple's system-grey
+     ramp, which inverts by scheme — so the hovered pill reads LIGHTER on light
+     (gray-2 → gray-4, #AEAEB2 → #D1D1D6) and DARKER on dark (gray-3 → gray-5,
+     #48484A → #2C2C2E). Mirrors `--lq-alert-control-fill-hover` and
+     `--lq-action-sheet-control-fill-hover` so all three surfaces' controls
+     keep matching on hover as well as at rest. */
+  --lq-dialog-control-fill-hover: light-dark(
+    var(--lq-color-system-gray-4-default-light),
+    var(--lq-color-system-gray-5-default-dark)
   );
   /* Card widths per public size (spec ## Sizes). Composed from --lq-space-64,
      mirroring the Modal small/medium/large steps so a Dialog and an Alert read
@@ -5331,8 +5381,13 @@
 /* Restore the hover scale-up the plain variant suppresses. The plain-trio rule
    `.lq-button[data-variant="plain"]:hover` (0,4,0) sets transform:none; this
    matches its specificity and, coming later, wins — the grey pill lifts like a
-   default button. */
+   default button. The same rule re-points `--lq-button-fill` at the hover tone:
+   this selector (0,4,0) out-specifies the resting `.lq-button.lq-dialog-action`
+   (0,2,0) declaration, so the reader `.lq-button[data-variant]` paints the
+   hover fill without Dialog touching `background-color` itself — the Alert
+   pill idiom, verbatim. */
 .lq-button.lq-dialog-action:hover:not(:disabled) {
+  --lq-button-fill: var(--lq-dialog-control-fill-hover);
   transform: scale(var(--lq-motion-hover-scale));
 }
 
@@ -5357,7 +5412,7 @@
 /*                                                                           */
 /* The content of a Popup glass panel (.lq-popup-content carries the anchor/ */
 /* geometry): an optional header + a vertical list of tonal action rows. No  */
-/* scrim, no caret — Popup dismisses on outside tap / Escape / action. The   */
+/* scrim — Popup dismisses on outside tap / Escape / action. The             */
 /* panel deliberately reuses the Modal/Alert look — frosted glass default    */
 /* (set in action-sheet.tsx), space-20 card inset, and tonal pill rows — so  */
 /* an anchored ActionSheet and a centered Alert read as one family.          */
@@ -5375,6 +5430,15 @@
     var(--lq-color-system-gray-2-default-light),
     var(--lq-color-system-gray-3-default-dark)
   );
+  /* Hover fill: two steps along Apple's system-grey ramp, which reads as a
+     LIGHTER pill on light and a DARKER pill on dark (the ramp inverts by
+     scheme). gray-2 → gray-4 (#AEAEB2 → #D1D1D6) light; gray-3 → gray-5
+     (#48484A → #2C2C2E) dark. Pairs with the hover scale-up so the row lifts
+     and separates from the panel's glass at once. */
+  --lq-action-sheet-control-fill-hover: light-dark(
+    var(--lq-color-system-gray-4-default-light),
+    var(--lq-color-system-gray-5-default-dark)
+  );
 
   min-inline-size: var(--lq-action-sheet-min-width);
   /* Override the base Popup panel geometry with the Modal card values: the
@@ -5385,9 +5449,20 @@
 }
 
 /* Header ↔ actions separation follows Modal's space-16 card gap (the base
-   `.lq-popup-content-inner` gap is space-2 for a bare menu). */
+   `.lq-popup-content-inner` gap is space-2 for a bare menu).
+
+   The inner column is the Popup's scroll container (`overflow-y: auto`), and a
+   non-visible overflow on one axis forces the other to compute to `auto` too —
+   so it clips on ALL four sides, cutting the rows' hover scale-up even though
+   the panel's space-20 inset leaves room around them. Pad the clip box by
+   space-8 and pull the same amount back with a negative margin: layout
+   geometry is unchanged (the padding sits inside the panel inset), but the
+   scaled row now grows into slack instead of into the clip edge. space-8
+   covers the 2.5% lift on any realistic panel width. */
 .lq-action-sheet .lq-popup-content-inner {
   gap: var(--lq-space-16);
+  padding: var(--lq-space-8);
+  margin: calc(-1 * var(--lq-space-8));
 }
 
 .lq-action-sheet-header {
@@ -5416,16 +5491,18 @@
   border: none;
   border-radius: var(--lq-radius-pill);
   background-color: var(--lq-action-sheet-control-fill);
-  /* default + cancel labels are the primary ink (cancel is bold on the Text);
-     the inner Text inherits this colour (color="inherit"). */
+  /* default + cancel labels are the primary ink at regular weight; the inner
+     Text inherits this colour (color="inherit"). */
   color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
   cursor: pointer;
-  transition:
-    background-color var(--lq-motion-press-duration) var(--lq-easing-standard),
-    transform var(--lq-duration-fast) var(--lq-easing-standard);
+  /* Transform only — the fill switches instantly. A background-color transition
+     reads as a darker→lighter fade on every row the pointer lands on as the
+     panel blooms in under the cursor, which is not the reference behaviour. */
+  transition: transform var(--lq-duration-fast) var(--lq-easing-standard);
 }
 
 .lq-action-sheet-action:hover:not([data-disabled]) {
+  background-color: var(--lq-action-sheet-control-fill-hover);
   transform: scale(var(--lq-motion-hover-scale));
 }
 
@@ -5448,12 +5525,12 @@
 }
 
 /* ======================================================================== */
-/* Popover (LQ-726) — anchored, caret-bearing free-form bubble.              */
+/* Popover (LQ-726) — anchored free-form bubble.                             */
 /*                                                                           */
 /* Composes the shared Popup primitive (`.lq-popup-content`: portal +        */
-/* anchoring + caret + bloom) and overrides only the panel card geometry —   */
+/* anchoring + bloom) and overrides only the panel card geometry —           */
 /* frosted inset, corner, and content-width floor — so an anchored Popover   */
-/* reads as one family with Alert / ActionSheet. Glass + caret fill come     */
+/* reads as one family with Alert / ActionSheet. Glass comes                 */
 /* from Popup; Popover styles its content surface only. Tokens-only          */
 /* (ADR-0003/0025).                                                          */
 /* ======================================================================== */
@@ -5489,8 +5566,8 @@
 /* Tooltip (LQ-749) — anchored glass help label.                             */
 /*                                                                           */
 /* Composes the shared Popup primitive (`.lq-popup-content`: portal +        */
-/* anchoring + caret) and restyles only the label surface: a tight           */
-/* caption-scale bubble with a readable measure cap. Glass + caret fill      */
+/* anchoring + bloom) and restyles only the label surface: a tight           */
+/* caption-scale bubble with a readable measure cap. Glass                   */
 /* come from Popup. Tokens-only (ADR-0003/0025).                             */
 /* ======================================================================== */
 
@@ -5640,6 +5717,9 @@
   border: none;
   background: transparent;
   cursor: pointer;
+  /* Regular is the baseline of the type ramp: body, matching every other
+     regular-size control label (spec §Sizes). small steps down to footnote. */
+  font-size: var(--lq-font-size-body);
   /* data-style="menu" (default): plain system-accent text, no chrome. */
   color: var(--lq-color-accent);
 }
@@ -6831,22 +6911,21 @@
 /* Form / Section — LQ-tbd (the grouped-settings layout pair, spec          */
 /* ## Purpose): two DOM roots sharing one card-fill/radius vocabulary.      */
 /*                                                                          */
-/* .lq-form is the page-level stack — it draws NO card and NO separator of  */
-/* its own, only the optional opaque page fill via [data-page-background]   */
-/* ("grouped" | "hidden" — the attribute name equals the pageBackground     */
-/* prop name, charter §9). .lq-section wraps the shared .lq-card (the opaque */
-/* inset row-group card, fill/radius/inset above) with an optional header    */
-/* above / footer below; .lq-card owns the auto-inserted hairline row        */
-/* separators (the shared <Divider>, role="separator").                     */
+/* .lq-form is the page-level stack — it draws NO card, NO page fill, and    */
+/* NO separator of its own; it is always transparent. .lq-section wraps the  */
+/* shared .lq-card (the opaque inset row-group card, fill/radius/inset      */
+/* above) with an optional header above / footer below; .lq-card owns the   */
+/* auto-inserted hairline row separators (the shared <Divider>,             */
+/* role="separator").                                                       */
 /*                                                                          */
 /* Neither root ever carries .lq-glass — both call useGlass() only to       */
-/* satisfy the obligatory-glass engine seam (ADR-0012 D3); the visible      */
-/* surface is a flat token-driven fill (spec ## Glass).                     */
+/* satisfy the obligatory-glass engine seam (ADR-0012 D3); .lq-section's    */
+/* visible surface is a flat token-driven fill (spec ## Glass).             */
 /*                                                                          */
 /* Known token-scale gap (spec ## Tokens, inherited from GroupBox, tracked  */
-/* as follow-up, LQ-tbd): --lq-color-bg-primary/-secondary carry no         */
-/* scheme-aware -light/-dark pair today, so both fills are declared flat    */
-/* (not wrapped in light-dark()).                                          */
+/* as follow-up, LQ-tbd): --lq-color-bg-secondary carries no scheme-aware   */
+/* -light/-dark pair today, so .lq-card's fill is declared flat (not        */
+/* wrapped in light-dark()).                                                */
 /*                                                                          */
 /* Token-driven geometry:                                                   */
 /*   --lq-form-pad         ONE inset token, both padding axes of the page   */
@@ -6875,15 +6954,6 @@
   gap: var(--lq-form-gap, var(--lq-space-24));
   padding-block: var(--lq-form-pad, var(--lq-space-16));
   padding-inline: var(--lq-form-pad, var(--lq-space-16));
-}
-
-.lq-form[data-page-background="grouped"] {
-  /* Flat value, not light-dark() — see the known token-scale gap noted above. */
-  background-color: var(--lq-color-bg-primary);
-}
-
-.lq-form[data-page-background="hidden"] {
-  background-color: transparent;
 }
 
 .lq-section {
@@ -7046,13 +7116,11 @@
 }
 
 /* Header (spec ## Anatomy): the DisclosureGroup (month-year label + its own
-   rotating chevron, flowing normally — its disclosed month/year wheels drop
-   BELOW it when expanded) plus the nav ‹ › chevrons, PINNED top-right via
-   `position: absolute` so they never move when the disclosed content grows
-   the header's height. `position: relative` on the header is what scopes
-   that absolute offset to this box. `padding-inline-end` reserves exactly
-   the nav's own footprint (two --lq-date-picker-cell circles + their gap) so
-   the DisclosureGroup's OWN chevron never renders underneath the pinned nav. */
+   rotating chevron) plus the nav ‹ › chevrons, side by side in normal flow.
+   The disclosure is the calendar body's MODE SWITCH: collapsed the card shows
+   the month view (weekday row + day grid) and the nav sits beside the label;
+   expanded the nav unmounts with the grid, so the disclosure — and therefore
+   its month/year wheel — owns the header's FULL width (spec ## Interaction). */
 .lq-date-picker-header {
   display: flex;
   align-items: flex-start;
@@ -7061,9 +7129,10 @@
 }
 
 /* The DisclosureGroup (month label + chevron, growing DOWN with the disclosed
-   wheels) takes the remaining width; the nav cluster keeps its natural
-   two-circle footprint. `:first-child` avoids coupling to DisclosureGroup's own
-   class name. */
+   wheel) takes the remaining width — which is the card's ENTIRE content width
+   once the nav unmounts on expand, so the wheel fills the card edge to edge.
+   The nav cluster keeps its natural two-circle footprint while it is mounted.
+   `:first-child` avoids coupling to DisclosureGroup's own class name. */
 .lq-date-picker-header > :first-child {
   flex: 1;
   min-width: 0;
@@ -7090,14 +7159,21 @@
   width: auto;
 }
 
-/* The disclosed month + year wheel selectors (spec ## Anatomy), rendered as
-   DisclosureGroup's `children` — mounted only while expanded. Equal-width
-   side-by-side wheels; --lq-date-picker-gap is the same token the rest of the
-   card's vertical stack uses, so the selector sits one consistent beat below
-   the header row. */
+/* The disclosed month + year wheel (spec ## Anatomy), rendered as
+   DisclosureGroup's `children` — mounted only while expanded, in place of the
+   day grid. It spans the card's full content width (the nav is unmounted, so
+   nothing narrows the disclosure), and its two columns split that width evenly.
+   --lq-date-picker-gap is the same token the rest of the card's vertical stack
+   uses, so the wheel sits one consistent beat below the header row. */
 .lq-date-picker-monthyear {
+  /* The wheel stands in for the whole month view, so it takes that body's own
+     height (6 week rows + their gaps) rather than Picker's default five-row
+     drum — the card keeps one footprint across the toggle, as the
+     --lq-date-picker-width comment above promises for the inline axis. */
+  --lq-picker-wheel-h: calc(6 * var(--lq-date-picker-cell) + 5 * var(--lq-date-picker-gap));
+
   display: flex;
-  gap: var(--lq-space-12);
+  width: 100%;
   margin-block-start: var(--lq-date-picker-gap, var(--lq-space-8));
   animation: lq-date-picker-fade-in var(--lq-duration-standard) var(--lq-easing-standard);
 }
@@ -7161,10 +7237,9 @@
   gap: var(--lq-date-picker-gap, var(--lq-space-8));
 }
 
-/* Wheel-mount fade: the month/year wheel fades up as it mounts below the
-   header on expand (spec ## Interaction: the disclosure never auto-collapses
-   and the grid/nav stay mounted throughout, so only the wheel itself — the
-   one thing that actually mounts/unmounts — needs this). */
+/* Wheel-mount fade: the month/year wheel fades up as it takes the day grid's
+   place on expand (spec ## Interaction — the disclosure never auto-collapses,
+   so the swap back to the month view is always an explicit second toggle). */
 @keyframes lq-date-picker-fade-in {
   from {
     opacity: 0;
@@ -7262,6 +7337,23 @@
   gap: var(--lq-page-control-dot-gap);
   padding: var(--lq-page-control-pad) var(--lq-page-control-pad);
   border-radius: var(--lq-radius-pill);
+  /* A press-drag across the row scrubs the page (allowsContinuousInteraction);
+     the browser must not claim the gesture as a scroll/pan first. */
+  touch-action: none;
+}
+
+/*
+ * size="large" (ADR-0018) — the SAME four geometry knobs, one step up the
+ * shared --lq-space-* scale (the large dot is the regular ACTIVE dot, so the
+ * row keeps its proportions). Prominent, full-bleed pagers where the dots must
+ * read at arm's length. Only the custom properties move; every rule below
+ * inherits the new values, so there is no per-size duplication of geometry.
+ */
+.lq-page-control[data-size="large"] {
+  --lq-page-control-pad: var(--lq-space-8);
+  --lq-page-control-dot: var(--lq-space-12);
+  --lq-page-control-dot-active: var(--lq-space-16);
+  --lq-page-control-dot-gap: var(--lq-space-12);
 }
 
 /* The dimmed, non-interactive whole-control state (disabled). */
@@ -7276,6 +7368,25 @@
   inset: 0;
   z-index: -1;
   border-radius: var(--lq-radius-pill);
+}
+
+/*
+ * backgroundDisplay="interacting": the plate MOUNTS on pointer-down and
+ * unmounts on release, so the reveal is a fade-IN keyframe (a transition has
+ * no from-state on mount). Reduced motion drops the animation below.
+ */
+@keyframes lq-page-control-plate-reveal {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.lq-page-control[data-background-display="interacting"] .lq-page-control-plate {
+  animation: lq-page-control-plate-reveal var(--lq-duration-snappy) var(--lq-easing-standard);
 }
 
 /*
@@ -7320,6 +7431,11 @@
       background-color var(--lq-duration-snappy) var(--lq-easing-standard),
       opacity var(--lq-duration-snappy) var(--lq-easing-standard);
   }
+
+  /* The interacting plate appears outright rather than fading in. */
+  .lq-page-control[data-background-display="interacting"] .lq-page-control-plate {
+    animation: none;
+  }
 }
 
 /*
@@ -7343,48 +7459,60 @@
 }
 
 /* ======================================================================== */
-/* Banner (LQ-751) — inline, non-modal status / notification bar.            */
+/* Banner (LQ-751) — inline, non-modal status / notification card.           */
 /*                                                                           */
-/* A horizontal glass bar spanning its container: leading status glyph, a    */
-/* title over an optional message, an optional trailing action row, and an   */
-/* optional dismiss control. Glass on the bar only; the action / dismiss     */
-/* buttons are flat tonal pills. Severity is carried by the glyph accent +   */
-/* a leading edge (never a full-surface wash, ADR-0019).                     */
+/* An accent-tinted glass card: a leading decorative rail (accent cap, the    */
+/* filled status glyph, a thin accent line to the card bottom), a content     */
+/* column (title over optional message, action pills bottom-left), and a      */
+/* dismiss control pinned top-right. Severity is carried by the accent        */
+/* everywhere — the surface wash, the perimeter ring, the rail, the glyph     */
+/* and the action pills (a design-driven departure from ADR-0019's            */
+/* glyph/edge-only default; severity NAME still lives in glyph shape + the    */
+/* derived a11y role, so colour is never the only carrier).                   */
 /* ======================================================================== */
 
 .lq-banner {
   /* One symmetric pad token feeds BOTH axes (ADR-0026, padding_symmetry). */
   --lq-banner-pad: var(--lq-space-16);
-  /* Glyph <-> text <-> actions gap. */
+  /* Rail <-> body <-> dismiss gap. */
   --lq-banner-gap: var(--lq-space-12);
-  /* Tonal fill for the flat action / dismiss pills — the shared Alert
-     vocabulary: solid grey, darker in light / clearer in dark. */
-  --lq-banner-control-fill: light-dark(
-    var(--lq-color-system-gray-2-default-light),
-    var(--lq-color-system-gray-3-default-dark)
-  );
-  /* Severity accent — glyph colour + the leading edge only. Default (info) is
-     system blue; the data-status rules below re-point it per severity. */
+  /* Severity accent — the single hue every accent surface below derives from.
+     Default (info) is system blue; the data-status rules re-point it. */
   --lq-banner-accent: light-dark(var(--lq-color-system-blue-default-light), var(--lq-color-system-blue-default-dark));
-  /* Leading severity-edge width — the canonical thin-border grade (matches the
-     --lq-space-2 border width used elsewhere in styles.css). Drawn below as an
-     inset box-shadow, NOT a border, so it never enters the box model. */
-  --lq-banner-edge: var(--lq-space-2);
+  /* Accent-tinted fill for the flat action pills (the reference's "Install
+     update" treatment): translucent accent wash + accent label, deepening on
+     hover. ADR-0003: color-mix over var(--lq-*) tokens, no raw colours. */
+  --lq-banner-control-fill: color-mix(in srgb, var(--lq-banner-accent) 18%, transparent);
+  --lq-banner-control-fill-hover: color-mix(in srgb, var(--lq-banner-accent) 28%, transparent);
+  /* Perimeter ring — the accent softened toward transparent so it reads as a
+     tinted hairline, not a saturated stroke. */
+  --lq-banner-ring: color-mix(in srgb, var(--lq-banner-accent) 45%, transparent);
+  /* Rail line — the thin vertical accent line under the glyph, softer still. */
+  --lq-banner-rail-line-tint: color-mix(in srgb, var(--lq-banner-accent) 35%, transparent);
 
   display: flex;
-  align-items: flex-start;
   gap: var(--lq-banner-gap);
   padding: var(--lq-banner-pad);
   border-radius: var(--lq-radius-14);
-  /* The leading severity edge is the only surface colour Banner draws (ADR-0019),
-     painted as a layout-neutral inset box-shadow rather than a border: a
-     border-inline-start on this content-box bar would add --lq-banner-edge to
-     the inline size and shove the content inward on the leading side only,
-     breaking the one-symmetric-pad-feeds-both-axes intent above (ADR-0026). The
-     inset shadow keeps padding truly symmetric and still follows the corner
-     radius. Layered under the presentational drop shadow. */
+  /* Accent-tinted glass: the accent mixed over the engine's own material fill
+     (the same fallback chain glass.css resolves), so the wash deepens/lightens
+     with the active material + scheme instead of replacing the glass. This
+     styles.css rule wins over .lq-glass's background-color by import order at
+     equal (0,1,0) specificity. */
+  background-color: color-mix(
+    in srgb,
+    var(--lq-banner-accent) 14%,
+    var(
+      --lq-glass-fill-0,
+      var(--lq-glass-tint, light-dark(var(--lq-color-glass-tint-light), var(--lq-color-glass-tint-dark)))
+    )
+  );
+  /* Perimeter accent ring — an inset box-shadow ring, NOT a border, so it
+     never enters the box model (keeps ADR-0026's one-symmetric-pad intent)
+     and follows the corner radius. Layered under the presentational drop
+     shadow. Replaces the old leading-edge-only severity stripe. */
   box-shadow:
-    inset var(--lq-banner-edge) 0 0 0 var(--lq-banner-accent),
+    inset 0 0 0 var(--lq-space-1) var(--lq-banner-ring),
     var(--lq-shadow-presentational);
 }
 
@@ -7408,8 +7536,41 @@
   --lq-banner-accent: light-dark(var(--lq-color-label-secondary-light), var(--lq-color-label-secondary-dark));
 }
 
-/* Leading status glyph — monochrome, tinted by the severity accent (glyph
-   colour only, never a surface wash). `currentColor` flows into the Icon. */
+/* Decorative severity rail — a narrow vertical column: accent cap segment,
+   the filled glyph, then a thin accent line stretching to the card bottom.
+   Always renders in full (cap + glyph + line) whatever the content height. */
+.lq-banner-rail {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: var(--lq-space-8);
+  align-items: center;
+}
+
+/* The thick accent cap — a short rounded segment aligned with the title row. */
+.lq-banner-rail-cap {
+  flex: none;
+  inline-size: var(--lq-space-4);
+  block-size: var(--lq-space-20);
+  border-radius: var(--lq-radius-pill);
+  background-color: var(--lq-banner-accent);
+}
+
+/* The soft accent line — fills the remaining rail height to the card bottom.
+   Same thickness as the cap; the min-block-size keeps a visible stub even on
+   a title-only card where the flexed remainder would otherwise collapse to
+   zero, so the full cap-glyph-line rail renders on EVERY banner. */
+.lq-banner-rail-line {
+  flex: 1;
+  inline-size: var(--lq-space-4);
+  min-block-size: var(--lq-space-12);
+  border-radius: var(--lq-radius-pill);
+  background-color: var(--lq-banner-rail-line-tint);
+}
+
+/* Leading status glyph — the FILLED severity symbol: the container shape
+   (`.lq-icon-glyph`) fills with the accent via currentColor; the inner mark
+   knocks out in on-accent ink (the mark rules below). */
 .lq-banner-glyph {
   display: inline-flex;
   flex: none;
@@ -7422,14 +7583,34 @@
    `.lq-banner-glyph .lq-icon` (css_selector_leakage: Banner must not paint
    Icon's own selector). */
 
-/* Text stack — title over optional message. Takes the remaining width so the
-   actions / dismiss sit trailing. */
-.lq-banner-text {
+/* The knocked-out inner mark of a filled status glyph — stroked marks (the
+   "i" stem, the tick, the cross, the bang) and dot marks. On-accent ink (the
+   same "label on an accent fill" token the prominent buttons use), so the
+   mark reads cut-out of the solid accent shape in both schemes. */
+.lq-banner-glyph-mark {
+  fill: none;
+  stroke: var(--lq-color-on-action-primary);
+}
+
+.lq-banner-glyph-mark-dot {
+  fill: var(--lq-color-on-action-primary);
+}
+
+/* Content column — text stack on top, action row bottom-left below it. Takes
+   the remaining width so the dismiss control sits trailing. */
+.lq-banner-body {
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: var(--lq-space-2);
+  gap: var(--lq-space-12);
   min-width: var(--lq-space-1);
+}
+
+/* Text stack — title over optional message. */
+.lq-banner-text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lq-space-2);
 }
 
 .lq-banner-title {
@@ -7440,37 +7621,49 @@
   display: block;
 }
 
-/* Trailing action row — inline flat pills; wraps below on a tight bar. */
+/* Action row — bottom-left accent pills under the text (the reference's
+   "Install update" placement); wraps on a tight card. */
 .lq-banner-actions {
   display: flex;
-  flex: none;
   flex-wrap: wrap;
   gap: var(--lq-space-8);
   align-items: center;
+  justify-content: flex-start;
 }
 
-/* The action buttons are `<Button variant="plain">` re-skinned into opaque
-   tonal grey pills (the shared Alert control-fill vocabulary). Selector
-   `.lq-button.lq-banner-action` (0,2,0) beats plain's transparent fill on
-   source order; a role tint (destructive → red) still wins via
-   `--lq-button-label`. */
+/* The action buttons are `<Button variant="plain">` re-skinned into
+   accent-tinted pills: translucent accent fill + accent label (the severity
+   hue), matching the reference treatment. Selector `.lq-button.lq-banner-action`
+   (0,2,0) beats plain's transparent fill on source order; a role tint
+   (destructive → red) still wins via `--lq-button-label`'s later role rules. */
 .lq-button.lq-banner-action {
   --lq-button-fill: var(--lq-banner-control-fill);
+  --lq-button-label: var(--lq-banner-accent);
 }
 
 /* Restore the hover lift the plain variant suppresses (matches the Alert pill
-   idiom: same specificity as the plain-trio hover rule, later so it wins). */
+   idiom: same specificity as the plain-trio hover rule, later so it wins), and
+   deepen the accent fill one step. */
 .lq-button.lq-banner-action:hover:not(:disabled) {
+  --lq-button-fill: var(--lq-banner-control-fill-hover);
   transform: scale(var(--lq-motion-hover-scale));
 }
 
-/* Trailing-most dismiss control — a flat `xmark` icon-button, secondary ink. */
+/* Dismiss control — a flat icon-button (the `xmark` default or a consumer
+   `dismissIcon`), secondary ink, pinned to the card's top-right (align-self
+   against the stretched flex row). Tight pad — the glyph hugs the corner. */
 .lq-button.lq-banner-dismiss {
   --lq-button-fill: transparent;
   --lq-button-label: light-dark(var(--lq-color-label-secondary-light), var(--lq-color-label-secondary-dark));
 
   flex: none;
-  padding: var(--lq-space-4);
+  align-self: flex-start;
+  padding: var(--lq-space-2);
+  /* Pull the control INTO the card pad toward the corner: the negative pair
+     eats space-8 of the space-16 card padding on the top + trailing sides, so
+     the glyph sits space-8 off the corner instead of a full pad away. */
+  margin-block-start: calc(-1 * var(--lq-space-8));
+  margin-inline-end: calc(-1 * var(--lq-space-8));
 }
 
 /* Coarse pointers clamp the action / dismiss hit target up to 44pt (the iOS
@@ -7501,365 +7694,6 @@
   to {
     opacity: 1;
     transform: translateY(0);
-  }
-}
-
-/* ======================================================================== */
-/* SearchField (LQ-746) — glass search field with scope bar.                */
-/*                                                                          */
-/* A pill-shaped glass field (glyph + input + inline clear) in a two-column */
-/* grid alongside a trailing circular glass cancel button; an optional      */
-/* scope bar (SegmentedControl-style glass track + clear-glass indicator    */
-/* pill) sits in the field's first column. Tokens-only (ADR-0003/ADR-0025). */
-/* ======================================================================== */
-
-.lq-search-field {
-  --lq-search-field-pad: var(--lq-space-8);
-  --lq-search-field-scope-gap: var(--lq-space-8);
-
-  /* Two-column grid: the field shell owns the flexible first column and the
-     trailing cancel button the auto-sized second. The scope bar is placed in
-     the FIRST column only (see `.lq-search-field-scope-bar`) so it aligns
-     "directly under the field" (brief ## Anatomy) rather than spanning the
-     shell + cancel width — the geometry the field previously rendered as a
-     column-flex where every child stretched full width. */
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: center;
-  column-gap: var(--lq-space-8);
-  row-gap: var(--lq-search-field-scope-gap);
-  font-family: var(--lq-font-family-sans);
-}
-
-.lq-search-field-shell {
-  grid-column: 1;
-
-  display: flex;
-  align-items: center;
-  gap: var(--lq-space-8);
-  padding-inline: var(--lq-search-field-pad);
-  padding-block: var(--lq-search-field-pad);
-  border-radius: var(--lq-radius-pill);
-}
-
-.lq-search-field-glyph {
-  display: inline-flex;
-  flex-shrink: 0;
-  color: light-dark(var(--lq-color-label-secondary-light), var(--lq-color-label-secondary-dark));
-}
-
-.lq-search-field-glyph svg {
-  width: var(--lq-space-16);
-  height: var(--lq-space-16);
-}
-
-.lq-search-field-input {
-  flex: 1;
-  min-width: var(--lq-space-8);
-  border: none;
-  background: transparent;
-  outline: none;
-  color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
-  font-family: var(--lq-font-family-sans);
-  font-size: var(--lq-font-size-body);
-  line-height: var(--lq-line-height-body);
-  letter-spacing: var(--lq-letter-spacing-body);
-  caret-color: var(--lq-color-accent);
-}
-
-.lq-search-field-input::placeholder {
-  color: light-dark(var(--lq-color-label-secondary-light), var(--lq-color-label-secondary-dark));
-}
-
-.lq-search-field-input::-webkit-search-cancel-button {
-  appearance: none;
-}
-
-.lq-search-field-clear {
-  /* The `x.circle.fill` chip is a SUBTLE / translucent fill (brief ## Colour),
-     not a solid secondary-label slab: mix the secondary-label token down to a
-     partial alpha via color-mix so the pill's glass reads through the chip.
-     Tuned as a local custom property, mirroring the scope-indicator recipe. */
-  --lq-search-field-clear-fill-alpha: 45%;
-
-  display: inline-flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  width: var(--lq-space-20);
-  height: var(--lq-space-20);
-  padding: var(--lq-space-2);
-  border: none;
-  border-radius: var(--lq-radius-pill);
-  background-color: color-mix(
-    in srgb,
-    light-dark(var(--lq-color-label-secondary-light), var(--lq-color-label-secondary-dark))
-      var(--lq-search-field-clear-fill-alpha, 45%),
-    transparent
-  );
-  /* Theme-aware glyph: the page-surface white reads over the translucent grey
-     chip in light; in dark the chip is a LIGHT grey, so a near-black glyph (the
-     light scheme's primary label) keeps the "×" legible (was a flat white). */
-  color: light-dark(var(--lq-color-bg-primary), var(--lq-color-label-primary-light));
-  cursor: pointer;
-}
-
-.lq-search-field-clear svg {
-  width: var(--lq-space-12);
-  height: var(--lq-space-12);
-}
-
-.lq-search-field-cancel {
-  /* The outer cancel is a round GLASS button (brief ## Anatomy / ## Colour): a
-     circular `regular`-glass disc (fill painted by the GlassPrimitive) holding
-     a secondary-label `x` glyph — NOT a transparent accent text label. Equal
-     width/height + a pill radius give the circle; the glyph is centred. */
-  grid-column: 2;
-  align-self: center;
-
-  display: inline-flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  width: var(--lq-space-32);
-  height: var(--lq-space-32);
-  padding: var(--lq-space-8);
-  border: none;
-  border-radius: var(--lq-radius-pill);
-  color: light-dark(var(--lq-color-label-secondary-light), var(--lq-color-label-secondary-dark));
-  cursor: pointer;
-}
-
-.lq-search-field-cancel svg {
-  width: var(--lq-space-16);
-  height: var(--lq-space-16);
-}
-
-.lq-search-field-scope-bar {
-  /* Reuse the SegmentedControl TRACK contract: a translucent glass fill over the
-     `regular` glass material (the element is a GlassPrimitive), never a flat
-     light `--lq-color-bg-*` token — that read as an invisible slab in dark mode
-     and washed the selected label to white-on-white. `--lq-glass-fill-0` is the
-     same scheme-neutral track fill SegmentedControl uses. Placed in the FIRST
-     grid column so it aligns directly under the field shell (brief ## Anatomy),
-     never spanning the trailing cancel button's column. */
-  grid-column: 1;
-
-  display: flex;
-  gap: var(--lq-space-4);
-  padding: var(--lq-space-2);
-  border-radius: var(--lq-radius-pill);
-  background-color: var(--lq-glass-fill-0);
-}
-
-.lq-search-field-scope {
-  /* Positioning context for the absolutely-inset glass indicator pill. */
-  position: relative;
-  flex: 1;
-  padding-inline: var(--lq-space-12);
-  padding-block: var(--lq-space-4);
-  border: none;
-  border-radius: var(--lq-radius-pill);
-  background: transparent;
-  color: light-dark(var(--lq-color-label-secondary-light), var(--lq-color-label-secondary-dark));
-  font-family: var(--lq-font-family-sans);
-  font-size: var(--lq-font-size-body);
-  line-height: var(--lq-line-height-body);
-  cursor: pointer;
-  transition: color var(--lq-duration-fast) var(--lq-easing-standard);
-}
-
-/* Selected segment: the primary label colour (theme-aware) is the non-position
-   distinguishing cue; the fill is carried by the glass indicator pill below, so
-   no opaque light background is painted on the button itself. */
-.lq-search-field-scope[data-selected] {
-  color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
-}
-
-/* The label rides above the glass indicator pill (which is the button's first,
-   absolutely-positioned child). */
-.lq-search-field-scope-label {
-  position: relative;
-  z-index: 1;
-}
-
-/* The selected-segment indicator: a SegmentedControl-style `clear` glass pill
-   (a GlassPrimitive) — a LIGHTER translucent-grey capsule with the shared
-   glass-edge specular rim + ambient lift, mirroring the picker/segmented
-   indicator recipe. Theme-aware via light-dark(); never a flat opaque slab. */
-.lq-search-field-scope-indicator {
-  --lq-search-field-scope-indicator-alpha: 70%;
-
-  position: absolute;
-  inset: 0;
-  border-radius: var(--lq-radius-pill);
-  background-color: color-mix(
-    in srgb,
-    light-dark(var(--lq-color-bg-primary), var(--lq-color-bg-tertiary))
-      var(--lq-search-field-scope-indicator-alpha, 70%),
-    transparent
-  );
-  box-shadow: var(--lq-shadow-glass-edge), var(--lq-shadow-interactive-active);
-  pointer-events: none;
-}
-
-.lq-search-field-input:focus-visible,
-.lq-search-field-clear:focus-visible,
-.lq-search-field-cancel:focus-visible,
-.lq-search-field-scope:focus-visible {
-  outline: var(--lq-space-2) solid var(--lq-color-accent);
-  outline-offset: var(--lq-space-2);
-}
-
-.lq-search-field[data-disabled] {
-  opacity: var(--lq-opacity-disabled);
-}
-
-/* ======================================================================== */
-/* Combobox (LQ-750) — glass editable field + suggestions listbox.          */
-/*                                                                          */
-/* A GlassPrimitive material="regular" rounded-rect field shell (a text     */
-/* field, NOT SearchField's pill) holding the native input + a trailing     */
-/* out-of-tab-order disclosure chevron; the suggestions panel is the shared */
-/* Popup (frosted glass) and each option reuses the Picker-menu row surface */
-/* plus the rules below. Tokens-only (ADR-0003/0025).                       */
-/* ======================================================================== */
-
-.lq-combobox {
-  /* One padding token feeding BOTH axes of the field shell (ADR-0026). */
-  --lq-combobox-pad: var(--lq-space-8);
-
-  display: flex;
-  flex-direction: column;
-  box-sizing: border-box;
-  width: 100%;
-  font-family: var(--lq-font-family-sans);
-}
-
-.lq-combobox-shell {
-  display: flex;
-  align-items: center;
-  gap: var(--lq-space-8);
-  padding-inline: var(--lq-combobox-pad);
-  padding-block: var(--lq-combobox-pad);
-  border-radius: var(--lq-radius-10);
-  /* Damp the regular-glass elevation from the default heavy ambient-2 cast (a
-     floating-card look) to the interactive-at-rest arm (wraps ambient-1) so the
-     closed field reads as a flatter inline text field, matching the
-     TextField/SearchField shell rather than a lifted popover. Button/Stepper
-     precedent for a resting interactive control. */
-  --lq-glass-elevation: var(--lq-shadow-interactive-idle);
-}
-
-.lq-combobox-input {
-  flex: 1;
-  min-width: var(--lq-space-8);
-  border: none;
-  background: transparent;
-  outline: none;
-  cursor: text;
-  color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
-  font-family: var(--lq-font-family-sans);
-  font-size: var(--lq-font-size-body);
-  line-height: var(--lq-line-height-body);
-  letter-spacing: var(--lq-letter-spacing-body);
-  caret-color: var(--lq-color-accent);
-}
-
-.lq-combobox-input::placeholder {
-  color: light-dark(var(--lq-color-label-secondary-light), var(--lq-color-label-secondary-dark));
-}
-
-.lq-combobox-chevron {
-  display: inline-flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  padding: var(--lq-space-2);
-  border: none;
-  background: transparent;
-  color: light-dark(var(--lq-color-label-secondary-light), var(--lq-color-label-secondary-dark));
-  cursor: pointer;
-}
-
-.lq-combobox-chevron-glyph {
-  /* Fill the standard small-icon box (space-20, the Icon default + DatePicker
-     nav-chevron precedent) — at space-16 the chevron-up-down artwork, which
-     occupies only the central band of its 24-unit viewBox, under-filled and
-     read faint like a native <select> caret. */
-  width: var(--lq-space-20);
-  height: var(--lq-space-20);
-}
-
-/* The Icon primitive hardcodes color: label-primary on `.lq-icon`, which would
-   override the chevron button's secondary-gray affordance colour by inheritance.
-   Re-inherit the parent's `--lq-color-label-secondary` here at raised
-   specificity (after the base `.lq-icon` rule) so the disclosure glyph reads as
-   a crisp secondary-gray chevron, not full-weight primary. */
-.lq-combobox-chevron .lq-combobox-chevron-glyph {
-  color: inherit;
-}
-
-/* The floating panel is the shared Popup surface; only the min-width anchor, the
-   option checkmark accent, the active-row fill, + row scroll inset are
-   Combobox-authored (the row surface itself is the shared `.lq-picker-option`). */
-
-/* Anchor the suggestions panel to at least the field (trigger) width rather than
-   letting it content-shrink to a small detached card — Apple's combo-box pop-up
-   list matches the field. `--lq-popup-anchor-width` is the measured trigger
-   width the shared Popup geometry layer stamps on this same panel node. */
-.lq-combobox-listbox {
-  min-inline-size: var(--lq-popup-anchor-width, auto);
-}
-
-.lq-combobox-option {
-  scroll-margin-block: var(--lq-space-4);
-}
-
-/* Forced-colors (A17 / WCAG 2.4.7): the input's own `outline: none` above
-   outranks the shared early forced-colors block by order, so the restoration
-   must sit AFTER it (the color-picker well precedent). System Highlight ink;
-   geometry from space tokens. */
-@media (forced-colors: active) {
-  .lq-combobox-input:focus-visible {
-    outline: var(--lq-space-2) solid Highlight;
-    outline-offset: var(--lq-space-2);
-  }
-}
-
-/* Keyboard active-descendant feedback: DOM focus never leaves the input (APG
-   editable combobox), so `.lq-picker-option:hover`/`:focus-visible` never fire
-   during ↑/↓ navigation. The active row (tracked by `aria-activedescendant`) is
-   flagged `data-active`; give it the same subtle label-tinted fill the shared
-   row uses on hover so keyboard users get a visible active-row highlight. */
-.lq-combobox-option[data-active] {
-  background-color: color-mix(
-    in srgb,
-    light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark)) 8%,
-    transparent
-  );
-}
-
-.lq-combobox-check {
-  width: var(--lq-space-16);
-  height: var(--lq-space-16);
-  color: var(--lq-color-accent);
-}
-
-/* Touch: clamp the field, the chevron, and each option to the 44pt floor on
-   coarse pointers so no affordance falls below the hit-target minimum. */
-@media (pointer: coarse) and (hover: none) {
-  .lq-combobox-shell {
-    min-block-size: var(--lq-hit-target-touch);
-  }
-
-  .lq-combobox-chevron {
-    min-inline-size: var(--lq-hit-target-touch);
-    min-block-size: var(--lq-hit-target-touch);
-  }
-
-  .lq-combobox-option {
-    min-block-size: var(--lq-hit-target-touch);
   }
 }
 
@@ -7906,10 +7740,11 @@
 }
 
 /* The native <textarea>. Transparent background so it inherits the glass
-   shell's backdrop (.scrollContentBackground(.hidden)). No border, no native
-   resize handle — `rows` is a fixed height (Resolved Q2, no auto-grow); content
-   beyond it scrolls. Renders on the same `body` type-ramp token trio as
-   <Text variant="body"> (token parity, ADR-0028). */
+   shell's backdrop (.scrollContentBackground(.hidden)). No border; `resize:
+   none` is the resting state of the `resizable` axis below. Height comes from
+   the `sizing` + `lineLimit` model (Q2 superseded — the same vocabulary
+   TextField's multiline branch speaks). Renders on the same `body` type-ramp
+   token trio as <Text variant="body"> (token parity, ADR-0028). */
 .lq-text-editor-input {
   flex: 1 1 auto;
   box-sizing: border-box;
@@ -7965,6 +7800,57 @@
    the native `disabled` attribute handles tab-order / input suppression. */
 .lq-text-editor[data-disabled] .lq-text-editor-shell {
   pointer-events: none;
+}
+
+/* Height behaviour (the `sizing` prop) — TextField's multiline height model
+   without a single-row track to release. One row is
+   --lq-font-size-body × --lq-line-height-body; the bounds arrive as the
+   --lq-text-editor-rows-min / -max custom properties written onto the wrapper
+   from `lineLimit` (runtime row counts cannot be static tokens, ADR-0003). */
+.lq-text-editor[data-sizing="fixed"] .lq-text-editor-input {
+  field-sizing: fixed;
+  overflow-y: auto;
+}
+
+.lq-text-editor[data-sizing="relative"] .lq-text-editor-input {
+  min-height: calc(var(--lq-font-size-body) * var(--lq-line-height-body) * var(--lq-text-editor-rows-min, 6));
+  max-height: calc(var(--lq-font-size-body) * var(--lq-line-height-body) * var(--lq-text-editor-rows-max, 12));
+  overflow-y: auto;
+}
+
+.lq-text-editor[data-sizing="content"] .lq-text-editor-input {
+  min-height: calc(var(--lq-font-size-body) * var(--lq-line-height-body) * var(--lq-text-editor-rows-min, 6));
+  overflow-y: auto;
+}
+
+/* The shell must not pin a height while the textarea inside it grows. */
+.lq-text-editor[data-sizing="relative"] .lq-text-editor-shell,
+.lq-text-editor[data-sizing="content"] .lq-text-editor-shell {
+  height: auto;
+}
+
+/* The `resizable` axis — a web-native affordance SwiftUI has no analogue for,
+   so it is opt-in and the inline axis is never resizable (the region can never
+   break the enclosing layout's width). Deliberately NOT gated on the sizing
+   mode: where field-sizing:content is live the UA's auto-sizing wins and the
+   handle is inert, which is documented precedence rather than a prop that
+   silently no-ops. */
+.lq-text-editor[data-resizable="vertical"] .lq-text-editor-input {
+  resize: vertical;
+}
+
+/* A4 — field-sizing:content baselines at Chrome 123 / Safari 18.4 with no
+   polyfill, so growth sits behind a feature query; below the floor the rules
+   above keep overflow-y:auto and the region scrolls instead of clipping. */
+@supports (field-sizing: content) {
+  .lq-text-editor[data-sizing="relative"] .lq-text-editor-input {
+    field-sizing: content;
+  }
+
+  .lq-text-editor[data-sizing="content"] .lq-text-editor-input {
+    field-sizing: content;
+    overflow-y: hidden;
+  }
 }
 
 /* --- coarse-pointer touch clamp (spec.md ## Sizes / ## Platforms) --- */
@@ -8144,8 +8030,8 @@
 }
 
 /* ======================================================================== */
-/* ColorPicker (LQ-725) — the well trigger + Popup-composed frosted picker  */
-/* sheet (spectrum / hue / opacity tracks + hex field).                     */
+/* ColorPicker (LQ-725) — the rainbow well hosting a native colour input;   */
+/* activation hands off to the platform's own colour picker.                */
 /*                                                                          */
 /* Tokens-only (ADR-0003/0025), `.lq-color-picker*`-namespaced. The rim is a */
 /* fixed system-hue conic gradient — theme-INVARIANT, never tinted. The     */
@@ -8154,8 +8040,8 @@
 /* ======================================================================== */
 
 .lq-color-picker {
-  /* One padding token feeding BOTH axes (ADR-0026, padding_symmetry-ready): the
-     label -> well row gap and the sheet content inset. */
+  /* One padding token feeding BOTH axes (ADR-0026, padding_symmetry-ready):
+     the label -> well row gap. */
   --lq-color-picker-pad: var(--lq-space-8);
   /* Well geometry. */
   --lq-color-picker-well-size: var(--lq-space-24);
@@ -8203,16 +8089,15 @@
   cursor: default;
 }
 
-/* --- the well (trigger) ----------------------------------------------------- */
+/* --- the well (decoration + native-input host) ------------------------------- */
 
 .lq-color-picker-well {
   position: relative;
+  display: inline-block;
   box-sizing: border-box;
   inline-size: var(--lq-color-picker-well-size);
   block-size: var(--lq-color-picker-well-size);
   flex: none;
-  padding: 0;
-  border: none;
   border-radius: var(--lq-radius-pill);
   /* The conic rainbow rim is the well's own background; the centre disc is
      stacked on top via ::after. No glass — a gradient plus a fill. */
@@ -8230,6 +8115,31 @@
   background: var(--lq-color-picker-value);
 }
 
+/* The real control: a native colour input stretched transparently across the
+   whole well, so the OS anchors its picker to the swatch and native focus,
+   keyboard activation, and <label for> pairing all work unmodified. The well's
+   rim + disc show through; the input's own platform swatch chrome does not.
+   It sits above ::after so a pointer lands on the control, not the disc. */
+.lq-color-picker-input {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  box-sizing: border-box;
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+  padding: 0;
+  border: none;
+  appearance: none;
+  background: none;
+  opacity: 0;
+  cursor: inherit;
+}
+
+.lq-color-picker-input:disabled {
+  cursor: default;
+}
+
 /* Coarse-pointer touch clamp: the swatch never falls below the 44pt floor. */
 @media (pointer: coarse) and (hover: none) {
   .lq-color-picker-well {
@@ -8238,74 +8148,27 @@
   }
 }
 
-/* WCAG 2.2 SC 2.4.13 two-stop focus ring (keyboard only). */
-.lq-color-picker-well:focus-visible {
+/* WCAG 2.2 SC 2.4.13 two-stop focus ring (keyboard only). The focusable node is
+   the transparent input, so the ring is drawn on the well that hosts it — the
+   only element with the swatch's pill geometry. */
+.lq-color-picker-input:focus-visible {
   outline: none;
+}
+
+.lq-color-picker-well:has(.lq-color-picker-input:focus-visible) {
   box-shadow:
     0 0 0 var(--lq-space-2) var(--lq-color-bg-primary),
     0 0 0 calc(2 * var(--lq-space-2)) var(--lq-color-accent);
 }
 
 /* A17 — forced-colors fallback (WCAG 2.4.7), same rationale as the shared
-   block above: this rule must land AFTER the well's own :focus-visible rule
-   (which sets outline: none for the box-shadow ring) so it wins the cascade
+   block above: this rule must land AFTER the well's own focus rule (which
+   suppresses the input outline for the box-shadow ring) so it wins the cascade
    at equal specificity — the shared block earlier in the file would
    otherwise be overridden by the well's own later rule. */
 @media (forced-colors: active) {
-  .lq-color-picker-well:focus-visible {
+  .lq-color-picker-well:has(.lq-color-picker-input:focus-visible) {
     outline: var(--lq-space-2) solid Highlight;
     outline-offset: var(--lq-space-2);
   }
-}
-
-/* --- the picker sheet (frosted, Popup-owned glass) -------------------------- */
-
-.lq-color-picker-sheet {
-  display: flex;
-  flex-direction: column;
-  gap: var(--lq-color-picker-pad);
-  padding: var(--lq-color-picker-pad);
-  inline-size: var(--lq-space-64);
-}
-
-/* The spectrum / hue / opacity tracks (queried against the wrapper, not the
-   portalled sheet — see color-picker.tsx). */
-.lq-color-picker-fields {
-  display: flex;
-  flex-direction: column;
-  gap: var(--lq-color-picker-pad);
-  inline-size: var(--lq-space-64);
-}
-
-.lq-color-picker-spectrum {
-  position: relative;
-  inline-size: 100%;
-  block-size: var(--lq-space-48);
-  border-radius: var(--lq-radius-8);
-}
-
-.lq-color-picker-hue,
-.lq-color-picker-opacity {
-  position: relative;
-  inline-size: 100%;
-  block-size: var(--lq-space-8);
-  border-radius: var(--lq-radius-pill);
-}
-
-.lq-color-picker-hue {
-  background: var(--lq-color-picker-rim);
-}
-
-.lq-color-picker-opacity {
-  background: var(--lq-color-picker-value);
-}
-
-.lq-color-picker-hex {
-  box-sizing: border-box;
-  inline-size: 100%;
-  padding: var(--lq-color-picker-pad);
-  border: none;
-  border-radius: var(--lq-radius-8);
-  background: light-dark(var(--lq-color-bg-secondary), var(--lq-color-bg-secondary));
-  color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
 }

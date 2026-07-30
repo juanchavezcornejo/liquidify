@@ -68,46 +68,50 @@ SECTIONS: list[tuple[int, str]] = [
     (1956, "icon"),
     (2032, "segmented-control"),
     (2580, "text-field"),
-    (2918, "progress-indicator"),
-    (3197, "_shared_popover"),      # shared overlay popover primitive
-    (3272, "picker"),
-    (4117, "menu"),                 # LQ-747 css_selector_leakage: this legacy
+    (2994, "progress-indicator"),
+    (3273, "_shared_popover"),      # shared overlay popover primitive
+    (3348, "picker"),
+    (4193, "menu"),                 # LQ-747 css_selector_leakage: this legacy
                                      # Menu block was cut inside picker's line
                                      # range by mistake — it paints .lq-menu-*
                                      # selectors that `menu` (not `picker`) owns.
-    (4368, "_shared_forced_colors"),  # forced-colors focus-ring fallback
-    (4406, "text"),
-    (4600, "_shared_overlay"),
-    (4710, "_shared_modal"),
-    (4762, "sheet"),
-    (4914, "_shared_popup"),
-    (5128, "alert"),
-    (5230, "dialog"),
-    (5355, "action-sheet"),
-    (5450, "popover"),
-    (5488, "tooltip"),
-    (5511, "_shared_menu_row"),
-    (5570, "context-menu"),
-    (5625, "menu"),
-    (5754, "empty-state"),
-    (5862, "gauge"),
-    (6299, "disclosure-group"),
-    (6488, "labeled-content"),
-    (6541, "link"),
-    (6601, "label"),
-    (6644, "group-box"),
-    (6723, "_shared_solid"),
-    (6802, "_shared_card"),
-    (6830, "form"),
-    (6954, "divider"),
-    (6995, "date-picker"),
-    (7243, "page-control"),
-    (7345, "banner"),
-    (7507, "search-field"),
-    (7718, "combobox"),
-    (7866, "text-editor"),
-    (7980, "tabs"),
-    (8146, "color-picker"),
+    (4444, "_shared_forced_colors"),  # forced-colors focus-ring fallback
+    (4482, "text"),
+    (4676, "_shared_overlay"),
+    (4786, "_shared_modal"),
+    (4838, "sheet"),
+    (4989, "_shared_popup"),
+    (5155, "alert"),
+    (5270, "dialog"),
+    (5410, "action-sheet"),
+    (5527, "popover"),
+    (5565, "tooltip"),
+    (5588, "_shared_menu_row"),
+    (5647, "context-menu"),
+    (5702, "menu"),
+    (5834, "empty-state"),
+    (5942, "gauge"),
+    (6379, "disclosure-group"),
+    (6568, "labeled-content"),
+    (6621, "link"),
+    (6681, "label"),
+    (6724, "group-box"),
+    (6803, "_shared_solid"),
+    (6882, "_shared_card"),
+    (6910, "form"),
+    (7024, "divider"),
+    (7065, "date-picker"),
+    (7318, "page-control"),
+    (7461, "banner"),
+    # SearchField removed (SwiftUI has no SearchField view — `.searchable` is a
+    # container modifier): TextField absorbed the search surface (leading icon,
+    # in-field clear, type="search", Enter-submits / Escape-clears), so its whole
+    # banner-to-banner block was cut from styles.css and the owner entry with it.
+    # LQ-750 Combobox removed (no SwiftUI ComboBox to mirror): its whole
+    # banner-to-banner block was cut from styles.css too.
+    (7700, "text-editor"),
+    (7866, "tabs"),
+    (8032, "color-picker"),
 ]
 
 # Components that reuse another component's selectors as descendants (genuine

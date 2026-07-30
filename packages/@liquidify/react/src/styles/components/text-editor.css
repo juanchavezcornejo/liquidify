@@ -48,10 +48,11 @@
 }
 
 /* The native <textarea>. Transparent background so it inherits the glass
-   shell's backdrop (.scrollContentBackground(.hidden)). No border, no native
-   resize handle — `rows` is a fixed height (Resolved Q2, no auto-grow); content
-   beyond it scrolls. Renders on the same `body` type-ramp token trio as
-   <Text variant="body"> (token parity, ADR-0028). */
+   shell's backdrop (.scrollContentBackground(.hidden)). No border; `resize:
+   none` is the resting state of the `resizable` axis below. Height comes from
+   the `sizing` + `lineLimit` model (Q2 superseded — the same vocabulary
+   TextField's multiline branch speaks). Renders on the same `body` type-ramp
+   token trio as <Text variant="body"> (token parity, ADR-0028). */
 .lq-text-editor-input {
   flex: 1 1 auto;
   box-sizing: border-box;
@@ -107,6 +108,57 @@
    the native `disabled` attribute handles tab-order / input suppression. */
 .lq-text-editor[data-disabled] .lq-text-editor-shell {
   pointer-events: none;
+}
+
+/* Height behaviour (the `sizing` prop) — TextField's multiline height model
+   without a single-row track to release. One row is
+   --lq-font-size-body × --lq-line-height-body; the bounds arrive as the
+   --lq-text-editor-rows-min / -max custom properties written onto the wrapper
+   from `lineLimit` (runtime row counts cannot be static tokens, ADR-0003). */
+.lq-text-editor[data-sizing="fixed"] .lq-text-editor-input {
+  field-sizing: fixed;
+  overflow-y: auto;
+}
+
+.lq-text-editor[data-sizing="relative"] .lq-text-editor-input {
+  min-height: calc(var(--lq-font-size-body) * var(--lq-line-height-body) * var(--lq-text-editor-rows-min, 6));
+  max-height: calc(var(--lq-font-size-body) * var(--lq-line-height-body) * var(--lq-text-editor-rows-max, 12));
+  overflow-y: auto;
+}
+
+.lq-text-editor[data-sizing="content"] .lq-text-editor-input {
+  min-height: calc(var(--lq-font-size-body) * var(--lq-line-height-body) * var(--lq-text-editor-rows-min, 6));
+  overflow-y: auto;
+}
+
+/* The shell must not pin a height while the textarea inside it grows. */
+.lq-text-editor[data-sizing="relative"] .lq-text-editor-shell,
+.lq-text-editor[data-sizing="content"] .lq-text-editor-shell {
+  height: auto;
+}
+
+/* The `resizable` axis — a web-native affordance SwiftUI has no analogue for,
+   so it is opt-in and the inline axis is never resizable (the region can never
+   break the enclosing layout's width). Deliberately NOT gated on the sizing
+   mode: where field-sizing:content is live the UA's auto-sizing wins and the
+   handle is inert, which is documented precedence rather than a prop that
+   silently no-ops. */
+.lq-text-editor[data-resizable="vertical"] .lq-text-editor-input {
+  resize: vertical;
+}
+
+/* A4 — field-sizing:content baselines at Chrome 123 / Safari 18.4 with no
+   polyfill, so growth sits behind a feature query; below the floor the rules
+   above keep overflow-y:auto and the region scrolls instead of clipping. */
+@supports (field-sizing: content) {
+  .lq-text-editor[data-sizing="relative"] .lq-text-editor-input {
+    field-sizing: content;
+  }
+
+  .lq-text-editor[data-sizing="content"] .lq-text-editor-input {
+    field-sizing: content;
+    overflow-y: hidden;
+  }
 }
 
 /* --- coarse-pointer touch clamp (spec.md ## Sizes / ## Platforms) --- */

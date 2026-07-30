@@ -27,6 +27,23 @@
   gap: var(--lq-page-control-dot-gap);
   padding: var(--lq-page-control-pad) var(--lq-page-control-pad);
   border-radius: var(--lq-radius-pill);
+  /* A press-drag across the row scrubs the page (allowsContinuousInteraction);
+     the browser must not claim the gesture as a scroll/pan first. */
+  touch-action: none;
+}
+
+/*
+ * size="large" (ADR-0018) — the SAME four geometry knobs, one step up the
+ * shared --lq-space-* scale (the large dot is the regular ACTIVE dot, so the
+ * row keeps its proportions). Prominent, full-bleed pagers where the dots must
+ * read at arm's length. Only the custom properties move; every rule below
+ * inherits the new values, so there is no per-size duplication of geometry.
+ */
+.lq-page-control[data-size="large"] {
+  --lq-page-control-pad: var(--lq-space-8);
+  --lq-page-control-dot: var(--lq-space-12);
+  --lq-page-control-dot-active: var(--lq-space-16);
+  --lq-page-control-dot-gap: var(--lq-space-12);
 }
 
 /* The dimmed, non-interactive whole-control state (disabled). */
@@ -41,6 +58,25 @@
   inset: 0;
   z-index: -1;
   border-radius: var(--lq-radius-pill);
+}
+
+/*
+ * backgroundDisplay="interacting": the plate MOUNTS on pointer-down and
+ * unmounts on release, so the reveal is a fade-IN keyframe (a transition has
+ * no from-state on mount). Reduced motion drops the animation below.
+ */
+@keyframes lq-page-control-plate-reveal {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.lq-page-control[data-background-display="interacting"] .lq-page-control-plate {
+  animation: lq-page-control-plate-reveal var(--lq-duration-snappy) var(--lq-easing-standard);
 }
 
 /*
@@ -84,6 +120,11 @@
     transition:
       background-color var(--lq-duration-snappy) var(--lq-easing-standard),
       opacity var(--lq-duration-snappy) var(--lq-easing-standard);
+  }
+
+  /* The interacting plate appears outright rather than fading in. */
+  .lq-page-control[data-background-display="interacting"] .lq-page-control-plate {
+    animation: none;
   }
 }
 

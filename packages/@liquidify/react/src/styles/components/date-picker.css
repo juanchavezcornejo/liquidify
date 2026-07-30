@@ -63,13 +63,11 @@
 }
 
 /* Header (spec ## Anatomy): the DisclosureGroup (month-year label + its own
-   rotating chevron, flowing normally — its disclosed month/year wheels drop
-   BELOW it when expanded) plus the nav ‹ › chevrons, PINNED top-right via
-   `position: absolute` so they never move when the disclosed content grows
-   the header's height. `position: relative` on the header is what scopes
-   that absolute offset to this box. `padding-inline-end` reserves exactly
-   the nav's own footprint (two --lq-date-picker-cell circles + their gap) so
-   the DisclosureGroup's OWN chevron never renders underneath the pinned nav. */
+   rotating chevron) plus the nav ‹ › chevrons, side by side in normal flow.
+   The disclosure is the calendar body's MODE SWITCH: collapsed the card shows
+   the month view (weekday row + day grid) and the nav sits beside the label;
+   expanded the nav unmounts with the grid, so the disclosure — and therefore
+   its month/year wheel — owns the header's FULL width (spec ## Interaction). */
 .lq-date-picker-header {
   display: flex;
   align-items: flex-start;
@@ -78,9 +76,10 @@
 }
 
 /* The DisclosureGroup (month label + chevron, growing DOWN with the disclosed
-   wheels) takes the remaining width; the nav cluster keeps its natural
-   two-circle footprint. `:first-child` avoids coupling to DisclosureGroup's own
-   class name. */
+   wheel) takes the remaining width — which is the card's ENTIRE content width
+   once the nav unmounts on expand, so the wheel fills the card edge to edge.
+   The nav cluster keeps its natural two-circle footprint while it is mounted.
+   `:first-child` avoids coupling to DisclosureGroup's own class name. */
 .lq-date-picker-header > :first-child {
   flex: 1;
   min-width: 0;
@@ -107,14 +106,21 @@
   width: auto;
 }
 
-/* The disclosed month + year wheel selectors (spec ## Anatomy), rendered as
-   DisclosureGroup's `children` — mounted only while expanded. Equal-width
-   side-by-side wheels; --lq-date-picker-gap is the same token the rest of the
-   card's vertical stack uses, so the selector sits one consistent beat below
-   the header row. */
+/* The disclosed month + year wheel (spec ## Anatomy), rendered as
+   DisclosureGroup's `children` — mounted only while expanded, in place of the
+   day grid. It spans the card's full content width (the nav is unmounted, so
+   nothing narrows the disclosure), and its two columns split that width evenly.
+   --lq-date-picker-gap is the same token the rest of the card's vertical stack
+   uses, so the wheel sits one consistent beat below the header row. */
 .lq-date-picker-monthyear {
+  /* The wheel stands in for the whole month view, so it takes that body's own
+     height (6 week rows + their gaps) rather than Picker's default five-row
+     drum — the card keeps one footprint across the toggle, as the
+     --lq-date-picker-width comment above promises for the inline axis. */
+  --lq-picker-wheel-h: calc(6 * var(--lq-date-picker-cell) + 5 * var(--lq-date-picker-gap));
+
   display: flex;
-  gap: var(--lq-space-12);
+  width: 100%;
   margin-block-start: var(--lq-date-picker-gap, var(--lq-space-8));
   animation: lq-date-picker-fade-in var(--lq-duration-standard) var(--lq-easing-standard);
 }
@@ -178,10 +184,9 @@
   gap: var(--lq-date-picker-gap, var(--lq-space-8));
 }
 
-/* Wheel-mount fade: the month/year wheel fades up as it mounts below the
-   header on expand (spec ## Interaction: the disclosure never auto-collapses
-   and the grid/nav stay mounted throughout, so only the wheel itself — the
-   one thing that actually mounts/unmounts — needs this). */
+/* Wheel-mount fade: the month/year wheel fades up as it takes the day grid's
+   place on expand (spec ## Interaction — the disclosure never auto-collapses,
+   so the swap back to the month view is always an explicit second toggle). */
 @keyframes lq-date-picker-fade-in {
   from {
     opacity: 0;

@@ -488,17 +488,15 @@
 /* ======================================================================== */
 /* Popup (LQ-726) — shared anchored-popover primitive.                       */
 /*                                                                           */
-/* A floating glass panel portalled to <body>, anchored to its trigger with */
-/* an optional caret. The reusable substrate ActionSheet builds on. Three    */
-/* classes (+ a caret + an inner column):                                    */
+/* A floating glass panel portalled to <body>, anchored to its trigger. The */
+/* reusable substrate ActionSheet builds on. Two classes (+ an inner        */
+/* column):                                                                  */
 /*   .lq-popup-trigger  — the trigger; resets default button chrome (the     */
 /*                        consumer supplies its own).                        */
 /*   .lq-popup-content  — the portalled glass panel, positioned `fixed` at   */
 /*                        the geometry layer's resolved coordinates (inline  */
 /*                        left/top + --lq-popup-x/y), blooming from the      */
 /*                        anchor edge per data-placement (+ data-align).     */
-/*   .lq-popup-caret    — the nub pointing at the trigger (anchor edge),     */
-/*                        seated at --lq-popup-caret-x/y after a shift.      */
 /* Named lq-popup-, NOT lq-popover- (that namespace is reserved for the      */
 /* distinct future Popover). Geometry + colour via --lq-* tokens (ADR-0003). */
 /* ======================================================================== */
@@ -626,52 +624,6 @@
      size (min-block-size 0 lets this flex child shrink below its content). */
   min-block-size: 0;
   overflow-y: auto;
-}
-
-.lq-popup-caret {
-  /* A rotated square seated on the anchor edge, inheriting the panel's base
-     glass fill (--lq-glass-fill-0 cascades from the .lq-glass parent) so it
-     reads continuous with the panel. The geometry layer stamps the caret's
-     CENTRE (--lq-popup-caret-x/y, panel-relative px) so the nub keeps
-     pointing at the trigger after an alignment/shift adjustment; the panel's
-     own 50% centre is the pre-position fallback. */
-  position: absolute;
-  left: var(--lq-popup-caret-x, 50%);
-  width: var(--lq-space-16);
-  height: var(--lq-space-16);
-  background-color: var(--lq-glass-fill-0);
-  border-radius: var(--lq-radius-4);
-  transform: translateX(-50%) rotate(45deg);
-}
-
-.lq-popup-content[data-placement="bottom"] .lq-popup-caret {
-  /* Trigger is above → caret on the panel's top edge. */
-  top: calc(var(--lq-space-8) * -1);
-}
-
-.lq-popup-content[data-placement="top"] .lq-popup-caret {
-  /* Trigger is below → caret on the panel's bottom edge. */
-  bottom: calc(var(--lq-space-8) * -1);
-}
-
-/* Horizontal placements: caret rides the panel's near vertical edge, at the
-   stamped caret centre (falling back to the panel's vertical centre). */
-.lq-popup-content[data-placement="right"] .lq-popup-caret,
-.lq-popup-content[data-placement="left"] .lq-popup-caret {
-  top: var(--lq-popup-caret-y, 50%);
-  left: auto;
-}
-
-.lq-popup-content[data-placement="right"] .lq-popup-caret {
-  /* Trigger is to the left → caret on the panel's left edge. */
-  left: calc(var(--lq-space-8) * -1);
-  transform: translateY(-50%) rotate(45deg);
-}
-
-.lq-popup-content[data-placement="left"] .lq-popup-caret {
-  /* Trigger is to the right → caret on the panel's right edge. */
-  right: calc(var(--lq-space-8) * -1);
-  transform: translateY(-50%) rotate(45deg);
 }
 
 /* Single-axis expansion. `--lq-popup-bloom-scale` (set per data-placement) keeps

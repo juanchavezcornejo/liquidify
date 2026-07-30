@@ -29,6 +29,15 @@
     var(--lq-color-system-gray-2-default-light),
     var(--lq-color-system-gray-3-default-dark)
   );
+  /* Hover fill for those same controls: two steps along Apple's system-grey
+     ramp, which inverts by scheme — so the hovered pill reads LIGHTER on light
+     (gray-2 → gray-4, #AEAEB2 → #D1D1D6) and DARKER on dark (gray-3 → gray-5,
+     #48484A → #2C2C2E). Mirrors `--lq-action-sheet-control-fill-hover` so the
+     two surfaces' controls keep matching on hover as well as at rest. */
+  --lq-alert-control-fill-hover: light-dark(
+    var(--lq-color-system-gray-4-default-light),
+    var(--lq-color-system-gray-5-default-dark)
+  );
 
   display: flex;
   flex-direction: column;
@@ -97,8 +106,12 @@
 /* Restore the hover scale-up the plain variant suppresses. The plain-trio rule
    `.lq-button[data-variant="plain"]:hover` (0,4,0) sets transform:none; this
    matches its specificity and, coming later, wins — the grey pill lifts like a
-   default button. */
+   default button. The same rule re-points `--lq-button-fill` at the hover tone:
+   this selector (0,4,0) out-specifies the resting `.lq-button.lq-alert-action`
+   (0,2,0) declaration, so the reader `.lq-button[data-variant]` paints the
+   hover fill without Alert touching `background-color` itself. */
 .lq-button.lq-alert-action:hover:not(:disabled) {
+  --lq-button-fill: var(--lq-alert-control-fill-hover);
   transform: scale(var(--lq-motion-hover-scale));
 }
 

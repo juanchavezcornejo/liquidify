@@ -29,6 +29,16 @@
     var(--lq-color-system-gray-2-default-light),
     var(--lq-color-system-gray-3-default-dark)
   );
+  /* Hover fill for those same controls: two steps along Apple's system-grey
+     ramp, which inverts by scheme — so the hovered pill reads LIGHTER on light
+     (gray-2 → gray-4, #AEAEB2 → #D1D1D6) and DARKER on dark (gray-3 → gray-5,
+     #48484A → #2C2C2E). Mirrors `--lq-alert-control-fill-hover` and
+     `--lq-action-sheet-control-fill-hover` so all three surfaces' controls
+     keep matching on hover as well as at rest. */
+  --lq-dialog-control-fill-hover: light-dark(
+    var(--lq-color-system-gray-4-default-light),
+    var(--lq-color-system-gray-5-default-dark)
+  );
   /* Card widths per public size (spec ## Sizes). Composed from --lq-space-64,
      mirroring the Modal small/medium/large steps so a Dialog and an Alert read
      as one family. */
@@ -109,8 +119,13 @@
 /* Restore the hover scale-up the plain variant suppresses. The plain-trio rule
    `.lq-button[data-variant="plain"]:hover` (0,4,0) sets transform:none; this
    matches its specificity and, coming later, wins — the grey pill lifts like a
-   default button. */
+   default button. The same rule re-points `--lq-button-fill` at the hover tone:
+   this selector (0,4,0) out-specifies the resting `.lq-button.lq-dialog-action`
+   (0,2,0) declaration, so the reader `.lq-button[data-variant]` paints the
+   hover fill without Dialog touching `background-color` itself — the Alert
+   pill idiom, verbatim. */
 .lq-button.lq-dialog-action:hover:not(:disabled) {
+  --lq-button-fill: var(--lq-dialog-control-fill-hover);
   transform: scale(var(--lq-motion-hover-scale));
 }
 

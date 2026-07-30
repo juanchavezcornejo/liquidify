@@ -6,12 +6,12 @@
 @import "../shared.css";
 
 /* ======================================================================== */
-/* Popover (LQ-726) — anchored, caret-bearing free-form bubble.              */
+/* Popover (LQ-726) — anchored free-form bubble.                             */
 /*                                                                           */
 /* Composes the shared Popup primitive (`.lq-popup-content`: portal +        */
-/* anchoring + caret + bloom) and overrides only the panel card geometry —   */
+/* anchoring + bloom) and overrides only the panel card geometry —           */
 /* frosted inset, corner, and content-width floor — so an anchored Popover   */
-/* reads as one family with Alert / ActionSheet. Glass + caret fill come     */
+/* reads as one family with Alert / ActionSheet. Glass comes                 */
 /* from Popup; Popover styles its content surface only. Tokens-only          */
 /* (ADR-0003/0025).                                                          */
 /* ======================================================================== */

@@ -275,6 +275,9 @@
   border: none;
   background: transparent;
   cursor: pointer;
+  /* Regular is the baseline of the type ramp: body, matching every other
+     regular-size control label (spec §Sizes). small steps down to footnote. */
+  font-size: var(--lq-font-size-body);
   /* data-style="menu" (default): plain system-accent text, no chrome. */
   color: var(--lq-color-accent);
 }

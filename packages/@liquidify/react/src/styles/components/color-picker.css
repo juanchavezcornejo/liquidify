@@ -6,8 +6,8 @@
 @import "../shared.css";
 
 /* ======================================================================== */
-/* ColorPicker (LQ-725) — the well trigger + Popup-composed frosted picker  */
-/* sheet (spectrum / hue / opacity tracks + hex field).                     */
+/* ColorPicker (LQ-725) — the rainbow well hosting a native colour input;   */
+/* activation hands off to the platform's own colour picker.                */
 /*                                                                          */
 /* Tokens-only (ADR-0003/0025), `.lq-color-picker*`-namespaced. The rim is a */
 /* fixed system-hue conic gradient — theme-INVARIANT, never tinted. The     */
@@ -16,8 +16,8 @@
 /* ======================================================================== */
 
 .lq-color-picker {
-  /* One padding token feeding BOTH axes (ADR-0026, padding_symmetry-ready): the
-     label -> well row gap and the sheet content inset. */
+  /* One padding token feeding BOTH axes (ADR-0026, padding_symmetry-ready):
+     the label -> well row gap. */
   --lq-color-picker-pad: var(--lq-space-8);
   /* Well geometry. */
   --lq-color-picker-well-size: var(--lq-space-24);
@@ -65,16 +65,15 @@
   cursor: default;
 }
 
-/* --- the well (trigger) ----------------------------------------------------- */
+/* --- the well (decoration + native-input host) ------------------------------- */
 
 .lq-color-picker-well {
   position: relative;
+  display: inline-block;
   box-sizing: border-box;
   inline-size: var(--lq-color-picker-well-size);
   block-size: var(--lq-color-picker-well-size);
   flex: none;
-  padding: 0;
-  border: none;
   border-radius: var(--lq-radius-pill);
   /* The conic rainbow rim is the well's own background; the centre disc is
      stacked on top via ::after. No glass — a gradient plus a fill. */
@@ -92,6 +91,31 @@
   background: var(--lq-color-picker-value);
 }
 
+/* The real control: a native colour input stretched transparently across the
+   whole well, so the OS anchors its picker to the swatch and native focus,
+   keyboard activation, and <label for> pairing all work unmodified. The well's
+   rim + disc show through; the input's own platform swatch chrome does not.
+   It sits above ::after so a pointer lands on the control, not the disc. */
+.lq-color-picker-input {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  box-sizing: border-box;
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+  padding: 0;
+  border: none;
+  appearance: none;
+  background: none;
+  opacity: 0;
+  cursor: inherit;
+}
+
+.lq-color-picker-input:disabled {
+  cursor: default;
+}
+
 /* Coarse-pointer touch clamp: the swatch never falls below the 44pt floor. */
 @media (pointer: coarse) and (hover: none) {
   .lq-color-picker-well {
@@ -100,74 +124,27 @@
   }
 }
 
-/* WCAG 2.2 SC 2.4.13 two-stop focus ring (keyboard only). */
-.lq-color-picker-well:focus-visible {
+/* WCAG 2.2 SC 2.4.13 two-stop focus ring (keyboard only). The focusable node is
+   the transparent input, so the ring is drawn on the well that hosts it — the
+   only element with the swatch's pill geometry. */
+.lq-color-picker-input:focus-visible {
   outline: none;
+}
+
+.lq-color-picker-well:has(.lq-color-picker-input:focus-visible) {
   box-shadow:
     0 0 0 var(--lq-space-2) var(--lq-color-bg-primary),
     0 0 0 calc(2 * var(--lq-space-2)) var(--lq-color-accent);
 }
 
 /* A17 — forced-colors fallback (WCAG 2.4.7), same rationale as the shared
-   block above: this rule must land AFTER the well's own :focus-visible rule
-   (which sets outline: none for the box-shadow ring) so it wins the cascade
+   block above: this rule must land AFTER the well's own focus rule (which
+   suppresses the input outline for the box-shadow ring) so it wins the cascade
    at equal specificity — the shared block earlier in the file would
    otherwise be overridden by the well's own later rule. */
 @media (forced-colors: active) {
-  .lq-color-picker-well:focus-visible {
+  .lq-color-picker-well:has(.lq-color-picker-input:focus-visible) {
     outline: var(--lq-space-2) solid Highlight;
     outline-offset: var(--lq-space-2);
   }
-}
-
-/* --- the picker sheet (frosted, Popup-owned glass) -------------------------- */
-
-.lq-color-picker-sheet {
-  display: flex;
-  flex-direction: column;
-  gap: var(--lq-color-picker-pad);
-  padding: var(--lq-color-picker-pad);
-  inline-size: var(--lq-space-64);
-}
-
-/* The spectrum / hue / opacity tracks (queried against the wrapper, not the
-   portalled sheet — see color-picker.tsx). */
-.lq-color-picker-fields {
-  display: flex;
-  flex-direction: column;
-  gap: var(--lq-color-picker-pad);
-  inline-size: var(--lq-space-64);
-}
-
-.lq-color-picker-spectrum {
-  position: relative;
-  inline-size: 100%;
-  block-size: var(--lq-space-48);
-  border-radius: var(--lq-radius-8);
-}
-
-.lq-color-picker-hue,
-.lq-color-picker-opacity {
-  position: relative;
-  inline-size: 100%;
-  block-size: var(--lq-space-8);
-  border-radius: var(--lq-radius-pill);
-}
-
-.lq-color-picker-hue {
-  background: var(--lq-color-picker-rim);
-}
-
-.lq-color-picker-opacity {
-  background: var(--lq-color-picker-value);
-}
-
-.lq-color-picker-hex {
-  box-sizing: border-box;
-  inline-size: 100%;
-  padding: var(--lq-color-picker-pad);
-  border: none;
-  border-radius: var(--lq-radius-8);
-  background: light-dark(var(--lq-color-bg-secondary), var(--lq-color-bg-secondary));
-  color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
 }
