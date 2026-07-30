@@ -42,8 +42,12 @@ on the component's own frosted glass surface (`useGlass({ material: "frosted" })
 fixed internally — satisfies `glass_required`; no `material`/`perf` prop
 exposes it to a consumer). Inside, in fixed top-to-bottom order:
 
-1. **Header** (`.lq-date-picker-header`, `position: relative` so the pinned
-   nav below never moves when the disclosed content grows the header taller):
+The card has **two mutually exclusive body modes**, switched by the header's
+month-year disclosure: the **month view** (collapsed — the default) and the
+**month/year wheel** (expanded). The header itself is always present.
+
+1. **Header** (`.lq-date-picker-header`, a flex row: the disclosure takes the
+   remaining inline space, the nav cluster its natural two-circle footprint):
    - **Month-year disclosure** — the visible month/year (e.g. "September
      2021") is a real, actionable **`DisclosureGroup`** (`../disclosure-group/
      disclosure-group`), not a decorative glyph. `label={headerLabel}` with the
@@ -53,17 +57,22 @@ exposes it to a consumer). Inside, in fixed top-to-bottom order:
      consumer omits `labelProps`, DisclosureGroup's own headline/bold/primary
      defaults govern the label's look, matching the reference screenshot; a
      consumer that supplies `labelProps` retypes those axes (spread last, so an
-     explicit value wins). `defaultExpanded={false}` — the open/closed state is **internal UI
-     state**, exactly like `visibleMonth`; it is never a `DatePickerProps`
-     prop (see Interaction). `disabled={disabled}` cascades the whole
+     explicit value wins). The DisclosureGroup is **controlled** off DatePicker's
+     own `monthYearExpanded` state (`expanded` + `onExpandedChange`), seeded
+     collapsed: because expanding SWAPS the card's body, DatePicker has to read
+     the flag, so it owns it. That state is still **internal UI state**, exactly
+     like `visibleMonth`; it is never a `DatePickerProps` prop (see
+     Interaction). `disabled={disabled}` cascades the whole
      control's disabled state onto the header button. DisclosureGroup renders
      its own rotating `chevron-right` `Icon` — that IS the SwiftUI header
      disclosure chevron (`GraphicalDatePickerStyle`'s header disclosure); no
      separate glyph is rendered.
    - **Disclosed content** (`DisclosureGroup`'s `children`, mounted only while
-     expanded, dropping BELOW the header row — spec `## Interaction`) —
-     `.lq-date-picker-monthyear`, a flex row of two independent, fully
-     controlled `<Picker variant="wheel">` selectors:
+     expanded, dropping BELOW the header row and taking the day grid's place —
+     spec `## Interaction`) — `.lq-date-picker-monthyear`, spanning the card's
+     **full content width** (the nav is unmounted while expanded, so nothing
+     narrows the disclosure) and the month view's own height, holding two
+     independent, fully controlled wheel columns:
      - **Month wheel** — `aria-label="Month"`, 12 items (`MONTH_ITEMS`,
        `value` = the month index `"0".."11"` as a string, matching
        `Date#getMonth()`), `value={String(visible.month)}`.
@@ -79,11 +88,14 @@ exposes it to a consumer). Inside, in fixed top-to-bottom order:
      (`Icon name="chevron-left"` / `"chevron-right"`, label-primary
      `currentColor`, day-cell-sized circular hitboxes), `aria-label="Previous
      month"` / `aria-label="Next month"`, fully wired: each moves
-     `visibleMonth` by one month (see Interaction). `position: absolute; top:
-     50%; right: 0;` **pinned** to the header's top-right regardless of the
-     disclosure's expanded/collapsed height — the header's
-     `padding-inline-end` reserves exactly the nav's own footprint so the
-     DisclosureGroup's own chevron never renders underneath it.
+     `visibleMonth` by one month (see Interaction). They page the day grid, so
+     they belong to the month view: **mounted only while collapsed**, and
+     unmounted together with the grid when the disclosure expands (which is what
+     frees the header's full width for the wheel).
+
+Items 2 and 3 below are the **month view** — mounted only while the disclosure
+is collapsed, and replaced by the disclosed wheel when it expands:
+
 2. **Weekday header row** — `role="row"` of seven `role="columnheader"` cells,
    one per weekday, Sunday-first (`SUN MON TUE WED THU FRI SAT`), rendered via
    `Text` (`variant="caption"`, `color="secondary"`, uppercase, ADR-0028).
@@ -252,9 +264,13 @@ already inside `visibleMonth`), `visibleMonth` syncs to match.
 
 **The header disclosure's expanded/collapsed state is a THIRD kind of
 internal UI state, alongside `visibleMonth` and the roving-tabindex focus
-day — never a controlled/uncontrolled prop pair.** `DisclosureGroup` owns it
-entirely (uncontrolled, `defaultExpanded={false}`); `DatePickerProps` exposes
-no way to read or drive it. Selecting a row in either wheel calls the SAME
+day — never a controlled/uncontrolled prop pair.** DatePicker holds it
+(`monthYearExpanded`, seeded `false`) and drives `DisclosureGroup` as a
+controlled group, because the flag **switches the card's body**: collapsed
+renders the month view (weekday row + day grid + nav chevrons); expanded
+unmounts all three and renders the full-width month/year wheel in their place —
+the iOS `.graphical` header morph. `DatePickerProps` still exposes no way to
+read or drive it. Selecting a row in either wheel calls the SAME
 `visibleMonth`-navigation path the nav chevrons use (a shared
 `navigateToMonth` helper internally) — the disclosure's own open/closed state
 is completely orthogonal to that navigation and never changes as a side
@@ -265,9 +281,10 @@ effect of it (choosing a month does not auto-collapse the disclosure).
     moves the roving-tabindex stop to that cell.
   - Click either chevron `<button>` → moves `visibleMonth` by one month; no
     change to `value`; no `onChange` fired.
-  - Click the month/year disclosure header → toggles `DisclosureGroup`'s own
-    expanded state (mounting/unmounting the month + year wheels below); no
-    change to `value`, `visibleMonth`, or `onChange`.
+  - Click the month/year disclosure header → toggles `monthYearExpanded`,
+    swapping the card's body between the month view (weekday row + day grid +
+    nav chevrons) and the month/year wheel; no change to `value`,
+    `visibleMonth`, or `onChange`.
   - Click a row in the month or year wheel (while expanded) → moves
     `visibleMonth` to that month/year via the shared `navigateToMonth` path;
     no change to `value`; no `onChange` fired — identical contract to the nav
@@ -320,7 +337,9 @@ call `e.preventDefault()`, `.focus()` on the newly-active element).
   no `tabindex` at all — never a roving-tabindex stop.
 - **Prev/next chevrons:** real `<button aria-label="Previous month">` /
   `<button aria-label="Next month">` — ordinary tab stops, not part of the
-  grid's roving tabindex.
+  grid's roving tabindex. Present only in the month view (collapsed); while the
+  disclosure is expanded they are unmounted, so they are absent from the
+  accessibility tree and the tab order alongside the grid.
 - **Month/year disclosure:** a real `DisclosureGroup` (see Anatomy) — its
   header is a native `<button aria-expanded> aria-controls="…">` whose
   accessible name is the live month/year label (e.g. "September 2021"), an
@@ -335,9 +354,10 @@ call `e.preventDefault()`, `.focus()` on the newly-active element).
   grid; chevrons and the disclosure header take `Enter`/`Space` as ordinary
   buttons; each wheel listbox takes its own `ArrowUp`/`ArrowDown`/`Home`/`End`
   (Picker's contract).
-- **Focus order:** the month/year disclosure header → chevrons (in DOM/header
-  order) → the grid's single roving stop → (if disabled, nothing in the
-  control is reachable).
+- **Focus order:** collapsed — the month/year disclosure header → chevrons (in
+  DOM/header order) → the grid's single roving stop. Expanded — the disclosure
+  header → the month listbox → the year listbox (the chevrons and the grid are
+  unmounted). If disabled, nothing in the control is reachable.
 - **Focus ring:** `:focus-visible` on the focused day cell and each chevron
   `<button>`, via `--lq-focus-ring-color`; visible under `forced-colors` —
   verified in `date-picker.e2e.spec.ts` with `expectForcedColorsFocusRing` +
@@ -407,8 +427,9 @@ class/`data-*` selectors, never inline `style`.
   convention Card/GroupBox/Picker already use. **`--lq-radius-pill`** — the
   selected-day disc's radius and each nav chevron's circular hitbox radius.
 - **`--lq-space-12`** — the gap between the two nav chevrons (`.lq-date-
-  picker-nav`) and between the two disclosed month/year wheels
-  (`.lq-date-picker-monthyear`).
+  picker-nav`). The two wheel columns carry no gap of their own: they split the
+  full width of `.lq-date-picker-monthyear` evenly under one shared selection
+  band, which is `Wheel`'s own multi-column contract.
 - **`--lq-focus-ring-color`** — the `:focus-visible` ring on the focused day
   cell and each nav chevron button.
 - **`--lq-hit-target-touch`** (44pt) — the coarse-pointer minimum tap target
@@ -416,7 +437,10 @@ class/`data-*` selectors, never inline `style`.
 - **`DisclosureGroup` / `Picker` sub-component tokens** — the month/year
   disclosure and its two wheel selectors consume their OWN component-local
   tokens (`--lq-disclosure-group-*`, `--lq-picker-*`) internally; DatePicker
-  neither re-declares nor overrides them, matching how it already treats the
+  re-declares none of them and overrides exactly one — `--lq-picker-wheel-h` on
+  `.lq-date-picker-monthyear`, set to the month view's own body height (`6 *
+  --lq-date-picker-cell + 5 * --lq-date-picker-gap`) so the card keeps one
+  footprint across the body swap — matching how it already treats the
   glass engine's `--lq-glass-*` layer (see below).
 - **No `--lq-date-picker-pad`.** Unlike Toggle/Slider/Segmented, DatePicker
   has no thumb-in-track relationship — the day grid is a uniform 7-column
@@ -522,15 +546,18 @@ HIG/API references:
      cells) are all present and correctly scoped.
    - Selection is asserted via `aria-selected`, not merely via a visual/
      snapshot check (ADR-0019 color-only guard).
-   - The header's month/year disclosure: collapsed by default, no wheel in
-     the document; expanding it (via its `DisclosureGroup` button) reveals a
-     `role="listbox"` month wheel and year wheel, each pre-selecting the
-     current `visibleMonth`; choosing a different row in either wheel
-     navigates `visibleMonth` to that month/year (the grid's `role="grid"`
-     `aria-label` and rendered days change accordingly) and does **not**
-     change `value` or fire `onChange`; the wheels reflect a `visibleMonth`
-     change made via the nav chevrons or `PageUp`/`PageDown`; `disabled`
-     disables the disclosure header button.
+   - The header's month/year disclosure switches the card's body: collapsed by
+     default, with the `role="grid"` day grid and both nav chevrons in the
+     document and no wheel; expanding it (via its `DisclosureGroup` button)
+     reveals a `role="listbox"` month wheel and year wheel — each pre-selecting
+     the current `visibleMonth` — and removes the grid **and** both chevrons
+     from the document; collapsing it again restores them. Choosing a different
+     row in either wheel navigates `visibleMonth` to that month/year without
+     auto-collapsing, and does **not** change `value` or fire `onChange`; on
+     collapse the grid's `role="grid"` `aria-label` and rendered days reflect
+     the new `visibleMonth`. A `visibleMonth` change made while collapsed (nav
+     chevrons or `PageUp`/`PageDown`) is likewise reflected by the wheels on the
+     next expand. `disabled` disables the disclosure header button.
    - A same-month controlled `value` A→B re-resolves the roving-tabindex stop
      onto B (no stale `tabindex="0"` on A); exactly one day cell is tabbable
      after any `value` change or `visibleMonth` nav.
