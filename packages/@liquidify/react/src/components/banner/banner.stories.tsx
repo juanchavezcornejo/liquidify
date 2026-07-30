@@ -18,7 +18,10 @@ import { Banner } from "./banner"
 const BannerGallery = (): React.ReactElement => {
   return (
     <Stack>
-      <StoryBlock title="States & Content" details="title-only, title+message, and title+message+actions+dismiss.">
+      <StoryBlock
+        title="States & Content"
+        details="title-only, title+message, title+message+actions+dismiss, and non-dismissible."
+      >
         <Row gap="var(--lq-space-12)">
           <Banner title="Update available" />
           <Banner title="Update available" message="A new version is ready to install." />
@@ -33,6 +36,12 @@ const BannerGallery = (): React.ReactElement => {
             message="Check your connection and try again."
             actions={[{ id: "retry", label: "Retry", disabled: true }]}
             dismissible
+          />
+          <Banner
+            title="Scheduled maintenance"
+            message="Service pauses Sunday 02:00–03:00 UTC."
+            actions={[{ id: "details", label: "Details" }]}
+            dismissible={false}
           />
         </Row>
       </StoryBlock>

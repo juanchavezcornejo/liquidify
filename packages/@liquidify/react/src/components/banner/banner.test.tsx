@@ -84,6 +84,12 @@ describe("Banner — anatomy", () => {
     expect(screen.getByRole("button", { name: "Close notification" })).toBeInTheDocument()
   })
 
+  it("renders a consumer-supplied dismissIcon inside the dismiss control", () => {
+    render(<Banner title="Update available" dismissIcon={<span data-testid="custom-dismiss" />} />)
+    const dismiss = screen.getByRole("button", { name: "Dismiss" })
+    expect(dismiss).toContainElement(screen.getByTestId("custom-dismiss"))
+  })
+
   it("stamps data-status on the bar root, defaulting to info", () => {
     render(<Banner title="Update available" />)
     expect(bar()).toHaveAttribute("data-status", "info")
