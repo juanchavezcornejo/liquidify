@@ -25,16 +25,13 @@
  *   scroll instead of overflowing;
  * - **cross-axis alignment** — `align: "start" | "center" | "end"` seats the
  *   panel edge on the anchor edge (Picker's corner placement) instead of
- *   centring it;
- * - **caret tracking** — with a `caret` element supplied, every pass reports
- *   the panel-relative caret centre so the nub keeps pointing at the anchor
- *   after alignment and shift.
+ *   centring it.
  *
  * Consumers receive plain numbers via a callback and stamp them on their own
  * element (the ADR-0003 carve-out: runtime viewport coordinates have no token
  * form and are stamped through the DOM API).
  */
-import { arrow, autoUpdate, computePosition, flip, offset, type Placement, shift, size } from "@floating-ui/dom"
+import { autoUpdate, computePosition, flip, offset, type Placement, shift, size } from "@floating-ui/dom"
 import { resolveDirection } from "./direction"
 
 /** A physical side of the anchor the panel can sit on. */
@@ -88,15 +85,6 @@ export interface AnchoredPosition {
   readonly availableWidth: number
   /** Space available to the panel on the resolved side, px. */
   readonly availableHeight: number
-  /**
-   * Panel-relative x of the caret's CENTRE, px — the point on the panel's
-   * horizontal axis nearest the anchor centre after alignment + shift — or
-   * `null` when no caret element was supplied / the resolved side is
-   * horizontal (`left`/`right`, where the caret rides the y axis instead).
-   */
-  readonly caretX: number | null
-  /** Panel-relative y of the caret's centre, px (see {@link AnchoredPosition.caretX}). */
-  readonly caretY: number | null
 }
 
 /** Options for {@link observeAnchoredPosition}. */
@@ -109,12 +97,6 @@ export interface ObserveAnchoredPositionOptions {
   readonly gap?: number
   /** Viewport collision padding, px. @defaultValue {@link COLLISION_PADDING_PX} */
   readonly padding?: number
-  /**
-   * The caret nub inside the panel, when the consumer renders one. Enables the
-   * engine's arrow middleware so every pass reports the caret coordinate that
-   * keeps the nub pointing at the anchor even after a shift() adjustment.
-   */
-  readonly caret?: HTMLElement | null
   /** Receives every resolved position (initial + every reflow). */
   readonly onPosition: (position: AnchoredPosition) => void
 }
@@ -136,7 +118,6 @@ export const observeAnchoredPosition = (
     align = "center",
     gap = ANCHOR_GAP_PX,
     padding = COLLISION_PADDING_PX,
-    caret,
     onPosition,
   }: ObserveAnchoredPositionOptions,
 ): (() => void) => {
@@ -154,7 +135,6 @@ export const observeAnchoredPosition = (
       x,
       y,
       placement: resolved,
-      middlewareData,
     } = await computePosition(anchor, panel, {
       strategy: "fixed",
       placement,
@@ -169,24 +149,15 @@ export const observeAnchoredPosition = (
             availableHeight = h
           },
         }),
-        // Arrow LAST: it must see the shift()-adjusted coordinates so the
-        // caret keeps pointing at the anchor after a viewport-edge slide.
-        ...(caret != null ? [arrow({ element: caret })] : []),
       ],
     })
     if (disposed) return
-    // The middleware reports the caret's top-left offset on the cross axis;
-    // re-centre it (+half the nub's untransformed box) so the consumer can
-    // seat the caret's centre directly.
-    const caretData = middlewareData.arrow
     onPosition({
       x,
       y,
       side: resolved.split("-")[0] as PhysicalSide,
       availableWidth,
       availableHeight,
-      caretX: caret != null && caretData?.x !== undefined ? caretData.x + caret.offsetWidth / 2 : null,
-      caretY: caret != null && caretData?.y !== undefined ? caretData.y + caret.offsetHeight / 2 : null,
     })
   }
 

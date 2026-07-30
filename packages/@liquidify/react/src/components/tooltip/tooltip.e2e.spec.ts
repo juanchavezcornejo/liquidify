@@ -6,7 +6,7 @@
  * (pointer-independent — hover timing is covered at unit tier with fake
  * timers), `Escape` dismisses without moving focus, an axe accessibility
  * scan runs the HIG-warn policy (ADR-0005), and screenshot baselines capture
- * the shown tooltip (label + caret, light + dark) across the 5 viewport
+ * the shown tooltip (label, light + dark) across the 5 viewport
  * widths declared in spec.md ## Platforms.
  *
  * Panel queries are anchored through the trigger's `aria-describedby` id:
@@ -126,7 +126,7 @@ test.describe("Tooltip", () => {
   })
 
   for (const viewport of VIEWPORTS) {
-    test(`shown tooltip (label + caret) renders at ${viewport.name} — light`, async ({ page }) => {
+    test(`shown tooltip (label) renders at ${viewport.name} — light`, async ({ page }) => {
       await page.setViewportSize({ width: viewport.width, height: viewport.height })
       await page.goto(STORY)
       // Screenshot the portalled panel itself — the shown-section testid
@@ -139,7 +139,7 @@ test.describe("Tooltip", () => {
       })
     })
 
-    test(`shown tooltip (label + caret) renders at ${viewport.name} — dark`, async ({ page }) => {
+    test(`shown tooltip (label) renders at ${viewport.name} — dark`, async ({ page }) => {
       await page.setViewportSize({ width: viewport.width, height: viewport.height })
       await page.goto(`${STORY}&globals=labTheme:dark`)
       const panel = page.locator(".lq-tooltip").first()

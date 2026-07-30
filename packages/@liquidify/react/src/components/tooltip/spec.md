@@ -27,8 +27,8 @@ open-state presentation triad; the primary driver is hover/focus, not a click.
 
 Tooltip is the **non-interactive, hover-driven sibling of `Popover`**. Both
 compose the shared `Popup` primitive (`src/shared/popup.tsx`, LQ-726) for
-portal-out-of-`overflow`, collision-aware positioning, the caret nub,
-viewport-padding, and the `color-scheme` re-stamp. The three load-bearing
+portal-out-of-`overflow`, collision-aware positioning, viewport-padding, and the
+`color-scheme` re-stamp. The three load-bearing
 differences from Popover are:
 
 1. **Content is text-only.** A Tooltip carries a short `label` (a `ReactNode`
@@ -65,11 +65,10 @@ bottom:
   `aria-haspopup` / `aria-expanded` / `aria-controls`. Whether this is a new
   `Popup` "describedby / tooltip" ARIA mode or a Tooltip-local override of
   Popup's wiring is Open questions §2.
-- `<Popup.Content role="tooltip" caret>` is the portalled glass label
-  (`.lq-tooltip`), **with the caret nub** on the anchor edge pointing at the
-  trigger (Popup stamps `--lq-popup-caret-x` / `--lq-popup-caret-y` so the nub
-  keeps pointing at the trigger after any collision shift). The panel carries the
-  frosted card look: a symmetric `--lq-tooltip-pad` inset feeding both axes
+- `<Popup.Content role="tooltip">` is the portalled glass label
+  (`.lq-tooltip`), anchored to the resolved `placement` edge of the trigger
+  (Popup keeps it beside the trigger after any collision shift). The panel
+  carries the frosted card look: a symmetric `--lq-tooltip-pad` inset feeding both axes
   (ADR-0026), a `--lq-radius-*` corner, and a `--lq-tooltip-max-width` ceiling
   (value TBD) so long help text wraps to a few lines rather than a very wide
   strip. It is **not focusable** (`tabIndex` is never set; no interactive
@@ -79,8 +78,7 @@ bottom:
   light, white on dark).
 
 Glass lives on the label panel only (Popup's moving-element rule); the trigger
-and the caret are glass-free — the caret is a solid nub tinted to the panel
-surface colour, not a glass surface.
+is glass-free.
 
 The public `ref` is `Ref<HTMLDivElement>` and targets the **semantic root** — the
 portalled `role="tooltip"` glass panel (`.lq-tooltip`); it is attached while the
@@ -96,8 +94,8 @@ per-section container / `within`), never by label text.
 
 | StorySection | Owner axis | Shows |
 |--------------|------------|-------|
-| States & Content | States | `hidden` (trigger only) and `shown` (label + caret, short text) side by side. |
-| Placement | Placement | the label anchored on each `placement` edge of the trigger (`top` (default) / `bottom` / `left` / `right`), caret tracking the anchor. |
+| States & Content | States | `hidden` (trigger only) and `shown` (label, short text) side by side. |
+| Placement | Placement | the label anchored on each `placement` edge of the trigger (`top` (default) / `bottom` / `left` / `right`), the panel tracking the anchor. |
 | Materials | Material | the label across the `frosted` (default) / `regular` / `clear` glass materials (glass-v2 charter). |
 | Controlled | States | a live, controlled label — `open` + `onOpenChange` round-trip through parent `useState`, caption mirrors the presentation state. |
 
@@ -111,7 +109,7 @@ per-section container / `within`), never by label text.
 
 Tooltip has **no visual `variant`**; its shape is driven by **content** (the
 short `label` text) plus two orthogonal axes: the `placement` (which trigger edge
-the label sits on, forwarded to Popup — the caret follows) and the inherited
+the label sits on, forwarded to Popup) and the inherited
 glass `material`. The `align` axis positions the panel on the cross-axis. None of
 these is a `data-variant`.
 
@@ -138,7 +136,7 @@ signatures are the documented SwiftUI declarations, none invented):
 |-----------------|-------------------|-------|
 | `.help(_ textKey: LocalizedStringKey)` / `.help(_ text: Text)` / `.help<S>(_ string: S)` / `UIToolTipConfiguration.title` | `label: ReactNode` | The tooltip's text body — mirrors `.help`'s single text argument. **Text / inline only, no focusable descendants** (APG); enforcement is a runtime dev warning (Open questions §8). `label` vs `content` naming is Open questions §8. |
 | (the modified view) | `trigger: ReactNode` | The anchored element, merged via `Popup.Trigger asChild` (ADR-0016); receives **`aria-describedby`** (only while shown), **not** the disclosure triad. |
-| (system-owned placement) | `placement?: "top" \| "bottom" \| "left" \| "right"` | Forwarded to `Popup`; **the caret is enabled** (`<Popup.Content caret>`). `placement` names the *trigger* side the panel sits on (Popup-native), with collision auto-flip. Apple exposes no placement API → default `"top"` is an inference (Open questions §4). |
+| (system-owned placement) | `placement?: "top" \| "bottom" \| "left" \| "right"` | Forwarded to `Popup`. `placement` names the *trigger* side the panel sits on (Popup-native), with collision auto-flip. Apple exposes no placement API → default `"top"` is an inference (Open questions §4). |
 | `attachmentAnchor` (no `.help` analogue) | `align?: "start" \| "center" \| "end"` (`"center"` default) | Popup's cross-axis alignment. |
 | (system-owned show delay) | `delay?: number` (ms) | Hover-open delay; keyboard-focus opens immediately (APG). Apple exposes no public value → a token-backed default (`--lq-tooltip-delay`, value TBD) is proposed (Open questions §7). *Inference.* |
 | `UIToolTipInteraction` open/close (system) | `open?` / `defaultOpen?` / `onOpenChange?` | Presentation triad (ADR-0015 / ADR-0017) — **optional**; the primary driver is hover/focus, not a controlled click. `open` is controlled iff `open !== undefined` (audit §8). Whether to expose the triad at all is Open questions §5. |
@@ -154,7 +152,7 @@ the semantic root — never silently discarded (audit §8).
 | State | Behaviour |
 |-------|-----------|
 | `hidden` | Only the trigger is rendered; `Popup.Content` returns `null`; the trigger carries **no** `aria-describedby`. `data-state="hidden"`. |
-| `shown` | The anchored glass label (with caret) is portalled beside the trigger on the resolved `placement` edge; the trigger's `aria-describedby` links the `role="tooltip"` panel; the panel's `ref` is attached. `data-state="shown"`. |
+| `shown` | The anchored glass label is portalled beside the trigger on the resolved `placement` edge; the trigger's `aria-describedby` links the `role="tooltip"` panel; the panel's `ref` is attached. `data-state="shown"`. |
 | `dismissed` | Pointer-leave of **both** trigger and panel (WCAG 1.4.13 hoverable), focus-out of the trigger, `Escape`, or scroll / anchor-loss hides it, firing `onOpenChange(false)`. Transitional → resolves to `hidden`; focus never moves (it was never on the panel). |
 
 Transition matrix (the FULL set of edges):
@@ -283,11 +281,6 @@ in `@liquidify/tokens` — never inlined (no sim reference; no invented value).
   `--lq-tooltip-max-width` (the long-text wrap ceiling, value TBD), and a
   `--lq-radius-*` corner (matching the anchored-surface family — the exact radius
   token confirmed at `/implement` against Popover / Alert).
-- **Caret:** rendered by Popup on the anchor edge; its centre is stamped via
-  `--lq-popup-caret-x` / `--lq-popup-caret-y` so the nub keeps pointing at the
-  trigger after a collision shift. The caret carries no glass — it is a solid nub
-  tinted to the panel surface colour (`--lq-color-bg-primary` per scheme via the
-  engine's `light-dark()` tokens).
 - **Content colour:** the `label` inherits the platform label colour —
   `--lq-color-label-primary-*` (black on light, white on dark) — via the
   `color="inherit"` content contract (ADR-0028); Tooltip applies no accent.
@@ -333,7 +326,7 @@ phone (Open questions §3).
 | ios     | ✓  | ✓  | ✓  | ✓  | ✓   |
 | ipados  | ✓  | ✓  | ✓  | ✓  | ✓   |
 
-Initial Playwright coverage shows the basic tooltip (label + caret, light + dark)
+Initial Playwright coverage shows the basic tooltip (label, light + dark)
 via the focus path (deterministic, pointer-independent) on Chromium across the
 five viewport widths; device-emulated `ios` / `ipados` projects and the
 placement × material matrix are a v0.1 follow-up, consistent with Popover and
@@ -344,8 +337,8 @@ Toggle.
 1. `pnpm run check --stage pre-push --strict` passes on the component branch.
 2. `pnpm --filter @liquidify/react test` is green; line coverage 100%, branch
    coverage ≥85% (ADR-0002 floor).
-3. `pnpm --filter @liquidify/react e2e` is green; the shown tooltip (label +
-   caret, light + dark) is captured on Chromium across the 5 viewport widths via
+3. `pnpm --filter @liquidify/react e2e` is green; the shown tooltip (label,
+   light + dark) is captured on Chromium across the 5 viewport widths via
    the focus path; e2e triggers are disambiguated by scoped queries, not label
    text.
 4. The mutation probe was confirmed red before removal; `Mutation-Probe:` trailer

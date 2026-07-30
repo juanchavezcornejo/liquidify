@@ -8,7 +8,7 @@ import { Text } from "../text/text"
 import { Popover } from "./popover"
 
 /**
- * Popover stories — the iOS-26 `.popover` anchored, caret-bearing free-form
+ * Popover stories — the iOS-26 `.popover` anchored free-form
  * bubble. Every story/section uses SCOPED queries (a per-section container),
  * never the repeated `"Show popover"` trigger label, per spec.md.
  */
@@ -32,7 +32,7 @@ const PopoverGallery = (): React.ReactElement => (
   <Stack>
     <StoryBlock
       title="States & Content"
-      details="closed (trigger only) and open (bubble + caret, free-form body) side by side."
+      details="closed (trigger only) and open (bubble, free-form body) side by side."
     >
       <Row gap="var(--lq-space-16)">
         <Popover trigger={<Button variant="bordered">Show popover</Button>}>

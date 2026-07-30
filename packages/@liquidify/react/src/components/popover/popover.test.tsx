@@ -1,9 +1,9 @@
 /**
  * Unit suite for the Popover component (LQ-726).
  *
- * Popover is the caret-bearing sibling of ActionSheet — the web analogue of
+ * Popover is the free-form sibling of ActionSheet — the web analogue of
  * SwiftUI `.popover(isPresented:attachmentAnchor:arrowEdge:content:)`. It
- * composes the shared `Popup` primitive with its caret ENABLED and a
+ * composes the shared `Popup` primitive with a
  * `role="dialog"` panel carrying arbitrary free-form `children` (contrast
  * ActionSheet's role-coded `actions[]` / `role="menu"`). It is a non-modal
  * disclosure: no scrim, no focus trap; outside tap, `Escape`, or focus
@@ -16,8 +16,9 @@
  *
  * Coverage target (ADR-0002): 100% line.
  *
- * Mutation probe (ADR-0002): drop the `caret` prop passed to `Popup.Content`
- * (render it without a caret) — the "renders the caret nub" test goes red.
+ * Mutation probe (ADR-0002): drop the `focusOnOpen` prop passed to
+ * `Popup.Content` — the "moves focus onto the panel's first focusable child on
+ * open" test goes red.
  */
 
 /// <reference types="@testing-library/jest-dom" />
@@ -112,7 +113,7 @@ describe("Popover — trigger + open/close", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
   })
 
-  it("renders the panel as a glass Popup surface WITH a caret (contrast ActionSheet)", () => {
+  it("renders the panel as a glass Popup surface", () => {
     render(
       <Popover trigger={trigger} defaultOpen>
         Body
@@ -120,7 +121,6 @@ describe("Popover — trigger + open/close", () => {
     )
     const panel = document.querySelector(".lq-popover") as HTMLElement
     expect(panel).toHaveClass("lq-glass")
-    expect(document.querySelector(".lq-popup-caret")).toBeInTheDocument()
   })
 
   it("defaults the panel glass material to frosted (matching Alert / ActionSheet)", () => {

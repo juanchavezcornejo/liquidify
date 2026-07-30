@@ -35,7 +35,7 @@ const TooltipGallery = (): React.ReactElement => (
   <Stack>
     <StoryBlock
       title="States & Content"
-      details="Hidden (trigger only) and shown (label + caret) side by side. The shown example is forced open via defaultOpen for a deterministic screenshot."
+      details="Hidden (trigger only) and shown (label) side by side. The shown example is forced open via defaultOpen for a deterministic screenshot."
     >
       <Row gap="var(--lq-space-16)">
         <div data-testid="hidden-section">
@@ -49,7 +49,7 @@ const TooltipGallery = (): React.ReactElement => (
 
     <StoryBlock
       title="Placement"
-      details="The label anchored on each trigger edge — top (default), bottom, left, right — caret tracking the anchor."
+      details="The label anchored on each trigger edge — top (default), bottom, left, right."
     >
       <Row gap="var(--lq-space-48)">
         <div data-testid="placement-top">

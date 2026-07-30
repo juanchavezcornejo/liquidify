@@ -531,7 +531,7 @@ describe("ContextMenu — controlled / glass / placement", () => {
     expect(typeof onOpenChange.mock.calls[0]?.[0]).toBe("boolean")
   })
 
-  it("renders the panel as a glass Popup surface with no caret", () => {
+  it("renders the panel as a glass Popup surface", () => {
     render(
       <ContextMenu items={ITEMS} defaultOpen>
         {source}
@@ -539,7 +539,6 @@ describe("ContextMenu — controlled / glass / placement", () => {
     )
     const panel = document.querySelector(".lq-context-menu-panel") as HTMLElement
     expect(panel).toHaveClass("lq-glass")
-    expect(document.querySelector(".lq-popup-caret")).not.toBeInTheDocument()
   })
 
   it("defaults the panel glass material to frosted (matching Alert/ActionSheet)", () => {

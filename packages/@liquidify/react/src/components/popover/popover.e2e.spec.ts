@@ -2,19 +2,19 @@
  * Popover e2e + a11y + screenshot matrix — LQ-726.
  *
  * Drives the rendered Storybook surface (chrome-free /iframe.html) in real
- * Chromium: a trigger presents the anchored, caret-bearing free-form bubble,
+ * Chromium: a trigger presents the anchored free-form bubble,
  * an outside tap / Escape / focus-loss dismiss it (non-modal, no scrim, no
  * focus trap), an axe accessibility scan runs the HIG-warn policy
- * (ADR-0005), and screenshot baselines capture the open bubble (+ caret)
+ * (ADR-0005), and screenshot baselines capture the open bubble
  * across the platform × viewport matrix declared in spec.md ## Platforms.
  *
  * Because the demo reuses the identical "Show popover" trigger label across
  * sections, every test disambiguates by SCOPED queries (a per-section
  * container), never by label text alone (spec.md ## Anatomy).
  *
- * Mutation-Probe coverage: an assertion that the bubble carries a caret nub
- * (`.lq-popup-caret`) — dropping the `caret` prop Popover passes to
- * `Popup.Content` leaves the nub out and this test goes red.
+ * Mutation-Probe coverage: an assertion that the bubble is focused into on
+ * open — dropping the `focusOnOpen` prop Popover passes to `Popup.Content`
+ * leaves focus on the trigger and this test goes red.
  */
 import { expect, test } from "@playwright/test"
 import { runAxeWithHigPolicy } from "../../test-utils/axe"
@@ -31,13 +31,12 @@ const VIEWPORTS = [
 ] as const
 
 test.describe("Popover", () => {
-  test("a trigger presents the anchored bubble with a caret", { tag: ["@safari", "@firefox"] }, async ({ page }) => {
+  test("a trigger presents the anchored bubble", { tag: ["@safari", "@firefox"] }, async ({ page }) => {
     await page.goto(STORY)
     const section = page.getByText("States & Content").locator("../..")
     await expect(page.getByRole("dialog")).toHaveCount(0)
     await section.getByRole("button", { name: "Show popover" }).click()
     await expect(page.getByRole("dialog")).toBeVisible()
-    await expect(page.locator(".lq-popup-caret")).toBeVisible()
   })
 
   test("dismissed: an outside tap dismisses the bubble", { tag: ["@safari", "@firefox"] }, async ({ page }) => {

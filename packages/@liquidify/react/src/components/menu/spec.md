@@ -56,7 +56,7 @@ DOM shape:
   - `style="button"` — a button-shaped, `size`-scaled glass-capsule anchor
     (`…/sizes-regular--open.png`, `…/sizes-small--open.png`).
 - The **panel** — `<Popup.Content role="menu">`, the portalled glass box
-  (`.lq-menu-panel`), anchored below the trigger, no caret. Glass lives here
+  (`.lq-menu-panel`), anchored below the trigger. Glass lives here
   **only** (Popup's rule, mirroring "glass on the moving element only") via
   `GlassPrimitive`, `frosted` material, `--lq-radius-14`, `overflow: hidden`
   so rows sit flush — matching Picker's listbox and ContextMenu's panel so
