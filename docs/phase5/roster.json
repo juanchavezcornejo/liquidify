@@ -79,16 +79,6 @@
     },
     {
       "rosterReason": "",
-      "name": "search-field",
-      "kind": "new",
-      "referenceMode": "sim",
-      "simScreen": "Search Field",
-      "wave": 1,
-      "include": true,
-      "ticket": "LQ-746"
-    },
-    {
-      "rosterReason": "",
       "name": "popover",
       "kind": "new",
       "referenceMode": "sim",
@@ -136,17 +126,6 @@
       "wave": 3,
       "include": true,
       "ticket": "LQ-725"
-    },
-    {
-      "rosterReason": "",
-      "name": "combobox",
-      "kind": "new",
-      "referenceMode": "design",
-      "simScreen": "Pop-up Button",
-      "wave": 3,
-      "include": true,
-      "ticket": "LQ-750",
-      "note": "design-driven; Pop-up Button screen is a non-editable visual anchor only"
     }
   ],
   "captures": [
@@ -174,11 +153,6 @@
       "name": "tabs",
       "ok": true,
       "notes": "Captured demo-app \"Tab Bar\" screen (TabBarDemo.swift) in light+dark, diagonal background. Two DemoSections found and matched to source: \"Basic tabs\" (Home/Search/Profile, no badges) and \"With badges\" (Inbox .badge(8) / Sent / Alerts .badge(\"!\")). 9 frames: light/basic-tabs--{home,search,profile}.png, light/with-badges--{inbox,alerts}.png, dark/basic-tabs--{home,search}.png, dark/with-badges--{inbox,alerts}.png. Key findings: floating glass capsule tab bar separate from content panel (18pt rounded content vs fully-rounded bar); selected tab gets its own smaller glass \"chip\" surface that slides between tabs; selected tint is always system accent blue regardless of underlying sample-content colour; numeric and string badges both render as red circles and persist through selection changes; no TabView(selection:) binding, no .tabViewStyle, no .tint override, and no size/tint sweep exists for this component in VariantGrid.swift (confirmed absent via grep). idb's a11y tree only exposes the selected tab's icon label + an opaque \"Group: Tab Bar\" — unselected tabs had to be tapped by computed coordinate against the group's frame (3 equal segments), not by tap-label; documented as a hybrid workaround, not a blocker. sim-brief.md written to tmp/refs/tabs/sim-brief.md with proposed StorySections (Default, States, Variants, Dark Mode; Sizes not applicable) and 5 open questions (badge type Int|String, controlled vs uncontrolled selection prop, tint customizability, unobserved mid-transition motion, reduced-motion not exercised). No demo-app or library source touched; nothing staged/committed."
-    },
-    {
-      "name": "search-field",
-      "ok": true,
-      "notes": "Captured light (6 frames) + dark (5 frames) passes for the demo-app's single DemoSection \"searchable + scope\" (SearchFieldDemo.swift): initial/idle, focused-empty, typing-filtered-with-scope-bar, scope-installed-selected, cleared-focused (light only), and unfocused-cancel. Diagonal background + both themes confirmed by screenshot before each pass. Brief written to /Users/juan/Projects/liquidify/tmp/refs/search-field/sim-brief.md with verbatim Swift source (SearchFieldDemo.swift + DemoCatalog.swift row), naming surface (Scope enum \"All\"/\"Installed\", prompt \"Search components\", list [\"Label\",\"Gauge\",\"Date Picker\",\"Search Field\",\"Toolbar\",\"Sidebar\"]), frame-cited render/motion notes, proposed StorySections (States, Content, Composition — inferred from existing repo StoryBlock title usage since no canonical STORY_SECTION_VOCAB file was locatable), and 4 open questions (scope-bar timing trigger, scope being non-functional in the demo, whether Composition should be a separate section, and disabled-state coverage gap). No demo-app or library source touched; nothing staged or committed; refs/ and tmp/ remain gitignored (git status clean)."
     },
     {
       "name": "popover",

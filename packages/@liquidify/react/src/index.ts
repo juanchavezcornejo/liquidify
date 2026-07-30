@@ -70,8 +70,6 @@ export type {
 export { Button } from "./components/button/button"
 export type { ColorPickerProps } from "./components/color-picker/color-picker"
 export { ColorPicker } from "./components/color-picker/color-picker"
-export type { ComboboxAutocomplete, ComboboxItem, ComboboxProps } from "./components/combobox/combobox"
-export { Combobox } from "./components/combobox/combobox"
 export type {
   ContextMenuItem,
   ContextMenuItemRole,
@@ -92,7 +90,6 @@ export { EmptyState } from "./components/empty-state/empty-state"
 export type {
   FormBodyProps,
   FormHeaderProps,
-  FormPageBackground,
   FormProps,
   SectionProps,
 } from "./components/form/form"
@@ -124,7 +121,7 @@ export type {
   MenuSubmenu,
 } from "./components/menu/menu"
 export { Menu } from "./components/menu/menu"
-export type { PageControlProps } from "./components/page-control/page-control"
+export type { PageControlProps, PageControlSize } from "./components/page-control/page-control"
 export { PageControl } from "./components/page-control/page-control"
 export type { PickerItem, PickerPlacement, PickerProps, PickerVariant } from "./components/picker/picker"
 export { Picker } from "./components/picker/picker"
@@ -132,12 +129,6 @@ export type { PopoverAlign, PopoverPlacement, PopoverProps } from "./components/
 export { Popover } from "./components/popover/popover"
 export type { ProgressIndicatorProps, ProgressIndicatorSize } from "./components/progress-indicator/progress-indicator"
 export { ProgressIndicator } from "./components/progress-indicator/progress-indicator"
-export type {
-  SearchFieldProps,
-  SearchFieldScopeActivation,
-  SearchFieldScopeProps,
-} from "./components/search-field/search-field"
-export { SearchField } from "./components/search-field/search-field"
 export type {
   SegmentedControlItemProps,
   SegmentedControlProps,
@@ -171,7 +162,12 @@ export type {
   TextWrap,
 } from "./components/text/text"
 export { Text } from "./components/text/text"
-export type { TextEditorInputMode, TextEditorProps } from "./components/text-editor/text-editor"
+export type {
+  TextEditorInputMode,
+  TextEditorProps,
+  TextEditorResizable,
+  TextEditorSizing,
+} from "./components/text-editor/text-editor"
 export { TextEditor } from "./components/text-editor/text-editor"
 export type {
   LineLimit,
