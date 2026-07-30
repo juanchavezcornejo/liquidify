@@ -14,6 +14,7 @@ const meta = {
     value: { control: "number" },
     defaultValue: { control: "number" },
     disabled: { control: "boolean" },
+    size: { control: "inline-radio", options: ["regular", "large"] },
     indexDisplay: { control: "select", options: ["always", "automatic", "never"] },
     backgroundDisplay: { control: "select", options: ["always", "interacting", "automatic", "never"] },
   },
@@ -54,6 +55,42 @@ export const Default: Story = {
           <Stack gap="var(--lq-space-8)" align="center">
             <PageControl aria-label="Dots with backing" count={3} defaultValue={1} backgroundDisplay="always" />
             <Caption>dots with backing</Caption>
+          </Stack>
+          <Stack gap="var(--lq-space-8)" align="center">
+            {/* The plate is scrub-gated: press AND drag across the row to reveal
+                it — a plain dot tap deliberately leaves it hidden. */}
+            <PageControl aria-label="Interactive backing" count={4} defaultValue={1} backgroundDisplay="interacting" />
+            <Caption>interactive backing</Caption>
+          </Stack>
+        </Row>
+      </StoryBlock>
+
+      <StoryBlock
+        title="Sizes"
+        details="The regular · large geometry axis — plain dots and dots-with-backing at each step."
+      >
+        <Row gap="var(--lq-space-16)">
+          <Stack gap="var(--lq-space-8)" align="center">
+            <PageControl aria-label="Regular dots" count={4} defaultValue={1} />
+            <Caption>regular</Caption>
+          </Stack>
+          <Stack gap="var(--lq-space-8)" align="center">
+            <PageControl aria-label="Large dots" count={4} defaultValue={1} size="large" />
+            <Caption>large</Caption>
+          </Stack>
+          <Stack gap="var(--lq-space-8)" align="center">
+            <PageControl aria-label="Regular dots with backing" count={4} defaultValue={1} backgroundDisplay="always" />
+            <Caption>regular · backing</Caption>
+          </Stack>
+          <Stack gap="var(--lq-space-8)" align="center">
+            <PageControl
+              aria-label="Large dots with backing"
+              count={4}
+              defaultValue={1}
+              size="large"
+              backgroundDisplay="always"
+            />
+            <Caption>large · backing</Caption>
           </Stack>
         </Row>
       </StoryBlock>
