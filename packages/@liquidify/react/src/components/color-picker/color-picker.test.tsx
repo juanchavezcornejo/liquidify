@@ -1,34 +1,37 @@
 /**
- * Failing-first unit suite for the ColorPicker component (LQ-725, phase-5).
+ * Unit suite for the ColorPicker component (LQ-725).
  *
  * Derived from spec.md sections `## Anatomy`, `## States`, `## Variants`,
- * `## Interaction`, `## Accessibility`, `## Sizes`, and the acceptance
- * criteria section. Every test is RED against the scaffold stub —
- * `color-picker.tsx` renders an inert wrapper `<div>` only — and the
- * `/implement` phase makes them green.
+ * `## Interaction`, `## Accessibility`, and `## Sizes`, as reshaped by the
+ * 2026-07-30 design (`docs/superpowers/specs/2026-07-30-color-picker-native-input-design.md`):
+ * activation delegates to the platform's own colour picker via a native
+ * `<input type="color">`, so the bespoke `Popup` sheet — and with it the
+ * `open` / `defaultOpen` / `onOpenChange` presentation triad — is gone.
  *
- * Coverage targets (ADR-0002): 100% line, ≥85% branch (checked once the
- * implementation lands — not meaningful against the stub).
+ * Coverage targets (ADR-0002): 100% line, ≥85% branch.
  *
- * Contract this suite locks down for the implementer (structural class names
- * not yet nailed down by spec.md's open questions):
- *   - the well: `<button type="button" class="lq-color-picker-well">`
- *   - the sheet: `Popup.Content role="dialog"`, reachable via
- *     `screen.getByRole("dialog")` once open
- *   - inside the sheet: `.lq-color-picker-spectrum` (2-D field),
- *     `.lq-color-picker-hue` (hue control), `.lq-color-picker-opacity`
- *     (opacity track, present iff `supportsOpacity`), and an editable hex
- *     field reachable via `getByRole("textbox", { name: /hex/i })`.
+ * Contract this suite locks down:
+ *   - the well: `<span class="lq-color-picker-well">`, decoration only (it
+ *     hosts the conic rim + centre disc, which an `<input>` cannot carry)
+ *   - the control: `<input type="color">` inside the well, reachable via
+ *     `screen.getByLabelText(...)` — a colour input has no ARIA role mapping,
+ *     so it is never queried by role
+ *   - no dialog, no `aria-haspopup`: the picker surface is the OS's, not ours
  *
  * Testing libraries used:
  *   - React Testing Library (render, screen, fireEvent, cleanup)
- *   - \@testing-library/user-event (keyboard activation)
+ *   - \@testing-library/user-event (tab / click modality)
  *   - jest-dom matchers via vitest setup
  *   - vitest (describe, it, expect, vi, afterEach, expectTypeOf)
  *
- * Mutation probe (ADR-0002, recorded for the /implement phase): flip the
- * well's `aria-haspopup` from `"dialog"` to `"menu"` — "the well advertises
- * aria-haspopup='dialog'" goes red.
+ * jsdom caveat: it implements the colour input's value-sanitisation algorithm
+ * (6-digit lowercase hex only) but renders no picker, so every assertion here
+ * is about value and attributes — never picker presentation. Alpha-bearing
+ * values are therefore asserted through the disc custom property, not through
+ * a round-trip of the input's own `value`.
+ *
+ * Mutation probe (ADR-0002): drop the `type="color"` attribute from the input
+ * — "renders a native <input type='color'> as the control" goes red.
  */
 
 /// <reference types="@testing-library/jest-dom" />
@@ -48,11 +51,35 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-const NAME = { name: "Stroke" }
 const labelled = (extra?: Record<string, unknown>) => <ColorPicker label="Stroke" {...extra} />
 
+/** The colour input — a colour input has no role, so it is found by its name. */
+const control = (): HTMLInputElement => screen.getByLabelText("Stroke") as HTMLInputElement
+
+/** The decorative well `<span>` that carries the rim, disc, and colour var. */
+const well = (): HTMLElement => document.querySelector(".lq-color-picker-well") as HTMLElement
+
+/** The colour the centre disc is actually painted with. */
+const disc = (): string => well().style.getPropertyValue("--lq-color-picker-value")
+
+/**
+ * Report `serialised` from the control and fire its change event.
+ *
+ * jsdom applies the colour input's hex-only value-sanitisation algorithm, so a
+ * plain `fireEvent.input(el, { target: { value } })` can never reproduce what a
+ * real control returns: with `alpha` set the platform leaves plain-hex mode and
+ * reports a CSS `color(srgb …)` string instead (captured from Safari 26 — the
+ * behaviour follows the attribute, not the engine). Overriding the getter is the
+ * only way to put that dialect in front of the component under jsdom.
+ */
+const reportFromPlatform = (serialised: string): void => {
+  const input = control()
+  Object.defineProperty(input, "value", { configurable: true, get: () => serialised })
+  fireEvent.input(input)
+}
+
 // ---------------------------------------------------------------------------
-// 1. Anatomy — wrapper, label slot, well (spec ## Anatomy)
+// 1. Anatomy — wrapper, label slot, well, native control (spec ## Anatomy)
 // ---------------------------------------------------------------------------
 describe("ColorPicker — anatomy", () => {
   it("renders an outer wrapper <div>", () => {
@@ -60,22 +87,24 @@ describe("ColorPicker — anatomy", () => {
     expect(container.querySelector("div")).toBeInTheDocument()
   })
 
-  it("renders the well as a <button type='button'> carrying the well class", () => {
+  it("renders a native <input type='color'> as the control", () => {
     render(labelled())
-    const well = screen.getByRole("button", NAME)
-    expect(well.tagName).toBe("BUTTON")
-    expect(well).toHaveAttribute("type", "button")
-    expect(well).toHaveClass("lq-color-picker-well")
+    const input = control()
+    expect(input.tagName).toBe("INPUT")
+    expect(input).toHaveAttribute("type", "color")
   })
 
-  it("the well advertises aria-haspopup='dialog'", () => {
+  it("renders the well as a decorative <span> hosting the control", () => {
     render(labelled())
-    expect(screen.getByRole("button", NAME)).toHaveAttribute("aria-haspopup", "dialog")
+    expect(well().tagName).toBe("SPAN")
+    expect(well()).toHaveClass("lq-color-picker-well")
+    expect(well()).toContainElement(control())
   })
 
-  it("the well starts collapsed: aria-expanded='false' and no dialog in the document", () => {
+  it("advertises no popup of its own: the picker surface belongs to the OS", () => {
     render(labelled())
-    expect(screen.getByRole("button", NAME)).toHaveAttribute("aria-expanded", "false")
+    expect(control()).not.toHaveAttribute("aria-haspopup")
+    expect(control()).not.toHaveAttribute("aria-expanded")
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
   })
 
@@ -86,141 +115,75 @@ describe("ColorPicker — anatomy", () => {
     expect(label).toHaveAttribute("data-color", "inherit")
   })
 
-  it("associates the label with the well via <label htmlFor> / aria-labelledby", () => {
+  it("associates the label with the control via native <label htmlFor>", () => {
     render(labelled())
-    // Activating the visible label text focuses the well (native <label for>
-    // semantics), proving the association without hardcoding the id shape.
-    const label = screen.getByText("Stroke")
-    const well = screen.getByRole("button", NAME)
-    fireEvent.click(label)
-    expect(well).toHaveFocus()
+    // A genuine native pairing rather than a <button> approximation: htmlFor
+    // targets the control's id, which is also what makes getByLabelText resolve
+    // it. That activating the label FOCUSES the control is browser behaviour
+    // jsdom does not implement, so it is asserted in the e2e suite instead.
+    const label = document.querySelector(".lq-color-picker-label") as HTMLLabelElement
+    expect(label.htmlFor).toBe(control().id)
+    expect(control().id).not.toBe("")
   })
 
   it("passes an element label through unwrapped (no double-wrap in Text)", () => {
     render(<ColorPicker label={<Icon name="bold" aria-label="Stroke" />} />)
-    expect(screen.getByRole("button", { name: "Stroke" })).toBeInTheDocument()
     expect(document.querySelector(".lq-color-picker-label .lq-text")).toBeNull()
+    expect(screen.getByLabelText("Stroke")).toBeInTheDocument()
   })
 
-  it("has no blocking axe violations while closed (unit, HIG-warn policy)", async () => {
+  it("has no blocking axe violations (unit, HIG-warn policy)", async () => {
     const { container } = render(labelled())
     expect(await runAxeUnit(container)).toEqual([])
   })
 })
 
 // ---------------------------------------------------------------------------
-// 2. States (spec ## States) — closed / open / disabled
+// 2. States (spec ## States) — idle / focused / disabled
 // ---------------------------------------------------------------------------
 describe("ColorPicker — states", () => {
-  it("closed: data-state='closed' on the wrapper", () => {
-    const { container } = render(labelled())
-    expect(container.firstChild).toHaveAttribute("data-state", "closed")
-  })
-
-  it("a well click opens the sheet: data-state='open', aria-expanded='true', a dialog appears", async () => {
-    const user = userEvent.setup()
-    const { container } = render(labelled())
-    await user.click(screen.getByRole("button", NAME))
-    expect(container.firstChild).toHaveAttribute("data-state", "open")
-    expect(screen.getByRole("button", NAME)).toHaveAttribute("aria-expanded", "true")
-    expect(screen.getByRole("dialog")).toBeInTheDocument()
-  })
-
-  it("a second well click toggles the sheet closed again", async () => {
-    const user = userEvent.setup()
-    render(labelled())
-    const well = screen.getByRole("button", NAME)
-    await user.click(well)
-    await user.click(well)
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
-    expect(well).toHaveAttribute("aria-expanded", "false")
-  })
-
-  it("Escape closes the sheet and returns focus to the well", async () => {
-    const user = userEvent.setup()
-    render(labelled())
-    await user.click(screen.getByRole("button", NAME))
-    expect(screen.getByRole("dialog")).toBeInTheDocument()
-    await user.keyboard("{Escape}")
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
-    expect(screen.getByRole("button", NAME)).toHaveFocus()
-  })
-
-  it("an outside pointerdown dismisses the sheet", async () => {
-    const user = userEvent.setup()
-    render(
-      <>
-        {labelled()}
-        <div data-testid="outside">outside</div>
-      </>,
-    )
-    await user.click(screen.getByRole("button", NAME))
-    expect(screen.getByRole("dialog")).toBeInTheDocument()
-    fireEvent.pointerDown(screen.getByTestId("outside"))
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
-  })
-
-  it("disabled: data-disabled + aria-disabled on the wrapper, well not focusable", () => {
+  it("disabled: data-disabled on the wrapper and native disabled on the control", () => {
     const { container } = render(labelled({ disabled: true }))
     expect(container.firstChild).toHaveAttribute("data-disabled")
-    const well = screen.getByRole("button", NAME)
-    expect(well).toHaveAttribute("tabindex", "-1")
+    expect(control()).toBeDisabled()
   })
 
-  it("disabled hard-suppresses opening: a click on the well does nothing", async () => {
+  it("disabled: no aria-disabled — native disabled is the truthful signal", () => {
+    render(labelled({ disabled: true }))
+    expect(control()).not.toHaveAttribute("aria-disabled")
+  })
+
+  it("disabled: Tab cannot reach the control", async () => {
     const user = userEvent.setup()
     render(labelled({ disabled: true }))
-    await user.click(screen.getByRole("button", NAME))
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
+    await user.tab()
+    expect(control()).not.toHaveFocus()
   })
 
-  it("disabled hard-suppresses a defaultOpen/open request: onOpenChange never fires", () => {
-    const onOpenChange = vi.fn()
-    render(labelled({ disabled: true, defaultOpen: true, onOpenChange }))
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
-    expect(onOpenChange).not.toHaveBeenCalled()
+  it("disabled: an input event commits nothing", () => {
+    const onChange = vi.fn()
+    render(labelled({ disabled: true, onChange }))
+    fireEvent.input(control(), { target: { value: "#00ff00" } })
+    expect(onChange).not.toHaveBeenCalled()
   })
 
-  it("disabling mid-open closes the sheet and blurs the well", () => {
-    const { rerender } = render(labelled())
-    const well = screen.getByRole("button", NAME)
-    fireEvent.click(well)
-    expect(screen.getByRole("dialog")).toBeInTheDocument()
-    rerender(labelled({ disabled: true }))
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
-  })
-
-  it("focused: the well is focusable and receives keyboard focus", () => {
+  it("focused: the control is focusable and receives keyboard focus", () => {
     render(labelled())
-    const well = screen.getByRole("button", NAME)
-    well.focus()
-    expect(well).toHaveFocus()
+    control().focus()
+    expect(control()).toHaveFocus()
   })
 
-  it("idle: Tab moves the well from idle into focused", async () => {
+  it("idle: Tab moves the control from idle into focused", async () => {
     const user = userEvent.setup()
     render(labelled())
-    const well = screen.getByRole("button", NAME)
-    expect(well).not.toHaveFocus()
+    expect(control()).not.toHaveFocus()
     await user.tab()
-    expect(well).toHaveFocus()
-  })
-
-  it("any: setting disabled true while open closes the sheet and blurs focus off the well, from any prior state", () => {
-    const { rerender } = render(labelled())
-    const well = screen.getByRole("button", NAME)
-    fireEvent.click(well)
-    well.focus()
-    expect(screen.getByRole("dialog")).toBeInTheDocument()
-    expect(well).toHaveFocus()
-    rerender(labelled({ disabled: true }))
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
-    expect(well).not.toHaveFocus()
+    expect(control()).toHaveFocus()
   })
 })
 
 // ---------------------------------------------------------------------------
-// 3. Sizes (spec ## Sizes) — not sizable
+// 3. Sizes (spec ## Sizes) — not sizable — and the removed axes
 // ---------------------------------------------------------------------------
 describe("ColorPicker — sizes (not sizable)", () => {
   it("stamps no data-size attribute on the wrapper", () => {
@@ -243,122 +206,199 @@ describe("ColorPicker — sizes (not sizable)", () => {
   })
 })
 
+describe("ColorPicker — no presentation triad (the OS owns the picker surface)", () => {
+  it("declares no open prop (type contract)", () => {
+    // @ts-expect-error — the OS picker's open state is not observable (spec ## Interaction)
+    render(<ColorPicker label="X" open />)
+  })
+
+  it("declares no defaultOpen prop (type contract)", () => {
+    // @ts-expect-error — the OS picker's open state is not observable (spec ## Interaction)
+    render(<ColorPicker label="X" defaultOpen />)
+  })
+
+  it("declares no onOpenChange prop (type contract)", () => {
+    // @ts-expect-error — the OS picker emits no dismissal signal (spec ## Interaction)
+    render(<ColorPicker label="X" onOpenChange={() => {}} />)
+  })
+})
+
 // ---------------------------------------------------------------------------
 // 4. Value triad — uncontrolled / controlled / serialisation (spec ## Interaction)
 // ---------------------------------------------------------------------------
 describe("ColorPicker — value: uncontrolled", () => {
   it("seeds the disc fill from defaultValue via --lq-color-picker-value", () => {
     render(labelled({ defaultValue: "#ff0000" }))
-    const well = screen.getByRole("button", NAME)
-    expect(well.style.getPropertyValue("--lq-color-picker-value")).toBe("#ff0000")
+    expect(disc()).toBe("#ff0000")
   })
 
   it("defaults the seed to #000000 when no defaultValue is given", () => {
     render(labelled())
-    const well = screen.getByRole("button", NAME)
-    expect(well.style.getPropertyValue("--lq-color-picker-value")).toBe("#000000")
+    expect(disc()).toBe("#000000")
   })
 
-  it("committing a hex value from the sheet updates the disc and fires onChange", async () => {
-    const user = userEvent.setup()
+  it("mirrors the value onto the control and onto data-value (SSR-durable)", () => {
+    render(labelled({ defaultValue: "#ff0000" }))
+    expect(control()).toHaveValue("#ff0000")
+    expect(well()).toHaveAttribute("data-value", "#ff0000")
+  })
+
+  it("a colour input event updates the disc and fires onChange", () => {
     const onChange = vi.fn()
     render(labelled({ onChange }))
-    await user.click(screen.getByRole("button", NAME))
-    const hex = screen.getByRole("textbox", { name: /hex/i })
-    await user.clear(hex)
-    await user.type(hex, "00ff00{Enter}")
+    fireEvent.input(control(), { target: { value: "#00ff00" } })
     expect(onChange).toHaveBeenCalledWith("#00ff00")
-    expect(screen.getByRole("button", NAME).style.getPropertyValue("--lq-color-picker-value")).toBe("#00ff00")
+    expect(disc()).toBe("#00ff00")
   })
 
-  it("a same-value commit emits nothing", async () => {
-    const user = userEvent.setup()
+  it("fires live, on every drag step inside the OS picker", () => {
+    const onChange = vi.fn()
+    render(labelled({ onChange }))
+    fireEvent.input(control(), { target: { value: "#00ff00" } })
+    fireEvent.input(control(), { target: { value: "#0000ff" } })
+    expect(onChange).toHaveBeenNthCalledWith(1, "#00ff00")
+    expect(onChange).toHaveBeenNthCalledWith(2, "#0000ff")
+  })
+
+  it("a same-value commit emits nothing", () => {
     const onChange = vi.fn()
     render(labelled({ defaultValue: "#ff0000", onChange }))
-    await user.click(screen.getByRole("button", NAME))
-    const hex = screen.getByRole("textbox", { name: /hex/i })
-    await user.clear(hex)
-    await user.type(hex, "ff0000{Enter}")
+    fireEvent.input(control(), { target: { value: "#ff0000" } })
     expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it("expands a 3-digit shorthand seed to the 6-digit form the control accepts", () => {
+    render(labelled({ defaultValue: "#f00" }))
+    expect(disc()).toBe("#ff0000")
+    expect(control()).toHaveValue("#ff0000")
+  })
+
+  it("falls back to the #000000 seed for an unparseable consumer value", () => {
+    render(labelled({ defaultValue: "not-a-colour" }))
+    expect(disc()).toBe("#000000")
+  })
+})
+
+describe("ColorPicker — the platform's colour() serialisation (Safari 26 regression)", () => {
+  it("converts a color(srgb …) report to canonical hex", () => {
+    const onChange = vi.fn()
+    render(labelled({ defaultValue: "#ff2d55", onChange }))
+    reportFromPlatform("color(srgb 0 0.780392 0.988235)")
+    expect(onChange).toHaveBeenCalledWith("#00c7fc")
+    expect(disc()).toBe("#00c7fc")
+  })
+
+  it("carries the alpha channel through the / alpha component", () => {
+    const onChange = vi.fn()
+    render(labelled({ onChange }))
+    reportFromPlatform("color(srgb 1 0 0 / 0.5)")
+    expect(onChange).toHaveBeenCalledWith("#ff000080")
+  })
+
+  it("keeps the 6-digit form for a fully opaque color(srgb …) report", () => {
+    const onChange = vi.fn()
+    render(labelled({ onChange }))
+    reportFromPlatform("color(srgb 1 0 0 / 1)")
+    expect(onChange).toHaveBeenCalledWith("#ff0000")
+  })
+
+  it("clamps out-of-range components rather than emitting a bad hex", () => {
+    const onChange = vi.fn()
+    render(labelled({ onChange }))
+    reportFromPlatform("color(srgb 1.2 -0.3 0.5)")
+    expect(onChange).toHaveBeenCalledWith("#ff0080")
+  })
+
+  it("ignores an unmodelled colour form instead of falling back to black", () => {
+    // A wider colour space cannot be reached without a `colorspace` attribute
+    // the component never sets, but if one ever arrives it must not overwrite a
+    // good value — the original bug was exactly this fallback firing.
+    const onChange = vi.fn()
+    render(labelled({ defaultValue: "#ff2d55", onChange }))
+    reportFromPlatform("color(display-p3 1 0 0)")
+    expect(onChange).not.toHaveBeenCalled()
+    expect(disc()).toBe("#ff2d55")
   })
 })
 
 describe("ColorPicker — value: controlled", () => {
-  it("ignores internal commits: the parent must re-render with a new value", async () => {
-    const user = userEvent.setup()
+  it("ignores internal commits: the parent must re-render with a new value", () => {
     const onChange = vi.fn()
     render(labelled({ value: "#ff0000", onChange }))
-    await user.click(screen.getByRole("button", NAME))
-    const hex = screen.getByRole("textbox", { name: /hex/i })
-    await user.clear(hex)
-    await user.type(hex, "00ff00{Enter}")
+    fireEvent.input(control(), { target: { value: "#00ff00" } })
     expect(onChange).toHaveBeenCalledWith("#00ff00")
-    expect(screen.getByRole("button", NAME).style.getPropertyValue("--lq-color-picker-value")).toBe("#ff0000")
+    expect(disc()).toBe("#ff0000")
   })
 
   it("reflects a parent-driven value change", () => {
     const { rerender } = render(labelled({ value: "#ff0000" }))
     rerender(labelled({ value: "#0000ff" }))
-    expect(screen.getByRole("button", NAME).style.getPropertyValue("--lq-color-picker-value")).toBe("#0000ff")
+    expect(disc()).toBe("#0000ff")
+  })
+
+  it("pushes a parent-driven change into the control (it is uncontrolled + synced)", () => {
+    // The control is not a React-controlled input — its own serialisation never
+    // equals the hex written in — so the sync effect is what keeps the platform
+    // picker on the same colour as the disc.
+    const { rerender } = render(labelled({ value: "#ff0000" }))
+    expect(control()).toHaveValue("#ff0000")
+    rerender(labelled({ value: "#0000ff" }))
+    expect(control()).toHaveValue("#0000ff")
+  })
+
+  it("does not reassign the control when its report already matches the value", () => {
+    // The guard that keeps React out of an open platform picker: a control
+    // already reporting the resolved colour (in the platform's own dialect) must
+    // be left alone.
+    render(labelled({ value: "#ff0000" }))
+    const input = control()
+    Object.defineProperty(input, "value", {
+      configurable: true,
+      get: () => "color(srgb 1 0 0)",
+      set: () => {
+        throw new Error("the control was reassigned while already on the resolved colour")
+      },
+    })
+    expect(() => fireEvent.input(input)).not.toThrow()
   })
 })
 
-describe("ColorPicker — colour serialisation (spec ## Interaction)", () => {
-  it("serialises as 6-digit #RRGGBB when supportsOpacity is false", async () => {
-    const user = userEvent.setup()
-    const onChange = vi.fn()
-    render(labelled({ supportsOpacity: false, onChange }))
-    await user.click(screen.getByRole("button", NAME))
-    const hex = screen.getByRole("textbox", { name: /hex/i })
-    await user.clear(hex)
-    await user.type(hex, "336699{Enter}")
-    expect(onChange).toHaveBeenCalledWith("#336699")
-  })
-
-  it("omits the OPACITY row when supportsOpacity is false", async () => {
-    const user = userEvent.setup()
-    const { container } = render(labelled({ supportsOpacity: false }))
-    await user.click(screen.getByRole("button", NAME))
-    expect(container.querySelector(".lq-color-picker-opacity")).toBeNull()
-  })
-
-  it("renders the OPACITY row by default (supportsOpacity defaults true)", async () => {
-    const user = userEvent.setup()
-    const { container } = render(labelled())
-    await user.click(screen.getByRole("button", NAME))
-    expect(container.querySelector(".lq-color-picker-opacity")).toBeInTheDocument()
-  })
-})
-
-// ---------------------------------------------------------------------------
-// 5. Sheet anatomy (spec ## Anatomy — spectrum / hue / opacity / hex)
-// ---------------------------------------------------------------------------
-describe("ColorPicker — sheet anatomy", () => {
-  it("renders the spectrum field, hue control, and hex field while open", async () => {
-    const user = userEvent.setup()
-    const { container } = render(labelled())
-    await user.click(screen.getByRole("button", NAME))
-    expect(container.querySelector(".lq-color-picker-spectrum")).toBeInTheDocument()
-    expect(container.querySelector(".lq-color-picker-hue")).toBeInTheDocument()
-    expect(screen.getByRole("textbox", { name: /hex/i })).toBeInTheDocument()
-  })
-
-  it("the sheet carries the frosted material via the shared Popup primitive", async () => {
-    const user = userEvent.setup()
+describe("ColorPicker — supportsOpacity (spec ## Interaction)", () => {
+  it("sets the alpha attribute by default, so the platform carries the alpha channel", () => {
     render(labelled())
-    await user.click(screen.getByRole("button", NAME))
-    expect(screen.getByRole("dialog")).toHaveAttribute("data-glass-material", "frosted")
+    expect(control()).toHaveAttribute("alpha")
+  })
+
+  it("omits the alpha attribute when supportsOpacity is false", () => {
+    render(labelled({ supportsOpacity: false }))
+    expect(control()).not.toHaveAttribute("alpha")
+  })
+
+  it("keeps the 8-digit #RRGGBBAA form when supportsOpacity", () => {
+    render(labelled({ defaultValue: "#ff000080", supportsOpacity: true }))
+    expect(disc()).toBe("#ff000080")
+  })
+
+  it("truncates to the 6-digit #RRGGBB form when supportsOpacity is false", () => {
+    render(labelled({ defaultValue: "#ff000080", supportsOpacity: false }))
+    expect(disc()).toBe("#ff0000")
+    expect(control()).toHaveValue("#ff0000")
+  })
+
+  it("expands a 4-digit shorthand alpha seed", () => {
+    render(labelled({ defaultValue: "#f008" }))
+    expect(disc()).toBe("#ff000088")
   })
 })
 
 // ---------------------------------------------------------------------------
-// 6. Labels (spec ## Anatomy / ## Accessibility) — labelsHidden, custom label
+// 5. Labels (spec ## Anatomy / ## Accessibility) — labelsHidden
 // ---------------------------------------------------------------------------
 describe("ColorPicker — labelsHidden", () => {
   it("removes the visible label text while the accessible name persists", () => {
     render(labelled({ labelsHidden: true }))
     expect(screen.queryByText("Stroke")).not.toBeInTheDocument()
-    expect(screen.getByRole("button", { name: "Stroke" })).toBeInTheDocument()
+    expect(screen.getByLabelText("Stroke")).toBeInTheDocument()
   })
 
   it("stamps data-labels-hidden on the wrapper", () => {
@@ -371,92 +411,25 @@ describe("ColorPicker — labelsHidden", () => {
     expect(container.firstChild).toHaveAttribute("data-labels-hidden")
     expect(container.firstChild).toHaveAttribute("data-disabled")
   })
-})
 
-// ---------------------------------------------------------------------------
-// 7. Keyboard (spec ## Interaction / ## Accessibility)
-// ---------------------------------------------------------------------------
-describe("ColorPicker — keyboard", () => {
-  it("Enter opens the sheet", async () => {
-    const user = userEvent.setup()
-    render(labelled())
-    screen.getByRole("button", NAME).focus()
-    await user.keyboard("{Enter}")
-    expect(screen.getByRole("dialog")).toBeInTheDocument()
-  })
-
-  it("Space opens the sheet", async () => {
-    const user = userEvent.setup()
-    render(labelled())
-    screen.getByRole("button", NAME).focus()
-    await user.keyboard(" ")
-    expect(screen.getByRole("dialog")).toBeInTheDocument()
-  })
-
-  it("Tab-out of the panel closes it and restores focus to the well", async () => {
-    const user = userEvent.setup()
-    render(
-      <>
-        {labelled()}
-        <button type="button">after</button>
-      </>,
-    )
-    await user.click(screen.getByRole("button", NAME))
-    const hex = screen.getByRole("textbox", { name: /hex/i })
-    hex.focus()
-    // Simulate focus leaving the panel entirely (no more focusable panel
-    // descendants ahead) — the non-modal disclosure path via Popup.
-    fireEvent.focusOut(hex, { relatedTarget: screen.getByRole("button", { name: "after" }) })
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
+  it("labelsHidden invents no aria-label from a non-string label", () => {
+    // Only a string/number label can become an accessible name; an element
+    // label has no text to lift, so no aria-label is fabricated from it.
+    render(<ColorPicker label={<Icon name="bold" />} labelsHidden />)
+    expect(document.querySelector(".lq-color-picker-label")).toBeNull()
+    expect(document.querySelector('input[type="color"]')).not.toHaveAttribute("aria-label")
   })
 })
 
 // ---------------------------------------------------------------------------
-// 8. Open/close presentation triad — separate from the value triad
-// ---------------------------------------------------------------------------
-describe("ColorPicker — open triad: uncontrolled", () => {
-  it("defaultOpen pre-opens the sheet", () => {
-    render(labelled({ defaultOpen: true }))
-    expect(screen.getByRole("dialog")).toBeInTheDocument()
-  })
-
-  it("fires onOpenChange on every open/close path", async () => {
-    const user = userEvent.setup()
-    const onOpenChange = vi.fn()
-    render(labelled({ onOpenChange }))
-    await user.click(screen.getByRole("button", NAME))
-    expect(onOpenChange).toHaveBeenCalledWith(true)
-    await user.click(screen.getByRole("button", NAME))
-    expect(onOpenChange).toHaveBeenLastCalledWith(false)
-  })
-})
-
-describe("ColorPicker — open triad: controlled", () => {
-  it("ignores internal open requests: the parent must re-render with a new open", async () => {
-    const user = userEvent.setup()
-    const onOpenChange = vi.fn()
-    render(labelled({ open: false, onOpenChange }))
-    await user.click(screen.getByRole("button", NAME))
-    expect(onOpenChange).toHaveBeenCalledWith(true)
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
-  })
-
-  it("reflects a parent-driven open change", () => {
-    const { rerender } = render(labelled({ open: false }))
-    rerender(labelled({ open: true }))
-    expect(screen.getByRole("dialog")).toBeInTheDocument()
-  })
-})
-
-// ---------------------------------------------------------------------------
-// 9. ref forwarding (charter §4)
+// 6. ref forwarding (charter §4)
 // ---------------------------------------------------------------------------
 describe("ColorPicker — ref", () => {
   it("forwards a ref to the outer wrapper <div>", () => {
     const ref = createRef<HTMLDivElement>()
     render(<ColorPicker label="Stroke" ref={ref} />)
     expect(ref.current).toBeInstanceOf(HTMLDivElement)
-    expect(ref.current).toHaveAttribute("data-state", "closed")
+    expect(ref.current).toHaveClass("lq-color-picker")
   })
 
   it("supports a callback ref", () => {
@@ -478,7 +451,7 @@ describe("ColorPicker — ref", () => {
 })
 
 // ---------------------------------------------------------------------------
-// 10. className composition (ADR-0007)
+// 7. className composition (ADR-0007)
 // ---------------------------------------------------------------------------
 describe("ColorPicker — className composition", () => {
   it("applies the lq-color-picker class and no literal 'undefined'", () => {
@@ -496,22 +469,23 @@ describe("ColorPicker — className composition", () => {
 })
 
 // ---------------------------------------------------------------------------
-// 11. Accessibility (spec ## Accessibility)
+// 8. Accessibility (spec ## Accessibility)
 // ---------------------------------------------------------------------------
 describe("ColorPicker — accessibility", () => {
-  it("has no blocking axe violations while open (unit, HIG-warn policy)", async () => {
-    const { container } = render(labelled({ defaultOpen: true }))
-    expect(await runAxeUnit(container)).toEqual([])
+  it("shows a focus-visible ring via the well (smoke: no throw on focus)", () => {
+    render(labelled())
+    expect(() => control().focus()).not.toThrow()
   })
 
-  it("shows a focus-visible ring on the well via :focus-visible (smoke: no throw on focus)", () => {
-    render(labelled())
-    expect(() => screen.getByRole("button", NAME).focus()).not.toThrow()
+  it("has no blocking axe violations with a hidden label (unit, HIG-warn policy)", async () => {
+    const { container } = render(labelled({ labelsHidden: true }))
+    expect(await runAxeUnit(container)).toEqual([])
   })
 })
 
 // ---------------------------------------------------------------------------
-// 12. Shared §9 ten-case controlled/uncontrolled matrix — value triad
+// 9. Shared §9 ten-case controlled/uncontrolled matrix — the value triad
+//    (the only triad: the presentation triad went with the bespoke sheet)
 // ---------------------------------------------------------------------------
 describeControlledStateContract<string>({
   componentName: "ColorPicker",
@@ -520,48 +494,21 @@ describeControlledStateContract<string>({
   other: "#0000ff",
   expectedRequest: "#00ff00",
   element: ({ value, defaultValue, onChange }) => (
-    <ColorPicker label="Stroke" value={value} defaultValue={defaultValue} onChange={onChange} defaultOpen />
+    <ColorPicker label="Stroke" value={value} defaultValue={defaultValue} onChange={onChange} />
   ),
-  readValue: () => screen.getByRole("button", NAME).style.getPropertyValue("--lq-color-picker-value"),
-  requestChange: () => {
-    const hex = screen.getByRole("textbox", { name: /hex/i }) as HTMLInputElement
-    fireEvent.change(hex, { target: { value: "00ff00" } })
-    fireEvent.keyDown(hex, { key: "Enter" })
-  },
+  readValue: () => disc(),
+  requestChange: () => fireEvent.input(control(), { target: { value: "#00ff00" } }),
   ssrMarker: (value) => value,
   silentInteractions: [
     {
-      name: "a same-value hex commit",
-      element: (onChange) => <ColorPicker label="Stroke" defaultValue="#ff0000" onChange={onChange} defaultOpen />,
-      interact: () => {
-        const hex = screen.getByRole("textbox", { name: /hex/i }) as HTMLInputElement
-        fireEvent.change(hex, { target: { value: "ff0000" } })
-        fireEvent.keyDown(hex, { key: "Enter" })
-      },
+      name: "a same-value colour input",
+      element: (onChange) => <ColorPicker label="Stroke" defaultValue="#ff0000" onChange={onChange} />,
+      interact: () => fireEvent.input(control(), { target: { value: "#ff0000" } }),
     },
-  ],
-})
-
-// ---------------------------------------------------------------------------
-// 13. Shared §9 ten-case controlled/uncontrolled matrix — open triad
-// ---------------------------------------------------------------------------
-describeControlledStateContract<boolean>({
-  componentName: "ColorPicker",
-  propName: "open",
-  initial: false,
-  other: true,
-  expectedRequest: true,
-  element: ({ value, defaultValue, onChange }) => (
-    <ColorPicker label="Stroke" open={value} defaultOpen={defaultValue} onOpenChange={onChange} />
-  ),
-  readValue: () => screen.queryByRole("dialog") !== null,
-  requestChange: () => fireEvent.click(screen.getByRole("button", NAME)),
-  ssrMarker: (open) => (open ? 'role="dialog"' : ""),
-  silentInteractions: [
     {
-      name: "a disabled well click",
-      element: (onChange) => <ColorPicker label="Stroke" disabled onOpenChange={onChange} />,
-      interact: () => fireEvent.click(screen.getByRole("button", NAME)),
+      name: "an input event on a disabled control",
+      element: (onChange) => <ColorPicker label="Stroke" disabled onChange={onChange} />,
+      interact: () => fireEvent.input(control(), { target: { value: "#00ff00" } }),
     },
   ],
 })

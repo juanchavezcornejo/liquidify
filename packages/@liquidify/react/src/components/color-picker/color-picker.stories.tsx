@@ -7,8 +7,8 @@ import { Caption, Row, Stack, StoryBlock } from "../../story-kit"
 import { ColorPicker } from "./color-picker"
 
 // A controlled, live example — owns its own hex-string state so `value` +
-// `onChange` drive the well/sheet round-trip from a real selection, not a
-// fixed defaultValue snapshot.
+// `onChange` drive the round-trip from a real selection in the platform's
+// colour picker, not a fixed defaultValue snapshot.
 const LiveSwatch = () => {
   const [color, setColor] = useState("#007aff")
   return (
@@ -35,19 +35,19 @@ export const Default: Story = {
     // layout and prose come only from the sanctioned story-kit primitives
     // (ADR-0020, `no_story_styling`).
     <Stack>
-      <StoryBlock title="Labelled row" details="The default labelled well (leading label + trailing well), closed.">
+      <StoryBlock title="Labelled row" details="The default labelled well (leading label + trailing well), at rest.">
         <ColorPicker label="Stroke" defaultValue="#ff2d55" />
       </StoryBlock>
 
       <StoryBlock
         title="States & Content"
-        details="closed and open (sheet) side by side, disabled, and supportsOpacity true/false (opacity row present vs absent)."
+        details="idle, disabled, and supportsOpacity true/false (the platform picker offers an opacity axis or not; the activated surface is the OS's own)."
       >
         <Row gap="var(--lq-space-24)">
-          <ColorPicker label="Closed" defaultValue="#007aff" />
-          <ColorPicker label="Open" defaultValue="#34c759" defaultOpen />
+          <ColorPicker label="Idle" defaultValue="#007aff" />
           <ColorPicker label="Disabled" defaultValue="#8e8e93" disabled />
-          <ColorPicker label="Opaque only" defaultValue="#ff9500" supportsOpacity={false} defaultOpen />
+          <ColorPicker label="With opacity" defaultValue="#34c759" supportsOpacity />
+          <ColorPicker label="Opaque only" defaultValue="#ff9500" supportsOpacity={false} />
         </Row>
       </StoryBlock>
 
@@ -71,7 +71,7 @@ export const Default: Story = {
 
       <StoryBlock
         title="Controlled"
-        details="A live, controlled well — value + onChange round-trip through parent state; the caption mirrors the committed hex string."
+        details="A live, controlled well — value + onChange round-trip through parent state; the caption mirrors the current hex string, updating live as the OS picker is dragged."
       >
         <LiveSwatch />
       </StoryBlock>
