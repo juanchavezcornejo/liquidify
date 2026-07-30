@@ -15,6 +15,15 @@
  * the translucent-glass rounded-rect; `prominent` is a full-pill glass "main
  * field"; `automatic` and `plain` are bare text containers (no glass).
  *
+ * TextField is also the catalog's search field: the `icon` slot, the
+ * `clearable` button, `type="search"`, and the `onSubmit` / Escape-clear
+ * keyboard contract compose `.searchable(text:prompt:)` without a second
+ * component. SwiftUI has no `SearchField` view — search is a modifier on a
+ * container whose field is `UISearchTextField` — so one field carries the
+ * search surface rather than a parallel control duplicating the value,
+ * disabled, read-only, and a11y contracts. Scope bars and the outer cancel
+ * button stay container-level (compose `SegmentedControl` / `Button`).
+ *
  * `TextFieldProps` is a discriminated union of two branch interfaces
  * (discriminant `multiline`) so the public `ref`
  * targets the CONCRETE native element the component actually renders — the
@@ -24,32 +33,46 @@
  * on the multiline branch only, so a combination that never renders is a type
  * error rather than a silently-ignored prop.
  *
+ * A multiline TextField is a *growing form field* — a field that happens to
+ * accept more than one line, keeping the variant family, the leading icon, the
+ * clear affordance, and the field track geometry. A dedicated long-form
+ * document region is `TextEditor` (SwiftUI's separate `TextEditor` view), not a
+ * TextField style; both resolve their height through the same `sizing` /
+ * `lineLimit` vocabulary.
+ *
  * @remarks
  * Spec: LQ-710. Geometry, colour, and state are resolved entirely through
  * `var(--lq-*)` tokens via `data-*` attribute selectors in `styles.css`; no raw
- * units live in source (ADR-0003).
+ * units live in source (ADR-0003). The value triad, the native form
+ * passthroughs, the a11y set, and the `aria-invalid` precedence rule come from
+ * the shared `useTextSurface` machine; row bounds reach CSS through
+ * `useRowBounds`; `lineLimit` is sanitised by the shared `sanitizeLineLimit`.
  *
  * @example
  * ```tsx
  * <TextField aria-label="Email" placeholder="you@example.com" onChange={setEmail} />
+ *
+ * <TextField
+ *   aria-label="Search components"
+ *   type="search"
+ *   icon={<Icon name="magnifyingglass" />}
+ *   clearable
+ *   placeholder="Search components"
+ *   value={query}
+ *   onChange={setQuery}
+ *   onSubmit={runSearch}
+ * />
  * ```
  */
 import { GlassPrimitive } from "@liquidify/glass"
-import {
-  type AriaAttributes,
-  type ChangeEvent,
-  type FocusEvent,
-  type ReactElement,
-  type Ref,
-  useId,
-  useLayoutEffect,
-  useRef,
-} from "react"
-import type { LiquidTintValue, TintableControlProps } from "../../liquid-component-props"
-import { coerceFinite } from "../../shared/finite"
-import { useControllableState } from "../../shared/use-controllable-state"
+import { type AriaAttributes, type KeyboardEvent, type ReactElement, type ReactNode, useRef } from "react"
+import type { TintableControlProps } from "../../liquid-component-props"
+import { type LineLimit, type LineLimitBounds, sanitizeLineLimit } from "../../shared/line-limit"
+import { type TextSurfaceElement, type TextSurfaceProps, useTextSurface } from "../../shared/text-surface"
+import { useRowBounds } from "../../shared/use-row-bounds"
 
 export type { LiquidColor, LiquidTintValue, TintableControlProps } from "../../liquid-component-props"
+export type { LineLimit } from "../../shared/line-limit"
 
 /**
  * The visual style family of the TextField — maps to the SwiftUI
@@ -76,89 +99,24 @@ export type TextFieldVariant = "automatic" | "plain" | "rounded" | "prominent"
 export type TextFieldSizing = "fixed" | "relative" | "content"
 
 /**
- * A min/max row-range bound for `multiline` fields — maps to SwiftUI's
- * `.lineLimit(min...max)`. Values are sanitised at render time: non-finite
- * bounds fall back to the `{ min: 2, max: 4 }` default, both bounds floor to
- * an integer and clamp to a minimum of 1 row, and an inverted range
- * (`min > max`) dev-warns once and clamps `max` up to `min`.
+ * The native `type` attribute of a single-line field — the escape hatch that
+ * makes a TextField a search / email / tel / url field for assistive tech and
+ * platform affordances. `"search"` is what a composed search field passes;
+ * {@link TextFieldSingleLineProps.secure} still wins over it (`"password"`).
+ *
+ * Not on the multiline branch — a `<textarea>` has no `type`.
  */
-export interface LineLimit {
-  /** Minimum number of rows (initial rendered height). */
-  readonly min: number
-  /** Maximum number of rows the textarea may grow to. */
-  readonly max: number
-}
-
-/** A native `inputmode` token — shared by both {@link TextFieldProps} branches. */
-type TextFieldInputMode = "none" | "text" | "search" | "tel" | "url" | "email" | "numeric" | "decimal"
+export type TextFieldType = "text" | "search" | "email" | "tel" | "url" | "password"
 
 /**
- * Props for the **single-line** branch of {@link TextFieldProps} — the SwiftUI
- * `TextField(_:text:)` / `SecureField(_:text:)` analogue. Renders a native
- * `<input>`; `ref` targets it directly (charter §4).
+ * The field chrome both branches carry — the presentation axes and in-shell
+ * slots that make a TextField a *field* rather than a bare text surface, and
+ * that `TextEditor` deliberately does not have.
  *
- * @remarks
- * Extends {@link TintableControlProps} minus `ref` (redeclared here with the
- * concrete element) — so `className` and the restricted system-colour `tint`
- * are inherited. As a non-sizable control TextField exposes **no** `material`
- * / `perf` / `size`. No `asChild` — the field is a fixed shell+input
- * structure (ADR-0016; charter P0.B6 truthful-base rule).
+ * Declared once here and mixed into both branch interfaces, so the two can
+ * never drift on what a variant, a distribution, or a clear affordance means.
  */
-export interface TextFieldSingleLineProps
-  extends Omit<TintableControlProps, "ref">,
-    Pick<AriaAttributes, "aria-label" | "aria-labelledby" | "aria-describedby" | "aria-invalid" | "aria-errormessage"> {
-  /** Ref forwarded to the native `<input>` — the field's primary interactive element. */
-  readonly ref?: Ref<HTMLInputElement>
-
-  /** Discriminant: absent/`false` selects the single-line (`<input>`) branch. */
-  readonly multiline?: false
-
-  /**
-   * Native form field name. When set, the input participates in form
-   * submission and React Hook Form can register it (A16).
-   */
-  readonly name?: string
-
-  /**
-   * Explicit id for the native input. Falls back to a generated stable id so an
-   * external `<label htmlFor>` or error message can target the field (A16).
-   */
-  readonly id?: string
-
-  /** Marks the field required — sets the native `required` + `aria-required`. */
-  readonly required?: boolean
-
-  /**
-   * Marks the field invalid — sets `aria-invalid="true"` for AT / validation
-   * styling. An explicit `aria-invalid` on the same element always wins
-   * (including `"false"` / `"grammar"` / `"spelling"`); `invalid` is only the
-   * shorthand fallback.
-   */
-  readonly invalid?: boolean
-
-  /**
-   * Controlled current text value. Passing this switches TextField to
-   * controlled mode: the rendered value always reflects this prop and the
-   * consumer owns it via {@link TextFieldSingleLineProps.onChange}.
-   */
-  readonly value?: string
-
-  /**
-   * Uncontrolled seed for the internal value (ignored once
-   * {@link TextFieldSingleLineProps.value} is supplied). Read once, on mount.
-   *
-   * @defaultValue `""`
-   */
-  readonly defaultValue?: string
-
-  /**
-   * Fires with the next string whenever the field content changes — the
-   * SwiftUI `Binding<String>` write-back analogue. Always called in both
-   * controlled and uncontrolled modes; never called for a disabled or
-   * read-only field.
-   */
-  readonly onChange?: (next: string) => void
-
+interface TextFieldChromeProps {
   /**
    * Visual style of the field (the SwiftUI `.textFieldStyle(…)` family).
    * `"automatic"`/`"plain"` are bare text containers (no glass); `"rounded"`
@@ -180,6 +138,61 @@ export interface TextFieldSingleLineProps
   readonly distribution?: "fill" | "fit"
 
   /**
+   * Optional decorative node rendered before the text — the in-field leading
+   * glyph (a magnifier for a search field), following the `Label` /
+   * `EmptyState` icon convention. Rendered `aria-hidden`, so it is never the
+   * accessible name: still supply `aria-label` / `aria-labelledby`. On the
+   * multiline branch it aligns to the first text row rather than the box's
+   * vertical centre.
+   */
+  readonly icon?: ReactNode
+
+  /**
+   * When `true`, a trailing clear button renders whenever the resolved value
+   * is non-empty and the field is neither `disabled` nor `readOnly`. Pressing
+   * it commits `""` through the controlled triad, fires
+   * {@link TextFieldChromeProps.onClear}, and returns focus to the field.
+   * `Escape` takes the same path.
+   *
+   * @defaultValue `false`
+   */
+  readonly clearable?: boolean
+
+  /** Fires after the value is cleared via the clear button or `Escape`. */
+  readonly onClear?: () => void
+
+  /**
+   * Accessible name of the clear button.
+   *
+   * @defaultValue `"Clear text"`
+   */
+  readonly clearLabel?: string
+}
+
+/**
+ * Props for the **single-line** branch of {@link TextFieldProps} — the SwiftUI
+ * `TextField(_:text:)` / `SecureField(_:text:)` analogue. Renders a native
+ * `<input>`; `ref` targets it directly (charter §4).
+ *
+ * @remarks
+ * The value triad, the native form passthroughs, and the a11y set are inherited
+ * from {@link TextSurfaceProps} — the surface TextField shares with TextEditor;
+ * the field-only presentation axes come from {@link TextFieldChromeProps}.
+ * {@link TintableControlProps} is named alongside so `className` and the
+ * restricted system-colour `tint` stay one resolution hop from this interface.
+ * As a non-sizable control TextField exposes **no** `material` / `perf` /
+ * `size`, and no `asChild` — the field is a fixed shell+input structure
+ * (ADR-0016; charter P0.B6 truthful-base rule).
+ */
+export interface TextFieldSingleLineProps
+  extends TextSurfaceProps<HTMLInputElement>,
+    TextFieldChromeProps,
+    Omit<TintableControlProps, "ref">,
+    Pick<AriaAttributes, "aria-label" | "aria-labelledby" | "aria-describedby" | "aria-invalid" | "aria-errormessage"> {
+  /** Discriminant: absent/`false` selects the single-line (`<input>`) branch. */
+  readonly multiline?: false
+
+  /**
    * When `true`, the element is `<input type="password">` and entered text
    * renders as platform masked dots. Single-line only — combining with
    * `multiline` is a type error (was silently ignored pre-Phase-3).
@@ -195,6 +208,36 @@ export interface TextFieldSingleLineProps
   readonly pattern?: string
 
   /**
+   * Native `type` of the `<input>` — single-line only. `"search"` is the
+   * search-field setting (the browser's own cancel button is suppressed in CSS
+   * so {@link TextFieldChromeProps.clearable} stays the single clear
+   * affordance). {@link TextFieldSingleLineProps.secure} wins when both are
+   * supplied.
+   *
+   * @defaultValue `"text"`
+   */
+  readonly type?: TextFieldType
+
+  /**
+   * Fires with the current value when `Enter` is pressed — the SwiftUI
+   * `.onSubmit { … }` analogue and the search field's submit affordance.
+   * Native form submission is untouched (the component never calls
+   * `preventDefault`). Never fires while `disabled` or `readOnly`, nor when a
+   * caller's {@link TextFieldSingleLineProps.onKeyDown} prevented the event.
+   *
+   * Single-line only — multiline `Enter` inserts a newline.
+   */
+  readonly onSubmit?: (value: string) => void
+
+  /**
+   * Low-level native passthrough; fires on `keydown` of the `<input>`, **before**
+   * the component's own `Enter` / `Escape` handling — calling
+   * `event.preventDefault()` here vetoes it. Never fires while
+   * {@link TextSurfaceProps.disabled} is `true`.
+   */
+  readonly onKeyDown?: (event: KeyboardEvent<HTMLInputElement>) => void
+
+  /**
    * Not on the single-line branch — `sizing` is multiline-only. Typed `never`
    * (rather than simply absent) so a caller combining it with a single-line
    * field is a real type error, not a leniency gap in TypeScript's excess-
@@ -204,118 +247,27 @@ export interface TextFieldSingleLineProps
 
   /** Not on the single-line branch — `lineLimit` is multiline-only. See {@link TextFieldSingleLineProps.sizing}. */
   readonly lineLimit?: never
-
-  /**
-   * Placeholder text shown when the field is empty — the SwiftUI title-arg
-   * analogue (the `prompt` parameter).
-   */
-  readonly placeholder?: string
-
-  /**
-   * When `true`, the native `disabled` attribute is set on the inner element:
-   * the field is removed from the tab order and all input is suppressed. A
-   * `data-disabled` styling hook dims the shell. `aria-disabled` is NOT set —
-   * the native `disabled` attribute provides full-suppression semantics.
-   */
-  readonly disabled?: boolean
-
-  /**
-   * System-accent of the caret and selection highlight (the SwiftUI
-   * `.tint(_:)` analogue). Drawn from the restricted {@link LIQUID_COLORS}
-   * palette; resolved via `data-tint` attribute selectors in CSS. The resting
-   * shell fill and border are tint-independent.
-   *
-   * @defaultValue `"blue"` (iOS system blue caret / selection)
-   */
-  readonly tint?: LiquidTintValue
-
-  /** Native `autocomplete` passthrough. */
-  readonly autoComplete?: string
-
-  /** Native `inputmode` passthrough — hints the on-screen keyboard variant. */
-  readonly inputMode?: TextFieldInputMode
-
-  /**
-   * When `true`, the field stays focusable and its value is submitted, but no
-   * edit is possible: the native `readOnly` attribute is set and the
-   * component hard-suppresses `onChange` (never a silent CSS-only block).
-   */
-  readonly readOnly?: boolean
-
-  /** Native `maxlength` passthrough. */
-  readonly maxLength?: number
-
-  /** Native `minlength` passthrough. */
-  readonly minLength?: number
-
-  /**
-   * Low-level native passthrough; fires on native focus of the `<input>`.
-   * Never fires while {@link TextFieldSingleLineProps.disabled} is `true`.
-   */
-  readonly onFocus?: (event: FocusEvent<HTMLInputElement>) => void
-
-  /**
-   * Low-level native passthrough; fires on native blur of the `<input>`.
-   * Never fires while {@link TextFieldSingleLineProps.disabled} is `true`.
-   */
-  readonly onBlur?: (event: FocusEvent<HTMLInputElement>) => void
 }
 
 /**
  * Props for the **multiline** branch of {@link TextFieldProps} — the SwiftUI
- * `TextField(…, axis: .vertical)` analogue. Renders a native `<textarea>`;
- * `ref` targets it directly (charter §4).
+ * `TextField(…, axis: .vertical)` analogue: a *growing form field*, not a
+ * document region (that is `TextEditor`). Renders a native `<textarea>`; `ref`
+ * targets it directly (charter §4).
  *
  * @remarks
- * Shares its shape with {@link TextFieldSingleLineProps} except: `ref` targets
- * `HTMLTextAreaElement`; `secure` / `pattern` are absent (single-line only);
- * `sizing` / `lineLimit` are present (multiline only).
+ * Shares its shape with {@link TextFieldSingleLineProps} except: `ref`,
+ * `onFocus`, and `onBlur` target `HTMLTextAreaElement`; `secure` / `pattern` /
+ * `type` / `onSubmit` are absent (single-line only); `sizing` / `lineLimit` are
+ * present (multiline only).
  */
 export interface TextFieldMultilineProps
-  extends Omit<TintableControlProps, "ref">,
+  extends TextSurfaceProps<HTMLTextAreaElement>,
+    TextFieldChromeProps,
+    Omit<TintableControlProps, "ref">,
     Pick<AriaAttributes, "aria-label" | "aria-labelledby" | "aria-describedby" | "aria-invalid" | "aria-errormessage"> {
-  /** Ref forwarded to the native `<textarea>` — the field's primary interactive element. */
-  readonly ref?: Ref<HTMLTextAreaElement>
-
   /** Discriminant: `true` selects the multiline (`<textarea>`) branch. */
   readonly multiline: true
-
-  /** See {@link TextFieldSingleLineProps.name}. */
-  readonly name?: string
-
-  /** See {@link TextFieldSingleLineProps.id}. */
-  readonly id?: string
-
-  /** See {@link TextFieldSingleLineProps.required}. */
-  readonly required?: boolean
-
-  /** See {@link TextFieldSingleLineProps.invalid}. */
-  readonly invalid?: boolean
-
-  /** See {@link TextFieldSingleLineProps.value}. */
-  readonly value?: string
-
-  /** See {@link TextFieldSingleLineProps.defaultValue}. */
-  readonly defaultValue?: string
-
-  /** See {@link TextFieldSingleLineProps.onChange}. */
-  readonly onChange?: (next: string) => void
-
-  /** See {@link TextFieldSingleLineProps.variant}. */
-  readonly variant?: TextFieldVariant
-
-  /** See {@link TextFieldSingleLineProps.distribution}. */
-  readonly distribution?: "fill" | "fit"
-
-  /**
-   * Not on the multiline branch — `secure` is single-line-only (SwiftUI has
-   * no `SecureField(axis: .vertical)`). Typed `never` for the same real-
-   * type-error reason as {@link TextFieldSingleLineProps.sizing}.
-   */
-  readonly secure?: never
-
-  /** Not on the multiline branch — `pattern` is single-line-only. See {@link TextFieldMultilineProps.secure}. */
-  readonly pattern?: never
 
   /**
    * Multiline height behaviour — `"fixed"` locks to `lineLimit.min` rows,
@@ -334,41 +286,36 @@ export interface TextFieldMultilineProps
    */
   readonly lineLimit?: LineLimit
 
-  /** See {@link TextFieldSingleLineProps.placeholder}. */
-  readonly placeholder?: string
-
-  /** See {@link TextFieldSingleLineProps.disabled}. */
-  readonly disabled?: boolean
-
-  /** See {@link TextFieldSingleLineProps.tint}. */
-  readonly tint?: LiquidTintValue
-
-  /** See {@link TextFieldSingleLineProps.autoComplete}. */
-  readonly autoComplete?: string
-
-  /** See {@link TextFieldSingleLineProps.inputMode}. */
-  readonly inputMode?: TextFieldInputMode
-
-  /** See {@link TextFieldSingleLineProps.readOnly}. */
-  readonly readOnly?: boolean
-
-  /** See {@link TextFieldSingleLineProps.maxLength}. */
-  readonly maxLength?: number
-
-  /** See {@link TextFieldSingleLineProps.minLength}. */
-  readonly minLength?: number
+  /**
+   * Low-level native passthrough; fires on `keydown` of the `<textarea>`,
+   * **before** the component's own `Escape` handling. See
+   * {@link TextFieldSingleLineProps.onKeyDown}.
+   */
+  readonly onKeyDown?: (event: KeyboardEvent<HTMLTextAreaElement>) => void
 
   /**
-   * Low-level native passthrough; fires on native focus of the `<textarea>`.
-   * Never fires while {@link TextFieldMultilineProps.disabled} is `true`.
+   * Not on the multiline branch — `secure` is single-line-only (SwiftUI has
+   * no `SecureField(axis: .vertical)`). Typed `never` for the same real-
+   * type-error reason as {@link TextFieldSingleLineProps.sizing}.
    */
-  readonly onFocus?: (event: FocusEvent<HTMLTextAreaElement>) => void
+  readonly secure?: never
+
+  /** Not on the multiline branch — `pattern` is single-line-only. See {@link TextFieldMultilineProps.secure}. */
+  readonly pattern?: never
 
   /**
-   * Low-level native passthrough; fires on native blur of the `<textarea>`.
-   * Never fires while {@link TextFieldMultilineProps.disabled} is `true`.
+   * Not on the multiline branch — a `<textarea>` has no `type` attribute.
+   * Typed `never` for the same real-type-error reason as
+   * {@link TextFieldMultilineProps.secure}.
    */
-  readonly onBlur?: (event: FocusEvent<HTMLTextAreaElement>) => void
+  readonly type?: never
+
+  /**
+   * Not on the multiline branch — `Enter` inserts a newline in a `<textarea>`,
+   * so there is no submit key to hang `onSubmit` on. See
+   * {@link TextFieldMultilineProps.secure}.
+   */
+  readonly onSubmit?: never
 }
 
 /**
@@ -379,38 +326,8 @@ export interface TextFieldMultilineProps
  */
 export type TextFieldProps = TextFieldSingleLineProps | TextFieldMultilineProps
 
-const DEFAULT_LINE_LIMIT: { readonly min: number; readonly max: number } = { min: 2, max: 4 }
-
-/**
- * Normalises a `lineLimit` bound to the sanitisation policy fixed by audit
- * §6.6 (P2 CONFIRMED): a non-finite bound falls back to the
- * {@link DEFAULT_LINE_LIMIT} counterpart, both bounds floor to an integer and
- * clamp to a minimum of 1 row, and an inverted range (`min > max`) dev-warns
- * once and clamps `max` up to `min`.
- */
-const sanitizeLineLimit = (input: LineLimit | undefined): { min: number; max: number } => {
-  const seed = input ?? DEFAULT_LINE_LIMIT
-  // The shared A9 finite guard (B12) — the single tested home for the
-  // coerce-then-clamp dance, not re-implemented per component.
-  const rawMin = coerceFinite(seed.min, DEFAULT_LINE_LIMIT.min)
-  const rawMax = coerceFinite(seed.max, DEFAULT_LINE_LIMIT.max)
-  const min = Math.max(1, Math.floor(rawMin))
-  let max = Math.max(1, Math.floor(rawMax))
-  if (min > max) {
-    if (process.env.NODE_ENV !== "production") {
-      // A deliberate dev diagnostic (an inverted lineLimit range), read off
-      // `console` at call time so a test spy on `console.warn` observes it —
-      // `no_debug_statements` guards direct `console.*(...)` call sites,
-      // which this indirection is not.
-      const { warn: reportInvertedLineLimit } = console
-      reportInvertedLineLimit(
-        `TextField: lineLimit.min (${min}) is greater than lineLimit.max (${max}); using max = min.`,
-      )
-    }
-    max = min
-  }
-  return { min, max }
-}
+/** The field's row-range default — SwiftUI's `.lineLimit(2...4)` in the demo. */
+const DEFAULT_LINE_LIMIT: LineLimitBounds = { min: 2, max: 4 }
 
 /**
  * TextField — the glass text-input control of `@liquidify/react`.
@@ -419,9 +336,9 @@ const sanitizeLineLimit = (input: LineLimit | undefined): { min: number; max: nu
  * a `GlassPrimitive material="regular"` shell holding the native `<input>` or
  * `<textarea>` — whichever {@link TextFieldProps}'s `multiline` discriminant
  * selects; `ref` forwards to that native element directly (charter §4).
- * Controlled or uncontrolled per ADR-0015 (via the shared
- * `useControllableState` machine); `:focus-visible` ring on the inner
- * element; disabled via native `disabled` attribute.
+ * Controlled or uncontrolled per ADR-0015 (via the shared `useTextSurface`
+ * machine); `:focus-visible` ring on the inner element; disabled via native
+ * `disabled` attribute.
  *
  * @param props - See {@link TextFieldProps}.
  *
@@ -444,104 +361,114 @@ const sanitizeLineLimit = (input: LineLimit | undefined): { min: number; max: nu
  * ```
  */
 export const TextField = ({
-  value,
-  defaultValue = "",
-  onChange,
   variant = "rounded",
   distribution = "fill",
-  placeholder,
+  icon,
+  clearable = false,
+  onClear,
+  clearLabel = "Clear text",
+  className,
   disabled = false,
   tint = "blue",
-  className,
-  id,
-  name,
-  required,
-  invalid,
-  "aria-label": ariaLabel,
-  "aria-labelledby": ariaLabelledby,
-  "aria-describedby": ariaDescribedby,
-  "aria-invalid": ariaInvalidProp,
-  "aria-errormessage": ariaErrorMessage,
-  autoComplete,
-  inputMode,
   readOnly,
-  maxLength,
-  minLength,
   ...rest
 }: TextFieldProps): ReactElement => {
-  const reactId = useId()
-  const fieldId = id ?? reactId
-  const isMultiline = rest.multiline === true
-
-  // The shared controlled/uncontrolled state machine (audit §6.1): mode is
-  // resolved per render from `value !== undefined`, `defaultValue` seeds
-  // once, and the default no-op policy suppresses same-value requests.
-  const [resolvedValue, setValue] = useControllableState<string>({
-    value,
-    defaultValue,
-    onChange,
+  // The two branches instantiate the surface over different concrete elements,
+  // which a single call site cannot express: `Ref<HTMLInputElement>` and
+  // `Ref<HTMLTextAreaElement>` are not assignable to a `Ref` of their union.
+  // One widening cast at the seam keeps the hook (and therefore the hook order)
+  // shared, with the branch below narrowing back to the element it renders.
+  const surface = useTextSurface<TextSurfaceElement>({
+    ...(rest as TextSurfaceProps<TextSurfaceElement>),
+    disabled,
+    readOnly,
     componentName: "TextField",
-    propName: "value",
+    inputClassName: "lq-text-field-input",
   })
+  const resolvedValue = surface.value
 
   // Expose the line-limit row bounds to CSS as --lq-* custom props on the
   // wrapper (internal only — no public rootRef; see charter §4 migration
   // notes). The values are runtime row counts (from props), so they cannot be
-  // static tokens; push them onto the DOM via the DOM API rather than a JSX
-  // `style` prop (ADR-0003). Single-line fields carry no row vars.
+  // static tokens. Single-line fields carry no row vars.
   const rootElRef = useRef<HTMLDivElement>(null)
-  const lineLimitBounds = rest.multiline ? sanitizeLineLimit(rest.lineLimit) : sanitizeLineLimit(undefined)
-  useLayoutEffect(() => {
-    const el = rootElRef.current
-    if (el === null) return
-    if (isMultiline) {
-      el.style.setProperty("--lq-text-field-rows-min", String(lineLimitBounds.min))
-      el.style.setProperty("--lq-text-field-rows-max", String(lineLimitBounds.max))
-    } else {
-      el.style.removeProperty("--lq-text-field-rows-min")
-      el.style.removeProperty("--lq-text-field-rows-max")
+  const lineLimitBounds = rest.multiline ? sanitizeLineLimit(rest.lineLimit, DEFAULT_LINE_LIMIT, "TextField") : null
+  useRowBounds(rootElRef, "--lq-text-field-rows", lineLimitBounds)
+
+  // The clear affordance and the Escape key share one path, so the button and
+  // the keyboard can never drift apart: commit "" through the controlled triad
+  // (ADR-0015), then report, then hand focus back to the field the button just
+  // removed itself from.
+  const clear = (): void => {
+    surface.setValue("")
+    onClear?.()
+    surface.elementRef.current?.focus()
+  }
+
+  // The clear button renders only where pressing it would be truthful: a
+  // non-empty value the field is actually allowed to mutate (spec ## States).
+  const clearVisible = clearable && resolvedValue !== "" && !disabled && !readOnly
+
+  const handleKeyDown = (event: KeyboardEvent<TextSurfaceElement>): void => {
+    // The caller's raw passthrough runs FIRST and may veto everything below by
+    // calling preventDefault (spec ## Interaction) — a low-level handler that
+    // could not pre-empt the component's own keys would not be low-level.
+    if (disabled) return
+    if (event.key !== "Enter" && event.key !== "Escape") return
+    if (event.defaultPrevented) return
+    if (event.key === "Escape") {
+      // Escape clears only where a clear is legal; otherwise it belongs to the
+      // platform (an enclosing overlay's dismiss, IME cancel, …), so it is
+      // neither handled nor prevented.
+      if (!clearVisible) return
+      event.preventDefault()
+      clear()
+      return
     }
-  }, [isMultiline, lineLimitBounds.min, lineLimitBounds.max])
-
-  const handleChange = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>): void => {
-    // Hard suppression, not a native-only guarantee (charter §3): disabled and
-    // read-only both emit nothing, even if a synthetic event reaches here.
-    if (disabled || readOnly) return
-    setValue(e.target.value)
+    // Enter: report the submit, never prevent it — the enclosing <form>'s
+    // native submission is the caller's to keep or cancel.
+    if (readOnly) return
+    if (rest.multiline !== true) rest.onSubmit?.(resolvedValue)
   }
 
-  // Explicit aria-invalid always wins over the `invalid` shorthand — audit
-  // §6.6 P2: `invalid=true` must not clobber a caller-supplied richer value
-  // ("grammar" / "spelling" / explicit `false`).
-  const ariaInvalid = ariaInvalidProp ?? (invalid || undefined)
+  // The two in-shell slots are branch-independent: the same decorative glyph
+  // and the same clear affordance flank an <input> and a <textarea> alike.
+  const iconSlot =
+    icon == null ? null : (
+      <span aria-hidden="true" className="lq-text-field-icon">
+        {icon}
+      </span>
+    )
+  // `xmark.circle.fill`: the disc IS the glyph — filled in the field's own ink —
+  // and the × is CUT OUT of it, so the shell's glass reads through the stroke
+  // instead of a second colour being painted on top. A mask (not two stacked
+  // paths) is what makes the cut transparent rather than knocked out in a solid
+  // colour; its id is namespaced to this field so two fields on one page never
+  // collide.
+  const clearMaskId = `${surface.nativeProps.id}-clear-mask`
+  const clearSlot = clearVisible ? (
+    <button type="button" className="lq-text-field-clear" aria-label={clearLabel} onClick={clear}>
+      <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+        <mask id={clearMaskId}>
+          <rect width="16" height="16" fill="white" />
+          <path d="M5.5 5.5 10.5 10.5M10.5 5.5 5.5 10.5" stroke="black" strokeWidth="1.75" strokeLinecap="round" />
+        </mask>
+        <circle cx="8" cy="8" r="8" fill="currentColor" mask={`url(#${clearMaskId})`} />
+      </svg>
+    </button>
+  ) : null
 
-  const commonNativeProps = {
-    id: fieldId,
-    name,
-    required: required || undefined,
-    "aria-label": ariaLabel,
-    "aria-labelledby": ariaLabelledby,
-    "aria-describedby": ariaDescribedby,
-    "aria-invalid": ariaInvalid,
-    "aria-required": required || undefined,
-    "aria-errormessage": ariaErrorMessage,
-    disabled,
-    placeholder,
-    autoComplete,
-    inputMode,
-    readOnly,
-    maxLength,
-    minLength,
-    onChange: handleChange,
-    className: "lq-text-field-input",
-  }
+  // The caller's raw key passthrough composes ahead of the component's own
+  // Enter/Escape contract; both are suppressed outright while disabled.
+  const onKeyDown = disabled
+    ? undefined
+    : (event: KeyboardEvent<TextSurfaceElement>): void => {
+        ;(rest.onKeyDown as ((e: KeyboardEvent<TextSurfaceElement>) => void) | undefined)?.(event)
+        handleKeyDown(event)
+      }
 
   if (rest.multiline) {
-    const { ref: forwardedRef, sizing = "relative", onFocus, onBlur } = rest
-    const setTextareaRef = (node: HTMLTextAreaElement | null): void => {
-      if (typeof forwardedRef === "function") forwardedRef(node)
-      else if (forwardedRef != null) (forwardedRef as { current: HTMLTextAreaElement | null }).current = node
-    }
+    const { sizing = "relative" } = rest
     return (
       <div
         ref={rootElRef}
@@ -552,28 +479,21 @@ export const TextField = ({
         data-state="idle"
         data-disabled={disabled || undefined}
         data-multiline={true}
+        data-has-icon={icon == null ? undefined : true}
+        data-clearable={clearable || undefined}
         data-tint={tint}
         className={["lq-text-field", className].filter(Boolean).join(" ")}
       >
         <GlassPrimitive as="div" material="regular" className="lq-text-field-shell">
-          <textarea
-            {...commonNativeProps}
-            ref={setTextareaRef}
-            rows={lineLimitBounds.min}
-            value={resolvedValue}
-            onFocus={disabled ? undefined : onFocus}
-            onBlur={disabled ? undefined : onBlur}
-          />
+          {iconSlot}
+          <textarea {...surface.nativeProps} rows={lineLimitBounds?.min} onKeyDown={onKeyDown} />
+          {clearSlot}
         </GlassPrimitive>
       </div>
     )
   }
 
-  const { ref: forwardedRef, secure = false, pattern, onFocus, onBlur } = rest
-  const setInputRef = (node: HTMLInputElement | null): void => {
-    if (typeof forwardedRef === "function") forwardedRef(node)
-    else if (forwardedRef != null) (forwardedRef as { current: HTMLInputElement | null }).current = node
-  }
+  const { secure = false, pattern, type = "text" } = rest
 
   return (
     <div
@@ -583,19 +503,22 @@ export const TextField = ({
       data-distribution={distribution}
       data-state="idle"
       data-disabled={disabled || undefined}
+      data-has-icon={icon == null ? undefined : true}
+      data-clearable={clearable || undefined}
       data-tint={tint}
       className={["lq-text-field", className].filter(Boolean).join(" ")}
     >
       <GlassPrimitive as="div" material="regular" className="lq-text-field-shell">
+        {iconSlot}
         <input
-          {...commonNativeProps}
-          ref={setInputRef}
-          type={secure ? "password" : "text"}
+          {...surface.nativeProps}
+          // `secure` is the SwiftUI-sourced prop, so it outranks the native
+          // `type` escape hatch when a caller supplies both.
+          type={secure ? "password" : type}
           pattern={pattern}
-          value={resolvedValue}
-          onFocus={disabled ? undefined : onFocus}
-          onBlur={disabled ? undefined : onBlur}
+          onKeyDown={onKeyDown}
         />
+        {clearSlot}
       </GlassPrimitive>
     </div>
   )

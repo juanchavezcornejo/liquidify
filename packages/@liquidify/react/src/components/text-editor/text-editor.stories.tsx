@@ -14,7 +14,8 @@ const meta = {
     value: { control: "text" },
     defaultValue: { control: "text" },
     disabled: { control: "boolean" },
-    rows: { control: "number" },
+    sizing: { control: "select", options: ["fixed", "relative", "content"] },
+    resizable: { control: "select", options: ["none", "vertical"] },
     tint: { control: "select", options: LIQUID_COLORS },
   },
 } satisfies Meta<typeof TextEditor>
@@ -22,6 +23,16 @@ const meta = {
 export default meta
 
 type Story = StoryObj<typeof meta>
+
+// Enough lines to overflow a three-row region, so the difference between the
+// three sizing modes is visible at rest rather than only while typing.
+const LONG_TEXT = [
+  "The wind bends and the grass yields.",
+  "Water finds the lowest ground.",
+  "Stone stays until the river disagrees.",
+  "Nothing here is in a hurry.",
+  "The valley keeps its own time.",
+].join("\n")
 
 // A controlled, live example — owns its own text state so `value` +
 // `onChange` drive the editor from real typing, not a fixed defaultValue
@@ -67,11 +78,53 @@ export const Default: Story = {
           <Grid cols={2} gap="var(--lq-space-8)" colSize="1fr">
             {LIQUID_COLORS.map((tint) => (
               <Stack key={tint} gap="var(--lq-space-8)">
-                <TextEditor aria-label={`${tint} tint`} tint={tint} defaultValue="Aa" rows={2} />
+                <TextEditor aria-label={`${tint} tint`} tint={tint} defaultValue="Aa" lineLimit={{ min: 2, max: 2 }} />
                 <Caption>{tint}</Caption>
               </Stack>
             ))}
           </Grid>
+        </Block>
+      </StoryBlock>
+
+      <StoryBlock
+        title="Rows"
+        details="The sizing axis over a shared lineLimit of 3…6 rows: fixed pins the region and scrolls, relative grows to the max then scrolls, content grows uncapped. The last editor opts into the web-only vertical resize handle."
+      >
+        <Block>
+          <Stack gap="var(--lq-space-12)">
+            <Stack gap="var(--lq-space-8)">
+              <TextEditor aria-label="Fixed" sizing="fixed" lineLimit={{ min: 3, max: 6 }} defaultValue={LONG_TEXT} />
+              <Caption>fixed — pinned at 3 rows, content scrolls</Caption>
+            </Stack>
+            <Stack gap="var(--lq-space-8)">
+              <TextEditor
+                aria-label="Relative"
+                sizing="relative"
+                lineLimit={{ min: 3, max: 6 }}
+                defaultValue={LONG_TEXT}
+              />
+              <Caption>relative — grows 3 → 6 rows, then scrolls</Caption>
+            </Stack>
+            <Stack gap="var(--lq-space-8)">
+              <TextEditor
+                aria-label="Content"
+                sizing="content"
+                lineLimit={{ min: 3, max: 6 }}
+                defaultValue={LONG_TEXT}
+              />
+              <Caption>content — grows to fit every line, uncapped</Caption>
+            </Stack>
+            <Stack gap="var(--lq-space-8)">
+              <TextEditor
+                aria-label="Resizable"
+                sizing="fixed"
+                resizable="vertical"
+                lineLimit={{ min: 3, max: 6 }}
+                defaultValue={LONG_TEXT}
+              />
+              <Caption>resizable="vertical" — drag the handle to grow the region</Caption>
+            </Stack>
+          </Stack>
         </Block>
       </StoryBlock>
 

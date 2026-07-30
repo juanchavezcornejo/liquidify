@@ -4,21 +4,27 @@
  *
  * Tests are derived from spec.md: the DOM anatomy (wrapper + glass shell +
  * native `<textarea>`), the ARIA textbox role, the string-bearing controlled
- * triad (ADR-0015, via the shared `useControllableState` machine), the
- * `tint` axis (inherited from TextField, **Resolved Q4**), the `placeholder`
- * axis (**Resolved Q1**), the `rows` height axis (**Resolved Q2**, no
- * auto-grow), native form-passthrough props, the `aria-invalid` precedence
- * contract, the disabled state (no visible dim step, **Resolved Q5**),
- * charter-truthful ref forwarding to the concrete `<textarea>`, and className
- * composition.
+ * triad (ADR-0015, via the shared `useTextSurface` machine), the `tint` axis
+ * (inherited from TextField, **Resolved Q4**), the `placeholder` axis
+ * (**Resolved Q1**), the `sizing` + `lineLimit` height model (**Q2
+ * SUPERSEDED** — the editor speaks TextField's multiline vocabulary rather
+ * than a bare `rows` count), the web-only `resizable` affordance, native
+ * form-passthrough props, the `aria-invalid` precedence contract, the disabled
+ * state (no visible dim step, **Resolved Q5**), charter-truthful ref
+ * forwarding to the concrete `<textarea>`, and className composition.
+ *
+ * The sanitisation matrix behind `lineLimit` lives with the shared primitive
+ * (`src/shared/line-limit.test.ts`); the assertions here cover only what the
+ * component boundary owns — that it passes its OWN `{6,12}` default and its
+ * own name through.
  *
  * Coverage targets (ADR-0002): 100% line, ≥85% branch.
  *
- * Mutation probe (ADR-0002): flip `rows = 6` to `rows = 5` in the TextEditor
- * default arg — the "defaults to 6 rows" test goes red. To be verified red
- * during implementation, then reverted; probe trailer recorded on the
- * implementation commit (this is a tests-only scaffold commit, no probe
- * needed here).
+ * Mutation probe (ADR-0002): flip the `sizing = "fixed"` default arg to
+ * `"relative"` in the TextEditor destructure — the "defaults to
+ * data-sizing='fixed'" test goes red. To be verified red during
+ * implementation, then reverted; probe trailer recorded on the implementation
+ * commit.
  *
  * Type-level assertions (A7) live in this file via `@ts-expect-error` above a
  * `render(...)` call the directive must make illegal — validated by
@@ -194,17 +200,93 @@ describe("TextEditor — no variant family", () => {
 })
 
 // ---------------------------------------------------------------------------
-// 5. rows — fixed height axis (Resolved Q2, no auto-grow)
+// 5. Height model — sizing + lineLimit (Q2 SUPERSEDED: the editor now speaks
+//    TextField's multiline vocabulary instead of a bare `rows` count)
 // ---------------------------------------------------------------------------
-describe("TextEditor — rows (Resolved Q2)", () => {
-  it("defaults to 6 rows", () => {
+describe("TextEditor — sizing", () => {
+  it("defaults to data-sizing='fixed' — the iOS-faithful pinned region", () => {
+    const { container } = render(<TextEditor aria-label="Notes" />)
+    const wrapper = container.querySelector("[data-component='text-editor']")
+    expect(wrapper).toHaveAttribute("data-sizing", "fixed")
+  })
+
+  const sizings = ["fixed", "relative", "content"] as const
+  for (const sizing of sizings) {
+    it(`sizing="${sizing}" stamps data-sizing="${sizing}"`, () => {
+      const { container } = render(<TextEditor aria-label="Notes" sizing={sizing} />)
+      const wrapper = container.querySelector("[data-component='text-editor']")
+      expect(wrapper).toHaveAttribute("data-sizing", sizing)
+    })
+  }
+})
+
+describe("TextEditor — lineLimit", () => {
+  it("defaults to 6 rows — the native rows attribute follows lineLimit.min", () => {
     const { container } = render(<TextEditor aria-label="Notes" />)
     expect(container.querySelector("textarea")).toHaveAttribute("rows", "6")
   })
 
-  it("rows sets the native textarea rows attribute", () => {
-    const { container } = render(<TextEditor aria-label="Notes" rows={3} />)
+  it("lineLimit.min drives the native rows attribute", () => {
+    const { container } = render(<TextEditor aria-label="Notes" lineLimit={{ min: 3, max: 9 }} />)
     expect(container.querySelector("textarea")).toHaveAttribute("rows", "3")
+  })
+
+  it("writes the row bounds onto the wrapper as --lq-text-editor-rows-* custom props", () => {
+    const { container } = render(<TextEditor aria-label="Notes" lineLimit={{ min: 3, max: 9 }} />)
+    const wrapper = container.querySelector<HTMLElement>("[data-component='text-editor']") as HTMLElement
+    expect(wrapper.style.getPropertyValue("--lq-text-editor-rows-min")).toBe("3")
+    expect(wrapper.style.getPropertyValue("--lq-text-editor-rows-max")).toBe("9")
+  })
+
+  it("writes the default bounds when no lineLimit is supplied", () => {
+    const { container } = render(<TextEditor aria-label="Notes" />)
+    const wrapper = container.querySelector<HTMLElement>("[data-component='text-editor']") as HTMLElement
+    expect(wrapper.style.getPropertyValue("--lq-text-editor-rows-min")).toBe("6")
+    expect(wrapper.style.getPropertyValue("--lq-text-editor-rows-max")).toBe("12")
+  })
+
+  it("leaves one consistent pair of row vars under StrictMode", () => {
+    const { container } = render(
+      <StrictMode>
+        <TextEditor aria-label="Notes" lineLimit={{ min: 4, max: 8 }} />
+      </StrictMode>,
+    )
+    const wrapper = container.querySelector<HTMLElement>("[data-component='text-editor']") as HTMLElement
+    expect(wrapper.style.getPropertyValue("--lq-text-editor-rows-min")).toBe("4")
+    expect(wrapper.style.getPropertyValue("--lq-text-editor-rows-max")).toBe("8")
+  })
+
+  it("falls back to the EDITOR default {6,12} — not TextField's {2,4} — for non-finite bounds", () => {
+    const { container } = render(
+      <TextEditor aria-label="Notes" lineLimit={{ min: Number.NaN, max: Number.POSITIVE_INFINITY }} />,
+    )
+    const wrapper = container.querySelector<HTMLElement>("[data-component='text-editor']") as HTMLElement
+    expect(wrapper.style.getPropertyValue("--lq-text-editor-rows-min")).toBe("6")
+    expect(wrapper.style.getPropertyValue("--lq-text-editor-rows-max")).toBe("12")
+  })
+
+  it("dev-warns with a 'TextEditor:' prefix on an inverted range and clamps max up to min", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+    const { container } = render(<TextEditor aria-label="Notes" lineLimit={{ min: 8, max: 3 }} />)
+    expect(container.querySelector("textarea")).toHaveAttribute("rows", "8")
+    expect(warn.mock.calls[0]?.[0]).toContain("TextEditor: lineLimit.min (8) is greater than lineLimit.max (3)")
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 5b. resizable — the web-only user resize affordance (no SwiftUI analogue)
+// ---------------------------------------------------------------------------
+describe("TextEditor — resizable", () => {
+  it("defaults to data-resizable='none' — the authentic Apple render has no handle", () => {
+    const { container } = render(<TextEditor aria-label="Notes" />)
+    const wrapper = container.querySelector("[data-component='text-editor']")
+    expect(wrapper).toHaveAttribute("data-resizable", "none")
+  })
+
+  it("resizable='vertical' stamps data-resizable='vertical'", () => {
+    const { container } = render(<TextEditor aria-label="Notes" resizable="vertical" />)
+    const wrapper = container.querySelector("[data-component='text-editor']")
+    expect(wrapper).toHaveAttribute("data-resizable", "vertical")
   })
 })
 
@@ -407,6 +489,11 @@ describe("TextEditor — SSR smoke", () => {
     expect(html).toContain("<textarea")
     expect(html).toContain('aria-label="Notes"')
   })
+
+  it("renderToString does not throw for a growing editor — the row-bounds layout effect never runs server-side", () => {
+    const html = renderToString(<TextEditor aria-label="Notes" sizing="content" lineLimit={{ min: 4, max: 20 }} />)
+    expect(html).toContain('rows="4"')
+  })
 })
 
 // ---------------------------------------------------------------------------
@@ -538,6 +625,21 @@ describe("TextEditor — type-level contract", () => {
   it("type-rejects multiline — TextEditor is always multiline, no discriminant", () => {
     // @ts-expect-error — TextEditor exposes no `multiline` prop
     render(<TextEditor aria-label="Notes" multiline />)
+  })
+
+  it("type-rejects rows — superseded by the sizing + lineLimit height model", () => {
+    // @ts-expect-error — `rows` was removed; height is `sizing` + `lineLimit`
+    render(<TextEditor aria-label="Notes" rows={3} />)
+  })
+
+  it("type-rejects a sizing value outside the three-mode vocabulary", () => {
+    // @ts-expect-error — "auto" is not a TextEditorSizing
+    render(<TextEditor aria-label="Notes" sizing="auto" />)
+  })
+
+  it("type-rejects horizontal resize — vertical is the only supported axis", () => {
+    // @ts-expect-error — "horizontal" is not a TextEditorResizable
+    render(<TextEditor aria-label="Notes" resizable="horizontal" />)
   })
 })
 

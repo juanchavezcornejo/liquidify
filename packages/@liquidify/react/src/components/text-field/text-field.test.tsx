@@ -238,6 +238,13 @@ describe("TextField — sizing (multiline only, audit §6.6 P2)", () => {
 // ---------------------------------------------------------------------------
 // 7. lineLimit sanitization (audit §6.6 P2 CONFIRMED)
 // ---------------------------------------------------------------------------
+/**
+ * The exhaustive coerce → floor → clamp → un-invert matrix lives with the
+ * shared primitive (`src/shared/line-limit.test.ts`), parameterised over both
+ * consumers' defaults. What the component boundary owns — and what these
+ * assertions cover — is that TextField passes its OWN `{2,4}` default and its
+ * own name into that primitive, and lands the result on the DOM.
+ */
 describe("TextField — lineLimit sanitization (audit §6.6 P2 CONFIRMED)", () => {
   const bounds = (container: HTMLElement) => {
     const wrapper = container.querySelector("[data-component='text-field']") as HTMLElement
@@ -247,37 +254,26 @@ describe("TextField — lineLimit sanitization (audit §6.6 P2 CONFIRMED)", () =
     }
   }
 
-  it("clamps a negative min to 1", () => {
-    const { container } = render(<TextField aria-label="Bio" multiline lineLimit={{ min: -3, max: 4 }} />)
+  it("lands the sanitized bounds on both the rows attribute and the row vars", () => {
+    const { container } = render(<TextField aria-label="Bio" multiline lineLimit={{ min: -3, max: 4.9 }} />)
     expect(container.querySelector("textarea")).toHaveAttribute("rows", "1")
-    expect(bounds(container).min).toBe("1")
+    expect(bounds(container)).toEqual({ min: "1", max: "4" })
   })
 
-  it("clamps a zero min/max to 1", () => {
-    const { container } = render(<TextField aria-label="Bio" multiline lineLimit={{ min: 0, max: 0 }} />)
-    expect(container.querySelector("textarea")).toHaveAttribute("rows", "1")
-    expect(bounds(container).max).toBe("1")
-  })
-
-  it("dev-warns once and clamps max up to min when the range is inverted", () => {
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined)
-    const { container } = render(<TextField aria-label="Bio" multiline lineLimit={{ min: 5, max: 2 }} />)
-    expect(warn).toHaveBeenCalledTimes(1)
-    expect(bounds(container).max).toBe("5")
-  })
-
-  it("floors non-integer bounds", () => {
-    const { container } = render(<TextField aria-label="Bio" multiline lineLimit={{ min: 2.7, max: 4.9 }} />)
-    expect(container.querySelector("textarea")).toHaveAttribute("rows", "2")
-    expect(bounds(container).max).toBe("4")
-  })
-
-  it("falls back to the default 2/4 for non-finite bounds", () => {
+  it("falls back to the FIELD default 2/4 — not the editor's — for non-finite bounds", () => {
     const { container } = render(
       <TextField aria-label="Bio" multiline lineLimit={{ min: Number.NaN, max: Number.POSITIVE_INFINITY }} />,
     )
     expect(container.querySelector("textarea")).toHaveAttribute("rows", "2")
     expect(bounds(container).max).toBe("4")
+  })
+
+  it("dev-warns with a 'TextField:' prefix when the range is inverted", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined)
+    const { container } = render(<TextField aria-label="Bio" multiline lineLimit={{ min: 5, max: 2 }} />)
+    expect(warn).toHaveBeenCalledTimes(1)
+    expect(warn.mock.calls[0]?.[0]).toContain("TextField: lineLimit.min")
+    expect(bounds(container).max).toBe("5")
   })
 })
 
@@ -811,5 +807,298 @@ describe("TextField — teardown (§8 effect/transient-state)", () => {
     const wrapper = container.querySelector("[data-component='text-field']") as HTMLElement
     expect(wrapper.style.getPropertyValue("--lq-text-field-rows-min")).toBe("2")
     expect(wrapper.style.getPropertyValue("--lq-text-field-rows-max")).toBe("5")
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 24. Leading icon slot — decorative, both branches (absorbed SearchField
+//     magnifier; spec ## Anatomy child 2)
+// ---------------------------------------------------------------------------
+describe("TextField — icon", () => {
+  it("renders no icon slot when `icon` is omitted", () => {
+    const { container } = render(<TextField aria-label="Name" />)
+    expect(container.querySelector(".lq-text-field-icon")).toBeNull()
+    expect(container.querySelector("[data-component='text-field']")).not.toHaveAttribute("data-has-icon")
+  })
+
+  it("renders the icon node before the native input, aria-hidden", () => {
+    const { container } = render(<TextField aria-label="Search" icon={<svg data-testid="glyph" />} />)
+    const slot = container.querySelector(".lq-text-field-icon") as HTMLElement
+    expect(slot).toBeInTheDocument()
+    expect(slot).toHaveAttribute("aria-hidden", "true")
+    expect(slot.querySelector("[data-testid='glyph']")).toBeInTheDocument()
+    const input = container.querySelector("input") as HTMLInputElement
+    expect(slot.compareDocumentPosition(input) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
+  it("stamps data-has-icon on the wrapper for the CSS layout axis", () => {
+    const { container } = render(<TextField aria-label="Search" icon={<svg />} />)
+    expect(container.querySelector("[data-component='text-field']")).toHaveAttribute("data-has-icon", "true")
+  })
+
+  it("renders the icon on the multiline branch too", () => {
+    const { container } = render(<TextField aria-label="Bio" multiline icon={<svg data-testid="glyph" />} />)
+    expect(container.querySelector(".lq-text-field-icon [data-testid='glyph']")).toBeInTheDocument()
+  })
+
+  it("the icon is not the accessible name — aria-label still names the field", () => {
+    render(<TextField aria-label="Search components" icon={<svg />} />)
+    expect(screen.getByRole("textbox", { name: "Search components" })).toBeInTheDocument()
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 25. type — native input type (single-line only); `secure` wins
+// ---------------------------------------------------------------------------
+describe("TextField — type", () => {
+  it("defaults to type='text'", () => {
+    const { container } = render(<TextField aria-label="Name" />)
+    expect(container.querySelector("input")).toHaveAttribute("type", "text")
+  })
+
+  it("type='search' renders <input type='search'>", () => {
+    const { container } = render(<TextField aria-label="Search" type="search" />)
+    expect(container.querySelector("input")).toHaveAttribute("type", "search")
+  })
+
+  it("type='email' renders <input type='email'>", () => {
+    const { container } = render(<TextField aria-label="Email" type="email" />)
+    expect(container.querySelector("input")).toHaveAttribute("type", "email")
+  })
+
+  it("secure wins over an explicit type", () => {
+    const { container } = render(<TextField aria-label="Password" type="email" secure />)
+    expect(container.querySelector("input")).toHaveAttribute("type", "password")
+  })
+
+  it("type-rejects `type` combined with multiline", () => {
+    // @ts-expect-error — `type` lives on the single-line branch only (a <textarea> has no type)
+    render(<TextField aria-label="Bio" multiline type="search" />)
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 26. Clear button — visibility rules, value reset, focus return (absorbed
+//     SearchField in-field clear; spec ## Anatomy child 4)
+// ---------------------------------------------------------------------------
+describe("TextField — clearable", () => {
+  it("renders no clear button without `clearable`, even with a value", () => {
+    render(<TextField aria-label="Search" defaultValue="abc" />)
+    expect(screen.queryByRole("button", { name: "Clear text" })).toBeNull()
+  })
+
+  it("renders no clear button while the value is empty", () => {
+    render(<TextField aria-label="Search" clearable />)
+    expect(screen.queryByRole("button", { name: "Clear text" })).toBeNull()
+  })
+
+  it("renders the clear button once the value is non-empty", () => {
+    render(<TextField aria-label="Search" clearable defaultValue="abc" />)
+    expect(screen.getByRole("button", { name: "Clear text" })).toBeInTheDocument()
+  })
+
+  it("stamps data-clearable on the wrapper", () => {
+    const { container } = render(<TextField aria-label="Search" clearable />)
+    expect(container.querySelector("[data-component='text-field']")).toHaveAttribute("data-clearable", "true")
+  })
+
+  it("clearLabel overrides the clear button's accessible name", () => {
+    render(<TextField aria-label="Search" clearable defaultValue="abc" clearLabel="Clear search" />)
+    expect(screen.getByRole("button", { name: "Clear search" })).toBeInTheDocument()
+  })
+
+  it("pressing clear empties the field, fires onChange('') then onClear, and refocuses the input", async () => {
+    const onChange = vi.fn()
+    const onClear = vi.fn()
+    const user = userEvent.setup()
+    render(<TextField aria-label="Search" clearable defaultValue="abc" onChange={onChange} onClear={onClear} />)
+    await user.click(screen.getByRole("button", { name: "Clear text" }))
+    const input = screen.getByRole("textbox", { name: "Search" }) as HTMLInputElement
+    expect(input.value).toBe("")
+    expect(onChange).toHaveBeenCalledWith("")
+    expect(onClear).toHaveBeenCalledTimes(1)
+    expect(input).toHaveFocus()
+    expect(screen.queryByRole("button", { name: "Clear text" })).toBeNull()
+  })
+
+  it("in controlled mode the clear button follows the parent's committed value", async () => {
+    const onChange = vi.fn()
+    const user = userEvent.setup()
+    render(<TextField aria-label="Search" clearable value="abc" onChange={onChange} />)
+    await user.click(screen.getByRole("button", { name: "Clear text" }))
+    expect(onChange).toHaveBeenCalledWith("")
+    // The parent never committed, so the value — and the button — stay put.
+    expect(screen.getByRole("button", { name: "Clear text" })).toBeInTheDocument()
+  })
+
+  it("renders no clear button while disabled", () => {
+    render(<TextField aria-label="Search" clearable defaultValue="abc" disabled />)
+    expect(screen.queryByRole("button", { name: "Clear text" })).toBeNull()
+  })
+
+  it("renders no clear button while readOnly", () => {
+    render(<TextField aria-label="Search" clearable defaultValue="abc" readOnly />)
+    expect(screen.queryByRole("button", { name: "Clear text" })).toBeNull()
+  })
+
+  it("the clear button is available on the multiline branch", async () => {
+    const user = userEvent.setup()
+    const { container } = render(<TextField aria-label="Bio" multiline clearable defaultValue="abc" />)
+    await user.click(screen.getByRole("button", { name: "Clear text" }))
+    expect((container.querySelector("textarea") as HTMLTextAreaElement).value).toBe("")
+  })
+
+  it("the clear glyph is aria-hidden so only the label names the button", () => {
+    render(<TextField aria-label="Search" clearable defaultValue="abc" />)
+    const button = screen.getByRole("button", { name: "Clear text" })
+    expect(button.querySelector("svg")).toHaveAttribute("aria-hidden", "true")
+  })
+
+  it("a composed search field has no axe violations", async () => {
+    const { container } = render(
+      <TextField aria-label="Search components" type="search" icon={<svg />} clearable defaultValue="abc" />,
+    )
+    expect(await runAxeUnit(container)).toEqual([])
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 27. Keyboard — onSubmit (Enter), Escape-clears, onKeyDown passthrough
+// ---------------------------------------------------------------------------
+describe("TextField — keyboard contract", () => {
+  it("Enter fires onSubmit with the current value (single-line)", async () => {
+    const onSubmit = vi.fn()
+    const user = userEvent.setup()
+    render(<TextField aria-label="Search" defaultValue="abc" onSubmit={onSubmit} />)
+    await user.click(screen.getByRole("textbox", { name: "Search" }))
+    await user.keyboard("{Enter}")
+    expect(onSubmit).toHaveBeenCalledTimes(1)
+    expect(onSubmit).toHaveBeenCalledWith("abc")
+  })
+
+  it("Enter does not prevent native form submission", async () => {
+    const onSubmit = vi.fn()
+    const user = userEvent.setup()
+    render(
+      <form onSubmit={(e) => e.preventDefault()}>
+        <TextField aria-label="Search" defaultValue="abc" onSubmit={onSubmit} />
+      </form>,
+    )
+    await user.click(screen.getByRole("textbox", { name: "Search" }))
+    await user.keyboard("{Enter}")
+    expect(onSubmit).toHaveBeenCalledWith("abc")
+  })
+
+  it("Enter does not fire onSubmit while disabled", () => {
+    const onSubmit = vi.fn()
+    render(<TextField aria-label="Search" defaultValue="abc" disabled onSubmit={onSubmit} />)
+    fireEvent.keyDown(screen.getByRole("textbox", { name: "Search" }), { key: "Enter" })
+    expect(onSubmit).not.toHaveBeenCalled()
+  })
+
+  it("Escape clears a non-empty clearable field and fires onClear", async () => {
+    const onChange = vi.fn()
+    const onClear = vi.fn()
+    const user = userEvent.setup()
+    render(<TextField aria-label="Search" clearable defaultValue="abc" onChange={onChange} onClear={onClear} />)
+    const input = screen.getByRole("textbox", { name: "Search" }) as HTMLInputElement
+    await user.click(input)
+    await user.keyboard("{Escape}")
+    expect(input.value).toBe("")
+    expect(onChange).toHaveBeenCalledWith("")
+    expect(onClear).toHaveBeenCalledTimes(1)
+    expect(input).toHaveFocus()
+  })
+
+  it("Escape is left to the platform on a non-clearable field", () => {
+    const onChange = vi.fn()
+    render(<TextField aria-label="Search" defaultValue="abc" onChange={onChange} />)
+    const input = screen.getByRole("textbox", { name: "Search" }) as HTMLInputElement
+    const event = fireEvent.keyDown(input, { key: "Escape" })
+    expect(input.value).toBe("abc")
+    expect(onChange).not.toHaveBeenCalled()
+    expect(event).toBe(true)
+  })
+
+  it("Escape on an empty clearable field is left to the platform", () => {
+    const onClear = vi.fn()
+    render(<TextField aria-label="Search" clearable onClear={onClear} />)
+    const event = fireEvent.keyDown(screen.getByRole("textbox", { name: "Search" }), { key: "Escape" })
+    expect(onClear).not.toHaveBeenCalled()
+    expect(event).toBe(true)
+  })
+
+  it("onKeyDown passes the raw event through before the component's handling", async () => {
+    const onKeyDown = vi.fn()
+    const user = userEvent.setup()
+    render(<TextField aria-label="Search" defaultValue="abc" onKeyDown={onKeyDown} />)
+    await user.click(screen.getByRole("textbox", { name: "Search" }))
+    await user.keyboard("{Enter}")
+    expect(onKeyDown).toHaveBeenCalledTimes(1)
+    expect(onKeyDown.mock.calls[0]?.[0]).toMatchObject({ key: "Enter" })
+  })
+
+  it("onKeyDown calling preventDefault vetoes onSubmit", async () => {
+    const onSubmit = vi.fn()
+    const user = userEvent.setup()
+    render(
+      <TextField
+        aria-label="Search"
+        defaultValue="abc"
+        onSubmit={onSubmit}
+        onKeyDown={(event) => event.preventDefault()}
+      />,
+    )
+    await user.click(screen.getByRole("textbox", { name: "Search" }))
+    await user.keyboard("{Enter}")
+    expect(onSubmit).not.toHaveBeenCalled()
+  })
+
+  it("onKeyDown calling preventDefault vetoes the Escape clear", async () => {
+    const onClear = vi.fn()
+    const user = userEvent.setup()
+    render(
+      <TextField
+        aria-label="Search"
+        clearable
+        defaultValue="abc"
+        onClear={onClear}
+        onKeyDown={(event) => event.preventDefault()}
+      />,
+    )
+    const input = screen.getByRole("textbox", { name: "Search" }) as HTMLInputElement
+    await user.click(input)
+    await user.keyboard("{Escape}")
+    expect(onClear).not.toHaveBeenCalled()
+    expect(input.value).toBe("abc")
+  })
+
+  it("multiline Enter inserts a newline and never fires onSubmit", () => {
+    const onKeyDown = vi.fn()
+    const { container } = render(<TextField aria-label="Bio" multiline defaultValue="abc" onKeyDown={onKeyDown} />)
+    const textarea = container.querySelector("textarea") as HTMLTextAreaElement
+    fireEvent.keyDown(textarea, { key: "Enter" })
+    expect(onKeyDown).toHaveBeenCalledTimes(1)
+  })
+
+  it("type-rejects onSubmit combined with multiline", () => {
+    // @ts-expect-error — `onSubmit` lives on the single-line branch only
+    render(<TextField aria-label="Bio" multiline onSubmit={() => {}} />)
+  })
+
+  it("does not fire onKeyDown while disabled", () => {
+    const onKeyDown = vi.fn()
+    render(<TextField aria-label="Search" disabled onKeyDown={onKeyDown} />)
+    fireEvent.keyDown(screen.getByRole("textbox", { name: "Search" }), { key: "a" })
+    expect(onKeyDown).not.toHaveBeenCalled()
+  })
+
+  it("Escape does not clear a readOnly field", () => {
+    const onClear = vi.fn()
+    render(<TextField aria-label="Search" clearable defaultValue="abc" readOnly onClear={onClear} />)
+    const input = screen.getByRole("textbox", { name: "Search" }) as HTMLInputElement
+    fireEvent.keyDown(input, { key: "Escape" })
+    expect(onClear).not.toHaveBeenCalled()
+    expect(input.value).toBe("abc")
   })
 })

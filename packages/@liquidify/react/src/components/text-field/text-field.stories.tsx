@@ -2,6 +2,7 @@
 
 import type { Meta, StoryObj } from "@storybook/react"
 import { useState } from "react"
+import { Icon } from "../../icon"
 import { LIQUID_COLORS } from "../../liquid-component-props"
 import { Block, Caption, Grid, Stack, StoryBlock } from "../../story-kit"
 import { TextField } from "./text-field"
@@ -16,6 +17,8 @@ const meta = {
     disabled: { control: "boolean" },
     secure: { control: "boolean" },
     multiline: { control: "boolean" },
+    clearable: { control: "boolean" },
+    type: { control: "select", options: ["text", "search", "email", "tel", "url", "password"] },
     variant: { control: "select", options: ["automatic", "plain", "rounded", "prominent"] },
     distribution: { control: "select", options: ["fill", "fit"] },
     sizing: { control: "select", options: ["fixed", "relative", "content"] },
@@ -36,6 +39,31 @@ const LiveTextField = () => {
     <Stack gap="var(--lq-space-8)">
       <TextField aria-label="Controlled field" variant="rounded" value={text} onChange={setText} placeholder="Type…" />
       <Caption>{text || "(empty)"}</Caption>
+    </Stack>
+  )
+}
+
+// The search field, composed from the one field: leading glyph, native search
+// type, in-field clear, Enter-submits. No separate SearchField component exists
+// — `.searchable` is a SwiftUI container modifier, not a control.
+const LiveSearchField = () => {
+  const [query, setQuery] = useState("Gauge")
+  const [submitted, setSubmitted] = useState("")
+  return (
+    <Stack gap="var(--lq-space-8)">
+      <TextField
+        aria-label="Search components"
+        variant="prominent"
+        type="search"
+        icon={<Icon name="search" />}
+        clearable
+        clearLabel="Clear search"
+        placeholder="Search components"
+        value={query}
+        onChange={setQuery}
+        onSubmit={setSubmitted}
+      />
+      <Caption>{submitted === "" ? "press Enter to submit · Escape clears" : `submitted: ${submitted}`}</Caption>
     </Stack>
   )
 }
@@ -114,6 +142,31 @@ export const Default: Story = {
               />
               <Caption>multiline · prominent</Caption>
             </Stack>
+            <Stack gap="var(--lq-space-8)">
+              <TextField
+                aria-label="Search"
+                variant="rounded"
+                type="search"
+                icon={<Icon name="search" />}
+                clearable
+                clearLabel="Clear search"
+                defaultValue="Gauge"
+                placeholder="Search components"
+              />
+              <Caption>search — icon + clearable + type="search"</Caption>
+            </Stack>
+            <Stack gap="var(--lq-space-8)">
+              <TextField
+                aria-label="Search notes"
+                variant="rounded"
+                multiline
+                icon={<Icon name="search" />}
+                clearable
+                lineLimit={{ min: 2, max: 4 }}
+                defaultValue={"Both slots work on the\nmultiline branch too"}
+              />
+              <Caption>multiline · icon + clearable (slots pin to the first row)</Caption>
+            </Stack>
           </Stack>
         </Block>
       </StoryBlock>
@@ -187,6 +240,24 @@ export const Default: Story = {
               <TextField aria-label="Disabled" variant="rounded" disabled placeholder="Disabled" />
               <Caption>disabled</Caption>
             </Stack>
+            <Stack gap="var(--lq-space-8)">
+              <TextField aria-label="Clearable empty" variant="rounded" clearable placeholder="Clearable, empty" />
+              <Caption>clearable · empty — no clear button</Caption>
+            </Stack>
+            <Stack gap="var(--lq-space-8)">
+              <TextField aria-label="Clearable filled" variant="rounded" clearable defaultValue="Some text" />
+              <Caption>clearable · filled — clear button visible</Caption>
+            </Stack>
+            <Stack gap="var(--lq-space-8)">
+              <TextField
+                aria-label="Clearable read-only"
+                variant="rounded"
+                clearable
+                readOnly
+                defaultValue="Read-only"
+              />
+              <Caption>clearable · readOnly — no clear button (the value cannot be mutated)</Caption>
+            </Stack>
           </Stack>
         </Block>
       </StoryBlock>
@@ -212,7 +283,10 @@ export const Default: Story = {
         details="A live, controlled field — value + onChange round-trip through parent state; the caption mirrors the committed text."
       >
         <Block>
-          <LiveTextField />
+          <Stack gap="var(--lq-space-12)">
+            <LiveTextField />
+            <LiveSearchField />
+          </Stack>
         </Block>
       </StoryBlock>
     </Stack>
