@@ -223,6 +223,23 @@
     -webkit-mask-composite: xor;
     pointer-events: none;
   }
+
+  /* Motion downgrade (Sheet LQ-721 perf) — while a surface is MOVING or
+     RESIZING, the owning component stamps `data-glass-motion` and the url()
+     refraction warp is swapped for the composited blur+saturate frost alone.
+     The warp is an SVG reference filter, which Blink re-rasterises on the MAIN
+     THREAD every frame the backdrop under the surface changes — ruinous on a
+     large surface sliding/resizing (a full-width sheet), invisible at rest.
+     Chrome-only by construction: this paint()-gated block is the only engine
+     that runs the warp; Safari/Firefox keep their boosted-blur glass-sim path
+     untouched during motion (no ×1.6 frost pop). Higher specificity than the
+     base .lq-glass re-declaration above, so it wins while stamped. */
+  .lq-glass[data-glass-motion] {
+    backdrop-filter: blur(var(--lq-glass-blur, var(--lq-glass-material-blur)))
+      saturate(var(--lq-glass-saturate, var(--lq-glass-engine-saturate, 1.1)));
+    -webkit-backdrop-filter: blur(var(--lq-glass-blur, var(--lq-glass-material-blur)))
+      saturate(var(--lq-glass-saturate, var(--lq-glass-engine-saturate, 1.1)));
+  }
 }
 
 /* §04 — shape × perf filter selection (LQ-513). The surface stamps
