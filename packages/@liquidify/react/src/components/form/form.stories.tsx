@@ -31,10 +31,10 @@ const FormGallery = (): ReactElement => (
     <StoryBlock
       title="Layout"
       details={
-        'A settings screen: a Form wrapping stacked Section cards. Each Section groups related rows — LabeledContent, Picker, Toggle, Slider — under a title, with an optional footer note. pageBackground="hidden" lets the page backdrop show through the gaps between cards.'
+        "A settings screen: a Form wrapping stacked Section cards. Each Section groups related rows — LabeledContent, Picker, Toggle, Slider — under a title, with an optional footer note. Form's root is always transparent, so the page backdrop shows through the gaps between cards."
       }
     >
-      <Form pageBackground="hidden">
+      <Form>
         <Section title="Profile">
           <LabeledContent label="Name" value="Ada Lovelace" />
           <Picker items={THEME_ITEMS} aria-label="Theme" defaultValue="auto" />
@@ -48,7 +48,7 @@ const FormGallery = (): ReactElement => (
 
     <StoryBlock
       title="Content"
-      details='The Section header/footer shapes, chosen by which props you pass: title alone (a titled card), header + footer (a title plus a footnote), or neither (a bare, unlabelled card). Rows inside a card are separated automatically. No pageBackground prop — the default "grouped" opaque page fill.'
+      details="The Section header/footer shapes, chosen by which props you pass: title alone (a titled card), header + footer (a title plus a footnote), or neither (a bare, unlabelled card). Rows inside a card are separated automatically."
     >
       <Form>
         <Section title="Profile">
@@ -68,7 +68,7 @@ const FormGallery = (): ReactElement => (
       title="Rows"
       details="Building rows by hand with the composable parts — Form.Header, Form.Body, Form.Footer — instead of a Section. Each row is a LabeledContent: a leading label that grows and a trailing value or control that hugs the edge (align='center' seats a control). A Form.Header before a body labels it; a Form.Footer after it adds a note."
     >
-      <Form pageBackground="hidden">
+      <Form>
         <Form.Header>Profile</Form.Header>
         <Form.Body>
           <LabeledContent label="Name" value="Ada Lovelace" />
