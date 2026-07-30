@@ -169,6 +169,46 @@ const renderPage: Story["render"] = (args) => (
       </Row>
     </StoryBlock>
 
+    {/* Translucent — the one ButtonVariant with no SwiftUI buttonStyle
+        analogue (spec.md § Variants): surfaces the SwiftUI
+        .toggleStyle(.button) "on" capsule as a standalone Button style. Kept
+        out of the Styles demo-mirror array (which stays 1:1 with
+        ButtonDemo.swift) and exercised in its own section instead, so the
+        variant has real coverage. */}
+    <StoryBlock
+      title="Translucent"
+      details="The translucent ButtonVariant — a tint-accent capsule mixed toward transparent so the engine glass refracts through it. No SwiftUI buttonStyle analogue; see spec.md."
+    >
+      <Row gap="var(--lq-space-16)">
+        <Stack gap="var(--lq-space-8)" align="center">
+          <Button {...args} variant="translucent">
+            Button
+          </Button>
+          <Caption>translucent</Caption>
+        </Stack>
+      </Row>
+    </StoryBlock>
+
+    {/* As Child — the Shape-A disabled contract (charter §3, P0.B4) on a
+        merged anchor: the glass surface lands on the consumer's <a>, disabled
+        is hard-suppressed (aria-disabled, data-disabled, preventDefault — no
+        navigation, no glass pop) while the root STAYS focusable. Exercised by
+        the button.e2e.spec.ts asChild-disabled pairing (baseline +
+        functional assert). */}
+    <StoryBlock
+      title="As Child"
+      details="A glass Button merged onto an anchor via asChild, disabled — Shape A hard-suppression: aria-disabled, no navigation, no click pop; stays focusable."
+    >
+      <Row gap="var(--lq-space-16)">
+        <Stack gap="var(--lq-space-8)" align="center">
+          <Button asChild disabled variant="glass">
+            <a href="#navigated">Open settings</a>
+          </Button>
+          <Caption>asChild disabled</Caption>
+        </Stack>
+      </Row>
+    </StoryBlock>
+
     {/* Icons — leading / trailing / icon-only slots. The glyph inherits the
         label colour (currentColor) via PressableSurface, so it always matches
         its text. The third button is icon-only (no children) and takes its
@@ -200,49 +240,3 @@ const renderPage: Story["render"] = (args) => (
 )
 
 export const Default: Story = { render: renderPage }
-
-// Translucent — the one ButtonVariant with no SwiftUI buttonStyle analogue
-// (spec.md § Variants): surfaces the SwiftUI .toggleStyle(.button) "on"
-// capsule as a standalone Button style. Kept out of the Styles demo-mirror
-// array (which stays 1:1 with ButtonDemo.swift) and exercised here instead,
-// via its own story ID, so the variant has real coverage.
-// AsChildDisabled — the Shape-A disabled contract (charter §3, P0.B4) on a
-// merged anchor: the glass surface lands on the consumer's <a>, disabled is
-// hard-suppressed (aria-disabled, data-disabled, preventDefault — no
-// navigation, no glass pop) while the root STAYS focusable. Exercised by the
-// button.e2e.spec.ts asChild-disabled pairing (baseline + functional assert).
-export const AsChildDisabled: Story = {
-  render: () => (
-    <StoryBlock
-      title="States & Content"
-      details="A glass Button merged onto an anchor via asChild, disabled — Shape A hard-suppression: aria-disabled, no navigation, no click pop; stays focusable."
-    >
-      <Row gap="var(--lq-space-16)">
-        <Stack gap="var(--lq-space-8)" align="center">
-          <Button asChild disabled variant="glass">
-            <a href="#navigated">Open settings</a>
-          </Button>
-          <Caption>asChild disabled</Caption>
-        </Stack>
-      </Row>
-    </StoryBlock>
-  ),
-}
-
-export const Translucent: Story = {
-  render: (args) => (
-    <StoryBlock
-      title="Translucent"
-      details="The translucent ButtonVariant — a tint-accent capsule mixed toward transparent so the engine glass refracts through it. No SwiftUI buttonStyle analogue; see spec.md."
-    >
-      <Row gap="var(--lq-space-16)">
-        <Stack gap="var(--lq-space-8)" align="center">
-          <Button {...args} variant="translucent">
-            Button
-          </Button>
-          <Caption>translucent</Caption>
-        </Stack>
-      </Row>
-    </StoryBlock>
-  ),
-}

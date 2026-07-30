@@ -167,16 +167,17 @@ test.describe("Button", () => {
   // focusable. Paired with its own baseline per the §9
   // baseline-plus-assertion rule; the screenshot is captured FIRST so the
   // interactions cannot perturb the accepted pixels.
-  test("asChild disabled anchor: no navigation, no pop (AsChildDisabled story)", { tag: "@visual" }, async ({
-    page,
-  }) => {
+  test("asChild disabled anchor: no navigation, no pop (As Child section)", { tag: "@visual" }, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" })
     await page.setViewportSize({ width: 640, height: 480 })
-    await page.goto("/iframe.html?id=controls-button--as-child-disabled&viewMode=story")
+    await page.goto(STORY)
     const link = page.getByRole("link", { name: "Open settings" })
+    await link.scrollIntoViewIfNeeded()
     await expect(link).toHaveAttribute("aria-disabled", "true")
     await expect(link).toHaveAttribute("data-variant", "glass")
-    await expect(page).toHaveScreenshot("button-aschild-disabled.png", {
+    // The section lives below the fold on the Default page — screenshot the
+    // Stack wrapping the anchor rather than the viewport.
+    await expect(link.locator("..")).toHaveScreenshot("button-aschild-disabled.png", {
       maxDiffPixelRatio: 0.005,
       maxDiffPixels: 100,
     })
@@ -221,13 +222,16 @@ test.describe("Button", () => {
     })
   })
 
-  test("translucent variant renders (Translucent story)", { tag: "@visual" }, async ({ page }) => {
+  test("translucent variant renders (Translucent section)", { tag: "@visual" }, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" })
     await page.setViewportSize({ width: 640, height: 480 })
-    await page.goto("/iframe.html?id=controls-button--translucent&viewMode=story")
-    const button = page.getByRole("button", { name: "Button" })
+    await page.goto(STORY)
+    // Many buttons on the Default page are named "Button" — scope by the
+    // variant attribute, which is unique to the Translucent section.
+    const button = page.locator('button[data-variant="translucent"]')
+    await button.scrollIntoViewIfNeeded()
     await expect(button).toHaveAttribute("data-variant", "translucent")
-    await expect(page).toHaveScreenshot("button-translucent.png", {
+    await expect(button.locator("..")).toHaveScreenshot("button-translucent.png", {
       maxDiffPixelRatio: 0.005,
       maxDiffPixels: 100,
     })

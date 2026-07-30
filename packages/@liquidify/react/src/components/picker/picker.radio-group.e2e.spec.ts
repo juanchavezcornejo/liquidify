@@ -1,13 +1,14 @@
 /**
  * Picker `variant="radioGroup"` e2e + a11y + screenshot matrix — LQ-753.
  *
- * Failing-first (Phase 5 build wave): `variant="radioGroup"` does not exist
- * yet — neither `PickerVariant` nor picker.tsx implement it (it currently
- * falls through to the `menu` branch), and no Storybook story exposes it. The
- * story id below (`controls-picker--radio-group`) and every selector in this
- * file are the target shape the implementation phase must produce; until
- * then every test here is red (the story 404s / the expected radiogroup
- * markup is absent).
+ * The radioGroup examples live in the Picker Default story's "Roles" block —
+ * there is no isolated variant page. Every selector below scopes to the group
+ * NAMED "Priority": the plain three-item group (`defaultValue="low"`, no
+ * disabled rows); the disabled-row and disabled-group groups that follow it are
+ * out of this matrix's scope. Scoping by name rather than by "the first
+ * `role="radiogroup"` on the page" is load-bearing — the "Segmented" block sits
+ * ABOVE "Roles" and a segmented Picker is a `role="radiogroup"` too, so an
+ * ordinal locator silently retargets the segmented control.
  *
  * iOS checkmark-row idiom (orchestrator resolution, 2026-07-16,
  * iOS-faithful-first per ADR-0014/ADR-0027 — spec.md ## Anatomy /
@@ -30,7 +31,7 @@ import { expect, test } from "@playwright/test"
 import { runAxeWithHigPolicy } from "../../test-utils/axe"
 import { expectForcedColorsFocusRing } from "../../test-utils/forced-colors"
 
-const STORY = "/iframe.html?id=controls-picker--radio-group&viewMode=story"
+const STORY = "/iframe.html?id=controls-picker--default&viewMode=story"
 
 // Runs the behavioral matrix under WebKit + Firefox in addition to the
 // ungrepped Chromium `visual` project (playwright.config projects[].grep).
@@ -47,7 +48,7 @@ const VIEWPORTS = [
 test.describe("Picker — radioGroup variant", () => {
   test("renders a role='radiogroup' root of native radio rows", { tag: CROSS_ENGINE }, async ({ page }) => {
     await page.goto(STORY)
-    const group = page.getByRole("radiogroup").first()
+    const group = page.getByRole("radiogroup", { name: "Priority", exact: true })
     await expect(group).toBeVisible()
     await expect(group).toHaveAttribute("data-variant", "radioGroup")
     const radios = group.getByRole("radio")
@@ -56,7 +57,7 @@ test.describe("Picker — radioGroup variant", () => {
 
   test("clicking a row selects it and moves the checkmark", { tag: CROSS_ENGINE }, async ({ page }) => {
     await page.goto(STORY)
-    const group = page.getByRole("radiogroup").first()
+    const group = page.getByRole("radiogroup", { name: "Priority", exact: true })
     const first = group.getByRole("radio").first()
     const third = group.getByRole("radio").last()
     await expect(first).toHaveAttribute("aria-checked", "true")
@@ -67,7 +68,7 @@ test.describe("Picker — radioGroup variant", () => {
 
   test("ArrowDown moves the checked row to the next enabled item", { tag: CROSS_ENGINE }, async ({ page }) => {
     await page.goto(STORY)
-    const group = page.getByRole("radiogroup").first()
+    const group = page.getByRole("radiogroup", { name: "Priority", exact: true })
     const radios = group.getByRole("radio")
     const first = radios.first()
     const second = radios.nth(1)
@@ -80,7 +81,7 @@ test.describe("Picker — radioGroup variant", () => {
 
   test("no wrap: ArrowUp on the first row leaves the selection unchanged", { tag: CROSS_ENGINE }, async ({ page }) => {
     await page.goto(STORY)
-    const group = page.getByRole("radiogroup").first()
+    const group = page.getByRole("radiogroup", { name: "Priority", exact: true })
     const first = group.getByRole("radio").first()
     await first.focus()
     await page.keyboard.press("ArrowUp")
@@ -90,7 +91,7 @@ test.describe("Picker — radioGroup variant", () => {
 
   test("never enters a dragging state (no moving glass element)", { tag: CROSS_ENGINE }, async ({ page }) => {
     await page.goto(STORY)
-    const group = page.getByRole("radiogroup").first()
+    const group = page.getByRole("radiogroup", { name: "Priority", exact: true })
     await expect(group).toHaveAttribute("data-state", "idle")
     await group.getByRole("radio").last().click()
     await expect(group).toHaveAttribute("data-state", "idle")
@@ -100,7 +101,7 @@ test.describe("Picker — radioGroup variant", () => {
     page,
   }) => {
     await page.goto(STORY)
-    const group = page.getByRole("radiogroup").first()
+    const group = page.getByRole("radiogroup", { name: "Priority", exact: true })
     await expect(group).not.toHaveAttribute("data-glass-material")
     await expect(group).not.toHaveAttribute("data-glass-perf")
   })
@@ -115,7 +116,7 @@ test.describe("Picker — radioGroup variant", () => {
     page,
   }) => {
     await page.goto(STORY)
-    const group = page.getByRole("radiogroup").first()
+    const group = page.getByRole("radiogroup", { name: "Priority", exact: true })
     await expectForcedColorsFocusRing(page, group.getByRole("radio").first())
   })
 
@@ -124,8 +125,12 @@ test.describe("Picker — radioGroup variant", () => {
       await page.emulateMedia({ reducedMotion: "reduce" })
       await page.setViewportSize({ width: vp.width, height: vp.height })
       await page.goto(STORY)
-      await page.getByRole("radiogroup").first().waitFor()
-      await expect(page).toHaveScreenshot(`picker-radio-group-${vp.name}.png`, {
+      // Element-scoped, not full-page: the Default page as a whole is already
+      // baselined by picker.e2e.spec, so only the radioGroup itself is new
+      // surface here.
+      const group = page.getByRole("radiogroup", { name: "Priority", exact: true })
+      await group.waitFor()
+      await expect(group).toHaveScreenshot(`picker-radio-group-${vp.name}.png`, {
         maxDiffPixelRatio: 0.005,
         maxDiffPixels: 100,
       })

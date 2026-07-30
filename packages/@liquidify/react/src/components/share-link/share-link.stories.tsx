@@ -61,6 +61,26 @@ const renderPage: Story["render"] = (args) => (
       </Row>
     </StoryBlock>
 
+    {/* States — the enabled/disabled pair the per-state visual baselines
+        (state_baselines gate, share-link.e2e.spec) capture. Each carries an
+        explicit aria-label so it stays addressable on a page where every other
+        sample also renders the default "Share" label. */}
+    <StoryBlock
+      title="States"
+      details="The glass surface enabled and disabled — disabled dims the label and glyph and blocks both the press feedback and the share invocation."
+    >
+      <Row gap="var(--lq-space-16)">
+        <Stack gap="var(--lq-space-8)" align="center">
+          <ShareLink {...args} variant="glass" aria-label="Share enabled" />
+          <Caption>enabled</Caption>
+        </Stack>
+        <Stack gap="var(--lq-space-8)" align="center">
+          <ShareLink {...args} variant="glass" disabled aria-label="Share disabled" />
+          <Caption>disabled</Caption>
+        </Stack>
+      </Row>
+    </StoryBlock>
+
     <StoryBlock title="Sizes" details="Three controlSize steps — small, regular, large — on the bordered surface.">
       <Row gap="var(--lq-space-16)">
         {SIZES.map((size) => (
@@ -128,11 +148,6 @@ const renderPage: Story["render"] = (args) => (
   </Stack>
 )
 
-// Default — the full ShareLink surface tour (SwiftUI ShareLink across axes).
+// Default — the full ShareLink surface tour (SwiftUI ShareLink across axes),
+// including the enabled/disabled pair the per-state visual baselines capture.
 export const Default: Story = { render: renderPage }
-
-// Per-state visual baselines used by /check-component & the CI visual gate
-// (state_baselines gate): one focusable enabled control and its disabled twin.
-export const Enabled: Story = { args: { variant: "glass" } }
-
-export const Disabled: Story = { args: { variant: "glass", disabled: true } }

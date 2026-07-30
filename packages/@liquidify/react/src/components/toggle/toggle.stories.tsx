@@ -38,6 +38,29 @@ const LiveFlip = () => {
   )
 }
 
+// A controlled mixed (indeterminate) checkbox — starts tri-state and, on
+// activation, commits a concrete `true` and clears the overlay (the APG default,
+// O3): the consumer owns `indeterminate`, so the story wires it down alongside
+// `checked`. Deriving mixed from child selection is caller logic; here it is a
+// simple parent-of-group demo.
+const MixedCheckbox = () => {
+  const [checked, setChecked] = useState(false)
+  const [indeterminate, setIndeterminate] = useState(true)
+  return (
+    <Toggle
+      variant="checkbox"
+      checked={checked}
+      indeterminate={indeterminate}
+      onChange={(next) => {
+        setChecked(next)
+        setIndeterminate(false)
+      }}
+    >
+      Mixed
+    </Toggle>
+  )
+}
+
 export const Default: Story = {
   render: () => (
     // No wrapper styling: the page renders Toggles 1:1 with the engine; layout
@@ -175,59 +198,32 @@ export const Default: Story = {
           </Stack>
         </Stack>
       </StoryBlock>
-    </Stack>
-  ),
-}
 
-// A controlled mixed (indeterminate) checkbox — starts tri-state and, on
-// activation, commits a concrete `true` and clears the overlay (the APG default,
-// O3): the consumer owns `indeterminate`, so the story wires it down alongside
-// `checked`. Deriving mixed from child selection is caller logic; here it is a
-// simple parent-of-group demo.
-const MixedCheckbox = () => {
-  const [checked, setChecked] = useState(false)
-  const [indeterminate, setIndeterminate] = useState(true)
-  return (
-    <Toggle
-      variant="checkbox"
-      checked={checked}
-      indeterminate={indeterminate}
-      onChange={(next) => {
-        setChecked(next)
-        setIndeterminate(false)
-      }}
-    >
-      Mixed
-    </Toggle>
-  )
-}
-
-// The `.toggleStyle(.checkbox)` analogue (macOS-family `CheckboxToggleStyle`) —
-// a leading rounded-square glass box with a trailing label, no thumb / no
-// liquid-lens. Drives the checkbox e2e + a11y + screenshot matrix
-// (toggle.checkbox.e2e.spec.ts). Each sample's accessible name comes from its
-// visible text label; the checked/mixed box tint auto-defaults to accent (O1).
-export const Checkbox: Story = {
-  render: () => (
-    <Stack>
+      {/* The `.toggleStyle(.checkbox)` analogue (macOS-family
+          `CheckboxToggleStyle`) — a leading rounded-square glass box with a
+          trailing label, no thumb / no liquid-lens. Drives the checkbox e2e +
+          a11y + screenshot matrix (toggle.checkbox.e2e.spec.ts). Each sample's
+          accessible name comes from its visible text label, prefixed "Checkbox"
+          so it stays distinct from the switch samples above on this same page;
+          the checked/mixed box tint auto-defaults to accent (O1). */}
       <StoryBlock
-        title="States & Content"
+        title="Checkbox style"
         details="Checkbox toggleStyle — off (empty bordered box), on (accent fill + checkmark), mixed (accent fill + dash, from the tri-state allowsMixedState lineage), disabled, and the small·regular size axis. On/off is the glyph, not colour alone (ADR-0019)."
       >
         <Row gap="var(--lq-space-16)" align="center">
-          <Toggle variant="checkbox">Off</Toggle>
+          <Toggle variant="checkbox">Checkbox off</Toggle>
           <Toggle variant="checkbox" defaultChecked>
-            On
+            Checkbox on
           </Toggle>
           <MixedCheckbox />
           <Toggle variant="checkbox" disabled>
-            Disabled off
+            Checkbox disabled
           </Toggle>
           <Toggle variant="checkbox" size="small" defaultChecked>
-            Small on
+            Checkbox small on
           </Toggle>
           <Toggle variant="checkbox" size="small">
-            Small off
+            Checkbox small off
           </Toggle>
         </Row>
       </StoryBlock>
