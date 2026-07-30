@@ -84,7 +84,7 @@ export interface AlertAction {
   readonly id: string
   /** The visible button label (also its accessible name). */
   readonly label: string
-  /** Semantic role: `default` (plain), `cancel` (bold, the dismiss), `destructive` (red). */
+  /** Semantic role: `default` (plain), `cancel` (the dismiss — no visual emphasis), `destructive` (red). */
   readonly role?: AlertActionRole
   /** Run when the action is activated; the alert then closes. */
   readonly onPress?: () => void

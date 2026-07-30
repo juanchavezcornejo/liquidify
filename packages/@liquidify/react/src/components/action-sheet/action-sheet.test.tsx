@@ -3,13 +3,13 @@
  *
  * ActionSheet is the anchored action menu — the web analogue of SwiftUI
  * `.confirmationDialog(_:isPresented:titleVisibility:)`. It composes the `Popup`
- * primitive (anchor + dismissal, no scrim, no caret) and owns an optional header
+ * primitive (anchor + dismissal, no scrim) and owns an optional header
  * (shown only when `titleVisibility="visible"`) and a vertical list of
  * role-coded action rows that run `onPress` then close.
  *
  * Rows carry a consumer-supplied stable `id` (audit §16.6 / §6.5): they are
  * keyed and roving/active-item reconciled by `id`, never `role + label`. The
- * `cancel` role renders bold; focus leaving the menu is a fourth dismissal path
+ * every role renders regular weight; focus leaving the menu is a fourth dismissal path
  * (APG). Open state rides the shared `useControllableState` machine (§6.1).
  *
  * Coverage target (ADR-0002): 100% line.
@@ -82,12 +82,10 @@ describe("ActionSheet — trigger + open/close", () => {
     expect(screen.getByRole("menuitem", { name: "Take Photo" })).toBeInTheDocument()
   })
 
-  it("renders the panel as a glass Popup surface with no caret", () => {
+  it("renders the panel as a glass Popup surface", () => {
     render(<ActionSheet trigger={trigger} actions={[{ id: "photo", label: "Take Photo" }]} defaultOpen />)
     const panel = document.querySelector(".lq-action-sheet") as HTMLElement
     expect(panel).toHaveClass("lq-glass")
-    // The sheet reuses the Modal/Alert card look — anchored, but no caret nub.
-    expect(document.querySelector(".lq-popup-caret")).not.toBeInTheDocument()
   })
 
   it("defaults the panel glass material to frosted (matching Alert)", () => {
@@ -160,13 +158,13 @@ describe("ActionSheet — actions", () => {
 })
 
 // ---------------------------------------------------------------------------
-// 2a. Role weight — cancel is bold, the rest regular (audit P2)
+// 2a. Role weight — every role regular, cancel included (audit P2)
 // ---------------------------------------------------------------------------
 describe("ActionSheet — role weight", () => {
   const weightOf = (name: string): string | null =>
     screen.getByRole("menuitem", { name }).querySelector(".lq-text")?.getAttribute("data-weight") ?? null
 
-  it("renders the cancel role bold", () => {
+  it("renders the cancel role regular, not bold", () => {
     render(
       <ActionSheet
         trigger={trigger}
@@ -177,13 +175,13 @@ describe("ActionSheet — role weight", () => {
         defaultOpen
       />,
     )
-    expect(weightOf("Cancel")).toBe("bold")
+    expect(weightOf("Cancel")).toBe("regular")
   })
 
-  // Spec ## States `action-cancel`: the cancel-role row renders bold weight
-  // AND carries the `cancel` menuitem role semantics (data-role), still an
-  // activatable menuitem like any other action.
-  it("action-cancel: the cancel row is bold and role-coded", () => {
+  // Spec ## States `action-cancel`: the cancel-role row renders at regular
+  // weight like a default row AND carries the `cancel` menuitem role semantics
+  // (data-role), still an activatable menuitem like any other action.
+  it("action-cancel: the cancel row is regular weight and role-coded", () => {
     render(
       <ActionSheet
         trigger={trigger}
@@ -196,7 +194,7 @@ describe("ActionSheet — role weight", () => {
     )
     const cancel = screen.getByRole("menuitem", { name: "Cancel" })
     expect(cancel).toHaveAttribute("data-role", "cancel")
-    expect(weightOf("Cancel")).toBe("bold")
+    expect(weightOf("Cancel")).toBe("regular")
   })
 
   it("keeps default and destructive rows regular weight", () => {
@@ -213,8 +211,8 @@ describe("ActionSheet — role weight", () => {
     )
     expect(weightOf("Take Photo")).toBe("regular")
     expect(weightOf("Delete")).toBe("regular")
-    // Sanity: cancel is the only bold row.
-    expect(weightOf("Cancel")).toBe("bold")
+    // Sanity: cancel is no exception — no row is bold.
+    expect(weightOf("Cancel")).toBe("regular")
   })
 })
 

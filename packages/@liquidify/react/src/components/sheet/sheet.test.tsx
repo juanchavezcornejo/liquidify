@@ -841,3 +841,144 @@ describe("Sheet — gesture guard coverage", () => {
     expect(heightVar()).toBe("50dvh")
   })
 })
+
+// ---------------------------------------------------------------------------
+// Motion downgrade — `data-glass-motion` (perf). The Chrome glass material is a
+// url() SVG refraction filter inside backdrop-filter, which Blink re-rasterises
+// on the MAIN THREAD every frame the backdrop changes — so while the sheet is
+// in motion (enter slide, exit slide, drag, detent snap) the card stamps
+// `data-glass-motion`, and glass.css swaps the warp for composited blur+
+// saturate. The stamp lifts when the motion settles: the panel's enter
+// animationend, or the card's block-size transitionend after a snap. Stamped
+// only when motion can actually play (matchMedia present, reduced-motion off) —
+// except the drag stamp, which guards a real per-frame cost regardless.
+// ---------------------------------------------------------------------------
+describe("Sheet — motion downgrade (data-glass-motion)", () => {
+  const originalHeight = window.innerHeight
+  beforeEach(() => {
+    Object.defineProperty(window, "innerHeight", { value: 1000, configurable: true, writable: true })
+    vi.stubGlobal("matchMedia", (q: string) => ({
+      matches: false, // motion allowed
+      media: q,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+    }))
+  })
+  afterEach(() => {
+    Object.defineProperty(window, "innerHeight", { value: originalHeight, configurable: true, writable: true })
+    vi.unstubAllGlobals()
+  })
+
+  const panelEl = (): HTMLElement => card().parentElement as HTMLElement
+  /** The enter slide finished — the panel's own `lq-sheet-in` animationend. */
+  const settleEnter = (): void => {
+    fireEvent(panelEl(), Object.assign(new Event("animationend", { bubbles: true }), { animationName: "lq-sheet-in" }))
+  }
+  /** The detent-snap height transition finished on the card. */
+  const settleSnap = (): void => {
+    fireEvent(card(), Object.assign(new Event("transitionend", { bubbles: true }), { propertyName: "block-size" }))
+  }
+
+  it("stamps the downgrade on the card for the enter slide", () => {
+    render(<Sheet aria-label="Details" defaultOpen />)
+    expect(card()).toHaveAttribute("data-glass-motion")
+  })
+
+  it("lifts the downgrade when the enter slide settles", () => {
+    render(<Sheet aria-label="Details" defaultOpen />)
+    settleEnter()
+    expect(card()).not.toHaveAttribute("data-glass-motion")
+  })
+
+  it("a bubbled child animationend does not lift the downgrade", () => {
+    render(
+      <Sheet aria-label="Details" defaultOpen>
+        <div data-testid="kid" />
+      </Sheet>,
+    )
+    fireEvent(
+      screen.getByTestId("kid"),
+      Object.assign(new Event("animationend", { bubbles: true }), { animationName: "lq-sheet-in" }),
+    )
+    expect(card()).toHaveAttribute("data-glass-motion")
+  })
+
+  it("a different animation's animationend does not lift the downgrade", () => {
+    render(<Sheet aria-label="Details" defaultOpen />)
+    fireEvent(panelEl(), Object.assign(new Event("animationend", { bubbles: true }), { animationName: "lq-fade" }))
+    expect(card()).toHaveAttribute("data-glass-motion")
+  })
+
+  it("never stamps the enter downgrade under reduced motion (no animation ever plays)", () => {
+    vi.stubGlobal("matchMedia", (q: string) => ({
+      matches: true, // prefers-reduced-motion: reduce
+      media: q,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+    }))
+    render(<Sheet aria-label="Details" defaultOpen />)
+    expect(card()).not.toHaveAttribute("data-glass-motion")
+  })
+
+  it("re-stamps for a drag and lifts when the snap transition settles", () => {
+    render(<Sheet aria-label="Details" detents={["medium", "large"]} defaultOpen />)
+    settleEnter()
+    pointer.down(handleEl(), 500)
+    expect(card()).toHaveAttribute("data-glass-motion")
+    pointer.move(50)
+    pointer.up(50) // → snaps to the large detent, block-size transition in flight
+    expect(card()).toHaveAttribute("data-glass-motion")
+    settleSnap()
+    expect(card()).not.toHaveAttribute("data-glass-motion")
+  })
+
+  it("a transitionend for another property does not lift the downgrade", () => {
+    render(<Sheet aria-label="Details" detents={["medium", "large"]} defaultOpen />)
+    settleEnter()
+    pointer.down(handleEl(), 500)
+    pointer.move(50)
+    pointer.up(50)
+    fireEvent(card(), Object.assign(new Event("transitionend", { bubbles: true }), { propertyName: "opacity" }))
+    expect(card()).toHaveAttribute("data-glass-motion")
+  })
+
+  it("a no-move release lifts the downgrade immediately (no transition will fire)", () => {
+    render(<Sheet aria-label="Details" detents={["medium", "large"]} defaultOpen />)
+    settleEnter()
+    pointer.down(handleEl(), 500)
+    pointer.up(500) // released at the resting height → nothing to animate
+    expect(card()).not.toHaveAttribute("data-glass-motion")
+  })
+
+  it("an aborted drag settles back and lifts on the snap-back transitionend", () => {
+    render(<Sheet aria-label="Details" detents={["medium", "large"]} defaultOpen />)
+    settleEnter()
+    pointer.down(handleEl(), 500)
+    pointer.move(300) // height now differs from the resting detent
+    pointer.cancel(300)
+    expect(card()).toHaveAttribute("data-glass-motion") // snap-back in flight
+    settleSnap()
+    expect(card()).not.toHaveAttribute("data-glass-motion")
+  })
+
+  it("keeps the downgrade for the whole exit slide (stamped on the exit-remounted card)", () => {
+    render(<Sheet aria-label="Details" defaultOpen />)
+    settleEnter()
+    expect(card()).not.toHaveAttribute("data-glass-motion")
+    fireEvent.keyDown(document, { key: "Escape" })
+    const exiting = document.querySelector(".lq-sheet") as HTMLElement | null
+    expect(exiting).not.toBeNull()
+    expect(exiting).toHaveAttribute("data-glass-motion")
+  })
+
+  it("a drag-dismiss exits with the downgrade stamped", () => {
+    render(<Sheet aria-label="Details" detents={["medium"]} defaultOpen />)
+    settleEnter()
+    pointer.down(handleEl(), 500)
+    pointer.move(950) // far past the smallest detent → dismiss on release
+    pointer.up(950)
+    const exiting = document.querySelector(".lq-sheet") as HTMLElement | null
+    expect(exiting).not.toBeNull()
+    expect(exiting).toHaveAttribute("data-glass-motion")
+  })
+})

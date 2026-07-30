@@ -79,8 +79,11 @@ test.describe("Sheet", () => {
     // Let the enter animation fully settle before grabbing the handle: a drag
     // that starts while the card is still translating reads a moving geometry
     // and can end short of the dismiss threshold under parallel-worker load.
+    // The slide runs on the PANEL — the card's PARENT (`.lq-overlay-panel`), not
+    // the card — so awaiting the card's own subtree returns immediately and the
+    // drag reads a still-rising handle roughly 400px below its resting position.
     await page
-      .locator(".lq-sheet")
+      .locator(".lq-overlay-sheet .lq-overlay-panel")
       .evaluate((el) => Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished)).catch(() => {}))
     const box = await handle.boundingBox()
     if (box === null) throw new Error("no handle box")

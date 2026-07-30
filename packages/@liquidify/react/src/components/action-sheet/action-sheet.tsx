@@ -17,7 +17,7 @@
  * The panel reuses {@link Alert}'s / {@link Modal}'s look and feel — the same
  * frosted glass default, card padding, and tonal action pills — so an anchored
  * ActionSheet and a centered Alert read as one family; only the anchoring (no
- * scrim, no caret) differs.
+ * scrim) differs.
  *
  * @remarks
  * Spec: LQ-729. The panel's surface is the Liquid Glass material rendered by
@@ -36,9 +36,10 @@
  * Each row is keyed and roving/active-item reconciled by its consumer-supplied
  * stable `id` (audit §16.6 / §6.5 collection identity, via `shared/collection`),
  * never `role + label`; a duplicate `id` is a dev-mode error. Labels route
- * through the shared `TextLabel` guard (ADR-0028): the `cancel` role renders
- * `weight="bold"` (Apple's emphasised/separated Cancel), `default`/`destructive`
- * stay `weight="regular"`. The header `title`/`message` route through the same
+ * through the shared `TextLabel` guard (ADR-0028) at `weight="regular"` for
+ * every role — `cancel` carries no weight emphasis; roles are distinguished by
+ * label text, `data-role`, and (for `destructive`) colour. The header
+ * `title`/`message` route through the same
  * guard and accept per-instance typography via `labelProps`/`messageProps`.
  *
  * The open state is a *presentation* triad
@@ -93,7 +94,7 @@ export interface ActionSheetAction {
   readonly id: string
   /** The visible row label (also its accessible name). */
   readonly label: string
-  /** Semantic role: `default` (plain), `cancel` (bold), `destructive` (red). */
+  /** Semantic role: `default` (plain), `cancel` (dismiss), `destructive` (red). */
   readonly role?: ActionSheetActionRole
   /** Run when the row is activated; the sheet then closes. */
   readonly onPress?: () => void
@@ -291,9 +292,11 @@ export const ActionSheet = ({
                 onKeyDown={onMenuKeyDown}
               >
                 {/* Label routes through the shared TextLabel guard (the same
-                    guard shared/menu-row uses); cancel renders bold, the rest
-                    regular (Apple's emphasised/separated Cancel). */}
-                <TextLabel variant="body" color="inherit" weight={role === "cancel" ? "bold" : "regular"}>
+                    guard shared/menu-row uses). Every role renders regular —
+                    `cancel` is NOT emphasised by weight; it is distinguished by
+                    its label and its `data-role`, and `destructive` by colour +
+                    label. */}
+                <TextLabel variant="body" color="inherit" weight="regular">
                   {action.label}
                 </TextLabel>
               </button>

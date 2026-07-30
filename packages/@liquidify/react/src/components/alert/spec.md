@@ -73,7 +73,7 @@ inherited glass `material`.
 | `actions: () -> View` (Buttons) | `actions: AlertAction[]` | `{ id, label, role?, onPress?, disabled? }`; each action carries a stable, consumer-supplied `id` — rows key by `id` (never `role+label`), duplicate labels are supported, a duplicate `id` or an empty collection is a dev-time error; activation runs `onPress` then closes |
 | `Button.id` (collection identity) | `AlertAction.id: string` | required; the React key + collection identity (§16.6) |
 | `Button(role: .destructive)` | `role: "destructive"` | red label (`--lq-color-action-destructive`) |
-| `Button(role: .cancel)` | `role: "cancel"` | bold label; the Escape / scrim-dismiss default |
+| `Button(role: .cancel)` | `role: "cancel"` | no visual emphasis — rendered like a `default` pill (Button's `cancel` role is a semantic hook only); the Escape / scrim-dismiss default |
 | `Button(…).disabled(_:)` | `disabled?: boolean` | Shape N — native `disabled` on `<Button>`, no `aria-disabled`; hard-suppressed (no `onPress`, no close) |
 | `actions: { TextField(…) }` | `children` | accessory slot above the buttons (**children role: accessory**) |
 | `.font(_:)` / `.foregroundStyle(_:)` on the title | `labelProps?: LabelProps` | shared `Pick<TextProps,…>`; spread **last** into the title `TextLabel`, so a consumer override wins over the computed `title3`/`bold`/`primary` (message present) vs `body`/`secondary` (title-only) default |
@@ -176,8 +176,12 @@ selectors, not inline `style`.
 - **Action button:** composes `<Button variant="plain">` as a shadowless tonal
   pill — shared `--lq-alert-control-fill` (a solid grey, darker in light /
   clearer in dark via `light-dark()`), `--lq-radius-pill`, `--lq-space-12` inset
-  (symmetric, matching a prominent `<TextField>`), gap `--lq-space-8`; hover
-  scales up (`--lq-motion-hover-scale`). Label is default weight for every role;
+  (symmetric, matching a prominent `<TextField>`), gap `--lq-space-8`. **Hover**
+  scales up (`--lq-motion-hover-scale`) and re-points `--lq-button-fill` at
+  `--lq-alert-control-fill-hover` — two steps along the system-grey ramp, which
+  inverts by scheme, so the hovered pill reads lighter on light (gray-2 →
+  gray-4) and darker on dark (gray-3 → gray-5); it mirrors ActionSheet's row
+  hover. Label is default weight for every role;
   colour per `data-role`: neutral (role-less / `cancel`) →
   `--lq-color-label-secondary-*`, `destructive` → `--lq-color-action-destructive`.
 - **Accessory controls:** a control in the accessory slot (`<TextField

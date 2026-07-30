@@ -96,6 +96,42 @@ const detentVh = (detent: SheetDetent): number =>
   typeof detent === "object" ? clamp(detent.fraction * 100, 0, 100) : DETENT_VH[detent]
 
 /**
+ * Whether presentation motion can actually play — mirrors Overlay's gate: a
+ * `matchMedia` environment (not SSR/jsdom) with reduced motion off. When it
+ * can't, the enter/exit `data-glass-motion` stamp is skipped entirely (no
+ * animation frame ever needs the downgrade, and nothing would lift it).
+ */
+const canAnimate = (): boolean =>
+  typeof window !== "undefined" &&
+  typeof window.matchMedia === "function" &&
+  !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+
+/**
+ * Write the card's `--lq-sheet-height` and lift the `data-glass-motion`
+ * downgrade once the height has SETTLED: immediately when the write is a no-op
+ * (same value → the block-size transition will never fire), else on the card's
+ * own block-size `transitionend`/`transitioncancel`. Keeping the stamp for the
+ * whole snap matters because the animated resize re-runs the backdrop filter
+ * over the changing region every frame (the warp is the main-thread killer).
+ */
+const settleHeight = (card: HTMLDivElement, vh: number): void => {
+  const next = `${vh}dvh`
+  if (card.style.getPropertyValue("--lq-sheet-height") === next) {
+    card.removeAttribute("data-glass-motion")
+  } else {
+    const onSettle = (e: TransitionEvent): void => {
+      if (e.target !== card || e.propertyName !== "block-size") return
+      card.removeEventListener("transitionend", onSettle)
+      card.removeEventListener("transitioncancel", onSettle)
+      card.removeAttribute("data-glass-motion")
+    }
+    card.addEventListener("transitionend", onSettle)
+    card.addEventListener("transitioncancel", onSettle)
+  }
+  card.style.setProperty("--lq-sheet-height", next)
+}
+
+/**
  * Props for {@link Sheet}.
  *
  * `ref` is narrowed to `Ref<HTMLDivElement>` (charter §4) — the concrete
@@ -190,9 +226,14 @@ export const Sheet = ({
   // back to the full detent on the exit remount (the "goes back then closes"
   // jump). Cleared on the next open.
   const dismissVh = useRef<number | null>(null)
+  // Where the presentation motion stands: `"enter"` from mount/reopen until the
+  // panel's enter-slide animationend, `"settled"` after. Drives the enter leg of
+  // the `data-glass-motion` stamp (the Chrome warp downgrade — see glass.css).
+  const motionRef = useRef<"enter" | "settled">("enter")
   const prevOpen = useRef(resolvedOpen)
   if (resolvedOpen && !prevOpen.current) {
     dismissVh.current = null
+    motionRef.current = "enter"
     // Re-present at the FIRST detent. The reset lives on the OPEN edge — never
     // on close — so an exit after a drag-snap to a later detent keeps the
     // pre-close height for the whole exit animation instead of snapping back
@@ -206,12 +247,22 @@ export const Sheet = ({
   const setCard = useCallback(
     (el: HTMLDivElement | null): void => {
       cardRef.current = el
+      if (el === null) return
       // Height on every attach (incl. the exit remount): the frozen drag-dismiss
       // height if closing mid-drag, else the resting detent. A drag never triggers
       // a re-render mid-gesture, so this never clobbers an in-flight drag height.
-      if (el !== null) el.style.setProperty("--lq-sheet-height", `${dismissVh.current ?? restingVh}dvh`)
+      el.style.setProperty("--lq-sheet-height", `${dismissVh.current ?? restingVh}dvh`)
+      // Warp downgrade while the card is in presentation motion (glass.css):
+      // stamped whenever the enter slide has not settled (mount / reopen — a
+      // detents-driven re-attach at rest matches neither) or the card is the
+      // exit remount (`!resolvedOpen` → the whole exit slide stays cheap; the
+      // node unmounts at its end, so nothing needs to lift it). Skipped when
+      // motion can't play at all (reduced motion / no matchMedia).
+      if (canAnimate() && (motionRef.current === "enter" || !resolvedOpen)) {
+        el.setAttribute("data-glass-motion", "")
+      }
     },
-    [restingVh],
+    [restingVh, resolvedOpen],
   )
 
   // The consumer's inherited `ref` observes the same node — the glass dialog
@@ -244,6 +295,23 @@ export const Sheet = ({
     [],
   )
 
+  // Lift the enter-leg warp downgrade when the enter slide settles. The slide
+  // runs on Overlay's PANEL (the card's parent), so listen there — and guard on
+  // the target + keyframe name, because child animations bubble through the
+  // panel too. Re-armed on every reopen (the open edge resets motionRef).
+  useEffect(() => {
+    if (!resolvedOpen) return
+    const panel = cardRef.current?.parentElement
+    if (panel == null) return
+    const onEnd = (e: Event): void => {
+      if (e.target !== panel || (e as globalThis.AnimationEvent).animationName !== "lq-sheet-in") return
+      motionRef.current = "settled"
+      cardRef.current?.removeAttribute("data-glass-motion")
+    }
+    panel.addEventListener("animationend", onEnd)
+    return () => panel.removeEventListener("animationend", onEnd)
+  }, [resolvedOpen])
+
   // The resize gesture — owned by the top pan region (`.lq-sheet-handle`), not
   // the card, so the body content stays interactive. Pointer capture keeps the
   // drag tracking when the pointer leaves the strip; the height tracks the
@@ -259,6 +327,11 @@ export const Sheet = ({
     const startY = event.clientY
     const startVh = restingVh
     card.setAttribute("data-dragging", "") // suppress the block-size snap transition
+    // Warp downgrade for the whole gesture + the snap that follows it — the
+    // per-frame resize re-filters the backdrop either way (glass.css). Lifted by
+    // settleHeight once the release/abort height settles; a dismiss keeps it
+    // through the exit slide instead (the exit remount re-stamps it anyway).
+    card.setAttribute("data-glass-motion", "")
     try {
       handle.setPointerCapture(pointerId)
     } catch {
@@ -299,7 +372,7 @@ export const Sheet = ({
         setOpen(false)
         return
       }
-      card.style.setProperty("--lq-sheet-height", `${nearest}dvh`) // animate the snap
+      settleHeight(card, nearest) // animate the snap; lifts data-glass-motion on settle
       const index = stops.indexOf(nearest)
       if (index !== activeIndex) setActiveIndex(index)
     }
@@ -309,7 +382,7 @@ export const Sheet = ({
     const abort = (abortEvent: Event): void => {
       if ("pointerId" in abortEvent && (abortEvent as PointerEvent).pointerId !== pointerId) return
       end()
-      card.style.setProperty("--lq-sheet-height", `${restingVh}dvh`)
+      settleHeight(card, restingVh) // snap back; lifts data-glass-motion on settle
     }
 
     const registrations: readonly [EventTarget, string, EventListener][] = [
