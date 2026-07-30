@@ -131,6 +131,11 @@ ALLOW_GLOBS = [
     '*.test.tsx',
     '*.test.ts',
     '*.stories.tsx',
+    # An e2e spec asserts what a story RENDERS, and stories are already exempt:
+    # ColorPicker's story seeds `defaultValue="#ff2d55"`, so the spec asserting
+    # `toHaveValue("#ff2d55")` is reading back test DATA, not authoring a style.
+    # Same category as the unit tests above — nothing here is ever shipped CSS.
+    '*.e2e.spec.ts',
     '**/__screenshots__/**',
     # LiquidTokenProvider is the sanctioned consumer token-override seam (A21):
     # it writes raw, consumer-supplied `--lq-*` custom-property VALUES onto its
