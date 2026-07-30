@@ -368,7 +368,14 @@ export const Gauge = ({
             <TextLabel>{label}</TextLabel>
           </span>
           <div className="lq-gauge-arc">
-            <span className="lq-gauge-arc-track" />
+            {/* The notch wrapper exists only to carry the thumb-hole mask: one
+                mask LAYER per element, because a second layer on the track
+                crashes the WebKit renderer once a page holds several gauges
+                (see the .lq-gauge-arc-notch note in styles.css). Nesting the
+                two masks intersects them exactly as mask-composite did. */}
+            <span className="lq-gauge-arc-notch">
+              <span className="lq-gauge-arc-track" />
+            </span>
             <span className="lq-gauge-arc-tick" />
             {hasCurrentValue ? (
               <span id={currentValueId} className="lq-gauge-arc-current">

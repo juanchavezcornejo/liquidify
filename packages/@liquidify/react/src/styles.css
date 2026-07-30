@@ -6247,10 +6247,37 @@
    label-primary band (NOT the faint label-secondary groove of a capacity
    style), notched by a transparent thumb-hole around the moving dot so the
    background shows straight through the gap — the angular analogue of the
-   .lq-gauge-line-track::before radial subtract. Two mask layers, intersected:
-   layer 1 trims the conic sweep to the ring band; layer 2 punches the hole at
-   the tick's cartesian position (centre + ring-radius·[sin, -cos] of the
-   shared arc angle). Hole radius = tick diameter, matching the linear gap. */
+   .lq-gauge-line-track::before radial subtract. The two masks are NESTED, one
+   layer per element, rather than composited as two layers on one element:
+   .lq-gauge-arc-notch punches the hole at the tick's cartesian position
+   (centre + ring-radius·[sin, -cos] of the shared arc angle, hole radius = tick
+   diameter, matching the linear gap) and clips its subtree; the track inside it
+   trims the conic sweep to the ring band. Nesting intersects them exactly as
+   `mask-composite: intersect` did, and renders identically.
+
+   Single-layer is load-bearing, not stylistic: a SECOND mask layer on the arc
+   track kills the WebKit renderer outright once a page carries ~5 gauges and
+   something resolves style across all of them (an axe scan does). Any second
+   layer triggers it — the operator and the trig in the hole's position are both
+   irrelevant — so keep one mask layer per element here. */
+.lq-gauge-arc-notch {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  mask: radial-gradient(
+    circle at calc(50% + var(--lq-gauge-arc-r) * sin(var(--lq-gauge-arc-angle)))
+      calc(50% - var(--lq-gauge-arc-r) * cos(var(--lq-gauge-arc-angle))),
+    transparent var(--lq-gauge-tick-d, var(--lq-space-12)),
+    #000 var(--lq-gauge-tick-d, var(--lq-space-12))
+  );
+  -webkit-mask: radial-gradient(
+    circle at calc(50% + var(--lq-gauge-arc-r) * sin(var(--lq-gauge-arc-angle)))
+      calc(50% - var(--lq-gauge-arc-r) * cos(var(--lq-gauge-arc-angle))),
+    transparent var(--lq-gauge-tick-d, var(--lq-space-12)),
+    #000 var(--lq-gauge-tick-d, var(--lq-space-12))
+  );
+}
+
 .lq-gauge-arc-track {
   position: absolute;
   inset: 0;
@@ -6261,24 +6288,8 @@
       var(--lq-gauge-arc-sweep, 230deg),
     transparent var(--lq-gauge-arc-sweep, 230deg) 360deg
   );
-  mask:
-    radial-gradient(farthest-side, transparent var(--lq-gauge-ring-inset), #000 var(--lq-gauge-ring-inset)),
-    radial-gradient(
-      circle at calc(50% + var(--lq-gauge-arc-r) * sin(var(--lq-gauge-arc-angle)))
-        calc(50% - var(--lq-gauge-arc-r) * cos(var(--lq-gauge-arc-angle))),
-      transparent var(--lq-gauge-tick-d, var(--lq-space-12)),
-      #000 var(--lq-gauge-tick-d, var(--lq-space-12))
-    );
-  mask-composite: intersect;
-  -webkit-mask:
-    radial-gradient(farthest-side, transparent var(--lq-gauge-ring-inset), #000 var(--lq-gauge-ring-inset)),
-    radial-gradient(
-      circle at calc(50% + var(--lq-gauge-arc-r) * sin(var(--lq-gauge-arc-angle)))
-        calc(50% - var(--lq-gauge-arc-r) * cos(var(--lq-gauge-arc-angle))),
-      transparent var(--lq-gauge-tick-d, var(--lq-space-12)),
-      #000 var(--lq-gauge-tick-d, var(--lq-space-12))
-    );
-  -webkit-mask-composite: source-in;
+  mask: radial-gradient(farthest-side, transparent var(--lq-gauge-ring-inset), #000 var(--lq-gauge-ring-inset));
+  -webkit-mask: radial-gradient(farthest-side, transparent var(--lq-gauge-ring-inset), #000 var(--lq-gauge-ring-inset));
 }
 
 /* Rounded end-caps for the arc track — the two ends of the 230deg sweep get a

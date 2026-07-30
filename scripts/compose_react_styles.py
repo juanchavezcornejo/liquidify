@@ -91,27 +91,27 @@ SECTIONS: list[tuple[int, str]] = [
     (5702, "menu"),
     (5834, "empty-state"),
     (5942, "gauge"),
-    (6379, "disclosure-group"),
-    (6568, "labeled-content"),
-    (6621, "link"),
-    (6681, "label"),
-    (6724, "group-box"),
-    (6803, "_shared_solid"),
-    (6882, "_shared_card"),
-    (6910, "form"),
-    (7024, "divider"),
-    (7065, "date-picker"),
-    (7318, "page-control"),
-    (7461, "banner"),
+    (6390, "disclosure-group"),
+    (6579, "labeled-content"),
+    (6632, "link"),
+    (6692, "label"),
+    (6735, "group-box"),
+    (6814, "_shared_solid"),
+    (6893, "_shared_card"),
+    (6921, "form"),
+    (7035, "divider"),
+    (7076, "date-picker"),
+    (7329, "page-control"),
+    (7472, "banner"),
     # SearchField removed (SwiftUI has no SearchField view — `.searchable` is a
     # container modifier): TextField absorbed the search surface (leading icon,
     # in-field clear, type="search", Enter-submits / Escape-clears), so its whole
     # banner-to-banner block was cut from styles.css and the owner entry with it.
     # LQ-750 Combobox removed (no SwiftUI ComboBox to mirror): its whole
     # banner-to-banner block was cut from styles.css too.
-    (7700, "text-editor"),
-    (7866, "tabs"),
-    (8032, "color-picker"),
+    (7711, "text-editor"),
+    (7877, "tabs"),
+    (8043, "color-picker"),
 ]
 
 # Components that reuse another component's selectors as descendants (genuine
