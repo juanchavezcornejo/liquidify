@@ -18,7 +18,13 @@ from scripts.checks._component_ast import component_of
 from scripts.lib.report import CheckReport
 
 ROW_RE = re.compile(r"^\|\s*`?([A-Za-z][\w-]*)`?\s*\|")
-_SKIP_TOKENS = {"state", "behaviour", "behavior"}
+# `## States` carries two tables: the state list, then the transition matrix.
+# The row regex reads the first cell of BOTH, so the matrix contributes its
+# `From` header and its `any` wildcard (the row standing for "every state").
+# Neither names a state a test could assert. `from` slipped through unnoticed
+# because it substring-matches the `import … from …` in every test file; `any`
+# does not, and rejected a push on a spec whose states were all covered.
+_SKIP_TOKENS = {"state", "behaviour", "behavior", "from", "any"}
 
 
 def _states_from_spec(spec_text: str) -> list[str]:
