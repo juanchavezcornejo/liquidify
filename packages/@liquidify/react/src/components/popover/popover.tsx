@@ -1,17 +1,16 @@
 "use client"
 
 /**
- * Popover — the anchored, caret-bearing free-form disclosure of the
+ * Popover — the anchored free-form disclosure of the
  * `@liquidify/react` package (LQ-726).
  *
  * The web analogue of SwiftUI
  * `.popover(isPresented:attachmentAnchor:arrowEdge:content:)`: a floating glass
- * bubble anchored to its trigger, **with a caret nub** pointing at the anchor
- * (contrast {@link ActionSheet}, which shares the primitive but hides its
- * caret). It composes the shared {@link Popup} primitive (portal, anchoring,
- * dismissal, ARIA) with the caret ENABLED and a `role="dialog"` panel carrying
- * arbitrary free-form `children` — contrast ActionSheet's role-coded `actions[]`
- * `role="menu"` rows.
+ * bubble anchored to its trigger (contrast {@link ActionSheet}, which shares
+ * the primitive but carries role-coded rows). It composes the shared
+ * {@link Popup} primitive (portal, anchoring, dismissal, ARIA) with a
+ * `role="dialog"` panel carrying arbitrary free-form `children` — contrast
+ * ActionSheet's role-coded `actions[]` `role="menu"` rows.
  *
  * Popover is a **non-modal** disclosure: no scrim, no focus trap. It dismisses
  * on an outside pointer-down, `Escape` (focus restored to the trigger), or
@@ -29,8 +28,7 @@
  *
  * The panel's surface is Popup's `GlassPrimitive` (glass is obligatory,
  * ADR-0012/D3, defaulting to `frosted` to match Alert / ActionSheet); Popover
- * styles its content only and never mounts the engine itself. The caret carries
- * no glass — it is a solid nub tinted to the bubble surface colour.
+ * styles its content only and never mounts the engine itself.
  *
  * The open state is a *presentation* triad (`open` / `defaultOpen` /
  * `onOpenChange`, ADR-0015), owned by the shared `useControllableState` machine
@@ -66,7 +64,7 @@ export interface PopoverProps extends PresentationalProps<HTMLDivElement> {
   /** Free-form body of the bubble. */
   readonly children: ReactNode
 
-  /** Which side of the trigger the bubble sits on (the caret follows). Defaults to `"bottom"`. */
+  /** Which side of the trigger the bubble sits on. Defaults to `"bottom"`. */
   readonly placement?: PopoverPlacement
 
   /** Cross-axis alignment of the bubble. Defaults to `"center"`. */
@@ -89,7 +87,7 @@ export interface PopoverProps extends PresentationalProps<HTMLDivElement> {
 }
 
 /**
- * The anchored, caret-bearing free-form disclosure. See {@link PopoverProps}.
+ * The anchored free-form disclosure. See {@link PopoverProps}.
  */
 export const Popover = ({
   trigger,
@@ -130,7 +128,6 @@ export const Popover = ({
       <Popup.Content
         ref={ref}
         role="dialog"
-        caret
         closeOnFocusOut
         focusOnOpen
         material={material ?? "frosted"}

@@ -21,27 +21,72 @@ tint-independent.
 The SwiftUI analogue is `TextField(_:text:)` / `SecureField(_:text:)` with
 `.textFieldStyle(.automatic | .plain | .roundedBorder)`.
 
+TextField is also the catalog's **search field**: a leading `icon` slot, an
+in-field `clearable` button, `type="search"`, and the `onSubmit` / Escape-clear
+keyboard contract compose the `.searchable(text:prompt:)` affordance without a
+second component. SwiftUI has no `SearchField` view — search is a modifier on a
+container, and its field is `UISearchTextField` / `NSSearchField` — so the
+library ships one field with a search-shaped surface rather than a parallel
+control with a duplicate value/disabled/readOnly/a11y contract. Scope bars and
+the outer cancel button are not part of that surface (see Out of scope).
+
+**TextField `multiline` vs TextEditor.** Use `<TextField multiline>` for a
+*growing form field* — a field in a form that happens to accept more than one
+line (SwiftUI `TextField(_:text:axis: .vertical)`). It keeps everything that
+makes a field a field: the variant family, the leading `icon`, the `clearable`
+affordance, and the field track geometry; it simply grows within its
+`lineLimit` range instead of scrolling one row. Use `<TextEditor>` for a
+*document region* — a dedicated long-form editing surface (SwiftUI's separate
+`TextEditor` view): no variant family, no icon or clear slot, no `secure`, the
+larger `--lq-radius-18` panel, and an optional user resize handle. The two
+share the `sizing` / `lineLimit` height vocabulary and the internal glass
+text-surface machinery (`src/shared/text-surface.ts`), but neither is a style
+or a mode of the other — SwiftUI ships them as two views, and so does this
+library.
+
 ## Anatomy
 
 DOM root is a wrapper `<div data-component="text-field">` that carries the
 `data-variant`, `data-distribution`, `data-sizing` (multiline only),
-`data-disabled`, `data-multiline`, and `data-tint` attribute axes. It is not
+`data-disabled`, `data-multiline`, `data-has-icon`, `data-clearable`, and
+`data-tint` attribute axes. It is not
 interactive itself; it provides the styling container and glass surface for the
 field shell. **The public `ref` never targets the wrapper** — see below.
 
-Inside the root, two children:
+Inside the root, the field shell and up to three children of its own:
 
 1. **Field shell** — a `GlassPrimitive material="regular"` that wraps the
    native input element. The shell is the glass surface for this component
    (the "moving/affordance element" is the entire editable area, not a thumb).
    It carries the border, fill, and corner radius. For `variant="automatic"`
    or `variant="plain"` the shell draws no border/fill (borderless treatment).
-2. **Native input** — `<input type="text">` (single-line), `<input type="password">`
-   (when `secure={true}`), or `<textarea>` (when `multiline={true}`). The
+   It lays its children out as a row: leading icon, input, trailing clear.
+2. **Leading icon** (optional) — a `<span class="lq-text-field-icon"
+   aria-hidden="true">` holding the `icon` node, rendered before the native
+   element when `icon` is supplied. Purely decorative (the SwiftUI `Label`
+   `systemImage:` convention used across the catalog — see `Label`,
+   `EmptyState`): it is never the accessible name and never focusable, so a
+   magnifying-glass glyph carries no AT weight. On the multiline branch it
+   aligns to the first text row, not the box's vertical centre.
+3. **Native input** — `<input>` (single-line) or `<textarea>` (when
+   `multiline={true}`). The single-line element's `type` is `password` when
+   `secure={true}`, else the `type` prop (default `"text"`; `"search"` for a
+   search field). The
    native element provides built-in IME, selection, caret, and platform
    keyboard handling. It carries the `placeholder`, the resolved `value` /
    `defaultValue`, `disabled`, and the accessible name via `aria-label` /
    `aria-labelledby`. The native element is focusable; the wrapper is not.
+4. **Trailing clear button** (optional) — a `<button type="button"
+   class="lq-text-field-clear">` rendered after the native element when
+   `clearable={true}` **and** the resolved value is non-empty **and** the field
+   is neither `disabled` nor `readOnly`. It renders the `xmark.circle.fill`
+   shape: a filled disc in the field's own ink with the `×` masked out of it, so
+   the glass reads through the stroke. Its accessible name is `clearLabel`
+   (default `"Clear text"`); the SVG is `aria-hidden`. Pressing it sets
+   the value to `""`, fires `onChange("")` then `onClear()`, and returns focus
+   to the native element. The browser's own `<input type="search">` cancel
+   button is suppressed (`::-webkit-search-cancel-button { appearance: none }`)
+   so the affordance is never doubled.
 
 **Ref target (cross-component API charter §4 — the one *runtime* retarget in
 the catalog):** the public `ref` attaches to this native element — `Ref<
@@ -62,9 +107,9 @@ Storybook page — locked **StorySections** from `STORY_SECTION_VOCAB`:
 | StorySection     | Shows                                                                       |
 |------------------|----------------------------------------------------------------------------|
 | Styles           | `automatic`, `plain`, `rounded`, and `prominent` variants, light + dark.   |
-| Content          | single-line, secure (masked dots), and multiline variants, light + dark.   |
+| Content          | single-line, secure (masked dots), multiline, and the composed search field (`icon` + `clearable` + `type="search"`), light + dark. |
 | Layout           | `distribution` (`fill` vs `fit`) and multiline `sizing` (`fixed`/`relative`/`content`). |
-| States & Content | enabled and disabled fields, light + dark.                                 |
+| States & Content | enabled and disabled fields, and the clear button's empty/non-empty visibility, light + dark. |
 | Tint palette     | the caret/selection accent across all thirteen `LiquidColor` tints.        |
 | Controlled       | a live, controlled field — `value` + `onChange` round-trip through parent `useState`, caption mirrors the committed text. |
 
@@ -111,7 +156,12 @@ inherited.
 | `TextField(_ title:text:)` title arg | `placeholder` | The title string is the field's placeholder/prompt. Demo values: `"Placeholder"`, `"Editable"`, `"Multiline"`. |
 | `text: Binding<String>` | `value` (controlled) / `defaultValue` (uncontrolled seed) + `onChange(next: string)` | String-bearing controlled triad (ADR-0015), wired through the shared `useControllableState` machine. A `Binding<String>` splits into controlled `value`+`onChange`, or uncontrolled `defaultValue` (read once, on mount). `onChange` fires the next string on every edit, in both modes, never while `disabled` or `readOnly`. Default `defaultValue=""`. |
 | `.textFieldStyle(.automatic \| .plain \| .roundedBorder)` + `prominent` (extension) | `variant?: "automatic" \| "plain" \| "rounded" \| "prominent"` | The SwiftUI style family → one `variant` prop, resolved via `data-variant` in CSS. Default `"rounded"`. `prominent` is a library extension (full-pill hero field) with no exact `.textFieldStyle` source (charter §6 rule 3). |
-| `SecureField(_:text:)` | `secure?: boolean` (single-line branch only) | Masked-dot rendering; renders as `<input type="password">`. Same rounded shell as the default variant. Combining with `multiline` is now a type error. |
+| `SecureField(_:text:)` | `secure?: boolean` (single-line branch only) | Masked-dot rendering; renders as `<input type="password">`. Same rounded shell as the default variant. Combining with `multiline` is now a type error. Wins over `type` when both are supplied (`secure` is the SwiftUI-sourced prop; `type` is the native escape hatch). |
+| `.keyboardType` / `UISearchTextField` / native `<input type>` | `type?: "text" \| "search" \| "email" \| "tel" \| "url" \| "password"` (single-line branch only) | The native `type` attribute, default `"text"`. `"search"` is what makes a TextField a search field for AT and for platform affordances (the browser's own cancel button is suppressed in CSS so `clearable` is the single clear affordance). Independent of `inputMode`, which only hints the on-screen keyboard. `secure` takes precedence (`secure` → `type="password"` regardless). Not on the multiline branch — a `<textarea>` has no `type`. |
+| `Label(_:systemImage:)` inside the field / `.searchable` magnifier | `icon?: ReactNode` | Optional decorative leading node, rendered `aria-hidden` in `.lq-text-field-icon` (the `Label` / `EmptyState` icon convention). Never the accessible name — pass `aria-label` separately. Available on both branches. |
+| `.searchable` in-field clear / `UISearchTextField.clearButtonMode` | `clearable?: boolean` + `onClear?()` + `clearLabel?: string` | `clearable` (default `false`) enables the trailing clear button; it renders only while the value is non-empty and the field is neither `disabled` nor `readOnly`. Pressing it commits `""` through the controlled triad (`onChange("")`), then fires `onClear()`, then refocuses the field. `clearLabel` is its accessible name, default `"Clear text"`. Available on both branches. |
+| `.onSubmit { … }` | `onSubmit?(value: string)` (single-line branch only) | Fires with the current value when `Enter` is pressed on a single-line field — the search-submit affordance. Native form submission is unaffected (the handler does not `preventDefault`). Never fires while `disabled`; never on the multiline branch, where `Enter` inserts a newline. |
+| — (low-level native passthrough) | `onKeyDown?(event)` | Raw `KeyboardEvent` passthrough on the branch's concrete element, called **before** the component's own `Enter` / `Escape` handling; calling `event.preventDefault()` in it suppresses that handling. Never fires while `disabled`. |
 | — (no SwiftUI textarea pattern) | `pattern?: string` (single-line branch only) | Native validation `RegExp` source passthrough. |
 | `TextField(…, axis: .vertical)` | `multiline?: false` (single-line) \| `multiline: true` (multiline) | The union discriminant. Vertical-growing field; `multiline: true` renders as `<textarea>` and narrows `ref` to `Ref<HTMLTextAreaElement>`. |
 | `.lineLimit(2...4)` | `lineLimit?: { min: number; max: number }` (multiline branch only) | Row-range bound; demo uses `min: 2, max: 4`. **Sanitised at render**: a non-finite bound falls back to the `{2,4}` default, both bounds floor to an integer and clamp to a minimum of 1, and an inverted range (`min > max`) dev-warns once and clamps `max` up to `min` (audit §6.6 P2 — previously passed straight to `rows` + CSS vars unsanitised). |
@@ -128,8 +178,9 @@ inherited.
 | — (error association) | `aria-describedby?` / `aria-errormessage?` | Forwarded to the native element for error-message association. |
 
 Advanced SwiftUI forms not in the demo — `keyboardType`, `textContentType`,
-`submitLabel`, `autocorrectionDisabled`, `onSubmit`, `prompt` as a styled
-`Text` — are out of scope for v1.
+`submitLabel`, `autocorrectionDisabled`, `prompt` as a styled `Text` — are out
+of scope for v1. `onSubmit` is in scope (it is the search field's submit
+affordance and has a direct `.onSubmit { … }` source).
 
 ## States
 
@@ -143,7 +194,8 @@ does not — corrected here to match the shipped CSS, which drives the ring off
 |------------|-----------------------------------------------------------------------------------------------|
 | `idle`     | Field shell at rest: translucent fill + hairline border (rounded), or borderless (automatic/plain). Caret hidden. `data-state="idle"` (static, always present). |
 | `focused`  | Native `:focus-visible` ring on the inner element; caret visible and blinking, tinted by `tint`. Selection highlight tinted by `tint`. No `data-state` change — CSS-pseudo-class-driven only. |
-| `disabled` | Field fill dimmer/desaturated; text lower-contrast; field shape unchanged; `pointer-events: none`; native `disabled` attribute removes the field from tab order (Shape N, charter §3). `data-disabled`. |
+| `disabled` | Field fill dimmer/desaturated; text lower-contrast; field shape unchanged; `pointer-events: none`; native `disabled` attribute removes the field from tab order (Shape N, charter §3). `data-disabled`. The clear button is not rendered. |
+| `empty` / `filled` (clearable only) | Content presence, not a `data-state` value: with `clearable`, the trailing clear button is absent while the resolved value is `""` and present once it is non-empty. `readOnly` and `disabled` both suppress it — a button that cannot legally mutate the value never renders. |
 
 State transition matrix (complete):
 
@@ -210,8 +262,21 @@ seam to route — the field renders on the same `body` type-ramp token trio as
   standard text-editing keys: character entry, `←`/`→`/`↑`/`↓`, `Home`/`End`,
   selection with `Shift`, `Cmd/Ctrl`+A/C/V/X, `Backspace`/`Delete`. `Tab`
   moves focus in/out. Multiline `Enter` inserts a newline (textarea default);
-  single-line `Enter` submits the enclosing form (input default). No custom key
-  handling is added by the component.
+  single-line `Enter` submits the enclosing form (input default) **and** fires
+  `onSubmit(value)` — the component never calls `preventDefault`, so native
+  form submission is untouched. `Escape` on a `clearable` field with a
+  non-empty value clears it (same path as the clear button: `onChange("")`
+  then `onClear()`, focus retained) and calls `preventDefault` so the key does
+  not also dismiss an enclosing overlay; on an empty or non-`clearable` field
+  `Escape` is left entirely to the platform. Both are suppressed while
+  `disabled` or `readOnly`. A caller's `onKeyDown` runs first and can veto
+  either by calling `preventDefault`.
+- **Clear:** with `clearable`, pressing the trailing button (pointer, `Enter`,
+  or `Space` — it is a real `<button>`) commits `""` through the controlled
+  triad, fires `onClear()`, and moves focus back to the native element so the
+  user keeps typing without a second `Tab`. In controlled mode the button
+  disappears only when the parent commits the empty `value`, like every other
+  controlled write (ADR-0015).
 - **Multiline grow:** when `multiline={true}` the `<textarea>` grows vertically
   between the sanitised `lineLimit.min` and `lineLimit.max` rows as content
   wraps (the SwiftUI `.lineLimit(2...4)` analogue). `data-sizing` is stamped
@@ -222,9 +287,10 @@ seam to route — the field renders on the same `body` type-ramp token trio as
   is `<input type="password">`; entered text renders as platform masked dots
   immediately. No per-character reveal is implemented in v1.
 - **Disabled:** the native `disabled` attribute removes the field from the tab
-  order; `pointer-events: none` on the wrapper; `onChange`/`onFocus`/`onBlur`
-  are hard-suppressed in the component regardless of the native mechanic
-  (Shape N, charter §3).
+  order; `pointer-events: none` on the wrapper; `onChange`/`onFocus`/`onBlur`/
+  `onKeyDown`/`onSubmit`/`onClear` are hard-suppressed in the component
+  regardless of the native mechanic (Shape N, charter §3), and the clear button
+  is not rendered at all.
 - **Motion:** the only animated elements are the caret blink (platform-native),
   the focus ring transition, and the multiline height grow. All respect
   `prefers-reduced-motion: reduce` (snap, no transition). The component does not
@@ -242,8 +308,18 @@ seam to route — the field renders on the same `body` type-ramp token trio as
   `<TextField>` component; the inner native element inherits it. The demo's
   `LabeledRow` captions are demo chrome, not real `<label>` elements.
 - **Keyboard:** all standard text-editing keys are provided by the native
-  element (see Interaction). `Tab` moves focus; no custom key handling. `Enter`
-  on a single-line field submits the enclosing form (native default).
+  element (see Interaction). `Tab` moves focus. `Enter` on a single-line field
+  submits the enclosing form (native default, never prevented) and fires
+  `onSubmit`; `Escape` clears a non-empty `clearable` field. The clear button
+  is a real `<button type="button">`, so `Enter` / `Space` activate it natively.
+- **Clear button semantics:** `aria-label={clearLabel}` (default
+  `"Clear text"`) carries its name; the `×` glyph is `aria-hidden`. It sits
+  after the field in DOM and tab order, and disappears from both when the value
+  is empty. Focus returns to the field on activation, so the focus point is
+  never destroyed by the element that removed itself.
+- **Leading icon:** `aria-hidden="true"` and not focusable — decorative only
+  (ADR-0019 colour/glyph-only rule); a search field still requires a real
+  `aria-label`.
 - **Focus order:** the field is in natural DOM order. `Tab` reaches it when
   enabled. Disabled uses the native `disabled` attribute (removes from tab
   order), consistent with the native element contract.
@@ -311,6 +387,21 @@ component CSS, not inline `style` (only `--lq-*` custom-prop writes via the
   (`::selection` background). The shell fill/border are tint-independent.
 - **Disabled:** reduced opacity/saturation on fill + text via `[data-disabled]`
   selector, mirroring Toggle/Slider's disabled dimming pattern.
+- **In-field glyph ink (icon + clear `×`):** both take the **same primary label
+  colour as the field's text** —
+  `light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark))`
+  — so content, leading icon, and clear glyph are one ink. Neither is dimmed to
+  the placeholder's secondary weight, and the `×` is never an inverted
+  knock-out. The icon is `--lq-space-16` square; both slots sit
+  `--lq-text-field-slot-gap` (composed from `--lq-space-*`) from the text.
+- **Clear button disc (`xmark.circle.fill`):** the button itself paints nothing
+  — no background, no padding. Its `--lq-space-16` SVG disc **is** the chip —
+  the same square as the leading icon, so both slots read at one weight —
+  filled with the same primary-label ink, and the `×` is **masked out of the
+  disc** so the shell's glass reads through the stroke rather than a second
+  colour being painted over the fill. Consequently there is no per-scheme glyph
+  colour to keep legible: one ink, one cut. `--lq-radius-pill` remains on the
+  button so the `:focus-visible` ring follows the disc's circle.
 - **Geometry:** `--lq-text-field-pad` (both axes, ADR-0026), `--lq-space-*`
   for row height / min-height, `--lq-hit-target-touch` (44pt coarse-pointer
   clamp), `--lq-radius-md` (corner radius).
@@ -396,8 +487,18 @@ follow-up (LQ-tbd), consistent with Toggle and Slider.
 
 - **`size` axis** — no `TextFieldProps` union arm reaches `SizedControlProps`
   (ADR-0023). Apple ships a single text field geometry.
-- **`onSubmit` callback** — single-line `Enter` submits the enclosing form via
-  native default; a dedicated `onSubmit` prop is deferred.
+- **Search scope bar** — the `.searchScopes(_:activation:)` segmented bar under
+  a search field. It is a container-level concern, not a field concern; compose
+  a `SegmentedControl` beneath the field. (Removed with the standalone
+  `SearchField`, which this component absorbed.)
+- **Search cancel button** — the outer "Cancel" affordance `.searchable`
+  installs in the navigation bar on iOS. Also container-level: compose a
+  `Button` beside the field. The in-field `clearable` button is the only clear
+  affordance TextField owns.
+- **Search suggestions / `isSearching` / `dismissSearch`** — the
+  `.searchSuggestions` menu and the search-presentation environment values are
+  navigation-scoped SwiftUI machinery with no field-level analogue; the caller
+  owns any suggestion popover.
 - **`keyboardType`, `textContentType`, `submitLabel`, `autocorrectionDisabled`**
   — iOS-specific input attributes not exercised in the demo; out of scope for v1.
 - **`prompt` as a styled `Text` view** — the SwiftUI 26-era `prompt` parameter

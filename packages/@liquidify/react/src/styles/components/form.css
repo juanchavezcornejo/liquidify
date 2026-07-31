@@ -9,22 +9,21 @@
 /* Form / Section — LQ-tbd (the grouped-settings layout pair, spec          */
 /* ## Purpose): two DOM roots sharing one card-fill/radius vocabulary.      */
 /*                                                                          */
-/* .lq-form is the page-level stack — it draws NO card and NO separator of  */
-/* its own, only the optional opaque page fill via [data-page-background]   */
-/* ("grouped" | "hidden" — the attribute name equals the pageBackground     */
-/* prop name, charter §9). .lq-section wraps the shared .lq-card (the opaque */
-/* inset row-group card, fill/radius/inset above) with an optional header    */
-/* above / footer below; .lq-card owns the auto-inserted hairline row        */
-/* separators (the shared <Divider>, role="separator").                     */
+/* .lq-form is the page-level stack — it draws NO card, NO page fill, and    */
+/* NO separator of its own; it is always transparent. .lq-section wraps the  */
+/* shared .lq-card (the opaque inset row-group card, fill/radius/inset      */
+/* above) with an optional header above / footer below; .lq-card owns the   */
+/* auto-inserted hairline row separators (the shared <Divider>,             */
+/* role="separator").                                                       */
 /*                                                                          */
 /* Neither root ever carries .lq-glass — both call useGlass() only to       */
-/* satisfy the obligatory-glass engine seam (ADR-0012 D3); the visible      */
-/* surface is a flat token-driven fill (spec ## Glass).                     */
+/* satisfy the obligatory-glass engine seam (ADR-0012 D3); .lq-section's    */
+/* visible surface is a flat token-driven fill (spec ## Glass).             */
 /*                                                                          */
 /* Known token-scale gap (spec ## Tokens, inherited from GroupBox, tracked  */
-/* as follow-up, LQ-tbd): --lq-color-bg-primary/-secondary carry no         */
-/* scheme-aware -light/-dark pair today, so both fills are declared flat    */
-/* (not wrapped in light-dark()).                                          */
+/* as follow-up, LQ-tbd): --lq-color-bg-secondary carries no scheme-aware   */
+/* -light/-dark pair today, so .lq-card's fill is declared flat (not        */
+/* wrapped in light-dark()).                                                */
 /*                                                                          */
 /* Token-driven geometry:                                                   */
 /*   --lq-form-pad         ONE inset token, both padding axes of the page   */
@@ -53,15 +52,6 @@
   gap: var(--lq-form-gap, var(--lq-space-24));
   padding-block: var(--lq-form-pad, var(--lq-space-16));
   padding-inline: var(--lq-form-pad, var(--lq-space-16));
-}
-
-.lq-form[data-page-background="grouped"] {
-  /* Flat value, not light-dark() — see the known token-scale gap noted above. */
-  background-color: var(--lq-color-bg-primary);
-}
-
-.lq-form[data-page-background="hidden"] {
-  background-color: transparent;
 }
 
 .lq-section {

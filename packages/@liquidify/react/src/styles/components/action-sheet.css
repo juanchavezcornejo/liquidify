@@ -10,7 +10,7 @@
 /*                                                                           */
 /* The content of a Popup glass panel (.lq-popup-content carries the anchor/ */
 /* geometry): an optional header + a vertical list of tonal action rows. No  */
-/* scrim, no caret — Popup dismisses on outside tap / Escape / action. The   */
+/* scrim — Popup dismisses on outside tap / Escape / action. The             */
 /* panel deliberately reuses the Modal/Alert look — frosted glass default    */
 /* (set in action-sheet.tsx), space-20 card inset, and tonal pill rows — so  */
 /* an anchored ActionSheet and a centered Alert read as one family.          */
@@ -28,6 +28,15 @@
     var(--lq-color-system-gray-2-default-light),
     var(--lq-color-system-gray-3-default-dark)
   );
+  /* Hover fill: two steps along Apple's system-grey ramp, which reads as a
+     LIGHTER pill on light and a DARKER pill on dark (the ramp inverts by
+     scheme). gray-2 → gray-4 (#AEAEB2 → #D1D1D6) light; gray-3 → gray-5
+     (#48484A → #2C2C2E) dark. Pairs with the hover scale-up so the row lifts
+     and separates from the panel's glass at once. */
+  --lq-action-sheet-control-fill-hover: light-dark(
+    var(--lq-color-system-gray-4-default-light),
+    var(--lq-color-system-gray-5-default-dark)
+  );
 
   min-inline-size: var(--lq-action-sheet-min-width);
   /* Override the base Popup panel geometry with the Modal card values: the
@@ -38,9 +47,20 @@
 }
 
 /* Header ↔ actions separation follows Modal's space-16 card gap (the base
-   `.lq-popup-content-inner` gap is space-2 for a bare menu). */
+   `.lq-popup-content-inner` gap is space-2 for a bare menu).
+
+   The inner column is the Popup's scroll container (`overflow-y: auto`), and a
+   non-visible overflow on one axis forces the other to compute to `auto` too —
+   so it clips on ALL four sides, cutting the rows' hover scale-up even though
+   the panel's space-20 inset leaves room around them. Pad the clip box by
+   space-8 and pull the same amount back with a negative margin: layout
+   geometry is unchanged (the padding sits inside the panel inset), but the
+   scaled row now grows into slack instead of into the clip edge. space-8
+   covers the 2.5% lift on any realistic panel width. */
 .lq-action-sheet .lq-popup-content-inner {
   gap: var(--lq-space-16);
+  padding: var(--lq-space-8);
+  margin: calc(-1 * var(--lq-space-8));
 }
 
 .lq-action-sheet-header {
@@ -69,16 +89,18 @@
   border: none;
   border-radius: var(--lq-radius-pill);
   background-color: var(--lq-action-sheet-control-fill);
-  /* default + cancel labels are the primary ink (cancel is bold on the Text);
-     the inner Text inherits this colour (color="inherit"). */
+  /* default + cancel labels are the primary ink at regular weight; the inner
+     Text inherits this colour (color="inherit"). */
   color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
   cursor: pointer;
-  transition:
-    background-color var(--lq-motion-press-duration) var(--lq-easing-standard),
-    transform var(--lq-duration-fast) var(--lq-easing-standard);
+  /* Transform only — the fill switches instantly. A background-color transition
+     reads as a darker→lighter fade on every row the pointer lands on as the
+     panel blooms in under the cursor, which is not the reference behaviour. */
+  transition: transform var(--lq-duration-fast) var(--lq-easing-standard);
 }
 
 .lq-action-sheet-action:hover:not([data-disabled]) {
+  background-color: var(--lq-action-sheet-control-fill-hover);
   transform: scale(var(--lq-motion-hover-scale));
 }
 

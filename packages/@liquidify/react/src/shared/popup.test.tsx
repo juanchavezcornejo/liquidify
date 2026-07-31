@@ -7,7 +7,7 @@
  * with an open/defaultOpen/onOpenChange controlled triad, Escape +
  * outside-pointerdown dismissal (focus returns to the trigger on Escape),
  * reflow on scroll/resize, a `color-scheme` re-stamp across the portal, and an
- * optional caret pointing at the anchor. Distinct from the future `Popover`
+ * pointing at the anchor. Distinct from the future `Popover`
  * component — hence the reserved `Popup` name and `lq-popup-` namespace.
  *
  * Coverage target (ADR-0002): 100% line.
@@ -33,7 +33,6 @@ const Basic = (props: {
   defaultOpen?: boolean
   onOpenChange?: (o: boolean) => void
   placement?: "top" | "bottom" | "left" | "right"
-  caret?: boolean
 }): ReactElement => (
   <Popup
     open={props.open}
@@ -42,7 +41,7 @@ const Basic = (props: {
     placement={props.placement}
   >
     <Popup.Trigger>Show actions</Popup.Trigger>
-    <Popup.Content role="menu" caret={props.caret} aria-label="Actions">
+    <Popup.Content role="menu" aria-label="Actions">
       <button type="button">Take Photo</button>
     </Popup.Content>
   </Popup>
@@ -180,14 +179,6 @@ describe("Popup.Content", () => {
     render(<Basic placement={placement} />)
     openTrigger()
     expect(document.body.querySelector(".lq-popup-content")).toHaveAttribute("data-placement", placement)
-  })
-
-  it("renders a caret only when requested", () => {
-    const { rerender } = render(<Basic caret={false} />)
-    openTrigger()
-    expect(document.body.querySelector(".lq-popup-caret")).not.toBeInTheDocument()
-    rerender(<Basic caret />)
-    expect(document.body.querySelector(".lq-popup-caret")).toBeInTheDocument()
   })
 
   it("forwards material + className to the glass panel", () => {
@@ -436,9 +427,6 @@ describe("Popup — production positioning (§6.3/§16.9)", () => {
   const stubRects = (trigger: DOMRect, panel: DOMRect): void => {
     rectSpy = vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
       if (this.classList.contains("lq-popup-trigger") || this.closest(".lq-popup-trigger") !== null) return trigger
-      // The caret nub measures as a point (before the panel routing — it lives
-      // INSIDE the panel) so the arrow middleware resolves its ideal centre.
-      if (this.classList.contains("lq-popup-caret")) return domRect(0, 0, 0, 0)
       if (this.classList.contains("lq-popup-content") || this.closest(".lq-popup-content") !== null) return panel
       return domRect(0, 0, VIEWPORT.width, VIEWPORT.height)
     })
@@ -532,24 +520,6 @@ describe("Popup — production positioning (§6.3/§16.9)", () => {
     })
   })
 
-  it("keeps the caret pointing at the trigger after a shift adjustment", async () => {
-    // Same edge-hugging setup as the shift test: the panel slides right, so a
-    // hard-centred caret would no longer point at the trigger. The stamped
-    // caret centre (--lq-popup-caret-x, panel-relative) must land back on the
-    // trigger's centre x (viewport 20) after the shift.
-    stubRects(domRect(0, 300, 40, 30), domRect(0, 0, 300, 150))
-    render(<Basic placement="bottom" caret />)
-    openTrigger()
-    await waitFor(() => {
-      const panel = panelEl()
-      const x = Number.parseFloat(panel.style.getPropertyValue("--lq-popup-x"))
-      const caretX = Number.parseFloat(panel.style.getPropertyValue("--lq-popup-caret-x"))
-      expect(Number.isNaN(x)).toBe(false)
-      expect(Number.isNaN(caretX)).toBe(false)
-      expect(x + caretX).toBe(20) // trigger centre in viewport coordinates
-    })
-  })
-
   it("re-resolves the stamped position when the anchor moves (scroll/resize reflow)", async () => {
     // First pass: trigger at y=100 → panel top = 100 + 40 + 8px gap = 148.
     stubRects(domRect(400, 100, 120, 40), domRect(0, 0, 200, 150))
@@ -631,26 +601,6 @@ describe("Popup — production positioning (§6.3/§16.9)", () => {
       expect(availableHeight).toBeLessThanOrEqual(VIEWPORT.height - 140)
       expect(availableWidth).toBeGreaterThan(0)
       expect(availableWidth).toBeLessThanOrEqual(VIEWPORT.width)
-    })
-  })
-
-  it("stamps the caret cross-axis centre for a side placement (--lq-popup-caret-y)", async () => {
-    // A roomy centred trigger so a `right` placement resolves without flipping.
-    // A side placement makes the caret's free axis vertical, so the geometry
-    // layer reports caretY (not caretX) and the panel stamps --lq-popup-caret-y.
-    stubRects(domRect(500, 300, 100, 40), domRect(0, 0, 200, 150))
-    render(
-      <Popup placement="right">
-        <Popup.Trigger>Show actions</Popup.Trigger>
-        <Popup.Content role="menu" caret aria-label="Actions">
-          <button type="button">Take Photo</button>
-        </Popup.Content>
-      </Popup>,
-    )
-    openTrigger()
-    await waitFor(() => {
-      expect(panelEl()).toHaveAttribute("data-placement", "right")
-      expect(panelEl().style.getPropertyValue("--lq-popup-caret-y")).not.toBe("")
     })
   })
 

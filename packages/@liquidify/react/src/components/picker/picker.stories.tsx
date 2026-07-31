@@ -257,22 +257,3 @@ export const Default: Story = {
     </Stack>
   ),
 }
-
-/**
- * radioGroup — the isolated variant page the Playwright e2e matrix targets
- * (`controls-picker--radio-group`): a single vertical native-radio group with a
- * trailing checkmark on the selected row and hairline dividers (the iOS
- * checkmark-row idiom). No glass, no moving element (spec acceptance #8).
- */
-export const RadioGroup: Story = {
-  render: () => (
-    <Stack>
-      <StoryBlock
-        title="Roles"
-        details="A flat vertical stack of native-radio rows — arrows move focus AND selection, the trailing checkmark marks the checked row, hairline dividers separate rows. No glass, no sliding indicator."
-      >
-        <Picker aria-label="Priority" items={RADIO_ITEMS} variant="radioGroup" defaultValue="low" />
-      </StoryBlock>
-    </Stack>
-  ),
-}

@@ -12,14 +12,21 @@
  * The DOM root is a focus-managing `<div role="tablist">` (APG Tabs, horizontal,
  * automatic activation): each dot is a `<button role="tab">` carrying
  * `aria-selected`, a stable deterministic id (`${id}-tab-${i}`), and a
- * "Page N of M" accessible name. Selection is conveyed by **size + brightness**,
+ * "Page N of M" accessible name. Beyond the discrete dot tap and the APG
+ * keyboard map, a press-drag scrubs the row dot-to-dot
+ * (`allowsContinuousInteraction`, `UIPageControl`'s continuous interaction),
+ * and a live scrub — a press that has travelled, never a plain tap — flips
+ * `data-interacting` on the root, the hook `backgroundDisplay="interacting"`
+ * reveals its plate off.
+ * Selection is conveyed by **size + brightness**,
  * never colour (ADR-0019) — there is no `tint` axis. The single glass surface is
  * the optional frosted backing plate (`GlassPrimitive material="frosted"`,
  * `aria-hidden`); the root itself draws no material.
  *
- * PageControl is a non-sizable interactive control:
- * `PageControlProps extends ControlProps<HTMLDivElement>` (ADR-0023) — no
- * `size` / `tint` / `material` / `perf`. The public `ref` targets the
+ * PageControl is a sized interactive control:
+ * `PageControlProps extends SizedControlProps<HTMLDivElement>` (ADR-0018/0023)
+ * — a `regular · large` {@link PageControlSize} axis stamped on the root as
+ * `data-size`, but no `tint` / `material` / `perf`. The public `ref` targets the
  * `role="tablist"` root. The controlled
  * triad is the library-wide value-bearing `value` / `defaultValue` / `onChange`
  * (ADR-0015/0017 — not a domain `page` / `onPageChange` pair), delegated to the
@@ -37,23 +44,55 @@
  * ```
  */
 import { GlassPrimitive } from "@liquidify/glass"
-import { type ReactElement, useEffect, useId, useRef } from "react"
-import type { ControlProps } from "../../liquid-component-props"
+import { type PointerEvent, type ReactElement, useEffect, useId, useRef, useState } from "react"
+import type { SizedControlProps } from "../../liquid-component-props"
 import { useForwardedRef } from "../../shared/merge-refs"
 import { useControllableState } from "../../shared/use-controllable-state"
+import type { Size } from "../../sizing"
 
-export type { ControlProps } from "../../liquid-component-props"
+export type { SizedControlProps } from "../../liquid-component-props"
+
+/**
+ * The size axis of {@link PageControl} — the `regular · large` subset of the
+ * canonical {@link Size} scale (ADR-0018).
+ *
+ * `regular` is the standard iOS dot row; `large` is the same geometry scaled
+ * for a prominent, full-bleed context (onboarding, a media pager) where the
+ * dots must stay legible at arm's length. `mini` / `small` / `xlarge` are
+ * excluded — below `regular` the dots stop resolving as distinct marks, and
+ * `xlarge` has no reference.
+ */
+export type PageControlSize = Extract<Size, "regular" | "large">
+
+/**
+ * Pointer travel (CSS px) a held press must clear before it counts as a scrub
+ * rather than a tap. Below it, finger jitter and trackpad micro-drift on an
+ * ordinary click would flash an `"interacting"` backing plate for a frame.
+ */
+const SCRUB_SLOP_PX = 3
 
 /**
  * Props for the {@link PageControl} component.
  *
- * Extends {@link ControlProps}`<HTMLDivElement>` — PageControl is not sizable
- * and carries no `tint` (ADR-0019, ADR-0023): the dots stay system-neutral,
- * and there is one fixed dot/plate geometry.
+ * Extends {@link SizedControlProps}`<HTMLDivElement>` — PageControl carries the
+ * `size` axis narrowed to {@link PageControlSize}, but no `tint` (ADR-0019): the
+ * dots stay system-neutral, and no `material` / `perf` (ADR-0023): the backing
+ * plate's material is a fixed engine detail.
  */
-export interface PageControlProps extends ControlProps<HTMLDivElement> {
+export interface PageControlProps extends SizedControlProps<HTMLDivElement> {
   /** Total number of pages (`UIPageControl.numberOfPages`). Required. */
   readonly count: number
+
+  /**
+   * Size of the dot row — the `regular · large` subset of the canonical
+   * {@link SizedControlProps.size | size scale} (ADR-0018). Resolved to
+   * geometry via `data-size` attribute selectors in `styles.css`; the root
+   * stamps `data-size` **unconditionally** (the Button/Toggle pattern), so both
+   * values are always addressable in CSS and tests.
+   *
+   * @defaultValue `"regular"`
+   */
+  readonly size?: PageControlSize
 
   /** Controlled current page index (0-based). */
   readonly value?: number
@@ -68,7 +107,13 @@ export interface PageControlProps extends ControlProps<HTMLDivElement> {
   readonly indexDisplay?: "always" | "automatic" | "never"
 
   /**
-   * Whether/when the frosted backing plate renders. Maps SwiftUI
+   * Whether/when the frosted backing plate renders. `"always"` keeps it
+   * mounted; `"interacting"` mounts it only while the user is scrubbing (a
+   * held pointer that has travelled — a plain dot tap never reveals it);
+   * `"automatic"` / `"never"` never mount it. `"interacting"` therefore has no
+   * effect under `allowsContinuousInteraction={false}`, where no scrub exists.
+   *
+   * Maps SwiftUI
    * `PageIndexViewStyle.BackgroundDisplayMode.interactive` (the plate reveals
    * only during a live dot interaction) to the React value `"interacting"` —
    * a deliberately different spelling from the removed `GlassMaterial` tier
@@ -84,7 +129,15 @@ export interface PageControlProps extends ControlProps<HTMLDivElement> {
   /** Hide the row when `count === 1` under `indexDisplay="automatic"`. @defaultValue `true` */
   readonly hidesForSinglePage?: boolean
 
-  /** Enables press-drag scrubbing across the dot row. @defaultValue `true` */
+  /**
+   * Enables press-drag scrubbing across the dot row (`UIPageControl`'s
+   * continuous interaction): the pressed pointer commits the dot it settles
+   * over, dot-to-dot, until release. When `false`, only a discrete dot tap
+   * (and the keyboard) can change the page, and `backgroundDisplay="interacting"`
+   * never reveals its plate — there is no scrub to reveal it for.
+   *
+   * @defaultValue `true`
+   */
   readonly allowsContinuousInteraction?: boolean
 
   /** Disables the whole control. @defaultValue `false` */
@@ -116,12 +169,14 @@ export interface PageControlProps extends ControlProps<HTMLDivElement> {
  */
 export const PageControl = ({
   count,
+  size = "regular",
   value,
   defaultValue,
   onChange,
   indexDisplay = "automatic",
   backgroundDisplay = "automatic",
   hidesForSinglePage = true,
+  allowsContinuousInteraction = true,
   disabled = false,
   id,
   className,
@@ -176,6 +231,17 @@ export const PageControl = ({
   const [rootRef, setRootRef] = useForwardedRef<HTMLDivElement>(forwardedRef)
   const dotRefs = useRef<(HTMLButtonElement | null)[]>([])
 
+  // Live-SCRUB flag: true once a held pointer has travelled past the slop
+  // threshold, false again on release/cancel. Drives the `data-interacting`
+  // hook and, under `backgroundDisplay="interacting"`, the plate reveal. A
+  // plain dot tap is deliberately NOT an interaction — revealing the plate for
+  // the one frame a press lasts reads as a flicker, and `.interactive` in
+  // SwiftUI shows the backing while the user is *moving* through pages.
+  const [interacting, setInteracting] = useState(false)
+
+  // Press origin for the slop test, null whenever no pointer is down.
+  const pressOriginRef = useRef<number | null>(null)
+
   const commit = (target: number): void => {
     // Disabled hard-suppresses activation (charter §3 Shape-W); tapping the
     // already-active dot, and a deduped repeat, both emit nothing.
@@ -184,6 +250,36 @@ export const PageControl = ({
     if (lastRequestRef.current === target) return
     lastRequestRef.current = target
     requestIndex(target)
+  }
+
+  // Pointer → dot index: the dot whose measured centre is nearest `clientX`.
+  // Measuring the rendered rects (rather than computing an offset from the row
+  // origin) makes the mapping direction-agnostic for free: under `dir="rtl"`
+  // the flex row paints index 0 last, and the rects carry that mirrored order,
+  // so the nearest-centre hit is still the logical index the user pressed.
+  // With no dot mounted (indexDisplay hides the row) it resolves to the current
+  // page, which `commit` then drops as a same-index request.
+  const indexAt = (clientX: number): number => {
+    let nearest = resolvedIndex
+    let nearestDistance = Number.POSITIVE_INFINITY
+    for (let i = 0; i < count; i++) {
+      const rect = dotRefs.current[i]?.getBoundingClientRect()
+      if (rect === undefined) continue
+      const distance = Math.abs((rect.left + rect.right) / 2 - clientX)
+      if (distance < nearestDistance) {
+        nearestDistance = distance
+        nearest = i
+      }
+    }
+    return nearest
+  }
+
+  // Gesture end (release or cancel): forget the press and drop the scrub flag
+  // so an `"interacting"` plate recedes. Idempotent — a stray pointerup is
+  // harmless.
+  const endGesture = (): void => {
+    pressOriginRef.current = null
+    setInteracting(false)
   }
 
   // Automatic activation: when the resolved page moves while focus is inside the
@@ -199,7 +295,12 @@ export const PageControl = ({
   // Toggling `disabled` true while a dot is focused blurs the control so focus
   // leaves alongside the dots' removal from the tab order (spec open question 6).
   useEffect(() => {
-    if (disabled && rootRef.current?.contains(document.activeElement)) {
+    if (!disabled) return
+    // A gesture in flight when the control is disabled can never receive its
+    // pointerup, so drop the flag here or an `"interacting"` plate would stick.
+    pressOriginRef.current = null
+    setInteracting(false)
+    if (rootRef.current?.contains(document.activeElement)) {
       ;(document.activeElement as HTMLElement | null)?.blur()
     }
   }, [disabled, rootRef])
@@ -210,10 +311,10 @@ export const PageControl = ({
   const rowVisible =
     indexDisplay === "never" ? false : indexDisplay === "always" ? true : count > 1 || !hidesForSinglePage
 
-  // Backing plate (backgroundDisplay): only the persistent `always` plate is
-  // present at rest; `automatic`/`never`/`interacting` render no plate here
-  // (the `interacting` reveal is a continuous-scrub follow-up, spec open Q1).
-  const plateVisible = backgroundDisplay === "always"
+  // Backing plate (backgroundDisplay): `always` is persistent; `interacting`
+  // mounts the plate only for the duration of a live pointer gesture (the
+  // SwiftUI `.interactive` reveal); `automatic`/`never` never mount it.
+  const plateVisible = backgroundDisplay === "always" || (backgroundDisplay === "interacting" && interacting)
 
   const dots: ReactElement[] = []
   if (rowVisible) {
@@ -274,9 +375,34 @@ export const PageControl = ({
       aria-labelledby={ariaLabelledby}
       aria-disabled={disabled || undefined}
       data-disabled={disabled || undefined}
+      data-size={size}
       data-index-display={indexDisplay}
       data-background-display={backgroundDisplay}
+      data-interacting={interacting || undefined}
       className={["lq-page-control", className].filter(Boolean).join(" ")}
+      onPointerDown={(e: PointerEvent<HTMLDivElement>) => {
+        // Shape-W: disabled hard-suppresses every pointer handler.
+        if (disabled) return
+        if (!allowsContinuousInteraction) return
+        // Capture so the scrub keeps tracking once the pointer leaves the row.
+        e.currentTarget.setPointerCapture?.(e.pointerId)
+        // The press alone is not yet a scrub — record the origin and wait for
+        // the pointer to travel, so a tap never flashes the plate.
+        pressOriginRef.current = e.clientX
+        commit(indexAt(e.clientX)) // jump-to-pointer on press
+      }}
+      onPointerMove={(e: PointerEvent<HTMLDivElement>) => {
+        if (disabled || !allowsContinuousInteraction) return
+        if (e.buttons === 0) return // hover, not an active drag
+        const origin = pressOriginRef.current
+        // Promote the press to a scrub once it clears the slop radius: that is
+        // what reveals an `"interacting"` plate, and it stays revealed for the
+        // rest of the gesture.
+        if (origin !== null && Math.abs(e.clientX - origin) >= SCRUB_SLOP_PX) setInteracting(true)
+        commit(indexAt(e.clientX))
+      }}
+      onPointerUp={endGesture}
+      onPointerCancel={endGesture}
     >
       {plateVisible ? (
         <GlassPrimitive

@@ -75,8 +75,7 @@ export interface TooltipProps extends PresentationalProps<HTMLDivElement> {
   /** The anchored trigger element, merged via `Popup.Trigger asChild`. */
   readonly trigger: ReactNode
   /**
-   * Which trigger edge the panel sits on (forwarded to `Popup`; caret
-   * enabled).
+   * Which trigger edge the panel sits on (forwarded to `Popup`).
    *
    * @defaultValue `"top"`
    */
@@ -114,7 +113,7 @@ const isCoarsePointer = (): boolean =>
   typeof matchMedia !== "undefined" && (matchMedia("(pointer: coarse)").matches || matchMedia("(hover: none)").matches)
 
 /**
- * Tooltip — the anchored, caret-bearing glass help label. See
+ * Tooltip — the anchored glass help label. See
  * {@link TooltipProps}.
  */
 export const Tooltip = ({
@@ -282,7 +281,6 @@ export const Tooltip = ({
       <Popup.Content
         ref={mergedPanelRef}
         role="tooltip"
-        caret
         stateVocab={{ open: "shown", closed: "hidden" }}
         material={material ?? "frosted"}
         perf={perf}

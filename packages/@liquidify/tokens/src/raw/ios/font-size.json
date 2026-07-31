@@ -1,17 +1,17 @@
 {
   "font-size": {
     "$type": "fontSize",
-    "$description": "iOS HIG Text Styles (San Francisco Pro Text/Display). Larger ramp than macOS — body 17pt — calibrated for phone viewing distance. pt→rem at build time.",
-    "caption2": { "$value": "11pt" },
-    "caption1": { "$value": "12pt" },
-    "footnote": { "$value": "13pt" },
-    "subheadline": { "$value": "15pt" },
-    "callout": { "$value": "16pt" },
-    "body": { "$value": "17pt" },
-    "headline": { "$value": "17pt" },
-    "title3": { "$value": "20pt" },
-    "title2": { "$value": "22pt" },
-    "title1": { "$value": "28pt" },
-    "large-title": { "$value": "34pt" }
+    "$description": "Baseline text ramp on the macOS HIG Text Styles scale (San Francisco Pro) — body 13pt, large-title 26pt — sized for desktop viewing distance rather than the 17pt phone ramp. pt→rem at build time.",
+    "caption2": { "$value": "10pt" },
+    "caption1": { "$value": "10pt" },
+    "footnote": { "$value": "10pt" },
+    "subheadline": { "$value": "11pt" },
+    "callout": { "$value": "12pt" },
+    "body": { "$value": "13pt" },
+    "headline": { "$value": "13pt" },
+    "title3": { "$value": "15pt" },
+    "title2": { "$value": "17pt" },
+    "title1": { "$value": "22pt" },
+    "large-title": { "$value": "26pt" }
   }
 }

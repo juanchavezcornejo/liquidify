@@ -318,11 +318,6 @@ describe("Tooltip — surface props", () => {
     expect(screen.getByRole("tooltip")).toHaveClass("custom-tooltip")
   })
 
-  it("resolves the caret nub tracking the anchor edge", () => {
-    render(<Tooltip trigger={trigger} label="Helpful text" defaultOpen />)
-    expect(document.querySelector(".lq-popup-caret")).toBeInTheDocument()
-  })
-
   it("resolves the requested placement onto data-placement", () => {
     render(<Tooltip trigger={trigger} label="Helpful text" defaultOpen placement="bottom" />)
     expect(screen.getByRole("tooltip")).toHaveAttribute("data-placement", "bottom")

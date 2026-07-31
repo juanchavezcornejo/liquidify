@@ -8,8 +8,8 @@
  * `Section` child: a vertical stack of titled, opaque row-group cards — the
  * "Profile" / "Preferences" shape of a settings screen. This one folder ships
  * **two distinct public components**, because their anatomies are genuinely
- * different (spec `## Anatomy`): `Form` owns the vertical `Section` stack, the
- * inter-section gap, and the optional grouped page fill; `Section` owns its own
+ * different (spec `## Anatomy`): `Form` owns the vertical `Section` stack and
+ * the inter-section gap; `Section` owns its own
  * opaque inset card, its header (above, headline/secondary)/footer (below,
  * caption/secondary) typography, and its auto-inserted internal row
  * separators. `Section` is exported standalone **and** re-attached as
@@ -44,7 +44,7 @@
  *
  * @example
  * ```tsx
- * <Form pageBackground="hidden">
+ * <Form>
  *   <Section title="Profile">
  *     <LabeledContent label="Name" value="Ada Lovelace" />
  *     <Picker items={themeItems} aria-label="Theme" />
@@ -82,12 +82,6 @@ export type { ControlProps } from "../../liquid-component-props"
 export type { LabelProps } from "../../shared/text-label"
 
 /**
- * The page-level fill posture of a {@link Form} root (SwiftUI
- * `.scrollContentBackground(_:)`, inverted to a positive default).
- */
-export type FormPageBackground = "grouped" | "hidden"
-
-/**
  * Props for the {@link Form} component.
  *
  * Extends `ControlProps<HTMLDivElement>` (ADR-0023, charter §4) — a
@@ -97,23 +91,10 @@ export type FormPageBackground = "grouped" | "hidden"
  *
  * @remarks
  * No controlled triad (ADR-0015/0017): `Form` holds no value/state of its
- * own, so `children` (plus `pageBackground`) is one-directional display
- * content, not a controlled/uncontrolled pair.
+ * own, so `children` is one-directional display content, not a
+ * controlled/uncontrolled pair.
  */
 export interface FormProps extends ControlProps<HTMLDivElement> {
-  /**
-   * The page-level fill of the `Form` root (SwiftUI
-   * `.scrollContentBackground(.hidden)`, inverted to a positive default).
-   * `"grouped"` paints the opaque page fill (`--lq-color-bg-primary`), Apple's
-   * own default; `"hidden"` leaves the root transparent so a host backdrop
-   * shows straight through the inter-section gaps. Resolves to the
-   * `data-page-background` DOM attribute — the name equals this prop's name
-   * (charter §9).
-   *
-   * @defaultValue `"grouped"`
-   */
-  readonly pageBackground?: FormPageBackground
-
   /**
    * The Section stack (SwiftUI `Form(content:)` `{ … }` content closure).
    *
@@ -285,16 +266,13 @@ Section.displayName = "Section"
 /**
  * Form — the grouped page-level stack of `\@liquidify/react`.
  *
- * Renders a single non-interactive `<div role="group" class="lq-form" data-page-background="…">`
- * (the attribute name equals the `pageBackground` prop name, charter §9)
+ * Renders a single non-interactive `<div role="group" class="lq-form">`
  * containing `children` (typically {@link Section}s) stacked vertically with
- * a uniform inter-child gap. When `pageBackground="grouped"` (default) the
- * root paints an opaque page fill; when `"hidden"` the root is transparent
- * and the host backdrop shows through the inter-section gaps. `Form` draws
- * no card and no separator of
- * its own — that is entirely `Section`'s responsibility. There is no moving
- * element and no glass surface — `Form` is static, like `GroupBox`/
- * `LabeledContent`.
+ * a uniform inter-child gap. The root is always transparent — the host
+ * backdrop shows through the inter-section gaps. `Form` draws no card and no
+ * separator of its own — that is entirely `Section`'s responsibility. There
+ * is no moving element and no glass surface — `Form` is static, like
+ * `GroupBox`/`LabeledContent`.
  *
  * Exposed as a compound component: the callable root plus the
  * {@link Section} accessor (`Form.Section`), the exact same component as the
@@ -315,17 +293,16 @@ Section.displayName = "Section"
  *
  * @example
  * ```tsx
- * <Form pageBackground="hidden">
+ * <Form>
  *   <Form.Section title="Profile">
  *     <LabeledContent label="Name" value="Ada Lovelace" />
  *   </Form.Section>
  * </Form>
  * ```
  */
-const FormRoot = ({ children, pageBackground = "grouped", className, ref: forwardedRef }: FormProps): ReactElement => {
+const FormRoot = ({ children, className, ref: forwardedRef }: FormProps): ReactElement => {
   // Engine seam (D3 / glass_required): called every render, but FormRoot
-  // never applies the returned props — the opaque page fill (when present)
-  // is a flat token-driven CSS background, not a glass surface (spec
+  // never applies the returned props — Form paints no glass surface (spec
   // ## Anatomy / ## Glass).
   useGlass({ material: "clear", perf: "low" })
 
@@ -400,12 +377,7 @@ const FormRoot = ({ children, pageBackground = "grouped", className, ref: forwar
 
   return (
     // biome-ignore lint/a11y/useSemanticElements: SwiftUI Form is a settings-screen layout grouping, not an HTML submission form — rendering a native <form> would incorrectly imply submit semantics this component never provides (spec ## Accessibility). role="group" on a plain <div> is the correct WAI-ARIA primitive here.
-    <div
-      ref={setRef}
-      role="group"
-      data-page-background={pageBackground}
-      className={["lq-form", className].filter(Boolean).join(" ")}
-    >
+    <div ref={setRef} role="group" className={["lq-form", className].filter(Boolean).join(" ")}>
       {wired}
     </div>
   )

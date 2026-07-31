@@ -1,10 +1,8 @@
 /**
  * Failing-first unit suite for the Form / Section components (LQ-tbd).
  *
- * Tests are derived from spec.md: `Form`'s `role="group"` root with
- * `pageBackground` toggling `data-page-background` (charter §9 — the
- * attribute name equals the prop name; `"grouped"` default vs. `"hidden"`,
- * spec Acceptance criteria #10), `Section`'s `role="group"` card
+ * Tests are derived from spec.md: `Form`'s `role="group"` root, always
+ * transparent, `Section`'s `role="group"` card
  * with conditional `aria-labelledby` (present only when `title`/`header` is
  * supplied) and conditional `aria-describedby` (present only when `footer` is
  * supplied — Acceptance criteria #7), the `title` (string) vs. `header`
@@ -84,29 +82,10 @@ describe("Form — anatomy & accessibility", () => {
     const { container } = render(<Form>content</Form>)
     expect(await runAxeUnit(container)).toEqual([])
   })
-})
 
-// ---------------------------------------------------------------------------
-// 2. Form — pageBackground axis (spec ## Variants, ## States, Acceptance #10)
-// ---------------------------------------------------------------------------
-describe("Form — pageBackground", () => {
-  it('defaults to "grouped" when omitted, via data-page-background (charter §9)', () => {
+  it("carries no data-page-background attribute — root is unconditionally transparent", () => {
     render(<Form>content</Form>)
-    const el = screen.getByRole("group")
-    expect(el).toHaveAttribute("data-page-background", "grouped")
-    expect(el).not.toHaveAttribute("data-background")
-  })
-
-  it('pageBackground="grouped" is explicit-settable', () => {
-    render(<Form pageBackground="grouped">content</Form>)
-    expect(screen.getByRole("group")).toHaveAttribute("data-page-background", "grouped")
-  })
-
-  it('pageBackground="hidden" paints no page fill (differs from the default)', () => {
-    render(<Form pageBackground="hidden">content</Form>)
-    const el = screen.getByRole("group")
-    expect(el).toHaveAttribute("data-page-background", "hidden")
-    expect(el).not.toHaveAttribute("data-background")
+    expect(screen.getByRole("group")).not.toHaveAttribute("data-page-background")
   })
 })
 
@@ -1105,10 +1084,11 @@ describe("Form — strict direct-slot children (children role: items)", () => {
 // ---------------------------------------------------------------------------
 describe("Form / Section — controlled matrix + StrictMode", () => {
   it("re-renders reflect changed props immediately — pure function of props, no stale frame", () => {
-    const { rerender } = render(<Form pageBackground="grouped">content</Form>)
-    expect(screen.getByRole("group")).toHaveAttribute("data-page-background", "grouped")
-    rerender(<Form pageBackground="hidden">content</Form>)
-    expect(screen.getByRole("group")).toHaveAttribute("data-page-background", "hidden")
+    const { rerender } = render(<Form className="a">content</Form>)
+    expect(screen.getByRole("group")).toHaveClass("a")
+    rerender(<Form className="b">content</Form>)
+    expect(screen.getByRole("group")).toHaveClass("b")
+    expect(screen.getByRole("group")).not.toHaveClass("a")
   })
 
   it("exposes no onChange/callback surface — Form/Section are pure display, not controlled (ADR-0015/0017 N/A)", () => {

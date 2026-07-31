@@ -462,11 +462,18 @@ describe("DatePicker — month/year disclosure", { timeout: 15_000 }, () => {
   // label, so it changes as visibleMonth moves — query it by its stable
   // class hook instead of a name that may already be stale by the time a
   // test expands it (e.g. after a prior chevron click).
-  const expandDisclosure = (): void => {
+  const toggleDisclosure = (): void => {
     const header = document.querySelector<HTMLButtonElement>(".lq-disclosure-group-header")
     if (header === null) throw new Error("expected a .lq-disclosure-group-header button")
     fireEvent.click(header)
   }
+
+  const expandDisclosure = toggleDisclosure
+  // Expanding SWAPS the card's body: the wheel takes the day grid's place and
+  // the grid + nav unmount (spec ## Anatomy — "mounted only while collapsed").
+  // So any assertion about the GRID after a wheel selection has to come back to
+  // the month view first, exactly as a user does.
+  const collapseDisclosure = toggleDisclosure
 
   it("collapsed by default: no month/year wheel is in the document", () => {
     render(labelled({ defaultValue: SEP_23_2021 }))
@@ -488,11 +495,14 @@ describe("DatePicker — month/year disclosure", { timeout: 15_000 }, () => {
     render(labelled({ defaultValue: SEP_23_2021, onChange }))
     expandDisclosure()
     fireEvent.click(screen.getByRole("option", { name: "October" }))
-    expect(screen.getByRole("grid", { name: "October 2021" })).toBeInTheDocument()
     expect(onChange).not.toHaveBeenCalled()
+    collapseDisclosure()
+    expect(screen.getByRole("grid", { name: "October 2021" })).toBeInTheDocument()
     // The day-grid re-renders for the new month; the underlying selection is
     // still September 23rd — assert by returning there via the wheel.
+    expandDisclosure()
     fireEvent.click(screen.getByRole("option", { name: "September" }))
+    collapseDisclosure()
     expect(dayCell("23 September 2021")).toHaveAttribute("aria-selected", "true")
   })
 
@@ -501,8 +511,9 @@ describe("DatePicker — month/year disclosure", { timeout: 15_000 }, () => {
     render(labelled({ defaultValue: SEP_23_2021, onChange }))
     expandDisclosure()
     fireEvent.click(screen.getByRole("option", { name: "2022" }))
-    expect(screen.getByRole("grid", { name: "September 2022" })).toBeInTheDocument()
     expect(onChange).not.toHaveBeenCalled()
+    collapseDisclosure()
+    expect(screen.getByRole("grid", { name: "September 2022" })).toBeInTheDocument()
   })
 
   it("the wheels reflect a nav-chevron month change", () => {

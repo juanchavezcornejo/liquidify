@@ -61,7 +61,7 @@ long-form text entry, styled and disabled states.")`:
 | Axis | Demoed? | Maps to `SIZE_SCALE`? |
 |------|---------|-----------------------|
 | Control size (`mini·small·regular·large·xlarge`) | No — never varied | **No.** Non-sizable, mirroring the TextField foundation. Do not introduce `size`. |
-| Frame height (160pt / 80pt) | Yes, per section | **No.** These are demo-scaffold layout heights, not semantic `ControlSize` steps — an explicit height/rows API, not `data-size`. |
+| Frame height (160pt / 80pt) | Yes, per section | **No.** These are demo-scaffold layout heights, not semantic `ControlSize` steps — the `sizing` + `lineLimit` height axis (`data-sizing`), not `data-size`. |
 | Style variant | No | n/a — no variant axis exists for this control. |
 | Tint | No | n/a — not exercised (open question 4). |
 
@@ -82,7 +82,7 @@ the spec's `### SwiftUI → React prop map` under Variants.
 | SwiftUI `TextEditor` | React `<TextEditor>` | Notes |
 |----------------------|----------------------|-------|
 | `TextEditor(text: Binding<String>)` | `value?: string` (controlled) / `defaultValue?: string` (uncontrolled seed, read once, default `""`) + `onChange?(next: string)` | String-bearing controlled triad (ADR-0015/0017), wired through the shared `useControllableState` machine exactly as TextField. The `Binding<String>` splits into the controlled/uncontrolled pair. `onChange` fires the next string on every edit, never while `disabled`/`readOnly`. |
-| `.frame(height:)` (demo layout) | *(height/rows API — see open question 2)* | The demo pins height; there is no SwiftUI-native rows range here. Candidate React shapes: an explicit `rows`/`height`, or reuse TextField's `lineLimit`+`sizing`. No SwiftUI vocabulary forces a name — decide against the demo's fixed-frame intent, not `.lineLimit`. |
+| `.frame(height:)` (demo layout) | `sizing?: TextEditorSizing` + `lineLimit?: LineLimit` (question 2, answered (c)) | The demo pins height; there is no SwiftUI-native rows range here. Resolved by reusing TextField's `lineLimit`+`sizing` vocabulary, defaulted to `"fixed"` / `{ min: 6, max: 12 }` so the demo's fixed-frame intent is what an undecorated editor renders. |
 | `.glassEffect(in: .rect(cornerRadius: 18))` | *(internal — fixed rect glass shell)* | Not a consumer prop. `GlassPrimitive material="regular"` shell at an 18pt-equivalent corner radius. Material is not a public prop (ControlProps, ADR-0023). |
 | `.scrollContentBackground(.hidden)` | *(internal)* | The engine shell already owns the background; the native `<textarea>` background is transparent so the glass shows through. Not a consumer prop. |
 | `.disabled(true)` | `disabled?: boolean` | Inherited from `ControlProps`; native `disabled` on the `<textarea>` (Shape N, charter §3). Removes from tab order, hard-suppresses `onChange`/`onFocus`/`onBlur`. |
@@ -157,10 +157,12 @@ beyond the `body` type-ramp parity TextField already uses.
   character entry, arrows, `Home`/`End`, `Shift`-select, `Cmd/Ctrl`+A/C/V/X,
   `Backspace`/`Delete`. `Enter` inserts a newline (long-form editor default — it
   does **not** submit a form, unlike a single-line field).
-- **Scrolling / overflow:** content that exceeds the fixed height scrolls within
-  the panel; no scroll indicator or overflow affordance was visible because both
-  demo examples fit their frames (`refs/sim/text-editor/light/editable--default.png`).
-  No auto-grow was exercised (open question 2).
+- **Scrolling / overflow:** content that exceeds the region's height scrolls
+  within the panel; no scroll indicator or overflow affordance was visible
+  because both demo examples fit their frames
+  (`refs/sim/text-editor/light/editable--default.png`). No auto-grow was
+  exercised in-sim; the shipped `sizing` axis (question 2, answered (c)) makes
+  the demo's pinned behaviour the default and growth opt-in.
 - **Motion:** caret appearance is instantaneous; no transition/animation is
   observable in the render, so no reduced-motion-specific behaviour was capturable.
   No liquid-lens / draggable-thumb motion (the editor has no thumb, mirroring the
@@ -216,8 +218,9 @@ No selection/second binding is in scope.
 `size` axis, so `size_sized_controls_only` is satisfied by construction. The demo
 never varies control size; the 160pt/80pt frame heights are layout conveniences,
 not `ControlSize` steps, and must **not** be mapped to `SIZE_SCALE`
-(`mini·small·regular·large·xlarge`). The editor's vertical extent is governed by a
-height/rows API (open question 2), independent of the size scale. On coarse
+(`mini·small·regular·large·xlarge`). The editor's vertical extent is governed by
+the `sizing` + `lineLimit` height axis (question 2, answered (c)), independent
+of the size scale. On coarse
 pointers the hit target already clears the 44pt touch floor by virtue of the
 long-form region height.
 
@@ -233,6 +236,15 @@ long-form region height.
    explicit fixed height/`rows`, (b) auto-grow to content, or (c) reuse
    TextField's `lineLimit` + `sizing` (`fixed`/`relative`/`content`) surface?
    The SwiftUI source demonstrates only fixed frames.
+
+   **ANSWERED — (c), superseding an earlier (a).** The build first shipped (a),
+   a plain `rows?: number`. The boundary refactor replaced it with (c):
+   `sizing` + `lineLimit`, defaulting to `"fixed"` with `{ min: 6, max: 12 }`,
+   which reproduces the demo's pinned region byte-for-byte while giving the two
+   text surfaces one shared height vocabulary. Sanitisation is the shared
+   `src/shared/line-limit.ts`, so neither component imports the other. Growth
+   uses `field-sizing: content` behind an `@supports` guard, scrolling below the
+   browser floor.
 3. **18pt corner-radius token.** The panel uses `.rect(cornerRadius: 18)`, rounder
    than TextField's `--lq-radius-md`. No exact `--lq-radius-18` semantic token
    exists (scale is `10/14/20/22`). Add a new semantic radius token, or map to the

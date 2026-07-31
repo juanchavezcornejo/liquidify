@@ -72,7 +72,7 @@ const ActionSheetGallery = (): React.ReactElement => (
 
     <StoryBlock
       title="Roles"
-      details="Default, destructive (red), cancel (bold), and a disabled (dimmed, skipped by roving focus) action role in a flat list."
+      details="Default, destructive (red), cancel (unemphasised), and a disabled (dimmed, skipped by roving focus) action role in a flat list."
     >
       <Row gap="var(--lq-space-16)">
         <ActionSheet
@@ -89,7 +89,7 @@ const ActionSheetGallery = (): React.ReactElement => (
 
     <StoryBlock
       title="Layout"
-      details="Four placements — the sheet anchors to the trigger's top, right, bottom, or left edge and blooms away from it (no scrim, no caret)."
+      details="Four placements — the sheet anchors to the trigger's top, right, bottom, or left edge and blooms away from it (no scrim)."
     >
       <Block pad="calc(var(--lq-space-56) * 2)">
         <Grid cols={2} gap="calc(var(--lq-space-56) * 3)">

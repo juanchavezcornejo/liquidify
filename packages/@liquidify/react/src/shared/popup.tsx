@@ -14,7 +14,7 @@
  * for RTL), Escape + outside-pointerdown dismissal (focus returns to the
  * trigger on Escape), reflow tracking on scroll/resize, a `color-scheme`
  * re-stamp across the portal, and ARIA `haspopup`/`expanded`/`controls`
- * linkage — plus an optional caret nub pointing at the anchor.
+ * linkage.
  *
  * **Named `Popup`, not `Popover`**, deliberately: a different `Popover`
  * component (with its own behaviour) ships later, so this reserves the name and
@@ -27,7 +27,7 @@
  *   a *presentation* triad (open/closed), not a value-bearing axis. Owned by
  *   the shared `useControllableState` machine (§6.1).
  * - **Glass on the panel only** (`Popup.Content`), via `GlassPrimitive`; the
- *   trigger and caret carry no glass (mirrors Toggle's moving-element rule).
+ *   trigger carries no glass (mirrors Toggle's moving-element rule).
  * - The panel is portalled out of the `<Theme>` DOM subtree, so the enclosing
  *   scheme is re-stamped on it for `light-dark()` token resolution.
  * - Geometry contract (§6.3): `data-placement` carries the RESOLVED physical
@@ -38,15 +38,13 @@
  *   on the resolved side — the panel max-sizes itself against them so long
  *   content scrolls instead of overflowing), `--lq-popup-anchor-width` (px of
  *   the measured trigger, so a width-matching panel can seat itself at least as
- *   wide as its anchor), and — with a caret —
- *   `--lq-popup-caret-x` / `--lq-popup-caret-y` (panel-relative px of the
- *   caret centre, so the nub keeps pointing at the trigger after a shift).
+ *   wide as its anchor).
  *
  * @example
  * ```tsx
  * <Popup placement="top">
  *   <Popup.Trigger>Show actions</Popup.Trigger>
- *   <Popup.Content role="menu" caret>
+ *   <Popup.Content role="menu">
  *     <button type="button">Take Photo</button>
  *   </Popup.Content>
  * </Popup>
@@ -85,7 +83,7 @@ import { Slot } from "./slot"
 import { useControllableState } from "./use-controllable-state"
 
 /**
- * Which side of the trigger the panel sits on (and the caret points from).
+ * Which side of the trigger the panel sits on.
  * `"start"` / `"end"` are logical: they resolve against the document direction
  * (LTR: start→left, end→right; RTL mirrored).
  */
@@ -165,8 +163,8 @@ export interface PopupProps {
   /**
    * Geometry anchor override. The panel anchors to (and publishes the width
    * of) this element instead of the trigger — for a trigger seam that is an
-   * inner element of a larger visual field (Combobox: the trigger is the
-   * `<input>`, the dropdown must seat against the whole field shell).
+   * inner element of a larger visual field (an editable field whose trigger is
+   * the `<input>`, while the dropdown must seat against the whole field shell).
    */
   readonly anchorRef?: RefObject<HTMLElement | null>
   /** Exactly a `Popup.Trigger` and a `Popup.Content`. */
@@ -345,8 +343,6 @@ export interface PopupContentProps {
   readonly ref?: Ref<HTMLDivElement>
   /** ARIA role of the panel (e.g. `"menu"`); the consumer owns the semantics. */
   readonly role?: AriaRole
-  /** Render a caret nub on the anchor edge pointing at the trigger. */
-  readonly caret?: boolean
   /**
    * Dismiss on focus-loss (APG menu keyboard pattern): when focus leaves the
    * panel to a node outside it — Tab-out or a programmatic blur — close the
@@ -361,8 +357,8 @@ export interface PopupContentProps {
    * panel itself (stamped `tabIndex={-1}`). A `closeOnFocusOut` surface whose
    * consumer does not place focus itself needs this, or the focus-loss
    * dismissal contract is unreachable (focus never enters the panel, so its
-   * `focusout` never fires). Opt-in (default `false`): ActionSheet and
-   * ColorPicker manage their own focus targets; Popover enables it.
+   * `focusout` never fires). Opt-in (default `false`): ActionSheet manages its
+   * own focus targets; Popover enables it.
    */
   readonly focusOnOpen?: boolean
   /**
@@ -394,7 +390,6 @@ const PopupContent = ({
   children,
   ref: forwardedRef,
   role,
-  caret = false,
   closeOnFocusOut = false,
   focusOnOpen = false,
   stateVocab = { open: "open", closed: "closed" },
@@ -407,9 +402,6 @@ const PopupContent = ({
   const { isOpen, close, contentId, triggerRef, panelRef, placement, align, anchorRef, themeScheme } =
     usePopupContext("Content")
   const mergedPanelRef = useMergedRefs(panelRef as Ref<HTMLDivElement>, forwardedRef)
-  // The caret nub — handed to the geometry layer (arrow middleware) so the
-  // stamped caret centre keeps pointing at the trigger after alignment/shift.
-  const caretRef = useRef<HTMLSpanElement | null>(null)
 
   // Client-only portal (SSR safety): React's server renderer rejects portals.
   // `useSyncExternalStore` resolves to its server snapshot (`false`) during a
@@ -503,32 +495,25 @@ const PopupContent = ({
     return observeAnchoredPosition(anchor, panel, {
       side: requestedSide,
       align,
-      caret: caret ? caretRef.current : null,
-      onPosition: ({ x, y, side: nextSide, availableWidth, availableHeight, caretX, caretY }) => {
+      onPosition: ({ x, y, side: nextSide, availableWidth, availableHeight }) => {
         panel.style.setProperty("--lq-popup-x", `${x}px`)
         panel.style.setProperty("--lq-popup-y", `${y}px`)
         panel.style.setProperty("--lq-popup-available-width", `${availableWidth}px`)
         panel.style.setProperty("--lq-popup-available-height", `${availableHeight}px`)
         // The measured trigger (anchor) width, published so a width-matching
-        // panel (e.g. a combobox listbox that must be at least the field width,
+        // panel (e.g. a suggestions listbox that must be at least the field width,
         // not content-shrunk) can seat itself via a min-inline-size that reads
         // the stamped anchor-width var. A runtime viewport measurement has no
         // token form (the ADR-0003 carve-out), so it rides the DOM API here
         // beside the other stamped geometry vars.
         panel.style.setProperty("--lq-popup-anchor-width", `${anchor.getBoundingClientRect().width}px`)
-        // Caret centre on the cross axis (only one axis applies per side); the
-        // CSS falls back to the panel's 50% centre when the vars are absent.
-        if (caretX !== null) panel.style.setProperty("--lq-popup-caret-x", `${caretX}px`)
-        else panel.style.removeProperty("--lq-popup-caret-x")
-        if (caretY !== null) panel.style.setProperty("--lq-popup-caret-y", `${caretY}px`)
-        else panel.style.removeProperty("--lq-popup-caret-y")
         panel.style.setProperty("left", `${x}px`)
         panel.style.setProperty("top", `${y}px`)
         panel.style.setProperty("transform", "none")
         setResolvedSide(nextSide)
       },
     })
-  }, [isOpen, requestedSide, align, caret, triggerRef, panelRef, anchorRef])
+  }, [isOpen, requestedSide, align, triggerRef, panelRef, anchorRef])
 
   // Stamp the enclosing color-scheme via the DOM API (not a JSX style prop) so
   // the ADR-0003 carve-out holds. `isOpen` is a dependency because the panel
@@ -621,7 +606,6 @@ const PopupContent = ({
       className={["lq-popup-content", className].filter(Boolean).join(" ")}
       onAnimationEnd={onAnimationEnd}
     >
-      {caret ? <span ref={caretRef} className="lq-popup-caret" aria-hidden="true" /> : null}
       <div className="lq-popup-content-inner">{children}</div>
     </GlassPrimitive>
   )

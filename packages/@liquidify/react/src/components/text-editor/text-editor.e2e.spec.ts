@@ -8,9 +8,10 @@
  * Baselines land under tests/__screenshots__/ (playwright.config
  * snapshotPathTemplate).
  *
- * Mutation-Probe coverage: an assertion that reads the textarea's `rows`
- * attribute before and after — changing the default `rows` from 6 to 5 in the
- * TextEditor component leaves the "defaults to 6 rows" assertion red.
+ * Mutation-Probe coverage: assertions that read the resolved height model —
+ * flipping the default `sizing` from `"fixed"` to `"relative"`, or the default
+ * `lineLimit.min` from 6, leaves the "default editor is a pinned six-row
+ * region" assertion red.
  *
  * Browser matrix (audit §6.9/§9): the focus/input/type/axe/forced-colors
  * behavior tests below are tagged `@browser-matrix` (playwright.config wires
@@ -64,6 +65,67 @@ test.describe("TextEditor", () => {
     await editor.press("Enter")
     await editor.type("next line")
     await expect(editor).toHaveValue(/next line$/)
+  })
+
+  test("the default editor is a pinned six-row region", { tag: "@browser-matrix" }, async ({ page }) => {
+    await page.goto(STORY)
+    const editor = page.getByRole("textbox", { name: "Editable", exact: true })
+    await expect(editor).toHaveAttribute("rows", "6")
+    await expect(page.locator(".lq-text-editor").first()).toHaveAttribute("data-sizing", "fixed")
+  })
+
+  test("sizing='content' grows the region where field-sizing ships, scrolls where it does not", {
+    tag: "@browser-matrix",
+  }, async ({ page }) => {
+    await page.goto(STORY)
+    const editor = page.getByRole("textbox", { name: "Content", exact: true })
+    const before = await editor.evaluate((el) => el.getBoundingClientRect().height)
+    await editor.click()
+    await editor.press("End")
+    for (let i = 0; i < 4; i += 1) {
+      await editor.press("Enter")
+      await editor.type(`grown line ${i}`)
+    }
+    const after = await editor.evaluate((el) => el.getBoundingClientRect().height)
+
+    // Growth is `field-sizing: content` behind an @supports guard (spec.md
+    // ## Interaction, A4 browser floor). Chromium 123+ / Safari 18.4+ grow;
+    // engines without it — Firefox today — must fall back to a scrolling
+    // region, never a clipped one. Both halves are the shipped contract, so
+    // the test asserts whichever one this engine is actually bound by.
+    const supportsFieldSizing = await page.evaluate(() => CSS.supports("field-sizing", "content"))
+    if (supportsFieldSizing) {
+      expect(after).toBeGreaterThan(before)
+    } else {
+      expect(after).toBeCloseTo(before, 0)
+      expect(await editor.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true)
+    }
+  })
+
+  test("sizing='fixed' pins the region and scrolls instead of growing", { tag: "@browser-matrix" }, async ({
+    page,
+  }) => {
+    await page.goto(STORY)
+    const editor = page.getByRole("textbox", { name: "Fixed", exact: true })
+    const before = await editor.evaluate((el) => el.getBoundingClientRect().height)
+    await editor.click()
+    await editor.press("End")
+    for (let i = 0; i < 4; i += 1) {
+      await editor.press("Enter")
+      await editor.type(`grown line ${i}`)
+    }
+    const after = await editor.evaluate((el) => el.getBoundingClientRect().height)
+    expect(after).toBeCloseTo(before, 0)
+    // The overflow is reachable rather than clipped.
+    expect(await editor.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true)
+  })
+
+  test("resizable exposes the native handle only where opted in", { tag: "@browser-matrix" }, async ({ page }) => {
+    await page.goto(STORY)
+    const resize = (name: string) =>
+      page.getByRole("textbox", { name, exact: true }).evaluate((el) => getComputedStyle(el).resize)
+    expect(await resize("Resizable")).toBe("vertical")
+    expect(await resize("Fixed")).toBe("none")
   })
 
   test("axe: no blocking accessibility violations (HIG-warn policy)", { tag: "@browser-matrix" }, async ({ page }) => {

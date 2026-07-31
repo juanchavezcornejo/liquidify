@@ -32,20 +32,63 @@
  */
 
 /// <reference types="@testing-library/jest-dom" />
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react"
+import { cleanup, createEvent, fireEvent, render, screen, within } from "@testing-library/react"
 import type { Ref } from "react"
 import { createRef } from "react"
-import { afterEach, describe, expect, expectTypeOf, it, vi } from "vitest"
-import type { ControlProps } from "../../liquid-component-props"
+import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from "vitest"
+import type { SizedControlProps } from "../../liquid-component-props"
 import { describeControlledStateContract } from "../../shared/use-controllable-state.matrix"
 import { runAxeUnit } from "../../test-utils/axe-unit"
-import { PageControl, type PageControlProps } from "./page-control"
+import { PageControl, type PageControlProps, type PageControlSize } from "./page-control"
 
 afterEach(() => {
   cleanup()
 })
 
 const tabs = (container: HTMLElement) => within(container).queryAllByRole("tab")
+
+// ---------------------------------------------------------------------------
+// jsdom pointer shims — jsdom implements neither pointer capture nor layout,
+// so the scrub suite installs `setPointerCapture`/`releasePointerCapture`
+// no-ops and lays the dots out on a synthetic 20px grid (dot i spans
+// [i*20, i*20+20), centre i*20+10) so a clientX maps 1:1 to a dot index.
+// ---------------------------------------------------------------------------
+type Pointer = "pointerDown" | "pointerMove" | "pointerUp" | "pointerCancel"
+
+const firePointer = (
+  el: Element,
+  kind: Pointer,
+  init: { clientX?: number; pointerId?: number; buttons?: number } = {},
+): void => {
+  const ev = createEvent[kind](el, { pointerId: init.pointerId ?? 1 })
+  if (init.clientX !== undefined) Object.defineProperty(ev, "clientX", { value: init.clientX })
+  if (init.buttons !== undefined) Object.defineProperty(ev, "buttons", { value: init.buttons })
+  fireEvent(el, ev)
+}
+
+const DOT_PITCH = 20
+
+/** Lay the rendered dots out left-to-right on the synthetic grid. */
+const layoutDots = (container: HTMLElement): void => {
+  tabs(container).forEach((dot, i) => {
+    const left = i * DOT_PITCH
+    dot.getBoundingClientRect = () =>
+      ({
+        x: left,
+        y: 0,
+        left,
+        top: 0,
+        right: left + DOT_PITCH,
+        bottom: DOT_PITCH,
+        width: DOT_PITCH,
+        height: DOT_PITCH,
+        toJSON: () => ({}),
+      }) as DOMRect
+  })
+}
+
+/** The clientX at the centre of dot `i` on the synthetic grid. */
+const dotCentre = (i: number): number => i * DOT_PITCH + DOT_PITCH / 2
 
 // ---------------------------------------------------------------------------
 // Anatomy
@@ -195,6 +238,33 @@ describe("PageControl — backgroundDisplay", () => {
 })
 
 // ---------------------------------------------------------------------------
+// Sizes — regular · large (ADR-0018)
+// ---------------------------------------------------------------------------
+describe("PageControl — sizes", () => {
+  it("defaults to regular and stamps data-size unconditionally (the Button pattern)", () => {
+    const { container } = render(<PageControl count={3} aria-label="Pages" />)
+    expect(container.querySelector(".lq-page-control")).toHaveAttribute("data-size", "regular")
+  })
+
+  it('size="large" stamps data-size=large', () => {
+    const { container } = render(<PageControl count={3} aria-label="Pages" size="large" />)
+    expect(container.querySelector(".lq-page-control")).toHaveAttribute("data-size", "large")
+  })
+
+  it("size is geometry only — it changes no semantics, no dot count, no selection", () => {
+    const { container } = render(<PageControl count={4} aria-label="Pages" size="large" value={2} />)
+    const t = tabs(container)
+    expect(t).toHaveLength(4)
+    expect(t[2]).toHaveAttribute("aria-selected", "true")
+    expect(t[2]).toHaveAttribute("data-state", "active")
+    // Geometry resolves in CSS off data-size; no inline style leaks into source.
+    for (const dot of t) {
+      expect(dot.getAttribute("style")).toBeFalsy()
+    }
+  })
+})
+
+// ---------------------------------------------------------------------------
 // States
 // ---------------------------------------------------------------------------
 describe("PageControl — states", () => {
@@ -257,6 +327,243 @@ describe("PageControl — dot tap", () => {
     const onChange = vi.fn()
     const { container } = render(<PageControl count={3} aria-label="Pages" defaultValue={1} onChange={onChange} />)
     fireEvent.click(tabs(container)[1] as HTMLElement)
+    expect(onChange).not.toHaveBeenCalled()
+  })
+})
+
+describe("PageControl — continuous scrub (allowsContinuousInteraction)", () => {
+  beforeEach(() => {
+    Object.defineProperty(HTMLElement.prototype, "setPointerCapture", {
+      configurable: true,
+      writable: true,
+      value: () => {},
+    })
+    Object.defineProperty(HTMLElement.prototype, "releasePointerCapture", {
+      configurable: true,
+      writable: true,
+      value: () => {},
+    })
+  })
+
+  afterEach(() => {
+    Reflect.deleteProperty(HTMLElement.prototype, "setPointerCapture")
+    Reflect.deleteProperty(HTMLElement.prototype, "releasePointerCapture")
+  })
+
+  it("press-drag across the row commits each dot the pointer settles over", () => {
+    const onChange = vi.fn()
+    const { container } = render(<PageControl count={4} aria-label="Pages" defaultValue={0} onChange={onChange} />)
+    layoutDots(container)
+    const root = screen.getByRole("tablist", { name: "Pages" })
+
+    firePointer(root, "pointerDown", { clientX: dotCentre(1), buttons: 1 })
+    expect(onChange).toHaveBeenNthCalledWith(1, 1)
+
+    firePointer(root, "pointerMove", { clientX: dotCentre(3), buttons: 1 })
+    expect(onChange).toHaveBeenNthCalledWith(2, 3)
+
+    firePointer(root, "pointerUp", { clientX: dotCentre(3) })
+    expect(tabs(container)[3]).toHaveAttribute("aria-selected", "true")
+  })
+
+  it("a pointermove with no button held is not a drag (no commit)", () => {
+    const onChange = vi.fn()
+    const { container } = render(<PageControl count={4} aria-label="Pages" defaultValue={0} onChange={onChange} />)
+    layoutDots(container)
+    const root = screen.getByRole("tablist", { name: "Pages" })
+    firePointer(root, "pointerMove", { clientX: dotCentre(2), buttons: 0 })
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it("a scrub that stays over the current dot commits nothing", () => {
+    const onChange = vi.fn()
+    const { container } = render(<PageControl count={4} aria-label="Pages" defaultValue={2} onChange={onChange} />)
+    layoutDots(container)
+    const root = screen.getByRole("tablist", { name: "Pages" })
+    firePointer(root, "pointerDown", { clientX: dotCentre(2), buttons: 1 })
+    firePointer(root, "pointerMove", { clientX: dotCentre(2) + 2, buttons: 1 })
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it("allowsContinuousInteraction=false suppresses the drag entirely (dot tap still works)", () => {
+    const onChange = vi.fn()
+    const { container } = render(
+      <PageControl
+        count={4}
+        aria-label="Pages"
+        defaultValue={0}
+        allowsContinuousInteraction={false}
+        onChange={onChange}
+      />,
+    )
+    layoutDots(container)
+    const root = screen.getByRole("tablist", { name: "Pages" })
+    firePointer(root, "pointerDown", { clientX: dotCentre(2), buttons: 1 })
+    firePointer(root, "pointerMove", { clientX: dotCentre(3), buttons: 1 })
+    expect(onChange).not.toHaveBeenCalled()
+
+    fireEvent.click(tabs(container)[3] as HTMLElement)
+    expect(onChange).toHaveBeenCalledTimes(1)
+    expect(onChange).toHaveBeenCalledWith(3)
+  })
+
+  it("disabled hard-suppresses every pointer handler (charter §3 Shape-W)", () => {
+    const onChange = vi.fn()
+    const { container } = render(
+      <PageControl count={4} aria-label="Pages" defaultValue={0} disabled onChange={onChange} />,
+    )
+    layoutDots(container)
+    const root = screen.getByRole("tablist", { name: "Pages" })
+    firePointer(root, "pointerDown", { clientX: dotCentre(2), buttons: 1 })
+    firePointer(root, "pointerMove", { clientX: dotCentre(3), buttons: 1 })
+    expect(onChange).not.toHaveBeenCalled()
+    expect(root).not.toHaveAttribute("data-interacting")
+  })
+
+  it("maps the pointer to the dot under it under dir=rtl (rects carry the mirrored order)", () => {
+    const onChange = vi.fn()
+    const { container } = render(
+      <div dir="rtl">
+        <PageControl count={4} aria-label="Pages" defaultValue={0} onChange={onChange} />
+      </div>,
+    )
+    // Under `dir="rtl"` the flex row paints index 0 rightmost; the measured
+    // rects carry that mirrored order, so laying dot i out at the MIRRORED
+    // slot and pointing at index 2's painted position must still commit 2.
+    tabs(container).forEach((dot, i) => {
+      const left = (3 - i) * DOT_PITCH
+      dot.getBoundingClientRect = () =>
+        ({
+          x: left,
+          y: 0,
+          left,
+          top: 0,
+          right: left + DOT_PITCH,
+          bottom: DOT_PITCH,
+          width: DOT_PITCH,
+          height: DOT_PITCH,
+          toJSON: () => ({}),
+        }) as DOMRect
+    })
+    const root = screen.getByRole("tablist", { name: "Pages" })
+    firePointer(root, "pointerDown", { clientX: dotCentre(3 - 2), buttons: 1 })
+    expect(onChange).toHaveBeenCalledTimes(1)
+    expect(onChange).toHaveBeenCalledWith(2)
+  })
+
+  it("a scrub reveals the interacting plate and recedes on release", () => {
+    const { container } = render(
+      <PageControl count={4} aria-label="Pages" defaultValue={0} backgroundDisplay="interacting" />,
+    )
+    layoutDots(container)
+    const root = screen.getByRole("tablist", { name: "Pages" })
+    expect(container.querySelector(".lq-page-control-plate")).not.toBeInTheDocument()
+
+    // The press alone must NOT reveal the plate — that is the tap flicker.
+    firePointer(root, "pointerDown", { clientX: dotCentre(1), buttons: 1 })
+    expect(container.querySelector(".lq-page-control-plate")).not.toBeInTheDocument()
+    expect(root).not.toHaveAttribute("data-interacting")
+
+    // Travelling past the slop radius promotes the press to a scrub.
+    firePointer(root, "pointerMove", { clientX: dotCentre(2), buttons: 1 })
+    expect(container.querySelector(".lq-page-control-plate")).toBeInTheDocument()
+    expect(root).toHaveAttribute("data-interacting", "true")
+
+    firePointer(root, "pointerUp", { clientX: dotCentre(2) })
+    expect(container.querySelector(".lq-page-control-plate")).not.toBeInTheDocument()
+    expect(root).not.toHaveAttribute("data-interacting")
+  })
+
+  it("a press-and-release with no travel never flashes the plate (tap, not scrub)", () => {
+    const { container } = render(
+      <PageControl count={4} aria-label="Pages" defaultValue={0} backgroundDisplay="interacting" />,
+    )
+    layoutDots(container)
+    const root = screen.getByRole("tablist", { name: "Pages" })
+    firePointer(root, "pointerDown", { clientX: dotCentre(2), buttons: 1 })
+    // Sub-slop jitter under the finger is still a tap.
+    firePointer(root, "pointerMove", { clientX: dotCentre(2) + 1, buttons: 1 })
+    expect(container.querySelector(".lq-page-control-plate")).not.toBeInTheDocument()
+    firePointer(root, "pointerUp", { clientX: dotCentre(2) + 1 })
+    expect(container.querySelector(".lq-page-control-plate")).not.toBeInTheDocument()
+    // The tap still committed its dot.
+    expect(tabs(container)[2]).toHaveAttribute("aria-selected", "true")
+  })
+
+  it("the revealed plate stays up for the rest of the scrub, including a return to the press origin", () => {
+    const { container } = render(
+      <PageControl count={4} aria-label="Pages" defaultValue={0} backgroundDisplay="interacting" />,
+    )
+    layoutDots(container)
+    const root = screen.getByRole("tablist", { name: "Pages" })
+    firePointer(root, "pointerDown", { clientX: dotCentre(1), buttons: 1 })
+    firePointer(root, "pointerMove", { clientX: dotCentre(3), buttons: 1 })
+    firePointer(root, "pointerMove", { clientX: dotCentre(1), buttons: 1 })
+    expect(container.querySelector(".lq-page-control-plate")).toBeInTheDocument()
+  })
+
+  it("a cancelled scrub also recedes the interacting plate", () => {
+    const { container } = render(
+      <PageControl count={4} aria-label="Pages" defaultValue={0} backgroundDisplay="interacting" />,
+    )
+    layoutDots(container)
+    const root = screen.getByRole("tablist", { name: "Pages" })
+    firePointer(root, "pointerDown", { clientX: dotCentre(1), buttons: 1 })
+    firePointer(root, "pointerMove", { clientX: dotCentre(3), buttons: 1 })
+    expect(container.querySelector(".lq-page-control-plate")).toBeInTheDocument()
+    firePointer(root, "pointerCancel", { clientX: dotCentre(3) })
+    expect(container.querySelector(".lq-page-control-plate")).not.toBeInTheDocument()
+  })
+
+  it("the plate reveal is scrub-gated only under backgroundDisplay=interacting", () => {
+    const { container } = render(<PageControl count={4} aria-label="Pages" backgroundDisplay="never" />)
+    layoutDots(container)
+    const root = screen.getByRole("tablist", { name: "Pages" })
+    firePointer(root, "pointerDown", { clientX: dotCentre(1), buttons: 1 })
+    firePointer(root, "pointerMove", { clientX: dotCentre(3), buttons: 1 })
+    expect(container.querySelector(".lq-page-control-plate")).not.toBeInTheDocument()
+  })
+
+  it("backgroundDisplay=always keeps the plate mounted across a whole gesture", () => {
+    const { container } = render(<PageControl count={4} aria-label="Pages" backgroundDisplay="always" />)
+    layoutDots(container)
+    const root = screen.getByRole("tablist", { name: "Pages" })
+    firePointer(root, "pointerDown", { clientX: dotCentre(1), buttons: 1 })
+    expect(container.querySelector(".lq-page-control-plate")).toBeInTheDocument()
+    firePointer(root, "pointerUp", { clientX: dotCentre(1) })
+    expect(container.querySelector(".lq-page-control-plate")).toBeInTheDocument()
+  })
+
+  it("no scrub exists when continuous interaction is off, so no plate is ever revealed", () => {
+    const { container } = render(
+      <PageControl count={4} aria-label="Pages" backgroundDisplay="interacting" allowsContinuousInteraction={false} />,
+    )
+    layoutDots(container)
+    const root = screen.getByRole("tablist", { name: "Pages" })
+    firePointer(root, "pointerDown", { clientX: dotCentre(1), buttons: 1 })
+    firePointer(root, "pointerMove", { clientX: dotCentre(3), buttons: 1 })
+    expect(root).not.toHaveAttribute("data-interacting")
+    expect(container.querySelector(".lq-page-control-plate")).not.toBeInTheDocument()
+  })
+
+  it("disabling mid-scrub recedes the plate (the gesture can never deliver its pointerup)", () => {
+    const { container, rerender } = render(
+      <PageControl count={4} aria-label="Pages" defaultValue={0} backgroundDisplay="interacting" />,
+    )
+    layoutDots(container)
+    const root = screen.getByRole("tablist", { name: "Pages" })
+    firePointer(root, "pointerDown", { clientX: dotCentre(1), buttons: 1 })
+    firePointer(root, "pointerMove", { clientX: dotCentre(3), buttons: 1 })
+    expect(container.querySelector(".lq-page-control-plate")).toBeInTheDocument()
+    rerender(<PageControl count={4} aria-label="Pages" defaultValue={0} backgroundDisplay="interacting" disabled />)
+    expect(container.querySelector(".lq-page-control-plate")).not.toBeInTheDocument()
+  })
+
+  it("a scrub over a hidden row (indexDisplay=never) has no dot to resolve and commits nothing", () => {
+    const onChange = vi.fn()
+    render(<PageControl count={4} aria-label="Pages" indexDisplay="never" onChange={onChange} />)
+    const root = screen.getByRole("tablist", { name: "Pages" })
+    firePointer(root, "pointerDown", { clientX: dotCentre(2), buttons: 1 })
     expect(onChange).not.toHaveBeenCalled()
   })
 })
@@ -435,18 +742,23 @@ describe("PageControl — ref", () => {
 // Type-level contract (audit §16 — no silently-discarded inherited props)
 // ---------------------------------------------------------------------------
 describe("PageControl — type contract", () => {
-  it("PageControlProps extends ControlProps<HTMLDivElement> — no size / tint / material / perf", () => {
-    expectTypeOf<PageControlProps>().toMatchTypeOf<ControlProps<HTMLDivElement>>()
+  it("PageControlProps extends SizedControlProps<HTMLDivElement> — size, but no tint / material / perf", () => {
+    expectTypeOf<PageControlProps>().toMatchTypeOf<SizedControlProps<HTMLDivElement>>()
     expectTypeOf<PageControlProps["ref"]>().toEqualTypeOf<Ref<HTMLDivElement> | undefined>()
   })
 
-  it("type-rejects a size prop — PageControl is non-sizable (@ts-expect-error)", () => {
+  it("PageControlSize is the regular · large subset of the canonical scale", () => {
+    expectTypeOf<PageControlSize>().toEqualTypeOf<"regular" | "large">()
+    expectTypeOf<PageControlProps["size"]>().toEqualTypeOf<PageControlSize | undefined>()
+  })
+
+  it("type-rejects a size outside the narrowed subset (@ts-expect-error)", () => {
     render(
       <PageControl
         count={3}
         aria-label="Pages"
-        // @ts-expect-error — PageControl extends ControlProps, not SizedControlProps (ADR-0023)
-        size="large"
+        // @ts-expect-error — PageControlSize narrows the scale to regular · large (ADR-0018)
+        size="mini"
       />,
     )
     expect(screen.getByRole("tablist", { name: "Pages" })).toBeInTheDocument()

@@ -66,6 +66,41 @@ test.describe("TextField", () => {
     await expect(field).toBeInViewport()
   })
 
+  test("the search field clears via its in-field button", { tag: "@browser-matrix" }, async ({ page }) => {
+    await page.goto(STORY)
+    const field = page.getByRole("searchbox", { name: "Search", exact: true })
+    // Scope the clear button to THIS field's own root: the page carries a second
+    // clearable search field ("Search components"), so a `.first()` clear button
+    // silently retargets to it the moment this one unmounts — the assertion
+    // below would then be reading the wrong field's affordance.
+    const clear = page.locator(".lq-text-field").filter({ has: field }).getByRole("button", { name: "Clear search" })
+    await field.scrollIntoViewIfNeeded()
+    await expect(field).toHaveValue("Gauge")
+    await clear.click()
+    await expect(field).toHaveValue("")
+    // Focus returns to the field, so typing continues without a second Tab.
+    await expect(field).toBeFocused()
+    await expect(clear).toHaveCount(0)
+  })
+
+  test("Escape clears a non-empty clearable field", { tag: "@browser-matrix" }, async ({ page }) => {
+    await page.goto(STORY)
+    const field = page.getByRole("searchbox", { name: "Search", exact: true })
+    await field.scrollIntoViewIfNeeded()
+    await field.click()
+    await field.press("Escape")
+    await expect(field).toHaveValue("")
+  })
+
+  test("Enter submits the controlled search field", { tag: "@browser-matrix" }, async ({ page }) => {
+    await page.goto(STORY)
+    const field = page.getByRole("searchbox", { name: "Search components" })
+    await field.scrollIntoViewIfNeeded()
+    await field.click()
+    await field.press("Enter")
+    await expect(page.getByText("submitted: Gauge")).toBeVisible()
+  })
+
   test("axe: no blocking accessibility violations (HIG-warn policy)", { tag: "@browser-matrix" }, async ({ page }) => {
     await page.goto(STORY)
     const blocking = await runAxeWithHigPolicy(page, ".lq-text-field")

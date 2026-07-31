@@ -17,7 +17,7 @@ role-coded action rows.
 The panel deliberately reuses the `Modal`/`Alert` look and feel — the same
 frosted glass default, card inset, and tonal action pills — so an anchored
 ActionSheet and a centered Alert read as one family; only the anchoring (no
-scrim, no caret) differs.
+scrim) differs.
 
 ActionSheet is a **presentational surface** (`ActionSheetProps extends
 PresentationalProps`, ADR-0023): the consumer may choose the panel's glass
@@ -30,7 +30,7 @@ Composes `<Popup>` (the shared anchored-popover primitive, LQ-726):
 - `<Popup.Trigger asChild>` wraps the consumer's `trigger` element (e.g. a
   `<Button>`), wiring `aria-haspopup="menu"` / `aria-expanded` / `aria-controls`.
 - `<Popup.Content role="menu">` is the portalled glass panel
-  (`.lq-action-sheet`), no caret. It carries the Modal card look (space-20 inset,
+  (`.lq-action-sheet`). It carries the Modal card look (space-20 inset,
   radius-22, frosted default). Inside it, top to bottom:
   - `.lq-action-sheet-header` — shown only when `titleVisibility="visible"`;
     left-aligned like the Alert header. When a `message` is present the `title`
@@ -47,12 +47,12 @@ Composes `<Popup>` (the shared anchored-popover primitive, LQ-726):
     disabled handling (`aria-disabled` + `data-disabled` + a click guard,
     charter §3) — adoption of the shared `shared/menu-row` primitive is deferred
     (see ContextMenu spec ## Out of scope). Its label routes through the same
-    `TextLabel` guard `menu-row` uses (ADR-0028): the `cancel` role carries
-    `weight="bold"` (Apple's emphasised/separated Cancel), and
-    `default`/`destructive` stay `weight="regular"`.
+    `TextLabel` guard `menu-row` uses (ADR-0028) at `weight="regular"` for every
+    role — `cancel` carries no weight emphasis, so the rows read as one uniform
+    tonal stack.
 
 Glass lives on the panel only (Popup's rule); the action rows are tonal pills
-matching Alert's action buttons. There is no scrim and no caret — dismissal is
+matching Alert's action buttons. There is no scrim — dismissal is
 outside-tap / `Escape` / action (Popup's machinery).
 
 ## Variants
@@ -74,8 +74,8 @@ inherited glass `material`.
 | `message: () -> Text` | `message?: string` | secondary header line (with `title`) |
 | `actions: () -> View` (Buttons) | `actions: ActionSheetAction[]` | `{ id, label, role?, onPress?, disabled? }`; rows are keyed and roving/active-item reconciled by the stable `id` (§16.6, never `role + label`); a duplicate `id` is a dev-mode error; activation runs `onPress` then closes (mirrors `AlertAction`) |
 | `Button(role: .destructive)` | `role: "destructive"` | red label (`--lq-color-action-destructive`) |
-| `Button(role: .cancel)` | `role: "cancel"` | the dismiss action — rendered **bold** (`weight="bold"`), Apple's emphasised/separated Cancel |
-| (popover anchor side) | `placement?: "top" \| "bottom" \| "left" \| "right"` | forwarded to `Popup`; the panel sits on that trigger edge (no caret) |
+| `Button(role: .cancel)` | `role: "cancel"` | the dismiss action — rendered like `default` (`weight="regular"`, primary ink); distinguished by its label + `data-role="cancel"`, not by weight |
+| (popover anchor side) | `placement?: "top" \| "bottom" \| "left" \| "right"` | forwarded to `Popup`; the panel sits on that trigger edge |
 | (presentation chrome) | `material?` / `perf?` | `PresentationalProps` — the panel's glass surface (default `frosted`); the base is tint-free (P0.B6 — no `tint` axis; rows take the role palette) |
 | (header typography) | `labelProps?: LabelProps` | per-instance typography seam (charter §2, the shared `LabelProps` `Pick`) spread last into the header `title` `Text` |
 | (message typography) | `messageProps?: LabelProps` | per-instance typography seam spread last into the header `message` `Text` |
@@ -86,9 +86,9 @@ inherited glass `material`.
 | State          | Behaviour                                                       |
 |----------------|----------------------------------------------------------------|
 | `closed`       | Only the trigger is rendered; `Popup.Content` returns `null`. Trigger `aria-expanded="false"`. |
-| `open`         | The anchored glass panel is portalled beside the trigger (on the `placement` edge, no caret); `aria-expanded="true"`, `aria-controls` links the panel. |
+| `open`         | The anchored glass panel is portalled beside the trigger (on the `placement` edge); `aria-expanded="true"`, `aria-controls` links the panel. |
 | `action-press` | An action is activated → its `onPress` runs, then the sheet closes (`onOpenChange(false)`). |
-| `action-cancel` | The `cancel`-role row renders **bold** (`weight="bold"`) — Apple's separated/emphasised Cancel — while still activating + closing like any action. |
+| `action-cancel` | The `cancel`-role row renders exactly like a `default` row (`weight="regular"`, primary ink) and carries `data-role="cancel"`, while still activating + closing like any action. |
 | `action-disabled` | An action with `disabled: true` is `aria-disabled` + `data-disabled` — dimmed (`--lq-opacity-muted`), skipped by roving focus, and not activatable (click is guarded), but stays in the menu so a screen reader can discover it. |
 | `dismissed`    | An outside tap, `Escape`, **or focus leaving the menu (Tab-out / programmatic blur to an outside node)** closes (Popup + focus-loss handler), firing `onOpenChange(false)`; focus returns to the trigger on `Escape` and on focus-loss. |
 
@@ -144,8 +144,9 @@ clamps up to `--lq-hit-target-touch` (44pt).
   content is supplied through the `actions` prop, each row identified by a
   consumer-supplied stable `id` (charter §8, §16.6).
 - **Roles:** the `destructive` action is colour-coded red AND labelled (text), so
-  the role is never conveyed by colour alone (ADR-0019); `cancel` is bold
-  (`weight="bold"`, not colour), so its emphasis is not colour-only either.
+  the role is never conveyed by colour alone (ADR-0019); `cancel` carries no
+  visual emphasis at all — it is identified by its label and `data-role`, so
+  there is no colour-only (or weight-only) signal to fall back on.
 - **Color-only:** destructive is distinguished by its label, not only its red
   colour. The `-ic` increased-contrast palette is automatic via the token
   cascade; the component references only base tokens.
@@ -171,11 +172,13 @@ selectors, not inline `style`.
   value wins over the computed default (ADR-0028).
 - **Action row (tonal pill):** `--lq-action-sheet-control-fill` (the same tonal
   grey as Alert's action pills), `--lq-radius-pill` corner, `--lq-space-12` block
-  / `--lq-space-20` inline padding, `--lq-space-8` row gap, hover
-  `--lq-motion-hover-scale`. Label `Text variant="body"` `color="inherit"` with a
-  per-`data-role` weight leg: `role="cancel"` → `weight="bold"`,
-  `default`/`destructive` → `weight="regular"`. Colours unchanged:
-  `default`/`cancel` → `--lq-color-label-primary-*`, `destructive` →
+  / `--lq-space-20` inline padding, `--lq-space-8` row gap. **Hover** takes
+  `--lq-action-sheet-control-fill-hover` alongside `--lq-motion-hover-scale` —
+  two steps along the system-grey ramp, which inverts by scheme, so the hovered
+  pill reads lighter on light (gray-2 → gray-4) and darker on dark (gray-3 →
+  gray-5). Label `Text variant="body"` `color="inherit"` `weight="regular"` for
+  every role — no per-`data-role` weight leg. Colours: `default`/`cancel` →
+  `--lq-color-label-primary-*`, `destructive` →
   `--lq-color-action-destructive`.
 - **Anchoring + motion:** Popup's tokens (`--lq-popup-*`, `--lq-duration-*`,
   `--lq-easing-*`); per-placement `--lq-popup-bloom-scale` drives the single-axis

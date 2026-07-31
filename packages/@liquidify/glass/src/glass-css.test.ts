@@ -107,6 +107,22 @@ describe("glass.css ⇄ layer builder binding (ADR-0004)", () => {
     expect(afterCount, "shared edge-light ::after + Chrome corner-light ::after").toBe(2)
   })
 
+  it("data-glass-motion drops the url() warp but keeps blur+saturate (motion downgrade, Chrome-only)", () => {
+    // While a surface is moving (a component stamps `data-glass-motion` during
+    // its enter/exit slide or drag), the url() SVG reference filter — which
+    // Blink re-rasterises on the MAIN THREAD every frame the backdrop changes —
+    // is swapped for the composited blur+saturate frost. Chrome-only: the rule
+    // lives inside the paint()-gated Blink block (Safari/Firefox never run the
+    // warp, and their boosted-blur path must stay untouched during motion).
+    const block = css.match(/\.lq-glass\[data-glass-motion\]\s*\{[^}]*\}/)?.[0] ?? ""
+    expect(block, ".lq-glass[data-glass-motion] block not found").not.toBe("")
+    expect(block).toMatch(/backdrop-filter\s*:[^;]*blur\(/)
+    expect(block).toMatch(/backdrop-filter\s*:[^;]*saturate\(/)
+    expect(block).not.toContain("url(")
+    // Inside the Blink paint() gate: the selector must appear after the gate opens.
+    expect(css.indexOf(".lq-glass[data-glass-motion]")).toBeGreaterThan(css.indexOf("(background: paint(lq))"))
+  })
+
   it("derives the corner light colour from the surface fill so it inherits the tint (LQ-524)", () => {
     // Reusable: the light colour is a lightened (whiter) mix of whatever fills the
     // surface (--lq-glass-fill-0), so a blue tint glints pale blue, a red tint pale

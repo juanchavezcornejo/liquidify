@@ -70,6 +70,11 @@
    */
   --lq-text-field-hpad: var(--lq-text-field-pad, var(--lq-space-8));
 
+  /* Gap between the text and the in-shell slots (leading icon, trailing clear
+     chip). One token feeds both sides so the field stays symmetric whichever
+     slots are present. */
+  --lq-text-field-slot-gap: var(--lq-space-8);
+
   /*
    * Shell fill token — a component-scoped alias of --lq-glass-fill-0 at 80%
    * opacity. Balances the "clearly visible near-white translucent surface" look
@@ -115,6 +120,10 @@
   min-height: var(--lq-text-field-track-h, var(--lq-space-36));
   padding-block: var(--lq-text-field-pad, var(--lq-space-8));
   padding-inline: var(--lq-text-field-hpad, var(--lq-space-8));
+  /* Row layout: leading icon → input → trailing clear. With no slots the gap
+     is inert (a single flex item), so plain fields are geometrically
+     unchanged. */
+  gap: var(--lq-text-field-slot-gap, var(--lq-space-8));
   border-radius: var(--lq-radius-8);
   /* Glass fill: reduced-opacity translucent fill — 55% of the regular material
      base so the backdrop content (diagonal-stripe lab background) remains
@@ -160,6 +169,60 @@
   color: light-dark(var(--lq-color-label-secondary-light), var(--lq-color-label-secondary-dark));
 }
 
+/* type="search" ships a UA cancel button in Chromium/WebKit. The component
+   owns the clear affordance (`clearable`), so the native one is suppressed —
+   otherwise a search field shows two × glyphs, only one of which honours the
+   controlled triad. */
+.lq-text-field-input::-webkit-search-cancel-button {
+  appearance: none;
+}
+
+/* Leading icon slot: takes the SAME primary-label colour as the field's text
+   (not the dimmer placeholder weight), so glyph and content read as one
+   typographic unit. Never shrinks when the value is long. */
+.lq-text-field-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
+}
+
+.lq-text-field-icon svg {
+  width: var(--lq-space-16);
+  height: var(--lq-space-16);
+}
+
+/* Trailing clear affordance (`xmark.circle.fill`). The button paints NOTHING —
+   no background, no padding: the SVG disc is the whole chip, filled in the same
+   primary-label ink as the field's text and its leading icon, with the × masked
+   OUT of it so the shell's glass shows through the stroke. That is why there is
+   no second glyph colour to keep legible per scheme. */
+.lq-text-field-clear {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  border-radius: var(--lq-radius-pill);
+  background: none;
+  color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
+  cursor: pointer;
+}
+
+.lq-text-field-clear svg {
+  width: var(--lq-space-16);
+  height: var(--lq-space-16);
+}
+
+/* The clear button is a real focus stop (it sits after the field in tab
+   order), so it carries the same ring contract as the shell — WCAG 2.2
+   SC 2.4.13. */
+.lq-text-field-clear:focus-visible {
+  outline: var(--lq-space-2) solid var(--lq-text-field-ring, var(--lq-color-accent));
+  outline-offset: var(--lq-space-2);
+}
+
 /* Multiline (textarea) variant: the shell height grows with the content rows.
    The [data-multiline] attribute is stamped on the wrapper div when multiline=true.
    The shell removes its single-row min-height so the textarea drives the height
@@ -177,6 +240,19 @@
   min-height: unset;
   height: auto;
   overflow-y: auto;
+}
+
+/* On a multiline field the shell is top-aligned, so the slots pin to the FIRST
+   text row (one row = font-size × line-height) instead of drifting to the
+   middle of a grown box. */
+.lq-text-field[data-multiline] .lq-text-field-icon {
+  height: calc(var(--lq-font-size-body) * var(--lq-line-height-body));
+}
+
+/* The clear chip keeps its own circular geometry; only its anchor moves to the
+   first row. */
+.lq-text-field[data-multiline] .lq-text-field-clear {
+  align-self: flex-start;
 }
 
 /*

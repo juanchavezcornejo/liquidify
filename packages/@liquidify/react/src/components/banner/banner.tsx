@@ -32,7 +32,11 @@
  * focusable and sets no `tabIndex` (an alert must not trap focus). The `title`
  * is the accessible name (`aria-labelledby`); the `message` is associated via
  * `aria-describedby`. The status glyph is decorative (`aria-hidden`) — severity
- * is carried by glyph shape + title text, never colour alone (ADR-0019).
+ * is carried by glyph shape + title text, never colour alone (ADR-0019). The
+ * severity accent additionally tints the SURFACE (a translucent wash over the
+ * glass fill), the perimeter ring, the leading rail, and the action pills — a
+ * deliberate, design-driven departure from ADR-0019's "glyph/edge only" default
+ * (the reference notification-card treatment).
  *
  * **Actions are a collection** (charter §8, §16.6): every {@link BannerAction}
  * carries a stable, consumer-supplied `id`. Rows key by `id` — never
@@ -48,9 +52,10 @@
  * the component supplies the HIG default first and spreads a consumer
  * `labelProps` / `messageProps` **last**, so an explicit override wins. Geometry
  * and colour resolve through `var(--lq-*)` tokens via `data-*` selectors; no raw
- * units live in source (ADR-0003). Glass lives on the **bar only** — the action
- * and dismiss buttons are flat tonal pills (`<Button variant="plain">`),
- * mirroring Alert's "glass on the card only" rule.
+ * units live in source (ADR-0003). Glass lives on the **card only** — the action
+ * and dismiss buttons are flat pills (`<Button variant="plain">`), mirroring
+ * Alert's "glass on the card only" rule; the action pill is accent-tinted
+ * (translucent accent fill + accent label) rather than tonal grey.
  *
  * @example
  * ```tsx
@@ -85,24 +90,28 @@ export type BannerActionRole = "default" | "cancel" | "destructive"
  * basic shapes on the shared `0 0 24 24` viewBox (no Apple SF Symbol paths;
  * see the Icon registry note) and rendered through the {@link Icon} custom-glyph
  * path — the design-driven placeholder set the spec's "Out of scope" defers a
- * full glyph library to. Declared at module scope so every glyph is constructed
- * once at import, independent of which severity a given banner renders.
+ * full glyph library to. Each is the FILLED variant (the `*.fill` SF-Symbol
+ * analogue): a solid accent-coloured container (`lq-icon-glyph`, fill:
+ * currentColor) with the inner mark knocked out in on-accent ink via the
+ * `lq-banner-glyph-mark` / `lq-banner-glyph-mark-dot` classes. Declared at
+ * module scope so every glyph is constructed once at import, independent of
+ * which severity a given banner renders.
  */
 const STATUS_GLYPH: Record<BannerStatus, ReactNode> = {
-  // info.circle analogue — a ringed lowercase "i".
+  // info.circle.fill analogue — a solid disc with a knocked-out lowercase "i".
   info: (
     <>
-      <circle className="lq-icon-wave" cx="12" cy="12" r="9" strokeWidth="1.5" />
-      <circle className="lq-icon-glyph" cx="12" cy="8" r="1.1" />
-      <path className="lq-icon-wave" strokeWidth="2" strokeLinecap="round" d="M12 11.5v5" />
+      <circle className="lq-icon-glyph" cx="12" cy="12" r="9" />
+      <circle className="lq-banner-glyph-mark-dot" cx="12" cy="8" r="1.2" />
+      <path className="lq-banner-glyph-mark" strokeWidth="2" strokeLinecap="round" d="M12 11.5v5" />
     </>
   ),
-  // checkmark.circle analogue — a tick inside a ring.
+  // checkmark.circle.fill analogue — a solid disc with a knocked-out tick.
   success: (
     <>
-      <circle className="lq-icon-wave" cx="12" cy="12" r="9" strokeWidth="1.5" />
+      <circle className="lq-icon-glyph" cx="12" cy="12" r="9" />
       <path
-        className="lq-icon-wave"
+        className="lq-banner-glyph-mark"
         strokeWidth="2"
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -110,36 +119,31 @@ const STATUS_GLYPH: Record<BannerStatus, ReactNode> = {
       />
     </>
   ),
-  // exclamationmark.triangle analogue — a bang inside a rounded triangle.
+  // exclamationmark.triangle.fill analogue — a solid rounded triangle with a knocked-out bang.
   warning: (
     <>
-      <path
-        className="lq-icon-wave"
-        strokeWidth="1.5"
-        strokeLinejoin="round"
-        d="M12 3.5 21 19a1 1 0 0 1-.87 1.5H3.87A1 1 0 0 1 3 19z"
-      />
-      <path className="lq-icon-wave" strokeWidth="2" strokeLinecap="round" d="M12 9v4.5" />
-      <circle className="lq-icon-glyph" cx="12" cy="17" r="1.1" />
+      <path className="lq-icon-glyph" strokeLinejoin="round" d="M12 3.5 21 19a1 1 0 0 1-.87 1.5H3.87A1 1 0 0 1 3 19z" />
+      <path className="lq-banner-glyph-mark" strokeWidth="2" strokeLinecap="round" d="M12 9.5v4" />
+      <circle className="lq-banner-glyph-mark-dot" cx="12" cy="17" r="1.2" />
     </>
   ),
-  // xmark.octagon analogue — a cross inside an octagon.
+  // xmark.octagon.fill analogue — a solid octagon with a knocked-out cross.
   error: (
     <>
+      <path className="lq-icon-glyph" strokeLinejoin="round" d="M8.5 3.5h7L20.5 8.5v7L15.5 20.5h-7L3.5 15.5v-7z" />
       <path
-        className="lq-icon-wave"
-        strokeWidth="1.5"
-        strokeLinejoin="round"
-        d="M8.5 3.5h7L20.5 8.5v7L15.5 20.5h-7L3.5 15.5v-7z"
+        className="lq-banner-glyph-mark"
+        strokeWidth="2"
+        strokeLinecap="round"
+        d="M9.5 9.5 14.5 14.5M14.5 9.5 9.5 14.5"
       />
-      <path className="lq-icon-wave" strokeWidth="2" strokeLinecap="round" d="M9.5 9.5 14.5 14.5M14.5 9.5 9.5 14.5" />
     </>
   ),
-  // neutral — a ringed dot (an unstyled "notice" marker).
+  // neutral — a solid disc with a knocked-out dot (an unstyled "notice" marker).
   neutral: (
     <>
-      <circle className="lq-icon-wave" cx="12" cy="12" r="9" strokeWidth="1.5" />
-      <circle className="lq-icon-glyph" cx="12" cy="12" r="2.2" />
+      <circle className="lq-icon-glyph" cx="12" cy="12" r="9" />
+      <circle className="lq-banner-glyph-mark-dot" cx="12" cy="12" r="2.2" />
     </>
   ),
 }
@@ -159,7 +163,7 @@ export interface BannerAction {
   readonly id: string
   /** The visible button label (also its accessible name). */
   readonly label: string
-  /** Semantic role: `default` (plain), `cancel` (bold), `destructive` (red). */
+  /** Semantic role: `default` (plain), `cancel` (dismiss), `destructive` (red). */
   readonly role?: BannerActionRole
   /** Run when the action is activated. Fires at most once per press. */
   readonly onPress?: () => void
@@ -244,6 +248,14 @@ export interface BannerProps extends PresentationalProps<HTMLDivElement> {
   readonly dismissLabel?: string
 
   /**
+   * Custom dismiss glyph — an SF-Symbol-style name string or a node (the
+   * `Image(systemName:)` analogue, mirroring {@link BannerProps.icon}); when
+   * omitted the default self-drawn `xmark` cross renders. Purely visual: the
+   * control keeps its `aria-label` ({@link BannerProps.dismissLabel}) either way.
+   */
+  readonly dismissIcon?: string | ReactNode
+
+  /**
    * Native `id` forwarded to the bar root (charter §8: no silently-discarded
    * inherited props).
    */
@@ -279,6 +291,7 @@ export const Banner = ({
   labelProps,
   messageProps,
   dismissLabel = "Dismiss",
+  dismissIcon,
   id,
   className,
   material,
@@ -313,6 +326,8 @@ export const Banner = ({
   const role = !live ? "region" : status === "warning" || status === "error" ? "alert" : "status"
   // The leading glyph: a consumer `icon` wins; otherwise the status default.
   const glyph = icon != null ? icon : <Icon glyph={STATUS_GLYPH[status]} name={`banner-${status}`} />
+  // The dismiss glyph: a consumer `dismissIcon` wins; otherwise the `xmark`.
+  const dismissGlyph = dismissIcon != null ? dismissIcon : <Icon glyph={DISMISS_GLYPH} name="banner-dismiss" />
 
   // Dismissed → nothing renders (the ref is therefore `null` while closed). The
   // hooks above always run first, so this early return never reorders them.
@@ -330,51 +345,64 @@ export const Banner = ({
       data-status={status}
       className={["lq-banner", glassClassName, className].filter(Boolean).join(" ")}
     >
-      <span className="lq-banner-glyph" data-status={status} aria-hidden="true">
-        {glyph}
+      {/* Decorative severity rail — accent cap segment, the filled status
+          glyph, then a thin accent line stretching to the card's bottom (the
+          rail always renders in full, whatever the content height). Entirely
+          presentational: severity semantics live in the derived `role` +
+          title text, so the whole column is aria-hidden. */}
+      <span className="lq-banner-rail" aria-hidden="true">
+        <span className="lq-banner-rail-cap" />
+        <span className="lq-banner-glyph" data-status={status}>
+          {glyph}
+        </span>
+        <span className="lq-banner-rail-line" />
       </span>
 
-      <div className="lq-banner-text">
-        <span id={titleId} className="lq-banner-title">
-          <TextLabel variant="body" weight={hasMessage ? "semibold" : undefined} color="primary" {...labelProps}>
-            {title}
-          </TextLabel>
-        </span>
-        {hasMessage ? (
-          <span id={messageId} className="lq-banner-message">
-            <TextLabel variant="footnote" color="secondary" {...messageProps}>
-              {message}
+      {/* Content column — title over optional message, action row at the
+          bottom-left (under the text, not trailing it). */}
+      <div className="lq-banner-body">
+        <div className="lq-banner-text">
+          <span id={titleId} className="lq-banner-title">
+            <TextLabel variant="body" weight={hasMessage ? "semibold" : undefined} color="primary" {...labelProps}>
+              {title}
             </TextLabel>
           </span>
+          {hasMessage ? (
+            <span id={messageId} className="lq-banner-message">
+              <TextLabel variant="footnote" color="secondary" {...messageProps}>
+                {message}
+              </TextLabel>
+            </span>
+          ) : null}
+        </div>
+
+        {resolvedActions.length > 0 ? (
+          <div className="lq-banner-actions">
+            {resolvedActions.map((action) => {
+              const actionRole = action.role ?? "default"
+              return (
+                <Button
+                  key={action.id}
+                  variant="plain"
+                  role={actionRole === "default" ? undefined : actionRole}
+                  className="lq-banner-action"
+                  disabled={action.disabled}
+                  onClick={() => {
+                    action.onPress?.()
+                    if (action.closesOnPress) setOpen(false)
+                  }}
+                >
+                  {action.label}
+                </Button>
+              )
+            })}
+          </div>
         ) : null}
       </div>
 
-      {resolvedActions.length > 0 ? (
-        <div className="lq-banner-actions">
-          {resolvedActions.map((action) => {
-            const actionRole = action.role ?? "default"
-            return (
-              <Button
-                key={action.id}
-                variant="plain"
-                role={actionRole === "default" ? undefined : actionRole}
-                className="lq-banner-action"
-                disabled={action.disabled}
-                onClick={() => {
-                  action.onPress?.()
-                  if (action.closesOnPress) setOpen(false)
-                }}
-              >
-                {action.label}
-              </Button>
-            )
-          })}
-        </div>
-      ) : null}
-
       {dismissible ? (
         <Button variant="plain" className="lq-banner-dismiss" aria-label={dismissLabel} onClick={() => setOpen(false)}>
-          <Icon glyph={DISMISS_GLYPH} name="banner-dismiss" />
+          {dismissGlyph}
         </Button>
       ) : null}
     </div>

@@ -31,8 +31,9 @@ caller's concern (see Out of scope).
 ## Anatomy
 
 The DOM root is a focus-managing `<div role="tablist">` carrying an
-`aria-orientation="horizontal"`, `data-index-display`, `data-background-display`,
-and (when disabled) `data-disabled`. It renders no visible label of its own and
+`aria-orientation="horizontal"`, `data-size`, `data-index-display`,
+`data-background-display`, (during a live scrub) `data-interacting`, and (when
+disabled) `data-disabled`. It renders no visible label of its own and
 draws no glass material itself — it is the container + roving-focus host.
 
 The public `ref` is `Ref<HTMLDivElement>` and targets this `role="tablist"`
@@ -69,7 +70,8 @@ the array position.
 The Storybook page (`Controls/PageControl`) uses only titles from the sanctioned
 `STORY_SECTION_VOCAB` (resolves open question 8): **Styles** (the
 `indexDisplay` × `backgroundDisplay` presentation matrix — dots-with-backing,
-plain dots, interactive backing), **States** (rest, focused, disabled, and
+plain dots, interactive backing), **Sizes** (`regular` × `large`, each plain and
+with a persistent backing plate), **States** (rest, focused, disabled, and
 the single-page/hidden case), and **Controlled** (a live, controlled dot row —
 `value` + `onChange` round-trip through parent `useState`, caption mirrors the
 committed page index). No off-vocabulary "Backing" / "Interactive states"
@@ -96,9 +98,10 @@ init-form sense; there is no `variant` prop and no `tint` axis.
   SwiftUI's `.interactive` case — `material_scale.py` (D6, ADR-0010) bans the
   quoted string `"interactive"` from React source as the removed `GlassMaterial`
   tier, an unrelated axis this presentational enum must not collide with.
-  `"always"` = persistent plate (`.prominent`); `"interacting"` = plate appears
-  only during direct dot interaction and recedes after (`UIPageControl`
-  interaction state — see Interaction; reveal is HIG-inferred, open question 1);
+  `"always"` = persistent plate (`.prominent`); `"interacting"` = the plate
+  mounts while the user is scrubbing (a held pointer that has travelled, never
+  a plain tap) and unmounts on release or cancel (`UIPageControl` interaction
+  state — see Interaction; the reveal is HIG-inferred, resolves open question 1);
   `"automatic"` and `"never"` = no plate in this reference (`.automatic` /
   `.minimal`). Default `"automatic"` renders **no plate**, matching the source
   "Plain dots" section (resolves open question 4).
@@ -112,9 +115,13 @@ init-form sense; there is no `variant` prop and no `tint` axis.
 | page change (tap / scrub / keyboard) | `onChange?: (index: number) => void` | Fires the new 0-based index on activation. |
 | `PageTabViewStyle.IndexDisplayMode` `.always`/`.automatic`/`.never` | `indexDisplay?: "always" \| "automatic" \| "never"` | Whether the dot row renders; default `"automatic"`. |
 | `PageIndexViewStyle.BackgroundDisplayMode` `.always`/`.interactive`/`.automatic`/`.never` (≈ `backgroundStyle` `.prominent`/`.automatic`/`.minimal`) | `backgroundDisplay?: "always" \| "interacting" \| "automatic" \| "never"` | Frosted plate visibility; default `"automatic"` (= no plate here). React spells the SwiftUI `.interactive` case `"interacting"` — `material_scale.py` bans the former as the removed `GlassMaterial` tier. |
-| `UIPageControl.hidesForSinglePage` | `hidesForSinglePage?: boolean` (default `true`) | Hide the row when `count === 1`; folded into `"automatic"` index display (open question 7). |
-| `UIPageControl.allowsContinuousInteraction` | `allowsContinuousInteraction?: boolean` (default `true`) | Drag-scrub across dots (open question 1). |
-| `UIPageControl.direction` | (follow CSS `dir`; no prop) | LTR/RTL from the effective document direction. |
+| `UIPageControl.hidesForSinglePage` | `hidesForSinglePage?: boolean` (default `true`) | Hide the row when `count === 1`. **Deliberate divergence:** UIKit applies it unconditionally, React folds it into `indexDisplay="automatic"` only — `"always"` shows a lone dot, `"never"` hides regardless (resolves open question 7). |
+| `UIPageControl.allowsContinuousInteraction` | `allowsContinuousInteraction?: boolean` (default `true`) | Press-drag scrubs the row dot-to-dot, committing each dot the pointer settles over (resolves open question 1). `false` leaves the discrete dot tap + keyboard, and makes `backgroundDisplay="interacting"` inert (no scrub to reveal the plate for). |
+| `UIPageControl.direction` `.natural`/`.leftToRight`/`.rightToLeft` | (follow CSS `dir`; no prop) | LTR/RTL from the effective document direction; the pointer→index mapping measures the painted dot rects, so it mirrors for free. |
+| `UIPageControl.direction` `.topToBottom`/`.bottomToTop` | (none) | Vertical page controls are out of scope for v1; the root is `aria-orientation="horizontal"` (see Out of scope). |
+| `UIPageControl.preferredIndicatorImage` / `setIndicatorImage(_:forPage:)` | (none) | Per-page symbol indicators are out of scope; every dot is the same neutral circle (see Out of scope). |
+| (no Apple equivalent) | `size?: PageControlSize` (`"regular" \| "large"`, default `"regular"`) | A web-only geometry axis (ADR-0018): `UIPageControl` ships one dot metric, but a full-bleed web pager needs a legible step up. Not a `.controlSize(_:)` mapping — see Sizes. |
+| `UIPageControl.progress` (`UIPageControlProgress` / `UIPageControlTimerProgress`) | (none) | The progress/timer page-control styles are out of scope (see Out of scope). |
 | `label: () -> Label` (accessible name) | `aria-label` / `aria-labelledby` (required) | The tablist renders no visible label of its own. |
 | `isEnabled` (env) | `disabled?: boolean` | Standard control convention; dims + removes from tab order. |
 | `currentPageIndicatorTintColor` / `pageIndicatorTintColor` | (no prop — fixed neutral tokens) | Apple keeps the dots neutral glass; no tint axis (ADR-0019). |
@@ -166,16 +173,34 @@ Out-of-range `value`/`defaultValue` (`< 0` or `>= count`) clamps into
 
 ## Sizes
 
-**Not sizable.** `PageControlProps extends ControlProps<HTMLDivElement>`
-(ADR-0023) — no `size` axis; geometry is fixed. `UIPageControl` exposes no size
-property and the dots are a fixed system metric, so there is one dot/plate
-geometry resolved from component-local `var(--lq-*)` tokens (never inline px,
-ADR-0003/0025). The `size_sized_controls_only` checker is satisfied because the
-base carries no `size`. On coarse pointers each dot's hit target clamps up to
-`--lq-hit-target-touch` (44pt) via `(pointer: coarse) and (hover: none)`, so the
-small dots never fall below the touch floor while the visible circle keeps its
-metric. The `<HTMLDivElement>` type argument narrows the forwarded `ref` to the
-concrete `role="tablist"` root.
+PageControl extends `SizedControlProps` with `size` narrowed to
+`export type PageControlSize = Extract<Size, "regular" | "large">`, default
+`regular`. The root stamps `data-size` **unconditionally** (the Button/Toggle
+pattern, not the omit-on-default style) so both values are always addressable in
+CSS and tests. The `<HTMLDivElement>` type argument narrows the forwarded `ref`
+to the concrete `role="tablist"` root.
+
+| Size      | Dot (inactive) | Dot (active) | Gap / pad | Notes                                              |
+|-----------|----------------|--------------|-----------|----------------------------------------------------|
+| `regular` | `--lq-space-8` | `--lq-space-12` | `8` / `4` | Default; the standard iOS dot row under paged content. |
+| `large`   | `--lq-space-12` | `--lq-space-16` | `12` / `8` | Prominent, full-bleed pagers (onboarding, a media pager) where the dots must read at arm's length. |
+
+Geometry is one step of the shared `--lq-space-*` scale apart — the large
+inactive dot is the regular *active* dot — so the row keeps its proportions and
+`large` is a pure custom-property re-point: `[data-size="large"]` overrides the
+four component-local knobs (`--lq-page-control-pad`, `-dot`, `-dot-active`,
+`-dot-gap`) and every geometry rule inherits them. No per-size rule duplication,
+no inline px (ADR-0003/0025).
+
+`mini` / `small` / `xlarge` are intentionally excluded: below `regular` the dots
+stop resolving as distinct marks at a glance, and `xlarge` has no reference in
+the demo-app. `UIPageControl` itself exposes no size property — the `large` step
+is a web affordance for contexts iOS handles with a bespoke indicator, not a
+mapped Apple axis (see the SwiftUI → React map).
+
+On coarse pointers each dot's hit target clamps up to `--lq-hit-target-touch`
+(44pt) via `(pointer: coarse) and (hover: none)` at **both** sizes, so `regular`
+never falls below the touch floor while the visible circle keeps its metric.
 
 ## Interaction
 
@@ -194,15 +219,34 @@ concrete `role="tablist"` root.
   leading/trailing region can also be interpreted as prev/next by one; v1 treats
   a direct dot tap as jump-to-that-dot (the unambiguous mapping).
 - **Continuous scrub.** With `allowsContinuousInteraction` (default `true`), a
-  press-drag across the dot row scrubs the active index dot-to-dot, committing
-  the settled index on release. During the gesture, `backgroundDisplay="interacting"`
-  reveals the frosted plate, which recedes on release (HIG-inferred; the reveal
-  was not driver-observable and must be validated by a coordinate dot-tap in
-  implement — open question 1).
-- **Pointer-to-index mapping** resolves against the **effective document
-  direction** (nearest `[dir]` ancestor, else `<html dir>`): under `dir="rtl"`
-  the row mirrors, so the visually-leading dot is index `0` (reuses the shared
-  `resolveDirection` convention).
+  press-drag across the dot row scrubs the active index dot-to-dot: pointer-down
+  jumps to the dot under the pointer, each `pointermove` with a button held
+  commits the dot it settles over, and the last committed index stands on
+  release. The root takes **pointer capture** on press so the scrub keeps
+  tracking once the pointer leaves the row, and the row sets `touch-action:
+  none` so the browser cannot claim the drag as a pan. With
+  `allowsContinuousInteraction={false}` the drag is inert — only the discrete
+  dot tap and the keyboard commit. Every commit goes through the same dedup as
+  the keyboard, so a drag inside one dot's band fires `onChange` once, not per
+  `pointermove`.
+- **Interacting plate.** A live **scrub** sets `data-interacting="true"` on the
+  root, which is what `backgroundDisplay="interacting"` mounts its frosted plate
+  off; it unmounts on release, cancel, or a mid-gesture `disabled`. The press is
+  promoted to a scrub only once the held pointer has travelled **3 CSS px** from
+  its origin, and stays promoted for the rest of the gesture even if it returns
+  to the origin. A plain dot tap therefore never reveals the plate — a press-gated
+  reveal flashes the backing for the frame the click lasts, which reads as a
+  flicker, and `.interactive` shows the backing while the user is *moving*
+  through pages. It follows that `"interacting"` is inert under
+  `allowsContinuousInteraction={false}`: with no scrub, there is nothing to
+  reveal for (HIG-inferred, resolves open question 1).
+- **Pointer-to-index mapping** picks the dot whose **measured centre** is
+  nearest the pointer's `clientX`. Measuring the painted rects makes the mapping
+  direction-agnostic: under `dir="rtl"` the flex row paints index `0` last and
+  the rects carry that mirrored order, so the visually-leading dot resolves to
+  index `0` without consulting `resolveDirection`. With no dot mounted
+  (`indexDisplay` hiding the row) the mapping resolves to the current page and
+  the request is dropped as a same-index commit.
 - **Keyboard** (WAI-ARIA APG Tabs, horizontal, automatic activation):
   - `Tab` moves focus into the tablist landing on the **selected** dot (roving
     `tabIndex`, one stop); `Tab` again leaves the group.
@@ -275,7 +319,10 @@ inline `style` (only the engine's glass custom-prop carve-out via
 - **Dot geometry:** component-local custom props `--lq-page-control-dot`
   (inactive dot diameter), `--lq-page-control-dot-active` (active dot diameter),
   and `--lq-page-control-dot-gap` (inter-dot gap), composed from `--lq-space-*`.
-  Dot radius is `--lq-radius-pill`.
+  Dot radius is `--lq-radius-pill`. These four knobs — plus the pad above — are
+  the ONLY thing the `size` axis moves: `[data-size="large"]` re-points them one
+  step up the space scale and every geometry rule inherits the new values (see
+  Sizes).
 - **Dot colour (neutral, no tint):** inactive = a dimmed neutral fill from the
   label/fill family (`--lq-color-fill-tertiary` / `--lq-color-label-tertiary`);
   active = the bright neutral (`--lq-color-label-primary` resolving near-white in
@@ -374,14 +421,17 @@ device-emulated `ios`/`ipados` projects and the full
 - **Tint axis.** The dots stay neutral; there is no `tint` prop and no
   `currentPageIndicatorTintColor` / `pageIndicatorTintColor` equivalent
   (ADR-0019). Reference card colours are demo content, not indicator state.
-- **`size` axis.** PageControl extends `ControlProps`, not `SizedControlProps`
-  (ADR-0023); Apple ships a single dot/plate geometry.
+- **Sizes below `regular` / above `large`.** The axis is the two-value
+  `regular · large` subset; `mini` / `small` / `xlarge` are excluded (see Sizes).
 - **Display-only indicator mode.** The `aria-hidden` dots + SR-only "Page N of M"
   status fallback is deferred; v1 ships the interactive `role="tablist"` (open
   question 3). Manual (non-automatic) tab activation is likewise deferred.
 - **Leading/trailing-half tap = prev/next.** v1 maps a direct dot tap to
   jump-to-that-dot; the `UIPageControl` half-region prev/next affordance is
   deferred.
+- **Per-page indicator images.** `UIPageControl.preferredIndicatorImage` and
+  `setIndicatorImage(_:forPage:)` (per-page SF Symbols in place of dots) are
+  deferred; every dot is the same neutral circle.
 - **Progress / continuous style page controls.** The iOS
   `UIPageControl.ProgressStyle` / interaction-progress variants are deferred.
 - **GPU shader passes.** CSS/SVG only (ADR-0011); the frosted plate is the

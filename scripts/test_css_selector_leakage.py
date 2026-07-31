@@ -92,6 +92,25 @@ class TestLeakage:
         assert find_leaks(mods, {}) == []
 
 
+class TestDeletedModules:
+    """A pre-push changed-file list carries DELETIONS as well as edits.
+
+    `git diff --name-only <remote>..<local>` — what the pre-push hook feeds the
+    orchestrator — names a module that the branch removed, so the checker is
+    handed a path that is not on disk. Reading it must not crash the gate.
+    """
+
+    def test_deleted_module_in_the_changed_set_is_skipped(self, tmp_path: Path) -> None:
+        mods = _mods(tmp_path, {"button": ".lq-button { color: red; }"})
+        removed = mods[0].parent / "combobox.css"  # never written: the branch deleted it
+        assert find_leaks([*mods, removed], {}) == []
+
+    def test_a_changed_set_of_only_deletions_is_skipped(self, tmp_path: Path) -> None:
+        d = tmp_path / "components"
+        d.mkdir(parents=True, exist_ok=True)
+        assert find_leaks([d / "combobox.css", d / "search-field.css"], {}) == []
+
+
 class TestRealModules:
     def test_committed_modules_have_no_leakage(self) -> None:
         # The generated tree in the repo must be clean.

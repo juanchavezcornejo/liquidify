@@ -16,6 +16,8 @@ from scripts.lib.report import CheckReport
 VOCAB = {
     "Styles",
     "Button style",
+    "Checkbox style",
+    "As Child",
     "Inline",
     "Sizes",
     "Roles",

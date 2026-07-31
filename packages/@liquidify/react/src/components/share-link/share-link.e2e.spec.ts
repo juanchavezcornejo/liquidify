@@ -93,19 +93,21 @@ test.describe("ShareLink", () => {
   }
 
   // Per-state visual baselines (state_baselines gate) — the disabled twin and
-  // the keyboard-focused ring, each an isolated single-control story.
+  // the keyboard-focused ring, both captured from the Default page's "States"
+  // block, whose two samples carry explicit "Share enabled"/"Share disabled"
+  // labels so they stay addressable among the page's other "Share" buttons.
   test("state baseline: disabled", { tag: "@visual" }, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" })
-    await page.goto("/iframe.html?id=controls-sharelink--disabled&viewMode=story")
-    const button = page.getByRole("button", { name: "Share" })
+    await page.goto(STORY)
+    const button = page.getByRole("button", { name: "Share disabled", exact: true })
     await button.waitFor()
     await expect(button).toHaveScreenshot("sharelink-disabled.png", { maxDiffPixelRatio: 0.005, maxDiffPixels: 100 })
   })
 
   test("state baseline: focused", { tag: "@visual" }, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" })
-    await page.goto("/iframe.html?id=controls-sharelink--enabled&viewMode=story")
-    const button = page.getByRole("button", { name: "Share" })
+    await page.goto(STORY)
+    const button = page.getByRole("button", { name: "Share enabled", exact: true })
     await button.focus()
     await expect(button).toBeFocused()
     await expect(button).toHaveScreenshot("sharelink-focused.png", { maxDiffPixelRatio: 0.005, maxDiffPixels: 100 })
@@ -132,8 +134,8 @@ test.describe("ShareLink", () => {
   test("state baseline: default (WebKit)", { tag: ["@visual", "@safari"] }, async ({ page, browserName }) => {
     test.skip(browserName !== "webkit", "WebKit-only engine baseline")
     await page.emulateMedia({ reducedMotion: "reduce" })
-    await page.goto("/iframe.html?id=controls-sharelink--enabled&viewMode=story")
-    const button = page.getByRole("button", { name: "Share" }).first()
+    await page.goto(STORY)
+    const button = page.getByRole("button", { name: "Share enabled", exact: true })
     await button.waitFor()
     await expect(button).toHaveScreenshot("sharelink-default-webkit.png", {
       maxDiffPixelRatio: 0.005,
@@ -144,8 +146,8 @@ test.describe("ShareLink", () => {
   test("state baseline: default (Firefox)", { tag: ["@visual", "@firefox"] }, async ({ page, browserName }) => {
     test.skip(browserName !== "firefox", "Firefox-only engine baseline")
     await page.emulateMedia({ reducedMotion: "reduce" })
-    await page.goto("/iframe.html?id=controls-sharelink--enabled&viewMode=story")
-    const button = page.getByRole("button", { name: "Share" }).first()
+    await page.goto(STORY)
+    const button = page.getByRole("button", { name: "Share enabled", exact: true })
     await button.waitFor()
     await expect(button).toHaveScreenshot("sharelink-default-firefox.png", {
       maxDiffPixelRatio: 0.005,

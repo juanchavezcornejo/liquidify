@@ -9,8 +9,8 @@
 /* Tooltip (LQ-749) — anchored glass help label.                             */
 /*                                                                           */
 /* Composes the shared Popup primitive (`.lq-popup-content`: portal +        */
-/* anchoring + caret) and restyles only the label surface: a tight           */
-/* caption-scale bubble with a readable measure cap. Glass + caret fill      */
+/* anchoring + bloom) and restyles only the label surface: a tight           */
+/* caption-scale bubble with a readable measure cap. Glass                   */
 /* come from Popup. Tokens-only (ADR-0003/0025).                             */
 /* ======================================================================== */
 

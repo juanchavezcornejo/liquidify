@@ -50,7 +50,7 @@ instrumented source; `items` carries the menu's rows.
   cross-fades to `preview()`, floating in the same anchored position; on close
   it cross-fades back to the source.
 - `<Popup.Content role="menu">` is the portalled glass panel
-  (`.lq-context-menu-panel`), anchored to the source edge, no caret. The panel
+  (`.lq-context-menu-panel`), anchored to the source edge. The panel
   and its rows match **Picker's menu** (`.lq-picker-listbox` / `.lq-picker-option`,
   LQ-716) — a flush, overflow-clipped `--lq-radius-14` glass box of flat rows —
   so a ContextMenu and a Picker menu read as one surface. Inside it:
@@ -87,7 +87,7 @@ inherited glass `material`.
 | `preview: () -> Preview` | `preview?: () => ReactNode` | render-prop; when present, replaces the lifted source while open |
 | (long-press gesture, implicit) | (built in — long-press / right-click / keyboard) | no gesture prop; `useLongPress` wires all three trigger paths |
 | `isPresented`-equivalent (implicit) | `open` / `defaultOpen` / `onOpenChange` | presentation triad (ADR-0015), forwarded to `Popup` |
-| (menu anchor side) | `placement?: PopupPlacement` | default `"bottom"`; forwarded to `Popup` — the panel sits on that source edge (no caret) |
+| (menu anchor side) | `placement?: PopupPlacement` | default `"bottom"`; forwarded to `Popup` — the panel sits on that source edge |
 | (presentation chrome) | `material?` / `perf?` / `className?` | `PresentationalProps` (ADR-0023) — the panel's glass surface (default `frosted`); the base is tint-free (P0.B6 — **no `tint` prop**; `tint=` type-rejects; items take the role palette) |
 | (menu accessible name) | `aria-label?: string` | the panel's `role="menu"` accessible name; default `"Context menu"`, forwarded to `Popup.Content` |
 | (per-instance typography) | `labelProps?: LabelProps` | charter §2 seam — `Pick<TextProps, "variant"\|"weight"\|"color"\|"tint"\|"tracking"\|"transform"\|"italic"\|"lineHeight"\|"wrap">` spread last into every item's `TextLabel` (ADR-0028), applied uniformly over all rows (rule 4) |

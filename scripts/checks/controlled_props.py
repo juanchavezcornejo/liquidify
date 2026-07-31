@@ -13,7 +13,7 @@ Scope: component implementation files
 import re
 
 from scripts.checks._base import Checker
-from scripts.checks._component_ast import extract, is_impl, pascalize, resolve_props_surface
+from scripts.checks._component_ast import effective_props, extract, is_impl, pascalize, resolve_props_surface
 from scripts.lib.report import CheckReport
 
 CONTROLLED_RE = re.compile(r"controlled\s*:\s*yes", re.IGNORECASE)
@@ -54,12 +54,17 @@ class ControlledProps(Checker):
             # An unresolvable alias contributes no props — the missing-API
             # errors below fire, and component_api / shared_props_base report
             # the alias itself.
+            #
+            # Props are read through `effective_props` (own + heritage, like
+            # every sibling props checker), so a triad inherited from a shared
+            # surface interface — TextField / TextEditor extending
+            # `TextSurfaceProps` — satisfies the contract it genuinely exposes.
             props_name = f"{pascalize(comp)}Props"
             surface = resolve_props_surface(path, props_name, facts)
             arms = surface.arms if surface is not None and not surface.error else [props_name]
             props: set[str] = set()
             for arm in arms:
-                props |= set(facts.props.get(arm, {}).keys())
+                props |= effective_props(path, arm, facts)
             posix = path.as_posix()
 
             if not ({"value", "checked"} & props):

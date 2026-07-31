@@ -3,7 +3,7 @@
 A grouped settings layout — a vertical stack of titled, opaque row-group
 cards — the web analogue of SwiftUI `Form` (with `.formStyle(.grouped)`) and
 its `Section` child. This one component folder ships **two distinct public
-components**: `Form` (the page-level stack + optional grouped page fill) and
+components**: `Form` (the page-level stack) and
 `Section` (the opaque inset card of rows, with header/footer typography and
 auto-inserted row separators), because their anatomies are genuinely
 different — see Anatomy. `Section` is exported standalone **and** re-attached
@@ -30,8 +30,8 @@ every render, mirroring `GroupBox`/`LabeledContent`'s posture. All observable
 motion and interaction on a Form screen — a `Picker`'s menu popover, a
 `Toggle`'s knob slide, a `Slider`'s thumb drag — belongs entirely to the row
 controls composed into `children`; Form and Section restyle their layout
-(grouped page fill, inset card, separators, header/footer typography) but
-never own a row's state.
+(inset card, separators, header/footer typography) but never own a row's
+state.
 
 The headline boundary finding (`tmp/refs/form/understand.md` §0, cited
 throughout this spec): `Form`/`Section` are **not** built by reusing `GroupBox`
@@ -51,22 +51,17 @@ public export.
 
 DOM roots — two, one per public component, both non-interactive:
 
-- **`Form`** — `<div role="group" class="lq-form" data-page-background="grouped" | "hidden">`
-  (`.lq-form`). The DOM attribute name equals the `pageBackground` prop name
-  (charter §9: every enum-valued visual axis resolves via a `data-<prop-name>`
-  attribute). Contains its `children` (typically `Section`s) stacked
-  vertically with a uniform inter-child gap (`--lq-form-gap`), inset from its
-  own edges by a single page-level pad (`--lq-form-pad`). When
-  `pageBackground="grouped"` (default) the root paints an opaque page fill
-  (`--lq-color-bg-primary`); when `"hidden"` the root is transparent and the
-  host backdrop shows straight through the inter-section gaps — the exact
-  render cited at `refs/sim/form/{light,dark}/01-top.png`, where the diagonal
-  test stripes bleed through the gaps (the demo uses
+- **`Form`** — `<div role="group" class="lq-form">` (`.lq-form`). Contains its
+  `children` (typically `Section`s) stacked vertically with a uniform
+  inter-child gap (`--lq-form-gap`), inset from its own edges by a single
+  page-level pad (`--lq-form-pad`). The root is always transparent — the host
+  backdrop shows straight through the inter-section gaps — the exact render
+  cited at `refs/sim/form/{light,dark}/01-top.png`, where the diagonal test
+  stripes bleed through the gaps (the demo uses
   `.scrollContentBackground(.hidden)`) but never through a card. **There is no
   moving element and no glass surface on `Form`** — like `GroupBox`, it calls
   `useGlass()` to satisfy the obligatory-glass engine seam (ADR-0012 D3) but
-  never applies `lq-glass`; its visible surface (when not hidden) is a flat
-  token-driven fill.
+  never applies `lq-glass`; it paints no page fill of its own.
 - **`Section`** — `<div role="group" class="lq-section">` wrapping, in fixed
   vertical order:
   1. **Header** (`.lq-section-header`, `id={headerId}`, present only when
@@ -153,8 +148,8 @@ the label against a control) — the row layout `LabeledContent` owns directly, 
 `Form` ships no row primitive of its own.
 
 Division of labour (verbatim from `understand.md` §0, the resolved boundary):
-`Form` owns the vertical stack of `children`, the inter-section gap, and the
-optional page fill; it draws **no** card and **no** separator itself. `Section`
+`Form` owns the vertical stack of `children` and the inter-section gap; it
+draws **no** card, **no** page fill, and **no** separator itself. `Section`
 owns its own card, its header/footer typography, and its internal row
 separators. Row controls (`LabeledContent`, `Picker`, `Toggle`, `Slider`) own
 themselves entirely — `Form`/`Section` restyle their layout, never their
@@ -166,7 +161,7 @@ per `sim-brief.md`'s proposed vocabulary, each rendered light + dark:
 
 | StorySection | Shows |
 |---|---|
-| Layout | The full grouped/inset-grouped structure verbatim: `Form` with `pageBackground="hidden"` wrapping the two `Section` cards stacked with the inter-section gap — the demo's `.formStyle(.grouped)` + `.scrollContentBackground(.hidden)` composition. |
+| Layout | The full grouped/inset-grouped structure verbatim: `Form` (always transparent) wrapping the two `Section` cards stacked with the inter-section gap — the demo's `.formStyle(.grouped)` + `.scrollContentBackground(.hidden)` composition. |
 | Content | `Section` composition in isolation: the `"Profile"` string-title section (`LabeledContent` + `Picker` rows) and the `"Preferences"` header/footer section (`Toggle` + `Slider` rows), demonstrating both header shapes, the footer, and the auto-inserted row separator. |
 | Rows | Composable `Form.Header` / `Form.Body` / `Form.Footer` with `LabeledContent` rows — Profile (`Name` / `Theme`) and Preferences (`Notifications` / `Volume`), a trailing footer. Each header names the Body it precedes; the footer describes the Body it follows. Each row is a `LabeledContent`: a leading label that grows against a trailing value or control that hugs the edge (`align="center"` centres the label against a control). |
 
@@ -175,16 +170,12 @@ no row-density axis (see Out of scope).
 
 ## Variants
 
-`Form` exposes ONE presentational axis — `pageBackground` — which does not
-change `Section`'s own anatomy. (An earlier draft also modelled a
-single-member `formStyle` axis; it was never declared on `FormProps` — pure
+`Form` exposes NO presentational axis — its root is always transparent, and
+this does not change `Section`'s own anatomy. (An earlier draft also modelled
+a single-member `formStyle` axis; it was never declared on `FormProps` — pure
 spec/code drift, audit §6.10 — and is removed here. A future form-presentation-
 style axis, if ever added, is spelled `variant` per charter §6, never
 `formStyle`; see Out of scope.)
-
-| Form axis | Values | Description |
-|---|---|---|
-| `pageBackground` | `"grouped"` (default) \| `"hidden"` | SwiftUI's `.scrollContentBackground(.hidden)` toggle, inverted into a positive-default prop: `"grouped"` paints the opaque page fill (Apple's own default); `"hidden"` leaves the root transparent so a host backdrop shows through the inter-section gaps — the shape the demo actually exercises, by explicitly opting in via `pageBackground="hidden"`. |
 
 `Section` exposes one structural axis — the shape of its header/footer,
 resolved from *which* props are supplied, not from an enum — mirroring how
@@ -199,10 +190,10 @@ resolved from *which* props are supplied, not from an enum — mirroring how
 | `bare` | `Section(content:)` | Neither `title`, `header`, nor `footer` — an unlabelled, undescribed card of rows. |
 
 `header` supersedes `title` if both are supplied (the general node shape wins
-over the string convenience). The header/footer shape axis and `Form`'s
-`pageBackground` axis are fully orthogonal — any combination is valid, though
-the reference exercises exactly one: `pageBackground="hidden"` wrapping a
-`title-only` section and a `header-and-footer` section.
+over the string convenience). `Form` contributes no axis of its own to
+combine with the header/footer shape axis; the reference exercises a
+`title-only` section and a `header-and-footer` section, both wrapped by the
+same always-transparent `Form`.
 
 ### SwiftUI → React prop map
 
@@ -211,7 +202,7 @@ the reference exercises exactly one: `pageBackground="hidden"` wrapping a
 | SwiftUI init / modifier | React prop | Notes |
 |---|---|---|
 | `Form(content:)` | `children: ReactNode` (required) | **children role: `items`** (charter §8) — `Section` / `Form.Body` / `Form.Header` / `Form.Footer` only. Strict direct-slot semantics: any other direct child — including a `Fragment` wrapping otherwise-valid slots, which `Children.toArray` does NOT unwrap — is a dev-mode `console.error` (still rendered — pass-through, mirroring `SegmentedControl`'s identical fragment/wrapper diagnostic, audit §7); production builds render silently. Spread slot elements as direct top-level children rather than wrapping them in a `Fragment`. |
-| `.scrollContentBackground(.hidden)` | `pageBackground?: "grouped" \| "hidden"` (default `"grouped"`) | Inverted to a positive default: Apple's own default paints the page fill; the demo opts into `"hidden"`. |
+| `.scrollContentBackground(.hidden)` | — | `Form`'s root is always transparent (v1 has no page-fill prop); matches the demo's exercised `.scrollContentBackground(.hidden)` shape unconditionally. |
 | `.frame(height:)` | — | Demo-local layout, not a component prop. |
 | `Form(_ configuration:)` / `FormStyle` protocol | — (out of scope v1) | Only the default grouped style is exercised; no custom-style plumbing. |
 | `controlSize` / `.tint(_:)` | — | Non-sizable; `Form` has no tint surface. |
@@ -244,7 +235,7 @@ the reference exercises exactly one: `pageBackground="hidden"` wrapping a
 `Form.Footer` share `FormHeaderProps`; a caller-supplied `id` is preserved
 (see the prop-map notes above), never clobbered by `Form`'s auto-wiring.
 `FormBodyProps` and `FormHeaderProps` are exported from the package root
-alongside `FormProps`/`SectionProps`/`FormPageBackground` (audit §7 P2) — the
+alongside `FormProps`/`SectionProps` (audit §7 P2) — the
 compound sub-components are part of the public API, so their prop types are
 independently importable for JSX prop typing.
 
@@ -252,8 +243,8 @@ independently importable for JSX prop typing.
 charter §4): both are plain presentational bases — no `material`/`perf`, no
 `tint`, no `size`; `ref` targets the `role="group"` root `<div>` on each.
 Neither component carries a value-control marker (ADR-0015/0017): `children`
-(+ `title`/`header`/`footer`/`pageBackground`) is one-directional display
-content, not controlled state, on either `Form` or `Section` — every row
+(+ `title`/`header`/`footer`) is one-directional display content, not
+controlled state, on either `Form` or `Section` — every row
 control composed into `children` is independently controlled and owns its own
 value/checked + default + onChange triad entirely on its own. `Form.children`
 is role `items` (strict direct-slot, see the prop-map row above);
@@ -269,10 +260,9 @@ valid) per the reference:
 
 **Form**
 
-| State | Condition | Behaviour |
-|---|---|---|
-| `background-grouped` | `pageBackground="grouped"` (default) | Root paints the opaque page fill (`--lq-color-bg-primary`); Apple's own default appearance, not exercised by the demo capture but the documented default. |
-| `background-hidden` | `pageBackground="hidden"` | Root is transparent; host backdrop shows through the inter-section gaps — the exact shape of `refs/sim/form/{light,dark}/01-top.png`. |
+`Form` has no distinct states — its root is unconditionally transparent, so
+the host backdrop always shows through the inter-section gaps, matching
+`refs/sim/form/{light,dark}/01-top.png` on every render.
 
 **Section**
 
@@ -292,12 +282,11 @@ combination is valid. The reference exercises `title-only` + `multi-row` and
 `single-row` are valid, uncited combinations (inference, flagged as such).
 
 Full transition matrix: because neither component holds internal state, every
-transition is prop-driven or structural only — any state above may go to any
-other on the next render (e.g. a caller re-renders `title-only` →
-`header-and-footer` as a footer is added, `background-hidden` →
-`background-grouped` as a host toggles the page fill, or `single-row` →
-`multi-row` as a second row is appended to `children`, which redraws the
-separator set). There is no state to persist across a re-render; each render
+transition is prop-driven or structural only — any `Section` state above may
+go to any other on the next render (e.g. a caller re-renders `title-only` →
+`header-and-footer` as a footer is added, or `single-row` → `multi-row` as a
+second row is appended to `children`, which redraws the separator set). There
+is no state to persist across a re-render; each render
 is independently and fully determined by its props, identical to
 `GroupBox`/`LabeledContent`'s transition model.
 
@@ -418,7 +407,7 @@ control composed into `children` clamps its own hit target independently.
   conveys state via colour; the header/footer secondary-grey treatment is
   pure visual hierarchy, never the sole carrier of meaning.
 - **Contrast:** follows Apple HIG label-colour pairings (primary row text,
-  secondary header/footer text, vs. the opaque grouped-fill card); per
+  secondary header/footer text, vs. the opaque card fill); per
   ADR-0005 the e2e axe gate (`runAxeWithHigPolicy`) downgrades
   `color-contrast` to a warning, never a failure.
 
@@ -448,13 +437,8 @@ selectors and `data-*` attribute selectors, never inline `style`.
 
 ### Form — colour
 
-- **Page fill (`pageBackground="grouped"`, default):** `--lq-color-bg-primary`
-  — the nearest existing token to Apple's `systemGroupedBackground` (the
-  page-level grouped fill, one shade apart from the card's
-  `secondarySystemGroupedBackground`, reusing the same primary/secondary pair
-  `GroupBox`'s nested-elevation step already established).
-- **`pageBackground="hidden"`:** no fill painted; the host backdrop shows
-  straight through the inter-section gaps, exactly as
+- **Page fill:** none — `Form`'s root paints no background of its own; the
+  host backdrop shows straight through the inter-section gaps, exactly as
   `refs/sim/form/{light,dark}/01-top.png` — the demo's exercised shape.
 
 ### Card — spacing / geometry (shared `.lq-card`)
@@ -604,8 +588,8 @@ screenshots. Device-emulated `ios`/`ipados` projects are a v0.1 follow-up
    `tsdoc_presence.py`, `tsdoc_syntax.py`, and `mutation_probe.py` all green
    (`FormProps`/`SectionProps extends ControlProps<HTMLDivElement>`; neither declares
    `material`/`perf`/`size`/`tint`; `useGlass()` called every render on both,
-   `lq-glass` never applied, while `Section`'s card and `Form`'s
-   `pageBackground="grouped"` root always paint their opaque fills).
+   `lq-glass` never applied, while `Section`'s card always paints its opaque
+   fill and `Form`'s root never does).
 6. `role="group"` is present on both `Form`'s and every `Section`'s root; the
    `Form` root carries no `tabindex` and no native `<form>` element is
    rendered — verified by a unit test.
@@ -621,15 +605,12 @@ screenshots. Device-emulated `ios`/`ipados` projects are a v0.1 follow-up
    (`multi-row`, one separator).
 9. `Form.Section` is reference-identical to the standalone `Section` export
    (`Form.Section === Section`) — verified by a unit test.
-10. `pageBackground` defaults to `"grouped"` when omitted; `"hidden"` paints
-    no page fill — verified by a unit test asserting the computed background
-    differs between the default and `pageBackground="hidden"`.
 
 ## Out of scope
 
 - **A form-presentation-style axis (SwiftUI `.formStyle(_:)`)** — not
-  implemented in v1; `pageBackground` is `Form`'s only presentational axis
-  (see Variants). A prior draft modelled this as `formStyle` on `FormProps`,
+  implemented in v1; `Form` exposes no presentational axis at all (see
+  Variants). A prior draft modelled this as `formStyle` on `FormProps`,
   but the prop was never declared in code — pure spec drift (audit §6.10),
   removed here. If a form-presentation-style axis is ever added, it is named
   `variant` per charter §6 (the SwiftUI `.formStyle(_:)` → React naming

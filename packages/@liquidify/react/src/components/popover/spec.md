@@ -8,20 +8,17 @@ macOS 26. The web analogue of SwiftUI
 ## Purpose
 
 A floating glass bubble, anchored to the trigger that opened it, that presents
-**free-form content** (`children`) beside the anchor with a caret nub pointing
-back at it — the web analogue of SwiftUI
+**free-form content** (`children`) beside the anchor — the web analogue of SwiftUI
 `.popover(isPresented:attachmentAnchor:arrowEdge:content:)`. It is a
 presentation surface, not a value-bearing control: there is no
 `value` / `checked` axis, only the open-state presentation triad.
 
-Popover is the **caret-bearing sibling of `ActionSheet`**. Both compose the
+Popover is the **free-form sibling of `ActionSheet`**. Both compose the
 shared `Popup` primitive (`src/shared/popup.tsx`, LQ-726) for portal, anchoring,
-dismissal, and ARIA linkage; the two structural differences are that Popover
-**renders Popup's caret** (`<Popup.Content caret>`) — the nub ActionSheet opts
-out of — and carries **arbitrary `children`** rather than a role-coded
-`actions[]` list. Because the body is free-form, the panel is a
-`role="dialog"` non-modal disclosure (contrast ActionSheet's `role="menu"`),
-dismissed by outside tap, `Escape`, or focus leaving the panel — the sim shows
+dismissal, and ARIA linkage; the surviving structural difference is that Popover
+carries **arbitrary `children`** with `role="dialog"` — a non-modal disclosure —
+rather than ActionSheet's role-coded `actions[]` list with `role="menu"`. The
+panel is dismissed by outside tap, `Escape`, or focus leaving the panel — the sim shows
 outside-tap dismissal with no scrim, so it is non-modal (no focus trap).
 
 The bubble is Apple Liquid Glass — a rounded-rect frosted card tracking system
@@ -41,10 +38,9 @@ shared `Popup`/`Overlay` primitives). Top to bottom:
   `<Button>`), wiring `aria-haspopup="dialog"` / `aria-expanded` /
   `aria-controls`. `asChild` merges the Popup trigger seam onto the consumer's
   own element rather than adding a wrapper (ADR-0016).
-- `<Popup.Content role="dialog" caret>` is the portalled glass bubble
-  (`.lq-popover`), **with the caret nub** on the anchor edge pointing at the
-  trigger (Popup stamps `--lq-popup-caret-x` / `--lq-popup-caret-y` so the nub
-  keeps pointing at the trigger after any collision shift). The panel carries
+- `<Popup.Content role="dialog">` is the portalled glass bubble
+  (`.lq-popover`), positioned by Popup against the anchor edge (Popup owns the
+  offset and any collision shift). The panel carries
   the frosted card look: a symmetric `--lq-popover-pad` inset feeding both axes
   (ADR-0026), `--lq-radius-22` corner, and `--lq-popover-min-width` content
   floor (the SwiftUI `.frame(minWidth: 220)` analogue) so a short body still
@@ -54,8 +50,7 @@ shared `Popup`/`Overlay` primitives). Top to bottom:
   (`--lq-color-label-primary-*`: black on light, white on dark).
 
 Glass lives on the bubble panel only (Popup's moving-element rule); the trigger
-and the caret are glass-free — the caret is a solid nub tinted to the bubble
-surface colour, not a glass surface.
+is glass-free.
 
 The public `ref` is `Ref<HTMLDivElement>` and targets the **semantic root** —
 the portalled `role="dialog"` glass panel (`.lq-popover`); it is attached while
@@ -75,8 +70,8 @@ per-section container / `within`), never by label text.
 
 | StorySection | Owner axis | Shows |
 |--------------|------------|-------|
-| States & Content | States | `closed` (trigger only) and `open` (bubble + caret, free-form body) side by side. |
-| Placement | Placement | the bubble anchored on each `placement` edge of the trigger (`top` / `bottom` / `left` / `right`), caret tracking the anchor. (Orchestrator resolution 2026-07-16: titled `Placement`, not `Anchoring` — the `story_sections` vocabulary is closed and does not include `Anchoring`; `Placement` is both sanctioned and the section's own `Owner axis` name.) |
+| States & Content | States | `closed` (trigger only) and `open` (bubble, free-form body) side by side. |
+| Placement | Placement | the bubble anchored on each `placement` edge of the trigger (`top` / `bottom` / `left` / `right`), the panel staying anchored to the trigger on each edge. (Orchestrator resolution 2026-07-16: titled `Placement`, not `Anchoring` — the `story_sections` vocabulary is closed and does not include `Anchoring`; `Placement` is both sanctioned and the section's own `Owner axis` name.) |
 | Styles | Material | the bubble across the `frosted` (default) / `regular` / `clear` glass materials (glass-v2 charter). (Orchestrator resolution 2026-07-16: titled `Styles`, not `Materials` — off-vocabulary; `Styles` is the closest sanctioned title.) |
 | Controlled | States | a live, controlled bubble — `open` + `onOpenChange` round-trip through parent `useState`, caption mirrors the presentation state. |
 
@@ -84,7 +79,7 @@ per-section container / `within`), never by label text.
 
 Popover has **no visual `variant`**; its shape is driven by **content** (the
 free-form `children`) plus two orthogonal axes: the `placement` (which trigger
-edge the bubble sits on, forwarded to Popup — the caret follows) and the
+edge the bubble sits on, forwarded to Popup) and the
 inherited glass `material`. The `align` axis positions the panel on the
 cross-axis (the `attachmentAnchor: .point(.center)` analogue). None of these is
 a `data-variant`.
@@ -96,7 +91,7 @@ a `data-variant`.
 | `isPresented: Binding<Bool>` | `open` / `defaultOpen` / `onOpenChange` | presentation triad (ADR-0015); controlled iff `open !== undefined` (audit §8); forwarded to `Popup` as controlled |
 | (the modified view) | `trigger: ReactNode` | the anchor element, merged via `Popup.Trigger asChild` (ADR-0016) |
 | `content: () -> View` | `children: ReactNode` | free-form body rendered inside `Popup.Content` (contrast ActionSheet, which takes structured `actions[]`, not `children`); `color="inherit"` (ADR-0028) |
-| `arrowEdge: Edge` (default `.top`) | `placement?: "top" \| "bottom" \| "left" \| "right"` | forwarded to `Popup`; **the caret is enabled** (`<Popup.Content caret>`). **Inversion (load-bearing):** SwiftUI `arrowEdge` names the *bubble* edge the caret sits on; Popup `placement` names the *trigger* side the panel sits on, so SwiftUI `arrowEdge: .top` (caret on bubble top, bubble below anchor) → React `placement: "bottom"`. `placement` stays Popup-native, not a copy of SwiftUI's edge naming. Default `"bottom"` with Popup collision auto-flip (see open questions). |
+| `arrowEdge: Edge` (default `.top`) | `placement?: "top" \| "bottom" \| "left" \| "right"` | forwarded to `Popup`. The arrow/caret nub itself is **not rendered on web** (intentional — Popup has no caret), so `arrowEdge`'s only surviving meaning is which trigger side the panel sits on, expressed via `placement`. **Inversion (load-bearing):** SwiftUI `arrowEdge` names the *bubble* edge that faces the anchor; Popup `placement` names the *trigger* side the panel sits on, so SwiftUI `arrowEdge: .top` (bubble's top edge against the anchor, i.e. bubble below it) → React `placement: "bottom"`. `placement` stays Popup-native, not a copy of SwiftUI's edge naming. Default `"bottom"` with Popup collision auto-flip (see open questions). |
 | `attachmentAnchor: .point(.center)` | `align?: "start" \| "center" \| "end"` (`"center"` default) | Popup's cross-axis alignment; `.point(.center)` maps to centred alignment and `.rect(.bounds)` (SwiftUI default) ≈ Popup's default rect anchoring. A distinct point-vs-bounds `attachmentAnchor` prop is **not** introduced for v1 (open question). |
 | `presentationCompactAdaptation(.popover)` | (no prop — always anchored on web) | v1 renders Popover as an always-anchored popover; there is no compact/regular size-class swap on the web, so the "adapts to sheet" default is dropped. A responsive `<Sheet>` swap is deferred (Out of scope; open question). |
 | (presentation chrome) | `material?` / `perf?` | `PresentationalProps` (ADR-0023) — the bubble's glass surface (default `frosted`); the base is tint-free (no `tint` axis). |
@@ -111,7 +106,7 @@ to the semantic root — never silently discarded (audit §8).
 | State | Behaviour |
 |-------|-----------|
 | `closed` | Only the trigger is rendered; `Popup.Content` returns `null`. Trigger `aria-expanded="false"`. `data-state="closed"`. |
-| `open` | The anchored glass bubble (with caret) is portalled beside the trigger on the resolved `placement` edge; `aria-expanded="true"`, `aria-controls` links the panel; the panel's `ref` is attached. `data-state="open"`. |
+| `open` | The anchored glass bubble is portalled beside the trigger on the resolved `placement` edge; `aria-expanded="true"`, `aria-controls` links the panel; the panel's `ref` is attached. `data-state="open"`. |
 | `dismissed` | An outside tap, `Escape`, **or focus leaving the panel** (Tab-out / programmatic blur to an outside node) closes it (Popup + focus-loss handler), firing `onOpenChange(false)`; focus returns to the trigger on `Escape` and on focus-loss. Transitional → resolves to `closed`. |
 
 Transition matrix (the FULL set of edges):
@@ -210,11 +205,6 @@ engine's Popup geometry custom props are written inline by the primitive).
   floor), the symmetric `--lq-popover-pad` inset feeding **both** block and
   inline axes (one token, `padding_symmetry`-ready, ADR-0026), and
   `--lq-radius-22` (frosted card corner, matching Alert / ActionSheet).
-- **Caret:** rendered by Popup on the anchor edge; its centre is stamped via
-  `--lq-popup-caret-x` / `--lq-popup-caret-y` so the nub keeps pointing at the
-  trigger after a collision shift. The caret carries no glass — it is a solid
-  nub tinted to the bubble surface colour (`--lq-color-bg-primary` per scheme
-  via the engine's `light-dark()` tokens).
 - **Content colour:** children inherit the platform label colour —
   `--lq-color-label-primary-*` (black on light, white on dark) — via the
   `color="inherit"` content contract (ADR-0028); Popover applies no accent.
@@ -256,7 +246,7 @@ to its trigger inside each viewport.
 | ios     | ✓  | ✓  | ✓  | ✓  | ✓   |
 | ipados  | ✓  | ✓  | ✓  | ✓  | ✓   |
 
-Initial Playwright coverage opens the basic popover (bubble + caret, light +
+Initial Playwright coverage opens the basic popover (bubble, light +
 dark) on Chromium across the five viewport widths; device-emulated `ios` /
 `ipados` projects and the placement × material matrix are a v0.1 follow-up,
 consistent with Toggle and ActionSheet.
@@ -266,8 +256,8 @@ consistent with Toggle and ActionSheet.
 1. `pnpm run check --stage pre-push --strict` passes on the component branch.
 2. `pnpm --filter @liquidify/react test` is green; line coverage 100%, branch
    coverage ≥85% (ADR-0002 floor).
-3. `pnpm --filter @liquidify/react e2e` is green; the open popover (bubble +
-   caret, light + dark) is captured on Chromium across the 5 viewport widths;
+3. `pnpm --filter @liquidify/react e2e` is green; the open popover (bubble,
+   light + dark) is captured on Chromium across the 5 viewport widths;
    e2e triggers are disambiguated by scoped queries, not the repeated
    `"Show popover"` label.
 4. The mutation probe was confirmed red before removal; `Mutation-Probe:`
@@ -279,7 +269,7 @@ consistent with Toggle and ActionSheet.
    and `mutation_probe` are all green (Popover extends
    `PresentationalProps<HTMLDivElement>`, declares no `tint` / `size`, and
    forwards `ref` as `Ref<HTMLDivElement>` to the `role="dialog"` panel).
-6. The panel renders `role="dialog"` with the caret, `open` is controlled iff
+6. The panel renders `role="dialog"`, `open` is controlled iff
    `open !== undefined`, and no inherited prop is silently discarded (audit §8).
 
 ## Out of scope

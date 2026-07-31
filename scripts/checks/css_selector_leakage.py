@@ -120,6 +120,12 @@ def find_leaks(modules: list[Path], deps: dict[str, list[str]]) -> list[Report]:
     The owned-namespace universe is the set of module stems sharing each module's
     directory, so this works against both the real tree and a test fixture dir.
     """
+    # A pre-push changed-file list carries DELETIONS as well as edits (it is a
+    # `git diff --name-only <remote>..<local>`), so a module the branch removed
+    # arrives here as a path that is not on disk. It owns no selectors any more
+    # — drop it rather than reading it.
+    modules = [p for p in modules if p.is_file()]
+
     reports: list[Report] = []
     by_dir: dict[Path, list[str]] = {}
     for path in modules:

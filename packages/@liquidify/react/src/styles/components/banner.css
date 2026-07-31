@@ -6,48 +6,60 @@
 @import "../shared.css";
 
 /* ======================================================================== */
-/* Banner (LQ-751) — inline, non-modal status / notification bar.            */
+/* Banner (LQ-751) — inline, non-modal status / notification card.           */
 /*                                                                           */
-/* A horizontal glass bar spanning its container: leading status glyph, a    */
-/* title over an optional message, an optional trailing action row, and an   */
-/* optional dismiss control. Glass on the bar only; the action / dismiss     */
-/* buttons are flat tonal pills. Severity is carried by the glyph accent +   */
-/* a leading edge (never a full-surface wash, ADR-0019).                     */
+/* An accent-tinted glass card: a leading decorative rail (accent cap, the    */
+/* filled status glyph, a thin accent line to the card bottom), a content     */
+/* column (title over optional message, action pills bottom-left), and a      */
+/* dismiss control pinned top-right. Severity is carried by the accent        */
+/* everywhere — the surface wash, the perimeter ring, the rail, the glyph     */
+/* and the action pills (a design-driven departure from ADR-0019's            */
+/* glyph/edge-only default; severity NAME still lives in glyph shape + the    */
+/* derived a11y role, so colour is never the only carrier).                   */
 /* ======================================================================== */
 
 .lq-banner {
   /* One symmetric pad token feeds BOTH axes (ADR-0026, padding_symmetry). */
   --lq-banner-pad: var(--lq-space-16);
-  /* Glyph <-> text <-> actions gap. */
+  /* Rail <-> body <-> dismiss gap. */
   --lq-banner-gap: var(--lq-space-12);
-  /* Tonal fill for the flat action / dismiss pills — the shared Alert
-     vocabulary: solid grey, darker in light / clearer in dark. */
-  --lq-banner-control-fill: light-dark(
-    var(--lq-color-system-gray-2-default-light),
-    var(--lq-color-system-gray-3-default-dark)
-  );
-  /* Severity accent — glyph colour + the leading edge only. Default (info) is
-     system blue; the data-status rules below re-point it per severity. */
+  /* Severity accent — the single hue every accent surface below derives from.
+     Default (info) is system blue; the data-status rules re-point it. */
   --lq-banner-accent: light-dark(var(--lq-color-system-blue-default-light), var(--lq-color-system-blue-default-dark));
-  /* Leading severity-edge width — the canonical thin-border grade (matches the
-     --lq-space-2 border width used elsewhere in styles.css). Drawn below as an
-     inset box-shadow, NOT a border, so it never enters the box model. */
-  --lq-banner-edge: var(--lq-space-2);
+  /* Accent-tinted fill for the flat action pills (the reference's "Install
+     update" treatment): translucent accent wash + accent label, deepening on
+     hover. ADR-0003: color-mix over var(--lq-*) tokens, no raw colours. */
+  --lq-banner-control-fill: color-mix(in srgb, var(--lq-banner-accent) 18%, transparent);
+  --lq-banner-control-fill-hover: color-mix(in srgb, var(--lq-banner-accent) 28%, transparent);
+  /* Perimeter ring — the accent softened toward transparent so it reads as a
+     tinted hairline, not a saturated stroke. */
+  --lq-banner-ring: color-mix(in srgb, var(--lq-banner-accent) 45%, transparent);
+  /* Rail line — the thin vertical accent line under the glyph, softer still. */
+  --lq-banner-rail-line-tint: color-mix(in srgb, var(--lq-banner-accent) 35%, transparent);
 
   display: flex;
-  align-items: flex-start;
   gap: var(--lq-banner-gap);
   padding: var(--lq-banner-pad);
   border-radius: var(--lq-radius-14);
-  /* The leading severity edge is the only surface colour Banner draws (ADR-0019),
-     painted as a layout-neutral inset box-shadow rather than a border: a
-     border-inline-start on this content-box bar would add --lq-banner-edge to
-     the inline size and shove the content inward on the leading side only,
-     breaking the one-symmetric-pad-feeds-both-axes intent above (ADR-0026). The
-     inset shadow keeps padding truly symmetric and still follows the corner
-     radius. Layered under the presentational drop shadow. */
+  /* Accent-tinted glass: the accent mixed over the engine's own material fill
+     (the same fallback chain glass.css resolves), so the wash deepens/lightens
+     with the active material + scheme instead of replacing the glass. This
+     styles.css rule wins over .lq-glass's background-color by import order at
+     equal (0,1,0) specificity. */
+  background-color: color-mix(
+    in srgb,
+    var(--lq-banner-accent) 14%,
+    var(
+      --lq-glass-fill-0,
+      var(--lq-glass-tint, light-dark(var(--lq-color-glass-tint-light), var(--lq-color-glass-tint-dark)))
+    )
+  );
+  /* Perimeter accent ring — an inset box-shadow ring, NOT a border, so it
+     never enters the box model (keeps ADR-0026's one-symmetric-pad intent)
+     and follows the corner radius. Layered under the presentational drop
+     shadow. Replaces the old leading-edge-only severity stripe. */
   box-shadow:
-    inset var(--lq-banner-edge) 0 0 0 var(--lq-banner-accent),
+    inset 0 0 0 var(--lq-space-1) var(--lq-banner-ring),
     var(--lq-shadow-presentational);
 }
 
@@ -71,8 +83,41 @@
   --lq-banner-accent: light-dark(var(--lq-color-label-secondary-light), var(--lq-color-label-secondary-dark));
 }
 
-/* Leading status glyph — monochrome, tinted by the severity accent (glyph
-   colour only, never a surface wash). `currentColor` flows into the Icon. */
+/* Decorative severity rail — a narrow vertical column: accent cap segment,
+   the filled glyph, then a thin accent line stretching to the card bottom.
+   Always renders in full (cap + glyph + line) whatever the content height. */
+.lq-banner-rail {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: var(--lq-space-8);
+  align-items: center;
+}
+
+/* The thick accent cap — a short rounded segment aligned with the title row. */
+.lq-banner-rail-cap {
+  flex: none;
+  inline-size: var(--lq-space-4);
+  block-size: var(--lq-space-20);
+  border-radius: var(--lq-radius-pill);
+  background-color: var(--lq-banner-accent);
+}
+
+/* The soft accent line — fills the remaining rail height to the card bottom.
+   Same thickness as the cap; the min-block-size keeps a visible stub even on
+   a title-only card where the flexed remainder would otherwise collapse to
+   zero, so the full cap-glyph-line rail renders on EVERY banner. */
+.lq-banner-rail-line {
+  flex: 1;
+  inline-size: var(--lq-space-4);
+  min-block-size: var(--lq-space-12);
+  border-radius: var(--lq-radius-pill);
+  background-color: var(--lq-banner-rail-line-tint);
+}
+
+/* Leading status glyph — the FILLED severity symbol: the container shape
+   (`.lq-icon-glyph`) fills with the accent via currentColor; the inner mark
+   knocks out in on-accent ink (the mark rules below). */
 .lq-banner-glyph {
   display: inline-flex;
   flex: none;
@@ -85,14 +130,34 @@
    `.lq-banner-glyph .lq-icon` (css_selector_leakage: Banner must not paint
    Icon's own selector). */
 
-/* Text stack — title over optional message. Takes the remaining width so the
-   actions / dismiss sit trailing. */
-.lq-banner-text {
+/* The knocked-out inner mark of a filled status glyph — stroked marks (the
+   "i" stem, the tick, the cross, the bang) and dot marks. On-accent ink (the
+   same "label on an accent fill" token the prominent buttons use), so the
+   mark reads cut-out of the solid accent shape in both schemes. */
+.lq-banner-glyph-mark {
+  fill: none;
+  stroke: var(--lq-color-on-action-primary);
+}
+
+.lq-banner-glyph-mark-dot {
+  fill: var(--lq-color-on-action-primary);
+}
+
+/* Content column — text stack on top, action row bottom-left below it. Takes
+   the remaining width so the dismiss control sits trailing. */
+.lq-banner-body {
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: var(--lq-space-2);
+  gap: var(--lq-space-12);
   min-width: var(--lq-space-1);
+}
+
+/* Text stack — title over optional message. */
+.lq-banner-text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lq-space-2);
 }
 
 .lq-banner-title {
@@ -103,37 +168,49 @@
   display: block;
 }
 
-/* Trailing action row — inline flat pills; wraps below on a tight bar. */
+/* Action row — bottom-left accent pills under the text (the reference's
+   "Install update" placement); wraps on a tight card. */
 .lq-banner-actions {
   display: flex;
-  flex: none;
   flex-wrap: wrap;
   gap: var(--lq-space-8);
   align-items: center;
+  justify-content: flex-start;
 }
 
-/* The action buttons are `<Button variant="plain">` re-skinned into opaque
-   tonal grey pills (the shared Alert control-fill vocabulary). Selector
-   `.lq-button.lq-banner-action` (0,2,0) beats plain's transparent fill on
-   source order; a role tint (destructive → red) still wins via
-   `--lq-button-label`. */
+/* The action buttons are `<Button variant="plain">` re-skinned into
+   accent-tinted pills: translucent accent fill + accent label (the severity
+   hue), matching the reference treatment. Selector `.lq-button.lq-banner-action`
+   (0,2,0) beats plain's transparent fill on source order; a role tint
+   (destructive → red) still wins via `--lq-button-label`'s later role rules. */
 .lq-button.lq-banner-action {
   --lq-button-fill: var(--lq-banner-control-fill);
+  --lq-button-label: var(--lq-banner-accent);
 }
 
 /* Restore the hover lift the plain variant suppresses (matches the Alert pill
-   idiom: same specificity as the plain-trio hover rule, later so it wins). */
+   idiom: same specificity as the plain-trio hover rule, later so it wins), and
+   deepen the accent fill one step. */
 .lq-button.lq-banner-action:hover:not(:disabled) {
+  --lq-button-fill: var(--lq-banner-control-fill-hover);
   transform: scale(var(--lq-motion-hover-scale));
 }
 
-/* Trailing-most dismiss control — a flat `xmark` icon-button, secondary ink. */
+/* Dismiss control — a flat icon-button (the `xmark` default or a consumer
+   `dismissIcon`), secondary ink, pinned to the card's top-right (align-self
+   against the stretched flex row). Tight pad — the glyph hugs the corner. */
 .lq-button.lq-banner-dismiss {
   --lq-button-fill: transparent;
   --lq-button-label: light-dark(var(--lq-color-label-secondary-light), var(--lq-color-label-secondary-dark));
 
   flex: none;
-  padding: var(--lq-space-4);
+  align-self: flex-start;
+  padding: var(--lq-space-2);
+  /* Pull the control INTO the card pad toward the corner: the negative pair
+     eats space-8 of the space-16 card padding on the top + trailing sides, so
+     the glyph sits space-8 off the corner instead of a full pad away. */
+  margin-block-start: calc(-1 * var(--lq-space-8));
+  margin-inline-end: calc(-1 * var(--lq-space-8));
 }
 
 /* Coarse pointers clamp the action / dismiss hit target up to 44pt (the iOS

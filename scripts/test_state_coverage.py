@@ -71,3 +71,45 @@ class TestSpecOnlyComponentExempt:
             tmp_path,
         )
         assert len(report.findings) == 3
+
+
+class TestTransitionMatrix:
+    """A `## States` section also carries the transition matrix.
+
+    Its first column holds the FROM state, so the same row regex reads it —
+    including the `From` header and the `any` wildcard that stands for "every
+    state". Neither is a state a test could assert, and `any` is what rejected
+    a real push: the gate runs `--strict`, so the warning became a hard error.
+    """
+
+    MATRIX = (
+        "## States\n"
+        "| State | Behaviour |\n"
+        "|-------|-----------|\n"
+        "| `idle` | resting |\n"
+        "| `disabled` | dimmed |\n"
+        "\n"
+        "Full transition matrix (every edge):\n"
+        "\n"
+        "| From | Event | To | Side effect |\n"
+        "|------|-------|----|-------------|\n"
+        "| `idle` | `Tab` in | `idle` | — |\n"
+        "| `any` | `disabled` prop → `true` | `disabled` | natively disabled |\n"
+    )
+
+    def test_wildcard_and_header_rows_are_not_states(self, tmp_path: Path) -> None:
+        test = 'it("idle and disabled", () => {})\n'
+        r = _run(
+            {f"{COMP}/color-picker/spec.md": self.MATRIX, f"{COMP}/color-picker/color-picker.test.tsx": test},
+            tmp_path,
+        )
+        assert r.findings == []
+
+    def test_a_real_uncovered_state_still_warns(self, tmp_path: Path) -> None:
+        # The skip list must not blind the checker to a genuine gap.
+        test = 'it("idle only", () => {})\n'
+        r = _run(
+            {f"{COMP}/color-picker/spec.md": self.MATRIX, f"{COMP}/color-picker/color-picker.test.tsx": test},
+            tmp_path,
+        )
+        assert [f for f in r.findings if "disabled" in f.message]
