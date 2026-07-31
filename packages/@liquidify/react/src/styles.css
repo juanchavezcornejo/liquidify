@@ -5017,11 +5017,11 @@
   top: 50%;
   z-index: var(--lq-z-overlay);
   border-radius: var(--lq-radius-14);
-  padding: var(--lq-space-8);
   /* Clamp the panel to the space the geometry layer measured on its resolved
      side (§6.3): long content max-sizes itself and the inner column scrolls
-     instead of overflowing the viewport. Border-box so the clamp includes the
-     panel padding (the stamped values are whole-panel space). */
+     instead of overflowing the viewport. Border-box so the clamp counts the
+     panel's own box, not just its content (the stamped values are whole-panel
+     space). */
   box-sizing: border-box;
   max-inline-size: var(--lq-popup-available-width, none);
   max-block-size: var(--lq-popup-available-height, none);
