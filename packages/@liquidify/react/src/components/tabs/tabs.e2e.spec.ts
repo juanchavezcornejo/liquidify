@@ -9,8 +9,9 @@
  * coverage; device-emulated ios/ipados projects and tint×badge
  * parametrisation are the v0.1 follow-up per spec ## Platforms).
  *
- * Every test below is RED against the tabs.tsx skeleton — it renders only an
- * empty `.lq-tabs` wrapper with no tablist, no tabs, no tabpanel.
+ * The story surface mirrors the demo-app "Tab Bar" screen verbatim (Basic tabs
+ * / With badges / States / Tint palette / Controlled), so the tab names below
+ * are Home / Search / Profile.
  *
  * Mutation-Probe coverage: an activation assertion that reads aria-selected
  * before and after a tab click — flipping the (future) implementation's
@@ -34,7 +35,7 @@ const VIEWPORTS = [
 test.describe("Tabs", () => {
   test("activates a tab on pointer click and swaps the panel", { tag: "@browser-matrix" }, async ({ page }) => {
     await page.goto(STORY)
-    const tab = page.getByRole("tab", { name: "Library", exact: true }).first()
+    const tab = page.getByRole("tab", { name: "Search", exact: true }).first()
     await expect(tab).toHaveAttribute("aria-selected", "false")
     await tab.click()
     await expect(tab).toHaveAttribute("aria-selected", "true")
@@ -44,10 +45,10 @@ test.describe("Tabs", () => {
     tag: "@browser-matrix",
   }, async ({ page }) => {
     await page.goto(STORY)
-    const first = page.getByRole("tab", { name: "Watch Now", exact: true }).first()
+    const first = page.getByRole("tab", { name: "Home", exact: true }).first()
     await first.focus()
     await page.keyboard.press("ArrowRight")
-    await expect(page.getByRole("tab", { name: "Library", exact: true }).first()).toHaveAttribute(
+    await expect(page.getByRole("tab", { name: "Search", exact: true }).first()).toHaveAttribute(
       "aria-selected",
       "true",
     )
@@ -57,10 +58,10 @@ test.describe("Tabs", () => {
 
   test("Home/End jump to the first/last tab", { tag: "@browser-matrix" }, async ({ page }) => {
     await page.goto(STORY)
-    const first = page.getByRole("tab", { name: "Watch Now", exact: true }).first()
+    const first = page.getByRole("tab", { name: "Home", exact: true }).first()
     await first.focus()
     await page.keyboard.press("End")
-    await expect(page.getByRole("tab", { name: "Search", exact: true }).first()).toHaveAttribute(
+    await expect(page.getByRole("tab", { name: "Profile", exact: true }).first()).toHaveAttribute(
       "aria-selected",
       "true",
     )
@@ -78,15 +79,15 @@ test.describe("Tabs", () => {
     tag: "@browser-matrix",
   }, async ({ page }) => {
     await page.goto(STORY)
-    await expectForcedColorsFocusRing(page, page.getByRole("tab", { name: "Watch Now", exact: true }).first())
+    await expectForcedColorsFocusRing(page, page.getByRole("tab", { name: "Home", exact: true }).first())
   })
 
-  // The three locked StorySections (spec.md ## Anatomy) must exist by exact
+  // The locked StorySections (spec.md ## Anatomy) must exist by exact
   // name — a spec/story drift (a section renamed or dropped in one file but
   // not the other) fails here first.
-  test("all three locked StorySections are present", { tag: "@browser-matrix" }, async ({ page }) => {
+  test("all locked StorySections are present", { tag: "@browser-matrix" }, async ({ page }) => {
     await page.goto(STORY)
-    for (const section of ["States & Content", "Styles", "Tint palette"]) {
+    for (const section of ["Styles", "States", "Tint palette", "Controlled"]) {
       await expect(page.getByText(section, { exact: true })).toBeVisible()
     }
   })
@@ -95,7 +96,7 @@ test.describe("Tabs", () => {
     await page.emulateMedia({ reducedMotion: "reduce" })
     await page.setViewportSize({ width: 768, height: 600 })
     await page.goto(STORY)
-    const tab = page.getByRole("tab", { name: "Watch Now", exact: true }).first()
+    const tab = page.getByRole("tab", { name: "Home", exact: true }).first()
     await tab.focus()
     await expect(page).toHaveScreenshot("tabs-focused-md.png", { maxDiffPixelRatio: 0.005, maxDiffPixels: 100 })
   })
@@ -104,7 +105,9 @@ test.describe("Tabs", () => {
     await page.emulateMedia({ reducedMotion: "reduce" })
     await page.setViewportSize({ width: 768, height: 600 })
     await page.goto(STORY)
-    await expect(page.getByRole("tablist", { name: "Main disabled" })).toBeVisible()
+    // `exact` — the accessible-name match is a case-insensitive SUBSTRING by
+    // default, which also catches the neighbouring "Item disabled" bar.
+    await expect(page.getByRole("tablist", { name: "Disabled", exact: true })).toBeVisible()
     await expect(page).toHaveScreenshot("tabs-disabled-md.png", { maxDiffPixelRatio: 0.005, maxDiffPixels: 100 })
   })
 
@@ -131,7 +134,7 @@ test.describe("Tabs", () => {
     await page.emulateMedia({ reducedMotion: "reduce" })
     await page.setViewportSize({ width: 768, height: 600 })
     await page.goto(STORY)
-    const tab = page.getByRole("tab", { name: "Library", exact: true }).first()
+    const tab = page.getByRole("tab", { name: "Search", exact: true }).first()
     await tab.click()
     await expect(tab).toHaveAttribute("aria-selected", "true")
     await expect(page.getByRole("tablist").first()).toHaveScreenshot("tabs-browser-matrix-selected.png", {

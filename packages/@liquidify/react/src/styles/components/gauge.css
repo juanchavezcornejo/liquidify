@@ -74,6 +74,19 @@
   padding-inline: var(--lq-gauge-pad, var(--lq-space-16));
 }
 
+/* `gray` is deliberately unmapped in the shared [data-tint] axis, so each
+   control pins its own neutral. Gauge takes system-gray-1 — the same swatch
+   Button/Toggle/Icon use, and the mid-grey the authentic render shows for the
+   gray cell of the Tint palette (refs/sim/gauge, tint-palette--gray) —
+   rather than falling through to the accent (systemBlue). Written on the ROOT
+   so it inherits into the capacity fill AND the ring track/fill alike. */
+.lq-gauge[data-tint="gray"] {
+  --lq-tint-current: light-dark(
+    var(--lq-color-system-gray-1-default-light, var(--lq-color-accent)),
+    var(--lq-color-system-gray-1-default-dark, var(--lq-color-accent))
+  );
+}
+
 /* The label folded into the accessible name only (accessoryLinear /
    accessoryCircular) — visually hidden via the standard clip technique
    (mirrors .lq-segmented-control-input's clip-path approach), never

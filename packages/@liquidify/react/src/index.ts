@@ -148,7 +148,7 @@ export type { SliderProps, SliderVariant } from "./components/slider/slider"
 export { Slider } from "./components/slider/slider"
 export type { StepperCallbackProps, StepperProps, StepperValueProps } from "./components/stepper/stepper"
 export { Stepper } from "./components/stepper/stepper"
-export type { TabItem, TabsProps } from "./components/tabs/tabs"
+export type { TabsItemProps, TabsProps } from "./components/tabs/tabs"
 export { Tabs } from "./components/tabs/tabs"
 export type {
   TextColor,

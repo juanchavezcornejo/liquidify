@@ -12,7 +12,7 @@
  * `edgeIndex` until the reconciliation lands.
  */
 import { describe, expect, it } from "vitest"
-import { edgeIndex, indexOf, type NavItem, stepIndex } from "./list-navigation"
+import { edgeIndex, indexForNavKey, indexOf, type NavItem, stepIndex } from "./list-navigation"
 
 const nav = (specs: ReadonlyArray<{ value: string; disabled?: boolean }>): NavItem[] =>
   specs.map((s) => ({ value: s.value, disabled: s.disabled }))
@@ -110,5 +110,33 @@ describe("edgeIndex — Home / End navigation", () => {
     const items = nav([{ value: "solo" }])
     expect(edgeIndex(items, 1)).toBe(0)
     expect(edgeIndex(items, -1)).toBe(0)
+  })
+})
+
+describe("indexForNavKey", () => {
+  const items = nav([{ value: "a" }, { value: "b", disabled: true }, { value: "c" }])
+
+  it("steps right past a disabled item", () => {
+    expect(indexForNavKey(items, 0, "ArrowRight")).toBe(2)
+  })
+
+  it("steps left past a disabled item", () => {
+    expect(indexForNavKey(items, 2, "ArrowLeft")).toBe(0)
+  })
+
+  it("Home / End jump to the selectable ends", () => {
+    expect(indexForNavKey(items, 2, "Home")).toBe(0)
+    expect(indexForNavKey(items, 0, "End")).toBe(2)
+  })
+
+  it("returns `from` unchanged for a non-navigation key — the one no-move guard", () => {
+    // A host tests `next === from` to decide whether to preventDefault, so
+    // every unhandled key MUST come back identical rather than clamped.
+    expect(indexForNavKey(items, 1, "Tab")).toBe(1)
+    expect(indexForNavKey(items, 1, "a")).toBe(1)
+  })
+
+  it("keeps edgeIndex's -1 sentinel when nothing is selectable", () => {
+    expect(indexForNavKey(nav([{ value: "x", disabled: true }]), 0, "Home")).toBe(-1)
   })
 })

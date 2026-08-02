@@ -4,6 +4,8 @@
    the `@liquidify/react/tabs` subpath; carries no unrelated component's
    selectors (enforced by scripts/checks/css_selector_leakage.py). */
 @import "../shared.css";
+@import "./icon.css";
+@import "./text.css";
 
 /* ======================================================================== */
 /* Tabs (LQ-719) — the floating capsule tab bar + its panel content.        */
@@ -12,7 +14,10 @@
 /* token or a locally-declared `--lq-tabs-*` custom property; every colour  */
 /* is a `--lq-color-*` token (via `light-dark()`), never a raw literal. The */
 /* single `--lq-tabs-pad` feeds BOTH axes of the bar inset and the tab      */
-/* padding (ADR-0026). The only glass is the bar's (`regular`, via useGlass)*/
+/* block padding (ADR-0026); the tab's INLINE padding is its own, wider     */
+/* cell gutter (`--lq-tabs-cell-pad-inline`). The only glass is the bar's   */
+/* (`regular`,                                                              */
+/* via useGlass)                                                            */
 /* and the chip's (`clear`, via <Thumb>) — their `--lq-glass-*` come from   */
 /* the engine, never referenced here.                                      */
 /* ======================================================================== */
@@ -20,10 +25,23 @@
 .lq-tabs {
   --lq-tabs-pad: var(--lq-space-8);
   --lq-tabs-gap: var(--lq-space-4);
-  --lq-tabs-bar-h: var(--lq-space-48);
-  --lq-tabs-chip-h: var(--lq-space-32);
+  /* The tab cell is a COLUMN (icon over label, the iOS tab-bar stack), so the
+     glyph→caption gap is its own, tighter token than the inter-tab gap. */
+  --lq-tabs-cell-gap: var(--lq-space-2);
+  /* Horizontal breathing room inside a tab — the SegmentedControl segment inset
+     (`.lq-segmented-control-label` pads `0 var(--lq-space-12)`) doubled, since a
+     tab cell carries a glyph over a caption and needs the wider gutter to keep
+     the pair off the chip's rounded ends. Deliberately NOT --lq-tabs-pad: the
+     bar inset stays tight while the cell breathes. */
+  --lq-tabs-cell-pad-inline: var(--lq-space-24);
+  --lq-tabs-icon-size: var(--lq-space-24);
   --lq-tabs-badge-size: var(--lq-space-16);
-  --lq-tabs-badge-offset: var(--lq-space-2);
+  --lq-tabs-badge-offset: var(--lq-space-4);
+  /* How far the pinned badge hangs off the glyph's inline end — half its own
+     size, so the dot straddles the icon's top-right corner instead of merely
+     grazing it. Its own token, NOT --lq-tabs-badge-offset: that one is the
+     badge's internal inline padding and must stay independent of the overhang. */
+  --lq-tabs-badge-shift-inline: var(--lq-space-8);
 
   display: inline-flex;
   flex-direction: column;
@@ -46,13 +64,15 @@
 .lq-tabs-bar {
   position: relative;
   display: flex;
-  align-items: center;
+  align-items: stretch;
   gap: var(--lq-tabs-gap);
-  min-height: var(--lq-tabs-bar-h);
   padding-inline: var(--lq-tabs-pad);
   padding-block: var(--lq-tabs-pad);
   border-radius: var(--lq-radius-pill);
-  box-shadow: var(--lq-shadow-ambient-2);
+  /* Horizontal drag must not be stolen by the scroller — the chip only enters
+     the engine's follow spring while the pointer is captured (SegmentedControl
+     sets the same on its track). */
+  touch-action: none;
 }
 
 .lq-tabs-bar[data-state="disabled"] {
@@ -60,37 +80,119 @@
   pointer-events: none;
 }
 
-/* Selection chip — the only moving glass; the shared Thumb reads --lq-lens-x. */
+/* Selection chip — the only moving glass; the shared Thumb reads --lq-lens-x.
+   The track spans the tab row exactly (inset by the bar pad on BOTH inline
+   edges), so the chip's percentage width is a share of the same box the tabs
+   divide up. */
 .lq-tabs-indicator-track {
   position: absolute;
   inset-block: var(--lq-tabs-pad);
-  inset-inline-start: var(--lq-tabs-pad);
+  inset-inline: var(--lq-tabs-pad);
   pointer-events: none;
 }
 
+/* The chip is the SAME magnifier as SegmentedControl's indicator pill, tuned to
+   the tab cell: it rests as a translucent capsule filling the selected cell,
+   BLOOMS into a glass lens as it departs (per-axis growth off --lq-lens-progress),
+   contracts on both axes with the engine's velocity signal mid-glide, and settles
+   back on landing. Geometry is pure CSS off the engine's custom properties — no
+   JS layout animation. */
 .lq-tabs-chip {
-  height: var(--lq-tabs-chip-h);
+  /* Absolutely positioned inside the (absolute) indicator track. This also
+     BLOCKIFIES the <span> the shared Thumb renders — `.lq-glass` is only
+     `position: relative`, so a static thumb stays an inline box and drops
+     width/height entirely (the chip had no box at all before this). Toggle,
+     Slider, and SegmentedControl all position their thumb for the same reason. */
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  /* Raise the engine's per-material blur (clear = 1px) so the backdrop warps
+     visibly through the capsule — the same override the segmented indicator
+     makes, read by .lq-glass's backdrop-filter on this element. */
+  --lq-glass-blur: calc(var(--lq-glass-material-blur) * 8);
+  /* One uniform px delta added to BOTH axes at full bloom, so the magnifier
+     swells symmetrically (equal ring on every edge) instead of wider-than-tall.
+
+     Sized like --lq-segmented-control-{rest,lens}-h: the lens height is the rest
+     height × 1.5. The rest height IS the tab's touch target, since the indicator
+     track is the bar inset by --lq-tabs-pad on both blocks. That puts the bloomed
+     capsule PAST the bar rim (66 vs 60 at regular = the same ~10%-of-container
+     overhang the segmented pill has). A flat delta cannot do this: it must first
+     eat the bar's own 2 × --lq-tabs-pad inset, so the previous --lq-space-8 left
+     the chip permanently inside the bar and the lens read flat. */
+  --lq-tabs-chip-rest-h: var(--lq-hit-target-touch);
+  --lq-tabs-chip-lens-h: calc(var(--lq-tabs-chip-rest-h) * 1.5);
+  --lq-tabs-chip-lens-delta: calc(var(--lq-tabs-chip-lens-h) - var(--lq-tabs-chip-rest-h));
+  --lq-tabs-chip-bloom: calc(var(--lq-tabs-chip-lens-delta) * var(--lq-lens-progress, 0));
+  /* How much of the engine's (--lq-lens-stretch − 1) velocity signal becomes
+     shrink per axis: the capsule pulls IN while it glides and snaps back to 1×1
+     on landing (a contract-and-settle, never a widen past its cell). */
+  --lq-tabs-chip-contract: 0.5;
+
+  /* Rest box = one tab cell (the [data-count] share below) at the track's full
+     height; both axes then add the bloom delta scaled by progress. */
+  height: calc(100% + var(--lq-tabs-chip-bloom));
   border-radius: var(--lq-radius-pill);
-  transform: translateX(var(--lq-lens-x, 0px));
+  /* Travel rides transform (compositor), not layout. The box is top-left
+     anchored and grows right/down, so half the bloom delta is subtracted from
+     both translate axes to re-centre the magnifier on the tab it sits behind. */
+  transform: translate(
+      calc(var(--lq-lens-x, 0px) - var(--lq-tabs-chip-bloom) / 2),
+      calc(-1 * var(--lq-tabs-chip-bloom) / 2)
+    )
+    scaleX(calc(1 - (var(--lq-lens-stretch, 1) - 1) * var(--lq-tabs-chip-contract, 0.5)))
+    scaleY(calc(1 - (var(--lq-lens-stretch, 1) - 1) * var(--lq-tabs-chip-contract, 0.5)));
+  pointer-events: none;
 }
 
+/* The glass-lens edge: a bright refractive rim that fades IN as the chip blooms
+   and clears again on settle, so the MOVING chip reads as a near-transparent
+   lens rather than a slab sliding across. Gated above ~0.2 progress so a settled
+   chip shows no rim. Mirrors the segmented indicator's ::after verbatim. */
+.lq-tabs-chip::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--lq-radius-pill);
+  box-shadow: var(--lq-shadow-glass-edge), var(--lq-shadow-interactive-active);
+  opacity: calc((var(--lq-lens-progress, 0) - 0.2) * 1.4);
+  pointer-events: none;
+}
+
+/* Resting coat: a translucent capsule (not an opaque disc) so the bar's frosted
+   backdrop shows through the selected cell, fading to 0 as the magnifier floods
+   — the SegmentedControl coat treatment. */
 .lq-tabs-coat {
+  --lq-tabs-coat-idle-opacity: 0.4;
+
+  /* The coat FILLS the chip — same box the shared <Thumb> coat takes on Toggle
+     and SegmentedControl (`.lq-toggle-coat`). Without the absolute fill the coat
+     is a zero-size inline span and the chip paints nothing at all. */
+  position: absolute;
+  inset: 0;
   border-radius: var(--lq-radius-pill);
   background: light-dark(var(--lq-color-bg-primary), var(--lq-color-bg-tertiary));
-  opacity: calc(1 - var(--lq-lens-progress, 0));
+  /* Specular rim + soft drop so the resting capsule lifts off the bar's frosted
+     surface (the floating chip in the reference), matching the Toggle coat. */
+  box-shadow: var(--lq-shadow-glass-edge), var(--lq-shadow-interactive-idle);
+  opacity: calc(var(--lq-tabs-coat-idle-opacity, 0.4) * (1 - var(--lq-lens-progress, 0)));
 }
 
-/* Tab button — not glass; label + optional icon + optional badge. */
+/* Tab cell — not glass. A COLUMN: the icon slot above the caption label, the
+   iOS tab-bar stack (the demo-app renders `Label(_, systemImage:)` glyph-over-
+   title in the floating bar). Equal-width cells (`flex: 1`) so the chip's
+   per-[data-count] share below lands on each cell exactly. */
 .lq-tabs-tab {
   position: relative;
   z-index: 1;
   display: inline-flex;
   flex: 1;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--lq-tabs-gap);
+  gap: var(--lq-tabs-cell-gap);
   min-height: var(--lq-hit-target-touch);
-  padding-inline: var(--lq-tabs-pad);
+  padding-inline: var(--lq-tabs-cell-pad-inline);
   padding-block: var(--lq-tabs-pad);
   border: none;
   border-radius: var(--lq-radius-pill);
@@ -103,7 +205,28 @@
   color: var(--lq-tint-current, var(--lq-color-accent));
 }
 
-.lq-tabs-tab[aria-disabled="true"] {
+/* `gray` is deliberately unmapped in the shared [data-tint] axis, so each
+   control pins its own neutral. Tabs takes system-gray-1 — the same swatch
+   Button/Toggle/Icon use — so the gray cell of the Tint palette reads grey
+   rather than falling through to the accent (systemBlue). `data-tint` lands on
+   the tab button itself (tabs.tsx), so scoping here also covers the
+   :focus-visible outline below. */
+.lq-tabs-tab[data-tint="gray"] {
+  --lq-tint-current: light-dark(
+    var(--lq-color-system-gray-1-default-light, var(--lq-color-accent)),
+    var(--lq-color-system-gray-1-default-dark, var(--lq-color-accent))
+  );
+}
+
+/* A disabled tab reads at exactly the same strength as a tab inside a disabled
+   bar. The bar stamps `aria-disabled` on EVERY tab when the whole control is
+   disabled (tabs.tsx `disabled || item.disabled`), so an unguarded rule here
+   multiplied against `.lq-tabs-bar[data-state="disabled"]`'s own
+   --lq-opacity-disabled — 0.6 × 0.6 = 0.36 — and the whole-control case came
+   out visibly deader than the per-item one. The `:not()` keeps the token
+   applied at exactly ONE level: the bar owns it when the control is disabled,
+   the tab owns it otherwise. */
+.lq-tabs-bar:not([data-state="disabled"]) .lq-tabs-tab[aria-disabled="true"] {
   opacity: var(--lq-opacity-disabled);
   cursor: default;
 }
@@ -113,8 +236,16 @@
   outline-offset: var(--lq-space-2);
 }
 
-/* Positioned container for the icon + its pinned badge (icon-bearing tabs). */
+/* Positioned container for the icon + its pinned badge. `icon` is a REQUIRED
+   `Tabs.Item` prop, so the glyph span always has content and this slot is always
+   the badge's positioning anchor — there is no icon-absent branch to style.
+
+   `order: -1` lifts the slot ABOVE the label visually while the label stays
+   first in the DOM: the glyph is `aria-hidden` and the badge must announce
+   AFTER its label ("Watch Now, 8"), so reading order and paint order differ by
+   design here. */
 .lq-tabs-icon-slot {
+  order: -1;
   position: relative;
   display: inline-flex;
   flex-shrink: 0;
@@ -125,13 +256,17 @@
   flex-shrink: 0;
 }
 
-.lq-tabs-icon:empty {
-  display: none;
-}
-
-.lq-tabs-icon svg {
-  width: var(--lq-space-20);
-  height: var(--lq-space-20);
+/* Glyphs inside the icon slot (svg, img, or span[role="img"]) are sized to
+   --lq-tabs-icon-size so they match the SF Symbol weight of the reference bar.
+   Colour is `currentColor` — inherited from the tab, so an unselected glyph is
+   the primary label colour and a selected one lifts to the tint with the label. */
+.lq-tabs-icon svg,
+.lq-tabs-icon img,
+.lq-tabs-icon [role="img"] {
+  width: var(--lq-tabs-icon-size);
+  height: var(--lq-tabs-icon-size);
+  font-size: var(--lq-tabs-icon-size);
+  line-height: var(--lq-tabs-icon-size);
 }
 
 .lq-tabs-label {
@@ -144,16 +279,24 @@
   letter-spacing: var(--lq-letter-spacing-caption1);
 }
 
-/* Badge — filled system-red capsule, its value folded into the tab's accessible
-   name (visible text, never colour-alone). Base layout is the no-icon fallback:
-   the badge trails the label inline. */
+/* Badge — filled system-red dot, its value folded into the tab's accessible
+   name (visible text, never colour-alone). Positioning is the sibling rule
+   below; these are the intrinsic box and paint.
+
+   Shape is content-driven, the iOS `.badge` behaviour: a CIRCLE by default and a
+   pill only once the value outgrows it. `box-sizing: border-box` is what makes
+   that work — the inline padding then resolves INSIDE the --lq-tabs-badge-size
+   floor, so a single character ("8", "!") lands on an exact size × size square
+   that --lq-radius-pill rounds to a circle, while "99+" pushes the content box
+   past the floor and the same radius reads as a capsule. Without border-box the
+   padding stacked outside the floor and even one character rendered as an oval. */
 .lq-tabs-badge {
+  box-sizing: border-box;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   min-width: var(--lq-tabs-badge-size);
   height: var(--lq-tabs-badge-size);
-  margin-inline-start: var(--lq-tabs-badge-offset);
   padding-inline: var(--lq-tabs-badge-offset);
   border-radius: var(--lq-radius-pill);
   background: light-dark(var(--lq-color-system-red-default-light), var(--lq-color-system-red-default-dark));
@@ -162,11 +305,59 @@
   line-height: var(--lq-line-height-caption2);
 }
 
-/* Icon-bearing tabs: pin the badge to the icon's top-right corner, overhanging
-   by --lq-tabs-badge-offset (the SwiftUI `.badge` over `systemImage:` idiom). */
-.lq-tabs-icon-slot .lq-tabs-badge {
+/* --- specificity (0,2,0): attribute / sibling selectors --- */
+
+/* The badge lifts out of flow and pins to its glyph's top-right corner,
+   overhanging by --lq-tabs-badge-shift-inline horizontally and
+   --lq-tabs-badge-offset vertically (the SwiftUI `.badge` over `systemImage:`
+   idiom). Selected on the icon-adjacency rather than the class alone so the rule
+   states what it anchors to. */
+.lq-tabs-icon + .lq-tabs-badge {
   position: absolute;
   inset-block-start: calc(-1 * var(--lq-tabs-badge-offset));
-  inset-inline-end: calc(-1 * var(--lq-tabs-badge-offset));
-  margin-inline-start: 0;
+  inset-inline-end: calc(-1 * var(--lq-tabs-badge-shift-inline));
+}
+
+/* Chip width — one tab cell's share of the track. The [data-count] axis carries
+   the live tab count from the component (the SegmentedControl precedent), so
+   the width is `(100% − (N−1) gaps) / N` with no px re-encoded in JS. Covers the
+   same 1–8 span as the segmented indicator: an uncovered count leaves the chip at
+   `width: auto`, and since its only child is the absolutely-positioned coat that
+   computes to zero — no capsule at all. */
+.lq-tabs-bar[data-count="1"] .lq-tabs-chip {
+  width: calc(100% + var(--lq-tabs-chip-bloom));
+}
+
+.lq-tabs-bar[data-count="2"] .lq-tabs-chip {
+  width: calc((100% - 1 * var(--lq-tabs-gap)) / 2 + var(--lq-tabs-chip-bloom));
+}
+
+.lq-tabs-bar[data-count="3"] .lq-tabs-chip {
+  width: calc((100% - 2 * var(--lq-tabs-gap)) / 3 + var(--lq-tabs-chip-bloom));
+}
+
+.lq-tabs-bar[data-count="4"] .lq-tabs-chip {
+  width: calc((100% - 3 * var(--lq-tabs-gap)) / 4 + var(--lq-tabs-chip-bloom));
+}
+
+.lq-tabs-bar[data-count="5"] .lq-tabs-chip {
+  width: calc((100% - 4 * var(--lq-tabs-gap)) / 5 + var(--lq-tabs-chip-bloom));
+}
+
+.lq-tabs-bar[data-count="6"] .lq-tabs-chip {
+  width: calc((100% - 5 * var(--lq-tabs-gap)) / 6 + var(--lq-tabs-chip-bloom));
+}
+
+.lq-tabs-bar[data-count="7"] .lq-tabs-chip {
+  width: calc((100% - 6 * var(--lq-tabs-gap)) / 7 + var(--lq-tabs-chip-bloom));
+}
+
+.lq-tabs-bar[data-count="8"] .lq-tabs-chip {
+  width: calc((100% - 7 * var(--lq-tabs-gap)) / 8 + var(--lq-tabs-chip-bloom));
+}
+
+/* No tabs, no selection to indicate — hide the capsule rather than let it sit at
+   the track origin (the `[data-empty]` guard on the segmented indicator). */
+.lq-tabs-bar[data-count="0"] .lq-tabs-chip {
+  opacity: 0;
 }

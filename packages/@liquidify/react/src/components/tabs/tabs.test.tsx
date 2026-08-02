@@ -1,11 +1,11 @@
 /**
- * Failing-first unit suite for the Tabs component (LQ-719).
+ * Unit suite for the Tabs component (LQ-719).
  *
  * Tests are derived from spec.md's Anatomy / States / Interaction /
- * Accessibility / Acceptance-criteria sections. Every test is RED against the
- * scaffold stub (tabs.tsx renders only an empty wrapper `<div>` — no tablist,
- * no tabs, no tabpanel, no state machine); the implementation phase makes them
- * green.
+ * Accessibility / Acceptance-criteria sections. The public surface is the
+ * compound `Tabs` + `Tabs.Item` children model (mirroring SegmentedControl):
+ * each `.Item` carries its tab's `value` / `label` / `icon` (+ optional `badge`),
+ * and its `children` ARE that tab's panel content.
  *
  * Coverage targets (ADR-0002): 100% line, ≥85% branch.
  *
@@ -21,27 +21,94 @@
  */
 
 /// <reference types="@testing-library/jest-dom" />
-import { fireEvent, render, screen, within } from "@testing-library/react"
+import { act, fireEvent, render, screen, within } from "@testing-library/react"
+import type { ReactNode } from "react"
 import { describe, expect, it, vi } from "vitest"
 import { describeControlledStateContract } from "../../shared/use-controllable-state.matrix"
 import { runAxeUnit } from "../../test-utils/axe-unit"
-import { type TabItem, Tabs, type TabsProps } from "./tabs"
+import { Tabs, type TabsItemProps, type TabsProps } from "./tabs"
 
 const LABEL = { name: "Main" }
 
-const ITEMS: TabItem[] = [
-  { value: "watch-now", label: "Watch Now", content: "Watch Now panel" },
-  { value: "library", label: "Library", content: "Library panel" },
-  { value: "search", label: "Search", content: "Search panel" },
+/**
+ * The fixture tabs as plain data — kept as a table so a test can tweak one tab
+ * (disable it, badge it, swap its icon) without hand-writing the whole child
+ * list. `renderItems` turns the table back into `Tabs.Item` children.
+ */
+interface Fixture extends Omit<TabsItemProps, "children"> {
+  readonly content: ReactNode
+}
+
+// `icon` is required on every `Tabs.Item` (the reference bar is
+// `Label(_, systemImage:)` in every section), so each fixture carries a stub
+// glyph identified by `data-testid` for the tests that reach for one.
+const ITEMS: Fixture[] = [
+  { value: "watch-now", label: "Watch Now", icon: <svg data-testid="watch-now-icon" />, content: "Watch Now panel" },
+  { value: "library", label: "Library", icon: <svg data-testid="library-icon" />, content: "Library panel" },
+  { value: "search", label: "Search", icon: <svg data-testid="search-icon" />, content: "Search panel" },
 ]
 
-const labelled = (props: Partial<TabsProps> = {}) => <Tabs aria-label="Main" items={ITEMS} {...props} />
+const renderItems = (items: readonly Fixture[]): ReactNode =>
+  items.map(({ value, content, ...rest }) => (
+    <Tabs.Item key={value} value={value} {...rest}>
+      {content}
+    </Tabs.Item>
+  ))
+
+const tabsWith = (items: readonly Fixture[], props: Partial<TabsProps> = {}) => (
+  <Tabs aria-label="Main" {...props}>
+    {renderItems(items)}
+  </Tabs>
+)
+
+const labelled = (props: Partial<TabsProps> = {}) => tabsWith(ITEMS, props)
+
+/**
+ * jsdom returns 0-width rects for every element, so the chip's DOM-measured
+ * travel (`chipOffset` in tabs.tsx) never moves without faked layout. Stub
+ * `getBoundingClientRect` so each tab occupies a distinct box and the bar
+ * measures non-zero — the caller restores the spy.
+ */
+const stubTabRects = () => {
+  const rectOf = (el: Element): DOMRect => {
+    const asTab = el.closest('[role="tab"]')
+    if (asTab !== null) {
+      const tabs = Array.from(el.ownerDocument.querySelectorAll('[role="tab"]'))
+      const index = tabs.indexOf(asTab)
+      return {
+        left: index * 100,
+        right: index * 100 + 80,
+        top: 0,
+        bottom: 0,
+        width: 80,
+        height: 0,
+        x: index * 100,
+        y: 0,
+        toJSON: () => ({}),
+      } as DOMRect
+    }
+    return {
+      left: 0,
+      right: 300,
+      top: 0,
+      bottom: 0,
+      width: 300,
+      height: 0,
+      x: 0,
+      y: 0,
+      toJSON: () => ({}),
+    } as DOMRect
+  }
+  return vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+    return rectOf(this)
+  })
+}
 
 // Small immutable-update helpers over ITEMS — avoid index access / non-null
-// assertions when a test needs one item tweaked (disabled / badge).
-const withDisabled = (value: string): TabItem[] =>
+// assertions when a test needs one item tweaked (disabled / badge / icon).
+const withDisabled = (value: string): Fixture[] =>
   ITEMS.map((it) => (it.value === value ? { ...it, disabled: true } : it))
-const withBadge = (value: string, badge: number | string): TabItem[] =>
+const withBadge = (value: string, badge: number | string): Fixture[] =>
   ITEMS.map((it) => (it.value === value ? { ...it, badge } : it))
 
 describe("Tabs — anatomy", () => {
@@ -50,7 +117,7 @@ describe("Tabs — anatomy", () => {
     expect(screen.getByRole("tablist", LABEL)).toBeInTheDocument()
   })
 
-  it("renders one role=tab button per item, in order, with its label", () => {
+  it("renders one role=tab button per Tabs.Item child, in order, with its label", () => {
     render(labelled())
     const tabs = screen.getAllByRole("tab")
     expect(tabs).toHaveLength(3)
@@ -67,7 +134,7 @@ describe("Tabs — anatomy", () => {
     }
   })
 
-  it("renders exactly one role=tabpanel for the active tab, mounting its content", () => {
+  it("renders exactly one role=tabpanel for the active tab, mounting that Item's children", () => {
     render(labelled())
     const panels = screen.getAllByRole("tabpanel")
     expect(panels).toHaveLength(1)
@@ -96,12 +163,55 @@ describe("Tabs — anatomy", () => {
     expect(root).toHaveAttribute("data-orientation", "horizontal")
     expect(root).not.toHaveAttribute("role")
   })
+
+  it("stamps the live tab count on the bar (the chip's per-cell width axis)", () => {
+    render(labelled())
+    expect(screen.getByRole("tablist", LABEL)).toHaveAttribute("data-count", "3")
+  })
+
+  it("renders an icon slot on every tab, each holding that tab's required glyph", () => {
+    const { container } = render(labelled())
+    expect(container.querySelectorAll(".lq-tabs-icon-slot")).toHaveLength(3)
+    // `icon` is required, so no glyph span is ever empty — the CSS has no
+    // icon-absent branch to fall back to.
+    for (const icon of container.querySelectorAll(".lq-tabs-icon")) {
+      expect(icon).not.toBeEmptyDOMElement()
+    }
+  })
+
+  it("renders a supplied icon inside the tab's icon slot, hidden from the a11y tree", () => {
+    render(labelled())
+    const icon = screen.getByTestId("library-icon")
+    expect(icon.closest(".lq-tabs-icon")).toHaveAttribute("aria-hidden", "true")
+    expect(icon.closest(".lq-tabs-icon-slot")).not.toBeNull()
+    // The glyph is decorative: the tab's accessible name is still just its label.
+    expect(screen.getByRole("tab", { name: "Library" })).toBeInTheDocument()
+  })
 })
 
 const defaultValueProps = (defaultValue: string): Partial<TabsProps> => ({ defaultValue })
 
+describe("Tabs — children contract (charter §8 `items` role)", () => {
+  it("dev-errors on a non-Tabs.Item child and ignores it", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {})
+    try {
+      render(
+        <Tabs aria-label="Main">
+          {renderItems(ITEMS)}
+          <span>stray</span>
+        </Tabs>,
+      )
+      const messages = error.mock.calls.map((c) => c.join(" ")).join("\n")
+      expect(messages).toMatch(/Tabs.*`Tabs\.Item` elements only/is)
+      expect(screen.getAllByRole("tab")).toHaveLength(3)
+    } finally {
+      error.mockRestore()
+    }
+  })
+})
+
 describe("Tabs — selection state (aria-selected + roving tabindex)", () => {
-  it("selects items[0] by default", () => {
+  it("selects the first Tabs.Item by default", () => {
     render(labelled())
     const first = screen.getByRole("tab", { name: "Watch Now" })
     expect(first).toHaveAttribute("aria-selected", "true")
@@ -144,8 +254,7 @@ describe("Tabs — pointer activation", () => {
 
   it("clicking a per-item disabled tab does nothing", () => {
     const onChange = vi.fn()
-    const items: TabItem[] = withDisabled("search")
-    render(<Tabs aria-label="Main" items={items} onChange={onChange} />)
+    render(tabsWith(withDisabled("search"), { onChange }))
     fireEvent.click(screen.getByRole("tab", { name: "Search" }))
     expect(onChange).not.toHaveBeenCalled()
     expect(screen.getByRole("tab", { name: "Watch Now" })).toHaveAttribute("aria-selected", "true")
@@ -221,8 +330,7 @@ describe("Tabs — keyboard (APG Tabs, horizontal, automatic activation)", () =>
 
   it("arrow navigation skips a per-item disabled tab", () => {
     const onChange = vi.fn()
-    const items: TabItem[] = withDisabled("library")
-    render(<Tabs aria-label="Main" items={items} onChange={onChange} />)
+    render(tabsWith(withDisabled("library"), { onChange }))
     fireEvent.keyDown(screen.getByRole("tab", { name: "Watch Now" }), { key: "ArrowRight" })
     expect(onChange).toHaveBeenCalledWith("search")
   })
@@ -241,40 +349,7 @@ describe("Tabs — states (spec ## States)", () => {
     // activated tab") never happens without faking layout — stub
     // getBoundingClientRect so each tab occupies a distinct box, matching
     // the real DOM-measured offsets `chipOffset` reads (tabs.tsx).
-    const rectOf = (el: Element): DOMRect => {
-      const asTab = el.closest('[role="tab"]')
-      if (asTab !== null) {
-        const tabs = Array.from(el.ownerDocument.querySelectorAll('[role="tab"]'))
-        const index = tabs.indexOf(asTab)
-        return {
-          left: index * 100,
-          right: index * 100 + 80,
-          top: 0,
-          bottom: 0,
-          width: 80,
-          height: 0,
-          x: index * 100,
-          y: 0,
-          toJSON: () => ({}),
-        } as DOMRect
-      }
-      return {
-        left: 0,
-        right: 300,
-        top: 0,
-        bottom: 0,
-        width: 300,
-        height: 0,
-        x: 0,
-        y: 0,
-        toJSON: () => ({}),
-      } as DOMRect
-    }
-    const rectSpy = vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (
-      this: HTMLElement,
-    ) {
-      return rectOf(this)
-    })
+    const rectSpy = stubTabRects()
     vi.useFakeTimers()
     try {
       const { container } = render(labelled())
@@ -291,10 +366,36 @@ describe("Tabs — states (spec ## States)", () => {
     }
   })
 
-  it("item-disabled: a TabItem.disabled tab is aria-disabled and skipped by both pointer and keyboard navigation", () => {
+  it("blooms the chip on PRESS (before the click commits) and stamps data-state='dragging' for the burst", () => {
+    const rectSpy = stubTabRects()
+    vi.useFakeTimers()
+    try {
+      const { container } = render(labelled())
+      const chip = container.querySelector(".lq-tabs-chip") as HTMLElement | null
+      if (chip === null) throw new Error("expected the selection chip")
+      const bar = screen.getByRole("tablist", LABEL)
+      // Press only — no click yet. The magnifier lifts on the gesture's first
+      // frame, exactly as SegmentedControl's indicator does on pointerdown.
+      fireEvent.pointerDown(screen.getByRole("tab", { name: "Search" }))
+      // `act` so the engine's rAF/timer work AND the burst state update both
+      // flush before the assertions read the DOM.
+      act(() => vi.advanceTimersByTime(64))
+      expect(Number(chip.style.getPropertyValue("--lq-lens-progress"))).toBeGreaterThan(0)
+      expect(bar).toHaveAttribute("data-state", "dragging")
+      // Release → the deflate is armed; once the burst goes idle the chip settles.
+      fireEvent.pointerUp(screen.getByRole("tab", { name: "Search" }))
+      act(() => vi.advanceTimersByTime(2000))
+      expect(Number(chip.style.getPropertyValue("--lq-lens-progress"))).toBe(0)
+      expect(bar).toHaveAttribute("data-state", "idle")
+    } finally {
+      vi.useRealTimers()
+      rectSpy.mockRestore()
+    }
+  })
+
+  it("item-disabled: a Tabs.Item `disabled` tab is aria-disabled and skipped by both pointer and keyboard navigation", () => {
     const onChange = vi.fn()
-    const items: TabItem[] = withDisabled("library")
-    render(<Tabs aria-label="Main" items={items} onChange={onChange} />)
+    render(tabsWith(withDisabled("library"), { onChange }))
     const disabledTab = screen.getByRole("tab", { name: "Library" })
     expect(disabledTab).toHaveAttribute("aria-disabled", "true")
     fireEvent.click(disabledTab)
@@ -304,49 +405,162 @@ describe("Tabs — states (spec ## States)", () => {
   })
 })
 
+describe("Tabs — pointer drag (the SegmentedControl gesture, iOS semantics)", () => {
+  // A drag needs measured layout AND pointer capture, neither of which jsdom
+  // provides on its own.
+  const armDrag = () => {
+    const rectSpy = stubTabRects()
+    // jsdom does not implement pointer capture at all, so define it for the
+    // duration of the gesture rather than spying on a missing method.
+    const proto = HTMLElement.prototype as unknown as { setPointerCapture?: (id: number) => void }
+    const hadCapture = "setPointerCapture" in proto
+    proto.setPointerCapture = () => {}
+    return () => {
+      if (!hadCapture) proto.setPointerCapture = undefined
+      rectSpy.mockRestore()
+    }
+  }
+
+  it("dragging from the SELECTED tab moves the selection live under the finger", () => {
+    const restore = armDrag()
+    const onChange = vi.fn()
+    try {
+      render(labelled({ onChange }))
+      const selected = screen.getByRole("tab", { name: "Watch Now" })
+      const bar = screen.getByRole("tablist", LABEL)
+      // Press on the chip (the selected tab) arms the drag.
+      fireEvent.pointerDown(selected, { clientX: 40, pointerId: 1 })
+      expect(bar).toHaveAttribute("data-state", "dragging")
+      // Drag past the deadzone, over the third tab.
+      fireEvent.pointerMove(bar, { clientX: 240, pointerId: 1 })
+      expect(onChange).toHaveBeenCalledWith("search")
+      expect(screen.getByRole("tab", { name: "Search" })).toHaveAttribute("aria-selected", "true")
+      // Release snaps to the tab under the finger and deflates immediately.
+      fireEvent.pointerUp(bar, { clientX: 240, pointerId: 1 })
+      expect(screen.getByRole("tab", { name: "Search" })).toHaveAttribute("aria-selected", "true")
+      expect(bar).toHaveAttribute("data-state", "idle")
+    } finally {
+      restore()
+    }
+  })
+
+  it("ignores a sub-deadzone wobble — that is a tap, not a drag", () => {
+    const restore = armDrag()
+    const onChange = vi.fn()
+    try {
+      render(labelled({ onChange }))
+      const selected = screen.getByRole("tab", { name: "Watch Now" })
+      const bar = screen.getByRole("tablist", LABEL)
+      fireEvent.pointerDown(selected, { clientX: 40, pointerId: 1 })
+      fireEvent.pointerMove(bar, { clientX: 42, pointerId: 1 })
+      fireEvent.pointerUp(bar, { clientX: 42, pointerId: 1 })
+      expect(onChange).not.toHaveBeenCalled()
+      expect(selected).toHaveAttribute("aria-selected", "true")
+    } finally {
+      restore()
+    }
+  })
+
+  it("pressing a NON-selected tab tap-selects it and arms no drag (iOS: you grab the chip)", () => {
+    const restore = armDrag()
+    const onChange = vi.fn()
+    try {
+      render(labelled({ onChange }))
+      const bar = screen.getByRole("tablist", LABEL)
+      fireEvent.pointerDown(screen.getByRole("tab", { name: "Library" }), { clientX: 140, pointerId: 1 })
+      expect(onChange).toHaveBeenCalledWith("library")
+      onChange.mockClear()
+      // No drag was armed, so a subsequent move selects nothing further.
+      fireEvent.pointerMove(bar, { clientX: 240, pointerId: 1 })
+      expect(onChange).not.toHaveBeenCalled()
+      fireEvent.pointerUp(bar, { clientX: 240, pointerId: 1 })
+    } finally {
+      restore()
+    }
+  })
+
+  it("releasing over a disabled tab keeps the current selection instead of stranding the chip", () => {
+    const restore = armDrag()
+    const onChange = vi.fn()
+    try {
+      render(tabsWith(withDisabled("search"), { onChange }))
+      const bar = screen.getByRole("tablist", LABEL)
+      fireEvent.pointerDown(screen.getByRole("tab", { name: "Watch Now" }), { clientX: 40, pointerId: 1 })
+      fireEvent.pointerMove(bar, { clientX: 240, pointerId: 1 })
+      fireEvent.pointerUp(bar, { clientX: 240, pointerId: 1 })
+      expect(screen.getByRole("tab", { name: "Search" })).toHaveAttribute("aria-selected", "false")
+      expect(onChange).not.toHaveBeenCalledWith("search")
+    } finally {
+      restore()
+    }
+  })
+
+  it("a cancelled gesture releases the magnifier and disarms the drag", () => {
+    const restore = armDrag()
+    try {
+      render(labelled())
+      const bar = screen.getByRole("tablist", LABEL)
+      fireEvent.pointerDown(screen.getByRole("tab", { name: "Watch Now" }), { clientX: 40, pointerId: 1 })
+      expect(bar).toHaveAttribute("data-state", "dragging")
+      fireEvent.pointerCancel(bar, { pointerId: 1 })
+      expect(bar).toHaveAttribute("data-state", "idle")
+    } finally {
+      restore()
+    }
+  })
+
+  it("a pointer press on the bar background (not on a tab) selects nothing", () => {
+    const restore = armDrag()
+    const onChange = vi.fn()
+    try {
+      render(labelled({ onChange }))
+      const bar = screen.getByRole("tablist", LABEL)
+      fireEvent.pointerDown(bar, { clientX: 4, pointerId: 1 })
+      expect(onChange).not.toHaveBeenCalled()
+      expect(bar).toHaveAttribute("data-state", "idle")
+    } finally {
+      restore()
+    }
+  })
+})
+
 describe("Tabs — badge (ADR-0019 color-not-alone)", () => {
   it("renders a badge's value as visible text", () => {
-    const items: TabItem[] = withBadge("watch-now", 8)
-    render(<Tabs aria-label="Main" items={items} />)
+    render(tabsWith(withBadge("watch-now", 8)))
     expect(screen.getByText("8")).toBeInTheDocument()
   })
 
   it("folds a numeric badge's value into the tab's accessible name", () => {
-    const items: TabItem[] = withBadge("watch-now", 8)
-    render(<Tabs aria-label="Main" items={items} />)
-    const tab = screen.getByRole("tab", { name: /Watch Now.*8/i })
-    expect(tab).toBeInTheDocument()
+    render(tabsWith(withBadge("watch-now", 8)))
+    expect(screen.getByRole("tab", { name: /Watch Now.*8/i })).toBeInTheDocument()
   })
 
   it("supports a string badge (e.g. '!')", () => {
-    const items: TabItem[] = withBadge("watch-now", "!")
-    render(<Tabs aria-label="Main" items={items} />)
+    render(tabsWith(withBadge("watch-now", "!")))
     expect(screen.getByText("!")).toBeInTheDocument()
   })
 
   it("a badge persists regardless of selection", () => {
-    const items: TabItem[] = withBadge("watch-now", 8)
-    render(<Tabs aria-label="Main" items={items} />)
+    render(tabsWith(withBadge("watch-now", 8)))
     fireEvent.click(screen.getByRole("tab", { name: /Library/ }))
     expect(screen.getByText("8")).toBeInTheDocument()
   })
 
-  it("badged: item.badge != null renders a badge that persists across a selection change", () => {
-    const items: TabItem[] = withBadge("search", 3)
-    render(<Tabs aria-label="Main" items={items} />)
+  it("badged: an item badge renders and persists across a selection change", () => {
+    render(tabsWith(withBadge("search", 3)))
     expect(screen.getByText("3")).toBeInTheDocument()
     fireEvent.click(screen.getByRole("tab", { name: /Search/ }))
     expect(screen.getByText("3")).toBeInTheDocument()
   })
 
-  it("with an icon present, pins the badge inside the icon slot rather than trailing the label", () => {
-    const items: TabItem[] = ITEMS.map((it) =>
-      it.value === "watch-now" ? { ...it, icon: <svg data-testid="watch-now-icon" />, badge: 8 } : it,
-    )
-    render(<Tabs aria-label="Main" items={items} />)
-    const icon = screen.getByTestId("watch-now-icon")
-    expect(icon.closest(".lq-tabs-icon-slot")).not.toBeNull()
-    expect(icon.closest(".lq-tabs-icon-slot")?.querySelector(".lq-tabs-badge")).toHaveTextContent("8")
+  it("renders the badge inside the icon slot, next to the glyph span it pins to", () => {
+    render(tabsWith(withBadge("watch-now", 8)))
+    const slot = screen.getByTestId("watch-now-icon").closest(".lq-tabs-icon-slot")
+    expect(slot).not.toBeNull()
+    expect(slot?.querySelector(".lq-tabs-badge")).toHaveTextContent("8")
+    // The badge is the glyph span's immediate next sibling — the adjacency the
+    // `.lq-tabs-icon + .lq-tabs-badge` corner-pin rule selects on.
+    expect(slot?.querySelector(".lq-tabs-icon")?.nextElementSibling).toHaveClass("lq-tabs-badge")
   })
 })
 
@@ -375,8 +589,7 @@ describe("Tabs — whole-control disabled", () => {
 
 describe("Tabs — per-item disabled", () => {
   it("a disabled tab carries aria-disabled and native disabled, and is tab-order-excluded", () => {
-    const items: TabItem[] = withDisabled("search")
-    render(<Tabs aria-label="Main" items={items} />)
+    render(tabsWith(withDisabled("search")))
     const disabledTab = screen.getByRole("tab", { name: "Search" })
     expect(disabledTab).toHaveAttribute("aria-disabled", "true")
     expect(disabledTab).toBeDisabled()
@@ -387,11 +600,16 @@ describe("Tabs — collection identity & fallback (spec audit §16.6)", () => {
   it("dev-errors on a duplicate item value and selects the first match", () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {})
     try {
-      const dupes: TabItem[] = [
-        { value: "x", label: "First X", content: "first" },
-        { value: "x", label: "Second X", content: "second" },
-      ]
-      render(<Tabs aria-label="Main" items={dupes} value="x" />)
+      render(
+        <Tabs aria-label="Main" value="x">
+          <Tabs.Item value="x" label="First X" icon={<svg data-testid="first-x-icon" />}>
+            first
+          </Tabs.Item>
+          <Tabs.Item value="x" label="Second X" icon={<svg data-testid="second-x-icon" />}>
+            second
+          </Tabs.Item>
+        </Tabs>,
+      )
       const messages = error.mock.calls.map((c) => c.join(" ")).join("\n")
       expect(messages).toMatch(/duplicate/i)
       expect(screen.getByRole("tabpanel")).toHaveTextContent("first")
@@ -401,21 +619,24 @@ describe("Tabs — collection identity & fallback (spec audit §16.6)", () => {
   })
 
   it("a missing controlled value selects nothing — no tab selected, no panel mounted", () => {
-    render(<Tabs aria-label="Main" items={ITEMS} value="not-a-real-tab" />)
+    render(labelled({ value: "not-a-real-tab" }))
     expect(screen.queryAllByRole("tab").some((t) => t.getAttribute("aria-selected") === "true")).toBe(false)
     expect(screen.queryByRole("tabpanel")).not.toBeInTheDocument()
   })
 
-  it("reordering items keeps the selection on the same value", () => {
-    const { rerender } = render(<Tabs aria-label="Main" items={ITEMS} defaultValue="library" />)
+  it("reordering the children keeps the selection on the same value", () => {
+    const { rerender } = render(labelled({ defaultValue: "library" }))
     expect(screen.getByRole("tab", { name: "Library" })).toHaveAttribute("aria-selected", "true")
-    rerender(<Tabs aria-label="Main" items={[...ITEMS].reverse()} defaultValue="library" />)
+    rerender(tabsWith([...ITEMS].reverse(), { defaultValue: "library" }))
     expect(screen.getByRole("tab", { name: "Library" })).toHaveAttribute("aria-selected", "true")
   })
 })
 
 describe("Tabs — reduced motion", () => {
-  it("under prefers-reduced-motion the chip has no glide progress channel mid-activation (cuts instead of gliding)", () => {
+  it("under prefers-reduced-motion the chip cuts to the new tab synchronously instead of springing", () => {
+    // Reduced motion → the engine's idle render mode: the lens snaps on the
+    // same tick (no spring, no animation frames), the same contract
+    // SegmentedControl's indicator honours.
     vi.stubGlobal("matchMedia", (q: string) => ({
       matches: q.includes("reduced-motion"),
       media: q,
@@ -426,14 +647,16 @@ describe("Tabs — reduced motion", () => {
       dispatchEvent: () => false,
       onchange: null,
     }))
+    const rectSpy = stubTabRects()
     try {
-      const { container } = render(labelled())
-      fireEvent.click(screen.getByRole("tab", { name: "Library" }))
-      const chip = container.querySelector('[style*="--lq-lens-progress"]') as HTMLElement | null
-      if (chip !== null) {
-        expect(Number.parseFloat(chip.style.getPropertyValue("--lq-lens-progress"))).not.toBeGreaterThan(0)
-      }
+      const { container, rerender } = render(labelled({ value: "watch-now" }))
+      const chip = container.querySelector('[style*="--lq-lens-x"]') as HTMLElement | null
+      if (chip === null) throw new Error("expected a glass chip carrying --lq-lens-x")
+      const before = chip.style.getPropertyValue("--lq-lens-x")
+      rerender(tabsWith(ITEMS, { value: "search" }))
+      expect(chip.style.getPropertyValue("--lq-lens-x")).not.toBe(before)
     } finally {
+      rectSpy.mockRestore()
       vi.unstubAllGlobals()
     }
   })
@@ -458,9 +681,7 @@ describeControlledStateContract<string>({
   initial: "watch-now",
   other: "search",
   expectedRequest: "library",
-  element: ({ value, defaultValue, onChange }) => (
-    <Tabs aria-label="Main" items={ITEMS} value={value} defaultValue={defaultValue} onChange={onChange} />
-  ),
+  element: ({ value, defaultValue, onChange }) => tabsWith(ITEMS, { value, defaultValue, onChange }),
   readValue: () => {
     const tab = screen.getAllByRole("tab").find((t) => t.getAttribute("aria-selected") === "true")
     const text = tab?.textContent ?? ""
@@ -471,12 +692,12 @@ describeControlledStateContract<string>({
   silentInteractions: [
     {
       name: "re-activating the already-selected tab",
-      element: (onChange) => <Tabs aria-label="Main" items={ITEMS} onChange={onChange} />,
+      element: (onChange) => tabsWith(ITEMS, { onChange }),
       interact: () => fireEvent.click(screen.getByRole("tab", { name: "Watch Now" })),
     },
     {
       name: "an activation click while whole-control disabled",
-      element: (onChange) => <Tabs aria-label="Main" items={ITEMS} disabled onChange={onChange} />,
+      element: (onChange) => tabsWith(ITEMS, { disabled: true, onChange }),
       interact: () => fireEvent.click(screen.getByRole("tab", { name: "Library" })),
     },
   ],
@@ -517,12 +738,8 @@ describe("Tabs — within helper sanity (multi-instance isolation)", () => {
   it("two Tabs instances on the page do not share selection state", () => {
     render(
       <div>
-        <div data-testid="a">
-          <Tabs aria-label="A" items={ITEMS} />
-        </div>
-        <div data-testid="b">
-          <Tabs aria-label="B" items={ITEMS} defaultValue="search" />
-        </div>
+        <div data-testid="a">{tabsWith(ITEMS, { "aria-label": "A" })}</div>
+        <div data-testid="b">{tabsWith(ITEMS, { "aria-label": "B", defaultValue: "search" })}</div>
       </div>,
     )
     const a = within(screen.getByTestId("a"))
