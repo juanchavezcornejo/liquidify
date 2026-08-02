@@ -630,15 +630,15 @@
       "kind": "re-export",
       "typeOnly": false
     },
-    "TabItem": {
-      "from": "./components/tabs/tabs.js",
-      "kind": "re-export",
-      "typeOnly": true
-    },
     "Tabs": {
       "from": "./components/tabs/tabs.js",
       "kind": "re-export",
       "typeOnly": false
+    },
+    "TabsItemProps": {
+      "from": "./components/tabs/tabs.js",
+      "kind": "re-export",
+      "typeOnly": true
     },
     "TabsProps": {
       "from": "./components/tabs/tabs.js",
@@ -1678,19 +1678,19 @@
       "kind": "re-export",
       "typeOnly": true
     },
-    "TabItem": {
-      "kind": "interface",
-      "signature": "export interface TabItem { /** Stable key \u2014 the controlled value committed when this tab is selected. */ readonly value: string; /** Visible tab label, routed through `Text` (`variant=\"caption\"`). */ readonly label: ReactNode; /** Optional leading icon (the SwiftUI `systemImage:` analogue). */ readonly icon?: ReactNode; /** Optional badge value \u2014 a red notification capsule (`.badge(_:)` analogue). */ readonly badge?: number | string; /** When `true`, this tab is greyed, ignores taps, and is keyboard-skipped. */ readonly disabled?: boolean; /** The panel content Tabs mounts when this tab is selected. */ readonly content: ReactNode; }",
-      "typeOnly": false
-    },
     "Tabs": {
       "kind": "value",
-      "signature": "export declare const Tabs: ({ items, value, defaultValue, onChange, disabled, orientation, tint, className, ref, \"aria-label\": ariaLabel, \"aria-labelledby\": ariaLabelledby, }: TabsProps) => ReactElement;",
+      "signature": "export declare const Tabs: typeof TabsRoot & { Item: typeof TabsItem; };",
+      "typeOnly": false
+    },
+    "TabsItemProps": {
+      "kind": "interface",
+      "signature": "export interface TabsItemProps { /** * Stable, **unique** key \u2014 the collection identity (\u00a716.6) AND the controlled * value committed when this tab is selected. Resolved through the shared * `shared/collection` contract; duplicate `value`s across `.Item`s are a * dev-mode `console.error` (first wins, later duplicates are dropped). * Identity is `value`, never the label, so two tabs may share a visible label. */ readonly value: string; /** Visible tab label, routed through `Text` (`variant=\"caption\"`). */ readonly label: ReactNode; /** * **Required** glyph shown **above** the label \u2014 the SwiftUI * `Label(_, systemImage:)` analogue, which the reference never omits. Sized by * `--lq-tabs-icon-size` and coloured by the cell's own state colour * (label-primary at rest, the tint when selected), so glyph and caption lift * together. Rendered `aria-hidden`: the tab's accessible name is its `label`. */ readonly icon: ReactNode; /** * Optional badge value \u2014 a red notification capsule pinned to the icon's * top-right corner (`.badge(_:)` analogue). Accepts a number (`8`) or a * string (`\"!\"`), mirroring SwiftUI's two `.badge` overloads. */ readonly badge?: number | string; /** When `true`, this tab is greyed, ignores taps, and is keyboard-skipped. */ readonly disabled?: boolean; /** The panel content Tabs mounts when this tab is selected. */ readonly children?: ReactNode; }",
       "typeOnly": false
     },
     "TabsProps": {
       "kind": "interface",
-      "signature": "export interface TabsProps extends TintableControlProps<HTMLDivElement> { /** The tabs, rendered in order. At least one item is required. */ readonly items: readonly TabItem[]; /** * Controlled selected-tab key. Passing this switches Tabs to controlled * mode: the rendered selection always reflects this value and the consumer * owns it via {@link TabsProps.onChange}. */ readonly value?: string; /** * Uncontrolled seed for the internal selection (ignored once * {@link TabsProps.value} is supplied). * * @defaultValue `items[0].value` */ readonly defaultValue?: string; /** * Fires with the newly selected tab's `value` on activation. A same-value * activation is dropped (no-op policy, ADR-0015). */ readonly onChange?: (value: string) => void; /** * When `true`, the whole control is dimmed, removed from the tab order, and * all interaction is suppressed. */ readonly disabled?: boolean; /** * Layout axis of the tab bar. Only `\"horizontal\"` is implemented in v1 * (spec `## Out of scope`); the root still stamps `data-orientation`. * * @defaultValue `\"horizontal\"` */ readonly orientation?: \"horizontal\" | \"vertical\"; /** Accessible name for the `role=\"tablist\"` bar \u2014 required (no default text). */ readonly \"aria-label\"?: string; /** Accessible name reference for the `role=\"tablist\"` bar. */ readonly \"aria-labelledby\"?: string; }",
+      "signature": "export interface TabsProps extends TintableControlProps<HTMLDivElement> { /** * The tabs, rendered in order \u2014 1..N {@link Tabs.Item} children (children * role: `items`). Only `Tabs.Item` children are read; any non-`Item` node (a * `Fragment`, a wrapper, stray text) is a **dev-mode `console.error`** and is * filtered in production. */ readonly children: ReactNode; /** * Controlled selected-tab key. Passing this switches Tabs to controlled * mode: the rendered selection always reflects this value and the consumer * owns it via {@link TabsProps.onChange}. */ readonly value?: string; /** * Uncontrolled seed for the internal selection (ignored once * {@link TabsProps.value} is supplied). * * @defaultValue the first `Tabs.Item`'s `value` */ readonly defaultValue?: string; /** * Fires with the newly selected tab's `value` on activation. A same-value * activation is dropped (no-op policy, ADR-0015). */ readonly onChange?: (value: string) => void; /** * When `true`, the whole control is dimmed, removed from the tab order, and * all interaction is suppressed. */ readonly disabled?: boolean; /** * Layout axis of the tab bar. Only `\"horizontal\"` is implemented in v1 * (spec `## Out of scope`); the root still stamps `data-orientation`. * * @defaultValue `\"horizontal\"` */ readonly orientation?: \"horizontal\" | \"vertical\"; /** Accessible name for the `role=\"tablist\"` bar \u2014 required (no default text). */ readonly \"aria-label\"?: string; /** Accessible name reference for the `role=\"tablist\"` bar. */ readonly \"aria-labelledby\"?: string; }",
       "typeOnly": false
     },
     "TintableControlProps": {

@@ -54,3 +54,19 @@ export const edgeIndex = (items: readonly NavItem[], dir: 1 | -1): number => {
   }
   return -1
 }
+
+/**
+ * The index a horizontal roving-focus `key` moves to from `from`: the arrows
+ * step by one selectable item, `Home` / `End` jump to the selectable ends.
+ *
+ * Any other key returns `from` unchanged — the "no move" answer — so a host can
+ * treat `next === from` as "not a navigation key, let it through" in one guard
+ * instead of branching per key. `-1` still means "nothing selectable".
+ */
+export const indexForNavKey = (items: readonly NavItem[], from: number, key: string): number => {
+  if (key === "ArrowRight") return stepIndex(items, from, 1)
+  if (key === "ArrowLeft") return stepIndex(items, from, -1)
+  if (key === "Home") return edgeIndex(items, 1)
+  if (key === "End") return edgeIndex(items, -1)
+  return from
+}

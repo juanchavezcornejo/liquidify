@@ -391,10 +391,11 @@
 
 /* Tint axis — caret, ::selection, and the focus ring all follow the shared
    --lq-tint-current (the [data-tint] map earlier in this file); the shell fill
-   and border are tint-independent. `gray` and the untinted / `accent` cases
-   fall through to --lq-color-accent (system blue — the HIG caret/selection
-   default). TextField always emits data-tint (default "blue"), so these three
-   rules cover every palette cell the per-tint caret/selection/ring blocks did. */
+   and border are tint-independent. The untinted / `accent` cases fall through to
+   --lq-color-accent (system blue — the HIG caret/selection default); `gray` is
+   unmapped in the shared axis and is pinned below. TextField always emits
+   data-tint (default "blue"), so these three rules cover every palette cell the
+   per-tint caret/selection/ring blocks did. */
 .lq-text-field[data-tint] .lq-text-field-input {
   caret-color: var(--lq-tint-current, var(--lq-color-accent));
 }
@@ -405,6 +406,18 @@
 
 .lq-text-field[data-tint] {
   --lq-text-field-ring: var(--lq-tint-current, var(--lq-color-accent));
+}
+
+/* `gray` is deliberately unmapped in the shared [data-tint] axis, so each
+   control pins its own neutral. TextField takes system-gray-1 — the same swatch
+   Button/Toggle/Icon use — so the gray cell of the Tint palette reads grey
+   rather than repeating the accent. Written on the ROOT so caret, ::selection
+   and the focus ring all inherit it. */
+.lq-text-field[data-tint="gray"] {
+  --lq-tint-current: light-dark(
+    var(--lq-color-system-gray-1-default-light, var(--lq-color-accent)),
+    var(--lq-color-system-gray-1-default-dark, var(--lq-color-accent))
+  );
 }
 
 /*

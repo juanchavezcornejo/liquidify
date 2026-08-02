@@ -481,6 +481,105 @@ const ICON_GLYPHS = {
     </>
   ),
   /**
+   * house — a gabled roof over a body with a door, the "Home" tab glyph (the
+   * demo-app Tab Bar's first tab, SF Symbol `house`). LICENSING: path from
+   * Lucide (ISC); not an Apple SF Symbol vector.
+   */
+  house: (
+    <>
+      <path
+        className="lq-icon-wave"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M3 10.5 12 3l9 7.5"
+      />
+      <path
+        className="lq-icon-wave"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M5.5 9.5V20h13V9.5"
+      />
+      <path className="lq-icon-wave" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" d="M9.5 20v-6h5v6" />
+    </>
+  ),
+  /**
+   * person — a head above rounded shoulders, the "Profile" tab glyph (SF Symbol
+   * `person`). LICENSING: path from Lucide (ISC); not an Apple SF Symbol vector.
+   */
+  person: (
+    <>
+      <circle className="lq-icon-wave" strokeWidth="2" cx="12" cy="8" r="4" />
+      <path
+        className="lq-icon-wave"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M4.5 20a7.5 7.5 0 0 1 15 0"
+      />
+    </>
+  ),
+  /**
+   * tray — an open inbox tray: a box whose top edge dips into a shallow chute,
+   * the "Inbox" tab glyph (SF Symbol `tray`). LICENSING: path from Lucide (ISC);
+   * not an Apple SF Symbol vector.
+   */
+  tray: (
+    <>
+      <path
+        className="lq-icon-wave"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M3 13.5 5.5 5h13L21 13.5V19a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"
+      />
+      <path
+        className="lq-icon-wave"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M3 13.5h5l1.5 2.5h5l1.5-2.5h5"
+      />
+    </>
+  ),
+  /**
+   * paperplane — a folded paper plane pointing up-right with its centre crease,
+   * the "Sent" tab glyph (SF Symbol `paperplane`). LICENSING: path from Lucide
+   * (ISC); not an Apple SF Symbol vector.
+   */
+  paperplane: (
+    <>
+      {/* Outline: nose at top-right, tail wing, then the lower fin back to the nose. */}
+      <path
+        className="lq-icon-wave"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M21 3 3 10.5l7.5 3 3 7.5z"
+      />
+      {/* Centre crease — the fold from the nose down to the wing joint. */}
+      <path className="lq-icon-wave" strokeWidth="2" strokeLinecap="round" d="M21 3 10.5 13.5" />
+    </>
+  ),
+  /**
+   * bell — a notification bell: a domed body on a flared skirt with a clapper,
+   * the "Alerts" tab glyph (SF Symbol `bell`). LICENSING: path from Lucide (ISC);
+   * not an Apple SF Symbol vector.
+   */
+  bell: (
+    <>
+      <path
+        className="lq-icon-wave"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M18 16V10a6 6 0 1 0-12 0v6l-1.5 2.5h15z"
+      />
+      <path className="lq-icon-wave" strokeWidth="2" strokeLinecap="round" d="M10 19.5a2.2 2.2 0 0 0 4 0" />
+    </>
+  ),
+  /**
    * wifi.slash — three signal arcs and a source dot crossed by a diagonal slash,
    * the "no network connection" glyph (EmptyState offline). Self-drawn: same arc
    * family as `dot.radiowaves.right`, upward-opening, plus a slash stroke. Dotted

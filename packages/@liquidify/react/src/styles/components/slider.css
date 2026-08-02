@@ -320,12 +320,24 @@
 }
 
 /* Slider tint — the accent fill background AND the :focus-visible ring both read
-   --lq-slider-ring, sourced from the shared --lq-tint-current. `gray` (and any
-   unmapped tint) falls back to --lq-color-accent — Slider's flat default. Slider
-   always emits data-tint (default "blue"), so this single rule covers every
-   case the twelve per-tint blocks used to. */
+   --lq-slider-ring, sourced from the shared --lq-tint-current. Any unmapped tint
+   falls back to --lq-color-accent — Slider's flat default. Slider always emits
+   data-tint (default "blue"), so this single rule covers every case the twelve
+   per-tint blocks used to. */
 .lq-slider[data-tint] {
   --lq-slider-ring: var(--lq-tint-current, var(--lq-color-accent));
+}
+
+/* `gray` is deliberately unmapped in the shared [data-tint] axis, so each
+   control pins its own neutral. Slider takes system-gray-1 — the same swatch
+   Button/Toggle/Icon use — so the gray cell of the Tint palette reads grey
+   instead of repeating the accent. gray-1 (#8E8E93 in both schemes) also stays
+   clearly separated from the gray-3 inactive rail behind it. */
+.lq-slider[data-tint="gray"] {
+  --lq-tint-current: light-dark(
+    var(--lq-color-system-gray-1-default-light, var(--lq-color-accent)),
+    var(--lq-color-system-gray-1-default-dark, var(--lq-color-accent))
+  );
 }
 
 /* Variants — the init-form family, resolved via [data-variant]. `plain` is the

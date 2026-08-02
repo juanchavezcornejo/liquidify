@@ -176,9 +176,8 @@
 
 /* Tint axis — recolour the fill and the spinner spokes.
    Each tint maps to the system-<tint>-default light/dark pair (ADR-0024).
-   `gray` and `cyan` are handled via the default fallback to --lq-color-accent
-   since the `gray` system token is --lq-color-system-gray-{n} (no plain gray-default)
-   and cyan is handled inline. */
+   `gray` has no plain gray-default token, so it takes system-gray-1 — the same
+   neutral Button/Toggle/Icon pin for their own `gray` cell. */
 .lq-progress[data-tint="blue"] .lq-progress-fill {
   background-color: light-dark(
     var(--lq-color-system-blue-default-light, var(--lq-color-accent)),
@@ -264,7 +263,10 @@
 }
 
 .lq-progress[data-tint="gray"] .lq-progress-fill {
-  background-color: var(--lq-color-accent);
+  background-color: light-dark(
+    var(--lq-color-system-gray-1-default-light, var(--lq-color-accent)),
+    var(--lq-color-system-gray-1-default-dark, var(--lq-color-accent))
+  );
 }
 
 /* Reduced motion — the spinner stops (not hides) per spec § Interaction.

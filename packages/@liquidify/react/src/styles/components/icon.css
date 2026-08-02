@@ -80,3 +80,14 @@
 .lq-banner-glyph .lq-icon {
   color: inherit;
 }
+
+/* The Icon hardcodes color: label-primary as its standalone default. A tab's
+   glyph must instead follow its cell's state colour — label-primary when
+   unselected, the tint when `[data-selected]` — so the glyph and its caption
+   lift together (the iOS tab bar recolours the whole Label, not just the
+   title). Restore inheritance so the tab's `color` reaches it via currentColor.
+   Placed after the base .lq-icon rule so specificity ascends
+   (noDescendingSpecificity). */
+.lq-tabs-icon .lq-icon {
+  color: inherit;
+}

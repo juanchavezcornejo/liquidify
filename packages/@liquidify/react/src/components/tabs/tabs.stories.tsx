@@ -5,12 +5,12 @@ import { useState } from "react"
 import { Icon } from "../../icon"
 import { LIQUID_COLORS } from "../../liquid-component-props"
 import { Caption, Row, Stack, StoryBlock } from "../../story-kit"
-import { type TabItem, Tabs } from "./tabs"
+import { Tabs } from "./tabs"
 
 const meta = {
   title: "Controls/Tabs",
   component: Tabs,
-  args: { "aria-label": "Main", items: [] },
+  args: { "aria-label": "Main", children: null },
   argTypes: {
     disabled: { control: "boolean" },
     tint: { control: "select", options: LIQUID_COLORS },
@@ -21,41 +21,40 @@ export default meta
 
 type Story = StoryObj<typeof meta>
 
-const BASIC_ITEMS: TabItem[] = [
-  { value: "watch-now", label: "Watch Now", content: "Watch Now panel" },
-  { value: "library", label: "Library", content: "Library panel" },
-  { value: "search", label: "Search", content: "Search panel" },
-]
+// The demo-app's "Basic tabs" section verbatim (TabBarDemo.swift): Home /
+// Search / Profile, each a `Label(_, systemImage:)` — house, magnifyingglass,
+// person — over a sample content panel.
+const BasicTabs = ({ label = "Basic tabs" }: { label?: string }) => (
+  <Tabs aria-label={label}>
+    <Tabs.Item value="home" label="Home" icon={<Icon name="house" />}>
+      Home panel
+    </Tabs.Item>
+    <Tabs.Item value="search" label="Search" icon={<Icon name="search" />}>
+      Search panel
+    </Tabs.Item>
+    <Tabs.Item value="profile" label="Profile" icon={<Icon name="person" />}>
+      Profile panel
+    </Tabs.Item>
+  </Tabs>
+)
 
-const BADGED_ITEMS: TabItem[] = [
-  { value: "watch-now", label: "Watch Now", badge: 8, content: "Watch Now panel" },
-  { value: "library", label: "Library", content: "Library panel" },
-  { value: "search", label: "Search", badge: "!", content: "Search panel" },
-]
-
-// Icon-bearing tabs (the SwiftUI `.tabItem { Label(_, systemImage:) }` shape) so
-// the badge's pinned-to-icon geometry from the brief is exercised — the red
-// circle/capsule sits over the icon's top-right, not inline after a bare label.
-const ICON_ITEMS: TabItem[] = [
-  { value: "watch-now", label: "Watch Now", icon: <Icon name="image" />, content: "Watch Now panel" },
-  { value: "library", label: "Library", icon: <Icon name="bookmark" />, badge: 8, content: "Library panel" },
-  { value: "search", label: "Search", icon: <Icon name="search" />, badge: "!", content: "Search panel" },
-]
-
-const DISABLED_ITEMS: TabItem[] = [
-  { value: "watch-now", label: "Watch Now", content: "Watch Now panel" },
-  { value: "library", label: "Library", disabled: true, content: "Library panel" },
-  { value: "search", label: "Search", content: "Search panel" },
-]
-
-// A controlled, live example — owns its own selected-value state so `value` +
-// `onChange` drive the tab selection from a real gesture, not a fixed
-// defaultValue snapshot.
-const LiveTabs = () => {
-  const [value, setValue] = useState("watch-now")
+// A live, controlled bar — the demo-app "Controlled" section (`TabView(selection:)`
+// over a `Stateful("home")`), with the committed value echoed underneath.
+const ControlledTabs = () => {
+  const [value, setValue] = useState("home")
   return (
     <Stack gap="var(--lq-space-8)">
-      <Tabs aria-label="Controlled main" items={BASIC_ITEMS} value={value} onChange={setValue} />
+      <Tabs aria-label="Controlled main" value={value} onChange={setValue}>
+        <Tabs.Item value="home" label="Home" icon={<Icon name="house" />}>
+          Home panel
+        </Tabs.Item>
+        <Tabs.Item value="search" label="Search" icon={<Icon name="search" />}>
+          Search panel
+        </Tabs.Item>
+        <Tabs.Item value="profile" label="Profile" icon={<Icon name="person" />}>
+          Profile panel
+        </Tabs.Item>
+      </Tabs>
       <Caption>{value}</Caption>
     </Stack>
   )
@@ -67,53 +66,89 @@ export const Default: Story = {
     // and prose come only from the sanctioned story-kit primitives (ADR-0020).
     <Stack>
       <StoryBlock
-        title="States & Content"
-        details="A three-tab bar (first selected) at rest, alongside the whole-control disabled state, plus a per-item disabled tab."
+        title="Styles"
+        details="The demo-app's two structural sections — Basic tabs (Home / Search / Profile, no badges) and With badges (numeric 8 on Inbox, string ! on Alerts). Each tab stacks its icon over its caption; each badge pins to its icon's top-right corner and persists across selection."
       >
         <Row gap="var(--lq-space-24)" align="start">
           <Stack gap="var(--lq-space-8)">
-            <Tabs aria-label="Main" items={BASIC_ITEMS} />
+            <BasicTabs />
+            <Caption>basic tabs</Caption>
+          </Stack>
+          <Stack gap="var(--lq-space-8)">
+            <Tabs aria-label="With badges">
+              <Tabs.Item value="inbox" label="Inbox" icon={<Icon name="tray" />} badge={8}>
+                Inbox panel
+              </Tabs.Item>
+              <Tabs.Item value="sent" label="Sent" icon={<Icon name="paperplane" />}>
+                Sent panel
+              </Tabs.Item>
+              <Tabs.Item value="alerts" label="Alerts" icon={<Icon name="bell" />} badge="!">
+                Alerts panel
+              </Tabs.Item>
+            </Tabs>
+            <Caption>with badges</Caption>
+          </Stack>
+        </Row>
+      </StoryBlock>
+
+      <StoryBlock
+        title="States"
+        details="Rest, the whole bar disabled (the demo-app's States section — SwiftUI has no per-tab disable), and the React-only per-item disabled tab. Every tab carries an icon: `Tabs.Item`'s `icon` prop is required, mirroring the reference bar's `Label(_, systemImage:)` cells."
+      >
+        <Row gap="var(--lq-space-24)" align="start">
+          <Stack gap="var(--lq-space-8)">
+            <BasicTabs label="Rest" />
             <Caption>rest</Caption>
           </Stack>
           <Stack gap="var(--lq-space-8)">
-            <Tabs aria-label="Main disabled" items={BASIC_ITEMS} disabled />
+            <Tabs aria-label="Disabled" disabled>
+              <Tabs.Item value="home" label="Home" icon={<Icon name="house" />}>
+                Home panel
+              </Tabs.Item>
+              <Tabs.Item value="search" label="Search" icon={<Icon name="search" />}>
+                Search panel
+              </Tabs.Item>
+              <Tabs.Item value="profile" label="Profile" icon={<Icon name="person" />}>
+                Profile panel
+              </Tabs.Item>
+            </Tabs>
             <Caption>disabled</Caption>
           </Stack>
           <Stack gap="var(--lq-space-8)">
-            <Tabs aria-label="Main item-disabled" items={DISABLED_ITEMS} />
+            <Tabs aria-label="Item disabled">
+              <Tabs.Item value="home" label="Home" icon={<Icon name="house" />}>
+                Home panel
+              </Tabs.Item>
+              <Tabs.Item value="search" label="Search" icon={<Icon name="search" />} disabled>
+                Search panel
+              </Tabs.Item>
+              <Tabs.Item value="profile" label="Profile" icon={<Icon name="person" />}>
+                Profile panel
+              </Tabs.Item>
+            </Tabs>
             <Caption>per-item disabled</Caption>
           </Stack>
         </Row>
       </StoryBlock>
 
       <StoryBlock
-        title="Styles"
-        details="Basic tabs (no badges) and with-badges (numeric 8 + string !) — the two structural sections from the demo."
-      >
-        <Row gap="var(--lq-space-24)" align="start">
-          <Stack gap="var(--lq-space-8)">
-            <Tabs aria-label="Basic tabs" items={BASIC_ITEMS} />
-            <Caption>basic tabs</Caption>
-          </Stack>
-          <Stack gap="var(--lq-space-8)">
-            <Tabs aria-label="With badges" items={BADGED_ITEMS} />
-            <Caption>with badges</Caption>
-          </Stack>
-          <Stack gap="var(--lq-space-8)">
-            <Tabs aria-label="With icons and badges" items={ICON_ITEMS} />
-            <Caption>icons + pinned badge</Caption>
-          </Stack>
-        </Row>
-      </StoryBlock>
-
-      <StoryBlock
         title="Tint palette"
-        details="The selected chip/label accent across the LiquidColor tints (default blue)."
+        details="The demo-app's Tint palette section — the selected chip/label accent across the LiquidColor tints (default blue)."
       >
         <Row gap="var(--lq-space-12)" justify="center">
           {LIQUID_COLORS.map((tint) => (
             <Stack key={tint} gap="var(--lq-space-8)" align="center">
-              <Tabs aria-label={`${tint} tabs`} items={BASIC_ITEMS} tint={tint} />
+              <Tabs aria-label={`${tint} tabs`} tint={tint}>
+                <Tabs.Item value="home" label="Home" icon={<Icon name="house" />}>
+                  Home panel
+                </Tabs.Item>
+                <Tabs.Item value="search" label="Search" icon={<Icon name="search" />}>
+                  Search panel
+                </Tabs.Item>
+                <Tabs.Item value="profile" label="Profile" icon={<Icon name="person" />}>
+                  Profile panel
+                </Tabs.Item>
+              </Tabs>
               <Caption>{tint}</Caption>
             </Stack>
           ))}
@@ -124,7 +159,7 @@ export const Default: Story = {
         title="Controlled"
         details="A live, controlled tab bar — value + onChange round-trip through parent state; the caption mirrors the committed value."
       >
-        <LiveTabs />
+        <ControlledTabs />
       </StoryBlock>
     </Stack>
   ),

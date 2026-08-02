@@ -63,55 +63,55 @@ SECTIONS: list[tuple[int, str]] = [
     (1240, "slider"),
     (1554, "_shared_tint"),         # shared [data-tint] axis
     (1642, "slider"),
-    (1683, "stepper"),
-    (1918, "_shared_focus_ring"),   # LIBRARY FOCUS RING
-    (1956, "icon"),
-    (2032, "segmented-control"),
-    (2580, "text-field"),
-    (2994, "progress-indicator"),
-    (3273, "_shared_popover"),      # shared overlay popover primitive
-    (3348, "picker"),
-    (4193, "menu"),                 # LQ-747 css_selector_leakage: this legacy
+    (1695, "stepper"),
+    (1930, "_shared_focus_ring"),   # LIBRARY FOCUS RING
+    (1968, "icon"),
+    (2055, "segmented-control"),
+    (2603, "text-field"),
+    (3030, "progress-indicator"),
+    (3311, "_shared_popover"),      # shared overlay popover primitive
+    (3386, "picker"),
+    (4231, "menu"),                 # LQ-747 css_selector_leakage: this legacy
                                      # Menu block was cut inside picker's line
                                      # range by mistake — it paints .lq-menu-*
                                      # selectors that `menu` (not `picker`) owns.
-    (4444, "_shared_forced_colors"),  # forced-colors focus-ring fallback
-    (4482, "text"),
-    (4676, "_shared_overlay"),
-    (4786, "_shared_modal"),
-    (4838, "sheet"),
-    (4989, "_shared_popup"),
-    (5155, "alert"),
-    (5270, "dialog"),
-    (5410, "action-sheet"),
-    (5527, "popover"),
-    (5565, "tooltip"),
-    (5588, "_shared_menu_row"),
-    (5647, "context-menu"),
-    (5702, "menu"),
-    (5834, "empty-state"),
-    (5942, "gauge"),
-    (6390, "disclosure-group"),
-    (6579, "labeled-content"),
-    (6632, "link"),
-    (6692, "label"),
-    (6735, "group-box"),
-    (6814, "_shared_solid"),
-    (6893, "_shared_card"),
-    (6921, "form"),
-    (7035, "divider"),
-    (7076, "date-picker"),
-    (7329, "page-control"),
-    (7472, "banner"),
+    (4482, "_shared_forced_colors"),  # forced-colors focus-ring fallback
+    (4520, "text"),
+    (4714, "_shared_overlay"),
+    (4824, "_shared_modal"),
+    (4876, "sheet"),
+    (5027, "_shared_popup"),
+    (5193, "alert"),
+    (5308, "dialog"),
+    (5448, "action-sheet"),
+    (5565, "popover"),
+    (5603, "tooltip"),
+    (5626, "_shared_menu_row"),
+    (5685, "context-menu"),
+    (5740, "menu"),
+    (5872, "empty-state"),
+    (5980, "gauge"),
+    (6441, "disclosure-group"),
+    (6630, "labeled-content"),
+    (6683, "link"),
+    (6743, "label"),
+    (6786, "group-box"),
+    (6865, "_shared_solid"),
+    (6944, "_shared_card"),
+    (6972, "form"),
+    (7086, "divider"),
+    (7127, "date-picker"),
+    (7380, "page-control"),
+    (7523, "banner"),
     # SearchField removed (SwiftUI has no SearchField view — `.searchable` is a
     # container modifier): TextField absorbed the search surface (leading icon,
     # in-field clear, type="search", Enter-submits / Escape-clears), so its whole
     # banner-to-banner block was cut from styles.css and the owner entry with it.
     # LQ-750 Combobox removed (no SwiftUI ComboBox to mirror): its whole
     # banner-to-banner block was cut from styles.css too.
-    (7711, "text-editor"),
-    (7877, "tabs"),
-    (8043, "color-picker"),
+    (7762, "text-editor"),
+    (7928, "tabs"),
+    (8283, "color-picker"),
 ]
 
 # Components that reuse another component's selectors as descendants (genuine
@@ -125,6 +125,8 @@ COMPONENT_DEPS: dict[str, list[str]] = {
     "segmented-control": ["toggle"],
     # LabeledContent renders an optional leading Icon.
     "labeled-content": ["icon"],
+    # Tabs renders Icon + Text inside each tab cell (glyph over caption).
+    "tabs": ["icon", "text"],
     # Menu's rows are the shared MenuRow primitive, which renders Picker's
     # `.lq-picker-option` class verbatim (menu-row.tsx).
     "menu": ["picker"],
