@@ -123,6 +123,8 @@ export type {
 export { Menu } from "./components/menu/menu"
 export type { PageControlProps, PageControlSize } from "./components/page-control/page-control"
 export { PageControl } from "./components/page-control/page-control"
+export type { PanelProps } from "./components/panel/panel"
+export { Panel } from "./components/panel/panel"
 export type { PickerItem, PickerPlacement, PickerProps, PickerVariant } from "./components/picker/picker"
 export { Picker } from "./components/picker/picker"
 export type { PopoverAlign, PopoverPlacement, PopoverProps } from "./components/popover/popover"

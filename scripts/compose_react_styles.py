@@ -112,6 +112,7 @@ SECTIONS: list[tuple[int, str]] = [
     (7762, "text-editor"),
     (7928, "tabs"),
     (8283, "color-picker"),
+    (8427, "panel"),
 ]
 
 # Components that reuse another component's selectors as descendants (genuine

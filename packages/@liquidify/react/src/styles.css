@@ -8423,3 +8423,55 @@
     outline-offset: var(--lq-space-2);
   }
 }
+
+/* ======================================================================== */
+/* Panel (LQ-754) — the glass-surfaced titled container.                    */
+/*                                                                          */
+/* A block-flow card: an optional label region above a content region, on   */
+/* a REAL Liquid Glass surface — the material posture that distinguishes    */
+/* Panel from its opaque sibling .lq-group-box. panel.tsx applies the       */
+/* engine's `lq-glass` class and data-glass-* output to this same root, so  */
+/* the blur/fill/specular edge are owned entirely by glass.css; the rules   */
+/* below add only geometry. Panel deliberately declares NO background-color:*/
+/* painting one would occlude the very backdrop the glass surface lenses.   */
+/*                                                                          */
+/* Nesting is glass-on-glass with no elevation ladder (spec ## Out of       */
+/* scope): a nested Panel mounts its own independent surface, so there is   */
+/* no `.lq-panel .lq-panel` descendant rule — the deliberate inverse of     */
+/* group-box's two-tier opaque fill step.                                   */
+/*                                                                          */
+/* Token-driven geometry:                                                   */
+/*   --lq-panel-pad         ONE inset token, both padding axes              */
+/*   --lq-panel-label-gap   the label-to-content vertical gap               */
+/* Panel is a padded card sized to its content — not a moving-thumb control */
+/* (padding_symmetry §6.8/§16.5 registry), so it declares no track/thumb    */
+/* anchor tokens.                                                           */
+/* ======================================================================== */
+
+.lq-panel {
+  /* Component-local geometry token — ONE --lq-panel-pad drives BOTH padding
+     axes below. */
+  --lq-panel-pad: var(--lq-space-16);
+
+  /* The label-to-content vertical gap (spec ## Tokens). */
+  --lq-panel-label-gap: var(--lq-space-12);
+
+  box-sizing: border-box;
+  display: block;
+  /* The nearest existing scale token to GlassPanel.swift's
+     RoundedRectangle(cornerRadius: 24) — no --lq-radius-24 exists, the same
+     posture DisclosureGroup takes for its 20pt source. */
+  border-radius: var(--lq-radius-22);
+  padding-block: var(--lq-panel-pad, var(--lq-space-16));
+  padding-inline: var(--lq-panel-pad, var(--lq-space-16));
+}
+
+.lq-panel-label {
+  display: block;
+  margin-block-end: var(--lq-panel-label-gap, var(--lq-space-12));
+}
+
+.lq-panel-content {
+  display: block;
+  min-width: 0;
+}
