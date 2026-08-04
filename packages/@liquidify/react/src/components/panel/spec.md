@@ -8,25 +8,24 @@ cornerRadius: 24))`). Panel is the **glass sibling of `GroupBox`**: where
 mounts), Panel mounts a *real* Liquid Glass surface with a consumer-selectable
 `material` (`frosted · regular · clear`).
 
-> **PARKED (2026-07-18)** — explicitly deferred as a **beta roadmap gap** per
-> audit §15.14 ("implemented or explicitly marked as beta roadmap gaps") and the
-> Phase 6 completion decision. Not part of the first public beta surface; the
-> Panel-vs-GroupBox question stays open for a post-beta decision. No
-> implementation, exports, docs page, or catalog entry ship for Panel.
+> **CHECKPOINT RESOLVED (2026-08-04, LQ-754) — (c) DISTINCT.** The human chose
+> the glass-surfaced container: Panel mounts a real `lq-glass` surface with a
+> consumer-selectable `material`, while the shipped `group-box` keeps its opaque
+> grouped-background fill. The alternatives — **(a) DROP** as a `group-box`
+> duplicate and **(b) ALIAS** Panel → GroupBox — are both rejected. This spec is
+> therefore live and lockable; the PARKED beta-roadmap deferral (2026-07-18,
+> audit §15.14) is lifted.
 >
-> **DRAFT — resting on an unresolved human checkpoint.** This spec is authored
-> for future **(c) DISTINCT** in the Panel-vs-GroupBox decision (see Out of
-> scope §Panel-vs-GroupBox and carried-forward open question #1). `panel`'s only
-> *authenticated* reference frame is the demo-app **"Group Box"** screen
-> (`refs/sim/panel/{light,dark}/labeled--default.png`), which the shipped,
-> spec-locked `group-box` component already renders 1:1 — so a 1:1 `Panel`
-> would duplicate `GroupBox` exactly. A genuinely distinct `Panel` exists only
-> as the **glass**-surfaced container described here, whose identity is inferred
-> from the private `GlassPanel.swift` helper (a glass rounded-rect, unlike
-> `GroupBox`'s opaque fill) and is **not yet backed by a captured glass-panel
-> frame**. If the human instead chooses **(a) DROP** or **(b) ALIAS**, this spec
-> is discarded and no `panel` component ships. Do not lock or implement until
-> the checkpoint resolves.
+> **Carried caveat — reference provenance.** `panel`'s only *authenticated*
+> reference frame is the demo-app **"Group Box"** screen
+> (`refs/sim/panel/{light,dark}/labeled--default.png`), which `group-box`
+> already renders 1:1. The glass identity specified here is **inferred** from
+> the private `GlassPanel.swift` helper (a glass rounded-rect, unlike
+> `GroupBox`'s opaque fill) and is **not backed by a captured glass-panel
+> frame**. Visual baselines for Panel are therefore self-referential
+> regression locks, not simulator-graded parity (ADR-0027); a fresh
+> glass-panel capture remains a follow-up before Panel can be perceptually
+> graded against the simulator.
 
 ## Purpose
 
@@ -407,16 +406,14 @@ consistent with the rest of the catalog.
 
 ## Out of scope
 
-- **Panel-vs-GroupBox decision (BLOCKING, precedes implementation).** This spec
-  assumes future **(c) DISTINCT** (Panel = glass-surfaced titled container vs
-  GroupBox = opaque grouped-background card). The human must still choose between
-  **(a) DROP** `panel` as a duplicate of LQ-742/`group-box` (the only
-  *authenticated* frame is the shared "Group Box" screen), **(b) ALIAS** Panel →
-  GroupBox (naming ergonomics only, zero new behaviour), or **(c) DISTINCT** (as
-  specified). Under (a)/(b) this spec is discarded. Under (c) a **fresh capture
-  of a glass-surfaced panel is required** before locking — no authenticated
-  glass-panel frame exists today; the glass identity is inferred from the
-  private `GlassPanel.swift` helper only.
+- **Panel-vs-GroupBox decision — RESOLVED (c) DISTINCT (2026-08-04, LQ-754).**
+  Panel = glass-surfaced titled container; GroupBox = opaque
+  grouped-background card. **(a) DROP** and **(b) ALIAS** are rejected; the two
+  components ship side by side, distinguished solely by material posture.
+  What remains out of scope is the **authenticated glass-panel capture**: no
+  simulator frame of a glass-surfaced panel exists, so Panel's visual baselines
+  are self-referential regression locks and Panel is excluded from perceptual
+  simulator grading until that capture lands (follow-up, LQ-tbd).
 - **Opaque grouped-background fill** — that is `GroupBox`'s posture, not Panel's.
   Panel is glass-surfaced by definition; it never paints the opaque
   secondary-grouped-background card. If the human wants an opaque titled card,
@@ -446,5 +443,7 @@ consistent with the rest of the catalog.
 
 ---
 
-**Spec status:** DRAFT — unlocked, pending the Panel-vs-GroupBox human
-checkpoint (open question #1). Do not create `spec.lock` until sign-off.
+**Spec status:** LOCKED (LQ-754) — the Panel-vs-GroupBox checkpoint resolved as
+**(c) DISTINCT** on 2026-08-04, so this spec is the implementation contract and
+`spec.lock` is authoritative. The outstanding glass-panel simulator capture is a
+follow-up that does not gate implementation (see Out of scope).
