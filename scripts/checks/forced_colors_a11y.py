@@ -56,6 +56,7 @@ NON_INTERACTIVE = frozenset(
         "group-box",
         "label",
         "labeled-content",
+        "panel",
         "progress-indicator",
         "sheet",
         "text",

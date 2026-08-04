@@ -440,6 +440,16 @@
       "kind": "re-export",
       "typeOnly": true
     },
+    "Panel": {
+      "from": "./components/panel/panel.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "PanelProps": {
+      "from": "./components/panel/panel.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
     "Picker": {
       "from": "./components/picker/picker.js",
       "kind": "re-export",
@@ -1426,6 +1436,23 @@
       "typeOnly": false
     },
     "SizedControlProps": {
+      "from": "../../liquid-component-props.js",
+      "kind": "re-export",
+      "typeOnly": true
+    }
+  },
+  "./panel": {
+    "Panel": {
+      "kind": "namespace",
+      "signature": "export declare namespace Panel { var displayName: string; }",
+      "typeOnly": false
+    },
+    "PanelProps": {
+      "kind": "interface",
+      "signature": "export interface PanelProps extends PresentationalProps<HTMLDivElement> { /** * The card's title (`GlassPanel(label:)` / SwiftUI `GroupBox(_:content:)`). * A `string` routes through the `TextLabel` guard into an internal `Text` * (`variant=\"headline\"`, `weight=\"semibold\"`, `color=\"secondary\"` by * default, overridable per-instance via `labelProps`) carrying the id the * root's `aria-labelledby` targets. A `ReactNode` (e.g. an icon+text * composite) passes through unwrapped so the caller keeps ownership of its * own typography and icon (`labelProps` has no effect on this shape). * Omitted, or supplied as a non-renderable value (`false` / `null` / * `true` / `\"\"`), renders no label region and no `aria-labelledby` \u2014 an * intentionally unnamed group. */ readonly label?: ReactNode; /** * Per-instance typography override for a `string` `label` (ADR-0028, * charter \u00a72) \u2014 spread last onto the internal `Text` so an explicit value * wins over the `headline`/`semibold`/`secondary` default. No effect when * `label` is a `ReactNode` (passes through `TextLabel` unwrapped) or * omitted/non-renderable. */ readonly labelProps?: LabelProps; /** * Optional id forwarded verbatim to the `role=\"group\"` glass root, so a * consumer can target the surface from its own `aria-*` wiring. Panel's * internal label id is generated separately and never collides with it. */ readonly id?: string; /** * The grouped content (`{ \u2026 }` content closure, children role: `content`) \u2014 * content-agnostic: hosts `LabeledContent` rows, a `Toggle`, a * `ProgressIndicator`, or a nested `Panel`/`GroupBox`. */ readonly children: ReactNode; }",
+      "typeOnly": false
+    },
+    "PresentationalProps": {
       "from": "../../liquid-component-props.js",
       "kind": "re-export",
       "typeOnly": true
