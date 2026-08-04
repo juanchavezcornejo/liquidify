@@ -98,6 +98,7 @@ describe("@liquidify/react barrel", () => {
       "Link",
       "Menu",
       "PageControl",
+      "Panel",
       "Picker",
       "Popover",
       "ProgressIndicator",
