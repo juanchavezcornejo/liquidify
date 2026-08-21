@@ -29,6 +29,25 @@
 @import "@liquidify/glass/material-tokens.css";
 @import "@liquidify/glass/glass.css";
 
+/* Global type — apply the sans token at :root so every page that loads this
+   stylesheet gets Inter → Roboto → the system stack without needing a <Theme>
+   wrapper or an .lq-* class. The fallback repeats the token's literal value
+   because dist/index.css ships the tokens @import above un-inlined (bare
+   specifier): the rule must stand on its own wherever that import goes
+   unresolved. */
+:root {
+  font-family: var(
+    --lq-font-family-sans,
+    Inter,
+    Roboto,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    system-ui,
+    sans-serif
+  );
+}
+
 @keyframes lq-button-spin {
   to {
     transform: rotate(360deg);
