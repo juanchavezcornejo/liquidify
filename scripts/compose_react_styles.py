@@ -114,12 +114,14 @@ SECTIONS: list[tuple[int, str]] = [
     (8302, "color-picker"),
     (8446, "panel"),
     (8498, "sidebar"),
+    (8713, "control-group"),
 ]
 
 # Components that reuse another component's selectors as descendants (genuine
 # cross-component composition, not leakage). Their module declares the
 # dependency explicitly so the subpath still resolves those classes.
 COMPONENT_DEPS: dict[str, list[str]] = {
+    "control-group": ["button", "text", "icon"],
     # DatePicker reuses the DisclosureGroup header/chevron, the Picker wheel, and
     # renders Icon + Text inside its day cells.
     "date-picker": ["disclosure-group", "picker", "icon", "text"],

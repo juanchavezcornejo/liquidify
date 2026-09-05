@@ -20,6 +20,7 @@
 import { useGlass } from "@liquidify/glass"
 import type { CSSProperties, MouseEvent, ReactElement, ReactNode, Ref } from "react"
 import type { SizedControlProps, SlottableProps, TintableControlProps } from "../../liquid-component-props"
+import { useControlGroup } from "../../shared/control-group-context"
 import { ariaDataProps } from "../../shared/passthrough"
 import { PressableSurface } from "../../shared/pressable-surface"
 import type { Size } from "../../sizing"
@@ -317,11 +318,11 @@ export interface ButtonAsChildProps extends Omit<ButtonProps, "asChild" | "ref" 
  */
 export const Button = ({
   children,
-  variant = "automatic",
+  variant: variantProp,
   role,
-  size = "regular",
-  tint,
-  disabled = false,
+  size: sizeProp,
+  tint: tintProp,
+  disabled: disabledProp = false,
   loading = false,
   onClick,
   onPress,
@@ -334,6 +335,11 @@ export const Button = ({
   "aria-labelledby": ariaLabelledby,
   ...rest
 }: ButtonProps | ButtonAsChildProps): ReactElement => {
+  const group = useControlGroup()
+  const variant = variantProp ?? (group ? "plain" : "automatic")
+  const size = sizeProp ?? group?.size ?? "regular"
+  const tint = tintProp ?? group?.tint
+  const disabled = disabledProp || (group?.disabled ?? false)
   const {
     props: { className: glassClassName, ...glassAttrs },
   } = useGlass({

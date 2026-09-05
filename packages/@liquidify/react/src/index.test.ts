@@ -79,6 +79,7 @@ describe("@liquidify/react barrel", () => {
       "Button",
       "ColorPicker",
       "ContextMenu",
+      "ControlGroup",
       "DEFAULT_TOOLTIP_DELAY_MS",
       "DatePicker",
       "Dialog",

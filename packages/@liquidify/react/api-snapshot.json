@@ -140,6 +140,21 @@
       "kind": "re-export",
       "typeOnly": true
     },
+    "ControlGroup": {
+      "from": "./components/control-group/control-group.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "ControlGroupProps": {
+      "from": "./components/control-group/control-group.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "ControlGroupSize": {
+      "from": "./components/control-group/control-group.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
     "ControlProps": {
       "from": "./liquid-component-props.js",
       "kind": "re-export",
@@ -995,7 +1010,7 @@
   "./button": {
     "Button": {
       "kind": "value",
-      "signature": "export declare const Button: ({ children, variant, role, size, tint, disabled, loading, onClick, onPress, className, asChild, ref: forwardedRef, leadingIcon, trailingIcon, \"aria-label\": ariaLabel, \"aria-labelledby\": ariaLabelledby, ...rest }: ButtonProps | ButtonAsChildProps) => ReactElement;",
+      "signature": "export declare const Button: ({ children, variant: variantProp, role, size: sizeProp, tint: tintProp, disabled: disabledProp, loading, onClick, onPress, className, asChild, ref: forwardedRef, leadingIcon, trailingIcon, \"aria-label\": ariaLabel, \"aria-labelledby\": ariaLabelledby, ...rest }: ButtonProps | ButtonAsChildProps) => ReactElement;",
       "typeOnly": false
     },
     "ButtonAsChildProps": {
@@ -1084,6 +1099,23 @@
     },
     "PresentationalProps": {
       "from": "../../liquid-component-props.js",
+      "kind": "re-export",
+      "typeOnly": true
+    }
+  },
+  "./control-group": {
+    "ControlGroup": {
+      "from": "../components/control-group/control-group.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "ControlGroupProps": {
+      "from": "../components/control-group/control-group.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "ControlGroupSize": {
+      "from": "../components/control-group/control-group.js",
       "kind": "re-export",
       "typeOnly": true
     }

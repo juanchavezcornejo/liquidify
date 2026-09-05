@@ -15,6 +15,10 @@
       "import": "./dist/index.js"
     },
     "./styles.css": "./dist/index.css",
+    "./control-group": {
+      "types": "./dist/entries/control-group.d.ts",
+      "import": "./dist/entries/control-group.js"
+    },
     "./button": {
       "types": "./dist/entries/button.d.ts",
       "import": "./dist/entries/button.js"
