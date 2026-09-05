@@ -47,6 +47,8 @@
 export { getSharedScheduler } from "@liquidify/motion"
 export type { BackdropContextValue, BackdropProps, BackdropType } from "./Backdrop"
 export { BACKDROP_TYPES, Backdrop, useBackdropContext } from "./Backdrop"
+export type { GlassMorphGroupProps, GlassMorphItemProps } from "./GlassMorphGroup"
+export { GlassMorphGroup, GlassMorphItem } from "./GlassMorphGroup"
 export type { GlassPrimitiveProps } from "./GlassPrimitive"
 export { GlassPrimitive } from "./GlassPrimitive"
 export type { ContrastLevel, IncreaseContrastContextValue, IncreaseContrastProps } from "./IncreaseContrast"

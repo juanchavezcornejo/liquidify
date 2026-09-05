@@ -13,15 +13,15 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
-    "./glass.css": "./src/glass.css",
-    "./material-tokens.css": "./src/layers/generated/material-tokens.generated.css"
+    "./glass.css": "./dist/glass.css",
+    "./material-tokens.css": "./dist/material-tokens.css"
   },
-  "files": ["dist", "src/glass.css", "src/layers/generated/material-tokens.generated.css", "LICENSE"],
+  "files": ["dist", "LICENSE"],
   "sideEffects": [
     "*.css"
   ],
   "scripts": {
-    "build": "tsup && tsc -p tsconfig.build.json && node ../../../scripts/postbuild/rewrite-dts-extensions.mjs && node ../../../scripts/postbuild/add-use-client.mjs",
+    "build": "tsup && node ../../../scripts/postbuild/copy-glass-css.mjs && tsc -p tsconfig.build.json && node ../../../scripts/postbuild/rewrite-dts-extensions.mjs && node ../../../scripts/postbuild/add-use-client.mjs",
     "prepack": "pnpm run build",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"

@@ -585,6 +585,76 @@
       "kind": "re-export",
       "typeOnly": true
     },
+    "Sidebar": {
+      "from": "./components/sidebar/sidebar.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "SidebarFooter": {
+      "from": "./components/sidebar/sidebar.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "SidebarFooterProps": {
+      "from": "./components/sidebar/sidebar.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "SidebarGroup": {
+      "from": "./components/sidebar/sidebar.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "SidebarGroupProps": {
+      "from": "./components/sidebar/sidebar.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "SidebarHeader": {
+      "from": "./components/sidebar/sidebar.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "SidebarHeaderProps": {
+      "from": "./components/sidebar/sidebar.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "SidebarItem": {
+      "from": "./components/sidebar/sidebar.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "SidebarItemProps": {
+      "from": "./components/sidebar/sidebar.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "SidebarLinkItemProps": {
+      "from": "./components/sidebar/sidebar.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "SidebarProps": {
+      "from": "./components/sidebar/sidebar.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "SidebarSection": {
+      "from": "./components/sidebar/sidebar.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "SidebarSectionProps": {
+      "from": "./components/sidebar/sidebar.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "SidebarSelectionItemProps": {
+      "from": "./components/sidebar/sidebar.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
     "Size": {
       "from": "./sizing.js",
       "kind": "re-export",
@@ -1632,6 +1702,78 @@
     "SheetProps": {
       "kind": "interface",
       "signature": "export interface SheetProps extends PresentationalProps<HTMLDivElement>, Pick<AriaAttributes, \"aria-label\" | \"aria-labelledby\"> { /** The sheet content \u2014 rendered inside the glass card (charter \u00a78 slot role: content). */ readonly children?: ReactNode; /** * Available resting heights (SwiftUI `.presentationDetents`). The sheet opens * at the FIRST detent; dragging the top handle snaps between detents, and * dragging past the smallest one dismisses the sheet (when `dismissible`). * @defaultValue `[\"large\"]` */ readonly detents?: readonly SheetDetent[]; /** * Whether the drag indicator (grabber) is shown \u2014 SwiftUI `.presentationDragIndicator`. * The pan region (the top edge) stays draggable either way; only the grabber * pill toggles. * @defaultValue `\"visible\"` */ readonly dragIndicator?: SheetDragIndicator; /** * Top corner radius of the card, as a `--lq-radius-*` token key \u2014 SwiftUI `.presentationCornerRadius`. * @defaultValue `\"22\"` */ readonly cornerRadius?: SheetCornerRadius; /** Controlled open state. Passing it switches Sheet to controlled mode. */ readonly open?: boolean; /** Uncontrolled seed for the open state (default `false`). */ readonly defaultOpen?: boolean; /** Fires with the next open state on every close path (Escape, scrim tap, drag past the smallest detent). */ readonly onOpenChange?: (open: boolean) => void; /** * Whether Escape, a scrim tap, and a drag past the smallest detent dismiss the * sheet (`interactiveDismissDisabled`, inverse polarity). Escape / scrim are * forwarded to Overlay; drag-dismiss is gated here. Defaults to `true`. */ readonly dismissible?: boolean; }",
+      "typeOnly": false
+    }
+  },
+  "./sidebar": {
+    "Sidebar": {
+      "kind": "value",
+      "signature": "export declare const Sidebar: typeof SidebarRoot & { Header: typeof SidebarHeader; Footer: typeof SidebarFooter; Section: typeof SidebarSection; Group: typeof SidebarGroup; Item: typeof SidebarItem; };",
+      "typeOnly": false
+    },
+    "SidebarFooter": {
+      "kind": "function",
+      "signature": "export declare function SidebarFooter({ children, className, ref, ...rest }: SidebarFooterProps): ReactElement;",
+      "typeOnly": false
+    },
+    "SidebarFooterProps": {
+      "kind": "interface",
+      "signature": "export interface SidebarFooterProps extends ControlProps<HTMLDivElement> { /** Caller-owned footer content. @defaultValue undefined */ readonly children?: ReactNode; }",
+      "typeOnly": false
+    },
+    "SidebarGroup": {
+      "kind": "function",
+      "signature": "export declare function SidebarGroup({ label, icon, labelProps, children, expanded, defaultExpanded, onExpandedChange, className, ref, ...rest }: SidebarGroupProps): ReactElement;",
+      "typeOnly": false
+    },
+    "SidebarGroupProps": {
+      "kind": "interface",
+      "signature": "export interface SidebarGroupProps extends ControlProps<HTMLDivElement> { /** Visible disclosure label. */ readonly label: ReactNode; /** Optional decorative leading icon. @defaultValue undefined */ readonly icon?: ReactNode; /** Typography overrides for string/number labels. @defaultValue undefined */ readonly labelProps?: LabelProps; /** Nested content stays mounted while hidden, preserving local state. @defaultValue undefined */ readonly children?: ReactNode; /** Controlled expansion. @defaultValue undefined */ readonly expanded?: boolean; /** Initial uncontrolled expansion. @defaultValue false */ readonly defaultExpanded?: boolean; /** Requests the next expanded state in either mode. @defaultValue undefined */ readonly onExpandedChange?: (expanded: boolean) => void; }",
+      "typeOnly": false
+    },
+    "SidebarHeader": {
+      "kind": "function",
+      "signature": "export declare function SidebarHeader({ children, className, ref, ...rest }: SidebarHeaderProps): ReactElement;",
+      "typeOnly": false
+    },
+    "SidebarHeaderProps": {
+      "kind": "interface",
+      "signature": "export interface SidebarHeaderProps extends ControlProps<HTMLDivElement> { /** Caller-owned content, including search or account controls. @defaultValue undefined */ readonly children?: ReactNode; }",
+      "typeOnly": false
+    },
+    "SidebarItem": {
+      "kind": "function",
+      "signature": "export declare function SidebarItem(props: SidebarItemProps): ReactElement;",
+      "typeOnly": false
+    },
+    "SidebarItemProps": {
+      "kind": "type",
+      "signature": "export type SidebarItemProps = SidebarLinkItemProps | SidebarSelectionItemProps;",
+      "typeOnly": false
+    },
+    "SidebarLinkItemProps": {
+      "kind": "interface",
+      "signature": "export interface SidebarLinkItemProps extends ControlProps<HTMLAnchorElement>, SidebarItemContentProps { /** Native destination; no router dependency or intercepted navigation. */ readonly href: string; /** Native browsing context; non-self targets do not change local selection. @defaultValue undefined */ readonly target?: string; /** Native link relationship; blank targets receive noopener noreferrer. @defaultValue undefined */ readonly rel?: string; }",
+      "typeOnly": false
+    },
+    "SidebarProps": {
+      "kind": "interface",
+      "signature": "export interface SidebarProps extends TintableControlProps<HTMLElement>, Pick<AriaAttributes, \"aria-label\" | \"aria-labelledby\"> { /** Navigation content and optional direct Header/Footer slots. @defaultValue undefined */ readonly children?: ReactNode; /** Controlled selected identity; null explicitly means no selection. @defaultValue undefined */ readonly value?: string | null; /** Initial uncontrolled selection. @defaultValue null */ readonly defaultValue?: string | null; /** Requests the next selection in either mode; unchanged requests are suppressed. @defaultValue undefined */ readonly onChange?: (value: string | null) => void; /** Native root id. @defaultValue undefined */ readonly id?: string; /** Text direction, inherited from the host when omitted. @defaultValue undefined */ readonly dir?: \"ltr\" | \"rtl\" | \"auto\"; }",
+      "typeOnly": false
+    },
+    "SidebarSection": {
+      "kind": "function",
+      "signature": "export declare function SidebarSection({ label, labelProps, children, className, ref, ...rest }: SidebarSectionProps): ReactElement;",
+      "typeOnly": false
+    },
+    "SidebarSectionProps": {
+      "kind": "interface",
+      "signature": "export interface SidebarSectionProps extends ControlProps<HTMLElement> { /** Visible section label. */ readonly label: ReactNode; /** Typography overrides for string/number labels. @defaultValue undefined */ readonly labelProps?: LabelProps; /** Grouped navigation content. @defaultValue undefined */ readonly children?: ReactNode; }",
+      "typeOnly": false
+    },
+    "SidebarSelectionItemProps": {
+      "kind": "interface",
+      "signature": "export interface SidebarSelectionItemProps extends ControlProps<HTMLButtonElement>, SidebarItemContentProps { /** Omit for a selection button. @defaultValue undefined */ readonly href?: never; /** Browsing contexts belong to link rows only. @defaultValue undefined */ readonly target?: never; /** Link relationships belong to link rows only. @defaultValue undefined */ readonly rel?: never; }",
       "typeOnly": false
     }
   },

@@ -131,6 +131,10 @@
       "types": "./dist/entries/panel.d.ts",
       "import": "./dist/entries/panel.js"
     },
+    "./sidebar": {
+      "types": "./dist/entries/sidebar.d.ts",
+      "import": "./dist/entries/sidebar.js"
+    },
     "./banner": {
       "types": "./dist/entries/banner.d.ts",
       "import": "./dist/entries/banner.js"

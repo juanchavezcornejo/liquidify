@@ -60,6 +60,26 @@
       "kind": "re-export",
       "typeOnly": true
     },
+    "GlassMorphGroup": {
+      "from": "./GlassMorphGroup.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "GlassMorphGroupProps": {
+      "from": "./GlassMorphGroup.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "GlassMorphItem": {
+      "from": "./GlassMorphGroup.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "GlassMorphItemProps": {
+      "from": "./GlassMorphGroup.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
     "GlassPerf": {
       "from": "./layers/index.js",
       "kind": "re-export",

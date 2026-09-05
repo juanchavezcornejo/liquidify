@@ -133,6 +133,36 @@ const ICON_GLYPHS = {
       <rect className="lq-icon-glyph" x="13" y="13" width="8" height="8" rx="1.5" />
     </>
   ),
+  /** route — a start point following a bent path toward a directional arrow. */
+  route: (
+    <>
+      <path
+        className="lq-icon-wave"
+        d="M4 18h3.5a3 3 0 0 0 3-3V9a3 3 0 0 1 3-3H20"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <circle className="lq-icon-glyph" cx="4" cy="18" r="1.8" />
+      <path className="lq-icon-wave" d="m17 3 3 3-3 3" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+    </>
+  ),
+  /** module-map — four connected modules representing a package or system map. */
+  "module-map": (
+    <>
+      <path
+        className="lq-icon-wave"
+        d="M9 6.5h6M6.5 9v6M17.5 9v6M9 17.5h6"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <rect className="lq-icon-wave" x="3" y="3" width="7" height="7" rx="1.5" strokeWidth="1.8" />
+      <rect className="lq-icon-wave" x="14" y="3" width="7" height="7" rx="1.5" strokeWidth="1.8" />
+      <rect className="lq-icon-wave" x="3" y="14" width="7" height="7" rx="1.5" strokeWidth="1.8" />
+      <rect className="lq-icon-wave" x="14" y="14" width="7" height="7" rx="1.5" strokeWidth="1.8" />
+    </>
+  ),
   /**
    * rectangle-grid-1x2 — two stacked full-width rectangles.
    * Self-drawn: two horizontal bars representing a single-column, two-row layout.
@@ -235,19 +265,13 @@ const ICON_GLYPHS = {
    */
   "chevron-up-down": (
     <>
+      <path className="lq-icon-wave" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" d="M8 9 12 5 16 9" />
       <path
         className="lq-icon-wave"
         strokeWidth="2"
         strokeLinecap="round"
         strokeLinejoin="round"
-        d="M8 10.5 12 6.5 16 10.5"
-      />
-      <path
-        className="lq-icon-wave"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        d="M8 13.5 12 17.5 16 13.5"
+        d="M8 15 12 19 16 15"
       />
     </>
   ),
@@ -312,6 +336,55 @@ const ICON_GLYPHS = {
         d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"
       />
     </>
+  ),
+  /** code — paired angle brackets divided by a slash, for source/API views. */
+  code: (
+    <>
+      <path
+        className="lq-icon-wave"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="m18 8 4 4-4 4M6 8l-4 4 4 4"
+      />
+      <path className="lq-icon-wave" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" d="m14.5 4-5 16" />
+    </>
+  ),
+  /** keyboard — a compact keyboard outline with representative key rows. */
+  keyboard: (
+    <>
+      <rect className="lq-icon-wave" strokeWidth="2" x="3" y="6" width="18" height="12" rx="2" />
+      <path
+        className="lq-icon-wave"
+        strokeWidth="2"
+        strokeLinecap="round"
+        d="M7 10h.01M10 10h.01M13 10h.01M16 10h.01M7 14h.01M10 14h4M17 14h.01"
+      />
+    </>
+  ),
+  /** accessibility — a person inside the universal accessibility ring. */
+  accessibility: (
+    <>
+      <circle className="lq-icon-wave" strokeWidth="2" cx="12" cy="12" r="10" />
+      <circle className="lq-icon-wave" strokeWidth="2" cx="12" cy="7" r="1" />
+      <path
+        className="lq-icon-wave"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M8 10h8M12 10v4M9 18l3-4 3 4"
+      />
+    </>
+  ),
+  /** water-drop — a single outlined droplet for liquid/material features. */
+  "water-drop": (
+    <path
+      className="lq-icon-wave"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5S12.5 5.5 12 3c-.5 2.5-2 4.9-4 6.5S5 13 5 15a7 7 0 0 0 7 7Z"
+    />
   ),
   /**
    * share — a tray with an up-arrow rising out of it, the "Share" action.
@@ -520,6 +593,92 @@ const ICON_GLYPHS = {
       />
     </>
   ),
+  /** person.2 — two people with overlapping shoulders, for groups and community. */
+  "person.2": (
+    <>
+      <circle className="lq-icon-wave" strokeWidth="1.8" cx="9" cy="8" r="3" />
+      <circle className="lq-icon-wave" strokeWidth="1.8" cx="16.5" cy="9" r="2.5" />
+      <path
+        className="lq-icon-wave"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M3.5 20a5.5 5.5 0 0 1 11 0"
+      />
+      <path
+        className="lq-icon-wave"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M14 14.5a5 5 0 0 1 6.5 5.5"
+      />
+    </>
+  ),
+  /** shippingbox — a closed parcel with an isometric lid and sealed centre seam. */
+  shippingbox: (
+    <>
+      <path
+        className="lq-icon-wave"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="m3.5 7.5 8.5-4 8.5 4v9L12 21l-8.5-4.5z"
+      />
+      <path
+        className="lq-icon-wave"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="m3.5 7.5 8.5 4 8.5-4M12 11.5V21M8 5.4l8.5 4"
+      />
+    </>
+  ),
+  /** slider.horizontal.3 — three adjustable tracks for design-system values. */
+  "slider.horizontal.3": (
+    <>
+      <path
+        className="lq-icon-wave"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        d="M3 6h5M12 6h9M3 12h10M17 12h4M3 18h3M10 18h11"
+      />
+      <circle className="lq-icon-wave" strokeWidth="1.8" cx="10" cy="6" r="2" />
+      <circle className="lq-icon-wave" strokeWidth="1.8" cx="15" cy="12" r="2" />
+      <circle className="lq-icon-wave" strokeWidth="1.8" cx="8" cy="18" r="2" />
+    </>
+  ),
+  /** sparkles — one large and two small four-point stars for AI-assisted resources. */
+  sparkles: (
+    <>
+      <path
+        className="lq-icon-wave"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M12 3c.7 4 2 5.3 6 6-4 .7-5.3 2-6 6-.7-4-2-5.3-6-6 4-.7 5.3-2 6-6Z"
+      />
+      <path
+        className="lq-icon-wave"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M19 15c.3 1.8.9 2.4 2.7 2.7-1.8.3-2.4.9-2.7 2.7-.3-1.8-.9-2.4-2.7-2.7 1.8-.3 2.4-.9 2.7-2.7ZM5 15c.2 1.2.6 1.6 1.8 1.8-1.2.2-1.6.6-1.8 1.8-.2-1.2-.6-1.6-1.8-1.8 1.2-.2 1.6-.6 1.8-1.8Z"
+      />
+    </>
+  ),
+  /** clock.arrow.circlepath — a clock face wrapped by a return arrow for version history. */
+  "clock.arrow.circlepath": (
+    <>
+      <path
+        className="lq-icon-wave"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M20.5 8A9 9 0 1 0 21 15M20.5 3v5h-5"
+      />
+      <path className="lq-icon-wave" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" d="M12 7v5l3 2" />
+    </>
+  ),
   /**
    * tray — an open inbox tray: a box whose top edge dips into a shallow chute,
    * the "Inbox" tab glyph (SF Symbol `tray`). LICENSING: path from Lucide (ISC);
@@ -597,6 +756,682 @@ const ICON_GLYPHS = {
       <circle className="lq-icon-glyph" cx="12" cy="19" r="1.2" />
       {/* Slash */}
       <path className="lq-icon-wave" strokeWidth="2" strokeLinecap="round" d="M3 3 21 21" />
+    </>
+  ),
+  "signpost.right": (
+    <>
+      <path className="lq-icon-wave" d="M8 21V3" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+      <path
+        className="lq-icon-wave"
+        d="M8 5h8.5L20 8l-3.5 3H8M8 13H4.5L2 16l2.5 3H8"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </>
+  ),
+  "square.stack.3d.down.right": (
+    <>
+      <path
+        className="lq-icon-wave"
+        d="m3 5 6-3 6 3-6 3-6-3ZM3 9l6 3 6-3M3 13l6 3 3-1.5"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        className="lq-icon-wave"
+        d="m13 13 8 8m0-5v5h-5"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </>
+  ),
+  "checkmark.circle": (
+    <>
+      <circle className="lq-icon-wave" cx="12" cy="12" r="9" strokeWidth="1.8" />
+      <path
+        className="lq-icon-wave"
+        d="m7.75 12.25 2.75 2.75 5.75-6"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </>
+  ),
+  "arrow.down.right.and.arrow.up.left": (
+    <path
+      className="lq-icon-wave"
+      d="m4 4 6.5 6.5M10.5 6v4.5H6M20 20l-6.5-6.5M13.5 18v-4.5H18"
+      strokeWidth="1.9"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  ),
+  "arrow.right.circle": (
+    <>
+      <circle className="lq-icon-wave" cx="12" cy="12" r="9" strokeWidth="1.8" />
+      <path
+        className="lq-icon-wave"
+        d="M7.5 12h9m-3.5-3.5 3.5 3.5-3.5 3.5"
+        strokeWidth="1.9"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </>
+  ),
+  "play.circle": (
+    <>
+      <circle className="lq-icon-wave" cx="12" cy="12" r="9" strokeWidth="1.8" />
+      <path
+        className="lq-icon-wave"
+        d="m10.5 8.5 6 3.5-6 3.5Z"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </>
+  ),
+  "square.grid.2x2": (
+    <>
+      <rect className="lq-icon-wave" x="3.5" y="3.5" width="7" height="7" rx="1.5" strokeWidth="1.8" />
+      <rect className="lq-icon-wave" x="13.5" y="3.5" width="7" height="7" rx="1.5" strokeWidth="1.8" />
+      <rect className="lq-icon-wave" x="3.5" y="13.5" width="7" height="7" rx="1.5" strokeWidth="1.8" />
+      <rect className="lq-icon-wave" x="13.5" y="13.5" width="7" height="7" rx="1.5" strokeWidth="1.8" />
+    </>
+  ),
+  paintbrush: (
+    <>
+      <path
+        className="lq-icon-wave"
+        d="m12.8 10.2 5.7-5.7a2.1 2.1 0 0 1 3 3l-5.7 5.7"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        className="lq-icon-wave"
+        d="m10.2 8.2 5.6 5.6-3.2 3.2L7 11.4Z"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        className="lq-icon-wave"
+        d="M7 11.4c-2 2-.4 4.3-4 7.6 3.3.8 6.8-.1 9.6-2"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </>
+  ),
+  "rectangle.split.2x1": (
+    <>
+      <rect className="lq-icon-wave" x="3" y="5" width="18" height="14" rx="2.25" strokeWidth="1.8" />
+      <path className="lq-icon-wave" d="M12 5v14" strokeWidth="1.8" strokeLinecap="round" />
+    </>
+  ),
+  "point.topleft.down.to.point.bottomright.curvepath": (
+    <>
+      <circle className="lq-icon-glyph" cx="5" cy="5" r="2" />
+      <circle className="lq-icon-glyph" cx="19" cy="19" r="2" />
+      <path
+        className="lq-icon-wave"
+        d="M5 7v2.5a4 4 0 0 0 4 4h6a4 4 0 0 1 4 4V17"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </>
+  ),
+  puzzlepiece: (
+    <path
+      className="lq-icon-wave"
+      d="M9 4h2a2.5 2.5 0 1 1 5 0h2a2 2 0 0 1 2 2v3h-2a2.5 2.5 0 1 0 0 5h2v4a2 2 0 0 1-2 2h-4v-2a2.5 2.5 0 1 0-5 0v2H6a2 2 0 0 1-2-2v-3a2.5 2.5 0 1 0 0-5V6a2 2 0 0 1 2-2Z"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  ),
+  "circle.hexagongrid": (
+    <>
+      <circle className="lq-icon-wave" cx="12" cy="12" r="9" strokeWidth="1.8" />
+      <circle className="lq-icon-glyph" cx="12" cy="12" r="1.5" />
+      <circle className="lq-icon-glyph" cx="12" cy="7.5" r="1.25" />
+      <circle className="lq-icon-glyph" cx="15.9" cy="9.75" r="1.25" />
+      <circle className="lq-icon-glyph" cx="15.9" cy="14.25" r="1.25" />
+      <circle className="lq-icon-glyph" cx="12" cy="16.5" r="1.25" />
+      <circle className="lq-icon-glyph" cx="8.1" cy="14.25" r="1.25" />
+      <circle className="lq-icon-glyph" cx="8.1" cy="9.75" r="1.25" />
+    </>
+  ),
+  "bolt.horizontal.circle": (
+    <>
+      <circle className="lq-icon-wave" cx="12" cy="12" r="9" strokeWidth="1.8" />
+      <path
+        className="lq-icon-wave"
+        d="M6.5 13.25h4l-1 3.5 8-6h-4l1-3.5-8 6Z"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </>
+  ),
+  /** checklist — three completed tasks with aligned text rows. */
+  checklist: (
+    <>
+      <path
+        className="lq-icon-wave"
+        d="m3.5 6 1.6 1.6L8 4.7M10.5 6H21M3.5 12l1.6 1.6 2.9-2.9M10.5 12H21M3.5 18l1.6 1.6 2.9-2.9M10.5 18H21"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </>
+  ),
+  /** square.on.square — two offset rounded surfaces layered together. */
+  "square.on.square": (
+    <>
+      <rect className="lq-icon-wave" x="7" y="3" width="14" height="14" rx="2.5" strokeWidth="1.8" />
+      <path
+        className="lq-icon-wave"
+        d="M17 17v1.5a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 3 18.5v-9A2.5 2.5 0 0 1 5.5 7H7"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </>
+  ),
+  /** scope — a centered target with four open sight marks. */
+  scope: (
+    <>
+      <circle className="lq-icon-wave" cx="12" cy="12" r="6" strokeWidth="1.8" />
+      <circle className="lq-icon-glyph" cx="12" cy="12" r="1.75" />
+      <path className="lq-icon-wave" d="M12 2v4M12 18v4M2 12h4M18 12h4" strokeWidth="1.8" strokeLinecap="round" />
+    </>
+  ),
+  /** textformat — a typographic capital A with a baseline. */
+  textformat: (
+    <>
+      <path
+        className="lq-icon-wave"
+        d="M5 17 10.6 4.5a1.55 1.55 0 0 1 2.8 0L19 17M7.5 11.5h9"
+        strokeWidth="1.9"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path className="lq-icon-wave" d="M3.5 21h17" strokeWidth="1.9" strokeLinecap="round" />
+    </>
+  ),
+  /** hand.tap — an extended finger pressing a control, with tap rays. */
+  "hand.tap": (
+    <>
+      <path
+        className="lq-icon-wave"
+        d="M9.5 10V5.5a2 2 0 0 1 4 0V12m0-2.5a2 2 0 0 1 4 0V12m0-1a2 2 0 0 1 3.5 1.3v3.2c0 3.6-2.9 6.5-6.5 6.5h-1.2a6 6 0 0 1-4.7-2.3l-3.2-4.1a2.05 2.05 0 0 1 3-2.8l1.1 1"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        className="lq-icon-wave"
+        d="M6.5 7.5 4.8 6.3M8 4.2 7.4 2M15.5 4.3 17 2.7"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+      />
+    </>
+  ),
+  /** square.stack.3d.up — layered diamond surfaces rising into an arrow. */
+  "square.stack.3d.up": (
+    <>
+      <path
+        className="lq-icon-wave"
+        d="m3 14.5 9 5 9-5M3 10.5l9 5 9-5M3 6.5l9 5 9-5L12 2 3 6.5Z"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        className="lq-icon-wave"
+        d="M12 11.5V5m-2.3 2.3L12 5l2.3 2.3"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </>
+  ),
+  /** book.closed — a closed volume with a visible spine and page edge. */
+  "book.closed": (
+    <>
+      <path
+        className="lq-icon-wave"
+        d="M6 3h12a2 2 0 0 1 2 2v16H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3Zm0 0v18M6 17h14"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </>
+  ),
+  /** checkmark.seal — a verified circular seal with a centered check. */
+  "checkmark.seal": (
+    <>
+      <path
+        className="lq-icon-wave"
+        d="M12 2.5 14.4 4l2.8-.3 1.1 2.6 2.5 1.3-.5 2.8 1.2 2.6-2 2 .1 2.8-2.7.8-1.5 2.4-2.8-.7-2.6 1.2-2-2-2.8.1-.8-2.7-2.4-1.5.7-2.8-1.2-2.6 2-2-.1-2.8 2.7-.8L8.6 4l2.8.7L12 2.5Z"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        className="lq-icon-wave"
+        d="m8.2 12.1 2.5 2.5 5.2-5.3"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </>
+  ),
+  /** gauge.with.dots.needle.50percent — a dotted half gauge with a centered needle. */
+  "gauge.with.dots.needle.50percent": (
+    <>
+      <path className="lq-icon-wave" d="M3 18a9 9 0 0 1 18 0" strokeWidth="1.8" strokeLinecap="round" />
+      <circle className="lq-icon-glyph" cx="6.3" cy="13.1" r="1" />
+      <circle className="lq-icon-glyph" cx="8.3" cy="9.6" r="1" />
+      <circle className="lq-icon-glyph" cx="15.7" cy="9.6" r="1" />
+      <circle className="lq-icon-glyph" cx="17.7" cy="13.1" r="1" />
+      <path className="lq-icon-wave" d="m12 17 1.8-7.5" strokeWidth="2" strokeLinecap="round" />
+      <circle className="lq-icon-glyph" cx="12" cy="17" r="1.5" />
+    </>
+  ),
+  /** arrow.triangle.merge — two branch paths converging into one upward arrow. */
+  "arrow.triangle.merge": (
+    <>
+      <path
+        className="lq-icon-wave"
+        d="M6 20v-3.5a4.5 4.5 0 0 1 4.5-4.5H12m6 8v-3.5a4.5 4.5 0 0 0-4.5-4.5H12m0 0V3m-3 3 3-3 3 3"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </>
+  ),
+  /** rectangle.3.group — three evenly grouped vertical content cards. */
+  "rectangle.3.group": (
+    <>
+      <rect className="lq-icon-wave" x="2.5" y="5" width="5" height="14" rx="1.5" strokeWidth="1.8" />
+      <rect className="lq-icon-wave" x="9.5" y="3" width="5" height="18" rx="1.5" strokeWidth="1.8" />
+      <rect className="lq-icon-wave" x="16.5" y="5" width="5" height="14" rx="1.5" strokeWidth="1.8" />
+    </>
+  ),
+  /** drop — a single liquid droplet with a calm rounded base. */
+  drop: (
+    <>
+      <path
+        className="lq-icon-wave"
+        d="M12 2.5S5.5 9.9 5.5 14.5a6.5 6.5 0 0 0 13 0C18.5 9.9 12 2.5 12 2.5Z"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </>
+  ),
+  /** arrow.triangle.2.circlepath — two arrows exchanging around a circular route. */
+  "arrow.triangle.2.circlepath": (
+    <>
+      <path
+        className="lq-icon-wave"
+        d="M20 8a8.2 8.2 0 0 0-13.8-2L4 8.2M4 8.2V4m0 4.2h4.2M4 16a8.2 8.2 0 0 0 13.8 2l2.2-2.2M20 15.8V20m0-4.2h-4.2"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </>
+  ),
+  /** rectangle.portrait.on.rectangle.portrait — two overlapping portrait windows. */
+  "rectangle.portrait.on.rectangle.portrait": (
+    <>
+      <rect className="lq-icon-wave" x="8" y="3" width="11" height="16" rx="2.2" strokeWidth="1.8" />
+      <path
+        className="lq-icon-wave"
+        d="M15 19v.5A2.5 2.5 0 0 1 12.5 22h-6A2.5 2.5 0 0 1 4 19.5v-11A2.5 2.5 0 0 1 6.5 6H8"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </>
+  ),
+  /** globe — a world sphere with latitude and longitude guides. */
+  globe: (
+    <>
+      <circle className="lq-icon-wave" cx="12" cy="12" r="9" strokeWidth="1.8" />
+      <path
+        className="lq-icon-wave"
+        d="M3.4 9h17.2M3.4 15h17.2M12 3c2.4 2.5 3.6 5.5 3.6 9S14.4 18.5 12 21M12 3c-2.4 2.5-3.6 5.5-3.6 9S9.6 18.5 12 21"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </>
+  ),
+  "arrow.up.right.square": (
+    <>
+      <rect className="lq-icon-wave" x="3" y="3" width="18" height="18" rx="3" strokeWidth="1.8" />
+      <path
+        className="lq-icon-wave"
+        d="M9 15 17 7M11 7h6v6"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </>
+  ),
+  link: (
+    <>
+      <path
+        className="lq-icon-wave"
+        d="m9.5 14.5-1.8 1.8a3.25 3.25 0 0 1-4.6-4.6l3.2-3.2a3.25 3.25 0 0 1 4.6 0"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        className="lq-icon-wave"
+        d="m14.5 9.5 1.8-1.8a3.25 3.25 0 1 1 4.6 4.6l-3.2 3.2a3.25 3.25 0 0 1-4.6 0"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path className="lq-icon-wave" d="m8.5 15.5 7-7" strokeWidth="1.8" strokeLinecap="round" />
+    </>
+  ),
+  "square.3.layers.3d": (
+    <>
+      <path className="lq-icon-wave" d="m12 3 8 4-8 4-8-4 8-4Z" strokeWidth="1.8" strokeLinejoin="round" />
+      <path className="lq-icon-wave" d="m4 11 8 4 8-4" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+      <path className="lq-icon-wave" d="m4 15 8 4 8-4" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+    </>
+  ),
+  "shippingbox.and.arrow.up": (
+    <>
+      <path
+        className="lq-icon-wave"
+        d="m3.5 8 8.5 4 8.5-4M12 12v9M3.5 8v9l8.5 4 8.5-4v-6"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        className="lq-icon-wave"
+        d="m3.5 8 8.5-4 4 1.9"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        className="lq-icon-wave"
+        d="M18.5 9V3.5m0 0L16 6m2.5-2.5L21 6"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </>
+  ),
+  tag: (
+    <>
+      <path
+        className="lq-icon-wave"
+        d="M3 5.5V11l8.7 8.7a2.25 2.25 0 0 0 3.2 0l4.8-4.8a2.25 2.25 0 0 0 0-3.2L11 3H5.5A2.5 2.5 0 0 0 3 5.5Z"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <circle className="lq-icon-glyph" cx="7.25" cy="7.25" r="1.35" />
+    </>
+  ),
+  "doc.on.doc": (
+    <>
+      <path
+        className="lq-icon-wave"
+        d="M8 4.5A1.5 1.5 0 0 1 9.5 3H16l4 4v10.5A1.5 1.5 0 0 1 18.5 19H18"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        className="lq-icon-wave"
+        d="M16 3v4h4M5.5 7H12l4 4v8.5a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 4 19.5v-11A1.5 1.5 0 0 1 5.5 7Z"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path className="lq-icon-wave" d="M12 7v4h4" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+    </>
+  ),
+  "chart.bar": (
+    <>
+      <path className="lq-icon-wave" d="M4 3v17h17" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+      <rect className="lq-icon-wave" x="7" y="13" width="3" height="4" rx="0.8" strokeWidth="1.8" />
+      <rect className="lq-icon-wave" x="12" y="9" width="3" height="8" rx="0.8" strokeWidth="1.8" />
+      <rect className="lq-icon-wave" x="17" y="5" width="3" height="12" rx="0.8" strokeWidth="1.8" />
+    </>
+  ),
+  "curlybraces.square": (
+    <>
+      <rect className="lq-icon-wave" x="3" y="3" width="18" height="18" rx="3" strokeWidth="1.8" />
+      <path
+        className="lq-icon-wave"
+        d="M10 7.5H9a1.5 1.5 0 0 0-1.5 1.5v1.2A1.8 1.8 0 0 1 6 12a1.8 1.8 0 0 1 1.5 1.8V15A1.5 1.5 0 0 0 9 16.5h1M14 7.5h1A1.5 1.5 0 0 1 16.5 9v1.2A1.8 1.8 0 0 0 18 12a1.8 1.8 0 0 0-1.5 1.8V15a1.5 1.5 0 0 1-1.5 1.5h-1"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </>
+  ),
+  "server.rack": (
+    <>
+      <rect className="lq-icon-wave" x="3" y="4" width="18" height="6.5" rx="2" strokeWidth="1.8" />
+      <rect className="lq-icon-wave" x="3" y="13.5" width="18" height="6.5" rx="2" strokeWidth="1.8" />
+      <circle className="lq-icon-glyph" cx="7" cy="7.25" r="1.15" />
+      <circle className="lq-icon-glyph" cx="7" cy="16.75" r="1.15" />
+      <path className="lq-icon-wave" d="M11 7.25h6M11 16.75h6" strokeWidth="1.8" strokeLinecap="round" />
+    </>
+  ),
+  "text.bubble": (
+    <>
+      <path
+        className="lq-icon-wave"
+        d="M5.5 4h13A2.5 2.5 0 0 1 21 6.5v9a2.5 2.5 0 0 1-2.5 2.5H11l-5.5 3v-3A2.5 2.5 0 0 1 3 15.5v-9A2.5 2.5 0 0 1 5.5 4Z"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path className="lq-icon-wave" d="M7 9h10M7 13h7" strokeWidth="1.8" strokeLinecap="round" />
+    </>
+  ),
+  "info.circle": (
+    <>
+      <circle className="lq-icon-wave" cx="12" cy="12" r="9" strokeWidth="1.8" />
+      <circle className="lq-icon-glyph" cx="12" cy="8" r="1.2" />
+      <path className="lq-icon-wave" d="M12 11.5V17" strokeWidth="2" strokeLinecap="round" />
+    </>
+  ),
+  "link.badge": (
+    <>
+      <path
+        className="lq-icon-wave"
+        d="m9 15-1.7 1.7a3 3 0 0 1-4.25-4.25l3-3A3 3 0 0 1 10.3 9M14.2 15a3 3 0 0 0 4.25 0l2.5-2.5a3 3 0 0 0-.35-4.55"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path className="lq-icon-wave" d="m8.5 15.5 6-6" strokeWidth="1.8" strokeLinecap="round" />
+      <circle className="lq-icon-wave" cx="17.5" cy="5.5" r="3" strokeWidth="1.6" />
+      <path
+        className="lq-icon-wave"
+        d="m16.2 5.5.8.8 1.8-1.8"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </>
+  ),
+  hammer: (
+    <>
+      <path
+        className="lq-icon-wave"
+        d="m13.5 7.5 7 7-3 3-7-7M12 9 5.2 15.8a2.15 2.15 0 1 0 3 3L15 12"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path className="lq-icon-wave" d="m11.5 2.5 4 4-3 3-4-4 3-3Z" strokeWidth="1.8" strokeLinejoin="round" />
+    </>
+  ),
+  "arrow.triangle.pull": (
+    <>
+      <circle className="lq-icon-wave" cx="6" cy="5" r="2" strokeWidth="1.8" />
+      <circle className="lq-icon-wave" cx="6" cy="19" r="2" strokeWidth="1.8" />
+      <path
+        className="lq-icon-wave"
+        d="M6 7v10M12 5h2a4 4 0 0 1 4 4v8"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        className="lq-icon-wave"
+        d="m15 14 3 3 3-3"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path className="lq-icon-wave" d="m12 2-3 3 3 3" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+    </>
+  ),
+  "person.badge.checkmark": (
+    <>
+      <circle className="lq-icon-wave" cx="9" cy="7" r="3.5" strokeWidth="1.8" />
+      <path className="lq-icon-wave" d="M2.8 19a6.2 6.2 0 0 1 9.7-5.1" strokeWidth="1.8" strokeLinecap="round" />
+      <circle className="lq-icon-wave" cx="17" cy="16.5" r="4.5" strokeWidth="1.8" />
+      <path
+        className="lq-icon-wave"
+        d="m14.8 16.5 1.4 1.4 3-3"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </>
+  ),
+  "exclamationmark.triangle": (
+    <>
+      <path
+        className="lq-icon-wave"
+        d="M10.1 4.6 2.8 17.2A2.5 2.5 0 0 0 5 21h14a2.5 2.5 0 0 0 2.2-3.8L13.9 4.6a2.2 2.2 0 0 0-3.8 0Z"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path className="lq-icon-wave" d="M12 9v5" strokeWidth="2" strokeLinecap="round" />
+      <circle className="lq-icon-glyph" cx="12" cy="17.5" r="1.15" />
+    </>
+  ),
+  /** calendar — a bound month page with a header rule and date marks. */
+  calendar: (
+    <>
+      <rect className="lq-icon-wave" x="3.5" y="4.5" width="17" height="16" rx="2.5" strokeWidth="1.8" />
+      <path className="lq-icon-wave" d="M7.5 2.5v4M16.5 2.5v4M3.5 9h17" strokeWidth="1.8" strokeLinecap="round" />
+      <path
+        className="lq-icon-wave"
+        d="M7 13h.01M12 13h.01M17 13h.01M7 17h.01M12 17h.01M17 17h.01"
+        strokeWidth="2.4"
+        strokeLinecap="round"
+      />
+    </>
+  ),
+  /** circles.row — a page indicator with one selected and three idle dots. */
+  "circles.row": (
+    <>
+      <circle className="lq-icon-glyph" cx="3.75" cy="12" r="1.75" />
+      <circle className="lq-icon-wave" cx="9.25" cy="12" r="1.75" strokeWidth="1.6" />
+      <circle className="lq-icon-wave" cx="14.75" cy="12" r="1.75" strokeWidth="1.6" />
+      <circle className="lq-icon-wave" cx="20.25" cy="12" r="1.75" strokeWidth="1.6" />
+    </>
+  ),
+  /** slider.horizontal.1 — one value track with a single draggable thumb. */
+  "slider.horizontal.1": (
+    <>
+      <path className="lq-icon-wave" d="M3 12h8M17 12h4" strokeWidth="2" strokeLinecap="round" />
+      <circle className="lq-icon-wave" cx="14" cy="12" r="3" strokeWidth="2" />
+    </>
+  ),
+  /** plus-minus — paired decrement and increment marks for a Stepper. */
+  "plus-minus": (
+    <path className="lq-icon-wave" d="M3.5 12h7M13.5 12h7M17 8.5v7" strokeWidth="2.2" strokeLinecap="round" />
+  ),
+  /** folder.tabs — one simple tabbed folder for a multi-view tab group. */
+  "folder.tabs": (
+    <path
+      className="lq-icon-wave"
+      d="M3 8a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  ),
+  /** text.t — a plain capital T with a typographic foot. */
+  "text.t": (
+    <path className="lq-icon-wave" d="M5 5h14M12 5v14" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+  ),
+  /** text.editor — a multiline writing surface with distinct text rows. */
+  "text.editor": (
+    <>
+      <rect className="lq-icon-wave" x="3" y="3" width="18" height="18" rx="3" strokeWidth="1.8" />
+      <path className="lq-icon-wave" d="M7 8h10M7 12h10M7 16h6" strokeWidth="1.8" strokeLinecap="round" />
+    </>
+  ),
+  /** password.field — a secure text field represented by masked characters. */
+  "password.field": (
+    <>
+      <rect className="lq-icon-wave" x="3" y="7" width="18" height="10" rx="2.25" strokeWidth="1.4" />
+      <path
+        className="lq-icon-wave"
+        d="M6.5 10.7v2.6M5.35 11.25l2.3 1.5M7.65 11.25l-2.3 1.5M12 10.7v2.6M10.85 11.25l2.3 1.5M13.15 11.25l-2.3 1.5M17.5 10.7v2.6M16.35 11.25l2.3 1.5M18.65 11.25l-2.3 1.5"
+        strokeWidth="1.15"
+        strokeLinecap="square"
+      />
+    </>
+  ),
+  /** toggle — a binary switch with its thumb in the on position. */
+  toggle: (
+    <>
+      <rect className="lq-icon-wave" x="3" y="7" width="18" height="10" rx="5" strokeWidth="1.8" />
+      <circle className="lq-icon-glyph" cx="16" cy="12" r="3.25" />
+    </>
+  ),
+  /** thought.bubble — a floating explanatory thought with a dotted tail. */
+  "thought.bubble": (
+    <>
+      <path
+        className="lq-icon-wave"
+        d="M7.25 16h9.6a3.65 3.65 0 0 0 .55-7.25A5.75 5.75 0 0 0 6.45 10.3 3 3 0 0 0 7.25 16Z"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <circle className="lq-icon-wave" cx="6" cy="18.5" r="1.5" strokeWidth="1.6" />
+      <circle className="lq-icon-glyph" cx="3.75" cy="21" r="1.15" />
+    </>
+  ),
+  shield: (
+    <>
+      <path
+        className="lq-icon-wave"
+        d="M12 3 20 6v5.8c0 4.7-3.2 7.7-8 9.2-4.8-1.5-8-4.5-8-9.2V6l8-3Z"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </>
   ),
 } satisfies Record<string, ReactNode>

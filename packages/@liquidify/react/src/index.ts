@@ -146,6 +146,24 @@ export type {
   SheetProps,
 } from "./components/sheet/sheet"
 export { Sheet } from "./components/sheet/sheet"
+export type {
+  SidebarFooterProps,
+  SidebarGroupProps,
+  SidebarHeaderProps,
+  SidebarItemProps,
+  SidebarLinkItemProps,
+  SidebarProps,
+  SidebarSectionProps,
+  SidebarSelectionItemProps,
+} from "./components/sidebar/sidebar"
+export {
+  Sidebar,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarHeader,
+  SidebarItem,
+  SidebarSection,
+} from "./components/sidebar/sidebar"
 export type { SliderProps, SliderVariant } from "./components/slider/slider"
 export { Slider } from "./components/slider/slider"
 export type { StepperCallbackProps, StepperProps, StepperValueProps } from "./components/stepper/stepper"

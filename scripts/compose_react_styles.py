@@ -113,6 +113,7 @@ SECTIONS: list[tuple[int, str]] = [
     (7947, "tabs"),
     (8302, "color-picker"),
     (8446, "panel"),
+    (8498, "sidebar"),
 ]
 
 # Components that reuse another component's selectors as descendants (genuine
@@ -131,6 +132,8 @@ COMPONENT_DEPS: dict[str, list[str]] = {
     # Menu's rows are the shared MenuRow primitive, which renders Picker's
     # `.lq-picker-option` class verbatim (menu-row.tsx).
     "menu": ["picker"],
+    # Sidebar composes plain Button rows, decorative Icons, and Text labels.
+    "sidebar": ["button", "icon", "text"],
 }
 
 SHARED_HEADER = """\

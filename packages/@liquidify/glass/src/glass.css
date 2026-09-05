@@ -15,6 +15,49 @@
   color-scheme: light dark;
 }
 
+/* Mitosis keeps controls outside the material's clip and backdrop layer. */
+.lq-glass-morph-group {
+  position: relative;
+  isolation: isolate;
+}
+.lq-glass-morph-defs {
+  position: absolute;
+  pointer-events: none;
+}
+.lq-glass-morph-group > .lq-glass-morph-material {
+  position: absolute;
+  inset: 0;
+  border-radius: 0;
+  box-shadow: none;
+  pointer-events: none;
+  /* A rectangular lens would not follow the shared silhouette. */
+  clip-path: inset(50%);
+}
+.lq-glass-morph-item {
+  position: relative;
+  border-radius: var(--lq-radius-pill);
+}
+.lq-glass-morph-content {
+  position: relative;
+  height: 100%;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lq-glass-morph-content {
+    translate: none;
+    opacity: 1;
+  }
+}
+@media (forced-colors: active) {
+  .lq-glass-morph-group > .lq-glass-morph-material {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: Canvas;
+  }
+  .lq-glass-morph-item {
+    outline: thin solid CanvasText;
+  }
+}
+
 /* LQ-534 — every descendant of a <Theme> scope inherits the engine defaults:
    the scheme-flipping label colour AND the library font, so bare text outside a
    .lq-glass surface (trigger buttons, captions, lab-demo labels) flips
