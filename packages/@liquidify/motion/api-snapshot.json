@@ -45,5 +45,42 @@
       "kind": "re-export",
       "typeOnly": false
     }
+  },
+  "./react": {
+    "GlassMorphBoundary": {
+      "from": "./morph-context.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "GlassMorphGroup": {
+      "from": "./GlassMorphGroup.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "GlassMorphGroupProps": {
+      "from": "./GlassMorphGroup.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "GlassMorphItem": {
+      "from": "./GlassMorphGroup.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "GlassMorphItemProps": {
+      "from": "./GlassMorphGroup.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "MorphMaterialProps": {
+      "from": "./GlassMorphGroup.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "useGlassMorphSurface": {
+      "from": "./morph-context.js",
+      "kind": "re-export",
+      "typeOnly": false
+    }
   }
 }

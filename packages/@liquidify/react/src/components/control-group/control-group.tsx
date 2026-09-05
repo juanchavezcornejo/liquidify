@@ -1,6 +1,7 @@
 "use client"
 
 import { useGlass } from "@liquidify/glass"
+import { GlassMorphBoundary, useGlassMorphSurface } from "@liquidify/motion/react"
 import { type AriaAttributes, type MouseEvent, type ReactElement, type ReactNode, useId, useMemo } from "react"
 import type { SizedControlProps, TintableControlProps } from "../../liquid-component-props"
 import { ControlGroupContext, useControlGroup } from "../../shared/control-group-context"
@@ -89,6 +90,7 @@ export const ControlGroup = ({
   const labelId = useId()
   const hasLabel = label != null && label !== false && label !== true && label !== ""
   const { props: glassProps } = useGlass({ shape: "pill" })
+  const morphRef = useGlassMorphSurface<HTMLDivElement>(undefined, prominent)
 
   const handleActivation = (event: MouseEvent<HTMLDivElement>) => {
     if (!prominent || disabled || event.defaultPrevented) return
@@ -131,10 +133,11 @@ export const ControlGroup = ({
         {/* biome-ignore lint/a11y/noStaticElementInteractions: Visual feedback only; this is not an extra action or focus target. */}
         <div
           {...glassProps}
+          ref={morphRef}
           onClick={handleActivation}
           className={["lq-control-group-surface", glassProps.className].filter(Boolean).join(" ")}
         >
-          {children}
+          <GlassMorphBoundary>{children}</GlassMorphBoundary>
         </div>
       </fieldset>
     </ControlGroupContext.Provider>

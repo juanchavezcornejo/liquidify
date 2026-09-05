@@ -1,0 +1,80 @@
+/* Mitosis keeps controls outside the material's clip and backdrop layer. */
+.lq-glass-morph-material[data-morph-material] {
+  background: var(--lq-morph-fill, color-mix(in srgb, Canvas 70%, transparent));
+  backdrop-filter: blur(var(--lq-morph-blur, 1rem));
+  -webkit-backdrop-filter: blur(var(--lq-morph-blur, 1rem));
+}
+.lq-glass-morph-material[data-morph-material="clear"] {
+  --lq-morph-blur: 0.25rem;
+}
+.lq-glass-morph-material[data-morph-material="frosted"] {
+  --lq-morph-blur: 1.5rem;
+}
+.lq-glass-morph-group {
+  position: relative;
+  isolation: isolate;
+  /* A departing or translated surface must not become the page's scroll anchor. */
+  overflow-anchor: none;
+}
+.lq-glass-morph-defs {
+  position: absolute;
+  pointer-events: none;
+}
+.lq-glass-morph-group > .lq-glass-morph-material {
+  position: absolute;
+  inset: 0;
+  border-radius: 0;
+  box-shadow: none;
+  pointer-events: none;
+  /* A rectangular lens would not follow the shared silhouette. */
+  clip-path: inset(50%);
+  --lq-glass-filter: none;
+}
+.lq-glass-morph-item {
+  position: relative;
+  border-radius: var(--lq-radius-pill, 999rem);
+}
+.lq-glass-morph-content {
+  position: relative;
+  height: 100%;
+}
+.lq-glass-morph-item[hidden] {
+  /* biome-ignore lint/complexity/noImportantStyles: Presence must override consumer layout display. */
+  display: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lq-glass-morph-content {
+    translate: none;
+    opacity: 1;
+  }
+}
+@media (forced-colors: active) {
+  .lq-glass-morph-group > .lq-glass-morph-material {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: Canvas;
+  }
+  .lq-glass-morph-item {
+    outline: thin solid CanvasText;
+  }
+}
+
+/* Transfer only optical paint, retaining component tint and focus outlines.
+   Ownership must win against component CSS regardless of import order. */
+[data-glass-morph-surface] {
+  /* biome-ignore lint/complexity/noImportantStyles: The shared layer owns optical paint regardless of component style order. */
+  backdrop-filter: none !important;
+  /* biome-ignore lint/complexity/noImportantStyles: The shared layer owns optical paint regardless of component style order. */
+  -webkit-backdrop-filter: none !important;
+  /* biome-ignore lint/complexity/noImportantStyles: The shared layer owns optical paint regardless of component style order. */
+  box-shadow: none !important;
+}
+[data-glass-morph-surface="shared"] {
+  /* biome-ignore lint/complexity/noImportantStyles: Untinted surfaces transfer their fill to the shared layer. */
+  background-color: transparent !important;
+}
+[data-glass-morph-surface]::before,
+[data-glass-morph-surface]::after {
+  /* biome-ignore lint/complexity/noImportantStyles: Component optical overlays must not duplicate the shared layer. */
+  display: none !important;
+}

@@ -14,9 +14,18 @@ describe("morph geometry", () => {
     expect(morphPath([a, { ...a, x: 80 }], 16).match(/Z/g)).toHaveLength(2)
     expect(morphPath([a, { ...a, x: 52 }], 0).match(/Z/g)).toHaveLength(2)
   })
-  it("omits empty geometry, overlapping bridges and diagonal bridges", () => {
+  it("keeps the neck continuous as horizontal and vertical surfaces cross contact", () => {
+    for (const axis of ["x", "y"] as const) {
+      for (const gap of [-10, -0.001, 0, 0.001, 10]) {
+        const path = morphPath([a, { ...a, [axis]: 44 + gap }], 16)
+        expect(path.match(/Z/g)).toHaveLength(3)
+        expect(path).not.toMatch(/NaN|Infinity/)
+      }
+    }
+  })
+  it("omits empty geometry, contained bridges and diagonal bridges", () => {
     expect(morphPath([collapseRect(a)], 16)).toBe("")
-    expect(morphPath([a, { ...a, x: 10 }], 16).match(/Z/g)).toHaveLength(2)
+    expect(morphPath([a, { ...a }], 16).match(/Z/g)).toHaveLength(2)
     expect(morphPath([a, { ...a, x: 52, y: 30 }], 16).match(/Z/g)).toHaveLength(2)
     expect(morphPath([{ ...a, radius: 8 }], 16)).toContain("a8,8")
   })

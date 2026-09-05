@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@liquidify/glass": "workspace:*",
+    "@liquidify/motion": "workspace:*",
     "@liquidify/react": "workspace:*",
     "@liquidify/tokens": "workspace:*",
     "react": "^19.2.8",

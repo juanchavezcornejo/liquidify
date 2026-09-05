@@ -186,6 +186,7 @@
   "dependencies": {
     "@floating-ui/dom": "^1.8.0",
     "@liquidify/glass": "workspace:*",
+    "@liquidify/motion": "workspace:*",
     "@liquidify/tokens": "workspace:*"
   },
   "devDependencies": {

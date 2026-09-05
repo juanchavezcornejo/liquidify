@@ -18,6 +18,7 @@
  * ```
  */
 import { useGlass } from "@liquidify/glass"
+import { GlassMorphBoundary, useGlassMorphSurface } from "@liquidify/motion/react"
 import type { CSSProperties, MouseEvent, ReactElement, ReactNode, Ref } from "react"
 import type { SizedControlProps, SlottableProps, TintableControlProps } from "../../liquid-component-props"
 import { useControlGroup } from "../../shared/control-group-context"
@@ -340,6 +341,10 @@ export const Button = ({
   const size = sizeProp ?? group?.size ?? "regular"
   const tint = tintProp ?? group?.tint
   const disabled = disabledProp || (group?.disabled ?? false)
+  const morphRef = useGlassMorphSurface(
+    forwardedRef as Ref<HTMLElement>,
+    variant === "glassProminent" || variant === "borderedProminent" || variant === "translucent",
+  )
   const {
     props: { className: glassClassName, ...glassAttrs },
   } = useGlass({
@@ -394,44 +399,46 @@ export const Button = ({
   const mergedClassName = ["lq-button", glassClassName].filter(Boolean).join(" ")
 
   return (
-    <PressableSurface
-      {...glassAttrs}
-      // Forward Slot-merged aria-*/data-* onto the root (e.g. the
-      // aria-haspopup / aria-expanded / aria-controls / data-state a
-      // `Popup.Trigger asChild` stamps when a Button is used as an overlay
-      // trigger). Filtered to the aria-*/data-* subset only — a curated
-      // control is not an arbitrary prop sink. Placed before the explicit
-      // attributes below so Button's own data-*/aria-* always win.
-      {...ariaDataProps(rest)}
-      as="button"
-      asChild={asChild}
-      ref={forwardedRef}
-      type={asChild ? undefined : "button"}
-      data-variant={variant}
-      data-role={role}
-      data-size={size}
-      data-tint={tint}
-      // Always stamp data-disabled (P0.B4): `.lq-button:disabled` can never
-      // match a non-form asChild root (e.g. an <a>), so CSS carries a
-      // `.lq-button[data-disabled]` fallback keyed off this attribute.
-      data-disabled={disabled || undefined}
-      disabled={asChild ? undefined : disabled}
-      // In asChild mode the native attribute is unavailable, so expose the
-      // disabled state to assistive tech via aria-disabled instead — the root
-      // STAYS focusable in this shape (Shape A, docs/api-conventions.md §3).
-      aria-disabled={asChild && disabled ? true : undefined}
-      aria-busy={loading || undefined}
-      aria-label={ariaLabel}
-      aria-labelledby={ariaLabelledby}
-      onClick={handleClick}
-      className={mergedClassName}
-      // Content row lifted above the glass glint; geometry in styles.css (.lq-button-content).
-      contentClassName="lq-button-content"
-      leadingIcon={leadingIcon}
-      trailingIcon={trailingIcon}
-      prefix={!asChild && loading ? <span data-spinner role="status" aria-label="Loading" /> : undefined}
-    >
-      {children}
-    </PressableSurface>
+    <GlassMorphBoundary>
+      <PressableSurface
+        {...glassAttrs}
+        // Forward Slot-merged aria-*/data-* onto the root (e.g. the
+        // aria-haspopup / aria-expanded / aria-controls / data-state a
+        // `Popup.Trigger asChild` stamps when a Button is used as an overlay
+        // trigger). Filtered to the aria-*/data-* subset only — a curated
+        // control is not an arbitrary prop sink. Placed before the explicit
+        // attributes below so Button's own data-*/aria-* always win.
+        {...ariaDataProps(rest)}
+        as="button"
+        asChild={asChild}
+        ref={morphRef}
+        type={asChild ? undefined : "button"}
+        data-variant={variant}
+        data-role={role}
+        data-size={size}
+        data-tint={tint}
+        // Always stamp data-disabled (P0.B4): `.lq-button:disabled` can never
+        // match a non-form asChild root (e.g. an <a>), so CSS carries a
+        // `.lq-button[data-disabled]` fallback keyed off this attribute.
+        data-disabled={disabled || undefined}
+        disabled={asChild ? undefined : disabled}
+        // In asChild mode the native attribute is unavailable, so expose the
+        // disabled state to assistive tech via aria-disabled instead — the root
+        // STAYS focusable in this shape (Shape A, docs/api-conventions.md §3).
+        aria-disabled={asChild && disabled ? true : undefined}
+        aria-busy={loading || undefined}
+        aria-label={ariaLabel}
+        aria-labelledby={ariaLabelledby}
+        onClick={handleClick}
+        className={mergedClassName}
+        // Content row lifted above the glass glint; geometry in styles.css (.lq-button-content).
+        contentClassName="lq-button-content"
+        leadingIcon={leadingIcon}
+        trailingIcon={trailingIcon}
+        prefix={!asChild && loading ? <span data-spinner role="status" aria-label="Loading" /> : undefined}
+      >
+        {children}
+      </PressableSurface>
+    </GlassMorphBoundary>
   )
 }

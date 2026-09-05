@@ -4,7 +4,8 @@
  *
  * No third-party animation runtime ships here: a pure damped-spring integrator
  * and a shared rAF scheduler drive the warp / lens controllers in
- * `@liquidify/glass`. This package is framework-agnostic.
+ * `@liquidify/glass`. This entry is framework-agnostic. React morph components
+ * live in the optional `@liquidify/motion/react` entry.
  */
 export { createScheduler, type FrameCallback, type Scheduler, type SchedulerDeps } from "./scheduler"
 export { isSettled, type SpringParams, type SpringState, stepSpring } from "./spring"
