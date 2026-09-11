@@ -1,3 +1,4 @@
+import { runAxeUnit } from "../../test-utils/axe-unit"
 import "../../test-utils/adaptive-browser"
 import { fireEvent, render, screen } from "@testing-library/react"
 import { expect, it } from "vitest"
@@ -63,4 +64,17 @@ it("can stay expanded inside a minimized bar and retains the same field node", (
   expect(screen.getByLabelText("Draft")).toBe(field)
   expect(field).toHaveValue("edited")
   expect(document.querySelector("[data-minimized]")).toHaveAttribute("data-minimized", "false")
+})
+
+it("provides accessible semantics for composed content", async () => {
+  const { container } = render(
+    <MinimizableBarRegion
+      mode="independent"
+      defaultMinimized
+      expandLabel="Expand actions"
+      items={[{ id: "action", content: <Button>Action</Button> }]}
+      animated={false}
+    />,
+  )
+  expect(await runAxeUnit(container)).toEqual([])
 })

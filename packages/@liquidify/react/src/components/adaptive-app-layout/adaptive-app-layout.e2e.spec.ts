@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test"
+import { expectForcedColorsFocusRing } from "../../test-utils/forced-colors"
 
 const story = (name: string) => `/iframe.html?id=templates-adaptive-app-layout--${name}&viewMode=story`
 async function scroll(page: import("@playwright/test").Page, top: number) {
@@ -94,3 +95,8 @@ for (const width of [640, 768, 1024, 1280, 1536]) {
     }
   })
 }
+
+test("composed controls retain forced-colors focus", async ({ page }) => {
+  await page.goto("/iframe.html?id=templates-adaptive-app-layout--controlled-sidebar&viewMode=story")
+  await expectForcedColorsFocusRing(page, page.getByRole("button", { name: "Workspace", exact: true }))
+})

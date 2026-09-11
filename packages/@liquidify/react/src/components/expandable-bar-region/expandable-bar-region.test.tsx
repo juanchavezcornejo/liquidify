@@ -1,3 +1,4 @@
+import { runAxeUnit } from "../../test-utils/axe-unit"
 import "../../test-utils/adaptive-browser"
 import { fireEvent, render, screen } from "@testing-library/react"
 import { describe, expect, it, vi } from "vitest"
@@ -92,4 +93,15 @@ describe("ExpandableBarRegion", () => {
     expect(focus).toHaveBeenCalledTimes(1)
     expect(screen.getByRole("button", { name: "Expand actions" })).not.toHaveFocus()
   })
+})
+
+it("provides accessible semantics for composed content", async () => {
+  const { container } = render(
+    <ExpandableBarRegion
+      label="Actions"
+      items={[{ id: "action", content: <Button>Action</Button> }]}
+      animated={false}
+    />,
+  )
+  expect(await runAxeUnit(container)).toEqual([])
 })

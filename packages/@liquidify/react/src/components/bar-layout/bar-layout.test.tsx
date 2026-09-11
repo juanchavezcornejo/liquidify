@@ -1,3 +1,4 @@
+import { runAxeUnit } from "../../test-utils/axe-unit"
 import "../../test-utils/adaptive-browser"
 import { fireEvent, render, screen } from "@testing-library/react"
 import { createRef } from "react"
@@ -17,4 +18,9 @@ it("forwards the root ref and preserves child handlers and state", () => {
   expect(field).toHaveValue("edited")
   expect(change).toHaveBeenCalledTimes(1)
   expect(ref.current).toContainElement(field)
+})
+
+it("provides accessible semantics for composed content", async () => {
+  const { container } = render(<BarLayout start={<button type="button">Back</button>} />)
+  expect(await runAxeUnit(container)).toEqual([])
 })

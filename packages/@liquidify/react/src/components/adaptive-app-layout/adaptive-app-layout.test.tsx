@@ -1,3 +1,4 @@
+import { runAxeUnit } from "../../test-utils/axe-unit"
 import "../../test-utils/adaptive-browser"
 import { act, fireEvent, render, renderHook, screen } from "@testing-library/react"
 import { createRef, StrictMode, useRef, useState } from "react"
@@ -342,4 +343,13 @@ it("hydrates the shell without a markup mismatch", () => {
 
 it("releases controller observers and listeners after Strict Mode teardown", () => {
   assertNoLeaks(renderStrictModeTeardown(<BareShell />))
+})
+
+it("provides accessible semantics for composed content", async () => {
+  const { container } = render(
+    <AdaptiveAppLayout sidebar={<p>Workspace</p>}>
+      <h1>Content</h1>
+    </AdaptiveAppLayout>,
+  )
+  expect(await runAxeUnit(container)).toEqual([])
 })
