@@ -66,7 +66,18 @@ else
   # the suite load on one machine (parallel-worker focus stealing, engine
   # timeouts, starved coverage runs). The env skip thins ONLY those nested
   # re-runs; the standalone pytest run (CI checks-self-test) is unaffected.
-  LQ_CHECK_SKIP="e2e_tests,visual_regression,fresh_coverage" python3 -m pytest scripts/ -q
+  #
+  # `env -u GIT_*`: git exports the repository location into every hook it
+  # spawns, and GIT_DIR outranks a subprocess `cwd=`. Inherited, it aims the
+  # throwaway-repo tests (tdd_ordering, force_push_denial, secrets, …) at THIS
+  # repo — a push then rewrote .git/config to core.bare = true plus a stub
+  # [user] section and left fixture files staged. scripts/conftest.py scrubs
+  # the same set in-process; both layers are asserted by
+  # scripts/test_git_env_isolation.py. Keep the two lists in sync.
+  env -u GIT_DIR -u GIT_WORK_TREE -u GIT_INDEX_FILE -u GIT_OBJECT_DIRECTORY \
+      -u GIT_ALTERNATE_OBJECT_DIRECTORIES -u GIT_COMMON_DIR -u GIT_PREFIX \
+      -u GIT_NAMESPACE \
+      LQ_CHECK_SKIP="e2e_tests,visual_regression,fresh_coverage" python3 -m pytest scripts/ -q
 fi
 
 # 5. commit-message lint over the push range (ci: commit-lint job). mutation_probe
