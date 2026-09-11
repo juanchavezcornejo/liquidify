@@ -133,6 +133,224 @@ This is intended for small control clusters and panels, not lists with hundreds 
 
 Reserve a stable layout envelope to anchor a trigger (as the demo does). The decorative paint box follows the animated surfaces beyond the group's layout bounds, but cannot escape clipping on an ancestor. Do not add CSS transitions to item layout geometry—the spring already handles that motion. A group height or width transition can otherwise fight measurements. Initial HTML includes real controls and their individual material without motion; shared paint takes over after client measurement. No client JavaScript is required for the initial control markup or static glass.
 
-The adaptive template uses this primitive for its bottom navigation and trailing actions. Existing navigation policy still controls minimization/hiding; mitosis does not change routes or scroll thresholds. Desktop resizing and sidebar geometry are measured, but this is not a native SwiftUI split-view transition.
+The adaptive template uses this primitive through `MinimizableBarRegion` for default bottom navigation and explicitly enrolled trailing actions, bottom destinations, and search. `useScrollChrome` owns scroll intent and the expanded/minimized/hidden presentation targets; the motion engine owns geometry and interrupted springs. Wide layouts stay expanded unless opted in. The sidebar remains independent and never enrolls in a bar morph group. See [the template contract](./adaptive-app-layouts.md#scroll-minimization-contract) for callbacks, focus, custom regions, and limitations.
 
 See `apps/playground/src/stories/GlassMorph.stories.tsx` for separated/united/compact arrangements and `packages/@liquidify/motion/src/GlassMorphGroup.tsx` for the implementation. Tests cover geometry, interrupted springs, cleanup, reduced motion, focus recovery, and Chromium/WebKit interactions.
+
+## Expandable action buttons
+
+[Open the configurable demo](http://localhost:6006/?path=/story/motion-mitosis--expandable-actions)
+or [compare all four layouts](http://localhost:6006/?path=/story/motion-mitosis--expandable-actions-comparison).
+Choose a vertical stack or horizontal row, above or below the trigger, with two
+or three actions. This is a composition of existing primitives, not a new public
+component. It follows the persistent-trigger interaction shown in
+[Apple's Landmarks demonstration at 19:51](https://developer.apple.com/videos/play/wwdc2025/323/?time=1191).
+
+The trigger keeps its position because the grid reserves the expanded footprint
+even when the actions are hidden. Each action names `sourceId="trigger"`, so both
+entry and exit use that surface. The 24px layout gap is separate from the 16px
+connection distance: buttons finish separated. Adjust the layout in CSS rather
+than adding CSS transitions to the engine's geometry.
+
+Copy this component and the CSS below. Load the published component stylesheet
+and morph stylesheet once at the application boundary. The component stylesheet
+includes Liquidify's token and glass styles. The `Icon` custom-glyph slot supplies
+the small plus/close paths; action icons come from the existing registry.
+
+```tsx
+"use client"
+
+import { useId, useRef, useState } from "react"
+import { GlassPrimitive } from "@liquidify/glass"
+import { GlassMorphGroup, GlassMorphItem } from "@liquidify/motion/react"
+import { Button, Icon } from "@liquidify/react"
+import "@liquidify/react/styles.css"
+import "@liquidify/motion/morph.css"
+import "./expandable-actions.css"
+
+interface ExpandableActionsOptions {
+  side: "top" | "bottom"
+  arrangement: "stack" | "row"
+  actionCount: 2 | 3
+}
+
+const demoActions = [
+  { id: "save", label: "Save", icon: "bookmark" },
+  { id: "search", label: "Search", icon: "search" },
+  { id: "confirm", label: "Confirm", icon: "checkmark" },
+] as const
+
+export function ExpandableActionButtons({ side, arrangement, actionCount }: ExpandableActionsOptions) {
+  const [open, setOpen] = useState(false)
+  const [selection, setSelection] = useState({ label: "", count: 0 })
+  const triggerRef = useRef<HTMLButtonElement>(null)
+  const contentId = useId()
+  const actions = (
+    <div id={contentId} className="lq-expandable-actions-content">
+      {demoActions.slice(0, actionCount).map((action) => (
+        <GlassMorphItem
+          key={action.id}
+          morphId={action.id}
+          sourceId="trigger"
+          returnFocusRef={triggerRef}
+          present={open}
+          keepMounted
+        >
+          <Button
+            variant="glass"
+            size="large"
+            aria-label={action.label}
+            onPress={() => {
+              setSelection((previous) => ({ label: action.label, count: previous.count + 1 }))
+              setOpen(false)
+              triggerRef.current?.focus({ preventScroll: true })
+            }}
+          >
+            <Icon name={action.icon} />
+          </Button>
+        </GlassMorphItem>
+      ))}
+    </div>
+  )
+  return (
+    <div className="lq-expandable-actions-example">
+      <GlassMorphGroup
+        materialComponent={GlassPrimitive}
+        spacing={16}
+        transitionKey={`${side}-${arrangement}-${actionCount}`}
+        className="lq-expandable-actions"
+        data-side={side}
+        data-arrangement={arrangement}
+        data-count={actionCount}
+        role="group"
+        aria-label={`${side} ${arrangement} actions`}
+        onKeyDown={(event) => {
+          if (event.key === "Escape" && !event.defaultPrevented && !event.nativeEvent.isComposing && open) {
+            event.preventDefault()
+            setOpen(false)
+            triggerRef.current?.focus({ preventScroll: true })
+          }
+        }}
+      >
+        {side === "top" && actions}
+        <GlassMorphItem morphId="trigger" className="lq-expandable-actions-trigger">
+          <Button
+            ref={triggerRef}
+            variant="glass"
+            size="large"
+            aria-label={open ? "Close actions" : "Expand actions"}
+            aria-expanded={open}
+            aria-controls={contentId}
+            onPress={() => setOpen((value) => !value)}
+          >
+            <Icon
+              name={open ? "xmark" : "plus"}
+              glyph={
+                <path
+                  d={open ? "M6 6l12 12M18 6 6 18" : "M12 5v14M5 12h14"}
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                />
+              }
+            />
+          </Button>
+        </GlassMorphItem>
+        {side === "bottom" && actions}
+      </GlassMorphGroup>
+      <p role="status" aria-live="polite" aria-atomic="true" className="lq-expandable-actions-status">
+        {selection.count
+          ? `${selection.label} selected · ${selection.count} ${selection.count === 1 ? "action" : "actions"}`
+          : "Choose an action."}
+      </p>
+    </div>
+  )
+}
+```
+
+```tsx
+<ExpandableActionButtons side="top" arrangement="stack" actionCount={3} />
+<ExpandableActionButtons side="bottom" arrangement="row" actionCount={2} />
+```
+
+Save the following as `expandable-actions.css`:
+
+```css
+.lq-expandable-actions-example {
+  display: grid;
+  justify-items: center;
+  gap: var(--lq-space-24);
+}
+.lq-expandable-actions {
+  --action-size: var(--lq-space-48);
+  --action-gap: var(--lq-space-24);
+  --action-count: 3;
+  --actions-extent: calc(var(--action-count) * var(--action-size) + (var(--action-count) - 1) * var(--action-gap));
+  --actions-height: var(--actions-extent);
+  display: grid;
+  justify-items: center;
+  grid-template-rows: var(--actions-height) var(--action-size);
+  gap: var(--action-gap);
+}
+.lq-expandable-actions[data-count="2"] {
+  --action-count: 2;
+}
+.lq-expandable-actions[data-arrangement="row"] {
+  --actions-height: var(--action-size);
+}
+.lq-expandable-actions[data-side="bottom"] {
+  grid-template-rows: var(--action-size) var(--actions-height);
+}
+.lq-expandable-actions-content {
+  position: relative;
+  display: grid;
+  grid-template-rows: repeat(var(--action-count), var(--action-size));
+  grid-template-columns: var(--action-size);
+  gap: var(--action-gap);
+  block-size: var(--actions-height);
+}
+.lq-expandable-actions[data-arrangement="row"] .lq-expandable-actions-content {
+  grid-template-rows: var(--action-size);
+  grid-template-columns: repeat(var(--action-count), var(--action-size));
+}
+.lq-expandable-actions .lq-glass-morph-item,
+.lq-expandable-actions .lq-button {
+  inline-size: var(--action-size);
+  block-size: var(--action-size);
+}
+.lq-expandable-actions .lq-button {
+  padding: 0;
+  border-radius: 50%;
+}
+.lq-expandable-actions-status {
+  margin: 0;
+  text-align: center;
+}
+```
+
+### Interaction contract
+
+- Opening retains focus on the trigger. DOM order follows the visual order:
+  upward actions precede the trigger, downward actions follow it. Use Tab and
+  Shift+Tab for navigation (Option+Tab in Safari when required by its keyboard
+  navigation settings). These are ordinary buttons, not menu items.
+- Selecting an action updates the demo's polite status message, collapses the
+  actions, and returns focus to the trigger. Replace that demo state update with
+  the application's action; the recipe does not perform external operations.
+- The trigger and Escape close the disclosure; outside clicks leave it open.
+  Escape respects an already-handled event and IME composition. Every instance
+  has a unique controlled-region ID and independent state.
+- `present` keeps the exit lifecycle alive; `keepMounted` preserves control
+  identity. Exiting actions immediately become inert and hidden from accessibility
+  navigation. Rapid reversals retain the current motion, and reduced motion
+  settles immediately through the existing engine.
+
+The row example uses source-based geometry interpolation, including diagonal
+travel for outer buttons. The current engine only connects nearby, roughly
+aligned horizontal or vertical shapes; it does not guarantee a diagonal neck
+between every outer action and the trigger. The existing shared material also
+retains the refraction and edge-rim limits described above. These demos improve
+interaction coverage without changing that renderer or claiming native visual
+parity. Keep the reserved area inside its parent's visible bounds: ancestor
+clipping still clips the effect.

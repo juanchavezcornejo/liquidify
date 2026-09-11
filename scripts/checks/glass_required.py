@@ -40,6 +40,9 @@ GLASS_MARKERS = ("useGlass", "lq-glass", "GlassPrimitive")
 # here; they continue to satisfy this checker via GLASS_MARKERS.
 NON_GLASS_EXEMPT: frozenset[str] = frozenset({
     "empty-state",
+    # Placement primitives own no material; their caller-supplied controls do.
+    "bar-layout",
+    "app-bar",
 })
 
 

@@ -34,3 +34,5 @@ function App() {
 ## Components
 
 Every component lives in `src/components/<name>/` as exactly five files: `spec.md`, `<name>.tsx`, `<name>.test.tsx`, `<name>.stories.tsx`, `<name>.e2e.spec.ts`.
+
+Adaptive application shells and independent bar interactions: [composition guide](../../../docs/adaptive-layout-api.md).

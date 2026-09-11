@@ -26,7 +26,7 @@ import type { ReactNode } from "react"
 import { describe, expect, it, vi } from "vitest"
 import { describeControlledStateContract } from "../../shared/use-controllable-state.matrix"
 import { runAxeUnit } from "../../test-utils/axe-unit"
-import { Tabs, type TabsItemProps, type TabsProps } from "./tabs"
+import { Tabs, type TabsItemTabProps, type TabsProps } from "./tabs"
 
 const LABEL = { name: "Main" }
 
@@ -35,7 +35,7 @@ const LABEL = { name: "Main" }
  * (disable it, badge it, swap its icon) without hand-writing the whole child
  * list. `renderItems` turns the table back into `Tabs.Item` children.
  */
-interface Fixture extends Omit<TabsItemProps, "children"> {
+interface Fixture extends Omit<TabsItemTabProps, "children"> {
   readonly content: ReactNode
 }
 
@@ -713,6 +713,39 @@ describe("Tabs — content ownership (Q7 resolved: Tabs owns the tabpanel region
   })
 })
 
+describe("Tabs — content placement (spec ## Variants)", () => {
+  /** True when `first` precedes `second` in document order. */
+  const precedes = (first: Element, second: Element): boolean =>
+    (first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0
+
+  it("defaults to content above the bar (the reference bottom tab bar)", () => {
+    const { container } = render(labelled())
+    expect(container.querySelector(".lq-tabs")).toHaveAttribute("data-content-placement", "top")
+    expect(precedes(screen.getByRole("tabpanel"), screen.getByRole("tablist", LABEL))).toBe(true)
+  })
+
+  it("contentPlacement='bottom' renders the bar first and the panel after it", () => {
+    const { container } = render(labelled({ contentPlacement: "bottom" }))
+    expect(container.querySelector(".lq-tabs")).toHaveAttribute("data-content-placement", "bottom")
+    expect(precedes(screen.getByRole("tablist", LABEL), screen.getByRole("tabpanel"))).toBe(true)
+  })
+
+  it("keeps the tab ↔ panel wiring and selection intact when the content sits below", () => {
+    render(labelled({ contentPlacement: "bottom" }))
+    fireEvent.click(screen.getByRole("tab", { name: "Library" }))
+    const selected = screen.getByRole("tab", { name: "Library" })
+    const panel = screen.getByRole("tabpanel")
+    expect(panel).toHaveTextContent("Library panel")
+    expect(selected).toHaveAttribute("aria-controls", panel.id)
+    expect(panel).toHaveAttribute("aria-labelledby", selected.id)
+  })
+
+  it("has no axe violations with the content below the bar", async () => {
+    const { container } = render(labelled({ contentPlacement: "bottom" }))
+    await runAxeUnit(container)
+  })
+})
+
 describe("Tabs — tint (ADR-0024)", () => {
   it("defaults the selected chip/label accent to system blue", () => {
     render(labelled())
@@ -746,5 +779,279 @@ describe("Tabs — within helper sanity (multi-instance isolation)", () => {
     const b = within(screen.getByTestId("b"))
     expect(a.getByRole("tab", { name: "Watch Now" })).toHaveAttribute("aria-selected", "true")
     expect(b.getByRole("tab", { name: "Search" })).toHaveAttribute("aria-selected", "true")
+  })
+})
+
+// ---------------------------------------------------------------------------
+// Navigation mode (spec ## Variants "Navigation mode", 2026-08-21): an
+// all-`href` bar is a <nav> landmark of real anchors — APG *navigation*, not
+// APG Tabs. Selection is route-derived via the controlled `value`; a plain
+// left-click is intercepted for SPA routing only when `onChange` is wired (or
+// the selection is controlled); modified clicks stay native.
+/**
+ * Fire a click and report whether ANY handler on the component side prevented
+ * it. Observed at the document.body bubble phase — after React's root-container
+ * delegation (so the component's preventDefault is visible) but BEFORE the
+ * vitest.setup.ts navigation suppressor on `document`, whose preventDefault is
+ * harness noise, not component behaviour.
+ */
+const clickWasPrevented = (element: HTMLElement, init?: MouseEventInit): boolean => {
+  let prevented = false
+  const observe = (event: Event): void => {
+    prevented = event.defaultPrevented
+  }
+  document.body.addEventListener("click", observe)
+  try {
+    fireEvent.click(element, init)
+  } finally {
+    document.body.removeEventListener("click", observe)
+  }
+  return prevented
+}
+
+const navBar = (props: Partial<TabsProps> = {}) => (
+  <Tabs aria-label="Main navigation" {...props}>
+    <Tabs.Item href="/home" label="Home" icon={<svg data-testid="nav-home-icon" />} />
+    <Tabs.Item href="/docs" label="Docs" icon={<svg data-testid="nav-docs-icon" />} />
+    <Tabs.Item href="/search" label="Search" icon={<svg data-testid="nav-search-icon" />} />
+  </Tabs>
+)
+
+describe("Tabs — navigation mode: anatomy & ARIA (APG navigation, not APG Tabs)", () => {
+  it("renders a <nav> landmark with the accessible name and one anchor per item, in order", () => {
+    render(navBar())
+    const nav = screen.getByRole("navigation", { name: "Main navigation" })
+    const links = within(nav).getAllByRole("link")
+    expect(links.map((a) => a.getAttribute("href"))).toEqual(["/home", "/docs", "/search"])
+    expect(links.map((a) => a.textContent)).toEqual(["Home", "Docs", "Search"])
+  })
+
+  it("emits NO tablist / tab / tabpanel roles and no aria-selected", () => {
+    render(navBar({ value: "/docs" }))
+    expect(screen.queryByRole("tablist")).not.toBeInTheDocument()
+    expect(screen.queryByRole("tab")).not.toBeInTheDocument()
+    expect(screen.queryByRole("tabpanel")).not.toBeInTheDocument()
+    for (const link of screen.getAllByRole("link")) {
+      expect(link).not.toHaveAttribute("aria-selected")
+      expect(link).not.toHaveAttribute("aria-controls")
+    }
+  })
+
+  it("marks exactly the matching link aria-current='page' and stamps data-has-selection", () => {
+    render(navBar({ value: "/docs" }))
+    expect(screen.getByRole("link", { name: "Docs" })).toHaveAttribute("aria-current", "page")
+    expect(screen.getByRole("link", { name: "Home" })).not.toHaveAttribute("aria-current")
+    expect(screen.getByRole("link", { name: "Search" })).not.toHaveAttribute("aria-current")
+    expect(screen.getByRole("navigation")).toHaveAttribute("data-has-selection")
+  })
+
+  it("an unmatched controlled value selects nothing: no aria-current, no data-has-selection", () => {
+    render(navBar({ value: "/nowhere" }))
+    expect(screen.queryAllByRole("link").some((a) => a.hasAttribute("aria-current"))).toBe(false)
+    expect(screen.getByRole("navigation")).not.toHaveAttribute("data-has-selection")
+  })
+
+  it("the root stamps data-mode='navigation'", () => {
+    const { container } = render(navBar())
+    expect(container.querySelector(".lq-tabs")).toHaveAttribute("data-mode", "navigation")
+  })
+
+  it("every anchor is a natural tab stop — no roving tabindex", () => {
+    render(navBar({ value: "/docs" }))
+    for (const link of screen.getAllByRole("link")) {
+      expect(link).not.toHaveAttribute("tabindex")
+    }
+  })
+
+  it("axe: the navigation bar has no blocking violations", async () => {
+    const { container } = render(navBar({ value: "/docs" }))
+    expect(await runAxeUnit(container)).toEqual([])
+  })
+})
+
+describe("Tabs — navigation mode: click contract", () => {
+  it("a plain left-click is prevented and fires onChange with the item identity (its href)", () => {
+    const onChange = vi.fn()
+    render(navBar({ value: "/home", onChange }))
+    expect(clickWasPrevented(screen.getByRole("link", { name: "Docs" }))).toBe(true)
+    expect(onChange).toHaveBeenCalledTimes(1)
+    expect(onChange).toHaveBeenCalledWith("/docs")
+  })
+
+  it("a same-value plain click is prevented but fires no onChange (ADR-0015 no-op)", () => {
+    const onChange = vi.fn()
+    render(navBar({ value: "/docs", onChange }))
+    expect(clickWasPrevented(screen.getByRole("link", { name: "Docs" }))).toBe(true)
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    ["metaKey", { metaKey: true }],
+    ["ctrlKey", { ctrlKey: true }],
+    ["shiftKey", { shiftKey: true }],
+    ["altKey", { altKey: true }],
+    ["non-primary button", { button: 1 }],
+  ])("a %s-modified click is fully native: not prevented, no onChange", (_name, init) => {
+    const onChange = vi.fn()
+    render(navBar({ value: "/home", onChange }))
+    expect(clickWasPrevented(screen.getByRole("link", { name: "Docs" }), init)).toBe(false)
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it("with no onChange and no controlled value, a plain click navigates natively (not prevented)", () => {
+    render(navBar())
+    expect(clickWasPrevented(screen.getByRole("link", { name: "Docs" }))).toBe(false)
+  })
+
+  it("a per-item disabled anchor is aria-disabled and its click is prevented", () => {
+    const onChange = vi.fn()
+    render(
+      <Tabs aria-label="Main navigation" value="/home" onChange={onChange}>
+        <Tabs.Item href="/home" label="Home" icon={<svg />} />
+        <Tabs.Item href="/docs" label="Docs" icon={<svg />} disabled />
+      </Tabs>,
+    )
+    const docs = screen.getByRole("link", { name: "Docs" })
+    expect(docs).toHaveAttribute("aria-disabled", "true")
+    expect(clickWasPrevented(docs)).toBe(true)
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it("whole-control disabled: every anchor is aria-disabled, tabIndex=-1, and clicks are prevented", () => {
+    const onChange = vi.fn()
+    render(navBar({ value: "/home", onChange, disabled: true }))
+    for (const link of screen.getAllByRole("link")) {
+      expect(link).toHaveAttribute("aria-disabled", "true")
+      expect(link).toHaveAttribute("tabindex", "-1")
+      expect(clickWasPrevented(link)).toBe(true)
+    }
+    expect(onChange).not.toHaveBeenCalled()
+  })
+})
+
+describe("Tabs — navigation mode: collection & prop validations", () => {
+  it("dev-errors on mixed href / non-href children and drops the minority arm", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {})
+    try {
+      render(
+        <Tabs aria-label="Main navigation">
+          <Tabs.Item href="/home" label="Home" icon={<svg />} />
+          <Tabs.Item value="stray" label="Stray" icon={<svg />}>
+            stray panel
+          </Tabs.Item>
+          <Tabs.Item href="/docs" label="Docs" icon={<svg />} />
+        </Tabs>,
+      )
+      const messages = error.mock.calls.map((c) => c.join(" ")).join("\n")
+      expect(messages).toMatch(/all-tab or all-link/i)
+      expect(screen.getAllByRole("link")).toHaveLength(2)
+      expect(screen.queryByRole("tab")).not.toBeInTheDocument()
+    } finally {
+      error.mockRestore()
+    }
+  })
+
+  it("dev-errors on nav-item children and never renders them", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {})
+    try {
+      render(
+        <Tabs aria-label="Main navigation">
+          {/* @ts-expect-error — children are type-excluded on the nav arm; JS consumers can still pass them */}
+          <Tabs.Item href="/home" label="Home" icon={<svg />}>
+            rogue panel
+          </Tabs.Item>
+        </Tabs>,
+      )
+      const messages = error.mock.calls.map((c) => c.join(" ")).join("\n")
+      expect(messages).toMatch(/renders no panel/i)
+      expect(screen.queryByText("rogue panel")).not.toBeInTheDocument()
+    } finally {
+      error.mockRestore()
+    }
+  })
+
+  it("dev-errors on defaultValue in navigation mode and ignores it — nothing is selected", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {})
+    try {
+      render(navBar({ defaultValue: "/docs" }))
+      const messages = error.mock.calls.map((c) => c.join(" ")).join("\n")
+      expect(messages).toMatch(/`defaultValue` is invalid in navigation mode/i)
+      expect(screen.queryAllByRole("link").some((a) => a.hasAttribute("aria-current"))).toBe(false)
+    } finally {
+      error.mockRestore()
+    }
+  })
+
+  it("dev-errors on contentPlacement in navigation mode and ignores it", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {})
+    try {
+      render(navBar({ contentPlacement: "bottom" }))
+      const messages = error.mock.calls.map((c) => c.join(" ")).join("\n")
+      expect(messages).toMatch(/`contentPlacement` is invalid in navigation mode/i)
+    } finally {
+      error.mockRestore()
+    }
+  })
+
+  it("a per-item `value` overrides the href as the identity", () => {
+    const onChange = vi.fn()
+    render(
+      <Tabs aria-label="Main navigation" value="docs-id" onChange={onChange}>
+        <Tabs.Item href="/home" value="home-id" label="Home" icon={<svg />} />
+        <Tabs.Item href="/docs" value="docs-id" label="Docs" icon={<svg />} />
+      </Tabs>,
+    )
+    expect(screen.getByRole("link", { name: "Docs" })).toHaveAttribute("aria-current", "page")
+    fireEvent.click(screen.getByRole("link", { name: "Home" }))
+    expect(onChange).toHaveBeenCalledWith("home-id")
+  })
+})
+
+describe("Tabs — navigation mode: press feel (bloom only, no drag)", () => {
+  it("a press on an enabled link blooms the magnifier and deflates on its own — no capture, no commit", () => {
+    vi.useFakeTimers()
+    try {
+      const onChange = vi.fn()
+      render(navBar({ value: "/home", onChange }))
+      const bar = screen.getByRole("navigation", { name: "Main navigation" })
+      fireEvent.pointerDown(screen.getByRole("link", { name: "Docs" }))
+      act(() => vi.advanceTimersByTime(64))
+      expect(bar).toHaveAttribute("data-state", "dragging")
+      // No selection was committed by the press — that belongs to the click contract.
+      expect(onChange).not.toHaveBeenCalled()
+      // The deflate is self-armed: the burst settles without a pointerup handler.
+      act(() => vi.advanceTimersByTime(2000))
+      expect(bar).toHaveAttribute("data-state", "idle")
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it("a press on a disabled link, the bar background, or a disabled bar does not bloom", () => {
+    vi.useFakeTimers()
+    try {
+      const { unmount } = render(
+        <Tabs aria-label="Main navigation" value="/home">
+          <Tabs.Item href="/home" label="Home" icon={<svg />} />
+          <Tabs.Item href="/docs" label="Docs" icon={<svg />} disabled />
+        </Tabs>,
+      )
+      const bar = screen.getByRole("navigation", { name: "Main navigation" })
+      fireEvent.pointerDown(screen.getByRole("link", { name: "Docs" }))
+      act(() => vi.advanceTimersByTime(64))
+      expect(bar).toHaveAttribute("data-state", "idle")
+      fireEvent.pointerDown(bar)
+      act(() => vi.advanceTimersByTime(64))
+      expect(bar).toHaveAttribute("data-state", "idle")
+      unmount()
+
+      render(navBar({ value: "/home", disabled: true }))
+      const disabledBar = screen.getByRole("navigation", { name: "Main navigation" })
+      fireEvent.pointerDown(screen.getByRole("link", { name: "Docs" }))
+      act(() => vi.advanceTimersByTime(64))
+      expect(disabledBar).toHaveAttribute("data-state", "disabled")
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })

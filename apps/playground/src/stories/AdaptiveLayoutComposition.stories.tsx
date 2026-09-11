@@ -1,0 +1,213 @@
+import { GlassPrimitive } from "@liquidify/glass"
+import {
+  AdaptiveAppLayout,
+  type AdaptiveBarState,
+  AdaptiveLayoutProvider,
+  AppBar,
+  Button,
+  ExpandableBarRegion,
+  MinimizableBarRegion,
+  TextField,
+  useAdaptiveAppLayout,
+  useAdaptiveLayoutInteraction,
+} from "@liquidify/react"
+import type { Meta, StoryObj } from "@storybook/react"
+import { useRef, useState } from "react"
+import { createPortal } from "react-dom"
+import "./adaptive-layout-composition.css"
+
+const meta = { title: "Templates/Adaptive app layout", parameters: { layout: "fullscreen" } } satisfies Meta
+export default meta
+type Story = StoryObj<typeof meta>
+
+function Content() {
+  return (
+    <div className="lq-adaptive-composition-content">
+      <h1>Your application, your interactions</h1>
+      <p>Scroll, edit a draft, and use the two groups independently. Each control owns its action.</p>
+      {Array.from({ length: 24 }, (_, i) => `Section ${i + 1}`).map((heading) => (
+        <section key={heading}>
+          <h2>{heading}</h2>
+          <p>Application content stays mounted while layout presentation changes.</p>
+        </section>
+      ))}
+    </div>
+  )
+}
+
+function ActionGroup({ label, side }: { label: string; side: "top" | "bottom" }) {
+  const [count, setCount] = useState(0)
+  return (
+    <ExpandableBarRegion
+      label={label}
+      side={side}
+      items={[
+        {
+          id: "increment",
+          content: (
+            <Button variant="glass" onPress={() => setCount((n) => n + 1)}>
+              Count {count}
+            </Button>
+          ),
+        },
+        {
+          id: "done",
+          content: ({ close }) => (
+            <Button variant="glass" onPress={close}>
+              Done
+            </Button>
+          ),
+        },
+      ]}
+    />
+  )
+}
+
+export const IndependentActionGroups: Story = {
+  name: "Reusable · Independent action groups",
+  render: () => (
+    <AdaptiveAppLayout
+      title="Independent actions"
+      showSidebar={false}
+      topBar={{ end: <ActionGroup label="Top actions" side="bottom" /> }}
+      bottomBar={{
+        center: <TextField aria-label="Application draft" placeholder="Your draft" />,
+        end: <ActionGroup label="Bottom actions" side="top" />,
+      }}
+    >
+      <Content />
+    </AdaptiveAppLayout>
+  ),
+}
+
+export const IndependentBars: Story = {
+  name: "Reusable · Independent scroll policies",
+  render: () => (
+    <AdaptiveAppLayout
+      title="Independent bars"
+      showSidebar={false}
+      topBar={{ scrollBehavior: "pinned", end: <Button onPress={() => {}}>Always available</Button> }}
+      bottomBar={{
+        scrollBehavior: "minimize",
+        center: (
+          <MinimizableBarRegion
+            grow
+            expandLabel="Restore draft"
+            items={[
+              {
+                id: "draft",
+                content: <TextField aria-label="Retained draft" placeholder="This draft survives minimization" />,
+              },
+            ]}
+          />
+        ),
+      }}
+    >
+      <Content />
+    </AdaptiveAppLayout>
+  ),
+}
+
+function SidebarExample() {
+  const [open, setOpen] = useState(true)
+  return (
+    <AdaptiveAppLayout
+      title="Controlled sidebar"
+      sidebarOpen={open}
+      onSidebarOpenChange={setOpen}
+      sidebar={
+        <div className="lq-adaptive-composition-panel">
+          <h2>Workspace</h2>
+          <Button onPress={() => setOpen(false)}>Close from sidebar</Button>
+        </div>
+      }
+      sidebarToggle={(layout) => (
+        <Button variant="glass" aria-expanded={layout?.sidebarOpen} onPress={() => setOpen((value) => !value)}>
+          Workspace
+        </Button>
+      )}
+      topBar={{ end: <Button onPress={() => setOpen((value) => !value)}>Toggle externally</Button> }}
+    >
+      <Content />
+    </AdaptiveAppLayout>
+  )
+}
+export const ControlledSidebar: Story = { name: "Reusable · Controlled sidebar", render: () => <SidebarExample /> }
+
+function PortalEditor({ close }: { close: () => void }) {
+  useAdaptiveLayoutInteraction({ active: true, target: "bottom" })
+  return createPortal(
+    <GlassPrimitive className="lq-adaptive-composition-editor">
+      <TextField aria-label="Portaled draft" placeholder="Edit while the bottom bar stays available" />
+      <Button onPress={close}>Close editor</Button>
+    </GlassPrimitive>,
+    document.body,
+  )
+}
+function PortalExample() {
+  const [editing, setEditing] = useState(false)
+  return (
+    <AdaptiveAppLayout
+      title="Explicit overlay registration"
+      showSidebar={false}
+      topBar={{ scrollBehavior: "hide", end: <Button onPress={() => setEditing(true)}>Open editor</Button> }}
+      bottomBar={{ scrollBehavior: "hide", center: <Button>Bottom controls</Button> }}
+    >
+      <Content />
+      {editing && <PortalEditor close={() => setEditing(false)} />}
+    </AdaptiveAppLayout>
+  )
+}
+export const PortalInteraction: Story = { name: "Reusable · Portaled editor", render: () => <PortalExample /> }
+
+function HeadlessExample() {
+  const rootRef = useRef<HTMLElement>(null)
+  const scrollRef = useRef<HTMLElement>(null)
+  const [top, setTop] = useState<AdaptiveBarState>("expanded")
+  const controller = useAdaptiveAppLayout({
+    rootRef,
+    scrollRef,
+    topBar: { state: top, onStateChange: setTop },
+    bottomBar: { scrollBehavior: "hide" },
+  })
+  return (
+    <AdaptiveLayoutProvider controller={controller}>
+      <section {...controller.getRootProps({ className: "lq-adaptive-headless" })}>
+        <AppBar
+          {...controller.getBarProps("top")}
+          placement="top"
+          className="lq-adaptive-headless-bar"
+          slots={{
+            start: <strong>Existing page shell</strong>,
+            end: <Button onPress={() => setTop("expanded")}>Restore</Button>,
+          }}
+        />
+        <main
+          {...controller.getScrollProps({
+            className: "lq-adaptive-headless-scroll",
+            "aria-label": "Custom scroll surface",
+          })}
+        >
+          <Content />
+        </main>
+        <AppBar
+          {...controller.getBarProps("bottom")}
+          placement="bottom"
+          className="lq-adaptive-headless-bar"
+          style={{ visibility: controller.bottomBarState === "hidden" ? "hidden" : "visible" }}
+          slots={{ center: <Button onPress={() => controller.expand("bottom")}>Independent bottom controls</Button> }}
+        />
+      </section>
+    </AdaptiveLayoutProvider>
+  )
+}
+export const HeadlessShell: Story = { name: "Reusable · Headless custom shell", render: () => <HeadlessExample /> }
+
+export const DefaultReusableLayout: Story = {
+  name: "Reusable · Default layout",
+  render: () => (
+    <AdaptiveAppLayout title="Adaptive workspace" navigation={<Button>Workspace</Button>}>
+      <Content />
+    </AdaptiveAppLayout>
+  ),
+}

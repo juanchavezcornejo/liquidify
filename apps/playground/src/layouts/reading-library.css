@@ -187,3 +187,10 @@
     gap: 3rem 2rem;
   }
 }
+
+.lq-adaptive-app:has(.lq-reading-page) {
+  --app-ink: light-dark(#1d1d1f, #f5f5f7);
+  --app-muted: light-dark(#68686d, #aaaab0);
+  --app-paper: light-dark(#faf9f6, #1c1c1e);
+  --app-accent: light-dark(#5856d6, #a5a4ff);
+}

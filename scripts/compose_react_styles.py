@@ -75,34 +75,34 @@ SECTIONS: list[tuple[int, str]] = [
                                      # Menu block was cut inside picker's line
                                      # range by mistake — it paints .lq-menu-*
                                      # selectors that `menu` (not `picker`) owns.
-    (4501, "_shared_forced_colors"),  # forced-colors focus-ring fallback
-    (4539, "text"),
-    (4733, "_shared_overlay"),
-    (4843, "_shared_modal"),
-    (4895, "sheet"),
-    (5046, "_shared_popup"),
-    (5212, "alert"),
-    (5327, "dialog"),
-    (5467, "action-sheet"),
-    (5584, "popover"),
-    (5622, "tooltip"),
-    (5645, "_shared_menu_row"),
-    (5704, "context-menu"),
-    (5759, "menu"),
-    (5891, "empty-state"),
-    (5999, "gauge"),
-    (6460, "disclosure-group"),
-    (6649, "labeled-content"),
-    (6702, "link"),
-    (6762, "label"),
-    (6805, "group-box"),
-    (6884, "_shared_solid"),
-    (6963, "_shared_card"),
-    (6991, "form"),
-    (7105, "divider"),
-    (7146, "date-picker"),
-    (7399, "page-control"),
-    (7542, "banner"),
+    (4482, "_shared_forced_colors"),  # forced-colors focus-ring fallback
+    (4520, "text"),
+    (4714, "_shared_overlay"),
+    (4824, "_shared_modal"),
+    (4876, "sheet"),
+    (5027, "_shared_popup"),
+    (5193, "alert"),
+    (5308, "dialog"),
+    (5448, "action-sheet"),
+    (5565, "popover"),
+    (5603, "tooltip"),
+    (5626, "_shared_menu_row"),
+    (5685, "context-menu"),
+    (5740, "menu"),
+    (5883, "empty-state"),
+    (5991, "gauge"),
+    (6452, "disclosure-group"),
+    (6641, "labeled-content"),
+    (6694, "link"),
+    (6754, "label"),
+    (6797, "group-box"),
+    (6876, "_shared_solid"),
+    (6955, "_shared_card"),
+    (6983, "form"),
+    (7097, "divider"),
+    (7138, "date-picker"),
+    (7391, "page-control"),
+    (7534, "banner"),
     # SearchField removed (SwiftUI has no SearchField view — `.searchable` is a
     # container modifier): TextField absorbed the search surface (leading icon,
     # in-field clear, type="search", Enter-submits / Escape-clears), so its whole
@@ -111,10 +111,14 @@ SECTIONS: list[tuple[int, str]] = [
     # banner-to-banner block was cut from styles.css too.
     (7781, "text-editor"),
     (7947, "tabs"),
-    (8302, "color-picker"),
-    (8446, "panel"),
-    (8498, "sidebar"),
-    (8713, "control-group"),
+    (8331, "color-picker"),
+    (8475, "panel"),
+    (8527, "sidebar"),
+    (8741, "control-group"),
+    (8869, "bar-layout"),
+    (8977, "minimizable-bar-region"),
+    (9010, "expandable-bar-region"),
+    (9038, "adaptive-app-layout"),
 ]
 
 # Components that reuse another component's selectors as descendants (genuine
@@ -133,9 +137,12 @@ COMPONENT_DEPS: dict[str, list[str]] = {
     "tabs": ["icon", "text"],
     # Menu's rows are the shared MenuRow primitive, which renders Picker's
     # `.lq-picker-option` class verbatim (menu-row.tsx).
-    "menu": ["picker"],
+    "menu": ["button", "picker"],
     # Sidebar composes plain Button rows, decorative Icons, and Text labels.
     "sidebar": ["button", "icon", "text"],
+    "minimizable-bar-region": ["button"],
+    "expandable-bar-region": ["button"],
+    "adaptive-app-layout": ["bar-layout", "minimizable-bar-region", "button", "icon", "text"],
 }
 
 SHARED_HEADER = """\

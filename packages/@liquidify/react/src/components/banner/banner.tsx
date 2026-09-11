@@ -69,7 +69,7 @@
  * ```
  */
 import { useGlass } from "@liquidify/glass"
-import { type ReactElement, type ReactNode, type Ref, useId } from "react"
+import { Children, type ReactElement, type ReactNode, type Ref, useId } from "react"
 import { Icon } from "../../icon"
 import type { PresentationalProps } from "../../liquid-component-props"
 import { resolveCollection } from "../../shared/collection/collection"
@@ -179,11 +179,17 @@ export interface BannerAction {
 
 /** Props for {@link Banner}. */
 export interface BannerProps extends PresentationalProps<HTMLDivElement> {
-  /** The bar's primary text — required, the `aria-labelledby` target. */
-  readonly title: string
+  /** The bar's primary content — required, the `aria-labelledby` target. */
+  readonly title: ReactNode
 
   /** Optional secondary copy; the `aria-describedby` target. */
   readonly message?: string | ReactNode
+
+  /**
+   * Optional bulleted supporting points. Each item receives the same native
+   * Banner message typography configured through `messageProps`.
+   */
+  readonly items?: readonly ReactNode[]
 
   /**
    * Leading status glyph. An SF-Symbol-style name string or a node; when
@@ -280,6 +286,7 @@ export interface BannerProps extends PresentationalProps<HTMLDivElement> {
 export const Banner = ({
   title,
   message,
+  items,
   icon,
   status = "info",
   actions,
@@ -319,7 +326,7 @@ export const Banner = ({
   // dev-validate id uniqueness (first occurrence wins in every environment).
   const resolvedActions = resolveCollection(actions ?? [], "Banner")
 
-  const hasMessage = message != null
+  const hasMessage = message != null || (items?.length ?? 0) > 0
   // Severity → live-region role (WAI-ARIA APG Alert): a static banner opts out
   // of the live region entirely; warning/error announce assertively; the polite
   // severities announce without interrupting.
@@ -367,12 +374,23 @@ export const Banner = ({
               {title}
             </TextLabel>
           </span>
-          {hasMessage ? (
+          {message != null ? (
             <span id={messageId} className="lq-banner-message">
               <TextLabel variant="footnote" color="secondary" {...messageProps}>
                 {message}
               </TextLabel>
             </span>
+          ) : null}
+          {(items?.length ?? 0) > 0 ? (
+            <ul id={message == null ? messageId : undefined} className="lq-banner-items">
+              {Children.map(items, (item) => (
+                <li>
+                  <TextLabel variant="footnote" color="secondary" {...messageProps}>
+                    {item}
+                  </TextLabel>
+                </li>
+              ))}
+            </ul>
           ) : null}
         </div>
 

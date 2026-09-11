@@ -168,6 +168,14 @@
   display: block;
 }
 
+.lq-banner-items {
+  display: grid;
+  gap: var(--lq-space-4);
+  margin: 0;
+  padding-inline-start: var(--lq-space-20);
+  list-style: disc;
+}
+
 /* Action row — bottom-left accent pills under the text (the reference's
    "Install update" placement); wraps on a tight card. */
 .lq-banner-actions {

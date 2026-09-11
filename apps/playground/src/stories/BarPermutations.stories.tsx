@@ -2,7 +2,7 @@ import { Button } from "@liquidify/react"
 import type { Meta, StoryObj } from "@storybook/react"
 import { BarLayout } from "../layouts/BarLayout"
 import { BarSearchField } from "../layouts/BarSearchField"
-import "./lq-bar-permutations.css"
+import "./bar-permutations.css"
 
 const combinations = Array.from({ length: 8 }, (_, mask) => ({
   mask,

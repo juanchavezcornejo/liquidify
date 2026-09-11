@@ -1,0 +1,8 @@
+import { expect, test } from "@playwright/test"
+
+test("ExpandableBarRegion is usable through its public composition @browser-matrix", async ({ page }) => {
+  await page.goto("/iframe.html?id=controls-expandablebarregion--default&viewMode=story")
+  await page.getByRole("button", { name: "Expand actions" }).click()
+  await page.getByRole("button", { name: "Action", exact: true }).click()
+  await expect(page.getByRole("button", { name: "Close actions" })).toHaveAttribute("aria-expanded", "true")
+})

@@ -22,7 +22,11 @@
 }
 .lq-glass-morph-group > .lq-glass-morph-material {
   position: absolute;
-  inset: 0;
+  /* The controller owns physical left/top/width/height. A right: 0 constraint
+     would override left in RTL and detach the material from its live controls. */
+  inset: auto;
+  top: 0;
+  left: 0;
   border-radius: 0;
   box-shadow: none;
   pointer-events: none;

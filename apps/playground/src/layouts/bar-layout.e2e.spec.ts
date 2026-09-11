@@ -2,7 +2,7 @@
 import { expect, test } from "@playwright/test"
 
 test("render slots update and empty results remove their regions @browser-matrix", async ({ page }) => {
-  await page.goto("/iframe.html?id=templates-lq-bar-layout--render-functions&viewMode=story")
+  await page.goto("/iframe.html?id=templates-bar-layout--render-functions&viewMode=story")
   await expect(page.getByRole("searchbox")).toBeVisible()
   await expect(page.getByRole("navigation")).toBeVisible()
   await page.getByRole("button", { name: "Hide slots" }).click()
@@ -13,7 +13,7 @@ test("render slots update and empty results remove their regions @browser-matrix
 })
 
 test("permutations use library buttons and editable rounded search centers @browser-matrix", async ({ page }) => {
-  await page.goto("/iframe.html?id=templates-lq-bar-permutations--all&viewMode=story")
+  await page.goto("/iframe.html?id=templates-bar-permutations--all&viewMode=story")
   await expect(page.locator(".lq-bar-layout[data-lq-visual-debug=true]")).toHaveCount(128)
   await expect(page.getByRole("searchbox")).toHaveCount(64)
   await expect(page.locator(".lq-bar-permutations button:not(.lq-button)")).toHaveCount(0)
@@ -28,7 +28,7 @@ test("balanced center and reachable sides at compact and wide widths @browser-ma
   for (const width of [320, 1024]) {
     for (const story of ["three-slots", "growing-center"]) {
       await page.setViewportSize({ width, height: 600 })
-      await page.goto(`/iframe.html?id=templates-lq-bar-layout--${story}&viewMode=story`)
+      await page.goto(`/iframe.html?id=templates-bar-layout--${story}&viewMode=story`)
       const bar = page.locator(".lq-bar-layout")
       await expect(bar).toBeVisible()
       const bounds = await bar.boundingBox()

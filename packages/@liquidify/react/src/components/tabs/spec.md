@@ -60,8 +60,8 @@ only glass surfaces.
 
 ## Anatomy
 
-The DOM root is an outer wrapper `<div>` carrying `data-orientation` and (when
-disabled) `data-disabled`. It has **no ARIA role of its own** — it is the
+The DOM root is an outer wrapper `<div>` carrying `data-orientation`,
+`data-content-placement`, and (when disabled) `data-disabled`. It has **no ARIA role of its own** — it is the
 composition host for the tablist bar and the tabpanel region, and the single
 forwarded semantic root. The public `ref` is `Ref<HTMLDivElement>`
 (`TabsProps extends TintableControlProps<HTMLDivElement>`, charter §4) and
@@ -69,7 +69,10 @@ targets this outer wrapper. All inherited/unknown props spread onto this root
 (no silently-discarded props — audit §16). There are no secondary refs; the bar,
 chip, tabs, and panel are internal.
 
-Inside the root, two regions:
+Inside the root, two regions — emitted in the order `contentPlacement` dictates
+(`"top"`, the default and the reference iOS arrangement: panel then bar;
+`"bottom"`: bar then panel). The regions are **reordered in the DOM**, not
+flipped visually, so reading and focus order always match what is on screen:
 
 1. **Tabpanel region** — a `<div role="tabpanel">` for the active tab. It
    carries `id={panelId(value)}`, `aria-labelledby={tabId(value)}` (points at
@@ -123,8 +126,9 @@ Storybook page (`Controls/Tabs`) — locked **StorySections** drawn from
 
 | StorySection      | Owner axis | Shows                                                             |
 |-------------------|------------|------------------------------------------------------------------|
-| Styles            | Variants   | **Basic tabs** (Home / Search / Profile, no badges) and **With badges** (Inbox `8` / Sent / Alerts `!`), the two structural sections from the demo, verbatim. |
+| Styles            | Variants   | **Basic tabs** (Home / Search / Profile, no badges) and **With badges** (Inbox `8` / Sent / Alerts `!`), the two structural sections from the demo, verbatim; plus **Navigation bar** (React-only) — an all-`href` bar rendering a `<nav>` of real anchors, `aria-current` on the selected link, no panel. |
 | States            | States     | **rest** and **disabled** (the demo's States section) side by side; plus a per-item disabled tab (React-only — SwiftUI has no per-tab disable). |
+| Layout            | Variants   | **contentPlacement** — the same bar with its panel above (`top`, default) and below (`bottom`) it. React-only axis; no demo-app counterpart. |
 | Tint palette      | Tint palette | the selected chip/label accent across the `LiquidColor` tints (default blue). |
 | Controlled        | States | a live, controlled tab bar — `value` + `onChange` round-trip through parent `useState`, caption mirrors the committed value. |
 
@@ -136,6 +140,32 @@ therefore has **no `variant` prop**; its axes are the orthogonal `tint`
 (recolours the selected chip/label accent; default blue) and the per-item
 `badge`. `orientation` defaults to `"horizontal"` (the only form in the demo;
 `"vertical"` is deferred — Out of scope).
+
+**`contentPlacement`** (`"top" | "bottom"`, default `"top"`) is a layout axis,
+not a visual variant: it chooses which side of the bar the active panel is
+rendered on. `"top"` is the reference iOS arrangement (content above a bottom
+tab bar) and is the only form the demo shows; `"bottom"` is the React-only
+web/macOS arrangement (bar leads, panel below). Both emit the same DOM
+structure, only in the other order, with the root stamping
+`data-content-placement`. Nothing about the bar, the chip, the glass materials,
+or the ARIA wiring changes with the axis.
+
+**Navigation mode** (React-only structural arm, 2026-08-21). `Tabs.Item` is a
+discriminated union on `href` (the Link precedent, api-conventions §"Polymorphic
+components"): without `href` the item is the classic tab (button + panel);
+with `href` the item is a real link and the whole bar becomes a **navigation
+bar** — a `<nav aria-label>` landmark of plain `<a href>` cells, the selected
+one marked `aria-current="page"`. No `tablist`/`tab`/`tabpanel` roles, no
+panel (the destination page IS the content), and the links sit in the natural
+tab order (APG *navigation*, not APG Tabs). The mode is derived from the
+items: every item carrying `href` ⇒ navigation; none ⇒ tabs; a **mixed** list
+is a dev-mode `console.error` and the minority arm (versus the first item's
+mode) is dropped — first-wins, the collection philosophy. Item identity in
+navigation mode is `value ?? href`. Visual identity is unchanged: the same
+glass bar, the same gliding chip, the same cell anatomy (`icon` stays
+required on both arms). The root stamps `data-mode="navigation"`, and the bar
+stamps `data-has-selection` whenever an item is selected — with no selection
+(the consumer's route matches no item) the chip hides instead of parking.
 
 The shared `material` and `perf` props are **not** exposed on `TabsProps` (a
 control fixes its own materials, ADR-0016/0023): `material` is set internally to
@@ -152,9 +182,11 @@ Canonical React name assumed **`Tabs`** (pending Q1); SwiftUI source is
 | `TabView(selection: $sel)` | `value?: string` (controlled) + `onChange(next: string)` | Not shown in the demo; the React convention adds the controlled triad (ADR-0015). `Binding` splits into `value` + `onChange`. Controlled iff `value !== undefined` (audit §8). |
 | (implicit first-tab default) | `defaultValue?: string` (default the first `Tabs.Item`'s `value`) | Uncontrolled seed; mirrors SegmentedControl exactly. |
 | `.tabItem { Label(title, systemImage: icon) }` applied to a content view | `<Tabs.Item value label icon badge? disabled?>{panel}</Tabs.Item>` — `TabsItemProps = { value: string; label: ReactNode; icon: ReactNode; badge?: number \| string; disabled?: boolean; children?: ReactNode }` | `title` → `label` (routed through `Text`); `systemImage:` → `icon` (stacked above the label), **required** — the reference `Label` always carries a `systemImage:`, and a caption-only bar is a SegmentedControl, not a tab bar; the tab's associated view → the `.Item`'s **`children`**, mirroring `.tabItem` modifying its content view. `value` is the stable identity. |
+| (no SwiftUI counterpart — web navigation) | `Tabs.Item` `href?: string` (the navigation-arm discriminant) + optional `value` identity override (defaults to `href`) | React-only. An `href` item renders `<a href>` in a `<nav>` landmark; its `children` are excluded (no panel). SEO-crawlable, native middle-click/⌘-click/copy-link. See Variants "Navigation mode" and Interaction. |
 | `.badge(8)` (Int) / `.badge("!")` (String) | `Tabs.Item` `badge?: number \| string` | A single `number \| string` union mirrors SwiftUI's `.badge` `Int`/`String` overload (Q3). Renders a red badge; the value is announced (Accessibility). |
 | `.tint(_:)` (not shown) | `tint?: LiquidColor` (from `TintableControlProps`, ADR-0024) | Selected chip/label accent; default `accent` (system blue). The reference confirms the selected tint is **always** system accent regardless of the content colour behind. |
 | `.disabled(true)` | `disabled?: boolean` (whole control) + `Tabs.Item` `disabled` (per tab) | Whole-control: `data-disabled` + `aria-disabled` + `pointer-events: none` + removed from tab order. Per-item skips that tab in pointer + keyboard nav. |
+| (implicit — the iOS bar is always bottom-anchored) | `contentPlacement?: "top" \| "bottom"` (default `"top"`) | React-only layout axis with no SwiftUI initialiser: SwiftUI positions the `TabView` bar per platform (bottom on iOS, top on macOS/tvOS) with no consumer knob, so the web analogue exposes the choice explicitly. `"top"` = content above a bottom bar (the reference); `"bottom"` = bar above the content. Reorders the two regions in the DOM; stamps `data-content-placement` on the root. |
 | `.tabViewStyle(.page)` (TabDemo) | — | Out of scope v1; bottom bar only. |
 | `.tabViewStyle(.sidebarAdaptable)` + `TabSection` (TabDemo) | — | Out of scope v1; horizontal bar only. |
 | `Tab(role: .search)` (TabDemo) | — | Out of scope v1; see Out of scope. |
@@ -170,6 +202,15 @@ Canonical React name assumed **`Tabs`** (pending Q1); SwiftUI source is
   selected item's `value`. A same-value select emits nothing (`Object.is`-equal
   request dropped). Wired via `useControllableState`, mirroring Picker
   (`packages/@liquidify/react/src/components/picker/picker.tsx`).
+- **Navigation mode narrows the triad:** selection is route-derived, so
+  `defaultValue` is invalid (dev-mode `console.error`, ignored — an unmatched
+  route selects nothing, never the first link) and the consumer drives `value`
+  with the current route. `onChange` is the SPA interception hook: when wired
+  (or the selection is controlled), a plain left-click is `preventDefault()`ed
+  and `onChange(value ?? href)` fires so the consumer's router owns the
+  transition; without it the anchor navigates natively (MPA-friendly).
+  `contentPlacement` is likewise invalid in navigation mode (no panel exists):
+  dev-mode `console.error`, ignored.
 
 ## States
 
@@ -255,6 +296,16 @@ forwarded `ref` to the concrete wrapper root.
   - `Enter` / `Space` activate the focused tab (redundant under automatic
     activation, but supported so the contract holds if manual activation is
     later chosen).
+- **Navigation mode:** the bar's drag handlers are **not attached** (dragging
+  would fight native link gestures) — a press on a cell still blooms the chip
+  for press feel, and the chip glides via the selection effect whenever the
+  controlled `value` (the route) changes. The per-anchor click contract:
+  disabled (whole or per-item) → `preventDefault()`, suppressed; a modified
+  click (`metaKey`/`ctrlKey`/`shiftKey`/`altKey`/non-primary button) → fully
+  native (new tab/window, download); `onChange` wired or selection controlled →
+  `preventDefault()` + activation (the consumer routes); otherwise → native
+  navigation. Keyboard is the browser's own link model — `Tab` between links,
+  `Enter` follows — with no arrow-key roving (APG navigation, not APG Tabs).
 - **Disabled:** whole-control — not focusable (`tabIndex={-1}` on all tabs),
   `pointer-events: none`, dimmed; every pointer/key handler hard-returns when
   `disabled` (charter §3 every-handler suppression), and disabling a focused
@@ -285,6 +336,16 @@ forwarded `ref` to the concrete wrapper root.
   labelled regardless of the native sim tree (which exposed only the selected
   tab) — a fidelity improvement mandated by ADR-0017, not a mirror of the opaque
   native tree.
+- **Navigation mode (APG navigation, NOT APG Tabs):** the bar is a
+  `<nav aria-label>` landmark containing plain `<a href>` links — explicitly
+  **no** `tablist`, `tab`, or `tabpanel` roles, no `aria-selected`, no
+  `aria-controls`. The selected link carries `aria-current="page"`. Links sit
+  in the **natural tab order** (every link a tab stop, no roving tabindex, no
+  arrow-key handling) — the pattern screen-reader users expect from site
+  navigation, and link-list navigation depends on it. Per-item disabled
+  anchors use `aria-disabled="true"` + a prevented click (anchors have no
+  native `disabled`); whole-control disabled additionally stamps
+  `tabIndex={-1}` on every anchor.
 - **Roving tabindex:** the tablist is one `Tab` stop — `tabIndex={0}` on the
   selected tab, `tabIndex={-1}` on the rest; arrows move the roving focus among
   tabs, then `Tab` proceeds to the tabpanel.
@@ -412,7 +473,20 @@ are a v0.1 follow-up (LQ-tbd), consistent with Slider/Picker.
    `Tab` stop; `ArrowLeft/Right`/`Home`/`End` move focus and (automatic
    activation) selection, skipping disabled tabs with no wrap; a badge value is
    announced with its tab; duplicate `value`s dev-error; a missing controlled
-   `value` selects nothing.
+   `value` selects nothing; `contentPlacement` defaults to `"top"` (panel before
+   bar in the DOM), `"bottom"` emits the bar first, and both stamp
+   `data-content-placement` while keeping the tab↔panel wiring and axe clean.
+   Navigation mode: an all-`href` bar renders a `<nav>` of anchors with correct
+   `href`s and NO `tablist`/`tab`/`tabpanel` roles; `aria-current="page"` only
+   on the matching value; a plain click is prevented and fires
+   `onChange(value ?? href)`; a modified (meta/ctrl/shift/alt/non-primary)
+   click is not prevented and fires nothing; a plain click with no `onChange`
+   and no controlled `value` is not prevented; mixed `href`/non-`href` children
+   dev-error and the minority arm is dropped; nav-item `children` dev-error and
+   never render; `defaultValue` in navigation mode dev-errors and an unmatched
+   `value` selects nothing (no `aria-current`, bar lacks `data-has-selection`);
+   per-item disabled anchors are `aria-disabled` with a prevented click; every
+   anchor is a natural tab stop.
 3. `pnpm --filter @liquidify/react e2e` is green. Visual baselines: a three-tab
    bar (first selected, basic + badged, light + dark) captured on Chromium
    across the 5 viewport widths, `maxDiffPixelRatio` ≤ 0.005. Full
@@ -464,9 +538,11 @@ are a v0.1 follow-up (LQ-tbd), consistent with Slider/Picker.
 - **Lazy / keep-alive panels** — v1 unmounts inactive panels; a keep-mounted /
   lazy-mount option (preserving panel state across switches) is deferred.
 - **Bar-only chrome mode** — v1 owns the tabpanel region (renders each
-  `Tabs.Item`'s children as its panel, Q7). A bar-only variant where the consumer supplies their own panels and
-  wires `aria-controls` is deferred; if Q7 flips to bar-only this section and
-  Anatomy are revised before lock.
+  `Tabs.Item`'s children as its panel, Q7). **Partially superseded
+  (2026-08-21):** navigation mode ships the bar-only form for real links —
+  `href` items render a panel-less `<nav>` bar and the consumer's router owns
+  the content. What stays deferred is a bar-only **tab** variant (no `href`s)
+  where the consumer supplies their own `tabpanel`s and wires `aria-controls`.
 - **`items` data-array API** — superseded (Q2 amended 2026-08-02): tabs are
   `Tabs.Item` children, mirroring SegmentedControl. A data-array prop is not
   offered alongside the compound API.

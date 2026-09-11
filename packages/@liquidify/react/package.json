@@ -162,6 +162,26 @@
     "./color-picker": {
       "types": "./dist/entries/color-picker.d.ts",
       "import": "./dist/entries/color-picker.js"
+    },
+    "./bar-layout": {
+      "types": "./dist/entries/bar-layout.d.ts",
+      "import": "./dist/entries/bar-layout.js"
+    },
+    "./app-bar": {
+      "types": "./dist/entries/app-bar.d.ts",
+      "import": "./dist/entries/app-bar.js"
+    },
+    "./minimizable-bar-region": {
+      "types": "./dist/entries/minimizable-bar-region.d.ts",
+      "import": "./dist/entries/minimizable-bar-region.js"
+    },
+    "./expandable-bar-region": {
+      "types": "./dist/entries/expandable-bar-region.d.ts",
+      "import": "./dist/entries/expandable-bar-region.js"
+    },
+    "./adaptive-app-layout": {
+      "types": "./dist/entries/adaptive-app-layout.d.ts",
+      "import": "./dist/entries/adaptive-app-layout.js"
     }
   },
   "files": [

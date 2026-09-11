@@ -2,7 +2,9 @@ import { Button, Icon, type IconName, Sidebar } from "@liquidify/react"
 import { type CSSProperties, useRef, useState } from "react"
 import { AdaptiveAppLayout, type AdaptiveAppLayoutProps } from "./AdaptiveAppLayout"
 import { BarSearchField } from "./BarSearchField"
-import "./lq-reading-library.css"
+import { ExpandableBarActions } from "./ExpandableBarActions"
+import { MinimizableBarRegion } from "./MinimizableBarRegion"
+import "./reading-library.css"
 
 const books = [
   {
@@ -62,6 +64,10 @@ const destinations: { label: string; icon: IconName }[] = [
 /** Fictional content makes navigation, search, saving, and reading real in the layout demo. */
 export function ReadingLibrary({
   scrollBehavior = "minimize",
+  onScrollHide,
+  onScrollShow,
+  onScrollStateChange,
+  minimize,
   visualDebug = false,
   sidebarTitle = "Library",
   separation = "regular",
@@ -69,13 +75,25 @@ export function ReadingLibrary({
   bottomBar,
   showSidebar = true,
   bothBars = false,
+  morphingActions = false,
 }: Pick<
   AdaptiveAppLayoutProps,
-  "scrollBehavior" | "visualDebug" | "sidebarTitle" | "separation" | "gap" | "bottomBar" | "showSidebar"
-> & { bothBars?: boolean }) {
+  | "scrollBehavior"
+  | "onScrollHide"
+  | "onScrollShow"
+  | "onScrollStateChange"
+  | "minimize"
+  | "visualDebug"
+  | "sidebarTitle"
+  | "separation"
+  | "gap"
+  | "bottomBar"
+  | "showSidebar"
+> & { bothBars?: boolean; morphingActions?: boolean }) {
+  const [openBar, setOpenBar] = useState<"top" | "bottom" | null>(null)
   const [destination, setDestination] = useState("Library")
   const [selected, setSelected] = useState<(typeof books)[number] | null>(null)
-  const [saved, setSaved] = useState<string[]>(["The quiet index", "Soft systems"])
+  const [saved, setSaved] = useState<string[]>(() => books.slice(1, 3).map((book) => book.title))
   const [searchOpen, setSearchOpen] = useState(false)
   const [query, setQuery] = useState("")
   const [reversed, setReversed] = useState(false)
@@ -84,6 +102,7 @@ export function ReadingLibrary({
   const resetScroll = () => contentRef.current?.closest("main")?.scrollTo({ top: 0 })
   const navigate = (value: string | null) => {
     if (value === null) return
+    setOpenBar(null)
     setDestination(value)
     setSelected(null)
     setQuery("")
@@ -125,32 +144,75 @@ export function ReadingLibrary({
         (bothBars
           ? {
               start: (
-                <nav className="lq-adaptive-actions" aria-label="Library destinations">
-                  {destinations.map(({ label, icon }) => (
-                    <Button
-                      key={label}
-                      variant={destination === label ? "borderedProminent" : "glass"}
-                      leadingIcon={<Icon name={icon} />}
-                      aria-label={label}
-                      aria-current={destination === label ? "page" : undefined}
-                      onPress={() => navigate(label)}
-                    />
-                  ))}
+                <nav aria-label="Library destinations">
+                  <MinimizableBarRegion
+                    expandLabel="Expand destinations"
+                    compactLabel={destination}
+                    compactIcon={
+                      <Icon name={destinations.find((item) => item.label === destination)?.icon ?? "book.closed"} />
+                    }
+                    items={destinations.map(({ label, icon }) => ({
+                      id: label,
+                      content: (
+                        <Button
+                          key={label}
+                          variant={destination === label ? "borderedProminent" : "glass"}
+                          leadingIcon={<Icon name={icon} />}
+                          aria-label={label}
+                          aria-current={destination === label ? "page" : undefined}
+                          onPress={() => navigate(label)}
+                        />
+                      ),
+                    }))}
+                  />
                 </nav>
               ),
               center: !selected ? (
-                <BarSearchField
-                  variant="prominent"
-                  aria-label="Search library from bottom bar"
-                  placeholder="Title, author, or category"
-                  value={query}
-                  onChange={(value) => {
-                    setQuery(value)
-                    resetScroll()
-                  }}
+                <MinimizableBarRegion
+                  grow
+                  expandLabel="Expand search"
+                  compactIcon={<Icon name="search" />}
+                  items={[
+                    {
+                      id: "search",
+                      content: (
+                        <BarSearchField
+                          variant="prominent"
+                          aria-label="Search library from bottom bar"
+                          placeholder="Title, author, or category"
+                          value={query}
+                          onChange={(value) => {
+                            setQuery(value)
+                            resetScroll()
+                          }}
+                        />
+                      ),
+                    },
+                  ]}
                 />
               ) : null,
-              end: (
+              end: morphingActions ? (
+                <ExpandableBarActions
+                  label="Bottom bar actions"
+                  side="top"
+                  open={openBar === "bottom"}
+                  onOpenChange={(open) => setOpenBar(open ? "bottom" : null)}
+                  items={[
+                    { id: "saved", label: "Show saved books", icon: "bookmark", onPress: () => navigate("Saved") },
+                    {
+                      id: "done",
+                      label: "Done",
+                      icon: "checkmark",
+                      onPress: () => {
+                        setSelected(null)
+                        setQuery("")
+                        setSearchOpen(false)
+                        resetScroll()
+                      },
+                    },
+                  ]}
+                />
+              ) : (
                 <Button
                   variant="glass"
                   onPress={() => {
@@ -166,9 +228,21 @@ export function ReadingLibrary({
             }
           : undefined)
       }
-      showCompactNavigation={false}
+      minimize={{
+        navigation: {
+          label: destination,
+          icon: <Icon name={destinations.find((item) => item.label === destination)?.icon ?? "book.closed"} />,
+        },
+        disabled: searchOpen,
+        resetKey: `${destination}:${selected?.title ?? "collection"}`,
+        ...minimize,
+        ...(openBar !== null ? { disabled: true } : {}),
+      }}
       title={title}
       scrollBehavior={scrollBehavior}
+      onScrollHide={onScrollHide}
+      onScrollShow={onScrollShow}
+      onScrollStateChange={onScrollStateChange}
       visualDebug={visualDebug}
       sidebar={
         <Sidebar aria-label="Library sidebar" value={destination} onChange={navigate}>
@@ -214,7 +288,60 @@ export function ReadingLibrary({
         ) : null
       }
       actions={
-        selected ? (
+        morphingActions ? (
+          <ExpandableBarActions
+            label="Top bar actions"
+            side="bottom"
+            open={openBar === "top"}
+            onOpenChange={(open) => setOpenBar(open ? "top" : null)}
+            items={
+              selected
+                ? [
+                    {
+                      id: "save",
+                      label: saved.includes(selected.title) ? "Remove from saved" : "Save book",
+                      icon: "bookmark",
+                      pressed: saved.includes(selected.title),
+                      onPress: () =>
+                        setSaved((current) =>
+                          current.includes(selected.title)
+                            ? current.filter((name) => name !== selected.title)
+                            : [...current, selected.title],
+                        ),
+                    },
+                    {
+                      id: "back",
+                      label: "Back to library",
+                      icon: "chevron-left",
+                      onPress: () => {
+                        setSelected(null)
+                        resetScroll()
+                      },
+                    },
+                  ]
+                : [
+                    {
+                      id: "search",
+                      label: "Search books",
+                      icon: "search",
+                      pressed: searchOpen,
+                      onPress: () => {
+                        setSearchOpen(!searchOpen)
+                        resetScroll()
+                        if (!searchOpen) requestAnimationFrame(() => searchRef.current?.focus())
+                      },
+                    },
+                    {
+                      id: "sort",
+                      label: "Reverse book order",
+                      icon: "chevron-up-down",
+                      pressed: reversed,
+                      onPress: () => setReversed((value) => !value),
+                    },
+                  ]
+            }
+          />
+        ) : selected ? (
           <Button
             variant="glass"
             leadingIcon={<Icon name="bookmark" />}
@@ -229,26 +356,40 @@ export function ReadingLibrary({
             }
           />
         ) : (
-          <>
-            <Button
-              variant="glass"
-              leadingIcon={<Icon name="search" />}
-              aria-label="Search books"
-              aria-expanded={searchOpen}
-              onPress={() => {
-                setSearchOpen(!searchOpen)
-                resetScroll()
-                if (!searchOpen) requestAnimationFrame(() => searchRef.current?.focus())
-              }}
-            />
-            <Button
-              variant="glass"
-              leadingIcon={<Icon name="chevron-up-down" />}
-              aria-label="Reverse book order"
-              aria-pressed={reversed}
-              onPress={() => setReversed(!reversed)}
-            />
-          </>
+          <MinimizableBarRegion
+            expandLabel="Expand actions"
+            compactIcon={<Icon name="square-grid-2x2" />}
+            items={[
+              {
+                id: "search",
+                content: (
+                  <Button
+                    variant="glass"
+                    leadingIcon={<Icon name="search" />}
+                    aria-label="Search books"
+                    aria-expanded={searchOpen}
+                    onPress={() => {
+                      setSearchOpen(!searchOpen)
+                      resetScroll()
+                      if (!searchOpen) requestAnimationFrame(() => searchRef.current?.focus())
+                    }}
+                  />
+                ),
+              },
+              {
+                id: "sort",
+                content: (
+                  <Button
+                    variant="glass"
+                    leadingIcon={<Icon name="chevron-up-down" />}
+                    aria-label="Reverse book order"
+                    aria-pressed={reversed}
+                    onPress={() => setReversed(!reversed)}
+                  />
+                ),
+              },
+            ]}
+          />
         )
       }
     >
@@ -323,6 +464,7 @@ export function ReadingLibrary({
                         aria-label={`Read ${book.title} by ${book.author}`}
                         onPress={() => {
                           setSelected(book)
+                          setOpenBar(null)
                           resetScroll()
                         }}
                       >

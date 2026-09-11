@@ -50,6 +50,23 @@ describe("Banner — anatomy", () => {
     expect(bar()).toHaveTextContent("A new version is ready to install.")
   })
 
+  it("renders supporting items as an accessible list, with a description when no message is present", () => {
+    const { rerender } = render(
+      <Banner title="Update available" items={["Restart required", <strong key="backup">Back up first</strong>]} />,
+    )
+    expect(screen.getAllByRole("listitem").map((item) => item.textContent)).toEqual([
+      "Restart required",
+      "Back up first",
+    ])
+    expect(bar()).toHaveAccessibleDescription("Restart required Back up first")
+    rerender(<Banner title="Update available" message="Ready to install" items={["Restart required"]} />)
+    expect(bar()).toHaveAccessibleDescription("Ready to install")
+    expect(screen.getByRole("listitem")).toHaveTextContent("Restart required")
+    rerender(<Banner title="Update available" items={[]} />)
+    expect(screen.queryByRole("list")).not.toBeInTheDocument()
+    expect(bar()).not.toHaveAttribute("aria-describedby")
+  })
+
   it("does not render a message when none is supplied", () => {
     render(<Banner title="Update available" />)
     expect(screen.queryByText(/ready to install/)).not.toBeInTheDocument()

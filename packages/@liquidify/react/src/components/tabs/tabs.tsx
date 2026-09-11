@@ -1,50 +1,21 @@
 "use client"
 
 /**
- * Tabs — the floating glass tab bar of the `\@liquidify/react` package.
+ * Tabs — a floating glass tab bar, modelled after SwiftUI TabView.
  *
- * The web analogue of SwiftUI `TabView { … }` with per-tab
- * `.tabItem { Label(_, systemImage:) }` and `.badge(_:)` — the iOS-26 floating
- * glass bottom **tab bar** (demo-app screen "Tab Bar", LQ-719). Exactly one tab
- * is selected at a time; selecting a tab reveals its content panel and glides
- * the selection chip behind it.
+ * Tabs.Item children describe each cell's label, required icon, badge, and
+ * panel. Tab mode uses automatic keyboard activation and mounts only the
+ * selected panel. An all-href collection renders native navigation links
+ * instead, with route-owned selection and no tabpanel.
  *
- * Renders Apple's Liquid Glass material via the CSS/SVG glass engine (ADR-0009).
- * Following the reference, glass appears on the **moving / floating elements
- * only**: the floating bar (`regular`, via {@link useGlass}) and the gliding
- * selection chip (`clear`, via the shared {@link Thumb}). The tab buttons and
- * the content panel are not glass — identical framing to Picker.
- *
- * @remarks
- * Spec: LQ-719. The public shape mirrors {@link SegmentedControl}: a compound
- * component whose tabs are described as `Tabs.Item` **children** (children role:
- * `items`, charter §8) resolved through the shared `shared/collection` contract —
- * there is no `items` data-array prop. Each `Tabs.Item` carries the tab's `label`
- * and `icon` (+ an optional `badge`) and **its own panel content as `children`**,
- * mirroring SwiftUI, where `.tabItem` modifies the content view. Tabs owns both
- * the `role="tablist"` bar and the `role="tabpanel"` region, mounting only the
- * active item's children.
- *
- * `icon` is **required**, not optional: the reference tab bar is
- * `Label(_, systemImage:)` in every section of both demo screens, and a bar
- * whose cells are captions alone is a different control (a SegmentedControl).
- * Requiring it at the type level keeps the cell geometry uniform — every tab is
- * a glyph stacked **above** its label, and every badge pins to that glyph's
- * top-right corner with no collapsed-slot fallback to style.
- *
- * Geometry, colour, and motion resolve entirely through `var(--lq-*)` tokens via
- * `data-*` attribute selectors — no raw units in source (ADR-0003 / ADR-0025).
- * Selection follows APG Tabs with **automatic activation** (arrow keys move
- * focus and select), matching the iOS tap-to-switch feel.
+ * Glass is limited to the floating bar and moving selection chip. Geometry
+ * and motion use shared strip primitives and theme tokens (ADR-0003).
  *
  * @example
  * ```tsx
- * <Tabs aria-label="Main" defaultValue="home" onChange={setTab}>
+ * <Tabs aria-label="Main" defaultValue="home">
  *   <Tabs.Item value="home" label="Home" icon={<Icon name="house" />}>
  *     <HomePanel />
- *   </Tabs.Item>
- *   <Tabs.Item value="inbox" label="Inbox" icon={<Icon name="tray" />} badge={8}>
- *     <InboxPanel />
  *   </Tabs.Item>
  * </Tabs>
  * ```
@@ -52,6 +23,7 @@
 import { LENS_PRESETS, useGlass, useLiquidLens } from "@liquidify/glass"
 import {
   type KeyboardEvent,
+  type MouseEvent,
   type PointerEvent,
   type ReactElement,
   type ReactNode,
@@ -61,80 +33,19 @@ import {
   useRef,
 } from "react"
 import type { TintableControlProps } from "../../liquid-component-props"
-import { resolveActiveId, resolveCollection } from "../../shared/collection/collection"
-import { readItemChildren } from "../../shared/collection/item-children"
+import { resolveActiveId } from "../../shared/collection/collection"
 import { edgeIndex, indexForNavKey, indexOf } from "../../shared/list-navigation"
 import { clampDragX, indexAtX, measureStrip, offsetOf, type StripMetrics } from "../../shared/strip-geometry"
-import { TextLabel } from "../../shared/text-label"
+import { resolveTabItems, TabsCellContent, TabsItem } from "../../shared/tabs-items"
+
+export type { TabsItemNavProps, TabsItemProps, TabsItemTabProps } from "../../shared/tabs-items"
+
 import { Thumb } from "../../shared/thumb"
 import { Track } from "../../shared/track"
 import { useControllableState } from "../../shared/use-controllable-state"
 import { useGlideBurst } from "../../shared/use-glide-burst"
 
 export type { LiquidColor, LiquidTintValue, TintableControlProps } from "../../liquid-component-props"
-
-/**
- * Props for {@link Tabs.Item} — one tab of a {@link Tabs}, supplied as a child.
- *
- * `value` is the stable controlled key AND the collection identity (§16.6);
- * `label` + `icon` (+ an optional `badge`) paint the tab button in the bar;
- * `children` is the panel content Tabs mounts while this tab is selected.
- */
-export interface TabsItemProps {
-  /**
-   * Stable, **unique** key — the collection identity (§16.6) AND the controlled
-   * value committed when this tab is selected. Resolved through the shared
-   * `shared/collection` contract; duplicate `value`s across `.Item`s are a
-   * dev-mode `console.error` (first wins, later duplicates are dropped).
-   * Identity is `value`, never the label, so two tabs may share a visible label.
-   */
-  readonly value: string
-
-  /** Visible tab label, routed through `Text` (`variant="caption"`). */
-  readonly label: ReactNode
-
-  /**
-   * **Required** glyph shown **above** the label — the SwiftUI
-   * `Label(_, systemImage:)` analogue, which the reference never omits. Sized by
-   * `--lq-tabs-icon-size` and coloured by the cell's own state colour
-   * (label-primary at rest, the tint when selected), so glyph and caption lift
-   * together. Rendered `aria-hidden`: the tab's accessible name is its `label`.
-   */
-  readonly icon: ReactNode
-
-  /**
-   * Optional badge value — a red notification capsule pinned to the icon's
-   * top-right corner (`.badge(_:)` analogue). Accepts a number (`8`) or a
-   * string (`"!"`), mirroring SwiftUI's two `.badge` overloads.
-   */
-  readonly badge?: number | string
-
-  /** When `true`, this tab is greyed, ignores taps, and is keyboard-skipped. */
-  readonly disabled?: boolean
-
-  /** The panel content Tabs mounts when this tab is selected. */
-  readonly children?: ReactNode
-}
-
-/**
- * One tab of a {@link Tabs}, passed as a child via the compound accessor
- * `Tabs.Item`.
- *
- * A typed marker — it renders **nothing** on its own. The parent {@link Tabs}
- * reads each child's {@link TabsItemProps} (via `Children.toArray`, filtering to
- * `type === Tabs.Item`) to build the tab buttons, drive the lens, and mount the
- * active panel. This is the only way to describe tabs; there is no `items`
- * data-array prop.
- *
- * @example
- * ```tsx
- * <Tabs.Item value="home" label="Home" icon={<Icon name="house" />}>
- *   <HomePanel />
- * </Tabs.Item>
- * ```
- */
-const TabsItem = (_props: TabsItemProps): null => null
-TabsItem.displayName = "Tabs.Item"
 
 /**
  * Deflate delay (ms) — the beat after the LAST activation before the magnifier
@@ -148,28 +59,11 @@ const GLIDE_DEFLATE_MS = 300
 /** Deadzone (px) below which a pointer move is a tap, not a drag. */
 const DRAG_DEADZONE = 4
 
-/** The selectors the shared strip geometry reads the bar's live layout through. */
+/** The selectors the shared strip geometry reads the bar's live layout through.
+ * Cells are matched by class, not `[role="tab"]`, because navigation mode's
+ * anchors carry no `role` — the class is the one constant across both arms. */
 const TRACK_SELECTOR = ".lq-tabs-indicator-track"
-const TAB_SELECTOR = '[role="tab"]'
-
-/**
- * Internal resolved tab model — one tab read off a {@link Tabs.Item} child (its
- * `content` is the child's `children`). Not part of the public surface.
- *
- * Carries `id` (mirroring `value`) so the model is both a `NavItem`
- * (`shared/list-navigation`) and a `CollectionItem` (`shared/collection`): the
- * `value` IS the collection identity (§16.6), so no separate `id` prop is added
- * to the public surface — the two fields are the same string.
- */
-interface Tab {
-  readonly id: string
-  readonly value: string
-  readonly label: ReactNode
-  readonly icon: ReactNode
-  readonly badge?: number | string
-  readonly disabled?: boolean
-  readonly content: ReactNode
-}
+const TAB_SELECTOR = ".lq-tabs-tab"
 
 /**
  * Props for the {@link Tabs} component.
@@ -199,15 +93,22 @@ export interface TabsProps extends TintableControlProps<HTMLDivElement> {
 
   /**
    * Uncontrolled seed for the internal selection (ignored once
-   * {@link TabsProps.value} is supplied).
+   * {@link TabsProps.value} is supplied). Invalid in navigation mode — a nav
+   * bar's selection is route-derived, so an uncontrolled seed is a dev-mode
+   * `console.error` and is ignored (an unmatched route must select nothing,
+   * never fall back to the first link).
    *
-   * @defaultValue the first `Tabs.Item`'s `value`
+   * @defaultValue the first `Tabs.Item`'s `value` (tab mode only)
    */
   readonly defaultValue?: string
 
   /**
    * Fires with the newly selected tab's `value` on activation. A same-value
-   * activation is dropped (no-op policy, ADR-0015).
+   * activation is dropped (no-op policy, ADR-0015). In navigation mode this is
+   * the SPA interception hook: when wired, a plain left-click is
+   * `preventDefault()`ed and `onChange` fires with the item's identity
+   * (`value ?? href`) so the consumer's router owns the transition; modified
+   * clicks always navigate natively.
    */
   readonly onChange?: (value: string) => void
 
@@ -218,6 +119,25 @@ export interface TabsProps extends TintableControlProps<HTMLDivElement> {
   readonly disabled?: boolean
 
   /**
+   * Which side of the tab bar the active tab's content (the `Tabs.Item`
+   * children) is rendered on.
+   *
+   * `"top"` — the reference iOS arrangement: the panel sits **above** a bottom
+   * tab bar. `"bottom"` — the bar leads and the panel sits **below** it, the
+   * familiar web/macOS arrangement.
+   *
+   * The two regions are reordered in the DOM, not merely visually, so the
+   * reading and focus order always match what is on screen (APG Tabs). The root
+   * also stamps `data-content-placement` for styling.
+   *
+   * Invalid in navigation mode (no panel exists) — a dev-mode `console.error`,
+   * and the prop is ignored.
+   *
+   * @defaultValue `"top"`
+   */
+  readonly contentPlacement?: "top" | "bottom"
+
+  /**
    * Layout axis of the tab bar. Only `"horizontal"` is implemented in v1
    * (spec `## Out of scope`); the root still stamps `data-orientation`.
    *
@@ -225,10 +145,13 @@ export interface TabsProps extends TintableControlProps<HTMLDivElement> {
    */
   readonly orientation?: "horizontal" | "vertical"
 
-  /** Accessible name for the `role="tablist"` bar — required (no default text). */
+  /**
+   * Accessible name for the bar — the `role="tablist"` in tab mode, the `<nav>`
+   * landmark in navigation mode. Required (no default text).
+   */
   readonly "aria-label"?: string
 
-  /** Accessible name reference for the `role="tablist"` bar. */
+  /** Accessible name reference for the bar (tablist or `<nav>` landmark). */
   readonly "aria-labelledby"?: string
 }
 
@@ -256,6 +179,7 @@ const TabsRoot = ({
   defaultValue,
   onChange,
   disabled = false,
+  contentPlacement: contentPlacementProp,
   orientation = "horizontal",
   tint,
   className,
@@ -267,29 +191,14 @@ const TabsRoot = ({
   const tabId = (itemValue: string): string => `${idBase}-tab-${itemValue}`
   const panelId = (itemValue: string): string => `${idBase}-panel-${itemValue}`
 
-  // Read the tabs off the Tabs.Item children (each marker's props ARE its tab,
-  // and its `children` ARE that tab's panel). Only `.Item` children count; any
-  // other node is a dev-mode error (charter §8 `items` role) and is filtered.
-  //
-  // `value` IS the collection identity (§16.6): map it to `id` at this call site
-  // (no separate `id` prop) and run `resolveCollection` — dev-validated
-  // duplicate-`value` rejection, first-wins in every environment.
-  const items: readonly Tab[] = resolveCollection(
-    readItemChildren<TabsItemProps>(children, TabsItem, "Tabs").map((item) => ({
-      id: item.value,
-      value: item.value,
-      label: item.label,
-      icon: item.icon,
-      badge: item.badge,
-      disabled: item.disabled,
-      content: item.children,
-    })),
-    "Tabs",
-  )
+  const { navMode, items } = resolveTabItems(children, defaultValue, contentPlacementProp)
+  const contentPlacement = navMode ? "top" : (contentPlacementProp ?? "top")
 
   const [rawValue, setSelectedValue] = useControllableState<string>({
     value,
-    defaultValue: defaultValue ?? items[0]?.value,
+    // Navigation mode has no uncontrolled seed: an unmatched route selects
+    // nothing (chip hidden), never the first link.
+    defaultValue: navMode ? undefined : (defaultValue ?? items[0]?.value),
     onChange,
     componentName: "Tabs",
     propName: "value",
@@ -310,7 +219,9 @@ const TabsRoot = ({
   // The floating bar IS the `regular` glass surface (the frosted chrome pill);
   // the moving chip keeps its own `clear`/`high` glass via <Thumb>. `material` /
   // `perf` are fixed engine details here (no public prop, ADR-0016/0023).
-  const barRef = useRef<HTMLDivElement>(null)
+  // Typed to the common ancestor: the bar is a <div role="tablist"> in tab
+  // mode and a <nav> landmark in navigation mode.
+  const barRef = useRef<HTMLElement | null>(null)
   const {
     props: { className: glassClassName, ...glassAttrs },
   } = useGlass({ material: "regular", perf: "high" })
@@ -368,7 +279,7 @@ const TabsRoot = ({
   const { gliding, bloom, scheduleDeflate, endBurst } = useGlideBurst(lens, GLIDE_DEFLATE_MS)
 
   const focusTab = (index: number): void => {
-    barRef.current?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[index]?.focus()
+    barRef.current?.querySelectorAll<HTMLElement>(TAB_SELECTOR)[index]?.focus()
   }
 
   // Commit a selection request for the tab at `index`. The whole-control
@@ -411,154 +322,225 @@ const TabsRoot = ({
     focusTab(next)
   }
 
+  // The two regions are built as nodes so `contentPlacement` can order them in
+  // the DOM itself rather than only visually: reading and focus order then
+  // always match the arrangement on screen (APG Tabs), whichever side the
+  // content sits on. Navigation mode renders no panel at all — the destination
+  // page is the content.
+  const panel = !navMode && selectedItem !== undefined && (
+    <div
+      key="panel"
+      role="tabpanel"
+      id={panelId(selectedItem.value)}
+      aria-labelledby={tabId(selectedItem.value)}
+      // biome-ignore lint/a11y/noNoninteractiveTabindex: the WAI-ARIA APG Tabs pattern requires the tabpanel to be a tabIndex=0 focus stop after the tablist (spec ## Accessibility) — a semantic, mandated tab-order entry, not a stray tabindex on decorative content.
+      tabIndex={0}
+      className="lq-tabs-panel"
+    >
+      {selectedItem.content}
+    </div>
+  )
+
+  // Navigation-mode bar: a <nav> landmark of real anchors. No tablist/tab
+  // roles, no tabpanel, no roving tabindex (APG navigation: every link is a
+  // natural tab stop), and no drag handlers — dragging would fight native link
+  // gestures (middle-click autoscroll, link drag, long-press). The chip still
+  // glides: the selection effect above repositions it whenever the controlled
+  // `value` (the consumer's route) changes.
+  const navBar = (
+    <nav
+      key="bar"
+      {...glassAttrs}
+      ref={(node) => {
+        barRef.current = node
+      }}
+      aria-label={ariaLabel}
+      aria-labelledby={ariaLabelledby}
+      data-state={disabled ? "disabled" : gliding ? "dragging" : "idle"}
+      data-count={items.length}
+      data-has-selection={selectedIndex >= 0 || undefined}
+      className={["lq-tabs-bar", glassClassName].filter(Boolean).join(" ")}
+      onPointerDown={(event: PointerEvent<HTMLElement>) => {
+        // Press feel only: the magnifier lifts on press exactly as tab mode,
+        // but no capture, no drag, no commit — selection belongs to the click
+        // contract below, so every native link gesture stays untouched.
+        if (disabled) return
+        const cell = (event.target as Element | null)?.closest?.(TAB_SELECTOR) ?? null
+        if (cell === null || cell.getAttribute("aria-disabled") === "true") return
+        bloom()
+        scheduleDeflate()
+      }}
+    >
+      <Track className="lq-tabs-indicator-track">
+        <Thumb ref={chipRef} className="lq-tabs-chip" coatClassName="lq-tabs-coat" />
+      </Track>
+      {items.map((item, index) => {
+        const selected = index === selectedIndex
+        return (
+          <a
+            key={item.value}
+            href={item.href}
+            aria-current={selected ? "page" : undefined}
+            aria-disabled={disabled || item.disabled || undefined}
+            data-tint={tint ?? "accent"}
+            data-selected={selected || undefined}
+            tabIndex={disabled ? -1 : undefined}
+            className="lq-tabs-tab"
+            onClick={(event: MouseEvent<HTMLAnchorElement>) => {
+              // The navigation click contract (spec ## Interaction):
+              //   disabled            → suppressed (anchors have no native disabled)
+              //   modified click      → fully native (new tab / window / download)
+              //   onChange/controlled → intercepted; the consumer's router routes
+              //   otherwise           → native navigation (MPA-friendly)
+              if (disabled || item.disabled) {
+                event.preventDefault()
+                return
+              }
+              if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return
+              if (onChange === undefined && value === undefined) return
+              event.preventDefault()
+              activate(index)
+            }}
+          >
+            {<TabsCellContent item={item} />}
+          </a>
+        )
+      })}
+    </nav>
+  )
+
+  const tabBar = (
+    <div
+      key="bar"
+      {...glassAttrs}
+      ref={(node) => {
+        barRef.current = node
+      }}
+      role="tablist"
+      aria-label={ariaLabel}
+      aria-labelledby={ariaLabelledby}
+      data-state={disabled ? "disabled" : gliding ? "dragging" : "idle"}
+      // The live tab count drives the chip's per-cell width in CSS (the
+      // SegmentedControl precedent) — no px geometry is re-encoded in JS.
+      data-count={items.length}
+      data-has-selection={selectedIndex >= 0 || undefined}
+      className={["lq-tabs-bar", glassClassName].filter(Boolean).join(" ")}
+      onPointerDown={(event: PointerEvent<HTMLDivElement>) => {
+        if (disabled) return
+        const tab = (event.target as Element | null)?.closest?.(TAB_SELECTOR) ?? null
+        if (tab === null) return
+        const index = Array.from(event.currentTarget.querySelectorAll(TAB_SELECTOR)).indexOf(tab)
+        if (index < 0 || items[index]?.disabled) return
+        pointerActive.current = true
+        // The magnifier lifts on PRESS, before the click would commit.
+        bloom()
+        const m = measure()
+        // iOS semantics (spec ## Interaction): a drag begins only when the
+        // press lands on the ALREADY-SELECTED tab — the chip is what you
+        // grab. A press anywhere else is a plain tap-select.
+        if (m !== null && index === selectedIndex) {
+          event.currentTarget.setPointerCapture(event.pointerId)
+          drag.current = { active: true, moved: false, startX: event.clientX, x: offsetOf(index, m) }
+        }
+        commit(index)
+      }}
+      onPointerMove={(event: PointerEvent<HTMLDivElement>) => {
+        const gesture = drag.current
+        if (!gesture.active) return
+        if (!gesture.moved && Math.abs(event.clientX - gesture.startX) < DRAG_DEADZONE) return
+        const m = measure()
+        /* v8 ignore next -- unmeasurable layout disarms the drag at pointerdown, so this is unreachable in jsdom */
+        if (m === null) return
+        gesture.moved = true
+        gesture.x = clampDragX(event.clientX, m, gesture.x)
+        // The chip tracks the finger 1:1 (stiff follow spring) while the
+        // selection updates live under it — SegmentedControl's drag exactly.
+        lens?.moveTo(gesture.x, { follow: true })
+        commit(indexAtX(event.clientX, m))
+      }}
+      onPointerUp={(event: PointerEvent<HTMLDivElement>) => {
+        const gesture = drag.current
+        if (gesture.active) {
+          gesture.active = false
+          const m = measure()
+          if (gesture.moved && m !== null) {
+            const target = indexAtX(event.clientX, m)
+            // A release over a disabled tab snaps the chip back to the live
+            // selection rather than stranding it there.
+            if (items[target]?.disabled === true) {
+              if (selectedIndex >= 0) lens?.moveTo(offsetOf(selectedIndex, m))
+            } else {
+              commit(target)
+              lens?.moveTo(offsetOf(target, m))
+            }
+            // The finger lifting IS the end of the gesture: deflate now.
+            endBurst()
+          } else {
+            scheduleDeflate()
+          }
+        } else {
+          scheduleDeflate()
+        }
+        // Let the trailing click see pointerActive=true so it is ignored, then
+        // clear the flag on the next macrotask.
+        window.setTimeout(() => {
+          pointerActive.current = false
+        }, 0)
+      }}
+      onPointerCancel={() => {
+        drag.current.active = false
+        pointerActive.current = false
+        endBurst()
+      }}
+    >
+      <Track className="lq-tabs-indicator-track">
+        <Thumb ref={chipRef} className="lq-tabs-chip" coatClassName="lq-tabs-coat" />
+      </Track>
+      {items.map((item, index) => {
+        const selected = index === selectedIndex
+        return (
+          <button
+            key={item.value}
+            type="button"
+            role="tab"
+            id={tabId(item.value)}
+            aria-selected={selected}
+            aria-controls={selected ? panelId(item.value) : undefined}
+            aria-disabled={disabled || item.disabled || undefined}
+            disabled={item.disabled || undefined}
+            data-tint={tint ?? "accent"}
+            data-selected={selected || undefined}
+            tabIndex={disabled ? -1 : index === rovingIndex ? 0 : -1}
+            className="lq-tabs-tab"
+            // Pointer gestures are owned by the bar's handlers (which set
+            // `pointerActive`); this fires only for non-pointer activation —
+            // assistive tech, or a synthetic `.click()`.
+            onClick={() => {
+              if (pointerActive.current) return
+              activate(index)
+            }}
+            onKeyDown={(event) => handleKeyDown(event, index)}
+          >
+            {<TabsCellContent item={item} />}
+          </button>
+        )
+      })}
+    </div>
+  )
+
+  const bar = navMode ? navBar : tabBar
+
   return (
     <div
       ref={ref}
       data-orientation={orientation}
+      data-content-placement={contentPlacement}
+      data-mode={navMode ? "navigation" : undefined}
       data-disabled={disabled || undefined}
       aria-disabled={disabled || undefined}
       className={["lq-tabs", className].filter(Boolean).join(" ")}
     >
-      {selectedItem !== undefined && (
-        <div
-          role="tabpanel"
-          id={panelId(selectedItem.value)}
-          aria-labelledby={tabId(selectedItem.value)}
-          // biome-ignore lint/a11y/noNoninteractiveTabindex: the WAI-ARIA APG Tabs pattern requires the tabpanel to be a tabIndex=0 focus stop after the tablist (spec ## Accessibility) — a semantic, mandated tab-order entry, not a stray tabindex on decorative content.
-          tabIndex={0}
-          className="lq-tabs-panel"
-        >
-          {selectedItem.content}
-        </div>
-      )}
-      <div
-        {...glassAttrs}
-        ref={barRef}
-        role="tablist"
-        aria-label={ariaLabel}
-        aria-labelledby={ariaLabelledby}
-        data-state={disabled ? "disabled" : gliding ? "dragging" : "idle"}
-        // The live tab count drives the chip's per-cell width in CSS (the
-        // SegmentedControl precedent) — no px geometry is re-encoded in JS.
-        data-count={items.length}
-        className={["lq-tabs-bar", glassClassName].filter(Boolean).join(" ")}
-        onPointerDown={(event: PointerEvent<HTMLDivElement>) => {
-          if (disabled) return
-          const tab = (event.target as Element | null)?.closest?.('[role="tab"]') ?? null
-          if (tab === null) return
-          const index = Array.from(event.currentTarget.querySelectorAll('[role="tab"]')).indexOf(tab)
-          if (index < 0 || items[index]?.disabled) return
-          pointerActive.current = true
-          // The magnifier lifts on PRESS, before the click would commit.
-          bloom()
-          const m = measure()
-          // iOS semantics (spec ## Interaction): a drag begins only when the
-          // press lands on the ALREADY-SELECTED tab — the chip is what you
-          // grab. A press anywhere else is a plain tap-select.
-          if (m !== null && index === selectedIndex) {
-            event.currentTarget.setPointerCapture(event.pointerId)
-            drag.current = { active: true, moved: false, startX: event.clientX, x: offsetOf(index, m) }
-          }
-          commit(index)
-        }}
-        onPointerMove={(event: PointerEvent<HTMLDivElement>) => {
-          const gesture = drag.current
-          if (!gesture.active) return
-          if (!gesture.moved && Math.abs(event.clientX - gesture.startX) < DRAG_DEADZONE) return
-          const m = measure()
-          /* v8 ignore next -- unmeasurable layout disarms the drag at pointerdown, so this is unreachable in jsdom */
-          if (m === null) return
-          gesture.moved = true
-          gesture.x = clampDragX(event.clientX, m, gesture.x)
-          // The chip tracks the finger 1:1 (stiff follow spring) while the
-          // selection updates live under it — SegmentedControl's drag exactly.
-          lens?.moveTo(gesture.x, { follow: true })
-          commit(indexAtX(event.clientX, m))
-        }}
-        onPointerUp={(event: PointerEvent<HTMLDivElement>) => {
-          const gesture = drag.current
-          if (gesture.active) {
-            gesture.active = false
-            const m = measure()
-            if (gesture.moved && m !== null) {
-              const target = indexAtX(event.clientX, m)
-              // A release over a disabled tab snaps the chip back to the live
-              // selection rather than stranding it there.
-              if (items[target]?.disabled === true) {
-                if (selectedIndex >= 0) lens?.moveTo(offsetOf(selectedIndex, m))
-              } else {
-                commit(target)
-                lens?.moveTo(offsetOf(target, m))
-              }
-              // The finger lifting IS the end of the gesture: deflate now.
-              endBurst()
-            } else {
-              scheduleDeflate()
-            }
-          } else {
-            scheduleDeflate()
-          }
-          // Let the trailing click see pointerActive=true so it is ignored, then
-          // clear the flag on the next macrotask.
-          window.setTimeout(() => {
-            pointerActive.current = false
-          }, 0)
-        }}
-        onPointerCancel={() => {
-          drag.current.active = false
-          pointerActive.current = false
-          endBurst()
-        }}
-      >
-        <Track className="lq-tabs-indicator-track">
-          <Thumb ref={chipRef} className="lq-tabs-chip" coatClassName="lq-tabs-coat" />
-        </Track>
-        {items.map((item, index) => {
-          const selected = index === selectedIndex
-          return (
-            <button
-              key={item.value}
-              type="button"
-              role="tab"
-              id={tabId(item.value)}
-              aria-selected={selected}
-              aria-controls={selected ? panelId(item.value) : undefined}
-              aria-disabled={disabled || item.disabled || undefined}
-              disabled={item.disabled || undefined}
-              data-tint={tint ?? "accent"}
-              data-selected={selected || undefined}
-              tabIndex={disabled ? -1 : index === rovingIndex ? 0 : -1}
-              className="lq-tabs-tab"
-              // Pointer gestures are owned by the bar's handlers (which set
-              // `pointerActive`); this fires only for non-pointer activation —
-              // assistive tech, or a synthetic `.click()`.
-              onClick={() => {
-                if (pointerActive.current) return
-                activate(index)
-              }}
-              onKeyDown={(event) => handleKeyDown(event, index)}
-            >
-              {/* The label leads in the DOM so the tab announces "Watch Now, 8"
-                  (label then badge, per spec ## Accessibility) — the icon slot
-                  is lifted ABOVE it visually by `order` in styles.css, since
-                  the glyph is `aria-hidden` and contributes no reading order. */}
-              <TextLabel variant="caption" color="inherit" className="lq-tabs-label">
-                {item.label}
-              </TextLabel>
-              {/* One fixed structure for every tab: `icon` is required, so the
-                  glyph span is never empty and the slot is always the badge's
-                  positioned anchor — the badge pins to the glyph's top-right
-                  corner, with no icon-absent branch in JSX or in CSS. */}
-              <span className="lq-tabs-icon-slot">
-                <span aria-hidden="true" className="lq-tabs-icon">
-                  {item.icon}
-                </span>
-                {item.badge != null && <span className="lq-tabs-badge">{item.badge}</span>}
-              </span>
-            </button>
-          )
-        })}
-      </div>
+      {contentPlacement === "top" ? [panel, bar] : [bar, panel]}
     </div>
   )
 }

@@ -1,0 +1,119 @@
+// Exercise the public layout from real tarballs, including mixed-entry context.
+import assert from "node:assert/strict"
+import { execFileSync } from "node:child_process"
+import {
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs"
+import { createRequire } from "node:module"
+import { tmpdir } from "node:os"
+import { dirname, join, resolve } from "node:path"
+import { fileURLToPath } from "node:url"
+
+const repo = resolve(dirname(fileURLToPath(import.meta.url)), "../..")
+const source = join(repo, "packages/@liquidify/react")
+const scratch = mkdtempSync(join(tmpdir(), "liquidify-adaptive-consumer-"))
+const require = createRequire(realpathSync(join(repo, "node_modules/tsup/package.json")))
+try {
+  for (const name of ["tokens", "motion", "glass", "react"]) {
+    const packDir = join(scratch, name)
+    mkdirSync(packDir)
+    execFileSync("pnpm", ["pack", "--pack-destination", packDir], {
+      cwd: join(repo, "packages/@liquidify", name),
+      stdio: "pipe",
+    })
+    const tarball = readdirSync(packDir).find((file) => file.endsWith(".tgz"))
+    assert.ok(tarball)
+    const installed = join(scratch, "node_modules/@liquidify", name)
+    mkdirSync(installed, { recursive: true })
+    execFileSync("tar", ["-xzf", join(packDir, tarball), "--strip-components=1", "-C", installed])
+  }
+  for (const name of ["react", "react-dom", "@types/react", "@types/react-dom", "@types/node", "@floating-ui/dom"]) {
+    mkdirSync(dirname(join(scratch, "node_modules", name)), { recursive: true })
+    symlinkSync(realpathSync(join(source, "node_modules", name)), join(scratch, "node_modules", name), "dir")
+  }
+  const installed = join(scratch, "node_modules/@liquidify/react")
+  const manifest = JSON.parse(readFileSync(join(installed, "package.json"), "utf8"))
+  for (const name of [
+    "adaptive-app-layout",
+    "app-bar",
+    "bar-layout",
+    "minimizable-bar-region",
+    "expandable-bar-region",
+  ]) {
+    const entry = manifest.exports[`./${name}`]
+    assert.ok(entry, name)
+    assert.ok(readFileSync(join(installed, entry.import), "utf8").startsWith('"use client"'))
+    assert.ok(readFileSync(join(installed, "dist/entries", `${name}.css`), "utf8").length > 0)
+  }
+  writeFileSync(
+    join(scratch, "consumer.tsx"),
+    `
+import assert from "node:assert/strict"
+import { createElement as h, useRef } from "react"
+import { renderToString } from "react-dom/server"
+import { AdaptiveLayoutProvider, AdaptiveAppLayout, useAdaptiveAppLayout, Button } from "@liquidify/react"
+import { useAdaptiveLayoutContext } from "@liquidify/react/adaptive-app-layout"
+import { AppBar } from "@liquidify/react/app-bar"
+import { MinimizableBarRegion } from "@liquidify/react/minimizable-bar-region"
+import { ExpandableBarRegion } from "@liquidify/react/expandable-bar-region"
+function ReadContext() {
+  const layout = useAdaptiveLayoutContext()
+  assert.equal(layout?.topBarState, "minimized")
+  return <AppBar placement="top" slots={{ center: <MinimizableBarRegion expandLabel="Restore" items={[{ id: "edit", content: <Button>Edit</Button> }]} /> }} />
+}
+function Mixed() {
+  const rootRef = useRef<HTMLElement>(null)
+  const scrollRef = useRef<HTMLElement>(null)
+  const controller = useAdaptiveAppLayout({ rootRef, scrollRef, topBar: { defaultState: "minimized" } })
+  return <AdaptiveLayoutProvider controller={controller}><ReadContext /></AdaptiveLayoutProvider>
+}
+assert.match(renderToString(<Mixed />), /data-minimized="true"/)
+assert.match(renderToString(<AdaptiveAppLayout topBar={null} bottomBar={null}>Content</AdaptiveAppLayout>), /Content/)
+assert.match(renderToString(<ExpandableBarRegion label="Actions" defaultOpen items={[]} />), /data-open="true"/)
+console.log("Packed adaptive layout: imports, CSS, SSR, and mixed-entry context passed")
+`,
+  )
+  writeFileSync(join(scratch, "package.json"), JSON.stringify({ type: "module" }))
+  execFileSync(
+    process.execPath,
+    [
+      join(repo, "node_modules/typescript/bin/tsc"),
+      "--noEmit",
+      "--skipLibCheck",
+      "--module",
+      "nodenext",
+      "--moduleResolution",
+      "nodenext",
+      "--jsx",
+      "react-jsx",
+      "--target",
+      "es2022",
+      "--types",
+      "node,react",
+      "--typeRoots",
+      join(scratch, "node_modules/@types"),
+      join(scratch, "consumer.tsx"),
+    ],
+    { cwd: scratch, stdio: "inherit" },
+  )
+  await require("esbuild").build({
+    entryPoints: [join(scratch, "consumer.tsx")],
+    outfile: join(scratch, "consumer.mjs"),
+    bundle: true,
+    format: "esm",
+    platform: "node",
+    jsx: "automatic",
+    loader: { ".css": "empty" },
+    external: ["react", "react-dom", "node:assert/strict"],
+  })
+  execFileSync(process.execPath, [join(scratch, "consumer.mjs")], { cwd: scratch, stdio: "inherit" })
+} finally {
+  rmSync(scratch, { recursive: true, force: true })
+}

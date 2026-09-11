@@ -54,10 +54,11 @@ DOM shape:
     own at rest (`refs/sim/menu/{light,dark}/overview.png`). An optional
     leading `icon` sits in a reserved gutter (`ellipsis.circle` in the ref).
   - `style="button"` — a button-shaped, `size`-scaled glass-capsule anchor
-    (`…/sizes-regular--open.png`, `…/sizes-small--open.png`).
+    that reuses Button's `glass` styling contract (`.lq-button` plus
+    `data-variant="glass"`; `…/sizes-regular--open.png`,
+    `…/sizes-small--open.png`).
 - The **panel** — `<Popup.Content role="menu">`, the portalled glass box
-  (`.lq-menu-panel`), anchored below the trigger. Glass lives here
-  **only** (Popup's rule, mirroring "glass on the moving element only") via
+  (`.lq-menu-panel`), anchored below the trigger. Popup owns this surface via
   `GlassPrimitive`, `frosted` material, `--lq-radius-14`, `overflow: hidden`
   so rows sit flush — matching Picker's listbox and ContextMenu's panel so
   every menu in the library reads as one surface (`…/basic--open.png`). Inside:
@@ -316,10 +317,12 @@ selectors (`data-style`, `data-size`, `data-role`, `data-state`,
   (systemBlue), no glass surface of its own, both schemes
   (`…/{light,dark}/overview.png`). Disabled → `--lq-opacity-muted` desaturated
   gray (`…/disabled--rest.png`).
-- **Trigger — `data-style="button"`:** a `size`-scaled glass capsule sized by
-  the single `--lq-menu-pad` token feeding both the inline and block axes
-  (ADR-0026, `padding_symmetry`-ready); `--lq-radius-pill`; Regular visibly
-  larger than Small (`…/sizes-regular--open.png` vs `…/sizes-small--open.png`).
+- **Trigger — `data-style="button"`:** a `size`-scaled glass capsule that
+  carries `.lq-button`, `data-variant="glass"`, and the Button size contract;
+  Menu fixes its label to the primary system label, keeps the glass fill while
+  pressed, and grounds the surface with `--lq-shadow-interactive-idle`.
+  `--lq-radius-pill`; Regular is visibly larger than Small
+  (`…/sizes-regular--open.png` vs `…/sizes-small--open.png`).
 - **Panel:** glass surface via Popup's `GlassPrimitive` (engine-owned
   `--lq-glass-*`, `frosted` material); `--lq-menu-min-width` (content floor,
   matching Picker's listbox), `--lq-radius-14` (panel corner), zero inset +
@@ -351,10 +354,12 @@ selectors (`data-style`, `data-size`, `data-role`, `data-state`,
   by the token cascade — every colour token has an `-ic` sibling and the
   component does nothing; it never hand-names an `-ic` colour.
 
-The four-layer glass surface (`--lq-glass-*`) is owned by the engine and
-applied through Popup's `GlassPrimitive`; Menu never references glass tokens
-directly. Any token gap is closed by adding a semantic token to
-`@liquidify/tokens` and amending this section — never by inlining a raw value.
+The four-layer glass surface (`--lq-glass-*`) is owned by the engine. Popup
+applies it to the panel through `GlassPrimitive`; the button-style trigger uses
+`useGlass()` and overrides only `--lq-glass-elevation` with the semantic
+`--lq-shadow-interactive-idle` token, matching Button. Any token gap is closed
+by adding a semantic token to `@liquidify/tokens` and amending this section —
+never by inlining a raw value.
 
 ## Platforms
 

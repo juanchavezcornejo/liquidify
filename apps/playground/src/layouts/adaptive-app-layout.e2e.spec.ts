@@ -1,7 +1,78 @@
 /* biome-ignore-all lint/style/noNonNullAssertion: visible geometry is asserted before use */
 import { expect, test } from "@playwright/test"
 
-const story = (name = "adaptive") => `/iframe.html?id=templates-lq-adaptive-app-layout--${name}&viewMode=story`
+const story = (name = "adaptive") => `/iframe.html?id=templates-adaptive-app-layout--${name}&viewMode=story`
+
+for (const width of [390, 1280]) {
+  test(`scroll hide slides bars outward and fires callbacks once at ${width}px @browser-matrix`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 720 })
+    await page.goto(story("scroll-hide"))
+    const main = page.getByRole("main")
+    const top = page.locator(".lq-adaptive-toolbar")
+    const bottom = page.locator(".lq-adaptive-navigation")
+    const callbacks = page.getByLabel("Scroll callbacks")
+    await expect(top).toBeInViewport()
+    await expect(bottom).toBeInViewport()
+    await expect(callbacks).toHaveText("Hide: 0; Show: 0")
+    await main.evaluate((node) => {
+      node.scrollTop = 200
+    })
+    await expect(callbacks).toHaveText("Hide: 1; Show: 0")
+    await expect
+      .poll(async () => (await top.boundingBox())!.y + (await top.boundingBox())!.height)
+      .toBeLessThanOrEqual(0)
+    await expect.poll(async () => (await bottom.boundingBox())!.y).toBeGreaterThanOrEqual(720)
+    if (width === 1280) {
+      const controls = page.locator(".lq-adaptive-sidebar-controls")
+      await expect(controls).toBeInViewport()
+      await expect(controls).toHaveCSS("transform", "none")
+      await expect(page.getByRole("navigation", { name: "Library sidebar" })).toBeInViewport()
+    }
+    await main.evaluate(
+      (node) =>
+        new Promise<void>((resolve) => {
+          node.addEventListener("scroll", () => resolve(), { once: true })
+          node.scrollTop = 300
+        }),
+    )
+    await expect.poll(() => main.evaluate((node) => node.scrollTop)).toBe(300)
+    await expect(callbacks).toHaveText("Hide: 1; Show: 0")
+    await main.evaluate((node) => {
+      node.scrollTop = 240
+    })
+    await expect(callbacks).toHaveText("Hide: 1; Show: 1")
+    await expect(top).toBeInViewport()
+    await expect(bottom).toBeInViewport()
+    await main.evaluate(
+      (node) =>
+        new Promise<void>((resolve) => {
+          node.addEventListener("scroll", () => resolve(), { once: true })
+          node.scrollTop = 180
+        }),
+    )
+    await expect(callbacks).toHaveText("Hide: 1; Show: 1")
+    if (width === 1280) {
+      await page.getByRole("button", { name: "Hide sidebar" }).click()
+      await main.focus()
+      await main.evaluate((node) => {
+        node.scrollTop = 400
+      })
+      await expect(callbacks).toHaveText("Hide: 2; Show: 1")
+      const controls = page.locator(".lq-adaptive-sidebar-controls")
+      await expect
+        .poll(async () => {
+          const rect = (await controls.boundingBox())!
+          return rect.y + rect.height
+        })
+        .toBeLessThanOrEqual(0)
+      await main.evaluate((node) => {
+        node.scrollTop = 200
+      })
+      await expect(callbacks).toHaveText("Hide: 2; Show: 2")
+      await expect(page.getByRole("button", { name: "Show sidebar" })).toBeInViewport()
+    }
+  })
+}
 
 test("bottom bar stays inside the viewport with sidebar open and closed @browser-matrix", async ({ page }) => {
   for (const width of [768, 1280, 1920]) {
@@ -153,22 +224,16 @@ test("template buttons retain standalone component styling @browser-matrix", asy
   await page.setViewportSize({ width: 1280, height: 720 })
   await page.goto(story())
   await expect(page.getByRole("button", { name: "Search books" })).toBeVisible()
-  await expect(page.locator(".lq-adaptive-app .lq-glass-morph-group")).toHaveCount(0)
+  await expect(page.locator(".lq-adaptive-navigation-stack .lq-glass-morph-group")).toHaveCount(0)
   for (const name of ["Search books", "Reverse book order", "Hide sidebar"]) {
     const button = page.getByRole("button", { name, exact: true })
     await expect(button).toHaveAttribute("data-variant", "glass")
     const styles = await button.evaluate((node) => {
       const clone = node.cloneNode(true) as HTMLElement
       node.closest(".lq-adaptive-app")?.parentElement?.append(clone)
-      const properties = [
-        "border-radius",
-        "padding",
-        "min-width",
-        "min-height",
-        "background-color",
-        "box-shadow",
-        "color",
-      ]
+      const properties = ["border-radius", "padding", "min-width", "min-height", "color"]
+      // Enrolled controls intentionally transfer optical paint to their shared surface.
+      if (!node.hasAttribute("data-glass-morph-surface")) properties.push("background-color", "box-shadow")
       const read = (element: Element) =>
         properties.map((property) => getComputedStyle(element).getPropertyValue(property))
       const result = { actual: read(node), standalone: read(clone) }
@@ -214,7 +279,7 @@ test("sidebar animates its actual width in both directions @browser-matrix", asy
   await expect(surface).toHaveCSS("transition-duration", "0s")
 })
 
-for (const variant of ["adaptive", "immersive", "always-visible", "lq-visual-debug"]) {
+for (const variant of ["adaptive", "immersive", "always-visible", "visual-debug"]) {
   test(`${variant} shares Sidebar selection with mobile navigation @browser-matrix`, async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 720 })
     await page.goto(story(variant))
@@ -269,7 +334,7 @@ test("desktop sidebar stays open on scroll and collapses only manually @browser-
   expect(stack?.width).toBe(toggleSize.width)
   expect(stack?.height).toBe(toggleSize.height)
   await expect(page.getByRole("contentinfo", { name: "Bottom bar" })).not.toBeVisible()
-  await expect(page.locator(".lq-adaptive-toolbar")).toHaveCSS("transition-duration", "0s")
+  await expect(page.locator(".lq-adaptive-toolbar")).toHaveCSS("transition-duration", "0.25s, 0.25s")
   expect(await page.locator(".lq-adaptive-toolbar").evaluate((node) => node.getAnimations().length)).toBe(0)
   await expect(page.locator(".lq-adaptive-navigation-stack .lq-glass-morph-material")).toHaveCount(0)
   await page.getByRole("button", { name: "Show sidebar" }).click()
@@ -298,14 +363,17 @@ for (const variant of ["adaptive", "immersive", "always-visible"]) {
     await page.setViewportSize({ width: 390, height: 844 })
     const mobile = page.getByRole("navigation", { name: "Primary" })
     await expect(mobile).toBeVisible()
+    await expect(page.locator(".lq-adaptive-app")).toHaveAttribute("data-scroll-layout", "compact")
+    await page.getByRole("main").focus()
     await page.getByRole("main").evaluate((node) => {
       node.scrollTop = 460
     })
-    if (variant === "adaptive") await expect(mobile).toBeVisible()
+    if (variant === "adaptive") await expect(page.getByRole("button", { name: "Expand navigation" })).toBeVisible()
     await page.getByRole("main").evaluate((node) => {
       node.scrollTop = node.scrollHeight
     })
     await expect(page.locator(".lq-adaptive-app")).toHaveAttribute("data-collapsed", "false")
+    if (variant === "adaptive") await page.getByRole("button", { name: "Expand navigation" }).click()
     await expect(mobile).toBeInViewport()
     await mobile.getByRole("button", { name: "Saved", exact: true }).click()
     await expect(page.locator(".lq-reading-book")).toHaveCount(2)
@@ -328,7 +396,7 @@ test("desktop sidebar title is optional @browser-matrix", async ({ page }) => {
   await expect(page.getByRole("navigation", { name: "Library sidebar" })).toBeVisible()
 })
 
-test("mobile fills the viewport, minimizes, restores, and preserves reading state on desktop @safari", async ({
+test("mobile fills the viewport, minimizes navigation, and preserves reading state on desktop @safari", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 })
@@ -344,14 +412,16 @@ test("mobile fills the viewport, minimizes, restores, and preserves reading stat
   expect(await main.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true)
   await main.hover()
   await page.mouse.wheel(0, 460)
-  await expect(app).toHaveAttribute("data-collapsed", "true")
-  await expect(page.getByRole("button", { name: "Expand navigation" })).toHaveCount(0)
+  await expect.poll(() => main.evaluate((node) => node.scrollTop)).toBeGreaterThan(48)
+  await expect(app).toHaveAttribute("data-collapsed", "false")
+  await expect(app).toHaveAttribute("data-scroll-state", "minimized")
+  await expect(page.getByRole("button", { name: "Expand navigation" })).toBeVisible()
   await page.mouse.wheel(0, -100)
   await expect(app).toHaveAttribute("data-collapsed", "false")
   await main.focus()
   await main.hover()
   await page.mouse.wheel(0, 180)
-  await expect(app).toHaveAttribute("data-collapsed", "true")
+  await expect(app).toHaveAttribute("data-collapsed", "false")
   await page.mouse.wheel(0, -100)
   await expect(app).toHaveAttribute("data-collapsed", "false")
   await main.evaluate((node) => {
@@ -397,7 +467,9 @@ test("pinned stays visible and immersive controls recover on keyboard focus @saf
   await page.getByRole("main").hover()
   await page.mouse.wheel(0, 400)
   await expect(page.locator(".lq-adaptive-app")).toHaveAttribute("data-collapsed", "true")
-  await page.getByRole("button", { name: "Search books" }).focus()
+  // Hidden bars are inert. Keyboard traversal restores them before focus enters.
+  await page.getByRole("main").focus()
+  await page.keyboard.press("Tab")
   await expect(page.locator(".lq-adaptive-app")).toHaveAttribute("data-collapsed", "false")
   await expect(page.getByRole("button", { name: "Search books" })).toBeInViewport()
 })

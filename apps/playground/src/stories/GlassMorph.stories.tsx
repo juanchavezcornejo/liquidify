@@ -4,6 +4,7 @@ import "@liquidify/motion/morph.css"
 import { Button, ControlGroup, Icon, Panel, TextField } from "@liquidify/react"
 import type { Meta, StoryObj } from "@storybook/react"
 import { type ReactNode, useId, useRef, useState } from "react"
+import { ExpandableActionsComposition, type ExpandableActionsOptions } from "./ExpandableActionsComposition"
 import "./glass-morph-demo.css"
 
 function MorphDemo() {
@@ -361,6 +362,43 @@ export const Surfaces: StoryObj = {
       <div className="lq-morph-expandable-stage">
         <ExpandableSurfaces side="top" />
         <ExpandableSurfaces side="bottom" />
+      </div>
+    </section>
+  ),
+}
+
+export const ExpandableActions: StoryObj<ExpandableActionsOptions> = {
+  args: { side: "top", arrangement: "stack", actionCount: 3 },
+  argTypes: {
+    side: { control: "inline-radio", options: ["top", "bottom"] },
+    arrangement: { control: "inline-radio", options: ["stack", "row"] },
+    actionCount: { control: "inline-radio", options: [2, 3] },
+  },
+  render: (args) => (
+    <section className="lq-morph-demo">
+      <h1>Actions that emerge.</h1>
+      <p>Open the button, choose an action, and watch it return. Press Escape or the close button to dismiss.</p>
+      <div className="lq-expandable-actions-stage">
+        <ExpandableActionsComposition {...args} />
+      </div>
+    </section>
+  ),
+}
+
+export const ExpandableActionsComparison: StoryObj = {
+  render: () => (
+    <section className="lq-morph-demo">
+      <h1>Four ways to unfold.</h1>
+      <p>The same buttons and motion, arranged above or below their origin. Each example works independently.</p>
+      <div className="lq-expandable-actions-comparison">
+        {(["stack", "row"] as const).flatMap((arrangement) =>
+          (["top", "bottom"] as const).map((side) => (
+            <section key={`${side}-${arrangement}`} className="lq-expandable-actions-stage">
+              <h2>{`${side === "top" ? "Upward" : "Downward"} ${arrangement}`}</h2>
+              <ExpandableActionsComposition side={side} arrangement={arrangement} actionCount={3} />
+            </section>
+          )),
+        )}
       </div>
     </section>
   ),
