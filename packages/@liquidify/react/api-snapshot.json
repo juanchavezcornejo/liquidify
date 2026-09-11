@@ -2220,19 +2220,19 @@
       "typeOnly": false
     },
     "TabsItemNavProps": {
-      "kind": "interface",
-      "signature": "export interface TabsItemNavProps extends TabsItemCommonProps { /** The link destination \u2014 the discriminant that puts Tabs in navigation mode. */ readonly href: string; /** * Optional identity override \u2014 the collection id and the value committed on * activation. Defaults to {@link TabsItemNavProps.href}, which is already the * natural stable key of a navigation item. */ readonly value?: string; /** * Excluded \u2014 a navigation item has no panel; the destination page IS the * content. Passing children anyway is a dev-mode `console.error` and the * content is dropped. */ readonly children?: undefined; }",
-      "typeOnly": false
+      "from": "../../shared/tabs-items.js",
+      "kind": "re-export",
+      "typeOnly": true
     },
     "TabsItemProps": {
-      "kind": "type",
-      "signature": "export type TabsItemProps = TabsItemTabProps | TabsItemNavProps;",
-      "typeOnly": false
+      "from": "../../shared/tabs-items.js",
+      "kind": "re-export",
+      "typeOnly": true
     },
     "TabsItemTabProps": {
-      "kind": "interface",
-      "signature": "export interface TabsItemTabProps extends TabsItemCommonProps { /** * Stable, **unique** key \u2014 the collection identity (\u00a716.6) AND the controlled * value committed when this tab is selected. Resolved through the shared * `shared/collection` contract; duplicate `value`s across `.Item`s are a * dev-mode `console.error` (first wins, later duplicates are dropped). * Identity is `value`, never the label, so two tabs may share a visible label. */ readonly value: string; /** Excluded on the tab arm \u2014 an `href` makes the item a navigation link. */ readonly href?: undefined; /** The panel content Tabs mounts when this tab is selected. */ readonly children?: ReactNode; }",
-      "typeOnly": false
+      "from": "../../shared/tabs-items.js",
+      "kind": "re-export",
+      "typeOnly": true
     },
     "TabsProps": {
       "kind": "interface",
