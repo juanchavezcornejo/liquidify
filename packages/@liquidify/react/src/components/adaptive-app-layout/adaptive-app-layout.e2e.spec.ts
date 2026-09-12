@@ -97,8 +97,8 @@ for (const width of [640, 768, 1024, 1280, 1536]) {
 }
 
 test("composed controls retain forced-colors focus", async ({ page }) => {
-  await page.goto("/iframe.html?id=templates-adaptive-app-layout--controlled-sidebar&viewMode=story")
-  await expectForcedColorsFocusRing(page, page.getByRole("button", { name: "Workspace", exact: true }))
+  await page.goto("/iframe.html?id=presentational-adaptiveapplayout--composed-controls&viewMode=story")
+  await expectForcedColorsFocusRing(page, page.getByRole("button", { name: "Save", exact: true }))
 })
 
 for (const state of ["focused", "disabled"] as const) {
