@@ -1,0 +1,73 @@
+/* Each comparison reserves its full expansion height inside its own bar.
+   The horizontal scroller therefore never clips upward/downward actions. */
+.lq-adaptive-action-comparisons {
+  --comparison-height: 16rem;
+}
+.lq-adaptive-action-comparisons .lq-adaptive-content {
+  height: calc(
+    100% -
+    2 *
+    var(--comparison-height) -
+    4 *
+    var(--app-gap) -
+    env(safe-area-inset-top) -
+    env(safe-area-inset-bottom)
+  );
+  margin-top: calc(var(--comparison-height) + 2 * var(--app-gap) + env(safe-area-inset-top));
+  margin-bottom: calc(var(--comparison-height) + 2 * var(--app-gap) + env(safe-area-inset-bottom));
+  padding-block: var(--app-gap);
+  scroll-padding-block: var(--app-gap);
+}
+.lq-bar-action-comparison {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(14rem, 1fr));
+  gap: var(--lq-space-16);
+  block-size: var(--comparison-height);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  padding: var(--lq-space-4);
+  scrollbar-width: thin;
+}
+.lq-bar-action-example {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: var(--lq-space-8);
+  scroll-snap-align: center;
+  padding-block: var(--lq-space-4);
+  border-radius: var(--lq-space-16);
+  background:
+    radial-gradient(ellipse at 25% 30%, #a5a4ff44, transparent 60%),
+    radial-gradient(ellipse at 75% 80%, #e6a97d44, transparent 65%);
+}
+.lq-bar-action-example h2 {
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: var(--lq-space-16);
+}
+.lq-bar-action-example .lq-expandable-actions-example {
+  gap: var(--lq-space-8);
+}
+.lq-bar-action-example .lq-expandable-actions-status {
+  margin: 0;
+  font-size: 0.75rem;
+  line-height: var(--lq-space-16);
+  color: var(--app-muted);
+}
+.lq-bar-action-reading {
+  max-inline-size: 44rem;
+  margin-inline: auto;
+  line-height: 1.6;
+}
+.lq-bar-action-reading h1 {
+  margin-block-start: 0;
+}
+.lq-bar-action-reading section {
+  margin-block: var(--lq-space-32);
+}
+@media (max-width: 48rem) {
+  .lq-bar-action-comparison {
+    grid-template-columns: repeat(4, 100%);
+  }
+}

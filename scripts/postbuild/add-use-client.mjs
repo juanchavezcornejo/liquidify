@@ -15,6 +15,8 @@ import { basename, join } from "node:path"
 
 const dist = join(process.cwd(), "dist")
 const DIRECTIVE = '"use client";'
+// Optional entry names let mixed packages retain a server-safe core entry.
+const selectedEntries = new Set(process.argv.slice(2))
 
 function walk(dir) {
   const out = []
@@ -29,6 +31,7 @@ function walk(dir) {
 let stamped = 0
 for (const file of walk(dist)) {
   const name = basename(file)
+  if (selectedEntries.size && !selectedEntries.has(name)) continue
   if (!name.endsWith(".js") || name.startsWith("chunk-")) continue
   const js = readFileSync(file, "utf8")
   if (js.startsWith(DIRECTIVE)) continue

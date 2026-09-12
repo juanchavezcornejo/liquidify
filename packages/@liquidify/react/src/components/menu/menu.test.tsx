@@ -93,12 +93,28 @@ describe("Menu — anatomy", () => {
 
   it("defaults to data-style=menu (plain accent-text, no chrome)", () => {
     render(menu())
-    expect(screen.getByRole("button", NAME)).toHaveAttribute("data-style", "menu")
+    const trigger = screen.getByRole("button", NAME)
+    expect(trigger).toHaveAttribute("data-style", "menu")
+    expect(trigger).toHaveClass("lq-pressable-surface", "lq-menu-trigger--menu")
+    expect(trigger).not.toHaveClass("lq-button", "lq-glass", "lq-menu-pill")
+    expect(trigger).not.toHaveAttribute("data-variant")
   })
 
   it("style=button renders a data-style=button, size-scaled capsule trigger", () => {
     render(menu({ style: "button" }))
-    expect(screen.getByRole("button", NAME)).toHaveAttribute("data-style", "button")
+    const trigger = screen.getByRole("button", NAME)
+    expect(trigger).toHaveAttribute("data-style", "button")
+    expect(trigger).toHaveClass(
+      "lq-pressable-surface",
+      "lq-button",
+      "lq-menu-trigger--button",
+      "lq-menu-pill",
+      "lq-glass",
+    )
+    expect(trigger).toHaveAttribute("data-variant", "glass")
+    expect(trigger).toHaveAttribute("data-glass-material", "regular")
+    expect(trigger).toHaveStyle({ "--lq-glass-elevation": "var(--lq-shadow-interactive-idle)" })
+    expect(trigger.querySelector(".lq-pressable-content.lq-menu-label")).toHaveTextContent("Actions")
   })
 
   it("renders an optional leading icon in a reserved, aria-hidden gutter", () => {

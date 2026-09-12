@@ -1,0 +1,254 @@
+/// <reference types="@testing-library/jest-dom" />
+import { cleanup, fireEvent, render, screen } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
+import { createRef, Fragment } from "react"
+import { afterEach, describe, expect, it, vi } from "vitest"
+import { runAxeUnit } from "../../test-utils/axe-unit"
+import { Sidebar } from "./sidebar"
+
+afterEach(cleanup)
+
+describe("Sidebar", () => {
+  it("has no blocking accessibility violations across selection, disclosure and disabled links", async () => {
+    const { container } = render(
+      <Sidebar aria-label="Accessible navigation" defaultValue="selected">
+        <Sidebar.Section label="Documentation">
+          <Sidebar.Item value="selected">Overview</Sidebar.Item>
+          <Sidebar.Group label="Components" defaultExpanded>
+            <Sidebar.Item value="nested" href="#nested">
+              Nested destination
+            </Sidebar.Item>
+          </Sidebar.Group>
+          <Sidebar.Item value="disabled" href="#disabled" disabled>
+            Unavailable destination
+          </Sidebar.Item>
+        </Sidebar.Section>
+      </Sidebar>,
+    )
+    expect(await runAxeUnit(container)).toEqual([])
+  })
+
+  it("uses a null controlled value without falling back to the default", () => {
+    render(
+      <Sidebar value={null} defaultValue="a">
+        <Sidebar.Item value="a">Alpha</Sidebar.Item>
+      </Sidebar>,
+    )
+    expect(screen.getByRole("button", { name: "Alpha" })).not.toHaveAttribute("aria-current")
+  })
+
+  it("forwards button refs and hides decorative icons from the accessible name", () => {
+    const ref = createRef<HTMLButtonElement>()
+    render(
+      <Sidebar>
+        <Sidebar.Item ref={ref} value="a" icon={<span>decorative</span>}>
+          Alpha
+        </Sidebar.Item>
+      </Sidebar>,
+    )
+    expect(ref.current).toBe(screen.getByRole("button", { name: "Alpha" }))
+    expect(screen.getByText("decorative").closest('[aria-hidden="true"]')).not.toBeNull()
+  })
+
+  it("forwards its semantic ref, accessible name, slots and native attributes", () => {
+    const ref = createRef<HTMLElement>()
+    render(
+      <Sidebar ref={ref} aria-label="Library" data-testid="root">
+        <Sidebar.Header>Workspace</Sidebar.Header>
+        <Sidebar.Section label="Explore">
+          <Sidebar.Item value="all">All items</Sidebar.Item>
+        </Sidebar.Section>
+        <Sidebar.Footer>Account</Sidebar.Footer>
+      </Sidebar>,
+    )
+    expect(ref.current).toBe(screen.getByRole("navigation", { name: "Library" }))
+    expect(ref.current).toHaveAttribute("data-testid", "root")
+    expect(screen.getByText("Workspace")).toBeVisible()
+    expect(screen.getByText("Explore")).toBeVisible()
+    expect(screen.getByText("Account")).toBeVisible()
+    expect(screen.getByRole("button", { name: "All items" })).not.toHaveAttribute("aria-current")
+  })
+
+  it("selects uncontrolled items and suppresses unchanged selections", async () => {
+    const onChange = vi.fn()
+    const user = userEvent.setup()
+    render(
+      <Sidebar defaultValue="a" onChange={onChange}>
+        <Sidebar.Item value="a">Alpha</Sidebar.Item>
+        <Sidebar.Item value="b">Beta</Sidebar.Item>
+      </Sidebar>,
+    )
+    const a = screen.getByRole("button", { name: "Alpha" })
+    const b = screen.getByRole("button", { name: "Beta" })
+    expect(a).toHaveAttribute("aria-current", "true")
+    await user.click(a)
+    expect(onChange).not.toHaveBeenCalled()
+    await user.click(b)
+    expect(onChange).toHaveBeenCalledExactlyOnceWith("b")
+    expect(b).toHaveAttribute("aria-current", "true")
+    expect(a).not.toHaveAttribute("aria-current")
+  })
+
+  it("requests controlled changes without mutating the controlled selection", () => {
+    const onChange = vi.fn()
+    const view = render(
+      <Sidebar value="a" onChange={onChange}>
+        <Sidebar.Item value="b">Beta</Sidebar.Item>
+      </Sidebar>,
+    )
+    fireEvent.click(screen.getByRole("button", { name: "Beta" }))
+    expect(onChange).toHaveBeenCalledWith("b")
+    expect(screen.getByRole("button", { name: "Beta" })).not.toHaveAttribute("aria-current")
+    view.rerender(
+      <Sidebar value="b" onChange={onChange}>
+        <Sidebar.Item value="b">Beta</Sidebar.Item>
+      </Sidebar>,
+    )
+    expect(screen.getByRole("button", { name: "Beta" })).toHaveAttribute("aria-current", "true")
+  })
+
+  it("disables buttons and links without selecting or navigating", () => {
+    const onChange = vi.fn()
+    render(
+      <Sidebar onChange={onChange}>
+        <Sidebar.Item value="a" disabled>
+          Unavailable
+        </Sidebar.Item>
+        <Sidebar.Item value="b" href="#disabled" disabled>
+          Unavailable link
+        </Sidebar.Item>
+      </Sidebar>,
+    )
+    const button = screen.getByRole("button", { name: "Unavailable" })
+    const link = screen.getByRole("link", { name: "Unavailable link" })
+    expect(button).toBeDisabled()
+    expect(link).toHaveAttribute("aria-disabled", "true")
+    expect(link).not.toHaveAttribute("tabindex", "-1")
+    fireEvent.click(button)
+    expect(fireEvent.click(link)).toBe(false)
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it("preserves native link semantics and ignores modified or new-tab selection", () => {
+    const onChange = vi.fn()
+    const ref = createRef<HTMLAnchorElement>()
+    render(
+      <Sidebar onChange={onChange}>
+        <Sidebar.Item ref={ref} value="guide" href="#guide">
+          Guide
+        </Sidebar.Item>
+        <Sidebar.Item value="new" href="#new" target="_blank">
+          New window
+        </Sidebar.Item>
+      </Sidebar>,
+    )
+    const link = screen.getByRole("link", { name: "Guide" })
+    expect(ref.current).toBe(link)
+    expect(link).toHaveAttribute("href", "#guide")
+    for (const modifier of ["metaKey", "ctrlKey", "shiftKey", "altKey"]) fireEvent.click(link, { [modifier]: true })
+    fireEvent.click(link, { button: 1 })
+    fireEvent.click(screen.getByRole("link", { name: "New window" }))
+    expect(onChange).not.toHaveBeenCalled()
+    fireEvent.click(link)
+    expect(onChange).toHaveBeenCalledExactlyOnceWith("guide")
+    expect(link).toHaveAttribute("aria-current", "page")
+  })
+
+  it("blocks disabled auxiliary navigation but preserves enabled auxiliary navigation without selecting", () => {
+    const onChange = vi.fn()
+    render(
+      <Sidebar onChange={onChange}>
+        <Sidebar.Item value="enabled" href="#enabled">
+          Enabled
+        </Sidebar.Item>
+        <Sidebar.Item value="disabled" href="#disabled" disabled>
+          Disabled
+        </Sidebar.Item>
+      </Sidebar>,
+    )
+    const auxiliary = () => new MouseEvent("auxclick", { bubbles: true, cancelable: true, button: 1 })
+    expect(fireEvent(screen.getByRole("link", { name: "Disabled" }), auxiliary())).toBe(false)
+    expect(fireEvent(screen.getByRole("link", { name: "Enabled" }), auxiliary())).toBe(true)
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it("hoists header and footer slots through fragments", () => {
+    render(
+      <Sidebar>
+        <Fragment key="layout-slots">
+          <Sidebar.Header>Header slot</Sidebar.Header>
+          <Sidebar.Item value="a">Alpha</Sidebar.Item>
+          <Sidebar.Footer>Footer slot</Sidebar.Footer>
+        </Fragment>
+      </Sidebar>,
+    )
+    const nav = screen.getByRole("navigation")
+    expect(nav.querySelector(":scope > .lq-sidebar-header")).toHaveTextContent("Header slot")
+    expect(nav.querySelector(":scope > .lq-sidebar-footer")).toHaveTextContent("Footer slot")
+    expect(nav.querySelector(".lq-sidebar-content")).toContainElement(screen.getByRole("button", { name: "Alpha" }))
+  })
+
+  it("supports independent nested disclosure and hides collapsed descendants", async () => {
+    const onChange = vi.fn()
+    const onExpandedChange = vi.fn()
+    const user = userEvent.setup()
+    render(
+      <Sidebar value="child" onChange={onChange}>
+        <Sidebar.Group label="Parent" onExpandedChange={onExpandedChange}>
+          <Sidebar.Group label="Nested" defaultExpanded>
+            <Sidebar.Item value="child">Child</Sidebar.Item>
+          </Sidebar.Group>
+        </Sidebar.Group>
+      </Sidebar>,
+    )
+    const parent = screen.getByRole("button", { name: "Parent" })
+    expect(parent).toHaveAttribute("aria-expanded", "false")
+    expect(document.getElementById(parent.getAttribute("aria-controls") ?? "")).not.toBeVisible()
+    expect(screen.queryByRole("button", { name: "Child" })).not.toBeInTheDocument()
+    await user.click(parent)
+    expect(onExpandedChange).toHaveBeenCalledExactlyOnceWith(true)
+    expect(screen.getByRole("button", { name: "Child" })).toHaveAttribute("aria-current", "true")
+    expect(screen.getByRole("button", { name: "Nested" })).toHaveAttribute("aria-expanded", "true")
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it("requests controlled expansion and restores descendant focus on external collapse", () => {
+    const onExpandedChange = vi.fn()
+    const content = (expanded: boolean) => (
+      <Sidebar>
+        <Sidebar.Group label="Group" expanded={expanded} onExpandedChange={onExpandedChange}>
+          <Sidebar.Item value="child">Child</Sidebar.Item>
+        </Sidebar.Group>
+      </Sidebar>
+    )
+    const view = render(content(true))
+    const trigger = screen.getByRole("button", { name: "Group" })
+    fireEvent.click(trigger)
+    expect(onExpandedChange).toHaveBeenCalledWith(false)
+    expect(trigger).toHaveAttribute("aria-expanded", "true")
+    screen.getByRole("button", { name: "Child" }).focus()
+    view.rerender(content(false))
+    expect(trigger).toHaveFocus()
+    expect(screen.queryByRole("button", { name: "Child" })).not.toBeInTheDocument()
+  })
+
+  it("preserves mounted descendant state across disclosure changes", async () => {
+    const user = userEvent.setup()
+    render(
+      <Sidebar>
+        <Sidebar.Group label="Editor" defaultExpanded>
+          <input aria-label="Draft" defaultValue="Original" />
+        </Sidebar.Group>
+      </Sidebar>,
+    )
+    const input = screen.getByRole("textbox", { name: "Draft" })
+    await user.clear(input)
+    await user.type(input, "Unsubmitted draft")
+    const trigger = screen.getByRole("button", { name: "Editor" })
+    await user.click(trigger)
+    expect(input).not.toBeVisible()
+    await user.click(trigger)
+    expect(screen.getByRole("textbox", { name: "Draft" })).toBe(input)
+    expect(input).toHaveValue("Unsubmitted draft")
+  })
+})

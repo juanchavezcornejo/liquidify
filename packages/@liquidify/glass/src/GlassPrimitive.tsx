@@ -1,5 +1,6 @@
 "use client"
 
+import { GlassMorphBoundary, useGlassMorphSurface } from "@liquidify/motion/react"
 import type { ComponentPropsWithRef, CSSProperties, ElementType, ReactElement, Ref } from "react"
 import { useCallback, useEffect, useState } from "react"
 import type { GlassMaterial, GlassPerf } from "./layers/l1-svg-filter"
@@ -214,11 +215,12 @@ export function GlassPrimitive<E extends ElementType = "div">(props: GlassPrimit
     perf,
     shape: shape ?? measuredShape,
   })
+  const morphRef = useGlassMorphSurface(setRef)
   // Spread order: surface props (className, data-glass-*) first, then `rest`
   // so a consumer-supplied attribute wins.
   return (
-    <Tag ref={setRef} {...surface.props} {...(rest as Record<string, unknown>)}>
-      {children}
+    <Tag ref={morphRef} {...surface.props} {...(rest as Record<string, unknown>)}>
+      <GlassMorphBoundary>{children}</GlassMorphBoundary>
     </Tag>
   )
 }

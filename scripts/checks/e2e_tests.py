@@ -42,6 +42,9 @@ PLAYWRIGHT_CMD = [
     "test",
     "--config=playwright.config.ts",
     "--reporter=json",
+    # Keep real input and animation tests reliable under concurrent rendering.
+    # Default CPU-derived parallelism overcommits Firefox on developer hosts.
+    "--workers=2",
     f"--global-timeout={PLAYWRIGHT_GLOBAL_TIMEOUT_MS}",
 ]
 

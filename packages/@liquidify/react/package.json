@@ -15,6 +15,10 @@
       "import": "./dist/index.js"
     },
     "./styles.css": "./dist/index.css",
+    "./control-group": {
+      "types": "./dist/entries/control-group.d.ts",
+      "import": "./dist/entries/control-group.js"
+    },
     "./button": {
       "types": "./dist/entries/button.d.ts",
       "import": "./dist/entries/button.js"
@@ -127,6 +131,14 @@
       "types": "./dist/entries/page-control.d.ts",
       "import": "./dist/entries/page-control.js"
     },
+    "./panel": {
+      "types": "./dist/entries/panel.d.ts",
+      "import": "./dist/entries/panel.js"
+    },
+    "./sidebar": {
+      "types": "./dist/entries/sidebar.d.ts",
+      "import": "./dist/entries/sidebar.js"
+    },
     "./banner": {
       "types": "./dist/entries/banner.d.ts",
       "import": "./dist/entries/banner.js"
@@ -150,6 +162,26 @@
     "./color-picker": {
       "types": "./dist/entries/color-picker.d.ts",
       "import": "./dist/entries/color-picker.js"
+    },
+    "./bar-layout": {
+      "types": "./dist/entries/bar-layout.d.ts",
+      "import": "./dist/entries/bar-layout.js"
+    },
+    "./app-bar": {
+      "types": "./dist/entries/app-bar.d.ts",
+      "import": "./dist/entries/app-bar.js"
+    },
+    "./minimizable-bar-region": {
+      "types": "./dist/entries/minimizable-bar-region.d.ts",
+      "import": "./dist/entries/minimizable-bar-region.js"
+    },
+    "./expandable-bar-region": {
+      "types": "./dist/entries/expandable-bar-region.d.ts",
+      "import": "./dist/entries/expandable-bar-region.js"
+    },
+    "./adaptive-app-layout": {
+      "types": "./dist/entries/adaptive-app-layout.d.ts",
+      "import": "./dist/entries/adaptive-app-layout.js"
     }
   },
   "files": [
@@ -174,6 +206,7 @@
   "dependencies": {
     "@floating-ui/dom": "^1.8.0",
     "@liquidify/glass": "workspace:*",
+    "@liquidify/motion": "workspace:*",
     "@liquidify/tokens": "workspace:*"
   },
   "devDependencies": {

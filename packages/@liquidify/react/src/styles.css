@@ -29,6 +29,25 @@
 @import "@liquidify/glass/material-tokens.css";
 @import "@liquidify/glass/glass.css";
 
+/* Global type — apply the sans token at :root so every page that loads this
+   stylesheet gets Inter → Roboto → the system stack without needing a <Theme>
+   wrapper or an .lq-* class. The fallback repeats the token's literal value
+   because dist/index.css ships the tokens @import above un-inlined (bare
+   specifier): the rule must stand on its own wherever that import goes
+   unresolved. */
+:root {
+  font-family: var(
+    --lq-font-family-sans,
+    Inter,
+    Roboto,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    system-ui,
+    sans-serif
+  );
+}
+
 @keyframes lq-button-spin {
   to {
     transform: rotate(360deg);
@@ -2484,12 +2503,8 @@
   pointer-events: none;
 }
 
-/* Resting pill column width per segment count — one column minus the two
-   insets, so the pill seats inside a single column at rest. Carried as
-   --lq-segmented-control-col-w (the indicator base rule adds the magnifier bloom delta
-   on top). The [data-count] axis carries the live item count from the component;
-   the spec ships 2 / 3 / 5 and the rest round out the small-N range so the
-   control never re-encodes px in JS. */
+/* Resting pill width is one segment column minus the two track insets.
+   [data-count] carries the live item count without re-encoding px in JS. */
 .lq-segmented-control[data-count="2"] .lq-segmented-control-indicator {
   --lq-segmented-control-col-w: calc(100% / 2 - 2 * var(--lq-segmented-control-pad, var(--lq-space-2)));
 }
@@ -2516,6 +2531,10 @@
 
 .lq-segmented-control[data-count="8"] .lq-segmented-control-indicator {
   --lq-segmented-control-col-w: calc(100% / 8 - 2 * var(--lq-segmented-control-pad, var(--lq-space-2)));
+}
+
+.lq-segmented-control[data-count="9"] .lq-segmented-control-indicator {
+  --lq-segmented-control-col-w: calc(100% / 9 - 2 * var(--lq-segmented-control-pad, var(--lq-space-2)));
 }
 
 /* No resolved selection (a missing controlled value / bogus seed, §Interaction
@@ -4290,7 +4309,6 @@
   display: inline-flex;
   align-items: center;
   gap: var(--lq-space-4);
-  background: none;
   border: none;
   cursor: pointer;
   padding: 0;
@@ -4301,6 +4319,7 @@
 
 /* Menu style: plain accent-coloured text label, no pill chrome */
 .lq-menu-trigger--menu {
+  background: none;
   color: var(--lq-color-accent);
 }
 
@@ -4317,25 +4336,6 @@
   padding-block: var(--lq-menu-pad, var(--lq-space-8));
   padding-inline: var(--lq-menu-hpad, var(--lq-space-8));
   border-radius: var(--lq-radius-pill);
-}
-
-/* Button-style pill at rest — suppress glass chrome so the trigger reads as
-   plain accent text (matches .menuStyle(.button) rest state on iOS sim,
-   refs/sim/menu/light/sizes-button-menu--rest.png). The pill glass surface
-   becomes visible only when the menu is open (data-state="open").
-   Token: --lq-menu-button-rest-bg drives the fill; overrides feed the
-   cascaded --lq-glass-* vars that glass.css reads. */
-.lq-menu[data-state="idle"] .lq-menu-pill {
-  /* Suppress glass fill, specular ring, and elevation shadow at rest. */
-  --lq-glass-fill-0: transparent;
-  --lq-glass-specular: none;
-  --lq-glass-rim: none;
-  --lq-glass-elevation: none;
-  /* Suppress backdrop-filter blur/frost at rest. */
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  /* Collapse the composed box-shadow (specular + rim + elevation). */
-  box-shadow: none;
 }
 
 /* Small size: reduced pill — re-declare pad so both axes stay equal (ADR-0026). */
@@ -4463,7 +4463,7 @@
 }
 
 /* Focus ring on the button-style pill trigger */
-.lq-menu-trigger--button:focus-visible {
+.lq-menu-trigger--button:not(.lq-button):focus-visible {
   outline: none;
   border-radius: var(--lq-radius-pill);
   box-shadow:
@@ -5753,7 +5753,6 @@
   align-items: center;
   gap: var(--lq-space-8);
   border: none;
-  background: transparent;
   cursor: pointer;
   /* Regular is the baseline of the type ramp: body, matching every other
      regular-size control label (spec §Sizes). small steps down to footnote. */
@@ -5762,14 +5761,26 @@
   color: var(--lq-color-accent);
 }
 
-.lq-menu-trigger[data-style="button"] {
-  /* data-style="button": a size-scaled glass capsule (glass class applied in TSX). */
-  padding: var(--lq-menu-pad);
-  border-radius: var(--lq-radius-pill);
-  color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
+.lq-menu-trigger[data-style="menu"] {
+  background: transparent;
 }
 
-.lq-menu-trigger[data-size="small"] {
+.lq-menu-trigger[data-style="button"] {
+  /* data-style="button": a size-scaled glass capsule (glass + Button classes applied in TSX). */
+  border-radius: var(--lq-radius-pill);
+}
+
+.lq-menu-trigger.lq-button[data-style="button"] {
+  --lq-button-label: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
+}
+
+.lq-menu-trigger.lq-button[data-style="button"]:active:not(:disabled) {
+  background-color: var(--lq-button-fill, var(--lq-glass-fill-0));
+  color: var(--lq-button-label);
+  transform: none;
+}
+
+.lq-menu-trigger:not(.lq-button)[data-size="small"] {
   /* The small capsule is perceptibly more compact than regular: it steps the
      shared pad token down alongside the footnote type, so the whole capsule —
      not just the glyph — shrinks (spec §Sizes). */
@@ -5777,7 +5788,7 @@
   font-size: var(--lq-font-size-footnote);
 }
 
-.lq-menu-trigger[data-disabled] {
+.lq-menu-trigger:not(.lq-button)[data-disabled] {
   /* Whole-control disabled: desaturated gray, muted (spec §Tokens). */
   color: light-dark(var(--lq-color-label-secondary-light), var(--lq-color-label-secondary-dark));
   opacity: var(--lq-opacity-muted);
@@ -7683,6 +7694,14 @@
   display: block;
 }
 
+.lq-banner-items {
+  display: grid;
+  gap: var(--lq-space-4);
+  margin: 0;
+  padding-inline-start: var(--lq-space-20);
+  list-style: disc;
+}
+
 /* Action row — bottom-left accent pills under the text (the reference's
    "Install update" placement); wraps on a tight card. */
 .lq-banner-actions {
@@ -7964,6 +7983,7 @@
   display: inline-flex;
   flex-direction: column;
   gap: var(--lq-tabs-pad);
+  max-width: 100%;
   font-family: var(--lq-font-family-sans);
 }
 
@@ -7984,6 +8004,7 @@
   display: flex;
   align-items: stretch;
   gap: var(--lq-tabs-gap);
+  min-width: 0;
   padding-inline: var(--lq-tabs-pad);
   padding-block: var(--lq-tabs-pad);
   border-radius: var(--lq-radius-pill);
@@ -8104,11 +8125,12 @@
   position: relative;
   z-index: 1;
   display: inline-flex;
-  flex: 1;
+  flex: 1 1 0;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: var(--lq-tabs-cell-gap);
+  min-width: 0;
   min-height: var(--lq-hit-target-touch);
   padding-inline: var(--lq-tabs-cell-pad-inline);
   padding-block: var(--lq-tabs-pad);
@@ -8117,6 +8139,21 @@
   background: transparent;
   color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
   cursor: pointer;
+  /* Navigation mode renders the cell as an <a>: strip the anchor's underline
+     and its native drag/selection so a press reads as a tap, exactly like the
+     button cell. No-ops on the <button> arm. Right-click copy-link is
+     unaffected. */
+  text-decoration: none;
+  -webkit-user-drag: none;
+  user-select: none;
+}
+
+/* Navigation mode with nothing selected (the consumer's route matches no
+   item — a 404, an unlisted page): the chip has no cell to sit behind, so it
+   hides instead of parking at a stale offset. Scoped to navigation mode so a
+   tab-mode bar keeps its historical parked-chip behaviour. */
+.lq-tabs[data-mode="navigation"] .lq-tabs-bar:not([data-has-selection]) .lq-tabs-chip {
+  visibility: hidden;
 }
 
 .lq-tabs-tab[data-selected] {
@@ -8195,6 +8232,17 @@
   font-size: var(--lq-font-size-caption1);
   line-height: var(--lq-line-height-caption1);
   letter-spacing: var(--lq-letter-spacing-caption1);
+}
+
+/* Five destinations are the native tab-bar maximum and must remain visible as
+   one row on a phone. Preserve the touch target while tightening only the
+   bar's outer inset, inter-item gap, and redundant per-cell inline gutter. */
+@media (max-width: 40rem) {
+  .lq-tabs-bar[data-count="5"] {
+    --lq-tabs-pad: var(--lq-space-4);
+    --lq-tabs-gap: var(--lq-space-2);
+    --lq-tabs-cell-pad-inline: 0;
+  }
 }
 
 /* Badge — filled system-red dot, its value folded into the tab's accessible
@@ -8422,4 +8470,962 @@
     outline: var(--lq-space-2) solid Highlight;
     outline-offset: var(--lq-space-2);
   }
+}
+
+/* ======================================================================== */
+/* Panel (LQ-754) — the glass-surfaced titled container.                    */
+/*                                                                          */
+/* A block-flow card: an optional label region above a content region, on   */
+/* a REAL Liquid Glass surface — the material posture that distinguishes    */
+/* Panel from its opaque sibling .lq-group-box. panel.tsx applies the       */
+/* engine's `lq-glass` class and data-glass-* output to this same root, so  */
+/* the blur/fill/specular edge are owned entirely by glass.css; the rules   */
+/* below add only geometry. Panel deliberately declares NO background-color:*/
+/* painting one would occlude the very backdrop the glass surface lenses.   */
+/*                                                                          */
+/* Nesting is glass-on-glass with no elevation ladder (spec ## Out of       */
+/* scope): a nested Panel mounts its own independent surface, so there is   */
+/* no `.lq-panel .lq-panel` descendant rule — the deliberate inverse of     */
+/* group-box's two-tier opaque fill step.                                   */
+/*                                                                          */
+/* Token-driven geometry:                                                   */
+/*   --lq-panel-pad         ONE inset token, both padding axes              */
+/*   --lq-panel-label-gap   the label-to-content vertical gap               */
+/* Panel is a padded card sized to its content — not a moving-thumb control */
+/* (padding_symmetry §6.8/§16.5 registry), so it declares no track/thumb    */
+/* anchor tokens.                                                           */
+/* ======================================================================== */
+
+.lq-panel {
+  /* Component-local geometry token — ONE --lq-panel-pad drives BOTH padding
+     axes below. */
+  --lq-panel-pad: var(--lq-space-16);
+
+  /* The label-to-content vertical gap (spec ## Tokens). */
+  --lq-panel-label-gap: var(--lq-space-12);
+
+  box-sizing: border-box;
+  display: block;
+  /* The nearest existing scale token to GlassPanel.swift's
+     RoundedRectangle(cornerRadius: 24) — no --lq-radius-24 exists, the same
+     posture DisclosureGroup takes for its 20pt source. */
+  border-radius: var(--lq-radius-22);
+  padding-block: var(--lq-panel-pad, var(--lq-space-16));
+  padding-inline: var(--lq-panel-pad, var(--lq-space-16));
+}
+
+.lq-panel-label {
+  display: block;
+  margin-block-end: var(--lq-panel-label-gap, var(--lq-space-12));
+}
+
+.lq-panel-content {
+  display: block;
+  min-width: 0;
+}
+
+/* Sidebar — host-sized navigation on the shared regular glass surface. */
+.lq-sidebar {
+  --lq-sidebar-pad: var(--lq-space-8);
+  --lq-sidebar-accent: var(--lq-tint-current, var(--lq-color-accent));
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  inline-size: 100%;
+  block-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 0;
+  overflow: hidden;
+  border-radius: var(--lq-radius-22);
+  padding: var(--lq-space-16);
+  color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
+  font-family: var(--lq-font-family-sans);
+  font-size: var(--lq-font-size-body);
+  line-height: var(--lq-line-height-body);
+}
+
+.lq-sidebar-header,
+.lq-sidebar-footer {
+  flex: none;
+  min-inline-size: 0;
+  padding: var(--lq-space-8);
+}
+
+.lq-sidebar-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lq-space-2);
+  flex: 1;
+  min-inline-size: 0;
+  min-block-size: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: var(--lq-space-4);
+}
+
+.lq-sidebar-section-content,
+.lq-sidebar-group-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lq-space-2);
+  min-inline-size: 0;
+}
+
+.lq-sidebar-section-label {
+  display: block;
+  padding: var(--lq-space-8);
+  margin-block-start: var(--lq-space-12);
+  color: light-dark(var(--lq-color-label-secondary-light), var(--lq-color-label-secondary-dark));
+  font-size: var(--lq-font-size-footnote);
+  font-weight: var(--lq-font-weight-medium);
+}
+
+.lq-sidebar-group-content[hidden] {
+  display: none;
+}
+
+/* The row owns indentation, leaving its selected fill full width at every
+   depth. The inherited indent contains existing spacing tokens only. */
+.lq-sidebar .lq-sidebar-row {
+  --lq-sidebar-row-fill: transparent;
+  --lq-sidebar-row-label: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 0;
+  margin: 0;
+  border: none;
+  border-radius: var(--lq-radius-8);
+  padding: var(--lq-sidebar-pad);
+  padding-inline-start: calc(
+    var(--lq-sidebar-pad) +
+    var(--lq-sidebar-indent, calc(var(--lq-space-12) - var(--lq-space-12)))
+  );
+  gap: 0;
+  background-color: var(--lq-sidebar-row-fill);
+  color: var(--lq-sidebar-row-label);
+  font: inherit;
+  text-align: start;
+  text-decoration: none;
+  white-space: normal;
+  cursor: pointer;
+  transition: background-color var(--lq-duration-snappy) var(--lq-easing-standard);
+}
+
+.lq-sidebar-row .lq-button-content {
+  display: flex;
+  justify-content: flex-start;
+  inline-size: 100%;
+  min-inline-size: 0;
+  gap: 0;
+}
+
+.lq-sidebar-disclosure {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  inline-size: var(--lq-space-12);
+  color: inherit;
+}
+
+.lq-sidebar-icon {
+  display: inline-flex;
+  flex: none;
+  inline-size: var(--lq-space-16);
+  block-size: var(--lq-space-16);
+  margin-inline-end: var(--lq-space-4);
+  color: var(--lq-sidebar-accent);
+}
+
+.lq-sidebar-label {
+  flex: 1;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+  color: inherit;
+}
+
+.lq-sidebar .lq-sidebar-icon > svg,
+.lq-sidebar .lq-sidebar-disclosure > svg {
+  inline-size: 100%;
+  block-size: var(--lq-space-16);
+  color: inherit;
+}
+
+.lq-sidebar-group-trigger .lq-sidebar-disclosure {
+  transition: transform var(--lq-duration-standard) var(--lq-easing-standard);
+}
+
+.lq-sidebar-group-trigger[aria-expanded="true"] .lq-sidebar-disclosure {
+  transform: rotate(90deg);
+}
+
+.lq-sidebar-group-trigger:dir(rtl) .lq-sidebar-disclosure {
+  transform: rotate(180deg);
+}
+
+.lq-sidebar-group-trigger:dir(rtl)[aria-expanded="true"] .lq-sidebar-disclosure {
+  transform: rotate(90deg);
+}
+
+.lq-sidebar-item[data-nested="true"] .lq-sidebar-disclosure:empty {
+  display: none;
+}
+
+.lq-sidebar .lq-sidebar-row[data-selected="true"] {
+  --lq-sidebar-row-fill: var(--lq-sidebar-accent);
+  --lq-sidebar-row-label: var(--lq-color-on-action-primary);
+}
+
+.lq-sidebar-row[data-selected="true"] .lq-sidebar-icon {
+  color: inherit;
+}
+
+.lq-sidebar .lq-sidebar-row:active {
+  background-color: var(--lq-sidebar-row-fill);
+  color: var(--lq-sidebar-row-label);
+  transform: none;
+}
+
+.lq-sidebar .lq-sidebar-row:focus-visible {
+  outline: var(--lq-space-2) solid var(--lq-sidebar-accent);
+  outline-offset: var(--lq-space-2);
+}
+
+.lq-sidebar .lq-sidebar-row[data-disabled="true"] {
+  opacity: var(--lq-opacity-muted);
+  cursor: default;
+}
+
+@media (hover: hover) {
+  .lq-sidebar .lq-sidebar-row:not([data-selected="true"]):not([data-disabled="true"]):hover {
+    background-color: light-dark(
+      var(--lq-color-system-gray-5-default-light),
+      var(--lq-color-system-gray-5-default-dark)
+    );
+  }
+}
+
+@media (pointer: coarse) {
+  .lq-sidebar .lq-sidebar-row {
+    min-block-size: var(--lq-hit-target-touch);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lq-sidebar .lq-sidebar-row,
+  .lq-sidebar-group-trigger .lq-sidebar-disclosure {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .lq-sidebar .lq-sidebar-row[data-selected="true"] {
+    --lq-sidebar-row-fill: Highlight;
+    --lq-sidebar-row-label: HighlightText;
+    forced-color-adjust: none;
+  }
+
+  .lq-sidebar .lq-sidebar-row:focus-visible {
+    outline-color: Highlight;
+  }
+
+  .lq-sidebar .lq-sidebar-row[data-disabled="true"] {
+    color: GrayText;
+    opacity: 1;
+  }
+}
+
+/* ControlGroup — one shared capsule, independent Button actions. */
+.lq-control-group {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--lq-space-8);
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.lq-control-group-surface {
+  display: inline-flex;
+  align-items: stretch;
+  border-radius: var(--lq-radius-pill);
+  /* Keep individual focus outlines visible beyond the shared material. */
+  overflow: visible;
+}
+
+.lq-control-group-surface > .lq-button {
+  border-radius: 0;
+  /* A momentary segment must not move away from its shared neighbors. */
+  transform: none;
+  scale: 1;
+  animation: none;
+}
+
+.lq-control-group-surface > .lq-button:first-child {
+  border-start-start-radius: var(--lq-radius-pill);
+  border-end-start-radius: var(--lq-radius-pill);
+}
+
+.lq-control-group-surface > .lq-button:last-child {
+  border-start-end-radius: var(--lq-radius-pill);
+  border-end-end-radius: var(--lq-radius-pill);
+}
+
+.lq-control-group[data-separators="true"] > .lq-control-group-surface > .lq-button + .lq-button {
+  border-inline-start: var(--lq-space-1) solid var(--lq-color-separator);
+}
+
+.lq-control-group-surface > .lq-button:hover:not(:disabled),
+.lq-control-group-surface > .lq-button:active:not(:disabled) {
+  transform: none;
+}
+
+@media (forced-colors: active) {
+  .lq-control-group-surface {
+    border: var(--lq-space-1) solid ButtonText;
+  }
+
+  .lq-control-group[data-separators="true"] > .lq-control-group-surface > .lq-button + .lq-button {
+    border-inline-start-color: ButtonText;
+  }
+}
+
+.lq-control-group[data-prominent] > .lq-control-group-surface {
+  background-color: var(--lq-tint-current, var(--lq-color-action-primary));
+  transition: transform var(--lq-duration-fast) var(--lq-easing-standard);
+}
+
+.lq-control-group[data-prominent][data-tint="gray"] > .lq-control-group-surface {
+  background-color: light-dark(var(--lq-color-system-gray-1-default-light), var(--lq-color-system-gray-1-default-dark));
+}
+
+.lq-control-group[data-prominent] > .lq-control-group-surface > .lq-button[data-variant="plain"] {
+  --lq-button-label: var(--lq-color-on-action-primary);
+}
+
+.lq-control-group[data-prominent]:disabled > .lq-control-group-surface {
+  background-color: light-dark(var(--lq-color-system-gray-3-default-light), var(--lq-color-system-gray-3-default-dark));
+}
+
+/* Dim the shared material once, matching a standalone disabled Button. */
+.lq-control-group:disabled > .lq-control-group-surface {
+  opacity: var(--lq-opacity-disabled);
+}
+
+.lq-control-group:disabled > .lq-control-group-surface > .lq-button {
+  opacity: 1;
+}
+
+/* Child tint overrides remain authoritative for each action's focus ring. */
+.lq-control-group-surface > .lq-button[data-tint] {
+  --lq-button-ring: var(--lq-tint-current, var(--lq-color-accent));
+}
+
+.lq-control-group-surface > .lq-button[data-tint="gray"] {
+  --lq-button-ring: light-dark(var(--lq-color-system-gray-1-default-light), var(--lq-color-system-gray-1-default-dark));
+}
+
+.lq-control-group[data-prominent]:disabled > .lq-control-group-surface > .lq-button[data-variant="plain"] {
+  --lq-button-label: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
+}
+
+@media (hover: hover) {
+  .lq-control-group[data-prominent]:not(:disabled)
+    > .lq-control-group-surface:has(> .lq-button:hover:not(:disabled):not([data-disabled]):not([aria-busy="true"])) {
+    transform: scale(var(--lq-motion-hover-scale));
+  }
+}
+
+@keyframes lq-control-group-pop {
+  0%,
+  100% {
+    scale: 1;
+  }
+  50% {
+    scale: var(--lq-motion-press-scale);
+  }
+}
+
+.lq-control-group[data-prominent] > .lq-control-group-surface[data-pop] {
+  animation: lq-control-group-pop var(--lq-motion-press-duration) var(--lq-easing-standard);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lq-control-group[data-prominent] > .lq-control-group-surface,
+  .lq-control-group[data-prominent]:not(:disabled)
+    > .lq-control-group-surface:has(> .lq-button:hover:not(:disabled):not([data-disabled]):not([aria-busy="true"])) {
+    transform: none;
+    animation: none;
+    transition: none;
+  }
+}
+.lq-bar-layout {
+  --bar-gap: var(--lq-space-8, 0.5rem);
+  --bar-first-size: var(--bar-start-size);
+  --bar-last-size: var(--bar-end-size);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--bar-gap);
+  width: 100%;
+  min-width: 0;
+  pointer-events: none;
+}
+.lq-bar-layout[data-center="true"] {
+  grid-template-columns: minmax(0, 1fr) minmax(0, max-content) minmax(0, 1fr);
+}
+.lq-bar-layout[data-gap="regular"] {
+  --bar-gap: var(--lq-space-16, 1rem);
+}
+.lq-bar-layout[data-gap="spacious"] {
+  --bar-gap: var(--lq-space-24, 1.5rem);
+}
+.lq-bar-layout[data-center="true"][data-shrink="false"] {
+  grid-template-columns: minmax(0, 1fr) max-content minmax(0, 1fr);
+}
+.lq-bar-layout[data-center="true"][data-grow="true"] {
+  column-gap: 0;
+  grid-template-columns: minmax(0, min(var(--bar-first-size, 0), 33%)) minmax(0, 1fr) minmax(
+      0,
+      min(var(--bar-last-size, 0), 33%)
+    );
+}
+.lq-bar-layout[data-center="true"][data-grow="true"][data-shrink="false"] {
+  grid-template-columns: minmax(0, min(var(--bar-first-size, 0), 33%)) minmax(max-content, 1fr) minmax(
+      0,
+      min(var(--bar-last-size, 0), 33%)
+    );
+}
+.lq-bar-layout:dir(rtl) {
+  --bar-first-size: var(--bar-end-size);
+  --bar-last-size: var(--bar-start-size);
+}
+.lq-bar-layout-side {
+  min-width: 0;
+  overflow-x: auto;
+  pointer-events: auto;
+}
+.lq-bar-layout-side:hover,
+.lq-bar-layout-side:focus-within {
+  overflow: visible;
+  position: relative;
+  z-index: 1;
+}
+.lq-bar-layout-start {
+  grid-column: 1;
+}
+.lq-bar-layout-end {
+  grid-column: -2;
+}
+.lq-bar-layout:dir(rtl) > .lq-bar-layout-start {
+  grid-column: -2;
+}
+.lq-bar-layout:dir(rtl) > .lq-bar-layout-end {
+  grid-column: 1;
+}
+.lq-bar-layout-items {
+  display: flex;
+  align-items: center;
+  gap: var(--bar-gap);
+  width: max-content;
+}
+.lq-bar-layout-end .lq-bar-layout-items {
+  margin-left: auto;
+}
+.lq-bar-layout-start .lq-bar-layout-items {
+  margin-right: auto;
+}
+.lq-bar-layout-center {
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+  max-width: 100%;
+  overflow: visible;
+  pointer-events: auto;
+}
+.lq-bar-layout[data-grow="true"][data-start="true"] > .lq-bar-layout-center {
+  margin-left: var(--bar-gap);
+}
+.lq-bar-layout[data-grow="true"][data-end="true"] > .lq-bar-layout-center {
+  margin-right: var(--bar-gap);
+}
+.lq-bar-layout-side {
+  grid-row: 1;
+}
+.lq-bar-layout-center > * {
+  max-width: 100%;
+}
+.lq-bar-layout-sidebar {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  min-width: 0;
+  pointer-events: auto;
+}
+/* Outlines expose element bounds without changing box sizes or morph measurements. */
+[data-lq-visual-debug="true"],
+[data-lq-visual-debug="true"] * {
+  outline: var(--lq-space-1) dotted red;
+  outline-offset: calc(-1 * var(--lq-space-1));
+}
+.lq-adaptive-morph {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0;
+  max-width: 100%;
+  min-height: var(--lq-hit-target-touch, 2.75rem);
+  pointer-events: none;
+}
+.lq-adaptive-bar .lq-bar-layout-center:has(.lq-adaptive-morph) {
+  pointer-events: none;
+}
+.lq-adaptive-morph [data-morph-present="true"] > .lq-glass-morph-content {
+  pointer-events: auto;
+}
+.lq-adaptive-morph-expanded {
+  display: flex;
+  align-items: center;
+  gap: var(--bar-gap, var(--app-control-gap, var(--lq-space-8)));
+  min-width: 0;
+}
+.lq-adaptive-morph[data-grow="true"],
+.lq-adaptive-morph[data-grow="true"] > .lq-adaptive-morph-expanded,
+.lq-adaptive-morph[data-grow="true"] > .lq-adaptive-morph-expanded > .lq-glass-morph-item {
+  width: 100%;
+  min-width: 0;
+}
+.lq-adaptive-morph[data-minimized="true"] > .lq-adaptive-morph-expanded {
+  width: 0;
+}
+.lq-adaptive-mobile-region {
+  justify-content: center;
+}
+.lq-expandable-bar-region {
+  position: relative;
+  width: max-content;
+  flex: none;
+  pointer-events: none;
+}
+.lq-expandable-bar-content {
+  position: absolute;
+  inset-inline-end: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--lq-space-24);
+}
+.lq-expandable-bar-region[data-side="bottom"] > .lq-expandable-bar-content {
+  top: calc(100% + var(--lq-space-24));
+}
+.lq-expandable-bar-region[data-side="top"] > .lq-expandable-bar-content {
+  bottom: calc(100% + var(--lq-space-24));
+}
+.lq-expandable-bar-region[data-arrangement="row"] > .lq-expandable-bar-content {
+  flex-direction: row;
+}
+.lq-expandable-bar-region [data-morph-present="true"] > .lq-glass-morph-content {
+  pointer-events: auto;
+}
+.lq-adaptive-bar .lq-bar-layout-side:has(.lq-expandable-bar-region) {
+  overflow: visible;
+}
+.lq-adaptive-app {
+  --app-sidebar: 15rem;
+  --app-gap: var(--lq-space-16, 1rem);
+  --app-control-gap: var(--lq-space-8, 0.5rem);
+  --app-top-gap: var(--lq-space-8, 0.5rem);
+  --app-ink: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
+  --app-muted: light-dark(var(--lq-color-label-secondary-light), var(--lq-color-label-secondary-dark));
+  --app-paper: Canvas;
+  --app-accent: var(--lq-color-accent);
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  container: adaptive / inline-size;
+  isolation: isolate;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  color: var(--app-ink);
+  background: var(--app-paper);
+}
+.lq-adaptive-app *,
+.lq-adaptive-app *::before,
+.lq-adaptive-app *::after {
+  box-sizing: border-box;
+}
+.lq-adaptive-app[data-separation="compact"] {
+  --app-gap: var(--lq-space-8, 0.5rem);
+}
+.lq-adaptive-app[data-separation="spacious"] {
+  --app-gap: var(--lq-space-24, 1.5rem);
+}
+.lq-adaptive-app[data-gap="regular"] {
+  --app-control-gap: var(--lq-space-16, 1rem);
+}
+.lq-adaptive-app[data-gap="spacious"] {
+  --app-control-gap: var(--lq-space-24, 1.5rem);
+}
+.lq-adaptive-app[data-top-gap="regular"] {
+  --app-top-gap: var(--lq-space-16, 1rem);
+}
+.lq-adaptive-app[data-top-gap="spacious"] {
+  --app-top-gap: var(--lq-space-24, 1.5rem);
+}
+.lq-adaptive-content {
+  --app-compact-layout: 1;
+  grid-area: 1 / 1;
+  min-height: 0;
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-gutter: stable;
+  scroll-padding-block: 6rem 8rem;
+  padding: calc(5rem + env(safe-area-inset-top)) max(var(--app-gap), env(safe-area-inset-right))
+    calc(8rem + env(safe-area-inset-bottom)) max(var(--app-gap), env(safe-area-inset-left));
+}
+.lq-adaptive-bar {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  padding: var(--app-gap) max(var(--app-gap), env(safe-area-inset-right)) var(--app-gap)
+    max(var(--app-gap), env(safe-area-inset-left));
+  pointer-events: none;
+}
+.lq-adaptive-toolbar {
+  z-index: 3;
+  inset: env(safe-area-inset-top) 0 auto;
+  transition:
+    transform var(--lq-duration-standard) ease,
+    opacity var(--lq-duration-standard) ease;
+}
+.lq-adaptive-toolbar-leading,
+.lq-adaptive-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--bar-gap, var(--app-control-gap, var(--lq-space-8)));
+}
+.lq-adaptive-toolbar-title {
+  display: none;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.lq-adaptive-app .lq-adaptive-sidebar-toggle {
+  display: none;
+}
+.lq-adaptive-sidebar-controls {
+  display: none;
+}
+.lq-adaptive-sidebar-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.lq-adaptive-navigation {
+  z-index: 4;
+  inset: auto 0 0;
+  padding-bottom: max(var(--app-gap), env(safe-area-inset-bottom));
+}
+.lq-adaptive-navigation-surface,
+.lq-adaptive-mobile-surface {
+  border-radius: 2rem;
+  padding: 0.375rem;
+}
+.lq-adaptive-navigation-stack {
+  display: none;
+}
+.lq-adaptive-desktop-sidebar {
+  display: none;
+}
+.lq-adaptive-destinations {
+  display: flex;
+  gap: var(--bar-gap, var(--app-control-gap, var(--lq-space-8)));
+}
+.lq-adaptive-destinations > * {
+  flex: 1;
+}
+.lq-adaptive-sidebar-heading,
+.lq-adaptive-sidebar-footer {
+  display: none;
+}
+/* Only declared morph regions escape a slot's horizontal scroll clipping. */
+.lq-adaptive-bar .lq-bar-layout-side:has(.lq-adaptive-morph) {
+  overflow: visible;
+}
+/* Morph envelopes cannot use the ordinary side-slot scroll clipping. Reserve
+   their measured width so narrow/RTL slots don't push controls offscreen. */
+.lq-adaptive-bar
+.lq-bar-layout[data-center="true"][data-grow="true"][data-shrink="true"]:has(> .lq-bar-layout-side .lq-adaptive-morph) {
+  grid-template-columns: minmax(0, var(--bar-first-size, 0)) minmax(0, 1fr) minmax(0, var(--bar-last-size, 0));
+}
+.lq-adaptive-app[data-top-state="hidden"] > .lq-adaptive-toolbar,
+.lq-adaptive-app[data-top-state="hidden"][data-sidebar-hidden="true"]
+  > .lq-adaptive-navigation-stack
+  > .lq-adaptive-sidebar-controls {
+  transform: translateY(calc(-100% - var(--app-gap) - env(safe-area-inset-top)));
+  opacity: 0;
+}
+.lq-adaptive-app[data-bottom-state="hidden"] > .lq-adaptive-navigation {
+  transform: translateY(calc(100% + 3rem));
+  opacity: 0;
+}
+.lq-adaptive-navigation,
+.lq-adaptive-sidebar-controls {
+  transition:
+    transform var(--lq-duration-standard) ease,
+    opacity var(--lq-duration-standard) ease;
+}
+.lq-adaptive-skip {
+  position: absolute;
+  z-index: 10;
+  top: 0.5rem;
+  left: 0.5rem;
+  transform: translateY(-200%);
+  padding: 1rem;
+  background: var(--app-paper);
+  color: var(--app-ink);
+}
+.lq-adaptive-skip:focus {
+  transform: none;
+}
+.lq-adaptive-skip:focus-visible,
+.lq-adaptive-content:focus-visible {
+  outline: var(--lq-space-2) solid var(--app-accent);
+  outline-offset: calc(var(--lq-space-2) + var(--lq-space-1));
+}
+.lq-adaptive-content:focus-visible {
+  outline-offset: calc(-1 * (var(--lq-space-2) + var(--lq-space-1)));
+}
+@container adaptive (max-width: 27rem) {
+  /* A field needs editable space, not just room for its icon. In a dense
+     three-slot bottom bar, keep destinations/actions on row one and give
+     the field row two. Both presentations retain this stable envelope. */
+  .lq-adaptive-bottom-bar[data-center="true"][data-grow="true"][data-shrink="true"][data-start="true"][data-end="true"]:has(
+    .lq-adaptive-morph
+  ) {
+    grid-template-columns: minmax(0, var(--bar-first-size, 0)) minmax(0, 1fr);
+    column-gap: var(--bar-gap);
+  }
+  .lq-adaptive-bottom-bar[data-center="true"][data-grow="true"][data-shrink="true"][data-start="true"][data-end="true"]:has(
+      .lq-adaptive-morph
+    )
+    > .lq-bar-layout-center {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    margin-inline: 0;
+  }
+  .lq-adaptive-bottom-bar:has(.lq-adaptive-morph) > .lq-bar-layout-sidebar {
+    grid-row: 3;
+  }
+}
+@container adaptive (min-width: 48rem) {
+  .lq-adaptive-content {
+    --app-compact-layout: 0;
+    grid-area: 1 / 1;
+    min-height: 0;
+  }
+  .lq-adaptive-content {
+    padding: 6rem 2.5rem 3rem calc(var(--app-sidebar) + 2.5rem);
+    scroll-padding-block: 6rem 2rem;
+  }
+  .lq-adaptive-toolbar {
+    left: var(--app-sidebar);
+    padding-inline: var(--app-top-gap) max(var(--app-gap), env(safe-area-inset-right));
+  }
+  .lq-adaptive-toolbar-title {
+    display: block;
+  }
+  .lq-adaptive-app .lq-adaptive-sidebar-toggle {
+    display: inline-flex;
+  }
+  .lq-adaptive-navigation {
+    left: var(--app-sidebar);
+    padding-inline: var(--app-top-gap) max(var(--app-gap), env(safe-area-inset-right));
+  }
+  .lq-adaptive-navigation-stack {
+    display: block;
+    position: absolute;
+    inset: calc(var(--app-gap) + env(safe-area-inset-top)) auto auto max(var(--app-gap), env(safe-area-inset-left));
+    width: max-content;
+    min-height: 0;
+    pointer-events: none;
+  }
+  .lq-adaptive-sidebar-controls {
+    display: flex;
+    align-items: center;
+    gap: var(--app-top-gap);
+    height: 2.75rem;
+    min-width: 0;
+  }
+  .lq-adaptive-sidebar-controls > .lq-adaptive-sidebar-toggle {
+    flex-shrink: 0;
+    pointer-events: auto;
+  }
+  .lq-adaptive-navigation-surface {
+    position: absolute;
+    top: 2.75rem;
+    left: 0;
+    height: calc(
+      100dvh -
+      2.75rem -
+      var(--app-gap) -
+      var(--app-control-gap) -
+      max(var(--app-gap), env(safe-area-inset-bottom)) -
+      env(safe-area-inset-top)
+    );
+    margin-top: var(--app-control-gap);
+    pointer-events: auto;
+    border-radius: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    overflow: hidden;
+    width: calc(var(--app-sidebar) - max(var(--app-gap), env(safe-area-inset-left)));
+    min-width: 0;
+    visibility: visible;
+    transition:
+      width var(--lq-duration-standard) cubic-bezier(0.2, 0, 0, 1),
+      visibility 0s;
+  }
+  .lq-adaptive-app .lq-adaptive-bottom-bar {
+    width: 100%;
+  }
+  .lq-adaptive-bottom-bar > .lq-bar-layout-center {
+    overflow: visible;
+  }
+  .lq-adaptive-navigation[data-navigation-only],
+  .lq-adaptive-mobile-region,
+  .lq-adaptive-mobile-surface {
+    display: none;
+  }
+  .lq-adaptive-primary,
+  .lq-adaptive-default-navigation {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+    min-width: 0;
+  }
+  .lq-adaptive-default-navigation {
+    padding: 1rem 0.75rem;
+    overflow-y: auto;
+  }
+  .lq-adaptive-navigation-surface[data-custom-sidebar] {
+    padding: 0;
+    overflow: hidden;
+  }
+  [data-custom-sidebar] .lq-adaptive-default-navigation {
+    display: none;
+  }
+  .lq-adaptive-desktop-sidebar {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+  }
+  .lq-adaptive-destinations {
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+  .lq-adaptive-destinations > * {
+    flex: none;
+  }
+  .lq-adaptive-sidebar-heading {
+    display: block;
+    padding: 0.75rem 0.75rem 1.5rem;
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: var(--lq-letter-spacing-tight);
+  }
+  .lq-adaptive-sidebar-footer {
+    display: block;
+    margin-top: auto;
+    padding: 1.5rem 0.75rem 0.5rem;
+    color: var(--app-muted);
+    font-size: 0.75rem;
+    line-height: 1.6;
+  }
+  .lq-adaptive-app[data-collapsed][data-scroll-behavior][data-compact-navigation] .lq-adaptive-navigation-surface {
+    display: flex;
+  }
+  .lq-adaptive-app[data-sidebar-hidden="true"][data-scroll-behavior][data-compact-navigation]
+    .lq-adaptive-navigation-surface {
+    width: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+      width var(--lq-duration-standard) cubic-bezier(0.2, 0, 0, 1),
+      visibility 0s var(--lq-duration-standard);
+  }
+  .lq-adaptive-app[data-sidebar-hidden="true"] .lq-adaptive-navigation {
+    left: 0;
+  }
+  .lq-adaptive-app[data-sidebar-hidden="true"] .lq-adaptive-content {
+    padding-left: 2.5rem;
+  }
+  .lq-adaptive-app[data-sidebar-hidden="true"] .lq-adaptive-toolbar {
+    left: calc(2.75rem + max(var(--app-gap), env(safe-area-inset-left)));
+  }
+  .lq-adaptive-app[data-sidebar-hidden="true"][data-sidebar-title] .lq-adaptive-toolbar {
+    left: var(--app-sidebar);
+  }
+  .lq-adaptive-app[data-sidebar-enabled="false"] .lq-adaptive-navigation-stack {
+    display: none;
+  }
+  .lq-adaptive-app[data-sidebar-enabled="false"] .lq-adaptive-content {
+    padding-left: 2.5rem;
+  }
+  .lq-adaptive-app[data-sidebar-enabled="false"] .lq-adaptive-toolbar {
+    left: 0;
+    padding-left: max(var(--app-gap), env(safe-area-inset-left));
+  }
+  .lq-adaptive-app[data-sidebar-enabled="false"] .lq-adaptive-navigation {
+    left: 0;
+    display: block;
+  }
+  .lq-adaptive-app[data-sidebar-enabled="false"] .lq-adaptive-mobile-surface {
+    display: block;
+  }
+  .lq-adaptive-app[data-sidebar-enabled="false"] .lq-adaptive-mobile-region {
+    display: flex;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lq-adaptive-toolbar,
+  .lq-adaptive-navigation,
+  .lq-adaptive-sidebar-controls,
+  .lq-adaptive-app[data-sidebar-hidden][data-scroll-behavior][data-compact-navigation] .lq-adaptive-navigation-surface {
+    transition: none;
+  }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .lq-adaptive-app .lq-adaptive-navigation-surface,
+  .lq-adaptive-app .lq-adaptive-mobile-surface,
+  .lq-adaptive-morph > .lq-glass-morph-material {
+    background: var(--app-paper);
+  }
+}
+@media (forced-colors: active) {
+  .lq-adaptive-app .lq-adaptive-navigation-surface {
+    background: Canvas;
+    color: CanvasText;
+    border: var(--lq-space-1) solid ButtonText;
+  }
+}
+
+.lq-adaptive-app[data-top-bar="false"] > .lq-adaptive-content {
+  padding-top: var(--app-gap);
+  scroll-padding-top: var(--app-gap);
+}
+.lq-adaptive-app[data-bottom-bar="false"] > .lq-adaptive-content {
+  padding-bottom: var(--app-gap);
+  scroll-padding-bottom: var(--app-gap);
+}
+.lq-adaptive-sidebar-controls > * {
+  pointer-events: auto;
 }

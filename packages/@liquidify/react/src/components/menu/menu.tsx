@@ -60,6 +60,7 @@
  */
 import { useGlass } from "@liquidify/glass"
 import {
+  type CSSProperties,
   Fragment,
   type ReactElement,
   type KeyboardEvent as ReactKeyboardEvent,
@@ -75,6 +76,7 @@ import { stepIndex } from "../../shared/list-navigation"
 import { MenuRow } from "../../shared/menu-row"
 import { useMergedRefs } from "../../shared/merge-refs"
 import { Popup, type PopupPlacement } from "../../shared/popup"
+import { PressableSurface } from "../../shared/pressable-surface"
 import { type LabelProps, TextLabel } from "../../shared/text-label"
 import { useControllableState } from "../../shared/use-controllable-state"
 import type { Size } from "../../sizing"
@@ -247,14 +249,18 @@ export const Menu = ({
   labelProps,
   "aria-label": ariaLabel,
 }: MenuProps): ReactElement => {
+  const isButton = style === "button"
+
   // Obligatory glass engine seam (ADR-0012, D3): the `style="button"` capsule
   // draws its surface through this seam (the panel's glass is Popup-owned). The
   // plain `style="menu"` accent-text trigger takes neither the glass class nor
   // attrs — its `data-style` CSS renders bare accent text.
   const {
     props: { className: glassClassName, ...glassAttrs },
-  } = useGlass({ className, material: "regular", perf: "high" })
-  const isButton = style === "button"
+  } = useGlass({
+    className,
+    style: { "--lq-glass-elevation": "var(--lq-shadow-interactive-idle)" } as CSSProperties,
+  })
 
   // The open-state presentation triad (§6.1): owned here, forwarded to Popup as
   // controlled so the roving cursor and Popup render against the same value.
@@ -544,26 +550,37 @@ export const Menu = ({
   return (
     <Popup open={effectiveOpen} onOpenChange={setOpen} placement={placement} hasPopup="menu">
       <Popup.Trigger asChild disabled={disabled}>
-        <button
+        <PressableSurface
+          as="button"
           type="button"
           ref={mergedTriggerRef}
           {...(isButton ? glassAttrs : {})}
           aria-label={ariaLabel}
           aria-disabled={disabled || undefined}
           data-style={style}
+          data-variant={isButton ? "glass" : undefined}
           data-size={size}
           data-disabled={disabled || undefined}
           tabIndex={disabled ? -1 : undefined}
           onKeyDown={onTriggerKeyDown}
-          className={["lq-menu-trigger", isButton ? glassClassName : className].filter(Boolean).join(" ")}
+          className={[
+            "lq-menu-trigger",
+            isButton ? "lq-button lq-menu-trigger--button lq-menu-pill" : "lq-menu-trigger--menu",
+            isButton ? glassClassName : className,
+          ]
+            .filter(Boolean)
+            .join(" ")}
+          contentClassName="lq-menu-label"
+          leadingIcon={
+            icon !== undefined ? (
+              <span className="lq-menu-trigger-icon" aria-hidden="true">
+                {icon}
+              </span>
+            ) : undefined
+          }
         >
-          {icon !== undefined ? (
-            <span className="lq-menu-trigger-icon" aria-hidden="true">
-              {icon}
-            </span>
-          ) : null}
           {label}
-        </button>
+        </PressableSurface>
       </Popup.Trigger>
 
       {mounted ? (

@@ -7,22 +7,40 @@
   "publishConfig": {
     "access": "public"
   },
-  "description": "First-party motion engine for @liquidify glass \u2014 spring integrator + shared frame scheduler (ADR-0008). No third-party animation runtime.",
+  "description": "First-party springs, shared frame scheduling, and optional React surface morphing. No third-party animation runtime.",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
-    }
+    },
+    "./react": {
+      "types": "./dist/react.d.ts",
+      "import": "./dist/react.js"
+    },
+    "./morph.css": "./dist/morph.css"
   },
-  "files": ["dist", "LICENSE"],
-  "sideEffects": false,
+  "files": ["dist", "LICENSE", "USAGE.md"],
+  "sideEffects": ["*.css"],
   "scripts": {
-    "build": "tsup && tsc -p tsconfig.build.json && node ../../../scripts/postbuild/rewrite-dts-extensions.mjs",
+    "build": "tsup && tsc -p tsconfig.build.json && node ../../../scripts/postbuild/rewrite-dts-extensions.mjs && node ../../../scripts/postbuild/add-use-client.mjs react.js",
     "prepack": "pnpm run build",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:package": "node ../../../scripts/ci/motion-consumer-smoke.mjs"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0"
+  },
+  "peerDependenciesMeta": {
+    "react": { "optional": true }
   },
   "devDependencies": {
+    "@testing-library/jest-dom": "^7.0.0",
+    "@testing-library/react": "^16.1.0",
+    "@types/react": "^19.2.17",
+    "@types/react-dom": "^19.1.0",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8",
     "@vitest/coverage-v8": "^4.1.10",
     "jsdom": "^29.1.1",
     "typescript": "^7.0.2",

@@ -1,0 +1,55 @@
+"use client"
+
+import { type Context, createContext, type ReactNode, useContext, useEffect } from "react"
+import type {
+  AdaptiveBarPlacement,
+  AdaptiveInteractionTarget,
+  AdaptiveLayoutController,
+} from "./use-adaptive-app-layout"
+
+// Root and subpath bundles must share context identity, never instance state.
+const key = Symbol.for("@liquidify/react/adaptive-layout-context/v1")
+const registry = globalThis as typeof globalThis & {
+  [key]?: {
+    layout: Context<AdaptiveLayoutController | null>
+    bar: Context<AdaptiveBarPlacement | null>
+  }
+}
+registry[key] ??= {
+  layout: createContext<AdaptiveLayoutController | null>(null),
+  bar: createContext<AdaptiveBarPlacement | null>(null),
+}
+export const AdaptiveLayoutContext = registry[key].layout
+export const AdaptiveBarContext = registry[key].bar
+
+export interface AdaptiveLayoutProviderProps {
+  controller: AdaptiveLayoutController
+  children: ReactNode
+}
+
+/** Share a headless controller with regions, custom controls, and React portals. */
+export function AdaptiveLayoutProvider({ controller, children }: AdaptiveLayoutProviderProps) {
+  return <AdaptiveLayoutContext.Provider value={controller}>{children}</AdaptiveLayoutContext.Provider>
+}
+
+/** Returns null outside a layout; standalone regions remain usable. */
+export function useAdaptiveLayoutContext(): AdaptiveLayoutController | null {
+  return useContext(AdaptiveLayoutContext)
+}
+
+export interface AdaptiveLayoutInteractionOptions {
+  active: boolean
+  /** Defaults to the containing AppBar, or both bars outside one. */
+  target?: AdaptiveInteractionTarget
+}
+
+/** Suspend automatic presentation while a caller-owned editor or overlay is active. */
+export function useAdaptiveLayoutInteraction({ active, target }: AdaptiveLayoutInteractionOptions): void {
+  const controller = useAdaptiveLayoutContext()
+  const bar = useContext(AdaptiveBarContext)
+  const register = controller?.registerInteraction
+  const resolved = target ?? bar ?? "both"
+  useEffect(() => {
+    if (active) return register?.(resolved)
+  }, [active, register, resolved])
+}

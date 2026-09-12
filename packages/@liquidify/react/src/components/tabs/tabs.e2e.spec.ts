@@ -10,7 +10,7 @@
  * parametrisation are the v0.1 follow-up per spec ## Platforms).
  *
  * The story surface mirrors the demo-app "Tab Bar" screen verbatim (Basic tabs
- * / With badges / States / Tint palette / Controlled), so the tab names below
+ * / With badges / States / Layout / Tint palette / Controlled), so the tab names below
  * are Home / Search / Profile.
  *
  * Mutation-Probe coverage: an activation assertion that reads aria-selected
@@ -87,9 +87,59 @@ test.describe("Tabs", () => {
   // not the other) fails here first.
   test("all locked StorySections are present", { tag: "@browser-matrix" }, async ({ page }) => {
     await page.goto(STORY)
-    for (const section of ["Styles", "States", "Tint palette", "Controlled"]) {
+    for (const section of ["Styles", "States", "Layout", "Tint palette", "Controlled"]) {
       await expect(page.getByText(section, { exact: true })).toBeVisible()
     }
+  })
+
+  // The layout axis is a DOM reorder, not a visual flip: the bar precedes its
+  // panel on the `contentPlacement="bottom"` instance and follows it on the
+  // default ones, so reading / focus order tracks the arrangement on screen.
+  test("contentPlacement orders the bar and panel in the DOM", { tag: "@browser-matrix" }, async ({ page }) => {
+    await page.goto(STORY)
+    const barFirst = await page
+      .locator('.lq-tabs[data-content-placement="bottom"]')
+      .first()
+      .evaluate((root) => {
+        const kids = Array.from(root.children)
+        return (
+          kids.findIndex((el) => el.matches('[role="tablist"]')) < kids.findIndex((el) => el.matches("[role=tabpanel]"))
+        )
+      })
+    expect(barFirst).toBe(true)
+
+    const panelFirst = await page
+      .locator('.lq-tabs[data-content-placement="top"]')
+      .first()
+      .evaluate((root) => {
+        const kids = Array.from(root.children)
+        return (
+          kids.findIndex((el) => el.matches("[role=tabpanel]")) < kids.findIndex((el) => el.matches('[role="tablist"]'))
+        )
+      })
+    expect(panelFirst).toBe(true)
+  })
+
+  // Navigation mode (spec ## Variants "Navigation mode"): the all-`href` bar
+  // in the Styles section renders a <nav> landmark of real anchors — no
+  // tablist/tab roles — with aria-current="page" on the link matching the
+  // story's controlled value.
+  test("navigation mode: <nav> of anchors, aria-current on the match, no tab roles", {
+    tag: "@browser-matrix",
+  }, async ({ page }) => {
+    await page.goto(STORY)
+    const nav = page.getByRole("navigation", { name: "Navigation bar", exact: true })
+    await expect(nav).toBeVisible()
+    await expect(nav.getByRole("link")).toHaveCount(3)
+    await expect(nav.getByRole("link", { name: "Docs", exact: true })).toHaveAttribute("aria-current", "page")
+    expect(await nav.getByRole("tab").count()).toBe(0)
+    expect(await nav.locator("[role=tabpanel]").count()).toBe(0)
+  })
+
+  test("navigation mode: axe clean (landmark + aria-current)", { tag: "@browser-matrix" }, async ({ page }) => {
+    await page.goto(STORY)
+    const blocking = await runAxeWithHigPolicy(page, '.lq-tabs[data-mode="navigation"]')
+    expect(blocking).toEqual([])
   })
 
   test("screenshot baseline (focused)", { tag: "@visual" }, async ({ page }) => {

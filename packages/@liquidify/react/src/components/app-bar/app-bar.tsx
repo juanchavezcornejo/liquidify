@@ -1,0 +1,36 @@
+"use client"
+
+import type { HTMLAttributes, Ref } from "react"
+import type { ControlProps } from "../../liquid-component-props"
+import { AdaptiveBarContext } from "../../shared/adaptive-layout-context"
+import { BarLayout, type BarLayoutSlots, type LayoutSpacing } from "../bar-layout/bar-layout"
+
+export interface AppBarProps extends ControlProps<HTMLElement>, Omit<HTMLAttributes<HTMLElement>, "className"> {
+  /** Multiple owned elements cannot be merged onto one child. */
+  asChild?: never
+  placement: "top" | "bottom"
+  slots: BarLayoutSlots
+  gap?: LayoutSpacing
+  ref?: Ref<HTMLElement>
+}
+
+/** Both application bars share one slot structure and their native landmark. */
+export function AppBar({ placement, slots, gap = "compact", ref, className = "", ...props }: AppBarProps) {
+  const Element = placement === "top" ? "header" : "footer"
+  return (
+    <AdaptiveBarContext.Provider value={placement}>
+      <Element {...props} ref={ref} className={`lq-adaptive-bar ${className}`}>
+        <BarLayout
+          gap={slots.gap ?? gap}
+          start={slots.start}
+          center={slots.center}
+          end={slots.end}
+          sidebar={slots.sidebar}
+          shouldShrink={slots.shouldShrink}
+          shouldGrow={slots.shouldGrow ?? true}
+          className={placement === "bottom" ? "lq-adaptive-bottom-bar" : undefined}
+        />
+      </Element>
+    </AdaptiveBarContext.Provider>
+  )
+}

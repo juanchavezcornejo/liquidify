@@ -1,0 +1,6 @@
+/* Outlines expose element bounds without changing box sizes or morph measurements. */
+[data-lq-visual-debug="true"],
+[data-lq-visual-debug="true"] * {
+  outline: 1px dotted red;
+  outline-offset: -1px;
+}

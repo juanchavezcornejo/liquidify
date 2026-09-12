@@ -55,23 +55,23 @@ COMPONENTS_DIR = OUT_DIR / "components"
 # byte-identical recompose assertion below — a wrong boundary fails the check.
 SECTIONS: list[tuple[int, str]] = [
     (1, "_shared_header"),          # doc comment + F1 base-token @imports
-    (32, "button"),                 # @keyframes + .lq-button …
-    (595, "toggle"),
-    (616, "_shared_thumb"),         # Toggle/Slider shared thumb-pill geometry
-    (629, "toggle"),
-    (1203, "_shared_progress_geom"),  # shared progress-bar geometry
-    (1240, "slider"),
-    (1554, "_shared_tint"),         # shared [data-tint] axis
-    (1642, "slider"),
-    (1695, "stepper"),
-    (1930, "_shared_focus_ring"),   # LIBRARY FOCUS RING
-    (1968, "icon"),
-    (2055, "segmented-control"),
-    (2603, "text-field"),
-    (3030, "progress-indicator"),
-    (3311, "_shared_popover"),      # shared overlay popover primitive
-    (3386, "picker"),
-    (4231, "menu"),                 # LQ-747 css_selector_leakage: this legacy
+    (51, "button"),                 # @keyframes + .lq-button …
+    (614, "toggle"),
+    (635, "_shared_thumb"),         # Toggle/Slider shared thumb-pill geometry
+    (648, "toggle"),
+    (1222, "_shared_progress_geom"),  # shared progress-bar geometry
+    (1259, "slider"),
+    (1573, "_shared_tint"),         # shared [data-tint] axis
+    (1661, "slider"),
+    (1714, "stepper"),
+    (1949, "_shared_focus_ring"),   # LIBRARY FOCUS RING
+    (1987, "icon"),
+    (2074, "segmented-control"),
+    (2622, "text-field"),
+    (3049, "progress-indicator"),
+    (3330, "_shared_popover"),      # shared overlay popover primitive
+    (3405, "picker"),
+    (4250, "menu"),                 # LQ-747 css_selector_leakage: this legacy
                                      # Menu block was cut inside picker's line
                                      # range by mistake — it paints .lq-menu-*
                                      # selectors that `menu` (not `picker`) owns.
@@ -89,35 +89,43 @@ SECTIONS: list[tuple[int, str]] = [
     (5626, "_shared_menu_row"),
     (5685, "context-menu"),
     (5740, "menu"),
-    (5872, "empty-state"),
-    (5980, "gauge"),
-    (6441, "disclosure-group"),
-    (6630, "labeled-content"),
-    (6683, "link"),
-    (6743, "label"),
-    (6786, "group-box"),
-    (6865, "_shared_solid"),
-    (6944, "_shared_card"),
-    (6972, "form"),
-    (7086, "divider"),
-    (7127, "date-picker"),
-    (7380, "page-control"),
-    (7523, "banner"),
+    (5883, "empty-state"),
+    (5991, "gauge"),
+    (6452, "disclosure-group"),
+    (6641, "labeled-content"),
+    (6694, "link"),
+    (6754, "label"),
+    (6797, "group-box"),
+    (6876, "_shared_solid"),
+    (6955, "_shared_card"),
+    (6983, "form"),
+    (7097, "divider"),
+    (7138, "date-picker"),
+    (7391, "page-control"),
+    (7534, "banner"),
     # SearchField removed (SwiftUI has no SearchField view — `.searchable` is a
     # container modifier): TextField absorbed the search surface (leading icon,
     # in-field clear, type="search", Enter-submits / Escape-clears), so its whole
     # banner-to-banner block was cut from styles.css and the owner entry with it.
     # LQ-750 Combobox removed (no SwiftUI ComboBox to mirror): its whole
     # banner-to-banner block was cut from styles.css too.
-    (7762, "text-editor"),
-    (7928, "tabs"),
-    (8283, "color-picker"),
+    (7781, "text-editor"),
+    (7947, "tabs"),
+    (8331, "color-picker"),
+    (8475, "panel"),
+    (8527, "sidebar"),
+    (8741, "control-group"),
+    (8869, "bar-layout"),
+    (8977, "minimizable-bar-region"),
+    (9010, "expandable-bar-region"),
+    (9038, "adaptive-app-layout"),
 ]
 
 # Components that reuse another component's selectors as descendants (genuine
 # cross-component composition, not leakage). Their module declares the
 # dependency explicitly so the subpath still resolves those classes.
 COMPONENT_DEPS: dict[str, list[str]] = {
+    "control-group": ["button", "text", "icon"],
     # DatePicker reuses the DisclosureGroup header/chevron, the Picker wheel, and
     # renders Icon + Text inside its day cells.
     "date-picker": ["disclosure-group", "picker", "icon", "text"],
@@ -129,7 +137,12 @@ COMPONENT_DEPS: dict[str, list[str]] = {
     "tabs": ["icon", "text"],
     # Menu's rows are the shared MenuRow primitive, which renders Picker's
     # `.lq-picker-option` class verbatim (menu-row.tsx).
-    "menu": ["picker"],
+    "menu": ["button", "picker"],
+    # Sidebar composes plain Button rows, decorative Icons, and Text labels.
+    "sidebar": ["button", "icon", "text"],
+    "minimizable-bar-region": ["button"],
+    "expandable-bar-region": ["button"],
+    "adaptive-app-layout": ["bar-layout", "minimizable-bar-region", "button", "icon", "text"],
 }
 
 SHARED_HEADER = """\

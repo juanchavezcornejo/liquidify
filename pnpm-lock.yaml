@@ -53,6 +53,9 @@ importers:
       '@liquidify/glass':
         specifier: workspace:*
         version: link:../../packages/@liquidify/glass
+      '@liquidify/motion':
+        specifier: workspace:*
+        version: link:../../packages/@liquidify/motion
       '@liquidify/react':
         specifier: workspace:*
         version: link:../../packages/@liquidify/react
@@ -78,6 +81,9 @@ importers:
       '@types/react':
         specifier: ^19.2.17
         version: 19.2.17
+      '@types/react-dom':
+        specifier: ^19.1.0
+        version: 19.2.3(@types/react@19.2.17)
       storybook:
         specifier: ^10.5.4
         version: 10.5.4(@types/react@19.2.17)(prettier@3.8.3)(react@19.2.8)
@@ -130,12 +136,30 @@ importers:
 
   packages/@liquidify/motion:
     devDependencies:
+      '@testing-library/jest-dom':
+        specifier: ^7.0.0
+        version: 7.0.0(@testing-library/dom@10.4.1)
+      '@testing-library/react':
+        specifier: ^16.1.0
+        version: 16.3.2(@testing-library/dom@10.4.1)(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+      '@types/react':
+        specifier: ^19.2.17
+        version: 19.2.17
+      '@types/react-dom':
+        specifier: ^19.1.0
+        version: 19.2.3(@types/react@19.2.17)
       '@vitest/coverage-v8':
         specifier: ^4.1.10
         version: 4.1.10(vitest@4.1.10)
       jsdom:
         specifier: ^29.1.1
         version: 29.1.1
+      react:
+        specifier: ^19.2.8
+        version: 19.2.8
+      react-dom:
+        specifier: ^19.2.8
+        version: 19.2.8(react@19.2.8)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -151,6 +175,9 @@ importers:
       '@liquidify/glass':
         specifier: workspace:*
         version: link:../glass
+      '@liquidify/motion':
+        specifier: workspace:*
+        version: link:../motion
       '@liquidify/tokens':
         specifier: workspace:*
         version: link:../tokens

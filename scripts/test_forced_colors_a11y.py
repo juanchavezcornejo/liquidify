@@ -110,6 +110,7 @@ class TestMetadata:
                 "group-box",
                 "label",
                 "labeled-content",
+                "panel",
                 "progress-indicator",
                 "sheet",
                 "text",

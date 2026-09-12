@@ -25,7 +25,7 @@ import { defineConfig } from "tsup"
 // time). Every src/entries/<name>.ts IS a public subpath by construction —
 // package_export_map / publint keep the exports map honest.
 const COMPONENT_ENTRIES = readdirSync(new URL("src/entries", import.meta.url), { withFileTypes: true })
-  .filter((d) => d.isFile() && d.name.endsWith(".ts"))
+  .filter((d) => d.isFile() && d.name.endsWith(".ts") && !d.name.endsWith(".test.ts"))
   .map((d) => d.name.replace(/\.ts$/, ""))
   .sort()
 

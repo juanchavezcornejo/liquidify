@@ -30,6 +30,86 @@
       "kind": "re-export",
       "typeOnly": true
     },
+    "AdaptiveAppBarOptions": {
+      "from": "./components/adaptive-app-layout/adaptive-app-layout.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "AdaptiveAppLayout": {
+      "from": "./components/adaptive-app-layout/adaptive-app-layout.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "AdaptiveAppLayoutProps": {
+      "from": "./components/adaptive-app-layout/adaptive-app-layout.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "AdaptiveBarOptions": {
+      "from": "./shared/use-adaptive-app-layout.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "AdaptiveBarPlacement": {
+      "from": "./shared/use-adaptive-app-layout.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "AdaptiveBarState": {
+      "from": "./shared/use-adaptive-app-layout.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "AdaptiveInteractionTarget": {
+      "from": "./shared/use-adaptive-app-layout.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "AdaptiveLayoutController": {
+      "from": "./shared/use-adaptive-app-layout.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "AdaptiveLayoutInteractionOptions": {
+      "from": "./shared/adaptive-layout-context.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "AdaptiveLayoutProvider": {
+      "from": "./shared/adaptive-layout-context.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "AdaptiveLayoutProviderProps": {
+      "from": "./shared/adaptive-layout-context.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "AdaptiveLayoutReason": {
+      "from": "./shared/use-adaptive-app-layout.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "AdaptivePresentationChange": {
+      "from": "./shared/use-adaptive-app-layout.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "AdaptiveRegionTriggerProps": {
+      "from": "./shared/adaptive-region-trigger.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "AdaptiveScrollBehavior": {
+      "from": "./shared/use-adaptive-app-layout.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "AdaptiveStateChange": {
+      "from": "./shared/use-adaptive-app-layout.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
     "Alert": {
       "from": "./components/alert/alert.js",
       "kind": "re-export",
@@ -47,6 +127,16 @@
     },
     "AlertProps": {
       "from": "./components/alert/alert.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "AppBar": {
+      "from": "./components/app-bar/app-bar.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "AppBarProps": {
+      "from": "./components/app-bar/app-bar.js",
       "kind": "re-export",
       "typeOnly": true
     },
@@ -72,6 +162,21 @@
     },
     "BannerStatus": {
       "from": "./components/banner/banner.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "BarLayout": {
+      "from": "./components/bar-layout/bar-layout.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "BarLayoutProps": {
+      "from": "./components/bar-layout/bar-layout.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "BarLayoutSlots": {
+      "from": "./components/bar-layout/bar-layout.js",
       "kind": "re-export",
       "typeOnly": true
     },
@@ -137,6 +242,21 @@
     },
     "ContextMenuProps": {
       "from": "./components/context-menu/context-menu.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "ControlGroup": {
+      "from": "./components/control-group/control-group.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "ControlGroupProps": {
+      "from": "./components/control-group/control-group.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "ControlGroupSize": {
+      "from": "./components/control-group/control-group.js",
       "kind": "re-export",
       "typeOnly": true
     },
@@ -217,6 +337,21 @@
     },
     "EmptyStateProps": {
       "from": "./components/empty-state/empty-state.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "ExpandableBarRegion": {
+      "from": "./components/expandable-bar-region/expandable-bar-region.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "ExpandableBarRegionActions": {
+      "from": "./components/expandable-bar-region/expandable-bar-region.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "ExpandableBarRegionProps": {
+      "from": "./components/expandable-bar-region/expandable-bar-region.js",
       "kind": "re-export",
       "typeOnly": true
     },
@@ -330,6 +465,16 @@
       "kind": "re-export",
       "typeOnly": true
     },
+    "LayoutSlot": {
+      "from": "./components/bar-layout/bar-layout.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "LayoutSpacing": {
+      "from": "./components/bar-layout/bar-layout.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
     "LineLimit": {
       "from": "./components/text-field/text-field.js",
       "kind": "re-export",
@@ -425,6 +570,16 @@
       "kind": "re-export",
       "typeOnly": true
     },
+    "MinimizableBarRegion": {
+      "from": "./components/minimizable-bar-region/minimizable-bar-region.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "MinimizableBarRegionProps": {
+      "from": "./components/minimizable-bar-region/minimizable-bar-region.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
     "PageControl": {
       "from": "./components/page-control/page-control.js",
       "kind": "re-export",
@@ -437,6 +592,16 @@
     },
     "PageControlSize": {
       "from": "./components/page-control/page-control.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "Panel": {
+      "from": "./components/panel/panel.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "PanelProps": {
+      "from": "./components/panel/panel.js",
       "kind": "re-export",
       "typeOnly": true
     },
@@ -572,6 +737,76 @@
     },
     "SheetProps": {
       "from": "./components/sheet/sheet.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "Sidebar": {
+      "from": "./components/sidebar/sidebar.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "SidebarFooter": {
+      "from": "./components/sidebar/sidebar.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "SidebarFooterProps": {
+      "from": "./components/sidebar/sidebar.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "SidebarGroup": {
+      "from": "./components/sidebar/sidebar.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "SidebarGroupProps": {
+      "from": "./components/sidebar/sidebar.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "SidebarHeader": {
+      "from": "./components/sidebar/sidebar.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "SidebarHeaderProps": {
+      "from": "./components/sidebar/sidebar.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "SidebarItem": {
+      "from": "./components/sidebar/sidebar.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "SidebarItemProps": {
+      "from": "./components/sidebar/sidebar.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "SidebarLinkItemProps": {
+      "from": "./components/sidebar/sidebar.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "SidebarProps": {
+      "from": "./components/sidebar/sidebar.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "SidebarSection": {
+      "from": "./components/sidebar/sidebar.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "SidebarSectionProps": {
+      "from": "./components/sidebar/sidebar.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "SidebarSelectionItemProps": {
+      "from": "./components/sidebar/sidebar.js",
       "kind": "re-export",
       "typeOnly": true
     },
@@ -810,6 +1045,26 @@
       "kind": "re-export",
       "typeOnly": true
     },
+    "UseAdaptiveAppLayoutOptions": {
+      "from": "./shared/use-adaptive-app-layout.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "useAdaptiveAppLayout": {
+      "from": "./shared/use-adaptive-app-layout.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "useAdaptiveLayoutContext": {
+      "from": "./shared/adaptive-layout-context.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "useAdaptiveLayoutInteraction": {
+      "from": "./shared/adaptive-layout-context.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
     "useThemeContext": {
       "from": "@liquidify/glass",
       "kind": "re-export",
@@ -853,6 +1108,103 @@
       "typeOnly": true
     }
   },
+  "./adaptive-app-layout": {
+    "AdaptiveAppBarOptions": {
+      "from": "../components/adaptive-app-layout/adaptive-app-layout.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "AdaptiveAppLayout": {
+      "from": "../components/adaptive-app-layout/adaptive-app-layout.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "AdaptiveAppLayoutProps": {
+      "from": "../components/adaptive-app-layout/adaptive-app-layout.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "AdaptiveBarOptions": {
+      "from": "../shared/use-adaptive-app-layout.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "AdaptiveBarPlacement": {
+      "from": "../shared/use-adaptive-app-layout.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "AdaptiveBarState": {
+      "from": "../shared/use-adaptive-app-layout.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "AdaptiveInteractionTarget": {
+      "from": "../shared/use-adaptive-app-layout.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "AdaptiveLayoutController": {
+      "from": "../shared/use-adaptive-app-layout.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "AdaptiveLayoutInteractionOptions": {
+      "from": "../shared/adaptive-layout-context.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "AdaptiveLayoutProvider": {
+      "from": "../shared/adaptive-layout-context.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "AdaptiveLayoutProviderProps": {
+      "from": "../shared/adaptive-layout-context.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "AdaptiveLayoutReason": {
+      "from": "../shared/use-adaptive-app-layout.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "AdaptivePresentationChange": {
+      "from": "../shared/use-adaptive-app-layout.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "AdaptiveScrollBehavior": {
+      "from": "../shared/use-adaptive-app-layout.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "AdaptiveStateChange": {
+      "from": "../shared/use-adaptive-app-layout.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "UseAdaptiveAppLayoutOptions": {
+      "from": "../shared/use-adaptive-app-layout.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "useAdaptiveAppLayout": {
+      "from": "../shared/use-adaptive-app-layout.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "useAdaptiveLayoutContext": {
+      "from": "../shared/adaptive-layout-context.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "useAdaptiveLayoutInteraction": {
+      "from": "../shared/adaptive-layout-context.js",
+      "kind": "re-export",
+      "typeOnly": false
+    }
+  },
   "./alert": {
     "Alert": {
       "kind": "value",
@@ -880,10 +1232,22 @@
       "typeOnly": true
     }
   },
+  "./app-bar": {
+    "AppBar": {
+      "from": "../components/app-bar/app-bar.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "AppBarProps": {
+      "from": "../components/app-bar/app-bar.js",
+      "kind": "re-export",
+      "typeOnly": true
+    }
+  },
   "./banner": {
     "Banner": {
       "kind": "value",
-      "signature": "export declare const Banner: ({ title, message, icon, status, actions, dismissible, live, open, defaultOpen, onOpenChange, labelProps, messageProps, dismissLabel, dismissIcon, id, className, material, perf, ref, }: BannerProps) => ReactElement | null;",
+      "signature": "export declare const Banner: ({ title, message, items, icon, status, actions, dismissible, live, open, defaultOpen, onOpenChange, labelProps, messageProps, dismissLabel, dismissIcon, id, className, material, perf, ref, }: BannerProps) => ReactElement | null;",
       "typeOnly": false
     },
     "BannerAction": {
@@ -898,7 +1262,7 @@
     },
     "BannerProps": {
       "kind": "interface",
-      "signature": "export interface BannerProps extends PresentationalProps<HTMLDivElement> { /** The bar's primary text \u2014 required, the `aria-labelledby` target. */ readonly title: string; /** Optional secondary copy; the `aria-describedby` target. */ readonly message?: string | ReactNode; /** * Leading status glyph. An SF-Symbol-style name string or a node; when * omitted a status-default glyph is derived from {@link BannerProps.status}. */ readonly icon?: string | ReactNode; /** * Severity axis \u2014 selects the default glyph + accent colour (glyph/edge * only, never a full-surface wash, ADR-0019) and the derived a11y `role`. * * @defaultValue `\"info\"` */ readonly status?: BannerStatus; /** Trailing action row, keyed by each action's stable `id`. */ readonly actions?: readonly BannerAction[]; /** * Renders the trailing `xmark` dismiss control when `true`. * * @defaultValue `true` */ readonly dismissible?: boolean; /** * When `false`, the banner is a static, labelled `role=\"region\"` (not a live * region) \u2014 for banners present at page load rather than dynamically raised. * * @defaultValue `true` */ readonly live?: boolean; /** Controlled open state. Passing it switches Banner to controlled mode. */ readonly open?: boolean; /** * Uncontrolled seed for the open state \u2014 a banner passed no `open` renders * visible. * * @defaultValue `true` */ readonly defaultOpen?: boolean; /** Fires with the next boolean on every close path (dismiss, or `closesOnPress` action). */ readonly onOpenChange?: (open: boolean) => void; /** * Per-instance typography override for the title, forwarded to the internal * `Text` (ADR-0028). Spread last over the computed default. */ readonly labelProps?: LabelProps; /** * Per-instance typography override for the message, forwarded to the * internal `Text` (ADR-0028). Spread last over the `footnote`/`secondary` * default. */ readonly messageProps?: LabelProps; /** Accessible name override for the dismiss control. @defaultValue `\"Dismiss\"` */ readonly dismissLabel?: string; /** * Custom dismiss glyph \u2014 an SF-Symbol-style name string or a node (the * `Image(systemName:)` analogue, mirroring {@link BannerProps.icon}); when * omitted the default self-drawn `xmark` cross renders. Purely visual: the * control keeps its `aria-label` ({@link BannerProps.dismissLabel}) either way. */ readonly dismissIcon?: string | ReactNode; /** * Native `id` forwarded to the bar root (charter \u00a78: no silently-discarded * inherited props). */ readonly id?: string; /** * Forwarded ref to the rendered element \u2014 the bar `<div>` carrying the a11y * role; attached while `open` and `null` while dismissed. */ readonly ref?: Ref<HTMLDivElement>; }",
+      "signature": "export interface BannerProps extends PresentationalProps<HTMLDivElement> { /** The bar's primary content \u2014 required, the `aria-labelledby` target. */ readonly title: ReactNode; /** Optional secondary copy; the `aria-describedby` target. */ readonly message?: string | ReactNode; /** * Optional bulleted supporting points. Each item receives the same native * Banner message typography configured through `messageProps`. */ readonly items?: readonly ReactNode[]; /** * Leading status glyph. An SF-Symbol-style name string or a node; when * omitted a status-default glyph is derived from {@link BannerProps.status}. */ readonly icon?: string | ReactNode; /** * Severity axis \u2014 selects the default glyph + accent colour (glyph/edge * only, never a full-surface wash, ADR-0019) and the derived a11y `role`. * * @defaultValue `\"info\"` */ readonly status?: BannerStatus; /** Trailing action row, keyed by each action's stable `id`. */ readonly actions?: readonly BannerAction[]; /** * Renders the trailing `xmark` dismiss control when `true`. * * @defaultValue `true` */ readonly dismissible?: boolean; /** * When `false`, the banner is a static, labelled `role=\"region\"` (not a live * region) \u2014 for banners present at page load rather than dynamically raised. * * @defaultValue `true` */ readonly live?: boolean; /** Controlled open state. Passing it switches Banner to controlled mode. */ readonly open?: boolean; /** * Uncontrolled seed for the open state \u2014 a banner passed no `open` renders * visible. * * @defaultValue `true` */ readonly defaultOpen?: boolean; /** Fires with the next boolean on every close path (dismiss, or `closesOnPress` action). */ readonly onOpenChange?: (open: boolean) => void; /** * Per-instance typography override for the title, forwarded to the internal * `Text` (ADR-0028). Spread last over the computed default. */ readonly labelProps?: LabelProps; /** * Per-instance typography override for the message, forwarded to the * internal `Text` (ADR-0028). Spread last over the `footnote`/`secondary` * default. */ readonly messageProps?: LabelProps; /** Accessible name override for the dismiss control. @defaultValue `\"Dismiss\"` */ readonly dismissLabel?: string; /** * Custom dismiss glyph \u2014 an SF-Symbol-style name string or a node (the * `Image(systemName:)` analogue, mirroring {@link BannerProps.icon}); when * omitted the default self-drawn `xmark` cross renders. Purely visual: the * control keeps its `aria-label` ({@link BannerProps.dismissLabel}) either way. */ readonly dismissIcon?: string | ReactNode; /** * Native `id` forwarded to the bar root (charter \u00a78: no silently-discarded * inherited props). */ readonly id?: string; /** * Forwarded ref to the rendered element \u2014 the bar `<div>` carrying the a11y * role; attached while `open` and `null` while dismissed. */ readonly ref?: Ref<HTMLDivElement>; }",
       "typeOnly": false
     },
     "BannerStatus": {
@@ -912,10 +1276,37 @@
       "typeOnly": true
     }
   },
+  "./bar-layout": {
+    "BarLayout": {
+      "from": "../components/bar-layout/bar-layout.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "BarLayoutProps": {
+      "from": "../components/bar-layout/bar-layout.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "BarLayoutSlots": {
+      "from": "../components/bar-layout/bar-layout.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "LayoutSlot": {
+      "from": "../components/bar-layout/bar-layout.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "LayoutSpacing": {
+      "from": "../components/bar-layout/bar-layout.js",
+      "kind": "re-export",
+      "typeOnly": true
+    }
+  },
   "./button": {
     "Button": {
       "kind": "value",
-      "signature": "export declare const Button: ({ children, variant, role, size, tint, disabled, loading, onClick, onPress, className, asChild, ref: forwardedRef, leadingIcon, trailingIcon, \"aria-label\": ariaLabel, \"aria-labelledby\": ariaLabelledby, ...rest }: ButtonProps | ButtonAsChildProps) => ReactElement;",
+      "signature": "export declare const Button: ({ children, variant: variantProp, role, size: sizeProp, tint: tintProp, disabled: disabledProp, loading, onClick, onPress, className, asChild, ref: forwardedRef, leadingIcon, trailingIcon, \"aria-label\": ariaLabel, \"aria-labelledby\": ariaLabelledby, ...rest }: ButtonProps | ButtonAsChildProps) => ReactElement;",
       "typeOnly": false
     },
     "ButtonAsChildProps": {
@@ -1004,6 +1395,23 @@
     },
     "PresentationalProps": {
       "from": "../../liquid-component-props.js",
+      "kind": "re-export",
+      "typeOnly": true
+    }
+  },
+  "./control-group": {
+    "ControlGroup": {
+      "from": "../components/control-group/control-group.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "ControlGroupProps": {
+      "from": "../components/control-group/control-group.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "ControlGroupSize": {
+      "from": "../components/control-group/control-group.js",
       "kind": "re-export",
       "typeOnly": true
     }
@@ -1141,6 +1549,28 @@
       "kind": "interface",
       "signature": "export interface EmptyStateProps extends ControlProps { /** The accessible name \u2014 required; rendered as the heading-level title. */ readonly title: string; /** * Secondary explanatory copy (SwiftUI `description: () -> Text?`). A * string/number renders through the component's own token-styled text * element; a `ReactNode` passes through unwrapped. */ readonly description?: ReactNode; /** * Decorative glyph, e.g. `<Icon name=\"bookmark\" />` (SwiftUI * `systemImage:` / `image:`). Always `aria-hidden` regardless of what the * supplied node itself sets. */ readonly icon?: ReactNode; /** * Freeform slot the caller composes their own content into (SwiftUI * `actions: () -> Actions`) \u2014 typically `<Button>`s, e.g. * `variant=\"borderedProminent\"` for the primary action. Rendered as a direct * flex child so it respects the root's column alignment; EmptyState enforces * no structure on it. */ readonly children?: ReactNode; }",
       "typeOnly": false
+    }
+  },
+  "./expandable-bar-region": {
+    "AdaptiveRegionTriggerProps": {
+      "from": "../shared/adaptive-region-trigger.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "ExpandableBarRegion": {
+      "from": "../components/expandable-bar-region/expandable-bar-region.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "ExpandableBarRegionActions": {
+      "from": "../components/expandable-bar-region/expandable-bar-region.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "ExpandableBarRegionProps": {
+      "from": "../components/expandable-bar-region/expandable-bar-region.js",
+      "kind": "re-export",
+      "typeOnly": true
     }
   },
   "./form": {
@@ -1409,6 +1839,23 @@
       "typeOnly": true
     }
   },
+  "./minimizable-bar-region": {
+    "AdaptiveRegionTriggerProps": {
+      "from": "../shared/adaptive-region-trigger.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "MinimizableBarRegion": {
+      "from": "../components/minimizable-bar-region/minimizable-bar-region.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "MinimizableBarRegionProps": {
+      "from": "../components/minimizable-bar-region/minimizable-bar-region.js",
+      "kind": "re-export",
+      "typeOnly": true
+    }
+  },
   "./page-control": {
     "PageControl": {
       "kind": "value",
@@ -1426,6 +1873,23 @@
       "typeOnly": false
     },
     "SizedControlProps": {
+      "from": "../../liquid-component-props.js",
+      "kind": "re-export",
+      "typeOnly": true
+    }
+  },
+  "./panel": {
+    "Panel": {
+      "kind": "namespace",
+      "signature": "export declare namespace Panel { var displayName: string; }",
+      "typeOnly": false
+    },
+    "PanelProps": {
+      "kind": "interface",
+      "signature": "export interface PanelProps extends PresentationalProps<HTMLDivElement> { /** * The card's title (`GlassPanel(label:)` / SwiftUI `GroupBox(_:content:)`). * A `string` routes through the `TextLabel` guard into an internal `Text` * (`variant=\"headline\"`, `weight=\"semibold\"`, `color=\"secondary\"` by * default, overridable per-instance via `labelProps`) carrying the id the * root's `aria-labelledby` targets. A `ReactNode` (e.g. an icon+text * composite) passes through unwrapped so the caller keeps ownership of its * own typography and icon (`labelProps` has no effect on this shape). * Omitted, or supplied as a non-renderable value (`false` / `null` / * `true` / `\"\"`), renders no label region and no `aria-labelledby` \u2014 an * intentionally unnamed group. */ readonly label?: ReactNode; /** * Per-instance typography override for a `string` `label` (ADR-0028, * charter \u00a72) \u2014 spread last onto the internal `Text` so an explicit value * wins over the `headline`/`semibold`/`secondary` default. No effect when * `label` is a `ReactNode` (passes through `TextLabel` unwrapped) or * omitted/non-renderable. */ readonly labelProps?: LabelProps; /** * Optional id forwarded verbatim to the `role=\"group\"` glass root, so a * consumer can target the surface from its own `aria-*` wiring. Panel's * internal label id is generated separately and never collides with it. */ readonly id?: string; /** * The grouped content (`{ \u2026 }` content closure, children role: `content`) \u2014 * content-agnostic: hosts `LabeledContent` rows, a `Toggle`, a * `ProgressIndicator`, or a nested `Panel`/`GroupBox`. */ readonly children: ReactNode; }",
+      "typeOnly": false
+    },
+    "PresentationalProps": {
       "from": "../../liquid-component-props.js",
       "kind": "re-export",
       "typeOnly": true
@@ -1608,6 +2072,78 @@
       "typeOnly": false
     }
   },
+  "./sidebar": {
+    "Sidebar": {
+      "kind": "value",
+      "signature": "export declare const Sidebar: typeof SidebarRoot & { Header: typeof SidebarHeader; Footer: typeof SidebarFooter; Section: typeof SidebarSection; Group: typeof SidebarGroup; Item: typeof SidebarItem; };",
+      "typeOnly": false
+    },
+    "SidebarFooter": {
+      "kind": "function",
+      "signature": "export declare function SidebarFooter({ children, className, ref, ...rest }: SidebarFooterProps): ReactElement;",
+      "typeOnly": false
+    },
+    "SidebarFooterProps": {
+      "kind": "interface",
+      "signature": "export interface SidebarFooterProps extends ControlProps<HTMLDivElement> { /** Caller-owned footer content. @defaultValue undefined */ readonly children?: ReactNode; }",
+      "typeOnly": false
+    },
+    "SidebarGroup": {
+      "kind": "function",
+      "signature": "export declare function SidebarGroup({ label, icon, labelProps, children, expanded, defaultExpanded, onExpandedChange, className, ref, ...rest }: SidebarGroupProps): ReactElement;",
+      "typeOnly": false
+    },
+    "SidebarGroupProps": {
+      "kind": "interface",
+      "signature": "export interface SidebarGroupProps extends ControlProps<HTMLDivElement> { /** Visible disclosure label. */ readonly label: ReactNode; /** Optional decorative leading icon. @defaultValue undefined */ readonly icon?: ReactNode; /** Typography overrides for string/number labels. @defaultValue undefined */ readonly labelProps?: LabelProps; /** Nested content stays mounted while hidden, preserving local state. @defaultValue undefined */ readonly children?: ReactNode; /** Controlled expansion. @defaultValue undefined */ readonly expanded?: boolean; /** Initial uncontrolled expansion. @defaultValue false */ readonly defaultExpanded?: boolean; /** Requests the next expanded state in either mode. @defaultValue undefined */ readonly onExpandedChange?: (expanded: boolean) => void; }",
+      "typeOnly": false
+    },
+    "SidebarHeader": {
+      "kind": "function",
+      "signature": "export declare function SidebarHeader({ children, className, ref, ...rest }: SidebarHeaderProps): ReactElement;",
+      "typeOnly": false
+    },
+    "SidebarHeaderProps": {
+      "kind": "interface",
+      "signature": "export interface SidebarHeaderProps extends ControlProps<HTMLDivElement> { /** Caller-owned content, including search or account controls. @defaultValue undefined */ readonly children?: ReactNode; }",
+      "typeOnly": false
+    },
+    "SidebarItem": {
+      "kind": "function",
+      "signature": "export declare function SidebarItem(props: SidebarItemProps): ReactElement;",
+      "typeOnly": false
+    },
+    "SidebarItemProps": {
+      "kind": "type",
+      "signature": "export type SidebarItemProps = SidebarLinkItemProps | SidebarSelectionItemProps;",
+      "typeOnly": false
+    },
+    "SidebarLinkItemProps": {
+      "kind": "interface",
+      "signature": "export interface SidebarLinkItemProps extends ControlProps<HTMLAnchorElement>, SidebarItemContentProps { /** Native destination; no router dependency or intercepted navigation. */ readonly href: string; /** Native browsing context; non-self targets do not change local selection. @defaultValue undefined */ readonly target?: string; /** Native link relationship; blank targets receive noopener noreferrer. @defaultValue undefined */ readonly rel?: string; }",
+      "typeOnly": false
+    },
+    "SidebarProps": {
+      "kind": "interface",
+      "signature": "export interface SidebarProps extends TintableControlProps<HTMLElement>, Pick<AriaAttributes, \"aria-label\" | \"aria-labelledby\"> { /** Navigation content and optional direct Header/Footer slots. @defaultValue undefined */ readonly children?: ReactNode; /** Controlled selected identity; null explicitly means no selection. @defaultValue undefined */ readonly value?: string | null; /** Initial uncontrolled selection. @defaultValue null */ readonly defaultValue?: string | null; /** Requests the next selection in either mode; unchanged requests are suppressed. @defaultValue undefined */ readonly onChange?: (value: string | null) => void; /** Native root id. @defaultValue undefined */ readonly id?: string; /** Text direction, inherited from the host when omitted. @defaultValue undefined */ readonly dir?: \"ltr\" | \"rtl\" | \"auto\"; }",
+      "typeOnly": false
+    },
+    "SidebarSection": {
+      "kind": "function",
+      "signature": "export declare function SidebarSection({ label, labelProps, children, className, ref, ...rest }: SidebarSectionProps): ReactElement;",
+      "typeOnly": false
+    },
+    "SidebarSectionProps": {
+      "kind": "interface",
+      "signature": "export interface SidebarSectionProps extends ControlProps<HTMLElement> { /** Visible section label. */ readonly label: ReactNode; /** Typography overrides for string/number labels. @defaultValue undefined */ readonly labelProps?: LabelProps; /** Grouped navigation content. @defaultValue undefined */ readonly children?: ReactNode; }",
+      "typeOnly": false
+    },
+    "SidebarSelectionItemProps": {
+      "kind": "interface",
+      "signature": "export interface SidebarSelectionItemProps extends ControlProps<HTMLButtonElement>, SidebarItemContentProps { /** Omit for a selection button. @defaultValue undefined */ readonly href?: never; /** Browsing contexts belong to link rows only. @defaultValue undefined */ readonly target?: never; /** Link relationships belong to link rows only. @defaultValue undefined */ readonly rel?: never; }",
+      "typeOnly": false
+    }
+  },
   "./slider": {
     "LiquidColor": {
       "from": "../../liquid-component-props.js",
@@ -1683,14 +2219,24 @@
       "signature": "export declare const Tabs: typeof TabsRoot & { Item: typeof TabsItem; };",
       "typeOnly": false
     },
+    "TabsItemNavProps": {
+      "from": "../../shared/tabs-items.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
     "TabsItemProps": {
-      "kind": "interface",
-      "signature": "export interface TabsItemProps { /** * Stable, **unique** key \u2014 the collection identity (\u00a716.6) AND the controlled * value committed when this tab is selected. Resolved through the shared * `shared/collection` contract; duplicate `value`s across `.Item`s are a * dev-mode `console.error` (first wins, later duplicates are dropped). * Identity is `value`, never the label, so two tabs may share a visible label. */ readonly value: string; /** Visible tab label, routed through `Text` (`variant=\"caption\"`). */ readonly label: ReactNode; /** * **Required** glyph shown **above** the label \u2014 the SwiftUI * `Label(_, systemImage:)` analogue, which the reference never omits. Sized by * `--lq-tabs-icon-size` and coloured by the cell's own state colour * (label-primary at rest, the tint when selected), so glyph and caption lift * together. Rendered `aria-hidden`: the tab's accessible name is its `label`. */ readonly icon: ReactNode; /** * Optional badge value \u2014 a red notification capsule pinned to the icon's * top-right corner (`.badge(_:)` analogue). Accepts a number (`8`) or a * string (`\"!\"`), mirroring SwiftUI's two `.badge` overloads. */ readonly badge?: number | string; /** When `true`, this tab is greyed, ignores taps, and is keyboard-skipped. */ readonly disabled?: boolean; /** The panel content Tabs mounts when this tab is selected. */ readonly children?: ReactNode; }",
-      "typeOnly": false
+      "from": "../../shared/tabs-items.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "TabsItemTabProps": {
+      "from": "../../shared/tabs-items.js",
+      "kind": "re-export",
+      "typeOnly": true
     },
     "TabsProps": {
       "kind": "interface",
-      "signature": "export interface TabsProps extends TintableControlProps<HTMLDivElement> { /** * The tabs, rendered in order \u2014 1..N {@link Tabs.Item} children (children * role: `items`). Only `Tabs.Item` children are read; any non-`Item` node (a * `Fragment`, a wrapper, stray text) is a **dev-mode `console.error`** and is * filtered in production. */ readonly children: ReactNode; /** * Controlled selected-tab key. Passing this switches Tabs to controlled * mode: the rendered selection always reflects this value and the consumer * owns it via {@link TabsProps.onChange}. */ readonly value?: string; /** * Uncontrolled seed for the internal selection (ignored once * {@link TabsProps.value} is supplied). * * @defaultValue the first `Tabs.Item`'s `value` */ readonly defaultValue?: string; /** * Fires with the newly selected tab's `value` on activation. A same-value * activation is dropped (no-op policy, ADR-0015). */ readonly onChange?: (value: string) => void; /** * When `true`, the whole control is dimmed, removed from the tab order, and * all interaction is suppressed. */ readonly disabled?: boolean; /** * Layout axis of the tab bar. Only `\"horizontal\"` is implemented in v1 * (spec `## Out of scope`); the root still stamps `data-orientation`. * * @defaultValue `\"horizontal\"` */ readonly orientation?: \"horizontal\" | \"vertical\"; /** Accessible name for the `role=\"tablist\"` bar \u2014 required (no default text). */ readonly \"aria-label\"?: string; /** Accessible name reference for the `role=\"tablist\"` bar. */ readonly \"aria-labelledby\"?: string; }",
+      "signature": "export interface TabsProps extends TintableControlProps<HTMLDivElement> { /** * The tabs, rendered in order \u2014 1..N {@link Tabs.Item} children (children * role: `items`). Only `Tabs.Item` children are read; any non-`Item` node (a * `Fragment`, a wrapper, stray text) is a **dev-mode `console.error`** and is * filtered in production. */ readonly children: ReactNode; /** * Controlled selected-tab key. Passing this switches Tabs to controlled * mode: the rendered selection always reflects this value and the consumer * owns it via {@link TabsProps.onChange}. */ readonly value?: string; /** * Uncontrolled seed for the internal selection (ignored once * {@link TabsProps.value} is supplied). Invalid in navigation mode \u2014 a nav * bar's selection is route-derived, so an uncontrolled seed is a dev-mode * `console.error` and is ignored (an unmatched route must select nothing, * never fall back to the first link). * * @defaultValue the first `Tabs.Item`'s `value` (tab mode only) */ readonly defaultValue?: string; /** * Fires with the newly selected tab's `value` on activation. A same-value * activation is dropped (no-op policy, ADR-0015). In navigation mode this is * the SPA interception hook: when wired, a plain left-click is * `preventDefault()`ed and `onChange` fires with the item's identity * (`value ?? href`) so the consumer's router owns the transition; modified * clicks always navigate natively. */ readonly onChange?: (value: string) => void; /** * When `true`, the whole control is dimmed, removed from the tab order, and * all interaction is suppressed. */ readonly disabled?: boolean; /** * Which side of the tab bar the active tab's content (the `Tabs.Item` * children) is rendered on. * * `\"top\"` \u2014 the reference iOS arrangement: the panel sits **above** a bottom * tab bar. `\"bottom\"` \u2014 the bar leads and the panel sits **below** it, the * familiar web/macOS arrangement. * * The two regions are reordered in the DOM, not merely visually, so the * reading and focus order always match what is on screen (APG Tabs). The root * also stamps `data-content-placement` for styling. * * Invalid in navigation mode (no panel exists) \u2014 a dev-mode `console.error`, * and the prop is ignored. * * @defaultValue `\"top\"` */ readonly contentPlacement?: \"top\" | \"bottom\"; /** * Layout axis of the tab bar. Only `\"horizontal\"` is implemented in v1 * (spec `## Out of scope`); the root still stamps `data-orientation`. * * @defaultValue `\"horizontal\"` */ readonly orientation?: \"horizontal\" | \"vertical\"; /** * Accessible name for the bar \u2014 the `role=\"tablist\"` in tab mode, the `<nav>` * landmark in navigation mode. Required (no default text). */ readonly \"aria-label\"?: string; /** Accessible name reference for the bar (tablist or `<nav>` landmark). */ readonly \"aria-labelledby\"?: string; }",
       "typeOnly": false
     },
     "TintableControlProps": {

@@ -46,6 +46,7 @@
   display: inline-flex;
   flex-direction: column;
   gap: var(--lq-tabs-pad);
+  max-width: 100%;
   font-family: var(--lq-font-family-sans);
 }
 
@@ -66,6 +67,7 @@
   display: flex;
   align-items: stretch;
   gap: var(--lq-tabs-gap);
+  min-width: 0;
   padding-inline: var(--lq-tabs-pad);
   padding-block: var(--lq-tabs-pad);
   border-radius: var(--lq-radius-pill);
@@ -186,11 +188,12 @@
   position: relative;
   z-index: 1;
   display: inline-flex;
-  flex: 1;
+  flex: 1 1 0;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: var(--lq-tabs-cell-gap);
+  min-width: 0;
   min-height: var(--lq-hit-target-touch);
   padding-inline: var(--lq-tabs-cell-pad-inline);
   padding-block: var(--lq-tabs-pad);
@@ -199,6 +202,21 @@
   background: transparent;
   color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
   cursor: pointer;
+  /* Navigation mode renders the cell as an <a>: strip the anchor's underline
+     and its native drag/selection so a press reads as a tap, exactly like the
+     button cell. No-ops on the <button> arm. Right-click copy-link is
+     unaffected. */
+  text-decoration: none;
+  -webkit-user-drag: none;
+  user-select: none;
+}
+
+/* Navigation mode with nothing selected (the consumer's route matches no
+   item — a 404, an unlisted page): the chip has no cell to sit behind, so it
+   hides instead of parking at a stale offset. Scoped to navigation mode so a
+   tab-mode bar keeps its historical parked-chip behaviour. */
+.lq-tabs[data-mode="navigation"] .lq-tabs-bar:not([data-has-selection]) .lq-tabs-chip {
+  visibility: hidden;
 }
 
 .lq-tabs-tab[data-selected] {
@@ -277,6 +295,17 @@
   font-size: var(--lq-font-size-caption1);
   line-height: var(--lq-line-height-caption1);
   letter-spacing: var(--lq-letter-spacing-caption1);
+}
+
+/* Five destinations are the native tab-bar maximum and must remain visible as
+   one row on a phone. Preserve the touch target while tightening only the
+   bar's outer inset, inter-item gap, and redundant per-cell inline gutter. */
+@media (max-width: 40rem) {
+  .lq-tabs-bar[data-count="5"] {
+    --lq-tabs-pad: var(--lq-space-4);
+    --lq-tabs-gap: var(--lq-space-2);
+    --lq-tabs-cell-pad-inline: 0;
+  }
 }
 
 /* Badge — filled system-red dot, its value folded into the tab's accessible

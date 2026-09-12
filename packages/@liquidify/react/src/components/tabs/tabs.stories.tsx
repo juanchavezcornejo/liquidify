@@ -14,6 +14,7 @@ const meta = {
   argTypes: {
     disabled: { control: "boolean" },
     tint: { control: "select", options: LIQUID_COLORS },
+    contentPlacement: { control: "inline-radio", options: ["top", "bottom"] },
   },
 } satisfies Meta<typeof Tabs>
 
@@ -67,7 +68,7 @@ export const Default: Story = {
     <Stack>
       <StoryBlock
         title="Styles"
-        details="The demo-app's two structural sections — Basic tabs (Home / Search / Profile, no badges) and With badges (numeric 8 on Inbox, string ! on Alerts). Each tab stacks its icon over its caption; each badge pins to its icon's top-right corner and persists across selection."
+        details="The demo-app's two structural sections — Basic tabs (Home / Search / Profile, no badges) and With badges (numeric 8 on Inbox, string ! on Alerts) — plus the React-only Navigation bar arm: every item carries an href, so the bar renders as a <nav> landmark of real anchors with aria-current on the selected link and no panel. Each tab stacks its icon over its caption; each badge pins to its icon's top-right corner and persists across selection."
       >
         <Row gap="var(--lq-space-24)" align="start">
           <Stack gap="var(--lq-space-8)">
@@ -87,6 +88,14 @@ export const Default: Story = {
               </Tabs.Item>
             </Tabs>
             <Caption>with badges</Caption>
+          </Stack>
+          <Stack gap="var(--lq-space-8)">
+            <Tabs aria-label="Navigation bar" value="#docs">
+              <Tabs.Item href="#home" label="Home" icon={<Icon name="house" />} />
+              <Tabs.Item href="#docs" label="Docs" icon={<Icon name="doc.text" />} />
+              <Tabs.Item href="#search" label="Search" icon={<Icon name="search" />} />
+            </Tabs>
+            <Caption>navigation bar</Caption>
           </Stack>
         </Row>
       </StoryBlock>
@@ -152,6 +161,32 @@ export const Default: Story = {
               <Caption>{tint}</Caption>
             </Stack>
           ))}
+        </Row>
+      </StoryBlock>
+
+      <StoryBlock
+        title="Layout"
+        details="contentPlacement — which side of the bar the active panel is rendered on. `top` (default) is the reference iOS arrangement, content above a bottom bar; `bottom` puts the bar first. The regions are reordered in the DOM, so reading and focus order follow the arrangement on screen."
+      >
+        <Row gap="var(--lq-space-24)" align="start">
+          <Stack gap="var(--lq-space-8)">
+            <BasicTabs label="Content on top" />
+            <Caption>contentPlacement=top</Caption>
+          </Stack>
+          <Stack gap="var(--lq-space-8)">
+            <Tabs aria-label="Content on bottom" contentPlacement="bottom">
+              <Tabs.Item value="home" label="Home" icon={<Icon name="house" />}>
+                Home panel
+              </Tabs.Item>
+              <Tabs.Item value="search" label="Search" icon={<Icon name="search" />}>
+                Search panel
+              </Tabs.Item>
+              <Tabs.Item value="profile" label="Profile" icon={<Icon name="person" />}>
+                Profile panel
+              </Tabs.Item>
+            </Tabs>
+            <Caption>contentPlacement=bottom</Caption>
+          </Stack>
         </Row>
       </StoryBlock>
 

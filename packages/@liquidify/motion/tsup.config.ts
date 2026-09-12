@@ -1,8 +1,9 @@
 import { defineConfig } from "tsup"
+import { copyFileSync } from "node:fs"
 
-// @liquidify/motion — framework-agnostic, no client features, pure ESM.
+// The core entry stays framework-independent; React is an optional subpath.
 export default defineConfig({
-  entry: { index: "src/index.ts" },
+  entry: { index: "src/index.ts", react: "src/react.ts" },
   format: ["esm"],
   target: "es2022",
   outDir: "dist",
@@ -14,4 +15,7 @@ export default defineConfig({
   sourcemap: true,
   clean: true,
   treeshake: true,
+  splitting: true,
+  external: ["react", "react-dom", "react/jsx-runtime"],
+  onSuccess: async () => { copyFileSync("src/morph.css", "dist/morph.css") },
 })

@@ -1,0 +1,31 @@
+.lq-expandable-bar-actions {
+  inline-size: var(--lq-space-48);
+  block-size: var(--lq-space-48);
+  flex: none;
+  pointer-events: none;
+}
+.lq-expandable-bar-content {
+  position: absolute;
+  inset-inline-end: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--lq-space-24);
+}
+.lq-expandable-bar-actions[data-side="bottom"] .lq-expandable-bar-content {
+  top: calc(100% + var(--lq-space-24));
+}
+.lq-expandable-bar-actions[data-side="top"] .lq-expandable-bar-content {
+  bottom: calc(100% + var(--lq-space-24));
+}
+.lq-expandable-bar-actions .lq-button {
+  inline-size: var(--lq-space-48);
+  block-size: var(--lq-space-48);
+  padding: 0;
+  border-radius: 50%;
+}
+.lq-expandable-bar-actions [data-morph-present="true"] > .lq-glass-morph-content {
+  pointer-events: auto;
+}
+.lq-adaptive-bar .lq-bar-layout-side:has(.lq-expandable-bar-actions) {
+  overflow: visible;
+}

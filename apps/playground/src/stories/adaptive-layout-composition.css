@@ -1,0 +1,31 @@
+.lq-adaptive-composition-content {
+  max-width: 52rem;
+  margin: auto;
+}
+.lq-adaptive-composition-content section {
+  padding-block: 2rem;
+}
+.lq-adaptive-composition-panel {
+  padding: 1rem;
+}
+.lq-adaptive-composition-editor {
+  position: fixed;
+  z-index: 20;
+  inset: 35% 15% auto;
+  padding: 1rem;
+  display: grid;
+  gap: 1rem;
+}
+.lq-adaptive-headless {
+  height: 100dvh;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+.lq-adaptive-headless-scroll {
+  overflow: auto;
+  padding: 1rem;
+}
+.lq-adaptive-headless-bar {
+  position: relative;
+  padding: 1rem;
+}

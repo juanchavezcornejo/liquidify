@@ -56,10 +56,19 @@ export type {
   ActionSheetTitleVisibility,
 } from "./components/action-sheet/action-sheet"
 export { ActionSheet } from "./components/action-sheet/action-sheet"
+export type {
+  AdaptiveAppBarOptions,
+  AdaptiveAppLayoutProps,
+} from "./components/adaptive-app-layout/adaptive-app-layout"
+export { AdaptiveAppLayout } from "./components/adaptive-app-layout/adaptive-app-layout"
 export type { AlertAction, AlertActionRole, AlertProps } from "./components/alert/alert"
 export { Alert } from "./components/alert/alert"
+export type { AppBarProps } from "./components/app-bar/app-bar"
+export { AppBar } from "./components/app-bar/app-bar"
 export type { BannerAction, BannerActionRole, BannerProps, BannerStatus } from "./components/banner/banner"
 export { Banner } from "./components/banner/banner"
+export type { BarLayoutProps, BarLayoutSlots, LayoutSlot, LayoutSpacing } from "./components/bar-layout/bar-layout"
+export { BarLayout } from "./components/bar-layout/bar-layout"
 export type {
   ButtonAsChildProps,
   ButtonProps,
@@ -77,6 +86,8 @@ export type {
   ContextMenuProps,
 } from "./components/context-menu/context-menu"
 export { ContextMenu } from "./components/context-menu/context-menu"
+export type { ControlGroupProps, ControlGroupSize } from "./components/control-group/control-group"
+export { ControlGroup } from "./components/control-group/control-group"
 export type { DatePickerProps } from "./components/date-picker/date-picker"
 export { DatePicker } from "./components/date-picker/date-picker"
 export type { DialogAction, DialogActionRole, DialogProps, DialogSize } from "./components/dialog/dialog"
@@ -87,6 +98,11 @@ export type { DividerProps } from "./components/divider/divider"
 export { Divider } from "./components/divider/divider"
 export type { EmptyStateProps } from "./components/empty-state/empty-state"
 export { EmptyState } from "./components/empty-state/empty-state"
+export type {
+  ExpandableBarRegionActions,
+  ExpandableBarRegionProps,
+} from "./components/expandable-bar-region/expandable-bar-region"
+export { ExpandableBarRegion } from "./components/expandable-bar-region/expandable-bar-region"
 export type {
   FormBodyProps,
   FormHeaderProps,
@@ -121,8 +137,12 @@ export type {
   MenuSubmenu,
 } from "./components/menu/menu"
 export { Menu } from "./components/menu/menu"
+export type { MinimizableBarRegionProps } from "./components/minimizable-bar-region/minimizable-bar-region"
+export { MinimizableBarRegion } from "./components/minimizable-bar-region/minimizable-bar-region"
 export type { PageControlProps, PageControlSize } from "./components/page-control/page-control"
 export { PageControl } from "./components/page-control/page-control"
+export type { PanelProps } from "./components/panel/panel"
+export { Panel } from "./components/panel/panel"
 export type { PickerItem, PickerPlacement, PickerProps, PickerVariant } from "./components/picker/picker"
 export { Picker } from "./components/picker/picker"
 export type { PopoverAlign, PopoverPlacement, PopoverProps } from "./components/popover/popover"
@@ -144,6 +164,24 @@ export type {
   SheetProps,
 } from "./components/sheet/sheet"
 export { Sheet } from "./components/sheet/sheet"
+export type {
+  SidebarFooterProps,
+  SidebarGroupProps,
+  SidebarHeaderProps,
+  SidebarItemProps,
+  SidebarLinkItemProps,
+  SidebarProps,
+  SidebarSectionProps,
+  SidebarSelectionItemProps,
+} from "./components/sidebar/sidebar"
+export {
+  Sidebar,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarHeader,
+  SidebarItem,
+  SidebarSection,
+} from "./components/sidebar/sidebar"
 export type { SliderProps, SliderVariant } from "./components/slider/slider"
 export { Slider } from "./components/slider/slider"
 export type { StepperCallbackProps, StepperProps, StepperValueProps } from "./components/stepper/stepper"
@@ -195,5 +233,25 @@ export type {
   TintableControlProps,
 } from "./liquid-component-props"
 export { LIQUID_ACCENT, LIQUID_COLORS, LIQUID_TINTS } from "./liquid-component-props"
+export type { AdaptiveLayoutInteractionOptions, AdaptiveLayoutProviderProps } from "./shared/adaptive-layout-context"
+export {
+  AdaptiveLayoutProvider,
+  useAdaptiveLayoutContext,
+  useAdaptiveLayoutInteraction,
+} from "./shared/adaptive-layout-context"
+export type { AdaptiveRegionTriggerProps } from "./shared/adaptive-region-trigger"
+export type {
+  AdaptiveBarOptions,
+  AdaptiveBarPlacement,
+  AdaptiveBarState,
+  AdaptiveInteractionTarget,
+  AdaptiveLayoutController,
+  AdaptiveLayoutReason,
+  AdaptivePresentationChange,
+  AdaptiveScrollBehavior,
+  AdaptiveStateChange,
+  UseAdaptiveAppLayoutOptions,
+} from "./shared/use-adaptive-app-layout"
+export { useAdaptiveAppLayout } from "./shared/use-adaptive-app-layout"
 export type { Size } from "./sizing"
 export { SIZE_SCALE } from "./sizing"

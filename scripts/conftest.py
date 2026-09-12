@@ -16,9 +16,16 @@ Two pre-existing failure modes surface only in that environment:
    path through the real check.py invocation and additionally relies
    on coverage artefacts from a prior ``pnpm test --coverage`` run.
 
-The autouse fixture below neutralises #1 for every in-process test in
-this directory. The ``requires_pnpm`` marker handles #2: integration
-tests opt in, the fixture skips them when pnpm is not on PATH.
+The ``_stub_tokens_autobuild`` fixture below neutralises #1 for every
+in-process test in this directory. The ``requires_pnpm`` marker handles
+#2: integration tests opt in, the fixture skips them when pnpm is not on
+PATH.
+
+A third failure mode surfaces only when the suite runs *from a git hook*
+(``.githooks/pre-push`` step 4): git's ``GIT_DIR`` and friends leak into
+the test process and outrank every subprocess ``cwd=``, redirecting the
+throwaway-repo tests onto the real repository. ``_scrub_inherited_git_env``
+removes them.
 """
 
 import shutil
@@ -28,6 +35,30 @@ import pytest
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 TOKENS_BUILD_DIR = REPO_ROOT / "packages" / "@liquidify" / "tokens" / "build" / "web"
+
+# Git exports these into every hook process, and `.githooks/pre-push` runs
+# this suite as a gate step. GIT_DIR outranks a subprocess `cwd=`, so any
+# test that shells git inside a tmp_path repo would silently drive the
+# developer's real repository instead — observed damage: core.bare = true
+# and an injected [user] section in .git/config. See
+# scripts/test_git_env_isolation.py.
+LEAKED_GIT_VARS = (
+    "GIT_DIR",
+    "GIT_WORK_TREE",
+    "GIT_INDEX_FILE",
+    "GIT_OBJECT_DIRECTORY",
+    "GIT_ALTERNATE_OBJECT_DIRECTORIES",
+    "GIT_COMMON_DIR",
+    "GIT_PREFIX",
+    "GIT_NAMESPACE",
+)
+
+
+@pytest.fixture(autouse=True)
+def _scrub_inherited_git_env(monkeypatch):
+    """Detach every test from a git-hook parent's repository context."""
+    for var in LEAKED_GIT_VARS:
+        monkeypatch.delenv(var, raising=False)
 
 
 @pytest.fixture(autouse=True)

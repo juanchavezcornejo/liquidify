@@ -438,12 +438,8 @@
   pointer-events: none;
 }
 
-/* Resting pill column width per segment count — one column minus the two
-   insets, so the pill seats inside a single column at rest. Carried as
-   --lq-segmented-control-col-w (the indicator base rule adds the magnifier bloom delta
-   on top). The [data-count] axis carries the live item count from the component;
-   the spec ships 2 / 3 / 5 and the rest round out the small-N range so the
-   control never re-encodes px in JS. */
+/* Resting pill width is one segment column minus the two track insets.
+   [data-count] carries the live item count without re-encoding px in JS. */
 .lq-segmented-control[data-count="2"] .lq-segmented-control-indicator {
   --lq-segmented-control-col-w: calc(100% / 2 - 2 * var(--lq-segmented-control-pad, var(--lq-space-2)));
 }
@@ -470,6 +466,10 @@
 
 .lq-segmented-control[data-count="8"] .lq-segmented-control-indicator {
   --lq-segmented-control-col-w: calc(100% / 8 - 2 * var(--lq-segmented-control-pad, var(--lq-space-2)));
+}
+
+.lq-segmented-control[data-count="9"] .lq-segmented-control-indicator {
+  --lq-segmented-control-col-w: calc(100% / 9 - 2 * var(--lq-segmented-control-pad, var(--lq-space-2)));
 }
 
 /* No resolved selection (a missing controlled value / bogus seed, §Interaction

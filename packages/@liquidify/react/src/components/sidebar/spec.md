@@ -1,0 +1,121 @@
+# Sidebar
+
+## Purpose
+
+A reusable single-selection navigation sidebar, preserving the visual language
+of liquidify-page's docs sidebar without depending on Fumadocs or a router.
+SwiftUI has no standalone Sidebar view: this component composes the concepts
+of List sidebar style, Section, and DisclosureGroup.
+
+### SwiftUI → React prop map
+
+| SwiftUI concept | React API | Contract |
+| --- | --- | --- |
+| List(selection:) | value / defaultValue / onChange | string or null; controlled/uncontrolled selection |
+| Row tag and label | Sidebar.Item value / children | Stable identity independent of visible text |
+| Navigation destination | Sidebar.Item href | Native router-neutral anchor |
+| Section header | Sidebar.Section label / children | Static grouping |
+| DisclosureGroup isExpanded | Sidebar.Group expanded / defaultExpanded / onExpandedChange | Independent presentation state |
+| Label image | icon | Optional decorative ReactNode |
+| tint modifier | inherited tint | System accent by default |
+| Header/footer content | Sidebar.Header / Sidebar.Footer | Optional composition slots |
+
+The existing React 19 ref-as-prop, labelProps and shared state conventions
+take precedence over older reactify examples. All APIs are new, non-breaking.
+
+## Anatomy
+
+Semantic nav root with a fixed regular-glass surface and an accessible name.
+Optional Header and Footer frame the scrollable navigation content.
+Section groups static labels; Group owns an independent disclosure button.
+Item renders an anchor when href is supplied, otherwise a selection button.
+Root rows reserve a disclosure slot before the optional icon; nested rows
+indent without adding decorative guide lines. Arbitrary children compose
+through context rather than being rewritten into router-specific data.
+
+## Variants
+
+One visual treatment: regular glass, rounded corners, primary labels and
+solid accent selected rows with contrasting foreground and icons.
+No material/perf or style boolean soup on this interactive component.
+Appearance follows existing light/dark, contrast and tint tokens.
+
+## States
+
+Selection: none, selected, unselected; disabled items cannot request selection.
+Selection value defaults to null. The onChange callback fires for accepted
+changes in either mode and suppresses repeated selection of the same value.
+Group expansion is independent of selection, defaults collapsed, and uses
+expanded/defaultExpanded/onExpandedChange. Static sections never collapse.
+Hover, focus-visible, disabled and expanded states have explicit styling.
+Collapsed descendants are hidden and cannot receive keyboard focus.
+
+## Sizes
+
+No control size axis. The root fills its available inline space; its host
+owns column width, height and responsive constraints.
+Reference spacing uses existing space-8/12/16 tokens and radius-8/22.
+Rows grow for wrapping labels; coarse pointer targets meet the touch token.
+
+## Interaction
+
+controlled: yes
+
+Tab follows native navigation order. Enter activates links; Enter and Space
+activate selection and disclosure buttons. No tree/listbox arrow-key model.
+Link modified clicks and new-tab activation retain browser behavior and do
+not change selection in the original page. Disabled links cannot navigate.
+No automatic routing, scrolling, column hiding or expansion tied to selection.
+Programmatic group collapse restores descendant focus to its disclosure.
+
+## Accessibility
+
+Root accepts aria-label/aria-labelledby and forwards a semantic nav ref.
+Selected destinations expose aria-current, not inappropriate aria-selected.
+Disclosure buttons expose aria-expanded and aria-controls with stable ids.
+Icons are decorative; visible text supplies item/group accessible names.
+Native disabled buttons are removed from tab order. Disabled link behavior
+must suppress activation and communicate unavailability.
+Focus is visible; reduced motion removes disclosure transitions; logical
+spacing and disclosure orientation support RTL.
+
+## Tokens
+
+Only existing lq tokens supply lengths, colors, typography and motion.
+Regular glass uses the existing engine/Panel composition, not copied CSS.
+Row padding is symmetric space-8; disclosure slot space-12, root icon
+space-16 and icon-label gap space-4. Nested indentation is space-12.
+Selected fill uses the inherited accent, with on-action-primary foreground.
+CSS is authored in styles.css and generated into the sidebar subpath module.
+
+## Platforms
+
+Desktop and touch share navigation behavior; surrounding layouts own adaptation.
+The component does not infer platform from user agent or install global listeners.
+Light/dark and reduced-motion follow the environment.
+
+| Platform | sm | md | lg | xl | 2xl |
+| --- | --- | --- | --- | --- | --- |
+| macos | ✓ | ✓ | ✓ | ✓ | ✓ |
+| ios | ✓ | ✓ | ✓ | ✓ | ✓ |
+| ipados | ✓ | ✓ | ✓ | ✓ | ✓ |
+
+## Acceptance criteria
+
+Unit tests verify controlled/uncontrolled selection and expansion, no-op and
+disabled suppression, native links, semantic refs, independent nesting and slots.
+Browser tests verify keyboard behavior, RTL alignment, narrow wrapping, reduced
+motion, and accessible selected/disclosure states. Stories demonstrate the
+reference navigation, controlled usage and edge cases with actual library controls.
+Root and subpath exports, generated CSS and API snapshots include Sidebar.
+Typecheck, targeted tests and relevant repository checkers are run; unrelated
+existing worktree failures are reported rather than silently edited.
+
+## Out of scope
+
+Multi-selection, automatic OutlineGroup data generation, drag/drop and virtualization.
+Split-view columnVisibility/preferredCompactColumn and automatic compact routing.
+Sidebar-to-button mitosis and mobile overlays remain adaptive layout concerns.
+No new routing dependency, Fumadocs dependency, icon-rail mode or reference-site branding.
+
+API contract approved by Juan in this conversation, 2026-09-05.

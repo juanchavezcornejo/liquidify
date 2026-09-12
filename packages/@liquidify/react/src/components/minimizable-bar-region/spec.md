@@ -1,0 +1,75 @@
+# MinimizableBarRegion
+
+## Purpose
+
+Explicitly opt registered surfaces into compact presentation while retaining their React state.
+
+## Anatomy
+
+GlassMorphGroup, persistent item wrappers, and a replaceable compact Button.
+Ref forwards to the primary DOM element. Multiple-element composition rejects asChild.
+
+## Variants
+
+mode layout (default) follows its containing bar; independent mode owns minimized/defaultMinimized/onMinimizedChange. Outside a layout it is independent. Explicit minimized/defaultMinimized props select independent state; placement can target a headless top or bottom bar.
+
+### SwiftUI mapping
+
+Inspired by recoverable SwiftUI tab minimization. This general control-region compaction is a web composition, not a native toolbar reproduction.
+Sources: https://developer.apple.com/documentation/swiftui/tabbarminimizebehavior/automatic,
+https://developer.apple.com/documentation/swiftui/navigationsplitviewvisibility,
+https://developer.apple.com/documentation/swiftui/glasseffectcontainer.
+
+## States
+
+Expanded and minimized. Empty regions remain expanded and do not register.
+Consumer controls remain ordinary React content. Regions do not clone child elements.
+
+## Sizes
+
+No size axis. Geometry follows children; gap uses compact/regular/spacious spacing.
+The adaptive shell also supports outer separation using the same spacing vocabulary.
+
+## Interaction
+
+Compact trigger requests expansion. Independent mode expands only itself; layout mode requests its containing bar. onExpandAutoFocus can cancel the default selected/first-control focus handoff.
+Shared useControllableState governs presentation triads. No value-bearing form API.
+Callbacks are requests, not animation-completion events. Child activation is independent.
+
+## Accessibility
+
+Preserve native landmarks, labels, refs, keyboard input, and form semantics.
+Inert morph items remain mounted but cannot receive interaction. Layout-driven concealment
+hands focus to visible content when required; application navigation owns route focus.
+Reduced motion snaps the existing morph engine. Icon-only custom triggers must be named.
+
+## Tokens
+
+Placement uses spacing and safe-area tokens; the existing glass engine owns material.
+Layout theme uses label/accent tokens and Canvas. Application content styling stays outside
+these primitives. Motion imports @liquidify/motion/morph.css.
+
+## Platforms
+
+Web implementation: Chromium, WebKit, Firefox; compact/wide, RTL and reduced motion.
+A headless controller accepts one stable HTMLElement scroll ref, not window scrolling.
+Root and subpath imports share context identity while instances retain separate state.
+
+| Platform | sm | md | lg | xl | 2xl |
+| --- | --- | --- | --- | --- | --- |
+| macOS | geometry | geometry | geometry | geometry | geometry |
+| iOS | geometry | geometry | geometry | geometry | geometry |
+| iPadOS | geometry | geometry | geometry | geometry | geometry |
+
+These are web platform-token modes at 640/768/1024/1280/1536px, not native-device parity.
+
+## Acceptance criteria
+
+- Standard defaults work without caller state; controlled requests never mutate their props.
+- Independent bars, regions, child handlers, and retained drafts remain independent.
+- Public root/subpath types, CSS composition, SSR and browser behavior are verified.
+
+## Out of scope
+
+Router integration, application persistence, window scrolling, virtualizer adapters,
+three-column split views, native device parity, and package publication.

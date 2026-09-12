@@ -4,6 +4,7 @@
    the `@liquidify/react/menu` subpath; carries no unrelated component's
    selectors (enforced by scripts/checks/css_selector_leakage.py). */
 @import "../shared.css";
+@import "./button.css";
 @import "./picker.css";
 
 /* ==========================================================================
@@ -68,7 +69,6 @@
   display: inline-flex;
   align-items: center;
   gap: var(--lq-space-4);
-  background: none;
   border: none;
   cursor: pointer;
   padding: 0;
@@ -79,6 +79,7 @@
 
 /* Menu style: plain accent-coloured text label, no pill chrome */
 .lq-menu-trigger--menu {
+  background: none;
   color: var(--lq-color-accent);
 }
 
@@ -95,25 +96,6 @@
   padding-block: var(--lq-menu-pad, var(--lq-space-8));
   padding-inline: var(--lq-menu-hpad, var(--lq-space-8));
   border-radius: var(--lq-radius-pill);
-}
-
-/* Button-style pill at rest — suppress glass chrome so the trigger reads as
-   plain accent text (matches .menuStyle(.button) rest state on iOS sim,
-   refs/sim/menu/light/sizes-button-menu--rest.png). The pill glass surface
-   becomes visible only when the menu is open (data-state="open").
-   Token: --lq-menu-button-rest-bg drives the fill; overrides feed the
-   cascaded --lq-glass-* vars that glass.css reads. */
-.lq-menu[data-state="idle"] .lq-menu-pill {
-  /* Suppress glass fill, specular ring, and elevation shadow at rest. */
-  --lq-glass-fill-0: transparent;
-  --lq-glass-specular: none;
-  --lq-glass-rim: none;
-  --lq-glass-elevation: none;
-  /* Suppress backdrop-filter blur/frost at rest. */
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  /* Collapse the composed box-shadow (specular + rim + elevation). */
-  box-shadow: none;
 }
 
 /* Small size: reduced pill — re-declare pad so both axes stay equal (ADR-0026). */
@@ -241,7 +223,7 @@
 }
 
 /* Focus ring on the button-style pill trigger */
-.lq-menu-trigger--button:focus-visible {
+.lq-menu-trigger--button:not(.lq-button):focus-visible {
   outline: none;
   border-radius: var(--lq-radius-pill);
   box-shadow:
@@ -273,7 +255,6 @@
   align-items: center;
   gap: var(--lq-space-8);
   border: none;
-  background: transparent;
   cursor: pointer;
   /* Regular is the baseline of the type ramp: body, matching every other
      regular-size control label (spec §Sizes). small steps down to footnote. */
@@ -282,14 +263,26 @@
   color: var(--lq-color-accent);
 }
 
-.lq-menu-trigger[data-style="button"] {
-  /* data-style="button": a size-scaled glass capsule (glass class applied in TSX). */
-  padding: var(--lq-menu-pad);
-  border-radius: var(--lq-radius-pill);
-  color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
+.lq-menu-trigger[data-style="menu"] {
+  background: transparent;
 }
 
-.lq-menu-trigger[data-size="small"] {
+.lq-menu-trigger[data-style="button"] {
+  /* data-style="button": a size-scaled glass capsule (glass + Button classes applied in TSX). */
+  border-radius: var(--lq-radius-pill);
+}
+
+.lq-menu-trigger.lq-button[data-style="button"] {
+  --lq-button-label: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
+}
+
+.lq-menu-trigger.lq-button[data-style="button"]:active:not(:disabled) {
+  background-color: var(--lq-button-fill, var(--lq-glass-fill-0));
+  color: var(--lq-button-label);
+  transform: none;
+}
+
+.lq-menu-trigger:not(.lq-button)[data-size="small"] {
   /* The small capsule is perceptibly more compact than regular: it steps the
      shared pad token down alongside the footnote type, so the whole capsule —
      not just the glyph — shrinks (spec §Sizes). */
@@ -297,7 +290,7 @@
   font-size: var(--lq-font-size-footnote);
 }
 
-.lq-menu-trigger[data-disabled] {
+.lq-menu-trigger:not(.lq-button)[data-disabled] {
   /* Whole-control disabled: desaturated gray, muted (spec §Tokens). */
   color: light-dark(var(--lq-color-label-secondary-light), var(--lq-color-label-secondary-dark));
   opacity: var(--lq-opacity-muted);
