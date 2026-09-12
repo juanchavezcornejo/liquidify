@@ -87,8 +87,11 @@ def _write_vendor(dest: Path, tarballs: dict[str, Path]) -> str | None:
 
 
 def _install(dest: Path, pm: str) -> str | None:
+    # Share a disposable cache within this fixture run; user-global cache
+    # permissions and stale entries must not determine consumer compatibility.
     cmd = {
-        "npm": ["npm", "install", "--no-audit", "--no-fund", "--loglevel=error"],
+        "npm": ["npm", "install", "--no-audit", "--no-fund", "--loglevel=error",
+                "--cache", str(_ensure_tmp_root() / "npm-cache")],
         "pnpm": ["pnpm", "install", "--no-frozen-lockfile", "--reporter=silent"],
     }[pm]
     try:

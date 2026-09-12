@@ -74,8 +74,12 @@ describe("@liquidify/react barrel", () => {
   it("exposes exactly the documented value exports", () => {
     expect(Object.keys(api).sort()).toEqual([
       "ActionSheet",
+      "AdaptiveAppLayout",
+      "AdaptiveLayoutProvider",
       "Alert",
+      "AppBar",
       "Banner",
+      "BarLayout",
       "Button",
       "ColorPicker",
       "ContextMenu",
@@ -86,6 +90,7 @@ describe("@liquidify/react barrel", () => {
       "DisclosureGroup",
       "Divider",
       "EmptyState",
+      "ExpandableBarRegion",
       "Form",
       "Gauge",
       "GroupBox",
@@ -98,6 +103,7 @@ describe("@liquidify/react barrel", () => {
       "LabeledContent",
       "Link",
       "Menu",
+      "MinimizableBarRegion",
       "PageControl",
       "Panel",
       "Picker",
@@ -124,6 +130,9 @@ describe("@liquidify/react barrel", () => {
       "Theme",
       "Toggle",
       "Tooltip",
+      "useAdaptiveAppLayout",
+      "useAdaptiveLayoutContext",
+      "useAdaptiveLayoutInteraction",
       "useThemeContext",
     ])
   })

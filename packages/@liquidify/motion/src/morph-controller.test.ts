@@ -178,3 +178,20 @@ describe("morph controller", () => {
     controller.destroy()
   })
 })
+
+it("unobserves removed surfaces before measuring the remaining collection", () => {
+  const unobserve = vi.fn()
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      observe() {}
+      unobserve = unobserve
+      disconnect() {}
+    },
+  )
+  const { controller, items, item } = fixture()
+  items.delete(item.id)
+  controller.measure()
+  expect(unobserve).toHaveBeenCalledWith(item.node)
+  controller.destroy()
+})

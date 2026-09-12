@@ -187,6 +187,9 @@ export function GlassMorphItem({
     },
     [group],
   )
+  const complete = () => {
+    if (!present) setRetained(false)
+  }
   useBrowserLayoutEffect(() => {
     if (!group || !node.current || !content.current) return
     const item: MorphRegistration = {
@@ -197,7 +200,7 @@ export function GlassMorphItem({
       present,
       sourceId,
       returnFocusRef,
-      complete: () => setRetained(false),
+      complete,
     }
     registration.current = item
     const unregister = group.register(item)
@@ -213,9 +216,7 @@ export function GlassMorphItem({
         sourceId,
         returnFocusRef,
         surface: surface.current,
-        complete: () => {
-          if (!present) setRetained(false)
-        },
+        complete,
       })
     if (!group && !present) setRetained(false)
     group?.invalidate()

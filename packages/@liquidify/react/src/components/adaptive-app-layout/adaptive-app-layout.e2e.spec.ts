@@ -100,3 +100,24 @@ test("composed controls retain forced-colors focus", async ({ page }) => {
   await page.goto("/iframe.html?id=templates-adaptive-app-layout--controlled-sidebar&viewMode=story")
   await expectForcedColorsFocusRing(page, page.getByRole("button", { name: "Workspace", exact: true }))
 })
+
+for (const state of ["focused", "disabled"] as const) {
+  test(`composed controls ${state} @visual`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.emulateMedia({ reducedMotion: "reduce", colorScheme: "light" })
+    const variant = state === "disabled" ? "disabled-controls" : "composed-controls"
+    await page.goto(`/iframe.html?id=presentational-adaptiveapplayout--${variant}&viewMode=story`)
+    const control = page.getByRole("button", { name: "Save", exact: true })
+    if (state === "focused") {
+      await page.keyboard.press("Tab")
+      await control.focus()
+      await expect(control).toBeFocused()
+    } else {
+      await expect(control).toBeDisabled()
+    }
+    await expect(page).toHaveScreenshot(`adaptive-app-layout-${state}.png`, {
+      maxDiffPixelRatio: 0.002,
+      maxDiffPixels: 50,
+    })
+  })
+}

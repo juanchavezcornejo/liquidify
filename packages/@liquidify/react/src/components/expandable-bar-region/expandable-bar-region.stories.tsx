@@ -16,3 +16,9 @@ export const Default: StoryObj<typeof meta> = {
     </StoryBlock>
   ),
 }
+
+/** The application owns whether its controls are disabled. */
+export const DisabledControls: StoryObj<typeof meta> = {
+  ...Default,
+  args: { trigger: (props) => <Button {...props} disabled /> },
+}

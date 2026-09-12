@@ -1,6 +1,6 @@
 import { act, cleanup, fireEvent, render } from "@testing-library/react"
 import "@testing-library/jest-dom/vitest"
-import { type HTMLAttributes, StrictMode } from "react"
+import { createRef, type HTMLAttributes, type Ref, StrictMode } from "react"
 import { renderToString } from "react-dom/server"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { GlassMorphGroup, GlassMorphItem } from "./GlassMorphGroup"
@@ -259,4 +259,69 @@ describe("GlassMorphGroup", () => {
     rerender(<Fixture version={2} animated={false} />)
     expect(clock.callbacks.size).toBe(0)
   })
+})
+
+function ForwardedSurface({ forwardedRef }: { forwardedRef: Ref<HTMLDivElement> }) {
+  const ref = useGlassMorphSurface(forwardedRef, true)
+  return <div ref={ref}>Surface</div>
+}
+for (const kind of ["object", "callback", "cleanup"] as const) {
+  it(`cleans up group and surface ${kind} refs`, () => {
+    const groupCleanup = vi.fn()
+    const surfaceCleanup = vi.fn()
+    const groupCallback = vi.fn(() => (kind === "cleanup" ? groupCleanup : undefined))
+    const surfaceCallback = vi.fn(() => (kind === "cleanup" ? surfaceCleanup : undefined))
+    const groupObject = createRef<HTMLDivElement>()
+    const surfaceObject = createRef<HTMLDivElement>()
+    const view = render(
+      <GlassMorphGroup ref={kind === "object" ? groupObject : groupCallback}>
+        <GlassMorphItem morphId="one">
+          <ForwardedSurface forwardedRef={kind === "object" ? surfaceObject : surfaceCallback} />
+        </GlassMorphItem>
+      </GlassMorphGroup>,
+    )
+    if (kind === "object") {
+      expect(groupObject.current).toBe(view.container.firstChild)
+      expect(surfaceObject.current).toBe(view.getByText("Surface"))
+    }
+    view.unmount()
+    if (kind === "object") {
+      expect(groupObject.current).toBeNull()
+      expect(surfaceObject.current).toBeNull()
+    } else if (kind === "cleanup") {
+      expect(groupCleanup).toHaveBeenCalledOnce()
+      expect(surfaceCleanup).toHaveBeenCalledOnce()
+    } else {
+      expect(groupCallback).toHaveBeenLastCalledWith(null)
+      expect(surfaceCallback).toHaveBeenLastCalledWith(null)
+    }
+  })
+}
+it("rejects multiple participating surfaces in one item", () => {
+  const errors = vi.spyOn(console, "error").mockImplementation(() => {})
+  expect(() =>
+    render(
+      <GlassMorphGroup>
+        <GlassMorphItem morphId="one">
+          <TestSurface />
+          <TestSurface />
+        </GlassMorphItem>
+      </GlassMorphGroup>,
+    ),
+  ).toThrow("GlassMorphItem accepts one surface")
+  errors.mockRestore()
+})
+it("unmounts exiting content after the transition when keepMounted is omitted", async () => {
+  const fixture = (present: boolean) => (
+    <GlassMorphGroup>
+      <GlassMorphItem morphId="one" present={present}>
+        <button type="button">Transient</button>
+      </GlassMorphItem>
+    </GlassMorphGroup>
+  )
+  const view = render(fixture(true))
+  view.rerender(fixture(false))
+  await act(async () => {})
+  settle()
+  expect(view.queryByText("Transient")).toBeNull()
 })

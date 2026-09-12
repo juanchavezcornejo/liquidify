@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react"
 import { StoryBlock } from "../../story-kit"
+import { Button } from "../button/button"
 import { AdaptiveAppLayout } from "./adaptive-app-layout"
 
 const meta = {
@@ -15,3 +16,21 @@ export const Default: StoryObj<typeof meta> = {
     </StoryBlock>
   ),
 }
+
+function controls(disabled: boolean) {
+  return (
+    <AdaptiveAppLayout
+      title="Workspace"
+      sidebar={<p>Projects</p>}
+      sidebarToggle={<Button disabled={disabled}>Workspace</Button>}
+      topBar={{ end: <Button disabled={disabled}>Save</Button> }}
+      bottomBar={{ start: <Button disabled={disabled}>Back</Button> }}
+    >
+      <h1>Application content</h1>
+      <p>The application owns its controls and their disabled state.</p>
+    </AdaptiveAppLayout>
+  )
+}
+
+export const ComposedControls: StoryObj<typeof meta> = { render: () => controls(false) }
+export const DisabledControls: StoryObj<typeof meta> = { render: () => controls(true) }

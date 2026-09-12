@@ -20,3 +20,15 @@ export const Default: StoryObj<typeof meta> = {
     </StoryBlock>
   ),
 }
+
+/** The application owns whether its controls are disabled. */
+export const DisabledControls: StoryObj<typeof meta> = {
+  ...Default,
+  args: {
+    slots: {
+      start: <Button disabled>Back</Button>,
+      center: <TextField disabled aria-label="Search" />,
+      end: <Button disabled>Done</Button>,
+    },
+  },
+}
