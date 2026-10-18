@@ -520,7 +520,7 @@ fidelity oracle for which subset a control honors is the simulator, not taste.
 | Form | no | — | idem |
 | Gauge | no (token-scaled geometry) | — | idem |
 | GroupBox | no | — | idem |
-| Icon | no `size` prop on the canonical scale (glyph tracks type ramp) | — | document; any future axis uses `Size` |
+| Icon | optional `mini \| small \| regular \| large \| xlarge` | `Size` | token-backed; omitted size follows its control slot |
 | Label | no | — | idem non-sizable |
 | LabeledContent | no | — | idem |
 | Link | yes (via Button) | `ButtonSize` re-export | truthful alias (rule 4 exception) |

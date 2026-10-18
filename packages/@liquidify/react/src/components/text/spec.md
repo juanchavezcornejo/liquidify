@@ -23,7 +23,7 @@ surface.
 ## Anatomy
 
 DOM root is a single polymorphic element — `<span>` by default, overridable via
-`as` to `div · p · b · strong · i · em · pre · code · sup · sub`. It carries the
+`as` to `h1–h6 · div · p · b · strong · i · em · pre · code · sup · sub`. It carries the
 `lq-text` class and the resolved `data-variant` / `data-weight` / `data-color` /
 `data-tint` / `data-italic` styling hooks, and renders `children` directly. There
 are no internal elements and no glass surface: Text calls the glass engine seam
@@ -50,6 +50,10 @@ rendered light + dark:
 | Leading       | the `lineHeight` scale (tight … loose).                          |
 | Tracking      | the `tracking` scale (tight / standard / wide).                  |
 | Content       | `wrap` behaviours and polymorphic `as` elements.                |
+
+### Semantic elements
+
+`as` also accepts `h1` through `h6`. Headings render directly with `HTMLHeadingElement` refs; IDs, ARIA attributes, and native HTML attributes reach the root. Typography remains controlled by Liquidify tokens and variant props regardless of tag; there is no alternate font-family prop.
 
 ## Variants
 

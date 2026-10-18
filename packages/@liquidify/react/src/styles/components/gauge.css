@@ -5,7 +5,6 @@
    selectors (enforced by scripts/checks/css_selector_leakage.py). */
 @import "../shared.css";
 
-/* ======================================================================== */
 /* Gauge (LQ-tbd) — the glass-free, read-only value-within-a-range display. */
 /*                                                                          */
 /* Renders flat vector arcs/bars — NO Liquid Glass material of its own      */
@@ -465,3 +464,5 @@
     transition: none;
   }
 }
+
+/* ======================================================================== */

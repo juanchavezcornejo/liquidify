@@ -240,3 +240,11 @@ const renderPage: Story["render"] = (args) => (
 )
 
 export const Default: Story = { render: renderPage }
+
+export const NativeAnchor: Story = {
+  render: () => (
+    <Button as="a" href="#example" variant="bordered">
+      Open example
+    </Button>
+  ),
+}

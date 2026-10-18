@@ -5,7 +5,6 @@
    selectors (enforced by scripts/checks/css_selector_leakage.py). */
 @import "../shared.css";
 
-/* ======================================================================== */
 /* Popover (LQ-726) — anchored free-form bubble.                             */
 /*                                                                           */
 /* Composes the shared Popup primitive (`.lq-popup-content`: portal +        */
@@ -42,3 +41,5 @@
      actually scroll. `visible` restores the truth: not scrollable. */
   overflow-y: visible;
 }
+
+/* ======================================================================== */

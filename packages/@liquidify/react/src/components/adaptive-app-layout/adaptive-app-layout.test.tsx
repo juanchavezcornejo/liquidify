@@ -353,3 +353,35 @@ it("provides accessible semantics for composed content", async () => {
   )
   expect(await runAxeUnit(container)).toEqual([])
 })
+
+describe("content clearance", () => {
+  it("measures owned bars independently of transforms and refreshes omitted bars", () => {
+    const height = vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      return this.classList.contains("lq-adaptive-toolbar")
+        ? 72
+        : this.classList.contains("lq-adaptive-navigation")
+          ? 96
+          : 0
+    })
+    try {
+      const { container, rerender } = render(<AdaptiveAppLayout contentInset="none">Content</AdaptiveAppLayout>)
+      const root = container.querySelector<HTMLElement>(".lq-adaptive-app")
+      if (!root) throw new Error("Missing adaptive layout root")
+      expect(root).toHaveAttribute("data-content-inset", "none")
+      expect(root.style.getPropertyValue("--app-measured-top")).toBe("72px")
+      expect(root.style.getPropertyValue("--app-measured-bottom")).toBe("96px")
+      rerender(
+        <AdaptiveAppLayout topBar={null} bottomBar={null}>
+          Content
+        </AdaptiveAppLayout>,
+      )
+      expect(root).toHaveAttribute("data-content-inset", "automatic")
+      expect(root.style.getPropertyValue("--app-measured-top")).toBe("0px")
+      expect(root.style.getPropertyValue("--app-measured-bottom")).toBe("0px")
+    } finally {
+      height.mockRestore()
+    }
+  })
+})

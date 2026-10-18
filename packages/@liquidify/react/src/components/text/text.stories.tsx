@@ -216,3 +216,11 @@ export const Default: Story = {
     </Stack>
   ),
 }
+
+export const SemanticHeading: Story = {
+  render: () => (
+    <Text as="h2" variant="title" id="semantic-heading">
+      Semantic heading
+    </Text>
+  ),
+}

@@ -677,3 +677,40 @@ describe("Link — a11y", () => {
     expect(violations.length).toBeGreaterThan(0)
   })
 })
+
+describe("Link explicit semantics", () => {
+  it.each(["inline", "bordered"] as const)("forwards native anchor props for %s", (variant) => {
+    const ref = createRef<HTMLAnchorElement>()
+    render(
+      <Link as="a" href="#guide" variant={variant} ref={ref} id="guide" download="guide.pdf">
+        Guide
+      </Link>,
+    )
+    expect(ref.current).toBe(screen.getByRole("link"))
+    expect(ref.current).toHaveAttribute("id", "guide")
+    expect(ref.current).toHaveAttribute("download", "guide.pdf")
+  })
+
+  it.each(["inline", "bordered"] as const)("renders %s actions as native buttons", (variant) => {
+    const ref = createRef<HTMLButtonElement>()
+    const onPress = vi.fn()
+    const { rerender } = render(
+      <Link as="button" variant={variant} ref={ref} name="action" onPress={onPress}>
+        Action
+      </Link>,
+    )
+    expect(ref.current).toBe(screen.getByRole("button"))
+    expect(ref.current).toHaveAttribute("type", "button")
+    expect(ref.current).toHaveAttribute("name", "action")
+    fireEvent.click(screen.getByRole("button"))
+    expect(onPress).toHaveBeenCalledOnce()
+    rerender(
+      <Link as="button" variant={variant} disabled onPress={onPress}>
+        Action
+      </Link>,
+    )
+    expect(screen.getByRole("button")).toBeDisabled()
+    fireEvent.click(screen.getByRole("button"))
+    expect(onPress).toHaveBeenCalledOnce()
+  })
+})

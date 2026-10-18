@@ -28,8 +28,8 @@
  *
  * children role: **none**. Icon takes no `children` — custom glyphs arrive via
  * the named `glyph` prop, never `children` (charter §8). Icon deliberately does
- * NOT extend `SizedControlProps` — it has no `size` prop on the canonical scale;
- * the glyph tracks the type ramp via `--lq-*` tokens (charter §7).
+ * supports the canonical size scale through token-backed `size`; omitted size
+ * tracks the surrounding control.
  *
  * Lives at the package `src/` root, NOT under `components/<name>/`, so the
  * five-file `component_files` convention does not apply — it is an exported
@@ -45,6 +45,7 @@
  */
 import type { ReactElement, ReactNode, Ref } from "react"
 import type { LiquidTintValue } from "./liquid-component-props"
+import type { Size } from "./sizing"
 
 /**
  * The placeholder glyph — a rounded square in the `0 0 24 24` viewBox, filled
@@ -174,14 +175,27 @@ const ICON_GLYPHS = {
       <rect className="lq-icon-glyph" x="3" y="13" width="18" height="7" rx="1.5" />
     </>
   ),
-  /**
-   * ellipsis.circle — three horizontal dots inside a circle outline.
-   * Self-drawn: a thin circle stroke with three filled dots (circles) centred
-   * on the horizontal midline. Matches the visual weight of the SF Symbol
-   * `ellipsis.circle` used on the "Edit" trigger in the iOS sim overview
-   * (refs/sim/menu/light/sizes-button-menu--rest.png). LICENSING: self-drawn
-   * from basic shapes; no Apple SF Symbol paths (see registry note above).
-   */
+  /** ellipsis — three self-drawn horizontal dots for additional actions. */
+  ellipsis: (
+    <>
+      <circle className="lq-icon-glyph" cx="5" cy="12" r="1.8" />
+      <circle className="lq-icon-glyph" cx="12" cy="12" r="1.8" />
+      <circle className="lq-icon-glyph" cx="19" cy="12" r="1.8" />
+    </>
+  ),
+  /** xmark — two self-drawn strokes for closing or dismissing. */
+  xmark: <path className="lq-icon-wave" d="m6 6 12 12M18 6 6 18" strokeWidth="2" strokeLinecap="round" />,
+  /** testtube — a self-drawn laboratory tube with a liquid level. */
+  testtube: (
+    <path
+      className="lq-icon-wave"
+      d="m14 3 7 7M15 4 4.5 14.5a4.24 4.24 0 0 0 6 6L21 10M8 11h9"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  ),
+  /** ellipsis.circle — three dots enclosed by a self-drawn circle. */
   "ellipsis.circle": (
     <>
       {/* Outer circle ring */}
@@ -1461,6 +1475,9 @@ export const ICON_NAMES = Object.keys(ICON_GLYPHS) as IconName[]
  * `currentColor` glyph and were silent no-ops before (A12).
  */
 interface IconBaseProps {
+  /** Explicit token size; omitted retains the surrounding control sizing. */
+  readonly size?: Size
+
   /** Extra class names merged onto the `.lq-icon` `<svg>`. */
   readonly className?: string
 
@@ -1556,7 +1573,7 @@ type IconPropsFor<N extends string | undefined> = IconBaseProps &
  * - Tokens-only (ADR-0003): geometry comes from `--lq-*` via the `.lq-icon` CSS,
  *   the fill is `currentColor`.
  * - The glyph set is a registry ({@link ICON_GLYPHS}); real icons are a drop-in.
- * - No `size` prop (charter §7); no `children` (charter §8) — custom content
+ * - Optional canonical `size`; no `children` (charter §8) — custom content
  *   is the explicit `glyph` prop.
  * - Ref target: the rendered `<svg>` (`Ref<SVGSVGElement>`), truthfully the
  *   same `.lq-icon` node in the DOM.
@@ -1575,6 +1592,7 @@ export const Icon = <N extends string | undefined = undefined>(props: IconPropsF
     name,
     glyph: customGlyph,
     tint,
+    size,
     className,
     ref: forwardedRef,
     role,
@@ -1599,6 +1617,7 @@ export const Icon = <N extends string | undefined = undefined>(props: IconPropsF
       aria-label={ariaLabel}
       aria-labelledby={ariaLabelledby}
       aria-hidden={ariaHidden ?? (labelled ? undefined : true)}
+      data-size={size}
       data-icon={dataIcon}
       data-tint={tint}
       viewBox="0 0 24 24"

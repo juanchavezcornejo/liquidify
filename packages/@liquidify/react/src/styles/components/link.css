@@ -5,7 +5,6 @@
    selectors (enforced by scripts/checks/css_selector_leakage.py). */
 @import "../shared.css";
 
-/* ======================================================================== */
 /* Link (LQ-721) — the navigation/action surface (always a native <a>).     */
 /*                                                                          */
 /* Two surfaces. The GLASS surface (variant bordered / borderedProminent / */
@@ -22,6 +21,11 @@
    <Text>. Accent colour follows the shared [data-tint] map (--lq-tint-current),
    falling back to the system accent. */
 .lq-link {
+  border: 0;
+  padding: 0;
+  background: none;
+  font: inherit;
+  text-align: inherit;
   /* Feeds the shared library focus ring (see "LIBRARY FOCUS RING"): the inline
      surface has no glass, so it sources the ring colour from its own tint — the
      same `--lq-tint-current` that paints the text — mirroring how `.lq-button`
@@ -64,3 +68,5 @@
   white-space: nowrap;
   border: 0;
 }
+
+/* ======================================================================== */

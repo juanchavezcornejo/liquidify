@@ -5,7 +5,6 @@
    selectors (enforced by scripts/checks/css_selector_leakage.py). */
 @import "../shared.css";
 
-/* ======================================================================== */
 /* Dialog (LQ-748) — the generic modal-dialog container.                     */
 /*                                                                           */
 /* Dialog is the public promotion of the shared Modal: a centered glass card */
@@ -144,3 +143,5 @@
   -webkit-backdrop-filter: none;
   box-shadow: none;
 }
+
+/* ======================================================================== */

@@ -6,7 +6,6 @@
 @import "../shared.css";
 @import "./toggle.css";
 
-/* ======================================================================== */
 /* SegmentedControl (LQ-712) — the glass single-select segmented control.          */
 /*                                                                          */
 /* The <div role="radiogroup"> IS the track and the useGlass surface (clear,*/
@@ -21,7 +20,7 @@
 /* track is a DARK, notably TRANSLUCENT container — the striped backdrop    */
 /* shows through it (color-mix toward `transparent` at --lq-segmented-control-track- */
 /* alpha, well below an opaque slab). The indicator is a LIGHTER translucent */
-/* grey glass pill (color-mix at --lq-segmented-control-indicator-alpha, below the   */
+/* grey glass pill (the wheel Picker quaternary label fill, below the   */
 /* old opaque coat), neutral — never tinted. SegmentedControl has NO tint axis.    */
 /*                                                                          */
 /* The MAGNIFIER (the biggest improvement): the lens binds to the PILL (the */
@@ -128,18 +127,8 @@
    */
   --lq-segmented-control-indicator-shadow: var(--lq-shadow-glass-edge), var(--lq-shadow-interactive-active);
 
-  /*
-   * Resting indicator coat opacity — the alpha of the white coat when the pill is
-   * IDLE (not blooming). The shared <Thumb> coat (.lq-toggle-coat) defaults to a
-   * SOLID white disc (opacity 1) at rest; SegmentedControl overrides it to a
-   * translucent glass pill (~0.4) so the striped backdrop shows through the
-   * selected segment at rest (the owner change at the top of this block: a LIGHTER
-   * translucent grey glass pill, not the old opaque coat). The bloom still fades it
-   * to 0 as the lens floods (multiplied by 1 − --lq-lens-progress in the override
-   * rule), so the moving indicator reads as the near-transparent magnifier. This is
-   * the SegmentedControl-only `--lq-segmented-control-indicator-alpha` the block
-   * header promises, scoped here so Toggle / Slider keep their solid rest coat.
-   */
+  /* Preserve the original light-mode coat and shadow opacity.
+     The dark fill compensates for this multiplier to match the wheel band. */
   --lq-segmented-control-coat-idle-opacity: 0.4;
 
   /*
@@ -282,14 +271,10 @@
   pointer-events: none;
 }
 
-/* Resting coat opacity override (specificity 0,2,0 — beats the shared
-   .lq-toggle-coat 0,1,0): SegmentedControl reuses the <Thumb> coat (lq-toggle-coat)
-   but its selected pill is a TRANSLUCENT glass capsule at rest (~0.4), not the
-   solid white disc Toggle / Slider show. The (1 − --lq-lens-progress) factor keeps
-   the bloom fade — idle reads at --lq-segmented-control-coat-idle-opacity, then the
-   coat clears to 0 as the magnifier floods. Scoped under the indicator so Toggle /
-   Slider keep their opaque rest coat untouched. */
+/* Match the wheel Picker's dark fill; retain the original light coat and bloom.
+   Scope the shared Thumb override so Toggle and Slider keep their own coats. */
 .lq-segmented-control-indicator .lq-toggle-coat {
+  background-color: light-dark(var(--lq-color-bg-primary), var(--lq-color-selection-coat-dark));
   opacity: calc(var(--lq-segmented-control-coat-idle-opacity, 0.4) * (1 - var(--lq-lens-progress, 0)));
 }
 
@@ -553,3 +538,5 @@
     transform: translate(-50%, -50%);
   }
 }
+
+/* ======================================================================== */

@@ -82,6 +82,10 @@ no `labelProps` seam, per ADR-0028 rule 3 / charter §2 rule 5).
 Link never calls `useGlass` directly (that call lives inside the composed
 Button). The only tokens Link owns are the inline `.lq-link` surface.
 
+### Explicit native elements
+
+`as="a"` requires `href`; `as="button"` forbids it. Omitting `as` preserves inference from `href`. Both inline and glass surfaces support these roots with native attributes and element-specific refs/events. Inline actions render a real button with native disabled and keyboard behavior. Navigation retains automatic external-link security attributes and accessible new-tab text.
+
 ## Variants
 
 `variant` is the SwiftUI `buttonStyle`, surfacing the full union `"inline" |

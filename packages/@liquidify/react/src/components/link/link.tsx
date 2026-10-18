@@ -47,9 +47,9 @@
  * </Link>
  * ```
  */
-import type { MouseEvent, ReactElement, ReactNode, Ref } from "react"
+import type { AnchorHTMLAttributes, ButtonHTMLAttributes, MouseEvent, ReactElement, ReactNode, Ref } from "react"
 import type { SizedControlProps, TintableControlProps } from "../../liquid-component-props"
-import { ariaDataProps } from "../../shared/passthrough"
+import { nativeAttributes } from "../../shared/native-attributes"
 import { PressableContent } from "../../shared/pressable-surface"
 import { Button, type ButtonSize, type ButtonVariant } from "../button/button"
 
@@ -139,11 +139,24 @@ interface LinkCommonProps {
 export interface LinkNavigationProps
   extends SizedControlProps<HTMLAnchorElement>,
     TintableControlProps<HTMLAnchorElement>,
-    LinkCommonProps {
+    LinkCommonProps,
+    Omit<
+      AnchorHTMLAttributes<HTMLAnchorElement>,
+      | keyof LinkCommonProps
+      | "style"
+      | "color"
+      | "children"
+      | "className"
+      | "onClick"
+      | "target"
+      | "rel"
+      | "dangerouslySetInnerHTML"
+    > {
   /**
    * The destination URL — SwiftUI `Link(destination:)`. Rendered as the
    * anchor's native `href`.
    */
+  readonly as?: "a"
   readonly href: string
 
   /**
@@ -185,8 +198,13 @@ export interface LinkNavigationProps
 export interface LinkActionProps
   extends SizedControlProps<HTMLButtonElement>,
     TintableControlProps<HTMLButtonElement>,
-    LinkCommonProps {
+    LinkCommonProps,
+    Omit<
+      ButtonHTMLAttributes<HTMLButtonElement>,
+      keyof LinkCommonProps | "style" | "color" | "children" | "className" | "onClick" | "dangerouslySetInnerHTML"
+    > {
   /** Absent in action mode — an action has no destination. */
+  readonly as?: "button"
   readonly href?: undefined
 
   /**
@@ -269,16 +287,13 @@ export const Link = ({
   ref: forwardedRef,
   "aria-label": ariaLabel,
   href,
+  as: _as,
   target,
   onClick,
   ...rest
 }: LinkProps): ReactElement => {
-  // Slot-merged aria-*/data-* passthrough (e.g. the disclosure ARIA a
-  // `Popup.Trigger asChild` stamps when a Link is used as an overlay trigger).
-  // Filtered to the aria-*/data-* subset, forwarded onto whichever root this
-  // Link mode renders. Spread FIRST at every root so Link's own explicit
-  // aria-*/data-* attributes below always win.
-  const passthrough = ariaDataProps(rest)
+  // Forward native attributes before component-owned semantics and handlers.
+  const passthrough = nativeAttributes(rest)
   const isNewTab = target === "_blank"
   // rel is never independently settable (security-critical, ADR-0017) — a pure
   // function of target, always co-occurring with target="_blank".
@@ -303,6 +318,23 @@ export const Link = ({
   // no size/icons. Inherits the surrounding typography via `.lq-link`. Checked
   // FIRST (independent of `href`) so `variant` narrows away from `"inline"` for
   // every branch below — the composed Button only ever sees a `ButtonVariant`.
+  if (variant === "inline" && href === undefined) {
+    return (
+      <button
+        {...(passthrough as ButtonHTMLAttributes<HTMLButtonElement>)}
+        type={(passthrough as ButtonHTMLAttributes<HTMLButtonElement>).type ?? "button"}
+        className={["lq-link", className].filter(Boolean).join(" ")}
+        data-tint={tint}
+        data-disabled={disabled || undefined}
+        disabled={disabled}
+        aria-label={ariaLabel}
+        ref={forwardedRef as Ref<HTMLButtonElement>}
+        onClick={makeHandleClick<HTMLButtonElement>(disabled, onClick as LinkActionProps["onClick"], onPress)}
+      >
+        {children}
+      </button>
+    )
+  }
   if (variant === "inline") {
     // `onClick`'s static type spans both arms; the inline surface is always the
     // plain SwiftUI `Link` in a text run (always navigates in practice — an
@@ -312,7 +344,7 @@ export const Link = ({
     const handleClick = makeHandleClick<HTMLAnchorElement>(disabled, navOnClick, onPress)
     return (
       <a
-        {...passthrough}
+        {...(passthrough as AnchorHTMLAttributes<HTMLAnchorElement>)}
         href={href}
         target={target}
         rel={rel}
@@ -342,7 +374,10 @@ export const Link = ({
     const handleClick = makeHandleClick<HTMLButtonElement>(disabled, actionOnClick, onPress)
     return (
       <Button
-        {...passthrough}
+        {...(passthrough as Omit<
+          ButtonHTMLAttributes<HTMLButtonElement>,
+          keyof LinkCommonProps | "style" | "role" | "color" | "dangerouslySetInnerHTML"
+        >)}
         variant={variant}
         size={size}
         tint={tint}
@@ -396,7 +431,7 @@ export const Link = ({
       onClick={handleClick as (event: MouseEvent<HTMLElement>) => void}
     >
       <a
-        {...passthrough}
+        {...(passthrough as AnchorHTMLAttributes<HTMLAnchorElement>)}
         href={href}
         target={target}
         rel={rel}

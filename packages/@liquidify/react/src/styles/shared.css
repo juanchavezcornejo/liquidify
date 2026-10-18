@@ -229,7 +229,6 @@
   outline: none;
 }
 
-/* ======================================================================== */
 /* Popover (shared overlay primitive) — the glass panel, scrim, and trigger. */
 /*                                                                           */
 /* The primitive owns three CSS classes:                                     */
@@ -304,6 +303,7 @@
   }
 }
 
+/* ======================================================================== */
 /* A17 — Windows High Contrast / forced-colors focus-ring fallback (WCAG 2.4.7).
    Under forced-colors the OS repaints the page in a fixed system palette and
    drops box-shadows, so a box-shadow-only ring disappears and a custom-accent
@@ -342,7 +342,6 @@
   }
 }
 
-/* ======================================================================== */
 /* Overlay (LQ-721) — shared modal-presentation scaffold.                    */
 /*                                                                           */
 /* A portalled full-screen scrim with a single child centered. The          */
@@ -835,3 +834,5 @@
   padding-block: var(--lq-card-pad, var(--lq-space-16));
   padding-inline: var(--lq-card-pad, var(--lq-space-16));
 }
+
+/* ======================================================================== */

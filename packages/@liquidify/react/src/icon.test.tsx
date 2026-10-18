@@ -22,6 +22,11 @@ import { Icon } from "./icon"
 afterEach(cleanup)
 
 describe("Icon", () => {
+  it("renders the ellipsis as three filled dots without an enclosing circle", () => {
+    const { container } = render(<Icon name="ellipsis" />)
+    expect(container.querySelectorAll("circle.lq-icon-glyph")).toHaveLength(3)
+    expect(container.querySelector(".lq-icon-wave")).not.toBeInTheDocument()
+  })
   it("renders an <svg> placeholder glyph keyed by a registered name", () => {
     const { container } = render(<Icon name="volume" />)
     const svg = container.querySelector("svg")
@@ -38,6 +43,8 @@ describe("Icon", () => {
   })
 
   it.each([
+    "xmark",
+    "testtube",
     "route",
     "module-map",
     "shippingbox",
@@ -166,9 +173,25 @@ describe("Icon", () => {
     expect(() => render(<Icon name="volume" asChild />)).not.toThrow()
   })
 
-  it("rejects a size prop at the type level (charter §7 — no canonical size axis)", () => {
-    // @ts-expect-error — Icon does not extend SizedControlProps
-    expect(() => render(<Icon name="volume" size="large" />)).not.toThrow()
+  it.each(["mini", "small", "regular", "large", "xlarge"] as const)(
+    "supports token size %s for registered and custom icons",
+    (size) => {
+      const { container } = render(
+        <>
+          <Icon name="volume" size={size} />
+          <Icon glyph={<path />} size={size} />
+        </>,
+      )
+      for (const icon of container.querySelectorAll("svg")) {
+        expect(icon).toHaveAttribute("data-size", size)
+        expect(icon).not.toHaveAttribute("style")
+      }
+    },
+  )
+
+  it("preserves contextual sizing when size is omitted", () => {
+    const { container } = render(<Icon name="volume" />)
+    expect(container.querySelector("svg")).not.toHaveAttribute("data-size")
   })
 
   it("rejects children at the type level (charter §8 — children role: none)", () => {
