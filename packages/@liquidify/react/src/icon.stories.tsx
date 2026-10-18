@@ -100,3 +100,14 @@ export const Default: Story = {
     </Stack>
   ),
 }
+
+/** Canonical glyph sizes without consumer CSS. */
+export const Sizes = {
+  render: () => (
+    <>
+      {(["mini", "small", "regular", "large", "xlarge"] as const).map((size) => (
+        <Icon key={size} name="volume" size={size} />
+      ))}
+    </>
+  ),
+}

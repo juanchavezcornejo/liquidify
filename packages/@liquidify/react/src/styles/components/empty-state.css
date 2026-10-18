@@ -5,7 +5,6 @@
    selectors (enforced by scripts/checks/css_selector_leakage.py). */
 @import "../shared.css";
 
-/* ======================================================================== */
 /* EmptyState (LQ-tbd) — placeholder view, no glass surface of its own.      */
 /*                                                                           */
 /* A centred icon → title → description → actions column on a fully         */
@@ -112,3 +111,5 @@
   line-height: var(--lq-line-height-body);
   color: light-dark(var(--lq-color-label-secondary-light), var(--lq-color-label-secondary-dark));
 }
+
+/* ======================================================================== */

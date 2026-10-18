@@ -5,7 +5,6 @@
    selectors (enforced by scripts/checks/css_selector_leakage.py). */
 @import "../shared.css";
 
-/* ======================================================================== */
 /* Sheet (LQ-721) — bottom sheet: full-width glass pinned to the bottom edge.  */
 /*                                                                           */
 /* Keeps Overlay's scrim + focus trap, drops Modal. Sheet passes the          */
@@ -155,3 +154,5 @@
     animation: none;
   }
 }
+
+/* ======================================================================== */

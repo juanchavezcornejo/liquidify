@@ -12,6 +12,9 @@
 
 .lq-adaptive-app {
   --app-sidebar: 15rem;
+  --lq-layout-content-gutter: max(var(--app-gap), env(safe-area-inset-left), env(safe-area-inset-right));
+  --lq-layout-top-inset: calc(var(--app-measured-top, 5rem) + env(safe-area-inset-top));
+  --lq-layout-bottom-inset: max(var(--app-gap), var(--app-measured-bottom, 8rem));
   --app-gap: var(--lq-space-16, 1rem);
   --app-control-gap: var(--lq-space-8, 0.5rem);
   --app-top-gap: var(--lq-space-8, 0.5rem);
@@ -60,10 +63,9 @@
   height: 100%;
   overflow-y: auto;
   overscroll-behavior-y: contain;
-  scrollbar-gutter: stable;
-  scroll-padding-block: 6rem 8rem;
-  padding: calc(5rem + env(safe-area-inset-top)) max(var(--app-gap), env(safe-area-inset-right))
-    calc(8rem + env(safe-area-inset-bottom)) max(var(--app-gap), env(safe-area-inset-left));
+  scrollbar-gutter: stable both-edges;
+  scroll-padding-block: var(--lq-layout-top-inset) var(--lq-layout-bottom-inset);
+  padding: var(--lq-layout-top-inset) var(--lq-layout-content-gutter) var(--lq-layout-bottom-inset);
 }
 .lq-adaptive-bar {
   position: absolute;
@@ -206,8 +208,8 @@
     min-height: 0;
   }
   .lq-adaptive-content {
-    padding: 6rem 2.5rem 3rem calc(var(--app-sidebar) + 2.5rem);
-    scroll-padding-block: 6rem 2rem;
+    --lq-layout-content-gutter: max(var(--lq-space-40, 2.5rem), env(safe-area-inset-left), env(safe-area-inset-right));
+    margin-left: var(--app-sidebar);
   }
   .lq-adaptive-toolbar {
     left: var(--app-sidebar);
@@ -341,7 +343,7 @@
     left: 0;
   }
   .lq-adaptive-app[data-sidebar-hidden="true"] .lq-adaptive-content {
-    padding-left: 2.5rem;
+    margin-left: 0;
   }
   .lq-adaptive-app[data-sidebar-hidden="true"] .lq-adaptive-toolbar {
     left: calc(2.75rem + max(var(--app-gap), env(safe-area-inset-left)));
@@ -353,7 +355,7 @@
     display: none;
   }
   .lq-adaptive-app[data-sidebar-enabled="false"] .lq-adaptive-content {
-    padding-left: 2.5rem;
+    margin-left: 0;
   }
   .lq-adaptive-app[data-sidebar-enabled="false"] .lq-adaptive-toolbar {
     left: 0;
@@ -394,13 +396,15 @@
 }
 
 .lq-adaptive-app[data-top-bar="false"] > .lq-adaptive-content {
-  padding-top: var(--app-gap);
-  scroll-padding-top: var(--app-gap);
+  --lq-layout-top-inset: max(var(--app-gap), env(safe-area-inset-top));
 }
 .lq-adaptive-app[data-bottom-bar="false"] > .lq-adaptive-content {
-  padding-bottom: var(--app-gap);
-  scroll-padding-bottom: var(--app-gap);
+  --lq-layout-bottom-inset: max(var(--app-gap), env(safe-area-inset-bottom));
 }
 .lq-adaptive-sidebar-controls > * {
   pointer-events: auto;
+}
+
+.lq-adaptive-app[data-content-inset="none"] > .lq-adaptive-content {
+  padding: 0;
 }

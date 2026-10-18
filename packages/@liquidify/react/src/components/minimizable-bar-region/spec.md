@@ -73,3 +73,13 @@ These are web platform-token modes at 640/768/1024/1280/1536px, not native-devic
 
 Router integration, application persistence, window scrolling, virtualizer adapters,
 three-column split views, native device parity, and package publication.
+
+### SwiftUI → React prop map
+
+This is a web-native layout primitive; the rows below document React composition, not direct SwiftUI API parity.
+
+| SwiftUI init / modifier | React prop | Notes |
+|---|---|---|
+| *(web-only, no direct SwiftUI analogue)* | `items / trigger` | Web morph-region composition with caller-owned controls. |
+| *(web-only, no direct SwiftUI analogue)* | `minimized / defaultMinimized / onMinimizedChange` | Controlled or uncontrolled web presentation state. |
+| *(web-only, no direct SwiftUI analogue)* | `mode / placement` | Follow containing bar context or own an independent web presentation policy. |

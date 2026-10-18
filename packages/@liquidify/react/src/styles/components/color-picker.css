@@ -5,7 +5,6 @@
    selectors (enforced by scripts/checks/css_selector_leakage.py). */
 @import "../shared.css";
 
-/* ======================================================================== */
 /* ColorPicker (LQ-725) — the rainbow well hosting a native colour input;   */
 /* activation hands off to the platform's own colour picker.                */
 /*                                                                          */
@@ -148,3 +147,5 @@
     outline-offset: var(--lq-space-2);
   }
 }
+
+/* ======================================================================== */

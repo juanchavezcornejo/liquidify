@@ -5,7 +5,6 @@
    selectors (enforced by scripts/checks/css_selector_leakage.py). */
 @import "../shared.css";
 
-/* ======================================================================== */
 /* Panel (LQ-754) — the glass-surfaced titled container.                    */
 /*                                                                          */
 /* A block-flow card: an optional label region above a content region, on   */
@@ -56,3 +55,5 @@
   display: block;
   min-width: 0;
 }
+
+/* Sidebar — host-sized navigation on the shared regular glass surface. */

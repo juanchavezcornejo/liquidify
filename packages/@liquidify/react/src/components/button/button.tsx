@@ -19,10 +19,18 @@
  */
 import { useGlass } from "@liquidify/glass"
 import { GlassMorphBoundary, useGlassMorphSurface } from "@liquidify/motion/react"
-import type { CSSProperties, MouseEvent, ReactElement, ReactNode, Ref } from "react"
+import type {
+  AnchorHTMLAttributes,
+  ButtonHTMLAttributes,
+  CSSProperties,
+  MouseEvent,
+  ReactElement,
+  ReactNode,
+  Ref,
+} from "react"
 import type { SizedControlProps, SlottableProps, TintableControlProps } from "../../liquid-component-props"
 import { useControlGroup } from "../../shared/control-group-context"
-import { ariaDataProps } from "../../shared/passthrough"
+import { nativeAttributes } from "../../shared/native-attributes"
 import { PressableSurface } from "../../shared/pressable-surface"
 import type { Size } from "../../sizing"
 
@@ -56,7 +64,7 @@ export type ButtonSize = Extract<Size, "small" | "regular" | "large">
  * Props for the {@link Button} component — the **native** arm (`asChild` is
  * `false` or omitted; the default). See {@link ButtonAsChildProps} for the
  * `asChild` arm; the public {@link Button} component accepts either
- * (`ButtonProps | ButtonAsChildProps`, a discriminated union on `asChild` —
+ * (`ButtonProps | ButtonAnchorProps | ButtonAsChildProps`, discriminated by `as` / `asChild` —
  * charter §4 rule 3, `docs/api-conventions.md`).
  *
  * Extends {@link SizedControlProps} (the size axis) and
@@ -79,7 +87,19 @@ export type ButtonSize = Extract<Size, "small" | "regular" | "large">
  * `tint` is **orthogonal to `variant`**: `variant` chooses the surface
  * treatment; `tint` names the restricted system accent it draws.
  */
-export interface ButtonProps extends SizedControlProps, TintableControlProps, SlottableProps {
+export interface ButtonProps
+  extends SizedControlProps,
+    TintableControlProps,
+    SlottableProps,
+    Omit<
+      ButtonHTMLAttributes<HTMLButtonElement>,
+      "style" | "role" | "color" | "children" | "className" | "onClick" | "dangerouslySetInnerHTML"
+    > {
+  /** Native root element. Defaults to button. */
+  readonly as?: "button"
+  /** Navigation belongs to the anchor arm. */
+  readonly href?: never
+  readonly target?: never
   /**
    * The visible label and accessible name for the button. Optional.
    * Single line of text (or icon + text via `leadingIcon` / `trailingIcon` slots).
@@ -257,9 +277,11 @@ export interface ButtonProps extends SizedControlProps, TintableControlProps, Sl
  * element child via {@link SlottableProps.asChild | asChild} (D4 / Slot
  * composition) instead of rendering its own root.
  */
-export interface ButtonAsChildProps extends Omit<ButtonProps, "asChild" | "ref" | "onClick"> {
+export interface ButtonAsChildProps extends Omit<ButtonProps, "asChild" | "ref" | "onClick" | "as"> {
   /** Pinned `true` — see {@link ButtonProps.asChild} for the native arm. */
   readonly asChild: true
+  /** Slot composition and explicit root selection are mutually exclusive. */
+  readonly as?: never
 
   /**
    * Forwarded ref to the merged child element (charter §4 rule 3: ref types
@@ -279,6 +301,23 @@ export interface ButtonAsChildProps extends Omit<ButtonProps, "asChild" | "ref" 
    * any host element (e.g. an `<a>`), so the owner event stays polymorphic.
    */
   readonly onClick?: (event: MouseEvent<HTMLElement>) => void
+}
+
+/** A native anchor with Button appearance and navigation-specific refs/events. */
+export interface ButtonAnchorProps
+  extends Omit<ButtonProps, keyof ButtonHTMLAttributes<HTMLButtonElement> | "as" | "ref" | "href" | "target">,
+    Omit<
+      AnchorHTMLAttributes<HTMLAnchorElement>,
+      "style" | "role" | "color" | "children" | "className" | "dangerouslySetInnerHTML"
+    > {
+  readonly as: "a"
+  readonly asChild?: false
+  readonly href: string
+  readonly ref?: Ref<HTMLAnchorElement>
+  readonly children?: ReactNode
+  readonly className?: string
+  readonly role?: ButtonRole
+  readonly disabled?: boolean
 }
 
 /**
@@ -329,13 +368,17 @@ export const Button = ({
   onPress,
   className,
   asChild = false,
+  as = "button",
+  href,
+  target,
   ref: forwardedRef,
   leadingIcon,
   trailingIcon,
   "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledby,
   ...rest
-}: ButtonProps | ButtonAsChildProps): ReactElement => {
+}: ButtonProps | ButtonAsChildProps | ButtonAnchorProps): ReactElement => {
+  const isNativeButton = !asChild && as === "button"
   const group = useControlGroup()
   const variant = variantProp ?? (group ? "plain" : "automatic")
   const size = sizeProp ?? group?.size ?? "regular"
@@ -402,17 +445,14 @@ export const Button = ({
     <GlassMorphBoundary>
       <PressableSurface
         {...glassAttrs}
-        // Forward Slot-merged aria-*/data-* onto the root (e.g. the
-        // aria-haspopup / aria-expanded / aria-controls / data-state a
-        // `Popup.Trigger asChild` stamps when a Button is used as an overlay
-        // trigger). Filtered to the aria-*/data-* subset only — a curated
-        // control is not an arbitrary prop sink. Placed before the explicit
-        // attributes below so Button's own data-*/aria-* always win.
-        {...ariaDataProps(rest)}
-        as="button"
+        // Native attributes (including Slot-merged ARIA) precede owned semantics.
+        {...nativeAttributes(rest)}
+        as={as}
+        href={as === "a" ? href : undefined}
+        target={as === "a" ? target : undefined}
         asChild={asChild}
         ref={morphRef}
-        type={asChild ? undefined : "button"}
+        type={isNativeButton ? ((rest.type as "button" | "submit" | "reset" | undefined) ?? "button") : undefined}
         data-variant={variant}
         data-role={role}
         data-size={size}
@@ -421,11 +461,11 @@ export const Button = ({
         // match a non-form asChild root (e.g. an <a>), so CSS carries a
         // `.lq-button[data-disabled]` fallback keyed off this attribute.
         data-disabled={disabled || undefined}
-        disabled={asChild ? undefined : disabled}
+        disabled={isNativeButton ? disabled : undefined}
         // In asChild mode the native attribute is unavailable, so expose the
         // disabled state to assistive tech via aria-disabled instead — the root
         // STAYS focusable in this shape (Shape A, docs/api-conventions.md §3).
-        aria-disabled={asChild && disabled ? true : undefined}
+        aria-disabled={!isNativeButton && disabled ? true : undefined}
         aria-busy={loading || undefined}
         aria-label={ariaLabel}
         aria-labelledby={ariaLabelledby}

@@ -2001,6 +2001,28 @@
   color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
 }
 
+/* An explicit size takes precedence over contextual control glyph sizing. */
+.lq-icon[data-icon][data-size="mini"] {
+  width: var(--lq-space-12);
+  height: var(--lq-space-12);
+}
+.lq-icon[data-icon][data-size="small"] {
+  width: var(--lq-space-16);
+  height: var(--lq-space-16);
+}
+.lq-icon[data-icon][data-size="regular"] {
+  width: var(--lq-space-20);
+  height: var(--lq-space-20);
+}
+.lq-icon[data-icon][data-size="large"] {
+  width: var(--lq-space-24);
+  height: var(--lq-space-24);
+}
+.lq-icon[data-icon][data-size="xlarge"] {
+  width: var(--lq-space-32);
+  height: var(--lq-space-32);
+}
+
 .lq-icon-glyph {
   fill: currentColor;
 }
@@ -2086,7 +2108,7 @@
 /* track is a DARK, notably TRANSLUCENT container — the striped backdrop    */
 /* shows through it (color-mix toward `transparent` at --lq-segmented-control-track- */
 /* alpha, well below an opaque slab). The indicator is a LIGHTER translucent */
-/* grey glass pill (color-mix at --lq-segmented-control-indicator-alpha, below the   */
+/* grey glass pill (the wheel Picker quaternary label fill, below the   */
 /* old opaque coat), neutral — never tinted. SegmentedControl has NO tint axis.    */
 /*                                                                          */
 /* The MAGNIFIER (the biggest improvement): the lens binds to the PILL (the */
@@ -2193,18 +2215,8 @@
    */
   --lq-segmented-control-indicator-shadow: var(--lq-shadow-glass-edge), var(--lq-shadow-interactive-active);
 
-  /*
-   * Resting indicator coat opacity — the alpha of the white coat when the pill is
-   * IDLE (not blooming). The shared <Thumb> coat (.lq-toggle-coat) defaults to a
-   * SOLID white disc (opacity 1) at rest; SegmentedControl overrides it to a
-   * translucent glass pill (~0.4) so the striped backdrop shows through the
-   * selected segment at rest (the owner change at the top of this block: a LIGHTER
-   * translucent grey glass pill, not the old opaque coat). The bloom still fades it
-   * to 0 as the lens floods (multiplied by 1 − --lq-lens-progress in the override
-   * rule), so the moving indicator reads as the near-transparent magnifier. This is
-   * the SegmentedControl-only `--lq-segmented-control-indicator-alpha` the block
-   * header promises, scoped here so Toggle / Slider keep their solid rest coat.
-   */
+  /* Preserve the original light-mode coat and shadow opacity.
+     The dark fill compensates for this multiplier to match the wheel band. */
   --lq-segmented-control-coat-idle-opacity: 0.4;
 
   /*
@@ -2347,14 +2359,10 @@
   pointer-events: none;
 }
 
-/* Resting coat opacity override (specificity 0,2,0 — beats the shared
-   .lq-toggle-coat 0,1,0): SegmentedControl reuses the <Thumb> coat (lq-toggle-coat)
-   but its selected pill is a TRANSLUCENT glass capsule at rest (~0.4), not the
-   solid white disc Toggle / Slider show. The (1 − --lq-lens-progress) factor keeps
-   the bloom fade — idle reads at --lq-segmented-control-coat-idle-opacity, then the
-   coat clears to 0 as the magnifier floods. Scoped under the indicator so Toggle /
-   Slider keep their opaque rest coat untouched. */
+/* Match the wheel Picker's dark fill; retain the original light coat and bloom.
+   Scope the shared Thumb override so Toggle and Slider keep their own coats. */
 .lq-segmented-control-indicator .lq-toggle-coat {
+  background-color: light-dark(var(--lq-color-bg-primary), var(--lq-color-selection-coat-dark));
   opacity: calc(var(--lq-segmented-control-coat-idle-opacity, 0.4) * (1 - var(--lq-lens-progress, 0)));
 }
 
@@ -6708,6 +6716,11 @@
    <Text>. Accent colour follows the shared [data-tint] map (--lq-tint-current),
    falling back to the system accent. */
 .lq-link {
+  border: 0;
+  padding: 0;
+  background: none;
+  font: inherit;
+  text-align: inherit;
   /* Feeds the shared library focus ring (see "LIBRARY FOCUS RING"): the inline
      surface has no glass, so it sources the ring colour from its own tint — the
      same `--lq-tint-current` that paints the text — mirroring how `.lq-button`
@@ -8110,7 +8123,8 @@
   position: absolute;
   inset: 0;
   border-radius: var(--lq-radius-pill);
-  background: light-dark(var(--lq-color-bg-primary), var(--lq-color-bg-tertiary));
+  /* Preserve light mode; compensate dark alpha for the original 40% coat. */
+  background: light-dark(var(--lq-color-bg-primary), var(--lq-color-selection-coat-dark));
   /* Specular rim + soft drop so the resting capsule lifts off the bar's frosted
      surface (the floating chip in the reference), matching the Toggle coat. */
   box-shadow: var(--lq-shadow-glass-edge), var(--lq-shadow-interactive-idle);
@@ -9037,6 +9051,9 @@
 }
 .lq-adaptive-app {
   --app-sidebar: 15rem;
+  --lq-layout-content-gutter: max(var(--app-gap), env(safe-area-inset-left), env(safe-area-inset-right));
+  --lq-layout-top-inset: calc(var(--app-measured-top, 5rem) + env(safe-area-inset-top));
+  --lq-layout-bottom-inset: max(var(--app-gap), var(--app-measured-bottom, 8rem));
   --app-gap: var(--lq-space-16, 1rem);
   --app-control-gap: var(--lq-space-8, 0.5rem);
   --app-top-gap: var(--lq-space-8, 0.5rem);
@@ -9085,10 +9102,9 @@
   height: 100%;
   overflow-y: auto;
   overscroll-behavior-y: contain;
-  scrollbar-gutter: stable;
-  scroll-padding-block: 6rem 8rem;
-  padding: calc(5rem + env(safe-area-inset-top)) max(var(--app-gap), env(safe-area-inset-right))
-    calc(8rem + env(safe-area-inset-bottom)) max(var(--app-gap), env(safe-area-inset-left));
+  scrollbar-gutter: stable both-edges;
+  scroll-padding-block: var(--lq-layout-top-inset) var(--lq-layout-bottom-inset);
+  padding: var(--lq-layout-top-inset) var(--lq-layout-content-gutter) var(--lq-layout-bottom-inset);
 }
 .lq-adaptive-bar {
   position: absolute;
@@ -9231,8 +9247,8 @@
     min-height: 0;
   }
   .lq-adaptive-content {
-    padding: 6rem 2.5rem 3rem calc(var(--app-sidebar) + 2.5rem);
-    scroll-padding-block: 6rem 2rem;
+    --lq-layout-content-gutter: max(var(--lq-space-40, 2.5rem), env(safe-area-inset-left), env(safe-area-inset-right));
+    margin-left: var(--app-sidebar);
   }
   .lq-adaptive-toolbar {
     left: var(--app-sidebar);
@@ -9366,7 +9382,7 @@
     left: 0;
   }
   .lq-adaptive-app[data-sidebar-hidden="true"] .lq-adaptive-content {
-    padding-left: 2.5rem;
+    margin-left: 0;
   }
   .lq-adaptive-app[data-sidebar-hidden="true"] .lq-adaptive-toolbar {
     left: calc(2.75rem + max(var(--app-gap), env(safe-area-inset-left)));
@@ -9378,7 +9394,7 @@
     display: none;
   }
   .lq-adaptive-app[data-sidebar-enabled="false"] .lq-adaptive-content {
-    padding-left: 2.5rem;
+    margin-left: 0;
   }
   .lq-adaptive-app[data-sidebar-enabled="false"] .lq-adaptive-toolbar {
     left: 0;
@@ -9419,13 +9435,15 @@
 }
 
 .lq-adaptive-app[data-top-bar="false"] > .lq-adaptive-content {
-  padding-top: var(--app-gap);
-  scroll-padding-top: var(--app-gap);
+  --lq-layout-top-inset: max(var(--app-gap), env(safe-area-inset-top));
 }
 .lq-adaptive-app[data-bottom-bar="false"] > .lq-adaptive-content {
-  padding-bottom: var(--app-gap);
-  scroll-padding-bottom: var(--app-gap);
+  --lq-layout-bottom-inset: max(var(--app-gap), env(safe-area-inset-bottom));
 }
 .lq-adaptive-sidebar-controls > * {
   pointer-events: auto;
+}
+
+.lq-adaptive-app[data-content-inset="none"] > .lq-adaptive-content {
+  padding: 0;
 }

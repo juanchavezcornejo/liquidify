@@ -22,6 +22,28 @@
   color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
 }
 
+/* An explicit size takes precedence over contextual control glyph sizing. */
+.lq-icon[data-icon][data-size="mini"] {
+  width: var(--lq-space-12);
+  height: var(--lq-space-12);
+}
+.lq-icon[data-icon][data-size="small"] {
+  width: var(--lq-space-16);
+  height: var(--lq-space-16);
+}
+.lq-icon[data-icon][data-size="regular"] {
+  width: var(--lq-space-20);
+  height: var(--lq-space-20);
+}
+.lq-icon[data-icon][data-size="large"] {
+  width: var(--lq-space-24);
+  height: var(--lq-space-24);
+}
+.lq-icon[data-icon][data-size="xlarge"] {
+  width: var(--lq-space-32);
+  height: var(--lq-space-32);
+}
+
 .lq-icon-glyph {
   fill: currentColor;
 }
@@ -91,3 +113,5 @@
 .lq-tabs-icon .lq-icon {
   color: inherit;
 }
+
+/* ======================================================================== */

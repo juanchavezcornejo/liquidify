@@ -1012,3 +1012,59 @@ describe("Button — accessibility (axe, unit)", () => {
     expect(await runAxeUnit(container)).toEqual([])
   })
 })
+
+describe("Button explicit native semantics", () => {
+  it("renders an anchor with native attributes, content slots and a concrete ref", () => {
+    const ref = createRef<HTMLAnchorElement>()
+    render(
+      <Button
+        as="a"
+        href="#target"
+        ref={ref}
+        id="download"
+        download="guide.pdf"
+        leadingIcon={<span aria-hidden="true">Icon</span>}
+      >
+        Guide
+      </Button>,
+    )
+    expect(ref.current).toBe(screen.getByRole("link", { name: "Guide" }))
+    expect(ref.current).toHaveAttribute("href", "#target")
+    expect(ref.current).toHaveAttribute("download", "guide.pdf")
+    expect(ref.current).not.toHaveAttribute("type")
+  })
+
+  it.each(["disabled", "loading"] as const)("suppresses anchor activation when %s", (state) => {
+    const onClick = vi.fn()
+    const onPress = vi.fn()
+    render(
+      <Button as="a" href="#target" {...{ [state]: true }} onClick={onClick} onPress={onPress}>
+        Guide
+      </Button>,
+    )
+    const anchor = screen.getByRole("link")
+    expect(fireEvent.click(anchor)).toBe(false)
+    expect(onClick).not.toHaveBeenCalled()
+    expect(onPress).not.toHaveBeenCalled()
+    expect(anchor).not.toHaveAttribute("disabled")
+    expect(anchor).toHaveAttribute(state === "disabled" ? "aria-disabled" : "aria-busy", "true")
+  })
+
+  it("preserves cancellation and native button form attributes", () => {
+    const onPress = vi.fn()
+    render(
+      <Button as="a" href="#target" onClick={(event) => event.preventDefault()} onPress={onPress}>
+        Guide
+      </Button>,
+    )
+    expect(fireEvent.click(screen.getByRole("link"))).toBe(false)
+    expect(onPress).not.toHaveBeenCalled()
+    render(
+      <Button as="button" type="submit" name="intent" value="save" form="editor">
+        Save
+      </Button>,
+    )
+    expect(screen.getByRole("button", { name: "Save" })).toHaveAttribute("type", "submit")
+    expect(screen.getByRole("button", { name: "Save" })).toHaveAttribute("form", "editor")
+  })
+})

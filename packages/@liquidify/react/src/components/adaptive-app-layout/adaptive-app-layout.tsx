@@ -1,7 +1,7 @@
 "use client"
 
 import { GlassPrimitive } from "@liquidify/glass"
-import { type ComponentPropsWithRef, type ReactNode, useId, useRef } from "react"
+import { type ComponentPropsWithRef, type ReactNode, useId, useLayoutEffect, useRef } from "react"
 import { Icon } from "../../icon"
 import type { ControlProps } from "../../liquid-component-props"
 import { AdaptiveLayoutProvider } from "../../shared/adaptive-layout-context"
@@ -42,6 +42,8 @@ export interface AdaptiveAppLayoutProps
   sidebarToggle?: LayoutSlot
   sidebarProps?: ComponentPropsWithRef<"aside">
   sidebarContentProps?: ComponentPropsWithRef<"div">
+  /** Automatic content clearance, or caller-owned padding using the public inset tokens. */
+  contentInset?: "automatic" | "none"
   contentProps?: ComponentPropsWithRef<"main">
   separation?: LayoutSpacing
   gap?: LayoutSpacing
@@ -70,6 +72,7 @@ export function AdaptiveAppLayout({
   sidebarProps,
   sidebarContentProps,
   contentProps,
+  contentInset = "automatic",
   separation = "regular",
   gap = "compact",
   showCompactNavigation = true,
@@ -105,6 +108,24 @@ export function AdaptiveAppLayout({
     onSidebarOpenChange,
     onPresentationChange,
   })
+  // offsetHeight measures layout, independent of bar hide/morph transforms.
+  // Reconnect after each render because a bar can be replaced or omitted.
+  useLayoutEffect(() => {
+    const element = root.current
+    if (!element) return
+    const top = element.querySelector<HTMLElement>(":scope > .lq-adaptive-toolbar")
+    const bottom = element.querySelector<HTMLElement>(":scope > .lq-adaptive-navigation")
+    const measure = () => {
+      element.style.setProperty("--app-measured-top", `${top?.offsetHeight ?? 0}px`)
+      element.style.setProperty("--app-measured-bottom", `${bottom?.offsetHeight ?? 0}px`)
+    }
+    measure()
+    const observer = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(measure)
+    observer?.observe(element)
+    if (top) observer?.observe(top)
+    if (bottom) observer?.observe(bottom)
+    return () => observer?.disconnect()
+  })
   const resolve = (slot: LayoutSlot) => resolveLayoutSlot(slot, layout)
   const sidebarContent = resolve(sidebar)
   const nav = resolve(navigation)
@@ -133,6 +154,7 @@ export function AdaptiveAppLayout({
         {...layout.getRootProps(rootProps)}
         ref={rootRef}
         className={`lq-adaptive-app ${className}`}
+        data-content-inset={contentInset}
         data-separation={separation}
         data-gap={gap}
         data-top-gap={topBar?.gap ?? gap}

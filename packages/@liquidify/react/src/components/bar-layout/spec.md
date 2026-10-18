@@ -76,3 +76,12 @@ These are web platform-token modes at 640/768/1024/1280/1536px, not native-devic
 
 Router integration, application persistence, window scrolling, virtualizer adapters,
 three-column split views, native device parity, and package publication.
+
+### SwiftUI → React prop map
+
+This is a web-native layout primitive; the rows below document React composition, not direct SwiftUI API parity.
+
+| SwiftUI init / modifier | React prop | Notes |
+|---|---|---|
+| *(web-only, no direct SwiftUI analogue)* | `start / center / end / sidebar` | Web layout slots for caller-owned content, with no direct SwiftUI API equivalent. |
+| *(web-only, no direct SwiftUI analogue)* | `shouldGrow / shouldShrink / gap` | CSS layout and token-spacing behavior. |

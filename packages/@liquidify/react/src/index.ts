@@ -70,6 +70,7 @@ export { Banner } from "./components/banner/banner"
 export type { BarLayoutProps, BarLayoutSlots, LayoutSlot, LayoutSpacing } from "./components/bar-layout/bar-layout"
 export { BarLayout } from "./components/bar-layout/bar-layout"
 export type {
+  ButtonAnchorProps,
   ButtonAsChildProps,
   ButtonProps,
   ButtonRole,

@@ -33,8 +33,9 @@
  * ```
  */
 import { useGlass } from "@liquidify/glass"
-import type { ElementType, ReactElement, ReactNode, Ref } from "react"
+import type { ElementType, HTMLAttributes, ReactElement, ReactNode, Ref } from "react"
 import type { ControlProps, LiquidColor } from "../../liquid-component-props"
+import { nativeAttributes } from "../../shared/native-attributes"
 
 export type { ControlProps, LiquidColor } from "../../liquid-component-props"
 
@@ -45,15 +46,17 @@ export type { ControlProps, LiquidColor } from "../../liquid-component-props"
  * every remaining inline tag (`b · strong · i · em · code · sup · sub`) shares
  * the plain `HTMLElement` interface (no dedicated DOM subtype exists for them).
  */
-export type HTMLElementFor<E extends TextElement> = E extends "p"
-  ? HTMLParagraphElement
-  : E extends "pre"
-    ? HTMLPreElement
-    : E extends "div"
-      ? HTMLDivElement
-      : E extends "span"
-        ? HTMLSpanElement
-        : HTMLElement
+export type HTMLElementFor<E extends TextElement> = E extends `h${1 | 2 | 3 | 4 | 5 | 6}`
+  ? HTMLHeadingElement
+  : E extends "p"
+    ? HTMLParagraphElement
+    : E extends "pre"
+      ? HTMLPreElement
+      : E extends "div"
+        ? HTMLDivElement
+        : E extends "span"
+          ? HTMLSpanElement
+          : HTMLElement
 
 /**
  * The SwiftUI `Font.TextStyle` ramp — Text's primary typographic axis. Each
@@ -117,7 +120,24 @@ export type TextTransform = "uppercase" | "lowercase" | "capitalize"
 export type TextWrap = "nowrap" | "balance" | "pretty" | "breakWord"
 
 /** The HTML element Text may render as — span-default, the inline/block typographic set. */
-export type TextElement = "span" | "div" | "p" | "b" | "strong" | "i" | "em" | "pre" | "code" | "sup" | "sub"
+export type TextElement =
+  | "h1"
+  | "h2"
+  | "h3"
+  | "h4"
+  | "h5"
+  | "h6"
+  | "span"
+  | "div"
+  | "p"
+  | "b"
+  | "strong"
+  | "i"
+  | "em"
+  | "pre"
+  | "code"
+  | "sup"
+  | "sub"
 
 /**
  * Props for the {@link Text} component.
@@ -134,7 +154,9 @@ export type TextElement = "span" | "div" | "p" | "b" | "strong" | "i" | "em" | "
  * scale). It re-declares its own `tint` as a {@link LiquidColor} system hue (a
  * colour, not a control accent).
  */
-export interface TextProps<As extends TextElement = "span"> extends ControlProps<HTMLElementFor<As>> {
+export interface TextProps<As extends TextElement = "span">
+  extends ControlProps<HTMLElementFor<As>>,
+    Omit<HTMLAttributes<HTMLElementFor<As>>, "color" | "style" | "className" | "children" | "dangerouslySetInnerHTML"> {
   /** The content to render with the resolved typography. */
   readonly children?: ReactNode
 
@@ -270,6 +292,7 @@ export const Text = <As extends TextElement = "span">({
   as,
   className,
   ref: forwardedRef,
+  ...nativeProps
 }: TextProps<As>): ReactElement => {
   // Engine seam (D3 / glass_required): Text participates in the glass engine
   // lifecycle — the shared SVG filter host mounts — but renders PLAIN type, so
@@ -281,6 +304,7 @@ export const Text = <As extends TextElement = "span">({
 
   return (
     <Tag
+      {...nativeAttributes(nativeProps)}
       ref={forwardedRef}
       data-variant={variant}
       data-weight={weight}

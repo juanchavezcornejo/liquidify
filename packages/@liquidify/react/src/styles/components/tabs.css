@@ -7,7 +7,6 @@
 @import "./icon.css";
 @import "./text.css";
 
-/* ======================================================================== */
 /* Tabs (LQ-719) — the floating capsule tab bar + its panel content.        */
 /*                                                                          */
 /* Tokens-only (ADR-0003/ADR-0025): every length is a `var(--lq-*)` rem     */
@@ -173,7 +172,8 @@
   position: absolute;
   inset: 0;
   border-radius: var(--lq-radius-pill);
-  background: light-dark(var(--lq-color-bg-primary), var(--lq-color-bg-tertiary));
+  /* Preserve light mode; compensate dark alpha for the original 40% coat. */
+  background: light-dark(var(--lq-color-bg-primary), var(--lq-color-selection-coat-dark));
   /* Specular rim + soft drop so the resting capsule lifts off the bar's frosted
      surface (the floating chip in the reference), matching the Toggle coat. */
   box-shadow: var(--lq-shadow-glass-edge), var(--lq-shadow-interactive-idle);
@@ -390,3 +390,5 @@
 .lq-tabs-bar[data-count="0"] .lq-tabs-chip {
   opacity: 0;
 }
+
+/* ======================================================================== */

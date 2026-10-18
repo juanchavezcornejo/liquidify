@@ -20,10 +20,25 @@ Sources: https://developer.apple.com/documentation/swiftui/tabbarminimizebehavio
 https://developer.apple.com/documentation/swiftui/navigationsplitviewvisibility,
 https://developer.apple.com/documentation/swiftui/glasseffectcontainer.
 
+### SwiftUI → React prop map
+
+This is a web-native layout primitive; the rows below document React composition, not direct SwiftUI API parity.
+
+| SwiftUI init / modifier | React prop | Notes |
+|---|---|---|
+| *(web-only, no direct SwiftUI analogue)* | `navigation / sidebar / topBar / bottomBar` | Web layout composition of navigation and independent bar slots. |
+| *(web-only, no direct SwiftUI analogue)* | `contentInset` | Web scroll-container clearance; automatic measurement or caller-owned padding. |
+| *(web-only, no direct SwiftUI analogue)* | `scrollBehavior / onPresentationChange` | Web scrolling policy and presentation requests, not a direct SwiftUI modifier. |
+
 ## States
 
 expanded, minimized, hidden for each bar; independently open/closed sidebar.
 Consumer controls remain ordinary React content. Regions do not clone child elements.
+
+### Content clearance
+
+`contentInset="automatic"` (default) reserves measured bar clearance and equal horizontal gutters. `contentInset="none"` delegates padding to the page while preserving scroll padding and desktop sidebar reservation. Read-only `--lq-layout-content-gutter`, `--lq-layout-top-inset`, and `--lq-layout-bottom-inset` expose layout geometry to descendants. Bar heights use layout measurements, so hiding a bar with a transform never shifts content. ResizeObserver refreshes clearance when controls wrap or bars resize.
+
 
 ## Sizes
 

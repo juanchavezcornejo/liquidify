@@ -452,3 +452,20 @@ describe("Text — teardown & effect seam", () => {
     expect(screen.getAllByText("Strict")).toHaveLength(1)
   })
 })
+
+describe("Text heading semantics", () => {
+  it.each(["h1", "h2", "h3", "h4", "h5", "h6"] as const)("renders %s directly with native attributes", (as) => {
+    const ref = createRef<HTMLHeadingElement>()
+    render(
+      <Text as={as} ref={ref} id="section" aria-describedby="description" lang="es">
+        Section
+      </Text>,
+    )
+    expect(screen.getByRole("heading", { level: Number(as.slice(1)) })).toBe(ref.current)
+    expect(ref.current).toHaveAttribute("id", "section")
+    expect(ref.current).toHaveAttribute("aria-describedby", "description")
+    expect(ref.current).toHaveAttribute("lang", "es")
+    expect(ref.current).toHaveClass("lq-text")
+    expect(ref.current?.childElementCount).toBe(0)
+  })
+})

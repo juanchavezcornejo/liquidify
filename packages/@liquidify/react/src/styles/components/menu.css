@@ -239,7 +239,6 @@
   }
 }
 
-/* ======================================================================== */
 /* Menu (LQ-722) — sectioned, nestable command menu.                         */
 /*                                                                           */
 /* The floating panel itself is the shared Popup (`.lq-popup-content`) and   */
@@ -381,3 +380,5 @@
     min-block-size: var(--lq-hit-target-touch);
   }
 }
+
+/* ======================================================================== */

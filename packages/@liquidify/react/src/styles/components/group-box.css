@@ -5,7 +5,6 @@
    selectors (enforced by scripts/checks/css_selector_leakage.py). */
 @import "../shared.css";
 
-/* ======================================================================== */
 /* GroupBox (LQ-tbd) — the opaque titled container.                        */
 /*                                                                          */
 /* A block-flow card: an optional label region above a content region, on  */
@@ -83,3 +82,5 @@
   display: block;
   min-width: 0;
 }
+
+/* ======================================================================== */

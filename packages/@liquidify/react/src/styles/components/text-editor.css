@@ -5,7 +5,6 @@
    selectors (enforced by scripts/checks/css_selector_leakage.py). */
 @import "../shared.css";
 
-/* ======================================================================== */
 /* TextEditor (LQ-736) — glass long-form multiline text editor.             */
 /*                                                                          */
 /* A GlassPrimitive (material="regular") shell wrapping a native <textarea> */
@@ -170,3 +169,5 @@
     min-height: var(--lq-hit-target-touch);
   }
 }
+
+/* ======================================================================== */

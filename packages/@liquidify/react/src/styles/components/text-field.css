@@ -5,7 +5,6 @@
    selectors (enforced by scripts/checks/css_selector_leakage.py). */
 @import "../shared.css";
 
-/* ======================================================================== */
 /* TextField (LQ-710) — the glass text-input control.                       */
 /*                                                                          */
 /* The wrapper <div data-component="text-field"> (.lq-text-field) is NOT    */
@@ -431,3 +430,5 @@
     min-height: var(--lq-hit-target-touch);
   }
 }
+
+/* ======================================================================== */

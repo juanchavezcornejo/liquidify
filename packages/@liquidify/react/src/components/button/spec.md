@@ -43,6 +43,10 @@ by default; with `asChild` it is the merged child's own element instead (the
 type follows the `asChild` discriminant — see the SwiftUI → React prop map in
 Variants below).
 
+### Explicit native elements
+
+`as="button"` is the default and accepts native button attributes and `HTMLButtonElement` refs. `as="a"` requires `href`, accepts native anchor attributes, and uses `HTMLAnchorElement` refs/events. Anchor buttons retain content and icon slots; disabled or loading anchors prevent navigation and activation, exposing ARIA state while staying focusable. `onClick.preventDefault()` also cancels `onPress`. `asChild` remains supported and cannot be combined with `as`.
+
 ## Variants
 
 `variant` is the SwiftUI `buttonStyle`, names kept 1:1 with Apple

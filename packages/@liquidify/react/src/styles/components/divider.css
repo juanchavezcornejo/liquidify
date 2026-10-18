@@ -5,7 +5,6 @@
    selectors (enforced by scripts/checks/css_selector_leakage.py). */
 @import "../shared.css";
 
-/* ======================================================================== */
 /* Divider (LQ-tbd) — static hairline separator, no glass surface of its    */
 /* own.                                                                     */
 /*                                                                          */
@@ -45,3 +44,5 @@
   align-self: stretch;
   margin-inline: var(--lq-space-8);
 }
+
+/* ======================================================================== */

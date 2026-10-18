@@ -8,7 +8,6 @@
 @import "./icon.css";
 @import "./text.css";
 
-/* Sidebar — host-sized navigation on the shared regular glass surface. */
 .lq-sidebar {
   --lq-sidebar-pad: var(--lq-space-8);
   --lq-sidebar-accent: var(--lq-tint-current, var(--lq-color-accent));
