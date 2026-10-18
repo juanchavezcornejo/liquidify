@@ -284,18 +284,7 @@ export const ButtonToTextFieldAndClose: StoryObj = {
           </GlassMorphItem>
           <GlassMorphItem morphId="close" sourceId="search-button" present={expanded} keepMounted>
             <Button variant="glass" aria-label="Close search" onPress={collapse}>
-              <Icon
-                name="xmark"
-                glyph={
-                  <path
-                    d="m6 6 12 12M18 6 6 18"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                  />
-                }
-              />
+              <Icon name="xmark" />
             </Button>
           </GlassMorphItem>
         </>
