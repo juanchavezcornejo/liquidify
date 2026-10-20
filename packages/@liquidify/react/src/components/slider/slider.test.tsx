@@ -184,12 +184,12 @@ describe("Slider — states", () => {
 })
 
 // ---------------------------------------------------------------------------
-// 3. Tint — default is blue (HIG slider fill); tint prop drives data-tint
+// 3. Tint — default follows the app accent; tint prop drives data-tint
 // ---------------------------------------------------------------------------
 describe("Slider — tint", () => {
-  it("default tint is blue via data-tint (systemBlue fill, unlike Toggle's green)", () => {
+  it("defaults to the app accent via data-tint, matching prominent buttons", () => {
     render(labelled())
-    expect(screen.getByRole("slider", NAME)).toHaveAttribute("data-tint", "blue")
+    expect(screen.getByRole("slider", NAME)).toHaveAttribute("data-tint", "accent")
   })
 
   const tints = ["blue", "green", "red", "orange", "purple", "gray"] as const

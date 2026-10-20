@@ -57,6 +57,8 @@
   --app-top-gap: var(--lq-space-24, 1.5rem);
 }
 .lq-adaptive-content {
+  /* Keep raised content controls below the layout navigation and bars. */
+  isolation: isolate;
   --app-compact-layout: 1;
   grid-area: 1 / 1;
   min-height: 0;
@@ -223,7 +225,7 @@
   }
   .lq-adaptive-navigation {
     left: var(--app-sidebar);
-    padding-inline: var(--app-top-gap) max(var(--app-gap), env(safe-area-inset-right));
+    padding-inline: max(var(--app-gap), env(safe-area-inset-left)) max(var(--app-gap), env(safe-area-inset-right));
   }
   .lq-adaptive-navigation-stack {
     display: block;
@@ -267,7 +269,7 @@
     min-width: 0;
     visibility: visible;
     transition:
-      width var(--lq-duration-standard) cubic-bezier(0.2, 0, 0, 1),
+      transform var(--lq-duration-standard) cubic-bezier(0.2, 0, 0, 1),
       visibility 0s;
   }
   .lq-adaptive-app .lq-adaptive-bottom-bar {
@@ -332,11 +334,11 @@
   }
   .lq-adaptive-app[data-sidebar-hidden="true"][data-scroll-behavior][data-compact-navigation]
     .lq-adaptive-navigation-surface {
-    width: 0;
+    transform: translateX(calc(-100% - max(var(--app-gap), env(safe-area-inset-left))));
     visibility: hidden;
     pointer-events: none;
     transition:
-      width var(--lq-duration-standard) cubic-bezier(0.2, 0, 0, 1),
+      transform var(--lq-duration-standard) cubic-bezier(0.2, 0, 0, 1),
       visibility 0s var(--lq-duration-standard);
   }
   .lq-adaptive-app[data-sidebar-hidden="true"] .lq-adaptive-navigation {
@@ -407,4 +409,38 @@
 
 .lq-adaptive-app[data-content-inset="none"] > .lq-adaptive-content {
   padding: 0;
+}
+
+@container adaptive (min-width: 48rem) {
+  .lq-adaptive-app[data-sidebar-presentation="overlay"] > .lq-adaptive-content {
+    margin-left: 0;
+  }
+  .lq-adaptive-app[data-sidebar-presentation="overlay"] > .lq-adaptive-toolbar,
+  .lq-adaptive-app[data-sidebar-presentation="overlay"] > .lq-adaptive-navigation {
+    left: 0;
+  }
+  .lq-adaptive-app[data-sidebar-presentation="overlay"] > .lq-adaptive-navigation-stack {
+    z-index: 2;
+  }
+}
+
+/* Overlay navigation shares the bars' outer gutter and leaves the canvas in place. */
+.lq-adaptive-app[data-sidebar-presentation="overlay"] > .lq-adaptive-toolbar,
+.lq-adaptive-app[data-sidebar-presentation="overlay"] > .lq-adaptive-navigation {
+  padding-inline: max(var(--app-gap), env(safe-area-inset-left)) max(var(--app-gap), env(safe-area-inset-right));
+}
+@container adaptive (min-width: 48rem) {
+  .lq-adaptive-app[data-sidebar-presentation="overlay"][data-sidebar-hidden="false"] > .lq-adaptive-toolbar {
+    left: var(--app-sidebar);
+  }
+  .lq-adaptive-app[data-sidebar-presentation="overlay"] .lq-adaptive-navigation-surface {
+    top: 0;
+    margin-top: 0;
+    height: calc(100dvh - var(--app-gap) - env(safe-area-inset-top) - max(var(--app-gap), env(safe-area-inset-bottom)));
+  }
+  .lq-adaptive-desktop-sidebar > * {
+    flex: 1;
+    min-height: 0;
+    min-width: 0;
+  }
 }

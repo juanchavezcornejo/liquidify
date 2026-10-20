@@ -27,6 +27,10 @@ take precedence over older reactify examples. All APIs are new, non-breaking.
 
 Semantic nav root with a fixed regular-glass surface and an accessible name.
 Optional Header and Footer frame the scrollable navigation content.
+`scrollArea="content"` (default) keeps those slots outside the scrolling body.
+`scrollArea="sidebar"` scrolls the entire navigation surface; `Sidebar.Header sticky`
+pins the header and clips rows beneath it. The component owns measurement,
+resize observation, and cleanup when the scroll owner or header changes.
 Section groups static labels; Group owns an independent disclosure button.
 Item renders an anchor when href is supplied, otherwise a selection button.
 Root rows reserve a disclosure slot before the optional icon; nested rows

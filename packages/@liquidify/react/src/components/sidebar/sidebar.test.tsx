@@ -6,9 +6,46 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 import { runAxeUnit } from "../../test-utils/axe-unit"
 import { Sidebar } from "./sidebar"
 
-afterEach(cleanup)
+afterEach(() => {
+  cleanup()
+  vi.unstubAllGlobals()
+})
 
 describe("Sidebar", () => {
+  it("clips scrolling rows beneath a sticky header and clears the clip when the scroll owner changes", () => {
+    const disconnect = vi.fn()
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        observe() {}
+        disconnect = disconnect
+      },
+    )
+    const view = (scrollArea: "sidebar" | "content", sticky = true) => (
+      <Sidebar scrollArea={scrollArea}>
+        <Sidebar.Header sticky={sticky}>Workspace</Sidebar.Header>
+        <Sidebar.Item value="all">All items</Sidebar.Item>
+      </Sidebar>
+    )
+    const { container, rerender } = render(view("sidebar"))
+    const root = screen.getByRole("navigation")
+    const header = screen.getByText("Workspace")
+    const content = container.querySelector<HTMLElement>(".lq-sidebar-content")
+    if (!content) throw new Error("Sidebar content is missing")
+    vi.spyOn(header, "getBoundingClientRect").mockReturnValue({ bottom: 80 } as DOMRect)
+    vi.spyOn(content, "getBoundingClientRect").mockReturnValue({ top: 24 } as DOMRect)
+    fireEvent.scroll(root)
+    expect(content.style.getPropertyValue("--lq-sidebar-content-clip-top")).toBe("56px")
+    rerender(view("content"))
+    expect(disconnect).toHaveBeenCalled()
+    fireEvent.scroll(root)
+    expect(content.style.getPropertyValue("--lq-sidebar-content-clip-top")).toBe("")
+    rerender(view("sidebar", false))
+    fireEvent.scroll(root)
+    expect(content.style.getPropertyValue("--lq-sidebar-content-clip-top")).toBe("")
+    rerender(view("sidebar"))
+    expect(content.style.getPropertyValue("--lq-sidebar-content-clip-top")).toBe("56px")
+  })
   it("has no blocking accessibility violations across selection, disclosure and disabled links", async () => {
     const { container } = render(
       <Sidebar aria-label="Accessible navigation" defaultValue="selected">

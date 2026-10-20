@@ -530,6 +530,46 @@
       "kind": "re-export",
       "typeOnly": true
     },
+    "List": {
+      "from": "./components/list/list.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "ListActionItemProps": {
+      "from": "./components/list/list.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "ListItemProps": {
+      "from": "./components/list/list.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "ListNavigationItemProps": {
+      "from": "./components/list/list.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "ListProps": {
+      "from": "./components/list/list.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "ListSectionProps": {
+      "from": "./components/list/list.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "ListSelectionItemProps": {
+      "from": "./components/list/list.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "ListStaticItemProps": {
+      "from": "./components/list/list.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
     "Menu": {
       "from": "./components/menu/menu.js",
       "kind": "re-export",
@@ -1787,6 +1827,48 @@
       "typeOnly": true
     }
   },
+  "./list": {
+    "List": {
+      "kind": "value",
+      "signature": "export declare const List: typeof ListRoot & { Section: typeof Section; Item: typeof Item; };",
+      "typeOnly": false
+    },
+    "ListActionItemProps": {
+      "kind": "interface",
+      "signature": "export interface ListActionItemProps extends ItemContentProps, ControlProps<HTMLButtonElement> { readonly onPress: () => void; readonly disabled?: boolean; readonly disclosure?: boolean; readonly href?: never; readonly value?: never; readonly target?: never; /** Low-level native passthrough; prefer onPress. */ readonly onClick?: (event: MouseEvent<HTMLButtonElement>) => void; }",
+      "typeOnly": false
+    },
+    "ListItemProps": {
+      "kind": "type",
+      "signature": "export type ListItemProps = ListNavigationItemProps | ListActionItemProps | ListSelectionItemProps | ListStaticItemProps;",
+      "typeOnly": false
+    },
+    "ListNavigationItemProps": {
+      "kind": "interface",
+      "signature": "export interface ListNavigationItemProps extends ItemContentProps, ControlProps<HTMLAnchorElement> { readonly href: string; readonly target?: \"_self\" | \"_blank\" | \"_parent\" | \"_top\"; readonly disabled?: boolean; readonly disclosure?: boolean; readonly value?: never; readonly onPress?: never; /** Low-level native passthrough; use for router integration and cancellation. */ readonly onClick?: (event: MouseEvent<HTMLAnchorElement>) => void; }",
+      "typeOnly": false
+    },
+    "ListProps": {
+      "kind": "type",
+      "signature": "export type ListProps = ListDisplayProps | ListSingleSelectionProps;",
+      "typeOnly": false
+    },
+    "ListSectionProps": {
+      "kind": "interface",
+      "signature": "export interface ListSectionProps extends ControlProps<HTMLDivElement>, AriaAttributes { /** Optional heading; bare text uses GroupBox's heading typography. */ readonly header?: ReactNode; readonly footer?: ReactNode; readonly labelProps?: LabelProps; /** List.Item elements in display order. children role: `items`. */ readonly children: ReactNode; }",
+      "typeOnly": false
+    },
+    "ListSelectionItemProps": {
+      "kind": "interface",
+      "signature": "export interface ListSelectionItemProps extends ItemContentProps, ControlProps<HTMLInputElement> { readonly value: string; readonly disabled?: boolean; readonly href?: never; readonly onPress?: never; readonly onClick?: never; readonly target?: never; readonly disclosure?: never; }",
+      "typeOnly": false
+    },
+    "ListStaticItemProps": {
+      "kind": "interface",
+      "signature": "export interface ListStaticItemProps extends ItemContentProps, ControlProps<HTMLLIElement> { readonly href?: never; readonly onPress?: never; readonly onClick?: never; readonly value?: never; readonly target?: never; readonly disclosure?: never; readonly disabled?: never; }",
+      "typeOnly": false
+    }
+  },
   "./menu": {
     "LiquidColor": {
       "from": "../../liquid-component-props.js",
@@ -2051,14 +2133,14 @@
     }
   },
   "./sheet": {
-    "PresentationalProps": {
+    "ControlProps": {
       "from": "../../liquid-component-props.js",
       "kind": "re-export",
       "typeOnly": true
     },
     "Sheet": {
       "kind": "value",
-      "signature": "export declare const Sheet: ({ children, detents, dragIndicator, cornerRadius, open, defaultOpen, onOpenChange, dismissible, material, perf, className, ref, \"aria-label\": ariaLabel, \"aria-labelledby\": ariaLabelledby, }: SheetProps) => ReactElement;",
+      "signature": "export declare const Sheet: ({ children, height, detents, dragIndicator, cornerRadius, open, defaultOpen, onOpenChange, dismissible, className, ref, \"aria-label\": ariaLabel, \"aria-labelledby\": ariaLabelledby, }: SheetProps) => ReactElement;",
       "typeOnly": false
     },
     "SheetCornerRadius": {
@@ -2078,7 +2160,7 @@
     },
     "SheetProps": {
       "kind": "interface",
-      "signature": "export interface SheetProps extends PresentationalProps<HTMLDivElement>, Pick<AriaAttributes, \"aria-label\" | \"aria-labelledby\"> { /** The sheet content \u2014 rendered inside the glass card (charter \u00a78 slot role: content). */ readonly children?: ReactNode; /** * Available resting heights (SwiftUI `.presentationDetents`). The sheet opens * at the FIRST detent; dragging the top handle snaps between detents, and * dragging past the smallest one dismisses the sheet (when `dismissible`). * @defaultValue `[\"large\"]` */ readonly detents?: readonly SheetDetent[]; /** * Whether the drag indicator (grabber) is shown \u2014 SwiftUI `.presentationDragIndicator`. * The pan region (the top edge) stays draggable either way; only the grabber * pill toggles. * @defaultValue `\"visible\"` */ readonly dragIndicator?: SheetDragIndicator; /** * Top corner radius of the card, as a `--lq-radius-*` token key \u2014 SwiftUI `.presentationCornerRadius`. * @defaultValue `\"22\"` */ readonly cornerRadius?: SheetCornerRadius; /** Controlled open state. Passing it switches Sheet to controlled mode. */ readonly open?: boolean; /** Uncontrolled seed for the open state (default `false`). */ readonly defaultOpen?: boolean; /** Fires with the next open state on every close path (Escape, scrim tap, drag past the smallest detent). */ readonly onOpenChange?: (open: boolean) => void; /** * Whether Escape, a scrim tap, and a drag past the smallest detent dismiss the * sheet (`interactiveDismissDisabled`, inverse polarity). Escape / scrim are * forwarded to Overlay; drag-dismiss is gated here. Defaults to `true`. */ readonly dismissible?: boolean; }",
+      "signature": "export interface SheetProps extends ControlProps<HTMLDivElement>, Pick<AriaAttributes, \"aria-label\" | \"aria-labelledby\"> { /** The sheet content \u2014 rendered inside the solid card (charter \u00a78 slot role: content). */ readonly children?: ReactNode; /** Fit the content up to the viewport height, or use detents. Content height ignores detents. Defaults to `\"detents\"`. */ readonly height?: \"content\" | \"detents\"; /** * Available resting heights (SwiftUI `.presentationDetents`). The sheet opens * at the FIRST detent; dragging the top handle snaps between detents, and * dragging past the smallest one dismisses the sheet (when `dismissible`). * @defaultValue `[\"large\"]` */ readonly detents?: readonly SheetDetent[]; /** * Whether the drag indicator (grabber) is shown \u2014 SwiftUI `.presentationDragIndicator`. * The pan region (the top edge) stays draggable either way; only the grabber * pill toggles. * @defaultValue `\"visible\"` */ readonly dragIndicator?: SheetDragIndicator; /** * Top corner radius of the card, as a `--lq-radius-*` token key \u2014 SwiftUI `.presentationCornerRadius`. * @defaultValue `\"22\"` */ readonly cornerRadius?: SheetCornerRadius; /** Controlled open state. Passing it switches Sheet to controlled mode. */ readonly open?: boolean; /** Uncontrolled seed for the open state (default `false`). */ readonly defaultOpen?: boolean; /** Fires with the next open state on every close path (Escape, scrim tap, drag past the smallest detent). */ readonly onOpenChange?: (open: boolean) => void; /** * Whether Escape, a scrim tap, and a drag past the smallest detent dismiss the * sheet (`interactiveDismissDisabled`, inverse polarity). Escape / scrim are * forwarded to Overlay; drag-dismiss is gated here. Defaults to `true`. */ readonly dismissible?: boolean; }",
       "typeOnly": false
     }
   },
@@ -2110,12 +2192,12 @@
     },
     "SidebarHeader": {
       "kind": "function",
-      "signature": "export declare function SidebarHeader({ children, className, ref, ...rest }: SidebarHeaderProps): ReactElement;",
+      "signature": "export declare function SidebarHeader({ children, sticky, className, ref, ...rest }: SidebarHeaderProps): ReactElement;",
       "typeOnly": false
     },
     "SidebarHeaderProps": {
       "kind": "interface",
-      "signature": "export interface SidebarHeaderProps extends ControlProps<HTMLDivElement> { /** Caller-owned content, including search or account controls. @defaultValue undefined */ readonly children?: ReactNode; }",
+      "signature": "export interface SidebarHeaderProps extends ControlProps<HTMLDivElement> { /** Keep the header visible while the full sidebar scrolls. */ readonly sticky?: boolean; /** Caller-owned content, including search or account controls. @defaultValue undefined */ readonly children?: ReactNode; }",
       "typeOnly": false
     },
     "SidebarItem": {
@@ -2135,7 +2217,7 @@
     },
     "SidebarProps": {
       "kind": "interface",
-      "signature": "export interface SidebarProps extends TintableControlProps<HTMLElement>, Pick<AriaAttributes, \"aria-label\" | \"aria-labelledby\"> { /** Navigation content and optional direct Header/Footer slots. @defaultValue undefined */ readonly children?: ReactNode; /** Controlled selected identity; null explicitly means no selection. @defaultValue undefined */ readonly value?: string | null; /** Initial uncontrolled selection. @defaultValue null */ readonly defaultValue?: string | null; /** Requests the next selection in either mode; unchanged requests are suppressed. @defaultValue undefined */ readonly onChange?: (value: string | null) => void; /** Native root id. @defaultValue undefined */ readonly id?: string; /** Text direction, inherited from the host when omitted. @defaultValue undefined */ readonly dir?: \"ltr\" | \"rtl\" | \"auto\"; }",
+      "signature": "export interface SidebarProps extends TintableControlProps<HTMLElement>, Pick<AriaAttributes, \"aria-label\" | \"aria-labelledby\"> { /** Scroll the full sidebar, including its header, or only its content. */ readonly scrollArea?: \"content\" | \"sidebar\"; /** Navigation content and optional direct Header/Footer slots. @defaultValue undefined */ readonly children?: ReactNode; /** Controlled selected identity; null explicitly means no selection. @defaultValue undefined */ readonly value?: string | null; /** Initial uncontrolled selection. @defaultValue null */ readonly defaultValue?: string | null; /** Requests the next selection in either mode; unchanged requests are suppressed. @defaultValue undefined */ readonly onChange?: (value: string | null) => void; /** Native root id. @defaultValue undefined */ readonly id?: string; /** Text direction, inherited from the host when omitted. @defaultValue undefined */ readonly dir?: \"ltr\" | \"rtl\" | \"auto\"; }",
       "typeOnly": false
     },
     "SidebarSection": {
@@ -2172,7 +2254,7 @@
     },
     "SliderProps": {
       "kind": "interface",
-      "signature": "export interface SliderProps extends TintableControlProps<HTMLDivElement>, Pick<AriaAttributes, \"aria-label\" | \"aria-labelledby\" | \"aria-valuetext\"> { /** * Controlled value. Passing this switches Slider to controlled mode: the * rendered value always reflects this prop (clamped into `[min, max]`) and the * consumer owns it via {@link SliderProps.onChange}. */ readonly value?: number; /** * Uncontrolled seed for the internal value (ignored once * {@link SliderProps.value} is supplied). Clamped into `[min, max]`. * * @defaultValue `min` */ readonly defaultValue?: number; /** * Fires with the next clamped/snapped number whenever the value moves \u2014 * pointer jump, drag, or a keyboard step. Always called, in both controlled * and uncontrolled modes. */ readonly onChange?: (next: number) => void; /** * Fires `true` on press / drag start and `false` on release \u2014 the SwiftUI * `onEditingChanged` analogue. */ readonly onEditingChanged?: (editing: boolean) => void; /** * Lower bound of the value range. * * @defaultValue `0` */ readonly min?: number; /** * Upper bound of the value range. * * @defaultValue `1` */ readonly max?: number; /** * Snap increment. `0` is continuous (free movement); a positive value snaps * the committed value to the nearest `min + round((raw - min) / step) * step` * and drives the `stepped` keyboard increment. * * @defaultValue `0` (continuous) */ readonly step?: number; /** * The init-form family of the slider ({@link SliderVariant}), resolved via the * `data-variant` CSS selector. * * @defaultValue `\"plain\"` */ readonly variant?: SliderVariant; /** * Leading bound label for `variant=\"bounds\"` \u2014 an `<Icon>` / `ReactNode` * flanking the shortened track (the SwiftUI `minimumValueLabel` analogue). * Decorative; it does not supply the accessible name. */ readonly minLabel?: ReactNode; /** * Trailing bound label for `variant=\"bounds\"` \u2014 an `<Icon>` / `ReactNode` * flanking the shortened track (the SwiftUI `maximumValueLabel` analogue). * Decorative; it does not supply the accessible name. */ readonly maxLabel?: ReactNode; /** * Per-instance typography override for the bound labels, forwarded to the * internal {@link Text} (ADR-0028). Token-backed axes only; the HIG default is * `variant=\"footnote\"` / `color=\"secondary\"`. Applies only when a bound label * is a string/number \u2014 an `<Icon>` / element bound passes through unwrapped. */ readonly labelProps?: LabelProps; /** * When `true`, the slider is dimmed (fill dimmed + thumb greyed), removed from * the tab order (`tabIndex={-1}`), and all pointer / keyboard interaction is * suppressed. Since the root is a `<div role=\"slider\">` (no native * `disabled`), this sets `aria-disabled` plus a `data-disabled` styling hook. */ readonly disabled?: boolean; /** * System-accent of the minimum-track fill (the SwiftUI `.tint(_:)` analogue), * drawn from the restricted {@link LIQUID_COLORS} palette and applied via the * `data-tint` attribute selector in CSS. Per Apple HIG the slider fill is * system blue, so Slider defaults to `\"blue\"` (unlike Toggle's green). * * @defaultValue `\"blue\"` */ readonly tint?: LiquidTintValue; }",
+      "signature": "export interface SliderProps extends TintableControlProps<HTMLDivElement>, Pick<AriaAttributes, \"aria-label\" | \"aria-labelledby\" | \"aria-valuetext\"> { /** * Controlled value. Passing this switches Slider to controlled mode: the * rendered value always reflects this prop (clamped into `[min, max]`) and the * consumer owns it via {@link SliderProps.onChange}. */ readonly value?: number; /** * Uncontrolled seed for the internal value (ignored once * {@link SliderProps.value} is supplied). Clamped into `[min, max]`. * * @defaultValue `min` */ readonly defaultValue?: number; /** * Fires with the next clamped/snapped number whenever the value moves \u2014 * pointer jump, drag, or a keyboard step. Always called, in both controlled * and uncontrolled modes. */ readonly onChange?: (next: number) => void; /** * Fires `true` on press / drag start and `false` on release \u2014 the SwiftUI * `onEditingChanged` analogue. */ readonly onEditingChanged?: (editing: boolean) => void; /** * Lower bound of the value range. * * @defaultValue `0` */ readonly min?: number; /** * Upper bound of the value range. * * @defaultValue `1` */ readonly max?: number; /** * Snap increment. `0` is continuous (free movement); a positive value snaps * the committed value to the nearest `min + round((raw - min) / step) * step` * and drives the `stepped` keyboard increment. * * @defaultValue `0` (continuous) */ readonly step?: number; /** * The init-form family of the slider ({@link SliderVariant}), resolved via the * `data-variant` CSS selector. * * @defaultValue `\"plain\"` */ readonly variant?: SliderVariant; /** * Leading bound label for `variant=\"bounds\"` \u2014 an `<Icon>` / `ReactNode` * flanking the shortened track (the SwiftUI `minimumValueLabel` analogue). * Decorative; it does not supply the accessible name. */ readonly minLabel?: ReactNode; /** * Trailing bound label for `variant=\"bounds\"` \u2014 an `<Icon>` / `ReactNode` * flanking the shortened track (the SwiftUI `maximumValueLabel` analogue). * Decorative; it does not supply the accessible name. */ readonly maxLabel?: ReactNode; /** * Per-instance typography override for the bound labels, forwarded to the * internal {@link Text} (ADR-0028). Token-backed axes only; the HIG default is * `variant=\"footnote\"` / `color=\"secondary\"`. Applies only when a bound label * is a string/number \u2014 an `<Icon>` / element bound passes through unwrapped. */ readonly labelProps?: LabelProps; /** * When `true`, the slider is dimmed (fill dimmed + thumb greyed), removed from * the tab order (`tabIndex={-1}`), and all pointer / keyboard interaction is * suppressed. Since the root is a `<div role=\"slider\">` (no native * `disabled`), this sets `aria-disabled` plus a `data-disabled` styling hook. */ readonly disabled?: boolean; /** * System-accent of the minimum-track fill (the SwiftUI `.tint(_:)` analogue), * drawn from the restricted {@link LIQUID_COLORS} palette and applied via the * `data-tint` attribute selector in CSS. Defaults to the app's accent color, * matching prominent buttons; explicit named tints use the system palette. * * @defaultValue `\"accent\"` */ readonly tint?: LiquidTintValue; }",
       "typeOnly": false
     },
     "SliderVariant": {
