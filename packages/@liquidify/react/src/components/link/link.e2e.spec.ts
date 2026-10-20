@@ -226,7 +226,7 @@ test.describe("Link", () => {
   // baseline alongside the Chromium `@visual` matrix above (own filename, own
   // `{projectName}` snapshot folder), paired with the same functional
   // assertion the Chromium "always renders a native <a>" test carries.
-  test("browser-matrix: glass link renders as a native <a> (per-engine visual)", {
+  test("browser-matrix: glass link renders as a native <a> (per-engine visual) @visual", {
     tag: ["@safari", "@firefox"],
   }, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" })

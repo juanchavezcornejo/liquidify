@@ -208,7 +208,7 @@ test.describe("Button", () => {
   // (own filename, own `{projectName}` snapshot folder — no existing baseline
   // is touched). Paired with the same functional assertion the Chromium
   // baseline carries (audit §9 baseline-plus-assertion rule).
-  test("browser-matrix: enabled button renders (per-engine visual)", { tag: ["@safari", "@firefox"] }, async ({
+  test("browser-matrix: enabled button renders (per-engine visual) @visual", { tag: ["@safari", "@firefox"] }, async ({
     page,
   }) => {
     await page.emulateMedia({ reducedMotion: "reduce" })

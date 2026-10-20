@@ -178,7 +178,7 @@ test.describe("Tabs", () => {
 
   // Browser matrix (audit §6.9/§9): one representative visual state captured
   // on WebKit and Firefox in addition to Chromium.
-  test("browser-matrix: tab activates and toggles aria-selected (per-engine visual)", {
+  test("browser-matrix: tab activates and toggles aria-selected (per-engine visual) @visual", {
     tag: ["@safari", "@firefox"],
   }, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" })
