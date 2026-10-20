@@ -188,7 +188,7 @@ test.describe("TextEditor", () => {
   // `{projectName}` snapshot folder), paired with the same functional
   // assertion the Chromium "focusable and accepts keyboard input" test
   // carries.
-  test("browser-matrix: editable editor renders and accepts input (per-engine visual)", {
+  test("browser-matrix: editable editor renders and accepts input (per-engine visual) @visual", {
     tag: ["@safari", "@firefox"],
   }, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" })

@@ -176,7 +176,7 @@ test.describe("Menu", () => {
 
   // Cross-browser matrix (audit §6.9/§9): one representative visual state
   // captured on WebKit and Firefox in addition to Chromium.
-  test("browser-matrix: item press dismisses the menu (per-engine visual)", {
+  test("browser-matrix: item press dismisses the menu (per-engine visual) @visual", {
     tag: ["@safari", "@firefox"],
   }, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" })

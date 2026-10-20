@@ -145,7 +145,7 @@ test.describe("TextField", () => {
   // `{projectName}` snapshot folder), paired with the same functional
   // assertion the Chromium "focusable and accepts keyboard input" test
   // carries.
-  test("browser-matrix: rounded field renders and accepts input (per-engine visual)", {
+  test("browser-matrix: rounded field renders and accepts input (per-engine visual) @visual", {
     tag: ["@safari", "@firefox"],
   }, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" })
