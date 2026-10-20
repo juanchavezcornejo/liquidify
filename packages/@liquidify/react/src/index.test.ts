@@ -27,6 +27,7 @@ describe("@liquidify/react barrel", () => {
     expect(typeof api.Label).toBe("function")
     expect(typeof api.LabeledContent).toBe("function")
     expect(typeof api.Link).toBe("function")
+    expect(typeof api.List).toBe("function")
     expect(typeof api.Picker).toBe("function")
     expect(typeof api.ProgressIndicator).toBe("function")
     expect(typeof api.Section).toBe("function")
@@ -102,6 +103,7 @@ describe("@liquidify/react barrel", () => {
       "Label",
       "LabeledContent",
       "Link",
+      "List",
       "Menu",
       "MinimizableBarRegion",
       "PageControl",

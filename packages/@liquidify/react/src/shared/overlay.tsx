@@ -120,8 +120,10 @@ export const Overlay = ({
   // reduced-motion there is no exit animation (animation:none), so we never set
   // the flag and the node unmounts at once (no animationend would ever fire).
   const [exiting, setExiting] = useState(false)
-  const wasOpen = useRef(resolvedOpen)
-  useEffect(() => {
+  const [wasOpen, setWasOpen] = useState(resolvedOpen)
+  // Update before commit: an effect would unmount the portal for one commit
+  // and then recreate it, flashing the surface and resetting child state.
+  if (wasOpen !== resolvedOpen) {
     // No exit animation to await when the environment can't run one (no
     // `matchMedia`: SSR/jsdom) or the user prefers reduced motion — unmount at
     // once. Otherwise flag the exit so `data-state="closed"` plays and the
@@ -130,10 +132,9 @@ export const Overlay = ({
       typeof window !== "undefined" &&
       typeof window.matchMedia === "function" &&
       !window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    if (wasOpen.current && !resolvedOpen && canAnimate) setExiting(true)
-    if (resolvedOpen) setExiting(false)
-    wasOpen.current = resolvedOpen
-  }, [resolvedOpen])
+    setExiting(!resolvedOpen && canAnimate)
+    setWasOpen(resolvedOpen)
+  }
 
   const rootRef = useRef<HTMLDivElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
@@ -161,15 +162,8 @@ export const Overlay = ({
   const theme = useThemeContext()
   const themeScheme = theme === null ? undefined : theme.type === "system" ? "light dark" : theme.type
 
-  // Stamp the scheme through a CALLBACK REF, not an effect. On close the portal
-  // renders `null` for one commit (resolvedOpen=false, exiting not yet flagged)
-  // then remounts a FRESH root node for the exit animation — but `themeScheme`
-  // and `resolvedOpen` are unchanged across that remount, so a deps-keyed effect
-  // would NOT re-run and the new node would lose its `color-scheme`, falling back
-  // to the document's `light dark` (→ OS/dark). A callback ref fires on every
-  // node attach (incl. the remount) and re-fires when `themeScheme` changes
-  // (useCallback identity), so the stamp always lands. DOM API, not JSX `style`,
-  // keeps the ADR-0003 carve-out (two keywords, no length/colour literal).
+  // Stamp the scheme on attachment and whenever the enclosing theme changes.
+  // DOM API, not JSX style, keeps the ADR-0003 runtime-variable carve-out.
   const setRoot = useCallback(
     (el: HTMLDivElement | null): void => {
       rootRef.current = el

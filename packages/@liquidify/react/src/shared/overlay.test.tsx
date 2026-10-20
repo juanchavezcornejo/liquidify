@@ -719,12 +719,17 @@ describe("Overlay — exit animation", () => {
     )
     expect(document.querySelector(".lq-overlay")).toHaveAttribute("data-state", "open")
 
+    const originalOverlay = document.querySelector(".lq-overlay")
+    const originalButton = document.querySelector(".lq-overlay button")
+
     rerender(
       <Overlay open={false}>
         <button type="button">inside</button>
       </Overlay>,
     )
     const overlay = document.querySelector(".lq-overlay")
+    expect(overlay).toBe(originalOverlay)
+    expect(overlay?.querySelector("button")).toBe(originalButton)
     expect(overlay).toBeInTheDocument()
     expect(overlay).toHaveAttribute("data-state", "closed")
 

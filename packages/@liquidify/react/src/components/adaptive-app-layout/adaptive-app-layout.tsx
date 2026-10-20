@@ -37,9 +37,13 @@ export interface AdaptiveAppLayoutProps
   sidebar?: LayoutSlot
   /** Defaults to whether navigation or sidebar content was supplied. */
   showSidebar?: boolean
+  /** Overlay preserves the page canvas beneath the desktop sidebar. */
+  sidebarPresentation?: "inset" | "overlay"
   sidebarTitle?: string
   /** Undefined supplies the standard toggle; null omits it. */
   sidebarToggle?: LayoutSlot
+  /** Accessible labels for the default sidebar toggle. */
+  sidebarToggleLabels?: { readonly show: string; readonly hide: string }
   sidebarProps?: ComponentPropsWithRef<"aside">
   sidebarContentProps?: ComponentPropsWithRef<"div">
   /** Automatic content clearance, or caller-owned padding using the public inset tokens. */
@@ -67,8 +71,10 @@ export function AdaptiveAppLayout({
   navigation,
   sidebar,
   showSidebar = sidebar != null || navigation != null,
+  sidebarPresentation = "inset",
   sidebarTitle,
   sidebarToggle,
+  sidebarToggleLabels,
   sidebarProps,
   sidebarContentProps,
   contentProps,
@@ -141,7 +147,9 @@ export function AdaptiveAppLayout({
       className="lq-adaptive-sidebar-toggle"
       variant="glass"
       leadingIcon={<Icon name="rectangle.split.2x1" />}
-      aria-label={sidebarHidden ? "Show sidebar" : "Hide sidebar"}
+      aria-label={
+        sidebarHidden ? (sidebarToggleLabels?.show ?? "Show sidebar") : (sidebarToggleLabels?.hide ?? "Hide sidebar")
+      }
       aria-expanded={!sidebarHidden}
       aria-controls={`${id}-primary`}
       onPress={() => layout.setSidebarOpen(sidebarHidden, "toggle")}
@@ -167,6 +175,7 @@ export function AdaptiveAppLayout({
         data-scroll-layout={layout.compactLayout ? "compact" : "wide"}
         data-sidebar-hidden={sidebarHidden}
         data-sidebar-enabled={showSidebar}
+        data-sidebar-presentation={sidebarPresentation}
         data-sidebar-title={(!sidebarHidden && !!sidebarTitle) || undefined}
         data-compact-navigation={showCompactNavigation}
         data-top-bar={topBar !== null}

@@ -1272,7 +1272,7 @@
 /* The lens binds to the inner TRACK (not the thumb — the Toggle divergence):*/
 /* the inheriting --lq-lens-x drives the fill width AND the thumb transform  */
 /* from one smoothed source, so they can never desync. The fill is system    */
-/* blue by default (HIG slider fill) and follows the [data-tint] axis Toggle */
+/* by default (matching buttons) and follows the [data-tint] axis Toggle */
 /* established. The thumb is a clear VERTICAL PILL (20×36pt, 1.8:1 h:w)     */
 /* — distinctly taller than wide — matching the iOS sim's upright capsule     */
 /* shape. It blooms into the shared lens magnifier (48×40pt) on press.        */
@@ -1377,6 +1377,7 @@
   flex: none;
   box-sizing: border-box;
   width: var(--lq-slider-track-w, var(--lq-space-64));
+  max-width: 100%;
   height: var(--lq-slider-track-h, var(--lq-hit-target-touch));
   padding: 0;
   border: none;
@@ -1425,7 +1426,7 @@
 
 /* The accent minimum-track fill — its width is driven directly by the smoothed
    --lq-lens-x (the same source the thumb reads), so fill + thumb never desync.
-   Default accent = iOS system blue (HIG slider fill); [data-tint] recolours it.
+   Default fill = app accent (matching buttons); [data-tint] recolours it.
    border-radius is declared in the shared .lq-slider-fill/.lq-progress-fill
    group above and does not need repeating here. */
 .lq-slider-fill {
@@ -1436,14 +1437,8 @@
   height: var(--lq-slider-rail-h, var(--lq-space-4));
   /* The accent fill colour is the per-tint --lq-slider-ring token (set on the
      root by [data-tint] below), so the fill AND the :focus-visible ring share
-     ONE tint source. Fallback keeps blue (the default tint) if none is set. */
-  background-color: var(
-    --lq-slider-ring,
-    light-dark(
-      var(--lq-color-system-blue-default-light, var(--lq-color-accent)),
-      var(--lq-color-system-blue-default-dark, var(--lq-color-accent))
-    )
-  );
+     ONE tint source. Fallback follows the app accent if none is set. */
+  background-color: var(--lq-slider-ring, var(--lq-color-accent));
   transform: translateY(-50%);
   pointer-events: none;
 }
@@ -1485,15 +1480,8 @@
     var(--lq-lens-progress, 0)
   );
   border-radius: var(--lq-radius-pill);
-  /* Elevation shadow (light) + luminous glow (dark) on the thumb glass surface —
-     a light-dark() pair: the interactive-active ambient drop in light mode, a
-     luminous white spread in dark mode so the knob reads as a floating capsule
-     (refs/sim/slider/{light,dark}/variants--default-top.png). Authored as
-     light-dark() so it resolves per-scheme without nesting. */
-  box-shadow: light-dark(
-    var(--lq-shadow-interactive-active),
-    0 0 var(--lq-space-8) var(--lq-space-2) color-mix(in srgb, var(--lq-color-bg-primary) 30%, transparent)
-  );
+  /* Use the ambient elevation shadow in both schemes. */
+  box-shadow: var(--lq-shadow-interactive-active);
   transform: translate(
     calc(
       (var(--lq-slider-rest-x) + (var(--lq-lens-x, 0px) - var(--lq-slider-rest-x)) * var(--lq-lens-progress, 0)) -
@@ -1662,7 +1650,7 @@
 /* Slider tint — the accent fill background AND the :focus-visible ring both read
    --lq-slider-ring, sourced from the shared --lq-tint-current. Any unmapped tint
    falls back to --lq-color-accent — Slider's flat default. Slider always emits
-   data-tint (default "blue"), so this single rule covers every case the twelve
+   data-tint (default "accent"), so this single rule covers every case the twelve
    per-tint blocks used to. */
 .lq-slider[data-tint] {
   --lq-slider-ring: var(--lq-tint-current, var(--lq-color-accent));
@@ -4941,6 +4929,16 @@
   transition: block-size var(--lq-duration-standard) var(--lq-easing-standard);
 }
 
+.lq-sheet {
+  background-color: Canvas;
+  color: CanvasText;
+  box-shadow: var(--lq-shadow-presentational);
+}
+
+.lq-sheet[data-height="content"] {
+  max-block-size: 100dvh;
+}
+
 .lq-sheet[data-dragging] {
   transition: none;
 }
@@ -4965,6 +4963,13 @@
   justify-content: center;
   align-items: center;
   text-align: center;
+}
+
+.lq-sheet[data-height="content"] .lq-sheet-content {
+  flex: 0 1 auto;
+  min-block-size: 0;
+  overflow-y: auto;
+  justify-content: flex-start;
 }
 
 /* Drag handle — the dedicated pan region at the top edge that resizes /
@@ -8248,6 +8253,13 @@
   letter-spacing: var(--lq-letter-spacing-caption1);
 }
 
+/* Two-item bars inside a query container tighten their horizontal gutters as
+   space runs out. Without a query container cqi uses the viewport, preserving
+   the normal gutters. Keep the label typography and vertical hit area intact. */
+.lq-tabs-bar[data-count="2"] {
+  --lq-tabs-cell-pad-inline: clamp(var(--lq-space-4), calc(25cqi - var(--lq-space-20)), var(--lq-space-24));
+}
+
 /* Five destinations are the native tab-bar maximum and must remain visible as
    one row on a phone. Preserve the touch target while tightening only the
    bar's outer inset, inter-item gap, and redundant per-cell inline gutter. */
@@ -8565,6 +8577,20 @@
   padding: var(--lq-space-8);
 }
 
+.lq-sidebar[data-scroll-area="sidebar"] {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.lq-sidebar[data-scroll-area="sidebar"] > .lq-sidebar-header[data-sticky] {
+  position: sticky;
+  top: calc(-1 * var(--lq-space-16));
+  z-index: 1;
+  margin: calc(-1 * var(--lq-space-16)) calc(-1 * var(--lq-space-16)) var(--lq-space-8);
+  padding: var(--lq-space-24);
+  border-radius: 0;
+  border-bottom: var(--lq-space-1) solid
+    light-dark(var(--lq-color-system-gray-3-default-light), var(--lq-color-system-gray-3-default-dark));
+}
 .lq-sidebar-content {
   display: flex;
   flex-direction: column;
@@ -8575,6 +8601,15 @@
   overflow: auto;
   overscroll-behavior: contain;
   padding: var(--lq-space-4);
+}
+
+.lq-sidebar[data-scroll-area="sidebar"] > .lq-sidebar-content {
+  flex: none;
+  overflow: visible;
+  position: relative;
+  z-index: 0;
+  isolation: isolate;
+  clip-path: inset(var(--lq-sidebar-content-clip-top, 0px) 0 0);
 }
 
 .lq-sidebar-section-content,
@@ -8717,8 +8752,8 @@
 @media (hover: hover) {
   .lq-sidebar .lq-sidebar-row:not([data-selected="true"]):not([data-disabled="true"]):hover {
     background-color: light-dark(
-      var(--lq-color-system-gray-5-default-light),
-      var(--lq-color-system-gray-5-default-dark)
+      var(--lq-color-system-gray-4-default-light),
+      var(--lq-color-system-gray-4-default-dark)
     );
   }
 }
@@ -9096,6 +9131,8 @@
   --app-top-gap: var(--lq-space-24, 1.5rem);
 }
 .lq-adaptive-content {
+  /* Keep raised content controls below the layout navigation and bars. */
+  isolation: isolate;
   --app-compact-layout: 1;
   grid-area: 1 / 1;
   min-height: 0;
@@ -9262,7 +9299,7 @@
   }
   .lq-adaptive-navigation {
     left: var(--app-sidebar);
-    padding-inline: var(--app-top-gap) max(var(--app-gap), env(safe-area-inset-right));
+    padding-inline: max(var(--app-gap), env(safe-area-inset-left)) max(var(--app-gap), env(safe-area-inset-right));
   }
   .lq-adaptive-navigation-stack {
     display: block;
@@ -9306,7 +9343,7 @@
     min-width: 0;
     visibility: visible;
     transition:
-      width var(--lq-duration-standard) cubic-bezier(0.2, 0, 0, 1),
+      transform var(--lq-duration-standard) cubic-bezier(0.2, 0, 0, 1),
       visibility 0s;
   }
   .lq-adaptive-app .lq-adaptive-bottom-bar {
@@ -9371,11 +9408,11 @@
   }
   .lq-adaptive-app[data-sidebar-hidden="true"][data-scroll-behavior][data-compact-navigation]
     .lq-adaptive-navigation-surface {
-    width: 0;
+    transform: translateX(calc(-100% - max(var(--app-gap), env(safe-area-inset-left))));
     visibility: hidden;
     pointer-events: none;
     transition:
-      width var(--lq-duration-standard) cubic-bezier(0.2, 0, 0, 1),
+      transform var(--lq-duration-standard) cubic-bezier(0.2, 0, 0, 1),
       visibility 0s var(--lq-duration-standard);
   }
   .lq-adaptive-app[data-sidebar-hidden="true"] .lq-adaptive-navigation {
@@ -9446,4 +9483,190 @@
 
 .lq-adaptive-app[data-content-inset="none"] > .lq-adaptive-content {
   padding: 0;
+}
+
+@container adaptive (min-width: 48rem) {
+  .lq-adaptive-app[data-sidebar-presentation="overlay"] > .lq-adaptive-content {
+    margin-left: 0;
+  }
+  .lq-adaptive-app[data-sidebar-presentation="overlay"] > .lq-adaptive-toolbar,
+  .lq-adaptive-app[data-sidebar-presentation="overlay"] > .lq-adaptive-navigation {
+    left: 0;
+  }
+  .lq-adaptive-app[data-sidebar-presentation="overlay"] > .lq-adaptive-navigation-stack {
+    z-index: 2;
+  }
+}
+
+/* Overlay navigation shares the bars' outer gutter and leaves the canvas in place. */
+.lq-adaptive-app[data-sidebar-presentation="overlay"] > .lq-adaptive-toolbar,
+.lq-adaptive-app[data-sidebar-presentation="overlay"] > .lq-adaptive-navigation {
+  padding-inline: max(var(--app-gap), env(safe-area-inset-left)) max(var(--app-gap), env(safe-area-inset-right));
+}
+@container adaptive (min-width: 48rem) {
+  .lq-adaptive-app[data-sidebar-presentation="overlay"][data-sidebar-hidden="false"] > .lq-adaptive-toolbar {
+    left: var(--app-sidebar);
+  }
+  .lq-adaptive-app[data-sidebar-presentation="overlay"] .lq-adaptive-navigation-surface {
+    top: 0;
+    margin-top: 0;
+    height: calc(100dvh - var(--app-gap) - env(safe-area-inset-top) - max(var(--app-gap), env(safe-area-inset-bottom)));
+  }
+  .lq-adaptive-desktop-sidebar > * {
+    flex: 1;
+    min-height: 0;
+    min-width: 0;
+  }
+}
+/* List — inset grouped navigation, actions, and single-choice rows. */
+.lq-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lq-space-24);
+  min-inline-size: 0;
+}
+.lq-list-section {
+  display: grid;
+  gap: var(--lq-space-12);
+  min-inline-size: 0;
+}
+.lq-list-header,
+.lq-list-footer {
+  padding-inline: var(--lq-space-16);
+  overflow-wrap: anywhere;
+}
+.lq-list-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  min-inline-size: 0;
+}
+.lq-list-item {
+  position: relative;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+}
+.lq-list-item + .lq-list-item::before {
+  content: "";
+  display: block;
+  margin-inline: var(--lq-space-16);
+  block-size: var(--lq-space-1);
+  background-color: light-dark(var(--lq-color-system-gray-3-default-light), var(--lq-color-system-gray-3-default-dark));
+}
+.lq-list-control {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--lq-space-12);
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: var(--lq-space-48);
+  padding: var(--lq-space-12) var(--lq-space-16);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
+  font: inherit;
+  text-align: start;
+  text-decoration: none;
+}
+a.lq-list-control,
+button.lq-list-control,
+label.lq-list-control {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.lq-list-label {
+  flex: 1;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.lq-list-detail {
+  flex: 0 1 auto;
+  min-inline-size: 0;
+  max-inline-size: 50%;
+  text-align: end;
+  overflow-wrap: anywhere;
+}
+.lq-list-leading,
+.lq-list-disclosure,
+.lq-list-checkmark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+}
+.lq-list-disclosure {
+  color: light-dark(var(--lq-color-label-tertiary-light), var(--lq-color-label-tertiary-dark));
+}
+.lq-list-item[data-selectable] .lq-list-leading {
+  color: var(--lq-color-accent);
+}
+.lq-list-checkmark {
+  visibility: hidden;
+  color: var(--lq-color-accent);
+}
+.lq-list-checkmark[data-selected] {
+  visibility: visible;
+}
+.lq-list-disclosure:dir(rtl) {
+  transform: scaleX(-1);
+}
+.lq-list-radio {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+.lq-list-control:focus-visible,
+.lq-list-control:has(.lq-list-radio:focus-visible) {
+  outline: var(--lq-space-2) solid var(--lq-color-accent);
+  outline-offset: calc(-1 * var(--lq-space-2));
+}
+.lq-list-control[aria-current="page"],
+.lq-list-item:not([data-disabled]) > .lq-list-control:is(a, button, label):active {
+  background-color: light-dark(var(--lq-color-system-gray-5-default-light), var(--lq-color-system-gray-4-default-dark));
+}
+@media (hover: hover) {
+  .lq-list-item:not([data-disabled]) > .lq-list-control:is(a, button, label):hover {
+    background-color: light-dark(
+      var(--lq-color-system-gray-5-default-light),
+      var(--lq-color-system-gray-4-default-dark)
+    );
+  }
+}
+.lq-list-item[data-disabled] {
+  opacity: var(--lq-opacity-disabled);
+}
+.lq-list-item[data-disabled] > .lq-list-control {
+  cursor: default;
+}
+@media (forced-colors: active) {
+  .lq-list-rows {
+    border: var(--lq-space-1) solid CanvasText;
+  }
+  .lq-list-control:focus-visible,
+  .lq-list-control:has(.lq-list-radio:focus-visible) {
+    outline-color: Highlight;
+  }
+  .lq-list-checkmark,
+  .lq-list-item[data-selectable] .lq-list-leading {
+    color: Highlight;
+  }
+  .lq-list-item[data-disabled] {
+    opacity: 1;
+    color: GrayText;
+  }
+}
+
+/* Contextual accessories inherit their role color instead of Icon's standalone primary color. */
+.lq-list-disclosure .lq-icon,
+.lq-list-checkmark .lq-icon,
+.lq-list-item[data-selectable] .lq-list-leading .lq-icon {
+  color: inherit;
 }

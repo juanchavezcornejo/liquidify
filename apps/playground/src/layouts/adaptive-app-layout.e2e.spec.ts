@@ -244,28 +244,30 @@ test("template buttons retain standalone component styling @browser-matrix", asy
   }
 })
 
-test("sidebar animates its actual width in both directions @browser-matrix", async ({ page }) => {
+test("sidebar slides in both directions without resizing its content @browser-matrix", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" })
   await page.setViewportSize({ width: 1280, height: 720 })
   await page.goto(story())
   const surface = page.locator(".lq-adaptive-navigation-surface")
   const panel = page.locator(".lq-adaptive-desktop-sidebar")
   const initialWidth = await surface.evaluate((node) => node.getBoundingClientRect().width)
+  const initialX = await surface.evaluate((node) => node.getBoundingClientRect().x)
   for (const name of ["Hide sidebar", "Show sidebar"]) {
     await page.getByRole("button", { name, exact: true }).click()
     const midpoint = await surface.evaluate((node) => {
       const animation = node
         .getAnimations()
-        .find((item) => item instanceof CSSTransition && item.transitionProperty === "width")
-      if (!animation) throw new Error("Expected sidebar width transition")
+        .find((item) => item instanceof CSSTransition && item.transitionProperty === "transform")
+      if (!animation) throw new Error("Expected sidebar transform transition")
       animation.pause()
       animation.currentTime = 120
-      const width = node.getBoundingClientRect().width
+      const { x, width } = node.getBoundingClientRect()
       animation.finish()
-      return width
+      return { x, width }
     })
-    expect(midpoint).toBeGreaterThan(0)
-    expect(midpoint).toBeLessThan(initialWidth)
+    expect(midpoint.width).toBe(initialWidth)
+    expect(midpoint.x).toBeLessThan(initialX)
+    expect(midpoint.x).toBeGreaterThan(-initialWidth)
   }
   await expect(surface).toBeVisible()
   await page.getByRole("button", { name: "Hide sidebar" }).click()

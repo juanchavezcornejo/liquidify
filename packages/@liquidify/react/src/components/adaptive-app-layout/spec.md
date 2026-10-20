@@ -12,6 +12,10 @@ Ref forwards to the primary DOM element. Multiple-element composition rejects as
 ## Variants
 
 scrollBehavior: pinned (default), minimize, hide. Top and bottom override the shared policy.
+`sidebarPresentation="inset"` (default) reserves space for the desktop sidebar;
+`"overlay"` preserves the full page canvas underneath it. Both presentations
+use the same responsive container boundary. `sidebarToggleLabels` localizes the
+default toggle's show/hide labels without changing its behavior.
 
 ### SwiftUI mapping
 

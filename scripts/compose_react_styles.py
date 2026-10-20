@@ -61,70 +61,72 @@ SECTIONS: list[tuple[int, str]] = [
     (648, "toggle"),
     (1222, "_shared_progress_geom"),  # shared progress-bar geometry
     (1259, "slider"),
-    (1573, "_shared_tint"),         # shared [data-tint] axis
-    (1661, "slider"),
-    (1714, "stepper"),
-    (1949, "_shared_focus_ring"),   # LIBRARY FOCUS RING
-    (1987, "icon"),
-    (2097, "segmented-control"),
-    (2631, "text-field"),
-    (3058, "progress-indicator"),
-    (3339, "_shared_popover"),      # shared overlay popover primitive
-    (3414, "picker"),
-    (4258, "menu"),                 # LQ-747 css_selector_leakage: this legacy
+    (1561, "_shared_tint"),         # shared [data-tint] axis
+    (1649, "slider"),
+    (1702, "stepper"),
+    (1937, "_shared_focus_ring"),   # LIBRARY FOCUS RING
+    (1975, "icon"),
+    (2085, "segmented-control"),
+    (2619, "text-field"),
+    (3046, "progress-indicator"),
+    (3327, "_shared_popover"),      # shared overlay popover primitive
+    (3402, "picker"),
+    (4246, "menu"),                 # LQ-747 css_selector_leakage: this legacy
                                      # Menu block was cut inside picker's line
                                      # range by mistake — it paints .lq-menu-*
                                      # selectors that `menu` (not `picker`) owns.
-    (4490, "_shared_forced_colors"),  # forced-colors focus-ring fallback
-    (4528, "text"),
-    (4723, "_shared_overlay"),
-    (4833, "_shared_modal"),
-    (4885, "sheet"),
-    (5036, "_shared_popup"),
-    (5202, "alert"),
-    (5317, "dialog"),
-    (5457, "action-sheet"),
-    (5574, "popover"),
-    (5612, "tooltip"),
-    (5635, "_shared_menu_row"),
-    (5694, "context-menu"),
-    (5749, "menu"),
-    (5892, "empty-state"),
-    (6000, "gauge"),
-    (6461, "disclosure-group"),
-    (6650, "labeled-content"),
-    (6703, "link"),
-    (6768, "label"),
-    (6811, "group-box"),
-    (6890, "_shared_solid"),
-    (6969, "_shared_card"),
-    (6997, "form"),
-    (7111, "divider"),
-    (7152, "date-picker"),
-    (7405, "page-control"),
-    (7548, "banner"),
+    (4478, "_shared_forced_colors"),  # forced-colors focus-ring fallback
+    (4516, "text"),
+    (4711, "_shared_overlay"),
+    (4821, "_shared_modal"),
+    (4873, "sheet"),
+    (5041, "_shared_popup"),
+    (5207, "alert"),
+    (5322, "dialog"),
+    (5462, "action-sheet"),
+    (5579, "popover"),
+    (5617, "tooltip"),
+    (5640, "_shared_menu_row"),
+    (5699, "context-menu"),
+    (5754, "menu"),
+    (5897, "empty-state"),
+    (6005, "gauge"),
+    (6466, "disclosure-group"),
+    (6655, "labeled-content"),
+    (6708, "link"),
+    (6773, "label"),
+    (6816, "group-box"),
+    (6895, "_shared_solid"),
+    (6974, "_shared_card"),
+    (7002, "form"),
+    (7116, "divider"),
+    (7157, "date-picker"),
+    (7410, "page-control"),
+    (7553, "banner"),
     # SearchField removed (SwiftUI has no SearchField view — `.searchable` is a
     # container modifier): TextField absorbed the search surface (leading icon,
     # in-field clear, type="search", Enter-submits / Escape-clears), so its whole
     # banner-to-banner block was cut from styles.css and the owner entry with it.
     # LQ-750 Combobox removed (no SwiftUI ComboBox to mirror): its whole
     # banner-to-banner block was cut from styles.css too.
-    (7795, "text-editor"),
-    (7961, "tabs"),
-    (8346, "color-picker"),
-    (8490, "panel"),
-    (8542, "sidebar"),
-    (8756, "control-group"),
-    (8883, "bar-layout"),
-    (8991, "minimizable-bar-region"),
-    (9024, "expandable-bar-region"),
-    (9052, "adaptive-app-layout"),
+    (7800, "text-editor"),
+    (7966, "tabs"),
+    (8358, "color-picker"),
+    (8502, "panel"),
+    (8554, "sidebar"),
+    (8791, "control-group"),
+    (8918, "bar-layout"),
+    (9026, "minimizable-bar-region"),
+    (9059, "expandable-bar-region"),
+    (9087, "adaptive-app-layout"),
+    (9521, "list"),
 ]
 
 # Components that reuse another component's selectors as descendants (genuine
 # cross-component composition, not leakage). Their module declares the
 # dependency explicitly so the subpath still resolves those classes.
 COMPONENT_DEPS: dict[str, list[str]] = {
+    "list": ["icon", "text"],
     "control-group": ["button", "text", "icon"],
     # DatePicker reuses the DisclosureGroup header/chevron, the Picker wheel, and
     # renders Icon + Text inside its day cells.

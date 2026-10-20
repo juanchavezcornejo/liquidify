@@ -22,6 +22,21 @@ import { Button } from "../button/button"
 import { MinimizableBarRegion } from "../minimizable-bar-region/minimizable-bar-region"
 import { AdaptiveAppLayout } from "./adaptive-app-layout"
 
+it("uses localized labels for both default sidebar toggle states", () => {
+  render(
+    <AdaptiveAppLayout
+      sidebar="Navigation"
+      sidebarToggleLabels={{ show: "Afficher le panneau", hide: "Masquer le panneau" }}
+    >
+      Content
+    </AdaptiveAppLayout>,
+  )
+  fireEvent.click(screen.getByRole("button", { name: "Masquer le panneau" }))
+  expect(screen.getByRole("button", { name: "Afficher le panneau" }).getAttribute("aria-expanded")).toBe("false")
+  fireEvent.click(screen.getByRole("button", { name: "Afficher le panneau" }))
+  expect(screen.getByRole("button", { name: "Masquer le panneau" }).getAttribute("aria-expanded")).toBe("true")
+})
+
 function Commands({ target }: { target: "top" | "bottom" }) {
   const layout = useAdaptiveLayoutContext()
   return <Button onPress={() => layout?.requestBarState(target, "minimized")}>Minimize</Button>

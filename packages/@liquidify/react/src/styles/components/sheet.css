@@ -64,6 +64,16 @@
   transition: block-size var(--lq-duration-standard) var(--lq-easing-standard);
 }
 
+.lq-sheet {
+  background-color: Canvas;
+  color: CanvasText;
+  box-shadow: var(--lq-shadow-presentational);
+}
+
+.lq-sheet[data-height="content"] {
+  max-block-size: 100dvh;
+}
+
 .lq-sheet[data-dragging] {
   transition: none;
 }
@@ -88,6 +98,13 @@
   justify-content: center;
   align-items: center;
   text-align: center;
+}
+
+.lq-sheet[data-height="content"] .lq-sheet-content {
+  flex: 0 1 auto;
+  min-block-size: 0;
+  overflow-y: auto;
+  justify-content: flex-start;
 }
 
 /* Drag handle — the dedicated pan region at the top edge that resizes /

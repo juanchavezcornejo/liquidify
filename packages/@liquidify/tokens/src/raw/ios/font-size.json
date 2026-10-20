@@ -1,17 +1,17 @@
 {
   "font-size": {
     "$type": "fontSize",
-    "$description": "Baseline text ramp on the macOS HIG Text Styles scale (San Francisco Pro) — body 13pt, large-title 26pt — sized for desktop viewing distance rather than the 17pt phone ramp. pt→rem at build time.",
-    "caption2": { "$value": "10pt" },
-    "caption1": { "$value": "10pt" },
-    "footnote": { "$value": "10pt" },
-    "subheadline": { "$value": "11pt" },
-    "callout": { "$value": "12pt" },
-    "body": { "$value": "13pt" },
-    "headline": { "$value": "13pt" },
-    "title3": { "$value": "15pt" },
-    "title2": { "$value": "17pt" },
-    "title1": { "$value": "22pt" },
-    "large-title": { "$value": "26pt" }
+    "$description": "Shared type scale with body at 1rem. Preserves the original iOS proportions by dividing each HIG size by the 17pt body size, rounded to six decimal places.",
+    "caption2": { "$value": "0.647059rem" },
+    "caption1": { "$value": "0.705882rem" },
+    "footnote": { "$value": "0.764706rem" },
+    "subheadline": { "$value": "0.882353rem" },
+    "callout": { "$value": "0.941176rem" },
+    "body": { "$value": "1rem" },
+    "headline": { "$value": "1rem" },
+    "title3": { "$value": "1.176471rem" },
+    "title2": { "$value": "1.294118rem" },
+    "title1": { "$value": "1.647059rem" },
+    "large-title": { "$value": "2rem" }
   }
 }

@@ -182,6 +182,10 @@
     "./adaptive-app-layout": {
       "types": "./dist/entries/adaptive-app-layout.d.ts",
       "import": "./dist/entries/adaptive-app-layout.js"
+    },
+    "./list": {
+      "types": "./dist/entries/list.d.ts",
+      "import": "./dist/entries/list.js"
     }
   },
   "files": [

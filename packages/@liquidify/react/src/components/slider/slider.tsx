@@ -26,8 +26,8 @@
  * base (parameterised on `HTMLDivElement`), so it carries `className`, a
  * `Ref<HTMLDivElement>` narrowed to the `role="slider"` root (charter §4), and
  * the restricted system-colour `tint`, but exposes **no** `material` / `perf` /
- * `size` and no `asChild`. The fill defaults to system blue (HIG slider fill,
- * unlike Toggle's green) and follows the `tint` prop across the
+ * `size` and no `asChild`. The fill defaults to the app accent, matching
+ * prominent buttons, and follows the `tint` prop across the
  * {@link LIQUID_COLORS} palette.
  *
  * @remarks
@@ -191,10 +191,10 @@ export interface SliderProps
   /**
    * System-accent of the minimum-track fill (the SwiftUI `.tint(_:)` analogue),
    * drawn from the restricted {@link LIQUID_COLORS} palette and applied via the
-   * `data-tint` attribute selector in CSS. Per Apple HIG the slider fill is
-   * system blue, so Slider defaults to `"blue"` (unlike Toggle's green).
+   * `data-tint` attribute selector in CSS. Defaults to the app's accent color,
+   * matching prominent buttons; explicit named tints use the system palette.
    *
-   * @defaultValue `"blue"`
+   * @defaultValue `"accent"`
    */
   readonly tint?: LiquidTintValue
 }
@@ -264,7 +264,7 @@ export const Slider = ({
   maxLabel,
   labelProps,
   disabled = false,
-  tint = "blue",
+  tint = "accent",
   className,
   ref: forwardedRef,
   "aria-label": ariaLabel,

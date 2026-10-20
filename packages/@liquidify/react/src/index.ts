@@ -128,6 +128,16 @@ export type {
 } from "./components/link/link"
 export { Link } from "./components/link/link"
 export type {
+  ListActionItemProps,
+  ListItemProps,
+  ListNavigationItemProps,
+  ListProps,
+  ListSectionProps,
+  ListSelectionItemProps,
+  ListStaticItemProps,
+} from "./components/list/list"
+export { List } from "./components/list/list"
+export type {
   MenuItem,
   MenuItemRole,
   MenuNode,
