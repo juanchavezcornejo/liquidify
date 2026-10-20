@@ -43,6 +43,7 @@ export async function expectForcedColorsFocusRing(
   // scripted focus when the last interaction was a keypress).
   await page.keyboard.press("Tab")
   await focus.focus()
+  await expect(focus).toBeFocused()
   const ring = await focus.evaluate((el, sel) => {
     const host = sel
       ? ((el.closest(sel) as HTMLElement | null) ?? (el.querySelector(sel) as HTMLElement | null) ?? el)
