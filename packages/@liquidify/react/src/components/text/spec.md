@@ -23,7 +23,7 @@ surface.
 ## Anatomy
 
 DOM root is a single polymorphic element — `<span>` by default, overridable via
-`as` to `h1–h6 · div · p · b · strong · i · em · pre · code · sup · sub`. It carries the
+`as` to `h1–h6 · div · p · b · strong · i · em · pre · code · sup · sub · figcaption`. It carries the
 `lq-text` class and the resolved `data-variant` / `data-weight` / `data-color` /
 `data-tint` / `data-italic` styling hooks, and renders `children` directly. There
 are no internal elements and no glass surface: Text calls the glass engine seam
@@ -53,7 +53,7 @@ rendered light + dark:
 
 ### Semantic elements
 
-`as` also accepts `h1` through `h6`. Headings render directly with `HTMLHeadingElement` refs; IDs, ARIA attributes, and native HTML attributes reach the root. Typography remains controlled by Liquidify tokens and variant props regardless of tag; there is no alternate font-family prop.
+`as` also accepts `h1` through `h6`. Headings render directly with `HTMLHeadingElement` refs; IDs, ARIA attributes, and native HTML attributes reach the root. Typography remains controlled by Liquidify tokens and variant props regardless of tag; fontDesign selects the default or monospaced family.
 
 ## Variants
 
@@ -86,7 +86,7 @@ Several orthogonal axes refine — not branch — the variant (each = a SwiftUI 
 | Tracking    | `.tracking(_:)`                   | `tracking`   | `tight · standard · wide` → `--lq-letter-spacing-*` via `data-tracking`. Omitted ⇒ the variant's baked tracking. |
 | Case        | `.textCase(_:)`                   | `transform`  | `uppercase · lowercase · capitalize` → `text-transform` via `data-transform`. |
 | Wrap        | `.lineLimit` / `.truncationMode`  | `wrap`       | `nowrap · balance · pretty · breakWord` → `white-space` / `text-wrap` / `overflow-wrap` via `data-wrap`. |
-| Element     | (web semantics)                   | `as`         | `span` (default) `· div · p · b · strong · i · em · pre · code · sup · sub`. |
+| Element     | (web semantics)                   | `as`         | `span` (default) `· div · p · b · strong · i · em · pre · code · sup · sub · figcaption`. |
 
 Colour (`color` / `tint`) is the **States** axis below, not a variant.
 
@@ -103,13 +103,16 @@ Colour (`color` / `tint`) is the **States** axis below, not a variant.
 | `.tracking(_:)` | `tracking` | `tracking` IS Apple's term; KEEP. |
 | `.textCase(_:)` | `transform` | Deliberately NOT renamed to `textCase`: the value set (`uppercase\|lowercase\|capitalize`) is broader than SwiftUI's two-value `.textCase`, so no clean 1:1 mapping exists; `transform` maps to the CSS `text-transform` mechanic it drives. KEEP. |
 | `.lineLimit` / `.truncationMode` | `wrap` | No clean SwiftUI noun; kept as the CSS `text-wrap` idiom. KEEP. |
+| `.fontDesign(_:)` / `Font.Design.monospaced` | `fontDesign` | `default` (default) or `monospaced` family; omitted preserves the existing family. The serif/rounded/system design family is not added by this helper extension. |
+| *(no analogue — web-only)* | `responsiveStyle` | Optional title/section/subsection/hero/display token recipes; distinct from Font.TextStyle and semantic HTML heading level. |
 | *(no analogue — web-only)* | `as` | Element polymorphism; idiomatic React. KEEP. |
 | *(no analogue — web-only)* | `children` / `className` | KEEP. |
 
-**No prop renames.** Every Text prop already maps 1:1 to its SwiftUI modifier
-and is idiomatic React (charter §6/§8); Phase 3 (LQ-audit-phase-3-4) changes
-only the `ref` type (conditional on `as`, below) and the `TextColor` union
-(adds `inherit`), never a prop name.
+**No prop renames in this mapping repair.** The table distinguishes SwiftUI analogues from CSS/web adaptations; it does not claim a one-to-one match for every Text prop. The composed typography additions were reviewed 2026-11-07 against https://developer.apple.com/documentation/swiftui/text/fontdesign(_:) and https://developer.apple.com/documentation/swiftui/font/design . `variant="inherit"` is a CSS inheritance extension, not an additional Apple Font.TextStyle. Durable receipts: liquidify-page `content/research/reactify-api-research-2026-11-07.json`; ignored excerpts: `tmp/refs/text.md`.
+
+### Composed typography extensions
+
+`variant="inherit"` preserves the surrounding font size, weight, leading and tracking for inline semantics. `fontDesign="monospaced"` changes only the font family. `responsiveStyle` selects a web recipe (`title`, `section`, `subsection`, `hero`, `display`) independently of semantic `as`; CSS owns its responsive size. These are explicit web composition capabilities, not additional SwiftUI Font.TextStyle values. Existing variant defaults and axes remain unchanged. Text supports figcaption as a native semantic root.
 
 ## States
 

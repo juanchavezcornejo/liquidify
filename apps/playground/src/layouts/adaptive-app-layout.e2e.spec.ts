@@ -1,7 +1,7 @@
 /* biome-ignore-all lint/style/noNonNullAssertion: visible geometry is asserted before use */
 import { expect, test } from "@playwright/test"
 
-const story = (name = "adaptive") => `/iframe.html?id=templates-adaptive-app-layout--${name}&viewMode=story`
+const story = (name = "adaptive") => `/iframe.html?id=templates-navigation-split-view--${name}&viewMode=story`
 
 for (const width of [390, 1280]) {
   test(`scroll hide slides bars outward and fires callbacks once at ${width}px @browser-matrix`, async ({ page }) => {
@@ -167,6 +167,7 @@ test("sidebar toggle and toolbar controls use the same gap @browser-matrix", asy
   await page.goto(story("spacious-gap"))
   await page.getByRole("button", { name: "Hide sidebar" }).click()
   await page.getByRole("button", { name: "Search books" }).click()
+  await expect.poll(() => page.locator(".lq-adaptive-toolbar").evaluate((node) => node.getAnimations().length)).toBe(0)
   const toggle = (await page.locator(".lq-adaptive-sidebar-controls").boundingBox())!
   const center = (await page.locator(".lq-adaptive-toolbar .lq-bar-layout-center").boundingBox())!
   const actions = page.locator(".lq-adaptive-actions")
@@ -183,6 +184,7 @@ test("search fills the toolbar without an empty left reservation @browser-matrix
   await page.getByRole("button", { name: "Search books" }).click()
   await expect(page.getByRole("searchbox")).toBeVisible()
   await expect(page.locator(".lq-adaptive-toolbar .lq-text-field")).toHaveAttribute("data-variant", "prominent")
+  await expect.poll(() => page.locator(".lq-adaptive-toolbar").evaluate((node) => node.getAnimations().length)).toBe(0)
   const bar = (await page.locator(".lq-adaptive-toolbar > .lq-bar-layout").boundingBox())!
   const center = (await page.locator(".lq-adaptive-toolbar .lq-bar-layout-center").boundingBox())!
   const endItems = page.locator(".lq-adaptive-toolbar .lq-bar-layout-end .lq-bar-layout-items")
@@ -214,9 +216,10 @@ test("sidebar and toolbar share separation in both sidebar states @browser-matri
       expect(bar.y).toBe(row.y)
       expect(1280 - bar.x - bar.width).toBe(spacing)
     }
-    await check()
+    await expect(check).toPass()
     await toggle.click()
-    await check()
+    // Geometry belongs to the settled sidebar transition; retain exact token gaps.
+    await expect(check).toPass()
   }
 })
 
@@ -336,8 +339,9 @@ test("desktop sidebar stays open on scroll and collapses only manually @browser-
   expect(stack?.width).toBe(toggleSize.width)
   expect(stack?.height).toBe(toggleSize.height)
   await expect(page.getByRole("contentinfo", { name: "Bottom bar" })).not.toBeVisible()
-  await expect(page.locator(".lq-adaptive-toolbar")).toHaveCSS("transition-duration", "0.25s, 0.25s")
-  expect(await page.locator(".lq-adaptive-toolbar").evaluate((node) => node.getAnimations().length)).toBe(0)
+  await expect(page.locator(".lq-adaptive-toolbar")).toHaveCSS("transition-property", "left, transform, opacity")
+  await expect(page.locator(".lq-adaptive-toolbar")).toHaveCSS("transition-duration", "0.25s, 0.25s, 0.25s")
+  await expect.poll(() => page.locator(".lq-adaptive-toolbar").evaluate((node) => node.getAnimations().length)).toBe(0)
   await expect(page.locator(".lq-adaptive-navigation-stack .lq-glass-morph-material")).toHaveCount(0)
   await page.getByRole("button", { name: "Show sidebar" }).click()
   await expect(primary).toBeVisible()

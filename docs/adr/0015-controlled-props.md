@@ -29,6 +29,29 @@ Enforced by `controlled_props` (pre-commit): when the spec opts in, the
 `<Name>Props` interface must contain the controlled prop, the default prop, and
 `onChange`. AST-checked via tree-sitter (`_component_ast.py`).
 
+## Independent secondary state
+
+A composite component can own additional independent state alongside its primary
+value (for example table sorting or a split view's preferred compact column).
+Each secondary axis must expose a complete named triad: `axis`, `defaultAxis`,
+`onAxisChange`. It uses the same shared controllable-state behavior, controlled
+precedence, one-time uncontrolled seed, semantic next-value callback, and no-op
+suppression as the primary axis. Secondary axes do not replace the standard
+primary `value`/`defaultValue`/`onChange` contract.
+
+Declare each in `## Interaction` using an explicit machine-readable line:
+
+```
+controlled-axis: sortOrder / defaultSortOrder / onSortOrderChange
+```
+
+`controlled_props` validates all three names on the effective public props
+surface. A component with secondary presentation state only can declare those
+axes without `controlled: yes`; the latter still denotes a primary value.
+Named presentation states do not introduce aliases for the same state. All
+state channels remain independently controllable and application routing stays
+outside the component.
+
 ## Consequences
 
 - Consumers learn the state shape once and reuse it across the catalog.

@@ -1,7 +1,7 @@
 """LQ-702 · checker: story_sections.py (ADR-0016 · story taxonomy)
 
 Storybook pages are uniform: the meta ``title`` sits under ``Controls/`` or
-``Presentational/``, and every ``<StorySection title=…>`` uses a title drawn
+``Presentational/`` or ``Composed/``, and every ``<StorySection title=…>`` uses a title drawn
 from the sanctioned vocabulary (kept in sync with ``story-kit``'s
 ``STORY_SECTION_VOCAB``). A bad category or off-vocabulary title is an error; a
 missing title or a page with no sections is a (non-blocking) nudge.
@@ -41,7 +41,7 @@ VOCAB = {
     "Leading",
     "Tracking",
 }
-CATEGORIES = ("Controls/", "Presentational/")
+CATEGORIES = ("Controls/", "Presentational/", "Composed/")
 
 
 class StorySections(Checker):
@@ -68,14 +68,14 @@ class StorySections(Checker):
             if facts.story_title is None:
                 report.add(
                     self.name,
-                    "story meta must declare a `title` under `Controls/` or `Presentational/`.",
+                    "story meta must declare a `title` under `Controls/`, `Presentational/` or `Composed/`.",
                     file=posix,
                     severity="warning",
                 )
             elif not facts.story_title.startswith(CATEGORIES):
                 report.add(
                     self.name,
-                    f'story title "{facts.story_title}" must start with `Controls/` or `Presentational/`.',
+                    f'story title "{facts.story_title}" must start with `Controls/`, `Presentational/` or `Composed/`.',
                     file=posix,
                     severity="error",
                 )

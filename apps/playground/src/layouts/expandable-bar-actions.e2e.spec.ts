@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test"
 
-const url = "/iframe.html?id=templates-adaptive-app-layout--both-bars-without-sidebar-morphing-actions&viewMode=story"
+const url = "/iframe.html?id=templates-navigation-split-view--both-bars-without-sidebar-morphing-actions&viewMode=story"
 
 for (const width of [390, 1280]) {
   test(`library bar actions work without enlarging the bars at ${width}px @browser-matrix`, async ({ page }) => {

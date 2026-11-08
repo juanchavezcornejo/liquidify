@@ -43,6 +43,14 @@ NON_GLASS_EXEMPT: frozenset[str] = frozenset({
     # Placement primitives own no material; their caller-supplied controls do.
     "bar-layout",
     "app-bar",
+    # Document/navigation composition owns no glass surface. Composed Button,
+    # Text or GroupBox descendants retain their own engine lifecycle.
+    "code",
+    "code-block",
+    "figure",
+    "heading",
+    "table",
+    "navigation-stack",
 })
 
 

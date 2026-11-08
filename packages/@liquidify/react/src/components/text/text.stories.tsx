@@ -224,3 +224,20 @@ export const SemanticHeading: Story = {
     </Text>
   ),
 }
+
+export const ComposedTypography: Story = {
+  render: () => (
+    <StoryBlock title="Content" details="Responsive recipes and monospaced native semantics share the Text primitive.">
+      <Text as="h2" variant="headline" responsiveStyle="title" weight="semibold" lineHeight="standard">
+        Responsive title
+      </Text>
+      <Text as="p">
+        Inline{" "}
+        <Text as="code" variant="inherit" fontDesign="monospaced" color="inherit">
+          source()
+        </Text>{" "}
+        inherits the surrounding type size.
+      </Text>
+    </StoryBlock>
+  ),
+}

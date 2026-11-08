@@ -5,7 +5,8 @@ import type {
   AdaptiveBarPlacement,
   AdaptiveInteractionTarget,
   AdaptiveLayoutController,
-} from "./use-adaptive-app-layout"
+  NavigationSplitViewController,
+} from "./use-navigation-split-view"
 
 // Root and subpath bundles must share context identity, never instance state.
 const key = Symbol.for("@liquidify/react/adaptive-layout-context/v1")
@@ -52,4 +53,12 @@ export function useAdaptiveLayoutInteraction({ active, target }: AdaptiveLayoutI
   useEffect(() => {
     if (active) return register?.(resolved)
   }, [active, register, resolved])
+}
+
+/** Returns the containing split-view controller, or null in a standalone bar layout. */
+export function useNavigationSplitViewContext(): NavigationSplitViewController | null {
+  const controller = useAdaptiveLayoutContext()
+  return controller && "setPreferredCompactColumn" in controller && "setCompactOpen" in controller
+    ? (controller as NavigationSplitViewController)
+    : null
 }

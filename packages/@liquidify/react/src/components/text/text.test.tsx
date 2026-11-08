@@ -469,3 +469,25 @@ describe("Text heading semantics", () => {
     expect(ref.current?.childElementCount).toBe(0)
   })
 })
+
+it("shares responsive recipes without coupling typography to heading semantics", () => {
+  render(
+    <Text as="h4" responsiveStyle="hero" weight="bold">
+      Responsive heading
+    </Text>,
+  )
+  const heading = screen.getByRole("heading", { level: 4 })
+  expect(heading).toHaveAttribute("data-responsive-style", "hero")
+  expect(heading).toHaveAttribute("data-weight", "bold")
+})
+
+it("renders inherited monospaced source as one native code element", () => {
+  const { container } = render(
+    <Text as="code" variant="inherit" fontDesign="monospaced" color="inherit">
+      {"  a\n"}
+    </Text>,
+  )
+  expect(container.querySelector("code")?.textContent).toBe("  a\n")
+  expect(container.querySelector("code")).toHaveAttribute("data-font-design", "monospaced")
+  expect(container.querySelectorAll(".lq-text")).toHaveLength(1)
+})

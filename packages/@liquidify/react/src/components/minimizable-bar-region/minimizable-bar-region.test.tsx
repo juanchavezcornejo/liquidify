@@ -3,8 +3,8 @@ import "../../test-utils/adaptive-browser"
 import { fireEvent, render, screen } from "@testing-library/react"
 import { expect, it, vi } from "vitest"
 import { describeControlledStateContract } from "../../shared/use-controllable-state.matrix"
-import { AdaptiveAppLayout } from "../adaptive-app-layout/adaptive-app-layout"
 import { Button } from "../button/button"
+import { NavigationSplitView } from "../navigation-split-view/navigation-split-view"
 import { MinimizableBarRegion } from "./minimizable-bar-region"
 
 const items = [{ id: "action", content: <Button>Action</Button> }]
@@ -56,11 +56,11 @@ it("can stay expanded inside a minimized bar and retains the same field node", (
     />
   )
   const { rerender } = render(
-    <AdaptiveAppLayout bottomBar={{ state: "expanded", center: content }}>{null}</AdaptiveAppLayout>,
+    <NavigationSplitView bottomBar={{ state: "expanded", center: content }}>{null}</NavigationSplitView>,
   )
   const field = screen.getByLabelText("Draft")
   fireEvent.change(field, { target: { value: "edited" } })
-  rerender(<AdaptiveAppLayout bottomBar={{ state: "minimized", center: content }}>{null}</AdaptiveAppLayout>)
+  rerender(<NavigationSplitView bottomBar={{ state: "minimized", center: content }}>{null}</NavigationSplitView>)
   expect(screen.getByLabelText("Draft")).toBe(field)
   expect(field).toHaveValue("edited")
   expect(document.querySelector("[data-minimized]")).toHaveAttribute("data-minimized", "false")
@@ -114,7 +114,7 @@ for (const cancelled of [false, true]) {
 
 it("requests expansion from its containing layout and restores sidebar toggle focus", () => {
   render(
-    <AdaptiveAppLayout
+    <NavigationSplitView
       sidebar={<p>Sidebar content</p>}
       bottomBar={{
         defaultState: "minimized",
@@ -122,7 +122,7 @@ it("requests expansion from its containing layout and restores sidebar toggle fo
       }}
     >
       Content
-    </AdaptiveAppLayout>,
+    </NavigationSplitView>,
   )
   fireEvent.click(screen.getByRole("button", { name: "Expand" }))
   expect(document.querySelector(".lq-adaptive-app")).toHaveAttribute("data-bottom-state", "expanded")

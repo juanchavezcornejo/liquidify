@@ -56,11 +56,6 @@ export type {
   ActionSheetTitleVisibility,
 } from "./components/action-sheet/action-sheet"
 export { ActionSheet } from "./components/action-sheet/action-sheet"
-export type {
-  AdaptiveAppBarOptions,
-  AdaptiveAppLayoutProps,
-} from "./components/adaptive-app-layout/adaptive-app-layout"
-export { AdaptiveAppLayout } from "./components/adaptive-app-layout/adaptive-app-layout"
 export type { AlertAction, AlertActionRole, AlertProps } from "./components/alert/alert"
 export { Alert } from "./components/alert/alert"
 export type { AppBarProps } from "./components/app-bar/app-bar"
@@ -78,6 +73,10 @@ export type {
   ButtonVariant,
 } from "./components/button/button"
 export { Button } from "./components/button/button"
+export type { CodeProps } from "./components/code/code"
+export { Code } from "./components/code/code"
+export type { CodeBlockProps, CodeToken } from "./components/code-block/code-block"
+export { CodeBlock } from "./components/code-block/code-block"
 export type { ColorPickerProps } from "./components/color-picker/color-picker"
 export { ColorPicker } from "./components/color-picker/color-picker"
 export type {
@@ -104,6 +103,8 @@ export type {
   ExpandableBarRegionProps,
 } from "./components/expandable-bar-region/expandable-bar-region"
 export { ExpandableBarRegion } from "./components/expandable-bar-region/expandable-bar-region"
+export type { FigureProps } from "./components/figure/figure"
+export { Figure } from "./components/figure/figure"
 export type {
   FormBodyProps,
   FormHeaderProps,
@@ -115,6 +116,8 @@ export type { GaugeProps, GaugeStyle } from "./components/gauge/gauge"
 export { Gauge } from "./components/gauge/gauge"
 export type { GroupBoxProps } from "./components/group-box/group-box"
 export { GroupBox } from "./components/group-box/group-box"
+export type { HeadingProps } from "./components/heading/heading"
+export { Heading } from "./components/heading/heading"
 export type { LabelProps, LabelVariant } from "./components/label/label"
 export { Label } from "./components/label/label"
 export type { LabeledContentAlign, LabeledContentProps } from "./components/labeled-content/labeled-content"
@@ -150,6 +153,14 @@ export type {
 export { Menu } from "./components/menu/menu"
 export type { MinimizableBarRegionProps } from "./components/minimizable-bar-region/minimizable-bar-region"
 export { MinimizableBarRegion } from "./components/minimizable-bar-region/minimizable-bar-region"
+export type {
+  NavigationSplitViewBarOptions,
+  NavigationSplitViewProps,
+  NavigationSplitViewSlot,
+} from "./components/navigation-split-view/navigation-split-view"
+export { NavigationSplitView } from "./components/navigation-split-view/navigation-split-view"
+export type { NavigationStackController, NavigationStackProps } from "./components/navigation-stack/navigation-stack"
+export { NavigationStack } from "./components/navigation-stack/navigation-stack"
 export type { PageControlProps, PageControlSize } from "./components/page-control/page-control"
 export { PageControl } from "./components/page-control/page-control"
 export type { PanelProps } from "./components/panel/panel"
@@ -197,13 +208,30 @@ export type { SliderProps, SliderVariant } from "./components/slider/slider"
 export { Slider } from "./components/slider/slider"
 export type { StepperCallbackProps, StepperProps, StepperValueProps } from "./components/stepper/stepper"
 export { Stepper } from "./components/stepper/stepper"
+export type {
+  TableColumn,
+  TableColumnCustomization,
+  TableColumnWidth,
+  TableDataBaseProps,
+  TableDragDropOptions,
+  TableDragItem,
+  TableDropPosition,
+  TableDropRequest,
+  TableLabels,
+  TableProps,
+  TableRenderRow,
+  TableSortDescriptor,
+} from "./components/table/table"
+export { TABLE_COLUMN_WIDTHS, Table } from "./components/table/table"
 export type { TabsItemProps, TabsProps } from "./components/tabs/tabs"
 export { Tabs } from "./components/tabs/tabs"
 export type {
   TextColor,
   TextElement,
+  TextFontDesign,
   TextLineHeight,
   TextProps,
+  TextResponsiveStyle,
   TextStyle,
   TextTracking,
   TextTransform,
@@ -234,6 +262,7 @@ export { DEFAULT_TOOLTIP_DELAY_MS, Tooltip } from "./components/tooltip/tooltip"
 export type { IconName, IconProps } from "./icon"
 export { ICON_NAMES, Icon } from "./icon"
 export type {
+  ComposedProps,
   ControlProps,
   LiquidColor,
   LiquidTint,
@@ -249,6 +278,7 @@ export {
   AdaptiveLayoutProvider,
   useAdaptiveLayoutContext,
   useAdaptiveLayoutInteraction,
+  useNavigationSplitViewContext,
 } from "./shared/adaptive-layout-context"
 export type { AdaptiveRegionTriggerProps } from "./shared/adaptive-region-trigger"
 export type {
@@ -261,8 +291,11 @@ export type {
   AdaptivePresentationChange,
   AdaptiveScrollBehavior,
   AdaptiveStateChange,
-  UseAdaptiveAppLayoutOptions,
-} from "./shared/use-adaptive-app-layout"
-export { useAdaptiveAppLayout } from "./shared/use-adaptive-app-layout"
+  NavigationSplitViewColumn,
+  NavigationSplitViewController,
+  NavigationSplitViewVisibility,
+  UseNavigationSplitViewOptions,
+} from "./shared/use-navigation-split-view"
+export { useNavigationSplitView } from "./shared/use-navigation-split-view"
 export type { Size } from "./sizing"
 export { SIZE_SCALE } from "./sizing"

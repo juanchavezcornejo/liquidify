@@ -319,7 +319,7 @@ describe("GroupBox — nesting (fill elevation)", () => {
     // the nested step is a pure CSS-cascade consequence of composition, with
     // no prop/data-attribute involved (spec ## Anatomy).
     const css = readFileSync(join(import.meta.dirname, "..", "..", "styles.css"), "utf8")
-    const topLevelRule = css.match(/\.lq-group-box\s*\{[^}]*\}/)?.[0] ?? ""
+    const topLevelRule = css.match(/\.lq-group-box\.lq-card\s*\{[^}]*\}/)?.[0] ?? ""
     const nestedRule = css.match(/\.lq-group-box \.lq-group-box\s*\{[^}]*\}/)?.[0] ?? ""
     expect(topLevelRule, "top-level .lq-group-box rule not found").not.toBe("")
     expect(nestedRule, ".lq-group-box .lq-group-box descendant rule not found").not.toBe("")
@@ -338,7 +338,7 @@ describe("GroupBox — nesting (fill elevation)", () => {
     // so it is correctly excluded from padding_symmetry's MOVING_THUMB_REGISTRY
     // and must never declare (or reintroduce) fake track-h/thumb-h anchors.
     const css = readFileSync(join(import.meta.dirname, "..", "..", "styles.css"), "utf8")
-    const topLevelRule = css.match(/\.lq-group-box\s*\{[^}]*\}/)?.[0] ?? ""
+    const topLevelRule = css.match(/\.lq-group-box\.lq-card\s*\{[^}]*\}/)?.[0] ?? ""
     expect(topLevelRule).not.toContain("--lq-group-box-track-h")
     expect(topLevelRule).not.toContain("--lq-group-box-thumb-h")
     expect(css).not.toContain("--lq-group-box-track-h")

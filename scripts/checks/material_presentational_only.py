@@ -43,7 +43,7 @@ from scripts.checks._component_ast import (
 from scripts.checks.shared_props_base import _ancestor_interfaces
 from scripts.lib.report import Report
 
-CONTROL_BASES = {"ControlProps", "SizedControlProps"}
+CONTROL_BASES = {"ControlProps", "SizedControlProps", "ComposedProps"}
 PRESENTATIONAL_BASE = "PresentationalProps"
 PROVIDER_TAG = "Material"
 FORBIDDEN_CONTROL_PROPS = ("material", "perf")

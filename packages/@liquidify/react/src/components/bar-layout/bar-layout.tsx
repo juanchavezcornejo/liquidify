@@ -5,7 +5,7 @@ import type { ControlProps } from "../../liquid-component-props"
 import { useAdaptiveLayoutContext } from "../../shared/adaptive-layout-context"
 import { useForwardedRef } from "../../shared/merge-refs"
 import { resolveLayoutSlot } from "../../shared/resolve-layout-slot"
-import type { AdaptiveLayoutController } from "../../shared/use-adaptive-app-layout"
+import type { AdaptiveLayoutController } from "../../shared/use-navigation-split-view"
 
 /** Render functions run during render and may return null to leave a slot empty. */
 export type LayoutSlot = ReactNode | ((layout: AdaptiveLayoutController | null) => ReactNode)

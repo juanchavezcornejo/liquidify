@@ -121,3 +121,23 @@ def repo_root() -> Path:
         capture_output=True, text=True, check=True,
     )
     return Path(result.stdout.strip())
+
+
+def validation_files(base: str = "") -> list[Path]:
+    """Existing files built by local gates: push range plus working-tree edits.
+
+    A hook checks the working tree, not a detached copy of HEAD. Include local
+    edits and new files so manifests and their lockfiles are checked together;
+    omit paths removed since the base instead of parsing nonexistent sources.
+    """
+    commands = [
+        ["git", "diff", "--name-only", "--diff-filter=ACMR", f"{base}..HEAD"]
+        if base else ["git", "ls-files"],
+        ["git", "diff", "--name-only", "--diff-filter=ACMR", "HEAD"],
+        ["git", "ls-files", "--others", "--exclude-standard"],
+    ]
+    files: set[Path] = set()
+    for command in commands:
+        result = subprocess.run(command, capture_output=True, text=True, check=True)
+        files.update(Path(name) for name in result.stdout.splitlines() if name)
+    return sorted(path for path in files if path.is_file())

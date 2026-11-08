@@ -1,6 +1,6 @@
 # Reusable glass mitosis
 
-[Open the interactive demo](http://localhost:6006/?path=/story/motion-mitosis--playground), or scroll the [adaptive layout](http://localhost:6006/?path=/story/templates-adaptive-app-layout--adaptive).
+[Open the interactive demo](http://localhost:6006/?path=/story/motion-mitosis--playground), or scroll the [adaptive layout](http://localhost:6006/?path=/story/templates-navigation-split-view--adaptive).
 
 [Open the panels, buttons, and fields demo](http://localhost:6006/?path=/story/motion-mitosis--surfaces) for upward and downward expansion, preserved drafts, and nested surfaces.
 
@@ -133,7 +133,7 @@ This is intended for small control clusters and panels, not lists with hundreds 
 
 Reserve a stable layout envelope to anchor a trigger (as the demo does). The decorative paint box follows the animated surfaces beyond the group's layout bounds, but cannot escape clipping on an ancestor. Do not add CSS transitions to item layout geometry—the spring already handles that motion. A group height or width transition can otherwise fight measurements. Initial HTML includes real controls and their individual material without motion; shared paint takes over after client measurement. No client JavaScript is required for the initial control markup or static glass.
 
-The adaptive template uses this primitive through `MinimizableBarRegion` for default bottom navigation and explicitly enrolled trailing actions, bottom destinations, and search. `useScrollChrome` owns scroll intent and the expanded/minimized/hidden presentation targets; the motion engine owns geometry and interrupted springs. Wide layouts stay expanded unless opted in. The sidebar remains independent and never enrolls in a bar morph group. See [the template contract](./adaptive-app-layouts.md#scroll-minimization-contract) for callbacks, focus, custom regions, and limitations.
+The adaptive template uses this primitive through `MinimizableBarRegion` for default bottom navigation and explicitly enrolled trailing actions, bottom destinations, and search. `useScrollChrome` owns scroll intent and the expanded/minimized/hidden presentation targets; the motion engine owns geometry and interrupted springs. Wide layouts stay expanded unless opted in. The sidebar remains independent and never enrolls in a bar morph group. See [the template contract](./navigation-split-views.md#scroll-minimization-contract) for callbacks, focus, custom regions, and limitations.
 
 See `apps/playground/src/stories/GlassMorph.stories.tsx` for separated/united/compact arrangements and `packages/@liquidify/motion/src/GlassMorphGroup.tsx` for the implementation. Tests cover geometry, interrupted springs, cleanup, reduced motion, focus recovery, and Chromium/WebKit interactions.
 
