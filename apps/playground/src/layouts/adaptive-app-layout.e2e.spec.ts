@@ -144,16 +144,18 @@ test("both bars fill available space and preserve focus paint @browser-matrix", 
   await page.getByRole("button", { name: "Search books" }).click()
   for (const selector of [".lq-adaptive-toolbar > .lq-bar-layout", ".lq-adaptive-bottom-bar"]) {
     const bar = page.locator(selector)
-    const bounds = (await bar.boundingBox())!
-    const center = (await bar.locator(".lq-bar-layout-center").boundingBox())!
-    const items = (await bar.locator(".lq-bar-layout-end .lq-bar-layout-items").boundingBox())!
-    if (selector === ".lq-adaptive-bottom-bar") {
-      const start = (await bar.locator(".lq-bar-layout-start .lq-bar-layout-items").boundingBox())!
-      expect(center.x - start.x - start.width).toBeCloseTo(16, 0)
-    } else {
-      expect(center.x).toBe(bounds.x)
-    }
-    expect(items.x - center.x - center.width).toBeCloseTo(16, 0)
+    await expect(async () => {
+      const bounds = (await bar.boundingBox())!
+      const center = (await bar.locator(".lq-bar-layout-center").boundingBox())!
+      const items = (await bar.locator(".lq-bar-layout-end .lq-bar-layout-items").boundingBox())!
+      if (selector === ".lq-adaptive-bottom-bar") {
+        const start = (await bar.locator(".lq-bar-layout-start .lq-bar-layout-items").boundingBox())!
+        expect(center.x - start.x - start.width).toBeCloseTo(16, 0)
+      } else {
+        expect(center.x).toBe(bounds.x)
+      }
+      expect(items.x - center.x - center.width).toBeCloseTo(16, 0)
+    }).toPass()
     const button = bar.getByRole("button").last()
     await button.hover()
     await button.focus()
