@@ -28,7 +28,7 @@ Import `highlightCode` from `@liquidify/react/highlighting/shiki` in a server/bu
 
 ## States
 
-| Current | Event | Next | Effect |
+| From | Event | Next | Effect |
 | --- | --- | --- | --- |
 | idle, copied, failed | copy action | unchanged until result | copy the original source; supersede an earlier request |
 | any | latest request succeeds | copied | announce localized success |
