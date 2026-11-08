@@ -36,6 +36,11 @@ class TestAllowed:
         assert _run({f"{COMP}/toggle/toggle.stories.tsx": _story("Controls/Toggle", "Sizes")}, tmp_path).passed
 
 
+    def test_composed_category_keeps_section_contract(self, tmp_path: Path) -> None:
+        assert _run({f"{COMP}/heading/heading.stories.tsx": _story("Composed/Heading", "Content")}, tmp_path).passed
+        assert not _run({f"{COMP}/heading/heading.stories.tsx": _story("Composed/Heading", "Bogus")}, tmp_path).passed
+
+
 class TestBanned:
     def test_bad_category_blocked(self, tmp_path: Path) -> None:
         assert not _run({f"{COMP}/toggle/toggle.stories.tsx": _story("Components/Toggle", "Sizes")}, tmp_path).passed

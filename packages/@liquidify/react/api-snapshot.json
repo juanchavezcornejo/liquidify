@@ -30,43 +30,28 @@
       "kind": "re-export",
       "typeOnly": true
     },
-    "AdaptiveAppBarOptions": {
-      "from": "./components/adaptive-app-layout/adaptive-app-layout.js",
-      "kind": "re-export",
-      "typeOnly": true
-    },
-    "AdaptiveAppLayout": {
-      "from": "./components/adaptive-app-layout/adaptive-app-layout.js",
-      "kind": "re-export",
-      "typeOnly": false
-    },
-    "AdaptiveAppLayoutProps": {
-      "from": "./components/adaptive-app-layout/adaptive-app-layout.js",
-      "kind": "re-export",
-      "typeOnly": true
-    },
     "AdaptiveBarOptions": {
-      "from": "./shared/use-adaptive-app-layout.js",
+      "from": "./shared/use-navigation-split-view.js",
       "kind": "re-export",
       "typeOnly": true
     },
     "AdaptiveBarPlacement": {
-      "from": "./shared/use-adaptive-app-layout.js",
+      "from": "./shared/use-navigation-split-view.js",
       "kind": "re-export",
       "typeOnly": true
     },
     "AdaptiveBarState": {
-      "from": "./shared/use-adaptive-app-layout.js",
+      "from": "./shared/use-navigation-split-view.js",
       "kind": "re-export",
       "typeOnly": true
     },
     "AdaptiveInteractionTarget": {
-      "from": "./shared/use-adaptive-app-layout.js",
+      "from": "./shared/use-navigation-split-view.js",
       "kind": "re-export",
       "typeOnly": true
     },
     "AdaptiveLayoutController": {
-      "from": "./shared/use-adaptive-app-layout.js",
+      "from": "./shared/use-navigation-split-view.js",
       "kind": "re-export",
       "typeOnly": true
     },
@@ -86,12 +71,12 @@
       "typeOnly": true
     },
     "AdaptiveLayoutReason": {
-      "from": "./shared/use-adaptive-app-layout.js",
+      "from": "./shared/use-navigation-split-view.js",
       "kind": "re-export",
       "typeOnly": true
     },
     "AdaptivePresentationChange": {
-      "from": "./shared/use-adaptive-app-layout.js",
+      "from": "./shared/use-navigation-split-view.js",
       "kind": "re-export",
       "typeOnly": true
     },
@@ -101,12 +86,12 @@
       "typeOnly": true
     },
     "AdaptiveScrollBehavior": {
-      "from": "./shared/use-adaptive-app-layout.js",
+      "from": "./shared/use-navigation-split-view.js",
       "kind": "re-export",
       "typeOnly": true
     },
     "AdaptiveStateChange": {
-      "from": "./shared/use-adaptive-app-layout.js",
+      "from": "./shared/use-navigation-split-view.js",
       "kind": "re-export",
       "typeOnly": true
     },
@@ -215,6 +200,31 @@
       "kind": "re-export",
       "typeOnly": true
     },
+    "Code": {
+      "from": "./components/code/code.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "CodeBlock": {
+      "from": "./components/code-block/code-block.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "CodeBlockProps": {
+      "from": "./components/code-block/code-block.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "CodeProps": {
+      "from": "./components/code/code.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "CodeToken": {
+      "from": "./components/code-block/code-block.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
     "ColorPicker": {
       "from": "./components/color-picker/color-picker.js",
       "kind": "re-export",
@@ -222,6 +232,11 @@
     },
     "ColorPickerProps": {
       "from": "./components/color-picker/color-picker.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "ComposedProps": {
+      "from": "./liquid-component-props.js",
       "kind": "re-export",
       "typeOnly": true
     },
@@ -360,6 +375,16 @@
       "kind": "re-export",
       "typeOnly": true
     },
+    "Figure": {
+      "from": "./components/figure/figure.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "FigureProps": {
+      "from": "./components/figure/figure.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
     "Form": {
       "from": "./components/form/form.js",
       "kind": "re-export",
@@ -402,6 +427,16 @@
     },
     "GroupBoxProps": {
       "from": "./components/group-box/group-box.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "Heading": {
+      "from": "./components/heading/heading.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "HeadingProps": {
+      "from": "./components/heading/heading.js",
       "kind": "re-export",
       "typeOnly": true
     },
@@ -622,6 +657,56 @@
     },
     "MinimizableBarRegionProps": {
       "from": "./components/minimizable-bar-region/minimizable-bar-region.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "NavigationSplitView": {
+      "from": "./components/navigation-split-view/navigation-split-view.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "NavigationSplitViewBarOptions": {
+      "from": "./components/navigation-split-view/navigation-split-view.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "NavigationSplitViewColumn": {
+      "from": "./shared/use-navigation-split-view.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "NavigationSplitViewController": {
+      "from": "./shared/use-navigation-split-view.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "NavigationSplitViewProps": {
+      "from": "./components/navigation-split-view/navigation-split-view.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "NavigationSplitViewSlot": {
+      "from": "./components/navigation-split-view/navigation-split-view.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "NavigationSplitViewVisibility": {
+      "from": "./shared/use-navigation-split-view.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "NavigationStack": {
+      "from": "./components/navigation-stack/navigation-stack.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "NavigationStackController": {
+      "from": "./components/navigation-stack/navigation-stack.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "NavigationStackProps": {
+      "from": "./components/navigation-stack/navigation-stack.js",
       "kind": "re-export",
       "typeOnly": true
     },
@@ -905,10 +990,80 @@
       "kind": "re-export",
       "typeOnly": true
     },
+    "TABLE_COLUMN_WIDTHS": {
+      "from": "./components/table/table.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
     "THEME_SCHEMES": {
       "from": "@liquidify/glass",
       "kind": "re-export",
       "typeOnly": false
+    },
+    "Table": {
+      "from": "./components/table/table.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "TableColumn": {
+      "from": "./components/table/table.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "TableColumnCustomization": {
+      "from": "./components/table/table.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "TableColumnWidth": {
+      "from": "./components/table/table.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "TableDataBaseProps": {
+      "from": "./components/table/table.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "TableDragDropOptions": {
+      "from": "./components/table/table.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "TableDragItem": {
+      "from": "./components/table/table.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "TableDropPosition": {
+      "from": "./components/table/table.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "TableDropRequest": {
+      "from": "./components/table/table.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "TableLabels": {
+      "from": "./components/table/table.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "TableProps": {
+      "from": "./components/table/table.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "TableRenderRow": {
+      "from": "./components/table/table.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "TableSortDescriptor": {
+      "from": "./components/table/table.js",
+      "kind": "re-export",
+      "typeOnly": true
     },
     "Tabs": {
       "from": "./components/tabs/tabs.js",
@@ -995,12 +1150,22 @@
       "kind": "re-export",
       "typeOnly": true
     },
+    "TextFontDesign": {
+      "from": "./components/text/text.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
     "TextLineHeight": {
       "from": "./components/text/text.js",
       "kind": "re-export",
       "typeOnly": true
     },
     "TextProps": {
+      "from": "./components/text/text.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "TextResponsiveStyle": {
       "from": "./components/text/text.js",
       "kind": "re-export",
       "typeOnly": true
@@ -1090,15 +1255,10 @@
       "kind": "re-export",
       "typeOnly": true
     },
-    "UseAdaptiveAppLayoutOptions": {
-      "from": "./shared/use-adaptive-app-layout.js",
+    "UseNavigationSplitViewOptions": {
+      "from": "./shared/use-navigation-split-view.js",
       "kind": "re-export",
       "typeOnly": true
-    },
-    "useAdaptiveAppLayout": {
-      "from": "./shared/use-adaptive-app-layout.js",
-      "kind": "re-export",
-      "typeOnly": false
     },
     "useAdaptiveLayoutContext": {
       "from": "./shared/adaptive-layout-context.js",
@@ -1106,6 +1266,16 @@
       "typeOnly": false
     },
     "useAdaptiveLayoutInteraction": {
+      "from": "./shared/adaptive-layout-context.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "useNavigationSplitView": {
+      "from": "./shared/use-navigation-split-view.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "useNavigationSplitViewContext": {
       "from": "./shared/adaptive-layout-context.js",
       "kind": "re-export",
       "typeOnly": false
@@ -1151,103 +1321,6 @@
       "from": "../../liquid-component-props.js",
       "kind": "re-export",
       "typeOnly": true
-    }
-  },
-  "./adaptive-app-layout": {
-    "AdaptiveAppBarOptions": {
-      "from": "../components/adaptive-app-layout/adaptive-app-layout.js",
-      "kind": "re-export",
-      "typeOnly": true
-    },
-    "AdaptiveAppLayout": {
-      "from": "../components/adaptive-app-layout/adaptive-app-layout.js",
-      "kind": "re-export",
-      "typeOnly": false
-    },
-    "AdaptiveAppLayoutProps": {
-      "from": "../components/adaptive-app-layout/adaptive-app-layout.js",
-      "kind": "re-export",
-      "typeOnly": true
-    },
-    "AdaptiveBarOptions": {
-      "from": "../shared/use-adaptive-app-layout.js",
-      "kind": "re-export",
-      "typeOnly": true
-    },
-    "AdaptiveBarPlacement": {
-      "from": "../shared/use-adaptive-app-layout.js",
-      "kind": "re-export",
-      "typeOnly": true
-    },
-    "AdaptiveBarState": {
-      "from": "../shared/use-adaptive-app-layout.js",
-      "kind": "re-export",
-      "typeOnly": true
-    },
-    "AdaptiveInteractionTarget": {
-      "from": "../shared/use-adaptive-app-layout.js",
-      "kind": "re-export",
-      "typeOnly": true
-    },
-    "AdaptiveLayoutController": {
-      "from": "../shared/use-adaptive-app-layout.js",
-      "kind": "re-export",
-      "typeOnly": true
-    },
-    "AdaptiveLayoutInteractionOptions": {
-      "from": "../shared/adaptive-layout-context.js",
-      "kind": "re-export",
-      "typeOnly": true
-    },
-    "AdaptiveLayoutProvider": {
-      "from": "../shared/adaptive-layout-context.js",
-      "kind": "re-export",
-      "typeOnly": false
-    },
-    "AdaptiveLayoutProviderProps": {
-      "from": "../shared/adaptive-layout-context.js",
-      "kind": "re-export",
-      "typeOnly": true
-    },
-    "AdaptiveLayoutReason": {
-      "from": "../shared/use-adaptive-app-layout.js",
-      "kind": "re-export",
-      "typeOnly": true
-    },
-    "AdaptivePresentationChange": {
-      "from": "../shared/use-adaptive-app-layout.js",
-      "kind": "re-export",
-      "typeOnly": true
-    },
-    "AdaptiveScrollBehavior": {
-      "from": "../shared/use-adaptive-app-layout.js",
-      "kind": "re-export",
-      "typeOnly": true
-    },
-    "AdaptiveStateChange": {
-      "from": "../shared/use-adaptive-app-layout.js",
-      "kind": "re-export",
-      "typeOnly": true
-    },
-    "UseAdaptiveAppLayoutOptions": {
-      "from": "../shared/use-adaptive-app-layout.js",
-      "kind": "re-export",
-      "typeOnly": true
-    },
-    "useAdaptiveAppLayout": {
-      "from": "../shared/use-adaptive-app-layout.js",
-      "kind": "re-export",
-      "typeOnly": false
-    },
-    "useAdaptiveLayoutContext": {
-      "from": "../shared/adaptive-layout-context.js",
-      "kind": "re-export",
-      "typeOnly": false
-    },
-    "useAdaptiveLayoutInteraction": {
-      "from": "../shared/adaptive-layout-context.js",
-      "kind": "re-export",
-      "typeOnly": false
     }
   },
   "./alert": {
@@ -1398,6 +1471,35 @@
       "from": "../../liquid-component-props.js",
       "kind": "re-export",
       "typeOnly": true
+    }
+  },
+  "./code": {
+    "Code": {
+      "kind": "function",
+      "signature": "export declare function Code({ className, ...props }: CodeProps): import(\"react\").JSX.Element;",
+      "typeOnly": false
+    },
+    "CodeProps": {
+      "kind": "interface",
+      "signature": "export interface CodeProps extends ComposedProps<HTMLElement>, Omit<ComponentPropsWithRef<\"code\">, \"style\" | \"className\" | \"ref\"> { }",
+      "typeOnly": false
+    }
+  },
+  "./code-block": {
+    "CodeBlock": {
+      "kind": "function",
+      "signature": "export declare function CodeBlock({ source, tokens, language, filename, languageLabel, actions, footer, showCopyButton, labels, className, ...props }: CodeBlockProps): import(\"react\").JSX.Element;",
+      "typeOnly": false
+    },
+    "CodeBlockProps": {
+      "kind": "interface",
+      "signature": "export interface CodeBlockProps extends ComposedProps<HTMLDivElement>, Omit<ComponentPropsWithRef<\"div\">, \"children\" | \"style\" | \"className\" | \"ref\"> { /** Original source, rendered and copied without normalization. */ readonly source: string; /** Precomputed tokens whose combined content must equal source. @defaultValue `undefined` */ readonly tokens?: readonly CodeToken[]; /** Informational language identifier. @defaultValue `\"text\"` */ readonly language?: string; /** Optional filename in the frame header. @defaultValue `undefined` */ readonly filename?: string; /** Caller-supplied language display label. @defaultValue `undefined` */ readonly languageLabel?: ReactNode; /** Header actions composed by the caller. @defaultValue `undefined` */ readonly actions?: ReactNode; /** Content after the source frame. @defaultValue `undefined` */ readonly footer?: ReactNode; /** Whether to render the clipboard action. @defaultValue `true` */ readonly showCopyButton?: boolean; /** Localized action, feedback and accessible labels. @defaultValue English labels */ readonly labels?: { readonly copy: string; readonly copied: string; readonly copyFailed: string; readonly code: string; }; }",
+      "typeOnly": false
+    },
+    "CodeToken": {
+      "kind": "interface",
+      "signature": "export interface CodeToken { readonly content: string; /** Semantic highlighting token. @defaultValue `undefined` */ readonly kind?: string; }",
+      "typeOnly": false
     }
   },
   "./color-picker": {
@@ -1623,6 +1725,18 @@
       "typeOnly": true
     }
   },
+  "./figure": {
+    "Figure": {
+      "kind": "function",
+      "signature": "export declare function Figure({ caption, captionProps, id, className, children, ...props }: FigureProps): import(\"react\").JSX.Element;",
+      "typeOnly": false
+    },
+    "FigureProps": {
+      "kind": "interface",
+      "signature": "export interface FigureProps extends ComposedProps<HTMLElement>, Omit<ComponentPropsWithRef<\"figure\">, \"style\" | \"className\" | \"ref\"> { /** Visible caption associated with the figure. @defaultValue `undefined` */ readonly caption?: ReactNode; /** Typography overrides for a plain-text caption. @defaultValue `undefined` */ readonly captionProps?: LabelProps; }",
+      "typeOnly": false
+    }
+  },
   "./form": {
     "ControlProps": {
       "from": "../../liquid-component-props.js",
@@ -1711,6 +1825,40 @@
     "GroupBoxProps": {
       "kind": "interface",
       "signature": "export interface GroupBoxProps extends ControlProps<HTMLDivElement> { /** * The card's title (SwiftUI `GroupBox(_:content:)` / `GroupBox(content:label:)`). * A `string` routes through the `TextLabel` guard into an internal `Text` * (`variant=\"headline\"`, `weight=\"semibold\"`, `color=\"secondary\"` by * default, overridable per-instance via `labelProps`) carrying the id the * root's `aria-labelledby` targets. A `ReactNode` (e.g. an icon+text * composite) passes through unwrapped so the caller keeps ownership of its * own typography and icon (`labelProps` has no effect on this shape). * Omitted, or supplied as a non-renderable value (`false` / `null` / * `true` / `\"\"`), renders no label region and no `aria-labelledby` \u2014 an * intentionally unnamed group. */ readonly label?: ReactNode; /** * Per-instance typography override for a `string` `label` (ADR-0028, * charter \u00a72) \u2014 spread last onto the internal `Text` so an explicit value * wins over the `headline`/`semibold`/`secondary` default. No effect when * `label` is a `ReactNode` (passes through `TextLabel` unwrapped) or * omitted/non-renderable. */ readonly labelProps?: LabelProps; /** * The grouped content (SwiftUI `{ \u2026 }` content closure, children role: * `content`) \u2014 content-agnostic: hosts `LabeledContent` rows, a `Toggle`, * a `ProgressIndicator`, or a nested `GroupBox`. */ readonly children: ReactNode; }",
+      "typeOnly": false
+    }
+  },
+  "./heading": {
+    "Heading": {
+      "kind": "function",
+      "signature": "export declare function Heading({ as, variant, className, ...props }: HeadingProps): import(\"react\").JSX.Element;",
+      "typeOnly": false
+    },
+    "HeadingProps": {
+      "kind": "interface",
+      "signature": "export interface HeadingProps extends ComposedProps<HTMLHeadingElement>, Omit<ComponentPropsWithRef<\"h1\">, \"style\" | \"className\" | \"ref\"> { /** Semantic heading level. @defaultValue `\"h2\"` */ readonly as?: \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\"; /** Visual recipe, independent of heading level. @defaultValue inferred from `as` */ readonly variant?: TextResponsiveStyle; }",
+      "typeOnly": false
+    }
+  },
+  "./highlighting/shiki": {
+    "CodeToken": {
+      "kind": "interface",
+      "signature": "export interface CodeToken { content: string; kind?: CodeTokenKind; }",
+      "typeOnly": false
+    },
+    "CodeTokenKind": {
+      "kind": "type",
+      "signature": "export type CodeTokenKind = keyof typeof tokenScopes;",
+      "typeOnly": false
+    },
+    "codeLanguage": {
+      "kind": "function",
+      "signature": "export declare function codeLanguage(source: string, language?: string): string;",
+      "typeOnly": false
+    },
+    "highlightCode": {
+      "kind": "function",
+      "signature": "export declare function highlightCode(source: string, language?: string): CodeToken[];",
       "typeOnly": false
     }
   },
@@ -1946,6 +2094,145 @@
       "from": "../components/minimizable-bar-region/minimizable-bar-region.js",
       "kind": "re-export",
       "typeOnly": true
+    }
+  },
+  "./navigation-split-view": {
+    "AdaptiveBarOptions": {
+      "from": "../shared/use-navigation-split-view.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "AdaptiveBarPlacement": {
+      "from": "../shared/use-navigation-split-view.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "AdaptiveBarState": {
+      "from": "../shared/use-navigation-split-view.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "AdaptiveInteractionTarget": {
+      "from": "../shared/use-navigation-split-view.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "AdaptiveLayoutController": {
+      "from": "../shared/use-navigation-split-view.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "AdaptiveLayoutInteractionOptions": {
+      "from": "../shared/adaptive-layout-context.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "AdaptiveLayoutProvider": {
+      "from": "../shared/adaptive-layout-context.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "AdaptiveLayoutProviderProps": {
+      "from": "../shared/adaptive-layout-context.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "AdaptiveLayoutReason": {
+      "from": "../shared/use-navigation-split-view.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "AdaptivePresentationChange": {
+      "from": "../shared/use-navigation-split-view.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "AdaptiveScrollBehavior": {
+      "from": "../shared/use-navigation-split-view.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "AdaptiveStateChange": {
+      "from": "../shared/use-navigation-split-view.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "NavigationSplitView": {
+      "from": "../components/navigation-split-view/navigation-split-view.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "NavigationSplitViewBarOptions": {
+      "from": "../components/navigation-split-view/navigation-split-view.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "NavigationSplitViewColumn": {
+      "from": "../shared/use-navigation-split-view.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "NavigationSplitViewController": {
+      "from": "../shared/use-navigation-split-view.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "NavigationSplitViewProps": {
+      "from": "../components/navigation-split-view/navigation-split-view.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "NavigationSplitViewSlot": {
+      "from": "../components/navigation-split-view/navigation-split-view.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "NavigationSplitViewVisibility": {
+      "from": "../shared/use-navigation-split-view.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "UseNavigationSplitViewOptions": {
+      "from": "../shared/use-navigation-split-view.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "useAdaptiveLayoutContext": {
+      "from": "../shared/adaptive-layout-context.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "useAdaptiveLayoutInteraction": {
+      "from": "../shared/adaptive-layout-context.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "useNavigationSplitView": {
+      "from": "../shared/use-navigation-split-view.js",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    "useNavigationSplitViewContext": {
+      "from": "../shared/adaptive-layout-context.js",
+      "kind": "re-export",
+      "typeOnly": false
+    }
+  },
+  "./navigation-stack": {
+    "NavigationStack": {
+      "kind": "function",
+      "signature": "export declare function NavigationStack<T>({ children, value, defaultValue, onChange, getDestinationKey, renderDestination, backLabel, header, backButton, className, ref, onPointerDownCapture, onClickCapture, onKeyDownCapture, ...props }: NavigationStackProps<T>): import(\"react\").JSX.Element;",
+      "typeOnly": false
+    },
+    "NavigationStackController": {
+      "kind": "interface",
+      "signature": "export interface NavigationStackController<T> { readonly push: (destination: T) => void; readonly back: () => void; readonly replace: (destination: T) => void; readonly popToRoot: () => void; readonly depth: number; readonly path: readonly T[]; }",
+      "typeOnly": false
+    },
+    "NavigationStackProps": {
+      "kind": "type",
+      "signature": "export type NavigationStackProps<T> = ExclusiveState<NavigationStackBaseProps<T>, \"value\", \"defaultValue\">;",
+      "typeOnly": false
     }
   },
   "./page-control": {
@@ -2295,6 +2582,78 @@
       "typeOnly": false
     }
   },
+  "./table": {
+    "TABLE_COLUMN_WIDTHS": {
+      "kind": "value",
+      "signature": "export declare const TABLE_COLUMN_WIDTHS: readonly [\"narrow\", \"regular\", \"medium\", \"wide\", \"extraWide\"];",
+      "typeOnly": false
+    },
+    "Table": {
+      "kind": "function",
+      "signature": "export declare function Table<T = unknown>({ ref, className, ...props }: TableProps<T>): import(\"react\").JSX.Element;",
+      "typeOnly": false
+    },
+    "TableColumn": {
+      "kind": "interface",
+      "signature": "export interface TableColumn<T> { readonly id: string; readonly header: ReactNode; readonly label: string; readonly renderCell: (item: T) => ReactNode; /** Column content alignment. @defaultValue \"automatic\" */ readonly alignment?: \"automatic\" | \"leading\" | \"center\" | \"trailing\" | \"numeric\"; /** Enable sort descriptor requests for this column. @defaultValue false */ readonly sortable?: boolean; /** Preferred width token or bounded width-token range. @defaultValue undefined */ readonly width?: TableColumnWidth | { readonly min?: TableColumnWidth; readonly ideal: TableColumnWidth; readonly max?: TableColumnWidth; }; /** Initial column visibility. @defaultValue \"visible\" */ readonly defaultVisibility?: \"visible\" | \"hidden\"; /** Column operations that callers cannot customize. @defaultValue [] */ readonly disabledCustomization?: readonly (\"reorder\" | \"resize\" | \"visibility\")[]; }",
+      "typeOnly": false
+    },
+    "TableColumnCustomization": {
+      "kind": "interface",
+      "signature": "export interface TableColumnCustomization { readonly order: readonly string[]; readonly hidden: readonly string[]; readonly widths: Readonly<Record<string, TableColumnWidth>>; }",
+      "typeOnly": false
+    },
+    "TableColumnWidth": {
+      "kind": "type",
+      "signature": "export type TableColumnWidth = (typeof TABLE_COLUMN_WIDTHS)[number];",
+      "typeOnly": false
+    },
+    "TableDataBaseProps": {
+      "kind": "interface",
+      "signature": "export interface TableDataBaseProps<T> extends TableBaseProps { readonly items: readonly T[]; readonly columns: readonly TableColumn<T>[]; readonly getRowId: (item: T) => string; /** Semantic children are unavailable in typed-data mode. @defaultValue undefined */ readonly children?: never; /** Accessible row name. @defaultValue getRowId */ readonly getRowLabel?: (item: T) => string; /** Child rows. @defaultValue undefined */ readonly getChildren?: (item: T) => readonly T[] | undefined; /** Selection eligibility. @defaultValue all rows */ readonly isRowSelectable?: (item: T) => boolean; /** Controlled sorting. @defaultValue undefined */ readonly sortOrder?: readonly TableSortDescriptor[]; /** Initial sorting. @defaultValue [] */ readonly defaultSortOrder?: readonly TableSortDescriptor[]; /** Caller owns data sorting. @defaultValue undefined */ readonly onSortOrderChange?: (next: readonly TableSortDescriptor[]) => void; /** Controlled expansion. @defaultValue undefined */ readonly expandedRows?: readonly string[]; /** Initial expansion. @defaultValue [] */ readonly defaultExpandedRows?: readonly string[]; /** Expansion callback. @defaultValue undefined */ readonly onExpandedRowsChange?: (next: readonly string[]) => void; /** Controlled column state. @defaultValue undefined */ readonly columnCustomization?: TableColumnCustomization; /** Initial column state. @defaultValue descriptor defaults */ readonly defaultColumnCustomization?: TableColumnCustomization; /** Column state callback. @defaultValue undefined */ readonly onColumnCustomizationChange?: (next: TableColumnCustomization) => void; /** Column controls. @defaultValue false */ readonly customizable?: boolean; /** Compact layout. @defaultValue \"scroll\" */ readonly compactPresentation?: \"scroll\" | \"firstColumn\"; /** Rich compact first-column cell. @defaultValue undefined */ readonly renderCompactRow?: (item: T) => ReactNode; /** Native row events and attributes. @defaultValue undefined */ readonly getRowProps?: (item: T) => Omit<ComponentPropsWithRef<\"tr\">, \"style\" | \"children\">; /** App-owned actions/context-menu controls. @defaultValue undefined */ readonly renderRowActions?: (item: T) => ReactNode; /** Payload transfer and accessible move actions. @defaultValue undefined */ readonly dragDrop?: TableDragDropOptions<T>; /** Localized feedback. @defaultValue English */ readonly labels?: Partial<TableLabels>; }",
+      "typeOnly": false
+    },
+    "TableDragDropOptions": {
+      "kind": "interface",
+      "signature": "export interface TableDragDropOptions<T> { /** Serialize dragged rows into transferable payloads. @defaultValue undefined */ readonly getDragItems?: (items: readonly T[]) => readonly TableDragItem[]; /** Accepted native data types; omitted accepts any type. @defaultValue undefined */ readonly acceptedTypes?: readonly string[]; /** Validate a target and row-relative insertion position. @defaultValue undefined */ readonly canDrop?: (target: T | null, position: TableDropPosition) => boolean; /** Accept a transfer and update caller-owned data. @defaultValue undefined */ readonly onDrop?: (request: TableDropRequest<T>) => boolean | Promise<boolean>; }",
+      "typeOnly": false
+    },
+    "TableDragItem": {
+      "kind": "interface",
+      "signature": "export interface TableDragItem { readonly type: string; readonly data: string; }",
+      "typeOnly": false
+    },
+    "TableDropPosition": {
+      "kind": "type",
+      "signature": "export type TableDropPosition = \"before\" | \"on\" | \"after\";",
+      "typeOnly": false
+    },
+    "TableDropRequest": {
+      "kind": "interface",
+      "signature": "export interface TableDropRequest<T> { readonly items: readonly TableDragItem[]; readonly files: readonly File[]; readonly sourceIds: readonly string[]; readonly target: T | null; readonly position: TableDropPosition; readonly operation: \"copy\" | \"move\"; }",
+      "typeOnly": false
+    },
+    "TableLabels": {
+      "from": "../../shared/table-labels.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
+    "TableProps": {
+      "kind": "type",
+      "signature": "export type TableProps<T = unknown> = TableSemanticProps | TableDataProps<T>;",
+      "typeOnly": false
+    },
+    "TableRenderRow": {
+      "kind": "type",
+      "signature": "export type TableRenderRow<T> = { item: T; id: string; parent: string | null; children: readonly T[]; visible: boolean; };",
+      "typeOnly": false
+    },
+    "TableSortDescriptor": {
+      "kind": "interface",
+      "signature": "export interface TableSortDescriptor { readonly columnId: string; readonly direction: \"ascending\" | \"descending\"; }",
+      "typeOnly": false
+    }
+  },
   "./tabs": {
     "LiquidColor": {
       "from": "../../liquid-component-props.js",
@@ -2355,7 +2714,7 @@
     },
     "Text": {
       "kind": "value",
-      "signature": "export declare const Text: <As extends TextElement = \"span\">({ children, variant, weight, color, tint, italic, lineHeight, tracking, transform, wrap, as, className, ref: forwardedRef, ...nativeProps }: TextProps<As>) => ReactElement;",
+      "signature": "export declare const Text: <As extends TextElement = \"span\">({ children, variant, responsiveStyle, fontDesign, weight, color, tint, italic, lineHeight, tracking, transform, wrap, as, className, ref: forwardedRef, ...nativeProps }: TextProps<As>) => ReactElement;",
       "typeOnly": false
     },
     "TextColor": {
@@ -2365,7 +2724,12 @@
     },
     "TextElement": {
       "kind": "type",
-      "signature": "export type TextElement = \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"span\" | \"div\" | \"p\" | \"b\" | \"strong\" | \"i\" | \"em\" | \"pre\" | \"code\" | \"sup\" | \"sub\";",
+      "signature": "export type TextElement = \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"span\" | \"div\" | \"p\" | \"b\" | \"strong\" | \"i\" | \"em\" | \"pre\" | \"code\" | \"sup\" | \"sub\" | \"figcaption\";",
+      "typeOnly": false
+    },
+    "TextFontDesign": {
+      "kind": "type",
+      "signature": "export type TextFontDesign = \"default\" | \"monospaced\";",
       "typeOnly": false
     },
     "TextLineHeight": {
@@ -2375,12 +2739,17 @@
     },
     "TextProps": {
       "kind": "interface",
-      "signature": "export interface TextProps<As extends TextElement = \"span\"> extends ControlProps<HTMLElementFor<As>>, Omit<HTMLAttributes<HTMLElementFor<As>>, \"color\" | \"style\" | \"className\" | \"children\" | \"dangerouslySetInnerHTML\"> { /** The content to render with the resolved typography. */ readonly children?: ReactNode; /** * The Apple Dynamic Type style \u2014 the primary typographic axis (SwiftUI * `Font.TextStyle`). Resolves size + line-height + letter-spacing together via * the `data-variant` selector. * * @defaultValue `\"body\"` */ readonly variant?: TextStyle; /** * Font weight (SwiftUI `Font.Weight`), resolved to `--lq-font-weight-*` via * `data-weight`. When omitted, the weight baked into {@link TextProps.variant} * applies (e.g. `headline` is semibold); an explicit value overrides it. */ readonly weight?: TextWeight; /** * Apple label-colour hierarchy \u2014 `\"primary\"` (default), `\"secondary\"`, * `\"tertiary\"`, or `\"quaternary\"` (increasing de-emphasis) \u2014 or `\"inherit\"` * to take the colour of the surrounding host. Theme-aware via `light-dark()`; * the `-ic` increased-contrast variants apply automatically through the token * cascade. Ignored when {@link TextProps.tint} is set. * * `\"inherit\"` is the seam for a Text nested inside a colour-bearing element * (an accent picker trigger, a state-recoloured toggle-button label): it emits * `data-color=\"inherit\"` so the type inherits the host's colour instead of * forcing a label-hierarchy colour (ADR-0028). * * @defaultValue `\"primary\"` */ readonly color?: TextColor; /** * Line height \u2014 a named leading scale (the SwiftUI `.lineSpacing(_:)` analogue). * Overrides the variant's baked line-height via `data-leading` \u2192 * `--lq-line-height-*`. When omitted, the variant's own leading applies. */ readonly lineHeight?: TextLineHeight; /** * Letter-spacing \u2014 a named tracking scale (the SwiftUI `.tracking(_:)` analogue). * Overrides the variant's baked tracking via `data-tracking` \u2192 * `--lq-letter-spacing-*`. When omitted, the variant's own tracking applies. */ readonly tracking?: TextTracking; /** * Text case \u2014 the SwiftUI `.textCase(_:)` analogue; CSS `text-transform` via * `data-transform`. When omitted, the text renders as authored. */ readonly transform?: TextTransform; /** * Wrapping behaviour via `data-wrap`: `\"nowrap\"` (single line), `\"balance\"` / * `\"pretty\"` (CSS `text-wrap`), or `\"breakWord\"` (break long unbreakable * strings). When omitted, text wraps normally. */ readonly wrap?: TextWrap; /** * Optional system-colour text \u2014 the SwiftUI `.foregroundStyle(Color.<hue>)` * analogue, drawn from the restricted thirteen-hue {@link LiquidColor} palette * and resolved via the shared `[data-tint]` \u2192 `--lq-tint-current` map. When set, * it overrides {@link TextProps.color}. */ readonly tint?: LiquidColor; /** * Italic styling (SwiftUI `.italic()`) \u2014 `font-style: italic` via `data-italic`. * * @defaultValue `false` */ readonly italic?: boolean; /** * The rendered HTML element \u2014 polymorphic over the inline/block typographic * set, so Text carries the right semantics (`<p>`, `<strong>`, `<code>`, \u2026). * Drives the {@link TextProps.ref} target type: `<Text as=\"p\">` narrows * `ref` to `Ref<HTMLParagraphElement>`, not a bare `Ref<HTMLElement>`. * * @defaultValue `\"span\"` */ readonly as?: As; /** * Forwarded ref to the rendered element \u2014 its type is conditional on * {@link TextProps.as} via {@link HTMLElementFor}: `HTMLSpanElement` by * default, `HTMLParagraphElement` for `as=\"p\"`, `HTMLPreElement` for * `as=\"pre\"`, `HTMLDivElement` for `as=\"div\"`, and `HTMLElement` for the * remaining inline tags (`b \u00b7 strong \u00b7 i \u00b7 em \u00b7 code \u00b7 sup \u00b7 sub`) \u2014 never a * bare `Ref<HTMLElement>` (charter \u00a74). */ readonly ref?: Ref<HTMLElementFor<As>>; }",
+      "signature": "export interface TextProps<As extends TextElement = \"span\"> extends ControlProps<HTMLElementFor<As>>, Omit<HTMLAttributes<HTMLElementFor<As>>, \"color\" | \"style\" | \"className\" | \"children\" | \"dangerouslySetInnerHTML\"> { /** The content to render with the resolved typography. */ readonly children?: ReactNode; /** * The Apple Dynamic Type style \u2014 the primary typographic axis (SwiftUI * `Font.TextStyle`). Resolves size + line-height + letter-spacing together via * the `data-variant` selector. * * @defaultValue `\"body\"` */ readonly variant?: TextStyle; /** * Optional responsive web typography recipe. Resolves the recipe's font size * at CSS breakpoints without measuring the viewport during render. * @defaultValue `undefined` */ readonly responsiveStyle?: TextResponsiveStyle; /** * The font family design; monospaced is suitable for source code. * @defaultValue `\"default\"` */ readonly fontDesign?: TextFontDesign; /** * Font weight (SwiftUI `Font.Weight`), resolved to `--lq-font-weight-*` via * `data-weight`. When omitted, the weight baked into {@link TextProps.variant} * applies (e.g. `headline` is semibold); an explicit value overrides it. */ readonly weight?: TextWeight; /** * Apple label-colour hierarchy \u2014 `\"primary\"` (default), `\"secondary\"`, * `\"tertiary\"`, or `\"quaternary\"` (increasing de-emphasis) \u2014 or `\"inherit\"` * to take the colour of the surrounding host. Theme-aware via `light-dark()`; * the `-ic` increased-contrast variants apply automatically through the token * cascade. Ignored when {@link TextProps.tint} is set. * * `\"inherit\"` is the seam for a Text nested inside a colour-bearing element * (an accent picker trigger, a state-recoloured toggle-button label): it emits * `data-color=\"inherit\"` so the type inherits the host's colour instead of * forcing a label-hierarchy colour (ADR-0028). * * @defaultValue `\"primary\"` */ readonly color?: TextColor; /** * Line height \u2014 a named leading scale (the SwiftUI `.lineSpacing(_:)` analogue). * Overrides the variant's baked line-height via `data-leading` \u2192 * `--lq-line-height-*`. When omitted, the variant's own leading applies. */ readonly lineHeight?: TextLineHeight; /** * Letter-spacing \u2014 a named tracking scale (the SwiftUI `.tracking(_:)` analogue). * Overrides the variant's baked tracking via `data-tracking` \u2192 * `--lq-letter-spacing-*`. When omitted, the variant's own tracking applies. */ readonly tracking?: TextTracking; /** * Text case \u2014 the SwiftUI `.textCase(_:)` analogue; CSS `text-transform` via * `data-transform`. When omitted, the text renders as authored. */ readonly transform?: TextTransform; /** * Wrapping behaviour via `data-wrap`: `\"nowrap\"` (single line), `\"balance\"` / * `\"pretty\"` (CSS `text-wrap`), or `\"breakWord\"` (break long unbreakable * strings). When omitted, text wraps normally. */ readonly wrap?: TextWrap; /** * Optional system-colour text \u2014 the SwiftUI `.foregroundStyle(Color.<hue>)` * analogue, drawn from the restricted thirteen-hue {@link LiquidColor} palette * and resolved via the shared `[data-tint]` \u2192 `--lq-tint-current` map. When set, * it overrides {@link TextProps.color}. */ readonly tint?: LiquidColor; /** * Italic styling (SwiftUI `.italic()`) \u2014 `font-style: italic` via `data-italic`. * * @defaultValue `false` */ readonly italic?: boolean; /** * The rendered HTML element \u2014 polymorphic over the inline/block typographic * set, so Text carries the right semantics (`<p>`, `<strong>`, `<code>`, \u2026). * Drives the {@link TextProps.ref} target type: `<Text as=\"p\">` narrows * `ref` to `Ref<HTMLParagraphElement>`, not a bare `Ref<HTMLElement>`. * * @defaultValue `\"span\"` */ readonly as?: As; /** * Forwarded ref to the rendered element \u2014 its type is conditional on * {@link TextProps.as} via {@link HTMLElementFor}: `HTMLSpanElement` by * default, `HTMLParagraphElement` for `as=\"p\"`, `HTMLPreElement` for * `as=\"pre\"`, `HTMLDivElement` for `as=\"div\"`, and `HTMLElement` for the * remaining inline tags (`b \u00b7 strong \u00b7 i \u00b7 em \u00b7 code \u00b7 sup \u00b7 sub`) \u2014 never a * bare `Ref<HTMLElement>` (charter \u00a74). */ readonly ref?: Ref<HTMLElementFor<As>>; }",
+      "typeOnly": false
+    },
+    "TextResponsiveStyle": {
+      "kind": "type",
+      "signature": "export type TextResponsiveStyle = \"title\" | \"section\" | \"subsection\" | \"hero\" | \"display\";",
       "typeOnly": false
     },
     "TextStyle": {
       "kind": "type",
-      "signature": "export type TextStyle = \"largeTitle\" | \"title\" | \"title2\" | \"title3\" | \"headline\" | \"subheadline\" | \"body\" | \"callout\" | \"footnote\" | \"caption\" | \"caption2\";",
+      "signature": "export type TextStyle = \"inherit\" | \"largeTitle\" | \"title\" | \"title2\" | \"title3\" | \"headline\" | \"subheadline\" | \"body\" | \"callout\" | \"footnote\" | \"caption\" | \"caption2\";",
       "typeOnly": false
     },
     "TextTracking": {

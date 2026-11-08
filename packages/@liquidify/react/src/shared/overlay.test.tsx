@@ -23,6 +23,7 @@
 import { Theme } from "@liquidify/glass"
 import { cleanup, fireEvent, render } from "@testing-library/react"
 import { type ReactElement, StrictMode, useState } from "react"
+import { renderToString } from "react-dom/server"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { Overlay } from "./overlay"
 
@@ -312,7 +313,7 @@ describe("Overlay — focus trap", () => {
     expect(document.activeElement).toHaveTextContent("last")
   })
 
-  it("Tab in the middle of the ring is left to the browser (no wrap)", () => {
+  it("Tab in the middle of the ring advances without relying on browser defaults", () => {
     render(
       <Overlay defaultOpen>
         <button type="button">a</button>
@@ -323,8 +324,8 @@ describe("Overlay — focus trap", () => {
     const b = document.body.querySelectorAll("button")[1] as HTMLElement
     b.focus()
     fireEvent.keyDown(document.querySelector(".lq-overlay") as Element, { key: "Tab" })
-    // Not at an edge → Overlay does not move focus.
-    expect(document.activeElement).toHaveTextContent("b")
+    // jsdom has no native Tab action, matching browsers that skip these controls.
+    expect(document.activeElement).toHaveTextContent("c")
   })
 
   it("Tab with no focusable children keeps focus on the panel", () => {
@@ -767,4 +768,222 @@ describe("Overlay — exit animation", () => {
     fireEvent.animationEnd(document.querySelector(".lq-overlay-panel") as Element)
     expect(document.querySelector(".lq-overlay")).toBeInTheDocument()
   })
+})
+
+describe("Overlay — navigation and nested ownership", () => {
+  it("excludes inert and hidden screen controls from the focus ring", () => {
+    render(
+      <Overlay defaultOpen>
+        <button type="button">First</button>
+        <div inert>
+          <button type="button">Inactive</button>
+        </div>
+        <button type="button">Last</button>
+        <div aria-hidden="true">
+          <button type="button">Hidden</button>
+        </div>
+      </Overlay>,
+    )
+    const buttons = Array.from(document.querySelectorAll("button"))
+    buttons[2]?.focus()
+    fireEvent.keyDown(document, { key: "Tab" })
+    expect(buttons[0]).toHaveFocus()
+    fireEvent.keyDown(document, { key: "Tab", shiftKey: true })
+    expect(buttons[2]).toHaveFocus()
+  })
+  it("dismisses only the frontmost overlay on Escape or outside pointer", () => {
+    const outer = vi.fn(),
+      inner = vi.fn()
+    render(
+      <Overlay open onOpenChange={outer}>
+        <button type="button">Outer</button>
+        <Overlay open onOpenChange={inner}>
+          <button type="button">Inner</button>
+        </Overlay>
+      </Overlay>,
+    )
+    fireEvent.keyDown(document, { key: "Escape" })
+    expect(inner).toHaveBeenCalledWith(false)
+    expect(outer).not.toHaveBeenCalled()
+    inner.mockClear()
+    fireEvent.pointerDown(document.body)
+    expect(inner).toHaveBeenCalledWith(false)
+    expect(outer).not.toHaveBeenCalled()
+  })
+})
+
+it("contains repeated forward and reverse traversal while skipping unavailable controls", () => {
+  const { container } = render(
+    <Overlay defaultOpen>
+      <div role="dialog" aria-label="Navigation">
+        {/* biome-ignore lint/a11y/noPositiveTabindex: Verifies native positive-tabindex ordering supplied by a consumer. */}
+        <button type="button" tabIndex={2}>
+          Second priority
+        </button>
+        {/* biome-ignore lint/a11y/noPositiveTabindex: Verifies native positive-tabindex ordering supplied by a consumer. */}
+        <button type="button" tabIndex={1}>
+          First priority
+        </button>
+        <button type="button" disabled>
+          Disabled
+        </button>
+        <button type="button" tabIndex={-1}>
+          Programmatic only
+        </button>
+        <div hidden>
+          <button type="button">Hidden</button>
+        </div>
+        <div aria-hidden="true">
+          <button type="button">Inactive</button>
+        </div>
+        <button type="button">Ordinary</button>
+        <input type="radio" name="choice" aria-label="First choice" />
+        <input type="radio" name="choice" aria-label="Selected choice" defaultChecked />
+      </div>
+    </Overlay>,
+  )
+  const dialog = document.querySelector('[role="dialog"]') as HTMLElement
+  const allowed = ["First priority", "Second priority", "Ordinary", "Selected choice"]
+  for (const backwards of [false, true]) {
+    for (let index = 0; index < 30; index++) {
+      const event = new KeyboardEvent("keydown", {
+        key: "Tab",
+        shiftKey: backwards,
+        bubbles: true,
+        cancelable: true,
+      })
+      document.activeElement?.dispatchEvent(event)
+      expect(event.defaultPrevented).toBe(true)
+      expect(dialog.contains(document.activeElement)).toBe(true)
+      const active = document.activeElement as HTMLElement
+      expect(allowed).toContain(active.getAttribute("aria-label") ?? active.textContent)
+    }
+  }
+  expect(container).toBeEmptyDOMElement()
+})
+
+it("keeps contenteditable and disclosure summaries in the native focus sequence", () => {
+  render(
+    <Overlay defaultOpen>
+      <button type="button">Start</button>
+      {/* biome-ignore lint/a11y/useSemanticElements: Exercises a rich editor host rather than a text input. */}
+      {/* biome-ignore lint/a11y/useFocusableInteractive: Native contenteditable hosts are sequentially focusable without tabindex. */}
+      <div role="textbox" contentEditable suppressContentEditableWarning aria-label="Editor">
+        Edit here
+        <div contentEditable suppressContentEditableWarning>
+          Nested editor
+        </div>
+      </div>
+      <details>
+        <summary>Details</summary>
+        <button type="button">Closed detail action</button>
+      </details>
+      <button type="button">End</button>
+    </Overlay>,
+  )
+  const editor = document.querySelector('[aria-label="Editor"]') as HTMLElement
+  const summary = document.querySelector("summary") as HTMLElement
+  fireEvent.keyDown(document, { key: "Tab" })
+  expect(editor).toHaveFocus()
+  fireEvent.keyDown(document, { key: "Tab" })
+  expect(summary).toHaveFocus()
+  fireEvent.keyDown(document, { key: "Tab" })
+  expect(document.activeElement).toHaveTextContent("End")
+  fireEvent.keyDown(document, { key: "Tab", shiftKey: true })
+  expect(summary).toHaveFocus()
+})
+
+it.each(["audio", "video", "iframe", "object", "embed"] as const)(
+  "includes the native %s host in sequential focus",
+  (tag) => {
+    const host = document.createElement(tag)
+    if (tag === "audio" || tag === "video") host.setAttribute("controls", "")
+    // Media internals and frame documents are browser-owned; jsdom can verify
+    // that the trap reaches the host without trying to emulate their controls.
+    const focus = vi.spyOn(host, "focus").mockImplementation(() => {})
+    const { unmount } = render(
+      <Overlay defaultOpen>
+        <button type="button">Start</button>
+        <div data-native-host />
+        <button type="button">End</button>
+      </Overlay>,
+    )
+    document.querySelector("[data-native-host]")?.append(host)
+    fireEvent.keyDown(document, { key: "Tab" })
+    expect(focus).toHaveBeenCalledOnce()
+    expect(document.activeElement).toHaveTextContent("End")
+    unmount()
+  },
+)
+
+it("lets a descendant consume Escape without dismissing either overlay", () => {
+  const outer = vi.fn(),
+    inner = vi.fn()
+  render(
+    <Overlay open onOpenChange={outer}>
+      <Overlay open onOpenChange={inner}>
+        <input
+          aria-label="Draft"
+          onKeyDown={(event) => {
+            if (event.key === "Escape") event.preventDefault()
+          }}
+        />
+      </Overlay>
+    </Overlay>,
+  )
+  fireEvent.keyDown(document.querySelector("input") as HTMLInputElement, { key: "Escape" })
+  expect(inner).not.toHaveBeenCalled()
+  expect(outer).not.toHaveBeenCalled()
+})
+
+it("skips controls hidden by ancestor CSS and non-primary summaries", () => {
+  const stylesheet = document.createElement("style")
+  stylesheet.textContent = ".test-hidden-ancestor { display: none; }"
+  document.head.append(stylesheet)
+  try {
+    render(
+      <Overlay defaultOpen>
+        <button type="button">Start</button>
+        <div className="test-hidden-ancestor">
+          <button type="button">CSS hidden</button>
+        </div>
+        <details open>
+          <summary>Primary summary</summary>
+          <summary>Secondary summary</summary>
+        </details>
+        <button type="button">End</button>
+      </Overlay>,
+    )
+    fireEvent.keyDown(document, { key: "Tab" })
+    expect(document.activeElement).toHaveTextContent("Primary summary")
+    fireEvent.keyDown(document, { key: "Tab" })
+    expect(document.activeElement).toHaveTextContent("End")
+  } finally {
+    stylesheet.remove()
+  }
+})
+
+it("retains focus on the modal panel when every media host rejects focus", () => {
+  render(
+    <Overlay defaultOpen>
+      <div data-unloaded-media />
+    </Overlay>,
+  )
+  const host = document.createElement("object")
+  const focus = vi.spyOn(host, "focus").mockImplementation(() => {})
+  document.querySelector("[data-unloaded-media]")?.append(host)
+  fireEvent.keyDown(document, { key: "Tab" })
+  expect(focus).toHaveBeenCalledOnce()
+  expect(document.querySelector(".lq-overlay-panel")).toHaveFocus()
+})
+
+it("emits open content inline during server rendering without a document portal", () => {
+  const html = renderToString(
+    <Overlay open>
+      <p>Server dialog content</p>
+    </Overlay>,
+  )
+  expect(html).toContain("Server dialog content")
+  expect(html).toContain("lq-overlay-panel")
+  expect(document.querySelector(".lq-overlay")).toBeNull()
 })

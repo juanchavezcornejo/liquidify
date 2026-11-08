@@ -66,6 +66,7 @@
   --lq-thumb-lens-w: var(--lq-space-56);
   --lq-thumb-lens-h: var(--lq-space-40);
 }
+
 /* ======================================================================== */
 /* Shared progress-bar geometry (LQ-711) — the pill-radius + default         */
 /* background for the neutral groove and tinted fill bar, shared between the  */
@@ -191,6 +192,7 @@
     var(--lq-color-system-yellow-default-dark, var(--lq-color-accent))
   );
 }
+
 /* ======================================================================== */
 /* LIBRARY FOCUS RING — single source of truth (WCAG 2.2 SC 2.4.13).         */
 /*                                                                          */

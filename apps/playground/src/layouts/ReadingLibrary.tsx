@@ -1,9 +1,9 @@
 import { Button, Icon, type IconName, Sidebar } from "@liquidify/react"
 import { type CSSProperties, useRef, useState } from "react"
-import { AdaptiveAppLayout, type AdaptiveAppLayoutProps } from "./AdaptiveAppLayout"
 import { BarSearchField } from "./BarSearchField"
 import { ExpandableBarActions } from "./ExpandableBarActions"
 import { MinimizableBarRegion } from "./MinimizableBarRegion"
+import { NavigationSplitView, type NavigationSplitViewProps } from "./NavigationSplitView"
 import "./reading-library.css"
 
 const books = [
@@ -77,7 +77,7 @@ export function ReadingLibrary({
   bothBars = false,
   morphingActions = false,
 }: Pick<
-  AdaptiveAppLayoutProps,
+  NavigationSplitViewProps,
   | "scrollBehavior"
   | "onScrollHide"
   | "onScrollShow"
@@ -133,7 +133,7 @@ export function ReadingLibrary({
   )
 
   return (
-    <AdaptiveAppLayout
+    <NavigationSplitView
       appName="Library"
       sidebarTitle={sidebarTitle}
       separation={separation}
@@ -493,6 +493,6 @@ export function ReadingLibrary({
           </>
         )}
       </div>
-    </AdaptiveAppLayout>
+    </NavigationSplitView>
   )
 }

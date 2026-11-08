@@ -30,6 +30,7 @@ function walk(dir) {
 
 let stamped = 0
 for (const file of walk(dist)) {
+  if (file.includes("/highlighting/")) continue
   const name = basename(file)
   if (selectedEntries.size && !selectedEntries.has(name)) continue
   if (!name.endsWith(".js") || name.startsWith("chunk-")) continue

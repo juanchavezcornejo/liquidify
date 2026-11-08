@@ -54,78 +54,84 @@ COMPONENTS_DIR = OUT_DIR / "components"
 # Boundaries were cut on blank-line / banner seams and are VERIFIED by the
 # byte-identical recompose assertion below — a wrong boundary fails the check.
 SECTIONS: list[tuple[int, str]] = [
-    (1, "_shared_header"),          # doc comment + F1 base-token @imports
-    (51, "button"),                 # @keyframes + .lq-button …
+    (1, "_shared_header"),
+    (51, "button"),
     (614, "toggle"),
-    (635, "_shared_thumb"),         # Toggle/Slider shared thumb-pill geometry
-    (648, "toggle"),
-    (1222, "_shared_progress_geom"),  # shared progress-bar geometry
+    (635, "_shared_thumb"),
+    (649, "toggle"),
+    (1222, "_shared_progress_geom"),
     (1259, "slider"),
-    (1561, "_shared_tint"),         # shared [data-tint] axis
-    (1649, "slider"),
+    (1561, "_shared_tint"),
+    (1650, "slider"),
     (1702, "stepper"),
-    (1937, "_shared_focus_ring"),   # LIBRARY FOCUS RING
+    (1937, "_shared_focus_ring"),
     (1975, "icon"),
     (2085, "segmented-control"),
     (2619, "text-field"),
     (3046, "progress-indicator"),
-    (3327, "_shared_popover"),      # shared overlay popover primitive
+    (3327, "_shared_popover"),
     (3402, "picker"),
-    (4246, "menu"),                 # LQ-747 css_selector_leakage: this legacy
-                                     # Menu block was cut inside picker's line
-                                     # range by mistake — it paints .lq-menu-*
-                                     # selectors that `menu` (not `picker`) owns.
-    (4478, "_shared_forced_colors"),  # forced-colors focus-ring fallback
+    (4246, "menu"),
+    (4478, "_shared_forced_colors"),
     (4516, "text"),
-    (4711, "_shared_overlay"),
-    (4821, "_shared_modal"),
-    (4873, "sheet"),
-    (5041, "_shared_popup"),
-    (5207, "alert"),
-    (5322, "dialog"),
-    (5462, "action-sheet"),
-    (5579, "popover"),
-    (5617, "tooltip"),
-    (5640, "_shared_menu_row"),
-    (5699, "context-menu"),
-    (5754, "menu"),
-    (5897, "empty-state"),
-    (6005, "gauge"),
-    (6466, "disclosure-group"),
-    (6655, "labeled-content"),
-    (6708, "link"),
-    (6773, "label"),
-    (6816, "group-box"),
-    (6895, "_shared_solid"),
-    (6974, "_shared_card"),
-    (7002, "form"),
-    (7116, "divider"),
-    (7157, "date-picker"),
-    (7410, "page-control"),
-    (7553, "banner"),
-    # SearchField removed (SwiftUI has no SearchField view — `.searchable` is a
-    # container modifier): TextField absorbed the search surface (leading icon,
-    # in-field clear, type="search", Enter-submits / Escape-clears), so its whole
-    # banner-to-banner block was cut from styles.css and the owner entry with it.
-    # LQ-750 Combobox removed (no SwiftUI ComboBox to mirror): its whole
-    # banner-to-banner block was cut from styles.css too.
-    (7800, "text-editor"),
-    (7966, "tabs"),
-    (8358, "color-picker"),
-    (8502, "panel"),
-    (8554, "sidebar"),
-    (8791, "control-group"),
-    (8918, "bar-layout"),
-    (9026, "minimizable-bar-region"),
-    (9059, "expandable-bar-region"),
-    (9087, "adaptive-app-layout"),
-    (9521, "list"),
+    (4763, "_shared_overlay"),
+    (4873, "_shared_modal"),
+    (4925, "sheet"),
+    (5093, "_shared_popup"),
+    (5259, "alert"),
+    (5374, "dialog"),
+    (5514, "action-sheet"),
+    (5631, "popover"),
+    (5669, "tooltip"),
+    (5692, "_shared_menu_row"),
+    (5751, "context-menu"),
+    (5806, "menu"),
+    (5949, "empty-state"),
+    (6057, "gauge"),
+    (6518, "disclosure-group"),
+    (6707, "labeled-content"),
+    (6760, "link"),
+    (6825, "label"),
+    (6868, "group-box"),
+    (6959, "_shared_solid"),
+    (7038, "_shared_card"),
+    (7066, "form"),
+    (7180, "divider"),
+    (7221, "date-picker"),
+    (7474, "page-control"),
+    (7617, "banner"),
+    (7864, "text-editor"),
+    (8030, "tabs"),
+    (8422, "color-picker"),
+    (8566, "panel"),
+    (8618, "sidebar"),
+    (8855, "control-group"),
+    (8982, "bar-layout"),
+    (9090, "minimizable-bar-region"),
+    (9123, "expandable-bar-region"),
+    (9151, "navigation-split-view"),
+    (9586, "list"),
+    (9738, "heading"),
+    (9744, "code"),
+    (9755, "figure"),
+    (9774, "table"),
+    (9900, "code-block"),
+    (9981, "navigation-stack"),
+    (10033, "navigation-split-view"),
+    (10079, "code-block"),
+    (10083, "table"),
+    (10087, "navigation-split-view"),
 ]
 
 # Components that reuse another component's selectors as descendants (genuine
 # cross-component composition, not leakage). Their module declares the
 # dependency explicitly so the subpath still resolves those classes.
 COMPONENT_DEPS: dict[str, list[str]] = {
+    "heading": ["text"],
+    "code-block": ["button", "icon", "text"],
+    "code": ["text"],
+    "figure": ["text"],
+    "navigation-stack": ["button", "icon"],
     "list": ["icon", "text"],
     "control-group": ["button", "text", "icon"],
     # DatePicker reuses the DisclosureGroup header/chevron, the Picker wheel, and
@@ -144,7 +150,7 @@ COMPONENT_DEPS: dict[str, list[str]] = {
     "sidebar": ["button", "icon", "text"],
     "minimizable-bar-region": ["button"],
     "expandable-bar-region": ["button"],
-    "adaptive-app-layout": ["bar-layout", "minimizable-bar-region", "button", "icon", "text"],
+    "navigation-split-view": ["bar-layout", "minimizable-bar-region", "button", "icon", "text"],
 }
 
 SHARED_HEADER = """\
@@ -247,8 +253,16 @@ def main() -> int:
     args = ap.parse_args()
 
     outputs = build()
+    # Renamed or removed public components must not leave shipped CSS behind.
+    # Only files owned by this generator are candidates for pruning.
+    obsolete = [
+        path for path in COMPONENTS_DIR.glob("*.css")
+        if path not in outputs
+        and path.read_text(encoding="utf-8").startswith("/* GENERATED by scripts/compose_react_styles.py")
+    ]
     if args.check:
         stale = [p for p, text in outputs.items() if not p.exists() or p.read_text(encoding="utf-8") != text]
+        stale.extend(obsolete)
         if stale:
             rels = "\n".join(f"  - {p.relative_to(REPO)}" for p in stale)
             print(
@@ -262,6 +276,8 @@ def main() -> int:
     COMPONENTS_DIR.mkdir(parents=True, exist_ok=True)
     for path, text in outputs.items():
         path.write_text(text, encoding="utf-8")
+    for path in obsolete:
+        path.unlink()
     print(f"wrote {len(outputs)} files under {OUT_DIR.relative_to(REPO)}")
     return 0
 

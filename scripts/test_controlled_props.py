@@ -95,3 +95,35 @@ class TestUnionPropsAlias:
         )
         r = _run({f"{COMP}/field/field.tsx": src, f"{COMP}/field/spec.md": SPEC_CONTROLLED}, tmp_path)
         assert not r.passed
+
+
+class TestSecondaryAxes:
+    def test_complete_secondary_axis_passes(self, tmp_path: Path) -> None:
+        src = FULL_API.replace("  readonly ref?", "  readonly sortOrder?: string\n  readonly defaultSortOrder?: string\n  readonly onSortOrderChange?: (v: string) => void\n  readonly ref?")
+        spec = SPEC_CONTROLLED + "controlled-axis: sortOrder / defaultSortOrder / onSortOrderChange\n"
+        assert _run({f"{COMP}/field/field.tsx": src, f"{COMP}/field/spec.md": spec}, tmp_path).passed
+
+    def test_incomplete_secondary_axis_is_rejected(self, tmp_path: Path) -> None:
+        spec = SPEC_CONTROLLED + "controlled-axis: sortOrder / defaultSortOrder / onSortOrderChange\n"
+        report = _run({f"{COMP}/field/field.tsx": FULL_API, f"{COMP}/field/spec.md": spec}, tmp_path)
+        assert not report.passed
+        assert len(report.findings) == 3
+
+    def test_secondary_axis_does_not_require_form_value(self, tmp_path: Path) -> None:
+        src = FULL_API.replace("defaultValue", "defaultOpen").replace("value", "open").replace("onChange", "onOpenChange")
+        spec = "## Interaction\ncontrolled-axis: open / defaultOpen / onOpenChange\n"
+        assert _run({f"{COMP}/field/field.tsx": src, f"{COMP}/field/spec.md": spec}, tmp_path).passed
+
+    def test_primary_contract_cannot_be_bypassed_by_secondary_axis(self, tmp_path: Path) -> None:
+        src = FULL_API.replace("defaultValue", "defaultOpen").replace("value", "open").replace("onChange", "onOpenChange")
+        spec = SPEC_CONTROLLED + "controlled-axis: open / defaultOpen / onOpenChange\n"
+        assert not _run({f"{COMP}/field/field.tsx": src, f"{COMP}/field/spec.md": spec}, tmp_path).passed
+
+
+    def test_malformed_secondary_axis_is_rejected(self, tmp_path: Path) -> None:
+        spec = "## Interaction\ncontrolled-axis: open / defaultOpen\n"
+        assert not _run({f"{COMP}/field/field.tsx": FULL_API, f"{COMP}/field/spec.md": spec}, tmp_path).passed
+
+    def test_secondary_axis_names_cannot_repurpose_unrelated_props(self, tmp_path: Path) -> None:
+        spec = "## Interaction\ncontrolled-axis: value / ref / onChange\n"
+        assert not _run({f"{COMP}/field/field.tsx": FULL_API, f"{COMP}/field/spec.md": spec}, tmp_path).passed

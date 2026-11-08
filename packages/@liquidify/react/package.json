@@ -179,13 +179,41 @@
       "types": "./dist/entries/expandable-bar-region.d.ts",
       "import": "./dist/entries/expandable-bar-region.js"
     },
-    "./adaptive-app-layout": {
-      "types": "./dist/entries/adaptive-app-layout.d.ts",
-      "import": "./dist/entries/adaptive-app-layout.js"
+    "./navigation-split-view": {
+      "types": "./dist/entries/navigation-split-view.d.ts",
+      "import": "./dist/entries/navigation-split-view.js"
     },
     "./list": {
       "types": "./dist/entries/list.d.ts",
       "import": "./dist/entries/list.js"
+    },
+    "./heading": {
+      "types": "./dist/entries/heading.d.ts",
+      "import": "./dist/entries/heading.js"
+    },
+    "./code": {
+      "types": "./dist/entries/code.d.ts",
+      "import": "./dist/entries/code.js"
+    },
+    "./figure": {
+      "types": "./dist/entries/figure.d.ts",
+      "import": "./dist/entries/figure.js"
+    },
+    "./table": {
+      "types": "./dist/entries/table.d.ts",
+      "import": "./dist/entries/table.js"
+    },
+    "./code-block": {
+      "types": "./dist/entries/code-block.d.ts",
+      "import": "./dist/entries/code-block.js"
+    },
+    "./navigation-stack": {
+      "types": "./dist/entries/navigation-stack.d.ts",
+      "import": "./dist/entries/navigation-stack.js"
+    },
+    "./highlighting/shiki": {
+      "types": "./dist/highlighting/shiki.d.ts",
+      "import": "./dist/highlighting/shiki.js"
     }
   },
   "files": [
@@ -205,7 +233,8 @@
   },
   "peerDependencies": {
     "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react-dom": "^19.0.0",
+    "shiki": "^4.3.1"
   },
   "dependencies": {
     "@floating-ui/dom": "^1.8.0",
@@ -231,6 +260,12 @@
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
     "typescript": "^7.0.2",
-    "vitest": "^4.1.10"
+    "vitest": "^4.1.10",
+    "shiki": "4.3.1"
+  },
+  "peerDependenciesMeta": {
+    "shiki": {
+      "optional": true
+    }
   }
 }

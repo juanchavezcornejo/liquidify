@@ -65,6 +65,7 @@ export type HTMLElementFor<E extends TextElement> = E extends `h${1 | 2 | 3 | 4 
  * names, matching the numbered iOS tokens).
  */
 export type TextStyle =
+  | "inherit"
   | "largeTitle"
   | "title"
   | "title2"
@@ -119,6 +120,12 @@ export type TextTransform = "uppercase" | "lowercase" | "capitalize"
  */
 export type TextWrap = "nowrap" | "balance" | "pretty" | "breakWord"
 
+/** Responsive web typography recipes, independent of the semantic element. */
+export type TextResponsiveStyle = "title" | "section" | "subsection" | "hero" | "display"
+
+/** Font family design. Monospaced text retains the selected typography scale. */
+export type TextFontDesign = "default" | "monospaced"
+
 /** The HTML element Text may render as — span-default, the inline/block typographic set. */
 export type TextElement =
   | "h1"
@@ -138,6 +145,7 @@ export type TextElement =
   | "code"
   | "sup"
   | "sub"
+  | "figcaption"
 
 /**
  * Props for the {@link Text} component.
@@ -168,6 +176,19 @@ export interface TextProps<As extends TextElement = "span">
    * @defaultValue `"body"`
    */
   readonly variant?: TextStyle
+
+  /**
+   * Optional responsive web typography recipe. Resolves the recipe's font size
+   * at CSS breakpoints without measuring the viewport during render.
+   * @defaultValue `undefined`
+   */
+  readonly responsiveStyle?: TextResponsiveStyle
+
+  /**
+   * The font family design; monospaced is suitable for source code.
+   * @defaultValue `"default"`
+   */
+  readonly fontDesign?: TextFontDesign
 
   /**
    * Font weight (SwiftUI `Font.Weight`), resolved to `--lq-font-weight-*` via
@@ -281,6 +302,8 @@ export interface TextProps<As extends TextElement = "span">
 export const Text = <As extends TextElement = "span">({
   children,
   variant = "body",
+  responsiveStyle,
+  fontDesign = "default",
   weight,
   color = "primary",
   tint,
@@ -307,6 +330,8 @@ export const Text = <As extends TextElement = "span">({
       {...nativeAttributes(nativeProps)}
       ref={forwardedRef}
       data-variant={variant}
+      data-responsive-style={responsiveStyle}
+      data-font-design={fontDesign === "default" ? undefined : fontDesign}
       data-weight={weight}
       // `tint` wins over `color`: when a system hue is set the label-colour hook
       // is omitted so `--lq-tint-current` drives the colour unopposed.

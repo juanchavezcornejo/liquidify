@@ -6,12 +6,22 @@ from scripts.checks._base import Checker
 from scripts.lib.report import Report
 
 _LINT_HEADER_RE = re.compile(
-    r"^(?P<file>[^\s]+):(?P<line>\d+):(?P<col>\d+)\s+(?P<category>lint/\S+|parse|internalError/\S+)"
+    r"^(?P<file>.+?):(?P<line>\d+):(?P<col>\d+)\s+(?P<category>lint/\S+|assist/\S+|suppressions/\S+|parse|internalError/\S+)"
 )
 
 _FORMAT_HEADER_RE = re.compile(
-    r"^(?P<file>[^\s]+)\s+format\s+"
+    r"^(?P<file>.+?)\s+format\s+"
 )
+
+
+# Non-source changes (specs, evidence images, Python checks) are handled by
+# other gates. Biome's own configuration remains the authority for included
+# source files; an eligible source unexpectedly processing zero files is an error.
+_SOURCE_SUFFIXES = frozenset({
+    ".js", ".jsx", ".mjs", ".cjs", ".ts", ".tsx", ".mts", ".cts",
+    ".json", ".jsonc", ".css", ".html", ".htm", ".graphql", ".gql",
+    ".vue", ".svelte", ".astro",
+})
 
 
 class BiomeFormatLint(Checker):
@@ -19,9 +29,16 @@ class BiomeFormatLint(Checker):
     stage = "pre-commit"
 
     def run(self, files: list[Path]) -> list[Report]:
-        if not files:
+        # The orchestrator already selected the changeset (staged, CI, or
+        # explicit --paths). Re-selecting --staged here silently drops unstaged
+        # and untracked source. Never fall back to a whole-project invocation.
+        paths = sorted({path.resolve() for path in files if path.is_file() and path.suffix in _SOURCE_SUFFIXES})
+        if not paths:
             return []
-        cmd = ["pnpm", "biome", "check", "--error-on-warnings", "--staged"]
+        cmd = [
+            "pnpm", "biome", "check", "--error-on-warnings",
+            "--colors=off", "--max-diagnostics=none", *(str(path) for path in paths),
+        ]
         reports: list[Report] = []
 
         try:
@@ -38,8 +55,8 @@ class BiomeFormatLint(Checker):
         if "No files were processed" in combined:
             return [Report(
                 checker=self.name,
-                severity="info",
-                message="No files were processed in the project — skipping Biome check",
+                severity="error",
+                message="Biome processed none of the supplied source files; check its include configuration",
             )]
 
         if result.returncode == 0:

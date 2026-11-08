@@ -1,16 +1,16 @@
 import { Button, Icon } from "@liquidify/react"
 import type { Meta, StoryObj } from "@storybook/react"
 import { useState } from "react"
-import { AdaptiveAppLayout } from "../layouts/AdaptiveAppLayout"
 import { BarSearchField } from "../layouts/BarSearchField"
 import { MinimizableBarRegion } from "../layouts/MinimizableBarRegion"
+import { NavigationSplitView } from "../layouts/NavigationSplitView"
 import { ReadingLibrary } from "../layouts/ReadingLibrary"
 import type { ScrollChromeChange } from "../layouts/useScrollChrome"
 import { ExpandableActionsComposition } from "./ExpandableActionsComposition"
 import "./adaptive-bar-actions.css"
 
 const meta: Meta<typeof ReadingLibrary> = {
-  title: "Templates/Adaptive app layout",
+  title: "Templates/Navigation split view",
   component: ReadingLibrary,
   parameters: { layout: "fullscreen" },
   args: { visualDebug: false, sidebarTitle: "Library", separation: "regular", gap: "compact" },
@@ -83,7 +83,7 @@ export const BothBarsActionComparison: Story = {
   parameters: { controls: { include: ["visualDebug", "separation", "gap"] } },
   render: (args) => (
     <div className="lq-adaptive-action-comparisons">
-      <AdaptiveAppLayout
+      <NavigationSplitView
         appName="Action comparisons"
         title="Actions in both bars"
         navigation={null}
@@ -111,7 +111,7 @@ export const BothBarsActionComparison: Story = {
             </section>
           ))}
         </div>
-      </AdaptiveAppLayout>
+      </NavigationSplitView>
     </div>
   ),
 }
@@ -150,7 +150,7 @@ export const MinimizeCustomRegions: Story = {
     const [short, setShort] = useState(false)
     return (
       <>
-        <AdaptiveAppLayout
+        <NavigationSplitView
           appName="Example"
           title="Custom regions"
           showSidebar={false}
@@ -174,7 +174,7 @@ export const MinimizeCustomRegions: Story = {
             // biome-ignore lint/suspicious/noArrayIndexKey: Static numbered rows have no identity or state beyond their position.
             <p key={`row-${index}`}>Scrollable example row {index + 1}</p>
           ))}
-        </AdaptiveAppLayout>
+        </NavigationSplitView>
         <fieldset
           aria-label="Example settings"
           style={{ position: "fixed", top: "35%", right: 16, display: "grid", gap: 8 }}

@@ -49,6 +49,9 @@ FORCED_COLORS_SIGNALS = ("expectForcedColorsFocusRing", "forcedColors")
 # tight — only genuinely non-interactive displays belong here.
 NON_INTERACTIVE = frozenset(
     {
+        "code",
+        "figure",
+        "heading",
         "divider",
         "empty-state",
         "form",
