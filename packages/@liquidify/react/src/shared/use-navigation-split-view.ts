@@ -281,6 +281,9 @@ export function useAdaptiveLayoutController(options: AdaptiveLayoutControllerOpt
     const root = options.rootRef.current
     const scroll = options.scrollRef.current
     if (!root || !scroll) return
+    // Native fragment/history restoration may scroll before hydration attaches
+    // our handler. The first user gesture must start from that existing offset.
+    last.current = Math.max(0, Math.min(scroll.scrollTop, Math.max(0, scroll.scrollHeight - scroll.clientHeight)))
     let measured = false
     let wasScrollable = false
     const measure = () => {

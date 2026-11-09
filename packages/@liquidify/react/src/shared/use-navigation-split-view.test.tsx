@@ -62,6 +62,22 @@ function scroll(top: number) {
   main.scrollTop = top
   fireEvent.scroll(main)
 }
+it.each(["expanded", "hidden"] as const)(
+  "measures the first upward scroll from a restored position with %s bars",
+  (state) => {
+    let restoredTop = 400
+    vi.spyOn(HTMLElement.prototype, "scrollTop", "get").mockImplementation(() => restoredTop)
+    render(<Shell scrollBehavior="hide" topBar={{ defaultState: state }} bottomBar={{ defaultState: state }} />)
+    restoredTop = 370
+    fireEvent.scroll(screen.getByRole("main"))
+    expect(layout.topBarState).toBe("expanded")
+    expect(layout.bottomBarState).toBe("expanded")
+    restoredTop = 430
+    fireEvent.scroll(screen.getByRole("main"))
+    expect(layout.topBarState).toBe("hidden")
+    expect(layout.bottomBarState).toBe("hidden")
+  },
+)
 it("hides with directional travel, restores at boundaries, and recovers keyboard access", () => {
   render(<Shell scrollBehavior="hide" />)
   scroll(60)
