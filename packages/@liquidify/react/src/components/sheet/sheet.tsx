@@ -2,7 +2,7 @@
 
 /**
  * Modal bottom sheet with an opaque, theme-aware surface. Composes Overlay's
- * scrim, focus trap, and dismissal with detent heights, a dedicated drag handle,
+ * scrim, focus trap, and dismissal with detent heights, a draggable surround,
  * and token-based corner radii. The ref targets the solid dialog div. Sheet
  * deliberately exposes no glass material, performance, or background options.
  */
@@ -76,7 +76,7 @@ export interface SheetProps
 
   /**
    * Available resting heights (SwiftUI `.presentationDetents`). The sheet opens
-   * at the FIRST detent; dragging the top handle snaps between detents, and
+   * at the FIRST detent; dragging outside the content snaps between detents, and
    * dragging past the smallest one dismisses the sheet (when `dismissible`).
    * @defaultValue `["large"]`
    */
@@ -84,7 +84,7 @@ export interface SheetProps
 
   /**
    * Whether the drag indicator (grabber) is shown — SwiftUI `.presentationDragIndicator`.
-   * The pan region (the top edge) stays draggable either way; only the grabber
+   * The surrounding container stays draggable either way; only the grabber
    * pill toggles.
    * @defaultValue `"visible"`
    */
@@ -214,9 +214,9 @@ export const Sheet = ({
     [],
   )
 
-  // The resize gesture — owned by the top pan region (`.lq-sheet-handle`), not
-  // the card, so the body content stays interactive. Pointer capture keeps the
-  // drag tracking when the pointer leaves the strip; the height tracks the
+  // The resize gesture — shared by the handle and the surrounding drag area.
+  // The content sits above that area and keeps native input/scroll behavior.
+  // Pointer capture keeps tracking outside the initial hit area; height follows the
   // pointer 1:1, on release it snaps to the nearest detent, and (when
   // `dismissible`) dragging past halfway toward zero dismisses. Every listener
   // is registered together and torn down together (`end`), so cancel / lost
@@ -327,14 +327,17 @@ export const Sheet = ({
         aria-labelledby={ariaLabelledby}
         tabIndex={-1}
       >
-        {/* Dedicated top pan region — owns the resize gesture, always rendered
-            (the top edge is draggable even with the pill hidden). It is
-            aria-hidden + decorative for AT; the grabber pill inside toggles
-            with `dragIndicator`. */}
+        {/* The background hit area covers padding and gaps around the content.
+            Keeping touch-action on this sibling (not the card) lets content
+            retain native scrolling, text selection, and control interactions. */}
+        <div className="lq-sheet-drag-area" aria-hidden="true" onPointerDown={onHandlePointerDown} />
+        {/* The handle keeps its layout space even when the pill is hidden. */}
         <div className="lq-sheet-handle" aria-hidden="true" onPointerDown={onHandlePointerDown}>
           {dragIndicator === "visible" ? <span className="lq-sheet-grabber" /> : null}
         </div>
-        <div className="lq-sheet-content">{children}</div>
+        <div className="lq-sheet-content">
+          <div className="lq-sheet-body">{children}</div>
+        </div>
       </div>
     </Overlay>
   )
