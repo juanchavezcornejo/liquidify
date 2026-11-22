@@ -25,8 +25,13 @@ test("packed export and executable checks fail closed", () => {
   }
 })
 
-
-test("documentation wildcard exports resolve real files and reject empty patterns",()=>{
- const root=mkdtempSync(join(tmpdir(),"liquidify-pack-wildcard-"))
- try{writeFileSync(join(root,"button.json"),"{}");validatePackedTargets(root,{exports:{"./*.json":"./*.json"}});assert.throws(()=>validatePackedTargets(root,{exports:{"./missing/*":"./missing/*.json"}}),/no targets/)}finally{rmSync(root,{recursive:true,force:true})}
+test("documentation wildcard exports resolve real files and reject empty patterns", () => {
+  const root = mkdtempSync(join(tmpdir(), "liquidify-pack-wildcard-"))
+  try {
+    writeFileSync(join(root, "button.json"), "{}")
+    validatePackedTargets(root, { exports: { "./*.json": "./*.json" } })
+    assert.throws(() => validatePackedTargets(root, { exports: { "./missing/*": "./missing/*.json" } }), /no targets/)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
 })

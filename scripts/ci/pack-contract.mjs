@@ -1,4 +1,4 @@
-import { readFileSync, statSync, globSync } from "node:fs"
+import { globSync, readFileSync, statSync } from "node:fs"
 import { isAbsolute, relative, resolve } from "node:path"
 
 export function validatePackedTargets(root, manifest) {
@@ -13,10 +13,11 @@ export function validatePackedTargets(root, manifest) {
     const file = resolve(root, target)
     const rel = relative(root, file)
     if (rel.startsWith("..") || isAbsolute(rel)) throw new Error(`Packed target escapes package: ${target}`)
-    if(target.includes("*")) {
-      const matches=globSync(target,{cwd:root})
-      if(!matches.length)throw new Error(`Packed wildcard export has no targets: ${target}`)
-      for(const match of matches)if(!statSync(resolve(root,match)).isFile())throw new Error(`Packed wildcard target is not a file: ${match}`)
+    if (target.includes("*")) {
+      const matches = globSync(target, { cwd: root })
+      if (!matches.length) throw new Error(`Packed wildcard export has no targets: ${target}`)
+      for (const match of matches)
+        if (!statSync(resolve(root, match)).isFile()) throw new Error(`Packed wildcard target is not a file: ${match}`)
       continue
     }
     if (!statSync(file).isFile()) throw new Error(`Packed target is not a file: ${target}`)

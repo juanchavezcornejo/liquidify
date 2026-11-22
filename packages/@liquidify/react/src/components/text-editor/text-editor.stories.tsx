@@ -97,21 +97,11 @@ export const Default: Story = {
               <Caption>fixed — pinned at 3 rows, content scrolls</Caption>
             </Stack>
             <Stack gap="var(--lq-space-8)">
-              <TextEditor
-                aria-label="Relative"
-                sizing="relative"
-                minLines={3} maxLines={6}
-                defaultValue={LONG_TEXT}
-              />
+              <TextEditor aria-label="Relative" sizing="relative" minLines={3} maxLines={6} defaultValue={LONG_TEXT} />
               <Caption>relative — grows 3 → 6 rows, then scrolls</Caption>
             </Stack>
             <Stack gap="var(--lq-space-8)">
-              <TextEditor
-                aria-label="Content"
-                sizing="content"
-                minLines={3} maxLines={6}
-                defaultValue={LONG_TEXT}
-              />
+              <TextEditor aria-label="Content" sizing="content" minLines={3} maxLines={6} defaultValue={LONG_TEXT} />
               <Caption>content — grows to fit every line, uncapped</Caption>
             </Stack>
             <Stack gap="var(--lq-space-8)">
@@ -119,7 +109,8 @@ export const Default: Story = {
                 aria-label="Resizable"
                 sizing="fixed"
                 resizable="vertical"
-                minLines={3} maxLines={6}
+                minLines={3}
+                maxLines={6}
                 defaultValue={LONG_TEXT}
               />
               <Caption>resizable="vertical" — drag the handle to grow the region</Caption>

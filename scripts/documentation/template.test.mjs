@@ -1,5 +1,5 @@
 import assert from "node:assert/strict"
-import {createHash} from "node:crypto"
+import { createHash } from "node:crypto"
 import { cp, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { dirname, resolve } from "node:path"
@@ -18,9 +18,12 @@ const original = JSON.parse(await readFile(resolve(root, "docs/components/button
 const clone = () => structuredClone(original)
 
 test("approved template preserves migration example hashes and generated API selection", async () => {
-  const receipt = JSON.parse(await readFile(resolve(root, "scripts/documentation/fixtures/button-migration.json"), "utf8"))
+  const receipt = JSON.parse(
+    await readFile(resolve(root, "scripts/documentation/fixtures/button-migration.json"), "utf8"),
+  )
   const { bundle } = await resolveTemplate(ctx, component)
-  for (const [id,digest] of Object.entries(receipt.examples)) assert.equal(createHash("sha256").update(bundle.examples[id].code).digest("hex"), digest)
+  for (const [id, digest] of Object.entries(receipt.examples))
+    assert.equal(createHash("sha256").update(bundle.examples[id].code).digest("hex"), digest)
   assert.equal(bundle.contract.props.find((p) => p.name === "aria-label").required, false)
   assert.equal(bundle.contract.props.find((p) => p.name === "href").requirement, "conditional")
   assert.ok(!JSON.stringify(bundle.contract).includes("branches"))
@@ -39,7 +42,13 @@ test("core frame accepts arbitrary ordered middle topics, but rejects misplaced 
   assert.throws(() => inspectStructure(duplicate, component, ctx.validate), /Duplicate core/)
 })
 test("protected fields, unsupported blocks and arbitrary styling fail even for drafts", () => {
-  for (const protectedValue of [{ type: "any" }, { required: true }, { defaultValue: "wrong" }, { branches: [] }, { displayTypes: ["fake"] }]) {
+  for (const protectedValue of [
+    { type: "any" },
+    { required: true },
+    { defaultValue: "wrong" },
+    { branches: [] },
+    { displayTypes: ["fake"] },
+  ]) {
     const p = clone()
     Object.assign(p.props[0], protectedValue)
     assert.throws(() => inspectStructure(p, component, ctx.validate), /protected facts/)
@@ -153,7 +162,10 @@ test("invalid enum values and invalid input branches fail actual example compila
       '<Button asChild as="a" href="/">Invalid combination</Button>',
       '<Button href="/">Native button cannot navigate</Button>',
     ]) {
-      await writeFile(resolve(dir, "template-examples/basic.jsx"), `import {Button} from "@liquidify/react"; export default ()=>${source}`)
+      await writeFile(
+        resolve(dir, "template-examples/basic.jsx"),
+        `import {Button} from "@liquidify/react"; export default ()=>${source}`,
+      )
       await assert.rejects(() => compileTemplateExamples(local, component, original), /not assignable|missing/)
     }
   }))
@@ -224,7 +236,13 @@ test("template adoption covers the complete inventory with current canonical for
       if (error.code !== "ENOENT") throw error
     }
   }
-  assert.deepEqual(index.components.filter((c) => c.status !== "not authored").map((c) => c.slug).sort(), authored.sort())
+  assert.deepEqual(
+    index.components
+      .filter((c) => c.status !== "not authored")
+      .map((c) => c.slug)
+      .sort(),
+    authored.sort(),
+  )
   assert.equal(index.components.filter((c) => c.status === "not authored").length, 57 - authored.length)
   assert.deepEqual(
     legacy.components
@@ -323,7 +341,13 @@ test("actual capture and diagram receipts validate light/dark, mobile and stale 
     ready.status = "ready"
     await assert.rejects(() => resolveTemplate(local, component, ready), /Editorial review/)
     // Test-only editorial receipt proves exceptions are included in the review binding.
-    ready.review = { reviewer: "test fixture", reviewedAt: "test", content: contentHash(ready), evidence: result.bundle.evidence.fingerprint, figures: result.figureHash }
+    ready.review = {
+      reviewer: "test fixture",
+      reviewedAt: "test",
+      content: contentHash(ready),
+      evidence: result.bundle.evidence.fingerprint,
+      figures: result.figureHash,
+    }
     assert.deepEqual((await resolveTemplate(local, component, ready)).bundle.diagnostics, [])
     ready.researchException.reason = "Changed exception requires a new editorial review."
     await assert.rejects(() => resolveTemplate(local, component, ready), /Editorial review/)
@@ -408,15 +432,21 @@ test("example entry points must render without required application props", asyn
     }
   }))
 
-test("token notes are rejected while property explanations remain supported", async()=>{
- const page=clone();page.tokens[0].note=[{kind:"text",text:"Not supported"}];
- await assert.rejects(()=>prepareTemplate(ctx,component,page),/protected facts/);
- const accepted=clone();accepted.props[0].note=[{kind:"text",text:"Explain a supported property."}];
- await prepareTemplate(ctx,component,accepted);
-});
+test("token notes are rejected while property explanations remain supported", async () => {
+  const page = clone()
+  page.tokens[0].note = [{ kind: "text", text: "Not supported" }]
+  await assert.rejects(() => prepareTemplate(ctx, component, page), /protected facts/)
+  const accepted = clone()
+  accepted.props[0].note = [{ kind: "text", text: "Explain a supported property." }]
+  await prepareTemplate(ctx, component, accepted)
+})
 
-test("valid generated prose facts use the shared compact contract resolver",async()=>{
- const page=clone();page.header.introduction=[{kind:"fact",reference:{kind:"prop",name:"children",field:"type"}}]
- const result=await prepareTemplate(ctx,component,page)
- assert.equal(result.facts[JSON.stringify(page.header.introduction[0].reference)],component.props.find(p=>p.name==="children").type)
+test("valid generated prose facts use the shared compact contract resolver", async () => {
+  const page = clone()
+  page.header.introduction = [{ kind: "fact", reference: { kind: "prop", name: "children", field: "type" } }]
+  const result = await prepareTemplate(ctx, component, page)
+  assert.equal(
+    result.facts[JSON.stringify(page.header.introduction[0].reference)],
+    component.props.find((p) => p.name === "children").type,
+  )
 })

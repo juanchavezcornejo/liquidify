@@ -1,6 +1,8 @@
 // Preserve every legacy command without --template.
 const { readFile } = await import("node:fs/promises")
-const manifest = JSON.parse(await readFile(new URL("../../packages/@liquidify/react/package.json", import.meta.url), "utf8"))
+const manifest = JSON.parse(
+  await readFile(new URL("../../packages/@liquidify/react/package.json", import.meta.url), "utf8"),
+)
 const canonicalTemplate = manifest.exports[`./documentation/${process.argv[3]}.json`]?.includes("/templates/")
 if (process.argv.includes("--template") || (canonicalTemplate && process.argv[2] !== "build")) {
   const { runTemplateCli } = await import("./template/cli.mjs")

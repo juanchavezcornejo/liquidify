@@ -15,12 +15,10 @@
  * (`turbo run build`) so the prepack rebuild has its workspace deps present.
  */
 import { execFileSync } from "node:child_process"
-import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs"
+import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-
 import { checkDocumentationExports } from "../documentation/check-exports.mjs"
-import { cpSync, mkdirSync } from "node:fs"
 import { validatePackedTargets } from "./pack-contract.mjs"
 
 const PACKAGES = readdirSync("packages/@liquidify")
@@ -48,13 +46,16 @@ for (const pkg of PACKAGES) {
 
     validatePackedTargets(root, packed)
     if (pkg === "@liquidify/react") {
-      for(const name of ["tokens","motion","glass"]) {
-        mkdirSync(join(dir,name),{recursive:true})
-        cpSync(join("packages/@liquidify",name),join(dir,name),{recursive:true,filter:path=>!path.includes("node_modules")})
+      for (const name of ["tokens", "motion", "glass"]) {
+        mkdirSync(join(dir, name), { recursive: true })
+        cpSync(join("packages/@liquidify", name), join(dir, name), {
+          recursive: true,
+          filter: (path) => !path.includes("node_modules"),
+        })
       }
       // The extracted React package is /package; dependencies are sibling package roots.
-      const result=await checkDocumentationExports({packageRoot:root})
-      if(!result.valid)throw new Error(JSON.stringify(result.diagnostics.filter(d=>d.severity==="error")))
+      const result = await checkDocumentationExports({ packageRoot: root })
+      if (!result.valid) throw new Error(JSON.stringify(result.diagnostics.filter((d) => d.severity === "error")))
     }
 
     const deps = JSON.stringify({ ...packed.dependencies, ...packed.peerDependencies, ...packed.optionalDependencies })

@@ -1,8 +1,8 @@
-import { compactProp } from "../contract.mjs"
 import { readFile, realpath } from "node:fs/promises"
 import { relative, resolve, sep } from "node:path"
 import Ajv from "ajv"
 import { assertSchema, assertUnique, hash, pngSize, readJson } from "../build.mjs"
+import { compactProp } from "../contract.mjs"
 
 export const coreRoles = ["usage", "accessibility", "api", "customization", "related"]
 export const walkBlocks = (blocks) => blocks.flatMap((block) => [block, ...walkBlocks(block.blocks ?? [])])

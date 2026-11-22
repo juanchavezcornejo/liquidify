@@ -1,5 +1,6 @@
-import { access, mkdir, readFile, writeFile, rm } from "node:fs/promises"
+import { access, mkdir, readFile, rm, writeFile } from "node:fs/promises"
 import { dirname, relative, resolve } from "node:path"
+import { propDisplayTypes } from "../api-types.mjs"
 import { assertSchema, context, hash, json, pageDirectory, readJson } from "../build.mjs"
 import {
   compactProp,
@@ -13,10 +14,7 @@ import {
   seal,
   templateSchemas,
 } from "./model.mjs"
-
 import { resolveResearch } from "./sources.mjs"
-
-import { propDisplayTypes } from "../api-types.mjs"
 
 import { componentTokens } from "./tokens.mjs"
 
@@ -24,7 +22,14 @@ export const templateOutput = (root) => resolve(root, "packages/@liquidify/react
 export async function templateContext(root, payload) {
   payload ??= await readJson(resolve(root, "packages/@liquidify/react/dist/metadata.json"))
   const { tokens } = await context(root, payload)
-  return { root, payload, tokens, apiTypes: await readJson(resolve(root, "packages/@liquidify/react/dist/documentation/api-type-evidence.json")), catalog: await readJson(resolve(root, "docs/component-documentation/sources.json")), validate: await templateSchemas(root) }
+  return {
+    root,
+    payload,
+    tokens,
+    apiTypes: await readJson(resolve(root, "packages/@liquidify/react/dist/documentation/api-type-evidence.json")),
+    catalog: await readJson(resolve(root, "docs/component-documentation/sources.json")),
+    validate: await templateSchemas(root),
+  }
 }
 export async function exists(path) {
   try {
@@ -69,7 +74,16 @@ export async function prepareTemplate(ctx, component, page) {
       const files = await exampleFiles(dir, figure.source)
       for (const [path, code] of Object.entries(files)) sources[relative(root, resolve(dir, path))] = hash(code)
     }
-  sources["generated:api-display"] = hash(JSON.stringify(page.props.map(({name}) => propDisplayTypes(component.props.find(p => p.name === name), ctx.apiTypes.components[component.slug]))))
+  sources["generated:api-display"] = hash(
+    JSON.stringify(
+      page.props.map(({ name }) =>
+        propDisplayTypes(
+          component.props.find((p) => p.name === name),
+          ctx.apiTypes.components[component.slug],
+        ),
+      ),
+    ),
+  )
   sources["generated:api-type-evidence"] = hash(JSON.stringify(ctx.apiTypes.components[component.slug]))
   sources["generated:callable-contract"] = hash(JSON.stringify(component.props))
   const artifacts = Object.fromEntries(
@@ -269,7 +283,10 @@ export async function resolveTemplate(ctx, component, page) {
     contract: {
       name: component.name,
       importPath: component.importPath,
-      props: page.props.map(({ name }) => { const prop = component.props.find((p) => p.name === name); return {...compactProp(prop), displayTypes: propDisplayTypes(prop, ctx.apiTypes.components[component.slug])} }),
+      props: page.props.map(({ name }) => {
+        const prop = component.props.find((p) => p.name === name)
+        return { ...compactProp(prop), displayTypes: propDisplayTypes(prop, ctx.apiTypes.components[component.slug]) }
+      }),
     },
     tokens: selectedTokens,
     importCode,
@@ -318,7 +335,13 @@ export async function buildTemplates(root, payload, checking = false) {
       diagnostics: bundle.diagnostics,
     })
   }
-  for (const name of ["template.schema.json", "template-bundle.schema.json", "template.types.d.ts", "sources.schema.json", "sources.json"])
+  for (const name of [
+    "template.schema.json",
+    "template-bundle.schema.json",
+    "template.types.d.ts",
+    "sources.schema.json",
+    "sources.json",
+  ])
     outputs.set(
       resolve(templateOutput(root), name),
       await readFile(resolve(root, "docs/component-documentation", name)),
@@ -332,20 +355,26 @@ export async function buildTemplates(root, payload, checking = false) {
   })
   outputs.set(resolve(templateOutput(root), "index.json"), Buffer.from(json(data)))
   if (!checking) {
-    const indexPath=resolve(templateOutput(root),"index.json")
-    if(await exists(indexPath)) {
-      const previous=await readJson(indexPath)
-      for(const record of previous.components) if(/^[a-z][a-z0-9-]*$/.test(record.slug)) {
-        const bundlePath=resolve(templateOutput(root),`${record.slug}.json`)
-        if(await exists(bundlePath)) {
-          const old=await readJson(bundlePath)
-          for(const item of Object.values(old.assets??{})) {
-            const path=resolve(root,"packages/@liquidify/react",item.path)
-            if(item.path.startsWith(`dist/documentation/templates/${record.slug}/`)&&!item.path.includes("..")&&!outputs.has(path)) await rm(path,{force:true})
+    const indexPath = resolve(templateOutput(root), "index.json")
+    if (await exists(indexPath)) {
+      const previous = await readJson(indexPath)
+      for (const record of previous.components)
+        if (/^[a-z][a-z0-9-]*$/.test(record.slug)) {
+          const bundlePath = resolve(templateOutput(root), `${record.slug}.json`)
+          if (await exists(bundlePath)) {
+            const old = await readJson(bundlePath)
+            for (const item of Object.values(old.assets ?? {})) {
+              const path = resolve(root, "packages/@liquidify/react", item.path)
+              if (
+                item.path.startsWith(`dist/documentation/templates/${record.slug}/`) &&
+                !item.path.includes("..") &&
+                !outputs.has(path)
+              )
+                await rm(path, { force: true })
+            }
+            if (!outputs.has(bundlePath)) await rm(bundlePath, { force: true })
           }
-          if(!outputs.has(bundlePath)) await rm(bundlePath,{force:true})
         }
-      }
     }
   }
   for (const [path, bytes] of outputs) {
