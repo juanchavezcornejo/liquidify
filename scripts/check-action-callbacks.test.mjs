@@ -84,6 +84,36 @@ test("motion token names are not callback references", () => {
   assert.deepEqual(inspect("packages/@liquidify/tokens/build/tokens.ts", "export const motionPressScale: number;"), [])
 })
 
+test("API snapshots permit only the actual Button state declaration and binding", () => {
+  const snapshot = {
+    "./button": {
+      Button: {
+        kind: "value",
+        signature: "export declare const Button: ({ onClick, onPress, onHover }: ButtonProps) => ReactElement;",
+      },
+      ButtonProps: {
+        kind: "interface",
+        signature: "export interface ButtonProps { readonly onPress?: (pressed: boolean) => void; }",
+      },
+    },
+  }
+  const file = "packages/@liquidify/react/api-snapshot.json"
+  assert.deepEqual(inspect(file, snapshot), [])
+  assert.equal(inspect(file, JSON.stringify(snapshot).replace("pressed: boolean", "event: MouseEvent")).length, 1)
+  assert.equal(inspect(file, { "./dialog": snapshot["./button"] }).length, 2)
+  assert.equal(inspect(file, { ...snapshot, notes: "Use onPress for actions" }).length, 1)
+})
+
+test("the actual callback property assertion survives quote and spacing formatting", () => {
+  const file = "scripts/documentation/api-types.test.mjs"
+  const compact = "for(const name of ['onClick','onPress'])assert.deepEqual(prop(name).displayTypes,['function'])"
+  const formatted =
+    '  for (const name of ["onClick", "onPress"]) assert.deepEqual(prop(name).displayTypes, ["function"])'
+  assert.deepEqual(inspect(file, compact), [])
+  assert.deepEqual(inspect(file, formatted), [])
+  assert.equal(inspect(file, `${formatted}; action.onPress?.()`).length, 1)
+})
+
 test("directory scans inspect generated JavaScript instead of silently skipping it", async () => {
   const { mkdtemp, mkdir, writeFile, rm } = await import("node:fs/promises")
   const { tmpdir } = await import("node:os")

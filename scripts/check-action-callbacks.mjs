@@ -126,6 +126,22 @@ export function inspectReferenceText(file, text) {
             issues.push(...runtimeProblems(child, `${file}${at}/${key}`))
             continue
           }
+          if (
+            file === "packages/@liquidify/react/api-snapshot.json" &&
+            key === "signature" &&
+            typeof child === "string"
+          ) {
+            let stripped = child
+            if (at === "/./button/Button" && value.kind === "value" && /^export declare const Button\b/.test(child))
+              stripped = child.replace(/\bonClick,\s*onPress,\s*onHover\b/, "onClick, onHover")
+            if (
+              at === "/./button/ButtonProps" &&
+              value.kind === "interface" &&
+              /^export interface ButtonProps\b/.test(child)
+            )
+              stripped = child.replace(/\breadonly onPress\?: \(pressed: boolean\) => void;/, "")
+            if (stripped !== child && !/\b(?:onPress|closesOnPress)\b/.test(stripped)) continue
+          }
           if (button && key === "declaration" && value.name === "Button") continue
           if (
             file === ".generated/search-records.json" &&
@@ -167,7 +183,12 @@ export function inspectReferenceText(file, text) {
         line.includes("button.props.find(prop => prop.name === 'onPress')")
       )
         return []
-      if (file === "scripts/documentation/api-types.test.mjs" && line.includes("['onClick','onPress']")) return []
+      if (
+        file === "scripts/documentation/api-types.test.mjs" &&
+        line.trim().replaceAll("'", '"').replace(/\s+/g, "").replace(/;$/, "") ===
+          'for(constnameof["onClick","onPress"])assert.deepEqual(prop(name).displayTypes,["function"])'
+      )
+        return []
       return [`${file}:${i + 1}: reference outside the state contract checks`]
     })
   }
