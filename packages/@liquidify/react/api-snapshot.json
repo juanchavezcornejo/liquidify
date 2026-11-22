@@ -515,11 +515,6 @@
       "kind": "re-export",
       "typeOnly": true
     },
-    "LineLimit": {
-      "from": "./components/text-field/text-field.js",
-      "kind": "re-export",
-      "typeOnly": true
-    },
     "Link": {
       "from": "./components/link/link.js",
       "kind": "re-export",
@@ -1696,6 +1691,83 @@
       "typeOnly": false
     }
   },
+  "./documentation/templates/types": {
+    "Block": {
+      "kind": "type",
+      "signature": "export type Block = | { kind: 'prose'; content: Inline[] } | { kind: 'list'; ordered?: boolean; items: Inline[][] } | { kind: 'subsection'; id: string; title: string; aliases?: string[]; blocks: Block[] } | { kind: 'note' | 'disclosure'; title: string; blocks: Block[] } | { kind: 'code'; language: 'tsx' | 'jsx' | 'ts' | 'js' | 'css' | 'json' | 'html' | 'bash' | 'text'; code: string } | { kind: 'example' | 'figure'; id: string } | { kind: 'examples'; ids: string[]; id?: string } | { kind: 'table'; columns: Inline[][]; rows: Inline[][][]; caption?: Inline[] } | { kind: 'reference'; reference: 'props' | 'tokens' | 'related' | 'resources' }",
+      "typeOnly": false
+    },
+    "ComponentTemplate": {
+      "kind": "interface",
+      "signature": "export interface ComponentTemplate { $schema: string; schemaVersion: 3; slug: string; status: 'draft' | 'ready' header: {description: string; introduction: Inline[]} sections: TemplateSection[]; examples: TemplateExample[]; figures: TemplateFigure[] props: PropSelection[]; tokens: TokenSelection[]; related: (RelatedLink | SourceReference)[] resources: ({kind: 'source' | 'storybook'} | {kind: 'link'; title: string; href: string})[] researchException?: { reason: string } figureBriefs?: string[] review?: {reviewer: string; reviewedAt: string; evidence: string; content: string; figures: string} }",
+      "typeOnly": false
+    },
+    "FactReference": {
+      "kind": "type",
+      "signature": "export type FactReference = | { kind: 'prop'; name: string; field: 'type' | 'default' | 'required' } | { kind: 'token'; name: string; selector: string } | { kind: 'import' }",
+      "typeOnly": false
+    },
+    "FigureAsset": {
+      "kind": "interface",
+      "signature": "export interface FigureAsset { source: string; width: number; height: number }",
+      "typeOnly": false
+    },
+    "Inline": {
+      "kind": "type",
+      "signature": "export type Inline = | { kind: 'text' | 'code'; text: string } | { kind: 'strong' | 'emphasis'; content: Inline[] } | { kind: 'link'; href: string; content: Inline[] } | { kind: 'fact'; reference: FactReference }",
+      "typeOnly": false
+    },
+    "Prop": {
+      "kind": "interface",
+      "signature": "export interface Prop { name: string; type: string; displayTypes: string[]; required: boolean; requirement: 'required' | 'conditional' | 'optional'; description: string; defaultValue?: string; declaredIn: string }",
+      "typeOnly": false
+    },
+    "PropSelection": {
+      "kind": "interface",
+      "signature": "export interface PropSelection { name: string; note?: Inline[] }",
+      "typeOnly": false
+    },
+    "RelatedLink": {
+      "kind": "interface",
+      "signature": "export interface RelatedLink { title: string; href: string; description?: Inline[] }",
+      "typeOnly": false
+    },
+    "SourceRecord": {
+      "kind": "interface",
+      "signature": "export interface SourceRecord { id: string; kind: 'apple-hig' | 'apple-swiftui'; title: string; url: string; markdownUrl: string; status: 'retrieved' | 'unavailable'; retrievedAt: string; sha256?: string; headings: string[]; error?: string; review?: {reviewer: string; reviewedAt: string; sha256: string; headings: string[]} }",
+      "typeOnly": false
+    },
+    "SourceReference": {
+      "kind": "interface",
+      "signature": "export interface SourceReference { sourceId: string; relationship: 'direct' | 'related'; rationale: string; adaptation: string; headings: string[]; description?: Inline[] }",
+      "typeOnly": false
+    },
+    "TemplateBundle": {
+      "kind": "interface",
+      "signature": "export interface TemplateBundle { format: 'liquidify-component-template'; schemaVersion: 4; slug: string; package: {name: string; version: string}; page: ComponentTemplate contract: {name: string; importPath: string; props: Prop[]} tokens: {name: string; values: Record<string,string>; package: string}[] related: RelatedLink[]; research: {sources: SourceRecord[]; exception?: {reason: string}} importCode: string; resources: {title: string; href: string}[] examples: Record<string,{source: string; code: string; files: Record<string,string>; sha256: string}> figures: Record<string,{asset: {src: string; darkSrc: string; width: number; height: number; mobile?: {src: string; darkSrc: string; width: number; height: number}}; provenance?: Record<string,unknown>}> facts: Record<string,string>; assets: Record<string,{path: string; sha256: string; bytes: number}> evidence: {fingerprint: string; artifacts: Record<string,string>; sources: Record<string,string>}; diagnostics: string[]; fingerprint: string }",
+      "typeOnly": false
+    },
+    "TemplateExample": {
+      "kind": "interface",
+      "signature": "export interface TemplateExample { id: string; title: string; description: string; source: string }",
+      "typeOnly": false
+    },
+    "TemplateFigure": {
+      "kind": "interface",
+      "signature": "export interface TemplateFigure { id: string; title: string; caption: Inline[]; alt: string; kind: 'capture' | 'diagram' | 'retained'; required: boolean example?: string; source?: string; assets?: {light: FigureAsset; dark: FigureAsset}; mobile?: {light: FigureAsset; dark: FigureAsset}; provenance?: string; brief?: string }",
+      "typeOnly": false
+    },
+    "TemplateSection": {
+      "kind": "interface",
+      "signature": "export interface TemplateSection { id: string; title: string; role: 'usage' | 'topic' | 'accessibility' | 'api' | 'customization' | 'related'; aliases?: string[]; blocks: Block[] }",
+      "typeOnly": false
+    },
+    "TokenSelection": {
+      "kind": "interface",
+      "signature": "export interface TokenSelection { name: string }",
+      "typeOnly": false
+    }
+  },
   "./empty-state": {
     "EmptyState": {
       "kind": "namespace",
@@ -2452,7 +2524,7 @@
     },
     "SheetProps": {
       "kind": "interface",
-      "signature": "export interface SheetProps extends ControlProps<HTMLDivElement>, Pick<AriaAttributes, \"aria-label\" | \"aria-labelledby\"> { /** The sheet content \u2014 rendered inside the solid card (charter \u00a78 slot role: content). */ readonly children?: ReactNode; /** Fit the content up to the viewport height, or use detents. Content height ignores detents. Defaults to `\"detents\"`. */ readonly height?: \"content\" | \"detents\"; /** * Available resting heights (SwiftUI `.presentationDetents`). The sheet opens * at the FIRST detent; dragging the top handle snaps between detents, and * dragging past the smallest one dismisses the sheet (when `dismissible`). * @defaultValue `[\"large\"]` */ readonly detents?: readonly SheetDetent[]; /** * Whether the drag indicator (grabber) is shown \u2014 SwiftUI `.presentationDragIndicator`. * The pan region (the top edge) stays draggable either way; only the grabber * pill toggles. * @defaultValue `\"visible\"` */ readonly dragIndicator?: SheetDragIndicator; /** * Top corner radius of the card, as a `--lq-radius-*` token key \u2014 SwiftUI `.presentationCornerRadius`. * @defaultValue `\"22\"` */ readonly cornerRadius?: SheetCornerRadius; /** Controlled open state. Passing it switches Sheet to controlled mode. */ readonly open?: boolean; /** Uncontrolled seed for the open state (default `false`). */ readonly defaultOpen?: boolean; /** Fires with the next open state on every close path (Escape, scrim tap, drag past the smallest detent). */ readonly onOpenChange?: (open: boolean) => void; /** * Whether Escape, a scrim tap, and a drag past the smallest detent dismiss the * sheet (`interactiveDismissDisabled`, inverse polarity). Escape / scrim are * forwarded to Overlay; drag-dismiss is gated here. Defaults to `true`. */ readonly dismissible?: boolean; }",
+      "signature": "export interface SheetProps extends ControlProps<HTMLDivElement>, Pick<AriaAttributes, \"aria-label\" | \"aria-labelledby\"> { /** The sheet content \u2014 rendered inside the solid card (charter \u00a78 slot role: content). */ readonly children?: ReactNode; /** Fit the content up to the viewport height, or use detents. Content height ignores detents. Defaults to `\"detents\"`. */ readonly height?: \"content\" | \"detents\"; /** * Available resting heights (SwiftUI `.presentationDetents`). The sheet opens * at the FIRST detent; dragging outside the content snaps between detents, and * dragging past the smallest one dismisses the sheet (when `dismissible`). * @defaultValue `[\"large\"]` */ readonly detents?: readonly SheetDetent[]; /** * Whether the drag indicator (grabber) is shown \u2014 SwiftUI `.presentationDragIndicator`. * The surrounding container stays draggable either way; only the grabber * pill toggles. * @defaultValue `\"visible\"` */ readonly dragIndicator?: SheetDragIndicator; /** * Top corner radius of the card, as a `--lq-radius-*` token key \u2014 SwiftUI `.presentationCornerRadius`. * @defaultValue `\"22\"` */ readonly cornerRadius?: SheetCornerRadius; /** Controlled open state. Passing it switches Sheet to controlled mode. */ readonly open?: boolean; /** Uncontrolled seed for the open state (default `false`). */ readonly defaultOpen?: boolean; /** Fires with the next open state on every close path (Escape, scrim tap, drag past the smallest detent). */ readonly onOpenChange?: (open: boolean) => void; /** * Whether Escape, a scrim tap, and a drag past the smallest detent dismiss the * sheet (`interactiveDismissDisabled`, inverse polarity). Escape / scrim are * forwarded to Overlay; drag-dismiss is gated here. Defaults to `true`. */ readonly dismissible?: boolean; }",
       "typeOnly": false
     }
   },
@@ -2615,7 +2687,7 @@
     },
     "TableDataBaseProps": {
       "kind": "interface",
-      "signature": "export interface TableDataBaseProps<T> extends TableBaseProps { readonly items: readonly T[]; readonly columns: readonly TableColumn<T>[]; readonly getRowId: (item: T) => string; /** Semantic children are unavailable in typed-data mode. @defaultValue undefined */ readonly children?: never; /** Accessible row name. @defaultValue getRowId */ readonly getRowLabel?: (item: T) => string; /** Child rows. @defaultValue undefined */ readonly getChildren?: (item: T) => readonly T[] | undefined; /** Selection eligibility. @defaultValue all rows */ readonly isRowSelectable?: (item: T) => boolean; /** Controlled sorting. @defaultValue undefined */ readonly sortOrder?: readonly TableSortDescriptor[]; /** Initial sorting. @defaultValue [] */ readonly defaultSortOrder?: readonly TableSortDescriptor[]; /** Caller owns data sorting. @defaultValue undefined */ readonly onSortOrderChange?: (next: readonly TableSortDescriptor[]) => void; /** Controlled expansion. @defaultValue undefined */ readonly expandedRows?: readonly string[]; /** Initial expansion. @defaultValue [] */ readonly defaultExpandedRows?: readonly string[]; /** Expansion callback. @defaultValue undefined */ readonly onExpandedRowsChange?: (next: readonly string[]) => void; /** Controlled column state. @defaultValue undefined */ readonly columnCustomization?: TableColumnCustomization; /** Initial column state. @defaultValue descriptor defaults */ readonly defaultColumnCustomization?: TableColumnCustomization; /** Column state callback. @defaultValue undefined */ readonly onColumnCustomizationChange?: (next: TableColumnCustomization) => void; /** Column controls. @defaultValue false */ readonly customizable?: boolean; /** Compact layout. @defaultValue \"scroll\" */ readonly compactPresentation?: \"scroll\" | \"firstColumn\"; /** Rich compact first-column cell. @defaultValue undefined */ readonly renderCompactRow?: (item: T) => ReactNode; /** Observe non-touch row entry (true) and exit (false), independently of hoverEffect. @defaultValue undefined */ readonly onHover?: (hovered: boolean, item: T) => void; /** Native row events and attributes. @defaultValue undefined */ readonly getRowProps?: (item: T) => Omit<ComponentPropsWithRef<\"tr\">, \"style\" | \"children\">; /** App-owned actions/context-menu controls. @defaultValue undefined */ readonly renderRowActions?: (item: T) => ReactNode; /** Payload transfer and accessible move actions. @defaultValue undefined */ readonly dragDrop?: TableDragDropOptions<T>; /** Localized feedback. @defaultValue English */ readonly labels?: Partial<TableLabels>; }",
+      "signature": "export interface TableDataBaseProps<T> extends TableBaseProps { readonly items: readonly T[]; readonly columns: readonly TableColumn<T>[]; readonly getRowId: (item: T) => string; /** Semantic children are unavailable in typed-data mode. @defaultValue undefined */ readonly children?: never; /** Accessible row name. @defaultValue getRowId */ readonly getRowLabel?: (item: T) => string; /** Child rows. @defaultValue undefined */ readonly getChildren?: (item: T) => readonly T[] | undefined; /** Selection eligibility. @defaultValue all rows */ readonly isRowSelectable?: (item: T) => boolean; /** Controlled sorting. @defaultValue undefined */ readonly sortOrder?: readonly TableSortDescriptor[]; /** Initial sorting. @defaultValue [] */ readonly defaultSortOrder?: readonly TableSortDescriptor[]; /** Caller owns data sorting. @defaultValue undefined */ readonly onSortOrderChange?: (next: readonly TableSortDescriptor[]) => void; /** Controlled expansion. @defaultValue undefined */ readonly expandedRows?: readonly string[]; /** Initial expansion. @defaultValue [] */ readonly defaultExpandedRows?: readonly string[]; /** Expansion callback. @defaultValue undefined */ readonly onExpandedRowsChange?: (next: readonly string[]) => void; /** Controlled column state. @defaultValue undefined */ readonly columnCustomization?: TableColumnCustomization; /** Initial column state. @defaultValue descriptor defaults */ readonly defaultColumnCustomization?: TableColumnCustomization; /** Column state callback. @defaultValue undefined */ readonly onColumnCustomizationChange?: (next: TableColumnCustomization) => void; /** Column controls. @defaultValue false */ readonly customizable?: boolean; /** Compact layout. @defaultValue \"scroll\" */ readonly compactPresentation?: \"scroll\" | \"firstColumn\"; /** Rich compact first-column cell. @defaultValue undefined */ readonly renderCompactRow?: (item: T) => ReactNode; /** * Observe non-touch row entry (true) and exit (false), independently of hoverEffect. * Descendant transitions do not notify; cancellation, removal, collapse or unmount * clears an observed row. The callback receives the current typed row item. * @defaultValue undefined */ readonly onHover?: (hovered: boolean, item: T) => void; /** Native row events and attributes. @defaultValue undefined */ readonly getRowProps?: (item: T) => Omit<ComponentPropsWithRef<\"tr\">, \"style\" | \"children\">; /** App-owned actions/context-menu controls. @defaultValue undefined */ readonly renderRowActions?: (item: T) => ReactNode; /** Payload transfer and accessible move actions. @defaultValue undefined */ readonly dragDrop?: TableDragDropOptions<T>; /** Localized feedback. @defaultValue English */ readonly labels?: Partial<TableLabels>; }",
       "typeOnly": false
     },
     "TableDragDropOptions": {
@@ -2784,11 +2856,6 @@
     }
   },
   "./text-editor": {
-    "LineLimit": {
-      "from": "../../shared/line-limit.js",
-      "kind": "re-export",
-      "typeOnly": true
-    },
     "LiquidColor": {
       "from": "../../liquid-component-props.js",
       "kind": "re-export",
@@ -2801,7 +2868,7 @@
     },
     "TextEditor": {
       "kind": "value",
-      "signature": "export declare const TextEditor: ({ sizing, lineLimit, resizable, disabled, tint, className, ...rest }: TextEditorProps) => ReactElement;",
+      "signature": "export declare const TextEditor: ({ sizing, minLines, maxLines, resizable, disabled, tint, className, ...rest }: TextEditorProps) => ReactElement;",
       "typeOnly": false
     },
     "TextEditorInputMode": {
@@ -2811,7 +2878,7 @@
     },
     "TextEditorProps": {
       "kind": "interface",
-      "signature": "export interface TextEditorProps extends TextSurfaceProps<HTMLTextAreaElement>, Omit<TintableControlProps, \"ref\">, Pick<AriaAttributes, \"aria-label\" | \"aria-labelledby\" | \"aria-describedby\" | \"aria-invalid\" | \"aria-errormessage\"> { /** * Height behaviour of the region (**Q2 SUPERSEDED** \u2014 the editor adopts * TextField's multiline height vocabulary rather than a bare `rows` count, * so the two surfaces cannot disagree on what a row range means). Resolved * via `data-sizing` in CSS. * * @defaultValue `\"fixed\"` */ readonly sizing?: TextEditorSizing; /** * Row-range bound. `lineLimit.min` is the region's initial height and drives * the native `rows` attribute; `lineLimit.max` caps growth under * `sizing=\"relative\"` and is inert under the other two modes. See * {@link LineLimit} for the sanitisation policy applied at render time. * * @defaultValue `{ min: 6, max: 12 }` */ readonly lineLimit?: LineLimit; /** * Whether the reader may drag the region taller. `\"vertical\"` exposes the * native resize handle; the inline axis is never resizable, so the region can * never break the enclosing layout's width. * * Precedence, deliberately documented rather than silently enforced: where * the browser supports `field-sizing: content` the UA's auto-sizing wins * under `sizing=\"relative\"` / `\"content\"`, which makes the handle inert or * puts it in tension with the `lineLimit.max` cap; and a reader's drag writes * an inline height that may exceed that cap. The handle is therefore most * meaningful with `sizing=\"fixed\"`. It is not gated on the sizing mode \u2014 a * prop that silently no-ops under three of four values is worse than a * documented precedence rule. * * @defaultValue `\"none\"` */ readonly resizable?: TextEditorResizable; }",
+      "signature": "export interface TextEditorProps extends TextSurfaceProps<HTMLTextAreaElement>, Omit<TintableControlProps, \"ref\">, Pick<AriaAttributes, \"aria-label\" | \"aria-labelledby\" | \"aria-describedby\" | \"aria-invalid\" | \"aria-errormessage\"> { /** * Height behaviour of the region (**Q2 SUPERSEDED** \u2014 the editor adopts * TextField's multiline height vocabulary rather than a bare `rows` count, * so the two surfaces cannot disagree on what a row range means). Resolved * via `data-sizing` in CSS. * * @defaultValue `\"relative\"` */ readonly sizing?: TextEditorSizing; /** * Initial row count. Omit to use the native textarea height. */ readonly minLines?: number; /** Maximum row count under `sizing=\"relative\"`. Omit for uncapped growth. */ readonly maxLines?: number; /** * Whether the reader may drag the region taller. `\"vertical\"` exposes the * native resize handle; the inline axis is never resizable, so the region can * never break the enclosing layout's width. * * Precedence, deliberately documented rather than silently enforced: where * the browser supports `field-sizing: content` the UA's auto-sizing wins * under `sizing=\"relative\"` / `\"content\"`, which makes the handle inert or * puts it in tension with the `maxLines` cap; and a reader's drag writes * an inline height that may exceed that cap. The handle is therefore most * meaningful with `sizing=\"fixed\"`. It is not gated on the sizing mode \u2014 a * prop that silently no-ops under three of four values is worse than a * documented precedence rule. * * @defaultValue `\"none\"` */ readonly resizable?: TextEditorResizable; }",
       "typeOnly": false
     },
     "TextEditorResizable": {
@@ -2831,11 +2898,6 @@
     }
   },
   "./text-field": {
-    "LineLimit": {
-      "from": "../../shared/line-limit.js",
-      "kind": "re-export",
-      "typeOnly": true
-    },
     "LiquidColor": {
       "from": "../../liquid-component-props.js",
       "kind": "re-export",
@@ -2853,17 +2915,17 @@
     },
     "TextFieldMultilineProps": {
       "kind": "interface",
-      "signature": "export interface TextFieldMultilineProps extends TextSurfaceProps<HTMLTextAreaElement>, TextFieldChromeProps, Omit<TintableControlProps, \"ref\">, Pick<AriaAttributes, \"aria-label\" | \"aria-labelledby\" | \"aria-describedby\" | \"aria-invalid\" | \"aria-errormessage\"> { /** Discriminant: `true` selects the multiline (`<textarea>`) branch. */ readonly multiline: true; /** * Multiline height behaviour \u2014 `\"fixed\"` locks to `lineLimit.min` rows, * `\"relative\"` grows `min`\u2192`max` rows then scrolls, `\"content\"` grows to fit * all content. Resolved via `data-sizing` in CSS (multiline-only attribute). * * @defaultValue `\"relative\"` */ readonly sizing?: TextFieldSizing; /** * Row-range bound \u2014 maps to SwiftUI's `.lineLimit(min...max)`. See * {@link LineLimit} for the sanitisation policy applied at render time. * * @defaultValue `{ min: 2, max: 4 }` */ readonly lineLimit?: LineLimit; /** * Low-level native passthrough; fires on `keydown` of the `<textarea>`, * **before** the component's own `Escape` handling. See * {@link TextFieldSingleLineProps.onKeyDown}. */ readonly onKeyDown?: (event: KeyboardEvent<HTMLTextAreaElement>) => void; /** * Not on the multiline branch \u2014 `secure` is single-line-only (SwiftUI has * no `SecureField(axis: .vertical)`). Typed `never` for the same real- * type-error reason as {@link TextFieldSingleLineProps.sizing}. */ readonly secure?: never; /** Not on the multiline branch \u2014 `pattern` is single-line-only. See {@link TextFieldMultilineProps.secure}. */ readonly pattern?: never; /** * Not on the multiline branch \u2014 a `<textarea>` has no `type` attribute. * Typed `never` for the same real-type-error reason as * {@link TextFieldMultilineProps.secure}. */ readonly type?: never; /** * Not on the multiline branch \u2014 `Enter` inserts a newline in a `<textarea>`, * so there is no submit key to hang `onSubmit` on. See * {@link TextFieldMultilineProps.secure}. */ readonly onSubmit?: never; }",
+      "signature": "export interface TextFieldMultilineProps extends TextSurfaceProps<HTMLTextAreaElement>, TextFieldChromeProps, Omit<TintableControlProps, \"ref\">, Pick<AriaAttributes, \"aria-label\" | \"aria-labelledby\" | \"aria-describedby\" | \"aria-invalid\" | \"aria-errormessage\"> { /** Discriminant: `true` selects the multiline (`<textarea>`) branch. */ readonly multiline: true; /** * Multiline height behaviour. `\"fixed\"` stays at `minLines` or the native * textarea height. `\"relative\"` grows up to `maxLines` when supplied; * `\"content\"` always grows without a cap. * * @defaultValue `\"relative\"` */ readonly sizing?: TextFieldSizing; /** * Initial multiline row count. Omit to use the native textarea height. */ readonly minLines?: number; /** Maximum row count under `sizing=\"relative\"`. Omit for uncapped growth. */ readonly maxLines?: number; /** * Low-level native passthrough; fires on `keydown` of the `<textarea>`, * **before** the component's own `Escape` handling. See * {@link TextFieldSingleLineProps.onKeyDown}. */ readonly onKeyDown?: (event: KeyboardEvent<HTMLTextAreaElement>) => void; /** * Not on the multiline branch \u2014 `secure` is single-line-only (SwiftUI has * no `SecureField(axis: .vertical)`). Typed `never` for the same real- * type-error reason as {@link TextFieldSingleLineProps.sizing}. */ readonly secure?: never; /** Not on the multiline branch \u2014 `pattern` is single-line-only. See {@link TextFieldMultilineProps.secure}. */ readonly pattern?: never; /** * Not on the multiline branch \u2014 a `<textarea>` has no `type` attribute. * Typed `never` for the same real-type-error reason as * {@link TextFieldMultilineProps.secure}. */ readonly type?: never; /** * Not on the multiline branch \u2014 `Enter` inserts a newline in a `<textarea>`, * so there is no submit key to hang `onSubmit` on. See * {@link TextFieldMultilineProps.secure}. */ readonly onSubmit?: never; }",
       "typeOnly": false
     },
     "TextFieldProps": {
       "kind": "type",
-      "signature": "export type TextFieldProps = TextFieldSingleLineProps | TextFieldMultilineProps;",
+      "signature": "export type TextFieldProps = (TextFieldSingleLineProps | TextFieldMultilineProps) & TextFieldClearProps;",
       "typeOnly": false
     },
     "TextFieldSingleLineProps": {
       "kind": "interface",
-      "signature": "export interface TextFieldSingleLineProps extends TextSurfaceProps<HTMLInputElement>, TextFieldChromeProps, Omit<TintableControlProps, \"ref\">, Pick<AriaAttributes, \"aria-label\" | \"aria-labelledby\" | \"aria-describedby\" | \"aria-invalid\" | \"aria-errormessage\"> { /** Discriminant: absent/`false` selects the single-line (`<input>`) branch. */ readonly multiline?: false; /** * When `true`, the element is `<input type=\"password\">` and entered text * renders as platform masked dots. Single-line only \u2014 combining with * `multiline` is a type error (was silently ignored pre-Phase-3). * * @defaultValue `false` */ readonly secure?: boolean; /** * Native validation pattern (a `RegExp` source string) \u2014 single-line only, * the SwiftUI surface has no textarea pattern analogue. */ readonly pattern?: string; /** * Native `type` of the `<input>` \u2014 single-line only. `\"search\"` is the * search-field setting (the browser's own cancel button is suppressed in CSS * so {@link TextFieldChromeProps.clearable} stays the single clear * affordance). {@link TextFieldSingleLineProps.secure} wins when both are * supplied. * * @defaultValue `\"text\"` */ readonly type?: TextFieldType; /** * Fires with the current value when `Enter` is pressed \u2014 the SwiftUI * `.onSubmit { \u2026 }` analogue and the search field's submit affordance. * Native form submission is untouched (the component never calls * `preventDefault`). Never fires while `disabled` or `readOnly`, nor when a * caller's {@link TextFieldSingleLineProps.onKeyDown} prevented the event. * * Single-line only \u2014 multiline `Enter` inserts a newline. */ readonly onSubmit?: (value: string) => void; /** * Low-level native passthrough; fires on `keydown` of the `<input>`, **before** * the component's own `Enter` / `Escape` handling \u2014 calling * `event.preventDefault()` here vetoes it. Never fires while * {@link TextSurfaceProps.disabled} is `true`. */ readonly onKeyDown?: (event: KeyboardEvent<HTMLInputElement>) => void; /** * Not on the single-line branch \u2014 `sizing` is multiline-only. Typed `never` * (rather than simply absent) so a caller combining it with a single-line * field is a real type error, not a leniency gap in TypeScript's excess- * property checking against union types. */ readonly sizing?: never; /** Not on the single-line branch \u2014 `lineLimit` is multiline-only. See {@link TextFieldSingleLineProps.sizing}. */ readonly lineLimit?: never; }",
+      "signature": "export interface TextFieldSingleLineProps extends TextSurfaceProps<HTMLInputElement>, TextFieldChromeProps, Omit<TintableControlProps, \"ref\">, Pick<AriaAttributes, \"aria-label\" | \"aria-labelledby\" | \"aria-describedby\" | \"aria-invalid\" | \"aria-errormessage\"> { /** Discriminant: absent/`false` selects the single-line (`<input>`) branch. */ readonly multiline?: false; /** * When `true`, the element is `<input type=\"password\">` and entered text * renders as platform masked dots. Single-line only \u2014 combining with * `multiline` is a type error (was silently ignored pre-Phase-3). * * @defaultValue `false` */ readonly secure?: boolean; /** * Native validation pattern (a `RegExp` source string) \u2014 single-line only, * the SwiftUI surface has no textarea pattern analogue. */ readonly pattern?: string; /** * Native `type` of the `<input>` \u2014 single-line only. `\"search\"` is the * search-field setting (the browser's own cancel button is suppressed in CSS * so {@link TextFieldChromeProps.clearable} stays the single clear * affordance). {@link TextFieldSingleLineProps.secure} wins when both are * supplied. * * @defaultValue `\"text\"` */ readonly type?: TextFieldType; /** * Fires with the current value when `Enter` is pressed \u2014 the SwiftUI * `.onSubmit { \u2026 }` analogue and the search field's submit affordance. * Native form submission is untouched (the component never calls * `preventDefault`). Never fires while `disabled` or `readOnly`, nor when a * caller's {@link TextFieldSingleLineProps.onKeyDown} prevented the event. * * Single-line only \u2014 multiline `Enter` inserts a newline. */ readonly onSubmit?: (value: string) => void; /** * Low-level native passthrough; fires on `keydown` of the `<input>`, **before** * the component's own `Enter` / `Escape` handling \u2014 calling * `event.preventDefault()` here vetoes it. Never fires while * {@link TextSurfaceProps.disabled} is `true`. */ readonly onKeyDown?: (event: KeyboardEvent<HTMLInputElement>) => void; /** * Not on the single-line branch \u2014 `sizing` is multiline-only. Typed `never` * (rather than simply absent) so a caller combining it with a single-line * field is a real type error, not a leniency gap in TypeScript's excess- * property checking against union types. */ readonly sizing?: never; /** Multiline-only minimum row count. */ readonly minLines?: never; /** Multiline-only maximum row count. */ readonly maxLines?: never; }",
       "typeOnly": false
     },
     "TextFieldSizing": {

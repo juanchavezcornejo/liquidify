@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "example": "anatomy",
+  "package": "0.0.0",
+  "evidence": "0688f1b5c3eb3dbf63f370302e639d0d8b64439e10d34039de607f251697c75a",
+  "source": "6ce11398a53e2033ae296caf04e707df026b73288bf49291e8d97b1dcee2565b",
+  "viewport": {
+    "width": 760,
+    "height": 500
+  },
+  "browser": "151.0.7922.34",
+  "themes": {
+    "light": {
+      "path": "assets/dialog-anatomy-light.png",
+      "sha256": "8d52e476354049bd7589afafe4fa49d1938c7557b0c4c5e7f1f58975fdab3643"
+    },
+    "dark": {
+      "path": "assets/dialog-anatomy-dark.png",
+      "sha256": "671475a92f635254350266fea899a4f053d36a75a07362522361f19bbeaf251f"
+    }
+  }
+}

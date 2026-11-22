@@ -1,0 +1,421 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "format": {
+      "const": "liquidify-component-template"
+    },
+    "schemaVersion": {
+      "const": 3
+    },
+    "slug": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "package": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "name",
+        "version"
+      ]
+    },
+    "page": {
+      "$ref": "https://liquidify.dev/schemas/component-template-v3.json"
+    },
+    "contract": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "props": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "type": {
+                "type": "string",
+                "minLength": 1
+              },
+              "required": {
+                "type": "boolean"
+              },
+              "description": {
+                "type": "string"
+              },
+              "defaultValue": {
+                "type": "string",
+                "minLength": 1
+              },
+              "declaredIn": {
+                "type": "string",
+                "minLength": 1
+              },
+              "requirement": {
+                "enum": [
+                  "required",
+                  "conditional",
+                  "optional"
+                ]
+              }
+            },
+            "required": [
+              "name",
+              "type",
+              "required",
+              "description",
+              "declaredIn",
+              "requirement"
+            ]
+          }
+        },
+        "importPath": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "props",
+        "importPath",
+        "name"
+      ]
+    },
+    "tokens": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "values": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "package": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "name",
+          "values",
+          "package"
+        ]
+      }
+    },
+    "importCode": {
+      "type": "string",
+      "minLength": 1
+    },
+    "resources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "href": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(?:https?://[^\\s]+|/(?!/)[^\\s]*|#[a-z][a-z0-9-]*)$"
+          }
+        },
+        "required": [
+          "title",
+          "href"
+        ]
+      },
+      "minItems": 0
+    },
+    "examples": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "source": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))[a-zA-Z0-9_./-]+$"
+          },
+          "code": {
+            "type": "string",
+            "minLength": 1
+          },
+          "files": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        },
+        "required": [
+          "source",
+          "code",
+          "files",
+          "sha256"
+        ]
+      }
+    },
+    "figures": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "asset": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "src": {
+                "type": "string",
+                "minLength": 1
+              },
+              "darkSrc": {
+                "type": "string",
+                "minLength": 1
+              },
+              "width": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 8192
+              },
+              "height": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 8192
+              },
+              "mobile": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "src": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "darkSrc": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "width": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 8192
+                  },
+                  "height": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 8192
+                  }
+                },
+                "required": [
+                  "src",
+                  "darkSrc",
+                  "width",
+                  "height"
+                ]
+              }
+            },
+            "required": [
+              "src",
+              "darkSrc",
+              "width",
+              "height"
+            ]
+          },
+          "provenance": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "asset"
+        ]
+      }
+    },
+    "facts": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "assets": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sha256": {
+            "type": "string",
+            "minLength": 1
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "path",
+          "sha256",
+          "bytes"
+        ]
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "fingerprint": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "artifacts": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        },
+        "sources": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        }
+      },
+      "required": [
+        "fingerprint",
+        "artifacts",
+        "sources"
+      ]
+    },
+    "diagnostics": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 0
+    },
+    "fingerprint": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "related": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "href": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(?:https?://[^\\s]+|/(?!/)[^\\s]*|#[a-z][a-z0-9-]*)$"
+          },
+          "description": {
+            "type": "array",
+            "items": {
+              "$ref": "https://liquidify.dev/schemas/component-template-v3.json#/$defs/inline"
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "title",
+          "href"
+        ]
+      }
+    },
+    "research": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "https://liquidify.dev/schemas/component-sources-v1.json#/properties/sources/items"
+          }
+        },
+        "exception": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            }
+          },
+          "required": [
+            "reason"
+          ]
+        }
+      },
+      "required": [
+        "sources"
+      ]
+    }
+  },
+  "required": [
+    "format",
+    "schemaVersion",
+    "slug",
+    "package",
+    "page",
+    "contract",
+    "tokens",
+    "importCode",
+    "resources",
+    "examples",
+    "figures",
+    "facts",
+    "assets",
+    "evidence",
+    "diagnostics",
+    "fingerprint",
+    "related",
+    "research"
+  ],
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://liquidify.dev/schemas/component-template-bundle-v3.json"
+}

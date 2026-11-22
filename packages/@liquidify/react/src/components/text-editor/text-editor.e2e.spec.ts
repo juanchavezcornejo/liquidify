@@ -8,10 +8,8 @@
  * Baselines land under tests/__screenshots__/ (playwright.config
  * snapshotPathTemplate).
  *
- * Mutation-Probe coverage: assertions that read the resolved height model —
- * flipping the default `sizing` from `"fixed"` to `"relative"`, or the default
- * `lineLimit.min` from 6, leaves the "default editor is a pinned six-row
- * region" assertion red.
+ * The default height check covers uncapped relative sizing from the native
+ * textarea height.
  *
  * Browser matrix (audit §6.9/§9): the focus/input/type/axe/forced-colors
  * behavior tests below are tagged `@browser-matrix` (playwright.config wires
@@ -67,11 +65,13 @@ test.describe("TextEditor", () => {
     await expect(editor).toHaveValue(/next line$/)
   })
 
-  test("the default editor is a pinned six-row region", { tag: "@browser-matrix" }, async ({ page }) => {
+  test("the default editor has uncapped relative sizing", { tag: "@browser-matrix" }, async ({ page }) => {
     await page.goto(STORY)
     const editor = page.getByRole("textbox", { name: "Editable", exact: true })
-    await expect(editor).toHaveAttribute("rows", "6")
-    await expect(page.locator(".lq-text-editor").first()).toHaveAttribute("data-sizing", "fixed")
+    await expect(editor).not.toHaveAttribute("rows")
+    const root = page.locator(".lq-text-editor").first()
+    await expect(root).toHaveAttribute("data-sizing", "relative")
+    await expect(editor).toHaveCSS("max-height", "none")
   })
 
   test("sizing='content' grows the region where field-sizing ships, scrolls where it does not", {

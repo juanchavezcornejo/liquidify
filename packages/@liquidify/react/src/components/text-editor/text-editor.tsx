@@ -29,12 +29,10 @@
  * non-DOM internals via `src/shared/text-surface.ts` (**Resolved Q6** — the
  * extraction happened).
  *
- * Q2 (height) is **superseded**: the original fixed `rows` count is replaced by
- * TextField's `sizing` + `lineLimit` vocabulary, so the two text surfaces share
- * one height contract instead of disagreeing on it. `sizing="fixed"` with
- * `lineLimit.min = 6` is the default and reproduces the pinned iOS render
- * exactly; `"relative"` and `"content"` opt into growth. The web-only
- * `resizable` affordance is new and off by default.
+ * The height contract uses `sizing`, `minLines`, and `maxLines`, shared with
+ * multiline TextField. The default is uncapped relative growth from the native
+ * textarea height. `sizing="fixed"` and `minLines={6}` reproduce the older
+ * pinned six-row region when that presentation is needed.
  *
  * @example
  * ```tsx
@@ -44,12 +42,11 @@
 import { GlassPrimitive } from "@liquidify/glass"
 import { type AriaAttributes, type ReactElement, useRef } from "react"
 import type { TintableControlProps } from "../../liquid-component-props"
-import { type LineLimit, type LineLimitBounds, sanitizeLineLimit } from "../../shared/line-limit"
+import { normalizeRowBounds } from "../../shared/row-bounds"
 import { type TextInputMode, type TextSurfaceProps, useTextSurface } from "../../shared/text-surface"
 import { useRowBounds } from "../../shared/use-row-bounds"
 
 export type { LiquidColor, LiquidTintValue, TintableControlProps } from "../../liquid-component-props"
-export type { LineLimit } from "../../shared/line-limit"
 
 /** A native `inputmode` token accepted by the underlying `<textarea>`. */
 export type TextEditorInputMode = TextInputMode
@@ -59,10 +56,9 @@ export type TextEditorInputMode = TextInputMode
  * TextField's multiline branch speaks, so a caller who has learned one has
  * learned the other.
  *
- * - `"fixed"` — locked to `lineLimit.min` rows; content scrolls (the default,
- *   and the iOS-faithful one: the demo pins the region's height).
- * - `"relative"` — grows from `lineLimit.min` to `lineLimit.max` rows, then
- *   scrolls.
+ * - `"fixed"` — locked to `minLines` or the native textarea height.
+ * - `"relative"` — grows from the initial height to `maxLines` when supplied,
+ *   then scrolls. Without `maxLines`, growth is uncapped (the default).
  * - `"content"` — grows to fit ALL content, uncapped.
  */
 export type TextEditorSizing = "fixed" | "relative" | "content"
@@ -97,19 +93,17 @@ export interface TextEditorProps
    * so the two surfaces cannot disagree on what a row range means). Resolved
    * via `data-sizing` in CSS.
    *
-   * @defaultValue `"fixed"`
+   * @defaultValue `"relative"`
    */
   readonly sizing?: TextEditorSizing
 
   /**
-   * Row-range bound. `lineLimit.min` is the region's initial height and drives
-   * the native `rows` attribute; `lineLimit.max` caps growth under
-   * `sizing="relative"` and is inert under the other two modes. See
-   * {@link LineLimit} for the sanitisation policy applied at render time.
-   *
-   * @defaultValue `{ min: 6, max: 12 }`
+   * Initial row count. Omit to use the native textarea height.
    */
-  readonly lineLimit?: LineLimit
+  readonly minLines?: number
+
+  /** Maximum row count under `sizing="relative"`. Omit for uncapped growth. */
+  readonly maxLines?: number
 
   /**
    * Whether the reader may drag the region taller. `"vertical"` exposes the
@@ -119,7 +113,7 @@ export interface TextEditorProps
    * Precedence, deliberately documented rather than silently enforced: where
    * the browser supports `field-sizing: content` the UA's auto-sizing wins
    * under `sizing="relative"` / `"content"`, which makes the handle inert or
-   * puts it in tension with the `lineLimit.max` cap; and a reader's drag writes
+   * puts it in tension with the `maxLines` cap; and a reader's drag writes
    * an inline height that may exceed that cap. The handle is therefore most
    * meaningful with `sizing="fixed"`. It is not gated on the sizing mode — a
    * prop that silently no-ops under three of four values is worse than a
@@ -129,9 +123,6 @@ export interface TextEditorProps
    */
   readonly resizable?: TextEditorResizable
 }
-
-/** The editor's row-range default — a document region, not a two-line form field. */
-const DEFAULT_LINE_LIMIT: LineLimitBounds = { min: 6, max: 12 }
 
 /**
  * TextEditor — the glass long-form text-editing region of `@liquidify/react`.
@@ -164,8 +155,9 @@ const DEFAULT_LINE_LIMIT: LineLimitBounds = { min: 6, max: 12 }
  * ```
  */
 export const TextEditor = ({
-  sizing = "fixed",
-  lineLimit,
+  sizing = "relative",
+  minLines,
+  maxLines,
   resizable = "none",
   disabled = false,
   tint = "blue",
@@ -187,7 +179,7 @@ export const TextEditor = ({
   // CSS as custom properties on the wrapper rather than static rules (ADR-0003).
   // Unlike TextField the editor is always multiline, so they are never removed.
   const rootElRef = useRef<HTMLDivElement>(null)
-  const bounds = sanitizeLineLimit(lineLimit, DEFAULT_LINE_LIMIT, "TextEditor")
+  const bounds = normalizeRowBounds(minLines, maxLines, "TextEditor")
   useRowBounds(rootElRef, "--lq-text-editor-rows", bounds)
 
   return (

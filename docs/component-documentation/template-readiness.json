@@ -1,0 +1,20 @@
+{
+  "inventory": 57,
+  "scope": 1,
+  "ready": 0,
+  "draft": 1,
+  "notAuthored": 0,
+  "components": [
+    {
+      "slug": "text-field",
+      "status": "draft",
+      "diagnostics": [
+        "Token usage: unresolved variable --lq-space-36; verify its public or internal definition",
+        "Token usage: unresolved variable --lq-text-field-rows-max; verify its public or internal definition",
+        "Token usage: unresolved variable --lq-text-field-rows-min; verify its public or internal definition",
+        "Figure field-anatomy: stale figure evidence",
+        "Editorial review required: review prose, examples and figures against current evidence"
+      ]
+    }
+  ]
+}

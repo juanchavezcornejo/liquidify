@@ -1,0 +1,266 @@
+{
+  "$schema": "../../../component-documentation/page.schema.json",
+  "schemaVersion": 2,
+  "slug": "dialog",
+  "title": "Dialog",
+  "summary": "Ask for a focused decision or a short task that interrupts the current flow.",
+  "status": "ready",
+  "sections": [
+    {
+      "id": "usage",
+      "title": "Usage",
+      "kind": "usage",
+      "blocks": [
+        {
+          "kind": "prose",
+          "text": "Use Dialog when people need to respond before continuing. Keep the decision narrow and provide an understandable way to close it."
+        },
+        {
+          "kind": "example",
+          "id": "basic"
+        }
+      ]
+    },
+    {
+      "id": "appearance",
+      "title": "Appearance",
+      "kind": "appearance",
+      "blocks": [
+        {
+          "kind": "prose",
+          "text": "Choose a size that fits the content. Avoid filling a dialog with navigation or a long document; move larger tasks into a page."
+        }
+      ]
+    },
+    {
+      "id": "anatomy",
+      "title": "Content structure",
+      "kind": "anatomy",
+      "blocks": [
+        {
+          "kind": "prose",
+          "text": "State the decision in the title. Use the description to explain consequences, then offer clear actions. Each action needs a stable id independent of its visible label."
+        },
+        {
+          "kind": "figure",
+          "id": "dialog-anatomy"
+        },
+        {
+          "kind": "example",
+          "id": "anatomy"
+        }
+      ]
+    },
+    {
+      "id": "behavior",
+      "title": "Behavior and states",
+      "kind": "behavior",
+      "blocks": [
+        {
+          "kind": "prose",
+          "text": "Enabled actions run their callback and request closure. Escape and scrim dismissal follow dismissible. The application must apply onOpenChange in controlled mode."
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Keep at least one usable close action.",
+            "Do not assume an action waits for an asynchronous operation to finish before closing.",
+            "Report success or failure in the application after the dialog closes."
+          ]
+        },
+        {
+          "kind": "disclosure",
+          "title": "Keyboard and focus",
+          "blocks": [
+            {
+              "kind": "prose",
+              "text": "The overlay moves focus into the dialog, contains keyboard focus while it is open, and restores focus to the prior target on close when that target remains available. Verify this behavior in the page where you compose it."
+            },
+            {
+              "kind": "prose",
+              "text": "Tab and Shift+Tab move between focusable controls inside the dialog. Escape requests dismissal when allowed."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "composition",
+      "title": "Composition",
+      "kind": "composition",
+      "blocks": [
+        {
+          "kind": "example",
+          "id": "content"
+        },
+        {
+          "kind": "prose",
+          "text": "The body can contain application content. Nested controls own their values; Dialog manages presentation. Keep cancel available when validation disables the primary action."
+        }
+      ]
+    },
+    {
+      "id": "accessibility",
+      "title": "Accessibility",
+      "kind": "accessibility",
+      "blocks": [
+        {
+          "kind": "list",
+          "items": [
+            "Write a title that identifies the task. Dialog connects it to the accessible name.",
+            "Use description for short supporting context. Check reading order when adding custom body content.",
+            "Preserve a logical focus destination after closing. If the trigger is removed, the application must provide another useful destination.",
+            "Test the complete task with a keyboard, including cancellation and disabled actions."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "api-reference",
+      "title": "API reference",
+      "kind": "api",
+      "blocks": [
+        {
+          "kind": "reference",
+          "reference": "props"
+        }
+      ]
+    },
+    {
+      "id": "customization",
+      "title": "Customization",
+      "kind": "customization",
+      "blocks": [
+        {
+          "kind": "prose",
+          "text": "Use the supported size and material props for the card. The scrim and action behavior remain part of the overlay implementation."
+        },
+        {
+          "kind": "reference",
+          "reference": "tokens"
+        }
+      ]
+    },
+    {
+      "id": "related-guidance",
+      "title": "Related guidance",
+      "kind": "related",
+      "blocks": [
+        {
+          "kind": "reference",
+          "reference": "related"
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "id": "basic",
+      "title": "Open and close a dialog",
+      "description": "Keep open in application state and accept close requests through onOpenChange.",
+      "source": "examples/basic.tsx"
+    },
+    {
+      "id": "anatomy",
+      "title": "Title, description, and actions",
+      "description": "Use a specific title and action labels that describe their results.",
+      "source": "examples/anatomy.tsx"
+    },
+    {
+      "id": "content",
+      "title": "Compose a small task",
+      "description": "Place a related control in the body and keep its value in application state.",
+      "source": "examples/content.tsx"
+    }
+  ],
+  "figures": [
+    {
+      "id": "dialog-anatomy",
+      "title": "A focused decision",
+      "caption": "The title states the decision; the description explains its consequence; actions name the outcomes.",
+      "alt": "Open dialog titled Discard your changes with explanatory text and Keep editing and Discard changes actions.",
+      "example": "anatomy",
+      "required": true,
+      "brief": "Capture the documented anatomy example in light and dark themes. Keep labels visible and use keyboard input for focus.",
+      "width": 760,
+      "height": 500,
+      "capture": "assets/dialog-anatomy.capture.json"
+    }
+  ],
+  "props": [
+    {
+      "name": "title",
+      "note": "State the task or decision."
+    },
+    {
+      "name": "description",
+      "note": "Explain the consequence or supporting context."
+    },
+    {
+      "name": "children",
+      "note": "Compose a short body or related control."
+    },
+    {
+      "name": "actions",
+      "note": "Use stable action IDs and clear outcome labels."
+    },
+    {
+      "name": "labelProps",
+      "note": "Adjust the title’s supported typography properties."
+    },
+    {
+      "name": "descriptionProps",
+      "note": "Adjust the description’s supported typography properties."
+    },
+    {
+      "name": "size",
+      "note": "Fit the card to its task."
+    },
+    {
+      "name": "material",
+      "note": "Choose the card’s glass material."
+    },
+    {
+      "name": "perf",
+      "note": "Choose the supported rendering performance policy."
+    },
+    {
+      "name": "open",
+      "note": "Supply presentation state in controlled mode."
+    },
+    {
+      "name": "defaultOpen",
+      "note": "Seed presentation state in uncontrolled mode."
+    },
+    {
+      "name": "onOpenChange",
+      "note": "Apply requests to change presentation state."
+    },
+    {
+      "name": "dismissible",
+      "note": "Control dismissal through Escape and the scrim."
+    },
+    {
+      "name": "ref",
+      "note": "Access the dialog card element."
+    }
+  ],
+  "tokens": [],
+  "related": [
+    {
+      "title": "Button",
+      "href": "/docs/building-blocks/components/button"
+    },
+    {
+      "title": "TextField",
+      "href": "/docs/building-blocks/components/text-field"
+    }
+  ],
+  "review": {
+    "reviewer": "Codex",
+    "reviewedAt": "2026-11-22T06:21:42.953Z",
+    "evidence": "0688f1b5c3eb3dbf63f370302e639d0d8b64439e10d34039de607f251697c75a",
+    "content": "5fc1bdbbddb820e9b4850b568e6356458b9837f38f9fc2012a177b87c1c33c75",
+    "figures": "a948764b87bdd19933f113c7a319a747908ba5a4382f77abe51106dde13a551e"
+  }
+}

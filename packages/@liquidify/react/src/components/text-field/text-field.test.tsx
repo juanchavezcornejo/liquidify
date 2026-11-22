@@ -6,7 +6,7 @@
  * native <input> / <textarea>), the controlled string triad (ADR-0015, via the
  * shared `useControllableState` machine), the variant axis (all four, incl.
  * `prominent`), the `distribution` axis (renamed from `display`), the
- * multiline `sizing` axis and `lineLimit` sanitisation, the secure and
+ * multiline `sizing` axis and row-bound sanitisation, the secure and
  * multiline discriminated-union branches, native form-passthrough props, the
  * `aria-invalid` precedence contract, the tint axis, the disabled state,
  * charter-truthful ref forwarding to the concrete native element, and
@@ -224,8 +224,8 @@ describe("TextField — sizing (multiline only, audit §6.6 P2)", () => {
     expect(container.querySelector("[data-component='text-field']")).not.toHaveAttribute("data-sizing")
   })
 
-  it("writes --lq-text-field-rows-min/max from sanitized lineLimit; toggling off removes them", () => {
-    const { container, rerender } = render(<TextField aria-label="Bio" multiline lineLimit={{ min: 3, max: 6 }} />)
+  it("writes independent row bounds; toggling multiline off removes them", () => {
+    const { container, rerender } = render(<TextField aria-label="Bio" multiline minLines={3} maxLines={6} />)
     const wrapper = container.querySelector("[data-component='text-field']") as HTMLElement
     expect(wrapper.style.getPropertyValue("--lq-text-field-rows-min")).toBe("3")
     expect(wrapper.style.getPropertyValue("--lq-text-field-rows-max")).toBe("6")
@@ -236,16 +236,13 @@ describe("TextField — sizing (multiline only, audit §6.6 P2)", () => {
 })
 
 // ---------------------------------------------------------------------------
-// 7. lineLimit sanitization (audit §6.6 P2 CONFIRMED)
+// 7. Multiline row bounds
 // ---------------------------------------------------------------------------
 /**
- * The exhaustive coerce → floor → clamp → un-invert matrix lives with the
- * shared primitive (`src/shared/line-limit.test.ts`), parameterised over both
- * consumers' defaults. What the component boundary owns — and what these
- * assertions cover — is that TextField passes its OWN `{2,4}` default and its
- * own name into that primitive, and lands the result on the DOM.
+ * The shared primitive owns normalization. These tests verify the component's
+ * native rows and independently optional CSS bounds.
  */
-describe("TextField — lineLimit sanitization (audit §6.6 P2 CONFIRMED)", () => {
+describe("TextField — row bounds", () => {
   const bounds = (container: HTMLElement) => {
     const wrapper = container.querySelector("[data-component='text-field']") as HTMLElement
     return {
@@ -255,24 +252,34 @@ describe("TextField — lineLimit sanitization (audit §6.6 P2 CONFIRMED)", () =
   }
 
   it("lands the sanitized bounds on both the rows attribute and the row vars", () => {
-    const { container } = render(<TextField aria-label="Bio" multiline lineLimit={{ min: -3, max: 4.9 }} />)
+    const { container } = render(<TextField aria-label="Bio" multiline minLines={-3} maxLines={4.9} />)
     expect(container.querySelector("textarea")).toHaveAttribute("rows", "1")
     expect(bounds(container)).toEqual({ min: "1", max: "4" })
   })
 
-  it("falls back to the FIELD default 2/4 — not the editor's — for non-finite bounds", () => {
+  it("leaves non-finite bounds unset", () => {
     const { container } = render(
-      <TextField aria-label="Bio" multiline lineLimit={{ min: Number.NaN, max: Number.POSITIVE_INFINITY }} />,
+      <TextField aria-label="Bio" multiline minLines={Number.NaN} maxLines={Number.POSITIVE_INFINITY} />,
     )
-    expect(container.querySelector("textarea")).toHaveAttribute("rows", "2")
-    expect(bounds(container).max).toBe("4")
+    expect(container.querySelector("textarea")).not.toHaveAttribute("rows")
+    expect(bounds(container)).toEqual({ min: "", max: "" })
+  })
+
+  it("has no explicit bounds by default or when only one bound is provided", () => {
+    const { container, rerender } = render(<TextField aria-label="Bio" multiline />)
+    expect(container.querySelector("textarea")).not.toHaveAttribute("rows")
+    expect(bounds(container)).toEqual({ min: "", max: "" })
+    rerender(<TextField aria-label="Bio" multiline minLines={3} />)
+    expect(bounds(container)).toEqual({ min: "3", max: "" })
+    rerender(<TextField aria-label="Bio" multiline maxLines={7} />)
+    expect(bounds(container)).toEqual({ min: "", max: "7" })
   })
 
   it("dev-warns with a 'TextField:' prefix when the range is inverted", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined)
-    const { container } = render(<TextField aria-label="Bio" multiline lineLimit={{ min: 5, max: 2 }} />)
+    const { container } = render(<TextField aria-label="Bio" multiline minLines={5} maxLines={2} />)
     expect(warn).toHaveBeenCalledTimes(1)
-    expect(warn.mock.calls[0]?.[0]).toContain("TextField: lineLimit.min")
+    expect(warn.mock.calls[0]?.[0]).toContain("TextField: minLines")
     expect(bounds(container).max).toBe("5")
   })
 })
@@ -481,7 +488,7 @@ describe("TextField — StrictMode (multiline row vars stay single-set)", () => 
   it("writes --lq-text-field-rows-* once under StrictMode double-invoked effects", () => {
     const { container } = render(
       <StrictMode>
-        <TextField aria-label="Bio" multiline lineLimit={{ min: 3, max: 6 }} />
+        <TextField aria-label="Bio" multiline minLines={3} maxLines={6} />
       </StrictMode>,
     )
     const wrapper = container.querySelector("[data-component='text-field']") as HTMLElement
@@ -535,8 +542,8 @@ describe("TextField — multiline", () => {
     expect(screen.getByRole("textbox", { name: "Bio" })).toBeInTheDocument()
   })
 
-  it("multiline + lineLimit sets the initial rows count", () => {
-    const { container } = render(<TextField aria-label="Bio" multiline lineLimit={{ min: 2, max: 4 }} />)
+  it("multiline + minLines sets the initial rows count", () => {
+    const { container } = render(<TextField aria-label="Bio" multiline minLines={2} maxLines={4} />)
     const textarea = container.querySelector("textarea")
     expect(textarea).toHaveAttribute("rows", "2")
   })
@@ -717,9 +724,14 @@ describe("TextField — type-level contract (discriminated union)", () => {
     render(<TextField aria-label="Name" multiline secure />)
   })
 
-  it("type-rejects lineLimit without multiline", () => {
-    // @ts-expect-error — `lineLimit` lives on the multiline branch only
-    render(<TextField aria-label="Name" lineLimit={{ min: 2, max: 4 }} />)
+  it("type-rejects minLines without multiline", () => {
+    // @ts-expect-error — row bounds live on the multiline branch only
+    render(<TextField aria-label="Name" minLines={2} maxLines={4} />)
+  })
+
+  it("type-rejects the removed lineLimit prop", () => {
+    // @ts-expect-error — lineLimit was replaced with minLines and maxLines
+    render(<TextField aria-label="Bio" multiline lineLimit={{ min: 2, max: 4 }} />)
   })
 
   it("type-rejects sizing without multiline", () => {
@@ -801,7 +813,7 @@ describe("TextField — teardown (§8 effect/transient-state)", () => {
   it("StrictMode mount leaves one consistent set of multiline row vars", () => {
     const { container } = render(
       <StrictMode>
-        <TextField aria-label="Bio" multiline lineLimit={{ min: 2, max: 5 }} />
+        <TextField aria-label="Bio" multiline minLines={2} maxLines={5} />
       </StrictMode>,
     )
     const wrapper = container.querySelector("[data-component='text-field']") as HTMLElement
@@ -882,23 +894,38 @@ describe("TextField — type", () => {
 //     SearchField in-field clear; spec ## Anatomy child 4)
 // ---------------------------------------------------------------------------
 describe("TextField — clearable", () => {
+  it("does not render an unnamed clear button for invalid JavaScript props", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined)
+    // @ts-expect-error — clearLabel is required whenever clearable is true
+    render(<TextField aria-label="Search" clearable defaultValue="abc" />)
+    expect(warn).toHaveBeenCalledWith("TextField: clearLabel must be a nonempty string when clearable is true.")
+    expect(screen.queryByRole("button")).toBeNull()
+  })
+
+  it("does not render a clear button for a blank label", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined)
+    render(<TextField aria-label="Search" clearable clearLabel="  " defaultValue="abc" />)
+    expect(warn).toHaveBeenCalledTimes(1)
+    expect(screen.queryByRole("button")).toBeNull()
+  })
+
   it("renders no clear button without `clearable`, even with a value", () => {
     render(<TextField aria-label="Search" defaultValue="abc" />)
     expect(screen.queryByRole("button", { name: "Clear text" })).toBeNull()
   })
 
   it("renders no clear button while the value is empty", () => {
-    render(<TextField aria-label="Search" clearable />)
+    render(<TextField aria-label="Search" clearable clearLabel="Clear text" />)
     expect(screen.queryByRole("button", { name: "Clear text" })).toBeNull()
   })
 
   it("renders the clear button once the value is non-empty", () => {
-    render(<TextField aria-label="Search" clearable defaultValue="abc" />)
+    render(<TextField aria-label="Search" clearable clearLabel="Clear text" defaultValue="abc" />)
     expect(screen.getByRole("button", { name: "Clear text" })).toBeInTheDocument()
   })
 
   it("stamps data-clearable on the wrapper", () => {
-    const { container } = render(<TextField aria-label="Search" clearable />)
+    const { container } = render(<TextField aria-label="Search" clearable clearLabel="Clear text" />)
     expect(container.querySelector("[data-component='text-field']")).toHaveAttribute("data-clearable", "true")
   })
 
@@ -911,7 +938,7 @@ describe("TextField — clearable", () => {
     const onChange = vi.fn()
     const onClear = vi.fn()
     const user = userEvent.setup()
-    render(<TextField aria-label="Search" clearable defaultValue="abc" onChange={onChange} onClear={onClear} />)
+    render(<TextField aria-label="Search" clearable clearLabel="Clear text" defaultValue="abc" onChange={onChange} onClear={onClear} />)
     await user.click(screen.getByRole("button", { name: "Clear text" }))
     const input = screen.getByRole("textbox", { name: "Search" }) as HTMLInputElement
     expect(input.value).toBe("")
@@ -924,7 +951,7 @@ describe("TextField — clearable", () => {
   it("in controlled mode the clear button follows the parent's committed value", async () => {
     const onChange = vi.fn()
     const user = userEvent.setup()
-    render(<TextField aria-label="Search" clearable value="abc" onChange={onChange} />)
+    render(<TextField aria-label="Search" clearable clearLabel="Clear text" value="abc" onChange={onChange} />)
     await user.click(screen.getByRole("button", { name: "Clear text" }))
     expect(onChange).toHaveBeenCalledWith("")
     // The parent never committed, so the value — and the button — stay put.
@@ -932,31 +959,31 @@ describe("TextField — clearable", () => {
   })
 
   it("renders no clear button while disabled", () => {
-    render(<TextField aria-label="Search" clearable defaultValue="abc" disabled />)
+    render(<TextField aria-label="Search" clearable clearLabel="Clear text" defaultValue="abc" disabled />)
     expect(screen.queryByRole("button", { name: "Clear text" })).toBeNull()
   })
 
   it("renders no clear button while readOnly", () => {
-    render(<TextField aria-label="Search" clearable defaultValue="abc" readOnly />)
+    render(<TextField aria-label="Search" clearable clearLabel="Clear text" defaultValue="abc" readOnly />)
     expect(screen.queryByRole("button", { name: "Clear text" })).toBeNull()
   })
 
   it("the clear button is available on the multiline branch", async () => {
     const user = userEvent.setup()
-    const { container } = render(<TextField aria-label="Bio" multiline clearable defaultValue="abc" />)
+    const { container } = render(<TextField aria-label="Bio" multiline clearable clearLabel="Clear text" defaultValue="abc" />)
     await user.click(screen.getByRole("button", { name: "Clear text" }))
     expect((container.querySelector("textarea") as HTMLTextAreaElement).value).toBe("")
   })
 
   it("the clear glyph is aria-hidden so only the label names the button", () => {
-    render(<TextField aria-label="Search" clearable defaultValue="abc" />)
+    render(<TextField aria-label="Search" clearable clearLabel="Clear text" defaultValue="abc" />)
     const button = screen.getByRole("button", { name: "Clear text" })
     expect(button.querySelector("svg")).toHaveAttribute("aria-hidden", "true")
   })
 
   it("a composed search field has no axe violations", async () => {
     const { container } = render(
-      <TextField aria-label="Search components" type="search" icon={<svg />} clearable defaultValue="abc" />,
+      <TextField aria-label="Search components" type="search" icon={<svg />} clearable clearLabel="Clear text" defaultValue="abc" />,
     )
     expect(await runAxeUnit(container)).toEqual([])
   })
@@ -1000,7 +1027,7 @@ describe("TextField — keyboard contract", () => {
     const onChange = vi.fn()
     const onClear = vi.fn()
     const user = userEvent.setup()
-    render(<TextField aria-label="Search" clearable defaultValue="abc" onChange={onChange} onClear={onClear} />)
+    render(<TextField aria-label="Search" clearable clearLabel="Clear text" defaultValue="abc" onChange={onChange} onClear={onClear} />)
     const input = screen.getByRole("textbox", { name: "Search" }) as HTMLInputElement
     await user.click(input)
     await user.keyboard("{Escape}")
@@ -1022,7 +1049,7 @@ describe("TextField — keyboard contract", () => {
 
   it("Escape on an empty clearable field is left to the platform", () => {
     const onClear = vi.fn()
-    render(<TextField aria-label="Search" clearable onClear={onClear} />)
+    render(<TextField aria-label="Search" clearable clearLabel="Clear text" onClear={onClear} />)
     const event = fireEvent.keyDown(screen.getByRole("textbox", { name: "Search" }), { key: "Escape" })
     expect(onClear).not.toHaveBeenCalled()
     expect(event).toBe(true)
@@ -1060,7 +1087,7 @@ describe("TextField — keyboard contract", () => {
     render(
       <TextField
         aria-label="Search"
-        clearable
+        clearable clearLabel="Clear text"
         defaultValue="abc"
         onClear={onClear}
         onKeyDown={(event) => event.preventDefault()}
@@ -1095,7 +1122,7 @@ describe("TextField — keyboard contract", () => {
 
   it("Escape does not clear a readOnly field", () => {
     const onClear = vi.fn()
-    render(<TextField aria-label="Search" clearable defaultValue="abc" readOnly onClear={onClear} />)
+    render(<TextField aria-label="Search" clearable clearLabel="Clear text" defaultValue="abc" readOnly onClear={onClear} />)
     const input = screen.getByRole("textbox", { name: "Search" }) as HTMLInputElement
     fireEvent.keyDown(input, { key: "Escape" })
     expect(onClear).not.toHaveBeenCalled()

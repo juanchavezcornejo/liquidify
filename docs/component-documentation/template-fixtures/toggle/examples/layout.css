@@ -1,0 +1,21 @@
+.toggle-example {
+  display: grid;
+  gap: var(--lq-space-16);
+  padding: var(--lq-space-24);
+  color: var(--lq-color-label-primary-light);
+}
+
+.toggle-example-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--lq-space-16);
+}
+
+.toggle-example p {
+  margin: 0;
+}
+
+[data-theme="dark"] .toggle-example {
+  color: var(--lq-color-label-primary-dark);
+}

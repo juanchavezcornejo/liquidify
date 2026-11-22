@@ -2869,7 +2869,7 @@
  * Multiline height behaviour (the `sizing` prop). One row's height is
  * --lq-font-size-body * --lq-line-height-body (1.25, unitless); the row bounds
  * arrive as the inline --lq-text-field-rows-min / -max custom props the
- * component writes from lineLimit. Auto-grow uses CSS `field-sizing: content`
+ * component writes from the line-bound props. Auto-grow uses CSS `field-sizing: content`
  * (Chromium 123+/Safari 18.4+); where unsupported, the textarea falls back to
  * its `rows={min}` height (≈ fixed). The input has padding:0 (inset lives on
  * the shell), so the row calc needs no padding term. Specificity (0,3,0) beats
@@ -2881,14 +2881,14 @@
 }
 
 .lq-text-field[data-multiline][data-sizing="relative"] .lq-text-field-input {
-  min-height: calc(var(--lq-font-size-body) * var(--lq-line-height-body) * var(--lq-text-field-rows-min, 2));
-  max-height: calc(var(--lq-font-size-body) * var(--lq-line-height-body) * var(--lq-text-field-rows-max, 4));
+  min-height: calc(var(--lq-font-size-body) * var(--lq-line-height-body) * var(--lq-text-field-rows-min));
+  max-height: calc(var(--lq-font-size-body) * var(--lq-line-height-body) * var(--lq-text-field-rows-max));
   /* Sub-floor fallback: rows-min..rows-max box, scroll the overflow (A4). */
   overflow-y: auto;
 }
 
 .lq-text-field[data-multiline][data-sizing="content"] .lq-text-field-input {
-  min-height: calc(var(--lq-font-size-body) * var(--lq-line-height-body) * var(--lq-text-field-rows-min, 2));
+  min-height: calc(var(--lq-font-size-body) * var(--lq-line-height-body) * var(--lq-text-field-rows-min));
   /* Sub-floor fallback: fixed rows-min box, scroll the rest so over-long content
      is never clipped-and-unreachable; @supports below restores auto-grow (A4). */
   overflow-y: auto;
@@ -7932,7 +7932,7 @@
 /* The native <textarea>. Transparent background so it inherits the glass
    shell's backdrop (.scrollContentBackground(.hidden)). No border; `resize:
    none` is the resting state of the `resizable` axis below. Height comes from
-   the `sizing` + `lineLimit` model (Q2 superseded — the same vocabulary
+   the `sizing` + `minLines` / `maxLines` model (Q2 superseded — the same vocabulary
    TextField's multiline branch speaks). Renders on the same `body` type-ramp
    token trio as <Text variant="body"> (token parity, ADR-0028). */
 .lq-text-editor-input {
@@ -7996,20 +7996,20 @@
    without a single-row track to release. One row is
    --lq-font-size-body × --lq-line-height-body; the bounds arrive as the
    --lq-text-editor-rows-min / -max custom properties written onto the wrapper
-   from `lineLimit` (runtime row counts cannot be static tokens, ADR-0003). */
+   from `minLines` and `maxLines` (runtime row counts cannot be static tokens, ADR-0003). */
 .lq-text-editor[data-sizing="fixed"] .lq-text-editor-input {
   field-sizing: fixed;
   overflow-y: auto;
 }
 
 .lq-text-editor[data-sizing="relative"] .lq-text-editor-input {
-  min-height: calc(var(--lq-font-size-body) * var(--lq-line-height-body) * var(--lq-text-editor-rows-min, 6));
-  max-height: calc(var(--lq-font-size-body) * var(--lq-line-height-body) * var(--lq-text-editor-rows-max, 12));
+  min-height: calc(var(--lq-font-size-body) * var(--lq-line-height-body) * var(--lq-text-editor-rows-min));
+  max-height: calc(var(--lq-font-size-body) * var(--lq-line-height-body) * var(--lq-text-editor-rows-max));
   overflow-y: auto;
 }
 
 .lq-text-editor[data-sizing="content"] .lq-text-editor-input {
-  min-height: calc(var(--lq-font-size-body) * var(--lq-line-height-body) * var(--lq-text-editor-rows-min, 6));
+  min-height: calc(var(--lq-font-size-body) * var(--lq-line-height-body) * var(--lq-text-editor-rows-min));
   overflow-y: auto;
 }
 

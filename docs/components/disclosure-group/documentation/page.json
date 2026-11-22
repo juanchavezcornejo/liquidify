@@ -1,0 +1,17 @@
+{
+  "$schema": "../../../component-documentation/page.schema.json",
+  "schemaVersion": 2,
+  "slug": "disclosure-group",
+  "title": "DisclosureGroup",
+  "summary": "DisclosureGroup documentation is being prepared.",
+  "status": "draft",
+  "sections": [],
+  "examples": [],
+  "figures": [],
+  "props": [],
+  "tokens": [],
+  "related": [],
+  "figureBriefs": [
+    "Capture DisclosureGroup from its documented example when the anatomy needs explanation. Label the meaningful parts and review both themes."
+  ]
+}

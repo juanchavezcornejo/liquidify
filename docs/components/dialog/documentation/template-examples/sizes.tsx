@@ -1,0 +1,32 @@
+import { useState } from "react"
+import { Button } from "@liquidify/react/button"
+import { Dialog, type DialogSize } from "@liquidify/react/dialog"
+import "@liquidify/react/styles.css"
+import "./preview.css"
+
+export default function Example() {
+  const [size, setSize] = useState<DialogSize>("regular")
+  const [open, setOpen] = useState(false)
+  const sizes = ["small", "regular", "large"] as const
+
+  return (
+    <div className="dialog-example" data-doc-example data-preview="overlay">
+      <div className="dialog-example-actions">
+        {sizes.map((value) => (
+          <Button key={value} variant="bordered" onPress={() => { setSize(value); setOpen(true) }}>
+            {value}
+          </Button>
+        ))}
+      </div>
+      <p className="dialog-example-hint">Open a size to compare the same content.</p>
+      <Dialog
+        title="Review the export"
+        description="Your export includes the current project and its attachments."
+        size={size}
+        open={open}
+        onOpenChange={setOpen}
+        actions={[{ id: "close", label: "Close preview", role: "cancel" }]}
+      />
+    </div>
+  )
+}

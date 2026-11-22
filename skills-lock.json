@@ -67,6 +67,16 @@
       "sourceType": "local",
       "skillPath": ".claude/skills/verification-guardrail/SKILL.md",
       "computedHash": "edb3e8f07ad04c1d28bd6c5001c4de2021af39940382db0e6ed7cf6ca416e941"
+    },
+    "liquidify-api-quality": {
+      "sourceType": "local",
+      "skillPath": ".claude/skills/liquidify-api-quality/SKILL.md",
+      "computedHash": "9158253ba78f77bae659f17656061da2965b47420bdcdd0bfb80badea88adbf5"
+    },
+    "liquidify-component-docs": {
+      "sourceType": "local",
+      "skillPath": ".claude/skills/liquidify-component-docs/SKILL.md",
+      "computedHash": "1cbcd58e49c62fb539f22bc6a072dd57b18cd7e43e2d736889073f40effbb170"
     }
   }
 }

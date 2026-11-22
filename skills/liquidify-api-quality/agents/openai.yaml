@@ -1,0 +1,6 @@
+interface:
+  display_name: "Liquidify API Quality"
+  short_description: "Audit component APIs and generated API references"
+  default_prompt: "Use $liquidify-api-quality to audit Button's component API and generated documentation, reporting evidence-backed findings without editing files."
+policy:
+  allow_implicit_invocation: true

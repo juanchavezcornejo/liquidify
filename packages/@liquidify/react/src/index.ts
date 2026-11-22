@@ -248,7 +248,6 @@ export type {
 } from "./components/text-editor/text-editor"
 export { TextEditor } from "./components/text-editor/text-editor"
 export type {
-  LineLimit,
   TextFieldMultilineProps,
   TextFieldProps,
   TextFieldSingleLineProps,

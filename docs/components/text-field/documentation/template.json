@@ -1,0 +1,1338 @@
+{
+  "$schema": "../../../component-documentation/template.schema.json",
+  "schemaVersion": 3,
+  "slug": "text-field",
+  "status": "draft",
+  "header": {
+    "description": "Collect and edit a name, search, or other short text value.",
+    "introduction": [
+      {
+        "kind": "text",
+        "text": "Keep the field’s purpose visible as people type. Use a growing field for a short description, and TextEditor for longer writing."
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "usage",
+      "title": "Usage",
+      "role": "usage",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Connect a visible label to the field with "
+            },
+            {
+              "kind": "code",
+              "text": "htmlFor"
+            },
+            {
+              "kind": "text",
+              "text": " and "
+            },
+            {
+              "kind": "code",
+              "text": "id"
+            },
+            {
+              "kind": "text",
+              "text": ". Use "
+            },
+            {
+              "kind": "code",
+              "text": "defaultValue"
+            },
+            {
+              "kind": "text",
+              "text": " for initial text when no other part of the interface needs to control the current value."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "basic"
+        },
+        {
+          "kind": "subsection",
+          "id": "controlled-value",
+          "title": "Control the value",
+          "blocks": [
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "Keep the value in state when it drives a preview, filtering, or another part of the interface. Pass "
+                },
+                {
+                  "kind": "code",
+                  "text": "value"
+                },
+                {
+                  "kind": "text",
+                  "text": " and update it from "
+                },
+                {
+                  "kind": "code",
+                  "text": "onChange"
+                },
+                {
+                  "kind": "text",
+                  "text": ", which receives the next string rather than a browser event. Keep saving and validation in your application."
+                }
+              ]
+            },
+            {
+              "kind": "example",
+              "id": "controlled"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "appearance",
+      "title": "Appearance",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use the same field treatment for related inputs. Compare the labeled variants below before choosing a more prominent surface for a primary entry point."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "variants"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "code",
+              "text": "automatic"
+            },
+            {
+              "kind": "text",
+              "text": " and "
+            },
+            {
+              "kind": "code",
+              "text": "plain"
+            },
+            {
+              "kind": "text",
+              "text": " have no filled shell. "
+            },
+            {
+              "kind": "code",
+              "text": "rounded"
+            },
+            {
+              "kind": "text",
+              "text": " provides a rounded glass surface; "
+            },
+            {
+              "kind": "code",
+              "text": "prominent"
+            },
+            {
+              "kind": "text",
+              "text": " uses a capsule shape. These choices change the appearance, not how the value is managed."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Match the available width to the expected entry. "
+            },
+            {
+              "kind": "code",
+              "text": "distribution"
+            },
+            {
+              "kind": "text",
+              "text": " chooses whether the field fills its container or fits its content. "
+            },
+            {
+              "kind": "code",
+              "text": "tint"
+            },
+            {
+              "kind": "text",
+              "text": " accents the caret, selection, and focus treatment."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "labels-and-content",
+      "title": "Labels, hints, and validation",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Name the information you need in a short, persistent label. Use a placeholder for an example or prompt that can disappear after entry; keep essential instructions outside the field."
+            }
+          ]
+        },
+        {
+          "kind": "figure",
+          "id": "field-anatomy"
+        },
+        {
+          "kind": "disclosure",
+          "title": "Try the field parts",
+          "blocks": [
+            {
+              "kind": "example",
+              "id": "anatomy"
+            }
+          ]
+        },
+        {
+          "kind": "list",
+          "items": [
+            [
+              {
+                "kind": "text",
+                "text": "Use a visible "
+              },
+              {
+                "kind": "code",
+                "text": "label"
+              },
+              {
+                "kind": "text",
+                "text": " with matching "
+              },
+              {
+                "kind": "code",
+                "text": "htmlFor"
+              },
+              {
+                "kind": "text",
+                "text": " and "
+              },
+              {
+                "kind": "code",
+                "text": "id"
+              },
+              {
+                "kind": "text",
+                "text": " values. The label is separate content; TextField does not generate one."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "Connect nearby help with "
+              },
+              {
+                "kind": "code",
+                "text": "aria-describedby"
+              },
+              {
+                "kind": "text",
+                "text": " so its relationship to the field is available to assistive technology."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "Use a leading "
+              },
+              {
+                "kind": "code",
+                "text": "icon"
+              },
+              {
+                "kind": "text",
+                "text": " only as a visual cue. It is decorative and does not name the field."
+              }
+            ]
+          ]
+        },
+        {
+          "kind": "subsection",
+          "id": "validation-feedback",
+          "title": "Explain validation errors",
+          "blocks": [
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "Tell people what needs to change when your validation finds a problem. Keep their entry, identify the field as invalid, and connect a specific correction to it. This example validates on blur and form submission; it does not save data."
+                }
+              ]
+            },
+            {
+              "kind": "example",
+              "id": "validation"
+            },
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "code",
+                  "text": "aria-invalid"
+                },
+                {
+                  "kind": "text",
+                  "text": " communicates your result; it does not run validation. The "
+                },
+                {
+                  "kind": "code",
+                  "text": "invalid"
+                },
+                {
+                  "kind": "text",
+                  "text": " shorthand also marks the field invalid, but an explicit "
+                },
+                {
+                  "kind": "code",
+                  "text": "aria-invalid"
+                },
+                {
+                  "kind": "text",
+                  "text": " takes precedence. Choose a validation time that helps the task rather than reporting an error on every keystroke."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "behavior",
+      "title": "Behavior and states",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "subsection",
+          "id": "clearing-and-search",
+          "title": "Clearing and search",
+          "blocks": [
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "Offer "
+                },
+                {
+                  "kind": "code",
+                  "text": "clearable"
+                },
+                {
+                  "kind": "text",
+                  "text": " when people may want to replace a whole query or value. Its button appears only while the value is nonempty and editable. The clear button and Escape request an empty value, call "
+                },
+                {
+                  "kind": "code",
+                  "text": "onClear"
+                },
+                {
+                  "kind": "text",
+                  "text": ", and return focus to the field. A controlled field clears when the application accepts the empty string."
+                }
+              ]
+            },
+            {
+              "kind": "example",
+              "id": "clearing"
+            },
+            {
+              "kind": "disclosure",
+              "title": "Enter and native forms",
+              "blocks": [
+                {
+                  "kind": "prose",
+                  "content": [
+                    {
+                      "kind": "text",
+                      "text": "For a standalone single-line field, "
+                    },
+                    {
+                      "kind": "code",
+                      "text": "onSubmit"
+                    },
+                    {
+                      "kind": "text",
+                      "text": " receives the current value on Enter. Inside a "
+                    },
+                    {
+                      "kind": "code",
+                      "text": "form"
+                    },
+                    {
+                      "kind": "text",
+                      "text": ", use the form’s submit handler for the operation: TextField does not cancel native submission, so running it in both handlers can duplicate the request. The search example reports a request without performing a search."
+                    }
+                  ]
+                },
+                {
+                  "kind": "prose",
+                  "content": [
+                    {
+                      "kind": "text",
+                      "text": "Your "
+                    },
+                    {
+                      "kind": "code",
+                      "text": "onKeyDown"
+                    },
+                    {
+                      "kind": "text",
+                      "text": " runs before the component handles Enter or Escape. Calling "
+                    },
+                    {
+                      "kind": "code",
+                      "text": "preventDefault()"
+                    },
+                    {
+                      "kind": "text",
+                      "text": " cancels that component handling. Escape is left untouched when clearing is unavailable, allowing an enclosing interface to handle it."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "subsection",
+          "id": "editing-states",
+          "title": "Editing states",
+          "blocks": [
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "Use "
+                },
+                {
+                  "kind": "code",
+                  "text": "disabled"
+                },
+                {
+                  "kind": "text",
+                  "text": " when the field is unavailable. Use "
+                },
+                {
+                  "kind": "code",
+                  "text": "readOnly"
+                },
+                {
+                  "kind": "text",
+                  "text": " when the value should remain focusable and selectable without editing. Explain the reason nearby; neither state offers the clear action."
+                }
+              ]
+            },
+            {
+              "kind": "example",
+              "id": "states"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "single-line-and-multiline",
+      "title": "Single-line and multiline entry",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Choose single-line entry for a name, email, password, or search. Set "
+            },
+            {
+              "kind": "code",
+              "text": "multiline"
+            },
+            {
+              "kind": "text",
+              "text": " for a short response that benefits from line breaks. The mode selects the native element and the props you can use."
+            }
+          ]
+        },
+        {
+          "kind": "subsection",
+          "id": "secure-entry",
+          "title": "Secure entry",
+          "blocks": [
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "Use "
+                },
+                {
+                  "kind": "code",
+                  "text": "secure"
+                },
+                {
+                  "kind": "text",
+                  "text": " for a password. It masks the single-line input and takes precedence over "
+                },
+                {
+                  "kind": "code",
+                  "text": "type"
+                },
+                {
+                  "kind": "text",
+                  "text": ". Provide an appropriate "
+                },
+                {
+                  "kind": "code",
+                  "text": "autoComplete"
+                },
+                {
+                  "kind": "text",
+                  "text": " value so browser password tools can identify the field. Masking changes what is visible on screen; your application still handles the credential."
+                }
+              ]
+            },
+            {
+              "kind": "example",
+              "id": "secure"
+            }
+          ]
+        },
+        {
+          "kind": "subsection",
+          "id": "growing-field",
+          "title": "A growing field",
+          "blocks": [
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "Use "
+                },
+                {
+                  "kind": "code",
+                  "text": "multiline"
+                },
+                {
+                  "kind": "text",
+                  "text": " for a brief description or message within a form. Enter inserts a line break. Select "
+                },
+                {
+                  "kind": "code",
+                  "text": "sizing"
+                },
+                {
+                  "kind": "text",
+                  "text": ", "
+                },
+                {
+                  "kind": "code",
+                  "text": "minLines"
+                },
+                {
+                  "kind": "text",
+                  "text": ", and "
+                },
+                {
+                  "kind": "code",
+                  "text": "maxLines"
+                },
+                {
+                  "kind": "text",
+                  "text": " for its height behavior; these props belong only to multiline fields."
+                }
+              ]
+            },
+            {
+              "kind": "example",
+              "id": "multiline"
+            },
+            {
+              "kind": "note",
+              "title": "Browser support for growing fields",
+              "blocks": [
+                {
+                  "kind": "prose",
+                  "content": [
+                    {
+                      "kind": "text",
+                      "text": "Automatic growth uses CSS "
+                    },
+                    {
+                      "kind": "code",
+                      "text": "field-sizing: content"
+                    },
+                    {
+                      "kind": "text",
+                      "text": ". Browsers without support keep the minimum row height and scroll longer content. Test growth and scrolling in the browsers your application supports."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "table",
+              "columns": [
+                [
+                  {
+                    "kind": "text",
+                    "text": "Entry mode"
+                  }
+                ],
+                [
+                  {
+                    "kind": "text",
+                    "text": "Relevant props"
+                  }
+                ],
+                [
+                  {
+                    "kind": "text",
+                    "text": "Native element"
+                  }
+                ]
+              ],
+              "rows": [
+                [
+                  [
+                    {
+                      "kind": "text",
+                      "text": "Single line"
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "code",
+                      "text": "type"
+                    },
+                    {
+                      "kind": "text",
+                      "text": ", "
+                    },
+                    {
+                      "kind": "code",
+                      "text": "secure"
+                    },
+                    {
+                      "kind": "text",
+                      "text": ", "
+                    },
+                    {
+                      "kind": "code",
+                      "text": "pattern"
+                    },
+                    {
+                      "kind": "text",
+                      "text": ", "
+                    },
+                    {
+                      "kind": "code",
+                      "text": "onSubmit"
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "code",
+                      "text": "input"
+                    }
+                  ]
+                ],
+                [
+                  [
+                    {
+                      "kind": "text",
+                      "text": "Multiline"
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "code",
+                      "text": "sizing"
+                    },
+                    {
+                      "kind": "text",
+                      "text": ", "
+                    },
+                    {
+                      "kind": "code",
+                      "text": "minLines"
+                    },
+                    {
+                      "kind": "text",
+                      "text": " and "
+                    },
+                    {
+                      "kind": "code",
+                      "text": "maxLines"
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "code",
+                      "text": "textarea"
+                    }
+                  ]
+                ]
+              ]
+            },
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "The ref and keyboard-event types target the rendered "
+                },
+                {
+                  "kind": "code",
+                  "text": "input"
+                },
+                {
+                  "kind": "text",
+                  "text": " or "
+                },
+                {
+                  "kind": "code",
+                  "text": "textarea"
+                },
+                {
+                  "kind": "text",
+                  "text": ". Choose TextEditor when writing is the main activity rather than one field in a form."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "accessibility",
+      "title": "Accessibility",
+      "role": "accessibility",
+      "blocks": [
+        {
+          "kind": "list",
+          "items": [
+            [
+              {
+                "kind": "text",
+                "text": "Provide a persistent accessible name. Prefer a visible label; "
+              },
+              {
+                "kind": "code",
+                "text": "aria-label"
+              },
+              {
+                "kind": "text",
+                "text": " or "
+              },
+              {
+                "kind": "code",
+                "text": "aria-labelledby"
+              },
+              {
+                "kind": "text",
+                "text": " can name the field where appropriate."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "Connect help or errors with "
+              },
+              {
+                "kind": "code",
+                "text": "aria-describedby"
+              },
+              {
+                "kind": "text",
+                "text": ". Set "
+              },
+              {
+                "kind": "code",
+                "text": "aria-invalid"
+              },
+              {
+                "kind": "text",
+                "text": " when application validation finds an error, and explain how to fix it."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "Supply a nonempty "
+              },
+              {
+                "kind": "code",
+                "text": "clearLabel"
+              },
+              {
+                "kind": "text",
+                "text": " whenever clearing is enabled. The leading icon is hidden from assistive technology."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "Keep disabled and read-only states distinct. Explain unavailable editing in text rather than relying on color."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "Retain native keyboard editing, text selection, and visible focus. Test the field in its surrounding form."
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "api-reference",
+      "title": "API reference",
+      "role": "api",
+      "blocks": [
+        {
+          "kind": "reference",
+          "reference": "props"
+        }
+      ]
+    },
+    {
+      "id": "customization-and-tokens",
+      "title": "Customization and tokens",
+      "role": "customization",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Choose the surface with "
+            },
+            {
+              "kind": "code",
+              "text": "variant"
+            },
+            {
+              "kind": "text",
+              "text": ", the width behavior with "
+            },
+            {
+              "kind": "code",
+              "text": "distribution"
+            },
+            {
+              "kind": "text",
+              "text": ", and the accent with "
+            },
+            {
+              "kind": "code",
+              "text": "tint"
+            },
+            {
+              "kind": "text",
+              "text": ". The generated table lists public tokens used by the field and its shared styling."
+            }
+          ]
+        },
+        {
+          "kind": "reference",
+          "reference": "tokens"
+        }
+      ]
+    },
+    {
+      "id": "related-guidance",
+      "title": "Related guidance",
+      "role": "related",
+      "blocks": [
+        {
+          "kind": "reference",
+          "reference": "related"
+        },
+        {
+          "kind": "reference",
+          "reference": "resources"
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "id": "basic",
+      "title": "Start with a visible label",
+      "description": "Edit an uncontrolled profile field with persistent help.",
+      "source": "template-examples/basic.tsx"
+    },
+    {
+      "id": "controlled",
+      "title": "Keep the value in application state",
+      "description": "Edit the display name to update the profile preview immediately.",
+      "source": "template-examples/controlled.tsx"
+    },
+    {
+      "id": "variants",
+      "title": "Compare field surfaces",
+      "description": "The visible labels identify each variant.",
+      "source": "template-examples/variants.tsx"
+    },
+    {
+      "id": "clearing",
+      "title": "Clear and submit a search",
+      "description": "Type a query, press Enter, then clear it with the button or Escape.",
+      "source": "template-examples/clearing.tsx"
+    },
+    {
+      "id": "states",
+      "title": "Compare editing states",
+      "description": "Editable, disabled, and read-only fields keep distinct behavior.",
+      "source": "template-examples/states.tsx"
+    },
+    {
+      "id": "secure",
+      "title": "Enter a password",
+      "description": "A labeled single-line field masks the entered characters.",
+      "source": "template-examples/secure.tsx"
+    },
+    {
+      "id": "multiline",
+      "title": "Allow several lines",
+      "description": "Add line breaks to try bounded growth, or scrolling in browsers without field-sizing support.",
+      "source": "template-examples/multiline.tsx"
+    },
+    {
+      "id": "validation",
+      "title": "Explain a validation error",
+      "description": "Enter fewer than three characters, leave the field, or submit the form to see a specific correction.",
+      "source": "template-examples/validation.tsx"
+    },
+    {
+      "id": "anatomy",
+      "title": "Keep the label visible during entry",
+      "description": "Compare an empty field with an entered value, decorative leading icon, help, and clear action.",
+      "source": "template-examples/anatomy.tsx"
+    }
+  ],
+  "figures": [
+    {
+      "id": "field-anatomy",
+      "title": "A label that survives entry",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "The label and help remain visible in both fields. The placeholder disappears after entry, and the clear action appears beside an editable value. The leading icon is a decorative cue."
+        }
+      ],
+      "alt": "Two Search notes fields before and after entry. Both retain a visible label and help. The empty field shows a placeholder; the filled field shows Meeting notes and a clear button.",
+      "kind": "capture",
+      "example": "anatomy",
+      "required": true,
+      "assets": {
+        "light": {
+          "source": "template-assets/field-anatomy-light.png",
+          "width": 880,
+          "height": 200
+        },
+        "dark": {
+          "source": "template-assets/field-anatomy-dark.png",
+          "width": 880,
+          "height": 200
+        }
+      },
+      "mobile": {
+        "light": {
+          "source": "template-assets/field-anatomy-mobile-light.png",
+          "width": 320,
+          "height": 360
+        },
+        "dark": {
+          "source": "template-assets/field-anatomy-mobile-dark.png",
+          "width": 320,
+          "height": 360
+        }
+      },
+      "provenance": "template-assets/field-anatomy.receipt.json"
+    }
+  ],
+  "props": [
+    {
+      "name": "value",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Supply the current string when the application controls the field."
+        }
+      ]
+    },
+    {
+      "name": "defaultValue",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Seed an uncontrolled field on mount."
+        }
+      ]
+    },
+    {
+      "name": "onChange",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Receive the next string and update controlled state."
+        }
+      ]
+    },
+    {
+      "name": "id",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Connect a visible label to the native field."
+        }
+      ]
+    },
+    {
+      "name": "name",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Name the value for native form submission."
+        }
+      ]
+    },
+    {
+      "name": "variant",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Choose the surface treatment."
+        }
+      ]
+    },
+    {
+      "name": "distribution",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Fill the container or fit the field content."
+        }
+      ]
+    },
+    {
+      "name": "tint",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Choose the field accent."
+        }
+      ]
+    },
+    {
+      "name": "icon",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Decorative leading content; provide a separate accessible name."
+        }
+      ]
+    },
+    {
+      "name": "clearable",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Offer clearing only while the nonempty value is editable."
+        }
+      ]
+    },
+    {
+      "name": "clearLabel",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Required when clearable is true; name the clear action for assistive technology."
+        }
+      ]
+    },
+    {
+      "name": "onClear",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Run after requesting an empty value; a controlled parent still decides which value to commit."
+        }
+      ]
+    },
+    {
+      "name": "disabled",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Remove editing and native keyboard focus."
+        }
+      ]
+    },
+    {
+      "name": "readOnly",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Keep the value focusable and selectable without editing."
+        }
+      ]
+    },
+    {
+      "name": "multiline",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Choose the native input or textarea contract."
+        }
+      ]
+    },
+    {
+      "name": "secure",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Mask single-line entry; unavailable with multiline."
+        }
+      ]
+    },
+    {
+      "name": "type",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Choose the native input purpose in single-line mode."
+        }
+      ]
+    },
+    {
+      "name": "pattern",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Use native pattern validation in single-line mode."
+        }
+      ]
+    },
+    {
+      "name": "sizing",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Control height behavior in multiline mode."
+        }
+      ]
+    },
+    {
+      "name": "minLines",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Set the initial multiline row count; omit for the native textarea height."
+        }
+      ]
+    },
+    {
+      "name": "maxLines",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Cap relative growth; omit for unlimited lines."
+        }
+      ]
+    },
+    {
+      "name": "onSubmit",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Handle single-line Enter without cancelling native form submission."
+        }
+      ]
+    },
+    {
+      "name": "onKeyDown",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Inspect native keys before component handling."
+        }
+      ]
+    },
+    {
+      "name": "required",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Require an entered value for native form validation."
+        }
+      ]
+    },
+    {
+      "name": "ref",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Target the input or textarea for the selected mode."
+        }
+      ]
+    },
+    {
+      "name": "aria-label",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Name the field where a visible label is unavailable."
+        }
+      ]
+    },
+    {
+      "name": "aria-labelledby",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Reference text that names the field."
+        }
+      ]
+    },
+    {
+      "name": "aria-describedby",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Reference help or an error message."
+        }
+      ]
+    },
+    {
+      "name": "aria-invalid",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Communicate an application validation result."
+        }
+      ]
+    },
+    {
+      "name": "placeholder",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Use a disappearing prompt or example, with a persistent name elsewhere."
+        }
+      ]
+    },
+    {
+      "name": "autoComplete",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Identify the value to browser autofill and password tools."
+        }
+      ]
+    },
+    {
+      "name": "inputMode",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Hint an on-screen keyboard; this does not validate the value."
+        }
+      ]
+    },
+    {
+      "name": "invalid",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Mark application validation failure; explicit aria-invalid takes precedence."
+        }
+      ]
+    }
+  ],
+  "tokens": [],
+  "related": [
+    {
+      "title": "Text input guidance",
+      "href": "/docs/building-blocks/components/text-input",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for labels, help, and validation across a form."
+        }
+      ]
+    },
+    {
+      "title": "TextEditor",
+      "href": "/components/text-editor",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for longer writing in a dedicated editing region."
+        }
+      ]
+    },
+    {
+      "title": "Disabled states",
+      "href": "/docs/building-blocks/patterns/disabled-states",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for explaining availability without relying on appearance alone."
+        }
+      ]
+    },
+    {
+      "sourceId": "apple-hig-text-fields",
+      "relationship": "direct",
+      "rationale": "Informs short-entry scope, persistent labels, prompts, password masking, field sizing, and validation timing.",
+      "adaptation": "Liquidify uses separately authored HTML labels, native browser inputs, and application-owned validation. Native number formatters, tooltip expansion, and platform-specific keyboard behavior are not implied.",
+      "headings": [
+        "Best practices"
+      ]
+    },
+    {
+      "sourceId": "apple-swiftui-textfield",
+      "relationship": "direct",
+      "rationale": "Provides a conceptual comparison for continuously updated text, prompts, labels, and field appearance.",
+      "adaptation": "The React value/onChange pair updates strings. It does not provide SwiftUI Binding, FormatStyle conversion, or platform-dependent label placement. Multiline mode follows the exported input/textarea contract.",
+      "headings": [
+        "Overview",
+        "Text field prompts",
+        "Styling text fields"
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "kind": "source"
+    },
+    {
+      "kind": "storybook"
+    }
+  ]
+}

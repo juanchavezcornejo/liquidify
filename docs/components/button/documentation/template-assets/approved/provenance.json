@@ -1,0 +1,177 @@
+{
+  "note": "Initial transfer from Liquidify-page; these library files are now the documentation sources. No build-time website dependency.",
+  "files": {
+    "guide.en.mdx": {
+      "origin": "content/docs/building-blocks/components/button.mdx",
+      "sha256": "b44ee87dcee98b1fc744a805daf1893904e685ee965cf7e258c63595724491d6"
+    },
+    "guide.es.mdx": {
+      "origin": "content/docs/building-blocks/components/button.es.mdx",
+      "sha256": "5751803810fc70976ff2941526f9f8a9ad85abc3182fd798aec7be2ab38229d7"
+    },
+    "guide.fr.mdx": {
+      "origin": "content/docs/building-blocks/components/button.fr.mdx",
+      "sha256": "499361a49745337b4e903fe5c9def2d7f079de466752e392b788a3682e9ab110"
+    },
+    "curated.json": {
+      "origin": "content/component-pages/button.json",
+      "sha256": "4c6b1e1c1e4ed2d59fb37ac051c125671b615adf8a43b0d0ae29a7d1666f3a4d"
+    },
+    "assets/button-anatomy-light.png": {
+      "origin": "public/images/docs/button-anatomy-light.png",
+      "sha256": "7ff4b18f633e0a2a8c0ddf51775d45c8e348b79cbb67963c5aa434a86495b5fa"
+    },
+    "assets/button-anatomy-dark.png": {
+      "origin": "public/images/docs/button-anatomy-dark.png",
+      "sha256": "bcb2bc0b3201e7561a18d041c18d982381862d040c8e4d07febbea5e52b31acd"
+    },
+    "assets/button-anatomy-light-mobile.png": {
+      "origin": "public/images/docs/button-anatomy-light-mobile.png",
+      "sha256": "25960f53a307f23f3434972d53e5d127ef7019b29485a692469585042922cee6"
+    },
+    "assets/button-anatomy-dark-mobile.png": {
+      "origin": "public/images/docs/button-anatomy-dark-mobile.png",
+      "sha256": "f0d58177435950c8b10d4d706863101eeb294390ec82c4f4f327f0d59b0b11d6"
+    },
+    "assets/button-anatomy-es-light.png": {
+      "origin": "public/images/docs/button-anatomy-es-light.png",
+      "sha256": "58a65a6c274a513f7d1712cc6181ea9e02a4fa22d13543e103cea751d96204b6"
+    },
+    "assets/button-anatomy-es-dark.png": {
+      "origin": "public/images/docs/button-anatomy-es-dark.png",
+      "sha256": "b644a47658fda02257e7aa8421ad6bcd734b16193abafe311661da14b5479e06"
+    },
+    "assets/button-anatomy-es-light-mobile.png": {
+      "origin": "public/images/docs/button-anatomy-es-light-mobile.png",
+      "sha256": "90e15545fc4ed1c79be456dfa6b79aa0f32dfcb40e1175a90208b65a8f5f19cc"
+    },
+    "assets/button-anatomy-es-dark-mobile.png": {
+      "origin": "public/images/docs/button-anatomy-es-dark-mobile.png",
+      "sha256": "dea9ac305856c5dcf094be2291e1a3704338b10690f501b951ec62948810b63c"
+    },
+    "assets/button-anatomy-fr-light.png": {
+      "origin": "public/images/docs/button-anatomy-fr-light.png",
+      "sha256": "de0048181428c5075c4da64927aac28f983c4eb79e0a8c342c392162e7ab4c7c"
+    },
+    "assets/button-anatomy-fr-dark.png": {
+      "origin": "public/images/docs/button-anatomy-fr-dark.png",
+      "sha256": "aad55eb10456de4fdc958c5dc61d098d003216aae6de3b0ebe342d46ca0ac8d5"
+    },
+    "assets/button-anatomy-fr-light-mobile.png": {
+      "origin": "public/images/docs/button-anatomy-fr-light-mobile.png",
+      "sha256": "9491e951e4cbe094f364501b247f72b3a1012d2fbf113fdf71f549cda95278e5"
+    },
+    "assets/button-anatomy-fr-dark-mobile.png": {
+      "origin": "public/images/docs/button-anatomy-fr-dark-mobile.png",
+      "sha256": "87694db440dba65f0e4b9679f5705fa90c6f5b8d83b61637bf8a37cb661a9ff6"
+    },
+    "assets/button-state-comparison-light.png": {
+      "origin": "public/images/docs/button-state-comparison-light.png",
+      "sha256": "d242f2bebfaa1b2f2ece0dbdff08e8f815837e7170399ce6e4cb2c0027d249b9"
+    },
+    "assets/button-state-comparison-dark.png": {
+      "origin": "public/images/docs/button-state-comparison-dark.png",
+      "sha256": "14441f46a2683a77619a9a5b577b8c648691d46a08067298d5d67edca0eb255b"
+    },
+    "assets/button-state-comparison-light-mobile.png": {
+      "origin": "public/images/docs/button-state-comparison-light-mobile.png",
+      "sha256": "5486ecfe0bbe7e2be007f1b91b70362bcc7484ae5b54d59f85e1344d98f12807"
+    },
+    "assets/button-state-comparison-dark-mobile.png": {
+      "origin": "public/images/docs/button-state-comparison-dark-mobile.png",
+      "sha256": "b417e30bf1757eeea90480cff7472d560094fedfcf50f0cf1e45f7f8988f94de"
+    },
+    "assets/button-state-comparison-es-light.png": {
+      "origin": "public/images/docs/button-state-comparison-es-light.png",
+      "sha256": "106951d81bf823389f997f6624b6d6f1281c23bcdc3dac5c5dd31edee332febc"
+    },
+    "assets/button-state-comparison-es-dark.png": {
+      "origin": "public/images/docs/button-state-comparison-es-dark.png",
+      "sha256": "11d559ddf3ed528ff57604bad8df351daf30710c8a8aef148d97c550b34cbbf4"
+    },
+    "assets/button-state-comparison-es-light-mobile.png": {
+      "origin": "public/images/docs/button-state-comparison-es-light-mobile.png",
+      "sha256": "466887ed84dd2347cbb31df9d08745c3dc73abd6d3d88fb998f409cfa8de69ff"
+    },
+    "assets/button-state-comparison-es-dark-mobile.png": {
+      "origin": "public/images/docs/button-state-comparison-es-dark-mobile.png",
+      "sha256": "f3950118cd76f72afa6f3ce3426f131fe875e136672847d05458627dab1abd05"
+    },
+    "assets/button-state-comparison-fr-light.png": {
+      "origin": "public/images/docs/button-state-comparison-fr-light.png",
+      "sha256": "3eadec157e2bf70ab841fd6b26dbebcc24152ce6b5cb564d79f49992e360a221"
+    },
+    "assets/button-state-comparison-fr-dark.png": {
+      "origin": "public/images/docs/button-state-comparison-fr-dark.png",
+      "sha256": "13f0020c71bc5d2d0893369b1cf06164a9acca4084e56a342640ba8dcbedca1a"
+    },
+    "assets/button-state-comparison-fr-light-mobile.png": {
+      "origin": "public/images/docs/button-state-comparison-fr-light-mobile.png",
+      "sha256": "b7cee081b9725c1178c61001ee8544b80967f6e05d21c48b7b1ef9b6dadac08f"
+    },
+    "assets/button-state-comparison-fr-dark-mobile.png": {
+      "origin": "public/images/docs/button-state-comparison-fr-dark-mobile.png",
+      "sha256": "37ecb1bafb58b849659dc103aab11ddf709134b25fce7c985776b859aa7fae80"
+    },
+    "assets/button-variant-comparison-light.png": {
+      "origin": "public/images/docs/button-variant-comparison-light.png",
+      "sha256": "a4c294cd9088b4f4ea12e4a21b229f9b349f4fa4760ce1015e9942aaca9596d7"
+    },
+    "assets/button-variant-comparison-dark.png": {
+      "origin": "public/images/docs/button-variant-comparison-dark.png",
+      "sha256": "cd21ff0d200df889ade5aa454775e69a38028e33b123dba22492c73eb5f3d8cc"
+    },
+    "assets/button-variant-comparison-light-mobile.png": {
+      "origin": "public/images/docs/button-variant-comparison-light-mobile.png",
+      "sha256": "350012afcf2fc42271c47729ce6c49749b1aa8a03b147cf1326e5c32e816a061"
+    },
+    "assets/button-variant-comparison-dark-mobile.png": {
+      "origin": "public/images/docs/button-variant-comparison-dark-mobile.png",
+      "sha256": "de1941cb1604cc9f7a652057e7f7167e4b3aa251e773213c98a610e4c916046c"
+    },
+    "assets/button-variant-comparison-es-light.png": {
+      "origin": "public/images/docs/button-variant-comparison-es-light.png",
+      "sha256": "4b31e426799035ed043c39d1829d6e033789764b61b0f397f4a949d8892a224a"
+    },
+    "assets/button-variant-comparison-es-dark.png": {
+      "origin": "public/images/docs/button-variant-comparison-es-dark.png",
+      "sha256": "b9f819dda13333daf986e85ba241218aee096389c8c0d70d559d2cffa3589b8d"
+    },
+    "assets/button-variant-comparison-es-light-mobile.png": {
+      "origin": "public/images/docs/button-variant-comparison-es-light-mobile.png",
+      "sha256": "25b1d29dd4cb951e226b6a933e6456b27858ac4c73b480a56d0cf59137dd3350"
+    },
+    "assets/button-variant-comparison-es-dark-mobile.png": {
+      "origin": "public/images/docs/button-variant-comparison-es-dark-mobile.png",
+      "sha256": "03e07e0d4413ea9af3ff0007a14aa12739a8c1e9d6b1ca1212e576a341c8975b"
+    },
+    "assets/button-variant-comparison-fr-light.png": {
+      "origin": "public/images/docs/button-variant-comparison-fr-light.png",
+      "sha256": "1d44c27b3b1ab1a11a24f32889226c751cc9793e118564a8130c181ff72f990b"
+    },
+    "assets/button-variant-comparison-fr-dark.png": {
+      "origin": "public/images/docs/button-variant-comparison-fr-dark.png",
+      "sha256": "7095eee4e8a341d68c0aba8d43a5a424772a63d5204af66063ad578670ccfaaf"
+    },
+    "assets/button-variant-comparison-fr-light-mobile.png": {
+      "origin": "public/images/docs/button-variant-comparison-fr-light-mobile.png",
+      "sha256": "c4217bf6a9ee15a181278acc9360a062a278f762533372ea5923e476e1651e5c"
+    },
+    "assets/button-variant-comparison-fr-dark-mobile.png": {
+      "origin": "public/images/docs/button-variant-comparison-fr-dark-mobile.png",
+      "sha256": "50a89d6e602945475869495fcfb742dddf38b58c30ea8864501bb36d8064b109"
+    },
+    "examples/base.css": {
+      "origin": "components/preview-styles/base.css",
+      "sha256": "d6ee48340c006ec0d10633978cf239943a7b0930c51b386490df684c20e482ef"
+    },
+    "examples/inline.css": {
+      "origin": "components/preview-styles/inline.css",
+      "sha256": "0b89f86cd085ea603037cc155e170749761e2614ce47a3ce6746722b5b9e4dc5"
+    },
+    "examples/example.css": {
+      "origin": "components/preview-styles/example.css",
+      "sha256": "e2a5d0d66ae0deceec59aa9cb21e41d6c1bc7272dc259d317a989406f075df68"
+    }
+  }
+}

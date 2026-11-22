@@ -15,21 +15,18 @@
  * (`turbo run build`) so the prepack rebuild has its workspace deps present.
  */
 import { execFileSync } from "node:child_process"
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs"
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 
-const PACKAGES = ["@liquidify/react", "@liquidify/glass", "@liquidify/tokens", "@liquidify/motion"]
+import { checkDocumentationExports } from "../documentation/check-exports.mjs"
+import { cpSync, mkdirSync } from "node:fs"
+import { validatePackedTargets } from "./pack-contract.mjs"
 
-function exportTargets(exports) {
-  const out = []
-  const walk = (n) => {
-    if (typeof n === "string") out.push(n)
-    else if (n && typeof n === "object") for (const v of Object.values(n)) walk(v)
-  }
-  walk(exports)
-  return out
-}
+const PACKAGES = readdirSync("packages/@liquidify")
+  .map((name) => JSON.parse(readFileSync(join("packages/@liquidify", name, "package.json"), "utf8")))
+  .filter((pkg) => !pkg.private)
+  .map((pkg) => pkg.name)
 
 let failed = 0
 for (const pkg of PACKAGES) {
@@ -49,12 +46,15 @@ for (const pkg of PACKAGES) {
     const root = join(dir, "package")
     const packed = JSON.parse(readFileSync(join(root, "package.json"), "utf8"))
 
-    for (const target of exportTargets(packed.exports ?? {})) {
-      const rel = target.replace(/^\.\//, "")
-      if (!existsSync(join(root, rel))) {
-        console.error(`✗ ${pkg}: exports target '${target}' is absent from the packed tarball (L133)`)
-        failed = 1
+    validatePackedTargets(root, packed)
+    if (pkg === "@liquidify/react") {
+      for(const name of ["tokens","motion","glass"]) {
+        mkdirSync(join(dir,name),{recursive:true})
+        cpSync(join("packages/@liquidify",name),join(dir,name),{recursive:true,filter:path=>!path.includes("node_modules")})
       }
+      // The extracted React package is /package; dependencies are sibling package roots.
+      const result=await checkDocumentationExports({packageRoot:root})
+      if(!result.valid)throw new Error(JSON.stringify(result.diagnostics.filter(d=>d.severity==="error")))
     }
 
     const deps = JSON.stringify({ ...packed.dependencies, ...packed.peerDependencies, ...packed.optionalDependencies })

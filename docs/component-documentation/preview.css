@@ -1,0 +1,11 @@
+html { color-scheme: light; background: light-dark(var(--lq-color-bg-primary), var(--lq-color-system-gray-6-default-dark)); color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark)); font-family: var(--lq-font-family-sans); }
+html[data-theme="dark"] { color-scheme: dark; }
+body { margin: 0; padding: var(--lq-space-24); }
+[data-doc-example] { display: grid; gap: var(--lq-space-20); max-width: 60rem; margin: auto; }
+.example-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--lq-space-20); }
+.example-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(12rem,1fr)); gap: var(--lq-space-20); }
+.example-item { display: grid; align-content: start; justify-items: start; gap: var(--lq-space-12); }
+.example-item code { font-size: var(--lq-font-size-footnote); }
+.example-field { display: grid; gap: var(--lq-space-8); }
+p { margin: 0; line-height: 1.5; }
+html[data-backdrop="checkerboard"] { background-image: repeating-conic-gradient(var(--lq-color-bg-secondary) 0% 25%, transparent 0% 50%); background-size: 2rem 2rem; }

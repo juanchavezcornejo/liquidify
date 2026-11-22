@@ -35,6 +35,7 @@ export const Default: Story = {
                 variant="rounded"
                 icon={<Icon name="search" />}
                 clearable
+                clearLabel="Clear documentation search"
               />
             </Sidebar.Header>
             <Sidebar.Section label="Documentation">

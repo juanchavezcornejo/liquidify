@@ -1,0 +1,1470 @@
+{
+  "$schema": "../../../component-documentation/template.schema.json",
+  "schemaVersion": 3,
+  "slug": "button",
+  "status": "draft",
+  "header": {
+    "description": "Use buttons to initiate actions and communicate their importance through labels, roles, and visual treatments.",
+    "introduction": [
+      {
+        "kind": "text",
+        "text": "Trigger an action with a clear label and the right visual emphasis."
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "usage",
+      "title": "Usage",
+      "role": "usage",
+      "aliases": [
+        "basic-usage",
+        "when-to-use"
+      ],
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "A button initiates an action in the current interface. Use it for operations such as saving changes, opening a dialog, or applying a setting. Give the action a label that describes its result."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use a "
+            },
+            {
+              "kind": "link",
+              "href": "/components/link",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "Link"
+                }
+              ]
+            },
+            {
+              "kind": "text",
+              "text": " with an "
+            },
+            {
+              "kind": "code",
+              "text": "href"
+            },
+            {
+              "kind": "text",
+              "text": " when the primary purpose is to navigate to another destination. Without an "
+            },
+            {
+              "kind": "code",
+              "text": "href"
+            },
+            {
+              "kind": "text",
+              "text": ", Link can render an action control instead. Choose a value control, such as "
+            },
+            {
+              "kind": "link",
+              "href": "/components/toggle",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "Toggle"
+                }
+              ]
+            },
+            {
+              "kind": "text",
+              "text": ", when the interface represents a persistent setting."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "basic"
+        }
+      ]
+    },
+    {
+      "id": "appearance",
+      "title": "Appearance",
+      "role": "topic",
+      "aliases": [
+        "choose-a-visual-treatment",
+        "understand-the-terminology",
+        "button-variant-comparison"
+      ],
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "In Liquidify, choose a visual "
+            },
+            {
+              "kind": "code",
+              "text": "variant"
+            },
+            {
+              "kind": "text",
+              "text": " separately from the action's "
+            },
+            {
+              "kind": "code",
+              "text": "role"
+            },
+            {
+              "kind": "text",
+              "text": "; a prominent variant expresses emphasis without assigning a primary role."
+            }
+          ]
+        },
+        {
+          "kind": "note",
+          "title": "SwiftUI terminology",
+          "blocks": [
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "Apple distinguishes a button's style, content, and role. SwiftUI applies styles through modifiers and can adapt buttons to their container. Liquidify exports a React "
+                },
+                {
+                  "kind": "code",
+                  "text": "Button"
+                },
+                {
+                  "kind": "text",
+                  "text": " with explicit props."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "subsection",
+          "id": "variants",
+          "title": "Variants",
+          "blocks": [
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "The installed Button API provides eight variants. Choose one according to the action's importance and the surface behind it."
+                }
+              ]
+            },
+            {
+              "kind": "table",
+              "columns": [
+                [
+                  {
+                    "kind": "text",
+                    "text": "Variant"
+                  }
+                ],
+                [
+                  {
+                    "kind": "text",
+                    "text": "Treatment and appropriate use"
+                  }
+                ]
+              ],
+              "rows": [
+                [
+                  [
+                    {
+                      "kind": "code",
+                      "text": "automatic"
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "text",
+                      "text": "The default outside a ControlGroup. An unfilled treatment for an action that needs little surface emphasis."
+                    }
+                  ]
+                ],
+                [
+                  [
+                    {
+                      "kind": "code",
+                      "text": "plain"
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "text",
+                      "text": "An unfilled treatment with the default foreground color, useful for supporting actions."
+                    }
+                  ]
+                ],
+                [
+                  [
+                    {
+                      "kind": "code",
+                      "text": "bordered"
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "text",
+                      "text": "A glass capsule that gives an action a visible boundary without a prominent fill."
+                    }
+                  ]
+                ],
+                [
+                  [
+                    {
+                      "kind": "code",
+                      "text": "borderedProminent"
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "text",
+                      "text": "A filled treatment for the main action in a group."
+                    }
+                  ]
+                ],
+                [
+                  [
+                    {
+                      "kind": "code",
+                      "text": "borderless"
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "text",
+                      "text": "An explicit unfilled treatment; the shipped stylesheet gives it the same appearance as "
+                    },
+                    {
+                      "kind": "code",
+                      "text": "automatic"
+                    },
+                    {
+                      "kind": "text",
+                      "text": "."
+                    }
+                  ]
+                ],
+                [
+                  [
+                    {
+                      "kind": "code",
+                      "text": "glass"
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "text",
+                      "text": "A glass capsule with activation motion, suitable where separation from the background helps identify the control."
+                    }
+                  ]
+                ],
+                [
+                  [
+                    {
+                      "kind": "code",
+                      "text": "glassProminent"
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "text",
+                      "text": "A prominent filled glass treatment with activation motion."
+                    }
+                  ]
+                ],
+                [
+                  [
+                    {
+                      "kind": "code",
+                      "text": "translucent"
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "text",
+                      "text": "A partially transparent tinted capsule. Review its label against the actual backdrop. This is a Liquidify option without a direct SwiftUI button-style counterpart."
+                    }
+                  ]
+                ]
+              ]
+            },
+            {
+              "kind": "examples",
+              "ids": [
+                "styles",
+                "translucent"
+              ],
+              "id": "preview-styles-translucent"
+            },
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "Use a prominent treatment when an action needs greater emphasis. Use quieter treatments for supporting actions. Keep related actions at a consistent size and vary their treatment to express priority. The best choice depends on the surrounding content and the other controls that appear with it."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "subsection",
+          "id": "sizes",
+          "title": "Sizes",
+          "blocks": [
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "Button supports "
+                },
+                {
+                  "kind": "code",
+                  "text": "small"
+                },
+                {
+                  "kind": "text",
+                  "text": ", "
+                },
+                {
+                  "kind": "code",
+                  "text": "regular"
+                },
+                {
+                  "kind": "text",
+                  "text": ", and "
+                },
+                {
+                  "kind": "code",
+                  "text": "large"
+                },
+                {
+                  "kind": "text",
+                  "text": " sizes, with "
+                },
+                {
+                  "kind": "code",
+                  "text": "regular"
+                },
+                {
+                  "kind": "text",
+                  "text": " as the default outside a group. Choose a size that fits the surrounding controls and input method. Do not use size alone to indicate the preferred action or copy native platform point measurements into CSS."
+                }
+              ]
+            },
+            {
+              "kind": "examples",
+              "ids": [
+                "sizes"
+              ],
+              "id": "preview-sizes"
+            }
+          ]
+        },
+        {
+          "kind": "subsection",
+          "id": "tint",
+          "title": "Tint",
+          "blocks": [
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "Use "
+                },
+                {
+                  "kind": "code",
+                  "text": "tint"
+                },
+                {
+                  "kind": "text",
+                  "text": " to select a supported accent. The result depends on the variant; review the actual surface in both themes."
+                }
+              ]
+            },
+            {
+              "kind": "examples",
+              "ids": [
+                "tint-palette"
+              ],
+              "id": "preview-tint-palette"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "labels-and-icons",
+      "title": "Labels and icons",
+      "role": "topic",
+      "aliases": [
+        "anatomy",
+        "write-useful-labels"
+      ],
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "A Liquidify Button can contain a text label, a leading icon, a trailing icon, or an icon with an accessible name. Its surface communicates visual emphasis; its role describes the action's purpose."
+            }
+          ]
+        },
+        {
+          "kind": "figure",
+          "id": "button-anatomy"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Keep the label readable and the surrounding space sufficient to distinguish the control from nearby actions. Review long labels in the actual layout rather than relying on a short demonstration label."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Start with the action people will take, such as “Save changes” or “Add account.” Keep labels concise while preserving enough context to predict the result."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use familiar icons when they clarify an action. An icon-only button needs an explicit accessible name. A tooltip can provide additional visible context, but Button does not create one automatically and a tooltip should not replace its accessible name. Avoid using an unfamiliar icon as the only explanation of a consequential operation."
+            }
+          ]
+        },
+        {
+          "kind": "examples",
+          "ids": [
+            "icons"
+          ],
+          "id": "preview-icons"
+        }
+      ]
+    },
+    {
+      "id": "behavior-and-states",
+      "title": "Behavior and states",
+      "role": "topic",
+      "aliases": [],
+      "blocks": [
+        {
+          "kind": "subsection",
+          "id": "events-and-availability",
+          "title": "Events and availability",
+          "blocks": [
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "Use "
+                },
+                {
+                  "kind": "code",
+                  "text": "onPress"
+                },
+                {
+                  "kind": "text",
+                  "text": " for the primary action. It receives no event argument and runs after an enabled, non-loading button is activated, unless its "
+                },
+                {
+                  "kind": "code",
+                  "text": "onClick"
+                },
+                {
+                  "kind": "text",
+                  "text": " handler calls "
+                },
+                {
+                  "kind": "code",
+                  "text": "preventDefault()"
+                },
+                {
+                  "kind": "text",
+                  "text": ". Use "
+                },
+                {
+                  "kind": "code",
+                  "text": "onClick"
+                },
+                {
+                  "kind": "text",
+                  "text": " when the handler needs the React click event. Avoid starting the same operation in both callbacks: a single activation can call both. The application remains responsible for the operation and its outcome."
+                }
+              ]
+            },
+            {
+              "kind": "list",
+              "ordered": false,
+              "items": [
+                [
+                  {
+                    "kind": "strong",
+                    "content": [
+                      {
+                        "kind": "text",
+                        "text": "Default:"
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "text",
+                    "text": " the native button can receive focus and be activated."
+                  }
+                ],
+                [
+                  {
+                    "kind": "strong",
+                    "content": [
+                      {
+                        "kind": "text",
+                        "text": "Disabled:"
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "text",
+                    "text": " the native button cannot be activated and is removed from the tab order."
+                  }
+                ],
+                [
+                  {
+                    "kind": "strong",
+                    "content": [
+                      {
+                        "kind": "text",
+                        "text": "Loading:"
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "text",
+                    "text": " the default native button adds a spinner, exposes "
+                  },
+                  {
+                    "kind": "code",
+                    "text": "aria-busy"
+                  },
+                  {
+                    "kind": "text",
+                    "text": ", and suppresses activation. It remains focusable unless it is also disabled."
+                  }
+                ]
+              ]
+            },
+            {
+              "kind": "figure",
+              "id": "button-state-comparison"
+            },
+            {
+              "kind": "examples",
+              "ids": [
+                "states-content"
+              ],
+              "id": "preview-states-content"
+            },
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "The comparison uses the same "
+                },
+                {
+                  "kind": "code",
+                  "text": "borderedProminent"
+                },
+                {
+                  "kind": "text",
+                  "text": " button in each state. Keyboard focus is independent of loading: a loading button can retain focus while its action is suppressed."
+                }
+              ]
+            },
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "The application must set and clear "
+                },
+                {
+                  "kind": "code",
+                  "text": "loading"
+                },
+                {
+                  "kind": "text",
+                  "text": "; "
+                },
+                {
+                  "kind": "code",
+                  "text": "onPress"
+                },
+                {
+                  "kind": "text",
+                  "text": " does not await a returned promise or manage errors. Keep outcome and failure feedback near the task. Preserve an informative label while waiting, such as “Saving changes,” and restore an available action when recovery is possible. A spinner indicates progress, not success."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "subsection",
+          "id": "action-roles",
+          "title": "Action roles",
+          "blocks": [
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "Its only action roles are "
+                },
+                {
+                  "kind": "code",
+                  "text": "destructive"
+                },
+                {
+                  "kind": "text",
+                  "text": " and "
+                },
+                {
+                  "kind": "code",
+                  "text": "cancel"
+                },
+                {
+                  "kind": "text",
+                  "text": "; omit the role for an ordinary action. These values describe action intent through Liquidify's styling; they do not replace the rendered element's native accessibility role or announce the consequence on their own. A role does not perform deletion, cancellation, navigation, or dismissal. Supply that behavior in application code."
+                }
+              ]
+            },
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "Use "
+                },
+                {
+                  "kind": "code",
+                  "text": "tint"
+                },
+                {
+                  "kind": "text",
+                  "text": " for a supported accent choice and "
+                },
+                {
+                  "kind": "code",
+                  "text": "role"
+                },
+                {
+                  "kind": "text",
+                  "text": " for destructive or cancellation intent. The rendered color depends on the variant as well as these props. For a destructive action, start with "
+                },
+                {
+                  "kind": "code",
+                  "text": "variant=\"bordered\""
+                },
+                {
+                  "kind": "text",
+                  "text": " or "
+                },
+                {
+                  "kind": "code",
+                  "text": "variant=\"borderedProminent\""
+                },
+                {
+                  "kind": "text",
+                  "text": ", "
+                },
+                {
+                  "kind": "code",
+                  "text": "role=\"destructive\""
+                },
+                {
+                  "kind": "text",
+                  "text": ", and no explicit or inherited tint. The shipped stylesheet does not preserve destructive coloring consistently across every variant/tint combination. Always name the consequence in the label and check the rendered result."
+                }
+              ]
+            },
+            {
+              "kind": "examples",
+              "ids": [
+                "roles"
+              ],
+              "id": "preview-roles"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "composition",
+      "title": "Composition",
+      "role": "topic",
+      "aliases": [],
+      "blocks": [
+        {
+          "kind": "subsection",
+          "id": "choose-the-rendered-element",
+          "title": "Choose the rendered element",
+          "blocks": [
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "The default native button is the starting point for actions. If a destination needs button appearance, use "
+                },
+                {
+                  "kind": "code",
+                  "text": "as=\"a\""
+                },
+                {
+                  "kind": "text",
+                  "text": " with "
+                },
+                {
+                  "kind": "code",
+                  "text": "href"
+                },
+                {
+                  "kind": "text",
+                  "text": "; it remains a link with native link keyboard behavior. A disabled anchor receives "
+                },
+                {
+                  "kind": "code",
+                  "text": "aria-disabled"
+                },
+                {
+                  "kind": "text",
+                  "text": " and suppresses click activation, but remains in the tab order. Loading also suppresses click activation. Neither state removes the destination from the anchor, so do not use these states as access control."
+                }
+              ]
+            },
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "Use "
+                },
+                {
+                  "kind": "code",
+                  "text": "asChild"
+                },
+                {
+                  "kind": "text",
+                  "text": " only when integrating a single semantic element that must own the rendered root. The child must forward the supplied attributes, event handlers, and ref. Its props can override merged attributes, so verify the final accessible name and disabled behavior. Button does not add its content wrapper, icon slots, or spinner in this mode; supply the child's content and progress feedback yourself. Do not use a generic element and assume it gains native button keyboard behavior."
+                }
+              ]
+            },
+            {
+              "kind": "examples",
+              "ids": [
+                "as-child"
+              ],
+              "id": "preview-as-child"
+            }
+          ]
+        },
+        {
+          "kind": "subsection",
+          "id": "control-groups",
+          "title": "Control groups",
+          "blocks": [
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "An omitted variant becomes "
+                },
+                {
+                  "kind": "code",
+                  "text": "plain"
+                },
+                {
+                  "kind": "text",
+                  "text": " inside a "
+                },
+                {
+                  "kind": "link",
+                  "href": "/components/control-group",
+                  "content": [
+                    {
+                      "kind": "text",
+                      "text": "ControlGroup"
+                    }
+                  ]
+                },
+                {
+                  "kind": "text",
+                  "text": ". The group can also supply size, tint, and disabled state. This documented context does not imply SwiftUI-style adaptation to arbitrary parent containers."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "accessibility",
+      "title": "Accessibility",
+      "role": "accessibility",
+      "aliases": [],
+      "blocks": [
+        {
+          "kind": "list",
+          "ordered": false,
+          "items": [
+            [
+              {
+                "kind": "text",
+                "text": "Preserve a visible focus indicator. The default native button is focusable with Tab and activates with Enter or Space."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "The default is "
+              },
+              {
+                "kind": "code",
+                "text": "type=\"button\""
+              },
+              {
+                "kind": "text",
+                "text": ". Set "
+              },
+              {
+                "kind": "code",
+                "text": "type=\"submit\""
+              },
+              {
+                "kind": "text",
+                "text": " deliberately and handle saving in the form submission, avoiding a second operation in "
+              },
+              {
+                "kind": "code",
+                "text": "onPress"
+              },
+              {
+                "kind": "text",
+                "text": "."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "Give every action a clear accessible name; see "
+              },
+              {
+                "kind": "link",
+                "href": "#labels-and-icons",
+                "content": [
+                  {
+                    "kind": "text",
+                    "text": "Labels and icons"
+                  }
+                ]
+              },
+              {
+                "kind": "text",
+                "text": ". Do not nest another interactive element inside a button."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "Explain unavailable actions nearby when the reason is unclear. Review the different loading and disabled focus behavior under "
+              },
+              {
+                "kind": "link",
+                "href": "#behavior-and-states",
+                "content": [
+                  {
+                    "kind": "text",
+                    "text": "Behavior and states"
+                  }
+                ]
+              },
+              {
+                "kind": "text",
+                "text": "."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "Check long labels, enlarged text, keyboard focus, and touch operation in the actual layout."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "The shipped CSS reduces Button motion for "
+              },
+              {
+                "kind": "code",
+                "text": "prefers-reduced-motion: reduce"
+              },
+              {
+                "kind": "text",
+                "text": ". Review any motion or feedback your application adds."
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "api-reference",
+      "title": "API reference",
+      "role": "api",
+      "aliases": [
+        "api-and-examples"
+      ],
+      "blocks": [
+        {
+          "kind": "reference",
+          "reference": "props"
+        }
+      ]
+    },
+    {
+      "id": "customization-and-tokens",
+      "title": "Customization and tokens",
+      "role": "customization",
+      "aliases": [
+        "customization",
+        "tokens"
+      ],
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Start with "
+            },
+            {
+              "kind": "code",
+              "text": "variant"
+            },
+            {
+              "kind": "text",
+              "text": ", "
+            },
+            {
+              "kind": "code",
+              "text": "size"
+            },
+            {
+              "kind": "text",
+              "text": ", "
+            },
+            {
+              "kind": "code",
+              "text": "tint"
+            },
+            {
+              "kind": "text",
+              "text": ", and the icon slots. Button exposes no "
+            },
+            {
+              "kind": "code",
+              "text": "material"
+            },
+            {
+              "kind": "text",
+              "text": ", "
+            },
+            {
+              "kind": "code",
+              "text": "perf"
+            },
+            {
+              "kind": "text",
+              "text": ", or inline "
+            },
+            {
+              "kind": "code",
+              "text": "style"
+            },
+            {
+              "kind": "text",
+              "text": " prop. Use page-owned classes for layout and documented public tokens for shared visual decisions; avoid selecting private label or spinner elements."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "For example, choose "
+            },
+            {
+              "kind": "code",
+              "text": "tint=\"accent\""
+            },
+            {
+              "kind": "text",
+              "text": " on a prominent variant when it should follow "
+            },
+            {
+              "kind": "code",
+              "text": "--lq-color-accent"
+            },
+            {
+              "kind": "text",
+              "text": ". A named tint such as "
+            },
+            {
+              "kind": "code",
+              "text": "blue"
+            },
+            {
+              "kind": "text",
+              "text": " selects a system color instead. Check the chosen variant in both themes rather than assuming every treatment consumes tint in the same way. See "
+            },
+            {
+              "kind": "link",
+              "href": "/docs/building-blocks/foundations/color",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "Color"
+                }
+              ]
+            },
+            {
+              "kind": "text",
+              "text": " for semantic roles and contrast review."
+            }
+          ]
+        },
+        {
+          "kind": "reference",
+          "reference": "tokens"
+        }
+      ]
+    },
+    {
+      "id": "related-guidance",
+      "title": "Related guidance",
+      "role": "related",
+      "aliases": [
+        "further-reading"
+      ],
+      "blocks": [
+        {
+          "kind": "reference",
+          "reference": "related"
+        },
+        {
+          "kind": "reference",
+          "reference": "resources"
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "id": "basic",
+      "title": "A simple action",
+      "description": "Start with a native button and a clear action label.",
+      "source": "template-examples/basic.jsx"
+    },
+    {
+      "id": "styles",
+      "title": "Styles",
+      "description": "Seven Button variants are compared here; the eighth, translucent, has a separate example. An omitted variant becomes plain inside ControlGroup.",
+      "source": "template-examples/styles.jsx"
+    },
+    {
+      "id": "sizes",
+      "title": "Sizes",
+      "description": "Three controlSize steps — small, regular, large — applied to bordered; capsule height and font scale together.",
+      "source": "template-examples/sizes.jsx"
+    },
+    {
+      "id": "roles",
+      "title": "Roles",
+      "description": "An ordinary action omits role; destructive and cancel express intent. The application supplies the operation.",
+      "source": "template-examples/roles.jsx"
+    },
+    {
+      "id": "states-content",
+      "title": "States & Content",
+      "description": "borderedProminent across enabled, disabled, and icon+label — disabled desaturates fill and lowers opacity.",
+      "source": "template-examples/states-content.jsx"
+    },
+    {
+      "id": "tint-palette",
+      "title": "Tint palette",
+      "description": "All 13 system tints on borderedProminent — fill colour and label colour both track the active tint token.",
+      "source": "template-examples/tint-palette.jsx"
+    },
+    {
+      "id": "translucent",
+      "title": "Translucent",
+      "description": "The translucent ButtonVariant — a tint-accent capsule mixed toward transparent so the engine glass refracts through it.",
+      "source": "template-examples/translucent.jsx"
+    },
+    {
+      "id": "as-child",
+      "title": "As Child",
+      "description": "A disabled Button composed with an anchor remains focusable and suppresses click activation. Its href remains present; this is not access control.",
+      "source": "template-examples/as-child.jsx"
+    },
+    {
+      "id": "icons",
+      "title": "Icons",
+      "description": "Leading, trailing, and icon-only slots — glyphs inherit the label colour through the Button content.",
+      "source": "template-examples/icons.jsx"
+    }
+  ],
+  "figures": [
+    {
+      "id": "button-anatomy",
+      "title": "Button anatomy",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "The label communicates the action; the surface communicates its emphasis."
+        }
+      ],
+      "alt": "Two regular bordered Save changes buttons: one with a leading checkmark and one with a trailing chevron. External labels identify icon placement, label, and surface.",
+      "kind": "retained",
+      "required": true,
+      "assets": {
+        "light": {
+          "source": "template-assets/approved/button-anatomy-light.png",
+          "width": 1280,
+          "height": 960
+        },
+        "dark": {
+          "source": "template-assets/approved/button-anatomy-dark.png",
+          "width": 1280,
+          "height": 960
+        }
+      },
+      "mobile": {
+        "light": {
+          "source": "template-assets/approved/button-anatomy-light-mobile.png",
+          "width": 720,
+          "height": 724
+        },
+        "dark": {
+          "source": "template-assets/approved/button-anatomy-dark-mobile.png",
+          "width": 720,
+          "height": 724
+        }
+      },
+      "provenance": "template-assets/approved/provenance.json"
+    },
+    {
+      "id": "button-state-comparison",
+      "title": "Button states",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "State changes communicate availability and progress without changing the action’s identity."
+        }
+      ],
+      "alt": "The same prominent Save changes Button in default, keyboard focus, disabled, and loading states. Only the focus example has a keyboard ring; loading shows a spinner.",
+      "kind": "retained",
+      "required": true,
+      "assets": {
+        "light": {
+          "source": "template-assets/approved/button-state-comparison-light.png",
+          "width": 1280,
+          "height": 720
+        },
+        "dark": {
+          "source": "template-assets/approved/button-state-comparison-dark.png",
+          "width": 1280,
+          "height": 720
+        }
+      },
+      "mobile": {
+        "light": {
+          "source": "template-assets/approved/button-state-comparison-light-mobile.png",
+          "width": 720,
+          "height": 1312
+        },
+        "dark": {
+          "source": "template-assets/approved/button-state-comparison-dark-mobile.png",
+          "width": 720,
+          "height": 1312
+        }
+      },
+      "provenance": "template-assets/approved/provenance.json"
+    }
+  ],
+  "props": [
+    {
+      "name": "children",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Visible label, or the single element used with asChild."
+        }
+      ]
+    },
+    {
+      "name": "variant",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Choose the surface treatment."
+        }
+      ]
+    },
+    {
+      "name": "size",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Keep related actions consistent in size."
+        }
+      ]
+    },
+    {
+      "name": "tint",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Choose an accent independently of the surface."
+        }
+      ]
+    },
+    {
+      "name": "role",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Describe the action’s purpose; the application owns its effect."
+        }
+      ]
+    },
+    {
+      "name": "disabled",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Keyboard availability depends on the rendered element."
+        }
+      ]
+    },
+    {
+      "name": "loading",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Show progress while the application performs an operation."
+        }
+      ]
+    },
+    {
+      "name": "onPress",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Use for activation without a native event payload."
+        }
+      ]
+    },
+    {
+      "name": "onClick",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Use when the native event is needed. Cancellation prevents onPress."
+        }
+      ]
+    },
+    {
+      "name": "as",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Choose the native element: button for actions, a for navigation."
+        }
+      ]
+    },
+    {
+      "name": "asChild",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Merge onto one child that forwards attributes and its ref."
+        }
+      ]
+    },
+    {
+      "name": "href",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Required when as=\"a\". Sets the navigation destination."
+        }
+      ]
+    },
+    {
+      "name": "target",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Choose where a linked destination opens."
+        }
+      ]
+    },
+    {
+      "name": "ref",
+      "note": [
+        {
+          "kind": "text",
+          "text": "References the rendered button, anchor, or element supplied through asChild."
+        }
+      ]
+    },
+    {
+      "name": "type",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Use submit deliberately when submitting a form."
+        }
+      ]
+    },
+    {
+      "name": "leadingIcon",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Decorative content before the label."
+        }
+      ]
+    },
+    {
+      "name": "trailingIcon",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Decorative content after the label."
+        }
+      ]
+    },
+    {
+      "name": "aria-label",
+      "note": [
+        {
+          "kind": "text",
+          "text": "One way to supply an accessible name when visible text is insufficient."
+        }
+      ]
+    },
+    {
+      "name": "aria-labelledby",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Reference an existing element that names the action."
+        }
+      ]
+    }
+  ],
+  "tokens": [
+    {
+      "name": "--lq-space-8"
+    }
+  ],
+  "related": [
+    {
+      "title": "Dialogs",
+      "href": "/docs/building-blocks/patterns/dialogs",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for actions that require a focused decision."
+        }
+      ]
+    },
+    {
+      "title": "Disabled states",
+      "href": "/docs/building-blocks/patterns/disabled-states",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for unavailable, waiting, and read-only presentations."
+        }
+      ]
+    },
+    {
+      "title": "Color",
+      "href": "/docs/building-blocks/foundations/color",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for semantic roles and contrast review."
+        }
+      ]
+    },
+    {
+      "sourceId": "apple-hig-buttons",
+      "relationship": "direct",
+      "rationale": "Supports clear action labels and visual emphasis.",
+      "adaptation": "Use native HTML button, link, and form behavior from Liquidify rather than native platform roles or point sizes.",
+      "headings": [
+        "Best practices",
+        "Style",
+        "Content"
+      ]
+    },
+    {
+      "sourceId": "apple-swiftui-button",
+      "relationship": "direct",
+      "rationale": "Explains the action-and-label concept behind Button.",
+      "adaptation": "SwiftUI initializers and automatic container adaptations are not React API guarantees.",
+      "headings": [
+        "Overview",
+        "Assigning a role"
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "kind": "source"
+    },
+    {
+      "kind": "storybook"
+    }
+  ]
+}
