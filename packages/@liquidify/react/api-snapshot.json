@@ -1701,6 +1701,33 @@
       "typeOnly": false
     }
   },
+  "./documentation/check-exports": {
+    "DocumentationExportDiagnostic": {
+      "kind": "interface",
+      "signature": "export interface DocumentationExportDiagnostic { severity: \"error\" | \"warning\" code: string path: string message: string }",
+      "typeOnly": false
+    },
+    "DocumentationExportOptions": {
+      "kind": "interface",
+      "signature": "export interface DocumentationExportOptions { packageRoot?: string sourceRoot?: string slugs?: string[] requireReady?: boolean }",
+      "typeOnly": false
+    },
+    "DocumentationExportPage": {
+      "kind": "interface",
+      "signature": "export interface DocumentationExportPage { slug: string format: \"liquidify-component-template\" | \"liquidify-component-page\" status: \"draft\" | \"ready\" }",
+      "typeOnly": false
+    },
+    "DocumentationExportResult": {
+      "kind": "interface",
+      "signature": "export interface DocumentationExportResult { valid: boolean pages: DocumentationExportPage[] diagnostics: DocumentationExportDiagnostic[] }",
+      "typeOnly": false
+    },
+    "checkDocumentationExports": {
+      "kind": "function",
+      "signature": "export function checkDocumentationExports(options?: DocumentationExportOptions): Promise<DocumentationExportResult>",
+      "typeOnly": false
+    }
+  },
   "./documentation/templates/types": {
     "Block": {
       "kind": "type",

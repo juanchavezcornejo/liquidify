@@ -280,7 +280,10 @@
       "types": "./dist/documentation/templates/template.types.d.ts",
       "default": "./dist/documentation/templates/template.types.js"
     },
-    "./documentation/check-exports": "./dist/documentation/check-exports.mjs",
+    "./documentation/check-exports": {
+      "types": "./dist/documentation/check-exports.d.ts",
+      "default": "./dist/documentation/check-exports.mjs"
+    },
     "./documentation/templates/sources.json": "./dist/documentation/templates/sources.json"
   },
   "files": [

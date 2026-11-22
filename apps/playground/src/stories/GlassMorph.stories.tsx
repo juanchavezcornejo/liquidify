@@ -323,7 +323,12 @@ function ExpandableSurfaces({ side }: { side: "top" | "bottom" }) {
       </GlassMorphItem>
       <div id={`morph-content-${side}`} className="lq-morph-expandable-content">
         <GlassMorphItem morphId="search" sourceId="trigger" present={open} keepMounted>
-          <TextField aria-label={`${side} search`} placeholder="Keep a draft here…" clearable />
+          <TextField
+            aria-label={`${side} search`}
+            placeholder="Keep a draft here…"
+            clearable
+            clearLabel="Clear search"
+          />
         </GlassMorphItem>
         <GlassMorphItem morphId="save" sourceId="trigger" present={open}>
           <Button variant="glassProminent" tint="indigo" aria-pressed={saved} onClick={() => setSaved(!saved)}>

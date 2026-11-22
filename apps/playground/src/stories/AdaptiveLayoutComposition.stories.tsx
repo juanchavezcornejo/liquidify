@@ -12,7 +12,7 @@ import {
   useNavigationSplitView,
 } from "@liquidify/react"
 import type { Meta, StoryObj } from "@storybook/react"
-import { useRef, useState } from "react"
+import { type ComponentPropsWithRef, useRef, useState } from "react"
 import { createPortal } from "react-dom"
 import "./adaptive-layout-composition.css"
 
@@ -164,6 +164,11 @@ function PortalExample() {
 }
 export const PortalInteraction: Story = { name: "Reusable · Portaled editor", render: () => <PortalExample /> }
 
+function appBarAttributes(props: ComponentPropsWithRef<"header">) {
+  const { children: _children, dangerouslySetInnerHTML: _html, ...attributes } = props
+  return attributes
+}
+
 function HeadlessExample() {
   const rootRef = useRef<HTMLElement>(null)
   const scrollRef = useRef<HTMLElement>(null)
@@ -178,7 +183,7 @@ function HeadlessExample() {
     <AdaptiveLayoutProvider controller={controller}>
       <section {...controller.getRootProps({ className: "lq-adaptive-headless" })}>
         <AppBar
-          {...controller.getBarProps("top")}
+          {...appBarAttributes(controller.getBarProps("top"))}
           placement="top"
           className="lq-adaptive-headless-bar"
           slots={{
@@ -195,7 +200,7 @@ function HeadlessExample() {
           <Content />
         </main>
         <AppBar
-          {...controller.getBarProps("bottom")}
+          {...appBarAttributes(controller.getBarProps("bottom"))}
           placement="bottom"
           className="lq-adaptive-headless-bar"
           style={{ visibility: controller.bottomBarState === "hidden" ? "hidden" : "visible" }}

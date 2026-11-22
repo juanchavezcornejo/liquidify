@@ -2,6 +2,7 @@ import assert from "node:assert/strict"
 import { cp, mkdtemp, readFile, rm, writeFile } from "node:fs/promises"
 import { resolve } from "node:path"
 import { test } from "node:test"
+import { pathToFileURL } from "node:url"
 import { hash } from "./build.mjs"
 import { checkDocumentationExports } from "./check-exports.mjs"
 
@@ -55,8 +56,11 @@ test("current source and package-only exports pass, with explicit pending review
 })
 test("package without authoring checkout validates mixed formats deterministically", () =>
   fixture(async (pkg) => {
-    const a = await checkDocumentationExports({ packageRoot: pkg })
-    const b = await checkDocumentationExports({ packageRoot: pkg })
+    const { checkDocumentationExports: checkPackedExports } = await import(
+      pathToFileURL(resolve(pkg, "dist/documentation/check-exports.mjs")).href
+    )
+    const a = await checkPackedExports({ packageRoot: pkg })
+    const b = await checkPackedExports({ packageRoot: pkg })
     assert(a.valid, JSON.stringify(a))
     assert.deepEqual(a, b)
     assert.equal(new Set(a.pages.map((p) => p.slug)).size, 57)

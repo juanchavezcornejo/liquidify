@@ -54,11 +54,12 @@ export async function buildDocumentationValidation(root, checking = false) {
       "check-exports.mjs",
       Buffer.from(
         (await readFile(resolve(root, "scripts/documentation/check-exports.mjs"), "utf8")).replace(
-          "'./template/sources.mjs'",
-          "'./sources.mjs'",
+          /(["'])\.\/template\/sources\.mjs\1/,
+          "$1./sources.mjs$1",
         ),
       ),
     ],
+    ["check-exports.d.ts", await readFile(resolve(root, "scripts/documentation/check-exports.d.ts"))],
     ["contract.mjs", await readFile(resolve(root, "scripts/documentation/contract.mjs"))],
   ])
   const parser = await build({
