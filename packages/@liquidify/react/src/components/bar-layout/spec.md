@@ -12,6 +12,10 @@ Caller-supplied controls own their materials.
 Root div; optional start/center/end and below-bar sidebar wrappers.
 Ref forwards to the primary DOM element. Multiple-element composition rejects asChild.
 
+### Native element ownership
+
+ref, className, id, ARIA and supported native root events target the outer div. start/center/end/sidebar contain caller-owned nodes or render functions and keep their own native refs/events. These slots use physical left/center/right placement independently of inherited text direction; shell-level logical navigation geometry is a separate policy. No ordinary children API is advertised. A slot returning null leaves that slot unoccupied, and render callbacks receive the current layout controller or null outside a provider.
+
 ## Variants
 
 shouldShrink defaults true; shouldGrow defaults false. Undefined and null slots render no content.

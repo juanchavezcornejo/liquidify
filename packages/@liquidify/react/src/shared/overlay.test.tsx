@@ -596,7 +596,7 @@ describe("Overlay — hide-others isolation (P0.B5)", () => {
   it("an element mounted mid-lifetime and hidden only by a later overlay does not lose the shared background's isolation on that overlay's close", () => {
     const bg = addBackground()
     const { rerender } = render(<Stack a b={false} />)
-    // `late` mounts while a is already open — only b (opened after) hides it.
+    // `late` mounts while a is already open; opening b reconciles both owners.
     const late = document.createElement("div")
     late.textContent = "late"
     document.body.appendChild(late)
@@ -608,11 +608,10 @@ describe("Overlay — hide-others isolation (P0.B5)", () => {
     // b's release must not strip a's ownership of the shared background.
     expect(bg).toHaveAttribute("inert")
     expect(bg).toHaveAttribute("aria-hidden", "true")
-    // …but `late` WAS only ever owned by b (a never re-sweeps), so b's release
-    // restores it even though a is still modal — the documented hidden-at-acquire
-    // hole in the hide-others contract (see hide-others.ts TSDoc).
-    expect(late).not.toHaveAttribute("inert")
-    expect(late).not.toHaveAttribute("aria-hidden")
+    // `late` now belongs to every remaining owner after reconciliation, so it
+    // stays isolated while a remains modal.
+    expect(late).toHaveAttribute("inert")
+    expect(late).toHaveAttribute("aria-hidden", "true")
 
     rerender(<Stack a={false} b={false} />)
     expect(bg).not.toHaveAttribute("inert")

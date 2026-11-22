@@ -47,7 +47,7 @@ per ADR-0005, the same posture `LabeledContent`/`Gauge` take.
   unchanged from the pre-Phase-3 API — only the declared type narrows from the
   inherited bare `HTMLElement`).
 - **Header** (`.lq-disclosure-group-header`, `<button type="button"
-  aria-expanded aria-controls={contentId}>`) — the sole interactive element
+  aria-expanded aria-controls={hasContent ? contentId : undefined}>`) — the sole interactive element
   and the entire hit target for the row (label + chevron together). Contains,
   leading → trailing:
   - **Label** (`.lq-disclosure-group-label`) — the caller's `label:
@@ -69,11 +69,13 @@ per ADR-0005, the same posture `LabeledContent`/`Gauge` take.
     (`chevron.right`/`chevron.down` are the source citation only — no Apple SF
     Symbol asset is bundled, per the `Icon` primitive's licensing rule).
 - **Content region** (`.lq-disclosure-group-content`, `id={contentId}`) — the
-  caller's optional `children` (a childless group renders an empty region).
-  Rendered in the DOM **only while expanded** (unmounted,
-  not merely `hidden`, so collapsed content is genuinely absent from layout
-  and contributes no tab stops — matching the reference's "content absent"
-  collapsed behaviour). Imposes no alignment of its own: children lay out in
+  caller's optional `children`. A childless group mounts no region and omits
+  the header's `aria-controls` relationship.
+  Mounted while expanded and retained on the same DOM node through an
+  animated exit. The region becomes inert and hidden from accessibility as
+  soon as collapse is requested, then unmounts when the exit completes. With
+  animation disabled or reduced motion, collapse unmounts immediately. Once
+  unmounted it contributes no layout or tab stops. Imposes no alignment of its own: children lay out in
   normal block flow, so a leading-aligned column and a plain text node render
   exactly as their own styling dictates (see Out of scope for the one
   reference pixel this deliberately does not reproduce). children role:
@@ -115,7 +117,7 @@ per row below (charter §6 rule 3).
 |---|---|---|
 | `DisclosureGroup(_ titleKey:, content:)` (string label) | `label: ReactNode` | Title/header. A `string`/`number` routes through the internal `Text` (`variant="headline"`, `weight="bold"`, `color="primary"`, ADR-0028); any other node passes through unwrapped. Becomes the header button's accessible name. |
 | `init(content:, label:)` (custom label view) | `label: ReactNode` | Same prop covers the custom-label case — element labels pass through `TextLabel` unwrapped. |
-| `content:` closure (`@ViewBuilder`, may be `EmptyView`) | `children?: ReactNode` | Arbitrary revealed content; supports a nested `<DisclosureGroup>` (no auto-indent — see Anatomy). **Optional** — a childless group is a pure header toggle whose effect is its callbacks; the expanded content region is simply empty. |
+| `content:` closure (`@ViewBuilder`, may be `EmptyView`) | `children?: ReactNode` | Arbitrary revealed content; supports a nested `<DisclosureGroup>` (no auto-indent — see Anatomy). **Optional** — a childless group is a pure header toggle whose effect is its callbacks; no content region mounts and the header omits `aria-controls`. |
 | `isExpanded: Binding<Bool>` (controlled) | `expanded?: boolean` + `onExpandedChange?: (expanded: boolean) => void` | The binding splits into the controlled-state prop + change callback — the presentation triad (ADR-0015), not the value-bearing `checked`/`onChange` shape (see Interaction). No public click-level prop exists (charter §1 rule 5): DisclosureGroup's header button is an internal interactive element, so `onExpandedChange(next)` is the sole semantic callback. |
 | bare init (uncontrolled, self-managed) | `defaultExpanded?: boolean` (default `false`) | Uncontrolled seed. SwiftUI's own default is collapsed. |
 | `.disabled(_:)` | `disabled?: boolean` | Standard control state; not exercised in the demo, part of the full SwiftUI surface. |
@@ -207,8 +209,10 @@ single-open coordination and no roving tabindex (ADR-0017).
 - **Role / element:** the header is a native `<button type="button">`.
 - **`aria-expanded`:** `"true"` when expanded, `"false"` when collapsed, on
   the header button (APG disclosure required state).
-- **`aria-controls`:** the header button references the content region's
-  `id`.
+- **`aria-controls`:** a children-bearing header references the content
+  region's `id`. A permanently childless callback toggle omits this relationship
+  while retaining `aria-expanded` and its callbacks. Use a Button when the
+  operation does not represent expanded state.
 - **Accessible name:** the string `label` names the button directly (its text
   content); a custom-node `label` supplies the name via its own visible text.
 - **Keyboard map:** `Tab` moves focus to the header button; `Space` and
@@ -352,7 +356,7 @@ consistent with the rest of the catalog.
 4. The mutation probe was confirmed red before removal; `Mutation-Probe:`
    trailer present on the test commit.
 5. A unit test asserts the header button carries `aria-expanded` reflecting
-   the resolved state and `aria-controls` referencing the content region's
+   the resolved state and, when children are supplied, `aria-controls` referencing the content region's
    `id`, and that the content region is absent from the DOM when collapsed.
 6. A unit test exercises both the controlled path (`expanded` +
    `onExpandedChange`, no internal state change when the consumer does not

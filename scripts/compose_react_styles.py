@@ -51,8 +51,8 @@ COMPONENTS_DIR = OUT_DIR / "components"
 # collapse into the shared-primitive layer; every other owner is a component
 # whose slug matches its subpath (and, where present, its component directory).
 #
-# Boundaries were cut on blank-line / banner seams and are VERIFIED by the
-# byte-identical recompose assertion below — a wrong boundary fails the check.
+# Boundaries must be at the top level, on blank-line / banner seams. The
+# structural guard rejects cuts inside rules; recomposition verifies byte identity.
 SECTIONS: list[tuple[int, str]] = [
     (1, "_shared_header"),
     (51, "button"),
@@ -65,62 +65,62 @@ SECTIONS: list[tuple[int, str]] = [
     (1650, "slider"),
     (1702, "stepper"),
     (1937, "_shared_focus_ring"),
-    (1975, "icon"),
-    (2085, "segmented-control"),
-    (2619, "text-field"),
-    (3046, "progress-indicator"),
-    (3327, "_shared_popover"),
-    (3402, "picker"),
-    (4246, "menu"),
-    (4478, "_shared_forced_colors"),
-    (4516, "text"),
-    (4763, "_shared_overlay"),
-    (4873, "_shared_modal"),
-    (4925, "sheet"),
-    (5120, "_shared_popup"),
-    (5286, "alert"),
-    (5401, "dialog"),
-    (5541, "action-sheet"),
-    (5658, "popover"),
-    (5696, "tooltip"),
-    (5719, "_shared_menu_row"),
-    (5778, "context-menu"),
-    (5833, "menu"),
-    (5976, "empty-state"),
-    (6084, "gauge"),
-    (6545, "disclosure-group"),
-    (6734, "labeled-content"),
-    (6787, "link"),
-    (6852, "label"),
-    (6895, "group-box"),
-    (6986, "_shared_solid"),
-    (7065, "_shared_card"),
-    (7093, "form"),
-    (7207, "divider"),
-    (7248, "date-picker"),
-    (7501, "page-control"),
-    (7644, "banner"),
-    (7891, "text-editor"),
-    (8057, "tabs"),
-    (8449, "color-picker"),
-    (8593, "panel"),
-    (8645, "sidebar"),
-    (8905, "control-group"),
-    (9032, "bar-layout"),
-    (9140, "minimizable-bar-region"),
-    (9173, "expandable-bar-region"),
-    (9201, "navigation-split-view"),
-    (9636, "list"),
-    (9788, "heading"),
-    (9794, "code"),
-    (9805, "figure"),
-    (9824, "table"),
-    (10089, "code-block"),
-    (10170, "navigation-stack"),
-    (10222, "navigation-split-view"),
-    (10268, "code-block"),
-    (10272, "table"),
-    (10276, "navigation-split-view"),
+    (1977, "icon"),
+    (2087, "segmented-control"),
+    (2621, "text-field"),
+    (3048, "progress-indicator"),
+    (3329, "_shared_popover"),
+    (3404, "picker"),
+    (4248, "menu"),
+    (4480, "_shared_forced_colors"),
+    (4519, "text"),
+    (4766, "_shared_overlay"),
+    (4876, "_shared_modal"),
+    (4928, "sheet"),
+    (5123, "_shared_popup"),
+    (5289, "alert"),
+    (5404, "dialog"),
+    (5555, "action-sheet"),
+    (5672, "popover"),
+    (5715, "tooltip"),
+    (5738, "_shared_menu_row"),
+    (5797, "context-menu"),
+    (5852, "menu"),
+    (5995, "empty-state"),
+    (6103, "gauge"),
+    (6564, "disclosure-group"),
+    (6753, "labeled-content"),
+    (6806, "link"),
+    (6871, "label"),
+    (6914, "group-box"),
+    (7005, "_shared_solid"),
+    (7084, "_shared_card"),
+    (7112, "form"),
+    (7226, "divider"),
+    (7267, "date-picker"),
+    (7520, "page-control"),
+    (7663, "banner"),
+    (7910, "text-editor"),
+    (8076, "tabs"),
+    (8468, "color-picker"),
+    (8612, "panel"),
+    (8664, "sidebar"),
+    (8924, "control-group"),
+    (9051, "bar-layout"),
+    (9159, "minimizable-bar-region"),
+    (9192, "expandable-bar-region"),
+    (9220, "navigation-split-view"),
+    (9686, "list"),
+    (9838, "heading"),
+    (9844, "code"),
+    (9855, "figure"),
+    (9874, "table"),
+    (10139, "code-block"),
+    (10220, "navigation-stack"),
+    (10272, "navigation-split-view"),
+    (10318, "code-block"),
+    (10322, "table"),
+    (10326, "navigation-split-view"),
 ]
 
 # Components that reuse another component's selectors as descendants (genuine
@@ -227,7 +227,33 @@ def _component_bodies(parts: list[tuple[str, list[str]]]) -> dict[str, str]:
     return modules
 
 
+def _verify_section_boundaries(source: str) -> None:
+    """A byte-identical partition can still split a CSS rule across modules."""
+    import re
+
+    # Ignore braces in comments and quoted strings (including escaped quotes).
+    tokens = iter(re.finditer(r"/\*[\s\S]*?\*/|\"(?:\\.|[^\"\\])*\"|'(?:\\.|[^'\\])*'|[{}]", source))
+    token = next(tokens, None)
+    lines = source.splitlines(keepends=True)
+    offsets = [0]
+    for line in lines:
+        offsets.append(offsets[-1] + len(line))
+    depth = 0
+    for start, owner in SECTIONS:
+        if start < 1 or start > len(lines):
+            raise SystemExit(f"invalid CSS section boundary {owner}: line {start}")
+        while token is not None and token.start() < offsets[start - 1]:
+            if token.group() == "{":
+                depth += 1
+            elif token.group() == "}":
+                depth -= 1
+            token = next(tokens, None)
+        if depth != 0:
+            raise SystemExit(f"CSS section {owner} at line {start} starts inside a CSS block; update SECTIONS")
+
+
 def build() -> dict[Path, str]:
+    _verify_section_boundaries(STYLES.read_text(encoding="utf-8"))
     parts = partition()
     got = recompose(parts)
     want = STYLES.read_text(encoding="utf-8")

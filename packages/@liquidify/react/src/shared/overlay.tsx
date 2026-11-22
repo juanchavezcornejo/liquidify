@@ -50,12 +50,21 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   useSyncExternalStore,
 } from "react"
 import { createPortal } from "react-dom"
 import { hideOthers } from "./hide-others"
+import {
+  isFrontmostLayer,
+  isFrontmostModal,
+  ownedLayerRoots,
+  PresentationActivityContext,
+  PresentationLayerContext,
+  usePresentationLayer,
+} from "./presentation-layer"
 
 // Share nesting depth across independently bundled component subpaths.
 const depthKey = Symbol.for("@liquidify/react/overlay-depth/v1")
@@ -167,7 +176,8 @@ export const Overlay = ({
   const depth = useContext(OverlayDepthContext)
   const isControlled = open !== undefined
   const [internalOpen, setInternalOpen] = useState(defaultOpen)
-  const resolvedOpen = isControlled ? open : internalOpen
+  const ownerOpen = useContext(PresentationActivityContext)
+  const resolvedOpen = (isControlled ? open : internalOpen) && ownerOpen
 
   // Keep the portal alive through the close animation. When `open` flips false we
   // flag `exiting`, render `data-state="closed"` (the exit keyframes), and drop
@@ -193,6 +203,7 @@ export const Overlay = ({
 
   const rootRef = useRef<HTMLDivElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
+  const layer = usePresentationLayer("modal", resolvedOpen, rootRef)
   // The element focus returns to on close (APG dialog "focus returns to invoker").
   const restoreRef = useRef<HTMLElement | null>(null)
 
@@ -237,21 +248,13 @@ export const Overlay = ({
     [isControlled, onOpenChange],
   )
 
-  // Only the frontmost open overlay handles dismissal and trapping. Parent
-  // overlays remain mounted while a nested dialog uses its own portal.
-  const isTopLayer = useCallback((): boolean => {
-    const roots = Array.from(document.querySelectorAll<HTMLElement>('.lq-overlay[data-state="open"]'))
-    const top = roots.reduce<HTMLElement | undefined>(
-      (current, root) =>
-        !current || Number(root.dataset.lqOverlayDepth ?? 0) >= Number(current.dataset.lqOverlayDepth ?? 0)
-          ? root
-          : current,
-      undefined,
-    )
-    return top === rootRef.current
-  }, [])
+  // A child popup is a separate dismissal layer, while its portal remains
+  // inside the owning modal's focus and isolation scope.
+  const isTopLayer = useCallback((): boolean => isFrontmostModal(layer), [layer])
 
-  // Focus management + background isolation share ONE effect because their
+  // Capture the invoker in a layout effect before an initially-open child
+  // popup enters focus in its passive effect. Focus management + isolation
+  // share ONE effect because their
   // ordering is load-bearing in a real browser (jsdom treats `inert` as a bare
   // attribute, so only the nested_overlay_isolation browser gate sees it):
   //
@@ -268,13 +271,13 @@ export const Overlay = ({
   // pre-open state only when the final owner releases — so nested/stacked
   // overlays never undo each other and a child that was already inert/hidden
   // stays that way after close (audit P0.B5 / §16.10).
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!resolvedOpen) return
     restoreRef.current = document.activeElement as HTMLElement | null
     const root = rootRef.current
-    const release = root === null ? undefined : hideOthers(root)
+    const release = root === null ? undefined : hideOthers(root, layer)
     const panel = panelRef.current
-    if (panel !== null && isTopLayer()) {
+    if (panel !== null && isFrontmostLayer(layer)) {
       const focusables = focusableWithin(panel)
       ;(focusables[0] ?? panel).focus()
     }
@@ -282,7 +285,7 @@ export const Overlay = ({
       release?.()
       restoreRef.current?.focus?.()
     }
-  }, [resolvedOpen, isTopLayer])
+  }, [resolvedOpen, layer])
 
   // Outside dismissal: a document pointer-down whose target is outside the
   // panel closes (the scrim is the visible affordance, but the listener lives
@@ -292,12 +295,13 @@ export const Overlay = ({
     const onPointerDown = (e: PointerEvent): void => {
       if (!dismissible || e.defaultPrevented || !isTopLayer()) return
       const panel = panelRef.current
-      if (panel?.contains(e.target as Node)) return
+      if (panel?.contains(e.target as Node) || ownedLayerRoots(layer).some((root) => root.contains(e.target as Node)))
+        return
       setOpen(false)
     }
     document.addEventListener("pointerdown", onPointerDown)
     return () => document.removeEventListener("pointerdown", onPointerDown)
-  }, [resolvedOpen, dismissible, setOpen, isTopLayer])
+  }, [resolvedOpen, dismissible, setOpen, isTopLayer, layer])
 
   // Modal keyboard contract on document — focus is trapped inside the panel, so
   // document catches every keydown: Escape dismisses (when dismissible); Tab is
@@ -308,6 +312,7 @@ export const Overlay = ({
     const onKeyDown = (e: KeyboardEvent): void => {
       if (e.defaultPrevented || !isTopLayer()) return
       if (e.key === "Escape") {
+        if (!isFrontmostLayer(layer)) return
         e.preventDefault()
         if (dismissible) setOpen(false)
         return
@@ -315,7 +320,7 @@ export const Overlay = ({
       if (e.key !== "Tab" || e.ctrlKey || e.metaKey || e.altKey) return
       const panel = panelRef.current
       if (panel === null) return
-      const focusables = focusableWithin(panel)
+      const focusables = [panel, ...ownedLayerRoots(layer)].flatMap(focusableWithin)
       e.preventDefault()
       if (!focusables.length) {
         panel.focus()
@@ -341,7 +346,7 @@ export const Overlay = ({
     }
     document.addEventListener("keydown", onKeyDown)
     return () => document.removeEventListener("keydown", onKeyDown)
-  }, [resolvedOpen, dismissible, setOpen, isTopLayer])
+  }, [resolvedOpen, dismissible, setOpen, isTopLayer, layer])
 
   // The exit animation finished — unmount. Guard on the panel itself (child
   // animations bubble here too) and on the closed state (the enter animation's
@@ -353,24 +358,28 @@ export const Overlay = ({
   if (!resolvedOpen && !exiting) return null
 
   const node = (
-    <OverlayDepthContext.Provider value={depth + 1}>
-      <div
-        ref={setRoot}
-        className={["lq-overlay", className].filter(Boolean).join(" ")}
-        data-lq-overlay-depth={depth}
-        data-state={resolvedOpen ? "open" : "closed"}
-        inert={!resolvedOpen}
-        aria-hidden={!resolvedOpen || undefined}
-      >
-        <div className="lq-overlay-scrim" aria-hidden="true" />
-        {/* Semantics-free focus/trap region. The dialog contract lives on the
+    <PresentationActivityContext.Provider value={resolvedOpen}>
+      <PresentationLayerContext.Provider value={layer}>
+        <OverlayDepthContext.Provider value={depth + 1}>
+          <div
+            ref={setRoot}
+            className={["lq-overlay", className].filter(Boolean).join(" ")}
+            data-lq-overlay-depth={depth}
+            data-state={resolvedOpen ? "open" : "closed"}
+            inert={!resolvedOpen}
+            aria-hidden={!resolvedOpen || undefined}
+          >
+            <div className="lq-overlay-scrim" aria-hidden="true" />
+            {/* Semantics-free focus/trap region. The dialog contract lives on the
           composed <Modal> card centered inside; this host only anchors the
           focus trap and the outside-pointerdown protection. */}
-        <div ref={panelRef} className="lq-overlay-panel" tabIndex={-1} onAnimationEnd={onPanelAnimationEnd}>
-          {children}
-        </div>
-      </div>
-    </OverlayDepthContext.Provider>
+            <div ref={panelRef} className="lq-overlay-panel" tabIndex={-1} onAnimationEnd={onPanelAnimationEnd}>
+              {children}
+            </div>
+          </div>
+        </OverlayDepthContext.Provider>
+      </PresentationLayerContext.Provider>
+    </PresentationActivityContext.Provider>
   )
 
   return !isServer && typeof document !== "undefined" ? createPortal(node, document.body) : node

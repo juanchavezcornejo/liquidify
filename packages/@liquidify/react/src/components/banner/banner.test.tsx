@@ -6,7 +6,7 @@
  * `alert`/`status`/`region`), the open (presentation) triad — including the
  * shared §9 ten-case controlled/uncontrolled matrix — the actions collection
  * identity contract (duplicate `id` dev-warning + first-wins), the
- * closesOnPress / disabled interaction contract, ref forwarding, and the
+ * closesOnClick / disabled interaction contract, ref forwarding, and the
  * no-silently-discarded-props contract (charter §8).
  *
  * Pre-implementation status (component-agent-preamble §5, TDD red): this
@@ -22,6 +22,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { createRef } from "react"
 import { afterEach, describe, expect, it, vi } from "vitest"
+import { Icon } from "../../icon"
 import { describeControlledStateContract } from "../../shared/use-controllable-state.matrix"
 import { runAxeUnit } from "../../test-utils/axe-unit"
 import { Banner, type BannerAction } from "./banner"
@@ -192,8 +193,8 @@ describe("Banner — actions collection identity", () => {
         <Banner
           title="Upload failed"
           actions={[
-            { id: "dup", label: "First", onPress: onFirst },
-            { id: "dup", label: "Second", onPress: onSecond },
+            { id: "dup", label: "First", onClick: onFirst },
+            { id: "dup", label: "Second", onClick: onSecond },
           ]}
         />,
       )
@@ -214,11 +215,16 @@ describe("Banner — actions collection identity", () => {
     expect(button).not.toHaveAttribute("aria-disabled")
   })
 
-  it("a disabled action's onPress never fires", () => {
-    const onPress = vi.fn()
-    render(<Banner title="Upload failed" actions={[{ id: "retry", label: "Retry", onPress, disabled: true }]} />)
+  it("a disabled action's onClick never fires", () => {
+    const actionClick = vi.fn()
+    render(
+      <Banner
+        title="Upload failed"
+        actions={[{ id: "retry", label: "Retry", onClick: actionClick, disabled: true }]}
+      />,
+    )
     fireEvent.click(screen.getByRole("button", { name: "Retry" }))
-    expect(onPress).not.toHaveBeenCalled()
+    expect(actionClick).not.toHaveBeenCalled()
   })
 })
 
@@ -226,21 +232,21 @@ describe("Banner — actions collection identity", () => {
 // 4. Interaction (spec.md ## Interaction, ## States transition matrix)
 // ---------------------------------------------------------------------------
 describe("Banner — interaction", () => {
-  it("an action press runs onPress exactly once", () => {
-    const onPress = vi.fn()
-    render(<Banner title="Upload failed" actions={[{ id: "retry", label: "Retry", onPress }]} />)
+  it("an action press runs onClick exactly once", () => {
+    const actionClick = vi.fn()
+    render(<Banner title="Upload failed" actions={[{ id: "retry", label: "Retry", onClick: actionClick }]} />)
     fireEvent.click(screen.getByRole("button", { name: "Retry" }))
-    expect(onPress).toHaveBeenCalledTimes(1)
+    expect(actionClick).toHaveBeenCalledTimes(1)
   })
 
-  it("a plain action press (closesOnPress unset) does not fire onOpenChange", () => {
+  it("a plain action press (closesOnClick unset) does not fire onOpenChange", () => {
     const onOpenChange = vi.fn()
     render(
       <Banner
         title="Upload failed"
         defaultOpen
         onOpenChange={onOpenChange}
-        actions={[{ id: "retry", label: "Retry", onPress: () => {} }]}
+        actions={[{ id: "retry", label: "Retry", onClick: () => {} }]}
       />,
     )
     fireEvent.click(screen.getByRole("button", { name: "Retry" }))
@@ -248,20 +254,20 @@ describe("Banner — interaction", () => {
     expect(screen.queryByRole("button", { name: "Retry" })).toBeInTheDocument()
   })
 
-  it("closesOnPress=true runs onPress then fires onOpenChange(false), once each, in order", () => {
+  it("closesOnClick=true runs onClick then fires onOpenChange(false), once each, in order", () => {
     const order: string[] = []
-    const onPress = vi.fn(() => order.push("press"))
+    const actionClick = vi.fn(() => order.push("press"))
     const onOpenChange = vi.fn((next: boolean) => order.push(`open:${next}`))
     render(
       <Banner
         title="Undo delete"
         defaultOpen
         onOpenChange={onOpenChange}
-        actions={[{ id: "undo", label: "Undo", onPress, closesOnPress: true }]}
+        actions={[{ id: "undo", label: "Undo", onClick: actionClick, closesOnClick: true }]}
       />,
     )
     fireEvent.click(screen.getByRole("button", { name: "Undo" }))
-    expect(onPress).toHaveBeenCalledTimes(1)
+    expect(actionClick).toHaveBeenCalledTimes(1)
     expect(onOpenChange).toHaveBeenCalledTimes(1)
     expect(onOpenChange).toHaveBeenCalledWith(false)
     expect(order).toEqual(["press", "open:false"])
@@ -352,16 +358,32 @@ describeControlledStateContract<boolean>({
   ssrMarker: (open) => (open ? 'class="lq-banner' : ""),
   silentInteractions: [
     {
-      name: "a plain action press (closesOnPress unset)",
+      name: "a plain action press (closesOnClick unset)",
       element: (onChange) => (
         <Banner
           title="Upload failed"
           defaultOpen
           onOpenChange={onChange}
-          actions={[{ id: "retry", label: "Retry", onPress: () => {} }]}
+          actions={[{ id: "retry", label: "Retry", onClick: () => {} }]}
         />
       ),
       interact: () => fireEvent.click(screen.getByRole("button", { name: "Retry" })),
     },
   ],
+})
+
+describe("Banner — P2 literal string and explicit glyph contract", () => {
+  it("preserves literal string content and the dismiss name", () => {
+    render(<Banner title="Status" icon="info.circle" dismissIcon="xmark" dismissLabel="Close status" />)
+    const glyph = bar().querySelector(".lq-banner-glyph")
+    expect(glyph).toHaveTextContent("info.circle")
+    expect(glyph?.querySelector("svg")).toBeNull()
+    expect(screen.getByRole("button", { name: "Close status" })).toHaveTextContent("xmark")
+    expect(screen.getByRole("status")).toHaveAccessibleName("Status")
+  })
+  it("renders explicit registry Icon elements without default duplication", () => {
+    render(<Banner title="Status" icon={<Icon name="info.circle" />} dismissIcon={<Icon name="xmark" />} />)
+    expect(bar().querySelector(".lq-banner-glyph")?.querySelectorAll("svg")).toHaveLength(1)
+    expect(screen.getByRole("button", { name: "Dismiss" }).querySelectorAll("svg")).toHaveLength(1)
+  })
 })

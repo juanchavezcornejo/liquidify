@@ -24,7 +24,7 @@ export const Default: StoryObj<typeof meta> = {
             <Text as="h2" variant="title2" tabIndex={-1}>
               {value}
             </Text>
-            <Button onPress={() => navigation.push("Next chapter")}>Open chapter</Button>
+            <Button onClick={() => navigation.push("Next chapter")}>Open chapter</Button>
           </>
         )}
       >
@@ -33,7 +33,7 @@ export const Default: StoryObj<typeof meta> = {
             <Text as="h2" variant="title2" tabIndex={-1}>
               Root
             </Text>
-            <Button onPress={() => navigation.push("Chapter")}>Open chapter</Button>
+            <Button onClick={() => navigation.push("Chapter")}>Open chapter</Button>
           </>
         )}
       </NavigationStack>

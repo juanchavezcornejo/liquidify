@@ -179,12 +179,12 @@ export const MinimizeCustomRegions: Story = {
           aria-label="Example settings"
           style={{ position: "fixed", top: "35%", right: 16, display: "grid", gap: 8 }}
         >
-          <Button onPress={() => setBehavior((value) => (value === "minimize" ? "pinned" : "minimize"))}>
+          <Button onClick={() => setBehavior((value) => (value === "minimize" ? "pinned" : "minimize"))}>
             Toggle pinned
           </Button>
-          <Button onPress={() => setDisabled((value) => !value)}>Toggle suspension</Button>
-          <Button onPress={() => setRoute((value) => value + 1)}>Change route</Button>
-          <Button onPress={() => setShort((value) => !value)}>Toggle short content</Button>
+          <Button onClick={() => setDisabled((value) => !value)}>Toggle suspension</Button>
+          <Button onClick={() => setRoute((value) => value + 1)}>Change route</Button>
+          <Button onClick={() => setShort((value) => !value)}>Toggle short content</Button>
         </fieldset>
       </>
     )

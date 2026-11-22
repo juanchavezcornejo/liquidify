@@ -37,6 +37,21 @@ Root rows reserve a disclosure slot before the optional icon; nested rows
 indent without adding decorative guide lines. Arbitrary children compose
 through context rather than being rewritten into router-specific data.
 
+### State and native element ownership
+
+The accepted `value/defaultValue` and Group `expanded/defaultExpanded` pairs remain compatible. A supplied controlled prop (`!== undefined`) wins, including `value={null}`; defaults seed uncontrolled state once and never override controlled state. Callbacks remain optional requests, so omitting a callback leaves a controlled readonly presentation. Choose the mode at mount and keep it for the component lifetime. This policy does not change the mutually exclusive pairs on NavigationStack, NavigationSplitView or Table.
+
+| Surface | Rendered target and ref | className, id, naming and events |
+| --- | --- | --- |
+| Sidebar | Native `nav`; `Ref<HTMLElement>` | className and declared id/dir target nav; aria-label/labelledby name nav. Remaining runtime aria/data attributes are filtered onto nav. It is a curated API, not arbitrary native event/style passthrough. |
+| Header / Footer | Native outer `div`; `Ref<HTMLDivElement>` | className and runtime aria/data target the slot wrapper. Direct Header/Footer elements, including through fragments, are hoisted around the scroll body; opaque custom wrappers are not hoisted. |
+| Section | Native `section`; `Ref<HTMLElement>` | className and runtime aria/data target section. The component owns its generated label ID and aria-labelledby relation. labelProps affects only primitive label typography. |
+| Group | Native outer `div`; `Ref<HTMLDivElement>` | className and runtime aria/data target the group wrapper, not its disclosure button. The component owns button expanded/controls semantics and the retained content ID. |
+| Item with href | Native `a`; `Ref<HTMLAnchorElement>` | className and runtime aria/data target the anchor. href/target/rel are the explicit native navigation seam; disabled navigation is suppressed. |
+| Item without href | Native `button`; `Ref<HTMLButtonElement>` | className and runtime aria/data target the selection button. Selection requests use the parent onChange; native disabled applies. |
+
+Sidebar.Item does not expose an onClick router callback. Native navigation remains native; add no intercepted router behavior or second arrow-key tree model. Header/Footer/Section/Group do not promise arbitrary id or DOM-event props merely because their wrappers are native elements.
+
 ## Variants
 
 One visual treatment: regular glass, rounded corners, primary labels and

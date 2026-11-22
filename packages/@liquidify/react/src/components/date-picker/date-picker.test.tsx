@@ -948,3 +948,98 @@ describe("DatePicker — §8 controlled contracts", () => {
     expect(container.querySelectorAll('.lq-date-picker-day[tabindex="0"]')).toHaveLength(1)
   })
 })
+
+describe("P2 DatePicker dynamic bounds", () => {
+  it.each([false, true])(
+    "repairs a newly disabled roving target without changing selection (controlled=%s)",
+    (controlled) => {
+      const selected = new Date(2021, 8, 15)
+      const change = vi.fn()
+      const binding = controlled ? { value: selected } : { defaultValue: selected }
+      const view = render(<DatePicker {...binding} onChange={change} />)
+      view.rerender(<DatePicker {...binding} min={new Date(2021, 8, 20)} onChange={change} />)
+      expect(document.querySelectorAll('[role="gridcell"][tabindex="0"]')).toHaveLength(1)
+      expect(document.querySelector('[role="gridcell"][tabindex="0"]')).toHaveAttribute("data-date", "2021-09-20")
+      expect(change).not.toHaveBeenCalled()
+      view.rerender(<DatePicker {...binding} onChange={change} />)
+      expect(document.querySelectorAll('[role="gridcell"][tabindex="0"]')).toHaveLength(1)
+      expect(change).not.toHaveBeenCalled()
+    },
+  )
+  it("hands focus from a newly disabled day to an enabled fallback only while the grid owns focus", () => {
+    const view = render(<DatePicker defaultValue={new Date(2021, 8, 15)} />)
+    const current = document.querySelector<HTMLElement>('[data-date="2021-09-15"]')
+    if (current === null) throw new Error("Selected day is missing")
+    current.focus()
+    view.rerender(<DatePicker defaultValue={new Date(2021, 8, 15)} max={new Date(2021, 8, 10)} />)
+    expect(document.activeElement).toHaveAttribute("data-date", "2021-09-01")
+  })
+  it("leaves external focus and selection alone when the whole visible month is disabled", () => {
+    const change = vi.fn()
+    const view = render(
+      <>
+        <button type="button">Outside</button>
+        <DatePicker value={new Date(2021, 8, 15)} onChange={change} />
+      </>,
+    )
+    screen.getByRole("button", { name: "Outside" }).focus()
+    view.rerender(
+      <>
+        <button type="button">Outside</button>
+        <DatePicker value={new Date(2021, 8, 15)} min={new Date(2021, 9, 1)} onChange={change} />
+      </>,
+    )
+    expect(document.querySelectorAll('[role="gridcell"][tabindex="0"]')).toHaveLength(0)
+    expect(screen.getByRole("button", { name: "Outside" })).toHaveFocus()
+    fireEvent.click(screen.getByRole("button", { name: "Next month" }))
+    expect(document.querySelector('[role="gridcell"][tabindex="0"]')).toHaveAttribute("data-date", "2021-10-01")
+    expect(change).not.toHaveBeenCalled()
+  })
+})
+
+it.each(["buddhist", "islamic"])(
+  "P2 complete %s spoken date preserves Gregorian cells and visible header formatting",
+  (calendar) => {
+    const date = new Date(2021, 8, 23)
+    render(<DatePicker defaultValue={date} calendar={calendar} locale="en-US" />)
+    const cell = document.querySelector('[data-date="2021-09-23"]')
+    if (cell === null) throw new Error("Selected day is missing")
+    expect(cell).toHaveAttribute(
+      "aria-label",
+      new Intl.DateTimeFormat("en-US", { day: "numeric", month: "long", year: "numeric", calendar }).format(date),
+    )
+    expect(cell).toHaveTextContent("23")
+    const header = new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric", calendar }).format(
+      new Date(2021, 8, 1),
+    )
+    expect(screen.getByRole("grid")).toHaveAttribute("aria-label", header)
+  },
+)
+
+describe("P3 DatePicker caller-owned action labels", () => {
+  it("uses caller labels for every navigation and month/year control", () => {
+    render(
+      <DatePicker
+        defaultValue={new Date(2021, 8, 23)}
+        labels={{
+          previousMonth: "Mois précédent",
+          nextMonth: "Mois suivant",
+          monthAndYear: "Mois et année",
+          month: "Mois",
+          year: "Année",
+        }}
+      />,
+    )
+    expect(screen.getByRole("button", { name: "Mois précédent" })).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Mois suivant" })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole("button", { name: "September 2021" }))
+    expect(screen.getByRole("group", { name: "Mois et année" })).toBeInTheDocument()
+    expect(screen.getByRole("listbox", { name: /^Mois$/ })).toBeInTheDocument()
+    expect(screen.getByRole("listbox", { name: /^Année$/ })).toBeInTheDocument()
+  })
+  it("preserves English defaults for a partial labels object", () => {
+    render(<DatePicker defaultValue={new Date(2021, 8, 23)} labels={{ nextMonth: "Suivant" }} />)
+    expect(screen.getByRole("button", { name: "Previous month" })).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Suivant" })).toBeInTheDocument()
+  })
+})

@@ -45,21 +45,24 @@ export function propsForSymbol(
       })
       .join(", ")
     for (const prop of checker.getPropertiesOfType(arm)) {
-      const source = prop.declarations?.find((candidate) =>
+      const declarations = prop.declarations ?? []
+      const forbiddenDeclaration = (candidate: ts.Declaration) => {
+        const annotation = ts.isPropertySignature(candidate) || ts.isPropertyDeclaration(candidate) ? candidate.type : undefined
+        return !!annotation && !!(checker.getTypeFromTypeNode(annotation).flags & ts.TypeFlags.Never)
+      }
+      // An intersected generic parameter can merge declarations from several
+      // constraint arms. Prefer a permitted origin (for example Icon's custom
+      // glyph) rather than treating the first arm's optional-never as universal.
+      const permittedDeclarations = declarations.filter((candidate) => !forbiddenDeclaration(candidate))
+      const source = permittedDeclarations.find((candidate) =>
         candidate.getSourceFile().fileName.replaceAll("\\", "/").includes("/packages/@liquidify/"),
       )
-      const nativeSource = prop.declarations?.[0]
-      const propSource = source ?? nativeSource
+      const propSource = source ?? permittedDeclarations[0]
       if (!propSource) continue
       const propType = checker.getTypeOfSymbolAtLocation(prop, declaration)
-      // Optional `never` is exposed by the checker as `undefined`; inspect the
-      // declared annotation as well so forbidden union members stay excluded.
-      const annotation = ts.isPropertySignature(propSource) || ts.isPropertyDeclaration(propSource) ? propSource.type : undefined
-      if (
-        propType.flags & (ts.TypeFlags.Never | ts.TypeFlags.Undefined) ||
-        (annotation && checker.getTypeFromTypeNode(annotation).flags & ts.TypeFlags.Never)
-      )
-        continue
+      // Optional never is exposed by the checker as undefined. Resolved
+      // forbidden types still win over any permissive originating annotation.
+      if (propType.flags & (ts.TypeFlags.Never | ts.TypeFlags.Undefined)) continue
       // Mapped XOR contracts expand to long Omit/Pick intersections. Preserve
       // the originating named form and the relevant exclusion, instead of
       // printing every independent state-axis permutation in the API table.

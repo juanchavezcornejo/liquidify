@@ -15,6 +15,20 @@ Compact stack keeps columns mounted but only the active one interactive. Modal
 compact navigation uses the shared Overlay for containment and return focus.
 The native root ref is forwarded; multiple owned elements reject asChild.
 
+### Native element ownership and localized actions
+
+| Prop seam | Owned element and behavior |
+| --- | --- |
+| ref, className, root native props | Outer div. Root id/ARIA/events stay on that container; children are the detail slot rather than a replacement root. |
+| contentProps | The owned detail main/scroll element. className is merged; native scroll/focus handlers and ref compose through the controller getter. The shell owns its generated id and tabIndex=-1, title-based default naming, effective inert and compact aria-hidden. Supply main content, not a nested main. |
+| sidebarProps | Outer aside landmark; className is merged and aria-label defaults to App sidebar. |
+| sidebarContentProps | Inner primary sidebar div; className is merged and its ref/events compose with the sidebar getter. The shell owns generated id/tabIndex and combines caller inert with presentation concealment. |
+| contentColumnLabel | Accessible name of the optional middle section. Its ID/focus/inert policy is shell-owned; it is not contentProps. |
+| topBar.props / bottomBar.props | Corresponding header/footer AppBar, with native controller event/ref composition. The shell retains its bar classes/state and explicit navigation ID; owned children/raw HTML are discarded before slot composition. |
+| sidebarToggle / compactSidebar / other node slots | Opaque caller-owned React content or controller render callbacks. Their controls retain native ref/event ownership; the shell does not clone an arbitrary inner control. |
+
+`compactNavigation.label` remains visible compact text, while optional `compactNavigation.expandLabel` names its restore action verbatim. The default action remains `Expand navigation`. These are independent of backLabel, sidebarToggleLabels and compactSidebarCloseLabel. Caller translations are not lowercased or concatenated into a new action phrase.
+
 ## Variants
 
 variant: automatic, balanced or prominentDetail; semantic sidebarWidth/contentWidth
@@ -66,6 +80,9 @@ Not sizable. Width presets describe columns, not a control-size axis. Container
 queries determine compact mode at 48rem. Columns allow min-inline-size:0 and
 contain their own overflow. Safe areas and measured bars own scroll clearance;
 contentInset none removes padding but retains native fragment scroll clearance.
+Each shell's sidebar visibility, presentation and controls style only its owned
+regions. An independently nested shell retains its own column/bar allocation;
+ancestor state changes may resize its host but do not replace its presentation state.
 
 ## Interaction
 

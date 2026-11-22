@@ -20,6 +20,21 @@ The surface reuses SolidPrimitive, shared with GroupBox and Form's internal Card
 CSS separators are decorative, occur between rendered rows only, and never introduce
 invalid nodes between native list items.
 
+### State and native element ownership
+
+The accepted single-selection `value/defaultValue` pair is retained. A supplied `value` (`!== undefined`, including null) wins over the default, and callbacks are optional requests. `defaultValue` seeds uncontrolled state once; later changes do not reset selection. Keep the selected state mode stable after mount. This compatible policy does not broaden the existing exclusive state APIs on Table or navigation containers.
+
+| Surface | Ref and className | Other declared attributes and events |
+| --- | --- | --- |
+| List | Outer `div`, with group/radiogroup role | id and ARIA target that div; the component owns the role from selectionMode. No universal native div event API is advertised. |
+| List.Section | Outer `div` wrapper | ARIA attributes target the inner native `ul`, whose default labelledby/describedby use generated header/footer IDs. An explicit matching ARIA property replaces that default; native `aria-labelledby` takes precedence over `aria-label` when both exist. No independent native id/event seam is advertised. |
+| Navigation Item | Native anchor | id/lang/ARIA and onClick target the anchor; cancellation precedes navigation. href/target retain native behavior. |
+| Action Item | Native button | id/lang/ARIA and onClick target the button; onClick receives the native click event. |
+| Selection Item | Native radio input | Ref targets the input rather than its label row; supplied naming attributes target that input. List owns selection/change handling and the per-list native name. |
+| Static Item | Native `li` | id/lang/ARIA target the li; it has no activation callback or tab stop. |
+
+For every Item form, className targets the outer li row. Concrete refs follow the form-specific native control (or li for static rows); no native control is substituted merely to simplify the API table.
+
 ## Variants
 
 Inset grouped appearance, with no material, tint, or size axis. The public parts are List, List.Section, and List.Item.
@@ -31,13 +46,13 @@ Inset grouped appearance, with no material, tint, or size axis. The public parts
 | List | List | Inset grouped presentation |
 | Section | List.Section | Liquidify compound API |
 | List(selection:) | selectionMode="single", value, defaultValue, onChange | Native radio selection on the web |
-| NavigationLink | List.Item href or onPress with disclosure | Web convention; the host owns routing |
+| NavigationLink | List.Item href or onClick with disclosure | Web convention; the host owns routing |
 | LabeledContent | List.Item label and detail | Label/value layout within a row |
 
 ## States
 
 - `href`: native anchor, supporting modifier clicks and browser link actions.
-- `onPress`: native button. Native onClick may cancel before onPress fires.
+- `onClick`: native button. onClick receives the native click event.
 - `value`: native radio, requiring a parent with selectionMode="single".
 - Neither: static list item without a tab stop.
 - These four prop shapes are mutually exclusive. Refs target the native anchor,

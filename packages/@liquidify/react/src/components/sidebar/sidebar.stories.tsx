@@ -78,8 +78,8 @@ function ControlledExample() {
         </Sidebar.Group>
       </Sidebar>
       <Caption>Selection: {value ?? "none"}</Caption>
-      <Button onPress={() => setValue(null)}>Clear selection</Button>
-      <Button onPress={() => setExpanded((current) => !current)}>Toggle collections</Button>
+      <Button onClick={() => setValue(null)}>Clear selection</Button>
+      <Button onClick={() => setExpanded((current) => !current)}>Toggle collections</Button>
     </Stack>
   )
 }

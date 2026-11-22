@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { clampFinite, coerceFinite } from "./finite"
+import { clampFinite, coerceFinite, finiteRangeFraction } from "./finite"
 
 describe("coerceFinite", () => {
   it("returns the number when it is finite (including 0 and negatives)", () => {
@@ -32,5 +32,31 @@ describe("clampFinite", () => {
   it("passes a finite value through unbounded ±Infinity bounds", () => {
     expect(clampFinite(42, Number.NEGATIVE_INFINITY, Number.POSITIVE_INFINITY)).toBe(42)
     expect(clampFinite(-42, Number.NEGATIVE_INFINITY, Number.POSITIVE_INFINITY)).toBe(-42)
+  })
+})
+
+describe("finiteRangeFraction", () => {
+  it.each([
+    [0, -Number.MAX_VALUE, Number.MAX_VALUE, 0.5],
+    [-Number.MAX_VALUE / 2, -Number.MAX_VALUE, Number.MAX_VALUE, 0.25],
+    [Number.MAX_VALUE / 2, -Number.MAX_VALUE, Number.MAX_VALUE, 0.75],
+    [-Number.MAX_VALUE, -Number.MAX_VALUE, Number.MAX_VALUE, 0],
+    [Number.MAX_VALUE, -Number.MAX_VALUE, Number.MAX_VALUE, 1],
+    [1.5e308, 1e308, 1.7e308, 5 / 7],
+    [-1.5e308, -1.7e308, -1e308, 2 / 7],
+    [1e308, 1e308, 1e308 + 1e292, 0],
+    [1e308 + 1e292, 1e308, 1e308 + 1e292, 1],
+    [Number.MIN_VALUE, 0, Number.MIN_VALUE * 2, 0.5],
+    [1.5e-18, 1e-18, 2e-18, 0.5],
+    [0.3, 0, 1, 0.3],
+    [3, 3, 3, 0],
+    [-5, 0, 10, 0],
+    [15, 0, 10, 1],
+  ])("normalizes %s in [%s, %s] to %s", (value, lo, hi, expected) => {
+    const fraction = finiteRangeFraction(value, lo, hi)
+    expect(Number.isFinite(fraction)).toBe(true)
+    expect(fraction).toBeGreaterThanOrEqual(0)
+    expect(fraction).toBeLessThanOrEqual(1)
+    expect(fraction).toBeCloseTo(expected, 14)
   })
 })

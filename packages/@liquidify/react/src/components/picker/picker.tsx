@@ -58,8 +58,10 @@ import {
 } from "react"
 import { Icon } from "../../icon"
 import type { ControlProps } from "../../liquid-component-props"
-import { edgeIndex, indexOf, stepIndex } from "../../shared/list-navigation"
+import { isRtl } from "../../shared/direction"
+import { edgeIndex, indexOf, resolveFocusIndex, stepIndex } from "../../shared/list-navigation"
 import { MenuRow } from "../../shared/menu-row"
+import { useForwardedRef } from "../../shared/merge-refs"
 import { Popup } from "../../shared/popup"
 import { PressableSurface } from "../../shared/pressable-surface"
 import { type LabelProps, TextLabel } from "../../shared/text-label"
@@ -316,15 +318,7 @@ export const Picker = ({
     }
   }, [items])
 
-  const rootRef = useRef<HTMLDivElement>(null)
-
-  const setRef = (node: HTMLDivElement | null): void => {
-    rootRef.current = node
-    if (typeof forwardedRef === "function") forwardedRef(node)
-    else if (forwardedRef != null) {
-      ;(forwardedRef as { current: HTMLDivElement | null }).current = node
-    }
-  }
+  const [rootRef, setRef] = useForwardedRef<HTMLDivElement>(forwardedRef)
 
   if (variant === "segmented") {
     return (
@@ -420,7 +414,7 @@ interface MenuImplProps {
   readonly ariaLabel?: string
   readonly ariaLabelledby?: string
   readonly onSelect: (value: string) => void
-  readonly setRef: (node: HTMLDivElement | null) => void
+  readonly setRef: React.RefCallback<HTMLDivElement>
   readonly className?: string
   readonly open?: boolean
   readonly defaultOpen?: boolean
@@ -487,14 +481,8 @@ function PickerMenuImpl({
       setActiveIndex(-1)
       return
     }
-    const seedIndex = items.findIndex((it) => it.value === selectedValue)
-    setActiveIndex((prev) =>
-      prev >= 0 && prev < items.length && items[prev]?.disabled !== true
-        ? prev
-        : seedIndex >= 0
-          ? seedIndex
-          : edgeIndex(items, 1),
-    )
+    const seedIndex = resolveFocusIndex(items, selectedValue)
+    setActiveIndex((prev) => (prev >= 0 && prev < items.length && items[prev]?.disabled !== true ? prev : seedIndex))
   }, [isOpen, items, selectedValue])
 
   // Move DOM focus onto the active option so ArrowUp/Down/Home/End and Enter/Space
@@ -532,7 +520,8 @@ function PickerMenuImpl({
 
   // Missing-selection fallback (a controlled `value` absent from `items`): render
   // the empty/placeholder label — NEVER the raw `value` key (§16.6). Mirrors
-  // segmented's "no checked radio" and wheel's "no aria-activedescendant".
+  // segmented's "no checked radio" and wheel's "no selected option". Enabled
+  // keyboard focus is resolved separately without changing that selection.
   const selectedLabel = items.find((it) => it.value === selectedValue)?.label ?? ""
 
   // Both halves of the public corner placement, mapped onto Popup geometry.
@@ -609,7 +598,7 @@ function PickerMenuImpl({
               leading={item.value === selectedValue ? <Icon name="checkmark" /> : undefined}
               labelProps={labelProps}
               label={item.label}
-              onPress={() => handleSelect(item)}
+              onClick={() => handleSelect(item)}
               onKeyDown={onOptionKeyDown}
             />
           ))}
@@ -631,7 +620,7 @@ interface SegmentedImplProps {
   readonly ariaLabel?: string
   readonly ariaLabelledby?: string
   readonly onSelect: (value: string) => void
-  readonly setRef: (node: HTMLDivElement | null) => void
+  readonly setRef: React.RefCallback<HTMLDivElement>
   readonly rootRef: React.RefObject<HTMLDivElement | null>
   readonly className?: string
 }
@@ -655,6 +644,7 @@ function PickerSegmentedImpl({
   // variant="segmented">`). Body lifted from SegmentedControl, with selection owned
   // by the Picker parent (`selectedValue` / `onSelect`) instead of local state.
   const selectedIndex = indexOf(items, selectedValue)
+  const tabTarget = resolveFocusIndex(items, selectedValue)
   // A per-instance name scopes the native radio group so two segmented pickers never share
   // a selection.
   const groupName = useId()
@@ -672,6 +662,13 @@ function PickerSegmentedImpl({
   // True between pointerdown and just-after pointerup so the trailing native radio
   // `change` (fired by the click) is ignored — the pointer handlers own selection.
   const pointerActive = useRef(false)
+
+  const gesturePointer = useRef<number | null>(null)
+  const cancelledPointers = useRef(new Set<number>())
+  const requestedValue = useRef<string | undefined>(undefined)
+  const latestIndex = useRef(selectedIndex)
+  latestIndex.current = selectedIndex
+  const settleTimer = useRef(0)
 
   // The magnifier — bound to the pill (the only moving element). Identical
   // controller + preset to SegmentedControl so the bloom / glide / stretch read
@@ -694,6 +691,12 @@ function PickerSegmentedImpl({
     return rect.width / items.length
   }, [items.length, rootRef])
 
+  // Logical item order stays stable; only physical horizontal geometry mirrors.
+  const physicalIndex = useCallback(
+    (index: number): number => (isRtl(rootRef.current) ? items.length - 1 - index : index),
+    [items.length, rootRef],
+  )
+
   // The indicator-left px for a pointer x: clamp to [0, (N-1)*segW] so the pill
   // never leaves the rail; the lens reads this as `translateX(--lq-lens-x)`.
   const indicatorX = (clientX: number): number => {
@@ -704,16 +707,36 @@ function PickerSegmentedImpl({
     return Math.max(0, Math.min((items.length - 1) * w, clientX - rect.left - w / 2))
   }
 
-  // Re-key on `selectedIndex`: seed immediately, then glide the indicator pill on
-  // every later change so a parent-driven value repositions it instead of freezing
-  // at the mount position (A2) — mirrors SegmentedControl and PickerWheelImpl, the
-  // already-correct reference. `seeded` only chooses immediate-vs-animated.
+  // Selection changes retain the existing glide. Layout/direction changes only
+  // retarget the resting indicator; they never request a new application value.
   useEffect(() => {
-    // No selection (value removed from items) → leave the pill where it is (A8).
     if (lens === null || selectedIndex < 0) return
-    lens.moveTo(selectedIndex * segWidth(), { immediate: !seeded.current })
+    const place = (immediate: boolean): void => {
+      if (pointerActive.current) return
+      lens.moveTo(physicalIndex(selectedIndex) * segWidth(), { immediate })
+    }
+    place(!seeded.current)
     seeded.current = true
-  }, [lens, selectedIndex, segWidth])
+    const target = rootRef.current
+    let previousWidth = target?.getBoundingClientRect().width
+    let previousDirection = isRtl(target)
+    const retargetLayout = (): void => {
+      const width = target?.getBoundingClientRect().width
+      const direction = isRtl(target)
+      if (width === previousWidth && direction === previousDirection) return
+      previousWidth = width
+      previousDirection = direction
+      place(true)
+    }
+    const resize = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(retargetLayout)
+    if (target !== null) resize?.observe(target)
+    const direction = new MutationObserver(retargetLayout)
+    direction.observe(document.documentElement, { attributes: true, subtree: true, attributeFilter: ["dir"] })
+    return () => {
+      resize?.disconnect()
+      direction.disconnect()
+    }
+  }, [lens, selectedIndex, segWidth, physicalIndex, rootRef])
 
   // Resolve the segment index under a pointer x (clamped to a valid segment).
   const indexAtX = (clientX: number): number => {
@@ -721,17 +744,42 @@ function PickerSegmentedImpl({
     /* v8 ignore next -- rect is mocked non-zero under test and resolves post-mount in browsers */
     if (rect === undefined || rect.width === 0) return selectedIndex
     const i = Math.floor((clientX - rect.left) / (rect.width / items.length))
-    return Math.max(0, Math.min(items.length - 1, i))
+    return physicalIndex(Math.max(0, Math.min(items.length - 1, i)))
   }
+
+  const settle = useCallback((): void => {
+    const index = latestIndex.current
+    if (index >= 0) lens?.moveTo(physicalIndex(index) * segWidth())
+  }, [lens, physicalIndex, segWidth])
+  const cancelPointer = useCallback((): void => {
+    const id = gesturePointer.current
+    if (id !== null) cancelledPointers.current.add(id)
+    gesturePointer.current = null
+    const target = rootRef.current
+    if (id !== null && target?.hasPointerCapture?.(id)) target.releasePointerCapture(id)
+    drag.current.active = false
+    pointerActive.current = false
+    setDragging(false)
+    keyGlide.current.bursting = false
+    window.clearTimeout(keyGlide.current.timer)
+    lens?.release()
+    settle()
+  }, [lens, rootRef, settle])
+  useEffect(() => {
+    if (disabled) cancelPointer()
+  }, [disabled, cancelPointer])
+  useEffect(() => () => window.clearTimeout(settleTimer.current), [])
 
   // Select an index: fire onSelect ONLY when the selection actually changes, then
   // glide / track the pill there. `follow` uses the stiff tracking spring (drag);
   // `px` overrides the target with a live pointer x during a drag.
   const select = (index: number, opts?: { follow?: boolean; px?: number }): void => {
     const next = items[index]
-    if (next === undefined || next.disabled) return
-    if (next.value !== selectedValue) onSelect(next.value)
-    lens?.moveTo(opts?.px ?? index * segWidth(), opts?.follow ? { follow: true } : undefined)
+    if (disabled || next === undefined || next.disabled) return
+    if (next.value !== selectedValue && (!pointerActive.current || requestedValue.current !== next.value))
+      onSelect(next.value)
+    if (pointerActive.current) requestedValue.current = next.value
+    lens?.moveTo(opts?.px ?? physicalIndex(index) * segWidth(), opts?.follow ? { follow: true } : undefined)
   }
 
   // Deflate the magnifier a beat after the LAST move so the bloom brackets the
@@ -742,6 +790,7 @@ function PickerSegmentedImpl({
     keyGlide.current.timer = window.setTimeout(() => {
       keyGlide.current.bursting = false
       lens?.release()
+      settle()
     }, GLIDE_DEFLATE_MS)
   }
 
@@ -777,15 +826,22 @@ function PickerSegmentedImpl({
       className={["lq-segmented-control", glassClassName].filter(Boolean).join(" ")}
       onKeyDown={(e: KeyboardEvent<HTMLDivElement>) => {
         if (disabled) return
+        const inputs = e.currentTarget.querySelectorAll<HTMLInputElement>(".lq-segmented-control-input")
+        const focusedIndex = e.target instanceof HTMLInputElement ? Array.from(inputs).indexOf(e.target) : -1
+        const from = focusedIndex >= 0 ? focusedIndex : tabTarget
         let next: number | null = null
         switch (e.key) {
           case "ArrowRight":
+            next = stepIndex(items, from, isRtl(rootRef.current) ? -1 : 1)
+            break
           case "ArrowDown":
-            next = stepIndex(items, selectedIndex, 1)
+            next = stepIndex(items, from, 1)
             break
           case "ArrowLeft":
+            next = stepIndex(items, from, isRtl(rootRef.current) ? 1 : -1)
+            break
           case "ArrowUp":
-            next = stepIndex(items, selectedIndex, -1)
+            next = stepIndex(items, from, -1)
             break
           case "Home":
             next = edgeIndex(items, 1)
@@ -797,41 +853,45 @@ function PickerSegmentedImpl({
             return
         }
         e.preventDefault()
-        if (next === selectedIndex) return // clamp: no move at the ends / past disabled
+        if (next < 0 || next === from) return // clamp: no move at the ends / past disabled
         selectFromKey(next)
         // Roving focus follows the selection (APG radiogroup): focus the newly
         // selected segment's input so the next arrow key continues from it.
-        const inputs = e.currentTarget.querySelectorAll<HTMLInputElement>(".lq-segmented-control-input")
         inputs[next]?.focus()
       }}
       onPointerDown={(e: ReactPointerEvent<HTMLDivElement>) => {
-        if (disabled) return
+        if (disabled || e.button !== 0 || gesturePointer.current !== null) return
+        cancelledPointers.current.delete(e.pointerId)
         const idx = indexAtX(e.clientX)
         if (items[idx]?.disabled) return // pressing a disabled segment: ignore
+        gesturePointer.current = e.pointerId
+        requestedValue.current = undefined
         window.clearTimeout(keyGlide.current.timer) // cancel any pending deflate
         keyGlide.current.bursting = true
         e.currentTarget.setPointerCapture(e.pointerId)
         pointerActive.current = true
-        drag.current = { active: true, moved: false, startX: e.clientX, x: idx * segWidth() }
+        drag.current = { active: true, moved: false, startX: e.clientX, x: physicalIndex(idx) * segWidth() }
         lens?.grab() // bloom on press
         select(idx) // soft-glide to the pressed segment
       }}
       onPointerMove={(e: ReactPointerEvent<HTMLDivElement>) => {
         const d = drag.current
-        if (!d.active) return
+        if (disabled || gesturePointer.current !== e.pointerId || !d.active) return
         if (!d.moved && Math.abs(e.clientX - d.startX) < DRAG_DEADZONE) return
         d.moved = true
         setDragging(true)
         d.x = indicatorX(e.clientX)
-        select(Math.round(d.x / segWidth()), { follow: true, px: d.x }) // pill tracks the finger 1:1
+        select(physicalIndex(Math.round(d.x / segWidth())), { follow: true, px: d.x }) // pill tracks the finger 1:1
       }}
-      onPointerUp={() => {
+      onPointerUp={(e) => {
+        if (gesturePointer.current === null || gesturePointer.current !== e.pointerId) return
+        gesturePointer.current = null
         const d = drag.current
         if (!d.active) return
         d.active = false
         setDragging(false)
         if (d.moved) {
-          select(Math.round(d.x / segWidth())) // soft snap to the segment centre
+          select(physicalIndex(Math.round(d.x / segWidth()))) // soft snap to the segment centre
           keyGlide.current.bursting = false
           lens?.release() // finger lifted → deflate now
         } else {
@@ -840,17 +900,27 @@ function PickerSegmentedImpl({
         }
         // Let the trailing native `change` (the click) see pointerActive=true so it
         // is ignored, then clear the flag on the next macrotask.
-        window.setTimeout(() => {
+        window.clearTimeout(settleTimer.current)
+        settleTimer.current = window.setTimeout(() => {
           pointerActive.current = false
+          settle()
         }, 0)
       }}
-      onPointerCancel={() => {
-        drag.current.active = false
-        setDragging(false)
-        pointerActive.current = false
-        keyGlide.current.bursting = false
-        window.clearTimeout(keyGlide.current.timer)
-        lens?.release()
+      onPointerCancel={(e) => {
+        if (gesturePointer.current === e.pointerId) cancelPointer()
+      }}
+      onLostPointerCapture={(e) => {
+        if (gesturePointer.current === e.pointerId) cancelPointer()
+      }}
+      onAuxClickCapture={(e) => {
+        if (e.button !== 0) e.preventDefault()
+      }}
+      onClickCapture={(e) => {
+        const id = (e.nativeEvent as globalThis.PointerEvent).pointerId
+        if (e.button !== 0 || (e.detail > 0 && cancelledPointers.current.has(id))) {
+          e.preventDefault()
+          e.stopPropagation()
+        }
       }}
     >
       <Track className="lq-segmented-control-indicator-track">
@@ -864,21 +934,23 @@ function PickerSegmentedImpl({
         <label key={item.value} className="lq-segmented-control-label" data-selected={i === selectedIndex || undefined}>
           <input
             type="radio"
-            name={groupName}
+            // WebKit skips an entire native-name group when its checked radio
+            // is disabled, even if an enabled peer has tabIndex=0. Disabled
+            // radios cannot activate/submit; keep their ARIA selection in the
+            // radiogroup while excluding them from native Tab resolution.
+            name={item.disabled ? undefined : groupName}
             value={item.value}
             checked={i === selectedIndex}
             disabled={disabled || item.disabled}
             aria-checked={i === selectedIndex}
             aria-disabled={item.disabled || undefined}
-            tabIndex={
-              disabled || item.disabled || i !== (selectedIndex < 0 ? edgeIndex(items, 1) : selectedIndex) ? -1 : 0
-            }
+            tabIndex={disabled || item.disabled || i !== tabTarget ? -1 : 0}
             className="lq-segmented-control-input"
             onChange={() => {
               // Pointer gestures are handled by the pointer handlers (which set
               // pointerActive); this fires only for non-pointer selection
               // (keyboard space / assistive tech), which blooms via the key path.
-              if (pointerActive.current) return
+              if (disabled || pointerActive.current) return
               selectFromKey(i)
             }}
           />
@@ -904,7 +976,7 @@ interface RadioGroupImplProps {
   readonly ariaLabel?: string
   readonly ariaLabelledby?: string
   readonly onSelect: (value: string) => void
-  readonly setRef: (node: HTMLDivElement | null) => void
+  readonly setRef: React.RefCallback<HTMLDivElement>
   readonly className?: string
 }
 
@@ -942,9 +1014,9 @@ function PickerRadioGroupImpl({
   // A per-instance name scopes the native radio group so two radioGroup pickers
   // never share a selection.
   const groupName = useId()
-  // Roving-tabindex target: the checked row, else the first enabled row (so a
-  // missing / absent selection still keeps exactly one tab stop into the group).
-  const tabTarget = selectedIndex < 0 ? edgeIndex(items, 1) : selectedIndex
+  // Focus and selection are separate: a disabled/missing checked row must not
+  // remove every enabled radio from the Tab order or change the consumer value.
+  const tabTarget = resolveFocusIndex(items, selectedValue)
 
   // Commit a selection by index — fire onSelect ONLY when the value actually
   // changes (a re-select of the checked row emits nothing) and never for a
@@ -970,15 +1042,18 @@ function PickerRadioGroupImpl({
       className={["lq-picker", "lq-picker-radio-group", className].filter(Boolean).join(" ")}
       onKeyDown={(e: KeyboardEvent<HTMLDivElement>) => {
         if (disabled) return
+        const inputs = e.currentTarget.querySelectorAll<HTMLInputElement>(".lq-picker-radio-input")
+        const focusedIndex = e.target instanceof HTMLInputElement ? Array.from(inputs).indexOf(e.target) : -1
+        const from = focusedIndex >= 0 ? focusedIndex : tabTarget
         let next: number | null = null
         switch (e.key) {
           case "ArrowDown":
           case "ArrowRight":
-            next = stepIndex(items, selectedIndex, 1)
+            next = stepIndex(items, from, 1)
             break
           case "ArrowUp":
           case "ArrowLeft":
-            next = stepIndex(items, selectedIndex, -1)
+            next = stepIndex(items, from, -1)
             break
           case "Home":
             next = edgeIndex(items, 1)
@@ -992,11 +1067,10 @@ function PickerRadioGroupImpl({
             return
         }
         e.preventDefault()
-        if (next < 0 || next === selectedIndex) return // clamp: no move / no change at the ends
+        if (next < 0 || next === from) return // clamp: no move / no change at the ends
         select(next)
         // Roving focus follows the selection (APG radiogroup): focus the newly
         // selected row's input so the next arrow continues from it.
-        const inputs = e.currentTarget.querySelectorAll<HTMLInputElement>(".lq-picker-radio-input")
         inputs[next]?.focus()
       }}
     >
@@ -1013,7 +1087,9 @@ function PickerRadioGroupImpl({
         >
           <input
             type="radio"
-            name={groupName}
+            // A checked disabled radio must not suppress native Tab entry to
+            // enabled peers in WebKit; ARIA grouping/selection stays intact.
+            name={item.disabled ? undefined : groupName}
             value={item.value}
             checked={i === selectedIndex}
             disabled={disabled || item.disabled}

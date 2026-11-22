@@ -209,6 +209,11 @@ Full transition matrix:
 | `visibleMonth: M → M±1` | Prev/next chevron click, `PageUp`/`PageDown`, or an arrow-key move that crosses a month boundary — moves `visibleMonth` only; does **not** change `value` |
 | `visibleMonth: M → M'` (sync) | **Any** external `value`/`defaultValue` change — same-month OR cross-month — re-resolves the roving-tabindex stop onto the new selection (and syncs `visibleMonth` when the new `value` is in a different month). The stale-stop same-month case (roving `tabindex="0"` left on the prior day) is **forbidden** (W3C APG grid pattern; audit §6.10 fix). In-grid keyboard/pointer navigation always keeps the focused day inside `visibleMonth`, so this sync path fires only for external changes. |
 
+The `calendar` option changes formatting only. Accessible day names are complete
+localized dates from one `Intl.DateTimeFormat`; visible cell numerals and the
+month/year navigation still address Gregorian dates. A header formatted in
+another calendar does not imply alternate-calendar grid or wheel arithmetic.
+
 ## Sizes
 
 **Not sizable.** `DatePickerProps extends ControlProps` (ADR-0023) — no `size`
@@ -222,6 +227,13 @@ cell is a real tap target, and on coarse pointers (`(pointer: coarse) and
 below the 44pt minimum on iOS/iPadOS.
 
 ## Interaction
+
+The optional `labels` object supplies caller-owned `previousMonth`, `nextMonth`,
+`monthAndYear`, `month`, and `year` accessible names. Omitted fields retain the
+existing English defaults. `locale`/`calendar` still format date content; they
+do not invent translations for these actions. This changes no visible text or
+control geometry.
+
 
 **Controlled: yes** (ADR-0015/0017 marker — `controlled_props` fires and must
 be satisfied). The controlled triad: `value?: Date` (controlled selection),

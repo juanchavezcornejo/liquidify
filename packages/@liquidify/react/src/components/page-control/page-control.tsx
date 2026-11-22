@@ -1,5 +1,8 @@
 "use client"
 
+import { GlassPrimitive } from "@liquidify/glass"
+import { type PointerEvent, type ReactElement, useCallback, useEffect, useId, useRef, useState } from "react"
+import type { SizedControlProps } from "../../liquid-component-props"
 /**
  * PageControl — the bare page-indicator dot row of `\@liquidify/react` (LQ-715).
  *
@@ -43,9 +46,7 @@
  * <PageControl count={4} aria-label="Onboarding" value={page} onChange={setPage} />
  * ```
  */
-import { GlassPrimitive } from "@liquidify/glass"
-import { type PointerEvent, type ReactElement, useEffect, useId, useRef, useState } from "react"
-import type { SizedControlProps } from "../../liquid-component-props"
+import { coerceFinite } from "../../shared/finite"
 import { useForwardedRef } from "../../shared/merge-refs"
 import { useControllableState } from "../../shared/use-controllable-state"
 import type { Size } from "../../sizing"
@@ -80,7 +81,7 @@ const SCRUB_SLOP_PX = 3
  * plate's material is a fixed engine detail.
  */
 export interface PageControlProps extends SizedControlProps<HTMLDivElement> {
-  /** Total number of pages (`UIPageControl.numberOfPages`). Required. */
+  /** Total pages. A finite nonnegative integer; invalid counts render no pages. */
   readonly count: number
 
   /**
@@ -94,10 +95,10 @@ export interface PageControlProps extends SizedControlProps<HTMLDivElement> {
    */
   readonly size?: PageControlSize
 
-  /** Controlled current page index (0-based). */
+  /** Controlled 0-based index. Nonfinite or fractional values resolve to 0; finite integers clamp to the page range. */
   readonly value?: number
 
-  /** Uncontrolled seed for the current page index. @defaultValue `0` */
+  /** Uncontrolled index seed, with the same numeric policy as value. @defaultValue `0` */
   readonly defaultValue?: number
 
   /** Fires with the next 0-based index whenever the page changes. */
@@ -168,7 +169,7 @@ export interface PageControlProps extends SizedControlProps<HTMLDivElement> {
  *   activation, wrapping arrows).
  */
 export const PageControl = ({
-  count,
+  count: requestedCount,
   size = "regular",
   value,
   defaultValue,
@@ -184,6 +185,11 @@ export const PageControl = ({
   "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledby,
 }: PageControlProps): ReactElement => {
+  // Page collections require a finite nonnegative integer; reject invalid
+  // counts without inventing pages by rounding or entering an unbounded loop.
+  const finiteCount = coerceFinite(requestedCount, 0)
+  const count = Number.isInteger(finiteCount) && finiteCount >= 0 ? finiteCount : 0
+
   // Stable, deterministic per-dot ids: the consumer id when supplied, else a
   // once-generated per-instance id reused across renders so a caller's
   // `aria-controls`/`aria-labelledby` references never churn (audit §8).
@@ -198,15 +204,16 @@ export const PageControl = ({
     defaultValue: defaultValue ?? 0,
     onChange,
     componentName: "PageControl",
-    propName: "page",
+    propName: "value",
   })
 
   // Clamp the resolved index into `[0, count − 1]`; an out-of-range controlled
   // `value` / uncontrolled `defaultValue` is a caller error — warn in dev
   // (mirrors the collection components) and render the clamped page.
   const maxIndex = count - 1
-  const resolvedIndex = Math.max(0, Math.min(rawIndex, maxIndex))
-  if (process.env.NODE_ENV !== "production" && rawIndex !== resolvedIndex) {
+  const validIndex = Number.isInteger(rawIndex)
+  const resolvedIndex = Math.max(0, Math.min(validIndex ? rawIndex : 0, maxIndex))
+  if (process.env.NODE_ENV !== "production" && validIndex && rawIndex !== resolvedIndex) {
     // Call-time `console` lookup keeps test spies observable and side-steps the
     // `no_debug_statements` direct-call-site scan (the same idiom the shared
     // state machine uses for its mode-switch diagnostic).
@@ -240,7 +247,7 @@ export const PageControl = ({
   const [interacting, setInteracting] = useState(false)
 
   // Press origin for the slop test, null whenever no pointer is down.
-  const pressOriginRef = useRef<number | null>(null)
+  const pressOriginRef = useRef<{ pointerId: number; clientX: number; target: HTMLDivElement } | null>(null)
 
   const commit = (target: number): void => {
     // Disabled hard-suppresses activation (charter §3 Shape-W); tapping the
@@ -277,10 +284,32 @@ export const PageControl = ({
   // Gesture end (release or cancel): forget the press and drop the scrub flag
   // so an `"interacting"` plate recedes. Idempotent — a stray pointerup is
   // harmless.
-  const endGesture = (): void => {
+  const endGesture = useCallback((event?: PointerEvent<HTMLDivElement>): void => {
+    const gesture = pressOriginRef.current
+    if (gesture === null || (event !== undefined && event.pointerId !== gesture.pointerId)) return
     pressOriginRef.current = null
+    try {
+      gesture.target.releasePointerCapture?.(gesture.pointerId)
+    } catch {
+      /* Capture may already be lost. */
+    }
     setInteracting(false)
-  }
+  }, [])
+  useEffect(
+    () => () => {
+      const gesture = pressOriginRef.current
+      pressOriginRef.current = null
+      try {
+        if (gesture !== null) gesture.target.releasePointerCapture?.(gesture.pointerId)
+      } catch {
+        /* Detached target. */
+      }
+    },
+    [],
+  )
+  useEffect(() => {
+    if (disabled || !allowsContinuousInteraction) endGesture()
+  }, [disabled, allowsContinuousInteraction, endGesture])
 
   // Automatic activation: when the resolved page moves while focus is inside the
   // control, follow it to the newly-active dot (APG Tabs roving focus). Guarded
@@ -298,12 +327,11 @@ export const PageControl = ({
     if (!disabled) return
     // A gesture in flight when the control is disabled can never receive its
     // pointerup, so drop the flag here or an `"interacting"` plate would stick.
-    pressOriginRef.current = null
-    setInteracting(false)
+    endGesture()
     if (rootRef.current?.contains(document.activeElement)) {
       ;(document.activeElement as HTMLElement | null)?.blur()
     }
-  }, [disabled, rootRef])
+  }, [disabled, rootRef, endGesture])
 
   // Row visibility (indexDisplay): `never` hides always; `always` shows always;
   // `automatic` shows for >1 page (and, via hidesForSinglePage, for a lone page
@@ -383,26 +411,32 @@ export const PageControl = ({
       onPointerDown={(e: PointerEvent<HTMLDivElement>) => {
         // Shape-W: disabled hard-suppresses every pointer handler.
         if (disabled) return
-        if (!allowsContinuousInteraction) return
+        if (!allowsContinuousInteraction || e.button > 0 || e.isPrimary === false || pressOriginRef.current !== null)
+          return
         // Capture so the scrub keeps tracking once the pointer leaves the row.
-        e.currentTarget.setPointerCapture?.(e.pointerId)
+        try {
+          e.currentTarget.setPointerCapture?.(e.pointerId)
+        } catch {
+          /* Window-less/unsupported capture. */
+        }
         // The press alone is not yet a scrub — record the origin and wait for
         // the pointer to travel, so a tap never flashes the plate.
-        pressOriginRef.current = e.clientX
+        pressOriginRef.current = { pointerId: e.pointerId, clientX: e.clientX, target: e.currentTarget }
         commit(indexAt(e.clientX)) // jump-to-pointer on press
       }}
       onPointerMove={(e: PointerEvent<HTMLDivElement>) => {
         if (disabled || !allowsContinuousInteraction) return
-        if (e.buttons === 0) return // hover, not an active drag
         const origin = pressOriginRef.current
+        if (origin === null || origin.pointerId !== e.pointerId || e.buttons !== 1) return
         // Promote the press to a scrub once it clears the slop radius: that is
         // what reveals an `"interacting"` plate, and it stays revealed for the
         // rest of the gesture.
-        if (origin !== null && Math.abs(e.clientX - origin) >= SCRUB_SLOP_PX) setInteracting(true)
+        if (Math.abs(e.clientX - origin.clientX) >= SCRUB_SLOP_PX) setInteracting(true)
         commit(indexAt(e.clientX))
       }}
       onPointerUp={endGesture}
       onPointerCancel={endGesture}
+      onLostPointerCapture={endGesture}
     >
       {plateVisible ? (
         <GlassPrimitive

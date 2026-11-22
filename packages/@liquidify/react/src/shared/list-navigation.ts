@@ -56,6 +56,16 @@ export const edgeIndex = (items: readonly NavItem[], dir: 1 | -1): number => {
 }
 
 /**
+ * Enabled keyboard entry point, independent of selection ownership. Preserve a
+ * valid enabled selection; otherwise use the first enabled item, or -1 when
+ * none exists. This never changes the selected value or emits a change.
+ */
+export const resolveFocusIndex = (items: readonly NavItem[], selectedValue: string): number => {
+  const selectedIndex = indexOf(items, selectedValue)
+  return selectedIndex >= 0 && items[selectedIndex]?.disabled !== true ? selectedIndex : edgeIndex(items, 1)
+}
+
+/**
  * The index a horizontal roving-focus `key` moves to from `from`: the arrows
  * step by one selectable item, `Home` / `End` jump to the selectable ends.
  *

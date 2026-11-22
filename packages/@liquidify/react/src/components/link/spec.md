@@ -119,7 +119,7 @@ forwarded to the composed Button.
 
 | SwiftUI init / modifier | React prop | Notes |
 |---|---|---|
-| `destination: URL` | `href` | The URL to open — the anchor's native `href`. Optional: an action-only glass trigger (e.g. ShareLink) may omit it and drive the control via `onClick` / `onPress` — Link then renders a native `<button>` instead of an `<a>`. |
+| `destination: URL` | `href` | The URL to open — the anchor's native `href`. Optional: an action-only glass trigger (e.g. ShareLink) may omit it and drive the control via `onClick` — Link then renders a native `<button>` instead of an `<a>`. |
 | `Link(_ title:, destination:)` / `Link(_ titleKey:, destination:)` | `children` (string) | Title-as-text form (demo: `plain`, `bordered`, `Visit`). |
 | `Link(destination:) { Label(...) }` | `children` (node) + `leadingIcon` / `trailingIcon` | Slot form — the label node, plus explicit glyph slots (glass variants only). |
 | `.buttonStyle(_:)` | `variant` | `"inline" \| ButtonVariant`. `"inline"` (default) = text link; the rest = glass surface. |
@@ -128,8 +128,7 @@ forwarded to the composed Button.
 | `.tint(color)` | `tint` | Restricted `LiquidColor` (13 system colours) — recolours the inline text / the glass capsule wash. |
 | *(web-only, no SwiftUI analogue)* | `target` | New-tab (`"_blank"`) vs same-tab (default). |
 | *(web-only, derived — not a prop)* | `rel` | Auto-computed `"noopener noreferrer"` whenever `target="_blank"`; never settable directly (security-critical, ADR-0017). |
-| `Link` action semantics (environment `openURL`) | `onPress?: () => void` | Payload-free semantic activation — the SwiftUI action-closure analogue (charter §1 rule 1). Fires at most once per interaction, after `onClick` when it did not cancel. |
-| *(web-only)* | `onClick?: (event) => void` | Low-level native passthrough; prefer `onPress`. Typed to the concrete element per mode (`MouseEvent<HTMLAnchorElement>` navigation, `MouseEvent<HTMLButtonElement>` action). Fires FIRST; `event.preventDefault()` there suppresses `onPress` **and** the default navigation (charter §1 rules 2–3). |
+| *(web-only)* | `onClick?: (event) => void` | Runs once with the concrete anchor/button event; preventDefault cancels default effects. |
 
 **Controlled-triad splits:** none (ADR-0015). Link has no `value` / `checked` /
 `selected` and no `onChange` — see Interaction.
@@ -145,7 +144,7 @@ variants add Button's motion.
 | `hover` | Inline: no visual change — the underline is already persistent (accent unchanged). Glass: subtle scale-up (`--lq-motion-hover-scale`) on the capsule variants. ≤120ms ease. |
 | `pressed` | Glass: Button's "clear fade" — fill + label ease toward transparent (`--lq-motion-press-clarity`). Inline: no capsule to fade; the browser's active state applies. Release fires navigation (href) or the action handler (no href). |
 | `focused` | `:focus-visible` ring — the inline surface's own `.lq-link` outline, or Button's glass-rendered ring on the capsule variants; keyboard-only, present on every surface. |
-| `disabled` | Shape N (action `<button>`): native `disabled` + `data-disabled`, **no** `aria-disabled` (redundant with the native semantic). Shape A (any `<a>` mode — inline, or a glass variant with `href`): `aria-disabled="true"` + `data-disabled` + hard suppression — navigation prevented, `onClick`/`onPress` suppressed, hover/press motion suppressed (`[data-disabled] { pointer-events: none }`), the element **stays focusable**. Glass dimming keys on `[data-disabled]` with `--lq-opacity-disabled` (tokens-only) — the same hook Button's own asChild handling stamps, forwarded from Link's `disabled` prop. |
+| `disabled` | Shape N (action `<button>`): native `disabled` + `data-disabled`, **no** `aria-disabled` (redundant with the native semantic). Shape A (any `<a>` mode — inline, or a glass variant with `href`): `aria-disabled="true"` + `data-disabled` + hard suppression — navigation prevented, `onClick` suppressed, hover/press motion suppressed (`[data-disabled] { pointer-events: none }`), the element **stays focusable**. Glass dimming keys on `[data-disabled]` with `--lq-opacity-disabled` (tokens-only) — the same hook Button's own asChild handling stamps, forwarded from Link's `disabled` prop. |
 
 ## Sizes
 
@@ -175,25 +174,20 @@ to `--lq-hit-target-touch` (44pt) via Button's touch clamp.
   `onChange`, and no internal state to reconcile.
 - **Pointer:** with an `href`, click/tap navigates via the native anchor's
   default action (`href`, optionally with `target`). Without an `href` (a glass
-  action trigger), click/tap fires `onClick` then `onPress`.
+  action trigger), click/tap fires `onClick` once.
 - **Keyboard:** a navigating `<a href>` is native — `Tab` focuses, `Enter`
   activates; anchors do not respond to `Space`. An action trigger (no `href`) is
   a native `<button>` — `Tab` focuses, `Enter` **and** `Space` activate — all
   native, no custom key handler.
 - **Disabled:** action mode uses the native `<button disabled>`; navigation mode
   sets `aria-disabled="true"` and Link's click handler `preventDefault()`s and
-  suppresses `onClick`/`onPress`. Disabled emits nothing (audit §8): no
+  suppresses `onClick`. Disabled emits nothing (audit §8): no
   callback fires and no state changes on any disabled surface (inline, glass
   navigation, or glass action).
 - **`target` / `rel`:** `target="_blank"` opens a new browsing context; Link
   auto-derives `rel="noopener noreferrer"` — `rel` is never a settable prop.
-- **`onClick` / `onPress` ordering + cancellation (charter §1 rules 1–3):**
-  `onClick` is the documented native escape hatch — typed to the concrete
-  element per mode, fires FIRST, and does **not** call `preventDefault()` on
-  the consumer's behalf. `onPress` is the payload-free semantic activation and
-  fires immediately after, UNLESS `onClick` called `event.preventDefault()`
-  (`event.defaultPrevented`), which suppresses `onPress` **and** the default
-  navigation. Each fires at most once per interaction.
+- **Click cancellation:** onClick receives the native event once. Calling
+  event.preventDefault() cancels default navigation and the composed glass effect.
 - **Motion:** CSS-driven; glass motion is inherited from the composed Button;
   the inline surface's only motion is the focus-ring + colour transition (its
   underline is persistent, not a hover reveal). `prefers-reduced-motion: reduce`
@@ -301,10 +295,8 @@ documentation carries no platform-conditional behaviour beyond what `Button`'s
    `disabled` in asChild mode); stays focusable; sets `aria-disabled` and
    prevents navigation + handlers on every `<a>` surface (Shape A) — unit- and
    e2e-tested.
-9. `onClick` (the documented native escape hatch, typed to the concrete
-   element per mode) fires before `onPress` (the payload-free semantic
-   activation); `event.preventDefault()` in `onClick` suppresses `onPress` and
-   the default navigation; each fires at most once per interaction — unit-tested.
+9. onClick receives the concrete native event once; preventDefault cancels
+   navigation and default effects — unit-tested.
 10. The mutation probe was confirmed red before removal; `Mutation-Probe:`
     trailer present on the test commit.
 11. The e2e disabled baseline (`link-disabled.png`) is paired with functional
@@ -334,14 +326,16 @@ stance is lifted — Link now carries the full Button variant set (behind
 `href` present-vs-absent as the navigation/action discriminant. This is what
 lets `ShareLink` compose a glass `Link` verbatim (ADR-0023 amended, LQ-721).
 
-**Superseded (Phase 3, LQ-747):** the earlier single-bag `LinkProps extends
-SizedControlProps, TintableControlProps { href?: string; onClick?: (event:
-MouseEvent<HTMLElement>) => void; onPress?: (event: MouseEvent<HTMLElement>)
-=> void }` (co-firing `onClick`/`onPress`, a widened `ref`/`onClick` event
-type) is replaced by the `LinkNavigationProps | LinkActionProps` discriminated
-union documented above — `docs/api-conventions.md` (the cross-component API
-conventions charter).
 
 ---
 
 **Spec sign-off:** Juan Chavez · 2026-07-13 · LQ-747 (Phase 3 migration of LQ-721)
+
+### Explicit new-tab names (P3 O-09)
+
+For `target="_blank"`, Link uses the existing English `(opens in new tab)`
+announcement for explicit nonempty `aria-label` values as well as content-based
+names. A label already containing that announcement does not receive another
+copy. Caller-supplied `aria-labelledby` retains normal accessible-name
+precedence. The automatic `rel="noopener noreferrer"` pairing and all visible
+content, geometry, and indicators remain unchanged.

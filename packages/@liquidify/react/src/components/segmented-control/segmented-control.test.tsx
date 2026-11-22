@@ -38,6 +38,7 @@ import { renderToString } from "react-dom/server"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { Icon } from "../../icon"
 import { runAxeUnit } from "../../test-utils/axe-unit"
+import { describeSegmentedControlContract } from "../../test-utils/segmented-control-contract.matrix"
 import { Text } from "../text/text"
 import { SegmentedControl } from "./segmented-control"
 
@@ -1182,3 +1183,13 @@ describe("SegmentedControl — guard coverage", () => {
     expect(onChange).not.toHaveBeenCalledWith("month")
   })
 })
+
+describeSegmentedControlContract("SegmentedControl", ({ items, ...props }) => (
+  <SegmentedControl aria-label="Shared segments" {...props}>
+    {items.map((item) => (
+      <SegmentedControl.Item key={item.value} value={item.value} disabled={item.disabled}>
+        {item.label}
+      </SegmentedControl.Item>
+    ))}
+  </SegmentedControl>
+))

@@ -934,3 +934,33 @@ describe("Sheet — gesture guard coverage", () => {
     expect(heightVar()).toBe("50dvh")
   })
 })
+
+describe("Sheet — P2 controlled dismiss settlement", () => {
+  it("settles a rejected drag dismissal at its valid resting detent", async () => {
+    const original = window.innerHeight
+    Object.defineProperty(window, "innerHeight", { value: 1000, configurable: true })
+    try {
+      const onOpenChange = vi.fn()
+      render(<Sheet aria-label="Details" open detents={["medium"]} onOpenChange={onOpenChange} />)
+      pointer.down(handleEl(), 200)
+      pointer.up(600)
+      await new Promise((resolve) => setTimeout(resolve, 0))
+      expect(onOpenChange).toHaveBeenCalledWith(false)
+      expect(heightVar()).toBe("50dvh")
+    } finally {
+      Object.defineProperty(window, "innerHeight", { value: original, configurable: true })
+    }
+  })
+})
+
+describe("Sheet approved invalid fraction policy", () => {
+  it.each([Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY])(
+    "uses the existing large stop for %s",
+    (fraction) => {
+      const changed = vi.fn()
+      render(<Sheet aria-label="Details" detents={[{ fraction }]} defaultOpen onOpenChange={changed} />)
+      expect(heightVar()).toBe("100dvh")
+      expect(changed).not.toHaveBeenCalled()
+    },
+  )
+})

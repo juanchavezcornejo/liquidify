@@ -53,7 +53,7 @@ function InteriorExample() {
       compactPresentation="modal"
       title="Field Notes"
       sidebar={<Text>Library navigation</Text>}
-      topBar={{ start: (layout) => <Button onPress={() => layout.setCompactOpen(true)}>Navigation</Button> }}
+      topBar={{ start: (layout) => <Button onClick={() => layout.setCompactOpen(true)}>Navigation</Button> }}
       compactSidebarLabel="Navigation"
       compactSidebar={
         <NavigationStack<string>
@@ -69,7 +69,7 @@ function InteriorExample() {
               <Text as="h2" variant="title2" tabIndex={-1}>
                 Guide
               </Text>
-              <Button onPress={() => navigation.push("Chapter")}>Open chapter</Button>
+              <Button onClick={() => navigation.push("Chapter")}>Open chapter</Button>
             </>
           )}
         </NavigationStack>
@@ -125,7 +125,7 @@ export const TwoColumns: StoryObj<typeof meta> = {
           <Text as="h2" variant="title2" tabIndex={-1}>
             Folders
           </Text>
-          <Button onPress={() => navigation.setPreferredCompactColumn("detail")}>Open document</Button>
+          <Button onClick={() => navigation.setPreferredCompactColumn("detail")}>Open document</Button>
         </>
       )}
     >
@@ -145,7 +145,7 @@ export const ThreeColumns: StoryObj<typeof meta> = {
           <Text as="h2" variant="title2" tabIndex={-1}>
             Folders
           </Text>
-          <Button onPress={() => navigation.setPreferredCompactColumn("content")}>Open folder</Button>
+          <Button onClick={() => navigation.setPreferredCompactColumn("content")}>Open folder</Button>
         </>
       )}
       content={(navigation) => (
@@ -153,7 +153,7 @@ export const ThreeColumns: StoryObj<typeof meta> = {
           <Text as="h2" variant="title2" tabIndex={-1}>
             Documents
           </Text>
-          <Button onPress={() => navigation.setPreferredCompactColumn("detail")}>Open document</Button>
+          <Button onClick={() => navigation.setPreferredCompactColumn("detail")}>Open document</Button>
         </>
       )}
     >
@@ -192,14 +192,77 @@ function VisibilityExample({ columns }: { columns: 2 | 3 }) {
         Detail
       </Text>
       {(["automatic", "all", "doubleColumn", "detailOnly"] as const).map((next) => (
-        <Button key={next} onPress={() => setValue(next)}>
+        <Button key={next} onClick={() => setValue(next)}>
           {next}
         </Button>
       ))}
-      <Button onPress={() => setTop(!top)}>{top ? "Hide top bar" : "Show top bar"}</Button>
-      <Button onPress={() => setBottom(!bottom)}>{bottom ? "Hide bottom bar" : "Show bottom bar"}</Button>
+      <Button onClick={() => setTop(!top)}>{top ? "Hide top bar" : "Show top bar"}</Button>
+      <Button onClick={() => setBottom(!bottom)}>{bottom ? "Hide bottom bar" : "Show bottom bar"}</Button>
     </NavigationSplitView>
   )
 }
 export const TwoColumnVisibility: StoryObj<typeof meta> = { render: () => <VisibilityExample columns={2} /> }
 export const ThreeColumnVisibility: StoryObj<typeof meta> = { render: () => <VisibilityExample columns={3} /> }
+
+/** Stable region labels allow browser geometry checks across supported shell configurations. */
+export const Geometry: StoryObj<typeof meta> = {
+  argTypes: {
+    dir: { type: "string", control: "select", options: ["ltr", "rtl"] },
+    value: { type: "string", control: "select", options: ["automatic", "all", "doubleColumn", "detailOnly"] },
+    showSidebar: { type: "boolean", control: "boolean" },
+    sidebarWidth: { type: "string", control: "select", options: ["compact", "regular", "wide"] },
+    contentWidth: { type: "string", control: "select", options: ["compact", "regular", "wide"] },
+    sidebarPresentation: { type: "string", control: "select", options: ["inset", "overlay"] },
+  },
+  args: {
+    dir: "ltr",
+    value: "automatic",
+    showSidebar: true,
+    sidebarWidth: "regular",
+    contentWidth: "regular",
+    sidebarPresentation: "inset",
+    sidebar: <Button>Sidebar action</Button>,
+    content: <Button>Middle action</Button>,
+    children: <Button>Detail action</Button>,
+    topBar: { start: <Button>Top action</Button> },
+    bottomBar: { start: <Button>Bottom action</Button> },
+    preferredCompactColumn: "sidebar",
+  },
+  render: (args) => <NavigationSplitView {...args} />,
+}
+export const CallerInert: StoryObj<typeof meta> = {
+  ...Geometry,
+  args: { ...Geometry.args, sidebarContentProps: { inert: true } },
+}
+
+export const LocalizedNavigation: StoryObj<typeof meta> = {
+  render: () => (
+    <NavigationSplitView
+      compactPresentation="modal"
+      navigation={<Button>Inicio</Button>}
+      bottomBar={{ defaultState: "minimized" }}
+      compactNavigation={{ label: "Menú", expandLabel: "Mostrar navegación" }}
+    >
+      <p>Contenido</p>
+    </NavigationSplitView>
+  ),
+}
+
+function NestedShellExample() {
+  const [hidden, setHidden] = useState(false)
+  return (
+    <NavigationSplitView
+      data-testid="outer-shell"
+      value={hidden ? "detailOnly" : "all"}
+      sidebar={<Button>Outer navigation</Button>}
+      topBar={null}
+      bottomBar={null}
+    >
+      <Button onClick={() => setHidden(!hidden)}>Toggle outer sidebar</Button>
+      <NavigationSplitView data-testid="inner-shell" sidebar={<Button>Inner navigation</Button>}>
+        <p>Inner detail</p>
+      </NavigationSplitView>
+    </NavigationSplitView>
+  )
+}
+export const NestedShellProbe: StoryObj<typeof meta> = { render: () => <NestedShellExample /> }

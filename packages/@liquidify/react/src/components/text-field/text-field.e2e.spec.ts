@@ -36,6 +36,59 @@ const VIEWPORTS = [
 ] as const
 
 test.describe("TextField", () => {
+  test("native Chromium IME confirmation does not submit (C-010)", async ({ page, browserName }) => {
+    test.skip(browserName !== "chromium", "Chromium's native IME protocol is engine-specific")
+    await page.goto(STORY)
+    const field = page.getByRole("searchbox", { name: "Search components" })
+    await field.fill("")
+    await field.evaluate((element) => {
+      element.addEventListener("keydown", (event) => {
+        element.setAttribute("data-observed-composing", String((event as KeyboardEvent).isComposing))
+      })
+    })
+    const session = await page.context().newCDPSession(page)
+    try {
+      await session.send("Input.imeSetComposition", { text: "候補", selectionStart: 2, selectionEnd: 2 })
+      await session.send("Input.dispatchKeyEvent", {
+        type: "keyDown",
+        key: "Enter",
+        code: "Enter",
+        windowsVirtualKeyCode: 13,
+        nativeVirtualKeyCode: 13,
+      })
+      await expect(field).toHaveAttribute("data-observed-composing", "true")
+      await expect(page.getByText("submitted: 候補", { exact: true })).toHaveCount(0)
+      await session.send("Input.insertText", { text: "候補" })
+      await field.press("Enter")
+      await expect(page.getByText("submitted: 候補", { exact: true })).toBeVisible()
+    } finally {
+      await session.detach()
+    }
+  })
+
+  test("IME Enter/Escape preserve composition until a normal submit (C-010)", {
+    tag: "@browser-matrix",
+  }, async ({ page }) => {
+    await page.goto(STORY)
+    const field = page.getByRole("searchbox", { name: "Search components" })
+    await field.fill("候補")
+    // Exercise browser DOM composition events plus both native key-event flags.
+    // This does not pretend to drive an operating-system candidate window.
+    await field.dispatchEvent("compositionstart", { data: "" })
+    await field.dispatchEvent("compositionupdate", { data: "候補" })
+    await field.dispatchEvent("keydown", { key: "Enter", code: "Enter", isComposing: true, keyCode: 13 })
+    await expect(page.getByText("submitted: 候補", { exact: true })).toHaveCount(0)
+    await field.dispatchEvent("keydown", { key: "Escape", code: "Escape", isComposing: true })
+    await expect(field).toHaveValue("候補")
+    await field.dispatchEvent("compositionend", { data: "候補" })
+    await field.dispatchEvent("keydown", { key: "Enter", code: "Enter", keyCode: 229 })
+    await expect(page.getByText("submitted: 候補", { exact: true })).toHaveCount(0)
+    await field.press("Enter")
+    await expect(page.getByText("submitted: 候補", { exact: true })).toBeVisible()
+    await field.press("Escape")
+    await expect(field).toHaveValue("")
+  })
+
   test("the rounded field is focusable and accepts keyboard input", { tag: "@browser-matrix" }, async ({ page }) => {
     await page.goto(STORY)
     const field = page.getByRole("textbox", { name: "Rounded", exact: true })

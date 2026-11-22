@@ -6,8 +6,9 @@
  * The web analogue of SwiftUI `Stepper(value:in:step:)`. A single horizontal
  * glass capsule (`GlassPrimitive material="regular"`) hosts two equal-width
  * segments (decrement `−` / increment `+`) split by a hairline divider. The
- * root is a focusable `<div role="spinbutton">` carrying the accessible value
- * attributes and keyboard handler. The capsule is the **only** glass element;
+ * value-mode root is a focusable `<div role="spinbutton">` carrying the accessible
+ * value attributes and keyboard handler; callback mode is a labelled group of
+ * native keyboard-operable buttons. The capsule is the **only** glass element;
  * the root draws no glass of its own.
  *
  * `StepperProps` is a **discriminated union** (charter `docs/api-conventions.md`
@@ -45,12 +46,17 @@ import {
   type AriaAttributes,
   type CSSProperties,
   type KeyboardEvent,
+  type MouseEvent,
   type ReactElement,
   type ReactNode,
+  useCallback,
+  useEffect,
   useId,
+  useRef,
 } from "react"
 import type { ControlProps } from "../../liquid-component-props"
 import { clampFinite, coerceFinite } from "../../shared/finite"
+import { useForwardedRef } from "../../shared/merge-refs"
 import { type LabelProps, TextLabel } from "../../shared/text-label"
 import { useControllableState } from "../../shared/use-controllable-state"
 
@@ -84,14 +90,17 @@ interface StepperCommonProps
   readonly labelProps?: LabelProps
 
   /**
-   * Fires `true` on segment `pointerdown`, `false` on `pointerup` /
-   * `pointercancel` — the SwiftUI `onEditingChanged` analogue.
+   * Fires `true` when a segment pointer press begins and a balancing `false`
+   * on release, cancellation, disable, or unmount. Keyboard changes do not
+   * emit editing callbacks — the SwiftUI `onEditingChanged` analogue.
    */
   readonly onEditingChanged?: (editing: boolean) => void
 
   /**
    * When `true`, both segments are inert; `aria-disabled` + `data-disabled` on
    * the root; `disabled` on each segment button; `tabIndex={-1}` on the root.
+   * Disabling during a press cancels that press, including its later native
+   * click if re-enabled before the physical pointer is released.
    */
   readonly disabled?: boolean
 }
@@ -120,7 +129,9 @@ export interface StepperValueProps extends StepperCommonProps {
 
   /**
    * Fires with the next clamped value whenever the value changes. Called in
-   * both controlled and uncontrolled modes.
+   * both controlled and uncontrolled modes. Arithmetic overflow saturates to
+   * a finite bound in the requested direction when available; otherwise it
+   * keeps the current value and emits no change.
    */
   readonly onChange?: (next: number) => void
 
@@ -156,8 +167,8 @@ export interface StepperValueProps extends StepperCommonProps {
 
 /**
  * Stepper in **callback mode** — the SwiftUI `Stepper(_:onIncrement:onDecrement:)`
- * family. No value binding exists (typed `never`); both segments are always
- * active and pressing one fires the corresponding callback only.
+ * family. No value binding exists (typed `never`); pressing an available segment
+ * fires its callback only. A segment without a callback is disabled.
  */
 export interface StepperCallbackProps extends StepperCommonProps {
   /** Absent in callback mode — no value binding exists. */
@@ -191,7 +202,7 @@ export type StepperProps = StepperValueProps | StepperCallbackProps
 /**
  * Stepper — the glass discrete-step control of `\@liquidify/react`.
  *
- * Renders a plain `<div role="spinbutton">` root (the geometry and keyboard
+ * Renders a plain `<div>` root (the geometry and value-mode keyboard
  * target — NOT a glass surface) wrapping a single
  * `GlassPrimitive material="regular"` capsule that holds both segments and the
  * hairline divider. The root draws no glass of its own.
@@ -203,7 +214,7 @@ export type StepperProps = StepperValueProps | StepperCallbackProps
  * - Styling tokens-only (ADR-0003). The data-* attributes drive CSS selectors;
  *   no raw units or inline styles in component source.
  * - No tint axis — the demo renders an untinted frosted capsule.
- * - `ref` targets the `role="spinbutton"` root (`HTMLDivElement`), not the
+ * - `ref` targets the root (`HTMLDivElement`), not the
  *   glass capsule (charter §4).
  *
  * @example
@@ -274,24 +285,80 @@ export const Stepper = ({
   const atMin = !isCallback && current <= lo && lo !== -Infinity
   const atMax = !isCallback && current >= hi && hi !== Infinity
 
-  // The ref forwarder pattern — merges forwardedRef with rootRef logic.
-  const setRef = (node: HTMLDivElement | null): void => {
-    if (typeof forwardedRef === "function") forwardedRef(node)
-    else if (forwardedRef !== null && forwardedRef !== undefined) {
-      ;(forwardedRef as { current: HTMLDivElement | null }).current = node
-    }
+  const [, setRef] = useForwardedRef<HTMLDivElement>(forwardedRef)
+  const activePointer = useRef<{ id: number } | null>(null)
+  // An interrupted native press can still synthesize click after re-enable.
+  // Its pointer token survives until that click, or the next fresh press from
+  // that pointer; keyboard/programmatic activation remains independent.
+  const cancelledPointers = useRef(new Set<number>())
+  const editingCallback = useRef(onEditingChanged)
+  editingCallback.current = onEditingChanged
+  const endEditing = useCallback((pointerId: number | null, cancelled = false): void => {
+    const active = activePointer.current
+    if (active === null || (pointerId !== null && pointerId !== active.id)) return
+    if (cancelled) cancelledPointers.current.add(active.id)
+    activePointer.current = null
+    editingCallback.current?.(false)
+  }, [])
+  const beginEditing = (pointerId: number): void => {
+    if (disabled || activePointer.current !== null) return
+    cancelledPointers.current.delete(pointerId)
+    activePointer.current = { id: pointerId }
+    editingCallback.current?.(true)
   }
+  useEffect(() => {
+    const finish = (event: globalThis.PointerEvent): void => {
+      endEditing(event.pointerId, event.type === "pointercancel")
+    }
+    window.addEventListener("pointerup", finish)
+    window.addEventListener("pointercancel", finish)
+    return () => {
+      window.removeEventListener("pointerup", finish)
+      window.removeEventListener("pointercancel", finish)
+      if (activePointer.current !== null) {
+        activePointer.current = null
+        editingCallback.current?.(false)
+      }
+    }
+  }, [endEditing])
+  useEffect(() => {
+    if (disabled) endEditing(null, true)
+  }, [disabled, endEditing])
 
   // ONE commit path for both pointer and keyboard presses (fixes the audit §7
   // duplicate-commit-path finding): every request is clamped into [lo, hi] and
   // handed to the shared state machine, which alone decides accept/reject —
   // pointer and keyboard can no longer diverge on the no-op guard.
   const commit = (rawNext: number): void => {
-    setStepperValue(clampFinite(rawNext, lo, hi))
+    // Saturate overflow only toward an explicit finite directional bound. An
+    // unbounded overflow is a no-op, never an infinity or opposite-sign jump.
+    const next = Number.isFinite(rawNext)
+      ? clampFinite(rawNext, lo, hi)
+      : rawNext === Infinity && Number.isFinite(hi)
+        ? hi
+        : rawNext === -Infinity && Number.isFinite(lo)
+          ? lo
+          : current
+    setStepperValue(next)
   }
 
-  const handleIncrement = (): void => {
-    if (disabled) return
+  const isCancelledClick = (event: MouseEvent<HTMLButtonElement>): boolean => {
+    if (event.detail === 0) return false
+    const pointerId =
+      "pointerId" in event.nativeEvent && typeof event.nativeEvent.pointerId === "number"
+        ? event.nativeEvent.pointerId
+        : undefined
+    const cancelled =
+      pointerId === undefined ? cancelledPointers.current.size > 0 : cancelledPointers.current.has(pointerId)
+    if (cancelled) {
+      if (pointerId === undefined) cancelledPointers.current.clear()
+      else cancelledPointers.current.delete(pointerId)
+    }
+    return cancelled
+  }
+
+  const handleIncrement = (event: MouseEvent<HTMLButtonElement>): void => {
+    if (disabled || isCancelledClick(event)) return
     if (isCallback) {
       onIncrement?.()
       return
@@ -299,8 +366,8 @@ export const Stepper = ({
     commit(current + safeStep)
   }
 
-  const handleDecrement = (): void => {
-    if (disabled) return
+  const handleDecrement = (event: MouseEvent<HTMLButtonElement>): void => {
+    if (disabled || isCancelledClick(event)) return
     if (isCallback) {
       onDecrement?.()
       return
@@ -372,10 +439,12 @@ export const Stepper = ({
       : undefined
 
   return (
+    // biome-ignore lint/a11y/noStaticElementInteractions: The value-mode spinbutton owns keyboard editing; callback mode is a named group of native buttons.
+    // biome-ignore lint/a11y/useAriaPropsSupportedByRole: Both dynamic roles (group/spinbutton) support an accessible name; numeric ARIA is value-mode only.
     <div
       ref={setRef}
-      role="spinbutton"
-      tabIndex={disabled ? -1 : 0}
+      role={isCallback ? "group" : "spinbutton"}
+      tabIndex={disabled || isCallback ? -1 : 0}
       aria-label={ariaLabel}
       aria-labelledby={ariaLabelledby}
       aria-disabled={disabled || undefined}
@@ -403,17 +472,17 @@ export const Stepper = ({
       >
         <button
           type="button"
-          tabIndex={-1}
+          tabIndex={isCallback && !disabled && onDecrement !== undefined ? 0 : -1}
           aria-label={ariaLabel !== undefined ? `${ariaLabel}, Decrement` : undefined}
           aria-labelledby={decLabelledby}
-          aria-disabled={atMin || undefined}
+          aria-disabled={atMin || (isCallback && onDecrement === undefined) || undefined}
           data-at-min={atMin || undefined}
-          disabled={disabled || undefined}
+          disabled={disabled || (isCallback && onDecrement === undefined) || undefined}
           className="lq-stepper-segment lq-stepper-dec"
           onClick={handleDecrement}
-          onPointerDown={() => onEditingChanged?.(true)}
-          onPointerUp={() => onEditingChanged?.(false)}
-          onPointerCancel={() => onEditingChanged?.(false)}
+          onPointerDown={(e) => beginEditing(e.pointerId)}
+          onPointerUp={(e) => endEditing(e.pointerId)}
+          onPointerCancel={(e) => endEditing(e.pointerId, true)}
         >
           <span aria-hidden="true" className="lq-stepper-glyph">
             −
@@ -425,17 +494,17 @@ export const Stepper = ({
         <div aria-hidden="true" className="lq-stepper-divider" />
         <button
           type="button"
-          tabIndex={-1}
+          tabIndex={isCallback && !disabled && onIncrement !== undefined ? 0 : -1}
           aria-label={ariaLabel !== undefined ? `${ariaLabel}, Increment` : undefined}
           aria-labelledby={incLabelledby}
-          aria-disabled={atMax || undefined}
+          aria-disabled={atMax || (isCallback && onIncrement === undefined) || undefined}
           data-at-max={atMax || undefined}
-          disabled={disabled || undefined}
+          disabled={disabled || (isCallback && onIncrement === undefined) || undefined}
           className="lq-stepper-segment lq-stepper-inc"
           onClick={handleIncrement}
-          onPointerDown={() => onEditingChanged?.(true)}
-          onPointerUp={() => onEditingChanged?.(false)}
-          onPointerCancel={() => onEditingChanged?.(false)}
+          onPointerDown={(e) => beginEditing(e.pointerId)}
+          onPointerUp={(e) => endEditing(e.pointerId)}
+          onPointerCancel={(e) => endEditing(e.pointerId, true)}
         >
           <span aria-hidden="true" className="lq-stepper-glyph">
             +

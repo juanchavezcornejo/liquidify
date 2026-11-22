@@ -271,6 +271,11 @@ seam to route — the field renders on the same `body` type-ramp token trio as
   `Escape` is left entirely to the platform. Both are suppressed while
   `disabled` or `readOnly`. A caller's `onKeyDown` runs first and can veto
   either by calling `preventDefault`.
+  During IME composition (native `isComposing`, or the browser's `keyCode=229`
+  confirmation fallback), internal Enter-submit and Escape-clear are skipped.
+  The native `onKeyDown` observer still runs first, and the component leaves the
+  native default untouched. After composition ends, ordinary Enter submits the
+  committed string and ordinary Escape follows the existing clear contract.
 - **Clear:** with `clearable`, pressing the trailing button (pointer, `Enter`,
   or `Space` — it is a real `<button>`) commits `""` through the controlled
   triad, fires `onClear()`, and moves focus back to the native element so the

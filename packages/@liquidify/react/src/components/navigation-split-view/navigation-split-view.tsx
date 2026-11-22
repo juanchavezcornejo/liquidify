@@ -117,7 +117,12 @@ interface NavigationSplitViewBaseProps
   /** Show the default compact navigation recipe. @defaultValue true */
   readonly showCompactNavigation?: boolean
   /** Label and icon for minimized navigation. @defaultValue undefined */
-  readonly compactNavigation?: { readonly label: string; readonly icon?: ReactNode }
+  readonly compactNavigation?: {
+    readonly label: string
+    readonly icon?: ReactNode
+    /** Complete accessible restore action, independent of the visible compact label. @defaultValue "Expand navigation" */
+    readonly expandLabel?: string
+  }
   readonly children: NavigationSplitViewSlot
   /** Leading default top-bar content. @defaultValue undefined */
   readonly leading?: NavigationSplitViewSlot
@@ -139,6 +144,12 @@ interface NavigationSplitViewBaseProps
 export type NavigationSplitViewProps = ExclusiveState<NavigationSplitViewBaseProps, "value", "defaultValue"> &
   ExclusiveState<NavigationSplitViewBaseProps, "preferredCompactColumn", "defaultPreferredCompactColumn"> &
   ExclusiveState<NavigationSplitViewBaseProps, "compactOpen", "defaultCompactOpen">
+
+/** Keep the headless getter's native attributes while protecting AppBar's owned slot tree. */
+function appBarAttributes(props: ComponentPropsWithRef<"header">) {
+  const { children: _children, dangerouslySetInnerHTML: _html, ...attributes } = props
+  return attributes
+}
 
 /** Adaptive placement with caller-owned content, independent bars, and optional scroll policies. */
 export function NavigationSplitView({
@@ -248,7 +259,7 @@ export function NavigationSplitView({
     !showSidebar && layout.compactColumn === "sidebar" ? (content != null ? "content" : "detail") : layout.compactColumn
   const hasPreviousColumn =
     compactColumn === "detail" ? content != null || showSidebar : compactColumn === "content" && showSidebar
-  const sidebarHidden = compactStack ? compactColumn !== "sidebar" : !layout.sidebarOpen
+  const sidebarHidden = !showSidebar || (compactStack ? compactColumn !== "sidebar" : !layout.sidebarOpen)
   const contentHidden = compactStack ? compactColumn !== "content" : layout.columnVisibility === "detailOnly"
   const detailHidden = compactStack && compactColumn !== "detail"
   const mobileNavigation =
@@ -287,7 +298,7 @@ export function NavigationSplitView({
       }
       aria-expanded={!sidebarHidden}
       aria-controls={`${id}-primary`}
-      onPress={() => layout.setSidebarOpen(sidebarHidden, "toggle")}
+      onClick={() => layout.setSidebarOpen(sidebarHidden, "toggle")}
     />
   )
   const resolvedToggle = sidebarToggle === undefined ? defaultToggle : resolve(sidebarToggle)
@@ -381,7 +392,7 @@ export function NavigationSplitView({
               variant="glass"
               aria-label={backLabel}
               leadingIcon={<Icon name="chevron-left" />}
-              onPress={() =>
+              onClick={() =>
                 layout.setPreferredCompactColumn(compactColumn === "detail" && content != null ? "content" : "sidebar")
               }
             >
@@ -391,7 +402,7 @@ export function NavigationSplitView({
         )}
         {topBar !== null && (
           <AppBar
-            {...layout.getBarProps("top", { "aria-label": "Top bar", ...topBar?.props })}
+            {...appBarAttributes(layout.getBarProps("top", { "aria-label": "Top bar", ...topBar?.props }))}
             placement="top"
             className={`lq-adaptive-toolbar ${topBar?.props?.className ?? ""}`}
             gap={gap}
@@ -419,7 +430,7 @@ export function NavigationSplitView({
         )}
         {bottomBar !== null && (
           <AppBar
-            {...layout.getBarProps("bottom", { "aria-label": "Bottom bar", ...bottomBar?.props })}
+            {...appBarAttributes(layout.getBarProps("bottom", { "aria-label": "Bottom bar", ...bottomBar?.props }))}
             placement="bottom"
             id={bottomBar?.props?.id ?? `${id}-navigation`}
             className={`lq-adaptive-navigation ${bottomBar?.props?.className ?? ""}`}
@@ -440,7 +451,7 @@ export function NavigationSplitView({
                   <MinimizableBarRegion
                     className="lq-adaptive-mobile-region"
                     grow
-                    expandLabel="Expand navigation"
+                    expandLabel={compactNavigation?.expandLabel ?? "Expand navigation"}
                     compactLabel={compactNavigation?.label ?? "Navigation"}
                     compactIcon={compactNavigation?.icon}
                     items={[{ id: "navigation", content: mobileNavigation }]}
@@ -478,7 +489,7 @@ export function NavigationSplitView({
                 id={`${id}-primary`}
                 tabIndex={-1}
                 className={`lq-adaptive-primary ${sidebarContentProps?.className ?? ""}`}
-                inert={sidebarHidden}
+                inert={sidebarHidden || sidebarContentProps?.inert}
               >
                 {sidebarContent != null && typeof sidebarContent !== "boolean" && (
                   <div className="lq-adaptive-desktop-sidebar" inert={sidebarHidden}>
@@ -511,7 +522,7 @@ export function NavigationSplitView({
                   variant="glassProminent"
                   aria-label={compactSidebarCloseLabel}
                   leadingIcon={<Icon name="xmark" />}
-                  onPress={() => layout.setCompactOpen(false)}
+                  onClick={() => layout.setCompactOpen(false)}
                 />
               </div>
               <div className="lq-adaptive-compact-content">

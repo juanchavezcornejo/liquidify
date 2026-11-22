@@ -33,12 +33,8 @@
  * onError} or, absent a handler, is handed to {@link globalThis.reportError} as
  * a documented fallback — a real failure is never silently lost.
  *
- * Activation (`docs/api-conventions.md` §1): {@link ShareLinkProps.onPress |
- * onPress} is the payload-free semantic activation, firing once per
- * interaction; {@link ShareLinkProps.onClick | onClick} is the documented
- * low-level escape hatch and fires FIRST — `event.preventDefault()` there
- * suppresses `onPress` AND the share invocation. `onShare` stays a
- * *completion* callback, unaffected by that ordering.
+ * Activation calls onClick once with the native button click event. Calling
+ * preventDefault() cancels sharing. onShare reports completion or fallback.
  *
  * @example
  * ```tsx
@@ -120,27 +116,20 @@ export interface ShareLinkProps extends SizedControlProps<HTMLButtonElement>, Ti
   /** Trailing glyph, forwarded to {@link Link}. */
   readonly trailingIcon?: ReactNode
 
-  /**
-   * Semantic activation — SwiftUI's share action closure, payload-free and
-   * fired at most once per interaction (charter §1 rule 1). Fires AFTER the
-   * {@link onClick} escape hatch when it did not cancel, and immediately
-   * before the Web Share invocation. Disabled emits nothing.
-   */
-  readonly onPress?: () => void
-
-  /**
-   * Low-level native passthrough; prefer `onPress`. Fires FIRST — call
-   * `event.preventDefault()` here to suppress `onPress` **and** the share
-   * invocation (charter §1 rules 2–3).
-   */
+  /** Runs once before sharing. Calling preventDefault() cancels the share invocation. */
   readonly onClick?: (event: MouseEvent<HTMLButtonElement>) => void
 
   /**
-   * Called with {@link item} after a successful native share, AND as the
-   * fallback when the Web Share API is unavailable — the consumer's hook to copy
-   * to the clipboard, open a custom menu, or record analytics. Not called when
-   * the user cancels the native sheet. A *completion* callback, not activation
-   * — unchanged by the `onPress` addition (charter §1).
+   * Called with {@link ShareLinkProps.item | item} after `navigator.share`
+   * fulfills, or synchronously as the fallback when Web Share is unavailable.
+   * The item-only payload does not distinguish these paths or prove delivery
+   * to a recipient. A fallback can copy content or open a custom menu; do not
+   * treat every invocation as confirmed native-share completion. Not called
+   * for native cancellation (`AbortError`). Activation uses `onClick`.
+   *
+   * An exception thrown by this callback in the native promise path currently
+   * reaches `onError`; an exception in the synchronous fallback propagates.
+   * Separate outcome/error callbacks require a future additive API design.
    */
   readonly onShare?: (item: string) => void
 
@@ -211,7 +200,6 @@ export const ShareLink = ({
   children,
   leadingIcon,
   trailingIcon,
-  onPress,
   onClick,
   onShare,
   onError,
@@ -294,17 +282,9 @@ export const ShareLink = ({
       // (charter §4). ShareLink never supplies `href`, so this is always the
       // action-mode arm.
       ref={forwardedRef}
-      // The native escape hatch (charter §1 rule 2) forwards verbatim; Link's
-      // own ordering/cancellation contract (onClick fires first,
-      // preventDefault() there suppresses onPress) carries the guarantee.
-      onClick={onClick}
-      // Semantic activation (charter §1 rule 1): the consumer's onPress runs
-      // first, then the share invocation — both suppressed together by a
-      // cancelled onClick, since Link only invokes its own onPress when the
-      // escape hatch above did not call preventDefault().
-      onPress={() => {
-        onPress?.()
-        handleShare()
+      onClick={(event) => {
+        onClick?.(event)
+        if (!event.defaultPrevented) handleShare()
       }}
       aria-label={ariaLabel}
       leadingIcon={useDefaultLabel ? <Icon name="share" /> : leadingIcon}

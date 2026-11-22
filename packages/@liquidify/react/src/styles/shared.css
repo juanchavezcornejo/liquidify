@@ -218,6 +218,7 @@
 .lq-toggle:focus-visible,
 .lq-slider:focus-visible .lq-slider-track,
 .lq-stepper:focus-visible .lq-stepper-capsule,
+.lq-stepper:has(.lq-stepper-segment:focus-visible) .lq-stepper-capsule,
 .lq-disclosure-group-header:focus-visible {
   outline: var(--lq-space-2) solid var(--lq-focus-ring-color, var(--lq-color-accent));
   outline-offset: var(--lq-space-2);
@@ -227,7 +228,8 @@
    on their inner rounded surface — so suppress the root's UA default outline
    (otherwise the browser paints its own square focus box on the container). */
 .lq-slider:focus-visible,
-.lq-stepper:focus-visible {
+.lq-stepper:focus-visible,
+.lq-stepper-segment:focus-visible {
   outline: none;
 }
 
@@ -331,6 +333,7 @@
   .lq-toggle:focus-visible,
   .lq-slider:focus-visible .lq-slider-track,
   .lq-stepper:focus-visible .lq-stepper-capsule,
+  .lq-stepper:has(.lq-stepper-segment:focus-visible) .lq-stepper-capsule,
   .lq-segmented-control-label:has(.lq-segmented-control-input:focus-visible),
   .lq-text-field-shell:focus-within,
   .lq-picker-trigger:focus-visible,

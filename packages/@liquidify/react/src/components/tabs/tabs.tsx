@@ -138,12 +138,12 @@ export interface TabsProps extends TintableControlProps<HTMLDivElement> {
   readonly contentPlacement?: "top" | "bottom"
 
   /**
-   * Layout axis of the tab bar. Only `"horizontal"` is implemented in v1
-   * (spec `## Out of scope`); the root still stamps `data-orientation`.
+   * Layout axis of the tab bar. Only `"horizontal"` is supported.
+   * The previously accepted, nonfunctional `"vertical"` value has been removed.
    *
    * @defaultValue `"horizontal"`
    */
-  readonly orientation?: "horizontal" | "vertical"
+  readonly orientation?: "horizontal"
 
   /**
    * Accessible name for the bar — the `role="tablist"` in tab mode, the `<nav>`
@@ -187,6 +187,12 @@ const TabsRoot = ({
   "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledby,
 }: TabsProps): ReactElement => {
+  if (process.env.NODE_ENV !== "production" && orientation !== "horizontal") {
+    const { error: reportOrientation } = console
+    reportOrientation(
+      '[liquidify] Tabs: only orientation="horizontal" is supported; the supplied orientation is ignored.',
+    )
+  }
   const idBase = useId()
   const tabId = (itemValue: string): string => `${idBase}-tab-${itemValue}`
   const panelId = (itemValue: string): string => `${idBase}-panel-${itemValue}`
@@ -533,7 +539,7 @@ const TabsRoot = ({
   return (
     <div
       ref={ref}
-      data-orientation={orientation}
+      data-orientation="horizontal"
       data-content-placement={contentPlacement}
       data-mode={navMode ? "navigation" : undefined}
       data-disabled={disabled || undefined}

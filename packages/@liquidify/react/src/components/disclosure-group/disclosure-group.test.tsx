@@ -901,3 +901,14 @@ describeControlledStateContract<boolean>({
     },
   ],
 })
+
+it("P3 childless groups omit the unused relationship while keeping callback toggles", () => {
+  const onExpandedChange = vi.fn()
+  render(<DisclosureGroup label="Advanced" onExpandedChange={onExpandedChange} />)
+  const header = screen.getByRole("button", { name: "Advanced" })
+  expect(header).not.toHaveAttribute("aria-controls")
+  fireEvent.click(header)
+  expect(header).toHaveAttribute("aria-expanded", "true")
+  expect(header).not.toHaveAttribute("aria-controls")
+  expect(onExpandedChange).toHaveBeenCalledExactlyOnceWith(true)
+})

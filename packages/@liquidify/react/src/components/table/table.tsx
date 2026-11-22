@@ -463,7 +463,7 @@ export function Table<T = unknown>({ ref, className = "", ...props }: TableProps
       {moving.length > 0 && (
         <Button
           variant="plain"
-          onPress={() => {
+          onClick={() => {
             setMoving([])
             setStatus("")
           }}

@@ -1,3 +1,4 @@
+import { GlassPrimitive } from "@liquidify/glass"
 import { runAxeUnit } from "../../test-utils/axe-unit"
 import "../../test-utils/adaptive-browser"
 import { fireEvent, render, screen } from "@testing-library/react"
@@ -128,4 +129,205 @@ it("requests expansion from its containing layout and restores sidebar toggle fo
   expect(document.querySelector(".lq-adaptive-app")).toHaveAttribute("data-bottom-state", "expanded")
   fireEvent.focus(screen.getByRole("button", { name: "Hide sidebar" }))
   expect(document.querySelector(".lq-adaptive-app")).toHaveAttribute("data-top-state", "expanded")
+})
+
+it("hands focus from retained items to a custom restore trigger only on committed minimization", () => {
+  const onMinimizedChange = vi.fn()
+  const view = (minimized: boolean) => (
+    <>
+      <button type="button">Outside</button>
+      <MinimizableBarRegion
+        mode="independent"
+        minimized={minimized}
+        onMinimizedChange={onMinimizedChange}
+        animated={false}
+        trigger={(props) => <Button {...props}>Custom restore</Button>}
+        expandLabel="Expand"
+        items={[
+          {
+            id: "draft",
+            content: (
+              <GlassPrimitive>
+                <input aria-label="Retained draft" defaultValue="seed" />
+              </GlassPrimitive>
+            ),
+          },
+        ]}
+      />
+    </>
+  )
+  const { rerender } = render(view(false))
+  const field = screen.getByLabelText("Retained draft")
+  fireEvent.change(field, { target: { value: "edited" } })
+  field.focus()
+  rerender(view(false))
+  expect(field).toHaveFocus()
+  rerender(view(true))
+  expect(screen.getByRole("button", { name: "Expand" })).toHaveFocus()
+  expect(screen.getByLabelText("Retained draft")).toBe(field)
+  expect(field).toHaveValue("edited")
+  expect(onMinimizedChange).not.toHaveBeenCalled()
+  rerender(view(false))
+  screen.getByRole("button", { name: "Outside" }).focus()
+  rerender(view(true))
+  expect(screen.getByRole("button", { name: "Outside" })).toHaveFocus()
+})
+
+it("hands focused layout-following items to the restore trigger on committed bar minimization", () => {
+  const view = (state: "expanded" | "minimized") => (
+    <NavigationSplitView
+      bottomBar={{
+        state,
+        center: (
+          <MinimizableBarRegion
+            animated={false}
+            expandLabel="Restore layout actions"
+            items={[
+              {
+                id: "field",
+                content: (
+                  <GlassPrimitive>
+                    <input aria-label="Layout draft" />
+                  </GlassPrimitive>
+                ),
+              },
+            ]}
+          />
+        ),
+      }}
+    >
+      {null}
+    </NavigationSplitView>
+  )
+  const { rerender } = render(view("expanded"))
+  screen.getByLabelText("Layout draft").focus()
+  rerender(view("minimized"))
+  expect(screen.getByRole("button", { name: "Restore layout actions" })).toHaveFocus()
+})
+
+for (const kind of ["input", "textarea", "select"] as const) {
+  it(`skips decorative, disabled and hidden selection markers before an available ${kind}`, () => {
+    const control =
+      kind === "input" ? (
+        <input aria-label="Available" />
+      ) : kind === "textarea" ? (
+        <textarea aria-label="Available" />
+      ) : (
+        <select aria-label="Available">
+          <option>Choice</option>
+        </select>
+      )
+    render(
+      <MinimizableBarRegion
+        mode="independent"
+        defaultMinimized
+        animated={false}
+        expandLabel="Expand"
+        items={[
+          {
+            id: "content",
+            content: (
+              <GlassPrimitive>
+                <span aria-current="page">Decorative current marker</span>
+                <button type="button" disabled aria-current="page">
+                  Disabled selected
+                </button>
+                <div style={{ display: "none" }}>
+                  <button type="button" aria-current="page">
+                    CSS-hidden selected
+                  </button>
+                </div>
+                <button type="button" hidden aria-current="page">
+                  Hidden selected
+                </button>
+                {control}
+              </GlassPrimitive>
+            ),
+          },
+        ]}
+      />,
+    )
+    const trigger = screen.getByRole("button", { name: "Expand" })
+    trigger.focus()
+    fireEvent.click(trigger)
+    expect(screen.getByLabelText("Available")).toHaveFocus()
+  })
+}
+
+it("continues past a preferred candidate that cannot receive focus", () => {
+  render(
+    <MinimizableBarRegion
+      mode="independent"
+      defaultMinimized
+      animated={false}
+      expandLabel="Expand"
+      items={[
+        {
+          id: "content",
+          content: (
+            <GlassPrimitive>
+              <button type="button" aria-current="page">
+                Preferred
+              </button>
+              <input aria-label="Fallback" />
+            </GlassPrimitive>
+          ),
+        },
+      ]}
+    />,
+  )
+  const preferred = screen.getByText("Preferred")
+  vi.spyOn(preferred, "focus").mockImplementation(() => {})
+  const trigger = screen.getByRole("button", { name: "Expand" })
+  trigger.focus()
+  fireEvent.click(trigger)
+  expect(screen.getByLabelText("Fallback")).toHaveFocus()
+})
+
+it("keeps consumer-moved focus authoritative during expansion", () => {
+  render(
+    <>
+      <button type="button">Consumer target</button>
+      <MinimizableBarRegion
+        mode="independent"
+        defaultMinimized
+        animated={false}
+        expandLabel="Expand"
+        onExpandAutoFocus={() => screen.getByRole("button", { name: "Consumer target" }).focus()}
+        items={items}
+      />
+    </>,
+  )
+  const trigger = screen.getByRole("button", { name: "Expand" })
+  trigger.focus()
+  fireEvent.click(trigger)
+  expect(screen.getByRole("button", { name: "Consumer target" })).toHaveFocus()
+})
+
+it("releases its measured width when grow is enabled, including while minimized", () => {
+  const measure = vi
+    .spyOn(HTMLElement.prototype, "getBoundingClientRect")
+    .mockReturnValue({ width: 240, height: 44, x: 0, y: 0 } as DOMRect)
+  const content = (grow: boolean, minimized: boolean) => (
+    <MinimizableBarRegion
+      mode="independent"
+      grow={grow}
+      minimized={minimized}
+      items={items}
+      expandLabel="Restore"
+      animated={false}
+    />
+  )
+  const view = render(content(false, false))
+  const region = view.container.firstElementChild as HTMLElement
+  expect(region.style.minWidth).toBe("240px")
+  view.rerender(content(true, false))
+  expect(region.style.minWidth).toBe("")
+  expect(region.style.minHeight).toBe("44px")
+  view.rerender(content(false, false))
+  expect(region.style.minWidth).toBe("240px")
+  view.rerender(content(true, true))
+  expect(region.style.minWidth).toBe("")
+  view.unmount()
+  measure.mockRestore()
 })

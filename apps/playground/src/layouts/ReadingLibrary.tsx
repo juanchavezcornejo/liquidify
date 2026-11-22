@@ -124,7 +124,7 @@ export function ReadingLibrary({
           variant={destination === label ? "borderedProminent" : "plain"}
           leadingIcon={<Icon name={icon} />}
           aria-current={destination === label ? "page" : undefined}
-          onPress={() => navigate(label)}
+          onClick={() => navigate(label)}
         >
           {label}
         </Button>
@@ -160,7 +160,7 @@ export function ReadingLibrary({
                           leadingIcon={<Icon name={icon} />}
                           aria-label={label}
                           aria-current={destination === label ? "page" : undefined}
-                          onPress={() => navigate(label)}
+                          onClick={() => navigate(label)}
                         />
                       ),
                     }))}
@@ -198,12 +198,12 @@ export function ReadingLibrary({
                   open={openBar === "bottom"}
                   onOpenChange={(open) => setOpenBar(open ? "bottom" : null)}
                   items={[
-                    { id: "saved", label: "Show saved books", icon: "bookmark", onPress: () => navigate("Saved") },
+                    { id: "saved", label: "Show saved books", icon: "bookmark", onClick: () => navigate("Saved") },
                     {
                       id: "done",
                       label: "Done",
                       icon: "checkmark",
-                      onPress: () => {
+                      onClick: () => {
                         setSelected(null)
                         setQuery("")
                         setSearchOpen(false)
@@ -215,7 +215,7 @@ export function ReadingLibrary({
               ) : (
                 <Button
                   variant="glass"
-                  onPress={() => {
+                  onClick={() => {
                     setSelected(null)
                     setQuery("")
                     setSearchOpen(false)
@@ -280,7 +280,7 @@ export function ReadingLibrary({
             variant="glass"
             leadingIcon={<Icon name="chevron-left" />}
             aria-label="Back to library"
-            onPress={() => {
+            onClick={() => {
               setSelected(null)
               resetScroll()
             }}
@@ -302,7 +302,7 @@ export function ReadingLibrary({
                       label: saved.includes(selected.title) ? "Remove from saved" : "Save book",
                       icon: "bookmark",
                       pressed: saved.includes(selected.title),
-                      onPress: () =>
+                      onClick: () =>
                         setSaved((current) =>
                           current.includes(selected.title)
                             ? current.filter((name) => name !== selected.title)
@@ -313,7 +313,7 @@ export function ReadingLibrary({
                       id: "back",
                       label: "Back to library",
                       icon: "chevron-left",
-                      onPress: () => {
+                      onClick: () => {
                         setSelected(null)
                         resetScroll()
                       },
@@ -325,7 +325,7 @@ export function ReadingLibrary({
                       label: "Search books",
                       icon: "search",
                       pressed: searchOpen,
-                      onPress: () => {
+                      onClick: () => {
                         setSearchOpen(!searchOpen)
                         resetScroll()
                         if (!searchOpen) requestAnimationFrame(() => searchRef.current?.focus())
@@ -336,7 +336,7 @@ export function ReadingLibrary({
                       label: "Reverse book order",
                       icon: "chevron-up-down",
                       pressed: reversed,
-                      onPress: () => setReversed((value) => !value),
+                      onClick: () => setReversed((value) => !value),
                     },
                   ]
             }
@@ -347,7 +347,7 @@ export function ReadingLibrary({
             leadingIcon={<Icon name="bookmark" />}
             aria-label={saved.includes(selected.title) ? "Remove from saved" : "Save book"}
             aria-pressed={saved.includes(selected.title)}
-            onPress={() =>
+            onClick={() =>
               setSaved(
                 saved.includes(selected.title)
                   ? saved.filter((name) => name !== selected.title)
@@ -368,7 +368,7 @@ export function ReadingLibrary({
                     leadingIcon={<Icon name="search" />}
                     aria-label="Search books"
                     aria-expanded={searchOpen}
-                    onPress={() => {
+                    onClick={() => {
                       setSearchOpen(!searchOpen)
                       resetScroll()
                       if (!searchOpen) requestAnimationFrame(() => searchRef.current?.focus())
@@ -384,7 +384,7 @@ export function ReadingLibrary({
                     leadingIcon={<Icon name="chevron-up-down" />}
                     aria-label="Reverse book order"
                     aria-pressed={reversed}
-                    onPress={() => setReversed(!reversed)}
+                    onClick={() => setReversed(!reversed)}
                   />
                 ),
               },
@@ -462,7 +462,7 @@ export function ReadingLibrary({
                       <Button
                         variant="plain"
                         aria-label={`Read ${book.title} by ${book.author}`}
-                        onPress={() => {
+                        onClick={() => {
                           setSelected(book)
                           setOpenBar(null)
                           resetScroll()

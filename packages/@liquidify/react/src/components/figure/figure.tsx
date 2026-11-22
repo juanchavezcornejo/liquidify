@@ -1,11 +1,12 @@
 "use client"
 import { type ComponentPropsWithRef, type ReactNode, useId } from "react"
 import type { ComposedProps } from "../../liquid-component-props"
+import { nativeAttributes } from "../../shared/native-attributes"
 import type { LabelProps } from "../../shared/text-label"
 import { Text } from "../text/text"
 export interface FigureProps
   extends ComposedProps<HTMLElement>,
-    Omit<ComponentPropsWithRef<"figure">, "style" | "className" | "ref"> {
+    Omit<ComponentPropsWithRef<"figure">, "style" | "className" | "ref" | "dangerouslySetInnerHTML"> {
   /** Visible caption associated with the figure. @defaultValue `undefined` */
   readonly caption?: ReactNode
   /** Typography overrides for a plain-text caption. @defaultValue `undefined` */
@@ -16,7 +17,7 @@ export function Figure({ caption, captionProps, id, className = "", children, ..
   const captionId = `${id ?? generatedId}-caption`
   return (
     <figure
-      {...props}
+      {...nativeAttributes(props)}
       id={id}
       className={`lq-figure ${className}`}
       aria-labelledby={

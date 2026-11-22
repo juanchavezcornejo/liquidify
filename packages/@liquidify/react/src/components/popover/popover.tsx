@@ -43,8 +43,9 @@
  * </Popover>
  * ```
  */
-import type { ReactElement, ReactNode } from "react"
+import { type ReactElement, type ReactNode, useCallback, useLayoutEffect, useRef } from "react"
 import type { PresentationalProps } from "../../liquid-component-props"
+import { useMergedRefs } from "../../shared/merge-refs"
 import { Popup, type PopupPlacement } from "../../shared/popup"
 import { useControllableState } from "../../shared/use-controllable-state"
 
@@ -58,8 +59,12 @@ export type PopoverAlign = "start" | "center" | "end"
 
 /** Props for {@link Popover}. */
 export interface PopoverProps extends PresentationalProps<HTMLDivElement> {
-  /** The element that opens the popover — merged onto `Popup.Trigger` via `asChild`. */
-  readonly trigger: ReactNode
+  /**
+   * One interactive/focusable React element, merged via `Popup.Trigger asChild`.
+   * Custom components must forward injected props and the DOM ref. Fragments,
+   * text, arrays, and null are not supported.
+   */
+  readonly trigger: ReactElement
 
   /** Free-form body of the bubble. */
   readonly children: ReactNode
@@ -84,6 +89,47 @@ export interface PopoverProps extends PresentationalProps<HTMLDivElement> {
 
   /** Id of the element labelling the panel. */
   readonly "aria-labelledby"?: string
+}
+
+/** Observe the mounted Popup-owned body, including a portal attached after hydration. */
+const observeBodyOverflow = (panel: HTMLDivElement): (() => void) => {
+  // Popup.Content always supplies this direct inner body; consumer children live inside it.
+  const inner = panel.querySelector<HTMLDivElement>(":scope > .lq-popup-content-inner") as HTMLDivElement
+  const update = (): void => {
+    // A one-pixel rounding difference is not a useful scroll viewport (Firefox text metrics).
+    const scrollable = inner.scrollHeight > inner.clientHeight + 1
+    inner.toggleAttribute("data-scrollable", scrollable)
+    if (scrollable) {
+      if (inner.getAttribute("tabindex") !== "0") inner.setAttribute("tabindex", "0")
+    } else inner.removeAttribute("tabindex")
+  }
+  const resize = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(update)
+  const observeContent = (): void => {
+    resize?.disconnect()
+    resize?.observe(panel)
+    resize?.observe(inner)
+    for (const child of inner.children) resize?.observe(child)
+  }
+  update()
+  observeContent()
+  const mutations = new MutationObserver(() => {
+    observeContent()
+    update()
+  })
+  // Include consumer style/class/hidden changes, without observing our own data/tabindex writes.
+  mutations.observe(inner, {
+    childList: true,
+    characterData: true,
+    subtree: true,
+    attributes: true,
+    attributeFilter: ["style", "class", "hidden"],
+  })
+  document.fonts?.addEventListener("loadingdone", update)
+  return () => {
+    resize?.disconnect()
+    mutations.disconnect()
+    document.fonts?.removeEventListener("loadingdone", update)
+  }
 }
 
 /**
@@ -122,11 +168,47 @@ export const Popover = ({
   // (a visible labelling element wins; a default label would be redundant).
   const resolvedAriaLabel = ariaLabelledby !== undefined ? ariaLabel : (ariaLabel ?? "Popover")
 
+  const panelRef = useRef<HTMLDivElement | null>(null)
+  const stopRef = useRef<(() => void) | null>(null)
+  const openRef = useRef(resolvedOpen)
+  openRef.current = resolvedOpen
+  const stopObservation = useCallback((): void => {
+    const stop = stopRef.current
+    stopRef.current = null
+    stop?.()
+  }, [])
+  const ownPanel = useCallback(
+    (node: HTMLDivElement | null) => {
+      stopObservation()
+      panelRef.current = node
+      if (node !== null && openRef.current) stopRef.current = observeBodyOverflow(node)
+      return () => {
+        if (panelRef.current === node) {
+          stopObservation()
+          panelRef.current = null
+        }
+      }
+    },
+    [stopObservation],
+  )
+  const mergedPanelRef = useMergedRefs(ownPanel, ref)
+
+  // Ref attachment owns initial setup: defaultOpen hydration can attach the client-only
+  // portal after this component's first effect. Open edges restart an exit-held node;
+  // close/unmount/StrictMode cleanup stops observation without changing its exit pixels.
+  useLayoutEffect(() => {
+    if (!resolvedOpen) stopObservation()
+    else if (panelRef.current !== null && stopRef.current === null) {
+      stopRef.current = observeBodyOverflow(panelRef.current)
+    }
+    return stopObservation
+  }, [resolvedOpen, stopObservation])
+
   return (
     <Popup open={resolvedOpen} onOpenChange={setOpen} placement={placement} align={align} hasPopup="dialog">
       <Popup.Trigger asChild>{trigger}</Popup.Trigger>
       <Popup.Content
-        ref={ref}
+        ref={mergedPanelRef}
         role="dialog"
         closeOnFocusOut
         focusOnOpen

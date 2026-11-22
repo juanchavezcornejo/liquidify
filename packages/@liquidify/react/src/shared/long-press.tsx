@@ -154,7 +154,12 @@ export function useLongPress(onOpen: () => void): UseLongPressResult {
 
   const onKeyDown = useCallback(
     (e: KeyboardEvent): void => {
-      if (e.repeat || !OPEN_KEYS.has(e.key)) return
+      if (e.defaultPrevented || e.repeat || e.nativeEvent.isComposing || e.keyCode === 229 || !OPEN_KEYS.has(e.key))
+        return
+      // Enter/Space belong to the focused source host. Bubbled activation
+      // from an input, button or editable descendant retains native behavior;
+      // the explicit context-menu key may still open its enclosing menu.
+      if (e.key !== "ContextMenu" && e.target !== e.currentTarget) return
       e.preventDefault()
       onOpen()
     },

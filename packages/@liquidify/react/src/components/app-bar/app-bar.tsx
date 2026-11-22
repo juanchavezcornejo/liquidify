@@ -5,9 +5,15 @@ import type { ControlProps } from "../../liquid-component-props"
 import { AdaptiveBarContext } from "../../shared/adaptive-layout-context"
 import { BarLayout, type BarLayoutSlots, type LayoutSpacing } from "../bar-layout/bar-layout"
 
-export interface AppBarProps extends ControlProps<HTMLElement>, Omit<HTMLAttributes<HTMLElement>, "className"> {
+export interface AppBarProps
+  extends ControlProps<HTMLElement>,
+    Omit<HTMLAttributes<HTMLElement>, "className" | "children" | "dangerouslySetInnerHTML"> {
   /** Multiple owned elements cannot be merged onto one child. */
   asChild?: never
+  /** Compose bar content with named slots. Ordinary children are not rendered. */
+  children?: never
+  /** Raw HTML cannot replace the owned slot tree. */
+  dangerouslySetInnerHTML?: never
   placement: "top" | "bottom"
   slots: BarLayoutSlots
   gap?: LayoutSpacing
@@ -17,9 +23,12 @@ export interface AppBarProps extends ControlProps<HTMLElement>, Omit<HTMLAttribu
 /** Both application bars share one slot structure and their native landmark. */
 export function AppBar({ placement, slots, gap = "compact", ref, className = "", ...props }: AppBarProps) {
   const Element = placement === "top" ? "header" : "footer"
+  // Preserve native attributes while protecting the owned slot tree for untyped callers.
+  const attributes = { ...props }
+  Reflect.deleteProperty(attributes, "dangerouslySetInnerHTML")
   return (
     <AdaptiveBarContext.Provider value={placement}>
-      <Element {...props} ref={ref} className={`lq-adaptive-bar ${className}`}>
+      <Element {...attributes} ref={ref} className={`lq-adaptive-bar ${className}`}>
         <BarLayout
           gap={slots.gap ?? gap}
           start={slots.start}

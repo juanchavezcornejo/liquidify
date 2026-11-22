@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react"
-import { createRef } from "react"
+import { createRef, useState } from "react"
 import { renderToString } from "react-dom/server"
 import { expect, it, vi } from "vitest"
 import { runAxeUnit } from "../../test-utils/axe-unit"
@@ -754,4 +754,39 @@ it("clears a hovered row once when the data table is unmounted", () => {
     [true, items[0]],
     [false, items[0]],
   ])
+})
+
+it("retains selected/expanded descendant IDs while collapsed cell subtrees remount", () => {
+  function DraftCell({ item }: { item: Item }) {
+    const [count, setCount] = useState(0)
+    return (
+      <button type="button" onClick={() => setCount(count + 1)}>
+        {item.name} local {count}
+      </button>
+    )
+  }
+  const child = { ...required(items[1]), children: [required(items[2])] }
+  const tree = [{ ...required(items[0]), children: [child] }]
+  render(
+    <Table<Item>
+      {...base}
+      items={tree}
+      getChildren={(item) => item.children}
+      columns={[{ id: "name", label: "Name", header: "Name", renderCell: (item) => <DraftCell item={item} /> }]}
+      selectionMode="multiple"
+      defaultValue={["b", "c"]}
+      defaultExpandedRows={["a", "b"]}
+    />,
+  )
+  const original = screen.getByRole("button", { name: "Bo local 0" })
+  fireEvent.click(original)
+  expect(screen.getByRole("button", { name: "Bo local 1" })).toBe(original)
+  fireEvent.click(screen.getByRole("button", { name: "Collapse Ada" }))
+  expect(original).not.toBeInTheDocument()
+  expect(screen.queryByRole("checkbox", { name: "Select Bo" })).toBeNull()
+  fireEvent.click(screen.getByRole("button", { name: "Expand Ada" }))
+  expect(screen.getByRole("button", { name: "Bo local 0" })).not.toBe(original)
+  expect(screen.getByRole("checkbox", { name: "Select Bo" })).toBeChecked()
+  expect(screen.getByRole("checkbox", { name: "Select Cy" })).toBeChecked()
+  expect(screen.getByRole("button", { name: "Collapse Bo" })).toHaveAttribute("aria-expanded", "true")
 })

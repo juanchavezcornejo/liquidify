@@ -101,3 +101,30 @@ for (const theme of ["light", "dark"] as const) {
     )
   }
 }
+
+test("disabled middle activation is canceled while enabled links keep native popup behavior @browser-matrix", async ({
+  page,
+  context,
+}) => {
+  await page.goto("/iframe.html?id=controls-list--navigation-links&viewMode=story")
+  const disabled = page.getByRole("link", { name: "Disabled destination" })
+  const enabled = page.getByRole("link", { name: "Enabled destination" })
+  await expect(disabled).toHaveAttribute("aria-disabled", "true")
+  await page.evaluate(() => {
+    document.addEventListener("auxclick", (event) => {
+      document.documentElement.dataset.auxPrevented = String(event.defaultPrevented)
+    })
+  })
+  const bounds = await disabled.boundingBox()
+  if (!bounds) throw new Error("Disabled native anchor is not visible")
+  // Click hardware coordinates: Playwright correctly refuses its enabled-only locator action on aria-disabled links.
+  await page.mouse.click(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2, { button: "middle" })
+  await expect(page.locator("html")).toHaveAttribute("data-aux-prevented", "true")
+  expect(context.pages()).toHaveLength(1)
+  const popup = context.waitForEvent("page")
+  await enabled.click({ button: "middle" })
+  const opened = await popup
+  await expect(page.locator("html")).toHaveAttribute("data-aux-prevented", "false")
+  expect(context.pages()).toHaveLength(2)
+  await opened.close()
+})

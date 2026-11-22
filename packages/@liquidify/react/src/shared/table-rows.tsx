@@ -172,7 +172,7 @@ export function TableRows<T>({
                     variant="plain"
                     aria-label={expanded.includes(row.id) ? labels.collapseRow(rowName) : labels.expandRow(rowName)}
                     aria-expanded={expanded.includes(row.id)}
-                    onPress={() =>
+                    onClick={() =>
                       setExpanded(
                         expanded.includes(row.id) ? expanded.filter((key) => key !== row.id) : [...expanded, row.id],
                       )
@@ -247,7 +247,7 @@ export function TableRows<T>({
                     onKeyDown={() => {
                       suppressPress.current = false
                     }}
-                    onPress={() => {
+                    onClick={() => {
                       if (suppressPress.current) {
                         suppressPress.current = false
                         return
@@ -267,7 +267,7 @@ export function TableRows<T>({
                       key={position}
                       variant="plain"
                       disabled={!validDrop(row, position, moving)}
-                      onPress={() => void drop(row, position, moving, payload(moving))}
+                      onClick={() => void drop(row, position, moving, payload(moving))}
                     >
                       {labels.dropRow(rowName, position)}
                     </Button>

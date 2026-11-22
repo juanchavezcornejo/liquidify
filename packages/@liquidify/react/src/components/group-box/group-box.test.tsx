@@ -446,7 +446,7 @@ describe("GroupBox — type contracts", () => {
     expectTypeOf<GroupBoxProps>().not.toHaveProperty("defaultValue")
     expectTypeOf<GroupBoxProps>().not.toHaveProperty("onChange")
     expectTypeOf<GroupBoxProps>().not.toHaveProperty("items")
-    expectTypeOf<GroupBoxProps>().not.toHaveProperty("onPress")
+    expectTypeOf<GroupBoxProps>().not.toHaveProperty("onClick")
   })
 })
 

@@ -59,7 +59,7 @@ export function TableColumnControls<T>({
               column.disabledCustomization?.includes("reorder") ||
               ordered[index - 1]?.disabledCustomization?.includes("reorder")
             }
-            onPress={() => moveColumn(column, -1)}
+            onClick={() => moveColumn(column, -1)}
           >
             {labels.moveColumn(column.label, "earlier")}
           </Button>
@@ -70,7 +70,7 @@ export function TableColumnControls<T>({
               column.disabledCustomization?.includes("reorder") ||
               ordered[index + 1]?.disabledCustomization?.includes("reorder")
             }
-            onPress={() => moveColumn(column, 1)}
+            onClick={() => moveColumn(column, 1)}
           >
             {labels.moveColumn(column.label, "later")}
           </Button>

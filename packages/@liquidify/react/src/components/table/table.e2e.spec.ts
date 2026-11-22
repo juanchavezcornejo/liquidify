@@ -438,3 +438,28 @@ test("Table lift handles narrow RTL scrolling, dark mode and text zoom @browser-
   await expect(page.getByRole("button", { name: "Name ↑" })).toBeFocused()
   await expect(page.getByRole("button", { name: "Name ↑" })).not.toHaveCSS("outline-style", "none")
 })
+
+test("row collapse retains ID selection and remounts caller cell state (L-008) @browser-matrix", async ({
+  page,
+}, testInfo) => {
+  await page.goto("/iframe.html?id=controls-table--row-lifecycle&viewMode=story")
+  const draft = page.getByRole("button", { name: "Draft local 0" })
+  await draft.click()
+  const edited = page.getByRole("button", { name: "Draft local 1" })
+  await edited.focus()
+  await page.getByRole("button", { name: "External collapse" }).evaluate((node) => (node as HTMLButtonElement).click())
+  await expect(edited).toHaveCount(0)
+  // Observe the native removal destination without inventing a new table focus policy.
+  await testInfo.attach("focus-after-external-collapse", {
+    body: JSON.stringify(
+      await page.evaluate(() => ({
+        tag: document.activeElement?.tagName,
+        text: document.activeElement?.textContent?.slice(0, 160),
+      })),
+    ),
+    contentType: "application/json",
+  })
+  await page.getByRole("button", { name: "Expand Ada" }).click()
+  await expect(page.getByRole("button", { name: "Draft local 0" })).toBeVisible()
+  await expect(page.getByRole("checkbox", { name: "Select Draft" })).toBeChecked()
+})

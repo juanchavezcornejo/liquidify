@@ -11,11 +11,11 @@
  * as a plain presentational primitive: a fully transparent background the
  * diagonal test-stripes show straight through.
  *
- * The root is a column flex container (`align-items: center`). Every slot —
- * icon, title, description, and the freeform {@link EmptyStateProps.children |
- * children} — is a direct flex child, so `children` (typically the primary /
- * secondary `<Button>`s) inherits the same column alignment as the copy above
- * it without any special-casing. `children` role: `accessory` (a
+ * The root is a column flex container (`align-items: center`). Its direct
+ * children are the optional icon, the body (title and description), and the
+ * optional actions wrapper containing {@link EmptyStateProps.children |
+ * children}. The body and actions use their own column groups and gaps.
+ * `children` role: `accessory` (a
  * supplementary recovery-actions slot beside the prop-driven title/
  * description; charter §8 applicability row).
  *
@@ -35,9 +35,9 @@
  * Spec: LQ-tbd. Geometry, colour, and typography resolve entirely through
  * `var(--lq-*)` tokens in `styles.css`; no raw units live in source
  * (ADR-0003). Title/description render as native heading/text elements (rather
- * than through the shared `Text`/`TextLabel` primitives) so they can carry the
- * `id`s the `role="region"` accessibility wiring needs — `Text` does not yet
- * accept an `id` prop or a heading `as` value. The resolved typography is
+ * than through the shared `Text`/`TextLabel` primitives) to retain this fixed
+ * body/actions anatomy and component-owned naming IDs. `Text` also supports
+ * native IDs and heading elements; using it is not required here. Typography is
  * byte-for-byte the same `--lq-font-size-title2` / `--lq-font-weight-bold` /
  * `--lq-color-label-*` tokens `Text` would apply — a documented token-parity
  * case (charter §2 rule 5), so no `labelProps`/`descriptionProps` seam is
@@ -70,6 +70,13 @@ export interface EmptyStateProps extends ControlProps {
   readonly title: string
 
   /**
+   * Semantic title element, independent of its existing visual styling.
+   * Choose the level that fits the surrounding document outline.
+   * @defaultValue `"h2"`
+   */
+  readonly headingAs?: "h1" | "h2" | "h3" | "h4" | "h5" | "h6"
+
+  /**
    * Secondary explanatory copy (SwiftUI `description: () -> Text?`). A
    * string/number renders through the component's own token-styled text
    * element; a `ReactNode` passes through unwrapped.
@@ -86,9 +93,8 @@ export interface EmptyStateProps extends ControlProps {
   /**
    * Freeform slot the caller composes their own content into (SwiftUI
    * `actions: () -> Actions`) — typically `<Button>`s, e.g.
-   * `variant="borderedProminent"` for the primary action. Rendered as a direct
-   * flex child so it respects the root's column alignment; EmptyState enforces
-   * no structure on it.
+   * `variant="borderedProminent"` for the primary action. Rendered inside the
+   * component's actions wrapper; the caller owns the supplied content.
    */
   readonly children?: ReactNode
 }
@@ -118,6 +124,7 @@ export interface EmptyStateProps extends ControlProps {
 export const EmptyState = ({
   className,
   title,
+  headingAs: Title = "h2",
   description,
   icon,
   children,
@@ -149,9 +156,9 @@ export const EmptyState = ({
         </span>
       ) : null}
       <div className="lq-empty-state-body">
-        <h2 id={titleId} className="lq-empty-state-title">
+        <Title id={titleId} className="lq-empty-state-title">
           {title}
-        </h2>
+        </Title>
         {hasDescription ? (
           <div id={descriptionId} className="lq-empty-state-description">
             {description}

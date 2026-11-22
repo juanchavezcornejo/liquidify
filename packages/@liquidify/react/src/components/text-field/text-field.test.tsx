@@ -52,6 +52,99 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
+describe("TextField — IME keyboard shortcuts (C-010)", () => {
+  it.each([
+    { isComposing: true, keyCode: 13 },
+    { isComposing: false, keyCode: 229 },
+  ])("does not submit a composition-confirming Enter: %j", (nativeState) => {
+    const onSubmit = vi.fn()
+    const onKeyDown = vi.fn()
+    render(<TextField aria-label="Query" defaultValue="候補" onSubmit={onSubmit} onKeyDown={onKeyDown} />)
+    const field = screen.getByRole("textbox", { name: "Query" })
+    expect(fireEvent.keyDown(field, { key: "Enter", ...nativeState })).toBe(true)
+    expect(onKeyDown).toHaveBeenCalledTimes(1)
+    expect(onSubmit).not.toHaveBeenCalled()
+  })
+
+  it.each([false, true])("does not clear a composing Escape (multiline=%s)", (multiline) => {
+    const onClear = vi.fn()
+    const onChange = vi.fn()
+    const props = {
+      "aria-label": "Query",
+      defaultValue: "候補",
+      clearable: true as const,
+      clearLabel: "Clear query",
+      onClear,
+      onChange,
+    }
+    render(multiline ? <TextField {...props} multiline /> : <TextField {...props} />)
+    const field = screen.getByRole("textbox", { name: "Query" })
+    expect(fireEvent.keyDown(field, { key: "Escape", isComposing: true })).toBe(true)
+    expect(field).toHaveValue("候補")
+    expect(onClear).not.toHaveBeenCalled()
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it("does not clear Escape with the browser composition key-code fallback", () => {
+    const onClear = vi.fn()
+    render(<TextField aria-label="Query" defaultValue="候補" clearable clearLabel="Clear query" onClear={onClear} />)
+    const field = screen.getByRole("textbox", { name: "Query" })
+    fireEvent.keyDown(field, { key: "Escape", keyCode: 229 })
+    expect(field).toHaveValue("候補")
+    expect(onClear).not.toHaveBeenCalled()
+  })
+
+  it("submits the committed string after composition ends and preserves normal Escape", () => {
+    const onSubmit = vi.fn()
+    const onClear = vi.fn()
+    render(
+      <TextField
+        aria-label="Query"
+        defaultValue="候"
+        clearable
+        clearLabel="Clear query"
+        onSubmit={onSubmit}
+        onClear={onClear}
+      />,
+    )
+    const field = screen.getByRole("textbox", { name: "Query" })
+    fireEvent.compositionStart(field)
+    fireEvent.change(field, { target: { value: "候補" } })
+    fireEvent.keyDown(field, { key: "Enter", isComposing: true })
+    expect(onSubmit).not.toHaveBeenCalled()
+    fireEvent.compositionEnd(field, { data: "候補" })
+    expect(fireEvent.keyDown(field, { key: "Enter" })).toBe(true)
+    expect(onSubmit).toHaveBeenCalledExactlyOnceWith("候補")
+    expect(fireEvent.keyDown(field, { key: "Escape" })).toBe(false)
+    expect(field).toHaveValue("")
+    expect(onClear).toHaveBeenCalledTimes(1)
+  })
+
+  it("continues to respect native onKeyDown cancellation", () => {
+    const onSubmit = vi.fn()
+    const onClear = vi.fn()
+    const onKeyDown = vi.fn((event: { preventDefault: () => void }) => event.preventDefault())
+    render(
+      <TextField
+        aria-label="Query"
+        defaultValue="候補"
+        clearable
+        clearLabel="Clear query"
+        onSubmit={onSubmit}
+        onClear={onClear}
+        onKeyDown={onKeyDown}
+      />,
+    )
+    const field = screen.getByRole("textbox", { name: "Query" })
+    fireEvent.keyDown(field, { key: "Enter" })
+    fireEvent.keyDown(field, { key: "Escape" })
+    expect(onKeyDown).toHaveBeenCalledTimes(2)
+    expect(onSubmit).not.toHaveBeenCalled()
+    expect(onClear).not.toHaveBeenCalled()
+    expect(field).toHaveValue("候補")
+  })
+})
+
 // ---------------------------------------------------------------------------
 // 1. DOM anatomy — wrapper div + native input
 // ---------------------------------------------------------------------------
@@ -938,7 +1031,16 @@ describe("TextField — clearable", () => {
     const onChange = vi.fn()
     const onClear = vi.fn()
     const user = userEvent.setup()
-    render(<TextField aria-label="Search" clearable clearLabel="Clear text" defaultValue="abc" onChange={onChange} onClear={onClear} />)
+    render(
+      <TextField
+        aria-label="Search"
+        clearable
+        clearLabel="Clear text"
+        defaultValue="abc"
+        onChange={onChange}
+        onClear={onClear}
+      />,
+    )
     await user.click(screen.getByRole("button", { name: "Clear text" }))
     const input = screen.getByRole("textbox", { name: "Search" }) as HTMLInputElement
     expect(input.value).toBe("")
@@ -970,7 +1072,9 @@ describe("TextField — clearable", () => {
 
   it("the clear button is available on the multiline branch", async () => {
     const user = userEvent.setup()
-    const { container } = render(<TextField aria-label="Bio" multiline clearable clearLabel="Clear text" defaultValue="abc" />)
+    const { container } = render(
+      <TextField aria-label="Bio" multiline clearable clearLabel="Clear text" defaultValue="abc" />,
+    )
     await user.click(screen.getByRole("button", { name: "Clear text" }))
     expect((container.querySelector("textarea") as HTMLTextAreaElement).value).toBe("")
   })
@@ -983,7 +1087,14 @@ describe("TextField — clearable", () => {
 
   it("a composed search field has no axe violations", async () => {
     const { container } = render(
-      <TextField aria-label="Search components" type="search" icon={<svg />} clearable clearLabel="Clear text" defaultValue="abc" />,
+      <TextField
+        aria-label="Search components"
+        type="search"
+        icon={<svg />}
+        clearable
+        clearLabel="Clear text"
+        defaultValue="abc"
+      />,
     )
     expect(await runAxeUnit(container)).toEqual([])
   })
@@ -1027,7 +1138,16 @@ describe("TextField — keyboard contract", () => {
     const onChange = vi.fn()
     const onClear = vi.fn()
     const user = userEvent.setup()
-    render(<TextField aria-label="Search" clearable clearLabel="Clear text" defaultValue="abc" onChange={onChange} onClear={onClear} />)
+    render(
+      <TextField
+        aria-label="Search"
+        clearable
+        clearLabel="Clear text"
+        defaultValue="abc"
+        onChange={onChange}
+        onClear={onClear}
+      />,
+    )
     const input = screen.getByRole("textbox", { name: "Search" }) as HTMLInputElement
     await user.click(input)
     await user.keyboard("{Escape}")
@@ -1087,7 +1207,8 @@ describe("TextField — keyboard contract", () => {
     render(
       <TextField
         aria-label="Search"
-        clearable clearLabel="Clear text"
+        clearable
+        clearLabel="Clear text"
         defaultValue="abc"
         onClear={onClear}
         onKeyDown={(event) => event.preventDefault()}
@@ -1122,7 +1243,9 @@ describe("TextField — keyboard contract", () => {
 
   it("Escape does not clear a readOnly field", () => {
     const onClear = vi.fn()
-    render(<TextField aria-label="Search" clearable clearLabel="Clear text" defaultValue="abc" readOnly onClear={onClear} />)
+    render(
+      <TextField aria-label="Search" clearable clearLabel="Clear text" defaultValue="abc" readOnly onClear={onClear} />,
+    )
     const input = screen.getByRole("textbox", { name: "Search" }) as HTMLInputElement
     fireEvent.keyDown(input, { key: "Escape" })
     expect(onClear).not.toHaveBeenCalled()

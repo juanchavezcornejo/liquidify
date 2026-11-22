@@ -107,7 +107,7 @@ describe("Stepper — ARIA spinbutton contract", () => {
     const onIncrement = vi.fn()
     const onDecrement = vi.fn()
     render(<Stepper aria-label={LABEL} onIncrement={onIncrement} onDecrement={onDecrement} />)
-    const sb = screen.getByRole("spinbutton", { name: LABEL })
+    const sb = screen.getByRole("group", { name: LABEL })
     expect(sb).not.toHaveAttribute("aria-valuenow")
     expect(sb).not.toHaveAttribute("aria-valuemin")
     expect(sb).not.toHaveAttribute("aria-valuemax")
@@ -323,6 +323,69 @@ describe("Stepper — controlled", () => {
 // 6. Callback-only mode
 // ---------------------------------------------------------------------------
 describe("Stepper — callback-only mode", () => {
+  it("has no blocking axe violations as a named callback group (C-002)", async () => {
+    const { container } = render(<Stepper aria-label={LABEL} onIncrement={vi.fn()} onDecrement={vi.fn()} />)
+    expect(await runAxeUnit(container)).toEqual([])
+  })
+
+  it("exposes a labelled group with native keyboard actions (C-002)", async () => {
+    const onIncrement = vi.fn()
+    const onDecrement = vi.fn()
+    const ref = createRef<HTMLDivElement>()
+    render(<Stepper ref={ref} aria-label={LABEL} onIncrement={onIncrement} onDecrement={onDecrement} />)
+    const group = screen.getByRole("group", { name: LABEL })
+    expect(ref.current).toBe(group)
+    expect(group).toHaveAttribute("tabindex", "-1")
+    expect(group).not.toHaveAttribute("aria-valuenow")
+    expect(screen.queryByRole("spinbutton")).not.toBeInTheDocument()
+    await userEvent.tab()
+    expect(screen.getByRole("button", { name: `${LABEL}, Decrement` })).toHaveFocus()
+    await userEvent.keyboard("{Enter}")
+    expect(onDecrement).toHaveBeenCalledTimes(1)
+    await userEvent.tab()
+    expect(screen.getByRole("button", { name: `${LABEL}, Increment` })).toHaveFocus()
+    await userEvent.keyboard(" ")
+    expect(onIncrement).toHaveBeenCalledTimes(1)
+    expect(onDecrement).toHaveBeenCalledTimes(1)
+  })
+
+  it.each(["Increment", "Decrement"] as const)("only tabs to an available %s callback (C-002)", async (action) => {
+    const callback = vi.fn()
+    const props = action === "Increment" ? { onIncrement: callback } : { onDecrement: callback }
+    render(
+      <>
+        <Stepper aria-label={LABEL} {...props} />
+        <button type="button">After</button>
+      </>,
+    )
+    const absent = action === "Increment" ? "Decrement" : "Increment"
+    expect(screen.getByRole("button", { name: `${LABEL}, ${absent}` })).toBeDisabled()
+    await userEvent.tab()
+    expect(screen.getByRole("button", { name: `${LABEL}, ${action}` })).toHaveFocus()
+    await userEvent.keyboard("{Enter}")
+    expect(callback).toHaveBeenCalledTimes(1)
+    await userEvent.tab()
+    expect(screen.getByRole("button", { name: "After" })).toHaveFocus()
+  })
+
+  it("disabled callback mode has no keyboard action (C-002)", async () => {
+    const onIncrement = vi.fn()
+    const onDecrement = vi.fn()
+    render(
+      <>
+        <Stepper aria-label={LABEL} disabled onIncrement={onIncrement} onDecrement={onDecrement} />
+        <button type="button">After</button>
+      </>,
+    )
+    expect(screen.getByRole("group", { name: LABEL })).toHaveAttribute("tabindex", "-1")
+    expect(screen.getByRole("button", { name: `${LABEL}, Decrement` })).toBeDisabled()
+    expect(screen.getByRole("button", { name: `${LABEL}, Increment` })).toBeDisabled()
+    await userEvent.tab()
+    expect(screen.getByRole("button", { name: "After" })).toHaveFocus()
+    expect(onIncrement).not.toHaveBeenCalled()
+    expect(onDecrement).not.toHaveBeenCalled()
+  })
+
   it("pressing + fires onIncrement (not onChange)", () => {
     const onIncrement = vi.fn()
     const onDecrement = vi.fn()
@@ -787,4 +850,107 @@ describeControlledStateContract<number>({
       interact: () => fireEvent.click(screen.getByRole("button", { name: `${LABEL}, Increment` })),
     },
   ],
+})
+
+describe("P2 Stepper editing lifecycle", () => {
+  it("balances an edit on unmount using the latest callback", () => {
+    const first = vi.fn(),
+      latest = vi.fn()
+    const view = render(labelled({ defaultValue: 5, onEditingChanged: first }))
+    const inc = screen.getByRole("button", { name: /Increment/ })
+    fireEvent.pointerDown(inc, { pointerId: 1 })
+    view.rerender(labelled({ defaultValue: 5, onEditingChanged: latest }))
+    view.unmount()
+    expect(first.mock.calls).toEqual([[true]])
+    expect(latest.mock.calls).toEqual([[false]])
+  })
+  it("ends once on disable and ignores idle end edges", () => {
+    const edit = vi.fn()
+    const view = render(labelled({ defaultValue: 5, onEditingChanged: edit }))
+    const inc = screen.getByRole("button", { name: /Increment/ })
+    fireEvent.pointerUp(inc, { pointerId: 1 })
+    expect(edit).not.toHaveBeenCalled()
+    fireEvent.pointerDown(inc, { pointerId: 1 })
+    view.rerender(labelled({ defaultValue: 5, disabled: true, onEditingChanged: edit }))
+    fireEvent.pointerCancel(inc, { pointerId: 1 })
+    expect(edit.mock.calls).toEqual([[true], [false]])
+  })
+})
+
+describe("P2 approved interrupted Stepper press cancellation", () => {
+  it.each([false, true])(
+    "cancels a stale native click after disable/re-enable (callback=%s), then accepts a fresh press",
+    (callback) => {
+      const change = vi.fn(),
+        edit = vi.fn()
+      const props = callback ? { onIncrement: change } : { defaultValue: 5, onChange: change }
+      const view = render(<Stepper aria-label="Quantity" {...props} onEditingChanged={edit} />)
+      const increment = screen.getByRole("button", { name: "Quantity, Increment" })
+      fireEvent.pointerDown(increment, { pointerId: 1 })
+      view.rerender(<Stepper aria-label="Quantity" {...props} disabled onEditingChanged={edit} />)
+      view.rerender(<Stepper aria-label="Quantity" {...props} onEditingChanged={edit} />)
+      fireEvent.pointerUp(increment, { pointerId: 1 })
+      fireEvent.click(increment, { detail: 1 })
+      expect(change).not.toHaveBeenCalled()
+      expect(edit.mock.calls).toEqual([[true], [false]])
+      fireEvent.pointerDown(increment, { pointerId: 1 })
+      fireEvent.pointerUp(increment, { pointerId: 1 })
+      fireEvent.click(increment, { detail: 1 })
+      expect(change).toHaveBeenCalledTimes(1)
+      expect(edit.mock.calls).toEqual([[true], [false], [true], [false]])
+    },
+  )
+  it.each([false, true])(
+    "preserves keyboard activation while an interrupted pointer remains held (callback=%s)",
+    async (callback) => {
+      const user = userEvent.setup(),
+        change = vi.fn()
+      const props = callback ? { onIncrement: change } : { defaultValue: 5, onChange: change }
+      const view = render(<Stepper aria-label="Quantity" {...props} />)
+      const increment = screen.getByRole("button", { name: "Quantity, Increment" })
+      fireEvent.pointerDown(increment, { pointerId: 1 })
+      view.rerender(<Stepper aria-label="Quantity" {...props} disabled />)
+      view.rerender(<Stepper aria-label="Quantity" {...props} />)
+      increment.focus()
+      await user.keyboard("{Enter}")
+      expect(change).toHaveBeenCalledTimes(1)
+      fireEvent.pointerUp(increment, { pointerId: 1 })
+      fireEvent.click(increment, { detail: 1 })
+      expect(change).toHaveBeenCalledTimes(1)
+    },
+  )
+})
+
+describe("P3 finite Stepper overflow", () => {
+  it.each([
+    [1e308, "ArrowUp"],
+    [-1e308, "ArrowDown"],
+    [1e308, "PageUp"],
+    [-1e308, "PageDown"],
+  ])("keeps an unbounded overflow request at %s for %s", (value, key) => {
+    const change = vi.fn()
+    render(<Stepper aria-label="Extreme" defaultValue={value as number} step={1e308} onChange={change} />)
+    const stepper = screen.getByRole("spinbutton", { name: "Extreme" })
+    fireEvent.keyDown(stepper, { key })
+    expect(change).not.toHaveBeenCalled()
+    expect(Number(stepper.getAttribute("aria-valuenow"))).toBe(value)
+  })
+  it.each([
+    [0, 1.5e308, 1e308, "PageUp", 1.5e308],
+    [-1.5e308, 0, -1e308, "PageDown", -1.5e308],
+  ])("saturates overflow toward the finite directional bound", (min, max, value, key, expected) => {
+    const change = vi.fn()
+    render(
+      <Stepper
+        aria-label="Extreme"
+        min={min as number}
+        max={max as number}
+        defaultValue={value as number}
+        step={1e308}
+        onChange={change}
+      />,
+    )
+    fireEvent.keyDown(screen.getByRole("spinbutton", { name: "Extreme" }), { key })
+    expect(change).toHaveBeenCalledExactlyOnceWith(expected)
+  })
 })

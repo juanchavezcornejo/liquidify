@@ -58,7 +58,16 @@
  * ```
  */
 import { useGlass } from "@liquidify/glass"
-import { type ChangeEvent, type ReactElement, type ReactNode, type Ref, useId, useLayoutEffect, useRef } from "react"
+import {
+  type ChangeEvent,
+  type ReactElement,
+  type ReactNode,
+  type Ref,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react"
 import type { ControlProps } from "../../liquid-component-props"
 import { type LabelProps, TextLabel } from "../../shared/text-label"
 import { useControllableState } from "../../shared/use-controllable-state"
@@ -75,12 +84,18 @@ export type { ControlProps } from "../../liquid-component-props"
  * mapping this interface implements.
  */
 export interface ColorPickerProps extends ControlProps<HTMLDivElement> {
+  /** Explicit accessible name for the native color input. */
+  readonly "aria-label"?: string
+
+  /** IDs naming the native input; takes precedence over aria-label and the visible label. */
+  readonly "aria-labelledby"?: string
+
   /**
    * Visible label content — a string/number routes through the shared `Text`
    * primitive (`color="inherit"`, ADR-0028); an element (e.g.
    * `Label(systemImage:)`) passes through unwrapped. Required for an
    * accessible name unless an explicit `aria-label`/`aria-labelledby` is
-   * supplied via the inherited props.
+   * supplied explicitly. Hidden element labels need an explicit naming prop.
    */
   readonly label?: ReactNode
 
@@ -216,6 +231,13 @@ const normaliseColour = (raw: string): string | null => {
   return alpha < 1 ? `${opaque}${channel(alpha)}` : opaque
 }
 
+// Equality uses canonical color space while public hex payload serialization
+// stays unchanged: opaque 8-digit hex and its 6-digit form represent one color.
+const comparableColour = (raw: string, supportsOpacity: boolean): string => {
+  const colour = normaliseColour(raw) ?? SEED_DEFAULT
+  return !supportsOpacity || (colour.length === 9 && colour.endsWith("ff")) ? colour.slice(0, RGB_HEX_LENGTH) : colour
+}
+
 /**
  * The `alpha` content attribute (HTML Living Standard, 2025) is not yet in
  * `@types/react`'s `InputHTMLAttributes`. It is applied through this narrowly
@@ -239,6 +261,8 @@ export const ColorPicker = ({
   disabled = false,
   className,
   ref,
+  "aria-label": ariaLabel,
+  "aria-labelledby": ariaLabelledby,
 }: ColorPickerProps): ReactElement => {
   // Obligatory glass engine seam (ADR-0012, D3): ColorPicker paints no glass —
   // the rim is a gradient, the disc a fill, and the picker surface belongs to
@@ -252,6 +276,8 @@ export const ColorPicker = ({
     value,
     defaultValue: defaultValue ?? SEED_DEFAULT,
     onChange,
+    shouldNotify: (next, previous) =>
+      comparableColour(next, supportsOpacity) !== comparableColour(previous, supportsOpacity),
     componentName: "ColorPicker",
     propName: "value",
   })
@@ -268,7 +294,9 @@ export const ColorPicker = ({
   const inputId = useId()
   const wellRef = useRef<HTMLSpanElement | null>(null)
   const inputRef = useRef<HTMLInputElement | null>(null)
+  const [nativeRequest, reconcileNativeRequest] = useState(0)
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: nativeRequest reconciles a rejected controlled native change.
   useLayoutEffect(() => {
     // The selected colour is the runtime carve-out (ADR-0003): write it onto the
     // well through the DOM API — not a JSX `style` object (which
@@ -283,11 +311,12 @@ export const ColorPicker = ({
     // so a `value` prop would look stale to React on every single render and be
     // reassigned mid-interaction — reaching into a platform picker the user is
     // still dragging. Comparing in canonical space instead, the hex is pushed in
-    // only when the control's colour has genuinely diverged (a parent-driven
-    // change), and never in response to the control's own reporting.
+    // only when the committed colour genuinely differs. Native requests also
+    // trigger reconciliation so a rejecting parent cannot leave a stale value.
     const input = inputRef.current
-    if (input !== null && normaliseColour(input.value) !== colour) input.value = colour
-  }, [colour])
+    if (input !== null && comparableColour(input.value, supportsOpacity) !== comparableColour(colour, supportsOpacity))
+      input.value = colour
+  }, [colour, nativeRequest, supportsOpacity])
 
   // The control's own change — live during a drag inside the platform picker
   // (both `input` and `change` arrive; a repeat of the same colour is dropped by
@@ -300,6 +329,10 @@ export const ColorPicker = ({
     const next = normaliseColour(e.currentTarget.value)
     if (next === null) return
     setValue(next)
+    // React batches this render with synchronous parent acceptance. Accepted
+    // live steps compare equal and never write into an active OS picker; a
+    // rejected/transformed request is reconciled to the committed prop before paint.
+    reconcileNativeRequest((request) => request + 1)
   }
 
   const stringLabel = typeof label === "string" || typeof label === "number" ? String(label) : undefined
@@ -330,8 +363,8 @@ export const ColorPicker = ({
           className="lq-color-picker-input"
           defaultValue={colour}
           disabled={disabled}
-          aria-labelledby={labelsHidden ? undefined : labelId}
-          aria-label={labelsHidden ? stringLabel : undefined}
+          aria-labelledby={ariaLabelledby ?? (ariaLabel === undefined && !labelsHidden ? labelId : undefined)}
+          aria-label={ariaLabel ?? (labelsHidden ? stringLabel : undefined)}
           onChange={onColourInput}
           {...(supportsOpacity ? ALPHA_ATTR : {})}
         />

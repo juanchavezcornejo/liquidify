@@ -52,7 +52,7 @@ top-level groups, in fixed vertical order:
    `<Icon name="bookmark" />`). Always decorative. Optional.
 2. **Body** (`.lq-empty-state-body`) — a nested column group carrying the
    tight intra-copy gap, holding:
-   - **Title** — the accessible name; a heading-level (`h2`) node bearing the
+   - **Title** — the accessible name; a heading-level (`h2` by default) node bearing the
      `id` referenced by the root's `aria-labelledby`. Required.
    - **Description** (optional) — secondary explanatory copy, a string or a
      `ReactNode`, bearing the `id` referenced by `aria-describedby`.
@@ -117,6 +117,7 @@ are each independently optional (see States).
 ```ts
 interface EmptyStateProps extends ControlProps {
   title: string
+  headingAs?: "h1" | "h2" | "h3" | "h4" | "h5" | "h6"
   description?: ReactNode
   icon?: ReactNode
   children?: ReactNode
@@ -129,13 +130,13 @@ target policy of §4 rule 2.
 
 EmptyState is a documented token-parity case (charter §2 rule 5): it exposes
 **no** `labelProps`/`descriptionProps`. `title` and `description` render
-outside `Text`/`TextLabel` because those primitives cannot carry the
-heading-level `id`/`as` the `role="region"` (`aria-labelledby`/
-`aria-describedby`) wiring requires; their typography is byte-for-byte the
+as native nodes to retain the fixed body/actions anatomy and component-owned
+`aria-labelledby`/`aria-describedby` IDs. `Text` also supports native IDs and
+heading elements; it is not required for this composition. Typography uses the
 tokens `<Text variant="title2" weight="bold" color="primary">` and `<Text
 variant="body" color="secondary">` apply, so no per-instance typography seam
-is exposed. Should `Text` later accept `id` + heading `as`, EmptyState gains
-`labelProps`/`descriptionProps` (charter §2 applicability row).
+is exposed. `headingAs` accepts `h1` through `h6`, defaults to `h2`, and changes
+only the semantic title element. The title class and visual tokens stay the same.
 
 ## States
 
@@ -175,7 +176,7 @@ EmptyState has no interactive hit target of its own to clamp — the 44pt
   `selected`, or any other controlled/uncontrolled axis — ADR-0015's
   controlled triad does not apply. It takes no `onChange`; it is a pure
   function of `title`/`icon`/`description`/`children`. EmptyState takes no
-  `value`/`onChange`/`onPress` and exposes no callbacks; the ten-case
+  `value`/`onChange`/`onClick` and exposes no callbacks; the ten-case
   controlled matrix (§8/§9) is N/A and is asserted-absent by test, not merely
   omitted.
 - **Pointer / keyboard / drag:** none intrinsic. Every observable interaction
@@ -202,7 +203,7 @@ EmptyState has no interactive hit target of its own to clamp — the 44pt
   the root is a static `region`. "Search" is a composed `described` state, not
   a variant or a live-region mode.
 - **Title:** the primary accessible name, rendered as a heading-level element
-  (`h2` in v1; see Out of scope) bearing the `id` the root's `aria-labelledby`
+  (`h2` by default; `headingAs` selects `h1`–`h6`) bearing the `id` the root's `aria-labelledby`
   targets.
 - **Description:** associated via `aria-describedby` → description `id` when a
   `description` is supplied; omitted from `aria-describedby` when absent.
@@ -254,8 +255,7 @@ selectors, never inline `style`.
   `--lq-color-label-secondary-{light,dark}` (same grey both themes) —
   byte-for-byte `<Text variant="body" color="secondary">`.
 - **Token-parity case (charter §2 rule 5):** `title`/`description` render
-  outside `Text`/`TextLabel` (they need the heading-level `id`/`as` those
-  primitives don't yet accept) but apply the exact tokens above — no
+  as native nodes in the fixed component anatomy, using the exact tokens above — no
   `labelProps`/`descriptionProps` seam is exposed; see §Variants.
 - **Icons:** `bookmark`, `search`, and `wifi.slash` are self-drawn glyphs in
   `icon.tsx`'s `ICON_GLYPHS` registry (permissively-licensed or self-drawn
@@ -335,9 +335,6 @@ catalog.
 - **Structured `primaryAction`/`secondaryAction` props** — `children` is a
   generic `ReactNode` slot; the caller enforces the prominent-vs-plain
   hierarchy itself by choosing Button variants.
-- **Custom heading level** — the title always renders at a fixed heading
-  level (`h2`) in v1; a `headingLevel` override for nesting inside a
-  document's heading outline is deferred.
 - **Glass material** — EmptyState renders no glass surface of its own;
   `material`/`perf` are not exposed (`ControlProps`, not `PresentationalProps`).
 - **`tint`** — not exposed; no `.tint(...)` in the SwiftUI source, and the

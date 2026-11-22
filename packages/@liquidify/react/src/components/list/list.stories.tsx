@@ -19,10 +19,10 @@ function ListGallery() {
       >
         <List aria-label="Settings">
           <List.Section header="Preferences" footer={opened ? "Appearance opened" : "Choose a preference"}>
-            <List.Item label="Appearance" detail={appearance} disclosure onPress={() => setOpened(true)} />
+            <List.Item label="Appearance" detail={appearance} disclosure onClick={() => setOpened(true)} />
             <List.Item label="Documentation" href="https://liquidify.dev" disclosure />
             <List.Item label="Version" detail="1.0" />
-            <List.Item label="Unavailable" onPress={() => {}} disabled />
+            <List.Item label="Unavailable" onClick={() => {}} disabled />
           </List.Section>
         </List>
       </StoryBlock>
@@ -51,3 +51,24 @@ const meta = { title: "Controls/List", component: ListGallery } satisfies Meta<t
 export default meta
 type Story = StoryObj<typeof meta>
 export const Default: Story = {}
+
+/** Native anchors retain their destinations while disabled activation is suppressed. */
+export const NavigationLinks: Story = {
+  render: () => (
+    <List aria-label="Navigation activation">
+      <List.Section>
+        <List.Item
+          label="Disabled destination"
+          href="/iframe.html?id=controls-list--navigation-links&amp;viewMode=story#disabled"
+          target="_blank"
+          disabled
+        />
+        <List.Item
+          label="Enabled destination"
+          href="/iframe.html?id=controls-list--navigation-links&amp;viewMode=story#enabled"
+          target="_blank"
+        />
+      </List.Section>
+    </List>
+  ),
+}

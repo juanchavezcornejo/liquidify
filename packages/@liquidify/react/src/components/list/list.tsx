@@ -75,21 +75,19 @@ export interface ListNavigationItemProps extends ItemContentProps, ControlProps<
   readonly disabled?: boolean
   readonly disclosure?: boolean
   readonly value?: never
-  readonly onPress?: never
   /** Low-level native passthrough; use for router integration and cancellation. */
   readonly onClick?: (event: MouseEvent<HTMLAnchorElement>) => void
 }
 
 /** A native button, including a row that opens a deeper settings screen. */
 export interface ListActionItemProps extends ItemContentProps, ControlProps<HTMLButtonElement> {
-  readonly onPress: () => void
   readonly disabled?: boolean
   readonly disclosure?: boolean
   readonly href?: never
   readonly value?: never
   readonly target?: never
-  /** Low-level native passthrough; prefer onPress. */
-  readonly onClick?: (event: MouseEvent<HTMLButtonElement>) => void
+  /** Runs once when the action row is activated. */
+  readonly onClick: (event: MouseEvent<HTMLButtonElement>) => void
 }
 
 /** A native radio option inside a List with selectionMode="single". */
@@ -97,7 +95,6 @@ export interface ListSelectionItemProps extends ItemContentProps, ControlProps<H
   readonly value: string
   readonly disabled?: boolean
   readonly href?: never
-  readonly onPress?: never
   readonly onClick?: never
   readonly target?: never
   readonly disclosure?: never
@@ -106,7 +103,6 @@ export interface ListSelectionItemProps extends ItemContentProps, ControlProps<H
 /** A read-only row, excluded from the tab sequence. */
 export interface ListStaticItemProps extends ItemContentProps, ControlProps<HTMLLIElement> {
   readonly href?: never
-  readonly onPress?: never
   readonly onClick?: never
   readonly value?: never
   readonly target?: never
@@ -138,7 +134,11 @@ function validateItems(children: ReactNode, component: unknown, owner: string) {
 
 const hasContent = (node: ReactNode) => node != null && node !== false && node !== true && node !== ""
 
-const Item = (props: ListItemProps): ReactElement => {
+function Item(props: ListNavigationItemProps): ReactElement
+function Item(props: ListActionItemProps): ReactElement
+function Item(props: ListSelectionItemProps): ReactElement
+function Item(props: ListStaticItemProps): ReactElement
+function Item(props: ListItemProps): ReactElement {
   const selection = useContext(Selection)
   const {
     label,
@@ -153,7 +153,6 @@ const Item = (props: ListItemProps): ReactElement => {
     href,
     target,
     value,
-    onPress,
     onClick,
     disabled = false,
     disclosure = false,
@@ -208,6 +207,9 @@ const Item = (props: ListItemProps): ReactElement => {
           target={target}
           rel={target === "_blank" ? "noopener noreferrer" : undefined}
           aria-disabled={disabled || undefined}
+          onAuxClick={(event) => {
+            if (disabled) event.preventDefault()
+          }}
           onClick={(event) => {
             if (disabled) {
               event.preventDefault()
@@ -221,7 +223,7 @@ const Item = (props: ListItemProps): ReactElement => {
       </li>
     )
   }
-  if (onPress !== undefined) {
+  if (onClick !== undefined) {
     return (
       <li className={rowClass} data-disabled={disabled || undefined}>
         <button
@@ -235,7 +237,6 @@ const Item = (props: ListItemProps): ReactElement => {
           onClick={(event) => {
             if (disabled) return
             ;(onClick as ListActionItemProps["onClick"])?.(event)
-            if (!event.defaultPrevented) onPress()
           }}
         >
           {content}

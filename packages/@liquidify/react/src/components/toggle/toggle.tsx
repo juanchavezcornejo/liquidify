@@ -50,11 +50,10 @@ import {
   useRef,
 } from "react"
 import type { LiquidTintValue, SizedControlProps, TintableControlProps } from "../../liquid-component-props"
-import { CheckboxFace } from "../../shared/checkbox-face"
-import { PressableContent } from "../../shared/pressable-surface"
-import { type LabelProps, TextLabel } from "../../shared/text-label"
-import { Thumb } from "../../shared/thumb"
-import { Track } from "../../shared/track"
+import { useForwardedRef } from "../../shared/merge-refs"
+import type { LabelProps } from "../../shared/text-label"
+import { ToggleContent } from "../../shared/toggle-content"
+import { toggleThumbCenter, toggleThumbFraction } from "../../shared/toggle-geometry"
 import { useControllableState } from "../../shared/use-controllable-state"
 import type { Size } from "../../sizing"
 
@@ -234,7 +233,7 @@ export interface ToggleProps
    * trailing click is swallowed rather than re-evaluated — documented as NOT
    * click-cancellable. Either way `onClick` still fires exactly once per
    * interaction (the synthesised-click swallow is preserved for drags).
-   * Toggle has no `onPress` — its activation IS the value change.
+   * Value changes are reported through onChange.
    */
   readonly onClick?: MouseEventHandler<HTMLButtonElement>
 }
@@ -255,27 +254,10 @@ const DRAG_DEADZONE = 0.06
 const FLIP_SLIDE_DELAY_MS = 130
 
 /**
- * Toggle — the glass on/off switch of `\@liquidify/react`.
- *
- * Renders a native `<button role="switch">` (the track) wrapping a single
- * `GlassPrimitive material="clear"` thumb. The flood/slide/contract motion is
- * the engine {@link useLiquidLens} controller bound to the thumb; the
- * track-fill and thumb geometry are pure CSS off `--lq-lens-progress` /
- * `--lq-lens-x`, so there is no JS layout animation. Controlled or uncontrolled
- * per ADR-0015; keyboard `Space` / `Enter` flip; `:focus-visible` ring.
- *
+ * Toggle — the glass switch, checkbox or button control.
+ * Native activation and gesture ownership share one root; ToggleContent keeps
+ * the fixed anatomy described above without introducing a wrapper.
  * @param props - See {@link ToggleProps}.
- *
- * @remarks
- * - Named export only. No default export (ADR, biome).
- * - Styling tokens-only (ADR-0003). The lens custom properties are written by
- *   the engine; CSS consumes them.
- * - Glass surface via `useGlass()`; the thumb glass via `GlassPrimitive`.
- *
- * @example
- * ```tsx
- * <Toggle checked={dark} onChange={setDark} aria-label="Dark mode" tint="blue" />
- * ```
  */
 export const Toggle = ({
   children,
@@ -306,12 +288,17 @@ export const Toggle = ({
     propName: "checked",
   })
 
-  const trackRef = useRef<HTMLButtonElement>(null)
+  const [trackRef, setRef] = useForwardedRef<HTMLButtonElement>(forwardedRef)
   const thumbRef = useRef<HTMLDivElement>(null)
   const seeded = useRef(false)
   // Guards against a double-flip: a pointer gesture sets this so the trailing
   // synthesised click is swallowed (A8).
   const pointerHandled = useRef(false)
+  // Disabling can release capture before the physical pointer is released. If
+  // re-enabled while that pointer is still held, its eventual native click is
+  // still part of the cancelled gesture. Keep this separate from drag-settle
+  // click deduplication; keyboard/programmatic clicks (detail=0) remain valid.
+  const cancelledPointers = useRef(new Set<number>())
   // A plain (non-moved) pointer tap grabbed the lens in onPointerDown but
   // committed nothing in onPointerUp — it is awaiting its trailing click. If
   // the consumer preventDefault()s that click, the lens must still settle
@@ -323,7 +310,7 @@ export const Toggle = ({
   // A drag spans multiple events; refs (not state) so updates do not re-render
   // mid-gesture. `moved` distinguishes a tap (flip) from a drag (settle to the
   // crossed side); `fraction` carries the live thumb centre.
-  const drag = useRef({ active: false, moved: false, startFraction: CENTER_OFF, fraction: CENTER_OFF })
+  const drag = useRef({ active: false, pointerId: 0, moved: false, startFraction: CENTER_OFF, fraction: CENTER_OFF })
 
   // Slider-like feel: a snappy grow with the travel spring carrying the slide
   // (tuned in the engine-v2 bench, LQ-514). Bound to the thumb — Toggle has no
@@ -337,34 +324,10 @@ export const Toggle = ({
     props: { className: glassClassName, ...glassAttrs },
   } = useGlass({ className, material: "clear", perf: "high" })
 
-  const setRef = (node: HTMLButtonElement | null): void => {
-    trackRef.current = node
-    if (typeof forwardedRef === "function") forwardedRef(node)
-    else if (forwardedRef !== null && forwardedRef !== undefined) {
-      ;(forwardedRef as { current: HTMLButtonElement | null }).current = node
-    }
-  }
-
-  // Map a 0..1 fraction to the absolute thumb-CENTRE in px (the engine's
-  // --lq-lens-x unit). The thumb centre travels between `thumb-w/2 + hPad` (off)
-  // and `trackW − off` (on), so BOTH rounded ends rest the SAME `hPad` clear of
-  // the rim — an explicit horizontal rest-pad, not incidentally re-derived from
-  // the vertical gap. hPad is kept EQUAL to the vertical gap `(track-h − thumb-h)
-  // /2` (the `--lq-toggle-hpad` token mirrors `--lq-toggle-pad` in CSS), so the
-  // resting pill sits in a uniform ring: left/right end-gap == top/bottom gap.
-  // The track is widened in CSS so the wide pill has travel room, not a tighter
-  // rim. Falls back to the raw fraction when the rect is unmeasurable (jsdom
-  // 0×0), so the lens still receives a finite value under test.
-  const thumbCenterPx = useCallback((fraction: number): number => {
-    const track = trackRef.current?.getBoundingClientRect()
-    const thumb = thumbRef.current?.getBoundingClientRect()
-    /* v8 ignore next -- jsdom getBoundingClientRect is 0×0, so this guard is the path exercised under test; real browsers always measure a non-zero track post-mount */
-    if (track === undefined || thumb === undefined || track.width === 0) return fraction
-    const hPad = (track.height - thumb.height) / 2
-    const off = thumb.width / 2 + hPad
-    const on = track.width - off
-    return off + fraction * (on - off)
-  }, [])
+  const thumbCenterPx = useCallback(
+    (fraction: number) => toggleThumbCenter(trackRef.current, thumbRef.current, fraction),
+    [trackRef],
+  )
 
   // Re-key on `on`: seed immediately on first paint, then glide on every later
   // change — controlled OR uncontrolled — so a parent-driven flip repositions the
@@ -403,14 +366,28 @@ export const Toggle = ({
     lens?.release()
   }
 
-  // The pointer's x as a 0..1 fraction of the track width — the threshold the
-  // drag handlers reason about (mapped to px via thumbCenterPx for the lens).
-  const thumbFraction = (clientX: number): number => {
-    const rect = trackRef.current?.getBoundingClientRect()
-    /* v8 ignore next -- getBoundingClientRect resolves once the track is mounted, and every pointer handler fires post-mount; the undefined/zero-width guard is unreachable under test (jsdom rects are 0×0, exercised via the explicit width===0 branch below) */
-    if (rect === undefined || rect.width === 0) return drag.current.fraction
-    return Math.max(0, Math.min(1, (clientX - rect.left) / rect.width))
-  }
+  const thumbFraction = (clientX: number): number =>
+    toggleThumbFraction(trackRef.current, clientX, drag.current.fraction)
+
+  // Disabling interrupts ownership before any later captured event can commit.
+  useEffect(() => {
+    if (!disabled) return
+    const active = drag.current
+    const interrupted = active.active || tapPending.current
+    if (interrupted) cancelledPointers.current.add(active.pointerId)
+    active.active = false
+    active.moved = false
+    tapPending.current = false
+    pointerHandled.current = false
+    window.clearTimeout(flipTimer.current)
+    if (trackRef.current?.hasPointerCapture?.(active.pointerId)) {
+      trackRef.current.releasePointerCapture(active.pointerId)
+    }
+    if (interrupted) {
+      lens?.moveTo(thumbCenterPx(on ? CENTER_ON : CENTER_OFF))
+      lens?.release()
+    }
+  }, [disabled, lens, on, thumbCenterPx, trackRef])
 
   // Variant/state resolution — the checkbox tri-state overlay + tint auto-default.
   const isCheckbox = variant === "checkbox"
@@ -457,6 +434,7 @@ export const Toggle = ({
         // Escape hatch (charter §1): the consumer's onClick fires first, on
         // every click event dispatched to the root — a pointer tap's trailing
         // click, or the browser's own click synthesis on Space.
+        if (disabled) return
         onClick?.(e)
         // preventDefault() suppresses THIS click's flip (and, transitively,
         // onChange). A plain pointer tap defers its commit to this click (see
@@ -473,6 +451,20 @@ export const Toggle = ({
           return
         }
         tapPending.current = false
+        const clickPointer =
+          "pointerId" in e.nativeEvent && typeof e.nativeEvent.pointerId === "number"
+            ? e.nativeEvent.pointerId
+            : undefined
+        if (
+          e.detail > 0 &&
+          (clickPointer === undefined
+            ? cancelledPointers.current.size > 0
+            : cancelledPointers.current.has(clickPointer))
+        ) {
+          if (clickPointer === undefined) cancelledPointers.current.clear()
+          else cancelledPointers.current.delete(clickPointer)
+          return
+        }
         // A drag settle already committed synchronously in onPointerUp — its
         // trailing click is swallowed here (not retroactively cancellable,
         // documented). A plain tap did NOT commit in onPointerUp, so its
@@ -483,7 +475,11 @@ export const Toggle = ({
         // concrete `onChange(true)` (WAI-ARIA APG default, O3); otherwise it
         // flips the underlying boolean.
         if (isCheckbox) {
-          setOn(mixed ? true : !on)
+          // A mixed overlay is a distinct user intent even when its backing
+          // boolean is already true. Preserve ordinary no-op suppression in
+          // every other path, including cancelled pointer taps.
+          if (mixed && on) onChange?.(true)
+          else setOn(mixed ? true : !on)
           return
         }
         flip(!on)
@@ -505,24 +501,31 @@ export const Toggle = ({
         // A second pointer landing mid-gesture (multi-touch) must not re-grab
         // the lens or reset the drag (F19) — the first pointer keeps
         // ownership until its gesture resolves.
-        if (drag.current.active) return
+        if (disabled || drag.current.active) return
+        cancelledPointers.current.delete(e.pointerId)
         e.currentTarget.setPointerCapture(e.pointerId)
         const startFraction = thumbFraction(e.clientX)
-        drag.current = { active: true, moved: false, startFraction, fraction: on ? CENTER_ON : CENTER_OFF }
+        drag.current = {
+          active: true,
+          pointerId: e.pointerId,
+          moved: false,
+          startFraction,
+          fraction: on ? CENTER_ON : CENTER_OFF,
+        }
         lens?.grab() // press = grow the lens in place, like the slider
       }}
       onPointerMove={(e: PointerEvent<HTMLButtonElement>) => {
         const d = drag.current
-        if (!d.active) return
+        if (disabled || !d.active || d.pointerId !== e.pointerId) return
         const fraction = thumbFraction(e.clientX)
         if (!d.moved && Math.abs(fraction - d.startFraction) < DRAG_DEADZONE) return
         d.moved = true
         d.fraction = fraction
         lens?.moveTo(thumbCenterPx(fraction), { follow: true }) // lens follows the pointer, smoothed
       }}
-      onPointerUp={() => {
+      onPointerUp={(e) => {
         const d = drag.current
-        if (!d.active) return
+        if (disabled || !d.active || d.pointerId !== e.pointerId) return
         d.active = false
         if (d.moved) {
           // A drag settle commits synchronously here — documented as NOT
@@ -544,36 +547,33 @@ export const Toggle = ({
           tapPending.current = true
         }
       }}
-      onPointerCancel={() => {
+      onLostPointerCapture={(e) => {
+        if (!drag.current.active || drag.current.pointerId !== e.pointerId) return
+        cancelledPointers.current.add(e.pointerId)
+        drag.current.active = false
+        tapPending.current = false
+        lens?.moveTo(thumbCenterPx(on ? CENTER_ON : CENTER_OFF))
+        lens?.release()
+      }}
+      onPointerCancel={(e) => {
+        if (!drag.current.active || drag.current.pointerId !== e.pointerId) return
+        cancelledPointers.current.add(e.pointerId)
         // A cancelled gesture (scroll steal, focus loss) settles back to the
         // current resolved state rather than committing a half-drag.
         drag.current.active = false
-        settle(on)
+        lens?.moveTo(thumbCenterPx(on ? CENTER_ON : CENTER_OFF))
+        lens?.release()
       }}
     >
-      {isCheckbox ? (
-        // Checkbox anatomy (spec ## Anatomy): leading box + state glyph, then the
-        // trailing label. No thumb / no liquid-lens — the Track/Thumb are absent.
-        <CheckboxFace state={dataState} labelProps={labelProps}>
-          {children}
-        </CheckboxFace>
-      ) : (
-        <>
-          {/* button variant: render the visible label content (icon/text/icon+text)
-              inside the pill capsule. The thumb is still in the DOM for engine
-              binding but is hidden via CSS — the capsule fill IS the visual. */}
-          {variant === "button" && children !== undefined ? (
-            <PressableContent className="lq-toggle-btn-label">
-              <TextLabel variant="body" color="inherit" {...labelProps}>
-                {children}
-              </TextLabel>
-            </PressableContent>
-          ) : null}
-          <Track className="lq-toggle-indicator-track">
-            <Thumb ref={thumbRef} className="lq-toggle-thumb" coatClassName="lq-toggle-coat" />
-          </Track>
-        </>
-      )}
+      <ToggleContent
+        checkbox={isCheckbox}
+        state={dataState}
+        labelProps={labelProps}
+        variant={variant}
+        thumbRef={thumbRef}
+      >
+        {children}
+      </ToggleContent>
     </button>
   )
 }

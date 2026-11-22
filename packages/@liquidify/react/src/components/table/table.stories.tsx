@@ -213,7 +213,7 @@ function WorldTable({
                 leadingIcon={<Icon name="trash" />}
                 aria-label="Remove last country"
                 disabled={data.length === 0}
-                onPress={() => {
+                onClick={() => {
                   setData(data.slice(0, -1))
                   setMessage("Last country removed")
                 }}
@@ -222,7 +222,7 @@ function WorldTable({
                 variant="borderless"
                 leadingIcon={<Icon name="share" />}
                 aria-label="Share countries"
-                onPress={() => setMessage("Share countries requested")}
+                onClick={() => setMessage("Share countries requested")}
               />
             </>
           ),
@@ -232,13 +232,13 @@ function WorldTable({
                 variant="borderless"
                 leadingIcon={<Icon name="info.circle" />}
                 aria-label="About countries"
-                onPress={() => setMessage("Country data demonstrates table presentation")}
+                onClick={() => setMessage("Country data demonstrates table presentation")}
               />
               <Button
                 variant="borderless"
                 leadingIcon={<Icon name="ellipsis.circle" />}
                 aria-label="More actions"
-                onPress={() => setMessage("Additional actions requested")}
+                onClick={() => setMessage("Additional actions requested")}
               />
             </>
           ),
@@ -270,3 +270,33 @@ export const World: StoryObj<typeof meta> = {
     </StoryBlock>
   ),
 }
+
+function LocalDraft({ name }: { name: string }) {
+  const [count, setCount] = useState(0)
+  return (
+    <button type="button" onClick={() => setCount(count + 1)}>
+      {name} local {count}
+    </button>
+  )
+}
+function RowLifecycleExample() {
+  const [expanded, setExpanded] = useState<readonly string[]>(["a"])
+  return (
+    <>
+      <Button onClick={() => setExpanded([])}>External collapse</Button>
+      <Table<Row>
+        caption="Lifecycle"
+        items={rows}
+        getRowId={(row) => row.id}
+        getRowLabel={(row) => row.name}
+        getChildren={(row) => row.children}
+        selectionMode="multiple"
+        defaultValue={["a1"]}
+        expandedRows={expanded}
+        onExpandedRowsChange={setExpanded}
+        columns={[{ id: "name", label: "Name", header: "Name", renderCell: (row) => <LocalDraft name={row.name} /> }]}
+      />
+    </>
+  )
+}
+export const RowLifecycle: StoryObj<typeof meta> = { render: () => <RowLifecycleExample /> }

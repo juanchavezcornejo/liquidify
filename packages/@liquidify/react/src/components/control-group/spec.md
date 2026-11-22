@@ -46,7 +46,7 @@ variant for a continuous pill. No group variant prop promises unimplemented styl
 | `.disabled(_:)` | `disabled` | Native fieldset plus Button context, ancestor disabled always wins. |
 | `.buttonStyle(.glassProminent)` inspiration | `prominent` | Explicit group extension; shared tinted material and Button motion tokens, not a SwiftUI ControlGroup modifier. |
 | Web presentation | `separators` | Optional decorative dividers; does not change action semantics. |
-| Child `Button(action:)` | Child `Button onPress` | Existing API charter; no group activation callback. |
+| Child `Button(action:)` | Child `Button onClick` | Existing API charter; no group activation callback. |
 | Web composition | `className`, `ref`, `aria-describedby` | Ref targets HTMLFieldSetElement. No asChild. |
 
 ## States

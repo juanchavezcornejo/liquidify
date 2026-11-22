@@ -34,6 +34,11 @@
  * never as a shared component.
  *
  * @remarks
+ * Form is a layout group, not a native `<form>`: it owns no submit, reset,
+ * validation, or field serialization behavior. Applications own those flows.
+ * TextField/TextEditor can expose native field names and constraints; Picker's
+ * private radio names are implementation details, not a serialization API.
+ *
  * Spec: LQ-tbd. Geometry and colour resolve entirely through `var(--lq-*)`
  * tokens via plain element/class selectors in `styles.css`; no raw units live
  * in source (ADR-0003). `title`/`header` and `footer` route through the shared

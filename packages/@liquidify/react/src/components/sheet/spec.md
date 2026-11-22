@@ -248,3 +248,11 @@ case, light + dark) on Chromium across the five viewport widths; device-emulated
 ---
 
 **Spec sign-off:** Juan Chavez · 2026-07-14 · LQ-721 (Phase-3 §6.4 migration)
+
+
+### Invalid detent fractions
+
+Finite fraction values retain the existing0..1 clamp. NaN and either infinity
+resolve to the named large detent, currently100dvh. No new warning or dismissal
+request is emitted. Existing drag settlement and controlled refusal behavior
+remain unchanged.

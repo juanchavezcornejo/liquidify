@@ -1055,3 +1055,11 @@ describe("Tabs — navigation mode: press feel (bloom only, no drag)", () => {
     }
   })
 })
+
+it("P2 O-10 ignores unsupported untyped orientation and diagnoses the removed contract", () => {
+  const diagnostic = vi.spyOn(console, "error").mockImplementation(() => {})
+  const { container } = render(labelled({ orientation: "vertical" as "horizontal" }))
+  expect(container.querySelector(".lq-tabs")).toHaveAttribute("data-orientation", "horizontal")
+  expect(diagnostic).toHaveBeenCalledWith(expect.stringContaining('only orientation="horizontal"'))
+  diagnostic.mockRestore()
+})

@@ -32,7 +32,7 @@ function MorphDemo() {
             keepMounted
             className="lq-morph-demo-action"
           >
-            <Button ref={firstAction} variant="plain" aria-label="Search" onPress={() => setState("compact")}>
+            <Button ref={firstAction} variant="plain" aria-label="Search" onClick={() => setState("compact")}>
               <Icon name="search" />
             </Button>
           </GlassMorphItem>
@@ -43,7 +43,7 @@ function MorphDemo() {
             keepMounted
             className="lq-morph-demo-action"
           >
-            <Button variant="plain" aria-label="Save" aria-pressed={saved} onPress={() => setSaved(!saved)}>
+            <Button variant="plain" aria-label="Save" aria-pressed={saved} onClick={() => setSaved(!saved)}>
               <Icon name="bookmark" />
             </Button>
           </GlassMorphItem>
@@ -54,7 +54,7 @@ function MorphDemo() {
             keepMounted
             className="lq-morph-demo-action"
           >
-            <Button variant="plain" aria-label="Sort" onPress={() => setState("united")}>
+            <Button variant="plain" aria-label="Sort" onClick={() => setState("united")}>
               <Icon name="chevron-up-down" />
             </Button>
           </GlassMorphItem>
@@ -66,7 +66,7 @@ function MorphDemo() {
             keepMounted
             className="lq-morph-demo-compact"
           >
-            <Button variant="plain" aria-label="Expand actions" onPress={() => setState("separated")}>
+            <Button variant="plain" aria-label="Expand actions" onClick={() => setState("separated")}>
               <Icon name="square-grid-2x2" />
               Actions
             </Button>
@@ -79,7 +79,7 @@ function MorphDemo() {
             key={value}
             variant={state === value ? "glass" : "plain"}
             aria-pressed={state === value}
-            onPress={() => setState(value)}
+            onClick={() => setState(value)}
           >
             {value}
           </Button>
@@ -122,7 +122,7 @@ function MorphCase({
         variant="glass"
         aria-expanded={expanded}
         aria-controls={id}
-        onPress={() => setExpanded(!expanded)}
+        onClick={() => setExpanded(!expanded)}
       >
         {expanded ? "Collapse" : "Uncollapse"}
       </Button>
@@ -197,13 +197,13 @@ function ActionCase({ controlGroup = false }: { controlGroup?: boolean }) {
             {controlGroup ? (
               <ControlGroup aria-label="Editing actions">
                 {actions.map((action) => (
-                  <Button key={action} onPress={() => setLastAction(action)}>
+                  <Button key={action} onClick={() => setLastAction(action)}>
                     {action}
                   </Button>
                 ))}
               </ControlGroup>
             ) : (
-              <Button variant="glass" aria-label="Actions" onPress={expand}>
+              <Button variant="glass" aria-label="Actions" onClick={expand}>
                 <Icon name="square-grid-2x2" />
               </Button>
             )}
@@ -213,7 +213,7 @@ function ActionCase({ controlGroup = false }: { controlGroup?: boolean }) {
               <Button
                 variant="glass"
                 aria-label={controlGroup ? undefined : action}
-                onPress={() => setLastAction(action)}
+                onClick={() => setLastAction(action)}
               >
                 {controlGroup ? action : actionIcons[action]}
               </Button>
@@ -269,7 +269,7 @@ export const ButtonToTextFieldAndClose: StoryObj = {
       {(expanded, collapse, expand) => (
         <>
           <GlassMorphItem morphId="search-button" sourceId="search-field" present={!expanded} keepMounted>
-            <Button variant="glass" aria-label="Search" onPress={expand}>
+            <Button variant="glass" aria-label="Search" onClick={expand}>
               <Icon name="search" />
             </Button>
           </GlassMorphItem>
@@ -283,7 +283,7 @@ export const ButtonToTextFieldAndClose: StoryObj = {
             <TextField aria-label="Search" placeholder="Search…" />
           </GlassMorphItem>
           <GlassMorphItem morphId="close" sourceId="search-button" present={expanded} keepMounted>
-            <Button variant="glass" aria-label="Close search" onPress={collapse}>
+            <Button variant="glass" aria-label="Close search" onClick={collapse}>
               <Icon name="xmark" />
             </Button>
           </GlassMorphItem>
@@ -316,7 +316,7 @@ function ExpandableSurfaces({ side }: { side: "top" | "bottom" }) {
           variant="glass"
           aria-expanded={open}
           aria-controls={`morph-content-${side}`}
-          onPress={() => setOpen(!open)}
+          onClick={() => setOpen(!open)}
         >
           {open ? "Close" : "Open"} {side === "top" ? "upward" : "downward"}
         </Button>
@@ -326,14 +326,14 @@ function ExpandableSurfaces({ side }: { side: "top" | "bottom" }) {
           <TextField aria-label={`${side} search`} placeholder="Keep a draft here…" clearable />
         </GlassMorphItem>
         <GlassMorphItem morphId="save" sourceId="trigger" present={open}>
-          <Button variant="glassProminent" tint="indigo" aria-pressed={saved} onPress={() => setSaved(!saved)}>
+          <Button variant="glassProminent" tint="indigo" aria-pressed={saved} onClick={() => setSaved(!saved)}>
             {saved ? "Saved" : "Save"}
           </Button>
         </GlassMorphItem>
         <GlassMorphItem morphId="panel" sourceId="trigger" present={open} keepMounted>
           <Panel label="Draft details">
             <TextField aria-label={`${side} title`} placeholder="Title" />
-            <Button variant="plain" onPress={() => setOpen(false)}>
+            <Button variant="plain" onClick={() => setOpen(false)}>
               Done
             </Button>
           </Panel>

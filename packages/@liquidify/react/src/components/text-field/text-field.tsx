@@ -151,16 +151,6 @@ interface TextFieldChromeProps {
   readonly onClear?: () => void
 }
 
-/** A visible clear action always has an explicitly supplied accessible name. */
-type TextFieldClearProps =
-  | {
-      /** Show a clear button for a nonempty editable value. */
-      readonly clearable: boolean
-      /** Accessible name of the clear button, required when clearing is enabled. */
-      readonly clearLabel: string
-    }
-  | { readonly clearable?: false; readonly clearLabel?: never }
-
 /**
  * Props for the **single-line** branch of {@link TextFieldProps} — the SwiftUI
  * `TextField(_:text:)` / `SecureField(_:text:)` analogue. Renders a native
@@ -215,7 +205,8 @@ export interface TextFieldSingleLineProps
    * `.onSubmit { … }` analogue and the search field's submit affordance.
    * Native form submission is untouched (the component never calls
    * `preventDefault`). Never fires while `disabled` or `readOnly`, nor when a
-   * caller's {@link TextFieldSingleLineProps.onKeyDown} prevented the event.
+   * caller's {@link TextFieldSingleLineProps.onKeyDown} prevented the event,
+   * or while an IME composition is being confirmed.
    *
    * Single-line only — multiline `Enter` inserts a newline.
    */
@@ -313,13 +304,34 @@ export interface TextFieldMultilineProps
   readonly onSubmit?: never
 }
 
+interface TextFieldSingleLineClearProps extends TextFieldSingleLineProps {
+  readonly clearable: boolean
+  readonly clearLabel: string
+}
+interface TextFieldSingleLinePlainProps extends TextFieldSingleLineProps {
+  readonly clearable?: false
+  readonly clearLabel?: never
+}
+interface TextFieldMultilineClearProps extends TextFieldMultilineProps {
+  readonly clearable: boolean
+  readonly clearLabel: string
+}
+interface TextFieldMultilinePlainProps extends TextFieldMultilineProps {
+  readonly clearable?: false
+  readonly clearLabel?: never
+}
+
 /**
  * Props for the {@link TextField} component — a discriminated union on
  * `multiline` (charter §6 rule 2: a behavioural mode is a union, never a
  * `variant` value). See {@link TextFieldSingleLineProps} /
  * {@link TextFieldMultilineProps} for the per-branch surface.
  */
-export type TextFieldProps = (TextFieldSingleLineProps | TextFieldMultilineProps) & TextFieldClearProps
+export type TextFieldProps =
+  | TextFieldSingleLineClearProps
+  | TextFieldSingleLinePlainProps
+  | TextFieldMultilineClearProps
+  | TextFieldMultilinePlainProps
 
 /**
  * TextField — the glass text-input control of `@liquidify/react`.
@@ -413,6 +425,10 @@ export const TextField = ({
     if (disabled) return
     if (event.key !== "Enter" && event.key !== "Escape") return
     if (event.defaultPrevented) return
+    // These keys also confirm/dismiss IME candidates. Some browsers end the
+    // composition before its confirming keydown and expose only keyCode 229.
+    // The caller still receives the native event; leave its default untouched.
+    if (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return
     if (event.key === "Escape") {
       // Escape clears only where a clear is legal; otherwise it belongs to the
       // platform (an enclosing overlay's dismiss, IME cancel, …), so it is
