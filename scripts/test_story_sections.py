@@ -35,6 +35,14 @@ class TestAllowed:
     def test_valid_category_and_section_passes(self, tmp_path: Path) -> None:
         assert _run({f"{COMP}/toggle/toggle.stories.tsx": _story("Controls/Toggle", "Sizes")}, tmp_path).passed
 
+    def test_audit_regression_sections_keep_their_existing_titles(self, tmp_path: Path) -> None:
+        for section in [
+            "Caller action labels", "Segmented browser measurements", "Controlled requests",
+            "Segmented pointer ownership", "Toggle request boundaries", "Pointer editing",
+            "DatePicker bounds", "ColorPicker controlled requests",
+        ]:
+            assert _run({f"{COMP}/slider/slider.stories.tsx": _story("Controls/Slider", section)}, tmp_path).passed
+
 
     def test_composed_category_keeps_section_contract(self, tmp_path: Path) -> None:
         assert _run({f"{COMP}/heading/heading.stories.tsx": _story("Composed/Heading", "Content")}, tmp_path).passed

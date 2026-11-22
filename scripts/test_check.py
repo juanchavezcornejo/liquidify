@@ -197,13 +197,13 @@ class TestRunStage:
         assert code == 0
         assert not git_called
 
-    def test_no_checkers_proceeds_clean(self, monkeypatch):
+    def test_no_checkers_fails_closed(self, monkeypatch):
         monkeypatch.setattr("scripts.check.discover_checkers", lambda: [])
         monkeypatch.setattr("scripts.lib.git.changed_files", lambda *a, **kw: [])
         monkeypatch.setattr("scripts.lib.git.branch_name", lambda: "LQ-201-test")
 
         code = run_stage("pre-commit")
-        assert code == 0
+        assert code == 1
 
     def test_crashed_checker_reports_error(self, monkeypatch):
         class _CrashChecker(Checker):
@@ -267,7 +267,7 @@ class TestOutput:
         captured = capsys.readouterr()
         data = json.loads(captured.out)
         assert data["stage"] == "pre-commit"
-        assert data["passed"] is True
+        assert data["passed"] is False
 
 
 class TestStrictMode:
@@ -475,7 +475,7 @@ class TestCoverageFloor:
 
     def test_all_packages_pass_when_above_floors(self, monkeypatch, tmp_path):
         from scripts.checks.coverage_floor import CoverageFloor
-        for pkg in ("glass", "motion", "react", "tokens"):
+        for pkg in ("glass", "motion", "react", "tokens", "mcp"):
             self._touch_summary(tmp_path, pkg, self._make_summary_json(100.0, 100.0))
 
         monkeypatch.setattr(CoverageFloor, "_repo_root", staticmethod(lambda: tmp_path))

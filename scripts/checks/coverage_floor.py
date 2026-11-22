@@ -6,6 +6,7 @@ from scripts.lib.git import repo_root
 from scripts.lib.report import CheckReport
 
 FLOORS: dict[str, dict[str, int]] = {
+    "mcp": {"lines": 100, "branches": 90},
     "glass":  {"lines": 100, "branches": 90},
     "motion": {"lines": 100, "branches": 90},
     "react":  {"lines": 100, "branches": 85},

@@ -40,6 +40,14 @@ VOCAB = {
     "Rows",
     "Leading",
     "Tracking",
+    "Caller action labels",
+    "Segmented browser measurements",
+    "Controlled requests",
+    "Segmented pointer ownership",
+    "Toggle request boundaries",
+    "Pointer editing",
+    "DatePicker bounds",
+    "ColorPicker controlled requests",
 }
 CATEGORIES = ("Controls/", "Presentational/", "Composed/")
 

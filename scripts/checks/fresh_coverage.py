@@ -41,12 +41,7 @@ from scripts.lib.report import CheckReport
 COVERAGE_RUNS_ROOT = Path("coverage/runs")
 
 # pkg dir name (FLOORS key) -> scoped package.json name, for `pnpm --filter`.
-COVERAGE_PACKAGE_NAMES: dict[str, str] = {
-    "glass": "@liquidify/glass",
-    "motion": "@liquidify/motion",
-    "react": "@liquidify/react",
-    "tokens": "@liquidify/tokens",
-}
+COVERAGE_PACKAGE_NAMES = {name: f"@liquidify/{name}" for name in FLOORS}
 
 
 def _build_coverage_command(run_dir: Path) -> list[str]:

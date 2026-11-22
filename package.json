@@ -25,6 +25,10 @@
     "codegen:check": "node scripts/codegen/glass-engine.mjs --check",
     "codegen:colors": "node scripts/codegen/system-color-classes.mjs",
     "codegen:colors:check": "node scripts/codegen/system-color-classes.mjs --check",
+    "check:ai": "node --test scripts/metadata/button-documentation.test.mjs scripts/documentation/*.test.mjs scripts/ci/pack-contract.test.mjs scripts/ci/ai-release-evidence.test.mjs && pnpm --filter @liquidify/mcp test && pnpm --filter @liquidify/mcp typecheck && pnpm docs:check:exports --all && pnpm docs:check:api --all",
+    "check:ai:packed": "node packages/@liquidify/mcp/scripts/packed-acceptance.mjs",
+    "check:ai:audit": "node packages/@liquidify/mcp/scripts/audit.mjs",
+    "check:ai:release": "node scripts/ci/ai-release-evidence.mjs",
     "docs:scaffold": "node scripts/documentation/dispatch.mjs scaffold",
     "docs:validate": "node scripts/documentation/dispatch.mjs validate",
     "docs:examples": "node scripts/documentation/dispatch.mjs examples",
@@ -53,15 +57,15 @@
     "@microsoft/tsdoc": "^0.16.0",
     "@playwright/test": "1.62.0",
     "@types/node": "^26",
+    "ajv": "8.20.0",
+    "esbuild": "0.28.1",
     "http-server": "^14.1.1",
     "publint": "^0.3.21",
     "tsup": "^8.5.1",
     "tsx": "^4.23.1",
     "turbo": "^2.10.7",
     "typescript": "^7.0.2",
-    "typescript-classic": "npm:typescript@^5.7.0",
-    "ajv": "8.20.0",
-    "esbuild": "0.28.1"
+    "typescript-classic": "npm:typescript@^5.7.0"
   },
   "pnpm": {
     "overrides": {}
