@@ -1,16 +1,5 @@
 "use client"
-import {
-  Children,
-  type ComponentPropsWithRef,
-  cloneElement,
-  type DragEvent,
-  isValidElement,
-  type ReactNode,
-  useEffect,
-  useId,
-  useRef,
-  useState,
-} from "react"
+import { type ComponentPropsWithRef, type DragEvent, type ReactNode, useEffect, useId, useRef, useState } from "react"
 import type { ControlProps } from "../../liquid-component-props"
 import type { ExclusiveState } from "../../shared/exclusive-state"
 import { defaultLabels, type TableLabels } from "../../shared/table-labels"
@@ -22,6 +11,7 @@ export type { TableLabels } from "../../shared/table-labels"
 
 import { TableColumnControls } from "../../shared/table-controls"
 import { tableDropPosition } from "../../shared/table-drop-position"
+import { TableBar, TableHead, tableCaption } from "../../shared/table-head"
 import { tableColumns, tableColumnWidth, tableRows, tableSortOrder } from "../../shared/table-model"
 import { TableRows } from "../../shared/table-rows"
 /** Token steps for fixed widths and pointer/keyboard resizing. */
@@ -58,6 +48,8 @@ export interface TableDragItem {
   readonly type: string
   readonly data: string
 }
+/** Table-row adaptations of SwiftUI hover presentation. */
+export type TableHoverEffect = "automatic" | "highlight" | "lift"
 export type TableDropPosition = "before" | "on" | "after"
 export interface TableDropRequest<T> {
   readonly items: readonly TableDragItem[]
@@ -79,7 +71,26 @@ export interface TableDragDropOptions<T> {
 }
 interface TableBaseProps
   extends ControlProps<HTMLTableElement>,
-    Omit<ComponentPropsWithRef<"table">, "style" | "className" | "ref" | "children" | "onChange" | "defaultValue"> {
+    Omit<
+      ComponentPropsWithRef<"table">,
+      "style" | "className" | "ref" | "children" | "onChange" | "defaultValue" | "title"
+    > {
+  /** Visible table-local title, replacing the native HTML tooltip attribute. @defaultValue undefined */
+  readonly title?: string
+  /** Optional caller-owned controls, composed above the scrolling table. @defaultValue undefined */
+  readonly actions?: {
+    /** Centered action group; wraps in compact containers. @defaultValue undefined */
+    readonly center?: ReactNode
+    /** Logically trailing action group. @defaultValue undefined */
+    readonly end?: ReactNode
+  }
+  /**
+   * Row hover presentation. Automatic uses highlight; false disables only visuals.
+   * Lift adds block-axis scale and shadow; reduced motion retains the static surface.
+   * These are web adaptations, without native cursor morphing or gaze effects.
+   * @defaultValue "automatic"
+   */
+  readonly hoverEffect?: TableHoverEffect | false
   /** Native caption. @defaultValue undefined */
   readonly caption?: ReactNode
   /** Surface style. @defaultValue "automatic" */
@@ -96,6 +107,8 @@ interface TableSemanticProps extends TableBaseProps {
   readonly items?: never
   /** Column descriptors are unavailable in semantic-child mode. @defaultValue undefined */
   readonly columns?: never
+  /** Semantic rows retain caller-owned native pointer handlers. @defaultValue undefined */
+  readonly onHover?: never
   /** Row identity is unavailable in semantic-child mode. @defaultValue undefined */
   readonly getRowId?: never
 }
@@ -135,6 +148,13 @@ export interface TableDataBaseProps<T> extends TableBaseProps {
   readonly compactPresentation?: "scroll" | "firstColumn"
   /** Rich compact first-column cell. @defaultValue undefined */
   readonly renderCompactRow?: (item: T) => ReactNode
+  /**
+   * Observe non-touch row entry (true) and exit (false), independently of hoverEffect.
+   * Descendant transitions do not notify; cancellation, removal, collapse or unmount
+   * clears an observed row. The callback receives the current typed row item.
+   * @defaultValue undefined
+   */
+  readonly onHover?: (hovered: boolean, item: T) => void
   /** Native row events and attributes. @defaultValue undefined */
   readonly getRowProps?: (item: T) => Omit<ComponentPropsWithRef<"tr">, "style" | "children">
   /** App-owned actions/context-menu controls. @defaultValue undefined */
@@ -189,13 +209,22 @@ export type TableProps<T = unknown> = TableSemanticProps | TableDataProps<T>
 export type TableRenderRow<T> = { item: T; id: string; parent: string | null; children: readonly T[]; visible: boolean }
 const equal = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 const content = (node: ReactNode) => <TextLabel color="inherit">{node}</TextLabel>
-/** Native table semantics, typed data rendering, and independent controlled interaction axes. */
+/**
+ * Native table semantics, typed data rendering, and independent controlled interaction axes.
+ * Optional title/actions compose a local header outside horizontal scrolling. `title`
+ * is visible content, not the native tooltip. Use `renderCell` with Text's color/weight
+ * modifiers for primary/bold columns. hoverEffect configures row presentation; onHover
+ * observes typed row boundaries without adding selection or activation behavior.
+ */
 export function Table<T = unknown>({ ref, className = "", ...props }: TableProps<T>) {
   const {
     caption,
+    title,
+    actions: headerActions,
     children,
     variant = "automatic",
     alternatingRowBackgrounds = false,
+    hoverEffect = "automatic",
     columnHeaders = "automatic",
     ...rest
   } = props
@@ -227,6 +256,7 @@ export function Table<T = unknown>({ ref, className = "", ...props }: TableProps
     compactPresentation: _compact,
     renderCompactRow: _renderCompactRow,
     getRowProps: _getRowProps,
+    onHover: _onHover,
     renderRowActions: _renderRowActions,
     dragDrop: _dragDrop,
     labels: _labels,
@@ -410,17 +440,23 @@ export function Table<T = unknown>({ ref, className = "", ...props }: TableProps
       .map((type) => ({ type, data: event.dataTransfer.getData(type) }))
     void drop(target, position, sourceIds.current, items, Array.from(event.dataTransfer.files))
   }
-  let regionLabel = native["aria-labelledby"]
-  const semantic = Children.map(children, (child) => {
-    if (!isValidElement<ComponentPropsWithRef<"caption">>(child) || child.type !== "caption") return child
-    const captionId = child.props.id ?? `${id}-caption`
-    regionLabel ??= captionId
-    return cloneElement(child, { id: captionId })
-  })
-  if (caption != null) regionLabel ??= `${id}-caption`
+  const hasTitle = !!title?.trim()
+  const { semantic, captionLabel: semanticCaptionLabel } = tableCaption(children, id)
+  let captionLabel = semanticCaptionLabel
+  if (caption != null) captionLabel ??= `${id}-caption`
+  const fallbackLabel = captionLabel ?? (hasTitle ? `${id}-title` : undefined)
+  const regionLabel = native["aria-labelledby"] ?? (native["aria-label"] ? undefined : fallbackLabel)
+  const tableLabel = native["aria-labelledby"] ?? (native["aria-label"] || captionLabel ? undefined : fallbackLabel)
   const actions = !!data?.renderRowActions || !!data?.dragDrop
   return (
-    <div className="lq-table-container" data-compact={data?.compactPresentation ?? "scroll"}>
+    <div
+      className="lq-table-container"
+      data-compact={data?.compactPresentation ?? "scroll"}
+      data-variant={variant}
+      data-hover-effect={hoverEffect === "automatic" ? "highlight" : hoverEffect}
+      dir={native.dir}
+    >
+      <TableBar title={title} actions={headerActions} id={`${id}-title`} />
       {data?.customizable && (
         <TableColumnControls {...{ ordered, custom, setCustom, visibleColumns, labels, moveColumn, width }} />
       )}
@@ -449,67 +485,29 @@ export function Table<T = unknown>({ ref, className = "", ...props }: TableProps
           className={`lq-table ${className}`}
           data-variant={variant}
           data-alternating={alternatingRowBackgrounds}
+          data-hover-effect={hoverEffect === "automatic" ? "highlight" : hoverEffect}
           data-headers={columnHeaders}
           aria-busy={pending || undefined}
+          aria-labelledby={tableLabel}
         >
           {caption != null && <caption id={`${id}-caption`}>{content(caption)}</caption>}
           {data ? (
             <>
-              <thead>
-                <tr>
-                  {mode !== "none" && (
-                    <th scope="col">
-                      {mode === "multiple" && columnHeaders !== "hidden" ? (
-                        <input
-                          type="checkbox"
-                          aria-label={labels.selectAll}
-                          ref={(element) => {
-                            if (element)
-                              element.indeterminate =
-                                eligible.some((r) => selected.has(r.id)) && !eligible.every((r) => selected.has(r.id))
-                          }}
-                          checked={eligible.length > 0 && eligible.every((r) => selected.has(r.id))}
-                          disabled={eligible.length === 0}
-                          onChange={(event) => {
-                            const next = new Set(selected)
-                            for (const row of eligible) {
-                              if (event.target.checked) next.add(row.id)
-                              else next.delete(row.id)
-                            }
-                            setSelection([...next])
-                          }}
-                        />
-                      ) : (
-                        content(labels.selection)
-                      )}
-                    </th>
-                  )}
-                  {visibleColumns.map((column, index) => (
-                    <th
-                      scope="col"
-                      key={column.id}
-                      data-column-index={index}
-                      data-width={width(column)}
-                      data-align={column.alignment}
-                      aria-sort={sort[0]?.columnId === column.id ? sort[0].direction : undefined}
-                    >
-                      {column.sortable && columnHeaders !== "hidden" ? (
-                        <Button variant="plain" onClick={(event) => sortColumn(column, event.shiftKey)}>
-                          {column.header}
-                          {sort.find((s) => s.columnId === column.id)?.direction === "ascending"
-                            ? " ↑"
-                            : sort.find((s) => s.columnId === column.id)?.direction === "descending"
-                              ? " ↓"
-                              : null}
-                        </Button>
-                      ) : (
-                        content(column.header)
-                      )}
-                    </th>
-                  ))}
-                  {actions && <th scope="col">{content(labels.actions)}</th>}
-                </tr>
-              </thead>
+              <TableHead
+                {...{
+                  mode,
+                  columnHeaders,
+                  labels,
+                  eligible,
+                  selected,
+                  setSelection,
+                  visibleColumns,
+                  width,
+                  sort,
+                  sortColumn,
+                  actions,
+                }}
+              />
               <TableRows
                 {...{
                   visibleRows,

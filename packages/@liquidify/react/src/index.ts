@@ -217,6 +217,7 @@ export type {
   TableDragItem,
   TableDropPosition,
   TableDropRequest,
+  TableHoverEffect,
   TableLabels,
   TableProps,
   TableRenderRow,

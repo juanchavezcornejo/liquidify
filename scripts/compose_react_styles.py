@@ -115,12 +115,12 @@ SECTIONS: list[tuple[int, str]] = [
     (9794, "code"),
     (9805, "figure"),
     (9824, "table"),
-    (9950, "code-block"),
-    (10031, "navigation-stack"),
-    (10083, "navigation-split-view"),
-    (10129, "code-block"),
-    (10133, "table"),
-    (10137, "navigation-split-view"),
+    (10089, "code-block"),
+    (10170, "navigation-stack"),
+    (10222, "navigation-split-view"),
+    (10268, "code-block"),
+    (10272, "table"),
+    (10276, "navigation-split-view"),
 ]
 
 # Components that reuse another component's selectors as descendants (genuine
@@ -128,6 +128,7 @@ SECTIONS: list[tuple[int, str]] = [
 # dependency explicitly so the subpath still resolves those classes.
 COMPONENT_DEPS: dict[str, list[str]] = {
     "heading": ["text"],
+    "table": ["button", "text"],
     "code-block": ["button", "icon", "text"],
     "code": ["text"],
     "figure": ["text"],

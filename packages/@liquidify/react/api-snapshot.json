@@ -1045,6 +1045,11 @@
       "kind": "re-export",
       "typeOnly": true
     },
+    "TableHoverEffect": {
+      "from": "./components/table/table.js",
+      "kind": "re-export",
+      "typeOnly": true
+    },
     "TableLabels": {
       "from": "./components/table/table.js",
       "kind": "re-export",
@@ -2610,7 +2615,7 @@
     },
     "TableDataBaseProps": {
       "kind": "interface",
-      "signature": "export interface TableDataBaseProps<T> extends TableBaseProps { readonly items: readonly T[]; readonly columns: readonly TableColumn<T>[]; readonly getRowId: (item: T) => string; /** Semantic children are unavailable in typed-data mode. @defaultValue undefined */ readonly children?: never; /** Accessible row name. @defaultValue getRowId */ readonly getRowLabel?: (item: T) => string; /** Child rows. @defaultValue undefined */ readonly getChildren?: (item: T) => readonly T[] | undefined; /** Selection eligibility. @defaultValue all rows */ readonly isRowSelectable?: (item: T) => boolean; /** Controlled sorting. @defaultValue undefined */ readonly sortOrder?: readonly TableSortDescriptor[]; /** Initial sorting. @defaultValue [] */ readonly defaultSortOrder?: readonly TableSortDescriptor[]; /** Caller owns data sorting. @defaultValue undefined */ readonly onSortOrderChange?: (next: readonly TableSortDescriptor[]) => void; /** Controlled expansion. @defaultValue undefined */ readonly expandedRows?: readonly string[]; /** Initial expansion. @defaultValue [] */ readonly defaultExpandedRows?: readonly string[]; /** Expansion callback. @defaultValue undefined */ readonly onExpandedRowsChange?: (next: readonly string[]) => void; /** Controlled column state. @defaultValue undefined */ readonly columnCustomization?: TableColumnCustomization; /** Initial column state. @defaultValue descriptor defaults */ readonly defaultColumnCustomization?: TableColumnCustomization; /** Column state callback. @defaultValue undefined */ readonly onColumnCustomizationChange?: (next: TableColumnCustomization) => void; /** Column controls. @defaultValue false */ readonly customizable?: boolean; /** Compact layout. @defaultValue \"scroll\" */ readonly compactPresentation?: \"scroll\" | \"firstColumn\"; /** Rich compact first-column cell. @defaultValue undefined */ readonly renderCompactRow?: (item: T) => ReactNode; /** Native row events and attributes. @defaultValue undefined */ readonly getRowProps?: (item: T) => Omit<ComponentPropsWithRef<\"tr\">, \"style\" | \"children\">; /** App-owned actions/context-menu controls. @defaultValue undefined */ readonly renderRowActions?: (item: T) => ReactNode; /** Payload transfer and accessible move actions. @defaultValue undefined */ readonly dragDrop?: TableDragDropOptions<T>; /** Localized feedback. @defaultValue English */ readonly labels?: Partial<TableLabels>; }",
+      "signature": "export interface TableDataBaseProps<T> extends TableBaseProps { readonly items: readonly T[]; readonly columns: readonly TableColumn<T>[]; readonly getRowId: (item: T) => string; /** Semantic children are unavailable in typed-data mode. @defaultValue undefined */ readonly children?: never; /** Accessible row name. @defaultValue getRowId */ readonly getRowLabel?: (item: T) => string; /** Child rows. @defaultValue undefined */ readonly getChildren?: (item: T) => readonly T[] | undefined; /** Selection eligibility. @defaultValue all rows */ readonly isRowSelectable?: (item: T) => boolean; /** Controlled sorting. @defaultValue undefined */ readonly sortOrder?: readonly TableSortDescriptor[]; /** Initial sorting. @defaultValue [] */ readonly defaultSortOrder?: readonly TableSortDescriptor[]; /** Caller owns data sorting. @defaultValue undefined */ readonly onSortOrderChange?: (next: readonly TableSortDescriptor[]) => void; /** Controlled expansion. @defaultValue undefined */ readonly expandedRows?: readonly string[]; /** Initial expansion. @defaultValue [] */ readonly defaultExpandedRows?: readonly string[]; /** Expansion callback. @defaultValue undefined */ readonly onExpandedRowsChange?: (next: readonly string[]) => void; /** Controlled column state. @defaultValue undefined */ readonly columnCustomization?: TableColumnCustomization; /** Initial column state. @defaultValue descriptor defaults */ readonly defaultColumnCustomization?: TableColumnCustomization; /** Column state callback. @defaultValue undefined */ readonly onColumnCustomizationChange?: (next: TableColumnCustomization) => void; /** Column controls. @defaultValue false */ readonly customizable?: boolean; /** Compact layout. @defaultValue \"scroll\" */ readonly compactPresentation?: \"scroll\" | \"firstColumn\"; /** Rich compact first-column cell. @defaultValue undefined */ readonly renderCompactRow?: (item: T) => ReactNode; /** Observe non-touch row entry (true) and exit (false), independently of hoverEffect. @defaultValue undefined */ readonly onHover?: (hovered: boolean, item: T) => void; /** Native row events and attributes. @defaultValue undefined */ readonly getRowProps?: (item: T) => Omit<ComponentPropsWithRef<\"tr\">, \"style\" | \"children\">; /** App-owned actions/context-menu controls. @defaultValue undefined */ readonly renderRowActions?: (item: T) => ReactNode; /** Payload transfer and accessible move actions. @defaultValue undefined */ readonly dragDrop?: TableDragDropOptions<T>; /** Localized feedback. @defaultValue English */ readonly labels?: Partial<TableLabels>; }",
       "typeOnly": false
     },
     "TableDragDropOptions": {
@@ -2631,6 +2636,11 @@
     "TableDropRequest": {
       "kind": "interface",
       "signature": "export interface TableDropRequest<T> { readonly items: readonly TableDragItem[]; readonly files: readonly File[]; readonly sourceIds: readonly string[]; readonly target: T | null; readonly position: TableDropPosition; readonly operation: \"copy\" | \"move\"; }",
+      "typeOnly": false
+    },
+    "TableHoverEffect": {
+      "kind": "type",
+      "signature": "export type TableHoverEffect = \"automatic\" | \"highlight\" | \"lift\";",
       "typeOnly": false
     },
     "TableLabels": {
