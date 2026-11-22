@@ -1170,7 +1170,7 @@
       "note": [
         {
           "kind": "text",
-          "text": "Handle single-line Enter without cancelling native form submission."
+          "text": "Handle single-line Enter after IME composition ends, without cancelling native form submission."
         }
       ]
     },

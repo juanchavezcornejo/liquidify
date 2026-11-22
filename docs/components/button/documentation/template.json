@@ -486,35 +486,11 @@
                 },
                 {
                   "kind": "code",
-                  "text": "onPress"
-                },
-                {
-                  "kind": "text",
-                  "text": " for the primary action. It receives no event argument and runs after an enabled, non-loading button is activated, unless its "
-                },
-                {
-                  "kind": "code",
                   "text": "onClick"
                 },
                 {
                   "kind": "text",
-                  "text": " handler calls "
-                },
-                {
-                  "kind": "code",
-                  "text": "preventDefault()"
-                },
-                {
-                  "kind": "text",
-                  "text": ". Use "
-                },
-                {
-                  "kind": "code",
-                  "text": "onClick"
-                },
-                {
-                  "kind": "text",
-                  "text": " when the handler needs the React click event. Avoid starting the same operation in both callbacks: a single activation can call both. The application remains responsible for the operation and its outcome."
+                  "text": " for the primary action. It receives the native React click event, which the handler may ignore. Calling preventDefault() cancels navigation, the glass click animation and the slotted child’s click handler."
                 }
               ]
             },
@@ -622,7 +598,7 @@
                 },
                 {
                   "kind": "code",
-                  "text": "onPress"
+                  "text": "onClick"
                 },
                 {
                   "kind": "text",
@@ -871,7 +847,7 @@
               },
               {
                 "kind": "code",
-                "text": "onPress"
+                "text": "onClick"
               },
               {
                 "kind": "text",
@@ -1297,7 +1273,20 @@
       "note": [
         {
           "kind": "text",
-          "text": "Use for activation without a native event payload."
+          "text": "Reports held state as true/false, including boundary exit/re-entry and cancellation. Use onClick for the action."
+        },
+        {
+          "kind": "text",
+          "text": "Element blur ends the observation without cancelling native pointer activation."
+        }
+      ]
+    },
+    {
+      "name": "onHover",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Reports pointer entry/exit as true/false. Touch is excluded; disabled/loading closes active observations."
         }
       ]
     },
@@ -1306,7 +1295,7 @@
       "note": [
         {
           "kind": "text",
-          "text": "Use when the native event is needed. Cancellation prevents onPress."
+          "text": "Primary action with the native React click event. preventDefault cancels navigation, the glass pop and the slotted child click."
         }
       ]
     },

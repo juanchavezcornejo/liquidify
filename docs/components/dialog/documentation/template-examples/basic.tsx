@@ -10,7 +10,7 @@ export default function Example() {
 
   return (
     <div className="dialog-example" data-doc-example data-preview="overlay">
-      <Button variant="bordered" onPress={() => setOpen(true)}>Delete draft</Button>
+      <Button variant="bordered" onClick={() => setOpen(true)}>Delete draft</Button>
       <p role="status">{result}</p>
       <Dialog
         size="small"
@@ -22,7 +22,7 @@ export default function Example() {
           { id: "keep", label: "Keep draft", role: "cancel" },
           {
             id: "delete", label: "Delete draft", role: "destructive",
-            onPress: () => setResult("Draft deleted."),
+            onClick: () => setResult("Draft deleted."),
           },
         ]}
       />

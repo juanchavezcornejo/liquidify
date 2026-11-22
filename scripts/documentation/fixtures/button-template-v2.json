@@ -494,7 +494,7 @@
                   },
                   {
                     "kind": "code",
-                    "text": "onPress"
+                    "text": "onClick"
                   },
                   {
                     "kind": "text",
@@ -630,7 +630,7 @@
                   },
                   {
                     "kind": "code",
-                    "text": "onPress"
+                    "text": "onClick"
                   },
                   {
                     "kind": "text",
@@ -879,7 +879,7 @@
                 },
                 {
                   "kind": "code",
-                  "text": "onPress"
+                  "text": "onClick"
                 },
                 {
                   "kind": "text",
@@ -1301,20 +1301,11 @@
         ]
       },
       {
-        "name": "onPress",
-        "note": [
-          {
-            "kind": "text",
-            "text": "Use for activation without a native event payload."
-          }
-        ]
-      },
-      {
         "name": "onClick",
         "note": [
           {
             "kind": "text",
-            "text": "Use when the native event is needed. Cancellation prevents onPress."
+            "text": "Receives the native React click event. preventDefault cancels default effects."
           }
         ]
       },
@@ -1514,7 +1505,7 @@
         "type": "boolean | undefined",
         "required": false,
         "requirement": "optional",
-        "description": "When `true`, sets the native `disabled` attribute on the `<button>` element. The button is removed from the tab order and all interaction (`onClick` / `onPress`) is suppressed. `aria-disabled` is NOT set — the native attribute provides full-suppression semantics per the WAI-ARIA Button pattern (Shape N, `docs/api-conventions.md` §3; see spec.md § Accessibility). With {@link SlottableProps.asChildasChild} the native attribute is unavailable on a non-form child (e.g. an `<a>`), so Button hard-suppresses instead (Shape A, P0.B4): activation is cancelled (`preventDefault`, no navigation, no `onClick` / `onPress` — the Slot's `defaultPrevented` cancellation also silences the child's own handler) and the root carries `aria-disabled=\"true\"`, STAYING focusable. In every mode the root is stamped with `data-disabled` for the CSS fallback (`.lq-button[data-disabled]`).",
+        "description": "When `true`, sets the native `disabled` attribute on the `<button>` element. The button is removed from the tab order and all interaction (`onClick`) is suppressed. `aria-disabled` is NOT set — the native attribute provides full-suppression semantics per the WAI-ARIA Button pattern (Shape N, `docs/api-conventions.md` §3; see spec.md § Accessibility). With {@link SlottableProps.asChildasChild} the native attribute is unavailable on a non-form child (e.g. an `<a>`), so Button hard-suppresses instead (Shape A, P0.B4): activation is cancelled (`preventDefault`, no navigation, no `onClick` — the Slot's `defaultPrevented` cancellation also silences the child's own handler) and the root carries `aria-disabled=\"true\"`, STAYING focusable. In every mode the root is stamped with `data-disabled` for the CSS fallback (`.lq-button[data-disabled]`).",
         "declaredIn": "packages/@liquidify/react/dist/components/button/button.d.ts"
       },
       {
@@ -1522,15 +1513,7 @@
         "type": "boolean | undefined",
         "required": false,
         "requirement": "optional",
-        "description": "When `true`, the button is in a loading state: `aria-busy=\"true\"` is set, a spinner indicator is rendered, and `onClick` / `onPress` are suppressed. The button remains focusable while loading (unlike `disabled`).",
-        "declaredIn": "packages/@liquidify/react/dist/components/button/button.d.ts"
-      },
-      {
-        "name": "onPress",
-        "type": "(() => void) | undefined",
-        "required": false,
-        "requirement": "optional",
-        "description": "Primary activation callback — SwiftUI `Button(action:)`. Payload-free and semantic: fires at most once per interaction (`docs/api-conventions.md` §1 rule 1). Suppressed automatically when `disabled` or `loading` is `true` — a suppressed interaction emits nothing. Fires AFTER {@link ButtonProps.onClickonClick}; if `onClick` calls `event.preventDefault()`, `onPress` is suppressed for that interaction — and so is the internal glass `data-pop` stamp on the `glass` / `glassProminent` variants (§1 rule 3).",
+        "description": "When `true`, the button is in a loading state: `aria-busy=\"true\"` is set, a spinner indicator is rendered, and `onClick` is suppressed. The button remains focusable while loading (unlike `disabled`).",
         "declaredIn": "packages/@liquidify/react/dist/components/button/button.d.ts"
       },
       {
@@ -1538,7 +1521,7 @@
         "type": "(((event: MouseEvent<HTMLButtonElement>) => void) | undefined) | (((event: MouseEvent<HTMLElement>) => void) | undefined) | (MouseEventHandler<HTMLAnchorElement> | undefined)",
         "required": false,
         "requirement": "optional",
-        "description": "Low-level native passthrough; prefer `onPress`. Fires FIRST, before `onPress`. Suppressed automatically when `disabled` or `loading` is `true`; consumers do not need to guard against those states themselves. Typed against the native `<button>` element (`asChild` false/omitted — see {@link ButtonAsChildProps.onClick} for the `asChild` arm, whose event stays polymorphic).",
+        "description": "Primary activation callback. Receives the native React click event; preventDefault cancels default effects.",
         "declaredIn": "packages/@liquidify/react/dist/components/button/button.d.ts"
       },
       {
@@ -3763,5 +3746,5 @@
     "Figure button-state-comparison: retained approved asset; current capture provenance is pending. No new capture or review is claimed.",
     "Editorial review required: review prose, examples and figures against current evidence"
   ],
-  "fingerprint": "2e4d0c762a56e7b5c8673bf2cb288c02a624151d77e9806c969e124f6faee140"
+  "fingerprint": "8f69971dadbf2e8f06d81a6d1ae13943eb4e56bb6d89369869225615f264d15d"
 }

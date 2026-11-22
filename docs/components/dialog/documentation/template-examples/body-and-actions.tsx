@@ -10,7 +10,7 @@ export default function Example() {
 
   return (
     <div className="dialog-example" data-doc-example data-preview="overlay">
-      <Button variant="bordered" onPress={() => setOpen(true)}>Choose export format</Button>
+      <Button variant="bordered" onClick={() => setOpen(true)}>Choose export format</Button>
       <p role="status">{result}</p>
       <Dialog
         size="small"
@@ -18,8 +18,8 @@ export default function Example() {
         open={open}
         onOpenChange={setOpen}
         actions={[
-          { id: "pdf", label: "Export PDF", onPress: () => setResult("PDF export requested.") },
-          { id: "images", label: "Export images", onPress: () => setResult("Image export requested.") },
+          { id: "pdf", label: "Export PDF", onClick: () => setResult("PDF export requested.") },
+          { id: "images", label: "Export images", onClick: () => setResult("Image export requested.") },
           { id: "cancel", label: "Cancel", role: "cancel" },
         ]}
       >

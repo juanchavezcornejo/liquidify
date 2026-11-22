@@ -14,7 +14,7 @@ export default function Example() {
 
   return (
     <div className="dialog-example" data-doc-example data-preview="overlay">
-      <Button variant="bordered" onPress={() => { setName("Untitled project"); setOpen(true) }}>New project</Button>
+      <Button variant="bordered" onClick={() => { setName("Untitled project"); setOpen(true) }}>New project</Button>
       <p role="status">{result}</p>
       <Dialog
         title="Create a project"
@@ -26,7 +26,7 @@ export default function Example() {
           { id: "cancel", label: "Cancel", role: "cancel" },
           {
             id: "create", label: "Create project", disabled: !name.trim(),
-            onPress: () => setResult(`Created ${name.trim()}.`),
+            onClick: () => setResult(`Created ${name.trim()}.`),
           },
         ]}
       >

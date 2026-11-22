@@ -6,7 +6,7 @@ export default function Example() {
   const [result, setResult] = useState("Draft kept")
   return (
     <div data-doc-example data-preview="overlay">
-      <Button variant="bordered" onPress={() => setOpen(true)}>
+      <Button variant="bordered" onClick={() => setOpen(true)}>
         Delete draft
       </Button>
       <p role="status">{result}</p>
@@ -21,7 +21,7 @@ export default function Example() {
             id: "delete",
             label: "Delete draft",
             role: "destructive",
-            onPress: () => setResult("Draft deleted"),
+            onClick: () => setResult("Draft deleted"),
           },
         ]}
       />

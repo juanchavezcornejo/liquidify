@@ -133,7 +133,7 @@
               "content": [
                 {
                   "kind": "text",
-                  "text": "The card does not automatically switch sizes on a narrow viewport. Regular and large need more host space and can overflow a narrow container in the current implementation. These compact task examples use small. Check enlarged text and long labels at the smallest width you support; use a roomier presentation or a page when the task no longer fits."
+                  "text": "The card keeps its selected size when it fits, caps width inside the viewport inset, and scrolls vertically when content is taller than the available space. Two actions wrap when their intrinsic label widths need more room. Check enlarged text and long labels at the smallest width you support; use a page when the task needs more room than a focused dialog."
                 }
               ]
             }
@@ -232,7 +232,7 @@
               [
                 {
                   "kind": "text",
-                  "text": "Creates the action buttons in the supplied order. Two appear side by side; one or three or more stack."
+                  "text": "Creates the action buttons in the supplied order. Two share a row when their intrinsic widths fit and wrap when needed; one or three or more stack."
                 }
               ]
             ]
@@ -379,7 +379,7 @@
                 },
                 {
                   "kind": "code",
-                  "text": "onPress"
+                  "text": "onClick"
                 },
                 {
                   "kind": "text",

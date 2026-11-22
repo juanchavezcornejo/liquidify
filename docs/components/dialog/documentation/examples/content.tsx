@@ -7,7 +7,7 @@ export default function Example() {
   const [saved, setSaved] = useState("No project created")
   return (
     <div data-doc-example data-preview="overlay">
-      <Button onPress={() => setOpen(true)} variant="bordered">
+      <Button onClick={() => setOpen(true)} variant="bordered">
         New project
       </Button>
       <p role="status">{saved}</p>
@@ -22,7 +22,7 @@ export default function Example() {
             id: "create",
             label: "Create project",
             disabled: !name.trim(),
-            onPress: () => setSaved(`Created ${name}`),
+            onClick: () => setSaved(`Created ${name}`),
           },
         ]}
       >
