@@ -34,9 +34,32 @@
   padding: var(--lq-space-8);
 }
 
+/* A scrolling glass surface cannot use the absolute ::after ring: its bottom
+   edge scrolls through the rows. Paint the same token-driven ring on the frame
+   with an inset shadow, preserving the root scrollbar and sticky header. */
 .lq-sidebar[data-scroll-area="sidebar"] {
+  --lq-sidebar-glass-edge: var(--lq-shadow-glass-edge-safari);
   overflow-y: auto;
   overscroll-behavior: contain;
+  box-shadow:
+    inset 0 0 0 var(--lq-shadow-glass-specular-width)
+    color-mix(
+      in srgb,
+      var(--lq-shadow-glass-edge-light) calc(var(--lq-shadow-glass-specular-opacity) * 100%),
+      transparent
+    ),
+    var(--lq-sidebar-glass-edge),
+    var(--lq-glass-elevation, var(--lq-shadow-ambient-2));
+}
+
+.lq-sidebar[data-scroll-area="sidebar"]::after {
+  content: none;
+}
+
+@supports (backdrop-filter: url(#lq-glass-refraction-rect-low)) and (background: paint(lq)) {
+  .lq-sidebar[data-scroll-area="sidebar"] {
+    --lq-sidebar-glass-edge: var(--lq-shadow-glass-edge-chrome);
+  }
 }
 .lq-sidebar[data-scroll-area="sidebar"] > .lq-sidebar-header[data-sticky] {
   position: sticky;
