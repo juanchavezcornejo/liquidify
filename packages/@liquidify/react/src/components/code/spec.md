@@ -2,11 +2,11 @@
 
 ## Purpose
 
-Inline source text with native code semantics and inherited link color.
+Inline source text with native code semantics and adaptive primary label color.
 
 ## Anatomy
 
-Renders one Text as code with inherited typography and color and monospaced font design. It adds no interactive behavior or extra tab stop.
+Renders one Text as code with inherited typography and adaptive primary label color and monospaced font design. It adds no interactive behavior or extra tab stop.
 
 This semantic composition owns no glass surface and makes no direct glass-engine lifecycle call. Composed controls or typography retain their own engine behavior. Its shared `ComposedProps` base supplies only `className` and the native element `ref`; it exposes no material, performance, tint or control-size axis.
 
@@ -43,7 +43,7 @@ The component adds no tab stops or keyboard shortcuts; native caller content ret
 
 ## Tokens
 
-Inline typography uses inherited size and foreground, a neutral token surface and rounded corners.
+Inline typography uses inherited size and primary label foreground, a neutral token surface and rounded corners.
 
 ## Platforms
 
