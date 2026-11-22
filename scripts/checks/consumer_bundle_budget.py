@@ -29,11 +29,12 @@ from scripts.lib.report import CheckReport
 
 # Gzipped bytes, real minified consumer-build output, vendor (react/react-dom)
 # excluded. Keyed by the same component key as PROBE_COMPONENTS.
-# 2026-07-15 measured (real, this checker): button 3650 B, alert 6366 B
-# gzipped. Budgets below carry ~25% headroom over that measurement.
+# 2026-11-22 measured from packed Vite consumers: button 5369 B, alert 9832 B
+# gzipped after the expanded native activation and modal ownership contracts.
+# Retain ~25% headroom, rounded up to the next quarter KiB (LQ-756).
 BUDGETS: dict[str, int] = {
-    "button": int(4.5 * 1024),
-    "alert": 8 * 1024,
+    "button": int(6.75 * 1024),
+    "alert": int(12.25 * 1024),
 }
 
 

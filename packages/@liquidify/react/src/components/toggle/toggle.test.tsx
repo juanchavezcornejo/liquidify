@@ -1394,12 +1394,20 @@ it("P2 Toggle suppresses the interrupted pointer's native click after disable an
   const change = vi.fn()
   const view = render(<Toggle aria-label="Power" onChange={change} />)
   const control = screen.getByRole("switch", { name: "Power" })
+  const release = vi.fn()
+  Object.defineProperties(control, {
+    hasPointerCapture: { configurable: true, value: () => true },
+    releasePointerCapture: { configurable: true, value: release },
+  })
   firePointer(control, "pointerDown", { pointerId: 1, clientX: 5 })
   firePointer(control, "pointerMove", { pointerId: 1, clientX: 95 })
   view.rerender(<Toggle aria-label="Power" disabled onChange={change} />)
+  expect(release).toHaveBeenCalledWith(1)
   view.rerender(<Toggle aria-label="Power" onChange={change} />)
   firePointer(control, "pointerUp", { pointerId: 1 })
-  fireEvent.click(control, { detail: 1 })
+  const interruptedClick = createEvent.click(control, { detail: 1 })
+  Object.defineProperty(interruptedClick, "pointerId", { value: 1 })
+  fireEvent(control, interruptedClick)
   expect(change).not.toHaveBeenCalled()
   expect(control).toHaveAttribute("aria-checked", "false")
   firePointer(control, "pointerDown", { pointerId: 1, clientX: 5 })

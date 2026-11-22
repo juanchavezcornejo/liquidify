@@ -587,10 +587,19 @@ async function main() {
   // Documentation declarations participate in the exported symbol catalog even
   // after tsup cleans dist. Materialize their maintained source before analysis.
   if (selected === "react") {
-    const declaration=await readFile(resolve(liquidifyRoot,"docs/component-documentation/template.types.d.ts"))
-    const target=resolve(packageRoot,"dist/documentation/templates/template.types.d.ts")
-    if(checking) {if(!declaration.equals(await readFile(target)))throw new Error("Stale documentation declarations")}
-    else {await mkdir(dirname(target),{recursive:true});await writeFile(target,declaration)}
+    for (const [source, destination] of [
+      ["docs/component-documentation/template.types.d.ts", "dist/documentation/templates/template.types.d.ts"],
+      ["scripts/documentation/check-exports.d.ts", "dist/documentation/check-exports.d.ts"],
+    ]) {
+      const declaration = await readFile(resolve(liquidifyRoot, source))
+      const target = resolve(packageRoot, destination)
+      if (checking) {
+        if (!declaration.equals(await readFile(target))) throw new Error(`Stale documentation declarations: ${source}`)
+      } else {
+        await mkdir(dirname(target), { recursive: true })
+        await writeFile(target, declaration)
+      }
+    }
   }
   const roots = info.exports.flatMap((e) => (e.typesPath ? [resolve(packageRoot, e.typesPath)] : []))
   const program = ts.createProgram(roots, {

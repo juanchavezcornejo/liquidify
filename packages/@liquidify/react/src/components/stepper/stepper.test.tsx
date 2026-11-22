@@ -20,7 +20,7 @@
  */
 
 /// <reference types="@testing-library/jest-dom" />
-import { cleanup, fireEvent, render, screen } from "@testing-library/react"
+import { cleanup, createEvent, fireEvent, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { createRef, StrictMode } from "react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
@@ -890,7 +890,9 @@ describe("P2 approved interrupted Stepper press cancellation", () => {
       view.rerender(<Stepper aria-label="Quantity" {...props} disabled onEditingChanged={edit} />)
       view.rerender(<Stepper aria-label="Quantity" {...props} onEditingChanged={edit} />)
       fireEvent.pointerUp(increment, { pointerId: 1 })
-      fireEvent.click(increment, { detail: 1 })
+      const interruptedClick = createEvent.click(increment, { detail: 1 })
+      Object.defineProperty(interruptedClick, "pointerId", { value: 1 })
+      fireEvent(increment, interruptedClick)
       expect(change).not.toHaveBeenCalled()
       expect(edit.mock.calls).toEqual([[true], [false]])
       fireEvent.pointerDown(increment, { pointerId: 1 })

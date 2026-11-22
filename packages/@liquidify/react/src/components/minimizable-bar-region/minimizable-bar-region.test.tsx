@@ -9,6 +9,37 @@ import { NavigationSplitView } from "../navigation-split-view/navigation-split-v
 import { MinimizableBarRegion } from "./minimizable-bar-region"
 
 const items = [{ id: "action", content: <Button>Action</Button> }]
+it("expansion skips closed disclosure content while allowing its summary controls", () => {
+  render(
+    <MinimizableBarRegion
+      mode="independent"
+      defaultMinimized
+      expandLabel="Expand"
+      animated={false}
+      items={[
+        {
+          id: "disclosure",
+          content: (
+            <GlassPrimitive>
+              <details>
+                <summary>
+                  <button type="button">Summary action</button>
+                </summary>
+                <button type="button" aria-current="page">
+                  Hidden current action
+                </button>
+              </details>
+            </GlassPrimitive>
+          ),
+        },
+      ]}
+    />,
+  )
+  const trigger = screen.getByRole("button", { name: "Expand" })
+  trigger.focus()
+  fireEvent.click(trigger)
+  expect(screen.getByRole("button", { name: "Summary action" })).toHaveFocus()
+})
 describeControlledStateContract<boolean>({
   componentName: "MinimizableBarRegion",
   propName: "minimized",
