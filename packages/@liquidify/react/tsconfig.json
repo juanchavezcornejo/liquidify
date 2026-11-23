@@ -13,7 +13,7 @@
     // it rode in transitively as a surfaced peer; vitest 4 dropped that, and
     // TypeScript 7 no longer auto-includes it, so it must be declared. If a
     // contributor adds a new ambient dep, append it here — do not delete the list.
-    "types": ["react", "react-dom", "node"]
+    "types": ["react", "react-dom", "node", "@testing-library/jest-dom/vitest"]
   },
   "include": ["src"]
 }
