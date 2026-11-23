@@ -13,6 +13,7 @@ from pathlib import Path
 from scripts.checks._base import Checker
 from scripts.checks.no_raw_css_units import _strip_block_comments
 from scripts.lib.report import Report
+from scripts.lib.ts_parse import node_text, parse
 
 TOKEN_REF_RE = re.compile(r'var\(--lq-([a-z][a-z0-9-]*)-([a-z][a-z0-9-]*)\)', re.IGNORECASE)
 
@@ -34,6 +35,47 @@ CSS_PROP_DEF_RE = re.compile(r'^\s*(--lq-[a-z][a-z0-9-]*)\s*:', re.IGNORECASE | 
 # same file. Bare package specifiers (``@import "@liquidify/glass/…"``) are NOT
 # followed: those tokens come from tokens.json / the generated collections above.
 CSS_IMPORT_RE = re.compile(r"""@import\s+["'](\.\.?/[^"']+\.css)["']""")
+
+
+def _runtime_row_prop_defs(fpath: Path) -> set[str]:
+    """Resolve row variables only from real calls to the maintained DOM writer.
+
+    useRowBounds writes prop-derived values rather than design tokens. Inspect
+    call nodes so comments or unrelated strings cannot declare a runtime key.
+    """
+    if fpath.suffix != ".css":
+        return set()
+    source = next((p for p in fpath.resolve().parents if p.name == "src"), None)
+    if source is None:
+        return set()
+    writer = source / "shared/use-row-bounds.ts"
+    if not writer.is_file():
+        return set()
+    body = _strip_block_comments(writer.read_text())
+    if not all(re.search(r"\.style\.setProperty\(\s*`\$\{prefix\}-" + bound + r"`\s*,", body) for bound in ("min", "max")):
+        return set()
+    keys: set[str] = set()
+    for component in (source / "components").glob("*/*.tsx"):
+        text = component.read_bytes()
+        if not re.search(rb'import\s*\{\s*useRowBounds\s*\}\s*from\s*[\'"]../../shared/use-row-bounds[\'"]', text):
+            continue
+        nodes = [parse(component).root_node]
+        while nodes:
+            node = nodes.pop()
+            nodes.extend(node.named_children)
+            if node.type != "call_expression":
+                continue
+            callee = node.child_by_field_name("function")
+            arguments = node.child_by_field_name("arguments")
+            if callee is None or node_text(callee, text) != "useRowBounds" or arguments is None:
+                continue
+            args = arguments.named_children
+            if len(args) < 2 or args[1].type != "string":
+                continue
+            prefix = node_text(args[1], text)[1:-1]
+            if re.fullmatch(r"--lq-[a-z][a-z0-9-]*-rows", prefix):
+                keys.update(f"{prefix}-{bound}" for bound in ("min", "max"))
+    return keys
 
 
 def _imported_prop_defs(fpath: Path, content: str, _seen: set[Path] | None = None) -> set[str]:
@@ -170,6 +212,7 @@ class TokenRefsExist(Checker):
             # …and the definitions in any CSS module this file @imports (the
             # shared-primitive layer of the per-component modules).
             lower_keys |= _imported_prop_defs(fpath, content)
+            lower_keys |= _runtime_row_prop_defs(fpath)
             for lineno, line in enumerate(content.splitlines(), start=1):
                 for m in TOKEN_REF_RE.finditer(line):
                     full_ref = m.group(0)

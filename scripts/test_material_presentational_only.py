@@ -28,6 +28,7 @@ export interface LiquidBaseProps {
 }
 
 export interface ControlProps extends LiquidBaseProps {}
+export interface ComposedProps extends LiquidBaseProps {}
 
 export interface SizedControlProps extends ControlProps {
   readonly size?: Size
@@ -237,4 +238,15 @@ export const Widget = (props: WidgetProps) => null
     findings = _run([_impl(tmp_path, "widget", body)])
     assert len(findings) == 1
     assert findings[0].severity == "error"
+    assert "material" in findings[0].message
+
+
+def test_composed_cannot_gain_material_axis(tmp_path):
+    body = """
+import type { ComposedProps } from "../../liquid-component-props"
+export interface WidgetProps extends ComposedProps { readonly material?: string }
+export const Widget = (props: WidgetProps) => <div />
+"""
+    findings = _run([_impl(tmp_path, "widget", body)])
+    assert len(findings) == 1
     assert "material" in findings[0].message

@@ -32,6 +32,7 @@ const COMPONENT_ENTRIES = readdirSync(new URL("src/entries", import.meta.url), {
 export default defineConfig({
   entry: {
     index: "src/index.ts",
+    "highlighting/shiki": "src/highlighting/shiki.ts",
     ...Object.fromEntries(COMPONENT_ENTRIES.map((n) => [`entries/${n}`, `src/entries/${n}.ts`])),
   },
   format: ["esm"],
@@ -48,5 +49,5 @@ export default defineConfig({
   clean: true,
   splitting: false,
   treeshake: true,
-  external: ["react", "react-dom", "react/jsx-runtime", /^@liquidify\//],
+  external: [/^shiki(?:\/|$)/, "react", "react-dom", "react/jsx-runtime", /^@liquidify\//],
 })

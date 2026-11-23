@@ -95,3 +95,21 @@ export const Default: Story = {
     </Stack>
   ),
 }
+
+const KeyboardCallbackStepper = () => {
+  const [increments, setIncrements] = useState(0)
+  const [decrements, setDecrements] = useState(0)
+  return (
+    <Stack>
+      <Stepper
+        aria-label="Actions"
+        onIncrement={() => setIncrements((count) => count + 1)}
+        onDecrement={() => setDecrements((count) => count + 1)}
+      />
+      <Caption>{`increments: ${increments}; decrements: ${decrements}`}</Caption>
+    </Stack>
+  )
+}
+
+/** Callback mode retains native Enter/Space activation for both segments. */
+export const KeyboardActions: Story = { render: () => <KeyboardCallbackStepper /> }

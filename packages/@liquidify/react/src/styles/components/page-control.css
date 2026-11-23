@@ -5,7 +5,6 @@
    selectors (enforced by scripts/checks/css_selector_leakage.py). */
 @import "../shared.css";
 
-/* ======================================================================== */
 /* Page Control (LQ-715) — the page-position/navigation dot indicator.      */
 /*                                                                          */
 /* Glass lives on the frosted backing plate only (position: absolute,       */
@@ -147,3 +146,5 @@
     transform: translate(-50%, -50%);
   }
 }
+
+/* ======================================================================== */

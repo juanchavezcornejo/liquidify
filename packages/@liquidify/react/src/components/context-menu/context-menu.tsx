@@ -54,15 +54,24 @@
  * ```tsx
  * <ContextMenu
  *   items={[
- *     { id: "copy", label: "Copy", onPress: copy },
- *     { id: "delete", label: "Delete", role: "destructive", onPress: remove },
+ *     { id: "copy", label: "Copy", onClick: copy },
+ *     { id: "delete", label: "Delete", role: "destructive", onClick: remove },
  *   ]}
  * >
  *   <MessageBubble />
  * </ContextMenu>
  * ```
  */
-import { type KeyboardEvent, type ReactElement, type ReactNode, useCallback, useEffect, useRef, useState } from "react"
+import {
+  type KeyboardEvent,
+  type MouseEvent,
+  type ReactElement,
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react"
 import type { PresentationalProps } from "../../liquid-component-props"
 import { resolveActiveId, resolveCollection } from "../../shared/collection/collection"
 import { edgeIndex, stepIndex } from "../../shared/list-navigation"
@@ -95,8 +104,8 @@ export interface ContextMenuItem {
   readonly icon?: ReactNode
   /** Semantic role: `default` (plain) or `destructive` (red). Defaults to `default`. */
   readonly role?: ContextMenuItemRole
-  /** Run when the row is activated; the menu then closes. */
-  readonly onPress?: () => void
+  /** Runs once with the native click event. preventDefault() cancels automatic dismissal. */
+  readonly onClick?: (event: MouseEvent<HTMLDivElement>) => void
   /** Disable the row — dimmed, `aria-disabled`, skipped by roving focus, not activatable. */
   readonly disabled?: boolean
 }
@@ -261,9 +270,9 @@ export const ContextMenu = ({
               index={index}
               active={item.id === activeId}
               labelProps={labelProps}
-              onPress={() => {
-                item.onPress?.()
-                setOpen(false)
+              onClick={(event) => {
+                item.onClick?.(event)
+                if (!event.defaultPrevented) setOpen(false)
               }}
               onKeyDown={onMenuKeyDown}
             />

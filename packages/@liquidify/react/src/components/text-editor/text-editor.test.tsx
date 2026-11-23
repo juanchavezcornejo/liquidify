@@ -6,14 +6,14 @@
  * native `<textarea>`), the ARIA textbox role, the string-bearing controlled
  * triad (ADR-0015, via the shared `useTextSurface` machine), the `tint` axis
  * (inherited from TextField, **Resolved Q4**), the `placeholder` axis
- * (**Resolved Q1**), the `sizing` + `lineLimit` height model (**Q2
+ * (**Resolved Q1**), the `sizing` + `minLines` / `maxLines` height model (**Q2
  * SUPERSEDED** — the editor speaks TextField's multiline vocabulary rather
  * than a bare `rows` count), the web-only `resizable` affordance, native
  * form-passthrough props, the `aria-invalid` precedence contract, the disabled
  * state (no visible dim step, **Resolved Q5**), charter-truthful ref
  * forwarding to the concrete `<textarea>`, and className composition.
  *
- * The sanitisation matrix behind `lineLimit` lives with the shared primitive
+ * The sanitisation matrix behind `minLines` and `maxLines` lives with the shared primitive
  * (`src/shared/line-limit.test.ts`); the assertions here cover only what the
  * component boundary owns — that it passes its OWN `{6,12}` default and its
  * own name through.
@@ -200,14 +200,14 @@ describe("TextEditor — no variant family", () => {
 })
 
 // ---------------------------------------------------------------------------
-// 5. Height model — sizing + lineLimit (Q2 SUPERSEDED: the editor now speaks
+// 5. Height model — sizing + optional row bounds (Q2 SUPERSEDED: the editor now speaks
 //    TextField's multiline vocabulary instead of a bare `rows` count)
 // ---------------------------------------------------------------------------
 describe("TextEditor — sizing", () => {
-  it("defaults to data-sizing='fixed' — the iOS-faithful pinned region", () => {
+  it("defaults to uncapped relative sizing", () => {
     const { container } = render(<TextEditor aria-label="Notes" />)
     const wrapper = container.querySelector("[data-component='text-editor']")
-    expect(wrapper).toHaveAttribute("data-sizing", "fixed")
+    expect(wrapper).toHaveAttribute("data-sizing", "relative")
   })
 
   const sizings = ["fixed", "relative", "content"] as const
@@ -220,35 +220,50 @@ describe("TextEditor — sizing", () => {
   }
 })
 
-describe("TextEditor — lineLimit", () => {
-  it("defaults to 6 rows — the native rows attribute follows lineLimit.min", () => {
+describe("TextEditor — row bounds", () => {
+  it("leaves native rows and both bounds unset by default", () => {
     const { container } = render(<TextEditor aria-label="Notes" />)
-    expect(container.querySelector("textarea")).toHaveAttribute("rows", "6")
+    expect(container.querySelector("textarea")).not.toHaveAttribute("rows")
   })
 
-  it("lineLimit.min drives the native rows attribute", () => {
-    const { container } = render(<TextEditor aria-label="Notes" lineLimit={{ min: 3, max: 9 }} />)
+  it("minLines drives the native rows attribute", () => {
+    const { container } = render(<TextEditor aria-label="Notes" minLines={3} maxLines={9} />)
     expect(container.querySelector("textarea")).toHaveAttribute("rows", "3")
   })
 
   it("writes the row bounds onto the wrapper as --lq-text-editor-rows-* custom props", () => {
-    const { container } = render(<TextEditor aria-label="Notes" lineLimit={{ min: 3, max: 9 }} />)
+    const { container } = render(<TextEditor aria-label="Notes" minLines={3} maxLines={9} />)
     const wrapper = container.querySelector<HTMLElement>("[data-component='text-editor']") as HTMLElement
     expect(wrapper.style.getPropertyValue("--lq-text-editor-rows-min")).toBe("3")
     expect(wrapper.style.getPropertyValue("--lq-text-editor-rows-max")).toBe("9")
   })
 
-  it("writes the default bounds when no lineLimit is supplied", () => {
+  it("writes no bounds when no line props are supplied", () => {
     const { container } = render(<TextEditor aria-label="Notes" />)
     const wrapper = container.querySelector<HTMLElement>("[data-component='text-editor']") as HTMLElement
-    expect(wrapper.style.getPropertyValue("--lq-text-editor-rows-min")).toBe("6")
-    expect(wrapper.style.getPropertyValue("--lq-text-editor-rows-max")).toBe("12")
+    expect(wrapper.style.getPropertyValue("--lq-text-editor-rows-min")).toBe("")
+    expect(wrapper.style.getPropertyValue("--lq-text-editor-rows-max")).toBe("")
+  })
+
+  it("allows minLines and maxLines independently", () => {
+    const { container, rerender } = render(<TextEditor aria-label="Notes" minLines={4} />)
+    const wrapper = container.querySelector<HTMLElement>("[data-component='text-editor']") as HTMLElement
+    expect(wrapper.style.getPropertyValue("--lq-text-editor-rows-min")).toBe("4")
+    expect(wrapper.style.getPropertyValue("--lq-text-editor-rows-max")).toBe("")
+    rerender(<TextEditor aria-label="Notes" maxLines={9} />)
+    expect(wrapper.style.getPropertyValue("--lq-text-editor-rows-min")).toBe("")
+    expect(wrapper.style.getPropertyValue("--lq-text-editor-rows-max")).toBe("9")
+  })
+
+  it("type-rejects the removed lineLimit prop", () => {
+    // @ts-expect-error — lineLimit was replaced by minLines and maxLines
+    render(<TextEditor aria-label="Notes" lineLimit={{ min: 2, max: 4 }} />)
   })
 
   it("leaves one consistent pair of row vars under StrictMode", () => {
     const { container } = render(
       <StrictMode>
-        <TextEditor aria-label="Notes" lineLimit={{ min: 4, max: 8 }} />
+        <TextEditor aria-label="Notes" minLines={4} maxLines={8} />
       </StrictMode>,
     )
     const wrapper = container.querySelector<HTMLElement>("[data-component='text-editor']") as HTMLElement
@@ -256,20 +271,20 @@ describe("TextEditor — lineLimit", () => {
     expect(wrapper.style.getPropertyValue("--lq-text-editor-rows-max")).toBe("8")
   })
 
-  it("falls back to the EDITOR default {6,12} — not TextField's {2,4} — for non-finite bounds", () => {
+  it("discards non-finite bounds", () => {
     const { container } = render(
-      <TextEditor aria-label="Notes" lineLimit={{ min: Number.NaN, max: Number.POSITIVE_INFINITY }} />,
+      <TextEditor aria-label="Notes" minLines={Number.NaN} maxLines={Number.POSITIVE_INFINITY} />,
     )
     const wrapper = container.querySelector<HTMLElement>("[data-component='text-editor']") as HTMLElement
-    expect(wrapper.style.getPropertyValue("--lq-text-editor-rows-min")).toBe("6")
-    expect(wrapper.style.getPropertyValue("--lq-text-editor-rows-max")).toBe("12")
+    expect(wrapper.style.getPropertyValue("--lq-text-editor-rows-min")).toBe("")
+    expect(wrapper.style.getPropertyValue("--lq-text-editor-rows-max")).toBe("")
   })
 
   it("dev-warns with a 'TextEditor:' prefix on an inverted range and clamps max up to min", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
-    const { container } = render(<TextEditor aria-label="Notes" lineLimit={{ min: 8, max: 3 }} />)
+    const { container } = render(<TextEditor aria-label="Notes" minLines={8} maxLines={3} />)
     expect(container.querySelector("textarea")).toHaveAttribute("rows", "8")
-    expect(warn.mock.calls[0]?.[0]).toContain("TextEditor: lineLimit.min (8) is greater than lineLimit.max (3)")
+    expect(warn.mock.calls[0]?.[0]).toContain("TextEditor: minLines (8) is greater than maxLines (3)")
   })
 })
 
@@ -491,7 +506,7 @@ describe("TextEditor — SSR smoke", () => {
   })
 
   it("renderToString does not throw for a growing editor — the row-bounds layout effect never runs server-side", () => {
-    const html = renderToString(<TextEditor aria-label="Notes" sizing="content" lineLimit={{ min: 4, max: 20 }} />)
+    const html = renderToString(<TextEditor aria-label="Notes" sizing="content" minLines={4} maxLines={20} />)
     expect(html).toContain('rows="4"')
   })
 })
@@ -627,8 +642,8 @@ describe("TextEditor — type-level contract", () => {
     render(<TextEditor aria-label="Notes" multiline />)
   })
 
-  it("type-rejects rows — superseded by the sizing + lineLimit height model", () => {
-    // @ts-expect-error — `rows` was removed; height is `sizing` + `lineLimit`
+  it("type-rejects rows — superseded by the sizing + row bounds height model", () => {
+    // @ts-expect-error — `rows` was removed; height is `sizing` + `minLines` / `maxLines`
     render(<TextEditor aria-label="Notes" rows={3} />)
   })
 

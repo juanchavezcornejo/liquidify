@@ -1,6 +1,6 @@
 "use client"
 
-import { type Ref, type RefCallback, useCallback, useRef } from "react"
+import { type Ref, type RefCallback, useRef } from "react"
 
 /**
  * Assign a node to one object-or-callback ref; `null`/`undefined` refs are
@@ -8,19 +8,43 @@ import { type Ref, type RefCallback, useCallback, useRef } from "react"
  * {@link useForwardedRef} — replaces the ~10× hand-rolled forwarding closure
  * that was copy-pasted across the catalog (A14).
  */
-export function assignRef<T>(ref: Ref<T> | undefined, node: T | null): void {
-  if (typeof ref === "function") ref(node)
+export function assignRef<T>(ref: Ref<T> | undefined, node: T | null): ReturnType<RefCallback<T>> {
+  if (typeof ref === "function") return ref(node)
   else if (ref !== null && ref !== undefined) (ref as { current: T | null }).current = node
 }
 
 /**
  * Compose N object-or-callback refs into one callback ref. Every non-nullish ref
- * receives the node (and `null` on detach). Use when a component must hand the
+ * receives the node. Detach calls returned React 19 cleanups, or `null` for refs without a cleanup. Use when a component must hand the
  * same node to several refs (e.g. a forwarded ref + a measurement ref).
  */
 export function mergeRefs<T>(...refs: (Ref<T> | undefined)[]): RefCallback<T> {
+  let currentCleanup: (() => void) | undefined
   return (node) => {
-    for (const ref of refs) assignRef(ref, node)
+    if (node === null) {
+      currentCleanup?.()
+      return
+    }
+    currentCleanup?.()
+    const cleanups = refs.map((ref) => {
+      const cleanup = assignRef(ref, node)
+      // React 19 callback cleanup replaces a later ref(null). Legacy callbacks
+      // and object refs still need their ordinary null detach.
+      return typeof cleanup === "function"
+        ? cleanup
+        : () => {
+            assignRef(ref, null)
+          }
+    })
+    let attached = true
+    const cleanup = (): void => {
+      if (!attached) return
+      attached = false
+      if (currentCleanup === cleanup) currentCleanup = undefined
+      for (const detach of cleanups) detach()
+    }
+    currentCleanup = cleanup
+    return cleanup
   }
 }
 
@@ -55,12 +79,6 @@ export function useForwardedRef<T>(
   forwarded: Ref<T> | undefined,
 ): readonly [React.MutableRefObject<T | null>, RefCallback<T>] {
   const local = useRef<T | null>(null)
-  const callback = useCallback<RefCallback<T>>(
-    (node) => {
-      local.current = node
-      assignRef(forwarded, node)
-    },
-    [forwarded],
-  )
+  const callback = useMergedRefs(local, forwarded)
   return [local, callback]
 }

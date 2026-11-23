@@ -29,14 +29,14 @@
  * ```tsx
  * // ContextMenu action row
  * <MenuRow label="Delete" destructive leading={<Icon name="trash" />}
- *   index={2} active={i === 2} onPress={remove} onKeyDown={onRoving} />
+ *   index={2} active={i === 2} onClick={remove} onKeyDown={onRoving} />
  *
  * // Picker menu option
  * <MenuRow ariaRole="option" label="Green" selected index={1} active={i === 1}
- *   leading={selected ? <Icon name="checkmark" /> : undefined} onPress={pick} />
+ *   leading={selected ? <Icon name="checkmark" /> : undefined} onClick={pick} />
  * ```
  */
-import type { KeyboardEvent, ReactElement, ReactNode } from "react"
+import type { KeyboardEvent, MouseEvent, ReactElement, ReactNode } from "react"
 import { type LabelProps, TextLabel } from "./text-label"
 
 /** The ARIA role a MenuRow presents — a listbox `option` or a menu `menuitem`. */
@@ -71,7 +71,7 @@ export interface MenuRowProps {
   /** Per-instance typography override forwarded to the label {@link TextLabel} (ADR-0028). */
   readonly labelProps?: LabelProps
   /** Run when the row is activated (pointer or keyboard). Guarded while `disabled`. */
-  readonly onPress?: () => void
+  readonly onClick?: (event: MouseEvent<HTMLDivElement>) => void
   /** Forwarded the row's non-activation `keydown` — the caller's roving-focus model. */
   readonly onKeyDown?: (e: KeyboardEvent<HTMLDivElement>) => void
   /** Class merged onto the row. */
@@ -89,7 +89,7 @@ export const MenuRow = ({
   index,
   active,
   labelProps,
-  onPress,
+  onClick,
   onKeyDown,
   className,
 }: MenuRowProps): ReactElement => {
@@ -119,15 +119,15 @@ export const MenuRow = ({
       ]
         .filter(Boolean)
         .join(" ")}
-      onClick={() => {
+      onClick={(event) => {
         if (disabled) return
-        onPress?.()
+        onClick?.(event)
       }}
       onKeyDown={(e) => {
         // A div has no native activation — mirror the option's Enter/Space.
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault()
-          if (!disabled) onPress?.()
+          if (!disabled) e.currentTarget.click()
           return
         }
         // Everything else (Arrow/Home/End roving) goes to the caller's model

@@ -1,4 +1,7 @@
+"use client"
+
 import type { Meta, StoryObj } from "@storybook/react"
+import { useState } from "react"
 import { Icon } from "../../icon"
 import { LIQUID_COLORS } from "../../liquid-component-props"
 import { Caption, Row, Stack, StoryBlock } from "../../story-kit"
@@ -240,3 +243,64 @@ const renderPage: Story["render"] = (args) => (
 )
 
 export const Default: Story = { render: renderPage }
+
+export const NativeAnchor: Story = {
+  render: () => (
+    <Button as="a" href="#example" variant="bordered">
+      Open example
+    </Button>
+  ),
+}
+
+/** A focused interaction fixture; existing visual stories remain unchanged. */
+function CallbackObservationExample() {
+  const [events, setEvents] = useState<string[]>([])
+  const [disabled, setDisabled] = useState(false)
+  const [loading, setLoading] = useState(false)
+  const [cancelClick, setCancelClick] = useState(false)
+  const observe = (event: string) => setEvents((previous) => [...previous, event])
+  const callbacks = {
+    disabled,
+    loading,
+    onHover: (hovered: boolean) => observe(`hover:${hovered}`),
+    onClick: (event: import("react").MouseEvent<HTMLElement>) => {
+      observe("click")
+      if (cancelClick) event.preventDefault()
+    },
+  }
+  return (
+    <StoryBlock title="Callback observations" details="Observe hover state independently of native click activation.">
+      <Row>
+        <Button {...callbacks} variant="glass">
+          Probe button
+        </Button>
+        <Button {...callbacks} variant="glass" as="a" href="#destination">
+          Probe anchor
+        </Button>
+        <Button {...callbacks} variant="glass" asChild>
+          <a href="#destination">Probe child</a>
+        </Button>
+      </Row>
+      <label>
+        <input type="checkbox" checked={disabled} onChange={(event) => setDisabled(event.target.checked)} />
+        Disable probe
+      </label>
+      <label>
+        <input type="checkbox" checked={loading} onChange={(event) => setLoading(event.target.checked)} />
+        Load probe
+      </label>
+      <label>
+        <input type="checkbox" checked={cancelClick} onChange={(event) => setCancelClick(event.target.checked)} />
+        Cancel click
+      </label>
+      <button type="button" onClick={() => setEvents([])}>
+        Clear observations
+      </button>
+      <output hidden data-testid="button-observations">
+        {JSON.stringify(events)}
+      </output>
+    </StoryBlock>
+  )
+}
+
+export const CallbackObservations: Story = { render: () => <CallbackObservationExample /> }

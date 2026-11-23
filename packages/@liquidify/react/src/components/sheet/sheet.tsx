@@ -1,52 +1,5 @@
 "use client"
 
-/**
- * Sheet — the modal sheet of the `@liquidify/react` package (LQ-721).
- *
- * The web analogue of SwiftUI `.sheet(isPresented:content:)`: a Liquid Glass
- * surface presented over the current context that the consumer fills with
- * arbitrary content. It composes the shared {@link Overlay} scaffold (scrim,
- * focus trap, dismissal) with a bare {@link GlassPrimitive} card pinned to the
- * bottom edge — full viewport width — that slides up from below on present.
- *
- * @remarks
- * The presentation surface mirrors SwiftUI's sheet modifiers: {@link SheetProps.detents | detents}
- * (`.presentationDetents`) choose the resting heights (drag the top handle to
- * snap between them, or past the smallest to dismiss),
- * {@link SheetProps.dragIndicator | dragIndicator}
- * (`.presentationDragIndicator`) shows/hides the grabber, and
- * {@link SheetProps.cornerRadius | cornerRadius} (`.presentationCornerRadius`,
- * token-scale to stay ADR-0003 clean) sets the top corner radius. The open
- * state is a *presentation* triad (`open`/`defaultOpen`/`onOpenChange`,
- * ADR-0015) resolved by the shared `useControllableState` machine (§6.1) and
- * forwarded to Overlay; it is not a value-bearing control. The base is
- * tint-free (P0.B6) — a sheet has no accent to adopt — and the inherited `ref`
- * targets the component's semantic root: the glass dialog card (the
- * `role="dialog"` GlassPrimitive `<div>`), narrowed to `Ref<HTMLDivElement>`
- * (charter §4) and attached while the sheet is mounted, `null` while closed.
- * The `children` slot carries the charter §8 role **content**.
- *
- * The resize gesture is owned by a dedicated top pan region — the
- * `.lq-sheet-handle` strip, always rendered — NOT the whole card, so inputs,
- * buttons, and scrollable content in the body work without triggering a resize.
- * Dragging past the smallest detent dismisses only when `dismissible !== false`
- * (parity with Escape / scrim). The drag runs under pointer capture and its
- * `window` listeners are torn down on `pointerup` / `pointercancel` /
- * `lostpointercapture` / window `blur` / close / unmount (no stale-closure
- * listener leak). The card is the glass element (glass on the moving surface
- * only, ADR-0012/D3); Overlay owns the scrim, which is never glass. Motion +
- * geometry resolve through `var(--lq-*)` tokens in `styles.css` (ADR-0003); the
- * active detent height is written to the `--lq-sheet-height` custom property
- * imperatively (the same carve-out the engine uses), never a JSX `style` literal.
- *
- * @example
- * ```tsx
- * <Sheet open={open} onOpenChange={setOpen} detents={["medium", "large"]}>
- *   <p>Sheet content</p>
- * </Sheet>
- * ```
- */
-import { GlassPrimitive } from "@liquidify/glass"
 import {
   type AriaAttributes,
   type ReactElement,
@@ -57,18 +10,26 @@ import {
   useRef,
   useState,
 } from "react"
-import type { PresentationalProps } from "../../liquid-component-props"
+import type { ControlProps } from "../../liquid-component-props"
+/**
+ * Modal bottom sheet with an opaque, theme-aware surface. Composes Overlay's
+ * scrim, focus trap, and dismissal with detent heights, a draggable surround,
+ * and token-based corner radii. The ref targets the solid dialog div. Sheet
+ * deliberately exposes no glass material, performance, or background options.
+ */
+import { coerceFinite } from "../../shared/finite"
 import { useMergedRefs } from "../../shared/merge-refs"
 import { Overlay } from "../../shared/overlay"
 import { useControllableState } from "../../shared/use-controllable-state"
 
-export type { PresentationalProps } from "../../liquid-component-props"
+export type { ControlProps } from "../../liquid-component-props"
 
 /**
  * A resting height for a {@link Sheet} — the web analogue of SwiftUI
- * `PresentationDetent`. Named stops (`medium` ≈ half height, `large` ≈ nearly
- * full, `full` = the whole viewport) or a `{ fraction }` of the viewport height
- * (`.fraction(_:)`, `0`–`1`).
+ * `PresentationDetent`. Named stops (`medium` ≈ half height, `large` and `full` = the whole
+ * viewport) or a `{ fraction }` of the viewport height
+ * (`.fraction(_:)`, `0`–`1`). Finite fractions clamp to that range;
+ * nonfinite fractions use the existing `large` stop (100dvh).
  */
 export type SheetDetent = "medium" | "large" | "full" | { readonly fraction: number }
 
@@ -81,7 +42,7 @@ export type SheetDragIndicator = "visible" | "hidden"
  */
 export type SheetCornerRadius = "10" | "14" | "22"
 
-/** Named-detent → viewport-height percentage. `large` leaves a small top inset. */
+/** Named-detent → viewport-height percentage; large and full both use 100dvh. */
 const DETENT_VH: Record<"medium" | "large" | "full", number> = {
   medium: 50,
   large: 100,
@@ -91,61 +52,35 @@ const DETENT_VH: Record<"medium" | "large" | "full", number> = {
 /** Clamp `n` to the inclusive `[lo, hi]` range. */
 const clamp = (n: number, lo: number, hi: number): number => Math.min(hi, Math.max(lo, n))
 
-/** Resolve a detent to its viewport-height percentage (fraction clamped to 0–100). */
+/** Finite fractions clamp to 0–100; nonfinite fractions use the named large default. */
 const detentVh = (detent: SheetDetent): number =>
-  typeof detent === "object" ? clamp(detent.fraction * 100, 0, 100) : DETENT_VH[detent]
+  typeof detent === "object"
+    ? clamp(coerceFinite(detent.fraction, DETENT_VH.large / 100) * 100, 0, 100)
+    : DETENT_VH[detent]
 
-/**
- * Whether presentation motion can actually play — mirrors Overlay's gate: a
- * `matchMedia` environment (not SSR/jsdom) with reduced motion off. When it
- * can't, the enter/exit `data-glass-motion` stamp is skipped entirely (no
- * animation frame ever needs the downgrade, and nothing would lift it).
- */
-const canAnimate = (): boolean =>
-  typeof window !== "undefined" &&
-  typeof window.matchMedia === "function" &&
-  !window.matchMedia("(prefers-reduced-motion: reduce)").matches
-
-/**
- * Write the card's `--lq-sheet-height` and lift the `data-glass-motion`
- * downgrade once the height has SETTLED: immediately when the write is a no-op
- * (same value → the block-size transition will never fire), else on the card's
- * own block-size `transitionend`/`transitioncancel`. Keeping the stamp for the
- * whole snap matters because the animated resize re-runs the backdrop filter
- * over the changing region every frame (the warp is the main-thread killer).
- */
+/** Update the resting detent height after a release or interrupted drag. */
 const settleHeight = (card: HTMLDivElement, vh: number): void => {
-  const next = `${vh}dvh`
-  if (card.style.getPropertyValue("--lq-sheet-height") === next) {
-    card.removeAttribute("data-glass-motion")
-  } else {
-    const onSettle = (e: TransitionEvent): void => {
-      if (e.target !== card || e.propertyName !== "block-size") return
-      card.removeEventListener("transitionend", onSettle)
-      card.removeEventListener("transitioncancel", onSettle)
-      card.removeAttribute("data-glass-motion")
-    }
-    card.addEventListener("transitionend", onSettle)
-    card.addEventListener("transitioncancel", onSettle)
-  }
-  card.style.setProperty("--lq-sheet-height", next)
+  card.style.setProperty("--lq-sheet-height", `${vh}dvh`)
 }
 
 /**
  * Props for {@link Sheet}.
  *
  * `ref` is narrowed to `Ref<HTMLDivElement>` (charter §4) — the concrete
- * `role="dialog"` GlassPrimitive `<div>` the sheet forwards it to.
+ * `role="dialog"` solid `<div>` the sheet forwards it to.
  */
 export interface SheetProps
-  extends PresentationalProps<HTMLDivElement>,
+  extends ControlProps<HTMLDivElement>,
     Pick<AriaAttributes, "aria-label" | "aria-labelledby"> {
-  /** The sheet content — rendered inside the glass card (charter §8 slot role: content). */
+  /** The sheet content — rendered inside the solid card (charter §8 slot role: content). */
   readonly children?: ReactNode
+
+  /** Fit the content up to the viewport height, or use detents. Content height ignores detents. Defaults to `"detents"`. */
+  readonly height?: "content" | "detents"
 
   /**
    * Available resting heights (SwiftUI `.presentationDetents`). The sheet opens
-   * at the FIRST detent; dragging the top handle snaps between detents, and
+   * at the FIRST detent; dragging outside the content snaps between detents, and
    * dragging past the smallest one dismisses the sheet (when `dismissible`).
    * @defaultValue `["large"]`
    */
@@ -153,7 +88,7 @@ export interface SheetProps
 
   /**
    * Whether the drag indicator (grabber) is shown — SwiftUI `.presentationDragIndicator`.
-   * The pan region (the top edge) stays draggable either way; only the grabber
+   * The surrounding container stays draggable either way; only the grabber
    * pill toggles.
    * @defaultValue `"visible"`
    */
@@ -187,6 +122,7 @@ export interface SheetProps
  */
 export const Sheet = ({
   children,
+  height = "detents",
   detents = ["large"],
   dragIndicator = "visible",
   cornerRadius = "22",
@@ -194,8 +130,6 @@ export const Sheet = ({
   defaultOpen = false,
   onOpenChange,
   dismissible,
-  material,
-  perf,
   className,
   ref,
   "aria-label": ariaLabel,
@@ -226,14 +160,12 @@ export const Sheet = ({
   // back to the full detent on the exit remount (the "goes back then closes"
   // jump). Cleared on the next open.
   const dismissVh = useRef<number | null>(null)
-  // Where the presentation motion stands: `"enter"` from mount/reopen until the
-  // panel's enter-slide animationend, `"settled"` after. Drives the enter leg of
-  // the `data-glass-motion` stamp (the Chrome warp downgrade — see glass.css).
-  const motionRef = useRef<"enter" | "settled">("enter")
+  const latestOpen = useRef(resolvedOpen)
+  latestOpen.current = resolvedOpen
+  const pendingSettlement = useRef(0)
   const prevOpen = useRef(resolvedOpen)
   if (resolvedOpen && !prevOpen.current) {
     dismissVh.current = null
-    motionRef.current = "enter"
     // Re-present at the FIRST detent. The reset lives on the OPEN edge — never
     // on close — so an exit after a drag-snap to a later detent keeps the
     // pre-close height for the whole exit animation instead of snapping back
@@ -251,21 +183,15 @@ export const Sheet = ({
       // Height on every attach (incl. the exit remount): the frozen drag-dismiss
       // height if closing mid-drag, else the resting detent. A drag never triggers
       // a re-render mid-gesture, so this never clobbers an in-flight drag height.
-      el.style.setProperty("--lq-sheet-height", `${dismissVh.current ?? restingVh}dvh`)
-      // Warp downgrade while the card is in presentation motion (glass.css):
-      // stamped whenever the enter slide has not settled (mount / reopen — a
-      // detents-driven re-attach at rest matches neither) or the card is the
-      // exit remount (`!resolvedOpen` → the whole exit slide stays cheap; the
-      // node unmounts at its end, so nothing needs to lift it). Skipped when
-      // motion can't play at all (reduced motion / no matchMedia).
-      if (canAnimate() && (motionRef.current === "enter" || !resolvedOpen)) {
-        el.setAttribute("data-glass-motion", "")
-      }
+      el.style.setProperty(
+        "--lq-sheet-height",
+        dismissVh.current !== null ? `${dismissVh.current}dvh` : height === "content" ? "auto" : `${restingVh}dvh`,
+      )
     },
-    [restingVh, resolvedOpen],
+    [restingVh, height],
   )
 
-  // The consumer's inherited `ref` observes the same node — the glass dialog
+  // The consumer's inherited `ref` observes the same node — the solid dialog
   // card, the component's documented semantic root (charter §4 / P0.B6).
   const cardRefs = useMergedRefs<HTMLDivElement>(setCard, ref)
 
@@ -289,32 +215,16 @@ export const Sheet = ({
   // listener referencing a detached node.
   useEffect(
     () => () => {
+      pendingSettlement.current++
       dragRef.current?.teardown()
       dragRef.current = null
     },
     [],
   )
 
-  // Lift the enter-leg warp downgrade when the enter slide settles. The slide
-  // runs on Overlay's PANEL (the card's parent), so listen there — and guard on
-  // the target + keyframe name, because child animations bubble through the
-  // panel too. Re-armed on every reopen (the open edge resets motionRef).
-  useEffect(() => {
-    if (!resolvedOpen) return
-    const panel = cardRef.current?.parentElement
-    if (panel == null) return
-    const onEnd = (e: Event): void => {
-      if (e.target !== panel || (e as globalThis.AnimationEvent).animationName !== "lq-sheet-in") return
-      motionRef.current = "settled"
-      cardRef.current?.removeAttribute("data-glass-motion")
-    }
-    panel.addEventListener("animationend", onEnd)
-    return () => panel.removeEventListener("animationend", onEnd)
-  }, [resolvedOpen])
-
-  // The resize gesture — owned by the top pan region (`.lq-sheet-handle`), not
-  // the card, so the body content stays interactive. Pointer capture keeps the
-  // drag tracking when the pointer leaves the strip; the height tracks the
+  // The resize gesture — shared by the handle and the surrounding drag area.
+  // The content sits above that area and keeps native input/scroll behavior.
+  // Pointer capture keeps tracking outside the initial hit area; height follows the
   // pointer 1:1, on release it snaps to the nearest detent, and (when
   // `dismissible`) dragging past halfway toward zero dismisses. Every listener
   // is registered together and torn down together (`end`), so cancel / lost
@@ -325,13 +235,13 @@ export const Sheet = ({
     const handle = event.currentTarget
     const { pointerId } = event
     const startY = event.clientY
-    const startVh = restingVh
+    const startVh = height === "content" ? (card.getBoundingClientRect().height / window.innerHeight) * 100 : restingVh
+    const dragStops = height === "content" ? [startVh] : stops
+    const restoreHeight = (): void => {
+      if (height === "content") card.style.setProperty("--lq-sheet-height", "auto")
+      else settleHeight(card, restingVh)
+    }
     card.setAttribute("data-dragging", "") // suppress the block-size snap transition
-    // Warp downgrade for the whole gesture + the snap that follows it — the
-    // per-frame resize re-filters the backdrop either way (glass.css). Lifted by
-    // settleHeight once the release/abort height settles; a dismiss keeps it
-    // through the exit slide instead (the exit remount re-stamps it anyway).
-    card.setAttribute("data-glass-motion", "")
     try {
       handle.setPointerCapture(pointerId)
     } catch {
@@ -363,16 +273,30 @@ export const Sheet = ({
       end()
       const current = heightAt(upEvent.clientY)
       const canDismiss = dismissible !== false
-      let nearest = canDismiss ? 0 : Math.min(...stops) // the dismiss stop, or the smallest detent
-      for (const stop of stops) {
+      let nearest = canDismiss ? 0 : Math.min(...dragStops) // the dismiss stop, or the smallest detent
+      for (const stop of dragStops) {
         if (Math.abs(stop - current) < Math.abs(nearest - current)) nearest = stop
       }
       if (nearest === 0) {
         dismissVh.current = current // freeze so the exit slide continues from here
+        settleHeight(card, current)
+        const settlement = ++pendingSettlement.current
         setOpen(false)
+        // An accepted synchronous close commits before this microtask, keeping
+        // the exact release height through exit. A controlled refusal instead
+        // restores the allowed stop; a later close starts from that settled state.
+        queueMicrotask(() => {
+          if (settlement !== pendingSettlement.current || !latestOpen.current || cardRef.current !== card) return
+          dismissVh.current = null
+          restoreHeight()
+        })
         return
       }
-      settleHeight(card, nearest) // animate the snap; lifts data-glass-motion on settle
+      if (height === "content") {
+        restoreHeight()
+        return
+      }
+      settleHeight(card, nearest) // animate the snap
       const index = stops.indexOf(nearest)
       if (index !== activeIndex) setActiveIndex(index)
     }
@@ -382,7 +306,7 @@ export const Sheet = ({
     const abort = (abortEvent: Event): void => {
       if ("pointerId" in abortEvent && (abortEvent as PointerEvent).pointerId !== pointerId) return
       end()
-      settleHeight(card, restingVh) // snap back; lifts data-glass-motion on settle
+      restoreHeight() // snap back
     }
 
     const registrations: readonly [EventTarget, string, EventListener][] = [
@@ -409,27 +333,29 @@ export const Sheet = ({
 
   return (
     <Overlay open={resolvedOpen} onOpenChange={setOpen} dismissible={dismissible} className="lq-overlay-sheet">
-      <GlassPrimitive
+      <div
         ref={cardRefs}
-        material={material ?? "frosted"}
-        perf={perf}
         className={["lq-sheet", className].filter(Boolean).join(" ")}
         data-corner={cornerRadius}
+        data-height={height}
         role="dialog"
         aria-modal="true"
         aria-label={ariaLabel}
         aria-labelledby={ariaLabelledby}
         tabIndex={-1}
       >
-        {/* Dedicated top pan region — owns the resize gesture, always rendered
-            (the top edge is draggable even with the pill hidden). It is
-            aria-hidden + decorative for AT; the grabber pill inside toggles
-            with `dragIndicator`. */}
+        {/* The background hit area covers padding and gaps around the content.
+            Keeping touch-action on this sibling (not the card) lets content
+            retain native scrolling, text selection, and control interactions. */}
+        <div className="lq-sheet-drag-area" aria-hidden="true" onPointerDown={onHandlePointerDown} />
+        {/* The handle keeps its layout space even when the pill is hidden. */}
         <div className="lq-sheet-handle" aria-hidden="true" onPointerDown={onHandlePointerDown}>
           {dragIndicator === "visible" ? <span className="lq-sheet-grabber" /> : null}
         </div>
-        <div className="lq-sheet-content">{children}</div>
-      </GlassPrimitive>
+        <div className="lq-sheet-content">
+          <div className="lq-sheet-body">{children}</div>
+        </div>
+      </div>
     </Overlay>
   )
 }

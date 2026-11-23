@@ -90,6 +90,23 @@ class TestCleanScan:
 
 
 class TestFindings:
+    def test_current_gitleaks_fields_report_location_without_secret_content(self, monkeypatch):
+        findings = [{
+            "RuleID": "generic-api-key",
+            "File": "example.env",
+            "StartLine": 17,
+            "Match": "secret-value-must-not-appear",
+            "Secret": "secret-value-must-not-appear",
+        }]
+        monkeypatch.setattr(subprocess, "run", lambda *a, **kw: _make_findings_output(findings))
+        report = Secrets(stage="pre-commit").run()
+        finding = report.findings[0]
+        assert not report.passed
+        assert finding.file == "example.env"
+        assert finding.line == 17
+        assert "generic-api-key" in finding.message
+        assert "secret-value-must-not-appear" not in finding.message
+
     def test_single_finding(self, monkeypatch):
         findings = [_make_gitleaks_finding(rule_id="notion-api-key", file_path="scripts/.env", line_content="NOTION_API_KEY=ntn_abc")]
         monkeypatch.setattr(subprocess, "run", lambda *a, **kw: _make_findings_output(findings))

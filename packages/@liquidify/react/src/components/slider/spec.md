@@ -10,7 +10,7 @@ A user-draggable control for choosing a single number within a bounded
 range — the canonical glass slider. There is **no glass container box**:
 the slider is just a thin **track** (a neutral groove line), a tinted
 **minimum-track fill** (left of the thumb), and a **thumb**. The minimum
-track reads as a `LiquidColor`-tinted bar (system blue by default); the
+track reads as a `LiquidColor`-tinted bar (app accent by default); the
 maximum track reads as a neutral grey groove; the thumb is a white pill at
 rest and a glassy magnifier while pressed. The value is read by thumb
 position and fill width, never by colour alone (ADR-0019).
@@ -23,9 +23,8 @@ opaque on release. While glassy the magnifier **may extend past the bar
 end**; at rest it is clamped back inside.
 
 Slider draws its accent from the restricted `LiquidColor` palette (ADR-0024)
-via the `data-tint` CSS axis Toggle established; the default is `"blue"`,
-matching the HIG slider fill (unlike Toggle, whose default diverges to
-green).
+via the `data-tint` CSS axis; the default is `"accent"`, matching prominent
+buttons and following the app-configurable accent color.
 
 ## Anatomy
 
@@ -53,7 +52,7 @@ Inside the root, three children:
    flanking icons (see Variants).
 2. **Accent fill** — the minimum track; its `width: var(--lq-lens-x)` is
    driven directly by the smoothed lens position, never by raw pointer
-   samples. Tinted via `data-tint` (default blue).
+   samples. Tinted via `data-tint` (default accent).
 3. **Thumb** — one `GlassPrimitive material="clear" perf="high"` wrapping
    one `aria-hidden` opaque white "coat" pill whose opacity is
    `calc(1 - var(--lq-lens-progress))`, so the pill reads solid at rest and
@@ -306,7 +305,7 @@ the thin track never falls below the touch floor.
   two-stop box-shadow stack: a 2px halo of `--lq-color-bg-primary`
   immediately around the control, then a 2px ring of `--lq-color-accent`
   outside it. The accent ring follows the `tint` axis.
-- **Contrast** (default system-blue fill vs. content) follows Apple HIG
+- **Contrast** (default accent fill vs. content) follows Apple HIG
   system-colour pairings; per ADR-0005 the e2e axe gate
   (`runAxeWithHigPolicy`) downgrades `color-contrast` to a warning, never a
   failure.
@@ -320,15 +319,10 @@ via `data-*` attribute selectors in the shared component CSS, not inline
 `style` (only the engine's lens custom-prop carve-out via `GlassPrimitive`
 is allowed inline).
 
-- **Minimum track (fill) — default tint = system blue:**
-  `light-dark(var(--lq-color-system-blue-default-light),
-  var(--lq-color-system-blue-default-dark))` (≈ `#0085FC` / `#0090FD`).
-  This is the Slider default `tint="blue"` per HIG (the slider fill is blue,
-  unlike Toggle's green). The `tint` prop overrides the fill accent (and
-  focus ring) across the thirteen `LiquidColor` system colours via the
-  **`data-tint` CSS** reused from Toggle (named tints →
-  `system-<tint>-default-{light,dark}`; `gray` → `--lq-color-accent`
-  fallback).
+- **Minimum track (fill) — default tint = app accent:**
+  `var(--lq-color-accent)` via `tint="accent"`, matching prominent buttons.
+  Explicit named tints override the fill and focus ring through the shared
+  `data-tint` axis (`system-<tint>-default-{light,dark}`).
 - **Maximum track (groove):** neutral systemFill — translucent grey
   (`--lq-color-separator` / `--lq-color-action-secondary`, ≈ `#DFDFDF` /
   `#3D3D3D`).
@@ -369,7 +363,7 @@ value.
 ## Platforms
 
 §05 platform precedence — macOS is the base, iOS/iPadOS override (the
-iOS-default system-blue fill and 44pt touch clamp are the iOS overrides;
+platform token values and the 44pt touch clamp follow the iOS overrides;
 both light and dark schemes are required).
 
 The column headers below are **viewport breakpoints** (Tailwind names — the

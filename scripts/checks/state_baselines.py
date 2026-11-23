@@ -44,8 +44,11 @@ REQUIRED_STATES = ("disabled", "focused")
 # ``form`` (role=group) layout primitive are the same by construction — static
 # presentational nodes with no focus/disabled state to baseline.
 NON_INTERACTIVE = frozenset(
-    {"divider", "empty-state", "form", "gauge", "group-box", "label", "labeled-content", "panel", "sheet", "text"}
+    {"code", "figure", "heading", "divider", "empty-state", "form", "gauge", "group-box", "label", "labeled-content", "panel", "sheet", "text"}
 )
+
+# These compositions own focusable controls but expose no disabled state.
+FOCUS_ONLY = frozenset({"code-block", "navigation-stack"})
 
 # Existing components: per-state PNG backfill is a separate browser+human task.
 # Remove an entry once its per-state baselines are committed.
@@ -84,7 +87,8 @@ class StateBaselines(Checker):
             name = entry.name
             if not (entry / f"{name}.tsx").is_file() or name in GRANDFATHERED or name in NON_INTERACTIVE:
                 continue
-            missing = [s for s in REQUIRED_STATES if not _has_state_baseline(name, s, shots)]
+            states = ("focused",) if name in FOCUS_ONLY else REQUIRED_STATES
+            missing = [s for s in states if not _has_state_baseline(name, s, shots)]
             if missing:
                 reports.append(Report(
                     checker=self.name, severity="warning",

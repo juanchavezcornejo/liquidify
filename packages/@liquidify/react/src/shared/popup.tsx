@@ -71,6 +71,7 @@ import {
   useSyncExternalStore,
 } from "react"
 import { createPortal } from "react-dom"
+import { ownDescriptionToken } from "./description-token"
 import { useMergedRefs } from "./merge-refs"
 import {
   type Alignment,
@@ -79,6 +80,16 @@ import {
   type PhysicalSide,
   resolveLogicalSide,
 } from "./positioning"
+import {
+  canRestoreLayerFocus,
+  isFrontmostLayer,
+  layerContains,
+  PresentationActivityContext,
+  type PresentationLayer,
+  PresentationLayerContext,
+  refreshPresentationLayers,
+  usePresentationLayer,
+} from "./presentation-layer"
 import { Slot } from "./slot"
 import { useControllableState } from "./use-controllable-state"
 
@@ -102,6 +113,7 @@ export type PopupAlign = Alignment
 export type PopupHasPopup = NonNullable<AriaAttributes["aria-haspopup"]>
 
 interface PopupContextValue {
+  readonly layer: PresentationLayer
   readonly isOpen: boolean
   readonly toggle: () => void
   readonly close: () => void
@@ -188,7 +200,7 @@ const PopupRoot = ({
   anchorRef,
   children,
 }: PopupProps): ReactElement => {
-  const [isOpen, setOpen] = useControllableState<boolean>({
+  const [resolvedOpen, setOpen] = useControllableState<boolean>({
     value: open,
     defaultValue: defaultOpen,
     onChange: onOpenChange,
@@ -196,9 +208,12 @@ const PopupRoot = ({
     propName: "open",
   })
 
+  const ownerOpen = useContext(PresentationActivityContext)
+  const isOpen = resolvedOpen && ownerOpen
   const contentId = useId()
   const triggerRef = useRef<HTMLElement | null>(null)
   const panelRef = useRef<HTMLDivElement | null>(null)
+  const layer = usePresentationLayer("popup", isOpen, panelRef, triggerRef)
 
   const theme = useThemeContext()
   const themeScheme = theme === null ? undefined : theme.type === "system" ? "light dark" : theme.type
@@ -211,7 +226,7 @@ const PopupRoot = ({
   useEffect(() => {
     if (!isOpen) return
     const onKeyDown = (e: KeyboardEvent): void => {
-      if (e.key !== "Escape") return
+      if (e.key !== "Escape" || e.defaultPrevented || !isFrontmostLayer(layer)) return
       e.preventDefault()
       close()
       // Restore focus to the trigger ONLY when focus is currently within THIS
@@ -220,16 +235,12 @@ const PopupRoot = ({
       // unconditional restore would let the LAST popup steal focus to its own
       // trigger (observed with several defaultOpen tooltips on one page).
       const active = document.activeElement
-      const withinThisPopup =
-        active === null ||
-        active === document.body ||
-        triggerRef.current?.contains(active) === true ||
-        panelRef.current?.contains(active) === true
-      if (withinThisPopup) triggerRef.current?.focus()
+      const withinThisPopup = active === null || active === document.body || layerContains(layer, active, true)
+      if (withinThisPopup && canRestoreLayerFocus(layer)) triggerRef.current?.focus()
     }
     const onPointerDown = (e: PointerEvent): void => {
       const t = e.target as Node
-      if (triggerRef.current?.contains(t) || panelRef.current?.contains(t)) return
+      if (e.defaultPrevented || layerContains(layer, t, true)) return
       close()
     }
     document.addEventListener("keydown", onKeyDown)
@@ -238,9 +249,10 @@ const PopupRoot = ({
       document.removeEventListener("keydown", onKeyDown)
       document.removeEventListener("pointerdown", onPointerDown)
     }
-  }, [isOpen, close])
+  }, [isOpen, close, layer])
 
   const value: PopupContextValue = {
+    layer,
     isOpen,
     toggle,
     close,
@@ -255,6 +267,8 @@ const PopupRoot = ({
     themeScheme,
   }
 
+  // The trigger/source remains visible when this popup is closed. Only the
+  // portalled content owns this layer and its retained-exit activity scope.
   return <PopupContext.Provider value={value}>{children}</PopupContext.Provider>
 }
 
@@ -295,6 +309,17 @@ const PopupTrigger = ({
   toggleOnClick = true,
 }: PopupTriggerProps): ReactElement => {
   const ctx = usePopupContext("Trigger")
+  const [triggerElement, setTriggerElement] = useState<HTMLElement | null>(null)
+  const mergedTriggerRef = useMergedRefs(ctx.triggerRef, setTriggerElement)
+  // Own only this panel's description token. A consumer can replace its help
+  // and error references while the popup is open; observing that one attribute
+  // reapplies our token without restoring a stale whole-attribute snapshot.
+  useLayoutEffect(() => {
+    if (ctx.ariaLinkage !== "describedby" || !ctx.isOpen) return
+    if (triggerElement === null) return
+    return ownDescriptionToken(triggerElement, ctx.contentId)
+  }, [ctx.ariaLinkage, ctx.isOpen, ctx.contentId, triggerElement])
+
   // ARIA linkage per the root's mode: the disclosure triad for operable
   // popups; `aria-describedby` (only while open, per APG) for tooltips.
   const ariaProps =
@@ -318,13 +343,13 @@ const PopupTrigger = ({
   }
   if (asChild) {
     return (
-      <Slot ref={ctx.triggerRef as Ref<HTMLElement>} {...triggerProps}>
+      <Slot ref={mergedTriggerRef} {...triggerProps}>
         {children}
       </Slot>
     )
   }
   return (
-    <button type="button" ref={ctx.triggerRef as Ref<HTMLButtonElement>} {...triggerProps}>
+    <button type="button" ref={mergedTriggerRef as Ref<HTMLButtonElement>} {...triggerProps}>
       {children}
     </button>
   )
@@ -346,10 +371,8 @@ export interface PopupContentProps {
   /**
    * Dismiss on focus-loss (APG menu keyboard pattern): when focus leaves the
    * panel to a node outside it — Tab-out or a programmatic blur — close the
-   * panel and restore focus to the trigger. The keyboard dismissal path beside
-   * `Escape` and outside-pointerdown. Opt-in (default `false`): a menu surface
-   * (ActionSheet) enables it; a hover/click popover that legitimately keeps
-   * focus elsewhere leaves it off.
+   * panel while preserving the outside focus target. Escape separately restores
+   * the trigger. Opt-in (default `false`): ActionSheet and Popover enable it.
    */
   readonly closeOnFocusOut?: boolean
   /**
@@ -399,9 +422,16 @@ const PopupContent = ({
   "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledby,
 }: PopupContentProps): ReactElement | null => {
-  const { isOpen, close, contentId, triggerRef, panelRef, placement, align, anchorRef, themeScheme } =
+  const { layer, isOpen, close, contentId, triggerRef, panelRef, placement, align, anchorRef, themeScheme } =
     usePopupContext("Content")
-  const mergedPanelRef = useMergedRefs(panelRef as Ref<HTMLDivElement>, forwardedRef)
+  const attachPanel = useCallback(
+    (node: HTMLDivElement | null): void => {
+      panelRef.current = node
+      refreshPresentationLayers()
+    },
+    [panelRef],
+  )
+  const mergedPanelRef = useMergedRefs(attachPanel, forwardedRef)
 
   // Client-only portal (SSR safety): React's server renderer rejects portals.
   // `useSyncExternalStore` resolves to its server snapshot (`false`) during a
@@ -484,9 +514,10 @@ const PopupContent = ({
   // data-placement. Inline `left`/`top` carry the same resolved coordinates;
   // inline `transform: none` retires the CSS anchor-translate (the resolved
   // coordinates are already the panel's final top-left). autoUpdate keeps the
-  // geometry current across scroll / resize / element resize.
+  // geometry current across scroll / resize / element resize. The client gate
+  // is a lifecycle dependency: hydration attaches this portal after the first commit.
   useLayoutEffect(() => {
-    if (!isOpen) return
+    if (!isOpen || !isClient) return
     // Geometry anchor: the explicit override (a wider field shell around an
     // inner trigger seam) or the trigger itself.
     const anchor = anchorRef?.current ?? triggerRef.current
@@ -513,7 +544,7 @@ const PopupContent = ({
         setResolvedSide(nextSide)
       },
     })
-  }, [isOpen, requestedSide, align, triggerRef, panelRef, anchorRef])
+  }, [isOpen, isClient, requestedSide, align, triggerRef, panelRef, anchorRef])
 
   // Stamp the enclosing color-scheme via the DOM API (not a JSX style prop) so
   // the ADR-0003 carve-out holds. `isOpen` is a dependency because the panel
@@ -521,50 +552,38 @@ const PopupContent = ({
   // must be re-stamped deterministically — mirrors Overlay.
   // biome-ignore lint/correctness/useExhaustiveDependencies: isOpen re-runs the stamp when the portal panel remounts on reopen.
   useLayoutEffect(() => {
+    if (!isClient) return
     const el = panelRef.current
     if (el === null) return
     if (themeScheme !== undefined) el.style.setProperty("color-scheme", themeScheme)
     else el.style.removeProperty("color-scheme")
-  }, [panelRef, themeScheme, isOpen])
+  }, [panelRef, themeScheme, isOpen, isClient])
 
   // Optional focus-loss dismissal (APG menu pattern): while open, a focusout
   // whose next focus target lies outside the panel (and is not the trigger)
-  // closes the panel and restores focus to the trigger — the keyboard
+  // closes the panel while preserving that target — the keyboard
   // dismissal path beside Escape and outside-pointerdown. The listener rides on
   // the panel (focusout bubbles), so it tears down on close (isOpen → false) and
   // on unmount; a focus move between rows keeps its relatedTarget inside the
   // panel and is ignored.
-  useEffect(() => {
-    if (!isOpen || !closeOnFocusOut) return
+  useLayoutEffect(() => {
+    if (!isOpen || !isClient || !closeOnFocusOut) return
     const panelEl = panelRef.current
     if (panelEl === null) return
-    // Restore focus to the trigger, guarded so a restore that lands after the
-    // whole component unmounts (triggerRef cleared) is a safe no-op.
-    const restoreFocus = (): void => triggerRef.current?.focus()
     const onFocusOut = (e: FocusEvent): void => {
       const next = e.relatedTarget as Node | null
       // Focus moved nowhere (window blur, pointer on a scrim): outside-
       // pointerdown owns the tap case, so an incidental blur must not close.
       if (next === null) return
       // Still inside the menu, or landing back on the trigger — not a dismissal.
-      if (panelEl.contains(next) || triggerRef.current?.contains(next) === true) return
+      if (layerContains(layer, next, true)) return
       close()
-      // Restore focus to the trigger (spec mandate). The focusout fires MID
-      // focus-change: a synchronous `focus()` here is clobbered when the
-      // browser then commits the in-flight move to the tabbed-to element, so
-      // the trigger never regains focus in a real engine. Re-assert on the
-      // next frame — after the browser has settled focus on that element — so
-      // our restore wins. The rAF is deliberately NOT cancelled on teardown:
-      // `close()` unmounts this panel and tears this effect down, but the
-      // restore must still fire (that IS the intended post-close behaviour).
-      // The synchronous call keeps jsdom — which has no competing native focus
-      // move and never runs the rAF — green.
-      restoreFocus()
-      requestAnimationFrame(restoreFocus)
+      // Let the in-flight focus move finish naturally. Escape owns the
+      // separate return-to-trigger path; non-modal Tab-out must not steal focus.
     }
     panelEl.addEventListener("focusout", onFocusOut)
     return () => panelEl.removeEventListener("focusout", onFocusOut)
-  }, [isOpen, closeOnFocusOut, panelRef, triggerRef, close])
+  }, [isOpen, isClient, closeOnFocusOut, panelRef, close, layer])
 
   // Focus ENTRY (opt-in, `focusOnOpen`): a panel that closes on focus-out must
   // first RECEIVE focus, or the dismissal contract is unreachable — focus stays
@@ -575,7 +594,7 @@ const PopupContent = ({
   // inside the panel keeps its own choice — child effects run before this
   // parent's.
   useEffect(() => {
-    if (!isOpen || !focusOnOpen) return
+    if (!isOpen || !isClient || !focusOnOpen) return
     const panelEl = panelRef.current
     if (panelEl === null) return
     if (panelEl.contains(document.activeElement)) return
@@ -583,7 +602,7 @@ const PopupContent = ({
       'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
     )
     ;(first ?? panelEl).focus()
-  }, [isOpen, focusOnOpen, panelRef])
+  }, [isOpen, isClient, focusOnOpen, panelRef])
 
   // Nothing to render while closed, or during a server render (no portal there).
   if ((!isOpen && !exiting) || !isClient) return null
@@ -594,6 +613,20 @@ const PopupContent = ({
       id={contentId}
       role={role}
       data-state={isOpen ? stateVocab.open : stateVocab.closed}
+      inert={!isOpen}
+      aria-hidden={!isOpen || undefined}
+      onClickCapture={(event) => {
+        if (!isOpen) {
+          event.preventDefault()
+          event.stopPropagation()
+        }
+      }}
+      onKeyDownCapture={(event) => {
+        if (!isOpen) {
+          event.preventDefault()
+          event.stopPropagation()
+        }
+      }}
       data-placement={side}
       data-align={align}
       material={material}
@@ -606,7 +639,11 @@ const PopupContent = ({
       className={["lq-popup-content", className].filter(Boolean).join(" ")}
       onAnimationEnd={onAnimationEnd}
     >
-      <div className="lq-popup-content-inner">{children}</div>
+      <div className="lq-popup-content-inner">
+        <PresentationActivityContext.Provider value={isOpen}>
+          <PresentationLayerContext.Provider value={layer}>{children}</PresentationLayerContext.Provider>
+        </PresentationActivityContext.Provider>
+      </div>
     </GlassPrimitive>
   )
 

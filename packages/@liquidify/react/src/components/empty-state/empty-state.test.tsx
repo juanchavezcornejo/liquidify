@@ -35,6 +35,15 @@ import { Icon } from "../../icon"
 import { runAxeUnit } from "../../test-utils/axe-unit"
 import { EmptyState } from "./empty-state"
 
+describe("EmptyState — semantic title level", () => {
+  it.each(["h2", "h3", "h4"] as const)("names its region from the %s title", (headingAs) => {
+    render(<EmptyState title="No results" headingAs={headingAs} />)
+    const title = screen.getByRole("heading", { level: Number(headingAs.slice(1)), name: "No results" })
+    expect(title).toHaveClass("lq-empty-state-title")
+    expect(screen.getByRole("region", { name: "No results" })).toHaveAttribute("aria-labelledby", title.id)
+  })
+})
+
 // Spy on the real useGlass so the "does not call the glass engine" test can
 // assert zero invocations without stubbing away its actual behaviour for any
 // other component under test in the same file.

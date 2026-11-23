@@ -14,14 +14,18 @@
       "import": "./dist/index.js"
     },
     "./glass.css": "./dist/glass.css",
-    "./material-tokens.css": "./dist/material-tokens.css"
+    "./material-tokens.css": "./dist/material-tokens.css",
+    "./metadata.json": "./dist/metadata.json"
   },
-  "files": ["dist", "LICENSE"],
+  "files": [
+    "dist",
+    "LICENSE"
+  ],
   "sideEffects": [
     "*.css"
   ],
   "scripts": {
-    "build": "tsup && node ../../../scripts/postbuild/copy-glass-css.mjs && tsc -p tsconfig.build.json && node ../../../scripts/postbuild/rewrite-dts-extensions.mjs && node ../../../scripts/postbuild/add-use-client.mjs",
+    "build": "tsup && node ../../../scripts/postbuild/copy-glass-css.mjs && tsc -p tsconfig.build.json && node ../../../scripts/postbuild/rewrite-dts-extensions.mjs && node ../../../scripts/postbuild/add-use-client.mjs && tsx ../../../scripts/metadata/generate.mts glass",
     "prepack": "pnpm run build",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
@@ -40,11 +44,11 @@
     "@types/node": "^26",
     "@types/react": "^19.2.17",
     "@types/react-dom": "^19.1.0",
-    "@vitest/coverage-v8": "^4.1.10",
+    "@vitest/coverage-v8": "5.0.0",
     "jsdom": "^29.1.1",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
     "typescript": "^7.0.2",
-    "vitest": "^5.0.0"
+    "vitest": "5.0.0"
   }
 }

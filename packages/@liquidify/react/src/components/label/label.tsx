@@ -12,7 +12,8 @@
  * The title routes through the {@link Text} typography primitive (via the
  * shared `TextLabel` guard, ADR-0028) and renders as real semantic HTML: the
  * {@link LabelProps.as} axis chooses the element (`span` default, changeable to
- * any inline/block typographic tag). A bare `string | number` title is wrapped
+ * any accepted TextElement; choose phrasing content within the span wrappers).
+ * A bare `string | number` title is wrapped
  * in `Text`; any other `ReactNode` passes through so the caller keeps ownership
  * of its own typography. The icon is decorative (`aria-hidden`) — the title
  * always carries the accessible name, so even {@link LabelProps.variant}
@@ -27,7 +28,7 @@
  * ```tsx
  * <Label title="Favorites" icon={<Icon name="star.fill" />} />
  * <Label title="Trash" icon={<Icon name="trash" />} variant="iconOnly" />
- * <Label title="Version" as="p" variant="titleOnly" />
+ * <Label title="Version" as="strong" variant="titleOnly" />
  * ```
  */
 import { useGlass } from "@liquidify/glass"
@@ -88,8 +89,12 @@ export interface LabelProps extends ControlProps<HTMLSpanElement> {
 
   /**
    * The HTML element the title's {@link Text} renders as, so the type carries
-   * the right semantics (SwiftUI has no analogue — a web affordance). Only
-   * applies when the title is wrapped (a `string | number`).
+   * the intended semantics (SwiftUI has no analogue — a web affordance). Only
+   * applies when the title is wrapped (a `string | number`); the root and title
+   * wrappers remain spans, and the public ref still targets the outer span.
+   * Use phrasing elements here. The accepted TextElement union is retained for
+   * compatibility, but block/figcaption elements are not valid inside these
+   * wrappers. Compose a separate Heading/Figure when those semantics are needed.
    *
    * @defaultValue `"span"`
    */

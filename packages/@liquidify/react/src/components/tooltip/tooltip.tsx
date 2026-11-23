@@ -1,5 +1,9 @@
 "use client"
 
+import type { ReactElement, ReactNode } from "react"
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
+import { flushSync } from "react-dom"
+import type { PresentationalProps } from "../../liquid-component-props"
 /**
  * Tooltip — the glass hover/focus label of `@liquidify/react` (LQ-749).
  *
@@ -34,10 +38,7 @@
  * {@link DEFAULT_TOOLTIP_DELAY_MS}; the proposed `--lq-tooltip-delay` token
  * remains a follow-up (spec Open questions §7).
  */
-import type { ReactElement, ReactNode } from "react"
-import { useCallback, useEffect, useRef, useState } from "react"
-import { flushSync } from "react-dom"
-import type { PresentationalProps } from "../../liquid-component-props"
+import { coerceFinite } from "../../shared/finite"
 import { useMergedRefs } from "../../shared/merge-refs"
 import { Popup } from "../../shared/popup"
 import { Slot } from "../../shared/slot"
@@ -72,8 +73,12 @@ const FOCUSABLE_SELECTOR = 'a[href], button, input, select, textarea, [tabindex]
 export interface TooltipProps extends PresentationalProps<HTMLDivElement> {
   /** The tooltip's short text body — mirrors `.help`'s single text argument. */
   readonly label: ReactNode
-  /** The anchored trigger element, merged via `Popup.Trigger asChild`. */
-  readonly trigger: ReactNode
+  /**
+   * One interactive/focusable React element, merged via `Popup.Trigger asChild`.
+   * Custom components must forward the injected props and DOM ref. Fragments
+   * are not supported: use one concrete element, not text, arrays, or null.
+   */
+  readonly trigger: ReactElement
   /**
    * Which trigger edge the panel sits on (forwarded to `Popup`).
    *
@@ -87,7 +92,9 @@ export interface TooltipProps extends PresentationalProps<HTMLDivElement> {
    */
   readonly align?: TooltipAlign
   /**
-   * Hover-open delay in milliseconds; keyboard focus opens immediately.
+   * Hover-open delay in finite milliseconds from 0 through 2147483647.
+   * Invalid values use the 500ms default; fractional milliseconds are supported.
+   * Keyboard focus opens immediately.
    *
    * @defaultValue {@link DEFAULT_TOOLTIP_DELAY_MS}
    */
@@ -132,6 +139,11 @@ export const Tooltip = ({
   "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledby,
 }: TooltipProps): ReactElement => {
+  // Browsers otherwise coerce invalid/overflowing timer delays to an
+  // unintended near-immediate open. Fractional finite milliseconds remain valid.
+  const finiteDelay = coerceFinite(delay, DEFAULT_TOOLTIP_DELAY_MS)
+  const resolvedDelay = finiteDelay >= 0 && finiteDelay <= 2_147_483_647 ? finiteDelay : DEFAULT_TOOLTIP_DELAY_MS
+
   // The presentation triad on the shared machine (§6.1): same-value no-ops
   // are suppressed and the dev mode-switch warning names `Tooltip.open`.
   const [isOpen, setOpen] = useControllableState<boolean>({
@@ -162,50 +174,74 @@ export const Tooltip = ({
   }, [])
   useEffect(() => clearTimer, [clearTimer])
 
-  const show = useCallback((): void => {
+  // Focus and both hover surfaces independently own visibility. Escape/outside
+  // dismissal remains latched until that interaction has completely ended.
+  const interaction = useRef({ focused: false, triggerHovered: false, panelHovered: false, dismissed: false })
+  const hasOwner = useCallback((): boolean => {
+    const state = interaction.current
+    return state.focused || state.triggerHovered || state.panelHovered
+  }, [])
+  const release = useCallback(
+    (grace: boolean): void => {
+      clearTimer()
+      if (hasOwner()) return
+      const finish = (): void => {
+        timerRef.current = null
+        if (hasOwner()) return
+        interaction.current.dismissed = false
+        flushSync(() => setOpen(false))
+      }
+      if (grace) timerRef.current = setTimeout(finish, HOVER_GRACE_MS)
+      else finish()
+    },
+    [clearTimer, hasOwner, setOpen],
+  )
+  const previousTrigger = useRef<HTMLElement | null>(null)
+  useLayoutEffect(() => {
+    const previous = previousTrigger.current
+    previousTrigger.current = triggerEl
+    if (previous === null || previous === triggerEl) return
     clearTimer()
-    setOpen(true)
-  }, [clearTimer, setOpen])
-  const hide = useCallback((): void => {
-    clearTimer()
-    setOpen(false)
-  }, [clearTimer, setOpen])
+    const focused = triggerEl !== null && document.activeElement === triggerEl
+    interaction.current = { focused, triggerHovered: false, panelHovered: false, dismissed: false }
+    // A replacement trigger starts a new interaction; cleanup on unmount only
+    // cancels timers and never emits a state request.
+    setOpen(focused)
+  }, [triggerEl, clearTimer, setOpen])
+  const onPopupOpenChange = useCallback(
+    (next: boolean): void => {
+      clearTimer()
+      if (!next) interaction.current.dismissed = true
+      setOpen(next)
+    },
+    [clearTimer, setOpen],
+  )
 
-  // Trigger hover: open after `delay` on a fine pointer; suppressed entirely
-  // on coarse/hover-none environments (focus still shows the label).
-  const onTriggerPointerEnter = useCallback((): void => {
-    if (isCoarsePointer()) return
-    clearTimer()
-    timerRef.current = setTimeout(() => {
-      timerRef.current = null
-      // A timer fires outside React's event batching: flush synchronously so
-      // the panel is in the DOM the moment the delay elapses (and fake-timer
-      // tests observe it without an extra tick).
-      flushSync(() => setOpen(true))
-    }, delay)
-  }, [clearTimer, delay, setOpen])
-
-  // Trigger leave: cancel a pending open; if shown, hide after the hover
-  // grace so the pointer can travel onto the panel (WCAG 1.4.13 hoverable —
-  // the panel's own pointerenter cancels the pending hide).
-  const onTriggerPointerLeave = useCallback((): void => {
-    clearTimer()
-    if (!isOpen) return
-    timerRef.current = setTimeout(() => {
-      timerRef.current = null
-      flushSync(() => setOpen(false))
-    }, HOVER_GRACE_MS)
-  }, [clearTimer, isOpen, setOpen])
-
-  // Trigger show/hide wiring: native listeners on the trigger node (see
-  // `triggerEl` above). Focus shows immediately; blur hides; pointer-enter
-  // arms the delay; pointer-leave cancels or schedules the grace hide.
   useEffect(() => {
     if (triggerEl === null) return
-    const onFocus = (): void => show()
-    const onBlur = (): void => hide()
-    const onEnter = (): void => onTriggerPointerEnter()
-    const onLeave = (): void => onTriggerPointerLeave()
+    const onFocus = (): void => {
+      interaction.current.focused = true
+      clearTimer()
+      if (!interaction.current.dismissed) setOpen(true)
+    }
+    const onBlur = (): void => {
+      interaction.current.focused = false
+      release(false)
+    }
+    const onEnter = (): void => {
+      if (isCoarsePointer()) return
+      interaction.current.triggerHovered = true
+      clearTimer()
+      if (interaction.current.dismissed) return
+      timerRef.current = setTimeout(() => {
+        timerRef.current = null
+        if (hasOwner() && !interaction.current.dismissed) flushSync(() => setOpen(true))
+      }, resolvedDelay)
+    }
+    const onLeave = (): void => {
+      interaction.current.triggerHovered = false
+      release(true)
+    }
     triggerEl.addEventListener("focus", onFocus)
     triggerEl.addEventListener("blur", onBlur)
     triggerEl.addEventListener("pointerenter", onEnter)
@@ -215,43 +251,32 @@ export const Tooltip = ({
       triggerEl.removeEventListener("blur", onBlur)
       triggerEl.removeEventListener("pointerenter", onEnter)
       triggerEl.removeEventListener("pointerleave", onLeave)
+      clearTimer()
     }
-  }, [triggerEl, show, hide, onTriggerPointerEnter, onTriggerPointerLeave])
+  }, [triggerEl, clearTimer, resolvedDelay, hasOwner, release, setOpen])
 
-  // The `aria-describedby` linkage is ALSO stamped imperatively on the
-  // trigger node. Popup.Trigger stamps it as a merged React prop; curated
-  // component triggers (Button, Link) now forward Slot-merged aria-* / data-*
-  // onto their root (see shared/passthrough.ts), so that prop reaches the DOM
-  // on its own — this imperative write is defensive belt-and-suspenders that
-  // also covers the native-listener capture path above. On every trigger both
-  // paths write the identical value.
-  useEffect(() => {
-    if (triggerEl === null) return
-    const panelId = panelRef.current?.id
-    if (isOpen && panelId !== undefined) {
-      triggerEl.setAttribute("aria-describedby", panelId)
-      return () => triggerEl.removeAttribute("aria-describedby")
-    }
-    triggerEl.removeAttribute("aria-describedby")
-    return undefined
-  }, [triggerEl, isOpen])
-
-  // Panel hover handlers ride native listeners on the panel node (the panel
-  // is portalled by Popup; there is no prop seam for pointer events, and the
-  // panel only exists while shown).
+  // Description token ownership lives exclusively in Popup.Trigger. Its
+  // attribute observer also covers curated Button/Link and nested tooltips.
   useEffect(() => {
     if (!isOpen) return
     const panel = panelRef.current
     if (panel === null) return
-    const onEnter = (): void => clearTimer()
-    const onLeave = (): void => hide()
+    const onEnter = (): void => {
+      interaction.current.panelHovered = true
+      clearTimer()
+    }
+    const onLeave = (): void => {
+      interaction.current.panelHovered = false
+      release(true)
+    }
     panel.addEventListener("pointerenter", onEnter)
     panel.addEventListener("pointerleave", onLeave)
     return () => {
       panel.removeEventListener("pointerenter", onEnter)
       panel.removeEventListener("pointerleave", onLeave)
+      interaction.current.panelHovered = false
     }
-  }, [isOpen, clearTimer, hide])
+  }, [isOpen, clearTimer, release])
 
   // APG guard: the panel must never contain interactive content — a
   // focusable descendant can neither be reached (the panel is not in the tab
@@ -274,7 +299,7 @@ export const Tooltip = ({
   }, [isOpen])
 
   return (
-    <Popup open={isOpen} onOpenChange={setOpen} placement={placement} align={align} ariaLinkage="describedby">
+    <Popup open={isOpen} onOpenChange={onPopupOpenChange} placement={placement} align={align} ariaLinkage="describedby">
       <Popup.Trigger asChild toggleOnClick={false}>
         <Slot ref={setTriggerEl}>{trigger}</Slot>
       </Popup.Trigger>

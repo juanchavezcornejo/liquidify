@@ -15,7 +15,7 @@
  *
  * Mutation-Probe coverage (to reconfirm at `/implement`): an assertion that
  * the dialog is gone after pressing an action — dropping Dialog's
- * `setOpen(false)` after `onPress` leaves the dialog mounted and the test
+ * `setOpen(false)` after `onClick` leaves the dialog mounted and the test
  * goes red.
  */
 import { expect, test } from "@playwright/test"
@@ -50,7 +50,7 @@ test.describe("Dialog", () => {
     await expect(page.getByRole("dialog")).toHaveCount(0)
   })
 
-  test("action-press: activating an action runs onPress, then the dialog closes", {
+  test("action-press: activating an action runs onClick, then the dialog closes", {
     tag: ["@safari", "@firefox"],
   }, async ({ page }) => {
     await page.goto(STORY)

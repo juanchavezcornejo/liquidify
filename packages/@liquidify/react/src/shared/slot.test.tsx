@@ -307,3 +307,18 @@ describe("Slot — ref forwarding", () => {
     expect(calls).toHaveLength(1)
   })
 })
+
+it("rejects a Fragment with the single concrete element diagnostic", () => {
+  const errors = vi.spyOn(console, "error").mockImplementation(() => {})
+  expect(() =>
+    render(
+      <Slot>
+        {/* biome-ignore lint/complexity/noUselessFragments: exercise rejection of a fragment child. */}
+        <>
+          <button type="button">Open</button>
+        </>
+      </Slot>,
+    ),
+  ).toThrow(/Fragments are not supported/)
+  errors.mockRestore()
+})

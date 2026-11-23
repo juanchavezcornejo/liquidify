@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test"
 for (const width of [390, 1280]) {
   test(`both bar comparisons remain usable at ${width}px @browser-matrix`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 })
-    await page.goto("/iframe.html?id=templates-adaptive-app-layout--both-bars-action-comparison&viewMode=story")
+    await page.goto("/iframe.html?id=templates-navigation-split-view--both-bars-action-comparison&viewMode=story")
     const bars = [page.getByRole("banner", { name: "Top bar" }), page.getByRole("contentinfo", { name: "Bottom bar" })]
     for (const bar of bars) {
       await expect(bar).toBeVisible()
@@ -63,7 +63,7 @@ for (const width of [390, 1280]) {
 
 test("top and bottom comparisons expand independently @browser-matrix", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 })
-  await page.goto("/iframe.html?id=templates-adaptive-app-layout--both-bars-action-comparison&viewMode=story")
+  await page.goto("/iframe.html?id=templates-navigation-split-view--both-bars-action-comparison&viewMode=story")
   const top = page
     .getByRole("banner", { name: "Top bar" })
     .getByRole("group", { name: "bottom row actions", exact: true })

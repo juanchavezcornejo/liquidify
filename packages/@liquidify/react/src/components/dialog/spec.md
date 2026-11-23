@@ -64,7 +64,7 @@ top to bottom:
   pills, `backdrop-filter`/`box-shadow` removed, so it reads flat (a nested well,
   not glass-on-glass).
 - `Modal.Footer` (`.lq-dialog-actions`) — the button row. `data-layout="row"`
-  when exactly two actions (equal-width halves, side by side), else
+  when exactly two actions (a flex row that wraps under intrinsic label pressure), else
   `data-layout="stack"` (full-width, stacked, declaration order). Each action
   composes a `<Button variant="plain">` (`.lq-dialog-action`) — a shadowless
   tonal pill with a shared grey fill; `destructive` / `cancel` set `data-role`,
@@ -115,11 +115,11 @@ existing `components/alert/spec.md` map are called out.
 | `isPresented: Binding<Bool>` | `open` / `defaultOpen` / `onOpenChange` | presentation triad (ADR-0015), forwarded to `Overlay`; **open-state only**, not value-bearing. Controlled iff `open !== undefined` (§8); else `defaultOpen` (default `false`) seeds internal state. |
 | `titleKey: Text` (the title) | `title: string` | required; bold; the `aria-labelledby` target |
 | `message: () -> Text` | `description?: string` **or** body `children` | the `aria-describedby` target. Alert takes a single-string `message`; Dialog generalises the slot to arbitrary `children` (or a convenience `description` string). |
-| `actions: () -> View` (Buttons) | `actions: DialogAction[]` | `{ id, label, role?, onPress?, disabled? }`; each action carries a **stable, consumer-supplied `id`** — rows key by `id` (never `role+label`), duplicate labels are supported, a duplicate `id` or an empty collection is a dev-time error; activation runs `onPress` then closes |
+| `actions: () -> View` (Buttons) | `actions: DialogAction[]` | `{ id, label, role?, onClick?, disabled? }`; each action carries a **stable, consumer-supplied `id`** — rows key by `id` (never `role+label`), duplicate labels are supported, a duplicate `id` or an empty collection is a dev-time error; activation runs `onClick` then closes unless the event is cancelled |
 | `Button.id` (collection identity) | `DialogAction.id: string` | required; the React key + collection identity (§16.6) |
 | `Button(role: .destructive)` | `role: "destructive"` | red label (`--lq-color-action-destructive`), same hue in both schemes |
 | `Button(role: .cancel)` | `role: "cancel"` | the Escape / scrim-dismiss default; **neutral weight** (matches render — see States / open question, diverges from Alert's `bold`) |
-| `Button(…).disabled(_:)` | `disabled?: boolean` | native `disabled` on `<Button>`, no `aria-disabled`; hard-suppressed (no `onPress`, no close) |
+| `Button(…).disabled(_:)` | `disabled?: boolean` | native `disabled` on `<Button>`, no `aria-disabled`; hard-suppressed (no `onClick`, no close) |
 | `actions: { TextField(…) }` | `children` (accessory slot) | one small nested control above the footer (**children role: accessory**) |
 | `.font(_:)` / `.foregroundStyle(_:)` on the title | `labelProps?: LabelProps` | shared `Pick<TextProps,…>`; spread **last** over the computed title default (ADR-0028) |
 | `.font(_:)` / `.foregroundStyle(_:)` on the message | `descriptionProps?: LabelProps` | spread **last** over the `body`/`secondary` description default |
@@ -138,8 +138,8 @@ land on the `role="dialog"` root.
 |-------|-----------|
 | `closed` | Nothing rendered (Overlay returns `null` after any exit animation). `open=false` (resolved). |
 | `open` | Scrim + centered card; focus moves into the card (first focusable, else the card); background `inert` + `aria-hidden`. `open=true`. |
-| `action-press` | An action button is activated (pointer or keyboard) → its `onPress` runs **once**, then Dialog closes (`onOpenChange(false)`, once), in that order. |
-| `action-disabled` | An action with `disabled: true` — a native `disabled` `<Button>`, dimmed (`--lq-opacity-muted`), removed from tab order, not activatable — with **no `aria-disabled`** and hard suppression (no `onPress`, no close). |
+| `action-press` | An action button is activated (pointer or keyboard) → its `onClick` runs **once**, then Dialog closes (`onOpenChange(false)`, once), in that order. |
+| `action-disabled` | An action with `disabled: true` — a native `disabled` `<Button>`, dimmed (`--lq-opacity-muted`), removed from tab order, not activatable — with **no `aria-disabled`** and hard suppression (no `onClick`, no close). |
 | `dismissed` | Escape (when `dismissible`) or a scrim tap closes (Overlay), firing `onOpenChange(false)` only. The `cancel` role is the semantic dismissal. |
 | `no-dismiss-path` (dev error) | A degenerate config with no exit — empty `actions`, or `dismissible={false}` with no enabled action — dev-warns (`console.error`); production render is unchanged. |
 
@@ -153,7 +153,7 @@ resulting state, `—` = no transition, i.e. the trigger is inert in that state)
 
 Every `open → closed` path fires `onOpenChange(false)` exactly once and returns
 focus to the invoking element (Overlay's restore). The `action-press` path fires
-`onPress` **then** `onOpenChange(false)`; the Escape / scrim paths fire only
+`onClick` **then** `onOpenChange(false)`; the Escape / scrim paths fire only
 `onOpenChange(false)`. State is derived from the resolved `open` value
 (controlled when `open !== undefined`, else the `defaultOpen` internal seed).
 
@@ -185,6 +185,10 @@ iOS override; the card width axis is unaffected.
 
 ## Interaction
 
+Action callbacks receive `React.MouseEvent<HTMLButtonElement>` through `onClick`.
+Calling `event.preventDefault()` cancels automatic dismissal. Returned promises
+are not awaited. Disabled actions invoke no callback.
+
 - **Controlled triad — open-state only** (ADR-0015 / ADR-0017): `open`
   (controlled), `defaultOpen` (uncontrolled seed, default `false`),
   `onOpenChange(next: boolean)`. Controlled mode is entered iff
@@ -193,13 +197,15 @@ iOS override; the card width axis is unaffected.
   path. Dialog is **not value-bearing** — there is no `value`/`checked` axis, so
   it is not a value-bearing control for `controlled_props`; any nested accessory
   (e.g. a `<TextField>`) owns its own value and Dialog does not thread it.
-- **Action layout** — exactly **2** actions render side-by-side in equal-width
-  halves (`data-layout="row"`); **1** or **3+** actions render full-width
+- **Action layout** — exactly **2** actions use a wrapping flex row
+  (`data-layout="row"`), sharing the row when their intrinsic minimum widths fit
+  and wrapping when needed. Equal action widths are preserved in the measured
+  fitting cases; intrinsic label pressure can constrain a row. **1** or **3+** actions render full-width
   (`data-layout="stack"`) in declaration order — no reordering
   (`triggers--three-buttons.png`: Save → Discard → Cancel top-to-bottom). HIG
   confirms the stacked layout for 3+ actions.
-- **Action press** (pointer or keyboard) → runs the action's `onPress` **once**,
-  then closes (`onOpenChange(false)` **once**), in that order (charter §8
+- **Action press** (pointer or keyboard) → runs the action's `onClick` **once**,
+  then closes unless the event is cancelled (`onOpenChange(false)` **once**), in that order (charter §8
   callback contract). A `disabled` action emits neither.
 - **Dismiss-path invariant.** Every enabled action press closes the dialog, so an
   enabled action is always a dismiss path; `dismissible` gates only the Escape /
@@ -368,3 +374,16 @@ follow-up, consistent with Toggle / Alert.
 
 **Spec status:** DRAFT — awaiting human sign-off (unlocked; no `spec.lock`).
 **Author:** spec-writer · 2026-07-16 · LQ-audit-phase-5
+
+
+### Viewport fitting
+
+The existing size widths remain when they fit. Dialog caps its content-box width
+and height using the dynamic viewport, the Overlay's independent symmetric
+space-20 inset, and the card's own overridable padding. Size rules permit the
+card to shrink below min-content. A card and direct-slot ResizeObserver enables
+vertical scrolling only when content exceeds the bounded height, so body and
+actions remain reachable while fitting cards retain their unclipped glass edge.
+The observation disconnects on teardown; the public ref remains stable. Two-action rows wrap under intrinsic label
+pressure rather than introducing a new viewport breakpoint. This does not
+change typography, material, colours, action order or modal focus ownership.

@@ -15,9 +15,9 @@ describe("ControlGroup", () => {
         <Button
           aria-label="Decrease"
           leadingIcon={<Icon name="minus" glyph={<path d="M5 11h14v2H5z" />} />}
-          onPress={press}
+          onClick={press}
         />
-        <Button aria-label="Increase" onPress={press}>
+        <Button aria-label="Increase" onClick={press}>
           <Icon name="plus" glyph={<path d="M5 11h6V5h2v6h6v2h-6v6h-2v-6H5z" />} />
         </Button>
       </ControlGroup>,
@@ -53,7 +53,7 @@ describe("ControlGroup", () => {
     const press = vi.fn()
     const { container } = render(
       <ControlGroup prominent>
-        <Button aria-label="Add" onPress={press}>
+        <Button aria-label="Add" onClick={press}>
           <Icon name="plus" glyph={<path d="M5 11h6V5h2v6h6v2h-6v6h-2v-6H5z" />} />
         </Button>
       </ControlGroup>,
@@ -115,8 +115,13 @@ describe("ControlGroup", () => {
     const redo = vi.fn()
     render(
       <ControlGroup aria-label="History">
-        <Button onPress={undo}>Undo</Button>
-        <Button onClick={(e) => e.preventDefault()} onPress={redo}>
+        <Button onClick={undo}>Undo</Button>
+        <Button
+          onClick={(event) => {
+            ;((e) => e.preventDefault())(event)
+            if (!event.defaultPrevented) redo()
+          }}
+        >
           Redo
         </Button>
       </ControlGroup>,
@@ -132,9 +137,9 @@ describe("ControlGroup", () => {
     const press = vi.fn()
     render(
       <ControlGroup aria-label="History">
-        <Button onPress={press}>Undo</Button>
+        <Button onClick={press}>Undo</Button>
         <Button disabled>Unavailable</Button>
-        <Button onPress={press}>Redo</Button>
+        <Button onClick={press}>Redo</Button>
       </ControlGroup>,
     )
     await user.tab()
@@ -173,12 +178,12 @@ describe("ControlGroup", () => {
     const press = vi.fn()
     const content = (
       <>
-        <Button disabled={false} onPress={press}>
+        <Button disabled={false} onClick={press}>
           Undo
         </Button>
         <Button disabled>Redo</Button>
         <ControlGroup disabled={false}>
-          <Button onPress={press}>Nested</Button>
+          <Button onClick={press}>Nested</Button>
         </ControlGroup>
         <button type="button">Native</button>
       </>
@@ -200,7 +205,7 @@ describe("ControlGroup", () => {
     const click = vi.fn()
     render(
       <ControlGroup disabled>
-        <Button asChild onPress={press}>
+        <Button asChild onClick={press}>
           <a href="/destination" onClick={click}>
             Open
           </a>

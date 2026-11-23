@@ -125,7 +125,8 @@ export const Default: Story = {
                 aria-label="Multiline"
                 variant="rounded"
                 multiline
-                lineLimit={{ min: 4, max: 10 }}
+                minLines={4}
+                maxLines={10}
                 defaultValue={"Line one\nLine two\nLine three\nLine four"}
                 placeholder="Multiline"
               />
@@ -136,7 +137,8 @@ export const Default: Story = {
                 aria-label="Prominent multiline"
                 variant="prominent"
                 multiline
-                lineLimit={{ min: 4, max: 10 }}
+                minLines={4}
+                maxLines={10}
                 defaultValue={"Line one\nLine two\nLine three\nLine four"}
                 placeholder="Multiline"
               />
@@ -162,7 +164,9 @@ export const Default: Story = {
                 multiline
                 icon={<Icon name="search" />}
                 clearable
-                lineLimit={{ min: 2, max: 4 }}
+                clearLabel="Clear search notes"
+                minLines={2}
+                maxLines={4}
                 defaultValue={"Both slots work on the\nmultiline branch too"}
               />
               <Caption>multiline · icon + clearable (slots pin to the first row)</Caption>
@@ -195,7 +199,8 @@ export const Default: Story = {
                 variant="rounded"
                 multiline
                 sizing="fixed"
-                lineLimit={{ min: 2, max: 5 }}
+                minLines={2}
+                maxLines={5}
                 defaultValue={"Fixed — locked to min rows\nthen scrolls\nextra line\nanother line"}
               />
               <Caption>sizing: fixed — locks to min rows, then scrolls</Caption>
@@ -206,7 +211,8 @@ export const Default: Story = {
                 variant="rounded"
                 multiline
                 sizing="relative"
-                lineLimit={{ min: 2, max: 5 }}
+                minLines={2}
+                maxLines={5}
                 defaultValue={"Relative — grows to max rows\nthen scrolls"}
               />
               <Caption>sizing: relative — grows to max rows, then scrolls</Caption>
@@ -217,7 +223,8 @@ export const Default: Story = {
                 variant="prominent"
                 multiline
                 sizing="content"
-                lineLimit={{ min: 2, max: 4 }}
+                minLines={2}
+                maxLines={4}
                 defaultValue={"Content — grows to fit\nevery line\nwith no cap"}
               />
               <Caption>sizing: content — grows to fit every line</Caption>
@@ -241,11 +248,23 @@ export const Default: Story = {
               <Caption>disabled</Caption>
             </Stack>
             <Stack gap="var(--lq-space-8)">
-              <TextField aria-label="Clearable empty" variant="rounded" clearable placeholder="Clearable, empty" />
+              <TextField
+                aria-label="Clearable empty"
+                variant="rounded"
+                clearable
+                clearLabel="Clear text"
+                placeholder="Clearable, empty"
+              />
               <Caption>clearable · empty — no clear button</Caption>
             </Stack>
             <Stack gap="var(--lq-space-8)">
-              <TextField aria-label="Clearable filled" variant="rounded" clearable defaultValue="Some text" />
+              <TextField
+                aria-label="Clearable filled"
+                variant="rounded"
+                clearable
+                clearLabel="Clear text"
+                defaultValue="Some text"
+              />
               <Caption>clearable · filled — clear button visible</Caption>
             </Stack>
             <Stack gap="var(--lq-space-8)">
@@ -253,6 +272,7 @@ export const Default: Story = {
                 aria-label="Clearable read-only"
                 variant="rounded"
                 clearable
+                clearLabel="Clear text"
                 readOnly
                 defaultValue="Read-only"
               />

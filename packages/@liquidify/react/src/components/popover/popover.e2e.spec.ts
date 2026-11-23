@@ -59,15 +59,25 @@ test.describe("Popover", () => {
     await expect(showPopover).toBeFocused()
   })
 
-  test("dismissed: focus leaving the panel (Tab-out) closes it and restores focus to the trigger", async ({ page }) => {
+  test("dismissed: focus leaving the panel preserves its outside target", { tag: ["@browser-matrix"] }, async ({
+    page,
+  }) => {
     await page.goto(STORY)
     const section = page.getByText("Placement").locator("../..")
     const bottom = section.getByRole("button", { name: "Bottom" })
     await bottom.click()
     await expect(page.getByRole("dialog")).toBeVisible()
-    await page.keyboard.press("Tab")
+    const outside = await page.evaluateHandle(() => {
+      const input = document.createElement("input")
+      input.setAttribute("aria-label", "Outside popover")
+      document.body.append(input)
+      return input
+    })
+    await outside.asElement()?.focus()
     await expect(page.getByRole("dialog")).toHaveCount(0)
-    await expect(bottom).toBeFocused()
+    await expect(page.getByRole("textbox", { name: "Outside popover" })).toBeFocused()
+    await page.waitForTimeout(50)
+    await expect(page.getByRole("textbox", { name: "Outside popover" })).toBeFocused()
   })
 
   test("axe: no blocking accessibility violations (HIG-warn policy)", { tag: ["@safari", "@firefox"] }, async ({
@@ -148,5 +158,78 @@ test.describe("Popover", () => {
     await expect(trigger).toBeDisabled()
     await trigger.scrollIntoViewIfNeeded()
     await expect(page).toHaveScreenshot("popover-disabled-md.png", { maxDiffPixelRatio: 0.005, maxDiffPixels: 100 })
+  })
+})
+
+test.describe("Context verification — Popover bounded content", () => {
+  for (const width of [390, 1024]) {
+    for (const direction of ["ltr", "rtl"]) {
+      test(`long body stays keyboard reachable at ${width}px in ${direction}`, { tag: "@browser-matrix" }, async ({
+        page,
+      }) => {
+        await page.emulateMedia({ reducedMotion: "reduce" })
+        await page.setViewportSize({ width, height: 844 })
+        await page.goto(STORY)
+        await page.evaluate((dir) => {
+          document.documentElement.dir = dir
+        }, direction)
+        await page.getByRole("button", { name: "Bottom", exact: true }).click()
+        const panel = page.locator(".lq-popover")
+        const inner = panel.locator(":scope > .lq-popup-content-inner")
+        await inner.evaluate((node) => {
+          const paragraphs = Array.from({ length: 40 }, (_, index) => {
+            const paragraph = document.createElement("p")
+            paragraph.textContent = `Detail ${index + 1}: review the document settings before continuing.`
+            return paragraph
+          })
+          const last = document.createElement("button")
+          last.type = "button"
+          last.textContent = "Last document action"
+          node.replaceChildren(...paragraphs, last)
+        })
+        await expect(inner).toHaveAttribute("data-scrollable")
+        await expect(inner).toHaveAttribute("tabindex", "0")
+        await expect.poll(() => inner.evaluate((node) => getComputedStyle(node).overflowY)).toBe("auto")
+        await inner.focus()
+        await page.keyboard.press("PageDown")
+        await expect.poll(() => inner.evaluate((node) => node.scrollTop)).toBeGreaterThan(0)
+        const last = page.getByRole("button", { name: "Last document action", exact: true })
+        await last.focus()
+        await expect(last).toBeInViewport()
+        const bounds = await panel.boundingBox()
+        expect(bounds).not.toBeNull()
+        if (bounds === null) throw new Error("Popover bounds missing")
+        expect(bounds.x).toBeGreaterThanOrEqual(-1)
+        expect(bounds.x + bounds.width).toBeLessThanOrEqual(width + 1)
+        expect(bounds.y).toBeGreaterThanOrEqual(-1)
+        expect(bounds.y + bounds.height).toBeLessThanOrEqual(845)
+        await inner.evaluate((node) => {
+          node.textContent = "Short body again"
+        })
+        await expect(inner).not.toHaveAttribute("data-scrollable")
+        await expect(inner).not.toHaveAttribute("tabindex")
+        await expect.poll(() => inner.evaluate((node) => getComputedStyle(node).overflowY)).toBe("visible")
+      })
+    }
+  }
+
+  test("long body URLs wrap and the minimum yields to a narrow viewport", { tag: "@browser-matrix" }, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await page.setViewportSize({ width: 200, height: 844 })
+    await page.goto(STORY)
+    const trigger = page.getByRole("button", { name: "Bottom", exact: true })
+    await trigger.click()
+    const panel = page.locator(".lq-popover")
+    const inner = panel.locator(":scope > .lq-popup-content-inner")
+    await inner.evaluate((node) => {
+      const paragraph = document.createElement("p")
+      paragraph.textContent = `https://example.com/${"longunbrokenidentifier".repeat(8)}`
+      node.replaceChildren(paragraph)
+    })
+    await expect.poll(() => inner.evaluate((node) => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1)
+    await expect.poll(() => panel.evaluate((node) => node.getBoundingClientRect().width)).toBeLessThanOrEqual(200)
+    await expect.poll(() => panel.evaluate((node) => node.getBoundingClientRect().right)).toBeLessThanOrEqual(201)
   })
 })

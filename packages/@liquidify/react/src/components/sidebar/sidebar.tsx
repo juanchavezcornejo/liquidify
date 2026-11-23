@@ -19,6 +19,7 @@ import {
 } from "react"
 import { Icon } from "../../icon"
 import type { ControlProps, TintableControlProps } from "../../liquid-component-props"
+import { useForwardedRef } from "../../shared/merge-refs"
 import { ariaDataProps } from "../../shared/passthrough"
 import { type LabelProps, TextLabel } from "../../shared/text-label"
 import { useControllableState } from "../../shared/use-controllable-state"
@@ -28,6 +29,8 @@ import { Button } from "../button/button"
 export interface SidebarProps
   extends TintableControlProps<HTMLElement>,
     Pick<AriaAttributes, "aria-label" | "aria-labelledby"> {
+  /** Scroll the full sidebar, including its header, or only its content. */
+  readonly scrollArea?: "content" | "sidebar"
   /** Navigation content and optional direct Header/Footer slots. @defaultValue undefined */
   readonly children?: ReactNode
   /** Controlled selected identity; null explicitly means no selection. @defaultValue undefined */
@@ -44,6 +47,8 @@ export interface SidebarProps
 
 /** Fixed content preceding the independently scrollable navigation body. */
 export interface SidebarHeaderProps extends ControlProps<HTMLDivElement> {
+  /** Keep the header visible while the full sidebar scrolls. */
+  readonly sticky?: boolean
   /** Caller-owned content, including search or account controls. @defaultValue undefined */
   readonly children?: ReactNode
 }
@@ -150,9 +155,14 @@ function indentAttributes(depth: number): { style: CSSProperties } {
 }
 
 /** Optional fixed header; place directly inside Sidebar (fragments supported). */
-export function SidebarHeader({ children, className, ref, ...rest }: SidebarHeaderProps): ReactElement {
+export function SidebarHeader({ children, sticky = false, className, ref, ...rest }: SidebarHeaderProps): ReactElement {
   return (
-    <div {...ariaDataProps(rest)} ref={ref} className={classes("lq-sidebar-header", className)}>
+    <div
+      {...ariaDataProps(rest)}
+      ref={ref}
+      data-sticky={sticky || undefined}
+      className={classes("lq-sidebar-header", className)}
+    >
       {children}
     </div>
   )
@@ -240,7 +250,7 @@ export function SidebarGroup({
         data-nested={depth > 0}
         aria-expanded={isExpanded}
         aria-controls={contentId}
-        onPress={() => setExpanded(!isExpanded)}
+        onClick={() => setExpanded(!isExpanded)}
       >
         <span className="lq-sidebar-disclosure" aria-hidden="true">
           <Icon name="chevron-right" />
@@ -335,7 +345,7 @@ export function SidebarItem(props: SidebarItemProps): ReactElement {
           variant="plain"
           disabled={disabled}
           aria-current={selected ? "true" : undefined}
-          onPress={() => select(value)}
+          onClick={() => select(value)}
         >
           {content}
         </Button>
@@ -368,6 +378,7 @@ function partitionSlots(children: ReactNode): { header: ReactNode[]; body: React
 
 function SidebarRoot({
   children,
+  scrollArea = "content",
   value,
   defaultValue = null,
   onChange,
@@ -387,21 +398,47 @@ function SidebarRoot({
     componentName: "Sidebar",
     propName: "value",
   })
+  const [root, rootRef] = useForwardedRef(ref)
+  const slots = useMemo(() => partitionSlots(children), [children])
+  // Clip rows beneath a transparent sticky header without adding an opaque
+  // surface over the sidebar's glass or moving its outer scrollbar.
+  useLayoutEffect(() => {
+    const element = root.current
+    if (!element || scrollArea !== "sidebar" || slots.header.length === 0) return
+    const header = element.querySelector<HTMLElement>(":scope > .lq-sidebar-header[data-sticky]")
+    const content = element.querySelector<HTMLElement>(":scope > .lq-sidebar-content")
+    if (!header || !content) return
+    const update = () => {
+      const overlap = Math.max(0, header.getBoundingClientRect().bottom - content.getBoundingClientRect().top)
+      content.style.setProperty("--lq-sidebar-content-clip-top", `${overlap}px`)
+    }
+    const observer = new ResizeObserver(update)
+    observer.observe(element)
+    observer.observe(header)
+    observer.observe(content)
+    element.addEventListener("scroll", update, { passive: true })
+    update()
+    return () => {
+      observer.disconnect()
+      element.removeEventListener("scroll", update)
+      content.style.removeProperty("--lq-sidebar-content-clip-top")
+    }
+  }, [root, scrollArea, slots.header])
   const context = useMemo(() => ({ value: selection, select }), [selection, select])
   const { props: glassProps } = useGlass({ material: "regular", perf: "low" })
   const { className: glassClassName, ...glassAttrs } = glassProps
-  const slots = partitionSlots(children)
   return (
     <SidebarContext value={context}>
       <DepthContext value={0}>
         <nav
           {...glassAttrs}
           {...ariaDataProps(rest)}
-          ref={ref}
+          ref={rootRef}
           id={id}
           dir={dir}
           className={classes("lq-sidebar", glassClassName, className)}
           data-tint={tint}
+          data-scroll-area={scrollArea}
           aria-label={ariaLabel ?? (ariaLabelledby ? undefined : "Navigation")}
           aria-labelledby={ariaLabelledby}
         >

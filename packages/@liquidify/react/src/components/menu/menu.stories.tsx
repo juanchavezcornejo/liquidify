@@ -111,3 +111,63 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 export const Default: Story = {}
+
+// Separate regression story keeps the existing gallery and its visual baselines
+// unchanged while exercising the recursive public MenuNode contract.
+const RecursiveMenu = (): React.ReactElement => {
+  const [selected, setSelected] = useState(0)
+  const [firstPresent, setFirstPresent] = useState(true)
+  const [deepestPresent, setDeepestPresent] = useState(true)
+  const leafItems: MenuNode[] = [
+    { kind: "item", id: "disabled", label: "Unavailable", disabled: true },
+    ...(firstPresent
+      ? [{ kind: "item" as const, id: "first", label: "First", onSelect: () => setSelected((n) => n + 1) }]
+      : []),
+    { kind: "item", id: "last", label: "Last", onSelect: () => setSelected((n) => n + 1) },
+  ]
+  const items: MenuNode[] = [
+    {
+      kind: "section",
+      id: "commands",
+      label: "Commands",
+      items: [
+        {
+          kind: "submenu",
+          id: "more",
+          label: "More",
+          items: [
+            {
+              kind: "section",
+              id: "nested-section",
+              label: "Nested section",
+              items: [
+                {
+                  kind: "submenu",
+                  id: "deeper",
+                  label: "Deeper",
+                  items: deepestPresent
+                    ? [{ kind: "submenu", id: "deepest", label: "Deepest", items: leafItems }]
+                    : [{ kind: "item", id: "fallback", label: "Fallback" }],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+  ]
+  return (
+    <Stack>
+      <Menu label="Recursive commands" items={items} />
+      <Caption>Selections: {selected}</Caption>
+      <button type="button" onClick={() => setFirstPresent(false)}>
+        Remove first child
+      </button>
+      <button type="button" onClick={() => setDeepestPresent(false)}>
+        Remove deepest submenu
+      </button>
+    </Stack>
+  )
+}
+
+export const Recursive: Story = { render: () => <RecursiveMenu /> }

@@ -231,7 +231,7 @@ def build_all(cwd: Path) -> dict[tuple[str, str], FixtureBuild]:
 
 PROBE_COMPONENTS: dict[str, tuple[str, str]] = {
     # component key -> (subpath entry, JSX to mount)
-    "button": ("button", '<Button onPress={() => {}}>probe</Button>'),
+    "button": ("button", '<Button onClick={() => {}}>probe</Button>'),
     "alert": (
         "alert",
         '<Alert title="probe" message="probe" defaultOpen '

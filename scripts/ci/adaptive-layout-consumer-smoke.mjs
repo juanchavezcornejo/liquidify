@@ -41,7 +41,7 @@ try {
   const installed = join(scratch, "node_modules/@liquidify/react")
   const manifest = JSON.parse(readFileSync(join(installed, "package.json"), "utf8"))
   for (const name of [
-    "adaptive-app-layout",
+    "navigation-split-view",
     "app-bar",
     "bar-layout",
     "minimizable-bar-region",
@@ -58,8 +58,8 @@ try {
 import assert from "node:assert/strict"
 import { createElement as h, useRef } from "react"
 import { renderToString } from "react-dom/server"
-import { AdaptiveLayoutProvider, AdaptiveAppLayout, useAdaptiveAppLayout, Button } from "@liquidify/react"
-import { useAdaptiveLayoutContext } from "@liquidify/react/adaptive-app-layout"
+import { AdaptiveLayoutProvider, NavigationSplitView, useNavigationSplitView, Button } from "@liquidify/react"
+import { useAdaptiveLayoutContext } from "@liquidify/react/navigation-split-view"
 import { AppBar } from "@liquidify/react/app-bar"
 import { MinimizableBarRegion } from "@liquidify/react/minimizable-bar-region"
 import { ExpandableBarRegion } from "@liquidify/react/expandable-bar-region"
@@ -71,11 +71,11 @@ function ReadContext() {
 function Mixed() {
   const rootRef = useRef<HTMLElement>(null)
   const scrollRef = useRef<HTMLElement>(null)
-  const controller = useAdaptiveAppLayout({ rootRef, scrollRef, topBar: { defaultState: "minimized" } })
+  const controller = useNavigationSplitView({ rootRef, scrollRef, topBar: { defaultState: "minimized" } })
   return <AdaptiveLayoutProvider controller={controller}><ReadContext /></AdaptiveLayoutProvider>
 }
 assert.match(renderToString(<Mixed />), /data-minimized="true"/)
-assert.match(renderToString(<AdaptiveAppLayout topBar={null} bottomBar={null}>Content</AdaptiveAppLayout>), /Content/)
+assert.match(renderToString(<NavigationSplitView topBar={null} bottomBar={null}>Content</NavigationSplitView>), /Content/)
 assert.match(renderToString(<ExpandableBarRegion label="Actions" defaultOpen items={[]} />), /data-open="true"/)
 console.log("Packed adaptive layout: imports, CSS, SSR, and mixed-entry context passed")
 `,

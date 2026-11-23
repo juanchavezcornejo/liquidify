@@ -18,7 +18,7 @@
  * Coverage target (ADR-0002): 100% line, once implemented.
  *
  * Mutation probe (ADR-0002, to re-confirm at `/implement`): drop the
- * `setOpen(false)` after an action's `onPress` (leave it open) — the
+ * `setOpen(false)` after an action's `onClick` (leave it open) — the
  * "pressing an action closes the dialog" test goes red.
  */
 
@@ -146,19 +146,24 @@ describe("Dialog — actions", () => {
     expect(screen.getByRole("button", { name: "OK" })).not.toHaveAttribute("data-role")
   })
 
-  it("runs onPress then closes when an action is pressed (uncontrolled)", () => {
-    const onPress = vi.fn()
+  it("runs onClick then closes when an action is pressed (uncontrolled)", () => {
+    const actionClick = vi.fn()
     const onOpenChange = vi.fn()
     render(
-      <Dialog title="Saved" actions={[{ id: "ok", label: "OK", onPress }]} defaultOpen onOpenChange={onOpenChange} />,
+      <Dialog
+        title="Saved"
+        actions={[{ id: "ok", label: "OK", onClick: actionClick }]}
+        defaultOpen
+        onOpenChange={onOpenChange}
+      />,
     )
     fireEvent.click(screen.getByRole("button", { name: "OK" }))
-    expect(onPress).toHaveBeenCalledOnce()
+    expect(actionClick).toHaveBeenCalledOnce()
     expect(onOpenChange).toHaveBeenCalledWith(false)
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
   })
 
-  it("an action without onPress still closes", () => {
+  it("an action without onClick still closes", () => {
     render(<Dialog title="Saved" actions={okAction} defaultOpen />)
     fireEvent.click(screen.getByRole("button", { name: "OK" }))
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
@@ -177,8 +182,8 @@ describe("Dialog — collection identity", () => {
       <Dialog
         title="Retry?"
         actions={[
-          { id: "retry-fast", label: "Retry", onPress: a },
-          { id: "retry-slow", label: "Retry", onPress: b },
+          { id: "retry-fast", label: "Retry", onClick: a },
+          { id: "retry-slow", label: "Retry", onClick: b },
         ]}
         defaultOpen
       />,
@@ -526,19 +531,19 @@ describe("Dialog — disabled actions", () => {
     expect(button).not.toHaveAttribute("aria-disabled")
   })
 
-  it("a disabled action neither fires onPress nor closes", () => {
-    const onPress = vi.fn()
+  it("a disabled action neither fires onClick nor closes", () => {
+    const actionClick = vi.fn()
     const onOpenChange = vi.fn()
     render(
       <Dialog
         title="Saved"
-        actions={[{ id: "ok", label: "OK", disabled: true, onPress }]}
+        actions={[{ id: "ok", label: "OK", disabled: true, onClick: actionClick }]}
         defaultOpen
         onOpenChange={onOpenChange}
       />,
     )
     fireEvent.click(screen.getByRole("button", { name: "OK" }))
-    expect(onPress).not.toHaveBeenCalled()
+    expect(actionClick).not.toHaveBeenCalled()
     expect(onOpenChange).not.toHaveBeenCalled()
     expect(screen.getByRole("dialog")).toBeInTheDocument()
   })
@@ -553,21 +558,26 @@ describe("Dialog — disabled actions", () => {
 // 6d. Callback contract (order + arity, charter §8)
 // ---------------------------------------------------------------------------
 describe("Dialog — callback contract", () => {
-  it("an action press fires onPress once, THEN onOpenChange(false) once, in that order", () => {
+  it("an action press fires onClick once, THEN onOpenChange(false) once, in that order", () => {
     const order: string[] = []
-    const onPress = vi.fn(() => order.push("press"))
+    const actionClick = vi.fn(() => order.push("press"))
     const onOpenChange = vi.fn(() => order.push("open"))
     render(
-      <Dialog title="Saved" actions={[{ id: "ok", label: "OK", onPress }]} defaultOpen onOpenChange={onOpenChange} />,
+      <Dialog
+        title="Saved"
+        actions={[{ id: "ok", label: "OK", onClick: actionClick }]}
+        defaultOpen
+        onOpenChange={onOpenChange}
+      />,
     )
     fireEvent.click(screen.getByRole("button", { name: "OK" }))
-    expect(onPress).toHaveBeenCalledOnce()
+    expect(actionClick).toHaveBeenCalledOnce()
     expect(onOpenChange).toHaveBeenCalledOnce()
     expect(onOpenChange).toHaveBeenCalledWith(false)
     expect(order).toEqual(["press", "open"])
   })
 
-  it("Escape fires onOpenChange(false) once and no onPress", () => {
+  it("Escape fires onOpenChange(false) once and no onClick", () => {
     const onOpenChange = vi.fn()
     render(<Dialog title="Saved" actions={okAction} defaultOpen onOpenChange={onOpenChange} />)
     fireEvent.keyDown(document, { key: "Escape" })
@@ -822,4 +832,125 @@ describeControlledStateContract<boolean>({
       interact: () => fireEvent.keyDown(document, { key: "Escape" }),
     },
   ],
+})
+
+describe("Dialog conditional scrolling and stable refs", () => {
+  it("enables scrolling only while content exceeds the cap and disconnects observation", () => {
+    const observers: Array<{
+      callback: ResizeObserverCallback
+      observe: ReturnType<typeof vi.fn>
+      disconnect: ReturnType<typeof vi.fn>
+    }> = []
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        observe = vi.fn()
+        unobserve = vi.fn()
+        disconnect = vi.fn()
+        constructor(readonly callback: ResizeObserverCallback) {
+          observers.push(this)
+        }
+      },
+    )
+    try {
+      const view = render(
+        <Dialog title="Scroll test" actions={okAction} defaultOpen>
+          <p>Body</p>
+        </Dialog>,
+      )
+      const card = screen.getByRole("dialog")
+      expect(card).not.toHaveAttribute("data-scrollable")
+      let contentHeight = 1200
+      Object.defineProperty(card, "scrollHeight", { configurable: true, get: () => contentHeight })
+      Object.defineProperty(card, "clientHeight", { configurable: true, get: () => 804 })
+      const observer = observers.find((item) =>
+        item.observe.mock.calls.some(([element]) => element === card.querySelector(".lq-dialog-body")),
+      )
+      if (observer === undefined) throw new Error("Dialog slots were not observed")
+      observer.callback([], observer as unknown as ResizeObserver)
+      expect(card).toHaveAttribute("data-scrollable")
+      contentHeight = 200
+      observer.callback([], observer as unknown as ResizeObserver)
+      expect(card).not.toHaveAttribute("data-scrollable")
+      view.unmount()
+      expect(observer.disconnect).toHaveBeenCalledTimes(1)
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+  it("keeps the same consumer callback attached while title content updates", () => {
+    const detach = vi.fn()
+    const ref = vi.fn((_node: HTMLDivElement | null) => detach)
+    const view = render(<Dialog title="First" actions={okAction} defaultOpen ref={ref} />)
+    const card = screen.getByRole("dialog")
+    view.rerender(<Dialog title="Second" actions={okAction} defaultOpen ref={ref} />)
+    expect(ref).toHaveBeenCalledExactlyOnceWith(card)
+    expect(detach).not.toHaveBeenCalled()
+    view.unmount()
+    expect(detach).toHaveBeenCalledTimes(1)
+  })
+})
+
+it("disconnects card observation on animated close and attaches a fresh observer on reopen", () => {
+  const observers: Array<{
+    callback: ResizeObserverCallback
+    observe: ReturnType<typeof vi.fn>
+    disconnect: ReturnType<typeof vi.fn>
+  }> = []
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      observe = vi.fn()
+      unobserve = vi.fn()
+      disconnect = vi.fn()
+      constructor(readonly callback: ResizeObserverCallback) {
+        observers.push(this)
+      }
+    },
+  )
+  vi.stubGlobal("matchMedia", (media: string) => ({
+    media,
+    matches: false,
+    addEventListener() {},
+    removeEventListener() {},
+  }))
+  try {
+    const view = render(
+      <Dialog title="Animated" actions={okAction} open>
+        <p>Body</p>
+      </Dialog>,
+    )
+    const card = screen.getByRole("dialog")
+    const body = card.querySelector(".lq-dialog-body")
+    const observer = observers.find((item) => item.observe.mock.calls.some(([element]) => element === body))
+    if (observer === undefined) throw new Error("Dialog observer missing")
+    view.rerender(
+      <Dialog title="Animated" actions={okAction} open={false}>
+        <p>Body</p>
+      </Dialog>,
+    )
+    expect(card).toBeInTheDocument()
+    expect(observer.disconnect).toHaveBeenCalledTimes(1)
+    expect(observers.filter((item) => item.observe.mock.calls.some(([element]) => element === body))).toHaveLength(1)
+    const panel = document.querySelector(".lq-overlay-panel")
+    if (panel === null) throw new Error("Exiting panel missing")
+    fireEvent.animationEnd(panel, { animationName: "lq-overlay-panel-out" })
+    expect(card).not.toBeInTheDocument()
+    expect(observer.disconnect).toHaveBeenCalledTimes(1)
+    view.rerender(
+      <Dialog title="Animated" actions={okAction} open>
+        <p>Body</p>
+      </Dialog>,
+    )
+    const reopened = screen.getByRole("dialog")
+    expect(reopened).not.toBe(card)
+    const reopenedObserver = observers.find((item) =>
+      item.observe.mock.calls.some(([element]) => element === reopened.querySelector(".lq-dialog-body")),
+    )
+    if (reopenedObserver === undefined) throw new Error("Reopened observer missing")
+    view.unmount()
+    expect(reopenedObserver.disconnect).toHaveBeenCalledTimes(1)
+  } finally {
+    vi.unstubAllGlobals()
+  }
 })

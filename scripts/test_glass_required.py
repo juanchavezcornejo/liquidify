@@ -73,3 +73,8 @@ class TestNonGlassExemptRegistry:
             tmp_path,
         )
         assert not r.passed
+
+    def test_document_primitives_do_not_require_an_artificial_glass_call(self, tmp_path: Path) -> None:
+        names = ("code", "code-block", "figure", "heading", "navigation-stack", "table")
+        r = _run({f"{COMP}/{name}/{name}.tsx": "export const Primitive = () => <div />\n" for name in names}, tmp_path)
+        assert r.passed

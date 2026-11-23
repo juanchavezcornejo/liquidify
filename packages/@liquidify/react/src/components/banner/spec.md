@@ -38,8 +38,8 @@ own semantic root directly. Left-to-right slots:
 - **Status glyph** (leading, `.lq-banner-glyph`) — an `<Icon>` rendering the
   `status` default symbol (`info.circle` / `checkmark.circle` /
   `exclamationmark.triangle` / `xmark.octagon`), or a consumer-supplied `icon`.
-  Monochrome, tinted by the status accent colour (glyph colour only, never a
-  full-surface wash). `aria-hidden="true"` when severity is also carried in the
+  Monochrome, tinted by the status accent colour. The same accent also tints
+  the translucent surface wash, perimeter ring, rail, and action pills. `aria-hidden="true"` when severity is also carried in the
   title/message text (the recommended contract); otherwise labelled — see
   Accessibility.
 - **Text stack** (`.lq-banner-text`) — `title` (primary, semibold) over an
@@ -80,9 +80,9 @@ from `STORY_SECTION_VOCAB`), each rendered light + dark:
 Banner has no visual `variant` axis of the Slider kind; its shape is driven by
 **content** (title-only vs. title+message, presence of `actions`, presence of
 `dismissible`) and by the **`status`** severity axis, which selects the default
-glyph and accent colour (glyph + optional leading accent edge only — never a
-full-surface colour wash; ADR-0019 keeps the Liquid Glass reading intact and
-avoids colour-only signalling). The orthogonal glass `material` is inherited
+glyph and accent colour across the translucent surface wash, perimeter ring,
+rail, glyph, and action pills. This shipped treatment departs from ADR-0019's
+glyph/edge-only default while retaining glyph shape and text alongside colour. The orthogonal glass `material` is inherited
 from `PresentationalProps`.
 
 `status?: "info" | "success" | "warning" | "error" | "neutral"`, default
@@ -97,20 +97,20 @@ initialisers — flagged explicitly per the design-driven brief.
 | Closest SwiftUI construct | React `<Banner>` | Notes |
 |---------------------------|------------------|-------|
 | `Label(_ title:, systemImage:)` | `title: string` (+ `icon?`) | the icon+title pairing; `title` is required and is the accessible name |
-| `Image(systemName:)` status glyph | `icon?: string \| ReactNode` | SF-Symbol-style name string or a node; when omitted a **status-default glyph** is derived from `status` |
+| `Image(systemName:)` status glyph | `icon?: string \| ReactNode` | Supplied decorative ReactNode; strings render literally, use `<Icon name="info.circle" />` for a registry glyph; when omitted a **status-default glyph** is derived from `status` |
 | `Text(_:)` (secondary line) | `message?: string \| ReactNode` | optional secondary copy; the `aria-describedby` target |
-| `Image(systemName:)` severity family | `status?: "info" \| "success" \| "warning" \| "error" \| "neutral"` | severity axis; drives default glyph + accent colour (glyph/edge only), and the a11y role (see Accessibility) |
-| `Button(_:action:)` in a trailing slot | `actions?: BannerAction[]` | `{ id, label, role?, onPress?, disabled?, closesOnPress? }`; each carries a stable, consumer-supplied `id` — rows key by `id` (never `role+label`), duplicate labels are supported, a duplicate `id` is a dev-time error |
+| `Image(systemName:)` severity family | `status?: "info" \| "success" \| "warning" \| "error" \| "neutral"` | severity axis; drives the default glyph and accent across the wash, ring, rail, and action pills, and the a11y role (see Accessibility) |
+| `Button(_:action:)` in a trailing slot | `actions?: BannerAction[]` | `{ id, label, role?, onClick?, disabled?, closesOnClick? }`; each carries a stable, consumer-supplied `id` — rows key by `id` (never `role+label`), duplicate labels are supported, a duplicate `id` is a dev-time error |
 | `Button.id` (collection identity) | `BannerAction.id: string` | required; the React key + collection identity (audit §16) |
 | `Button(role: .destructive)` | `BannerAction.role: "destructive"` | red label (`--lq-color-action-destructive`); reuses Alert's role palette |
 | `Button(role: .cancel)` | `BannerAction.role: "cancel"` | neutral bold label |
-| `Button(…).disabled(_:)` | `BannerAction.disabled?: boolean` | Shape N — native `disabled` on `<Button>`, no `aria-disabled`; hard-suppressed (no `onPress`) |
-| (undo-style coupling) | `BannerAction.closesOnPress?: boolean` | opt-in per-action close; default `false` — banner actions do **not** auto-close (unlike Alert; resolved Q5 — iOS-faithful: an inline status bar's action does not implicitly dismiss it) |
+| `Button(…).disabled(_:)` | `BannerAction.disabled?: boolean` | Shape N — native `disabled` on `<Button>`, no `aria-disabled`; hard-suppressed (no `onClick`) |
+| (undo-style coupling) | `BannerAction.closesOnClick?: boolean` | opt-in per-action close; default `false` — banner actions do **not** auto-close (unlike Alert; resolved Q5 — iOS-faithful: an inline status bar's action does not implicitly dismiss it) |
 | dismiss gesture (analogue only) | `dismissible?: boolean` | renders the trailing `xmark` control; default `true` (resolved Q4 — orchestrator decision, 2026-07-16) |
 | `isPresented: Binding<Bool>` (analogue) | `open` / `defaultOpen` / `onOpenChange` | presentation (open) triad (ADR-0015); **not** a value triad — Banner holds no `value` |
 | `.font(_:)` / `.foregroundStyle(_:)` on the title | `labelProps?: LabelProps` | shared `Pick<TextProps,…>`; spread **last** into the title `TextLabel` (ADR-0028) |
 | `.font(_:)` / `.foregroundStyle(_:)` on the message | `messageProps?: LabelProps` | spread **last** into the message `TextLabel` |
-| (presentation chrome) | `material?` / `perf?` | `PresentationalProps` — the bar's glass surface; the base is tint-free (status carried by glyph + edge, not a surface wash) |
+| (presentation chrome) | `material?` / `perf?` | `PresentationalProps` — the bar's glass surface; the engine material remains visible beneath the status accent wash |
 | (no SwiftUI analogue) | `ref?: Ref<HTMLDivElement>` | forwarded to the semantic root (the bar `<div>` carrying the a11y role); attached while `open`, `null` while dismissed |
 
 ## States
@@ -119,9 +119,9 @@ initialisers — flagged explicitly per the design-driven brief.
 |-------|-----------|
 | `closed` / dismissed | Nothing rendered (`open=false`). No scrim, no unmount side effects beyond the bar itself. |
 | `open` | The bar is rendered inline in normal document flow (non-modal — no scrim, no focus trap). `open=true`. |
-| `status: info \| success \| warning \| error \| neutral` | Selects the default glyph + accent colour (glyph / leading-edge only). Orthogonal to `open`; drives the a11y role (Accessibility). |
-| `action-press` | An action's `onPress` runs **once**; the banner stays open unless that action set `closesOnPress: true` (then `onOpenChange(false)` fires once, after `onPress`). |
-| `action-disabled` | An action with `disabled: true` is **Shape N**: a native `disabled` `<Button>` — dimmed (`--lq-opacity-muted`), removed from tab order, not activatable — with **no `aria-disabled`** and hard suppression (no `onPress`). |
+| `status: info \| success \| warning \| error \| neutral` | Selects the default glyph and accent across the wash, ring, rail, and action pills. Orthogonal to `open`; drives the a11y role (Accessibility). |
+| `action-press` | An action's `onClick` runs **once**; the banner stays open unless that action set `closesOnClick: true` (then `onOpenChange(false)` fires once, after `onClick`). |
+| `action-disabled` | An action with `disabled: true` is **Shape N**: a native `disabled` `<Button>` — dimmed (`--lq-opacity-muted`), removed from tab order, not activatable — with **no `aria-disabled`** and hard suppression (no `onClick`). |
 | `dismissed` | The dismiss control (or the consumer clearing `open`) fires `onOpenChange(false)`; the bar collapses / unmounts. |
 
 Transition matrix (the full set):
@@ -131,8 +131,8 @@ Transition matrix (the full set):
 | `closed` | consumer sets `open=true` (or `defaultOpen=true` seed, or an appearance event) | `open` | — (mount) |
 | `open` | dismiss-control press | `closed` | `onOpenChange(false)` once |
 | `open` | consumer clears `open` (controlled) | `closed` | — (consumer already knows) |
-| `open` | action press, `closesOnPress` unset/false | `open` | `onPress` once (no close) |
-| `open` | action press, `closesOnPress: true` | `closed` | `onPress` then `onOpenChange(false)`, once each, in order |
+| `open` | action press, `closesOnClick` unset/false | `open` | `onClick` once (no close) |
+| `open` | action press, `closesOnClick: true` | `closed` | `onClick` then `onOpenChange(false)`, once each, in order |
 | `open` | disabled action press | `open` | — (hard-suppressed) |
 
 State is derived from the resolved `open` value — controlled when `open !==
@@ -157,6 +157,10 @@ knob — it would be a **separate** `density` prop, explicitly **not** the
 
 ## Interaction
 
+Action callbacks receive `React.MouseEvent<HTMLButtonElement>` through `onClick`.
+Calling `event.preventDefault()` cancels automatic dismissal. Returned promises
+are not awaited. Disabled actions invoke no callback.
+
 - **Controlled: no** value axis — Banner is a presentation surface, not a
   value-bearing control. It exposes the open-state **presentation triad**
   (ADR-0015): `open` (controlled), `defaultOpen` (uncontrolled seed, default
@@ -168,10 +172,10 @@ knob — it would be a **separate** `density` prop, explicitly **not** the
   Alert: an alert must not move or trap focus). Only the action buttons and the
   dismiss control are interactive, delegating to `<Button>` / icon-button press
   feedback.
-- **Action press** (pointer or keyboard) runs the action's `onPress` **once**.
+- **Action press** (pointer or keyboard) runs the action's `onClick` **once**.
   Unlike Alert, a banner action does **not** auto-close by default (a "Retry"
-  banner persists after activation). A per-action `closesOnPress: true` opts in
-  to undo-style close: `onPress` runs, then `onOpenChange(false)` fires once, in
+  banner persists after activation). A per-action `closesOnClick: true` opts in
+  to undo-style close: `onClick` runs, then `onOpenChange(false)` fires once, in
   that order (charter §8 callback contract). A `disabled` action emits neither.
 - **Dismiss press** fires `onOpenChange(false)` **once**.
 - **No auto-dismiss by default.** WCAG 2.2.3 and APG *Alert* require that alert
@@ -243,8 +247,8 @@ selectors, not inline `style` (only the engine's lens/custom-prop carve-out via
 
 - **Bar surface:** glass surface via `GlassPrimitive` (engine-owned
   `--lq-glass-*`), `material` defaulting to `regular` (`prop ?? <Material
-  default> ?? "regular"`); the base background comes from the glass engine, not
-  a status colour. `--lq-radius-*` corner radius; `--lq-shadow-presentational`
+  default> ?? "regular"`); a translucent status-accent wash is mixed over the
+  engine's material fill, preserving the underlying glass. `--lq-radius-*` corner radius; `--lq-shadow-presentational`
   elevation.
 - **Padding:** one symmetric `--lq-banner-pad` token (built from `--lq-space-*`)
   feeds **both** axes (ADR-0026, `padding_symmetry`-ready); `--lq-banner-gap`
@@ -254,7 +258,7 @@ selectors, not inline `style` (only the engine's lens/custom-prop carve-out via
   title-only → `variant="body"` `color="primary"`. `labelProps` spreads last.
 - **Message:** routed through `TextLabel`, `variant="footnote"`
   `color="secondary"` → `--lq-color-label-secondary`. `messageProps` spreads last.
-- **Status glyph accent** (glyph colour + optional leading edge only):
+- **Severity accent** (surface wash, perimeter ring, rail, glyph, and action pills):
   - `info` → `--lq-color-system-blue-default`
   - `success` → `--lq-color-system-green-default`
   - `warning` → `--lq-color-system-orange-default` (resolved Q2 — orchestrator
@@ -263,9 +267,9 @@ selectors, not inline `style` (only the engine's lens/custom-prop carve-out via
   - `error` → `--lq-color-system-red-default`
   - `neutral` → `--lq-color-label-secondary`
 - **Action pill:** composes `<Button variant="plain">` — shared
-  `--lq-alert-control-fill` tonal grey, `--lq-radius-pill`, `--lq-space-*`
-  inset; label colour per `data-role`: neutral / `cancel` →
-  `--lq-color-label-secondary`, `destructive` → `--lq-color-action-destructive`.
+  accent-tinted `--lq-banner-control-fill`, `--lq-radius-pill`, and `--lq-space-*`
+  inset. Ordinary labels use the severity accent; destructive labels retain
+  `--lq-color-action-destructive`.
   `disabled` dims via `--lq-opacity-muted`.
 - **Dismiss glyph:** `--lq-color-label-secondary`.
 - **Separator** (if drawn between text and actions): `--lq-color-separator`.
@@ -321,7 +325,7 @@ widths, plus per-severity (`warning` / `error` → `role="alert"`; `success` →
    (`warning` / `error` → `alert`; `info` / `success` / `neutral` → `status`;
    `live={false}` → `region`), asserted in unit tests.
 6. Controlled mode is entered iff `open !== undefined` (audit §8); `onOpenChange`
-   fires exactly once per close path (dismiss, or `closesOnPress` action);
+   fires exactly once per close path (dismiss, or `closesOnClick` action);
    a plain action press does **not** fire `onOpenChange`.
 7. Every `BannerAction` renders keyed by its consumer-supplied `id`; a duplicate
    `id` is a dev-time error; two actions may share a `label`.
@@ -351,10 +355,10 @@ widths, plus per-severity (`warning` / `error` → `role="alert"`; `success` →
   content-driven.
 - **`density` axis** (compact vs. comfortable) — a single density ships in v1; a
   future `density` prop (explicitly not `SIZE_SCALE`) is deferred (open Q3).
-- **A real icon set** — the leading glyph reuses the placeholder `<Icon>` keyed
-  by `name` (`// TODO: real icon set`); a full glyph library is a follow-up.
-- **Full-surface status tint** — rejected (ADR-0019 / Alert P0.B6): severity is
-  carried by glyph colour + optional leading edge, not a surface wash.
+- **Alternative status treatments** — any future change to the shipped accent
+  wash, ring, rail, or action fills requires a separate design decision. The
+  current component uses the registered `Icon` glyphs and the status treatment
+  described under Geometry & material; this cleanup does not restyle either.
 
 ---
 
@@ -362,3 +366,12 @@ widths, plus per-severity (`warning` / `error` → `role="alert"`; `success` →
 by orchestrator decision, 2026-07-16 — iOS-faithful-first, library-consistency
 -second, per ADR-0014 / ADR-0027) · LQ-audit-phase-5. `spec.lock` re-signed
 after resolution.
+
+### Icon slot contract correction (P2 O-13)
+
+Both `icon` and `dismissIcon` render their supplied ReactNode unchanged. A string
+such as `"info.circle"` is literal text, not a name lookup. Use an explicit
+`<Icon name="info.circle" />` or `<Icon name="xmark" />` for a registered glyph.
+Omitted slots keep the existing status-default and dismiss glyphs. The leading
+slot remains decorative, and custom dismiss content retains `dismissLabel` as
+the control's accessible name. No rendering or accepted type changes are made.

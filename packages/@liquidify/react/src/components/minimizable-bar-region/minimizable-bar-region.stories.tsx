@@ -1,6 +1,11 @@
+"use client"
+
+import { GlassPrimitive } from "@liquidify/glass"
 import type { Meta, StoryObj } from "@storybook/react"
+import { type KeyboardEvent, useState } from "react"
 import { StoryBlock } from "../../story-kit"
 import { Button } from "../button/button"
+import { NavigationSplitView } from "../navigation-split-view/navigation-split-view"
 import { MinimizableBarRegion } from "./minimizable-bar-region"
 
 const meta = {
@@ -27,3 +32,96 @@ export const DisabledControls: StoryObj<typeof meta> = {
   ...Default,
   args: { trigger: (props) => <Button {...props} disabled /> },
 }
+
+/** Controlled commits can originate from application commands while a field has focus. */
+function FocusRegression({
+  layout = false,
+  kind = "input",
+}: {
+  layout?: boolean
+  kind?: "input" | "textarea" | "select"
+}) {
+  const [minimized, setMinimized] = useState(false)
+  const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
+    if (event.key === "F8") {
+      event.preventDefault()
+      setMinimized(true)
+    }
+  }
+  const field =
+    kind === "textarea" ? (
+      <textarea aria-label="Retained draft" defaultValue="seed" onKeyDown={onKeyDown} />
+    ) : kind === "select" ? (
+      <select aria-label="Retained draft" onKeyDown={onKeyDown}>
+        <option>Seed</option>
+      </select>
+    ) : (
+      <input aria-label="Retained draft" defaultValue="seed" onKeyDown={onKeyDown} />
+    )
+  const region = (
+    <MinimizableBarRegion
+      {...(layout ? {} : ({ mode: "independent", minimized, onMinimizedChange: setMinimized } as const))}
+      expandLabel="Restore actions"
+      trigger={(props) => <Button {...props}>Restore actions</Button>}
+      items={[
+        {
+          id: "fields",
+          content: (
+            <GlassPrimitive>
+              <span aria-current="page">Current item</span>
+              <button type="button" disabled aria-current="page">
+                Disabled selected item
+              </button>
+              <div hidden>
+                <button type="button" aria-current="page">
+                  Hidden selected item
+                </button>
+              </div>
+              {field}
+            </GlassPrimitive>
+          ),
+        },
+      ]}
+    />
+  )
+  if (layout)
+    return (
+      <NavigationSplitView
+        topBar={null}
+        bottomBar={{
+          state: minimized ? "minimized" : "expanded",
+          onStateChange: (next) => setMinimized(next === "minimized"),
+          center: region,
+        }}
+      >
+        <Button onClick={() => setMinimized(true)}>Outside minimize</Button>
+      </NavigationSplitView>
+    )
+  return (
+    <>
+      <Button onClick={() => setMinimized(true)}>Outside minimize</Button>
+      {region}
+    </>
+  )
+}
+export const ControlledFocus: StoryObj<typeof meta> = { render: () => <FocusRegression /> }
+export const LayoutFocus: StoryObj<typeof meta> = { render: () => <FocusRegression layout /> }
+export const TextareaFocus: StoryObj<typeof meta> = { render: () => <FocusRegression kind="textarea" /> }
+export const SelectFocus: StoryObj<typeof meta> = { render: () => <FocusRegression kind="select" /> }
+
+function GrowthExample({ initialGrow = false }: { initialGrow?: boolean }) {
+  const [grow, setGrow] = useState(initialGrow)
+  return (
+    <>
+      <Button onClick={() => setGrow(!grow)}>Toggle growth</Button>
+      <MinimizableBarRegion
+        mode="independent"
+        grow={grow}
+        expandLabel="Restore"
+        items={[{ id: "action", content: <Button>Wide caller-owned action</Button> }]}
+      />
+    </>
+  )
+}
+export const GrowthProbe: StoryObj<typeof meta> = { render: () => <GrowthExample /> }
+export const GrowingFromMount: StoryObj<typeof meta> = { render: () => <GrowthExample initialGrow /> }

@@ -100,3 +100,35 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 export const Default: Story = {}
+
+// Isolated keyboard-ownership regression surface; the default gallery and
+// existing screenshots keep their original content and geometry.
+const NativeControlsContextMenu = (): React.ReactElement => {
+  const [activations, setActivations] = useState(0)
+  return (
+    <Stack>
+      <ContextMenu items={BASIC_ITEMS}>
+        <Stack>
+          <input aria-label="Message" />
+          <textarea aria-label="Long message" />
+          {/* biome-ignore lint/a11y/useSemanticElements: this regression deliberately exercises native contenteditable behavior. */}
+          <div role="textbox" aria-label="Editable text" contentEditable tabIndex={0} />
+          <button type="button" onClick={() => setActivations((count) => count + 1)}>
+            Native action
+          </button>
+          <a href="#native-target">Native link</a>
+          <input
+            aria-label="Cancels context menu"
+            onKeyDown={(event) => {
+              if (event.key === "ContextMenu") event.preventDefault()
+            }}
+          />
+        </Stack>
+      </ContextMenu>
+      <Caption>Activations: {activations}</Caption>
+      <div id="native-target">Native destination</div>
+    </Stack>
+  )
+}
+
+export const NativeControls: Story = { render: () => <NativeControlsContextMenu /> }

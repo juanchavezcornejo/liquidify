@@ -1,0 +1,14 @@
+{
+  "$schema": "../../../component-documentation/page.schema.json",
+  "schemaVersion": 2,
+  "slug": "segmented-control",
+  "title": "SegmentedControl",
+  "summary": "SegmentedControl documentation is being prepared.",
+  "status": "draft",
+  "sections": [],
+  "examples": [],
+  "figures": [],
+  "props": [],
+  "tokens": [],
+  "related": []
+}

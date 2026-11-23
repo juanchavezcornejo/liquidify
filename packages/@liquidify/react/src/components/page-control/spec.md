@@ -438,3 +438,12 @@ device-emulated `ios`/`ipados` projects and the full
   engine's material, no shader.
 - **Vertical orientation.** Horizontal-only for v1; the root emits
   `aria-orientation="horizontal"`. Vertical page controls are deferred.
+
+
+### Invalid numeric inputs
+
+count must be a finite nonnegative integer; invalid counts render no pages.
+Nonfinite or fractional value/defaultValue resolves to index0 without rounding.
+Valid finite integer indices retain the existing range clamp and diagnostic.
+Normalization does not emit onChange by itself; normal keyboard/pointer requests
+still use the existing controlled/uncontrolled ownership contract.

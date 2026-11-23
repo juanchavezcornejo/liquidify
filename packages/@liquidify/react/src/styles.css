@@ -1272,7 +1272,7 @@
 /* The lens binds to the inner TRACK (not the thumb — the Toggle divergence):*/
 /* the inheriting --lq-lens-x drives the fill width AND the thumb transform  */
 /* from one smoothed source, so they can never desync. The fill is system    */
-/* blue by default (HIG slider fill) and follows the [data-tint] axis Toggle */
+/* by default (matching buttons) and follows the [data-tint] axis Toggle */
 /* established. The thumb is a clear VERTICAL PILL (20×36pt, 1.8:1 h:w)     */
 /* — distinctly taller than wide — matching the iOS sim's upright capsule     */
 /* shape. It blooms into the shared lens magnifier (48×40pt) on press.        */
@@ -1377,6 +1377,7 @@
   flex: none;
   box-sizing: border-box;
   width: var(--lq-slider-track-w, var(--lq-space-64));
+  max-width: 100%;
   height: var(--lq-slider-track-h, var(--lq-hit-target-touch));
   padding: 0;
   border: none;
@@ -1425,7 +1426,7 @@
 
 /* The accent minimum-track fill — its width is driven directly by the smoothed
    --lq-lens-x (the same source the thumb reads), so fill + thumb never desync.
-   Default accent = iOS system blue (HIG slider fill); [data-tint] recolours it.
+   Default fill = app accent (matching buttons); [data-tint] recolours it.
    border-radius is declared in the shared .lq-slider-fill/.lq-progress-fill
    group above and does not need repeating here. */
 .lq-slider-fill {
@@ -1436,14 +1437,8 @@
   height: var(--lq-slider-rail-h, var(--lq-space-4));
   /* The accent fill colour is the per-tint --lq-slider-ring token (set on the
      root by [data-tint] below), so the fill AND the :focus-visible ring share
-     ONE tint source. Fallback keeps blue (the default tint) if none is set. */
-  background-color: var(
-    --lq-slider-ring,
-    light-dark(
-      var(--lq-color-system-blue-default-light, var(--lq-color-accent)),
-      var(--lq-color-system-blue-default-dark, var(--lq-color-accent))
-    )
-  );
+     ONE tint source. Fallback follows the app accent if none is set. */
+  background-color: var(--lq-slider-ring, var(--lq-color-accent));
   transform: translateY(-50%);
   pointer-events: none;
 }
@@ -1485,15 +1480,8 @@
     var(--lq-lens-progress, 0)
   );
   border-radius: var(--lq-radius-pill);
-  /* Elevation shadow (light) + luminous glow (dark) on the thumb glass surface —
-     a light-dark() pair: the interactive-active ambient drop in light mode, a
-     luminous white spread in dark mode so the knob reads as a floating capsule
-     (refs/sim/slider/{light,dark}/variants--default-top.png). Authored as
-     light-dark() so it resolves per-scheme without nesting. */
-  box-shadow: light-dark(
-    var(--lq-shadow-interactive-active),
-    0 0 var(--lq-space-8) var(--lq-space-2) color-mix(in srgb, var(--lq-color-bg-primary) 30%, transparent)
-  );
+  /* Use the ambient elevation shadow in both schemes. */
+  box-shadow: var(--lq-shadow-interactive-active);
   transform: translate(
     calc(
       (var(--lq-slider-rest-x) + (var(--lq-lens-x, 0px) - var(--lq-slider-rest-x)) * var(--lq-lens-progress, 0)) -
@@ -1662,7 +1650,7 @@
 /* Slider tint — the accent fill background AND the :focus-visible ring both read
    --lq-slider-ring, sourced from the shared --lq-tint-current. Any unmapped tint
    falls back to --lq-color-accent — Slider's flat default. Slider always emits
-   data-tint (default "blue"), so this single rule covers every case the twelve
+   data-tint (default "accent"), so this single rule covers every case the twelve
    per-tint blocks used to. */
 .lq-slider[data-tint] {
   --lq-slider-ring: var(--lq-tint-current, var(--lq-color-accent));
@@ -1971,6 +1959,7 @@
 .lq-toggle:focus-visible,
 .lq-slider:focus-visible .lq-slider-track,
 .lq-stepper:focus-visible .lq-stepper-capsule,
+.lq-stepper:has(.lq-stepper-segment:focus-visible) .lq-stepper-capsule,
 .lq-disclosure-group-header:focus-visible {
   outline: var(--lq-space-2) solid var(--lq-focus-ring-color, var(--lq-color-accent));
   outline-offset: var(--lq-space-2);
@@ -1980,7 +1969,8 @@
    on their inner rounded surface — so suppress the root's UA default outline
    (otherwise the browser paints its own square focus box on the container). */
 .lq-slider:focus-visible,
-.lq-stepper:focus-visible {
+.lq-stepper:focus-visible,
+.lq-stepper-segment:focus-visible {
   outline: none;
 }
 
@@ -1999,6 +1989,28 @@
   width: var(--lq-space-20);
   height: var(--lq-space-20);
   color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
+}
+
+/* An explicit size takes precedence over contextual control glyph sizing. */
+.lq-icon[data-icon][data-size="mini"] {
+  width: var(--lq-space-12);
+  height: var(--lq-space-12);
+}
+.lq-icon[data-icon][data-size="small"] {
+  width: var(--lq-space-16);
+  height: var(--lq-space-16);
+}
+.lq-icon[data-icon][data-size="regular"] {
+  width: var(--lq-space-20);
+  height: var(--lq-space-20);
+}
+.lq-icon[data-icon][data-size="large"] {
+  width: var(--lq-space-24);
+  height: var(--lq-space-24);
+}
+.lq-icon[data-icon][data-size="xlarge"] {
+  width: var(--lq-space-32);
+  height: var(--lq-space-32);
 }
 
 .lq-icon-glyph {
@@ -2086,7 +2098,7 @@
 /* track is a DARK, notably TRANSLUCENT container — the striped backdrop    */
 /* shows through it (color-mix toward `transparent` at --lq-segmented-control-track- */
 /* alpha, well below an opaque slab). The indicator is a LIGHTER translucent */
-/* grey glass pill (color-mix at --lq-segmented-control-indicator-alpha, below the   */
+/* grey glass pill (the wheel Picker quaternary label fill, below the   */
 /* old opaque coat), neutral — never tinted. SegmentedControl has NO tint axis.    */
 /*                                                                          */
 /* The MAGNIFIER (the biggest improvement): the lens binds to the PILL (the */
@@ -2193,18 +2205,8 @@
    */
   --lq-segmented-control-indicator-shadow: var(--lq-shadow-glass-edge), var(--lq-shadow-interactive-active);
 
-  /*
-   * Resting indicator coat opacity — the alpha of the white coat when the pill is
-   * IDLE (not blooming). The shared <Thumb> coat (.lq-toggle-coat) defaults to a
-   * SOLID white disc (opacity 1) at rest; SegmentedControl overrides it to a
-   * translucent glass pill (~0.4) so the striped backdrop shows through the
-   * selected segment at rest (the owner change at the top of this block: a LIGHTER
-   * translucent grey glass pill, not the old opaque coat). The bloom still fades it
-   * to 0 as the lens floods (multiplied by 1 − --lq-lens-progress in the override
-   * rule), so the moving indicator reads as the near-transparent magnifier. This is
-   * the SegmentedControl-only `--lq-segmented-control-indicator-alpha` the block
-   * header promises, scoped here so Toggle / Slider keep their solid rest coat.
-   */
+  /* Preserve the original light-mode coat and shadow opacity.
+     The dark fill compensates for this multiplier to match the wheel band. */
   --lq-segmented-control-coat-idle-opacity: 0.4;
 
   /*
@@ -2347,14 +2349,10 @@
   pointer-events: none;
 }
 
-/* Resting coat opacity override (specificity 0,2,0 — beats the shared
-   .lq-toggle-coat 0,1,0): SegmentedControl reuses the <Thumb> coat (lq-toggle-coat)
-   but its selected pill is a TRANSLUCENT glass capsule at rest (~0.4), not the
-   solid white disc Toggle / Slider show. The (1 − --lq-lens-progress) factor keeps
-   the bloom fade — idle reads at --lq-segmented-control-coat-idle-opacity, then the
-   coat clears to 0 as the magnifier floods. Scoped under the indicator so Toggle /
-   Slider keep their opaque rest coat untouched. */
+/* Match the wheel Picker's dark fill; retain the original light coat and bloom.
+   Scope the shared Thumb override so Toggle and Slider keep their own coats. */
 .lq-segmented-control-indicator .lq-toggle-coat {
+  background-color: light-dark(var(--lq-color-bg-primary), var(--lq-color-selection-coat-dark));
   opacity: calc(var(--lq-segmented-control-coat-idle-opacity, 0.4) * (1 - var(--lq-lens-progress, 0)));
 }
 
@@ -2873,7 +2871,7 @@
  * Multiline height behaviour (the `sizing` prop). One row's height is
  * --lq-font-size-body * --lq-line-height-body (1.25, unitless); the row bounds
  * arrive as the inline --lq-text-field-rows-min / -max custom props the
- * component writes from lineLimit. Auto-grow uses CSS `field-sizing: content`
+ * component writes from the line-bound props. Auto-grow uses CSS `field-sizing: content`
  * (Chromium 123+/Safari 18.4+); where unsupported, the textarea falls back to
  * its `rows={min}` height (≈ fixed). The input has padding:0 (inset lives on
  * the shell), so the row calc needs no padding term. Specificity (0,3,0) beats
@@ -2885,14 +2883,14 @@
 }
 
 .lq-text-field[data-multiline][data-sizing="relative"] .lq-text-field-input {
-  min-height: calc(var(--lq-font-size-body) * var(--lq-line-height-body) * var(--lq-text-field-rows-min, 2));
-  max-height: calc(var(--lq-font-size-body) * var(--lq-line-height-body) * var(--lq-text-field-rows-max, 4));
+  min-height: calc(var(--lq-font-size-body) * var(--lq-line-height-body) * var(--lq-text-field-rows-min));
+  max-height: calc(var(--lq-font-size-body) * var(--lq-line-height-body) * var(--lq-text-field-rows-max));
   /* Sub-floor fallback: rows-min..rows-max box, scroll the overflow (A4). */
   overflow-y: auto;
 }
 
 .lq-text-field[data-multiline][data-sizing="content"] .lq-text-field-input {
-  min-height: calc(var(--lq-font-size-body) * var(--lq-line-height-body) * var(--lq-text-field-rows-min, 2));
+  min-height: calc(var(--lq-font-size-body) * var(--lq-line-height-body) * var(--lq-text-field-rows-min));
   /* Sub-floor fallback: fixed rows-min box, scroll the rest so over-long content
      is never clipped-and-unreachable; @supports below restores auto-grow (A4). */
   overflow-y: auto;
@@ -4504,6 +4502,7 @@
   .lq-toggle:focus-visible,
   .lq-slider:focus-visible .lq-slider-track,
   .lq-stepper:focus-visible .lq-stepper-capsule,
+  .lq-stepper:has(.lq-stepper-segment:focus-visible) .lq-stepper-capsule,
   .lq-segmented-control-label:has(.lq-segmented-control-input:focus-visible),
   .lq-text-field-shell:focus-within,
   .lq-picker-trigger:focus-visible,
@@ -4585,6 +4584,13 @@
   font-size: var(--lq-font-size-caption2);
   line-height: var(--lq-line-height-caption2);
   letter-spacing: var(--lq-letter-spacing-caption2);
+}
+
+.lq-text[data-variant="inherit"] {
+  font-size: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
+  font-weight: inherit;
 }
 
 /* Weight axis — explicit override. Declared AFTER the variant rules so an
@@ -4712,6 +4718,51 @@
 }
 
 /* ======================================================================== */
+
+/* Web typography extensions share Text's rendering and cascade. */
+.lq-text[data-responsive-style] {
+  font-family: inherit;
+  overflow-wrap: break-word;
+}
+.lq-text[data-responsive-style="title"] {
+  font-size: var(--lq-font-size-title2);
+}
+.lq-text[data-responsive-style="section"] {
+  font-size: var(--lq-font-size-title3);
+}
+.lq-text[data-responsive-style="hero"] {
+  font-size: var(--lq-font-size-title1);
+}
+.lq-text[data-responsive-style="display"] {
+  font-size: calc(var(--lq-font-size-large-title) + var(--lq-font-size-callout));
+}
+@media (min-width: 48rem) {
+  .lq-text[data-responsive-style="title"] {
+    font-size: var(--lq-font-size-title1);
+  }
+  .lq-text[data-responsive-style="section"] {
+    font-size: var(--lq-font-size-title2);
+  }
+  .lq-text[data-responsive-style="subsection"] {
+    font-size: var(--lq-font-size-title3);
+  }
+  .lq-text[data-responsive-style="hero"] {
+    font-size: var(--lq-font-size-large-title);
+  }
+}
+@media (min-width: 48rem) and (min-height: 40rem) {
+  .lq-text[data-responsive-style="display"] {
+    font-size: calc(3 * var(--lq-font-size-large-title));
+  }
+}
+@media (min-width: 64rem) and (min-height: 48rem) {
+  .lq-text[data-responsive-style="display"] {
+    font-size: calc(4 * var(--lq-font-size-large-title));
+  }
+}
+.lq-text[data-font-design="monospaced"] {
+  font-family: monospace;
+}
 /* Overlay (LQ-721) — shared modal-presentation scaffold.                    */
 /*                                                                           */
 /* A portalled full-screen scrim with a single child centered. The          */
@@ -4911,6 +4962,7 @@
 }
 
 .lq-sheet {
+  position: relative;
   /* border-box so the space-20 padding lives INSIDE the 100% width — content-box
      would add it on top, overflowing the right edge and cutting the sheet off. */
   box-sizing: border-box;
@@ -4933,6 +4985,16 @@
   transition: block-size var(--lq-duration-standard) var(--lq-easing-standard);
 }
 
+.lq-sheet {
+  background-color: Canvas;
+  color: CanvasText;
+  box-shadow: var(--lq-shadow-presentational);
+}
+
+.lq-sheet[data-height="content"] {
+  max-block-size: 100dvh;
+}
+
 .lq-sheet[data-dragging] {
   transition: none;
 }
@@ -4949,6 +5011,23 @@
   --lq-sheet-corner: var(--lq-radius-22);
 }
 
+/* Full-card hit area beneath the content. Only this surface and the handle
+   disable native panning; putting touch-action on the card would also disable
+   scrolling and zoom gestures in the content, even with a child override. */
+.lq-sheet-drag-area {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  cursor: grab;
+  touch-action: none;
+}
+
+/* Later positioned siblings paint above the hit area and receive content input. */
+.lq-sheet-handle,
+.lq-sheet-content {
+  position: relative;
+}
+
 /* Content fills the space below the handle; centered both axes by default. */
 .lq-sheet-content {
   flex: 1;
@@ -4957,11 +5036,26 @@
   justify-content: center;
   align-items: center;
   text-align: center;
+  /* Empty layout space belongs to the drag area underneath. */
+  pointer-events: none;
 }
 
-/* Drag handle — the dedicated pan region at the top edge that resizes /
-   dismisses the sheet (always rendered; owns the gesture, so the card body is
-   not draggable). `cursor: grab` + `touch-action: none` let a pointer drag
+/* Keep the original flex layout and make actual children, including bare text,
+   interactive. This boxless wrapper leaves whitespace open to the drag area. */
+.lq-sheet-body {
+  display: contents;
+  pointer-events: auto;
+}
+
+.lq-sheet[data-height="content"] .lq-sheet-content {
+  flex: 0 1 auto;
+  min-block-size: 0;
+  overflow-y: auto;
+  justify-content: flex-start;
+}
+
+/* Drag handle — shares the resize / dismiss gesture with the surrounding
+   hit area. `cursor: grab` + `touch-action: none` let a pointer drag
    scroll-free; `flex: none` keeps its height fixed. It centers the grabber pill. */
 .lq-sheet-handle {
   flex: none;
@@ -4973,7 +5067,8 @@
   touch-action: none;
 }
 
-.lq-sheet-handle:active {
+.lq-sheet-handle:active,
+.lq-sheet-drag-area:active {
   cursor: grabbing;
 }
 
@@ -5346,11 +5441,20 @@
   --lq-dialog-w-regular: calc(var(--lq-space-64) * 8);
   --lq-dialog-w-large: calc(var(--lq-space-64) * 11);
 
+  /* Keep the existing content-box widths when they fit, accounting for
+     card padding and the overlay's symmetric viewport breathing room. */
+  max-inline-size: calc(100vi - var(--lq-space-20) * 2 - var(--lq-dialog-pad) * 2);
+  max-block-size: calc(100dvh - var(--lq-space-20) * 2 - var(--lq-dialog-pad) * 2);
   display: flex;
   flex-direction: column;
   gap: var(--lq-space-16);
   padding: var(--lq-dialog-pad);
   border-radius: calc(var(--lq-dialog-pad) + var(--lq-space-20));
+}
+
+/* Fitting cards retain the unclipped glass coat. Only tall cards scroll. */
+.lq-dialog[data-scrollable] {
+  overflow-y: auto;
 }
 
 /* Public size vocab drives the card width. `.lq-dialog[data-size]` follows the
@@ -5359,17 +5463,17 @@
    has no Modal competitor. */
 .lq-dialog[data-size="small"] {
   inline-size: var(--lq-dialog-w-small);
-  min-inline-size: min-content;
+  min-inline-size: 0;
 }
 
 .lq-dialog[data-size="regular"] {
   inline-size: var(--lq-dialog-w-regular);
-  min-inline-size: min-content;
+  min-inline-size: 0;
 }
 
 .lq-dialog[data-size="large"] {
   inline-size: var(--lq-dialog-w-large);
-  min-inline-size: min-content;
+  min-inline-size: 0;
 }
 
 .lq-dialog-header {
@@ -5404,6 +5508,7 @@
 
 .lq-dialog-actions[data-layout="row"] {
   flex-direction: row;
+  flex-wrap: wrap;
 }
 
 /* The action buttons are `<Button variant="plain">` — no capsule glass, no
@@ -5429,9 +5534,10 @@
   transform: scale(var(--lq-motion-hover-scale));
 }
 
-/* Equal-width side-by-side buttons in the two-action row layout. */
+/* Retain flex sharing while intrinsic label minima determine row wrapping. */
 .lq-dialog-actions[data-layout="row"] .lq-dialog-action {
   flex: 1;
+  min-inline-size: min-content;
 }
 
 /* Accessory controls (e.g. TextField) match the buttons: the control's glass
@@ -5582,7 +5688,8 @@
      `padding_symmetry`-ready): the frosted card padding. */
   --lq-popover-pad: var(--lq-space-16);
 
-  min-inline-size: var(--lq-popover-min-width);
+  /* Keep the existing content floor only while the viewport can accommodate it. */
+  min-inline-size: min(var(--lq-popover-min-width), var(--lq-popup-available-width, 100vi));
   /* Override the base Popup panel geometry (space-8 inset, radius-14) with the
      frosted card values — the space-16 inset + radius-22 corner shared with
      Alert / ActionSheet. `.lq-popover` follows `.lq-popup-content` in the
@@ -5592,12 +5699,16 @@
 }
 
 .lq-popover .lq-popup-content-inner {
-  /* The free-form bubble never consumes Popup's stamped available-size clamp,
-     so its content region is not a real scroll container. Firefox rounds a
-     single text line's height up 1px, and axe then flags a "scrollable"
-     region with no keyboard access (scrollable-region-focusable) that cannot
-     actually scroll. `visible` restores the truth: not scrollable. */
+  min-inline-size: 0;
+  /* Emergency prose breaks preserve intrinsic control/icon widths. Explicit pre/nowrap
+     and child component layouts keep their own whitespace and sizing contracts. */
+  overflow-wrap: break-word;
+  /* Fitting glass content stays unclipped, including one-pixel text rounding. */
   overflow-y: visible;
+}
+
+.lq-popover .lq-popup-content-inner[data-scrollable] {
+  overflow-y: auto;
 }
 
 /* ======================================================================== */
@@ -5964,9 +6075,9 @@
 }
 
 /* Title — heading-level, byte-for-byte the same tokens <Text variant="title2"
-   weight="bold" color="primary"> would apply (rendered as a native <h2> so it
-   can carry the id the role="region" aria-labelledby wiring needs — see
-   empty-state.tsx). */
+   weight="bold" color="primary"> would apply. The native heading keeps the
+   component's fixed anatomy and naming ID; headingAs changes only its level.
+   Text also supports IDs and headings — see empty-state.tsx. */
 .lq-empty-state-title {
   margin: 0;
   font-family: var(--lq-font-family-sans);
@@ -6708,6 +6819,11 @@
    <Text>. Accent colour follows the shared [data-tint] map (--lq-tint-current),
    falling back to the system accent. */
 .lq-link {
+  border: 0;
+  padding: 0;
+  background: none;
+  font: inherit;
+  text-align: inherit;
   /* Feeds the shared library focus ring (see "LIBRARY FOCUS RING"): the inline
      surface has no glass, so it sources the ring colour from its own tint — the
      same `--lq-tint-current` that paints the text — mirroring how `.lq-button`
@@ -6825,21 +6941,33 @@
 /* control (padding_symmetry §6.8/§16.5 registry).                        */
 /* ======================================================================== */
 
-.lq-group-box {
+.lq-group-box.lq-card {
   /* Component-local geometry token — ONE --lq-group-box-pad drives BOTH
      padding axes below. */
-  --lq-group-box-pad: var(--lq-space-16);
+  --lq-group-box-pad: var(--lq-space-20);
 
   /* The label-to-content vertical gap (spec ## Tokens). */
-  --lq-group-box-label-gap: var(--lq-space-12);
+  --lq-group-box-label-gap: var(--lq-group-box-pad);
 
   box-sizing: border-box;
   display: block;
   border-radius: var(--lq-radius-14);
-  /* Flat value, not light-dark() — see the known token-scale gap noted above. */
-  background-color: var(--lq-color-bg-secondary);
-  padding-block: var(--lq-group-box-pad, var(--lq-space-16));
-  padding-inline: var(--lq-group-box-pad, var(--lq-space-16));
+  /* Match the shared opaque surface in both color schemes. */
+  background-color: light-dark(var(--lq-color-bg-secondary), var(--lq-color-system-gray-5-default-dark));
+  padding-block: var(--lq-group-box-pad, var(--lq-space-20));
+  padding-inline: var(--lq-group-box-pad, var(--lq-space-20));
+}
+
+/* Shared insets for the label and content; the parent applies padding once. */
+@media (min-width: 48rem) {
+  .lq-group-box.lq-card {
+    --lq-group-box-pad: var(--lq-space-24);
+  }
+}
+@media (min-width: 80rem) {
+  .lq-group-box.lq-card {
+    --lq-group-box-pad: var(--lq-space-32);
+  }
 }
 
 /* Nested step: one token CLEARER than the root's effective grouped fill in
@@ -6856,11 +6984,11 @@
    this one clearer step.
 
    Border-radius is the enclosing pad minus the root radius
-   (--lq-group-box-pad − --lq-radius-14 = 1rem − 0.875rem = 0.125rem), a subtle
+   (capped at the outer radius as responsive padding grows), a subtle
    rounding on the nested card that stays smaller than the outer's corner. */
 .lq-group-box .lq-group-box {
   background-color: light-dark(var(--lq-color-bg-primary), var(--lq-color-system-gray-4-default-dark));
-  border-radius: calc(var(--lq-group-box-pad, var(--lq-space-16)) - var(--lq-radius-14));
+  border-radius: min(var(--lq-radius-14), calc(var(--lq-group-box-pad, var(--lq-space-20)) - var(--lq-radius-14)));
 }
 
 .lq-group-box-label {
@@ -7823,7 +7951,7 @@
 /* The native <textarea>. Transparent background so it inherits the glass
    shell's backdrop (.scrollContentBackground(.hidden)). No border; `resize:
    none` is the resting state of the `resizable` axis below. Height comes from
-   the `sizing` + `lineLimit` model (Q2 superseded — the same vocabulary
+   the `sizing` + `minLines` / `maxLines` model (Q2 superseded — the same vocabulary
    TextField's multiline branch speaks). Renders on the same `body` type-ramp
    token trio as <Text variant="body"> (token parity, ADR-0028). */
 .lq-text-editor-input {
@@ -7887,20 +8015,20 @@
    without a single-row track to release. One row is
    --lq-font-size-body × --lq-line-height-body; the bounds arrive as the
    --lq-text-editor-rows-min / -max custom properties written onto the wrapper
-   from `lineLimit` (runtime row counts cannot be static tokens, ADR-0003). */
+   from `minLines` and `maxLines` (runtime row counts cannot be static tokens, ADR-0003). */
 .lq-text-editor[data-sizing="fixed"] .lq-text-editor-input {
   field-sizing: fixed;
   overflow-y: auto;
 }
 
 .lq-text-editor[data-sizing="relative"] .lq-text-editor-input {
-  min-height: calc(var(--lq-font-size-body) * var(--lq-line-height-body) * var(--lq-text-editor-rows-min, 6));
-  max-height: calc(var(--lq-font-size-body) * var(--lq-line-height-body) * var(--lq-text-editor-rows-max, 12));
+  min-height: calc(var(--lq-font-size-body) * var(--lq-line-height-body) * var(--lq-text-editor-rows-min));
+  max-height: calc(var(--lq-font-size-body) * var(--lq-line-height-body) * var(--lq-text-editor-rows-max));
   overflow-y: auto;
 }
 
 .lq-text-editor[data-sizing="content"] .lq-text-editor-input {
-  min-height: calc(var(--lq-font-size-body) * var(--lq-line-height-body) * var(--lq-text-editor-rows-min, 6));
+  min-height: calc(var(--lq-font-size-body) * var(--lq-line-height-body) * var(--lq-text-editor-rows-min));
   overflow-y: auto;
 }
 
@@ -8110,7 +8238,8 @@
   position: absolute;
   inset: 0;
   border-radius: var(--lq-radius-pill);
-  background: light-dark(var(--lq-color-bg-primary), var(--lq-color-bg-tertiary));
+  /* Preserve light mode; compensate dark alpha for the original 40% coat. */
+  background: light-dark(var(--lq-color-bg-primary), var(--lq-color-selection-coat-dark));
   /* Specular rim + soft drop so the resting capsule lifts off the bar's frosted
      surface (the floating chip in the reference), matching the Toggle coat. */
   box-shadow: var(--lq-shadow-glass-edge), var(--lq-shadow-interactive-idle);
@@ -8232,6 +8361,13 @@
   font-size: var(--lq-font-size-caption1);
   line-height: var(--lq-line-height-caption1);
   letter-spacing: var(--lq-letter-spacing-caption1);
+}
+
+/* Two-item bars inside a query container tighten their horizontal gutters as
+   space runs out. Without a query container cqi uses the viewport, preserving
+   the normal gutters. Keep the label typography and vertical hit area intact. */
+.lq-tabs-bar[data-count="2"] {
+  --lq-tabs-cell-pad-inline: clamp(var(--lq-space-4), calc(25cqi - var(--lq-space-20)), var(--lq-space-24));
 }
 
 /* Five destinations are the native tab-bar maximum and must remain visible as
@@ -8551,6 +8687,43 @@
   padding: var(--lq-space-8);
 }
 
+/* A scrolling glass surface cannot use the absolute ::after ring: its bottom
+   edge scrolls through the rows. Paint the same token-driven ring on the frame
+   with an inset shadow, preserving the root scrollbar and sticky header. */
+.lq-sidebar[data-scroll-area="sidebar"] {
+  --lq-sidebar-glass-edge: var(--lq-shadow-glass-edge-safari);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  box-shadow:
+    inset 0 0 0 var(--lq-shadow-glass-specular-width)
+    color-mix(
+      in srgb,
+      var(--lq-shadow-glass-edge-light) calc(var(--lq-shadow-glass-specular-opacity) * 100%),
+      transparent
+    ),
+    var(--lq-sidebar-glass-edge),
+    var(--lq-glass-elevation, var(--lq-shadow-ambient-2));
+}
+
+.lq-sidebar[data-scroll-area="sidebar"]::after {
+  content: none;
+}
+
+@supports (backdrop-filter: url(#lq-glass-refraction-rect-low)) and (background: paint(lq)) {
+  .lq-sidebar[data-scroll-area="sidebar"] {
+    --lq-sidebar-glass-edge: var(--lq-shadow-glass-edge-chrome);
+  }
+}
+.lq-sidebar[data-scroll-area="sidebar"] > .lq-sidebar-header[data-sticky] {
+  position: sticky;
+  top: calc(-1 * var(--lq-space-16));
+  z-index: 1;
+  margin: calc(-1 * var(--lq-space-16)) calc(-1 * var(--lq-space-16)) var(--lq-space-8);
+  padding: var(--lq-space-24);
+  border-radius: 0;
+  border-bottom: var(--lq-space-1) solid
+    light-dark(var(--lq-color-system-gray-3-default-light), var(--lq-color-system-gray-3-default-dark));
+}
 .lq-sidebar-content {
   display: flex;
   flex-direction: column;
@@ -8561,6 +8734,15 @@
   overflow: auto;
   overscroll-behavior: contain;
   padding: var(--lq-space-4);
+}
+
+.lq-sidebar[data-scroll-area="sidebar"] > .lq-sidebar-content {
+  flex: none;
+  overflow: visible;
+  position: relative;
+  z-index: 0;
+  isolation: isolate;
+  clip-path: inset(var(--lq-sidebar-content-clip-top, 0px) 0 0);
 }
 
 .lq-sidebar-section-content,
@@ -8703,8 +8885,8 @@
 @media (hover: hover) {
   .lq-sidebar .lq-sidebar-row:not([data-selected="true"]):not([data-disabled="true"]):hover {
     background-color: light-dark(
-      var(--lq-color-system-gray-5-default-light),
-      var(--lq-color-system-gray-5-default-dark)
+      var(--lq-color-system-gray-4-default-light),
+      var(--lq-color-system-gray-4-default-dark)
     );
   }
 }
@@ -9037,6 +9219,12 @@
 }
 .lq-adaptive-app {
   --app-sidebar: 15rem;
+  --app-safe-inline-start: env(safe-area-inset-left);
+  --app-safe-inline-end: env(safe-area-inset-right);
+  --app-inline-direction: 1;
+  --lq-layout-content-gutter: max(var(--app-gap), env(safe-area-inset-left), env(safe-area-inset-right));
+  --lq-layout-top-inset: calc(var(--app-measured-top, 5rem) + env(safe-area-inset-top));
+  --lq-layout-bottom-inset: max(var(--app-gap), var(--app-measured-bottom, 8rem));
   --app-gap: var(--lq-space-16, 1rem);
   --app-control-gap: var(--lq-space-8, 0.5rem);
   --app-top-gap: var(--lq-space-8, 0.5rem);
@@ -9054,6 +9242,12 @@
   overflow: hidden;
   color: var(--app-ink);
   background: var(--app-paper);
+}
+/* The shell follows reading direction; BarLayout keeps its physical slot policy. */
+.lq-adaptive-app:dir(rtl) {
+  --app-safe-inline-start: env(safe-area-inset-right);
+  --app-safe-inline-end: env(safe-area-inset-left);
+  --app-inline-direction: -1;
 }
 .lq-adaptive-app *,
 .lq-adaptive-app *::before,
@@ -9079,16 +9273,17 @@
   --app-top-gap: var(--lq-space-24, 1.5rem);
 }
 .lq-adaptive-content {
+  /* Keep raised content controls below the layout navigation and bars. */
+  isolation: isolate;
   --app-compact-layout: 1;
   grid-area: 1 / 1;
   min-height: 0;
   height: 100%;
   overflow-y: auto;
   overscroll-behavior-y: contain;
-  scrollbar-gutter: stable;
-  scroll-padding-block: 6rem 8rem;
-  padding: calc(5rem + env(safe-area-inset-top)) max(var(--app-gap), env(safe-area-inset-right))
-    calc(8rem + env(safe-area-inset-bottom)) max(var(--app-gap), env(safe-area-inset-left));
+  scrollbar-gutter: stable both-edges;
+  scroll-padding-block: var(--lq-layout-top-inset) var(--lq-layout-bottom-inset);
+  padding: var(--lq-layout-top-inset) var(--lq-layout-content-gutter) var(--lq-layout-bottom-inset);
 }
 .lq-adaptive-bar {
   position: absolute;
@@ -9102,6 +9297,7 @@
   z-index: 3;
   inset: env(safe-area-inset-top) 0 auto;
   transition:
+    inset-inline-start var(--lq-duration-standard) cubic-bezier(0.2, 0, 0, 1),
     transform var(--lq-duration-standard) ease,
     opacity var(--lq-duration-standard) ease;
 }
@@ -9231,12 +9427,12 @@
     min-height: 0;
   }
   .lq-adaptive-content {
-    padding: 6rem 2.5rem 3rem calc(var(--app-sidebar) + 2.5rem);
-    scroll-padding-block: 6rem 2rem;
+    --lq-layout-content-gutter: max(var(--lq-space-40, 2.5rem), env(safe-area-inset-left), env(safe-area-inset-right));
+    margin-inline-start: var(--app-sidebar);
   }
   .lq-adaptive-toolbar {
-    left: var(--app-sidebar);
-    padding-inline: var(--app-top-gap) max(var(--app-gap), env(safe-area-inset-right));
+    inset-inline-start: var(--app-sidebar);
+    padding-inline: var(--app-top-gap) max(var(--app-gap), var(--app-safe-inline-end));
   }
   .lq-adaptive-toolbar-title {
     display: block;
@@ -9245,13 +9441,14 @@
     display: inline-flex;
   }
   .lq-adaptive-navigation {
-    left: var(--app-sidebar);
-    padding-inline: var(--app-top-gap) max(var(--app-gap), env(safe-area-inset-right));
+    inset-inline-start: var(--app-sidebar);
+    padding-inline: max(var(--app-gap), var(--app-safe-inline-start)) max(var(--app-gap), var(--app-safe-inline-end));
   }
   .lq-adaptive-navigation-stack {
     display: block;
     position: absolute;
-    inset: calc(var(--app-gap) + env(safe-area-inset-top)) auto auto max(var(--app-gap), env(safe-area-inset-left));
+    inset-block: calc(var(--app-gap) + env(safe-area-inset-top)) auto;
+    inset-inline: max(var(--app-gap), var(--app-safe-inline-start)) auto;
     width: max-content;
     min-height: 0;
     pointer-events: none;
@@ -9270,7 +9467,7 @@
   .lq-adaptive-navigation-surface {
     position: absolute;
     top: 2.75rem;
-    left: 0;
+    inset-inline-start: 0;
     height: calc(
       100dvh -
       2.75rem -
@@ -9286,11 +9483,11 @@
     flex-direction: column;
     padding: 0;
     overflow: hidden;
-    width: calc(var(--app-sidebar) - max(var(--app-gap), env(safe-area-inset-left)));
+    width: calc(var(--app-sidebar) - max(var(--app-gap), var(--app-safe-inline-start)));
     min-width: 0;
     visibility: visible;
     transition:
-      width var(--lq-duration-standard) cubic-bezier(0.2, 0, 0, 1),
+      transform var(--lq-duration-standard) cubic-bezier(0.2, 0, 0, 1),
       visibility 0s;
   }
   .lq-adaptive-app .lq-adaptive-bottom-bar {
@@ -9320,7 +9517,7 @@
     padding: 0;
     overflow: hidden;
   }
-  [data-custom-sidebar] .lq-adaptive-default-navigation {
+  [data-custom-sidebar] > .lq-adaptive-primary > .lq-adaptive-default-navigation {
     display: none;
   }
   .lq-adaptive-desktop-sidebar {
@@ -9350,48 +9547,65 @@
     font-size: 0.75rem;
     line-height: 1.6;
   }
-  .lq-adaptive-app[data-collapsed][data-scroll-behavior][data-compact-navigation] .lq-adaptive-navigation-surface {
+  .lq-adaptive-app[data-collapsed][data-scroll-behavior][data-compact-navigation]
+    > .lq-adaptive-navigation-stack
+    > .lq-adaptive-navigation-surface {
     display: flex;
   }
   .lq-adaptive-app[data-sidebar-hidden="true"][data-scroll-behavior][data-compact-navigation]
-    .lq-adaptive-navigation-surface {
-    width: 0;
+    > .lq-adaptive-navigation-stack
+    > .lq-adaptive-navigation-surface {
+    transform: translateX(
+      calc(var(--app-inline-direction) * (-100% - max(var(--app-gap), var(--app-safe-inline-start))))
+    );
     visibility: hidden;
     pointer-events: none;
     transition:
-      width var(--lq-duration-standard) cubic-bezier(0.2, 0, 0, 1),
+      transform var(--lq-duration-standard) cubic-bezier(0.2, 0, 0, 1),
       visibility 0s var(--lq-duration-standard);
   }
-  .lq-adaptive-app[data-sidebar-hidden="true"] .lq-adaptive-navigation {
-    left: 0;
+  .lq-adaptive-app[data-sidebar-hidden="true"] > .lq-adaptive-navigation {
+    inset-inline-start: 0;
   }
-  .lq-adaptive-app[data-sidebar-hidden="true"] .lq-adaptive-content {
-    padding-left: 2.5rem;
+  .lq-adaptive-app[data-sidebar-hidden="true"] > .lq-adaptive-content {
+    margin-inline-start: 0;
   }
-  .lq-adaptive-app[data-sidebar-hidden="true"] .lq-adaptive-toolbar {
-    left: calc(2.75rem + max(var(--app-gap), env(safe-area-inset-left)));
+  .lq-adaptive-app[data-sidebar-hidden="true"] > .lq-adaptive-toolbar {
+    inset-inline-start: calc(2.75rem + max(var(--app-gap), var(--app-safe-inline-start)));
   }
-  .lq-adaptive-app[data-sidebar-hidden="true"][data-sidebar-title] .lq-adaptive-toolbar {
-    left: var(--app-sidebar);
+  .lq-adaptive-app[data-sidebar-hidden="true"][data-sidebar-title] > .lq-adaptive-toolbar {
+    inset-inline-start: var(--app-sidebar);
   }
-  .lq-adaptive-app[data-sidebar-enabled="false"] .lq-adaptive-navigation-stack {
+  .lq-adaptive-app[data-sidebar-enabled="false"] > .lq-adaptive-navigation-stack {
     display: none;
   }
-  .lq-adaptive-app[data-sidebar-enabled="false"] .lq-adaptive-content {
-    padding-left: 2.5rem;
+  .lq-adaptive-app[data-sidebar-enabled="false"] > .lq-adaptive-content {
+    margin-inline-start: 0;
   }
-  .lq-adaptive-app[data-sidebar-enabled="false"] .lq-adaptive-toolbar {
-    left: 0;
-    padding-left: max(var(--app-gap), env(safe-area-inset-left));
+  .lq-adaptive-app[data-sidebar-enabled="false"] > .lq-adaptive-toolbar {
+    inset-inline-start: 0;
+    padding-inline-start: max(var(--app-gap), var(--app-safe-inline-start));
   }
-  .lq-adaptive-app[data-sidebar-enabled="false"] .lq-adaptive-navigation {
-    left: 0;
+  .lq-adaptive-app[data-sidebar-enabled="false"] > .lq-adaptive-navigation {
+    inset-inline-start: 0;
     display: block;
   }
-  .lq-adaptive-app[data-sidebar-enabled="false"] .lq-adaptive-mobile-surface {
+  .lq-adaptive-app[data-sidebar-enabled="false"]
+    > .lq-adaptive-navigation
+    > .lq-adaptive-bottom-bar
+    > .lq-bar-layout-center
+    > .lq-adaptive-mobile-region
+    > .lq-adaptive-morph-expanded
+    > .lq-glass-morph-item
+    > .lq-glass-morph-content
+    > .lq-adaptive-mobile-surface {
     display: block;
   }
-  .lq-adaptive-app[data-sidebar-enabled="false"] .lq-adaptive-mobile-region {
+  .lq-adaptive-app[data-sidebar-enabled="false"]
+    > .lq-adaptive-navigation
+    > .lq-adaptive-bottom-bar
+    > .lq-bar-layout-center
+    > .lq-adaptive-mobile-region {
     display: flex;
   }
 }
@@ -9399,7 +9613,9 @@
   .lq-adaptive-toolbar,
   .lq-adaptive-navigation,
   .lq-adaptive-sidebar-controls,
-  .lq-adaptive-app[data-sidebar-hidden][data-scroll-behavior][data-compact-navigation] .lq-adaptive-navigation-surface {
+  .lq-adaptive-app[data-sidebar-hidden][data-scroll-behavior][data-compact-navigation]
+    > .lq-adaptive-navigation-stack
+    > .lq-adaptive-navigation-surface {
     transition: none;
   }
 }
@@ -9419,13 +9635,888 @@
 }
 
 .lq-adaptive-app[data-top-bar="false"] > .lq-adaptive-content {
-  padding-top: var(--app-gap);
-  scroll-padding-top: var(--app-gap);
+  --lq-layout-top-inset: max(var(--app-gap), env(safe-area-inset-top));
 }
 .lq-adaptive-app[data-bottom-bar="false"] > .lq-adaptive-content {
-  padding-bottom: var(--app-gap);
-  scroll-padding-bottom: var(--app-gap);
+  --lq-layout-bottom-inset: max(var(--app-gap), env(safe-area-inset-bottom));
 }
 .lq-adaptive-sidebar-controls > * {
   pointer-events: auto;
+}
+
+.lq-adaptive-app[data-content-inset="none"] > .lq-adaptive-content {
+  padding: 0;
+}
+
+@container adaptive (min-width: 48rem) {
+  .lq-adaptive-app[data-sidebar-presentation="overlay"] > .lq-adaptive-content {
+    margin-inline-start: 0;
+  }
+  .lq-adaptive-app[data-sidebar-presentation="overlay"] > .lq-adaptive-toolbar,
+  .lq-adaptive-app[data-sidebar-presentation="overlay"] > .lq-adaptive-navigation {
+    inset-inline-start: 0;
+  }
+  .lq-adaptive-app[data-sidebar-presentation="overlay"] > .lq-adaptive-navigation-stack {
+    z-index: 2;
+  }
+}
+
+/* Overlay navigation shares the bars' outer gutter and leaves the canvas in place. */
+.lq-adaptive-app[data-sidebar-presentation="overlay"] > .lq-adaptive-toolbar,
+.lq-adaptive-app[data-sidebar-presentation="overlay"] > .lq-adaptive-navigation {
+  padding-inline: max(var(--app-gap), var(--app-safe-inline-start)) max(var(--app-gap), var(--app-safe-inline-end));
+}
+@container adaptive (min-width: 48rem) {
+  .lq-adaptive-app[data-sidebar-presentation="overlay"][data-sidebar-hidden="false"] > .lq-adaptive-toolbar {
+    inset-inline-start: var(--app-sidebar);
+  }
+  .lq-adaptive-app[data-sidebar-presentation="overlay"]
+    > .lq-adaptive-navigation-stack
+    > .lq-adaptive-navigation-surface {
+    top: 0;
+    margin-top: 0;
+    height: calc(100dvh - var(--app-gap) - env(safe-area-inset-top) - max(var(--app-gap), env(safe-area-inset-bottom)));
+  }
+  .lq-adaptive-desktop-sidebar > * {
+    flex: 1;
+    min-height: 0;
+    min-width: 0;
+  }
+}
+/* List — inset grouped navigation, actions, and single-choice rows. */
+.lq-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lq-space-24);
+  min-inline-size: 0;
+}
+.lq-list-section {
+  display: grid;
+  gap: var(--lq-space-12);
+  min-inline-size: 0;
+}
+.lq-list-header,
+.lq-list-footer {
+  padding-inline: var(--lq-space-16);
+  overflow-wrap: anywhere;
+}
+.lq-list-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  min-inline-size: 0;
+}
+.lq-list-item {
+  position: relative;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+}
+.lq-list-item + .lq-list-item::before {
+  content: "";
+  display: block;
+  margin-inline: var(--lq-space-16);
+  block-size: var(--lq-space-1);
+  background-color: light-dark(var(--lq-color-system-gray-3-default-light), var(--lq-color-system-gray-3-default-dark));
+}
+.lq-list-control {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--lq-space-12);
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: var(--lq-space-48);
+  padding: var(--lq-space-12) var(--lq-space-16);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
+  font: inherit;
+  text-align: start;
+  text-decoration: none;
+}
+a.lq-list-control,
+button.lq-list-control,
+label.lq-list-control {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.lq-list-label {
+  flex: 1;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.lq-list-detail {
+  flex: 0 1 auto;
+  min-inline-size: 0;
+  max-inline-size: 50%;
+  text-align: end;
+  overflow-wrap: anywhere;
+}
+.lq-list-leading,
+.lq-list-disclosure,
+.lq-list-checkmark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+}
+.lq-list-disclosure {
+  color: light-dark(var(--lq-color-label-tertiary-light), var(--lq-color-label-tertiary-dark));
+}
+.lq-list-item[data-selectable] .lq-list-leading {
+  color: var(--lq-color-accent);
+}
+.lq-list-checkmark {
+  visibility: hidden;
+  color: var(--lq-color-accent);
+}
+.lq-list-checkmark[data-selected] {
+  visibility: visible;
+}
+.lq-list-disclosure:dir(rtl) {
+  transform: scaleX(-1);
+}
+.lq-list-radio {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+.lq-list-control:focus-visible,
+.lq-list-control:has(.lq-list-radio:focus-visible) {
+  outline: var(--lq-space-2) solid var(--lq-color-accent);
+  outline-offset: calc(-1 * var(--lq-space-2));
+}
+.lq-list-control[aria-current="page"],
+.lq-list-item:not([data-disabled]) > .lq-list-control:is(a, button, label):active {
+  background-color: light-dark(var(--lq-color-system-gray-5-default-light), var(--lq-color-system-gray-4-default-dark));
+}
+@media (hover: hover) {
+  .lq-list-item:not([data-disabled]) > .lq-list-control:is(a, button, label):hover {
+    background-color: light-dark(
+      var(--lq-color-system-gray-5-default-light),
+      var(--lq-color-system-gray-4-default-dark)
+    );
+  }
+}
+.lq-list-item[data-disabled] {
+  opacity: var(--lq-opacity-disabled);
+}
+.lq-list-item[data-disabled] > .lq-list-control {
+  cursor: default;
+}
+@media (forced-colors: active) {
+  .lq-list-rows {
+    border: var(--lq-space-1) solid CanvasText;
+  }
+  .lq-list-control:focus-visible,
+  .lq-list-control:has(.lq-list-radio:focus-visible) {
+    outline-color: Highlight;
+  }
+  .lq-list-checkmark,
+  .lq-list-item[data-selectable] .lq-list-leading {
+    color: Highlight;
+  }
+  .lq-list-item[data-disabled] {
+    opacity: 1;
+    color: GrayText;
+  }
+}
+
+/* Contextual accessories inherit their role color instead of Icon's standalone primary color. */
+.lq-list-disclosure .lq-icon,
+.lq-list-checkmark .lq-icon,
+.lq-list-item[data-selectable] .lq-list-leading .lq-icon {
+  color: inherit;
+}
+.lq-heading {
+  margin: 0;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+.lq-code {
+  background: light-dark(var(--lq-color-bg-secondary), var(--lq-color-system-gray-5-default-dark));
+  padding-inline: var(--lq-space-2);
+  border-radius: var(--lq-radius-4);
+  overflow-wrap: anywhere;
+}
+.lq-code::before,
+.lq-code::after {
+  content: none;
+}
+
+:where(.lq-figure) {
+  margin-block: 0;
+}
+.lq-figure {
+  margin-inline: auto;
+  inline-size: 100%;
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  align-self: center;
+}
+.lq-figure :where(img, video, svg, canvas) {
+  max-inline-size: 100%;
+  block-size: auto;
+}
+.lq-figure figcaption {
+  margin-block-start: var(--lq-space-12);
+  text-align: center;
+}
+
+/* Table owns local overflow and token-backed column sizing. */
+.lq-table-container {
+  --lq-table-pad: var(--lq-space-12);
+  --lq-table-separator: light-dark(var(--lq-color-separator), var(--lq-color-system-gray-4-default-dark));
+  inline-size: 100%;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  container-type: inline-size;
+}
+.lq-table-container[data-variant="inset"] {
+  --lq-table-pad: var(--lq-space-20);
+}
+.lq-table-bar {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: center;
+  gap: var(--lq-space-8);
+  padding: var(--lq-space-4) var(--lq-table-pad);
+  min-block-size: var(--lq-space-40);
+  box-sizing: border-box;
+  border-block-end: var(--lq-space-1) solid var(--lq-table-separator);
+}
+.lq-table-title {
+  grid-column: 1;
+  grid-row: 1;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.lq-table-actions-center,
+.lq-table-actions-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--lq-space-8);
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.lq-table-actions-center {
+  grid-column: 2;
+  grid-row: 1;
+  justify-content: center;
+}
+.lq-table-actions-end {
+  grid-column: 3;
+  grid-row: 1;
+  justify-content: flex-end;
+}
+.lq-table-overflow {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  overflow-x: auto;
+}
+.lq-table {
+  inline-size: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: var(--lq-font-size-body);
+  line-height: var(--lq-line-height-body);
+  text-align: start;
+}
+.lq-table :where(th, td) {
+  padding: var(--lq-table-pad);
+  border-block-end: var(--lq-space-1) solid var(--lq-table-separator);
+  text-align: start;
+  vertical-align: top;
+}
+.lq-table > thead > tr > th {
+  color: var(--lq-color-accent);
+  vertical-align: middle;
+  font-weight: var(--lq-font-weight-semibold);
+}
+/* Let the sort control own the cell's block inset, avoiding double padding. */
+.lq-table > thead > tr > th:has(> .lq-table-sort) {
+  padding-block: 0;
+}
+/* Match Button's variant specificity without recoloring caller-owned controls. */
+.lq-table-sort[data-variant="plain"] {
+  --lq-button-label: var(--lq-color-accent);
+  font-weight: var(--lq-font-weight-semibold);
+  padding: var(--lq-table-pad) 0;
+  justify-content: flex-start;
+}
+.lq-table > tbody > tr > :is(th, td) {
+  color: light-dark(var(--lq-color-label-secondary-light), var(--lq-color-label-secondary-dark));
+  font-weight: var(--lq-font-weight-regular);
+}
+.lq-table caption {
+  text-align: start;
+  padding-block: var(--lq-space-12);
+}
+.lq-table[data-variant="bordered"] {
+  border: var(--lq-space-1) solid var(--lq-table-separator);
+}
+.lq-table[data-alternating="true"] > tbody > tr:nth-child(even) > :is(th, td) {
+  background: var(--lq-color-bg-secondary);
+}
+.lq-table > tbody > tr[data-selected="true"] > :is(th, td) {
+  background: var(--lq-color-bg-tertiary);
+}
+@media (hover: hover) and (pointer: fine) {
+  .lq-table:not([data-hover-effect="false"])
+    > tbody
+    > tr:hover:not([data-selected="true"], [data-drop-position])
+    > :is(th, td) {
+    background: light-dark(var(--lq-color-system-gray-4-default-light), var(--lq-color-system-gray-4-default-dark));
+    border-block-end-color: transparent;
+  }
+  .lq-table:not([data-hover-effect="false"])
+    > tbody
+    > tr:hover:not([data-selected="true"], [data-drop-position])
+    > :first-child {
+    border-start-start-radius: var(--lq-radius-8);
+    border-end-start-radius: var(--lq-radius-8);
+  }
+  .lq-table:not([data-hover-effect="false"])
+    > tbody
+    > tr:hover:not([data-selected="true"], [data-drop-position])
+    > :last-child {
+    border-start-end-radius: var(--lq-radius-8);
+    border-end-end-radius: var(--lq-radius-8);
+  }
+  .lq-table:not([data-hover-effect="false"])
+    > tbody
+    > tr:has(+ tr:hover:not([data-selected="true"], [data-drop-position]))
+    > :is(th, td) {
+    border-block-end-color: transparent;
+  }
+  .lq-table-container[data-hover-effect="lift"] > .lq-table-overflow {
+    padding-block: var(--lq-space-8);
+  }
+  .lq-table[data-hover-effect="lift"] {
+    isolation: isolate;
+  }
+  .lq-table[data-hover-effect="lift"] > tbody > tr {
+    position: relative;
+    transition: transform var(--lq-duration-fast) var(--lq-easing-standard);
+  }
+  /* Anchor the shadow in a cell to avoid anonymous table columns from row pseudo-elements. */
+  .lq-table[data-hover-effect="lift"] > tbody > tr > :first-child::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border-radius: var(--lq-radius-8);
+    transition: box-shadow var(--lq-duration-fast) var(--lq-easing-standard);
+  }
+  .lq-table[data-hover-effect="lift"]
+    > tbody
+    > tr:hover:not([data-selected="true"], [data-drop-position])
+    > :first-child::after {
+    box-shadow: var(--lq-shadow-level1);
+  }
+  .lq-table[data-hover-effect="lift"] > tbody > tr:hover:not([data-selected="true"], [data-drop-position]) {
+    transform: scaleY(var(--lq-motion-hover-scale));
+    border-radius: var(--lq-radius-8);
+    z-index: var(--lq-z-sticky);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lq-table[data-hover-effect="lift"] > tbody > tr,
+  .lq-table[data-hover-effect="lift"] > tbody > tr > :first-child::after {
+    transition: none;
+  }
+  .lq-table[data-hover-effect="lift"] > tbody > tr:hover:not([data-selected="true"], [data-drop-position]) {
+    transform: none;
+  }
+}
+.lq-table [data-align="center"] {
+  text-align: center;
+}
+.lq-table :is([data-align="trailing"], [data-align="numeric"]) {
+  text-align: end;
+}
+.lq-table [data-align="numeric"] {
+  font-variant-numeric: tabular-nums;
+}
+.lq-table [data-width="narrow"] {
+  inline-size: calc(var(--lq-space-48) * 2);
+  min-inline-size: calc(var(--lq-space-48) * 2);
+}
+.lq-table [data-width="regular"] {
+  inline-size: calc(var(--lq-space-64) * 2);
+  min-inline-size: calc(var(--lq-space-64) * 2);
+}
+.lq-table [data-width="medium"] {
+  inline-size: calc(var(--lq-space-64) * 3);
+  min-inline-size: calc(var(--lq-space-64) * 3);
+}
+.lq-table [data-width="wide"] {
+  inline-size: calc(var(--lq-space-64) * 4);
+  min-inline-size: calc(var(--lq-space-64) * 4);
+}
+.lq-table [data-width="extraWide"] {
+  inline-size: calc(var(--lq-space-64) * 6);
+  min-inline-size: calc(var(--lq-space-64) * 6);
+}
+.lq-table-column-settings {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--lq-space-8);
+  padding-block: var(--lq-space-8);
+}
+.lq-table-column-settings label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--lq-space-8);
+}
+.lq-table-customization {
+  padding-block: var(--lq-space-8);
+}
+.lq-table-compact-cell {
+  display: none;
+}
+.lq-table-status:empty {
+  display: none;
+}
+.lq-table-move-handle {
+  touch-action: none;
+}
+.lq-table > tbody > tr[data-drop-position="before"] > :is(th, td) {
+  box-shadow: inset 0 var(--lq-space-2) 0 var(--lq-color-accent);
+}
+.lq-table > tbody > tr[data-drop-position="after"] > :is(th, td) {
+  box-shadow: inset 0 calc(-1 * var(--lq-space-2)) 0 var(--lq-color-accent);
+}
+.lq-table tr[data-drop-position="on"] {
+  outline: var(--lq-space-2) solid var(--lq-color-accent);
+  outline-offset: calc(-1 * var(--lq-space-2));
+}
+.lq-table[data-headers="hidden"] thead {
+  position: absolute;
+  clip-path: inset(50%);
+  block-size: var(--lq-space-1);
+  inline-size: var(--lq-space-1);
+  overflow: hidden;
+}
+@container (max-width: 32rem) {
+  .lq-table-bar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lq-table-title,
+  .lq-table-actions-center,
+  .lq-table-actions-end {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  .lq-table-container[data-compact="firstColumn"]
+    .lq-table
+    > tbody
+    > tr
+    > [data-column-index="0"]:not(:has(~ td:not([data-column-index]))) {
+    border-start-end-radius: var(--lq-radius-8);
+    border-end-end-radius: var(--lq-radius-8);
+  }
+  .lq-table-container[data-compact="firstColumn"] .lq-table [data-column-index]:not([data-column-index="0"]) {
+    display: none;
+  }
+  .lq-table-container[data-compact="firstColumn"] .lq-table-regular-cell {
+    display: none;
+  }
+  .lq-table-container[data-compact="firstColumn"] .lq-table-compact-cell {
+    display: inline;
+  }
+}
+.lq-code-block {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  inline-size: 100%;
+  background: light-dark(var(--lq-color-bg-primary), var(--lq-color-system-gray-4-default-dark));
+  border-radius: var(--lq-radius-14);
+  overflow: hidden;
+}
+.lq-code-block-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--lq-space-8);
+  padding: var(--lq-space-12) var(--lq-space-16);
+  overflow-wrap: anywhere;
+}
+.lq-code-block-content {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  min-inline-size: 0;
+}
+.lq-code-block pre {
+  flex: 1;
+  min-inline-size: 0;
+  margin: 0;
+  padding: var(--lq-space-16);
+  max-inline-size: 100%;
+  overflow: auto;
+  white-space: pre;
+  tab-size: 4;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+.lq-code-block-copy {
+  flex-shrink: 0;
+  padding: var(--lq-space-8);
+}
+.lq-code-block-status {
+  position: absolute;
+  inline-size: var(--lq-space-1);
+  block-size: var(--lq-space-1);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.lq-code-block-footer {
+  padding: var(--lq-space-16);
+}
+.lq-code-block-token[data-token="comment"] {
+  color: light-dark(var(--lq-color-system-gray-1-default-light), var(--lq-color-system-gray-1-default-dark));
+}
+.lq-code-block-token[data-token="keyword"] {
+  color: light-dark(var(--lq-color-system-purple-default-light), var(--lq-color-system-purple-default-dark));
+}
+.lq-code-block-token[data-token="literal"] {
+  color: light-dark(var(--lq-color-system-orange-default-light), var(--lq-color-system-orange-default-dark));
+}
+.lq-code-block-token[data-token="number"] {
+  color: light-dark(var(--lq-color-system-blue-default-light), var(--lq-color-system-blue-default-dark));
+}
+.lq-code-block-token[data-token="string"] {
+  color: light-dark(var(--lq-color-system-red-default-light), var(--lq-color-system-red-default-dark));
+}
+.lq-code-block-token[data-token="type"] {
+  color: light-dark(var(--lq-color-system-indigo-default-light), var(--lq-color-system-indigo-default-dark));
+}
+.lq-code-block-token[data-token="command"] {
+  color: light-dark(var(--lq-color-system-blue-ic-light), var(--lq-color-system-blue-ic-dark));
+}
+.lq-code-block-token[data-token="argument"] {
+  color: inherit;
+}
+.lq-code-block-token[data-token="option"] {
+  color: light-dark(var(--lq-color-system-purple-ic-light), var(--lq-color-system-purple-ic-dark));
+}
+.lq-code-block-token[data-token="shell-string"] {
+  color: light-dark(var(--lq-color-system-green-ic-light), var(--lq-color-system-green-ic-dark));
+}
+
+.lq-navigation-stack {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  min-block-size: 0;
+  block-size: 100%;
+}
+.lq-navigation-stack-header {
+  display: flex;
+  align-items: center;
+  gap: var(--lq-space-16);
+  padding: var(--lq-space-16);
+}
+.lq-navigation-stack-screens {
+  display: grid;
+  overflow: hidden;
+  flex: 1;
+  min-block-size: 0;
+}
+.lq-navigation-stack-screen {
+  grid-area: 1 / 1;
+  min-inline-size: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--lq-space-16);
+  transition:
+    transform var(--lq-duration-standard) ease,
+    opacity var(--lq-duration-standard) ease,
+    visibility var(--lq-duration-standard);
+}
+.lq-navigation-stack-screen[data-position="previous"] {
+  transform: translateX(-30%);
+  opacity: 0;
+  visibility: hidden;
+}
+.lq-navigation-stack-screen[data-position="next"] {
+  transform: translateX(100%);
+  opacity: 0;
+  visibility: hidden;
+}
+@starting-style {
+  .lq-navigation-stack-screen[data-position="current"] {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lq-navigation-stack-screen {
+    transition: none;
+  }
+}
+
+.lq-adaptive-background {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+}
+.lq-adaptive-content {
+  min-inline-size: 0;
+}
+.lq-adaptive-compact-overlay > .lq-overlay-panel {
+  inline-size: 100%;
+  max-inline-size: none;
+  block-size: 100%;
+  max-block-size: none;
+}
+.lq-adaptive-compact-sidebar {
+  display: flex;
+  flex-direction: column;
+  background: Canvas;
+  color: CanvasText;
+  block-size: 100%;
+  padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom);
+}
+.lq-adaptive-compact-close {
+  padding: var(--lq-space-16);
+}
+
+.lq-adaptive-compact-overlay {
+  padding: 0;
+}
+.lq-adaptive-compact-sidebar {
+  box-sizing: border-box;
+  min-block-size: 0;
+  overflow: hidden;
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+.lq-adaptive-compact-content {
+  flex: 1;
+  min-block-size: 0;
+  overflow: auto;
+}
+.lq-adaptive-compact-close {
+  flex: none;
+}
+.lq-code-block pre:focus-visible {
+  outline: var(--lq-space-2) solid var(--lq-color-accent);
+  outline-offset: calc(-1 * var(--lq-space-2));
+}
+.lq-table-overflow:focus-visible {
+  outline: var(--lq-space-2) solid var(--lq-color-accent);
+  outline-offset: calc(-1 * var(--lq-space-2));
+}
+@container adaptive (min-width: 48rem) {
+  .lq-adaptive-app[data-sidebar-controls="false"] > .lq-adaptive-navigation-stack > .lq-adaptive-sidebar-controls {
+    display: none;
+  }
+  .lq-adaptive-app[data-sidebar-controls="false"] > .lq-adaptive-navigation-stack > .lq-adaptive-navigation-surface {
+    top: 0;
+    margin-top: 0;
+    height: calc(100dvh - var(--app-gap) - env(safe-area-inset-top) - max(var(--app-gap), env(safe-area-inset-bottom)));
+  }
+  .lq-adaptive-app[data-sidebar-controls="false"][data-sidebar-hidden="true"] > .lq-adaptive-toolbar {
+    inset-inline-start: 0;
+    padding-inline: max(var(--app-gap), var(--app-safe-inline-start)) max(var(--app-gap), var(--app-safe-inline-end));
+  }
+}
+
+/* NavigationSplitView column composition. The bar engine keeps its independent adaptive namespace. */
+.lq-navigation-split-content {
+  display: none;
+  min-inline-size: 0;
+  min-block-size: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: var(--lq-layout-top-inset) var(--lq-space-24) var(--lq-layout-bottom-inset);
+  background: var(--app-paper);
+}
+.lq-navigation-split-back {
+  display: none;
+  position: absolute;
+  z-index: 5;
+  inset-block-start: max(var(--lq-space-16), env(safe-area-inset-top));
+  inset-inline-start: max(var(--lq-space-16), env(safe-area-inset-left));
+}
+@container adaptive (min-width: 48rem) {
+  .lq-adaptive-app[data-columns="3"] > .lq-navigation-split-content {
+    display: block;
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: var(--app-sidebar);
+    inline-size: var(--app-content-column);
+  }
+  .lq-adaptive-app[data-columns="3"] > .lq-adaptive-content {
+    margin-inline-start: calc(var(--app-sidebar) + var(--app-content-column));
+  }
+  .lq-adaptive-app[data-columns="3"] > .lq-adaptive-toolbar,
+  .lq-adaptive-app[data-columns="3"] > .lq-adaptive-navigation {
+    inset-inline-start: calc(var(--app-sidebar) + var(--app-content-column));
+  }
+  .lq-adaptive-app[data-columns="3"][data-sidebar-hidden="true"] > .lq-navigation-split-content {
+    inset-inline-start: 0;
+  }
+  .lq-adaptive-app[data-columns="3"][data-sidebar-hidden="true"] > .lq-adaptive-content {
+    margin-inline-start: var(--app-content-column);
+  }
+  .lq-adaptive-app[data-columns="3"][data-sidebar-hidden="true"] > .lq-adaptive-toolbar,
+  .lq-adaptive-app[data-columns="3"][data-sidebar-hidden="true"] > .lq-adaptive-navigation {
+    inset-inline-start: var(--app-content-column);
+  }
+  .lq-adaptive-app[data-column-visibility="detailOnly"] > .lq-navigation-split-content {
+    display: none;
+  }
+  .lq-adaptive-app[data-columns="3"][data-column-visibility="detailOnly"] > .lq-adaptive-content {
+    margin-inline-start: 0;
+  }
+  .lq-adaptive-app[data-columns="3"][data-column-visibility="detailOnly"] > .lq-adaptive-toolbar,
+  .lq-adaptive-app[data-columns="3"][data-column-visibility="detailOnly"] > .lq-adaptive-navigation {
+    inset-inline-start: 0;
+  }
+}
+@container adaptive (max-width: 47.999rem) {
+  .lq-adaptive-app[data-compact-presentation="stack"] > .lq-adaptive-content {
+    visibility: hidden;
+  }
+  .lq-adaptive-app[data-compact-presentation="stack"][data-compact-column="detail"] > .lq-adaptive-content {
+    visibility: visible;
+  }
+  .lq-adaptive-app[data-compact-presentation="stack"][data-compact-column="content"] > .lq-navigation-split-content {
+    display: block;
+    grid-area: 1 / 1;
+    z-index: 1;
+  }
+  .lq-adaptive-app[data-compact-presentation="stack"] > .lq-adaptive-navigation-stack {
+    display: block;
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .lq-adaptive-app[data-compact-presentation="stack"]
+    > .lq-adaptive-navigation-stack
+    > .lq-adaptive-navigation-surface {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    margin: 0;
+    padding: var(--lq-layout-top-inset) var(--lq-space-16) var(--lq-layout-bottom-inset);
+    border-radius: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .lq-adaptive-app[data-compact-presentation="stack"][data-compact-column="sidebar"]
+    > .lq-adaptive-navigation-stack
+    > .lq-adaptive-navigation-surface {
+    visibility: visible;
+    pointer-events: auto;
+  }
+  .lq-adaptive-app[data-compact-presentation="stack"]
+    > .lq-adaptive-navigation-stack
+    > .lq-adaptive-navigation-surface
+    > .lq-adaptive-primary,
+  .lq-adaptive-app[data-compact-presentation="stack"]
+    > .lq-adaptive-navigation-stack
+    > .lq-adaptive-navigation-surface
+    > .lq-adaptive-primary
+    > .lq-adaptive-desktop-sidebar {
+    display: flex;
+    flex-direction: column;
+    min-block-size: 0;
+    block-size: 100%;
+    overflow: auto;
+  }
+  .lq-adaptive-app[data-compact-presentation="stack"]
+    > .lq-adaptive-navigation-stack
+    > .lq-adaptive-navigation-surface
+    > .lq-adaptive-primary
+    > .lq-adaptive-default-navigation {
+    display: flex;
+    flex-direction: column;
+  }
+  .lq-adaptive-app[data-compact-presentation="stack"]
+    > .lq-adaptive-navigation-stack
+    > .lq-adaptive-navigation-surface[data-custom-sidebar]
+    > .lq-adaptive-primary
+    > .lq-adaptive-default-navigation {
+    display: none;
+  }
+  .lq-adaptive-app[data-compact-presentation="stack"] > .lq-navigation-split-back {
+    display: block;
+  }
+  .lq-adaptive-app[data-compact-presentation="stack"] > .lq-adaptive-toolbar {
+    padding-inline-start: calc(var(--lq-space-40) * 3);
+  }
+}
+
+.lq-adaptive-app {
+  --app-content-column: calc(var(--lq-space-40) * 7);
+}
+.lq-adaptive-app[data-variant="balanced"] {
+  --app-content-column: calc(var(--lq-space-40) * 8);
+}
+.lq-adaptive-app[data-variant="prominentDetail"] {
+  --app-content-column: calc(var(--lq-space-40) * 6);
+}
+
+.lq-adaptive-app[data-sidebar-width="compact"] {
+  --app-sidebar: calc(var(--lq-space-40) * 5);
+}
+.lq-adaptive-app[data-sidebar-width="regular"] {
+  --app-sidebar: calc(var(--lq-space-40) * 6);
+}
+.lq-adaptive-app[data-sidebar-width="wide"] {
+  --app-sidebar: calc(var(--lq-space-40) * 8);
+}
+.lq-adaptive-app[data-content-width="compact"] {
+  --app-content-column: calc(var(--lq-space-40) * 6);
+}
+.lq-adaptive-app[data-content-width="regular"] {
+  --app-content-column: calc(var(--lq-space-40) * 7);
+}
+.lq-adaptive-app[data-content-width="wide"] {
+  --app-content-column: calc(var(--lq-space-40) * 9);
+}
+
+/* A compact stack's back affordance needs clearance even when topBar is omitted. */
+@container adaptive (max-width: 47.999rem) {
+  .lq-adaptive-app[data-compact-back="true"] > .lq-adaptive-content,
+  .lq-adaptive-app[data-compact-back="true"] > .lq-navigation-split-content {
+    --lq-layout-top-inset: max(
+      calc(var(--app-measured-top, 0rem) + env(safe-area-inset-top)),
+      calc(var(--app-measured-back, 0rem) + var(--app-gap) + var(--app-gap) + env(safe-area-inset-top))
+    );
+  }
+}
+
+/* The collapsed sidebar toggle remains recoverable without a top bar. */
+@container adaptive (min-width: 48rem) {
+  .lq-adaptive-app[data-top-bar="false"][data-sidebar-hidden="true"][data-sidebar-controls="true"]
+    > .lq-adaptive-content,
+  .lq-adaptive-app[data-top-bar="false"][data-sidebar-hidden="true"][data-sidebar-controls="true"]
+    > .lq-navigation-split-content {
+    --lq-layout-top-inset: calc(
+      var(--app-measured-sidebar-controls, 0rem) +
+      var(--app-gap) +
+      var(--app-gap) +
+      env(safe-area-inset-top)
+    );
+  }
 }

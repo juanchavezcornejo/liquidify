@@ -12,7 +12,7 @@
  * destructive-item, focused, and disabled-item captures (state_baselines.py).
  *
  * Mutation-Probe coverage: an assertion that the menu is gone after pressing
- * an item — dropping ContextMenu's `setOpen(false)` after `onPress` leaves
+ * an item — dropping ContextMenu's `setOpen(false)` after `onClick` leaves
  * the menu mounted and the test goes red.
  *
  * Cross-browser matrix (audit §6.9 / §9): the core interactive contracts
@@ -184,5 +184,85 @@ test.describe("ContextMenu", () => {
       maxDiffPixelRatio: 0.01,
       maxDiffPixels: 200,
     })
+  })
+})
+
+test.describe("ContextMenu nested native keyboard ownership", () => {
+  const nativeControlsStory = "/iframe.html?id=presentational-contextmenu--native-controls&viewMode=story"
+
+  test("input, textarea and editable text retain Space/Enter while explicit ContextMenu opens", {
+    tag: "@browser-matrix",
+  }, async ({ page }) => {
+    await page.goto(nativeControlsStory)
+    const input = page.getByRole("textbox", { name: "Message", exact: true })
+    await input.fill("Hello")
+    await input.press("Space")
+    await input.press("w")
+    await input.press("Enter")
+    await expect(input).toHaveValue("Hello w")
+    await expect(page.getByRole("menu")).toHaveCount(0)
+
+    const textarea = page.getByRole("textbox", { name: "Long message", exact: true })
+    await textarea.fill("Hello")
+    await textarea.press("Space")
+    await textarea.press("Enter")
+    await textarea.press("w")
+    await expect(textarea).toHaveValue("Hello \nw")
+    await expect(page.getByRole("menu")).toHaveCount(0)
+
+    const editable = page.getByRole("textbox", { name: "Editable text", exact: true })
+    await editable.fill("Hello")
+    await editable.press("Space")
+    await editable.press("w")
+    await expect(editable).toHaveText("Hello w")
+    await expect(page.getByRole("menu")).toHaveCount(0)
+
+    await input.press("ContextMenu")
+    await expect(page.getByRole("menu")).toBeVisible()
+    await expect(page.getByRole("menuitem", { name: "Copy", exact: true })).toBeFocused()
+  })
+
+  test("native nested button Enter/Space activate once each and link Enter navigates", {
+    tag: "@browser-matrix",
+  }, async ({ page }) => {
+    await page.goto(nativeControlsStory)
+    const button = page.getByRole("button", { name: "Native action", exact: true })
+    await button.press("Enter")
+    await expect(page.getByText("Activations: 1", { exact: true })).toBeVisible()
+    await expect(page.getByRole("menu")).toHaveCount(0)
+    await button.press("Space")
+    await expect(page.getByText("Activations: 2", { exact: true })).toBeVisible()
+    await expect(page.getByRole("menu")).toHaveCount(0)
+    await page.getByRole("link", { name: "Native link", exact: true }).press("Enter")
+    await expect(page).toHaveURL(/#native-target$/)
+    await expect(page.getByRole("menu")).toHaveCount(0)
+  })
+
+  test("descendant cancellation and IME composition keep ownership; host Enter/Space still open", {
+    tag: "@browser-matrix",
+  }, async ({ page }) => {
+    await page.goto(nativeControlsStory)
+    await page.getByRole("textbox", { name: "Cancels context menu", exact: true }).press("ContextMenu")
+    await expect(page.getByRole("menu")).toHaveCount(0)
+    const host = page.locator(".lq-context-menu-source")
+    const uncancelled = await host.evaluate((element) =>
+      element.dispatchEvent(
+        new KeyboardEvent("keydown", {
+          key: "Enter",
+          bubbles: true,
+          cancelable: true,
+          isComposing: true,
+          keyCode: 229,
+        }),
+      ),
+    )
+    expect(uncancelled).toBe(true)
+    await expect(page.getByRole("menu")).toHaveCount(0)
+    await host.press("Enter")
+    await expect(page.getByRole("menu")).toBeVisible()
+    await page.keyboard.press("Escape")
+    await expect(page.getByRole("menu")).toHaveCount(0)
+    await host.press("Space")
+    await expect(page.getByRole("menu")).toBeVisible()
   })
 })

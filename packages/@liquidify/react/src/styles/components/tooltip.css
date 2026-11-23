@@ -5,7 +5,6 @@
    selectors (enforced by scripts/checks/css_selector_leakage.py). */
 @import "../shared.css";
 
-/* ======================================================================== */
 /* Tooltip (LQ-749) — anchored glass help label.                             */
 /*                                                                           */
 /* Composes the shared Popup primitive (`.lq-popup-content`: portal +        */
@@ -27,3 +26,5 @@
   font-size: var(--lq-font-size-caption1);
   line-height: var(--lq-line-height-caption1);
 }
+
+/* ======================================================================== */

@@ -17,12 +17,19 @@
       "types": "./dist/react.d.ts",
       "import": "./dist/react.js"
     },
-    "./morph.css": "./dist/morph.css"
+    "./morph.css": "./dist/morph.css",
+    "./metadata.json": "./dist/metadata.json"
   },
-  "files": ["dist", "LICENSE", "USAGE.md"],
-  "sideEffects": ["*.css"],
+  "files": [
+    "dist",
+    "LICENSE",
+    "USAGE.md"
+  ],
+  "sideEffects": [
+    "*.css"
+  ],
   "scripts": {
-    "build": "tsup && tsc -p tsconfig.build.json && node ../../../scripts/postbuild/rewrite-dts-extensions.mjs && node ../../../scripts/postbuild/add-use-client.mjs react.js",
+    "build": "tsup && tsc -p tsconfig.build.json && node ../../../scripts/postbuild/rewrite-dts-extensions.mjs && node ../../../scripts/postbuild/add-use-client.mjs react.js && tsx ../../../scripts/metadata/generate.mts motion",
     "prepack": "pnpm run build",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
@@ -32,7 +39,9 @@
     "react": "^19.0.0"
   },
   "peerDependenciesMeta": {
-    "react": { "optional": true }
+    "react": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "@testing-library/jest-dom": "^7.0.0",
@@ -41,9 +50,9 @@
     "@types/react-dom": "^19.1.0",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
-    "@vitest/coverage-v8": "^4.1.10",
+    "@vitest/coverage-v8": "5.0.0",
     "jsdom": "^29.1.1",
     "typescript": "^7.0.2",
-    "vitest": "^5.0.0"
+    "vitest": "5.0.0"
   }
 }

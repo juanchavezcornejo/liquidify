@@ -299,3 +299,28 @@ class TestHookShimPosixCompliance:
         for hook in ["pre-commit", "commit-msg", "pre-push"]:
             content = (GITHOOKS_DIR / hook).read_bytes()
             assert content.endswith(b"\n"), f"{hook} does not end with newline"
+
+
+def test_validation_files_cover_working_tree_and_omit_removed_sources(tmp_path, monkeypatch):
+    from scripts.lib.git import validation_files
+
+    monkeypatch.chdir(tmp_path)
+    def git(*args):
+        return subprocess.check_output(["git", *args], text=True).strip()
+    git("init", "-q")
+    git("config", "user.email", "test@example.com")
+    git("config", "user.name", "Test")
+    for name in ("old.ts", "stable.ts", "package.json", "pnpm-lock.yaml"):
+        (tmp_path / name).write_text("initial")
+    git("add", ".")
+    git("commit", "-qm", "base")
+    base = git("rev-parse", "HEAD")
+    (tmp_path / "old.ts").write_text("committed edit")
+    git("add", "old.ts")
+    git("commit", "-qm", "change")
+    (tmp_path / "old.ts").unlink()
+    (tmp_path / "package.json").write_text("new dependency")
+    (tmp_path / "pnpm-lock.yaml").write_text("matching dependency")
+    (tmp_path / "new.ts").write_text("new source")
+    assert validation_files(base) == list(map(Path, ["new.ts", "package.json", "pnpm-lock.yaml"]))
+    assert Path("stable.ts") in validation_files()

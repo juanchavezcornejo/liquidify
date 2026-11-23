@@ -35,6 +35,26 @@ const VIEWPORTS = [
 ] as const
 
 test.describe("Stepper", () => {
+  test("callback group supports native Tab, Enter, and Space with the capsule focus ring (C-002)", {
+    tag: "@browser-matrix",
+  }, async ({ page }) => {
+    await page.goto("/iframe.html?id=controls-stepper--keyboard-actions&viewMode=story")
+    const group = page.getByRole("group", { name: "Actions" })
+    await expect(group).toBeVisible()
+    await expect(group).not.toHaveAttribute("aria-valuenow")
+    await page.keyboard.press("Tab")
+    const decrement = group.getByRole("button", { name: "Actions, Decrement" })
+    await expect(decrement).toBeFocused()
+    await expect(group.locator(".lq-stepper-capsule")).toHaveCSS("outline-style", "solid")
+    await expect(decrement).toHaveCSS("outline-style", "none")
+    await page.keyboard.press("Enter")
+    await expect(page.getByText("increments: 0; decrements: 1")).toBeVisible()
+    await page.keyboard.press("Tab")
+    await expect(group.getByRole("button", { name: "Actions, Increment" })).toBeFocused()
+    await page.keyboard.press("Space")
+    await expect(page.getByText("increments: 1; decrements: 1")).toBeVisible()
+  })
+
   test("increments value with ArrowUp keyboard (WAI-ARIA spinbutton pattern)", {
     tag: ["@safari", "@firefox"],
   }, async ({ page }) => {

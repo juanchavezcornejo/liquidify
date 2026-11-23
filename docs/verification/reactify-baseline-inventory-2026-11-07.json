@@ -1,0 +1,3828 @@
+{
+  "count": 274,
+  "byComponent": {
+    "action-sheet": 7,
+    "alert": 7,
+    "app-bar": 2,
+    "banner": 9,
+    "bar-layout": 2,
+    "button": 9,
+    "color-picker": 12,
+    "context-menu": 9,
+    "control-group": 8,
+    "date-picker": 9,
+    "dialog": 7,
+    "disclosure-group": 7,
+    "divider": 6,
+    "empty-state": 6,
+    "expandable-bar-region": 2,
+    "form": 6,
+    "gauge": 5,
+    "group-box": 6,
+    "label": 6,
+    "labeled-content": 6,
+    "link": 10,
+    "list": 2,
+    "menu": 11,
+    "minimizable-bar-region": 2,
+    "page-control": 2,
+    "panel": 6,
+    "picker": 10,
+    "popover": 7,
+    "progress-indicator": 5,
+    "segmented-control": 5,
+    "share-link": 8,
+    "sheet": 7,
+    "sidebar": 2,
+    "slider": 7,
+    "stepper": 7,
+    "tabs": 8,
+    "text": 6,
+    "text-editor": 8,
+    "text-field": 6,
+    "toggle": 12,
+    "tooltip": 12
+  },
+  "images": [
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/button/button.e2e.spec.ts/visual/button-aschild-disabled.png",
+      "component": "button",
+      "expectedSize": [
+        132,
+        68
+      ],
+      "currentSize": [
+        124,
+        65
+      ],
+      "ratioOver25": null
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/button/button.e2e.spec.ts/visual/button-browser-matrix-enabled.png",
+      "component": "button",
+      "expectedSize": [
+        86,
+        45
+      ],
+      "currentSize": [
+        82,
+        44
+      ],
+      "ratioOver25": null
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/button/button.e2e.spec.ts/visual/button-icons.png",
+      "component": "button",
+      "expectedSize": [
+        115,
+        67
+      ],
+      "currentSize": [
+        110,
+        67
+      ],
+      "ratioOver25": null
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/button/button.e2e.spec.ts/visual/button-translucent.png",
+      "component": "button",
+      "expectedSize": [
+        76,
+        67
+      ],
+      "currentSize": [
+        72,
+        65
+      ],
+      "ratioOver25": null
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/control-group/control-group.e2e.spec.ts/visual/control-group-dark.png",
+      "component": "control-group",
+      "expectedSize": [
+        308,
+        44
+      ],
+      "currentSize": [
+        308,
+        43
+      ],
+      "ratioOver25": null
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/control-group/control-group.e2e.spec.ts/visual/control-group-disabled-dark.png",
+      "component": "control-group",
+      "expectedSize": [
+        308,
+        44
+      ],
+      "currentSize": [
+        308,
+        43
+      ],
+      "ratioOver25": null
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/control-group/control-group.e2e.spec.ts/visual/control-group-disabled-light.png",
+      "component": "control-group",
+      "expectedSize": [
+        308,
+        44
+      ],
+      "currentSize": [
+        308,
+        43
+      ],
+      "ratioOver25": null
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/control-group/control-group.e2e.spec.ts/visual/control-group-focused-dark.png",
+      "component": "control-group",
+      "expectedSize": [
+        201,
+        56
+      ],
+      "currentSize": [
+        195,
+        56
+      ],
+      "ratioOver25": null
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/control-group/control-group.e2e.spec.ts/visual/control-group-focused-light.png",
+      "component": "control-group",
+      "expectedSize": [
+        201,
+        56
+      ],
+      "currentSize": [
+        195,
+        56
+      ],
+      "ratioOver25": null
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/control-group/control-group.e2e.spec.ts/visual/control-group-light.png",
+      "component": "control-group",
+      "expectedSize": [
+        308,
+        44
+      ],
+      "currentSize": [
+        308,
+        43
+      ],
+      "ratioOver25": null
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/control-group/control-group.e2e.spec.ts/visual/control-group-prominent-dark.png",
+      "component": "control-group",
+      "expectedSize": [
+        308,
+        44
+      ],
+      "currentSize": [
+        308,
+        45
+      ],
+      "ratioOver25": null
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/control-group/control-group.e2e.spec.ts/visual/control-group-prominent-light.png",
+      "component": "control-group",
+      "expectedSize": [
+        308,
+        44
+      ],
+      "currentSize": [
+        308,
+        45
+      ],
+      "ratioOver25": null
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/date-picker/date-picker.e2e.spec.ts/visual/date-picker-disabled.png",
+      "component": "date-picker",
+      "expectedSize": [
+        360,
+        342
+      ],
+      "currentSize": [
+        360,
+        341
+      ],
+      "ratioOver25": null
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/disclosure-group/disclosure-group.e2e.spec.ts/visual/disclosure-group-disabled.png",
+      "component": "disclosure-group",
+      "expectedSize": [
+        1198,
+        20
+      ],
+      "currentSize": [
+        1198,
+        21
+      ],
+      "ratioOver25": null
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/disclosure-group/disclosure-group.e2e.spec.ts/visual/disclosure-group-focused.png",
+      "component": "disclosure-group",
+      "expectedSize": [
+        1198,
+        20
+      ],
+      "currentSize": [
+        1198,
+        21
+      ],
+      "ratioOver25": null
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/link/link.e2e.spec.ts/visual/link-browser-matrix-visit.png",
+      "component": "link",
+      "expectedSize": [
+        58,
+        44
+      ],
+      "currentSize": [
+        56,
+        44
+      ],
+      "ratioOver25": null
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/link/link.e2e.spec.ts/visual/link-disabled.png",
+      "component": "link",
+      "expectedSize": [
+        92,
+        45
+      ],
+      "currentSize": [
+        86,
+        44
+      ],
+      "ratioOver25": null
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/link/link.e2e.spec.ts/visual/link-external.png",
+      "component": "link",
+      "expectedSize": [
+        63,
+        20
+      ],
+      "currentSize": [
+        58,
+        19
+      ],
+      "ratioOver25": null
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/link/link.e2e.spec.ts/visual/link-focused.png",
+      "component": "link",
+      "expectedSize": [
+        58,
+        44
+      ],
+      "currentSize": [
+        56,
+        44
+      ],
+      "ratioOver25": null
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/link/link.e2e.spec.ts/visual/link-tint-palette.png",
+      "component": "link",
+      "expectedSize": [
+        1198,
+        50
+      ],
+      "currentSize": [
+        1198,
+        47
+      ],
+      "ratioOver25": null
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/list/list.e2e.spec.ts/visual/list-disabled.png",
+      "component": "list",
+      "expectedSize": [
+        212,
+        260
+      ],
+      "currentSize": [
+        202,
+        260
+      ],
+      "ratioOver25": null
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/list/list.e2e.spec.ts/visual/list-focused.png",
+      "component": "list",
+      "expectedSize": [
+        212,
+        260
+      ],
+      "currentSize": [
+        202,
+        260
+      ],
+      "ratioOver25": null
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/share-link/share-link.e2e.spec.ts/visual/sharelink-disabled.png",
+      "component": "share-link",
+      "expectedSize": [
+        97,
+        45
+      ],
+      "currentSize": [
+        94,
+        45
+      ],
+      "ratioOver25": null
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/share-link/share-link.e2e.spec.ts/visual/sharelink-focused.png",
+      "component": "share-link",
+      "expectedSize": [
+        97,
+        45
+      ],
+      "currentSize": [
+        94,
+        45
+      ],
+      "ratioOver25": null
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/share-link/share-link.e2e.spec.ts/visual/sharelink-translucent.png",
+      "component": "share-link",
+      "expectedSize": [
+        1198,
+        50
+      ],
+      "currentSize": [
+        1198,
+        46
+      ],
+      "ratioOver25": null
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/sidebar/sidebar.e2e.spec.ts/visual/sidebar-disabled.png",
+      "component": "sidebar",
+      "expectedSize": [
+        256,
+        496
+      ],
+      "currentSize": [
+        256,
+        483
+      ],
+      "ratioOver25": null
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/sidebar/sidebar.e2e.spec.ts/visual/sidebar-focused.png",
+      "component": "sidebar",
+      "expectedSize": [
+        256,
+        496
+      ],
+      "currentSize": [
+        256,
+        483
+      ],
+      "ratioOver25": null
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/tabs/tabs.e2e.spec.ts/visual/tabs-browser-matrix-selected.png",
+      "component": "tabs",
+      "expectedSize": [
+        272,
+        71
+      ],
+      "currentSize": [
+        268,
+        72
+      ],
+      "ratioOver25": null
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/text-editor/text-editor.e2e.spec.ts/visual/text-editor-browser-matrix-editable.png",
+      "component": "text-editor",
+      "expectedSize": [
+        668,
+        120
+      ],
+      "currentSize": [
+        668,
+        112
+      ],
+      "ratioOver25": null
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/text-editor/text-editor.e2e.spec.ts/visual/text-editor-default-2xl.png",
+      "component": "text-editor",
+      "expectedSize": [
+        1536,
+        2258
+      ],
+      "currentSize": [
+        1536,
+        2167
+      ],
+      "ratioOver25": null
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/text-editor/text-editor.e2e.spec.ts/visual/text-editor-default-lg.png",
+      "component": "text-editor",
+      "expectedSize": [
+        1024,
+        2278
+      ],
+      "currentSize": [
+        1024,
+        2167
+      ],
+      "ratioOver25": null
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/text-editor/text-editor.e2e.spec.ts/visual/text-editor-default-md.png",
+      "component": "text-editor",
+      "expectedSize": [
+        768,
+        2318
+      ],
+      "currentSize": [
+        768,
+        2223
+      ],
+      "ratioOver25": null
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/text-editor/text-editor.e2e.spec.ts/visual/text-editor-default-sm.png",
+      "component": "text-editor",
+      "expectedSize": [
+        640,
+        2338
+      ],
+      "currentSize": [
+        640,
+        2241
+      ],
+      "ratioOver25": null
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/text-editor/text-editor.e2e.spec.ts/visual/text-editor-default-xl.png",
+      "component": "text-editor",
+      "expectedSize": [
+        1280,
+        2258
+      ],
+      "currentSize": [
+        1280,
+        2167
+      ],
+      "ratioOver25": null
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/text-field/text-field.e2e.spec.ts/visual/text-field-default-2xl.png",
+      "component": "text-field",
+      "expectedSize": [
+        1536,
+        3125
+      ],
+      "currentSize": [
+        1536,
+        3067
+      ],
+      "ratioOver25": null
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/text-field/text-field.e2e.spec.ts/visual/text-field-default-lg.png",
+      "component": "text-field",
+      "expectedSize": [
+        1024,
+        3125
+      ],
+      "currentSize": [
+        1024,
+        3067
+      ],
+      "ratioOver25": null
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/text-field/text-field.e2e.spec.ts/visual/text-field-default-md.png",
+      "component": "text-field",
+      "expectedSize": [
+        768,
+        3225
+      ],
+      "currentSize": [
+        768,
+        3159
+      ],
+      "ratioOver25": null
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/text-field/text-field.e2e.spec.ts/visual/text-field-default-sm.png",
+      "component": "text-field",
+      "expectedSize": [
+        640,
+        3245
+      ],
+      "currentSize": [
+        640,
+        3178
+      ],
+      "ratioOver25": null
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/text-field/text-field.e2e.spec.ts/visual/text-field-default-xl.png",
+      "component": "text-field",
+      "expectedSize": [
+        1280,
+        3125
+      ],
+      "currentSize": [
+        1280,
+        3067
+      ],
+      "ratioOver25": null
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/toggle/toggle.checkbox.e2e.spec.ts/visual/toggle-checkbox-2xl.png",
+      "component": "toggle",
+      "expectedSize": [
+        1488,
+        165
+      ],
+      "currentSize": [
+        1488,
+        160
+      ],
+      "ratioOver25": null
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/toggle/toggle.checkbox.e2e.spec.ts/visual/toggle-checkbox-lg.png",
+      "component": "toggle",
+      "expectedSize": [
+        976,
+        165
+      ],
+      "currentSize": [
+        976,
+        160
+      ],
+      "ratioOver25": null
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/toggle/toggle.checkbox.e2e.spec.ts/visual/toggle-checkbox-md.png",
+      "component": "toggle",
+      "expectedSize": [
+        720,
+        221
+      ],
+      "currentSize": [
+        720,
+        213
+      ],
+      "ratioOver25": null
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/toggle/toggle.checkbox.e2e.spec.ts/visual/toggle-checkbox-sm.png",
+      "component": "toggle",
+      "expectedSize": [
+        592,
+        241
+      ],
+      "currentSize": [
+        592,
+        231
+      ],
+      "ratioOver25": null
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/toggle/toggle.checkbox.e2e.spec.ts/visual/toggle-checkbox-xl.png",
+      "component": "toggle",
+      "expectedSize": [
+        1232,
+        165
+      ],
+      "currentSize": [
+        1232,
+        160
+      ],
+      "ratioOver25": null
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/toggle/toggle.e2e.spec.ts/visual/toggle-browser-matrix-on.png",
+      "component": "toggle",
+      "expectedSize": [
+        72,
+        32
+      ],
+      "currentSize": [
+        72,
+        33
+      ],
+      "ratioOver25": null
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/toggle/toggle.e2e.spec.ts/visual/toggle-sizes.png",
+      "component": "toggle",
+      "expectedSize": [
+        1198,
+        50
+      ],
+      "currentSize": [
+        1198,
+        46
+      ],
+      "ratioOver25": null
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/tooltip/tooltip.e2e.spec.ts/visual/tooltip-shown-2xl-dark.png",
+      "component": "tooltip",
+      "expectedSize": [
+        91,
+        29
+      ],
+      "currentSize": [
+        88,
+        29
+      ],
+      "ratioOver25": null
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/tooltip/tooltip.e2e.spec.ts/visual/tooltip-shown-2xl-light.png",
+      "component": "tooltip",
+      "expectedSize": [
+        91,
+        29
+      ],
+      "currentSize": [
+        88,
+        29
+      ],
+      "ratioOver25": null
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/tooltip/tooltip.e2e.spec.ts/visual/tooltip-shown-lg-dark.png",
+      "component": "tooltip",
+      "expectedSize": [
+        91,
+        29
+      ],
+      "currentSize": [
+        88,
+        30
+      ],
+      "ratioOver25": null
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/tooltip/tooltip.e2e.spec.ts/visual/tooltip-shown-lg-light.png",
+      "component": "tooltip",
+      "expectedSize": [
+        91,
+        29
+      ],
+      "currentSize": [
+        88,
+        30
+      ],
+      "ratioOver25": null
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/tooltip/tooltip.e2e.spec.ts/visual/tooltip-shown-md-dark.png",
+      "component": "tooltip",
+      "expectedSize": [
+        91,
+        29
+      ],
+      "currentSize": [
+        88,
+        30
+      ],
+      "ratioOver25": null
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/tooltip/tooltip.e2e.spec.ts/visual/tooltip-shown-md-light.png",
+      "component": "tooltip",
+      "expectedSize": [
+        91,
+        29
+      ],
+      "currentSize": [
+        88,
+        30
+      ],
+      "ratioOver25": null
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/tooltip/tooltip.e2e.spec.ts/visual/tooltip-shown-sm-dark.png",
+      "component": "tooltip",
+      "expectedSize": [
+        91,
+        29
+      ],
+      "currentSize": [
+        88,
+        30
+      ],
+      "ratioOver25": null
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/tooltip/tooltip.e2e.spec.ts/visual/tooltip-shown-sm-light.png",
+      "component": "tooltip",
+      "expectedSize": [
+        91,
+        29
+      ],
+      "currentSize": [
+        88,
+        30
+      ],
+      "ratioOver25": null
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/tooltip/tooltip.e2e.spec.ts/visual/tooltip-shown-xl-dark.png",
+      "component": "tooltip",
+      "expectedSize": [
+        91,
+        29
+      ],
+      "currentSize": [
+        88,
+        29
+      ],
+      "ratioOver25": null
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/tooltip/tooltip.e2e.spec.ts/visual/tooltip-shown-xl-light.png",
+      "component": "tooltip",
+      "expectedSize": [
+        91,
+        29
+      ],
+      "currentSize": [
+        88,
+        29
+      ],
+      "ratioOver25": null
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/segmented-control/segmented-control.e2e.spec.ts/visual/segmented-control-default-md.png",
+      "component": "segmented-control",
+      "expectedSize": [
+        768,
+        600
+      ],
+      "currentSize": [
+        768,
+        600
+      ],
+      "ratioOver25": 0.2593598090277778,
+      "ratioExact": 0.5428103298611111
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/tabs/tabs.e2e.spec.ts/visual/tabs-default-sm.png",
+      "component": "tabs",
+      "expectedSize": [
+        640,
+        480
+      ],
+      "currentSize": [
+        640,
+        480
+      ],
+      "ratioOver25": 0.21042643229166666,
+      "ratioExact": 0.4620442708333333
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/tabs/tabs.e2e.spec.ts/visual/tabs-focused-md.png",
+      "component": "tabs",
+      "expectedSize": [
+        768,
+        600
+      ],
+      "currentSize": [
+        768,
+        600
+      ],
+      "ratioOver25": 0.17193793402777777,
+      "ratioExact": 0.3557660590277778
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/banner/banner.e2e.spec.ts/visual/banner-default-sm.png",
+      "component": "banner",
+      "expectedSize": [
+        640,
+        480
+      ],
+      "currentSize": [
+        640,
+        480
+      ],
+      "ratioOver25": 0.17036783854166668,
+      "ratioExact": 0.43468098958333334
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/tabs/tabs.e2e.spec.ts/visual/tabs-default-md.png",
+      "component": "tabs",
+      "expectedSize": [
+        768,
+        600
+      ],
+      "currentSize": [
+        768,
+        600
+      ],
+      "ratioOver25": 0.17026909722222222,
+      "ratioExact": 0.35582465277777775
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/tabs/tabs.e2e.spec.ts/visual/tabs-disabled-md.png",
+      "component": "tabs",
+      "expectedSize": [
+        768,
+        600
+      ],
+      "currentSize": [
+        768,
+        600
+      ],
+      "ratioOver25": 0.17026909722222222,
+      "ratioExact": 0.35582465277777775
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/banner/banner.e2e.spec.ts/visual/banner-default-xl.png",
+      "component": "banner",
+      "expectedSize": [
+        1280,
+        800
+      ],
+      "currentSize": [
+        1280,
+        800
+      ],
+      "ratioOver25": 0.1507109375,
+      "ratioExact": 0.3978779296875
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/tabs/tabs.e2e.spec.ts/visual/tabs-default-lg.png",
+      "component": "tabs",
+      "expectedSize": [
+        1024,
+        700
+      ],
+      "currentSize": [
+        1024,
+        700
+      ],
+      "ratioOver25": 0.14549107142857143,
+      "ratioExact": 0.38704799107142857
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/action-sheet/action-sheet.e2e.spec.ts/visual/action-sheet-default-sm.png",
+      "component": "action-sheet",
+      "expectedSize": [
+        640,
+        480
+      ],
+      "currentSize": [
+        640,
+        480
+      ],
+      "ratioOver25": 0.14509765625,
+      "ratioExact": 0.30176432291666666
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/share-link/share-link.e2e.spec.ts/visual/sharelink-default-sm.png",
+      "component": "share-link",
+      "expectedSize": [
+        640,
+        480
+      ],
+      "currentSize": [
+        640,
+        480
+      ],
+      "ratioOver25": 0.14408528645833332,
+      "ratioExact": 0.228935546875
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/link/link.e2e.spec.ts/visual/link-default-sm.png",
+      "component": "link",
+      "expectedSize": [
+        640,
+        480
+      ],
+      "currentSize": [
+        640,
+        480
+      ],
+      "ratioOver25": 0.13304361979166668,
+      "ratioExact": 0.20126953125
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/segmented-control/segmented-control.e2e.spec.ts/visual/segmented-control-default-2xl.png",
+      "component": "segmented-control",
+      "expectedSize": [
+        1536,
+        900
+      ],
+      "currentSize": [
+        1536,
+        900
+      ],
+      "ratioOver25": 0.13092230902777777,
+      "ratioExact": 0.45622106481481484
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/segmented-control/segmented-control.e2e.spec.ts/visual/segmented-control-default-sm.png",
+      "component": "segmented-control",
+      "expectedSize": [
+        640,
+        480
+      ],
+      "currentSize": [
+        640,
+        480
+      ],
+      "ratioOver25": 0.12659505208333333,
+      "ratioExact": 0.38310546875
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/panel/panel.e2e.spec.ts/visual/panel-default-sm.png",
+      "component": "panel",
+      "expectedSize": [
+        640,
+        480
+      ],
+      "currentSize": [
+        640,
+        480
+      ],
+      "ratioOver25": 0.124375,
+      "ratioExact": 0.26495442708333333
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/link/link.e2e.spec.ts/visual/link-default-md.png",
+      "component": "link",
+      "expectedSize": [
+        768,
+        600
+      ],
+      "currentSize": [
+        768,
+        600
+      ],
+      "ratioOver25": 0.12035590277777777,
+      "ratioExact": 0.18980902777777778
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/action-sheet/action-sheet.e2e.spec.ts/visual/action-sheet-focused-md.png",
+      "component": "action-sheet",
+      "expectedSize": [
+        768,
+        600
+      ],
+      "currentSize": [
+        768,
+        600
+      ],
+      "ratioOver25": 0.11888237847222222,
+      "ratioExact": 0.23475694444444445
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/color-picker/color-picker.e2e.spec.ts/visual/color-picker-default-dark-sm.png",
+      "component": "color-picker",
+      "expectedSize": [
+        640,
+        480
+      ],
+      "currentSize": [
+        640,
+        480
+      ],
+      "ratioOver25": 0.11847005208333333,
+      "ratioExact": 0.136640625
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/tabs/tabs.e2e.spec.ts/visual/tabs-default-2xl.png",
+      "component": "tabs",
+      "expectedSize": [
+        1536,
+        900
+      ],
+      "currentSize": [
+        1536,
+        900
+      ],
+      "ratioOver25": 0.11821108217592592,
+      "ratioExact": 0.34559823495370373
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/action-sheet/action-sheet.e2e.spec.ts/visual/action-sheet-default-md.png",
+      "component": "action-sheet",
+      "expectedSize": [
+        768,
+        600
+      ],
+      "currentSize": [
+        768,
+        600
+      ],
+      "ratioOver25": 0.11727213541666667,
+      "ratioExact": 0.2335720486111111
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/text-editor/text-editor.e2e.spec.ts/visual/text-editor-focused-md.png",
+      "component": "text-editor",
+      "expectedSize": [
+        768,
+        600
+      ],
+      "currentSize": [
+        768,
+        600
+      ],
+      "ratioOver25": 0.11264105902777778,
+      "ratioExact": 0.39071397569444444
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/segmented-control/segmented-control.e2e.spec.ts/visual/segmented-control-default-lg.png",
+      "component": "segmented-control",
+      "expectedSize": [
+        1024,
+        700
+      ],
+      "currentSize": [
+        1024,
+        700
+      ],
+      "ratioOver25": 0.11169084821428571,
+      "ratioExact": 0.4330650111607143
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/tabs/tabs.e2e.spec.ts/visual/tabs-default-xl.png",
+      "component": "tabs",
+      "expectedSize": [
+        1280,
+        800
+      ],
+      "currentSize": [
+        1280,
+        800
+      ],
+      "ratioOver25": 0.1111728515625,
+      "ratioExact": 0.317318359375
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/segmented-control/segmented-control.e2e.spec.ts/visual/segmented-control-default-xl.png",
+      "component": "segmented-control",
+      "expectedSize": [
+        1280,
+        800
+      ],
+      "currentSize": [
+        1280,
+        800
+      ],
+      "ratioOver25": 0.11109765625,
+      "ratioExact": 0.4206484375
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/banner/banner.e2e.spec.ts/visual/banner-default-lg.png",
+      "component": "banner",
+      "expectedSize": [
+        1024,
+        700
+      ],
+      "currentSize": [
+        1024,
+        700
+      ],
+      "ratioOver25": 0.10979631696428571,
+      "ratioExact": 0.42288364955357144
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/context-menu/context-menu.e2e.spec.ts/visual/context-menu-default-sm.png",
+      "component": "context-menu",
+      "expectedSize": [
+        640,
+        480
+      ],
+      "currentSize": [
+        640,
+        480
+      ],
+      "ratioOver25": 0.10692057291666666,
+      "ratioExact": 0.21837565104166667
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/tooltip/tooltip.e2e.spec.ts/visual/tooltip-focused-md.png",
+      "component": "tooltip",
+      "expectedSize": [
+        768,
+        600
+      ],
+      "currentSize": [
+        768,
+        600
+      ],
+      "ratioOver25": 0.10598090277777777,
+      "ratioExact": 0.23497178819444445
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/gauge/gauge.e2e.spec.ts/visual/gauge-default-sm.png",
+      "component": "gauge",
+      "expectedSize": [
+        640,
+        480
+      ],
+      "currentSize": [
+        640,
+        480
+      ],
+      "ratioOver25": 0.10548502604166667,
+      "ratioExact": 0.12608072916666666
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/labeled-content/labeled-content.e2e.spec.ts/visual/labeled-content-default-sm.png",
+      "component": "labeled-content",
+      "expectedSize": [
+        640,
+        480
+      ],
+      "currentSize": [
+        640,
+        480
+      ],
+      "ratioOver25": 0.10466145833333333,
+      "ratioExact": 0.14881510416666666
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/text-editor/text-editor.e2e.spec.ts/visual/text-editor-disabled-md.png",
+      "component": "text-editor",
+      "expectedSize": [
+        768,
+        600
+      ],
+      "currentSize": [
+        768,
+        600
+      ],
+      "ratioOver25": 0.10332465277777778,
+      "ratioExact": 0.39090711805555556
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/color-picker/color-picker.e2e.spec.ts/visual/color-picker-default-dark-md.png",
+      "component": "color-picker",
+      "expectedSize": [
+        768,
+        600
+      ],
+      "currentSize": [
+        768,
+        600
+      ],
+      "ratioOver25": 0.10158420138888889,
+      "ratioExact": 0.11534505208333333
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/action-sheet/action-sheet.e2e.spec.ts/visual/action-sheet-disabled-md.png",
+      "component": "action-sheet",
+      "expectedSize": [
+        768,
+        600
+      ],
+      "currentSize": [
+        768,
+        600
+      ],
+      "ratioOver25": 0.100546875,
+      "ratioExact": 0.20077256944444444
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/group-box/group-box.e2e.spec.ts/visual/group-box-default-sm.png",
+      "component": "group-box",
+      "expectedSize": [
+        640,
+        480
+      ],
+      "currentSize": [
+        640,
+        480
+      ],
+      "ratioOver25": 0.10041666666666667,
+      "ratioExact": 0.147548828125
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/disclosure-group/disclosure-group.e2e.spec.ts/visual/disclosure-group-default-sm.png",
+      "component": "disclosure-group",
+      "expectedSize": [
+        640,
+        480
+      ],
+      "currentSize": [
+        640,
+        480
+      ],
+      "ratioOver25": 0.09921875,
+      "ratioExact": 0.14344401041666666
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/context-menu/context-menu.e2e.spec.ts/visual/context-menu-focused-md.png",
+      "component": "context-menu",
+      "expectedSize": [
+        768,
+        600
+      ],
+      "currentSize": [
+        768,
+        600
+      ],
+      "ratioOver25": 0.09715277777777778,
+      "ratioExact": 0.18514539930555557
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/color-picker/color-picker.e2e.spec.ts/visual/color-picker-default-light-sm.png",
+      "component": "color-picker",
+      "expectedSize": [
+        640,
+        480
+      ],
+      "currentSize": [
+        640,
+        480
+      ],
+      "ratioOver25": 0.09713541666666667,
+      "ratioExact": 0.136640625
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/context-menu/context-menu.e2e.spec.ts/visual/context-menu-disabled-md.png",
+      "component": "context-menu",
+      "expectedSize": [
+        768,
+        600
+      ],
+      "currentSize": [
+        768,
+        600
+      ],
+      "ratioOver25": 0.09681857638888888,
+      "ratioExact": 0.18966362847222223
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/context-menu/context-menu.e2e.spec.ts/visual/context-menu-destructive-md.png",
+      "component": "context-menu",
+      "expectedSize": [
+        768,
+        600
+      ],
+      "currentSize": [
+        768,
+        600
+      ],
+      "ratioOver25": 0.09616970486111111,
+      "ratioExact": 0.17228081597222222
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/button/button.e2e.spec.ts/visual/button-default-sm.png",
+      "component": "button",
+      "expectedSize": [
+        640,
+        480
+      ],
+      "currentSize": [
+        640,
+        480
+      ],
+      "ratioOver25": 0.095947265625,
+      "ratioExact": 0.16480794270833332
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/disclosure-group/disclosure-group.e2e.spec.ts/visual/disclosure-group-default-md.png",
+      "component": "disclosure-group",
+      "expectedSize": [
+        768,
+        600
+      ],
+      "currentSize": [
+        768,
+        600
+      ],
+      "ratioOver25": 0.09514105902777778,
+      "ratioExact": 0.18553602430555555
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/panel/panel.e2e.spec.ts/visual/panel-cross-engine-md.png",
+      "component": "panel",
+      "expectedSize": [
+        768,
+        600
+      ],
+      "currentSize": [
+        768,
+        600
+      ],
+      "ratioOver25": 0.09469618055555555,
+      "ratioExact": 0.22651692708333335
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/panel/panel.e2e.spec.ts/visual/panel-default-md.png",
+      "component": "panel",
+      "expectedSize": [
+        768,
+        600
+      ],
+      "currentSize": [
+        768,
+        600
+      ],
+      "ratioOver25": 0.09469618055555555,
+      "ratioExact": 0.22651692708333335
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/context-menu/context-menu.e2e.spec.ts/visual/context-menu-default-md.png",
+      "component": "context-menu",
+      "expectedSize": [
+        768,
+        600
+      ],
+      "currentSize": [
+        768,
+        600
+      ],
+      "ratioOver25": 0.09458984375,
+      "ratioExact": 0.18461371527777778
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/banner/banner.e2e.spec.ts/visual/banner-focused-md.png",
+      "component": "banner",
+      "expectedSize": [
+        768,
+        600
+      ],
+      "currentSize": [
+        768,
+        600
+      ],
+      "ratioOver25": 0.09358289930555555,
+      "ratioExact": 0.34960069444444447
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/context-menu/context-menu.e2e.spec.ts/visual/context-menu-preview-md.png",
+      "component": "context-menu",
+      "expectedSize": [
+        768,
+        600
+      ],
+      "currentSize": [
+        768,
+        600
+      ],
+      "ratioOver25": 0.09316623263888889,
+      "ratioExact": 0.1820724826388889
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/button/button.e2e.spec.ts/visual/button-default-md.png",
+      "component": "button",
+      "expectedSize": [
+        768,
+        600
+      ],
+      "currentSize": [
+        768,
+        600
+      ],
+      "ratioOver25": 0.09314887152777777,
+      "ratioExact": 0.16016710069444445
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/banner/banner.e2e.spec.ts/visual/banner-default-md.png",
+      "component": "banner",
+      "expectedSize": [
+        768,
+        600
+      ],
+      "currentSize": [
+        768,
+        600
+      ],
+      "ratioOver25": 0.09189453125,
+      "ratioExact": 0.34909505208333336
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/banner/banner.e2e.spec.ts/visual/banner-disabled-md.png",
+      "component": "banner",
+      "expectedSize": [
+        768,
+        600
+      ],
+      "currentSize": [
+        768,
+        600
+      ],
+      "ratioOver25": 0.09189453125,
+      "ratioExact": 0.34909505208333336
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/banner/banner.e2e.spec.ts/visual/banner-error-md.png",
+      "component": "banner",
+      "expectedSize": [
+        768,
+        600
+      ],
+      "currentSize": [
+        768,
+        600
+      ],
+      "ratioOver25": 0.09189453125,
+      "ratioExact": 0.34909505208333336
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/banner/banner.e2e.spec.ts/visual/banner-warning-md.png",
+      "component": "banner",
+      "expectedSize": [
+        768,
+        600
+      ],
+      "currentSize": [
+        768,
+        600
+      ],
+      "ratioOver25": 0.09189453125,
+      "ratioExact": 0.34909505208333336
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/color-picker/color-picker.e2e.spec.ts/visual/color-picker-default-dark-lg.png",
+      "component": "color-picker",
+      "expectedSize": [
+        1024,
+        700
+      ],
+      "currentSize": [
+        1024,
+        700
+      ],
+      "ratioOver25": 0.091220703125,
+      "ratioExact": 0.10316964285714286
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/link/link.e2e.spec.ts/visual/link-default-lg.png",
+      "component": "link",
+      "expectedSize": [
+        1024,
+        700
+      ],
+      "currentSize": [
+        1024,
+        700
+      ],
+      "ratioOver25": 0.09094168526785715,
+      "ratioExact": 0.1470005580357143
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/share-link/share-link.e2e.spec.ts/visual/sharelink-default-2xl.png",
+      "component": "share-link",
+      "expectedSize": [
+        1536,
+        900
+      ],
+      "currentSize": [
+        1536,
+        900
+      ],
+      "ratioOver25": 0.09051938657407407,
+      "ratioExact": 0.14995949074074075
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/share-link/share-link.e2e.spec.ts/visual/sharelink-default-xl.png",
+      "component": "share-link",
+      "expectedSize": [
+        1280,
+        800
+      ],
+      "currentSize": [
+        1280,
+        800
+      ],
+      "ratioOver25": 0.0904423828125,
+      "ratioExact": 0.1505888671875
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/share-link/share-link.e2e.spec.ts/visual/sharelink-default-md.png",
+      "component": "share-link",
+      "expectedSize": [
+        768,
+        600
+      ],
+      "currentSize": [
+        768,
+        600
+      ],
+      "ratioOver25": 0.09029296875,
+      "ratioExact": 0.16410807291666665
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/group-box/group-box.e2e.spec.ts/visual/group-box-cross-engine-md.png",
+      "component": "group-box",
+      "expectedSize": [
+        768,
+        600
+      ],
+      "currentSize": [
+        768,
+        600
+      ],
+      "ratioOver25": 0.08708116319444445,
+      "ratioExact": 0.14612196180555556
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/group-box/group-box.e2e.spec.ts/visual/group-box-default-md.png",
+      "component": "group-box",
+      "expectedSize": [
+        768,
+        600
+      ],
+      "currentSize": [
+        768,
+        600
+      ],
+      "ratioOver25": 0.08708116319444445,
+      "ratioExact": 0.14612196180555556
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/form/form.e2e.spec.ts/visual/form-cross-engine-md.png",
+      "component": "form",
+      "expectedSize": [
+        768,
+        600
+      ],
+      "currentSize": [
+        768,
+        600
+      ],
+      "ratioOver25": 0.08609809027777778,
+      "ratioExact": 0.15307725694444443
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/form/form.e2e.spec.ts/visual/form-default-md.png",
+      "component": "form",
+      "expectedSize": [
+        768,
+        600
+      ],
+      "currentSize": [
+        768,
+        600
+      ],
+      "ratioOver25": 0.08609809027777778,
+      "ratioExact": 0.15307725694444443
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/picker/picker.e2e.spec.ts/visual/picker-default-sm.png",
+      "component": "picker",
+      "expectedSize": [
+        640,
+        480
+      ],
+      "currentSize": [
+        640,
+        480
+      ],
+      "ratioOver25": 0.08597330729166666,
+      "ratioExact": 0.117939453125
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/disclosure-group/disclosure-group.e2e.spec.ts/visual/disclosure-group-default-lg.png",
+      "component": "disclosure-group",
+      "expectedSize": [
+        1024,
+        700
+      ],
+      "currentSize": [
+        1024,
+        700
+      ],
+      "ratioOver25": 0.085595703125,
+      "ratioExact": 0.22702566964285714
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/stepper/stepper.e2e.spec.ts/visual/stepper-default-sm.png",
+      "component": "stepper",
+      "expectedSize": [
+        640,
+        480
+      ],
+      "currentSize": [
+        640,
+        480
+      ],
+      "ratioOver25": 0.08516276041666666,
+      "ratioExact": 0.19185872395833334
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/gauge/gauge.e2e.spec.ts/visual/gauge-default-md.png",
+      "component": "gauge",
+      "expectedSize": [
+        768,
+        600
+      ],
+      "currentSize": [
+        768,
+        600
+      ],
+      "ratioOver25": 0.08469184027777778,
+      "ratioExact": 0.10000651041666667
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/tooltip/tooltip.e2e.spec.ts/visual/tooltip-disabled-md.png",
+      "component": "tooltip",
+      "expectedSize": [
+        768,
+        600
+      ],
+      "currentSize": [
+        768,
+        600
+      ],
+      "ratioOver25": 0.08357204861111112,
+      "ratioExact": 0.19332682291666667
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/group-box/group-box.e2e.spec.ts/visual/group-box-default-2xl.png",
+      "component": "group-box",
+      "expectedSize": [
+        1536,
+        900
+      ],
+      "currentSize": [
+        1536,
+        900
+      ],
+      "ratioOver25": 0.08348451967592592,
+      "ratioExact": 0.1504412615740741
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/toggle/toggle.e2e.spec.ts/visual/toggle-default-xl.png",
+      "component": "toggle",
+      "expectedSize": [
+        1280,
+        800
+      ],
+      "currentSize": [
+        1280,
+        800
+      ],
+      "ratioOver25": 0.0832646484375,
+      "ratioExact": 0.1971259765625
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/divider/divider.e2e.spec.ts/visual/divider-default-sm.png",
+      "component": "divider",
+      "expectedSize": [
+        640,
+        480
+      ],
+      "currentSize": [
+        640,
+        480
+      ],
+      "ratioOver25": 0.082294921875,
+      "ratioExact": 0.1187890625
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/group-box/group-box.e2e.spec.ts/visual/group-box-default-xl.png",
+      "component": "group-box",
+      "expectedSize": [
+        1280,
+        800
+      ],
+      "currentSize": [
+        1280,
+        800
+      ],
+      "ratioOver25": 0.0819951171875,
+      "ratioExact": 0.14708203125
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/form/form.e2e.spec.ts/visual/form-default-sm.png",
+      "component": "form",
+      "expectedSize": [
+        640,
+        480
+      ],
+      "currentSize": [
+        640,
+        480
+      ],
+      "ratioOver25": 0.08169596354166667,
+      "ratioExact": 0.13811197916666668
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/share-link/share-link.e2e.spec.ts/visual/sharelink-default-lg.png",
+      "component": "share-link",
+      "expectedSize": [
+        1024,
+        700
+      ],
+      "currentSize": [
+        1024,
+        700
+      ],
+      "ratioOver25": 0.08109375,
+      "ratioExact": 0.1507017299107143
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/color-picker/color-picker.e2e.spec.ts/visual/color-picker-focused-md.png",
+      "component": "color-picker",
+      "expectedSize": [
+        768,
+        600
+      ],
+      "currentSize": [
+        768,
+        600
+      ],
+      "ratioOver25": 0.08101345486111111,
+      "ratioExact": 0.11617621527777777
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/action-sheet/action-sheet.e2e.spec.ts/visual/action-sheet-default-lg.png",
+      "component": "action-sheet",
+      "expectedSize": [
+        1024,
+        700
+      ],
+      "currentSize": [
+        1024,
+        700
+      ],
+      "ratioOver25": 0.08040876116071428,
+      "ratioExact": 0.16623465401785714
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/color-picker/color-picker.e2e.spec.ts/visual/color-picker-default-light-md.png",
+      "component": "color-picker",
+      "expectedSize": [
+        768,
+        600
+      ],
+      "currentSize": [
+        768,
+        600
+      ],
+      "ratioOver25": 0.08027777777777778,
+      "ratioExact": 0.11533203125
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/color-picker/color-picker.e2e.spec.ts/visual/color-picker-disabled-md.png",
+      "component": "color-picker",
+      "expectedSize": [
+        768,
+        600
+      ],
+      "currentSize": [
+        768,
+        600
+      ],
+      "ratioOver25": 0.08027777777777778,
+      "ratioExact": 0.11533203125
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/stepper/stepper.e2e.spec.ts/visual/stepper-default-md.png",
+      "component": "stepper",
+      "expectedSize": [
+        768,
+        600
+      ],
+      "currentSize": [
+        768,
+        600
+      ],
+      "ratioOver25": 0.08012369791666667,
+      "ratioExact": 0.16307508680555555
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/stepper/stepper.e2e.spec.ts/visual/stepper-firefox-md.png",
+      "component": "stepper",
+      "expectedSize": [
+        768,
+        600
+      ],
+      "currentSize": [
+        768,
+        600
+      ],
+      "ratioOver25": 0.08012369791666667,
+      "ratioExact": 0.16307508680555555
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/stepper/stepper.e2e.spec.ts/visual/stepper-webkit-md.png",
+      "component": "stepper",
+      "expectedSize": [
+        768,
+        600
+      ],
+      "currentSize": [
+        768,
+        600
+      ],
+      "ratioOver25": 0.08012369791666667,
+      "ratioExact": 0.16307508680555555
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/panel/panel.e2e.spec.ts/visual/panel-default-lg.png",
+      "component": "panel",
+      "expectedSize": [
+        1024,
+        700
+      ],
+      "currentSize": [
+        1024,
+        700
+      ],
+      "ratioOver25": 0.08011439732142857,
+      "ratioExact": 0.17811244419642858
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/alert/alert.e2e.spec.ts/visual/alert-default-sm.png",
+      "component": "alert",
+      "expectedSize": [
+        640,
+        480
+      ],
+      "currentSize": [
+        640,
+        480
+      ],
+      "ratioOver25": 0.07884765625,
+      "ratioExact": 0.3119401041666667
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/toggle/toggle.e2e.spec.ts/visual/toggle-default-sm.png",
+      "component": "toggle",
+      "expectedSize": [
+        640,
+        480
+      ],
+      "currentSize": [
+        640,
+        480
+      ],
+      "ratioOver25": 0.0784375,
+      "ratioExact": 0.183583984375
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/toggle/toggle.e2e.spec.ts/visual/toggle-default-md.png",
+      "component": "toggle",
+      "expectedSize": [
+        768,
+        600
+      ],
+      "currentSize": [
+        768,
+        600
+      ],
+      "ratioOver25": 0.07763237847222222,
+      "ratioExact": 0.17229600694444444
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/picker/picker.e2e.spec.ts/visual/picker-default-md.png",
+      "component": "picker",
+      "expectedSize": [
+        768,
+        600
+      ],
+      "currentSize": [
+        768,
+        600
+      ],
+      "ratioOver25": 0.07635850694444445,
+      "ratioExact": 0.09955729166666667
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/page-control/page-control.e2e.spec.ts/visual/page-control-focused-md.png",
+      "component": "page-control",
+      "expectedSize": [
+        768,
+        600
+      ],
+      "currentSize": [
+        768,
+        600
+      ],
+      "ratioOver25": 0.07616319444444444,
+      "ratioExact": 0.14030815972222221
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/toggle/toggle.e2e.spec.ts/visual/toggle-default-2xl.png",
+      "component": "toggle",
+      "expectedSize": [
+        1536,
+        900
+      ],
+      "currentSize": [
+        1536,
+        900
+      ],
+      "ratioOver25": 0.07571469907407408,
+      "ratioExact": 0.16739800347222222
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/page-control/page-control.e2e.spec.ts/visual/page-control-disabled-md.png",
+      "component": "page-control",
+      "expectedSize": [
+        768,
+        600
+      ],
+      "currentSize": [
+        768,
+        600
+      ],
+      "ratioOver25": 0.07568359375,
+      "ratioExact": 0.13973090277777778
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/button/button.e2e.spec.ts/visual/button-default-lg.png",
+      "component": "button",
+      "expectedSize": [
+        1024,
+        700
+      ],
+      "currentSize": [
+        1024,
+        700
+      ],
+      "ratioOver25": 0.07471121651785714,
+      "ratioExact": 0.13607003348214286
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/labeled-content/labeled-content.e2e.spec.ts/visual/labeled-content-cross-engine-md.png",
+      "component": "labeled-content",
+      "expectedSize": [
+        768,
+        600
+      ],
+      "currentSize": [
+        768,
+        600
+      ],
+      "ratioOver25": 0.07470486111111112,
+      "ratioExact": 0.10810763888888889
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/labeled-content/labeled-content.e2e.spec.ts/visual/labeled-content-default-md.png",
+      "component": "labeled-content",
+      "expectedSize": [
+        768,
+        600
+      ],
+      "currentSize": [
+        768,
+        600
+      ],
+      "ratioOver25": 0.07470486111111112,
+      "ratioExact": 0.10810763888888889
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/divider/divider.e2e.spec.ts/visual/divider-cross-engine-md.png",
+      "component": "divider",
+      "expectedSize": [
+        768,
+        600
+      ],
+      "currentSize": [
+        768,
+        600
+      ],
+      "ratioOver25": 0.07180989583333333,
+      "ratioExact": 0.10482204861111111
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/divider/divider.e2e.spec.ts/visual/divider-default-md.png",
+      "component": "divider",
+      "expectedSize": [
+        768,
+        600
+      ],
+      "currentSize": [
+        768,
+        600
+      ],
+      "ratioOver25": 0.07180989583333333,
+      "ratioExact": 0.10482204861111111
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/color-picker/color-picker.e2e.spec.ts/visual/color-picker-default-light-lg.png",
+      "component": "color-picker",
+      "expectedSize": [
+        1024,
+        700
+      ],
+      "currentSize": [
+        1024,
+        700
+      ],
+      "ratioOver25": 0.07171177455357143,
+      "ratioExact": 0.10316127232142858
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/group-box/group-box.e2e.spec.ts/visual/group-box-default-lg.png",
+      "component": "group-box",
+      "expectedSize": [
+        1024,
+        700
+      ],
+      "currentSize": [
+        1024,
+        700
+      ],
+      "ratioOver25": 0.07121372767857143,
+      "ratioExact": 0.11484514508928571
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/color-picker/color-picker.e2e.spec.ts/visual/color-picker-default-dark-xl.png",
+      "component": "color-picker",
+      "expectedSize": [
+        1280,
+        800
+      ],
+      "currentSize": [
+        1280,
+        800
+      ],
+      "ratioOver25": 0.0704970703125,
+      "ratioExact": 0.07907421875
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/disclosure-group/disclosure-group.e2e.spec.ts/visual/disclosure-group-default-xl.png",
+      "component": "disclosure-group",
+      "expectedSize": [
+        1280,
+        800
+      ],
+      "currentSize": [
+        1280,
+        800
+      ],
+      "ratioOver25": 0.070369140625,
+      "ratioExact": 0.1985478515625
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/progress-indicator/progress-indicator.e2e.spec.ts/visual/progress-indicator-sm.png",
+      "component": "progress-indicator",
+      "expectedSize": [
+        640,
+        480
+      ],
+      "currentSize": [
+        640,
+        480
+      ],
+      "ratioOver25": 0.070009765625,
+      "ratioExact": 0.10419921875
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/toggle/toggle.e2e.spec.ts/visual/toggle-default-lg.png",
+      "component": "toggle",
+      "expectedSize": [
+        1024,
+        700
+      ],
+      "currentSize": [
+        1024,
+        700
+      ],
+      "ratioOver25": 0.06956752232142857,
+      "ratioExact": 0.1512388392857143
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/link/link.e2e.spec.ts/visual/link-default-xl.png",
+      "component": "link",
+      "expectedSize": [
+        1280,
+        800
+      ],
+      "currentSize": [
+        1280,
+        800
+      ],
+      "ratioOver25": 0.0683681640625,
+      "ratioExact": 0.1160517578125
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/button/button.e2e.spec.ts/visual/button-default-xl.png",
+      "component": "button",
+      "expectedSize": [
+        1280,
+        800
+      ],
+      "currentSize": [
+        1280,
+        800
+      ],
+      "ratioOver25": 0.0682548828125,
+      "ratioExact": 0.120328125
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/gauge/gauge.e2e.spec.ts/visual/gauge-default-xl.png",
+      "component": "gauge",
+      "expectedSize": [
+        1280,
+        800
+      ],
+      "currentSize": [
+        1280,
+        800
+      ],
+      "ratioOver25": 0.067341796875,
+      "ratioExact": 0.0836220703125
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/popover/popover.e2e.spec.ts/visual/popover-disabled-md.png",
+      "component": "popover",
+      "expectedSize": [
+        768,
+        600
+      ],
+      "currentSize": [
+        768,
+        600
+      ],
+      "ratioOver25": 0.06705078125,
+      "ratioExact": 0.12924262152777777
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/gauge/gauge.e2e.spec.ts/visual/gauge-default-lg.png",
+      "component": "gauge",
+      "expectedSize": [
+        1024,
+        700
+      ],
+      "currentSize": [
+        1024,
+        700
+      ],
+      "ratioOver25": 0.06668805803571429,
+      "ratioExact": 0.08097237723214286
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/popover/popover.e2e.spec.ts/visual/popover-default-sm.png",
+      "component": "popover",
+      "expectedSize": [
+        640,
+        480
+      ],
+      "currentSize": [
+        640,
+        480
+      ],
+      "ratioOver25": 0.06586263020833333,
+      "ratioExact": 0.161240234375
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/menu/menu.e2e.spec.ts/visual/menu-default-sm.png",
+      "component": "menu",
+      "expectedSize": [
+        640,
+        480
+      ],
+      "currentSize": [
+        640,
+        480
+      ],
+      "ratioOver25": 0.06557291666666666,
+      "ratioExact": 0.17411458333333332
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/dialog/dialog.e2e.spec.ts/visual/dialog-default-sm.png",
+      "component": "dialog",
+      "expectedSize": [
+        640,
+        480
+      ],
+      "currentSize": [
+        640,
+        480
+      ],
+      "ratioOver25": 0.06542317708333334,
+      "ratioExact": 0.32873697916666667
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/context-menu/context-menu.e2e.spec.ts/visual/context-menu-default-lg.png",
+      "component": "context-menu",
+      "expectedSize": [
+        1024,
+        700
+      ],
+      "currentSize": [
+        1024,
+        700
+      ],
+      "ratioOver25": 0.06418526785714286,
+      "ratioExact": 0.12583426339285714
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/slider/slider.e2e.spec.ts/visual/slider-default-md.png",
+      "component": "slider",
+      "expectedSize": [
+        768,
+        600
+      ],
+      "currentSize": [
+        768,
+        600
+      ],
+      "ratioOver25": 0.06311848958333334,
+      "ratioExact": 0.12430555555555556
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/slider/slider.e2e.spec.ts/visual/slider-firefox-md.png",
+      "component": "slider",
+      "expectedSize": [
+        768,
+        600
+      ],
+      "currentSize": [
+        768,
+        600
+      ],
+      "ratioOver25": 0.06311848958333334,
+      "ratioExact": 0.12430555555555556
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/slider/slider.e2e.spec.ts/visual/slider-webkit-md.png",
+      "component": "slider",
+      "expectedSize": [
+        768,
+        600
+      ],
+      "currentSize": [
+        768,
+        600
+      ],
+      "ratioOver25": 0.06311848958333334,
+      "ratioExact": 0.12430555555555556
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/form/form.e2e.spec.ts/visual/form-default-lg.png",
+      "component": "form",
+      "expectedSize": [
+        1024,
+        700
+      ],
+      "currentSize": [
+        1024,
+        700
+      ],
+      "ratioOver25": 0.06278180803571429,
+      "ratioExact": 0.10261300223214286
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/empty-state/empty-state.e2e.spec.ts/visual/empty-state-default-sm.png",
+      "component": "empty-state",
+      "expectedSize": [
+        640,
+        480
+      ],
+      "currentSize": [
+        640,
+        480
+      ],
+      "ratioOver25": 0.062229817708333336,
+      "ratioExact": 0.08167317708333334
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/panel/panel.e2e.spec.ts/visual/panel-default-xl.png",
+      "component": "panel",
+      "expectedSize": [
+        1280,
+        800
+      ],
+      "currentSize": [
+        1280,
+        800
+      ],
+      "ratioOver25": 0.0617353515625,
+      "ratioExact": 0.14761328125
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/banner/banner.e2e.spec.ts/visual/banner-default-2xl.png",
+      "component": "banner",
+      "expectedSize": [
+        1536,
+        900
+      ],
+      "currentSize": [
+        1536,
+        900
+      ],
+      "ratioOver25": 0.061252893518518516,
+      "ratioExact": 0.25136429398148147
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/menu/menu.e2e.spec.ts/visual/menu-nested-submenu-md.png",
+      "component": "menu",
+      "expectedSize": [
+        768,
+        600
+      ],
+      "currentSize": [
+        768,
+        600
+      ],
+      "ratioOver25": 0.06001953125,
+      "ratioExact": 0.13886935763888889
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/picker/picker.e2e.spec.ts/visual/picker-default-lg.png",
+      "component": "picker",
+      "expectedSize": [
+        1024,
+        700
+      ],
+      "currentSize": [
+        1024,
+        700
+      ],
+      "ratioOver25": 0.059549386160714285,
+      "ratioExact": 0.07740094866071429
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/alert/alert.e2e.spec.ts/visual/alert-focused-md.png",
+      "component": "alert",
+      "expectedSize": [
+        768,
+        600
+      ],
+      "currentSize": [
+        768,
+        600
+      ],
+      "ratioOver25": 0.058895399305555554,
+      "ratioExact": 0.21081163194444444
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/button/button.e2e.spec.ts/visual/button-default-2xl.png",
+      "component": "button",
+      "expectedSize": [
+        1536,
+        900
+      ],
+      "currentSize": [
+        1536,
+        900
+      ],
+      "ratioOver25": 0.05857783564814815,
+      "ratioExact": 0.10344473379629629
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/menu/menu.e2e.spec.ts/visual/menu-focused-md.png",
+      "component": "menu",
+      "expectedSize": [
+        768,
+        600
+      ],
+      "currentSize": [
+        768,
+        600
+      ],
+      "ratioOver25": 0.05838758680555556,
+      "ratioExact": 0.13715494791666666
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/stepper/stepper.e2e.spec.ts/visual/stepper-default-lg.png",
+      "component": "stepper",
+      "expectedSize": [
+        1024,
+        700
+      ],
+      "currentSize": [
+        1024,
+        700
+      ],
+      "ratioOver25": 0.058236607142857146,
+      "ratioExact": 0.12478934151785714
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/alert/alert.e2e.spec.ts/visual/alert-disabled-md.png",
+      "component": "alert",
+      "expectedSize": [
+        768,
+        600
+      ],
+      "currentSize": [
+        768,
+        600
+      ],
+      "ratioOver25": 0.058194444444444444,
+      "ratioExact": 0.21274522569444446
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/action-sheet/action-sheet.e2e.spec.ts/visual/action-sheet-default-xl.png",
+      "component": "action-sheet",
+      "expectedSize": [
+        1280,
+        800
+      ],
+      "currentSize": [
+        1280,
+        800
+      ],
+      "ratioOver25": 0.0579375,
+      "ratioExact": 0.1204677734375
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/menu/menu.e2e.spec.ts/visual/menu-button-style-md.png",
+      "component": "menu",
+      "expectedSize": [
+        768,
+        600
+      ],
+      "currentSize": [
+        768,
+        600
+      ],
+      "ratioOver25": 0.057734375,
+      "ratioExact": 0.13201822916666667
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/link/link.e2e.spec.ts/visual/link-default-2xl.png",
+      "component": "link",
+      "expectedSize": [
+        1536,
+        900
+      ],
+      "currentSize": [
+        1536,
+        900
+      ],
+      "ratioOver25": 0.05761284722222222,
+      "ratioExact": 0.0986791087962963
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/alert/alert.e2e.spec.ts/visual/alert-default-md.png",
+      "component": "alert",
+      "expectedSize": [
+        768,
+        600
+      ],
+      "currentSize": [
+        768,
+        600
+      ],
+      "ratioOver25": 0.05715060763888889,
+      "ratioExact": 0.2102886284722222
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/dialog/dialog.e2e.spec.ts/visual/dialog-focused-md.png",
+      "component": "dialog",
+      "expectedSize": [
+        768,
+        600
+      ],
+      "currentSize": [
+        768,
+        600
+      ],
+      "ratioOver25": 0.05681423611111111,
+      "ratioExact": 0.25034505208333335
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/disclosure-group/disclosure-group.e2e.spec.ts/visual/disclosure-group-default-2xl.png",
+      "component": "disclosure-group",
+      "expectedSize": [
+        1536,
+        900
+      ],
+      "currentSize": [
+        1536,
+        900
+      ],
+      "ratioOver25": 0.056684751157407405,
+      "ratioExact": 0.17006076388888888
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/progress-indicator/progress-indicator.e2e.spec.ts/visual/progress-indicator-md.png",
+      "component": "progress-indicator",
+      "expectedSize": [
+        768,
+        600
+      ],
+      "currentSize": [
+        768,
+        600
+      ],
+      "ratioOver25": 0.05667751736111111,
+      "ratioExact": 0.0847439236111111
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/color-picker/color-picker.e2e.spec.ts/visual/color-picker-default-dark-2xl.png",
+      "component": "color-picker",
+      "expectedSize": [
+        1536,
+        900
+      ],
+      "currentSize": [
+        1536,
+        900
+      ],
+      "ratioOver25": 0.056184172453703704,
+      "ratioExact": 0.06253616898148148
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/menu/menu.e2e.spec.ts/visual/menu-browser-matrix-open.png",
+      "component": "menu",
+      "expectedSize": [
+        768,
+        600
+      ],
+      "currentSize": [
+        768,
+        600
+      ],
+      "ratioOver25": 0.05577907986111111,
+      "ratioExact": 0.13642795138888889
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/menu/menu.e2e.spec.ts/visual/menu-default-md.png",
+      "component": "menu",
+      "expectedSize": [
+        768,
+        600
+      ],
+      "currentSize": [
+        768,
+        600
+      ],
+      "ratioOver25": 0.05577907986111111,
+      "ratioExact": 0.13642795138888889
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/menu/menu.e2e.spec.ts/visual/menu-destructive-md.png",
+      "component": "menu",
+      "expectedSize": [
+        768,
+        600
+      ],
+      "currentSize": [
+        768,
+        600
+      ],
+      "ratioOver25": 0.05577907986111111,
+      "ratioExact": 0.13642795138888889
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/dialog/dialog.e2e.spec.ts/visual/dialog-disabled-md.png",
+      "component": "dialog",
+      "expectedSize": [
+        768,
+        600
+      ],
+      "currentSize": [
+        768,
+        600
+      ],
+      "ratioOver25": 0.05489583333333333,
+      "ratioExact": 0.26555989583333334
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/gauge/gauge.e2e.spec.ts/visual/gauge-default-2xl.png",
+      "component": "gauge",
+      "expectedSize": [
+        1536,
+        900
+      ],
+      "currentSize": [
+        1536,
+        900
+      ],
+      "ratioOver25": 0.054857494212962966,
+      "ratioExact": 0.06776403356481482
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/dialog/dialog.e2e.spec.ts/visual/dialog-default-md.png",
+      "component": "dialog",
+      "expectedSize": [
+        768,
+        600
+      ],
+      "currentSize": [
+        768,
+        600
+      ],
+      "ratioOver25": 0.05423611111111111,
+      "ratioExact": 0.25001953125
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/slider/slider.e2e.spec.ts/visual/slider-default-sm.png",
+      "component": "slider",
+      "expectedSize": [
+        640,
+        480
+      ],
+      "currentSize": [
+        640,
+        480
+      ],
+      "ratioOver25": 0.053203125,
+      "ratioExact": 0.113642578125
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/color-picker/color-picker.e2e.spec.ts/visual/color-picker-default-light-xl.png",
+      "component": "color-picker",
+      "expectedSize": [
+        1280,
+        800
+      ],
+      "currentSize": [
+        1280,
+        800
+      ],
+      "ratioOver25": 0.052859375,
+      "ratioExact": 0.079068359375
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/menu/menu.e2e.spec.ts/visual/menu-disabled-md.png",
+      "component": "menu",
+      "expectedSize": [
+        768,
+        600
+      ],
+      "currentSize": [
+        768,
+        600
+      ],
+      "ratioOver25": 0.052434895833333335,
+      "ratioExact": 0.08508463541666667
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/picker/picker.radio-group.e2e.spec.ts/visual/picker-radio-group-sm.png",
+      "component": "picker",
+      "expectedSize": [
+        558,
+        205
+      ],
+      "currentSize": [
+        558,
+        205
+      ],
+      "ratioOver25": 0.05230352303523035,
+      "ratioExact": 0.06388670338316287
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/picker/picker.radio-group.e2e.spec.ts/visual/picker-radio-group-md.png",
+      "component": "picker",
+      "expectedSize": [
+        686,
+        205
+      ],
+      "currentSize": [
+        686,
+        205
+      ],
+      "ratioOver25": 0.051767048282727726,
+      "ratioExact": 0.06306620209059234
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/label/label.e2e.spec.ts/visual/label-default-sm.png",
+      "component": "label",
+      "expectedSize": [
+        640,
+        480
+      ],
+      "currentSize": [
+        640,
+        480
+      ],
+      "ratioOver25": 0.051458333333333335,
+      "ratioExact": 0.07375651041666667
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/divider/divider.e2e.spec.ts/visual/divider-default-lg.png",
+      "component": "divider",
+      "expectedSize": [
+        1024,
+        700
+      ],
+      "currentSize": [
+        1024,
+        700
+      ],
+      "ratioOver25": 0.05136160714285714,
+      "ratioExact": 0.07702985491071429
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/text/text.e2e.spec.ts/visual/text-cross-engine-md.png",
+      "component": "text",
+      "expectedSize": [
+        768,
+        600
+      ],
+      "currentSize": [
+        768,
+        600
+      ],
+      "ratioOver25": 0.051321614583333335,
+      "ratioExact": 0.06976996527777778
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/text/text.e2e.spec.ts/visual/text-default-md.png",
+      "component": "text",
+      "expectedSize": [
+        768,
+        600
+      ],
+      "currentSize": [
+        768,
+        600
+      ],
+      "ratioOver25": 0.051321614583333335,
+      "ratioExact": 0.06976996527777778
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/text/text.e2e.spec.ts/visual/text-default-lg.png",
+      "component": "text",
+      "expectedSize": [
+        1024,
+        700
+      ],
+      "currentSize": [
+        1024,
+        700
+      ],
+      "ratioOver25": 0.05030412946428572,
+      "ratioExact": 0.06942243303571428
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/context-menu/context-menu.e2e.spec.ts/visual/context-menu-default-xl.png",
+      "component": "context-menu",
+      "expectedSize": [
+        1280,
+        800
+      ],
+      "currentSize": [
+        1280,
+        800
+      ],
+      "ratioOver25": 0.049982421875,
+      "ratioExact": 0.0998095703125
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/panel/panel.e2e.spec.ts/visual/panel-default-2xl.png",
+      "component": "panel",
+      "expectedSize": [
+        1536,
+        900
+      ],
+      "currentSize": [
+        1536,
+        900
+      ],
+      "ratioOver25": 0.049965277777777775,
+      "ratioExact": 0.12290147569444444
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/picker/picker.radio-group.e2e.spec.ts/visual/picker-radio-group-xl.png",
+      "component": "picker",
+      "expectedSize": [
+        1198,
+        205
+      ],
+      "currentSize": [
+        1198,
+        205
+      ],
+      "ratioOver25": 0.0491306649293538,
+      "ratioExact": 0.05950160837167637
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/menu/menu.e2e.spec.ts/visual/menu-default-lg.png",
+      "component": "menu",
+      "expectedSize": [
+        1024,
+        700
+      ],
+      "currentSize": [
+        1024,
+        700
+      ],
+      "ratioOver25": 0.04908761160714286,
+      "ratioExact": 0.11479352678571429
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/text/text.e2e.spec.ts/visual/text-default-sm.png",
+      "component": "text",
+      "expectedSize": [
+        640,
+        480
+      ],
+      "currentSize": [
+        640,
+        480
+      ],
+      "ratioOver25": 0.048802083333333336,
+      "ratioExact": 0.06384440104166667
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/picker/picker.radio-group.e2e.spec.ts/visual/picker-radio-group-2xl.png",
+      "component": "picker",
+      "expectedSize": [
+        1454,
+        205
+      ],
+      "currentSize": [
+        1454,
+        205
+      ],
+      "ratioOver25": 0.04845170597510652,
+      "ratioExact": 0.0588821417787768
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/text/text.e2e.spec.ts/visual/text-default-xl.png",
+      "component": "text",
+      "expectedSize": [
+        1280,
+        800
+      ],
+      "currentSize": [
+        1280,
+        800
+      ],
+      "ratioOver25": 0.048244140625,
+      "ratioExact": 0.070318359375
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/labeled-content/labeled-content.e2e.spec.ts/visual/labeled-content-default-lg.png",
+      "component": "labeled-content",
+      "expectedSize": [
+        1024,
+        700
+      ],
+      "currentSize": [
+        1024,
+        700
+      ],
+      "ratioOver25": 0.048102678571428574,
+      "ratioExact": 0.07115792410714286
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/form/form.e2e.spec.ts/visual/form-default-xl.png",
+      "component": "form",
+      "expectedSize": [
+        1280,
+        800
+      ],
+      "currentSize": [
+        1280,
+        800
+      ],
+      "ratioOver25": 0.0465341796875,
+      "ratioExact": 0.07621484375
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/empty-state/empty-state.e2e.spec.ts/visual/empty-state-cross-engine-md.png",
+      "component": "empty-state",
+      "expectedSize": [
+        768,
+        600
+      ],
+      "currentSize": [
+        768,
+        600
+      ],
+      "ratioOver25": 0.046371527777777775,
+      "ratioExact": 0.06162109375
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/empty-state/empty-state.e2e.spec.ts/visual/empty-state-default-md.png",
+      "component": "empty-state",
+      "expectedSize": [
+        768,
+        600
+      ],
+      "currentSize": [
+        768,
+        600
+      ],
+      "ratioOver25": 0.046371527777777775,
+      "ratioExact": 0.06162109375
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/sheet/sheet.e2e.spec.ts/visual/sheet-default-sm.png",
+      "component": "sheet",
+      "expectedSize": [
+        640,
+        480
+      ],
+      "currentSize": [
+        640,
+        480
+      ],
+      "ratioOver25": 0.04591796875,
+      "ratioExact": 0.1050390625
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/progress-indicator/progress-indicator.e2e.spec.ts/visual/progress-indicator-lg.png",
+      "component": "progress-indicator",
+      "expectedSize": [
+        1024,
+        700
+      ],
+      "currentSize": [
+        1024,
+        700
+      ],
+      "ratioOver25": 0.04589983258928571,
+      "ratioExact": 0.06548688616071428
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/action-sheet/action-sheet.e2e.spec.ts/visual/action-sheet-default-2xl.png",
+      "component": "action-sheet",
+      "expectedSize": [
+        1536,
+        900
+      ],
+      "currentSize": [
+        1536,
+        900
+      ],
+      "ratioOver25": 0.04559461805555556,
+      "ratioExact": 0.0957834201388889
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/popover/popover.e2e.spec.ts/visual/popover-default-md.png",
+      "component": "popover",
+      "expectedSize": [
+        768,
+        600
+      ],
+      "currentSize": [
+        768,
+        600
+      ],
+      "ratioOver25": 0.04513888888888889,
+      "ratioExact": 0.11069878472222222
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/picker/picker.e2e.spec.ts/visual/picker-default-xl.png",
+      "component": "picker",
+      "expectedSize": [
+        1280,
+        800
+      ],
+      "currentSize": [
+        1280,
+        800
+      ],
+      "ratioOver25": 0.0448515625,
+      "ratioExact": 0.058677734375
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/date-picker/date-picker.e2e.spec.ts/visual/date-picker-default-2xl.png",
+      "component": "date-picker",
+      "expectedSize": [
+        1536,
+        900
+      ],
+      "currentSize": [
+        1536,
+        900
+      ],
+      "ratioOver25": 0.04472583912037037,
+      "ratioExact": 0.14033130787037038
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/progress-indicator/progress-indicator.e2e.spec.ts/visual/progress-indicator-xl.png",
+      "component": "progress-indicator",
+      "expectedSize": [
+        1280,
+        800
+      ],
+      "currentSize": [
+        1280,
+        800
+      ],
+      "ratioOver25": 0.0441513671875,
+      "ratioExact": 0.065208984375
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/date-picker/date-picker.e2e.spec.ts/visual/date-picker-focused.png",
+      "component": "date-picker",
+      "expectedSize": [
+        360,
+        342
+      ],
+      "currentSize": [
+        360,
+        342
+      ],
+      "ratioOver25": 0.04372969460688759,
+      "ratioExact": 0.3428362573099415
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/text/text.e2e.spec.ts/visual/text-default-2xl.png",
+      "component": "text",
+      "expectedSize": [
+        1536,
+        900
+      ],
+      "currentSize": [
+        1536,
+        900
+      ],
+      "ratioOver25": 0.04304759837962963,
+      "ratioExact": 0.06433810763888889
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/menu/menu.e2e.spec.ts/visual/menu-default-xl.png",
+      "component": "menu",
+      "expectedSize": [
+        1280,
+        800
+      ],
+      "currentSize": [
+        1280,
+        800
+      ],
+      "ratioOver25": 0.042314453125,
+      "ratioExact": 0.0941669921875
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/slider/slider.e2e.spec.ts/visual/slider-default-lg.png",
+      "component": "slider",
+      "expectedSize": [
+        1024,
+        700
+      ],
+      "currentSize": [
+        1024,
+        700
+      ],
+      "ratioOver25": 0.04169642857142857,
+      "ratioExact": 0.08336216517857142
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/color-picker/color-picker.e2e.spec.ts/visual/color-picker-default-light-2xl.png",
+      "component": "color-picker",
+      "expectedSize": [
+        1536,
+        900
+      ],
+      "currentSize": [
+        1536,
+        900
+      ],
+      "ratioOver25": 0.04110098379629629,
+      "ratioExact": 0.06253255208333333
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/dialog/dialog.e2e.spec.ts/visual/dialog-default-lg.png",
+      "component": "dialog",
+      "expectedSize": [
+        1024,
+        700
+      ],
+      "currentSize": [
+        1024,
+        700
+      ],
+      "ratioOver25": 0.04092494419642857,
+      "ratioExact": 0.16849051339285714
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/popover/popover.e2e.spec.ts/visual/popover-focused-md.png",
+      "component": "popover",
+      "expectedSize": [
+        768,
+        600
+      ],
+      "currentSize": [
+        768,
+        600
+      ],
+      "ratioOver25": 0.03993489583333333,
+      "ratioExact": 0.07087239583333334
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/picker/picker.radio-group.e2e.spec.ts/visual/picker-radio-group-lg.png",
+      "component": "picker",
+      "expectedSize": [
+        942,
+        205
+      ],
+      "currentSize": [
+        942,
+        205
+      ],
+      "ratioOver25": 0.039739008855056705,
+      "ratioExact": 0.05034436331624463
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/stepper/stepper.e2e.spec.ts/visual/stepper-default-xl.png",
+      "component": "stepper",
+      "expectedSize": [
+        1280,
+        800
+      ],
+      "currentSize": [
+        1280,
+        800
+      ],
+      "ratioOver25": 0.039470703125,
+      "ratioExact": 0.08209765625
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/empty-state/empty-state.e2e.spec.ts/visual/empty-state-default-lg.png",
+      "component": "empty-state",
+      "expectedSize": [
+        1024,
+        700
+      ],
+      "currentSize": [
+        1024,
+        700
+      ],
+      "ratioOver25": 0.03859095982142857,
+      "ratioExact": 0.05072405133928572
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/picker/picker.e2e.spec.ts/visual/picker-default-2xl.png",
+      "component": "picker",
+      "expectedSize": [
+        1536,
+        900
+      ],
+      "currentSize": [
+        1536,
+        900
+      ],
+      "ratioOver25": 0.03856987847222222,
+      "ratioExact": 0.05122902199074074
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/divider/divider.e2e.spec.ts/visual/divider-default-xl.png",
+      "component": "divider",
+      "expectedSize": [
+        1280,
+        800
+      ],
+      "currentSize": [
+        1280,
+        800
+      ],
+      "ratioOver25": 0.0383525390625,
+      "ratioExact": 0.058365234375
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/menu/menu.e2e.spec.ts/visual/menu-default-2xl.png",
+      "component": "menu",
+      "expectedSize": [
+        1536,
+        900
+      ],
+      "currentSize": [
+        1536,
+        900
+      ],
+      "ratioOver25": 0.037386429398148145,
+      "ratioExact": 0.08146484375
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/form/form.e2e.spec.ts/visual/form-default-2xl.png",
+      "component": "form",
+      "expectedSize": [
+        1536,
+        900
+      ],
+      "currentSize": [
+        1536,
+        900
+      ],
+      "ratioOver25": 0.03714771412037037,
+      "ratioExact": 0.06112485532407407
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/progress-indicator/progress-indicator.e2e.spec.ts/visual/progress-indicator-2xl.png",
+      "component": "progress-indicator",
+      "expectedSize": [
+        1536,
+        900
+      ],
+      "currentSize": [
+        1536,
+        900
+      ],
+      "ratioOver25": 0.03569950810185185,
+      "ratioExact": 0.05383608217592593
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/slider/slider.e2e.spec.ts/visual/slider-default-xl.png",
+      "component": "slider",
+      "expectedSize": [
+        1280,
+        800
+      ],
+      "currentSize": [
+        1280,
+        800
+      ],
+      "ratioOver25": 0.035646484375,
+      "ratioExact": 0.0712275390625
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/alert/alert.e2e.spec.ts/visual/alert-default-lg.png",
+      "component": "alert",
+      "expectedSize": [
+        1024,
+        700
+      ],
+      "currentSize": [
+        1024,
+        700
+      ],
+      "ratioOver25": 0.03535714285714286,
+      "ratioExact": 0.162626953125
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/context-menu/context-menu.e2e.spec.ts/visual/context-menu-default-2xl.png",
+      "component": "context-menu",
+      "expectedSize": [
+        1536,
+        900
+      ],
+      "currentSize": [
+        1536,
+        900
+      ],
+      "ratioOver25": 0.03533275462962963,
+      "ratioExact": 0.07027850115740741
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/date-picker/date-picker.e2e.spec.ts/visual/date-picker-default-xl.png",
+      "component": "date-picker",
+      "expectedSize": [
+        1280,
+        800
+      ],
+      "currentSize": [
+        1280,
+        800
+      ],
+      "ratioOver25": 0.035166015625,
+      "ratioExact": 0.11129296875
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/labeled-content/labeled-content.e2e.spec.ts/visual/labeled-content-default-xl.png",
+      "component": "labeled-content",
+      "expectedSize": [
+        1280,
+        800
+      ],
+      "currentSize": [
+        1280,
+        800
+      ],
+      "ratioOver25": 0.0349072265625,
+      "ratioExact": 0.052048828125
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/sheet/sheet.e2e.spec.ts/visual/sheet-default-md.png",
+      "component": "sheet",
+      "expectedSize": [
+        768,
+        600
+      ],
+      "currentSize": [
+        768,
+        600
+      ],
+      "ratioOver25": 0.03478515625,
+      "ratioExact": 0.09215494791666666
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/label/label.e2e.spec.ts/visual/label-cross-engine-md.png",
+      "component": "label",
+      "expectedSize": [
+        768,
+        600
+      ],
+      "currentSize": [
+        768,
+        600
+      ],
+      "ratioOver25": 0.034162326388888886,
+      "ratioExact": 0.04970920138888889
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/label/label.e2e.spec.ts/visual/label-default-md.png",
+      "component": "label",
+      "expectedSize": [
+        768,
+        600
+      ],
+      "currentSize": [
+        768,
+        600
+      ],
+      "ratioOver25": 0.034162326388888886,
+      "ratioExact": 0.04970920138888889
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/popover/popover.e2e.spec.ts/visual/popover-default-lg.png",
+      "component": "popover",
+      "expectedSize": [
+        1024,
+        700
+      ],
+      "currentSize": [
+        1024,
+        700
+      ],
+      "ratioOver25": 0.033765345982142855,
+      "ratioExact": 0.08513671875
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/date-picker/date-picker.e2e.spec.ts/visual/date-picker-default-lg.png",
+      "component": "date-picker",
+      "expectedSize": [
+        1024,
+        700
+      ],
+      "currentSize": [
+        1024,
+        700
+      ],
+      "ratioOver25": 0.03335658482142857,
+      "ratioExact": 0.05825613839285714
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/slider/slider.e2e.spec.ts/visual/slider-default-2xl.png",
+      "component": "slider",
+      "expectedSize": [
+        1536,
+        900
+      ],
+      "currentSize": [
+        1536,
+        900
+      ],
+      "ratioOver25": 0.03317853009259259,
+      "ratioExact": 0.06384693287037037
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/sheet/sheet.e2e.spec.ts/visual/sheet-hidden-indicator-md.png",
+      "component": "sheet",
+      "expectedSize": [
+        768,
+        600
+      ],
+      "currentSize": [
+        768,
+        600
+      ],
+      "ratioOver25": 0.031751302083333335,
+      "ratioExact": 0.08769314236111111
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/dialog/dialog.e2e.spec.ts/visual/dialog-default-xl.png",
+      "component": "dialog",
+      "expectedSize": [
+        1280,
+        800
+      ],
+      "currentSize": [
+        1280,
+        800
+      ],
+      "ratioOver25": 0.0316396484375,
+      "ratioExact": 0.1185244140625
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/stepper/stepper.e2e.spec.ts/visual/stepper-default-2xl.png",
+      "component": "stepper",
+      "expectedSize": [
+        1536,
+        900
+      ],
+      "currentSize": [
+        1536,
+        900
+      ],
+      "ratioOver25": 0.030815248842592593,
+      "ratioExact": 0.0640747974537037
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/empty-state/empty-state.e2e.spec.ts/visual/empty-state-default-xl.png",
+      "component": "empty-state",
+      "expectedSize": [
+        1280,
+        800
+      ],
+      "currentSize": [
+        1280,
+        800
+      ],
+      "ratioOver25": 0.0302978515625,
+      "ratioExact": 0.040287109375
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/divider/divider.e2e.spec.ts/visual/divider-default-2xl.png",
+      "component": "divider",
+      "expectedSize": [
+        1536,
+        900
+      ],
+      "currentSize": [
+        1536,
+        900
+      ],
+      "ratioOver25": 0.02941116898148148,
+      "ratioExact": 0.0454369212962963
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/empty-state/empty-state.e2e.spec.ts/visual/empty-state-default-2xl.png",
+      "component": "empty-state",
+      "expectedSize": [
+        1536,
+        900
+      ],
+      "currentSize": [
+        1536,
+        900
+      ],
+      "ratioOver25": 0.02904586226851852,
+      "ratioExact": 0.04059461805555555
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/alert/alert.e2e.spec.ts/visual/alert-default-xl.png",
+      "component": "alert",
+      "expectedSize": [
+        1280,
+        800
+      ],
+      "currentSize": [
+        1280,
+        800
+      ],
+      "ratioOver25": 0.0284892578125,
+      "ratioExact": 0.095248046875
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/dialog/dialog.e2e.spec.ts/visual/dialog-default-2xl.png",
+      "component": "dialog",
+      "expectedSize": [
+        1536,
+        900
+      ],
+      "currentSize": [
+        1536,
+        900
+      ],
+      "ratioOver25": 0.0279296875,
+      "ratioExact": 0.08966869212962963
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/sheet/sheet.e2e.spec.ts/visual/sheet-default-lg.png",
+      "component": "sheet",
+      "expectedSize": [
+        1024,
+        700
+      ],
+      "currentSize": [
+        1024,
+        700
+      ],
+      "ratioOver25": 0.02600306919642857,
+      "ratioExact": 0.071767578125
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/labeled-content/labeled-content.e2e.spec.ts/visual/labeled-content-default-2xl.png",
+      "component": "labeled-content",
+      "expectedSize": [
+        1536,
+        900
+      ],
+      "currentSize": [
+        1536,
+        900
+      ],
+      "ratioOver25": 0.025772569444444445,
+      "ratioExact": 0.039134837962962965
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/bar-layout/bar-layout.e2e.spec.ts/visual/bar-layout-focused.png",
+      "component": "bar-layout",
+      "expectedSize": [
+        390,
+        844
+      ],
+      "currentSize": [
+        390,
+        844
+      ],
+      "ratioOver25": 0.024738728885648317,
+      "ratioExact": 0.07355997083485236
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/popover/popover.e2e.spec.ts/visual/popover-default-xl.png",
+      "component": "popover",
+      "expectedSize": [
+        1280,
+        800
+      ],
+      "currentSize": [
+        1280,
+        800
+      ],
+      "ratioOver25": 0.0246591796875,
+      "ratioExact": 0.061728515625
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/alert/alert.e2e.spec.ts/visual/alert-default-2xl.png",
+      "component": "alert",
+      "expectedSize": [
+        1536,
+        900
+      ],
+      "currentSize": [
+        1536,
+        900
+      ],
+      "ratioOver25": 0.024430700231481483,
+      "ratioExact": 0.0755541087962963
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/popover/popover.e2e.spec.ts/visual/popover-default-2xl.png",
+      "component": "popover",
+      "expectedSize": [
+        1536,
+        900
+      ],
+      "currentSize": [
+        1536,
+        900
+      ],
+      "ratioOver25": 0.02410011574074074,
+      "ratioExact": 0.055674913194444446
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/app-bar/app-bar.e2e.spec.ts/visual/app-bar-focused.png",
+      "component": "app-bar",
+      "expectedSize": [
+        390,
+        844
+      ],
+      "currentSize": [
+        390,
+        844
+      ],
+      "ratioOver25": 0.023259205249726578,
+      "ratioExact": 0.07172499696196379
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/minimizable-bar-region/minimizable-bar-region.e2e.spec.ts/visual/minimizable-bar-region-focused.png",
+      "component": "minimizable-bar-region",
+      "expectedSize": [
+        390,
+        844
+      ],
+      "currentSize": [
+        390,
+        844
+      ],
+      "ratioOver25": 0.022654636043261636,
+      "ratioExact": 0.037203791469194315
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/label/label.e2e.spec.ts/visual/label-default-lg.png",
+      "component": "label",
+      "expectedSize": [
+        1024,
+        700
+      ],
+      "currentSize": [
+        1024,
+        700
+      ],
+      "ratioOver25": 0.02212890625,
+      "ratioExact": 0.03256138392857143
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/text-field/text-field.e2e.spec.ts/visual/text-field-browser-matrix-rounded.png",
+      "component": "text-field",
+      "expectedSize": [
+        670,
+        21
+      ],
+      "currentSize": [
+        670,
+        21
+      ],
+      "ratioOver25": 0.021393034825870648,
+      "ratioExact": 0.4998578535891969
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/bar-layout/bar-layout.e2e.spec.ts/visual/bar-layout-disabled.png",
+      "component": "bar-layout",
+      "expectedSize": [
+        390,
+        844
+      ],
+      "currentSize": [
+        390,
+        844
+      ],
+      "ratioOver25": 0.02062218981650261,
+      "ratioExact": 0.07260298942763398
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/app-bar/app-bar.e2e.spec.ts/visual/app-bar-disabled.png",
+      "component": "app-bar",
+      "expectedSize": [
+        390,
+        844
+      ],
+      "currentSize": [
+        390,
+        844
+      ],
+      "ratioOver25": 0.020205978855267953,
+      "ratioExact": 0.07106878113987118
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/sheet/sheet.e2e.spec.ts/visual/sheet-default-xl.png",
+      "component": "sheet",
+      "expectedSize": [
+        1280,
+        800
+      ],
+      "currentSize": [
+        1280,
+        800
+      ],
+      "ratioOver25": 0.0196689453125,
+      "ratioExact": 0.05309765625
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/expandable-bar-region/expandable-bar-region.e2e.spec.ts/visual/expandable-bar-region-focused.png",
+      "component": "expandable-bar-region",
+      "expectedSize": [
+        390,
+        844
+      ],
+      "currentSize": [
+        390,
+        844
+      ],
+      "ratioOver25": 0.019224693158342448,
+      "ratioExact": 0.030034026005589985
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/date-picker/date-picker.e2e.spec.ts/visual/date-picker-default-sm.png",
+      "component": "date-picker",
+      "expectedSize": [
+        640,
+        480
+      ],
+      "currentSize": [
+        640,
+        480
+      ],
+      "ratioOver25": 0.018583984375,
+      "ratioExact": 0.0852734375
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/minimizable-bar-region/minimizable-bar-region.e2e.spec.ts/visual/minimizable-bar-region-disabled.png",
+      "component": "minimizable-bar-region",
+      "expectedSize": [
+        390,
+        844
+      ],
+      "currentSize": [
+        390,
+        844
+      ],
+      "ratioOver25": 0.018301130149471382,
+      "ratioExact": 0.03423866812492405
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/date-picker/date-picker.e2e.spec.ts/visual/date-picker-default-md.png",
+      "component": "date-picker",
+      "expectedSize": [
+        768,
+        600
+      ],
+      "currentSize": [
+        768,
+        600
+      ],
+      "ratioOver25": 0.017081163194444443,
+      "ratioExact": 0.04210503472222222
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/date-picker/date-picker.e2e.spec.ts/visual/date-picker-firefox-md.png",
+      "component": "date-picker",
+      "expectedSize": [
+        768,
+        600
+      ],
+      "currentSize": [
+        768,
+        600
+      ],
+      "ratioOver25": 0.017081163194444443,
+      "ratioExact": 0.04210503472222222
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/date-picker/date-picker.e2e.spec.ts/visual/date-picker-webkit-md.png",
+      "component": "date-picker",
+      "expectedSize": [
+        768,
+        600
+      ],
+      "currentSize": [
+        768,
+        600
+      ],
+      "ratioOver25": 0.017081163194444443,
+      "ratioExact": 0.04210503472222222
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/expandable-bar-region/expandable-bar-region.e2e.spec.ts/visual/expandable-bar-region-disabled.png",
+      "component": "expandable-bar-region",
+      "expectedSize": [
+        390,
+        844
+      ],
+      "currentSize": [
+        390,
+        844
+      ],
+      "ratioOver25": 0.016004374772147285,
+      "ratioExact": 0.027767650990399805
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/label/label.e2e.spec.ts/visual/label-default-xl.png",
+      "component": "label",
+      "expectedSize": [
+        1280,
+        800
+      ],
+      "currentSize": [
+        1280,
+        800
+      ],
+      "ratioOver25": 0.0158095703125,
+      "ratioExact": 0.0236767578125
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/sheet/sheet.e2e.spec.ts/visual/sheet-default-2xl.png",
+      "component": "sheet",
+      "expectedSize": [
+        1536,
+        900
+      ],
+      "currentSize": [
+        1536,
+        900
+      ],
+      "ratioOver25": 0.01505642361111111,
+      "ratioExact": 0.039830005787037034
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/label/label.e2e.spec.ts/visual/label-default-2xl.png",
+      "component": "label",
+      "expectedSize": [
+        1536,
+        900
+      ],
+      "currentSize": [
+        1536,
+        900
+      ],
+      "ratioOver25": 0.01203125,
+      "ratioExact": 0.01826027199074074
+    },
+    {
+      "path": "tests/__screenshots__/packages/@liquidify/react/src/components/sheet/sheet.e2e.spec.ts/visual/sheet-full-md.png",
+      "component": "sheet",
+      "expectedSize": [
+        768,
+        600
+      ],
+      "currentSize": [
+        768,
+        600
+      ],
+      "ratioOver25": 0.007543402777777777,
+      "ratioExact": 0.009963107638888889
+    }
+  ]
+}

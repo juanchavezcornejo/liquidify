@@ -21,87 +21,22 @@ ShareLink, Sheet, Slider, Stepper, Text, TextField, Toggle.
 
 ---
 
-## 1. Activation: `onPress` is the single activation convention
+## 1. Activation callbacks
 
-### Rule
+1. Command controls and action objects expose `onClick(event)`, invoked at most
+   once per activation. The React mouse event targets the concrete interactive
+   element: an anchor, button, or ContextMenu row div.
+2. `event.preventDefault()` cancels built-in effects after the callback, including
+   navigation, sharing and automatic action dismissal. A thrown callback does not
+   proceed to those effects. Returned promises are not awaited.
+3. Pointer, keyboard, assistive and programmatic activation use the same click
+   path. Disabled controls suppress callbacks. Non-native menu rows dispatch a
+   click for Enter/Space rather than passing a keyboard event as a mouse event.
+4. Value and completion callbacks retain domain names such as `onChange`,
+   `onOpenChange`, `onExpandedChange`, `onEditingChanged` and `onShare`.
+5. Button's interaction-state callbacks are documented in its property reference.
+   They observe interaction state independently of completed activation.
 
-1. Every **command** activation — "the user invoked this thing" — is
-   `onPress?: () => void`. Payload-free, semantic, at most once per interaction
-   (audit §8 callback contract). This holds for root controls (Button, Link,
-   ShareLink) and for item rows (`AlertAction.onPress`, `ActionSheetAction.onPress`,
-   `ContextMenuItem.onPress`).
-2. Native `onClick` survives **only** as a documented low-level escape hatch, only
-   on components whose public `ref` targets the natively interactive element
-   (Button, Toggle, Link, ShareLink, TextField's input events). It is typed with the
-   concrete element's `MouseEvent` and documented with the standard sentence:
-   *"Low-level native passthrough; prefer `onPress`."*
-3. Ordering and cancellation: the native `onClick` escape hatch fires first; if the
-   consumer calls `event.preventDefault()` there, `onPress` (and any internal state
-   change) is suppressed. This is the same cancellation contract Slot repair gives
-   `asChild` children (P0.B4).
-4. **Value** controls are not activation controls: `onChange` / `onOpenChange` /
-   `onExpandedChange` / `onEditingChanged` / `onShare` and friends keep their
-   domain names (ADR-0015). Toggle has no `onPress`; its activation *is* the value
-   change.
-5. Components whose interactive element is internal (DisclosureGroup's header,
-   Stepper's segments, DatePicker's day cells) expose **no** click-level prop at
-   all — only their semantic callbacks. Internal `onClick` wiring is an
-   implementation detail.
-
-### SwiftUI rationale
-
-SwiftUI's `Button(action:)` closure is payload-free — there is no `NSEvent` in the
-public surface. "Press" is Apple's interaction vocabulary
-(`ButtonStyle.Configuration.isPressed`, `onLongPressGesture`, `.buttonRepeatBehavior`
-pressing). `onPress` reads as the closure a Swift developer expects; `onClick` reads
-as the DOM plumbing it actually is, which is exactly why it is demoted to a
-documented escape hatch rather than removed (React consumers legitimately need the
-raw event for analytics/middleware).
-
-### Migration notes
-
-- **Button, ShareLink** gain `onPress?: () => void`; `onClick` stays as the escape
-  hatch (Button already types it `MouseEvent<HTMLElement>` — narrows per §4).
-- **Link** stops co-firing (audit §7 Link row): today `onPress` is a spelled-alias of
-  `onClick` and both fire. After migration `onPress` is the payload-free semantic
-  callback, `onClick` the native passthrough, `defaultPrevented` suppresses
-  `onPress`. Behavioral break for consumers relying on double-fire.
-- **DisclosureGroup** deletes its public `onClick` (header-button passthrough);
-  `onExpandedChange` is the contract.
-- **ShareLink**'s `onShare` is a *completion* callback, not activation — unchanged
-  (its error contract is fixed separately per audit §7 ShareLink row).
-
-### Applicability
-
-| Component | `onPress` | `onClick` escape hatch | Notes |
-| --- | --- | --- | --- |
-| ActionSheet | per-action (`AlertActionSheetAction.onPress`) — already conforms | no | actions via `items`-style prop |
-| Alert | per-action (`AlertAction.onPress`) — already conforms | no | |
-| Button | **add** | keep (documented escape hatch) | ordering rule 3 applies |
-| ContextMenu | per-item (`onPress`) — already conforms | no | |
-| DatePicker | n/a — value control (`onChange`) | no | day cells internal |
-| DisclosureGroup | n/a — value control (`onExpandedChange`) | **remove public `onClick`** | |
-| Divider | n/a — non-interactive | no | |
-| EmptyState | n/a — non-interactive (action slot children carry their own Buttons) | no | |
-| Form | n/a — layout grouping | no | |
-| Gauge | n/a — non-interactive | no | |
-| GroupBox | n/a — non-interactive | no | |
-| Icon | n/a — non-interactive | no | |
-| Label | n/a — non-interactive | no | |
-| LabeledContent | n/a — non-interactive | no | |
-| Link | **normalize** (rule 3; ends co-fire) | keep (documented escape hatch) | both modes |
-| Picker | n/a — value control (`onChange`, `onOpenChange` per audit §7) | no | option rows internal |
-| ProgressIndicator | n/a — non-interactive | no | |
-| SegmentedControl | n/a — value control (`onChange`) | no | |
-| ShareLink | **add** (fires at invocation; `onShare` stays completion) | keep (documented escape hatch) | |
-| Sheet | n/a — presence control (`onOpenChange`) | no | |
-| Slider | n/a — value control (`onChange`, `onEditingChanged`) | no | |
-| Stepper | n/a — value control (`onChange` / callback mode per §6) | no | segments internal |
-| Text | n/a — non-interactive | no | |
-| TextField | n/a — value control (`onChange`) | native input events pass through (escape hatch) | |
-| Toggle | n/a — value control (`onChange`); cancel/no-op emits nothing (audit §7) | keep on native button (escape hatch) | |
-
----
 
 ## 2. `labelProps`: the typography seam on every labeled component
 
@@ -520,7 +455,7 @@ fidelity oracle for which subset a control honors is the simulator, not taste.
 | Form | no | — | idem |
 | Gauge | no (token-scaled geometry) | — | idem |
 | GroupBox | no | — | idem |
-| Icon | no `size` prop on the canonical scale (glyph tracks type ramp) | — | document; any future axis uses `Size` |
+| Icon | optional `mini \| small \| regular \| large \| xlarge` | `Size` | token-backed; omitted size follows its control slot |
 | Label | no | — | idem non-sizable |
 | LabeledContent | no | — | idem |
 | Link | yes (via Button) | `ButtonSize` re-export | truthful alias (rule 4 exception) |

@@ -103,7 +103,10 @@ class TestMetadata:
         # tab stop.
         assert NON_INTERACTIVE == frozenset(
             {
-                "divider",
+                "code",
+        "figure",
+        "heading",
+        "divider",
                 "empty-state",
                 "form",
                 "gauge",

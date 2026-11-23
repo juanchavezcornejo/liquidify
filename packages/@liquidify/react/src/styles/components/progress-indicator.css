@@ -5,7 +5,6 @@
    selectors (enforced by scripts/checks/css_selector_leakage.py). */
 @import "../shared.css";
 
-/* ======================================================================== */
 /* ProgressIndicator (LQ-710) — the glass-free status display.             */
 /*                                                                          */
 /* ProgressIndicator carries NO glass material — the glass is the          */
@@ -285,3 +284,5 @@
     transition: none;
   }
 }
+
+/* ======================================================================== */

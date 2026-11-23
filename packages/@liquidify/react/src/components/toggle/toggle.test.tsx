@@ -68,6 +68,7 @@ const CheckboxToggle = Toggle as unknown as (props: CheckboxToggleProps) => Retu
 type Pointer = "pointerDown" | "pointerMove" | "pointerUp" | "pointerCancel"
 const firePointer = (el: Element, kind: Pointer, init: { clientX?: number; pointerId?: number } = {}): void => {
   const ev = createEvent[kind](el, { pointerId: init.pointerId ?? 1 })
+  Object.defineProperty(ev, "pointerId", { value: init.pointerId ?? 1 })
   if (init.clientX !== undefined) Object.defineProperty(ev, "clientX", { value: init.clientX })
   fireEvent(el, ev)
 }
@@ -1315,4 +1316,135 @@ describe("Toggle — checkbox variant: accessibility", () => {
     const { container } = render(checkboxLabelled())
     expect(await runAxeUnit(container)).toEqual([])
   })
+})
+
+describe("P2 Toggle mixed and disabled gesture requests", () => {
+  it.each([false, true])("notifies mixed-to-concrete activation when backing checked=%s", (checked) => {
+    const change = vi.fn()
+    render(
+      <Toggle variant="checkbox" checked={checked} indeterminate onChange={change}>
+        Mixed
+      </Toggle>,
+    )
+    fireEvent.click(screen.getByRole("checkbox", { name: "Mixed" }))
+    expect(change).toHaveBeenCalledExactlyOnceWith(true)
+  })
+  it("cancels an active gesture when disabled and does not revive it on re-enable", () => {
+    const change = vi.fn()
+    const view = render(<Toggle aria-label="Power" onChange={change} />)
+    const toggle = screen.getByRole("switch", { name: "Power" })
+    firePointer(toggle, "pointerDown", { pointerId: 1, clientX: 5 })
+    view.rerender(<Toggle aria-label="Power" disabled onChange={change} />)
+    firePointer(toggle, "pointerMove", { pointerId: 1, clientX: 95 })
+    firePointer(toggle, "pointerUp", { pointerId: 1 })
+    expect(change).not.toHaveBeenCalled()
+    view.rerender(<Toggle aria-label="Power" onChange={change} />)
+    firePointer(toggle, "pointerMove", { pointerId: 1, clientX: 95 })
+    firePointer(toggle, "pointerUp", { pointerId: 1 })
+    expect(change).not.toHaveBeenCalled()
+    expect(toggle).toHaveAttribute("aria-checked", "false")
+  })
+})
+
+describe("P2 mixed Toggle activation boundaries", () => {
+  it.each([false, true])("uncontrolled mixed backing=%s emits once", (defaultChecked) => {
+    const change = vi.fn()
+    render(
+      <Toggle variant="checkbox" defaultChecked={defaultChecked} indeterminate onChange={change}>
+        Mixed
+      </Toggle>,
+    )
+    fireEvent.click(screen.getByRole("checkbox", { name: "Mixed" }))
+    expect(change).toHaveBeenCalledExactlyOnceWith(true)
+  })
+  it.each(["{Enter}", " "])("mixed activation through %s emits once and lets parent clear overlay", async (key) => {
+    const user = userEvent.setup(),
+      change = vi.fn()
+    const view = render(
+      <Toggle variant="checkbox" checked indeterminate onChange={change}>
+        Mixed
+      </Toggle>,
+    )
+    screen.getByRole("checkbox", { name: "Mixed" }).focus()
+    await user.keyboard(key)
+    expect(change).toHaveBeenCalledExactlyOnceWith(true)
+    view.rerender(
+      <Toggle variant="checkbox" checked onChange={change}>
+        Mixed
+      </Toggle>,
+    )
+    expect(screen.getByRole("checkbox", { name: "Mixed" })).toHaveAttribute("aria-checked", "true")
+  })
+  it("keeps a cancelled mixed pointer tap silent", () => {
+    const change = vi.fn()
+    render(
+      <Toggle variant="checkbox" checked indeterminate onChange={change} onClick={(event) => event.preventDefault()}>
+        Mixed
+      </Toggle>,
+    )
+    const control = screen.getByRole("checkbox", { name: "Mixed" })
+    firePointer(control, "pointerDown")
+    firePointer(control, "pointerUp")
+    fireEvent.click(control)
+    expect(change).not.toHaveBeenCalled()
+  })
+})
+
+it("P2 Toggle suppresses the interrupted pointer's native click after disable and re-enable before release", () => {
+  const change = vi.fn()
+  const view = render(<Toggle aria-label="Power" onChange={change} />)
+  const control = screen.getByRole("switch", { name: "Power" })
+  const release = vi.fn()
+  Object.defineProperties(control, {
+    hasPointerCapture: { configurable: true, value: () => true },
+    releasePointerCapture: { configurable: true, value: release },
+  })
+  firePointer(control, "pointerDown", { pointerId: 1, clientX: 5 })
+  firePointer(control, "pointerMove", { pointerId: 1, clientX: 95 })
+  view.rerender(<Toggle aria-label="Power" disabled onChange={change} />)
+  expect(release).toHaveBeenCalledWith(1)
+  view.rerender(<Toggle aria-label="Power" onChange={change} />)
+  firePointer(control, "pointerUp", { pointerId: 1 })
+  const interruptedClick = createEvent.click(control, { detail: 1 })
+  Object.defineProperty(interruptedClick, "pointerId", { value: 1 })
+  fireEvent(control, interruptedClick)
+  expect(change).not.toHaveBeenCalled()
+  expect(control).toHaveAttribute("aria-checked", "false")
+  firePointer(control, "pointerDown", { pointerId: 1, clientX: 5 })
+  firePointer(control, "pointerUp", { pointerId: 1 })
+  fireEvent.click(control, { detail: 1 })
+  expect(change).toHaveBeenCalledExactlyOnceWith(true)
+})
+
+it.each(["Enter", "Space"])(
+  "P2 Toggle preserves %s activation while an interrupted pointer click is pending",
+  async (key) => {
+    const change = vi.fn(),
+      user = userEvent.setup()
+    const view = render(<Toggle aria-label="Power" onChange={change} />)
+    const control = screen.getByRole("switch", { name: "Power" })
+    firePointer(control, "pointerDown", { pointerId: 1, clientX: 5 })
+    view.rerender(<Toggle aria-label="Power" disabled onChange={change} />)
+    view.rerender(<Toggle aria-label="Power" onChange={change} />)
+    control.focus()
+    if (key === "Enter") await user.keyboard("{Enter}")
+    else await user.keyboard(" ")
+    expect(change).toHaveBeenCalledExactlyOnceWith(true)
+    firePointer(control, "pointerUp", { pointerId: 1 })
+    fireEvent.click(control, { detail: 1 })
+    expect(change).toHaveBeenCalledTimes(1)
+  },
+)
+
+it("P2 Toggle capture interruption discards its trailing pointer click", () => {
+  const change = vi.fn()
+  render(<Toggle aria-label="Power" onChange={change} />)
+  const control = screen.getByRole("switch", { name: "Power" })
+  firePointer(control, "pointerDown", { pointerId: 1, clientX: 5 })
+  const lost = createEvent.lostPointerCapture(control)
+  Object.defineProperty(lost, "pointerId", { value: 1 })
+  fireEvent(control, lost)
+  firePointer(control, "pointerUp", { pointerId: 1 })
+  fireEvent.click(control, { detail: 1 })
+  expect(change).not.toHaveBeenCalled()
 })

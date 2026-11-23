@@ -37,7 +37,7 @@ export function ExpandableActionsComposition({ side, arrangement, actionCount }:
             variant="glass"
             size="large"
             aria-label={action.label}
-            onPress={() => {
+            onClick={() => {
               setSelection((previous) => ({ label: action.label, count: previous.count + 1 }))
               setOpen(false)
               triggerRef.current?.focus({ preventScroll: true })
@@ -78,7 +78,7 @@ export function ExpandableActionsComposition({ side, arrangement, actionCount }:
             aria-label={open ? "Close actions" : "Expand actions"}
             aria-expanded={open}
             aria-controls={contentId}
-            onPress={() => setOpen((value) => !value)}
+            onClick={() => setOpen((value) => !value)}
           >
             <Icon
               name={open ? "xmark" : "plus"}

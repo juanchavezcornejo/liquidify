@@ -249,9 +249,12 @@ hover, drag, or keyboard activation does anything. There is no controlled triad
   Optionally add `aria-busy="true"` on the **region** the indicator
   describes, not on the indicator itself.
 - **Accessible name — required** (the `progressbar` role is "name required" in ARIA
-  1.2): supply `aria-label` or `aria-labelledby` on the root, or associate the
-  `children` slot text via `id` + `aria-labelledby`. The demo's `"Loading"` / `"NN%"`
-  are author-supplied content that double as the accessible name.
+  1.2): supply `aria-label` or `aria-labelledby` on the root. Visible `children`
+  do not automatically name it. For rich content, the caller can assign an ID
+  to its own label element and reference that ID with `aria-labelledby`.
+  Primitive children have no caller-owned ID seam; use `aria-label` or an
+  external labelled element. Explicit `aria-labelledby` follows native naming
+  precedence over `aria-label`. Keep each indicator's IDs unique.
 - **Keyboard / focus** — `progressbar` is not interactive and not in the tab order.
   No keyboard map. No focus ring. The W3C Meter/progressbar pattern lists
   "Keyboard Interaction: Not applicable."

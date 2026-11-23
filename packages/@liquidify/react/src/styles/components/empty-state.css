@@ -5,7 +5,6 @@
    selectors (enforced by scripts/checks/css_selector_leakage.py). */
 @import "../shared.css";
 
-/* ======================================================================== */
 /* EmptyState (LQ-tbd) — placeholder view, no glass surface of its own.      */
 /*                                                                           */
 /* A centred icon → title → description → actions column on a fully         */
@@ -89,9 +88,9 @@
 }
 
 /* Title — heading-level, byte-for-byte the same tokens <Text variant="title2"
-   weight="bold" color="primary"> would apply (rendered as a native <h2> so it
-   can carry the id the role="region" aria-labelledby wiring needs — see
-   empty-state.tsx). */
+   weight="bold" color="primary"> would apply. The native heading keeps the
+   component's fixed anatomy and naming ID; headingAs changes only its level.
+   Text also supports IDs and headings — see empty-state.tsx. */
 .lq-empty-state-title {
   margin: 0;
   font-family: var(--lq-font-family-sans);
@@ -112,3 +111,5 @@
   line-height: var(--lq-line-height-body);
   color: light-dark(var(--lq-color-label-secondary-light), var(--lq-color-label-secondary-dark));
 }
+
+/* ======================================================================== */

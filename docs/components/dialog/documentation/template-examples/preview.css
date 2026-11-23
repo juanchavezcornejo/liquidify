@@ -1,0 +1,33 @@
+@import "@liquidify/tokens/variables.css";
+
+html, body, #root { min-height: 100%; margin: 0; }
+html[data-theme="light"] { color-scheme: light; }
+html[data-theme="dark"] { color-scheme: dark; }
+body {
+  font-family: var(--lq-font-family-sans);
+  font-size: var(--lq-font-size-body);
+  line-height: var(--lq-line-height-body);
+  color: light-dark(var(--lq-color-label-primary-light), var(--lq-color-label-primary-dark));
+  background: light-dark(var(--lq-color-bg-primary), var(--lq-color-system-gray-6-default-dark));
+}
+.dialog-example {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--lq-space-16);
+  padding: var(--lq-space-24);
+}
+.dialog-example p { margin: 0; }
+.dialog-example-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--lq-space-12);
+}
+.dialog-example-field {
+  display: grid;
+  gap: var(--lq-space-8);
+  text-align: start;
+}
+.dialog-example-body { margin: 0; text-align: start; }
+.dialog-example-hint { color: light-dark(var(--lq-color-label-secondary-light), var(--lq-color-label-secondary-dark)); }

@@ -78,7 +78,7 @@ export const Default: Story = {
           <Grid cols={2} gap="var(--lq-space-8)" colSize="1fr">
             {LIQUID_COLORS.map((tint) => (
               <Stack key={tint} gap="var(--lq-space-8)">
-                <TextEditor aria-label={`${tint} tint`} tint={tint} defaultValue="Aa" lineLimit={{ min: 2, max: 2 }} />
+                <TextEditor aria-label={`${tint} tint`} tint={tint} defaultValue="Aa" minLines={2} maxLines={2} />
                 <Caption>{tint}</Caption>
               </Stack>
             ))}
@@ -88,30 +88,20 @@ export const Default: Story = {
 
       <StoryBlock
         title="Rows"
-        details="The sizing axis over a shared lineLimit of 3…6 rows: fixed pins the region and scrolls, relative grows to the max then scrolls, content grows uncapped. The last editor opts into the web-only vertical resize handle."
+        details="With minLines={3} and maxLines={6}, fixed pins the region at three rows and scrolls, relative grows to six rows then scrolls, and content grows uncapped. The last editor opts into the web-only vertical resize handle."
       >
         <Block>
           <Stack gap="var(--lq-space-12)">
             <Stack gap="var(--lq-space-8)">
-              <TextEditor aria-label="Fixed" sizing="fixed" lineLimit={{ min: 3, max: 6 }} defaultValue={LONG_TEXT} />
+              <TextEditor aria-label="Fixed" sizing="fixed" minLines={3} maxLines={6} defaultValue={LONG_TEXT} />
               <Caption>fixed — pinned at 3 rows, content scrolls</Caption>
             </Stack>
             <Stack gap="var(--lq-space-8)">
-              <TextEditor
-                aria-label="Relative"
-                sizing="relative"
-                lineLimit={{ min: 3, max: 6 }}
-                defaultValue={LONG_TEXT}
-              />
+              <TextEditor aria-label="Relative" sizing="relative" minLines={3} maxLines={6} defaultValue={LONG_TEXT} />
               <Caption>relative — grows 3 → 6 rows, then scrolls</Caption>
             </Stack>
             <Stack gap="var(--lq-space-8)">
-              <TextEditor
-                aria-label="Content"
-                sizing="content"
-                lineLimit={{ min: 3, max: 6 }}
-                defaultValue={LONG_TEXT}
-              />
+              <TextEditor aria-label="Content" sizing="content" minLines={3} maxLines={6} defaultValue={LONG_TEXT} />
               <Caption>content — grows to fit every line, uncapped</Caption>
             </Stack>
             <Stack gap="var(--lq-space-8)">
@@ -119,7 +109,8 @@ export const Default: Story = {
                 aria-label="Resizable"
                 sizing="fixed"
                 resizable="vertical"
-                lineLimit={{ min: 3, max: 6 }}
+                minLines={3}
+                maxLines={6}
                 defaultValue={LONG_TEXT}
               />
               <Caption>resizable="vertical" — drag the handle to grow the region</Caption>

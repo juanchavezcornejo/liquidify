@@ -6,6 +6,7 @@ name: CI
 # See docs/superpowers/specs/2026-05-26-github-ci-gate-design.md (LQ-326).
 
 on:
+  workflow_dispatch:
   pull_request:
     branches: [main]
   push:
@@ -305,6 +306,7 @@ jobs:
   # workspace: protocol leaked (L162/L133/L19). The static publishable_artifact
   # checker (pre-push) covers the manifest shape; this is the dynamic half.
   publishable-artifact:
+    needs: ai-integration
     name: publishable artifact (pack + exports resolve)
     runs-on: ubuntu-latest
     steps:
@@ -320,3 +322,29 @@ jobs:
       - run: pnpm -w turbo run build
       - name: pack + validate tarballs
         run: node scripts/ci/pack-validate.mjs
+
+  ai-integration:
+    name: AI integration and packed consumers
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec turbo run build --filter=@liquidify/mcp...
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm check:ai
+      - run: pnpm --filter @liquidify/mcp exec vitest run --coverage
+      - run: pnpm check:ai:packed
+      - run: pnpm check:ai:audit
+      - name: Verify generated metadata freshness
+        run: |
+          for package in tokens motion glass react; do
+            pnpm exec tsx scripts/metadata/generate.mts "$package" --check
+          done

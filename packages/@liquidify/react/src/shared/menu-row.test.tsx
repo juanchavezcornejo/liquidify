@@ -11,7 +11,7 @@
  * Coverage target (ADR-0002): 100% line.
  *
  * Mutation probe (ADR-0002): drop the `if (disabled) return` guard in the
- * click handler — the "a disabled row does not run onPress" test goes red.
+ * click handler — the "a disabled row does not run onClick" test goes red.
  */
 
 /// <reference types="@testing-library/jest-dom" />
@@ -75,14 +75,14 @@ describe("MenuRow — role + selection", () => {
 
 describe("MenuRow — disabled", () => {
   it("marks aria-disabled + data-disabled and guards the click", () => {
-    const onPress = vi.fn()
-    render(<MenuRow label="Move" disabled index={0} active onPress={onPress} />)
+    const actionClick = vi.fn()
+    render(<MenuRow label="Move" disabled index={0} active onClick={actionClick} />)
     const row = screen.getByRole("menuitem")
     expect(row).toHaveAttribute("aria-disabled", "true")
     expect(row).toHaveAttribute("data-disabled")
     expect(row).toHaveClass("lq-picker-option--disabled")
     fireEvent.click(row)
-    expect(onPress).not.toHaveBeenCalled()
+    expect(actionClick).not.toHaveBeenCalled()
   })
 
   it("an enabled row has no aria-disabled/data-disabled", () => {
@@ -93,31 +93,31 @@ describe("MenuRow — disabled", () => {
   })
 
   it("a disabled row does not activate on Enter", () => {
-    const onPress = vi.fn()
-    render(<MenuRow label="Move" disabled index={0} active onPress={onPress} />)
+    const actionClick = vi.fn()
+    render(<MenuRow label="Move" disabled index={0} active onClick={actionClick} />)
     fireEvent.keyDown(screen.getByRole("menuitem"), { key: "Enter" })
-    expect(onPress).not.toHaveBeenCalled()
+    expect(actionClick).not.toHaveBeenCalled()
   })
 })
 
 describe("MenuRow — activation", () => {
-  it("runs onPress on click when enabled", () => {
-    const onPress = vi.fn()
-    render(<MenuRow label="Copy" index={0} active onPress={onPress} />)
+  it("runs onClick on click when enabled", () => {
+    const actionClick = vi.fn()
+    render(<MenuRow label="Copy" index={0} active onClick={actionClick} />)
     fireEvent.click(screen.getByRole("menuitem"))
-    expect(onPress).toHaveBeenCalledOnce()
+    expect(actionClick).toHaveBeenCalledOnce()
   })
 
   it("activates on Enter and on Space (a div has no native activation)", () => {
-    const onPress = vi.fn()
-    render(<MenuRow label="Copy" index={0} active onPress={onPress} />)
+    const actionClick = vi.fn()
+    render(<MenuRow label="Copy" index={0} active onClick={actionClick} />)
     const row = screen.getByRole("menuitem")
     fireEvent.keyDown(row, { key: "Enter" })
     fireEvent.keyDown(row, { key: " " })
-    expect(onPress).toHaveBeenCalledTimes(2)
+    expect(actionClick).toHaveBeenCalledTimes(2)
   })
 
-  it("a row with no onPress still guards cleanly on click + Enter", () => {
+  it("a row with no onClick still guards cleanly on click + Enter", () => {
     render(<MenuRow label="Copy" index={0} active />)
     const row = screen.getByRole("menuitem")
     expect(() => {

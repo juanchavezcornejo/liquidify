@@ -5,7 +5,6 @@
    selectors (enforced by scripts/checks/css_selector_leakage.py). */
 @import "../shared.css";
 
-/* ======================================================================== */
 /* Form / Section — LQ-tbd (the grouped-settings layout pair, spec          */
 /* ## Purpose): two DOM roots sharing one card-fill/radius vocabulary.      */
 /*                                                                          */
@@ -118,3 +117,5 @@
   padding-block: var(--lq-form-hf-vpad, var(--lq-space-8));
   padding-inline: var(--lq-form-hf-hpad, var(--lq-space-16));
 }
+
+/* ======================================================================== */
