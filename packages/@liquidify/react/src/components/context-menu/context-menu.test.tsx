@@ -11,7 +11,7 @@
  * Coverage target (ADR-0002): 100% line.
  *
  * Mutation probe (ADR-0002): drop the `setOpen(false)` after an item's
- * `onPress` (leave the menu open) — the "pressing an item closes the menu"
+ * `onClick` (leave the menu open) — the "pressing an item closes the menu"
  * test goes red.
  */
 
@@ -244,26 +244,30 @@ describe("ContextMenu — items", () => {
     expect(screen.getByRole("menuitem", { name: "Delete" })).toHaveAttribute("data-role", "destructive")
   })
 
-  it("item-press: runs onPress then closes the menu (uncontrolled)", () => {
-    const onPress = vi.fn()
+  it("item-press: runs onClick then closes the menu (uncontrolled)", () => {
+    const actionClick = vi.fn()
     const onOpenChange = vi.fn()
     render(
-      <ContextMenu items={[{ id: "copy", label: "Copy", onPress }]} defaultOpen onOpenChange={onOpenChange}>
+      <ContextMenu
+        items={[{ id: "copy", label: "Copy", onClick: actionClick }]}
+        defaultOpen
+        onOpenChange={onOpenChange}
+      >
         {source}
       </ContextMenu>,
     )
     fireEvent.click(screen.getByRole("menuitem", { name: "Copy" }))
-    expect(onPress).toHaveBeenCalledOnce()
+    expect(actionClick).toHaveBeenCalledOnce()
     expect(onOpenChange).toHaveBeenCalledWith(false)
     expect(screen.queryByRole("menu")).not.toBeInTheDocument()
   })
 
-  it("item-press runs item.onPress BEFORE the close onOpenChange(false)", () => {
+  it("item-press runs item.onClick BEFORE the close onOpenChange(false)", () => {
     const calls: string[] = []
     const onOpenChange = vi.fn(() => calls.push("close"))
     render(
       <ContextMenu
-        items={[{ id: "copy", label: "Copy", onPress: () => calls.push("press") }]}
+        items={[{ id: "copy", label: "Copy", onClick: () => calls.push("press") }]}
         defaultOpen
         onOpenChange={onOpenChange}
       >
@@ -274,7 +278,7 @@ describe("ContextMenu — items", () => {
     expect(calls).toEqual(["press", "close"])
   })
 
-  it("an item without onPress still closes on item-press", () => {
+  it("an item without onClick still closes on item-press", () => {
     render(
       <ContextMenu items={[{ id: "copy", label: "Copy" }]} defaultOpen>
         {source}
@@ -285,13 +289,13 @@ describe("ContextMenu — items", () => {
   })
 
   it("item-disabled: aria-disabled + data-disabled, click guarded, not activatable", () => {
-    const onPress = vi.fn()
+    const actionClick = vi.fn()
     const onOpenChange = vi.fn()
     render(
       <ContextMenu
         items={[
           { id: "copy", label: "Copy" },
-          { id: "delete", label: "Delete", disabled: true, onPress },
+          { id: "delete", label: "Delete", disabled: true, onClick: actionClick },
         ]}
         defaultOpen
         onOpenChange={onOpenChange}
@@ -303,7 +307,7 @@ describe("ContextMenu — items", () => {
     expect(del).toHaveAttribute("aria-disabled", "true")
     expect(del).toHaveAttribute("data-disabled")
     fireEvent.click(del)
-    expect(onPress).not.toHaveBeenCalled()
+    expect(actionClick).not.toHaveBeenCalled()
     expect(onOpenChange).not.toHaveBeenCalled()
     expect(screen.getByRole("menu")).toBeInTheDocument()
   })
@@ -891,5 +895,56 @@ describe("ContextMenu — source host (P0.B4)", () => {
     )
     fireEvent.click(screen.getByRole("button", { name: "Message bubble" }))
     expect(onClick).toHaveBeenCalledOnce()
+  })
+})
+
+// P1: the context-menu host must not consume native editing/activation keys.
+describe("ContextMenu — nested keyboard ownership", () => {
+  it.each([" ", "Enter"])("preserves %s on a nested input", (key) => {
+    render(
+      <ContextMenu items={ITEMS}>
+        <input aria-label="Message" />
+      </ContextMenu>,
+    )
+    expect(fireEvent.keyDown(screen.getByRole("textbox"), { key })).toBe(true)
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument()
+  })
+  it("preserves native keyboard activation of a nested button", async () => {
+    const user = (await import("@testing-library/user-event")).default.setup()
+    const actionClick = vi.fn()
+    render(
+      <ContextMenu items={ITEMS}>
+        <button type="button" onClick={actionClick}>
+          Action
+        </button>
+      </ContextMenu>,
+    )
+    screen.getByRole("button", { name: "Action" }).focus()
+    await user.keyboard("{Enter} ")
+    expect(actionClick).toHaveBeenCalledTimes(2)
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument()
+  })
+  it("respects a descendant's cancellation of the context-menu key", () => {
+    render(
+      <ContextMenu items={ITEMS}>
+        <input aria-label="Message" onKeyDown={(event) => event.preventDefault()} />
+      </ContextMenu>,
+    )
+    fireEvent.keyDown(screen.getByRole("textbox"), { key: "ContextMenu" })
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument()
+  })
+  it("still opens for a descendant's explicit context-menu key", () => {
+    render(
+      <ContextMenu items={ITEMS}>
+        <input aria-label="Message" />
+      </ContextMenu>,
+    )
+    fireEvent.keyDown(screen.getByRole("textbox"), { key: "ContextMenu" })
+    expect(screen.getByRole("menu")).toBeInTheDocument()
+  })
+  it("ignores host activation keys during IME composition", () => {
+    render(<ContextMenu items={ITEMS}>{source}</ContextMenu>)
+    fireEvent.keyDown(sourceHost(), { key: "Enter", isComposing: true, keyCode: 229 })
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument()
   })
 })

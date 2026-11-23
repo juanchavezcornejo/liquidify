@@ -2,6 +2,8 @@
 
 from pathlib import Path
 
+import pytest
+
 from scripts.checks.state_baselines import (
     GRANDFATHERED,
     REQUIRED_STATES,
@@ -52,6 +54,25 @@ class TestRun:
         assert len(reports) == 1
         assert "focused" in reports[0].message
         assert "disabled" not in reports[0].message
+
+
+@pytest.mark.parametrize("name", ["code-block", "navigation-stack"])
+def test_focus_only_compositions_still_require_focus_proof(monkeypatch, tmp_path, name):
+    _component(tmp_path, name)
+    monkeypatch.chdir(tmp_path)
+    reports = StateBaselines().run([])
+    assert len(reports) == 1
+    assert "focused" in reports[0].message
+    assert "disabled" not in reports[0].message
+    _baseline(tmp_path, name, f"{name}-focused")
+    assert StateBaselines().run([]) == []
+
+
+@pytest.mark.parametrize("name", ["code", "heading", "figure"])
+def test_semantic_compositions_have_no_interactive_states(monkeypatch, tmp_path, name):
+    _component(tmp_path, name)
+    monkeypatch.chdir(tmp_path)
+    assert StateBaselines().run([]) == []
 
 
 class TestRealTree:

@@ -188,6 +188,13 @@ export interface SlottableProps {
 export interface ControlProps<E extends HTMLElement = HTMLElement> extends LiquidBaseProps<E> {}
 
 /**
+ * Common contract for semantic compositions of existing library primitives.
+ * Compositions retain native attributes and refs without owning a control size,
+ * glass material or performance axis. See ADR-0030.
+ */
+export interface ComposedProps<E extends HTMLElement = HTMLElement> extends LiquidBaseProps<E> {}
+
+/**
  * The base for an interactive control that **adopts the system accent** via
  * `tint` (Toggle, Slider, Button) — the web analogue of SwiftUI's `.tint(_:)`.
  *

@@ -23,7 +23,7 @@
  * run through the shared {@link useControllableState} machine: `open`
  * (controlled), `defaultOpen` (uncontrolled seed, default `true` — a banner
  * passed no `open` renders visible), and `onOpenChange`, which fires once on
- * every close path (the dismiss control, or a `closesOnPress` action).
+ * every close path (the dismiss control, or a `closesOnClick` action).
  *
  * **A11y role by severity** (WAI-ARIA APG *Alert*): `warning` / `error` resolve
  * `role="alert"` (implicit assertive live region); `info` / `success` /
@@ -43,8 +43,8 @@
  * `role+label` — so two actions may share a visible `label`; a duplicate `id`
  * is a dev-time error (first occurrence wins) via the shared
  * {@link resolveCollection} contract. Unlike Alert, a banner action does **not**
- * auto-close: a plain press runs `onPress` only; a per-action
- * `closesOnPress: true` opts into undo-style close (`onPress` then
+ * auto-close: a plain press runs `onClick` only; a per-action
+ * `closesOnClick: true` opts into undo-style close (`onClick` then
  * `onOpenChange(false)`, in that order). A `disabled` action is Shape N — a
  * native `disabled` `<Button>` with no `aria-disabled`, hard-suppressed.
  *
@@ -63,13 +63,13 @@
  *   title="Upload failed"
  *   message="Check your connection and try again."
  *   status="error"
- *   actions={[{ id: "retry", label: "Retry", onPress: retry }]}
+ *   actions={[{ id: "retry", label: "Retry", onClick: retry }]}
  *   onOpenChange={setOpen}
  * />
  * ```
  */
 import { useGlass } from "@liquidify/glass"
-import { Children, type ReactElement, type ReactNode, type Ref, useId } from "react"
+import { Children, type MouseEvent, type ReactElement, type ReactNode, type Ref, useId } from "react"
 import { Icon } from "../../icon"
 import type { PresentationalProps } from "../../liquid-component-props"
 import { resolveCollection } from "../../shared/collection/collection"
@@ -79,7 +79,7 @@ import { Button } from "../button/button"
 
 export type { PresentationalProps } from "../../liquid-component-props"
 
-/** Severity axis — selects the default status glyph + accent colour (glyph/edge only). */
+/** Severity axis — selects the status glyph and accent across the surface wash, ring, rail, and action pills. */
 export type BannerStatus = "info" | "success" | "warning" | "error" | "neutral"
 
 /** The role of a {@link BannerAction} — mirrors Alert's role palette. */
@@ -165,16 +165,16 @@ export interface BannerAction {
   readonly label: string
   /** Semantic role: `default` (plain), `cancel` (dismiss), `destructive` (red). */
   readonly role?: BannerActionRole
-  /** Run when the action is activated. Fires at most once per press. */
-  readonly onPress?: () => void
+  /** Runs once with the native click event. preventDefault() cancels optional dismissal. */
+  readonly onClick?: (event: MouseEvent<HTMLButtonElement>) => void
   /** Disable the action — dimmed, not focusable, not activatable (Shape N). */
   readonly disabled?: boolean
   /**
-   * Opt-in per-action close: when `true`, `onPress` runs then `onOpenChange(false)`
-   * fires once, in that order. Default `false` — banner actions do not
+   * Opt-in per-action close: when `true`, `onClick` runs then `onOpenChange(false)`
+   * fires once unless the event is cancelled. Default `false` — banner actions do not
    * auto-close (unlike Alert).
    */
-  readonly closesOnPress?: boolean
+  readonly closesOnClick?: boolean
 }
 
 /** Props for {@link Banner}. */
@@ -192,14 +192,16 @@ export interface BannerProps extends PresentationalProps<HTMLDivElement> {
   readonly items?: readonly ReactNode[]
 
   /**
-   * Leading status glyph. An SF-Symbol-style name string or a node; when
-   * omitted a status-default glyph is derived from {@link BannerProps.status}.
+   * Leading decorative content, rendered as supplied. Strings are literal text,
+   * not icon registry names; use `<Icon name="info.circle" />` for a named glyph.
+   * When omitted a status-default glyph is derived from {@link BannerProps.status}.
    */
   readonly icon?: string | ReactNode
 
   /**
-   * Severity axis — selects the default glyph + accent colour (glyph/edge
-   * only, never a full-surface wash, ADR-0019) and the derived a11y `role`.
+   * Severity axis — selects the default glyph, the accent applied to the
+   * translucent surface wash, perimeter ring, rail, and action pills, and the
+   * derived a11y `role`. Glyph shape and text also communicate severity.
    *
    * @defaultValue `"info"`
    */
@@ -234,7 +236,7 @@ export interface BannerProps extends PresentationalProps<HTMLDivElement> {
    */
   readonly defaultOpen?: boolean
 
-  /** Fires with the next boolean on every close path (dismiss, or `closesOnPress` action). */
+  /** Fires with the next boolean on every close path (dismiss, or `closesOnClick` action). */
   readonly onOpenChange?: (open: boolean) => void
 
   /**
@@ -254,9 +256,9 @@ export interface BannerProps extends PresentationalProps<HTMLDivElement> {
   readonly dismissLabel?: string
 
   /**
-   * Custom dismiss glyph — an SF-Symbol-style name string or a node (the
-   * `Image(systemName:)` analogue, mirroring {@link BannerProps.icon}); when
-   * omitted the default self-drawn `xmark` cross renders. Purely visual: the
+   * Custom dismiss content, rendered as supplied. Strings are literal text;
+   * use `<Icon name="xmark" />` for a named glyph. When omitted the default
+   * self-drawn cross renders. Purely visual: the
    * control keeps its `aria-label` ({@link BannerProps.dismissLabel}) either way.
    */
   readonly dismissIcon?: string | ReactNode
@@ -405,9 +407,9 @@ export const Banner = ({
                   role={actionRole === "default" ? undefined : actionRole}
                   className="lq-banner-action"
                   disabled={action.disabled}
-                  onClick={() => {
-                    action.onPress?.()
-                    if (action.closesOnPress) setOpen(false)
+                  onClick={(event) => {
+                    action.onClick?.(event)
+                    if (!event.defaultPrevented && action.closesOnClick) setOpen(false)
                   }}
                 >
                   {action.label}

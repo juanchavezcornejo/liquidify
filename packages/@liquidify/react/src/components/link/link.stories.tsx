@@ -226,3 +226,11 @@ const renderPage: Story["render"] = (rawArgs) => {
 
 // Default — the full Link surface tour (inline + glass variants across axes).
 export const Default: Story = { render: renderPage }
+
+export const InlineAction: Story = {
+  render: () => (
+    <Link as="button" onClick={() => {}}>
+      Inline action
+    </Link>
+  ),
+}

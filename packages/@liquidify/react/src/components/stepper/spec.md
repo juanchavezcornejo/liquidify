@@ -29,17 +29,18 @@ not a sliding lens.
 
 ## Anatomy
 
-The root is a focusable `<div role="spinbutton">` carrying the accessible value
+In value mode the root is a focusable `<div role="spinbutton">` carrying the accessible value
 attributes and keyboard handler — mirroring Slider's choice of a role-bearing
 `<div>` over a native element, which would forfeit the glass capsule rendering.
 `ref` is typed `Ref<HTMLDivElement>` (charter §4) and attaches to this
-`role="spinbutton"` root — the semantic root, not the glass capsule.
+root — the semantic root, not the glass capsule, in both modes.
 The root carries `aria-valuenow` (= current value), `aria-valuemin` (= `min`),
 `aria-valuemax` (= `max`), optional `aria-valuetext`, `aria-disabled` when
 disabled, and a required accessible name (`aria-label` or `aria-labelledby`).
-For callback-only mode (no value binding) the `aria-valuenow` / `aria-valuemin`
-/ `aria-valuemax` attributes are omitted, matching the iOS a11y tree `val=null`
-behaviour.
+Callback-only mode uses the same root div as a labelled `role="group"` with
+`tabIndex={-1}`. No numeric value attributes are announced. Its available native
+segment buttons receive Tab focus and Enter/Space activation; a segment whose
+callback is absent is disabled and excluded from Tab order.
 
 An optional **visible label** (`children`) renders first, as a
 `<span class="lq-stepper-label lq-text">` produced by the `Text` primitive
@@ -164,6 +165,19 @@ thin capsule never falls below the touch floor.
 
 ## Interaction
 
+Arithmetic overflow never emits a non-finite value. Increment/PageUp saturates
+to a finite maximum when supplied; decrement/PageDown saturates to a finite
+minimum. Without that directional bound, overflow leaves the current value
+unchanged and emits no change. Ordinary finite clamping remains unchanged.
+
+
+Disabling during an active pointer press cancels that press. Re-enabling before
+the same pointer is released does not revive its eventual native click. A new
+pointer press or keyboard activation works normally. Every pointer editing
+start is balanced on release, cancellation, disable, or unmount; keyboard
+changes do not emit pointer editing callbacks.
+
+
 - **controlled: yes.** VALUE-bearing controlled triad (ADR-0015):
   numeric `value` (controlled), `defaultValue` (uncontrolled seed, default = `min`
   when bounded, or `0` when unbounded), `onChange(next: number)`. Passing `value`
@@ -191,8 +205,9 @@ thin capsule never falls below the touch floor.
   `disabled`), the tap is a no-op.
 - **Callback-only mode** (`StepperCallbackProps`, inferred from `onIncrement`/
   `onDecrement`): `onIncrement` fires on `+` press, `onDecrement` fires on `−`
-  press; no internal value or bound-clamping applies; both segments are always
-  enabled.
+  press; no internal value or bound-clamping applies. Each supplied action is a
+  native Tab stop activated once by Enter or Space. An absent callback disables
+  its segment without changing capsule geometry, tokens, or appearance.
 - **Press feedback** (HIG design intent, ADR-0005): a brief per-segment press
   highlight + spring settle driven by `GlassPrimitive` on the capsule. The pressed
   segment's glass layer activates the engine's press-state idle mode.
@@ -200,7 +215,7 @@ thin capsule never falls below the touch floor.
   no component-specific motion work.
 - **Autorepeat (press-and-hold):** not shipped in v1 (deferred; see Out of scope).
   Single-step-per-press only.
-- **Keyboard** (WAI-ARIA APG spinbutton pattern, ADR-0017): on the `role="spinbutton"`
+- **Value-mode keyboard** (WAI-ARIA APG spinbutton pattern, ADR-0017): on the `role="spinbutton"`
   root, `↑` increments by `step`; `↓` decrements by `step`; `Home` sets to the
   COERCED-FINITE lower bound (if bounded — a no-op when `min` is undefined,
   `NaN`, or non-finite); `End` sets to the coerced-finite upper bound (if
@@ -219,7 +234,7 @@ thin capsule never falls below the touch floor.
 
 ## Accessibility
 
-- **WAI-ARIA spinbutton pattern** (ADR-0017): the interactive root is a focusable
+- **Value-mode WAI-ARIA spinbutton pattern** (ADR-0017): the interactive root is a focusable
   `<div role="spinbutton" tabIndex={0}>`. Choosing `role="spinbutton"` over two
   literal `<button>` elements provides keyboard arrow-key value editing consistent
   with Slider's `role="slider"` precedent (Option A from the a11y brief). The root
@@ -258,9 +273,13 @@ thin capsule never falls below the touch floor.
   | `PageDown` | Decrement by `step × 10` |
   | `Tab` | Move focus to / from the control |
 
-- **Callback-only mode:** `aria-valuenow`, `aria-valuemin`, `aria-valuemax` are
-  omitted; the segment buttons are always active; `role="spinbutton"` is preserved
-  on the root for structural consistency.
+- **Callback-only mode:** the labelled root uses `role="group"` rather than a
+  value-less spinbutton, and has no numeric ARIA attributes. Each supplied
+  callback has one native button Tab stop. Enter/Space invokes that callback
+  once. A missing callback makes only its own segment disabled and untabbable;
+  whole-control `disabled` removes both actions. The root div ref is unchanged.
+  The same existing capsule focus ring appears while either segment has
+  keyboard-visible focus, including forced-colors mode.
 - **Disabled:** `aria-disabled="true"` on the root; `tabIndex={-1}` on the root;
   `disabled` attribute on each segment button; `data-disabled` styling hook;
   `pointer-events: none`. Both segments are inert.

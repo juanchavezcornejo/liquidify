@@ -17,6 +17,7 @@ from scripts.checks._component_ast import effective_props, extract, is_impl, pas
 from scripts.lib.report import CheckReport
 
 CONTROLLED_RE = re.compile(r"controlled\s*:\s*yes", re.IGNORECASE)
+AXIS_RE = re.compile(r"^\s*controlled-axis:\s*([A-Za-z]\w*)\s*/\s*([A-Za-z]\w*)\s*/\s*([A-Za-z]\w*)\s*$", re.MULTILINE)
 
 
 class ControlledProps(Checker):
@@ -39,8 +40,17 @@ class ControlledProps(Checker):
                 spec_text = spec.read_text(encoding="utf-8")
             except (OSError, UnicodeDecodeError):
                 continue
-            if not CONTROLLED_RE.search(spec_text):
-                continue  # not declared value-bearing
+            primary = bool(CONTROLLED_RE.search(spec_text))
+            axes = AXIS_RE.findall(spec_text)
+            declarations = re.findall(r"^\s*controlled-axis:.*$", spec_text, re.MULTILINE)
+            if len(declarations) != len(axes):
+                report.add(self.name, "controlled-axis requires axis / defaultAxis / onAxisChange (ADR-0015).", file=spec.as_posix(), severity="error")
+            for axis, default, callback in axes:
+                capitalized = axis[0].upper() + axis[1:]
+                if default != f"default{capitalized}" or callback != f"on{capitalized}Change":
+                    report.add(self.name, f"secondary `{axis}` must use default{capitalized} / on{capitalized}Change (ADR-0015).", file=spec.as_posix(), severity="error")
+            if not primary and not axes:
+                continue  # no state contract declared
 
             try:
                 facts = extract(path)
@@ -66,6 +76,13 @@ class ControlledProps(Checker):
             for arm in arms:
                 props |= effective_props(path, arm, facts)
             posix = path.as_posix()
+
+            for axis in axes:
+                for name in axis:
+                    if name not in props:
+                        report.add(self.name, f"declared state axis must expose `{name}` (ADR-0015).", file=posix, severity="error")
+            if not primary:
+                continue
 
             if not ({"value", "checked"} & props):
                 report.add(

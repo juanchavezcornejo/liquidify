@@ -1,0 +1,14 @@
+{
+  "$schema": "../../../component-documentation/page.schema.json",
+  "schemaVersion": 2,
+  "slug": "panel",
+  "title": "Panel",
+  "summary": "Panel documentation is being prepared.",
+  "status": "draft",
+  "sections": [],
+  "examples": [],
+  "figures": [],
+  "props": [],
+  "tokens": [],
+  "related": []
+}

@@ -5,7 +5,6 @@
    selectors (enforced by scripts/checks/css_selector_leakage.py). */
 @import "../shared.css";
 
-/* ======================================================================== */
 /* Banner (LQ-751) — inline, non-modal status / notification card.           */
 /*                                                                           */
 /* An accent-tinted glass card: a leading decorative rail (accent cap, the    */
@@ -251,3 +250,5 @@
     transform: translateY(0);
   }
 }
+
+/* ======================================================================== */

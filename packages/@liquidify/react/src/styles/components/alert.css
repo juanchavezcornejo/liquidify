@@ -5,7 +5,6 @@
    selectors (enforced by scripts/checks/css_selector_leakage.py). */
 @import "../shared.css";
 
-/* ======================================================================== */
 /* Alert (LQ-730) — modal alert dialog card.                                 */
 /*                                                                           */
 /* The glass card centered inside Overlay's scrim. Bold title, optional      */
@@ -119,3 +118,5 @@
 .lq-alert-actions[data-layout="row"] .lq-alert-action {
   flex: 1;
 }
+
+/* ======================================================================== */

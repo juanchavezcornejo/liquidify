@@ -1,0 +1,50 @@
+{
+  "Template paragraph": {
+    "scope": "json",
+    "prefix": "lq-prose",
+    "body": [
+      "{\"kind\":\"prose\",\"content\":[{\"kind\":\"text\",\"text\":\"${1:Explain the decision.}\"}]}"
+    ],
+    "description": "Structured paragraph for a component template"
+  },
+  "Template topic": {
+    "scope": "json",
+    "prefix": "lq-topic",
+    "body": [
+      "{\"id\":\"${1:topic}\",\"title\":\"${2:Topic}\",\"role\":\"topic\",\"blocks\":[$0]}"
+    ],
+    "description": "Optional middle section"
+  },
+  "Template generated fact": {
+    "scope": "json",
+    "prefix": "lq-fact",
+    "body": [
+      "{\"kind\":\"fact\",\"reference\":{\"kind\":\"prop\",\"name\":\"${1:children}\",\"field\":\"${2|type,default,required|}\"}}"
+    ],
+    "description": "Read-only generated prop fact"
+  },
+  "Template example": {
+    "scope": "json",
+    "prefix": "lq-example",
+    "body": [
+      "{\"kind\":\"example\",\"id\":\"${1:basic}\"}"
+    ],
+    "description": "Reference a runnable example"
+  },
+  "Template Apple source": {
+    "scope": "json",
+    "prefix": "lq-source",
+    "body": [
+      "{\"sourceId\":\"${1:apple-hig-text-fields}\",\"relationship\":\"${2|direct,related|}\",\"rationale\":\"${3:Explain the developer decision this supports.}\",\"adaptation\":\"${4:Explain the native-to-web differences.}\",\"headings\":[\"${5:Best practices}\"]}"
+    ],
+    "description": "Source-backed link only; retrieve and read selected official sections first"
+  },
+  "Template related guidance": {
+    "scope": "json",
+    "prefix": "lq-related",
+    "body": [
+      "{\"title\":\"${1:Text input}\",\"href\":\"${2:/docs/building-blocks/components/text-input}\",\"description\":[{\"kind\":\"text\",\"text\":\"${3:for choosing an appropriate entry control.}\"}]}"
+    ],
+    "description": "Natural link continuation; spacing is generated"
+  }
+}

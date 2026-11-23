@@ -44,6 +44,7 @@ const firePointer = (
   init: { clientX?: number; pointerId?: number; buttons?: number } = {},
 ): void => {
   const ev = createEvent[kind](el, { pointerId: init.pointerId ?? 1 })
+  Object.defineProperty(ev, "pointerId", { value: init.pointerId ?? 1 })
   if (init.clientX !== undefined) Object.defineProperty(ev, "clientX", { value: init.clientX })
   if (init.buttons !== undefined) Object.defineProperty(ev, "buttons", { value: init.buttons })
   fireEvent(el, ev)
@@ -184,12 +185,12 @@ describe("Slider — states", () => {
 })
 
 // ---------------------------------------------------------------------------
-// 3. Tint — default is blue (HIG slider fill); tint prop drives data-tint
+// 3. Tint — default follows the app accent; tint prop drives data-tint
 // ---------------------------------------------------------------------------
 describe("Slider — tint", () => {
-  it("default tint is blue via data-tint (systemBlue fill, unlike Toggle's green)", () => {
+  it("defaults to the app accent via data-tint, matching prominent buttons", () => {
     render(labelled())
-    expect(screen.getByRole("slider", NAME)).toHaveAttribute("data-tint", "blue")
+    expect(screen.getByRole("slider", NAME)).toHaveAttribute("data-tint", "accent")
   })
 
   const tints = ["blue", "green", "red", "orange", "purple", "gray"] as const
@@ -932,4 +933,79 @@ describeControlledStateContract<number>({
       },
     },
   ],
+})
+
+describe("P2 Slider pointer ownership", () => {
+  it("ignores idle and duplicate end edges", () => {
+    const edit = vi.fn()
+    render(labelled({ onEditingChanged: edit }))
+    const slider = screen.getByRole("slider", NAME)
+    firePointer(slider, "pointerUp")
+    firePointer(slider, "pointerCancel")
+    expect(edit).not.toHaveBeenCalled()
+    firePointer(slider, "pointerDown", { pointerId: 1, clientX: 20 })
+    firePointer(slider, "pointerUp", { pointerId: 1 })
+    firePointer(slider, "pointerCancel", { pointerId: 1 })
+    expect(edit.mock.calls).toEqual([[true], [false]])
+  })
+  it("does not accept movement or termination from a different pointer", () => {
+    const change = vi.fn(),
+      edit = vi.fn()
+    render(labelled({ onChange: change, onEditingChanged: edit }))
+    const slider = screen.getByRole("slider", NAME)
+    firePointer(slider, "pointerDown", { pointerId: 1, clientX: 20 })
+    change.mockClear()
+    firePointer(slider, "pointerMove", { pointerId: 2, clientX: 80, buttons: 1 })
+    firePointer(slider, "pointerUp", { pointerId: 2 })
+    expect(change).not.toHaveBeenCalled()
+    expect(edit.mock.calls).toEqual([[true]])
+    firePointer(slider, "pointerUp", { pointerId: 1 })
+    expect(edit.mock.calls).toEqual([[true], [false]])
+  })
+  it("balances editing once on disable and does not resurrect the gesture", () => {
+    const edit = vi.fn(),
+      change = vi.fn()
+    const view = render(labelled({ onEditingChanged: edit, onChange: change }))
+    const slider = screen.getByRole("slider", NAME)
+    firePointer(slider, "pointerDown", { pointerId: 1, clientX: 20 })
+    change.mockClear()
+    view.rerender(labelled({ disabled: true, onEditingChanged: edit, onChange: change }))
+    firePointer(slider, "pointerUp", { pointerId: 1 })
+    view.rerender(labelled({ onEditingChanged: edit, onChange: change }))
+    firePointer(slider, "pointerMove", { pointerId: 1, clientX: 90, buttons: 1 })
+    expect(edit.mock.calls).toEqual([[true], [false]])
+    expect(change).not.toHaveBeenCalled()
+  })
+})
+
+it("P2 Slider lost capture ends its owned gesture once and ignores idle movement", () => {
+  const edit = vi.fn(),
+    change = vi.fn()
+  render(labelled({ onEditingChanged: edit, onChange: change }))
+  const slider = screen.getByRole("slider", NAME)
+  firePointer(slider, "pointerMove", { pointerId: 1, clientX: 90, buttons: 1 })
+  expect(change).not.toHaveBeenCalled()
+  firePointer(slider, "pointerDown", { pointerId: 1, clientX: 20 })
+  const lost = createEvent.lostPointerCapture(slider)
+  Object.defineProperty(lost, "pointerId", { value: 1 })
+  fireEvent(slider, lost)
+  firePointer(slider, "pointerUp", { pointerId: 1 })
+  expect(edit.mock.calls).toEqual([[true], [false]])
+  expect(slider).toHaveAttribute("data-state", "idle")
+})
+
+describe("P3 tiny finite Slider domains", () => {
+  it.each([
+    [1e-18, 2e-18, 1.5e-18],
+    [-2e-18, -1e-18, -1.5e-18],
+    [-1e-18, 1e-18, 5e-19],
+  ])("preserves a finite interior value in [%s,%s]", (min, max, value) => {
+    render(<Slider aria-label="Tiny" min={min} max={max} defaultValue={value} />)
+    const slider = screen.getByRole("slider", { name: "Tiny" })
+    expect(Number(slider.getAttribute("aria-valuenow"))).toBe(value)
+    fireEvent.keyDown(slider, { key: "End" })
+    expect(Number(slider.getAttribute("aria-valuenow"))).toBe(max)
+    fireEvent.keyDown(slider, { key: "Home" })
+    expect(Number(slider.getAttribute("aria-valuenow"))).toBe(min)
+  })
 })

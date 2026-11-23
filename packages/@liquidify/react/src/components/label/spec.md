@@ -144,6 +144,15 @@ reaches it structurally via `LabelProps["labelProps"]`.
 
 ### SwiftUI → React prop map
 
+`as` changes only the primitive title's inner Text element. Both enclosing
+wrappers remain spans; `ref` always targets the outer span. The accepted
+TextElement union is retained for compatibility. Choose phrasing content such
+as `span`, `strong`, or `code` inside this composition; block elements and
+`figcaption` do not fit these wrappers' HTML content model. For headings or
+figure captions, compose the appropriate Heading/Figure outside Label instead.
+Rich title content passes through unchanged and remains caller-owned. No root
+polymorphism or automatic restructuring is implied.
+
 | SwiftUI init / modifier (verbatim signature) | React prop / shape | Notes |
 |---|---|---|
 | `init(_ titleKey:, systemImage name:)` / `init<S>(_ title:, systemImage name:)` | `<Label title="Settings" icon={<Icon name="gear" />} />` | The two SF-Symbol convenience inits collapse to one `title` + one `icon` prop; `icon` accepts any `ReactNode` (not a name string) so the caller supplies a rendered `Icon`/custom glyph rather than a symbol-name lookup. |

@@ -29,6 +29,53 @@ afterEach(() => {
   cleanup()
 })
 
+describe("ProgressIndicator — explicit naming and React 19 refs", () => {
+  it("requires explicit naming for primitive and rich visible labels", () => {
+    render(
+      <>
+        <ProgressIndicator>Loading</ProgressIndicator>
+        <ProgressIndicator>
+          <strong>Uploading</strong>
+        </ProgressIndicator>
+      </>,
+    )
+    for (const indicator of screen.getAllByRole("progressbar")) expect(indicator).toHaveAccessibleName("")
+  })
+
+  it("keeps native naming precedence and independent caller-owned IDs", () => {
+    render(
+      <>
+        <ProgressIndicator aria-label="Fallback" aria-labelledby="upload-progress-label">
+          <strong id="upload-progress-label">Uploading</strong>
+        </ProgressIndicator>
+        <ProgressIndicator aria-label="Download">50%</ProgressIndicator>
+        <ProgressIndicator aria-label="Background task" />
+      </>,
+    )
+    expect(screen.getByRole("progressbar", { name: "Uploading" })).toBeInTheDocument()
+    expect(screen.getByRole("progressbar", { name: "Download" })).toBeInTheDocument()
+    expect(screen.getByRole("progressbar", { name: "Background task" })).toBeInTheDocument()
+  })
+
+  it("keeps a stable ref attached across updates and runs each replacement cleanup once", () => {
+    const firstCleanup = vi.fn()
+    const secondCleanup = vi.fn()
+    const first = vi.fn((_node: HTMLDivElement | null) => firstCleanup)
+    const second = vi.fn((_node: HTMLDivElement | null) => secondCleanup)
+    const { rerender, unmount } = render(<ProgressIndicator aria-label="Upload" value={0.1} ref={first} />)
+    const node = screen.getByRole("progressbar")
+    rerender(<ProgressIndicator aria-label="Upload" value={0.7} ref={first} />)
+    expect(first).toHaveBeenCalledExactlyOnceWith(node)
+    expect(firstCleanup).not.toHaveBeenCalled()
+    rerender(<ProgressIndicator aria-label="Upload" value={0.9} ref={second} />)
+    expect(firstCleanup).toHaveBeenCalledTimes(1)
+    expect(second).toHaveBeenCalledExactlyOnceWith(node)
+    unmount()
+    expect(firstCleanup).toHaveBeenCalledTimes(1)
+    expect(secondCleanup).toHaveBeenCalledTimes(1)
+  })
+})
+
 // ---------------------------------------------------------------------------
 // 1. ARIA progressbar contract
 // ---------------------------------------------------------------------------

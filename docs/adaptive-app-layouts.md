@@ -1,6 +1,6 @@
 # Adaptive Apple-style app layouts
 
-AdaptiveAppLayout and its bar/region primitives now ship in `@liquidify/react`.
+NavigationSplitView and its bar/region primitives now ship in `@liquidify/react`.
 The library defaults to pinned bars; the existing ReadingLibrary stories explicitly
 select minimization. See [the public composition guide](./adaptive-layout-api.md) for
 controlled state, independent interactions, custom shells, and package imports.
@@ -8,13 +8,13 @@ controlled state, independent interactions, custom shells, and package imports.
 The sections below describe the ReadingLibrary recipe, including its optional
 application policies. They are not mandatory behavior of the exported layout.
 
-The working examples are in Storybook under **Templates / Adaptive app layout**. Start the playground with `pnpm --filter @liquidify/playground dev`, then open:
+The working examples are in Storybook under **Templates / Navigation split view**. Start the playground with `pnpm --filter @liquidify/playground dev`, then open:
 
-- [Adaptive](http://localhost:6006/?path=/story/templates-adaptive-app-layout--adaptive): mobile navigation morphs into a destination capsule and secondary actions into an expansion button. Upward scrolling or activating a compact control restores the regions. Wide layouts stay expanded by default.
-- [Scroll minimize](http://localhost:6006/?path=/story/templates-adaptive-app-layout--scroll-minimize): the same behavior with presentation-state and callback counts.
-- [Minimize custom regions](http://localhost:6006/?path=/story/templates-adaptive-app-layout--minimize-custom-regions): an uncontrolled search draft survives minimization; controls exercise configuration, route, and short-content changes.
-- [Immersive](http://localhost:6006/?path=/story/templates-adaptive-app-layout--immersive): top controls slide up and bottom controls slide down. An open sidebar and its controls stay intact; a collapsed sidebar's toggle slides with the top controls. Upward scrolling, bar focus, or reaching the bottom restores hidden bars.
-- [Always visible](http://localhost:6006/?path=/story/templates-adaptive-app-layout--always-visible): mobile controls remain present.
+- [Adaptive](http://localhost:6006/?path=/story/templates-navigation-split-view--adaptive): mobile navigation morphs into a destination capsule and secondary actions into an expansion button. Upward scrolling or activating a compact control restores the regions. Wide layouts stay expanded by default.
+- [Scroll minimize](http://localhost:6006/?path=/story/templates-navigation-split-view--scroll-minimize): the same behavior with presentation-state and callback counts.
+- [Minimize custom regions](http://localhost:6006/?path=/story/templates-navigation-split-view--minimize-custom-regions): an uncontrolled search draft survives minimization; controls exercise configuration, route, and short-content changes.
+- [Immersive](http://localhost:6006/?path=/story/templates-navigation-split-view--immersive): top controls slide up and bottom controls slide down. An open sidebar and its controls stay intact; a collapsed sidebar's toggle slides with the top controls. Upward scrolling, bar focus, or reaching the bottom restores hidden bars.
+- [Always visible](http://localhost:6006/?path=/story/templates-navigation-split-view--always-visible): mobile controls remain present.
 
 Resize the preview to compare compact and wide layouts. Each uses the same content and navigation state. Search, reversing the collection, opening a book, saving it, switching destinations, and toggling the desktop sidebar work. The books and excerpt are fictional demo content; saved state lasts for the mounted session.
 
@@ -27,7 +27,7 @@ Resize the preview to compare compact and wide layouts. Each uses the same conte
 | Reader, photo viewer, map | Edge-to-edge content with optional hiding of actions | Large content canvas with grouped corner actions; optional inspector |
 | Settings or a short form | Stable navigation and visible completion action | Sidebar or grouped content with stable toolbar |
 
-This implementation demonstrates the first pattern, plus a reader and an optional immersive policy. A three-column split view and inspector are possible extensions, not implemented features.
+The ReadingLibrary recipe demonstrates the first pattern, plus a reader and an optional immersive policy. The public NavigationSplitView also supports sidebar/content/detail columns and compact stack navigation; an inspector remains outside this recipe.
 
 ## Apple guidance and the web translation
 
@@ -47,13 +47,14 @@ This implementation demonstrates the first pattern, plus a reader and an optiona
 
 ## Reusing the template
 
-Import `AdaptiveAppLayout` from `@liquidify/react` and load
+Import `NavigationSplitView` from `@liquidify/react` and load
 `@liquidify/react/styles.css`. The playground file is a compatibility adapter for
 legacy scroll callbacks and the `minimize` options object. `ReadingLibrary.tsx`
 and its CSS are application examples only. No layout source copying is required.
 
 ```tsx
-<AdaptiveAppLayout
+<NavigationSplitView
+  compactPresentation="modal"
   appName="My library"
   title="Collection"
   navigation={<MyDestinationLinks />}
@@ -63,7 +64,7 @@ and its CSS are application examples only. No layout source copying is required.
   scrollBehavior="minimize"
 >
   <CollectionContent />
-</AdaptiveAppLayout>
+</NavigationSplitView>
 ```
 
 The consumer controls selection and routing. Destination controls use `lq-adaptive-destination` and `aria-current="page"` for the active route. In a routed app, use real links, for example Liquidify `Button asChild` around a router link. Keep destinations few enough to fit the compact bar; place secondary destinations elsewhere. The layout owns the main landmark, so children must not contain another `main`.
@@ -93,8 +94,8 @@ const actions = (
     expandLabel="Expand actions"
     compactIcon={<Icon name="square-grid-2x2" />}
     items={[
-      { id: "search", content: <Button variant="glass" onPress={openSearch}>Search</Button> },
-      { id: "sort", content: <Button variant="glass" onPress={sort}>Sort</Button> },
+      { id: "search", content: <Button variant="glass" onClick={openSearch}>Search</Button> },
+      { id: "sort", content: <Button variant="glass" onClick={sort}>Sort</Button> },
     ]}
   />
 )
@@ -114,16 +115,17 @@ Apple's [custom glass APIs](https://developer.apple.com/documentation/swiftui/ap
 
 ### Optional bar regions
 
-Set `visualDebug` on `AdaptiveAppLayout` or standalone `BarLayout` to show red dotted outlines on the root and all descendant elements. It defaults to `false`. Outlines preserve layout sizes and animation measurements. Both Storybook examples expose the toggle and a **Visual debug** story. The package styles include the visual debug rules.
+Set `visualDebug` on `NavigationSplitView` or standalone `BarLayout` to show red dotted outlines on the root and all descendant elements. It defaults to `false`. Outlines preserve layout sizes and animation measurements. Both Storybook examples expose the toggle and a **Visual debug** story. The package styles include the visual debug rules.
 
-Use `separation="compact" | "regular" | "spacious"` on `AdaptiveAppLayout` to select shared toolbar and sidebar outer spacing: the 8, 16, or 24 spacing token respectively. The default is `regular`. Safe-area insets are respected, and sidebar panel spacing and the closed toggle's reserved space derive from the same value. Storybook exposes the prop and compact/spacious debug examples.
+Use `separation="compact" | "regular" | "spacious"` on `NavigationSplitView` to select shared toolbar and sidebar outer spacing: the 8, 16, or 24 spacing token respectively. The default is `regular`. Safe-area insets are respected, and sidebar panel spacing and the closed toggle's reserved space derive from the same value. Storybook exposes the prop and compact/spacious debug examples.
 
 `gap` uses the same `compact` (8), `regular` (16), and `spacious` (24) options, defaulting to `compact`. It controls spacing between slots and action controls, independently of outer `separation`. Set it on the shell for both bars, or override it through `topBar.gap` / `bottomBar.gap`. Standalone `BarLayout` also accepts it. The sidebar toggle-to-toolbar distance follows the top bar's gap; the panel-to-toggle distance follows the shell gap. Both shell bars grow their centers by default. Side scroll regions include paint gutters for hover scaling and focus rings, and center controls allow visible overflow.
 
-Copy `AppBar.tsx`, `BarLayout.tsx`, and `bar-layout.css` alongside the shell. Both bars use the same `AppBar` composition: a native `header` or `footer` containing one `BarLayout` with optional slots. Both semantic bar containers span their available viewport region and apply `separation` as inner padding, so their bounds and alignment behave consistently. The desktop sidebar is a sibling `aside`, while page content lives in `main`. The standalone placement primitive also works independently of glass and scrolling. Both `topBar` and `bottomBar` accept the same configuration:
+Import the public `AppBar` and `BarLayout` components when composing an alternative shell. Both bars use the same `AppBar` composition: a native `header` or `footer` containing one `BarLayout` with optional slots. Both semantic bar containers span their available viewport region and apply `separation` as inner padding, so their bounds and alignment behave consistently. The desktop sidebar is a sibling `aside`, while page content lives in `main`. The standalone placement primitive also works independently of glass and scrolling. Both `topBar` and `bottomBar` accept the same configuration:
 
 ```tsx
-<AdaptiveAppLayout
+<NavigationSplitView
+  compactPresentation="modal"
   appName="Library"
   title="Collection"
   navigation={<MyDestinationLinks />}
@@ -131,7 +133,7 @@ Copy `AppBar.tsx`, `BarLayout.tsx`, and `bar-layout.css` alongside the shell. Bo
   bottomBar={{ start: <PreviousAction />, end: <NextAction /> }}
 >
   <CollectionContent />
-</AdaptiveAppLayout>
+</NavigationSplitView>
 ```
 
 `start`, `center`, and `end` are all optional. They occupy physical left, center, and right regions. Side controls retain DOM and keyboard order; right alignment does not reverse text. Side regions can shrink and scroll horizontally to keep actions reachable. The middle stays geometrically centered despite unequal side content.
@@ -160,11 +162,11 @@ Interactive primitive examples are under **Templates / Bar layout** (three slots
 - `env(safe-area-inset-*)` requires the host's appropriate viewport setup (including `viewport-fit=cover` on iOS). Browser address bars and the on-screen keyboard remain browser-controlled. Validate those on physical devices before production.
 - A production app must provide route/history integration, persistence, application-specific navigation focus management, and real content. The example is intentionally self-contained.
 
-Verification: playground typecheck and static Storybook build; Chromium/WebKit/Firefox interaction tests in `apps/playground/src/layouts/adaptive-app-layout.e2e.spec.ts` and `scroll-minimize.e2e.spec.ts`. Captured frames are inspection artifacts, not a claim of native SwiftUI pixel parity or physical-device Safari validation.
+Verification: playground typecheck and static Storybook build; Chromium/WebKit/Firefox interaction tests in `apps/playground/src/layouts/navigation-split-view.e2e.spec.ts` and `scroll-minimize.e2e.spec.ts`. Captured frames are inspection artifacts, not a claim of native SwiftUI pixel parity or physical-device Safari validation.
 
 ## Action comparisons in both bars
 
-The [Both bars · Four-layout action comparisons story](http://localhost:6006/?path=/story/templates-adaptive-app-layout--both-bars-action-comparison)
+The [Both bars · Four-layout action comparisons story](http://localhost:6006/?path=/story/templates-navigation-split-view--both-bars-action-comparison)
 places the same expandable-action composition in both `topBar.center` and
 `bottomBar.center`. Each bar contains upward/downward stacks and rows with two
 actions per example. All eight instances have independent state and focus recovery.
@@ -179,7 +181,7 @@ and motion renderer are unchanged. The shared playground composition lives in
 
 ### Library with compact morphing actions
 
-[Both bars without sidebar · Morphing actions](http://localhost:6006/?path=/story/templates-adaptive-app-layout--both-bars-without-sidebar-morphing-actions)
+[Both bars without sidebar · Morphing actions](http://localhost:6006/?path=/story/templates-navigation-split-view--both-bars-without-sidebar-morphing-actions)
 uses the same `ReadingLibrary` template as **Both bars without sidebar**, with
 `bothBars`, `showSidebar={false}`, and `morphingActions` enabled. Navigation,
 search, book cards, reading details, and scroll minimization remain available.

@@ -47,10 +47,11 @@
  * </Link>
  * ```
  */
-import type { MouseEvent, ReactElement, ReactNode, Ref } from "react"
+import type { AnchorHTMLAttributes, ButtonHTMLAttributes, MouseEvent, ReactElement, ReactNode, Ref } from "react"
 import type { SizedControlProps, TintableControlProps } from "../../liquid-component-props"
-import { ariaDataProps } from "../../shared/passthrough"
+import { nativeAttributes } from "../../shared/native-attributes"
 import { PressableContent } from "../../shared/pressable-surface"
+import { withoutButtonObservations } from "../../shared/use-button-interactions"
 import { Button, type ButtonSize, type ButtonVariant } from "../button/button"
 
 export type { ButtonSize, ButtonVariant, LiquidColor } from "../button/button"
@@ -105,7 +106,7 @@ interface LinkCommonProps {
    * Disables the control. Shape N (action `<button>`): native `disabled` +
    * `data-disabled`, no `aria-disabled`. Shape A (any `<a>` mode — inline, or a
    * glass variant with `href`): `aria-disabled="true"` + `data-disabled` + hard
-   * suppression (navigation prevented, `onClick` / `onPress` suppressed, hover /
+   * suppression (navigation prevented, click callbacks suppressed, hover /
    * press motion suppressed via `[data-disabled] { pointer-events: none }`) —
    * the element **stays focusable** so assistive tech can perceive it
    * (`docs/api-conventions.md` §3).
@@ -117,15 +118,6 @@ interface LinkCommonProps {
 
   /** Trailing glyph rendered after the label. **Glass variants only.** */
   readonly trailingIcon?: ReactNode
-
-  /**
-   * Semantic activation — the SwiftUI `Button(action:)` / environment `openURL`
-   * closure Link's action opens `destination` through. Payload-free, fires at
-   * most once per interaction, and only AFTER the {@link onClick} escape hatch
-   * on any surface where it fired without cancelling (charter §1 rules 1–3).
-   * Disabled emits nothing on every surface (audit §8).
-   */
-  readonly onPress?: () => void
 
   /** Accessible name override — required when {@link LinkCommonProps.children} is icon-only. */
   readonly "aria-label"?: string
@@ -139,11 +131,24 @@ interface LinkCommonProps {
 export interface LinkNavigationProps
   extends SizedControlProps<HTMLAnchorElement>,
     TintableControlProps<HTMLAnchorElement>,
-    LinkCommonProps {
+    LinkCommonProps,
+    Omit<
+      AnchorHTMLAttributes<HTMLAnchorElement>,
+      | keyof LinkCommonProps
+      | "style"
+      | "color"
+      | "children"
+      | "className"
+      | "onClick"
+      | "target"
+      | "rel"
+      | "dangerouslySetInnerHTML"
+    > {
   /**
    * The destination URL — SwiftUI `Link(destination:)`. Rendered as the
    * anchor's native `href`.
    */
+  readonly as?: "a"
   readonly href: string
 
   /**
@@ -162,17 +167,15 @@ export interface LinkNavigationProps
    * New-tab vs same-tab navigation (web-only; SwiftUI's `openURL` has no "new
    * window" concept). `"_blank"` opens a new browsing context, auto-adds
    * `rel="noopener noreferrer"` (never independently settable), and appends a
-   * visually-hidden `" (opens in new tab)"` suffix to the accessible name.
+   * `" (opens in new tab)"` announcement to an explicit `aria-label` or as a
+   * visually hidden content suffix. An existing identical announcement is not
+   * added again. Caller-supplied `aria-labelledby` retains naming precedence.
    *
    * @defaultValue same-tab (no `target` attribute)
    */
   readonly target?: LinkTarget
 
-  /**
-   * Low-level native passthrough; prefer `onPress`. Fires FIRST, before
-   * `onPress` — call `event.preventDefault()` here to suppress `onPress` and
-   * the default navigation (charter §1 rules 2–3).
-   */
+  /** Runs once on activation with the native click event. preventDefault() cancels default effects. */
   readonly onClick?: (event: MouseEvent<HTMLAnchorElement>) => void
 }
 
@@ -185,8 +188,13 @@ export interface LinkNavigationProps
 export interface LinkActionProps
   extends SizedControlProps<HTMLButtonElement>,
     TintableControlProps<HTMLButtonElement>,
-    LinkCommonProps {
+    LinkCommonProps,
+    Omit<
+      ButtonHTMLAttributes<HTMLButtonElement>,
+      keyof LinkCommonProps | "style" | "color" | "children" | "className" | "onClick" | "dangerouslySetInnerHTML"
+    > {
   /** Absent in action mode — an action has no destination. */
+  readonly as?: "button"
   readonly href?: undefined
 
   /**
@@ -202,11 +210,7 @@ export interface LinkActionProps
   /** Absent in action mode — `target` is an anchor-only axis. */
   readonly target?: undefined
 
-  /**
-   * Low-level native passthrough; prefer `onPress`. Fires FIRST, before
-   * `onPress` — call `event.preventDefault()` here to suppress `onPress`
-   * (charter §1 rules 2–3).
-   */
+  /** Runs once on activation with the native click event. preventDefault() cancels default effects. */
   readonly onClick?: (event: MouseEvent<HTMLButtonElement>) => void
 }
 
@@ -217,18 +221,10 @@ export interface LinkActionProps
  */
 export type LinkProps = LinkNavigationProps | LinkActionProps
 
-/**
- * Builds the ordering + cancellation-aware click handler every Link surface
- * shares (charter §1 rules 1–3): `disabled` hard-suppresses before either
- * callback runs; the native `onClick` escape hatch fires first; a
- * `preventDefault()` there (`event.defaultPrevented`) suppresses the
- * payload-free `onPress`. Generic over the concrete element so each Link mode
- * gets a correctly-typed `MouseEvent<T>` without a shared, widened ancestor.
- */
+/** Builds the disabled-aware native click handler for each concrete Link element. */
 function makeHandleClick<T extends HTMLElement>(
   disabled: boolean,
   onClick: ((event: MouseEvent<T>) => void) | undefined,
-  onPress: (() => void) | undefined,
 ): (event: MouseEvent<T>) => void {
   return (event) => {
     if (disabled) {
@@ -238,8 +234,6 @@ function makeHandleClick<T extends HTMLElement>(
       return
     }
     onClick?.(event)
-    if (event.defaultPrevented) return
-    onPress?.()
   }
 }
 
@@ -251,9 +245,8 @@ function makeHandleClick<T extends HTMLElement>(
  * @remarks
  * - Named export only. No default export (ADR, biome).
  * - Root element follows the `href` discriminant: an `<a>` when it navigates
- *   (inline, or a glass variant with `href` — {@link LinkNavigationProps}), a
- *   native `<button>` when it acts (a glass variant with no `href` — {@link
- *   LinkActionProps}). The inline surface owns the `.lq-link` class; the glass
+ *   (inline or glass with `href` — {@link LinkNavigationProps}), a native
+ *   `<button>` when it acts (inline or glass without `href` — {@link LinkActionProps}). The inline surface owns the `.lq-link` class; the glass
  *   surfaces own no tokens (every value is Button's).
  */
 export const Link = ({
@@ -264,22 +257,26 @@ export const Link = ({
   disabled = false,
   leadingIcon,
   trailingIcon,
-  onPress,
   className,
   ref: forwardedRef,
   "aria-label": ariaLabel,
   href,
+  as: _as,
   target,
   onClick,
   ...rest
 }: LinkProps): ReactElement => {
-  // Slot-merged aria-*/data-* passthrough (e.g. the disclosure ARIA a
-  // `Popup.Trigger asChild` stamps when a Link is used as an overlay trigger).
-  // Filtered to the aria-*/data-* subset, forwarded onto whichever root this
-  // Link mode renders. Spread FIRST at every root so Link's own explicit
-  // aria-*/data-* attributes below always win.
-  const passthrough = ariaDataProps(rest)
+  // Forward native attributes before component-owned semantics and handlers.
+  const passthrough = withoutButtonObservations(nativeAttributes(rest))
   const isNewTab = target === "_blank"
+  const newTabAnnouncement = "(opens in new tab)"
+  // aria-label overrides descendant text, including the existing hidden suffix.
+  // Keep caller-owned aria-labelledby precedence, and do not duplicate a notice
+  // already supplied by the caller. Empty labels retain content-based naming.
+  const navigationLabel =
+    isNewTab && ariaLabel !== undefined && ariaLabel.trim() !== "" && !ariaLabel.includes(newTabAnnouncement)
+      ? `${ariaLabel} ${newTabAnnouncement}`
+      : ariaLabel
   // rel is never independently settable (security-critical, ADR-0017) — a pure
   // function of target, always co-occurring with target="_blank".
   const rel = isNewTab ? "noopener noreferrer" : undefined
@@ -303,23 +300,38 @@ export const Link = ({
   // no size/icons. Inherits the surrounding typography via `.lq-link`. Checked
   // FIRST (independent of `href`) so `variant` narrows away from `"inline"` for
   // every branch below — the composed Button only ever sees a `ButtonVariant`.
+  if (variant === "inline" && href === undefined) {
+    return (
+      <button
+        {...(passthrough as ButtonHTMLAttributes<HTMLButtonElement>)}
+        type={(passthrough as ButtonHTMLAttributes<HTMLButtonElement>).type ?? "button"}
+        className={["lq-link", className].filter(Boolean).join(" ")}
+        data-tint={tint}
+        data-disabled={disabled || undefined}
+        disabled={disabled}
+        aria-label={ariaLabel}
+        ref={forwardedRef as Ref<HTMLButtonElement>}
+        onClick={makeHandleClick<HTMLButtonElement>(disabled, onClick as LinkActionProps["onClick"])}
+      >
+        {children}
+      </button>
+    )
+  }
   if (variant === "inline") {
-    // `onClick`'s static type spans both arms; the inline surface is always the
-    // plain SwiftUI `Link` in a text run (always navigates in practice — an
-    // href-less action composes a glass surface below), so it narrows to the
-    // anchor-typed arm here.
+    // The href-less inline action returned above. This branch therefore has
+    // an anchor root, so the union click handler uses its anchor-typed arm.
     const navOnClick = onClick as ((event: MouseEvent<HTMLAnchorElement>) => void) | undefined
-    const handleClick = makeHandleClick<HTMLAnchorElement>(disabled, navOnClick, onPress)
+    const handleClick = makeHandleClick<HTMLAnchorElement>(disabled, navOnClick)
     return (
       <a
-        {...passthrough}
+        {...(passthrough as AnchorHTMLAttributes<HTMLAnchorElement>)}
         href={href}
         target={target}
         rel={rel}
         className={["lq-link", className].filter(Boolean).join(" ")}
         data-tint={tint}
         data-disabled={disabled || undefined}
-        aria-label={ariaLabel}
+        aria-label={navigationLabel}
         aria-disabled={disabled || undefined}
         ref={forwardedRef as Ref<HTMLAnchorElement>}
         onClick={handleClick}
@@ -339,10 +351,13 @@ export const Link = ({
   // `<button>` with the content row, icon slots, and icon-only stamping.
   if (href === undefined) {
     const actionOnClick = onClick as ((event: MouseEvent<HTMLButtonElement>) => void) | undefined
-    const handleClick = makeHandleClick<HTMLButtonElement>(disabled, actionOnClick, onPress)
+    const handleClick = makeHandleClick<HTMLButtonElement>(disabled, actionOnClick)
     return (
       <Button
-        {...passthrough}
+        {...(passthrough as Omit<
+          ButtonHTMLAttributes<HTMLButtonElement>,
+          keyof LinkCommonProps | "style" | "role" | "color" | "dangerouslySetInnerHTML"
+        >)}
         variant={variant}
         size={size}
         tint={tint}
@@ -378,7 +393,7 @@ export const Link = ({
   // (mirroring Button's own icon-only stamping) so Button's square icon-only
   // geometry selectors apply.
   const navOnClick = onClick as ((event: MouseEvent<HTMLAnchorElement>) => void) | undefined
-  const handleClick = makeHandleClick<HTMLAnchorElement>(disabled, navOnClick, onPress)
+  const handleClick = makeHandleClick<HTMLAnchorElement>(disabled, navOnClick)
   const hasLabel = children !== undefined && children !== null && children !== ""
   const iconOnly = !hasLabel && (leadingIcon !== undefined || trailingIcon !== undefined)
 
@@ -391,16 +406,16 @@ export const Link = ({
       disabled={disabled}
       className={className}
       ref={forwardedRef as Ref<HTMLElement>}
-      // Same widening rationale as the `ref` cast above — Button's own
-      // `onClick` has not migrated off `MouseEvent<HTMLElement>` yet.
+      // Button's asChild arm accepts a handler on the merged HTMLElement;
+      // Link owns this concrete anchor and keeps its narrower callback type.
       onClick={handleClick as (event: MouseEvent<HTMLElement>) => void}
     >
       <a
-        {...passthrough}
+        {...(passthrough as AnchorHTMLAttributes<HTMLAnchorElement>)}
         href={href}
         target={target}
         rel={rel}
-        aria-label={ariaLabel}
+        aria-label={navigationLabel}
         aria-disabled={disabled || undefined}
         data-icon-only={iconOnly || undefined}
       >

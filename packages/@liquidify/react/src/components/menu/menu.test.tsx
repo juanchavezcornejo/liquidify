@@ -434,6 +434,229 @@ describe("Menu — submenus", () => {
   })
 })
 
+// The public MenuNode union is recursive. Sections share their containing
+// level's roving order; each submenu adds one drill-in level.
+describe("Menu — recursive drill-in contract", () => {
+  const tree = (
+    leafItems: readonly MenuNode[] = [item({ id: "first", label: "First" }), item({ id: "last", label: "Last" })],
+  ): readonly MenuNode[] => [
+    section({
+      id: "commands",
+      label: "Commands",
+      items: [
+        submenu({
+          id: "more",
+          label: "More",
+          items: [
+            section({
+              id: "nested-section",
+              label: "Nested section",
+              items: [
+                submenu({
+                  id: "deeper",
+                  label: "Deeper",
+                  items: [submenu({ id: "deepest", label: "Deepest", items: [...leafItems] })],
+                }),
+              ],
+            }),
+          ],
+        }),
+      ],
+    }),
+  ]
+
+  const enter = (name: string, key = "ArrowRight"): void => {
+    fireEvent.keyDown(screen.getByRole("menuitem", { name }), { key })
+  }
+
+  const openDeepest = (): void => {
+    enter("More")
+    enter("Deeper")
+    enter("Deepest")
+  }
+
+  it("opens a submenu inside a section and recursively follows three submenu levels", () => {
+    render(menu({ items: tree(), defaultOpen: true }))
+    enter("More")
+    expect(screen.getByRole("menuitem", { name: "Deeper" })).toHaveFocus()
+    enter("Deeper")
+    expect(screen.getByRole("menuitem", { name: "Deepest" })).toHaveFocus()
+    enter("Deepest")
+    expect(screen.getByRole("menuitem", { name: "First" })).toHaveFocus()
+    expect(screen.getAllByRole("menu")).toHaveLength(2)
+    expect(screen.getByRole("menu", { name: "Deepest" })).toContainElement(
+      screen.getByRole("menuitem", { name: "Last" }),
+    )
+  })
+
+  it("ArrowLeft restores the immediate parent at every depth, including a parent inside a section", () => {
+    render(menu({ items: tree(), defaultOpen: true }))
+    openDeepest()
+    enter("First", "ArrowLeft")
+    expect(screen.getByRole("menuitem", { name: "Deepest" })).toHaveFocus()
+    expect(screen.getByRole("menuitem", { name: "Deepest" })).toHaveAttribute("aria-expanded", "false")
+    enter("Deepest", "ArrowLeft")
+    expect(screen.getByRole("menuitem", { name: "Deeper" })).toHaveFocus()
+    enter("Deeper", "ArrowLeft")
+    expect(screen.getByRole("menuitem", { name: "More" })).toHaveFocus()
+    expect(screen.getByRole("group", { name: "Commands" })).toBeInTheDocument()
+  })
+
+  it.each(["Enter", " "])("%s opens a submenu and activates its collapse header once", (key) => {
+    render(menu({ items: tree(), defaultOpen: true }))
+    enter("More", key)
+    expect(screen.getByRole("menuitem", { name: "Deeper" })).toHaveFocus()
+    enter("Deeper", key)
+    expect(screen.getByRole("menuitem", { name: "Deepest" })).toHaveFocus()
+    enter("Deeper", key)
+    expect(screen.getByRole("menuitem", { name: "Deeper" })).toHaveFocus()
+    expect(screen.getByRole("menuitem", { name: "Deeper" })).toHaveAttribute("aria-expanded", "false")
+  })
+
+  it("clicking a nested collapse header returns one level without closing the menu", () => {
+    const onOpenChange = vi.fn()
+    render(menu({ items: tree(), defaultOpen: true, onOpenChange }))
+    openDeepest()
+    fireEvent.click(screen.getByRole("menuitem", { name: "Deepest" }))
+    expect(screen.getByRole("menuitem", { name: "Deepest" })).toHaveFocus()
+    expect(screen.getByRole("menuitem", { name: "Deepest" })).toHaveAttribute("aria-expanded", "false")
+    expect(onOpenChange).not.toHaveBeenCalled()
+  })
+
+  it("nested command activation preserves the trigger ref and emits one controlled close request", () => {
+    const onSelect = vi.fn()
+    const onOpenChange = vi.fn()
+    let trigger: HTMLButtonElement | null = null
+    render(
+      menu({
+        items: tree([item({ id: "run", label: "Run", onSelect })]),
+        open: true,
+        onOpenChange,
+        ref: (node) => {
+          trigger = node
+        },
+      }),
+    )
+    const originalTrigger = screen.getByRole("button", NAME)
+    openDeepest()
+    enter("Run", "Enter")
+    expect(onSelect).toHaveBeenCalledTimes(1)
+    expect(onOpenChange).toHaveBeenCalledTimes(1)
+    expect(onOpenChange).toHaveBeenCalledWith(false)
+    expect(trigger).toBe(originalTrigger)
+    // A controlled owner may decline dismissal; the existing panel stays open.
+    expect(screen.getByRole("menuitem", { name: "Run" })).toBeInTheDocument()
+  })
+
+  it("Home/End navigate the current level and skip disabled boundary rows", () => {
+    const items = tree([
+      item({ id: "disabled-first", label: "Disabled first", disabled: true }),
+      item({ id: "first", label: "First" }),
+      item({ id: "last", label: "Last" }),
+      item({ id: "disabled-last", label: "Disabled last", disabled: true }),
+    ])
+    render(menu({ items, defaultOpen: true }))
+    openDeepest()
+    enter("First", "End")
+    expect(screen.getByRole("menuitem", { name: "Last" })).toHaveFocus()
+    enter("Last", "Home")
+    expect(screen.getByRole("menuitem", { name: "First" })).toHaveFocus()
+  })
+
+  it("Home/End also navigate the root section scope", () => {
+    render(menu({ items: SECTIONED_ITEMS, defaultOpen: true }))
+    enter("Copy", "End")
+    expect(screen.getByRole("menuitem", { name: "Delete" })).toHaveFocus()
+    enter("Delete", "Home")
+    expect(screen.getByRole("menuitem", { name: "Copy" })).toHaveFocus()
+  })
+
+  it("a nested level becoming all-disabled falls back to the panel and recovers when enabled", () => {
+    const { rerender } = render(menu({ items: tree(), open: true }))
+    openDeepest()
+    rerender(
+      menu({
+        items: tree([
+          item({ id: "first", label: "First", disabled: true }),
+          item({ id: "last", label: "Last", disabled: true }),
+        ]),
+        open: true,
+      }),
+    )
+    expect(screen.getByRole("menu", { name: "Actions" })).toHaveFocus()
+    expect(screen.getByRole("menuitem", { name: "First" })).toHaveAttribute("tabindex", "-1")
+    expect(screen.getByRole("menuitem", { name: "Last" })).toHaveAttribute("tabindex", "-1")
+    rerender(menu({ items: tree(), open: true }))
+    expect(screen.getByRole("menuitem", { name: "First" })).toHaveFocus()
+  })
+
+  it("reconciles removal, disabling, and reordering at the active nested level by stable id", () => {
+    const first = item({ id: "first", label: "First" })
+    const last = item({ id: "last", label: "Last" })
+    const { rerender } = render(menu({ items: tree([first, last]), open: true }))
+    openDeepest()
+    enter("First", "ArrowDown")
+    expect(screen.getByRole("menuitem", { name: "Last" })).toHaveFocus()
+    rerender(menu({ items: tree([last, first]), open: true }))
+    expect(screen.getByRole("menuitem", { name: "Last" })).toHaveFocus()
+    rerender(menu({ items: tree([{ ...last, disabled: true }, first]), open: true }))
+    expect(screen.getByRole("menuitem", { name: "First" })).toHaveFocus()
+    rerender(menu({ items: tree([last]), open: true }))
+    expect(screen.getByRole("menuitem", { name: "Last" })).toHaveFocus()
+    expect(screen.getByRole("menuitem", { name: "Last" })).toHaveAttribute("tabindex", "0")
+  })
+
+  it("returns to the nearest surviving parent when an open submenu disappears", () => {
+    const { rerender } = render(menu({ items: tree(), open: true }))
+    openDeepest()
+    rerender(
+      menu({
+        items: [
+          submenu({
+            id: "more",
+            label: "More",
+            items: [item({ id: "fallback", label: "Fallback" })],
+          }),
+        ],
+        open: true,
+      }),
+    )
+    expect(screen.getByRole("menuitem", { name: "Fallback" })).toHaveFocus()
+    expect(screen.getByRole("menuitem", { name: "More" })).toHaveAttribute("aria-expanded", "true")
+    rerender(menu({ items: tree(), open: true }))
+    expect(screen.getByRole("menuitem", { name: "Deeper" })).toHaveFocus()
+    expect(screen.queryByRole("menuitem", { name: "First" })).not.toBeInTheDocument()
+  })
+
+  it("reconciles an entirely removed path at the root and forgets it when it reappears", () => {
+    const { rerender } = render(menu({ items: tree(), open: true }))
+    openDeepest()
+    rerender(menu({ items: BASIC_ITEMS, open: true }))
+    expect(screen.getByRole("menuitem", { name: "Copy" })).toHaveFocus()
+    rerender(menu({ items: tree(), open: true }))
+    expect(screen.getByRole("menuitem", { name: "More" })).toHaveFocus()
+    expect(screen.getByRole("menuitem", { name: "More" })).toHaveAttribute("aria-expanded", "false")
+  })
+
+  it("keeps empty nested levels keyboard reachable and ArrowLeft returns to the parent", () => {
+    render(menu({ items: tree([]), defaultOpen: true }))
+    openDeepest()
+    const panel = screen.getByRole("menu", { name: "Actions" })
+    expect(panel).toHaveFocus()
+    fireEvent.keyDown(panel, { key: "ArrowLeft" })
+    expect(screen.getByRole("menuitem", { name: "Deepest" })).toHaveFocus()
+  })
+
+  it("resets the nested path after closing and reopening", () => {
+    render(menu({ items: tree(), defaultOpen: true }))
+    openDeepest()
+    enter("First", "Escape")
+    fireEvent.click(screen.getByRole("button", NAME))
+    expect(screen.getByRole("menuitem", { name: "More" })).toHaveFocus()
+    expect(screen.getByRole("menuitem", { name: "More" })).toHaveAttribute("aria-expanded", "false")
+  })
+})
+
 // ---------------------------------------------------------------------------
 // 6. Collection identity (spec.md §16.6, acceptance 8)
 // ---------------------------------------------------------------------------
@@ -590,4 +813,34 @@ describeControlledStateContract<boolean>({
       interact: () => fireEvent.click(screen.getByRole("button", NAME)),
     },
   ],
+})
+
+describe("Menu — P2 trigger-linked name", () => {
+  it.each([
+    "Commands",
+    42,
+    <span key="span">
+      <span>Nested</span> Commands
+    </span>,
+    <span key="icon">
+      <span aria-hidden="true">★</span> Commands
+    </span>,
+  ])("names its panel from supported ReactNode trigger labels", (label) => {
+    render(<Menu label={label} items={[]} defaultOpen />)
+    const button = screen.getByRole("button")
+    expect(button.id).not.toBe("")
+    expect(screen.getByRole("menu")).toHaveAttribute("aria-labelledby", button.id)
+    expect(screen.getByRole("menu")).toHaveAccessibleName(
+      button.textContent?.includes("42")
+        ? "42"
+        : button.textContent?.includes("Nested")
+          ? "Nested Commands"
+          : "Commands",
+    )
+  })
+  it("keeps explicit label precedence without duplicate relationships", () => {
+    render(<Menu label={<span>Visible commands</span>} aria-label="Application commands" items={[]} defaultOpen />)
+    expect(screen.getByRole("menu")).toHaveAccessibleName("Application commands")
+    expect(screen.getByRole("menu")).not.toHaveAttribute("aria-labelledby")
+  })
 })

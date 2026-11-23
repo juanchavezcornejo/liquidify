@@ -31,6 +31,7 @@ import { createRef, type Ref } from "react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { describeControlledStateContract } from "../../shared/use-controllable-state.matrix"
 import { runAxeUnit } from "../../test-utils/axe-unit"
+import { describeSegmentedControlContract } from "../../test-utils/segmented-control-contract.matrix"
 import { Picker, type PickerItem, type PickerProps, type PickerVariant } from "./picker"
 
 // ---------------------------------------------------------------------------
@@ -47,6 +48,213 @@ const ITEMS_WITH_DISABLED: PickerItem[] = [
   { value: "blue", label: "Blue" },
 ]
 const LABEL = "Color"
+
+describe("Picker — enabled focus independent of selection (C-006)", () => {
+  for (const variant of ["segmented", "radioGroup"] as const) {
+    it(`${variant}: disabled checked radios do not trap WebKit native-group Tab entry (C-006)`, () => {
+      const { rerender } = render(
+        <Picker aria-label={LABEL} items={ITEMS_WITH_DISABLED} variant={variant} value="green" />,
+      )
+      const selected = screen.getByRole("radio", { name: "Green" })
+      const first = screen.getByRole("radio", { name: "Red" })
+      const last = screen.getByRole("radio", { name: "Blue" })
+      expect(selected).toBeChecked()
+      expect(selected).toBeDisabled()
+      expect(selected).not.toHaveAttribute("name")
+      expect(first).toHaveAttribute("name", last.getAttribute("name"))
+      expect(first.getAttribute("name")).not.toBe("")
+      rerender(<Picker aria-label={LABEL} items={ITEMS} variant={variant} value="green" />)
+      expect(selected).toBeChecked()
+      expect(selected).toBeEnabled()
+      expect(selected).toHaveAttribute("name", first.getAttribute("name"))
+    })
+
+    it.each([0, 1, 2])(
+      `${variant}: a disabled selected item %i retains selection and exposes an enabled Tab target`,
+      async (selected) => {
+        const onChange = vi.fn()
+        const items = ITEMS.map((item, i) => ({ ...item, disabled: i === selected }))
+        render(
+          <Picker
+            aria-label={LABEL}
+            items={items}
+            variant={variant}
+            value={items[selected]?.value}
+            onChange={onChange}
+          />,
+        )
+        const radios = screen.getAllByRole("radio")
+        const fallback = selected === 0 ? 1 : 0
+        expect(radios[selected]).toBeChecked()
+        expect(radios[fallback]).toHaveAttribute("tabindex", "0")
+        await userEvent.tab()
+        expect(radios[fallback]).toHaveFocus()
+        expect(onChange).not.toHaveBeenCalled()
+      },
+    )
+
+    it(`${variant}: a disabled first-item seed remains selected while Tab enters the first enabled item`, () => {
+      const onChange = vi.fn()
+      render(
+        <Picker
+          aria-label={LABEL}
+          items={ITEMS.map((item, index) => ({ ...item, disabled: index === 0 }))}
+          variant={variant}
+          onChange={onChange}
+        />,
+      )
+      expect(screen.getByRole("radio", { name: "Red" })).toBeChecked()
+      expect(screen.getByRole("radio", { name: "Green" })).toHaveAttribute("tabindex", "0")
+      expect(onChange).not.toHaveBeenCalled()
+    })
+
+    it(`${variant}: disabling or removing the selection restores an enabled Tab target without a change`, () => {
+      const onChange = vi.fn()
+      const { rerender } = render(
+        <Picker aria-label={LABEL} items={ITEMS} variant={variant} value="green" onChange={onChange} />,
+      )
+      rerender(
+        <Picker aria-label={LABEL} items={ITEMS_WITH_DISABLED} variant={variant} value="green" onChange={onChange} />,
+      )
+      expect(screen.getByRole("radio", { name: "Red" })).toHaveAttribute("tabindex", "0")
+      expect(screen.getByRole("radio", { name: "Green" })).toBeChecked()
+      rerender(
+        <Picker
+          aria-label={LABEL}
+          items={ITEMS.filter((item) => item.value !== "green")}
+          variant={variant}
+          value="green"
+          onChange={onChange}
+        />,
+      )
+      expect(screen.getByRole("radio", { name: "Red" })).toHaveAttribute("tabindex", "0")
+      expect(screen.getAllByRole("radio").every((radio) => !(radio as HTMLInputElement).checked)).toBe(true)
+      expect(onChange).not.toHaveBeenCalled()
+    })
+
+    it(`${variant}: arrows continue from the focused fallback when the controlled selection stays disabled`, async () => {
+      const onChange = vi.fn()
+      render(
+        <Picker aria-label={LABEL} items={ITEMS_WITH_DISABLED} variant={variant} value="green" onChange={onChange} />,
+      )
+      await userEvent.tab()
+      expect(screen.getByRole("radio", { name: "Red" })).toHaveFocus()
+      await userEvent.keyboard("{ArrowDown}")
+      expect(onChange).toHaveBeenCalledExactlyOnceWith("blue")
+      expect(screen.getByRole("radio", { name: "Blue" })).toHaveFocus()
+      await userEvent.keyboard("{ArrowUp}")
+      expect(onChange).toHaveBeenLastCalledWith("red")
+    })
+
+    it(`${variant}: no radio is tabbable for empty or all-disabled items`, () => {
+      const onChange = vi.fn()
+      const { rerender } = render(
+        <Picker
+          aria-label={LABEL}
+          items={ITEMS.map((item) => ({ ...item, disabled: true }))}
+          variant={variant}
+          onChange={onChange}
+        />,
+      )
+      expect(screen.getAllByRole("radio").every((radio) => radio.tabIndex === -1)).toBe(true)
+      rerender(<Picker aria-label={LABEL} items={[]} variant={variant} onChange={onChange} />)
+      expect(screen.queryAllByRole("radio")).toHaveLength(0)
+      expect(onChange).not.toHaveBeenCalled()
+    })
+  }
+
+  it("menu: opens on the first enabled option while preserving a disabled controlled selection", () => {
+    const onChange = vi.fn()
+    render(<Picker aria-label={LABEL} items={ITEMS_WITH_DISABLED} value="green" defaultOpen onChange={onChange} />)
+    expect(screen.getByRole("option", { name: "Red" })).toHaveFocus()
+    expect(screen.getByRole("option", { name: "Green" })).toHaveAttribute("aria-selected", "true")
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it("menu: disabling the active selected option moves focus to an enabled fallback", () => {
+    const onChange = vi.fn()
+    const { rerender } = render(
+      <Picker aria-label={LABEL} items={ITEMS} value="green" defaultOpen onChange={onChange} />,
+    )
+    expect(screen.getByRole("option", { name: "Green" })).toHaveFocus()
+    rerender(<Picker aria-label={LABEL} items={ITEMS_WITH_DISABLED} value="green" defaultOpen onChange={onChange} />)
+    expect(screen.getByRole("option", { name: "Red" })).toHaveFocus()
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it("menu: an empty or all-disabled open collection has no active option or change", () => {
+    const onChange = vi.fn()
+    const { rerender } = render(
+      <Picker
+        aria-label={LABEL}
+        items={ITEMS.map((item) => ({ ...item, disabled: true }))}
+        value="green"
+        defaultOpen
+        onChange={onChange}
+      />,
+    )
+    expect(screen.getAllByRole("option").every((option) => option.tabIndex === -1)).toBe(true)
+    rerender(<Picker aria-label={LABEL} items={[]} value="green" defaultOpen onChange={onChange} />)
+    expect(screen.queryAllByRole("option")).toHaveLength(0)
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it.each(["green", "missing"])("wheel: %s selection retains a separate enabled active descendant", (value) => {
+    const onChange = vi.fn()
+    render(<Picker aria-label={LABEL} items={ITEMS_WITH_DISABLED} variant="wheel" value={value} onChange={onChange} />)
+    const wheel = screen.getByRole("listbox", { name: LABEL })
+    const red = screen.getByRole("option", { name: "Red" })
+    expect(wheel).toHaveAttribute("aria-activedescendant", red.id)
+    expect(red).toHaveAttribute("aria-selected", "false")
+    expect(onChange).not.toHaveBeenCalled()
+    fireEvent.keyDown(wheel, { key: "ArrowDown" })
+    expect(onChange).toHaveBeenCalledExactlyOnceWith("blue")
+  })
+
+  it("wheel: empty and all-disabled collections have no active descendant or Tab target", () => {
+    const onChange = vi.fn()
+    const { rerender } = render(
+      <Picker
+        aria-label={LABEL}
+        items={ITEMS.map((item) => ({ ...item, disabled: true }))}
+        variant="wheel"
+        onChange={onChange}
+      />,
+    )
+    expect(screen.getByRole("listbox", { name: LABEL })).not.toHaveAttribute("aria-activedescendant")
+    expect(screen.getByRole("listbox", { name: LABEL })).toHaveAttribute("tabindex", "-1")
+    rerender(<Picker aria-label={LABEL} items={[]} variant="wheel" onChange={onChange} />)
+    expect(screen.getByRole("listbox", { name: LABEL })).not.toHaveAttribute("aria-activedescendant")
+    expect(screen.getByRole("listbox", { name: LABEL })).toHaveAttribute("tabindex", "-1")
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it("wheel: disabling and removing the selected item repairs focus without changing selection", () => {
+    const onChange = vi.fn()
+    const { rerender } = render(
+      <Picker aria-label={LABEL} items={ITEMS} variant="wheel" value="green" onChange={onChange} />,
+    )
+    const wheel = screen.getByRole("listbox", { name: LABEL })
+    expect(wheel).toHaveAttribute("aria-activedescendant", screen.getByRole("option", { name: "Green" }).id)
+    rerender(
+      <Picker aria-label={LABEL} items={ITEMS_WITH_DISABLED} variant="wheel" value="green" onChange={onChange} />,
+    )
+    expect(wheel).toHaveAttribute("aria-activedescendant", screen.getByRole("option", { name: "Red" }).id)
+    expect(screen.getByRole("option", { name: "Green" })).toHaveAttribute("aria-selected", "true")
+    rerender(
+      <Picker
+        aria-label={LABEL}
+        items={ITEMS.filter((item) => item.value !== "green")}
+        variant="wheel"
+        value="green"
+        onChange={onChange}
+      />,
+    )
+    expect(wheel).toHaveAttribute("aria-activedescendant", screen.getByRole("option", { name: "Red" }).id)
+    expect(screen.getAllByRole("option").every((option) => option.getAttribute("aria-selected") === "false")).toBe(true)
+    expect(onChange).not.toHaveBeenCalled()
+  })
+})
 
 // The menu-variant root is a role-less `.lq-picker` wrapper; reach it from the
 // trigger button using a production selector (no test-only data-testid, A13).
@@ -391,9 +599,11 @@ describe("Picker — value removed from items (A8)", () => {
     }
   })
 
-  it("wheel: no aria-activedescendant when the value is absent", () => {
+  it("wheel: an absent value keeps selection empty and uses the first enabled focus target", () => {
     render(<Picker aria-label={LABEL} items={ITEMS} variant="wheel" value="missing" />)
-    expect(screen.getByRole("listbox", { name: LABEL })).not.toHaveAttribute("aria-activedescendant")
+    const first = screen.getByRole("option", { name: "Red" })
+    expect(screen.getByRole("listbox", { name: LABEL })).toHaveAttribute("aria-activedescendant", first.id)
+    expect(screen.getAllByRole("option").every((option) => option.getAttribute("aria-selected") === "false")).toBe(true)
   })
 })
 
@@ -742,7 +952,7 @@ describe("Picker wheel — ARIA contract", () => {
     }
   })
 
-  it("wheel: nearestEnabled returns the original index when every item is disabled", () => {
+  it("wheel: scroll settling never selects an item when every item is disabled", () => {
     vi.useFakeTimers()
     const offsetSpy = vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(48)
     try {
@@ -755,10 +965,10 @@ describe("Picker wheel — ARIA contract", () => {
       render(<Picker aria-label={LABEL} items={allDisabled} variant="wheel" defaultValue="red" onChange={onChange} />)
       const viewport = screen.getByRole("listbox", { name: LABEL })
       vi.advanceTimersByTime(60)
-      viewport.scrollTop = 48 // settle index 1; no enabled neighbour exists → scan exhausts, returns `from`
+      viewport.scrollTop = 48 // settle index 1; no enabled neighbour exists
       fireEvent.scroll(viewport)
       vi.advanceTimersByTime(120)
-      expect(onChange).toHaveBeenCalledWith("green") // the (disabled) settled row, no enabled alternative
+      expect(onChange).not.toHaveBeenCalled()
     } finally {
       offsetSpy.mockRestore()
       vi.useRealTimers()
@@ -1709,3 +1919,7 @@ describe("Picker radioGroup — labels via Text (ADR-0028)", () => {
     expect(label).toBeInTheDocument()
   })
 })
+
+describeSegmentedControlContract("Picker segmented", (props) => (
+  <Picker variant="segmented" aria-label="Shared segments" {...props} />
+))

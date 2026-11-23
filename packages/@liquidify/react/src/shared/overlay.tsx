@@ -43,24 +43,87 @@
 import { useThemeContext } from "@liquidify/glass"
 import {
   type AnimationEvent,
+  type Context,
+  createContext,
   type ReactElement,
   type ReactNode,
   useCallback,
+  useContext,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   useSyncExternalStore,
 } from "react"
 import { createPortal } from "react-dom"
 import { hideOthers } from "./hide-others"
+import {
+  isFrontmostLayer,
+  isFrontmostModal,
+  ownedLayerRoots,
+  PresentationActivityContext,
+  PresentationLayerContext,
+  usePresentationLayer,
+} from "./presentation-layer"
+
+// Share nesting depth across independently bundled component subpaths.
+const depthKey = Symbol.for("@liquidify/react/overlay-depth/v1")
+const depthRegistry = globalThis as typeof globalThis & { [depthKey]?: Context<number> }
+depthRegistry[depthKey] ??= createContext(0)
+const OverlayDepthContext = depthRegistry[depthKey]
 
 /** Tab-stop selector for the modal focus trap (visible, enabled focusables). */
 const FOCUSABLE_SELECTOR =
-  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+  'a[href], area[href], button, input:not([type="hidden"]), select, textarea, summary, iframe, object, embed, audio[controls], video[controls], [contenteditable], [tabindex]'
 
-/** All focusable descendants of `root`, in DOM order. */
-const focusableWithin = (root: HTMLElement): HTMLElement[] =>
-  Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR))
+/** Eligible tab stops in keyboard order, independent of browser tabbing preferences. */
+const focusableWithin = (root: HTMLElement): HTMLElement[] => {
+  const candidates = Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter((element) => {
+    if (element.matches(":disabled") || element.closest('[inert], [hidden], [aria-hidden="true"]')) return false
+    // Explicit negative tabindex always opts out. A few native tab stops expose
+    // a negative default IDL value, so recognize their semantics separately.
+    if (element.hasAttribute("tabindex") && element.tabIndex < 0) return false
+    const editable = ["", "true", "plaintext-only"].includes(element.getAttribute("contenteditable") ?? "false")
+    const editableParent = element.parentElement?.closest<HTMLElement>("[contenteditable]")
+    const nestedEditable =
+      editableParent &&
+      ["", "true", "plaintext-only"].includes(editableParent.getAttribute("contenteditable") ?? "false")
+    const summary =
+      element.tagName === "SUMMARY" &&
+      element.parentElement?.tagName === "DETAILS" &&
+      element.parentElement.querySelector(":scope > summary") === element
+    if (element.tagName === "SUMMARY" && !summary && !element.hasAttribute("tabindex")) return false
+    const nativeHost = element.matches("iframe, object, embed, audio[controls], video[controls]")
+    if (element.tabIndex < 0 && !summary && !nativeHost && !(editable && !nestedEditable)) return false
+    if (editable && nestedEditable && !element.hasAttribute("tabindex")) return false
+    for (let ancestor: HTMLElement | null = element; ancestor && ancestor !== root; ancestor = ancestor.parentElement) {
+      const style = getComputedStyle(ancestor)
+      if (style.display === "none" || style.visibility === "hidden" || style.visibility === "collapse") return false
+      if (ancestor.tagName === "DETAILS" && !ancestor.hasAttribute("open")) {
+        const disclosure = ancestor.querySelector(":scope > summary")
+        if (!disclosure?.contains(element)) return false
+      }
+    }
+    return true
+  })
+  return candidates
+    .filter((element) => {
+      if (!(element instanceof HTMLInputElement) || element.type !== "radio" || !element.name) return true
+      const group = candidates.filter(
+        (candidate): candidate is HTMLInputElement =>
+          candidate instanceof HTMLInputElement &&
+          candidate.type === "radio" &&
+          candidate.name === element.name &&
+          candidate.form === element.form,
+      )
+      return element === (group.find((candidate) => candidate.checked) ?? group[0])
+    })
+    .sort((a, b) => {
+      const aOrder = a.tabIndex > 0 ? a.tabIndex : Number.MAX_SAFE_INTEGER
+      const bOrder = b.tabIndex > 0 ? b.tabIndex : Number.MAX_SAFE_INTEGER
+      return aOrder - bOrder
+    })
+}
 
 /** Props for {@link Overlay}. */
 export interface OverlayProps {
@@ -110,9 +173,11 @@ export const Overlay = ({
   className,
   children,
 }: OverlayProps): ReactElement | null => {
+  const depth = useContext(OverlayDepthContext)
   const isControlled = open !== undefined
   const [internalOpen, setInternalOpen] = useState(defaultOpen)
-  const resolvedOpen = isControlled ? open : internalOpen
+  const ownerOpen = useContext(PresentationActivityContext)
+  const resolvedOpen = (isControlled ? open : internalOpen) && ownerOpen
 
   // Keep the portal alive through the close animation. When `open` flips false we
   // flag `exiting`, render `data-state="closed"` (the exit keyframes), and drop
@@ -120,8 +185,10 @@ export const Overlay = ({
   // reduced-motion there is no exit animation (animation:none), so we never set
   // the flag and the node unmounts at once (no animationend would ever fire).
   const [exiting, setExiting] = useState(false)
-  const wasOpen = useRef(resolvedOpen)
-  useEffect(() => {
+  const [wasOpen, setWasOpen] = useState(resolvedOpen)
+  // Update before commit: an effect would unmount the portal for one commit
+  // and then recreate it, flashing the surface and resetting child state.
+  if (wasOpen !== resolvedOpen) {
     // No exit animation to await when the environment can't run one (no
     // `matchMedia`: SSR/jsdom) or the user prefers reduced motion — unmount at
     // once. Otherwise flag the exit so `data-state="closed"` plays and the
@@ -130,13 +197,13 @@ export const Overlay = ({
       typeof window !== "undefined" &&
       typeof window.matchMedia === "function" &&
       !window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    if (wasOpen.current && !resolvedOpen && canAnimate) setExiting(true)
-    if (resolvedOpen) setExiting(false)
-    wasOpen.current = resolvedOpen
-  }, [resolvedOpen])
+    setExiting(!resolvedOpen && canAnimate)
+    setWasOpen(resolvedOpen)
+  }
 
   const rootRef = useRef<HTMLDivElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
+  const layer = usePresentationLayer("modal", resolvedOpen, rootRef)
   // The element focus returns to on close (APG dialog "focus returns to invoker").
   const restoreRef = useRef<HTMLElement | null>(null)
 
@@ -161,15 +228,8 @@ export const Overlay = ({
   const theme = useThemeContext()
   const themeScheme = theme === null ? undefined : theme.type === "system" ? "light dark" : theme.type
 
-  // Stamp the scheme through a CALLBACK REF, not an effect. On close the portal
-  // renders `null` for one commit (resolvedOpen=false, exiting not yet flagged)
-  // then remounts a FRESH root node for the exit animation — but `themeScheme`
-  // and `resolvedOpen` are unchanged across that remount, so a deps-keyed effect
-  // would NOT re-run and the new node would lose its `color-scheme`, falling back
-  // to the document's `light dark` (→ OS/dark). A callback ref fires on every
-  // node attach (incl. the remount) and re-fires when `themeScheme` changes
-  // (useCallback identity), so the stamp always lands. DOM API, not JSX `style`,
-  // keeps the ADR-0003 carve-out (two keywords, no length/colour literal).
+  // Stamp the scheme on attachment and whenever the enclosing theme changes.
+  // DOM API, not JSX style, keeps the ADR-0003 runtime-variable carve-out.
   const setRoot = useCallback(
     (el: HTMLDivElement | null): void => {
       rootRef.current = el
@@ -188,7 +248,13 @@ export const Overlay = ({
     [isControlled, onOpenChange],
   )
 
-  // Focus management + background isolation share ONE effect because their
+  // A child popup is a separate dismissal layer, while its portal remains
+  // inside the owning modal's focus and isolation scope.
+  const isTopLayer = useCallback((): boolean => isFrontmostModal(layer), [layer])
+
+  // Capture the invoker in a layout effect before an initially-open child
+  // popup enters focus in its passive effect. Focus management + isolation
+  // share ONE effect because their
   // ordering is load-bearing in a real browser (jsdom treats `inert` as a bare
   // attribute, so only the nested_overlay_isolation browser gate sees it):
   //
@@ -205,13 +271,13 @@ export const Overlay = ({
   // pre-open state only when the final owner releases — so nested/stacked
   // overlays never undo each other and a child that was already inert/hidden
   // stays that way after close (audit P0.B5 / §16.10).
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!resolvedOpen) return
     restoreRef.current = document.activeElement as HTMLElement | null
     const root = rootRef.current
-    const release = root === null ? undefined : hideOthers(root)
+    const release = root === null ? undefined : hideOthers(root, layer)
     const panel = panelRef.current
-    if (panel !== null) {
+    if (panel !== null && isFrontmostLayer(layer)) {
       const focusables = focusableWithin(panel)
       ;(focusables[0] ?? panel).focus()
     }
@@ -219,7 +285,7 @@ export const Overlay = ({
       release?.()
       restoreRef.current?.focus?.()
     }
-  }, [resolvedOpen])
+  }, [resolvedOpen, layer])
 
   // Outside dismissal: a document pointer-down whose target is outside the
   // panel closes (the scrim is the visible affordance, but the listener lives
@@ -227,14 +293,15 @@ export const Overlay = ({
   useEffect(() => {
     if (!resolvedOpen) return
     const onPointerDown = (e: PointerEvent): void => {
-      if (!dismissible) return
+      if (!dismissible || e.defaultPrevented || !isTopLayer()) return
       const panel = panelRef.current
-      if (panel?.contains(e.target as Node)) return
+      if (panel?.contains(e.target as Node) || ownedLayerRoots(layer).some((root) => root.contains(e.target as Node)))
+        return
       setOpen(false)
     }
     document.addEventListener("pointerdown", onPointerDown)
     return () => document.removeEventListener("pointerdown", onPointerDown)
-  }, [resolvedOpen, dismissible, setOpen])
+  }, [resolvedOpen, dismissible, setOpen, isTopLayer, layer])
 
   // Modal keyboard contract on document — focus is trapped inside the panel, so
   // document catches every keydown: Escape dismisses (when dismissible); Tab is
@@ -243,34 +310,43 @@ export const Overlay = ({
   useEffect(() => {
     if (!resolvedOpen) return
     const onKeyDown = (e: KeyboardEvent): void => {
+      if (e.defaultPrevented || !isTopLayer()) return
       if (e.key === "Escape") {
+        if (!isFrontmostLayer(layer)) return
         e.preventDefault()
         if (dismissible) setOpen(false)
         return
       }
-      if (e.key !== "Tab") return
+      if (e.key !== "Tab" || e.ctrlKey || e.metaKey || e.altKey) return
       const panel = panelRef.current
       if (panel === null) return
-      const f = focusableWithin(panel)
-      const first = f[0]
-      if (first === undefined) {
-        // Empty ring — keep focus pinned on the panel.
-        e.preventDefault()
+      const focusables = [panel, ...ownedLayerRoots(layer)].flatMap(focusableWithin)
+      e.preventDefault()
+      if (!focusables.length) {
+        panel.focus()
         return
       }
-      const last = f[f.length - 1] ?? first
-      const active = document.activeElement
-      if (e.shiftKey && active === first) {
-        e.preventDefault()
-        last.focus()
-      } else if (!e.shiftKey && active === last) {
-        e.preventDefault()
-        first.focus()
+      const activeIndex = focusables.indexOf(document.activeElement as HTMLElement)
+      const nextIndex =
+        activeIndex < 0
+          ? e.shiftKey
+            ? focusables.length - 1
+            : 0
+          : (activeIndex + (e.shiftKey ? -1 : 1) + focusables.length) % focusables.length
+      // Advance explicitly: WebKit may skip native buttons/links according to
+      // system keyboard preferences, even when neither ring edge is focused.
+      for (let offset = 0; offset < focusables.length; offset++) {
+        const index = (nextIndex + (e.shiftKey ? -offset : offset) + focusables.length) % focusables.length
+        const candidate = focusables[index]
+        candidate?.focus()
+        if (candidate === document.activeElement || candidate?.contains(document.activeElement)) return
       }
+      // An unloaded media/plugin host may not accept focus in this browser.
+      panel.focus()
     }
     document.addEventListener("keydown", onKeyDown)
     return () => document.removeEventListener("keydown", onKeyDown)
-  }, [resolvedOpen, dismissible, setOpen])
+  }, [resolvedOpen, dismissible, setOpen, isTopLayer, layer])
 
   // The exit animation finished — unmount. Guard on the panel itself (child
   // animations bubble here too) and on the closed state (the enter animation's
@@ -282,19 +358,28 @@ export const Overlay = ({
   if (!resolvedOpen && !exiting) return null
 
   const node = (
-    <div
-      ref={setRoot}
-      className={["lq-overlay", className].filter(Boolean).join(" ")}
-      data-state={resolvedOpen ? "open" : "closed"}
-    >
-      <div className="lq-overlay-scrim" aria-hidden="true" />
-      {/* Semantics-free focus/trap region. The dialog contract lives on the
+    <PresentationActivityContext.Provider value={resolvedOpen}>
+      <PresentationLayerContext.Provider value={layer}>
+        <OverlayDepthContext.Provider value={depth + 1}>
+          <div
+            ref={setRoot}
+            className={["lq-overlay", className].filter(Boolean).join(" ")}
+            data-lq-overlay-depth={depth}
+            data-state={resolvedOpen ? "open" : "closed"}
+            inert={!resolvedOpen}
+            aria-hidden={!resolvedOpen || undefined}
+          >
+            <div className="lq-overlay-scrim" aria-hidden="true" />
+            {/* Semantics-free focus/trap region. The dialog contract lives on the
           composed <Modal> card centered inside; this host only anchors the
           focus trap and the outside-pointerdown protection. */}
-      <div ref={panelRef} className="lq-overlay-panel" tabIndex={-1} onAnimationEnd={onPanelAnimationEnd}>
-        {children}
-      </div>
-    </div>
+            <div ref={panelRef} className="lq-overlay-panel" tabIndex={-1} onAnimationEnd={onPanelAnimationEnd}>
+              {children}
+            </div>
+          </div>
+        </OverlayDepthContext.Provider>
+      </PresentationLayerContext.Provider>
+    </PresentationActivityContext.Provider>
   )
 
   return !isServer && typeof document !== "undefined" ? createPortal(node, document.body) : node

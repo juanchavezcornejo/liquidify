@@ -5,7 +5,6 @@
    selectors (enforced by scripts/checks/css_selector_leakage.py). */
 @import "../shared.css";
 
-/* ======================================================================== */
 /* GroupBox (LQ-tbd) — the opaque titled container.                        */
 /*                                                                          */
 /* A block-flow card: an optional label region above a content region, on  */
@@ -36,21 +35,33 @@
 /* control (padding_symmetry §6.8/§16.5 registry).                        */
 /* ======================================================================== */
 
-.lq-group-box {
+.lq-group-box.lq-card {
   /* Component-local geometry token — ONE --lq-group-box-pad drives BOTH
      padding axes below. */
-  --lq-group-box-pad: var(--lq-space-16);
+  --lq-group-box-pad: var(--lq-space-20);
 
   /* The label-to-content vertical gap (spec ## Tokens). */
-  --lq-group-box-label-gap: var(--lq-space-12);
+  --lq-group-box-label-gap: var(--lq-group-box-pad);
 
   box-sizing: border-box;
   display: block;
   border-radius: var(--lq-radius-14);
-  /* Flat value, not light-dark() — see the known token-scale gap noted above. */
-  background-color: var(--lq-color-bg-secondary);
-  padding-block: var(--lq-group-box-pad, var(--lq-space-16));
-  padding-inline: var(--lq-group-box-pad, var(--lq-space-16));
+  /* Match the shared opaque surface in both color schemes. */
+  background-color: light-dark(var(--lq-color-bg-secondary), var(--lq-color-system-gray-5-default-dark));
+  padding-block: var(--lq-group-box-pad, var(--lq-space-20));
+  padding-inline: var(--lq-group-box-pad, var(--lq-space-20));
+}
+
+/* Shared insets for the label and content; the parent applies padding once. */
+@media (min-width: 48rem) {
+  .lq-group-box.lq-card {
+    --lq-group-box-pad: var(--lq-space-24);
+  }
+}
+@media (min-width: 80rem) {
+  .lq-group-box.lq-card {
+    --lq-group-box-pad: var(--lq-space-32);
+  }
 }
 
 /* Nested step: one token CLEARER than the root's effective grouped fill in
@@ -67,11 +78,11 @@
    this one clearer step.
 
    Border-radius is the enclosing pad minus the root radius
-   (--lq-group-box-pad − --lq-radius-14 = 1rem − 0.875rem = 0.125rem), a subtle
+   (capped at the outer radius as responsive padding grows), a subtle
    rounding on the nested card that stays smaller than the outer's corner. */
 .lq-group-box .lq-group-box {
   background-color: light-dark(var(--lq-color-bg-primary), var(--lq-color-system-gray-4-default-dark));
-  border-radius: calc(var(--lq-group-box-pad, var(--lq-space-16)) - var(--lq-radius-14));
+  border-radius: min(var(--lq-radius-14), calc(var(--lq-group-box-pad, var(--lq-space-20)) - var(--lq-radius-14)));
 }
 
 .lq-group-box-label {
@@ -83,3 +94,5 @@
   display: block;
   min-width: 0;
 }
+
+/* ======================================================================== */

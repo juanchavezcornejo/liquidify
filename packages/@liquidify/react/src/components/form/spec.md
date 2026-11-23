@@ -47,6 +47,13 @@ component (its label-inside-the-card anatomy has no header/footer/separator
 behaviour to reuse). `Card` is a `shared/` primitive like `TextLabel` — not a
 public export.
 
+Form's root is a layout group, not a native HTML form. Applications own
+submission, reset, validation, and durable values. TextField/TextEditor can use
+their supported native names and constraints within an application-owned form;
+Picker's internal radio names remain private implementation data. Form does not
+add names, hidden inputs, or serialization contracts to Picker, Toggle, or Slider.
+A future cross-control native form integration is a separate feature.
+
 ## Anatomy
 
 DOM roots — two, one per public component, both non-interactive:

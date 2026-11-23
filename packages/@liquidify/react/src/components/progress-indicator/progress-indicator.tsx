@@ -123,6 +123,10 @@ export interface ProgressIndicatorProps
    * Optional visible label rendered as a sibling `<span>` to the spinner or
    * bar, styled with the secondary-label token. The SwiftUI `ProgressView("Loading")`
    * / `{ Text("…") }` analogue — the indicator's text content.
+   * Visible content does not automatically name the progressbar. Supply
+   * `aria-label`, or `aria-labelledby` pointing to caller-owned label IDs.
+   * Rich content passes through unchanged; the component does not add an ID
+   * or a wrapper around it.
    */
   readonly children?: ReactNode
 
@@ -201,16 +205,9 @@ export const ProgressIndicator = ({
   const clamped = isDeterminate ? clampFinite(value, 0, 1) : 0
   const ariaValueNow = isDeterminate ? Math.round(clamped * 100) : undefined
 
-  const setRef = (node: HTMLDivElement | null): void => {
-    if (typeof forwardedRef === "function") forwardedRef(node)
-    else if (forwardedRef !== null && forwardedRef !== undefined) {
-      ;(forwardedRef as { current: HTMLDivElement | null }).current = node
-    }
-  }
-
   return (
     <div
-      ref={setRef}
+      ref={forwardedRef}
       role="progressbar"
       aria-label={ariaLabel}
       aria-labelledby={ariaLabelledby}

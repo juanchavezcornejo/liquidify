@@ -44,3 +44,28 @@ describe("resolveCalendarFormat — first-day derivation", () => {
     expect(resolveCalendarFormat({ locale: "en-US", firstDayOfWeek: 1 }).firstDayOfWeek).toBe(1)
   })
 })
+
+describe("P2 complete localized date labels", () => {
+  it.each(["buddhist", "islamic", "gregory"])("uses a complete Intl date in the %s calendar", (calendar) => {
+    const date = new Date(2021, 8, 23)
+    const format = resolveCalendarFormat({ locale: "en-US", calendar })
+    expect(format.fullDateLabel(date)).toBe(
+      new Intl.DateTimeFormat("en-US", { day: "numeric", month: "long", year: "numeric", calendar }).format(date),
+    )
+  })
+  it("honors a locale calendar extension in complete spoken dates", () => {
+    const date = new Date(2021, 8, 23)
+    const format = resolveCalendarFormat({ locale: "th-TH-u-ca-buddhist" })
+    expect(format.fullDateLabel(date)).toBe(
+      new Intl.DateTimeFormat("th-TH-u-ca-buddhist", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+        calendar: "buddhist",
+      }).format(date),
+    )
+  })
+  it("preserves the historic default complete spoken date", () => {
+    expect(resolveCalendarFormat({}).fullDateLabel(new Date(2021, 8, 23))).toBe("23 September 2021")
+  })
+})

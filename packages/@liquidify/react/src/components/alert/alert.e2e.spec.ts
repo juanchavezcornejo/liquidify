@@ -8,7 +8,7 @@
  * platform × viewport matrix declared in spec.md ## Platforms.
  *
  * Mutation-Probe coverage: an assertion that the dialog is gone after pressing
- * an action — dropping Alert's `setOpen(false)` after `onPress` leaves the
+ * an action — dropping Alert's `setOpen(false)` after `onClick` leaves the
  * dialog mounted and the test goes red.
  *
  * Cross-browser matrix (audit §6.9 / §9): the core interactive contracts
@@ -52,7 +52,7 @@ test.describe("Alert", () => {
     await expect(page.getByRole("dialog")).toHaveCount(0)
   })
 
-  test("action-press: activating an action runs onPress, then the dialog closes", {
+  test("action-press: activating an action runs onClick, then the dialog closes", {
     tag: ["@safari", "@firefox"],
   }, async ({ page }) => {
     await page.goto(STORY)

@@ -29,8 +29,8 @@ const HistoryActions = (props: Omit<ControlGroupProps, "children">) => {
   return (
     <Stack>
       <ControlGroup {...props} aria-label="History">
-        <Button onPress={() => setLastAction("Undo")}>Undo</Button>
-        <Button onPress={() => setLastAction("Redo")}>Redo</Button>
+        <Button onClick={() => setLastAction("Undo")}>Undo</Button>
+        <Button onClick={() => setLastAction("Redo")}>Redo</Button>
       </ControlGroup>
       <Text>Last action: {lastAction}</Text>
     </Stack>

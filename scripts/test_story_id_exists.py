@@ -142,6 +142,40 @@ test("x", async ({ page }) => { await page.goto("/iframe.html?id=controls-widget
     assert "stories" in reports[0].message.lower()
 
 
+def test_shared_integration_spec_validates_each_component_story(tmp_path):
+    src = tmp_path / "packages/@liquidify/react/src"
+    shared = src / "shared"
+    shared.mkdir(parents=True)
+    (shared / "overlays.stories.tsx").write_text(
+        'export default {title: "Shared/Overlays"}\nexport const Interactions = {}'
+    )
+    component = src / "components/widget"
+    component.mkdir(parents=True)
+    (component / "widget.stories.tsx").write_text(VALID_STORIES)
+    spec = shared / "context-verification.e2e.spec.ts"
+    spec.write_text(
+        'page.goto("/iframe.html?id=shared-overlays--interactions")\n'
+        'page.goto("/iframe.html?id=controls-widget--disabled")'
+    )
+    assert _run(spec) == []
+    spec.write_text(spec.read_text() + '\npage.goto("/iframe.html?id=controls-widget--missing")')
+    reports = _run(spec)
+    assert len(reports) == 1
+    assert "controls-widget--missing" in reports[0].message
+
+
+def test_component_spec_cannot_borrow_another_components_story(tmp_path):
+    _, spec = _write_pair(
+        tmp_path,
+        stories_body=VALID_STORIES,
+        spec_body='page.goto("/iframe.html?id=controls-other--default")',
+    )
+    (spec.parent / "other.stories.tsx").write_text(
+        'export default {title: "Controls/Other"}\nexport const Default = {}'
+    )
+    assert len(_run(spec)) == 1
+
+
 def test_fix_hint_names_the_valid_exports(tmp_path):
     _, spec = _write_pair(
         tmp_path,

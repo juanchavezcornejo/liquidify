@@ -452,3 +452,42 @@ describe("Text — teardown & effect seam", () => {
     expect(screen.getAllByText("Strict")).toHaveLength(1)
   })
 })
+
+describe("Text heading semantics", () => {
+  it.each(["h1", "h2", "h3", "h4", "h5", "h6"] as const)("renders %s directly with native attributes", (as) => {
+    const ref = createRef<HTMLHeadingElement>()
+    render(
+      <Text as={as} ref={ref} id="section" aria-describedby="description" lang="es">
+        Section
+      </Text>,
+    )
+    expect(screen.getByRole("heading", { level: Number(as.slice(1)) })).toBe(ref.current)
+    expect(ref.current).toHaveAttribute("id", "section")
+    expect(ref.current).toHaveAttribute("aria-describedby", "description")
+    expect(ref.current).toHaveAttribute("lang", "es")
+    expect(ref.current).toHaveClass("lq-text")
+    expect(ref.current?.childElementCount).toBe(0)
+  })
+})
+
+it("shares responsive recipes without coupling typography to heading semantics", () => {
+  render(
+    <Text as="h4" responsiveStyle="hero" weight="bold">
+      Responsive heading
+    </Text>,
+  )
+  const heading = screen.getByRole("heading", { level: 4 })
+  expect(heading).toHaveAttribute("data-responsive-style", "hero")
+  expect(heading).toHaveAttribute("data-weight", "bold")
+})
+
+it("renders inherited monospaced source as one native code element", () => {
+  const { container } = render(
+    <Text as="code" variant="inherit" fontDesign="monospaced" color="inherit">
+      {"  a\n"}
+    </Text>,
+  )
+  expect(container.querySelector("code")?.textContent).toBe("  a\n")
+  expect(container.querySelector("code")).toHaveAttribute("data-font-design", "monospaced")
+  expect(container.querySelectorAll(".lq-text")).toHaveLength(1)
+})

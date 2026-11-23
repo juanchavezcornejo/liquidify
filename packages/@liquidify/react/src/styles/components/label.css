@@ -5,7 +5,6 @@
    selectors (enforced by scripts/checks/css_selector_leakage.py). */
 @import "../shared.css";
 
-/* ======================================================================== */
 /* Label (LQ-tbd) — the icon + title pairing.                              */
 /*                                                                          */
 /* An inline row: a decorative leading icon beside a title routed through   */
@@ -47,3 +46,5 @@
   white-space: nowrap;
   border: 0;
 }
+
+/* ======================================================================== */

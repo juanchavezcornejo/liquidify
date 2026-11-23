@@ -7,7 +7,7 @@ interface BarAction {
   label: string
   icon: IconName
   pressed?: boolean
-  onPress: () => void
+  onClick: () => void
 }
 
 /** ReadingLibrary chooses dismissal and focus before invoking its application action. */
@@ -56,10 +56,10 @@ export function ExpandableBarActions({
             aria-label={item.label}
             aria-pressed={item.pressed}
             leadingIcon={<Icon name={item.icon} />}
-            onPress={() => {
+            onClick={() => {
               close()
               trigger.current?.focus({ preventScroll: true })
-              item.onPress()
+              item.onClick()
             }}
           />
         ),

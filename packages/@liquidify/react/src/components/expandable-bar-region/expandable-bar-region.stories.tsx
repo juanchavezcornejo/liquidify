@@ -22,3 +22,8 @@ export const DisabledControls: StoryObj<typeof meta> = {
   ...Default,
   args: { trigger: (props) => <Button {...props} disabled /> },
 }
+
+export const LocalizedActions: StoryObj<typeof meta> = {
+  args: { label: "Mi Área", actionLabels: { expand: "Abrir Mi Área", close: "Cerrar Mi Área" } },
+  render: (args) => <ExpandableBarRegion {...args} />,
+}

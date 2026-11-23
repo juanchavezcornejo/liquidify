@@ -1,17 +1,39 @@
 {
   "font-size": {
     "$type": "fontSize",
-    "$description": "Baseline text ramp on the macOS HIG Text Styles scale (San Francisco Pro) — body 13pt, large-title 26pt — sized for desktop viewing distance rather than the 17pt phone ramp. pt→rem at build time.",
-    "caption2": { "$value": "10pt" },
-    "caption1": { "$value": "10pt" },
-    "footnote": { "$value": "10pt" },
-    "subheadline": { "$value": "11pt" },
-    "callout": { "$value": "12pt" },
-    "body": { "$value": "13pt" },
-    "headline": { "$value": "13pt" },
-    "title3": { "$value": "15pt" },
-    "title2": { "$value": "17pt" },
-    "title1": { "$value": "22pt" },
-    "large-title": { "$value": "26pt" }
+    "$description": "Compact rem-based web type scale anchored to a 0.9275rem body. Every role preserves its ratio to the previous 0.9375rem-body scale (factor 0.9275 / 0.9375), rounded to six decimals. Responsive consumers select semantic roles without changing the user font-size preference.",
+    "caption2": {
+      "$value": "0.618333rem"
+    },
+    "caption1": {
+      "$value": "0.680167rem"
+    },
+    "footnote": {
+      "$value": "0.742rem"
+    },
+    "subheadline": {
+      "$value": "0.803833rem"
+    },
+    "callout": {
+      "$value": "0.865667rem"
+    },
+    "body": {
+      "$value": "0.9275rem"
+    },
+    "headline": {
+      "$value": "0.9275rem"
+    },
+    "title3": {
+      "$value": "1.051167rem"
+    },
+    "title2": {
+      "$value": "1.174833rem"
+    },
+    "title1": {
+      "$value": "1.360333rem"
+    },
+    "large-title": {
+      "$value": "1.731333rem"
+    }
   }
 }

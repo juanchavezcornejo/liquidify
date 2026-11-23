@@ -4,6 +4,7 @@ import {
   type CSSProperties,
   cloneElement,
   type ForwardedRef,
+  Fragment,
   forwardRef,
   isValidElement,
   type ReactElement,
@@ -66,15 +67,15 @@ export interface SlotProps {
  *   churn on re-render.
  *
  * The child must be exactly one valid React element; anything else (text,
- * multiple children, or an array — even a single-element array) throws in
+ * multiple children, a Fragment, or an array — even a single-element array) throws in
  * EVERY build, production included (P0.B4).
  */
 export const Slot = forwardRef<HTMLElement, SlotProps>(function Slot(
   { children, ...slotProps },
   forwardedRef: ForwardedRef<HTMLElement>,
 ): ReactElement {
-  if (!isValidElement(children)) {
-    throw new Error("Slot expects a single React element child when `asChild` is set.")
+  if (!isValidElement(children) || children.type === Fragment) {
+    throw new Error("Slot expects a single React element child when `asChild` is set; Fragments are not supported.")
   }
 
   const child = children as ReactElement<Record<string, unknown> & { ref?: Ref<HTMLElement> }>

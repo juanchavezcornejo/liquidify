@@ -5,7 +5,6 @@
    selectors (enforced by scripts/checks/css_selector_leakage.py). */
 @import "../shared.css";
 
-/* ======================================================================== */
 /* DisclosureGroup (LQ-721) — show/hide header + content pair.              */
 /*                                                                          */
 /* A block-flow root: a header <button> (label + rotating chevron) followed */
@@ -193,3 +192,5 @@
     min-height: var(--lq-hit-target-touch);
   }
 }
+
+/* ======================================================================== */

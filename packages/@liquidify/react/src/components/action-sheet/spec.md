@@ -68,11 +68,11 @@ inherited glass `material`.
 | SwiftUI `.confirmationDialog` | React `<ActionSheet>` | Notes |
 |-------------------------------|-----------------------|-------|
 | `isPresented: Binding<Bool>` | `open` / `defaultOpen` / `onOpenChange` | presentation triad (ADR-0015), forwarded to `Popup` |
-| (the modified view) | `trigger: ReactNode` | the anchor element, merged via `Popup.Trigger asChild` |
+| (the modified view) | `trigger: ReactElement` | the anchor element, merged via `Popup.Trigger asChild` |
 | `titleKey` | `title?: string` | shown only when `titleVisibility="visible"` |
 | `titleVisibility: Visibility` | `titleVisibility?: "automatic" \| "visible" \| "hidden"` | `visible` shows the header; `automatic`/`hidden` omit it |
 | `message: () -> Text` | `message?: string` | secondary header line (with `title`) |
-| `actions: () -> View` (Buttons) | `actions: ActionSheetAction[]` | `{ id, label, role?, onPress?, disabled? }`; rows are keyed and roving/active-item reconciled by the stable `id` (§16.6, never `role + label`); a duplicate `id` is a dev-mode error; activation runs `onPress` then closes (mirrors `AlertAction`) |
+| `actions: () -> View` (Buttons) | `actions: ActionSheetAction[]` | `{ id, label, role?, onClick?, disabled? }`; rows are keyed and roving/active-item reconciled by the stable `id` (§16.6, never `role + label`); a duplicate `id` is a dev-mode error; activation runs `onClick` then closes unless the event is cancelled (mirrors `AlertAction`) |
 | `Button(role: .destructive)` | `role: "destructive"` | red label (`--lq-color-action-destructive`) |
 | `Button(role: .cancel)` | `role: "cancel"` | the dismiss action — rendered like `default` (`weight="regular"`, primary ink); distinguished by its label + `data-role="cancel"`, not by weight |
 | (popover anchor side) | `placement?: "top" \| "bottom" \| "left" \| "right"` | forwarded to `Popup`; the panel sits on that trigger edge |
@@ -87,10 +87,10 @@ inherited glass `material`.
 |----------------|----------------------------------------------------------------|
 | `closed`       | Only the trigger is rendered; `Popup.Content` returns `null`. Trigger `aria-expanded="false"`. |
 | `open`         | The anchored glass panel is portalled beside the trigger (on the `placement` edge); `aria-expanded="true"`, `aria-controls` links the panel. |
-| `action-press` | An action is activated → its `onPress` runs, then the sheet closes (`onOpenChange(false)`). |
+| `action-press` | An action is activated → its `onClick` runs, then the sheet closes unless the event is cancelled (`onOpenChange(false)`). |
 | `action-cancel` | The `cancel`-role row renders exactly like a `default` row (`weight="regular"`, primary ink) and carries `data-role="cancel"`, while still activating + closing like any action. |
 | `action-disabled` | An action with `disabled: true` is `aria-disabled` + `data-disabled` — dimmed (`--lq-opacity-muted`), skipped by roving focus, and not activatable (click is guarded), but stays in the menu so a screen reader can discover it. |
-| `dismissed`    | An outside tap, `Escape`, **or focus leaving the menu (Tab-out / programmatic blur to an outside node)** closes (Popup + focus-loss handler), firing `onOpenChange(false)`; focus returns to the trigger on `Escape` and on focus-loss. |
+| `dismissed`    | An outside tap, `Escape`, **or focus leaving the menu (Tab-out / programmatic blur to an outside node)** closes (Popup + focus-loss handler), firing `onOpenChange(false)`; focus returns to the trigger on `Escape`; focus-loss preserves the reached outside target. |
 
 Transition matrix: `closed → open` (trigger click or `open` prop);
 `open → closed` via (a) any action press, (b) `Escape`, (c) outside tap,
@@ -109,19 +109,22 @@ clamps up to `--lq-hit-target-touch` (44pt).
 
 ## Interaction
 
+Action callbacks receive `React.MouseEvent<HTMLButtonElement>` through `onClick`.
+Calling `event.preventDefault()` cancels automatic dismissal. Returned promises
+are not awaited. Disabled actions invoke no callback.
+
 - **Controlled: no** value axis — ActionSheet is a presentation surface, not a
   value-bearing control. It exposes the open-state **presentation triad**
   (ADR-0015): `open` (controlled), `defaultOpen` (uncontrolled seed, default
   `false`), `onOpenChange(next)`, forwarded to Popup as controlled. `onOpenChange`
   always fires with the next boolean.
 - **Trigger** click opens / toggles the sheet (Popup).
-- **Action press** (pointer or keyboard) → runs the action's `onPress`, then
+- **Action press** (pointer or keyboard) → runs the action's `onClick`, then
   closes.
 - **Keyboard** (via Popup): `Escape` dismisses and returns focus to the trigger.
 - **Pointer:** a tap outside the panel dismisses; a tap inside does not.
 - **Focus-loss** — tabbing out of the menu or any focus move to a node outside
-  the panel closes it and restores focus to the trigger (APG menu keyboard
-  pattern). This is the fourth dismissal path alongside outside-tap / `Escape` /
+  the panel closes it while preserving the reached outside target. This is the fourth dismissal path alongside outside-tap / `Escape` /
   action; a controlled consumer still owns the mount and only receives the
   `onOpenChange(false)` notification.
 - **Motion:** the panel blooms out of the trigger — a single-axis scale + fade
@@ -137,9 +140,9 @@ clamps up to `--lq-hit-target-touch` (44pt).
   `role="menu"` and each action is `role="menuitem"` (ADR-0017).
 - **Accessible name** of the panel is the `title` when present, else a supplied
   `aria-label` ("Actions" by default).
-- **Focus** returns to the trigger on `Escape` (Popup's restore) **and on
-  focus-loss** — tabbing out of the menu, or any focus move to a node outside the
-  panel, closes it and restores focus to the trigger (APG menu keyboard pattern).
+- **Focus** returns to the trigger on `Escape` (Popup's restore). Tabbing out
+  or moving focus to an outside node closes the menu while preserving that
+  target, so forward and backward Tab progression remains natural.
 - **Children role: none** — ActionSheet takes no `children`; its structured
   content is supplied through the `actions` prop, each row identified by a
   consumer-supplied stable `id` (charter §8, §16.6).
@@ -239,3 +242,13 @@ projects are a v0.1 follow-up, consistent with Toggle.
 ---
 
 **Spec sign-off:** Juan Chavez · 2026-06-28 · LQ-729
+
+### Trigger composition contract correction (P2 O-14)
+
+`trigger` must be one interactive/focusable React element. Native controls and
+Liquidify Button/Link are supported. A custom component must forward injected
+props and its DOM ref. Text, null, arrays, and Fragments are not supported. The
+`ReactElement` compiler type cannot prove DOM/ref forwarding or reject Fragments;
+the single-element Slot runtime guard remains authoritative for untyped callers.
+This narrows previously compiling calls that already failed at runtime; body and
+label slots retain their existing ReactNode contracts.

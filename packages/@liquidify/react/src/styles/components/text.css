@@ -75,6 +75,13 @@
   letter-spacing: var(--lq-letter-spacing-caption2);
 }
 
+.lq-text[data-variant="inherit"] {
+  font-size: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
+  font-weight: inherit;
+}
+
 /* Weight axis — explicit override. Declared AFTER the variant rules so an
    explicit weight wins over a variant's baked weight at equal specificity. */
 .lq-text[data-weight="ultraLight"] {
@@ -197,4 +204,51 @@
 .lq-text[data-wrap="breakWord"] {
   overflow-wrap: break-word;
   word-break: break-word;
+}
+
+/* ======================================================================== */
+
+/* Web typography extensions share Text's rendering and cascade. */
+.lq-text[data-responsive-style] {
+  font-family: inherit;
+  overflow-wrap: break-word;
+}
+.lq-text[data-responsive-style="title"] {
+  font-size: var(--lq-font-size-title2);
+}
+.lq-text[data-responsive-style="section"] {
+  font-size: var(--lq-font-size-title3);
+}
+.lq-text[data-responsive-style="hero"] {
+  font-size: var(--lq-font-size-title1);
+}
+.lq-text[data-responsive-style="display"] {
+  font-size: calc(var(--lq-font-size-large-title) + var(--lq-font-size-callout));
+}
+@media (min-width: 48rem) {
+  .lq-text[data-responsive-style="title"] {
+    font-size: var(--lq-font-size-title1);
+  }
+  .lq-text[data-responsive-style="section"] {
+    font-size: var(--lq-font-size-title2);
+  }
+  .lq-text[data-responsive-style="subsection"] {
+    font-size: var(--lq-font-size-title3);
+  }
+  .lq-text[data-responsive-style="hero"] {
+    font-size: var(--lq-font-size-large-title);
+  }
+}
+@media (min-width: 48rem) and (min-height: 40rem) {
+  .lq-text[data-responsive-style="display"] {
+    font-size: calc(3 * var(--lq-font-size-large-title));
+  }
+}
+@media (min-width: 64rem) and (min-height: 48rem) {
+  .lq-text[data-responsive-style="display"] {
+    font-size: calc(4 * var(--lq-font-size-large-title));
+  }
+}
+.lq-text[data-font-design="monospaced"] {
+  font-family: monospace;
 }

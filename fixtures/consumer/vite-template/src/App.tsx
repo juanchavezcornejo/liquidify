@@ -10,7 +10,7 @@ import "@liquidify/react/styles.css"
 export function App() {
   return (
     <main>
-      <Button onPress={() => {}}>Consumer fixture button</Button>
+      <Button onClick={() => {}}>Consumer fixture button</Button>
       <Alert
         title="Consumer fixture alert"
         message="Rendered from the packed @liquidify/react tarball."

@@ -65,14 +65,15 @@
  *   onOpenChange={setOpen}
  *   actions={[
  *     { id: "cancel", label: "Cancel", role: "cancel" },
- *     { id: "delete", label: "Delete", role: "destructive", onPress: remove },
+ *     { id: "delete", label: "Delete", role: "destructive", onClick: remove },
  *   ]}
  * />
  * ```
  */
-import type { ReactElement, ReactNode } from "react"
+import { type MouseEvent, type ReactElement, type ReactNode, useCallback, useLayoutEffect, useRef } from "react"
 import type { SizedPresentationalProps } from "../../liquid-component-props"
 import { resolveCollection } from "../../shared/collection/collection"
+import { useForwardedRef, useMergedRefs } from "../../shared/merge-refs"
 import { Modal, type ModalSize } from "../../shared/modal"
 import { Overlay } from "../../shared/overlay"
 import { type LabelProps, TextLabel } from "../../shared/text-label"
@@ -97,8 +98,8 @@ export interface DialogAction {
   readonly label: string
   /** Semantic role: `default` (plain), `cancel` (the Escape/scrim dismiss default), `destructive` (red). */
   readonly role?: DialogActionRole
-  /** Run when the action is activated; the dialog then closes. */
-  readonly onPress?: () => void
+  /** Runs once with the native click event. preventDefault() cancels automatic dismissal. */
+  readonly onClick?: (event: MouseEvent<HTMLButtonElement>) => void
   /** Disable the action — dimmed, not focusable, not activatable (SwiftUI `.disabled`). */
   readonly disabled?: boolean
 }
@@ -117,7 +118,7 @@ export interface DialogProps extends SizedPresentationalProps<HTMLDivElement> {
   /** Arbitrary body content — the generic-Dialog superset over Alert's single-string `message`. */
   readonly children?: ReactNode
 
-  /** The action buttons. Exactly two lay out side by side; otherwise stacked. */
+  /** Actions in declaration order. Two share a row when their intrinsic widths fit, wrapping when needed; otherwise stacked. */
   readonly actions: readonly DialogAction[]
 
   /** Per-instance typography override for the title (ADR-0028). Spread last. */
@@ -167,6 +168,16 @@ export const Dialog = ({
   className,
   ref,
 }: DialogProps): ReactElement => {
+  const [cardRef, setCardRef] = useForwardedRef<HTMLDivElement>(ref)
+  const resizeObserverRef = useRef<ResizeObserver | null>(null)
+  const ownCardObservation = useCallback(
+    (_node: HTMLDivElement | null) => () => {
+      resizeObserverRef.current?.disconnect()
+      resizeObserverRef.current = null
+    },
+    [],
+  )
+  const mergedCardRef = useMergedRefs(setCardRef, ownCardObservation)
   const [resolvedOpen, setOpen] = useControllableState<boolean>({
     value: open,
     defaultValue: defaultOpen,
@@ -178,6 +189,30 @@ export const Dialog = ({
   // Collection identity (§16.6): key rows by the consumer-supplied `id`, and
   // dev-validate id uniqueness (first occurrence wins in every environment).
   const resolvedActions = resolveCollection(actions, "Dialog")
+
+  // Overflow clipping changes the glass edge coat even on a fitting card.
+  // Enable scrolling only when content actually exceeds the bounded height.
+  // Measure every commit and observe direct slots so nested content, fonts,
+  // viewport changes, and text enlargement can update a capped card as well.
+  useLayoutEffect(() => {
+    if (!resolvedOpen) return
+    const card = cardRef.current
+    if (card === null) return
+    const update = (): void => {
+      card.toggleAttribute("data-scrollable", card.scrollHeight > card.clientHeight + 1)
+    }
+    update()
+    if (typeof ResizeObserver === "undefined") return
+    const observer = new ResizeObserver(update)
+    resizeObserverRef.current = observer
+    observer.observe(card)
+    for (const slot of card.children) observer.observe(slot)
+    return () => {
+      if (resizeObserverRef.current !== observer) return
+      observer.disconnect()
+      resizeObserverRef.current = null
+    }
+  })
 
   // Dev-only invariants: a dialog must retain a dismiss path. Every enabled
   // action press closes, so an enabled action IS a dismiss path; empty actions,
@@ -209,13 +244,13 @@ export const Dialog = ({
   const showBody = hasDescription || bodyIsChildren
   const showAccessory = hasDescription && children !== undefined
 
-  // Two actions sit side by side; one or three+ stack in declaration order.
+  // Two actions use a wrapping row; one or three+ stack in declaration order.
   const layout = resolvedActions.length === 2 ? "row" : "stack"
 
   return (
     <Overlay open={resolvedOpen} onOpenChange={setOpen} dismissible={dismissible}>
       <Modal
-        ref={ref}
+        ref={mergedCardRef}
         // Dialog preserves its PUBLIC size vocab (`small · regular · large`) on
         // the DOM: Modal stamps `data-size` verbatim and Dialog's CSS keys the
         // card width off `.lq-dialog[data-size]`. The Modal size *type* lists
@@ -264,9 +299,9 @@ export const Dialog = ({
                 role={role === "default" ? undefined : role}
                 className="lq-dialog-action"
                 disabled={action.disabled}
-                onClick={() => {
-                  action.onPress?.()
-                  setOpen(false)
+                onClick={(event) => {
+                  action.onClick?.(event)
+                  if (!event.defaultPrevented) setOpen(false)
                 }}
               >
                 {action.label}

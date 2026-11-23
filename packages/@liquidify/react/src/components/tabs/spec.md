@@ -554,3 +554,12 @@ are a v0.1 follow-up (LQ-tbd), consistent with Slider/Picker.
 **Spec status:** LOCKED. Q1 (name), Q2 (API shape), and Q7 (content ownership)
 resolved by orchestrator decision (see header note); `spec.lock` written.
 LQ-719.
+
+### Orientation contract correction (P2 O-10)
+
+`orientation` accepts only `"horizontal"`. The previously accepted `"vertical"`
+value did not implement vertical layout, gestures, or keyboard navigation and
+has been removed from the compiler contract. Remove that value when migrating;
+vertical tabs require a separate future design. Untyped unsupported values use
+the existing horizontal rendering/interaction and report a development error.
+Existing horizontal tab and native navigation modes are unchanged.

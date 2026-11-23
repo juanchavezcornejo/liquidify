@@ -23,6 +23,8 @@ export interface ExpandableBarRegionProps
   asChild?: never
   ref?: Ref<HTMLDivElement>
   label: string
+  /** Complete accessible action names, used verbatim and independently of the visible label. */
+  actionLabels?: { readonly expand: string; readonly close: string }
   open?: boolean
   defaultOpen?: boolean
   onOpenChange?: (open: boolean) => void
@@ -40,6 +42,7 @@ export interface ExpandableBarRegionProps
 /** Optional disclosure for arbitrary bar controls. Application handlers own action semantics. */
 export function ExpandableBarRegion({
   label,
+  actionLabels,
   open: openProp,
   defaultOpen = false,
   onOpenChange,
@@ -83,10 +86,10 @@ export function ExpandableBarRegion({
   const triggerProps: AdaptiveRegionTriggerProps = {
     ref: trigger,
     variant: "glass",
-    "aria-label": `${open ? "Close" : "Expand"} ${label.toLowerCase()}`,
+    "aria-label": actionLabels?.[open ? "close" : "expand"] ?? `${open ? "Close" : "Expand"} ${label.toLowerCase()}`,
     "aria-expanded": open,
     "aria-controls": contentId,
-    onPress: actions.toggle,
+    onClick: actions.toggle,
     children: label,
   }
   const content = (

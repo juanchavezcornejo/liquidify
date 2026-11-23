@@ -22,3 +22,18 @@ regex = '''gh[ps]_[A-Za-z0-9]{36,}'''
 id = "openai-key"
 description = "OpenAI API Key"
 regex = '''sk-[A-Za-z0-9]{20,}'''
+
+# Historical documentation bundles retain public artifact SHA-256 digests.
+# Limit this exception to the generic rule, these fixtures, and hash-only fields.
+[[allowlists]]
+description = "Public artifact digests in historical documentation fixtures"
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['''^scripts/documentation/fixtures/(button-template-v[23]|dialog-documentation-v2|text-field-legacy-evidence)\.json$''']
+regexTarget = "line"
+regexes = [
+  '''^\s*"dist/shared/calendar-keys\.d\.ts(?:\.map)?":\s*"[a-f0-9]{64}",?\s*$''',
+  '''^\s*"dependency:@liquidify/tokens":\s*"[a-f0-9]{64}",?\s*$''',
+  '''^\s*"packages/@liquidify/glass/(?:src/layers/generated/engine-tokens\.generated\.ts|dist/material-tokens\.css)":\s*"[a-f0-9]{64}",?\s*$''',
+  '''^\s*"generated:token-usage":\s*"[a-f0-9]{64}",?\s*$''',
+]

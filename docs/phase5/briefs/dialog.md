@@ -82,7 +82,6 @@ Alert are called out.
 | `isPresented: Binding<Bool>` | `open` / `defaultOpen` / `onOpenChange` | presentation triad (ADR-0015), forwarded to `Overlay`; **not** a value-bearing triad → not `controlled_props` value-bearing |
 | `titleKey` (title) | `title: string` | required; bold; `aria-labelledby` target |
 | `message: () -> Text` | `description?: string` **or** body `children` | secondary; `aria-describedby` target. For generic Dialog the body is arbitrary content, unlike Alert's single-string `message` |
-| `actions: () -> View` | `actions: DialogAction[]` | `{ id, label, role?, onPress?, disabled? }`; stable consumer `id` is the React key + collection identity (never `role+label`); duplicate `id` / empty collection = dev error; activation runs `onPress` then closes |
 | `Button(role: .destructive)` | `role: "destructive"` | red label `--lq-color-action-destructive` |
 | `Button(role: .cancel)` | `role: "cancel"` | the Escape / scrim-dismiss default; see open-question on weight |
 | `Button(…).disabled(_:)` | `disabled?: boolean` | native `disabled` on `<Button>`, no `aria-disabled`; hard-suppressed |
@@ -145,9 +144,6 @@ described qualitatively from frames, to be pinned to tokens at spec time.
   actions. [HIG — Alerts, button layout]
 - **Single-button layout** — one full-width pill below the title/message
   (`triggers--simple.png`, `triggers--title-only.png`).
-- **Activation** — pointer or keyboard on an action runs its `onPress` **once**,
-  then closes the dialog (`onOpenChange(false)` **once**), in that order. A
-  `disabled` action emits neither. Matches SwiftUI's "any button dismisses".
 - **Dismissal paths** (via Overlay) — Escape (when `dismissible`), scrim tap,
   or any enabled action press. Each fires `onOpenChange(false)`. Tap inside the
   card does not dismiss. The `cancel` role is the semantic dismissal.
@@ -214,8 +210,6 @@ described qualitatively from frames, to be pinned to tokens at spec time.
   presentation surface, so it is not a value-bearing control for
   `controlled_props`. Any nested accessory control (e.g. a `<TextField>`) owns
   its own value; Dialog does not thread it.
-- **Callback ordering** — action press: `onPress` → then `onOpenChange(false)`.
-  Escape / scrim: `onOpenChange(false)` only.
 - **Dismiss-path invariant** — a well-formed Dialog always retains at least one
   dismiss path; the degenerate configs (empty `actions`, or `dismissible=false`
   with no enabled action) dev-warn (`console.error`), production render

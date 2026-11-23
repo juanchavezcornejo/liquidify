@@ -224,7 +224,7 @@ def _interfaces_in(path: Path) -> tuple[dict[str, dict[str, str]], dict[str, lis
 # Recognising these lets the heritage resolvers (`_ancestor_interfaces`,
 # `effective_props`) see through the wrapper to the shared base — e.g. Segmented's
 # `extends Omit<SizedControlProps, "tint">` resolves to `SizedControlProps`.
-_MAPPED_BASE_UTILITIES = frozenset({"Omit", "Pick"})
+_MAPPED_BASE_UTILITIES = frozenset({"Omit", "Pick", "ExclusiveState"})
 
 
 def _generic_base(node, src: bytes) -> str | None:
@@ -436,9 +436,27 @@ def resolve_props_surface(path: Path, props_name: str, facts: ComponentFacts) ->
             ),
         )
     imports = _import_sources(path)
-    for arm in alias.arms:
+    resolved: list[str] = []
+    has_union = alias.kind == "union"
+
+    def visit(arm: str, active: set[str]) -> str | None:
+        nonlocal has_union
         if arm in facts.props:
-            continue
+            if arm not in resolved:
+                resolved.append(arm)
+            return None
+        if arm in active:
+            return f"cyclic props alias `{arm}`"
+        nested = facts.props_aliases.get(arm)
+        if nested is not None:
+            if nested.unsupported or not nested.arms:
+                return f"unsupported nested props alias `{arm}`"
+            has_union = has_union or nested.kind == "union"
+            for child in nested.arms:
+                error = visit(child, active | {arm})
+                if error:
+                    return error
+            return None
         target = _resolve_relative(path, imports.get(arm, "")) if arm in imports else None
         if target is not None:
             try:
@@ -446,18 +464,19 @@ def resolve_props_surface(path: Path, props_name: str, facts: ComponentFacts) ->
             except Exception:  # pragma: no cover - parse guard
                 base_props = {}
             if arm in base_props:
-                continue
-        return PropsSurface(
-            alias.kind,
-            list(alias.arms),
-            error=(
-                f"`{props_name}` is a type alias but its arm `{arm}` does not "
-                f"resolve to a locally-declared interface (or one imported from a "
-                f"sibling module) — declare the arm as a named interface so the "
-                f"props checkers can analyse it."
-            ),
-        )
-    return PropsSurface(alias.kind, list(alias.arms))
+                if arm not in resolved:
+                    resolved.append(arm)
+                return None
+        return f"arm `{arm}` does not resolve to a locally-declared interface (or one imported from a sibling module)"
+
+    for arm in alias.arms:
+        error = visit(arm, {props_name})
+        if error:
+            return PropsSurface(alias.kind, list(alias.arms), error=f"`{props_name}` has {error} — the props checkers cannot analyse it.")
+    # Conservatively require every resolved union leaf to reach the shared
+    # hierarchy, even when that union sits inside an intersection. This does
+    # not turn a formerly invalid branch into a passing one.
+    return PropsSurface("union" if has_union else alias.kind, resolved)
 
 
 def surface_effective_props(path: Path, surface: PropsSurface) -> list[tuple[str, set[str]]]:

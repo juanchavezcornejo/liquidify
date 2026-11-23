@@ -43,7 +43,7 @@ describe("ExpandableBarRegion", () => {
           label="First"
           defaultOpen
           items={[
-            { id: "stay", content: <Button onPress={press}>Stay open</Button> },
+            { id: "stay", content: <Button onClick={press}>Stay open</Button> },
             { id: "field", content: <input aria-label="Draft" defaultValue="seed" /> },
           ]}
         />
@@ -65,7 +65,7 @@ describe("ExpandableBarRegion", () => {
         label="Actions"
         defaultOpen
         animated={false}
-        items={[{ id: "close", content: ({ close }) => <Button onPress={close}>Finish</Button> }]}
+        items={[{ id: "close", content: ({ close }) => <Button onClick={close}>Finish</Button> }]}
       />,
     )
     const finish = screen.getByRole("button", { name: "Finish" })
@@ -104,4 +104,34 @@ it("provides accessible semantics for composed content", async () => {
     />,
   )
   expect(await runAxeUnit(container)).toEqual([])
+})
+
+it("uses complete caller action labels verbatim while retaining the independent visible label", () => {
+  render(
+    <ExpandableBarRegion
+      label="Mi Área"
+      actionLabels={{ expand: "Abrir Mi Área", close: "Cerrar Mi Área" }}
+      animated={false}
+      items={[]}
+    />,
+  )
+  const trigger = screen.getByRole("button", { name: "Abrir Mi Área" })
+  expect(trigger).toHaveTextContent("Mi Área")
+  fireEvent.click(trigger)
+  expect(screen.getByRole("button", { name: "Cerrar Mi Área" })).toBe(trigger)
+  expect(trigger).toHaveTextContent("Mi Área")
+  expect(screen.getByRole("group", { name: "Mi Área" })).not.toHaveAttribute("actionLabels")
+})
+
+it("keeps custom trigger label overrides authoritative", () => {
+  render(
+    <ExpandableBarRegion
+      label="Actions"
+      actionLabels={{ expand: "Abrir", close: "Cerrar" }}
+      items={[]}
+      trigger={(props) => <Button {...props} aria-label="Caller-owned action" />}
+    />,
+  )
+  fireEvent.click(screen.getByRole("button", { name: "Caller-owned action" }))
+  expect(screen.getByRole("button", { name: "Caller-owned action" })).toHaveAttribute("aria-expanded", "true")
 })

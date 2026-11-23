@@ -68,6 +68,9 @@ test.describe("DatePicker", () => {
     tag: ["@safari", "@firefox"],
   }, async ({ page }) => {
     await page.goto(STORY)
+    // This composite story deliberately autofocuses its focused example on
+    // mount. Let that setup finish before testing a different calendar.
+    await expect(page.getByRole("group", { name: "Focused example" }).locator('[tabindex="0"]')).toBeFocused()
     const day23 = page
       .getByRole("grid", { name: "September 2021" })
       .first()
@@ -92,6 +95,7 @@ test.describe("DatePicker", () => {
     tag: ["@safari", "@firefox"],
   }, async ({ page }) => {
     await page.goto(STORY)
+    await expect(page.getByRole("group", { name: "Focused example" }).locator('[tabindex="0"]')).toBeFocused()
     const day23 = page
       .getByRole("grid", { name: "September 2021" })
       .first()
@@ -103,6 +107,7 @@ test.describe("DatePicker", () => {
     tag: ["@safari", "@firefox"],
   }, async ({ page }) => {
     await page.goto(STORY)
+    await expect(page.getByRole("group", { name: "Focused example" }).locator('[tabindex="0"]')).toBeFocused()
     const nextButton = page.getByRole("button", { name: "Next month" }).first()
     await expectForcedColorsFocusRing(page, nextButton)
   })

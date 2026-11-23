@@ -135,7 +135,7 @@ signatures are the documented SwiftUI declarations, none invented):
 | SwiftUI / UIKit | React `<Tooltip>` | Notes |
 |-----------------|-------------------|-------|
 | `.help(_ textKey: LocalizedStringKey)` / `.help(_ text: Text)` / `.help<S>(_ string: S)` / `UIToolTipConfiguration.title` | `label: ReactNode` | The tooltip's text body — mirrors `.help`'s single text argument. **Text / inline only, no focusable descendants** (APG); enforcement is a runtime dev warning (Open questions §8). `label` vs `content` naming is Open questions §8. |
-| (the modified view) | `trigger: ReactNode` | The anchored element, merged via `Popup.Trigger asChild` (ADR-0016); receives **`aria-describedby`** (only while shown), **not** the disclosure triad. |
+| (the modified view) | `trigger: ReactElement` | The anchored element, merged via `Popup.Trigger asChild` (ADR-0016); receives **`aria-describedby`** (only while shown), **not** the disclosure triad. |
 | (system-owned placement) | `placement?: "top" \| "bottom" \| "left" \| "right"` | Forwarded to `Popup`. `placement` names the *trigger* side the panel sits on (Popup-native), with collision auto-flip. Apple exposes no placement API → default `"top"` is an inference (Open questions §4). |
 | `attachmentAnchor` (no `.help` analogue) | `align?: "start" \| "center" \| "end"` (`"center"` default) | Popup's cross-axis alignment. |
 | (system-owned show delay) | `delay?: number` (ms) | Hover-open delay; keyboard-focus opens immediately (APG). Apple exposes no public value → a token-backed default (`--lq-tooltip-delay`, value TBD) is proposed (Open questions §7). *Inference.* |
@@ -389,3 +389,21 @@ Toggle.
 ---
 
 **Spec status:** DRAFT (unlocked) — awaiting human sign-off · LQ-audit-phase-5
+
+### Trigger composition contract correction (P2 O-14)
+
+`trigger` must be one interactive/focusable React element. Native controls and
+Liquidify Button/Link are supported. A custom component must forward injected
+props and its DOM ref. Text, null, arrays, and Fragments are not supported. The
+`ReactElement` compiler type cannot prove DOM/ref forwarding or reject Fragments;
+the single-element Slot runtime guard remains authoritative for untyped callers.
+This narrows previously compiling calls that already failed at runtime; body and
+label slots retain their existing ReactNode contracts.
+
+
+### Invalid delay values
+
+Hover delay accepts finite milliseconds from0 through2147483647, including
+fractional milliseconds. Negative, nonfinite or larger values use the existing
+500ms default. Keyboard focus still opens immediately; normalization introduces
+no warning layer and does not alter focus/hover visibility ownership.

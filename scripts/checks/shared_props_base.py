@@ -55,6 +55,7 @@ from scripts.lib.report import CheckReport
 # `ControlProps` / `TintableControlProps` / `SizedControlProps`, a surface
 # extends `PresentationalProps`.
 SHARED_BASES: tuple[str, ...] = (
+    "ComposedProps",
     "ControlProps",
     "TintableControlProps",
     "SizedControlProps",

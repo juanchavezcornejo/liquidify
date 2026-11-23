@@ -1,0 +1,1032 @@
+{
+  "$schema": "../../../component-documentation/template.schema.json",
+  "schemaVersion": 3,
+  "slug": "dialog",
+  "status": "draft",
+  "header": {
+    "description": "Present a focused decision or short task without leaving the current page.",
+    "introduction": [
+      {
+        "kind": "text",
+        "text": "Interrupt the current flow only when a response is needed. Name the task, explain the consequence, and keep a clear way back."
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "usage",
+      "title": "Usage",
+      "role": "usage",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use Dialog for a decision that cannot safely happen in the background, or a small task that benefits from focus. For example, confirm an uncommon deletion that cannot be undone. Show routine status and recoverable errors beside the content they affect."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "basic"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The application renders the trigger and owns "
+            },
+            {
+              "kind": "code",
+              "text": "open"
+            },
+            {
+              "kind": "text",
+              "text": ". Pass "
+            },
+            {
+              "kind": "code",
+              "text": "onOpenChange"
+            },
+            {
+              "kind": "text",
+              "text": " a handler that applies close requests. Choosing Delete draft below changes the example’s local message; it does not delete stored data."
+            }
+          ]
+        },
+        {
+          "kind": "disclosure",
+          "title": "Choose the right presentation",
+          "blocks": [
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "Use "
+                },
+                {
+                  "kind": "link",
+                  "href": "/components/alert",
+                  "content": [
+                    {
+                      "kind": "text",
+                      "text": "Alert"
+                    }
+                  ]
+                },
+                {
+                  "kind": "text",
+                  "text": " for a compact message-and-actions confirmation. Use Dialog when the task needs custom body content, a small control, or a different card size."
+                }
+              ]
+            },
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "Consider "
+                },
+                {
+                  "kind": "link",
+                  "href": "/components/sheet",
+                  "content": [
+                    {
+                      "kind": "text",
+                      "text": "Sheet"
+                    }
+                  ]
+                },
+                {
+                  "kind": "text",
+                  "text": " when the task needs more working space. Use a page for a long task or a sequence of navigation steps. Close one modal presentation before opening another."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "appearance",
+      "title": "Appearance",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Choose a size for the amount of content, then test it with the longest labels and enlarged text. A wider card gives a small task room to breathe; it does not make a long task easier to follow."
+            }
+          ]
+        },
+        {
+          "kind": "note",
+          "title": "Allow enough host space",
+          "blocks": [
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "The card keeps its selected size when it fits, caps width inside the viewport inset, and scrolls vertically when content is taller than the available space. Two actions wrap when their intrinsic label widths need more room. Check enlarged text and long labels at the smallest width you support; use a page when the task needs more room than a focused dialog."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "sizes"
+        }
+      ]
+    },
+    {
+      "id": "content-structure",
+      "title": "Content and actions",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use a specific title such as Create a project or Delete this draft? Add a description only when it explains something the title and actions do not. Label actions with their outcome, such as Keep draft or Delete draft."
+            }
+          ]
+        },
+        {
+          "kind": "figure",
+          "id": "dialog-content-anatomy"
+        },
+        {
+          "kind": "table",
+          "columns": [
+            [
+              {
+                "kind": "text",
+                "text": "Content"
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "Where it appears"
+              }
+            ]
+          ],
+          "rows": [
+            [
+              [
+                {
+                  "kind": "code",
+                  "text": "title"
+                }
+              ],
+              [
+                {
+                  "kind": "text",
+                  "text": "Names the dialog and appears before its body."
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "kind": "code",
+                  "text": "description"
+                }
+              ],
+              [
+                {
+                  "kind": "text",
+                  "text": "Supplies the body text when present."
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "kind": "code",
+                  "text": "children"
+                }
+              ],
+              [
+                {
+                  "kind": "text",
+                  "text": "Becomes the body without a description; with a description, appears in an accessory area above the actions."
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "kind": "code",
+                  "text": "actions"
+                }
+              ],
+              [
+                {
+                  "kind": "text",
+                  "text": "Creates the action buttons in the supplied order. Two share a row when their intrinsic widths fit and wrap when needed; one or three or more stack."
+                }
+              ]
+            ]
+          ]
+        },
+        {
+          "kind": "disclosure",
+          "title": "Explore the content anatomy",
+          "blocks": [
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "This example starts open so you can inspect the title, description, field, and actions together. Close it, then use New project to open it again."
+                }
+              ]
+            },
+            {
+              "kind": "example",
+              "id": "content-anatomy"
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Give every action a stable, unique "
+            },
+            {
+              "kind": "code",
+              "text": "id"
+            },
+            {
+              "kind": "text",
+              "text": ". Actions appear in the supplied order. A cancel action should leave the user’s work unchanged. Use "
+            },
+            {
+              "kind": "code",
+              "text": "role=\"destructive\""
+            },
+            {
+              "kind": "text",
+              "text": " for a destructive outcome and "
+            },
+            {
+              "kind": "code",
+              "text": "role=\"cancel\""
+            },
+            {
+              "kind": "text",
+              "text": " for cancellation; the application still performs the operation."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "body-and-actions"
+        }
+      ],
+      "aliases": [
+        "anatomy"
+      ]
+    },
+    {
+      "id": "behavior-and-states",
+      "title": "Behavior and states",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "subsection",
+          "id": "controlled-and-uncontrolled",
+          "title": "Controlled and uncontrolled presentation",
+          "blocks": [
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "Use "
+                },
+                {
+                  "kind": "code",
+                  "text": "open"
+                },
+                {
+                  "kind": "text",
+                  "text": " and "
+                },
+                {
+                  "kind": "code",
+                  "text": "onOpenChange"
+                },
+                {
+                  "kind": "text",
+                  "text": " together when a trigger or another application state controls presentation. Updating "
+                },
+                {
+                  "kind": "code",
+                  "text": "open"
+                },
+                {
+                  "kind": "text",
+                  "text": " presents or closes the dialog; merely receiving a close request does not change controlled state. Keep the mode consistent for that mounted instance."
+                }
+              ]
+            },
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "Use "
+                },
+                {
+                  "kind": "code",
+                  "text": "defaultOpen"
+                },
+                {
+                  "kind": "text",
+                  "text": " to seed an uncontrolled instance when it mounts. Changing that seed later does not reopen it. This example mounts a fresh dialog from its trigger and removes it after closure."
+                }
+              ]
+            },
+            {
+              "kind": "example",
+              "id": "uncontrolled"
+            }
+          ]
+        },
+        {
+          "kind": "subsection",
+          "id": "closing-and-dismissal",
+          "title": "Closing and dismissal",
+          "blocks": [
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "Activating an enabled action calls its "
+                },
+                {
+                  "kind": "code",
+                  "text": "onClick"
+                },
+                {
+                  "kind": "text",
+                  "text": " handler, then requests closure after the handler returns normally. An action without a handler simply requests closure. Escape and a pointer press outside the card request closure when dismissal is allowed; neither runs an action handler, including one marked "
+                },
+                {
+                  "kind": "code",
+                  "text": "role=\"cancel\""
+                },
+                {
+                  "kind": "text",
+                  "text": "."
+                }
+              ]
+            },
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "Keep ordinary tasks dismissible. Use "
+                },
+                {
+                  "kind": "code",
+                  "text": "dismissible={false}"
+                },
+                {
+                  "kind": "text",
+                  "text": " when the response must come from an explicit action. It prevents Escape and outside dismissal, while enabled actions can still close the dialog. Always leave a usable way out."
+                }
+              ]
+            },
+            {
+              "kind": "example",
+              "id": "dismissal"
+            },
+            {
+              "kind": "note",
+              "title": "Application responsibility",
+              "blocks": [
+                {
+                  "kind": "prose",
+                  "content": [
+                    {
+                      "kind": "text",
+                      "text": "Dialog does not wait for promises returned by action handlers. The application owns persistence, permission checks, and progress or failure feedback. A disabled action cannot run or close the dialog. If leaving would discard edited content, decide how to protect it in your state handler; turning off outside dismissal does not prevent an action from requesting closure."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "aliases": [
+        "behavior"
+      ]
+    },
+    {
+      "id": "composition",
+      "title": "Composition",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Put a small, closely related control in "
+            },
+            {
+              "kind": "code",
+              "text": "children"
+            },
+            {
+              "kind": "text",
+              "text": ". With "
+            },
+            {
+              "kind": "code",
+              "text": "description"
+            },
+            {
+              "kind": "text",
+              "text": " present, children occupy the accessory area between the description and actions. Without it, children become the body. The application owns the input value and the condition that enables Create project."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "project-name"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Clear the name to disable Create project; Cancel stays available. The application resets the field when New project opens the dialog. This example reports a local result and does not save data. Dialog does not automatically submit a nested field when Enter is pressed."
+            }
+          ]
+        },
+        {
+          "kind": "disclosure",
+          "title": "SwiftUI terminology",
+          "blocks": [
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "SwiftUI modal modifiers watch a binding that determines whether content is presented. In React, use "
+                },
+                {
+                  "kind": "code",
+                  "text": "open"
+                },
+                {
+                  "kind": "text",
+                  "text": " and "
+                },
+                {
+                  "kind": "code",
+                  "text": "onOpenChange"
+                },
+                {
+                  "kind": "text",
+                  "text": " to connect Dialog to application state. This is a presentation-state comparison; native presentation styles, gestures, and modifier APIs do not become React props."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "keyboard-interaction",
+      "title": "Keyboard interaction",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "On opening, focus moves to the first eligible control in content order, such as the project-name field before the actions. Tab and Shift+Tab stay within the open dialog, and the background becomes inert. If no eligible control exists, the overlay panel receives focus; still provide an enabled close action."
+            }
+          ]
+        },
+        {
+          "kind": "table",
+          "columns": [
+            [
+              {
+                "kind": "text",
+                "text": "Input"
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "Behavior"
+              }
+            ]
+          ],
+          "rows": [
+            [
+              [
+                {
+                  "kind": "code",
+                  "text": "Tab"
+                }
+              ],
+              [
+                {
+                  "kind": "text",
+                  "text": "Move to the next focusable control; wrap from the last to the first."
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "kind": "code",
+                  "text": "Shift+Tab"
+                }
+              ],
+              [
+                {
+                  "kind": "text",
+                  "text": "Move to the previous focusable control; wrap from the first to the last."
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "kind": "code",
+                  "text": "Enter"
+                },
+                {
+                  "kind": "text",
+                  "text": " or "
+                },
+                {
+                  "kind": "code",
+                  "text": "Space"
+                }
+              ],
+              [
+                {
+                  "kind": "text",
+                  "text": "Activate a focused action button."
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "kind": "code",
+                  "text": "Escape"
+                }
+              ],
+              [
+                {
+                  "kind": "text",
+                  "text": "Request closure when dismissal is allowed; do not activate a cancel action."
+                }
+              ]
+            ]
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "On closing, Dialog attempts to focus the element that was focused before opening. Keep the trigger mounted and usable. When completing the task removes or disables it, choose a meaningful focus destination in the application and test the finished flow."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "accessibility",
+      "title": "Accessibility",
+      "role": "accessibility",
+      "blocks": [
+        {
+          "kind": "list",
+          "items": [
+            [
+              {
+                "kind": "text",
+                "text": "Write a title that identifies the task. Dialog labels its modal dialog from that title and connects the body as its accessible description when present."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "Keep the spoken description concise. Rich body content becomes the description when no description prop is supplied; check it with a screen reader rather than placing a long document in the card."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "Give nested controls visible labels and connect any instructions to the control. The dialog title does not replace a field label."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "Give actions distinct outcome labels and keep a usable close action. Explain why an action is unavailable beside the related control, without relying only on its disabled appearance."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "Test opening, Tab and Shift+Tab, every close path, and focus restoration with a keyboard. Check screen-reader output, long labels, and enlarged text in the final composition."
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "api-reference",
+      "title": "API reference",
+      "role": "api",
+      "blocks": [
+        {
+          "kind": "reference",
+          "reference": "props"
+        }
+      ]
+    },
+    {
+      "id": "customization-and-tokens",
+      "title": "Customization and tokens",
+      "role": "customization",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Start with "
+            },
+            {
+              "kind": "code",
+              "text": "size"
+            },
+            {
+              "kind": "text",
+              "text": " and the supported card "
+            },
+            {
+              "kind": "code",
+              "text": "material"
+            },
+            {
+              "kind": "text",
+              "text": ". Use "
+            },
+            {
+              "kind": "code",
+              "text": "labelProps"
+            },
+            {
+              "kind": "text",
+              "text": " and "
+            },
+            {
+              "kind": "code",
+              "text": "descriptionProps"
+            },
+            {
+              "kind": "text",
+              "text": " for supported typography changes. Keep action purpose in its role and label."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use a page-owned class for layout and the public tokens below for shared visual decisions. The table includes the tokens found in the component and its applicable shared dependencies. Avoid styling private card or action elements directly."
+            }
+          ]
+        },
+        {
+          "kind": "reference",
+          "reference": "tokens"
+        }
+      ],
+      "aliases": [
+        "customization",
+        "tokens"
+      ]
+    },
+    {
+      "id": "related-guidance",
+      "title": "Related guidance",
+      "role": "related",
+      "blocks": [
+        {
+          "kind": "reference",
+          "reference": "related"
+        },
+        {
+          "kind": "reference",
+          "reference": "resources"
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "id": "basic",
+      "title": "Confirm a destructive action",
+      "description": "Open a confirmation, apply close requests, and show the chosen result in local state.",
+      "source": "template-examples/basic.tsx"
+    },
+    {
+      "id": "sizes",
+      "title": "Fit the card to the task",
+      "description": "Compare small, regular, and large using the same content.",
+      "source": "template-examples/sizes.tsx"
+    },
+    {
+      "id": "body-and-actions",
+      "title": "Compose body content and three actions",
+      "description": "Omit description to use children as the body; three actions stack in the declared order.",
+      "source": "template-examples/body-and-actions.tsx"
+    },
+    {
+      "id": "uncontrolled",
+      "title": "Start open when mounted",
+      "description": "Seed an uncontrolled dialog with defaultOpen and remount it from a trigger.",
+      "source": "template-examples/uncontrolled.tsx"
+    },
+    {
+      "id": "dismissal",
+      "title": "Choose how people can dismiss the dialog",
+      "description": "Compare Escape and outside dismissal with explicit actions; both configurations keep a close action.",
+      "source": "template-examples/dismissal.tsx"
+    },
+    {
+      "id": "project-name",
+      "title": "Complete a small task",
+      "description": "A labeled field appears between the description and actions; local state enables Create project.",
+      "source": "template-examples/project-name.tsx"
+    },
+    {
+      "id": "content-anatomy",
+      "title": "Inspect a dialog with one field",
+      "description": "Starts open to show the title, description, accessory field, and actions.",
+      "source": "template-examples/content-anatomy.tsx"
+    }
+  ],
+  "figures": [
+    {
+      "id": "dialog-content-anatomy",
+      "title": "A focused task with one field",
+      "kind": "capture",
+      "example": "content-anatomy",
+      "required": true,
+      "alt": "Create a project dialog with a task title, a short description, a labeled Project name field and hint, then Cancel and Create project actions.",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "The title names the task, the description adds context, and the labeled field occupies the accessory area. Actions stay below the input; the application owns its value and result."
+        }
+      ],
+      "assets": {
+        "light": {
+          "source": "template-assets/dialog-content-anatomy-light.png",
+          "width": 720,
+          "height": 400
+        },
+        "dark": {
+          "source": "template-assets/dialog-content-anatomy-dark.png",
+          "width": 720,
+          "height": 400
+        }
+      },
+      "mobile": {
+        "light": {
+          "source": "template-assets/dialog-content-anatomy-mobile-light.png",
+          "width": 390,
+          "height": 460
+        },
+        "dark": {
+          "source": "template-assets/dialog-content-anatomy-mobile-dark.png",
+          "width": 390,
+          "height": 460
+        }
+      },
+      "provenance": "template-assets/dialog-content-anatomy.receipt.json"
+    }
+  ],
+  "props": [
+    {
+      "name": "title",
+      "note": [
+        {
+          "kind": "text",
+          "text": "State the task or decision; supplies the dialog’s accessible name."
+        }
+      ]
+    },
+    {
+      "name": "description",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Explain the consequence or supporting context."
+        }
+      ]
+    },
+    {
+      "name": "children",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Supply body content, or accessory content when description is present."
+        }
+      ]
+    },
+    {
+      "name": "actions",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Provide stable IDs, outcome labels, and at least one usable close action."
+        }
+      ]
+    },
+    {
+      "name": "open",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Own presentation state in the application."
+        }
+      ]
+    },
+    {
+      "name": "defaultOpen",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Seed an uncontrolled instance when it mounts."
+        }
+      ]
+    },
+    {
+      "name": "onOpenChange",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Apply close requests in controlled mode."
+        }
+      ]
+    },
+    {
+      "name": "dismissible",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Gate Escape and outside dismissal; enabled actions still close."
+        }
+      ]
+    },
+    {
+      "name": "size",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Fit the card to the task and viewport."
+        }
+      ]
+    },
+    {
+      "name": "labelProps",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Adjust supported typography properties of the title."
+        }
+      ]
+    },
+    {
+      "name": "descriptionProps",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Adjust supported typography properties of the description."
+        }
+      ]
+    },
+    {
+      "name": "ref",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Access the dialog card while it is rendered."
+        }
+      ]
+    },
+    {
+      "name": "className",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Add a page-owned class to the card for supported customization."
+        }
+      ]
+    }
+  ],
+  "tokens": [],
+  "related": [
+    {
+      "title": "Dialogs",
+      "href": "/docs/building-blocks/patterns/dialogs",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for deciding when an interruption is appropriate."
+        }
+      ]
+    },
+    {
+      "title": "Button",
+      "href": "/docs/building-blocks/components/button",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for clear trigger labels and action emphasis."
+        }
+      ]
+    },
+    {
+      "title": "TextField",
+      "href": "/docs/building-blocks/components/text-field",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for labeling and managing a field inside a short task."
+        }
+      ]
+    },
+    {
+      "sourceId": "apple-hig-modality",
+      "relationship": "direct",
+      "rationale": "Supports focused, short modal tasks and a clear close path.",
+      "adaptation": "Liquidify provides browser focus trapping and open/onOpenChange; platform gestures are not implied.",
+      "headings": [
+        "Best practices"
+      ]
+    },
+    {
+      "sourceId": "apple-hig-alerts",
+      "relationship": "related",
+      "rationale": "Informs clear decision titles, supporting text, and outcome labels.",
+      "adaptation": "Dialog is a generic React container, not an identical native Alert; shipped action behavior remains authoritative.",
+      "headings": [
+        "Best practices",
+        "Content"
+      ]
+    },
+    {
+      "sourceId": "apple-swiftui-modal-presentations",
+      "relationship": "related",
+      "rationale": "Provides context for condition-driven modal presentation.",
+      "adaptation": "SwiftUI view modifiers are conceptual references, not methods available on a React Dialog.",
+      "headings": [
+        "Overview"
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "kind": "source"
+    },
+    {
+      "kind": "storybook"
+    }
+  ]
+}

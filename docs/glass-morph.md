@@ -1,6 +1,6 @@
 # Reusable glass mitosis
 
-[Open the interactive demo](http://localhost:6006/?path=/story/motion-mitosis--playground), or scroll the [adaptive layout](http://localhost:6006/?path=/story/templates-adaptive-app-layout--adaptive).
+[Open the interactive demo](http://localhost:6006/?path=/story/motion-mitosis--playground), or scroll the [adaptive layout](http://localhost:6006/?path=/story/templates-navigation-split-view--adaptive).
 
 [Open the panels, buttons, and fields demo](http://localhost:6006/?path=/story/motion-mitosis--surfaces) for upward and downward expansion, preserved drafts, and nested surfaces.
 
@@ -37,7 +37,7 @@ function ExpandableActions({ side = 'bottom' }: { side?: 'top' | 'bottom' }) {
       }}
     >
       <GlassMorphItem morphId="trigger" className="expandable-trigger">
-        <Button variant="glass" aria-expanded={open} onPress={() => setOpen(value => !value)}>
+        <Button variant="glass" aria-expanded={open} onClick={() => setOpen(value => !value)}>
           {open ? 'Close' : 'Actions'}
         </Button>
       </GlassMorphItem>
@@ -100,13 +100,13 @@ import '@liquidify/motion/morph.css'
   spacing={16}
 >
   <GlassMorphItem morphId="save" className="expanded-action">
-    <Button variant="plain" onPress={save}>Save</Button>
+    <Button variant="plain" onClick={save}>Save</Button>
   </GlassMorphItem>
   <GlassMorphItem morphId="share" className="expanded-action">
-    <Button variant="plain" onPress={share}>Share</Button>
+    <Button variant="plain" onClick={share}>Share</Button>
   </GlassMorphItem>
   <GlassMorphItem morphId="compact" className="compact-action">
-    <Button variant="plain" onPress={() => setCompact(false)}>Actions</Button>
+    <Button variant="plain" onClick={() => setCompact(false)}>Actions</Button>
   </GlassMorphItem>
 </GlassMorphGroup>
 ```
@@ -133,7 +133,7 @@ This is intended for small control clusters and panels, not lists with hundreds 
 
 Reserve a stable layout envelope to anchor a trigger (as the demo does). The decorative paint box follows the animated surfaces beyond the group's layout bounds, but cannot escape clipping on an ancestor. Do not add CSS transitions to item layout geometry—the spring already handles that motion. A group height or width transition can otherwise fight measurements. Initial HTML includes real controls and their individual material without motion; shared paint takes over after client measurement. No client JavaScript is required for the initial control markup or static glass.
 
-The adaptive template uses this primitive through `MinimizableBarRegion` for default bottom navigation and explicitly enrolled trailing actions, bottom destinations, and search. `useScrollChrome` owns scroll intent and the expanded/minimized/hidden presentation targets; the motion engine owns geometry and interrupted springs. Wide layouts stay expanded unless opted in. The sidebar remains independent and never enrolls in a bar morph group. See [the template contract](./adaptive-app-layouts.md#scroll-minimization-contract) for callbacks, focus, custom regions, and limitations.
+The adaptive template uses this primitive through `MinimizableBarRegion` for default bottom navigation and explicitly enrolled trailing actions, bottom destinations, and search. `useScrollChrome` owns scroll intent and the expanded/minimized/hidden presentation targets; the motion engine owns geometry and interrupted springs. Wide layouts stay expanded unless opted in. The sidebar remains independent and never enrolls in a bar morph group. See [the template contract](./navigation-split-views.md#scroll-minimization-contract) for callbacks, focus, custom regions, and limitations.
 
 See `apps/playground/src/stories/GlassMorph.stories.tsx` for separated/united/compact arrangements and `packages/@liquidify/motion/src/GlassMorphGroup.tsx` for the implementation. Tests cover geometry, interrupted springs, cleanup, reduced motion, focus recovery, and Chromium/WebKit interactions.
 
@@ -200,7 +200,7 @@ export function ExpandableActionButtons({ side, arrangement, actionCount }: Expa
             variant="glass"
             size="large"
             aria-label={action.label}
-            onPress={() => {
+            onClick={() => {
               setSelection((previous) => ({ label: action.label, count: previous.count + 1 }))
               setOpen(false)
               triggerRef.current?.focus({ preventScroll: true })
@@ -241,7 +241,7 @@ export function ExpandableActionButtons({ side, arrangement, actionCount }: Expa
             aria-label={open ? "Close actions" : "Expand actions"}
             aria-expanded={open}
             aria-controls={contentId}
-            onPress={() => setOpen((value) => !value)}
+            onClick={() => setOpen((value) => !value)}
           >
             <Icon
               name={open ? "xmark" : "plus"}

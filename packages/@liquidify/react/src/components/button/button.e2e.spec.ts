@@ -208,7 +208,7 @@ test.describe("Button", () => {
   // (own filename, own `{projectName}` snapshot folder — no existing baseline
   // is touched). Paired with the same functional assertion the Chromium
   // baseline carries (audit §9 baseline-plus-assertion rule).
-  test("browser-matrix: enabled button renders (per-engine visual)", { tag: ["@safari", "@firefox"] }, async ({
+  test("browser-matrix: enabled button renders (per-engine visual) @visual", { tag: ["@safari", "@firefox"] }, async ({
     page,
   }) => {
     await page.emulateMedia({ reducedMotion: "reduce" })
@@ -236,4 +236,145 @@ test.describe("Button", () => {
       maxDiffPixels: 100,
     })
   })
+})
+
+const CALLBACK_STORY = "/iframe.html?id=controls-button--callback-observations&viewMode=story"
+const observations = async (page: import("@playwright/test").Page) =>
+  JSON.parse(await page.getByTestId("button-observations").innerText()) as string[]
+const presses = async (page: import("@playwright/test").Page) =>
+  (await observations(page)).filter((event) => event.startsWith("press:") || event === "click")
+
+test.describe("Button callback contract", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto(CALLBACK_STORY)
+  })
+
+  test("held pointer, boundaries, release and native activation remain separate", { tag: "@browser-matrix" }, async ({
+    page,
+  }) => {
+    const button = page.getByRole("button", { name: "Probe button", exact: true })
+    const box = await button.boundingBox()
+    if (!box) throw new Error("Missing probe button bounds")
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+    await page.mouse.down()
+    await expect.poll(() => presses(page)).toEqual(["press:true"])
+    await page.mouse.move(2, 2)
+    await expect.poll(() => presses(page)).toEqual(["press:true", "press:false"])
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+    await expect.poll(() => presses(page)).toEqual(["press:true", "press:false", "press:true"])
+    await page.mouse.up()
+    await expect.poll(() => presses(page)).toEqual(["press:true", "press:false", "press:true", "press:false", "click"])
+    expect(await button.evaluate((node) => node.hasAttribute("data-pop"))).toBe(true)
+  })
+
+  test("Space and Enter retain their native activation timing and repeat behavior", { tag: "@browser-matrix" }, async ({
+    page,
+  }) => {
+    const button = page.getByRole("button", { name: "Probe button", exact: true })
+    await button.focus()
+    await page.keyboard.down("Space")
+    expect(await presses(page)).toEqual(["press:true"])
+    await page.keyboard.down("Space")
+    expect(await presses(page)).toEqual(["press:true"])
+    await page.keyboard.up("Space")
+    await expect.poll(() => presses(page)).toEqual(["press:true", "press:false", "click"])
+    await page
+      .getByRole("button", { name: "Clear observations" })
+      .evaluate((node) => (node as HTMLButtonElement).click())
+    await page.keyboard.down("Enter")
+    await expect.poll(() => presses(page)).toEqual(["press:true", "click"])
+    await page.keyboard.up("Enter")
+    expect(await presses(page)).toEqual(["press:true", "click", "press:false"])
+  })
+
+  for (const flag of ["Disable probe", "Load probe"]) {
+    test(`cancels ${flag} interrupted holds after re-enabling`, { tag: "@browser-matrix" }, async ({ page }) => {
+      const button = page.getByRole("button", { name: "Probe button", exact: true })
+      await button.hover()
+      await page.mouse.down()
+      await page.getByLabel(flag).evaluate((node) => (node as HTMLInputElement).click())
+      await expect.poll(() => presses(page)).toEqual(["press:true", "press:false"])
+      await page.getByLabel(flag).evaluate((node) => (node as HTMLInputElement).click())
+      await page.mouse.up()
+      expect(await presses(page)).toEqual(["press:true", "press:false"])
+      await button.click()
+      await expect
+        .poll(() => presses(page))
+        .toEqual(["press:true", "press:false", "press:true", "press:false", "click"])
+    })
+  }
+
+  test("anchors and slotted anchors keep Enter navigation; click cancellation keeps held observations", {
+    tag: "@browser-matrix",
+  }, async ({ page }) => {
+    for (const name of ["Probe anchor", "Probe child"]) {
+      await page
+        .getByRole("button", { name: "Clear observations" })
+        .evaluate((node) => (node as HTMLButtonElement).click())
+      const link = page.getByRole("link", { name, exact: true })
+      await link.focus()
+      await page.keyboard.press("Space")
+      expect(await presses(page)).toEqual([])
+      await page.keyboard.press("Enter")
+      await expect.poll(() => presses(page)).toEqual(["press:true", "click", "press:false"])
+      expect(new URL(page.url()).hash).toBe("#destination")
+    }
+    await page.getByLabel("Cancel click").check()
+    await page.getByRole("button", { name: "Clear observations" }).click()
+    const button = page.getByRole("button", { name: "Probe button", exact: true })
+    await button.click()
+    expect(await presses(page)).toEqual(["press:true", "press:false", "click"])
+    await expect(button).not.toHaveAttribute("data-pop")
+  })
+
+  test("programmatic clicks activate without a fabricated hold; right clicks never press", {
+    tag: "@browser-matrix",
+  }, async ({ page }) => {
+    const button = page.getByRole("button", { name: "Probe button", exact: true })
+    await button.evaluate((node) => (node as HTMLButtonElement).click())
+    expect(await presses(page)).toEqual(["click"])
+    await button.click({ button: "right" })
+    expect(await presses(page)).toEqual(["click"])
+  })
+})
+
+test("Button: interrupted Space hold cannot activate after loading is cleared", { tag: "@browser-matrix" }, async ({
+  page,
+}) => {
+  await page.goto(CALLBACK_STORY)
+  const button = page.getByRole("button", { name: "Probe button", exact: true })
+  await button.focus()
+  await page.keyboard.down("Space")
+  await page.getByLabel("Load probe").evaluate((node) => (node as HTMLInputElement).click())
+  await expect.poll(() => presses(page)).toEqual(["press:true", "press:false"])
+  await page.getByLabel("Load probe").evaluate((node) => (node as HTMLInputElement).click())
+  await page.keyboard.up("Space")
+  expect(await presses(page)).toEqual(["press:true", "press:false"])
+  await page.keyboard.press("Space")
+  await expect.poll(() => presses(page)).toEqual(["press:true", "press:false", "press:true", "press:false", "click"])
+})
+
+test("Button: native touch cancellation balances press without hover or activation", {
+  tag: "@browser-matrix",
+}, async ({ page, browserName }) => {
+  test.skip(
+    browserName !== "chromium",
+    "Native touchcancel is driven through Chromium CDP; WebKit/Firefox physical touch is not simulated.",
+  )
+  await page.goto(CALLBACK_STORY)
+  const button = page.getByRole("button", { name: "Probe button", exact: true })
+  const box = await button.boundingBox()
+  if (!box) throw new Error("Missing probe bounds")
+  const session = await page.context().newCDPSession(page)
+  await session.send("Emulation.setTouchEmulationEnabled", { enabled: true })
+  const point = { x: box.x + box.width / 2, y: box.y + box.height / 2, id: 1 }
+  await session.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [point] })
+  await expect.poll(() => observations(page)).toEqual(["press:true"])
+  await session.send("Input.dispatchTouchEvent", { type: "touchCancel", touchPoints: [] })
+  await expect.poll(() => observations(page)).toEqual(["press:true", "press:false"])
+  await session.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [point] })
+  await session.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] })
+  await expect
+    .poll(() => observations(page))
+    .toEqual(["press:true", "press:false", "press:true", "press:false", "click"])
 })

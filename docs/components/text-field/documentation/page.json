@@ -1,0 +1,351 @@
+{
+  "$schema": "../../../component-documentation/page.schema.json",
+  "schemaVersion": 2,
+  "slug": "text-field",
+  "title": "TextField",
+  "summary": "Enter and edit a short text value with a visible label.",
+  "status": "ready",
+  "sections": [
+    {
+      "id": "usage",
+      "title": "Usage",
+      "kind": "usage",
+      "blocks": [
+        {
+          "kind": "prose",
+          "text": "Use TextField for a short value such as a name, search query, or project description. Use a document editor for long-form writing."
+        },
+        {
+          "kind": "example",
+          "id": "basic"
+        },
+        {
+          "kind": "example",
+          "id": "controlled"
+        }
+      ]
+    },
+    {
+      "id": "appearance",
+      "title": "Appearance",
+      "kind": "appearance",
+      "blocks": [
+        {
+          "kind": "example",
+          "id": "variants"
+        }
+      ]
+    },
+    {
+      "id": "anatomy",
+      "title": "Label and content",
+      "kind": "anatomy",
+      "blocks": [
+        {
+          "kind": "prose",
+          "text": "Place the label outside the field and connect it with htmlFor and id. Placeholder text is a hint; it does not replace the label. Keep supporting instructions close to the control."
+        },
+        {
+          "kind": "figure",
+          "id": "text-field-anatomy"
+        }
+      ]
+    },
+    {
+      "id": "behavior",
+      "title": "Behavior and states",
+      "kind": "behavior",
+      "blocks": [
+        {
+          "kind": "example",
+          "id": "clearing"
+        },
+        {
+          "kind": "example",
+          "id": "states"
+        },
+        {
+          "kind": "figure",
+          "id": "text-field-states"
+        },
+        {
+          "kind": "prose",
+          "text": "Clearing is available only when the field has a value and is editable. Your application owns validation, persistence, and feedback about errors."
+        }
+      ]
+    },
+    {
+      "id": "composition",
+      "title": "Single-line and multiline entry",
+      "kind": "composition",
+      "blocks": [
+        {
+          "kind": "example",
+          "id": "multiline"
+        },
+        {
+          "kind": "prose",
+          "text": "Single-line fields render an input; multiline fields render a textarea. Their refs and keyboard events follow that element. The generated contract shows which props are available in each branch."
+        },
+        {
+          "kind": "disclosure",
+          "title": "Submission and keyboard events",
+          "blocks": [
+            {
+              "kind": "prose",
+              "text": "Single-line onSubmit reports the value when Enter is pressed. It does not prevent native form submission. In a multiline field, Enter inserts a line break. Avoid wiring the same operation to both callbacks."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "accessibility",
+      "title": "Accessibility",
+      "kind": "accessibility",
+      "blocks": [
+        {
+          "kind": "list",
+          "items": [
+            "Provide a persistent accessible name through a visible label, aria-label, or aria-labelledby.",
+            "Connect help or error text with aria-describedby. Set aria-invalid when application validation has found an error.",
+            "Keep disabled and read-only states distinct. Do not rely on a color change to explain why entry is unavailable."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "api-reference",
+      "title": "API reference",
+      "kind": "api",
+      "blocks": [
+        {
+          "kind": "reference",
+          "reference": "props"
+        }
+      ]
+    },
+    {
+      "id": "customization",
+      "title": "Customization",
+      "kind": "customization",
+      "blocks": [
+        {
+          "kind": "prose",
+          "text": "Use variant, distribution, and tint for the supported appearance choices. TextField does not expose a size or asChild prop."
+        },
+        {
+          "kind": "reference",
+          "reference": "tokens"
+        }
+      ]
+    },
+    {
+      "id": "related-guidance",
+      "title": "Related guidance",
+      "kind": "related",
+      "blocks": [
+        {
+          "kind": "reference",
+          "reference": "related"
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "id": "basic",
+      "title": "Label an uncontrolled field",
+      "description": "Associate a visible label with the native input. defaultValue supplies its initial content.",
+      "source": "examples/basic.tsx"
+    },
+    {
+      "id": "controlled",
+      "title": "Control the value",
+      "description": "Keep value in application state and update it through onChange.",
+      "source": "examples/controlled.tsx"
+    },
+    {
+      "id": "variants",
+      "title": "Choose a field surface",
+      "description": "Use the same visible label while comparing the field variants.",
+      "source": "examples/variants.tsx"
+    },
+    {
+      "id": "clearing",
+      "title": "Clear entered text",
+      "description": "The clear action and Escape empty an editable field and return focus to it.",
+      "source": "examples/clearing.tsx"
+    },
+    {
+      "id": "states",
+      "title": "Editing states",
+      "description": "Disabled fields cannot receive focus. Read-only fields keep their value available for selection.",
+      "source": "examples/states.tsx"
+    },
+    {
+      "id": "multiline",
+      "title": "Allow several lines",
+      "description": "Use multiline for a growing field. Its sizing and native element differ from the single-line contract.",
+      "source": "examples/multiline.tsx"
+    }
+  ],
+  "figures": [
+    {
+      "id": "text-field-anatomy",
+      "title": "A persistent label",
+      "caption": "The label remains visible after the user enters a value.",
+      "alt": "Display name label above a TextField containing Alex Morgan, with supporting profile guidance.",
+      "example": "basic",
+      "required": true,
+      "brief": "Capture the documented basic example in light and dark themes. Keep labels visible and use keyboard input for focus.",
+      "width": 640,
+      "height": 160,
+      "capture": "assets/text-field-anatomy.capture.json"
+    },
+    {
+      "id": "text-field-states",
+      "title": "Editing states",
+      "caption": "Use read-only when the value should remain available without editing.",
+      "alt": "Three labeled fields comparing editable, disabled and read-only states.",
+      "example": "states",
+      "required": true,
+      "brief": "Capture the documented states example in light and dark themes. Keep labels visible and use keyboard input for focus.",
+      "width": 800,
+      "height": 160,
+      "capture": "assets/text-field-states.capture.json"
+    }
+  ],
+  "props": [
+    {
+      "name": "value",
+      "note": "Supply the current value in controlled mode."
+    },
+    {
+      "name": "defaultValue",
+      "note": "Seed the value in uncontrolled mode."
+    },
+    {
+      "name": "onChange",
+      "note": "Update application state with the next text value."
+    },
+    {
+      "name": "id",
+      "note": "Connect an external label to the native field."
+    },
+    {
+      "name": "name",
+      "note": "Name the field for native form submission."
+    },
+    {
+      "name": "variant",
+      "note": "Choose the field surface."
+    },
+    {
+      "name": "distribution",
+      "note": "Fit content or fill the available container."
+    },
+    {
+      "name": "tint",
+      "note": "Choose the accent used by the field."
+    },
+    {
+      "name": "icon",
+      "note": "Decorative content; supply a separate accessible name."
+    },
+    {
+      "name": "clearable",
+      "note": "Offer a clear action when the field is editable and has content."
+    },
+    {
+      "name": "clearLabel",
+      "note": "Required when clearable is true; name the clear action for assistive technology."
+    },
+    {
+      "name": "onClear",
+      "note": "React to clearing after the value changes."
+    },
+    {
+      "name": "disabled",
+      "note": "Make the native field unavailable for editing and focus."
+    },
+    {
+      "name": "readOnly",
+      "note": "Keep the value available without allowing edits."
+    },
+    {
+      "name": "multiline",
+      "note": "Select the input or textarea contract."
+    },
+    {
+      "name": "secure",
+      "note": "Mask entry in the single-line branch."
+    },
+    {
+      "name": "type",
+      "note": "Choose a native input purpose in the single-line branch."
+    },
+    {
+      "name": "pattern",
+      "note": "Apply native pattern validation to a single-line input."
+    },
+    {
+      "name": "sizing",
+      "note": "Control multiline height behavior."
+    },
+    {
+      "name": "minLines",
+      "note": "Set the initial multiline row count."
+    },
+    {
+      "name": "maxLines",
+      "note": "Cap relative multiline growth; omit for unlimited lines."
+    },
+    {
+      "name": "onSubmit",
+      "note": "Handle single-line Enter without replacing native form submission."
+    },
+    {
+      "name": "onKeyDown",
+      "note": "Inspect or cancel keyboard handling on the native element."
+    },
+    {
+      "name": "ref",
+      "note": "Targets the input or textarea for the selected branch."
+    },
+    {
+      "name": "aria-label",
+      "note": "Name the field when a visible label is not available."
+    },
+    {
+      "name": "aria-labelledby",
+      "note": "Reference text that labels the field."
+    },
+    {
+      "name": "aria-describedby",
+      "note": "Reference supporting instructions or an error message."
+    },
+    {
+      "name": "aria-invalid",
+      "note": "Communicate a validation result owned by the application."
+    }
+  ],
+  "tokens": [],
+  "related": [
+    {
+      "title": "Text input guidance",
+      "href": "/docs/building-blocks/components/text-input"
+    },
+    {
+      "title": "Button",
+      "href": "/docs/building-blocks/components/button"
+    }
+  ],
+  "review": {
+    "reviewer": "Codex",
+    "reviewedAt": "2026-11-22T06:21:42.974Z",
+    "evidence": "719cc1bbaff0f299c877f91b3785ea71eddbe607b89d02164ca73d171dec7de7",
+    "content": "1043ba9cabf0cd85b0ce34f9ed0f9dfe00a5b6fda73a5188e2a6dbd0010248ba",
+    "figures": "1fc5c033d9b71d2fda02f7774d8561e5712da2eeaa297f1a6b55aaea06628860"
+  }
+}

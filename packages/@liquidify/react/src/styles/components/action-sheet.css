@@ -5,7 +5,6 @@
    selectors (enforced by scripts/checks/css_selector_leakage.py). */
 @import "../shared.css";
 
-/* ======================================================================== */
 /* ActionSheet (LQ-729) — anchored action menu.                              */
 /*                                                                           */
 /* The content of a Popup glass panel (.lq-popup-content carries the anchor/ */
@@ -121,3 +120,5 @@
     min-block-size: var(--lq-hit-target-touch);
   }
 }
+
+/* ======================================================================== */

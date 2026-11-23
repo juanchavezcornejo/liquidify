@@ -1,7 +1,8 @@
-import { resolve } from "node:path"
+import { dirname, resolve } from "node:path"
+import { fileURLToPath } from "node:url"
 import type { StorybookConfig } from "@storybook/react-vite"
 
-const repositoryRoot = resolve(__dirname, "../../..")
+const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../../..")
 
 /**
  * Consumer-safe Storybook configuration for liquidify.dev/playground.
@@ -17,7 +18,6 @@ const config: StorybookConfig = {
     "../../../packages/@liquidify/react/src/components/**/*.stories.@(ts|tsx)",
     "../../../packages/@liquidify/react/src/icon.stories.@(ts|tsx)",
   ],
-  addons: ["@storybook/addon-essentials"],
   // Public builds receive only consumer-safe assets. In particular, the
   // repo-root __screenshots__ reference captures are never mounted here.
   staticDirs: ["../public"],
