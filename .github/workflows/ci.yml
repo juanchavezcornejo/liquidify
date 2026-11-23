@@ -325,7 +325,7 @@ jobs:
 
   ai-integration:
     name: AI integration and packed consumers
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
@@ -338,9 +338,9 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec turbo run build --filter=@liquidify/mcp...
+      - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm check:ai
       - run: pnpm --filter @liquidify/mcp exec vitest run --coverage
-      - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm check:ai:packed
       - run: pnpm check:ai:audit
       - name: Verify generated metadata freshness

@@ -29,14 +29,15 @@ test("dependency metadata must match the shipped version and fingerprint", () =>
 })
 
 test("callable metadata keeps permitted merged generic props and excludes wholly forbidden declarations", async () => {
-  const [{ register }, { default: ts }] = await Promise.all([import("tsx/esm/api"), import("typescript-classic")])
+  const { register } = await import("tsx/esm/api")
   const unregister = register()
   let propsForSymbol
   try {
-    ;({ propsForSymbol } = await import("./catalog-props.ts"))
+    ;({ propsForSymbol } = await import("./catalog-props.mts"))
   } finally {
     await unregister()
   }
+  const { default: ts } = await import("typescript-classic")
   const path = `${process.cwd()}/packages/@liquidify/react/src/icon.tsx`
   const configPath = `${process.cwd()}/packages/@liquidify/react/tsconfig.json`
   const config = ts.readConfigFile(configPath, ts.sys.readFile)

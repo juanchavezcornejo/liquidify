@@ -109,13 +109,27 @@ async function fixture(run) {
     for (const path of [
       "docs/component-documentation",
       "docs/components/text-field/documentation",
-      ".cache/documentation/text-field",
       component.sourcePath,
       component.specPath,
     ]) {
       const dest = resolve(dir, path)
       await mkdir(dirname(dest), { recursive: true })
       await cp(resolve(root, path), dest, { recursive: true })
+    }
+    // This legacy fixture deliberately carries obsolete compilation evidence.
+    // It must not depend on examples cached in a developer's checkout.
+    for (const example of page.examples) {
+      const cache = resolve(dir, ".cache/documentation/text-field", example.id)
+      await mkdir(cache, { recursive: true })
+      await writeFile(
+        resolve(cache, "receipt.json"),
+        json({
+          schemaVersion: 1,
+          evidence: "0".repeat(64),
+          source: "0".repeat(64),
+          files: {},
+        }),
+      )
     }
     await run(dir, resolve(dir, "docs/components/text-field/documentation/page.json"))
   } finally {

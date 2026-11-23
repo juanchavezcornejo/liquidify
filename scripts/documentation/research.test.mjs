@@ -1,5 +1,6 @@
 import assert from "node:assert/strict"
-import { readFile } from "node:fs/promises"
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises"
+import { tmpdir } from "node:os"
 import { resolve } from "node:path"
 import { test } from "node:test"
 import { readDocumentationBundle } from "../metadata/button-documentation.mjs"
@@ -21,7 +22,18 @@ test("public component resolution is case-insensitive and does not invent Modal"
     () => resolveComponent(ctx.payload.components, "InternalWidget"),
     /Verified alternatives: button, text-field, dialog/,
   )
-  assert.equal((await inspectComponent("Button", root)).mode, "audit")
+  const site = await mkdtemp(resolve(tmpdir(), "liquidify-inspect-site-"))
+  try {
+    assert.equal((await inspectComponent("Button", root, site)).mode, "resume")
+    await mkdir(resolve(site, "content"))
+    await writeFile(
+      resolve(site, "content/component-documentation-routes.json"),
+      JSON.stringify({ templateSlugs: ["button"] }),
+    )
+    assert.equal((await inspectComponent("Button", root, site)).mode, "audit")
+  } finally {
+    await rm(site, { recursive: true, force: true })
+  }
 })
 test("source-backed links generate titles/URLs and carry applicable source evidence", () => {
   const r = resolveResearch(clone(), catalog())

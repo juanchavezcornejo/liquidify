@@ -3,7 +3,7 @@ import { createHash } from "node:crypto"
 import { cp, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { dirname, resolve } from "node:path"
-import { test } from "node:test"
+import { after, before, test } from "node:test"
 import { fileURLToPath } from "node:url"
 import { prepareTemplate, resolveTemplate, templateContext } from "./template/build.mjs"
 import { captureTemplateFigures } from "./template/capture.mjs"
@@ -12,10 +12,18 @@ import { compileTemplateExamples } from "./template/examples.mjs"
 import { compactProp, contentHash, imageDimensions, inside, inspectStructure, safeHref } from "./template/model.mjs"
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..")
-const ctx = await templateContext(root),
+const fixtureRoot = await mkdtemp(resolve(tmpdir(), "liquidify-template-examples-"))
+const ctx = { ...(await templateContext(root)), root: fixtureRoot },
   component = ctx.payload.components.find((c) => c.slug === "button")
 const original = JSON.parse(await readFile(resolve(root, "docs/components/button/documentation/template.json"), "utf8"))
 const clone = () => structuredClone(original)
+
+before(async () => {
+  for (const path of ["packages", "node_modules", "docs"])
+    await symlink(resolve(root, path), resolve(fixtureRoot, path), "dir")
+  await compileTemplateExamples(ctx, component, original)
+})
+after(() => rm(fixtureRoot, { recursive: true, force: true }))
 
 test("approved template preserves migration example hashes and generated API selection", async () => {
   const receipt = JSON.parse(
@@ -136,7 +144,7 @@ async function fixture(run) {
     })
     await mkdir(resolve(dir, ".cache/documentation-templates"), { recursive: true })
     await cp(
-      resolve(root, ".cache/documentation-templates/button"),
+      resolve(fixtureRoot, ".cache/documentation-templates/button"),
       resolve(dir, ".cache/documentation-templates/button"),
       { recursive: true },
     )
