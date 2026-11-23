@@ -2,7 +2,11 @@
   "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
   "_comment": "LQ-70B B7 — real mutation testing for @liquidify/react, replacing the trailer-presence-only probe (L16). Run: pnpm --filter @liquidify/react mutation. Thresholds are report-only (break:null) until a baseline score is measured on a first full run, then ratchet `break` up. Scoped to react for v1; widen to glass/motion later.",
   "packageManager": "pnpm",
+  "tempDirName": "../../.stryker-tmp",
+  "tsconfigFile": "../../../tsconfig.json",
+  "sandbox_comment": "Keep sandbox depth equal to the package so shared Vitest and TypeScript imports retain their paths. The workspace tsconfig stays outside the sandbox and must not be rewritten.",
   "testRunner": "vitest",
+  "plugins": ["@stryker-mutator/vitest-runner"],
   "vitest": { "configFile": "vitest.config.ts" },
   "coverageAnalysis": "perTest",
   "mutate": [
