@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import ts from "typescript-classic"
-import { propsForSymbol } from "../../../../scripts/metadata/catalog-props"
+import { propsForSymbol } from "../../../../scripts/metadata/catalog-props.mjs"
 
 function extract(source: string, name = "Props") {
   const path = "/fixture/packages/@liquidify/react/component.ts"
