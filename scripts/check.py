@@ -86,8 +86,11 @@ def discover_checkers():
         try:
             __import__(f"scripts.checks.{modname}")
         except Exception as e:
-            print(f"[check.py] Warning: could not import checker module '{modname}': {e}", file=sys.stderr)
-            continue
+            raise RuntimeError(f"Could not import checker module {modname}: {e}") from e
+    required = {"ai_metadata", "package_boundaries", "coverage_floor", "publishable_artifact"}
+    missing = required - set(REGISTRY)
+    if missing:
+        raise RuntimeError(f"Missing required checkers: {sorted(missing)}")
     return list(REGISTRY.values())
 
 
@@ -100,22 +103,17 @@ def run_stage(stage: str, strict: bool = False,
         _ensure_tokens_build(no_build)
 
     skip = skip or set()
-    checker_classes = discover_checkers()
+    all_reports: list[Report] = []
+    try:
+        checker_classes = discover_checkers()
+    except Exception as exc:
+        checker_classes = []
+        all_reports.append(Report(checker="gate_integrity", severity="error", message=str(exc)))
     unknown_skips = skip - {c.name for c in checker_classes}
     if unknown_skips:
-        print(
-            f"[check.py] Warning: --skip names not matched by any checker "
-            f"(typo or renamed checker?): {', '.join(sorted(unknown_skips))}",
-            file=sys.stderr,
-        )
-    all_reports: list[Report] = []
-
-    if not checker_classes:
-        if json_output:
-            print(json.dumps({"stage": stage, "passed": True, "findings": []}))
-        else:
-            print(f"[check.py] No checkers found for stage={stage} (proceeding clean)")
-        return 0
+        all_reports.append(Report(checker="gate_integrity", severity="error", message=f"Unknown skip names: {', '.join(sorted(unknown_skips))}"))
+    if not any(c.stage == stage and c.name not in skip for c in checker_classes):
+        all_reports.append(Report(checker="gate_integrity", severity="error", message=f"No active checkers for stage={stage}"))
 
     if paths is not None:
         changed = list(paths)
@@ -123,7 +121,7 @@ def run_stage(stage: str, strict: bool = False,
         try:
             changed = git.changed_files(stage=stage)
         except Exception as e:
-            print(f"[check.py] Warning: changed_files failed ({e}); proceeding with empty set", file=sys.stderr)
+            all_reports.append(Report(checker="gate_integrity", severity="error", message=f"Changed-file detection failed: {e}"))
             changed = []
 
     for checker_cls in checker_classes:
@@ -163,7 +161,7 @@ def run_stage(stage: str, strict: bool = False,
     if json_output:
         print(json.dumps({
             "stage": stage,
-            "passed": aggregate(all_reports) == 0,
+            "passed": aggregate(all_reports, strict=strict) == 0,
             "findings": [
                 {
                     "checker": r.checker,

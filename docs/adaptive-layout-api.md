@@ -15,7 +15,7 @@ export function Workspace() {
     <NavigationSplitView
       title="Workspace"
       topBar={{ center: <TextField aria-label="Search" /> }}
-      bottomBar={{ end: <Button onPress={() => console.log("Done")}>Done</Button> }}
+      bottomBar={{ end: <Button onClick={() => console.log("Done")}>Done</Button> }}
     >
       <p>Your content</p>
     </NavigationSplitView>
@@ -113,8 +113,8 @@ coordinates their state. Child activation never automatically closes a group.
 
 ```tsx
 <ExpandableBarRegion label="Actions" side="top" items={[
-  { id: "toggle", content: <Button onPress={toggleSaved}>Toggle saved</Button> },
-  { id: "finish", content: ({ close }) => <Button onPress={() => {
+  { id: "toggle", content: <Button onClick={toggleSaved}>Toggle saved</Button> },
+  { id: "finish", content: ({ close }) => <Button onClick={() => {
     finishEditing()
     close()
   }}>Done</Button> },
@@ -122,7 +122,7 @@ coordinates their state. Child activation never automatically closes a group.
 ```
 
 A custom `trigger` receives `AdaptiveRegionTriggerProps`, including the ref,
-ARIA attributes, and Button `onPress`. Spread them onto a real Button; compose
+ARIA attributes, and Button `onClick`. Spread them onto a real Button; compose
 refs if you also need your own. The disclosure's trigger renderer additionally
 receives `{ open, close, toggle }`. A nested control can consume Escape with
 `preventDefault()`; otherwise Escape closes only this disclosure. Default focus

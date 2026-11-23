@@ -187,7 +187,7 @@ export function NavigationStack<T>({
               aria-label={backLabel}
               variant="glass"
               leadingIcon={<Icon name="chevron-left" />}
-              onPress={navigation.back}
+              onClick={navigation.back}
             >
               {backLabel}
             </Button>

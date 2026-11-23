@@ -37,7 +37,7 @@ function ExpandableActions({ side = 'bottom' }: { side?: 'top' | 'bottom' }) {
       }}
     >
       <GlassMorphItem morphId="trigger" className="expandable-trigger">
-        <Button variant="glass" aria-expanded={open} onPress={() => setOpen(value => !value)}>
+        <Button variant="glass" aria-expanded={open} onClick={() => setOpen(value => !value)}>
           {open ? 'Close' : 'Actions'}
         </Button>
       </GlassMorphItem>
@@ -100,13 +100,13 @@ import '@liquidify/motion/morph.css'
   spacing={16}
 >
   <GlassMorphItem morphId="save" className="expanded-action">
-    <Button variant="plain" onPress={save}>Save</Button>
+    <Button variant="plain" onClick={save}>Save</Button>
   </GlassMorphItem>
   <GlassMorphItem morphId="share" className="expanded-action">
-    <Button variant="plain" onPress={share}>Share</Button>
+    <Button variant="plain" onClick={share}>Share</Button>
   </GlassMorphItem>
   <GlassMorphItem morphId="compact" className="compact-action">
-    <Button variant="plain" onPress={() => setCompact(false)}>Actions</Button>
+    <Button variant="plain" onClick={() => setCompact(false)}>Actions</Button>
   </GlassMorphItem>
 </GlassMorphGroup>
 ```
@@ -200,7 +200,7 @@ export function ExpandableActionButtons({ side, arrangement, actionCount }: Expa
             variant="glass"
             size="large"
             aria-label={action.label}
-            onPress={() => {
+            onClick={() => {
               setSelection((previous) => ({ label: action.label, count: previous.count + 1 }))
               setOpen(false)
               triggerRef.current?.focus({ preventScroll: true })
@@ -241,7 +241,7 @@ export function ExpandableActionButtons({ side, arrangement, actionCount }: Expa
             aria-label={open ? "Close actions" : "Expand actions"}
             aria-expanded={open}
             aria-controls={contentId}
-            onPress={() => setOpen((value) => !value)}
+            onClick={() => setOpen((value) => !value)}
           >
             <Icon
               name={open ? "xmark" : "plus"}

@@ -217,3 +217,167 @@ function required<T>(value: T | null | undefined): T {
   if (value == null) throw new Error("Expected fixture value to exist")
   return value
 }
+
+// A pairwise matrix covers each visibility, presence, width, presentation, bar and column policy.
+for (const columns of [2, 3]) {
+  for (const value of ["automatic", "all", "doubleColumn", "detailOnly"]) {
+    for (const presence of ["visible", "disabled", "absent"] as const) {
+      test(`logical split geometry: ${columns}, ${value}, ${presence} @browser-matrix`, async ({ page }) => {
+        await page.emulateMedia({ reducedMotion: "reduce" })
+        const index =
+          ["automatic", "all", "doubleColumn", "detailOnly"].indexOf(value) +
+          ["visible", "disabled", "absent"].indexOf(presence)
+        const width = required((["compact", "regular", "wide"] as const)[index % 3])
+        const presentation = index % 2 ? "overlay" : "inset"
+        const bars = index % 2 === 0
+        for (const enlarged of [false, true]) {
+          await page.setViewportSize({ width: enlarged ? 2880 : 1440, height: enlarged ? 1800 : 900 })
+          const results = []
+          for (const dir of ["ltr", "rtl"]) {
+            const args = [
+              `value:${value}`,
+              `dir:${dir}`,
+              `sidebarWidth:${width}`,
+              `contentWidth:${width}`,
+              `sidebarPresentation:${presentation}`,
+            ]
+            if (columns === 2) args.push("content:!null")
+            if (presence === "disabled") args.push("showSidebar:false")
+            if (presence === "absent") args.push("sidebar:!null", "showSidebar:!undefined")
+            if (!bars) args.push("topBar:!null", "bottomBar:!null")
+            await page.goto(
+              `/iframe.html?id=controls-navigationsplitview--geometry&viewMode=story&args=${args.join(";")}`,
+            )
+            const root = page.locator(".lq-adaptive-app")
+            await expect(root).toHaveAttribute("dir", dir)
+            if (enlarged) await page.addStyleTag({ content: "html { font-size: 200% !important; }" })
+            await expect(root).toHaveAttribute("data-scroll-layout", "wide")
+            await expect(root).toHaveAttribute("data-columns", String(columns))
+            await expect(root).toHaveAttribute("data-sidebar-enabled", String(presence === "visible"))
+            const geometry = await root.evaluate((element) => {
+              const box = (selector: string) => {
+                const node = element.querySelector<HTMLElement>(selector)
+                if (!node || getComputedStyle(node).display === "none") return null
+                const rect = node.getBoundingClientRect()
+                return { left: rect.left, right: rect.right, width: rect.width }
+              }
+              const rect = element.getBoundingClientRect()
+              const detail = box(":scope > .lq-adaptive-content")
+              if (!detail) throw new Error("Missing detail region")
+              return {
+                root: { left: rect.left, right: rect.right, width: rect.width },
+                detail,
+                middle: box(":scope > .lq-navigation-split-content"),
+                sidebar: box(".lq-adaptive-navigation-surface"),
+                top: box(":scope > .lq-adaptive-toolbar"),
+                bottom: box(":scope > .lq-adaptive-navigation"),
+                hidden: element.getAttribute("data-sidebar-hidden") === "true",
+                overflow: element.scrollWidth > element.clientWidth + 1,
+                scale: parseFloat(getComputedStyle(document.documentElement).fontSize) / 16,
+              }
+            })
+            const start = (box: { left: number; right: number }) =>
+              dir === "ltr" ? box.left - geometry.root.left : geometry.root.right - box.right
+            const sidebarWidth = { compact: 200, regular: 240, wide: 320 }[width] * geometry.scale
+            const middleWidth = { compact: 240, regular: 280, wide: 360 }[width] * geometry.scale
+            const visibleSidebar = presence === "visible" && !geometry.hidden
+            const middleVisible = columns === 3 && value !== "detailOnly"
+            const allocatedSidebar = visibleSidebar ? sidebarWidth : 0
+            const detailStart =
+              columns === 3
+                ? allocatedSidebar + (middleVisible ? middleWidth : 0)
+                : presentation === "overlay"
+                  ? 0
+                  : allocatedSidebar
+            expect(geometry.overflow).toBe(false)
+            expect(start(geometry.detail)).toBeCloseTo(detailStart, 0)
+            expect(geometry.detail.width).toBeCloseTo(geometry.root.width - detailStart, 0)
+            expect(geometry.detail.width).toBeGreaterThan(0)
+            if (middleVisible) {
+              expect(geometry.middle).not.toBeNull()
+              expect(start(required(geometry.middle))).toBeCloseTo(allocatedSidebar, 0)
+              expect(required(geometry.middle).width).toBeCloseTo(middleWidth, 0)
+            } else expect(geometry.middle).toBeNull()
+            if (visibleSidebar) {
+              expect(geometry.sidebar).not.toBeNull()
+              expect(start(required(geometry.sidebar))).toBeCloseTo(16 * geometry.scale, 0)
+            }
+            if (bars && columns === 3) {
+              expect(start(required(geometry.top))).toBeCloseTo(detailStart, 0)
+              expect(start(required(geometry.bottom))).toBeCloseTo(detailStart, 0)
+              expect(required(geometry.top).width).toBeCloseTo(geometry.detail.width, 0)
+              expect(required(geometry.bottom).width).toBeCloseTo(geometry.detail.width, 0)
+            }
+            results.push(geometry)
+          }
+          expect(required(results[0]).detail.width).toBeCloseTo(required(results[1]).detail.width, 0)
+        }
+      })
+    }
+  }
+}
+
+test("caller inert survives wide/compact/sidebar transitions and excludes keyboard focus @browser-matrix", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto("/iframe.html?id=controls-navigationsplitview--caller-inert&viewMode=story")
+  const primary = page.locator(".lq-adaptive-primary")
+  const sidebar = page.getByText("Sidebar action", { exact: true })
+  await expect(primary).toHaveAttribute("inert", "")
+  await sidebar.evaluate((node) => (node.closest("button") as HTMLButtonElement).focus())
+  await expect(page.getByRole("button", { name: "Sidebar action", includeHidden: true })).not.toBeFocused()
+  await page.setViewportSize({ width: 390, height: 844 })
+  await expect(page.locator(".lq-adaptive-app")).toHaveAttribute("data-compact-column", "sidebar")
+  await expect(primary).toHaveAttribute("inert", "")
+  await page.goto("/iframe.html?id=controls-navigationsplitview--geometry&viewMode=story&args=value:detailOnly")
+  await expect(primary).not.toHaveAttribute("inert", "")
+  await page.getByRole("button", { name: "Sidebar action" }).focus()
+  await expect(page.getByRole("button", { name: "Sidebar action" })).toBeFocused()
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await expect(primary).toHaveAttribute("inert", "")
+  await page.setViewportSize({ width: 390, height: 844 })
+  await expect(primary).not.toHaveAttribute("inert", "")
+})
+
+test("compact restore action uses caller translation without changing visible label (L-010) @browser-matrix", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto("/iframe.html?id=controls-navigationsplitview--localized-navigation&viewMode=story")
+  const trigger = page.getByRole("button", { name: "Mostrar navegación" })
+  await expect(trigger).toHaveText("Menú")
+  await trigger.click()
+  await expect(page.locator(".lq-adaptive-app")).toHaveAttribute("data-bottom-state", "expanded")
+  await expect(page.getByRole("button", { name: "Inicio" })).toBeVisible()
+})
+
+test("nested split owns its sidebar reservation when an ancestor changes visibility (L-013) @browser-matrix", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  await page.goto("/iframe.html?id=controls-navigationsplitview--nested-shell-probe&viewMode=story")
+  const outer = page.getByTestId("outer-shell")
+  const inner = page.getByTestId("inner-shell")
+  await expect(inner).toHaveAttribute("data-scroll-layout", "wide")
+  await expect(inner).toHaveAttribute("data-sidebar-hidden", "false")
+  const measure = () =>
+    inner.evaluate((node) => {
+      const root = node.getBoundingClientRect()
+      const detail = node.querySelector(":scope > .lq-adaptive-content")?.getBoundingClientRect()
+      const top = node.querySelector(":scope > .lq-adaptive-toolbar")?.getBoundingClientRect()
+      if (!detail || !top) throw new Error("Missing inner owned regions")
+      return { detailStart: detail.left - root.left, topStart: top.left - root.left }
+    })
+  const before = await measure()
+  expect(before.detailStart).toBeGreaterThan(0)
+  await page.getByRole("button", { name: "Toggle outer sidebar" }).click()
+  await expect(outer).toHaveAttribute("data-sidebar-hidden", "true")
+  await expect(inner).toHaveAttribute("data-scroll-layout", "wide")
+  await expect(inner).toHaveAttribute("data-sidebar-hidden", "false")
+  const after = await measure()
+  expect(after.detailStart).toBeCloseTo(before.detailStart, 0)
+  expect(after.topStart).toBeCloseTo(before.topStart, 0)
+})

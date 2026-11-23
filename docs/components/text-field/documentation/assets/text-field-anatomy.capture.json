@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "example": "basic",
+  "package": "0.0.0",
+  "evidence": "719cc1bbaff0f299c877f91b3785ea71eddbe607b89d02164ca73d171dec7de7",
+  "source": "ec60967e2b61641ebcfca7175782fdfd9a8087a38b2453b90d83bb7903d7870d",
+  "viewport": {
+    "width": 640,
+    "height": 160
+  },
+  "browser": "151.0.7922.34",
+  "themes": {
+    "light": {
+      "path": "assets/text-field-anatomy-light.png",
+      "sha256": "b518e488b5c4a3cfb45b7afc13217c1a288c7b3e64e4b27693f3ab1f16ff95a9"
+    },
+    "dark": {
+      "path": "assets/text-field-anatomy-dark.png",
+      "sha256": "cdd6b078f8832e11c5998c16415763c38d2dc6d2c037451db96432b53ca11746"
+    }
+  }
+}

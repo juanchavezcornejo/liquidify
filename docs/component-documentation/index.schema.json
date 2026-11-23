@@ -1,0 +1,93 @@
+{
+  "$id": "https://liquidify.dev/schemas/component-documentation-index-v3.json",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": 3
+    },
+    "package": {
+      "type": "string"
+    },
+    "version": {
+      "type": "string"
+    },
+    "inventoryVersion": {
+      "type": "string"
+    },
+    "components": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "slug": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "draft",
+              "ready"
+            ]
+          },
+          "path": {
+            "type": "string"
+          },
+          "canonical": {
+            "type": "string"
+          },
+          "format": {
+            "enum": [
+              "liquidify-component-page",
+              "liquidify-component-template"
+            ]
+          },
+          "bundleSchemaVersion": {
+            "enum": [
+              2,
+              3,
+              4
+            ]
+          },
+          "fingerprint": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "diagnostics": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "slug",
+          "title",
+          "status",
+          "path",
+          "canonical",
+          "format",
+          "bundleSchemaVersion",
+          "fingerprint",
+          "diagnostics"
+        ]
+      }
+    },
+    "fingerprint": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "package",
+    "version",
+    "inventoryVersion",
+    "components",
+    "fingerprint"
+  ]
+}

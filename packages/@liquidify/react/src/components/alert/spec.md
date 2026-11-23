@@ -70,11 +70,11 @@ inherited glass `material`.
 | `isPresented: Binding<Bool>` | `open` / `defaultOpen` / `onOpenChange` | presentation triad (ADR-0015), forwarded to `Overlay` |
 | `titleKey: Text` (the title) | `title: string` | required; bold; the `aria-labelledby` target |
 | `message: () -> Text` | `message?: string` | secondary; the `aria-describedby` target |
-| `actions: () -> View` (Buttons) | `actions: AlertAction[]` | `{ id, label, role?, onPress?, disabled? }`; each action carries a stable, consumer-supplied `id` — rows key by `id` (never `role+label`), duplicate labels are supported, a duplicate `id` or an empty collection is a dev-time error; activation runs `onPress` then closes |
+| `actions: () -> View` (Buttons) | `actions: AlertAction[]` | `{ id, label, role?, onClick?, disabled? }`; each action carries a stable, consumer-supplied `id` — rows key by `id` (never `role+label`), duplicate labels are supported, a duplicate `id` or an empty collection is a dev-time error; activation runs `onClick` then closes unless the event is cancelled |
 | `Button.id` (collection identity) | `AlertAction.id: string` | required; the React key + collection identity (§16.6) |
 | `Button(role: .destructive)` | `role: "destructive"` | red label (`--lq-color-action-destructive`) |
 | `Button(role: .cancel)` | `role: "cancel"` | no visual emphasis — rendered like a `default` pill (Button's `cancel` role is a semantic hook only); the Escape / scrim-dismiss default |
-| `Button(…).disabled(_:)` | `disabled?: boolean` | Shape N — native `disabled` on `<Button>`, no `aria-disabled`; hard-suppressed (no `onPress`, no close) |
+| `Button(…).disabled(_:)` | `disabled?: boolean` | Shape N — native `disabled` on `<Button>`, no `aria-disabled`; hard-suppressed (no `onClick`, no close) |
 | `actions: { TextField(…) }` | `children` | accessory slot above the buttons (**children role: accessory**) |
 | `.font(_:)` / `.foregroundStyle(_:)` on the title | `labelProps?: LabelProps` | shared `Pick<TextProps,…>`; spread **last** into the title `TextLabel`, so a consumer override wins over the computed `title3`/`bold`/`primary` (message present) vs `body`/`secondary` (title-only) default |
 | `.font(_:)` / `.foregroundStyle(_:)` on the message | `messageProps?: LabelProps` | spread **last** into the message `TextLabel` over its `body`/`secondary` default |
@@ -87,8 +87,8 @@ inherited glass `material`.
 |--------------|-----------------------------------------------------------------|
 | `closed`     | Nothing rendered (Overlay returns `null`). `open=false`.         |
 | `open`       | Scrim + centered card; focus moves into the card; background inert. `open=true`. |
-| `action-press` | An action button is activated → its `onPress` runs (once), then Alert closes (`onOpenChange(false)`, once). |
-| `action-disabled` | An action with `disabled: true` is **Shape N**: a native `disabled` `<Button>` — dimmed (`--lq-opacity-muted`), removed from tab order, not activatable — with **no `aria-disabled`** and hard suppression (no `onPress`, no close). |
+| `action-press` | An action button is activated → its `onClick` runs (once), then Alert closes (`onOpenChange(false)`, once). |
+| `action-disabled` | An action with `disabled: true` is **Shape N**: a native `disabled` `<Button>` — dimmed (`--lq-opacity-muted`), removed from tab order, not activatable — with **no `aria-disabled`** and hard suppression (no `onClick`, no close). |
 | `dismissed`  | Escape or a scrim tap closes (Overlay), firing `onOpenChange(false)`. The `cancel` role is the semantic dismissal. |
 | `no-dismiss-path` (dev error) | A degenerate config with no way to escape — empty `actions`, or `dismissible={false}` with no enabled action — is invalid: it dev-warns (`console.error`) because it would otherwise focus-trap the modal with no exit. Production render is unchanged. |
 
@@ -108,14 +108,18 @@ up to `--lq-hit-target-touch` (44pt).
 
 ## Interaction
 
+Action callbacks receive `React.MouseEvent<HTMLButtonElement>` through `onClick`.
+Calling `event.preventDefault()` cancels automatic dismissal. Returned promises
+are not awaited. Disabled actions invoke no callback.
+
 - **Controlled: no** value axis — Alert is a presentation surface, not a
   value-bearing control. It exposes the open-state **presentation triad**
   (ADR-0015): `open` (controlled), `defaultOpen` (uncontrolled seed, default
   `false`), `onOpenChange(next)`. Passing `open` switches to controlled mode;
   otherwise `defaultOpen` seeds internal state. `onOpenChange` always fires with
   the next boolean.
-- **Action press** (pointer or keyboard) → runs the action's `onPress` **once**,
-  then closes the alert (`onOpenChange(false)` **once**), in that order
+- **Action press** (pointer or keyboard) → runs the action's `onClick` **once**,
+  then closes unless the event is cancelled the alert (`onOpenChange(false)` **once**), in that order
   (charter §8 callback contract). A `disabled` action emits neither. Escape and a
   scrim tap fire only `onOpenChange(false)`.
 - **Dismiss-path invariant.** Every non-empty `actions` press closes the alert,

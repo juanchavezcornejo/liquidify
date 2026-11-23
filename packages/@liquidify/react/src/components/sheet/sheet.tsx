@@ -1,11 +1,5 @@
 "use client"
 
-/**
- * Modal bottom sheet with an opaque, theme-aware surface. Composes Overlay's
- * scrim, focus trap, and dismissal with detent heights, a dedicated drag handle,
- * and token-based corner radii. The ref targets the solid dialog div. Sheet
- * deliberately exposes no glass material, performance, or background options.
- */
 import {
   type AriaAttributes,
   type ReactElement,
@@ -17,6 +11,13 @@ import {
   useState,
 } from "react"
 import type { ControlProps } from "../../liquid-component-props"
+/**
+ * Modal bottom sheet with an opaque, theme-aware surface. Composes Overlay's
+ * scrim, focus trap, and dismissal with detent heights, a draggable surround,
+ * and token-based corner radii. The ref targets the solid dialog div. Sheet
+ * deliberately exposes no glass material, performance, or background options.
+ */
+import { coerceFinite } from "../../shared/finite"
 import { useMergedRefs } from "../../shared/merge-refs"
 import { Overlay } from "../../shared/overlay"
 import { useControllableState } from "../../shared/use-controllable-state"
@@ -25,9 +26,10 @@ export type { ControlProps } from "../../liquid-component-props"
 
 /**
  * A resting height for a {@link Sheet} — the web analogue of SwiftUI
- * `PresentationDetent`. Named stops (`medium` ≈ half height, `large` ≈ nearly
- * full, `full` = the whole viewport) or a `{ fraction }` of the viewport height
- * (`.fraction(_:)`, `0`–`1`).
+ * `PresentationDetent`. Named stops (`medium` ≈ half height, `large` and `full` = the whole
+ * viewport) or a `{ fraction }` of the viewport height
+ * (`.fraction(_:)`, `0`–`1`). Finite fractions clamp to that range;
+ * nonfinite fractions use the existing `large` stop (100dvh).
  */
 export type SheetDetent = "medium" | "large" | "full" | { readonly fraction: number }
 
@@ -40,7 +42,7 @@ export type SheetDragIndicator = "visible" | "hidden"
  */
 export type SheetCornerRadius = "10" | "14" | "22"
 
-/** Named-detent → viewport-height percentage. `large` leaves a small top inset. */
+/** Named-detent → viewport-height percentage; large and full both use 100dvh. */
 const DETENT_VH: Record<"medium" | "large" | "full", number> = {
   medium: 50,
   large: 100,
@@ -50,9 +52,11 @@ const DETENT_VH: Record<"medium" | "large" | "full", number> = {
 /** Clamp `n` to the inclusive `[lo, hi]` range. */
 const clamp = (n: number, lo: number, hi: number): number => Math.min(hi, Math.max(lo, n))
 
-/** Resolve a detent to its viewport-height percentage (fraction clamped to 0–100). */
+/** Finite fractions clamp to 0–100; nonfinite fractions use the named large default. */
 const detentVh = (detent: SheetDetent): number =>
-  typeof detent === "object" ? clamp(detent.fraction * 100, 0, 100) : DETENT_VH[detent]
+  typeof detent === "object"
+    ? clamp(coerceFinite(detent.fraction, DETENT_VH.large / 100) * 100, 0, 100)
+    : DETENT_VH[detent]
 
 /** Update the resting detent height after a release or interrupted drag. */
 const settleHeight = (card: HTMLDivElement, vh: number): void => {
@@ -76,7 +80,7 @@ export interface SheetProps
 
   /**
    * Available resting heights (SwiftUI `.presentationDetents`). The sheet opens
-   * at the FIRST detent; dragging the top handle snaps between detents, and
+   * at the FIRST detent; dragging outside the content snaps between detents, and
    * dragging past the smallest one dismisses the sheet (when `dismissible`).
    * @defaultValue `["large"]`
    */
@@ -84,7 +88,7 @@ export interface SheetProps
 
   /**
    * Whether the drag indicator (grabber) is shown — SwiftUI `.presentationDragIndicator`.
-   * The pan region (the top edge) stays draggable either way; only the grabber
+   * The surrounding container stays draggable either way; only the grabber
    * pill toggles.
    * @defaultValue `"visible"`
    */
@@ -156,6 +160,9 @@ export const Sheet = ({
   // back to the full detent on the exit remount (the "goes back then closes"
   // jump). Cleared on the next open.
   const dismissVh = useRef<number | null>(null)
+  const latestOpen = useRef(resolvedOpen)
+  latestOpen.current = resolvedOpen
+  const pendingSettlement = useRef(0)
   const prevOpen = useRef(resolvedOpen)
   if (resolvedOpen && !prevOpen.current) {
     dismissVh.current = null
@@ -208,15 +215,16 @@ export const Sheet = ({
   // listener referencing a detached node.
   useEffect(
     () => () => {
+      pendingSettlement.current++
       dragRef.current?.teardown()
       dragRef.current = null
     },
     [],
   )
 
-  // The resize gesture — owned by the top pan region (`.lq-sheet-handle`), not
-  // the card, so the body content stays interactive. Pointer capture keeps the
-  // drag tracking when the pointer leaves the strip; the height tracks the
+  // The resize gesture — shared by the handle and the surrounding drag area.
+  // The content sits above that area and keeps native input/scroll behavior.
+  // Pointer capture keeps tracking outside the initial hit area; height follows the
   // pointer 1:1, on release it snaps to the nearest detent, and (when
   // `dismissible`) dragging past halfway toward zero dismisses. Every listener
   // is registered together and torn down together (`end`), so cancel / lost
@@ -272,7 +280,16 @@ export const Sheet = ({
       if (nearest === 0) {
         dismissVh.current = current // freeze so the exit slide continues from here
         settleHeight(card, current)
+        const settlement = ++pendingSettlement.current
         setOpen(false)
+        // An accepted synchronous close commits before this microtask, keeping
+        // the exact release height through exit. A controlled refusal instead
+        // restores the allowed stop; a later close starts from that settled state.
+        queueMicrotask(() => {
+          if (settlement !== pendingSettlement.current || !latestOpen.current || cardRef.current !== card) return
+          dismissVh.current = null
+          restoreHeight()
+        })
         return
       }
       if (height === "content") {
@@ -327,14 +344,17 @@ export const Sheet = ({
         aria-labelledby={ariaLabelledby}
         tabIndex={-1}
       >
-        {/* Dedicated top pan region — owns the resize gesture, always rendered
-            (the top edge is draggable even with the pill hidden). It is
-            aria-hidden + decorative for AT; the grabber pill inside toggles
-            with `dragIndicator`. */}
+        {/* The background hit area covers padding and gaps around the content.
+            Keeping touch-action on this sibling (not the card) lets content
+            retain native scrolling, text selection, and control interactions. */}
+        <div className="lq-sheet-drag-area" aria-hidden="true" onPointerDown={onHandlePointerDown} />
+        {/* The handle keeps its layout space even when the pill is hidden. */}
         <div className="lq-sheet-handle" aria-hidden="true" onPointerDown={onHandlePointerDown}>
           {dragIndicator === "visible" ? <span className="lq-sheet-grabber" /> : null}
         </div>
-        <div className="lq-sheet-content">{children}</div>
+        <div className="lq-sheet-content">
+          <div className="lq-sheet-body">{children}</div>
+        </div>
       </div>
     </Overlay>
   )

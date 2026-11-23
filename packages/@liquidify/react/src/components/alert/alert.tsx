@@ -55,12 +55,12 @@
  *   onOpenChange={setOpen}
  *   actions={[
  *     { id: "cancel", label: "Cancel", role: "cancel" },
- *     { id: "delete", label: "Delete", role: "destructive", onPress: remove },
+ *     { id: "delete", label: "Delete", role: "destructive", onClick: remove },
  *   ]}
  * />
  * ```
  */
-import type { ReactElement, ReactNode } from "react"
+import type { MouseEvent, ReactElement, ReactNode } from "react"
 import type { PresentationalProps } from "../../liquid-component-props"
 import { resolveCollection } from "../../shared/collection/collection"
 import { Modal } from "../../shared/modal"
@@ -86,8 +86,8 @@ export interface AlertAction {
   readonly label: string
   /** Semantic role: `default` (plain), `cancel` (the dismiss — no visual emphasis), `destructive` (red). */
   readonly role?: AlertActionRole
-  /** Run when the action is activated; the alert then closes. */
-  readonly onPress?: () => void
+  /** Runs once with the native click event. preventDefault() cancels automatic dismissal. */
+  readonly onClick?: (event: MouseEvent<HTMLButtonElement>) => void
   /** Disable the action — dimmed, not focusable, not activatable (SwiftUI `.disabled`). */
   readonly disabled?: boolean
 }
@@ -231,9 +231,9 @@ export const Alert = ({
                 role={role === "default" ? undefined : role}
                 className="lq-alert-action"
                 disabled={action.disabled}
-                onClick={() => {
-                  action.onPress?.()
-                  setOpen(false)
+                onClick={(event) => {
+                  action.onClick?.(event)
+                  if (!event.defaultPrevented) setOpen(false)
                 }}
               >
                 {action.label}

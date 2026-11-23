@@ -66,6 +66,7 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
   useEffect,
+  useId,
   useMemo,
   useRef,
   useState,
@@ -73,6 +74,17 @@ import {
 import type { SizedControlProps } from "../../liquid-component-props"
 import { resolveActiveId, resolveCollection } from "../../shared/collection/collection"
 import { stepIndex } from "../../shared/list-navigation"
+import {
+  firstEnabledId,
+  flattenFocusable,
+  lastEnabledId,
+  type MenuNode,
+  type MenuSubmenu,
+  resolveSubmenuPath,
+} from "../../shared/menu-tree"
+
+export type { MenuItem, MenuItemRole, MenuNode, MenuSection, MenuSubmenu } from "../../shared/menu-tree"
+
 import { MenuRow } from "../../shared/menu-row"
 import { useMergedRefs } from "../../shared/merge-refs"
 import { Popup, type PopupPlacement } from "../../shared/popup"
@@ -88,57 +100,6 @@ export type MenuSize = Extract<Size, "small" | "regular">
 
 /** Which side of the trigger the panel sits on — a public alias of the internal Popup placement. */
 export type MenuPlacement = PopupPlacement
-
-/** The role of a {@link MenuItem} — drives its label/icon colour (ADR-0019); does NOT change the ARIA role. */
-export type MenuItemRole = "default" | "destructive"
-
-/**
- * A command row in a {@link Menu}'s `items` tree.
- *
- * Discriminated from {@link MenuSection} / {@link MenuSubmenu} by `kind`.
- */
-export interface MenuItem {
-  readonly kind: "item"
-  /** Stable, consumer-supplied identity (never an array index) — §16.6, the shared collection contract. */
-  readonly id: string
-  /** The visible row label (also its accessible name). */
-  readonly label: string
-  /** Optional leading icon slot. */
-  readonly icon?: ReactNode
-  /** Semantic role: `default` (plain) or `destructive` (red). Defaults to `default`. */
-  readonly role?: MenuItemRole
-  /** Run when the row is activated; the menu then dismisses. */
-  readonly onSelect?: () => void
-  /** Disable the row — dimmed, `aria-disabled`, skipped by roving focus, not activatable. */
-  readonly disabled?: boolean
-}
-
-/**
- * A group of {@link MenuNode}s in a {@link Menu}'s `items` tree — labelled
- * (`role="group"` + caption header) when `label` is present, a divider-only
- * group (leading `role="separator"`) when omitted.
- */
-export interface MenuSection {
-  readonly kind: "section"
-  readonly id: string
-  readonly label?: string
-  readonly items: readonly MenuNode[]
-}
-
-/**
- * A drill-in submenu in a {@link Menu}'s `items` tree — its parent row
- * carries a trailing chevron, `aria-haspopup="menu"`, and `aria-expanded`.
- */
-export interface MenuSubmenu {
-  readonly kind: "submenu"
-  readonly id: string
-  readonly label: string
-  readonly icon?: ReactNode
-  readonly items: readonly MenuNode[]
-}
-
-/** One node of a {@link Menu}'s declarative `items` tree. */
-export type MenuNode = MenuItem | MenuSection | MenuSubmenu
 
 /**
  * Props for the {@link Menu} component.
@@ -200,34 +161,6 @@ export interface MenuProps extends SizedControlProps<HTMLButtonElement> {
   readonly labelProps?: LabelProps
 }
 
-/** The flat, ordered list of focusable rows at one menu level (the roving-focus scope). */
-interface Focusable {
-  readonly id: string
-  readonly disabled: boolean
-}
-
-/**
- * Flatten a menu level into its ordered focusable rows: a `section` hoists its
- * items into the parent's roving order (a group is not a focus scope, APG); a
- * `submenu` contributes its parent row (never its children, which form their
- * own scope once expanded); an `item` contributes itself.
- */
-const flattenFocusable = (nodes: readonly MenuNode[]): Focusable[] => {
-  const out: Focusable[] = []
-  for (const node of nodes) {
-    if (node.kind === "section") out.push(...flattenFocusable(node.items))
-    else if (node.kind === "submenu") out.push({ id: node.id, disabled: false })
-    else out.push({ id: node.id, disabled: node.disabled === true })
-  }
-  return out
-}
-
-/** The id of the first enabled row, or `undefined` when the level is empty / all-disabled. */
-const firstEnabledId = (rows: readonly Focusable[]): string | undefined => rows.find((r) => !r.disabled)?.id
-
-/** The id of the last enabled row, or `undefined` when the level is empty / all-disabled. */
-const lastEnabledId = (rows: readonly Focusable[]): string | undefined => rows.filter((r) => !r.disabled).at(-1)?.id
-
 /**
  * Menu — the sectioned, nestable glass command menu of `\@liquidify/react`.
  *
@@ -282,31 +215,44 @@ export const Menu = ({
   const topRows = useMemo(() => flattenFocusable(topNodes), [topNodes])
   const topIndexById = new Map(topRows.map((r, i) => [r.id, i]))
 
-  // Submenu drill-in state: which submenu is expanded (`undefined` = top level).
-  const [submenuId, setSubmenuId] = useState<string | undefined>(undefined)
-  const atTop = submenuId === undefined
-  const openSubmenuNode = useMemo(
-    () =>
-      submenuId === undefined
-        ? undefined
-        : (topNodes.find((n) => n.kind === "submenu" && n.id === submenuId) as MenuSubmenu | undefined),
-    [submenuId, topNodes],
+  // A path of submenu identities, not a single top-level id: sections are
+  // transparent to navigation and each submenu creates another focus scope.
+  // Resolve against the live tree every render so a removed branch returns to
+  // the nearest surviving parent instead of leaving an invisible active level.
+  const [rawSubmenuPath, setRawSubmenuPath] = useState<readonly string[]>([])
+  const openSubmenus = useMemo(() => resolveSubmenuPath(topNodes, rawSubmenuPath), [topNodes, rawSubmenuPath])
+  const submenuPath = useMemo(() => openSubmenus.map((node) => node.id), [openSubmenus])
+  const depth = openSubmenus.length
+  const atTop = depth === 0
+  const openSubmenuNode = openSubmenus.at(-1)
+  const levelRows = useMemo(
+    () => [topRows, ...openSubmenus.map((node) => flattenFocusable(node.items))],
+    [topRows, openSubmenus],
   )
-  const childRows = useMemo(() => flattenFocusable(openSubmenuNode?.items ?? []), [openSubmenuNode])
+  const childRows = levelRows[depth] ?? []
   const childIndexById = new Map(childRows.map((r, i) => [r.id, i]))
 
-  // Roving cursors, tracked by row `id` (not index) so a mutation re-resolves
-  // to a valid enabled row. Lazy seed: an already-open menu parks on the first
-  // enabled row with no transient index-0 frame (§7 A).
-  const [rawTopActiveId, setRawTopActiveId] = useState<string | undefined>(() =>
-    effectiveOpen ? firstEnabledId(topRows) : undefined,
+  // Keep each ancestor's cursor on the submenu row it opened. Collapsing one
+  // level then restores that immediate parent by stable identity. Reconcile all
+  // levels on removal/disable/reorder using the existing top-level policy.
+  const [rawActiveIds, setRawActiveIds] = useState<readonly (string | undefined)[]>([])
+  const activeIds = useMemo(
+    () => levelRows.map((rows, index) => resolveActiveId(rows, rawActiveIds[index]) ?? firstEnabledId(rows)),
+    [levelRows, rawActiveIds],
   )
-  // Reconcile every render (§7 B): removal → gone, disable → next enabled,
-  // reorder → same id; a cursor that resolves to nothing falls back to the
-  // first enabled row. Only meaningful while at the top level and open.
-  const topActiveId =
-    effectiveOpen && atTop ? (resolveActiveId(topRows, rawTopActiveId) ?? firstEnabledId(topRows)) : undefined
-  const [subActiveId, setSubActiveId] = useState<string | undefined>(undefined)
+  const activeId = effectiveOpen ? activeIds[depth] : undefined
+  const topActiveId = atTop ? activeId : undefined
+  const subActiveId = atTop ? undefined : activeId
+
+  useEffect(() => {
+    if (!effectiveOpen) return
+    // Persist reconciliation so a removed branch or row does not silently
+    // become active again if the consumer later inserts the same id.
+    if (rawSubmenuPath.length !== submenuPath.length) setRawSubmenuPath(submenuPath)
+    if (rawActiveIds.length !== activeIds.length || rawActiveIds.some((id, index) => id !== activeIds[index])) {
+      setRawActiveIds(activeIds)
+    }
+  }, [effectiveOpen, rawSubmenuPath, submenuPath, rawActiveIds, activeIds])
 
   const triggerElRef = useRef<HTMLButtonElement | null>(null)
   const mergedTriggerRef = useMergedRefs(ref, triggerElRef)
@@ -328,9 +274,8 @@ export const Menu = ({
   // the first enabled row rather than restoring the last-focused one.
   useEffect(() => {
     if (!effectiveOpen) {
-      setRawTopActiveId(undefined)
-      setSubmenuId(undefined)
-      setSubActiveId(undefined)
+      setRawActiveIds([])
+      setRawSubmenuPath([])
     }
   }, [effectiveOpen])
 
@@ -347,54 +292,54 @@ export const Menu = ({
     if (disabled && resolvedOpen) setOpen(false)
   }, [disabled, resolvedOpen, setOpen])
 
-  // Move real DOM focus onto the active row (in whichever level owns focus)
-  // whenever it changes while open.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: topRows/childRows/refs are derived; the primitive cursor + level deps below capture every focus-moving change.
+  // Move real DOM focus onto the current level's reconciled active row. A
+  // level with no enabled rows keeps focus on the existing panel, allowing
+  // ArrowLeft/Escape to work even when the prior row was removed.
   useEffect(() => {
-    if (!effectiveOpen) return
+    if (!effectiveOpen || !mounted) return
     const rows = atTop ? topRows : childRows
     const container = atTop ? topItemsRef.current : submenuItemsRef.current
-    const focusId = atTop ? topActiveId : subActiveId
-    const idx = rows.findIndex((r) => r.id === focusId)
-    if (idx >= 0) {
-      container?.querySelector<HTMLElement>(`[data-menu-row-index="${idx}"]`)?.focus()
-    }
-  }, [effectiveOpen, mounted, submenuId, topActiveId, subActiveId])
+    const idx = rows.findIndex((r) => r.id === activeId)
+    if (idx >= 0) container?.querySelector<HTMLElement>(`[data-menu-row-index="${idx}"]`)?.focus()
+    else panelRef.current?.focus()
+  }, [effectiveOpen, mounted, atTop, topRows, childRows, activeId])
 
-  // The menu-level keyboard model (APG Menu), attached to the portalled panel
-  // element so keys dispatched on the panel itself (not just a row) are caught,
-  // and so a submenu child's key bubbles up to this single handler. Enter/Space
-  // activation lives on MenuRow; ArrowRight (open submenu) on the parent row.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the setter identities are stable; the state deps listed drive every re-attachment the handler needs.
+  // One keyboard scope follows the currently visible drill-in level. Ordinary
+  // command activation stays in MenuRow; submenu activation stays on its row.
   useEffect(() => {
-    if (!effectiveOpen) return
+    if (!effectiveOpen || !mounted) return
     const panel = panelRef.current
     if (panel === null) return
     const onKeyDown = (e: KeyboardEvent): void => {
       const rows = atTop ? topRows : childRows
-      const activeNow = atTop ? topActiveId : subActiveId
-      const cur = rows.findIndex((r) => r.id === activeNow)
+      const cur = rows.findIndex((r) => r.id === activeId)
       const navItems = rows.map((r) => ({ value: r.id, disabled: r.disabled }))
-      const setActive = atTop ? setRawTopActiveId : setSubActiveId
+      const setActive = (id: string | undefined): void => {
+        setRawActiveIds((previous) => [...previous.slice(0, depth), id])
+      }
       if (e.key === "ArrowDown" || e.key === "ArrowUp") {
         e.preventDefault()
         setActive(rows[stepIndex(navItems, cur, e.key === "ArrowDown" ? 1 : -1)]?.id)
+      } else if (e.key === "Home" || e.key === "End") {
+        e.preventDefault()
+        setActive(e.key === "Home" ? firstEnabledId(rows) : lastEnabledId(rows))
       } else if (e.key === "Tab") {
         setOpen(false)
       } else if (e.key === "ArrowLeft" && !atTop) {
         e.preventDefault()
-        setSubmenuId(undefined)
-        setRawTopActiveId(submenuId)
+        setRawSubmenuPath(submenuPath.slice(0, -1))
+        setRawActiveIds(activeIds.slice(0, depth))
       }
     }
     panel.addEventListener("keydown", onKeyDown)
     return () => panel.removeEventListener("keydown", onKeyDown)
-  }, [effectiveOpen, mounted, atTop, topRows, childRows, topActiveId, subActiveId, submenuId, setOpen])
+  }, [effectiveOpen, mounted, atTop, topRows, childRows, activeId, depth, submenuPath, activeIds, setOpen])
 
   // Open from the keyboard, seeding the cursor to the first (or, for ArrowUp,
   // last) enabled row so focus lands there once the panel mounts (§Interaction).
   const openFrom = (toLast: boolean): void => {
-    setRawTopActiveId(toLast ? lastEnabledId(topRows) : firstEnabledId(topRows))
+    setRawSubmenuPath([])
+    setRawActiveIds([toLast ? lastEnabledId(topRows) : firstEnabledId(topRows)])
     setOpen(true)
   }
   const onTriggerKeyDown = (e: ReactKeyboardEvent<HTMLButtonElement>): void => {
@@ -408,17 +353,17 @@ export const Menu = ({
     }
   }
 
-  // Drill into a submenu: swap the panel to that submenu's level and park the
-  // child cursor on its first enabled row (§Interaction, submenu-open).
+  // Drill into one level on the same panel, preserving its parent cursor.
   const openSubmenu = (node: MenuSubmenu): void => {
-    setSubmenuId(node.id)
-    setSubActiveId(firstEnabledId(flattenFocusable(node.items)))
+    if (!effectiveOpen) return
+    setRawSubmenuPath([...submenuPath, node.id])
+    setRawActiveIds([...activeIds.slice(0, depth), node.id, firstEnabledId(flattenFocusable(node.items))])
   }
-  // Collapse the drilled-in submenu back to the top level, restoring the top
-  // cursor to the parent row (mirrors the ArrowLeft key path).
-  const collapseSubmenu = (parentId: string): void => {
-    setSubmenuId(undefined)
-    setRawTopActiveId(parentId)
+  // Return one level and restore focus to the row that opened this submenu.
+  const collapseSubmenu = (): void => {
+    if (!effectiveOpen) return
+    setRawSubmenuPath(submenuPath.slice(0, -1))
+    setRawActiveIds(activeIds.slice(0, depth))
   }
 
   /**
@@ -441,9 +386,14 @@ export const Menu = ({
       data-menu-row-index={opts.index}
       tabIndex={opts.tabIndex}
       className={`lq-picker-option lq-menu-row lq-menu-submenu-parent${opts.expanded ? " lq-menu-submenu-header" : ""}`}
-      onClick={opts.expanded ? () => collapseSubmenu(node.id) : () => openSubmenu(node)}
+      onClick={opts.expanded ? collapseSubmenu : () => openSubmenu(node)}
       onKeyDown={(e) => {
-        if (!opts.expanded && e.key === "ArrowRight") {
+        if (!effectiveOpen) return
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault()
+          if (opts.expanded) collapseSubmenu()
+          else openSubmenu(node)
+        } else if (!opts.expanded && e.key === "ArrowRight") {
           e.preventDefault()
           openSubmenu(node)
         }
@@ -467,10 +417,9 @@ export const Menu = ({
    * The drilled-in submenu level, rendered *in place* of the top level (the iOS
    * in-place drill-in, spec §Platforms): the collapse header, a hairline
    * separator above the children, and the children inside their own nested
-   * `role="menu"` (the APG a11y contract). Returned as a keyed array (not a
-   * Fragment) sharing the collapsed level's parent-row `key`, so React reuses
-   * the parent's DOM node across the expand/collapse swap — the row simply flips
-   * `aria-expanded` + its chevron rather than remounting (§Platforms, §States).
+   * `role="menu"` (the APG a11y contract). Every depth uses this same header /
+   * separator / child-menu shape. The keyed array also preserves the existing
+   * direct top-level parent's DOM node across its expand/collapse swap.
    */
   const renderSubmenuLevel = (node: MenuSubmenu): readonly ReactElement[] => [
     renderSubmenuParent(node, { key: node.id, expanded: true, index: -1, tabIndex: -1 }),
@@ -536,7 +485,8 @@ export const Menu = ({
         index={indexById.get(node.id) ?? -1}
         active={activeId === node.id}
         labelProps={labelProps}
-        onPress={() => {
+        onClick={() => {
+          if (!effectiveOpen) return
           node.onSelect?.()
           setOpen(false)
         }}
@@ -545,7 +495,7 @@ export const Menu = ({
   }
 
   // The panel's accessible name is the trigger's, overridable via `aria-label`.
-  const panelLabel = ariaLabel ?? (typeof label === "string" ? label : undefined)
+  const triggerId = useId()
 
   return (
     <Popup open={effectiveOpen} onOpenChange={setOpen} placement={placement} hasPopup="menu">
@@ -553,6 +503,7 @@ export const Menu = ({
         <PressableSurface
           as="button"
           type="button"
+          id={triggerId}
           ref={mergedTriggerRef}
           {...(isButton ? glassAttrs : {})}
           aria-label={ariaLabel}
@@ -584,7 +535,15 @@ export const Menu = ({
       </Popup.Trigger>
 
       {mounted ? (
-        <Popup.Content role="menu" ref={panelRef} material="frosted" aria-label={panelLabel} className="lq-menu-panel">
+        <Popup.Content
+          role="menu"
+          ref={panelRef}
+          material="frosted"
+          aria-label={ariaLabel}
+          aria-labelledby={ariaLabel === undefined ? triggerId : undefined}
+          focusOnOpen
+          className="lq-menu-panel"
+        >
           <div className="lq-menu-items" ref={topItemsRef}>
             {openSubmenuNode !== undefined
               ? renderSubmenuLevel(openSubmenuNode)

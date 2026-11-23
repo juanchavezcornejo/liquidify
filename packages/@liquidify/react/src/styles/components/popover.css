@@ -24,7 +24,8 @@
      `padding_symmetry`-ready): the frosted card padding. */
   --lq-popover-pad: var(--lq-space-16);
 
-  min-inline-size: var(--lq-popover-min-width);
+  /* Keep the existing content floor only while the viewport can accommodate it. */
+  min-inline-size: min(var(--lq-popover-min-width), var(--lq-popup-available-width, 100vi));
   /* Override the base Popup panel geometry (space-8 inset, radius-14) with the
      frosted card values — the space-16 inset + radius-22 corner shared with
      Alert / ActionSheet. `.lq-popover` follows `.lq-popup-content` in the
@@ -34,12 +35,16 @@
 }
 
 .lq-popover .lq-popup-content-inner {
-  /* The free-form bubble never consumes Popup's stamped available-size clamp,
-     so its content region is not a real scroll container. Firefox rounds a
-     single text line's height up 1px, and axe then flags a "scrollable"
-     region with no keyboard access (scrollable-region-focusable) that cannot
-     actually scroll. `visible` restores the truth: not scrollable. */
+  min-inline-size: 0;
+  /* Emergency prose breaks preserve intrinsic control/icon widths. Explicit pre/nowrap
+     and child component layouts keep their own whitespace and sizing contracts. */
+  overflow-wrap: break-word;
+  /* Fitting glass content stays unclipped, including one-pixel text rounding. */
   overflow-y: visible;
+}
+
+.lq-popover .lq-popup-content-inner[data-scrollable] {
+  overflow-y: auto;
 }
 
 /* ======================================================================== */

@@ -6,8 +6,8 @@ import { List } from "./list"
 
 describe("List", () => {
   it("rejects conflicting row modes and unsupported surface props at the type boundary", () => {
-    // @ts-expect-error Navigation and action are separate native elements.
-    const mixed = <List.Item label="Docs" href="/docs" onPress={() => {}} />
+    // @ts-expect-error Selection and action are separate native elements.
+    const mixed = <List.Item label="Docs" value="docs" onClick={() => {}} />
     const selection = (
       // @ts-expect-error Selection belongs to an explicitly selectable List.
       <List value="dark">
@@ -141,7 +141,7 @@ describe("List", () => {
       <>
         <List>
           <List.Section>
-            <List.Item label="Action" onPress={press} disabled />
+            <List.Item label="Action" onClick={press} disabled />
             <List.Item label="Link" href="/docs" onClick={click} disabled />
           </List.Section>
         </List>
@@ -163,12 +163,41 @@ describe("List", () => {
     expect(screen.getByRole("link")).toHaveAttribute("aria-disabled", "true")
   })
 
-  it("allows native click cancellation before onPress", () => {
+  it("cancels disabled auxiliary navigation and preserves enabled native activation", () => {
+    const click = vi.fn()
+    render(
+      <List>
+        <List.Section>
+          <List.Item label="Disabled link" href="/docs" target="_blank" disabled onClick={click} />
+          <List.Item label="Enabled link" href="/docs" target="_blank" onClick={click} />
+        </List.Section>
+      </List>,
+    )
+    for (const [label, prevented] of [
+      ["Disabled link", true],
+      ["Enabled link", false],
+    ] as const) {
+      const event = new MouseEvent("auxclick", { bubbles: true, cancelable: true, button: 1 })
+      fireEvent(screen.getByRole("link", { name: label }), event)
+      expect(event.defaultPrevented).toBe(prevented)
+    }
+    expect(click).not.toHaveBeenCalled()
+    expect(fireEvent.click(screen.getByRole("link", { name: "Disabled link" }))).toBe(false)
+    expect(click).not.toHaveBeenCalled()
+  })
+
+  it("allows the caller to cancel secondary work", () => {
     const press = vi.fn()
     render(
       <List>
         <List.Section>
-          <List.Item label="Open" onPress={press} onClick={(event) => event.preventDefault()} />
+          <List.Item
+            label="Open"
+            onClick={(event) => {
+              event.preventDefault()
+              if (!event.defaultPrevented) press()
+            }}
+          />
         </List.Section>
       </List>,
     )
@@ -182,7 +211,7 @@ describe("List", () => {
     render(
       <List>
         <List.Section>
-          <List.Item label="Open" onPress={press} />
+          <List.Item label="Open" onClick={press} />
           <List.Item label="Docs" href="/docs" target="_blank" onClick={click} />
         </List.Section>
       </List>,
@@ -206,7 +235,7 @@ describe("List", () => {
         <List ref={root}>
           <List.Section ref={section}>
             <List.Item ref={link} label="Docs" href="/docs" />
-            <List.Item ref={button} label="Open" onPress={() => {}} />
+            <List.Item ref={button} label="Open" onClick={() => {}} />
             <List.Item ref={row} label="Version" />
           </List.Section>
         </List>
@@ -238,4 +267,24 @@ describe("List", () => {
     expect(screen.getByRole("radio", { name: "System" })).toBeChecked()
     expect(await runAxeUnit(container)).toEqual([])
   })
+})
+
+it("keeps Section refs/classes on the wrapper and supplied ARIA on the owned list", () => {
+  const section = createRef<HTMLDivElement>()
+  render(
+    <List>
+      <List.Section ref={section} className="caller-section" aria-label="Owned inner list" header="Header">
+        <List.Item label="Static value" />
+      </List.Section>
+    </List>,
+  )
+  const list = screen.getByRole("list", { name: "Header" })
+  expect(section.current).toHaveClass("caller-section")
+  expect(section.current?.tagName).toBe("DIV")
+  expect(section.current).toContainElement(list)
+  expect(section.current).not.toHaveAttribute("aria-label")
+  expect(list.tagName).toBe("UL")
+  expect(list).toHaveAttribute("aria-label", "Owned inner list")
+  expect(list).toHaveAccessibleName("Header")
+  expect(list).not.toHaveClass("caller-section")
 })

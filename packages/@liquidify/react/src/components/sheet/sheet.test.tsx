@@ -7,8 +7,8 @@
  * detent-driven height, an optional drag indicator, and a token-scale corner
  * radius.
  *
- * The resize gesture is owned by a dedicated top pan region — the
- * `.lq-sheet-handle` strip (always rendered) — NOT the whole card, so content
+ * The resize gesture is owned by the handle and surrounding container, with
+ * a separate hit area beneath the content, so content
  * (inputs, buttons, scroll) is interactive without triggering a resize. Drag
  * past the smallest detent dismisses ONLY when `dismissible !== false`. The
  * gesture is torn down on pointerup / pointercancel / lostpointercapture /
@@ -354,6 +354,42 @@ describe("Sheet — drag (pan region)", () => {
     pointer.move(400) // would be +20dvh if the body were the drag target
     expect(card()).not.toHaveAttribute("data-dragging")
     expect(heightVar()).toBe(before)
+  })
+
+  it("drags from the surrounding container, including with the indicator hidden", () => {
+    render(<Sheet aria-label="Details" detents={["medium", "large"]} dragIndicator="hidden" defaultOpen />)
+    const surround = document.querySelector(".lq-sheet-drag-area") as HTMLElement
+    expect(surround).toBeInTheDocument()
+    pointer.down(surround, 600)
+    pointer.move(100)
+    pointer.up(100)
+    expect(heightVar()).toBe("100dvh")
+  })
+
+  it("keeps nested content controls interactive without resizing or dismissing", () => {
+    const onClick = vi.fn()
+    const onOpenChange = vi.fn()
+    render(
+      <Sheet aria-label="Details" onOpenChange={onOpenChange} defaultOpen>
+        <button type="button" onClick={onClick}>
+          Save
+        </button>
+        <input aria-label="Name" />
+      </Sheet>,
+    )
+    const before = heightVar()
+    for (const target of [screen.getByRole("button", { name: "Save" }), screen.getByRole("textbox")]) {
+      pointer.down(target, 200)
+      pointer.move(900)
+      pointer.up(900)
+    }
+    fireEvent.click(screen.getByRole("button", { name: "Save" }))
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: "Ada" } })
+    expect(onClick).toHaveBeenCalledOnce()
+    expect(screen.getByRole("textbox")).toHaveValue("Ada")
+    expect(card()).not.toHaveAttribute("data-dragging")
+    expect(heightVar()).toBe(before)
+    expect(onOpenChange).not.toHaveBeenCalled()
   })
 
   it("pointer-down on .lq-sheet-handle starts the drag and tracks the pointer 1:1", () => {
@@ -897,4 +933,34 @@ describe("Sheet — gesture guard coverage", () => {
     rerender(<Sheet aria-label="Details" detents={["medium", "large"]} open />)
     expect(heightVar()).toBe("50dvh")
   })
+})
+
+describe("Sheet — P2 controlled dismiss settlement", () => {
+  it("settles a rejected drag dismissal at its valid resting detent", async () => {
+    const original = window.innerHeight
+    Object.defineProperty(window, "innerHeight", { value: 1000, configurable: true })
+    try {
+      const onOpenChange = vi.fn()
+      render(<Sheet aria-label="Details" open detents={["medium"]} onOpenChange={onOpenChange} />)
+      pointer.down(handleEl(), 200)
+      pointer.up(600)
+      await new Promise((resolve) => setTimeout(resolve, 0))
+      expect(onOpenChange).toHaveBeenCalledWith(false)
+      expect(heightVar()).toBe("50dvh")
+    } finally {
+      Object.defineProperty(window, "innerHeight", { value: original, configurable: true })
+    }
+  })
+})
+
+describe("Sheet approved invalid fraction policy", () => {
+  it.each([Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY])(
+    "uses the existing large stop for %s",
+    (fraction) => {
+      const changed = vi.fn()
+      render(<Sheet aria-label="Details" detents={[{ fraction }]} defaultOpen onOpenChange={changed} />)
+      expect(heightVar()).toBe("100dvh")
+      expect(changed).not.toHaveBeenCalled()
+    },
+  )
 })

@@ -4,7 +4,7 @@ import type { Meta, StoryObj } from "@storybook/react"
 import { useState } from "react"
 import { Icon } from "../../icon"
 import { Block, Caption, Grid, Row, Stack, StoryBlock } from "../../story-kit"
-import { Picker, type PickerItem } from "./picker"
+import { Picker, type PickerItem, type PickerVariant } from "./picker"
 
 /** Three-option fixture matching the iOS simulator reference screens. */
 const ITEMS: PickerItem[] = [
@@ -256,4 +256,26 @@ export const Default: Story = {
       </StoryBlock>
     </Stack>
   ),
+}
+
+const FocusFallbackPicker = ({ variant }: { variant: PickerVariant }) => {
+  const [requests, setRequests] = useState<string[]>([])
+  return (
+    <Stack>
+      <Picker
+        aria-label="Fallback choice"
+        items={ITEMS.map((item) => ({ ...item, disabled: item.value === "two" }))}
+        variant={variant}
+        value="two"
+        onChange={(next) => setRequests((previous) => [...previous, next])}
+      />
+      <Caption>{`requests: ${requests.join(", ") || "none"}`}</Caption>
+    </Stack>
+  )
+}
+
+/** The controlled selection stays disabled while focus has an enabled entry. */
+export const FocusFallback: Story = {
+  args: { variant: "menu" },
+  render: (args) => <FocusFallbackPicker variant={args.variant ?? "menu"} />,
 }

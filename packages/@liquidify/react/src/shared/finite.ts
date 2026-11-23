@@ -33,3 +33,17 @@ export function coerceFinite(n: number | undefined, fallback: number): number {
 export function clampFinite(n: number, lo: number, hi: number, fallback: number = lo): number {
   return Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : fallback
 }
+
+/**
+ * Position a value within finite, sorted bounds. Preserve the ordinary
+ * subtraction path; halve operands only when opposite-sign endpoints overflow
+ * their span. Endpoint checks retain exact 0/1 and zero spans resolve to 0.
+ * Callers coerce and sort their public numeric inputs before using this helper.
+ */
+export function finiteRangeFraction(value: number, lo: number, hi: number): number {
+  if (lo === hi || value <= lo) return 0
+  if (value >= hi) return 1
+  const span = hi - lo
+  const fraction = Number.isFinite(span) ? (value - lo) / span : (value / 2 - lo / 2) / (hi / 2 - lo / 2)
+  return clampFinite(fraction, 0, 1)
+}

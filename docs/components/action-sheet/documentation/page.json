@@ -1,0 +1,17 @@
+{
+  "$schema": "../../../component-documentation/page.schema.json",
+  "schemaVersion": 2,
+  "slug": "action-sheet",
+  "title": "ActionSheet",
+  "summary": "ActionSheet documentation is being prepared.",
+  "status": "draft",
+  "sections": [],
+  "examples": [],
+  "figures": [],
+  "props": [],
+  "tokens": [],
+  "related": [],
+  "figureBriefs": [
+    "Capture ActionSheet from its documented example when the anatomy needs explanation. Label the meaningful parts and review both themes."
+  ]
+}

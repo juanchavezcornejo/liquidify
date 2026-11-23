@@ -6,11 +6,13 @@ Present structured records using native HTML table semantics and an idiomatic Re
 
 ## Anatomy
 
-A named, focusable horizontal-overflow region contains the table. The forwarded ref targets the table. Data mode composes Text and Button, native selection inputs, disclosure controls, a column-customization disclosure, and localized drag/drop status. This document control owns no glass surface; child controls retain their material behavior.
+An optional table-local title/action bar precedes a named, focusable horizontal-overflow region containing the table. The bar uses shared inline padding aligned with cells (including inset), compact block padding, and a minimum title-only height, with title/start, center actions and end actions. Sort buttons occupy the header cell’s block padding instead of adding another control height, keeping single-line headers the same height as body rows while retaining the touch target minimum. It remains outside horizontal scrolling; compact containers stack the three areas and wrap their contents. The forwarded ref targets the table. Data mode composes Text and Button, native selection inputs, disclosure controls, a column-customization disclosure, and localized drag/drop status. This document control owns no glass surface; child controls retain their material behavior.
 
 ## Variants
 
 `variant` is automatic, inset, or bordered. `alternatingRowBackgrounds` controls alternating surfaces. `columnHeaders` is automatic, visible, or visually hidden; header semantics remain available. Semantic children and data items/columns are mutually exclusive. Compact presentation defaults to local scrolling; firstColumn is explicit and may use renderCompactRow.
+
+Optional `title: string` renders bold primary text and consumes the inherited HTML tooltip attribute. Optional `actions: {center?: ReactNode, end?: ReactNode}` accepts caller-owned controls in either rendering mode. Empty title/action content omits the bar. Column headers default to semibold Text and accent color; body text is secondary/regular. Custom cell content retains explicit typography. First-column emphasis is authored with `renderCell` and `<Text color="primary" weight="bold">`, so it follows column identity through reordering.
 
 ### SwiftUI → React prop map
 
@@ -29,8 +31,14 @@ A named, focusable horizontal-overflow region contains the table. The forwarded 
 | `tableColumnHeaders` | `columnHeaders` | automatic/visible/hidden; hidden retains semantic associations. |
 | `selectionDisabled(_:)` | `isRowSelectable` | Inverts eligibility to native disabled selection inputs. |
 | `draggable`, `dropDestination`; legacy `itemProvider` | `dragDrop` | `getDragItems` supplies MIME/string payloads; `acceptedTypes`, `canDrop` and boolean/async `onDrop` validate browser data/files. Request fields `sourceIds`, `target`, `position`, `operation` make insertion/mutation caller-owned. No Transferable/UTType/NSItemProvider bridge. |
-| `onHover`, `contextMenu(menuItems:)` | `getRowProps`, `renderRowActions` | Native row events/attributes and caller-composed action controls. Native context-menu previews are intentionally unsupported. |
+| `hoverEffect(_:isEnabled:)` | `hoverEffect?: TableHoverEffect` or `false` | Both modes; automatic (default) resolves to highlight; false disables styling. Lift adds block-axis scale and a row shadow. No native pointer morphing, lighting, or gaze effects. |
+| `onHover(perform:)` | `onHover?: (hovered: boolean, item: T) => void` | Typed rows only; entry/exit observation independent of visual effects. Unlike applying SwiftUI's modifier to the whole Table, this explicitly observes each row. Semantic children retain native pointer handlers. |
+| `contextMenu(menuItems:)` | `getRowProps`, `renderRowActions` | Native row events/attributes and caller-composed action controls. Native context-menu previews are intentionally unsupported. |
 | SwiftUI compact first-column behavior | `compactPresentation`, `renderCompactRow` | Explicit scroll (default) or firstColumn policy; optional rich compact renderer. Browser container width replaces OS size-class inference. |
+| `Text.bold`, `foregroundStyle(.primary)`; related `navigationTitle` | `title` | Optional table-local visible title; web composition, not a SwiftUI Table initializer. Replaces native tooltip use of the inherited HTML title attribute. |
+| `toolbar`, `ToolbarItemGroup`, `ToolbarItemPlacement.principal/topBarTrailing` | `actions.center`, `actions.end` | Table-local logical positions with shared spacing; web composition, not platform-dependent toolbar placement parity. |
+| `TableColumn` custom content, `foregroundStyle`, `fontWeight` | existing `renderCell` + `Text.color/weight` | Optional primary/bold column content; no native or React first-column emphasis switch. Semantic colors adapt to dark mode. |
+| `foregroundStyle`, related `tint`; `tableStyle` | accent headers, secondary body, separator and hover defaults | Liquidify presentation choices, not universal SwiftUI defaults or List separator modifiers. |
 | *(web-only; no SwiftUI Table caption initializer)* | `caption` | Native HTML caption, independent of column labels. |
 | *(web-only)* | `getRowLabel`, `labels` | Accessible row names (default ID) and localized control/status labels (default English); do not translate data values. |
 | *(web-only)* | `children`, native table attributes, `className`, `ref` | Semantic HTML branch and browser integration; ref targets the table. |
@@ -41,7 +49,13 @@ Primary sources: https://developer.apple.com/documentation/swiftui/table ; https
 
 ## States
 
-Selection: none → selected → unselected, with single or multiple cardinality. Disabled selections ignore requests. Sorting: unsorted → ascending → descending → unsorted; ordinary activation replaces descriptors, Shift retains other descriptors. Expansion: collapsed ↔ expanded, retaining descendant state. Customization: visible ↔ hidden except the last visible column; movable columns exchange places unless either position is locked; flexible widths move between bounded token steps. Drag: idle → choosing target → pending → success/rejected → idle; cancellation returns to idle; invalid/self/descendant targets are disabled.
+Hover API: exported `TableHoverEffect = "automatic" | "highlight" | "lift"`; `hoverEffect` defaults to automatic, with false disabling only visuals. No separate rowHover boolean. Lift uses a block-axis scale and continuous shadow, with stable block gutters; reduced motion removes scaling/transitions but retains the static surface/shadow. No changes to column widths, cursor, focusability, or selection.
+
+Callbacks: non-touch row entry emits true and exit emits false; transitions between descendants do not emit. Pointer cancellation, removal/collapse of an observed row, and unmounting the data table clear it exactly once. Native getRowProps pointer handlers compose with observation. Callback observation remains active with hoverEffect=false and with selected/drop-target styling.
+
+Presentation: pointer outside → hovered → outside on hover-capable fine pointers only. Hover is visual and never changes focus/selection; selected and drop-target states take priority. Coarse pointers retain the resting appearance. Title/actions absent ↔ present follows props with no interaction state.
+
+Selection: none → selected → unselected, with single or multiple cardinality. Disabled selections ignore requests. Sorting: unsorted → ascending → descending → unsorted; ordinary activation replaces descriptors, Shift retains other descriptors. Expansion: collapsed ↔ expanded, retaining selected and expanded descendant IDs. Hidden descendant row subtrees unmount: cell-local React state, uncontrolled field drafts, and effects reset when those rows remount. Persist durable drafts outside the row renderer, keyed by row identity. Customization: visible ↔ hidden except the last visible column; movable columns exchange places unless either position is locked; flexible widths move between bounded token steps. Drag: idle → choosing target → pending → success/rejected → idle; cancellation returns to idle; invalid/self/descendant targets are disabled.
 
 ## Sizes
 
@@ -62,11 +76,11 @@ Each axis independently supports controlled and uncontrolled state. Callbacks no
 
 ## Accessibility
 
-Native caption, th scope, table ref and ARIA attributes are preserved. The region is named only when a caption or caller name exists. Native radio/checkbox selection and disclosure buttons support standard keyboard operation. Sort headers expose aria-sort on the primary sorted column. Width range inputs expose token names as value text. Customization controls have explicit names. Drag/drop status is polite and localized; inaccessible drag-only interactions are never required. No unsupported treegrid claim is made.
+Native caption, th scope, table ref and ARIA attributes are preserved. Explicit aria-labelledby/aria-label wins; otherwise the region uses the caption then the visible title, and an otherwise unnamed table uses the title. The title is not an arbitrary heading. Static rows gain no tab stop, pointer cursor, or activation handler; embedded controls retain native operation. The region is named when a caption, title, or caller-provided accessible name exists. Native radio/checkbox selection and disclosure buttons support standard keyboard operation. Sort headers expose aria-sort on the primary sorted column. Width range inputs expose token names as value text. Customization controls have explicit names. Drag/drop status is polite and localized; inaccessible drag-only interactions are never required. No unsupported treegrid claim is made.
 
 ## Tokens
 
---lq-font-size-body, --lq-line-height-body, --lq-font-weight-semibold, --lq-space-1, --lq-space-2, --lq-space-8, --lq-space-12, --lq-space-20, --lq-space-48, --lq-space-64, --lq-color-separator, --lq-color-accent, --lq-color-bg-secondary, --lq-color-bg-tertiary. No inline authored styles. Text and Button own typography and control behavior.
+--lq-z-sticky, --lq-motion-hover-scale, --lq-shadow-level1, --lq-duration-fast, --lq-easing-standard, --lq-table-pad (cell padding and shared title/action inline padding), --lq-table-separator (adaptive horizontal rules), --lq-font-weight-bold, --lq-font-weight-regular, --lq-radius-8, --lq-color-system-gray-4-default-light/dark, --lq-color-label-primary-light/dark, --lq-color-label-secondary-light/dark, --lq-font-size-body, --lq-line-height-body, --lq-font-weight-semibold, --lq-space-1, --lq-space-2, --lq-space-4, --lq-space-8, --lq-space-12, --lq-space-20, --lq-space-40, --lq-hit-target-touch, --lq-space-48, --lq-space-64, --lq-color-separator, --lq-color-accent, --lq-color-bg-secondary, --lq-color-bg-tertiary. No inline authored styles. Text and Button own typography and control behavior.
 
 ## Platforms
 
@@ -82,6 +96,9 @@ The matrix is an acceptance target; execution evidence is reported separately.
 
 ## Acceptance criteria
 
+- Top-bar slots render independently, wrap at the existing compact breakpoint, align with cells, and stay outside horizontal scrolling in LTR/RTL and text zoom.
+- Header labels and sort indicators share semibold weight and accent color; secondary/regular body defaults preserve explicitly authored Text styles and semantic row headers.
+- Gray rounded row hover is seamless and does not shift layout; touch, selected rows, and drop-target states do not acquire the hover treatment.
 - Preserve semantic captions, row/column headers, ref forwarding and local overflow.
 - Independent selection, sorting, expansion and customization axes notify exactly once per accepted request.
 - Collapsing hierarchy retains selected descendants and rejects cyclic/duplicate identities.
@@ -93,3 +110,7 @@ The matrix is an acceptance target; execution evidence is reported separately.
 ## Out of scope
 
 Pagination, virtualization, automatic data sorting/mutation, platform-native transfer registrations, OS context-menu previews, and continuous arbitrary pixel resizing. Semantic HTML children do not opt into data-mode state machinery. Native treegrid keyboard navigation is not claimed; hierarchy uses disclosure buttons in a native table.
+
+Presentation mapping reviewed 2026-11-22: https://developer.apple.com/documentation/swiftui/tablecolumn ; https://developer.apple.com/documentation/swiftui/view/foregroundstyle(_:) ; https://developer.apple.com/documentation/swiftui/view/fontweight(_:) ; https://developer.apple.com/documentation/swiftui/toolbaritemplacement/principal ; https://developer.apple.com/documentation/swiftui/toolbaritemplacement/topbartrailing .
+
+Hover mapping reviewed 2026-11-22: https://developer.apple.com/documentation/swiftui/view/hovereffect(_:isenabled:) ; https://developer.apple.com/documentation/swiftui/hovereffect/lift ; https://developer.apple.com/documentation/swiftui/view/onhover(perform:) .

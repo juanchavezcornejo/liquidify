@@ -80,7 +80,7 @@ inherited glass `material`.
 | SwiftUI `.contextMenu` | React `<ContextMenu>` | Notes |
 |-------------------------|------------------------|-------|
 | (the modified view) | `children: ReactNode` | the source, wrapped invisibly via `Popup.Trigger asChild` |
-| `menuItems: () -> View` (Buttons) | `items: ContextMenuItem[]` | `{ id, label, icon?, role?, onPress?, disabled? }`; each row carries a required stable `id` (§16.6 — rows key on `id`, duplicate `id` is a dev error); activation runs `onPress` then closes |
+| `menuItems: () -> View` (Buttons) | `items: ContextMenuItem[]` | `{ id, label, icon?, role?, onClick?, disabled? }`; each row carries a required stable `id` (§16.6 — rows key on `id`, duplicate `id` is a dev error); activation runs `onClick` then closes unless the event is cancelled |
 | `.tag(_:)` / `id` (collection identity) | `id: string` (required, per item) | consumer-supplied stable identity; the roving cursor + reconciliation key on it |
 | `Button`'s `Label(_:systemImage:)` | `icon?: ReactNode` | leading icon slot per item |
 | `Button(role: .destructive)` | `role: "destructive"` | red label + icon (`--lq-color-action-destructive`) |
@@ -100,7 +100,7 @@ inherited glass `material`.
 | `closed` | Only the (invisible) source wrapper is rendered at rest scale; `Popup.Content` returns `null`. Trigger `aria-expanded="false"`. |
 | `armed` | A long-press hold is in progress (past the initial pointer-down, before the ~500ms threshold) or the `contextmenu`/keyboard activation is mid-flight: the source scales `1 → ~1.05` (`data-state="armed"`). Pointer movement past the deadzone cancels back to `closed` without opening. |
 | `open` | The menu blooms from the source edge (Popup keyframes); the lifted source (or, if `preview` is supplied, the cross-faded `preview()`) sits at the anchor. The page stays visible (no scrim). `aria-expanded="true"`, `aria-controls` links the panel. |
-| `item-press` | An item is activated → its `onPress` runs, then the menu closes (`onOpenChange(false)`). |
+| `item-press` | An item is activated → its `onClick` runs, then the menu closes (`onOpenChange(false)`). |
 | `item-disabled` | An item with `disabled: true` is `aria-disabled` + `data-disabled` — dimmed (`--lq-opacity-muted`), skipped by roving focus, and not activatable (click is guarded), but stays in the menu so a screen reader can discover it. |
 | `dismissed` | An outside pointer-down or `Escape` closes (Popup's machinery), firing `onOpenChange(false)`; the source (or preview) retracts to rest scale; focus returns to the source on `Escape`. |
 
@@ -124,6 +124,10 @@ clamps up to `--lq-hit-target-touch` (44pt).
 
 ## Interaction
 
+Action callbacks receive `React.MouseEvent<HTMLDivElement>` through `onClick`.
+Calling `event.preventDefault()` cancels automatic dismissal. Returned promises
+are not awaited. Disabled actions invoke no callback.
+
 - **Controlled: no** value axis — ContextMenu is a presentation surface, not a
   value-bearing control. It exposes the open-state **presentation triad**
   (ADR-0015): `open` (controlled), `defaultOpen` (uncontrolled seed, default
@@ -135,13 +139,16 @@ clamps up to `--lq-hit-target-touch` (44pt).
     hold without opening.
   - **Right-click** — the native `contextmenu` event; `preventDefault`'s the
     native browser menu and opens immediately (no hold).
-  - **Keyboard** — `Enter`, `Space`, or the `ContextMenu` key while the source
-    is focused opens immediately.
+  - **Keyboard** — `Enter` or `Space` on the focused source host opens
+    immediately. Nested inputs, textareas, editable content, buttons and links
+    keep their native editing/activation keys. The explicit `ContextMenu` key
+    may also open from a descendant unless its handler prevents the event.
+    Repeated, already-prevented and IME-composition key events do not open.
 - **Press-arm**: while a long-press hold or a keyboard/right-click activation
   is in flight, the source scales `1 → ~1.05` (spring,
   `--lq-context-menu-lift-scale`) so the user sees the interaction register
   before the menu appears.
-- **Item press** (pointer or keyboard) → runs the item's `onPress`, then
+- **Item press** (pointer or keyboard) → runs the item's `onClick`, then
   closes.
 - **Keyboard** (via Popup + roving focus): `ArrowUp`/`ArrowDown` move focus
   between items, `Home`/`End` jump to the first/last enabled item, `Escape`

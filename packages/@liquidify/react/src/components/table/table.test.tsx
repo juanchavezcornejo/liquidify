@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react"
-import { createRef } from "react"
+import { createRef, useState } from "react"
 import { renderToString } from "react-dom/server"
 import { expect, it, vi } from "vitest"
 import { runAxeUnit } from "../../test-utils/axe-unit"
@@ -498,3 +498,295 @@ function required<T>(value: T | null | undefined): T {
   if (value == null) throw new Error("Expected fixture value to exist")
   return value
 }
+
+it("renders independently optional title and action slots outside table scrolling", () => {
+  const action = vi.fn()
+  const { container, rerender } = render(
+    <Table
+      {...base}
+      title="World"
+      actions={{
+        center: (
+          <button type="button" onClick={action}>
+            Share
+          </button>
+        ),
+        end: (
+          <button type="button" disabled>
+            Info
+          </button>
+        ),
+      }}
+    />,
+  )
+  const table = screen.getByRole("table", { name: "World" })
+  expect(table).not.toHaveAttribute("title")
+  expect(screen.getByRole("region", { name: "World" })).toContainElement(table)
+  expect(container.querySelector(".lq-table-overflow")).not.toContainElement(
+    screen.getByRole("button", { name: "Share" }),
+  )
+  fireEvent.click(screen.getByRole("button", { name: "Share" }))
+  expect(action).toHaveBeenCalledTimes(1)
+  expect(screen.getByRole("button", { name: "Info" })).toBeDisabled()
+  expect(screen.queryByRole("heading")).not.toBeInTheDocument()
+  rerender(<Table {...base} title="World" />)
+  expect(container.querySelector(".lq-table-bar")).toBeInTheDocument()
+  rerender(<Table {...base} actions={{ end: <button type="button">Info</button> }} />)
+  expect(container.querySelector(".lq-table-bar")).toContainElement(screen.getByRole("button", { name: "Info" }))
+  expect(screen.queryByRole("region")).not.toBeInTheDocument()
+  rerender(<Table {...base} actions={{ center: <button type="button">Share</button> }} />)
+  expect(container.querySelector(".lq-table-bar")).toContainElement(screen.getByRole("button", { name: "Share" }))
+  rerender(<Table {...base} title="  " actions={{ center: false, end: null }} />)
+  expect(container.querySelector(".lq-table-bar")).not.toBeInTheDocument()
+  rerender(<Table {...base} />)
+  expect(container.querySelector(".lq-table-bar")).not.toBeInTheDocument()
+})
+it("prioritizes explicit names and captions over the visible title", () => {
+  const { rerender } = render(<Table {...base} title="World" caption="Countries" />)
+  for (const role of ["table", "region"]) expect(screen.getByRole(role, { name: "Countries" })).toBeInTheDocument()
+  rerender(<Table {...base} title="World" caption="Countries" aria-label="Explicit" />)
+  for (const role of ["table", "region"]) expect(screen.getByRole(role, { name: "Explicit" })).toBeInTheDocument()
+  rerender(
+    <>
+      <span id="external-table-name">External</span>
+      <Table {...base} title="World" caption="Countries" aria-label="Explicit" aria-labelledby="external-table-name" />
+    </>,
+  )
+  for (const role of ["table", "region"]) expect(screen.getByRole(role, { name: "External" })).toBeInTheDocument()
+})
+it("supports the title and actions with native semantic children and caption naming", () => {
+  const { rerender } = render(
+    <Table title="World" actions={{ center: <button type="button">Share</button> }}>
+      <tbody>
+        <tr>
+          <th scope="row">Afghanistan</th>
+          <td>Kabul</td>
+        </tr>
+      </tbody>
+    </Table>,
+  )
+  expect(screen.getByRole("table", { name: "World" })).toBeInTheDocument()
+  expect(screen.getByRole("rowheader", { name: "Afghanistan" })).toBeInTheDocument()
+  rerender(
+    <Table title="World">
+      <caption>Native countries</caption>
+      <tbody>
+        <tr>
+          <td>Kabul</td>
+        </tr>
+      </tbody>
+    </Table>,
+  )
+  for (const role of ["table", "region"])
+    expect(screen.getByRole(role, { name: "Native countries" })).toBeInTheDocument()
+})
+it("keeps default rows static while preserving embedded controls", () => {
+  const action = vi.fn()
+  render(
+    <Table
+      {...base}
+      title="World"
+      columns={[
+        ...columns,
+        {
+          id: "action",
+          header: "Action",
+          label: "Action",
+          renderCell: (item: Item) => (
+            <button type="button" onClick={action}>
+              {item.name} action
+            </button>
+          ),
+        },
+      ]}
+    />,
+  )
+  const row = screen.getByText("Ada").closest("tr")
+  if (!row) throw new Error("Missing data row")
+  expect(row).not.toHaveAttribute("tabindex")
+  fireEvent.click(row)
+  fireEvent.keyDown(row, { key: "Enter" })
+  expect(row).not.toHaveAttribute("data-selected")
+  expect(action).not.toHaveBeenCalled()
+  fireEvent.click(screen.getByRole("button", { name: "Ada action" }))
+  expect(action).toHaveBeenCalledTimes(1)
+})
+
+it("uses semibold Text for sortable, plain and utility headers while preserving custom content", () => {
+  const [nameColumn, countColumn] = columns
+  if (!nameColumn || !countColumn) throw new Error("Missing columns")
+  const { container } = render(
+    <Table
+      {...base}
+      selectionMode={"single" as const}
+      renderRowActions={() => "Action"}
+      columns={[
+        nameColumn,
+        { ...countColumn, sortable: false },
+        { id: "custom", label: "Custom", header: <em>Custom</em>, renderCell: () => null },
+      ]}
+    />,
+  )
+  for (const name of ["Name", "Count", "Selection", "Actions"])
+    expect(screen.getByText(name)).toHaveAttribute("data-weight", "semibold")
+  expect(screen.getByText("Custom").tagName).toBe("EM")
+  fireEvent.click(screen.getByRole("button", { name: "Name" }))
+  expect(container.querySelector(".lq-table-sort")).toHaveTextContent("Name ↑")
+  expect(screen.getByText("↑")).toHaveAttribute("data-weight", "semibold")
+})
+
+it("resolves optional hover effects in both modes without leaking props", () => {
+  const { rerender } = render(<Table {...base} />)
+  expect(screen.getByRole("table")).toHaveAttribute("data-hover-effect", "highlight")
+  for (const hoverEffect of [false, "automatic", "highlight", "lift"] as const) {
+    rerender(<Table {...base} hoverEffect={hoverEffect} onHover={() => {}} />)
+    expect(screen.getByRole("table")).toHaveAttribute(
+      "data-hover-effect",
+      hoverEffect === "automatic" ? "highlight" : String(hoverEffect),
+    )
+    expect(screen.getByRole("table")).not.toHaveAttribute("hoverEffect")
+    expect(screen.getByRole("table")).not.toHaveAttribute("onHover")
+    rerender(
+      <Table hoverEffect={hoverEffect}>
+        <tbody>
+          <tr>
+            <td>Semantic</td>
+          </tr>
+        </tbody>
+      </Table>,
+    )
+    expect(screen.getByRole("table")).toHaveAttribute(
+      "data-hover-effect",
+      hoverEffect === "automatic" ? "highlight" : String(hoverEffect),
+    )
+  }
+})
+
+it("observes row boundaries independently of effects and composes native handlers", () => {
+  const hover = vi.fn(),
+    enter = vi.fn(),
+    leave = vi.fn(),
+    cancel = vi.fn()
+  const { rerender } = render(
+    <Table
+      {...base}
+      hoverEffect={false}
+      onHover={hover}
+      getRowProps={() => ({ onPointerEnter: enter, onPointerLeave: leave, onPointerCancel: cancel })}
+    />,
+  )
+  const row = screen.getByText("Ada").closest("tr")
+  if (!row) throw new Error("Missing row")
+  fireEvent.pointerEnter(row, { pointerType: "touch" })
+  fireEvent.pointerLeave(row, { pointerType: "touch" })
+  expect(hover).not.toHaveBeenCalled()
+  fireEvent.pointerEnter(row, { pointerType: "mouse" })
+  fireEvent.pointerEnter(row, { pointerType: "mouse" })
+  expect(hover.mock.calls).toEqual([[true, items[0]]])
+  expect(enter).toHaveBeenCalled()
+  fireEvent.pointerLeave(row, { pointerType: "mouse" })
+  expect(hover.mock.calls).toEqual([
+    [true, items[0]],
+    [false, items[0]],
+  ])
+  expect(leave).toHaveBeenCalled()
+  fireEvent.pointerEnter(row, { pointerType: "pen" })
+  fireEvent.pointerCancel(row, { pointerType: "pen" })
+  fireEvent.pointerLeave(row, { pointerType: "pen" })
+  expect(hover).toHaveBeenCalledTimes(4)
+  expect(cancel).toHaveBeenCalled()
+  fireEvent.pointerEnter(row, { pointerType: "mouse" })
+  rerender(<Table {...base} items={items.slice(1)} onHover={hover} />)
+  expect(hover).toHaveBeenLastCalledWith(false, items[0])
+  expect(hover).toHaveBeenCalledTimes(6)
+})
+
+it("clears hover when a child is collapsed and ignores unrelated pointer exits", () => {
+  const hover = vi.fn()
+  const [ada, bo] = items
+  if (!ada || !bo) throw new Error("Missing items")
+  const parent = { ...ada, children: [bo] }
+  const props = { ...base, items: [parent], getChildren: (row: Item) => row.children, onHover: hover }
+  const { rerender } = render(<Table {...props} expandedRows={["a"]} />)
+  const first = screen.getByText("Ada").closest("tr"),
+    second = screen.getByText("Bo").closest("tr")
+  if (!first || !second) throw new Error("Missing rows")
+  fireEvent.pointerEnter(first, { pointerType: "mouse" })
+  fireEvent.pointerEnter(second, { pointerType: "mouse" })
+  fireEvent.pointerLeave(first, { pointerType: "mouse" })
+  expect(hover.mock.calls).toEqual([
+    [true, parent],
+    [false, parent],
+    [true, items[1]],
+  ])
+  rerender(<Table {...props} expandedRows={[]} />)
+  expect(hover).toHaveBeenLastCalledWith(false, items[1])
+  expect(hover).toHaveBeenCalledTimes(4)
+})
+
+it("keeps hover observation current when item data or callbacks change", () => {
+  const first = vi.fn(),
+    next = vi.fn()
+  const { rerender } = render(<Table {...base} onHover={first} />)
+  const row = screen.getByText("Ada").closest("tr")
+  if (!row) throw new Error("Missing row")
+  fireEvent.pointerEnter(row, { pointerType: "mouse" })
+  const updated = { id: "a", name: "Ada updated", count: 10 }
+  rerender(<Table {...base} items={[updated]} onHover={next} hoverEffect="lift" />)
+  expect(first).toHaveBeenCalledTimes(1)
+  expect(next).not.toHaveBeenCalled()
+  fireEvent.pointerLeave(row, { pointerType: "mouse" })
+  expect(next).toHaveBeenCalledExactlyOnceWith(false, updated)
+  rerender(<Table {...base} items={[updated]} hoverEffect={false} />)
+  fireEvent.pointerEnter(row, { pointerType: "mouse" })
+  fireEvent.pointerLeave(row, { pointerType: "mouse" })
+  expect(next).toHaveBeenCalledTimes(1)
+})
+
+it("clears a hovered row once when the data table is unmounted", () => {
+  const hover = vi.fn()
+  const { unmount } = render(<Table {...base} onHover={hover} />)
+  const row = screen.getByText("Ada").closest("tr")
+  if (!row) throw new Error("Missing row")
+  fireEvent.pointerEnter(row, { pointerType: "mouse" })
+  unmount()
+  expect(hover.mock.calls).toEqual([
+    [true, items[0]],
+    [false, items[0]],
+  ])
+})
+
+it("retains selected/expanded descendant IDs while collapsed cell subtrees remount", () => {
+  function DraftCell({ item }: { item: Item }) {
+    const [count, setCount] = useState(0)
+    return (
+      <button type="button" onClick={() => setCount(count + 1)}>
+        {item.name} local {count}
+      </button>
+    )
+  }
+  const child = { ...required(items[1]), children: [required(items[2])] }
+  const tree = [{ ...required(items[0]), children: [child] }]
+  render(
+    <Table<Item>
+      {...base}
+      items={tree}
+      getChildren={(item) => item.children}
+      columns={[{ id: "name", label: "Name", header: "Name", renderCell: (item) => <DraftCell item={item} /> }]}
+      selectionMode="multiple"
+      defaultValue={["b", "c"]}
+      defaultExpandedRows={["a", "b"]}
+    />,
+  )
+  const original = screen.getByRole("button", { name: "Bo local 0" })
+  fireEvent.click(original)
+  expect(screen.getByRole("button", { name: "Bo local 1" })).toBe(original)
+  fireEvent.click(screen.getByRole("button", { name: "Collapse Ada" }))
+  expect(original).not.toBeInTheDocument()
+  expect(screen.queryByRole("checkbox", { name: "Select Bo" })).toBeNull()
+  fireEvent.click(screen.getByRole("button", { name: "Expand Ada" }))
+  expect(screen.getByRole("button", { name: "Bo local 0" })).not.toBe(original)
+  expect(screen.getByRole("checkbox", { name: "Select Bo" })).toBeChecked()
+  expect(screen.getByRole("checkbox", { name: "Select Cy" })).toBeChecked()
+  expect(screen.getByRole("button", { name: "Collapse Bo" })).toHaveAttribute("aria-expanded", "true")
+})

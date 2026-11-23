@@ -15,9 +15,9 @@
 
 /// <reference types="@testing-library/jest-dom" />
 import { cleanup, render } from "@testing-library/react"
-import { createRef } from "react"
+import { type ComponentProps, createRef } from "react"
 import { afterEach, describe, expect, it } from "vitest"
-import { Icon } from "./icon"
+import { Icon, type IconName, type IconProps } from "./icon"
 
 afterEach(cleanup)
 
@@ -205,4 +205,35 @@ describe("Icon", () => {
     expect(svg).not.toHaveAttribute("data-glass-material")
     expect(svg).not.toHaveAttribute("data-glass-perf")
   })
+})
+
+/** Compile-only: public props wrappers must work without weakening literal validation. */
+function iconForwardingTypeContracts(props: IconProps, registeredName: IconName, unionName: "volume" | "copy") {
+  const ref = createRef<SVGSVGElement>()
+  const Wrapped = (forwarded: IconProps) => <Icon {...forwarded} />
+  const Extracted = (forwarded: ComponentProps<typeof Icon>) => <Icon {...forwarded} />
+  ;<Wrapped {...props} />
+  ;<Extracted {...props} />
+  ;<Icon {...props} ref={ref} />
+  ;<Icon name={registeredName} ref={ref} />
+  ;<Icon name={unionName} />
+  ;<Icon glyph={<path />} name="local-brand" ref={ref} />
+  const registered = { name: "volume" as const, ref }
+  const custom = { name: "local-brand" as const, glyph: <path />, ref }
+  ;<Icon {...registered} />
+  ;<Icon {...custom} />
+  // @ts-expect-error Registered-name unions cannot carry a custom glyph.
+  ;<Icon name={unionName} glyph={<path />} />
+  // @ts-expect-error A registered-name variable cannot carry a custom glyph.
+  ;<Icon name={registeredName} glyph={<path />} />
+  // @ts-expect-error Object spreads preserve registered-name exclusivity.
+  ;<Icon {...registered} glyph={<path />} />
+  // @ts-expect-error Unknown names still require an explicit custom glyph.
+  ;<Icon name="local-brand" />
+  // @ts-expect-error SVG ref type remains concrete.
+  ;<Icon name="volume" ref={createRef<HTMLButtonElement>()} />
+}
+
+it("keeps forwarded IconProps and compiler-extracted props supported", () => {
+  expect(iconForwardingTypeContracts).toBeTypeOf("function")
 })

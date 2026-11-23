@@ -2,6 +2,7 @@
 import { type ComponentPropsWithRef, type ReactNode, useEffect, useRef, useState } from "react"
 import { Icon } from "../../icon"
 import type { ComposedProps } from "../../liquid-component-props"
+import { nativeAttributes } from "../../shared/native-attributes"
 import { TextLabel } from "../../shared/text-label"
 import { Button } from "../button/button"
 import { Text } from "../text/text"
@@ -12,7 +13,7 @@ export interface CodeToken {
 }
 export interface CodeBlockProps
   extends ComposedProps<HTMLDivElement>,
-    Omit<ComponentPropsWithRef<"div">, "children" | "style" | "className" | "ref"> {
+    Omit<ComponentPropsWithRef<"div">, "children" | "style" | "className" | "ref" | "dangerouslySetInnerHTML"> {
   /** Original source, rendered and copied without normalization. */
   readonly source: string
   /** Precomputed tokens whose combined content must equal source. @defaultValue `undefined` */
@@ -90,7 +91,7 @@ export function CodeBlock({
       )
     })
   return (
-    <div {...props} className={`lq-code-block ${className}`} data-language={language}>
+    <div {...nativeAttributes(props)} className={`lq-code-block ${className}`} data-language={language}>
       {(filename || languageLabel || actions) && (
         <div className="lq-code-block-header">
           <Text variant="footnote" color="inherit">
@@ -116,7 +117,7 @@ export function CodeBlock({
               size="small"
               leadingIcon={<Icon name={status === "copied" ? "checkmark" : "copy"} />}
               aria-label={label}
-              onPress={() => {
+              onClick={() => {
                 void copy()
               }}
             >

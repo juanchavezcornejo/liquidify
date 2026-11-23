@@ -70,14 +70,13 @@ class Secrets(Checker):
             return report
 
         for finding in findings:
-            file_path = finding.get("file", "")
-            rule_id = finding.get("ruleID", "unknown")
-            line_content = finding.get("line", "")
+            file_path = finding.get("File", finding.get("file", ""))
+            rule_id = finding.get("RuleID", finding.get("ruleID", "unknown"))
             report.add(
                 self.name,
-                f"[{rule_id}] secret detected: {line_content.strip()}",
+                f"[{rule_id}] secret detected",
                 file=file_path,
-                line=finding.get("lineNumber", 0),
+                line=finding.get("StartLine", finding.get("lineNumber", 0)),
                 severity="error",
             )
 

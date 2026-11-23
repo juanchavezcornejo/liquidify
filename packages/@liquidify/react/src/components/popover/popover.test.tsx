@@ -22,10 +22,11 @@
  */
 
 /// <reference types="@testing-library/jest-dom" />
-import { cleanup, fireEvent, render, screen } from "@testing-library/react"
-import { createRef } from "react"
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
+import { createRef, StrictMode } from "react"
+import { hydrateRoot } from "react-dom/client"
 import { renderToString } from "react-dom/server"
-import { afterEach, describe, expect, it, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { describeControlledStateContract } from "../../shared/use-controllable-state.matrix"
 import { runAxeUnit } from "../../test-utils/axe-unit"
 import { Button } from "../button/button"
@@ -395,7 +396,7 @@ describe("Popover — focus-loss dismissal", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
   })
 
-  it("restores focus to the trigger on focus-loss", () => {
+  it("preserves outside focus through the next frame on focus-loss", async () => {
     render(
       <div>
         <Popover trigger={trigger} defaultOpen>
@@ -404,9 +405,12 @@ describe("Popover — focus-loss dismissal", () => {
         <Outside />
       </div>,
     )
-    const inside = screen.getByRole("button", { name: "Inside" })
-    fireEvent.focusOut(inside, { relatedTarget: screen.getByTestId("outside") })
-    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Show popover" }))
+    const outside = screen.getByTestId("outside")
+    await act(async () => {
+      outside.focus()
+      await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
+    })
+    expect(document.activeElement).toBe(outside)
   })
 
   it("does not close when focus moves between two nodes inside the panel (no focus trap needed)", () => {
@@ -522,4 +526,269 @@ describeControlledStateContract<boolean>({
       interact: () => fireEvent.pointerDown(screen.getByRole("button", { name: "Inside" })),
     },
   ],
+})
+
+describe("Popover — bounded overflow ownership", () => {
+  let clientHeight: number
+  let scrollHeight: number
+  let observers: TestResizeObserver[]
+  const fonts = new EventTarget()
+  let previousFonts: PropertyDescriptor | undefined
+
+  class TestResizeObserver implements ResizeObserver {
+    readonly targets = new Set<Element>()
+    constructor(readonly callback: ResizeObserverCallback) {
+      observers.push(this)
+    }
+    observe = (target: Element): void => {
+      this.targets.add(target)
+    }
+    unobserve = (target: Element): void => {
+      this.targets.delete(target)
+    }
+    disconnect = (): void => {
+      this.targets.clear()
+    }
+    notify = (): void => {
+      this.callback([], this)
+    }
+  }
+
+  beforeEach(() => {
+    clientHeight = 100
+    scrollHeight = 320
+    observers = []
+    vi.stubGlobal("ResizeObserver", TestResizeObserver)
+    vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockImplementation(function (this: HTMLElement) {
+      return this.classList.contains("lq-popup-content-inner") ? clientHeight : 0
+    })
+    vi.spyOn(HTMLElement.prototype, "scrollHeight", "get").mockImplementation(function (this: HTMLElement) {
+      return this.classList.contains("lq-popup-content-inner") ? scrollHeight : 0
+    })
+    previousFonts = Object.getOwnPropertyDescriptor(document, "fonts")
+    Object.defineProperty(document, "fonts", { configurable: true, value: fonts })
+  })
+  afterEach(() => {
+    cleanup()
+    vi.restoreAllMocks()
+    vi.unstubAllGlobals()
+    if (previousFonts === undefined) Reflect.deleteProperty(document, "fonts")
+    else Object.defineProperty(document, "fonts", previousFonts)
+  })
+  const inner = (): HTMLDivElement =>
+    screen.getByRole("dialog").querySelector(".lq-popup-content-inner") as HTMLDivElement
+  const observation = (): TestResizeObserver =>
+    observers.find((observer) => observer.targets.has(inner())) as TestResizeObserver
+
+  it("makes truly overflowing default-open content keyboard scrollable on attachment", () => {
+    render(
+      <Popover trigger={trigger} defaultOpen>
+        Read-only details
+      </Popover>,
+    )
+    expect(inner()).toHaveAttribute("data-scrollable")
+    expect(inner()).toHaveAttribute("tabindex", "0")
+    expect(observation()).toBeDefined()
+  })
+
+  it("retains visible-overflow mode for fitting content and one-pixel rounding", () => {
+    scrollHeight = 101
+    render(
+      <Popover trigger={trigger} defaultOpen>
+        One line
+      </Popover>,
+    )
+    expect(inner()).not.toHaveAttribute("data-scrollable")
+    expect(inner()).not.toHaveAttribute("tabindex")
+    scrollHeight = 103
+    act(() => observation().notify())
+    expect(inner()).toHaveAttribute("data-scrollable")
+    scrollHeight = 100
+    act(() => observation().notify())
+    expect(inner()).not.toHaveAttribute("data-scrollable")
+    expect(inner()).not.toHaveAttribute("tabindex")
+  })
+
+  it("observes mutation-driven growth, new slots, and shrinkage without a parent render", async () => {
+    scrollHeight = 100
+    render(
+      <Popover trigger={trigger} defaultOpen>
+        <p>Initial</p>
+      </Popover>,
+    )
+    const body = inner()
+    const paragraph = document.createElement("p")
+    await act(async () => {
+      scrollHeight = 300
+      paragraph.textContent = "Additional details"
+      body.append(paragraph)
+    })
+    expect(body).toHaveAttribute("data-scrollable")
+    expect(observation().targets.has(paragraph)).toBe(true)
+    await act(async () => {
+      scrollHeight = 100
+      paragraph.remove()
+    })
+    expect(body).not.toHaveAttribute("data-scrollable")
+    expect(observation().targets.has(paragraph)).toBe(false)
+  })
+
+  it("remeasures font completion and removes the font listener on detach", () => {
+    const remove = vi.spyOn(fonts, "removeEventListener")
+    scrollHeight = 100
+    const { unmount } = render(
+      <Popover trigger={trigger} defaultOpen>
+        Text
+      </Popover>,
+    )
+    scrollHeight = 300
+    act(() => {
+      fonts.dispatchEvent(new Event("loadingdone"))
+    })
+    expect(inner()).toHaveAttribute("data-scrollable")
+    unmount()
+    expect(remove).toHaveBeenCalledWith("loadingdone", expect.any(Function))
+    expect(observers.every((observer) => observer.targets.size === 0)).toBe(true)
+  })
+
+  it("still measures and observes mutations without ResizeObserver or FontFaceSet", async () => {
+    vi.stubGlobal("ResizeObserver", undefined)
+    Reflect.deleteProperty(document, "fonts")
+    const { unmount } = render(
+      <Popover trigger={trigger} defaultOpen>
+        Text
+      </Popover>,
+    )
+    expect(inner()).toHaveAttribute("data-scrollable")
+    const body = inner()
+    await act(async () => {
+      scrollHeight = 100
+      body.textContent = "Shorter"
+    })
+    expect(body).not.toHaveAttribute("data-scrollable")
+    unmount()
+  })
+
+  it("owns one live observation in StrictMode and calls a React19 consumer cleanup once per attachment", () => {
+    const detach = vi.fn()
+    const forwarded = vi.fn((_node: HTMLDivElement | null) => detach)
+    const { unmount } = render(
+      <StrictMode>
+        <Popover trigger={trigger} defaultOpen ref={forwarded}>
+          Text
+        </Popover>
+      </StrictMode>,
+    )
+    expect(inner()).toHaveAttribute("data-scrollable")
+    expect(observers.filter((observer) => observer.targets.has(inner()))).toHaveLength(1)
+    expect(forwarded.mock.calls.every(([node]) => node !== null)).toBe(true)
+    unmount()
+    expect(detach).toHaveBeenCalledTimes(forwarded.mock.calls.length)
+    expect(observers.every((observer) => observer.targets.size === 0)).toBe(true)
+  })
+
+  it("hydrates defaultOpen and starts observation when its client-only portal attaches late", async () => {
+    const element = (
+      <Popover trigger={trigger} defaultOpen>
+        Server details
+      </Popover>
+    )
+    const container = document.createElement("div")
+    container.innerHTML = renderToString(element)
+    document.body.append(container)
+    expect(container.querySelector(".lq-popover")).toBeNull()
+    let root: ReturnType<typeof hydrateRoot> | undefined
+    try {
+      await act(async () => {
+        root = hydrateRoot(container, element)
+      })
+      expect(inner()).toHaveAttribute("data-scrollable")
+      expect(inner()).toHaveAttribute("tabindex", "0")
+      expect(observation()).toBeDefined()
+    } finally {
+      await act(async () => {
+        root?.unmount()
+      })
+      container.remove()
+    }
+    expect(observers.every((observer) => observer.targets.size === 0)).toBe(true)
+  })
+
+  it("disconnects during animated exit and reobserves the same held node on reopen", () => {
+    vi.stubGlobal("matchMedia", (media: string) => ({
+      media,
+      matches: false,
+      addEventListener() {},
+      removeEventListener() {},
+    }))
+    const cleanupRef = vi.fn()
+    const firstRef = vi.fn((_node: HTMLDivElement | null) => cleanupRef)
+    const secondRef = createRef<HTMLDivElement>()
+    const { rerender, unmount } = render(
+      <Popover trigger={trigger} open ref={firstRef}>
+        Details
+      </Popover>,
+    )
+    const panel = screen.getByRole("dialog")
+    const body = inner()
+    rerender(
+      <Popover trigger={trigger} open={false} ref={firstRef}>
+        Details
+      </Popover>,
+    )
+    expect(panel).toHaveAttribute("data-state", "closed")
+    expect(panel).toHaveAttribute("inert")
+    expect(body).toHaveAttribute("data-scrollable")
+    expect(observers.every((observer) => !observer.targets.has(body))).toBe(true)
+    rerender(
+      <Popover trigger={trigger} open={false} ref={secondRef}>
+        Details
+      </Popover>,
+    )
+    expect(cleanupRef).toHaveBeenCalledTimes(1)
+    expect(secondRef.current).toBe(panel)
+    expect(observers.every((observer) => !observer.targets.has(body))).toBe(true)
+    scrollHeight = 100
+    rerender(
+      <Popover trigger={trigger} open ref={secondRef}>
+        Details
+      </Popover>,
+    )
+    expect(screen.getByRole("dialog")).toBe(panel)
+    expect(inner()).toBe(body)
+    expect(body).not.toHaveAttribute("data-scrollable")
+    expect(observation()).toBeDefined()
+    rerender(
+      <Popover trigger={trigger} open={false} ref={secondRef}>
+        Details
+      </Popover>,
+    )
+    fireEvent.animationEnd(panel)
+    expect(secondRef.current).toBeNull()
+    unmount()
+    expect(observers.every((observer) => observer.targets.size === 0)).toBe(true)
+  })
+
+  it("disconnects on close and establishes fresh observation on reopen", () => {
+    const { rerender } = render(
+      <Popover trigger={trigger} open>
+        Details
+      </Popover>,
+    )
+    const old = inner()
+    rerender(
+      <Popover trigger={trigger} open={false}>
+        Details
+      </Popover>,
+    )
+    expect(observers.every((observer) => !observer.targets.has(old))).toBe(true)
+    scrollHeight = 100
+    rerender(
+      <Popover trigger={trigger} open>
+        Details
+      </Popover>,
+    )
+    expect(inner()).not.toHaveAttribute("data-scrollable")
+    expect(observation()).toBeDefined()
+  })
 })

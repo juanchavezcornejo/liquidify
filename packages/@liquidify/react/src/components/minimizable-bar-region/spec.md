@@ -9,6 +9,12 @@ Explicitly opt registered surfaces into compact presentation while retaining the
 GlassMorphGroup, persistent item wrappers, and a replaceable compact Button.
 Ref forwards to the primary DOM element. Multiple-element composition rejects asChild.
 
+### State and native element ownership
+
+The accepted `minimized/defaultMinimized` pair remains compatible: supplied minimized wins and defaultMinimized seeds local uncontrolled state once. Either explicitly supplied state prop selects local state instead of following a containing bar. Callbacks remain optional requests; controlled readonly use remains valid. Keep controlled/uncontrolled mode stable after mount.
+
+The public ref and className target the root GlassMorphGroup `div`, not the compact Button or an item. This curated API does not advertise universal native id, ARIA or DOM-event passthrough. expandLabel names the compact trigger; compactLabel supplies independent visible text. A custom trigger must forward the supplied Button props, press handler and ref, and may override its own accessible label. Each item's content owns its own native attributes/events. The component owns the expanded-region ID, trigger controls relation and retained morph wrappers.
+
 ## Variants
 
 mode layout (default) follows its containing bar; independent mode owns minimized/defaultMinimized/onMinimizedChange. Outside a layout it is independent. Explicit minimized/defaultMinimized props select independent state; placement can target a headless top or bottom bar.
@@ -29,6 +35,9 @@ Consumer controls remain ordinary React content. Regions do not clone child elem
 
 No size axis. Geometry follows children; gap uses compact/regular/spacious spacing.
 The adaptive shell also supports outer separation using the same spacing vocabulary.
+With grow=false, the region reserves its measured expanded width. Enabling grow
+releases that width reservation, including while minimized, and permits the existing
+growing layout to fit its host. Expanded height continues to follow measured content.
 
 ## Interaction
 

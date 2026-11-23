@@ -27,13 +27,6 @@ re-derive them:
   dismissal, focus restore, and `aria-haspopup`/`aria-expanded`/`aria-controls`
   linkage. Glass lives on `Popup.Content` only, via `GlassPrimitive`. Never
   exported from the barrel.
-- **`src/shared/menu-row.tsx`** (`MenuRow`) — the one row primitive rendering
-  every menu/listbox line in the library. `ariaRole="menuitem" | "option"`
-  (default `"menuitem"`), a reserved `leading` slot, `destructive` →
-  `data-role="destructive"` (red label + icon), `onPress`, and `labelProps`
-  (ADR-0028). Already consumed by **ContextMenu** (`menuitem`) and **Picker's
-  `menu` option** (`option` + checkmark). Menu should render its rows through
-  the same primitive so every menu in the library is one surface.
 - Siblings that already compose `Popup` + `MenuRow`: **ContextMenu** (LQ-721,
   long-press/right-click opened, not sizable, no sections, no submenus) and
   **ActionSheet** (click-opened, anchored, not sizable). **Picker** (`.menu`

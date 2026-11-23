@@ -8,7 +8,7 @@
  * platform × viewport matrix declared in spec.md ## Platforms.
  *
  * Mutation-Probe coverage: an assertion that the menu is gone after pressing an
- * action — dropping ActionSheet's `setOpen(false)` after `onPress` leaves the
+ * action — dropping ActionSheet's `setOpen(false)` after `onClick` leaves the
  * menu mounted and the test goes red.
  *
  * Cross-browser matrix (audit §6.9 / §9): the core interactive contracts
@@ -42,7 +42,7 @@ test.describe("ActionSheet", () => {
     await expect(page.getByRole("menuitem", { name: "Take Photo" })).toBeVisible()
   })
 
-  test("action-press: activating an action runs onPress, then the menu closes (dismissed)", {
+  test("action-press: activating an action runs onClick, then the menu closes (dismissed)", {
     tag: ["@safari", "@firefox"],
   }, async ({ page }) => {
     await page.goto(STORY)
@@ -59,7 +59,9 @@ test.describe("ActionSheet", () => {
     await expect(page.getByRole("menu")).toHaveCount(0)
   })
 
-  test("dismissed: focus leaving the menu (Tab-out) closes it and restores focus to the trigger", async ({ page }) => {
+  test("dismissed: focus leaving the menu preserves its outside target", { tag: ["@browser-matrix"] }, async ({
+    page,
+  }) => {
     await page.goto(STORY)
     const showActions = page.getByRole("button", { name: "Show actions" })
     await showActions.click()
@@ -68,7 +70,9 @@ test.describe("ActionSheet", () => {
     await page.getByRole("menuitem", { name: "Take Photo" }).focus()
     await page.getByRole("button", { name: "With visible title & message" }).focus()
     await expect(page.getByRole("menu")).toHaveCount(0)
-    await expect(showActions).toBeFocused()
+    await expect(page.getByRole("button", { name: "With visible title & message" })).toBeFocused()
+    await page.waitForTimeout(50)
+    await expect(page.getByRole("button", { name: "With visible title & message" })).toBeFocused()
   })
 
   test("axe: no blocking accessibility violations (HIG-warn policy)", { tag: ["@safari", "@firefox"] }, async ({

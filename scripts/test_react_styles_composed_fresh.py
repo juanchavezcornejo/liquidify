@@ -12,6 +12,22 @@ class TestGenerator:
         # The core invariant: the ordered line partition IS the aggregate.
         assert gen.recompose(gen.partition()) == gen.STYLES.read_text(encoding="utf-8")
 
+    def test_boundary_inside_a_rule_is_rejected(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+        source = tmp_path / "styles.css"
+        source.write_text(".a {\n  color: red;\n}\n.b { color: blue; }\n", encoding="utf-8")
+        monkeypatch.setattr(gen, "STYLES", source)
+        monkeypatch.setattr(gen, "SECTIONS", [(1, "a"), (3, "b")])
+        # Recomposition alone accepts this cut, but emitted modules are invalid.
+        with pytest.raises(SystemExit, match="inside a CSS block"):
+            gen.build()
+
+    def test_boundary_scanner_ignores_comment_and_string_braces(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+        source = tmp_path / "styles.css"
+        source.write_text('/* { */\n.a { content: "}\\\"{"; }\n.b { color: blue; }\n', encoding="utf-8")
+        monkeypatch.setattr(gen, "STYLES", source)
+        monkeypatch.setattr(gen, "SECTIONS", [(1, "a"), (3, "b")])
+        gen.build()
+
     def test_build_emits_shared_plus_component_modules(self) -> None:
         outputs = gen.build()
         assert gen.OUT_DIR / "shared.css" in outputs

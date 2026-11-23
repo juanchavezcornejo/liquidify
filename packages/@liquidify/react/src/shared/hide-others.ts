@@ -20,16 +20,11 @@
  * - **Live-owner exemption.** The exempt root of every live owner is never
  *   hidden — one overlay can no longer stamp another overlay's portal root
  *   (or its own) inert.
- * - **Mid-lifetime churn.** Elements mounted between two acquires are picked
- *   up by the later acquire; elements unmounted before release are restored
- *   harmlessly (attribute writes on detached nodes are no-ops for the page).
- *   KNOWN HOLE: ownership is snapshotted at acquire time, so a `<body>` child
- *   mounted while overlay A is already open is never owned by A — it is hidden
- *   only when a later overlay B acquires, and becomes interactive again when B
- *   releases even though A is still modal. Closing the leak would take a
- *   MutationObserver re-sweeping `<body>` for every live owner; until then the
- *   contract is "hidden-at-acquire", a documented deviation from full APG
- *   hide-others (still strictly safer than the pre-P0.B5 per-overlay effect).
+ * - **Mid-lifetime churn.** A shared child-list observer reconciles appended,
+ *   removed, and reparented background nodes for every live owner. Logical
+ *   layer registration exempts owned child popup portals before the observer
+ *   runs. Only child-list changes are observed, so our attribute writes cannot
+ *   cause a feedback loop. The observer disconnects after the final release.
  * - **Idempotent release.** Safe under React StrictMode's double-invoked
  *   effects: acquire → release → re-acquire re-snapshots the ORIGINAL state
  *   because a full release deletes the entry before the next snapshot.
@@ -38,6 +33,8 @@
  * `component_files` convention does not apply — a shared internal primitive,
  * never exported from the package barrel.
  */
+
+import { ownedLayerRoots, type PresentationLayer, subscribePresentationLayers } from "./presentation-layer"
 
 /** The attribute state an element carried before its first owner hid it. */
 interface Snapshot {
@@ -58,80 +55,116 @@ interface HiddenEntry {
 /** A live owner: its exempt root and the elements it holds a count on. */
 interface Owner {
   readonly except: HTMLElement
-  readonly held: readonly HTMLElement[]
+  readonly layer?: PresentationLayer
+  readonly held: Set<HTMLElement>
 }
 
-/** Every element currently hidden by at least one owner. */
-const hiddenEntries = new Map<HTMLElement, HiddenEntry>()
+interface IsolationRegistry {
+  readonly hiddenEntries: Map<HTMLElement, HiddenEntry>
+  readonly liveOwners: Set<Owner>
+  unsubscribe?: () => void
+  observer?: MutationObserver
+}
+// Independently bundled Alert/Dialog/Sheet entries must reference-count the
+// same snapshots, just as they share logical ownership through the layer registry.
+const isolationKey = Symbol.for("@liquidify/react/modal-isolation/v1")
+const globals = globalThis as typeof globalThis & { [isolationKey]?: IsolationRegistry }
+globals[isolationKey] ??= { hiddenEntries: new Map(), liveOwners: new Set() }
+const state = globals[isolationKey]
 
-/** Every owner that has acquired and not yet released. */
-const liveOwners = new Set<Owner>()
-
-/**
- * Hide every `<body>` child except `except` (and every live owner's exempt
- * root) behind `inert` + `aria-hidden="true"`, and return a release function.
- * Pre-existing attribute state is snapshotted on first hide and restored
- * exactly when the final owner releases; the release is idempotent.
- */
-export const hideOthers = (except: HTMLElement): (() => void) => {
-  const held: HTMLElement[] = []
-  const owner: Owner = { except, held }
-  liveOwners.add(owner)
-
-  const exemptRoots = new Set<HTMLElement>()
-  for (const live of liveOwners) exemptRoots.add(live.except)
-
-  // Collect every background element OUTSIDE the exempt overlay subtrees. We
-  // descend the full subtree (not just the top-level `<body>` children) so the
-  // actual background content — a `<main>` nested inside a framework's render
-  // root, not only the root wrapper — is itself isolated, matching the APG
-  // dialog-modal "hide others" intent even when the app mounts under a wrapper.
-  // An exempt root (a live overlay's own portal) and everything inside it is
-  // skipped so the modal stays interactive.
-  const targets: HTMLElement[] = []
-  const collect = (el: HTMLElement): void => {
-    if (exemptRoots.has(el)) return
-    targets.push(el)
-    for (const child of Array.from(el.children) as HTMLElement[]) collect(child)
+const releaseElement = (element: HTMLElement): void => {
+  const entry = state.hiddenEntries.get(element)
+  if (entry === undefined || --entry.count > 0) return
+  state.hiddenEntries.delete(element)
+  if (entry.snapshot.inert) element.setAttribute("inert", "")
+  else element.removeAttribute("inert")
+  element.inert = entry.snapshot.inertProp
+  if (entry.snapshot.ariaHidden === null) element.removeAttribute("aria-hidden")
+  else element.setAttribute("aria-hidden", entry.snapshot.ariaHidden)
+}
+const acquireElement = (element: HTMLElement): void => {
+  const entry = state.hiddenEntries.get(element)
+  if (entry !== undefined) {
+    entry.count++
+    return
   }
-  for (const el of Array.from(document.body.children) as HTMLElement[]) collect(el)
+  state.hiddenEntries.set(element, {
+    count: 1,
+    snapshot: {
+      inert: element.hasAttribute("inert"),
+      inertProp: element.inert === true,
+      ariaHidden: element.getAttribute("aria-hidden"),
+    },
+  })
+  element.setAttribute("inert", "")
+  element.inert = true
+  element.setAttribute("aria-hidden", "true")
+}
 
-  for (const el of targets) {
-    const entry = hiddenEntries.get(el)
-    if (entry === undefined) {
-      hiddenEntries.set(el, {
-        count: 1,
-        snapshot: {
-          inert: el.hasAttribute("inert"),
-          inertProp: el.inert === true,
-          ariaHidden: el.getAttribute("aria-hidden"),
-        },
-      })
-      el.setAttribute("inert", "")
-      el.inert = true
-      el.setAttribute("aria-hidden", "true")
-    } else {
-      entry.count += 1
+const stopObservingWhenIdle = (): void => {
+  if (state.liveOwners.size !== 0) return
+  state.unsubscribe?.()
+  state.unsubscribe = undefined
+  state.observer?.disconnect()
+  state.observer = undefined
+}
+
+/** Reconcile modal/layer ownership and child-list mutations without observing our own attribute writes. */
+const reconcile = (): void => {
+  // A removed portal cannot retain background ownership. This also keeps
+  // direct manager consumers safe if they remove the root before releasing.
+  for (const owner of state.liveOwners)
+    if (!owner.except.isConnected) {
+      state.liveOwners.delete(owner)
+      for (const element of owner.held) releaseElement(element)
+      owner.held.clear()
     }
-    held.push(el)
+  stopObservingWhenIdle()
+  const exemptRoots = new Set<HTMLElement>()
+  for (const owner of state.liveOwners) {
+    exemptRoots.add(owner.except)
+    if (owner.layer !== undefined) for (const root of ownedLayerRoots(owner.layer)) exemptRoots.add(root)
   }
+  const targets = new Set<HTMLElement>()
+  const collect = (element: HTMLElement): void => {
+    if (exemptRoots.has(element)) return
+    targets.add(element)
+    for (const child of Array.from(element.children) as HTMLElement[]) collect(child)
+  }
+  for (const child of Array.from(document.body.children) as HTMLElement[]) collect(child)
+  for (const owner of state.liveOwners) {
+    for (const element of owner.held)
+      if (!targets.has(element)) {
+        owner.held.delete(element)
+        releaseElement(element)
+      }
+    for (const element of targets)
+      if (!owner.held.has(element)) {
+        acquireElement(element)
+        owner.held.add(element)
+      }
+  }
+}
 
+/** Hide the background while preserving all live modal and owned portal roots. */
+export const hideOthers = (except: HTMLElement, layer?: PresentationLayer): (() => void) => {
+  const owner: Owner = { except, layer, held: new Set() }
+  state.liveOwners.add(owner)
+  state.unsubscribe ??= subscribePresentationLayers(reconcile)
+  if (state.observer === undefined) {
+    state.observer = new MutationObserver(reconcile)
+    state.observer.observe(document.body, { childList: true, subtree: true })
+  }
+  reconcile()
   let released = false
   return () => {
     if (released) return
     released = true
-    liveOwners.delete(owner)
-    for (const el of held) {
-      const entry = hiddenEntries.get(el)
-      if (entry === undefined) continue
-      entry.count -= 1
-      if (entry.count > 0) continue
-      hiddenEntries.delete(el)
-      if (entry.snapshot.inert) el.setAttribute("inert", "")
-      else el.removeAttribute("inert")
-      el.inert = entry.snapshot.inertProp
-      if (entry.snapshot.ariaHidden === null) el.removeAttribute("aria-hidden")
-      else el.setAttribute("aria-hidden", entry.snapshot.ariaHidden)
-    }
+    state.liveOwners.delete(owner)
+    for (const element of owner.held) releaseElement(element)
+    owner.held.clear()
+    if (state.liveOwners.size === 0) {
+      stopObservingWhenIdle()
+    } else reconcile()
   }
 }

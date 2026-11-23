@@ -29,7 +29,7 @@
  * targets the CONCRETE native element the component actually renders — the
  * `<input>` for a single-line field, the `<textarea>` for a multiline one
  * (cross-component API charter §4 "retarget" row; audit §6.6). `secure` /
- * `pattern` live on the single-line branch only; `sizing` / `lineLimit` live
+ * `pattern` live on the single-line branch only; `sizing` / `minLines` / `maxLines` live
  * on the multiline branch only, so a combination that never renders is a type
  * error rather than a silently-ignored prop.
  *
@@ -38,7 +38,7 @@
  * clear affordance, and the field track geometry. A dedicated long-form
  * document region is `TextEditor` (SwiftUI's separate `TextEditor` view), not a
  * TextField style; both resolve their height through the same `sizing` /
- * `lineLimit` vocabulary.
+ * `minLines` / `maxLines` vocabulary.
  *
  * @remarks
  * Spec: LQ-710. Geometry, colour, and state are resolved entirely through
@@ -46,7 +46,7 @@
  * units live in source (ADR-0003). The value triad, the native form
  * passthroughs, the a11y set, and the `aria-invalid` precedence rule come from
  * the shared `useTextSurface` machine; row bounds reach CSS through
- * `useRowBounds`; `lineLimit` is sanitised by the shared `sanitizeLineLimit`.
+ * `useRowBounds`; supplied line counts are normalized by `normalizeRowBounds`.
  *
  * @example
  * ```tsx
@@ -57,6 +57,7 @@
  *   type="search"
  *   icon={<Icon name="magnifyingglass" />}
  *   clearable
+ *   clearLabel="Clear search"
  *   placeholder="Search components"
  *   value={query}
  *   onChange={setQuery}
@@ -67,12 +68,11 @@
 import { GlassPrimitive } from "@liquidify/glass"
 import { type AriaAttributes, type KeyboardEvent, type ReactElement, type ReactNode, useRef } from "react"
 import type { TintableControlProps } from "../../liquid-component-props"
-import { type LineLimit, type LineLimitBounds, sanitizeLineLimit } from "../../shared/line-limit"
+import { normalizeRowBounds } from "../../shared/row-bounds"
 import { type TextSurfaceElement, type TextSurfaceProps, useTextSurface } from "../../shared/text-surface"
 import { useRowBounds } from "../../shared/use-row-bounds"
 
 export type { LiquidColor, LiquidTintValue, TintableControlProps } from "../../liquid-component-props"
-export type { LineLimit } from "../../shared/line-limit"
 
 /**
  * The visual style family of the TextField — maps to the SwiftUI
@@ -91,9 +91,9 @@ export type TextFieldVariant = "automatic" | "plain" | "rounded" | "prominent"
  * Multiline height behaviour (the SwiftUI `.lineLimit(min...max)` / axis family).
  * Only exposed on the multiline branch of {@link TextFieldProps}.
  *
- * - `"fixed"` — locked to `lineLimit.min` rows; content scrolls.
- * - `"relative"` — grows from `lineLimit.min` to `lineLimit.max` rows, then
- *   scrolls (the default).
+ * - `"fixed"` — locked to `minLines` or the native textarea height; content scrolls.
+ * - `"relative"` — grows from `minLines` to `maxLines` when supplied, then
+ *   scrolls. Without `maxLines`, growth is uncapped (the default).
  * - `"content"` — grows to fit ALL content, uncapped.
  */
 export type TextFieldSizing = "fixed" | "relative" | "content"
@@ -147,26 +147,8 @@ interface TextFieldChromeProps {
    */
   readonly icon?: ReactNode
 
-  /**
-   * When `true`, a trailing clear button renders whenever the resolved value
-   * is non-empty and the field is neither `disabled` nor `readOnly`. Pressing
-   * it commits `""` through the controlled triad, fires
-   * {@link TextFieldChromeProps.onClear}, and returns focus to the field.
-   * `Escape` takes the same path.
-   *
-   * @defaultValue `false`
-   */
-  readonly clearable?: boolean
-
   /** Fires after the value is cleared via the clear button or `Escape`. */
   readonly onClear?: () => void
-
-  /**
-   * Accessible name of the clear button.
-   *
-   * @defaultValue `"Clear text"`
-   */
-  readonly clearLabel?: string
 }
 
 /**
@@ -223,7 +205,8 @@ export interface TextFieldSingleLineProps
    * `.onSubmit { … }` analogue and the search field's submit affordance.
    * Native form submission is untouched (the component never calls
    * `preventDefault`). Never fires while `disabled` or `readOnly`, nor when a
-   * caller's {@link TextFieldSingleLineProps.onKeyDown} prevented the event.
+   * caller's {@link TextFieldSingleLineProps.onKeyDown} prevented the event,
+   * or while an IME composition is being confirmed.
    *
    * Single-line only — multiline `Enter` inserts a newline.
    */
@@ -245,8 +228,11 @@ export interface TextFieldSingleLineProps
    */
   readonly sizing?: never
 
-  /** Not on the single-line branch — `lineLimit` is multiline-only. See {@link TextFieldSingleLineProps.sizing}. */
-  readonly lineLimit?: never
+  /** Multiline-only minimum row count. */
+  readonly minLines?: never
+
+  /** Multiline-only maximum row count. */
+  readonly maxLines?: never
 }
 
 /**
@@ -258,7 +244,7 @@ export interface TextFieldSingleLineProps
  * @remarks
  * Shares its shape with {@link TextFieldSingleLineProps} except: `ref`,
  * `onFocus`, and `onBlur` target `HTMLTextAreaElement`; `secure` / `pattern` /
- * `type` / `onSubmit` are absent (single-line only); `sizing` / `lineLimit` are
+ * `type` / `onSubmit` are absent (single-line only); `sizing` / `minLines` / `maxLines` are
  * present (multiline only).
  */
 export interface TextFieldMultilineProps
@@ -270,21 +256,21 @@ export interface TextFieldMultilineProps
   readonly multiline: true
 
   /**
-   * Multiline height behaviour — `"fixed"` locks to `lineLimit.min` rows,
-   * `"relative"` grows `min`→`max` rows then scrolls, `"content"` grows to fit
-   * all content. Resolved via `data-sizing` in CSS (multiline-only attribute).
+   * Multiline height behaviour. `"fixed"` stays at `minLines` or the native
+   * textarea height. `"relative"` grows up to `maxLines` when supplied;
+   * `"content"` always grows without a cap.
    *
    * @defaultValue `"relative"`
    */
   readonly sizing?: TextFieldSizing
 
   /**
-   * Row-range bound — maps to SwiftUI's `.lineLimit(min...max)`. See
-   * {@link LineLimit} for the sanitisation policy applied at render time.
-   *
-   * @defaultValue `{ min: 2, max: 4 }`
+   * Initial multiline row count. Omit to use the native textarea height.
    */
-  readonly lineLimit?: LineLimit
+  readonly minLines?: number
+
+  /** Maximum row count under `sizing="relative"`. Omit for uncapped growth. */
+  readonly maxLines?: number
 
   /**
    * Low-level native passthrough; fires on `keydown` of the `<textarea>`,
@@ -318,16 +304,34 @@ export interface TextFieldMultilineProps
   readonly onSubmit?: never
 }
 
+interface TextFieldSingleLineClearProps extends TextFieldSingleLineProps {
+  readonly clearable: boolean
+  readonly clearLabel: string
+}
+interface TextFieldSingleLinePlainProps extends TextFieldSingleLineProps {
+  readonly clearable?: false
+  readonly clearLabel?: never
+}
+interface TextFieldMultilineClearProps extends TextFieldMultilineProps {
+  readonly clearable: boolean
+  readonly clearLabel: string
+}
+interface TextFieldMultilinePlainProps extends TextFieldMultilineProps {
+  readonly clearable?: false
+  readonly clearLabel?: never
+}
+
 /**
  * Props for the {@link TextField} component — a discriminated union on
  * `multiline` (charter §6 rule 2: a behavioural mode is a union, never a
  * `variant` value). See {@link TextFieldSingleLineProps} /
  * {@link TextFieldMultilineProps} for the per-branch surface.
  */
-export type TextFieldProps = TextFieldSingleLineProps | TextFieldMultilineProps
-
-/** The field's row-range default — SwiftUI's `.lineLimit(2...4)` in the demo. */
-const DEFAULT_LINE_LIMIT: LineLimitBounds = { min: 2, max: 4 }
+export type TextFieldProps =
+  | TextFieldSingleLineClearProps
+  | TextFieldSingleLinePlainProps
+  | TextFieldMultilineClearProps
+  | TextFieldMultilinePlainProps
 
 /**
  * TextField — the glass text-input control of `@liquidify/react`.
@@ -366,7 +370,7 @@ export const TextField = ({
   icon,
   clearable = false,
   onClear,
-  clearLabel = "Clear text",
+  clearLabel,
   className,
   disabled = false,
   tint = "blue",
@@ -387,13 +391,13 @@ export const TextField = ({
   })
   const resolvedValue = surface.value
 
-  // Expose the line-limit row bounds to CSS as --lq-* custom props on the
+  // Expose the optional row bounds to CSS as --lq-* custom props on the
   // wrapper (internal only — no public rootRef; see charter §4 migration
   // notes). The values are runtime row counts (from props), so they cannot be
   // static tokens. Single-line fields carry no row vars.
   const rootElRef = useRef<HTMLDivElement>(null)
-  const lineLimitBounds = rest.multiline ? sanitizeLineLimit(rest.lineLimit, DEFAULT_LINE_LIMIT, "TextField") : null
-  useRowBounds(rootElRef, "--lq-text-field-rows", lineLimitBounds)
+  const rowBounds = rest.multiline ? normalizeRowBounds(rest.minLines, rest.maxLines, "TextField") : null
+  useRowBounds(rootElRef, "--lq-text-field-rows", rowBounds)
 
   // The clear affordance and the Escape key share one path, so the button and
   // the keyboard can never drift apart: commit "" through the controlled triad
@@ -407,7 +411,12 @@ export const TextField = ({
 
   // The clear button renders only where pressing it would be truthful: a
   // non-empty value the field is actually allowed to mutate (spec ## States).
-  const clearVisible = clearable && resolvedValue !== "" && !disabled && !readOnly
+  const validClearLabel = typeof clearLabel === "string" && clearLabel.trim() !== ""
+  if (process.env.NODE_ENV !== "production" && clearable && !validClearLabel) {
+    const { warn } = console
+    warn("TextField: clearLabel must be a nonempty string when clearable is true.")
+  }
+  const clearVisible = clearable && validClearLabel && resolvedValue !== "" && !disabled && !readOnly
 
   const handleKeyDown = (event: KeyboardEvent<TextSurfaceElement>): void => {
     // The caller's raw passthrough runs FIRST and may veto everything below by
@@ -416,6 +425,10 @@ export const TextField = ({
     if (disabled) return
     if (event.key !== "Enter" && event.key !== "Escape") return
     if (event.defaultPrevented) return
+    // These keys also confirm/dismiss IME candidates. Some browsers end the
+    // composition before its confirming keydown and expose only keyCode 229.
+    // The caller still receives the native event; leave its default untouched.
+    if (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return
     if (event.key === "Escape") {
       // Escape clears only where a clear is legal; otherwise it belongs to the
       // platform (an enclosing overlay's dismiss, IME cancel, …), so it is
@@ -486,7 +499,7 @@ export const TextField = ({
       >
         <GlassPrimitive as="div" material="regular" className="lq-text-field-shell">
           {iconSlot}
-          <textarea {...surface.nativeProps} rows={lineLimitBounds?.min} onKeyDown={onKeyDown} />
+          <textarea {...surface.nativeProps} rows={rowBounds?.min} onKeyDown={onKeyDown} />
           {clearSlot}
         </GlassPrimitive>
       </div>

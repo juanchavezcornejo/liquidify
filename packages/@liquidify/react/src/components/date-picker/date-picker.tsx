@@ -41,9 +41,10 @@ import { useGlass } from "@liquidify/glass"
 import { type AriaAttributes, type KeyboardEvent, type ReactElement, useEffect, useMemo, useRef, useState } from "react"
 import { Icon } from "../../icon"
 import type { ControlProps } from "../../liquid-component-props"
+import { calendarFocus, isoDate } from "../../shared/calendar-focus"
 import { resolveCalendarFormat } from "../../shared/calendar-format"
 import { resolveCalendarKey } from "../../shared/calendar-keys"
-import { addMonths, buildMonthMatrix, dayOrdinal, daysInMonth, isSameDay, isValidDate } from "../../shared/date-math"
+import { addMonths, buildMonthMatrix, daysInMonth, isSameDay, isValidDate } from "../../shared/date-math"
 import { useForwardedRef } from "../../shared/merge-refs"
 import type { LabelProps } from "../../shared/text-label"
 import { useControllableState } from "../../shared/use-controllable-state"
@@ -72,12 +73,19 @@ const YEAR_RANGE_START = 1900
 const YEAR_RANGE_END = 2100
 
 const monthOf = (d: Date): { year: number; month: number } => ({ year: d.getFullYear(), month: d.getMonth() })
-const pad2 = (n: number): string => String(n).padStart(2, "0")
-const isoDate = (d: Date): string => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`
 
 // Drop an Invalid Date (`new Date("nonsense")` → NaN) so malformed input never
 // corrupts the grid's arithmetic — the sanitized value falls back to default.
 const sanitize = (d: Date | undefined): Date | undefined => (d !== undefined && isValidDate(d) ? d : undefined)
+
+/** Caller-owned action names; omitted fields retain the existing English text. */
+export interface DatePickerLabels {
+  readonly previousMonth?: string
+  readonly nextMonth?: string
+  readonly monthAndYear?: string
+  readonly month?: string
+  readonly year?: string
+}
 
 /**
  * Props for the {@link DatePicker} component.
@@ -152,7 +160,10 @@ export interface DatePickerProps
 
   /**
    * `Intl` calendar id for name/numeral formatting only (the grid stays
-   * Gregorian in v1; alternate-calendar arithmetic is out of scope). When
+   * Gregorian in v1; alternate-calendar arithmetic is out of scope). Complete
+   * accessible day labels use the requested Intl calendar. Visible cells and
+   * month/year wheel navigation retain Gregorian dates; this does not provide
+   * alternate-calendar navigation. When
    * omitted, derived from `locale`, else `"gregory"`.
    *
    * @defaultValue derived from `locale`, else `"gregory"`
@@ -165,6 +176,12 @@ export interface DatePickerProps
    * (ADR-0028). Omitted → DisclosureGroup's headline/bold/primary defaults.
    */
   readonly labelProps?: LabelProps
+
+  /**
+   * Caller-owned navigation and month/year action names. Date names and numerals
+   * still follow locale/calendar; omitted action names retain English defaults.
+   */
+  readonly labels?: DatePickerLabels
 
   /**
    * When `true`, dims the control, sets `aria-disabled`/`data-disabled` on the
@@ -208,6 +225,7 @@ export const DatePicker = ({
   firstDayOfWeek,
   calendar,
   labelProps,
+  labels,
   disabled = false,
   variant = "graphical",
   className,
@@ -241,23 +259,7 @@ export const DatePicker = ({
   })
   const isControlled = safeValue !== undefined
 
-  // Day-granular `[min,max]` membership (a time-of-day component never tips a
-  // boundary day). An out-of-range day is disabled and never the roving stop.
-  const outOfRange = (d: Date): boolean =>
-    (min !== undefined && dayOrdinal(d) < dayOrdinal(min)) || (max !== undefined && dayOrdinal(d) > dayOrdinal(max))
-
-  const firstFocusableDay = (vm: { year: number; month: number }): Date => {
-    const total = daysInMonth(vm.year, vm.month)
-    for (let day = 1; day <= total; day++) {
-      const date = new Date(vm.year, vm.month, day)
-      if (!outOfRange(date)) return date
-    }
-    return new Date(vm.year, vm.month, 1)
-  }
-
-  /** The roving-tabindex stop: `sel` if it lies in `vm` and is in range, else `vm`'s first focusable day. */
-  const rovingDay = (vm: { year: number; month: number }, sel: Date): Date =>
-    vm.year === sel.getFullYear() && vm.month === sel.getMonth() && !outOfRange(sel) ? sel : firstFocusableDay(vm)
+  const { outOfRange, rovingDay } = calendarFocus(min, max)
 
   const [visible, setVisible] = useState(() => monthOf(selected))
   const [focusedDay, setFocusedDay] = useState<Date>(() => rovingDay(monthOf(selected), selected))
@@ -317,6 +319,24 @@ export const DatePicker = ({
     setVisible((cur) => (cur.year === vm.year && cur.month === vm.month ? cur : vm))
     setFocusedDay(selected)
   }, [isControlled, selectedKey, selected])
+
+  const visibleFocus =
+    focusedDay.getFullYear() === visible.year && focusedDay.getMonth() === visible.month && !outOfRange(focusedDay)
+      ? focusedDay
+      : rovingDay(visible, selected)
+  const focusKey = isoDate(visibleFocus)
+  // Bounds repair focus independently of selection. An entirely unavailable
+  // month retains its existing header/wheel navigation; no selection or month
+  // is silently clamped. Never steal focus from outside this calendar.
+  useEffect(() => {
+    if (isSameDay(visibleFocus, focusedDay)) return
+    const grid = gridRef.current
+    if (grid?.contains(document.activeElement)) {
+      const target = grid.querySelector<HTMLElement>(`[data-date="${focusKey}"]:not([aria-disabled="true"])`)
+      target?.focus()
+    }
+    setFocusedDay(visibleFocus)
+  }, [focusKey, focusedDay, visibleFocus])
 
   // Move real DOM focus to the roving cell after a keyboard nav re-renders the
   // grid; deferred via the pending-focus ref so only an EXPLICIT nav steals it.
@@ -440,17 +460,17 @@ export const DatePicker = ({
               a row navigates visibleMonth only. Year range derives from [min,max]. */}
           <div className="lq-date-picker-monthyear">
             <Wheel
-              ariaLabel="Month and year"
+              ariaLabel={labels?.monthAndYear ?? "Month and year"}
               disabled={disabled}
               columns={[
                 {
-                  ariaLabel: "Month",
+                  ariaLabel: labels?.month ?? "Month",
                   items: monthItems,
                   selectedValue: String(visible.month),
                   onSelect: handleMonthChange,
                 },
                 {
-                  ariaLabel: "Year",
+                  ariaLabel: labels?.year ?? "Year",
                   items: yearItems,
                   selectedValue: String(visible.year),
                   onSelect: handleYearChange,
@@ -467,7 +487,7 @@ export const DatePicker = ({
             <button
               type="button"
               className="lq-date-picker-chevron"
-              aria-label="Previous month"
+              aria-label={labels?.previousMonth ?? "Previous month"}
               disabled={disabled}
               onClick={() => goToAdjacentMonth(-1)}
             >
@@ -476,7 +496,7 @@ export const DatePicker = ({
             <button
               type="button"
               className="lq-date-picker-chevron"
-              aria-label="Next month"
+              aria-label={labels?.nextMonth ?? "Next month"}
               disabled={disabled}
               onClick={() => goToAdjacentMonth(1)}
             >
@@ -536,7 +556,7 @@ export const DatePicker = ({
                     )
                   }
                   const isSelected = isSameDay(date, selected)
-                  const isRoving = isSameDay(date, focusedDay)
+                  const isRoving = isSameDay(date, visibleFocus)
                   const isOutOfRange = outOfRange(date)
                   return (
                     // biome-ignore lint/a11y/useKeyWithClickEvents: Enter/Space activation is handled by the GRID's delegated onKeyDown (the roving-tabindex + onKeyDown idiom from segmented-control.tsx), not a per-cell handler.

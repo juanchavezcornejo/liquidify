@@ -16,7 +16,7 @@ export interface ControlGroupProps
   extends SizedControlProps<HTMLFieldSetElement>,
     TintableControlProps<HTMLFieldSetElement>,
     Pick<AriaAttributes, "aria-label" | "aria-labelledby" | "aria-describedby"> {
-  /** Related controls, normally existing Button components. Each owns its onPress. */
+  /** Related controls, normally existing Button components. Each owns its onClick. */
   readonly children: ReactNode
   /** Visible group label; use aria-label for an unnamed visual surface.
    * @defaultValue undefined
@@ -62,8 +62,8 @@ export interface ControlGroupProps
  * @example
  * ```tsx
  * <ControlGroup aria-label="History">
- *   <Button onPress={undo}>Undo</Button>
- *   <Button onPress={redo}>Redo</Button>
+ *   <Button onClick={undo}>Undo</Button>
+ *   <Button onClick={redo}>Redo</Button>
  * </ControlGroup>
  * ```
  */

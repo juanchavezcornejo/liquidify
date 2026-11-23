@@ -12,6 +12,7 @@ import type {
 } from "../components/table/table"
 import { Text } from "../components/text/text"
 import { tableDropPosition } from "./table-drop-position"
+import { useTableHover } from "./table-hover"
 
 const content = (node: ReactNode) =>
   typeof node === "string" || typeof node === "number" ? <Text color="inherit">{node}</Text> : node
@@ -68,6 +69,7 @@ export function TableRows<T>({
   moving,
   drop,
 }: RowsProps<T>) {
+  const hover = useTableHover(visibleRows, data.onHover)
   const pointer = useRef<{ id: number; sources: readonly string[]; moved: boolean } | null>(null)
   const suppressPress = useRef(false)
   const [dropTarget, setDropTarget] = useState<{ id: string; position: TableDropPosition } | null>(null)
@@ -101,6 +103,18 @@ export function TableRows<T>({
             data-selected={selected.has(row.id) || undefined}
             data-drop-position={dropTarget?.id === row.id ? dropTarget.position : undefined}
             draggable={!!data.dragDrop?.getDragItems}
+            onPointerEnter={(event) => {
+              rowProps?.onPointerEnter?.(event)
+              hover.enter(row, event.pointerType)
+            }}
+            onPointerLeave={(event) => {
+              rowProps?.onPointerLeave?.(event)
+              hover.leave(row.id, event.pointerType)
+            }}
+            onPointerCancel={(event) => {
+              rowProps?.onPointerCancel?.(event)
+              hover.leave(row.id, event.pointerType)
+            }}
             onDragStart={(event) => {
               rowProps?.onDragStart?.(event)
               if (event.defaultPrevented) return
@@ -158,7 +172,7 @@ export function TableRows<T>({
                     variant="plain"
                     aria-label={expanded.includes(row.id) ? labels.collapseRow(rowName) : labels.expandRow(rowName)}
                     aria-expanded={expanded.includes(row.id)}
-                    onPress={() =>
+                    onClick={() =>
                       setExpanded(
                         expanded.includes(row.id) ? expanded.filter((key) => key !== row.id) : [...expanded, row.id],
                       )
@@ -233,7 +247,7 @@ export function TableRows<T>({
                     onKeyDown={() => {
                       suppressPress.current = false
                     }}
-                    onPress={() => {
+                    onClick={() => {
                       if (suppressPress.current) {
                         suppressPress.current = false
                         return
@@ -253,7 +267,7 @@ export function TableRows<T>({
                       key={position}
                       variant="plain"
                       disabled={!validDrop(row, position, moving)}
-                      onPress={() => void drop(row, position, moving, payload(moving))}
+                      onClick={() => void drop(row, position, moving, payload(moving))}
                     >
                       {labels.dropRow(rowName, position)}
                     </Button>

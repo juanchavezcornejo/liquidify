@@ -14,7 +14,7 @@
  *
  * @example
  * ```tsx
- * <Button variant="borderedProminent" size="regular" onPress={handleSave}>Save changes</Button>
+ * <Button variant="borderedProminent" size="regular" onClick={handleSave}>Save changes</Button>
  * ```
  */
 import { useGlass } from "@liquidify/glass"
@@ -23,15 +23,20 @@ import type {
   AnchorHTMLAttributes,
   ButtonHTMLAttributes,
   CSSProperties,
+  FocusEvent,
+  KeyboardEvent,
   MouseEvent,
+  PointerEvent,
   ReactElement,
   ReactNode,
   Ref,
 } from "react"
 import type { SizedControlProps, SlottableProps, TintableControlProps } from "../../liquid-component-props"
 import { useControlGroup } from "../../shared/control-group-context"
+import { useMergedRefs } from "../../shared/merge-refs"
 import { nativeAttributes } from "../../shared/native-attributes"
 import { PressableSurface } from "../../shared/pressable-surface"
+import { useButtonInteractions } from "../../shared/use-button-interactions"
 import type { Size } from "../../sizing"
 
 export type { LiquidColor, SizedControlProps, TintableControlProps } from "../../liquid-component-props"
@@ -73,7 +78,7 @@ export type ButtonSize = Extract<Size, "small" | "regular" | "large">
  * (`className`), Slot composition (`asChild`), and the forwarded `ref`, but —
  * like every control — exposes **no `material` / `perf`** (the glass material
  * is the component's own engine detail, not a consumer knob). Button adds its
- * own behaviour (`onPress`, `onClick`, `disabled`, `loading`), the `variant`
+ * own behaviour (activation, interaction state, `disabled`, `loading`), the `variant`
  * axis, and narrows `size` to the three sizes it ships.
  *
  * @remarks
@@ -159,15 +164,15 @@ export interface ButtonProps
 
   /**
    * When `true`, sets the native `disabled` attribute on the `<button>` element.
-   * The button is removed from the tab order and all interaction (`onClick` /
-   * `onPress`) is suppressed. `aria-disabled` is NOT set — the native attribute
+   * The button is removed from the tab order. Activation and new press/hover
+   * observations are suppressed; active observations end with false. `aria-disabled` is NOT set — the native attribute
    * provides full-suppression semantics per the WAI-ARIA Button pattern (Shape
    * N, `docs/api-conventions.md` §3; see spec.md § Accessibility).
    *
    * With {@link SlottableProps.asChild | asChild} the native attribute is
    * unavailable on a non-form child (e.g. an `<a>`), so Button hard-suppresses
    * instead (Shape A, P0.B4): activation is cancelled (`preventDefault`, no
-   * navigation, no `onClick` / `onPress` — the Slot's `defaultPrevented`
+   * navigation, no activation callbacks — the Slot's `defaultPrevented`
    * cancellation also silences the child's own handler) and the root carries
    * `aria-disabled="true"`, STAYING focusable. In every mode the root is
    * stamped with `data-disabled` for the CSS fallback (`.lq-button[data-disabled]`).
@@ -176,34 +181,35 @@ export interface ButtonProps
 
   /**
    * When `true`, the button is in a loading state: `aria-busy="true"` is set,
-   * a spinner indicator is rendered, and `onClick` / `onPress` are suppressed.
+   * a spinner indicator is rendered, and activation/new state observations
+   * are suppressed. Active press/hover observations end with false.
    * The button remains focusable while loading (unlike `disabled`).
    */
   readonly loading?: boolean
 
   /**
-   * Primary activation callback — SwiftUI `Button(action:)`. Payload-free and
-   * semantic: fires at most once per interaction (`docs/api-conventions.md`
-   * §1 rule 1). Suppressed automatically when `disabled` or `loading` is
-   * `true` — a suppressed interaction emits nothing.
-   *
-   * Fires AFTER {@link ButtonProps.onClick | onClick}; if `onClick` calls
-   * `event.preventDefault()`, `onPress` is suppressed for that interaction —
-   * and so is the internal glass `data-pop` stamp on the `glass` /
-   * `glassProminent` variants (§1 rule 3).
+   * Observes held state: true on primary pointer/key press, false on release or
+   * cancellation. Leaving/re-entering while held reports false/true. This is
+   * not the action callback; use onClick for completed activation.
+   * Element blur ends observation without cancelling native pointer activation.
+   * Disabled/loading prevents new observations and ends an active press.
    */
-  readonly onPress?: () => void
+  readonly onPress?: (pressed: boolean) => void
 
   /**
-   * Low-level native passthrough; prefer `onPress`.
-   *
-   * Fires FIRST, before `onPress`. Suppressed automatically when `disabled`
-   * or `loading` is `true`; consumers do not need to guard against those
-   * states themselves.
-   *
-   * Typed against the native `<button>` element (`asChild` false/omitted —
-   * see {@link ButtonAsChildProps.onClick} for the `asChild` arm, whose event
-   * stays polymorphic).
+   * Observes pointer entry/exit as true/false. Touch does not count as hover.
+   * Disabled/loading prevents new observations and ends an active hover.
+   * Observation does not alter the built-in hover styling.
+   */
+  readonly onHover?: (hovered: boolean) => void
+
+  /**
+   * Primary action callback, receiving the native React click event. Native
+   * pointer, keyboard, assistive and programmatic activation share this path.
+   * Suppressed while disabled/loading. Pointer cancellation, lost capture,
+   * window blur, and keyboard focus loss cancel pending activation. Calling
+   * preventDefault cancels navigation, the glass pop and the slotted child's
+   * click handler; it does not undo prior held-state observations.
    */
   readonly onClick?: (event: MouseEvent<HTMLButtonElement>) => void
 
@@ -292,13 +298,9 @@ export interface ButtonAsChildProps extends Omit<ButtonProps, "asChild" | "ref" 
   readonly ref?: Ref<HTMLElement>
 
   /**
-   * Low-level native passthrough; prefer `onPress`.
-   *
-   * Fires FIRST, before `onPress`; if the handler calls
-   * `event.preventDefault()`, `onPress` AND the child's own `onClick` are
-   * both suppressed (Slot's `defaultPrevented` cancellation, P0.B4). Typed
-   * `MouseEvent<HTMLElement>` — with `asChild` the rendered element can be
-   * any host element (e.g. an `<a>`), so the owner event stays polymorphic.
+   * Primary action callback for the merged child. Calling preventDefault
+   * cancels the child's own click handler and the glass pop. The event targets
+   * the rendered child element, rather than assuming a native button.
    */
   readonly onClick?: (event: MouseEvent<HTMLElement>) => void
 }
@@ -337,7 +339,7 @@ export interface ButtonAnchorProps
  * attribute that drives a CSS `@keyframes`, so the component still schedules no
  * `Element.animate()` (not WAAPI). The pop only arms for un-cancelled
  * activations — `event.preventDefault()` inside `onClick` suppresses it along
- * with `onPress` (charter §1 rule 3). All collapse under
+ * with navigation. Held-state observations are independent. All collapse under
  * `prefers-reduced-motion: reduce`.
  *
  * @param props - See {@link ButtonProps} (native arm) / {@link ButtonAsChildProps}
@@ -347,13 +349,12 @@ export interface ButtonAnchorProps
  * - Named export only (`export const Button`). No default export (ADR, biome).
  * - Styling tokens-only (ADR-0003). No raw px/rem/em literals in source.
  * - Glass surface via `useGlass()` from `\@liquidify/glass`.
- * - Activation: `onPress` is the primary, payload-free callback; `onClick` is
- *   the documented native escape hatch, firing first and able to cancel
- *   `onPress` via `event.preventDefault()` (`docs/api-conventions.md` §1).
+ * - Activation: `onClick` is the primary action. Interaction observers do not
+ *   change the built-in presentation.
  *
  * @example
  * ```tsx
- * <Button role="destructive" onPress={handleDelete}>Delete account</Button>
+ * <Button role="destructive" onClick={handleDelete}>Delete account</Button>
  * ```
  */
 export const Button = ({
@@ -366,6 +367,7 @@ export const Button = ({
   loading = false,
   onClick,
   onPress,
+  onHover,
   className,
   asChild = false,
   as = "button",
@@ -384,10 +386,12 @@ export const Button = ({
   const size = sizeProp ?? group?.size ?? "regular"
   const tint = tintProp ?? group?.tint
   const disabled = disabledProp || (group?.disabled ?? false)
+  const interactions = useButtonInteractions({ unavailable: disabled || loading, onPress, onHover })
   const morphRef = useGlassMorphSurface(
     forwardedRef as Ref<HTMLElement>,
     variant === "glassProminent" || variant === "borderedProminent" || variant === "translucent",
   )
+  const rootRef = useMergedRefs(morphRef, interactions.ref)
   const {
     props: { className: glassClassName, ...glassAttrs },
   } = useGlass({
@@ -400,20 +404,9 @@ export const Button = ({
     style: { "--lq-glass-elevation": "var(--lq-shadow-interactive-idle)" } as CSSProperties,
   })
 
-  // Owner activation handler — shared by both the native <button> and the
-  // asChild Slot merge. Ordering (docs/api-conventions.md §1 rule 3): the
-  // native `onClick` escape hatch fires first; if it calls
-  // `event.preventDefault()`, `onPress` is suppressed for this interaction —
-  // and, in asChild mode, the Slot's own `defaultPrevented` cancellation
-  // (P0.B4) silences the child's own handler too, since this function IS the
-  // Slot's "owner" handler.
+  // The native click remains the sole activation path in every rendering arm.
   const handleClick = (event: MouseEvent<HTMLElement>) => {
-    // Hard suppression (P0.B4): a disabled OR loading Button never activates —
-    // neither `onClick` nor `onPress` fires. `disabled` matters in asChild mode,
-    // where the native `disabled` attribute cannot exist on a non-form element
-    // (e.g. an <a>): preventDefault() stops navigation AND — via Slot's
-    // defaultPrevented cancellation — stops the child's own onClick from firing.
-    if (disabled || loading) {
+    if (disabled || loading || interactions.cancelClick(event)) {
       event.preventDefault()
       return
     }
@@ -422,9 +415,7 @@ export const Button = ({
     // by destructuring the props union, so the call is cast back to the shared
     // HTMLElement event this handler actually receives.
     ;(onClick as ((event: MouseEvent<HTMLElement>) => void) | undefined)?.(event)
-    // Cancellation covers the WHOLE activation (§1 rule 3): preventDefault()
-    // inside onClick suppresses onPress AND the internal glass data-pop stamp
-    // below — a cancelled interaction never fires the click pop.
+    // Cancellation suppresses navigation/Slot activation and the glass pop.
     if (event.defaultPrevented) return
     // Glass click "pop" — fire the one-shot swell on the glass variants only.
     // remove → force reflow → re-add `data-pop` so the CSS @keyframes restarts
@@ -436,7 +427,6 @@ export const Button = ({
       el.getBoundingClientRect() // force reflow so the pop restarts on every click
       el.setAttribute("data-pop", "")
     }
-    onPress?.()
   }
 
   const mergedClassName = ["lq-button", glassClassName].filter(Boolean).join(" ")
@@ -451,7 +441,7 @@ export const Button = ({
         href={as === "a" ? href : undefined}
         target={as === "a" ? target : undefined}
         asChild={asChild}
-        ref={morphRef}
+        ref={rootRef}
         type={isNativeButton ? ((rest.type as "button" | "submit" | "reset" | undefined) ?? "button") : undefined}
         data-variant={variant}
         data-role={role}
@@ -469,6 +459,30 @@ export const Button = ({
         aria-busy={loading || undefined}
         aria-label={ariaLabel}
         aria-labelledby={ariaLabelledby}
+        onPointerDown={(event: PointerEvent<HTMLElement>) => {
+          ;(rest.onPointerDown as ((event: PointerEvent<HTMLElement>) => void) | undefined)?.(event)
+          interactions.pointerDown(event)
+        }}
+        onPointerEnter={(event: PointerEvent<HTMLElement>) => {
+          ;(rest.onPointerEnter as ((event: PointerEvent<HTMLElement>) => void) | undefined)?.(event)
+          interactions.pointerEnter(event)
+        }}
+        onPointerLeave={(event: PointerEvent<HTMLElement>) => {
+          ;(rest.onPointerLeave as ((event: PointerEvent<HTMLElement>) => void) | undefined)?.(event)
+          interactions.pointerLeave(event)
+        }}
+        onKeyDown={(event: KeyboardEvent<HTMLElement>) => {
+          ;(rest.onKeyDown as ((event: KeyboardEvent<HTMLElement>) => void) | undefined)?.(event)
+          interactions.keyDown(event)
+        }}
+        onBlur={(event: FocusEvent<HTMLElement>) => {
+          ;(rest.onBlur as ((event: FocusEvent<HTMLElement>) => void) | undefined)?.(event)
+          interactions.blur()
+        }}
+        onLostPointerCapture={(event: PointerEvent<HTMLElement>) => {
+          ;(rest.onLostPointerCapture as ((event: PointerEvent<HTMLElement>) => void) | undefined)?.(event)
+          interactions.lostPointerCapture(event)
+        }}
         onClick={handleClick}
         className={mergedClassName}
         // Content row lifted above the glass glint; geometry in styles.css (.lq-button-content).

@@ -1,0 +1,247 @@
+{
+  "schemaVersion": 1,
+  "sources": [
+    {
+      "id": "apple-hig-alerts",
+      "kind": "apple-hig",
+      "title": "Alerts",
+      "url": "https://developer.apple.com/design/human-interface-guidelines/alerts",
+      "markdownUrl": "https://developer.apple.com/design/human-interface-guidelines/alerts.md",
+      "status": "retrieved",
+      "retrievedAt": "2026-11-21T05:48:18.022639+00:00",
+      "sha256": "f8e062d6f6ca59457b7aefbdb219ecc64b92ee5d816513e51dc817c5fd7acc32",
+      "headings": [
+        "Alerts",
+        "Discussion",
+        "Best practices",
+        "Anatomy",
+        "Content",
+        "Buttons",
+        "Platform considerations",
+        "iOS, iPadOS",
+        "macOS",
+        "visionOS",
+        "Resources",
+        "Related",
+        "Developer documentation",
+        "Change log"
+      ],
+      "review": {
+        "reviewer": "Codex",
+        "reviewedAt": "2026-11-21T05:50:30.669057+00:00",
+        "sha256": "f8e062d6f6ca59457b7aefbdb219ecc64b92ee5d816513e51dc817c5fd7acc32",
+        "headings": [
+          "Best practices",
+          "Content"
+        ]
+      }
+    },
+    {
+      "id": "apple-hig-buttons",
+      "kind": "apple-hig",
+      "title": "Buttons",
+      "url": "https://developer.apple.com/design/human-interface-guidelines/buttons",
+      "markdownUrl": "https://developer.apple.com/design/human-interface-guidelines/buttons.md",
+      "status": "retrieved",
+      "retrievedAt": "2026-11-21T05:48:17.200842+00:00",
+      "sha256": "a7b9261fdb21bc6b18038d95ed8df547a718903fdb9dcf6817e774c14435b654",
+      "headings": [
+        "Buttons",
+        "Discussion",
+        "Best practices",
+        "Style",
+        "Content",
+        "Role",
+        "Platform considerations",
+        "iOS, iPadOS",
+        "macOS",
+        "Push buttons",
+        "Square buttons",
+        "Help buttons",
+        "Image buttons",
+        "visionOS",
+        "watchOS",
+        "Resources",
+        "Related",
+        "Developer documentation",
+        "Change log"
+      ],
+      "review": {
+        "reviewer": "Codex",
+        "reviewedAt": "2026-11-21T05:50:30.668917+00:00",
+        "sha256": "a7b9261fdb21bc6b18038d95ed8df547a718903fdb9dcf6817e774c14435b654",
+        "headings": [
+          "Best practices",
+          "Style",
+          "Content"
+        ]
+      }
+    },
+    {
+      "id": "apple-hig-modality",
+      "kind": "apple-hig",
+      "title": "Modality",
+      "url": "https://developer.apple.com/design/human-interface-guidelines/modality",
+      "markdownUrl": "https://developer.apple.com/design/human-interface-guidelines/modality.md",
+      "status": "retrieved",
+      "retrievedAt": "2026-11-21T05:48:18.022232+00:00",
+      "sha256": "d8d5df6a38b4d63325f7bec2dd3552ebc464bec0b1188a32d0199481b31df7da",
+      "headings": [
+        "Modality",
+        "Discussion",
+        "Best practices",
+        "Platform considerations",
+        "Resources",
+        "Related",
+        "Developer documentation",
+        "Videos",
+        "Change log"
+      ],
+      "review": {
+        "reviewer": "Codex",
+        "reviewedAt": "2026-11-21T05:50:30.669053+00:00",
+        "sha256": "d8d5df6a38b4d63325f7bec2dd3552ebc464bec0b1188a32d0199481b31df7da",
+        "headings": [
+          "Best practices"
+        ]
+      }
+    },
+    {
+      "id": "apple-hig-text-fields",
+      "kind": "apple-hig",
+      "title": "Text fields",
+      "url": "https://developer.apple.com/design/human-interface-guidelines/text-fields",
+      "markdownUrl": "https://developer.apple.com/design/human-interface-guidelines/text-fields.md",
+      "status": "retrieved",
+      "retrievedAt": "2026-11-21T05:48:17.201207+00:00",
+      "sha256": "5464e0857dbdf8f1eae9b1ada032eb4eb500023e5693e46243c262b83cf43677",
+      "headings": [
+        "Text fields",
+        "Discussion",
+        "Best practices",
+        "Platform considerations",
+        "iOS, iPadOS",
+        "macOS",
+        "watchOS",
+        "Resources",
+        "Related",
+        "Developer documentation",
+        "Change log"
+      ],
+      "review": {
+        "reviewer": "Codex",
+        "reviewedAt": "2026-11-21T05:50:30.669046+00:00",
+        "sha256": "5464e0857dbdf8f1eae9b1ada032eb4eb500023e5693e46243c262b83cf43677",
+        "headings": [
+          "Best practices"
+        ]
+      }
+    },
+    {
+      "id": "apple-swiftui-button",
+      "kind": "apple-swiftui",
+      "title": "Button",
+      "url": "https://developer.apple.com/documentation/swiftui/button",
+      "markdownUrl": "https://developer.apple.com/documentation/swiftui/button.md",
+      "status": "retrieved",
+      "retrievedAt": "2026-11-21T05:48:17.201140+00:00",
+      "sha256": "527e4165ad7c63cc72e35ba362d0085ebd31597506b611ec410923a6529af152",
+      "headings": [
+        "Button",
+        "Overview",
+        "Adding buttons to containers",
+        "Assigning a role",
+        "Styling buttons",
+        "Topics",
+        "Creating a button",
+        "Creating a button with a role",
+        "Creating a button from a configuration",
+        "Creating a button to perform an App Intent",
+        "Initializers",
+        "Relationships",
+        "Conforms To"
+      ],
+      "review": {
+        "reviewer": "Codex",
+        "reviewedAt": "2026-11-21T05:50:30.669041+00:00",
+        "sha256": "527e4165ad7c63cc72e35ba362d0085ebd31597506b611ec410923a6529af152",
+        "headings": [
+          "Overview",
+          "Assigning a role"
+        ]
+      }
+    },
+    {
+      "id": "apple-swiftui-modal-presentations",
+      "kind": "apple-swiftui",
+      "title": "Modal presentations",
+      "url": "https://developer.apple.com/documentation/swiftui/modal-presentations",
+      "markdownUrl": "https://developer.apple.com/documentation/swiftui/modal-presentations.md",
+      "status": "retrieved",
+      "retrievedAt": "2026-11-21T05:48:18.123476+00:00",
+      "sha256": "37bb368a242455515a9012f66bde5f2e72426f28d00fe60ce595ce49a08afcdd",
+      "headings": [
+        "Modal presentations",
+        "Overview",
+        "Topics",
+        "Configuring a dialog",
+        "Showing a sheet, cover, or popover",
+        "Adapting a presentation size",
+        "Configuring a sheet\u2019s height and placement",
+        "Styling a sheet and its background",
+        "Presenting an alert",
+        "Getting confirmation for an action",
+        "Showing a confirmation dialog with a message",
+        "Exporting to file",
+        "Importing from file",
+        "Moving a file",
+        "Configuring a file dialog",
+        "Presenting an inspector",
+        "Dismissing a presentation",
+        "Deprecated"
+      ],
+      "review": {
+        "reviewer": "Codex",
+        "reviewedAt": "2026-11-21T05:50:30.669061+00:00",
+        "sha256": "37bb368a242455515a9012f66bde5f2e72426f28d00fe60ce595ce49a08afcdd",
+        "headings": [
+          "Overview"
+        ]
+      }
+    },
+    {
+      "id": "apple-swiftui-textfield",
+      "kind": "apple-swiftui",
+      "title": "TextField",
+      "url": "https://developer.apple.com/documentation/swiftui/textfield",
+      "markdownUrl": "https://developer.apple.com/documentation/swiftui/textfield.md",
+      "status": "retrieved",
+      "retrievedAt": "2026-11-21T05:48:17.201272+00:00",
+      "sha256": "566472bb63a9ba1e31f9812e0ae26a4c809f3da70f918f55e7f6287e1f47c0d2",
+      "headings": [
+        "TextField",
+        "Overview",
+        "Text field prompts",
+        "Styling text fields",
+        "Topics",
+        "Creating a text field with a string",
+        "Creating a scrollable text field",
+        "Creating a text field with a value",
+        "Deprecated initializers",
+        "Initializers",
+        "Relationships",
+        "Conforms To"
+      ],
+      "review": {
+        "reviewer": "Codex",
+        "reviewedAt": "2026-11-21T05:50:30.669050+00:00",
+        "sha256": "566472bb63a9ba1e31f9812e0ae26a4c809f3da70f918f55e7f6287e1f47c0d2",
+        "headings": [
+          "Overview",
+          "Text field prompts",
+          "Styling text fields"
+        ]
+      }
+    }
+  ]
+}

@@ -22,8 +22,9 @@
  * DisclosureGroup is **non-sizable** (ADR-0018/0020) and, like
  * `LabeledContent`, renders **no Liquid Glass material of its own by
  * default**: only the opt-in `translucent` variant carries glass. The content
- * region is UNMOUNTED (not merely hidden) while collapsed, so it contributes
- * no layout and no tab stops. Show/hide is a height **roll** (a `0fr↔1fr` grid
+ * region unmounts after its exit animation completes; it is inert and hidden
+ * from accessibility as soon as collapse is requested, so it contributes no
+ * interactive tab stops during exit. Once unmounted it contributes no layout. Show/hide is a height **roll** (a `0fr↔1fr` grid
  * row) synced to the chevron rotation on the same `--lq-duration-standard`,
  * driven by the shared {@link Presence} primitive (audit §6.2): on collapse
  * the content stays mounted (the SAME node) through the roll-out and unmounts
@@ -50,11 +51,12 @@
  */
 import { useGlass } from "@liquidify/glass"
 import type { ReactElement, ReactNode } from "react"
-import { useCallback, useId, useState } from "react"
+import { useCallback, useContext, useId, useLayoutEffect, useRef, useState } from "react"
 import { Icon } from "../../icon"
 import type { ControlProps } from "../../liquid-component-props"
 import { useForwardedRef } from "../../shared/merge-refs"
 import { Presence } from "../../shared/presence"
+import { PresentationActivityContext } from "../../shared/presentation-layer"
 import { type LabelProps, TextLabel } from "../../shared/text-label"
 import { useControllableState } from "../../shared/use-controllable-state"
 
@@ -119,12 +121,16 @@ export interface DisclosureGroupProps extends ControlProps<HTMLDivElement> {
   readonly icon?: ReactNode
 
   /**
-   * The revealed content (SwiftUI `\@ViewBuilder content:`). Mounted in the
-   * DOM only while expanded (unmounted, not merely `hidden`, while
-   * collapsed) — supports a nested `<DisclosureGroup>`, which renders its own
+   * The revealed content (SwiftUI `\@ViewBuilder content:`). Mounted while
+   * expanded and retained on the same DOM node through an animated exit;
+   * unmounted when that exit completes. Collapse immediately makes the region
+   * inert and hidden from accessibility. With animation disabled or reduced
+   * motion, collapse unmounts immediately. Supports a nested `<DisclosureGroup>`, which renders its own
    * independent root with no auto-indent. Optional: a childless
    * DisclosureGroup is a pure header toggle whose only effect is its event
    * callbacks (e.g. lazy-loading content in {@link DisclosureGroupProps.onExpandedChange}).
+   * A childless header omits `aria-controls` because no content region exists;
+   * use Button for an operation that does not represent expanded state.
    */
   readonly children?: ReactNode
 
@@ -236,7 +242,11 @@ export const DisclosureGroup = ({
 
   const [, setRef] = useForwardedRef<HTMLDivElement>(forwardedRef)
 
+  const ownerOpen = useContext(PresentationActivityContext)
   const contentId = useId()
+  const headerRef = useRef<HTMLButtonElement>(null)
+  const contentRef = useRef<HTMLDivElement>(null)
+  const contentFocused = useRef(false)
 
   // The shared controlled/uncontrolled state machine (audit §6.1): mode is
   // resolved per render from `expanded !== undefined`, `defaultExpanded` seeds
@@ -250,6 +260,15 @@ export const DisclosureGroup = ({
     componentName: "DisclosureGroup",
     propName: "expanded",
   })
+
+  // Parent-driven collapse can deactivate the focused descendant before a
+  // browser allows focus into the inert subtree. Remember focus ownership and
+  // return it to the still-available disclosure header on the closing commit.
+  useLayoutEffect(() => {
+    if (resolvedExpanded) return
+    if (contentFocused.current || contentRef.current?.contains(document.activeElement)) headerRef.current?.focus()
+    contentFocused.current = false
+  }, [resolvedExpanded])
 
   // Only a children-bearing group has a content region to roll; a childless
   // header is a pure toggle with nothing to reveal.
@@ -294,8 +313,36 @@ export const DisclosureGroup = ({
   // don't spill while the row collapses. A childless group has nothing to
   // roll.
   const contentRegion = hasContent ? (
-    <div id={contentId} className="lq-disclosure-group-content">
-      <div className="lq-disclosure-group-content-inner">{children}</div>
+    <div
+      ref={contentRef}
+      id={contentId}
+      className="lq-disclosure-group-content"
+      inert={!resolvedExpanded}
+      aria-hidden={!resolvedExpanded || undefined}
+      onFocusCapture={() => {
+        contentFocused.current = true
+      }}
+      onBlurCapture={(event) => {
+        if (resolvedExpanded) contentFocused.current = event.currentTarget.contains(event.relatedTarget)
+      }}
+      onClickCapture={(event) => {
+        if (!resolvedExpanded) {
+          event.preventDefault()
+          event.stopPropagation()
+        }
+      }}
+      onKeyDownCapture={(event) => {
+        if (!resolvedExpanded) {
+          event.preventDefault()
+          event.stopPropagation()
+        }
+      }}
+    >
+      <div className="lq-disclosure-group-content-inner">
+        <PresentationActivityContext.Provider value={resolvedExpanded && ownerOpen}>
+          {children}
+        </PresentationActivityContext.Provider>
+      </div>
     </div>
   ) : null
 
@@ -309,10 +356,11 @@ export const DisclosureGroup = ({
       className={rootClassName}
     >
       <button
+        ref={headerRef}
         type="button"
         className="lq-disclosure-group-header"
         aria-expanded={resolvedExpanded}
-        aria-controls={contentId}
+        aria-controls={hasContent ? contentId : undefined}
         disabled={disabled}
         data-disabled={disabled || undefined}
         // A native <button> already activates on both Space and Enter (WAI-ARIA

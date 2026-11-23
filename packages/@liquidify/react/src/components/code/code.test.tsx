@@ -17,6 +17,7 @@ it("preserves the Code public semantic contract", () => {
   expect(ref.current).toHaveClass("lq-text")
   expect(ref.current).toHaveAttribute("data-font-design", "monospaced")
   expect(ref.current).toHaveAttribute("data-variant", "inherit")
+  expect(ref.current).toHaveAttribute("data-color", "primary")
 })
 
 it("exposes accessible native content and labels", async () => {

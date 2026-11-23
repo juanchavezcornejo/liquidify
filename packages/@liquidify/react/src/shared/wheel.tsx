@@ -24,7 +24,7 @@
  */
 
 import { type KeyboardEvent, type ReactElement, type ReactNode, useCallback, useEffect, useId, useRef } from "react"
-import { edgeIndex, indexOf, type NavItem, stepIndex } from "./list-navigation"
+import { edgeIndex, indexOf, type NavItem, resolveFocusIndex, stepIndex } from "./list-navigation"
 import { type LabelProps, TextLabel } from "./text-label"
 
 /** Window (ms) after the last scroll event before the centred row commits. */
@@ -91,8 +91,9 @@ function WheelColumn({
   edge,
 }: WheelColumnProps): ReactElement {
   const selectedIndex = indexOf(items, selectedValue)
+  const focusIndex = resolveFocusIndex(items, selectedValue)
   // Stable id base for the options, so the listbox can point its
-  // aria-activedescendant at the selected row (options are not tab stops).
+  // aria-activedescendant at the enabled focus target (options are not Tab stops).
   const optionIdBase = useId()
 
   // The listbox IS the scroll drum. `viewportRef` drives scrollTop.
@@ -119,14 +120,14 @@ function WheelColumn({
   // Nearest selectable index to `from` — a scroll may settle on a disabled row.
   const nearestEnabled = useCallback(
     (from: number): number => {
-      if (items[from]?.disabled !== true) return from
+      if (items[from] !== undefined && items[from]?.disabled !== true) return from
       for (let d = 1; d < items.length; d++) {
         const lo = items[from - d]
         if (lo !== undefined && lo.disabled !== true) return from - d
         const hi = items[from + d]
         if (hi !== undefined && hi.disabled !== true) return from + d
       }
-      return from
+      return -1
     },
     [items],
   )
@@ -193,7 +194,7 @@ function WheelColumn({
       const clamped = Math.max(0, Math.min(items.length - 1, raw))
       const next = nearestEnabled(clamped)
       const nextItem = items[next]
-      if (nextItem !== undefined && next !== selectedIndex) onSelect(nextItem.value)
+      if (nextItem !== undefined && !nextItem.disabled && next !== selectedIndex) onSelect(nextItem.value)
     }, WHEEL_SETTLE_MS)
   }
 
@@ -211,8 +212,8 @@ function WheelColumn({
       aria-label={ariaLabel}
       aria-labelledby={ariaLabelledby}
       aria-disabled={disabled || undefined}
-      aria-activedescendant={disabled || selectedIndex < 0 ? undefined : `${optionIdBase}-${selectedIndex}`}
-      tabIndex={disabled ? -1 : 0}
+      aria-activedescendant={disabled || focusIndex < 0 ? undefined : `${optionIdBase}-${focusIndex}`}
+      tabIndex={disabled || focusIndex < 0 ? -1 : 0}
       className="lq-picker-wheel-viewport"
       onScroll={handleScroll}
       onKeyDown={(e: KeyboardEvent<HTMLDivElement>) => {
@@ -220,10 +221,10 @@ function WheelColumn({
         let next: number | null = null
         switch (e.key) {
           case "ArrowDown":
-            next = stepIndex(items, selectedIndex, 1)
+            next = stepIndex(items, focusIndex, 1)
             break
           case "ArrowUp":
-            next = stepIndex(items, selectedIndex, -1)
+            next = stepIndex(items, focusIndex, -1)
             break
           case "Home":
             next = edgeIndex(items, 1)
@@ -237,7 +238,7 @@ function WheelColumn({
         e.preventDefault()
         if (next === null || next === selectedIndex) return
         const nextItem = items[next]
-        if (nextItem !== undefined) onSelect(nextItem.value)
+        if (nextItem !== undefined && !nextItem.disabled) onSelect(nextItem.value)
       }}
     >
       {/* Half-drum spacer so the first option can scroll up to the band. */}

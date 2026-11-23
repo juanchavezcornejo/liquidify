@@ -10,7 +10,7 @@
  * declared in spec.md ## Platforms.
  *
  * Navigation itself is not driven here (activating a real anchor would leave the
- * page); the unit tier asserts `onClick`/`onPress` firing without an implicit
+ * page); the unit tier asserts `onClick` firing without an implicit
  * `preventDefault()`.
  *
  * Browser matrix (audit §6.9/§9): the DOM-root/focus/press/axe/forced-colors/

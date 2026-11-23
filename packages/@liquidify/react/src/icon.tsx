@@ -43,7 +43,7 @@
  * <Icon glyph={<path d="…" />} name="brand-logo" />
  * ```
  */
-import type { ReactElement, ReactNode, Ref } from "react"
+import type { Attributes, ReactElement, ReactNode, Ref } from "react"
 import type { LiquidTintValue } from "./liquid-component-props"
 import type { Size } from "./sizing"
 
@@ -1525,7 +1525,7 @@ interface IconBaseProps {
  * Exported as the general union shape for documentation/typing purposes. The
  * `Icon` component's own call signature is additionally keyed off the literal
  * `name` value so that combining a registered `name` with `glyph` is a real
- * compile error, not just a leniency gap (see `IconPropsFor` below).
+ * compile error, not just a leniency gap (see `IconCallGuard` below).
  */
 export type IconProps =
   | (IconBaseProps & {
@@ -1541,18 +1541,14 @@ export type IconProps =
     })
 
 /**
- * Per-callsite prop resolution for {@link Icon}. Generic over the literal type
- * of `name` (`N`) so that when `N` is a registered {@link IconName}, `glyph`
- * collapses to `never` — making `<Icon name="volume" glyph={…} />` a compile
- * error instead of silently matching the custom arm (which a plain,
- * non-generic union of {@link IconProps}'s two members cannot express, since
- * both arms accept `name?: string` structurally). Not part of the public
- * surface; {@link IconProps} is the documented, consumer-facing shape.
+ * Infer the complete supplied props before checking a known registered name.
+ * A forwarded public union retains both supported arms; a literal registered
+ * name (including a registered-name union) still excludes custom glyphs.
  */
-type IconPropsFor<N extends string | undefined> = IconBaseProps &
-  ([N] extends [IconName]
-    ? { readonly name: N; readonly glyph?: never }
-    : { readonly name?: N; readonly glyph: ReactNode })
+type IconCallGuard<P extends IconProps> = ([P] extends [{ readonly name: IconName }]
+  ? { readonly glyph?: never }
+  : unknown) &
+  Record<Exclude<keyof P, keyof IconProps | keyof Attributes>, never>
 
 /**
  * Icon — the named glyph primitive of `\@liquidify/react`.
@@ -1584,10 +1580,7 @@ type IconPropsFor<N extends string | undefined> = IconBaseProps &
  * <Icon glyph={<path d="…" />} name="brand-logo" />
  * ```
  */
-export const Icon = <N extends string | undefined = undefined>(props: IconPropsFor<N>): ReactElement => {
-  // `IconPropsFor<N>` is, for every instantiation of `N`, structurally one of
-  // `IconProps`'s two arms — the cast just lets the body destructure the
-  // documented public shape once instead of per-instantiation.
+export const Icon = <const P extends IconProps>(props: P & IconCallGuard<NoInfer<P>>): ReactElement => {
   const {
     name,
     glyph: customGlyph,
@@ -1599,7 +1592,7 @@ export const Icon = <N extends string | undefined = undefined>(props: IconPropsF
     "aria-label": ariaLabel,
     "aria-labelledby": ariaLabelledby,
     "aria-hidden": ariaHidden,
-  } = props as unknown as IconProps
+  } = props
 
   const hasCustomGlyph = customGlyph !== undefined
   const glyph = hasCustomGlyph

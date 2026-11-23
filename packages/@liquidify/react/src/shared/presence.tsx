@@ -4,11 +4,10 @@
  * Presence — the ONE internal exit-animation/presence primitive of the
  * `@liquidify/react` package (audit 2026-07 §6.2).
  *
- * It is built to replace the three incompatible patterns that grew in the
- * tree — Overlay/DisclosureGroup's effect-derived exit (which unmounts then
- * remounts a FRESH node for the exit animation, the mechanism behind Sheet's
- * wrong-detent exit-height bug), Popup's render-phase adjustment, and Sheet's
- * render-time ref mutation — with a single state machine:
+ * DisclosureGroup adopts this shared machine to retain the same content node
+ * through enter, exit, and interrupted reopen. Overlay and Popup still own
+ * their presentation-specific exit lifecycles; this comment does not imply
+ * those consumers have migrated or that their earlier bugs remain present.
  *
  *   unmounted → entering → mounted → exiting → unmounted
  *
@@ -17,15 +16,13 @@
  * child. No wrapper element is rendered — the child itself lands in the DOM
  * with its own props and ref preserved.
  *
- * **STATUS: greenfield — zero consumers yet.** Adoption is Phase 3 of the
- * audit plan; the three legacy patterns above are all still live. Migration
- * is NOT a mechanical import swap. Two things every migration must reconcile:
+ * Further adoption is not a mechanical import swap. Two things each migration
+ * must reconcile:
  *
- * 1. **`data-state` vocabulary.** Presence stamps the machine's states —
- *    `"entering"` / `"mounted"` / `"exiting"` — but every existing consumer
- *    and its selectors in `styles.css` key enter/exit keyframes off
- *    `data-state="open"` / `"closed"`. Each migrated component's CSS must be
- *    rewritten to the machine's vocabulary in the same change.
+ * 1. **`data-state` vocabulary.** Presence stamps `"entering"`, `"mounted"`,
+ *    and `"exiting"`. DisclosureGroup's content CSS already uses these states;
+ *    consumers still using `"open"` / `"closed"` must align their own animation
+ *    selectors as part of any future migration.
  * 2. **Layered animations settle early.** `entering → mounted` (and
  *    `exiting → unmounted`) advance on the FIRST `animationend` targeting the
  *    presented node. A consumer running two simultaneous animations on that

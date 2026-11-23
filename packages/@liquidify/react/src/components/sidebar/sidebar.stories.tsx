@@ -35,6 +35,7 @@ export const Default: Story = {
                 variant="rounded"
                 icon={<Icon name="search" />}
                 clearable
+                clearLabel="Clear documentation search"
               />
             </Sidebar.Header>
             <Sidebar.Section label="Documentation">
@@ -77,8 +78,8 @@ function ControlledExample() {
         </Sidebar.Group>
       </Sidebar>
       <Caption>Selection: {value ?? "none"}</Caption>
-      <Button onPress={() => setValue(null)}>Clear selection</Button>
-      <Button onPress={() => setExpanded((current) => !current)}>Toggle collections</Button>
+      <Button onClick={() => setValue(null)}>Clear selection</Button>
+      <Button onClick={() => setExpanded((current) => !current)}>Toggle collections</Button>
     </Stack>
   )
 }

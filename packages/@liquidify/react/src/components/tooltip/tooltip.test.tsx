@@ -14,7 +14,7 @@
  */
 
 /// <reference types="@testing-library/jest-dom" />
-import { cleanup, fireEvent, render, screen } from "@testing-library/react"
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import type { ReactElement } from "react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { describeControlledStateContract } from "../../shared/use-controllable-state.matrix"
@@ -187,12 +187,18 @@ describe("Tooltip — hide triggers (WCAG 1.4.13)", () => {
   })
 
   it("hides once the pointer leaves both the trigger and the panel", () => {
-    render(<Tooltip trigger={trigger} label="Helpful text" defaultOpen />)
-    const button = screen.getByRole("button", { name: "Info" })
-    const panel = screen.getByRole("tooltip")
-    fireEvent.pointerLeave(button)
-    fireEvent.pointerLeave(panel)
-    expect(screen.queryByRole("tooltip")).not.toBeInTheDocument()
+    vi.useFakeTimers()
+    try {
+      render(<Tooltip trigger={trigger} label="Helpful text" defaultOpen />)
+      const button = screen.getByRole("button", { name: "Info" })
+      const panel = screen.getByRole("tooltip")
+      fireEvent.pointerLeave(button)
+      fireEvent.pointerLeave(panel)
+      act(() => vi.advanceTimersByTime(200))
+      expect(screen.queryByRole("tooltip")).not.toBeInTheDocument()
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it("never auto-hides on a timeout (persistent)", () => {
@@ -377,4 +383,217 @@ describeControlledStateContract<boolean>({
       interact: requestOpen,
     },
   ],
+})
+
+describe("Tooltip — P2 description and input ownership", () => {
+  it("preserves persistent description tokens on closed/open/hidden transitions", () => {
+    const { rerender } = render(
+      <Tooltip
+        trigger={
+          <button type="button" aria-describedby="help error help">
+            Info
+          </button>
+        }
+        label="Tip"
+        open={false}
+      />,
+    )
+    const button = screen.getByRole("button")
+    expect(button).toHaveAttribute("aria-describedby", "help error help")
+    rerender(
+      <Tooltip
+        trigger={
+          <button type="button" aria-describedby="help error">
+            Info
+          </button>
+        }
+        label="Tip"
+        open
+      />,
+    )
+    const panel = screen.getByRole("tooltip")
+    expect(button.getAttribute("aria-describedby")?.split(/\s+/)).toEqual(["help", "error", panel.id])
+    rerender(
+      <Tooltip
+        trigger={
+          <button type="button" aria-describedby="updated">
+            Info
+          </button>
+        }
+        label="Tip"
+        open={false}
+      />,
+    )
+    expect(button).toHaveAttribute("aria-describedby", "updated")
+  })
+  it("preserves changing consumer descriptions while open and removes only its token", async () => {
+    const { rerender } = render(
+      <Tooltip
+        trigger={
+          <button type="button" aria-describedby="help">
+            Info
+          </button>
+        }
+        label="Tip"
+        open
+      />,
+    )
+    const panelId = screen.getByRole("tooltip").id
+    rerender(
+      <Tooltip
+        trigger={
+          <button type="button" aria-describedby="new-help error">
+            Info
+          </button>
+        }
+        label="Tip"
+        open
+      />,
+    )
+    await act(async () => {})
+    const button = screen.getByRole("button")
+    expect(button).toHaveAttribute("aria-describedby", `new-help error ${panelId}`)
+    rerender(
+      <Tooltip
+        trigger={
+          <button type="button" aria-describedby="new-help error">
+            Info
+          </button>
+        }
+        label="Tip"
+        open={false}
+      />,
+    )
+    expect(button).toHaveAttribute("aria-describedby", "new-help error")
+  })
+  it("keeps focused help when pointer leaves and keeps hovered help on blur", () => {
+    vi.useFakeTimers()
+    try {
+      render(<Tooltip trigger={trigger} label="Tip" delay={0} />)
+      const button = screen.getByRole("button")
+      fireEvent.focus(button)
+      fireEvent.pointerLeave(button)
+      act(() => vi.advanceTimersByTime(200))
+      expect(screen.getByRole("tooltip")).toBeInTheDocument()
+      fireEvent.pointerEnter(button)
+      fireEvent.blur(button)
+      act(() => vi.advanceTimersByTime(200))
+      expect(screen.getByRole("tooltip")).toBeInTheDocument()
+      fireEvent.pointerLeave(button)
+      act(() => vi.advanceTimersByTime(200))
+      expect(screen.queryByRole("tooltip")).not.toBeInTheDocument()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+  it("Escape stays dismissed until a new focus/hover interaction", () => {
+    vi.useFakeTimers()
+    try {
+      render(<Tooltip trigger={trigger} label="Tip" delay={0} />)
+      const button = screen.getByRole("button")
+      fireEvent.focus(button)
+      fireEvent.keyDown(document, { key: "Escape" })
+      fireEvent.pointerEnter(button)
+      act(() => vi.advanceTimersByTime(200))
+      expect(screen.queryByRole("tooltip")).not.toBeInTheDocument()
+      fireEvent.pointerLeave(button)
+      fireEvent.blur(button)
+      fireEvent.focus(button)
+      expect(screen.getByRole("tooltip")).toBeInTheDocument()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+})
+
+it("P2 O-08 clears old focus/hover ownership on actual trigger replacement", () => {
+  vi.useFakeTimers()
+  try {
+    const view = render(
+      <Tooltip
+        trigger={
+          <button type="button" key="old">
+            Old trigger
+          </button>
+        }
+        label="Tip"
+        delay={0}
+      />,
+    )
+    fireEvent.focus(screen.getByRole("button", { name: "Old trigger" }))
+    fireEvent.pointerEnter(screen.getByRole("button", { name: "Old trigger" }))
+    act(() => vi.advanceTimersByTime(1))
+    expect(screen.getByRole("tooltip")).toBeInTheDocument()
+    view.rerender(
+      <Tooltip
+        trigger={
+          <button type="button" key="new">
+            New trigger
+          </button>
+        }
+        label="Tip"
+        delay={0}
+      />,
+    )
+    expect(screen.queryByRole("tooltip")).not.toBeInTheDocument()
+    fireEvent.focus(screen.getByRole("button", { name: "New trigger" }))
+    expect(screen.getByRole("tooltip")).toBeInTheDocument()
+    view.rerender(
+      <Tooltip
+        trigger={
+          <button type="button" key="new">
+            New trigger
+          </button>
+        }
+        label="Tip"
+        delay={20}
+      />,
+    )
+    fireEvent.pointerLeave(screen.getByRole("button", { name: "New trigger" }))
+    act(() => vi.advanceTimersByTime(200))
+    expect(screen.getByRole("tooltip")).toBeInTheDocument()
+  } finally {
+    vi.useRealTimers()
+  }
+})
+
+describe("Tooltip approved invalid delay policy", () => {
+  it.each([-1, Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY, 2_147_483_648])(
+    "uses 500ms for invalid delay %s",
+    (delay) => {
+      vi.useFakeTimers()
+      try {
+        stubMatchMedia()
+        render(<Tooltip trigger={trigger} label="Helpful text" delay={delay} />)
+        fireEvent.pointerEnter(screen.getByRole("button", { name: "Info" }))
+        act(() => vi.advanceTimersByTime(499))
+        expect(screen.queryByRole("tooltip")).not.toBeInTheDocument()
+        act(() => vi.advanceTimersByTime(1))
+        expect(screen.getByRole("tooltip")).toBeInTheDocument()
+      } finally {
+        vi.useRealTimers()
+        vi.unstubAllGlobals()
+      }
+    },
+  )
+  it("retains zero and fractional finite millisecond delays", () => {
+    vi.useFakeTimers()
+    try {
+      stubMatchMedia()
+      const view = render(<Tooltip trigger={trigger} label="Helpful text" delay={12.5} />)
+      fireEvent.pointerEnter(screen.getByRole("button", { name: "Info" }))
+      act(() => vi.advanceTimersByTime(11))
+      expect(screen.queryByRole("tooltip")).not.toBeInTheDocument()
+      act(() => vi.advanceTimersByTime(2))
+      expect(screen.getByRole("tooltip")).toBeInTheDocument()
+      view.unmount()
+      render(<Tooltip trigger={trigger} label="Immediate" delay={0} />)
+      fireEvent.pointerEnter(screen.getByRole("button", { name: "Info" }))
+      act(() => vi.advanceTimersByTime(0))
+      expect(screen.getByRole("tooltip")).toHaveTextContent("Immediate")
+    } finally {
+      vi.useRealTimers()
+      vi.unstubAllGlobals()
+    }
+  })
 })

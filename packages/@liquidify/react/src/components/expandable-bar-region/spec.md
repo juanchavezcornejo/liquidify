@@ -9,6 +9,14 @@ Reveal arbitrary bar controls without imposing their action behavior.
 GlassMorphGroup with stable trigger and persistent item content.
 Ref forwards to the primary DOM element. Multiple-element composition rejects asChild.
 
+### State, action labels and native element ownership
+
+The accepted `open/defaultOpen` pair remains compatible: supplied open wins, including false, and defaultOpen seeds uncontrolled state once. Callbacks are optional requests; a controlled readonly region remains valid. Keep the selected mode stable after mount. Existing exclusive state contracts on navigation containers and Table remain separate.
+
+`actionLabels={{ expand, close }}` supplies complete accessible action names verbatim; it does not alter the visible label or infer a language. Localized callers should supply both complete names, preserving spelling/case/proper names. When omitted, the legacy English `Expand`/`Close` plus lowercased label naming remains unchanged for compatibility. A custom trigger may still override aria-label after spreading the supplied props.
+
+The native root `div` (GlassMorphGroup) receives ref, className and supported native attributes, including id and ARIA. Its role defaults to group, and its default accessible name is label; explicit root naming remains authoritative. Root events remain on this wrapper: the internal focus/blur/Escape handling composes caller handlers, while a custom trigger's supplied ref/press/ARIA target its Button. Item controls retain their own attributes/events. The component owns the content ID and trigger aria-controls relation; root naming does not implicitly rename arbitrary child controls.
+
 ## Variants
 
 side top/bottom (default bottom); arrangement stack/row (default stack); animated defaults true.

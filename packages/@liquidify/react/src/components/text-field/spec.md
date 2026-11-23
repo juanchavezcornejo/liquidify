@@ -35,11 +35,11 @@ the outer cancel button are not part of that surface (see Out of scope).
 line (SwiftUI `TextField(_:text:axis: .vertical)`). It keeps everything that
 makes a field a field: the variant family, the leading `icon`, the `clearable`
 affordance, and the field track geometry; it simply grows within its
-`lineLimit` range instead of scrolling one row. Use `<TextEditor>` for a
+`minLines` / `maxLines` range instead of scrolling one row. Use `<TextEditor>` for a
 *document region* — a dedicated long-form editing surface (SwiftUI's separate
 `TextEditor` view): no variant family, no icon or clear slot, no `secure`, the
 larger `--lq-radius-18` panel, and an optional user resize handle. The two
-share the `sizing` / `lineLimit` height vocabulary and the internal glass
+share the `sizing` / `minLines` / `maxLines` height vocabulary and the internal glass
 text-surface machinery (`src/shared/text-surface.ts`), but neither is a style
 or a mode of the other — SwiftUI ships them as two views, and so does this
 library.
@@ -82,7 +82,7 @@ Inside the root, the field shell and up to three children of its own:
    is neither `disabled` nor `readOnly`. It renders the `xmark.circle.fill`
    shape: a filled disc in the field's own ink with the `×` masked out of it, so
    the glass reads through the stroke. Its accessible name is `clearLabel`
-   (default `"Clear text"`); the SVG is `aria-hidden`. Pressing it sets
+   (required when `clearable` is true); the SVG is `aria-hidden`. Pressing it sets
    the value to `""`, fires `onChange("")` then `onClear()`, and returns focus
    to the native element. The browser's own `<input type="search">` cancel
    button is suppressed (`::-webkit-search-cancel-button { appearance: none }`)
@@ -143,7 +143,7 @@ reserve it for hero fields.
 `TextFieldProps` is a discriminated union — `TextFieldSingleLineProps |
 TextFieldMultilineProps` on the `multiline` discriminant (charter §6 rule 2: a
 behavioural mode is a union, never a `variant` value). `secure` / `pattern`
-live on the single-line branch only; `sizing` / `lineLimit` live on the
+live on the single-line branch only; `sizing` / `minLines` / `maxLines` live on the
 multiline branch only — the earlier flat interface silently accepted and
 ignored the wrong-branch combination (audit §6.6 P1.6); now it is a type
 error. `ref` narrows per branch (see Anatomy). `asChild` is not on the public
@@ -159,13 +159,13 @@ inherited.
 | `SecureField(_:text:)` | `secure?: boolean` (single-line branch only) | Masked-dot rendering; renders as `<input type="password">`. Same rounded shell as the default variant. Combining with `multiline` is now a type error. Wins over `type` when both are supplied (`secure` is the SwiftUI-sourced prop; `type` is the native escape hatch). |
 | `.keyboardType` / `UISearchTextField` / native `<input type>` | `type?: "text" \| "search" \| "email" \| "tel" \| "url" \| "password"` (single-line branch only) | The native `type` attribute, default `"text"`. `"search"` is what makes a TextField a search field for AT and for platform affordances (the browser's own cancel button is suppressed in CSS so `clearable` is the single clear affordance). Independent of `inputMode`, which only hints the on-screen keyboard. `secure` takes precedence (`secure` → `type="password"` regardless). Not on the multiline branch — a `<textarea>` has no `type`. |
 | `Label(_:systemImage:)` inside the field / `.searchable` magnifier | `icon?: ReactNode` | Optional decorative leading node, rendered `aria-hidden` in `.lq-text-field-icon` (the `Label` / `EmptyState` icon convention). Never the accessible name — pass `aria-label` separately. Available on both branches. |
-| `.searchable` in-field clear / `UISearchTextField.clearButtonMode` | `clearable?: boolean` + `onClear?()` + `clearLabel?: string` | `clearable` (default `false`) enables the trailing clear button; it renders only while the value is non-empty and the field is neither `disabled` nor `readOnly`. Pressing it commits `""` through the controlled triad (`onChange("")`), then fires `onClear()`, then refocuses the field. `clearLabel` is its accessible name, default `"Clear text"`. Available on both branches. |
+| `.searchable` in-field clear / `UISearchTextField.clearButtonMode` | `clearable: true` requires `clearLabel: string`; `onClear?()` | `clearable` defaults to `false`. The clear button renders only while the value is non-empty, editable, and has a nonempty `clearLabel`. Pressing it commits `""` through the controlled triad (`onChange("")`), then fires `onClear()`, then refocuses the field. Available on both branches. |
 | `.onSubmit { … }` | `onSubmit?(value: string)` (single-line branch only) | Fires with the current value when `Enter` is pressed on a single-line field — the search-submit affordance. Native form submission is unaffected (the handler does not `preventDefault`). Never fires while `disabled`; never on the multiline branch, where `Enter` inserts a newline. |
 | — (low-level native passthrough) | `onKeyDown?(event)` | Raw `KeyboardEvent` passthrough on the branch's concrete element, called **before** the component's own `Enter` / `Escape` handling; calling `event.preventDefault()` in it suppresses that handling. Never fires while `disabled`. |
 | — (no SwiftUI textarea pattern) | `pattern?: string` (single-line branch only) | Native validation `RegExp` source passthrough. |
 | `TextField(…, axis: .vertical)` | `multiline?: false` (single-line) \| `multiline: true` (multiline) | The union discriminant. Vertical-growing field; `multiline: true` renders as `<textarea>` and narrows `ref` to `Ref<HTMLTextAreaElement>`. |
-| `.lineLimit(2...4)` | `lineLimit?: { min: number; max: number }` (multiline branch only) | Row-range bound; demo uses `min: 2, max: 4`. **Sanitised at render**: a non-finite bound falls back to the `{2,4}` default, both bounds floor to an integer and clamp to a minimum of 1, and an inverted range (`min > max`) dev-warns once and clamps `max` up to `min` (audit §6.6 P2 — previously passed straight to `rows` + CSS vars unsanitised). |
-| `.lineLimit(_:reservesSpace:)` / CSS `field-sizing` | `sizing?: "fixed" \| "relative" \| "content"` (multiline branch only) | Multiline height behaviour: `fixed` locks to `lineLimit.min` rows; `relative` grows `min`→`max` then scrolls (default); `content` grows to fit all content. Resolved via `data-sizing` in CSS, stamped **only when `multiline`** (previously stamped, meaninglessly, on every field — audit §6.6 P2). Values mirror `.lineLimit(reservesSpace:)` / CSS `field-sizing`, not the `ControlSize` scale. |
+| `.lineLimit(2...4)` | `minLines?: number` + `maxLines?: number` (multiline branch only) | Optional independent bounds; omitted bounds are unlimited. Supplied values are normalized to finite whole numbers of at least one; non-finite values are omitted and an inverted range raises `maxLines` to `minLines` with a development warning (audit §6.6 P2 — previously passed straight to `rows` + CSS vars unsanitised). |
+| `.lineLimit(_:reservesSpace:)` / CSS `field-sizing` | `sizing?: "fixed" \| "relative" \| "content"` (multiline branch only) | Multiline height behaviour: `fixed` locks to `minLines` or the native textarea height; `relative` grows without a cap by default and scrolls after `maxLines` when supplied; `content` grows to fit all content. Resolved via `data-sizing` in CSS, stamped only when `multiline`. Values mirror `.lineLimit(reservesSpace:)` / CSS `field-sizing`, not the `ControlSize` scale. |
 | — (web layout axis, no SwiftUI source) | `distribution?: "fill" \| "fit"` | Root layout: `fill` (default) fills the container width; `fit` hugs its content. Renamed from `display`/`data-display` (charter §5): the fill/hug axis has exactly one name across the catalog, `distribution`, with `NSSegmentedControl.Distribution` pedigree — `display` collided with the CSS property and had none. Resolved via `data-distribution` in CSS. |
 | `.disabled(true)` | `disabled?: boolean` | Inherited from `ControlProps`; uses native `disabled` attribute on the inner element (Shape N, charter §3). |
 | — (native form passthroughs) | `autoComplete?`, `inputMode?`, `readOnly?`, `maxLength?`, `minLength?` | React-DOM camelCase native passthroughs (audit §6.6 P1.6 — previously absent). `readOnly` hard-suppresses `onChange` in the component itself (charter §3), not only via the native attribute. |
@@ -271,6 +271,11 @@ seam to route — the field renders on the same `body` type-ramp token trio as
   `Escape` is left entirely to the platform. Both are suppressed while
   `disabled` or `readOnly`. A caller's `onKeyDown` runs first and can veto
   either by calling `preventDefault`.
+  During IME composition (native `isComposing`, or the browser's `keyCode=229`
+  confirmation fallback), internal Enter-submit and Escape-clear are skipped.
+  The native `onKeyDown` observer still runs first, and the component leaves the
+  native default untouched. After composition ends, ordinary Enter submits the
+  committed string and ordinary Escape follows the existing clear contract.
 - **Clear:** with `clearable`, pressing the trailing button (pointer, `Enter`,
   or `Space` — it is a real `<button>`) commits `""` through the controlled
   triad, fires `onClear()`, and moves focus back to the native element so the
@@ -278,7 +283,7 @@ seam to route — the field renders on the same `body` type-ramp token trio as
   disappears only when the parent commits the empty `value`, like every other
   controlled write (ADR-0015).
 - **Multiline grow:** when `multiline={true}` the `<textarea>` grows vertically
-  between the sanitised `lineLimit.min` and `lineLimit.max` rows as content
+  from the native textarea height to `maxLines` if supplied as content
   wraps (the SwiftUI `.lineLimit(2...4)` analogue). `data-sizing` is stamped
   only when `multiline` — it is meaningless on a single-line field and no
   longer appears there (audit §6.6 P2). Height transition respects
@@ -312,8 +317,8 @@ seam to route — the field renders on the same `body` type-ramp token trio as
   submits the enclosing form (native default, never prevented) and fires
   `onSubmit`; `Escape` clears a non-empty `clearable` field. The clear button
   is a real `<button type="button">`, so `Enter` / `Space` activate it natively.
-- **Clear button semantics:** `aria-label={clearLabel}` (default
-  `"Clear text"`) carries its name; the `×` glyph is `aria-hidden`. It sits
+- **Clear button semantics:** a nonempty `clearLabel` is required with
+  `clearable={true}` and supplies `aria-label`; the `×` glyph is `aria-hidden`. It sits
   after the field in DOM and tab order, and disappears from both when the value
   is empty. Focus returns to the field on activation, so the focus point is
   never destroyed by the element that removed itself.
@@ -428,7 +433,7 @@ demo-app (ADR-0027).
 uses the adaptive translucent fill (near-white light / near-black dark) with a
 hairline separator border. Touch hit target is 44pt via `--lq-hit-target-touch`.
 Secure fields render platform masked dots. Multiline uses `<textarea>` with
-`lineLimit`-driven resize.
+`minLines` / `maxLines`-driven resize.
 
 **macOS (HIG: Text Fields — macOS):** the field shell uses the same token set;
 the macOS system renders the caret and focus ring using platform conventions.

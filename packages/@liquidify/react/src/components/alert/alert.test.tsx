@@ -5,12 +5,12 @@
  * `.alert(_:isPresented:actions:message:)`. It composes the `Overlay` scaffold
  * (scrim + centering + focus trap + dismissal) and owns the card content: a
  * bold title, an optional secondary message, an optional accessory slot, and a
- * row of role-coded action buttons that run `onPress` then close.
+ * row of role-coded action buttons that run `onClick` then close.
  *
  * Coverage target (ADR-0002): 100% line.
  *
  * Mutation probe (ADR-0002): drop the `setOpen(false)` after an action's
- * `onPress` (leave it open) — the "pressing an action closes the alert" test
+ * `onClick` (leave it open) — the "pressing an action closes the alert" test
  * goes red.
  *
  * Phase 3 migration (LQ-747): `AlertAction` gains a required, consumer-supplied
@@ -119,19 +119,24 @@ describe("Alert — actions", () => {
     expect(screen.getByRole("button", { name: "OK" })).not.toHaveAttribute("data-role")
   })
 
-  it("runs onPress then closes when an action is pressed (uncontrolled)", () => {
-    const onPress = vi.fn()
+  it("runs onClick then closes when an action is pressed (uncontrolled)", () => {
+    const actionClick = vi.fn()
     const onOpenChange = vi.fn()
     render(
-      <Alert title="Saved" actions={[{ id: "ok", label: "OK", onPress }]} defaultOpen onOpenChange={onOpenChange} />,
+      <Alert
+        title="Saved"
+        actions={[{ id: "ok", label: "OK", onClick: actionClick }]}
+        defaultOpen
+        onOpenChange={onOpenChange}
+      />,
     )
     fireEvent.click(screen.getByRole("button", { name: "OK" }))
-    expect(onPress).toHaveBeenCalledOnce()
+    expect(actionClick).toHaveBeenCalledOnce()
     expect(onOpenChange).toHaveBeenCalledWith(false)
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
   })
 
-  it("an action without onPress still closes", () => {
+  it("an action without onClick still closes", () => {
     render(<Alert title="Saved" actions={[{ id: "ok", label: "OK" }]} defaultOpen />)
     fireEvent.click(screen.getByRole("button", { name: "OK" }))
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
@@ -150,8 +155,8 @@ describe("Alert — collection identity", () => {
       <Alert
         title="Retry?"
         actions={[
-          { id: "retry-fast", label: "Retry", onPress: a },
-          { id: "retry-slow", label: "Retry", onPress: b },
+          { id: "retry-fast", label: "Retry", onClick: a },
+          { id: "retry-slow", label: "Retry", onClick: b },
         ]}
         defaultOpen
       />,
@@ -164,7 +169,7 @@ describe("Alert — collection identity", () => {
       args.some((arg) => typeof arg === "string" && arg.includes("same key")),
     )
     expect(collided).toBe(false)
-    // Each row is independently wired to its own onPress.
+    // Each row is independently wired to its own onClick.
     fireEvent.click(buttons[0] as HTMLElement)
     expect(a).toHaveBeenCalledOnce()
     expect(b).not.toHaveBeenCalled()
@@ -476,19 +481,19 @@ describe("Alert — disabled actions", () => {
     expect(button).not.toHaveAttribute("aria-disabled")
   })
 
-  it("a disabled action neither fires onPress nor closes", () => {
-    const onPress = vi.fn()
+  it("a disabled action neither fires onClick nor closes", () => {
+    const actionClick = vi.fn()
     const onOpenChange = vi.fn()
     render(
       <Alert
         title="Saved"
-        actions={[{ id: "ok", label: "OK", disabled: true, onPress }]}
+        actions={[{ id: "ok", label: "OK", disabled: true, onClick: actionClick }]}
         defaultOpen
         onOpenChange={onOpenChange}
       />,
     )
     fireEvent.click(screen.getByRole("button", { name: "OK" }))
-    expect(onPress).not.toHaveBeenCalled()
+    expect(actionClick).not.toHaveBeenCalled()
     expect(onOpenChange).not.toHaveBeenCalled()
     expect(screen.getByRole("dialog")).toBeInTheDocument()
   })
@@ -518,21 +523,26 @@ describe("Alert — disabled actions", () => {
 // 6c. Callback contract (order + arity, charter §8)
 // ---------------------------------------------------------------------------
 describe("Alert — callback contract", () => {
-  it("an action press fires onPress once, THEN onOpenChange(false) once, in that order", () => {
+  it("an action press fires onClick once, THEN onOpenChange(false) once, in that order", () => {
     const order: string[] = []
-    const onPress = vi.fn(() => order.push("press"))
+    const actionClick = vi.fn(() => order.push("press"))
     const onOpenChange = vi.fn(() => order.push("open"))
     render(
-      <Alert title="Saved" actions={[{ id: "ok", label: "OK", onPress }]} defaultOpen onOpenChange={onOpenChange} />,
+      <Alert
+        title="Saved"
+        actions={[{ id: "ok", label: "OK", onClick: actionClick }]}
+        defaultOpen
+        onOpenChange={onOpenChange}
+      />,
     )
     fireEvent.click(screen.getByRole("button", { name: "OK" }))
-    expect(onPress).toHaveBeenCalledOnce()
+    expect(actionClick).toHaveBeenCalledOnce()
     expect(onOpenChange).toHaveBeenCalledOnce()
     expect(onOpenChange).toHaveBeenCalledWith(false)
     expect(order).toEqual(["press", "open"])
   })
 
-  it("Escape fires onOpenChange(false) once and no onPress", () => {
+  it("Escape fires onOpenChange(false) once and no onClick", () => {
     const onOpenChange = vi.fn()
     render(<Alert title="Saved" actions={[{ id: "ok", label: "OK" }]} defaultOpen onOpenChange={onOpenChange} />)
     fireEvent.keyDown(document, { key: "Escape" })

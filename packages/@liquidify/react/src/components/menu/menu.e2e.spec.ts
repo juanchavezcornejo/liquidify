@@ -190,3 +190,61 @@ test.describe("Menu", () => {
     })
   })
 })
+
+test.describe("Menu recursive drill-in", () => {
+  const recursiveStory = "/iframe.html?id=controls-menu--recursive&viewMode=story"
+  const openDeepest = async (page: import("@playwright/test").Page): Promise<void> => {
+    await page.goto(recursiveStory)
+    await page.getByRole("button", { name: "Recursive commands", exact: true }).click()
+    await page.getByRole("menuitem", { name: "More", exact: true }).press("Enter")
+    await expect(page.getByRole("menuitem", { name: "Deeper", exact: true })).toBeFocused()
+    await page.keyboard.press("Space")
+    await expect(page.getByRole("menuitem", { name: "Deepest", exact: true })).toBeFocused()
+    await page.keyboard.press("ArrowRight")
+    await expect(page.getByRole("menuitem", { name: "First", exact: true })).toBeFocused()
+  }
+
+  test("recursive sections/submenus preserve boundaries, parent focus and one command activation", {
+    tag: "@browser-matrix",
+  }, async ({ page }) => {
+    await openDeepest(page)
+    await page.keyboard.press("End")
+    await expect(page.getByRole("menuitem", { name: "Last", exact: true })).toBeFocused()
+    await page.keyboard.press("Home")
+    await expect(page.getByRole("menuitem", { name: "First", exact: true })).toBeFocused()
+    await page.keyboard.press("ArrowLeft")
+    await expect(page.getByRole("menuitem", { name: "Deepest", exact: true })).toBeFocused()
+    await page.keyboard.press("ArrowLeft")
+    await expect(page.getByRole("menuitem", { name: "Deeper", exact: true })).toBeFocused()
+    await page.keyboard.press("ArrowLeft")
+    await expect(page.getByRole("menuitem", { name: "More", exact: true })).toBeFocused()
+    await page.keyboard.press("ArrowRight")
+    await page.keyboard.press("ArrowRight")
+    await page.keyboard.press("ArrowRight")
+    await expect(page.getByRole("menuitem", { name: "First", exact: true })).toBeFocused()
+    await page.keyboard.press("Enter")
+    await expect(page.getByRole("menu")).toHaveCount(0)
+    await expect(page.getByText("Selections: 1", { exact: true })).toBeVisible()
+    await expect(page.getByRole("button", { name: "Recursive commands", exact: true })).toHaveAttribute(
+      "aria-expanded",
+      "false",
+    )
+  })
+
+  test("live nested collection removal restores a valid row and nearest surviving parent", {
+    tag: "@browser-matrix",
+  }, async ({ page }) => {
+    await openDeepest(page)
+    // Model an external collection update without moving focus to the controls.
+    await page
+      .getByRole("button", { name: "Remove first child", exact: true })
+      .evaluate((button) => (button as HTMLButtonElement).click())
+    await expect(page.getByRole("menuitem", { name: "Last", exact: true })).toBeFocused()
+    await page
+      .getByRole("button", { name: "Remove deepest submenu", exact: true })
+      .evaluate((button) => (button as HTMLButtonElement).click())
+    await expect(page.getByRole("menuitem", { name: "Fallback", exact: true })).toBeFocused()
+    await page.keyboard.press("ArrowLeft")
+    await expect(page.getByRole("menuitem", { name: "Deeper", exact: true })).toBeFocused()
+  })
+})

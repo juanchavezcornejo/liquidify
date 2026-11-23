@@ -44,7 +44,7 @@ it("uses localized labels for both default sidebar toggle states", () => {
 
 function Commands({ target }: { target: "top" | "bottom" }) {
   const layout = useAdaptiveLayoutContext()
-  return <Button onPress={() => layout?.requestBarState(target, "minimized")}>Minimize</Button>
+  return <Button onClick={() => layout?.requestBarState(target, "minimized")}>Minimize</Button>
 }
 
 for (const target of ["top", "bottom"] as const) {
@@ -184,7 +184,7 @@ describe("NavigationSplitView composition", () => {
       <NavigationSplitView
         ref={root}
         contentProps={{ ref: content, onScroll: scroll }}
-        topBar={{ start: (layout) => <Button onPress={() => layout?.setSidebarOpen(false)}>Close panel</Button> }}
+        topBar={{ start: (layout) => <Button onClick={() => layout?.setSidebarOpen(false)}>Close panel</Button> }}
         sidebar={<input aria-label="Draft" defaultValue="seed" onChange={change} />}
       >
         <p>Content</p>
@@ -327,7 +327,7 @@ describe("headless layout policies", () => {
         <AdaptiveLayoutProvider controller={controller}>
           <section {...controller.getRootProps()}>
             <main {...controller.getScrollProps()}>
-              <Button onPress={() => setOpen(true)}>Edit</Button>
+              <Button onClick={() => setOpen(true)}>Edit</Button>
               {open && createPortal(<Editor />, document.body)}
             </main>
           </section>
@@ -435,12 +435,12 @@ it("uses three semantic columns in compact stack mode, restores focus on back, a
       topBar={null}
       bottomBar={null}
       sidebar={(navigation) => (
-        <Button onPress={() => navigation.setPreferredCompactColumn("content")}>Open folder</Button>
+        <Button onClick={() => navigation.setPreferredCompactColumn("content")}>Open folder</Button>
       )}
       content={(navigation) => (
         <>
           <h2 tabIndex={-1}>Documents</h2>
-          <Button onPress={() => navigation.setPreferredCompactColumn("detail")}>Open document</Button>
+          <Button onClick={() => navigation.setPreferredCompactColumn("detail")}>Open document</Button>
         </>
       )}
     >
@@ -506,7 +506,7 @@ it("supports independent uncontrolled compact modal state and respects controlle
       compactPresentation="modal"
       compactSidebar="Navigation content"
       topBar={{
-        start: (navigation) => <Button onPress={() => navigation.setCompactOpen(true)}>Open navigation</Button>,
+        start: (navigation) => <Button onClick={() => navigation.setCompactOpen(true)}>Open navigation</Button>,
       }}
       onCompactOpenChange={onCompactOpenChange}
     >
@@ -608,7 +608,7 @@ it("provides nested split-view commands through context without exposing a contr
   function Nested() {
     const controller = useNavigationSplitViewContext()
     return controller ? (
-      <Button onPress={() => controller.setPreferredCompactColumn("detail")}>Open from context</Button>
+      <Button onClick={() => controller.setPreferredCompactColumn("detail")}>Open from context</Button>
     ) : (
       <p>No split view</p>
     )
@@ -679,4 +679,58 @@ it("does not reuse a visibility request when a later column change hides the sid
     current: false,
     reason: "controlled",
   })
+})
+
+for (const callerInert of [false, true]) {
+  for (const hidden of [false, true]) {
+    it(`retains caller sidebar inert=${callerInert} while shell hidden=${hidden}`, () => {
+      render(
+        <NavigationSplitView
+          sidebar={<button type="button">Sidebar field</button>}
+          sidebarContentProps={{ inert: callerInert }}
+          value={hidden ? "detailOnly" : "all"}
+        >
+          Detail
+        </NavigationSplitView>,
+      )
+      const sidebar = document.querySelector(".lq-adaptive-primary")
+      expect(sidebar?.hasAttribute("inert")).toBe(callerInert || hidden)
+    })
+  }
+}
+
+for (const explicit of [false, true]) {
+  it(`does not allocate a missing sidebar (explicit=${explicit}) or alter the saved visibility`, () => {
+    const change = vi.fn()
+    render(
+      <NavigationSplitView
+        value="all"
+        onChange={change}
+        content="Middle"
+        {...(explicit ? { showSidebar: false, sidebar: "Unused sidebar" } : {})}
+      >
+        Detail
+      </NavigationSplitView>,
+    )
+    expect(document.querySelector(".lq-adaptive-app")).toHaveAttribute("data-sidebar-hidden", "true")
+    expect(document.querySelector(".lq-adaptive-app")).toHaveAttribute("data-column-visibility", "all")
+    expect(screen.queryByRole("complementary")).toBeNull()
+    expect(change).not.toHaveBeenCalled()
+  })
+}
+
+it("localizes the minimized navigation action independently of its visible compact label", () => {
+  render(
+    <NavigationSplitView
+      navigation={<Button>Inicio</Button>}
+      bottomBar={{ defaultState: "minimized" }}
+      compactNavigation={{ label: "Menú", expandLabel: "Mostrar navegación" }}
+    >
+      Detalle
+    </NavigationSplitView>,
+  )
+  const trigger = screen.getByRole("button", { name: "Mostrar navegación" })
+  expect(trigger).toHaveTextContent("Menú")
+  fireEvent.click(trigger)
+  expect(document.querySelector(".lq-adaptive-app")).toHaveAttribute("data-bottom-state", "expanded")
 })

@@ -1959,6 +1959,7 @@
 .lq-toggle:focus-visible,
 .lq-slider:focus-visible .lq-slider-track,
 .lq-stepper:focus-visible .lq-stepper-capsule,
+.lq-stepper:has(.lq-stepper-segment:focus-visible) .lq-stepper-capsule,
 .lq-disclosure-group-header:focus-visible {
   outline: var(--lq-space-2) solid var(--lq-focus-ring-color, var(--lq-color-accent));
   outline-offset: var(--lq-space-2);
@@ -1968,7 +1969,8 @@
    on their inner rounded surface — so suppress the root's UA default outline
    (otherwise the browser paints its own square focus box on the container). */
 .lq-slider:focus-visible,
-.lq-stepper:focus-visible {
+.lq-stepper:focus-visible,
+.lq-stepper-segment:focus-visible {
   outline: none;
 }
 
@@ -2869,7 +2871,7 @@
  * Multiline height behaviour (the `sizing` prop). One row's height is
  * --lq-font-size-body * --lq-line-height-body (1.25, unitless); the row bounds
  * arrive as the inline --lq-text-field-rows-min / -max custom props the
- * component writes from lineLimit. Auto-grow uses CSS `field-sizing: content`
+ * component writes from the line-bound props. Auto-grow uses CSS `field-sizing: content`
  * (Chromium 123+/Safari 18.4+); where unsupported, the textarea falls back to
  * its `rows={min}` height (≈ fixed). The input has padding:0 (inset lives on
  * the shell), so the row calc needs no padding term. Specificity (0,3,0) beats
@@ -2881,14 +2883,14 @@
 }
 
 .lq-text-field[data-multiline][data-sizing="relative"] .lq-text-field-input {
-  min-height: calc(var(--lq-font-size-body) * var(--lq-line-height-body) * var(--lq-text-field-rows-min, 2));
-  max-height: calc(var(--lq-font-size-body) * var(--lq-line-height-body) * var(--lq-text-field-rows-max, 4));
+  min-height: calc(var(--lq-font-size-body) * var(--lq-line-height-body) * var(--lq-text-field-rows-min));
+  max-height: calc(var(--lq-font-size-body) * var(--lq-line-height-body) * var(--lq-text-field-rows-max));
   /* Sub-floor fallback: rows-min..rows-max box, scroll the overflow (A4). */
   overflow-y: auto;
 }
 
 .lq-text-field[data-multiline][data-sizing="content"] .lq-text-field-input {
-  min-height: calc(var(--lq-font-size-body) * var(--lq-line-height-body) * var(--lq-text-field-rows-min, 2));
+  min-height: calc(var(--lq-font-size-body) * var(--lq-line-height-body) * var(--lq-text-field-rows-min));
   /* Sub-floor fallback: fixed rows-min box, scroll the rest so over-long content
      is never clipped-and-unreachable; @supports below restores auto-grow (A4). */
   overflow-y: auto;
@@ -4500,6 +4502,7 @@
   .lq-toggle:focus-visible,
   .lq-slider:focus-visible .lq-slider-track,
   .lq-stepper:focus-visible .lq-stepper-capsule,
+  .lq-stepper:has(.lq-stepper-segment:focus-visible) .lq-stepper-capsule,
   .lq-segmented-control-label:has(.lq-segmented-control-input:focus-visible),
   .lq-text-field-shell:focus-within,
   .lq-picker-trigger:focus-visible,
@@ -4959,6 +4962,7 @@
 }
 
 .lq-sheet {
+  position: relative;
   /* border-box so the space-20 padding lives INSIDE the 100% width — content-box
      would add it on top, overflowing the right edge and cutting the sheet off. */
   box-sizing: border-box;
@@ -5007,6 +5011,23 @@
   --lq-sheet-corner: var(--lq-radius-22);
 }
 
+/* Full-card hit area beneath the content. Only this surface and the handle
+   disable native panning; putting touch-action on the card would also disable
+   scrolling and zoom gestures in the content, even with a child override. */
+.lq-sheet-drag-area {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  cursor: grab;
+  touch-action: none;
+}
+
+/* Later positioned siblings paint above the hit area and receive content input. */
+.lq-sheet-handle,
+.lq-sheet-content {
+  position: relative;
+}
+
 /* Content fills the space below the handle; centered both axes by default. */
 .lq-sheet-content {
   flex: 1;
@@ -5015,6 +5036,15 @@
   justify-content: center;
   align-items: center;
   text-align: center;
+  /* Empty layout space belongs to the drag area underneath. */
+  pointer-events: none;
+}
+
+/* Keep the original flex layout and make actual children, including bare text,
+   interactive. This boxless wrapper leaves whitespace open to the drag area. */
+.lq-sheet-body {
+  display: contents;
+  pointer-events: auto;
 }
 
 .lq-sheet[data-height="content"] .lq-sheet-content {
@@ -5024,9 +5054,8 @@
   justify-content: flex-start;
 }
 
-/* Drag handle — the dedicated pan region at the top edge that resizes /
-   dismisses the sheet (always rendered; owns the gesture, so the card body is
-   not draggable). `cursor: grab` + `touch-action: none` let a pointer drag
+/* Drag handle — shares the resize / dismiss gesture with the surrounding
+   hit area. `cursor: grab` + `touch-action: none` let a pointer drag
    scroll-free; `flex: none` keeps its height fixed. It centers the grabber pill. */
 .lq-sheet-handle {
   flex: none;
@@ -5038,7 +5067,8 @@
   touch-action: none;
 }
 
-.lq-sheet-handle:active {
+.lq-sheet-handle:active,
+.lq-sheet-drag-area:active {
   cursor: grabbing;
 }
 
@@ -5411,11 +5441,20 @@
   --lq-dialog-w-regular: calc(var(--lq-space-64) * 8);
   --lq-dialog-w-large: calc(var(--lq-space-64) * 11);
 
+  /* Keep the existing content-box widths when they fit, accounting for
+     card padding and the overlay's symmetric viewport breathing room. */
+  max-inline-size: calc(100vi - var(--lq-space-20) * 2 - var(--lq-dialog-pad) * 2);
+  max-block-size: calc(100dvh - var(--lq-space-20) * 2 - var(--lq-dialog-pad) * 2);
   display: flex;
   flex-direction: column;
   gap: var(--lq-space-16);
   padding: var(--lq-dialog-pad);
   border-radius: calc(var(--lq-dialog-pad) + var(--lq-space-20));
+}
+
+/* Fitting cards retain the unclipped glass coat. Only tall cards scroll. */
+.lq-dialog[data-scrollable] {
+  overflow-y: auto;
 }
 
 /* Public size vocab drives the card width. `.lq-dialog[data-size]` follows the
@@ -5424,17 +5463,17 @@
    has no Modal competitor. */
 .lq-dialog[data-size="small"] {
   inline-size: var(--lq-dialog-w-small);
-  min-inline-size: min-content;
+  min-inline-size: 0;
 }
 
 .lq-dialog[data-size="regular"] {
   inline-size: var(--lq-dialog-w-regular);
-  min-inline-size: min-content;
+  min-inline-size: 0;
 }
 
 .lq-dialog[data-size="large"] {
   inline-size: var(--lq-dialog-w-large);
-  min-inline-size: min-content;
+  min-inline-size: 0;
 }
 
 .lq-dialog-header {
@@ -5469,6 +5508,7 @@
 
 .lq-dialog-actions[data-layout="row"] {
   flex-direction: row;
+  flex-wrap: wrap;
 }
 
 /* The action buttons are `<Button variant="plain">` — no capsule glass, no
@@ -5494,9 +5534,10 @@
   transform: scale(var(--lq-motion-hover-scale));
 }
 
-/* Equal-width side-by-side buttons in the two-action row layout. */
+/* Retain flex sharing while intrinsic label minima determine row wrapping. */
 .lq-dialog-actions[data-layout="row"] .lq-dialog-action {
   flex: 1;
+  min-inline-size: min-content;
 }
 
 /* Accessory controls (e.g. TextField) match the buttons: the control's glass
@@ -5647,7 +5688,8 @@
      `padding_symmetry`-ready): the frosted card padding. */
   --lq-popover-pad: var(--lq-space-16);
 
-  min-inline-size: var(--lq-popover-min-width);
+  /* Keep the existing content floor only while the viewport can accommodate it. */
+  min-inline-size: min(var(--lq-popover-min-width), var(--lq-popup-available-width, 100vi));
   /* Override the base Popup panel geometry (space-8 inset, radius-14) with the
      frosted card values — the space-16 inset + radius-22 corner shared with
      Alert / ActionSheet. `.lq-popover` follows `.lq-popup-content` in the
@@ -5657,12 +5699,16 @@
 }
 
 .lq-popover .lq-popup-content-inner {
-  /* The free-form bubble never consumes Popup's stamped available-size clamp,
-     so its content region is not a real scroll container. Firefox rounds a
-     single text line's height up 1px, and axe then flags a "scrollable"
-     region with no keyboard access (scrollable-region-focusable) that cannot
-     actually scroll. `visible` restores the truth: not scrollable. */
+  min-inline-size: 0;
+  /* Emergency prose breaks preserve intrinsic control/icon widths. Explicit pre/nowrap
+     and child component layouts keep their own whitespace and sizing contracts. */
+  overflow-wrap: break-word;
+  /* Fitting glass content stays unclipped, including one-pixel text rounding. */
   overflow-y: visible;
+}
+
+.lq-popover .lq-popup-content-inner[data-scrollable] {
+  overflow-y: auto;
 }
 
 /* ======================================================================== */
@@ -6029,9 +6075,9 @@
 }
 
 /* Title — heading-level, byte-for-byte the same tokens <Text variant="title2"
-   weight="bold" color="primary"> would apply (rendered as a native <h2> so it
-   can carry the id the role="region" aria-labelledby wiring needs — see
-   empty-state.tsx). */
+   weight="bold" color="primary"> would apply. The native heading keeps the
+   component's fixed anatomy and naming ID; headingAs changes only its level.
+   Text also supports IDs and headings — see empty-state.tsx. */
 .lq-empty-state-title {
   margin: 0;
   font-family: var(--lq-font-family-sans);
@@ -7905,7 +7951,7 @@
 /* The native <textarea>. Transparent background so it inherits the glass
    shell's backdrop (.scrollContentBackground(.hidden)). No border; `resize:
    none` is the resting state of the `resizable` axis below. Height comes from
-   the `sizing` + `lineLimit` model (Q2 superseded — the same vocabulary
+   the `sizing` + `minLines` / `maxLines` model (Q2 superseded — the same vocabulary
    TextField's multiline branch speaks). Renders on the same `body` type-ramp
    token trio as <Text variant="body"> (token parity, ADR-0028). */
 .lq-text-editor-input {
@@ -7969,20 +8015,20 @@
    without a single-row track to release. One row is
    --lq-font-size-body × --lq-line-height-body; the bounds arrive as the
    --lq-text-editor-rows-min / -max custom properties written onto the wrapper
-   from `lineLimit` (runtime row counts cannot be static tokens, ADR-0003). */
+   from `minLines` and `maxLines` (runtime row counts cannot be static tokens, ADR-0003). */
 .lq-text-editor[data-sizing="fixed"] .lq-text-editor-input {
   field-sizing: fixed;
   overflow-y: auto;
 }
 
 .lq-text-editor[data-sizing="relative"] .lq-text-editor-input {
-  min-height: calc(var(--lq-font-size-body) * var(--lq-line-height-body) * var(--lq-text-editor-rows-min, 6));
-  max-height: calc(var(--lq-font-size-body) * var(--lq-line-height-body) * var(--lq-text-editor-rows-max, 12));
+  min-height: calc(var(--lq-font-size-body) * var(--lq-line-height-body) * var(--lq-text-editor-rows-min));
+  max-height: calc(var(--lq-font-size-body) * var(--lq-line-height-body) * var(--lq-text-editor-rows-max));
   overflow-y: auto;
 }
 
 .lq-text-editor[data-sizing="content"] .lq-text-editor-input {
-  min-height: calc(var(--lq-font-size-body) * var(--lq-line-height-body) * var(--lq-text-editor-rows-min, 6));
+  min-height: calc(var(--lq-font-size-body) * var(--lq-line-height-body) * var(--lq-text-editor-rows-min));
   overflow-y: auto;
 }
 
@@ -8641,9 +8687,32 @@
   padding: var(--lq-space-8);
 }
 
+/* A scrolling glass surface cannot use the absolute ::after ring: its bottom
+   edge scrolls through the rows. Paint the same token-driven ring on the frame
+   with an inset shadow, preserving the root scrollbar and sticky header. */
 .lq-sidebar[data-scroll-area="sidebar"] {
+  --lq-sidebar-glass-edge: var(--lq-shadow-glass-edge-safari);
   overflow-y: auto;
   overscroll-behavior: contain;
+  box-shadow:
+    inset 0 0 0 var(--lq-shadow-glass-specular-width)
+    color-mix(
+      in srgb,
+      var(--lq-shadow-glass-edge-light) calc(var(--lq-shadow-glass-specular-opacity) * 100%),
+      transparent
+    ),
+    var(--lq-sidebar-glass-edge),
+    var(--lq-glass-elevation, var(--lq-shadow-ambient-2));
+}
+
+.lq-sidebar[data-scroll-area="sidebar"]::after {
+  content: none;
+}
+
+@supports (backdrop-filter: url(#lq-glass-refraction-rect-low)) and (background: paint(lq)) {
+  .lq-sidebar[data-scroll-area="sidebar"] {
+    --lq-sidebar-glass-edge: var(--lq-shadow-glass-edge-chrome);
+  }
 }
 .lq-sidebar[data-scroll-area="sidebar"] > .lq-sidebar-header[data-sticky] {
   position: sticky;
@@ -9150,6 +9219,9 @@
 }
 .lq-adaptive-app {
   --app-sidebar: 15rem;
+  --app-safe-inline-start: env(safe-area-inset-left);
+  --app-safe-inline-end: env(safe-area-inset-right);
+  --app-inline-direction: 1;
   --lq-layout-content-gutter: max(var(--app-gap), env(safe-area-inset-left), env(safe-area-inset-right));
   --lq-layout-top-inset: calc(var(--app-measured-top, 5rem) + env(safe-area-inset-top));
   --lq-layout-bottom-inset: max(var(--app-gap), var(--app-measured-bottom, 8rem));
@@ -9170,6 +9242,12 @@
   overflow: hidden;
   color: var(--app-ink);
   background: var(--app-paper);
+}
+/* The shell follows reading direction; BarLayout keeps its physical slot policy. */
+.lq-adaptive-app:dir(rtl) {
+  --app-safe-inline-start: env(safe-area-inset-right);
+  --app-safe-inline-end: env(safe-area-inset-left);
+  --app-inline-direction: -1;
 }
 .lq-adaptive-app *,
 .lq-adaptive-app *::before,
@@ -9219,7 +9297,7 @@
   z-index: 3;
   inset: env(safe-area-inset-top) 0 auto;
   transition:
-    left var(--lq-duration-standard) cubic-bezier(0.2, 0, 0, 1),
+    inset-inline-start var(--lq-duration-standard) cubic-bezier(0.2, 0, 0, 1),
     transform var(--lq-duration-standard) ease,
     opacity var(--lq-duration-standard) ease;
 }
@@ -9350,11 +9428,11 @@
   }
   .lq-adaptive-content {
     --lq-layout-content-gutter: max(var(--lq-space-40, 2.5rem), env(safe-area-inset-left), env(safe-area-inset-right));
-    margin-left: var(--app-sidebar);
+    margin-inline-start: var(--app-sidebar);
   }
   .lq-adaptive-toolbar {
-    left: var(--app-sidebar);
-    padding-inline: var(--app-top-gap) max(var(--app-gap), env(safe-area-inset-right));
+    inset-inline-start: var(--app-sidebar);
+    padding-inline: var(--app-top-gap) max(var(--app-gap), var(--app-safe-inline-end));
   }
   .lq-adaptive-toolbar-title {
     display: block;
@@ -9363,13 +9441,14 @@
     display: inline-flex;
   }
   .lq-adaptive-navigation {
-    left: var(--app-sidebar);
-    padding-inline: max(var(--app-gap), env(safe-area-inset-left)) max(var(--app-gap), env(safe-area-inset-right));
+    inset-inline-start: var(--app-sidebar);
+    padding-inline: max(var(--app-gap), var(--app-safe-inline-start)) max(var(--app-gap), var(--app-safe-inline-end));
   }
   .lq-adaptive-navigation-stack {
     display: block;
     position: absolute;
-    inset: calc(var(--app-gap) + env(safe-area-inset-top)) auto auto max(var(--app-gap), env(safe-area-inset-left));
+    inset-block: calc(var(--app-gap) + env(safe-area-inset-top)) auto;
+    inset-inline: max(var(--app-gap), var(--app-safe-inline-start)) auto;
     width: max-content;
     min-height: 0;
     pointer-events: none;
@@ -9388,7 +9467,7 @@
   .lq-adaptive-navigation-surface {
     position: absolute;
     top: 2.75rem;
-    left: 0;
+    inset-inline-start: 0;
     height: calc(
       100dvh -
       2.75rem -
@@ -9404,7 +9483,7 @@
     flex-direction: column;
     padding: 0;
     overflow: hidden;
-    width: calc(var(--app-sidebar) - max(var(--app-gap), env(safe-area-inset-left)));
+    width: calc(var(--app-sidebar) - max(var(--app-gap), var(--app-safe-inline-start)));
     min-width: 0;
     visibility: visible;
     transition:
@@ -9438,7 +9517,7 @@
     padding: 0;
     overflow: hidden;
   }
-  [data-custom-sidebar] .lq-adaptive-default-navigation {
+  [data-custom-sidebar] > .lq-adaptive-primary > .lq-adaptive-default-navigation {
     display: none;
   }
   .lq-adaptive-desktop-sidebar {
@@ -9468,48 +9547,65 @@
     font-size: 0.75rem;
     line-height: 1.6;
   }
-  .lq-adaptive-app[data-collapsed][data-scroll-behavior][data-compact-navigation] .lq-adaptive-navigation-surface {
+  .lq-adaptive-app[data-collapsed][data-scroll-behavior][data-compact-navigation]
+    > .lq-adaptive-navigation-stack
+    > .lq-adaptive-navigation-surface {
     display: flex;
   }
   .lq-adaptive-app[data-sidebar-hidden="true"][data-scroll-behavior][data-compact-navigation]
-    .lq-adaptive-navigation-surface {
-    transform: translateX(calc(-100% - max(var(--app-gap), env(safe-area-inset-left))));
+    > .lq-adaptive-navigation-stack
+    > .lq-adaptive-navigation-surface {
+    transform: translateX(
+      calc(var(--app-inline-direction) * (-100% - max(var(--app-gap), var(--app-safe-inline-start))))
+    );
     visibility: hidden;
     pointer-events: none;
     transition:
       transform var(--lq-duration-standard) cubic-bezier(0.2, 0, 0, 1),
       visibility 0s var(--lq-duration-standard);
   }
-  .lq-adaptive-app[data-sidebar-hidden="true"] .lq-adaptive-navigation {
-    left: 0;
+  .lq-adaptive-app[data-sidebar-hidden="true"] > .lq-adaptive-navigation {
+    inset-inline-start: 0;
   }
-  .lq-adaptive-app[data-sidebar-hidden="true"] .lq-adaptive-content {
-    margin-left: 0;
+  .lq-adaptive-app[data-sidebar-hidden="true"] > .lq-adaptive-content {
+    margin-inline-start: 0;
   }
-  .lq-adaptive-app[data-sidebar-hidden="true"] .lq-adaptive-toolbar {
-    left: calc(2.75rem + max(var(--app-gap), env(safe-area-inset-left)));
+  .lq-adaptive-app[data-sidebar-hidden="true"] > .lq-adaptive-toolbar {
+    inset-inline-start: calc(2.75rem + max(var(--app-gap), var(--app-safe-inline-start)));
   }
-  .lq-adaptive-app[data-sidebar-hidden="true"][data-sidebar-title] .lq-adaptive-toolbar {
-    left: var(--app-sidebar);
+  .lq-adaptive-app[data-sidebar-hidden="true"][data-sidebar-title] > .lq-adaptive-toolbar {
+    inset-inline-start: var(--app-sidebar);
   }
-  .lq-adaptive-app[data-sidebar-enabled="false"] .lq-adaptive-navigation-stack {
+  .lq-adaptive-app[data-sidebar-enabled="false"] > .lq-adaptive-navigation-stack {
     display: none;
   }
-  .lq-adaptive-app[data-sidebar-enabled="false"] .lq-adaptive-content {
-    margin-left: 0;
+  .lq-adaptive-app[data-sidebar-enabled="false"] > .lq-adaptive-content {
+    margin-inline-start: 0;
   }
-  .lq-adaptive-app[data-sidebar-enabled="false"] .lq-adaptive-toolbar {
-    left: 0;
-    padding-left: max(var(--app-gap), env(safe-area-inset-left));
+  .lq-adaptive-app[data-sidebar-enabled="false"] > .lq-adaptive-toolbar {
+    inset-inline-start: 0;
+    padding-inline-start: max(var(--app-gap), var(--app-safe-inline-start));
   }
-  .lq-adaptive-app[data-sidebar-enabled="false"] .lq-adaptive-navigation {
-    left: 0;
+  .lq-adaptive-app[data-sidebar-enabled="false"] > .lq-adaptive-navigation {
+    inset-inline-start: 0;
     display: block;
   }
-  .lq-adaptive-app[data-sidebar-enabled="false"] .lq-adaptive-mobile-surface {
+  .lq-adaptive-app[data-sidebar-enabled="false"]
+    > .lq-adaptive-navigation
+    > .lq-adaptive-bottom-bar
+    > .lq-bar-layout-center
+    > .lq-adaptive-mobile-region
+    > .lq-adaptive-morph-expanded
+    > .lq-glass-morph-item
+    > .lq-glass-morph-content
+    > .lq-adaptive-mobile-surface {
     display: block;
   }
-  .lq-adaptive-app[data-sidebar-enabled="false"] .lq-adaptive-mobile-region {
+  .lq-adaptive-app[data-sidebar-enabled="false"]
+    > .lq-adaptive-navigation
+    > .lq-adaptive-bottom-bar
+    > .lq-bar-layout-center
+    > .lq-adaptive-mobile-region {
     display: flex;
   }
 }
@@ -9517,7 +9613,9 @@
   .lq-adaptive-toolbar,
   .lq-adaptive-navigation,
   .lq-adaptive-sidebar-controls,
-  .lq-adaptive-app[data-sidebar-hidden][data-scroll-behavior][data-compact-navigation] .lq-adaptive-navigation-surface {
+  .lq-adaptive-app[data-sidebar-hidden][data-scroll-behavior][data-compact-navigation]
+    > .lq-adaptive-navigation-stack
+    > .lq-adaptive-navigation-surface {
     transition: none;
   }
 }
@@ -9552,11 +9650,11 @@
 
 @container adaptive (min-width: 48rem) {
   .lq-adaptive-app[data-sidebar-presentation="overlay"] > .lq-adaptive-content {
-    margin-left: 0;
+    margin-inline-start: 0;
   }
   .lq-adaptive-app[data-sidebar-presentation="overlay"] > .lq-adaptive-toolbar,
   .lq-adaptive-app[data-sidebar-presentation="overlay"] > .lq-adaptive-navigation {
-    left: 0;
+    inset-inline-start: 0;
   }
   .lq-adaptive-app[data-sidebar-presentation="overlay"] > .lq-adaptive-navigation-stack {
     z-index: 2;
@@ -9566,13 +9664,15 @@
 /* Overlay navigation shares the bars' outer gutter and leaves the canvas in place. */
 .lq-adaptive-app[data-sidebar-presentation="overlay"] > .lq-adaptive-toolbar,
 .lq-adaptive-app[data-sidebar-presentation="overlay"] > .lq-adaptive-navigation {
-  padding-inline: max(var(--app-gap), env(safe-area-inset-left)) max(var(--app-gap), env(safe-area-inset-right));
+  padding-inline: max(var(--app-gap), var(--app-safe-inline-start)) max(var(--app-gap), var(--app-safe-inline-end));
 }
 @container adaptive (min-width: 48rem) {
   .lq-adaptive-app[data-sidebar-presentation="overlay"][data-sidebar-hidden="false"] > .lq-adaptive-toolbar {
-    left: var(--app-sidebar);
+    inset-inline-start: var(--app-sidebar);
   }
-  .lq-adaptive-app[data-sidebar-presentation="overlay"] .lq-adaptive-navigation-surface {
+  .lq-adaptive-app[data-sidebar-presentation="overlay"]
+    > .lq-adaptive-navigation-stack
+    > .lq-adaptive-navigation-surface {
     top: 0;
     margin-top: 0;
     height: calc(100dvh - var(--app-gap) - env(safe-area-inset-top) - max(var(--app-gap), env(safe-area-inset-bottom)));
@@ -9773,10 +9873,50 @@ label.lq-list-control {
 
 /* Table owns local overflow and token-backed column sizing. */
 .lq-table-container {
+  --lq-table-pad: var(--lq-space-12);
+  --lq-table-separator: light-dark(var(--lq-color-separator), var(--lq-color-system-gray-4-default-dark));
   inline-size: 100%;
   min-inline-size: 0;
   max-inline-size: 100%;
   container-type: inline-size;
+}
+.lq-table-container[data-variant="inset"] {
+  --lq-table-pad: var(--lq-space-20);
+}
+.lq-table-bar {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: center;
+  gap: var(--lq-space-8);
+  padding: var(--lq-space-4) var(--lq-table-pad);
+  min-block-size: var(--lq-space-40);
+  box-sizing: border-box;
+  border-block-end: var(--lq-space-1) solid var(--lq-table-separator);
+}
+.lq-table-title {
+  grid-column: 1;
+  grid-row: 1;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.lq-table-actions-center,
+.lq-table-actions-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--lq-space-8);
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.lq-table-actions-center {
+  grid-column: 2;
+  grid-row: 1;
+  justify-content: center;
+}
+.lq-table-actions-end {
+  grid-column: 3;
+  grid-row: 1;
+  justify-content: flex-end;
 }
 .lq-table-overflow {
   min-inline-size: 0;
@@ -9785,35 +9925,118 @@ label.lq-list-control {
 }
 .lq-table {
   inline-size: 100%;
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0;
   font-size: var(--lq-font-size-body);
   line-height: var(--lq-line-height-body);
   text-align: start;
 }
 .lq-table :where(th, td) {
-  padding: var(--lq-space-12);
-  border-block-end: var(--lq-space-1) solid var(--lq-color-separator);
+  padding: var(--lq-table-pad);
+  border-block-end: var(--lq-space-1) solid var(--lq-table-separator);
   text-align: start;
   vertical-align: top;
 }
-.lq-table th {
+.lq-table > thead > tr > th {
+  color: var(--lq-color-accent);
+  vertical-align: middle;
   font-weight: var(--lq-font-weight-semibold);
+}
+/* Let the sort control own the cell's block inset, avoiding double padding. */
+.lq-table > thead > tr > th:has(> .lq-table-sort) {
+  padding-block: 0;
+}
+/* Match Button's variant specificity without recoloring caller-owned controls. */
+.lq-table-sort[data-variant="plain"] {
+  --lq-button-label: var(--lq-color-accent);
+  font-weight: var(--lq-font-weight-semibold);
+  padding: var(--lq-table-pad) 0;
+  justify-content: flex-start;
+}
+.lq-table > tbody > tr > :is(th, td) {
+  color: light-dark(var(--lq-color-label-secondary-light), var(--lq-color-label-secondary-dark));
+  font-weight: var(--lq-font-weight-regular);
 }
 .lq-table caption {
   text-align: start;
   padding-block: var(--lq-space-12);
 }
 .lq-table[data-variant="bordered"] {
-  border: var(--lq-space-1) solid var(--lq-color-separator);
+  border: var(--lq-space-1) solid var(--lq-table-separator);
 }
-.lq-table[data-variant="inset"] :where(th, td) {
-  padding-inline: var(--lq-space-20);
-}
-.lq-table[data-alternating="true"] tbody tr:nth-child(even) {
+.lq-table[data-alternating="true"] > tbody > tr:nth-child(even) > :is(th, td) {
   background: var(--lq-color-bg-secondary);
 }
-.lq-table tr[data-selected="true"] {
+.lq-table > tbody > tr[data-selected="true"] > :is(th, td) {
   background: var(--lq-color-bg-tertiary);
+}
+@media (hover: hover) and (pointer: fine) {
+  .lq-table:not([data-hover-effect="false"])
+    > tbody
+    > tr:hover:not([data-selected="true"], [data-drop-position])
+    > :is(th, td) {
+    background: light-dark(var(--lq-color-system-gray-4-default-light), var(--lq-color-system-gray-4-default-dark));
+    border-block-end-color: transparent;
+  }
+  .lq-table:not([data-hover-effect="false"])
+    > tbody
+    > tr:hover:not([data-selected="true"], [data-drop-position])
+    > :first-child {
+    border-start-start-radius: var(--lq-radius-8);
+    border-end-start-radius: var(--lq-radius-8);
+  }
+  .lq-table:not([data-hover-effect="false"])
+    > tbody
+    > tr:hover:not([data-selected="true"], [data-drop-position])
+    > :last-child {
+    border-start-end-radius: var(--lq-radius-8);
+    border-end-end-radius: var(--lq-radius-8);
+  }
+  .lq-table:not([data-hover-effect="false"])
+    > tbody
+    > tr:has(+ tr:hover:not([data-selected="true"], [data-drop-position]))
+    > :is(th, td) {
+    border-block-end-color: transparent;
+  }
+  .lq-table-container[data-hover-effect="lift"] > .lq-table-overflow {
+    padding-block: var(--lq-space-8);
+  }
+  .lq-table[data-hover-effect="lift"] {
+    isolation: isolate;
+  }
+  .lq-table[data-hover-effect="lift"] > tbody > tr {
+    position: relative;
+    transition: transform var(--lq-duration-fast) var(--lq-easing-standard);
+  }
+  /* Anchor the shadow in a cell to avoid anonymous table columns from row pseudo-elements. */
+  .lq-table[data-hover-effect="lift"] > tbody > tr > :first-child::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border-radius: var(--lq-radius-8);
+    transition: box-shadow var(--lq-duration-fast) var(--lq-easing-standard);
+  }
+  .lq-table[data-hover-effect="lift"]
+    > tbody
+    > tr:hover:not([data-selected="true"], [data-drop-position])
+    > :first-child::after {
+    box-shadow: var(--lq-shadow-level1);
+  }
+  .lq-table[data-hover-effect="lift"] > tbody > tr:hover:not([data-selected="true"], [data-drop-position]) {
+    transform: scaleY(var(--lq-motion-hover-scale));
+    border-radius: var(--lq-radius-8);
+    z-index: var(--lq-z-sticky);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lq-table[data-hover-effect="lift"] > tbody > tr,
+  .lq-table[data-hover-effect="lift"] > tbody > tr > :first-child::after {
+    transition: none;
+  }
+  .lq-table[data-hover-effect="lift"] > tbody > tr:hover:not([data-selected="true"], [data-drop-position]) {
+    transform: none;
+  }
 }
 .lq-table [data-align="center"] {
   text-align: center;
@@ -9868,11 +10091,11 @@ label.lq-list-control {
 .lq-table-move-handle {
   touch-action: none;
 }
-.lq-table tr[data-drop-position="before"] {
-  border-block-start: var(--lq-space-2) solid var(--lq-color-accent);
+.lq-table > tbody > tr[data-drop-position="before"] > :is(th, td) {
+  box-shadow: inset 0 var(--lq-space-2) 0 var(--lq-color-accent);
 }
-.lq-table tr[data-drop-position="after"] {
-  border-block-end: var(--lq-space-2) solid var(--lq-color-accent);
+.lq-table > tbody > tr[data-drop-position="after"] > :is(th, td) {
+  box-shadow: inset 0 calc(-1 * var(--lq-space-2)) 0 var(--lq-color-accent);
 }
 .lq-table tr[data-drop-position="on"] {
   outline: var(--lq-space-2) solid var(--lq-color-accent);
@@ -9886,6 +10109,23 @@ label.lq-list-control {
   overflow: hidden;
 }
 @container (max-width: 32rem) {
+  .lq-table-bar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lq-table-title,
+  .lq-table-actions-center,
+  .lq-table-actions-end {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  .lq-table-container[data-compact="firstColumn"]
+    .lq-table
+    > tbody
+    > tr
+    > [data-column-index="0"]:not(:has(~ td:not([data-column-index]))) {
+    border-start-end-radius: var(--lq-radius-8);
+    border-end-end-radius: var(--lq-radius-8);
+  }
   .lq-table-container[data-compact="firstColumn"] .lq-table [data-column-index]:not([data-column-index="0"]) {
     display: none;
   }
@@ -9896,7 +10136,6 @@ label.lq-list-control {
     display: inline;
   }
 }
-
 .lq-code-block {
   min-inline-size: 0;
   max-inline-size: 100%;
@@ -10085,17 +10324,17 @@ label.lq-list-control {
   outline-offset: calc(-1 * var(--lq-space-2));
 }
 @container adaptive (min-width: 48rem) {
-  .lq-adaptive-app[data-sidebar-controls="false"] .lq-adaptive-sidebar-controls {
+  .lq-adaptive-app[data-sidebar-controls="false"] > .lq-adaptive-navigation-stack > .lq-adaptive-sidebar-controls {
     display: none;
   }
-  .lq-adaptive-app[data-sidebar-controls="false"] .lq-adaptive-navigation-surface {
+  .lq-adaptive-app[data-sidebar-controls="false"] > .lq-adaptive-navigation-stack > .lq-adaptive-navigation-surface {
     top: 0;
     margin-top: 0;
     height: calc(100dvh - var(--app-gap) - env(safe-area-inset-top) - max(var(--app-gap), env(safe-area-inset-bottom)));
   }
   .lq-adaptive-app[data-sidebar-controls="false"][data-sidebar-hidden="true"] > .lq-adaptive-toolbar {
-    left: 0;
-    padding-inline: max(var(--app-gap), env(safe-area-inset-left)) max(var(--app-gap), env(safe-area-inset-right));
+    inset-inline-start: 0;
+    padding-inline: max(var(--app-gap), var(--app-safe-inline-start)) max(var(--app-gap), var(--app-safe-inline-end));
   }
 }
 
@@ -10129,7 +10368,7 @@ label.lq-list-control {
   }
   .lq-adaptive-app[data-columns="3"] > .lq-adaptive-toolbar,
   .lq-adaptive-app[data-columns="3"] > .lq-adaptive-navigation {
-    left: calc(var(--app-sidebar) + var(--app-content-column));
+    inset-inline-start: calc(var(--app-sidebar) + var(--app-content-column));
   }
   .lq-adaptive-app[data-columns="3"][data-sidebar-hidden="true"] > .lq-navigation-split-content {
     inset-inline-start: 0;
@@ -10139,7 +10378,7 @@ label.lq-list-control {
   }
   .lq-adaptive-app[data-columns="3"][data-sidebar-hidden="true"] > .lq-adaptive-toolbar,
   .lq-adaptive-app[data-columns="3"][data-sidebar-hidden="true"] > .lq-adaptive-navigation {
-    left: var(--app-content-column);
+    inset-inline-start: var(--app-content-column);
   }
   .lq-adaptive-app[data-column-visibility="detailOnly"] > .lq-navigation-split-content {
     display: none;
@@ -10149,7 +10388,7 @@ label.lq-list-control {
   }
   .lq-adaptive-app[data-columns="3"][data-column-visibility="detailOnly"] > .lq-adaptive-toolbar,
   .lq-adaptive-app[data-columns="3"][data-column-visibility="detailOnly"] > .lq-adaptive-navigation {
-    left: 0;
+    inset-inline-start: 0;
   }
 }
 @container adaptive (max-width: 47.999rem) {
@@ -10170,7 +10409,9 @@ label.lq-list-control {
     inset: 0;
     pointer-events: none;
   }
-  .lq-adaptive-app[data-compact-presentation="stack"] .lq-adaptive-navigation-surface {
+  .lq-adaptive-app[data-compact-presentation="stack"]
+    > .lq-adaptive-navigation-stack
+    > .lq-adaptive-navigation-surface {
     position: absolute;
     inset: 0;
     inline-size: 100%;
@@ -10181,23 +10422,40 @@ label.lq-list-control {
     visibility: hidden;
     pointer-events: none;
   }
-  .lq-adaptive-app[data-compact-presentation="stack"][data-compact-column="sidebar"] .lq-adaptive-navigation-surface {
+  .lq-adaptive-app[data-compact-presentation="stack"][data-compact-column="sidebar"]
+    > .lq-adaptive-navigation-stack
+    > .lq-adaptive-navigation-surface {
     visibility: visible;
     pointer-events: auto;
   }
-  .lq-adaptive-app[data-compact-presentation="stack"] .lq-adaptive-primary,
-  .lq-adaptive-app[data-compact-presentation="stack"] .lq-adaptive-desktop-sidebar {
+  .lq-adaptive-app[data-compact-presentation="stack"]
+    > .lq-adaptive-navigation-stack
+    > .lq-adaptive-navigation-surface
+    > .lq-adaptive-primary,
+  .lq-adaptive-app[data-compact-presentation="stack"]
+    > .lq-adaptive-navigation-stack
+    > .lq-adaptive-navigation-surface
+    > .lq-adaptive-primary
+    > .lq-adaptive-desktop-sidebar {
     display: flex;
     flex-direction: column;
     min-block-size: 0;
     block-size: 100%;
     overflow: auto;
   }
-  .lq-adaptive-app[data-compact-presentation="stack"] .lq-adaptive-default-navigation {
+  .lq-adaptive-app[data-compact-presentation="stack"]
+    > .lq-adaptive-navigation-stack
+    > .lq-adaptive-navigation-surface
+    > .lq-adaptive-primary
+    > .lq-adaptive-default-navigation {
     display: flex;
     flex-direction: column;
   }
-  .lq-adaptive-app[data-compact-presentation="stack"] [data-custom-sidebar] .lq-adaptive-default-navigation {
+  .lq-adaptive-app[data-compact-presentation="stack"]
+    > .lq-adaptive-navigation-stack
+    > .lq-adaptive-navigation-surface[data-custom-sidebar]
+    > .lq-adaptive-primary
+    > .lq-adaptive-default-navigation {
     display: none;
   }
   .lq-adaptive-app[data-compact-presentation="stack"] > .lq-navigation-split-back {

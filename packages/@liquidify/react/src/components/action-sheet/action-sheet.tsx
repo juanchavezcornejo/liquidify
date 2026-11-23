@@ -55,13 +55,13 @@
  *   actions={[
  *     { id: "take-photo", label: "Take Photo" },
  *     { id: "library", label: "Choose from Library" },
- *     { id: "delete", label: "Delete", role: "destructive", onPress: remove },
+ *     { id: "delete", label: "Delete", role: "destructive", onClick: remove },
  *     { id: "cancel", label: "Cancel", role: "cancel" },
  *   ]}
  * />
  * ```
  */
-import { type KeyboardEvent, type ReactElement, type ReactNode, useEffect, useRef, useState } from "react"
+import { type KeyboardEvent, type MouseEvent, type ReactElement, useEffect, useRef, useState } from "react"
 import type { PresentationalProps } from "../../liquid-component-props"
 import { resolveActiveId, resolveCollection } from "../../shared/collection/collection"
 import { edgeIndex, indexOf, type NavItem, stepIndex } from "../../shared/list-navigation"
@@ -96,16 +96,20 @@ export interface ActionSheetAction {
   readonly label: string
   /** Semantic role: `default` (plain), `cancel` (dismiss), `destructive` (red). */
   readonly role?: ActionSheetActionRole
-  /** Run when the row is activated; the sheet then closes. */
-  readonly onPress?: () => void
+  /** Runs once with the native click event. preventDefault() cancels automatic dismissal. */
+  readonly onClick?: (event: MouseEvent<HTMLButtonElement>) => void
   /** Disable the row — dimmed, `aria-disabled`, skipped by roving focus, not activatable. */
   readonly disabled?: boolean
 }
 
 /** Props for {@link ActionSheet}. */
 export interface ActionSheetProps extends PresentationalProps<HTMLDivElement> {
-  /** The element that opens the sheet — merged onto `Popup.Trigger` via `asChild`. */
-  readonly trigger: ReactNode
+  /**
+   * One interactive/focusable React element, merged via `Popup.Trigger asChild`.
+   * Custom components must forward injected props and the DOM ref. Fragments,
+   * text, arrays, and null are not supported.
+   */
+  readonly trigger: ReactElement
 
   /** The action rows, each carrying a stable `id` (keying + reconciliation identity). */
   readonly actions: readonly ActionSheetAction[]
@@ -209,6 +213,7 @@ export const ActionSheet = ({
   }, [resolvedOpen, rovingId])
 
   const onMenuKeyDown = (e: KeyboardEvent<HTMLButtonElement>): void => {
+    if (!resolvedOpen) return
     const cur = indexOf(nav, rovingId ?? "")
     if (e.key === "ArrowDown") {
       e.preventDefault()
@@ -284,10 +289,10 @@ export const ActionSheet = ({
                 data-disabled={action.disabled || undefined}
                 className="lq-action-sheet-action"
                 data-role={role}
-                onClick={() => {
-                  if (action.disabled === true) return
-                  action.onPress?.()
-                  setOpen(false)
+                onClick={(event) => {
+                  if (!resolvedOpen || action.disabled === true) return
+                  action.onClick?.(event)
+                  if (!event.defaultPrevented) setOpen(false)
                 }}
                 onKeyDown={onMenuKeyDown}
               >

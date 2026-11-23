@@ -5,6 +5,7 @@ import { useState } from "react"
 import { Stack, StoryBlock } from "../../story-kit"
 import { Button } from "../button/button"
 import { Text } from "../text/text"
+import { TextField } from "../text-field/text-field"
 import { Sheet } from "./sheet"
 
 /**
@@ -101,3 +102,16 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 export const Default: Story = {}
+
+/** A tall, interactive body for checking native scrolling beside the drag area. */
+export const ScrollableContent: Story = {
+  render: () => (
+    <Sheet aria-label="Scrollable details" height="content" defaultOpen>
+      Scrollable details
+      <TextField aria-label="Name" placeholder="Enter a name" />
+      {Array.from({ length: 30 }, (_, index) => `Detail ${index + 1}`).map((detail) => (
+        <Text key={detail}>{detail}: Scroll the content without moving the sheet.</Text>
+      ))}
+    </Sheet>
+  ),
+}

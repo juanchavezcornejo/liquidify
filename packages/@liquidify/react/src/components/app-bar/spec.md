@@ -12,6 +12,10 @@ Caller-supplied controls own their materials.
 Semantic header or footer containing BarLayout and a placement context provider.
 Ref forwards to the primary DOM element. Multiple-element composition rejects asChild.
 
+### Native element ownership
+
+Top placement renders a native header and bottom placement a footer. ref, className, id, ARIA and native events target that landmark; they do not target BarLayout slots or child controls. Native style remains accepted by this component. AppBar owns the BarLayout child tree, so ordinary children and dangerouslySetInnerHTML are rejected. Use slots.start/center/end/sidebar for content; child controls own their own events. Gap inside slots takes precedence over the outer gap prop.
+
 ## Variants
 
 placement is top or bottom. Center grows by default.

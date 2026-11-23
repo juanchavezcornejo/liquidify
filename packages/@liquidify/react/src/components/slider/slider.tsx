@@ -55,6 +55,8 @@ import {
 import type { LiquidTintValue, TintableControlProps } from "../../liquid-component-props"
 import { isRtl } from "../../shared/direction"
 import { clampFinite, coerceFinite } from "../../shared/finite"
+import { useForwardedRef } from "../../shared/merge-refs"
+import { quantiseSliderValue } from "../../shared/slider-number"
 import { StatusBar } from "../../shared/status-bar"
 import { type LabelProps, TextLabel } from "../../shared/text-label"
 import { Thumb } from "../../shared/thumb"
@@ -201,20 +203,6 @@ export interface SliderProps
 
 /** Continuous (step=0) keyboard increment as a fraction of the range (1%). */
 const CONTINUOUS_STEP_FRACTION = 0.01
-/** Fractional digits kept beyond the range magnitude for continuous commits. */
-const CONTINUOUS_PRECISION_DIGITS = 6
-/**
- * Round a continuous (step=0) value to a finite precision **derived from the
- * range span**, so `onChange` / `aria-valuenow` never carry floating-point
- * noise (audit §7 P2 finding 6, `0.06999999999999999` → `0.07`). Decimals scale
- * with the span, clamped to `[0, 15]`; a non-positive span returns `n` as-is.
- */
-const roundToRange = (n: number, span: number): number => {
-  if (span <= 0) return n
-  const decimals = Math.max(0, Math.min(15, Math.ceil(-Math.log10(span)) + CONTINUOUS_PRECISION_DIGITS))
-  const factor = 10 ** decimals
-  return Math.round(n * factor) / factor
-}
 /** PageUp / PageDown jump as a fraction of the range (10%). */
 const PAGE_STEP_FRACTION = 0.1
 /**
@@ -285,12 +273,7 @@ export const Slider = ({
   // controlled/bound clamp).
   const quantise = useCallback(
     (raw: number): number => {
-      const bounded = clampFinite(raw, loBound, hiBound)
-      // Continuous (step=0): round to a finite, range-derived precision so the
-      // committed number sheds float noise (finding 6). Stepped: snap to `step`.
-      if (safeStep <= 0) return roundToRange(bounded, hiBound - loBound)
-      const snapped = loBound + Math.round((bounded - loBound) / safeStep) * safeStep
-      return clampFinite(snapped, loBound, hiBound)
+      return quantiseSliderValue(raw, loBound, hiBound, safeStep)
     },
     [loBound, hiBound, safeStep],
   )
@@ -313,7 +296,7 @@ export const Slider = ({
   // The ROOT <div role="slider"> is the event target + forwarded ref; the inner
   // .lq-slider-track is the geometry/measurement basis the lens binds to (so the
   // `bounds` shortened track drives the mapping; they coincide for plain/stepped).
-  const rootRef = useRef<HTMLDivElement>(null)
+  const [rootRef, setRef] = useForwardedRef<HTMLDivElement>(forwardedRef)
   const trackRef = useRef<HTMLSpanElement>(null)
   const thumbRef = useRef<HTMLDivElement>(null)
   const seeded = useRef(false)
@@ -333,13 +316,15 @@ export const Slider = ({
   // teardown effect reads it to emit the balancing (false) on unmount mid-drag
   // (finding 5); the ref-held callback keeps that teardown on the latest prop.
   const editingRef = useRef(false)
+  const activePointer = useRef<{ id: number; target: HTMLDivElement } | null>(null)
   const onEditingChangedRef = useRef(onEditingChanged)
   onEditingChangedRef.current = onEditingChanged
   // Emit an editing transition, keeping `editingRef` and the caller in lockstep
   // so begin/end always balance (press/release, cancel, unmount).
   const emitEditing = (editing: boolean): void => {
+    if (editingRef.current === editing) return
     editingRef.current = editing
-    onEditingChanged?.(editing)
+    onEditingChangedRef.current?.(editing)
   }
 
   // The lens binds to the inner TRACK (not the thumb): the inherited --lq-lens-*
@@ -348,13 +333,21 @@ export const Slider = ({
   // bloom + glide — the same magnifier feel as Toggle / Segmented.
   const lens = useLiquidLens(trackRef, { shape: "pill", ...LENS_PRESETS.thumb })
 
-  const setRef = (node: HTMLDivElement | null): void => {
-    rootRef.current = node
-    if (typeof forwardedRef === "function") forwardedRef(node)
-    else if (forwardedRef !== null && forwardedRef !== undefined) {
-      ;(forwardedRef as { current: HTMLDivElement | null }).current = node
-    }
-  }
+  const endPointer = useCallback(
+    (pointerId?: number): void => {
+      const active = activePointer.current
+      if (active === null || (pointerId !== undefined && pointerId !== active.id)) return
+      activePointer.current = null
+      setDragging(false)
+      if (editingRef.current) {
+        editingRef.current = false
+        onEditingChangedRef.current?.(false)
+      }
+      if (active.target.hasPointerCapture?.(active.id)) active.target.releasePointerCapture(active.id)
+      lens?.release()
+    },
+    [lens],
+  )
 
   // The 0..1 track fraction for a value (the lens px basis below multiplies this
   // by the measured track width — fill width and thumb centre share it).
@@ -401,8 +394,12 @@ export const Slider = ({
   // Blur-on-disable (charter §3 Shape-W): disabling a focused slider drops focus
   // alongside its `tabIndex={-1}` removal from the tab order.
   useEffect(() => {
-    if (disabled) rootRef.current?.blur()
-  }, [disabled])
+    if (disabled) {
+      rootRef.current?.blur()
+      endPointer()
+      lens?.moveTo(lensX(fractionOf(current)))
+    }
+  }, [disabled, endPointer, lens, lensX, fractionOf, current, rootRef])
 
   const commit = (raw: number): void => {
     const next = quantise(raw)
@@ -454,6 +451,7 @@ export const Slider = ({
   useEffect(
     () => () => {
       window.clearTimeout(keyGlide.current.timer)
+      activePointer.current = null
       if (editingRef.current) {
         editingRef.current = false
         onEditingChangedRef.current?.(false)
@@ -526,7 +524,8 @@ export const Slider = ({
         commitFromKey(next) // coalesced bloom + smooth glide across rapid steps
       }}
       onPointerDown={(e: PointerEvent<HTMLDivElement>) => {
-        if (disabled) return
+        if (disabled || e.button !== 0 || activePointer.current !== null) return
+        activePointer.current = { id: e.pointerId, target: e.currentTarget }
         // Re-sync the emit dedupe to the value at drag start so the first
         // jump-to-pointer still fires when it differs (A8).
         lastEmitted.current = current
@@ -542,19 +541,12 @@ export const Slider = ({
       }}
       onPointerMove={(e: PointerEvent<HTMLDivElement>) => {
         if (disabled) return // Shape-W: every handler hard-suppresses when disabled
-        if (e.buttons === 0) return // not an active drag
+        if (activePointer.current?.id !== e.pointerId || activePointer.current === null || e.buttons === 0) return
         commit(valueAt(e.clientX)) // lens follows the pointer (dragging → follow)
       }}
-      onPointerUp={() => {
-        setDragging(false)
-        emitEditing(false)
-        lens?.release()
-      }}
-      onPointerCancel={() => {
-        setDragging(false)
-        emitEditing(false)
-        lens?.release()
-      }}
+      onPointerUp={(e) => endPointer(e.pointerId)}
+      onPointerCancel={(e) => endPointer(e.pointerId)}
+      onLostPointerCapture={(e) => endPointer(e.pointerId)}
     >
       {variant === "bounds" && minLabel !== undefined ? (
         <span aria-hidden="true" className="lq-slider-bound lq-slider-bound-min">

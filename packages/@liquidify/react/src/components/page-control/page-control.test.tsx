@@ -58,9 +58,14 @@ type Pointer = "pointerDown" | "pointerMove" | "pointerUp" | "pointerCancel"
 const firePointer = (
   el: Element,
   kind: Pointer,
-  init: { clientX?: number; pointerId?: number; buttons?: number } = {},
+  init: { clientX?: number; pointerId?: number; buttons?: number; button?: number; isPrimary?: boolean } = {},
 ): void => {
-  const ev = createEvent[kind](el, { pointerId: init.pointerId ?? 1 })
+  const ev = createEvent[kind](el, {
+    pointerId: init.pointerId ?? 1,
+    isPrimary: init.isPrimary ?? true,
+    button: init.button ?? 0,
+  })
+  Object.defineProperty(ev, "pointerId", { value: init.pointerId ?? 1 })
   if (init.clientX !== undefined) Object.defineProperty(ev, "clientX", { value: init.clientX })
   if (init.buttons !== undefined) Object.defineProperty(ev, "buttons", { value: init.buttons })
   fireEvent(el, ev)
@@ -639,7 +644,7 @@ describe("PageControl — keyboard (APG Tabs, automatic activation)", () => {
 })
 
 describe("PageControl — out-of-range clamping", () => {
-  it("clamps an out-of-range controlled `page` into [0, count-1] and warns in dev", () => {
+  it("clamps an out-of-range controlled `value` into [0, count-1] and warns in dev", () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {})
     try {
       const { container } = render(<PageControl count={3} aria-label="Pages" value={9} />)
@@ -797,7 +802,7 @@ describe("PageControl — type contract", () => {
 // tap on the already-active dot.
 describeControlledStateContract<number>({
   componentName: "PageControl",
-  propName: "page",
+  propName: "value",
   initial: 0,
   other: 2,
   expectedRequest: 1,
@@ -832,4 +837,99 @@ describeControlledStateContract<number>({
       },
     },
   ],
+})
+
+describe("PageControl — P2 pointer ownership", () => {
+  beforeEach(() => {
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+      const index = Number(this.getAttribute("data-index") ?? this.id.match(/-tab-(\d+)$/)?.[1] ?? 0)
+      return { left: index * 20, right: index * 20 + 20 } as DOMRect
+    })
+  })
+  afterEach(() => vi.restoreAllMocks())
+  it("ignores held movement without a local press", () => {
+    const onChange = vi.fn()
+    render(<PageControl count={4} onChange={onChange} />)
+    firePointer(screen.getByRole("tablist"), "pointerMove", { clientX: 70, buttons: 1 })
+    expect(onChange).not.toHaveBeenCalled()
+  })
+  it("ignores unrelated pointer movement and release", () => {
+    const onChange = vi.fn()
+    render(<PageControl count={4} onChange={onChange} />)
+    const root = screen.getByRole("tablist")
+    firePointer(root, "pointerDown", { clientX: 10, pointerId: 1, buttons: 1 })
+    firePointer(root, "pointerMove", { clientX: 70, pointerId: 2, buttons: 1 })
+    firePointer(root, "pointerUp", { pointerId: 2 })
+    expect(onChange).not.toHaveBeenCalled()
+    firePointer(root, "pointerMove", { clientX: 50, pointerId: 1, buttons: 1 })
+    expect(onChange).toHaveBeenCalledWith(2)
+  })
+  it("rejects secondary buttons/pointers without acquiring a gesture", () => {
+    const onChange = vi.fn()
+    render(<PageControl count={4} onChange={onChange} />)
+    const root = screen.getByRole("tablist")
+    firePointer(root, "pointerDown", { clientX: 70, buttons: 2, button: 2 })
+    firePointer(root, "pointerMove", { clientX: 50, buttons: 1 })
+    firePointer(root, "pointerDown", { clientX: 70, buttons: 1, isPrimary: false })
+    expect(onChange).not.toHaveBeenCalled()
+  })
+  it("lost capture clears scrubbing and prevents later held movement", () => {
+    const onChange = vi.fn()
+    render(<PageControl count={4} backgroundDisplay="interacting" onChange={onChange} />)
+    const root = screen.getByRole("tablist")
+    firePointer(root, "pointerDown", { clientX: 10, buttons: 1 })
+    firePointer(root, "pointerMove", { clientX: 30, buttons: 1 })
+    expect(root).toHaveAttribute("data-interacting", "true")
+    const lost = createEvent.lostPointerCapture(root)
+    Object.defineProperty(lost, "pointerId", { value: 1 })
+    fireEvent(root, lost)
+    expect(root).not.toHaveAttribute("data-interacting")
+    onChange.mockClear()
+    firePointer(root, "pointerMove", { clientX: 70, buttons: 1 })
+    expect(onChange).not.toHaveBeenCalled()
+  })
+  it("ending continuous interaction releases the active plate and pointer", () => {
+    const onChange = vi.fn()
+    const { rerender } = render(<PageControl count={4} backgroundDisplay="interacting" onChange={onChange} />)
+    const root = screen.getByRole("tablist")
+    firePointer(root, "pointerDown", { clientX: 10, buttons: 1 })
+    firePointer(root, "pointerMove", { clientX: 30, buttons: 1 })
+    expect(root).toHaveAttribute("data-interacting", "true")
+    rerender(
+      <PageControl count={4} backgroundDisplay="interacting" allowsContinuousInteraction={false} onChange={onChange} />,
+    )
+    expect(root).not.toHaveAttribute("data-interacting")
+  })
+})
+
+describe("PageControl approved invalid numeric policy", () => {
+  it.each([-1, 0.5, 1.5, Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY])(
+    "renders no pages for invalid count %s",
+    (count) => {
+      render(<PageControl count={count} indexDisplay="always" />)
+      expect(screen.queryAllByRole("tab")).toHaveLength(0)
+    },
+  )
+  it.each([0.5, 1.5, Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY])(
+    "renders index zero for invalid controlled index %s without rounding",
+    (value) => {
+      const changed = vi.fn()
+      render(<PageControl count={3} value={value} onChange={changed} />)
+      expect(screen.getByRole("tab", { name: "Page 1 of 3" })).toHaveAttribute("aria-selected", "true")
+      expect(screen.getByRole("tab", { name: "Page 1 of 3" })).toHaveAttribute("tabindex", "0")
+      expect(changed).not.toHaveBeenCalled()
+    },
+  )
+  it.each([0.5, Number.NaN])(
+    "normalizes invalid uncontrolled seed %s before normal keyboard changes",
+    (defaultValue) => {
+      const changed = vi.fn()
+      render(<PageControl count={3} defaultValue={defaultValue} onChange={changed} />)
+      const first = screen.getByRole("tab", { name: "Page 1 of 3" })
+      expect(first).toHaveAttribute("aria-selected", "true")
+      fireEvent.keyDown(first, { key: "ArrowRight" })
+      expect(screen.getByRole("tab", { name: "Page 2 of 3" })).toHaveAttribute("aria-selected", "true")
+      expect(changed).toHaveBeenCalledExactlyOnceWith(1)
+    },
+  )
 })

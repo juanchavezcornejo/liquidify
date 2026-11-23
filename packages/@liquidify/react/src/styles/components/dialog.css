@@ -45,11 +45,20 @@
   --lq-dialog-w-regular: calc(var(--lq-space-64) * 8);
   --lq-dialog-w-large: calc(var(--lq-space-64) * 11);
 
+  /* Keep the existing content-box widths when they fit, accounting for
+     card padding and the overlay's symmetric viewport breathing room. */
+  max-inline-size: calc(100vi - var(--lq-space-20) * 2 - var(--lq-dialog-pad) * 2);
+  max-block-size: calc(100dvh - var(--lq-space-20) * 2 - var(--lq-dialog-pad) * 2);
   display: flex;
   flex-direction: column;
   gap: var(--lq-space-16);
   padding: var(--lq-dialog-pad);
   border-radius: calc(var(--lq-dialog-pad) + var(--lq-space-20));
+}
+
+/* Fitting cards retain the unclipped glass coat. Only tall cards scroll. */
+.lq-dialog[data-scrollable] {
+  overflow-y: auto;
 }
 
 /* Public size vocab drives the card width. `.lq-dialog[data-size]` follows the
@@ -58,17 +67,17 @@
    has no Modal competitor. */
 .lq-dialog[data-size="small"] {
   inline-size: var(--lq-dialog-w-small);
-  min-inline-size: min-content;
+  min-inline-size: 0;
 }
 
 .lq-dialog[data-size="regular"] {
   inline-size: var(--lq-dialog-w-regular);
-  min-inline-size: min-content;
+  min-inline-size: 0;
 }
 
 .lq-dialog[data-size="large"] {
   inline-size: var(--lq-dialog-w-large);
-  min-inline-size: min-content;
+  min-inline-size: 0;
 }
 
 .lq-dialog-header {
@@ -103,6 +112,7 @@
 
 .lq-dialog-actions[data-layout="row"] {
   flex-direction: row;
+  flex-wrap: wrap;
 }
 
 /* The action buttons are `<Button variant="plain">` — no capsule glass, no
@@ -128,9 +138,10 @@
   transform: scale(var(--lq-motion-hover-scale));
 }
 
-/* Equal-width side-by-side buttons in the two-action row layout. */
+/* Retain flex sharing while intrinsic label minima determine row wrapping. */
 .lq-dialog-actions[data-layout="row"] .lq-dialog-action {
   flex: 1;
+  min-inline-size: min-content;
 }
 
 /* Accessory controls (e.g. TextField) match the buttons: the control's glass

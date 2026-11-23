@@ -229,7 +229,7 @@ export const Default: Story = { render: renderPage }
 
 export const InlineAction: Story = {
   render: () => (
-    <Link as="button" onPress={() => {}}>
+    <Link as="button" onClick={() => {}}>
       Inline action
     </Link>
   ),

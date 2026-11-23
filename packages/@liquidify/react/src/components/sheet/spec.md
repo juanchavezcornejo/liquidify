@@ -31,12 +31,15 @@ native `<div>` card:
   width; `block-size` is the active detent height (written to the
   `--lq-sheet-height` custom property); top corners round (`data-corner` →
   `--lq-sheet-corner`), bottom corners meet the edge square.
-- The drag gesture is owned by a **dedicated top pan region** — the
-  `.lq-sheet-handle` strip (`onPointerDown`, `cursor: grab`, `touch-action: none`),
-  **always rendered** as the gesture owner. A pointer drag from the strip resizes
-  the sheet and, past the smallest detent, dismisses it (gated by `dismissible`).
-  Pointer-down on `.lq-sheet-content` does NOT resize, so inputs / buttons /
-  scrollable content in the body work normally.
+- The drag gesture is shared by the `.lq-sheet-handle` and the full-container
+  `.lq-sheet-drag-area` beneath the content. Both carry `onPointerDown`,
+  `cursor: grab`, and `touch-action: none`, and remain rendered with the indicator
+  hidden. Padding and gaps around the content resize the sheet and, past the
+  smallest detent, dismiss it (gated by `dismissible`). Positioned content paints
+  above the drag area and keeps native input, selection, and scrolling behavior.
+  Empty space inside the content layout passes through to the drag area. A
+  boxless `.lq-sheet-body` restores pointer input for the actual children,
+  including bare text. The card itself does not disable native touch gestures.
 - `.lq-sheet-grabber` — the decorative grabber pill (`aria-hidden`, inside the
   handle strip), shown **only** when `dragIndicator="visible"`; when `hidden` the
   pan strip remains (the top edge is still draggable) but the pill is not rendered.
@@ -112,8 +115,8 @@ not the control `size` axis: named detents (`medium` ≈ 50 %, `large` and `full
   otherwise `defaultOpen` seeds internal state. `onOpenChange` always fires with
   the next boolean.
 - **Detents** set the resting heights. The sheet opens at the **first** detent
-  (SwiftUI-faithful). The drag originates on the **handle strip**
-  (`.lq-sheet-handle`, the dedicated pan region) and the height tracks the pointer
+  (SwiftUI-faithful). The drag originates on the **handle or surrounding container**
+  (`.lq-sheet-handle` / `.lq-sheet-drag-area`) and the height tracks the pointer
   via pointer capture + `pointerId`; pointer-down on `.lq-sheet-content` is inert.
   On release it snaps to the nearest detent, and dragging past halfway below the
   smallest detent dismisses the sheet **only when `dismissible !== false`** —
@@ -128,7 +131,7 @@ not the control `size` axis: named detents (`medium` ≈ 50 %, `large` and `full
   listener leak, and an interrupted drag ends cleanly.
 - **Drag indicator:** `dragIndicator="hidden"` drops the grabber pill; `"visible"`
   (default) renders it. Either way the handle strip (pan region) is present, so
-  the top edge is always draggable.
+  the surrounding container is always draggable.
 - **Keyboard** (via Overlay): `Escape` dismisses (when `dismissible`); `Tab` /
   `Shift+Tab` are trapped within the card; focus returns to the invoking element
   on close.
@@ -172,12 +175,12 @@ selectors and imperative custom properties, never inline `style`.
 - **Corner radius:** top corners `var(--lq-sheet-corner, var(--lq-radius-22))`;
   `data-corner` selects the token (`10 → --lq-radius-10`, `14 → --lq-radius-14`,
   `22 → --lq-radius-22`). Bottom corners meet the viewport edge square.
-- **Drag:** the `.lq-sheet-handle` pan region carries `cursor: grab` +
-  `touch-action: none` (the pan strip is the drag target, always rendered — the
-  card itself is not draggable). The grabber pill (`--lq-space-40` × `--lq-space-4`,
-  `--lq-radius-pill`, colour `light-dark(--lq-color-label-tertiary-light, …-dark)`)
-  sits in a `min-block-size: --lq-space-20` handle strip, shown only when
-  `dragIndicator="visible"`.
+- **Drag:** the handle and full-card background hit area carry `cursor: grab`
+  and `touch-action: none`. The handle and content are positioned above that
+  area, keeping the content interactive. The grabber pill (`--lq-space-40` ×
+  `--lq-space-4`, `--lq-radius-pill`, colour
+  `light-dark(--lq-color-label-tertiary-light, …-dark)`) is shown only when
+  `dragIndicator="visible"`. The existing padding and gap retain their size.
 - **Content:** `.lq-sheet-content` is a centered (`justify/align: center`,
   `text-align: center`) column filling the space below the grabber. The card's
   bottom corners are square (`border-end-*-radius: 0`), meeting the viewport edge.
@@ -245,3 +248,11 @@ case, light + dark) on Chromium across the five viewport widths; device-emulated
 ---
 
 **Spec sign-off:** Juan Chavez · 2026-07-14 · LQ-721 (Phase-3 §6.4 migration)
+
+
+### Invalid detent fractions
+
+Finite fraction values retain the existing0..1 clamp. NaN and either infinity
+resolve to the named large detent, currently100dvh. No new warning or dismissal
+request is emitted. Existing drag settlement and controlled refusal behavior
+remain unchanged.

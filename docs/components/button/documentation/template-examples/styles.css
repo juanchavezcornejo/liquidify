@@ -1,0 +1,22 @@
+@import "./base.css";
+
+body {
+  --page-preview-base: var(--lq-color-bg-primary);
+  --page-preview-square: color-mix(in srgb, var(--lq-color-system-gray-3-default-light) 50%, var(--page-preview-base));
+  background-color: var(--page-preview-base);
+  background-image: conic-gradient(var(--page-preview-square) 25%, var(--page-preview-base) 0 50%, var(--page-preview-square) 0 75%, var(--page-preview-base) 0);
+  background-size: var(--lq-space-32) var(--lq-space-32);
+}
+
+html[data-theme="dark"] body {
+  --page-preview-base: var(--lq-color-system-gray-6-default-dark);
+  --page-preview-square: color-mix(in srgb, var(--lq-color-system-gray-3-default-dark) 50%, var(--page-preview-base));
+}
+
+main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--lq-space-16);
+  padding: var(--lq-space-32);
+}

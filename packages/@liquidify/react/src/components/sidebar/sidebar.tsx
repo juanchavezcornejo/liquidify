@@ -250,7 +250,7 @@ export function SidebarGroup({
         data-nested={depth > 0}
         aria-expanded={isExpanded}
         aria-controls={contentId}
-        onPress={() => setExpanded(!isExpanded)}
+        onClick={() => setExpanded(!isExpanded)}
       >
         <span className="lq-sidebar-disclosure" aria-hidden="true">
           <Icon name="chevron-right" />
@@ -345,7 +345,7 @@ export function SidebarItem(props: SidebarItemProps): ReactElement {
           variant="plain"
           disabled={disabled}
           aria-current={selected ? "true" : undefined}
-          onPress={() => select(value)}
+          onClick={() => select(value)}
         >
           {content}
         </Button>
