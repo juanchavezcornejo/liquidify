@@ -1,7 +1,7 @@
 /* biome-ignore-all lint/style/noNonNullAssertion: visible geometry is asserted before use */
 import { expect, test } from "@playwright/test"
 
-const story = (name = "adaptive") => `/iframe.html?id=templates-adaptive-app-layout--${name}&viewMode=story`
+const story = (name = "adaptive") => `/iframe.html?id=templates-navigation-split-view--${name}&viewMode=story`
 
 for (const width of [390, 1280]) {
   test(`scroll hide slides bars outward and fires callbacks once at ${width}px @browser-matrix`, async ({ page }) => {
@@ -144,16 +144,18 @@ test("both bars fill available space and preserve focus paint @browser-matrix", 
   await page.getByRole("button", { name: "Search books" }).click()
   for (const selector of [".lq-adaptive-toolbar > .lq-bar-layout", ".lq-adaptive-bottom-bar"]) {
     const bar = page.locator(selector)
-    const bounds = (await bar.boundingBox())!
-    const center = (await bar.locator(".lq-bar-layout-center").boundingBox())!
-    const items = (await bar.locator(".lq-bar-layout-end .lq-bar-layout-items").boundingBox())!
-    if (selector === ".lq-adaptive-bottom-bar") {
-      const start = (await bar.locator(".lq-bar-layout-start .lq-bar-layout-items").boundingBox())!
-      expect(center.x - start.x - start.width).toBeCloseTo(16, 0)
-    } else {
-      expect(center.x).toBe(bounds.x)
-    }
-    expect(items.x - center.x - center.width).toBeCloseTo(16, 0)
+    await expect(async () => {
+      const bounds = (await bar.boundingBox())!
+      const center = (await bar.locator(".lq-bar-layout-center").boundingBox())!
+      const items = (await bar.locator(".lq-bar-layout-end .lq-bar-layout-items").boundingBox())!
+      if (selector === ".lq-adaptive-bottom-bar") {
+        const start = (await bar.locator(".lq-bar-layout-start .lq-bar-layout-items").boundingBox())!
+        expect(center.x - start.x - start.width).toBeCloseTo(16, 0)
+      } else {
+        expect(center.x).toBe(bounds.x)
+      }
+      expect(items.x - center.x - center.width).toBeCloseTo(16, 0)
+    }).toPass()
     const button = bar.getByRole("button").last()
     await button.hover()
     await button.focus()
@@ -167,6 +169,7 @@ test("sidebar toggle and toolbar controls use the same gap @browser-matrix", asy
   await page.goto(story("spacious-gap"))
   await page.getByRole("button", { name: "Hide sidebar" }).click()
   await page.getByRole("button", { name: "Search books" }).click()
+  await expect.poll(() => page.locator(".lq-adaptive-toolbar").evaluate((node) => node.getAnimations().length)).toBe(0)
   const toggle = (await page.locator(".lq-adaptive-sidebar-controls").boundingBox())!
   const center = (await page.locator(".lq-adaptive-toolbar .lq-bar-layout-center").boundingBox())!
   const actions = page.locator(".lq-adaptive-actions")
@@ -183,6 +186,7 @@ test("search fills the toolbar without an empty left reservation @browser-matrix
   await page.getByRole("button", { name: "Search books" }).click()
   await expect(page.getByRole("searchbox")).toBeVisible()
   await expect(page.locator(".lq-adaptive-toolbar .lq-text-field")).toHaveAttribute("data-variant", "prominent")
+  await expect.poll(() => page.locator(".lq-adaptive-toolbar").evaluate((node) => node.getAnimations().length)).toBe(0)
   const bar = (await page.locator(".lq-adaptive-toolbar > .lq-bar-layout").boundingBox())!
   const center = (await page.locator(".lq-adaptive-toolbar .lq-bar-layout-center").boundingBox())!
   const endItems = page.locator(".lq-adaptive-toolbar .lq-bar-layout-end .lq-bar-layout-items")
@@ -214,9 +218,10 @@ test("sidebar and toolbar share separation in both sidebar states @browser-matri
       expect(bar.y).toBe(row.y)
       expect(1280 - bar.x - bar.width).toBe(spacing)
     }
-    await check()
+    await expect(check).toPass()
     await toggle.click()
-    await check()
+    // Geometry belongs to the settled sidebar transition; retain exact token gaps.
+    await expect(check).toPass()
   }
 })
 
@@ -244,28 +249,30 @@ test("template buttons retain standalone component styling @browser-matrix", asy
   }
 })
 
-test("sidebar animates its actual width in both directions @browser-matrix", async ({ page }) => {
+test("sidebar slides in both directions without resizing its content @browser-matrix", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" })
   await page.setViewportSize({ width: 1280, height: 720 })
   await page.goto(story())
   const surface = page.locator(".lq-adaptive-navigation-surface")
   const panel = page.locator(".lq-adaptive-desktop-sidebar")
   const initialWidth = await surface.evaluate((node) => node.getBoundingClientRect().width)
+  const initialX = await surface.evaluate((node) => node.getBoundingClientRect().x)
   for (const name of ["Hide sidebar", "Show sidebar"]) {
     await page.getByRole("button", { name, exact: true }).click()
     const midpoint = await surface.evaluate((node) => {
       const animation = node
         .getAnimations()
-        .find((item) => item instanceof CSSTransition && item.transitionProperty === "width")
-      if (!animation) throw new Error("Expected sidebar width transition")
+        .find((item) => item instanceof CSSTransition && item.transitionProperty === "transform")
+      if (!animation) throw new Error("Expected sidebar transform transition")
       animation.pause()
       animation.currentTime = 120
-      const width = node.getBoundingClientRect().width
+      const { x, width } = node.getBoundingClientRect()
       animation.finish()
-      return width
+      return { x, width }
     })
-    expect(midpoint).toBeGreaterThan(0)
-    expect(midpoint).toBeLessThan(initialWidth)
+    expect(midpoint.width).toBe(initialWidth)
+    expect(midpoint.x).toBeLessThan(initialX)
+    expect(midpoint.x).toBeGreaterThan(-initialWidth)
   }
   await expect(surface).toBeVisible()
   await page.getByRole("button", { name: "Hide sidebar" }).click()
@@ -334,8 +341,9 @@ test("desktop sidebar stays open on scroll and collapses only manually @browser-
   expect(stack?.width).toBe(toggleSize.width)
   expect(stack?.height).toBe(toggleSize.height)
   await expect(page.getByRole("contentinfo", { name: "Bottom bar" })).not.toBeVisible()
-  await expect(page.locator(".lq-adaptive-toolbar")).toHaveCSS("transition-duration", "0.25s, 0.25s")
-  expect(await page.locator(".lq-adaptive-toolbar").evaluate((node) => node.getAnimations().length)).toBe(0)
+  await expect(page.locator(".lq-adaptive-toolbar")).toHaveCSS("transition-property", "left, transform, opacity")
+  await expect(page.locator(".lq-adaptive-toolbar")).toHaveCSS("transition-duration", "0.25s, 0.25s, 0.25s")
+  await expect.poll(() => page.locator(".lq-adaptive-toolbar").evaluate((node) => node.getAnimations().length)).toBe(0)
   await expect(page.locator(".lq-adaptive-navigation-stack .lq-glass-morph-material")).toHaveCount(0)
   await page.getByRole("button", { name: "Show sidebar" }).click()
   await expect(primary).toBeVisible()

@@ -34,6 +34,7 @@ export interface LiquidBaseProps {
 }
 
 export interface ControlProps extends LiquidBaseProps {}
+export interface ComposedProps extends LiquidBaseProps {}
 
 export interface TintableControlProps extends ControlProps {
   readonly tint?: LiquidColor
@@ -464,3 +465,33 @@ export type WidgetProps = WidgetNavigationProps | WidgetActionProps
 export const Widget = (props: WidgetProps) => null
 """
     assert _run([_impl_generic(tmp_path, "widget", body)]) == []
+
+
+def test_composed_props_passes(tmp_path):
+    body = """
+import type { ComposedProps } from "../../liquid-component-props"
+export interface WidgetProps extends ComposedProps { readonly children?: unknown }
+export const Widget = (props: WidgetProps) => null
+"""
+    assert _run([_impl(tmp_path, "widget", body)]) == []
+
+
+def test_exclusive_state_nested_aliases_preserve_base_requirements(tmp_path):
+    body = '''
+import type { ControlProps } from "../../liquid-component-props"
+import type { ExclusiveState } from "../../shared/exclusive-state"
+interface ValueProps extends ControlProps { value?: string; defaultValue?: string }
+interface DisplayProps extends ControlProps { children?: string }
+type ValueMode = ExclusiveState<ValueProps, "value", "defaultValue">
+type Modes = ValueMode | DisplayProps
+export type WidgetProps = ExclusiveState<Modes, "value", "defaultValue">
+export const Widget = (props: WidgetProps) => null
+'''
+    assert _run([_impl(tmp_path, "widget", body)]) == []
+    assert _run([_impl(tmp_path, "widget", body.replace("interface DisplayProps extends ControlProps", "interface DisplayProps"))])
+
+
+def test_nested_props_aliases_fail_closed_for_cycles_and_unknown_shapes(tmp_path):
+    for aliases in ["type A = B; type B = A;", "type A = { value: string };", "type A = Missing;"]:
+        body = aliases + "export type WidgetProps = A; export const Widget = (props: WidgetProps) => null"
+        assert _run([_impl(tmp_path, "widget", body)])

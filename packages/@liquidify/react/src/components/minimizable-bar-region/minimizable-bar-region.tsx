@@ -4,7 +4,7 @@ import { GlassPrimitive } from "@liquidify/glass"
 import { GlassMorphGroup, GlassMorphItem } from "@liquidify/motion/react"
 import type { ControlProps } from "../../liquid-component-props"
 import type { AdaptiveRegionTriggerProps } from "../../shared/adaptive-region-trigger"
-import type { AdaptiveBarPlacement } from "../../shared/use-adaptive-app-layout"
+import type { AdaptiveBarPlacement } from "../../shared/use-navigation-split-view"
 import "@liquidify/motion/morph.css"
 import { type ReactNode, type Ref, useContext, useId, useLayoutEffect, useRef, useState } from "react"
 import { AdaptiveBarContext, useAdaptiveLayoutContext } from "../../shared/adaptive-layout-context"
@@ -36,6 +36,27 @@ export interface MinimizableBarRegionProps extends ControlProps<HTMLDivElement> 
   className?: string
   /** Full-width fields and navigation shells may fill their bar region. */
   grow?: boolean
+}
+
+/** Focus candidates for a committed expansion, including programmatic focus targets. */
+function expansionCandidates(root: HTMLElement): HTMLElement[] {
+  return [
+    ...root.querySelectorAll<HTMLElement>(
+      'button, input:not([type="hidden"]), select, textarea, a[href], [tabindex], [contenteditable=""], [contenteditable="true"], [contenteditable="plaintext-only"]',
+    ),
+  ].filter((node) => {
+    if (node.matches(':disabled, [aria-disabled="true"]') || node.closest('[inert], [hidden], [aria-hidden="true"]'))
+      return false
+    for (let ancestor: HTMLElement | null = node; ancestor; ancestor = ancestor.parentElement) {
+      const style = getComputedStyle(ancestor)
+      if (style.display === "none" || style.visibility === "hidden" || style.visibility === "collapse") return false
+      if (ancestor.tagName === "DETAILS" && !ancestor.hasAttribute("open")) {
+        const summary = ancestor.querySelector(":scope > summary")
+        if (!summary?.contains(node)) return false
+      }
+    }
+    return true
+  })
 }
 
 /** Explicit surface composition; never inspects or clones caller-owned React content. */
@@ -81,6 +102,7 @@ export function MinimizableBarRegion({
   const [root, rootRef] = useForwardedRef(ref)
   const trigger = useRef<HTMLButtonElement>(null)
   const restoreFocus = useRef(false)
+  const previousMinimized = useRef(minimized)
   const [spacing, setSpacing] = useState(0)
   const hasItems = items.length > 0
   useLayoutEffect(() => {
@@ -89,6 +111,7 @@ export function MinimizableBarRegion({
   useLayoutEffect(() => {
     const group = root.current
     const expanded = group?.querySelector<HTMLElement>("[data-bar-expanded]")
+    if (group && grow) group.style.removeProperty("min-width")
     if (!group || !expanded || minimized) return
     const reserve = () => {
       const bounds = expanded.getBoundingClientRect()
@@ -104,18 +127,27 @@ export function MinimizableBarRegion({
     return () => observer.disconnect()
   }, [grow, minimized, root])
   useLayoutEffect(() => {
-    if (minimized || !restoreFocus.current) return
+    const wasMinimized = previousMinimized.current
+    previousMinimized.current = minimized
+    const expanded = root.current?.querySelector<HTMLElement>("[data-bar-expanded]")
+    if (minimized) {
+      if (!wasMinimized && expanded?.contains(document.activeElement)) {
+        trigger.current?.focus({ preventScroll: true })
+      }
+      return
+    }
+    if (!restoreFocus.current) return
     restoreFocus.current = false
+    const before = document.activeElement
     const event = new Event("expandAutoFocus", { cancelable: true })
     onExpandAutoFocus?.(event)
-    if (event.defaultPrevented) return
-    const expanded = root.current?.querySelector<HTMLElement>("[data-bar-expanded]")
-    const candidates = expanded?.querySelectorAll<HTMLElement>(
-      '[aria-current="page"], [aria-selected="true"], input:not(:disabled), button:not(:disabled), a[href], [tabindex="0"]',
-    )
-    const visible = [...(candidates ?? [])].filter((node) => !node.closest("[inert], [hidden], [aria-hidden='true']"))
-    const selected = visible.find((node) => node.matches('[aria-current="page"], [aria-selected="true"]'))
-    ;(selected ?? visible[0])?.focus({ preventScroll: true })
+    if (event.defaultPrevented || document.activeElement !== before || !expanded) return
+    const candidates = expansionCandidates(expanded)
+    const preferred = candidates.filter((node) => node.matches('[aria-current="page"], [aria-selected="true"]'))
+    for (const candidate of new Set([...preferred, ...candidates])) {
+      candidate.focus({ preventScroll: true })
+      if (document.activeElement === candidate) break
+    }
   }, [minimized, onExpandAutoFocus, root])
 
   const triggerProps: AdaptiveRegionTriggerProps = {
@@ -125,7 +157,7 @@ export function MinimizableBarRegion({
     "aria-label": expandLabel,
     "aria-expanded": false,
     "aria-controls": id,
-    onPress: () => {
+    onClick: () => {
       restoreFocus.current = document.activeElement === trigger.current
       expand()
     },

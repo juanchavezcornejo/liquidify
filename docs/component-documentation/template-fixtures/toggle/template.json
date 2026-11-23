@@ -1,0 +1,602 @@
+{
+  "$schema": "../../template.schema.json",
+  "schemaVersion": 3,
+  "slug": "toggle",
+  "status": "draft",
+  "header": {
+    "description": "Let people turn a setting on or off.",
+    "introduction": [
+      {
+        "kind": "text",
+        "text": "Use Toggle for a boolean choice. Keep its label stable as the state changes, and make the setting and its effect clear in the surrounding interface."
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "usage",
+      "title": "Usage",
+      "role": "usage",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Keep the setting in React state. Pass that value to "
+            },
+            {
+              "kind": "code",
+              "text": "checked"
+            },
+            {
+              "kind": "text",
+              "text": " and update it with the next boolean received by "
+            },
+            {
+              "kind": "code",
+              "text": "onChange"
+            },
+            {
+              "kind": "text",
+              "text": ". The visible label names the switch through "
+            },
+            {
+              "kind": "code",
+              "text": "aria-labelledby"
+            },
+            {
+              "kind": "text",
+              "text": "."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "controlled"
+        },
+        {
+          "kind": "note",
+          "title": "Application responsibility",
+          "blocks": [
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "This example changes local state only. Your application owns persistence, permission checks, validation, and any success or failure feedback. Keep the displayed value consistent with the state your application accepts."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "appearance-and-labels",
+      "title": "Appearance and labels",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use the switch presentation for a setting with a nearby label. Checkbox and button presentations render their "
+            },
+            {
+              "kind": "code",
+              "text": "children"
+            },
+            {
+              "kind": "text",
+              "text": " as visible content. Plain text children can supply their accessible name; keep that text meaningful in both states."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "presentations"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The button presentation still exposes switch semantics and "
+            },
+            {
+              "kind": "code",
+              "text": "aria-checked"
+            },
+            {
+              "kind": "text",
+              "text": ". The checkbox presentation exposes checkbox semantics when it has a recognized name. The switch presentation does not render children."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "state-and-events",
+      "title": "State and events",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "In controlled use, Toggle requests a change and continues to render the "
+            },
+            {
+              "kind": "code",
+              "text": "checked"
+            },
+            {
+              "kind": "text",
+              "text": " value you provide. For local uncontrolled use, omit "
+            },
+            {
+              "kind": "code",
+              "text": "checked"
+            },
+            {
+              "kind": "text",
+              "text": " and seed the initial state with "
+            },
+            {
+              "kind": "code",
+              "text": "defaultChecked"
+            },
+            {
+              "kind": "text",
+              "text": ". Keep the same ownership model throughout the component\u2019s lifetime."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The generated change-handler type is "
+            },
+            {
+              "kind": "fact",
+              "reference": {
+                "kind": "prop",
+                "name": "onChange",
+                "field": "type"
+              }
+            },
+            {
+              "kind": "text",
+              "text": ". A disabled control suppresses interaction and leaves the keyboard tab order. Explain the reason nearby when it is not obvious."
+            }
+          ]
+        },
+        {
+          "kind": "disclosure",
+          "title": "Click cancellation",
+          "blocks": [
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "The optional "
+                },
+                {
+                  "kind": "code",
+                  "text": "onClick"
+                },
+                {
+                  "kind": "text",
+                  "text": " handler runs before click activation. Calling "
+                },
+                {
+                  "kind": "code",
+                  "text": "preventDefault()"
+                },
+                {
+                  "kind": "text",
+                  "text": " cancels a pointer tap or keyboard activation. A drag can commit during pointer release before its trailing click; click cancellation does not undo that change. Handle application decisions through the controlled value."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "accessibility",
+      "title": "Accessibility",
+      "role": "accessibility",
+      "blocks": [
+        {
+          "kind": "list",
+          "items": [
+            [
+              {
+                "kind": "text",
+                "text": "Give every Toggle a meaningful accessible name. For the switch presentation, associate visible text with "
+              },
+              {
+                "kind": "code",
+                "text": "aria-labelledby"
+              },
+              {
+                "kind": "text",
+                "text": " or supply "
+              },
+              {
+                "kind": "code",
+                "text": "aria-label"
+              },
+              {
+                "kind": "text",
+                "text": ". These props are optional in TypeScript; that does not make an unnamed control usable."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "Plain text children name the button and checkbox examples. For icon-only or wrapped checkbox content, supply an explicit name; the implementation only recognizes plain string/number children or ARIA naming props when assigning the checkbox role."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "Tab reaches an enabled control. Space and Enter activate it. Preserve its visible focus treatment and verify keyboard operation in the complete layout."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "Keep the label stable between on and off. Let the component expose the state through "
+              },
+              {
+                "kind": "code",
+                "text": "aria-checked"
+              },
+              {
+                "kind": "text",
+                "text": "; do not place additional interactive controls inside its label content."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "Review long labels, enlarged text, touch operation, and both color themes. Component behavior does not establish accessibility for the whole application."
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "api-reference",
+      "title": "API reference",
+      "role": "api",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The reference below comes from the shipped callable. Selected props cover common decisions; the full contract retains the remaining supported props."
+            }
+          ]
+        },
+        {
+          "kind": "reference",
+          "reference": "props"
+        }
+      ]
+    },
+    {
+      "id": "customization-and-tokens",
+      "title": "Customization and tokens",
+      "role": "customization",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Start with "
+            },
+            {
+              "kind": "code",
+              "text": "variant"
+            },
+            {
+              "kind": "text",
+              "text": ", "
+            },
+            {
+              "kind": "code",
+              "text": "size"
+            },
+            {
+              "kind": "text",
+              "text": ", and "
+            },
+            {
+              "kind": "code",
+              "text": "tint"
+            },
+            {
+              "kind": "text",
+              "text": ". The supported size type is "
+            },
+            {
+              "kind": "fact",
+              "reference": {
+                "kind": "prop",
+                "name": "size",
+                "field": "type"
+              }
+            },
+            {
+              "kind": "text",
+              "text": ". Use "
+            },
+            {
+              "kind": "code",
+              "text": "labelProps"
+            },
+            {
+              "kind": "text",
+              "text": " for supported typography choices on string or number labels in the button and checkbox presentations."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Choose "
+            },
+            {
+              "kind": "code",
+              "text": "tint=\"accent\""
+            },
+            {
+              "kind": "text",
+              "text": " when the control should follow the public "
+            },
+            {
+              "kind": "code",
+              "text": "--lq-color-accent"
+            },
+            {
+              "kind": "text",
+              "text": " token. Use application-owned classes for surrounding layout and public spacing tokens for gaps. Avoid overriding internal track, thumb, or lens variables."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Toggle does not expose inline "
+            },
+            {
+              "kind": "code",
+              "text": "style"
+            },
+            {
+              "kind": "text",
+              "text": ", "
+            },
+            {
+              "kind": "code",
+              "text": "material"
+            },
+            {
+              "kind": "text",
+              "text": ", "
+            },
+            {
+              "kind": "code",
+              "text": "perf"
+            },
+            {
+              "kind": "text",
+              "text": ", or "
+            },
+            {
+              "kind": "code",
+              "text": "asChild"
+            },
+            {
+              "kind": "text",
+              "text": " props. Review any customization in both themes and preserve focus visibility."
+            }
+          ]
+        },
+        {
+          "kind": "reference",
+          "reference": "tokens"
+        }
+      ]
+    },
+    {
+      "id": "related-guidance",
+      "title": "Related guidance",
+      "role": "related",
+      "blocks": [
+        {
+          "kind": "reference",
+          "reference": "related"
+        },
+        {
+          "kind": "reference",
+          "reference": "resources"
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "id": "controlled",
+      "title": "Control a notification setting",
+      "description": "The application updates a boolean value and the switch reflects it.",
+      "source": "examples/controlled.tsx"
+    },
+    {
+      "id": "presentations",
+      "title": "Choose a presentation for a named choice",
+      "description": "Use visible text with checkbox and button presentations, and explain an unavailable setting.",
+      "source": "examples/presentations.tsx"
+    }
+  ],
+  "figures": [],
+  "props": [
+    {
+      "name": "checked",
+      "note": [
+        {
+          "kind": "text",
+          "text": "The application owns this value in controlled use."
+        }
+      ]
+    },
+    {
+      "name": "onChange",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Receive the next boolean and decide how to update application state."
+        }
+      ]
+    },
+    {
+      "name": "defaultChecked",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Seed uncontrolled state when the application does not supply checked."
+        }
+      ]
+    },
+    {
+      "name": "variant",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Choose the presentation while retaining the documented semantics."
+        }
+      ]
+    },
+    {
+      "name": "children",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Visible content for button and checkbox presentations; ignored for switch."
+        }
+      ]
+    },
+    {
+      "name": "aria-labelledby",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Reference a visible name in the surrounding interface."
+        }
+      ]
+    },
+    {
+      "name": "aria-label",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Supply a name when an appropriate visible text association is unavailable."
+        }
+      ]
+    },
+    {
+      "name": "disabled",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Suppress activation and remove the native control from the tab order."
+        }
+      ]
+    },
+    {
+      "name": "size",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Choose a supported control size."
+        }
+      ]
+    },
+    {
+      "name": "tint",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Choose a named system color or the application accent."
+        }
+      ]
+    },
+    {
+      "name": "labelProps",
+      "note": [
+        {
+          "kind": "text",
+          "text": "Typography for plain text button and checkbox labels."
+        }
+      ]
+    }
+  ],
+  "tokens": [
+    {
+      "name": "--lq-color-accent"
+    },
+    {
+      "name": "--lq-space-16"
+    },
+    {
+      "name": "--lq-space-24"
+    }
+  ],
+  "related": [
+    {
+      "title": "Color",
+      "href": "/docs/building-blocks/foundations/color",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Choose semantic colors and review contrast."
+        }
+      ]
+    },
+    {
+      "title": "Disabled states",
+      "href": "/docs/building-blocks/patterns/disabled-states",
+      "description": [
+        {
+          "kind": "text",
+          "text": "Explain unavailable choices and application feedback."
+        }
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "kind": "source"
+    },
+    {
+      "kind": "storybook"
+    }
+  ],
+  "figureBriefs": []
+}

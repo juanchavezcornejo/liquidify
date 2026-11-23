@@ -7,7 +7,7 @@
   "publishConfig": {
     "access": "public"
   },
-  "description": "Design tokens for @liquidify/react \u2014 Style Dictionary single source of truth, rem-primary unit policy (ADR-0003)",
+  "description": "Design tokens for @liquidify/react — Style Dictionary single source of truth, rem-primary unit policy (ADR-0003)",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -19,14 +19,19 @@
     },
     "./variables.css": "./build/web/ios/variables.css",
     "./system-color-classes.css": "./build/web/system-color-classes.css",
-    "./tokens.json": "./build/web/tokens.json"
+    "./tokens.json": "./build/web/tokens.json",
+    "./metadata.json": "./dist/metadata.json"
   },
-  "files": ["dist", "build", "LICENSE"],
+  "files": [
+    "dist",
+    "build",
+    "LICENSE"
+  ],
   "sideEffects": [
     "*.css"
   ],
   "scripts": {
-    "build": "node build.mjs && node ../../../scripts/codegen/system-color-classes.mjs && tsup && tsc -p tsconfig.build.json && node ../../../scripts/postbuild/rewrite-dts-extensions.mjs",
+    "build": "node build.mjs && node ../../../scripts/codegen/system-color-classes.mjs && tsup && tsc -p tsconfig.build.json && node ../../../scripts/postbuild/rewrite-dts-extensions.mjs && tsx ../../../scripts/metadata/generate.mts tokens",
     "prepack": "pnpm run build",
     "prepare": "node build.mjs && node ../../../scripts/codegen/system-color-classes.mjs",
     "typecheck": "tsc --noEmit",
@@ -40,6 +45,6 @@
     "vitest": "^4.1.10"
   },
   "dependencies": {
-    "style-dictionary": "5"
+    "style-dictionary": "5.5.3"
   }
 }

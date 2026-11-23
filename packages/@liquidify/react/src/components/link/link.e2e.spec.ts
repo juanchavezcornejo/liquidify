@@ -10,7 +10,7 @@
  * declared in spec.md ## Platforms.
  *
  * Navigation itself is not driven here (activating a real anchor would leave the
- * page); the unit tier asserts `onClick`/`onPress` firing without an implicit
+ * page); the unit tier asserts `onClick` firing without an implicit
  * `preventDefault()`.
  *
  * Browser matrix (audit §6.9/§9): the DOM-root/focus/press/axe/forced-colors/
@@ -226,7 +226,7 @@ test.describe("Link", () => {
   // baseline alongside the Chromium `@visual` matrix above (own filename, own
   // `{projectName}` snapshot folder), paired with the same functional
   // assertion the Chromium "always renders a native <a>" test carries.
-  test("browser-matrix: glass link renders as a native <a> (per-engine visual)", {
+  test("browser-matrix: glass link renders as a native <a> (per-engine visual) @visual", {
     tag: ["@safari", "@firefox"],
   }, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" })

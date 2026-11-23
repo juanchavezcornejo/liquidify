@@ -46,7 +46,7 @@ export const RenderFunctions: Story = {
     return (
       <BarLayout
         {...args}
-        start={() => <Button onPress={() => setOpen((value) => !value)}>{open ? "Hide slots" : "Show slots"}</Button>}
+        start={() => <Button onClick={() => setOpen((value) => !value)}>{open ? "Hide slots" : "Show slots"}</Button>}
         center={() => (open ? <BarSearchField /> : null)}
         end={() => <Button>Done</Button>}
         sidebar={() =>

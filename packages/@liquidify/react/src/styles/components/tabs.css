@@ -7,7 +7,6 @@
 @import "./icon.css";
 @import "./text.css";
 
-/* ======================================================================== */
 /* Tabs (LQ-719) — the floating capsule tab bar + its panel content.        */
 /*                                                                          */
 /* Tokens-only (ADR-0003/ADR-0025): every length is a `var(--lq-*)` rem     */
@@ -173,7 +172,8 @@
   position: absolute;
   inset: 0;
   border-radius: var(--lq-radius-pill);
-  background: light-dark(var(--lq-color-bg-primary), var(--lq-color-bg-tertiary));
+  /* Preserve light mode; compensate dark alpha for the original 40% coat. */
+  background: light-dark(var(--lq-color-bg-primary), var(--lq-color-selection-coat-dark));
   /* Specular rim + soft drop so the resting capsule lifts off the bar's frosted
      surface (the floating chip in the reference), matching the Toggle coat. */
   box-shadow: var(--lq-shadow-glass-edge), var(--lq-shadow-interactive-idle);
@@ -297,6 +297,13 @@
   letter-spacing: var(--lq-letter-spacing-caption1);
 }
 
+/* Two-item bars inside a query container tighten their horizontal gutters as
+   space runs out. Without a query container cqi uses the viewport, preserving
+   the normal gutters. Keep the label typography and vertical hit area intact. */
+.lq-tabs-bar[data-count="2"] {
+  --lq-tabs-cell-pad-inline: clamp(var(--lq-space-4), calc(25cqi - var(--lq-space-20)), var(--lq-space-24));
+}
+
 /* Five destinations are the native tab-bar maximum and must remain visible as
    one row on a phone. Preserve the touch target while tightening only the
    bar's outer inset, inter-item gap, and redundant per-cell inline gutter. */
@@ -390,3 +397,5 @@
 .lq-tabs-bar[data-count="0"] .lq-tabs-chip {
   opacity: 0;
 }
+
+/* ======================================================================== */

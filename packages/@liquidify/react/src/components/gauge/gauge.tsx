@@ -51,7 +51,7 @@ import { useGlass } from "@liquidify/glass"
 import type { AriaAttributes, ReactElement, ReactNode } from "react"
 import { useId, useLayoutEffect } from "react"
 import type { LiquidTintValue, TintableControlProps } from "../../liquid-component-props"
-import { clampFinite, coerceFinite } from "../../shared/finite"
+import { clampFinite, coerceFinite, finiteRangeFraction } from "../../shared/finite"
 import { useForwardedRef } from "../../shared/merge-refs"
 import { StatusBar } from "../../shared/status-bar"
 import { type LabelProps, TextLabel } from "../../shared/text-label"
@@ -244,8 +244,8 @@ export const Gauge = ({
   "aria-label": ariaLabel,
 }: GaugeProps): ReactElement => {
   // Engine seam (D3 / glass_required): Gauge participates in the glass engine
-  // lifecycle but renders no surface of its own — identical posture to
-  // EmptyState/Text. material "clear" / perf "low" keep the seam cheap and inert.
+  // lifecycle but renders no surface of its own — like Text. EmptyState is
+  // exempt from this seam. Keep the established shared-host lifecycle.
   useGlass({ material: "clear", perf: "low" })
 
   const [rootRef, setRef] = useForwardedRef<HTMLDivElement>(forwardedRef)
@@ -263,8 +263,7 @@ export const Gauge = ({
   const hi = Math.max(rawLo, rawHi)
   const rawValue = coerceFinite(value, lo)
   const clampedValue = clampFinite(rawValue, lo, hi)
-  const span = hi - lo
-  const fraction = span !== 0 ? clampFinite((clampedValue - lo) / span, 0, 1) : 0
+  const fraction = finiteRangeFraction(clampedValue, lo, hi)
 
   // The single write site for the value-driven geometry input. Every
   // descendant (fill width, ring/arc sweep, tick position) reads

@@ -536,61 +536,9 @@ describe("Button — ref/event typing (charter §4)", () => {
   })
 })
 
-// ---------------------------------------------------------------------------
-// onPress activation (docs/api-conventions.md §1) — the primary, payload-free
-// activation convention. onClick is the documented native escape hatch: it
-// fires FIRST, and calling `event.preventDefault()` there suppresses onPress
-// (and, in asChild mode, the child's own handler via Slot cancellation, P0.B4).
-// ---------------------------------------------------------------------------
-describe("Button — onPress activation (charter §1)", () => {
-  it("click fires onPress exactly once", () => {
-    const onPress = vi.fn()
-    render(<Button onPress={onPress}>Save</Button>)
-    fireEvent.click(screen.getByRole("button", { name: "Save" }))
-    expect(onPress).toHaveBeenCalledTimes(1)
-  })
-
-  it("onPress is called with zero arguments (payload-free, semantic)", () => {
-    const onPress = vi.fn()
-    render(<Button onPress={onPress}>Save</Button>)
-    fireEvent.click(screen.getByRole("button", { name: "Save" }))
-    expect(onPress).toHaveBeenCalledWith()
-  })
-
-  it("Space activation fires onPress exactly once", async () => {
-    const user = userEvent.setup()
-    const onPress = vi.fn()
-    render(<Button onPress={onPress}>Go</Button>)
-    screen.getByRole("button", { name: "Go" }).focus()
-    await user.keyboard(" ")
-    expect(onPress).toHaveBeenCalledTimes(1)
-  })
-
-  it("Enter activation fires onPress exactly once", async () => {
-    const user = userEvent.setup()
-    const onPress = vi.fn()
-    render(<Button onPress={onPress}>Go</Button>)
-    screen.getByRole("button", { name: "Go" }).focus()
-    await user.keyboard("{Enter}")
-    expect(onPress).toHaveBeenCalledTimes(1)
-  })
-
-  it("onClick and onPress both fire on one click, onClick first, each exactly once", () => {
-    const order: string[] = []
-    const onClick = vi.fn(() => order.push("onClick"))
-    const onPress = vi.fn(() => order.push("onPress"))
-    render(
-      <Button onClick={onClick} onPress={onPress}>
-        Go
-      </Button>,
-    )
-    fireEvent.click(screen.getByRole("button", { name: "Go" }))
-    expect(order).toEqual(["onClick", "onPress"])
-    expect(onClick).toHaveBeenCalledTimes(1)
-    expect(onPress).toHaveBeenCalledTimes(1)
-  })
-
-  it("event.preventDefault() inside onClick suppresses onPress (native mode)", () => {
+// See spec.md for the breaking callback migration.
+describe("Button — click cancellation and unavailable states", () => {
+  it("event.preventDefault() inside onClick does not invent a held phase (native mode)", () => {
     const onPress = vi.fn()
     render(
       <Button onPress={onPress} onClick={(event) => event.preventDefault()}>
@@ -602,10 +550,7 @@ describe("Button — onPress activation (charter §1)", () => {
   })
 
   it("event.preventDefault() inside onClick suppresses the glass data-pop stamp (variant=glass)", () => {
-    // The cancellation contract covers the WHOLE activation (charter §1
-    // rule 3): a consumer cancelling in the onClick escape hatch must get
-    // neither onPress NOR the internal glass click "pop" — the data-pop
-    // stamp may only land after onClick has run un-cancelled.
+    // A cancelled native click never arms the glass pop or invents held state.
     const onPress = vi.fn()
     render(
       <Button variant="glass" onPress={onPress} onClick={(event) => event.preventDefault()}>
@@ -618,7 +563,7 @@ describe("Button — onPress activation (charter §1)", () => {
     expect(onPress).not.toHaveBeenCalled()
   })
 
-  it("asChild: preventDefault in owner onClick suppresses onPress AND the child's own handler", () => {
+  it("asChild: preventDefault in owner onClick does not invent held state and suppresses the child's own handler", () => {
     const onPress = vi.fn()
     const childClick = vi.fn()
     render(
@@ -683,15 +628,6 @@ describe("Button — onPress activation (charter §1)", () => {
     expect(onPress).not.toHaveBeenCalled()
     expect(childClick).not.toHaveBeenCalled()
     expect(clickEvent.defaultPrevented).toBe(true)
-  })
-
-  it("rapid double-click fires onPress exactly twice (no dedupe-swallow)", () => {
-    const onPress = vi.fn()
-    render(<Button onPress={onPress}>Go</Button>)
-    const btn = screen.getByRole("button", { name: "Go" })
-    fireEvent.click(btn)
-    fireEvent.click(btn)
-    expect(onPress).toHaveBeenCalledTimes(2)
   })
 })
 
@@ -774,7 +710,7 @@ describe("Button — disabled shapes (charter §3)", () => {
 // Form containment + programmatic activation (testPlan item 14) — Button pins
 // `type="button"`, so it must never submit an enclosing <form>; and a real
 // DOM click dispatched through the forwarded ref runs the same activation
-// pipeline as a pointer click (onPress exactly once).
+// pipeline as a pointer click (onClick exactly once).
 // ---------------------------------------------------------------------------
 describe("Button — form containment + programmatic activation", () => {
   it("never submits an enclosing <form> (type='button' pinned)", () => {
@@ -788,17 +724,17 @@ describe("Button — form containment + programmatic activation", () => {
     expect(onSubmit).not.toHaveBeenCalled()
   })
 
-  it("programmatic .click() via the forwarded ref fires onPress exactly once", () => {
+  it("programmatic .click() via the forwarded ref fires onClick exactly once", () => {
     const ref = createRef<HTMLButtonElement>()
-    const onPress = vi.fn()
+    const onClick = vi.fn()
     render(
-      <Button ref={ref} onPress={onPress}>
+      <Button ref={ref} onClick={onClick}>
         Go
       </Button>,
     )
     expect(ref.current).toBeInstanceOf(HTMLButtonElement)
     ref.current?.click()
-    expect(onPress).toHaveBeenCalledTimes(1)
+    expect(onClick).toHaveBeenCalledTimes(1)
   })
 })
 
@@ -863,20 +799,20 @@ describe("Button — invalid asChild child structure (P0.B4)", () => {
 // ---------------------------------------------------------------------------
 describe("Button — StrictMode teardown", () => {
   it("leaves no leaked listeners/timers/observers/captures after unmount", () => {
-    assertNoLeaks(renderStrictModeTeardown(<Button onPress={() => {}}>Save</Button>))
+    assertNoLeaks(renderStrictModeTeardown(<Button onClick={() => {}}>Save</Button>))
   })
 })
 
 describe("Button — StrictMode double-mount activation", () => {
-  it("a single click fires onPress exactly once with no duplicate data-pop churn", () => {
+  it("a single click fires onClick exactly once with no duplicate data-pop churn", () => {
     // React 19 StrictMode double-mounts effects in dev; activation must stay
-    // at-most-once per click regardless — one onPress, and exactly one
+    // at-most-once per click regardless — one onClick, and exactly one
     // remove → reflow → re-add data-pop cycle (a doubled handler would stamp
     // the pop attribute twice and restart the swell mid-flight).
-    const onPress = vi.fn()
+    const onClick = vi.fn()
     render(
       <StrictMode>
-        <Button variant="glass" onPress={onPress}>
+        <Button variant="glass" onClick={onClick}>
           Save
         </Button>
       </StrictMode>,
@@ -885,7 +821,7 @@ describe("Button — StrictMode double-mount activation", () => {
     const setSpy = vi.spyOn(btn, "setAttribute")
     const removeSpy = vi.spyOn(btn, "removeAttribute")
     fireEvent.click(btn)
-    expect(onPress).toHaveBeenCalledTimes(1)
+    expect(onClick).toHaveBeenCalledTimes(1)
     expect(setSpy.mock.calls.filter(([name]) => name === "data-pop")).toHaveLength(1)
     expect(removeSpy.mock.calls.filter(([name]) => name === "data-pop")).toHaveLength(1)
     expect(btn).toHaveAttribute("data-pop")
@@ -894,7 +830,7 @@ describe("Button — StrictMode double-mount activation", () => {
 
 describe("Button — SSR", () => {
   it("renders via renderToString and hydrates with no server/client mismatch", () => {
-    const result = renderSsrAndHydrate(<Button onPress={() => {}}>Save</Button>)
+    const result = renderSsrAndHydrate(<Button onClick={() => {}}>Save</Button>)
     try {
       expect(result.html).toContain("<button")
       expect(result.mismatches).toEqual([])
@@ -1010,5 +946,61 @@ describe("Button — accessibility (axe, unit)", () => {
   it("has no blocking axe violations (unit, HIG-warn policy)", async () => {
     const { container } = render(<Button>Continue</Button>)
     expect(await runAxeUnit(container)).toEqual([])
+  })
+})
+
+describe("Button explicit native semantics", () => {
+  it("renders an anchor with native attributes, content slots and a concrete ref", () => {
+    const ref = createRef<HTMLAnchorElement>()
+    render(
+      <Button
+        as="a"
+        href="#target"
+        ref={ref}
+        id="download"
+        download="guide.pdf"
+        leadingIcon={<span aria-hidden="true">Icon</span>}
+      >
+        Guide
+      </Button>,
+    )
+    expect(ref.current).toBe(screen.getByRole("link", { name: "Guide" }))
+    expect(ref.current).toHaveAttribute("href", "#target")
+    expect(ref.current).toHaveAttribute("download", "guide.pdf")
+    expect(ref.current).not.toHaveAttribute("type")
+  })
+
+  it.each(["disabled", "loading"] as const)("suppresses anchor activation when %s", (state) => {
+    const onClick = vi.fn()
+    const onPress = vi.fn()
+    render(
+      <Button as="a" href="#target" {...{ [state]: true }} onClick={onClick} onPress={onPress}>
+        Guide
+      </Button>,
+    )
+    const anchor = screen.getByRole("link")
+    expect(fireEvent.click(anchor)).toBe(false)
+    expect(onClick).not.toHaveBeenCalled()
+    expect(onPress).not.toHaveBeenCalled()
+    expect(anchor).not.toHaveAttribute("disabled")
+    expect(anchor).toHaveAttribute(state === "disabled" ? "aria-disabled" : "aria-busy", "true")
+  })
+
+  it("preserves cancellation and native button form attributes", () => {
+    const onPress = vi.fn()
+    render(
+      <Button as="a" href="#target" onClick={(event) => event.preventDefault()} onPress={onPress}>
+        Guide
+      </Button>,
+    )
+    expect(fireEvent.click(screen.getByRole("link"))).toBe(false)
+    expect(onPress).not.toHaveBeenCalled()
+    render(
+      <Button as="button" type="submit" name="intent" value="save" form="editor">
+        Save
+      </Button>,
+    )
+    expect(screen.getByRole("button", { name: "Save" })).toHaveAttribute("type", "submit")
+    expect(screen.getByRole("button", { name: "Save" })).toHaveAttribute("form", "editor")
   })
 })

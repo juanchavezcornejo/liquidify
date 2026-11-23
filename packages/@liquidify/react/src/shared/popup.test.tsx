@@ -19,8 +19,10 @@
 
 /// <reference types="@testing-library/jest-dom" />
 import { Theme } from "@liquidify/glass"
-import { cleanup, fireEvent, render, waitFor } from "@testing-library/react"
+import { act, cleanup, fireEvent, render, waitFor } from "@testing-library/react"
 import { createRef, type ReactElement } from "react"
+import { hydrateRoot } from "react-dom/client"
+import { renderToString } from "react-dom/server"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { Popup } from "./popup"
 
@@ -478,6 +480,53 @@ describe("Popup — production positioning (§6.3/§16.9)", () => {
   })
 
   const panelEl = (): HTMLElement => document.body.querySelector(".lq-popup-content") as HTMLElement
+
+  it("hydrates a default-open portal with geometry, theme, focus entry, and focus-out dismissal", async () => {
+    stubRects(domRect(400, 100, 120, 40), domRect(0, 0, 200, 300))
+    const onOpenChange = vi.fn()
+    const element = (
+      <Theme type="dark">
+        <Popup defaultOpen onOpenChange={onOpenChange}>
+          <Popup.Trigger>Hydrated actions</Popup.Trigger>
+          <Popup.Content role="dialog" aria-label="Hydrated popup" focusOnOpen closeOnFocusOut>
+            <button type="button">Hydrated action</button>
+          </Popup.Content>
+        </Popup>
+        <input aria-label="Hydrated outside" />
+      </Theme>
+    )
+    const container = document.createElement("div")
+    container.innerHTML = renderToString(element)
+    document.body.append(container)
+    expect(container.querySelector(".lq-popup-content")).toBeNull()
+    let root: ReturnType<typeof hydrateRoot> | undefined
+    try {
+      await act(async () => {
+        root = hydrateRoot(container, element)
+      })
+      await waitFor(() => {
+        const panel = panelEl()
+        expect(Number.parseFloat(panel.style.getPropertyValue("--lq-popup-available-width"))).toBeGreaterThan(0)
+        expect(Number.parseFloat(panel.style.getPropertyValue("--lq-popup-available-height"))).toBeGreaterThan(0)
+        expect(panel.style.getPropertyValue("color-scheme")).toBe("dark")
+        expect(document.activeElement?.textContent).toBe("Hydrated action")
+      })
+      const outside = document.querySelector<HTMLInputElement>(
+        'input[aria-label="Hydrated outside"]',
+      ) as HTMLInputElement
+      await act(async () => {
+        outside.focus()
+      })
+      expect(document.activeElement).toBe(outside)
+      expect(onOpenChange).toHaveBeenCalledWith(false)
+      expect(document.body.querySelector(".lq-popup-content")).toBeNull()
+    } finally {
+      await act(async () => {
+        root?.unmount()
+      })
+      container.remove()
+    }
+  })
 
   it("flips bottom→top when there is no room below the trigger", async () => {
     // Trigger sits 28px above the bottom edge; a 300px-tall panel cannot fit

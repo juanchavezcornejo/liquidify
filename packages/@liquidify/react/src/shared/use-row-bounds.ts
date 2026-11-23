@@ -16,7 +16,7 @@
  * @see ADR-0003 — tokens-only styling
  */
 import { type RefObject, useLayoutEffect } from "react"
-import type { LineLimitBounds } from "./line-limit"
+import type { RowBounds } from "./row-bounds"
 
 /**
  * Write `<prefix>-min` / `<prefix>-max` custom properties onto `rootRef`'s
@@ -36,19 +36,22 @@ import type { LineLimitBounds } from "./line-limit"
 export const useRowBounds = (
   rootRef: RefObject<HTMLElement | null>,
   prefix: `--lq-${string}-rows`,
-  bounds: LineLimitBounds | null,
+  bounds: RowBounds | null,
 ): void => {
   const min = bounds?.min ?? null
   const max = bounds?.max ?? null
   useLayoutEffect(() => {
     const el = rootRef.current
     if (el === null) return
-    if (min === null || max === null) {
+    if (min === null) {
       el.style.removeProperty(`${prefix}-min`)
-      el.style.removeProperty(`${prefix}-max`)
-      return
+    } else {
+      el.style.setProperty(`${prefix}-min`, String(min))
     }
-    el.style.setProperty(`${prefix}-min`, String(min))
-    el.style.setProperty(`${prefix}-max`, String(max))
+    if (max === null) {
+      el.style.removeProperty(`${prefix}-max`)
+    } else {
+      el.style.setProperty(`${prefix}-max`, String(max))
+    }
   }, [rootRef, prefix, min, max])
 }

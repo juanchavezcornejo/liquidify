@@ -14,6 +14,8 @@ start-cased into words before the id sanitizer, joined by ``--``) for
 every exported story, and flags any ``id=<story-id>`` referenced in a
 ``page.goto(...)``/literal string in the spec that is NOT in that set — a
 spec can never target a nonexistent story again.
+Shared integration specs without a sibling validate against the package's
+complete story inventory, since they intentionally combine components.
 """
 
 import re
@@ -250,7 +252,13 @@ class StoryIdExists(Checker):
             return []
 
         stories_path = _stories_path_for(spec)
-        if not stories_path.exists():
+        stories_paths = [stories_path] if stories_path.exists() else []
+        # Shared integration specs exercise several components' real stories.
+        # Keep component-local specs paired with their sibling, but validate
+        # shared specs against all CSF exports in the same package source tree.
+        if not stories_paths and spec.parent.name == "shared":
+            stories_paths = sorted(spec.parent.parent.rglob("*.stories.tsx"))
+        if not stories_paths:
             return [
                 Report(
                     checker=self.name,
@@ -263,19 +271,20 @@ class StoryIdExists(Checker):
                 )
             ]
 
-        try:
-            stories_src = stories_path.read_text(errors="replace")
-        except OSError:
-            return [
-                Report(
-                    checker=self.name,
-                    severity="error",
-                    message=f"Could not read sibling stories file {stories_path}",
-                    file=spec,
-                )
-            ]
-
-        valid_ids = _valid_story_ids(stories_src)
+        valid_ids: set[str] = set()
+        for source in stories_paths:
+            try:
+                valid_ids.update(_valid_story_ids(source.read_text(errors="replace")))
+            except OSError:
+                return [
+                    Report(
+                        checker=self.name,
+                        severity="error",
+                        message=f"Could not read stories file {source}",
+                        file=spec,
+                    )
+                ]
+        source_name = stories_path.name if stories_path.exists() else "the package story inventory"
         fix = None
         if valid_ids:
             fix = "Exported story IDs: " + ", ".join(sorted(valid_ids))
@@ -298,7 +307,7 @@ class StoryIdExists(Checker):
                         message=(
                             f"{spec.name} navigates to story id "
                             f"'{story_id}' which is not exported by "
-                            f"{stories_path.name}"
+                            f"{source_name}"
                         ),
                         file=spec,
                         line=lineno,

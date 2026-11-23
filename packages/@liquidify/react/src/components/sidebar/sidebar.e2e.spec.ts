@@ -110,3 +110,28 @@ test("Sidebar wraps in RTL without horizontal overflow and supports reduced moti
   await expect(nav.getByRole("button", { name: /^Nested navigation/ })).not.toBeVisible()
   await expect(nav.getByRole("button", { name: /^A long documentation/ })).toHaveAttribute("aria-current", "true")
 })
+
+for (const scheme of ["light", "dark"] as const) {
+  test(`Sidebar outer border stays at the frame while expanded groups scroll (${scheme}) @visual`, async ({ page }) => {
+    await page.setViewportSize({ width: 700, height: 750 })
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await page.goto(`${story()}&globals=labTheme:${scheme}`)
+    const nav = page.getByRole("navigation", { name: "Documentation" })
+    await nav.getByRole("button", { name: "Foundations", exact: true }).click()
+    await nav.evaluate((node) => {
+      node.dataset.scrollArea = "sidebar"
+      node.style.height = "calc(var(--lq-space-64) * 4)"
+      node.scrollTop = 100
+    })
+    await expect.poll(() => nav.evaluate((node) => node.scrollTop)).toBe(100)
+    await expect(nav).toHaveScreenshot(`sidebar-scrolling-${scheme}.png`, {
+      animations: "disabled",
+      maxDiffPixelRatio: 0.002,
+      maxDiffPixels: 50,
+    })
+    await nav.evaluate((node) => {
+      node.scrollTop = node.scrollHeight
+    })
+    await expect(nav.getByRole("button", { name: "Help and feedback" })).toBeInViewport()
+  })
+}

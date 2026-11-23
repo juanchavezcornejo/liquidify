@@ -1,0 +1,4 @@
+interface:
+  display_name: "Liquidify Component Docs"
+  short_description: "Research, author and preview component documentation"
+  default_prompt: "Use $liquidify-component-docs to research and create a complete component documentation draft with JSON, runnable examples, useful figures and a validated preview, leaving editorial approval pending."

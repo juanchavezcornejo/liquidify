@@ -6,7 +6,6 @@
 @import "../shared.css";
 @import "./icon.css";
 
-/* ======================================================================== */
 /* LabeledContent (LQ-tbd) — leading-label/trailing-value detail row.       */
 /*                                                                          */
 /* A space-between row on a fully transparent background (joins            */
@@ -58,3 +57,5 @@
 .lq-labeled-content-label .lq-icon {
   vertical-align: middle;
 }
+
+/* ======================================================================== */

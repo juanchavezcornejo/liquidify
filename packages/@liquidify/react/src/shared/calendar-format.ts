@@ -31,7 +31,7 @@ export interface CalendarFormat {
   readonly firstDayOfWeek: number
   /** The header/grid label, e.g. `"September 2021"`. */
   readonly monthYearLabel: (year: number, month: number) => string
-  /** A day cell's full accessible name, e.g. `"23 September 2021"` (day · month · year order). */
+  /** A day cell's full accessible name, e.g. `"23 September 2021"` (localized order; historic day · month · year when locale is omitted). */
   readonly fullDateLabel: (d: Date) => string
   /** The full weekday name for a 0 = Sunday … 6 = Saturday index, e.g. `"Sunday"`. */
   readonly weekdayLong: (weekday: number) => string
@@ -80,6 +80,12 @@ export const resolveCalendarFormat = ({ locale, firstDayOfWeek, calendar }: Cale
     year: "numeric",
     calendar: resolvedCalendar,
   })
+  const fullDateFmt = new Intl.DateTimeFormat(locale === undefined ? "en-GB" : resolvedLocale, {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    calendar: resolvedCalendar,
+  })
   const monthFmt = new Intl.DateTimeFormat(resolvedLocale, { month: "long", calendar: resolvedCalendar })
   const weekdayLongFmt = new Intl.DateTimeFormat(resolvedLocale, { weekday: "long", calendar: resolvedCalendar })
   const weekdayShortFmt = new Intl.DateTimeFormat(resolvedLocale, { weekday: "short", calendar: resolvedCalendar })
@@ -88,7 +94,7 @@ export const resolveCalendarFormat = ({ locale, firstDayOfWeek, calendar }: Cale
   return {
     firstDayOfWeek: resolvedFirstDay,
     monthYearLabel: (year, month) => monthYearFmt.format(new Date(year, month, 1)),
-    fullDateLabel: (d) => `${numberFmt.format(d.getDate())} ${monthFmt.format(d)} ${numberFmt.format(d.getFullYear())}`,
+    fullDateLabel: (d) => fullDateFmt.format(d),
     weekdayLong: (weekday) => weekdayLongFmt.format(refWeekday(weekday)),
     weekdayAbbr: (weekday) => weekdayShortFmt.format(refWeekday(weekday)).toLocaleUpperCase(resolvedLocale),
     monthName: (month) => monthFmt.format(new Date(2021, month, 1)),

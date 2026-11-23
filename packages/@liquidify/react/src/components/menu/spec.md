@@ -259,6 +259,12 @@ clamp up to `--lq-hit-target-touch` (44pt).
     parent opens it + focuses its first item; `ArrowLeft` in a submenu closes
     it + returns focus to the parent; `Escape` closes the menu + restores
     focus to the trigger; `Tab` / `Shift+Tab` close the menu + move focus out.
+  - Sections share their containing level's navigation order, including when
+    they contain submenus or other sections. Submenus may nest recursively;
+    collapse returns exactly one level and restores its parent row. Collection
+    mutations reconcile every level by stable id, falling back to an enabled
+    row or the nearest surviving ancestor when an open branch disappears.
+    Empty or all-disabled levels keep the panel keyboard reachable.
   - Character typeahead is optional and deferred v1 (Out of scope).
 - **Disabled** — the trigger is not focusable (`tabIndex={-1}`), cannot open,
   and toggling `disabled` `true` while focused **blurs** it so focus leaves the

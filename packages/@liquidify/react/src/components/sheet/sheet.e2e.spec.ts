@@ -72,8 +72,7 @@ test.describe("Sheet", () => {
     await page.goto(STORY)
     await page.getByRole("button", { name: "Medium / Large detents" }).click()
     await expect(page.getByRole("dialog")).toBeVisible()
-    // The resize gesture is owned by the dedicated `.lq-sheet-handle` pan region,
-    // not the card body — so the drag must originate on the handle strip.
+    // The handle remains a drag target alongside the surrounding container.
     const handle = page.locator(".lq-sheet-handle")
     await expect(handle).toBeVisible()
     // Let the enter animation fully settle before grabbing the handle: a drag
@@ -164,4 +163,126 @@ test.describe("Sheet", () => {
     await expect(page.getByRole("dialog")).toBeVisible()
     await expect(page).toHaveScreenshot("sheet-default-md.png", { maxDiffPixelRatio: 0.01, maxDiffPixels: 200 })
   })
+})
+
+for (const edge of ["top", "left", "right", "bottom"] as const) {
+  test(`Sheet resizes from the ${edge} container padding on a narrow screen`, async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 740 })
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await page.goto(STORY)
+    await page.getByRole("button", { name: "Detents, hidden indicator" }).click()
+    const dialog = page.getByRole("dialog")
+    const box = await dialog.boundingBox()
+    if (!box) throw new Error("Missing sheet")
+    const x = edge === "left" ? box.x + 8 : edge === "right" ? box.x + box.width - 8 : box.x + box.width / 2
+    const y = edge === "top" ? box.y + 8 : edge === "bottom" ? box.y + box.height - 8 : box.y + box.height / 2
+    await page.mouse.move(x, y)
+    await page.mouse.down()
+    await expect(dialog).toHaveAttribute("data-dragging", "")
+    await page.mouse.move(x, y - 250, { steps: 10 })
+    await page.mouse.up()
+    await expect(dialog).not.toHaveAttribute("data-dragging")
+    await expect.poll(async () => (await dialog.boundingBox())?.height).toBe(740)
+  })
+}
+
+test("Sheet content gestures do not resize the container", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 })
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  await page.goto(STORY)
+  await page.getByRole("button", { name: "Medium / Large detents" }).click()
+  const dialog = page.getByRole("dialog")
+  const content = dialog.locator(".lq-sheet-content")
+  const box = await content.boundingBox()
+  if (!box) throw new Error("Missing content")
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+  await page.mouse.down()
+  await expect(dialog).not.toHaveAttribute("data-dragging")
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2 + 150, { steps: 10 })
+  await page.mouse.up()
+  await expect.poll(async () => (await dialog.boundingBox())?.height).toBe(370)
+})
+
+test("Sheet touch dragging uses the surround while content keeps native scrolling and editing", async ({
+  browser,
+  browserName,
+}) => {
+  test.skip(browserName !== "chromium", "Touch input is dispatched through Chromium CDP")
+  const context = await browser.newContext({ viewport: { width: 360, height: 740 }, hasTouch: true })
+  const page = await context.newPage()
+  try {
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    const cdp = await context.newCDPSession(page)
+    const swipe = async (x: number, from: number, to: number) => {
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y: from }] })
+      for (let step = 1; step <= 10; step++) {
+        await cdp.send("Input.dispatchTouchEvent", {
+          type: "touchMove",
+          touchPoints: [{ x, y: from + ((to - from) * step) / 10 }],
+        })
+      }
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] })
+    }
+    await page.goto(`http://localhost:${process.env.PLAYWRIGHT_STORYBOOK_PORT ?? "6006"}${STORY}`)
+    await page.getByRole("button", { name: "Medium / Large detents" }).tap()
+    const dialog = page.getByRole("dialog")
+    await expect(dialog).toBeVisible()
+    await swipe(8, 600, 300)
+    await expect.poll(async () => (await dialog.boundingBox())?.height).toBe(740)
+    await swipe(180, 8, 600)
+    await expect(dialog).toHaveCount(0)
+
+    await page.goto(
+      `http://localhost:${process.env.PLAYWRIGHT_STORYBOOK_PORT ?? "6006"}/iframe.html?id=presentational-sheet--scrollable-content&viewMode=story`,
+    )
+    const details = page.getByRole("dialog", { name: "Scrollable details" })
+    await expect(details).toBeVisible()
+    const name = details.getByRole("textbox", { name: "Name" })
+    await name.tap()
+    await name.fill("Ada")
+    await expect(name).toHaveValue("Ada")
+    const content = details.locator(".lq-sheet-content")
+    const before = await details.boundingBox()
+    await swipe(180, 600, 200)
+    await expect.poll(() => content.evaluate((node) => node.scrollTop)).toBeGreaterThan(0)
+    await expect(details).not.toHaveAttribute("data-dragging")
+    expect(await details.boundingBox()).toEqual(before)
+  } finally {
+    await context.close()
+  }
+})
+
+// Empty space inside the layout wrapper is part of the draggable container.
+test("Sheet drags from empty space inside the content layout @browser-matrix", async ({ page }) => {
+  await page.setViewportSize({ width: 768, height: 900 })
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  await page.goto(STORY)
+  await page.getByRole("button", { name: "Medium / Large detents" }).click()
+  const dialog = page.getByRole("dialog")
+  const box = await dialog.locator(".lq-sheet-content").boundingBox()
+  if (!box) throw new Error("Missing content layout")
+  await page.mouse.move(box.x + box.width / 2, box.y + 24)
+  await page.mouse.down()
+  await expect(dialog).toHaveAttribute("data-dragging", "")
+  await page.mouse.move(box.x + box.width / 2, 880, { steps: 10 })
+  await page.mouse.up()
+  await expect(dialog).toHaveCount(0)
+})
+
+test("Sheet keeps bare text selectable through its boxless content wrapper @browser-matrix", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  await page.goto("/iframe.html?id=presentational-sheet--scrollable-content&viewMode=story")
+  const dialog = page.getByRole("dialog", { name: "Scrollable details" })
+  await expect(dialog).toBeVisible()
+  const point = await dialog.locator(".lq-sheet-body").evaluate((node) => {
+    const text = Array.from(node.childNodes).find((child) => child.nodeType === Node.TEXT_NODE)
+    if (!text) throw new Error("Missing bare text")
+    const range = document.createRange()
+    range.selectNodeContents(text)
+    const box = range.getBoundingClientRect()
+    return { x: box.x + box.width / 2, y: box.y + box.height / 2 }
+  })
+  await page.mouse.dblclick(point.x, point.y)
+  await expect(dialog).not.toHaveAttribute("data-dragging")
+  await expect.poll(() => page.evaluate(() => window.getSelection()?.toString().trim())).not.toBe("")
 })

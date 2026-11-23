@@ -9,7 +9,6 @@
 @import "./icon.css";
 @import "./text.css";
 
-/* ======================================================================== */
 /* DatePicker (LQ-738) — the glass month-grid calendar.                     */
 /*                                                                          */
 /* The root IS the frosted useGlass() card surface (a fixed engine detail,  */
@@ -261,3 +260,5 @@
     min-height: var(--lq-hit-target-touch);
   }
 }
+
+/* ======================================================================== */

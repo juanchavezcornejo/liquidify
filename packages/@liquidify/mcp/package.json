@@ -1,0 +1,53 @@
+{
+  "name": "@liquidify/mcp",
+  "version": "0.0.0",
+  "type": "module",
+  "license": "SEE LICENSE IN LICENSE",
+  "description": "Read-only, versioned Liquidify developer tools for MCP clients.",
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "liquidify-mcp": "./dist/cli.js"
+  },
+  "exports": {
+    "./catalog": {
+      "types": "./dist/catalog.d.ts",
+      "import": "./dist/catalog.js"
+    },
+    "./server": {
+      "types": "./dist/server.d.ts",
+      "import": "./dist/server.js"
+    }
+  },
+  "files": [
+    "dist",
+    "skills",
+    "LICENSE",
+    "README.md"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsup && tsc -p tsconfig.build.json && node scripts/bundle.mjs",
+    "prepack": "pnpm run build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "2.4.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@liquidify/glass": "workspace:*",
+    "@liquidify/motion": "workspace:*",
+    "@liquidify/react": "workspace:*",
+    "@liquidify/tokens": "workspace:*",
+    "@modelcontextprotocol/client": "2.4.0",
+    "@types/node": "^26",
+    "@vitest/coverage-v8": "^4.1.10",
+    "vitest": "^4.1.10"
+  }
+}

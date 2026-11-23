@@ -33,3 +33,14 @@ for (const state of ["focused", "disabled"] as const) {
     })
   })
 }
+
+test("localized action names stay independent of visible label (L-010) @browser-matrix", async ({ page }) => {
+  await page.goto("/iframe.html?id=controls-expandablebarregion--localized-actions&viewMode=story")
+  const trigger = page.getByRole("button", { name: "Abrir Mi Área" })
+  await expect(trigger).toHaveText("Mi Área")
+  await trigger.focus()
+  await page.keyboard.press("Enter")
+  await expect(page.getByRole("button", { name: "Cerrar Mi Área" })).toHaveText("Mi Área")
+  await page.keyboard.press("Escape")
+  await expect(page.getByRole("button", { name: "Abrir Mi Área" })).toHaveText("Mi Área")
+})

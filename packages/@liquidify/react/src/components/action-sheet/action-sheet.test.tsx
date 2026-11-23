@@ -5,7 +5,7 @@
  * `.confirmationDialog(_:isPresented:titleVisibility:)`. It composes the `Popup`
  * primitive (anchor + dismissal, no scrim) and owns an optional header
  * (shown only when `titleVisibility="visible"`) and a vertical list of
- * role-coded action rows that run `onPress` then close.
+ * role-coded action rows that run `onClick` then close.
  *
  * Rows carry a consumer-supplied stable `id` (audit §16.6 / §6.5): they are
  * keyed and roving/active-item reconciled by `id`, never `role + label`. The
@@ -15,12 +15,12 @@
  * Coverage target (ADR-0002): 100% line.
  *
  * Mutation probe (ADR-0002): drop the `setOpen(false)` after an action's
- * `onPress` (leave it open) — the "pressing an action closes the sheet" test
+ * `onClick` (leave it open) — the "pressing an action closes the sheet" test
  * goes red.
  */
 
 /// <reference types="@testing-library/jest-dom" />
-import { cleanup, fireEvent, render, screen } from "@testing-library/react"
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { createRef, StrictMode } from "react"
 import { renderToString } from "react-dom/server"
 import { afterEach, describe, expect, it, vi } from "vitest"
@@ -133,24 +133,24 @@ describe("ActionSheet — actions", () => {
     expect(screen.getByRole("menuitem", { name: "Take Photo" })).toHaveAttribute("data-role", "default")
   })
 
-  it("runs onPress then closes when an action is pressed (uncontrolled)", () => {
-    const onPress = vi.fn()
+  it("runs onClick then closes when an action is pressed (uncontrolled)", () => {
+    const actionClick = vi.fn()
     const onOpenChange = vi.fn()
     render(
       <ActionSheet
         trigger={trigger}
-        actions={[{ id: "photo", label: "Take Photo", onPress }]}
+        actions={[{ id: "photo", label: "Take Photo", onClick: actionClick }]}
         defaultOpen
         onOpenChange={onOpenChange}
       />,
     )
     fireEvent.click(screen.getByRole("menuitem", { name: "Take Photo" }))
-    expect(onPress).toHaveBeenCalledOnce()
+    expect(actionClick).toHaveBeenCalledOnce()
     expect(onOpenChange).toHaveBeenCalledWith(false)
     expect(screen.queryByRole("menu")).not.toBeInTheDocument()
   })
 
-  it("an action without onPress still closes", () => {
+  it("an action without onClick still closes", () => {
     render(<ActionSheet trigger={trigger} actions={[{ id: "photo", label: "Take Photo" }]} defaultOpen />)
     fireEvent.click(screen.getByRole("menuitem", { name: "Take Photo" }))
     expect(screen.queryByRole("menu")).not.toBeInTheDocument()
@@ -247,8 +247,8 @@ describe("ActionSheet — collection identity", () => {
       <ActionSheet
         trigger={trigger}
         actions={[
-          { id: "a", label: "Retry", onPress: first },
-          { id: "b", label: "Retry", onPress: second },
+          { id: "a", label: "Retry", onClick: first },
+          { id: "b", label: "Retry", onClick: second },
         ]}
         defaultOpen
       />,
@@ -730,14 +730,14 @@ describe("ActionSheet — controlled / dismissal", () => {
   })
 
   it("marks a disabled action aria-disabled + data-disabled and does not activate it", () => {
-    const onPress = vi.fn()
+    const actionClick = vi.fn()
     const onOpenChange = vi.fn()
     render(
       <ActionSheet
         trigger={trigger}
         actions={[
           { id: "photo", label: "Take Photo" },
-          { id: "delete", label: "Delete", role: "destructive", disabled: true, onPress },
+          { id: "delete", label: "Delete", role: "destructive", disabled: true, onClick: actionClick },
         ]}
         defaultOpen
         onOpenChange={onOpenChange}
@@ -747,7 +747,7 @@ describe("ActionSheet — controlled / dismissal", () => {
     expect(del).toHaveAttribute("aria-disabled", "true")
     expect(del).toHaveAttribute("data-disabled")
     fireEvent.click(del)
-    expect(onPress).not.toHaveBeenCalled()
+    expect(actionClick).not.toHaveBeenCalled()
     expect(onOpenChange).not.toHaveBeenCalled()
     expect(screen.getByRole("menu")).toBeInTheDocument()
   })
@@ -891,16 +891,19 @@ describe("ActionSheet — focus-loss dismissal", () => {
     expect(screen.queryByRole("menu")).not.toBeInTheDocument()
   })
 
-  it("restores focus to the trigger on focus-loss", () => {
+  it("preserves outside focus through the next frame on focus-loss", async () => {
     render(
       <div>
         <ActionSheet trigger={trigger} actions={[{ id: "photo", label: "Take Photo" }]} defaultOpen />
         <Outside />
       </div>,
     )
-    const item = screen.getByRole("menuitem", { name: "Take Photo" })
-    fireEvent.focusOut(item, { relatedTarget: screen.getByTestId("outside") })
-    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Show actions" }))
+    const outside = screen.getByTestId("outside")
+    await act(async () => {
+      outside.focus()
+      await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
+    })
+    expect(document.activeElement).toBe(outside)
   })
 
   it("does not close when focus moves between menu rows (relatedTarget inside the panel)", () => {

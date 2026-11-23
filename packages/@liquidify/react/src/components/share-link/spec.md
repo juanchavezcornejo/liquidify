@@ -73,9 +73,8 @@ across the restricted `LiquidColor` palette (`gray` pins to system-gray-1).
 | `.controlSize(_:)` | `size` | `small \| regular \| large`, the truthful `ButtonSize` re-export (charter §7 rule 4, composition-wrapper exception). |
 | `.tint(color)` | `tint` | Restricted `LiquidColor` palette; recolours the prominent/translucent surfaces only. |
 | `.disabled(_:)` | `disabled` | Shape N: native `<button disabled>`, no `aria-disabled` (the composed Link always renders its action-mode button here). |
-| Share action closure | `onPress?: () => void` | Payload-free semantic activation (charter §1 rule 1) — fires at invocation, at most once per interaction. Fires after `onClick` when it did not cancel. Disabled emits nothing. |
-| *(web-only)* | `onClick?: (event: MouseEvent<HTMLButtonElement>) => void` | Low-level native passthrough; prefer `onPress`. Fires FIRST; `event.preventDefault()` suppresses `onPress` **and** the share invocation (charter §1 rules 2–3). |
-| Completion (no SwiftUI analogue — `ShareLink` has no completion handler) | `onShare?: (item: string) => void` | Fires after a successful native share, OR as the fallback when `navigator.share` is unavailable. Not called on a user-cancelled share (`AbortError`). *Unchanged by this pass — stays a completion callback, not activation (charter §1).* |
+| *(web-only)* | `onClick?: (event: MouseEvent<HTMLButtonElement>) => void` | Runs once before sharing; preventDefault cancels the share invocation. |
+| Completion (no SwiftUI analogue — `ShareLink` has no completion handler) | `onShare?: (item: string) => void` | Fires after a successful native share, OR as the fallback when `navigator.share` is unavailable. Not called on a user-cancelled share (`AbortError`). The item-only payload does not distinguish native completion from fallback, and neither proves delivery to a recipient. Activation uses `onClick`. |
 | *(web-only)* | `onError?: (error: unknown) => void` | Non-`AbortError` rejections. Absent handler ⇒ handed to `globalThis.reportError` (documented fallback). |
 
 **Controlled-triad splits: none.** ShareLink is an activation control, not a
@@ -117,16 +116,9 @@ hit-target clamp is Button's.
 - Pointer: click invokes the share. Hover/press/release per Button's State table.
 - Keyboard: `Space` / `Enter` activates (the composed `<button>`'s native
   handling); `Tab` focuses.
-- Activation ordering (charter §1 rules 1–3): on activation the native
-  `onClick` escape hatch fires first, with the composed button's
-  `MouseEvent<HTMLButtonElement>`. If it calls `event.preventDefault()`, both
-  `onPress` and the share invocation are suppressed — nothing else happens.
-  Otherwise `onPress` fires next (payload-free semantic activation, once),
-  then the Web Share payload is built and invoked, and `onShare(item)` fires
-  on completion/fallback. `disabled` hard-suppresses the whole chain —
-  `onClick` / `onPress` / the share invocation / `onShare` all emit nothing,
-  because the native `<button disabled>` never dispatches (charter §8
-  "disabling emits nothing").
+- Activation: onClick receives the native button click event once, before sharing.
+  Calling preventDefault() cancels sharing. Disabled suppresses the entire chain.
+  onShare reports native completion or the unavailable-API fallback.
 - Share invocation: on activation ShareLink builds the Web Share payload from
   `item` (a value that parses as an absolute URL → `url`, else → `text`),
   `subject` (→ `title`), and `message` (→ `text`). When `item` is not a URL,
@@ -141,7 +133,13 @@ hit-target clamp is Button's.
 - Fallback: when `navigator.share` is unavailable (non-secure context, or a
   browser without it, including SSR where `navigator` is undefined) the click
   defers to `onShare(item)` — the consumer's clipboard / menu hook. It never
-  throws.
+  initiates a native share. The consumer chooses and owns the fallback effect;
+  a thrown fallback callback propagates to the caller.
+- Callback error ownership: an exception thrown by `onShare` after native promise
+  fulfillment currently follows the same catch path as a native rejection and
+  reaches `onError`. Distinguishing native completion, fallback, and consumer
+  callback failure through an additive status/result API is separate future
+  design work; this clarification changes no payload, callback, or OS behavior.
 - Disabled: the native `<button disabled>` — not focusable, click no-op.
 - Motion: inherited from the composed Button; collapses under
   `prefers-reduced-motion: reduce`.
@@ -210,12 +208,8 @@ parametrisation are a v0.1 follow-up, mirroring Button's matrix status.
 4. Web Share invocation, the URL-vs-text payload split (including the
    non-URL-`item` + `message` merge), the `AbortError` swallow, the
    `onError` hand-off for other rejections, and the no-`navigator` fallback
-   are all unit-tested. Also unit-tested: `onPress` semantic-activation firing
-   and its ordering after `onClick`, the `onClick` escape hatch cancelling the
-   share (`preventDefault()` suppresses `onPress` and the share invocation),
-   `disabled` suppressing the whole callback chain, the decorative glyph's
-   `aria-hidden` assertion, and the `ref` typed as `Ref<HTMLButtonElement>`
-   (type-level and runtime).
+   are all unit-tested. Also unit-tested: click event delivery, cancellation,
+   disabled suppression, accessible glyphs, and native button refs.
 5. `component_files.py`, `spec_validate.py`, `spec_lock.py`,
    `viewport_matrix.py`, `no_default_export.py`, `no_raw_css_units.py`,
    `tsdoc_presence.py`, and `tsdoc_syntax.py` all green.

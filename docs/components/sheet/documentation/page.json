@@ -1,0 +1,17 @@
+{
+  "$schema": "../../../component-documentation/page.schema.json",
+  "schemaVersion": 2,
+  "slug": "sheet",
+  "title": "Sheet",
+  "summary": "Sheet documentation is being prepared.",
+  "status": "draft",
+  "sections": [],
+  "examples": [],
+  "figures": [],
+  "props": [],
+  "tokens": [],
+  "related": [],
+  "figureBriefs": [
+    "Capture Sheet from its documented example when the anatomy needs explanation. Label the meaningful parts and review both themes."
+  ]
+}

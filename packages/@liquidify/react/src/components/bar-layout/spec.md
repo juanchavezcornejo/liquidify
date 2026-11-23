@@ -12,6 +12,10 @@ Caller-supplied controls own their materials.
 Root div; optional start/center/end and below-bar sidebar wrappers.
 Ref forwards to the primary DOM element. Multiple-element composition rejects asChild.
 
+### Native element ownership
+
+ref, className, id, ARIA and supported native root events target the outer div. start/center/end/sidebar contain caller-owned nodes or render functions and keep their own native refs/events. These slots use physical left/center/right placement independently of inherited text direction; shell-level logical navigation geometry is a separate policy. No ordinary children API is advertised. A slot returning null leaves that slot unoccupied, and render callbacks receive the current layout controller or null outside a provider.
+
 ## Variants
 
 shouldShrink defaults true; shouldGrow defaults false. Undefined and null slots render no content.
@@ -76,3 +80,12 @@ These are web platform-token modes at 640/768/1024/1280/1536px, not native-devic
 
 Router integration, application persistence, window scrolling, virtualizer adapters,
 three-column split views, native device parity, and package publication.
+
+### SwiftUI → React prop map
+
+This is a web-native layout primitive; the rows below document React composition, not direct SwiftUI API parity.
+
+| SwiftUI init / modifier | React prop | Notes |
+|---|---|---|
+| *(web-only, no direct SwiftUI analogue)* | `start / center / end / sidebar` | Web layout slots for caller-owned content, with no direct SwiftUI API equivalent. |
+| *(web-only, no direct SwiftUI analogue)* | `shouldGrow / shouldShrink / gap` | CSS layout and token-spacing behavior. |

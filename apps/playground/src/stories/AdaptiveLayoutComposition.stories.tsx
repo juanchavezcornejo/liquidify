@@ -1,22 +1,22 @@
 import { GlassPrimitive } from "@liquidify/glass"
 import {
-  AdaptiveAppLayout,
   type AdaptiveBarState,
   AdaptiveLayoutProvider,
   AppBar,
   Button,
   ExpandableBarRegion,
   MinimizableBarRegion,
+  NavigationSplitView,
   TextField,
-  useAdaptiveAppLayout,
   useAdaptiveLayoutInteraction,
+  useNavigationSplitView,
 } from "@liquidify/react"
 import type { Meta, StoryObj } from "@storybook/react"
-import { useRef, useState } from "react"
+import { type ComponentPropsWithRef, useRef, useState } from "react"
 import { createPortal } from "react-dom"
 import "./adaptive-layout-composition.css"
 
-const meta = { title: "Templates/Adaptive app layout", parameters: { layout: "fullscreen" } } satisfies Meta
+const meta = { title: "Templates/Navigation split view", parameters: { layout: "fullscreen" } } satisfies Meta
 export default meta
 type Story = StoryObj<typeof meta>
 
@@ -45,7 +45,7 @@ function ActionGroup({ label, side }: { label: string; side: "top" | "bottom" })
         {
           id: "increment",
           content: (
-            <Button variant="glass" onPress={() => setCount((n) => n + 1)}>
+            <Button variant="glass" onClick={() => setCount((n) => n + 1)}>
               Count {count}
             </Button>
           ),
@@ -53,7 +53,7 @@ function ActionGroup({ label, side }: { label: string; side: "top" | "bottom" })
         {
           id: "done",
           content: ({ close }) => (
-            <Button variant="glass" onPress={close}>
+            <Button variant="glass" onClick={close}>
               Done
             </Button>
           ),
@@ -66,7 +66,8 @@ function ActionGroup({ label, side }: { label: string; side: "top" | "bottom" })
 export const IndependentActionGroups: Story = {
   name: "Reusable · Independent action groups",
   render: () => (
-    <AdaptiveAppLayout
+    <NavigationSplitView
+      compactPresentation="modal"
       title="Independent actions"
       showSidebar={false}
       topBar={{ end: <ActionGroup label="Top actions" side="bottom" /> }}
@@ -76,17 +77,18 @@ export const IndependentActionGroups: Story = {
       }}
     >
       <Content />
-    </AdaptiveAppLayout>
+    </NavigationSplitView>
   ),
 }
 
 export const IndependentBars: Story = {
   name: "Reusable · Independent scroll policies",
   render: () => (
-    <AdaptiveAppLayout
+    <NavigationSplitView
+      compactPresentation="modal"
       title="Independent bars"
       showSidebar={false}
-      topBar={{ scrollBehavior: "pinned", end: <Button onPress={() => {}}>Always available</Button> }}
+      topBar={{ scrollBehavior: "pinned", end: <Button onClick={() => {}}>Always available</Button> }}
       bottomBar={{
         scrollBehavior: "minimize",
         center: (
@@ -104,32 +106,33 @@ export const IndependentBars: Story = {
       }}
     >
       <Content />
-    </AdaptiveAppLayout>
+    </NavigationSplitView>
   ),
 }
 
 function SidebarExample() {
   const [open, setOpen] = useState(true)
   return (
-    <AdaptiveAppLayout
+    <NavigationSplitView
+      compactPresentation="modal"
       title="Controlled sidebar"
-      sidebarOpen={open}
-      onSidebarOpenChange={setOpen}
+      value={open ? "all" : "detailOnly"}
+      onChange={(visibility) => setOpen(visibility !== "detailOnly")}
       sidebar={
         <div className="lq-adaptive-composition-panel">
           <h2>Workspace</h2>
-          <Button onPress={() => setOpen(false)}>Close from sidebar</Button>
+          <Button onClick={() => setOpen(false)}>Close from sidebar</Button>
         </div>
       }
       sidebarToggle={(layout) => (
-        <Button variant="glass" aria-expanded={layout?.sidebarOpen} onPress={() => setOpen((value) => !value)}>
+        <Button variant="glass" aria-expanded={layout?.sidebarOpen} onClick={() => setOpen((value) => !value)}>
           Workspace
         </Button>
       )}
-      topBar={{ end: <Button onPress={() => setOpen((value) => !value)}>Toggle externally</Button> }}
+      topBar={{ end: <Button onClick={() => setOpen((value) => !value)}>Toggle externally</Button> }}
     >
       <Content />
-    </AdaptiveAppLayout>
+    </NavigationSplitView>
   )
 }
 export const ControlledSidebar: Story = { name: "Reusable · Controlled sidebar", render: () => <SidebarExample /> }
@@ -139,7 +142,7 @@ function PortalEditor({ close }: { close: () => void }) {
   return createPortal(
     <GlassPrimitive className="lq-adaptive-composition-editor">
       <TextField aria-label="Portaled draft" placeholder="Edit while the bottom bar stays available" />
-      <Button onPress={close}>Close editor</Button>
+      <Button onClick={close}>Close editor</Button>
     </GlassPrimitive>,
     document.body,
   )
@@ -147,24 +150,30 @@ function PortalEditor({ close }: { close: () => void }) {
 function PortalExample() {
   const [editing, setEditing] = useState(false)
   return (
-    <AdaptiveAppLayout
+    <NavigationSplitView
+      compactPresentation="modal"
       title="Explicit overlay registration"
       showSidebar={false}
-      topBar={{ scrollBehavior: "hide", end: <Button onPress={() => setEditing(true)}>Open editor</Button> }}
+      topBar={{ scrollBehavior: "hide", end: <Button onClick={() => setEditing(true)}>Open editor</Button> }}
       bottomBar={{ scrollBehavior: "hide", center: <Button>Bottom controls</Button> }}
     >
       <Content />
       {editing && <PortalEditor close={() => setEditing(false)} />}
-    </AdaptiveAppLayout>
+    </NavigationSplitView>
   )
 }
 export const PortalInteraction: Story = { name: "Reusable · Portaled editor", render: () => <PortalExample /> }
+
+function appBarAttributes(props: ComponentPropsWithRef<"header">) {
+  const { children: _children, dangerouslySetInnerHTML: _html, ...attributes } = props
+  return attributes
+}
 
 function HeadlessExample() {
   const rootRef = useRef<HTMLElement>(null)
   const scrollRef = useRef<HTMLElement>(null)
   const [top, setTop] = useState<AdaptiveBarState>("expanded")
-  const controller = useAdaptiveAppLayout({
+  const controller = useNavigationSplitView({
     rootRef,
     scrollRef,
     topBar: { state: top, onStateChange: setTop },
@@ -174,12 +183,12 @@ function HeadlessExample() {
     <AdaptiveLayoutProvider controller={controller}>
       <section {...controller.getRootProps({ className: "lq-adaptive-headless" })}>
         <AppBar
-          {...controller.getBarProps("top")}
+          {...appBarAttributes(controller.getBarProps("top"))}
           placement="top"
           className="lq-adaptive-headless-bar"
           slots={{
             start: <strong>Existing page shell</strong>,
-            end: <Button onPress={() => setTop("expanded")}>Restore</Button>,
+            end: <Button onClick={() => setTop("expanded")}>Restore</Button>,
           }}
         />
         <main
@@ -191,11 +200,11 @@ function HeadlessExample() {
           <Content />
         </main>
         <AppBar
-          {...controller.getBarProps("bottom")}
+          {...appBarAttributes(controller.getBarProps("bottom"))}
           placement="bottom"
           className="lq-adaptive-headless-bar"
           style={{ visibility: controller.bottomBarState === "hidden" ? "hidden" : "visible" }}
-          slots={{ center: <Button onPress={() => controller.expand("bottom")}>Independent bottom controls</Button> }}
+          slots={{ center: <Button onClick={() => controller.expand("bottom")}>Independent bottom controls</Button> }}
         />
       </section>
     </AdaptiveLayoutProvider>
@@ -206,8 +215,8 @@ export const HeadlessShell: Story = { name: "Reusable · Headless custom shell",
 export const DefaultReusableLayout: Story = {
   name: "Reusable · Default layout",
   render: () => (
-    <AdaptiveAppLayout title="Adaptive workspace" navigation={<Button>Workspace</Button>}>
+    <NavigationSplitView compactPresentation="modal" title="Adaptive workspace" navigation={<Button>Workspace</Button>}>
       <Content />
-    </AdaptiveAppLayout>
+    </NavigationSplitView>
   ),
 }

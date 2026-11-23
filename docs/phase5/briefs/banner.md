@@ -37,7 +37,6 @@ absence explicitly.
 | `Label(_ title:, systemImage:)` | `title` + `icon` | The icon+title pairing. `systemImage:` → `icon` (accept an SF-Symbol-style name string and/or a React node). When `icon` is omitted, a **status-default glyph** is derived from `status` (see below), mirroring how iOS notification chrome pairs a symbol with a message. |
 | `Text(_:)` (secondary line) | `message?` | Optional secondary copy; string or node. |
 | `Image(systemName:)` status glyphs (`info.circle` / `checkmark.circle` / `exclamationmark.triangle` / `xmark.octagon`) | `status?: "info" \| "success" \| "warning" \| "error"` (+ optional `"neutral"`) | Severity axis. Drives the default glyph and the accent colour (icon/edge), **not** a full-surface colour wash — see Colour/material. |
-| `Button(_:action:)` in a trailing slot | `actions?: BannerAction[]` | `{ id, label, role?, onPress?, disabled? }`, keyed by stable consumer `id` (mirror `AlertAction`, alert/spec.md §16.6). Trailing, inline (not a stacked footer). |
 | `Button(role:)` (`.destructive` / `.cancel`) | `BannerAction.role?` | Reuse Alert's role palette vocabulary. |
 | `.presentationDetents` / dismiss gesture (analogue only) | `dismissible?` + the open triad | A leading/trailing `xmark` control when `dismissible` (default `true` — see open Q4). |
 | `.foregroundStyle` / `.font` on title / message | `labelProps?` / `messageProps?` | Shared `LabelProps` (`Pick<TextProps,…>`), spread **last** over computed defaults, mirroring Alert (ADR-0028). |
@@ -123,10 +122,6 @@ custom lensing beyond `perf` (inference — no render truth exists to cite).
 - **Presentational; the bar itself has no press state.** Only the action buttons and
   the dismiss control are interactive (delegated to `Button`/`Icon`-button press
   feedback).
-- **Action press** (pointer or keyboard) runs the action's `onPress` **once**. Unlike
-  Alert, a banner action does **not** auto-close the banner (a banner persists after,
-  e.g., "Retry") — closing is only via the dismiss control or the consumer setting
-  `open` (inference; confirm open Q5).
 - **Dismiss press** fires `onOpenChange(false)` once.
 - **Entrance / exit motion** (HIG-standard, inferred — no render): a banner appearing
   inline should animate in (opacity + a short slide/height-collapse) and out, rather
@@ -163,7 +158,6 @@ A density/prominence axis (compact vs comfortable) is a *possible* future knob b
 | `closed` / dismissed | Nothing rendered (`open=false`). |
 | `open` | The bar is rendered inline in normal document flow (no scrim, no focus trap — it is non-modal). `open=true`. |
 | `status: info \| success \| warning \| error \| neutral` | Selects the default glyph + accent colour (glyph/edge only). Orthogonal to `open`. |
-| `action-press` | An action's `onPress` runs once; the banner stays open (no auto-close — open Q5). |
 | `action-disabled` | A `disabled` action is Shape N (native `disabled` `<Button>`, dimmed via `--lq-opacity-muted`, out of tab order, no `aria-disabled`), mirroring Alert. |
 | `dismissed` | Dismiss control (or consumer `open=false`) fires `onOpenChange(false)`; the bar unmounts/collapses. |
 
@@ -247,10 +241,6 @@ spec shape here (presentation triad, not value triad).
 4. **Dismissibility defaults.** Default `dismissible=true`? Default `defaultOpen=true`?
    And do we support a timed auto-dismiss at all — given it conflicts with WCAG 2.2.3 /
    `role="alert"` (would only be permissible for the polite `status` severities)?
-5. **Action → close coupling.** Confirm banner actions do **not** auto-close the banner
-   (unlike Alert actions, which close). A "Retry" banner typically persists; an
-   "Undo" toast typically closes. Which is Banner's contract, and is per-action
-   `closesOnPress` wanted?
 6. **Dismiss focus order & post-dismiss focus.** Dismiss first or last in tab order,
    and where does focus land after dismissal (next sibling vs `body`)?
 7. **Scope vs Toast.** Is a separately-positioned, stacking **toast/transient**

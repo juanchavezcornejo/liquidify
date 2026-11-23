@@ -43,6 +43,10 @@ by default; with `asChild` it is the merged child's own element instead (the
 type follows the `asChild` discriminant — see the SwiftUI → React prop map in
 Variants below).
 
+### Explicit native elements
+
+`as="button"` is the default and accepts native button attributes and `HTMLButtonElement` refs. `as="a"` requires `href`, accepts native anchor attributes, and uses `HTMLAnchorElement` refs/events. Anchor buttons retain content and icon slots; disabled or loading anchors prevent navigation and activation, exposing ARIA state while staying focusable. `onClick.preventDefault()` cancels navigation, the glass pop and the slotted child click; held-state observations are independent. `asChild` remains supported and cannot be combined with `as`.
+
 ## Variants
 
 `variant` is the SwiftUI `buttonStyle`, names kept 1:1 with Apple
@@ -73,9 +77,10 @@ label. `tint` recolours both the fill and the label across the full palette
 
 | SwiftUI init / modifier | React prop | Notes |
 |---|---|---|
-| `Button(action:) { label }` | `children` | children role: `label`, token parity (see Tokens). `action` is payload-free, mirrored by `onPress` below. |
-| `action: () -> Void` | `onPress` | The primary activation convention (charter §1) — payload-free, fires at most once per interaction. |
-| *(no SwiftUI analogue — DOM passthrough)* | `onClick` | Low-level native passthrough; prefer `onPress`. Fires first; `event.preventDefault()` here suppresses `onPress` (and, in `asChild` mode, the child's own handler via Slot cancellation, P0.B4). |
+| `Button(action:) { label }` | `children` | children role: `label`, token parity (see Tokens). The action maps to `onClick` below; its React event can be ignored. |
+| `action: () -> Void` | `onClick` | Primary action; receives the native React event, which may be ignored. |
+| Pressed-state observation | `onPress` | `(pressed: boolean) => void`; held state, independent of completed activation. Element blur ends observation while native pointer activation remains available. |
+| `onHover(perform:)` | `onHover` | `(hovered: boolean) => void`; pointer entry/exit, excluding touch. |
 | `.buttonStyle(_:)` | `variant` | `ButtonVariant`, 1:1 with Apple's `ButtonStyle` values; `translucent` is the one style with no direct Apple analogue (see above). |
 | `Button(role:)` | `role` | Orthogonal to `variant`; recolours the label (and prominent fill) only. |
 | `.controlSize(_:)` | `size` | `small \| regular \| large` — the canonical 3-step button-shaped-control subset (charter §7). |
@@ -111,7 +116,7 @@ button. Per the sim Roles row a role changes label colour only.
 | `hover`    | Subtle scale-up (`--lq-motion-hover-scale`); no shadow change; ≤120ms ease. |
 | `pressed`  | "Clear fade" — fill + label fade toward transparent (`--lq-motion-press-clarity`); brisk `--lq-motion-press-duration` ease. On `glass` / `glassProminent`, a click also fires a one-shot swell to `--lq-motion-press-scale` and back (the lensing "pop"). |
 | `focused`  | Glass-rendered focus ring; visible only on keyboard.     |
-| `disabled` | Glass desaturated to 60%. Shape N (default): native `disabled`, removed from tab order, no `aria-disabled`. Shape A (`asChild`): stays focusable, `aria-disabled="true"` + `data-disabled` + hard suppression of every handler (own, `onPress`, and — via Slot cancellation, P0.B4 — the child's own handler). See charter §3. |
+| `disabled` | Glass desaturated to 60%. Shape N (default): native `disabled`, removed from tab order, no `aria-disabled`. Shape A (`asChild`): stays focusable, `aria-disabled="true"` + `data-disabled` + hard suppression of activation (own `onClick` and, via Slot cancellation, the child's own click handler); active state observations close with false. See charter §3. |
 | `loading`  | Label replaced by spinner; aria-busy=true; click no-op.  |
 
 States are derived from props (`disabled`, `loading`) and from runtime
@@ -141,32 +146,25 @@ holds on touch.
 
 ## Interaction
 
-- Activation (charter §1): `onPress?: () => void` is the semantic, payload-free
-  activation callback — Button's primary contract, fired at most once per
-  interaction. `onClick` survives as a documented low-level escape hatch
-  (typed `MouseEvent<HTMLButtonElement>` natively; `MouseEvent<HTMLElement>`
-  on the `asChild` arm) and fires FIRST; if the consumer calls
-  `event.preventDefault()` inside it, `onPress` is suppressed for that
-  interaction — and so is the glass `data-pop` stamp on the `glass` /
-  `glassProminent` variants (a cancelled activation never fires the click
-  "pop") — (and, in `asChild` mode, the child's own handler is also
-  suppressed via Slot's `defaultPrevented` cancellation, P0.B4).
-- Pointer: hover/press/release per the State table; a click fires `onClick`
-  then `onPress` (unless cancelled).
-- Keyboard: `Space` / `Enter` activates (fires the same `onClick` → `onPress`
-  sequence via the native `<button>` click semantics); `Tab` focuses; arrow
-  keys do nothing.
-- Touch: 44pt minimum hit target on iOS/iPadOS; tap activates.
-- Loading: clicks suppressed (no-op — neither `onClick` nor `onPress` fires)
-  while `loading=true`; the element stays focusable.
-- Disabled: emits nothing (`onClick`/`onPress` never fire). Shape N (default):
-  removed from the tab order via the native `disabled` attribute. Shape A
-  (`asChild`): stays focusable; activation is hard-suppressed instead
-  (`event.preventDefault()`, no navigation, no `onClick`/`onPress`, and — via
-  Slot's `defaultPrevented` cancellation — no child handler). See charter §3.
-  Shape N leaves the tab order because of the native `disabled` attribute
-  alone — no `pointer-events: none` rule is involved, and the CSS dimming is
-  purely visual, never the suppression mechanism.
+- Activation: `onClick(event)` is the sole primary action callback. Native pointer,
+  keyboard, assistive and programmatic clicks share the existing click path.
+  `preventDefault()` cancels navigation, the glass pop and the slotted child's
+  click handler; it does not undo prior held-state observations.
+  pointer down and applicable keyboard down report true; release/cancellation
+  reports false. Leaving the bounds reports false and re-entering while held
+  reports true. Secondary pointers and keyboard repeats do not duplicate starts.
+  Touch cancellation, lost capture, blur, hidden documents, detach and unmount
+  terminate active observations. Click-only activation invents no held phase.
+- Keyboard: native buttons retain Space/Enter activation, anchors retain Enter,
+  and Tab focus stays native. `asChild` does not synthesize custom activation.
+- Hover: `onHover(hovered: boolean)` reports pointer entry/exit; touch and
+  emulated touch hover are excluded. No callback controls built-in CSS states.
+- Disabled/loading: no new press/hover observations or click activation. An
+  active observation ends with false. If unavailable during a hold, that gesture
+  cannot activate after re-enabling before release. Loading remains focusable;
+  native disabled buttons leave the tab order; disabled anchors/asChild retain
+  ARIA semantics and hard cancellation. The existing pointer-events CSS stays.
+- Touch: existing 44pt minimum hit target on iOS/iPadOS; native tap activation.
 - Motion: CSS-driven. Hover scales by `--lq-motion-hover-scale` and the focus
   ring eases at `--lq-duration-fast`; the press "clear fade" (fill + label →
   transparent by `--lq-motion-press-clarity`) eases at the `--lq-motion-press-duration`

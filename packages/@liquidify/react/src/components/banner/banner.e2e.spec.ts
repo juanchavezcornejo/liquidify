@@ -59,7 +59,7 @@ test.describe("Banner", () => {
     await expect(bar).toHaveCount(0)
   })
 
-  test("action-press: activating an action runs onPress and the banner stays open (no auto-close)", async ({
+  test("action-press: activating an action runs onClick and the banner stays open (no auto-close)", async ({
     page,
   }) => {
     await page.goto(STORY)

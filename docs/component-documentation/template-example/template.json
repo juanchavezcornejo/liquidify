@@ -1,0 +1,233 @@
+{
+  "$schema": "../template.schema.json",
+  "schemaVersion": 3,
+  "slug": "text",
+  "status": "draft",
+  "header": {
+    "description": "Present a passage of text.",
+    "introduction": [
+      {
+        "kind": "text",
+        "text": "Choose content and semantics that match the surrounding interface."
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "usage",
+      "title": "Usage",
+      "role": "usage",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use a paragraph for a standalone passage."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "basic"
+        }
+      ]
+    },
+    {
+      "id": "semantics",
+      "title": "Semantics",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "subsection",
+          "id": "elements",
+          "title": "Choose an element",
+          "blocks": [
+            {
+              "kind": "table",
+              "columns": [
+                [
+                  {
+                    "kind": "text",
+                    "text": "Purpose"
+                  }
+                ],
+                [
+                  {
+                    "kind": "text",
+                    "text": "Element"
+                  }
+                ]
+              ],
+              "rows": [
+                [
+                  [
+                    {
+                      "kind": "text",
+                      "text": "Standalone passage"
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "code",
+                      "text": "p"
+                    }
+                  ]
+                ],
+                [
+                  [
+                    {
+                      "kind": "text",
+                      "text": "Inline phrase"
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "code",
+                      "text": "span"
+                    }
+                  ]
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "note",
+          "title": "Application responsibility",
+          "blocks": [
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "Supply meaningful content and choose the appropriate document hierarchy."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "disclosure",
+          "title": "Generated type detail",
+          "blocks": [
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "The children prop accepts "
+                },
+                {
+                  "kind": "fact",
+                  "reference": {
+                    "kind": "prop",
+                    "name": "children",
+                    "field": "type"
+                  }
+                },
+                {
+                  "kind": "text",
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "accessibility",
+      "title": "Accessibility",
+      "role": "accessibility",
+      "blocks": [
+        {
+          "kind": "list",
+          "items": [
+            [
+              {
+                "kind": "text",
+                "text": "Choose a semantic element for the text\u2019s purpose."
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "api-reference",
+      "title": "API reference",
+      "role": "api",
+      "blocks": [
+        {
+          "kind": "reference",
+          "reference": "props"
+        }
+      ]
+    },
+    {
+      "id": "customization-and-tokens",
+      "title": "Customization and tokens",
+      "role": "customization",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use the component\u2019s documented typography props for text presentation."
+            }
+          ]
+        },
+        {
+          "kind": "reference",
+          "reference": "tokens"
+        }
+      ]
+    },
+    {
+      "id": "related-guidance",
+      "title": "Related guidance",
+      "role": "related",
+      "blocks": [
+        {
+          "kind": "reference",
+          "reference": "related"
+        },
+        {
+          "kind": "reference",
+          "reference": "resources"
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "id": "basic",
+      "title": "A paragraph",
+      "description": "Present a standalone passage.",
+      "source": "examples/basic.tsx"
+    }
+  ],
+  "figures": [],
+  "props": [
+    {
+      "name": "children"
+    },
+    {
+      "name": "as"
+    }
+  ],
+  "tokens": [],
+  "related": [
+    {
+      "title": "Typography",
+      "href": "/docs/building-blocks/foundations/typography"
+    }
+  ],
+  "resources": [
+    {
+      "kind": "source"
+    }
+  ]
+}

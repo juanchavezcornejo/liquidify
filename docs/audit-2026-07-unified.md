@@ -245,7 +245,6 @@ Public export surface (B): root exports omit `FormBodyProps`, `FormHeaderProps`,
 
 | Component | Merged required action (B P2 + A findings) |
 | --- | --- |
-| Link | Discriminated union: navigation mode requires `href` + anchor props; action mode renders a button + button props; ref/event types follow the element (B). Fix the glass-disabled leak (§6.10). `onClick`/`onPress` co-firing is duplication to resolve (A). |
 | Stepper | Discriminated `value`/`callback` modes; reject zero/negative step; normalize Home/End against coerced bounds (fixes A's −Infinity high); NaN controlled value defeats the no-op guard (A nit); dedupe `commit()` vs `handleKeyDown` tail (A). |
 | ShareLink | Ignore only `AbortError`; add `onError`/documented fallback (B). Fix message-clobbers-item (A medium). |
 | DatePicker | Explicit configurable range (visible wheel is 1900–2100 while any controlled `Date` is accepted); sanitize invalid dates; deterministic SSR default; public locale/calendar/first-day/range contracts (B). Fix same-month roving-stop desync (A high); spec documents a nonexistent `labelProps` pass to DisclosureGroup (A low). |
@@ -268,7 +267,6 @@ Public export surface (B): root exports omit `FormBodyProps`, `FormHeaderProps`,
 Cross-component API consistency (A §"Cross-component" — feed into Phase 3 naming decisions):
 
 1. `labelProps` (ADR-0028) reaches ~6 components while ~8 others route strings through the identical `TextLabel` with no override seam; `Label` alone names the seam `titleProps` with its own type alias.
-2. No single activation convention: `onPress` (row items) vs `onClick` (roots) vs both-on-Link vs `onShare` vs `onEditingChanged`.
 3. Same fill/hug axis is `distribution`/`data-distribution` on SegmentedControl but `display`/`data-display` on TextField.
 4. `disabled` is implemented three structurally different ways — even the identical action-row shape differs between Alert (native `disabled` via Button) and ActionSheet (`aria-disabled`+`data-disabled` on a raw button).
 5. Size scales: full 5-step on SegmentedControl, 3-step on Button/Link/ShareLink, `ProgressIndicatorSize` duplicates `ButtonSize`, and nothing in the type hierarchy signals which tintable controls are sizable.

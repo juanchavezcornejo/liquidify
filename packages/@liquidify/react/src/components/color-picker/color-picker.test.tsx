@@ -38,7 +38,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import type { Ref } from "react"
-import { createRef } from "react"
+import { createRef, useState } from "react"
 import { afterEach, describe, expect, expectTypeOf, it, vi } from "vitest"
 import { Icon } from "../../icon"
 import type { ControlProps } from "../../liquid-component-props"
@@ -74,7 +74,14 @@ const disc = (): string => well().style.getPropertyValue("--lq-color-picker-valu
  */
 const reportFromPlatform = (serialised: string): void => {
   const input = control()
-  Object.defineProperty(input, "value", { configurable: true, get: () => serialised })
+  let platformValue = serialised
+  Object.defineProperty(input, "value", {
+    configurable: true,
+    get: () => platformValue,
+    set: (next: string) => {
+      platformValue = next
+    },
+  })
   fireEvent.input(input)
 }
 
@@ -511,4 +518,83 @@ describeControlledStateContract<string>({
       interact: () => fireEvent.input(control(), { target: { value: "#00ff00" } }),
     },
   ],
+})
+
+describe("P2 ColorPicker native contract", () => {
+  it("forwards explicit naming to the input, taking precedence over the visible label", () => {
+    render(
+      <>
+        <span id="external-name">External color</span>
+        <ColorPicker label="Stroke" aria-label="Custom color" aria-labelledby="external-name" />
+      </>,
+    )
+    expect(screen.getByLabelText("External color")).toHaveAttribute("type", "color")
+  })
+  it("names a hidden element label through an explicit aria-label", () => {
+    render(<ColorPicker label={<span>Stroke</span>} labelsHidden aria-label="Hidden stroke" />)
+    expect(screen.getByLabelText("Hidden stroke")).toHaveAttribute("type", "color")
+  })
+  it("restores a rejected native request even when the controlled prop stays unchanged", () => {
+    const change = vi.fn()
+    const view = render(<ColorPicker label="Stroke" value="#ff0000" supportsOpacity={false} onChange={change} />)
+    fireEvent.input(control(), { target: { value: "#0000ff" } })
+    expect(change).toHaveBeenCalledExactlyOnceWith("#0000ff")
+    expect(control()).toHaveValue("#ff0000")
+    view.rerender(<ColorPicker label="Stroke" value="#ff0000" supportsOpacity={false} onChange={change} />)
+    expect(control()).toHaveValue("#ff0000")
+  })
+  it.each(["#f00", "#ff0000ff"])("suppresses equivalent native color requests against %s", (value) => {
+    const change = vi.fn()
+    render(<ColorPicker label="Stroke" value={value} supportsOpacity={false} onChange={change} />)
+    fireEvent.input(control(), { target: { value: "#ff0000" } })
+    expect(change).not.toHaveBeenCalled()
+  })
+  it("applies a transformed committed color and then a delayed accepted color", () => {
+    const change = vi.fn()
+    const view = render(<ColorPicker label="Stroke" value="#ff0000" supportsOpacity={false} onChange={change} />)
+    fireEvent.input(control(), { target: { value: "#0000ff" } })
+    expect(control()).toHaveValue("#ff0000")
+    view.rerender(<ColorPicker label="Stroke" value="#00ff00" supportsOpacity={false} onChange={change} />)
+    expect(control()).toHaveValue("#00ff00")
+    view.rerender(<ColorPicker label="Stroke" value="#0000ff" supportsOpacity={false} onChange={change} />)
+    expect(control()).toHaveValue("#0000ff")
+  })
+})
+
+describe("P2 native color reconciliation timing", () => {
+  it("does not write the native value for accepted live steps", () => {
+    const Accepted = () => {
+      const [value, setValue] = useState("#ff0000")
+      return <ColorPicker label="Stroke" value={value} supportsOpacity={false} onChange={setValue} />
+    }
+    render(<Accepted />)
+    const input = control(),
+      writes = vi.spyOn(input, "value", "set")
+    fireEvent.input(input, { target: { value: "#0000ff" } })
+    expect(input).toHaveValue("#0000ff")
+    expect(disc()).toBe("#0000ff")
+    expect(writes).not.toHaveBeenCalled()
+    fireEvent.input(input, { target: { value: "#00ff00" } })
+    expect(input).toHaveValue("#00ff00")
+    expect(writes).not.toHaveBeenCalled()
+  })
+  it("restores a transformed synchronous parent value", () => {
+    const Transformed = () => {
+      const [value, setValue] = useState("#ff0000")
+      return <ColorPicker label="Stroke" value={value} supportsOpacity={false} onChange={() => setValue("#00ff00")} />
+    }
+    render(<Transformed />)
+    fireEvent.input(control(), { target: { value: "#0000ff" } })
+    expect(control()).toHaveValue("#00ff00")
+    expect(disc()).toBe("#00ff00")
+  })
+})
+
+it("P2 preserves an accepted opaque-alpha native hex payload while deduplicating semantic repeats", () => {
+  const change = vi.fn()
+  render(<ColorPicker label="Stroke" defaultValue="#ff0000" onChange={change} />)
+  reportFromPlatform("#0000ffff")
+  expect(change).toHaveBeenCalledExactlyOnceWith("#0000ffff")
+  reportFromPlatform("#0000ff")
+  expect(change).toHaveBeenCalledTimes(1)
 })

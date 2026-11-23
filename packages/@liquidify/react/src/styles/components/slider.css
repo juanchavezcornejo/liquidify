@@ -21,7 +21,7 @@
 /* The lens binds to the inner TRACK (not the thumb — the Toggle divergence):*/
 /* the inheriting --lq-lens-x drives the fill width AND the thumb transform  */
 /* from one smoothed source, so they can never desync. The fill is system    */
-/* blue by default (HIG slider fill) and follows the [data-tint] axis Toggle */
+/* by default (matching buttons) and follows the [data-tint] axis Toggle */
 /* established. The thumb is a clear VERTICAL PILL (20×36pt, 1.8:1 h:w)     */
 /* — distinctly taller than wide — matching the iOS sim's upright capsule     */
 /* shape. It blooms into the shared lens magnifier (48×40pt) on press.        */
@@ -126,6 +126,7 @@
   flex: none;
   box-sizing: border-box;
   width: var(--lq-slider-track-w, var(--lq-space-64));
+  max-width: 100%;
   height: var(--lq-slider-track-h, var(--lq-hit-target-touch));
   padding: 0;
   border: none;
@@ -174,7 +175,7 @@
 
 /* The accent minimum-track fill — its width is driven directly by the smoothed
    --lq-lens-x (the same source the thumb reads), so fill + thumb never desync.
-   Default accent = iOS system blue (HIG slider fill); [data-tint] recolours it.
+   Default fill = app accent (matching buttons); [data-tint] recolours it.
    border-radius is declared in the shared .lq-slider-fill/.lq-progress-fill
    group above and does not need repeating here. */
 .lq-slider-fill {
@@ -185,14 +186,8 @@
   height: var(--lq-slider-rail-h, var(--lq-space-4));
   /* The accent fill colour is the per-tint --lq-slider-ring token (set on the
      root by [data-tint] below), so the fill AND the :focus-visible ring share
-     ONE tint source. Fallback keeps blue (the default tint) if none is set. */
-  background-color: var(
-    --lq-slider-ring,
-    light-dark(
-      var(--lq-color-system-blue-default-light, var(--lq-color-accent)),
-      var(--lq-color-system-blue-default-dark, var(--lq-color-accent))
-    )
-  );
+     ONE tint source. Fallback follows the app accent if none is set. */
+  background-color: var(--lq-slider-ring, var(--lq-color-accent));
   transform: translateY(-50%);
   pointer-events: none;
 }
@@ -234,15 +229,8 @@
     var(--lq-lens-progress, 0)
   );
   border-radius: var(--lq-radius-pill);
-  /* Elevation shadow (light) + luminous glow (dark) on the thumb glass surface —
-     a light-dark() pair: the interactive-active ambient drop in light mode, a
-     luminous white spread in dark mode so the knob reads as a floating capsule
-     (refs/sim/slider/{light,dark}/variants--default-top.png). Authored as
-     light-dark() so it resolves per-scheme without nesting. */
-  box-shadow: light-dark(
-    var(--lq-shadow-interactive-active),
-    0 0 var(--lq-space-8) var(--lq-space-2) color-mix(in srgb, var(--lq-color-bg-primary) 30%, transparent)
-  );
+  /* Use the ambient elevation shadow in both schemes. */
+  box-shadow: var(--lq-shadow-interactive-active);
   transform: translate(
     calc(
       (var(--lq-slider-rest-x) + (var(--lq-lens-x, 0px) - var(--lq-slider-rest-x)) * var(--lq-lens-progress, 0)) -
@@ -322,7 +310,7 @@
 /* Slider tint — the accent fill background AND the :focus-visible ring both read
    --lq-slider-ring, sourced from the shared --lq-tint-current. Any unmapped tint
    falls back to --lq-color-accent — Slider's flat default. Slider always emits
-   data-tint (default "blue"), so this single rule covers every case the twelve
+   data-tint (default "accent"), so this single rule covers every case the twelve
    per-tint blocks used to. */
 .lq-slider[data-tint] {
   --lq-slider-ring: var(--lq-tint-current, var(--lq-color-accent));

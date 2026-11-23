@@ -16,7 +16,7 @@ from scripts.checks._base import Checker
 from scripts.lib.report import Report
 
 IMPORT_RE = re.compile(
-    r"""from\s+['"](@liquidify/(react|glass|motion|tokens)[^'"]*)['"]""",
+    r"""from\s+['"](@liquidify/(react|glass|motion|tokens|mcp)[^'"]*)['"]""",
     re.IGNORECASE,
 )
 
@@ -25,6 +25,7 @@ PACKAGE_RANK = {
     '@liquidify/motion': 1,
     '@liquidify/glass': 2,
     '@liquidify/react': 3,
+    '@liquidify/mcp': 4,
 }
 
 FILE_GLOBS = (
@@ -43,6 +44,8 @@ def _own_package(filepath: str) -> str | None:
         return '@liquidify/motion'
     if '/@liquidify/tokens/' in filepath or filepath.startswith('packages/@liquidify/tokens/'):
         return '@liquidify/tokens'
+    if "/@liquidify/mcp/" in filepath or filepath.startswith("packages/@liquidify/mcp/"):
+        return "@liquidify/mcp"
     return None
 
 
@@ -72,7 +75,7 @@ class PackageBoundaries(Checker):
                     imported_path = m.group(1)  # full import e.g. '@liquidify/react/components'
                     pkg_name = f'@liquidify/{m.group(2)}'  # package only e.g. '@liquidify/react'
                     imported_rank = PACKAGE_RANK.get(pkg_name)
-                    if imported_rank is not None and imported_rank > own_rank:
+                    if imported_rank is not None and (imported_rank > own_rank or (own == "@liquidify/mcp" and not imported_path.endswith("/metadata.json"))):
                         reports.append(Report(
                             checker=self.name,
                             severity='error',

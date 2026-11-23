@@ -27,6 +27,7 @@ describe("@liquidify/react barrel", () => {
     expect(typeof api.Label).toBe("function")
     expect(typeof api.LabeledContent).toBe("function")
     expect(typeof api.Link).toBe("function")
+    expect(typeof api.List).toBe("function")
     expect(typeof api.Picker).toBe("function")
     expect(typeof api.ProgressIndicator).toBe("function")
     expect(typeof api.Section).toBe("function")
@@ -74,13 +75,14 @@ describe("@liquidify/react barrel", () => {
   it("exposes exactly the documented value exports", () => {
     expect(Object.keys(api).sort()).toEqual([
       "ActionSheet",
-      "AdaptiveAppLayout",
       "AdaptiveLayoutProvider",
       "Alert",
       "AppBar",
       "Banner",
       "BarLayout",
       "Button",
+      "Code",
+      "CodeBlock",
       "ColorPicker",
       "ContextMenu",
       "ControlGroup",
@@ -91,9 +93,11 @@ describe("@liquidify/react barrel", () => {
       "Divider",
       "EmptyState",
       "ExpandableBarRegion",
+      "Figure",
       "Form",
       "Gauge",
       "GroupBox",
+      "Heading",
       "ICON_NAMES",
       "Icon",
       "LIQUID_ACCENT",
@@ -102,8 +106,11 @@ describe("@liquidify/react barrel", () => {
       "Label",
       "LabeledContent",
       "Link",
+      "List",
       "Menu",
       "MinimizableBarRegion",
+      "NavigationSplitView",
+      "NavigationStack",
       "PageControl",
       "Panel",
       "Picker",
@@ -122,7 +129,9 @@ describe("@liquidify/react barrel", () => {
       "SidebarSection",
       "Slider",
       "Stepper",
+      "TABLE_COLUMN_WIDTHS",
       "THEME_SCHEMES",
+      "Table",
       "Tabs",
       "Text",
       "TextEditor",
@@ -130,9 +139,10 @@ describe("@liquidify/react barrel", () => {
       "Theme",
       "Toggle",
       "Tooltip",
-      "useAdaptiveAppLayout",
       "useAdaptiveLayoutContext",
       "useAdaptiveLayoutInteraction",
+      "useNavigationSplitView",
+      "useNavigationSplitViewContext",
       "useThemeContext",
     ])
   })

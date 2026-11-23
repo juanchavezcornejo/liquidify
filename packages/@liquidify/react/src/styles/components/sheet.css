@@ -5,7 +5,6 @@
    selectors (enforced by scripts/checks/css_selector_leakage.py). */
 @import "../shared.css";
 
-/* ======================================================================== */
 /* Sheet (LQ-721) — bottom sheet: full-width glass pinned to the bottom edge.  */
 /*                                                                           */
 /* Keeps Overlay's scrim + focus trap, drops Modal. Sheet passes the          */
@@ -43,6 +42,7 @@
 }
 
 .lq-sheet {
+  position: relative;
   /* border-box so the space-20 padding lives INSIDE the 100% width — content-box
      would add it on top, overflowing the right edge and cutting the sheet off. */
   box-sizing: border-box;
@@ -65,6 +65,16 @@
   transition: block-size var(--lq-duration-standard) var(--lq-easing-standard);
 }
 
+.lq-sheet {
+  background-color: Canvas;
+  color: CanvasText;
+  box-shadow: var(--lq-shadow-presentational);
+}
+
+.lq-sheet[data-height="content"] {
+  max-block-size: 100dvh;
+}
+
 .lq-sheet[data-dragging] {
   transition: none;
 }
@@ -81,6 +91,23 @@
   --lq-sheet-corner: var(--lq-radius-22);
 }
 
+/* Full-card hit area beneath the content. Only this surface and the handle
+   disable native panning; putting touch-action on the card would also disable
+   scrolling and zoom gestures in the content, even with a child override. */
+.lq-sheet-drag-area {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  cursor: grab;
+  touch-action: none;
+}
+
+/* Later positioned siblings paint above the hit area and receive content input. */
+.lq-sheet-handle,
+.lq-sheet-content {
+  position: relative;
+}
+
 /* Content fills the space below the handle; centered both axes by default. */
 .lq-sheet-content {
   flex: 1;
@@ -89,11 +116,26 @@
   justify-content: center;
   align-items: center;
   text-align: center;
+  /* Empty layout space belongs to the drag area underneath. */
+  pointer-events: none;
 }
 
-/* Drag handle — the dedicated pan region at the top edge that resizes /
-   dismisses the sheet (always rendered; owns the gesture, so the card body is
-   not draggable). `cursor: grab` + `touch-action: none` let a pointer drag
+/* Keep the original flex layout and make actual children, including bare text,
+   interactive. This boxless wrapper leaves whitespace open to the drag area. */
+.lq-sheet-body {
+  display: contents;
+  pointer-events: auto;
+}
+
+.lq-sheet[data-height="content"] .lq-sheet-content {
+  flex: 0 1 auto;
+  min-block-size: 0;
+  overflow-y: auto;
+  justify-content: flex-start;
+}
+
+/* Drag handle — shares the resize / dismiss gesture with the surrounding
+   hit area. `cursor: grab` + `touch-action: none` let a pointer drag
    scroll-free; `flex: none` keeps its height fixed. It centers the grabber pill. */
 .lq-sheet-handle {
   flex: none;
@@ -105,7 +147,8 @@
   touch-action: none;
 }
 
-.lq-sheet-handle:active {
+.lq-sheet-handle:active,
+.lq-sheet-drag-area:active {
   cursor: grabbing;
 }
 
@@ -155,3 +198,5 @@
     animation: none;
   }
 }
+
+/* ======================================================================== */

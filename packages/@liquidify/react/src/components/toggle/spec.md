@@ -125,7 +125,7 @@ value wins; it applies only to string/number children.
 | `.accessibilityLabel(_:)` / `.labelsHidden()` (nameless switch) | `aria-label` / `aria-labelledby` | Required accessible-name source under `variant="switch"` — the control renders no text of its own. Under `"button"`/`"checkbox"` a text `children` label supplies the name, but an icon-only/empty label still requires an explicit `aria-label` / `aria-labelledby`. |
 | — (web-only) | `className` | Overridable glass-surface class (`LiquidBaseProps`, inherited). |
 | — (web-only) | `ref: Ref<HTMLButtonElement>` | Forwarded to the native `<button role="switch">` track — the charter-truthful ref target (charter §4). |
-| — (web-only) | `onClick?: MouseEventHandler<HTMLButtonElement>` | Documented native escape hatch (charter §1): fires before the internal flip on every click event (pointer tap, Space); `event.preventDefault()` suppresses the flip and `onChange`. Toggle has no `onPress` — its activation IS the value change (charter §1 rule 4). |
+| — (web-only) | `onClick?: MouseEventHandler<HTMLButtonElement>` | Documented native escape hatch (charter §1): fires before the internal flip on every click event (pointer tap, Space); `event.preventDefault()` suppresses the flip and `onChange`. Value changes are reported through onChange. |
 
 ## States
 

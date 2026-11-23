@@ -89,7 +89,7 @@ a `data-variant`.
 | SwiftUI `.popover` | React `<Popover>` | Notes |
 |--------------------|-------------------|-------|
 | `isPresented: Binding<Bool>` | `open` / `defaultOpen` / `onOpenChange` | presentation triad (ADR-0015); controlled iff `open !== undefined` (audit §8); forwarded to `Popup` as controlled |
-| (the modified view) | `trigger: ReactNode` | the anchor element, merged via `Popup.Trigger asChild` (ADR-0016) |
+| (the modified view) | `trigger: ReactElement` | the anchor element, merged via `Popup.Trigger asChild` (ADR-0016) |
 | `content: () -> View` | `children: ReactNode` | free-form body rendered inside `Popup.Content` (contrast ActionSheet, which takes structured `actions[]`, not `children`); `color="inherit"` (ADR-0028) |
 | `arrowEdge: Edge` (default `.top`) | `placement?: "top" \| "bottom" \| "left" \| "right"` | forwarded to `Popup`. The arrow/caret nub itself is **not rendered on web** (intentional — Popup has no caret), so `arrowEdge`'s only surviving meaning is which trigger side the panel sits on, expressed via `placement`. **Inversion (load-bearing):** SwiftUI `arrowEdge` names the *bubble* edge that faces the anchor; Popup `placement` names the *trigger* side the panel sits on, so SwiftUI `arrowEdge: .top` (bubble's top edge against the anchor, i.e. bubble below it) → React `placement: "bottom"`. `placement` stays Popup-native, not a copy of SwiftUI's edge naming. Default `"bottom"` with Popup collision auto-flip (see open questions). |
 | `attachmentAnchor: .point(.center)` | `align?: "start" \| "center" \| "end"` (`"center"` default) | Popup's cross-axis alignment; `.point(.center)` maps to centred alignment and `.rect(.bounds)` (SwiftUI default) ≈ Popup's default rect anchoring. A distinct point-vs-bounds `attachmentAnchor` prop is **not** introduced for v1 (open question). |
@@ -107,7 +107,7 @@ to the semantic root — never silently discarded (audit §8).
 |-------|-----------|
 | `closed` | Only the trigger is rendered; `Popup.Content` returns `null`. Trigger `aria-expanded="false"`. `data-state="closed"`. |
 | `open` | The anchored glass bubble is portalled beside the trigger on the resolved `placement` edge; `aria-expanded="true"`, `aria-controls` links the panel; the panel's `ref` is attached. `data-state="open"`. |
-| `dismissed` | An outside tap, `Escape`, **or focus leaving the panel** (Tab-out / programmatic blur to an outside node) closes it (Popup + focus-loss handler), firing `onOpenChange(false)`; focus returns to the trigger on `Escape` and on focus-loss. Transitional → resolves to `closed`. |
+| `dismissed` | An outside tap, `Escape`, **or focus leaving the panel** (Tab-out / programmatic blur to an outside node) closes it (Popup + focus-loss handler), firing `onOpenChange(false)`; focus returns to the trigger on `Escape`; focus-loss preserves the reached outside target. Transitional → resolves to `closed`. |
 
 Transition matrix (the FULL set of edges):
 
@@ -118,7 +118,7 @@ Transition matrix (the FULL set of edges):
 | `open` | trigger click / tap (toggle) | `closed` | `onOpenChange(false)` |
 | `open` | outside tap | `closed` | `onOpenChange(false)` |
 | `open` | `Escape` | `closed` | `onOpenChange(false)`, focus → trigger |
-| `open` | focus leaves panel (Tab-out / blur to outside node) | `closed` | `onOpenChange(false)`, focus → trigger |
+| `open` | focus leaves panel (Tab-out / blur to outside node) | `closed` | `onOpenChange(false)`, outside target retains focus |
 | `open` | `open` prop → `false` (controlled) | `closed` | (consumer-owned; no echo) |
 
 State is derived from the resolved `open` value (controlled iff `open !==
@@ -140,6 +140,24 @@ xlarge` is unused — never propose `sm` / `md` / `lg`. On coarse pointers the
 **trigger** hit target clamps up to `--lq-hit-target-touch` (44pt) via
 `(pointer: coarse) and (hover: none)`.
 
+The panel keeps its natural content width, bounded by Popup's measured available
+viewport space; there is no fixed preferred maximum or public width/size axis.
+The existing 14rem (224px at a 16px root) minimum yields when less space is
+available. Body text inherits `overflow-wrap: break-word` for long strings;
+explicit preformatted/nowrap content and child controls retain their layout
+contracts. Applications may apply a narrower instance cap through `className`.
+
+When the inner body's scroll height exceeds its bounded client height by more
+than one pixel, it becomes a vertical scroll viewport and receives `tabindex=0`
+for keyboard access, including read-only content. Fitting content retains
+visible overflow and no extra Tab stop, preserving its glass edge appearance.
+Observation starts with the mounted panel ref (including late portal attachment
+after default-open hydration), tracks resize/content/style/font changes, and
+stops on close/detach. Animated exits retain the measured scroll styling until
+unmount; reopening the held panel starts fresh measurement. This keyboard
+scroll treatment is a Liquidify accessibility adaptation, not an assertion that
+all React libraries enable it by default.
+
 ## Interaction
 
 - **Controlled: no** value axis — Popover is a presentation surface, not a
@@ -156,7 +174,7 @@ xlarge` is unused — never propose `sm` / `md` / `lg`. On coarse pointers the
 - **Keyboard** (via Popup): `Escape` dismisses and returns focus to the
   trigger. `Tab` moves through focusable children within the panel; focus
   leaving the panel (Tab-out / programmatic blur to an outside node) closes it
-  and restores focus to the trigger — the non-modal disclosure path (there is
+  and preserves the reached outside focus — the non-modal disclosure path (there is
   **no** focus trap; contrast a modal dialog).
 - **Motion:** the bubble blooms out of the trigger — a single-axis scale + fade
   along the `placement` direction (Popup's `lq-popup-bloom-in`), and retracts
@@ -179,8 +197,8 @@ xlarge` is unused — never propose `sm` / `md` / `lg`. On coarse pointers the
   must be supplied. Any `aria-*` the consumer passes is forwarded to the panel
   root (audit §8 — no silently-discarded props).
 - **Focus order:** trigger → (open) → first focusable in the panel → … → on
-  close focus returns to the trigger. `Escape` and focus-loss both restore focus
-  to the trigger (Popup's restore).
+  Escape focus returns to the trigger. Focus-loss closes the panel while
+  preserving the reached outside target; it does not reverse Tab progression.
 - **Children:** free-form; the consumer owns their semantics and stable `id`s.
   Popover renders no role-coded rows of its own (contrast ActionSheet's
   `actions[]`, each keyed by a consumer-supplied stable `id`).
@@ -296,3 +314,13 @@ consistent with Toggle and ActionSheet.
 ---
 
 **Spec status:** DRAFT (unlocked) — awaiting human sign-off · LQ-audit-phase-5
+
+### Trigger composition contract correction (P2 O-14)
+
+`trigger` must be one interactive/focusable React element. Native controls and
+Liquidify Button/Link are supported. A custom component must forward injected
+props and its DOM ref. Text, null, arrays, and Fragments are not supported. The
+`ReactElement` compiler type cannot prove DOM/ref forwarding or reject Fragments;
+the single-element Slot runtime guard remains authoritative for untyped callers.
+This narrows previously compiling calls that already failed at runtime; body and
+label slots retain their existing ReactNode contracts.

@@ -41,11 +41,14 @@ node scripts/codegen/glass-engine.mjs --check
 #    tokens already built in step 1, so skip check.py's redundant auto-build.
 if [ -n "$BASE" ]; then
   echo "[pre-push] 3/7 pre-commit gates ($(git rev-parse --short "$BASE")..HEAD)"
-  PC_PATHS="$(git diff --name-only --diff-filter=ACMR "$BASE"..HEAD)"
+
 else
   echo "[pre-push] 3/7 pre-commit gates (no base — full tree)"
-  PC_PATHS=""
+
 fi
+# Builds read the current working tree. Include its edits and untracked source,
+# and omit files deleted since HEAD, so the gates inspect what they actually build.
+PC_PATHS="$(python3 -c 'import sys; from scripts.lib.git import validation_files; print("\n".join(map(str, validation_files(sys.argv[1]))))' "$BASE")"
 # Unquoted PC_PATHS is intentional word-splitting into --paths args (POSIX sh,
 # no arrays); repo paths carry no spaces. Empty → no --paths, checkers self-detect.
 # shellcheck disable=SC2086

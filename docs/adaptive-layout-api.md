@@ -7,18 +7,18 @@ controls. The same controller powers the supplied shell and custom shells.
 ## Imports and defaults
 
 ```tsx
-import { AdaptiveAppLayout, Button, TextField } from "@liquidify/react"
+import { NavigationSplitView, Button, TextField } from "@liquidify/react"
 import "@liquidify/react/styles.css"
 
 export function Workspace() {
   return (
-    <AdaptiveAppLayout
+    <NavigationSplitView
       title="Workspace"
       topBar={{ center: <TextField aria-label="Search" /> }}
-      bottomBar={{ end: <Button onPress={() => console.log("Done")}>Done</Button> }}
+      bottomBar={{ end: <Button onClick={() => console.log("Done")}>Done</Button> }}
     >
       <p>Your content</p>
-    </AdaptiveAppLayout>
+    </NavigationSplitView>
   )
 }
 ```
@@ -26,12 +26,12 @@ export function Workspace() {
 Bars stay expanded by default. SwiftUI's automatic tab-bar behavior on iOS and
 iPadOS does not minimize; downward-scroll minimization is explicit. The shell's
 48rem container breakpoint is a web adaptation. A supplied sidebar/navigation
-gets a standard sidebar toggle; `sidebarOpen` can bind that state to the app.
+gets a standard sidebar toggle; `value` binds the expanded visibility (`automatic`, `all`, `doubleColumn`, or `detailOnly`).
 Sources: [Apple tab-bar defaults](https://developer.apple.com/documentation/swiftui/tabbarminimizebehavior/automatic)
 and [sidebar visibility](https://developer.apple.com/documentation/swiftui/navigationsplitviewvisibility).
 
 Root imports use the aggregate stylesheet. Dedicated subpaths are also available:
-`@liquidify/react/adaptive-app-layout`, `/app-bar`, `/bar-layout`,
+`@liquidify/react/navigation-split-view`, `/app-bar`, `/bar-layout`,
 `/minimizable-bar-region`, and `/expandable-bar-region`. Each entry includes its
 composed CSS; morph regions import `@liquidify/motion/morph.css`. Use one version
 of the packages. Mixed root/subpath composition shares the same context identity.
@@ -50,8 +50,13 @@ BarLayout). Wrap hooks in a component, not a slot render function.
   `scrollBehavior`, `suspended`, `wide`, and `resetKey`.
 - States are `expanded`, `minimized`, and `hidden`. Policies are `pinned`,
   `minimize`, and `hide`. A bar override wins over the shell's policy.
-- `sidebarOpen`, `defaultSidebarOpen`, and `onSidebarOpenChange` control the
-  sidebar independently. Resizing does not overwrite the saved preference.
+- `value`, `defaultValue`, and `onChange` control expanded column visibility.
+  Resizing does not overwrite the saved preference.
+- `sidebar` and `children` create two columns; `content` adds the middle column.
+  Compact mode defaults to a stack, with independent `preferredCompactColumn`,
+  `defaultPreferredCompactColumn`, and `onPreferredCompactColumnChange`.
+- `compactPresentation="modal"` opts into the web overlay recipe, controlled by
+  `compactOpen`, `defaultCompactOpen`, and `onCompactOpenChange`.
 - `sidebarToggle` accepts a render function for a custom control, or null to
   remove the default. The controller exposes `setSidebarOpen(open)`.
 - `contentProps`, bar `props`, `sidebarProps`, and `sidebarContentProps` expose
@@ -60,7 +65,7 @@ BarLayout). Wrap hooks in a component, not a slot render function.
 
 Use the existing controlled/uncontrolled React convention: defaults seed state
 once, controlled props are authoritative, and changing modes after mount is
-unsupported. `onStateChange` and `onSidebarOpenChange` report distinct change
+unsupported. `onStateChange` and `onChange` report distinct change
 requests; ignoring a controlled request keeps the current presentation.
 
 `onPresentationChange({ target, previous, current, reason })` observes committed
@@ -70,7 +75,7 @@ toggle, or controlled. Controlled prop commits use the controlled reason; reques
 settlement. Initial rendering and same-value requests emit no change callback.
 
 ```tsx
-<AdaptiveAppLayout
+<NavigationSplitView
   topBar={{ scrollBehavior: "pinned", end: <MyPrimaryAction /> }}
   bottomBar={{
     scrollBehavior: "minimize",
@@ -80,7 +85,7 @@ settlement. Initial rendering and same-value requests emit no change callback.
   }}
 >
   <MyContent />
-</AdaptiveAppLayout>
+</NavigationSplitView>
 ```
 
 Minimization requires an explicit visible region. Wide layouts stay expanded
@@ -108,8 +113,8 @@ coordinates their state. Child activation never automatically closes a group.
 
 ```tsx
 <ExpandableBarRegion label="Actions" side="top" items={[
-  { id: "toggle", content: <Button onPress={toggleSaved}>Toggle saved</Button> },
-  { id: "finish", content: ({ close }) => <Button onPress={() => {
+  { id: "toggle", content: <Button onClick={toggleSaved}>Toggle saved</Button> },
+  { id: "finish", content: ({ close }) => <Button onClick={() => {
     finishEditing()
     close()
   }}>Done</Button> },
@@ -117,7 +122,7 @@ coordinates their state. Child activation never automatically closes a group.
 ```
 
 A custom `trigger` receives `AdaptiveRegionTriggerProps`, including the ref,
-ARIA attributes, and Button `onPress`. Spread them onto a real Button; compose
+ARIA attributes, and Button `onClick`. Spread them onto a real Button; compose
 refs if you also need your own. The disclosure's trigger renderer additionally
 receives `{ open, close, toggle }`. A nested control can consume Escape with
 `preventDefault()`; otherwise Escape closes only this disclosure. Default focus
@@ -142,13 +147,13 @@ use a GlassPrimitive wrapper. Plain layout slots have no such restriction.
 ```tsx
 import { useRef } from "react"
 import {
-  AppBar, AdaptiveLayoutProvider, Button, useAdaptiveAppLayout,
+  AppBar, AdaptiveLayoutProvider, Button, useNavigationSplitView,
 } from "@liquidify/react"
 
 export function CustomShell() {
   const rootRef = useRef<HTMLElement>(null)
   const scrollRef = useRef<HTMLElement>(null)
-  const layout = useAdaptiveAppLayout({
+  const layout = useNavigationSplitView({
     rootRef, scrollRef, bottomBar: { scrollBehavior: "hide" },
   })
   return (
@@ -159,7 +164,7 @@ export function CustomShell() {
         </main>
         <AppBar {...layout.getBarProps("bottom")} placement="bottom"
           className="my-bottom-bar"
-          style={{ visibility: layout.bottomBarState === "hidden" ? "hidden" : "visible" }}
+          hidden={layout.bottomBarState === "hidden"}
           slots={{ center: <Button>My action</Button> }} />
       </section>
     </AdaptiveLayoutProvider>
@@ -172,7 +177,9 @@ Prop getters compose caller handlers/refs with controller behavior; pass your
 handlers into them rather than replacing their output. Preventing a cancellable
 event suppresses its optional layout response. `getSidebarProps` binds the
 collapsible panel, with custom toggles outside it. `useAdaptiveLayoutContext`
-returns the controller inside the provider and null outside it.
+returns the generic bar controller inside the provider and null outside it.
+`useNavigationSplitViewContext` returns the richer split-view controller for
+nested column content and null outside a NavigationSplitView controller.
 
 The headless controller measures the supplied root and listens through the
 supplied element's React scroll handler. Root and scroll refs identify stable
@@ -183,12 +190,12 @@ custom shell; the hook does not inject CSS or create glass surfaces.
 
 ## Examples and migration
 
-Storybook's **Templates / Adaptive app layout** includes Reusable stories for
+Storybook's **Templates / Navigation split view** includes Reusable stories for
 defaults, independent bars, independent groups, controlled sidebar, portaled
 editing, and a headless custom shell. Existing ReadingLibrary stories preserve
 their IDs, actions, and explicit minimization policy.
 
-The playground `AdaptiveAppLayout` adapter retains `minimize` and the legacy
+The playground `NavigationSplitView` adapter retains `minimize` and the legacy
 `onScrollHide`, `onScrollShow`, and `onScrollStateChange` callbacks. These observe
 the bottom bar's committed transitions. For new apps, import the public shell
 and configure each bar directly. ReadingLibrary's close-after-action and

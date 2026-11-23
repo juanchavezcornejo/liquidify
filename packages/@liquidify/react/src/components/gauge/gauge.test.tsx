@@ -39,6 +39,18 @@ afterEach(() => {
   cleanup()
 })
 
+describe("Gauge — extreme finite bounds", () => {
+  it.each(["linearCapacity", "accessoryCircularCapacity", "accessoryLinear", "accessoryCircular"] as const)(
+    "keeps the midpoint fraction and ARIA in agreement for %s",
+    (variant) => {
+      render(<Gauge label="Range" variant={variant} min={-Number.MAX_VALUE} max={Number.MAX_VALUE} value={0} />)
+      const meter = screen.getByRole("meter", { name: "Range" })
+      expect(meter).toHaveAttribute("aria-valuenow", "0")
+      expect(meter.style.getPropertyValue("--lq-gauge-fraction")).toBe("0.5")
+    },
+  )
+})
+
 // ---------------------------------------------------------------------------
 // 1. Rendering & anatomy — linearCapacity (mutation probe: default variant)
 // ---------------------------------------------------------------------------

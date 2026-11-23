@@ -202,12 +202,22 @@ reference frame, so `radioGroup` stays non-sizable like the rest.)
   - **Missing-selection fallback** (a controlled `value` not present in
     `items`): a single defined behaviour, no raw-key echo — the `menu` trigger
     renders the empty/placeholder label (never the raw `value` string),
-    `segmented` renders no checked radio, `wheel` renders no
-    `aria-activedescendant`.
+    `segmented` / `radioGroup` render no checked radio, and `wheel` renders no
+    selected option. Keyboard focus remains independent: the enabled selected
+    item is the entry point, otherwise the first enabled item. The wheel's
+    `aria-activedescendant` follows that enabled entry point; it does not mark
+    the fallback as selected. Empty/all-disabled collections have no enabled
+    entry point. Collection reconciliation never emits `onChange` or rewrites
+    controlled selection, and the existing first-item uncontrolled seed is
+    preserved even when that item is disabled.
+  - Per-item-disabled native radios omit the private radio `name`. WebKit
+    otherwise skips enabled Tab targets when a disabled same-name radio stays
+    checked. The outer `radiogroup`, checked/disabled ARIA, and visual selection
+    are unchanged; reenabling the item restores its shared native group name.
 - **`menu` pointer / keyboard:**
   - Trigger click or `Enter`/`Space` opens the listbox popover; `↓` (`ArrowDown`)
     on the trigger opens the panel **and seeds the active option** (the current
-    selection, else the first enabled option — APG listbox-button contract).
+    enabled selection, else the first enabled option — APG listbox-button contract).
   - `↑`/`↓` moves the active option; `Enter` selects + closes; `Escape` closes
     without change; outside-click dismisses.
   - Typeahead (optional): first-character matching moves focus to the matching
@@ -220,7 +230,9 @@ reference frame, so `radioGroup` stays non-sizable like the rest.)
     `release()`).
   - `←`/`→`/`↑`/`↓` move focus AND selection (APG radiogroup: arrows both move
     and select); `Home`/`End` first/last; disabled options skipped; no wrap.
-  - Roving tabindex: `tabIndex={0}` on the selected, `tabIndex={-1}` on rest.
+  - Roving tabindex: `tabIndex={0}` on the enabled selected item, otherwise the
+    first enabled item; `tabIndex={-1}` on the rest. Arrows continue from the
+    focused input even when a controlled parent retains a different selection.
 - **`radioGroup` pointer / keyboard:**
   - Click/tap on a row selects it: the trailing checkmark indicator turns on for
     that row and off for the previously-selected row, **in place**
@@ -231,7 +243,7 @@ reference frame, so `radioGroup` stays non-sizable like the rest.)
     firing `onChange`. `Space` selects the focused row if not already selected.
   - `Home`/`End` → first/last enabled row. Disabled options are **skipped**;
     **no wrap** (clamp at ends) — mirrors `segmented`/Segmented.
-  - Roving tabindex: `tabIndex={0}` on the checked (or first) radio, `tabIndex={-1}`
+  - Roving tabindex: `tabIndex={0}` on the enabled checked (or first enabled) radio, `tabIndex={-1}`
     on the rest; `Tab` is one stop into/out of the group.
   - Motion: selection is an **instant indicator toggle** (checkmark appears)
     with an optional short opacity/scale settle on the glyph — **no

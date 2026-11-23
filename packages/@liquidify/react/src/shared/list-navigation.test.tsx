@@ -12,10 +12,28 @@
  * `edgeIndex` until the reconciliation lands.
  */
 import { describe, expect, it } from "vitest"
-import { edgeIndex, indexForNavKey, indexOf, type NavItem, stepIndex } from "./list-navigation"
+import { edgeIndex, indexForNavKey, indexOf, type NavItem, resolveFocusIndex, stepIndex } from "./list-navigation"
 
 const nav = (specs: ReadonlyArray<{ value: string; disabled?: boolean }>): NavItem[] =>
   specs.map((s) => ({ value: s.value, disabled: s.disabled }))
+
+describe("resolveFocusIndex — selection-independent enabled entry point", () => {
+  const items = nav([{ value: "a", disabled: true }, { value: "b" }, { value: "c" }])
+
+  it("keeps an enabled selected item", () => {
+    expect(resolveFocusIndex(items, "c")).toBe(2)
+  })
+
+  it("falls back to the first enabled item for a disabled or missing selection", () => {
+    expect(resolveFocusIndex(items, "a")).toBe(1)
+    expect(resolveFocusIndex(items, "missing")).toBe(1)
+  })
+
+  it("has no focus target for empty or all-disabled collections", () => {
+    expect(resolveFocusIndex([], "missing")).toBe(-1)
+    expect(resolveFocusIndex(nav([{ value: "a", disabled: true }]), "a")).toBe(-1)
+  })
+})
 
 describe("indexOf", () => {
   it("returns the index of the matching value", () => {

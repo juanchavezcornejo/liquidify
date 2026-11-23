@@ -46,6 +46,42 @@ const VIEWPORTS = [
 ] as const
 
 test.describe("Picker", () => {
+  for (const variant of ["menu", "segmented", "radioGroup", "wheel"] as const) {
+    test(`${variant}: disabled selection keeps an enabled keyboard entry without changing the value (C-006)`, {
+      tag: "@browser-matrix",
+    }, async ({ page }) => {
+      await page.goto(`/iframe.html?id=controls-picker--focus-fallback&viewMode=story&args=variant:${variant}`)
+      await expect(page.getByText("requests: none")).toBeVisible()
+      await page.keyboard.press("Tab")
+      if (variant === "menu") {
+        await expect(page.getByRole("button", { name: "Fallback choice" })).toBeFocused()
+        await page.keyboard.press("ArrowDown")
+        await expect(page.getByRole("option", { name: "One" })).toBeFocused()
+        await expect(page.getByRole("option", { name: "Two" })).toHaveAttribute("aria-selected", "true")
+        await expect(page.getByText("requests: none")).toBeVisible()
+        await page.keyboard.press("ArrowDown")
+        await page.keyboard.press("Enter")
+      } else if (variant === "wheel") {
+        const wheel = page.getByRole("listbox", { name: "Fallback choice" })
+        await expect(wheel).toBeFocused()
+        await expect(wheel).toHaveAttribute(
+          "aria-activedescendant",
+          (await page.getByRole("option", { name: "One" }).getAttribute("id")) ?? "",
+        )
+        await expect(page.getByRole("option", { name: "Two" })).toHaveAttribute("aria-selected", "true")
+        await page.keyboard.press("ArrowDown")
+      } else {
+        const group = page.getByRole("radiogroup", { name: "Fallback choice" })
+        await expect(group.getByRole("radio", { name: "One" })).toBeFocused()
+        await expect(group.getByRole("radio", { name: "Two" })).toBeChecked()
+        await page.keyboard.press("ArrowDown")
+        await expect(group.getByRole("radio", { name: "Three" })).toBeFocused()
+        await expect(group.getByRole("radio", { name: "Two" })).toBeChecked()
+      }
+      await expect(page.getByText("requests: three", { exact: true })).toBeVisible()
+    })
+  }
+
   test("menu trigger opens and closes the listbox", { tag: CROSS_ENGINE }, async ({ page }) => {
     await page.goto(STORY)
     const trigger = page.getByRole("button", { name: "Choice" }).first()

@@ -5,7 +5,6 @@
    selectors (enforced by scripts/checks/css_selector_leakage.py). */
 @import "../shared.css";
 
-/* ======================================================================== */
 /* ContextMenu (LQ-721) — anchored action menu (no scrim).                   */
 /*                                                                           */
 /* Two classes atop the composed Popup panel:                               */
@@ -59,3 +58,5 @@
     transition: none;
   }
 }
+
+/* ======================================================================== */

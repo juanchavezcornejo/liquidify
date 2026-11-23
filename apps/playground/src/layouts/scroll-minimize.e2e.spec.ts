@@ -1,6 +1,6 @@
 import { expect, type Page, test } from "@playwright/test"
 
-const story = (name = "scroll-minimize") => `/iframe.html?id=templates-adaptive-app-layout--${name}&viewMode=story`
+const story = (name = "scroll-minimize") => `/iframe.html?id=templates-navigation-split-view--${name}&viewMode=story`
 const app = (page: Page) => page.locator(".lq-adaptive-app")
 const scroll = (page: Page, top: number) =>
   page.getByRole("main").evaluate((node, value) => {

@@ -15,10 +15,10 @@ iOS 26, iPadOS 26, and macOS 26. The web analogue of SwiftUI `TextEditor`.
 >
 > **Amended — TextField/TextEditor boundary refactor.** **Q2 (height API) is
 > SUPERSEDED**: the fixed `rows` count is replaced by TextField's `sizing` +
-> `lineLimit` vocabulary, so the library's two text surfaces share one height
+> `minLines` / `maxLines` vocabulary, so the library's two text surfaces share one height
 > contract rather than two that can drift. **Q6 is closed affirmatively**: the
 > shared-internals extraction happened (`src/shared/text-surface.ts`,
-> `line-limit.ts`, `use-row-bounds.ts`). A new web-only `resizable` axis is
+> `row-bounds.ts`, `use-row-bounds.ts`). A new web-only `resizable` axis is
 > added. A character counter was considered and **rejected** — see *Out of
 > scope*. The component boundary itself is unchanged: TextEditor remains a
 > standalone document region, TextField keeps its `multiline` growing-field
@@ -36,7 +36,7 @@ icon, the clear affordance, and the field track geometry. `<TextEditor>` is a
 *document region* — a dedicated long-form editing surface (SwiftUI's separate
 `TextEditor` view) at the larger `--lq-radius-18` panel radius, with no variant
 family, no icon or clear slot, and no masking. The two share the `sizing` /
-`lineLimit` height vocabulary and the internal glass text-surface machinery,
+`minLines` / `maxLines` height vocabulary and the internal glass text-surface machinery,
 but neither is a style or a mode of the other: SwiftUI ships them as two views,
 and so does this library.
 
@@ -68,7 +68,7 @@ DOM root is a wrapper `<div data-component="text-editor">` that carries the
 `data-state`, `data-disabled`, (the tint axis is adopted, **[RESOLVED Q4]**)
 `data-tint`, `data-sizing`, and `data-resizable` attribute axes. It also carries
 the runtime `--lq-text-editor-rows-min` / `-max` custom properties written from
-`lineLimit`. It is not interactive itself; it provides the styling container
+`minLines` / `maxLines`. It is not interactive itself; it provides the styling container
 and glass surface for the editor shell. **The public `ref` never targets the
 wrapper** — see below.
 
@@ -77,7 +77,7 @@ and TextField are two components over one non-DOM foundation in `src/shared/`:
 `text-surface.ts` (`TextSurfaceProps` + the `useTextSurface` machine — the
 controlled triad, the generated-id fallback, the `aria-invalid` precedence
 rule, the disabled/read-only hard suppression, the native attribute bag, and
-the merged ref), `line-limit.ts` (`LineLimit` + `sanitizeLineLimit`), and
+the merged ref), `row-bounds.ts` (`row bounds` + `normalizeRowBounds`), and
 `use-row-bounds.ts` (the row custom-property writer). Each component keeps
 full ownership of its own JSX — wrapper class, `data-*` axes, glass shell, and
 slots — because the two DOM trees genuinely differ; a shared *component* would
@@ -123,7 +123,7 @@ Storybook page — locked **StorySections** from `STORY_SECTION_VOCAB`:
 | States & Content  | enabled (editable) and disabled editors side by side, light + dark. Mirrors the demo's two `DemoSection`s (Editable, Disabled). |
 | Tint palette      | (**[RESOLVED Q4]** — adopted) the caret/selection accent across all thirteen `LiquidColor` tints. |
 | Controlled        | a live, controlled editor — `value` + `onChange` round-trip through parent `useState`, caption mirrors the committed character count. |
-| Rows              | the three `sizing` modes over one shared `lineLimit`, plus a `resizable="vertical"` editor. |
+| Rows              | the three `sizing` modes over one shared `minLines` / `maxLines`, plus a `resizable="vertical"` editor. |
 
 No `Styles` section — TextEditor has no variant family (see Variants). No `Sizes`
 section — TextEditor is non-sizable (see Sizes); `Rows` is the height axis, which
@@ -164,8 +164,8 @@ is not meaningful (ADR-0016).
 | `TextEditor(text: Binding<String>)` | `value?: string` (controlled) / `defaultValue?: string` (uncontrolled seed) + `onChange?(next: string)` | String-bearing controlled triad (ADR-0015/0017), wired through the shared `useControllableState` machine exactly as TextField. The `Binding<String>` splits into the controlled/uncontrolled pair; `value !== undefined` selects controlled mode (audit §16). `defaultValue` is read once on mount, default `""`. `onChange` fires the next full string on every edit, in both modes, **never** while `disabled` or `readOnly` (hard-suppressed in the handler, not only via the native attribute — charter §3). |
 | `.glassEffect(in: .rect(cornerRadius: 18))` | *(internal — fixed rect glass shell)* | Not a consumer prop. `GlassPrimitive material="regular"` shell at the 18pt-equivalent corner radius token (**[RESOLVED Q3]** — `--lq-radius-18`). `material` is not public (ControlProps, ADR-0023). |
 | `.scrollContentBackground(.hidden)` | *(internal)* | The engine shell owns the background; the native `<textarea>` background is transparent so the glass shows through. Not a consumer prop. |
-| `.frame(height:)` (demo layout: 160pt / 80pt) | `sizing?: TextEditorSizing` + `lineLimit?: LineLimit` (**[Q2 SUPERSEDED]**) | The demo pins a fixed height per section, and `sizing="fixed"` + `lineLimit.min = 6` (the defaults) reproduce that pinned region exactly — iOS-faithful-first is preserved. What changed is the *vocabulary*: rather than a bare `rows` count, the region speaks the same three-mode height model as TextField's multiline branch (`"fixed"` pins and scrolls, `"relative"` grows `min`→`max` then scrolls, `"content"` grows uncapped), sanitised by the shared `sanitizeLineLimit` against the editor's own `{ min: 6, max: 12 }` default. `lineLimit.min` drives the native `<textarea rows>` attribute. **Not** mapped to `SIZE_SCALE`. |
-| — (web-only) | `resizable?: TextEditorResizable` | No SwiftUI analogue: `TextEditor` has no user-resize affordance, so the axis is off by default (`"none"`) and an undecorated `<TextEditor>` renders exactly what the sim shows. `"vertical"` exposes the native drag handle; the inline axis is never resizable, so the region cannot break the enclosing layout's width. See ## Interaction for the documented precedence against `field-sizing`. |
+| `.frame(height:)` (demo layout: 160pt / 80pt) | `sizing?: TextEditorSizing` + `minLines?: number` + `maxLines?: number` (**[Q2 SUPERSEDED]**) | The demo pins a fixed height per section, and `sizing="fixed"` + `minLines={6}` can reproduce the pinned older presentation. By default the editor uses uncapped `relative` growth from the native textarea height. `minLines` sets native `<textarea rows>` and `maxLines` caps relative growth when supplied. Both values normalize independently; there are no implicit row bounds. **Not** mapped to `SIZE_SCALE`. |
+| — (web-only) | `resizable?: TextEditorResizable` | No SwiftUI analogue: the axis is off by default (`"none"`). `"vertical"` exposes the native drag handle; the inline axis is never resizable. See ## Interaction for its interaction with `field-sizing`. |
 | `.disabled(true)` | `disabled?: boolean` | Inherited from `ControlProps`; native `disabled` on the `<textarea>` (Shape N, charter §3). Removes from tab order and hard-suppresses `onChange` / `onFocus` / `onBlur`. |
 | Accessible name (SwiftUI label) | `aria-label` / `aria-labelledby` | Required; the caller supplies it. Demo `DemoSection` captions are chrome, not real labels. |
 | — (native form passthroughs) | `readOnly?`, `maxLength?`, `minLength?`, `autoComplete?`, `inputMode?`, `name?`, `id?`, `required?` | The same native `<textarea>` passthroughs TextField's multiline branch exposes; `readOnly` hard-suppresses `onChange`. `id` falls back to a generated stable id; if the caller supplies one it is used verbatim (audit §16 stable-id rule). |
@@ -228,7 +228,7 @@ Apple ships a single editor geometry.
 The demo's `.frame(height: 160)` / `.frame(height: 80)` are **layout
 conveniences, not `ControlSize` steps**, and must **not** be mapped to
 `SIZE_SCALE` (`mini·small·regular·large·xlarge`). The editor's vertical extent is
-governed by the separate `sizing` + `lineLimit` height axis (**[Q2
+governed by the separate `sizing` + `minLines` / `maxLines` height axis (**[Q2
 SUPERSEDED]**), which is orthogonal to the size scale: rows are a content
 measure, not a control-size step, which is exactly why the two must not be
 conflated. `TextEditorProps` narrows the forwarded `ref` to
@@ -280,10 +280,10 @@ editor renders on the same `body` type-ramp token trio as `<Text variant="body">
   single-line field). `Tab` moves focus **out** of the editor (a `<textarea>`
   does not trap `Tab`). No custom key handling is added by the component.
 - **Scrolling / overflow (**[Q2 SUPERSEDED]**):** governed by `sizing`. Under
-  `"fixed"` (the default) the region is pinned to `lineLimit.min` rows and
+  `"fixed"` the region is pinned to `minLines` or the native height and
   content beyond it scrolls within the panel (native `<textarea>` scroll).
-  Under `"relative"` the region grows from `lineLimit.min` to `lineLimit.max`
-  rows as content is entered, then scrolls. Under `"content"` it grows to fit
+  Under `"relative"` (the default) the region grows without a cap unless
+  `maxLines` is supplied, then scrolls at that bound. Under `"content"` it grows to fit
   every line, uncapped, and does not scroll. No scroll indicator or overflow
   affordance beyond the native one is drawn. Growth is implemented with
   `field-sizing: content`, which baselines at Chrome 123 / Safari 18.4 with no
@@ -295,7 +295,7 @@ editor renders on the same `body` type-ramp token trio as `<Text variant="body">
   render. Two precedence facts are documented rather than silently enforced:
   where `field-sizing: content` is active (`sizing="relative"` / `"content"`
   above the browser floor) the UA's auto-sizing wins and the handle is inert or
-  in tension with the `lineLimit.max` cap; and a reader's drag writes an inline
+  in tension with the `maxLines` cap; and a reader's drag writes an inline
   height that may exceed that cap. The handle is therefore most meaningful with
   `sizing="fixed"`. It is deliberately **not** gated on the sizing mode — a
   prop that silently no-ops under three of four values is a worse contract than
@@ -406,7 +406,7 @@ the TextField foundation except the corner radius (which differs).
   `--lq-font-size-body × --lq-line-height-body`, so the region's height follows
   the body type ramp and a `LiquidTokenProvider` override moves it.
 - **Row bounds — `--lq-text-editor-rows-min` / `--lq-text-editor-rows-max`:**
-  the sanitised `lineLimit` bounds, written onto the wrapper as custom
+  the sanitised `minLines` / `maxLines` bounds, written onto the wrapper as custom
   properties at render time. These are the one documented ADR-0003 carve-out
   in this component: they are **runtime row counts read from props, not design
   tokens**, so they cannot live in `styles.css`. They are written through the
@@ -472,7 +472,7 @@ follow-up (LQ-tbd), consistent with TextField, Toggle, and Slider.
 4. The rendered element is **always** `<textarea>` — there is no `<input>` path,
    no `multiline` discriminant, no `secure` / `pattern`, and no `variant`
    family. The component exposes no `size` prop and **no `rows` prop** (height
-   is `sizing` + `lineLimit`); it does expose `resizable`.
+   is `sizing` + `minLines` / `maxLines`); it does expose `resizable`.
 5. Every `field-sizing: content` declaration in `styles.css` sits inside an
    `@supports (field-sizing: content)` block, and the unguarded base rules keep
    `overflow-y: auto` so the region scrolls rather than clipping below the
@@ -480,7 +480,7 @@ follow-up (LQ-tbd), consistent with TextField, Toggle, and Slider.
    `src/styles-field-sizing.test.ts`, not merely ahead of the first block).
 6. The mutation probe inserted in step 05 was confirmed red before being removed;
    `Mutation-Probe:` trailer present on the test commit. The probe is the
-   `sizing = "fixed"` default arg — flipping it to `"relative"` turns the
+   `sizing = "relative"` default arg — flipping it to `"fixed"` turns the
    `data-sizing` default assertion red.
 7. Cross-model adversarial review (different model than the implementer) on the
    diff returns no Major+ findings, or each is annotated `won't-fix` with an ADR
@@ -531,7 +531,7 @@ follow-up (LQ-tbd), consistent with TextField, Toggle, and Slider.
   which is never the consumer's intent in a form.
 - **Auto-grow below the browser floor** — growth is `field-sizing: content`,
   guarded by `@supports`. Below Chrome 123 / Safari 18.4 the region scrolls at
-  `lineLimit.min` instead; no JS measurement fallback is shipped (it would put
+  `minLines` instead; no JS measurement fallback is shipped (it would put
   a resize observer on every editor to buy a shrinking down-level case).
 - **Selection binding / `findNavigator` / `.lineSpacing` / styled `prompt`** — no
   SwiftUI driver in the exercised surface; deferred.
@@ -561,17 +561,11 @@ second.
 2. **[Q2 SUPERSEDED] Height / sizing API.** *Original resolution (a):* an
    explicit fixed `rows?: number` (`@defaultValue 6`), no auto-grow, no reuse of
    TextField's surface — kept separate per Q6's standalone-component reading.
-   *Superseded by (c):* the region adopts `sizing?: TextEditorSizing` +
-   `lineLimit?: LineLimit`, defaulting to `"fixed"` with `{ min: 6, max: 12 }`.
-   **Why the reversal:** (a) read "standalone component" as "standalone
-   vocabulary", which is a different claim. Two sibling controls that both
-   express height in rows, and disagree on how to say so, is a library defect
-   the sim cannot arbitrate — the demo pins a height, which the new defaults
-   reproduce byte-for-byte, so iOS fidelity is untouched and only the API
-   generalises. Q6's real constraint (no cross-component import) is honoured by
-   routing both through `src/shared/line-limit.ts`, which is also what makes
-   "the fallback is the caller's default" a tested property rather than a
-   convention.
+   *Current contract:* the region adopts `sizing?: TextEditorSizing` +
+   `minLines?: number` + `maxLines?: number`, defaulting to uncapped relative
+   growth from the native textarea height. The older pinned demo can be
+   reproduced with `sizing="fixed"` and `minLines={6}`. Both text surfaces
+   normalize optional bounds through `src/shared/row-bounds.ts`.
 3. **[RESOLVED Q3] 18pt corner-radius token.** `.rect(cornerRadius: 18)` is
    rounder than TextField's `--lq-radius-md`; the scale is `10/14/20/22` with
    no exact `18`. **Adopted**: add a new semantic token `--lq-radius-18`
@@ -593,7 +587,7 @@ second.
    `multiline` branch stays as it is — no deprecation, no coexistence changes.
    *Closed:* the duplication was material (the whole value triad, a11y set,
    native attribute bag, `aria-invalid` precedence rule, and ref wiring), so
-   the extraction happened — `src/shared/text-surface.ts`, `line-limit.ts`,
+   the extraction happened — `src/shared/text-surface.ts`, `row-bounds.ts`,
    `use-row-bounds.ts`. It is a hook plus pure modules, **not** a shared
    component: the two DOM trees differ in root class, `data-*` axes, shell CSS,
    and children topology, so a shared renderer would have had to rebuild both

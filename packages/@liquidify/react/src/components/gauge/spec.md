@@ -191,6 +191,12 @@ into `[lo, hi]`, and `fraction` is computed from the sorted pair — staying
 finite and in `[0, 1]`. This is the resolved behaviour for the previously
 undocumented `min > max` case (audit §7 B-finding).
 
+For extreme opposite-sign finite endpoints whose subtraction overflows,
+fraction normalization halves the operands before subtracting. Ordinary finite
+spans retain the existing arithmetic. Endpoints remain exactly 0 and 1, zero
+spans remain 0, and nonfinite prop coercion is unchanged. ARIA continues to
+report the clamped numeric value rather than the normalized fraction.
+
 ## Sizes
 
 **Not sizable.** `GaugeProps extends TintableControlProps<HTMLDivElement>`
