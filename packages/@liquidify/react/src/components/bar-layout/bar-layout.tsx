@@ -54,6 +54,8 @@ export function BarLayout({
   const layout = useAdaptiveLayoutContext()
   const startRef = useRef<HTMLDivElement>(null)
   const endRef = useRef<HTMLDivElement>(null)
+  const startRegionRef = useRef<HTMLDivElement>(null)
+  const endRegionRef = useRef<HTMLDivElement>(null)
   const startContent = resolveLayoutSlot(start, layout)
   const centerContent = resolveLayoutSlot(center, layout)
   const endContent = resolveLayoutSlot(end, layout)
@@ -67,14 +69,46 @@ export function BarLayout({
     const node = root.current
     if (!node) return
     const measure = () => {
-      node.style.setProperty("--bar-start-size", `${startRef.current?.getBoundingClientRect().width ?? 0}px`)
-      node.style.setProperty("--bar-end-size", `${endRef.current?.getBoundingClientRect().width ?? 0}px`)
+      const startSize = startRef.current?.getBoundingClientRect().width ?? 0
+      const endSize = endRef.current?.getBoundingClientRect().width ?? 0
+      for (const [property, size] of [
+        ["--bar-start-size", startSize],
+        ["--bar-end-size", endSize],
+      ] as const) {
+        const value = `${size}px`
+        if (node.style.getPropertyValue(property) !== value) node.style.setProperty(property, value)
+      }
+      // Read allocated tracks after updating their measured minima. Keep ordinary
+      // overflowing controls scrollable instead of painting over the next slot.
+      for (const [region, size] of [
+        [startRegionRef.current, startSize],
+        [endRegionRef.current, endSize],
+      ] as const) {
+        if (!region) continue
+        const overflow = String(size > region.getBoundingClientRect().width + 0.5)
+        if (region.dataset.overflow !== overflow) region.dataset.overflow = overflow
+      }
     }
     measure()
-    const observer = new ResizeObserver(measure)
+    // Updating track sizes can resize an observed ancestor. Defer observer work
+    // out of its delivery cycle, while retaining the synchronous initial layout.
+    let frame = 0
+    const observer = new ResizeObserver(() => {
+      if (frame) return
+      frame = requestAnimationFrame(() => {
+        frame = 0
+        measure()
+      })
+    })
+    observer.observe(node)
     if (hasStart && startRef.current) observer.observe(startRef.current)
     if (hasEnd && endRef.current) observer.observe(endRef.current)
-    return () => observer.disconnect()
+    if (hasStart && startRegionRef.current) observer.observe(startRegionRef.current)
+    if (hasEnd && endRegionRef.current) observer.observe(endRegionRef.current)
+    return () => {
+      observer.disconnect()
+      if (frame) cancelAnimationFrame(frame)
+    }
   }, [root, hasStart, hasEnd])
 
   return (
@@ -91,7 +125,7 @@ export function BarLayout({
       data-lq-visual-debug={visualDebug || undefined}
     >
       {hasStart && (
-        <div className="lq-bar-layout-side lq-bar-layout-start">
+        <div ref={startRegionRef} className="lq-bar-layout-side lq-bar-layout-start">
           <div ref={startRef} className="lq-bar-layout-items">
             {startContent}
           </div>
@@ -99,7 +133,7 @@ export function BarLayout({
       )}
       {hasCenter && <div className="lq-bar-layout-center">{centerContent}</div>}
       {hasEnd && (
-        <div className="lq-bar-layout-side lq-bar-layout-end">
+        <div ref={endRegionRef} className="lq-bar-layout-side lq-bar-layout-end">
           <div ref={endRef} className="lq-bar-layout-items">
             {endContent}
           </div>
