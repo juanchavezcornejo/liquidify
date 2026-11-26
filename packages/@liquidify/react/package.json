@@ -167,6 +167,7 @@
       "types": "./dist/entries/bar-layout.d.ts",
       "import": "./dist/entries/bar-layout.js"
     },
+    "./bar-layout/styles.css": "./dist/entries/bar-layout.css",
     "./app-bar": {
       "types": "./dist/entries/app-bar.d.ts",
       "import": "./dist/entries/app-bar.js"

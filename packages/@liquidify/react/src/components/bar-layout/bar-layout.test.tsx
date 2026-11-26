@@ -24,3 +24,67 @@ it("provides accessible semantics for composed content", async () => {
   const { container } = render(<BarLayout start={<button type="button">Back</button>} />)
   expect(await runAxeUnit(container)).toEqual([])
 })
+
+it("observes container and content resizing and releases observations on unmount", () => {
+  const nativeObserver = globalThis.ResizeObserver
+  const nativeRequestFrame = globalThis.requestAnimationFrame
+  const nativeCancelFrame = globalThis.cancelAnimationFrame
+  const observed = new Set<Element>()
+  const disconnect = vi.fn(() => observed.clear())
+  const requestFrame = vi.fn(() => 42)
+  const cancelFrame = vi.fn()
+  let notify = () => {}
+  vi.stubGlobal("requestAnimationFrame", requestFrame)
+  vi.stubGlobal("cancelAnimationFrame", cancelFrame)
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      constructor(onResize: () => void) {
+        notify = onResize
+      }
+      observe(node: Element) {
+        observed.add(node)
+      }
+      disconnect = disconnect
+    },
+  )
+  try {
+    const ref = createRef<HTMLDivElement>()
+    const { unmount } = render(<BarLayout ref={ref} start={<button type="button">Back</button>} center="Title" />)
+    const root = ref.current
+    const items = root?.querySelector(".lq-bar-layout-items")
+    expect(root).not.toBeNull()
+    expect(items).toBeTruthy()
+    if (!root || !items) throw new Error("Missing measured layout")
+    expect(observed.has(root)).toBe(true)
+    expect(observed.has(items)).toBe(true)
+    notify()
+    notify()
+    expect(requestFrame).toHaveBeenCalledOnce()
+    unmount()
+    expect(disconnect).toHaveBeenCalledOnce()
+    expect(cancelFrame).toHaveBeenCalledWith(42)
+    expect(observed.size).toBe(0)
+  } finally {
+    vi.stubGlobal("ResizeObserver", nativeObserver)
+    vi.stubGlobal("requestAnimationFrame", nativeRequestFrame)
+    vi.stubGlobal("cancelAnimationFrame", nativeCancelFrame)
+  }
+})
+
+it("cleans up replaced React 19 callback refs without replacing caller controls", () => {
+  const detached = vi.fn()
+  const firstRef = vi.fn(() => detached)
+  const nextRef = vi.fn()
+  const { rerender, unmount } = render(
+    <BarLayout ref={firstRef} center={<input aria-label="Owned draft" defaultValue="seed" />} />,
+  )
+  const draft = screen.getByLabelText("Owned draft")
+  fireEvent.change(draft, { target: { value: "retained" } })
+  rerender(<BarLayout ref={nextRef} center={<input aria-label="Owned draft" defaultValue="seed" />} />)
+  expect(detached).toHaveBeenCalledOnce()
+  expect(screen.getByLabelText("Owned draft")).toBe(draft)
+  expect(draft).toHaveValue("retained")
+  unmount()
+  expect(nextRef).toHaveBeenLastCalledWith(null)
+})

@@ -40,6 +40,7 @@ try {
   }
   const installed = join(scratch, "node_modules/@liquidify/react")
   const manifest = JSON.parse(readFileSync(join(installed, "package.json"), "utf8"))
+  assert.equal(manifest.exports["./bar-layout/styles.css"], "./dist/entries/bar-layout.css")
   // Import the actual tarballs directly in Node, before a bundler can strip CSS.
   // A root re-export must not make Button evaluate an unrelated stylesheet.
   execFileSync(
@@ -57,10 +58,35 @@ try {
         assert.match(html, /aria-label="Save document"/)
         assert.match(html, /type="button"/)
       }
+      for (const entry of ["@liquidify/react", "@liquidify/react/bar-layout"]) {
+        const { BarLayout } = await import(entry)
+        assert.match(renderToString(createElement(BarLayout, { center: "Packed layout" })), /Packed layout/)
+      }
     `,
     ],
     { cwd: scratch, stdio: "inherit" },
   )
+  writeFileSync(
+    join(scratch, "bar-browser.tsx"),
+    `
+    import { createElement } from "react"
+    import { createRoot } from "react-dom/client"
+    import { BarLayout } from "@liquidify/react/bar-layout"
+    import "@liquidify/react/bar-layout/styles.css"
+    createRoot(document.getElementById("root")).render(createElement(BarLayout, { center: "Scoped CSS" }))
+  `,
+  )
+  const browserBuild = await require("esbuild").build({
+    entryPoints: [join(scratch, "bar-browser.tsx")],
+    outdir: join(scratch, "browser"),
+    bundle: true,
+    platform: "browser",
+    format: "esm",
+    metafile: true,
+  })
+  const stylesheet = Object.keys(browserBuild.metafile.outputs).find((file) => file.endsWith(".css"))
+  assert.ok(stylesheet, "Explicit public stylesheet must reach the browser bundle")
+  assert.match(readFileSync(resolve(stylesheet), "utf8"), /\.lq-bar-layout\s*\{/)
   for (const name of [
     "navigation-split-view",
     "app-bar",

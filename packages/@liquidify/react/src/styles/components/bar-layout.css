@@ -9,6 +9,7 @@
   --bar-gap: var(--lq-space-8, 0.5rem);
   --bar-first-size: var(--bar-start-size);
   --bar-last-size: var(--bar-end-size);
+  --bar-side-reserve: min(max(var(--bar-start-size, 0%), var(--bar-end-size, 0%)), 33%);
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   align-items: center;
@@ -17,8 +18,14 @@
   min-width: 0;
   pointer-events: none;
 }
+.lq-bar-layout[hidden]:not([hidden="until-found" i]) {
+  display: none;
+}
 .lq-bar-layout[data-center="true"] {
-  grid-template-columns: minmax(0, 1fr) minmax(0, max-content) minmax(0, 1fr);
+  grid-template-columns: minmax(var(--bar-side-reserve), 1fr) minmax(0, max-content) minmax(
+      var(--bar-side-reserve),
+      1fr
+    );
 }
 .lq-bar-layout[data-gap="regular"] {
   --bar-gap: var(--lq-space-16, 1rem);
@@ -51,8 +58,8 @@
   overflow-x: auto;
   pointer-events: auto;
 }
-.lq-bar-layout-side:hover,
-.lq-bar-layout-side:focus-within {
+.lq-bar-layout-side:not([data-overflow="true"]):hover,
+.lq-bar-layout-side:not([data-overflow="true"]):focus-within {
   overflow: visible;
   position: relative;
   z-index: 1;

@@ -32,11 +32,19 @@ and [sidebar visibility](https://developer.apple.com/documentation/swiftui/navig
 
 Root imports use the aggregate stylesheet. Dedicated subpaths are also available:
 `@liquidify/react/navigation-split-view`, `/app-bar`, `/bar-layout`,
-`/minimizable-bar-region`, and `/expandable-bar-region`. Each entry emits its
-composed CSS. Load morph styling through the aggregate stylesheet
-`@liquidify/react/styles.css`; JavaScript imports remain usable in plain Node
-rendering. Use one version of the packages. Mixed root/subpath composition
-shares the same context identity.
+`/minimizable-bar-region`, and `/expandable-bar-region`. JavaScript entries do
+not automatically load their emitted CSS. Keep the aggregate stylesheet when
+mixing components, or use BarLayout's explicit scoped stylesheet:
+
+```tsx
+import { BarLayout } from "@liquidify/react/bar-layout"
+import "@liquidify/react/bar-layout/styles.css"
+```
+
+The scoped stylesheet includes BarLayout's shared styling dependencies. It is
+an alternative to the aggregate stylesheet, not an additional required import.
+Use one version of the packages. Mixed root/subpath composition shares the same
+context identity, and JavaScript imports remain usable in plain Node rendering.
 
 ## Slots and independent state
 
