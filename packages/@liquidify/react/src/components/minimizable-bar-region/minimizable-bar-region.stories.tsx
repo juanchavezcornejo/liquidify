@@ -15,7 +15,7 @@ const meta = {
     mode: "independent",
     defaultMinimized: true,
     expandLabel: "Expand actions",
-    items: [{ id: "action", content: <Button>Action</Button> }],
+    items: [{ id: "action", content: <Button aria-label="Action">Action</Button> }],
   },
 } satisfies Meta<typeof MinimizableBarRegion>
 export default meta
@@ -62,7 +62,11 @@ function FocusRegression({
     <MinimizableBarRegion
       {...(layout ? {} : ({ mode: "independent", minimized, onMinimizedChange: setMinimized } as const))}
       expandLabel="Restore actions"
-      trigger={(props) => <Button {...props}>Restore actions</Button>}
+      trigger={(props) => (
+        <Button {...props} aria-label="Restore actions">
+          Restore actions
+        </Button>
+      )}
       items={[
         {
           id: "fields",
@@ -94,12 +98,16 @@ function FocusRegression({
           center: region,
         }}
       >
-        <Button onClick={() => setMinimized(true)}>Outside minimize</Button>
+        <Button aria-label="Outside minimize" onClick={() => setMinimized(true)}>
+          Outside minimize
+        </Button>
       </NavigationSplitView>
     )
   return (
     <>
-      <Button onClick={() => setMinimized(true)}>Outside minimize</Button>
+      <Button aria-label="Outside minimize" onClick={() => setMinimized(true)}>
+        Outside minimize
+      </Button>
       {region}
     </>
   )
@@ -113,12 +121,16 @@ function GrowthExample({ initialGrow = false }: { initialGrow?: boolean }) {
   const [grow, setGrow] = useState(initialGrow)
   return (
     <>
-      <Button onClick={() => setGrow(!grow)}>Toggle growth</Button>
+      <Button aria-label="Toggle growth" onClick={() => setGrow(!grow)}>
+        Toggle growth
+      </Button>
       <MinimizableBarRegion
         mode="independent"
         grow={grow}
         expandLabel="Restore"
-        items={[{ id: "action", content: <Button>Wide caller-owned action</Button> }]}
+        items={[
+          { id: "action", content: <Button aria-label="Wide caller-owned action">Wide caller-owned action</Button> },
+        ]}
       />
     </>
   )

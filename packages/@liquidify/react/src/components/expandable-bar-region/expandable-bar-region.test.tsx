@@ -43,7 +43,14 @@ describe("ExpandableBarRegion", () => {
           label="First"
           defaultOpen
           items={[
-            { id: "stay", content: <Button onClick={press}>Stay open</Button> },
+            {
+              id: "stay",
+              content: (
+                <Button aria-label="Stay open" onClick={press}>
+                  Stay open
+                </Button>
+              ),
+            },
             { id: "field", content: <input aria-label="Draft" defaultValue="seed" /> },
           ]}
         />
@@ -65,7 +72,16 @@ describe("ExpandableBarRegion", () => {
         label="Actions"
         defaultOpen
         animated={false}
-        items={[{ id: "close", content: ({ close }) => <Button onClick={close}>Finish</Button> }]}
+        items={[
+          {
+            id: "close",
+            content: ({ close }) => (
+              <Button aria-label="Finish" onClick={close}>
+                Finish
+              </Button>
+            ),
+          },
+        ]}
       />,
     )
     const finish = screen.getByRole("button", { name: "Finish" })
@@ -99,7 +115,7 @@ it("provides accessible semantics for composed content", async () => {
   const { container } = render(
     <ExpandableBarRegion
       label="Actions"
-      items={[{ id: "action", content: <Button>Action</Button> }]}
+      items={[{ id: "action", content: <Button aria-label="Action">Action</Button> }]}
       animated={false}
     />,
   )

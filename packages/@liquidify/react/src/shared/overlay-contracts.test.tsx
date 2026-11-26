@@ -21,10 +21,19 @@ it("P2 O-10/O-14 checks actual callable compiler contracts", () => {
       {null}
     </Tabs>,
     <Tooltip key="tooltip" trigger={<button type="button">Open</button>} label="Help" />,
-    <Popover key="popover" trigger={<Button>Open</Button>}>
+    <Popover key="popover" trigger={<Button aria-label="Open">Open</Button>}>
       Body
     </Popover>,
-    <ActionSheet aria-label="Open" key="action-sheet" trigger={<Link href="#">Open</Link>} actions={[]} />,
+    <ActionSheet
+      aria-label="Open"
+      key="action-sheet"
+      trigger={
+        <Link aria-label="Open" href="#">
+          Open
+        </Link>
+      }
+      actions={[]}
+    />,
   ]
   const arrayTrigger = [
     <button type="button" key="open">
@@ -81,7 +90,7 @@ describe("P2 O-14 trigger runtime composition", () => {
           </button>
         ),
         (ref: Ref<HTMLButtonElement>, onClick: () => void) => (
-          <Button ref={ref} onClick={onClick}>
+          <Button aria-label="Open" ref={ref} onClick={onClick}>
             Open
           </Button>
         ),

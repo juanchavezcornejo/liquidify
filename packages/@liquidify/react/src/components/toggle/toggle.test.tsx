@@ -114,7 +114,7 @@ afterEach(() => {
 })
 
 const NAME = { name: "Wi-Fi" }
-const labelled = (extra?: Record<string, unknown>) => <Toggle aria-label="Wi-Fi" {...extra} />
+const labelled = (extra?: Record<string, unknown>) => <Toggle {...extra} aria-label="Wi-Fi" />
 
 // ---------------------------------------------------------------------------
 // 1. ARIA switch contract — native <button role="switch"> + aria-checked

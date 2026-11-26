@@ -64,13 +64,23 @@ function BarPermutations({ direction = "ltr" }: { direction?: "ltr" | "rtl" }) {
                                   start={
                                     start ? (
                                       <>
-                                        <Button variant="glass">Back to collection</Button>
-                                        <Button variant="glass">Edit</Button>
+                                        <Button aria-label="Back to collection" variant="glass">
+                                          Back to collection
+                                        </Button>
+                                        <Button aria-label="Edit" variant="glass">
+                                          Edit
+                                        </Button>
                                       </>
                                     ) : undefined
                                   }
                                   center={center ? <BarSearchField /> : undefined}
-                                  end={end ? <Button variant="glass">Done</Button> : undefined}
+                                  end={
+                                    end ? (
+                                      <Button aria-label="Done" variant="glass">
+                                        Done
+                                      </Button>
+                                    ) : undefined
+                                  }
                                 />
                               </div>
                             ))}

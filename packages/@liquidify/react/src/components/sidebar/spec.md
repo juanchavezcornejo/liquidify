@@ -89,6 +89,10 @@ Programmatic group collapse restores descendant focus to its disclosure.
 
 ## Accessibility
 
+### Required accessible names
+
+Sidebar.Group requires `aria-label: string` for its disclosure Button, separately from its ReactNode visible label. Selection-mode Sidebar.Item also requires `aria-label: string`; native navigation rows retain their existing content-based naming support. Pass meaningful localized action text rather than serializing arbitrary React content.
+
 Root accepts aria-label/aria-labelledby and forwards a semantic nav ref.
 Selected destinations expose aria-current, not inappropriate aria-selected.
 Disclosure buttons expose aria-expanded and aria-controls with stable ids.

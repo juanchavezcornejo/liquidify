@@ -50,7 +50,7 @@ const SEP_1_2021 = new Date(2021, 8, 1)
 const SEP_23_2021 = new Date(2021, 8, 23)
 
 const NAME = { name: "Due date" }
-const labelled = (extra?: Record<string, unknown>) => <DatePicker aria-label="Due date" {...extra} />
+const labelled = (extra?: Record<string, unknown>) => <DatePicker {...extra} aria-label="Due date" />
 
 const dayCell = (label: string) => screen.getByRole("gridcell", { name: label })
 

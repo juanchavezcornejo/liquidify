@@ -5,7 +5,7 @@ import "./styles.css";
 export default function App() {
   return (
     <main>
-      <Button asChild disabled variant="glass">
+      <Button aria-label="Open settings" asChild disabled variant="glass">
         <a href="#settings">Open settings</a>
       </Button>
     </main>

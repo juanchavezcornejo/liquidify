@@ -27,19 +27,19 @@ const OverlayIsolationFixture = (): React.ReactElement => {
 
   return (
     <>
-      <Button variant="bordered" onClick={() => setAOpen(true)}>
+      <Button aria-label="Open A" variant="bordered" onClick={() => setAOpen(true)}>
         Open A
       </Button>
       <Overlay className="fixture-overlay-a" open={aOpen} onOpenChange={setAOpen} dismissible={false}>
         <div>
-          <Button variant="bordered" onClick={() => setBOpen(true)}>
+          <Button aria-label="Open B" variant="bordered" onClick={() => setBOpen(true)}>
             Open B
           </Button>
-          <Button variant="bordered" onClick={() => setAOpen(false)}>
+          <Button aria-label="Close A" variant="bordered" onClick={() => setAOpen(false)}>
             Close A
           </Button>
           <Overlay className="fixture-overlay-b" open={bOpen} onOpenChange={setBOpen}>
-            <Button variant="bordered" onClick={() => setBOpen(false)}>
+            <Button aria-label="Close B" variant="bordered" onClick={() => setBOpen(false)}>
               Close B
             </Button>
           </Overlay>

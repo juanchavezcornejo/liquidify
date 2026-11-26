@@ -30,7 +30,7 @@ export default function Example() {
           {error || "Use at least three characters. This example does not save data."}
         </p>
       </div>
-      <div><Button type="submit">Check display name</Button></div>
+      <div><Button aria-label="Check display name" type="submit">Check display name</Button></div>
       <p role="status">{status}</p>
     </form>
   );

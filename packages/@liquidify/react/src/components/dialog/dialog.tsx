@@ -294,6 +294,7 @@ export const Dialog = ({
             const role = action.role ?? "default"
             return (
               <Button
+                aria-label={action.label}
                 key={action.id}
                 variant="plain"
                 role={role === "default" ? undefined : role}

@@ -28,6 +28,7 @@
 @import "@liquidify/tokens/system-color-classes.css";
 @import "@liquidify/glass/material-tokens.css";
 @import "@liquidify/glass/glass.css";
+@import "@liquidify/motion/morph.css";
 
 /* Global type — apply the sans token at :root so every page that loads this
    stylesheet gets Inter → Roboto → the system stack without needing a <Theme>

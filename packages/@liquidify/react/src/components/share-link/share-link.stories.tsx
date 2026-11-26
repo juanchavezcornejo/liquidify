@@ -128,13 +128,13 @@ const renderPage: Story["render"] = (args) => (
     >
       <Row gap="var(--lq-space-16)">
         <Stack gap="var(--lq-space-8)" align="center">
-          <ShareLink {...args} variant="bordered" leadingIcon={<Icon name="share" />}>
+          <ShareLink {...args} aria-label="Share" variant="bordered" leadingIcon={<Icon name="share" />}>
             Share
           </ShareLink>
           <Caption>leading</Caption>
         </Stack>
         <Stack gap="var(--lq-space-8)" align="center">
-          <ShareLink {...args} variant="bordered" trailingIcon={<Icon name="share" />}>
+          <ShareLink {...args} aria-label="Send" variant="bordered" trailingIcon={<Icon name="share" />}>
             Send
           </ShareLink>
           <Caption>trailing</Caption>

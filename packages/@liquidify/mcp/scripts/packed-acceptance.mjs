@@ -65,7 +65,7 @@ try {
       await writeFile(join(fixture, "examples/negative-contracts.tsx"), `import { Button } from '@liquidify/react/button';
 import { TextField } from '@liquidify/react/text-field';
 // @ts-expect-error an unsupported variant must remain rejected
-const invalidButton = <Button variant="invented" />;
+const invalidButton = <Button aria-label="Invalid variant" variant="invented" />;
 // @ts-expect-error secure input is forbidden in the multiline branch
 const invalidField = <TextField multiline secure />;
 const validField = <TextField multiline />;

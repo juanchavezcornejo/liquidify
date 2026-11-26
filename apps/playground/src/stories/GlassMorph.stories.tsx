@@ -76,6 +76,7 @@ function MorphDemo() {
       <fieldset className="lq-morph-demo-switcher" aria-label="Arrangement">
         {["separated", "united", "compact"].map((value) => (
           <Button
+            aria-label={value}
             key={value}
             variant={state === value ? "glass" : "plain"}
             aria-pressed={state === value}
@@ -118,6 +119,7 @@ function MorphCase({
       <h1>{title}</h1>
       <p>{description}</p>
       <Button
+        aria-label={expanded ? "Collapse" : "Uncollapse"}
         ref={helper}
         variant="glass"
         aria-expanded={expanded}
@@ -197,7 +199,7 @@ function ActionCase({ controlGroup = false }: { controlGroup?: boolean }) {
             {controlGroup ? (
               <ControlGroup aria-label="Editing actions">
                 {actions.map((action) => (
-                  <Button key={action} onClick={() => setLastAction(action)}>
+                  <Button aria-label={action} key={action} onClick={() => setLastAction(action)}>
                     {action}
                   </Button>
                 ))}
@@ -210,11 +212,7 @@ function ActionCase({ controlGroup = false }: { controlGroup?: boolean }) {
           </GlassMorphItem>
           {actions.map((action) => (
             <GlassMorphItem key={action} morphId={action} sourceId="origin" present={expanded} keepMounted>
-              <Button
-                variant="glass"
-                aria-label={controlGroup ? undefined : action}
-                onClick={() => setLastAction(action)}
-              >
+              <Button variant="glass" aria-label={action} onClick={() => setLastAction(action)}>
                 {controlGroup ? action : actionIcons[action]}
               </Button>
             </GlassMorphItem>
@@ -313,6 +311,7 @@ function ExpandableSurfaces({ side }: { side: "top" | "bottom" }) {
     >
       <GlassMorphItem morphId="trigger" className="lq-morph-expandable-trigger">
         <Button
+          aria-label={`${open ? "Close" : "Open"} ${side === "top" ? "upward" : "downward"}`}
           variant="glass"
           aria-expanded={open}
           aria-controls={`morph-content-${side}`}
@@ -331,14 +330,20 @@ function ExpandableSurfaces({ side }: { side: "top" | "bottom" }) {
           />
         </GlassMorphItem>
         <GlassMorphItem morphId="save" sourceId="trigger" present={open}>
-          <Button variant="glassProminent" tint="indigo" aria-pressed={saved} onClick={() => setSaved(!saved)}>
+          <Button
+            aria-label={saved ? "Saved" : "Save"}
+            variant="glassProminent"
+            tint="indigo"
+            aria-pressed={saved}
+            onClick={() => setSaved(!saved)}
+          >
             {saved ? "Saved" : "Save"}
           </Button>
         </GlassMorphItem>
         <GlassMorphItem morphId="panel" sourceId="trigger" present={open} keepMounted>
           <Panel label="Draft details">
             <TextField aria-label={`${side} title`} placeholder="Title" />
-            <Button variant="plain" onClick={() => setOpen(false)}>
+            <Button aria-label="Done" variant="plain" onClick={() => setOpen(false)}>
               Done
             </Button>
           </Panel>

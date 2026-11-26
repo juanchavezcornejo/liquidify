@@ -7,7 +7,7 @@ export default function Example() {
   const [saved, setSaved] = useState("No project created")
   return (
     <div data-doc-example data-preview="overlay">
-      <Button onClick={() => setOpen(true)} variant="bordered">
+      <Button aria-label="New project" onClick={() => setOpen(true)} variant="bordered">
         New project
       </Button>
       <p role="status">{saved}</p>

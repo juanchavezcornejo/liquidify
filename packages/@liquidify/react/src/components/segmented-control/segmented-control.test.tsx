@@ -113,7 +113,7 @@ const ITEMS: readonly Segment[] = [
 
 const NAME = { name: "View" }
 const labelled = (extra?: Record<string, unknown>) => (
-  <SegmentedControl aria-label="View" {...extra}>
+  <SegmentedControl {...extra} aria-label="View">
     {segs(ITEMS)}
   </SegmentedControl>
 )
@@ -1185,7 +1185,7 @@ describe("SegmentedControl — guard coverage", () => {
 })
 
 describeSegmentedControlContract("SegmentedControl", ({ items, ...props }) => (
-  <SegmentedControl aria-label="Shared segments" {...props}>
+  <SegmentedControl {...props} aria-label="Shared segments">
     {items.map((item) => (
       <SegmentedControl.Item key={item.value} value={item.value} disabled={item.disabled}>
         {item.label}

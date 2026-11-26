@@ -26,10 +26,10 @@ const DialogGallery = (): React.ReactElement => {
         details="An open two-button dialog (destructive + cancel) alongside a disabled-action variant."
       >
         <Row gap="var(--lq-space-12)">
-          <Button variant="bordered" onClick={() => setOpen("destructive")}>
+          <Button aria-label="Destructive + Cancel" variant="bordered" onClick={() => setOpen("destructive")}>
             Destructive + Cancel
           </Button>
-          <Button variant="bordered" onClick={() => setOpen("disabled")}>
+          <Button aria-label="Disabled action" variant="bordered" onClick={() => setOpen("disabled")}>
             Disabled action
           </Button>
         </Row>
@@ -40,16 +40,16 @@ const DialogGallery = (): React.ReactElement => {
         details="Content-driven shapes: single-button, title-only, three-button stack, and the accessory-well case."
       >
         <Row gap="var(--lq-space-12)">
-          <Button variant="bordered" onClick={() => setOpen("single")}>
+          <Button aria-label="Single button" variant="bordered" onClick={() => setOpen("single")}>
             Single button
           </Button>
-          <Button variant="bordered" onClick={() => setOpen("titleOnly")}>
+          <Button aria-label="Title only" variant="bordered" onClick={() => setOpen("titleOnly")}>
             Title only
           </Button>
-          <Button variant="bordered" onClick={() => setOpen("three")}>
+          <Button aria-label="Three buttons" variant="bordered" onClick={() => setOpen("three")}>
             Three buttons
           </Button>
-          <Button variant="bordered" onClick={() => setOpen("accessory")}>
+          <Button aria-label="With text field" variant="bordered" onClick={() => setOpen("accessory")}>
             With text field
           </Button>
         </Row>
@@ -57,13 +57,13 @@ const DialogGallery = (): React.ReactElement => {
 
       <StoryBlock title="Sizes" details="The size axis — small · regular · large.">
         <Row gap="var(--lq-space-12)">
-          <Button variant="bordered" onClick={() => setOpen("small")}>
+          <Button aria-label="Small" variant="bordered" onClick={() => setOpen("small")}>
             Small
           </Button>
-          <Button variant="bordered" onClick={() => setOpen("regular")}>
+          <Button aria-label="Regular" variant="bordered" onClick={() => setOpen("regular")}>
             Regular
           </Button>
-          <Button variant="bordered" onClick={() => setOpen("large")}>
+          <Button aria-label="Large" variant="bordered" onClick={() => setOpen("large")}>
             Large
           </Button>
         </Row>

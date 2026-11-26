@@ -94,8 +94,8 @@ const actions = (
     expandLabel="Expand actions"
     compactIcon={<Icon name="square-grid-2x2" />}
     items={[
-      { id: "search", content: <Button variant="glass" onClick={openSearch}>Search</Button> },
-      { id: "sort", content: <Button variant="glass" onClick={sort}>Sort</Button> },
+      { id: "search", content: <Button aria-label="Search" variant="glass" onClick={openSearch}>Search</Button> },
+      { id: "sort", content: <Button aria-label="Sort" variant="glass" onClick={sort}>Sort</Button> },
     ]}
   />
 )

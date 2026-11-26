@@ -55,7 +55,7 @@ afterEach(() => {
 })
 
 const LABEL = "Quantity"
-const labelled = (extra?: Record<string, unknown>) => <Stepper aria-label={LABEL} {...extra} />
+const labelled = (extra?: Record<string, unknown>) => <Stepper {...extra} aria-label={LABEL} />
 
 // ---------------------------------------------------------------------------
 // 1. ARIA spinbutton contract — <div role="spinbutton"> + value attributes
@@ -354,7 +354,7 @@ describe("Stepper — callback-only mode", () => {
     const props = action === "Increment" ? { onIncrement: callback } : { onDecrement: callback }
     render(
       <>
-        <Stepper aria-label={LABEL} {...props} />
+        <Stepper {...props} aria-label={LABEL} />
         <button type="button">After</button>
       </>,
     )
@@ -884,11 +884,11 @@ describe("P2 approved interrupted Stepper press cancellation", () => {
       const change = vi.fn(),
         edit = vi.fn()
       const props = callback ? { onIncrement: change } : { defaultValue: 5, onChange: change }
-      const view = render(<Stepper aria-label="Quantity" {...props} onEditingChanged={edit} />)
+      const view = render(<Stepper {...props} aria-label="Quantity" onEditingChanged={edit} />)
       const increment = screen.getByRole("button", { name: "Quantity, Increment" })
       fireEvent.pointerDown(increment, { pointerId: 1 })
-      view.rerender(<Stepper aria-label="Quantity" {...props} disabled onEditingChanged={edit} />)
-      view.rerender(<Stepper aria-label="Quantity" {...props} onEditingChanged={edit} />)
+      view.rerender(<Stepper {...props} aria-label="Quantity" disabled onEditingChanged={edit} />)
+      view.rerender(<Stepper {...props} aria-label="Quantity" onEditingChanged={edit} />)
       fireEvent.pointerUp(increment, { pointerId: 1 })
       const interruptedClick = createEvent.click(increment, { detail: 1 })
       Object.defineProperty(interruptedClick, "pointerId", { value: 1 })
@@ -908,11 +908,11 @@ describe("P2 approved interrupted Stepper press cancellation", () => {
       const user = userEvent.setup(),
         change = vi.fn()
       const props = callback ? { onIncrement: change } : { defaultValue: 5, onChange: change }
-      const view = render(<Stepper aria-label="Quantity" {...props} />)
+      const view = render(<Stepper {...props} aria-label="Quantity" />)
       const increment = screen.getByRole("button", { name: "Quantity, Increment" })
       fireEvent.pointerDown(increment, { pointerId: 1 })
-      view.rerender(<Stepper aria-label="Quantity" {...props} disabled />)
-      view.rerender(<Stepper aria-label="Quantity" {...props} />)
+      view.rerender(<Stepper {...props} aria-label="Quantity" disabled />)
+      view.rerender(<Stepper {...props} aria-label="Quantity" />)
       increment.focus()
       await user.keyboard("{Enter}")
       expect(change).toHaveBeenCalledTimes(1)

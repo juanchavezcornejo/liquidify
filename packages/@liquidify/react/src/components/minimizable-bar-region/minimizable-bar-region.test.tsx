@@ -8,7 +8,7 @@ import { Button } from "../button/button"
 import { NavigationSplitView } from "../navigation-split-view/navigation-split-view"
 import { MinimizableBarRegion } from "./minimizable-bar-region"
 
-const items = [{ id: "action", content: <Button>Action</Button> }]
+const items = [{ id: "action", content: <Button aria-label="Action">Action</Button> }]
 it("expansion skips closed disclosure content while allowing its summary controls", () => {
   render(
     <MinimizableBarRegion
@@ -104,7 +104,7 @@ it("provides accessible semantics for composed content", async () => {
       mode="independent"
       defaultMinimized
       expandLabel="Expand actions"
-      items={[{ id: "action", content: <Button>Action</Button> }]}
+      items={[{ id: "action", content: <Button aria-label="Action">Action</Button> }]}
       animated={false}
     />,
   )
@@ -127,8 +127,15 @@ for (const cancelled of [false, true]) {
         animated={false}
         onExpandAutoFocus={onExpandAutoFocus}
         items={[
-          { id: "first", content: <Button>First</Button> },
-          { id: "selected", content: <Button aria-current="page">Selected</Button> },
+          { id: "first", content: <Button aria-label="First">First</Button> },
+          {
+            id: "selected",
+            content: (
+              <Button aria-label="Selected" aria-current="page">
+                Selected
+              </Button>
+            ),
+          },
         ]}
       />,
     )
@@ -172,7 +179,11 @@ it("hands focus from retained items to a custom restore trigger only on committe
         minimized={minimized}
         onMinimizedChange={onMinimizedChange}
         animated={false}
-        trigger={(props) => <Button {...props}>Custom restore</Button>}
+        trigger={(props) => (
+          <Button {...props} aria-label={props["aria-label"]}>
+            Custom restore
+          </Button>
+        )}
         expandLabel="Expand"
         items={[
           {

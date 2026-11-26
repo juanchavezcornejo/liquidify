@@ -199,6 +199,7 @@ export function TableRows<T>({
                 {data.renderRowActions?.(row.item)}
                 {data.dragDrop?.getDragItems && (
                   <Button
+                    aria-label={labels.moveRow(rowName)}
                     variant="plain"
                     disabled={pending}
                     className="lq-table-move-handle"
@@ -264,6 +265,7 @@ export function TableRows<T>({
                 {moving.length > 0 &&
                   (["before", "on", "after"] as const).map((position) => (
                     <Button
+                      aria-label={labels.dropRow(rowName, position)}
                       key={position}
                       variant="plain"
                       disabled={!validDrop(row, position, moving)}

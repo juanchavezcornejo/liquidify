@@ -33,9 +33,25 @@ function controls(disabled: boolean) {
       compactPresentation="modal"
       title="Workspace"
       sidebar={<p>Projects</p>}
-      sidebarToggle={<Button disabled={disabled}>Workspace</Button>}
-      topBar={{ end: <Button disabled={disabled}>Save</Button> }}
-      bottomBar={{ start: <Button disabled={disabled}>Back</Button> }}
+      sidebarToggle={
+        <Button aria-label="Workspace" disabled={disabled}>
+          Workspace
+        </Button>
+      }
+      topBar={{
+        end: (
+          <Button aria-label="Save" disabled={disabled}>
+            Save
+          </Button>
+        ),
+      }}
+      bottomBar={{
+        start: (
+          <Button aria-label="Back" disabled={disabled}>
+            Back
+          </Button>
+        ),
+      }}
     >
       <h1>Application content</h1>
       <p>The application owns its controls and their disabled state.</p>
@@ -53,7 +69,13 @@ function InteriorExample() {
       compactPresentation="modal"
       title="Field Notes"
       sidebar={<Text>Library navigation</Text>}
-      topBar={{ start: (layout) => <Button onClick={() => layout.setCompactOpen(true)}>Navigation</Button> }}
+      topBar={{
+        start: (layout) => (
+          <Button aria-label="Navigation" onClick={() => layout.setCompactOpen(true)}>
+            Navigation
+          </Button>
+        ),
+      }}
       compactSidebarLabel="Navigation"
       compactSidebar={
         <NavigationStack<string>
@@ -69,7 +91,9 @@ function InteriorExample() {
               <Text as="h2" variant="title2" tabIndex={-1}>
                 Guide
               </Text>
-              <Button onClick={() => navigation.push("Chapter")}>Open chapter</Button>
+              <Button aria-label="Open chapter" onClick={() => navigation.push("Chapter")}>
+                Open chapter
+              </Button>
             </>
           )}
         </NavigationStack>
@@ -125,7 +149,9 @@ export const TwoColumns: StoryObj<typeof meta> = {
           <Text as="h2" variant="title2" tabIndex={-1}>
             Folders
           </Text>
-          <Button onClick={() => navigation.setPreferredCompactColumn("detail")}>Open document</Button>
+          <Button aria-label="Open document" onClick={() => navigation.setPreferredCompactColumn("detail")}>
+            Open document
+          </Button>
         </>
       )}
     >
@@ -145,7 +171,9 @@ export const ThreeColumns: StoryObj<typeof meta> = {
           <Text as="h2" variant="title2" tabIndex={-1}>
             Folders
           </Text>
-          <Button onClick={() => navigation.setPreferredCompactColumn("content")}>Open folder</Button>
+          <Button aria-label="Open folder" onClick={() => navigation.setPreferredCompactColumn("content")}>
+            Open folder
+          </Button>
         </>
       )}
       content={(navigation) => (
@@ -153,7 +181,9 @@ export const ThreeColumns: StoryObj<typeof meta> = {
           <Text as="h2" variant="title2" tabIndex={-1}>
             Documents
           </Text>
-          <Button onClick={() => navigation.setPreferredCompactColumn("detail")}>Open document</Button>
+          <Button aria-label="Open document" onClick={() => navigation.setPreferredCompactColumn("detail")}>
+            Open document
+          </Button>
         </>
       )}
     >
@@ -192,12 +222,16 @@ function VisibilityExample({ columns }: { columns: 2 | 3 }) {
         Detail
       </Text>
       {(["automatic", "all", "doubleColumn", "detailOnly"] as const).map((next) => (
-        <Button key={next} onClick={() => setValue(next)}>
+        <Button aria-label={next} key={next} onClick={() => setValue(next)}>
           {next}
         </Button>
       ))}
-      <Button onClick={() => setTop(!top)}>{top ? "Hide top bar" : "Show top bar"}</Button>
-      <Button onClick={() => setBottom(!bottom)}>{bottom ? "Hide bottom bar" : "Show bottom bar"}</Button>
+      <Button aria-label={top ? "Hide top bar" : "Show top bar"} onClick={() => setTop(!top)}>
+        {top ? "Hide top bar" : "Show top bar"}
+      </Button>
+      <Button aria-label={bottom ? "Hide bottom bar" : "Show bottom bar"} onClick={() => setBottom(!bottom)}>
+        {bottom ? "Hide bottom bar" : "Show bottom bar"}
+      </Button>
     </NavigationSplitView>
   )
 }
@@ -221,11 +255,11 @@ export const Geometry: StoryObj<typeof meta> = {
     sidebarWidth: "regular",
     contentWidth: "regular",
     sidebarPresentation: "inset",
-    sidebar: <Button>Sidebar action</Button>,
-    content: <Button>Middle action</Button>,
-    children: <Button>Detail action</Button>,
-    topBar: { start: <Button>Top action</Button> },
-    bottomBar: { start: <Button>Bottom action</Button> },
+    sidebar: <Button aria-label="Sidebar action">Sidebar action</Button>,
+    content: <Button aria-label="Middle action">Middle action</Button>,
+    children: <Button aria-label="Detail action">Detail action</Button>,
+    topBar: { start: <Button aria-label="Top action">Top action</Button> },
+    bottomBar: { start: <Button aria-label="Bottom action">Bottom action</Button> },
     preferredCompactColumn: "sidebar",
   },
   render: (args) => <NavigationSplitView {...args} />,
@@ -239,7 +273,7 @@ export const LocalizedNavigation: StoryObj<typeof meta> = {
   render: () => (
     <NavigationSplitView
       compactPresentation="modal"
-      navigation={<Button>Inicio</Button>}
+      navigation={<Button aria-label="Inicio">Inicio</Button>}
       bottomBar={{ defaultState: "minimized" }}
       compactNavigation={{ label: "Menú", expandLabel: "Mostrar navegación" }}
     >
@@ -254,12 +288,17 @@ function NestedShellExample() {
     <NavigationSplitView
       data-testid="outer-shell"
       value={hidden ? "detailOnly" : "all"}
-      sidebar={<Button>Outer navigation</Button>}
+      sidebar={<Button aria-label="Outer navigation">Outer navigation</Button>}
       topBar={null}
       bottomBar={null}
     >
-      <Button onClick={() => setHidden(!hidden)}>Toggle outer sidebar</Button>
-      <NavigationSplitView data-testid="inner-shell" sidebar={<Button>Inner navigation</Button>}>
+      <Button aria-label="Toggle outer sidebar" onClick={() => setHidden(!hidden)}>
+        Toggle outer sidebar
+      </Button>
+      <NavigationSplitView
+        data-testid="inner-shell"
+        sidebar={<Button aria-label="Inner navigation">Inner navigation</Button>}
+      >
         <p>Inner detail</p>
       </NavigationSplitView>
     </NavigationSplitView>

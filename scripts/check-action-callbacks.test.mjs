@@ -157,3 +157,24 @@ test("compiled Button state observation is permitted without exempting its whole
     [],
   )
 })
+
+test("Button callback story permits only its held-state observer", () => {
+  // biome-ignore lint/suspicious/noTemplateCurlyInString: literal observer source under test
+  const source = "onPress: (pressed: boolean) => observe(`press:${pressed}`),"
+  const file = "packages/@liquidify/react/src/components/button/button.stories.tsx"
+  assert.deepEqual(inspect(file, source), [])
+  assert.equal(inspect(file, `${source}\naction.onPress?.()`).length, 1)
+  // biome-ignore lint/suspicious/noTemplateCurlyInString: literal compiled observer under test
+  const compiled = "onPress:t=>x(`press:${t}`)"
+  const asset = "public/playground/assets/button.stories-example.js"
+  assert.deepEqual(inspect(asset, compiled), [])
+  assert.equal(inspect(asset, `${compiled};action.onPress?.(event)`).length, 1)
+  assert.equal(inspect("public/playground/assets/dialog.stories-example.js", compiled).length, 1)
+  assert.deepEqual(
+    inspect(`${asset}.map`, {
+      sources: ["../../src/components/button/button.stories.tsx"],
+      sourcesContent: [source],
+    }),
+    [],
+  )
+})

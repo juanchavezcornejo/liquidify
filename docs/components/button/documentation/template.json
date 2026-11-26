@@ -1376,7 +1376,7 @@
       "note": [
         {
           "kind": "text",
-          "text": "One way to supply an accessible name when visible text is insufficient."
+          "text": "Required for every native, anchor and asChild Button, including visible-text controls. Include the visible action text in the name."
         }
       ]
     },
@@ -1385,7 +1385,7 @@
       "note": [
         {
           "kind": "text",
-          "text": "Reference an existing element that names the action."
+          "text": "Reference an existing element that names the action. Native naming precedence is preserved; the aria-label prop remains required."
         }
       ]
     }

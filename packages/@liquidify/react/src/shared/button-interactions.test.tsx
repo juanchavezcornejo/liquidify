@@ -14,7 +14,7 @@ describe("Button interaction observations", () => {
     const press = vi.fn(),
       click = vi.fn()
     render(
-      <Button onPress={press} onClick={click}>
+      <Button aria-label="Save" onPress={press} onClick={click}>
         Save
       </Button>,
     )
@@ -32,7 +32,7 @@ describe("Button interaction observations", () => {
   it("reports boundary exit and re-entry, ignoring descendants and other pointers", () => {
     const press = vi.fn()
     render(
-      <Button onPress={press}>
+      <Button aria-label="Label" onPress={press}>
         <span>Label</span>
       </Button>,
     )
@@ -50,7 +50,7 @@ describe("Button interaction observations", () => {
     const press = vi.fn(),
       click = vi.fn()
     render(
-      <Button onPress={press} onClick={click}>
+      <Button aria-label="Save" onPress={press} onClick={click}>
         Save
       </Button>,
     )
@@ -66,7 +66,7 @@ describe("Button interaction observations", () => {
   it("observes anchor Enter, leaving Space and custom-child semantics alone", () => {
     const press = vi.fn()
     const view = render(
-      <Button as="a" href="#target" onPress={press}>
+      <Button aria-label="Go" as="a" href="#target" onPress={press}>
         Go
       </Button>,
     )
@@ -78,7 +78,7 @@ describe("Button interaction observations", () => {
     fireEvent.keyUp(link, { key: "Enter" })
     expect(press.mock.calls).toEqual([[true], [false]])
     view.rerender(
-      <Button asChild onPress={press}>
+      <Button aria-label="Custom" asChild onPress={press}>
         <div>Custom</div>
       </Button>,
     )
@@ -88,7 +88,11 @@ describe("Button interaction observations", () => {
 
   it("ignores secondary/nonprimary pointers and balances touch cancellation", () => {
     const press = vi.fn()
-    render(<Button onPress={press}>Save</Button>)
+    render(
+      <Button aria-label="Save" onPress={press}>
+        Save
+      </Button>,
+    )
     const button = screen.getByRole("button")
     down(button, { button: 2 })
     down(button, { isPrimary: false })
@@ -105,19 +109,19 @@ describe("Button interaction observations", () => {
       const press = vi.fn(),
         click = vi.fn()
       const view = render(
-        <Button onPress={press} onClick={click}>
+        <Button aria-label="Save" onPress={press} onClick={click}>
           Save
         </Button>,
       )
       const button = screen.getByRole("button")
       down(button)
       view.rerender(
-        <Button {...{ [flag]: true }} onPress={press} onClick={click}>
+        <Button {...{ [flag]: true }} aria-label="Save" onPress={press} onClick={click}>
           Save
         </Button>,
       )
       view.rerender(
-        <Button onPress={press} onClick={click}>
+        <Button aria-label="Save" onPress={press} onClick={click}>
           Save
         </Button>,
       )
@@ -137,7 +141,12 @@ describe("Button interaction observations", () => {
   it("keeps pointer/keyboard passthrough cancellation and balances on blur", () => {
     const press = vi.fn()
     const view = render(
-      <Button onPress={press} onPointerDown={(e) => e.preventDefault()} onKeyDown={(e) => e.preventDefault()}>
+      <Button
+        aria-label="Save"
+        onPress={press}
+        onPointerDown={(e) => e.preventDefault()}
+        onKeyDown={(e) => e.preventDefault()}
+      >
         Save
       </Button>,
     )
@@ -145,7 +154,11 @@ describe("Button interaction observations", () => {
     down(button)
     fireEvent.keyDown(button, { key: " " })
     expect(press).not.toHaveBeenCalled()
-    view.rerender(<Button onPress={press}>Save</Button>)
+    view.rerender(
+      <Button aria-label="Save" onPress={press}>
+        Save
+      </Button>,
+    )
     fireEvent.keyDown(button, { key: " " })
     fireEvent.blur(button)
     expect(press.mock.calls).toEqual([[true], [false]])
@@ -153,19 +166,27 @@ describe("Button interaction observations", () => {
 
   it("deduplicates hover, ignores touch, and resets when unavailable", () => {
     const hover = vi.fn()
-    const view = render(<Button onHover={hover}>Save</Button>)
+    const view = render(
+      <Button aria-label="Save" onHover={hover}>
+        Save
+      </Button>,
+    )
     const button = screen.getByRole("button")
     fireEvent.pointerEnter(button, { pointerType: "touch" })
     fireEvent.pointerEnter(button, { pointerType: "mouse" })
     fireEvent.pointerEnter(button, { pointerType: "mouse" })
     view.rerender(
-      <Button loading onHover={hover}>
+      <Button aria-label="Save" loading onHover={hover}>
         Save
       </Button>,
     )
     fireEvent.pointerEnter(button, { pointerType: "mouse" })
     expect(hover.mock.calls).toEqual([[true], [false]])
-    view.rerender(<Button onHover={hover}>Save</Button>)
+    view.rerender(
+      <Button aria-label="Save" onHover={hover}>
+        Save
+      </Button>,
+    )
     fireEvent.pointerEnter(button, { pointerType: "pen" })
     fireEvent.pointerLeave(button, { pointerType: "pen" })
     expect(hover.mock.calls).toEqual([[true], [false], [true], [false]])
@@ -178,7 +199,7 @@ describe("Button interaction observations", () => {
       ref = vi.fn()
     const view = render(
       <StrictMode>
-        <Button ref={ref} onPress={press} onHover={hover}>
+        <Button aria-label="Save" ref={ref} onPress={press} onHover={hover}>
           Save
         </Button>
       </StrictMode>,
@@ -187,7 +208,7 @@ describe("Button interaction observations", () => {
     const attachments = ref.mock.calls.length
     view.rerender(
       <StrictMode>
-        <Button ref={ref} onPress={press} onHover={hover}>
+        <Button aria-label="Save" ref={ref} onPress={press} onHover={hover}>
           Save
         </Button>
       </StrictMode>,
@@ -210,7 +231,7 @@ describe("Button interaction observations", () => {
       click = vi.fn((e) => e.preventDefault()),
       ref = createRef<HTMLButtonElement>()
     render(
-      <Button ref={ref} variant="glass" onClick={click} onPress={press}>
+      <Button aria-label="Save" ref={ref} variant="glass" onClick={click} onPress={press}>
         Save
       </Button>,
     )
@@ -224,7 +245,11 @@ describe("Button interaction observations", () => {
 describe("Button interaction cancellation and composition", () => {
   it("uses actual bounds during captured touch movement and ignores unrelated pointers", () => {
     const press = vi.fn()
-    render(<Button onPress={press}>Save</Button>)
+    render(
+      <Button aria-label="Save" onPress={press}>
+        Save
+      </Button>,
+    )
     const button = screen.getByRole("button")
     vi.spyOn(button, "getBoundingClientRect").mockReturnValue(new DOMRect(10, 10, 100, 40))
     down(button, { pointerType: "touch" })
@@ -242,7 +267,7 @@ describe("Button interaction cancellation and composition", () => {
       capture = vi.fn(),
       blur = vi.fn()
     render(
-      <Button onPress={press} onLostPointerCapture={capture} onBlur={blur}>
+      <Button aria-label="Save" onPress={press} onLostPointerCapture={capture} onBlur={blur}>
         Save
       </Button>,
     )
@@ -262,7 +287,7 @@ describe("Button interaction cancellation and composition", () => {
     const press = vi.fn(),
       hover = vi.fn()
     render(
-      <Button onPress={press} onHover={hover}>
+      <Button aria-label="Save" onPress={press} onHover={hover}>
         Save
       </Button>,
     )
@@ -286,7 +311,7 @@ describe("Button interaction cancellation and composition", () => {
         hover = vi.fn(),
         click = vi.fn()
       const view = render(
-        <Button onPress={press} onHover={hover} onClick={click}>
+        <Button aria-label="Save" onPress={press} onHover={hover} onClick={click}>
           Save
         </Button>,
       )
@@ -297,12 +322,12 @@ describe("Button interaction cancellation and composition", () => {
       fireEvent.keyUp(button, { key: "Escape" })
       expect(press.mock.calls).toEqual([[true]])
       view.rerender(
-        <Button loading onPress={press} onClick={click}>
+        <Button aria-label="Save" loading onPress={press} onClick={click}>
           Save
         </Button>,
       )
       view.rerender(
-        <Button onPress={press} onClick={click}>
+        <Button aria-label="Save" onPress={press} onClick={click}>
           Save
         </Button>,
       )
@@ -321,13 +346,13 @@ describe("Button interaction cancellation and composition", () => {
       cleanup = vi.fn(),
       ref = vi.fn(() => cleanup)
     const view = render(
-      <Button ref={ref} onPress={press}>
+      <Button aria-label="Save" ref={ref} onPress={press}>
         Save
       </Button>,
     )
     down(screen.getByRole("button"))
     view.rerender(
-      <Button asChild ref={ref} onPress={press}>
+      <Button aria-label="Go" asChild ref={ref} onPress={press}>
         <a href="#destination">Go</a>
       </Button>,
     )
@@ -343,7 +368,7 @@ describe("Button interaction cancellation and composition", () => {
       leave = vi.fn(),
       hover = vi.fn()
     render(
-      <Button onHover={hover} onPointerEnter={enter} onPointerLeave={leave}>
+      <Button aria-label="Save" onHover={hover} onPointerEnter={enter} onPointerLeave={leave}>
         Save
       </Button>,
     )
@@ -360,7 +385,7 @@ it("ends held observation on element blur without swallowing a native pointer cl
   const observe = vi.fn(),
     activate = vi.fn()
   render(
-    <Button onPress={observe} onClick={activate}>
+    <Button aria-label="Save" onPress={observe} onClick={activate}>
       Save
     </Button>,
   )
@@ -375,7 +400,11 @@ it("ends held observation on element blur without swallowing a native pointer cl
 
 it("still cancels activation after a held key loses focus", () => {
   const activate = vi.fn()
-  render(<Button onClick={activate}>Save</Button>)
+  render(
+    <Button aria-label="Save" onClick={activate}>
+      Save
+    </Button>,
+  )
   const button = screen.getByRole("button", { name: "Save" })
   fireEvent.keyDown(button, { key: " " })
   fireEvent.blur(button)
@@ -391,7 +420,7 @@ for (const variant of ["inline", "glass"] as const) {
       activate = vi.fn()
     const observationProps = { onPress: observe, onHover: hover }
     render(
-      <Link {...observationProps} variant={variant} onClick={activate}>
+      <Link {...observationProps} aria-label="Go" variant={variant} onClick={activate}>
         Go
       </Link>,
     )

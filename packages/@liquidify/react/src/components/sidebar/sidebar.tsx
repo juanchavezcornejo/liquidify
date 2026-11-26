@@ -71,6 +71,8 @@ export interface SidebarSectionProps extends ControlProps<HTMLElement> {
 
 /** An independent disclosure; expansion never changes the selected destination. */
 export interface SidebarGroupProps extends ControlProps<HTMLDivElement> {
+  /** Required accessible name for the disclosure Button, including its visible label. */
+  readonly "aria-label": string
   /** Visible disclosure label. */
   readonly label: ReactNode
   /** Optional decorative leading icon. @defaultValue undefined */
@@ -117,6 +119,8 @@ export interface SidebarLinkItemProps extends ControlProps<HTMLAnchorElement>, S
 
 /** A selection row with a concrete native button ref. */
 export interface SidebarSelectionItemProps extends ControlProps<HTMLButtonElement>, SidebarItemContentProps {
+  /** Required accessible name for the selection Button, including its visible label. */
+  readonly "aria-label": string
   /** Omit for a selection button. @defaultValue undefined */
   readonly href?: never
   /** Browsing contexts belong to link rows only. @defaultValue undefined */
@@ -208,6 +212,7 @@ export function SidebarSection({
 /** Disclosure rows use the library Button and preserve nested state on collapse. */
 export function SidebarGroup({
   label,
+  "aria-label": ariaLabel,
   icon,
   labelProps,
   children,
@@ -244,6 +249,7 @@ export function SidebarGroup({
       data-expanded={isExpanded}
     >
       <Button
+        aria-label={ariaLabel}
         ref={triggerRef}
         variant="plain"
         className="lq-sidebar-row lq-sidebar-group-trigger"
@@ -341,6 +347,7 @@ export function SidebarItem(props: SidebarItemProps): ReactElement {
       ) : (
         <Button
           {...rowProps}
+          aria-label={props["aria-label"]}
           ref={props.ref}
           variant="plain"
           disabled={disabled}

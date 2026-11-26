@@ -32,7 +32,7 @@ const LiveContextMenu = (): React.ReactElement => {
       <ContextMenu items={BASIC_ITEMS} open={open} onOpenChange={setOpen}>
         <Text color="inherit">Right-click, or use the button</Text>
       </ContextMenu>
-      <Button variant="bordered" onClick={() => setOpen(true)}>
+      <Button aria-label="Open externally" variant="bordered" onClick={() => setOpen(true)}>
         Open externally
       </Button>
       <Caption>{open ? "open" : "closed"}</Caption>

@@ -6,7 +6,7 @@ import { ExpandableBarRegion } from "./expandable-bar-region"
 const meta = {
   title: "Controls/ExpandableBarRegion",
   component: ExpandableBarRegion,
-  args: { label: "Actions", items: [{ id: "action", content: <Button>Action</Button> }] },
+  args: { label: "Actions", items: [{ id: "action", content: <Button aria-label="Action">Action</Button> }] },
 } satisfies Meta<typeof ExpandableBarRegion>
 export default meta
 export const Default: StoryObj<typeof meta> = {

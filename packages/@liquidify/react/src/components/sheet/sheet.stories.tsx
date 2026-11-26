@@ -24,16 +24,16 @@ const SheetGallery = (): React.ReactElement => {
     <Stack>
       <StoryBlock title="Layout" details=".sheet with detents, drag indicator and presentation customizations.">
         <Stack gap="var(--lq-space-12)">
-          <Button variant="bordered" onClick={() => setOpen("detents")}>
+          <Button aria-label="Medium / Large detents" variant="bordered" onClick={() => setOpen("detents")}>
             Medium / Large detents
           </Button>
-          <Button variant="bordered" onClick={() => setOpen("fraction")}>
+          <Button aria-label="Fraction + corner radius" variant="bordered" onClick={() => setOpen("fraction")}>
             Fraction + corner radius
           </Button>
-          <Button variant="bordered" onClick={() => setOpen("full")}>
+          <Button aria-label="Plain full sheet" variant="bordered" onClick={() => setOpen("full")}>
             Plain full sheet
           </Button>
-          <Button variant="bordered" onClick={() => setOpen("hidden")}>
+          <Button aria-label="Detents, hidden indicator" variant="bordered" onClick={() => setOpen("hidden")}>
             Detents, hidden indicator
           </Button>
         </Stack>

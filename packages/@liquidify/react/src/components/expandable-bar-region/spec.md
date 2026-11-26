@@ -55,7 +55,7 @@ Reduced motion snaps the existing morph engine. Icon-only custom triggers must b
 
 Placement uses spacing and safe-area tokens; the existing glass engine owns material.
 Layout theme uses label/accent tokens and Canvas. Application content styling stays outside
-these primitives. Motion imports @liquidify/motion/morph.css.
+these primitives. The React aggregate stylesheet imports `@liquidify/motion/morph.css`; JavaScript entries remain directly server-importable.
 
 ## Platforms
 

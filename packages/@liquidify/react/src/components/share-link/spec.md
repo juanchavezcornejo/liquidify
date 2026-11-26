@@ -146,11 +146,15 @@ hit-target clamp is Button's.
 
 ## Accessibility
 
+### Required accessible names
+
+The built-in ShareLink presentation supplies the root accessible name "Share" and keeps its optional `aria-label` override. Custom children or either custom icon slot require `aria-label: string`; this conditional TypeScript contract introduces no runtime exception. The decorative share glyph remains hidden from assistive technology.
+
 - WAI-ARIA: implicit role `button` on the composed Link's native `<button>`
   (a share is an action with no destination, so it is a real button, not an
   anchor).
 - The default label ("Share" + decorative `aria-hidden` glyph) is the accessible
-  name. `aria-label` supplies the name in icon-only mode (no text `children`).
+  name. Custom content or icon slots require `aria-label`; the built-in default supplies "Share".
   The glyph's decorativeness is not ShareLink's own mechanism — the default
   `share` glyph is rendered by the `Icon` primitive, which stamps
   `aria-hidden="true"` by default for an unlabelled icon

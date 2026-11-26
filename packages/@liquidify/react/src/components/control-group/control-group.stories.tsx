@@ -29,8 +29,12 @@ const HistoryActions = (props: Omit<ControlGroupProps, "children">) => {
   return (
     <Stack>
       <ControlGroup {...props} aria-label="History">
-        <Button onClick={() => setLastAction("Undo")}>Undo</Button>
-        <Button onClick={() => setLastAction("Redo")}>Redo</Button>
+        <Button aria-label="Undo" onClick={() => setLastAction("Undo")}>
+          Undo
+        </Button>
+        <Button aria-label="Redo" onClick={() => setLastAction("Redo")}>
+          Redo
+        </Button>
       </ControlGroup>
       <Text>Last action: {lastAction}</Text>
     </Stack>
@@ -62,8 +66,10 @@ export const Default: Story = {
               />
             </ControlGroup>
             <ControlGroup aria-label="Clipboard" separators={false}>
-              <Button leadingIcon={<Icon name="copy" />}>Copy</Button>
-              <Button>
+              <Button aria-label="Copy" leadingIcon={<Icon name="copy" />}>
+                Copy
+              </Button>
+              <Button aria-label="Delete">
                 <Icon name="trash" />
                 Delete
               </Button>
@@ -79,13 +85,14 @@ export const Default: Story = {
           <Stack>
             <ControlGroup aria-label="Prominent actions" prominent tint="indigo">
               <Button
+                aria-label="Add"
                 leadingIcon={
                   <Icon name="plus" glyph={<path fill="currentColor" d="M5 11h6V5h2v6h6v2h-6v6h-2v-6H5z" />} />
                 }
               >
                 Add
               </Button>
-              <Button>More</Button>
+              <Button aria-label="More">More</Button>
             </ControlGroup>
             <ControlGroup aria-label="Prominent without separators" prominent separators={false} tint="indigo">
               <Button
@@ -100,8 +107,8 @@ export const Default: Story = {
               />
             </ControlGroup>
             <ControlGroup aria-label="Prominent disabled" prominent disabled>
-              <Button>Add</Button>
-              <Button>More</Button>
+              <Button aria-label="Add">Add</Button>
+              <Button aria-label="More">More</Button>
             </ControlGroup>
           </Stack>
         </Block>
@@ -114,8 +121,12 @@ export const Default: Story = {
           {LIQUID_COLORS.map((tint) => (
             <Stack key={tint} gap="var(--lq-space-8)" align="center">
               <ControlGroup aria-label={`${tint} actions`} prominent tint={tint}>
-                <Button leadingIcon={<Icon name="share" />}>Share</Button>
-                <Button leadingIcon={<Icon name="copy" />}>Copy</Button>
+                <Button aria-label="Share" leadingIcon={<Icon name="share" />}>
+                  Share
+                </Button>
+                <Button aria-label="Copy" leadingIcon={<Icon name="copy" />}>
+                  Copy
+                </Button>
               </ControlGroup>
               <Caption>{tint}</Caption>
             </Stack>
@@ -127,8 +138,8 @@ export const Default: Story = {
           <Stack>
             {(["small", "regular", "large"] as const).map((size) => (
               <ControlGroup key={size} size={size} label={size}>
-                <Button>Undo</Button>
-                <Button>Redo</Button>
+                <Button aria-label="Undo">Undo</Button>
+                <Button aria-label="Redo">Redo</Button>
               </ControlGroup>
             ))}
           </Stack>
@@ -138,19 +149,21 @@ export const Default: Story = {
         <Block>
           <Stack>
             <ControlGroup label="Disabled" disabled>
-              <Button>Undo</Button>
-              <Button>Redo</Button>
+              <Button aria-label="Undo">Undo</Button>
+              <Button aria-label="Redo">Redo</Button>
             </ControlGroup>
-            <Button variant="glassProminent" disabled>
+            <Button aria-label="Disabled Button reference" variant="glassProminent" disabled>
               Disabled Button reference
             </Button>
             <ControlGroup label="Unavailable action">
-              <Button>Undo</Button>
-              <Button disabled>Redo</Button>
+              <Button aria-label="Undo">Undo</Button>
+              <Button aria-label="Redo" disabled>
+                Redo
+              </Button>
             </ControlGroup>
             <ControlGroup label="Tint" tint="indigo">
-              <Button>Copy</Button>
-              <Button>Paste</Button>
+              <Button aria-label="Copy">Copy</Button>
+              <Button aria-label="Paste">Paste</Button>
             </ControlGroup>
           </Stack>
         </Block>

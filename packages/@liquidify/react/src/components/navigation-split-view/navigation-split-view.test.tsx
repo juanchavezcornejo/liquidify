@@ -44,7 +44,11 @@ it("uses localized labels for both default sidebar toggle states", () => {
 
 function Commands({ target }: { target: "top" | "bottom" }) {
   const layout = useAdaptiveLayoutContext()
-  return <Button onClick={() => layout?.requestBarState(target, "minimized")}>Minimize</Button>
+  return (
+    <Button aria-label="Minimize" onClick={() => layout?.requestBarState(target, "minimized")}>
+      Minimize
+    </Button>
+  )
 }
 
 for (const target of ["top", "bottom"] as const) {
@@ -114,7 +118,7 @@ describeControlledStateContract<"all" | "detailOnly">({
       name: "unrelated content activation",
       element: (onChange) => (
         <NavigationSplitView sidebar={<p>Sidebar</p>} onChange={(next) => onChange(next as "all" | "detailOnly")}>
-          <Button>Independent</Button>
+          <Button aria-label="Independent">Independent</Button>
         </NavigationSplitView>
       ),
       interact: () => fireEvent.click(screen.getByText("Independent")),
@@ -132,7 +136,7 @@ describe("NavigationSplitView composition", () => {
             center: (
               <MinimizableBarRegion
                 expandLabel="Restore"
-                items={[{ id: "action", content: <Button>Action</Button> }]}
+                items={[{ id: "action", content: <Button aria-label="Action">Action</Button> }]}
               />
             ),
           }}
@@ -184,7 +188,13 @@ describe("NavigationSplitView composition", () => {
       <NavigationSplitView
         ref={root}
         contentProps={{ ref: content, onScroll: scroll }}
-        topBar={{ start: (layout) => <Button onClick={() => layout?.setSidebarOpen(false)}>Close panel</Button> }}
+        topBar={{
+          start: (layout) => (
+            <Button aria-label="Close panel" onClick={() => layout?.setSidebarOpen(false)}>
+              Close panel
+            </Button>
+          ),
+        }}
         sidebar={<input aria-label="Draft" defaultValue="seed" onChange={change} />}
       >
         <p>Content</p>
@@ -327,7 +337,9 @@ describe("headless layout policies", () => {
         <AdaptiveLayoutProvider controller={controller}>
           <section {...controller.getRootProps()}>
             <main {...controller.getScrollProps()}>
-              <Button onClick={() => setOpen(true)}>Edit</Button>
+              <Button aria-label="Edit" onClick={() => setOpen(true)}>
+                Edit
+              </Button>
               {open && createPortal(<Editor />, document.body)}
             </main>
           </section>
@@ -435,12 +447,16 @@ it("uses three semantic columns in compact stack mode, restores focus on back, a
       topBar={null}
       bottomBar={null}
       sidebar={(navigation) => (
-        <Button onClick={() => navigation.setPreferredCompactColumn("content")}>Open folder</Button>
+        <Button aria-label="Open folder" onClick={() => navigation.setPreferredCompactColumn("content")}>
+          Open folder
+        </Button>
       )}
       content={(navigation) => (
         <>
           <h2 tabIndex={-1}>Documents</h2>
-          <Button onClick={() => navigation.setPreferredCompactColumn("detail")}>Open document</Button>
+          <Button aria-label="Open document" onClick={() => navigation.setPreferredCompactColumn("detail")}>
+            Open document
+          </Button>
         </>
       )}
     >
@@ -506,7 +522,11 @@ it("supports independent uncontrolled compact modal state and respects controlle
       compactPresentation="modal"
       compactSidebar="Navigation content"
       topBar={{
-        start: (navigation) => <Button onClick={() => navigation.setCompactOpen(true)}>Open navigation</Button>,
+        start: (navigation) => (
+          <Button aria-label="Open navigation" onClick={() => navigation.setCompactOpen(true)}>
+            Open navigation
+          </Button>
+        ),
       }}
       onCompactOpenChange={onCompactOpenChange}
     >
@@ -608,7 +628,9 @@ it("provides nested split-view commands through context without exposing a contr
   function Nested() {
     const controller = useNavigationSplitViewContext()
     return controller ? (
-      <Button onClick={() => controller.setPreferredCompactColumn("detail")}>Open from context</Button>
+      <Button aria-label="Open from context" onClick={() => controller.setPreferredCompactColumn("detail")}>
+        Open from context
+      </Button>
     ) : (
       <p>No split view</p>
     )
@@ -722,7 +744,7 @@ for (const explicit of [false, true]) {
 it("localizes the minimized navigation action independently of its visible compact label", () => {
   render(
     <NavigationSplitView
-      navigation={<Button>Inicio</Button>}
+      navigation={<Button aria-label="Inicio">Inicio</Button>}
       bottomBar={{ defaultState: "minimized" }}
       compactNavigation={{ label: "Menú", expandLabel: "Mostrar navegación" }}
     >

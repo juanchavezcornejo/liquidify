@@ -24,7 +24,9 @@ describe("Sidebar", () => {
     const view = (scrollArea: "sidebar" | "content", sticky = true) => (
       <Sidebar scrollArea={scrollArea}>
         <Sidebar.Header sticky={sticky}>Workspace</Sidebar.Header>
-        <Sidebar.Item value="all">All items</Sidebar.Item>
+        <Sidebar.Item aria-label="All items" value="all">
+          All items
+        </Sidebar.Item>
       </Sidebar>
     )
     const { container, rerender } = render(view("sidebar"))
@@ -50,13 +52,15 @@ describe("Sidebar", () => {
     const { container } = render(
       <Sidebar aria-label="Accessible navigation" defaultValue="selected">
         <Sidebar.Section label="Documentation">
-          <Sidebar.Item value="selected">Overview</Sidebar.Item>
-          <Sidebar.Group label="Components" defaultExpanded>
-            <Sidebar.Item value="nested" href="#nested">
+          <Sidebar.Item aria-label="Overview" value="selected">
+            Overview
+          </Sidebar.Item>
+          <Sidebar.Group aria-label="Components" label="Components" defaultExpanded>
+            <Sidebar.Item aria-label="Nested destination" value="nested" href="#nested">
               Nested destination
             </Sidebar.Item>
           </Sidebar.Group>
-          <Sidebar.Item value="disabled" href="#disabled" disabled>
+          <Sidebar.Item aria-label="Unavailable destination" value="disabled" href="#disabled" disabled>
             Unavailable destination
           </Sidebar.Item>
         </Sidebar.Section>
@@ -68,7 +72,9 @@ describe("Sidebar", () => {
   it("uses a null controlled value without falling back to the default", () => {
     render(
       <Sidebar value={null} defaultValue="a">
-        <Sidebar.Item value="a">Alpha</Sidebar.Item>
+        <Sidebar.Item aria-label="Alpha" value="a">
+          Alpha
+        </Sidebar.Item>
       </Sidebar>,
     )
     expect(screen.getByRole("button", { name: "Alpha" })).not.toHaveAttribute("aria-current")
@@ -78,7 +84,7 @@ describe("Sidebar", () => {
     const ref = createRef<HTMLButtonElement>()
     render(
       <Sidebar>
-        <Sidebar.Item ref={ref} value="a" icon={<span>decorative</span>}>
+        <Sidebar.Item aria-label="Alpha" ref={ref} value="a" icon={<span>decorative</span>}>
           Alpha
         </Sidebar.Item>
       </Sidebar>,
@@ -93,7 +99,9 @@ describe("Sidebar", () => {
       <Sidebar ref={ref} aria-label="Library" data-testid="root">
         <Sidebar.Header>Workspace</Sidebar.Header>
         <Sidebar.Section label="Explore">
-          <Sidebar.Item value="all">All items</Sidebar.Item>
+          <Sidebar.Item aria-label="All items" value="all">
+            All items
+          </Sidebar.Item>
         </Sidebar.Section>
         <Sidebar.Footer>Account</Sidebar.Footer>
       </Sidebar>,
@@ -111,8 +119,12 @@ describe("Sidebar", () => {
     const user = userEvent.setup()
     render(
       <Sidebar defaultValue="a" onChange={onChange}>
-        <Sidebar.Item value="a">Alpha</Sidebar.Item>
-        <Sidebar.Item value="b">Beta</Sidebar.Item>
+        <Sidebar.Item aria-label="Alpha" value="a">
+          Alpha
+        </Sidebar.Item>
+        <Sidebar.Item aria-label="Beta" value="b">
+          Beta
+        </Sidebar.Item>
       </Sidebar>,
     )
     const a = screen.getByRole("button", { name: "Alpha" })
@@ -130,7 +142,9 @@ describe("Sidebar", () => {
     const onChange = vi.fn()
     const view = render(
       <Sidebar value="a" onChange={onChange}>
-        <Sidebar.Item value="b">Beta</Sidebar.Item>
+        <Sidebar.Item aria-label="Beta" value="b">
+          Beta
+        </Sidebar.Item>
       </Sidebar>,
     )
     fireEvent.click(screen.getByRole("button", { name: "Beta" }))
@@ -138,7 +152,9 @@ describe("Sidebar", () => {
     expect(screen.getByRole("button", { name: "Beta" })).not.toHaveAttribute("aria-current")
     view.rerender(
       <Sidebar value="b" onChange={onChange}>
-        <Sidebar.Item value="b">Beta</Sidebar.Item>
+        <Sidebar.Item aria-label="Beta" value="b">
+          Beta
+        </Sidebar.Item>
       </Sidebar>,
     )
     expect(screen.getByRole("button", { name: "Beta" })).toHaveAttribute("aria-current", "true")
@@ -148,10 +164,10 @@ describe("Sidebar", () => {
     const onChange = vi.fn()
     render(
       <Sidebar onChange={onChange}>
-        <Sidebar.Item value="a" disabled>
+        <Sidebar.Item aria-label="Unavailable" value="a" disabled>
           Unavailable
         </Sidebar.Item>
-        <Sidebar.Item value="b" href="#disabled" disabled>
+        <Sidebar.Item aria-label="Unavailable link" value="b" href="#disabled" disabled>
           Unavailable link
         </Sidebar.Item>
       </Sidebar>,
@@ -171,10 +187,10 @@ describe("Sidebar", () => {
     const ref = createRef<HTMLAnchorElement>()
     render(
       <Sidebar onChange={onChange}>
-        <Sidebar.Item ref={ref} value="guide" href="#guide">
+        <Sidebar.Item aria-label="Guide" ref={ref} value="guide" href="#guide">
           Guide
         </Sidebar.Item>
-        <Sidebar.Item value="new" href="#new" target="_blank">
+        <Sidebar.Item aria-label="New window" value="new" href="#new" target="_blank">
           New window
         </Sidebar.Item>
       </Sidebar>,
@@ -195,10 +211,10 @@ describe("Sidebar", () => {
     const onChange = vi.fn()
     render(
       <Sidebar onChange={onChange}>
-        <Sidebar.Item value="enabled" href="#enabled">
+        <Sidebar.Item aria-label="Enabled" value="enabled" href="#enabled">
           Enabled
         </Sidebar.Item>
-        <Sidebar.Item value="disabled" href="#disabled" disabled>
+        <Sidebar.Item aria-label="Disabled" value="disabled" href="#disabled" disabled>
           Disabled
         </Sidebar.Item>
       </Sidebar>,
@@ -214,7 +230,9 @@ describe("Sidebar", () => {
       <Sidebar>
         <Fragment key="layout-slots">
           <Sidebar.Header>Header slot</Sidebar.Header>
-          <Sidebar.Item value="a">Alpha</Sidebar.Item>
+          <Sidebar.Item aria-label="Alpha" value="a">
+            Alpha
+          </Sidebar.Item>
           <Sidebar.Footer>Footer slot</Sidebar.Footer>
         </Fragment>
       </Sidebar>,
@@ -231,9 +249,11 @@ describe("Sidebar", () => {
     const user = userEvent.setup()
     render(
       <Sidebar value="child" onChange={onChange}>
-        <Sidebar.Group label="Parent" onExpandedChange={onExpandedChange}>
-          <Sidebar.Group label="Nested" defaultExpanded>
-            <Sidebar.Item value="child">Child</Sidebar.Item>
+        <Sidebar.Group aria-label="Parent" label="Parent" onExpandedChange={onExpandedChange}>
+          <Sidebar.Group aria-label="Nested" label="Nested" defaultExpanded>
+            <Sidebar.Item aria-label="Child" value="child">
+              Child
+            </Sidebar.Item>
           </Sidebar.Group>
         </Sidebar.Group>
       </Sidebar>,
@@ -253,8 +273,10 @@ describe("Sidebar", () => {
     const onExpandedChange = vi.fn()
     const content = (expanded: boolean) => (
       <Sidebar>
-        <Sidebar.Group label="Group" expanded={expanded} onExpandedChange={onExpandedChange}>
-          <Sidebar.Item value="child">Child</Sidebar.Item>
+        <Sidebar.Group aria-label="Group" label="Group" expanded={expanded} onExpandedChange={onExpandedChange}>
+          <Sidebar.Item aria-label="Child" value="child">
+            Child
+          </Sidebar.Item>
         </Sidebar.Group>
       </Sidebar>
     )
@@ -273,7 +295,7 @@ describe("Sidebar", () => {
     const user = userEvent.setup()
     render(
       <Sidebar>
-        <Sidebar.Group label="Editor" defaultExpanded>
+        <Sidebar.Group aria-label="Editor" label="Editor" defaultExpanded>
           <input aria-label="Draft" defaultValue="Original" />
         </Sidebar.Group>
       </Sidebar>,

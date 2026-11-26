@@ -6,7 +6,7 @@ export default function Example() {
   const [result, setResult] = useState("Draft kept")
   return (
     <div data-doc-example data-preview="overlay">
-      <Button variant="bordered" onClick={() => setOpen(true)}>
+      <Button aria-label="Delete draft" variant="bordered" onClick={() => setOpen(true)}>
         Delete draft
       </Button>
       <p role="status">{result}</p>

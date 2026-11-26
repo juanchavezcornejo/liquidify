@@ -10,7 +10,7 @@ export default function Example() {
 
   return (
     <div className="dialog-example" data-doc-example data-preview="overlay">
-      <Button variant="bordered" onClick={() => setOpen(true)}>Delete draft</Button>
+      <Button aria-label="Delete draft" variant="bordered" onClick={() => setOpen(true)}>Delete draft</Button>
       <p role="status">{result}</p>
       <Dialog
         size="small"

@@ -10,7 +10,7 @@ export function ProfileForm() {
           <TextField aria-label="Name" defaultValue="" />
         </Section>
         <Form.Footer>
-          <Button variant="borderedProminent" tint="indigo" type="submit">
+          <Button aria-label="Save profile" variant="borderedProminent" tint="indigo" type="submit">
             Save profile
           </Button>
         </Form.Footer>

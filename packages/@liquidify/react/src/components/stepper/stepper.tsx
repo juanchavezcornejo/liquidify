@@ -445,7 +445,6 @@ export const Stepper = ({
       ref={setRef}
       role={isCallback ? "group" : "spinbutton"}
       tabIndex={disabled || isCallback ? -1 : 0}
-      aria-label={ariaLabel}
       aria-labelledby={ariaLabelledby}
       aria-disabled={disabled || undefined}
       data-state="idle"
@@ -455,6 +454,7 @@ export const Stepper = ({
       className={["lq-stepper", className].filter(Boolean).join(" ")}
       onKeyDown={handleKeyDown}
       {...valueAttrs}
+      aria-label={ariaLabel}
     >
       <TextLabel className="lq-stepper-label" variant="body" color="primary" {...labelProps}>
         {children}

@@ -195,14 +195,18 @@ to `--lq-hit-target-touch` (44pt) via Button's touch clamp.
 
 ## Accessibility
 
+### Required accessible names
+
+Every public Link requires `aria-label: string` for navigation and action roots, including visible-text links. Include the visible action or destination text. `aria-labelledby` retains native naming precedence. Forward the same explicit label through composed Button surfaces.
+
 - **Role:** `link` whenever an `href` is present (inline or glass) — the native
   `<a href>`. A glass action trigger with **no** `href` is a native `<button>`
   (implicit role `button`) — semantic HTML first, no `role`/`tabindex` patching
   (ADR-0017).
-- **Accessible name:** the string-title form names itself from `children`. For
-  the glass icon+text slot form, the visible text supplies the name; a
-  decorative glyph is `aria-hidden`. An **icon-only** glass trigger (no text
-  `children`) requires an explicit `aria-label` (WCAG 2.1 SC 1.1.1).
+- **Accessible name:** every action/navigation form requires `aria-label`,
+  including visible-text and icon-only controls. Include the visible label in
+  the accessible name; decorative glyphs remain `aria-hidden`. Native
+  `aria-labelledby` naming precedence is preserved.
 - **Disabled:** action mode uses the native `<button disabled>`; navigation mode
   uses `aria-disabled="true"` on the `<a>` (a native anchor has no `disabled`
   attribute), with navigation + handlers prevented in code.

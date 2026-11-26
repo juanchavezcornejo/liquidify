@@ -73,14 +73,18 @@ describe("ShareLink — default label", () => {
 // ---------------------------------------------------------------------------
 describe("ShareLink — custom label", () => {
   it("children replace the default label and suppress the share glyph", () => {
-    const { container } = render(<ShareLink item="x">Send photo</ShareLink>)
+    const { container } = render(
+      <ShareLink aria-label="Send photo" item="x">
+        Send photo
+      </ShareLink>,
+    )
     expect(screen.getByRole("button", { name: "Send photo" })).toBeInTheDocument()
     expect(container.querySelector('svg[data-icon="share"]')).not.toBeInTheDocument()
   })
 
   it("a supplied leadingIcon suppresses the default glyph but keeps text", () => {
     render(
-      <ShareLink item="x" leadingIcon={<span data-testid="glyph" />}>
+      <ShareLink aria-label="Share" item="x" leadingIcon={<span data-testid="glyph" />}>
         Share
       </ShareLink>,
     )
@@ -97,7 +101,7 @@ describe("ShareLink — custom label", () => {
 
   it("forwards a trailingIcon", () => {
     render(
-      <ShareLink item="x" trailingIcon={<span data-testid="trail" />}>
+      <ShareLink aria-label="Send" item="x" trailingIcon={<span data-testid="trail" />}>
         Send
       </ShareLink>,
     )
@@ -472,4 +476,18 @@ describe("ShareLink — teardown / async completion", () => {
     await vi.waitFor(() => expect(onShare).toHaveBeenCalledTimes(1))
     expect(share).toHaveBeenCalledTimes(1)
   })
+})
+
+it("requires an explicit accessible name for every custom share surface", () => {
+  const defaultSurface = <ShareLink item="file.txt" />
+  const customSurface = (
+    <ShareLink item="file.txt" aria-label="Send file">
+      Send file
+    </ShareLink>
+  )
+  // @ts-expect-error — custom visible content requires its explicit action name.
+  const missingTextLabel = <ShareLink item="file.txt">Send file</ShareLink>
+  // @ts-expect-error — custom icon slots require their explicit action name.
+  const missingIconLabel = <ShareLink item="file.txt" leadingIcon={<span />} />
+  expect([defaultSurface, customSurface, missingTextLabel, missingIconLabel]).toHaveLength(4)
 })

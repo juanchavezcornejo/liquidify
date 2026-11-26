@@ -10,9 +10,9 @@ export function BarSearchField(props: Extract<ComponentProps<typeof TextField>, 
       icon={<Icon name="search" />}
       clearable
       clearLabel="Clear search"
-      aria-label="Search collection"
       placeholder="Search collection"
       {...props}
+      aria-label="Search collection"
     />
   )
 }

@@ -30,7 +30,7 @@ function runtimeProblems(text, location) {
       if (typeof source !== "string" || !/\b(?:onPress|closesOnPress)\b/.test(source)) return []
       const file = map.sources[i]?.replaceAll("\\", "/")
       const module = file?.match(
-        /(?:^|\/)src\/(components\/button\/button\.tsx|shared\/use-button-interactions\.ts)$/,
+        /(?:^|\/)src\/(components\/button\/button(?:\.stories)?\.tsx|shared\/use-button-interactions\.ts)$/,
       )?.[1]
       return module
         ? inspectReferenceText(`packages/@liquidify/react/src/${module}`, source)
@@ -44,6 +44,13 @@ function runtimeProblems(text, location) {
   // Replacing only matched identifiers keeps obsolete calls on the same minified
   // line visible; no generated bundle gets a file-wide exemption.
   if (!declaration) {
+    // This focused story observes boolean held state; it does not use the old
+    // action callback. Match only its observer expression, never the whole asset.
+    if (/(?:^|\/)button\.stories(?:-[\w-]+)?\.js$/.test(location)) {
+      text = text.replace(/\bonPress:([$\w]+)=>[$\w]+\(`press:\$\{\1\}`\)/g, (match) =>
+        match.replace(pattern, "permittedStateApi"),
+      )
+    }
     const stateOperations = [
       /\blatest\.current\.onPress\?\.\(value\)/g,
       /\bonClick\s*,\s*onPress\s*,\s*onHover\b/g,
@@ -70,6 +77,15 @@ function runtimeProblems(text, location) {
 export function inspectReferenceText(file, text) {
   if (!/\b(?:onPress|closesOnPress)\b/.test(text)) return []
   if (guards.has(file) || focusedTests.has(file)) return []
+  if (file === "packages/@liquidify/react/src/components/button/button.stories.tsx") {
+    return text.split("\n").flatMap((line, i) =>
+      /\b(?:onPress|closesOnPress)\b/.test(line) &&
+      // biome-ignore lint/suspicious/noTemplateCurlyInString: match literal source code, not interpolation
+      line.trim() !== "onPress: (pressed: boolean) => observe(`press:${pressed}`),"
+        ? [`${file}:${i + 1}: reference outside the boolean state observer`]
+        : [],
+    )
+  }
   if (
     file === "packages/@liquidify/react/src/components/button/button.tsx" ||
     file === "packages/@liquidify/react/src/shared/use-button-interactions.ts"
