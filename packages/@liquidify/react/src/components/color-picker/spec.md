@@ -55,7 +55,7 @@ leading to trailing:
 - **Well (decoration + host, trailing)** — a `<span>` (`.lq-color-picker-well`)
   drawing the **conic rainbow rim** (`var(--lq-color-picker-rim)`, fixed chrome)
   around a centre **disc** (its `::after`) whose fill is the current colour,
-  written to the `--lq-color-picker-value` custom property at runtime (the
+  serialized into the `--lq-color-picker-value` custom property during rendering (the
   dynamic-value carve-out — see Tokens). It is not interactive itself: it hosts
   the control because an `<input>` is a void element and can carry neither the
   rim's `::after` disc nor a pseudo-element of any kind. On coarse pointers it
@@ -71,14 +71,14 @@ leading to trailing:
   activation, and `<label for>` pairing working unmodified. `supportsOpacity`
   sets its `alpha` attribute; `disabled` sets its native `disabled`.
 
-The public `ref` is `Ref<HTMLDivElement>` (`ColorPickerProps extends
-ControlProps<HTMLDivElement>`, charter §4) and targets the **outer wrapper
-`<div>`** — the documented semantic root (audit §8) — mirroring Picker. The well
+The public `ref` is `Ref<HTMLInputElement>` (`ColorPickerProps extends
+ControlProps<HTMLInputElement>`, charter §4) and targets the **native color `<input>`** (charter §4). This replaces the
+previous wrapper ref; callers needing the wrapper use the input’s DOM ancestry. The well
 and control are reachable through the documented internals; there are **no**
 secondary refs. No portal, overlay, anchoring, or dismissal logic exists in the
 component: the activated surface is the platform's, so there is nothing to
-own. Any inherited prop the consumer passes and ColorPicker does not model is
-forwarded to this root, never silently discarded (audit §8).
+own. The explicitly declared native attributes and focus handlers target the
+input; className targets the wrapper. Unsupported props are not advertised.
 
 Storybook page (`Controls/ColorPicker`) — the locked **StorySections** (titles
 drawn from `STORY_SECTION_VOCAB`), each rendered light + dark (the dark scheme is
@@ -152,7 +152,7 @@ else the `defaultValue` seed) and the `disabled` prop, through the shared
 
 ## Sizes
 
-**Not sizable.** `ColorPickerProps extends ControlProps<HTMLDivElement>`
+**Not sizable.** `ColorPickerProps extends ControlProps<HTMLInputElement>`
 (ADR-0023) — no `size` axis; geometry is fixed. The demo applies no
 `.controlSize(...)` and `ColorPicker` is absent from the size sweep, so adding a
 `size` axis with no authentic reference would be inference-only; the well stamps
@@ -284,11 +284,12 @@ runtime dynamic-value carve-out below is written inline).
   `var(--lq-color-picker-rim)` name and never inlines hue stops. Rim thickness
   `--lq-color-picker-rim-w`.
 - **Centre disc (the selected colour):** filled from the `--lq-color-picker-value`
-  custom property, written **at runtime** from the resolved `value` /
+  custom property, serialized during rendering from the resolved `value` /
   `defaultValue` — the sanctioned **dynamic-value carve-out** (analogous to the
   engine's `--lq-lens-x`): the arbitrary user colour is genuine runtime data, not
   a palette token, so it flows through a `--lq-*` custom prop and never appears as
-  a hex literal in any CSS file or TSX `style` object. The CSS only reads
+  a hex literal in a stylesheet. Its normalized `colour` expression is the
+  narrowly scoped ADR-0003 SSR style exception. The CSS only reads
   `var(--lq-color-picker-value)`.
 - **`--lq-color-picker-pad`:** the single component-local padding token feeding
   **both** block and inline axes (ADR-0026, `padding_symmetry`) — the label↔well
@@ -367,9 +368,9 @@ follow-up (LQ-tbd), consistent with Picker / Popover.
    `size_sized_controls_only.py`, `restricted_colors.py`, `no_default_export.py`,
    `no_raw_css_units.py`, `token_refs_exist`, `css_namespaced`,
    `padding_symmetry`, `tsdoc_presence.py`, and `mutation_probe.py` all green
-   (`ColorPickerProps extends ControlProps<HTMLDivElement>`, declares no
-   `material`/`perf`/`size`/`tint`, and forwards `ref` as `Ref<HTMLDivElement>` to
-   the outer wrapper root).
+   (`ColorPickerProps extends ControlProps<HTMLInputElement>`, declares no
+   `material`/`perf`/`size`/`tint`, and forwards `ref` as `Ref<HTMLInputElement>` to
+   the native input).
 7. **Verified.** No portal, overlay, anchoring, or dismissal logic remains in the
    component — the activated surface is the platform's, so there is nothing to
    own and nothing to hand-roll (audit §8). The component imports no `Popup`.
@@ -379,6 +380,32 @@ follow-up (LQ-tbd), consistent with Picker / Popover.
    `<input type="color">`, and the disc, the `data-value` mirror, and the
    control's own value are all driven from one canonicalised colour, so they can
    never disagree.
+
+### Native form integration and ref migration
+
+`ref` now targets `HTMLInputElement`, not the previous wrapper `HTMLDivElement`.
+This is a breaking ref-target/type change; there is no `rootRef`. Wrapper access
+uses the input's DOM ancestry, while `ref.current.focus()` focuses the control.
+Object refs and React 19 callback cleanup are supported.
+
+`id`, `name`, `form`, `autoFocus`, `tabIndex`, `onFocus`, `onBlur`,
+`aria-describedby`, `aria-invalid`, and `aria-errormessage` target the native input.
+An explicit `id` replaces the generated input ID and the label follows it.
+`name` enables native FormData participation; disabled controls are omitted.
+`form` supports external association and later reassociation. The public
+`onChange(nextColor: string)` callback and naming precedence are unchanged.
+Color inputs do not support text `readOnly`, `required`, `pattern` or length
+validation; those props and unrestricted `inputProps` are not exposed.
+
+Native form reset silently restores an uncontrolled control's mount-time seed,
+ignoring later `defaultValue` changes, and synchronizes its input and swatch.
+Disabled inputs reset too. Controlled values remain parent-owned; an app can
+reset them through its form handler. Canceled resets do nothing. Reset work is
+ignored after unmount or reassociation and never fires `onChange`.
+
+The selected-color custom property is serialized into SSR markup, so the swatch
+already paints the selected color before hydration. Native-value reconciliation
+continues comparing canonical colors, avoiding writes for accepted live steps.
 
 ## Out of scope
 

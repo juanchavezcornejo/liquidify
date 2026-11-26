@@ -11,6 +11,30 @@ from pathlib import Path
 
 import pytest
 
+from scripts.checks.no_raw_css_units import _inline_style_is_exempt
+
+
+class TestColorPickerRuntimeColor:
+    owner = Path('packages/@liquidify/react/src/components/color-picker/color-picker.tsx')
+
+    def test_normalized_color_is_serializable_for_ssr(self):
+        assert _inline_style_is_exempt('style={{ "--lq-color-picker-value": colour } as CSSProperties}', self.owner)
+
+    @pytest.mark.parametrize('expression', [
+        'style={{ "--lq-color-picker-value": arbitrary } as CSSProperties}',
+        'style={{ "--lq-color-picker-value": getColor() } as CSSProperties}',
+        'style={{ "--lq-color-picker-value": colour, color: colour } as CSSProperties}',
+        'style={{ "--lq-color-picker-value": colour, "--lq-other": colour } as CSSProperties}',
+        'style={{ "--lq-color-picker-value": colour, "--lq-other": "var(--lq-space-8)" } as CSSProperties}',
+        'style={{ "--lq-color-picker-value": colour } as CSSProperties} style={arbitrary}',
+    ])
+    def test_other_expressions_and_properties_are_rejected(self, expression):
+        assert not _inline_style_is_exempt(expression, self.owner)
+
+    def test_other_sources_do_not_gain_an_exception(self):
+        assert not _inline_style_is_exempt('style={{ "--lq-color-picker-value": colour } as CSSProperties}', Path('packages/@liquidify/react/src/components/button/button.tsx'))
+        assert not _inline_style_is_exempt('style={{ "--lq-color-picker-value": colour } as CSSProperties}', Path('xpackages/@liquidify/react/src/components/color-picker/color-picker.tsx'))
+
 from scripts.checks import no_raw_css_units as mod
 from scripts.checks.no_raw_css_units import NoRawCssUnits
 

@@ -318,8 +318,19 @@ def _zero_fallback_spans(line: str) -> list[tuple[int, int]]:
     return [(m.start(), m.end()) for m in VAR_ZERO_FALLBACK_RE.finditer(line)]
 
 
-def _inline_style_is_exempt(line: str) -> bool:
+def _inline_style_is_exempt(line: str, fpath: Path | None = None) -> bool:
     """F-1 — ADR-0003 carve-out for ``style={{ '--lq-*': 'var(--lq-*)' }}``."""
+    # ColorPicker's normalized selected color is runtime input data, not a
+    # palette literal. SSR must paint it before effects. Authorize only this
+    # exact property/value expression in its owning source file; never exempt
+    # another style, additional keys or the whole file.
+    if '--lq-color-picker-value' in line and INLINE_STYLE_RE.search(line):
+        owner = Path('packages/@liquidify/react/src/components/color-picker/color-picker.tsx')
+        return bool(
+            fpath is not None and fpath.parts[-len(owner.parts):] == owner.parts
+            and len(list(INLINE_STYLE_RE.finditer(line))) == 1
+            and re.search(r'''style\s*=\s*\{\{\s*["']--lq-color-picker-value["']\s*:\s*colour\s*\}\s+as\s+CSSProperties\s*\}''', line)
+        )
     if not INLINE_STYLE_TOKEN_EXCEPTION_RE.search(line):
         return False
     # Reject if any non-token property key appears (e.g. ``color:``,
@@ -449,7 +460,7 @@ class NoRawCssUnits(Checker):
                 fix='Use var(--lq-*) tokens and CSS modules instead',
             ))
 
-        if INLINE_STYLE_RE.search(line) and not _inline_style_is_exempt(line):
+        if INLINE_STYLE_RE.search(line) and not _inline_style_is_exempt(line, fpath):
             reports.append(Report(
                 checker=self.name,
                 severity='error',

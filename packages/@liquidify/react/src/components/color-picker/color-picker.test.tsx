@@ -35,10 +35,12 @@
  */
 
 /// <reference types="@testing-library/jest-dom" />
-import { cleanup, fireEvent, render, screen } from "@testing-library/react"
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import type { Ref } from "react"
-import { createRef, useState } from "react"
+import { createRef, StrictMode, useState } from "react"
+import { flushSync } from "react-dom"
+import { renderToString } from "react-dom/server"
 import { afterEach, describe, expect, expectTypeOf, it, vi } from "vitest"
 import { Icon } from "../../icon"
 import type { ControlProps } from "../../liquid-component-props"
@@ -204,7 +206,7 @@ describe("ColorPicker — sizes (not sizable)", () => {
   })
 
   it("ColorPickerProps extends ControlProps, not SizedControlProps (readable from the type graph)", () => {
-    expectTypeOf<ColorPickerProps>().toMatchTypeOf<ControlProps<HTMLDivElement>>()
+    expectTypeOf<ColorPickerProps>().toMatchTypeOf<ControlProps<HTMLInputElement>>()
   })
 
   it("ColorPickerProps does not declare a tint prop (type contract)", () => {
@@ -432,11 +434,11 @@ describe("ColorPicker — labelsHidden", () => {
 // 6. ref forwarding (charter §4)
 // ---------------------------------------------------------------------------
 describe("ColorPicker — ref", () => {
-  it("forwards a ref to the outer wrapper <div>", () => {
-    const ref = createRef<HTMLDivElement>()
+  it("forwards a ref to the native color input", () => {
+    const ref = createRef<HTMLInputElement>()
     render(<ColorPicker label="Stroke" ref={ref} />)
-    expect(ref.current).toBeInstanceOf(HTMLDivElement)
-    expect(ref.current).toHaveClass("lq-color-picker")
+    expect(ref.current).toBeInstanceOf(HTMLInputElement)
+    expect(ref.current).toHaveClass("lq-color-picker-input")
   })
 
   it("supports a callback ref", () => {
@@ -449,11 +451,11 @@ describe("ColorPicker — ref", () => {
         }}
       />,
     )
-    expect(node).toBeInstanceOf(HTMLDivElement)
+    expect(node).toBeInstanceOf(HTMLInputElement)
   })
 
-  it("types the public ref against the concrete wrapper element (charter §4 truthful ref)", () => {
-    expectTypeOf<ColorPickerProps["ref"]>().toEqualTypeOf<Ref<HTMLDivElement> | undefined>()
+  it("types the public ref against the primary native input (charter §4)", () => {
+    expectTypeOf<ColorPickerProps["ref"]>().toEqualTypeOf<Ref<HTMLInputElement> | undefined>()
   })
 })
 
@@ -597,4 +599,199 @@ it("P2 preserves an accepted opaque-alpha native hex payload while deduplicating
   expect(change).toHaveBeenCalledExactlyOnceWith("#0000ffff")
   reportFromPlatform("#0000ff")
   expect(change).toHaveBeenCalledTimes(1)
+})
+
+// Mutation-Probe: restoring defaultValue={colour}, dropping SSR style, or forwarding ref to the wrapper fails these regressions.
+const requiredNode = <T,>(node: T | null): T => {
+  if (node === null) throw new Error("Expected fixture node to exist")
+  return node
+}
+const paint = (container: HTMLElement) =>
+  requiredNode(container.querySelector<HTMLElement>(".lq-color-picker-well")).style.getPropertyValue(
+    "--lq-color-picker-value",
+  )
+const reset = async (form: HTMLFormElement) => {
+  await act(async () => {
+    form.reset()
+    await Promise.resolve()
+  })
+}
+
+describe("ColorPicker audit regressions", () => {
+  it("restores the mount seed silently on native reset, ignoring later default props", async () => {
+    const change = vi.fn()
+    const view = render(
+      <form>
+        <ColorPicker label="Color" defaultValue="#00ff00" supportsOpacity={false} onChange={change} />
+      </form>,
+    )
+    fireEvent.input(view.getByLabelText("Color"), {
+      target: { value: "#0000ff" },
+    })
+    view.rerender(
+      <form>
+        <ColorPicker label="Color" defaultValue="#ff0000" supportsOpacity={false} onChange={change} />
+      </form>,
+    )
+    await reset(requiredNode(view.container.querySelector("form")))
+    expect(view.getByLabelText("Color")).toHaveValue("#00ff00")
+    expect(paint(view.container)).toBe("#00ff00")
+    expect(change).toHaveBeenCalledExactlyOnceWith("#0000ff")
+  })
+  it("keeps a controlled parent authoritative after reset", async () => {
+    const change = vi.fn()
+    const view = render(
+      <form>
+        <ColorPicker label="Color" value="#ff0000" supportsOpacity={false} onChange={change} />
+      </form>,
+    )
+    view.rerender(
+      <form>
+        <ColorPicker label="Color" value="#0000ff" supportsOpacity={false} onChange={change} />
+      </form>,
+    )
+    await reset(requiredNode(view.container.querySelector("form")))
+    expect(view.getByLabelText("Color")).toHaveValue("#0000ff")
+    expect(paint(view.container)).toBe("#0000ff")
+    expect(change).not.toHaveBeenCalled()
+  })
+  it("honors canceled reset and still resets disabled uncontrolled inputs", async () => {
+    const view = render(
+      <form onReset={(e) => e.preventDefault()}>
+        <ColorPicker label="Color" defaultValue="#00ff00" supportsOpacity={false} />
+      </form>,
+    )
+    fireEvent.input(view.getByLabelText("Color"), {
+      target: { value: "#0000ff" },
+    })
+    await reset(requiredNode(view.container.querySelector("form")))
+    expect(paint(view.container)).toBe("#0000ff")
+    view.rerender(
+      <form>
+        <ColorPicker label="Color" defaultValue="#00ff00" supportsOpacity={false} disabled />
+      </form>,
+    )
+    await reset(requiredNode(view.container.querySelector("form")))
+    expect(paint(view.container)).toBe("#00ff00")
+  })
+  it("follows external form reassociation and skips queued work for an old owner", async () => {
+    const fixture = (form: string) => (
+      <>
+        <form id="first" />
+        <form id="second" />
+        <ColorPicker label="Color" name="color" form={form} defaultValue="#00ff00" supportsOpacity={false} />
+      </>
+    )
+    const view = render(fixture("first"))
+    fireEvent.input(view.getByLabelText("Color"), {
+      target: { value: "#0000ff" },
+    })
+    await act(async () => {
+      requiredNode(view.container.querySelector<HTMLFormElement>("#first")).reset()
+      flushSync(() => view.rerender(fixture("second")))
+      await Promise.resolve()
+    })
+    expect(paint(view.container)).toBe("#0000ff")
+    expect(view.getByLabelText("Color")).toHaveValue("#0000ff")
+    await reset(requiredNode(view.container.querySelector("#first")))
+    expect(paint(view.container)).toBe("#0000ff")
+    await reset(requiredNode(view.container.querySelector("#second")))
+    expect(paint(view.container)).toBe("#00ff00")
+  })
+  it("does not reset state after unmount or leave a listener for another instance", async () => {
+    const change = vi.fn()
+    const view = render(
+      <form>
+        <ColorPicker label="Color" defaultValue="#00ff00" onChange={change} />
+      </form>,
+    )
+    const form = requiredNode(view.container.querySelector("form"))
+    await act(async () => {
+      form.reset()
+      view.unmount()
+      await Promise.resolve()
+    })
+    expect(change).not.toHaveBeenCalled()
+    const next = render(
+      <form>
+        <ColorPicker label="Next" defaultValue="#ff0000" supportsOpacity={false} />
+      </form>,
+    )
+    fireEvent.input(next.getByLabelText("Next"), {
+      target: { value: "#0000ff" },
+    })
+    await reset(form)
+    expect(paint(next.container)).toBe("#0000ff")
+  })
+  it.each(["#ff0000", "#ff000080"])("serializes the selected %s swatch before hydration", (color) => {
+    const host = document.createElement("div")
+    host.innerHTML = renderToString(<ColorPicker label="SSR" defaultValue={color} />)
+    expect(paint(host)).toBe(color)
+    expect(host.querySelector(".lq-color-picker-well")).toHaveAttribute("data-value", color)
+  })
+  it("forwards the public ref to a focusable native input", () => {
+    const ref = createRef<HTMLInputElement>()
+    const view = render(<ColorPicker label="Color" ref={ref} />)
+    expect(ref.current).toBe(view.getByLabelText("Color"))
+    requiredNode(ref.current).focus()
+    expect(ref.current).toHaveFocus()
+  })
+  it("balances callback cleanup under StrictMode and ref replacement", () => {
+    const first = vi.fn(),
+      second = vi.fn()
+    const ref = vi.fn(() => first)
+    const nextRef = vi.fn(() => second)
+    const view = render(
+      <StrictMode>
+        <ColorPicker label="Color" ref={ref} />
+      </StrictMode>,
+    )
+    const input = view.getByLabelText("Color")
+    view.rerender(
+      <StrictMode>
+        <ColorPicker label="Color" ref={nextRef} />
+      </StrictMode>,
+    )
+    expect(nextRef).toHaveBeenLastCalledWith(input)
+    expect(first).toHaveBeenCalledTimes(ref.mock.calls.length)
+    view.unmount()
+    expect(second).toHaveBeenCalledTimes(nextRef.mock.calls.length)
+  })
+  it("submits named colors, omits disabled fields and forwards native naming/focus props", () => {
+    const focus = vi.fn(),
+      blur = vi.fn()
+    const view = render(
+      <form id="owner">
+        <p id="hint">Color help</p>
+        <p id="error">Invalid color</p>
+        <ColorPicker
+          label="Color"
+          id="caller-color"
+          name="color"
+          defaultValue="#123456"
+          supportsOpacity={false}
+          aria-describedby="hint"
+          aria-invalid="true"
+          aria-errormessage="error"
+          tabIndex={0}
+          onFocus={focus}
+          onBlur={blur}
+        />
+        <ColorPicker label="Disabled" name="disabled" disabled />
+      </form>,
+    )
+    const input = view.getByLabelText("Color")
+    expect(input).toHaveAttribute("id", "caller-color")
+    expect(input).toHaveAttribute("aria-describedby", "hint")
+    expect(input).toHaveAttribute("aria-errormessage", "error")
+    expect(input).toHaveAttribute("aria-invalid", "true")
+    expect(input).toHaveAttribute("tabindex", "0")
+    fireEvent.focus(input)
+    fireEvent.blur(input)
+    expect(focus).toHaveBeenCalledTimes(1)
+    expect(blur).toHaveBeenCalledTimes(1)
+    const data = new FormData(requiredNode(view.container.querySelector("form")))
+    expect(data.get("color")).toBe("#123456")
+    expect(data.has("disabled")).toBe(false)
+  })
 })

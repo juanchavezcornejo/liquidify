@@ -70,7 +70,11 @@ export interface UseControllableStateOptions<T> {
  *   notifies `onChange` exactly once in both modes; a request suppressed by
  *   `shouldNotify` emits nothing.
  *
- * @returns `[state, setState]` — the resolved value and the request setter.
+ * `resetToDefault` silently restores the mount-time uncontrolled seed. It is
+ * an internal native-form operation, not a change request; controlled owners
+ * and the ordinary setter's notification/no-op policies remain unchanged.
+ *
+ * @returns `[state, setState, resetToDefault]`.
  */
 export const useControllableState = <T>({
   value,
@@ -79,8 +83,9 @@ export const useControllableState = <T>({
   shouldNotify,
   componentName,
   propName,
-}: UseControllableStateOptions<T>): readonly [T, (next: ControllableStateUpdater<T>) => void] => {
+}: UseControllableStateOptions<T>): readonly [T, (next: ControllableStateUpdater<T>) => void, () => void] => {
   const isControlled = value !== undefined
+  const initialValue = useRef(defaultValue as T)
   const [internalValue, setInternalValue] = useState(defaultValue as T)
   const state = isControlled ? value : internalValue
 
@@ -135,5 +140,11 @@ export const useControllableState = <T>({
     onChangeRef.current?.(next)
   }, [])
 
-  return [state, setState] as const
+  const resetToDefault = useCallback((): void => {
+    if (isControlledRef.current) return
+    stateRef.current = initialValue.current
+    setInternalValue(initialValue.current)
+  }, [])
+
+  return [state, setState, resetToDefault] as const
 }

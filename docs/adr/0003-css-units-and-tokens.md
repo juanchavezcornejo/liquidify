@@ -36,7 +36,16 @@ tokens. Style Dictionary transforms convert from HIG-pt source values to
 | `pt` | ✗ | Source only; never emitted to component code |
 | `em` | ✗ | Banned — inheritance is hard to reason about |
 | Raw colors (`#hex`, `rgb()`, `hsl()`, `oklch()`) | ✗ | Tokens only |
-| Inline `style={{ ... }}` | ✗ | Single exception: setting a CSS custom property whose value is itself a `var(--lq-*)` reference |
+| Inline `style={{ ... }}` | ✗ | Token-reference custom properties; the narrowly scoped normalized ColorPicker runtime-color exception below |
+
+**ColorPicker selected-color exception.** In
+`packages/@liquidify/react/src/components/color-picker/color-picker.tsx` only,
+`style={{ "--lq-color-picker-value": colour } as CSSProperties}` serializes the
+already normalized selected color for SSR. `colour` comes from the component's
+hex normalization and opacity policy, so arbitrary CSS never reaches this seam.
+This is runtime input data, not a stylesheet color. No other key, expression,
+source file or public `style` prop is allowed; `no_raw_css_units` tests the narrow
+exception. Token-based geometry, theme colors and all other style rules remain.
 
 **Allow-list of paths** where raw values are permitted regardless:
 
