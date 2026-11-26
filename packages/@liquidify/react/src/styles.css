@@ -9683,6 +9683,10 @@
     min-width: 0;
   }
 }
+/* Native hiding follows display variants; until-found remains browser-owned. */
+.lq-adaptive-bar[hidden]:not([hidden="until-found" i]) {
+  display: none;
+}
 /* List — inset grouped navigation, actions, and single-choice rows. */
 .lq-list {
   display: flex;
