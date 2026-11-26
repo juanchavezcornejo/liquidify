@@ -3,5 +3,5 @@ import "@liquidify/react/styles.css";
 import "./styles.css";
 
 export default function App() {
-  return <main><Button variant="translucent">Button</Button></main>;
+  return <main><Button aria-label="Button" variant="translucent">Button</Button></main>;
 }

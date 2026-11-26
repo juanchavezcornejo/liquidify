@@ -37,7 +37,7 @@ function ExpandableActions({ side = 'bottom' }: { side?: 'top' | 'bottom' }) {
       }}
     >
       <GlassMorphItem morphId="trigger" className="expandable-trigger">
-        <Button variant="glass" aria-expanded={open} onClick={() => setOpen(value => !value)}>
+        <Button aria-label={open ? 'Close' : 'Actions'} variant="glass" aria-expanded={open} onClick={() => setOpen(value => !value)}>
           {open ? 'Close' : 'Actions'}
         </Button>
       </GlassMorphItem>
@@ -100,13 +100,13 @@ import '@liquidify/motion/morph.css'
   spacing={16}
 >
   <GlassMorphItem morphId="save" className="expanded-action">
-    <Button variant="plain" onClick={save}>Save</Button>
+    <Button aria-label="Save" variant="plain" onClick={save}>Save</Button>
   </GlassMorphItem>
   <GlassMorphItem morphId="share" className="expanded-action">
-    <Button variant="plain" onClick={share}>Share</Button>
+    <Button aria-label="Share" variant="plain" onClick={share}>Share</Button>
   </GlassMorphItem>
   <GlassMorphItem morphId="compact" className="compact-action">
-    <Button variant="plain" onClick={() => setCompact(false)}>Actions</Button>
+    <Button aria-label="Actions" variant="plain" onClick={() => setCompact(false)}>Actions</Button>
   </GlassMorphItem>
 </GlassMorphGroup>
 ```

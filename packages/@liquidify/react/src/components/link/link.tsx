@@ -119,8 +119,8 @@ interface LinkCommonProps {
   /** Trailing glyph rendered after the label. **Glass variants only.** */
   readonly trailingIcon?: ReactNode
 
-  /** Accessible name override — required when {@link LinkCommonProps.children} is icon-only. */
-  readonly "aria-label"?: string
+  /** Required accessible name, including the visible action or destination text. */
+  readonly "aria-label": string
 }
 
 /**
@@ -400,6 +400,7 @@ export const Link = ({
   return (
     <Button
       asChild
+      aria-label={navigationLabel}
       variant={variant}
       size={size}
       tint={tint}

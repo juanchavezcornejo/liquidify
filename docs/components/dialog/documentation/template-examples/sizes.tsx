@@ -13,7 +13,7 @@ export default function Example() {
     <div className="dialog-example" data-doc-example data-preview="overlay">
       <div className="dialog-example-actions">
         {sizes.map((value) => (
-          <Button key={value} variant="bordered" onClick={() => { setSize(value); setOpen(true) }}>
+          <Button aria-label={value} key={value} variant="bordered" onClick={() => { setSize(value); setOpen(true) }}>
             {value}
           </Button>
         ))}

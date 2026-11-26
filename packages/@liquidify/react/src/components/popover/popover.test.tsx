@@ -55,7 +55,7 @@ const open = (): void => {
 // ---------------------------------------------------------------------------
 describe("Popover — curated trigger forwards Slot-merged ARIA/data", () => {
   it("stamps aria-haspopup / aria-expanded / data-state on a Button trigger while closed", () => {
-    render(<Popover trigger={<Button>Details</Button>}>Body</Popover>)
+    render(<Popover trigger={<Button aria-label="Details">Details</Button>}>Body</Popover>)
     const btn = screen.getByRole("button", { name: "Details" })
     expect(btn).toHaveAttribute("aria-haspopup", "dialog")
     expect(btn).toHaveAttribute("aria-expanded", "false")
@@ -64,7 +64,7 @@ describe("Popover — curated trigger forwards Slot-merged ARIA/data", () => {
   })
 
   it("flips aria-expanded / aria-controls / data-state when a Button trigger opens the popover", () => {
-    render(<Popover trigger={<Button>Details</Button>}>Body</Popover>)
+    render(<Popover trigger={<Button aria-label="Details">Details</Button>}>Body</Popover>)
     const btn = screen.getByRole("button", { name: "Details" })
     fireEvent.click(btn)
     const dialog = screen.getByRole("dialog")
@@ -74,7 +74,7 @@ describe("Popover — curated trigger forwards Slot-merged ARIA/data", () => {
   })
 
   it("stamps the disclosure ARIA/data on a Link trigger too (sibling curated component)", () => {
-    render(<Popover trigger={<Link>Details</Link>}>Body</Popover>)
+    render(<Popover trigger={<Link aria-label="Details">Details</Link>}>Body</Popover>)
     const link = screen.getByText("Details")
     expect(link).toHaveAttribute("aria-haspopup", "dialog")
     expect(link).toHaveAttribute("aria-expanded", "false")

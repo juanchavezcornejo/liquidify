@@ -44,11 +44,15 @@ const OverlayInteractions = (): ReactElement => {
         }
         items={[{ kind: "submenu", id: "more", label: "More", items: children }]}
       />
-      <Button onClick={() => setMenuMutation(true)}>Remove active child</Button>
+      <Button aria-label="Remove active child" onClick={() => setMenuMutation(true)}>
+        Remove active child
+      </Button>
       <button type="button">Outside drag origin</button>
       <PageControl count={4} value={page} onChange={setPage} aria-label="Scrub pages" backgroundDisplay="interacting" />
       <output data-testid="p2-page-value">{page}</output>
-      <Button onClick={() => setHost(true)}>Open isolation modal</Button>
+      <Button aria-label="Open isolation modal" onClick={() => setHost(true)}>
+        Open isolation modal
+      </Button>
       <div data-testid="p2-background">
         {background ? (
           <button type="button" aria-hidden="false">
@@ -57,8 +61,10 @@ const OverlayInteractions = (): ReactElement => {
         ) : null}
       </div>
       <Dialog open={host} onOpenChange={setHost} title="Isolation modal" actions={[{ id: "done", label: "Done" }]}>
-        <Button onClick={() => setBackground(true)}>Mount background content</Button>
-        <Popover trigger={<Button>Open owned popup</Button>} aria-label="Owned portal">
+        <Button aria-label="Mount background content" onClick={() => setBackground(true)}>
+          Mount background content
+        </Button>
+        <Popover trigger={<Button aria-label="Open owned popup">Open owned popup</Button>} aria-label="Owned portal">
           <button type="button">Owned popup action</button>
         </Popover>
       </Dialog>
@@ -85,7 +91,9 @@ const ControlledSheet = ({ mode, contentHeight, fractional }: ControlledSheetPro
   const detents: readonly SheetDetent[] = fractional ? [{ fraction: 0.5 }] : ["medium"]
   return (
     <>
-      <Button onClick={() => setOpen(true)}>Open controlled sheet</Button>
+      <Button aria-label="Open controlled sheet" onClick={() => setOpen(true)}>
+        Open controlled sheet
+      </Button>
       <output data-testid="p2-sheet-requests">{requests}</output>
       <Sheet
         aria-label="Controlled details"

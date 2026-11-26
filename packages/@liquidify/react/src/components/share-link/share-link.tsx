@@ -45,6 +45,7 @@
  * ```tsx
  * <ShareLink
  *   item={photoUrl}
+ *   aria-label="Send photo"
  *   message="Look at this"
  *   variant="glassProminent"
  *   onShare={(url) => navigator.clipboard.writeText(url)}
@@ -75,7 +76,7 @@ export type { ButtonSize, ButtonVariant, LiquidColor } from "../button/button"
  * target for ShareLink (`docs/api-conventions.md` §4): ShareLink never
  * supplies `href`, so it always renders Link's action shape.
  */
-export interface ShareLinkProps extends SizedControlProps<HTMLButtonElement>, TintableControlProps<HTMLButtonElement> {
+interface ShareLinkCommonProps extends SizedControlProps<HTMLButtonElement>, TintableControlProps<HTMLButtonElement> {
   /**
    * The content to share — SwiftUI `ShareLink(item:)`. A value that parses as an
    * absolute URL is shared as the payload's `url`; anything else as its `text`.
@@ -156,11 +157,28 @@ export interface ShareLinkProps extends SizedControlProps<HTMLButtonElement>, Ti
   /** Disables the control, delegated to {@link Link}. */
   readonly disabled?: boolean
 
-  /** Accessible name override — required when {@link children} is icon-only. */
+  /** Accessible name; required for custom children or icon slots. */
   readonly "aria-label"?: string
 
   // `tint` (system accent), `className` (surface class), and `ref` are inherited
   // from TintableControlProps / SizedControlProps and forwarded to Link.
+}
+
+/**
+ * ShareLink's built-in surface supplies the accessible name "Share".
+ * Custom content or icons require a caller-provided accessible name.
+ */
+export type ShareLinkProps = ShareLinkCustomLabelProps | ShareLinkDefaultLabelProps
+
+interface ShareLinkCustomLabelProps extends ShareLinkCommonProps {
+  readonly "aria-label": string
+}
+
+interface ShareLinkDefaultLabelProps extends ShareLinkCommonProps {
+  readonly "aria-label"?: string
+  readonly children?: undefined
+  readonly leadingIcon?: undefined
+  readonly trailingIcon?: undefined
 }
 
 /**
@@ -286,7 +304,7 @@ export const ShareLink = ({
         onClick?.(event)
         if (!event.defaultPrevented) handleShare()
       }}
-      aria-label={ariaLabel}
+      aria-label={ariaLabel ?? "Share"}
       leadingIcon={useDefaultLabel ? <Icon name="share" /> : leadingIcon}
       trailingIcon={trailingIcon}
       // No href — a share has no destination, so Link renders its action shape

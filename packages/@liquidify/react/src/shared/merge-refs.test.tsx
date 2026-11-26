@@ -186,7 +186,7 @@ describe("P2 React 19 composed callback cleanup", () => {
     const parent = vi.fn(() => parentCleanup),
       child = vi.fn(() => childCleanup)
     const view = render(
-      <Button asChild ref={parent}>
+      <Button aria-label="Read example" asChild ref={parent}>
         <a href="/example" ref={child}>
           Read example
         </a>

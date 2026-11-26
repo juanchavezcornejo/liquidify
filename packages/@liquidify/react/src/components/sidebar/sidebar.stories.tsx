@@ -39,24 +39,41 @@ export const Default: Story = {
               />
             </Sidebar.Header>
             <Sidebar.Section label="Documentation">
-              <Sidebar.Item value="overview" icon={<Icon name="book.closed" />}>
+              <Sidebar.Item aria-label="Overview" value="overview" icon={<Icon name="book.closed" />}>
                 Overview
               </Sidebar.Item>
-              <Sidebar.Item value="installation">Installation</Sidebar.Item>
-              <Sidebar.Group label="Components" icon={<Icon name="square.grid.2x2" />} defaultExpanded>
-                <Sidebar.Item value="button">Button</Sidebar.Item>
-                <Sidebar.Item value="text-field">TextField</Sidebar.Item>
-                <Sidebar.Item value="sidebar">Sidebar</Sidebar.Item>
+              <Sidebar.Item aria-label="Installation" value="installation">
+                Installation
+              </Sidebar.Item>
+              <Sidebar.Group
+                aria-label="Components"
+                label="Components"
+                icon={<Icon name="square.grid.2x2" />}
+                defaultExpanded
+              >
+                <Sidebar.Item aria-label="Button" value="button">
+                  Button
+                </Sidebar.Item>
+                <Sidebar.Item aria-label="TextField" value="text-field">
+                  TextField
+                </Sidebar.Item>
+                <Sidebar.Item aria-label="Sidebar" value="sidebar">
+                  Sidebar
+                </Sidebar.Item>
               </Sidebar.Group>
-              <Sidebar.Group label="Foundations">
-                <Sidebar.Item value="materials">Materials</Sidebar.Item>
+              <Sidebar.Group aria-label="Foundations" label="Foundations">
+                <Sidebar.Item aria-label="Materials" value="materials">
+                  Materials
+                </Sidebar.Item>
               </Sidebar.Group>
-              <Sidebar.Item value="roadmap" disabled>
+              <Sidebar.Item aria-label="Roadmap" value="roadmap" disabled>
                 Roadmap
               </Sidebar.Item>
             </Sidebar.Section>
             <Sidebar.Footer>
-              <Button variant="plain">Help and feedback</Button>
+              <Button aria-label="Help and feedback" variant="plain">
+                Help and feedback
+              </Button>
             </Sidebar.Footer>
           </Sidebar>
         </Block>
@@ -71,15 +88,25 @@ function ControlledExample() {
   return (
     <Stack>
       <Sidebar aria-label="Controlled library" value={value} onChange={setValue}>
-        <Sidebar.Item value="all">All documents</Sidebar.Item>
-        <Sidebar.Group label="Collections" expanded={expanded} onExpandedChange={setExpanded}>
-          <Sidebar.Item value="saved">Saved documents</Sidebar.Item>
-          <Sidebar.Item value="shared">Shared documents</Sidebar.Item>
+        <Sidebar.Item aria-label="All documents" value="all">
+          All documents
+        </Sidebar.Item>
+        <Sidebar.Group aria-label="Collections" label="Collections" expanded={expanded} onExpandedChange={setExpanded}>
+          <Sidebar.Item aria-label="Saved documents" value="saved">
+            Saved documents
+          </Sidebar.Item>
+          <Sidebar.Item aria-label="Shared documents" value="shared">
+            Shared documents
+          </Sidebar.Item>
         </Sidebar.Group>
       </Sidebar>
       <Caption>Selection: {value ?? "none"}</Caption>
-      <Button onClick={() => setValue(null)}>Clear selection</Button>
-      <Button onClick={() => setExpanded((current) => !current)}>Toggle collections</Button>
+      <Button aria-label="Clear selection" onClick={() => setValue(null)}>
+        Clear selection
+      </Button>
+      <Button aria-label="Toggle collections" onClick={() => setExpanded((current) => !current)}>
+        Toggle collections
+      </Button>
     </Stack>
   )
 }
@@ -100,15 +127,22 @@ export const RtlAndLongLabels: Story = {
     >
       <Sidebar aria-label="RTL navigation" dir="rtl" defaultValue="long">
         <Sidebar.Section label="المكتبة">
-          <Sidebar.Item value="long" icon={<Icon name="book.closed" />}>
+          <Sidebar.Item
+            aria-label="A long documentation title that wraps naturally when its navigation column becomes narrow"
+            value="long"
+            icon={<Icon name="book.closed" />}
+          >
             A long documentation title that wraps naturally when its navigation column becomes narrow
           </Sidebar.Item>
-          <Sidebar.Group label="المكونات" defaultExpanded>
-            <Sidebar.Item value="nested">
+          <Sidebar.Group aria-label="المكونات" label="المكونات" defaultExpanded>
+            <Sidebar.Item
+              aria-label="Nested navigation label with additional context and a deliberately long name"
+              value="nested"
+            >
               Nested navigation label with additional context and a deliberately long name
             </Sidebar.Item>
           </Sidebar.Group>
-          <Sidebar.Item value="external" href="#sidebar-example">
+          <Sidebar.Item aria-label="Example destination" value="external" href="#sidebar-example">
             Example destination
           </Sidebar.Item>
         </Sidebar.Section>

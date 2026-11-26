@@ -34,8 +34,12 @@ const EmptyStateGallery = (): ReactElement => (
           icon={<Icon name="wifi.slash" />}
           description="Check your connection and try again."
         >
-          <Button variant="borderedProminent">Retry</Button>
-          <Button variant="plain">Open Settings</Button>
+          <Button aria-label="Retry" variant="borderedProminent">
+            Retry
+          </Button>
+          <Button aria-label="Open Settings" variant="plain">
+            Open Settings
+          </Button>
         </EmptyState>
       </Stack>
     </StoryBlock>
@@ -53,8 +57,12 @@ const EmptyStateGallery = (): ReactElement => (
         icon={<Icon name="wifi.slash" />}
         description="Check your connection and try again."
       >
-        <Button variant="borderedProminent">Retry</Button>
-        <Button variant="plain">Open Settings</Button>
+        <Button aria-label="Retry" variant="borderedProminent">
+          Retry
+        </Button>
+        <Button aria-label="Open Settings" variant="plain">
+          Open Settings
+        </Button>
       </EmptyState>
     </StoryBlock>
   </Stack>

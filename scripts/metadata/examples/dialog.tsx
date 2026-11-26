@@ -6,7 +6,7 @@ export function ReviewDialog() {
   const [open, setOpen] = useState(false)
   return (
     <>
-      <Button variant="borderedProminent" tint="indigo" onClick={() => setOpen(true)}>
+      <Button aria-label="Review changes" variant="borderedProminent" tint="indigo" onClick={() => setOpen(true)}>
         Review changes
       </Button>
       <Dialog

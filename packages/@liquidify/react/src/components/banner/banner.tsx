@@ -402,6 +402,7 @@ export const Banner = ({
               const actionRole = action.role ?? "default"
               return (
                 <Button
+                  aria-label={action.label}
                   key={action.id}
                   variant="plain"
                   role={actionRole === "default" ? undefined : actionRole}

@@ -5,9 +5,9 @@ import "./styles.css";
 export default function App() {
   return (
     <main>
-      <Button variant="borderedProminent">Enabled</Button>
-      <Button variant="borderedProminent" disabled>Disabled</Button>
-      <Button variant="borderedProminent" leadingIcon={<Icon name="bookmark" />}>Icon</Button>
+      <Button aria-label="Enabled" variant="borderedProminent">Enabled</Button>
+      <Button aria-label="Disabled" variant="borderedProminent" disabled>Disabled</Button>
+      <Button aria-label="Icon" variant="borderedProminent" leadingIcon={<Icon name="bookmark" />}>Icon</Button>
     </main>
   );
 }

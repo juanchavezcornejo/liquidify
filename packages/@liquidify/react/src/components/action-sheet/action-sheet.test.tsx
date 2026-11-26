@@ -50,7 +50,7 @@ describe("ActionSheet — curated Button trigger forwards Slot-merged ARIA/data"
     render(
       <ActionSheet
         aria-label="Show actions"
-        trigger={<Button>Show actions</Button>}
+        trigger={<Button aria-label="Show actions">Show actions</Button>}
         actions={[{ id: "photo", label: "Take Photo" }]}
       />,
     )
@@ -65,7 +65,7 @@ describe("ActionSheet — curated Button trigger forwards Slot-merged ARIA/data"
     render(
       <ActionSheet
         aria-label="Show actions"
-        trigger={<Button>Show actions</Button>}
+        trigger={<Button aria-label="Show actions">Show actions</Button>}
         actions={[{ id: "photo", label: "Take Photo" }]}
       />,
     )

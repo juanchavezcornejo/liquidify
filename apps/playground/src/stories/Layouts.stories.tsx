@@ -157,7 +157,7 @@ export const MinimizeCustomRegions: Story = {
           scrollBehavior={behavior}
           minimize={{ disabled, resetKey: route }}
           showCompactNavigation={false}
-          navigation={<Button>Home</Button>}
+          navigation={<Button aria-label="Home">Home</Button>}
           bottomBar={{
             center: (
               <MinimizableBarRegion
@@ -179,12 +179,21 @@ export const MinimizeCustomRegions: Story = {
           aria-label="Example settings"
           style={{ position: "fixed", top: "35%", right: 16, display: "grid", gap: 8 }}
         >
-          <Button onClick={() => setBehavior((value) => (value === "minimize" ? "pinned" : "minimize"))}>
+          <Button
+            aria-label="Toggle pinned"
+            onClick={() => setBehavior((value) => (value === "minimize" ? "pinned" : "minimize"))}
+          >
             Toggle pinned
           </Button>
-          <Button onClick={() => setDisabled((value) => !value)}>Toggle suspension</Button>
-          <Button onClick={() => setRoute((value) => value + 1)}>Change route</Button>
-          <Button onClick={() => setShort((value) => !value)}>Toggle short content</Button>
+          <Button aria-label="Toggle suspension" onClick={() => setDisabled((value) => !value)}>
+            Toggle suspension
+          </Button>
+          <Button aria-label="Change route" onClick={() => setRoute((value) => value + 1)}>
+            Change route
+          </Button>
+          <Button aria-label="Toggle short content" onClick={() => setShort((value) => !value)}>
+            Toggle short content
+          </Button>
         </fieldset>
       </>
     )

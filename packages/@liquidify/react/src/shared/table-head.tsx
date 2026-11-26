@@ -76,7 +76,12 @@ export function TableHead<T>({
             aria-sort={sort[0]?.columnId === column.id ? sort[0].direction : undefined}
           >
             {column.sortable && columnHeaders !== "hidden" ? (
-              <Button className="lq-table-sort" variant="plain" onClick={(event) => sortColumn(column, event.shiftKey)}>
+              <Button
+                aria-label={`${column.label}${sort.find((entry) => entry.columnId === column.id)?.direction === "ascending" ? " ↑" : sort.find((entry) => entry.columnId === column.id)?.direction === "descending" ? " ↓" : ""}`}
+                className="lq-table-sort"
+                variant="plain"
+                onClick={(event) => sortColumn(column, event.shiftKey)}
+              >
                 <TextLabel color="inherit" weight="semibold">
                   {column.header}
                 </TextLabel>{" "}

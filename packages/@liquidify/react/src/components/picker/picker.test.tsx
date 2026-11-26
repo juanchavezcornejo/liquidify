@@ -1921,5 +1921,5 @@ describe("Picker radioGroup — labels via Text (ADR-0028)", () => {
 })
 
 describeSegmentedControlContract("Picker segmented", (props) => (
-  <Picker variant="segmented" aria-label="Shared segments" {...props} />
+  <Picker variant="segmented" {...props} aria-label="Shared segments" />
 ))

@@ -91,7 +91,7 @@ afterEach(() => {
 })
 
 const NAME = { name: "Volume" }
-const labelled = (extra?: Record<string, unknown>) => <Slider aria-label="Volume" {...extra} />
+const labelled = (extra?: Record<string, unknown>) => <Slider {...extra} aria-label="Volume" />
 
 // ---------------------------------------------------------------------------
 // 1. ARIA slider contract — <div role="slider"> + value attributes

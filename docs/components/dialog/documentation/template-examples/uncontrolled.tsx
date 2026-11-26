@@ -10,7 +10,7 @@ export default function Example() {
 
   return (
     <div className="dialog-example" data-doc-example data-preview="overlay">
-      <Button variant="bordered" onClick={() => setMounted(true)}>Show reminder</Button>
+      <Button aria-label="Show reminder" variant="bordered" onClick={() => setMounted(true)}>Show reminder</Button>
       <p role="status">{result}</p>
       {mounted && (
         <Dialog

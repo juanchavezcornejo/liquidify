@@ -13,7 +13,11 @@ const meta = {
   component: AppBar,
   args: {
     placement: "top",
-    slots: { start: <Button>Back</Button>, center: <TextField aria-label="Search" />, end: <Button>Done</Button> },
+    slots: {
+      start: <Button aria-label="Back">Back</Button>,
+      center: <TextField aria-label="Search" />,
+      end: <Button aria-label="Done">Done</Button>,
+    },
   },
 } satisfies Meta<typeof AppBar>
 export default meta
@@ -30,9 +34,17 @@ export const DisabledControls: StoryObj<typeof meta> = {
   ...Default,
   args: {
     slots: {
-      start: <Button disabled>Back</Button>,
+      start: (
+        <Button aria-label="Back" disabled>
+          Back
+        </Button>
+      ),
       center: <TextField disabled aria-label="Search" />,
-      end: <Button disabled>Done</Button>,
+      end: (
+        <Button aria-label="Done" disabled>
+          Done
+        </Button>
+      ),
     },
   },
 }

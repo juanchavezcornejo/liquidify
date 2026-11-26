@@ -5,7 +5,7 @@ import "./styles.css";
 export default function App() {
   return (
     <main>
-      <Button variant="borderedProminent">Save changes</Button>
+      <Button aria-label="Save changes" variant="borderedProminent">Save changes</Button>
     </main>
   );
 }

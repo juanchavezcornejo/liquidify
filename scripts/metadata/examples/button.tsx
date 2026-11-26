@@ -3,7 +3,7 @@ import "@liquidify/react/styles.css"
 
 export function SaveAction() {
   return (
-    <Button variant="borderedProminent" tint="indigo" onClick={() => undefined}>
+    <Button aria-label="Save changes" variant="borderedProminent" tint="indigo" onClick={() => undefined}>
       Save changes
     </Button>
   )

@@ -11,8 +11,8 @@ export default function Example() {
   return (
     <div className="dialog-example" data-doc-example data-preview="overlay">
       <div className="dialog-example-actions">
-        <Button variant="bordered" onClick={() => { setDismissible(true); setOpen(true) }}>Allow Escape and outside click</Button>
-        <Button variant="bordered" onClick={() => { setDismissible(false); setOpen(true) }}>Require an action</Button>
+        <Button aria-label="Allow Escape and outside click" variant="bordered" onClick={() => { setDismissible(true); setOpen(true) }}>Allow Escape and outside click</Button>
+        <Button aria-label="Require an action" variant="bordered" onClick={() => { setDismissible(false); setOpen(true) }}>Require an action</Button>
       </div>
       <Dialog
         size="small"

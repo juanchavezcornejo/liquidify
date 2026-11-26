@@ -106,7 +106,8 @@ export interface ButtonProps
   readonly href?: never
   readonly target?: never
   /**
-   * The visible label and accessible name for the button. Optional.
+   * Optional visible content for the button. Supply its accessible name through
+   * the required `aria-label`, including this visible action text.
    * Single line of text (or icon + text via `leadingIcon` / `trailingIcon` slots).
    *
    * children role: `label` (charter §8) — token parity (see spec.md § Tokens);
@@ -217,10 +218,10 @@ export interface ButtonProps
    * Optional leading glyph rendered before the label (e.g. an `<Icon>`).
    * Pairs with `trailingIcon` to frame the label on left and right.
    *
-   * When present alongside no visible text (icon-only mode), an accessible name
-   * **must** be supplied via {@link ButtonProps."aria-label" | aria-label} or
-   * {@link ButtonProps."aria-labelledby" | aria-labelledby} (or an associated
-   * `<label>`). An icon-only button with no accessible name is not perceivable
+   * Every Button requires {@link ButtonProps."aria-label" | aria-label},
+   * including icon-only controls. A caller may also supply
+   * {@link ButtonProps."aria-labelledby" | aria-labelledby} with native naming
+   * precedence. An icon-only button with no accessible name is not perceivable
    * to screen-reader users and violates WCAG 2.1 SC 1.1.1 (ADR-0019).
    */
   readonly leadingIcon?: ReactNode
@@ -229,20 +230,22 @@ export interface ButtonProps
    * Optional trailing glyph rendered after the label.
    * Pairs with `leadingIcon` to frame the label on left and right.
    *
-   * When present alongside no visible text (icon-only mode), an accessible name
-   * **must** be supplied via {@link ButtonProps."aria-label" | aria-label} or
-   * {@link ButtonProps."aria-labelledby" | aria-labelledby} (or an associated
-   * `<label>`). An icon-only button with no accessible name is not perceivable
+   * Every Button requires {@link ButtonProps."aria-label" | aria-label},
+   * including icon-only controls. A caller may also supply
+   * {@link ButtonProps."aria-labelledby" | aria-labelledby} with native naming
+   * precedence. An icon-only button with no accessible name is not perceivable
    * to screen-reader users and violates WCAG 2.1 SC 1.1.1 (ADR-0019).
    */
   readonly trailingIcon?: ReactNode
 
   /**
-   * Accessible name — **REQUIRED** for an icon-only button (no visible text).
+   * Required accessible name for every Button root, including visible-label,
+   * anchor and `asChild` forms. Include the visible action text in this name.
    * Sets the native `aria-label` attribute on the rendered element.
-   * Alternative to `aria-labelledby` for labelling buttons that have no visible text.
+   * `aria-labelledby` retains native naming precedence but does not replace
+   * this required prop in the public TypeScript contract.
    */
-  readonly "aria-label"?: string
+  readonly "aria-label": string
 
   /**
    * Accessible name by reference — alternative to `aria-label`.
@@ -315,6 +318,8 @@ export interface ButtonAnchorProps
   readonly as: "a"
   readonly asChild?: false
   readonly href: string
+  /** Required accessible name; native anchor attributes otherwise make it optional. */
+  readonly "aria-label": string
   readonly ref?: Ref<HTMLAnchorElement>
   readonly children?: ReactNode
   readonly className?: string

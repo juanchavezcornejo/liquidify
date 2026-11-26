@@ -17,7 +17,7 @@ export function App() {
         }}
       >
         <h1>Liquidify starter</h1>
-        <Button>Liquid Glass</Button>
+        <Button aria-label="Liquid Glass">Liquid Glass</Button>
       </main>
     </Theme>
   )

@@ -25,7 +25,7 @@ A single focusable element composed of:
   `leadingIcon` and `trailingIcon` typed props place an icon at the start or
   end of the slot (or solo, if `children` is omitted). Icon-only mode (no text
   `children`, one icon, no `trailingIcon` alone) requires an accessible name via
-  `aria-label` or `aria-labelledby` to satisfy WCAG 2.1 Success Criterion 1.1.1.
+  `aria-label` to satisfy the required public naming contract. `aria-labelledby` remains supported with native naming precedence.
 - Optional loading spinner (replaces interaction, not the content slot)
 - Focus ring (a CSS `outline` with an `outline-offset` transparent gap)
 
@@ -90,8 +90,8 @@ label. `tint` recolours both the fill and the label across the full palette
 | *(web-only, no SwiftUI analogue)* | `className` | Inherited surface axis (`LiquidBaseProps`) — merges into the glass class. |
 | *(web-only — D4 Slot composition)* | `asChild` | Discriminant: `false`/omitted renders `<button>`; `true` merges the surface onto the single element child instead (e.g. an `<a>`). |
 | *(no SwiftUI analogue — refs)* | `ref` | Typed to the charter-declared target: `Ref<HTMLButtonElement>` when `asChild` is `false`/omitted (native `<button>`); the child's own element type via Slot merge when `asChild` is `true` (charter §4). |
-| `Label(_:systemImage:)` | `leadingIcon` / `trailingIcon` | Icon placement either side of the label; icon-only mode requires `aria-label`/`aria-labelledby` (ADR-0019). |
-| *(web-only, accessibility)* | `aria-label` / `aria-labelledby` | Accessible-name overrides for icon-only Buttons. |
+| `Label(_:systemImage:)` | `leadingIcon` / `trailingIcon` | Icon placement either side of the label; every Button requires `aria-label`, including icon-only mode (ADR-0019). |
+| *(web-only, accessibility)* | `aria-label` / `aria-labelledby` | Required `aria-label` for every Button; optional `aria-labelledby` retains native naming precedence. |
 
 **Controlled-triad splits:** none (ADR-0015). Button has no `value` / `checked`
 and no `onChange` — it is a stateless command control, not a value control.
@@ -176,6 +176,10 @@ holds on touch.
 
 ## Accessibility
 
+### Required accessible names
+
+Every public Button requires `aria-label: string`, including native, anchor and `asChild` forms and controls with visible text. Include the visible action text in the accessible name. `aria-labelledby` retains native naming precedence but does not replace the required prop. This is a breaking TypeScript contract; no new runtime exception is introduced. The loading status remains unfocusable and retains its existing label.
+
 - WAI-ARIA: implicit role `button` via `<button>`. The `role` prop is the
   SwiftUI action role (`destructive` / `cancel`), surfaced as `data-role` for
   styling only — it is NOT the ARIA `role` attribute and adds no ARIA semantics;
@@ -186,8 +190,9 @@ holds on touch.
   and STAYS focusable, so assistive tech can still perceive and reach the
   disabled control. Loading uses `aria-busy="true"` and keeps focusability in
   every mode.
-- Label is the accessible name; `aria-label` / `aria-labelledby` supplies it in
-  icon-only mode (no text `children`).
+- Every Button requires `aria-label`, including visible-text, anchor and Slot
+  forms. The name includes the visible action text; `aria-labelledby` retains
+  native naming precedence without replacing the required prop.
 - Focus ring meets WCAG 2.2 SC 2.4.13 minimum thickness on `:focus-visible`
   as a CSS `outline` with an `outline-offset` gap: a 2px transparent gap (the
   page shows through, a small margin) then a 2px ring — 4px total outside the

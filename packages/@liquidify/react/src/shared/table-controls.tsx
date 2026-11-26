@@ -53,6 +53,7 @@ export function TableColumnControls<T>({
             <Text>{labels.showColumn(column.label)}</Text>
           </label>
           <Button
+            aria-label={labels.moveColumn(column.label, "earlier")}
             variant="plain"
             disabled={
               index === 0 ||
@@ -64,6 +65,7 @@ export function TableColumnControls<T>({
             {labels.moveColumn(column.label, "earlier")}
           </Button>
           <Button
+            aria-label={labels.moveColumn(column.label, "later")}
             variant="plain"
             disabled={
               index === ordered.length - 1 ||

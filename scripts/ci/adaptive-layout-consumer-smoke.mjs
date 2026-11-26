@@ -40,6 +40,27 @@ try {
   }
   const installed = join(scratch, "node_modules/@liquidify/react")
   const manifest = JSON.parse(readFileSync(join(installed, "package.json"), "utf8"))
+  // Import the actual tarballs directly in Node, before a bundler can strip CSS.
+  // A root re-export must not make Button evaluate an unrelated stylesheet.
+  execFileSync(
+    process.execPath,
+    [
+      "--input-type=module",
+      "-e",
+      `
+      import assert from "node:assert/strict"
+      import { createElement } from "react"
+      import { renderToString } from "react-dom/server"
+      for (const entry of ["@liquidify/react", "@liquidify/react/button"]) {
+        const { Button } = await import(entry)
+        const html = renderToString(createElement(Button, { "aria-label": "Save document" }, "Save document"))
+        assert.match(html, /aria-label="Save document"/)
+        assert.match(html, /type="button"/)
+      }
+    `,
+    ],
+    { cwd: scratch, stdio: "inherit" },
+  )
   for (const name of [
     "navigation-split-view",
     "app-bar",
@@ -66,7 +87,7 @@ import { ExpandableBarRegion } from "@liquidify/react/expandable-bar-region"
 function ReadContext() {
   const layout = useAdaptiveLayoutContext()
   assert.equal(layout?.topBarState, "minimized")
-  return <AppBar placement="top" slots={{ center: <MinimizableBarRegion expandLabel="Restore" items={[{ id: "edit", content: <Button>Edit</Button> }]} /> }} />
+  return <AppBar placement="top" slots={{ center: <MinimizableBarRegion expandLabel="Restore" items={[{ id: "edit", content: <Button aria-label="Edit">Edit</Button> }]} /> }} />
 }
 function Mixed() {
   const rootRef = useRef<HTMLElement>(null)

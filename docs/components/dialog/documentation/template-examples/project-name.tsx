@@ -14,7 +14,7 @@ export default function Example() {
 
   return (
     <div className="dialog-example" data-doc-example data-preview="overlay">
-      <Button variant="bordered" onClick={() => { setName("Untitled project"); setOpen(true) }}>New project</Button>
+      <Button aria-label="New project" variant="bordered" onClick={() => { setName("Untitled project"); setOpen(true) }}>New project</Button>
       <p role="status">{result}</p>
       <Dialog
         size="small"

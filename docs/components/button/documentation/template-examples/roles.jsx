@@ -5,9 +5,9 @@ import "./styles.css";
 export default function App() {
   return (
     <main>
-      <Button variant="bordered">Default</Button>
-      <Button variant="bordered" role="destructive">Delete</Button>
-      <Button variant="bordered" role="cancel">Cancel</Button>
+      <Button aria-label="Default" variant="bordered">Default</Button>
+      <Button aria-label="Delete" variant="bordered" role="destructive">Delete</Button>
+      <Button aria-label="Cancel" variant="bordered" role="cancel">Cancel</Button>
     </main>
   );
 }

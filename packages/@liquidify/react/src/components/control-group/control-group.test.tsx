@@ -33,16 +33,16 @@ describe("ControlGroup", () => {
   it("keeps separators enabled by default and makes them optional", () => {
     const { rerender } = render(
       <ControlGroup>
-        <Button>Undo</Button>
-        <Button>Redo</Button>
+        <Button aria-label="Undo">Undo</Button>
+        <Button aria-label="Redo">Redo</Button>
       </ControlGroup>,
     )
     expect(screen.getByRole("group")).toHaveAttribute("data-separators", "true")
     expect(screen.getByRole("group")).not.toHaveAttribute("data-prominent")
     rerender(
       <ControlGroup separators={false} prominent>
-        <Button>Undo</Button>
-        <Button>Redo</Button>
+        <Button aria-label="Undo">Undo</Button>
+        <Button aria-label="Redo">Redo</Button>
       </ControlGroup>,
     )
     expect(screen.getByRole("group")).toHaveAttribute("data-separators", "false")
@@ -68,14 +68,18 @@ describe("ControlGroup", () => {
   it("prominent: does not enlarge for cancelled, loading, disabled or non-action clicks", () => {
     const { container } = render(
       <ControlGroup prominent>
-        <Button onClick={(e) => e.preventDefault()}>Cancel</Button>
+        <Button aria-label="Cancel" onClick={(e) => e.preventDefault()}>
+          Cancel
+        </Button>
         <Button loading aria-label="Loading">
           Loading
         </Button>
-        <Button disabled>Disabled</Button>
+        <Button aria-label="Disabled" disabled>
+          Disabled
+        </Button>
         <span>Content</span>
         <ControlGroup>
-          <Button>Nested</Button>
+          <Button aria-label="Nested">Nested</Button>
         </ControlGroup>
       </ControlGroup>,
     )
@@ -98,8 +102,8 @@ describe("ControlGroup", () => {
     const ref = createRef<HTMLFieldSetElement>()
     render(
       <ControlGroup label="History" ref={ref} className="custom">
-        <Button>Undo</Button>
-        <Button>Redo</Button>
+        <Button aria-label="Undo">Undo</Button>
+        <Button aria-label="Redo">Redo</Button>
       </ControlGroup>,
     )
     const group = screen.getByRole("group", { name: "History" })
@@ -115,8 +119,11 @@ describe("ControlGroup", () => {
     const redo = vi.fn()
     render(
       <ControlGroup aria-label="History">
-        <Button onClick={undo}>Undo</Button>
+        <Button aria-label="Undo" onClick={undo}>
+          Undo
+        </Button>
         <Button
+          aria-label="Redo"
           onClick={(event) => {
             ;((e) => e.preventDefault())(event)
             if (!event.defaultPrevented) redo()
@@ -137,9 +144,15 @@ describe("ControlGroup", () => {
     const press = vi.fn()
     render(
       <ControlGroup aria-label="History">
-        <Button onClick={press}>Undo</Button>
-        <Button disabled>Unavailable</Button>
-        <Button onClick={press}>Redo</Button>
+        <Button aria-label="Undo" onClick={press}>
+          Undo
+        </Button>
+        <Button aria-label="Unavailable" disabled>
+          Unavailable
+        </Button>
+        <Button aria-label="Redo" onClick={press}>
+          Redo
+        </Button>
       </ControlGroup>,
     )
     await user.tab()
@@ -153,12 +166,16 @@ describe("ControlGroup", () => {
 
   it("inherits size and tint through wrappers without replacing child refs or handlers", () => {
     const ref = createRef<HTMLButtonElement>()
-    const Wrapped = () => <Button ref={ref}>Wrapped</Button>
+    const Wrapped = () => (
+      <Button aria-label="Wrapped" ref={ref}>
+        Wrapped
+      </Button>
+    )
     render(
       <ControlGroup size="large" tint="indigo">
         <Fragment key="actions">
           <Wrapped />
-          <Button size="small" tint="red" variant="bordered">
+          <Button aria-label="Override" size="small" tint="red" variant="bordered">
             Override
           </Button>
         </Fragment>
@@ -178,12 +195,16 @@ describe("ControlGroup", () => {
     const press = vi.fn()
     const content = (
       <>
-        <Button disabled={false} onClick={press}>
+        <Button aria-label="Undo" disabled={false} onClick={press}>
           Undo
         </Button>
-        <Button disabled>Redo</Button>
+        <Button aria-label="Redo" disabled>
+          Redo
+        </Button>
         <ControlGroup disabled={false}>
-          <Button onClick={press}>Nested</Button>
+          <Button aria-label="Nested" onClick={press}>
+            Nested
+          </Button>
         </ControlGroup>
         <button type="button">Native</button>
       </>
@@ -205,7 +226,7 @@ describe("ControlGroup", () => {
     const click = vi.fn()
     render(
       <ControlGroup disabled>
-        <Button asChild onClick={press}>
+        <Button aria-label="Open" asChild onClick={press}>
           <a href="/destination" onClick={click}>
             Open
           </a>
@@ -222,7 +243,7 @@ describe("ControlGroup", () => {
   it.each([undefined, null, false, true, ""])("does not render a dangling label for %s", (label) => {
     render(
       <ControlGroup label={label}>
-        <Button>Undo</Button>
+        <Button aria-label="Undo">Undo</Button>
       </ControlGroup>,
     )
     expect(screen.getByRole("group")).not.toHaveAttribute("aria-labelledby")
@@ -234,7 +255,7 @@ describe("ControlGroup", () => {
         <span id="name">External</span>
         <span id="description">History actions</span>
         <ControlGroup label="Visible" aria-label="Hidden" aria-labelledby="name" aria-describedby="description">
-          <Button>Undo</Button>
+          <Button aria-label="Undo">Undo</Button>
         </ControlGroup>
       </>,
     )
@@ -244,7 +265,7 @@ describe("ControlGroup", () => {
   it("supports aria-label without an automatic labelledby overriding it", () => {
     render(
       <ControlGroup label="Visible" aria-label="Hidden">
-        <Button>Undo</Button>
+        <Button aria-label="Undo">Undo</Button>
       </ControlGroup>,
     )
     expect(screen.getByRole("group", { name: "Hidden" })).not.toHaveAttribute("aria-labelledby")
@@ -253,14 +274,14 @@ describe("ControlGroup", () => {
   it("routes number labels through TextLabel and preserves custom label nodes", () => {
     const { rerender } = render(
       <ControlGroup label={0} labelProps={{ weight: "bold" }}>
-        <Button>Undo</Button>
+        <Button aria-label="Undo">Undo</Button>
       </ControlGroup>,
     )
     expect(screen.getByRole("group", { name: "0" })).toBeInTheDocument()
     expect(screen.getByText("0")).toHaveClass("lq-text")
     rerender(
       <ControlGroup label={<span>Custom</span>}>
-        <Button>Undo</Button>
+        <Button aria-label="Undo">Undo</Button>
       </ControlGroup>,
     )
     expect(screen.getByRole("group", { name: "Custom" })).toBeInTheDocument()
@@ -272,10 +293,10 @@ describe("ControlGroup", () => {
       <>
         <ControlGroup size="small" tint="green">
           <ControlGroup>
-            <Button>Inner</Button>
+            <Button aria-label="Inner">Inner</Button>
           </ControlGroup>
         </ControlGroup>
-        <Button>Outside</Button>
+        <Button aria-label="Outside">Outside</Button>
       </>,
     )
     expect(screen.getByRole("button", { name: "Inner" })).toHaveAttribute("data-size", "small")
@@ -288,8 +309,8 @@ describe("ControlGroup", () => {
   it("has no unit axe violations", async () => {
     const { container } = render(
       <ControlGroup label="History">
-        <Button>Undo</Button>
-        <Button>Redo</Button>
+        <Button aria-label="Undo">Undo</Button>
+        <Button aria-label="Redo">Redo</Button>
       </ControlGroup>,
     )
     expect(await runAxeUnit(container)).toEqual([])

@@ -36,7 +36,7 @@ const LiveProgress = () => {
         {Math.round(value * 100)}%
       </ProgressIndicator>
       <Row gap="var(--lq-space-8)" align="center">
-        <Button variant="bordered" onClick={next}>
+        <Button aria-label="Advance" variant="bordered" onClick={next}>
           Advance
         </Button>
         <Caption>{Math.round(value * 100)}%</Caption>

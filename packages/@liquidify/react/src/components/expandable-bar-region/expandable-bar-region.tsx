@@ -2,10 +2,9 @@
 
 import { GlassPrimitive } from "@liquidify/glass"
 import { GlassMorphGroup, GlassMorphItem } from "@liquidify/motion/react"
+import { type HTMLAttributes, type ReactNode, type Ref, useId, useLayoutEffect, useRef } from "react"
 import type { ControlProps } from "../../liquid-component-props"
 import type { AdaptiveRegionTriggerProps } from "../../shared/adaptive-region-trigger"
-import "@liquidify/motion/morph.css"
-import { type HTMLAttributes, type ReactNode, type Ref, useId, useLayoutEffect, useRef } from "react"
 import { useForwardedRef } from "../../shared/merge-refs"
 import { useControllableState } from "../../shared/use-controllable-state"
 import { Button } from "../button/button"

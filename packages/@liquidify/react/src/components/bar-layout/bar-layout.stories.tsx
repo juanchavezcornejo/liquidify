@@ -7,7 +7,11 @@ import { BarLayout } from "./bar-layout"
 const meta = {
   title: "Presentational/BarLayout",
   component: BarLayout,
-  args: { start: <Button>Back</Button>, center: <TextField aria-label="Search" />, end: <Button>Done</Button> },
+  args: {
+    start: <Button aria-label="Back">Back</Button>,
+    center: <TextField aria-label="Search" />,
+    end: <Button aria-label="Done">Done</Button>,
+  },
 } satisfies Meta<typeof BarLayout>
 export default meta
 export const Default: StoryObj<typeof meta> = {
@@ -22,8 +26,16 @@ export const Default: StoryObj<typeof meta> = {
 export const DisabledControls: StoryObj<typeof meta> = {
   ...Default,
   args: {
-    start: <Button disabled>Back</Button>,
+    start: (
+      <Button aria-label="Back" disabled>
+        Back
+      </Button>
+    ),
     center: <TextField disabled aria-label="Search" />,
-    end: <Button disabled>Done</Button>,
+    end: (
+      <Button aria-label="Done" disabled>
+        Done
+      </Button>
+    ),
   },
 }

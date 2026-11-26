@@ -22,12 +22,12 @@ afterEach(cleanup)
 describe("asChild typed rejection (A15)", () => {
   it("Button accepts asChild (the one Slot-wired control)", () => {
     render(
-      <Button asChild>
-        <a href="/next">Link</a>
+      <Button aria-label="Next page" asChild>
+        <a href="/next">Next page</a>
       </Button>,
     )
     // Button merges its surface onto the <a> child instead of a <button>.
-    expect(screen.getByRole("link", { name: "Link" }).tagName).toBe("A")
+    expect(screen.getByRole("link", { name: "Next page" }).tagName).toBe("A")
   })
 
   it("the other controls reject asChild at the type level and ignore it at runtime", () => {

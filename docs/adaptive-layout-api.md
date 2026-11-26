@@ -15,7 +15,7 @@ export function Workspace() {
     <NavigationSplitView
       title="Workspace"
       topBar={{ center: <TextField aria-label="Search" /> }}
-      bottomBar={{ end: <Button onClick={() => console.log("Done")}>Done</Button> }}
+      bottomBar={{ end: <Button aria-label="Done" onClick={() => console.log("Done")}>Done</Button> }}
     >
       <p>Your content</p>
     </NavigationSplitView>
@@ -32,9 +32,11 @@ and [sidebar visibility](https://developer.apple.com/documentation/swiftui/navig
 
 Root imports use the aggregate stylesheet. Dedicated subpaths are also available:
 `@liquidify/react/navigation-split-view`, `/app-bar`, `/bar-layout`,
-`/minimizable-bar-region`, and `/expandable-bar-region`. Each entry includes its
-composed CSS; morph regions import `@liquidify/motion/morph.css`. Use one version
-of the packages. Mixed root/subpath composition shares the same context identity.
+`/minimizable-bar-region`, and `/expandable-bar-region`. Each entry emits its
+composed CSS. Load morph styling through the aggregate stylesheet
+`@liquidify/react/styles.css`; JavaScript imports remain usable in plain Node
+rendering. Use one version of the packages. Mixed root/subpath composition
+shares the same context identity.
 
 ## Slots and independent state
 
@@ -113,8 +115,8 @@ coordinates their state. Child activation never automatically closes a group.
 
 ```tsx
 <ExpandableBarRegion label="Actions" side="top" items={[
-  { id: "toggle", content: <Button onClick={toggleSaved}>Toggle saved</Button> },
-  { id: "finish", content: ({ close }) => <Button onClick={() => {
+  { id: "toggle", content: <Button aria-label="Toggle saved" onClick={toggleSaved}>Toggle saved</Button> },
+  { id: "finish", content: ({ close }) => <Button aria-label="Done" onClick={() => {
     finishEditing()
     close()
   }}>Done</Button> },
@@ -165,7 +167,7 @@ export function CustomShell() {
         <AppBar {...layout.getBarProps("bottom")} placement="bottom"
           className="my-bottom-bar"
           hidden={layout.bottomBarState === "hidden"}
-          slots={{ center: <Button>My action</Button> }} />
+          slots={{ center: <Button aria-label="My action">My action</Button> }} />
       </section>
     </AdaptiveLayoutProvider>
   )

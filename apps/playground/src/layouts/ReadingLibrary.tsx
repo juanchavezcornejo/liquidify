@@ -120,6 +120,7 @@ export function ReadingLibrary({
     <nav className="lq-adaptive-destinations" aria-label="Primary">
       {destinations.map(({ label, icon }) => (
         <Button
+          aria-label={label}
           key={label}
           variant={destination === label ? "borderedProminent" : "plain"}
           leadingIcon={<Icon name={icon} />}
@@ -214,6 +215,7 @@ export function ReadingLibrary({
                 />
               ) : (
                 <Button
+                  aria-label="Done"
                   variant="glass"
                   onClick={() => {
                     setSelected(null)
@@ -247,7 +249,7 @@ export function ReadingLibrary({
       sidebar={
         <Sidebar aria-label="Library sidebar" value={destination} onChange={navigate}>
           {destinations.map(({ label, icon }) => (
-            <Sidebar.Item key={label} value={label} icon={<Icon name={icon} />}>
+            <Sidebar.Item aria-label={label} key={label} value={label} icon={<Icon name={icon} />}>
               {label}
             </Sidebar.Item>
           ))}

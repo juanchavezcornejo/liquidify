@@ -43,7 +43,7 @@ const compassGlyph = (
 const meta = {
   title: "Controls/Link",
   component: Link,
-  args: { href: "https://developer.apple.com" },
+  args: { href: "https://developer.apple.com", "aria-label": "Link" },
   argTypes: {
     variant: {
       control: "select",
@@ -101,15 +101,15 @@ const renderPage: Story["render"] = (rawArgs) => {
         <Stack gap="var(--lq-space-8)">
           <Text>
             Read the{" "}
-            <Link {...args} variant="inline">
+            <Link {...args} aria-label="documentation" variant="inline">
               documentation
             </Link>{" "}
             before you begin, then jump to the{" "}
-            <Link {...args} variant="inline" tint="pink">
+            <Link {...args} aria-label="API reference" variant="inline" tint="pink">
               API reference
             </Link>{" "}
             or open it in a{" "}
-            <Link {...args} variant="inline" target="_blank">
+            <Link {...args} aria-label="new tab" variant="inline" target="_blank">
               new tab
             </Link>
             .
@@ -127,7 +127,7 @@ const renderPage: Story["render"] = (rawArgs) => {
         <Row gap="var(--lq-space-16)">
           {VARIANTS.map((variant) => (
             <Stack key={variant} gap="var(--lq-space-8)" align="center">
-              <Link {...args} variant={variant}>
+              <Link {...args} aria-label="Visit" variant={variant}>
                 Visit
               </Link>
               <Caption>{variant}</Caption>
@@ -140,7 +140,7 @@ const renderPage: Story["render"] = (rawArgs) => {
         title="States & Content"
         details="The bordered surface disabled — aria-disabled, navigation + handlers suppressed."
       >
-        <Link {...args} variant="bordered" disabled>
+        <Link {...args} aria-label="Disabled" variant="bordered" disabled>
           Disabled
         </Link>
       </StoryBlock>
@@ -152,7 +152,7 @@ const renderPage: Story["render"] = (rawArgs) => {
         <Row gap="var(--lq-space-16)">
           {SIZES.map((size) => (
             <Stack key={size} gap="var(--lq-space-8)" align="center">
-              <Link {...args} variant="bordered" size={size}>
+              <Link {...args} aria-label="Visit" variant="bordered" size={size}>
                 Visit
               </Link>
               <Caption>{size}</Caption>
@@ -165,7 +165,7 @@ const renderPage: Story["render"] = (rawArgs) => {
         <Row gap="var(--lq-space-16)">
           {LIQUID_COLORS.map((tint) => (
             <Stack key={tint} gap="var(--lq-space-8)" align="center">
-              <Link {...args} variant="glassProminent" tint={tint}>
+              <Link {...args} aria-label="Visit" variant="glassProminent" tint={tint}>
                 Visit
               </Link>
               <Caption>{tint}</Caption>
@@ -180,7 +180,7 @@ const renderPage: Story["render"] = (rawArgs) => {
         <Row gap="var(--lq-space-16)">
           {LIQUID_COLORS.map((tint) => (
             <Stack key={tint} gap="var(--lq-space-8)" align="center">
-              <Link {...args} variant="translucent" tint={tint}>
+              <Link {...args} aria-label="Visit" variant="translucent" tint={tint}>
                 Visit
               </Link>
               <Caption>{tint}</Caption>
@@ -198,13 +198,23 @@ const renderPage: Story["render"] = (rawArgs) => {
       >
         <Row gap="var(--lq-space-16)">
           <Stack gap="var(--lq-space-8)" align="center">
-            <Link {...args} variant="bordered" leadingIcon={<Icon glyph={compassGlyph} name="safari" />}>
+            <Link
+              {...args}
+              aria-label="Docs"
+              variant="bordered"
+              leadingIcon={<Icon glyph={compassGlyph} name="safari" />}
+            >
               Docs
             </Link>
             <Caption>leading</Caption>
           </Stack>
           <Stack gap="var(--lq-space-8)" align="center">
-            <Link {...args} variant="bordered" trailingIcon={<Icon glyph={compassGlyph} name="safari" />}>
+            <Link
+              {...args}
+              aria-label="Open"
+              variant="bordered"
+              trailingIcon={<Icon glyph={compassGlyph} name="safari" />}
+            >
               Open
             </Link>
             <Caption>trailing</Caption>
@@ -229,7 +239,7 @@ export const Default: Story = { render: renderPage }
 
 export const InlineAction: Story = {
   render: () => (
-    <Link as="button" onClick={() => {}}>
+    <Link aria-label="Inline action" as="button" onClick={() => {}}>
       Inline action
     </Link>
   ),

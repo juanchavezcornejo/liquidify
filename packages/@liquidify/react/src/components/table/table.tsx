@@ -462,6 +462,7 @@ export function Table<T = unknown>({ ref, className = "", ...props }: TableProps
       )}
       {moving.length > 0 && (
         <Button
+          aria-label={labels.cancelMove}
           variant="plain"
           onClick={() => {
             setMoving([])

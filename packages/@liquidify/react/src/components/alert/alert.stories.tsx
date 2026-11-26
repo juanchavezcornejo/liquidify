@@ -25,13 +25,13 @@ const AlertGallery = (): React.ReactElement => {
         details="Triggers that present the alert in each content shape — title only, title + message, and a message with a text-field accessory."
       >
         <Row gap="var(--lq-space-12)">
-          <Button variant="bordered" onClick={() => setOpen("simple")}>
+          <Button aria-label="Simple" variant="bordered" onClick={() => setOpen("simple")}>
             Simple
           </Button>
-          <Button variant="bordered" onClick={() => setOpen("titleOnly")}>
+          <Button aria-label="Title only" variant="bordered" onClick={() => setOpen("titleOnly")}>
             Title only
           </Button>
-          <Button variant="bordered" onClick={() => setOpen("field")}>
+          <Button aria-label="With text field" variant="bordered" onClick={() => setOpen("field")}>
             With text field
           </Button>
         </Row>
@@ -42,16 +42,16 @@ const AlertGallery = (): React.ReactElement => {
         details="Default, cancel (bold, the dismiss), and destructive (red) action roles — two side by side and three stacked."
       >
         <Row gap="var(--lq-space-12)">
-          <Button variant="bordered" onClick={() => setOpen("destructive")}>
+          <Button aria-label="Destructive + Cancel" variant="bordered" onClick={() => setOpen("destructive")}>
             Destructive + Cancel
           </Button>
-          <Button variant="bordered" onClick={() => setOpen("three")}>
+          <Button aria-label="Three buttons" variant="bordered" onClick={() => setOpen("three")}>
             Three buttons
           </Button>
-          <Button variant="bordered" onClick={() => setOpen("disabled")}>
+          <Button aria-label="Disabled action" variant="bordered" onClick={() => setOpen("disabled")}>
             Disabled action
           </Button>
-          <Button variant="bordered" onClick={() => setOpen("blocking")}>
+          <Button aria-label="Blocking (no dismiss)" variant="bordered" onClick={() => setOpen("blocking")}>
             Blocking (no dismiss)
           </Button>
         </Row>

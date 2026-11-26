@@ -283,7 +283,9 @@ function RowLifecycleExample() {
   const [expanded, setExpanded] = useState<readonly string[]>(["a"])
   return (
     <>
-      <Button onClick={() => setExpanded([])}>External collapse</Button>
+      <Button aria-label="External collapse" onClick={() => setExpanded([])}>
+        External collapse
+      </Button>
       <Table<Row>
         caption="Lifecycle"
         items={rows}

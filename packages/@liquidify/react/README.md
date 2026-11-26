@@ -21,7 +21,7 @@ import '@liquidify/react/styles.css';
 function App() {
   return (
     <Theme type="dark">
-      <Button variant="borderedProminent">Hello, Liquid Glass</Button>
+      <Button aria-label="Hello, Liquid Glass" variant="borderedProminent">Hello, Liquid Glass</Button>
     </Theme>
   );
 }

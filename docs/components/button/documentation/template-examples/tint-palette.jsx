@@ -6,7 +6,7 @@ export default function App() {
   return (
     <main>
       {LIQUID_COLORS.map((tint) => (
-        <Button key={tint} variant="borderedProminent" tint={tint}>
+        <Button aria-label="Button" key={tint} variant="borderedProminent" tint={tint}>
           Button
         </Button>
       ))}

@@ -27,7 +27,11 @@ const LiveActionSheet = (): React.ReactElement => {
     <Stack gap="var(--lq-space-8)" align="center">
       <ActionSheet
         aria-label="Controlled sheet"
-        trigger={<Button variant="bordered">Controlled sheet</Button>}
+        trigger={
+          <Button aria-label="Controlled sheet" variant="bordered">
+            Controlled sheet
+          </Button>
+        }
         open={open}
         onOpenChange={setOpen}
         actions={[
@@ -50,7 +54,11 @@ const ActionSheetGallery = (): React.ReactElement => (
       <Row gap="var(--lq-space-16)">
         <ActionSheet
           aria-label="Show actions"
-          trigger={<Button variant="bordered">Show actions</Button>}
+          trigger={
+            <Button aria-label="Show actions" variant="bordered">
+              Show actions
+            </Button>
+          }
           actions={[
             { id: "take-photo", label: "Take Photo" },
             { id: "library", label: "Choose from Library" },
@@ -60,7 +68,11 @@ const ActionSheetGallery = (): React.ReactElement => (
         />
         <ActionSheet
           aria-label="Choose an option"
-          trigger={<Button variant="bordered">With visible title &amp; message</Button>}
+          trigger={
+            <Button aria-label="With visible title &amp; message" variant="bordered">
+              With visible title &amp; message
+            </Button>
+          }
           title="Choose an option"
           message="These appear above the buttons."
           titleVisibility="visible"
@@ -80,7 +92,11 @@ const ActionSheetGallery = (): React.ReactElement => (
       <Row gap="var(--lq-space-16)">
         <ActionSheet
           aria-label="Roles"
-          trigger={<Button variant="bordered">Roles</Button>}
+          trigger={
+            <Button aria-label="Roles" variant="bordered">
+              Roles
+            </Button>
+          }
           actions={[
             { id: "duplicate", label: "Duplicate" },
             { id: "move", label: "Move to Album", disabled: true },
@@ -100,7 +116,11 @@ const ActionSheetGallery = (): React.ReactElement => (
           <Stack gap="var(--lq-space-8)" align="center">
             <ActionSheet
               aria-label="Bottom"
-              trigger={<Button variant="bordered">Bottom</Button>}
+              trigger={
+                <Button aria-label="Bottom" variant="bordered">
+                  Bottom
+                </Button>
+              }
               actions={LAYOUT_ACTIONS}
               placement="bottom"
             />
@@ -109,7 +129,11 @@ const ActionSheetGallery = (): React.ReactElement => (
           <Stack gap="var(--lq-space-8)" align="center">
             <ActionSheet
               aria-label="Top"
-              trigger={<Button variant="bordered">Top</Button>}
+              trigger={
+                <Button aria-label="Top" variant="bordered">
+                  Top
+                </Button>
+              }
               actions={LAYOUT_ACTIONS}
               placement="top"
             />
@@ -118,7 +142,11 @@ const ActionSheetGallery = (): React.ReactElement => (
           <Stack gap="var(--lq-space-8)" align="center">
             <ActionSheet
               aria-label="Right"
-              trigger={<Button variant="bordered">Right</Button>}
+              trigger={
+                <Button aria-label="Right" variant="bordered">
+                  Right
+                </Button>
+              }
               actions={LAYOUT_ACTIONS}
               placement="right"
             />
@@ -127,7 +155,11 @@ const ActionSheetGallery = (): React.ReactElement => (
           <Stack gap="var(--lq-space-8)" align="center">
             <ActionSheet
               aria-label="Left"
-              trigger={<Button variant="bordered">Left</Button>}
+              trigger={
+                <Button aria-label="Left" variant="bordered">
+                  Left
+                </Button>
+              }
               actions={LAYOUT_ACTIONS}
               placement="left"
             />

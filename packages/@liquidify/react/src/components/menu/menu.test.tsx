@@ -72,7 +72,7 @@ const SUBMENU_ITEMS: MenuNode[] = [
 ]
 
 const menu = (props: Partial<MenuProps> = {}): ReactElement => (
-  <Menu label="Actions" aria-label="Actions" items={BASIC_ITEMS} {...props} />
+  <Menu label="Actions" items={BASIC_ITEMS} {...props} aria-label="Actions" />
 )
 
 // ---------------------------------------------------------------------------

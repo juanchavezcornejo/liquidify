@@ -31,7 +31,7 @@ import '@liquidify/react/styles.css';
 function App() {
   return (
     <Theme type="dark">
-      <Button variant="borderedProminent">Hello</Button>
+      <Button aria-label="Hello" variant="borderedProminent">Hello</Button>
     </Theme>
   );
 }
@@ -47,7 +47,7 @@ import { Button } from '@liquidify/react';
 function App() {
   return (
     <GlassRoot>
-      <Button variant="primary">Hello</Button>
+      <Button aria-label="Hello" variant="primary">Hello</Button>
     </GlassRoot>
   );
 }

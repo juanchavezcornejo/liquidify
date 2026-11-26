@@ -21,6 +21,7 @@ function semanticElementTypeContracts() {
     Section
   </Text>
   ;<Button
+    aria-label="Docs"
     as="a"
     href="/docs"
     ref={anchor}
@@ -31,6 +32,7 @@ function semanticElementTypeContracts() {
     Docs
   </Button>
   ;<Button
+    aria-label="Save"
     as="button"
     ref={button}
     onClick={(event) => {
@@ -39,30 +41,34 @@ function semanticElementTypeContracts() {
   >
     Save
   </Button>
-  ;<Link as="a" href="/docs" ref={anchor}>
+  ;<Link aria-label="Docs" as="a" href="/docs" ref={anchor}>
     Docs
   </Link>
-  ;<Link as="button" ref={button}>
+  ;<Link aria-label="Action" as="button" ref={button}>
     Action
   </Link>
   // @ts-expect-error An anchor requires a destination.
-  ;<Button as="a">Docs</Button>
+  ;<Button aria-label="Docs" as="a">
+    Docs
+  </Button>
   // @ts-expect-error Slot composition and explicit root selection are exclusive.
-  ;<Button asChild as="button">
+  ;<Button aria-label="Save" asChild as="button">
     <button type="button">Save</button>
   </Button>
   // @ts-expect-error Native button semantics cannot carry a destination.
-  ;<Button as="button" href="/docs">
+  ;<Button aria-label="Save" as="button" href="/docs">
     Save
   </Button>
   // @ts-expect-error Ref follows the selected root.
-  ;<Button as="a" href="/docs" ref={button}>
+  ;<Button aria-label="Docs" as="a" href="/docs" ref={button}>
     Docs
   </Button>
   // @ts-expect-error Explicit link navigation needs a destination.
-  ;<Link as="a">Docs</Link>
+  ;<Link aria-label="Docs" as="a">
+    Docs
+  </Link>
   // @ts-expect-error An action has no destination.
-  ;<Link as="button" href="/docs">
+  ;<Link aria-label="Action" as="button" href="/docs">
     Action
   </Link>
   ;<AppBar
@@ -116,8 +122,10 @@ it("rejects runtime style and HTML injection without removing the engine surface
   render(
     <>
       <Text {...unsupported}>Safe text</Text>
-      <Button {...unsupported}>Safe button</Button>
-      <Link {...unsupported} href="#safe">
+      <Button {...unsupported} aria-label="Safe button">
+        Safe button
+      </Button>
+      <Link {...unsupported} aria-label="Safe link" href="#safe">
         Safe link
       </Link>
     </>,

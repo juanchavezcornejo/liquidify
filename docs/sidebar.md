@@ -20,11 +20,11 @@ import { Icon, Sidebar, TextField } from "@liquidify/react"
     />
   </Sidebar.Header>
   <Sidebar.Section label="Get started">
-    <Sidebar.Item value="overview" href="/docs">
+    <Sidebar.Item aria-label="Overview" value="overview" href="/docs">
       Overview
     </Sidebar.Item>
-    <Sidebar.Group label="Guides" defaultExpanded>
-      <Sidebar.Item value="installation" href="/docs/installation">
+    <Sidebar.Group aria-label="Guides" label="Guides" defaultExpanded>
+      <Sidebar.Item aria-label="Installation" value="installation" href="/docs/installation">
         Installation
       </Sidebar.Item>
     </Sidebar.Group>

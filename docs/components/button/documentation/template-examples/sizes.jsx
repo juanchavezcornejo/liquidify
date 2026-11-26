@@ -5,9 +5,9 @@ import "./styles.css";
 export default function App() {
   return (
     <main>
-      <Button variant="glassProminent" tint="blue" size="small">Small</Button>
-      <Button variant="glassProminent" tint="blue" size="regular">Regular</Button>
-      <Button variant="glassProminent" tint="blue" size="large">Large</Button>
+      <Button aria-label="Small" variant="glassProminent" tint="blue" size="small">Small</Button>
+      <Button aria-label="Regular" variant="glassProminent" tint="blue" size="regular">Regular</Button>
+      <Button aria-label="Large" variant="glassProminent" tint="blue" size="large">Large</Button>
     </main>
   );
 }

@@ -56,7 +56,7 @@ const renderItems = (items: readonly Fixture[]): ReactNode =>
   ))
 
 const tabsWith = (items: readonly Fixture[], props: Partial<TabsProps> = {}) => (
-  <Tabs aria-label="Main" {...props}>
+  <Tabs {...props} aria-label="Main">
     {renderItems(items)}
   </Tabs>
 )
@@ -810,7 +810,7 @@ const clickWasPrevented = (element: HTMLElement, init?: MouseEventInit): boolean
 }
 
 const navBar = (props: Partial<TabsProps> = {}) => (
-  <Tabs aria-label="Main navigation" {...props}>
+  <Tabs {...props} aria-label="Main navigation">
     <Tabs.Item href="/home" label="Home" icon={<svg data-testid="nav-home-icon" />} />
     <Tabs.Item href="/docs" label="Docs" icon={<svg data-testid="nav-docs-icon" />} />
     <Tabs.Item href="/search" label="Search" icon={<svg data-testid="nav-search-icon" />} />

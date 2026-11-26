@@ -9,7 +9,7 @@ import { Button } from "@liquidify/react/button"
 export default function Page() {
   return (
     <main>
-      <Button>Consumer fixture button</Button>
+      <Button aria-label="Consumer fixture button">Consumer fixture button</Button>
       <Alert
         title="Consumer fixture alert"
         message="Rendered from the packed @liquidify/react tarball."

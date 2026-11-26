@@ -44,7 +44,7 @@ export function App() {
     <Theme type="dark">
       <Material default="regular">
         <Backdrop type="low">
-          <Button variant="borderedProminent" size="regular" tint="blue" onClick={save}>
+          <Button aria-label="Save changes" variant="borderedProminent" size="regular" tint="blue" onClick={save}>
             Save changes
           </Button>
         </Backdrop>

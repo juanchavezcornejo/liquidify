@@ -38,7 +38,11 @@ afterEach(() => {
 // ---------------------------------------------------------------------------
 describe("Link — inline surface (default)", () => {
   it("defaults to the inline surface — a bare .lq-link anchor, no glass capsule", () => {
-    render(<Link href="https://liquidify.dev">Apple Developer</Link>)
+    render(
+      <Link aria-label="Apple Developer" href="https://liquidify.dev">
+        Apple Developer
+      </Link>,
+    )
     const link = screen.getByRole("link", { name: "Apple Developer" })
     expect(link.tagName).toBe("A")
     expect(link).toHaveClass("lq-link")
@@ -48,7 +52,11 @@ describe("Link — inline surface (default)", () => {
   })
 
   it("flows inline (renders no PressableSurface content row)", () => {
-    render(<Link href="https://liquidify.dev">docs</Link>)
+    render(
+      <Link aria-label="docs" href="https://liquidify.dev">
+        docs
+      </Link>,
+    )
     const link = screen.getByRole("link", { name: "docs" })
     expect(link.querySelector(".lq-button-content")).toBeNull()
     expect(link.querySelector(".lq-pressable-content")).toBeNull()
@@ -56,7 +64,7 @@ describe("Link — inline surface (default)", () => {
 
   it("recolours via data-tint on the inline anchor", () => {
     render(
-      <Link href="https://liquidify.dev" tint="red">
+      <Link aria-label="Visit" href="https://liquidify.dev" tint="red">
         Visit
       </Link>,
     )
@@ -64,7 +72,11 @@ describe("Link — inline surface (default)", () => {
   })
 
   it("carries no data-tint when tint is omitted", () => {
-    render(<Link href="https://liquidify.dev">Apple Developer</Link>)
+    render(
+      <Link aria-label="Apple Developer" href="https://liquidify.dev">
+        Apple Developer
+      </Link>,
+    )
     expect(screen.getByRole("link")).not.toHaveAttribute("data-tint")
   })
 })
@@ -75,7 +87,7 @@ describe("Link — inline surface (default)", () => {
 describe("Link — glass surface (variant set)", () => {
   it("renders the composed Button's glass class + data-variant on the anchor", () => {
     render(
-      <Link href="https://liquidify.dev" variant="bordered">
+      <Link aria-label="Documentation" href="https://liquidify.dev" variant="bordered">
         Documentation
       </Link>,
     )
@@ -97,7 +109,7 @@ describe("Link — glass surface (variant set)", () => {
     "translucent",
   ] as const)("forwards glass variant='%s' to data-variant", (variant) => {
     render(
-      <Link href="https://liquidify.dev" variant={variant}>
+      <Link aria-label="Visit" href="https://liquidify.dev" variant={variant}>
         Visit
       </Link>,
     )
@@ -106,7 +118,7 @@ describe("Link — glass surface (variant set)", () => {
 
   it.each(["small", "regular", "large"] as const)("forwards size='%s' via data-size (glass only)", (size) => {
     render(
-      <Link href="https://liquidify.dev" variant="bordered" size={size}>
+      <Link aria-label="Visit" href="https://liquidify.dev" variant="bordered" size={size}>
         Visit
       </Link>,
     )
@@ -116,6 +128,7 @@ describe("Link — glass surface (variant set)", () => {
   it("renders leadingIcon and trailingIcon inside the anchor's content row", () => {
     render(
       <Link
+        aria-label="Documentation"
         href="https://liquidify.dev"
         variant="bordered"
         leadingIcon={<Icon glyph={<path />} name="safari" />}
@@ -159,7 +172,12 @@ describe("Link — glass surface (variant set)", () => {
 
   it("does not stamp data-icon-only on a labelled glass-navigation anchor", () => {
     render(
-      <Link href="https://liquidify.dev" variant="bordered" leadingIcon={<Icon glyph={<path />} name="safari" />}>
+      <Link
+        aria-label="Documentation"
+        href="https://liquidify.dev"
+        variant="bordered"
+        leadingIcon={<Icon glyph={<path />} name="safari" />}
+      >
         Documentation
       </Link>,
     )
@@ -174,7 +192,7 @@ describe("Link — glass surface (variant set)", () => {
 describe("Link — action mode (glass, no href)", () => {
   it("renders a native <button> when a glass variant has no href", () => {
     render(
-      <Link variant="automatic" onClick={() => {}}>
+      <Link aria-label="Share" variant="automatic" onClick={() => {}}>
         Share
       </Link>,
     )
@@ -187,7 +205,7 @@ describe("Link — action mode (glass, no href)", () => {
   it("uses the native disabled attribute and suppresses handlers in action mode", () => {
     const actionClick = vi.fn()
     render(
-      <Link variant="automatic" disabled onClick={actionClick}>
+      <Link aria-label="Nope" variant="automatic" disabled onClick={actionClick}>
         Nope
       </Link>,
     )
@@ -202,7 +220,7 @@ describe("Link — action mode (glass, no href)", () => {
   // (redundant with the native semantic).
   it("Shape N: disabled action button carries native disabled + data-disabled, never aria-disabled", () => {
     render(
-      <Link variant="automatic" disabled>
+      <Link aria-label="Nope" variant="automatic" disabled>
         Nope
       </Link>,
     )
@@ -217,7 +235,7 @@ describe("Link — action mode (glass, no href)", () => {
   it("activates onClick via Enter and Space (native <button> semantics)", () => {
     const actionClick = vi.fn()
     render(
-      <Link variant="automatic" onClick={actionClick}>
+      <Link aria-label="Go" variant="automatic" onClick={actionClick}>
         Go
       </Link>,
     )
@@ -233,7 +251,7 @@ describe("Link — action mode (glass, no href)", () => {
   it("does not activate a disabled action button via Enter or Space", () => {
     const actionClick = vi.fn()
     render(
-      <Link variant="automatic" disabled onClick={actionClick}>
+      <Link aria-label="Go" variant="automatic" disabled onClick={actionClick}>
         Go
       </Link>,
     )
@@ -252,7 +270,7 @@ describe("Link — disabled (navigation mode, inline)", () => {
   it("marks the anchor aria-disabled and prevents navigation + handlers", () => {
     const actionClick = vi.fn()
     render(
-      <Link href="https://liquidify.dev" disabled onClick={actionClick}>
+      <Link aria-label="Nope" href="https://liquidify.dev" disabled onClick={actionClick}>
         Nope
       </Link>,
     )
@@ -266,7 +284,7 @@ describe("Link — disabled (navigation mode, inline)", () => {
 
   it("stamps data-disabled on the disabled inline anchor (universal styling hook)", () => {
     render(
-      <Link href="https://liquidify.dev" disabled>
+      <Link aria-label="Nope" href="https://liquidify.dev" disabled>
         Nope
       </Link>,
     )
@@ -274,7 +292,11 @@ describe("Link — disabled (navigation mode, inline)", () => {
   })
 
   it("carries no data-disabled when enabled", () => {
-    render(<Link href="https://liquidify.dev">Yep</Link>)
+    render(
+      <Link aria-label="Yep" href="https://liquidify.dev">
+        Yep
+      </Link>,
+    )
     expect(screen.getByRole("link", { name: "Yep" })).not.toHaveAttribute("data-disabled")
   })
 })
@@ -290,6 +312,7 @@ describe("Link — disabled (navigation mode, glass)", () => {
     const actionClick = vi.fn()
     render(
       <Link
+        aria-label="Nope"
         href="https://liquidify.dev"
         variant="bordered"
         disabled
@@ -318,7 +341,7 @@ describe("Link — disabled (navigation mode, glass)", () => {
 
   it("T2: suppresses the glass click 'pop' press-state attribute Button uses", () => {
     render(
-      <Link href="https://liquidify.dev" variant="glass" disabled>
+      <Link aria-label="Nope" href="https://liquidify.dev" variant="glass" disabled>
         Nope
       </Link>,
     )
@@ -329,7 +352,7 @@ describe("Link — disabled (navigation mode, glass)", () => {
 
   it("does not leak an invalid disabled attribute onto the anchor", () => {
     render(
-      <Link href="https://liquidify.dev" variant="bordered" disabled>
+      <Link aria-label="Nope" href="https://liquidify.dev" variant="bordered" disabled>
         Nope
       </Link>,
     )
@@ -342,7 +365,11 @@ describe("Link — disabled (navigation mode, glass)", () => {
 // ---------------------------------------------------------------------------
 describe("Link — target & rel", () => {
   it("carries no target/rel by default (same-tab)", () => {
-    render(<Link href="https://liquidify.dev">Apple Developer</Link>)
+    render(
+      <Link aria-label="Apple Developer" href="https://liquidify.dev">
+        Apple Developer
+      </Link>,
+    )
     const link = screen.getByRole("link")
     expect(link).not.toHaveAttribute("target")
     expect(link).not.toHaveAttribute("rel")
@@ -350,7 +377,7 @@ describe("Link — target & rel", () => {
 
   it('target="_blank" auto-derives rel="noopener noreferrer" and the a11y suffix', () => {
     render(
-      <Link href="https://liquidify.dev" target="_blank">
+      <Link aria-label="Apple Developer" href="https://liquidify.dev" target="_blank">
         Apple Developer
       </Link>,
     )
@@ -362,7 +389,7 @@ describe("Link — target & rel", () => {
 
   it('a non-"_blank" target carries no rel', () => {
     render(
-      <Link href="https://liquidify.dev" target="_self">
+      <Link aria-label="Apple Developer" href="https://liquidify.dev" target="_self">
         Apple Developer
       </Link>,
     )
@@ -372,7 +399,11 @@ describe("Link — target & rel", () => {
   })
 
   it("renders no visually-hidden suffix when target is not _blank", () => {
-    render(<Link href="https://liquidify.dev">Apple Developer</Link>)
+    render(
+      <Link aria-label="Apple Developer" href="https://liquidify.dev">
+        Apple Developer
+      </Link>,
+    )
     expect(document.querySelector(".lq-link-visually-hidden")).not.toBeInTheDocument()
   })
 })
@@ -392,6 +423,7 @@ describe("Link — activation contract (onClick)", () => {
     let preventedWhenHandlerRan: boolean | undefined
     render(
       <Link
+        aria-label="Apple Developer"
         href="https://liquidify.dev"
         onClick={(event) => {
           preventedWhenHandlerRan = event.defaultPrevented
@@ -408,7 +440,7 @@ describe("Link — activation contract (onClick)", () => {
   it("T3: onClick fires exactly once, with a click event, on a glass action Link", () => {
     const actionClick = vi.fn()
     render(
-      <Link variant="automatic" onClick={actionClick}>
+      <Link aria-label="Go" variant="automatic" onClick={actionClick}>
         Go
       </Link>,
     )
@@ -420,7 +452,7 @@ describe("Link — activation contract (onClick)", () => {
   it("T3: onClick fires exactly once, with a click event, on a navigation Link", () => {
     const actionClick = vi.fn()
     render(
-      <Link href="https://liquidify.dev" onClick={actionClick}>
+      <Link aria-label="Go" href="https://liquidify.dev" onClick={actionClick}>
         Go
       </Link>,
     )
@@ -434,6 +466,7 @@ describe("Link — activation contract (onClick)", () => {
     const calls: string[] = []
     render(
       <Link
+        aria-label="Apple Developer"
         href="https://liquidify.dev"
         onClick={(event) => {
           calls.push("click")
@@ -451,6 +484,7 @@ describe("Link — activation contract (onClick)", () => {
     const calls: string[] = []
     render(
       <Link
+        aria-label="Go"
         variant="automatic"
         onClick={(event) => {
           calls.push("click")
@@ -469,6 +503,7 @@ describe("Link — activation contract (onClick)", () => {
     const actionClick = vi.fn()
     render(
       <Link
+        aria-label="Apple Developer"
         href="https://liquidify.dev"
         onClick={(event) => {
           event.preventDefault()
@@ -489,6 +524,7 @@ describe("Link — activation contract (onClick)", () => {
     const actionClick = vi.fn()
     render(
       <Link
+        aria-label="Go"
         variant="automatic"
         onClick={(event) => {
           event.preventDefault()
@@ -508,6 +544,7 @@ describe("Link — activation contract (onClick)", () => {
     const actionClick = vi.fn()
     render(
       <Link
+        aria-label="Nope"
         href="https://liquidify.dev"
         disabled
         onClick={(event) => {
@@ -528,6 +565,7 @@ describe("Link — activation contract (onClick)", () => {
     const actionClick = vi.fn()
     render(
       <Link
+        aria-label="Nope"
         href="https://liquidify.dev"
         variant="bordered"
         disabled
@@ -549,6 +587,7 @@ describe("Link — activation contract (onClick)", () => {
     const actionClick = vi.fn()
     render(
       <Link
+        aria-label="Nope"
         variant="automatic"
         disabled
         onClick={(event) => {
@@ -571,7 +610,7 @@ describe("Link — activation contract (onClick)", () => {
 describe("Link — className & ref", () => {
   it("merges className onto the inline anchor", () => {
     render(
-      <Link href="https://liquidify.dev" className="extra">
+      <Link aria-label="Apple Developer" href="https://liquidify.dev" className="extra">
         Apple Developer
       </Link>,
     )
@@ -580,7 +619,7 @@ describe("Link — className & ref", () => {
 
   it("merges className onto the glass anchor", () => {
     render(
-      <Link href="https://liquidify.dev" variant="bordered" className="extra">
+      <Link aria-label="Apple Developer" href="https://liquidify.dev" variant="bordered" className="extra">
         Apple Developer
       </Link>,
     )
@@ -589,7 +628,7 @@ describe("Link — className & ref", () => {
 
   it("merges className onto the action button", () => {
     render(
-      <Link variant="bordered" className="extra">
+      <Link aria-label="Go" variant="bordered" className="extra">
         Go
       </Link>,
     )
@@ -599,7 +638,7 @@ describe("Link — className & ref", () => {
   it("forwards a ref to the <a> in the inline surface", () => {
     const ref = createRef<HTMLAnchorElement>()
     render(
-      <Link href="https://liquidify.dev" ref={ref}>
+      <Link aria-label="Apple Developer" href="https://liquidify.dev" ref={ref}>
         Apple Developer
       </Link>,
     )
@@ -610,7 +649,7 @@ describe("Link — className & ref", () => {
   it("forwards a ref to the <a> in the glass surface", () => {
     const ref = createRef<HTMLAnchorElement>()
     render(
-      <Link href="https://liquidify.dev" variant="bordered" ref={ref}>
+      <Link aria-label="Apple Developer" href="https://liquidify.dev" variant="bordered" ref={ref}>
         Apple Developer
       </Link>,
     )
@@ -622,7 +661,7 @@ describe("Link — className & ref", () => {
   it("T9: forwards a ref to the <button> in action mode", () => {
     const ref = createRef<HTMLButtonElement>()
     render(
-      <Link variant="bordered" ref={ref}>
+      <Link aria-label="Go" variant="bordered" ref={ref}>
         Go
       </Link>,
     )
@@ -660,6 +699,7 @@ describe("Link — StrictMode / teardown", () => {
     const { unmount } = render(
       <StrictMode>
         <Link
+          aria-label="Apple Developer"
           href="https://liquidify.dev"
           onClick={(event) => {
             onClick(event)
@@ -714,13 +754,17 @@ describe("Link — type contracts", () => {
 // ---------------------------------------------------------------------------
 describe("Link — a11y", () => {
   it("has no axe violations on the inline surface", async () => {
-    const { container } = render(<Link href="https://liquidify.dev">Apple Developer</Link>)
+    const { container } = render(
+      <Link aria-label="Apple Developer" href="https://liquidify.dev">
+        Apple Developer
+      </Link>,
+    )
     expect(await runAxeUnit(container)).toEqual([])
   })
 
   it("has no axe violations on the bordered/tinted glass surface", async () => {
     const { container } = render(
-      <Link href="https://liquidify.dev" variant="bordered" tint="blue">
+      <Link aria-label="Documentation" href="https://liquidify.dev" variant="bordered" tint="blue">
         Documentation
       </Link>,
     )
@@ -729,6 +773,7 @@ describe("Link — a11y", () => {
 
   it("an icon-only glass Link without aria-label fails an axe assertion", async () => {
     const { container } = render(
+      // @ts-expect-error — untyped callers can still omit the required accessible name.
       <Link href="https://liquidify.dev" variant="bordered" leadingIcon={<Icon glyph={<path />} name="safari" />} />,
     )
     const violations = await runAxeUnit(container)
@@ -740,7 +785,7 @@ describe("Link explicit semantics", () => {
   it.each(["inline", "bordered"] as const)("forwards native anchor props for %s", (variant) => {
     const ref = createRef<HTMLAnchorElement>()
     render(
-      <Link as="a" href="#guide" variant={variant} ref={ref} id="guide" download="guide.pdf">
+      <Link aria-label="Guide" as="a" href="#guide" variant={variant} ref={ref} id="guide" download="guide.pdf">
         Guide
       </Link>,
     )
@@ -753,7 +798,7 @@ describe("Link explicit semantics", () => {
     const ref = createRef<HTMLButtonElement>()
     const actionClick = vi.fn()
     const { rerender } = render(
-      <Link as="button" variant={variant} ref={ref} name="action" onClick={actionClick}>
+      <Link aria-label="Action" as="button" variant={variant} ref={ref} name="action" onClick={actionClick}>
         Action
       </Link>,
     )
@@ -763,7 +808,7 @@ describe("Link explicit semantics", () => {
     fireEvent.click(screen.getByRole("button"))
     expect(actionClick).toHaveBeenCalledOnce()
     rerender(
-      <Link as="button" variant={variant} disabled onClick={actionClick}>
+      <Link aria-label="Action" as="button" variant={variant} disabled onClick={actionClick}>
         Action
       </Link>,
     )
@@ -802,7 +847,7 @@ describe("P3 Link new-tab explicit names", () => {
     it(`${variant} retains content naming, caller-labelledby precedence, and disabled cancellation`, () => {
       const press = vi.fn()
       const view = render(
-        <Link href="/docs" target="_blank" variant={variant}>
+        <Link aria-label="Docs" href="/docs" target="_blank" variant={variant}>
           Docs
         </Link>,
       )
@@ -840,4 +885,12 @@ describe("P3 Link new-tab explicit names", () => {
       expect(screen.getByRole("link")).toHaveAccessibleName("Docs (opens in new tab)")
     })
   }
+})
+
+it("requires an explicit accessible name for action and navigation roots", () => {
+  // @ts-expect-error — a navigation label is required even with visible text.
+  const navigation = <Link href="#document">Read document</Link>
+  // @ts-expect-error — actions require the same explicit label as their Button.
+  const action = <Link variant="glass">Save document</Link>
+  expect([navigation, action]).toHaveLength(2)
 })

@@ -45,7 +45,7 @@ function ActionGroup({ label, side }: { label: string; side: "top" | "bottom" })
         {
           id: "increment",
           content: (
-            <Button variant="glass" onClick={() => setCount((n) => n + 1)}>
+            <Button aria-label={`Count ${count}`} variant="glass" onClick={() => setCount((n) => n + 1)}>
               Count {count}
             </Button>
           ),
@@ -53,7 +53,7 @@ function ActionGroup({ label, side }: { label: string; side: "top" | "bottom" })
         {
           id: "done",
           content: ({ close }) => (
-            <Button variant="glass" onClick={close}>
+            <Button aria-label="Done" variant="glass" onClick={close}>
               Done
             </Button>
           ),
@@ -88,7 +88,14 @@ export const IndependentBars: Story = {
       compactPresentation="modal"
       title="Independent bars"
       showSidebar={false}
-      topBar={{ scrollBehavior: "pinned", end: <Button onClick={() => {}}>Always available</Button> }}
+      topBar={{
+        scrollBehavior: "pinned",
+        end: (
+          <Button aria-label="Always available" onClick={() => {}}>
+            Always available
+          </Button>
+        ),
+      }}
       bottomBar={{
         scrollBehavior: "minimize",
         center: (
@@ -121,15 +128,28 @@ function SidebarExample() {
       sidebar={
         <div className="lq-adaptive-composition-panel">
           <h2>Workspace</h2>
-          <Button onClick={() => setOpen(false)}>Close from sidebar</Button>
+          <Button aria-label="Close from sidebar" onClick={() => setOpen(false)}>
+            Close from sidebar
+          </Button>
         </div>
       }
       sidebarToggle={(layout) => (
-        <Button variant="glass" aria-expanded={layout?.sidebarOpen} onClick={() => setOpen((value) => !value)}>
+        <Button
+          aria-label="Workspace"
+          variant="glass"
+          aria-expanded={layout?.sidebarOpen}
+          onClick={() => setOpen((value) => !value)}
+        >
           Workspace
         </Button>
       )}
-      topBar={{ end: <Button onClick={() => setOpen((value) => !value)}>Toggle externally</Button> }}
+      topBar={{
+        end: (
+          <Button aria-label="Toggle externally" onClick={() => setOpen((value) => !value)}>
+            Toggle externally
+          </Button>
+        ),
+      }}
     >
       <Content />
     </NavigationSplitView>
@@ -142,7 +162,9 @@ function PortalEditor({ close }: { close: () => void }) {
   return createPortal(
     <GlassPrimitive className="lq-adaptive-composition-editor">
       <TextField aria-label="Portaled draft" placeholder="Edit while the bottom bar stays available" />
-      <Button onClick={close}>Close editor</Button>
+      <Button aria-label="Close editor" onClick={close}>
+        Close editor
+      </Button>
     </GlassPrimitive>,
     document.body,
   )
@@ -154,8 +176,15 @@ function PortalExample() {
       compactPresentation="modal"
       title="Explicit overlay registration"
       showSidebar={false}
-      topBar={{ scrollBehavior: "hide", end: <Button onClick={() => setEditing(true)}>Open editor</Button> }}
-      bottomBar={{ scrollBehavior: "hide", center: <Button>Bottom controls</Button> }}
+      topBar={{
+        scrollBehavior: "hide",
+        end: (
+          <Button aria-label="Open editor" onClick={() => setEditing(true)}>
+            Open editor
+          </Button>
+        ),
+      }}
+      bottomBar={{ scrollBehavior: "hide", center: <Button aria-label="Bottom controls">Bottom controls</Button> }}
     >
       <Content />
       {editing && <PortalEditor close={() => setEditing(false)} />}
@@ -188,7 +217,11 @@ function HeadlessExample() {
           className="lq-adaptive-headless-bar"
           slots={{
             start: <strong>Existing page shell</strong>,
-            end: <Button onClick={() => setTop("expanded")}>Restore</Button>,
+            end: (
+              <Button aria-label="Restore" onClick={() => setTop("expanded")}>
+                Restore
+              </Button>
+            ),
           }}
         />
         <main
@@ -204,7 +237,13 @@ function HeadlessExample() {
           placement="bottom"
           className="lq-adaptive-headless-bar"
           style={{ visibility: controller.bottomBarState === "hidden" ? "hidden" : "visible" }}
-          slots={{ center: <Button onClick={() => controller.expand("bottom")}>Independent bottom controls</Button> }}
+          slots={{
+            center: (
+              <Button aria-label="Independent bottom controls" onClick={() => controller.expand("bottom")}>
+                Independent bottom controls
+              </Button>
+            ),
+          }}
         />
       </section>
     </AdaptiveLayoutProvider>
@@ -215,7 +254,11 @@ export const HeadlessShell: Story = { name: "Reusable · Headless custom shell",
 export const DefaultReusableLayout: Story = {
   name: "Reusable · Default layout",
   render: () => (
-    <NavigationSplitView compactPresentation="modal" title="Adaptive workspace" navigation={<Button>Workspace</Button>}>
+    <NavigationSplitView
+      compactPresentation="modal"
+      title="Adaptive workspace"
+      navigation={<Button aria-label="Workspace">Workspace</Button>}
+    >
       <Content />
     </NavigationSplitView>
   ),

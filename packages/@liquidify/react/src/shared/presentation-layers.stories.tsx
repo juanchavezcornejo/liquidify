@@ -26,16 +26,24 @@ const LayerComposition = ({ host, initiallyOpen, initialMenu }: LayerStoryProps)
     <>
       <Text>Action executions: {executions}</Text>
       <Text>Disclosure executions: {disclosureExecutions}</Text>
-      <Popover defaultOpen={initiallyOpen} trigger={<Button>Choose option</Button>} aria-label="Owned popup">
-        <Button onClick={() => setExecutions((value) => value + 1)}>Owned action</Button>
-        <Button onClick={() => setNested(true)}>Open nested modal</Button>
+      <Popover
+        defaultOpen={initiallyOpen}
+        trigger={<Button aria-label="Choose option">Choose option</Button>}
+        aria-label="Owned popup"
+      >
+        <Button aria-label="Owned action" onClick={() => setExecutions((value) => value + 1)}>
+          Owned action
+        </Button>
+        <Button aria-label="Open nested modal" onClick={() => setNested(true)}>
+          Open nested modal
+        </Button>
         <Dialog
           open={nested}
           onOpenChange={setNested}
           title="Nested modal"
           actions={[{ id: "done", label: "Close nested" }]}
         >
-          <Button>Nested action</Button>
+          <Button aria-label="Nested action">Nested action</Button>
         </Dialog>
       </Popover>
       <Menu
@@ -52,20 +60,29 @@ const LayerComposition = ({ host, initiallyOpen, initialMenu }: LayerStoryProps)
       />
       <ActionSheet
         aria-label="Commands"
-        trigger={<Button>Commands</Button>}
+        trigger={<Button aria-label="Commands">Commands</Button>}
         actions={[{ id: "perform", label: "Perform command", onClick: () => setExecutions((value) => value + 1) }]}
       />
       <DisclosureGroup label="Advanced" defaultExpanded>
-        <Button onClick={() => setDisclosureExecutions((value) => value + 1)}>Disclosure action</Button>
-        <Popover trigger={<Button>Disclosure popup</Button>} aria-label="Disclosure popup panel">
-          <Button onClick={() => setDisclosureExecutions((value) => value + 1)}>Disclosure popup action</Button>
+        <Button aria-label="Disclosure action" onClick={() => setDisclosureExecutions((value) => value + 1)}>
+          Disclosure action
+        </Button>
+        <Popover
+          trigger={<Button aria-label="Disclosure popup">Disclosure popup</Button>}
+          aria-label="Disclosure popup panel"
+        >
+          <Button aria-label="Disclosure popup action" onClick={() => setDisclosureExecutions((value) => value + 1)}>
+            Disclosure popup action
+          </Button>
         </Popover>
       </DisclosureGroup>
     </>
   )
   return (
     <>
-      <Button onClick={() => setOpen(true)}>Launch host</Button>
+      <Button aria-label="Launch host" onClick={() => setOpen(true)}>
+        Launch host
+      </Button>
       {host === "Dialog" ? (
         <Dialog open={open} onOpenChange={setOpen} title="Host modal" actions={[{ id: "done", label: "Done" }]}>
           {content}

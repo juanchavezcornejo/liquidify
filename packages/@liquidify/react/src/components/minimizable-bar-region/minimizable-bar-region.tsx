@@ -2,14 +2,13 @@
 
 import { GlassPrimitive } from "@liquidify/glass"
 import { GlassMorphGroup, GlassMorphItem } from "@liquidify/motion/react"
-import type { ControlProps } from "../../liquid-component-props"
-import type { AdaptiveRegionTriggerProps } from "../../shared/adaptive-region-trigger"
-import type { AdaptiveBarPlacement } from "../../shared/use-navigation-split-view"
-import "@liquidify/motion/morph.css"
 import { type ReactNode, type Ref, useContext, useId, useLayoutEffect, useRef, useState } from "react"
+import type { ControlProps } from "../../liquid-component-props"
 import { AdaptiveBarContext, useAdaptiveLayoutContext } from "../../shared/adaptive-layout-context"
+import type { AdaptiveRegionTriggerProps } from "../../shared/adaptive-region-trigger"
 import { useForwardedRef } from "../../shared/merge-refs"
 import { useControllableState } from "../../shared/use-controllable-state"
+import type { AdaptiveBarPlacement } from "../../shared/use-navigation-split-view"
 import { Button } from "../button/button"
 
 export interface MinimizableBarRegionProps extends ControlProps<HTMLDivElement> {

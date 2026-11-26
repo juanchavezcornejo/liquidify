@@ -16,7 +16,13 @@ function compatibleStatePairs() {
   }
   ;<Sidebar {...optionalSelection} ref={createRef<HTMLElement>()} />
   ;<Sidebar value={null} defaultValue="seed">
-    <Sidebar.Group expanded={false} defaultExpanded ref={createRef<HTMLDivElement>()} label="Group" />
+    <Sidebar.Group
+      aria-label="Group"
+      expanded={false}
+      defaultExpanded
+      ref={createRef<HTMLDivElement>()}
+      label="Group"
+    />
   </Sidebar>
   ;<List selectionMode="single" value={null} defaultValue="seed" ref={createRef<HTMLDivElement>()}>
     <List.Section>

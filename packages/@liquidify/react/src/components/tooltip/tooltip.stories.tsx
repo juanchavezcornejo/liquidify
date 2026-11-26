@@ -21,7 +21,11 @@ const LiveTooltip = (): React.ReactElement => {
   return (
     <Stack gap="var(--lq-space-8)" align="center">
       <Tooltip
-        trigger={<Button variant="bordered">Controlled</Button>}
+        trigger={
+          <Button aria-label="Controlled" variant="bordered">
+            Controlled
+          </Button>
+        }
         label="Controlled label"
         open={open}
         onOpenChange={setOpen}
@@ -39,10 +43,25 @@ const TooltipGallery = (): React.ReactElement => (
     >
       <Row gap="var(--lq-space-16)">
         <div data-testid="hidden-section">
-          <Tooltip trigger={<Button variant="bordered">Hover me</Button>} label="Wi-Fi settings" />
+          <Tooltip
+            trigger={
+              <Button aria-label="Hover me" variant="bordered">
+                Hover me
+              </Button>
+            }
+            label="Wi-Fi settings"
+          />
         </div>
         <div data-testid="shown-section">
-          <Tooltip trigger={<Button variant="bordered">Info</Button>} label="Wi-Fi settings" defaultOpen />
+          <Tooltip
+            trigger={
+              <Button aria-label="Info" variant="bordered">
+                Info
+              </Button>
+            }
+            label="Wi-Fi settings"
+            defaultOpen
+          />
         </div>
       </Row>
     </StoryBlock>
@@ -54,7 +73,11 @@ const TooltipGallery = (): React.ReactElement => (
       <Row gap="var(--lq-space-48)">
         <div data-testid="placement-top">
           <Tooltip
-            trigger={<Button variant="bordered">Top</Button>}
+            trigger={
+              <Button aria-label="Top" variant="bordered">
+                Top
+              </Button>
+            }
             label="Top placement"
             defaultOpen
             placement="top"
@@ -62,7 +85,11 @@ const TooltipGallery = (): React.ReactElement => (
         </div>
         <div data-testid="placement-bottom">
           <Tooltip
-            trigger={<Button variant="bordered">Bottom</Button>}
+            trigger={
+              <Button aria-label="Bottom" variant="bordered">
+                Bottom
+              </Button>
+            }
             label="Bottom placement"
             defaultOpen
             placement="bottom"
@@ -70,7 +97,11 @@ const TooltipGallery = (): React.ReactElement => (
         </div>
         <div data-testid="placement-left">
           <Tooltip
-            trigger={<Button variant="bordered">Left</Button>}
+            trigger={
+              <Button aria-label="Left" variant="bordered">
+                Left
+              </Button>
+            }
             label="Left placement"
             defaultOpen
             placement="left"
@@ -78,7 +109,11 @@ const TooltipGallery = (): React.ReactElement => (
         </div>
         <div data-testid="placement-right">
           <Tooltip
-            trigger={<Button variant="bordered">Right</Button>}
+            trigger={
+              <Button aria-label="Right" variant="bordered">
+                Right
+              </Button>
+            }
             label="Right placement"
             defaultOpen
             placement="right"
@@ -99,7 +134,7 @@ const TooltipGallery = (): React.ReactElement => (
         <div data-testid="disabled-section">
           <Tooltip
             trigger={
-              <Button variant="bordered" disabled>
+              <Button aria-label="Hover me" variant="bordered" disabled>
                 Hover me
               </Button>
             }
