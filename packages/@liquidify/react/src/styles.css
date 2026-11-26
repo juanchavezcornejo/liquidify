@@ -10147,6 +10147,7 @@ label.lq-list-control {
   background: light-dark(var(--lq-color-bg-primary), var(--lq-color-system-gray-4-default-dark));
   border-radius: var(--lq-radius-14);
   overflow: hidden;
+  container: lq-code-block / inline-size;
 }
 .lq-code-block-header {
   display: flex;
@@ -10160,11 +10161,13 @@ label.lq-list-control {
 .lq-code-block-content {
   position: relative;
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   min-inline-size: 0;
 }
 .lq-code-block pre {
-  flex: 1;
+  flex: 1 1 50%;
+  box-sizing: border-box;
   min-inline-size: 0;
   margin: 0;
   padding: var(--lq-space-16);
@@ -10176,8 +10179,27 @@ label.lq-list-control {
   word-break: normal;
 }
 .lq-code-block-copy {
-  flex-shrink: 0;
+  flex: 0 1 auto;
+  box-sizing: border-box;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  margin-inline-start: auto;
   padding: var(--lq-space-8);
+}
+.lq-code-block-copy > .lq-button,
+.lq-code-block-copy .lq-pressable-content {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.lq-code-block-copy .lq-icon {
+  flex-shrink: 0;
+}
+@container lq-code-block (max-width: 32rem) {
+  .lq-code-block pre {
+    flex-basis: 100%;
+  }
 }
 .lq-code-block-status {
   position: absolute;

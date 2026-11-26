@@ -35,6 +35,16 @@ from scripts.lib.report import CheckReport
 BUDGETS: dict[str, int] = {
     "button": int(6.75 * 1024),
     "alert": int(12.25 * 1024),
+    # 2026-11-26: packed Vite 6 consumer, subpath + aggregate CSS, React vendor
+    # separated. 12,020 B JS gzip × 1.25, rounded up to 256 B.
+    "code-block": 15_104,
+}
+
+# CodeBlock imports the documented aggregate stylesheet; this is its shared
+# stylesheet cost, not an assertion that every selector belongs to CodeBlock.
+CSS_BUDGETS: dict[str, int] = {
+    # Same consumer: 27,497 B aggregate CSS gzip × 1.25, rounded up to 256 B.
+    "code-block": 34_560,
 }
 
 
@@ -93,5 +103,17 @@ class ConsumerBundleBudget(Checker):
                     "(real minified+gzipped, vendor excluded).",
                     severity="info",
                 )
+
+            if probe.includes_shiki:
+                report.add(self.name, f"'{component}' UI entry unexpectedly bundles optional Shiki.")
+
+            css_budget = CSS_BUDGETS.get(component)
+            if css_budget is not None:
+                if probe.css_gzip_bytes is None:
+                    report.add(self.name, f"'{component}' aggregate stylesheet measurement is missing.")
+                elif probe.css_gzip_bytes > css_budget:
+                    report.add(self.name, f"'{component}' aggregate stylesheet is {probe.css_gzip_bytes} B gzipped, over its {css_budget} B budget.")
+                else:
+                    report.add(self.name, f"'{component}' shared aggregate stylesheet: {probe.css_gzip_bytes} B / {css_budget} B budget.", severity="info")
 
         return report
