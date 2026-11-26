@@ -18,6 +18,7 @@ built fixture — pay the install+build cost once, not twice.
 
 import atexit
 import gzip
+import json
 import shutil
 import subprocess
 import tempfile
@@ -237,8 +238,9 @@ PROBE_COMPONENTS: dict[str, tuple[str, str]] = {
         '<Alert title="probe" message="probe" defaultOpen '
         'actions={[{ id: "ok", label: "OK", role: "cancel" }]} />',
     ),
+    "code-block": ("code-block", '<CodeBlock source={"const answer = 42;\\n"} filename="probe.ts" />'),
 }
-_PROBE_EXPORT = {"button": "Button", "alert": "Alert"}
+_PROBE_EXPORT = {"button": "Button", "alert": "Alert", "code-block": "CodeBlock"}
 _PROBE_BUILD_TIMEOUT = 90
 
 
@@ -248,6 +250,37 @@ class ProbeResult:
     ok: bool
     gzip_bytes: int = 0
     error: str = ""
+    css_gzip_bytes: int | None = None
+    vendor_gzip_bytes: int = 0
+    includes_shiki: bool = False
+
+
+def _collect_probe_result(component: str, output: Path) -> ProbeResult:
+    """Measure transferred assets; React's vendor chunk is never entry cost."""
+    if not (output / "entry.js").is_file():
+        return ProbeResult(component, ok=False, error=f"probe build produced no {output / 'entry.js'}")
+    css = sorted(output.glob("*.css"))
+    if not css:
+        return ProbeResult(component, ok=False, error="probe build produced no aggregate stylesheet")
+    try:
+        modules = json.loads((output / "probe-modules.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        return ProbeResult(component, ok=False, error=f"probe module inventory unavailable: {exc}")
+    vendor = [p for p in output.glob("*.js") if p.name == "chunk-vendor.js"]
+    if not vendor or not modules.get("vendor"):
+        return ProbeResult(component, ok=False, error="React vendor separation was not emitted")
+    react_paths = ("/node_modules/react/", "/node_modules/react-dom/", "/node_modules/scheduler/")
+    if any(any(part in name for part in react_paths) for name in modules.get("entry", [])):
+        return ProbeResult(component, ok=False, error="React vendor modules leaked into entry cost")
+    def gzip_size(paths: list[Path]) -> int:
+        return sum(len(gzip.compress(p.read_bytes(), compresslevel=9, mtime=0)) for p in paths)
+    entry = [p for p in output.glob("*.js") if p not in vendor]
+    names = modules.get("entry", []) + modules.get("vendor", [])
+    return ProbeResult(
+        component, ok=True, gzip_bytes=gzip_size(entry),
+        css_gzip_bytes=gzip_size(css), vendor_gzip_bytes=gzip_size(vendor),
+        includes_shiki=any("/shiki/" in name or "/shiki@" in name or "/@shikijs/" in name for name in names),
+    )
 
 
 def _probe_config_text(component: str) -> str:
@@ -255,7 +288,17 @@ def _probe_config_text(component: str) -> str:
 import {{ defineConfig }} from "vite"
 
 export default defineConfig({{
-  plugins: [react()],
+  plugins: [react(), {{
+    name: "liquidify-probe-modules",
+    generateBundle(_, bundle) {{
+      const inventory = {{ entry: [], vendor: [] }}
+      for (const item of Object.values(bundle)) {{
+        if (item.type !== "chunk") continue
+        inventory[item.fileName === "chunk-vendor.js" ? "vendor" : "entry"].push(...Object.keys(item.modules))
+      }}
+      this.emitFile({{ type: "asset", fileName: "probe-modules.json", source: JSON.stringify(inventory) }})
+    }},
+  }}],
   build: {{
     outDir: "probe-dist/{component}",
     rollupOptions: {{
@@ -343,14 +386,6 @@ def build_entry_probes(cwd: Path) -> dict[str, ProbeResult]:
             )
             continue
 
-        entry_js = fixture_dir / "probe-dist" / component / "entry.js"
-        if not entry_js.is_file():
-            results[component] = ProbeResult(
-                component, ok=False, error=f"probe build produced no {entry_js}"
-            )
-            continue
-
-        gz = len(gzip.compress(entry_js.read_bytes(), compresslevel=9))
-        results[component] = ProbeResult(component, ok=True, gzip_bytes=gz)
+        results[component] = _collect_probe_result(component, fixture_dir / "probe-dist" / component)
 
     return results

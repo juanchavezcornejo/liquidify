@@ -44,6 +44,8 @@ source is copied unchanged. labels supplies copy, copied, copyFailed and code te
 
 No control size axis. Content determines block size; responsive geometry is owned by the component.
 
+At block widths up to 32rem, the copy action follows the full-width source region. Wider blocks keep the action beside the source while at least half the row remains available to source; longer labels move the action onto a following row. Copy labels wrap within the block, including unbroken strings, and alignment follows the interface direction. Source whitespace and independent horizontal scrolling are preserved.
+
 ## Interaction
 
 source is copied unchanged. labels supplies copy, copied, copyFailed and code text. Clipboard rejection is announced through role=status. Status clears after two seconds or when source changes.
