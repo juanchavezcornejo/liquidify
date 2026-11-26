@@ -51,6 +51,7 @@
  * @example
  * ```tsx
  * <ActionSheet
+ *   aria-label="Photo actions"
  *   trigger={<Button>Show actions</Button>}
  *   actions={[
  *     { id: "take-photo", label: "Take Photo" },
@@ -104,6 +105,9 @@ export interface ActionSheetAction {
 
 /** Props for {@link ActionSheet}. */
 export interface ActionSheetProps extends PresentationalProps<HTMLDivElement> {
+  /** Required localized name of the menu, independent of its optional visible title. Must not be blank. */
+  readonly "aria-label": string
+
   /**
    * One interactive/focusable React element, merged via `Popup.Trigger asChild`.
    * Custom components must forward injected props and the DOM ref. Fragments,
@@ -146,6 +150,7 @@ export interface ActionSheetProps extends PresentationalProps<HTMLDivElement> {
  * The anchored action menu. See {@link ActionSheetProps}.
  */
 export const ActionSheet = ({
+  "aria-label": ariaLabel,
   trigger,
   actions,
   title,
@@ -162,6 +167,21 @@ export const ActionSheet = ({
   className,
   ref,
 }: ActionSheetProps): ReactElement => {
+  const invalidLabel = useRef<unknown>(undefined)
+  const reportedInvalidLabel = useRef(false)
+  useEffect(() => {
+    if (process.env.NODE_ENV === "production") return
+    if (typeof ariaLabel === "string" && ariaLabel.trim() !== "") {
+      reportedInvalidLabel.current = false
+      return
+    }
+    if (reportedInvalidLabel.current && Object.is(invalidLabel.current, ariaLabel)) return
+    invalidLabel.current = ariaLabel
+    reportedInvalidLabel.current = true
+    const { error: reportInvalidLabel } = console
+    reportInvalidLabel("ActionSheet: supply a nonblank `aria-label` for the menu, independently of its visible title.")
+  }, [ariaLabel])
+
   // The open-state presentation triad, owned by the shared controllable-state
   // machine (§6.1) rather than a hand-rolled copy: mode resolves from `open`,
   // the same-value no-op policy and the dev mode-switch warning come for free,
@@ -246,7 +266,7 @@ export const ActionSheet = ({
         material={material ?? "frosted"}
         perf={perf}
         className={["lq-action-sheet", className].filter(Boolean).join(" ")}
-        aria-label={title ?? "Actions"}
+        aria-label={ariaLabel}
       >
         {showHeader ? (
           <div className="lq-action-sheet-header">
@@ -289,6 +309,9 @@ export const ActionSheet = ({
                 data-disabled={action.disabled || undefined}
                 className="lq-action-sheet-action"
                 data-role={role}
+                onFocus={() => {
+                  if (resolvedOpen && action.disabled !== true) setActiveId(action.id)
+                }}
                 onClick={(event) => {
                   if (!resolvedOpen || action.disabled === true) return
                   action.onClick?.(event)

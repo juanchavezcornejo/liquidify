@@ -570,6 +570,26 @@ const PopupContent = ({
     if (!isOpen || !isClient || !closeOnFocusOut) return
     const panelEl = panelRef.current
     if (panelEl === null) return
+    let tabCheck: ReturnType<typeof setTimeout> | undefined
+    const cancelTabCheck = (): void => {
+      if (tabCheck !== undefined) clearTimeout(tabCheck)
+      tabCheck = undefined
+    }
+    const onTab = (event: KeyboardEvent): void => {
+      if (event.key !== "Tab") return
+      cancelTabCheck()
+      // Wait for native Tab navigation and any React preventDefault handler.
+      // A null focusout target can mean Tab crossed the browser boundary;
+      // without Tab intent it remains an incidental blur, not a dismissal.
+      tabCheck = setTimeout(() => {
+        tabCheck = undefined
+        if (event.defaultPrevented) return
+        // A menu has one roving Tab stop: Tab itself leaves that menu.
+        // Firefox can retain activeElement at the browser boundary without
+        // dispatching focusout, so a focus snapshot alone is insufficient.
+        if (role === "menu" || !document.hasFocus() || !layerContains(layer, document.activeElement)) close()
+      }, 0)
+    }
     const onFocusOut = (e: FocusEvent): void => {
       const next = e.relatedTarget as Node | null
       // Focus moved nowhere (window blur, pointer on a scrim): outside-
@@ -577,13 +597,19 @@ const PopupContent = ({
       if (next === null) return
       // Still inside the menu, or landing back on the trigger — not a dismissal.
       if (layerContains(layer, next, true)) return
+      cancelTabCheck()
       close()
       // Let the in-flight focus move finish naturally. Escape owns the
       // separate return-to-trigger path; non-modal Tab-out must not steal focus.
     }
+    panelEl.addEventListener("keydown", onTab)
     panelEl.addEventListener("focusout", onFocusOut)
-    return () => panelEl.removeEventListener("focusout", onFocusOut)
-  }, [isOpen, isClient, closeOnFocusOut, panelRef, close, layer])
+    return () => {
+      cancelTabCheck()
+      panelEl.removeEventListener("keydown", onTab)
+      panelEl.removeEventListener("focusout", onFocusOut)
+    }
+  }, [isOpen, isClient, closeOnFocusOut, panelRef, close, layer, role])
 
   // Focus ENTRY (opt-in, `focusOnOpen`): a panel that closes on focus-out must
   // first RECEIVE focus, or the dismissal contract is unreachable — focus stays

@@ -27,6 +27,7 @@ const surfaces = [
     tag: "BUTTON",
     mount: (onClick: Click, onOpenChange: (open: boolean) => void) => (
       <ActionSheet
+        aria-label="Action contract"
         title="Action contract"
         defaultOpen
         onOpenChange={onOpenChange}
