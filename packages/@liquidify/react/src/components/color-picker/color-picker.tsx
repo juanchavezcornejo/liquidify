@@ -34,18 +34,16 @@
  * premise, that the native input cannot carry alpha, expired with the HTML
  * `alpha` attribute).
  *
- * `ColorPickerProps extends ControlProps<HTMLDivElement>` (ADR-0023) — no
+ * `ColorPickerProps extends ControlProps<HTMLInputElement>` (ADR-0023) — no
  * `size` axis (geometry is fixed, the demo applies no `.controlSize`) and no
  * `tint` axis (the rainbow rim is fixed system chrome, never recoloured). The
- * forwarded `ref` targets the outer wrapper `<div>` — the documented semantic
- * root (charter §4).
+ * forwarded `ref` targets the native `<input>` (charter §4).
  *
  * The selected colour is the single **runtime carve-out** (ADR-0003, analogous
  * to the engine's `--lq-lens-x`): the arbitrary user hex is genuine runtime data,
  * not a palette token, so it flows onto the well through the
- * `--lq-color-picker-value` custom property (written via the DOM API, mirrored
- * to a `data-value` attribute for SSR) and never appears as a literal in any CSS
- * file or JSX `style` object.
+ * `--lq-color-picker-value` custom property, serialized for SSR and mirrored
+ * to `data-value`. The normalized runtime color is not a stylesheet literal.
  *
  * `disabled` uses the native `disabled` attribute — genuine inertness and
  * genuine removal from the tab order — plus the library-standard dimmed
@@ -59,16 +57,20 @@
  */
 import { useGlass } from "@liquidify/glass"
 import {
+  type AriaAttributes,
   type ChangeEvent,
+  type CSSProperties,
+  type FocusEvent,
   type ReactElement,
   type ReactNode,
   type Ref,
+  useEffect,
   useId,
   useLayoutEffect,
-  useRef,
   useState,
 } from "react"
 import type { ControlProps } from "../../liquid-component-props"
+import { useForwardedRef } from "../../shared/merge-refs"
 import { type LabelProps, TextLabel } from "../../shared/text-label"
 import { useControllableState } from "../../shared/use-controllable-state"
 
@@ -77,13 +79,33 @@ export type { ControlProps } from "../../liquid-component-props"
 /**
  * Props for the {@link ColorPicker} component.
  *
- * Extends {@link ControlProps} (`ControlProps<HTMLDivElement>`, ADR-0023) — no
+ * Extends {@link ControlProps} (`ControlProps<HTMLInputElement>`, ADR-0023) — no
  * `size`, no `tint`, no `material`/`perf` (charter §7): the rainbow rim is
  * fixed system chrome and the geometry is not sizable (spec.md `## Sizes`).
  * See spec.md `## Variants` for the full SwiftUI `ColorPicker` → React prop
  * mapping this interface implements.
  */
-export interface ColorPickerProps extends ControlProps<HTMLDivElement> {
+export interface ColorPickerProps extends ControlProps<HTMLInputElement> {
+  /** Native input ID; the visible label follows it. Generated when omitted. */
+  readonly id?: string
+  /** Native form-entry name; omitted controls do not contribute to FormData. */
+  readonly name?: string
+  /** ID of an external form owning the native input. */
+  readonly form?: string
+  /** Requests native focus when the control mounts. */
+  readonly autoFocus?: boolean
+  /** Native input tab order. Disabled inputs remain natively unfocusable. */
+  readonly tabIndex?: number
+  /** Native focus event from the color input. */
+  readonly onFocus?: (event: FocusEvent<HTMLInputElement>) => void
+  /** Native blur event from the color input. */
+  readonly onBlur?: (event: FocusEvent<HTMLInputElement>) => void
+  /** IDs describing the native color input. */
+  readonly "aria-describedby"?: string
+  /** Native input validity announcement; color inputs have no text-validation axis. */
+  readonly "aria-invalid"?: AriaAttributes["aria-invalid"]
+  /** ID of the native input's associated error message. */
+  readonly "aria-errormessage"?: string
   /** Explicit accessible name for the native color input. */
   readonly "aria-label"?: string
 
@@ -157,10 +179,10 @@ export interface ColorPickerProps extends ControlProps<HTMLDivElement> {
   readonly disabled?: boolean
 
   /**
-   * Forwarded ref to the rendered element — the outer wrapper `<div>`
-   * (charter §4 truthful ref; the documented semantic root, audit §8).
+   * Forwarded ref to the native color `<input>`
+   * (charter §4 native-control policy). Wrapper access uses the input's DOM ancestry.
    */
-  readonly ref?: Ref<HTMLDivElement>
+  readonly ref?: Ref<HTMLInputElement>
 }
 
 /**
@@ -261,8 +283,18 @@ export const ColorPicker = ({
   disabled = false,
   className,
   ref,
+  id,
+  name,
+  form,
+  autoFocus,
+  tabIndex,
+  onFocus,
+  onBlur,
   "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledby,
+  "aria-describedby": ariaDescribedby,
+  "aria-invalid": ariaInvalid,
+  "aria-errormessage": ariaErrorMessage,
 }: ColorPickerProps): ReactElement => {
   // Obligatory glass engine seam (ADR-0012, D3): ColorPicker paints no glass —
   // the rim is a gradient, the disc a fill, and the picker surface belongs to
@@ -272,7 +304,7 @@ export const ColorPicker = ({
 
   // The value-bearing triad (ADR-0015). A same-value commit is dropped by the
   // machine's default `Object.is` policy (§8), so `onChange` never double-fires.
-  const [resolvedValue, setValue] = useControllableState<string>({
+  const [resolvedValue, setValue, resetToDefault] = useControllableState<string>({
     value,
     defaultValue: defaultValue ?? SEED_DEFAULT,
     onChange,
@@ -289,23 +321,20 @@ export const ColorPicker = ({
   // the picker.
   const canonical = normaliseColour(resolvedValue) ?? SEED_DEFAULT
   const colour = supportsOpacity ? canonical : canonical.slice(0, RGB_HEX_LENGTH)
+  // Keep the native reset baseline fixed while allowing an opacity-mode change
+  // to serialize that same initial value in the currently supported dialect.
+  const [initialValue] = useState(resolvedValue)
+  const initialCanonical = normaliseColour(initialValue) ?? SEED_DEFAULT
+  const initialColour = supportsOpacity ? initialCanonical : initialCanonical.slice(0, RGB_HEX_LENGTH)
 
   const labelId = useId()
-  const inputId = useId()
-  const wellRef = useRef<HTMLSpanElement | null>(null)
-  const inputRef = useRef<HTMLInputElement | null>(null)
+  const generatedInputId = useId()
+  const inputId = id ?? generatedInputId
+  const [inputRef, setInputRef] = useForwardedRef<HTMLInputElement>(ref)
   const [nativeRequest, reconcileNativeRequest] = useState(0)
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: nativeRequest reconciles a rejected controlled native change.
   useLayoutEffect(() => {
-    // The selected colour is the runtime carve-out (ADR-0003): write it onto the
-    // well through the DOM API — not a JSX `style` object (which
-    // `no_raw_css_units` reserves for `var(--lq-*)` values only) — so the
-    // arbitrary user hex never appears as a literal in the source. `data-value`
-    // mirrors it into the markup so the value survives SSR (where this effect
-    // has not run).
-    wellRef.current?.style.setProperty("--lq-color-picker-value", colour)
-
     // The control is deliberately NOT a React-controlled input. It reports its
     // value in a CSS `color(srgb …)` form that never equals the hex written in,
     // so a `value` prop would look stale to React on every single render and be
@@ -316,7 +345,31 @@ export const ColorPicker = ({
     const input = inputRef.current
     if (input !== null && comparableColour(input.value, supportsOpacity) !== comparableColour(colour, supportsOpacity))
       input.value = colour
-  }, [colour, nativeRequest, supportsOpacity])
+  }, [colour, form, nativeRequest, supportsOpacity])
+
+  useEffect(() => {
+    const input = inputRef.current
+    if (input === null) return
+    let active = true
+    const onReset = (event: Event): void => {
+      const owner = input.form
+      if (owner === null || event.target !== owner) return
+      // Capture observes association at dispatch time; defer until all reset
+      // handlers and the native default action have finished. The current
+      // input.form also handles external form IDs and later reassociation.
+      queueMicrotask(() => {
+        if (!active || event.defaultPrevented || inputRef.current !== input || input.form !== owner) return
+        resetToDefault()
+        reconcileNativeRequest((request) => request + 1)
+      })
+    }
+    const document = input.ownerDocument
+    document.addEventListener("reset", onReset, true)
+    return () => {
+      active = false
+      document.removeEventListener("reset", onReset, true)
+    }
+  }, [inputRef, resetToDefault])
 
   // The control's own change — live during a drag inside the platform picker
   // (both `input` and `change` arrive; a repeat of the same colour is dropped by
@@ -339,7 +392,6 @@ export const ColorPicker = ({
 
   return (
     <div
-      ref={ref}
       className={["lq-color-picker", className].filter(Boolean).join(" ")}
       data-disabled={disabled || undefined}
       data-labels-hidden={labelsHidden || undefined}
@@ -355,18 +407,32 @@ export const ColorPicker = ({
       {/* The well is decoration: the conic rim is its background and the centre
           disc its ::after. It hosts the control because an <input> is a void
           element and can carry neither. */}
-      <span ref={wellRef} className="lq-color-picker-well" data-value={colour}>
+      <span
+        className="lq-color-picker-well"
+        data-value={colour}
+        style={{ "--lq-color-picker-value": colour } as CSSProperties}
+      >
         <input
           type="color"
           id={inputId}
-          ref={inputRef}
+          ref={setInputRef}
           className="lq-color-picker-input"
-          defaultValue={colour}
+          defaultValue={initialColour}
           disabled={disabled}
+          name={name}
+          form={form}
+          // biome-ignore lint/a11y/noAutofocus: explicit opt-in native prop; never enabled by default.
+          autoFocus={autoFocus}
+          tabIndex={tabIndex}
+          onFocus={onFocus}
+          onBlur={onBlur}
+          aria-describedby={ariaDescribedby}
+          aria-invalid={ariaInvalid}
+          aria-errormessage={ariaErrorMessage}
           aria-labelledby={ariaLabelledby ?? (ariaLabel === undefined && !labelsHidden ? labelId : undefined)}
-          aria-label={ariaLabel ?? (labelsHidden ? stringLabel : undefined)}
           onChange={onColourInput}
           {...(supportsOpacity ? ALPHA_ATTR : {})}
+          aria-label={ariaLabel ?? (labelsHidden ? stringLabel : undefined)}
         />
       </span>
     </div>

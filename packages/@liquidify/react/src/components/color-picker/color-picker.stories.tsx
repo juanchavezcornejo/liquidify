@@ -1,9 +1,10 @@
 "use client"
 
 import type { Meta, StoryObj } from "@storybook/react"
-import { useState } from "react"
+import { useRef, useState } from "react"
 import { Icon } from "../../icon"
 import { Caption, Row, Stack, StoryBlock } from "../../story-kit"
+import { Button } from "../button/button"
 import { ColorPicker } from "./color-picker"
 
 // A controlled, live example — owns its own hex-string state so `value` +
@@ -28,6 +29,38 @@ const meta = {
 export default meta
 
 type Story = StoryObj<typeof meta>
+
+const NativeFormExample = () => {
+  const input = useRef<HTMLInputElement>(null)
+  const [submitted, setSubmitted] = useState("No form submitted")
+  return (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault()
+        setSubmitted(String(new FormData(event.currentTarget).get("stroke")))
+      }}
+    >
+      <Stack>
+        <ColorPicker ref={input} label="Form color" name="stroke" defaultValue="#00ff00" supportsOpacity={false} />
+        <Row>
+          <Button aria-label="Reset color" type="reset">
+            Reset color
+          </Button>
+          <Button aria-label="Focus color" type="button" onClick={() => input.current?.focus()}>
+            Focus color
+          </Button>
+          <Button aria-label="Read form" type="submit">
+            Read form
+          </Button>
+        </Row>
+        <Caption>{submitted}</Caption>
+      </Stack>
+    </form>
+  )
+}
+
+/** Native input ref, form entry and silent reset; no platform popup automation. */
+export const NativeForm: Story = { render: () => <NativeFormExample /> }
 
 export const Default: Story = {
   render: () => (

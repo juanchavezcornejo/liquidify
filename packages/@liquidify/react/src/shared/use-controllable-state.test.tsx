@@ -49,7 +49,7 @@
  */
 
 /// <reference types="@testing-library/jest-dom" />
-import { cleanup, fireEvent, render, screen } from "@testing-library/react"
+import { act, cleanup, fireEvent, render, renderHook, screen } from "@testing-library/react"
 import { type ReactElement, StrictMode } from "react"
 import { renderToString } from "react-dom/server"
 import { afterEach, describe, expect, it, vi } from "vitest"
@@ -90,6 +90,53 @@ const Harness = <T,>({ onRequest, ...options }: HarnessProps<T>): ReactElement =
 }
 
 const button = (): HTMLElement => screen.getByRole("button")
+
+describe("useControllableState — silent native reset", () => {
+  it("restores the original seed without notifying or consulting request policy", () => {
+    const change = vi.fn(),
+      policy = vi.fn(() => true)
+    const { result, rerender } = renderHook(
+      ({ seed }) =>
+        useControllableState({
+          defaultValue: seed,
+          onChange: change,
+          shouldNotify: policy,
+          componentName: "ColorPicker",
+          propName: "value",
+        }),
+      { initialProps: { seed: "initial" } },
+    )
+    const reset = result.current[2]
+    act(() => result.current[1]("edited"))
+    rerender({ seed: "later" })
+    act(() => reset())
+    expect(result.current[0]).toBe("initial")
+    expect(result.current[2]).toBe(reset)
+    expect(change).toHaveBeenCalledExactlyOnceWith("edited")
+    expect(policy).toHaveBeenCalledTimes(1)
+    act(() => result.current[1]((previous) => `${previous} next`))
+    expect(result.current[0]).toBe("initial next")
+  })
+  it("does not change or notify a controlled owner", () => {
+    const change = vi.fn()
+    const { result, rerender } = renderHook(
+      ({ value }) =>
+        useControllableState({
+          value,
+          defaultValue: "seed",
+          onChange: change,
+          componentName: "ColorPicker",
+          propName: "value",
+        }),
+      { initialProps: { value: "parent" } },
+    )
+    const reset = result.current[2]
+    rerender({ value: "new parent" })
+    act(() => reset())
+    expect(result.current[0]).toBe("new parent")
+    expect(change).not.toHaveBeenCalled()
+  })
+})
 
 describe("useControllableState — uncontrolled", () => {
   it("seeds internal state from defaultValue", () => {
