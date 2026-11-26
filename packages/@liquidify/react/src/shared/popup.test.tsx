@@ -19,7 +19,7 @@
 
 /// <reference types="@testing-library/jest-dom" />
 import { Theme } from "@liquidify/glass"
-import { act, cleanup, fireEvent, render, waitFor } from "@testing-library/react"
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { createRef, type ReactElement } from "react"
 import { hydrateRoot } from "react-dom/client"
 import { renderToString } from "react-dom/server"
@@ -784,5 +784,131 @@ describe("Popup.Trigger — onClick passthrough (§6.3)", () => {
     openTrigger()
     expect(onClick).not.toHaveBeenCalled()
     expect(document.body.querySelector(".lq-popup-content")).not.toBeInTheDocument()
+  })
+})
+
+describe("Popup — native Tab departure", () => {
+  const FocusFixture = ({
+    onOpenChange,
+    cancelTab = false,
+    role = "dialog",
+  }: {
+    onOpenChange?: (open: boolean) => void
+    cancelTab?: boolean
+    role?: "dialog" | "menu"
+  }): ReactElement => (
+    <Popup open onOpenChange={onOpenChange}>
+      <Popup.Trigger>Open focus panel</Popup.Trigger>
+      <Popup.Content role={role} aria-label="Focus panel" closeOnFocusOut>
+        <button
+          type="button"
+          onKeyDown={(event) => {
+            if (cancelTab && event.key === "Tab") event.preventDefault()
+          }}
+        >
+          First
+        </button>
+        <button type="button">Second</button>
+      </Popup.Content>
+    </Popup>
+  )
+
+  it("dismisses a menu on uncanceled Tab even when the engine retains activeElement", () => {
+    vi.useFakeTimers()
+    const hasFocus = vi.spyOn(document, "hasFocus").mockReturnValue(true)
+    try {
+      const changed = vi.fn()
+      render(<FocusFixture role="menu" onOpenChange={changed} />)
+      const first = screen.getByRole("button", { name: "First" })
+      act(() => first.focus())
+      fireEvent.keyDown(first, { key: "Tab", shiftKey: true })
+      act(() => vi.advanceTimersByTime(1))
+      expect(first).toHaveFocus()
+      expect(changed).toHaveBeenCalledExactlyOnceWith(false)
+    } finally {
+      hasFocus.mockRestore()
+      vi.useRealTimers()
+    }
+  })
+
+  it("requests one close at the browser boundary even when a controlled parent rejects it", () => {
+    vi.useFakeTimers()
+    const hasFocus = vi.spyOn(document, "hasFocus").mockReturnValue(false)
+    try {
+      const changed = vi.fn()
+      render(<FocusFixture onOpenChange={changed} />)
+      const first = screen.getByRole("button", { name: "First" })
+      act(() => first.focus())
+      fireEvent.keyDown(first, { key: "Tab" })
+      fireEvent.focusOut(first, { relatedTarget: null })
+      act(() => vi.advanceTimersByTime(1))
+      expect(changed).toHaveBeenCalledExactlyOnceWith(false)
+      expect(screen.getByRole("dialog")).toBeInTheDocument()
+    } finally {
+      hasFocus.mockRestore()
+      vi.useRealTimers()
+    }
+  })
+
+  it("does not duplicate the ordinary focusout close request", () => {
+    vi.useFakeTimers()
+    try {
+      const changed = vi.fn()
+      render(<FocusFixture onOpenChange={changed} />)
+      const first = screen.getByRole("button", { name: "First" })
+      act(() => first.focus())
+      fireEvent.keyDown(first, { key: "Tab" })
+      fireEvent.focusOut(first, { relatedTarget: document.body })
+      act(() => vi.advanceTimersByTime(1))
+      expect(changed).toHaveBeenCalledExactlyOnceWith(false)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it("keeps internal Tab moves and canceled Tab events open", () => {
+    vi.useFakeTimers()
+    const hasFocus = vi.spyOn(document, "hasFocus").mockReturnValue(true)
+    try {
+      const changed = vi.fn()
+      const { rerender } = render(<FocusFixture onOpenChange={changed} />)
+      const first = screen.getByRole("button", { name: "First" })
+      const second = screen.getByRole("button", { name: "Second" })
+      act(() => first.focus())
+      fireEvent.keyDown(first, { key: "Tab" })
+      act(() => second.focus())
+      act(() => vi.advanceTimersByTime(1))
+      expect(changed).not.toHaveBeenCalled()
+      rerender(<FocusFixture onOpenChange={changed} cancelTab />)
+      act(() => first.focus())
+      hasFocus.mockReturnValue(false)
+      fireEvent.keyDown(first, { key: "Tab" })
+      act(() => vi.advanceTimersByTime(1))
+      expect(changed).not.toHaveBeenCalled()
+    } finally {
+      hasFocus.mockRestore()
+      vi.useRealTimers()
+    }
+  })
+
+  it("preserves incidental null-target blur and cancels pending checks on active unmount", () => {
+    vi.useFakeTimers()
+    const hasFocus = vi.spyOn(document, "hasFocus").mockReturnValue(false)
+    try {
+      const changed = vi.fn()
+      const { unmount } = render(<FocusFixture onOpenChange={changed} />)
+      const first = screen.getByRole("button", { name: "First" })
+      act(() => first.focus())
+      fireEvent.focusOut(first, { relatedTarget: null })
+      act(() => vi.advanceTimersByTime(1))
+      expect(changed).not.toHaveBeenCalled()
+      fireEvent.keyDown(first, { key: "Tab" })
+      unmount()
+      act(() => vi.advanceTimersByTime(1))
+      expect(changed).not.toHaveBeenCalled()
+    } finally {
+      hasFocus.mockRestore()
+      vi.useRealTimers()
+    }
   })
 })

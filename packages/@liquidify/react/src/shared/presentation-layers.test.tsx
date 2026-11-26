@@ -255,6 +255,7 @@ describe("retained closing content", () => {
     const actionClick = vi.fn()
     render(
       <ActionSheet
+        aria-label="Actions"
         trigger={<button type="button">Actions</button>}
         defaultOpen
         actions={[{ id: "delete", label: "Delete", onClick: actionClick }]}
@@ -279,6 +280,7 @@ describe("retained closing content", () => {
     const actionClick = vi.fn()
     const content = (open: boolean): ReactElement => (
       <ActionSheet
+        aria-label="Actions"
         trigger={<button type="button">Actions</button>}
         open={open}
         actions={[{ id: "delete", label: "Delete", onClick: actionClick }]}

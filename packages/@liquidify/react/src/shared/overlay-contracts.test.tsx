@@ -24,7 +24,7 @@ it("P2 O-10/O-14 checks actual callable compiler contracts", () => {
     <Popover key="popover" trigger={<Button>Open</Button>}>
       Body
     </Popover>,
-    <ActionSheet key="action-sheet" trigger={<Link href="#">Open</Link>} actions={[]} />,
+    <ActionSheet aria-label="Open" key="action-sheet" trigger={<Link href="#">Open</Link>} actions={[]} />,
   ]
   const arrayTrigger = [
     <button type="button" key="open">
@@ -43,7 +43,7 @@ it("P2 O-10/O-14 checks actual callable compiler contracts", () => {
       Body
     </Popover>,
     // @ts-expect-error Arrays, even of one element, are not an asChild element.
-    <ActionSheet key="array" trigger={arrayTrigger} actions={[]} />,
+    <ActionSheet aria-label="Actions" key="array" trigger={arrayTrigger} actions={[]} />,
     // @ts-expect-error Arrays are not single-element tooltip triggers.
     <Tooltip key="array" trigger={arrayTrigger} label="Help" />,
     // @ts-expect-error Text cannot expose a popover trigger.
@@ -51,7 +51,7 @@ it("P2 O-10/O-14 checks actual callable compiler contracts", () => {
       Body
     </Popover>,
     // @ts-expect-error Null cannot expose an action sheet trigger.
-    <ActionSheet key="null" trigger={null} actions={[]} />,
+    <ActionSheet aria-label="Actions" key="null" trigger={null} actions={[]} />,
   ]
   expect(valid).toHaveLength(4)
   expect(invalid).toHaveLength(7)
@@ -61,7 +61,10 @@ describe("P2 O-14 trigger runtime composition", () => {
   const wrappers = [
     { name: "Tooltip", wrap: (trigger: ReactElement) => <Tooltip trigger={trigger} label="Help" /> },
     { name: "Popover", wrap: (trigger: ReactElement) => <Popover trigger={trigger}>Body</Popover> },
-    { name: "ActionSheet", wrap: (trigger: ReactElement) => <ActionSheet trigger={trigger} actions={[]} /> },
+    {
+      name: "ActionSheet",
+      wrap: (trigger: ReactElement) => <ActionSheet aria-label="Actions" trigger={trigger} actions={[]} />,
+    },
   ]
   for (const { name, wrap } of wrappers) {
     it(`${name} preserves native/curated/custom ref and event composition`, () => {

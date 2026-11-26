@@ -26,6 +26,7 @@ const LiveActionSheet = (): React.ReactElement => {
   return (
     <Stack gap="var(--lq-space-8)" align="center">
       <ActionSheet
+        aria-label="Controlled sheet"
         trigger={<Button variant="bordered">Controlled sheet</Button>}
         open={open}
         onOpenChange={setOpen}
@@ -48,6 +49,7 @@ const ActionSheetGallery = (): React.ReactElement => (
     >
       <Row gap="var(--lq-space-16)">
         <ActionSheet
+          aria-label="Show actions"
           trigger={<Button variant="bordered">Show actions</Button>}
           actions={[
             { id: "take-photo", label: "Take Photo" },
@@ -57,6 +59,7 @@ const ActionSheetGallery = (): React.ReactElement => (
           ]}
         />
         <ActionSheet
+          aria-label="Choose an option"
           trigger={<Button variant="bordered">With visible title &amp; message</Button>}
           title="Choose an option"
           message="These appear above the buttons."
@@ -76,6 +79,7 @@ const ActionSheetGallery = (): React.ReactElement => (
     >
       <Row gap="var(--lq-space-16)">
         <ActionSheet
+          aria-label="Roles"
           trigger={<Button variant="bordered">Roles</Button>}
           actions={[
             { id: "duplicate", label: "Duplicate" },
@@ -95,6 +99,7 @@ const ActionSheetGallery = (): React.ReactElement => (
         <Grid cols={2} gap="calc(var(--lq-space-56) * 3)">
           <Stack gap="var(--lq-space-8)" align="center">
             <ActionSheet
+              aria-label="Bottom"
               trigger={<Button variant="bordered">Bottom</Button>}
               actions={LAYOUT_ACTIONS}
               placement="bottom"
@@ -102,11 +107,17 @@ const ActionSheetGallery = (): React.ReactElement => (
             <Caption>bottom</Caption>
           </Stack>
           <Stack gap="var(--lq-space-8)" align="center">
-            <ActionSheet trigger={<Button variant="bordered">Top</Button>} actions={LAYOUT_ACTIONS} placement="top" />
+            <ActionSheet
+              aria-label="Top"
+              trigger={<Button variant="bordered">Top</Button>}
+              actions={LAYOUT_ACTIONS}
+              placement="top"
+            />
             <Caption>top</Caption>
           </Stack>
           <Stack gap="var(--lq-space-8)" align="center">
             <ActionSheet
+              aria-label="Right"
               trigger={<Button variant="bordered">Right</Button>}
               actions={LAYOUT_ACTIONS}
               placement="right"
@@ -114,7 +125,12 @@ const ActionSheetGallery = (): React.ReactElement => (
             <Caption>right</Caption>
           </Stack>
           <Stack gap="var(--lq-space-8)" align="center">
-            <ActionSheet trigger={<Button variant="bordered">Left</Button>} actions={LAYOUT_ACTIONS} placement="left" />
+            <ActionSheet
+              aria-label="Left"
+              trigger={<Button variant="bordered">Left</Button>}
+              actions={LAYOUT_ACTIONS}
+              placement="left"
+            />
             <Caption>left</Caption>
           </Stack>
         </Grid>

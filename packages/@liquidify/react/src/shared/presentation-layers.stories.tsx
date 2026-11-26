@@ -51,6 +51,7 @@ const LayerComposition = ({ host, initiallyOpen, initialMenu }: LayerStoryProps)
         ]}
       />
       <ActionSheet
+        aria-label="Commands"
         trigger={<Button>Commands</Button>}
         actions={[{ id: "perform", label: "Perform command", onClick: () => setExecutions((value) => value + 1) }]}
       />

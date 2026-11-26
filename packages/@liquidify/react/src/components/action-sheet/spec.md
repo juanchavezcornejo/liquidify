@@ -79,6 +79,7 @@ inherited glass `material`.
 | (presentation chrome) | `material?` / `perf?` | `PresentationalProps` — the panel's glass surface (default `frosted`); the base is tint-free (P0.B6 — no `tint` axis; rows take the role palette) |
 | (header typography) | `labelProps?: LabelProps` | per-instance typography seam (charter §2, the shared `LabelProps` `Pick`) spread last into the header `title` `Text` |
 | (message typography) | `messageProps?: LabelProps` | per-instance typography seam spread last into the header `message` `Text` |
+| (explicit web accessible name) | `aria-label: string` | required localized menu name, independent of the optional visible title; missing or blank values produce a development diagnostic, with no production fallback |
 | (no SwiftUI analogue) | `ref?: Ref<HTMLDivElement>` | `ActionSheetProps extends PresentationalProps<HTMLDivElement>` (charter §4) — forwarded to the semantic root, the portalled menu panel (the `role="menu"` glass `<div>`); attached while mounted, `null` while closed; the internal `ref as Ref<HTMLDivElement>` cast is gone |
 
 ## States
@@ -138,8 +139,10 @@ are not awaited. Disabled actions invoke no callback.
 - **WAI-ARIA menu / menu-button** (via Popup): the trigger advertises
   `aria-haspopup="menu"` + `aria-expanded` + `aria-controls`; the panel is
   `role="menu"` and each action is `role="menuitem"` (ADR-0017).
-- **Accessible name** of the panel is the `title` when present, else a supplied
-  `aria-label` ("Actions" by default).
+- **Accessible name** of the panel is the required caller-supplied `aria-label`,
+  independent of `title` and `titleVisibility`. Supply a localized, nonblank
+  string. Invalid values produce a development diagnostic; there is no implicit
+  title or English fallback and no production exception.
 - **Focus** returns to the trigger on `Escape` (Popup's restore). Tabbing out
   or moving focus to an outside node closes the menu while preserving that
   target, so forward and backward Tab progression remains natural.

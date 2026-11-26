@@ -26,7 +26,7 @@ import { renderToString } from "react-dom/server"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { runAxeUnit } from "../../test-utils/axe-unit"
 import { Button } from "../button/button"
-import { ActionSheet } from "./action-sheet"
+import { ActionSheet, type ActionSheetProps } from "./action-sheet"
 
 afterEach(() => {
   cleanup()
@@ -47,7 +47,13 @@ const open = (): void => {
 // ---------------------------------------------------------------------------
 describe("ActionSheet — curated Button trigger forwards Slot-merged ARIA/data", () => {
   it("stamps aria-haspopup=menu / aria-expanded / data-state on a Button trigger", () => {
-    render(<ActionSheet trigger={<Button>Show actions</Button>} actions={[{ id: "photo", label: "Take Photo" }]} />)
+    render(
+      <ActionSheet
+        aria-label="Show actions"
+        trigger={<Button>Show actions</Button>}
+        actions={[{ id: "photo", label: "Take Photo" }]}
+      />,
+    )
     const btn = screen.getByRole("button", { name: "Show actions" })
     expect(btn).toHaveAttribute("aria-haspopup", "menu")
     expect(btn).toHaveAttribute("aria-expanded", "false")
@@ -56,7 +62,13 @@ describe("ActionSheet — curated Button trigger forwards Slot-merged ARIA/data"
   })
 
   it("flips aria-expanded / aria-controls / data-state when a Button trigger opens the sheet", () => {
-    render(<ActionSheet trigger={<Button>Show actions</Button>} actions={[{ id: "photo", label: "Take Photo" }]} />)
+    render(
+      <ActionSheet
+        aria-label="Show actions"
+        trigger={<Button>Show actions</Button>}
+        actions={[{ id: "photo", label: "Take Photo" }]}
+      />,
+    )
     const btn = screen.getByRole("button", { name: "Show actions" })
     fireEvent.click(btn)
     expect(btn).toHaveAttribute("aria-expanded", "true")
@@ -70,26 +82,40 @@ describe("ActionSheet — curated Button trigger forwards Slot-merged ARIA/data"
 // ---------------------------------------------------------------------------
 describe("ActionSheet — trigger + open/close", () => {
   it("renders the trigger and no panel while closed", () => {
-    render(<ActionSheet trigger={trigger} actions={[{ id: "photo", label: "Take Photo" }]} />)
+    render(<ActionSheet aria-label="Actions" trigger={trigger} actions={[{ id: "photo", label: "Take Photo" }]} />)
     expect(screen.getByRole("button", { name: "Show actions" })).toBeInTheDocument()
     expect(screen.queryByRole("menu")).not.toBeInTheDocument()
   })
 
   it("opens the anchored menu on trigger click", () => {
-    render(<ActionSheet trigger={trigger} actions={[{ id: "photo", label: "Take Photo" }]} />)
+    render(<ActionSheet aria-label="Actions" trigger={trigger} actions={[{ id: "photo", label: "Take Photo" }]} />)
     open()
     expect(screen.getByRole("menu")).toBeInTheDocument()
     expect(screen.getByRole("menuitem", { name: "Take Photo" })).toBeInTheDocument()
   })
 
   it("renders the panel as a glass Popup surface", () => {
-    render(<ActionSheet trigger={trigger} actions={[{ id: "photo", label: "Take Photo" }]} defaultOpen />)
+    render(
+      <ActionSheet
+        aria-label="Actions"
+        trigger={trigger}
+        actions={[{ id: "photo", label: "Take Photo" }]}
+        defaultOpen
+      />,
+    )
     const panel = document.querySelector(".lq-action-sheet") as HTMLElement
     expect(panel).toHaveClass("lq-glass")
   })
 
   it("defaults the panel glass material to frosted (matching Alert)", () => {
-    render(<ActionSheet trigger={trigger} actions={[{ id: "photo", label: "Take Photo" }]} defaultOpen />)
+    render(
+      <ActionSheet
+        aria-label="Actions"
+        trigger={trigger}
+        actions={[{ id: "photo", label: "Take Photo" }]}
+        defaultOpen
+      />,
+    )
     const panel = document.querySelector(".lq-action-sheet") as HTMLElement
     expect(panel).toHaveAttribute("data-glass-material", "frosted")
   })
@@ -102,6 +128,7 @@ describe("ActionSheet — actions", () => {
   it("renders one menuitem per action with its label", () => {
     render(
       <ActionSheet
+        aria-label="Actions"
         trigger={trigger}
         actions={[
           { id: "photo", label: "Take Photo" },
@@ -119,6 +146,7 @@ describe("ActionSheet — actions", () => {
   it("stamps data-role per action, defaulting to 'default'", () => {
     render(
       <ActionSheet
+        aria-label="Actions"
         trigger={trigger}
         actions={[
           { id: "delete", label: "Delete", role: "destructive" },
@@ -138,6 +166,7 @@ describe("ActionSheet — actions", () => {
     const onOpenChange = vi.fn()
     render(
       <ActionSheet
+        aria-label="Actions"
         trigger={trigger}
         actions={[{ id: "photo", label: "Take Photo", onClick: actionClick }]}
         defaultOpen
@@ -151,7 +180,14 @@ describe("ActionSheet — actions", () => {
   })
 
   it("an action without onClick still closes", () => {
-    render(<ActionSheet trigger={trigger} actions={[{ id: "photo", label: "Take Photo" }]} defaultOpen />)
+    render(
+      <ActionSheet
+        aria-label="Actions"
+        trigger={trigger}
+        actions={[{ id: "photo", label: "Take Photo" }]}
+        defaultOpen
+      />,
+    )
     fireEvent.click(screen.getByRole("menuitem", { name: "Take Photo" }))
     expect(screen.queryByRole("menu")).not.toBeInTheDocument()
   })
@@ -167,6 +203,7 @@ describe("ActionSheet — role weight", () => {
   it("renders the cancel role regular, not bold", () => {
     render(
       <ActionSheet
+        aria-label="Actions"
         trigger={trigger}
         actions={[
           { id: "photo", label: "Take Photo" },
@@ -184,6 +221,7 @@ describe("ActionSheet — role weight", () => {
   it("action-cancel: the cancel row is regular weight and role-coded", () => {
     render(
       <ActionSheet
+        aria-label="Actions"
         trigger={trigger}
         actions={[
           { id: "photo", label: "Take Photo" },
@@ -200,6 +238,7 @@ describe("ActionSheet — role weight", () => {
   it("keeps default and destructive rows regular weight", () => {
     render(
       <ActionSheet
+        aria-label="Actions"
         trigger={trigger}
         actions={[
           { id: "photo", label: "Take Photo" },
@@ -222,13 +261,14 @@ describe("ActionSheet — role weight", () => {
 describe("ActionSheet — collection identity", () => {
   it("requires a stable id on every action (omitting it is a type error)", () => {
     // @ts-expect-error — `id` is required on ActionSheetAction; omitting it must not typecheck.
-    render(<ActionSheet trigger={trigger} actions={[{ label: "Take Photo" }]} defaultOpen />)
+    render(<ActionSheet aria-label="Actions" trigger={trigger} actions={[{ label: "Take Photo" }]} defaultOpen />)
     expect(screen.getByRole("menuitem", { name: "Take Photo" })).toBeInTheDocument()
   })
 
   it("renders both rows when two actions share a label but carry distinct ids", () => {
     render(
       <ActionSheet
+        aria-label="Actions"
         trigger={trigger}
         actions={[
           { id: "photo-1", label: "Take Photo" },
@@ -245,6 +285,7 @@ describe("ActionSheet — collection identity", () => {
     const second = vi.fn()
     render(
       <ActionSheet
+        aria-label="Actions"
         trigger={trigger}
         actions={[
           { id: "a", label: "Retry", onClick: first },
@@ -264,6 +305,7 @@ describe("ActionSheet — collection identity", () => {
     const spy = vi.spyOn(console, "error").mockImplementation(() => {})
     render(
       <ActionSheet
+        aria-label="Actions"
         trigger={trigger}
         actions={[
           { id: "dup", label: "First" },
@@ -283,6 +325,7 @@ describe("ActionSheet — collection identity", () => {
   it("re-resolves roving focus by id (not index) when the active action is removed", () => {
     const { rerender } = render(
       <ActionSheet
+        aria-label="Actions"
         trigger={trigger}
         actions={[
           { id: "a", label: "A" },
@@ -299,6 +342,7 @@ describe("ActionSheet — collection identity", () => {
     // silently promote C to the active row.
     rerender(
       <ActionSheet
+        aria-label="Actions"
         trigger={trigger}
         actions={[
           { id: "a", label: "A" },
@@ -313,6 +357,7 @@ describe("ActionSheet — collection identity", () => {
   it("keeps roving focus on the same id when the actions reorder", () => {
     const { rerender } = render(
       <ActionSheet
+        aria-label="Actions"
         trigger={trigger}
         actions={[
           { id: "a", label: "A" },
@@ -327,6 +372,7 @@ describe("ActionSheet — collection identity", () => {
     // Reorder: B jumps to the front. Id-based roving follows B, not index 1.
     rerender(
       <ActionSheet
+        aria-label="Actions"
         trigger={trigger}
         actions={[
           { id: "b", label: "B" },
@@ -341,19 +387,20 @@ describe("ActionSheet — collection identity", () => {
   })
 
   it("renders an empty menu without crashing when actions is empty", () => {
-    render(<ActionSheet trigger={trigger} actions={[]} defaultOpen />)
+    render(<ActionSheet aria-label="Actions" trigger={trigger} actions={[]} defaultOpen />)
     expect(screen.getByRole("menu")).toBeInTheDocument()
     expect(screen.queryAllByRole("menuitem")).toHaveLength(0)
   })
 
   it("renders a single action", () => {
-    render(<ActionSheet trigger={trigger} actions={[{ id: "only", label: "Only" }]} defaultOpen />)
+    render(<ActionSheet aria-label="Actions" trigger={trigger} actions={[{ id: "only", label: "Only" }]} defaultOpen />)
     expect(screen.getByRole("menuitem", { name: "Only" })).toHaveAttribute("tabindex", "0")
   })
 
   it("focuses nothing and stays open when every action is disabled; arrows are no-ops", () => {
     render(
       <ActionSheet
+        aria-label="Actions"
         trigger={trigger}
         actions={[
           { id: "a", label: "A", disabled: true },
@@ -377,6 +424,7 @@ describe("ActionSheet — header", () => {
   it("hides the header by default (titleVisibility automatic)", () => {
     render(
       <ActionSheet
+        aria-label="Photo"
         trigger={trigger}
         title="Photo"
         message="pick one"
@@ -390,6 +438,7 @@ describe("ActionSheet — header", () => {
   it("hides the header when titleVisibility='hidden'", () => {
     render(
       <ActionSheet
+        aria-label="Photo"
         trigger={trigger}
         title="Photo"
         titleVisibility="hidden"
@@ -403,6 +452,7 @@ describe("ActionSheet — header", () => {
   it("shows the title and message when titleVisibility='visible'", () => {
     render(
       <ActionSheet
+        aria-label="Choose an option"
         trigger={trigger}
         title="Choose an option"
         message="These appear above the buttons."
@@ -423,6 +473,7 @@ describe("ActionSheet — header", () => {
   it("shows a title-only header (no message)", () => {
     render(
       <ActionSheet
+        aria-label="Choose an option"
         trigger={trigger}
         title="Choose an option"
         titleVisibility="visible"
@@ -438,6 +489,7 @@ describe("ActionSheet — header", () => {
   it("renders no header when visible but neither title nor message is given", () => {
     render(
       <ActionSheet
+        aria-label="Actions"
         trigger={trigger}
         titleVisibility="visible"
         actions={[{ id: "a", label: "Option A" }]}
@@ -450,6 +502,7 @@ describe("ActionSheet — header", () => {
   it("shows a message-only header (no title)", () => {
     render(
       <ActionSheet
+        aria-label="Actions"
         trigger={trigger}
         message="These appear above the buttons."
         titleVisibility="visible"
@@ -462,18 +515,36 @@ describe("ActionSheet — header", () => {
     expect(document.querySelector(".lq-action-sheet-message")).toBeInTheDocument()
   })
 
-  it("labels the menu with the title when present, else a default", () => {
+  it("names the menu independently of an omitted, empty, hidden or different title", () => {
     const { rerender } = render(
-      <ActionSheet trigger={trigger} title="Photo" actions={[{ id: "photo", label: "Take Photo" }]} defaultOpen />,
+      <ActionSheet
+        aria-label="Actions photo"
+        trigger={trigger}
+        title="Visible title"
+        actions={[{ id: "photo", label: "Take Photo" }]}
+        defaultOpen
+      />,
     )
-    expect(screen.getByRole("menu")).toHaveAttribute("aria-label", "Photo")
-    rerender(<ActionSheet trigger={trigger} actions={[{ id: "photo", label: "Take Photo" }]} defaultOpen />)
-    expect(screen.getByRole("menu")).toHaveAttribute("aria-label", "Actions")
+    expect(screen.getByRole("menu", { name: "Actions photo" })).toBeInTheDocument()
+    for (const title of [undefined, "", "Other title"]) {
+      rerender(
+        <ActionSheet
+          aria-label="Actions photo"
+          trigger={trigger}
+          title={title}
+          titleVisibility="hidden"
+          actions={[]}
+          defaultOpen
+        />,
+      )
+      expect(screen.getByRole("menu", { name: "Actions photo" })).toBeInTheDocument()
+    }
   })
 
   it("elides the header title Text for an empty-string title (TextLabel guard)", () => {
     render(
       <ActionSheet
+        aria-label="Actions"
         trigger={trigger}
         title=""
         titleVisibility="visible"
@@ -488,6 +559,7 @@ describe("ActionSheet — header", () => {
   it("routes the header title through TextLabel and lets labelProps override its weight", () => {
     render(
       <ActionSheet
+        aria-label="Choose an option"
         trigger={trigger}
         title="Choose an option"
         message="These appear above the buttons."
@@ -507,6 +579,7 @@ describe("ActionSheet — header", () => {
   it("routes the header message through TextLabel and lets messageProps override its colour", () => {
     render(
       <ActionSheet
+        aria-label="Actions"
         trigger={trigger}
         message="These appear above the buttons."
         titleVisibility="visible"
@@ -521,7 +594,14 @@ describe("ActionSheet — header", () => {
   })
 
   it("routes each row label through the shared Text guard", () => {
-    render(<ActionSheet trigger={trigger} actions={[{ id: "photo", label: "Take Photo" }]} defaultOpen />)
+    render(
+      <ActionSheet
+        aria-label="Actions"
+        trigger={trigger}
+        actions={[{ id: "photo", label: "Take Photo" }]}
+        defaultOpen
+      />,
+    )
     const label = screen.getByRole("menuitem", { name: "Take Photo" }).querySelector(".lq-text") as HTMLElement
     expect(label).toHaveTextContent("Take Photo")
   })
@@ -532,12 +612,26 @@ describe("ActionSheet — header", () => {
 // ---------------------------------------------------------------------------
 describe("ActionSheet — controlled / dismissal", () => {
   it("seeds the uncontrolled open state from defaultOpen", () => {
-    render(<ActionSheet trigger={trigger} actions={[{ id: "photo", label: "Take Photo" }]} defaultOpen />)
+    render(
+      <ActionSheet
+        aria-label="Actions"
+        trigger={trigger}
+        actions={[{ id: "photo", label: "Take Photo" }]}
+        defaultOpen
+      />,
+    )
     expect(screen.getByRole("menu")).toBeInTheDocument()
   })
 
   it("flips internal state on an uncontrolled action press (self-closes)", () => {
-    render(<ActionSheet trigger={trigger} actions={[{ id: "photo", label: "Take Photo" }]} defaultOpen />)
+    render(
+      <ActionSheet
+        aria-label="Actions"
+        trigger={trigger}
+        actions={[{ id: "photo", label: "Take Photo" }]}
+        defaultOpen
+      />,
+    )
     fireEvent.click(screen.getByRole("menuitem", { name: "Take Photo" }))
     expect(screen.queryByRole("menu")).not.toBeInTheDocument()
   })
@@ -546,6 +640,7 @@ describe("ActionSheet — controlled / dismissal", () => {
     const onOpenChange = vi.fn()
     render(
       <ActionSheet
+        aria-label="Actions"
         trigger={trigger}
         actions={[{ id: "photo", label: "Take Photo" }]}
         open
@@ -562,6 +657,7 @@ describe("ActionSheet — controlled / dismissal", () => {
     const onOpenChange = vi.fn()
     const { rerender } = render(
       <ActionSheet
+        aria-label="Actions"
         trigger={trigger}
         actions={[{ id: "photo", label: "Take Photo" }]}
         open={false}
@@ -571,6 +667,7 @@ describe("ActionSheet — controlled / dismissal", () => {
     expect(screen.queryByRole("menu")).not.toBeInTheDocument()
     rerender(
       <ActionSheet
+        aria-label="Actions"
         trigger={trigger}
         actions={[{ id: "photo", label: "Take Photo" }]}
         open
@@ -583,9 +680,21 @@ describe("ActionSheet — controlled / dismissal", () => {
 
   it("ignores a later defaultOpen change once mounted (uncontrolled seed read once)", () => {
     const { rerender } = render(
-      <ActionSheet trigger={trigger} actions={[{ id: "photo", label: "Take Photo" }]} defaultOpen={false} />,
+      <ActionSheet
+        aria-label="Actions"
+        trigger={trigger}
+        actions={[{ id: "photo", label: "Take Photo" }]}
+        defaultOpen={false}
+      />,
     )
-    rerender(<ActionSheet trigger={trigger} actions={[{ id: "photo", label: "Take Photo" }]} defaultOpen />)
+    rerender(
+      <ActionSheet
+        aria-label="Actions"
+        trigger={trigger}
+        actions={[{ id: "photo", label: "Take Photo" }]}
+        defaultOpen
+      />,
+    )
     expect(screen.queryByRole("menu")).not.toBeInTheDocument()
   })
 
@@ -593,6 +702,7 @@ describe("ActionSheet — controlled / dismissal", () => {
     const onOpenChange = vi.fn()
     const { rerender } = render(
       <ActionSheet
+        aria-label="Actions"
         trigger={trigger}
         actions={[{ id: "photo", label: "Take Photo" }]}
         open
@@ -601,6 +711,7 @@ describe("ActionSheet — controlled / dismissal", () => {
     )
     rerender(
       <ActionSheet
+        aria-label="Actions"
         trigger={trigger}
         actions={[{ id: "photo", label: "Take Photo" }]}
         open
@@ -612,8 +723,12 @@ describe("ActionSheet — controlled / dismissal", () => {
 
   it("warns in dev when the open prop switches from uncontrolled to controlled", () => {
     const spy = vi.spyOn(console, "error").mockImplementation(() => {})
-    const { rerender } = render(<ActionSheet trigger={trigger} actions={[{ id: "photo", label: "Take Photo" }]} />)
-    rerender(<ActionSheet trigger={trigger} actions={[{ id: "photo", label: "Take Photo" }]} open />)
+    const { rerender } = render(
+      <ActionSheet aria-label="Actions" trigger={trigger} actions={[{ id: "photo", label: "Take Photo" }]} />,
+    )
+    rerender(
+      <ActionSheet aria-label="Actions" trigger={trigger} actions={[{ id: "photo", label: "Take Photo" }]} open />,
+    )
     expect(spy).toHaveBeenCalledWith(expect.stringContaining("uncontrolled to controlled"))
     spy.mockRestore()
   })
@@ -622,6 +737,7 @@ describe("ActionSheet — controlled / dismissal", () => {
     render(
       <StrictMode>
         <ActionSheet
+          aria-label="Actions"
           trigger={trigger}
           actions={[
             { id: "photo", label: "Take Photo" },
@@ -637,6 +753,7 @@ describe("ActionSheet — controlled / dismissal", () => {
   it("server-renders the trigger and no panel", () => {
     const html = renderToString(
       <ActionSheet
+        aria-label="Show actions"
         trigger={<button type="button">Show actions</button>}
         actions={[{ id: "photo", label: "Take Photo" }]}
       />,
@@ -646,13 +763,27 @@ describe("ActionSheet — controlled / dismissal", () => {
   })
 
   it("Escape closes via the Popup primitive", () => {
-    render(<ActionSheet trigger={trigger} actions={[{ id: "photo", label: "Take Photo" }]} defaultOpen />)
+    render(
+      <ActionSheet
+        aria-label="Actions"
+        trigger={trigger}
+        actions={[{ id: "photo", label: "Take Photo" }]}
+        defaultOpen
+      />,
+    )
     fireEvent.keyDown(document, { key: "Escape" })
     expect(screen.queryByRole("menu")).not.toBeInTheDocument()
   })
 
   it("an outside pointer-down closes", () => {
-    render(<ActionSheet trigger={trigger} actions={[{ id: "photo", label: "Take Photo" }]} defaultOpen />)
+    render(
+      <ActionSheet
+        aria-label="Actions"
+        trigger={trigger}
+        actions={[{ id: "photo", label: "Take Photo" }]}
+        defaultOpen
+      />,
+    )
     fireEvent.pointerDown(document.body)
     expect(screen.queryByRole("menu")).not.toBeInTheDocument()
   })
@@ -660,6 +791,7 @@ describe("ActionSheet — controlled / dismissal", () => {
   it("moves focus to the first menuitem on open (APG menu)", () => {
     render(
       <ActionSheet
+        aria-label="Actions"
         trigger={trigger}
         actions={[
           { id: "photo", label: "Take Photo" },
@@ -674,6 +806,7 @@ describe("ActionSheet — controlled / dismissal", () => {
   it("rolls focus with ArrowDown / ArrowUp (clamped at the ends)", () => {
     render(
       <ActionSheet
+        aria-label="Actions"
         trigger={trigger}
         actions={[
           { id: "photo", label: "Take Photo" },
@@ -697,6 +830,7 @@ describe("ActionSheet — controlled / dismissal", () => {
   it("Home and End jump to the first and last menuitem", () => {
     render(
       <ActionSheet
+        aria-label="Actions"
         trigger={trigger}
         actions={[
           { id: "photo", label: "Take Photo" },
@@ -717,6 +851,7 @@ describe("ActionSheet — controlled / dismissal", () => {
   it("gives the active menuitem a roving tabindex (active 0, rest -1)", () => {
     render(
       <ActionSheet
+        aria-label="Actions"
         trigger={trigger}
         actions={[
           { id: "photo", label: "Take Photo" },
@@ -734,6 +869,7 @@ describe("ActionSheet — controlled / dismissal", () => {
     const onOpenChange = vi.fn()
     render(
       <ActionSheet
+        aria-label="Actions"
         trigger={trigger}
         actions={[
           { id: "photo", label: "Take Photo" },
@@ -755,6 +891,7 @@ describe("ActionSheet — controlled / dismissal", () => {
   it("seeds focus to the first ENABLED item, skipping a leading disabled", () => {
     render(
       <ActionSheet
+        aria-label="Actions"
         trigger={trigger}
         actions={[
           { id: "x", label: "Unavailable", disabled: true },
@@ -769,6 +906,7 @@ describe("ActionSheet — controlled / dismissal", () => {
   it("ArrowDown skips a disabled item; ArrowDown at the last enabled clamps", () => {
     render(
       <ActionSheet
+        aria-label="Actions"
         trigger={trigger}
         actions={[
           { id: "a", label: "A" },
@@ -789,6 +927,7 @@ describe("ActionSheet — controlled / dismissal", () => {
   it("End lands on the last enabled item (skipping a trailing disabled)", () => {
     render(
       <ActionSheet
+        aria-label="Actions"
         trigger={trigger}
         actions={[
           { id: "a", label: "A" },
@@ -805,6 +944,7 @@ describe("ActionSheet — controlled / dismissal", () => {
   it("a disabled item gets tabindex -1 even were it the cursor target", () => {
     render(
       <ActionSheet
+        aria-label="Actions"
         trigger={trigger}
         actions={[
           { id: "x", label: "Unavailable", disabled: true },
@@ -818,7 +958,14 @@ describe("ActionSheet — controlled / dismissal", () => {
   })
 
   it("ignores a non-navigation key on a menuitem", () => {
-    render(<ActionSheet trigger={trigger} actions={[{ id: "photo", label: "Take Photo" }]} defaultOpen />)
+    render(
+      <ActionSheet
+        aria-label="Actions"
+        trigger={trigger}
+        actions={[{ id: "photo", label: "Take Photo" }]}
+        defaultOpen
+      />,
+    )
     const item = screen.getByRole("menuitem", { name: "Take Photo" })
     fireEvent.keyDown(item, { key: "x" })
     expect(screen.getByRole("menu")).toBeInTheDocument()
@@ -827,6 +974,7 @@ describe("ActionSheet — controlled / dismissal", () => {
   it("has no axe-detectable violations when open", async () => {
     render(
       <ActionSheet
+        aria-label="Photo"
         trigger={trigger}
         title="Photo"
         titleVisibility="visible"
@@ -846,6 +994,7 @@ describe("ActionSheet — controlled / dismissal", () => {
   it("forwards placement, material, and className to the Popup panel", () => {
     render(
       <ActionSheet
+        aria-label="Actions"
         trigger={trigger}
         actions={[{ id: "photo", label: "Take Photo" }]}
         placement="top"
@@ -876,6 +1025,7 @@ describe("ActionSheet — focus-loss dismissal", () => {
     render(
       <div>
         <ActionSheet
+          aria-label="Actions"
           trigger={trigger}
           actions={[{ id: "photo", label: "Take Photo" }]}
           defaultOpen
@@ -894,7 +1044,12 @@ describe("ActionSheet — focus-loss dismissal", () => {
   it("preserves outside focus through the next frame on focus-loss", async () => {
     render(
       <div>
-        <ActionSheet trigger={trigger} actions={[{ id: "photo", label: "Take Photo" }]} defaultOpen />
+        <ActionSheet
+          aria-label="Actions"
+          trigger={trigger}
+          actions={[{ id: "photo", label: "Take Photo" }]}
+          defaultOpen
+        />
         <Outside />
       </div>,
     )
@@ -909,6 +1064,7 @@ describe("ActionSheet — focus-loss dismissal", () => {
   it("does not close when focus moves between menu rows (relatedTarget inside the panel)", () => {
     render(
       <ActionSheet
+        aria-label="Actions"
         trigger={trigger}
         actions={[
           { id: "a", label: "A" },
@@ -927,6 +1083,7 @@ describe("ActionSheet — focus-loss dismissal", () => {
     const onOpenChange = vi.fn()
     render(
       <ActionSheet
+        aria-label="Actions"
         trigger={trigger}
         actions={[{ id: "photo", label: "Take Photo" }]}
         defaultOpen
@@ -943,6 +1100,7 @@ describe("ActionSheet — focus-loss dismissal", () => {
     render(
       <div>
         <ActionSheet
+          aria-label="Actions"
           trigger={trigger}
           actions={[{ id: "photo", label: "Take Photo" }]}
           open
@@ -964,6 +1122,7 @@ describe("ActionSheet — focus-loss dismissal", () => {
     render(
       <div>
         <ActionSheet
+          aria-label="Actions"
           trigger={trigger}
           actions={[{ id: "photo", label: "Take Photo" }]}
           defaultOpen
@@ -987,6 +1146,7 @@ describe("ActionSheet — focus-loss dismissal", () => {
       <StrictMode>
         <div>
           <ActionSheet
+            aria-label="Actions"
             trigger={trigger}
             actions={[{ id: "photo", label: "Take Photo" }]}
             defaultOpen
@@ -1009,7 +1169,15 @@ describe("ActionSheet — focus-loss dismissal", () => {
 describe("ActionSheet — ref forwarding + narrowing (charter §4)", () => {
   it("forwards ref to the role=menu panel and null while closed", () => {
     const ref = createRef<HTMLDivElement>()
-    render(<ActionSheet trigger={trigger} actions={[{ id: "photo", label: "Take Photo" }]} ref={ref} defaultOpen />)
+    render(
+      <ActionSheet
+        aria-label="Actions"
+        trigger={trigger}
+        actions={[{ id: "photo", label: "Take Photo" }]}
+        ref={ref}
+        defaultOpen
+      />,
+    )
     // Open → the ref is the portalled menu panel (a concrete HTMLDivElement).
     expect(ref.current).toBeInstanceOf(HTMLDivElement)
     expect(ref.current).toBe(screen.getByRole("menu"))
@@ -1023,8 +1191,14 @@ describe("ActionSheet — ref forwarding + narrowing (charter §4)", () => {
   it("type-rejects a ref bound to the wrong element (narrowing bites)", () => {
     const wrong = createRef<HTMLSpanElement>()
     render(
-      // @ts-expect-error — ref is Ref<HTMLDivElement>; a span ref must not typecheck.
-      <ActionSheet trigger={trigger} actions={[{ id: "photo", label: "Take Photo" }]} ref={wrong} defaultOpen />,
+      <ActionSheet
+        aria-label="Actions"
+        trigger={trigger}
+        actions={[{ id: "photo", label: "Take Photo" }]}
+        // @ts-expect-error — ref is Ref<HTMLDivElement>; a span ref must not typecheck.
+        ref={wrong}
+        defaultOpen
+      />,
     )
     expect(screen.getByRole("menu")).toBeInTheDocument()
   })
@@ -1033,8 +1207,117 @@ describe("ActionSheet — ref forwarding + narrowing (charter §4)", () => {
 describe("ActionSheet — tint is not on the public surface (P0.B6)", () => {
   it("type-rejects tint: the visual contract has no tint axis (no accept-and-ignore)", () => {
     // The directive below must be CONSUMED, i.e. `tint` must be a type error.
-    // @ts-expect-error — ActionSheet does not support `tint`; it must not accept-and-ignore it
-    render(<ActionSheet trigger={trigger} actions={[{ id: "photo", label: "Take Photo" }]} tint="red" />)
+    render(
+      <ActionSheet
+        aria-label="Actions"
+        trigger={trigger}
+        actions={[{ id: "photo", label: "Take Photo" }]}
+        // @ts-expect-error — ActionSheet does not support `tint`; it must not accept-and-ignore it
+        tint="red"
+      />,
+    )
     expect(screen.getByRole("button", { name: "Show actions" })).toBeInTheDocument()
+  })
+})
+
+describe("ActionSheet — explicit menu name", () => {
+  it("requires a menu label even when a visible title is supplied", () => {
+    // @ts-expect-error — the trigger and visible title do not supply the required menu name.
+    const missingLabel: ActionSheetProps = { trigger, title: "Photos", actions: [] }
+    void missingLabel
+  })
+
+  it.each([undefined, null, 42, "", "   "])(
+    "diagnoses invalid label %s after render, deduplicates and rearms",
+    (label) => {
+      const diagnostic = vi.spyOn(console, "error").mockImplementation(() => {})
+      try {
+        const props = { trigger, actions: [], "aria-label": label as string }
+        const { rerender } = render(
+          <StrictMode>
+            <ActionSheet {...props} />
+          </StrictMode>,
+        )
+        expect(diagnostic).toHaveBeenCalledTimes(1)
+        expect(diagnostic).toHaveBeenCalledWith(expect.stringContaining("nonblank `aria-label`"))
+        rerender(
+          <StrictMode>
+            <ActionSheet {...props} title="Changed title" />
+          </StrictMode>,
+        )
+        expect(diagnostic).toHaveBeenCalledTimes(1)
+        rerender(
+          <StrictMode>
+            <ActionSheet {...props} aria-label="Actions photo" />
+          </StrictMode>,
+        )
+        rerender(
+          <StrictMode>
+            <ActionSheet {...props} />
+          </StrictMode>,
+        )
+        expect(diagnostic).toHaveBeenCalledTimes(2)
+      } finally {
+        diagnostic.mockRestore()
+      }
+    },
+  )
+
+  it("does not diagnose during server rendering", () => {
+    const diagnostic = vi.spyOn(console, "error").mockImplementation(() => {})
+    try {
+      const invalidName = ""
+      renderToString(<ActionSheet aria-label={invalidName} trigger={trigger} actions={[]} />)
+      expect(diagnostic).not.toHaveBeenCalled()
+    } finally {
+      diagnostic.mockRestore()
+    }
+  })
+
+  it("does not throw, diagnose or manufacture a fallback in production", () => {
+    const diagnostic = vi.spyOn(console, "error").mockImplementation(() => {})
+    vi.stubEnv("NODE_ENV", "production")
+    try {
+      const invalidName = ""
+      render(<ActionSheet aria-label={invalidName} title="Not a fallback" trigger={trigger} actions={[]} defaultOpen />)
+      expect(screen.getByRole("menu")).toHaveAttribute("aria-label", "")
+      expect(diagnostic).not.toHaveBeenCalled()
+    } finally {
+      vi.unstubAllEnvs()
+      diagnostic.mockRestore()
+    }
+  })
+})
+
+describe("ActionSheet — pointer to keyboard navigation", () => {
+  it("starts both arrows at the focused stable id after a canceled click and reorder", () => {
+    const clicked = vi.fn((event: React.MouseEvent<HTMLButtonElement>) => event.preventDefault())
+    const actions = [
+      { id: "a", label: "Alpha" },
+      { id: "b", label: "Beta" },
+      { id: "delete", label: "Delete", onClick: clicked },
+      { id: "disabled", label: "Unavailable", disabled: true },
+      { id: "cancel", label: "Cancel" },
+    ] as const
+    const make = (rows: ReadonlyArray<(typeof actions)[number]>) => (
+      <ActionSheet aria-label="Photo actions" trigger={trigger} actions={rows} defaultOpen />
+    )
+    const { rerender } = render(make(actions))
+    const deletion = screen.getByRole("menuitem", { name: "Delete" })
+    act(() => deletion.focus())
+    fireEvent.click(deletion)
+    expect(clicked).toHaveBeenCalledTimes(1)
+    expect(deletion).toHaveAttribute("tabindex", "0")
+    fireEvent.keyDown(deletion, { key: "ArrowDown" })
+    expect(screen.getByRole("menuitem", { name: "Cancel" })).toHaveFocus()
+    act(() => deletion.focus())
+    fireEvent.keyDown(deletion, { key: "ArrowUp" })
+    expect(screen.getByRole("menuitem", { name: "Beta" })).toHaveFocus()
+    act(() => deletion.focus())
+    rerender(make([actions[2], actions[0], actions[3], actions[1], actions[4]]))
+    expect(screen.getByRole("menuitem", { name: "Delete" })).toBe(deletion)
+    fireEvent.keyDown(deletion, { key: "ArrowDown" })
+    expect(screen.getByRole("menuitem", { name: "Alpha" })).toHaveFocus()
+    expect(clicked).toHaveBeenCalledTimes(1)
   })
 })
