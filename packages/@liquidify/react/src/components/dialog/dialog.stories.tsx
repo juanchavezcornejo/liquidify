@@ -162,3 +162,69 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 export const Default: Story = {}
+
+/** Directionality fixture: local reading direction must survive the body portal. */
+const DialogDirectionality = (): React.ReactElement => {
+  const [direction, setDirection] = useState<"ltr" | "rtl">("rtl")
+  const [content, setContent] = useState<"body" | "title-only" | null>(null)
+  const [draft, setDraft] = useState("Untitled project")
+  return (
+    <Stack>
+      <StoryBlock
+        title="States & Content"
+        details="Local reading direction, title-only centering, and live direction changes."
+      >
+        <Row>
+          {(["ltr", "rtl"] as const).flatMap((dir) =>
+            (["body", "title-only"] as const).map((kind) => (
+              <Button
+                key={`${dir}-${kind}`}
+                aria-label={`Open ${dir} ${kind}`}
+                variant="bordered"
+                onClick={() => {
+                  setDirection(dir)
+                  setContent(kind)
+                }}
+              >
+                Open {dir} {kind}
+              </Button>
+            )),
+          )}
+        </Row>
+        <section dir="ltr" data-testid="dialog-outer-direction">
+          <div dir={direction} data-testid="dialog-local-direction">
+            <Dialog
+              title={direction === "rtl" ? "تحرير المشروع" : "Edit project"}
+              description={
+                content === "body"
+                  ? direction === "rtl"
+                    ? "راجع تفاصيل المشروع."
+                    : "Review project details."
+                  : undefined
+              }
+              open={content !== null}
+              onOpenChange={(next) => {
+                if (!next) setContent(null)
+              }}
+              actions={[
+                {
+                  id: "direction",
+                  label: "Switch direction",
+                  onClick: (event) => {
+                    event.preventDefault()
+                    setDirection((dir) => (dir === "rtl" ? "ltr" : "rtl"))
+                  },
+                },
+                { id: "close", label: "Close dialog", role: "cancel" },
+              ]}
+            >
+              {content === "body" ? <TextField aria-label="Draft name" value={draft} onChange={setDraft} /> : undefined}
+            </Dialog>
+          </div>
+        </section>
+      </StoryBlock>
+    </Stack>
+  )
+}
+
+export const Directionality: Story = { render: () => <DialogDirectionality /> }

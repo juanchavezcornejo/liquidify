@@ -91,7 +91,7 @@
 
 .lq-dialog:has(.lq-dialog-body) .lq-dialog-header,
 .lq-dialog-body {
-  text-align: left;
+  text-align: start;
 }
 
 .lq-dialog-body {
