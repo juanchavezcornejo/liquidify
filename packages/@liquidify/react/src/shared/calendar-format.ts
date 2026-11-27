@@ -15,6 +15,17 @@
  * its LOC ceiling — the same posture as `shared/date-math`.
  */
 
+/** Optional caller-owned date text. Month indices are 0–11; weekday indices are Sunday 0–Saturday 6. */
+export interface DatePickerFormatters {
+  readonly monthYearLabel?: (year: number, month: number) => string
+  readonly monthName?: (month: number, year: number) => string
+  readonly weekdayAbbr?: (weekday: number) => string
+  readonly weekdayLong?: (weekday: number) => string
+  readonly dayLabel?: (date: Date) => string
+  readonly yearLabel?: (year: number) => string
+  readonly fullDateLabel?: (date: Date) => string
+}
+
 /** The `locale` / `firstDayOfWeek` / `calendar` inputs a calendar surface exposes. */
 export interface CalendarLocaleOptions {
   /** BCP-47 locale tag driving `Intl` names + numerals; `undefined` → `"en-US"`. */
@@ -23,6 +34,8 @@ export interface CalendarLocaleOptions {
   readonly firstDayOfWeek?: number
   /** `Intl` calendar id; `undefined` derives from `locale`, else `"gregory"`. */
   readonly calendar?: string
+  /** Per-slot overrides; omitted slots retain Intl formatting. */
+  readonly formatters?: DatePickerFormatters
 }
 
 /** The resolved, memo-friendly bundle of formatters {@link resolveCalendarFormat} returns. */
@@ -38,7 +51,9 @@ export interface CalendarFormat {
   /** The uppercased abbreviated weekday for a 0 = Sunday … 6 index, e.g. `"SUN"`. */
   readonly weekdayAbbr: (weekday: number) => string
   /** The full month name for a 0-indexed month, e.g. `"September"`. */
-  readonly monthName: (month: number) => string
+  readonly monthName: (month: number, year?: number) => string
+  readonly dayLabel: (date: Date) => string
+  readonly yearLabel: (year: number) => string
   /** A locale-numeral-formatted integer with no grouping separators, e.g. `"2021"`. */
   readonly formatNumber: (n: number) => string
 }
@@ -70,7 +85,12 @@ const deriveCalendar = (locale?: string): string =>
  * once per (`locale`, `firstDayOfWeek`, `calendar`) tuple (the caller memoizes)
  * — each accessor is a thin `Intl` `.format(…)` over a pre-built formatter.
  */
-export const resolveCalendarFormat = ({ locale, firstDayOfWeek, calendar }: CalendarLocaleOptions): CalendarFormat => {
+export const resolveCalendarFormat = ({
+  locale,
+  firstDayOfWeek,
+  calendar,
+  formatters,
+}: CalendarLocaleOptions): CalendarFormat => {
   const resolvedLocale = locale ?? "en-US"
   const resolvedCalendar = calendar ?? deriveCalendar(locale)
   const resolvedFirstDay = firstDayOfWeek ?? (locale === undefined ? 0 : deriveFirstDay(locale))
@@ -93,11 +113,17 @@ export const resolveCalendarFormat = ({ locale, firstDayOfWeek, calendar }: Cale
 
   return {
     firstDayOfWeek: resolvedFirstDay,
-    monthYearLabel: (year, month) => monthYearFmt.format(new Date(year, month, 1)),
-    fullDateLabel: (d) => fullDateFmt.format(d),
-    weekdayLong: (weekday) => weekdayLongFmt.format(refWeekday(weekday)),
-    weekdayAbbr: (weekday) => weekdayShortFmt.format(refWeekday(weekday)).toLocaleUpperCase(resolvedLocale),
-    monthName: (month) => monthFmt.format(new Date(2021, month, 1)),
+    monthYearLabel: (year, month) =>
+      formatters?.monthYearLabel?.(year, month) ?? monthYearFmt.format(new Date(year, month, 1)),
+    fullDateLabel: (d) => formatters?.fullDateLabel?.(new Date(d.getTime())) ?? fullDateFmt.format(d),
+    weekdayLong: (weekday) => formatters?.weekdayLong?.(weekday) ?? weekdayLongFmt.format(refWeekday(weekday)),
+    weekdayAbbr: (weekday) =>
+      formatters?.weekdayAbbr?.(weekday) ??
+      weekdayShortFmt.format(refWeekday(weekday)).toLocaleUpperCase(resolvedLocale),
+    monthName: (month, year = 2021) =>
+      formatters?.monthName?.(month, year) ?? monthFmt.format(new Date(2021, month, 1)),
+    dayLabel: (date) => formatters?.dayLabel?.(new Date(date.getTime())) ?? numberFmt.format(date.getDate()),
+    yearLabel: (year) => formatters?.yearLabel?.(year) ?? numberFmt.format(year),
     formatNumber: (n) => numberFmt.format(n),
   }
 }

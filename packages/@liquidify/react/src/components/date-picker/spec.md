@@ -216,6 +216,8 @@ another calendar does not imply alternate-calendar grid or wheel arithmetic.
 
 ## Sizes
 
+**Responsive fixed-size targets.** The card adapts horizontal padding and gaps to its container. Below the minimum seven-target width it scrolls internally; coarse-pointer cells retain the touch-target minimum.
+
 **Not sizable.** `DatePickerProps extends ControlProps` (ADR-0023) — no `size`
 axis; geometry is fixed (the 7-column grid and `--lq-date-picker-cell` day-cell
 square). The reference screenshot exercises no `.controlSize` sweep for
@@ -307,7 +309,7 @@ effect of it (choosing a month does not auto-collapse the disclosure).
   - `ArrowUp`/`ArrowDown` — move focus ∓1 week.
   - Crossing a month boundary in any arrow direction re-navigates
     `visibleMonth` and lands focus on the corresponding day in the new month.
-  - `Home`/`End` — move focus to the first/last day of the focused week.
+  - `Home`/`End` — move focus to the first/last day of the rendered week using the resolved `firstDayOfWeek`. Keyboard candidates are clamped to inclusive bounds before focus is queued; Enter/Space commit the enabled DOM-focused day, never a repaired stale day.
   - `PageUp`/`PageDown` — move `visibleMonth` to the previous/next month,
     keeping the focused day-of-month where that day exists in the new month
     (else clamping to the nearest valid day).
@@ -384,6 +386,10 @@ call `e.preventDefault()`, `.focus()` on the newly-active element).
 - **Contrast:** Apple HIG label-colour pairings (primary/secondary label
   text, on-accent numerals); the e2e axe gate (`runAxeWithHigPolicy`)
   downgrades `color-contrast` to a warning per ADR-0005.
+
+### Caller-owned date text
+
+`formatters?: DatePickerFormatters` optionally overrides `monthYearLabel(year, month)`, `monthName(month, year)`, `weekdayAbbr(weekday)`, `weekdayLong(weekday)`, `dayLabel(date)`, `yearLabel(year)` and `fullDateLabel(date)`. Months are zero-based; weekdays are Sunday 0 through Saturday 6. The month wheel uses the visible year. Date arguments are defensive copies. Omitted slots keep Intl defaults; caller strings retain casing. Formatting never changes Gregorian arithmetic, bounds, ISO identity or selection. Existing action names remain in `labels`.
 
 ## Tokens
 

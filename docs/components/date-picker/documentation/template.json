@@ -1,0 +1,425 @@
+{
+  "$schema": "../../../component-documentation/template.schema.json",
+  "schemaVersion": 3,
+  "slug": "date-picker",
+  "status": "draft",
+  "header": {
+    "description": "Choose a calendar date with a graphical month grid.",
+    "introduction": [
+      {
+        "kind": "text",
+        "text": "Use DatePicker when browsing nearby days helps people choose a date. Give the calendar a clear name, constrain available days when needed, and keep confirmation and saving in your application."
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "usage",
+      "title": "Usage",
+      "role": "usage",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Provide a visible heading and connect it with aria-labelledby, or supply an aria-label when the purpose is clear from nearby content. Use defaultValue for an initial selection that the calendar can update itself."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "basic"
+        }
+      ]
+    },
+    {
+      "id": "selection-and-confirmation",
+      "title": "Selection and confirmation",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use value and onChange when another part of the interface needs the selected date. onChange receives a Date for each day commitment, including reselecting the current day. Browsing months or years does not change the selection."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "controlled"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The example confirms a date in local state. DatePicker does not submit a form, save to a server, wait for a request, or decide whether a reservation succeeded. Keep those actions and their validation feedback in your application."
+            }
+          ]
+        },
+        {
+          "kind": "note",
+          "title": "Stable server rendering",
+          "blocks": [
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "Supply the same value or defaultValue on server and client. Without a supplied date, the initial selection follows today at mount; the server and browser can disagree around day or time-zone boundaries. Changing defaultValue later does not reset an uncontrolled selection. Avoid changing between controlled and uncontrolled ownership."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "available-days",
+      "title": "Limit available days",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Set min and max to bound selectable calendar days, inclusively. Time-of-day fields do not exclude the same local calendar day. Keyboard movement stops at an enabled boundary; navigation and focus repair do not emit onChange."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "bounds"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Month chevrons and the month/year wheels can browse months without available dates. Such a month has no day in the Tab sequence. If new bounds remove all days from a focused month, focus returns to the month/year control. Bounds do not silently replace a caller-owned value. A reversed range leaves no selectable dates."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "date-text-and-locales",
+      "title": "Supply date text and localized labels",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use locale for Intl date names and numerals, and firstDayOfWeek to choose the displayed week start. Home and End follow that displayed week. Supply labels for previous/next month and month/year action names; locale does not translate these action labels."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "formatting"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The optional formatters object lets your application supply the month/year heading, month-wheel names, abbreviated and full weekday names, day numerals, year-wheel labels and complete accessible date names. Override only the slots you need. Omitted callbacks retain locale/calendar formatting, and returned strings keep their exact casing."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "monthYearLabel receives year and zero-based month. monthName receives zero-based month and the visible year. Weekday callbacks receive Sunday 0 through Saturday 6. yearLabel receives the numeric year; dayLabel and fullDateLabel receive defensive Date copies. Return strings rather than markup and keep callbacks free of side effects."
+            }
+          ]
+        },
+        {
+          "kind": "note",
+          "title": "Formatting does not change the calendar",
+          "blocks": [
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "The calendar option changes Intl formatting only. Date arithmetic, visible day numbers unless overridden, ISO cell identity and month/year navigation remain Gregorian. Custom formatters replace text, not available values or parsing. Provide complete, meaningful fullDateLabel and weekdayLong names for assistive technology."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "layout-and-navigation",
+      "title": "Layout and month navigation",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The graphical calendar reduces horizontal padding and spacing as its container narrows. Desktop day cells keep their normal size; touch cells retain the touch-target minimum. Below the minimum usable grid width, horizontal scrolling stays inside the card and focused days are brought into view."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "narrow"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Open the month/year header to replace the grid with two selection wheels. Picking a month or year changes the visible month only. Close the header to return to days. Long caller text can wrap in the header; wheel labels retain their full accessible text."
+            }
+          ]
+        },
+        {
+          "kind": "disclosure",
+          "title": "Coming from SwiftUI",
+          "blocks": [
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "DatePicker is related to SwiftUI’s graphical DatePicker with date-only selection. React value/defaultValue/onChange replace a binding. This component does not provide compact/time/countdown styles or alternate-calendar navigation. Application-provided labels and formatters make localized text explicit."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "accessibility",
+      "title": "Accessibility",
+      "role": "accessibility",
+      "blocks": [
+        {
+          "kind": "list",
+          "items": [
+            [
+              {
+                "kind": "text",
+                "text": "Give the group a meaningful accessible name with aria-labelledby or aria-label. A visible heading helps everyone understand what date is being selected."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "Tab enters the grid at one enabled day. Arrow keys move by day/week; Home/End use the rendered week; PageUp/PageDown browse months while preserving a valid bounded focus date. Enter/Space commit the focused enabled day."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "Do not use a short numeral as the only complete accessible date name. Keep full weekday names meaningful when overriding abbreviated labels."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "Selection is exposed through aria-selected; unavailable dates expose aria-disabled. Test the actual containing form or overlay, its reading order and focus behavior."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "Normal, increased-contrast and forced-colors presentations preserve selection and focus. Verify custom accent/text token pairs against their actual background rather than assuming all overrides retain contrast. Screen-reader and real-device checks remain application responsibilities."
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "api-reference",
+      "title": "API reference",
+      "role": "api",
+      "blocks": [
+        {
+          "kind": "reference",
+          "reference": "props"
+        }
+      ]
+    },
+    {
+      "id": "customization-and-tokens",
+      "title": "Customization and tokens",
+      "role": "customization",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use labelProps for month/year typography, labels and formatters for application-owned text, and a className-scoped token override for visual customization. Keep selected foreground/background pairs readable in both themes and avoid reducing day targets to fit a container."
+            }
+          ]
+        },
+        {
+          "kind": "reference",
+          "reference": "tokens"
+        }
+      ]
+    },
+    {
+      "id": "related-guidance",
+      "title": "Related guidance",
+      "role": "related",
+      "blocks": [
+        {
+          "kind": "reference",
+          "reference": "related"
+        },
+        {
+          "kind": "reference",
+          "reference": "resources"
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "id": "basic",
+      "title": "Choose an appointment date",
+      "description": "Name an uncontrolled calendar with a visible heading.",
+      "source": "template-examples/basic.tsx"
+    },
+    {
+      "id": "controlled",
+      "title": "Confirm a selected date",
+      "description": "Keep date selection and a separate confirmation action in application state.",
+      "source": "template-examples/controlled.tsx"
+    },
+    {
+      "id": "bounds",
+      "title": "Restrict selectable days",
+      "description": "Set inclusive day bounds without committing month navigation.",
+      "source": "template-examples/bounds.tsx"
+    },
+    {
+      "id": "formatting",
+      "title": "Provide every date-text slot",
+      "description": "Supply caller-owned French strings and complete accessible names.",
+      "source": "template-examples/formatting.tsx"
+    },
+    {
+      "id": "narrow",
+      "title": "Use a narrow container",
+      "description": "Adapt spacing before containing horizontal scrolling.",
+      "source": "template-examples/narrow.tsx"
+    }
+  ],
+  "figures": [],
+  "props": [
+    {
+      "name": "value"
+    },
+    {
+      "name": "defaultValue"
+    },
+    {
+      "name": "onChange"
+    },
+    {
+      "name": "min"
+    },
+    {
+      "name": "max"
+    },
+    {
+      "name": "locale"
+    },
+    {
+      "name": "firstDayOfWeek"
+    },
+    {
+      "name": "calendar"
+    },
+    {
+      "name": "labels"
+    },
+    {
+      "name": "formatters"
+    },
+    {
+      "name": "aria-label"
+    },
+    {
+      "name": "aria-labelledby"
+    },
+    {
+      "name": "disabled"
+    },
+    {
+      "name": "variant"
+    },
+    {
+      "name": "labelProps"
+    },
+    {
+      "name": "className"
+    },
+    {
+      "name": "ref"
+    }
+  ],
+  "tokens": [],
+  "related": [
+    {
+      "sourceId": "apple-hig-pickers",
+      "relationship": "direct",
+      "rationale": "Picker guidance explains contextual date browsing and ordered values.",
+      "adaptation": "The inline graphical web calendar supports date selection; compact/time styles and platform-default adaptation are not implied.",
+      "headings": [
+        "Discussion",
+        "Best practices",
+        "iOS, iPadOS",
+        "macOS"
+      ]
+    },
+    {
+      "sourceId": "apple-swiftui-date-picker",
+      "relationship": "direct",
+      "rationale": "The DatePicker overview explains date binding, ranges and graphical presentation.",
+      "adaptation": "React ownership and caller strings replace native binding/environment behavior; selection remains Gregorian date-only.",
+      "headings": [
+        "Overview",
+        "Styling date pickers"
+      ]
+    },
+    {
+      "title": "Form",
+      "href": "/docs/building-blocks/components/form",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for composing validation and confirmation"
+        }
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "kind": "source"
+    },
+    {
+      "kind": "storybook"
+    }
+  ],
+  "figureBriefs": []
+}

@@ -43,10 +43,9 @@ export type CalendarKeyAction =
  *
  * @remarks
  * `Home` / `End` move to the first / last day of the focused day's week using
- * the *rendered* week, i.e. the local `getDay()` ordering — matching the grid's
- * own row geometry.
+ * the rendered week, using its resolved firstDayOfWeek (Sunday by default).
  */
-export function resolveCalendarKey(key: string, focusedDay: Date): CalendarKeyAction | null {
+export function resolveCalendarKey(key: string, focusedDay: Date, firstDayOfWeek = 0): CalendarKeyAction | null {
   switch (key) {
     case "ArrowLeft":
       return { kind: "move", date: addDays(focusedDay, -1) }
@@ -57,9 +56,9 @@ export function resolveCalendarKey(key: string, focusedDay: Date): CalendarKeyAc
     case "ArrowDown":
       return { kind: "move", date: addDays(focusedDay, 7) }
     case "Home":
-      return { kind: "move", date: addDays(focusedDay, -focusedDay.getDay()) }
+      return { kind: "move", date: addDays(focusedDay, -((focusedDay.getDay() - firstDayOfWeek + 7) % 7)) }
     case "End":
-      return { kind: "move", date: addDays(focusedDay, 6 - focusedDay.getDay()) }
+      return { kind: "move", date: addDays(focusedDay, 6 - ((focusedDay.getDay() - firstDayOfWeek + 7) % 7)) }
     case "PageUp":
       return { kind: "page", direction: -1 }
     case "PageDown":

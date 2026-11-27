@@ -1,6 +1,23 @@
 import { describe, expect, it } from "vitest"
 import { resolveCalendarKey } from "./calendar-keys"
 
+// Mutation-Probe: ignoring the first weekday returns the wrong civil row at year/month boundaries.
+describe("rendered week boundaries", () => {
+  it.each([0, 1, 2, 3, 4, 5, 6])("uses first weekday %s across year and month edges", (firstDay) => {
+    for (const date of [new Date(2022, 0, 1), new Date(2021, 8, 30)]) {
+      const start = (date.getDay() - firstDay + 7) % 7
+      for (const [key, delta] of [
+        ["Home", -start],
+        ["End", 6 - start],
+      ] as const) {
+        const result = resolveCalendarKey(key, date, firstDay)
+        const expected = new Date(date.getFullYear(), date.getMonth(), date.getDate() + delta)
+        expect(result).toEqual({ kind: "move", date: expected })
+      }
+    }
+  })
+})
+
 // A Wednesday mid-month, far from any month boundary, so an unqualified
 // arrow move never doubles as a month-crossing assertion.
 const WED = new Date(2026, 6, 15) // 2026-07-15

@@ -42,7 +42,7 @@ import { type AriaAttributes, type KeyboardEvent, type ReactElement, useEffect, 
 import { Icon } from "../../icon"
 import type { ControlProps } from "../../liquid-component-props"
 import { calendarFocus, isoDate } from "../../shared/calendar-focus"
-import { resolveCalendarFormat } from "../../shared/calendar-format"
+import { type DatePickerFormatters, resolveCalendarFormat } from "../../shared/calendar-format"
 import { resolveCalendarKey } from "../../shared/calendar-keys"
 import { addMonths, buildMonthMatrix, daysInMonth, isSameDay, isValidDate } from "../../shared/date-math"
 import { useForwardedRef } from "../../shared/merge-refs"
@@ -54,6 +54,7 @@ import type { PickerItem } from "../picker/picker"
 import { Text } from "../text/text"
 
 export type { ControlProps } from "../../liquid-component-props"
+export type { DatePickerFormatters } from "../../shared/calendar-format"
 
 // Pure date-math helpers live in shared/date-math.ts, re-exported here for the
 // public/test surface (spec Acceptance criteria #2: unit-tested independently).
@@ -183,6 +184,9 @@ export interface DatePickerProps
    */
   readonly labels?: DatePickerLabels
 
+  /** Optional date-text callbacks. Omitted slots use locale/calendar. Date arguments are defensive copies; callbacks do not change Gregorian navigation or selection. */
+  readonly formatters?: DatePickerFormatters
+
   /**
    * When `true`, dims the control, sets `aria-disabled`/`data-disabled` on the
    * root, removes every day cell from the tab order, and natively disables both
@@ -226,6 +230,7 @@ export const DatePicker = ({
   calendar,
   labelProps,
   labels,
+  formatters,
   disabled = false,
   variant = "graphical",
   className,
@@ -245,10 +250,7 @@ export const DatePicker = ({
   if (todayRef.current === null) todayRef.current = new Date()
   const today = todayRef.current
 
-  // The controlled value triad (ADR-0015) via the shared machine (§6.1):
-  // mode-switch dev-warns for free. `shouldNotify: () => true` — re-selecting
-  // the selected day is a discrete action that fires `onChange`
-  // (Enter-on-selected-day), so value equality never suppresses it.
+  // Re-selecting a day is an intentional commitment, so equality never suppresses callbacks.
   const [selected, requestSelect] = useControllableState<Date>({
     value: safeValue,
     defaultValue: safeDefault ?? today,
@@ -259,7 +261,7 @@ export const DatePicker = ({
   })
   const isControlled = safeValue !== undefined
 
-  const { outOfRange, rovingDay } = calendarFocus(min, max)
+  const { outOfRange, rovingDay, clampDay } = calendarFocus(min, max)
 
   const [visible, setVisible] = useState(() => monthOf(selected))
   const [focusedDay, setFocusedDay] = useState<Date>(() => rovingDay(monthOf(selected), selected))
@@ -270,13 +272,13 @@ export const DatePicker = ({
   // DisclosureGroup keep it private.
   const [monthYearExpanded, setMonthYearExpanded] = useState(false)
 
-  const [, setRootRef] = useForwardedRef<HTMLDivElement>(forwardedRef)
+  const [rootRef, setRootRef] = useForwardedRef<HTMLDivElement>(forwardedRef)
   const gridRef = useRef<HTMLDivElement>(null)
   const pendingFocusRef = useRef<string | null>(null)
 
   const format = useMemo(
-    () => resolveCalendarFormat({ locale, firstDayOfWeek, calendar }),
-    [locale, firstDayOfWeek, calendar],
+    () => resolveCalendarFormat({ locale, firstDayOfWeek, calendar, formatters }),
+    [locale, firstDayOfWeek, calendar, formatters],
   )
 
   // The frosted card material is a fixed engine detail, never a consumer prop.
@@ -301,11 +303,7 @@ export const DatePicker = ({
     }
   }, [value, defaultValue, minProp, maxProp])
 
-  // Sync `visibleMonth` + the roving stop on ANY external `value` change —
-  // same-month OR cross-month (audit §6.10: the old effect only synced on a
-  // month-boundary crossing, so a same-month A→B left `tabindex="0"` on the
-  // stale day — a W3C APG grid violation). Keyed on the selected day's identity
-  // so an in-grid chevron nav (changes `visible`, not `selected`) never re-pins.
+  // External controlled changes repair the visible month and roving stop; browsing stays independent.
   const selectedKey = `${selected.getFullYear()}-${selected.getMonth()}-${selected.getDate()}`
   const prevSelectedKeyRef = useRef(selectedKey)
   useEffect(() => {
@@ -325,28 +323,25 @@ export const DatePicker = ({
       ? focusedDay
       : rovingDay(visible, selected)
   const focusKey = isoDate(visibleFocus)
-  // Bounds repair focus independently of selection. An entirely unavailable
-  // month retains its existing header/wheel navigation; no selection or month
-  // is silently clamped. Never steal focus from outside this calendar.
+  const focusUnavailable = outOfRange(visibleFocus)
+  // One effect owns DOM focus. Repair and queued navigation can never race to
+  // focus different cells; only an enabled roving target is eligible.
   useEffect(() => {
-    if (isSameDay(visibleFocus, focusedDay)) return
-    const grid = gridRef.current
-    if (grid?.contains(document.activeElement)) {
-      const target = grid.querySelector<HTMLElement>(`[data-date="${focusKey}"]:not([aria-disabled="true"])`)
-      target?.focus()
-    }
-    setFocusedDay(visibleFocus)
-  }, [focusKey, focusedDay, visibleFocus])
-
-  // Move real DOM focus to the roving cell after a keyboard nav re-renders the
-  // grid; deferred via the pending-focus ref so only an EXPLICIT nav steals it.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: `focusedDay` is not read in the body — it is the intentional RE-RUN TRIGGER (a ref alone would not re-fire the effect when a new focus request is queued).
-  useEffect(() => {
-    const iso = pendingFocusRef.current
-    if (iso === null) return
+    const pending = pendingFocusRef.current
     pendingFocusRef.current = null
-    gridRef.current?.querySelector<HTMLElement>(`[data-date="${iso}"]`)?.focus()
-  }, [focusedDay])
+    if (disabled) return
+    const grid = gridRef.current
+    const ownsFocus = grid?.contains(document.activeElement) ?? false
+    if (!isSameDay(visibleFocus, focusedDay)) setFocusedDay(visibleFocus)
+    if (!ownsFocus && pending === null) return
+    if (focusUnavailable) {
+      if (ownsFocus) rootRef.current?.querySelector<HTMLElement>(".lq-disclosure-group-header")?.focus()
+      return
+    }
+    const target = grid?.querySelector<HTMLElement>(`[data-date="${focusKey}"]:not([aria-disabled="true"])`)
+    target?.focus()
+    target?.scrollIntoView?.({ block: "nearest", inline: "nearest" })
+  }, [focusKey, focusedDay, visibleFocus, disabled, focusUnavailable, rootRef])
 
   const selectDay = (date: Date): void => {
     if (disabled || outOfRange(date)) return
@@ -356,10 +351,12 @@ export const DatePicker = ({
   }
 
   const moveFocusTo = (next: Date): void => {
-    const vm = monthOf(next)
+    const bounded = clampDay(next)
+    if (bounded === null) return
+    const vm = monthOf(bounded)
     if (vm.year !== visible.year || vm.month !== visible.month) setVisible(vm)
-    setFocusedDay(next)
-    pendingFocusRef.current = isoDate(next)
+    setFocusedDay(bounded)
+    pendingFocusRef.current = isoDate(bounded)
   }
 
   // The shared "move visibleMonth only" primitive — every navigation surface
@@ -389,13 +386,11 @@ export const DatePicker = ({
     navigateToMonth({ year: Number(next), month: visible.month })
   }
 
-  const pageMonth = (dir: 1 | -1): void => {
-    const day = focusedDay.getDate()
+  const pageMonth = (dir: 1 | -1, current: Date): void => {
+    const day = current.getDate()
     const vm = monthOf(addMonths(new Date(visible.year, visible.month, 1), dir))
     const landed = new Date(vm.year, vm.month, Math.min(day, daysInMonth(vm.year, vm.month)))
-    setVisible(vm)
-    setFocusedDay(landed)
-    pendingFocusRef.current = isoDate(landed)
+    moveFocusTo(landed)
   }
 
   // The key map itself is pure data (shared/calendar-keys); this handler owns
@@ -403,24 +398,28 @@ export const DatePicker = ({
   // platform's (spec ## Interaction).
   const handleGridKeyDown = (e: KeyboardEvent<HTMLDivElement>): void => {
     if (disabled) return
-    const action = resolveCalendarKey(e.key, focusedDay)
+    const target = (e.target as HTMLElement).closest<HTMLElement>("[data-date]")
+    if (!target || !e.currentTarget.contains(target) || target.getAttribute("aria-disabled") === "true") return
+    const current = matrix.flat().find((day) => day !== null && isoDate(day) === target.dataset.date)
+    if (!current || outOfRange(current)) return
+    const action = resolveCalendarKey(e.key, current, format.firstDayOfWeek)
     if (action === null) return
     e.preventDefault()
     if (action.kind === "move") moveFocusTo(action.date)
-    else if (action.kind === "page") pageMonth(action.direction)
-    else selectDay(focusedDay)
+    else if (action.kind === "page") pageMonth(action.direction, current)
+    else if (document.activeElement === target) selectDay(current)
   }
 
   const monthItems = useMemo<readonly PickerItem[]>(
-    () => Array.from({ length: 12 }, (_, i) => ({ value: String(i), label: format.monthName(i) })),
-    [format],
+    () => Array.from({ length: 12 }, (_, i) => ({ value: String(i), label: format.monthName(i, visible.year) })),
+    [format, visible.year],
   )
   const yearItems = useMemo<readonly PickerItem[]>(() => {
     const start = min !== undefined ? min.getFullYear() : YEAR_RANGE_START
     const end = max !== undefined ? max.getFullYear() : YEAR_RANGE_END
     return Array.from({ length: Math.max(0, end - start) + 1 }, (_, i) => {
       const year = start + i
-      return { value: String(year), label: format.formatNumber(year) }
+      return { value: String(year), label: format.yearLabel(year) }
     })
   }, [format, min, max])
 
@@ -443,149 +442,151 @@ export const DatePicker = ({
       data-state={gridFocused ? "focused" : "idle"}
       className={["lq-date-picker", glassClassName].filter(Boolean).join(" ")}
     >
-      <div className="lq-date-picker-header">
-        {/* Month/year disclosure: a real DisclosureGroup, controlled off this
+      <div className="lq-date-picker-content">
+        <div className="lq-date-picker-header">
+          {/* Month/year disclosure: a real DisclosureGroup, controlled off this
             component's `monthYearExpanded` (the wheel REPLACES the calendar body,
             so DatePicker has to know the flag rather than leaving it private).
             `labelProps` threads consumer header typography into its own seam. */}
-        <DisclosureGroup
-          label={headerLabel}
-          labelProps={labelProps}
-          expanded={monthYearExpanded}
-          onExpandedChange={setMonthYearExpanded}
-          disabled={disabled}
-          animated={false}
-        >
-          {/* Two-column wheel (month · year), controlled off `visible`. Selecting
+          <DisclosureGroup
+            label={headerLabel}
+            labelProps={labelProps}
+            expanded={monthYearExpanded}
+            onExpandedChange={setMonthYearExpanded}
+            disabled={disabled}
+            animated={false}
+          >
+            {/* Two-column wheel (month · year), controlled off `visible`. Selecting
               a row navigates visibleMonth only. Year range derives from [min,max]. */}
-          <div className="lq-date-picker-monthyear">
-            <Wheel
-              ariaLabel={labels?.monthAndYear ?? "Month and year"}
-              disabled={disabled}
-              columns={[
-                {
-                  ariaLabel: labels?.month ?? "Month",
-                  items: monthItems,
-                  selectedValue: String(visible.month),
-                  onSelect: handleMonthChange,
-                },
-                {
-                  ariaLabel: labels?.year ?? "Year",
-                  items: yearItems,
-                  selectedValue: String(visible.year),
-                  onSelect: handleYearChange,
-                },
-              ]}
-            />
-          </div>
-        </DisclosureGroup>
-        {/* Prev/next chevrons page the day grid — they belong to the day grid, so
+            <div className="lq-date-picker-monthyear">
+              <Wheel
+                ariaLabel={labels?.monthAndYear ?? "Month and year"}
+                disabled={disabled}
+                columns={[
+                  {
+                    ariaLabel: labels?.month ?? "Month",
+                    items: monthItems,
+                    selectedValue: String(visible.month),
+                    onSelect: handleMonthChange,
+                  },
+                  {
+                    ariaLabel: labels?.year ?? "Year",
+                    items: yearItems,
+                    selectedValue: String(visible.year),
+                    onSelect: handleYearChange,
+                  },
+                ]}
+              />
+            </div>
+          </DisclosureGroup>
+          {/* Prev/next chevrons page the day grid — they belong to the day grid, so
             they unmount with it while the month/year wheel is showing (and the
             disclosure then owns the header's full width). */}
+          {monthYearExpanded ? null : (
+            <div className="lq-date-picker-nav">
+              <button
+                type="button"
+                className="lq-date-picker-chevron"
+                aria-label={labels?.previousMonth ?? "Previous month"}
+                disabled={disabled}
+                onClick={() => goToAdjacentMonth(-1)}
+              >
+                <Icon name="chevron-left" />
+              </button>
+              <button
+                type="button"
+                className="lq-date-picker-chevron"
+                aria-label={labels?.nextMonth ?? "Next month"}
+                disabled={disabled}
+                onClick={() => goToAdjacentMonth(1)}
+              >
+                <Icon name="chevron-right" />
+              </button>
+            </div>
+          )}
+        </div>
+
         {monthYearExpanded ? null : (
-          <div className="lq-date-picker-nav">
-            <button
-              type="button"
-              className="lq-date-picker-chevron"
-              aria-label={labels?.previousMonth ?? "Previous month"}
-              disabled={disabled}
-              onClick={() => goToAdjacentMonth(-1)}
-            >
-              <Icon name="chevron-left" />
-            </button>
-            <button
-              type="button"
-              className="lq-date-picker-chevron"
-              aria-label={labels?.nextMonth ?? "Next month"}
-              disabled={disabled}
-              onClick={() => goToAdjacentMonth(1)}
-            >
-              <Icon name="chevron-right" />
-            </button>
+          /* biome-ignore lint/a11y/useSemanticElements: the calendar is a CSS-grid layout, not tabular data — role="grid" on a plain <div> is the WAI-ARIA APG date-picker grid pattern (spec ## Accessibility), not a native <table> (mirrors Card/Form/Gauge's role-on-<div> precedent). */
+          <div
+            ref={gridRef}
+            role="grid"
+            aria-label={headerLabel}
+            className="lq-date-picker-grid"
+            onKeyDown={handleGridKeyDown}
+            onFocus={() => setGridFocused(true)}
+            onBlur={(e) => {
+              if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setGridFocused(false)
+            }}
+          >
+            {/* biome-ignore lint/a11y/useFocusableInteractive lint/a11y/useSemanticElements: the weekday LABEL row is intentionally never focusable (it names columns, it is not a data row) — role="row" on a plain <div>, not a native <tr>, matching the grid root's own div+role choice. */}
+            <div role="row" className="lq-date-picker-weekdays">
+              {weekdayOrder.map((weekday) => (
+                // biome-ignore lint/a11y/useFocusableInteractive lint/a11y/useSemanticElements: a column-header LABEL is never a roving-tabindex stop (only day gridcells are, spec ## Accessibility) — role="columnheader" on a plain <div>, not a native <th>.
+                <div
+                  key={weekday}
+                  role="columnheader"
+                  aria-label={format.weekdayLong(weekday)}
+                  className="lq-date-picker-weekday"
+                >
+                  <Text variant="caption" color="primary">
+                    {format.weekdayAbbr(weekday)}
+                  </Text>
+                </div>
+              ))}
+            </div>
+            {matrix.map((week, wi) => {
+              // An all-pad week (the 6th row of a short month) exposes no accessible
+              // row children, so it must not claim role="row" either (axe
+              // aria-required-children): a row-less div holds only the geometry.
+              const hasRealDay = week.some((d) => d !== null)
+              return (
+                <div
+                  role={hasRealDay ? "row" : undefined}
+                  aria-hidden={hasRealDay ? undefined : true}
+                  // biome-ignore lint/suspicious/noArrayIndexKey: the fixed 6-row grid never reorders — a row's position IS its identity for the lifetime of one visibleMonth render.
+                  key={wi}
+                  className="lq-date-picker-week"
+                >
+                  {week.map((date, di) => {
+                    if (date === null) {
+                      return (
+                        // biome-ignore lint/a11y/useFocusableInteractive lint/a11y/useSemanticElements lint/suspicious/noArrayIndexKey: an empty pad cell carries NO tabindex at all — never a roving-tabindex stop (spec ## Accessibility) — role="gridcell" on a plain <div>, not a native <td>; its position in the fixed 6×7 grid is its stable identity.
+                        <div key={di} role="gridcell" aria-hidden="true" className="lq-date-picker-pad" />
+                      )
+                    }
+                    const isSelected = isSameDay(date, selected)
+                    const isRoving = isSameDay(date, visibleFocus)
+                    const isOutOfRange = outOfRange(date)
+                    return (
+                      // biome-ignore lint/a11y/useKeyWithClickEvents: Enter/Space activation is handled by the GRID's delegated onKeyDown (the roving-tabindex + onKeyDown idiom from segmented-control.tsx), not a per-cell handler.
+                      // biome-ignore lint/a11y/useSemanticElements: role="gridcell" on a plain <div>, not a native <td> — mirrors the grid/row/columnheader div+role choices above.
+                      <div
+                        key={isoDate(date)}
+                        role="gridcell"
+                        tabIndex={disabled || isOutOfRange ? -1 : isRoving ? 0 : -1}
+                        aria-selected={isSelected}
+                        aria-disabled={isOutOfRange || undefined}
+                        aria-label={format.fullDateLabel(date)}
+                        data-date={isoDate(date)}
+                        data-selected={isSelected || undefined}
+                        data-disabled={isOutOfRange || undefined}
+                        data-today={isSameDay(date, today) || undefined}
+                        className="lq-date-picker-day"
+                        onClick={() => selectDay(date)}
+                      >
+                        <Text variant="body" color={isOutOfRange ? "tertiary" : "primary"}>
+                          {format.dayLabel(date)}
+                        </Text>
+                      </div>
+                    )
+                  })}
+                </div>
+              )
+            })}
           </div>
         )}
       </div>
-
-      {monthYearExpanded ? null : (
-        /* biome-ignore lint/a11y/useSemanticElements: the calendar is a CSS-grid layout, not tabular data — role="grid" on a plain <div> is the WAI-ARIA APG date-picker grid pattern (spec ## Accessibility), not a native <table> (mirrors Card/Form/Gauge's role-on-<div> precedent). */
-        <div
-          ref={gridRef}
-          role="grid"
-          aria-label={headerLabel}
-          className="lq-date-picker-grid"
-          onKeyDown={handleGridKeyDown}
-          onFocus={() => setGridFocused(true)}
-          onBlur={(e) => {
-            if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setGridFocused(false)
-          }}
-        >
-          {/* biome-ignore lint/a11y/useFocusableInteractive lint/a11y/useSemanticElements: the weekday LABEL row is intentionally never focusable (it names columns, it is not a data row) — role="row" on a plain <div>, not a native <tr>, matching the grid root's own div+role choice. */}
-          <div role="row" className="lq-date-picker-weekdays">
-            {weekdayOrder.map((weekday) => (
-              // biome-ignore lint/a11y/useFocusableInteractive lint/a11y/useSemanticElements: a column-header LABEL is never a roving-tabindex stop (only day gridcells are, spec ## Accessibility) — role="columnheader" on a plain <div>, not a native <th>.
-              <div
-                key={weekday}
-                role="columnheader"
-                aria-label={format.weekdayLong(weekday)}
-                className="lq-date-picker-weekday"
-              >
-                <Text variant="caption" color="secondary" transform="uppercase">
-                  {format.weekdayAbbr(weekday)}
-                </Text>
-              </div>
-            ))}
-          </div>
-          {matrix.map((week, wi) => {
-            // An all-pad week (the 6th row of a short month) exposes no accessible
-            // row children, so it must not claim role="row" either (axe
-            // aria-required-children): a row-less div holds only the geometry.
-            const hasRealDay = week.some((d) => d !== null)
-            return (
-              <div
-                role={hasRealDay ? "row" : undefined}
-                aria-hidden={hasRealDay ? undefined : true}
-                // biome-ignore lint/suspicious/noArrayIndexKey: the fixed 6-row grid never reorders — a row's position IS its identity for the lifetime of one visibleMonth render.
-                key={wi}
-                className="lq-date-picker-week"
-              >
-                {week.map((date, di) => {
-                  if (date === null) {
-                    return (
-                      // biome-ignore lint/a11y/useFocusableInteractive lint/a11y/useSemanticElements lint/suspicious/noArrayIndexKey: an empty pad cell carries NO tabindex at all — never a roving-tabindex stop (spec ## Accessibility) — role="gridcell" on a plain <div>, not a native <td>; its position in the fixed 6×7 grid is its stable identity.
-                      <div key={di} role="gridcell" aria-hidden="true" className="lq-date-picker-pad" />
-                    )
-                  }
-                  const isSelected = isSameDay(date, selected)
-                  const isRoving = isSameDay(date, visibleFocus)
-                  const isOutOfRange = outOfRange(date)
-                  return (
-                    // biome-ignore lint/a11y/useKeyWithClickEvents: Enter/Space activation is handled by the GRID's delegated onKeyDown (the roving-tabindex + onKeyDown idiom from segmented-control.tsx), not a per-cell handler.
-                    // biome-ignore lint/a11y/useSemanticElements: role="gridcell" on a plain <div>, not a native <td> — mirrors the grid/row/columnheader div+role choices above.
-                    <div
-                      key={isoDate(date)}
-                      role="gridcell"
-                      tabIndex={disabled || isOutOfRange ? -1 : isRoving ? 0 : -1}
-                      aria-selected={isSelected}
-                      aria-disabled={isOutOfRange || undefined}
-                      aria-label={format.fullDateLabel(date)}
-                      data-date={isoDate(date)}
-                      data-selected={isSelected || undefined}
-                      data-disabled={isOutOfRange || undefined}
-                      data-today={isSameDay(date, today) || undefined}
-                      className="lq-date-picker-day"
-                      onClick={() => selectDay(date)}
-                    >
-                      <Text variant="body" color={isOutOfRange ? "tertiary" : "primary"}>
-                        {format.formatNumber(date.getDate())}
-                      </Text>
-                    </div>
-                  )
-                })}
-              </div>
-            )
-          })}
-        </div>
-      )}
     </div>
   )
 }
