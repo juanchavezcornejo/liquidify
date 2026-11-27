@@ -171,3 +171,37 @@ export const Default: Story = {
     </Stack>
   ),
 }
+
+export const NarrowPlacement: Story = {
+  args: { children: null, size: "large" },
+  render: ({ children: _children, ...args }) => {
+    const [lastAction, setLastAction] = useState("None")
+    return (
+      <Stack>
+        <Caption>
+          Each capsule stays horizontal. Split additional actions into named groups in a wrapping row so complete groups
+          can move onto another line. Check the available width with translated labels and larger text.
+        </Caption>
+        <Row>
+          <ControlGroup {...args} aria-label="History">
+            <Button aria-label="Undo" onClick={() => setLastAction("Undo")}>
+              Undo
+            </Button>
+            <Button aria-label="Redo" onClick={() => setLastAction("Redo")}>
+              Redo
+            </Button>
+          </ControlGroup>
+          <ControlGroup {...args} aria-label="Clipboard">
+            <Button aria-label="Copy" onClick={() => setLastAction("Copy")}>
+              Copy
+            </Button>
+            <Button aria-label="Paste" onClick={() => setLastAction("Paste")}>
+              Paste
+            </Button>
+          </ControlGroup>
+        </Row>
+        <Text>Last action: {lastAction}</Text>
+      </Stack>
+    )
+  },
+}

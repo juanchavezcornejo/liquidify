@@ -54,10 +54,13 @@ test.describe("ControlGroup", { tag: "@browser-matrix" }, () => {
   })
 
   test("disabled: all group actions are unavailable", async ({ page }) => {
-    const buttons = page.getByRole("group", { name: "Disabled", exact: true }).getByRole("button")
+    const group = page.getByRole("group", { name: "Disabled", exact: true })
+    await expect(group).toHaveAttribute("data-disabled", "true")
+    const buttons = group.getByRole("button")
     await expect(buttons.nth(0)).toBeDisabled()
     await expect(buttons.nth(1)).toBeDisabled()
     const partial = page.getByRole("group", { name: "Unavailable action" })
+    await expect(partial).not.toHaveAttribute("data-disabled")
     await expect(partial.getByRole("button", { name: "Undo" })).toBeEnabled()
     await expect(partial.getByRole("button", { name: "Redo" })).toBeDisabled()
   })
@@ -194,5 +197,53 @@ test.describe("ControlGroup", { tag: "@browser-matrix" }, () => {
         maxDiffPixels: 50,
       })
     })
+  }
+})
+
+test.describe("ControlGroup narrow placement", { tag: "@browser-matrix" }, () => {
+  for (const scheme of ["light", "dark"] as const) {
+    for (const direction of ["ltr", "rtl"] as const) {
+      test(`narrow placement keeps four actions reachable in ${scheme} ${direction}`, async ({ page, browserName }) => {
+        await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" })
+        await page.goto(
+          `/iframe.html?id=controls-controlgroup--narrow-placement&viewMode=story&globals=labTheme:${scheme}`,
+        )
+        await page.evaluate((dir) => {
+          document.documentElement.dir = dir
+        }, direction)
+        const history = page.getByRole("group", { name: "History", exact: true })
+        const clipboard = page.getByRole("group", { name: "Clipboard", exact: true })
+        await expect(history).toBeVisible()
+        await expect(clipboard).toBeVisible()
+        for (const width of [320, 1280]) {
+          await page.setViewportSize({ width, height: 900 })
+          const boxes = await page.locator(".lq-control-group-surface").evaluateAll((nodes) =>
+            nodes.map((node) => {
+              const rect = node.getBoundingClientRect()
+              return { x: rect.x, right: rect.right, y: rect.y }
+            }),
+          )
+          expect(boxes).toHaveLength(2)
+          for (const box of boxes) {
+            expect(box.x).toBeGreaterThanOrEqual(0)
+            expect(box.right).toBeLessThanOrEqual(width)
+          }
+          expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+          if (width === 320) expect(boxes[1]?.y).toBeGreaterThan(boxes[0]?.y ?? 0)
+          else expect(boxes[1]?.y).toBe(boxes[0]?.y)
+
+          await history.getByRole("button", { name: "Undo", exact: true }).focus()
+          for (const name of ["Undo", "Redo", "Copy", "Paste"]) {
+            const action = page.getByRole("button", { name, exact: true })
+            await expect(action).toBeFocused()
+            await expect(action).toBeInViewport()
+            await expect(action).toHaveCSS("outline-style", "solid")
+            await page.keyboard.press("Enter")
+            await expect(page.getByText(`Last action: ${name}`, { exact: true })).toBeVisible()
+            if (name !== "Paste") await page.keyboard.press(browserName === "webkit" ? "Alt+Tab" : "Tab")
+          }
+        }
+      })
+    }
   }
 })

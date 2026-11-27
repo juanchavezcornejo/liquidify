@@ -58,12 +58,16 @@ export interface ControlGroupProps
  * controls inherit fieldset disabling; arbitrary third-party non-form controls
  * must implement their own disabled semantics. Context also disables Button's
  * asChild links. The group label is descriptive, outside the action row.
+ * Each capsule stays horizontal and does not collapse actions into an overflow menu.
+ * For narrow placements, keep labels concise and split additional related
+ * actions into separately named groups in a caller-owned wrapping row.
+ * Check translated labels and enlarged text; never clip actions or focus rings.
  *
  * @example
  * ```tsx
  * <ControlGroup aria-label="History">
- *   <Button onClick={undo}>Undo</Button>
- *   <Button onClick={redo}>Redo</Button>
+ *   <Button aria-label="Undo" onClick={undo}>Undo</Button>
+ *   <Button aria-label="Redo" onClick={redo}>Redo</Button>
  * </ControlGroup>
  * ```
  */
@@ -113,6 +117,7 @@ export const ControlGroup = ({
         ref={ref}
         className={["lq-control-group", className].filter(Boolean).join(" ")}
         disabled={disabled}
+        data-disabled={disabled || undefined}
         data-size={size}
         data-tint={tint}
         data-prominent={prominent || undefined}
