@@ -2,6 +2,40 @@
   "schemaVersion": 1,
   "sources": [
     {
+      "id": "apple-hig-accessibility",
+      "kind": "apple-hig",
+      "title": "Accessibility",
+      "url": "https://developer.apple.com/design/human-interface-guidelines/accessibility",
+      "markdownUrl": "https://developer.apple.com/design/human-interface-guidelines/accessibility.md",
+      "status": "retrieved",
+      "retrievedAt": "2026-11-27T04:26:25.695Z",
+      "headings": [
+        "Accessibility",
+        "Discussion",
+        "Vision",
+        "Hearing",
+        "Mobility",
+        "Speech",
+        "Cognitive",
+        "Platform considerations",
+        "visionOS",
+        "Resources",
+        "Related",
+        "Developer documentation",
+        "Videos",
+        "Change log"
+      ],
+      "sha256": "f8c005133f7904491aa785510232389c77fed493fb1b3ae0fb00411a1005c873",
+      "review": {
+        "reviewer": "Codex",
+        "reviewedAt": "2026-11-27T04:26:56.209Z",
+        "sha256": "f8c005133f7904491aa785510232389c77fed493fb1b3ae0fb00411a1005c873",
+        "headings": [
+          "Vision"
+        ]
+      }
+    },
+    {
       "id": "apple-hig-alerts",
       "kind": "apple-hig",
       "title": "Alerts",
@@ -138,6 +172,35 @@
       }
     },
     {
+      "id": "apple-hig-writing",
+      "kind": "apple-hig",
+      "title": "Writing",
+      "url": "https://developer.apple.com/design/human-interface-guidelines/writing",
+      "markdownUrl": "https://developer.apple.com/design/human-interface-guidelines/writing.md",
+      "status": "retrieved",
+      "retrievedAt": "2026-11-27T04:25:52.237Z",
+      "headings": [
+        "Writing",
+        "Discussion",
+        "Getting started",
+        "Best practices",
+        "Platform considerations",
+        "Resources",
+        "Related",
+        "Videos",
+        "Change log"
+      ],
+      "sha256": "c204c0134df669ad5db0935f5e04d9b291ca9e42467a913c97690dce6f9354e1",
+      "review": {
+        "reviewer": "Codex",
+        "reviewedAt": "2026-11-27T04:26:55.399Z",
+        "sha256": "c204c0134df669ad5db0935f5e04d9b291ca9e42467a913c97690dce6f9354e1",
+        "headings": [
+          "Best practices"
+        ]
+      }
+    },
+    {
       "id": "apple-swiftui-button",
       "kind": "apple-swiftui",
       "title": "Button",
@@ -168,6 +231,35 @@
         "headings": [
           "Overview",
           "Assigning a role"
+        ]
+      }
+    },
+    {
+      "id": "apple-swiftui-content-unavailable-view",
+      "kind": "apple-swiftui",
+      "title": "ContentUnavailableView",
+      "url": "https://developer.apple.com/documentation/swiftui/contentunavailableview",
+      "markdownUrl": "https://developer.apple.com/documentation/swiftui/contentunavailableview.md",
+      "status": "retrieved",
+      "retrievedAt": "2026-11-27T04:26:16.225Z",
+      "headings": [
+        "ContentUnavailableView",
+        "Overview",
+        "Topics",
+        "Getting built-in unavailable views",
+        "Creating an unavailable view",
+        "Supporting types",
+        "Relationships",
+        "Conforms To"
+      ],
+      "sha256": "5122d17f18e767f4ce27a9b48abbbbc9bb82b5a9e78b545392ca562661b4a512",
+      "review": {
+        "reviewer": "Codex",
+        "reviewedAt": "2026-11-27T04:26:55.834Z",
+        "sha256": "5122d17f18e767f4ce27a9b48abbbbc9bb82b5a9e78b545392ca562661b4a512",
+        "headings": [
+          "Overview",
+          "Creating an unavailable view"
         ]
       }
     },

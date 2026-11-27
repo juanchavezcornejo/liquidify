@@ -1,0 +1,372 @@
+{
+  "$schema": "../../../component-documentation/template.schema.json",
+  "schemaVersion": 3,
+  "slug": "empty-state",
+  "status": "draft",
+  "header": {
+    "description": "Explain why content is unavailable and offer a useful next step.",
+    "introduction": [
+      {
+        "kind": "text",
+        "text": "Use an empty state in place of missing content, with a clear title, a short explanation, and an action when people can make progress."
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "usage",
+      "title": "Usage",
+      "role": "usage",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Show EmptyState when a collection has no items, a search has no matches, or content could not be loaded. Describe the specific situation instead of presenting every empty screen as an error. Keep loading feedback separate from an empty result."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "basic"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The application decides whether to render EmptyState. Supply a useful title and add a description or decorative icon when it helps explain what people can do next. The component has a transparent background and adds no glass surface."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "content-and-actions",
+      "title": "Content and recovery actions",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Give the title one clear message. Use the description for context and the children slot for actions that can resolve the situation. Keep labels specific: Add bookmark, Retry, or Clear search."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "recovery"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "In this example, Add bookmark updates a local list and the application replaces the empty state with that list. EmptyState does not create items, wait for requests, save data, or decide whether an operation succeeded."
+            }
+          ]
+        },
+        {
+          "kind": "disclosure",
+          "title": "Coming from SwiftUI",
+          "blocks": [
+            {
+              "kind": "prose",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "EmptyState is related to ContentUnavailableView: a title, an optional description, and caller-composed actions explain unavailable content. React props and children replace SwiftUI view builders. The application owns mounting and localized strings; EmptyState has no built-in search variant or automatic search behavior."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "search-and-long-content",
+      "title": "Search and long content",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "For no-results screens, show enough of the query to explain the result and offer a way to change it. Titles and descriptions wrap long URLs and unbroken strings within the available width. Keep ordinary copy short and test translations and enlarged text in the smallest supported container."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "search"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Clear search changes local state in this example; it does not make a network request. A custom description can contain React content such as a link. Its surrounding text inherits wrapping, while any deliberate fixed-width layout or scrolling content inside it remains the caller’s responsibility."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "accessibility",
+      "title": "Accessibility",
+      "role": "accessibility",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The root is a named section whose accessible name comes from the title. Select a heading level that fits the surrounding document without changing the title’s visual treatment."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The default "
+            },
+            {
+              "kind": "code",
+              "text": "headingAs"
+            },
+            {
+              "kind": "text",
+              "text": " value is "
+            },
+            {
+              "kind": "fact",
+              "reference": {
+                "kind": "prop",
+                "name": "headingAs",
+                "field": "default"
+              }
+            },
+            {
+              "kind": "text",
+              "text": ". Use a different level when the component sits beneath another heading, as in the search example."
+            }
+          ]
+        },
+        {
+          "kind": "list",
+          "items": [
+            [
+              {
+                "kind": "text",
+                "text": "Use a meaningful, nonempty title and distinguish multiple empty-state landmarks on the same page."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "Keep icons decorative. The icon wrapper is hidden from assistive technology; place essential information in the title or description and interactive content in children."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "Give every recovery action an accessible name, and retain native keyboard behavior. EmptyState does not manage focus or add a tab stop."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "The description is associated with the region. Omitted or null descriptions create no description reference; numeric content such as 0 remains visible."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "EmptyState is not an alert or live region. If changing results need an announcement, the application supplies appropriate status feedback and manages focus when it replaces the view."
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "Check actual foreground/background contrast, increased-contrast presentations, RTL, narrow widths, and enlarged text. A transparent component depends on its host background; this guidance is not accessibility certification."
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "api-reference",
+      "title": "API reference",
+      "role": "api",
+      "blocks": [
+        {
+          "kind": "reference",
+          "reference": "props"
+        }
+      ]
+    },
+    {
+      "id": "customization-and-tokens",
+      "title": "Customization and tokens",
+      "role": "customization",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Add a CSS class through "
+            },
+            {
+              "kind": "code",
+              "text": "className"
+            },
+            {
+              "kind": "text",
+              "text": " to customize supported token values. EmptyState has no size, tint, material, or Slot-composition prop. Its native title and description use the documented typography tokens rather than a separate labelProps seam."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use logical sizing and keep text wrapping available. Custom styling should not hide, truncate, or impose a minimum width on the title or explanation."
+            }
+          ]
+        },
+        {
+          "kind": "reference",
+          "reference": "tokens"
+        }
+      ]
+    },
+    {
+      "id": "related-guidance",
+      "title": "Related guidance",
+      "role": "related",
+      "blocks": [
+        {
+          "kind": "reference",
+          "reference": "related"
+        },
+        {
+          "kind": "reference",
+          "reference": "resources"
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "id": "basic",
+      "title": "Explain an empty collection",
+      "description": "Name the missing content and explain where future items will appear.",
+      "source": "template-examples/basic.jsx"
+    },
+    {
+      "id": "recovery",
+      "title": "Add the first bookmark",
+      "description": "Let the application replace the placeholder after a local recovery action.",
+      "source": "template-examples/recovery.tsx"
+    },
+    {
+      "id": "search",
+      "title": "Clear a search with no results",
+      "description": "Wrap a long query, choose an appropriate heading level, and clear caller-owned search state.",
+      "source": "template-examples/search.jsx"
+    }
+  ],
+  "figures": [],
+  "props": [
+    {
+      "name": "title"
+    },
+    {
+      "name": "headingAs"
+    },
+    {
+      "name": "description"
+    },
+    {
+      "name": "icon"
+    },
+    {
+      "name": "children"
+    },
+    {
+      "name": "className"
+    },
+    {
+      "name": "ref"
+    }
+  ],
+  "tokens": [],
+  "related": [
+    {
+      "title": "Empty states",
+      "href": "/docs/building-blocks/patterns/empty-states",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for choosing content and recovery actions"
+        }
+      ]
+    },
+    {
+      "title": "Button",
+      "href": "/components/button",
+      "description": [
+        {
+          "kind": "text",
+          "text": "for recovery actions with a clear accessible name"
+        }
+      ]
+    },
+    {
+      "sourceId": "apple-hig-writing",
+      "relationship": "direct",
+      "rationale": "The Best practices section explains useful guidance and next steps on blank screens.",
+      "adaptation": "Caller-supplied React text and recovery actions express context. EmptyState does not generate messages or own completion.",
+      "headings": [
+        "Best practices"
+      ]
+    },
+    {
+      "sourceId": "apple-swiftui-content-unavailable-view",
+      "relationship": "direct",
+      "rationale": "Overview and creation sections provide the title/description/actions concept for unavailable content.",
+      "adaptation": "React props and children replace ViewBuilder content; mounting, search state and localized strings remain application-owned.",
+      "headings": [
+        "Overview",
+        "Creating an unavailable view"
+      ]
+    },
+    {
+      "sourceId": "apple-hig-accessibility",
+      "relationship": "related",
+      "rationale": "Vision covers larger text, contrast and meaningful screen-reader descriptions.",
+      "adaptation": "Native HTML heading/region relationships, rem typography and fluid wrapping implement the web presentation. Actual web accessibility still requires contextual testing.",
+      "headings": [
+        "Vision"
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "kind": "source"
+    },
+    {
+      "kind": "storybook"
+    }
+  ],
+  "figureBriefs": []
+}
