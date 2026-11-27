@@ -107,3 +107,36 @@ export const Default: Story = {
     </Stack>
   ),
 }
+
+/** Local direction is semantic fixture state, not a separate component API. */
+export const Directionality: Story = {
+  render: () => (
+    <Stack>
+      <div dir="ltr">
+        <DisclosureGroup label="Outer LTR" defaultExpanded>
+          <DisclosureGroup label="Nested LTR">LTR content</DisclosureGroup>
+        </DisclosureGroup>
+      </div>
+      <div dir="rtl">
+        <DisclosureGroup label="Outer RTL" defaultExpanded>
+          <DisclosureGroup label="Nested RTL">RTL content</DisclosureGroup>
+          <DisclosureGroup label="Nested expanded RTL" defaultExpanded>
+            Expanded content
+          </DisclosureGroup>
+          <div dir="ltr">
+            <DisclosureGroup label="Local LTR">Local content</DisclosureGroup>
+          </div>
+          <DisclosureGroup label="Null default RTL" icon={null}>
+            Null fallback
+          </DisclosureGroup>
+          <DisclosureGroup label="Custom RTL" icon={<span>→</span>}>
+            Custom content
+          </DisclosureGroup>
+          <DisclosureGroup label="Empty custom RTL" icon={false}>
+            Empty icon content
+          </DisclosureGroup>
+        </DisclosureGroup>
+      </div>
+    </Stack>
+  ),
+}

@@ -36,6 +36,29 @@ No dedicated Apple HIG page exists for `DisclosureGroup` (unlike Progress
 Indicators or Sliders); design intent is distilled from the SwiftUI API docs
 per ADR-0005, the same posture `LabeledContent`/`Gauge` take.
 
+### Imports and direction
+
+Import the component from its supported subpath for a small standalone consumer:
+
+```tsx
+import { DisclosureGroup } from "@liquidify/react/disclosure-group"
+```
+
+Import `@liquidify/react/styles.css` once at the application boundary. This
+aggregate stylesheet also imports the base tokens and glass styles. The root
+`@liquidify/react` export remains supported; subpath savings depend on other
+imports in the final consumer, and the aggregate CSS cost is shared.
+
+The default indicator points right when collapsed in LTR, left when collapsed
+in RTL, and down when expanded in either direction. Both `icon={null}` and an
+omitted icon select this default. Custom icons keep their caller-owned direction
+and the existing 0° to 90° rotation. Nested groups and local `dir` overrides
+resolve their own state and direction independently.
+
+Initially expanded server-rendered groups hydrate at rest without a roll or
+server/client animation-state mismatch. Later changes still animate normally,
+including interrupted reopening; reduced motion continues to collapse instantly.
+
 ## Anatomy
 
 - **Root** (`.lq-disclosure-group`, `data-variant="plain" | "translucent"`,
