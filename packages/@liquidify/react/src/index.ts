@@ -88,7 +88,7 @@ export type {
 export { ContextMenu } from "./components/context-menu/context-menu"
 export type { ControlGroupProps, ControlGroupSize } from "./components/control-group/control-group"
 export { ControlGroup } from "./components/control-group/control-group"
-export type { DatePickerLabels, DatePickerProps } from "./components/date-picker/date-picker"
+export type { DatePickerFormatters, DatePickerLabels, DatePickerProps } from "./components/date-picker/date-picker"
 export { DatePicker } from "./components/date-picker/date-picker"
 export type { DialogAction, DialogActionRole, DialogProps, DialogSize } from "./components/dialog/dialog"
 export { Dialog } from "./components/dialog/dialog"

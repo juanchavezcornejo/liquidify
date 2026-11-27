@@ -230,7 +230,7 @@
     "./documentation/color-picker.json": "./dist/documentation/color-picker.json",
     "./documentation/context-menu.json": "./dist/documentation/context-menu.json",
     "./documentation/control-group.json": "./dist/documentation/control-group.json",
-    "./documentation/date-picker.json": "./dist/documentation/date-picker.json",
+    "./documentation/date-picker.json": "./dist/documentation/templates/date-picker.json",
     "./documentation/dialog.json": "./dist/documentation/templates/dialog.json",
     "./documentation/disclosure-group.json": "./dist/documentation/disclosure-group.json",
     "./documentation/divider.json": "./dist/documentation/divider.json",

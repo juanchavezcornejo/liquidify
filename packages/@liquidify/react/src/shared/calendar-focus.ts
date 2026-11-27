@@ -18,7 +18,15 @@ export function calendarFocus(min: Date | undefined, max: Date | undefined) {
     month.year === selected.getFullYear() && month.month === selected.getMonth() && !outOfRange(selected)
       ? selected
       : firstFocusableDay(month)
-  return { outOfRange, firstFocusableDay, rovingDay }
+  const clampDay = (day: Date): Date | null => {
+    if (min !== undefined && max !== undefined && dayOrdinal(min) > dayOrdinal(max)) return null
+    if (min !== undefined && dayOrdinal(day) < dayOrdinal(min))
+      return new Date(min.getFullYear(), min.getMonth(), min.getDate())
+    if (max !== undefined && dayOrdinal(day) > dayOrdinal(max))
+      return new Date(max.getFullYear(), max.getMonth(), max.getDate())
+    return day
+  }
+  return { outOfRange, firstFocusableDay, rovingDay, clampDay }
 }
 
 const pad2 = (n: number): string => String(n).padStart(2, "0")

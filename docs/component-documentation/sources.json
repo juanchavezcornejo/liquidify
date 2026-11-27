@@ -141,6 +141,41 @@
       }
     },
     {
+      "id": "apple-hig-pickers",
+      "kind": "apple-hig",
+      "title": "Pickers",
+      "url": "https://developer.apple.com/design/human-interface-guidelines/pickers",
+      "markdownUrl": "https://developer.apple.com/design/human-interface-guidelines/pickers.md",
+      "status": "retrieved",
+      "retrievedAt": "2026-11-27T04:32:21.567Z",
+      "headings": [
+        "Pickers",
+        "Discussion",
+        "Best practices",
+        "Platform considerations",
+        "iOS, iPadOS",
+        "macOS",
+        "tvOS",
+        "watchOS",
+        "Resources",
+        "Related",
+        "Developer documentation",
+        "Change log"
+      ],
+      "sha256": "f766c54ddf592e75a216d109c2c43b2ce8ec7f5e77b39b3296791546877bd194",
+      "review": {
+        "reviewer": "Codex",
+        "reviewedAt": "2026-11-27T04:35:02.923Z",
+        "sha256": "f766c54ddf592e75a216d109c2c43b2ce8ec7f5e77b39b3296791546877bd194",
+        "headings": [
+          "Discussion",
+          "Best practices",
+          "iOS, iPadOS",
+          "macOS"
+        ]
+      }
+    },
+    {
       "id": "apple-hig-text-fields",
       "kind": "apple-hig",
       "title": "Text fields",
@@ -260,6 +295,36 @@
         "headings": [
           "Overview",
           "Creating an unavailable view"
+        ]
+      }
+    },
+    {
+      "id": "apple-swiftui-date-picker",
+      "kind": "apple-swiftui",
+      "title": "DatePicker",
+      "url": "https://developer.apple.com/documentation/swiftui/datepicker",
+      "markdownUrl": "https://developer.apple.com/documentation/swiftui/datepicker.md",
+      "status": "retrieved",
+      "retrievedAt": "2026-11-27T04:32:25.424Z",
+      "headings": [
+        "DatePicker",
+        "Overview",
+        "Styling date pickers",
+        "Topics",
+        "Creating a date picker for any date",
+        "Creating a date picker for specific dates",
+        "Setting date picker components",
+        "Relationships",
+        "Conforms To"
+      ],
+      "sha256": "6aa8f85b20b85d80ed4b3a8c463a8b4a08076bc677044e629c0219711ee28c94",
+      "review": {
+        "reviewer": "Codex",
+        "reviewedAt": "2026-11-27T04:35:03.572Z",
+        "sha256": "6aa8f85b20b85d80ed4b3a8c463a8b4a08076bc677044e629c0219711ee28c94",
+        "headings": [
+          "Overview",
+          "Styling date pickers"
         ]
       }
     },
