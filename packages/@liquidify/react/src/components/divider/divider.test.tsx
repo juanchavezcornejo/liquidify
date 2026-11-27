@@ -21,6 +21,7 @@
  */
 
 /// <reference types="@testing-library/jest-dom" />
+import { IncreaseContrast } from "@liquidify/glass"
 import { cleanup, render, screen } from "@testing-library/react"
 import type { Ref } from "react"
 import { createRef, StrictMode } from "react"
@@ -124,7 +125,7 @@ describe("Divider — className & glass seam", () => {
     expect(screen.getByRole("separator")).not.toHaveClass("lq-glass")
   })
 
-  it("carries no data-glass-* attributes", () => {
+  it("does not apply material or performance attributes", () => {
     render(<Divider />)
     const el = screen.getByRole("separator")
     expect(el).not.toHaveAttribute("data-glass-material")
@@ -193,4 +194,72 @@ describe("Divider — StrictMode", () => {
     expect(() => unmount()).not.toThrow()
     expect(screen.queryByRole("separator")).not.toBeInTheDocument()
   })
+})
+
+// Mutation-Probe: omit data-glass-contrast from Divider's root; provider-on
+// assertions fail. Replacing the root on provider updates breaks ref identity.
+it("forwards only the app contrast state while remaining material-less", () => {
+  render(
+    <IncreaseContrast level="on">
+      <Divider />
+    </IncreaseContrast>,
+  )
+  const rule = screen.getByRole("separator")
+  expect(rule).toHaveAttribute("data-glass-contrast", "on")
+  expect(rule).not.toHaveClass("lq-glass")
+  for (const attribute of [
+    "data-glass-material",
+    "data-glass-perf",
+    "data-glass-backdrop",
+    "data-glass-shape",
+    "style",
+  ]) {
+    expect(rule).not.toHaveAttribute(attribute)
+  }
+})
+
+it.each(["auto", "off"] as const)("nearest %s provider cancels ancestor app forcing", (level) => {
+  render(
+    <IncreaseContrast level="on">
+      <IncreaseContrast level={level}>
+        <Divider />
+      </IncreaseContrast>
+    </IncreaseContrast>,
+  )
+  expect(screen.getByRole("separator")).not.toHaveAttribute("data-glass-contrast")
+})
+
+it("updates contrast and orientation without replacing the node or churning a stable ref", () => {
+  const attached: (HTMLDivElement | null)[] = []
+  let cleanups = 0
+  const ref = (node: HTMLDivElement | null) => {
+    attached.push(node)
+    return () => {
+      cleanups += 1
+    }
+  }
+  const view = render(
+    <IncreaseContrast level="on">
+      <Divider ref={ref} />
+    </IncreaseContrast>,
+  )
+  const rule = screen.getByRole("separator")
+  view.rerender(
+    <IncreaseContrast level="off">
+      <Divider ref={ref} orientation="vertical" />
+    </IncreaseContrast>,
+  )
+  expect(screen.getByRole("separator")).toBe(rule)
+  expect(rule).not.toHaveAttribute("data-glass-contrast")
+  expect(rule).toHaveAttribute("aria-orientation", "vertical")
+  view.rerender(
+    <IncreaseContrast level="on">
+      <Divider ref={ref} />
+    </IncreaseContrast>,
+  )
+  expect(rule).toHaveAttribute("data-glass-contrast", "on")
+  expect(attached).toEqual([rule])
+  expect(cleanups).toBe(0)
+  view.unmount()
+  expect(cleanups).toBe(1)
 })

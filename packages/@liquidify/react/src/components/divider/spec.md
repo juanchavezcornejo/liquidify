@@ -37,8 +37,8 @@ and accepts none (unlike `LabeledContent`, which wraps a label/value pair).
 
 The root calls the glass engine seam (`useGlass`) to satisfy the obligatory
 glass contract (ADR-0012 D3), but **never applies** `lq-glass` or spreads its
-returned props — Divider is material-less by construction, identical to
-`EmptyState`'s and `LabeledContent`'s `variant="plain"` posture. There is no
+returned props. It forwards only the resolved `data-glass-contrast` attribute
+for its local color selection. Divider remains material-less. There is no
 glass surface anywhere in this component: glass, when present, always
 belongs to the *container* the Divider sits inside (e.g. a
 `variant="translucent"` `LabeledContent`/`GroupBox` card), never to the rule
@@ -87,8 +87,10 @@ forwarded ref attaches truthfully to the `role="separator"` root `<div>`.
 
 **Controlled-triad splits:** none. `Divider` has no `value`/`checked` and no
 `onChange` — ADR-0015/0017's controlled-triad marker does not apply; it is a
-pure, stateless function of `orientation` and the standard passthrough props
-(`className`, `style`, `aria-*`, `ref?: Ref<HTMLDivElement>`).
+pure, stateless function of `orientation`, `className` and
+`ref?: Ref<HTMLDivElement>`. Generic HTML attributes, `style` and `aria-*`
+passthrough are not supported. Use the `className` token cascade for styling;
+there is no decorative/`aria-hidden` override in this API.
 
 ## States
 
@@ -125,8 +127,8 @@ not apply to it directly.
 
 - **Controlled: no** (ADR-0015/0017 marker). Divider has no `value`,
   `checked`, or any other controlled/uncontrolled axis. It takes no
-  `onChange`; it is a pure function of `orientation` (plus standard
-  passthrough props).
+  `onChange`; its public props are `orientation`, `className` and `ref`.
+  The surrounding contrast provider supplies its only contextual color state.
 - **Pointer / keyboard / drag:** none. Divider is not actionable — no
   gesture, no `tabindex`, no keys do anything. It is not a tap/drag target
   (this is the static WAI-ARIA `separator`, not the focusable
@@ -183,8 +185,15 @@ px or colour literals (ADR-0003/0025); resolution is via the
   the same `light-dark()`-over-`system-gray-3` recipe the Slider/Progress rail
   uses (`styles.css:1060-1064`). This replaces `--lq-color-separator`, whose
   single `rgba()` does not invert light↔dark.
-- **Increased-contrast:** `system-gray-3` carries its own `-ic` light/dark
-  siblings via the token cascade (LQ-534); no Divider-local opt-in.
+- **Increased contrast:** Divider selects the existing `system-gray-3-ic-light`
+  / `system-gray-3-ic-dark` tokens under `prefers-contrast: more` or the nearest
+  `<IncreaseContrast level="on">`. It forwards only the resolved
+  `data-glass-contrast="on"` attribute from `useGlass`; it does not remap shared
+  token definitions. Nested `off` or `auto` cancels ancestor app forcing, but
+  cannot suppress the OS preference. Provider updates preserve the root node.
+- **Forced colors:** an orientation-specific `CanvasText` border keeps the
+  rule visible in the OS palette. `box-sizing: border-box` preserves its outer
+  thickness and margins; the component still has no glass surface.
 - **Thickness:** `--lq-space-1` = `1pt` — the 1-device-pixel hairline, Apple's
   authentic separator width and one step thinner than the old `--lq-space-2`
   (2pt). `1` is the sub-grid hairline step added to the shared space scale
@@ -197,9 +206,9 @@ px or colour literals (ADR-0003/0025); resolution is via the
   (ADR-0026) does not fire — there is no thumb/track two-axis contract here.
 - **No glass tokens.** Divider references no `--lq-glass-*` surface token —
   it is material-less by construction (see Anatomy); `useGlass()` is called
-  every render (ADR-0012 D3 obligatory contract) but its returned props are
-  never applied, identical to `EmptyState`'s and `LabeledContent`
-  `variant="plain"`'s posture.
+  every render (ADR-0012 D3 obligatory contract). Only its contrast attribute
+  is applied; its glass classes, material/performance attributes and inline
+  surface styles are not forwarded.
 - **Layout recipe** (component-local CSS structure, not a new token):
   - Base (both orientations): `border-radius: var(--lq-radius-pill)` rounds the
     rule's caps; at `--lq-space-1` thickness the pill radius clamps to half the
@@ -280,8 +289,8 @@ consistent with the rest of the catalog.
    carries no `tabindex` — verified by a unit test.
 7. Divider draws no `lq-glass` class and no `--lq-glass-*` token —
    `useGlass()` is called every render (ADR-0012 D3 obligatory contract) but
-   its returned props are never applied — verified by a unit test asserting
-   the absence of `lq-glass`/`data-glass-*` on the root.
+   only its contrast attribute is applied. Tests assert the absence of
+   `lq-glass`, material/performance attributes and inline surface styles.
 8. Divider accepts no `children` — a unit test (or the component's type
    signature) confirms the prop shape carries no `children` field.
 9. The public `ref` is `Ref<HTMLDivElement>` (charter §4 rule 4) and, in a
