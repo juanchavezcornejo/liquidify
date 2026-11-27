@@ -7278,6 +7278,33 @@
   margin-inline: var(--lq-space-8);
 }
 
+/* Select the existing accessible palette locally; no shared token remap. */
+.lq-divider[data-glass-contrast="on"] {
+  background-color: light-dark(var(--lq-color-system-gray-3-ic-light), var(--lq-color-system-gray-3-ic-dark));
+}
+
+@media (prefers-contrast: more) {
+  .lq-divider {
+    background-color: light-dark(var(--lq-color-system-gray-3-ic-light), var(--lq-color-system-gray-3-ic-dark));
+  }
+}
+
+/* Filled-only rules are repainted as Canvas in forced colors. A system-color
+   stroke survives that repaint without increasing the rule's outer size. */
+@media (forced-colors: active) {
+  .lq-divider {
+    box-sizing: border-box;
+  }
+
+  .lq-divider[data-orientation="horizontal"] {
+    border-block-start: var(--lq-space-1) solid CanvasText;
+  }
+
+  .lq-divider[data-orientation="vertical"] {
+    border-inline-start: var(--lq-space-1) solid CanvasText;
+  }
+}
+
 /* ======================================================================== */
 /* DatePicker (LQ-738) — the glass month-grid calendar.                     */
 /*                                                                          */

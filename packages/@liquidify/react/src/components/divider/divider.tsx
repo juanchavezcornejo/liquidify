@@ -56,7 +56,7 @@ export type { ControlProps } from "../../liquid-component-props"
  * @remarks
  * No controlled triad (ADR-0015/0017): Divider has no `value`/`checked` and
  * no `onChange` — it is a pure, stateless function of `orientation` plus the
- * standard passthrough props. No `children`: Divider is a rule, not a
+ * `className` and `ref`. No `children`: Divider is a rule, not a
  * container, and accepts none.
  */
 export interface DividerProps extends ControlProps<HTMLDivElement> {
@@ -84,9 +84,8 @@ export interface DividerProps extends ControlProps<HTMLDivElement> {
  * - Named export only. No default export (ADR-0016, biome).
  * - Styling tokens-only (ADR-0003).
  * - The {@link useGlass} call is the obligatory-glass engine seam (ADR-0012
- *   D3), called every render; its returned props are never applied — glass,
- *   when present, always belongs to the *container* the Divider sits inside,
- *   never to the rule itself.
+ *   D3), called every render. Only its resolved contrast attribute is applied;
+ *   glass always belongs to the container, never to the rule itself.
  * - No `tabIndex`: Divider is never part of the tab sequence — the static
  *   WAI-ARIA `separator` pattern, not the focusable window-splitter variant.
  *
@@ -100,7 +99,8 @@ export const Divider = ({ orientation = "horizontal", className, ref: forwardedR
   // engine lifecycle but renders no surface of its own — identical posture
   // to EmptyState/GroupBox. material "clear" / perf "low" keep the seam
   // cheap and inert.
-  useGlass({ material: "clear", perf: "low" })
+  const { props: glassProps } = useGlass({ material: "clear", perf: "low" })
+  const contrastProps = { "data-glass-contrast": glassProps["data-glass-contrast"] }
 
   const [, setRef] = useForwardedRef<HTMLDivElement>(forwardedRef)
 
@@ -112,6 +112,7 @@ export const Divider = ({ orientation = "horizontal", className, ref: forwardedR
       role="separator"
       aria-orientation={orientation}
       data-orientation={orientation}
+      {...contrastProps}
       className={["lq-divider", className].filter(Boolean).join(" ")}
     />
   )
