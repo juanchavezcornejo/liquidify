@@ -1,7 +1,7 @@
 "use client"
 
 import type { Meta, StoryObj } from "@storybook/react"
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { Icon } from "../../icon"
 import { Caption, Row, Stack, StoryBlock } from "../../story-kit"
 import { Button } from "../button/button"
@@ -132,3 +132,60 @@ const NativeControlsContextMenu = (): React.ReactElement => {
 }
 
 export const NativeControls: Story = { render: () => <NativeControlsContextMenu /> }
+
+const AuditContractsContextMenu = (): React.ReactElement => {
+  const [open, setOpen] = useState(false)
+  const [items, setItems] = useState<readonly ContextMenuItem[]>(BASIC_ITEMS)
+  const [direction, setDirection] = useState<"ltr" | "rtl">("rtl")
+  const [clicks, setClicks] = useState(0),
+    [submits, setSubmits] = useState(0)
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  useEffect(() => () => clearTimeout(timer.current), [])
+  return (
+    <Stack>
+      <button
+        type="button"
+        onClick={() => {
+          setItems(BASIC_ITEMS)
+          setOpen(true)
+          timer.current = setTimeout(
+            () => setItems([{ id: "new", label: "New action" }, ...BASIC_ITEMS.slice(1, 2)]),
+            600,
+          )
+        }}
+      >
+        Open then replace first
+      </button>
+      <button
+        type="button"
+        onClick={() => {
+          setOpen(true)
+          timer.current = setTimeout(() => setDirection((value) => (value === "rtl" ? "ltr" : "rtl")), 600)
+        }}
+      >
+        Open then change direction
+      </button>
+      <div dir={direction}>
+        <form
+          onSubmit={(event) => {
+            event.preventDefault()
+            setSubmits((value) => value + 1)
+          }}
+        >
+          <ContextMenu items={items} open={open} onOpenChange={setOpen} aria-label="Message actions" placement="start">
+            <input aria-label="Draft" defaultValue="Kept draft" />
+            <button type="submit" onClick={() => setClicks((value) => value + 1)}>
+              Native submit
+            </button>
+          </ContextMenu>
+        </form>
+      </div>
+      <button type="button">After menu</button>
+      <Caption>
+        Clicks: {clicks}; submits: {submits}
+      </Caption>
+    </Stack>
+  )
+}
+
+export const AuditContracts: Story = { render: () => <AuditContractsContextMenu /> }

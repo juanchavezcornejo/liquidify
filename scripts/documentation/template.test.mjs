@@ -1,10 +1,12 @@
 import assert from "node:assert/strict"
 import { createHash } from "node:crypto"
 import { cp, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises"
+import { createServer } from "node:http"
 import { tmpdir } from "node:os"
 import { dirname, resolve } from "node:path"
 import { after, before, test } from "node:test"
 import { fileURLToPath } from "node:url"
+import { chromium } from "@playwright/test"
 import { prepareTemplate, resolveTemplate, templateContext } from "./template/build.mjs"
 import { captureTemplateFigures } from "./template/capture.mjs"
 import { scaffoldTemplate } from "./template/cli.mjs"
@@ -270,10 +272,56 @@ test("exported subpath TSX and root-only imports compile against matching declar
     p.examples.push(...original.examples.filter((e) => e.id !== "basic"))
     await writeFile(
       resolve(dir, "template-examples/subpath.tsx"),
-      'import {Button} from "@liquidify/react/button"; import {Theme} from "@liquidify/react"; export default ()=><Theme><Button>Save</Button></Theme>',
+      'import {Button} from "@liquidify/react/button"; import {Theme} from "@liquidify/react"; export default ()=><Theme><Button aria-label="Save">Save</Button></Theme>',
     )
     await compileTemplateExamples(local, component, p)
   }))
+
+test("examples resolve public glass provider declarations from the matching package", async () =>
+  fixture(async (local, dir) => {
+    const p = clone()
+    p.examples[0].source = "template-examples/material-provider.tsx"
+    await writeFile(
+      resolve(dir, p.examples[0].source),
+      'import {Material} from "@liquidify/glass"; import {Button} from "@liquidify/react/button"; export default ()=><Material default="clear"><Button aria-label="Save">Save</Button></Material>',
+    )
+    await compileTemplateExamples(local, component, p)
+  }))
+test("examples preserve explicit tokens, glass and component CSS order", async () =>
+  fixture(async (local, dir) => {
+    const p = clone()
+    p.examples[0].source = "template-examples/css-order.tsx"
+    await writeFile(
+      resolve(dir, p.examples[0].source),
+      'import "@liquidify/tokens/variables.css"; import "@liquidify/glass/glass.css"; import "@liquidify/react/styles.css"; import {ContextMenu} from "@liquidify/react/context-menu"; export default ()=><ContextMenu defaultOpen items={[{id:"copy",label:"Copy"}]}>Source</ContextMenu>',
+    )
+    await compileTemplateExamples(local, component, p)
+    const base = resolve(local.root, ".cache/documentation-templates/button/basic")
+    const server = createServer(async (req, res) => {
+      try {
+        const file = req.url === "/" ? "index.html" : req.url.slice(1)
+        res.setHeader(
+          "Content-Type",
+          file.endsWith(".css") ? "text/css" : file.endsWith(".js") ? "text/javascript" : "text/html",
+        )
+        res.end(await readFile(await inside(base, file)))
+      } catch {
+        res.writeHead(404).end()
+      }
+    })
+    await new Promise((done) => server.listen(0, "127.0.0.1", done))
+    const browser = await chromium.launch()
+    try {
+      const view = await browser.newPage({ reducedMotion: "reduce" })
+      await view.goto(`http://127.0.0.1:${server.address().port}/`)
+      await view.getByRole("menuitem", { name: "Copy" }).waitFor()
+      assert.equal(await view.getByRole("menu").evaluate((el) => getComputedStyle(el).position), "fixed")
+    } finally {
+      await browser.close()
+      await new Promise((done) => server.close(done))
+    }
+  }))
+
 test("diagram helper changes invalidate evidence, and missing figure files remain draft diagnostics", async () =>
   fixture(async (local, dir) => {
     await writeFile(

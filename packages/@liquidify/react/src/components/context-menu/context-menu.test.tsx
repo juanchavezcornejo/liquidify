@@ -62,10 +62,12 @@ describe("ContextMenu — closed", () => {
     expect(sourceHost()).not.toHaveAttribute("data-state")
   })
 
-  it("advertises aria-haspopup=menu and aria-expanded=false on the source", () => {
+  it("exposes a named context-action group without unsupported disclosure attributes", () => {
     render(<ContextMenu items={ITEMS}>{source}</ContextMenu>)
-    expect(sourceHost()).toHaveAttribute("aria-haspopup", "menu")
-    expect(sourceHost()).toHaveAttribute("aria-expanded", "false")
+    expect(sourceHost()).toHaveAttribute("role", "group")
+    expect(sourceHost()).toHaveAccessibleName("Context menu")
+    expect(sourceHost()).not.toHaveAttribute("aria-haspopup")
+    expect(sourceHost()).not.toHaveAttribute("aria-expanded")
   })
 })
 

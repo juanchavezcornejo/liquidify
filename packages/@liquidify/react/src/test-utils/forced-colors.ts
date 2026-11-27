@@ -36,12 +36,14 @@ export async function expectForcedColorsFocusRing(
   page: Page,
   focus: Locator,
   ringHostSelector?: string,
+  keyboardKey = "Tab",
 ): Promise<void> {
   await page.emulateMedia({ forcedColors: "active" })
   // A real keypress sets keyboard modality, so the subsequent programmatic
   // focus still matches :focus-visible (Blink resolves :focus-visible on
   // scripted focus when the last interaction was a keypress).
-  await page.keyboard.press("Tab")
+  // Menus dismiss on Tab; use a roving key to establish keyboard modality there.
+  await page.keyboard.press(keyboardKey)
   await focus.focus()
   await expect(focus).toBeFocused()
   const ring = await focus.evaluate((el, sel) => {

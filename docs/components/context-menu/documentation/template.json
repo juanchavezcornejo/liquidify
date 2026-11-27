@@ -1,0 +1,506 @@
+{
+  "$schema": "../../../component-documentation/template.schema.json",
+  "schemaVersion": 3,
+  "slug": "context-menu",
+  "status": "draft",
+  "header": {
+    "description": "Offer a short set of actions for a specific item.",
+    "introduction": [
+      {
+        "kind": "text",
+        "text": "Use a context menu for secondary commands that belong to the selected content. Keep essential actions visible in the main interface so people do not have to discover a hidden gesture."
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "usage",
+      "title": "Usage",
+      "role": "usage",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Wrap the item with ContextMenu and supply a short list of commands. Open it with a right-click, a pointer hold, or the keyboard on the focused source group. A normal source click keeps its original behavior."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "basic"
+        }
+      ]
+    },
+    {
+      "id": "presentation",
+      "title": "Presentation and ownership",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use defaultOpen only to seed an uncontrolled instance. Use open with onOpenChange when the parent owns presentation. A controlled parent must accept a close request for dismissal to become visible."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "controlled"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "ContextMenu is anchored and nonmodal. Outside pointer interaction, Escape, Tab, Shift+Tab, and focus moving outside the menu request dismissal. Escape restores the connected source; Tab follows native focus progression."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "native-content",
+      "title": "Native content and forms",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Native inputs, textareas, buttons, and links retain their own editing and activation behavior inside the source. Enter and Space from a descendant belong to that descendant; the explicit ContextMenu key can reveal its enclosing actions. Completing a pointer hold opens the menu and consumes that gesture’s source click, so it does not also submit a nested form."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "native-form"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Keep drafts and persistence in application state. Without a preview, ordinary rerenders and menu opening do not replace source children. Form validation, asynchronous saving, success feedback, and error recovery remain application responsibilities."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "commands",
+      "title": "Commands and changing content",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Give every item a stable, unique id. Labels may repeat; identities must not. Item onClick receives a click event and runs before automatic dismissal. preventDefault keeps the menu open. A thrown callback does not proceed to dismissal; returned promises are not awaited."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "cancellation"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "When commands load, disappear, reorder, or become disabled, focus follows the resolved enabled command. Replacing the focused first row must not strand focus on the page. Unrelated rerenders preserve the current row and intentional focus departure is respected."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "dynamic-items"
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Filter commands that are irrelevant to the current content. When a disabled row is useful, disabled suppresses activation and excludes it from roving focus. Put destructive commands last and mark their role as destructive; decide confirmation and recovery in the application. This version supports a flat action list, not nested submenus."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "preview",
+      "title": "Source and preview",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use preview to clarify which item the commands affect. While open, its result replaces the source children inside the same stable host. Closing restores the source. Because this is replacement rather than a screenshot, local child state can reset; keep editable drafts outside that replaced subtree."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "preview"
+        },
+        {
+          "kind": "figure",
+          "id": "source-preview-actions"
+        }
+      ]
+    },
+    {
+      "id": "direction",
+      "title": "Direction and placement",
+      "role": "topic",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Wrap the source in an ordinary HTML dir scope. The action panel inherits its effective local direction even though it renders in a body portal. Changes to an owning scope while open update panel direction and logical placement. start and end mirror in RTL; top and bottom remain physical vertical sides. Collision handling can choose another side to keep the menu inside the viewport."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "direction"
+        }
+      ]
+    },
+    {
+      "id": "accessibility",
+      "title": "Accessibility",
+      "role": "accessibility",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Provide a meaningful aria-label for the source group and menu. The invisible wrapper is a focusable named group, not a button around native interactive children. It references the open panel without unsupported disclosure state."
+            }
+          ]
+        },
+        {
+          "kind": "table",
+          "columns": [
+            [
+              {
+                "kind": "text",
+                "text": "Action"
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "Keyboard"
+              }
+            ]
+          ],
+          "rows": [
+            [
+              [
+                {
+                  "kind": "text",
+                  "text": "Open from the focused source"
+                }
+              ],
+              [
+                {
+                  "kind": "text",
+                  "text": "Enter, Space, or ContextMenu"
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "kind": "text",
+                  "text": "Move among enabled commands"
+                }
+              ],
+              [
+                {
+                  "kind": "text",
+                  "text": "Arrow Up or Arrow Down"
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "kind": "text",
+                  "text": "First or last enabled command"
+                }
+              ],
+              [
+                {
+                  "kind": "text",
+                  "text": "Home or End"
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "kind": "text",
+                  "text": "Activate a command"
+                }
+              ],
+              [
+                {
+                  "kind": "text",
+                  "text": "Enter or Space"
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "kind": "text",
+                  "text": "Dismiss and return to source"
+                }
+              ],
+              [
+                {
+                  "kind": "text",
+                  "text": "Escape"
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "kind": "text",
+                  "text": "Dismiss and continue focus navigation"
+                }
+              ],
+              [
+                {
+                  "kind": "text",
+                  "text": "Tab or Shift+Tab"
+                }
+              ]
+            ]
+          ]
+        },
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Use meaningful visible item labels and retain equivalent primary actions. Theme, increased contrast, and forced colors use the normal library providers and browser preferences. Test the actual content, surrounding glass backdrop, zoom, native input methods, and assistive technologies used by your audience; automated checks do not establish spoken output."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "api-reference",
+      "title": "API reference",
+      "role": "api",
+      "blocks": [
+        {
+          "kind": "reference",
+          "reference": "props"
+        }
+      ]
+    },
+    {
+      "id": "customization-and-tokens",
+      "title": "Customization and tokens",
+      "role": "customization",
+      "blocks": [
+        {
+          "kind": "prose",
+          "content": [
+            {
+              "kind": "text",
+              "text": "The panel defaults to frosted even inside a Material provider with a different default. Set material explicitly for an instance override. className customizes the panel through documented tokens; ref targets the always-attached source div rather than the portalled panel. labelProps applies typography uniformly to item labels."
+            }
+          ]
+        },
+        {
+          "kind": "example",
+          "id": "material"
+        },
+        {
+          "kind": "reference",
+          "reference": "tokens"
+        }
+      ]
+    },
+    {
+      "id": "related-guidance",
+      "title": "Related guidance",
+      "role": "related",
+      "blocks": [
+        {
+          "kind": "reference",
+          "reference": "related"
+        },
+        {
+          "kind": "reference",
+          "reference": "resources"
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "id": "basic",
+      "title": "Context actions with primary alternatives",
+      "description": "Reveal related commands, with the same actions available as visible buttons.",
+      "source": "template-examples/basic.tsx"
+    },
+    {
+      "id": "controlled",
+      "title": "Control presentation",
+      "description": "Keep the menu open state in the parent and accept its open-change requests.",
+      "source": "template-examples/controlled.tsx"
+    },
+    {
+      "id": "native-form",
+      "title": "Native input and form actions",
+      "description": "Edit and save a caller-owned draft without submitting when a hold opens its context actions.",
+      "source": "template-examples/native-form.tsx"
+    },
+    {
+      "id": "cancellation",
+      "title": "Keep an action menu open",
+      "description": "Cancel automatic dismissal with the click event after updating application state.",
+      "source": "template-examples/cancellation.tsx"
+    },
+    {
+      "id": "dynamic-items",
+      "title": "Update a command list",
+      "description": "Replace the first command after loading while retaining stable identities for the remaining commands.",
+      "source": "template-examples/dynamic-items.tsx"
+    },
+    {
+      "id": "preview",
+      "title": "Source, preview, and action panel",
+      "description": "Compare the resting source with the preview that replaces it while its action menu is open.",
+      "source": "template-examples/preview.tsx"
+    },
+    {
+      "id": "direction",
+      "title": "Local text direction",
+      "description": "Inherit an RTL or LTR scope through the portal and mirror logical placement.",
+      "source": "template-examples/direction.tsx"
+    },
+    {
+      "id": "material",
+      "title": "Choose a material explicitly",
+      "description": "Compare the frosted default with an explicit instance material.",
+      "source": "template-examples/material.tsx"
+    }
+  ],
+  "figures": [
+    {
+      "id": "source-preview-actions",
+      "title": "Source, preview, and action panel",
+      "caption": [
+        {
+          "kind": "text",
+          "text": "The resting source stays compact. The open instance replaces its source content with a preview and anchors a separate action panel nearby."
+        }
+      ],
+      "alt": "Two itinerary items: the original compact source on the left and an expanded preview with Copy details and Delete itinerary actions on the right.",
+      "kind": "capture",
+      "example": "preview",
+      "required": true,
+      "assets": {
+        "light": {
+          "source": "figures/source-preview-actions-light.png",
+          "width": 760,
+          "height": 460
+        },
+        "dark": {
+          "source": "figures/source-preview-actions-dark.png",
+          "width": 760,
+          "height": 460
+        }
+      },
+      "brief": "Capture the documented preview comparison in both themes with all labels and actions visible.",
+      "provenance": "template-assets/source-preview-actions.receipt.json"
+    }
+  ],
+  "props": [
+    {
+      "name": "children"
+    },
+    {
+      "name": "items"
+    },
+    {
+      "name": "open"
+    },
+    {
+      "name": "defaultOpen"
+    },
+    {
+      "name": "onOpenChange"
+    },
+    {
+      "name": "aria-label"
+    },
+    {
+      "name": "preview"
+    },
+    {
+      "name": "placement"
+    },
+    {
+      "name": "material"
+    },
+    {
+      "name": "perf"
+    },
+    {
+      "name": "className"
+    },
+    {
+      "name": "labelProps"
+    },
+    {
+      "name": "ref"
+    }
+  ],
+  "tokens": [],
+  "related": [
+    {
+      "sourceId": "apple-hig-context-menus",
+      "relationship": "direct",
+      "rationale": "Relevant short commands, primary alternatives, labels, destructive ordering and previews guide contextual actions.",
+      "adaptation": "The web component is deliberately nonmodal, action-only, and preserves native descendant control semantics. Disabled rows remain an explicit web API option; filter irrelevant commands in the caller.",
+      "headings": [
+        "Best practices"
+      ]
+    },
+    {
+      "sourceId": "apple-swiftui-context-menu",
+      "relationship": "direct",
+      "rationale": "Attaching contextual commands and an optional preview to content supplies the native conceptual analogue.",
+      "adaptation": "React item objects and parent-owned presentation replace a SwiftUI content builder; source replacement and body portals are explicit web contracts rather than native platform parity.",
+      "headings": [
+        "Discussion"
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "kind": "source"
+    }
+  ]
+}

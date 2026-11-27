@@ -97,9 +97,9 @@ inherited glass `material`.
 
 | State | Behaviour |
 |---|---|
-| `closed` | Only the (invisible) source wrapper is rendered at rest scale; `Popup.Content` returns `null`. Trigger `aria-expanded="false"`. |
+| `closed` | Only the (invisible) source wrapper is rendered at rest scale; `Popup.Content` returns `null`. The named source group has no panel relationship while closed. |
 | `armed` | A long-press hold is in progress (past the initial pointer-down, before the ~500ms threshold) or the `contextmenu`/keyboard activation is mid-flight: the source scales `1 → ~1.05` (`data-state="armed"`). Pointer movement past the deadzone cancels back to `closed` without opening. |
-| `open` | The menu blooms from the source edge (Popup keyframes); the lifted source (or, if `preview` is supplied, the cross-faded `preview()`) sits at the anchor. The page stays visible (no scrim). `aria-expanded="true"`, `aria-controls` links the panel. |
+| `open` | The menu blooms from the source edge (Popup keyframes); the lifted source (or, if `preview` is supplied, the cross-faded `preview()`) sits at the anchor. The page stays visible (no scrim). `aria-controls` links the named source group to the panel. |
 | `item-press` | An item is activated → its `onClick` runs, then the menu closes (`onOpenChange(false)`). |
 | `item-disabled` | An item with `disabled: true` is `aria-disabled` + `data-disabled` — dimmed (`--lq-opacity-muted`), skipped by roving focus, and not activatable (click is guarded), but stays in the menu so a screen reader can discover it. |
 | `dismissed` | An outside pointer-down or `Escape` closes (Popup's machinery), firing `onOpenChange(false)`; the source (or preview) retracts to rest scale; focus returns to the source on `Escape`. |
@@ -167,7 +167,7 @@ are not awaited. Disabled actions invoke no callback.
 ## Accessibility
 
 - **WAI-ARIA menu / menu-button** (via Popup): the source advertises
-  `aria-haspopup="menu"` + `aria-expanded`; the panel is `role="menu"` and each
+  a named `role="group"` with an open-panel `aria-controls` relationship; the panel is `role="menu"` and each
   item is `role="menuitem"` (ADR-0017). The trigger is keyboard-openable
   (`Enter`/`Space`/`ContextMenu` key) so the interaction is never
   pointer-only.
@@ -294,16 +294,23 @@ follow-up, consistent with Toggle.
     dev-mode error (first occurrence wins in every build); duplicate labels are
     permitted. The active-row cursor reconciles by `id` on removal / disable /
     reorder to a valid enabled row.
-12. `aria-label` overrides the default panel name `"Context menu"`.
+12. `aria-label` names both the focusable source group and the menu (default `"Context menu"`). The group references the open panel with `aria-controls` and carries no disclosure-only `aria-expanded` or `aria-haspopup`.
 13. The source host renders **no `disabled` attribute** (invalid on a `<div>`;
     the shared Slot repair, P0.B4).
 14. `--lq-context-menu-min-width` (the panel content floor) is defined and
     applied at `.lq-context-menu-panel` (`min-inline-size`).
 
+15. A completed pointer hold consumes its following source click; short native clicks and keyboard/programmatic activation remain intact. Armed movement, release, cancellation and unmount are observed outside the source as well.
+16. Real DOM focus follows the resolved active item identity even when its index stays unchanged, without reclaiming focus after intentional departure.
+17. Tab/Shift+Tab and focus-out dismiss nonmodally without restoring the source; Escape retains restoration.
+18. The invisible source is a named focusable group, preserving native descendants. The ref still reaches its always-attached div.
+19. The body portal inherits the source's effective local RTL/LTR direction and updates while open; logical placement follows the same direction.
+20. Omitted material is always frosted, even inside a differently configured Material provider. Explicit material wins.
+
 ## Out of scope
 
 - **Nested submenus** — a flat item list only; nested menus are a future Menu.
-- **Multi-select** — item activation always closes the menu; no persistent
+- **Multi-select** — item activation closes unless its callback prevents the default; no persistent
   checkmark/multi-select state.
 - **Drag-reorder** — the `items` list is static; no drag-to-reorder affordance.
 - **Arbitrary per-item tint** — items use the `default`/`destructive` role
