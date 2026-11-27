@@ -112,6 +112,38 @@
       }
     },
     {
+      "id": "apple-hig-context-menus",
+      "kind": "apple-hig",
+      "title": "Context menus",
+      "url": "https://developer.apple.com/design/human-interface-guidelines/context-menus",
+      "markdownUrl": "https://developer.apple.com/design/human-interface-guidelines/context-menus.md",
+      "status": "retrieved",
+      "retrievedAt": "2026-11-27T04:27:13.078Z",
+      "headings": [
+        "Context menus",
+        "Discussion",
+        "Best practices",
+        "Content",
+        "Platform considerations",
+        "iOS, iPadOS",
+        "macOS",
+        "visionOS",
+        "Resources",
+        "Related",
+        "Developer documentation",
+        "Change log"
+      ],
+      "sha256": "cc8495c01dfda3bfb1c7670cd4cc391842943f86ba9cb6788a524ae9a0ae7ed9",
+      "review": {
+        "reviewer": "Codex",
+        "reviewedAt": "2026-11-27T04:31:04.003Z",
+        "sha256": "cc8495c01dfda3bfb1c7670cd4cc391842943f86ba9cb6788a524ae9a0ae7ed9",
+        "headings": [
+          "Best practices"
+        ]
+      }
+    },
+    {
       "id": "apple-hig-modality",
       "kind": "apple-hig",
       "title": "Modality",
@@ -295,6 +327,30 @@
         "headings": [
           "Overview",
           "Creating an unavailable view"
+        ]
+      }
+    },
+    {
+      "id": "apple-swiftui-context-menu",
+      "kind": "apple-swiftui",
+      "title": "contextMenu(menuItems:)",
+      "url": "https://developer.apple.com/documentation/swiftui/view/contextmenu(menuitems:)",
+      "markdownUrl": "https://developer.apple.com/documentation/swiftui/view/contextmenu(menuitems:).md",
+      "status": "retrieved",
+      "retrievedAt": "2026-11-27T04:27:14.332Z",
+      "headings": [
+        "contextMenu(menuItems:)",
+        "Parameters",
+        "Return Value",
+        "Discussion"
+      ],
+      "sha256": "7bd881406ce0fe6d1683b05ab1dc4164ed33748c626591ba9c7ebd324384001e",
+      "review": {
+        "reviewer": "Codex",
+        "reviewedAt": "2026-11-27T04:31:04.407Z",
+        "sha256": "7bd881406ce0fe6d1683b05ab1dc4164ed33748c626591ba9c7ebd324384001e",
+        "headings": [
+          "Discussion"
         ]
       }
     },

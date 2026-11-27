@@ -18,7 +18,7 @@
  * Unlike {@link ActionSheet} — the other Popup-composing menu, opened by a
  * click — ContextMenu is opened by a hold/right-click/keyboard gesture: Popup's
  * own click-toggle trigger is deliberately disabled (the source's
- * `Popup.Trigger` wrapper opts out via its `disabled` prop) and the source
+ * `Popup.Trigger` wrapper uses `toggleOnClick={false}`) and the source
  * instead drives Popup's `open` state, controlled, from `useLongPress`'s
  * handlers. Neither carries a scrim — the page stays visible and dismissal is
  * an outside tap / `Escape` (Popup's machinery).
@@ -62,6 +62,7 @@
  * </ContextMenu>
  * ```
  */
+import type { GlassMaterial } from "@liquidify/glass"
 import {
   type KeyboardEvent,
   type MouseEvent,
@@ -115,6 +116,13 @@ export interface ContextMenuProps extends PresentationalProps<HTMLDivElement> {
   /** The source (`children` role: `trigger`) — wrapped invisibly, wired with the three `useLongPress` open gestures. */
   readonly children: ReactNode
 
+  /**
+   * Panel glass material. Defaults to `"frosted"`, including inside a Material
+   * provider; pass a material explicitly to override this component default.
+   * @defaultValue `"frosted"`
+   */
+  readonly material?: GlassMaterial
+
   /** The menu's action rows; each carries a stable `id` (§16.6). */
   readonly items: readonly ContextMenuItem[]
 
@@ -133,7 +141,7 @@ export interface ContextMenuProps extends PresentationalProps<HTMLDivElement> {
   /** Fires with the next open state on every open/close path. */
   readonly onOpenChange?: (open: boolean) => void
 
-  /** Accessible name of the panel (`role="menu"`). Defaults to `"Context menu"`. */
+  /** Accessible name of the source group and menu. Defaults to `"Context menu"`. */
   readonly "aria-label"?: string
 
   /** Per-instance typography override spread last into every item's label (ADR-0028), applied uniformly over all rows. */
@@ -189,6 +197,8 @@ export const ContextMenu = ({
   // re-resolves it to a valid enabled row rather than pointing at a stale slot.
   // The panel is portalled, so it is queried through the items-container ref.
   const itemsRef = useRef<HTMLDivElement>(null)
+  const menuOwnsFocus = useRef(true)
+  const focusSessionOpen = useRef(false)
   // Lazy seed: if the menu is already open at mount (`defaultOpen` /
   // controlled `open`), the cursor starts on the first enabled row — no
   // transient frame parks it on index 0 (§7 A).
@@ -212,15 +222,19 @@ export const ContextMenu = ({
 
   // Move real DOM focus onto the active row whenever it changes while open.
   useEffect(() => {
-    if (!resolvedOpen) return
+    const wasOpen = focusSessionOpen.current
+    focusSessionOpen.current = resolvedOpen
+    if (!resolvedOpen || activeId === undefined) return
+    if (wasOpen && !menuOwnsFocus.current) return
     itemsRef.current?.querySelector<HTMLElement>(`[data-menu-row-index="${activeIndex}"]`)?.focus()
-  }, [resolvedOpen, activeIndex])
+  }, [resolvedOpen, activeIndex, activeId])
 
   // Roving navigation over the id-keyed rows, delegated to the shared leaf
   // `list-navigation` helpers (skip-disabled, clamp-at-ends, -1 sentinel).
   const navItems = rows.map((it) => ({ value: it.id, disabled: it.disabled }))
   const setActiveByIndex = (index: number): void => setRawActiveId(rows[index]?.id)
   const onMenuKeyDown = (e: KeyboardEvent<HTMLDivElement>): void => {
+    if (e.key === "Tab") menuOwnsFocus.current = false
     const cur = rows.findIndex((it) => it.id === activeId)
     if (e.key === "ArrowDown") {
       e.preventDefault()
@@ -243,22 +257,42 @@ export const ContextMenu = ({
   const sourceContent = resolvedOpen && preview !== undefined ? preview() : children
 
   return (
-    <Popup open={resolvedOpen} onOpenChange={setOpen} placement={placement} hasPopup="menu">
-      <Popup.Trigger asChild disabled>
-        {/* biome-ignore lint/a11y/noNoninteractiveTabindex: a focusable gesture host, not a semantic button — a native <button> can't host arbitrary nested interactive `children`, and role="button" would double up with a `children` that is itself a button/link; the keyboard-openable affordance is aria-haspopup/aria-expanded (from Popup.Trigger's merge) */}
-        <div className="lq-context-menu-source" data-state={sourceState} tabIndex={0} ref={ref} {...longPress.handlers}>
+    <Popup open={resolvedOpen} onOpenChange={setOpen} placement={placement} ariaLinkage="contextmenu">
+      <Popup.Trigger asChild toggleOnClick={false}>
+        {/* biome-ignore lint/a11y/useSemanticElements: preserve the invisible div source and its public HTMLDivElement ref around arbitrary native descendants. */}
+        <div
+          role="group"
+          aria-label={ariaLabel}
+          className="lq-context-menu-source"
+          data-state={sourceState}
+          // biome-ignore lint/a11y/noNoninteractiveTabindex: the named context-action group owns Enter, Space and ContextMenu keyboard gestures.
+          tabIndex={0}
+          ref={ref}
+          {...longPress.handlers}
+        >
           {sourceContent}
         </div>
       </Popup.Trigger>
 
       <Popup.Content
         role="menu"
+        closeOnFocusOut
         material={material ?? "frosted"}
         perf={perf}
         className={["lq-context-menu-panel", className].filter(Boolean).join(" ")}
         aria-label={ariaLabel}
       >
-        <div className="lq-context-menu-items" ref={itemsRef}>
+        <div
+          className="lq-context-menu-items"
+          ref={itemsRef}
+          onFocusCapture={() => {
+            menuOwnsFocus.current = true
+          }}
+          onBlurCapture={(event) => {
+            if (event.relatedTarget !== null && !event.currentTarget.contains(event.relatedTarget))
+              menuOwnsFocus.current = false
+          }}
+        >
           {rows.map((item, index) => (
             <MenuRow
               key={item.id}

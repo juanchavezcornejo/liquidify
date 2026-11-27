@@ -45,6 +45,8 @@ const OPEN_KEYS = new Set(["Enter", " ", "Spacebar", "ContextMenu"])
 
 /** Spreadable handlers {@link useLongPress} returns for the trigger element. */
 export interface LongPressHandlers {
+  /** Consume the source click belonging to an already completed pointer hold. */
+  readonly onClickCapture: (e: MouseEvent) => void
   readonly onPointerDown: (e: PointerEvent) => void
   readonly onPointerMove: (e: PointerEvent) => void
   readonly onPointerUp: (e: PointerEvent) => void
@@ -74,6 +76,12 @@ export function useLongPress(onOpen: () => void): UseLongPressResult {
   // cancel from a stray second pointer (a second finger, etc.) so it can
   // never cancel or complete a hold it didn't arm.
   const pointerIdRef = useRef<number | null>(null)
+  const consumedPointerRef = useRef<number | null>(null)
+  const removeListenersRef = useRef<(() => void) | null>(null)
+  const onOpenRef = useRef(onOpen)
+  useEffect(() => {
+    onOpenRef.current = onOpen
+  }, [onOpen])
 
   const clearHold = useCallback((): void => {
     if (timerRef.current !== null) {
@@ -82,14 +90,23 @@ export function useLongPress(onOpen: () => void): UseLongPressResult {
     }
     originRef.current = null
     pointerIdRef.current = null
+    removeListenersRef.current?.()
+    removeListenersRef.current = null
     setArmed(false)
   }, [])
 
   // Unmounting mid-hold must not fire `onOpen` on a gone component.
-  useEffect(() => clearHold, [clearHold])
+  useEffect(
+    () => () => {
+      clearHold()
+      consumedPointerRef.current = null
+    },
+    [clearHold],
+  )
 
   const onPointerDown = useCallback(
     (e: PointerEvent): void => {
+      consumedPointerRef.current = null
       // Only the primary button/touch arms the hold — a middle/secondary
       // click has no `contextmenu` event to rescue it, so it must never arm.
       // Touch/pen pointerdown events (and some synthetic test events) carry
@@ -97,6 +114,7 @@ export function useLongPress(onOpen: () => void): UseLongPressResult {
       // treats as primary — only a defined non-zero value is a real
       // secondary/middle click.
       if (e.button != null && e.button !== 0) return
+      if (e.defaultPrevented) return
       // A fresh pointerdown always clears any pending timer from a prior
       // pointer first — an orphaned timer can never outlive it and fire
       // `onOpen` after this pointer's own release or the component's unmount.
@@ -104,15 +122,52 @@ export function useLongPress(onOpen: () => void): UseLongPressResult {
       pointerIdRef.current = e.pointerId
       originRef.current = { x: e.clientX, y: e.clientY }
       setArmed(true)
+      // Observe the armed pointer even after it leaves the source. Pointer
+      // capture would retarget native child clicks, so use scoped listeners.
+      const owner = e.currentTarget.ownerDocument
+      const move = (event: globalThis.PointerEvent): void => {
+        if (pointerIdRef.current !== event.pointerId || originRef.current === null) return
+        const { x, y } = originRef.current
+        if (Math.hypot(event.clientX - x, event.clientY - y) > LONG_PRESS_DEADZONE_PX) clearHold()
+      }
+      const up = (event: globalThis.PointerEvent): void => {
+        if (pointerIdRef.current === event.pointerId) clearHold()
+      }
+      const cancel = (event: globalThis.PointerEvent): void => {
+        if (pointerIdRef.current !== event.pointerId) return
+        consumedPointerRef.current = null
+        clearHold()
+      }
+      owner.addEventListener("pointermove", move, true)
+      owner.addEventListener("pointerup", up, true)
+      owner.addEventListener("pointercancel", cancel, true)
+      removeListenersRef.current = () => {
+        owner.removeEventListener("pointermove", move, true)
+        owner.removeEventListener("pointerup", up, true)
+        owner.removeEventListener("pointercancel", cancel, true)
+      }
       timerRef.current = setTimeout(() => {
         timerRef.current = null
         originRef.current = null
-        pointerIdRef.current = null
+        consumedPointerRef.current = pointerIdRef.current
         setArmed(false)
-        onOpen()
+        onOpenRef.current()
       }, LONG_PRESS_DURATION_MS)
     },
-    [clearHold, onOpen],
+    [clearHold],
+  )
+
+  const onClickCapture = useCallback(
+    (e: MouseEvent): void => {
+      if (consumedPointerRef.current === null || e.detail === 0) return
+      const pointer = e.nativeEvent as globalThis.MouseEvent & { pointerId?: number }
+      if (pointer.pointerId !== undefined && pointer.pointerId !== consumedPointerRef.current) return
+      consumedPointerRef.current = null
+      clearHold()
+      e.preventDefault()
+      e.stopPropagation()
+    },
+    [clearHold],
   )
 
   const onPointerMove = useCallback(
@@ -146,14 +201,19 @@ export function useLongPress(onOpen: () => void): UseLongPressResult {
   const onContextMenu = useCallback(
     (e: MouseEvent): void => {
       e.preventDefault()
-      clearHold()
-      onOpen()
+      // Touch platforms may emit contextmenu after the hold already opened.
+      const completed = consumedPointerRef.current !== null
+      if (!completed) {
+        clearHold()
+        onOpenRef.current()
+      }
     },
-    [clearHold, onOpen],
+    [clearHold],
   )
 
   const onKeyDown = useCallback(
     (e: KeyboardEvent): void => {
+      consumedPointerRef.current = null
       if (e.defaultPrevented || e.repeat || e.nativeEvent.isComposing || e.keyCode === 229 || !OPEN_KEYS.has(e.key))
         return
       // Enter/Space belong to the focused source host. Bubbled activation
@@ -168,6 +228,6 @@ export function useLongPress(onOpen: () => void): UseLongPressResult {
 
   return {
     armed,
-    handlers: { onPointerDown, onPointerMove, onPointerUp, onPointerCancel, onContextMenu, onKeyDown },
+    handlers: { onClickCapture, onPointerDown, onPointerMove, onPointerUp, onPointerCancel, onContextMenu, onKeyDown },
   }
 }

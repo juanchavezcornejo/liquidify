@@ -123,7 +123,7 @@ interface PopupContextValue {
   readonly placement: PopupPlacement
   readonly align: PopupAlign
   readonly hasPopup: PopupHasPopup
-  readonly ariaLinkage: "disclosure" | "describedby"
+  readonly ariaLinkage: "disclosure" | "describedby" | "contextmenu"
   readonly anchorRef: RefObject<HTMLElement | null> | undefined
   readonly themeScheme: "light" | "dark" | "light dark" | undefined
 }
@@ -170,8 +170,10 @@ export interface PopupProps {
    * - `"describedby"` — the Tooltip pattern: `aria-describedby` → panel id
    *   while open, and NONE of the disclosure triad (a tooltip is a
    *   description, not an operable popup).
+   * - `"contextmenu"` — a named source group references its open menu with
+   *   `aria-controls`, without button/disclosure attributes on arbitrary content.
    */
-  readonly ariaLinkage?: "disclosure" | "describedby"
+  readonly ariaLinkage?: "disclosure" | "describedby" | "contextmenu"
   /**
    * Geometry anchor override. The panel anchors to (and publishes the width
    * of) this element instead of the trigger — for a trigger seam that is an
@@ -325,11 +327,13 @@ const PopupTrigger = ({
   const ariaProps =
     ctx.ariaLinkage === "describedby"
       ? { "aria-describedby": ctx.isOpen ? ctx.contentId : undefined }
-      : {
-          "aria-haspopup": ctx.hasPopup,
-          "aria-expanded": ctx.isOpen,
-          "aria-controls": ctx.isOpen ? ctx.contentId : undefined,
-        }
+      : ctx.ariaLinkage === "contextmenu"
+        ? { "aria-controls": ctx.isOpen ? ctx.contentId : undefined }
+        : {
+            "aria-haspopup": ctx.hasPopup,
+            "aria-expanded": ctx.isOpen,
+            "aria-controls": ctx.isOpen ? ctx.contentId : undefined,
+          }
   const triggerProps = {
     ...ariaProps,
     "data-state": ctx.isOpen ? "open" : "closed",
@@ -442,10 +446,36 @@ const PopupContent = ({
   // (rendered by `Popup.Trigger`) still carries the SSR `aria-expanded` marker.
   const isClient = useSyncExternalStore(subscribeNoop, getClientSnapshot, getServerSnapshot)
 
+  // A body portal no longer inherits its source's HTML/CSS direction. Observe
+  // only the source's ancestry while open, so local dir/class/style changes
+  // update both the visible panel and logical geometry without a new API.
+  const [sourceDirection, setSourceDirection] = useState<"ltr" | "rtl">("ltr")
+  useLayoutEffect(() => {
+    if (!isOpen || !isClient) return
+    const trigger = triggerRef.current
+    if (trigger === null) return
+    const sync = (): void => setSourceDirection(getComputedStyle(trigger).direction === "rtl" ? "rtl" : "ltr")
+    sync()
+    const observer = new MutationObserver(sync)
+    for (let node: Element | null = trigger; node; node = node.parentElement) {
+      observer.observe(node, { attributes: true, attributeFilter: ["dir", "class", "style"] })
+    }
+    return () => observer.disconnect()
+  }, [isOpen, isClient, triggerRef])
+
   // The requested side, with logical `start`/`end` resolved against the
   // document direction. This is the panel's data-placement until the geometry
   // layer reports the collision-resolved side.
-  const requestedSide = resolveLogicalSide(placement, triggerRef.current)
+  const requestedSide =
+    placement === "start"
+      ? sourceDirection === "rtl"
+        ? "right"
+        : "left"
+      : placement === "end"
+        ? sourceDirection === "rtl"
+          ? "left"
+          : "right"
+        : resolveLogicalSide(placement, triggerRef.current)
   const [resolvedSide, setResolvedSide] = useState<PhysicalSide | null>(null)
   const side = resolvedSide ?? requestedSide
 
@@ -516,6 +546,7 @@ const PopupContent = ({
   // coordinates are already the panel's final top-left). autoUpdate keeps the
   // geometry current across scroll / resize / element resize. The client gate
   // is a lifecycle dependency: hydration attaches this portal after the first commit.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: direction changes also refresh logical alignment when the physical placement side stays unchanged.
   useLayoutEffect(() => {
     if (!isOpen || !isClient) return
     // Geometry anchor: the explicit override (a wider field shell around an
@@ -544,7 +575,7 @@ const PopupContent = ({
         setResolvedSide(nextSide)
       },
     })
-  }, [isOpen, isClient, requestedSide, align, triggerRef, panelRef, anchorRef])
+  }, [isOpen, isClient, requestedSide, align, triggerRef, panelRef, anchorRef, sourceDirection])
 
   // Stamp the enclosing color-scheme via the DOM API (not a JSX style prop) so
   // the ADR-0003 carve-out holds. `isOpen` is a dependency because the panel
@@ -638,6 +669,7 @@ const PopupContent = ({
       ref={mergedPanelRef}
       id={contentId}
       role={role}
+      dir={sourceDirection}
       data-state={isOpen ? stateVocab.open : stateVocab.closed}
       inert={!isOpen}
       aria-hidden={!isOpen || undefined}

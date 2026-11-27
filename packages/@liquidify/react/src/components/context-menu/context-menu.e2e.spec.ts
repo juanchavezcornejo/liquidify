@@ -86,7 +86,7 @@ test.describe("ContextMenu", () => {
     await page.goto(STORY)
     await page.getByText("Basic menu", { exact: true }).click({ button: "right" })
     await expect(page.getByRole("menu")).toBeVisible()
-    const blocking = await runAxeWithHigPolicy(page, ".lq-context-menu-panel")
+    const blocking = await runAxeWithHigPolicy(page, ".lq-context-menu-source, .lq-context-menu-panel")
     expect(blocking).toEqual([])
   })
 
@@ -94,7 +94,7 @@ test.describe("ContextMenu", () => {
     await page.goto(STORY)
     await page.getByText("Basic menu", { exact: true }).click({ button: "right" })
     await expect(page.getByRole("menu")).toBeVisible()
-    await expectForcedColorsFocusRing(page, page.getByRole("menuitem", { name: "Copy" }))
+    await expectForcedColorsFocusRing(page, page.getByRole("menuitem", { name: "Copy" }), undefined, "ArrowDown")
   })
 
   for (const vp of VIEWPORTS) {

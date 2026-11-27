@@ -11,15 +11,20 @@ export async function compileTemplateExamples(ctx, component, page) {
     { dir, examples, evidence } = prepared
   page = prepared.page
   const reactRoot = resolve(root, "packages/@liquidify/react")
-  const manifest = JSON.parse(await readFile(resolve(reactRoot, "package.json"), "utf8"))
-  const exportedTypes = Object.fromEntries(
-    Object.entries(manifest.exports)
-      .filter(([, target]) => typeof target === "object" && target.types)
-      .map(([subpath, target]) => [
-        subpath === "." ? "@liquidify/react" : `@liquidify/react/${subpath.slice(2)}`,
-        [resolve(reactRoot, target.types)],
-      ]),
-  )
+  // Examples may compose public providers (for example Material) with a
+  // component. Resolve every matching runtime package from its actual exports,
+  // rather than relying on a root node_modules workspace link that pnpm omits.
+  const exportedTypes = {}
+  for (const name of ["tokens", "motion", "glass", "react"]) {
+    const packageRoot = resolve(root, "packages/@liquidify", name)
+    const manifest = JSON.parse(await readFile(resolve(packageRoot, "package.json"), "utf8"))
+    for (const [subpath, target] of Object.entries(manifest.exports)) {
+      if (typeof target !== "object" || !target.types) continue
+      exportedTypes[subpath === "." ? manifest.name : `${manifest.name}/${subpath.slice(2)}`] = [
+        resolve(packageRoot, target.types),
+      ]
+    }
+  }
   const options = {
     strict: true,
     noEmit: true,
@@ -72,7 +77,7 @@ export async function compileTemplateExamples(ctx, component, page) {
     await mkdir(out, { recursive: true })
     const result = await build({
       stdin: {
-        contents: `import React from 'react';import {createRoot} from 'react-dom/client';import '@liquidify/react/styles.css';import App from ${JSON.stringify(resolve(dir, example.source))};createRoot(document.getElementById('root')).render(<App/>);`,
+        contents: `import React from 'react';import {createRoot} from 'react-dom/client';import App from ${JSON.stringify(resolve(dir, example.source))};import '@liquidify/react/styles.css';createRoot(document.getElementById('root')).render(<App/>);`,
         resolveDir: reactRoot,
         loader: "tsx",
       },
