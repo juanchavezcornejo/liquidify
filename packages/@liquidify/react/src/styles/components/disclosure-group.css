@@ -107,7 +107,16 @@
   transition: transform var(--lq-duration-standard) var(--lq-easing-standard);
 }
 
-.lq-disclosure-group[data-expanded="true"] .lq-disclosure-group-chevron {
+/* Scope each state to its own header: a parent cannot rotate a nested group.
+   Only the default glyph mirrors; custom icon orientation remains caller-owned. */
+.lq-disclosure-group:dir(rtl) > .lq-disclosure-group-header > .lq-disclosure-group-chevron[data-default-icon="true"] {
+  transform: rotate(180deg);
+}
+
+.lq-disclosure-group[data-expanded="true"] > .lq-disclosure-group-header > .lq-disclosure-group-chevron,
+.lq-disclosure-group:dir(rtl)[data-expanded="true"]
+  > .lq-disclosure-group-header
+  > .lq-disclosure-group-chevron[data-default-icon="true"] {
   transform: rotate(90deg);
 }
 
@@ -144,11 +153,11 @@
    suppressed CSS would never fire. `forwards` holds the collapsed row (so it
    doesn't flash back open) while Presence keeps the node mounted, then
    unmounts it on the animationend. */
-.lq-disclosure-group[data-animate="true"] .lq-disclosure-group-content[data-state="entering"] {
+.lq-disclosure-group[data-animate="true"] > .lq-disclosure-group-content[data-state="entering"] {
   animation: lq-disclosure-roll-in var(--lq-duration-standard) var(--lq-easing-standard);
 }
 
-.lq-disclosure-group .lq-disclosure-group-content[data-state="exiting"] {
+.lq-disclosure-group > .lq-disclosure-group-content[data-state="exiting"] {
   animation: lq-disclosure-roll-out var(--lq-duration-standard) var(--lq-easing-standard) forwards;
 }
 

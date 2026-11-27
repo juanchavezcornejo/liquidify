@@ -25,7 +25,9 @@
 /// <reference types="@testing-library/jest-dom" />
 import { cleanup, fireEvent, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { createRef, useState } from "react"
+import { act, createRef, type ReactElement, StrictMode, useState } from "react"
+import { hydrateRoot, type Root } from "react-dom/client"
+import { renderToString } from "react-dom/server"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { Icon } from "../../icon"
 import { describeControlledStateContract } from "../../shared/use-controllable-state.matrix"
@@ -911,4 +913,136 @@ it("P3 childless groups omit the unused relationship while keeping callback togg
   expect(header).toHaveAttribute("aria-expanded", "true")
   expect(header).not.toHaveAttribute("aria-controls")
   expect(onExpandedChange).toHaveBeenCalledExactlyOnceWith(true)
+})
+
+// Mutation-Probe: remove Presence's server snapshot guard; expanded normal-motion hydration warns.
+const HydrationFixture = ({
+  controlled,
+  expanded,
+  animated,
+  onChange,
+}: {
+  controlled: boolean
+  expanded: boolean
+  animated: boolean
+  onChange: (value: boolean) => void
+}): ReactElement => {
+  const [open, setOpen] = useState(expanded)
+  return (
+    <DisclosureGroup
+      label="Hydrated options"
+      expanded={controlled ? open : undefined}
+      defaultExpanded={expanded}
+      animated={animated}
+      onExpandedChange={(next) => {
+        onChange(next)
+        setOpen(next)
+      }}
+    >
+      <input aria-label="Draft" defaultValue="saved draft" />
+    </DisclosureGroup>
+  )
+}
+
+describe("DisclosureGroup hydration regressions", () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
+    vi.unstubAllGlobals()
+  })
+
+  for (const controlled of [false, true])
+    for (const expanded of [false, true]) {
+      for (const animated of [false, true])
+        for (const reduced of [false, true]) {
+          for (const strict of [false, true]) {
+            it(`hydrates controlled=${controlled} expanded=${expanded} animated=${animated} reduced=${reduced} strict=${strict}`, () => {
+              const originalMatchMedia = window.matchMedia
+              const actGlobal = globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
+              const originalActFlag = actGlobal.IS_REACT_ACT_ENVIRONMENT
+              actGlobal.IS_REACT_ACT_ENVIRONMENT = true
+              const errors: string[] = []
+              const recoverable: unknown[] = []
+              const errorSpy = vi.spyOn(console, "error").mockImplementation((...args: unknown[]) => {
+                errors.push(args.map(String).join(" "))
+              })
+              const warningSpy = vi.spyOn(console, "warn").mockImplementation((...args: unknown[]) => {
+                errors.push(args.map(String).join(" "))
+              })
+              const onChange = vi.fn()
+              const fixture = <HydrationFixture {...{ controlled, expanded, animated, onChange }} />
+              const ui = strict ? <StrictMode>{fixture}</StrictMode> : fixture
+              const container = document.createElement("div")
+              document.body.appendChild(container)
+              let root: Root | undefined
+              try {
+                // Match real Node's lack of matchMedia during server rendering, then
+                // restore an actual client preference before the first hydration render.
+                window.matchMedia = undefined as unknown as typeof window.matchMedia
+                container.innerHTML = renderToString(ui)
+                const serverId = container.querySelector("button")?.getAttribute("aria-controls")
+                window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+                  matches: query === "(prefers-reduced-motion: reduce)" && reduced,
+                  media: query,
+                  addEventListener: vi.fn(),
+                  removeEventListener: vi.fn(),
+                  addListener: vi.fn(),
+                  removeListener: vi.fn(),
+                  dispatchEvent: vi.fn(),
+                  onchange: null,
+                }))
+                const serverInput = container.querySelector("input")
+                act(() => {
+                  root = hydrateRoot(container, ui, { onRecoverableError: (error) => recoverable.push(error) })
+                })
+                expect(errors.filter((line) => /hydrat|did not match|server rendered|server HTML/i.test(line))).toEqual(
+                  [],
+                )
+                expect(recoverable).toEqual([])
+                const header = container.querySelector("button") as HTMLButtonElement
+                expect(header.getAttribute("aria-controls")).toBe(serverId)
+                if (expanded) {
+                  expect(container.querySelector("input")).toBe(serverInput)
+                  if (animated)
+                    expect(container.querySelector(".lq-disclosure-group-content")).toHaveAttribute(
+                      "data-state",
+                      "mounted",
+                    )
+                }
+                act(() => {
+                  root?.render(ui)
+                })
+                if (expanded) expect(container.querySelector("input")).toBe(serverInput)
+                act(() => {
+                  fireEvent.click(header)
+                })
+                expect(header).toHaveAttribute("aria-expanded", String(!expanded))
+                expect(onChange).toHaveBeenCalledExactlyOnceWith(!expanded)
+                if (expanded) {
+                  const content = container.querySelector(".lq-disclosure-group-content")
+                  if (animated && !reduced) {
+                    expect(content).toHaveAttribute("data-state", "exiting")
+                    expect(container.querySelector("input")).toBe(serverInput)
+                    act(() => {
+                      fireEvent.animationEnd(content as Element)
+                    })
+                  }
+                  expect(container.querySelector("input")).toBeNull()
+                } else {
+                  expect(container.querySelector("input")).toHaveValue("saved draft")
+                }
+                expect(recoverable).toEqual([])
+              } finally {
+                act(() => {
+                  root?.unmount()
+                })
+                container.remove()
+                window.matchMedia = originalMatchMedia
+                actGlobal.IS_REACT_ACT_ENVIRONMENT = originalActFlag
+                errorSpy.mockRestore()
+                warningSpy.mockRestore()
+              }
+            })
+          }
+        }
+    }
 })

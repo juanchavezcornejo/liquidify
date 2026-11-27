@@ -47,6 +47,10 @@
  *   the enter/exit keyframes from `data-state` in CSS; an exiting node with
  *   no exit animation would never fire `animationend`, so every consumer's
  *   `data-state="exiting"` selector must carry keyframes.
+ * - **Hydration.** Initially present server content and its first hydration
+ *   render both start mounted. Switching to the client snapshot does not start
+ *   an enter animation; later present changes use the current motion preference.
+ *   Ordinary client-only mounts retain their entering state when motion permits.
  * - **Reduced motion.** Under `prefers-reduced-motion: reduce` — or where
  *   `matchMedia` is absent entirely (SSR, legacy jsdom) — no animation is
  *   awaited: mount lands directly as `"mounted"` and unmount is immediate.
@@ -74,7 +78,16 @@
  * </Presence>
  * ```
  */
-import { type AnimationEvent, cloneElement, type ReactElement, type Ref, useCallback, useRef, useState } from "react"
+import {
+  type AnimationEvent,
+  cloneElement,
+  type ReactElement,
+  type Ref,
+  useCallback,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react"
 
 import { flushSync } from "react-dom"
 
@@ -82,6 +95,12 @@ import { useMergedRefs } from "./merge-refs"
 
 /** The machine's states; `"unmounted"` renders nothing at all. */
 type PresenceState = "entering" | "mounted" | "exiting" | "unmounted"
+
+// React uses the server snapshot for both SSR and the first hydration render.
+// Stable functions avoid resubscribing; this store owns no external resources.
+const subscribeNoop = (): (() => void) => () => {}
+const getClientSnapshot = (): boolean => false
+const getServerSnapshot = (): boolean => true
 
 /**
  * Whether an enter/exit animation can run and should be awaited: `matchMedia`
@@ -118,9 +137,14 @@ export interface PresenceProps {
  * {@link PresenceProps}. Returns `null` only while unmounted.
  */
 export const Presence = ({ present, children }: PresenceProps): ReactElement | null => {
+  const isServerSnapshot = useSyncExternalStore(subscribeNoop, getClientSnapshot, getServerSnapshot)
   const [state, setState] = useState<PresenceState>(() =>
-    present ? (canAnimate() ? "entering" : "mounted") : "unmounted",
+    present ? (isServerSnapshot || !canAnimate() ? "mounted" : "entering") : "unmounted",
   )
+
+  // Hydrated content stays at rest when React switches to the client snapshot;
+  // only later present changes start transitions. Ordinary CSR mounts still
+  // enter immediately, preserving Presence's existing client-only contract.
 
   // Adjust on a `present` flip DURING RENDER (never in an effect): React
   // immediately re-renders with the new state before committing, so the exit

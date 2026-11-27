@@ -34,6 +34,10 @@
  * show/hide.
  *
  * @remarks
+ * Import from `@liquidify/react/disclosure-group` for a standalone consumer and
+ * load `@liquidify/react/styles.css` once at the application boundary. The root
+ * export is also supported; other root imports can retain its broader JS cost.
+ *
  * Spec: LQ-721. Geometry, colour, and motion resolve entirely through
  * `var(--lq-*)` tokens via `data-variant` / `data-expanded` attribute
  * selectors in `styles.css`; no raw units live in source (ADR-0003). WAI-ARIA
@@ -111,10 +115,13 @@ export interface DisclosureGroupProps extends ControlProps<HTMLDivElement> {
 
   /**
    * The header's trailing glyph (SwiftUI disclosure indicator). Defaults to a
-   * right-pointing chevron `<Icon name="chevron-right" tint="accent" />` that
-   * rotates 90° on expand. To use a different glyph or colour, pass your OWN
+   * chevron `<Icon name="chevron-right" tint="accent" />`: it points right
+   * when collapsed in LTR, left in RTL, and down when expanded in either
+   * direction. To use a different glyph or colour, pass your OWN
    * `<Icon>` (any `ReactNode`); it renders inside the rotating
    * `.lq-disclosure-group-chevron` wrapper, so it still animates on toggle.
+   * Custom icons keep their own direction and the existing 0°→90° rotation;
+   * only the default glyph mirrors in RTL. Both null and undefined use it.
    *
    * @defaultValue `<Icon name="chevron-right" tint="accent" />`
    */
@@ -378,7 +385,11 @@ export const DisclosureGroup = ({
         {/* The rotating chevron wrapper carries the transform/transition (rides
             the root's [data-expanded]); the caller's `icon` (or the default
             accent chevron) sits inside, so a custom glyph still animates. */}
-        <span className="lq-disclosure-group-chevron" aria-hidden="true">
+        <span
+          className="lq-disclosure-group-chevron"
+          data-default-icon={icon === undefined || icon === null || undefined}
+          aria-hidden="true"
+        >
           {icon ?? <Icon name="chevron-right" tint="accent" />}
         </span>
       </button>
