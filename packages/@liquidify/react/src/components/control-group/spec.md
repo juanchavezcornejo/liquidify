@@ -34,6 +34,50 @@ actions use Button aria-label. The subpath includes Icon's stylesheet.
 Child Button variants can be explicitly overridden; use the inherited plain
 variant for a continuous pill. No group variant prop promises unimplemented styles.
 
+### Narrow placement
+
+Each capsule remains one horizontal row. It does not automatically collapse
+actions into a menu or move individual segments onto another row. The number of
+actions that fit depends on their labels, size, text enlargement and available
+inline space; `max-inline-size: 100%` on the fieldset does not guarantee that its
+action row will fit. Check the full group with translated labels and larger text.
+
+Keep each group to the related actions that fit its placement. For additional
+sets of actions, place separately named groups in a caller-owned wrapping row.
+The row wraps whole capsules while preserving each group's independent actions,
+native Tab order and focus outlines:
+
+```tsx
+import { Button, ControlGroup } from "@liquidify/react"
+import "@liquidify/react/styles.css"
+
+<div className="editor-actions">
+  <ControlGroup aria-label="History">
+    <Button aria-label="Undo" onClick={undo}>Undo</Button>
+    <Button aria-label="Redo" onClick={redo}>Redo</Button>
+  </ControlGroup>
+  <ControlGroup aria-label="Clipboard">
+    <Button aria-label="Copy" onClick={copy}>Copy</Button>
+    <Button aria-label="Paste" onClick={paste}>Paste</Button>
+  </ControlGroup>
+</div>
+```
+
+```css
+.editor-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lq-space-12);
+  min-inline-size: 0;
+}
+```
+
+If one group still cannot fit, use a different caller presentation such as
+individual actions in a vertical layout or an explicitly designed menu. Do not
+hide overflowing actions with `overflow: hidden` or clip keyboard focus rings.
+The `NarrowPlacement` Storybook example demonstrates four actions split into two
+groups; each action remains reachable when the second capsule wraps at 320px.
+
 ### SwiftUI → React prop map
 
 | SwiftUI | React | Notes |
@@ -90,6 +134,8 @@ visits enabled controls; Enter/Space activate the focused Button. Preserve
 onClick cancellation, loading suppression, native semantics, and refs from Button.
 Disabled fieldset also disables native form descendants. Custom non-form controls
 must own their disabled semantics; Button asChild is integrated via context.
+The fieldset exposes `data-disabled="true"` whenever its effective disabled state
+is true, including disabled ancestry; the styling hook is absent when enabled.
 
 ## Accessibility
 
@@ -128,6 +174,8 @@ viewport widths. These are web platform modes, not native-device parity claims.
 - Two existing Buttons share one visible glass capsule and activate independently.
 - Group size/tint reach wrapped children; explicit child overrides win.
 - Disabled inheritance is monotonic, updates on rerender and covers asChild links.
+- The root disabled styling hook follows the same effective state as native disabling.
+- The narrow-placement recipe keeps four actions reachable as two wrapping groups.
 - Label naming, typed refs, no selection state and native focus order pass tests.
 - Unit axe, browser interaction, geometry, focus and screenshots pass.
 - Root and subpath exports, generated CSS, API snapshot, typecheck and build pass.

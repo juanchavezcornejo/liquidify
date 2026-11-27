@@ -8,6 +8,41 @@ import { Button } from "../button/button"
 import { ControlGroup } from "./control-group"
 
 describe("ControlGroup", () => {
+  it("keeps the root disabled styling hook aligned with effective nested state", () => {
+    const content = (
+      <ControlGroup label="Inner" disabled={false}>
+        <Button aria-label="Undo">Undo</Button>
+      </ControlGroup>
+    )
+    const { rerender } = render(
+      <ControlGroup label="Outer" disabled>
+        {content}
+      </ControlGroup>,
+    )
+    for (const group of screen.getAllByRole("group")) {
+      expect(group).toHaveAttribute("data-disabled", "true")
+      expect(group).toBeDisabled()
+    }
+
+    rerender(<ControlGroup label="Outer">{content}</ControlGroup>)
+    for (const group of screen.getAllByRole("group")) {
+      expect(group).not.toHaveAttribute("data-disabled")
+      expect(group).not.toBeDisabled()
+    }
+    expect(screen.getByRole("button", { name: "Undo" })).toBeEnabled()
+
+    rerender(
+      <ControlGroup label="Outer">
+        <ControlGroup label="Inner" disabled>
+          <Button aria-label="Undo">Undo</Button>
+        </ControlGroup>
+      </ControlGroup>,
+    )
+    expect(screen.getByRole("group", { name: "Outer" })).not.toHaveAttribute("data-disabled")
+    expect(screen.getByRole("group", { name: "Inner" })).toHaveAttribute("data-disabled", "true")
+    expect(screen.getByRole("button", { name: "Undo" })).toBeDisabled()
+  })
+
   it("supports Icon children and icon slots with independently named actions", () => {
     const press = vi.fn()
     render(
