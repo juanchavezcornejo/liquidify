@@ -6044,6 +6044,9 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
   gap: var(--lq-empty-state-gap, var(--lq-space-8));
 }
 
@@ -6081,6 +6084,7 @@
    Text also supports IDs and headings — see empty-state.tsx. */
 .lq-empty-state-title {
   margin: 0;
+  max-inline-size: 100%;
   font-family: var(--lq-font-family-sans);
   font-size: var(--lq-font-size-title2);
   font-weight: var(--lq-font-weight-bold);
@@ -6094,6 +6098,7 @@
    role — search is not a distinct component variant). */
 .lq-empty-state-description {
   margin: 0;
+  max-inline-size: 100%;
   font-family: var(--lq-font-family-sans);
   font-size: var(--lq-font-size-body);
   line-height: var(--lq-line-height-body);

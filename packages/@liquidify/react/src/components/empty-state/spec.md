@@ -254,6 +254,12 @@ selectors, never inline `style`.
 - **Description:** `--lq-font-size-body` /
   `--lq-color-label-secondary-{light,dark}` (same grey both themes) —
   byte-for-byte `<Text variant="body" color="secondary">`.
+- **Text reflow:** the body can shrink within the padded root and is bounded
+  to its available inline size. Title and description are bounded to the body;
+  inherited `overflow-wrap: anywhere` allows long URLs and unbroken queries to
+  wrap without losing their beginning. Ordinary words retain normal wrapping.
+  Custom description nodes retain their own display/layout; callers own any
+  deliberate fixed-width or scrolling content they place inside that slot.
 - **Token-parity case (charter §2 rule 5):** `title`/`description` render
   as native nodes in the fixed component anatomy, using the exact tokens above — no
   `labelProps`/`descriptionProps` seam is exposed; see §Variants.
