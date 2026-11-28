@@ -15,6 +15,27 @@ Compact stack keeps columns mounted but only the active one interactive. Modal
 compact navigation uses the shared Overlay for containment and return focus.
 The native root ref is forwarded; multiple owned elements reject asChild.
 
+The root's native `hidden` boolean conceals the entire shell without unmounting
+its columns, bars or caller content. Revealing it retains child identity and
+draft state. `hidden="until-found"` remains browser-owned where supported; the
+ordinary-hidden CSS rule excludes this value case-insensitively. Current React
+native attribute types accept boolean `hidden`; this does not add a string prop.
+
+### Custom sidebar layout
+
+The shell allocates the sidebar region; the application owns layout and
+scrolling inside the `sidebar` slot. Supply one content wrapper or a complete
+Sidebar component rather than bare sibling headings and controls. In expanded
+layouts the shell stretches its direct sidebar children to fill the available
+space; a React fragment does not create a layout wrapper.
+
+For a vertical custom sidebar, give the supplied wrapper `display: flex`,
+`flex-direction: column`, `flex: 1`, `min-inline-size: 0`, `min-block-size: 0`,
+`overflow: auto` and token-backed gap and padding such as `var(--lq-space-16)`.
+Padding keeps content clear of the rounded sidebar edges. Place the heading and
+controls inside that wrapper so they retain their intrinsic heights.
+The TwoColumns and ThreeColumns stories demonstrate this caller-owned recipe.
+
 ### Native element ownership and localized actions
 
 | Prop seam | Owned element and behavior |

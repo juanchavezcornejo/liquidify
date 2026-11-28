@@ -725,3 +725,8 @@
     );
   }
 }
+
+/* Native root hiding follows every split-view display variant; preserve until-found. */
+.lq-adaptive-app[hidden]:not([hidden="until-found" i]) {
+  display: none;
+}
