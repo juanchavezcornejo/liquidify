@@ -2,7 +2,7 @@
  * Failing-first unit suite for the LabeledContent component (LQ-tbd).
  *
  * Tests are derived from spec.md: the `role="group"` + `aria-labelledby`
- * single-accessible-element contract, the `value` / `children` mutually
+ * named-group relationship, the `value` / `children` mutually
  * exclusive trailing-content shapes (both `color="secondary"`), the
  * `label-node` composite-label shape (unwrapped, caller-owned typography),
  * the glass-free contract (no `lq-glass` class ever mounts, though
@@ -22,9 +22,9 @@
  */
 
 /// <reference types="@testing-library/jest-dom" />
-import { cleanup, render, screen } from "@testing-library/react"
-import type { Ref } from "react"
-import { createRef, StrictMode } from "react"
+import { cleanup, fireEvent, render, screen } from "@testing-library/react"
+import type { ReactElement, Ref } from "react"
+import { createRef, StrictMode, useEffect, useState } from "react"
 import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from "vitest"
 import { Icon } from "../../icon"
 import { runAxeUnit } from "../../test-utils/axe-unit"
@@ -422,4 +422,85 @@ describe("LabeledContent — §8 contract: one-direction content, StrictMode", (
     expect(spy).not.toHaveBeenCalled()
     spy.mockRestore()
   })
+})
+
+it("preserves caller draft, focus and label ID across keyed rerenders in root StrictMode", () => {
+  let attached = 0,
+    detached = 0,
+    mounted = 0,
+    unmounted = 0
+  const ref = (node: HTMLDivElement | null) => {
+    if (node) {
+      attached++
+      return () => {
+        detached++
+      }
+    }
+  }
+  function Child(): ReactElement {
+    const [value, setValue] = useState("draft")
+    useEffect(() => {
+      mounted++
+      return () => {
+        unmounted++
+      }
+    }, [])
+    return <input aria-label="Draft" value={value} onChange={(event) => setValue(event.target.value)} />
+  }
+  const tree = (reverse = false): ReactElement => (
+    <StrictMode>
+      {(reverse ? ["b", "a"] : ["a", "b"]).map((id) => (
+        <LabeledContent key={id} label={id} ref={id === "a" ? ref : undefined} align={reverse ? "center" : "baseline"}>
+          <Child />
+        </LabeledContent>
+      ))}
+    </StrictMode>
+  )
+  const ui = render(tree())
+  const input = screen.getByRole("group", { name: "a" }).querySelector("input")
+  if (!input) throw new Error("Expected the keyed draft input")
+  const id = screen.getByRole("group", { name: "a" }).getAttribute("aria-labelledby")
+  fireEvent.change(input, { target: { value: "edited" } })
+  input.focus()
+  ui.rerender(tree(true))
+  expect(screen.getAllByLabelText("Draft")[1]).toBe(input)
+  expect((input as HTMLInputElement).value).toBe("edited")
+  expect(document.activeElement).toBe(input)
+  expect(screen.getByRole("group", { name: "a" }).getAttribute("aria-labelledby")).toBe(id)
+  expect(attached - detached).toBe(1)
+  ui.unmount()
+  expect(attached).toBe(detached)
+  expect(mounted).toBe(unmounted)
+})
+
+it("cleans up the previous React 19 callback ref when its owner changes", () => {
+  const calls: string[] = []
+  const ref = (id: string) => (node: HTMLDivElement | null) => {
+    if (node) {
+      calls.push(`${id}+`)
+      return () => {
+        calls.push(`${id}-`)
+      }
+    }
+  }
+  const a = ref("a"),
+    b = ref("b")
+  const ui = render(<LabeledContent label="Ref" ref={a} />)
+  ui.rerender(<LabeledContent label="Ref" ref={b} />)
+  expect(calls).toEqual(["a+", "a-", "b+"])
+  ui.unmount()
+  expect(calls).toEqual(["a+", "a-", "b+", "b-"])
+})
+
+it("automatically identifies a composite label while retaining an independently named child", () => {
+  render(
+    <LabeledContent label={<span>Notifications</span>}>
+      <input type="checkbox" aria-label="Enable notifications" />
+    </LabeledContent>,
+  )
+  const group = screen.getByRole("group", { name: "Notifications" })
+  const label = document.getElementById(group.getAttribute("aria-labelledby") ?? "")
+  expect(label?.className).toBe("lq-labeled-content-label")
+  expect(label?.textContent).toBe("Notifications")
+  expect(screen.getByRole("checkbox", { name: "Enable notifications" }).parentElement?.parentElement).toBe(group)
 })
