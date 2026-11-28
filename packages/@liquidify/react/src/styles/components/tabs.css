@@ -106,7 +106,8 @@
      Slider, and SegmentedControl all position their thumb for the same reason. */
   position: absolute;
   inset-block-start: 0;
-  inset-inline-start: 0;
+  left: 0;
+  right: auto;
   /* Raise the engine's per-material blur (clear = 1px) so the backdrop warps
      visibly through the capsule — the same override the segmented indicator
      makes, read by .lq-glass's backdrop-filter on this element. */
@@ -396,6 +397,20 @@
    the track origin (the `[data-empty]` guard on the segmented indicator). */
 .lq-tabs-bar[data-count="0"] .lq-tabs-chip {
   opacity: 0;
+}
+
+/* Persistent selection must remain visible after keyboard focus leaves.
+   An inset border does not change tab geometry or the outer focus outline. */
+@media (forced-colors: active) {
+  .lq-tabs-tab[aria-selected="true"]::after,
+  .lq-tabs-tab[aria-current="page"]::after {
+    content: "";
+    position: absolute;
+    inset: var(--lq-space-2);
+    border: var(--lq-space-2) solid CanvasText;
+    border-radius: inherit;
+    pointer-events: none;
+  }
 }
 
 /* ======================================================================== */

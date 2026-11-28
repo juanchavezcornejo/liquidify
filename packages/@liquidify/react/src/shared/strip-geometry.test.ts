@@ -142,3 +142,23 @@ describe("clampDragX", () => {
     expect(clampDragX(50, { trackLeft: 0, rects: [] }, 42)).toBe(42)
   })
 })
+
+// Mutation-Probe: restoring ascending DOM-order assumptions breaks mirrored
+// hit testing and clamps, while all historical LTR assertions remain intact.
+describe("RTL physical strip order", () => {
+  const rtl = (): StripMetrics => ({ ...strip(), rects: [...strip().rects].reverse() })
+  it("maps physical targets and gaps back to original DOM indexes", () => {
+    expect(indexAtX(20, rtl())).toBe(2)
+    expect(indexAtX(80, rtl())).toBe(1)
+    expect(indexAtX(150, rtl())).toBe(0)
+    expect(indexAtX(-500, rtl())).toBe(2)
+    expect(indexAtX(9999, rtl())).toBe(0)
+    expect(indexAtX(60, rtl())).toBe(1)
+  })
+  it("clamps physical travel independently of DOM order", () => {
+    expect(clampDragX(110, rtl(), 42)).toBe(75)
+    expect(clampDragX(-500, rtl(), 42)).toBe(0)
+    expect(clampDragX(9999, rtl(), 42)).toBe(120)
+    expect(offsetOf(0, rtl())).toBe(120)
+  })
+})

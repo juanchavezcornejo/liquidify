@@ -53,16 +53,14 @@ export const measureStrip = (
   return { trackLeft: track.getBoundingClientRect().left, rects }
 }
 
-/**
- * The index of the cell under viewport x `clientX`, always a real cell: an x
- * left of the first cell falls in front of every right edge and so resolves to
- * `0`, and an x past the last matches none and resolves to the final index. A
- * finger dragged beyond either end of the bar therefore keeps selecting the end
- * cell instead of falling off the collection.
- */
+/** Physical ordering is independent of logical/DOM item identity. */
+const physicalCells = (m: StripMetrics): { rect: DOMRect; index: number }[] =>
+  m.rects.map((rect, index) => ({ rect, index })).sort((a, b) => a.rect.left - b.rect.left)
+
+/** Hit-test physical boxes, preserving the historical right-edge/gap policy. */
 export const indexAtX = (clientX: number, m: StripMetrics): number => {
-  const hit = m.rects.findIndex((rect) => clientX < rect.right)
-  return hit === -1 ? m.rects.length - 1 : hit
+  const cells = physicalCells(m)
+  return (cells.find(({ rect }) => clientX < rect.right) ?? cells[cells.length - 1])?.index ?? -1
 }
 
 /**
@@ -79,8 +77,9 @@ export const offsetOf = (index: number, m: StripMetrics): number => (m.rects[ind
  * the last. `fallback` is returned when the metrics carry no usable end cells.
  */
 export const clampDragX = (clientX: number, m: StripMetrics, fallback: number): number => {
-  const first = m.rects[0]
-  const last = m.rects[m.rects.length - 1]
+  const cells = physicalCells(m)
+  const first = cells[0]?.rect
+  const last = cells[cells.length - 1]?.rect
   if (first === undefined || last === undefined) return fallback
-  return Math.max(0, Math.min(last.left - m.trackLeft, clientX - m.trackLeft - first.width / 2))
+  return Math.max(first.left - m.trackLeft, Math.min(last.left - m.trackLeft, clientX - m.trackLeft - first.width / 2))
 }
