@@ -120,6 +120,24 @@ renders no accent; see Tokens).
 | `format:` (FormatStyle variants) | (out of scope v1) | Deferred number-formatting forms. |
 | `.tint(_:)` | (not present) | No tint axis for Stepper (demo renders no accent). |
 
+### Localized action labels and responsive labels
+
+Both modes accept `incrementLabel?: string` and `decrementLabel?: string`.
+These are plain action suffixes, not React nodes, complete button names, or
+render callbacks. Defaults are `"Increment"` and `"Decrement"`; empty or
+whitespace-only strings retain those defaults. Nonblank strings are used
+verbatim in both naming paths: `aria-label="Quantité"` plus
+`incrementLabel="Augmenter"` names the button `"Quantité, Augmenter"`, while
+`aria-labelledby` chains the referenced name with the same localized suffix.
+Supplying either label does not select callback mode or change value ownership.
+
+The root fits its available inline size and permits its label and capsule to
+wrap onto separate lines. Primitive labels wrap by default; rich label roots
+are constrained without inserting a wrapper or replacing the caller's node.
+Short labels remain beside the capsule. The capsule never shrinks its segments
+to fit an expanded label, preserving desktop geometry and coarse-pointer hit
+targets. Explicit consumer typography such as `labelProps.wrap` is preserved.
+
 ## States
 
 Stepper state is derived from the `value` (controlled or internal), the

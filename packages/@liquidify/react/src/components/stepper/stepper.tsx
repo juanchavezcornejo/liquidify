@@ -90,6 +90,24 @@ interface StepperCommonProps
   readonly labelProps?: LabelProps
 
   /**
+   * Plain-string action suffix for the increment button's accessible name.
+   * Used after `aria-label`, or after the referenced `aria-labelledby` name.
+   * Empty or whitespace-only strings use the English default.
+   *
+   * @defaultValue `"Increment"`
+   */
+  readonly incrementLabel?: string
+
+  /**
+   * Plain-string action suffix for the decrement button's accessible name.
+   * Used in both accessible naming paths. Empty or whitespace-only strings
+   * use the English default. React nodes and render callbacks are not supported.
+   *
+   * @defaultValue `"Decrement"`
+   */
+  readonly decrementLabel?: string
+
+  /**
    * Fires `true` when a segment pointer press begins and a balancing `false`
    * on release, cancellation, disable, or unmount. Keyboard changes do not
    * emit editing callbacks — the SwiftUI `onEditingChanged` analogue.
@@ -231,6 +249,8 @@ export const Stepper = ({
   step = 1,
   children,
   labelProps,
+  incrementLabel,
+  decrementLabel,
   onIncrement,
   onDecrement,
   onEditingChanged,
@@ -418,8 +438,12 @@ export const Stepper = ({
       }
     : {}
 
+  // Both naming paths use the same localized action suffixes. Blank strings
+  // keep distinct English actions rather than making both buttons share a name.
+  const incrementText = incrementLabel?.trim() ? incrementLabel : "Increment"
+  const decrementText = decrementLabel?.trim() ? decrementLabel : "Decrement"
   // Segment accessible names (audit §6.10): with `aria-label` the segment name
-  // is the iOS literal "<label>, Decrement" / "<label>, Increment" (unchanged).
+  // is "<label>, <action>"; the English defaults preserve existing names.
   // With ONLY `aria-labelledby` (no `aria-label`), the segment instead chains
   // `aria-labelledby` to the root's labelled element PLUS a local
   // visually-hidden "Decrement"/"Increment" suffix node — never a malformed
@@ -473,7 +497,7 @@ export const Stepper = ({
         <button
           type="button"
           tabIndex={isCallback && !disabled && onDecrement !== undefined ? 0 : -1}
-          aria-label={ariaLabel !== undefined ? `${ariaLabel}, Decrement` : undefined}
+          aria-label={ariaLabel !== undefined ? `${ariaLabel}, ${decrementText}` : undefined}
           aria-labelledby={decLabelledby}
           aria-disabled={atMin || (isCallback && onDecrement === undefined) || undefined}
           data-at-min={atMin || undefined}
@@ -488,14 +512,14 @@ export const Stepper = ({
             −
           </span>
           <span id={decSuffixId} className="lq-stepper-visually-hidden">
-            Decrement
+            {decrementText}
           </span>
         </button>
         <div aria-hidden="true" className="lq-stepper-divider" />
         <button
           type="button"
           tabIndex={isCallback && !disabled && onIncrement !== undefined ? 0 : -1}
-          aria-label={ariaLabel !== undefined ? `${ariaLabel}, Increment` : undefined}
+          aria-label={ariaLabel !== undefined ? `${ariaLabel}, ${incrementText}` : undefined}
           aria-labelledby={incLabelledby}
           aria-disabled={atMax || (isCallback && onIncrement === undefined) || undefined}
           data-at-max={atMax || undefined}
@@ -510,7 +534,7 @@ export const Stepper = ({
             +
           </span>
           <span id={incSuffixId} className="lq-stepper-visually-hidden">
-            Increment
+            {incrementText}
           </span>
         </button>
       </GlassPrimitive>

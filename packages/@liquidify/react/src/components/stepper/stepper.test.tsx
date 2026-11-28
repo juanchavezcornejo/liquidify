@@ -956,3 +956,109 @@ describe("P3 finite Stepper overflow", () => {
     expect(change).toHaveBeenCalledExactlyOnceWith(expected)
   })
 })
+
+describe("Stepper localized action labels", () => {
+  it.each([false, true])("localizes both naming paths (callback=%s)", (callback) => {
+    const increment = vi.fn()
+    const decrement = vi.fn()
+    const mode = callback
+      ? { onIncrement: increment, onDecrement: decrement }
+      : { defaultValue: 3, onChange: increment }
+    const view = render(
+      <Stepper {...mode} aria-label="Quantité" incrementLabel="Augmenter" decrementLabel="Diminuer" />,
+    )
+    fireEvent.click(screen.getByRole("button", { name: "Quantité, Augmenter" }))
+    expect(increment).toHaveBeenCalledTimes(1)
+    if (!callback) expect(increment).toHaveBeenLastCalledWith(4)
+    fireEvent.click(screen.getByRole("button", { name: "Quantité, Diminuer" }))
+    if (callback) expect(decrement).toHaveBeenCalledTimes(1)
+    else expect(increment).toHaveBeenLastCalledWith(3)
+
+    view.rerender(
+      <>
+        <span id="quantity-label">عدد النسخ</span>
+        <Stepper {...mode} aria-labelledby="quantity-label" incrementLabel="زيادة" decrementLabel="تقليل" />
+      </>,
+    )
+    expect(screen.getByRole("button", { name: "عدد النسخ زيادة" })).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "عدد النسخ تقليل" })).toBeInTheDocument()
+  })
+
+  it.each([undefined, "", "   "])("keeps English defaults for blank labels (%s)", (label) => {
+    render(<Stepper aria-label="Quantity" incrementLabel={label} decrementLabel={label} />)
+    expect(screen.getByRole("button", { name: "Quantity, Increment" })).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Quantity, Decrement" })).toBeInTheDocument()
+  })
+
+  it("keeps defaults in the labelledby path and preserves existing precedence", () => {
+    const view = render(
+      <>
+        <span id="external-name">Guests</span>
+        <Stepper aria-labelledby="external-name" incrementLabel=" " decrementLabel="" />
+      </>,
+    )
+    expect(screen.getByRole("button", { name: "Guests Increment" })).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Guests Decrement" })).toBeInTheDocument()
+    view.rerender(
+      <>
+        <span id="external-name">Guests</span>
+        <Stepper
+          aria-labelledby="external-name"
+          aria-label="Quantity"
+          incrementLabel="Augmenter"
+          decrementLabel="Diminuer"
+        />
+      </>,
+    )
+    expect(screen.getByRole("spinbutton", { name: "Guests" })).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Quantity, Augmenter" })).not.toHaveAttribute("aria-labelledby")
+  })
+
+  it("updates suffixes on rerender without replacing the root", () => {
+    const view = render(<Stepper aria-label="Quantity" defaultValue={3} />)
+    const root = screen.getByRole("spinbutton", { name: "Quantity" })
+    root.focus()
+    view.rerender(<Stepper aria-label="Quantity" defaultValue={3} incrementLabel="زيادة" decrementLabel="تقليل" />)
+    expect(screen.getByRole("spinbutton", { name: "Quantity" })).toBe(root)
+    expect(root).toHaveFocus()
+    expect(screen.getByRole("button", { name: "Quantity, زيادة" })).toBeInTheDocument()
+    expect(root).toHaveAttribute("aria-valuenow", "3")
+  })
+
+  it("preserves bounds and disabled suppression with localized names", () => {
+    const change = vi.fn()
+    const view = render(
+      <Stepper
+        aria-label="Quantité"
+        defaultValue={1}
+        min={0}
+        max={1}
+        incrementLabel="Plus"
+        decrementLabel="Moins"
+        onChange={change}
+      />,
+    )
+    expect(screen.getByRole("button", { name: "Quantité, Plus" })).toHaveAttribute("aria-disabled", "true")
+    fireEvent.click(screen.getByRole("button", { name: "Quantité, Plus" }))
+    expect(change).not.toHaveBeenCalled()
+    view.rerender(
+      <Stepper aria-label="Quantité" disabled incrementLabel="Plus" decrementLabel="Moins" onChange={change} />,
+    )
+    fireEvent.click(screen.getByRole("button", { name: "Quantité, Moins" }))
+    expect(change).not.toHaveBeenCalled()
+  })
+
+  it("accepts only string suffixes in both public modes", () => {
+    const value: StepperValueProps = { value: 2, incrementLabel: "Plus", decrementLabel: "Moins" }
+    const callback: StepperCallbackProps = { onIncrement: () => {}, incrementLabel: "Plus", decrementLabel: "Moins" }
+    // @ts-expect-error action suffixes are strings, never rendered React nodes
+    const element: StepperValueProps = { incrementLabel: <span>Plus</span> }
+    // @ts-expect-error action suffixes are not render callbacks
+    const fn: StepperCallbackProps = { onIncrement: () => {}, decrementLabel: () => "Moins" }
+    // @ts-expect-error action suffixes reject numeric React nodes
+    const number: StepperValueProps = { incrementLabel: 1 }
+    // @ts-expect-error action suffixes reject objects
+    const object: StepperCallbackProps = { onDecrement: () => {}, decrementLabel: { text: "Moins" } }
+    expect([value, callback, element, fn, number, object]).toHaveLength(6)
+  })
+})

@@ -41,8 +41,13 @@
   --lq-stepper-segment-w: calc(var(--lq-space-40) + var(--lq-space-4));
   --lq-stepper-divider-w: var(--lq-space-2);
 
+  box-sizing: border-box;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
   position: relative;
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--lq-space-8);
   /* The root draws no glass of its own; it is the event target only. */
@@ -58,6 +63,7 @@
    the explicit background-color fallback here ensures the translucent frosted
    fill renders in browsers where backdrop-filter degrades gracefully. */
 .lq-stepper-capsule {
+  flex: none;
   display: inline-flex;
   align-items: stretch;
   height: var(--lq-stepper-track-h, var(--lq-space-32));
@@ -141,9 +147,16 @@
    its data-variant + data-color hooks (ADR-0028). This class keeps the
    non-typographic concerns. */
 .lq-stepper-label {
-  white-space: nowrap;
+  white-space: normal;
   user-select: none;
   pointer-events: none;
+}
+
+/* Rich label roots pass through TextLabel unchanged. Constrain those roots
+   too, without adding wrappers or changing caller typography and identity. */
+.lq-stepper > :not(.lq-stepper-capsule) {
+  min-inline-size: 0;
+  max-inline-size: 100%;
 }
 
 /* Visually-hidden "Decrement"/"Increment" suffix nodes: referenced by a

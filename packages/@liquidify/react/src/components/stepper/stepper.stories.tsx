@@ -3,6 +3,7 @@
 import type { Meta, StoryObj } from "@storybook/react"
 import { useState } from "react"
 import { Caption, Row, Stack, StoryBlock } from "../../story-kit"
+import { Text } from "../text/text"
 import { Stepper } from "./stepper"
 
 const meta = {
@@ -16,6 +17,8 @@ const meta = {
     max: { control: "number" },
     step: { control: "number" },
     disabled: { control: "boolean" },
+    incrementLabel: { control: "text" },
+    decrementLabel: { control: "text" },
   },
 } satisfies Meta<typeof Stepper>
 
@@ -113,3 +116,53 @@ const KeyboardCallbackStepper = () => {
 
 /** Callback mode retains native Enter/Space activation for both segments. */
 export const KeyboardActions: Story = { render: () => <KeyboardCallbackStepper /> }
+
+/** Expanded and rich labels reflow without shrinking the control's hit areas. */
+export const ExpandedLabels: Story = {
+  parameters: { labScrollable: true },
+  render: () => (
+    <Stack>
+      <Stepper aria-label="Expanded quantity" defaultValue={3}>
+        This is an expanded translated label showing the number of copies to print: 3
+      </Stepper>
+      <Stepper aria-label="Spanish quantity" defaultValue={3}>
+        Número de copias que se van a imprimir: 3
+      </Stepper>
+      <Stepper aria-label="Rich quantity" defaultValue={3}>
+        <Text>Copies with a rich label and an unusuallylongunbrokentokenfortextenlargement: 3</Text>
+      </Stepper>
+      <Stepper aria-label="Short quantity" defaultValue={3}>
+        Copies: 3
+      </Stepper>
+    </Stack>
+  ),
+}
+
+const LocalizedCallbackStepper = () => {
+  const [value, setValue] = useState(3)
+  return (
+    <Stepper
+      aria-label="Actions"
+      incrementLabel="Augmenter"
+      decrementLabel="Diminuer"
+      onIncrement={() => setValue((current) => current + 1)}
+      onDecrement={() => setValue((current) => current - 1)}
+    >
+      {`Actions: ${value}`}
+    </Stepper>
+  )
+}
+
+/** String action suffixes localize numeric and callback naming paths. */
+export const LocalizedLabels: Story = {
+  render: () => (
+    <Stack>
+      <Stepper aria-label="Quantité" defaultValue={3} incrementLabel="Augmenter" decrementLabel="Diminuer" />
+      <span id="stepper-arabic-label" dir="rtl">
+        عدد النسخ
+      </span>
+      <Stepper aria-labelledby="stepper-arabic-label" defaultValue={3} incrementLabel="زيادة" decrementLabel="تقليل" />
+      <LocalizedCallbackStepper />
+    </Stack>
+  ),
+}
