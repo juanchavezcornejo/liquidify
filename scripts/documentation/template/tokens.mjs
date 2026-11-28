@@ -113,6 +113,26 @@ export async function componentTokens(root, component, tokens) {
     if (visited.has(key)) return
     visited.add(key)
     const text = await read(path)
+    // Root-only exports can be discovered through generated declarations.
+    // Their declaration maps identify the implementation whose classes and
+    // shared dependencies actually determine styling. Keep both in evidence.
+    if (path.endsWith(".d.ts")) {
+      const mapPath = await file(`${path}.map`)
+      const map = mapPath ? JSON.parse(await read(mapPath)) : undefined
+      const origin = map?.sources?.length === 1 ? map.sources[0] : undefined
+      const target = typeof origin === "string" ? resolve(dirname(path), map.sourceRoot ?? "", origin) : undefined
+      if (
+        !target?.startsWith(`${resolve(root)}/`) ||
+        !/\.tsx?$/.test(target) ||
+        target.endsWith(".d.ts") ||
+        !(await file(target))
+      ) {
+        diagnostics.add(`Token usage: unresolved declaration source for ${relative(root, path)}`)
+        return
+      }
+      await source(target, names)
+      return
+    }
     const tree = ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true)
     // Follow named barrel exports instead of pulling in unrelated components.
     const barrel = tree.statements.every(

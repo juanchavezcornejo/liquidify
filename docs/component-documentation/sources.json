@@ -934,6 +934,37 @@
           "Manage navigation state"
         ]
       }
+    },
+    {
+      "id": "apple-swiftui-section",
+      "kind": "apple-swiftui",
+      "title": "Section",
+      "url": "https://developer.apple.com/documentation/swiftui/section",
+      "markdownUrl": "https://developer.apple.com/documentation/swiftui/section.md",
+      "status": "retrieved",
+      "retrievedAt": "2026-11-28T08:28:59.763Z",
+      "headings": [
+        "Section",
+        "Overview",
+        "Collapsible sections",
+        "Topics",
+        "Creating a section",
+        "Adding headers and footers",
+        "Controlling collapsibility",
+        "Deprecated",
+        "Relationships",
+        "Conforms To"
+      ],
+      "sha256": "21bc525eb2fa294c0b72cdb68c99e4d1e2f133e931b8d7b03be0c452ab0bce86",
+      "review": {
+        "reviewer": "Codex",
+        "reviewedAt": "2026-11-28T08:29:33.111Z",
+        "sha256": "21bc525eb2fa294c0b72cdb68c99e4d1e2f133e931b8d7b03be0c452ab0bce86",
+        "headings": [
+          "Overview",
+          "Adding headers and footers"
+        ]
+      }
     }
   ]
 }
