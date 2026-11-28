@@ -3,11 +3,12 @@
 /**
  * Icon — the minimal glyph primitive of the `\@liquidify/react` package.
  *
- * A **presentational** surface (ADR-0023): `IconProps extends PresentationalProps`,
- * so unlike an interactive control an `<Icon>` may pick its glass `material` /
- * `perf` — an icon is a glass-eligible surface, not a control. It is the
- * companion glyph the Slider `bounds` variant flanks its shortened track with
- * (`minIcon` / `maxIcon`), and is exported for general use.
+ * A token-backed SVG glyph, not a glass surface or interactive control.
+ * Its own props expose size, tint, custom glyph content, accessible naming,
+ * class names and a ref to the rendered SVG. It does not inherit
+ * `PresentationalProps` or accept `material`, `perf` or `asChild`.
+ * Slider's `bounds` variant uses it through `minIcon` / `maxIcon`, and it is
+ * also exported for general use.
  *
  * @remarks
  * `name` is a **strict, registered** {@link IconName} — audit §7 (Phase 3)
@@ -27,9 +28,15 @@
  * (defaulting to `"custom"` when omitted).
  *
  * children role: **none**. Icon takes no `children` — custom glyphs arrive via
- * the named `glyph` prop, never `children` (charter §8). Icon deliberately does
+ * the named `glyph` prop, never `children` (charter §8). Icon
  * supports the canonical size scale through token-backed `size`; omitted size
  * tracks the surrounding control.
+ *
+ * Glyphs retain their authored geometry in RTL. For text/list imagery, the
+ * caller can select mirrored custom content with an SVG inner group such as
+ * `<g transform="translate(24 0) scale(-1 1)">…</g>`. Match that choice to the
+ * local direction, including nested LTR scopes. Physical `chevron-left` and
+ * `chevron-right` names keep their stated directions; do not mirror every icon.
  *
  * Lives at the package `src/` root, NOT under `components/<name>/`, so the
  * five-file `component_files` convention does not apply — it is an exported

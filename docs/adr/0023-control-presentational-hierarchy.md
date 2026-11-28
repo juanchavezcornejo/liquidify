@@ -94,13 +94,14 @@ the type said `tint` is universal when it is not.
 | `ControlProps` | `LiquidBaseProps` | (nothing) — a **tint-free** control |
 | `TintableControlProps` | `ControlProps` | `tint` — a control that adopts the system accent |
 | `SizedControlProps` | `ControlProps` | `size` — a **tint-free** sized control |
-| `PresentationalProps` | `LiquidBaseProps` | `material`, `perf`, `tint` — a surface (e.g. `<Icon>`) that may be tinted |
+| `PresentationalProps` | `LiquidBaseProps` | `material`, `perf`, `tint` — a glass surface that may be tinted |
 
 So: Toggle / Slider `extends TintableControlProps`; Segmented `extends
 SizedControlProps` (tint-free by construction — the `Omit` is retired);
 a tintable+sized control `extends SizedControlProps, TintableControlProps`;
-`<Icon>` keeps `tint` via `PresentationalProps`. `material_presentational_only`
-and `size_sized_controls_only` are unaffected (they classify via resolved
+Glyph-only `<Icon>` declares its own narrower contract, described in the
+amendment below. `material_presentational_only` and `size_sized_controls_only`
+are unaffected (they classify via resolved
 ancestry, which still reaches `ControlProps` / `SizedControlProps`);
 `shared_props_base` adds `TintableControlProps` to its base set;
 `restricted_colors` still validates any re-declared `tint` as `LiquidColor`.
@@ -118,6 +119,15 @@ reaches `SizedControlProps` through its heritage, so `size_sized_controls_only`
 and `shared_props_base` accept it unchanged. This is a per-component application
 of the existing hierarchy, recorded here because Link's earlier spec named this
 ADR as the authority for its (now-lifted) non-sizable stance.
+
+## Amendment (2026-11-28) — Icon is a glyph, not a glass surface
+
+`Icon` does not extend `PresentationalProps`. Its SVG contract exposes optional
+canonical `size`, `tint`, `className`, `Ref<SVGSVGElement>` and accessibility
+attributes, with mutually exclusive registered-name and custom-`glyph` paths.
+It accepts no `material`, `perf`, `asChild` or `children`. The SVG uses tokens
+for dimensions and foreground color; it does not own material or interaction.
+This corrects the earlier Icon example without changing the public API.
 
 ## Rejected alternatives
 

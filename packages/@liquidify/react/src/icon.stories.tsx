@@ -111,3 +111,50 @@ export const Sizes = {
     </>
   ),
 }
+
+// This is application-owned SVG artwork, not a new Icon prop or registry entry.
+// A local direction change selects different content without flipping the host.
+const textListGlyph = (direction: "ltr" | "rtl") => (
+  <g fill="currentColor" transform={direction === "rtl" ? "translate(24 0) scale(-1 1)" : undefined}>
+    <circle cx="4.5" cy="6" r="1.5" />
+    <circle cx="4.5" cy="12" r="1.5" />
+    <circle cx="4.5" cy="18" r="1.5" />
+    <path d="M8 5h12v2H8zM8 11h12v2H8zM8 17h12v2H8z" />
+  </g>
+)
+
+const directionExamples = (direction: "ltr" | "rtl") => (
+  <Row>
+    <Icon name="reading-list" glyph={textListGlyph(direction)} aria-label="Text list" />
+    <Icon name="list-bullet" aria-label="Registered list" />
+    <Icon name="chevron-left" aria-label="Physical left" />
+    <Icon name="chevron-right" aria-label="Physical right" />
+  </Row>
+)
+
+/** Match custom text imagery to the local direction; physical arrows stay fixed. */
+export const Directionality: Story = {
+  render: () => (
+    <Stack>
+      <StoryBlock
+        title="Caller-owned directionality"
+        details="The custom text list mirrors only when the caller selects RTL artwork. Registered glyphs and physical left/right arrows keep their authored geometry."
+      >
+        <Stack>
+          <section dir="ltr" aria-label="LTR icon examples">
+            {directionExamples("ltr")}
+            <Caption>LTR: custom list, registered list, physical left, physical right.</Caption>
+          </section>
+          <section dir="rtl" aria-label="RTL icon examples">
+            {directionExamples("rtl")}
+            <Caption>RTL: only the custom text list is mirrored.</Caption>
+            <section dir="ltr" aria-label="Nested LTR icon examples">
+              {directionExamples("ltr")}
+              <Caption>A nested LTR scope selects the original artwork again.</Caption>
+            </section>
+          </section>
+        </Stack>
+      </StoryBlock>
+    </Stack>
+  ),
+}

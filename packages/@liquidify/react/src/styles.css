@@ -1976,12 +1976,12 @@
 }
 
 /* ======================================================================== */
-/* Icon (LQ-711) — the minimal placeholder glyph primitive.                 */
+/* Icon (LQ-711) — the token-backed SVG glyph primitive.                    */
 /*                                                                          */
-/* A presentational SVG (ADR-0023) keyed by [data-icon]; v1 renders a       */
-/* placeholder rounded square (.lq-icon-glyph) for every name. Sized off the */
-/* --lq-space-* scale, filled with currentColor so a [data-tint] / color    */
-/* cascade recolours it. TODO: real icon set.                              */
+/* Registered names select their artwork; glyph supplies custom SVG content. */
+/* The placeholder is only a defensive fallback for unknown untyped names.   */
+/* Dimensions use --lq-space-*; filled/stroked artwork follows currentColor.  */
+/* This glyph has no glass-material surface or automatic RTL mirroring.     */
 /* ======================================================================== */
 
 .lq-icon {
