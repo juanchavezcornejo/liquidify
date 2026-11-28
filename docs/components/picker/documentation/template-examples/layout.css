@@ -1,0 +1,13 @@
+:root { color-scheme: light dark; }
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+body { margin: 0; padding: var(--lq-space-16); background: Canvas; color: CanvasText; font-family: var(--lq-font-family-sans); }
+[data-doc-example="picker"] { display: grid; gap: var(--lq-space-16); min-inline-size: 0; max-inline-size: 100%; }
+[data-doc-example="picker"] h3, [data-doc-example="picker"] p { margin: 0; }
+.picker-example-section { display: grid; gap: var(--lq-space-8); min-inline-size: 0; align-content: start; }
+.picker-example-variants { grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); }
+.picker-example-wheel { inline-size: 20rem; max-inline-size: 100%; }
+.picker-example-ownership { display: flex; flex-wrap: wrap; gap: var(--lq-space-24); align-items: center; }
+.picker-example-key { display: grid; gap: var(--lq-space-16); flex: 1 1 12rem; }
+.picker-example-policy { display: flex; flex-wrap: wrap; gap: var(--lq-space-8); align-items: center; }
+.picker-example-policy select { font: inherit; color: CanvasText; background: Canvas; max-inline-size: 100%; }

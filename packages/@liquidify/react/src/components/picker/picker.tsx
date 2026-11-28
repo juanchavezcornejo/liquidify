@@ -166,7 +166,8 @@ export interface PickerProps
 
   /**
    * When `true`, the whole control is dimmed, removed from the tab order, and
-   * all interaction is suppressed. Since the roots vary by style (some are
+   * all interaction is suppressed. Disabling the wheel also cancels any pending
+   * scroll-settle request; re-enabling does not replay it. Since the roots vary by style (some are
    * `<div>`, some `<button>`), `data-disabled` provides the CSS hook and
    * `aria-disabled` is set on the appropriate ARIA root.
    */
@@ -246,7 +247,7 @@ const GLIDE_DEFLATE_MS = 300
 /**
  * Picker — the multi-style value-selection control of `\@liquidify/react`.
  *
- * Renders one of three picker styles based on the `variant` prop, each mapping
+ * Renders one of four picker styles based on the `variant` prop, each mapping
  * to a SwiftUI `pickerStyle`. The glass material renders on the floating
  * popover panel (`menu`) or on the sliding indicator pill
  * (`segmented`) or the center selection band (`wheel`). Controlled or
